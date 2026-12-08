@@ -4,7 +4,6 @@
   "files": [
     ".dependency-cruiser.mjs",
     ".dockerignore",
-    ".env.example",
     ".github/workflows/ci.yml",
     ".github/workflows/codeql.yml",
     ".github/workflows/dependency-achterstand.yml",

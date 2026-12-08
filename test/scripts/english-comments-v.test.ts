@@ -47,14 +47,18 @@ const keywordsOf = unsafeCast<(root: string) => string[]>(readParserKeywords, 'J
 const KEYWORDS: readonly string[] = keywordsOf(ROOT);
 
 const AREA_PREFIXES: readonly string[] = ['scripts/db/', 'db/init/', 'db/docker/', '.github/workflows/'];
-const AREA_FILES: readonly string[] = ['.github/ISSUE_TEMPLATE/leerpunt.yml', '.env.example'];
+const AREA_FILES: readonly string[] = ['.github/ISSUE_TEMPLATE/leerpunt.yml'];
+// Deferred to a follow-up PR: `.env.example` is protected (R-SEC-05) and the main session could not read it in this
+// environment; the owner translates its comments in its own PR, which adds it back here.
+const DEFERRED: readonly string[] = ['.env.example'];
 
 /** Whether a tracked path is in the area of part V: a root file, a top-level script, or one of the listed trees. */
 const inArea = (file: string): boolean =>
-  !file.includes('/') ||
-  /^scripts\/[^/]+\.(?:sh|mjs)$/.test(file) ||
-  AREA_PREFIXES.some((prefix) => file.startsWith(prefix)) ||
-  AREA_FILES.includes(file);
+  !DEFERRED.includes(file) &&
+  (!file.includes('/') ||
+    /^scripts\/[^/]+\.(?:sh|mjs)$/.test(file) ||
+    AREA_PREFIXES.some((prefix) => file.startsWith(prefix)) ||
+    AREA_FILES.includes(file));
 
 const isStringArray = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((item) => typeof item === 'string');
@@ -221,9 +225,10 @@ describe(`${AC}: red cases of the helpers`, () => {
   });
 
   test(`${AC}: the area holds root files and the listed trees only`, () => {
-    for (const file of ['Dockerfile', '.env.example', 'scripts/runner.sh', 'scripts/db/x.mjs', 'db/init/01.sql'])
+    for (const file of ['Dockerfile', 'scripts/runner.sh', 'scripts/db/x.mjs', 'db/init/01.sql'])
       expect(inArea(file), file).toBe(true);
     for (const file of ['scripts/kit/gates.mjs', 'scripts/x.ts', 'db/tests/a.sql', '.github/CODEOWNERS', 'src/a.ts'])
       expect(inArea(file), file).toBe(false);
+    expect(inArea('.env.example'), 'deferred file').toBe(false);
   });
 });
