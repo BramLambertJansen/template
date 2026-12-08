@@ -91,6 +91,7 @@
     "src/web/features/login/login-page.tsx",
     "src/web/features/login/queries.ts",
     "src/web/features/session/queries.ts",
+    "src/web/index.html",
     "src/web/lib/api.ts",
     "src/web/lib/nav-guard.test.tsx",
     "src/web/lib/router.ts",
@@ -108,6 +109,8 @@
     "src/web/routes/_app/email-bevestigen.tsx",
     "src/web/routes/login.tsx",
     "src/web/routes/uitnodiging.tsx",
+    "src/web/styles/app.css",
+    "src/web/styles/theme.css",
     "src/web/styles/themes.ts",
     "src/web/ui/component-metadata.ts",
     "src/web/ui/index.ts",
@@ -564,6 +567,5 @@
       "text": " Spec eigen-account: /account, verbatim from the table \"Alle zichtbare tekst\".",
       "class": "quote"
     }
-  ],
-  "awaitingExtractor": ["src/web/index.html", "src/web/styles/app.css", "src/web/styles/theme.css"]
+  ]
 }
