@@ -317,6 +317,9 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [ ] The other templates `docs/adr/_template.md`, `docs/ontwerp/_template.md` (its headings are pinned by
       `test/rails/ontwerp-overnemen-skill.test.ts`) and `.github/pull_request_template.md` (read by the lesson scripts),
       moved here from phase 4 (owner, 2026-12-06).
+- [ ] Translate the visible text of the lesson issue form in `.github/ISSUE_TEMPLATE/leerpunt.yml`, including the form
+      name, title prefix, descriptions, field labels and dropdown options. Prove that the lesson scripts read a
+      submission from the English form. The file name and applied GitHub label move in phase 8.
 
 ### Phase 7 — identifiers
 
@@ -370,6 +373,9 @@ and detail in the live functions (18 distinct messages in 22 statements and 1 di
 ### Phase 9 — contract
 
 - [ ] Dutch out of the parsers (G1: Dutch input is red), aliases out of the tools, `check:language` strict (D2).
+- [ ] Prove that `check:language` fails when any in-scope Dutch unit remains, even if the count stayed the same. A Dutch
+      label, description or option in the lesson issue form must fail. A frozen row in `docs/normen-vervallen.md` is
+      exempt, and Dutch prose in that file's introduction must still fail.
 - [ ] Trial sessions in Dutch and English (E).
 - [ ] The release ships an update step that runs `g2Copy` on an app's `docs/specs` and `docs/adr`.
 
