@@ -2,7 +2,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { expect, test } from 'vitest';
 
-// meting-kerncijfers/AC-1: de sleutel van een subagent-aanroep is `agent <type>`; nooit andere inputvelden (prompt).
+// meting-kerncijfers/AC-1: the key of a subagent call is `agent <type>`; never other input fields (prompt).
 const root = process.cwd();
 
 type SleutelFn = (tool: string, input: Record<string, unknown>, cwd: string) => string;

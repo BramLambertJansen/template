@@ -4,17 +4,18 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
 import { snelleGates } from '../../scripts/kit/gate-fast.mjs';
-import { envWithout } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
+import { envWithout } from '../support/env-pairs.ts'; // CHANGED (english-conversion-expand/AC-44)
 
-/** Ruim venster: op een trage host meldt de tweede zware gate zich ruim binnen deze tijd; serieel komt hij nooit. */
+/** Wide window: on a slow host the second heavy gate reports well within this time; run serially it never comes. */
 const WINDOW_MS = 3000;
-const env = envWithout(process.env, 'GATE_WEINIG_GEHEUGEN'); // GEWIJZIGD (english-conversion-expand/AC-44)
+const env = envWithout(process.env, 'GATE_WEINIG_GEHEUGEN'); // CHANGED (english-conversion-expand/AC-44)
 
 function run(memoryGiB: number, red = '') {
   const dir = mkdtempSync(path.join(tmpdir(), 'gate-memory-'));
   try {
     const hook = path.join(dir, 'memory.mjs');
-    // Totaal en beschikbaar geheugen en CPU-last vast (scripts/kit/geheugen.mjs); GATE_WEINIG_GEHEUGEN is uit env gefilterd.
+    // Total and available memory and CPU load fixed (scripts/kit/geheugen.mjs); GATE_WEINIG_GEHEUGEN is filtered out of
+    // env.
     writeFileSync(
       hook,
       `import os from 'node:os';
@@ -68,7 +69,7 @@ test('weinig geheugen: lint en tests overlappen niet; alle snelle gates draaien 
 }, 30_000);
 
 test('voldoende geheugen: de bestaande parallelle zware banen blijven beschikbaar', () => {
-  // Geheugen en last vast in de hook, geen override: de echte beslissing van weinigGeheugen wordt getoetst.
+  // Memory and load fixed in the hook, no override: the real decision of weinigGeheugen is tested.
   const result = run(64);
   expect(result.status).toBe(0);
   expect(result.overlap).toBe(true);

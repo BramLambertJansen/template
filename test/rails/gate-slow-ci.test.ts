@@ -3,11 +3,11 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { gates } from '../../scripts/kit/gates.mjs';
 
-// De CI-matrix van gate:slow is een tweede bron van de trage gates; het register (scripts/kit/gates.mjs) is de eerste.
-// Deze test houdt ze gelijk, en bewaakt dat de verplichte check `gate:slow` rood wordt bij een rood deel.
+// The CI matrix of gate:slow is a second source of the slow gates; the registry (scripts/kit/gates.mjs) is the first.
+// This test keeps them equal, and guards that the mandatory check `gate:slow` turns red on a red part.
 const CI = readFileSync(path.join(import.meta.dirname, '../../.github/workflows/ci.yml'), 'utf8');
 
-// Het blok van één job op jobniveau (twee spaties inspringing) tot de volgende job.
+// The block of one job at job level (two spaces of indentation) up to the next job.
 function job(id: string): string {
   const start = CI.search(new RegExp(`^ {2}${id}:\\s*$`, 'm'));
   expect(start, `job ${id} ontbreekt in ci.yml`).toBeGreaterThanOrEqual(0);
@@ -16,7 +16,7 @@ function job(id: string): string {
   return next === -1 ? rest : rest.slice(0, next);
 }
 
-// GEWIJZIGD (ADR 0076, ci-in-delen/AC-7): de matrix noemt per deel het script; ui:check staat er in twee helften.
+// CHANGED (ADR 0076, ci-in-delen/AC-7): the matrix names the script per part; ui:check is in it in two halves.
 test('ci-in-delen/AC-7 de delen van gate-slow-part dekken precies de trage gates, ui:check in twee helften', () => {
   const delen = [
     ...job('gate-slow-part').matchAll(/^ {10}- \{ deel: ([^,]+), script: ([^,]+), ui: ("[^"]*"|'[^']*'|\S+) \}$/gm),

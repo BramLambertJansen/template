@@ -4,14 +4,14 @@ import path from 'node:path';
 import { afterEach, expect, test, vi } from 'vitest';
 import { checks, strikt } from '../../scripts/kit/ratchet.mjs';
 
-// proza-checks, pgTAP-vorm (R-TEST-05, docs/template/specs/proza-checks.md): de check `pgTapVormViolations(root)` in
-// scripts/kit/check-policies.mjs leest `<root>/db/tests/*.sql` en geeft `{ key, message }` per bestand met een overtreding,
-// sleutel `db/tests/<bestand>: <reden>`, reden `search_path`, `plan ontbreekt`, `plan na set local role` of `no_plan`.
-// Elke fixture in fixtures/pgtap-vorm krijgt precies de genoemde reden (een nieuwe fixture zonder verwachting valt op).
+// proza-checks, pgTAP-vorm (R-TEST-05, docs/template/specs/proza-checks.md): the check `pgTapVormViolations(root)` in
+// scripts/kit/check-policies.mjs reads `<root>/db/tests/*.sql` and gives `{ key, message }` per file with a violation,
+// key `db/tests/<bestand>: <reden>`, reason `search_path`, `plan ontbreekt`, `plan na set local role` or `no_plan`.
+// Every fixture in fixtures/pgtap-vorm gets exactly the named reason (a new fixture without an expectation stands out).
 //
-// Importvorm: de export bestaat nog niet. `pgTapVormViolations()` laadt de module pas in de test en valideert het resultaat
-// met type-guards in plaats van casts; ontbreekt de export, dan faalt elke test op een assertie. De check mag synchroon of
-// asynchroon zijn (zoals conflictMarkerViolations, dat de ratchet in Promise.resolve wikkelt).
+// Import shape: the export does not exist yet. `pgTapVormViolations()` loads the module only in the test and validates
+// the result with type guards instead of casts; if the export is missing, every test fails on an assertion. The check
+// may be synchronous or asynchronous (like conflictMarkerViolations, which the ratchet wraps in Promise.resolve).
 const REPO = path.resolve(import.meta.dirname, '../..');
 const MODULE = ['../../scripts/kit', 'check-policies.mjs'].join('/');
 const FIXTURES = path.join(REPO, 'test/rails/fixtures/pgtap-vorm');
@@ -56,7 +56,7 @@ async function overtredingen(root: string): Promise<Overtreding[]> {
   return Array.isArray(lijst) ? lijst.map(alsOvertreding) : [];
 }
 
-/** Een tijdelijke root met de gevraagde fixtures in `db/tests/`. */
+/** A temporary root with the requested fixtures in `db/tests/`. */
 function rootMet(namen: readonly string[]): string {
   const root = mkdtempSync(path.join(tmpdir(), 'pgtap-vorm-'));
   dirs.push(root);
@@ -72,14 +72,14 @@ const VERWACHT: Record<string, string | null> = {
   'goed-rol-geen-regelbegin.sql': null,
   'goed-dollar-in-commentaar.sql': null,
   'goed-dollar-in-staartcommentaar.sql': null,
-  // Postgres-tokenisatie: `--` binnen een dollar-quote is tekst, een dollar-quote met tag sluit alleen met dezelfde tag,
-  // en `E'…'` kent `\'`.
+  // Postgres tokenization: `--` inside a dollar quote is text, a dollar quote with a tag closes only with the same tag,
+  // and `E'…'` knows `\'`.
   'goed-dollar-eenregelig-met-streepjes.sql': null,
   'goed-dollar-tag-rol-in-blok.sql': null,
   'goed-dollar-tag-met-losse-dollars.sql': null,
   'goed-escape-string-met-commentaar-dollars.sql': null,
-  // De scanner zelf (stapCode, stapQuote, stapDollar, stapBlok): elke fixture heeft een `set local role` binnen het construct
-  // vóór de plan, dat niet mag tellen; de rest is geldige vorm.
+  // The scanner itself (stapCode, stapQuote, stapDollar, stapBlok): every fixture has a `set local role` inside the
+  // construct before the plan, which must not count; the rest is valid shape.
   'goed-blok-genest-meerregelig.sql': null,
   'goed-tekst-meerregelig-met-rol.sql': null,
   'goed-naam-met-dubbele-aanhalingstekens.sql': null,

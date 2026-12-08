@@ -4,13 +4,14 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { codeownersTekst } from '../../scripts/kit/codeowners.mjs';
 
-// Gedeelde fixtures voor de tests van spec padtabel (ADR 0079): de bevroren stand van 30cc352 (oude lijsten, `KRITIEK` uit
-// lane.mjs en het register met 26 records) en een kleine gates.json in de nieuwe vorm die elke samenhangregel en de vloer haalt.
+// Shared fixtures for the tests of spec padtabel (ADR 0079): the frozen state of 30cc352 (old lists, `KRITIEK` from
+// lane.mjs and the registry with 26 records) and a small gates.json in the new shape that passes every coherence rule
+// and the floor.
 export const REPO = path.join(import.meta.dirname, '../..');
 const FIXTURES = path.join(import.meta.dirname, 'fixtures/padtabel');
 
-// De bevroren stand van 30cc352 heeft in `agentMerge` nog een sleutel die vervallen is en dicht faalt (ADR 0089 punt 5):
-// de fixture wordt gelezen met alleen de huidige sleutels van het blok. Het bronbestand blijft historie en ongewijzigd.
+// The frozen state of 30cc352 still has a key in `agentMerge` that is withdrawn and fails closed (ADR 0089 point 5):
+// the fixture is read with only the current keys of the block. The source file stays history and unchanged.
 const AGENT_MERGE_SLEUTELS = new Set(['toegestaan', 'kritiek', 'maxRegels', 'maxBytes']);
 function metHuidigeSleutels(tekst: string): string {
   const ruw: unknown = JSON.parse(tekst);
@@ -24,7 +25,7 @@ function metHuidigeSleutels(tekst: string): string {
 export const OUDE_GATES_TEKST = metHuidigeSleutels(readFileSync(path.join(FIXTURES, 'gates-30cc352.json'), 'utf8'));
 export const OUDE_DECISIONS_TEKST = readFileSync(path.join(FIXTURES, 'decisions-30cc352.json'), 'utf8');
 
-/** Een object (geen lijst) of een fout: de fixtures zijn hand geschreven en moeten deze vorm hebben. */
+/** An object (not a list) or an error: the fixtures are handwritten and must have this shape. */
 export function object(waarde: unknown): Record<string, unknown> {
   if (typeof waarde !== 'object' || waarde === null || Array.isArray(waarde)) throw new Error('verwacht een object');
   return Object.fromEntries(Object.entries(waarde));
@@ -38,7 +39,7 @@ export function tekstLijst(waarde: unknown): string[] {
 const oudRuw = object(JSON.parse(OUDE_GATES_TEKST));
 const oudAgentMerge = object(oudRuw['agentMerge']);
 
-/** De lijsten van 30cc352, zoals ze in `.claude/gates.json` stonden. */
+/** The lists of 30cc352, as they were in `.claude/gates.json`. */
 export const OUD = {
   ruw: oudRuw,
   gates: tekstLijst(oudRuw['gates']),
@@ -56,14 +57,14 @@ export const VLOER = [
   '.claude/hooks/**',
   '.claude/settings.json',
   '.claude/gates.json',
-  // GEWIJZIGD (spec app-padtabel, vloer; R-TEST-02): het app-bestand is beschermd zoals gates.json, ook voordat het bestaat.
+  // CHANGED (spec app-padtabel, floor; R-TEST-02): the app file is protected like gates.json, also before it exists.
   '.claude/gates.app.json',
   '.claude/decisions.json',
   'package.json',
   'pnpm-lock.yaml',
 ];
 
-/** Rijen in de nieuwe vorm: agent-mergebare app-code, gates, de vloer. */
+/** Rows in the new shape: agent-mergeable app code, gates, the floor. */
 export function nieuwePaden(): Record<string, Record<string, string>> {
   return {
     'src/**': { besluit: 'agent' },
@@ -78,7 +79,7 @@ export function nieuwePaden(): Record<string, Record<string, string>> {
   };
 }
 
-/** Een volledige gates.json in de nieuwe vorm (zonder `gates`, `voorReview`, `altijdVragen`, `agentMerge.toegestaan/kritiek`). */
+/** A full gates.json in the new shape (no `gates`, `voorReview`, `altijdVragen`, `agentMerge.toegestaan/kritiek`). */
 export function nieuw(paden: Record<string, unknown> = nieuwePaden()): Record<string, unknown> {
   return {
     paden,
@@ -100,7 +101,7 @@ export function nieuw(paden: Record<string, unknown> = nieuwePaden()): Record<st
   };
 }
 
-/** De afgeleide gates en altijdVragen van `nieuwePaden()`, met de jsonGates-sleutel `package.json` niet als gate. */
+/** The derived gates and altijdVragen of `nieuwePaden()`, with the jsonGates key `package.json` not as a gate. */
 export const NIEUW_GATES = [
   'src/core/**',
   'docs/adr/**',
@@ -113,9 +114,9 @@ export const NIEUW_ALTIJD_VRAGEN = [...VLOER];
 
 type RepoOpties = { gatesTekst: string; codeowners?: string[]; ask?: string[] };
 
-// GEWIJZIGD (templateregime, ADR 0089 punt 3): CODEOWNERS is gelijk aan `codeownersTekst(gates, eigenaar)` en niet meer aan
-// de gates plus jsonGates; zonder `codeowners` maakt de kit die tekst uit `gatesTekst`. Een gates.json die geen afleiding
-// geeft (de oude vorm, een onleesbare `paden`) houdt de oude lijst: check-docs slaat de CODEOWNERS-check dan over.
+// CHANGED (templateregime, ADR 0089 point 3): CODEOWNERS equals `codeownersTekst(gates, eigenaar)` and no longer the
+// gates plus jsonGates; without `codeowners` the kit makes that text from `gatesTekst`. A gates.json that gives no
+// derivation (the old shape, an unreadable `paden`) keeps the old list: check-docs then skips the CODEOWNERS check.
 function codeownersVan(gatesTekst: string): string {
   try {
     return codeownersTekst(JSON.parse(gatesTekst), 'eigenaar');
@@ -124,7 +125,7 @@ function codeownersVan(gatesTekst: string): string {
   }
 }
 
-/** Een tijdelijke git-repo voor `docsViolations`: CODEOWNERS en de Edit-`ask` spiegelen standaard de nieuwe vorm. */
+/** A temporary git repo for `docsViolations`: CODEOWNERS and the Edit `ask` mirror the new shape by default. */
 export function repo({ gatesTekst, codeowners, ask }: RepoOpties): string {
   const root = mkdtempSync(path.join(tmpdir(), 'padtabel-'));
   const vragen = ask ?? NIEUW_ALTIJD_VRAGEN;
@@ -146,7 +147,7 @@ export function repo({ gatesTekst, codeowners, ask }: RepoOpties): string {
   return root;
 }
 
-/** Een pad dat een glob dekt, zoals `voorbeeldPad` in scripts/kit/check-docs.mjs. */
+/** A path that a glob covers, like `voorbeeldPad` in scripts/kit/check-docs.mjs. */
 export function voorbeeldPad(glob: string): string {
   return glob.replaceAll('**', 'x/y').replaceAll('*', 'x');
 }

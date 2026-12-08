@@ -3,16 +3,16 @@ import { describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
 import { ruleId } from '../support/rule-ids.ts';
 
-// Spec leerlus-bewijs AC-14 en AC-15, ADR 0101: tekstcontroles op de skill `opleveren` (stap 8), docs/framework.md,
-// AGENTS.md en docs/nieuwe-app.md. Alleen betekenisdragende fragmenten, geen hele zinnen.
+// Spec leerlus-bewijs AC-14 and AC-15, ADR 0101: text checks on the skill `opleveren` (step 8), docs/framework.md,
+// AGENTS.md and docs/nieuwe-app.md. Only fragments that carry meaning, no whole sentences.
 const SKILL = readFileSync('.claude/skills/opleveren/SKILL.md', 'utf8');
 const framework = readFileSync('docs/framework.md', 'utf8');
 const agents = readFileSync('AGENTS.md', 'utf8');
 const nieuweApp = readFileSync('docs/nieuwe-app.md', 'utf8');
 
-/** Stap 8 (Lesson) van "Cleanup": van de regel `8. Lesson` tot de volgende kop of het einde. */
+/** Step 8 (Lesson) of "Cleanup": from the line `8. Lesson` up to the next heading or the end. */
 function stap8(): string {
-  // GEWIJZIGD (english-conversion-rulebook/AC-18): the step is English; was /^8\. Leerpunt/m.
+  // CHANGED (english-conversion-rulebook/AC-18): the step is English; was /^8\. Leerpunt/m.
   const start = SKILL.search(/^8\. Lesson/m);
   if (start < 0) return '';
   const rest = SKILL.slice(start);
@@ -22,7 +22,7 @@ function stap8(): string {
 const stap = stap8();
 const eerste = (tekst: string): number => stap.indexOf(tekst);
 
-/** De regel van framework.md of AGENTS.md die een regel-id of zin bevat. */
+/** The line of framework.md or AGENTS.md that contains a rule id or phrase. */
 const regelMet = (tekst: string, zin: string): string => tekst.split('\n').find((regel) => regel.includes(zin)) ?? '';
 
 describe('leerlus-bewijs/AC-14 opleveren stap 8: afstemmen, bijwerken en sluiten', () => {
@@ -37,12 +37,12 @@ describe('leerlus-bewijs/AC-14 opleveren stap 8: afstemmen, bijwerken en sluiten
     },
   );
 
-  // De slotstap moet letterlijk direct na de slotregel staan (leerlus/AC-3), dus `gh issue create` komt in de tekst eerst;
-  // de volgorde in de tijd staat er met woorden: de zoektocht gebeurt vóór het indienen.
+  // The closing step must literally be right after the closing line (leerlus/AC-3), so `gh issue create` comes first in
+  // the text; the order in time is stated in words: the search happens before filing.
   test('leerlus-bewijs/AC-14: de zoektocht staat vóór het indienen van een nieuw leerpunt', () => {
     const zoek = eerste('gh issue list');
     expect(zoek).toBeGreaterThanOrEqual(0);
-    // GEWIJZIGD (english-conversion-rulebook/AC-18): English key words; was /vóór het indienen/i.
+    // CHANGED (english-conversion-rulebook/AC-18): English key words; was /vóór het indienen/i.
     expect(stap.slice(Math.max(0, zoek - 300), zoek)).toMatch(/before filing/i);
   });
 
@@ -53,9 +53,9 @@ describe('leerlus-bewijs/AC-14 opleveren stap 8: afstemmen, bijwerken en sluiten
     },
   );
 
-  // Stap 8 draait na de merge; een opgelost leerpunt moet dus al in de PR staan (ADR 0101 punt 6, Herzien).
+  // Step 8 runs after the merge; a fixed lesson must therefore already be in the PR (ADR 0101 point 6, Revised).
   test('leerlus-bewijs/AC-14: CI-lus stap 1 noemt de zoektocht vóór het openen van de PR met Closes en ## Leerpunt', () => {
-    // GEWIJZIGD (english-conversion-rulebook/AC-18): the heading, step 2 and the key words are English; was /^## CI-lus tot groen/m, /^2\. Wacht met/m and
+    // CHANGED (english-conversion-rulebook/AC-18): the heading, step 2 and the key words are English; was /^## CI-lus tot groen/m, /^2\. Wacht met/m and
     // /vóór het openen van de PR/i.
     const start = SKILL.search(/^## CI loop until green/m);
     const eind = SKILL.search(/^2\. Wait with/m);
@@ -67,7 +67,7 @@ describe('leerlus-bewijs/AC-14 opleveren stap 8: afstemmen, bijwerken en sluiten
     expect(stap1).toContain('## Leerpunt');
   });
 
-  // GEWIJZIGD (english-conversion-rulebook/AC-18): the closing line is English; was 'geen open leerpunt geraakt'.
+  // CHANGED (english-conversion-rulebook/AC-18): the closing line is English; was 'geen open leerpunt geraakt'.
   test('leerlus-bewijs/AC-14: de slotregel is "no open lesson touched"', () => {
     expect(stap).toContain('no open lesson touched');
   });
@@ -115,7 +115,7 @@ describe('leerlus-bewijs/AC-14 opleveren stap 8: afstemmen, bijwerken en sluiten
   test.each(['`leerpunt`', '`leerpunt-onvolledig`', '`leerpunt-zonder-bewijs`'])(
     'leerlus-bewijs/AC-14: de MCP-hoofdsessie zet nooit het label %s',
     (label) => {
-      // GEWIJZIGD (english-conversion-rulebook/AC-18): English key word; was /nooit/i.
+      // CHANGED (english-conversion-rulebook/AC-18): English key word; was /nooit/i.
       const na = stap.split(/never/i).slice(1);
       expect(na.some((deel) => deel.slice(0, 250).includes(label))).toBe(true);
     },
@@ -126,11 +126,11 @@ describe('leerlus-bewijs/AC-15 framework, AGENTS.md en nieuwe-app verwijzen naar
   test.each(['R-WERK-13', 'R-ROL-07', 'R-ROL-12', 'R-SEC-09'])(
     'leerlus-bewijs/AC-15: framework %s noemt bijwerken en sluiten als duplicaat met ADR 0101',
     (id) => {
-      // GEWIJZIGD (english-conversion-expand/AC-30): the rulebook id is resolved through ruleId
+      // CHANGED (english-conversion-expand/AC-30): the rulebook id is resolved through ruleId
       const regel = regelMet(framework, `**${ruleId(id)}**`);
       expect(regel.length).toBeGreaterThan(0);
       expect(regel).toContain('0101');
-      // GEWIJZIGD (english-conversion-rulebook/AC-21): the framework line is English; was /duplicaat/i and /bijwerk/i;
+      // CHANGED (english-conversion-rulebook/AC-21): the framework line is English; was /duplicaat/i and /bijwerk/i;
       // code spans are left out so the flag `--duplicate-of` does not count as the word
       expect(regel.replace(/`[^`]*`/g, '')).toMatch(/\bduplicate\b/i);
       expect(regel).toMatch(/\bupdat(?:e|es|ing)\b/i);
@@ -138,13 +138,13 @@ describe('leerlus-bewijs/AC-15 framework, AGENTS.md en nieuwe-app verwijzen naar
   );
 
   test('leerlus-bewijs/AC-15: AGENTS.md, de regel over externe diensten, noemt bijwerken en sluiten als duplicaat met ADR 0101', () => {
-    // GEWIJZIGD (english-conversion-rulebook/AC-11): AGENTS.md is English; was 'Externe diensten via hun CLI',
+    // CHANGED (english-conversion-rulebook/AC-11): AGENTS.md is English; was 'Externe diensten via hun CLI',
     // '(aanmaken, bijwerken, sluiten)' and /bijwerk/i
     const regel = regelMet(agents, 'External services via their CLI');
     expect(regel.length).toBeGreaterThan(0);
     expect(regel).toContain('0101');
-    // GEWIJZIGD (leerlus-bewijs/AC-21, ADR 0109): was `/duplicaat/i`; AGENTS.md zegt nu "sluiten" in plaats van "sluiten als
-    // duplicaat" (de eigenaar, 2026-11-24). De verwijzing naar 0101 en "bijwerken" blijven.
+    // CHANGED (leerlus-bewijs/AC-21, ADR 0109): was `/duplicaat/i`; AGENTS.md now says "close" instead of "close as
+    // duplicate" (the owner, 2026-11-24). The reference to 0101 and "update" stay.
     expect(regel).toContain('(create, update, close)');
     expect(regel).toMatch(/\bupdate\b/i);
   });
@@ -168,20 +168,20 @@ describe('leerlus-bewijs/AC-15 framework, AGENTS.md en nieuwe-app verwijzen naar
   });
 });
 
-// Spec leerlus-bewijs AC-17 (skilltekst), AC-18 en AC-21, ADR 0109.
+// Spec leerlus-bewijs AC-17 (skill text), AC-18 and AC-21, ADR 0109.
 describe('leerlus-bewijs/AC-17 opleveren stap 8: de MCP-route in de cloud', () => {
   test('leerlus-bewijs/AC-17: noemt state_reason completed (na de comment) of duplicate, en nooit not_planned of heropenen', () => {
     expect(stap).toContain('state_reason');
     expect(stap).toMatch(/state_reason[^\n]*`completed`|`completed`[^\n]*state_reason/);
     expect(stap).toMatch(/state_reason[^\n]*`duplicate`|`duplicate`[^\n]*state_reason/);
-    // GEWIJZIGD (english-conversion-rulebook/AC-18): English key words; was /nooit/i and /heropen|`open`/i.
+    // CHANGED (english-conversion-rulebook/AC-18): English key words; was /nooit/i and /heropen|`open`/i.
     const na = stap.split(/never/i).slice(1);
     expect(na.some((deel) => deel.slice(0, 200).includes('not_planned'))).toBe(true);
     expect(na.some((deel) => /reopen|`open`/i.test(deel.slice(0, 250)))).toBe(true);
   });
 
   test('leerlus-bewijs/AC-17: elke MCP-schrijfactie is een toestemmingsprompt; zonder meekijker staat de route stil', () => {
-    // GEWIJZIGD (english-conversion-rulebook/AC-18): English key words; was /toestemmingsprompt/i and /stil/i.
+    // CHANGED (english-conversion-rulebook/AC-18): English key words; was /toestemmingsprompt/i and /stil/i.
     expect(stap).toMatch(/permission prompt/i);
     expect(stap).toMatch(/stands still/i);
   });
@@ -210,7 +210,7 @@ describe('leerlus-bewijs/AC-18 opleveren stap 8: opgelost op main, met verwijzin
     expect(tekst).toBeLessThan(sluit);
   });
 
-  // GEWIJZIGD (english-conversion-rulebook/AC-18): English fragments; was 'commit-SHA' and 'komma'.
+  // CHANGED (english-conversion-rulebook/AC-18): English fragments; was 'commit-SHA' and 'komma'.
   test.each(['#<nr>', 'ADR <nnnn>', 'commit SHA', 'comma'])(
     'leerlus-bewijs/AC-18: noemt de verwijzingsvormen (%s)',
     (fragment) => {
@@ -219,14 +219,14 @@ describe('leerlus-bewijs/AC-18 opleveren stap 8: opgelost op main, met verwijzin
   );
 
   test('leerlus-bewijs/AC-18: elke verwijzing moet geldig zijn; anders geen sluiting maar deels', () => {
-    // GEWIJZIGD (english-conversion-rulebook/AC-18): English key words; was elke verwijzing … geldig and ongeldig … deels.
+    // CHANGED (english-conversion-rulebook/AC-18): English key words; was elke verwijzing … geldig and ongeldig … deels.
     expect(stap).toMatch(/every reference[^\n]*valid|valid[^\n]*every reference/i);
     expect(stap).toMatch(/invalid[\s\S]{0,200}deels|deels[\s\S]{0,200}invalid/i);
   });
 
   test('leerlus-bewijs/AC-18: not planned, achterhaald en heropenen blijven bij de eigenaar', () => {
     expect(stap).toMatch(/not\s+planned/);
-    // GEWIJZIGD (english-conversion-rulebook/AC-18): English key words; was /achterhaald/, /heropen/ and /eigenaar/.
+    // CHANGED (english-conversion-rulebook/AC-18): English key words; was /achterhaald/, /heropen/ and /eigenaar/.
     expect(stap).toMatch(/outdated/);
     expect(stap).toMatch(/reopen/);
     expect(stap).toMatch(/owner/);
@@ -235,11 +235,11 @@ describe('leerlus-bewijs/AC-18 opleveren stap 8: opgelost op main, met verwijzin
   test.each(['R-ROL-12', 'R-SEC-09', 'R-WERK-13'])(
     'leerlus-bewijs/AC-18: framework %s noemt sluiten als opgelost met verwijzing en ADR 0109',
     (id) => {
-      // GEWIJZIGD (english-conversion-expand/AC-30): the rulebook id is resolved through ruleId
+      // CHANGED (english-conversion-expand/AC-30): the rulebook id is resolved through ruleId
       const regel = regelMet(framework, `**${ruleId(id)}**`);
       expect(regel.length).toBeGreaterThan(0);
       expect(regel).toContain('0109');
-      // GEWIJZIGD (english-conversion-rulebook/AC-21): the framework line is English; was /opgelost/i and /verwijzing/i
+      // CHANGED (english-conversion-rulebook/AC-21): the framework line is English; was /opgelost/i and /verwijzing/i
       // (R-WERK-13 keeps the parsed comment `opgelost: <verwijzing>` in a code span)
       expect(regel).toMatch(/\bresolved\b/i);
       expect(regel).toMatch(/\breference\b|<verwijzing>/i);
@@ -249,7 +249,7 @@ describe('leerlus-bewijs/AC-18 opleveren stap 8: opgelost op main, met verwijzin
 
 describe('leerlus-bewijs/AC-21 AGENTS.md: sluiten in plaats van sluiten als duplicaat', () => {
   test('leerlus-bewijs/AC-21: de regel over externe diensten noemt "een leerpunt-issue (aanmaken, bijwerken, sluiten)"', () => {
-    // GEWIJZIGD (english-conversion-rulebook/AC-11): AGENTS.md is English; was 'Externe diensten via hun CLI' and
+    // CHANGED (english-conversion-rulebook/AC-11): AGENTS.md is English; was 'Externe diensten via hun CLI' and
     // 'een leerpunt-issue (aanmaken, bijwerken, sluiten)'
     const regel = regelMet(agents, 'External services via their CLI');
     expect(regel).toContain('a lesson issue (create, update, close)');
@@ -261,7 +261,7 @@ describe('leerlus-bewijs/AC-21 AGENTS.md: sluiten in plaats van sluiten als dupl
       recognizes: ['sluiten als duplicaat', 'Sluiten als duplicaat'],
       allows: ['sluiten', 'sluiten) of een PR'],
     });
-    // GEWIJZIGD (english-conversion-rulebook/AC-11): the English equivalent beside the Dutch absence assertion
+    // CHANGED (english-conversion-rulebook/AC-11): the English equivalent beside the Dutch absence assertion
     expectAbsent(agents, /close as (?:a )?duplicate/i, {
       recognizes: ['close as duplicate', 'Close as a duplicate'],
       allows: ['close', 'close) or a PR'],

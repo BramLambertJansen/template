@@ -12,10 +12,10 @@ import {
   specKoppenViolations,
 } from '../../scripts/kit/check-docs.mjs';
 
-// Spec spec-koppen (docs/template/specs/spec-koppen.md), tests vóór de bouw. Ingang: `docsKrimp(dir)` (strikt kanaal) in
-// een tijdelijke git-repo met `refs/remotes/origin/main` als basis en de werkmap (getrackt) als head, plus de pure
-// `specKoppenViolations({ file, text, oud })`. Sleutels: `docs:<bestand>:kop-ontbreekt:<kop>` en `...:kop-leeg:<kop>`
-// (<bestand> is het pad van de spec, zoals bij `docs:<bestand>:status-gebouwd`).
+// Spec spec-koppen (docs/template/specs/spec-koppen.md), tests before the build. Entry: `docsKrimp(dir)` (strict
+// channel) in a temporary git repo with `refs/remotes/origin/main` as base and the worktree (tracked) as head, plus
+// the pure `specKoppenViolations({ file, text, oud })`. Keys: `docs:<bestand>:kop-ontbreekt:<kop>` and
+// `...:kop-leeg:<kop>` (<bestand> is the path of the spec, as with `docs:<bestand>:status-gebouwd`).
 const root = path.resolve(import.meta.dirname, '../..');
 const dirs: string[] = [];
 beforeEach(() => {
@@ -39,7 +39,7 @@ function schrijf(dir: string, bestanden: Record<string, string>) {
 }
 
 const SPEC = 'docs/template/specs/x.md';
-// Bewust een eigen lijst: de toets mag niet meebewegen met de export (die toetst AC-5 apart).
+// A list of its own on purpose: the test must not move along with the export (AC-5 tests that separately).
 const VOL = [
   'Doel',
   'Rollen en wie wat ziet',
@@ -75,13 +75,13 @@ type Opties = {
   inhoud?: Record<string, string>;
 };
 
-/** Een spec met de gegeven koppen, elk met inhoud (tenzij `inhoud` iets anders zegt). */
+/** A spec with the given headings, each with content (unless `inhoud` says otherwise). */
 function tekst({ koppen = VOL, mini = false, ac = AC1, status = 'voorstel', inhoud = {} }: Opties = {}): string {
   const kop = (naam: string) => `## ${naam}\n\n${naam === 'Acceptatiecriteria' ? ac : (inhoud[naam] ?? 'Inhoud.')}\n`;
   return `---\nstatus: ${status}\nnamespace: x\n${mini ? 'sjabloon: mini\n' : ''}---\n\n# X\n\n${koppen.map(kop).join('\n')}`;
 }
 
-/** Een repo met `basis` gecommit als origin/main en daarna `head` in de werkmap (getrackt, niet gecommit). */
+/** A repo with `basis` committed as origin/main and then `head` in the worktree (tracked, not committed). */
 function repo(basis: Record<string, string>, head: Record<string, string> = {}): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'spec-koppen-'));
   dirs.push(dir);
@@ -151,7 +151,7 @@ describe('spec-koppen: AC-1 een ontbrekende kop', { timeout: 60_000 }, () => {
     const zonderVragen = MINI.filter((kop) => kop !== 'Open vragen');
     const rood = repo({}, { [SPEC]: tekst({ koppen: zonderVragen, mini: true }) });
     expect(await sleutels(rood)).toEqual([ontbreekt('Open vragen')]);
-    // Zonder `sjabloon: mini` is dezelfde tekst een volledige spec: dan ontbreken er koppen.
+    // Without `sjabloon: mini` the same text is a full spec: then headings are missing.
     const alsVol = await sleutels(repo({}, { [SPEC]: tekst({ koppen: MINI }) }));
     expect(alsVol).toContain(ontbreekt('Koppeling'));
     expect(alsVol).toContain(ontbreekt('Randgevallen'));
@@ -313,12 +313,12 @@ describe('spec-koppen: AC-3 nieuw of gewijzigd', { timeout: 60_000 }, () => {
     const metTestplan = tekst({ koppen: [...ZONDER, 'Testplan'], inhoud: { Doel: 'Zie [de uitleg](docs/a.md).' } });
     const dir = repo({ [SPEC]: OUD }, { [SPEC]: metTestplan });
     expect(await sleutels(dir)).toEqual([ontbreekt('Koppeling')]);
-    // Een kop weghalen verandert de verzameling ook.
+    // Removing a heading changes the set too.
     const vol = tekst();
     const minder = tekst({ koppen: VOL.filter((kop) => kop !== 'Testplan') });
     expect(pure(minder, vol)).toEqual([ontbreekt('Testplan')]);
     expect(pure(vol, vol)).toEqual([]);
-    // Een extra kop erbij verandert de verzameling, maar levert zelf geen overtreding op.
+    // An extra heading changes the set, but gives no violation by itself.
     expect(pure(tekst({ koppen: [...VOL, 'Extra'] }), vol)).toEqual([]);
   });
 
@@ -390,7 +390,7 @@ describe('spec-koppen: AC-3 nieuw of gewijzigd', { timeout: 60_000 }, () => {
       },
     );
     expect(await sleutels(dir)).toEqual([]);
-    // Een spec in docs/specs/ (app) telt wel.
+    // A spec in docs/specs/ (app) does count.
     expect((await sleutels(repo({}, { 'docs/specs/y.md': kaal }))).length).toBeGreaterThan(0);
   });
 

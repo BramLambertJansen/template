@@ -1,7 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
-// Ontwikkelgemakken 2, 5, 6 en 7: de bedrading in de echte configuratie (.claude/settings.json, lefthook.yml en de stubs).
+// Developer conveniences 2, 5, 6 and 7: the wiring in the real configuration (.claude/settings.json, lefthook.yml and
+// the stubs).
 
 function isRecord(x: unknown): x is Record<string, unknown> {
   return typeof x === 'object' && x !== null && !Array.isArray(x);
@@ -28,7 +29,7 @@ function commandHooks(event: string): { command: string; timeout: unknown }[] {
   });
 }
 
-/** De regels van een top-level sleutel in lefthook.yml, tot de volgende top-level sleutel. */
+/** The lines of a top-level key in lefthook.yml, up to the next top-level key. */
 function lefthookSectie(naam: string): string {
   const regels = readFileSync('lefthook.yml', 'utf8').split('\n');
   const start = regels.indexOf(`${naam}:`);
@@ -72,11 +73,11 @@ test('lefthook: pre-push meldt de achterstand op main naast gate-fast', () => {
 
   expect(prePush).toContain('node scripts/kit/main-achterstand.mjs');
   expect(prePush).toContain('name: gate-fast');
-  // GEWIJZIGD (leerpunt #1087, eigenaarbesluit): de pre-push start gate:fast via mise exec.
+  // CHANGED (lesson #1087, owner decision): the pre-push starts gate:fast via mise exec.
   expect(prePush).toContain('run: mise exec -- pnpm gate:fast');
 });
 
-/** Elke job in lefthook.yml als hook, naam en run-regel. */
+/** Every job in lefthook.yml as hook, name and run line. */
 function lefthookJobs(): { hook: string; naam: string; run: string }[] {
   const jobs: { hook: string; naam: string; run: string }[] = [];
   let hook = '';
@@ -92,10 +93,10 @@ function lefthookJobs(): { hook: string; naam: string; run: string }[] {
   return jobs;
 }
 
-// Leerpunt #1087: een job die de toolchain-voorcontrole raakt (gate:fast start feiten.mjs in de tests), draait op de Node
-// en pnpm uit mise.toml en package.json van de branch, niet op die van PATH; anders kan een pin-bump in de cloud niet door
-// de pre-push. Uitzonderingen raken de voorcontrole niet: een kit-script dat alleen node:-modules laadt, of een tool via
-// `pnpm exec` zonder kit-script.
+// Lesson #1087: a job that touches the toolchain pre-check (gate:fast starts feiten.mjs in the tests) runs on the Node
+// and pnpm from mise.toml and package.json of the branch, not on those of PATH; otherwise a pin bump in the cloud
+// cannot get through the pre-push. Exceptions do not touch the pre-check: a kit script that loads only node: modules,
+// or a tool via `pnpm exec` without a kit script.
 const ZONDER_MISE: Record<string, string> = {
   'pre-commit/format': 'pnpm exec prettier: geen kit-script, geen voorcontrole',
   'pre-commit/lint': 'pnpm exec eslint: geen kit-script, geen voorcontrole',

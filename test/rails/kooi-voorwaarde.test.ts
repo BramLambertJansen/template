@@ -4,9 +4,9 @@ import path from 'node:path';
 import ts from 'typescript';
 import { describe, expect, test } from 'vitest';
 
-// Statische toets van drie AC's die tot #824 in de baseline stonden (leerpunt #828): kooi/AC-6 (bestaande fragmenten via
-// de kooi) en tests-naar-vermogen/AC-3 en AC-4 (de voorwaarde `kooi` in het testbestand zelf). Via de AST van TypeScript,
-// niet met regex over de bron (R-CODE-01), zoals test/rails/contract-sjabloon-cursor-keys.test.ts.
+// Static test of three ACs that were in the baseline until #824 (lesson #828): kooi/AC-6 (existing fragments through
+// the cage) and tests-naar-vermogen/AC-3 and AC-4 (the condition `kooi` in the test file itself). Through the AST of
+// TypeScript, not with regex over the source (R-CODE-01), like test/rails/contract-sjabloon-cursor-keys.test.ts.
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const DIT_BESTAND = 'test/rails/kooi-voorwaarde.test.ts';
 const ONTBREEKT = "vermogen('kooi').ontbreekt";
@@ -39,21 +39,22 @@ function aanroepen(wortelKnoop: ts.Node): ts.CallExpression[] {
   return knopen(wortelKnoop).filter(ts.isCallExpression);
 }
 
-/** De naam links in een aanroepketen: `test` voor `test.skipIf(a).each(b)(c)`. */
+/** The leftmost name in a call chain: `test` for `test.skipIf(a).each(b)(c)`. */
 function wortel(expressie: ts.Expression): string | undefined {
   let deel = expressie;
   while (ts.isPropertyAccessExpression(deel) || ts.isCallExpression(deel)) deel = deel.expression;
   return ts.isIdentifier(deel) ? deel.text : undefined;
 }
 
-/** De naam van de aangeroepen functie of methode: `skip` voor `ctx.skip(…)`, `inKooi` voor `inKooi(…)`. */
+/** The name of the called function or method: `skip` for `ctx.skip(…)`, `inKooi` for `inKooi(…)`. */
 function aangeroepen(aanroep: ts.CallExpression): string | undefined {
   const callee = aanroep.expression;
   if (ts.isIdentifier(callee)) return callee.text;
   return ts.isPropertyAccessExpression(callee) ? callee.name.text : undefined;
 }
 
-// Vorm a en c: `<ontvanger>.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding)`; vorm b: `.skipIf(vermogen('kooi').ontbreekt)`.
+// Form a and c: `<ontvanger>.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding)`; form b:
+// `.skipIf(vermogen('kooi').ontbreekt)`.
 function isVoorwaarde(knoop: ts.Node): boolean {
   if (!ts.isCallExpression(knoop) || !ts.isPropertyAccessExpression(knoop.expression)) return false;
   const argumenten = knoop.arguments.map((argument) => argument.getText().replace(/\s+/g, ''));
@@ -73,7 +74,7 @@ function isFunctie(knoop: ts.Node): knoop is Functie {
   return ts.isArrowFunction(knoop) || ts.isFunctionExpression(knoop) || ts.isFunctionDeclaration(knoop);
 }
 
-/** De aanroep waarvan deze functie de callback is, als die aanroep met `naam` begint (`test`, `it`, `describe`). */
+/** The call of which this function is the callback, if that call starts with `naam` (`test`, `it`, `describe`). */
 function callbackVan(functie: Functie, namen: readonly string[]): ts.CallExpression | undefined {
   const ouder = functie.parent;
   if (!ts.isCallExpression(ouder) || !ouder.arguments.some((argument) => argument === functie)) return undefined;
@@ -81,14 +82,14 @@ function callbackVan(functie: Functie, namen: readonly string[]): ts.CallExpress
   return naam !== undefined && namen.includes(naam) ? ouder : undefined;
 }
 
-/** De naam van een hulpfunctie: `function draai()` of `const draai = () => …`. */
+/** The name of a helper function: `function draai()` or `const draai = () => …`. */
 function helpernaam(functie: Functie): ts.Identifier | undefined {
   if (ts.isFunctionDeclaration(functie)) return functie.name;
   const ouder = functie.parent;
   return ts.isVariableDeclaration(ouder) && ts.isIdentifier(ouder.name) ? ouder.name : undefined;
 }
 
-/** Een beforeEach met de voorwaarde in een omsluitend describe-blok (ook een buitenste). */
+/** A beforeEach with the condition in an enclosing describe block (an outer one too). */
 function describeGedekt(testAanroep: ts.CallExpression): boolean {
   for (let knoop: ts.Node = testAanroep.parent; !ts.isSourceFile(knoop); knoop = knoop.parent) {
     if (!isFunctie(knoop) || callbackVan(knoop, ['describe']) === undefined || knoop.body === undefined) continue;
@@ -105,17 +106,17 @@ function describeGedekt(testAanroep: ts.CallExpression): boolean {
   return false;
 }
 
-// Per plek: de voorwaarde staat vóór de plek in een omsluitende functie (de test, of een hulpfunctie: vorm c), in de
-// aanroepketen van de test (`test.skipIf(…)`: vorm b) of in een beforeEach van een omsluitend describe. Een plek in een
-// hulpfunctie met een naam is gedekt als elke verwijzing naar die naam elders in het bestand gedekt is (ook `.map(draai)`).
-// Grenzen: namen worden per bestand vergeleken, niet per scope; diepte van hulpfuncties hooguit drie; elk omsluitend
-// describe telt (de spec noemt het kleinste); een skip in een geneste closure vóór de plek telt mee; een beforeEach op het
-// hoogste niveau of `describe.skipIf(…)` telt niet (vals rood, de veilige kant).
+// Per place: the condition is before the place in an enclosing function (the test, or a helper function: form c), in
+// the call chain of the test (`test.skipIf(…)`: form b) or in a beforeEach of an enclosing describe. A place in a named
+// helper function is covered if every reference to that name elsewhere in the file is covered (also `.map(draai)`).
+// Limits: names are compared per file, not per scope; depth of helper functions at most three; every enclosing
+// describe counts (the spec names the smallest); a skip in a nested closure before the place counts; a beforeEach at
+// the top level or `describe.skipIf(…)` does not count (false red, the safe side).
 function gedekt(plek: ts.Node, diepte = 0): boolean {
   for (let knoop: ts.Node = plek.parent; !ts.isSourceFile(knoop); knoop = knoop.parent) {
     if (!isFunctie(knoop)) continue;
-    // Een describe-callback is geen test: wat daar draait (body, beforeAll) wordt nooit overgeslagen, en een skip in een
-    // buurtest daarbinnen dekt het niet.
+    // A describe callback is not a test: what runs there (body, beforeAll) is never skipped, and a skip in a
+    // neighbouring test inside it does not cover it.
     if (callbackVan(knoop, ['describe']) !== undefined) return false;
     if (heeftVoorwaarde(knoop, plek.getStart())) return true;
     const testAanroep = callbackVan(knoop, ['test', 'it']);
@@ -133,7 +134,7 @@ function verwijzingenGedekt(naam: ts.Identifier, diepte: number): boolean {
   return verwijzingen.length > 0 && verwijzingen.every((verwijzing) => gedekt(verwijzing, diepte));
 }
 
-/** De regelnummers van elke aanroep van inKooi zonder voorwaarde. */
+/** The line numbers of every call of inKooi without a condition. */
 function ongedekt(bestand: ts.SourceFile): number[] {
   return aanroepen(bestand)
     .filter((aanroep) => aangeroepen(aanroep) === 'inKooi')
@@ -242,7 +243,7 @@ function tmpdirEigenschappen(knoop: ts.Node): ts.PropertyAssignment[] {
 }
 
 describe('tests-naar-vermogen/AC-4: de voorwaarde in de kooibestanden en TMPDIR in de twee uitzonderingen', () => {
-  // De andere vijf bestanden uit de AC zijn verwijderd (ADR 0091, ADR 0089) en staan in de spec als vervallen.
+  // The other five files from the AC are removed (ADR 0091, ADR 0089) and are in the spec as withdrawn.
   const MET_VOORWAARDE = [
     'test/hooks/rolhek-gh-allowlist.test.ts',
     'test/docs/start-nieuwe-app.test.ts',
@@ -282,7 +283,10 @@ const SHELL = /^(\/bin\/|\/usr\/bin\/)?(ba|da|z)?sh$/;
 const OPTIE_C = /^-[a-z]*c[a-z]*$/;
 const SPAWN = ['spawn', 'spawnSync', 'execFile', 'execFileSync'];
 
-/** Een shell met een optie met `c` als commando (`sh -c`, `bash -eu -c`), zoals de lintregel van kooi/AC-5, of `shell:` anders dan `false`. */
+/**
+ * A shell with an option with `c` as the command (`sh -c`, `bash -eu -c`), like the lint rule of kooi/AC-5, or `shell:`
+ * other than `false`.
+ */
 function shellAanroepen(bestand: ts.SourceFile): string[] {
   const viaArgumenten = aanroepen(bestand).filter((aanroep) => {
     const [commando, argumenten] = aanroep.arguments;
@@ -337,7 +341,7 @@ describe('kooi/AC-6: bestaande fragmenten draaien via inKooi, zonder shell', () 
 
   test('kooi/AC-6: het bash -eu -c-fragment uit ci.yml in ci-scan draait via inKooi', () => {
     const bestand = lees('test/rails/ci-scan.test.ts');
-    // `bash -eu -c` in ci.yml: de kooi draait het fragment met `set -eu` ervoor, en dan het run-blok zelf.
+    // `bash -eu -c` in ci.yml: the cage runs the fragment with `set -eu` before it, and then the run block itself.
     const metRunBlock = inKooiArgument(bestand).filter((argument) => {
       if (!ts.isTemplateExpression(argument) || argument.head.text !== 'set -eu\n') return false;
       const [eerste] = argument.templateSpans;

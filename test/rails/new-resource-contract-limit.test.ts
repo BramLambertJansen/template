@@ -7,10 +7,11 @@ import { z } from 'zod';
 import { plan } from '../../scripts/kit/new-resource.mjs';
 import { expectAbsent } from '../support/absence.ts';
 
-// suitecontract/AC-3 (docs/template/specs/suite-volgt-contract.md, ontwerp 2): het contract dat pnpm new:resource maakt geeft
-// defineListSearch een `pageSize: <NAAM>_PAGE_SIZE`, zodat de lijstroute `limit` tot en met die grens accepteert en de suite hem
-// kan sturen. De gegenereerde contractmodule wordt echt geladen (zoals test/rails/new-resource-lijst.test.ts), nu met
-// src/shared/limits.ts erbij: het contract importeert de constante daaruit.
+// suitecontract/AC-3 (docs/template/specs/suite-volgt-contract.md, Ontwerp 2): the contract that pnpm new:resource makes
+// gives defineListSearch a `pageSize: <NAAM>_PAGE_SIZE`, so that the list route accepts `limit` up to and including
+// that limit and the suite can send it. The generated contract module is really loaded (like
+// test/rails/new-resource-lijst.test.ts), now with src/shared/limits.ts added: the contract imports the constant from
+// it.
 
 const NODIG = [
   '.prettierrc.json',
@@ -75,8 +76,8 @@ beforeAll(async () => {
       mkdirSync(path.dirname(path.join(werkmap, pad)), { recursive: true });
       writeFileSync(path.join(werkmap, pad), tekst);
     };
-    // De gegenereerde bestanden die het contract nodig heeft; kit.ts is het echte bestand. limits.ts is nieuw in deze lijst:
-    // het contract importeert er <NAAM>_PAGE_SIZE uit.
+    // The generated files the contract needs; kit.ts is the real file. limits.ts is new in this list:
+    // the contract imports <NAAM>_PAGE_SIZE from it.
     for (const pad of [
       `src/shared/contracts/${naam}.ts`,
       'src/shared/ids.ts',

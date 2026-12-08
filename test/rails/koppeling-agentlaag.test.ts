@@ -3,9 +3,9 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { integrationTraitCatalog } from '../../src/core/api/integrations/index.ts';
 
-// Spec koppeling-agentlaag, AC-7 t/m AC-13: tekstchecks op de skill `nieuwe-koppeling`, de paragraaf "Koppeling" in het
-// spec-template, het hoofdstuk in het gouden pad en de afsluitchecks van architect en reviewer. AC-8 leest de catalogus
-// uit core, zodat een bouw-PR die een waarde bouwt ook de stopregel weghaalt (en omgekeerd).
+// Spec koppeling-agentlaag, AC-7 to AC-13: text checks on the skill `nieuwe-koppeling`, the section "Koppeling" in the
+// spec template, the chapter in the golden path and the closing checks of architect and reviewer. AC-8 reads the
+// catalogue from core, so a build PR that builds a value also removes the stop rule (and the other way round).
 
 const SKILL = '.claude/skills/nieuwe-koppeling/SKILL.md';
 const lees = (pad: string): string => (existsSync(pad) ? readFileSync(pad, 'utf8') : '');
@@ -25,7 +25,7 @@ const SPECS = [
   'koppelingsvorm',
 ];
 
-// Bewust lokaal: testbestanden importeren niets van elkaar, dus dezelfde korte parser als in agents.test.ts.
+// Local on purpose: test files import nothing from each other, so the same short parser as in agents.test.ts.
 function frontmatter(text: string): Record<string, string> {
   const block = /^---\n([\s\S]*?)\n---\n/.exec(text)?.[1] ?? '';
   return Object.fromEntries(
@@ -41,7 +41,7 @@ function koppen(tekst: string): string[] {
   return [...tekst.matchAll(/^## (.+?)\s*$/gm)].map((match) => match[1] ?? '');
 }
 
-// De tekst van een `## `-sectie tot de volgende `## `-kop; leeg als de kop ontbreekt.
+// The text of a `## ` section up to the next `## ` heading; empty if the heading is missing.
 function sectie(tekst: string, kop: string): string {
   const start = new RegExp(`^## ${kop}\\s*$`, 'm').exec(tekst);
   if (start === null) return '';
@@ -50,7 +50,7 @@ function sectie(tekst: string, kop: string): string {
   return einde === null ? rest : rest.slice(0, einde.index);
 }
 
-// Regels met het woord "stop" (ook "Stop", niet "Stoppen").
+// Lines with the word "stop" (also "Stop", not "Stoppen").
 const stopregels = skill.split('\n').filter((regel) => /\bstop\b/i.test(regel));
 const catalogus = integrationTraitCatalog();
 const waarden = (built: boolean): string[] =>
@@ -136,7 +136,8 @@ describe('koppeling-agentlaag/AC-11: paragraaf "Koppeling" in het spec-template'
       expect(koppeling.toLowerCase()).toContain(naam);
     }
     expect(koppeling).toContain('n.v.t.');
-    // GEWIJZIGD (templateregime AC-11, ADR 0089 punt 1 en 6): de reeks 0100+ is vervallen; de paragraaf noemt het app-ADR.
+    // CHANGED (templateregime AC-11, ADR 0089 point 1 and 6): the series 0100+ is withdrawn; the section names the
+    // app ADR.
     expect(koppeling).toContain('app-ADR');
   });
 
@@ -150,7 +151,7 @@ describe('koppeling-agentlaag/AC-11: paragraaf "Koppeling" in het spec-template'
     expect(kolommen).toStrictEqual(['Methode', 'Padsjabloon', 'Time-out', 'Herhaalbaar', 'Schema', 'Foutcode']);
   });
 
-  // OV-3: het skelet van `pnpm new:resource` volgt dezelfde koppen (new-resource-spec-vorm blijft groen).
+  // OV-3: the skeleton of `pnpm new:resource` follows the same headings (new-resource-spec-vorm stays green).
   test('koppeling-agentlaag/AC-11: spec.md.tmpl heeft ## Koppeling direct na ## Routes en foutcodes, met "n.v.t. — geen externe dienst."', () => {
     const lijst = koppen(specSjabloon);
 

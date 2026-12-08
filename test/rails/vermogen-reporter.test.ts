@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 
-// tests-naar-vermogen/AC-5 (de ⚠-regel), AC-6 (reporter en CI-kenmerk): vitest draait op een fixture met één skip en één
-// todo, met de reporter test/setup/skip-reporter.ts. De uitslag van de kooi staat in de fixtureconfig vast
-// (`provide: { kooi }` = de vorm die test/setup/vermogen.ts levert), zodat de test overal hetzelfde meet.
+// tests-naar-vermogen/AC-5 (the ⚠ line), AC-6 (reporter and CI marker): vitest runs on a fixture with one skip and one
+// todo, with the reporter test/setup/skip-reporter.ts. The outcome of the cage is fixed in the fixture config
+// (`provide: { kooi }` = the shape that test/setup/vermogen.ts provides), so the test measures the same everywhere.
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const VITEST = path.join(ROOT, 'node_modules', 'vitest', 'vitest.mjs');
 const REPORTER = path.join(ROOT, 'test', 'setup', 'skip-reporter.ts');

@@ -6,9 +6,10 @@ import { pathToFileURL } from 'node:url';
 import { afterEach, expect, test } from 'vitest';
 
 // meting-kerncijfers/AC-3/AC-4: scripts/kit/leespad.mjs (`pnpm leespad [--json] [--ref <git-ref>]`).
-// Vorm: exporteert SCENARIOS (Record<naam, string[]>) en pure leespad(lees, scenarios) met lees(pad) => string | null
-// (null = bestaat niet); geeft Record<naam, { bytes: number, ontbreekt: string[] }>. De CLI leest uit process.cwd();
-// --json geeft { "scenarios": <hetzelfde> }. main draait alleen als het script direct wordt gestart (niet bij import).
+// Shape: exports SCENARIOS (Record<naam, string[]>) and a pure leespad(lees, scenarios) with lees(pad) => string | null
+// (null = does not exist); returns Record<naam, { bytes: number, ontbreekt: string[] }>. The CLI reads from
+// process.cwd(); --json gives { "scenarios": <the same> }. main runs only when the script is started directly (not on
+// import).
 const root = process.cwd();
 const script = path.join(root, 'scripts/kit/leespad.mjs');
 const dirs: string[] = [];
@@ -16,7 +17,7 @@ afterEach(() => {
   for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
 });
 
-// GEWIJZIGD (spec app-agentregels, R-TEST-02): `CLAUDE.md` importeert `docs/app.md`, dus het telt mee in beide scenario's.
+// CHANGED (spec app-agentregels, R-TEST-02): `CLAUDE.md` imports `docs/app.md`, so it counts in both scenarios.
 const NIEUW = [
   'AGENTS.md',
   'CLAUDE.md',
@@ -69,7 +70,7 @@ function commit(dir: string, bericht: string) {
   git(dir, 'commit', '-qm', bericht);
 }
 
-// Elk bestand krijgt een eigen lengte (ASCII, dus bytes = tekens).
+// Each file gets its own length (ASCII, so bytes = characters).
 function vol(): Record<string, string> {
   const alle = new Set([...NIEUW, ...LICHT, ...REVIEW]);
   return Object.fromEntries([...alle].map((p, i) => [p, 'x'.repeat(10 * (i + 1))]));
@@ -146,8 +147,8 @@ test('meting-kerncijfers/AC-3: --ref leest via git show, niet uit de werkmap', (
   const f = vol();
   const dir = repo(f);
   commit(dir, 'basis');
-  writeFileSync(path.join(dir, 'AGENTS.md'), 'y'.repeat(9999)); // werkmap wijkt af van HEAD
-  rmSync(path.join(dir, 'docs/dod.md')); // en een bestand ontbreekt alleen in de werkmap
+  writeFileSync(path.join(dir, 'AGENTS.md'), 'y'.repeat(9999)); // worktree differs from HEAD
+  rmSync(path.join(dir, 'docs/dod.md')); // and a file is missing only in the worktree
 
   const r = cli(dir, ['--json', '--ref', 'HEAD']);
 
@@ -181,7 +182,7 @@ test.each([[['--ref', 'bestaat-niet-xyz']], [['--ref', '--upload-pack=touch pwn'
   (args) => {
     const dir = repo(vol());
     commit(dir, 'basis');
-    expect(cli(dir, ['--ref', 'HEAD']).status).toBe(0); // het script bestaat en een geldige ref werkt
+    expect(cli(dir, ['--ref', 'HEAD']).status).toBe(0); // the script exists and a valid ref works
 
     const r = cli(dir, args);
 

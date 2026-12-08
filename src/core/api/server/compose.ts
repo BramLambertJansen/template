@@ -94,9 +94,9 @@ export interface ServerConfig<Services, Name extends string> {
   readonly files?: ServerFilesConfig;
 }
 
-// The parts with a connection or a port; a test mimics them.
+// The parts with a connection or a port; a test fakes them.
 export interface ServerParts {
-  // The signature of WithUser without the generic T (the outcome of work is unknown here): so a mimicked withUser
+  // The signature of WithUser without the generic T (the outcome of work is unknown here): so a faked withUser
   // (vi.fn<WithUser>), which cannot carry the T, fits too. composeServer restores the type.
   readonly withUser: (...args: Parameters<WithUser>) => ReturnType<WithUser>;
   readonly pingDatabase: () => Promise<void>;

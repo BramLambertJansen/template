@@ -7,10 +7,11 @@ import ts from 'typescript';
 import { afterAll, describe, expect, test } from 'vitest';
 import { pasToe, plan } from '../../scripts/kit/new-resource.mjs';
 
-// suitecontract/AC-4 (docs/template/specs/suite-volgt-contract.md, ontwerp 2): pnpm new:resource drukt naast de declaratie voor
-// test/security/resources.ts ook de regels af die <naam>:read en <naam>:write met de rollen uit --rollen aan PERMISSIE_ORACLE
-// (test/security/fixtures.ts) toevoegen. Zonder die regels is security/AC-4 ("de oracle heeft precies de sleutels van
-// permissions.names") rood. Het script schrijft fixtures.ts niet; zonder fixtures.ts in de kopie drukt het er niets voor af.
+// suitecontract/AC-4 (docs/template/specs/suite-volgt-contract.md, Ontwerp 2): next to the declaration for
+// test/security/resources.ts, pnpm new:resource also prints the lines that add <naam>:read and <naam>:write with the
+// roles from --rollen to PERMISSIE_ORACLE (test/security/fixtures.ts). Without those lines security/AC-4 ("the oracle
+// has exactly the keys of permissions.names") is red. The script does not write fixtures.ts; without fixtures.ts in the
+// copy it prints nothing for it.
 
 const FIXTURES = 'test/security/fixtures.ts';
 const RESOURCES = 'test/security/resources.ts';
@@ -36,7 +37,7 @@ afterAll(() => {
   for (const map of tijdelijkeMappen) rmSync(map, { recursive: true, force: true });
 });
 
-// Een kopie met de gewone bestanden, plus de bestanden van de securitysuite die de test erbij vraagt.
+// A copy with the ordinary files, plus the files of the security suite that the test asks for.
 function kopie(naam: string, extra: readonly string[]): string {
   const root = mkdtempSync(path.join(tmpdir(), 'new-resource-oracle-'));
   tijdelijkeMappen.push(root);
@@ -60,7 +61,7 @@ function bezoek(wortel: ts.Node, doe: (node: ts.Node) => void): void {
   });
 }
 
-// `{ … } as const satisfies Record<…>` en vergelijkbare omhulsels weg: de letterlijke objectwaarde eronder.
+// `{ … } as const satisfies Record<…>` and similar wrappers removed: the literal object value underneath.
 function uitgepakt(uitdrukking: ts.Expression): ts.Expression {
   let huidig = uitdrukking;
   while (ts.isSatisfiesExpression(huidig) || ts.isAsExpression(huidig) || ts.isParenthesizedExpression(huidig)) {
@@ -81,7 +82,7 @@ function teksten(uitdrukking: ts.Expression): string[] {
   return array.elements.filter(ts.isStringLiteralLike).map((element) => element.text);
 }
 
-// PERMISSIE_ORACLE als sleutel → rollen.
+// PERMISSIE_ORACLE as key → roles.
 function oracleVan(tekst: string): Map<string, string[]> {
   const uit = new Map<string, string[]>();
   bezoek(bron(FIXTURES, tekst), (node) => {
@@ -96,7 +97,7 @@ function oracleVan(tekst: string): Map<string, string[]> {
   return uit;
 }
 
-// permissions.names: 'app.use' van core plus de sleutels van de tabel in definePermissions(roles, { … }).
+// permissions.names: 'app.use' from core plus the keys of the table in definePermissions(roles, { … }).
 function permissieNamen(tekst: string): string[] {
   const namen = ['app.use'];
   bezoek(bron(PERMISSIES, tekst), (node) => {
@@ -110,9 +111,10 @@ function permissieNamen(tekst: string): string[] {
 
 const sorteer = (lijst: Iterable<string>): string[] => [...lijst].sort();
 
-// De sleutels die maar aan één kant staan. In de repo zelf is dat leeg (security/AC-4 bewaakt dat in test:db); in de kopie van
-// check:new-resource staat al een gegenereerde resource in permissions.ts waarvan de afgedrukte oracle-regel niet is toegepast.
-// De tests hieronder vergelijken daarom het verschil vóór en ná de generator, niet de volledige lijsten.
+// The keys that are on only one side. In the repo itself that is empty (security/AC-4 guards that in test:db); in the
+// copy of check:new-resource a generated resource is already in permissions.ts whose printed oracle line was not
+// applied.
+// So the tests below compare the difference before and after the generator, not the full lists.
 function verschil(oracle: Iterable<string>, tabel: readonly string[]): string[] {
   const links = new Set(oracle);
   const rechts = new Set(tabel);

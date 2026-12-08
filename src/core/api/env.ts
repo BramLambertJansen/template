@@ -5,7 +5,7 @@ import { z } from 'zod';
 // (ADR 0040, 0077).
 
 const DEFAULT_API_PORT = 8787;
-// Locally reachable only from the own machine; a container image sets API_HOST=0.0.0.0 explicitly.
+// Locally reachable only from this machine; a container image sets API_HOST=0.0.0.0 explicitly.
 const DEFAULT_API_HOST = '127.0.0.1';
 // One deadline for the whole stop (drain, runner and pools together, src/core/api/http/serve.ts); well within the usual
 // 30 s a container host gives after SIGTERM.

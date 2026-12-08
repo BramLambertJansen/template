@@ -15,11 +15,11 @@ import {
   routeTree,
 } from '../../scripts/kit/new-resource.mjs';
 
-// pnpm new:resource (ADR 0047): naam, fasen, rollen, weigeren zonder te schrijven, gate-wijzigingen die met Edit te zetten
-// zijn, de route-tree zonder Vite en het bestandsplan in docs/gouden-pad.md. Dat de uitvoer gate:fast haalt, bewijst
+// pnpm new:resource (ADR 0047): name, phases, roles, refusing without writing, gate changes that can be set with Edit,
+// the route tree without Vite and the file plan in docs/gouden-pad.md. That the output passes gate:fast is proven by
 // check:new-resource (OV-7).
 
-// De bestanden die fase 2 leest, in een tijdelijke map: de echte repo blijft onaangeraakt.
+// The files that phase 2 reads, in a temporary directory: the real repo stays untouched.
 const NODIG = [
   '.prettierrc.json',
   'db/ids.json',
@@ -32,7 +32,7 @@ const NODIG = [
   'src/web/copy/ui.ts',
   'src/web/lib/nav.ts',
   'src/web/routes.test.tsx',
-  // Spec privacy (privacy/AC-2): new:resource zet een regel in het privacyregister.
+  // Spec privacy (privacy/AC-2): new:resource puts a line in the privacy register.
   'docs/operations/privacyregister.md',
 ];
 
@@ -46,7 +46,7 @@ function kopie(spec: string | null): string {
 
 const goedgekeurd = '---\nstatus: goedgekeurd\nnamespace: invoices\n---\n\n# invoices\n';
 
-// De regels van de menutest die het nieuwe menu-item noemen.
+// The lines of the menu test that name the new menu item.
 function menuRegels(tekst: string | undefined): string[] {
   return (tekst ?? '').split('\n').filter((regel) => regel.includes("'invoices'"));
 }
@@ -153,9 +153,10 @@ describe('plan', () => {
     expect(readdirSync(path.join(root, 'db/migrations'))).toStrictEqual(readdirSync('db/migrations'));
   });
 
-  // Spec achtergrondtaken, jobs/AC-10 (OV-A5): elke nieuwe tabel krijgt een rij in de bewaarcatalogus, anders faalt de
-  // invariant "bewaarcatalogus" (db/tests/invarianten.sql). Deze test bewijst de vorm van de rij; dat hij de invariant haalt,
-  // bewijst alleen een migratie van een echte resource in pnpm test:db, en de lane-test (lane.test.ts) dat de lane hem doorlaat.
+  // Spec achtergrondtaken, jobs/AC-10 (OV-A5): every new table gets a row in the retention catalogue, otherwise the
+  // invariant "bewaarcatalogus" (db/tests/invarianten.sql) fails. This test proves the shape of the row; that it passes
+  // the invariant is proven only by a migration of a real resource in pnpm test:db, and by the lane test (lane.test.ts)
+  // that the lane lets it through.
   test('de gegenereerde migratie registreert de tabel in app.retention (jobs/AC-10)', async () => {
     const root = kopie(goedgekeurd);
     const p = await plan(root, 'invoices', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
@@ -167,13 +168,13 @@ describe('plan', () => {
     expect(migratie).toBeDefined();
     expect(sql).toMatch(rij);
     expect(sql).not.toContain('__');
-    // Na het aanmaken van de tabel en vóór de down-sectie.
+    // After creating the table and before the down section.
     expect(sql.search(rij)).toBeGreaterThan(sql.indexOf('create table public.invoices'));
     expect(sql.search(rij)).toBeLessThan(sql.indexOf('-- migrate:down'));
   });
 
-  // Spec privacy (privacy/AC-2): het privacyregister krijgt een regel voor de nieuwe tabel, vóór de plaatshouder, zodat
-  // test/rails/privacyregister.test.ts in een app met een gegenereerde resource groen blijft (check:new-resource).
+  // Spec privacy (privacy/AC-2): the privacy register gets a line for the new table, before the placeholder, so that
+  // test/rails/privacyregister.test.ts stays green in an app with a generated resource (check:new-resource).
   test('het privacyregister krijgt een regel voor de nieuwe tabel (privacy/AC-2)', async () => {
     const root = kopie(goedgekeurd);
     const p = await plan(root, 'invoices', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
@@ -184,7 +185,7 @@ describe('plan', () => {
     expect(register.indexOf('| `public.invoices` |')).toBeGreaterThan(register.indexOf('| `app.mail_outbox` |'));
   });
 
-  // De catalogus staat onder FORCE RLS: de migratie zet dat uit voor de insert en weer aan erna (jobs/AC-10).
+  // The catalogue is under FORCE RLS: the migration turns it off for the insert and on again after (jobs/AC-10).
   test('de gegenereerde migratie zet FORCE RLS op app.retention uit vóór en weer aan ná de insert', async () => {
     const root = kopie(goedgekeurd);
     const p = await plan(root, 'invoices', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
@@ -199,7 +200,8 @@ describe('plan', () => {
     expect(aan).toBeLessThan(sql.indexOf('-- migrate:down'));
   });
 
-  // ADR 0046 punt 32: permissions.ts en app.ts zijn geen gate meer; het script schrijft ze zelf (bestanden), de tests blijven gate.
+  // ADR 0046 point 32: permissions.ts and app.ts are no longer gate; the script writes them itself (files), the tests
+  // stay gate.
   test('permissions.ts en app.ts worden geschreven; alleen de tabeltest en de menutest blijven gate-wijziging', async () => {
     const root = kopie(goedgekeurd);
     const p = await plan(root, 'invoices', { rollen: ['user'] });
@@ -219,7 +221,7 @@ describe('plan', () => {
     expect(inhoud('src/api/app.ts')?.inhoud).toContain("from './routes/invoices.ts';");
     expect(inhoud('src/api/app.ts')?.inhoud).toMatch(/invoicesDeleteRoute,?\s*\] as const;/);
     expect(na['src/shared/permissions.test.ts']).toContain("'invoices:read': ['user'],");
-    // Alleen de verwachting van de user krijgt het menu-item; die van de admin (met Dashboard) blijft gelijk.
+    // Only the expectation of the user gets the menu item; that of the admin (with Dashboard) stays the same.
     expect(menuRegels(na['src/web/routes.test.tsx'])).toStrictEqual([expect.not.stringContaining("'Dashboard'")]);
   });
 

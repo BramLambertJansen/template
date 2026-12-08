@@ -6,17 +6,18 @@ import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, test } from 'vitest';
 import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 
-// Spec leesbudget (ADR 0065), rails-AC's leesbudget/AC-1 t/m AC-7. Verwachte vorm (de bouw-PR maakt de exports):
-// - scripts/kit/check-docs.mjs: docsViolations(root) (bestaat) zonder budget voor hoofdstuk, regelboek, spec en ADR;
-//   AGENTS.md (9 KB, 100 regels) en CLAUDE.md (50 regels, sleutel `docs:CLAUDE.md:regels:<n>`) blijven rood.
-//   docsMeldingen(root): Promise<string[]> | string[] met "let op: <eenheid> op <n> % van de grens; verplaats naar een
-//   lagere laag" vanaf ceil(0,85 × grens). normViolations({ boek, lijst, bytes }): Violation[] (AC-6, nu krimp-op-normen).
-// - scripts/kit/ratchet.mjs: drukt de meldingen af (exit ongewijzigd); een krimpovertreding komt nooit in de baseline.
-// - scripts/kit/leespad.mjs: hoofdstukTekst(framework, n): string | null; leespad() telt van docs/framework.md alleen
-//   de tekst vóór de eerste `## `-kop plus hoofdstuk 8 met 8a, 8b…; metingen(paden, lees) per soort
-//   { streefwaarde, eenheid, aantal, boven, grootste: { naam, waarde }[] (max 5, aflopend) }; CLI --json geeft ook
-//   `metingen` en per scenario `drempel` (en `streefdoel` bij nieuwe-feature).
-// - scripts/kit/feiten.mjs: sectie `hoofdstuk <n>`.
+// Spec leesbudget (ADR 0065), rails ACs leesbudget/AC-1 to AC-7. Expected shape (the build PR makes the exports):
+// - scripts/kit/check-docs.mjs: docsViolations(root) (exists) without a budget for chapter, rulebook, spec and ADR;
+//   AGENTS.md (9 KB, 100 lines) and CLAUDE.md (50 lines, key `docs:CLAUDE.md:regels:<n>`) stay red.
+//   docsMeldingen(root): Promise<string[]> | string[] with "let op: <eenheid> op <n> % van de grens; verplaats naar een
+//   lagere laag" from ceil(0,85 × grens). normViolations({ boek, lijst, bytes }): Violation[] (AC-6,
+//   now krimp-op-normen).
+// - scripts/kit/ratchet.mjs: prints the notices (exit unchanged); a shrink violation never goes into the baseline.
+// - scripts/kit/leespad.mjs: hoofdstukTekst(framework, n): string | null; leespad() counts of docs/framework.md only
+//   the text before the first `## ` heading plus chapter 8 with 8a, 8b…; metingen(paden, lees) per kind
+//   { streefwaarde, eenheid, aantal, boven, grootste: { naam, waarde }[] (max 5, descending) }; CLI --json also gives
+//   `metingen` and per scenario `drempel` (and `streefdoel` for nieuwe-feature).
+// - scripts/kit/feiten.mjs: section `hoofdstuk <n>`.
 // - scripts/kit/meting-trend.mjs: trend(prs); `pnpm meting --trend` (METING_GH).
 const root = process.cwd();
 const KB = 1024;
@@ -43,7 +44,7 @@ async function laad(bestand: string): Promise<Record<string, unknown> | undefine
   }
 }
 
-/** De export `naam` van `bestand` als functie; ontbreekt hij, dan faalt de test op een assertie. */
+/** The export `naam` of `bestand` as a function; if it is missing, the test fails on an assertion. */
 async function functie(bestand: string, naam: string): Promise<(...args: unknown[]) => unknown> {
   const fn = (await laad(bestand))?.[naam];
   expect(typeof fn, `${bestand} exporteert ${naam}()`).toBe('function');
@@ -63,7 +64,7 @@ function schrijf(dir: string, bestanden: Record<string, string>) {
   }
 }
 
-/** Een git-repo met de bestanden (toegevoegd, niet gecommit), zoals in kennisbasis-budget.test.ts. */
+/** A git repo with the files (added, not committed), as in kennisbasis-budget.test.ts. */
 function repo(bestanden: Record<string, string>): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'leesbudget-'));
   dirs.push(dir);
@@ -78,14 +79,14 @@ function repo(bestanden: Record<string, string>): string {
   return dir;
 }
 
-/** Commit wat in de repo staat en zet origin/main daarop, zodat de ratchet een basis heeft (spec gate-basis). */
+/** Commits what is in the repo and sets origin/main on it, so the ratchet has a base (spec gate-basis). */
 function metOrigin(dir: string): string {
   git(dir, 'commit', '-qm', 'basis');
   git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
   return dir;
 }
 
-/** Een tekst van precies `bytes` bytes (ASCII) in `regels` regels, elk afgesloten met een regeleinde. */
+/** A text of exactly `bytes` bytes (ASCII) in `regels` lines, each ended by a line break. */
 function tekst(bytes: number, regels = 1): string {
   const per = Math.floor(bytes / regels);
   const rest = bytes - per * regels;
@@ -97,7 +98,7 @@ const VOOR = '# Framework\n\nINLEIDING vóór de eerste kop.\n\n';
 const H8 = H('8', 'ACHT_HOOFD\n\n### 8.1 Sub\n\nnog acht');
 const H8A = H('8a', 'ACHT_A');
 const H8B = H('8b', 'ACHT_B');
-/** Een regelboek met preambule, §1, §7, §8 met 8a en 8b, §9, §11a, §13 en §80. */
+/** A rulebook with preamble, §1, §7, §8 with 8a and 8b, §9, §11a, §13 and §80. */
 const FRAMEWORK =
   VOOR +
   H('1', 'EEN') +
@@ -131,8 +132,8 @@ async function docsMeldingen(dir: string): Promise<string[]> {
   return (Array.isArray(uit) ? uit : []).map(String);
 }
 
-// Een tijdelijke repo zonder origin/main is lokaal en in CI rood (spec gate-basis); een test die de hele ratchet groen
-// verwacht, zet daarom eerst een origin/main met `metOrigin`.
+// A temporary repo without origin/main is red locally and in CI (spec gate-basis); a test that expects the whole
+// ratchet green therefore first sets an origin/main with `metOrigin`.
 function node(cwd: string, [script = '', ...args]: string[], env: Record<string, string> = { GITHUB_ACTIONS: '' }) {
   const r = spawnSync(process.execPath, [path.join(root, script), ...args], {
     cwd,
@@ -201,7 +202,7 @@ describe('leesbudget/AC-1: alleen AGENTS.md en CLAUDE.md hebben een harde grens'
     expect(keys.filter((k) => /^docs:(adr:\d{4}|docs\/.+\.md):budget:/.test(k))).toStrictEqual([]);
   });
 
-  // GEWIJZIGD (gate-basis/AC-5): zonder origin/main is de ratchet nu rood; de fixture krijgt een basis. AC-tekst klopt.
+  // CHANGED (gate-basis/AC-5): without origin/main the ratchet is now red; the fixture gets a base. AC text holds.
   test('leesbudget/AC-1 ratchet: een bestaande overschrijding van AGENTS.md in de baseline is groen, groei rood', () => {
     const dir = metOrigin(repo({ 'AGENTS.md': tekst(9 * KB + 100, 100) }));
     expect(node(dir, ['scripts/kit/ratchet.mjs', '--update']).status).toBe(0);
@@ -247,7 +248,7 @@ describe('leesbudget/AC-2: melding vanaf 85 % van een harde grens', { timeout: 6
     expect(meldingen.filter((m) => m.includes(bestand))).toStrictEqual([]);
   });
 
-  // GEWIJZIGD (gate-basis/AC-5): zonder origin/main is de ratchet nu rood; de fixture krijgt een basis. AC-tekst klopt.
+  // CHANGED (gate-basis/AC-5): without origin/main the ratchet is now red; the fixture gets a base. AC text holds.
   test('leesbudget/AC-2 pnpm ratchet drukt de melding af en blijft op exit 0', () => {
     const dir = metOrigin(repo({ 'AGENTS.md': tekst(8300, 10) }));
     expect(node(dir, ['scripts/kit/ratchet.mjs', '--update']).status).toBe(0);
@@ -286,7 +287,7 @@ describe('leesbudget/AC-3: leespad telt §8 en toont metingen', { timeout: 60_00
     const r = node(repo({ 'docs/framework.md': FRAMEWORK }), ['scripts/kit/leespad.mjs', '--json']);
     expect(r.status).toBe(0);
     const data: unknown = JSON.parse(r.stdout);
-    // GEWIJZIGD (ADR 0070 punt 4): de bouw van meting-stuurt herijkt de waarden op de eerlijke meting.
+    // CHANGED (ADR 0070 point 4): the build of meting-stuurt recalibrates the values on the honest measurement.
     expect(veld(data, 'scenarios', 'nieuwe-feature', 'streefdoel')).toBe(50 * KB);
     expect(veld(data, 'scenarios', 'nieuwe-feature', 'drempel')).toBe(88 * KB);
     expect(veld(data, 'scenarios', 'lichte-fix', 'drempel')).toBe(22 * KB);
@@ -294,19 +295,19 @@ describe('leesbudget/AC-3: leespad telt §8 en toont metingen', { timeout: 60_00
     expect(veld(data, 'scenarios', 'review', 'bytes')).toBe(Buffer.byteLength(VERWACHT_8));
   });
 
-  // GEWIJZIGD (meting-stuurt/AC-1, ADR 0070 punt 1): "let op" komt alleen uit het verschil met de basis; zonder basis staat
-  // de drempel erbij zonder "let op". Het geval met basis staat in test/rails/meting-stuurt-leespad.test.ts.
+  // CHANGED (meting-stuurt/AC-1, ADR 0070 point 1): "let op" comes only from the difference with the base; without a
+  // base the threshold is shown without "let op". The case with a base is in test/rails/meting-stuurt-leespad.test.ts.
   test('leesbudget/AC-3 CLI-tekst: streefdoel en drempels; boven de drempel zonder basis geen "let op"', () => {
     const r = node(repo({ 'docs/gouden-pad.md': tekst(89 * KB) }), ['scripts/kit/leespad.mjs']);
     expect(r.status).toBe(0);
-    // GEWIJZIGD (ADR 0070 punt 4): herijkte waarden.
+    // CHANGED (ADR 0070 point 4): recalibrated values.
     for (const kb of ['50 KB', '88 KB', '34 KB', '22 KB']) expect(r.stdout).toContain(kb);
     expect(r.stdout).toContain('basis niet te meten');
     expect(r.stdout).not.toContain('let op');
   });
 });
 
-/** Een repo-inhoud met per soort één eenheid boven en één op de streefwaarde. */
+/** A repo content with per kind one unit above and one at the target value. */
 function metingFixture(): Record<string, string> {
   const specs = Object.fromEntries(
     [1, 2, 3, 4, 5, 6, 7].map((i) => [`docs/specs/s${String(i)}.md`, SPEC_KOP(`s${String(i)}`) + tekst((10 + i) * KB)]),
@@ -371,7 +372,7 @@ describe('leesbudget/AC-3: metingen tegenover streefwaarden', () => {
     expect(veld(uit, 'operations', 'aantal')).toBe(1);
   });
 
-  // GEWIJZIGD (meting-stuurt/AC-1): zonder basis "N erboven" in plaats van "let op".
+  // CHANGED (meting-stuurt/AC-1): without a base "N erboven" instead of "let op".
   test('leesbudget/AC-3 CLI: metingen met het aantal erboven, begrensde uitvoer, exit 0 en nooit een overtreding', () => {
     const r = node(repo(metingFixture()), ['scripts/kit/leespad.mjs']);
     expect(r.status).toBe(0);
@@ -407,7 +408,7 @@ describe('leesbudget/AC-4: feiten.mjs hoofdstuk <n>', { timeout: 60_000 }, () =>
 });
 
 describe('leesbudget/AC-5: groeiproef', { timeout: 60_000 }, () => {
-  /** Hoofdstuk van 20 KB, regelboek van 60 KB met een nieuw §13, spec van 50 KB en ADR van 9 KB. */
+  /** Chapter of 20 KB, rulebook of 60 KB with a new §13, spec of 50 KB and ADR of 9 KB. */
   const GROEI = {
     'docs/framework.md': VOOR + H('8', tekst(20 * KB)) + H('13', 'DERTIEN' + tekst(11 * KB)) + H('14', tekst(11 * KB)),
     'docs/specs/groot.md': SPEC_KOP('groot') + tekst(50 * KB),
@@ -420,8 +421,8 @@ describe('leesbudget/AC-5: groeiproef', { timeout: 60_000 }, () => {
     expect(keys.filter((k) => /:(budget|regels|paragraaf):/.test(k))).toStrictEqual([]);
   });
 
-  // GEWIJZIGD (meting-stuurt/AC-1): "let op" komt uit het verschil met de basis, dus de groei staat nu tegenover een basis
-  // (een lege commit als origin/main) in plaats van alleen in de werkmap.
+  // CHANGED (meting-stuurt/AC-1): "let op" comes from the difference with the base, so the growth now stands against a
+  // base (an empty commit as origin/main) instead of only in the worktree.
   test('leesbudget/AC-5 leespad: "let op" bij hoofdstuk, regelboek, spec en ADR tegenover de basis; exit 0', () => {
     const r = node(repo(GROEI), ['scripts/kit/leespad.mjs', '--json']);
     expect(r.status).toBe(0);
@@ -451,9 +452,9 @@ describe('leesbudget/AC-5: groeiproef', { timeout: 60_000 }, () => {
   });
 });
 
-// leesbudget/AC-6 is vervangen door krimp-op-normen (ADR 0067): de bytedrempel blijft, de inventaris staat in
-// docs/normen-vervallen.md. De gevallen hieronder zijn die van de oude AC-6 met de lijst als enige plek; de overige
-// gevallen staan in test/rails/krimp-op-normen.test.ts.
+// leesbudget/AC-6 is superseded by krimp-op-normen (ADR 0067): the byte threshold stays, the inventory is in
+// docs/normen-vervallen.md. The cases below are those of the old AC-6 with the list as the only place; the other
+// cases are in test/rails/krimp-op-normen.test.ts.
 type Krimp = { oud: Record<string, number>; nieuw: Record<string, number>; lijst?: string | null };
 const LIJST_KOP = '# Vervallen normen\n\nUitleg.\n';
 
@@ -598,7 +599,8 @@ describe(
       expect(node(dir, ['scripts/kit/ratchet.mjs']).status).toBe(1);
     });
 
-    // GEWIJZIGD (gate-basis/AC-5): zonder origin/main is de krimpcontrole rood, lokaal en in CI; geen "let op"-melding meer.
+    // CHANGED (gate-basis/AC-5): without origin/main the shrink check is red, locally and in CI; no "let op" notice any
+    // more.
     test('leesbudget/AC-6 zonder origin/main: rood met docs:normen:geen-basis, geen let-op-melding', () => {
       const dir = repo({ 'docs/framework.md': BOEK(10_000) });
       git(dir, 'commit', '-qm', 'basis');
@@ -617,7 +619,7 @@ type Pr = {
   reviewrondes: number | 'onbekend';
 };
 
-/** `aantal` PR's, nieuwste eerst; de nieuwste tien krijgen `nieuw`, de rest `oud`. */
+/** `aantal` PRs, newest first; the newest ten get `nieuw`, the rest `oud`. */
 function prs(aantal: number, nieuw: Partial<Pr>, oud: Partial<Pr> = {}): Pr[] {
   return Array.from({ length: aantal }, (_x, i) => ({
     nummer: 500 - i,
@@ -635,7 +637,8 @@ async function trend(lijst: Pr[]): Promise<{ uit: unknown; meldingen: string[] }
 }
 
 describe("leesbudget/AC-7: meting --trend over twintig gemergde PR's", () => {
-  // GEWIJZIGD (agent-samenvoegen/AC-11, R-TEST-02): de meting telt geen bevindingen van een externe reviewdienst meer; die rij is weg.
+  // CHANGED (agent-samenvoegen/AC-11, R-TEST-02): the metrics no longer count findings of an external review service;
+  // that row is gone.
   test.each([
     ['CI-rood', { nieuw: { ciRood: 2 }, oud: { ciRood: 1 }, sleutel: 'ciRood' }],
     ['reviewrondes', { nieuw: { reviewrondes: 3 }, oud: { reviewrondes: 1 }, sleutel: 'reviewrondes' }],
@@ -666,7 +669,7 @@ describe("leesbudget/AC-7: meting --trend over twintig gemergde PR's", () => {
     expect(meldingen).toStrictEqual([]);
   });
 
-  // Telt een implementatie alle 25 (tien tegenover vijftien), dan daalt het oude gemiddelde en volgt een melding.
+  // If an implementation counts all 25 (ten against fifteen), the old average drops and a notice follows.
   test('leesbudget/AC-7 meer dan twintig: alleen de nieuwste twintig tellen', async () => {
     const lijst = prs(25, { ciRood: 1 }, { ciRood: 1 }).map((p, i) => (i >= 20 ? { ...p, ciRood: 0 } : p));
     expect((await trend(lijst)).meldingen).toStrictEqual([]);
@@ -681,8 +684,8 @@ describe("leesbudget/AC-7: meting --trend over twintig gemergde PR's", () => {
 });
 
 /**
- * Nep-gh (node): logt elke aanroep; `api …/pulls?state=closed` geeft `aantal` gemergde PR's plus één gesloten zonder
- * merge, `run list` twee rode runs voor de nieuwste tien.
+ * Fake gh (node): logs every call; `api …/pulls?state=closed` gives `aantal` merged PRs plus one closed without
+ * merge, `run list` two red runs for the newest ten.
  */
 function nepGh(aantal: number): { gh: string; log: string } {
   const dir = mkdtempSync(path.join(tmpdir(), 'leesbudget-gh-'));
@@ -730,7 +733,7 @@ describe('leesbudget/AC-7: pnpm meting --trend als proces', { timeout: 60_000 },
 
   test("leesbudget/AC-7 meet nooit meer dan twintig PR's", () => {
     const r = trendCli(20);
-    // GEWIJZIGD (L4): de lijst komt via REST in plaats van `gh pr list` (GraphQL, geweigerd in cloudsessies).
+    // CHANGED (L4): the list comes through REST instead of `gh pr list` (GraphQL, refused in cloud sessions).
     expect(r.aanroepen.filter((a) => a.startsWith('pr '))).toStrictEqual([]);
     const prList = r.aanroepen.filter((a) => a.startsWith('api ') && a.includes('/pulls?'));
     expect(prList).toHaveLength(1);
@@ -739,7 +742,8 @@ describe('leesbudget/AC-7: pnpm meting --trend als proces', { timeout: 60_000 },
     expect(prList[0]).toContain('--jq');
     expect(prList[0]).toContain('per_page=100');
     expect(prList[0]).not.toContain('--paginate');
-    // GEWIJZIGD (agent-samenvoegen/AC-11, R-TEST-02): de meting telt geen bevindingen van een externe reviewdienst meer: de trend vraagt geen reacties per PR meer op.
+    // CHANGED (agent-samenvoegen/AC-11, R-TEST-02): the metrics no longer count findings of an external review service:
+    // the trend no longer requests comments per PR.
     expect(r.aanroepen.filter((a) => a.startsWith('api ') && a.includes('/comments'))).toStrictEqual([]);
     const runList = r.aanroepen.filter((a) => a.startsWith('run list'));
     expect(runList.length).toBeGreaterThan(0);

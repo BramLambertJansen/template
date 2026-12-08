@@ -8,12 +8,13 @@ import { expectAbsent } from '../support/absence.ts';
 import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 import { branch, cli, fixture, veld, type Fixture } from './meting-semantiek-kit';
 
-// agent-samenvoegen/AC-11: de meting telt geen bevindingen van een externe reviewdienst meer, niet in `--pr-tabel`
-// en niet in `--trend`; de overige maten blijven. Het zoekwoord wordt samengesteld, zodat dit bestand zelf geen treffer is
-// voor test/docs/geen-externe-review-docs.test.ts.
+// agent-samenvoegen/AC-11: the metrics no longer count findings of an external review service, not in `--pr-tabel`
+// and not in `--trend`; the other measures stay. The search word is composed, so that this file itself is no hit
+// for test/docs/geen-externe-review-docs.test.ts.
 const NAAM = ['co', 'dex'].join('');
 const WOORD = new RegExp(NAAM, 'i');
-// De vormen waarin het woord in de uitvoer of de bron stond: de tabelrij, het JSON-veld, de sleutel en de constante.
+// The forms in which the word appeared in the output or the source: the table row, the JSON field, the key and the
+// constant.
 const VORMEN = {
   recognizes: [`${NAAM}-bevindingen`, `${NAAM}Bevindingen`, `"${NAAM}":`, `${NAAM.toUpperCase()}_LOGIN`],
 } as const;
@@ -30,7 +31,7 @@ function tijdelijk(prefix: string): string {
   return dir;
 }
 
-/** Nep-gh die bij elke aanroep `uitvoer` (JavaScript-expressie over `a`, de argumenten) schrijft en de aanroep logt. */
+/** Fake gh that on every call writes `uitvoer` (a JavaScript expression over `a`, the arguments) and logs the call. */
 function nepGh(uitvoer: string): { gh: string; log: string } {
   const dir = tijdelijk('meting-zonder-gh-');
   const log = path.join(dir, 'log');
@@ -63,7 +64,7 @@ function prTabel(extra: string[]) {
 }
 
 describe('meting zonder externe review: --pr-tabel', () => {
-  // GEWIJZIGD (spec agents-leveren, PR-1): de tabel kreeg de rijen per rol (AC-4); daarom zeven in plaats van vijf.
+  // CHANGED (spec agents-leveren, PR-1): the table got the rows per role (AC-4); hence seven instead of five.
   test('de tabel heeft precies de zeven overige kerncijfers en geen rij voor de externe reviewdienst', () => {
     const uit = prTabel([]);
     expectAbsent(uit, WOORD, VORMEN);
@@ -105,7 +106,7 @@ describe('meting zonder externe review: --pr-tabel', () => {
   });
 });
 
-/** Twintig PR's, nieuwste eerst; de nieuwste tien met twee rode runs en drie reviewrondes, de rest met nul en één. */
+/** Twenty PRs, newest first; the newest ten with two red runs and three review rounds, the rest with zero and one. */
 const prs = Array.from({ length: 20 }, (_x, i) => ({
   nummer: 500 - i,
   ciRood: i < 10 ? 2 : 0,

@@ -8,10 +8,11 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { bestandsplan, namen, pasToe, plan } from '../../scripts/kit/new-resource.mjs';
 
-// Acceptatietests security-suite PR 4 (docs/specs/security-suite.md, "Wat niet generiek kan" en "Beslissing", optie a):
-// pnpm new:resource schrijft test/security/resources.ts NIET, maar drukt de declaratieregels voor beide structuren af
-// (routeClassificatie en resources), naast de gate-wijzigingen. De velden van de resource kent de generator niet (OV-5):
-// de samples blijven als in te vullen markering (INVULLEN) staan, zodat de suite rood blijft tot de tester ze invult.
+// Acceptance tests security-suite PR 4 (docs/specs/security-suite.md, "Wat niet generiek kan" and "Beslissing", option
+// a): pnpm new:resource does NOT write test/security/resources.ts, but prints the declaration lines for both structures
+// (routeClassificatie and resources), next to the gate changes. The generator does not know the fields of the resource
+// (OV-5): the samples stay as a marker to fill in (INVULLEN), so that the suite stays red until the tester fills them
+// in.
 
 const RESOURCES = 'test/security/resources.ts';
 const MARKERING = 'INVULLEN';
@@ -49,8 +50,8 @@ function kopie(naam: string): string {
   return root;
 }
 
-// Het plan is JavaScript met JSDoc: de nieuwe velden lezen we via een schema, zodat dit bestand compileert voor er
-// een implementatie is en pas op de assertie faalt.
+// The plan is JavaScript with JSDoc: we read the new fields via a schema, so that this file compiles before there is
+// an implementation and fails only on the assertion.
 const wijziging = z.object({ pad: z.string(), zoek: z.string(), vervang: z.string() });
 const metDeclaratie = z.object({ declaratie: z.array(wijziging) });
 
@@ -82,7 +83,7 @@ async function bereken(naam: string, rollen: string[] = ['user']): Promise<Uitko
   };
 }
 
-// --- de afgedrukte wijziging als syntaxboom bekijken (vorm, geen tekstvergelijking) ---------------------------------
+// --- look at the printed change as a syntax tree (shape, no text comparison) ----------------------------------------
 
 function bron(tekst: string): ts.SourceFile {
   return ts.createSourceFile(RESOURCES, tekst, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
@@ -123,7 +124,7 @@ function sleutels(letterlijk: ts.ObjectLiteralExpression | undefined): string[] 
   return letterlijk?.properties.map(sleutel) ?? [];
 }
 
-// De routes van de nieuwe resource zoals de generator ze registreert (de gegenereerde contractmodule), als 'METHODE /pad'.
+// The routes of the new resource as the generator registers them (the generated contract module), as 'METHODE /pad'.
 function contractLabels(contract: string): string[] {
   const paren = [...contract.matchAll(/method: '(\w+)',\s*path: '([^']+)'/g)];
   return paren.map(([, methode, pad]) => `${methode ?? ''} ${pad ?? ''}`);

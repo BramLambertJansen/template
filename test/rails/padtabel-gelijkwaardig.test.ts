@@ -5,17 +5,17 @@ import { describe, expect, test } from 'vitest';
 import { globMatch, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { OUD, REPO, object, voorbeeldPad } from './padtabel-kit';
 
-// padtabel/AC-2 (ADR 0079 punt 5 en 9): niets wordt losser dan op 30cc352. Blijvende vloer: per getrackt pad en per
-// voorbeeldpad van elke glob uit de bevroren lijsten en uit de huidige `.claude/gates.json` is het nieuwe niveau gelijk of
-// strenger. De "oude" kant is hier bevroren berekend uit de fixture (test/rails/fixtures/padtabel), los van de code, zodat een
-// latere wijziging van lezer of tabel die één pad losser maakt rood is.
+// padtabel/AC-2 (ADR 0079 points 5 and 9): nothing gets looser than at 30cc352. Lasting floor: per tracked path and per
+// sample path of each glob from the frozen lists and from the current `.claude/gates.json`, the new level is equal or
+// stricter. The "old" side is computed here frozen from the fixture (test/rails/fixtures/padtabel), apart from the
+// code, so that a later change of reader or table that makes one path looser is red.
 
 const TEKST = readFileSync(path.join(REPO, '.claude/gates.json'), 'utf8');
 const RUW = object(JSON.parse(TEKST));
 
 const past = (globs: readonly string[], pad: string) => globs.some((glob) => globMatch(glob, pad));
 
-/** Rolhekniveau zoals rails/hooks/lib/rolhek.mjs het toepast: geen gate 0, gate 1, voorReview 2, altijdVragen 3. */
+/** Role gate level as rails/hooks/lib/rolhek.mjs applies it: no gate 0, gate 1, voorReview 2, altijdVragen 3. */
 function niveau(
   lijsten: { gates: string[]; voorReview?: string[] | undefined; altijdVragen?: string[] | undefined },
   pad: string,

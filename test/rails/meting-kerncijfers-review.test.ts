@@ -3,7 +3,7 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { branch, cli, fixture, veld, type Fixture } from './meting-semantiek-kit';
 
-// meting-kerncijfers/AC-2: bevindingen uit de review (zonder branch, subagents versus gewone commando's).
+// meting-kerncijfers/AC-2: findings from the review (without a branch, subagents versus ordinary commands).
 const BRANCH = 'feat/kern';
 
 function schrijf(f: Fixture, regels: Record<string, unknown>[]) {
