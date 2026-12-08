@@ -8,7 +8,7 @@ import { constants, tmpdir, userInfo } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Codes in the output of pnpm that point to a network problem (spec pnpm-sandbox-installatie, "Meldingen").
+// Codes in the output of pnpm that point to a network problem (spec pnpm-sandbox-installatie, "Reuse and UX").
 const NETWERKFOUT = /ERR_PNPM_FETCH_|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|EAI_AGAIN/;
 // This many characters of the end of stdout and stderr `installeer` keeps to classify the error.
 const STAART = 64 * 1024;
@@ -169,7 +169,7 @@ export function pnpmOmgeving(extra) {
 }
 
 /**
- * The notice lines after a failed installation (spec pnpm-sandbox-installatie, "Meldingen", verbatim).
+ * The notice lines after a failed installation (spec pnpm-sandbox-installatie, "Reuse and UX", messages verbatim).
  * @param {number} status
  * @param {string} uitvoer the tail of stdout and stderr of pnpm
  * @param {boolean} cloud
@@ -260,7 +260,7 @@ function draaiPnpm({ command, args, env }) {
 }
 
 /**
- * The exit code for a signal: 128 plus the signal number (spec pnpm-sandbox-installatie, "Meldingen").
+ * The exit code for a signal: 128 plus the signal number (spec pnpm-sandbox-installatie, "Reuse and UX").
  * @param {NodeJS.Signals} signaal
  * @returns {number}
  */

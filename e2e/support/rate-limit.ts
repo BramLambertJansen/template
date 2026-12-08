@@ -3,15 +3,15 @@ import pg from 'pg';
 import { z } from 'zod';
 import { createAuth, inviteUser } from '../../src/core/api/auth/index.ts';
 
-// Hulp voor e2e/rate-limit.spec.ts (spec rate-limit/AC-6), alleen in de runner (ADR 0044).
+// Helper for e2e/rate-limit.spec.ts (spec rate-limit/AC-6), only in the runner (ADR 0044).
 function required(name: string): string {
   const value = process.env[name];
   if (value === undefined || value === '') throw new Error(`${name} ontbreekt (alleen in de runner: pnpm ui:check)`);
   return value;
 }
 
-// Uitnodigen buiten de UI en zonder mail (sendInvitation doet niets): de eerste mail aan dit adres komt dan van
-// "Opnieuw uitnodigen", en de uitnodiging zelf telt niet mee in de rate limit van de admin.
+// Invite outside the UI and without mail (sendInvitation does nothing): the first mail to this address then comes from
+// "Opnieuw uitnodigen", and the invitation itself does not count towards the rate limit of the admin.
 const auth = createAuth({
   origin: required('APP_ORIGIN'),
   secret: required('AUTH_SECRET'),
@@ -29,7 +29,7 @@ export async function createInvitedAccount(): Promise<{ email: string }> {
 
 const search = z.object({ messages: z.array(z.object({ ID: z.string() })) });
 
-// Het aantal mails aan dit adres in Mailpit.
+// The number of mails to this address in Mailpit.
 export async function mailCount(email: string): Promise<number> {
   const query = encodeURIComponent(`to:"${email}"`);
   const response = await fetch(`${required('MAILPIT_URL')}/api/v1/search?query=${query}&limit=100`);

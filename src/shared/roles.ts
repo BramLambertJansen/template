@@ -1,10 +1,10 @@
 import { defineRoles, type RoleOf } from '#core/shared/roles.ts';
 
-// Het rollenregister van de app (spec rollenregister, ADR 0040). Core levert `user` en `admin` (beheer); een rol van de app komt
-// hier bij, bijvoorbeeld `defineRoles({ planner: { beheer: false } })`. `beheer` eist een MFA-sessie voor elke permissie van de
-// rol en telt mee voor de laatste-beheerder-regel. De database houdt hetzelfde register bij in app.roles
-// (test/auth/roles-register.int.test.ts); alle stappen: docs/gouden-pad.md, "Adding or removing a role".
+// The role registry of the app (spec rollenregister, ADR 0040). Core supplies `user` and `admin` (beheer); a role of
+// the app is added here, for example `defineRoles({ planner: { beheer: false } })`. `beheer` demands an MFA session for
+// every permission of the role and counts for the last-admin rule. The database keeps the same registry in app.roles
+// (test/auth/roles-register.int.test.ts); all steps: docs/gouden-pad.md, "Adding or removing a role".
 export const roles = defineRoles({});
 
-// De namen als type, voor `Record<Role, …>` (seed-accounts, roleLabels); van tekst naar Role: `roles.parse`.
+// The names as a type, for `Record<Role, …>` (seed-accounts, roleLabels); from text to Role: `roles.parse`.
 export type Role = RoleOf<typeof roles>;

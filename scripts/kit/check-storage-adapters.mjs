@@ -1,10 +1,10 @@
-// check-storage-adapters (spec bestandsopslag, deel A, files/AC-30; ADR 0060 punt 2; R-STOR-01): elke opslagadapter die
-// via defineFileStorage( ontstaat, heeft een testbestand dat fileStorageContract (of fileStorageContractCases) uit
-// src/core/api/storage/testing.ts op precies die adapter draait. Statisch: de TypeScript-parser leest de bronnen, niets
-// wordt geladen of uitgevoerd. Gevolgd worden benoemde imports (ook als alias), heruitvoer (ook `export *`),
-// namespace-imports (`ns.defineFileStorage(…)`), destructurering uit een namespace en const-aliassen. Een suite telt
-// alleen de adapter die haar setup aanroept of als `storage` teruggeeft, niet een naam die er alleen als argument staat.
-// Gescand: src/ en deploy/ (R-ARCH-05). test/rails/check-storage-adapters.test.ts roept adapterFouten aan met fixtures.
+// check-storage-adapters (spec bestandsopslag, deel A, files/AC-30; ADR 0060 point 2; R-STOR-01): every storage adapter
+// created through defineFileStorage( has a test file that runs fileStorageContract (or fileStorageContractCases) from
+// src/core/api/storage/testing.ts on exactly that adapter. Static: the TypeScript parser reads the sources, nothing is
+// loaded or run. Followed are named imports (also as alias), re-exports (also `export *`), namespace imports
+// (`ns.defineFileStorage(…)`), destructuring from a namespace and const aliases. A suite counts only the adapter that its
+// setup calls or returns as `storage`, not a name that only appears as an argument.
+// Scanned: src/ and deploy/ (R-ARCH-05). test/rails/check-storage-adapters.test.ts calls adapterFouten with fixtures.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -26,7 +26,7 @@ const isTest = (/** @type {string} */ rel) => /\.test\.tsx?$/.test(rel) || rel.s
 const key = (/** @type {Ref} */ ref) => `${ref.file}#${ref.name}`;
 const diepte = (/** @type {Ref} */ ref) => (ref.depth ?? 0) + 1;
 
-/** Alle .ts- en .tsx-bestanden onder dir (repo-relatief, met /), zonder node_modules, fixtures en gegenereerde bestanden. */
+/** All .ts and .tsx files under dir (repo-relative, with /), without node_modules, fixtures and generated files. */
 function bestanden(/** @type {string} */ root, /** @type {string} */ dir) {
   const abs = path.join(root, dir);
   if (!existsSync(abs)) return [];
@@ -63,7 +63,7 @@ function bronnen(/** @type {string} */ root) {
   };
 }
 
-/** Het repo-relatieve pad dat een specifier noemt (zonder te kijken of het bestaat), of null voor een pakket. */
+/** The repo-relative path a specifier names (without checking whether it exists), or null for a package. */
 function basis(/** @type {string} */ from, /** @type {string} */ spec) {
   if (spec.startsWith('#web/')) return `src/web/${spec.slice(5)}`;
   if (spec.startsWith('#core/')) return `src/core/${spec.slice(6)}`;
@@ -73,7 +73,7 @@ function basis(/** @type {string} */ from, /** @type {string} */ spec) {
   return null;
 }
 
-/** Een specifier naar een bestaand repo-relatief bestand; de twee core-bestanden ook als ze ontbreken (fixture-repo). */
+/** A specifier to an existing repo-relative file; the two core files also when they are missing (fixture repo). */
 function resolve(/** @type {string} */ root, /** @type {string} */ from, /** @type {string} */ spec) {
   const base = basis(from, spec);
   if (base === null) return null;
@@ -87,7 +87,7 @@ function vind(/** @type {string} */ root, /** @type {string} */ base) {
   return kandidaten.find((rel) => existsSync(path.join(root, rel)) && statSync(path.join(root, rel)).isFile()) ?? null;
 }
 
-/** Top-level declaraties: naam → node (functie, initializer van een const, of het bindingselement van een destructurering). */
+/** Top-level declarations: name → node (function, initializer of a const, or the binding element of a destructuring). */
 function declaraties(/** @type {ts.SourceFile} */ sf) {
   /** @type {Map<string, ts.Node>} */
   const map = new Map();
@@ -109,8 +109,8 @@ function noteerDeclaratie(/** @type {ts.VariableDeclaration} */ decl, /** @type 
 }
 
 /**
- * Hoe een bestand een naam binnenhaalt: benoemd (import of heruitvoer, met de oorspronkelijke naam), als namespace
- * (`import * as ns`, name null) of via `export *` (alleen als kandidaat). Eerst de directe treffers, dan de sterren.
+ * How a file brings in a name: named (import or re-export, with the original name), as a namespace
+ * (`import * as ns`, name null) or through `export *` (only as a candidate). First the direct hits, then the stars.
  * @returns {Herkomst[]}
  */
 function bronnen2(/** @type {ts.SourceFile} */ sf, /** @type {string} */ name) {
@@ -135,7 +135,7 @@ function moduleSpec(/** @type {ts.Statement} */ stmt) {
 }
 
 /**
- * De oorspronkelijke naam (string), null voor een namespace-binding, of undefined als de declaratie de naam niet noemt.
+ * The original name (string), null for a namespace binding, or undefined when the declaration does not name it.
  * @returns {string | null | undefined}
  */
 function treffer(/** @type {ts.Statement} */ stmt, /** @type {string} */ name) {
@@ -151,7 +151,7 @@ function treffer(/** @type {ts.Statement} */ stmt, /** @type {string} */ name) {
 }
 
 /**
- * De declaratie achter een naam in een bestand, of null. Een namespace-binding geeft { file, name: '*' }.
+ * The declaration behind a name in a file, or null. A namespace binding gives { file, name: '*' }.
  * @returns {Ref | null}
  */
 function herkomst(/** @type {Ctx} */ ctx, /** @type {Ref} */ ref) {
@@ -170,7 +170,7 @@ function herkomst(/** @type {Ctx} */ ctx, /** @type {Ref} */ ref) {
   return null;
 }
 
-/** Een lokale declaratie: een alias (ook `ns.prop`) of destructurering volgt de bron, al het andere is zelf de declaratie. */
+/** A local declaration: an alias (also `ns.prop`) or destructuring follows the source, everything else is the declaration itself. */
 function lokaal(/** @type {Ctx} */ ctx, /** @type {Ref} */ ref, /** @type {ts.Node} */ decl) {
   const eigen = { file: ref.file, name: ref.name };
   if (ts.isIdentifier(decl) && decl.text === ref.name) return eigen;
@@ -179,7 +179,7 @@ function lokaal(/** @type {Ctx} */ ctx, /** @type {Ref} */ ref, /** @type {ts.No
   return alias ? verwijzing(ctx, { file: ref.file, depth: diepte(ref) }, decl) : eigen;
 }
 
-/** `const { prop: naam } = ns`: de declaratie van ns.prop, of null als het geen namespace-destructurering is. */
+/** `const { prop: naam } = ns`: the declaration of ns.prop, or null when it is no namespace destructuring. */
 function destructurering(/** @type {Ctx} */ ctx, /** @type {Ref} */ ref, /** @type {ts.BindingElement} */ decl) {
   const init = ts.isVariableDeclaration(decl.parent.parent) ? decl.parent.parent.initializer : undefined;
   const prop =
@@ -188,7 +188,7 @@ function destructurering(/** @type {Ctx} */ ctx, /** @type {Ref} */ ref, /** @ty
   return lid(ctx, { file: ref.file, name: init.text, depth: diepte(ref) }, prop);
 }
 
-/** De declaratie van `ns.prop` als ns een namespace is, of null. */
+/** The declaration of `ns.prop` when ns is a namespace, or null. */
 function lid(/** @type {Ctx} */ ctx, /** @type {Ref} */ ns, /** @type {string} */ prop) {
   const doel = herkomst(ctx, { ...ns, depth: diepte(ns) });
   return doel === null || doel.name !== '*'
@@ -199,14 +199,14 @@ function lid(/** @type {Ctx} */ ctx, /** @type {Ref} */ ns, /** @type {string} *
 const isToegang = (/** @type {ts.Node} */ n) => ts.isPropertyAccessExpression(n) || ts.isElementAccessExpression(n);
 const DOORGEEF = new Set(['call', 'apply', 'bind']);
 
-/** De naam van een eigenschapstoegang: `x.naam` of `x['naam']`, of null. */
+/** The name of a property access: `x.naam` or `x['naam']`, or null. */
 function eigenschap(/** @type {ts.Expression} */ e) {
   if (ts.isPropertyAccessExpression(e)) return e.name.text;
   if (ts.isElementAccessExpression(e) && ts.isStringLiteralLike(e.argumentExpression)) return e.argumentExpression.text;
   return null;
 }
 
-/** Haakjes, `(0, x)` en `x.call`/`.apply`/`.bind` weg: de expressie die werkelijk aangeroepen wordt. */
+/** Parentheses, `(0, x)` and `x.call`/`.apply`/`.bind` removed: the expression that is really called. */
 function kern(/** @type {ts.Expression} */ expr) {
   let e = expr;
   for (let i = 0; i < MAX_DIEPTE; i++) {
@@ -219,7 +219,7 @@ function kern(/** @type {ts.Expression} */ expr) {
 }
 
 /**
- * De declaratie achter een expressie: `naam`, `ns.naam` of `ns['naam']`, na het weghalen van haakjes en `.call`.
+ * The declaration behind an expression: `naam`, `ns.naam` or `ns['naam']`, after removing parentheses and `.call`.
  * @param {Ctx} ctx @param {{ file: string, depth?: number }} plek @param {ts.Expression} expr @returns {Ref | null}
  */
 function verwijzing(ctx, plek, expr) {
@@ -230,14 +230,14 @@ function verwijzing(ctx, plek, expr) {
   return lid(ctx, { file: plek.file, name: e.expression.text, depth: plek.depth ?? 0 }, prop);
 }
 
-/** De declaratie achter de callee van een aanroep. */
+/** The declaration behind the callee of a call. */
 const callee = (/** @type {Ctx} */ ctx, /** @type {string} */ file, /** @type {ts.CallExpression} */ call) =>
   verwijzing(ctx, { file }, call.expression);
 
 const is = (/** @type {Ref | null} */ ref, /** @type {string} */ file, /** @type {(name: string) => boolean} */ naam) =>
   ref !== null && ref.file === file && naam(ref.name);
 
-/** De top-level declaratie (naam) waarin een node staat, of null. */
+/** The top-level declaration (name) in which a node stands, or null. */
 function omhullend(/** @type {ts.Node} */ node) {
   let n = node;
   while (n.parent !== undefined && !ts.isSourceFile(n.parent)) n = n.parent;
@@ -249,7 +249,7 @@ function omhullend(/** @type {ts.Node} */ node) {
   return null;
 }
 
-/** Alle aanroepen in een bestand. */
+/** All calls in a file. */
 function aanroepen(/** @type {ts.Node} */ node) {
   /** @type {ts.CallExpression[]} */
   const uit = [];
@@ -261,7 +261,7 @@ function aanroepen(/** @type {ts.Node} */ node) {
   return uit;
 }
 
-/** Alle adapters (buiten tests en de poort zelf): aanroepen van defineFileStorage, onder welke naam of vorm ook. */
+/** All adapters (outside tests and the port itself): calls of defineFileStorage, under whatever name or form. */
 function adapters(/** @type {Ctx} */ ctx, /** @type {string[]} */ bron) {
   /** @type {{ ref: Ref | null, file: string }[]} */
   const uit = [];
@@ -277,7 +277,7 @@ function adapters(/** @type {Ctx} */ ctx, /** @type {string[]} */ bron) {
   return uit;
 }
 
-/** De adapters waarop een testbestand een suite uit testing.ts draait, herleid naar hun bron. */
+/** The adapters on which a test file runs a suite from testing.ts, resolved to their source. */
 function suites(/** @type {Ctx} */ ctx, /** @type {string[]} */ tests) {
   /** @type {Set<string>} */
   const uit = new Set();
@@ -292,7 +292,7 @@ function suites(/** @type {Ctx} */ ctx, /** @type {string[]} */ tests) {
   return uit;
 }
 
-/** De adapter die de setup van een suite teruggeeft als `storage` (direct, of als resultaat van een aanroep). */
+/** The adapter that the setup of a suite returns as `storage` (directly, or as the result of a call). */
 function gebruikt(/** @type {Ctx} */ ctx, /** @type {string} */ file, /** @type {ts.Node} */ arg) {
   if (!ts.isArrowFunction(arg) && !ts.isFunctionExpression(arg)) return [];
   const lokaal = lokaleConsts(arg);
@@ -306,12 +306,12 @@ function gebruikt(/** @type {Ctx} */ ctx, /** @type {string} */ file, /** @type 
   return uit;
 }
 
-/** Een naam die een const in de setup zelf is, vervangen door haar initializer (één stap). */
+/** A name that is a const in the setup itself, replaced by its initializer (one step). */
 function volg(/** @type {ts.Expression} */ e, /** @type {Map<string, ts.Expression>} */ lokaal) {
   return ts.isIdentifier(e) ? kern(lokaal.get(e.text) ?? e) : e;
 }
 
-/** De consts in de eigen body van de setup (niet in geneste functies): naam → initializer. */
+/** The consts in the own body of the setup (not in nested functions): name → initializer. */
 function lokaleConsts(/** @type {ts.ArrowFunction | ts.FunctionExpression} */ fn) {
   /** @type {Map<string, ts.Expression>} */
   const map = new Map();
@@ -326,7 +326,7 @@ function lokaleConsts(/** @type {ts.ArrowFunction | ts.FunctionExpression} */ fn
   return map;
 }
 
-/** Wat een functie teruggeeft: de expressie-body, of de return-expressies in haar eigen body (niet in geneste functies). */
+/** What a function returns: the expression body, or the return expressions in its own body (not in nested functions). */
 function teruggegeven(/** @type {ts.ArrowFunction | ts.FunctionExpression} */ fn) {
   if (!ts.isBlock(fn.body)) return [fn.body];
   /** @type {ts.Expression[]} */
@@ -347,7 +347,7 @@ function zonderResolve(/** @type {ts.Expression} */ e) {
   return isResolve && e.arguments[0] !== undefined ? kern(e.arguments[0]) : e;
 }
 
-/** De waarde van eigenschap `storage` in een teruggegeven objectliteral. */
+/** The value of property `storage` in a returned object literal. */
 function storageWaarde(/** @type {ts.Expression} */ expr) {
   const obj = zonderResolve(kern(expr));
   if (!ts.isObjectLiteralExpression(obj)) return [];

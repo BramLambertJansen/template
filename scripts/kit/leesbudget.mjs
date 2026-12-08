@@ -1,9 +1,10 @@
-// Leesbudget (ADR 0065, spec leesbudget): harde grenzen alleen op wat elke sessie volledig laadt, een melding vanaf 85 %
-// daarvan, en de krimpcheck op bindende documenten. Gebruikt door check-docs (ratchet) en leespad.
-//  - Grens: `AGENTS.md` <= 9 KB en 100 regels, `CLAUDE.md` <= 50 regels. Sleutels `docs:AGENTS.md:budget:<bytes>` en
-//    `docs:<bestand>:regels:<n>` (met waarde, zodat de ratchet groei en krimp ziet). Gelijk aan de grens is geen overtreding.
-//  - Melding vanaf ceil(0,85 × grens): "let op: … op <n> % van de grens; verplaats naar een lagere laag"; nooit rood.
-//  - Krimp: de controle op normen en bytes van spec krimp-op-normen (`normen.mjs`, ADR 0067); hier alleen de git-kant.
+// Reading budget (ADR 0065, spec leesbudget): hard limits only on what every session loads in full, a notice from 85 %
+// of them, and the shrink check on binding documents. Used by check-docs (ratchet) and leespad.
+//  - Limit: `AGENTS.md` <= 9 KB and 100 lines, `CLAUDE.md` <= 50 lines. Keys `docs:AGENTS.md:budget:<bytes>` and
+//    `docs:<bestand>:regels:<n>` (with value, so the ratchet sees growth and shrinkage). Equal to the limit is no
+//    violation.
+//  - Notice from ceil(0,85 × limit): "let op: … op <n> % van de grens; verplaats naar een lagere laag"; never red.
+//  - Shrink: the check on norms and bytes of spec krimp-op-normen (`normen.mjs`, ADR 0067); here only the git side.
 import { Buffer } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
@@ -12,7 +13,7 @@ import { vergelijkingsbasis } from './basis.mjs';
 import { LIJST, REGELBOEK, bindend, normMeldingen, normViolations } from './normen.mjs';
 
 /** @typedef {{ key: string, message: string }} Violation */
-/** @typedef {(file: string) => string | null} Lezer null: het bestand bestaat niet */
+/** @typedef {(file: string) => string | null} Lezer null: the file does not exist */
 
 export const KB = 1024;
 
@@ -23,12 +24,12 @@ export const GRENZEN = [
   { file: 'CLAUDE.md', eenheid: 'regels', grens: 50 },
 ];
 
-/** Aantal regels; een afsluitend regeleinde opent geen nieuwe regel. @param {string} tekst */
+/** Number of lines; a closing line break opens no new line. @param {string} tekst */
 export function aantalRegels(tekst) {
   return tekst.split('\n').length - (tekst.endsWith('\n') ? 1 : 0);
 }
 
-/** De gemeten waarden per grens, alleen voor bestanden die er zijn. @param {Lezer} lees */
+/** The measured values per limit, only for files that exist. @param {Lezer} lees */
 function gemeten(lees) {
   return GRENZEN.flatMap((g) => {
     const tekst = lees(g.file);
@@ -38,7 +39,7 @@ function gemeten(lees) {
 }
 
 /**
- * Overtredingen van de harde grenzen (ADR 0065 punt 1).
+ * Violations of the hard limits (ADR 0065 point 1).
  * @param {Lezer} lees
  * @returns {Violation[]}
  */
@@ -52,7 +53,7 @@ export function grensViolations(lees) {
 }
 
 /**
- * Meldingen vanaf ceil(0,85 × grens) (leesbudget/AC-2); geen overtreding.
+ * Notices from ceil(0,85 × limit) (leesbudget/AC-2); no violation.
  * @param {Lezer} lees
  * @returns {string[]}
  */
@@ -71,7 +72,7 @@ function git(root, args) {
   return r.status === 0 ? r.stdout : null;
 }
 
-/** Bytes per bindend document in `ref`. @param {string} root @param {string} ref */
+/** Bytes per binding document in `ref`. @param {string} root @param {string} ref */
 function grootteIn(root, ref) {
   const uit = git(root, ['ls-tree', '-r', '-l', '-z', ref]) ?? '';
   /** @type {Record<string, number>} */
@@ -85,8 +86,8 @@ function grootteIn(root, ref) {
 }
 
 /**
- * De vergelijkingsbasis (spec gate-basis): de merge-base met `origin/main`, op main de eerste ouder van HEAD, of null (ook
- * voor de AC-dekking, scripts/kit/ac-dekking.mjs, en check-docs).
+ * The comparison base (spec gate-basis): the merge-base with `origin/main`, on main the first parent of HEAD, or null
+ * (also for the AC coverage, scripts/kit/ac-dekking.mjs, and check-docs).
  * @param {string} root
  */
 export function basisVan(root) {
@@ -102,8 +103,8 @@ function nu(root, file) {
 const toen = (root, basis, file) => git(root, ['show', `${basis}:${file}`]);
 
 /**
- * Zonder basis (geen `origin/main`, geen merge-base of een ondiepe kloon) toetsen de krimpcontrole, het fragment- en
- * changelogbehoud, de AC-dekking en de AC-tekst tegenover main niets: lokaal en in CI rood (spec gate-basis/AC-5,
+ * Without a base (no `origin/main`, no merge-base or a shallow clone) the shrink check, the fragment and changelog
+ * retention, the AC coverage and the AC text check nothing against main: red locally and in CI (spec gate-basis/AC-5,
  * krimp-op-normen/AC-5, gebouwd-zonder-nummer/AC-26).
  * @param {string} root @returns {Violation[]}
  */
@@ -115,13 +116,13 @@ export function zonderBasis(root) {
 }
 
 /**
- * De krimpcontrole tegenover `git merge-base origin/main HEAD`, met de werkmap als nieuwe stand (krimp-op-normen/AC-1 t/m
- * AC-4); nooit in de baseline.
+ * The shrink check against `git merge-base origin/main HEAD`, with the worktree as the new state (krimp-op-normen/AC-1 to
+ * AC-4); never in the baseline.
  * @param {string} root @returns {Violation[]}
  */
 export function normenUitGit(root) {
   const basis = basisVan(root);
-  // Zonder basis alleen wat geen vergelijking vraagt: de vorm van definities en lijst (AC-1, AC-4).
+  // Without a base only what needs no comparison: the shape of definitions and list (AC-1, AC-4).
   if (basis === null) {
     const boek = nu(root, REGELBOEK);
     const bytes = { oud: {}, nieuw: {} };
@@ -136,7 +137,7 @@ export function normenUitGit(root) {
   });
 }
 
-/** De meldingen van krimp-op-normen/AC-6. @param {string} root @returns {string[]} */
+/** The notices of krimp-op-normen/AC-6. @param {string} root @returns {string[]} */
 export function normenMeldingenUitGit(root) {
   const basis = basisVan(root);
   return basis === null ? [] : normMeldingen({ oud: toen(root, basis, REGELBOEK), nieuw: nu(root, REGELBOEK) });

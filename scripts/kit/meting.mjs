@@ -1,14 +1,15 @@
-// Overzicht van de meethook (ADR 0046 punt 36): `pnpm meting [--json] [--sessie <id>] [--branch <naam>] [--trend] [--help]`.
-// `--trend` (ADR 0065 punt 4): de kwaliteitstrend over twintig gemergde PR's, zie scripts/kit/meting-trend.mjs.
-// `--schaduw` (ADR 0106): treffers per controle in schaduw, zie scripts/kit/meting-schaduw.mjs; meetregels `Schaduw` tellen
-// in geen enkele andere telling mee.
-// Leest `<opslagmap>/*.jsonl` (rails/hooks/lib/meting.mjs: METING_DIR/METRICS_DIR of `<git common dir>/agent-meting`) en telt per
-// sessie en per branch: prompts (permissievragen; zo heten ze ook in de tekstuitvoer) per pad of commandoprefix en per modus (`m`, ontbrekend → onbekend), weigeringen, beurten, eigenaarberichten na de
-// opdracht (een bovengrens), pushes (geslaagde `git push`) en CI-rondes via `gh run list` (METING_GH/METRICS_GH, METING_GH_TIMEOUT_MS/METRICS_GH_TIMEOUT_MS):
-// runs met `createdAt` van de eerste `t` van de sessie op die branch tot de laatste `t` + 60 minuten; een fout, timeout of
-// ongeldige uitvoer geeft "onbekend". Kapotte regels slaat hij over. Sleutels zijn vrije tekst: alles in Maps en
-// prototypeloze objecten.
-// Getest in test/rails/meting-overzicht.test.ts.
+// Overview of the metrics hook (ADR 0046 point 36): `pnpm meting [--json] [--sessie <id>] [--branch <naam>] [--trend] [--help]`.
+// `--trend` (ADR 0065 point 4): the quality trend over twenty merged PRs, see scripts/kit/meting-trend.mjs.
+// `--schaduw` (ADR 0106): hits per check in shadow mode, see scripts/kit/meting-schaduw.mjs; metrics records `Schaduw`
+// count in no other count at all.
+// Reads `<opslagmap>/*.jsonl` (rails/hooks/lib/meting.mjs: METING_DIR/METRICS_DIR or `<git common dir>/agent-meting`) and
+// counts per session and per branch: prompts (permission requests; that is also their name in the text output) per path
+// or command prefix and per mode (`m`, missing → unknown), refusals, turns, owner messages after the
+// task (an upper bound), pushes (successful `git push`) and CI rounds via `gh run list` (METING_GH/METRICS_GH, METING_GH_TIMEOUT_MS/METRICS_GH_TIMEOUT_MS):
+// runs with `createdAt` from the first `t` of the session on that branch to the last `t` + 60 minutes; an error, timeout
+// or invalid output gives "onbekend". It skips broken lines. Keys are free text: everything in Maps and objects without
+// a prototype.
+// Tested in test/rails/meting-overzicht.test.ts.
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -32,7 +33,7 @@ import { prsUitGh, trend, trendTekst } from './meting-trend.mjs';
 /** @typedef {(branch: string, venster: Venster) => Ci} CiVoor */
 
 const UUR = 60 * 60 * 1000;
-/** Een subagent-aanroep: alleen de tool Agent of Task, niet een commando of pad dat `agent` heet. @param {Regel} r */
+/** A subagent call: only the tool Agent or Task, not a command or path called `agent`. @param {Regel} r */
 const subagent = (r) => r.tool === 'Agent' || r.tool === 'Task';
 
 const HELP = `Gebruik: pnpm meting [--json] [--sessie <id>] [--branch <naam>] [--pr-tabel] [--schaduw] [--trend] [--help]
@@ -82,7 +83,7 @@ function tekst(value, fallback) {
   return typeof value === 'string' ? value : fallback;
 }
 
-/** Tijd in ms, of undefined. @param {unknown} value */
+/** Time in ms, or undefined. @param {unknown} value */
 function tijd(value) {
   const ms = typeof value === 'string' ? Date.parse(value) : Number.NaN;
   return Number.isNaN(ms) ? undefined : ms;
@@ -123,7 +124,7 @@ function parse(lijn, sessie) {
   }
 }
 
-/** De meetbestanden in `dir`, gesorteerd; een ontbrekende map is leeg. @param {string} dir */
+/** The metrics files in `dir`, sorted; a missing directory is empty. @param {string} dir */
 function bestanden(dir) {
   try {
     return readdirSync(dir)
@@ -134,7 +135,7 @@ function bestanden(dir) {
   }
 }
 
-/** Alle regels per sessie, in bestandsvolgorde; zonder map geen. @param {string | null} dir */
+/** All records per session, in file order; none without a directory. @param {string | null} dir */
 function lees(dir) {
   /** @type {Map<string, Regel[]>} */
   const perSessie = new Map();
@@ -149,14 +150,14 @@ function lees(dir) {
   return perSessie;
 }
 
-/** Zet `r` achter de lijst van `k`, zonder de lijst te kopiëren (lineair bij veel events). @template T @param {Map<string, T[]>} map @param {string} k @param {T} r */
+/** Appends `r` to the list of `k`, without copying the list (linear with many events). @template T @param {Map<string, T[]>} map @param {string} k @param {T} r */
 function voegToe(map, k, r) {
   const lijst = map.get(k);
   if (lijst === undefined) map.set(k, [r]);
   else lijst.push(r);
 }
 
-/** Kleinste en grootste tijd, zonder spreiding (de argumentlimiet van de runtime begrenst geen eventaantal); null zonder tijden. @param {readonly (number | undefined)[]} tijden */
+/** Smallest and largest time, without spread (the argument limit of the runtime caps no event count); null without times. @param {readonly (number | undefined)[]} tijden */
 function bereik(tijden) {
   /** @type {{ min: number, max: number } | null} */
   let uit = null;
@@ -189,8 +190,8 @@ function plus(teller, k) {
 }
 
 /**
- * Een weigering: een PermissionDenied, of een PreToolUse zonder Post(Failure) met hetzelfde id (rolhek, de eigenaar zei nee).
- * Een id met beide telt één keer.
+ * A refusal: a PermissionDenied, or a PreToolUse without Post(Failure) with the same id (role gate, the owner said no).
+ * An id with both counts once.
  * @param {readonly Regel[]} regels
  */
 function weigeringen(regels) {
@@ -204,8 +205,8 @@ function weigeringen(regels) {
 }
 
 /**
- * Een afgeronde subagent-run (Post of PostFailure van Agent/Task) telt bij zijn rol: runs, de som van de aanwezige `tc`,
- * en een run zonder `tc` als zonderTelling (geen nul). @param {Map<string, Runs>} teller @param {Regel} r
+ * A finished subagent run (Post or PostFailure of Agent/Task) counts for its role: runs, the sum of the present `tc`,
+ * and a run without `tc` as zonderTelling (not zero). @param {Map<string, Runs>} teller @param {Regel} r
  */
 function telRun(teller, r) {
   if ((r.e !== 'PostToolUse' && r.e !== 'PostToolUseFailure') || !subagent(r) || !/^agent( |$)/.test(r.k)) return;
@@ -236,13 +237,13 @@ function tel(t, r, geweigerd) {
   if (r.e === 'PostToolUse' && r.k === 'git push') t.pushes += 1;
 }
 
-/** Het eerste bericht van de sessie is de opdracht, geen correctie. @param {readonly Regel[]} regels */
+/** The first message of the session is the task, not a correction. @param {readonly Regel[]} regels */
 function markeerOpdracht(regels) {
   const eerste = regels.findIndex((r) => r.e === 'UserPromptSubmit');
   return regels.map((r, i) => (i === eerste ? { ...r, opdracht: true } : r));
 }
 
-/** Eerste `t` tot laatste `t` + 60 minuten; zonder tijden null. @param {readonly Regel[]} regels @returns {Venster} */
+/** First `t` to last `t` + 60 minutes; null without times. @param {readonly Regel[]} regels @returns {Venster} */
 function venster(regels) {
   const b = bereik(regels.map((r) => r.t));
   return b === null ? null : { van: b.min, tot: b.max + UUR };
@@ -270,7 +271,7 @@ function sessieTelling(alle, filterBranch, ciVoor) {
   return { ...totaal, ciRondes: som([...branches.values()].map((t) => t.ciRondes)), branches };
 }
 
-/** De som, of "onbekend" zodra één branch onbekend is. @param {readonly Ci[]} waarden @returns {Ci} */
+/** The sum, or "onbekend" as soon as one branch is unknown. @param {readonly Ci[]} waarden @returns {Ci} */
 function som(waarden) {
   let totaal = 0;
   for (const waarde of waarden) {
@@ -281,10 +282,10 @@ function som(waarden) {
 }
 
 /**
- * De CI-runs van een branch via `<gh> run list` (zonder shell, met timeout) als `{ t, conclusie }`; null bij een fout.
+ * The CI runs of a branch via `<gh> run list` (without a shell, with a timeout) as `{ t, conclusie }`; null on an error.
  * @param {{ gh: string, timeout: number }} opties
  * @param {string} branch
- * @param {string} [json] de op te vragen velden
+ * @param {string} [json] the fields to request
  * @returns {{ t: number | undefined, conclusie: unknown }[] | null}
  */
 function runs({ gh, timeout }, branch, json = 'databaseId,createdAt') {
@@ -335,7 +336,7 @@ function ghOpties(env) {
 }
 
 /**
- * CI-rondes van een branch binnen het sessievenster; één gh-aanroep per branch.
+ * CI rounds of a branch within the session window; one gh call per branch.
  * @param {Record<string, string | undefined>} env
  * @returns {CiVoor}
  */
@@ -366,7 +367,7 @@ export function overzicht(dir, filter, ciVoor) {
 }
 
 /**
- * Een Map als JSON-object zonder prototype: een sleutel als `__proto__` blijft een gewone sleutel.
+ * A Map as a JSON object without a prototype: a key such as `__proto__` stays an ordinary key.
  * @template T, U
  * @param {Map<string, T>} map
  * @param {(waarde: T) => U} [omzetten]
@@ -403,17 +404,17 @@ function perSleutel(teller) {
   return delen.length === 0 ? '' : ` (${delen.join(', ')})`;
 }
 
-/** Aflopend op aantal, daarna op naam. @template T @param {Map<string, T>} teller @param {(waarde: T) => number} aantal */
+/** Descending by count, then by name. @template T @param {Map<string, T>} teller @param {(waarde: T) => number} aantal */
 function gesorteerd(teller, aantal) {
   return [...teller].sort(([ka, a], [kb, b]) => aantal(b) - aantal(a) || (ka < kb ? -1 : ka > kb ? 1 : 0));
 }
 
-/** `<rol> <n>` per rol. @param {Map<string, number>} teller */
+/** `<rol> <n>` per role. @param {Map<string, number>} teller */
 function rolDelen(teller) {
   return gesorteerd(teller, (n) => n).map(([rol, n]) => `${rol} ${String(n)}`);
 }
 
-/** `<rol> <runs> runs, <toolcalls> toolcalls`, met `(<n> zonder telling)` als `metZonder`. @param {Map<string, Runs>} teller @param {boolean} metZonder */
+/** `<rol> <runs> runs, <toolcalls> toolcalls`, with `(<n> zonder telling)` when `metZonder`. @param {Map<string, Runs>} teller @param {boolean} metZonder */
 function runDelen(teller, metZonder) {
   return gesorteerd(teller, (w) => w.runs).map(([rol, w]) => {
     const zonder = metZonder && w.zonderTelling > 0 ? ` (${String(w.zonderTelling)} zonder telling)` : '';
@@ -421,7 +422,7 @@ function runDelen(teller, metZonder) {
   });
 }
 
-/** De regels per rol onder de weigeringen, alleen als er iets te tellen is. @param {Telling} t @param {string} inspring */
+/** The lines per role under the refusals, only when there is something to count. @param {Telling} t @param {string} inspring */
 function rolRegels(t, inspring) {
   const uit = [];
   if (t.weigeringenPerRol.size > 0)
@@ -468,7 +469,7 @@ function duur(seconden) {
   return uren === 0 ? `${String(m)}:${s}` : `${String(uren)}:${String(m).padStart(2, '0')}:${s}`;
 }
 
-/** Aanroepen van `agent reviewer`, ontdubbeld op ID. @param {readonly Regel[]} regels */
+/** Calls of `agent reviewer`, deduplicated by ID. @param {readonly Regel[]} regels */
 function reviewIds(regels) {
   return new Set(
     regels.filter((r) => r.e === 'PreToolUse' && subagent(r) && r.k === 'agent reviewer').map((r) => r.id ?? ''),
@@ -476,7 +477,7 @@ function reviewIds(regels) {
 }
 
 /**
- * Reviewrondes per branch uit de lokale meetdata; een branch zonder events is "onbekend", nooit 0.
+ * Review rounds per branch from the local metrics data; a branch without events is "onbekend", never 0.
  * @param {string | null} dir
  * @returns {(branch: string) => number | 'onbekend'}
  */
@@ -490,7 +491,7 @@ function reviewrondesPerBranch(dir) {
   };
 }
 
-/** De tellingen per rol van alle sessies samen. @param {readonly Telling[]} sessies */
+/** The counts per role of all sessions together. @param {readonly Telling[]} sessies */
 function perRolSamen(sessies) {
   /** @type {Map<string, number>} */
   const weigeringenPerRol = new Map();
@@ -511,8 +512,8 @@ function perRolSamen(sessies) {
 }
 
 /**
- * De kerncijfers van een branch over alle sessies: doorlooptijd (s), reviewrondes, CI-rood, weigeringen (bovengrens) en
- * de tellingen per rol (spec agents-leveren).
+ * The key figures of a branch over all sessions: lead time (s), review rounds, CI red, refusals (upper bound) and the
+ * counts per role (spec agents-leveren).
  * @param {string | null} dir
  * @param {string} branch
  * @param {Record<string, string | undefined>} env
@@ -567,7 +568,7 @@ function opties(args) {
   };
 }
 
-/** `--schaduw`: de treffers per controle in schaduw (spec schaduwmodus). @param {string | null} dir @param {ReturnType<typeof opties>} args */
+/** `--schaduw`: the hits per check in shadow mode (spec schaduwmodus). @param {string | null} dir @param {ReturnType<typeof opties>} args */
 function schaduw(dir, args) {
   const rijen = schaduwOverzicht(dir, repoRoot(process.cwd()) ?? process.cwd(), args.branch);
   process.stdout.write(args.json ? `${JSON.stringify({ schaduw: rijen }, null, 2)}\n` : schaduwTekst(rijen));

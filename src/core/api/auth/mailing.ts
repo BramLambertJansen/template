@@ -7,8 +7,8 @@ import {
 import { passwordResetMail } from '../mail/password-reset.ts';
 import type { SendMail } from '../mail/smtp.ts';
 
-// Wat een e-mailwijziging verstuurt (spec eigen-account). Aanwezig zodra AuthConfig.sendMail bestaat; zonder staat
-// `changeEmail` uit. Beide links wijzen naar het scherm van de SPA, dat met een POST bevestigt (framework §6).
+// What an email change sends (spec eigen-account). Present as soon as AuthConfig.sendMail exists; without it
+// `changeEmail` is off. Both links point to the screen of the SPA, which confirms with a POST (framework §6).
 export const EMAIL_CONFIRM_PATH = '/email-bevestigen';
 
 export interface MailAccount {
@@ -17,22 +17,22 @@ export interface MailAccount {
 }
 
 export interface Mailing {
-  // Stap 1: naar het oude adres, met de link naar stap 1.
+  // Step 1: to the old address, with the link to step 1.
   readonly confirmOld: (user: MailAccount, newEmail: string, token: string) => Promise<void>;
-  // Stap 2: naar het nieuwe adres.
+  // Step 2: to the new address.
   readonly verifyNew: (user: MailAccount, token: string) => Promise<void>;
-  // Neutrale mail naar het oude adres wanneer het nieuwe al bezet is.
+  // Neutral mail to the old address when the new one is already taken.
   readonly taken: (user: MailAccount, newEmail: string) => Promise<void>;
-  // Melding naar het oude adres nadat het adres gewijzigd is.
+  // Notice to the old address after the address has changed.
   readonly changed: (user: MailAccount, newEmail: string) => Promise<void>;
-  // Resetmail van een beheerder (spec accountbeheer-uitbreiding); url is de volledige link naar /uitnodiging?…&soort=reset.
+  // Reset mail from an admin (spec accountbeheer-uitbreiding); url is the full link to /uitnodiging?…&soort=reset.
   readonly resetPassword: (user: MailAccount, url: string) => Promise<void>;
 }
 
 export interface MailingConfig {
   readonly origin: string;
   readonly sendMail?: SendMail | undefined;
-  // Zonder: de hostnaam van de origin.
+  // Without it: the host name of the origin.
   readonly appName?: string | undefined;
 }
 

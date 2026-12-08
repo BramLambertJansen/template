@@ -1,11 +1,11 @@
-// Eén vergelijkingsbasis voor de gates (spec gate-basis): de merge-base met origin/main, of op main de eerste ouder van
-// HEAD, zodat een commit op main achteraf tegen zijn ouder getoetst wordt in plaats van HEAD tegen HEAD (leerpunt #809).
-// "Op main" is: HEAD zit al in de base en werkmap en index wijken voor getrackte bestanden niet af van HEAD; met
-// getrackte wijzigingen (een verse branch waarop nog niets gecommit is) is HEAD de basis. Zonder leesbare basis geeft de
-// functie een `fout` met de hint `git fetch origin main`: elke gate is dan rood, lokaal en in CI hetzelfde. Een eerste
-// commit zonder ouder (een nieuwe app) heeft niets te vergelijken en is groen; een ondiepe kloon zonder leesbare ouder
-// niet. Gebruikt door ac-toets, schaduw, leesbudget (krimp, AC-dekking, check-docs), onderdrukkingen, check-roadmap en
-// check-migrations; geen van die bestanden roept zelf `git merge-base` aan (gate-basis/AC-7).
+// One comparison base for the gates (spec gate-basis): the merge-base with origin/main, or on main the first parent of
+// HEAD, so a commit on main is checked afterwards against its parent instead of HEAD against HEAD (lesson #809).
+// "On main" is: HEAD is already in the base and worktree and index do not differ from HEAD for tracked files; with
+// tracked changes (a fresh branch on which nothing is committed yet) HEAD is the base. Without a readable base the
+// function returns a `fout` with the hint `git fetch origin main`: every gate is then red, the same locally and in CI. A
+// first commit without a parent (a new app) has nothing to compare and is green; a shallow clone without a readable
+// parent is not. Used by ac-toets, schaduw, leesbudget (shrink, AC coverage, check-docs), onderdrukkingen, check-roadmap
+// and check-migrations; none of those files calls `git merge-base` itself (gate-basis/AC-7).
 import { spawnSync } from 'node:child_process';
 
 export const BASE = 'refs/remotes/origin/main';
@@ -18,7 +18,7 @@ function git(root, args) {
   return { ok: r.status === 0, uit: (r.stdout ?? '').trim() };
 }
 
-/** De korte naam van een ref (`refs/remotes/origin/main` → `origin/main`). @param {string} base */
+/** The short name of a ref (`refs/remotes/origin/main` → `origin/main`). @param {string} base */
 export const korteNaam = (base) => base.replace(/^refs\/remotes\//, '');
 
 /** @param {string} base */
@@ -30,7 +30,7 @@ export const ONDIEP =
   'geen basis: de kloon is ondiep en HEAD^1 ontbreekt; haal de geschiedenis op met git fetch --unshallow origin (in CI: fetch-depth: 0)';
 
 /**
- * De basis waarmee een gate de werkmap vergelijkt (tabel in spec gate-basis, Ontwerp).
+ * The base against which a gate compares the worktree (table in spec gate-basis, Ontwerp).
  * @param {string} root
  * @param {string} [base]
  * @returns {Vergelijkingsbasis}
@@ -40,12 +40,12 @@ export function vergelijkingsbasis(root, base = BASE) {
   if (!mergeBase.ok || mergeBase.uit === '') return { basis: null, opMain: false, fout: geenBasisTekst(base) };
   const head = git(root, ['rev-parse', 'HEAD']).uit;
   if (mergeBase.uit !== head) return { basis: mergeBase.uit, opMain: false, fout: null };
-  // HEAD zit al in de base. Met getrackte wijzigingen is dit lokaal werk op een verse branch: vergelijk met HEAD.
+  // HEAD is already in the base. With tracked changes this is local work on a fresh branch: compare with HEAD.
   if (!git(root, ['diff', '--quiet', 'HEAD', '--']).ok) return { basis: head, opMain: false, fout: null };
   const ouder = git(root, ['rev-parse', '--verify', '--quiet', 'HEAD^1^{commit}']);
   if (ouder.ok && ouder.uit !== '') return { basis: ouder.uit, opMain: true, fout: null };
-  // Geen leesbare ouder. Het ruwe commitobject zegt of er een is: in een ondiepe kloon staat de `parent`-regel er wel,
-  // maar ontbreekt de commit (rood); een eerste commit heeft er geen (niets te vergelijken, groen).
+  // No readable parent. The raw commit object says whether there is one: in a shallow clone the `parent` line is there,
+  // but the commit is missing (red); a first commit has none (nothing to compare, green).
   const heeftOuder = /^parent /m.test(git(root, ['cat-file', 'commit', 'HEAD']).uit);
   return { basis: null, opMain: true, fout: heeftOuder ? ONDIEP : null };
 }

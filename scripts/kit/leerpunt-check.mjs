@@ -1,7 +1,8 @@
-// Issue-check voor leerpunten (ADR 0078 punt 3, spec leerlus-bewijs AC-5, AC-6, AC-13, AC-20 en AC-22). Draait in de workflow `leerpunt` op
-// `issues` en `issue_comment`, vanaf de default branch, met alleen `issues: write` en `pull-requests: read`. Zet of haalt de
-// labels `leerpunt-onvolledig` en `leerpunt-zonder-bewijs` weg met één comment per soort; sluit, heropent of bewerkt niets.
-// Alleen in de template-repo (`onderhoud.repository` in .claude/gates.json). Alleen `node:`- en relatieve imports.
+// Issue check for lessons (ADR 0078 point 3, spec leerlus-bewijs AC-5, AC-6, AC-13, AC-20 and AC-22). Runs in the
+// workflow `leerpunt` on `issues` and `issue_comment`, from the default branch, with only `issues: write` and
+// `pull-requests: read`. Sets or removes the labels `leerpunt-onvolledig` and `leerpunt-zonder-bewijs` with one comment
+// per kind; closes, reopens or edits nothing.
+// Only in the template repo (`onderhoud.repository` in .claude/gates.json). Only `node:` and relative imports.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pairAlternation } from '../../rails/hooks/lib/bilingual.mjs';
@@ -38,14 +39,14 @@ export function leesGebeurtenis(event, naam) {
     open: veld(issue, 'state') === 'open',
     body: String(veld(issue, 'body') ?? ''),
     labels: lijst(veld(issue, 'labels')).map((label) => String(veld(label, 'name'))),
-    // De sluitreden (`completed`, `not_planned`, `duplicate`), ook bij `issue_comment` (spec leerlus-bewijs AC-13).
+    // The close reason (`completed`, `not_planned`, `duplicate`), also for `issue_comment` (spec leerlus-bewijs AC-13).
     reden: String(veld(issue, 'state_reason') ?? ''),
   };
 }
 
 /**
- * Wat de check bij deze gebeurtenis moet nagaan (AC-5, AC-6): het sjabloon bij openen, bewerken, labelen en heropenen; het
- * sluitbewijs bij sluiten, bij labelen van een gesloten issue en bij een nieuwe comment erop; bij heropenen ook het bewijslabel weg.
+ * What the check must verify for this event (AC-5, AC-6): the template on open, edit, label and reopen; the close
+ * evidence on close, on labelling a closed issue and on a new comment on it; on reopen also remove the evidence label.
  * @param {Gebeurtenis} g @returns {{ sjabloon: boolean, sluiten: boolean, heropend: boolean }}
  */
 export function teToetsen(g) {
@@ -58,8 +59,8 @@ export function teToetsen(g) {
 }
 
 /**
- * De labelstappen voor de toetsen (puur): per soort label aan of uit, met de comment als het label aan gaat.
- * `velden` (het sjabloon) geeft de comment een hint per keuzeveld met een onbekende waarde (leerpunt #759).
+ * The label steps for the checks (pure): per kind the label on or off, with the comment when the label goes on.
+ * `velden` (the template) gives the comment a hint per choice field with an unknown value (lesson #759).
  * @param {{ fouten: string[] | null, oordeel: string | null, heropend: boolean, velden?: import('./leerpunt.mjs').Veld[] }} uitslag
  * @returns {Stap[]}
  */
@@ -83,12 +84,12 @@ export function stappen({ fouten, oordeel, heropend, velden = [] }) {
   return uit;
 }
 
-// Spec leerlus-bewijs AC-13 (ADR 0101 punt 2): een comment die begint met `duplicaat van #<nr>` (or `duplicate of #<nr>`).
+// Spec leerlus-bewijs AC-13 (ADR 0101 point 2): a comment that starts with `duplicaat van #<nr>` (or `duplicate of #<nr>`).
 const DUPLICAAT = new RegExp(String.raw`^\s*${pairAlternation('ownerComment', 'duplicaat van')} #(\d+)\b`, 'i');
 
 /**
- * Is de REST-body van `repos/<repo>/issues/<nr>` een leerpunt: een issue (geen `pull_request`) met het label `leerpunt`?
- * `null` (een 404, of een 410 voor een verwijderd issue) bestaat niet.
+ * Is the REST body of `repos/<repo>/issues/<nr>` a lesson: an issue (no `pull_request`) with the label `leerpunt`?
+ * `null` (a 404, or a 410 for a deleted issue) does not exist.
  * @param {unknown} doel
  */
 export function isLeerpuntDoel(doel) {
@@ -99,11 +100,11 @@ export function isLeerpuntDoel(doel) {
 }
 
 /**
- * De doelnummers van geldige duplicaatcomments, in volgorde en zonder herhaling: van een eigenaaraccount uit `accounts`
- * (AC-22) en niet het issue zelf.
+ * The target numbers of valid duplicate comments, in order and without repeats: from an owner account in `accounts`
+ * (AC-22) and not the issue itself.
  * @param {number} nummer
  * @param {import('./leerpunt.mjs').Comment[]} comments
- * @param {unknown} accounts `leerpunt.accounts` uit .claude/gates.json, ongevalideerd
+ * @param {unknown} accounts `leerpunt.accounts` from .claude/gates.json, not validated
  */
 export function duplicaatDoelen(nummer, comments, accounts) {
   const ids = eigenaarIds(accounts);
@@ -115,9 +116,9 @@ export function duplicaatDoelen(nummer, comments, accounts) {
 }
 
 /**
- * Het sluitoordeel met duplicaat (AC-13): bewijs en achterhaald gaan voor (`sluitOordeel`, AC-6); daarna telt een sluiting
- * met reden `duplicate` en een geldige duplicaatcomment naar een ander leerpunt. `haalDoel` geeft de REST-body van het doel,
- * of `null` bij een 404 of 410.
+ * The close verdict with duplicate (AC-13): evidence and outdated go first (`sluitOordeel`, AC-6); after that a close
+ * with reason `duplicate` and a valid duplicate comment to another lesson counts. `haalDoel` gives the REST body of the
+ * target, or `null` on a 404 or 410.
  * @param {number} nummer
  * @param {{ prs: { merged: boolean, body: string }[], comments: import('./leerpunt.mjs').Comment[], reden: string, accounts?: unknown }} bron
  * @param {(doel: number) => Promise<unknown>} haalDoel
@@ -131,7 +132,7 @@ export async function beoordeelSluiting(nummer, bron, haalDoel) {
   return 'zonder-bewijs';
 }
 
-// Spec leerlus-bewijs AC-20 (ADR 0109): `opgelost: <lijst>` met PR (`#834`), commit (7 tot 40 kleine hex) of `ADR 0100`.
+// Spec leerlus-bewijs AC-20 (ADR 0109): `opgelost: <lijst>` with PR (`#834`), commit (7 to 40 lower-case hex) or `ADR 0100`.
 // The English `resolved:` reads the same list (spec english-conversion-expand AC-22).
 const OPGELOST = new RegExp(String.raw`^\s*${pairAlternation('ownerComment', 'opgelost:')}(.*)$`, 'is');
 const VERWIJZINGEN = /** @type {const} */ ([
@@ -152,7 +153,7 @@ function leesVerwijzing(element) {
 }
 
 /**
- * De verwijzingen van een `opgelost:`-comment in volgorde (puur), of `null` als de comment niet precies die vorm heeft.
+ * The references of an `opgelost:` comment in order (pure), or `null` when the comment does not have exactly that form.
  * @param {string} body @returns {Verwijzing[] | null}
  */
 export function leesOpgelost(body) {
@@ -169,10 +170,10 @@ export function leesOpgelost(body) {
 }
 
 /**
- * Bewijs via een sluiting als opgelost (AC-20): reden `completed` en minstens één `opgelost:`-comment van een
- * eigenaaraccount uit `accounts` (AC-22) waarvan elke PR gemerged is in de standaardbranch. `haalPr` geeft de REST-body van
- * de PR, of `null` bij 404 of 410.
- * Het issuenummer staat in de signatuur voor dezelfde vorm als `beoordeelSluiting`; de opgelost-tak gebruikt het niet.
+ * Evidence via a close as resolved (AC-20): reason `completed` and at least one `opgelost:` comment from an owner
+ * account in `accounts` (AC-22) whose every PR is merged into the default branch. `haalPr` gives the REST body of the PR,
+ * or `null` on 404 or 410.
+ * The issue number is in the signature for the same shape as `beoordeelSluiting`; the resolved branch does not use it.
  * @param {number} _nummer
  * @param {{ reden: string, comments: import('./leerpunt.mjs').Comment[], standaardBranch: string, accounts?: unknown }} bron
  * @param {(pr: number) => Promise<unknown>} haalPr
@@ -206,7 +207,7 @@ export function onderhoudRepo(tekst) {
   return typeof repo === 'string' ? repo : null;
 }
 
-/** `leerpunt.accounts` uit de tekst van .claude/gates.json, ongevalideerd (AC-22; de pure functies toetsen hem). @param {string} tekst */
+/** `leerpunt.accounts` from the text of .claude/gates.json, not validated (AC-22; the pure functions check it). @param {string} tekst */
 function leerpuntAccounts(tekst) {
   return veld(veld(nederlandseGates(JSON.parse(tekst)), 'leerpunt'), 'accounts');
 }
@@ -219,8 +220,9 @@ function env(naam) {
 }
 
 /**
- * Telt dit antwoord als "bestaat niet" in plaats van als fout? Bij DELETE een 404 (label al weg); bij `magOntbreken` een 404
- * of een 410, die GitHub geeft voor een verwijderd issue (een doel dat niet bestaat, AC-13). Elke andere fout gooit.
+ * Does this response count as "does not exist" instead of as an error? For DELETE a 404 (label already gone); with
+ * `magOntbreken` a 404 or a 410, which GitHub gives for a deleted issue (a target that does not exist, AC-13). Every other
+ * error throws.
  * @param {number} status @param {{ method?: string, magOntbreken?: boolean }} opties
  */
 export function teltAlsOntbrekend(status, opties) {
@@ -229,7 +231,7 @@ export function teltAlsOntbrekend(status, opties) {
 }
 
 /**
- * REST of GraphQL naar GitHub; `null` bij 204 en bij een ontbrekend doel (`teltAlsOntbrekend`).
+ * REST or GraphQL to GitHub; `null` on 204 and on a missing target (`teltAlsOntbrekend`).
  * @param {string} pad @param {{ method?: string, body?: unknown, magOntbreken?: boolean }} [opties] @returns {Promise<unknown>}
  */
 async function api(pad, opties = {}) {
@@ -243,7 +245,7 @@ async function api(pad, opties = {}) {
   return antwoord.status === 204 || ontbreekt ? null : antwoord.json();
 }
 
-/** Alle comments van een issue, pagina voor pagina (hooguit 3000). @param {string} issue @returns {Promise<unknown[]>} */
+/** All comments of an issue, page by page (at most 3000). @param {string} issue @returns {Promise<unknown[]>} */
 async function alleComments(issue) {
   /** @type {unknown[]} */
   const alle = [];
@@ -276,25 +278,25 @@ async function sluitBron(repo, nummer) {
   const comments = (await alleComments(`repos/${repo}/issues/${String(nummer)}`)).map((c) => ({
     body: String(veld(c, 'body') ?? ''),
     association: String(veld(c, 'author_association') ?? ''),
-    // AC-22: het vaste GitHub-id beslist, niet de login of de association.
+    // AC-22: the fixed GitHub id decides, not the login or the association.
     id: veld(veld(c, 'user'), 'id'),
   }));
   return { prs, comments };
 }
 
-/** De doelopvraag voor `beoordeelSluiting`: REST `repos/<repo>/issues/<nr>`, `null` bij 404 of 410. @param {string} repo */
+/** The target lookup for `beoordeelSluiting`: REST `repos/<repo>/issues/<nr>`, `null` on 404 or 410. @param {string} repo */
 function haalIssue(repo) {
   return (/** @type {number} */ doel) => api(`repos/${repo}/issues/${String(doel)}`, { magOntbreken: true });
 }
 
-/** De PR-opvraag voor `beoordeelOpgelost`: REST `repos/<repo>/pulls/<nr>`, `null` bij 404 of 410. @param {string} repo */
+/** The PR lookup for `beoordeelOpgelost`: REST `repos/<repo>/pulls/<nr>`, `null` on 404 or 410. @param {string} repo */
 function haalPr(repo) {
   return (/** @type {number} */ pr) => api(`repos/${repo}/pulls/${String(pr)}`, { magOntbreken: true });
 }
 
 /**
- * Het oordeel bij een sluiting: eerst `beoordeelSluiting` (bewijs, achterhaald, duplicaat), daarna de opgelost-tak (AC-20).
- * @param {string} repo @param {Gebeurtenis} g @param {unknown} accounts `leerpunt.accounts` uit .claude/gates.json (AC-22)
+ * The verdict on a close: first `beoordeelSluiting` (evidence, outdated, duplicate), then the resolved branch (AC-20).
+ * @param {string} repo @param {Gebeurtenis} g @param {unknown} accounts `leerpunt.accounts` from .claude/gates.json (AC-22)
  */
 async function sluitOordeelVoor(repo, g, accounts) {
   const bron = { ...(await sluitBron(repo, g.nummer)), reden: g.reden, accounts };
@@ -309,11 +311,11 @@ async function voerUit(repo, g, stap) {
   const issue = `repos/${repo}/issues/${String(g.nummer)}`;
   if (stap.aan && !g.labels.includes(stap.label))
     await api(`${issue}/labels`, { method: 'POST', body: { labels: [stap.label] } });
-  // Ook als de payload het label niet toont: een eerdere run kan het net gezet hebben (DELETE op 404 is goed).
+  // Also when the payload does not show the label: an earlier run may just have set it (DELETE on 404 is fine).
   if (!stap.aan) await api(`${issue}/labels/${encodeURIComponent(stap.label)}`, { method: 'DELETE' });
   if (stap.comment === null) return;
   const tekst = `${stap.merk}\n${stap.comment}`;
-  // Alleen een eigen comment: een ander kan het merk ook typen (dan zou de bot die comment overschrijven).
+  // Only an own comment: someone else can type the marker too (then the bot would overwrite that comment).
   const bestaand = (await alleComments(issue)).find(
     (c) => veld(veld(c, 'user'), 'login') === BOT && String(veld(c, 'body') ?? '').startsWith(stap.merk),
   );

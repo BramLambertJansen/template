@@ -6,15 +6,16 @@ import { MAX_EMAIL_LENGTH, MAX_NAME_LENGTH } from '../limits.ts';
 import { roles } from '../roles.ts';
 import { defineContract } from './kit.ts';
 
-// Accountbeheer (spec accountbeheer): lijst met cursor, uitnodigen en opnieuw uitnodigen; alleen een admin met MFA.
-// De rollen komen uit het register van de app (src/shared/roles.ts); een nieuwe rol verschijnt hier vanzelf.
+// Account management (spec accountbeheer): list with cursor, invite and re-invite; only an admin with MFA.
+// The roles come from the registry of the app (src/shared/roles.ts); a new role appears here by itself.
 export const ROLLEN = roles.names;
 
 export const STATUSSEN = ['actief', 'uitgenodigd', 'geblokkeerd', 'gedeactiveerd'] as const;
 export const ACCOUNT_SORTS = ['newest', 'oldest', 'name-asc', 'name-desc'] as const;
 
-// Zoeken, filteren en sorteren (spec lijstpagina): één schema voor de API (strict) en de webroute (validateSearch).
-// cursorKeys: de sleutel na de sortering is (aangemaakt, id) of (lower(naam), id); lower() kan een teken verlengen (İ → i + U+0307).
+// Search, filter and sort (spec lijstpagina): one schema for the API (strict) and the web route (validateSearch).
+// cursorKeys: the key after the sort is (aangemaakt, id) or (lower(naam), id); lower() can lengthen a character
+// (İ → i + U+0307).
 const timeKey = [MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH] as const;
 const nameKey = [2 * MAX_NAME_LENGTH, MAX_ID_LENGTH] as const;
 export const accountsSearch = defineListSearch({
@@ -30,12 +31,12 @@ export const accountItem = z
     email: z.string(),
     rol: z.enum(ROLLEN),
     status: z.enum(STATUSSEN),
-    // ISO 8601 met tijdzone; tonen via format.dateTime.
+    // ISO 8601 with time zone; display via format.dateTime.
     aangemaakt: z.string(),
     laatstIngelogd: z.iso.datetime({ offset: true }).nullable(),
     gedeactiveerd: z.boolean(),
     geblokkeerd: z.boolean(),
-    // Status van de nieuwste uitnodigingsmail (spec mail-outbox, deel C); null voor een account dat niet uitgenodigd is.
+    // Status of the newest invitation mail (spec mail-outbox, part C); null for an account that was not invited.
     uitnodiging: z.enum(['wachtrij', 'verstuurd', 'mislukt']).nullable(),
   })
   .strict();
@@ -66,7 +67,7 @@ export const inviteContract = defineContract({
   input: inviteInput,
   output: z.object({ id: z.string() }).strict(),
   permission: 'accounts:invite',
-  // Verstuurt mail (spec rate-limit).
+  // Sends mail (spec rate-limit).
   rateLimit: 'duur',
 });
 
@@ -76,13 +77,13 @@ export const reinviteContract = defineContract({
   input: z.object({ id: z.string().min(1).max(MAX_ID_LENGTH) }).strict(),
   output: z.null(),
   permission: 'accounts:invite',
-  // Verstuurt mail (spec rate-limit).
+  // Sends mail (spec rate-limit).
   rateLimit: 'duur',
 });
 
 const accountIdInput = z.object({ id: z.string().min(1).max(MAX_ID_LENGTH) }).strict();
 
-// Blokkeren en deblokkeren (spec accountbeheer-uitbreiding, ADR 0043); idempotent.
+// Block and unblock (spec accountbeheer-uitbreiding, ADR 0043); idempotent.
 export const blockContract = defineContract({
   method: 'POST',
   path: '/accounts/:id/block',
@@ -115,19 +116,19 @@ export const activateContract = defineContract({
   permission: 'accounts:manage',
 });
 
-// Uitnodiging intrekken (spec accountbeheer-uitbreiding, accounts/AC-15): alleen een account met status uitgenodigd.
+// Revoke an invitation (spec accountbeheer-uitbreiding, accounts/AC-15): only an account with status invited.
 export const revokeInvitationContract = defineContract({
   method: 'DELETE',
   path: '/accounts/:id/invitation',
   input: accountIdInput,
   output: z.null(),
   permission: 'accounts:invite',
-  // Zelfde categorie als opnieuw uitnodigen: dezelfde beheerhandeling op een uitnodiging.
+  // Same category as re-inviting: the same management action on an invitation.
   rateLimit: 'duur',
 });
 
-// Account verwijderen (spec privacy, deel C): app.delete_account en daarna elke verwijderaar, in de tx van een admin met MFA.
-// Geen rateLimit: de standaardcategorie 'schrijven' (geen mail, geen duur rekenwerk), zoals blokkeren en deactiveren.
+// Delete an account (spec privacy, part C): app.delete_account and then every eraser, in the tx of an admin with MFA.
+// No rateLimit: the default category 'schrijven' (no mail, no expensive computation), like blocking and deactivating.
 export const deleteAccountContract = defineContract({
   method: 'DELETE',
   path: '/accounts/:id',
@@ -136,13 +137,14 @@ export const deleteAccountContract = defineContract({
   permission: 'accounts:manage',
 });
 
-// Resetlink sturen (spec accountbeheer-uitbreiding, accounts/AC-16): alleen een actief account; de mail gaat via de mail-outbox (spec mail-outbox, deel D).
+// Send a reset link (spec accountbeheer-uitbreiding, accounts/AC-16): only an active account; the mail goes via the
+// mail outbox (spec mail-outbox, part D).
 export const resetLinkContract = defineContract({
   method: 'POST',
   path: '/accounts/:id/reset-link',
   input: accountIdInput,
   output: z.null(),
   permission: 'accounts:manage',
-  // Verstuurt mail (spec rate-limit).
+  // Sends mail (spec rate-limit).
   rateLimit: 'duur',
 });

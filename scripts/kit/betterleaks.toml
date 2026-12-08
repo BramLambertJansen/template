@@ -1,6 +1,6 @@
-# Betterleaks (framework §6): standaardregels plus een allowlist voor exact de lokale demo-waarden.
-# Altijd met `-c scripts/kit/betterleaks.toml` (lefthook, CI): die vlag wint van een .betterleaks.toml elders.
-# Uitzonderingen alleen met reden; inline `betterleaks:allow` telt niet (--ignore-gitleaks-allow).
+# Betterleaks (framework §6): default rules plus an allowlist for exactly the local demo values.
+# Always with `-c scripts/kit/betterleaks.toml` (lefthook, CI): that flag wins over a .betterleaks.toml elsewhere.
+# Exceptions only with a reason; inline `betterleaks:allow` does not count (--ignore-gitleaks-allow).
 [extend]
 useDefault = true
 

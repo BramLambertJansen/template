@@ -1,6 +1,6 @@
-// Meten per sessie en branch (ADR 0046 punt 36): de pure delen van de meethook (rails/hooks/meting.mjs) en de opslag
-// die het overzicht (scripts/kit/meting.mjs) leest. Alleen tellingen en sleutels: nooit prompt- of antwoordtekst,
-// commando-argumenten buiten het prefix, bestandsinhoud of geheimen. Getest in test/hooks/meting.test.ts.
+// Metrics per session and branch (ADR 0046 point 36): the pure parts of the metrics hook (rails/hooks/meting.mjs) and the
+// storage the overview (scripts/kit/meting.mjs) reads. Only counts and keys: never prompt or answer text, command arguments
+// beyond the prefix, file content or secrets. Tested in test/hooks/meting.test.ts.
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { canonical, envValue } from './bilingual.mjs';
@@ -8,7 +8,7 @@ import { payloadCwd } from './root.mjs';
 
 const TOOL_EVENTS = new Set(['PreToolUse', 'PermissionRequest', 'PermissionDenied', 'PostToolUse', 'PostToolUseFailure']);
 const EVENTS = new Set([...TOOL_EVENTS, 'UserPromptSubmit', 'Stop', 'SessionEnd']);
-// Alleen bij deze programma's is het tweede woord een subcommando; bij andere kan het een geheim of een naam zijn.
+// Only for these programs is the second word a subcommand; for others it can be a secret or a name.
 const SUBCOMMANDO = new Set(['git', 'pnpm', 'npm', 'npx', 'gh', 'mise', 'corepack', 'dbmate', 'yarn']);
 const PAD_VELD = new Map([
   ['Edit', 'file_path'],
@@ -32,7 +32,7 @@ const SYMBOLIC_HEAD = /^ref:[ \t]*refs\/([^\r\n]+)$/;
 const DETACHED_HEAD = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i;
 const INVALID_REF_SYNTAX = /[~^:?*[\\]|\.\.|@\{|\.$/;
 
-/** Controleer Git-refnamen zonder een Git-proces. Vaste spaties zijn geldig. @param {string} head */
+/** Check Git ref names without a Git process. Non-breaking spaces are valid. @param {string} head */
 function symbolicRef(head) {
   const ref = SYMBOLIC_HEAD.exec(head)?.[1];
   if (ref === undefined || INVALID_REF_SYNTAX.test(ref)) return undefined;
@@ -44,7 +44,7 @@ function symbolicRef(head) {
   return ref;
 }
 
-/** De Git-map zelf of het doel van een worktree-verwijzing. Lees direct (codeql-bewaking/AC-4). @param {string} root */
+/** The Git directory itself or the target of a worktree pointer. Read directly (codeql-bewaking/AC-4). @param {string} root */
 function gitDir(root) {
   const dir = path.join(root, '.git');
   /** @type {string} */
@@ -59,7 +59,7 @@ function gitDir(root) {
   return verwijzing === undefined ? null : path.resolve(root, verwijzing);
 }
 
-/** Een leeg sandbox-mountpoint met de naam `.git` is geen checkout. @param {string} root */
+/** An empty sandbox mount point named `.git` is no checkout. @param {string} root */
 function readRepo(root) {
   try {
     const dir = gitDir(root);
@@ -80,12 +80,12 @@ function findRepo(cwd) {
   }
 }
 
-/** De dichtstbijzijnde checkout vanaf `cwd`; null buiten een repo. @param {string} cwd */
+/** The nearest checkout from `cwd`; null outside a repo. @param {string} cwd */
 export function repoRoot(cwd) {
   return findRepo(cwd)?.root ?? null;
 }
 
-/** De gedeelde git-dir: `<gitdir>/commondir` als die bestaat (een worktree), anders de git-dir zelf. @param {string} dir */
+/** The shared git dir: `<gitdir>/commondir` if it exists (a worktree), otherwise the git dir itself. @param {string} dir */
 function commonDir(dir) {
   const bestand = path.join(dir, 'commondir');
   return existsSync(bestand) ? path.resolve(dir, readFileSync(bestand, 'utf8').trim()) : dir;
@@ -99,27 +99,27 @@ function branchFromHead(head) {
   return DETACHED_HEAD.test(head) ? 'detached' : 'onbekend';
 }
 
-/** Branch uit `HEAD` in de git-dir, zonder git-proces. @param {string | null} root */
+/** Branch from `HEAD` in the git dir, without a git process. @param {string | null} root */
 export function branch(root) {
   return branchFromHead(root === null ? undefined : readRepo(root)?.head);
 }
 
-/** Bash: hoogstens twee veilige woorden (het tweede alleen na een programma uit SUBCOMMANDO); `X=..` kan een geheim zijn. @param {string} command */
+/** Bash: at most two safe words (the second only after a program from SUBCOMMANDO); `X=..` can be a secret. @param {string} command */
 export function bashSleutel(command) {
   const [eerste = '', tweede = '', ...rest] = command.trim().split(/\s+/);
   if (/^[A-Za-z_][A-Za-z0-9_]*=/.test(eerste)) return 'env-toewijzing';
   if (!/^[A-Za-z0-9_][A-Za-z0-9_.-]*$/.test(eerste)) return '';
-  // Een proefpush is geen CI-ronde: vast label; de argumenten worden alleen gelezen, nooit opgeslagen.
+  // A trial push is no CI round: fixed label; the arguments are only read, never stored.
   if (eerste === 'git' && tweede === 'push' && rest.some((w) => w === '--dry-run' || w === '-n')) return 'git push --dry-run';
   return SUBCOMMANDO.has(eerste) && /^[a-z][a-z0-9:_-]*$/.test(tweede) ? `${eerste} ${tweede}` : eerste;
 }
 
-/** Subagent: alleen het type (vaste kleine letters), nooit prompt of beschrijving. @param {unknown} type */
+/** Subagent: only the type (fixed lower-case letters), never prompt or description. @param {unknown} type */
 function agentSleutel(type) {
   return typeof type === 'string' && /^[a-z][a-z0-9-]{0,63}$/.test(type) ? `agent ${type}` : 'agent';
 }
 
-/** Pad relatief aan de repo-root (zonder repo: aan cwd); daarbuiten `buiten-repo`. @param {unknown} pad @param {string} cwd */
+/** Path relative to the repo root (without a repo: to cwd); outside it `buiten-repo`. @param {unknown} pad @param {string} cwd */
 function padSleutel(pad, cwd) {
   if (typeof pad !== 'string' || pad === '') return '';
   const rel = path.relative(repoRoot(cwd) ?? path.resolve(cwd), path.resolve(cwd, pad));
@@ -137,8 +137,8 @@ export function sleutel(tool, input, cwd) {
 }
 
 /**
- * Toolcalls van een afgeronde subagent-run: alleen het gehele getal `totalToolUseCount` uit de `tool_response`, nooit
- * tokens of tekst (spec agents-leveren, OV-2); ontbreekt hij (een start op de achtergrond), dan undefined.
+ * Tool calls of a finished subagent run: only the integer `totalToolUseCount` from the `tool_response`, never tokens or
+ * text (spec agents-leveren, OV-2); if it is missing (a start in the background), undefined.
  * @param {unknown} response
  */
 function toolcalls(response) {
@@ -151,12 +151,12 @@ function sessieId(value) {
   return typeof value === 'string' && /^[A-Za-z0-9_-]+$/.test(value) ? value : 'onbekend';
 }
 
-/** De permission_mode als vaste modusnaam (alleen letters); anders undefined en wordt `m` weggelaten. @param {unknown} value */
+/** The permission_mode as a fixed mode name (letters only); otherwise undefined and `m` is left out. @param {unknown} value */
 function modus(value) {
   return typeof value === 'string' && /^[a-zA-Z]+$/.test(value) ? value : undefined;
 }
 
-/** De velden `{t,e,s,b,a}` die elke meetregel heeft. @param {Record<string, unknown>} p @param {string} e @param {Date} nu */
+/** The fields `{t,e,s,b,a}` that every metrics line has. @param {Record<string, unknown>} p @param {string} e @param {Date} nu */
 function basisVelden(p, e, nu) {
   return {
     t: nu.toISOString(),
@@ -168,9 +168,9 @@ function basisVelden(p, e, nu) {
 }
 
 /**
- * Een treffer van een controle in schaduw (spec schaduwmodus, ADR 0106): `{t,e:"Schaduw",s,b,a,c,k}`, met `c` de naam van
- * de controle en `k` de sleutel van de toolcall uit dezelfde payload, nooit inhoud. Null bij een ongeldige controle of een
- * payload die zelf `Schaduw` of `Shadow` heet (EVENTS blijft voor hookpayloads; english-conversion-expand/AC-25).
+ * A hit of a check in shadow (spec schaduwmodus, ADR 0106): `{t,e:"Schaduw",s,b,a,c,k}`, with `c` the name of the check
+ * and `k` the key of the tool call from the same payload, never content. Null for an invalid check or a payload that is
+ * itself called `Schaduw` or `Shadow` (EVENTS stays for hook payloads; english-conversion-expand/AC-25).
  * @param {unknown} payload
  * @param {unknown} controle
  * @param {Date} nu
@@ -186,8 +186,8 @@ export function schaduwRegel(payload, controle, nu) {
 }
 
 /**
- * Eén meetregel `{t,e,s,b,a,m,tool,id,k,tc}` (`m` alleen bij een geldige permission_mode; `tc` alleen bij een
- * PostToolUse van Agent of Task met een geldige telling), of null voor een event dat niet gemeten wordt.
+ * One metrics line `{t,e,s,b,a,m,tool,id,k,tc}` (`m` only with a valid permission_mode; `tc` only for a PostToolUse of
+ * Agent or Task with a valid count), or null for an event that is not measured.
  * @param {unknown} payload
  * @param {Date} nu
  */
@@ -208,8 +208,9 @@ export function regel(payload, nu) {
 }
 
 /**
- * De map met de meetbestanden: `METING_DIR` (of `METRICS_DIR`, english-conversion-expand/AC-44; beide gezet: null), anders `<git common dir>/agent-meting` vanaf `cwd` (buiten git-tracking, ook
- * voor een worktree dezelfde map). Buiten een repo null: dan wordt niets geschreven of gelezen.
+ * The directory with the metrics files: `METING_DIR` (or `METRICS_DIR`, english-conversion-expand/AC-44; both set: null),
+ * otherwise `<git common dir>/agent-meting` from `cwd` (outside git tracking, the same directory for a worktree too).
+ * Outside a repo null: then nothing is written or read.
  * @param {string} cwd
  * @param {Record<string, string | undefined>} env
  */
@@ -223,7 +224,7 @@ export function opslagmap(cwd, env) {
 }
 
 /**
- * Het bestand voor deze payload: `<opslagmap>/<session_id>.jsonl`, of null zonder opslagmap.
+ * The file for this payload: `<opslagmap>/<session_id>.jsonl`, or null without a storage directory.
  * @param {unknown} payload
  * @param {Record<string, string | undefined>} env
  */

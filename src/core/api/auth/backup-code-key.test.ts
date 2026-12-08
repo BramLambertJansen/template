@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { backupCodeKey, totpKey } from './one-time-use.ts';
 
-// De claimsleutel van een herstelcode (ADR 0113 punt 4, spec accountbeheer-uitbreiding): alleen de vorm van de plugin,
-// letterlijk (geen trimmen, hoofdlettergevoelig), nooit de code zelf in de sleutel.
+// The claim key of a backup code (ADR 0113 point 4, spec accountbeheer-uitbreiding): only the plugin's format,
+// literal (no trimming, case-sensitive), never the code itself in the key.
 describe('backupCodeKey', () => {
   test('accounts/AC-25: een code van de vorm xxxxx-xxxxx geeft een eigen prefix met een sha256-hash', () => {
     const key = backupCodeKey('u1', 'aB3dE-fG6hJ');

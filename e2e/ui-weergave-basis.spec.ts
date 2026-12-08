@@ -3,7 +3,7 @@ import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { signIn } from './support/eigen-account.ts';
 import { scanAxe } from './support/axe.ts';
 
-// Spec ui-weergave-basis: Avatar, Image en StatTile in de catalogus (AC-16 t/m AC-18).
+// Spec ui-weergave-basis: Avatar, Image and StatTile in the catalogue (AC-16 through AC-18).
 async function openCatalogue(page: Page, path: string, ready: string) {
   await signIn(page, await createAccount('admin', { totp: true }));
   await page.goto(path);
@@ -14,7 +14,7 @@ async function pageOverflow(page: Page): Promise<number> {
   return page.evaluate<number>('document.documentElement.scrollWidth - window.innerWidth');
 }
 
-// Een expressiestring wordt door Playwright niet als functie aangeroepen; daarom de IIFE, zoals de andere e2e-tests meten.
+// Playwright does not call an expression string as a function; hence the IIFE, as the other e2e tests measure.
 async function tileOverflow(page: Page, index: number): Promise<number> {
   return page.evaluate<number>(
     `(() => { const tile = document.querySelectorAll('#example-stat-tile [role="group"]')[${String(index)}]; return tile.scrollWidth - tile.clientWidth; })()`,
@@ -69,7 +69,7 @@ for (const width of [375, 1280]) {
       await expect(image.getByRole('status')).toHaveText('Afbeelding niet beschikbaar.');
       const tiles = page.locator('#example-stat-tile').getByRole('group');
       await expect(tiles).toHaveCount(4);
-      // Exact via textContent: toContainText normaliseert witruimte en mist dan een gewone spatie i.p.v. U+00A0.
+      // Exact via textContent: toContainText normalizes whitespace and then misses a plain space instead of U+00A0.
       expect(await tiles.nth(1).locator('p').nth(1).textContent()).toBe('€\u00a012.345,67');
       const boxes = [];
       for (let i = 0; i < 4; i++) {

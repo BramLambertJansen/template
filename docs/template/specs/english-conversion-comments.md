@@ -354,24 +354,24 @@ Part B to V — translations
 - **english-conversion-comments/AC-8** — The same as AC-7 for part C. Test:
   `test/scripts/english-comments-c.test.ts` (new)
 - **english-conversion-comments/AC-9** — The same as AC-7 for part D. Test:
-  `test/scripts/english-comments-d.test.ts` (new)
+  `test/scripts/english-comments-d.test.ts`
 - **english-conversion-comments/AC-10** — The same as AC-7 for part E. Test:
-  `test/scripts/english-comments-e.test.ts` (new)
+  `test/scripts/english-comments-e.test.ts`
 - **english-conversion-comments/AC-11** — The same as AC-7 for part F. Test:
   `test/scripts/english-comments-f.test.ts` (new)
 - **english-conversion-comments/AC-12** — The same as AC-7 for part G. Test:
   `test/scripts/english-comments-g.test.ts` (new)
 - **english-conversion-comments/AC-13** — The same as AC-7 for part H. Test:
-  `test/scripts/english-comments-h.test.ts` (new)
+  `test/scripts/english-comments-h.test.ts`
 - **english-conversion-comments/AC-14** — The same as AC-7 for part I. Test:
-  `test/scripts/english-comments-i.test.ts` (new)
+  `test/scripts/english-comments-i.test.ts`
 - **english-conversion-comments/AC-15** — The same as AC-7 for part J. Test:
   `test/scripts/english-comments-j.test.ts`
 - **english-conversion-comments/AC-16** — The same as AC-7 for part K. Test:
-  `test/scripts/english-comments-k.test.ts` (new)
+  `test/scripts/english-comments-k.test.ts`
 - **english-conversion-comments/AC-17** — The same as AC-7 for part L, and the docs test of the role gate still finds
   the JSDoc block of `.claude/hooks/laden.mjs` by an English key word and its `onFailure: "block"` code span (D11).
-  Test: `test/scripts/english-comments-l.test.ts` (new), `test/docs/rolhek-dicht-docs.test.ts`
+  Test: `test/scripts/english-comments-l.test.ts`, `test/docs/rolhek-dicht-docs.test.ts`
 - **english-conversion-comments/AC-18** — The same as AC-7 for part M, and its fixture holds the field `boundary` of D6:
   every listed file sorts at or before it, and the boundary is the first file at which the cumulative Dutch comment
   units of `test/hooks` at the part's base reach half of the total. Test: `test/scripts/english-comments-m.test.ts` (new)
@@ -390,7 +390,7 @@ Part B to V — translations
 - **english-conversion-comments/AC-25** — The same as AC-7 for part T. Test:
   `test/scripts/english-comments-t.test.ts` (new)
 - **english-conversion-comments/AC-26** — The same as AC-7 for part U, with the `db/tests`, `.css` and `.html` files
-  counted by part A's extractor. Test: `test/scripts/english-comments-u.test.ts` (new)
+  counted by part A's extractor. Test: `test/scripts/english-comments-u.test.ts`
 - **english-conversion-comments/AC-27** — The same as AC-7 for part V, with the non-code files counted by part A's
   extractor. Test: `test/scripts/english-comments-v.test.ts` (new)
 

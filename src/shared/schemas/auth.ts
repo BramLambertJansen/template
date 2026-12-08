@@ -2,8 +2,8 @@ import { z } from 'zod';
 import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '#core/shared/limits.ts';
 import { MAX_EMAIL_LENGTH } from '../limits.ts';
 
-// Formulieren rond inloggen (spec accountbeheer). De server controleert opnieuw (Better Auth, ADR 0043); dezelfde grenzen
-// uit limits.ts (test in auth.test.ts).
+// Forms around login (spec accountbeheer). The server checks again (Better Auth, ADR 0043); the same limits
+// from limits.ts (test in auth.test.ts).
 export const loginInput = z
   .object({
     email: z
@@ -18,8 +18,8 @@ export const loginInput = z
 
 export const totpInput = z.object({ code: z.string().regex(/^\d{6}$/, 'Vul de 6 cijfers in.') }).strict();
 
-// Herstelcode bij inloggen (ADR 0113): spaties weg, verder letterlijk (de plugin is hoofdlettergevoelig). Een code met een
-// andere vorm weigert de server met INVALID_BACKUP_CODE.
+// Backup code on login (ADR 0113): spaces removed, otherwise verbatim (the plugin is case-sensitive). The server
+// refuses a code with another shape with INVALID_BACKUP_CODE.
 export const backupCodeInput = z
   .object({
     code: z
@@ -29,7 +29,7 @@ export const backupCodeInput = z
   })
   .strict();
 
-// Nieuwe herstelcodes maken (ADR 0113 punt 5): alleen het wachtwoord; de server eist daarnaast een mfa-sessie.
+// Generate new backup codes (ADR 0113 point 5): only the password; the server also demands an mfa session.
 export const generateBackupCodesInput = z
   .object({
     huidig: z
@@ -53,7 +53,7 @@ export const newPasswordInput = z
     message: 'De wachtwoorden zijn niet gelijk.',
   });
 
-// Spec eigen-account: wachtwoord wijzigen. Het nieuwe wachtwoord volgt dezelfde grenzen als bij het instellen.
+// Spec eigen-account: change password. The new password follows the same limits as when setting it.
 export const changePasswordInput = z
   .object({
     huidig: z
@@ -72,7 +72,7 @@ export const changePasswordInput = z
     message: 'De wachtwoorden zijn niet gelijk.',
   });
 
-// Spec eigen-account: een e-mailwijziging aanvragen. Alleen het nieuwe adres; de server controleert opnieuw.
+// Spec eigen-account: request an email change. Only the new address; the server checks again.
 export const changeEmailInput = z
   .object({
     email: z

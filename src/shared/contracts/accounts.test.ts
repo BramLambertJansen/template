@@ -8,7 +8,7 @@ import {
   unblockContract,
 } from './accounts.ts';
 
-// Spec lijstpagina: AC-6 (ongeldige waarden), AC-7 deels (strict API-input), randgevallen voor q.
+// Spec lijstpagina: AC-6 (invalid values), AC-7 in part (strict API input), edge cases for q.
 const api = accountsListContract.input;
 
 test('AC-6: web valt bij ongeldige waarden terug op de standaard, de API weigert ze', () => {
@@ -35,7 +35,7 @@ test('onbekende sleutels en te lange of lege q: API weigert, web negeert', () =>
   expect(accountsSearch.web.parse({ onbekend: '1', q: '   ' })).toStrictEqual({});
 });
 
-// Spec accountbeheer-uitbreiding (ADR 0043): blokkeren en deblokkeren.
+// Spec accountbeheer-uitbreiding (ADR 0043): blocking and unblocking.
 describe.each([
   ['blockContract', blockContract, '/accounts/:id/block'],
   ['unblockContract', unblockContract, '/accounts/:id/unblock'],
@@ -71,7 +71,7 @@ test('de status geblokkeerd is een geldige status in de lijst, het filter en het
   expect(accountItem.safeParse(item).success).toBe(true);
 });
 
-// Spec mail-outbox, outbox/AC-29 (reden van de wijziging hierboven: het item krijgt het verplichte veld `uitnodiging`).
+// Spec mail-outbox, outbox/AC-29 (reason for the change above: the item gets the mandatory field `uitnodiging`).
 describe('accountItem.uitnodiging (outbox/AC-29)', () => {
   const base = {
     id: 'a',

@@ -1,4 +1,4 @@
-// Een status is afgeleid. Alleen de inhoud buiten die ene regel krijgt een digest (ADR 0046).
+// A status is derived. Only the content outside that one line gets a digest (ADR 0046).
 import { createHash } from 'node:crypto';
 import { alternation, canonical } from './bilingual.mjs';
 import { bothNames, eitherName } from './document-words.mjs';
@@ -7,8 +7,8 @@ const SPEC_STATES = new Set(['voorstel', 'goedgekeurd', 'gebouwd', 'vervallen'])
 const ADR_STATES = new Set(['voorgesteld', 'geaccepteerd', 'vervallen']);
 
 /**
- * Een spec in `docs/specs/`, `docs/specs/archief/` of `docs/template/specs/`, een ADR in `docs/adr/`, `docs/adr/archief/` of
- * `docs/template/adr/` (framework §10, ADR 0080, ADR 0089 punt 1). @param {string} file
+ * A spec in `docs/specs/`, `docs/specs/archief/` or `docs/template/specs/`, an ADR in `docs/adr/`, `docs/adr/archief/` or
+ * `docs/template/adr/` (framework §10, ADR 0080, ADR 0089 point 1). @param {string} file
  */
 export function documentKind(file) {
   if (/^docs\/(?:template\/specs|specs(?:\/archief)?)\/[a-z0-9]+(?:-[a-z0-9]+)*\.md$/.test(file)) return 'spec';
@@ -18,19 +18,19 @@ export function documentKind(file) {
 
 const ARCHIEVEN = [['docs/adr/archief/', 'docs/adr/'], ['docs/specs/archief/', 'docs/specs/']];
 
-/** Een gearchiveerd ADR of gearchiveerde spec: wijzigt en verdwijnt nooit, ook niet met een record (framework §10, ADR 0080). @param {string} file */
+/** An archived ADR or archived spec: never changes or disappears, not even with a record (framework §10, ADR 0080). @param {string} file */
 export function isArchief(file) {
   return documentKind(file) !== null && ARCHIEVEN.some(([archief]) => file.startsWith(archief ?? ''));
 }
 
-/** De map waaruit een archiefpad verhuist (`docs/adr/` of `docs/specs/`), of null voor een pad buiten het archief. @param {string} file */
+/** The directory an archive path moves from (`docs/adr/` or `docs/specs/`), or null for a path outside the archive. @param {string} file */
 export function archiefBron(file) {
   if (!isArchief(file)) return null;
   const [archief = '', map = ''] = ARCHIEVEN.find(([prefix]) => file.startsWith(prefix ?? '')) ?? [];
   return `${map}${file.slice(archief.length)}`;
 }
 
-/** De markering van een AC die nog gebouwd moet worden in een gebouwde spec (ADR 0080 punt 4). */
+/** The marker of an AC that still has to be built in a built spec (ADR 0080 point 4). */
 export const MARKERING = ' (nog niet gebouwd)';
 // The marker is read in Dutch and English (spec english-conversion-expand/AC-33); tools write the Dutch MARKERING.
 const AC_REGEL = new RegExp(
@@ -39,7 +39,7 @@ const AC_REGEL = new RegExp(
 );
 
 /**
- * De AC-id's die een spec definieert (`- **<ns>/AC-n**`), met of zonder markering (ADR 0080).
+ * The AC ids a spec defines (`- **<ns>/AC-n**`), with or without a marker (ADR 0080).
  * @param {string} text @returns {{ alle: Set<string>, gemarkeerd: Set<string> }}
  */
 export function acIds(text) {
@@ -60,8 +60,8 @@ const SPEC_STATUS = new RegExp(`^status: (${alternation('specStatus')}|gebouwd)(
 const ADR_STATUS = new RegExp(`^Status: (${alternation('adrStatus')})(?: (\\d{4}))?(?:\\s+(?:#|—|\\().*)?$`);
 
 /**
- * Een oude `status: gebouwd` (met elk commentaar) is de eigenaarstatus `goedgekeurd`; gebouwd volgt uit de AC-dekking
- * (ADR 0104, gebouwd-zonder-nummer/AC-17; `eigenaarStatus` in ./ac-dekking.mjs leest hetzelfde). An English status maps
+ * An old `status: gebouwd` (with any comment) is the owner status `goedgekeurd`; built follows from the AC coverage
+ * (ADR 0104, gebouwd-zonder-nummer/AC-17; `eigenaarStatus` in ./ac-dekking.mjs reads the same). An English status maps
  * to its Dutch word before any comparison (spec english-conversion-expand/AC-5, decision D2); `built` is no status (D7).
  * @param {string} kind @param {string} line
  */
@@ -89,8 +89,8 @@ function validFrontmatter(lines, statusIndex) {
 }
 
 /**
- * De vorm rond de statusregel: een spec met geldige front matter en zonder sleutel of kop in beide talen (spec
- * english-conversion-expand/AC-34), een ADR met de statusregel vlak onder de titel.
+ * The shape around the status line: a spec with valid front matter and without a key or heading in both languages (spec
+ * english-conversion-expand/AC-34), an ADR with the status line right below the title.
  * @param {{ kind: 'spec' | 'adr', file: string, normalized: string, lines: string[], index: number }} doc
  */
 function validShape({ kind, file, normalized, lines, index }) {
@@ -112,7 +112,7 @@ export function documentInfo(file, text) {
   const status = statusValue(kind, lines[index] ?? '');
   if (status === null) return null;
   lines.splice(index, 1);
-  // De markering telt niet mee: alleen weghalen is geen inhoudswijziging (ADR 0080 punt 4).
+  // The marker does not count: only removing it is no change of content (ADR 0080 point 4).
   const tekst = lines.join('\n');
   const canonical = kind !== 'spec' ? tekst : tekst.replaceAll(AC_REGEL, (regel, _id, markering) =>
     markering === undefined ? regel : regel.slice(0, -markering.length));
@@ -120,7 +120,7 @@ export function documentInfo(file, text) {
   return { kind, status, digest, canonical };
 }
 
-/** `(JJJJ-MM-DD)` met een datum die in de kalender bestaat. @param {string} deel */
+/** `(JJJJ-MM-DD)` with a date that exists in the calendar. @param {string} deel */
 function bestaandeDatum(deel) {
   const datum = /^\((\d{4})-(\d{2})-(\d{2})\)$/.exec(deel);
   if (datum === null) return false;
@@ -131,7 +131,7 @@ function bestaandeDatum(deel) {
 
 const VOORSTEL = new Set(['voorstel', 'voorgesteld']);
 
-/** De melding bij A4 (ADR 0046 punt 2) van het rolhek. */
+/** The message of the role gate for A4 (ADR 0046 point 2). */
 export const A4_MELDING =
   'een geaccepteerd ADR herschrijven of een ADR met een eigenaarstatus verwijderen mag alleen door architect of hoofdsessie (in de template in elke PR, in een app alleen in een besluit-PR), en een herschreven ADR krijgt een herzieningsregel (`Herzien: JJJJ-MM-DD: wat`); een vervallen of vervangen ADR wijzigt in een app niet (in de template verdwijnt het, R-CI-06) en een ADR gaat nooit terug naar voorgesteld; anders schrijf je een nieuw ADR dat het vervangt (`vervangen door NNNN`) (A4, ADR 0046 punt 2, R-CI-05)';
 
@@ -140,7 +140,7 @@ export const A4_MELDING =
 const HERZIEN = new RegExp(`^(${alternation('revisionLabel')}) (\\d{4}-\\d{2}-\\d{2})(?: \\(#[1-9]\\d*\\))?: \\S.*$`);
 
 /**
- * Geldige herzieningsregels (`Herzien: JJJJ-MM-DD: wat`, bestaande datum; een PR-nummer `(#NNN)` na de datum mag nog,
+ * Valid revision lines (`Herzien: JJJJ-MM-DD: wat`, an existing date; a PR number `(#NNN)` after the date is still allowed,
  * ADR 0097). @param {string} text
  */
 function herzieningen(text) {
@@ -156,8 +156,8 @@ function herzieningen(text) {
 }
 
 /**
- * Een geaccepteerd ADR dat geaccepteerd blijft met andere inhoud: de herschrijving uit A4 (in de template in elke PR, in een app
- * alleen in een besluit-PR; R-CI-05).
+ * An accepted ADR that stays accepted with other content: the rewrite from A4 (in the template in every PR, in an app only
+ * in a decision PR; R-CI-05).
  * @param {string} file @param {string | null} voor @param {string | null} na
  */
 export function isHerschrijving(file, voor, na) {
@@ -168,7 +168,7 @@ export function isHerschrijving(file, voor, na) {
     oud.digest !== nieuw.digest && kopNummer(voor ?? '') === kopNummer(na ?? '');
 }
 
-/** Elke oude geldige herzieningsregel staat er nog, en er is er minstens één bij. @param {string} voor @param {string} na */
+/** Every old valid revision line is still there, and at least one was added. @param {string} voor @param {string} na */
 function nieuweHerzieningsregel(voor, na) {
   const oud = herzieningen(voor);
   const nieuw = herzieningen(na);
@@ -176,15 +176,15 @@ function nieuweHerzieningsregel(voor, na) {
 }
 
 /**
- * Hoe een document zonder record mag veranderen (ADR 0046 punt 1, 2 en 5). Puur; `voor`/`na` zijn de volledige teksten.
- * - `vrij`: geen eigenaarbesluit (voorstel, of niets wezenlijks gewijzigd);
- * - `a4`: een ADR met een eigenaarstatus wijzigt van inhoud of gaat terug naar voorgesteld, of een gearchiveerd ADR wijzigt;
- * - `herzien`: een geaccepteerd ADR blijft geaccepteerd met andere inhoud en een nieuwe herzieningsregel (in een app alleen in een besluit-PR);
- * - `besluit`: een eigenaarstatus die de merge van de eigenaar beslist (`nieuw`: een nieuw document of vanuit een voorstel);
- * - `geweigerd`: een andere overgang (bijv. vervallen terug naar goedgekeurd); alleen met een record.
- * Een oude `status: gebouwd` leest `documentInfo` als `goedgekeurd`, dus er is geen uitslag `gebouwd` meer (ADR 0104); een
- * nieuwe gebouwd-regel weigert het rolhek vóór deze overgang (`gebouwdRegel` in ./ac-dekking.mjs). Het resultaattype noemt
- * `gebouwd` nog, zodat een aanroeper die erop toetst blijft compileren; geen pad geeft het (gebouwd-zonder-nummer/AC-20).
+ * How a document may change without a record (ADR 0046 point 1, 2 and 5). Pure; `voor`/`na` are the full texts.
+ * - `vrij`: no owner decision (proposal, or nothing substantial changed);
+ * - `a4`: an ADR with an owner status changes content or goes back to proposed, or an archived ADR changes;
+ * - `herzien`: an accepted ADR stays accepted with other content and a new revision line (in an app only in a decision PR);
+ * - `besluit`: an owner status that the owner's merge decides (`nieuw`: a new document or from a proposal);
+ * - `geweigerd`: another transition (e.g. withdrawn back to approved); only with a record.
+ * `documentInfo` reads an old `status: gebouwd` as `goedgekeurd`, so there is no outcome `gebouwd` any more (ADR 0104); the
+ * role gate refuses a new built line before this transition (`gebouwdRegel` in ./ac-dekking.mjs). The result type still
+ * names `gebouwd`, so that a caller that checks it keeps compiling; no path gives it (gebouwd-zonder-nummer/AC-20).
  * @param {string} file @param {string | null} voor @param {string} na
  * @returns {{ uitslag: 'vrij' | 'a4' | 'herzien' | 'gebouwd' | 'besluit' | 'geweigerd', nieuw: boolean }}
  */
@@ -192,8 +192,8 @@ export function beslisOvergang(file, voor, na) {
   const oud = voor === null ? null : documentInfo(file, voor);
   const nieuwInfo = documentInfo(file, na);
   const uit = (/** @type {'vrij' | 'a4' | 'herzien' | 'besluit' | 'geweigerd'} */ uitslag, nieuw = false) => ({ uitslag, nieuw });
-  // Het archief komt alleen via een byte-gelijke verhuizing binnen (het rolhek weigert er elke andere schrijfactie; daarna
-  // weigert de padtoets van het mergescript, een vangnet, R-ROLE-10 en ADR 0093); elke andere wijziging is A4.
+  // The archive is entered only via a byte-equal move (the role gate refuses every other write there; after that the path
+  // check of the merge script refuses, a safety net, R-ROLE-10 and ADR 0093); every other change is A4.
   if (isArchief(file)) return uit(voor === na ? 'vrij' : 'a4');
   if (voor !== null && isHerschrijving(file, voor, na)) return uit(nieuweHerzieningsregel(voor, na) ? 'herzien' : 'a4');
   if (oud?.kind === 'adr' && oud.status !== 'voorgesteld' &&
@@ -206,8 +206,8 @@ export function beslisOvergang(file, voor, na) {
 }
 
 /**
- * ADR geaccepteerd → vervangen/vervallen; spec goedgekeurd → vervallen; inhoud van een goedgekeurde spec, en de inhoud
- * van een vervallen spec (status blijft `vervallen`; spec rolhek-lezen/AC-19, OV-2). Een vervallen ADR komt hier niet: dat is `a4`.
+ * ADR accepted → superseded/withdrawn; spec approved → withdrawn; content of an approved spec, and the content of a
+ * withdrawn spec (status stays `vervallen`; spec rolhek-lezen/AC-19, OV-2). A withdrawn ADR does not get here: that is `a4`.
  * @param {string} van @param {string} naar @param {string} kind
  */
 function toegestaanZonderRecord(van, naar, kind) {
@@ -217,8 +217,8 @@ function toegestaanZonderRecord(van, naar, kind) {
 }
 
 /**
- * Leest het PR-nummer en de SHA uit de oude vormen `gebouwd # #<PR>` en `gebouwd # #<PR>; gevalideerd: <sha>` (apps,
- * geschiedenis; ADR 0104 leest ze als `goedgekeurd`); voor elk ander commentaar: null.
+ * Reads the PR number and the SHA from the old forms `gebouwd # #<PR>` and `gebouwd # #<PR>; gevalideerd: <sha>` (apps,
+ * history; ADR 0104 reads them as `goedgekeurd`); for any other comment: null.
  * @param {string} text @returns {{ pr: number, sha?: string } | null}
  */
 export function builtReference(text) {

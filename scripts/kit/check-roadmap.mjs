@@ -1,10 +1,11 @@
-// check:roadmap (spec docs/template/specs/roadmap-vinkjes.md, framework §8 "Docs horen bij de wijziging"): een nieuw of gewijzigd `[x]` in
-// docs/roadmap.md moet naar bewijs verwijzen (PR-nummer, testpad of checknaam), en een spec die in de PR volledig gebouwd wordt
-// (de AC-dekking, ADR 0104) en een roadmap-id noemt, vraagt een wijziging van docs/roadmap.md in dezelfde PR. Het vergelijkt met het punt waar de branch van
-// origin/main afsplitste, niet met de kop van main. Is origin/main niet te lezen, dan faalt de check: onleesbaar telt als fout
-// (zoals check:migrations).
-// Heeft de head-roadmap een kop `## Nu`, dan gelden ook de structuurregels van ADR 0046 (`structuurMeldingen`). Sluit de PR
-// een fase, dan eist het een herijkingsregel in docs/roadmap-archief.md (roadmap-herijking.mjs, ADR 0070 punt 5).
+// check:roadmap (spec docs/template/specs/roadmap-vinkjes.md, framework §8 "Docs horen bij de wijziging"): a new or
+// changed `[x]` in docs/roadmap.md must point to evidence (PR number, test path or check name), and a spec that the PR
+// fully builds (the AC coverage, ADR 0104) and that names a roadmap id asks for a change of docs/roadmap.md in the same
+// PR. It compares with the point where the branch forked from origin/main, not with the head of main. When origin/main
+// cannot be read, the check fails: unreadable counts as an error (like check:migrations).
+// When the head roadmap has a heading `## Nu`, the structure rules of ADR 0046 apply too (`structuurMeldingen`). When
+// the PR closes a phase, it requires a recalibration line in docs/roadmap-archief.md (roadmap-herijking.mjs, ADR 0070
+// point 5).
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -41,14 +42,14 @@ const ROADMAP = 'docs/roadmap.md';
 const ARCHIEF = 'docs/roadmap-archief.md';
 const SPEC_PAD = /^docs\/(?:template\/)?specs\/[^_/][^/]*\.md$/;
 const ITEM = /^(\s*)- \[([ xX])\] (.*)$/;
-// `#`, cijfers, niet direct na een woordteken en niet gevolgd door een woordteken of `-` (dus geen kopanker als `(#4-rails)`).
+// `#`, digits, not directly after a word character and not followed by a word character or `-` (so no heading anchor like `(#4-rails)`).
 const PR = /(?<!\w)#\d+(?![\w-])/;
-// Ook `feiten.mjs specs` gebruikt deze herkenning (roadmap/AC-18): het roadmap-id bij een niet of deels gebouwde spec.
+// `feiten.mjs specs` uses this recognition too (roadmap/AC-18): the roadmap id of a not or partly built spec.
 export const VERWIJZING = ROADMAP_ID;
 
 /**
- * Items van een roadmap: een regel `- [ ] ` of `- [x] ` plus de regels die verder zijn ingesprongen (tot een lege regel, een kop, een
- * streepje op dezelfde of lagere inspringing of een regel in kolom 0). De tekst is samengevoegd tot enkele spaties.
+ * Items of a roadmap: a line `- [ ] ` or `- [x] ` plus the lines indented further (up to an empty line, a heading, a
+ * dash at the same or lower indentation or a line in column 0). The text is joined with single spaces.
  * @param {string | null} tekst
  * @returns {Item[]}
  */
@@ -89,7 +90,7 @@ function backtickTokens(tekst) {
 }
 
 /**
- * Een token met `/` is een exact pad of een map; een kale naam gaat via `pathExists` zoals in check-docs.
+ * A token with `/` is an exact path or a directory; a bare name goes through `pathExists` as in check-docs.
  * @param {string} token
  * @param {readonly string[]} bestanden
  */
@@ -121,8 +122,8 @@ function isChecknaam(token, kader) {
 }
 
 /**
- * `ADR NNNN` wijst naar een bestaand ADR in `docs/adr/`, `docs/adr/archief/` of `docs/template/adr/` (framework §10, ADR 0089
- * punt 1).
+ * `ADR NNNN` points to an existing ADR in `docs/adr/`, `docs/adr/archief/` or `docs/template/adr/` (framework §10,
+ * ADR 0089 point 1).
  * @param {string} tekst
  * @param {Kader} kader
  */
@@ -168,9 +169,9 @@ function itemMeldingen(item, kader) {
 }
 
 /**
- * Een spec die in deze PR volledig gebouwd wordt (ADR 0104, gebouwd-zonder-nummer/AC-24): stand `gebouwd` in de head en op
- * de merge-base `niet`, `deels` of afwezig (een hernoemde spec onder haar oude naam, `head.hernoemd`). Noemt ze een
- * roadmap-id, dan wijzigt docs/roadmap.md in dezelfde PR. De stand komt uit `acDekking` (rails/hooks/lib/ac-dekking.mjs).
+ * A spec that this PR fully builds (ADR 0104, gebouwd-zonder-nummer/AC-24): state `gebouwd` in the head and on the
+ * merge-base `niet`, `deels` or absent (a renamed spec under its old name, `head.hernoemd`). When it names a roadmap id,
+ * docs/roadmap.md changes in the same PR. The state comes from `acDekking` (rails/hooks/lib/ac-dekking.mjs).
  * @param {{ basis: Bron, head: Head, dekking: Dekkingen }} bronnen
  * @returns {Violation[]}
  */
@@ -201,7 +202,7 @@ const KOP = /^## (.+?)\s*$/;
 const heeftNu = (tekst) => tekst.split('\n').some((regel) => isSectionHeading(regel, 'Nu'));
 
 /**
- * De `## `-kop waaronder elke regel valt (index 0 is regel 1); lege tekst vóór de eerste kop.
+ * The `## ` heading under which every line falls (index 0 is line 1); empty text before the first heading.
  * @param {readonly string[]} regels
  * @returns {string[]}
  */
@@ -215,7 +216,7 @@ function sectiePerRegel(regels) {
 }
 
 /**
- * Eerste regel van een item zonder `- [ ] `, met enkele spaties; `null` als de regel geen item is.
+ * First line of an item without `- [ ] `, with single spaces; `null` when the line is no item.
  * @param {string} regel
  */
 function eersteRegel(regel) {
@@ -224,8 +225,8 @@ function eersteRegel(regel) {
 }
 
 /**
- * Een aanleiding verwijst naar een PR/issue (`#12`), een bestaand pad tussen backticks of een meting.
- * @param {readonly string[]} regels de regels van het item
+ * A trigger points to a PR/issue (`#12`), an existing path between backticks or a metric.
+ * @param {readonly string[]} regels the lines of the item
  * @param {readonly string[]} bestanden
  */
 function heeftAanleiding(regels, bestanden) {
@@ -245,8 +246,8 @@ function regelMelding(regel, key, tekst) {
 }
 
 /**
- * R1 en R2: hooguit drie open items onder `## Nu` (ook ingesprongen, bijv. na een lege regel), en `terug als:` met tekst bij elk
- * geparkeerd item.
+ * R1 and R2: at most three open items under `## Nu` (also indented, e.g. after an empty line), and `terug als:` with text
+ * on every parked item.
  * @param {{ items: readonly Item[], secties: readonly string[] }} roadmap
  * @returns {Violation[]}
  */
@@ -266,7 +267,7 @@ function sectieMeldingen({ items, secties }) {
 }
 
 /**
- * R4: een nieuw open item onder `## Nu` of `## Volgende` (eerste regel niet in de basis) heeft een aanleiding met verwijzing.
+ * R4: a new open item under `## Nu` or `## Volgende` (first line not in the base) has a trigger with a reference.
  * @param {{ items: readonly Item[], regels: readonly string[], secties: readonly string[] }} roadmap
  * @param {string | null} basisTekst
  * @param {readonly string[]} bestanden
@@ -293,7 +294,7 @@ function aanleidingMeldingen({ items, regels, secties }, basisTekst, bestanden) 
 }
 
 /**
- * Structuurregels (ADR 0046): alleen actief als de head-roadmap `## Nu` heeft; verdwijnt die kop, dan is dat een fout.
+ * Structure rules (ADR 0046): only active when the head roadmap has `## Nu`; when that heading disappears, that is an error.
  * @param {{ basis: Bron, head: Head }} bronnen
  * @returns {Violation[]}
  */
@@ -324,8 +325,8 @@ function structuurMeldingen({ basis, head }) {
 }
 
 /**
- * Pure kern: geen git, geen fs. `dekking` is de AC-dekking op de merge-base en in de head (derde bron, ADR 0104); zonder
- * die bron rekent de kern hem uit de twee bronnen zelf uit (een Bron is ook een Boom).
+ * Pure core: no git, no fs. `dekking` is the AC coverage on the merge-base and in the head (third source, ADR 0104);
+ * without that source the core computes it from the two sources itself (a Bron is also a Boom).
  * @param {{ basis: Bron, head: Head, dekking?: Dekkingen, scripts: Readonly<Record<string, unknown>>, testpaden: readonly string[] }} invoer
  * @returns {Violation[]}
  */
@@ -360,7 +361,7 @@ function git(root, args) {
 }
 
 /**
- * Een package.json die geen JSON is, geeft geen checknamen (de aanroeper vangt de fout van `packageScripts` op).
+ * A package.json that is not JSON gives no check names (the caller catches the error of `packageScripts`).
  * @param {string | null} tekst
  * @returns {Record<string, unknown>}
  */
@@ -373,13 +374,13 @@ function leesScripts(tekst) {
 }
 
 /**
- * Dunne git-laag: vult `basis` (afsplitspunt met base) en `head` (git ls-files met de inhoud van schijf) voor `roadmapMeldingen`.
+ * Thin git layer: fills `basis` (fork point with base) and `head` (git ls-files with the content from disk) for `roadmapMeldingen`.
  * @param {string} [root]
  * @param {string} [base]
  * @returns {Violation[]}
  */
 export function roadmapVanRepo(root = '.', base = BASE) {
-  // De gedeelde basis (spec gate-basis): op main de eerste ouder van HEAD, zodat een commit op main achteraf getoetst wordt.
+  // The shared base (spec gate-basis): on main the first parent of HEAD, so a commit on main is checked afterwards.
   const { basis: afsplitsing, fout } = vergelijkingsbasis(root, base);
   if (fout !== null)
     return [
@@ -388,7 +389,7 @@ export function roadmapVanRepo(root = '.', base = BASE) {
         message: `${base.replace(/^refs\/remotes\//, '')} is niet te lezen; roadmap-vinkjes niet gecontroleerd (git fetch origin main of fetch-depth: 0)`,
       },
     ];
-  // Een eerste commit zonder ouder: niets te vergelijken.
+  // A first commit without a parent: nothing to compare.
   if (afsplitsing === null) return [];
   /** @param {string} pad */
   const leesHead = (pad) => (existsSync(path.join(root, pad)) ? readFileSync(path.join(root, pad), 'utf8') : null);
@@ -418,7 +419,7 @@ export function roadmapVanRepo(root = '.', base = BASE) {
     Array.isArray(gatesJson.testpaden)
       ? gatesJson.testpaden.map(String)
       : [];
-  // De dekking uit één `git cat-file --batch` op de basis en de werkmap, niet per bestand via `git show` (ADR 0104).
+  // The coverage from one `git cat-file --batch` on the base and the worktree, not per file through `git show` (ADR 0104).
   const dekking = { basis: acDekking(boomOpBasis(root, afsplitsing)), head: acDekking(boomWerkmap(root)) };
   return roadmapMeldingen({
     basis,

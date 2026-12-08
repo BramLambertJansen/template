@@ -1,7 +1,7 @@
 import type { Auth } from './auth.ts';
 
-// Uitnodigen via de reset-flow van Better Auth (ADR 0043): de gebruiker bestaat meteen, zonder credential-account
-// (status "uitgenodigd"), en krijgt via de mail-outbox (spec mail-outbox) een eenmalige link om zijn wachtwoord in te stellen.
+// Inviting via the reset flow of Better Auth (ADR 0043): the user exists at once, without a credential account
+// (status "uitgenodigd"), and gets via the mail outbox (spec mail-outbox) a one-time link to set their password.
 
 export class AccountAlreadyActiveError extends Error {
   constructor() {
@@ -30,10 +30,10 @@ interface InvitationSetup extends Partial<Pick<InvitationLifecycle, 'afterRollba
   readonly beforeMail: (userId: string) => Promise<void>;
 }
 
-// Maakt het account (status "uitgenodigd") en roept beforeMail aan: de route zet daar rol, auditregel en de rij in de
-// mail-outbox (spec mail-outbox, deel B). Geen link en geen mail meer: die maakt de worker met sendCoreMail (core-mail.ts).
-// Een route registreert de compensatie na rollback (geen delete die op zijn eigen FK-lock wacht); zonder app-transactie
-// ruimt een fout in beforeMail het account direct op.
+// Creates the account (status "uitgenodigd") and calls beforeMail: there the route sets role, audit row and the row in
+// the mail outbox (spec mail-outbox, part B). No link and no mail anymore: the worker makes those with sendCoreMail
+// (core-mail.ts). A route registers the compensation after rollback (no delete that waits on its own FK lock); without
+// an app transaction an error in beforeMail cleans up the account at once.
 export async function inviteUser(
   auth: Auth,
   input: { name: string; email: string },
@@ -43,7 +43,7 @@ export async function inviteUser(
   const context = await auth.$context;
   const email = input.email.toLowerCase();
   if ((await context.internalAdapter.findUserByEmail(email)) !== null) throw new AccountExistsError();
-  // Uniek op e-mail in de database: van twee gelijktijdige uitnodigingen slaagt er één (23505 → ALREADY_EXISTS).
+  // Unique on email in the database: of two concurrent invitations one succeeds (23505 → ALREADY_EXISTS).
   const user = await context.internalAdapter.createUser(
     { name: input.name, email, emailVerified: false },
     { method: 'admin' },
@@ -59,9 +59,10 @@ export async function inviteUser(
   return { userId: user.id };
 }
 
-// Opnieuw uitnodigen (spec mail-outbox, deel B, outbox/AC-21): na de controles gaan de oude reset-tokens direct weg, vóór de
-// commit van de route. Na de commit kan de worker de nieuwe rij al geclaimd en een token gemaakt hebben; een delete na de
-// commit zou dat nieuwe token wissen. De route zet daarna de rij in de outbox; de worker maakt de link en verstuurt.
+// Reinvite (spec mail-outbox, part B, outbox/AC-21): after the checks the old reset tokens go away at once, before the
+// commit of the route. After the commit the worker may already have claimed the new row and made a token; a delete
+// after the commit would erase that new token. The route then puts the row in the outbox; the worker makes the link and
+// sends.
 export async function reinviteUser(auth: Auth, userId: string): Promise<void> {
   const context = await auth.$context;
   const user = await context.internalAdapter.findUserById(userId);
@@ -70,7 +71,7 @@ export async function reinviteUser(auth: Auth, userId: string): Promise<void> {
   await deleteResetTokens(auth, userId);
 }
 
-// Alleen de nieuwste link werkt: de reset-tokens (uitnodiging of resetlink) van deze gebruiker gaan weg.
+// Only the newest link works: the reset tokens (invitation or reset link) of this user go away.
 export async function deleteResetTokens(auth: Auth, userId: string): Promise<void> {
   const context = await auth.$context;
   await context.adapter.deleteMany({
@@ -82,10 +83,10 @@ export async function deleteResetTokens(auth: Auth, userId: string): Promise<voi
   });
 }
 
-// Resetlink voor een actief account (spec accountbeheer-uitbreiding, accounts/AC-16; spec mail-outbox, deel D): de route toetst
-// eerst de status in app.accounts. Hier alleen het bestaan en de oude reset-tokens weg, direct vóór de commit van de route: een
-// delete na de commit kon het token wissen dat de worker net maakte. De route zet daarna de rij in de mail-outbox; de worker
-// maakt de link en verstuurt de resetmail (sendCoreMail in core-mail.ts).
+// Reset link for an active account (spec accountbeheer-uitbreiding, accounts/AC-16; spec mail-outbox, part D): the
+// route first checks the status in app.accounts. Here only the existence and removing the old reset tokens, right
+// before the commit of the route: a delete after the commit could erase the token the worker just made. The route then
+// puts the row in the mail outbox; the worker makes the link and sends the reset mail (sendCoreMail in core-mail.ts).
 export async function sendResetLink(auth: Auth, userId: string): Promise<void> {
   const context = await auth.$context;
   const user = await context.internalAdapter.findUserById(userId);
@@ -93,8 +94,8 @@ export async function sendResetLink(auth: Auth, userId: string): Promise<void> {
   await deleteResetTokens(auth, userId);
 }
 
-// Uitnodiging intrekken (spec accountbeheer-uitbreiding, accounts/AC-15): de transactie staat in revoke-invitation.ts. Een
-// account dat inmiddels een wachtwoord heeft, blijft staan (ALREADY_ACTIVE); een onbekend account geeft NOT_FOUND.
+// Revoke an invitation (spec accountbeheer-uitbreiding, accounts/AC-15): the transaction is in revoke-invitation.ts. An
+// account that has a password by now stays (ALREADY_ACTIVE); an unknown account gives NOT_FOUND.
 export async function revokeInvitation(auth: Pick<Auth, 'revokeInvitation'>, userId: string): Promise<void> {
   const outcome = await auth.revokeInvitation(userId);
   if (outcome === 'not-found') throw new AccountNotFoundError();

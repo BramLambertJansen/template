@@ -1,10 +1,11 @@
--- app.retention_targets en app.purge_expired (spec achtergrondtaken, deel D: jobs/AC-30, jobs/AC-31, jobs/AC-32, jobs/AC-33; ADR 0050
--- punt 1 en 2): welke tabellen app_jobs opruimt, de termijn en de batchgrootte, de weigeringen (22023) en wie ze mag uitvoeren.
--- Alles in één transactie die terugdraait. Alles wat de nieuwe objecten raakt staat als tekst in een assert, zodat een
--- ontbrekende migratie een falende assert geeft en geen afgebroken script. Regels met een eigen tijdstip zet de eigenaar
--- (app_migrator, lid van app_definer) erin; pgTAP zelf draait nooit als app_jobs of app_authenticated. Vereist dat app_migrator
--- SET ROLE app_jobs mag (db/init/02-test-tools.sql). api_user en auth_service zijn niet te wisselen; voor hen toetst
--- has_function_privilege dezelfde grens (execute ontbreekt, dus 42501).
+-- app.retention_targets and app.purge_expired (spec achtergrondtaken, deel D: jobs/AC-30, jobs/AC-31, jobs/AC-32,
+-- jobs/AC-33; ADR 0050 points 1 and 2): tables app_jobs cleans up, period, batch size, refusals (22023), who may run
+-- them.
+-- Everything in one transaction that rolls back. Everything that touches the new objects is text in an assert, so a
+-- missing migration gives a failing assert and not an aborted script. The owner (app_migrator, member of app_definer)
+-- inserts rows with their own timestamp; pgTAP never runs as app_jobs or app_authenticated. Requires that app_migrator
+-- may SET ROLE app_jobs (db/init/02-test-tools.sql). api_user and auth_service cannot be switched to; for them
+-- has_function_privilege tests the same boundary (execute is missing, so 42501).
 begin;
 set search_path = tap, public;
 select plan(36);
@@ -38,7 +39,7 @@ end $$;
 
 select ok(pg_catalog.pg_has_role('app_migrator', 'app_jobs', 'set'), 'testomgeving: app_migrator mag SET ROLE app_jobs (db/init/02-test-tools.sql)');
 
--- Een tabel zonder rij in app.retention, voor de weigering.
+-- A table without a row in app.retention, for the refusal.
 create table app.purge_probe (id integer, t timestamptz);
 
 -- ===== jobs/AC-30: app.retention_targets =====
@@ -75,7 +76,7 @@ select results_eq(
   'app.retention_targets: security definer van app_definer, search_path leeg, stable, setof regclass, geen overload (jobs/AC-30)'
 );
 
--- ===== jobs/AC-33: app.purge_expired is niet uitvoerbaar voor de API-rollen =====
+-- ===== jobs/AC-33: app.purge_expired is not executable for the API roles =====
 select results_eq(
   $$select r.rolname, coalesce(pg_catalog.has_function_privilege(r.rolname, to_regprocedure('app.purge_expired(regclass, integer)'), 'execute'), false)
     from (values ('app_authenticated'), ('api_user'), ('auth_service'), ('public'), ('app_jobs')) r (rolname)
@@ -98,7 +99,7 @@ select results_eq(
   'app.purge_expired: security definer van app_definer, search_path leeg, volatile, geeft integer, geen overload (jobs/AC-33)'
 );
 
--- ===== jobs/AC-31: termijn en batchgrootte op app.audit_log =====
+-- ===== jobs/AC-31: period and batch size on app.audit_log =====
 select lives_ok(
   $$insert into app.audit_log (at, action, request_id) values
       (pg_catalog.now() - interval '2 years', 'pe.old', 'pe-old-1'),
@@ -132,7 +133,7 @@ select is(
   'app.purge_expired: regels van 364 dagen en van vandaag blijven staan (jobs/AC-31)'
 );
 
--- Tweede tabel: app.rate_limits (termijn 60 seconden).
+-- Second table: app.rate_limits (period 60 seconds).
 select lives_ok(
   $$insert into app.rate_limits (key, window_start, hits) values
       ('pe:oud', pg_catalog.now() - interval '61 seconds', 1), ('pe:vers', pg_catalog.now() - interval '30 seconds', 1)$$,
@@ -149,7 +150,7 @@ select is(
   'app.purge_expired: de rij van 30 seconden blijft staan (jobs/AC-31)'
 );
 
--- ===== jobs/AC-32: weigeringen =====
+-- ===== jobs/AC-32: refusals =====
 select is(
   left(pg_temp.try_as('app_jobs', $q$select app.purge_expired('app.purge_probe', 10)$q$), 5),
   '22023',
@@ -180,14 +181,14 @@ select is(
   '00000',
   'app.purge_expired: p_batch 1000 (de grens) is toegestaan (jobs/AC-32)'
 );
--- De volgorde: een onbekende tabel gaat vóór een ongeldige batch, een auth-tabel ook.
+-- The order: an unknown table goes before an invalid batch, an auth table too.
 select is(
   left(pg_temp.try_as('app_jobs', $q$select app.purge_expired('app.purge_probe', 0)$q$), 5),
   '22023',
   'app.purge_expired: een tabel zonder rij met een ongeldige batch geeft ook 22023 (jobs/AC-32)'
 );
 
--- public.user_roles heeft keep null: 0 en er verdwijnt niets.
+-- public.user_roles has keep null: 0 and nothing disappears.
 select lives_ok($$insert into better_auth."user" (id, name, email, "emailVerified") values ('pe-user', 'Pe', 'pe-user@example.test', true)$$, 'voorbereiding: een account voor de rol');
 select lives_ok($$insert into public.user_roles (user_id, role) values ('pe-user', 'user')$$, 'voorbereiding: een rij in public.user_roles (keep null)');
 select is(
@@ -201,7 +202,7 @@ select is(
   'app.purge_expired: public.user_roles verliest geen rij (jobs/AC-32)'
 );
 
--- Een gepartitioneerde tabel (relkind p) wordt geweigerd, ook met een rij in app.retention (ctid is er niet uniek).
+-- A partitioned table (relkind p) is refused, also with a row in app.retention (ctid is not unique there).
 create table app.purge_part (id integer, t timestamptz) partition by range (t);
 select lives_ok($$alter table app.retention no force row level security$$, 'voorbereiding: FORCE RLS op app.retention uit, alleen in deze transactie');
 select lives_ok($$insert into app.retention values ('app.purge_part', 't', interval '1 year', 'app', 'probe')$$, 'voorbereiding: een rij voor de gepartitioneerde tabel');
@@ -211,14 +212,14 @@ select is(
   'app.purge_expired: een gepartitioneerde tabel (relkind p) geeft 22023 (jobs/AC-32)'
 );
 
--- De grens in de functie is app.retention_cutoff (de policy van de tabel is de tweede grens).
+-- The limit in the function is app.retention_cutoff (the table's policy is the second limit).
 select is(
   (select count(*)::integer from pg_catalog.pg_proc p where p.oid = to_regprocedure('app.purge_expired(regclass, integer)') and p.prosrc ~ 'retention_cutoff'),
   1,
   'app.purge_expired: de grens is app.retention_cutoff, niet een eigen berekening (jobs/AC-31)'
 );
 
--- ===== outbox/AC-3: app.mail_outbox wordt na 30 dagen opgeruimd (spec mail-outbox, deel A) =====
+-- ===== outbox/AC-3: app.mail_outbox is cleaned up after 30 days (spec mail-outbox, deel A) =====
 select lives_ok($$insert into better_auth."user" (id, name, email, "emailVerified") values ('pe-mail', 'Pe Mail', 'pe-mail@example.test', true)$$, 'voorbereiding: een account voor de outbox-rijen');
 select lives_ok(
   $$insert into app.mail_outbox (kind, user_id, created_at) values

@@ -263,7 +263,7 @@ function variants({
   const props = checker.getTypeOfSymbolAtLocation(parameter, declaration);
   return Object.fromEntries(
     props.getProperties().flatMap((property) => {
-      // Platformprops (HTML/ARIA) zijn geen componentvarianten. Volg voor eigen props ook geïmporteerde en mapped types.
+      // Platform props (HTML/ARIA) are no component variants. For own props, also follow imported and mapped types.
       if (
         property.declarations?.every((node) =>
           /node_modules\/@types\/react\//.test(relativeFile(root, node.getSourceFile().fileName)),

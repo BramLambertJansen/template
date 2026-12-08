@@ -1,10 +1,10 @@
-// Leerpunt #1037: de HTTP-status van een foutcode in een spec klopt met `statusFor` (src/core/api/errors.ts), die elke
-// app-code 409 geeft. Getoetst wordt elke markdowntabel in een spec (niet `vervallen`) met een kolom `Code` of `Foutcode`
-// en een kolom `HTTP`, `HTTP-status` of `HTTP status`: per rij met een code tussen backticks en een status van drie
-// cijfers. Uitzondering, alleen in docs/template/specs/: een nieuwe core-code (niet in `coreErrorCodes`) waarvan de rij
-// `src/core/shared/errors.ts` noemt, of de twee regels boven de tabel terwijl de rij `src/shared/errors.ts` niet noemt;
-// de template geeft hem zijn status in core. In een app is core dicht (R-ARCH-07).
-// Sleutel `docs:<spec>:foutcode-status:<CODE>`. Aangeroepen vanuit `docsViolations` (check-docs.mjs).
+// Lesson #1037: the HTTP status of an error code in a spec matches `statusFor` (src/core/api/errors.ts), which gives
+// every app code 409. Checked is every Markdown table in a spec (not `vervallen`) with a column `Code` or `Foutcode`
+// and a column `HTTP`, `HTTP-status` or `HTTP status`: per row with a code in backticks and a status of three
+// digits. Exception, only in docs/template/specs/: a new core code (not in `coreErrorCodes`) whose row names
+// `src/core/shared/errors.ts`, or the two lines above the table do while the row does not name `src/shared/errors.ts`;
+// the template gives it its status in core. In an app core is closed (R-ARCH-07).
+// Key `docs:<spec>:foutcode-status:<CODE>`. Called from `docsViolations` (check-docs.mjs).
 
 import { eigenaarStatus, SPEC_BESTAND } from '../../rails/hooks/lib/ac-dekking.mjs';
 import { statusFor } from '../../src/core/api/errors.ts';
@@ -19,7 +19,7 @@ const CODE_CEL = /^`([A-Z][A-Z0-9_]*)`$/;
 const STATUS_CEL = /^(\d{3})(?!\d)/;
 const SCHEIDING = /^\|[\s:|-]+\|$/;
 
-/** De cellen van een tabelregel, zonder de buitenste pijpen. @param {string} regel */
+/** The cells of a table line, without the outer pipes. @param {string} regel */
 function cellen(regel) {
   return regel
     .trim()
@@ -34,7 +34,7 @@ function isTabelregel(regel) {
 }
 
 /**
- * De kolomnummers van `Code` en `HTTP` (of `HTTP-status`) als regel `i` de kop van zo'n tabel is, anders null.
+ * The column numbers of `Code` and `HTTP` (or `HTTP-status`) when line `i` heads such a table, otherwise null.
  * @param {readonly string[]} regels @param {number} i
  */
 function kolommen(regels, i) {
@@ -46,7 +46,7 @@ function kolommen(regels, i) {
 }
 
 /**
- * Rijen met een code en een HTTP-status uit alle tabellen met de kolommen `Code` en `HTTP` (of `HTTP-status`).
+ * Rows with a code and an HTTP status from all tables with the columns `Code` and `HTTP` (or `HTTP-status`).
  * @param {string} text @returns {Rij[]}
  */
 export function foutcodeRijen(text) {
@@ -69,7 +69,7 @@ export function foutcodeRijen(text) {
 }
 
 /**
- * Een nieuwe core-code: de rij noemt het core-register, of de inleiding doet het en de rij noemt het app-register niet.
+ * A new core code: the row names the core registry, or the introduction does and the row does not name the app one.
  * @param {string} file @param {Rij} rij
  */
 function nieuweCoreCode(file, { code, rij, intro }) {

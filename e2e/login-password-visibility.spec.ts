@@ -41,7 +41,7 @@ for (const width of [375, 1280]) {
       0,
     );
 
-    // Een nieuwe pagina begint weer afgeschermd; zichtbaarheid wordt niet opgeslagen.
+    // A new page starts masked again; visibility is not stored.
     await page.reload();
     await expect(password).toHaveAttribute('type', 'password');
     await expect(toggle).toHaveAttribute('aria-pressed', 'false');

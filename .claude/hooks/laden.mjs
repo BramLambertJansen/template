@@ -1,12 +1,15 @@
-// Gedeelde lader voor de hook-stubs (ADR 0045 punt 3): draait `rails/hooks/<naam>.mjs` zoals die op main van de remote staat,
-// nooit de versie uit de werkmap, de branch of een omgebogen lokale `origin/main`. Anker en cache staan in `.claude/hooks/.cache/`,
-// een map die de sandbox van Claude Code niet laat beschrijven: `main` (de commit-SHA van de remote, ververst bij de start van een
-// sessie) en per tree-oid de uitgepakte versie, vóór elke run gecontroleerd tegen de blob-hashes. Rolhek en werkstraat falen dicht,
-// ook bij een crash van het script (behalve werkstraat session-start, dat bewust doorlaat). `werkstraat toolchain-herstel`
-// (ADR 0112) ververst het anker zoals session-start en meldt een fout van de lader op stdout met exit 0.
-// Vóór de eerste git-aanroep zet de lader een geplant `.git/commondir` in een hoofdcheckout weg (ADR 0083 punt 1): git zou anders
-// config en hooks van elders volgen. Dat hernoemen is de enige, bewuste uitzondering op "de hook zet niets terug".
-// Na `werkstraat session-start` ruimt de lader oude uitgepakte versies in de eigen cache op (`ruimOp`), nooit vóór of tijdens deze hook.
+// Shared loader for the hook stubs (ADR 0045 point 3): runs `rails/hooks/<naam>.mjs` as it is on main of the remote, never
+// the version from the worktree, the branch or a bent local `origin/main`. Anchor and cache are in `.claude/hooks/.cache/`,
+// a directory the Claude Code sandbox cannot write: `main` (the commit SHA of the remote, refreshed at the start of a
+// session) and per tree oid the unpacked version, checked against the blob hashes before every run. The role gate and the
+// workflow fail closed, also when the script crashes (except workflow session-start, which lets it through on purpose).
+// `werkstraat toolchain-herstel` (ADR 0112) refreshes the anchor like session-start and reports a loader error on stdout
+// with exit 0.
+// Before the first git call the loader moves a planted `.git/commondir` in a main checkout aside (ADR 0083 point 1): git
+// would otherwise follow config and hooks from elsewhere. That rename is the only, deliberate exception to "the hook puts
+// nothing back".
+// After `werkstraat session-start` the loader cleans up old unpacked versions in its own cache (`ruimOp`), never before
+// or during this hook.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
@@ -19,7 +22,7 @@ const CACHE = path.join(HIER, '.cache');
 const ANKER = path.join(CACHE, 'main');
 const COMPLEET = '.compleet';
 const OID = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/;
-// Geen replace-objecten (anders vervalst `git replace` de uitgepakte inhoud) en nooit om credentials vragen.
+// No replace objects (otherwise `git replace` forges the unpacked content) and never ask for credentials.
 const GIT_ENV = { ...process.env, GIT_NO_REPLACE_OBJECTS: '1', GIT_TERMINAL_PROMPT: '0' };
 
 /** @param {string[]} args @param {number} [timeout] */
@@ -51,7 +54,7 @@ function leesAnker() {
   }
 }
 
-/** Vraagt de SHA van main aan de remote, haalt het object zo nodig op en legt hem vast als anker; null bij een fout. */
+/** Asks the remote for the SHA of main, fetches the object if needed and records it as the anchor; null on an error. */
 function ververs() {
   try {
     const sha = git(['ls-remote', 'origin', 'refs/heads/main'], 4000).split('\t')[0]?.trim() ?? '';
@@ -68,7 +71,7 @@ function ververs() {
   }
 }
 
-/** Git-oid van een object (sha1 of sha256, naar de lengte van de verwachte oid). @param {string} soort @param {Uint8Array} data @param {number} lengte */
+/** Git oid of an object (sha1 or sha256, by the length of the expected oid). @param {string} soort @param {Uint8Array} data @param {number} lengte */
 function objectOid(soort, data, lengte) {
   return createHash(lengte === 64 ? 'sha256' : 'sha1')
     .update(`${soort} ${String(data.length)}\0`)
@@ -77,8 +80,8 @@ function objectOid(soort, data, lengte) {
 }
 
 /**
- * De ruwe inhoud van een object, alleen als die bij zijn oid hoort. Git controleert dat bij gewoon lezen niet, en `.git/objects` is
- * voor de sandbox schrijfbaar: een los, vervalst object onder het anker zou anders een eigen tree laten uitpakken.
+ * The raw content of an object, only if it matches its oid. Git does not check that on a plain read, and `.git/objects` is
+ * writable for the sandbox: a loose, forged object under the anchor would otherwise unpack a tree of its own.
  * @param {string} soort @param {string} oid
  */
 function gecontroleerd(soort, oid) {
@@ -87,7 +90,7 @@ function gecontroleerd(soort, oid) {
   return data;
 }
 
-/** Entries van een gecontroleerde tree. @param {string} oid @returns {{ modus: string, naam: string, oid: string }[]} */
+/** Entries of a checked tree. @param {string} oid @returns {{ modus: string, naam: string, oid: string }[]} */
 function entries(oid) {
   const data = gecontroleerd('tree', oid);
   const breedte = oid.length / 2;
@@ -103,7 +106,7 @@ function entries(oid) {
   return lijst;
 }
 
-/** Tree-oid van `rails/hooks` in de commit als `<naam>.mjs` erin staat, anders null; elk object op het pad gecontroleerd. @param {string | null} sha @param {string} naam */
+/** Tree oid of `rails/hooks` in the commit if `<naam>.mjs` is in it, otherwise null; every object on the path checked. @param {string | null} sha @param {string} naam */
 function boomVan(sha, naam) {
   if (sha === null) return null;
   try {
@@ -117,15 +120,15 @@ function boomVan(sha, naam) {
 }
 
 /**
- * Het anker; zonder anker, als de hook er niet in staat of bij de start van een sessie ververst. Het rolhek gebruikt nooit het
- * netwerk: verstrijkt zijn timeout van 10 s, dan houdt `onFailure: "block"` de aanroep tegen (ADR 0045 punt 3).
- * Zijn anker legt `werkstraat session-start` vast.
+ * The anchor; refreshed without an anchor, when the hook is not in it, or at the start of a session. The role gate never
+ * uses the network: when its timeout of 10 s expires, `onFailure: "block"` stops the call (ADR 0045 point 3).
+ * Its anchor is recorded by `werkstraat session-start`.
  * @param {string} naam @param {boolean} sessieStart
  */
 function bron(naam, sessieStart) {
   const anker = leesAnker();
   const huidig = sessieStart ? null : paar(anker, naam);
-  // Het rolhek en de statusregel (die vaak draait) nooit via het netwerk; een nieuwe statusregel komt met session-start mee.
+  // The role gate and the status line (which runs often) never via the network; a new status line comes with session-start.
   if (huidig !== null || naam === 'rolhek' || naam === 'statusregel') return huidig;
   return paar(ververs(), naam) ?? paar(anker, naam);
 }
@@ -136,7 +139,7 @@ function paar(sha, naam) {
   return sha === null || boom === null ? null : { sha, boom };
 }
 
-/** Alle bestanden onder een gecontroleerde tree. @param {string} boom @param {string} [voor] @returns {{ pad: string, oid: string }[]} */
+/** All files under a checked tree. @param {string} boom @param {string} [voor] @returns {{ pad: string, oid: string }[]} */
 function inhoud(boom, voor = '') {
   return entries(boom).flatMap(({ modus, naam, oid }) => {
     if (modus === '40000') return inhoud(oid, `${voor}${naam}/`);
@@ -145,7 +148,7 @@ function inhoud(boom, voor = '') {
   });
 }
 
-/** Precies de bestanden van de tree (plus de marker), met de juiste inhoud, zonder symlinks of extra's. @param {string} map @param {{ pad: string, oid: string }[]} lijst */
+/** Exactly the files of the tree (plus the marker), with the right content, without symlinks or extras. @param {string} map @param {{ pad: string, oid: string }[]} lijst */
 function intact(map, lijst) {
   try {
     const items = readdirSync(map, { recursive: true, withFileTypes: true });
@@ -172,8 +175,8 @@ function schrijf(lijst, doel, boom) {
 }
 
 /**
- * Zet de mtime van een hergebruikte versie op nu, zodat `ruimOp` "langer dan een dag niet gebruikt" meet en niet "lang
- * geleden uitgepakt". Een fout slikt hij in: dan telt alleen het moment van uitpakken.
+ * Sets the mtime of a reused version to now, so that `ruimOp` measures "not used for more than a day" and not "unpacked
+ * long ago". It swallows an error: then only the moment of unpacking counts.
  * @param {string} map
  */
 function markeerGebruik(map) {
@@ -181,14 +184,14 @@ function markeerGebruik(map) {
     const nu = new Date();
     utimesSync(map, nu, nu);
   } catch {
-    // Niet te markeren: de versie draait gewoon.
+    // Cannot be marked: the version runs as usual.
   }
 }
 
 /**
- * Zet een niet-intacte doelmap opzij onder een naam die op `OPRUIMBAAR` past, zodat `ruimOp` hem later opruimt. Een map die
- * er niet (meer) is of die een parallelle run intussen intact neerzette, blijft ongemoeid: een intacte map wordt nooit gewist
- * terwijl een andere hook hem laadt (spec cloud-toolchain-zelfherstel/AC-10).
+ * Moves a target directory that is not intact aside under a name that matches `OPRUIMBAAR`, so that `ruimOp` cleans it up
+ * later. A directory that is not there (any more), or that a parallel run meanwhile put down intact, is left alone: an
+ * intact directory is never deleted while another hook loads it (spec cloud-toolchain-zelfherstel/AC-10).
  * @param {string} doel @param {{ pad: string, oid: string }[]} lijst @param {string} opzij
  */
 function zetOpzij(doel, lijst, opzij) {
@@ -201,11 +204,11 @@ function zetOpzij(doel, lijst, opzij) {
   try {
     renameSync(doel, opzij);
   } catch {
-    // Weg of vervangen door een parallelle run: de controle na het uitpakken beslist.
+    // Gone or replaced by a parallel run: the check after unpacking decides.
   }
 }
 
-/** Hergebruikt een intacte cache; anders opnieuw uitpakken, atomisch via een tijdelijke map. @param {string} boom */
+/** Reuses an intact cache; otherwise unpacks again, atomically via a temporary directory. @param {string} boom */
 function uitpakken(boom) {
   const lijst = inhoud(boom);
   const doel = path.join(CACHE, boom);
@@ -215,7 +218,7 @@ function uitpakken(boom) {
   }
   const tijd = Date.now();
   zetOpzij(doel, lijst, `${doel}.tmp-${String(process.pid)}-${String(tijd)}`);
-  // Een andere tijd dan de opzijgezette map, zodat de twee namen nooit samenvallen.
+  // A different time than the directory moved aside, so the two names never coincide.
   const tijdelijk = `${doel}.tmp-${String(process.pid)}-${String(tijd + 1)}`;
   try {
     schrijf(lijst, tijdelijk, boom);
@@ -229,16 +232,16 @@ function uitpakken(boom) {
 }
 
 const DAG_MS = 24 * 60 * 60 * 1000;
-// Een tree-oid, of een tijdelijke map die `uitpakken` achterliet (`<tree-oid>.tmp-<pid>-<tijd>`).
+// A tree oid, or a temporary directory that `uitpakken` left behind (`<tree-oid>.tmp-<pid>-<tijd>`).
 const OPRUIMBAAR = /^[0-9a-f]{40}(?:[0-9a-f]{24})?(?:\.tmp-\d+-\d+)?$/;
 
 /**
- * Ruimt oude uitgepakte versies op: elke echte map direct onder de cache met een opruimbare naam, behalve de huidige, als
- * hij langer dan een dag niet gebruikt is (`markeerGebruik`). Die marge spaart een versie die een andere sessie nog
- * gebruikt. Het anker, symlinks en andere namen blijven staan; elke fout wordt ingeslikt en het opruimen komt pas na de
- * hook, dus uitvoer en exitcode veranderen niet. Wordt toch een versie gewist terwijl een hook hem laadt, dan faalt het
- * rolhek dicht en pakt de volgende aanroep opnieuw uit.
- * @param {string} huidig tree-oid van de versie die net draaide @param {number} nu
+ * Cleans up old unpacked versions: every real directory directly under the cache with a name fit for cleanup, except the
+ * current one, if it has not been used for more than a day (`markeerGebruik`). That margin spares a version that another
+ * session still uses. The anchor, symlinks and other names stay; every error is swallowed and the cleanup only comes after
+ * the hook, so output and exit code do not change. If a version is still deleted while a hook loads it, the role gate
+ * fails closed and the next call unpacks again.
+ * @param {string} huidig tree oid of the version that just ran @param {number} nu
  */
 function ruimOp(huidig, nu) {
   let namen;
@@ -254,7 +257,7 @@ function ruimOp(huidig, nu) {
       const info = lstatSync(pad);
       if (info.isDirectory() && nu - info.mtimeMs > DAG_MS) rmSync(pad, { recursive: true, force: true });
     } catch {
-      // Niet te wissen (rechten, net weg): laten staan, de volgende sessiestart probeert het opnieuw.
+      // Cannot be deleted (permissions, just gone): leave it, the next session start tries again.
     }
   }
 }
@@ -268,8 +271,8 @@ function leesStdin() {
 }
 
 /**
- * Het pad `.git/commondir` als er in een hoofdcheckout iets op staat (bestand, symlink, map) of `lstat` een andere fout dan
- * ENOENT geeft; null in een worktree (`.git` is daar een bestand) en als het pad niet bestaat.
+ * The path `.git/commondir` if something is on it in a main checkout (file, symlink, directory) or `lstat` gives an error
+ * other than ENOENT; null in a worktree (`.git` is a file there) and if the path does not exist.
  */
 function geplantPad() {
   try {
@@ -286,7 +289,7 @@ function geplantPad() {
   }
 }
 
-/** Blokkeren waar het event dat kent, melden waar het alleen context geeft, zwijgen bij meting en statusregel. @param {string} naam @param {string | undefined} event */
+/** Block where the event knows it, report where it only gives context, stay silent for metrics and status line. @param {string} naam @param {string | undefined} event */
 function uitkomstBijGeplant(naam, event) {
   if (naam === 'meting' || naam === 'statusregel') return 'zwijgt';
   if (naam === 'melding' || (naam === 'werkstraat' && (event === 'session-start' || event === 'toolchain-herstel')))
@@ -296,8 +299,8 @@ function uitkomstBijGeplant(naam, event) {
 }
 
 /**
- * De melding als het hernoemen mislukt. Hooks van één event draaien parallel: ENOENT betekent dat een andere hook het
- * bestand net eerder wegzette; elke andere fout vraagt de eigenaar om het buiten Claude Code weg te halen.
+ * The message when the rename fails. Hooks of one event run in parallel: ENOENT means another hook moved the file aside
+ * just before; every other error asks the owner to remove it outside Claude Code.
  * @param {string} pad @param {unknown} error
  */
 function meldingBijRename(pad, error) {
@@ -311,10 +314,10 @@ function meldingBijRename(pad, error) {
 }
 
 /**
- * ADR 0083 punt 1 (leerpunt #553): een hoofdcheckout heeft nooit `.git/commondir`; staat het er, dan leidt het git om naar
- * config en hooks van elders. Zonder git-aanroep zet de lader het weg als `commondir.geplant-<tijd>` en stopt hij. Lukt het
- * hernoemen niet, dan haalt de eigenaar het buiten Claude Code weg en blijft de uitkomst per event gelijk. Geeft true als de
- * lader moet stoppen.
+ * ADR 0083 point 1 (lesson #553): a main checkout never has `.git/commondir`; if it is there, it redirects git to config
+ * and hooks from elsewhere. Without a git call the loader moves it aside as `commondir.geplant-<tijd>` and stops. If the
+ * rename fails, the owner removes it outside Claude Code and the outcome per event stays the same. Returns true if the
+ * loader must stop.
  * @param {string} naam
  */
 function geplantCommondir(naam) {
@@ -336,15 +339,15 @@ function geplantCommondir(naam) {
   return true;
 }
 
-// Events waarin werkstraat een poort is: daar laat een crash (exit 1) in Claude Code anders door (leerpunt #995).
+// Events in which the workflow is a gate: there a crash (exit 1) would otherwise pass in Claude Code (lesson #995).
 const POORTEN = new Set(['post-edit', 'stop', 'subagent-stop']);
 
-/** `werkstraat toolchain-herstel` (ADR 0112): ververst het anker en meldt een laderfout op stdout met exit 0. @param {string} naam */
+/** `werkstraat toolchain-herstel` (ADR 0112): refreshes the anchor and reports a loader error on stdout with exit 0. @param {string} naam */
 const isHerstel = (naam) => naam === 'werkstraat' && process.argv[2] === 'toolchain-herstel';
 
 /**
- * Een fout van de lader. Bij `werkstraat toolchain-herstel` één regel op stdout en exit 0: SessionStart houdt niets tegen, en de
- * regel komt zo in de context van de start (spec cloud-toolchain-zelfherstel/AC-10).
+ * An error of the loader. For `werkstraat toolchain-herstel` one line on stdout and exit 0: SessionStart stops nothing, and
+ * that way the line lands in the context of the start (spec cloud-toolchain-zelfherstel/AC-10).
  * @param {string} naam @param {boolean} dicht @param {string} reden
  */
 function weiger(naam, dicht, reden) {
@@ -358,9 +361,9 @@ function weiger(naam, dicht, reden) {
 }
 
 /**
- * Uitkomst van `werkstraat toolchain-herstel`: het script eindigt altijd met exit 0 en hooguit één regel. Stopte het zonder
- * exitcode, of met een andere code zonder iets op stdout (een crash vóór zijn eigen try), dan de `!`-regel van `weiger` met
- * exit 0; anders gaan uitvoer en exitcode door (spec cloud-toolchain-zelfherstel/AC-10).
+ * Outcome of `werkstraat toolchain-herstel`: the script always ends with exit 0 and at most one line. If it stopped without
+ * an exit code, or with another code without anything on stdout (a crash before its own try), then the `!` line of `weiger`
+ * with exit 0; otherwise output and exit code pass through (spec cloud-toolchain-zelfherstel/AC-10).
  * @param {import('node:child_process').SpawnSyncReturns<Buffer>} result @param {string} naam
  */
 function naHerstel(result, naam) {
@@ -373,11 +376,11 @@ function naHerstel(result, naam) {
   process.exitCode = result.status;
 }
 
-/** Rolhek en de werkstraat-poorten kennen alleen exit 0 en 2. @param {string} naam */
+/** The role gate and the workflow gates know only exit 0 and 2. @param {string} naam */
 const isPoort = (naam) => naam === 'rolhek' || (naam === 'werkstraat' && POORTEN.has(process.argv[2] ?? ''));
 
 /**
- * Het anker en de uitgepakte, gecontroleerde map van de hook; null na `weiger`.
+ * The anchor and the unpacked, checked directory of the hook; null after `weiger`.
  * @param {string} naam @param {boolean} dicht @param {boolean} verversen
  * @returns {{ map: string, anker: string } | null}
  */
@@ -393,17 +396,18 @@ function laad(naam, dicht, verversen) {
 }
 
 /**
- * Draait `rails/hooks/<naam>.mjs` van main met dezelfde args, stdin, env en cwd, en geeft uitvoer en exitcode door. Het rolhek
- * en de werkstraat-poorten (`POORTEN`) kennen alleen 0 en 2: elke andere exitcode van het script (ook een crash) wordt daar 2.
+ * Runs `rails/hooks/<naam>.mjs` of main with the same args, stdin, env and cwd, and passes on output and exit code. The
+ * role gate and the workflow gates (`POORTEN`) know only 0 and 2: every other exit code of the script (also a crash)
+ * becomes 2 there.
  * @param {string} naam
- * @param {boolean} dicht true: een fout van de lader is exit 2 (rolhek, werkstraat); false: exit 0 (meting)
+ * @param {boolean} dicht true: a loader error is exit 2 (role gate, workflow); false: exit 0 (metrics)
  */
 export function draai(naam, dicht) {
   const invoer = leesStdin();
   if (geplantCommondir(naam)) return;
   const sessieStart = naam === 'werkstraat' && process.argv[2] === 'session-start';
-  // toolchain-herstel ververst in de cloud het anker zoals session-start (op een verse VM is er anders geen), maar ruimt
-  // niet op; lokaal doet de hook niets en vraagt de lader de remote niet.
+  // In the cloud toolchain-herstel refreshes the anchor like session-start (on a fresh VM there is none otherwise), but
+  // does not clean up; locally the hook does nothing and the loader does not ask the remote.
   const herstel = isHerstel(naam);
   const verversen = sessieStart || (herstel && process.env['CLAUDE_CODE_REMOTE'] === 'true');
   const geladen = laad(naam, dicht, verversen);
@@ -412,16 +416,16 @@ export function draai(naam, dicht) {
   const result = spawnSync(process.execPath, [path.join(map, `${naam}.mjs`), ...process.argv.slice(2)], {
     input: invoer,
     stdio: ['pipe', herstel ? 'pipe' : 'inherit', 'inherit'],
-    // Het script leest zijn vertrouwde basis (gates, register, runner) uit dit anker, niet uit de lokale origin/main.
+    // The script reads its trusted base (gates, registry, runner) from this anchor, not from the local origin/main.
     env: { ...process.env, RAILS_ANKER: anker },
   });
   if (herstel) return naHerstel(result, naam);
   if (result.status === null) return weiger(naam, dicht, `rails/hooks/${naam}.mjs stopte zonder exitcode`);
-  // Rolhek en de werkstraat-poorten geven alleen 0 of 2. Elke andere code is een crash, zoals een laadfout vóór de eigen try
-  // van het script (exit 1), en Claude Code zou die doorlaten. session-start laat een fout bewust door (werkstraat.mjs).
+  // The role gate and the workflow gates give only 0 or 2. Every other code is a crash, such as a load error before the
+  // script's own try (exit 1), and Claude Code would let it pass. session-start lets an error pass on purpose (werkstraat.mjs).
   if (isPoort(naam) && result.status !== 0 && result.status !== 2)
     return weiger(naam, true, `rails/hooks/${naam}.mjs gaf exitcode ${String(result.status)}`);
   process.exitCode = result.status;
-  // Pas na de hook: zijn uitvoer en exitcode staan dan vast.
+  // Only after the hook: its output and exit code are fixed by then.
   if (sessieStart) ruimOp(path.basename(map), Date.now());
 }

@@ -1,13 +1,14 @@
-// check:migrations (AGENTS.md "Wijzig nooit een gecommitte migratie", framework §10, spec template-update): ten opzichte van
-// het punt waar de branch van origin/main afsplitste mag een migratie alleen bijkomen; wijzigen, verwijderen of hernoemen
-// faalt. Elke naam is `<14 cijfers>_<naam>.sql` en elk versienummer komt één keer voor (dbmate-tijdstempels).
-// Volgorde: een toegevoegde migratie is strikt later dan de nieuwste versie op het afsplitspunt, anders draait ze in productie
-// na een nieuwere en op een verse database ervoor. Staat HEAD op origin/main met een schone werkmap, dan is "bestaand" de
-// eerste ouder van HEAD (controle achteraf op elke commit op main; zonder ouder geen vergelijking; scripts/kit/basis.mjs). Uitzondering, alleen in een app (geen
-// `onderhoud.repository` in `.claude/gates.json`): een oudere migratie die met dezelfde naam en inhoud in de template staat
-// (lokaal refs/remotes/template/main; ontbreekt die, dan haalt de CLI-ingang de template op van `template.repository` in
-// `origin/main:.claude/gates.json`, spec template-repo). Is origin/main of een benodigde template niet te lezen, dan faalt
-// de check: onleesbaar telt als fout.
+// check:migrations (AGENTS.md "Never change a committed migration", framework §10, spec template-update): against the
+// point where the branch forked from origin/main a migration may only be added; changing, deleting or renaming fails.
+// Every name is `<14 cijfers>_<naam>.sql` and every version number occurs once (dbmate timestamps).
+// Order: an added migration is strictly later than the newest version at the fork point, otherwise it runs in production
+// after a newer one and on a fresh database before it. When HEAD is on origin/main with a clean worktree, "bestaand" is
+// the first parent of HEAD (check afterwards on every commit on main; without a parent no comparison;
+// scripts/kit/basis.mjs). Exception, only in an app (no
+// `onderhoud.repository` in `.claude/gates.json`): an older migration that is in the template with the same name and
+// content (locally refs/remotes/template/main; when that is missing, the CLI entry fetches the template from
+// `template.repository` in `origin/main:.claude/gates.json`, spec template-repo). When origin/main or a needed template
+// cannot be read, the check fails: unreadable counts as an error.
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -23,12 +24,12 @@ const TEMPLATE_REF = 'refs/remotes/template/main';
 const OPGEHAALDE_REF = 'refs/check-migrations/template';
 
 /** @typedef {{ status: string, pad: string }} Wijziging */
-/** @typedef {{ fouten: string[], templateOntbreekt: boolean }} Oordeel `templateOntbreekt`: de template-ref was nodig en is niet te lezen. */
-/** @typedef {{ bestaand: string, opMain: boolean, templateRef: string }} Vergelijking `bestaand`: de commit met de bestaande migraties. */
+/** @typedef {{ fouten: string[], templateOntbreekt: boolean }} Oordeel `templateOntbreekt`: the template ref was needed and cannot be read. */
+/** @typedef {{ bestaand: string, opMain: boolean, templateRef: string }} Vergelijking `bestaand`: the commit with the existing migrations. */
 
 /**
- * @param {readonly Wijziging[]} wijzigingen uit `git diff --name-status --no-renames <afsplitsing>` op db/migrations
- * @param {readonly string[]} bestanden de namen in db/migrations nu
+ * @param {readonly Wijziging[]} wijzigingen from `git diff --name-status --no-renames <afsplitsing>` on db/migrations
+ * @param {readonly string[]} bestanden the names in db/migrations now
  * @returns {string[]}
  */
 export function migratieRegels(wijzigingen, bestanden) {
@@ -49,7 +50,7 @@ export function migratieRegels(wijzigingen, bestanden) {
   return [...gewijzigd, ...naamFouten, ...dubbel];
 }
 
-// De vorm van een migratie (spec migratiepoorten, deel B): letterlijke meldingen, in de vorm
+// The form of a migration (spec migratiepoorten, deel B): literal messages, in the form
 // `db/migrations/<bestand>:<regel>: <wat>; toegestaan: <vorm> (<R-id>)`.
 const DOWN_SQL =
   'na -- migrate:down staat SQL; toegestaan: alleen commentaar en witruimte, een migratie heeft geen down (R-DB-07)';
@@ -62,7 +63,7 @@ const ZONDER_TRANSACTIE =
 const RETENTION = String.raw`(?:only\s+)?app\.retention`;
 
 /**
- * Een statement zonder strings, met namen zonder aanhalingstekens, in kleine letters en met enkele spaties.
+ * A statement without strings, with names without quotes, in lower case and with single spaces.
  * @param {string} tekst
  */
 function vlak(tekst) {
@@ -75,9 +76,9 @@ function vlak(tekst) {
 }
 
 /**
- * De zoektekst voor de verboden zinnen: zonder commentaar maar mét strings en bodies, zodat dynamische SQL
- * (`execute '…'`, `format(…)`, een geneste dollar-quote) en tekst in een string ook tellen (fail-closed, review B1). Alleen
- * zichtbare ASCII blijft staan; de bodymarkeringen worden spaties.
+ * The search text for the forbidden phrases: without comments but with strings and bodies, so dynamic SQL
+ * (`execute '…'`, `format(…)`, a nested dollar quote) and text in a string count too (fail-closed, review B1). Only
+ * visible ASCII stays; the body markers become spaces.
  * @param {string} tekst
  */
 function zoektekst(tekst) {
@@ -89,8 +90,8 @@ function zoektekst(tekst) {
 }
 
 /**
- * Is `no force` op index `i` de uitzondering van R-DB-17: op app.retention, gevolgd door alleen inserts in app.retention en
- * dan `force` op app.retention?
+ * Is `no force` at index `i` the exception of R-DB-17: on app.retention, followed by only inserts into app.retention and
+ * then `force` on app.retention?
  * @param {readonly string[]} vlakke
  * @param {number} i
  */
@@ -103,7 +104,7 @@ function retentionUitzondering(vlakke, i) {
 }
 
 /**
- * De regels voor de up-sectie: geen `disable` en geen `no force` buiten de uitzondering van R-DB-17.
+ * The rules for the up section: no `disable` and no `no force` outside the exception of R-DB-17.
  * @param {string} sql
  * @returns {{ regel: number, melding: string }[]}
  */
@@ -121,7 +122,7 @@ function rlsFouten(sql) {
 }
 
 /**
- * Het eerste statement na de down-markering, of geen.
+ * The first statement after the down marker, or none.
  * @param {string} sql
  * @returns {{ regel: number, melding: string }[]}
  */
@@ -138,8 +139,8 @@ function downFouten(sql) {
 }
 
 /**
- * De vorm van elke migratie (spec migratiepoorten, regel 4 en 5): geen SQL na de down-markering, geen RLS uit, geen
- * `no force` buiten de uitzondering van R-DB-17, en die uitzondering alleen binnen de migratietransactie.
+ * The form of every migration (spec migratiepoorten, rules 4 and 5): no SQL after the down marker, no RLS off, no
+ * `no force` outside the exception of R-DB-17, and that exception only inside the migration transaction.
  * @param {readonly { naam: string, sql: string }[]} bestanden
  * @returns {string[]}
  */
@@ -153,7 +154,7 @@ export function migratieVormRegels(bestanden) {
 
 /**
  * @param {string} root
- * @returns {string[]} de vormfouten van alle migraties in de werkmap
+ * @returns {string[]} the form errors of all migrations in the worktree
  */
 function vormFouten(root) {
   const dir = path.join(root, DIR);
@@ -173,7 +174,7 @@ function git(root, args) {
 }
 
 /**
- * Als `git`, maar undefined als het commando faalt (een ref of pad dat niet bestaat).
+ * Like `git`, but undefined when the command fails (a ref or path that does not exist).
  * @param {string} root
  * @param {readonly string[]} args
  */
@@ -188,7 +189,7 @@ function gitOf(root, args) {
 /**
  * @param {string} root
  * @param {string} commit
- * @returns {Wijziging[]} de wijzigingen in db/migrations van `commit` naar de werkmap
+ * @returns {Wijziging[]} the changes in db/migrations from `commit` to the worktree
  */
 function wijzigingenSinds(root, commit) {
   const velden = git(root, ['diff', '--name-status', '-z', '--no-renames', commit, '--', DIR]).split('\0');
@@ -200,8 +201,9 @@ function wijzigingenSinds(root, commit) {
 }
 
 /**
- * De template zelf heeft `onderhoud.repository` (of `maintenance.repository`) in `.claude/gates.json` (`pnpm app:init` haalt
- * die regel weg). Een onleesbaar bestand, ook met beide namen van één sleutel, telt als template: dan geldt de uitzondering niet.
+ * The template itself has `onderhoud.repository` (or `maintenance.repository`) in `.claude/gates.json` (`pnpm app:init`
+ * removes that line). An unreadable file, also with both names of one key, counts as the template: then the exception
+ * does not apply.
  * @param {string} root
  */
 function isTemplate(root) {
@@ -223,7 +225,7 @@ function isTemplate(root) {
 /**
  * @param {string} root
  * @param {string} commit
- * @returns {string | undefined} de nieuwste migratieversie in `commit`, undefined als er geen is
+ * @returns {string | undefined} the newest migration version in `commit`, undefined when there is none
  */
 function nieuwsteVersie(root, commit) {
   const versies = git(root, ['ls-tree', '-z', '--name-only', commit, '--', `${DIR}/`])
@@ -234,7 +236,7 @@ function nieuwsteVersie(root, commit) {
 }
 
 /**
- * Staat de migratie met dezelfde naam en inhoud in de template-ref?
+ * Is the migration with the same name and content in the template ref?
  * @param {string} root
  * @param {string} templateRef
  * @param {string} pad
@@ -245,12 +247,12 @@ function inTemplate(root, templateRef, pad) {
 }
 
 /**
- * De selectie van de volgorderegel, zonder de uitzondering voor een templatemigratie: de toegevoegde migraties die niet
- * later zijn dan de nieuwste versie in `bestaand`. Ook gebruikt door migratie-volgorde.mjs (de tweede bouw van check:snapshot).
+ * The selection of the order rule, without the exception for a template migration: the added migrations that are not
+ * later than the newest version in `bestaand`. Also used by migratie-volgorde.mjs (the second build of check:snapshot).
  * @param {string} root
- * @param {string} bestaand de commit met de bestaande migraties
- * @returns {{ nieuwste: string | undefined, ouder: string[], toegevoegd: string[] }} paden; `toegevoegd` is elke toegevoegde
- *   migratie, `ouder` het deel dat niet later is dan `nieuwste`; beide leeg als `bestaand` geen migraties heeft
+ * @param {string} bestaand the commit with the existing migrations
+ * @returns {{ nieuwste: string | undefined, ouder: string[], toegevoegd: string[] }} paths; `toegevoegd` is every added
+ *   migration, `ouder` the part that is not later than `nieuwste`; both empty when `bestaand` has no migrations
  */
 export function ouderToegevoegd(root, bestaand) {
   const nieuwste = nieuwsteVersie(root, bestaand);
@@ -263,7 +265,7 @@ export function ouderToegevoegd(root, bestaand) {
 }
 
 /**
- * De volgorderegel: elke toegevoegde migratie is strikt later dan de nieuwste versie in `bestaand`.
+ * The order rule: every added migration is strictly later than the newest version in `bestaand`.
  * @param {string} root
  * @param {Vergelijking} vergelijking
  * @returns {Oordeel}
@@ -289,17 +291,17 @@ function volgorde(root, { bestaand, opMain, templateRef }) {
 }
 
 /**
- * Waarmee de werkmap vergeleken wordt. Ook gebruikt door migratie-volgorde.mjs.
+ * What the worktree is compared with. Also used by migratie-volgorde.mjs.
  * @param {string} root
  * @param {string} base
- * @returns {{ afsplitsing: string, bestaand: string | undefined, opMain: boolean } | undefined} undefined: geen basis
- *   (`base` niet te lezen, geen merge-base of een ondiepe kloon). `bestaand`: de commit met de bestaande migraties en het
- *   punt waartegen gewijzigd en verwijderd getoetst wordt; undefined op main bij een eerste commit zonder ouder.
+ * @returns {{ afsplitsing: string, bestaand: string | undefined, opMain: boolean } | undefined} undefined: no base
+ *   (`base` unreadable, no merge-base or a shallow clone). `bestaand`: the commit with the existing migrations and the
+ *   point against which changed and deleted are checked; undefined on main for a first commit without a parent.
  */
 export function vergelijkingspunt(root, base) {
-  // De gedeelde basis (spec gate-basis): de merge-base, of op main met een schone werkmap de eerste ouder van HEAD, ook bij
-  // een herhaalde run van een oudere main-push (leerpunt #809). Zo toetst een commit op main achteraf ook gewijzigde
-  // migraties tegen zijn ouder.
+  // The shared base (spec gate-basis): the merge-base, or on main with a clean worktree the first parent of HEAD, also
+  // on a repeated run of an older main push (lesson #809). That way a commit on main afterwards also checks changed
+  // migrations against its parent.
   const { basis, opMain, fout } = vergelijkingsbasis(root, base);
   if (fout !== null) return undefined;
   if (basis !== null) return { afsplitsing: basis, bestaand: basis, opMain };
@@ -315,7 +317,7 @@ export function baseOnleesbaar(base) {
 /**
  * @param {string} [root]
  * @param {string} [base]
- * @param {string} [templateRef] de ref van de template; alleen gelezen in een app met een oudere toegevoegde migratie
+ * @param {string} [templateRef] the ref of the template; only read in an app with an older added migration
  * @returns {Oordeel}
  */
 export function migratieOordeel(root = '.', base = BASE, templateRef = TEMPLATE_REF) {
@@ -339,8 +341,8 @@ export function migratieFouten(root = '.', base = BASE, templateRef = TEMPLATE_R
 }
 
 /**
- * De template-URL uit `origin/main:.claude/gates.json` (spec template-repo AC-8), niet uit de werkmap: die komt van de PR.
- * Ontbrekend, onleesbaar of ongeldig: undefined.
+ * The template URL from `origin/main:.claude/gates.json` (spec template-repo AC-8), not from the worktree: that comes
+ * from the PR. Missing, unreadable or invalid: undefined.
  */
 function vertrouwdeTemplateUrl() {
   const gates = gitOf('.', ['show', `${BASE}:.claude/gates.json`]);
@@ -352,7 +354,7 @@ function vertrouwdeTemplateUrl() {
   }
 }
 
-/** De CLI-ingang: alleen als de lokale template-ref nodig is en ontbreekt (zoals in CI), de template zelf ophalen. */
+/** The CLI entry: only when the local template ref is needed and missing (as in CI), fetch the template itself. */
 function main() {
   let { fouten, templateOntbreekt } = migratieOordeel();
   if (templateOntbreekt) {

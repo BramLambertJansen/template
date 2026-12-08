@@ -3,20 +3,20 @@ import { TOTP_REUSE_BLOCK_SECONDS } from '../../shared/limits.ts';
 import { backupCodeKey, type ClaimOnce } from './one-time-use.ts';
 import { attemptUserId, codeFrom, type HookContext } from './totp-claim.ts';
 
-// Een herstelcode werkt één keer, ook bij twee gelijktijdige verzoeken (ADR 0113 punt 4, spec accountbeheer-uitbreiding,
-// AC-25). De blijvende eenmaligheid komt van de plugin (compare-and-swap op backupCodes); deze claim beslist alleen de race,
-// vóór de controle door de plugin en ook bij een foute code, met TTL TOTP_REUSE_BLOCK_SECONDS.
+// A backup code works once, also with two concurrent requests (ADR 0113 point 4, spec accountbeheer-uitbreiding,
+// AC-25). The lasting one-time use comes from the plugin (compare-and-swap on backupCodes); this claim only decides the
+// race, before the check by the plugin and also with a wrong code, with TTL TOTP_REUSE_BLOCK_SECONDS.
 
 export async function claimBackupCode(ctx: HookContext, claim: ClaimOnce): Promise<void> {
   if (ctx.path !== '/two-factor/verify-backup-code') return;
-  // Alleen bij een HTTP-verzoek: een interne aanroep (auth.api.verifyBackupCode) bestaat niet.
+  // Only on an HTTP request: an internal call (auth.api.verifyBackupCode) does not exist.
   if (ctx.request === undefined) return;
-  // De hooks weigeren een volledige sessie al eerder; hier telt dus alleen de two_factor-challenge.
+  // The hooks already refuse a full session earlier; so here only the two_factor challenge counts.
   const userId = await attemptUserId(ctx);
   if (userId === null) return;
   const key = backupCodeKey(userId, codeFrom(ctx.body));
   if (key === null) return;
-  // Zelfde antwoord als een foute code van de plugin: geen orakel "deze code is al gebruikt".
+  // Same answer as a wrong code from the plugin: no oracle "this code has already been used".
   if (!(await claim(key, TOTP_REUSE_BLOCK_SECONDS)))
     throw new APIError('UNAUTHORIZED', { code: 'INVALID_BACKUP_CODE', message: 'Invalid backup code' });
 }

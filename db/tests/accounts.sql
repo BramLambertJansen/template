@@ -1,5 +1,5 @@
--- app.accounts (spec accountbeheer): alleen een admin met MFA ziet accounts; status uit het credential-account; app_definer
--- leest uit better_auth alleen de kolommen van de allowlist. Alles in één transactie die terugdraait.
+-- app.accounts (spec accountbeheer): only an admin with MFA sees accounts; status from the credential account;
+-- app_definer reads from better_auth only the columns of the allowlist. Everything in one transaction that rolls back.
 begin;
 set search_path = tap, public;
 select plan(15);
@@ -11,7 +11,7 @@ insert into better_auth."user" (id, name, email, "emailVerified") values
 insert into better_auth.account (id, "accountId", "providerId", "userId", password, "createdAt", "updatedAt") values
   ('acc-1', 'a-actief', 'credential', 'a-actief', 'hash', now(), now()),
   ('acc-2', 'a-admin', 'credential', 'a-admin', 'hash', now(), now());
--- Als app_migrator zonder actor (zoals de seed); perform, zodat er geen losse resultaatregels in de TAP-uitvoer komen.
+-- As app_migrator without an actor (like the seed); perform, so no stray result lines end up in the TAP output.
 do $$ begin
   perform app.assign_role('a-admin', 'admin');
   perform app.assign_role('a-actief', 'user');
@@ -46,9 +46,9 @@ select is(has_column_privilege('app_definer', 'better_auth.account', 'password',
 select is(has_table_privilege('app_definer', 'better_auth.session', 'select'), false, 'app_definer leest geen sessies');
 select is(has_table_privilege('app_definer', 'better_auth."twoFactor"', 'select'), false, 'app_definer leest geen TOTP-geheimen');
 
--- ===== Spec mail-outbox, deel A: de kolom invitation (outbox/AC-13, outbox/AC-32, outbox/AC-45) =====
--- Fixtures met het voorvoegsel iv-, zodat de asserts hierboven (id like 'a-%') ongemoeid blijven. Voorbereiding in plpgsql die
--- fouten als waarschuwing meldt: zonder migratie falen de asserts hieronder en breekt het script niet af.
+-- ===== Spec mail-outbox, deel A: the column invitation (outbox/AC-13, outbox/AC-32, outbox/AC-45) =====
+-- Fixtures with the prefix iv-, so the asserts above (id like 'a-%') stay untouched. Setup in plpgsql that
+-- reports errors as a warning: without the migration the asserts below fail and the script does not abort.
 create function pg_temp.query_as(p_role text, p_sql text) returns text language plpgsql as $$
 declare v_result text;
 begin
@@ -90,10 +90,10 @@ update better_auth."user" set deactivated_at = now() where id = 'iv-deact';
 call pg_temp.prep($$insert into app.mail_outbox (kind, user_id) values ('core.invitation', 'iv-queued')$$);
 call pg_temp.prep($$insert into app.mail_outbox (kind, user_id, sent_at) values ('core.invitation', 'iv-sent', pg_catalog.now())$$);
 call pg_temp.prep($$insert into app.mail_outbox (kind, user_id, failed_at, last_error) values ('core.invitation', 'iv-failed', pg_catalog.now(), 'SMTP_ERROR')$$);
--- De nieuwste rij (op created_at) beslist: eerst een verzonden rij, daarna een rij in de wachtrij.
+-- The newest row (by created_at) decides: first a sent row, then a row in the queue.
 call pg_temp.prep($$insert into app.mail_outbox (kind, user_id, created_at, sent_at) values ('core.invitation', 'iv-multi', pg_catalog.now() - interval '2 hours', pg_catalog.now() - interval '2 hours')$$);
 call pg_temp.prep($$insert into app.mail_outbox (kind, user_id, created_at) values ('core.invitation', 'iv-multi', pg_catalog.now() - interval '1 hour')$$);
--- Gelijke created_at: het hoogste id beslist (de mislukte rij is later ingevoegd).
+-- Equal created_at: the highest id decides (the failed row was inserted later).
 call pg_temp.prep($$insert into app.mail_outbox (kind, user_id, created_at, sent_at) values ('core.invitation', 'iv-tie', pg_catalog.now() - interval '1 hour', pg_catalog.now())$$);
 call pg_temp.prep($$insert into app.mail_outbox (kind, user_id, created_at, failed_at, last_error) values ('core.invitation', 'iv-tie', pg_catalog.now() - interval '1 hour', pg_catalog.now(), 'SMTP_ERROR')$$);
 call pg_temp.prep($$insert into app.mail_outbox (kind, user_id, sent_at) values ('core.invitation', 'iv-active', pg_catalog.now())$$);
@@ -131,7 +131,7 @@ select is(
   '0',
   'app.accounts: een user ziet de kolom invitation niet, ook met MFA (outbox/AC-13, outbox/AC-32)'
 );
--- Uitgeput (outbox/AC-45): de rij met attempts 5 en een verlopen lease staat in de wachtrij tot app.claim_mail hem op failed zet.
+-- Exhausted (outbox/AC-45): the row with attempts 5 and an expired lease stays queued until app.claim_mail fails it.
 do $$ begin perform pg_temp.query_as('app_jobs', $q$select count(*)::text from app.claim_mail(10, 300, 5)$q$); end $$;
 do $$ begin perform set_config('app.user_id', 'a-admin', true); perform set_config('app.session_strength', 'mfa', true); end $$;
 select is(

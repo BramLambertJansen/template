@@ -22,7 +22,7 @@ function isCatalogusFile(file: string): boolean {
   );
 }
 
-// Alleen deze compositie-roots horen bij /design-system. Geen andere pagina kan de ontbrekende demo maskeren.
+// Only these composition roots belong to /design-system. No other page can mask the missing demo.
 export function coverage(source: UiSource): Coverage {
   const result: Coverage = { rendered: new Set(), variants: new Map(), called: new Set() };
   const queue: ts.Node[] = [];
@@ -54,7 +54,7 @@ export function coverage(source: UiSource): Coverage {
   return result;
 }
 
-// Declaraties bewijzen geen render. Loop ze pas in wanneer teruggegeven JSX of een callback ernaar verwijst.
+// Declarations prove no render. Walk into them only when returned JSX or a callback refers to them.
 function reachableWalk(root: ts.Node, visit: (node: ts.Node) => void): void {
   const scan = (node: ts.Node): void => {
     if (ts.isClassDeclaration(node)) {
@@ -92,7 +92,7 @@ function follow(source: UiSource, node: ts.Node, state: { result: Coverage; queu
       state.queue.push(ts.isBindingElement(declaration) ? declaration.parent.parent : declaration);
     }
   }
-  // Router-configuratie bindt de rootcomponent als waarde, in plaats van met een JSX-tag.
+  // Router configuration binds the root component as a value, instead of with a JSX tag.
   if (ts.isPropertyAssignment(node) && node.name.getText() === 'component') {
     const target = canonical(source.checker, source.checker.getSymbolAtLocation(node.initializer));
     const declaration = localDeclaration(source, target);

@@ -3,9 +3,9 @@ import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { scanAxe } from './support/axe.ts';
 import { signIn } from './support/eigen-account.ts';
 
-// Spec semantische-tokens/AC-16: de open sheet-dialoog (hoofdmenu op een smal scherm) gebruikt --motion-normal (0,2 s);
-// met prefers-reduced-motion zet de globale regel elke overgang op 0 s (de AC eist ≤ 0,01 ms). De sheet bestaat alleen onder md, dus
-// alleen op 375 px.
+// Spec semantische-tokens/AC-16: the open sheet dialog (main menu on a narrow screen) uses --motion-normal (0,2 s);
+// with prefers-reduced-motion the global rule sets every transition to 0 s (the AC demands ≤ 0,01 ms). The sheet only
+// exists below md, so only at 375 px.
 async function openSheet(page: Page) {
   await signIn(page, await createAccount('admin', { totp: true }));
   await page.goto('/design-system');
@@ -16,8 +16,8 @@ async function openSheet(page: Page) {
   return sheet;
 }
 
-// Berekende transition-duration (een lijst, per overgangseigenschap één waarde) met elke waarde ≤ 0,01 ms: Chromium
-// schrijft 0.01ms als 1e-05s.
+// Computed transition-duration (a list, one value per transition property) with every value ≤ 0,01 ms: Chromium
+// writes 0.01ms as 1e-05s.
 const AT_MOST_HUNDREDTH_MS = /^(?:(?:0|1e-05|0\.00001)s(?:,\s*|$))+$/;
 
 test.beforeEach(async ({ context }) => {
@@ -28,7 +28,7 @@ test.describe('semantische tokens: beweging op 375 px', () => {
   test.use({ viewport: { width: 375, height: 900 } });
 
   test('semantische-tokens/AC-16: de open sheet-dialoog duurt 0,2 s', async ({ page }) => {
-    // playwright.config.ts zet reducedMotion standaard op reduce; deze test meet de duur zonder die voorkeur.
+    // playwright.config.ts sets reducedMotion to reduce by default; this test measures without that preference.
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     const sheet = await openSheet(page);
     await expect(sheet).toHaveCSS('transition-duration', '0.2s');

@@ -2,20 +2,21 @@ import { APIError, type createAuthMiddleware, getSessionFromCtx } from 'better-a
 import { TOTP_REUSE_BLOCK_SECONDS } from '../../shared/limits.ts';
 import { type ClaimOnce, totpKey } from './one-time-use.ts';
 
-// Een TOTP-code werkt één keer (ADR 0075, spec inloggat-dichten; RFC 6238 §5.2). Better Auth accepteert een code ongeveer
-// 90 s (venster ±1 stap van 30 s) en onthoudt niet dat hij gebruikt is. Deze before-stap claimt gebruiker plus code vóór de
-// controle, ook bij een foute code: alleen zo wint van twee gelijktijdige verzoeken met dezelfde code precies één.
+// A TOTP code works once (ADR 0075, spec inloggat-dichten; RFC 6238 §5.2). Better Auth accepts a code for about
+// 90 s (window ±1 step of 30 s) and does not remember that it has been used. This before step claims user plus code
+// before the check, also with a wrong code: only this way exactly one of two concurrent requests with the same code
+// wins.
 
 export type HookContext = Parameters<Parameters<typeof createAuthMiddleware>[0]>[0];
 
-// Het veld `code` uit de body van verify-totp en verify-backup-code (backup-code-claim.ts).
+// The field `code` from the body of verify-totp and verify-backup-code (backup-code-claim.ts).
 export function codeFrom(body: unknown): unknown {
   return typeof body === 'object' && body !== null && 'code' in body ? body.code : undefined;
 }
 
-// De gebruiker van deze poging: met een sessie die van de sessie (step-up, TOTP inschakelen), bij inloggen die van de
-// two_factor-challenge (de ondertekende cookie, zoals Better Auth zelf in verifyTwoFactor). Null zonder geldige challenge: dan
-// weigert Better Auth het verzoek zelf.
+// The user of this attempt: with a session the one of the session (step-up, enabling TOTP), on login the one of the
+// two_factor challenge (the signed cookie, as Better Auth itself does in verifyTwoFactor). Null without a valid
+// challenge: then Better Auth refuses the request by itself.
 export async function attemptUserId(ctx: HookContext): Promise<string | null> {
   const session = await getSessionFromCtx(ctx);
   if (session !== null) return session.user.id;
@@ -28,14 +29,14 @@ export async function attemptUserId(ctx: HookContext): Promise<string | null> {
 
 export async function claimTotpCode(ctx: HookContext, claim: ClaimOnce): Promise<void> {
   if (ctx.path !== '/two-factor/verify-totp') return;
-  // Een interne aanroep (auth.api.verifyTOTP zonder HTTP-verzoek) is alleen de lokale dev-login, die TOTP met een vast
-  // geheim al omzeilt (spec OV-3; src/core/api/auth/totp-claim.test.ts bewaakt dat er geen andere aanroeper bijkomt).
+  // An internal call (auth.api.verifyTOTP without an HTTP request) is only the local dev login, which already bypasses
+  // TOTP with a fixed secret (spec OV-3; src/core/api/auth/totp-claim.test.ts guards that no other caller is added).
   if (ctx.request === undefined) return;
   const userId = await attemptUserId(ctx);
   if (userId === null) return;
   const key = totpKey(userId, codeFrom(ctx.body));
   if (key === null) return;
-  // Zelfde antwoord als een foute code van Better Auth: geen orakel "deze code is al gebruikt".
+  // Same answer as a wrong code from Better Auth: no oracle "this code has already been used".
   if (!(await claim(key, TOTP_REUSE_BLOCK_SECONDS)))
     throw new APIError('UNAUTHORIZED', { code: 'INVALID_CODE', message: 'Invalid code' });
 }

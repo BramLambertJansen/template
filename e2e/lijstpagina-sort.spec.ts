@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { clientIpHeaders, createAccount, PASSWORD, freshTotpFor, type TestAccount } from './support/accounts.ts';
 
-// Lijstpagina op /admin/accounts tegen de echte stack (spec lijstpagina): AC-3, de UI-flow. De API-kant staat in
+// List page on /admin/accounts against the real stack (spec lijstpagina): AC-3, the UI flow. The API side is in
 // test/api/accounts-sort.int.test.ts.
 
 async function signInAsAdmin(page: Page, admin: TestAccount): Promise<void> {
@@ -29,7 +29,7 @@ test('AC-3: Naam A–Z en "Meer laden" vullen de lijst aan, in volgorde en zonde
 }) => {
   const admin = await createAccount('admin', { totp: true });
   const prefix = `Sorteer${Date.now().toString(36)}`;
-  // Bewust niet alfabetisch aangemaakt: de volgorde moet van de sortering komen.
+  // Deliberately not created in alphabetical order: the order must come from the sorting.
   const expected = Array.from({ length: 30 }, (_, i) => `${prefix} ${String((i * 7) % 30).padStart(2, '0')}`);
   for (const name of expected) await createAccount('user', { name });
   await signInAsAdmin(page, admin);
@@ -39,7 +39,7 @@ test('AC-3: Naam A–Z en "Meer laden" vullen de lijst aan, in volgorde en zonde
   await expect(page).toHaveURL(/sort=name-asc/);
   await page.getByLabel('Zoeken').fill(prefix);
   const more = page.getByRole('button', { name: 'Meer laden' });
-  // Zonder deze wachtstap zou de ongefilterde pagina (ook 25 rijen) al aan de telling voldoen.
+  // Without this wait the unfiltered page (also 25 rows) would already satisfy the count.
   await expect(page).toHaveURL(new RegExp(`q=${prefix}`));
   await expect(page.getByRole('region', { name: 'Accounts' }).getByRole('cell', { name: prefix }).last()).toBeVisible();
   await expect(page.getByRole('region', { name: 'Accounts' }).getByRole('row')).toHaveCount(26);

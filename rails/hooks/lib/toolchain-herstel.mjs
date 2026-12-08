@@ -1,32 +1,32 @@
-// SessionStart-hook `werkstraat toolchain-herstel` (ADR 0112, spec cloud-toolchain-zelfherstel): in een nieuwe cloudsessie
-// waarvan de omgevingscache van vóór een pin-bump is, draait hij `scripts/cloud-setup.sh`, maar alleen als de invoer van de
-// installatie gelijk is aan het anker (main). Lokaal en bij resume, clear, compact en fork doet hij niets (ADR 0085).
-// Alleen `node:`-modules: op een koude VM draait hij op Node 22 (spec, ontwerp punt 8; AC-4).
-// De detectie volgt `toolchainProbleemIn` in scripts/kit/toolchain.mjs; de lader pakt alleen rails/hooks/ uit, dus de
-// regels staan dubbel en AC-3 houdt ze gelijk.
+// SessionStart hook `werkstraat toolchain-herstel` (ADR 0112, spec cloud-toolchain-zelfherstel): in a new cloud session
+// whose environment cache predates a pin bump, it runs `scripts/cloud-setup.sh`, but only if the input of the installation
+// equals the anchor (main). Locally and on resume, clear, compact and fork it does nothing (ADR 0085).
+// Only `node:` modules: on a cold VM it runs on Node 22 (spec, Design point 8; AC-4).
+// The detection follows `toolchainProbleemIn` in scripts/kit/toolchain.mjs; the loader unpacks only rails/hooks/, so the
+// rules exist twice and AC-3 keeps them equal.
 import { spawn, spawnSync } from 'node:child_process';
 import { closeSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 import { clearTimeout, setTimeout } from 'node:timers';
 
-/** Eigen deadline, ruim binnen de `timeout: 600` van de SessionStart-entry in .claude/settings.json (AC-9). */
+/** Own deadline, well within the `timeout: 600` of the SessionStart entry in .claude/settings.json (AC-9). */
 export const DEADLINE_MS = 540_000;
-/** Tussen SIGTERM en SIGKILL aan de procesgroep van het script. */
+/** Between SIGTERM and SIGKILL to the process group of the script. */
 export const KILL_GRACE_MS = 5_000;
-/** Gelijk aan PNPM_TIMEOUT_MS in scripts/kit/toolchain.mjs. */
+/** Equal to PNPM_TIMEOUT_MS in scripts/kit/toolchain.mjs. */
 const PNPM_TIMEOUT_MS = 20_000;
-// Markeerbestanden onder node_modules, gelijk aan INSTALLATIE in scripts/kit/toolchain.mjs.
+// Marker files under node_modules, equal to INSTALLATIE in scripts/kit/toolchain.mjs.
 const INSTALLATIE = ['.modules.yaml', 'typescript/package.json'];
 const OID = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/;
 const VELD = 'wijzig het veld "Setup script" van de omgeving';
 const PROBLEMEN = 'zie docs/ENVIRONMENT.md, Problemen';
-// Geen fsmonitor of externe diff uit de git-configuratie van de werkmap: de hook draait als root (ontwerp punt 5).
+// No fsmonitor or external diff from the git configuration of the worktree: the hook runs as root (Design point 5).
 const GIT_HARD = ['-c', 'core.fsmonitor=', '-c', 'diff.external='];
 
 /**
- * Wat `scripts/cloud-setup.sh` leest of uitvoert (spec, ontwerp punt 5; AC-5): het script en scripts/kit/, de configuratie
- * van mise (v2026.9.18) met de idiomatische versiebestanden, van pnpm en van lefthook, in elke vorm die hun documentatie noemt.
+ * What `scripts/cloud-setup.sh` reads or runs (spec, Design point 5; AC-5): the script and scripts/kit/, the configuration
+ * of mise (v2026.9.18) with the idiomatic version files, of pnpm and of lefthook, in every form their documentation names.
  */
 export const INVOER = [
   'scripts/cloud-setup.sh',
@@ -41,7 +41,7 @@ export const INVOER = [
   '.mise/**',
   '.config/mise*',
   '.config/mise*/**',
-  // mise leest ook zijn lockfile en de vroege instellingen uit `.miserc.toml` (beide genoemd in de mise-binary).
+  // mise also reads its lockfile and the early settings from `.miserc.toml` (both named in the mise binary).
   'mise*.lock',
   '.mise*.lock',
   '.miserc.toml',
@@ -76,7 +76,7 @@ export const INVOER = [
  */
 
 /**
- * Zelfde major en minstens de pin; gelijk aan `passend` in scripts/kit/toolchain.mjs.
+ * Same major and at least the pin; equal to `passend` in scripts/kit/toolchain.mjs.
  * @param {string} node @param {string} verwacht
  */
 function passend(node, verwacht) {
@@ -100,7 +100,7 @@ function leesTekst(root, rel) {
   }
 }
 
-/** De exacte pnpm-versie uit `packageManager`, anders null; als tekst gelezen, niets uitgevoerd. @param {string} root */
+/** The exact pnpm version from `packageManager`, otherwise null; read as text, nothing run. @param {string} root */
 function pnpmPin(root) {
   try {
     /** @type {unknown} */
@@ -117,8 +117,8 @@ function pnpmPin(root) {
 const seconden = (ms) => String(Math.round(ms / 1000));
 
 /**
- * `pnpm --version` in `$HOME` (geen projectconfiguratie, geen zelfwissel naar de pin): het deel voor de opsomming, null als
- * hij klopt, of een stopregel bij een timeout.
+ * `pnpm --version` in `$HOME` (no project configuration, no self-switch to the pin): the part for the list, null if it
+ * matches, or a stop line on a timeout.
  * @param {string} pin @param {HerstelDeps} deps @param {string} home
  * @returns {{ deel: string | null } | { regel: string }}
  */
@@ -142,7 +142,7 @@ function pnpmDeel(pin, deps, home) {
 }
 
 /**
- * Node, pnpm en node_modules tegen de pins, met dezelfde regels als `toolchainProbleemIn` (AC-3).
+ * Node, pnpm and node_modules against the pins, with the same rules as `toolchainProbleemIn` (AC-3).
  * @param {HerstelDeps} deps @param {string} home
  * @returns {Detectie}
  */
@@ -162,7 +162,7 @@ function detecteer(deps, home) {
 }
 
 /**
- * Eén git-aanroep van de vergelijking, met `GIT_HARD`; de uitvoer als tekst. Een fout van git is een onverwachte fout.
+ * One git call of the comparison, with `GIT_HARD`; the output as text. An error of git is an unexpected error.
  * @param {HerstelDeps} deps @param {string[]} args @param {{ env?: Record<string, string | undefined>, input?: string }} [extra]
  */
 function git(deps, args, extra = {}) {
@@ -183,10 +183,10 @@ function git(deps, args, extra = {}) {
 const nulGescheiden = (uitvoer) => uitvoer.split('\0').filter((deel) => deel !== '');
 
 /**
- * Mode en blob-oid per `INVOER`-pad in de tree van het anker. `git ls-tree` kent geen `:(glob)`, dus via een tijdelijke
- * index buiten de werkmap: `read-tree` schrijft alleen die index, `ls-files -s` leest hem; de werkboom doet niet mee.
+ * Mode and blob oid per `INVOER` path in the tree of the anchor. `git ls-tree` knows no `:(glob)`, so via a temporary
+ * index outside the worktree: `read-tree` writes only that index, `ls-files -s` reads it; the working tree takes no part.
  * @param {HerstelDeps} deps @param {string} anker
- * @returns {Map<string, string>} pad → `<mode> <oid>`
+ * @returns {Map<string, string>} path → `<mode> <oid>`
  */
 function verwacht(deps, anker) {
   const map = mkdtempSync(path.join(tmpdir(), 'toolchain-herstel-'));
@@ -208,8 +208,8 @@ function verwacht(deps, anker) {
 }
 
 /**
- * Mode van een gewoon bestand in de werkmap (`100755` of `100644`); null als het ontbreekt; `anders` voor een symlink,
- * een map (ook een geneste git-repo, die `ls-files --others` als map noemt) of een ander type.
+ * Mode of a regular file in the worktree (`100755` or `100644`); null if it is missing; `anders` for a symlink, a
+ * directory (also a nested git repo, which `ls-files --others` names as a directory) or another type.
  * @param {string} root @param {string} pad
  */
 function modeVan(root, pad) {
@@ -224,10 +224,10 @@ function modeVan(root, pad) {
 }
 
 /**
- * Mode en blob-oid per `INVOER`-pad in de werkmap: getrackt, ongetrackt en genegeerd (`ls-files --cached --others` zonder
- * `--exclude-standard`), gehasht zonder filters (`hash-object --no-filters`), dus zonder de index of een filter uit de
- * configuratie van de werkmap te vertrouwen. Een pad dat geen gewoon bestand is, krijgt `anders`.
- * @param {HerstelDeps} deps @param {Iterable<string>} ookTeZien de paden van het anker (ook als ze in de werkmap ontbreken)
+ * Mode and blob oid per `INVOER` path in the worktree: tracked, untracked and ignored (`ls-files --cached --others` without
+ * `--exclude-standard`), hashed without filters (`hash-object --no-filters`), so without trusting the index or a filter
+ * from the configuration of the worktree. A path that is not a regular file gets `anders`.
+ * @param {HerstelDeps} deps @param {Iterable<string>} ookTeZien the paths of the anchor (also if they are missing in the worktree)
  * @returns {Map<string, string>}
  */
 function werkelijk(deps, ookTeZien) {
@@ -249,8 +249,8 @@ function werkelijk(deps, ookTeZien) {
 }
 
 /**
- * De `INVOER`-paden waarin de werkmap afwijkt van het anker, op inhoud en mode (spec, ontwerp punt 5; AC-6). Alleen gewone
- * bestanden (`100644`, `100755`) tellen als gelijk.
+ * The `INVOER` paths in which the worktree differs from the anchor, on content and mode (spec, Design point 5; AC-6). Only
+ * regular files (`100644`, `100755`) count as equal.
  * @param {HerstelDeps} deps @param {string} anker
  */
 function afwijkend(deps, anker) {
@@ -263,8 +263,9 @@ function afwijkend(deps, anker) {
 }
 
 /**
- * Elk vast voorvoegsel van de `INVOER`-patronen, afgeleid uit `INVOER` zelf: de padcomponenten vóór het eerste glob-teken.
- * De waarde is true als het voorvoegsel het hele, glob-vrije patroon is (een bestandsnaam), anders hoort het een map te zijn.
+ * Every fixed prefix of the `INVOER` patterns, derived from `INVOER` itself: the path components before the first glob
+ * character. The value is true if the prefix is the whole, glob-free pattern (a file name), otherwise it ought to be a
+ * directory.
  * @returns {Map<string, boolean>}
  */
 function vasteVoorvoegsels() {
@@ -283,8 +284,8 @@ function vasteVoorvoegsels() {
 }
 
 /**
- * Is `pad` iets anders dan een echte map (een symlink, of een ander type; een gewoon bestand alleen als `magBestand`)?
- * Een ontbrekend pad is hier geen afwijking: wat het anker eronder heeft, ontbreekt dan in de inhoudsvergelijking.
+ * Is `pad` something other than a real directory (a symlink, or another type; a regular file only if `magBestand`)?
+ * A missing path is no deviation here: what the anchor has under it is then missing in the content comparison.
  * @param {string} root @param {string} pad @param {boolean} magBestand
  */
 function geenMap(root, pad, magBestand) {
@@ -299,8 +300,9 @@ function geenMap(root, pad, magBestand) {
 }
 
 /**
- * De vaste voorvoegsels van `INVOER` en de voorloopcomponenten van elk gevonden of verwacht pad die geen echte map zijn: een
- * symlink op de plek van `.config`, `mise` of `scripts` laat git en de inhoudsvergelijking anders door (spec, ontwerp punt 5).
+ * The fixed prefixes of `INVOER` and the leading components of every found or expected path that are no real directory: a
+ * symlink in the place of `.config`, `mise` or `scripts` would otherwise get past git and the content comparison (spec,
+ * Design point 5).
  * @param {string} root @param {Iterable<string>} paden
  */
 function vormAfwijkingen(root, paden) {
@@ -315,14 +317,14 @@ function vormAfwijkingen(root, paden) {
   return [...controles].filter(([pad, magBestand]) => geenMap(root, pad, magBestand)).map(([pad]) => pad);
 }
 
-/** Hooguit drie paden, daarna "en <n> meer". @param {string[]} paden */
+/** At most three paths, then "en <n> meer". @param {string[]} paden */
 function noem(paden) {
   const eerste = paden.slice(0, 3).join(', ');
   return paden.length > 3 ? `${eerste} en ${String(paden.length - 3)} meer` : eerste;
 }
 
 /**
- * Start het script detached in een eigen procesgroep, met stdout en stderr naar het log (per run overschreven).
+ * Starts the script detached in a process group of its own, with stdout and stderr to the log (overwritten per run).
  * @param {HerstelDeps} deps @param {string} log
  */
 function startScript(deps, log) {
@@ -336,8 +338,8 @@ function startScript(deps, log) {
 }
 
 /**
- * Wacht op het script. Na de deadline SIGTERM aan de hele groep, na de gunsttermijn SIGKILL (`run.mjs` stopt alleen het
- * bovenste proces); pas daarna, en als de leider weg is, de uitslag.
+ * Waits for the script. After the deadline SIGTERM to the whole group, after the grace period SIGKILL (`run.mjs` stops
+ * only the top process); only after that, and once the leader is gone, the result.
  * @param {import('node:child_process').ChildProcess} kind @param {{ deadlineMs: number, killGraceMs: number }} tijden
  * @returns {Promise<{ afgebroken: boolean, exit: string }>}
  */
@@ -351,7 +353,7 @@ function wachtOpScript(kind, { deadlineMs, killGraceMs }) {
       try {
         if (kind.pid !== undefined) process.kill(-kind.pid, signaal);
       } catch {
-        // De groep is al weg.
+        // The group is already gone.
       }
     };
     const klaar = () => {
@@ -379,7 +381,7 @@ function wachtOpScript(kind, { deadlineMs, killGraceMs }) {
 }
 
 /**
- * Draait `bash scripts/cloud-setup.sh` uit de werkmap en geeft de regel voor de context.
+ * Runs `bash scripts/cloud-setup.sh` from the worktree and gives the line for the context.
  * @param {HerstelDeps} deps @param {string[]} delen @param {string} home
  */
 async function herstel(deps, delen, home) {
@@ -403,8 +405,8 @@ const isStartup = (payload) =>
   typeof payload === 'object' && payload !== null && 'source' in payload && payload.source === 'startup';
 
 /**
- * De hook. Alleen in de cloud (`CLAUDE_CODE_REMOTE=true`) en bij `source: startup`; anders geen proces en geen uitvoer.
- * Eindigt altijd met exit 0 en hooguit één regel (spec, Hergebruik en UX).
+ * The hook. Only in the cloud (`CLAUDE_CODE_REMOTE=true`) and on `source: startup`; otherwise no process and no output.
+ * Always ends with exit 0 and at most one line (spec, Reuse and UX).
  * @param {unknown} payload @param {HerstelDeps} deps
  * @returns {Promise<Uitslag>}
  */

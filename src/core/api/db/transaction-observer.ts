@@ -1,7 +1,7 @@
 import { logUnexpectedError } from '../http/safe-error-log.ts';
 import type { TransactionOutcome, WithUserOptions } from './types.ts';
 
-// Een waarnemer mag een gecommitteerd resultaat of de oorspronkelijke fout niet vervangen.
+// An observer may not replace a committed result or the original error.
 export function reportTransactionOutcome(options: WithUserOptions, outcome: TransactionOutcome): void {
   try {
     options.onTransactionOutcome?.(outcome);

@@ -1,4 +1,4 @@
-// Alleen vaste runner-opdrachten met ongewijzigde hostcode mogen zonder handmatige prompt (ADR 0044 punt 5).
+// Only fixed runner commands with unchanged host code may run without a manual prompt (ADR 0044 point 5).
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { gitText, safeRepositoryPath, trustedBase } from './authority-context.mjs';
@@ -8,9 +8,9 @@ export const HOST_FILES = ['scripts', 'package.json', 'pnpm-workspace.yaml', '.n
   'compose.yaml', 'compose.*.yaml', 'compose.override.yaml', 'db/test.env', 'db/docker',
   'vitest.config.ts', 'playwright.config.ts', 'vite.config.ts'];
 
-// `pnpm pr:merge` (ADR 0069 punt 4), `pnpm pr:resolve` (ADR 0098) en `pnpm pr:log` (ADR 0102) volgen de scriptregel in
-// package.json en laden hun script in scripts/kit/ met imports uit scripts/ en rails/: die bestanden plus de hostbestanden
-// moeten gelijk zijn aan het anker.
+// `pnpm pr:merge` (ADR 0069 point 4), `pnpm pr:resolve` (ADR 0098) and `pnpm pr:log` (ADR 0102) follow the script line in
+// package.json and load their script in scripts/kit/ with imports from scripts/ and rails/: those files plus the host
+// files must equal the anchor.
 export const MERGE_FILES = [...HOST_FILES, 'rails'];
 const MERGE_BIN = ['gh', 'git', 'node', 'gh.exe', 'git.exe', 'node.exe'];
 
@@ -31,8 +31,8 @@ function enabled(text) {
 }
 
 /**
- * Binnen een hook het anker (ADR 0045), gecontroleerd gelezen; anders origin/main. Het rolhek geeft de basis door die het
- * al berekende; zonder basis (null) is het antwoord nee.
+ * Inside a hook the anchor (ADR 0045), read with checks; otherwise origin/main. The role gate passes on the base it already
+ * computed; without a base (null) the answer is no.
  * @param {string} root
  * @param {ReturnType<typeof trustedBase>} [basis]
  */
@@ -42,8 +42,8 @@ export function trustedRunner(root, basis = trustedBase(root, undefined)) {
 }
 
 /**
- * De bestanden staan op schijf precies zoals in de merge-base met het anker: niets lokaal gewijzigd, niets op de branch
- * gewijzigd, geen genegeerd of onveilig pad.
+ * The files are on disk exactly as in the merge-base with the anchor: nothing changed locally, nothing changed on the
+ * branch, no ignored or unsafe path.
  * @param {string} root @param {string} anker @param {readonly string[]} files
  */
 export function unchangedFrom(root, anker, files) {
@@ -57,7 +57,7 @@ export function unchangedFrom(root, anker, files) {
     tracked.split('\0').filter(Boolean).every((file) => safeRepositoryPath(root, file));
 }
 
-/** De modus `niet-kritiek` (of `non-critical`, deel F); beide namen van één sleutel of ongeldige JSON: nee. @param {string} text */
+/** The mode `niet-kritiek` (or `non-critical`, part F); both names of one key or invalid JSON: no. @param {string} text */
 function mergeMode(text) {
   try {
     /** @type {unknown} */
@@ -69,8 +69,8 @@ function mergeMode(text) {
 }
 
 /**
- * Een kitscript onder de ankertoets zonder prompt (ADR 0069 punt 4, zonder de modus; `pnpm pr:log`, ADR 0102): geen gh, git
- * of node in `node_modules/.bin` en `MERGE_FILES` ongewijzigd. Zonder basis (null) is het antwoord nee.
+ * A kit script under the anchor check without a prompt (ADR 0069 point 4, without the mode; `pnpm pr:log`, ADR 0102): no
+ * gh, git or node in `node_modules/.bin` and `MERGE_FILES` unchanged. Without a base (null) the answer is no.
  * @param {string} root
  * @param {ReturnType<typeof trustedBase>} [basis]
  */
@@ -79,16 +79,16 @@ export function trustedKitScript(root, basis = trustedBase(root, undefined)) {
   return unchangedFrom(root, basis.sha, MERGE_FILES);
 }
 
-/** `pnpm run` zet `node_modules/.bin` vooraan in PATH; daar hoort geen gh, git of node (ADR 0069 punt 4). @param {string} root */
+/** `pnpm run` puts `node_modules/.bin` at the front of PATH; no gh, git or node belongs there (ADR 0069 point 4). @param {string} root */
 function eigenBinary(root) {
   return MERGE_BIN.some((naam) => existsSync(path.join(root, 'node_modules', '.bin', naam)));
 }
 
 /**
- * Leerpunt #888: weigert de ankertoets alleen omdat het anker achterloopt? Waar: geen eigen gh, git of node in
- * `node_modules/.bin`, bij `merge` de modus `niet-kritiek` in het anker, `MERGE_FILES` wijken af van de merge-base met het
- * anker maar zijn gelijk aan die met origin/main, en origin/main is een andere commit dan het anker. Alleen voor de melding;
- * het geeft nooit iets vrij.
+ * Lesson #888: does the anchor check refuse only because the anchor lags behind? True when: no own gh, git or node in
+ * `node_modules/.bin`, for `merge` the mode `niet-kritiek` in the anchor, `MERGE_FILES` differ from the merge-base with the
+ * anchor but equal the one with origin/main, and origin/main is another commit than the anchor. Only for the notice; it
+ * never releases anything.
  * @param {string} root
  * @param {{ sha: string, read?: (rel: string) => string | null } | null} basis
  * @param {'merge' | 'kit'} [modus]
@@ -102,8 +102,8 @@ export function ankerVerouderd(root, basis, modus = 'kit') {
 }
 
 /**
- * `pnpm pr:merge` (ADR 0069 punt 4) en `pnpm pr:resolve` (ADR 0098) zonder prompt: modus `niet-kritiek` in het anker en de
- * toets van `trustedKitScript`. Zonder basis (null) is het antwoord nee.
+ * `pnpm pr:merge` (ADR 0069 point 4) and `pnpm pr:resolve` (ADR 0098) without a prompt: mode `niet-kritiek` in the anchor
+ * and the check of `trustedKitScript`. Without a base (null) the answer is no.
  * @param {string} root
  * @param {ReturnType<typeof trustedBase>} [basis]
  */

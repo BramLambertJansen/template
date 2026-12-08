@@ -1,7 +1,7 @@
 import type { PoolClient } from 'pg';
 
-// pg-pool bewaakt alleen idle clients. Tijdens een handler kan de uitgeleende client zonder actieve query wegvallen.
-// Race ook dat event tegen het werk; de kapotte client wordt nooit opnieuw uitgeleend aan een andere actor.
+// pg-pool only watches idle clients. During a handler the leased client can drop out without an active query.
+// Race that event against the work as well; the broken client is never leased again to another actor.
 export function watchClient(client: PoolClient) {
   let broken = false;
   const failure = Promise.withResolvers<never>();

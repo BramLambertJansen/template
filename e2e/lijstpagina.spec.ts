@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { clientIpHeaders, createAccount, PASSWORD, freshTotpFor, type TestAccount } from './support/accounts.ts';
 
-// Lijstpagina op /admin/accounts tegen de echte stack (spec lijstpagina): AC-1, AC-2, AC-4, AC-5 en AC-6.
+// List page on /admin/accounts against the real stack (spec lijstpagina): AC-1, AC-2, AC-4, AC-5 and AC-6.
 
 async function signInAsAdmin(page: Page, admin: TestAccount): Promise<void> {
   await page.goto('/login');
