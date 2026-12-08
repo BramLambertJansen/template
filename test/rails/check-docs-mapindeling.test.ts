@@ -3,8 +3,8 @@ import { describe, expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { lijstUitRegelboek, mapindelingViolations, namenOpSchijf } from '../../scripts/kit/mapindeling.mjs';
 
-// Bevinding arch10-map-outdated (review 2026-12-01): check-docs regel 24. R-ARCH-10 noemt per laag onder `src/` de mappen
-// en modules op het eerste niveau; de check legt die lijst in twee richtingen tegen de getrackte bestanden.
+// Finding arch10-map-outdated (review 2026-12-01): check-docs rule 24. R-ARCH-10 names per layer under `src/` the
+// directories and modules at the first level; the check holds that list against the tracked files in two directions.
 const REGELBOEK = 'docs/framework.md';
 
 function regelboek(lagen: string) {

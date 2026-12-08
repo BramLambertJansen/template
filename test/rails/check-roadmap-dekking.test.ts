@@ -5,14 +5,15 @@ import { describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { roadmapMeldingen } from '../../scripts/kit/check-roadmap.mjs';
 
-// Spec gebouwd-zonder-nummer (ADR 0104), AC-24, tests vóór de bouw: `roadmapMeldingen` meldt een spec die in deze PR volledig
-// gebouwd wordt (stand `gebouwd` op de head, op de merge-base `niet`, `deels` of afwezig), een roadmap-id noemt en
-// docs/roadmap.md niet wijzigt: sleutel `spec:roadmap:<specpad>`. De sleutel `spec:bewijs` bestaat niet meer.
+// Spec gebouwd-zonder-nummer (ADR 0104), AC-24, tests before the build: `roadmapMeldingen` reports a spec that is fully
+// built in this PR (state `gebouwd` on the head, `niet`, `deels` or absent on the merge base), names a roadmap id and
+// does not change docs/roadmap.md: key `spec:roadmap:<specpad>`. The key `spec:bewijs` no longer exists.
 //
-// De API die de tests vastleggen (scripts/kit/check-roadmap.mjs, puur): `roadmapMeldingen` krijgt naast `basis` en `head`
-// (beide een Boom: { bestanden, lees }, head met `hernoemd`) een derde bron `dekking: { basis, head }`, elk een
-// Map<specpad, Dekking> uit `acDekking` van rails/hooks/lib/ac-dekking.mjs. De naam `dekking` en de vorm { basis, head } zijn
-// een aanname van de tester: de spec noemt alleen "de dekking als derde bron" (Hergebruik en UX, check-roadmap).
+// The API the tests fix (scripts/kit/check-roadmap.mjs, pure): next to `basis` and `head` (both a Boom:
+// { bestanden, lees }, head with `hernoemd`), `roadmapMeldingen` gets a third source `dekking: { basis, head }`, each a
+// Map<specpad, Dekking> from `acDekking` of rails/hooks/lib/ac-dekking.mjs. The name `dekking` and the shape
+// { basis, head } are an assumption of the tester: the spec only names "the coverage as a third source" (Reuse and UX,
+// check-roadmap).
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const MODULE = path.join(ROOT, 'rails/hooks/lib/ac-dekking.mjs');
 
@@ -60,7 +61,7 @@ function boom(files: Bestanden): Boom {
   return { bestanden: Object.keys(files), lees: (pad) => files[pad] ?? null };
 }
 
-/** Roept `roadmapMeldingen` aan met bronnen in het geheugen en de dekking die `acDekking` van beide bomen geeft. */
+/** Calls `roadmapMeldingen` with in-memory sources and the coverage that `acDekking` gives for both trees. */
 async function meldingen(basis: Bestanden, head: Bestanden, hernoemd: Record<string, string> = {}): Promise<Melding[]> {
   const { acDekking } = await laadDekking();
   const [basisBoom, headBoom] = [boom(basis), boom(head)];
@@ -138,7 +139,7 @@ describe('AC-24: een spec die in deze PR volledig gebouwd wordt, wijzigt docs/ro
     const tweeAcs = { [SPEC]: spec('goedgekeurd'), [ROADMAP]: roadmap() };
     const deels = await meldingen(tweeAcs, { ...tweeAcs, [TEST]: DEELS });
     expect(specSleutels(deels)).toStrictEqual([]);
-    // Controle: dezelfde bouw met een roadmap-id is rood.
+    // Control: the same build with a roadmap id is red.
     const zonderId = spec('goedgekeurd', { verwijzing: 'Geen verwijzing.' });
     const volledig = await meldingen(
       { [SPEC]: zonderId, [ROADMAP]: roadmap() },
@@ -153,7 +154,7 @@ describe('AC-24: een spec die in deze PR volledig gebouwd wordt, wijzigt docs/ro
     const basis = { [SPEC]: spec('gebouwd # #5'), [TEST]: VOL, [ROADMAP]: roadmap() };
     const nu = await meldingen(basis, { ...basis, [SPEC]: spec('goedgekeurd') });
     expect(specSleutels(nu)).toStrictEqual([]);
-    // Controle: dezelfde regel op een spec die nog niet gebouwd was is rood.
+    // Control: the same line on a spec that was not built yet is red.
     const nieuw = await meldingen(
       { [SPEC]: spec('goedgekeurd'), [ROADMAP]: roadmap() },
       { ...basis, [SPEC]: spec('goedgekeurd') },
@@ -167,7 +168,7 @@ describe('AC-24: een spec die in deze PR volledig gebouwd wordt, wijzigt docs/ro
     const head = { [nieuw]: spec('goedgekeurd'), [TEST]: VOL, [ROADMAP]: roadmap() };
     const metHernoemd = await meldingen(basis, head, { [nieuw]: SPEC });
     expect(specSleutels(metHernoemd)).toStrictEqual([]);
-    // Controle: zonder de hernoeming is de spec nieuw en dus rood, onder de nieuwe naam.
+    // Control: without the rename the spec is new and so red, under the new name.
     const zonder = await meldingen(basis, head);
     expect(specSleutels(zonder)).toStrictEqual([`spec:roadmap:${nieuw}`]);
   });

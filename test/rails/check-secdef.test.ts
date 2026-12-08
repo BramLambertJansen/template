@@ -3,8 +3,9 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { secdefFouten, secdefRegels, viewRegels } from '../../scripts/kit/check-secdef.mjs';
 
-// check:secdef (AGENTS.md, framework §6): per overtreding een fixture in fixtures/secdef die faalt, plus een goede die groen is;
-// de echte migraties zijn groen, en zonder hun `owner to app_definer` faalt de check (hij ziet de functies dus echt).
+// check:secdef (AGENTS.md, framework §6): per violation a fixture in fixtures/secdef that fails, plus a good one that
+// is green; the real migrations are green, and without their `owner to app_definer` the check fails (so it really sees
+// the functions).
 const FIXTURES = 'test/rails/fixtures/secdef';
 
 function fixture(naam: string): string[] {
@@ -203,16 +204,16 @@ test('de migraties in db/migrations zijn groen, en zonder `owner to app_definer`
     'db/migrations/20261129120000_mail_outbox.sql:93: app.claim_mail',
     'db/migrations/20261129120000_mail_outbox.sql:136: app.mark_mail_sent',
     'db/migrations/20261129120000_mail_outbox.sql:154: app.mark_mail_failed',
-    // GEWIJZIGD (spec privacy, deel B): nieuwe definer-functie app.export_me.
+    // CHANGED (spec privacy, part B): new definer function app.export_me.
     'db/migrations/20261201120000_export_me.sql:10: app.export_me',
-    // GEWIJZIGD (spec privacy, deel C): nieuwe definer-functie app.delete_account.
+    // CHANGED (spec privacy, part C): new definer function app.delete_account.
     'db/migrations/20261201130000_delete_account.sql:12: app.delete_account',
     'db/migrations/20261202120000_file_deletion_jobs.sql:13: app.claim_file_deletions',
     'db/migrations/20261202120000_file_deletion_jobs.sql:43: app.finish_file_deletion',
   ]);
 });
 
-// Views (roadmap stuk 4): een view zonder security_invoker leest met de rechten van zijn eigenaar, net als een definer-functie.
+// Views (roadmap part 4): a view without security_invoker reads with the rights of its owner, like a definer function.
 const VIEW_FIXTURES = 'test/rails/fixtures/secdef-views';
 
 function viewFixture(naam: string): string[] {

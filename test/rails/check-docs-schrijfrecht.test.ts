@@ -5,9 +5,9 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { docsViolations, globsOverlap } from '../../scripts/kit/check-docs.mjs';
 
-// WS-02: check-docs meldt als `schrijfrecht` van een rol overlapt met `gates` (.claude/gates.json). Uitzonderingen:
-// architect → docs/adr/** en tester → testpaden (en developer, die per definitie `**` heeft). Aanname: de overtreding
-// heeft een sleutel die "schrijfrecht" bevat, en een bericht met de rolnaam.
+// WS-02: check-docs reports when the `schrijfrecht` of a role overlaps with `gates` (.claude/gates.json). Exceptions:
+// architect → docs/adr/** and tester → test paths (and developer, which has `**` by definition). Assumption: the
+// violation has a key that contains "schrijfrecht", and a message with the role name.
 const GATES = ['docs/framework.md', 'docs/adr/**', 'scripts/**', 'test/**'];
 const OWNERS = '/docs/framework.md @e\n/docs/adr/ @e\n/scripts/ @e\n/test/ @e\n';
 const SETTINGS = JSON.stringify({
@@ -85,7 +85,7 @@ test('een andere rol op docs/adr/** of de tester op een gate buiten de testpaden
   expect([docsOnAdr.length > 0, testerOnScripts.length > 0]).toStrictEqual([true, true]);
 });
 
-// Follow-up punt 2: alleen bestandsnaam-gates (`**/*.test.*`) uit testpaden vallen buiten check 5; map-gates tellen mee.
+// Follow-up point 2: only file-name gates (`**/*.test.*`) from test paths fall outside check 5; directory gates count.
 const REAL_GATES = ['docs/specs/**', 'docs/adr/**', 'scripts/**', '**/*.test.*', '**/*.spec.*', 'e2e/**', 'test/**'];
 const REAL_TESTPADEN = ['**/*.test.*', '**/*.spec.*', 'e2e/**', 'test/**'];
 const withRealGates = (schrijfrecht: Record<string, string[]>) =>
@@ -105,12 +105,12 @@ test('tester met test/** en e2e/** → geen schending (testpaden-uitzondering)',
   expect(await withRealGates({ tester: ['test/**', 'e2e/**'] })).toStrictEqual([]);
 });
 
-// REGRESSIE (mag al slagen): docs/reviews/** tegen gate **/*.test.* is de reden van de uitzondering.
+// REGRESSION (may already pass): docs/reviews/** against gate **/*.test.* is the reason for the exception.
 test('docs met docs/reviews/** tegen gate **/*.test.* → geen schending', async () => {
   expect(await withRealGates({ docs: ['docs/reviews/**'] })).toStrictEqual([]);
 });
 
-// DEKKING (mag al slagen).
+// COVERAGE (may already pass).
 test('architect met docs/specs/** en docs/adr/** → geen schending', async () => {
   expect(await withRealGates({ architect: ['docs/specs/**', 'docs/adr/**'] })).toStrictEqual([]);
 });

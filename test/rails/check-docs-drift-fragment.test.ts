@@ -5,11 +5,11 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
-// template-release/AC-10 (docs/template/specs/template-release.md): `check:docs-drift` waarschuwt in de template, niet in een
-// app, als een PR een pad buiten docs/ en test/ wijzigt (geen testbestand, niet gegenereerd) zonder bestand onder
-// docs/template-changelog.d/. Nooit een blokkade. De optie is `driftWaarschuwing(paden, { template })`, standaard app-gedrag.
-// De module wordt getypeerd geladen: de tweede parameter bestaat nog niet, een aanroep ermee is dan geen typefout maar een
-// mislukte assertie.
+// template-release/AC-10 (docs/template/specs/template-release.md): `check:docs-drift` warns in the template, not in an
+// app, when a PR changes a path outside docs/ and test/ (not a test file, not generated) without a file under
+// docs/template-changelog.d/. Never a block. The option is `driftWaarschuwing(paden, { template })`, by default app
+// behavior. The module is loaded typed: the second parameter does not exist yet, so a call with it is not a type error
+// but a failed assertion.
 interface DriftModule {
   driftWaarschuwing: (paden: readonly string[], opties?: { template?: boolean }) => string | null;
   driftVanRepo: (root?: string, base?: string) => string | null;
@@ -73,7 +73,7 @@ describe('template-release/AC-10: driftWaarschuwing met { template: true }', () 
   });
 });
 
-// --- driftVanRepo en de CLI op fixture-repo's --------------------------------------------------------------------------------
+// --- driftVanRepo and the CLI on fixture repos -----------------------------------------------------------------------
 
 const dirs: string[] = [];
 afterEach(() => {
@@ -100,8 +100,8 @@ function git(root: string, ...args: string[]): void {
 }
 
 /**
- * Een repo met `origin/main` op de basiscommit en een tweede commit met de gewijzigde bestanden. `gates` is de tekst van
- * `.claude/gates.json` in beide commits; zonder staat er geen.
+ * A repo with `origin/main` on the base commit and a second commit with the changed files. `gates` is the text of
+ * `.claude/gates.json` in both commits; without it there is none.
  */
 function repo(opzet: { gates?: string; wijzig: Record<string, string>; zonderBasis?: boolean }): string {
   const root = mkdtempSync(path.join(tmpdir(), 'check-docs-drift-fragment-'));

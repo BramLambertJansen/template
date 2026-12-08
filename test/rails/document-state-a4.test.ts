@@ -1,9 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { A4_MELDING, beslisOvergang } from '../../rails/hooks/lib/document-state.mjs';
 
-// A4 in een besluit-PR (ADR 0046 punt 2, eigenaarbesluit 2026-10-22): een geaccepteerd ADR mag worden herschreven als de
-// nieuwe tekst meer geldige herzieningsregels heeft (`Herzien: JJJJ-MM-DD: <wat>`, een PR-nummer `(#NNN)` mag nog, ADR 0097); dan is de uitslag `herzien`.
-// De uitslag 'herzien' bestaat nog niet in het type, daarom vergelijken de tests de uitslag als tekst.
+// A4 in a decision PR (ADR 0046 point 2, owner decision 2026-10-22): an accepted ADR may be rewritten when the new
+// text has more valid revision lines (`Herzien: JJJJ-MM-DD: <wat>`, a PR number `(#NNN)` is still allowed, ADR 0097);
+// then the outcome is `herzien`.
+// The outcome 'herzien' does not exist in the type yet, so the tests compare the outcome as text.
 const ADR = 'docs/adr/0099-demo.md';
 const SPEC = 'docs/specs/demo.md';
 const HERZIEN = 'Herzien: 2026-10-22 (#262): tekst aangepast.';
@@ -40,8 +41,8 @@ describe('B1: geaccepteerd naar geaccepteerd met meer geldige herzieningsregels 
     expect(uitkomst(adr('geaccepteerd'), na).uitslag).toBe('herzien');
   });
 
-  // GEWIJZIGD (ADR 0097): een herzieningsregel zonder PR-nummer is nu de voorgeschreven vorm (stond in B2 als a4); een
-  // aanwezig nummer moet nog ≥ 1 zijn (B2, PR-nummer 0).
+  // CHANGED (ADR 0097): a revision line without a PR number is now the prescribed form (was in B2 as a4); a number
+  // that is present must still be ≥ 1 (B2, PR number 0).
   test('B1 een herzieningsregel zonder PR-nummer: herzien', () => {
     const na = adr('geaccepteerd', 'Iets anders.', ['Herzien: 2026-10-22: tekst.']);
     expect(uitkomst(adr('geaccepteerd'), na)).toStrictEqual({ uitslag: 'herzien', nieuw: false });

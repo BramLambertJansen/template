@@ -9,9 +9,9 @@ import { codeownersTekst } from '../../scripts/kit/codeowners.mjs';
 import { IN_TE_VULLEN, STUB, skelet } from '../scripts/app-agentregels-kit';
 import { NIEUW_ALTIJD_VRAGEN, REPO, nieuw } from './padtabel-kit';
 
-// app-agentregels/AC-2 en AC-3 (docs/template/specs/app-agentregels.md): check-docs regel 13 op tijdelijke git-repo's. In de
-// template (`onderhoud.repository` in .claude/gates.json) is `docs/app.md` byte-gelijk aan de stub; overal bestaat het bestand
-// als `CLAUDE.md` het importeert. Sleutel `docs:app-md:<…>`, tekst na `docs/app.md: `.
+// app-agentregels/AC-2 and AC-3 (docs/template/specs/app-agentregels.md): check-docs rule 13 on temporary git repos. In
+// the template (`onderhoud.repository` in .claude/gates.json) `docs/app.md` is byte-equal to the stub; everywhere the
+// file exists if `CLAUDE.md` imports it. Key `docs:app-md:<…>`, text after `docs/app.md: `.
 const TEMPLATE_REPO = 'acme/sjabloon';
 const AFWIJKING =
   'docs/app.md: wijkt af van de stub; de template wijzigt dit bestand niet (een app herschrijft het, spec app-agentregels)';
@@ -24,10 +24,10 @@ afterEach(() => {
 });
 
 interface Opzet {
-  /** `true`: gates.json heeft `onderhoud.repository` (de template zelf). */
+  /** `true`: gates.json has `onderhoud.repository` (the template itself). */
   template: boolean;
   bestanden: Record<string, string>;
-  /** Bestanden die in de werkmap staan maar niet getrackt zijn. */
+  /** Files that are in the worktree but not tracked. */
   ongetrackt?: Record<string, string>;
 }
 
@@ -61,7 +61,7 @@ function repo({ template, bestanden, ongetrackt = {} }: Opzet): string {
   return root;
 }
 
-/** De meldingen van regel 13, en alle sleutels (een fixture hoort verder schoon te zijn). */
+/** The reports of rule 13, and all keys (a fixture is meant to be clean otherwise). */
 async function regel13(opzet: Opzet): Promise<{ key: string; message: string }[]> {
   const alle = await docsViolations(repo(opzet));
   expect(alle.filter(({ key }) => !key.startsWith('docs:app-md:'))).toStrictEqual([]);
@@ -104,7 +104,8 @@ describe('app-agentregels/AC-2 check-docs in de template: docs/app.md is de stub
     })();
 
     expect(bestand).not.toBeNull();
-    // In een app is het bestand herschreven (check:new-resource draait deze test na app:init); daar geldt de stub niet.
+    // In an app the file has been rewritten (check:new-resource runs this test after app:init); the stub does not apply
+    // there.
     if (inTemplate) expect(bestand?.equals(Buffer.from(APP_STUB))).toBe(true);
   });
 

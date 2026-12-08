@@ -2,8 +2,8 @@ import { ESLint } from 'eslint';
 import tseslint from 'typescript-eslint';
 import { expect, test } from 'vitest';
 
-// R-CODE-02 (ADR 0068, spec samenhang-checks-rollen/AC-2): cyclomatische complexiteit ≤ 15 met de ESLint-kernregel
-// `complexity`. `lintText` past eslint-suppressions.json niet toe: dit is een fixture zonder onderdrukking.
+// R-CODE-02 (ADR 0068, spec samenhang-checks-rollen/AC-2): cyclomatic complexity ≤ 15 with the ESLint core rule
+// `complexity`. `lintText` does not apply eslint-suppressions.json: this is a fixture without a suppression.
 const eslint = new ESLint({ cwd: process.cwd(), overrideConfig: [tseslint.configs.disableTypeChecked] });
 
 async function complexiteit(filePath: string, code: string): Promise<string[]> {
@@ -11,7 +11,7 @@ async function complexiteit(filePath: string, code: string): Promise<string[]> {
   return (result?.messages ?? []).map((message) => message.ruleId ?? 'parse-fout').filter((id) => id === 'complexity');
 }
 
-/** Een functie met precies `n` als cyclomatische complexiteit: één pad plus `n - 1` losse `if`'s. */
+/** A function with exactly `n` as cyclomatic complexity: one path plus `n - 1` separate `if`s. */
 function functieMet(n: number): string {
   const takken = Array.from({ length: n - 1 }, (_, i) => `  if (a === ${String(i)}) b += ${String(i)};`).join('\n');
   return `export function f(a: number): number {\n  let b = 0;\n${takken}\n  return b;\n}\n`;

@@ -6,10 +6,10 @@ import { expect, test } from 'vitest';
 import { afgeleid } from '../../rails/hooks/lib/padtabel.mjs';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 
-// ADR 0045 punt 8 en 9 (contract B4): de Edit-regels in `permissions.ask` van .claude/settings.json zijn precies `altijdVragen`
-// (ontbreekt die: precies `voorReview`, zoals voorheen), `altijdVragen` valt binnen `voorReview`, en `onderhoud` heeft precies de
-// vorm `{ "repository": "<owner>/<repo>" }`. De sleutels van de meldingen liggen niet vast; de tests zoeken op het pad en op de
-// naam van de sleutel (`altijdVragen`, `onderhoud`) in sleutel of tekst van de melding.
+// ADR 0045 point 8 and 9 (contract B4): the Edit rules in `permissions.ask` of .claude/settings.json are exactly
+// `altijdVragen` (if that is missing: exactly `voorReview`, as before), `altijdVragen` falls within `voorReview`, and
+// `onderhoud` has exactly the shape `{ "repository": "<owner>/<repo>" }`. The keys of the reports are not fixed; the
+// tests search for the path and for the name of the key (`altijdVragen`, `onderhoud`) in the key or text of the report.
 
 interface Opzet {
   gates: string[];
@@ -89,8 +89,9 @@ test('B4: met altijdVragen is een altijdVragen-pad zonder Edit-regel in ask een 
   expect(noemt(await meldingen(root), /scripts\/\*\*/, /altijdVragen/)).not.toStrictEqual([]);
 });
 
-// GEWIJZIGD (spec padtabel, Werking 6, OV-1 ii): de regel altijdVragen ⊆ voorReview vervalt; in de padtabel is elk
-// altijdVragen-pad per definitie voorReview (ADR 0079). Een altijdVragen-pad buiten voorReview geeft geen melding meer.
+// CHANGED (spec padtabel, How it works 6, OV-1 ii): the rule altijdVragen ⊆ voorReview is dropped; in the path table
+// every altijdVragen path is voorReview by definition (ADR 0079). An altijdVragen path outside voorReview gives no
+// report any more.
 test('B4: altijdVragen buiten voorReview: geen melding meer (padtabel)', async () => {
   const root = repo({
     gates: GATES,
@@ -172,9 +173,10 @@ test.each([
   expect(noemt(await meldingen(root), /onderhoud/i)).not.toStrictEqual([]);
 });
 
-// ---------- de echte repo ----------
+// ---------- the real repo ----------
 
-// GEWIJZIGD (spec app-padtabel, vloer; R-TEST-02): `.claude/gates.app.json` is altijdVragen en heeft dus een Edit-regel in `ask`.
+// CHANGED (spec app-padtabel, floor; R-TEST-02): `.claude/gates.app.json` is altijdVragen and so has an Edit rule in
+// `ask`.
 const ECHTE_ALTIJD_VRAGEN = [
   '.github/**',
   '.claude/hooks/**',
@@ -197,7 +199,7 @@ test('B4: onderhoud hoort bij de template, niet bij een hernoemde app', () => {
   expect(lees('.claude/gates.json')['onderhoud']).toStrictEqual(expected);
 });
 
-// De echte lijsten zijn afgeleid uit de padtabel (ADR 0079); de verwachte lijsten zijn ongewijzigd.
+// The real lists are derived from the path table (ADR 0079); the expected lists are unchanged.
 const ECHT = afgeleid(lees('.claude/gates.json'));
 
 test('B4: de echte .claude/gates.json: altijdVragen is precies de lijst uit ADR 0045 punt 9', () => {
@@ -212,7 +214,7 @@ test('B4: de echte altijdVragen valt binnen de echte voorReview', () => {
   const voorReview = ECHT.voorReview;
   const altijdVragen = ECHT.altijdVragen;
   const globs = Array.isArray(voorReview) ? voorReview.map(String) : [];
-  // Gedekt: gelijk aan een voorReview-glob, of onder een `<map>/**`-glob (`.claude/hooks/**` valt onder `.claude/**`).
+  // Covered: equal to a voorReview glob, or under a `<map>/**` glob (`.claude/hooks/**` falls under `.claude/**`).
   const gedekt = (pad: string) =>
     globs.some((glob) => glob === pad || (glob.endsWith('/**') && pad.startsWith(glob.slice(0, -2))));
 
@@ -230,7 +232,7 @@ test('B4: de echte repo: de Edit-regels in permissions.ask zijn precies altijdVr
 
   expect([...edits].sort()).toStrictEqual([...ECHTE_ALTIJD_VRAGEN].sort());
   expect(spiegel(lijst)).toStrictEqual([]);
-  // Budgetsleutels (AC-9, compacte-kennisbasis-rails) bevatten bestandsnamen en vallen buiten deze zoekregel.
+  // Budget keys (AC-9, compacte-kennisbasis-rails) contain file names and fall outside this search rule.
   expect(
     noemt(
       lijst.filter(({ key }) => !/:(?:budget|regels):/.test(key)),

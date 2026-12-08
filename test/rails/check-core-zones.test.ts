@@ -5,10 +5,11 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { coreFouten } from '../../scripts/kit/check-core.mjs';
 
-// templateregime/AC-8 (docs/specs/templateregime.md, ADR 0089): check-core bewaakt `src/core` en `docs/template` elk als zone. Een
-// app-PR die `docs/template/` buiten een vertrouwde template-merge wijzigt, faalt met de zone in de melding. Ingang blijft
-// `coreFouten(root, refs)`. De gevallen voor `src/core` staan in check-core.test.ts; hier dezelfde gevallen voor `docs/template`
-// en de combinatie van beide zones. Opzet als check-core.test.ts: `tmpl` speelt template/main, `main` de main van de app, `werk` de PR.
+// templateregime/AC-8 (docs/specs/templateregime.md, ADR 0089): check-core guards `src/core` and `docs/template` each
+// as a zone. An app PR that changes `docs/template/` outside a trusted template merge fails with the zone in the
+// message. The entry point stays `coreFouten(root, refs)`. The cases for `src/core` are in check-core.test.ts; here the
+// same cases for `docs/template` and the combination of both zones. Set up like check-core.test.ts: `tmpl` plays
+// template/main, `main` the main of the app, `werk` the PR.
 const REFS = { base: 'main', head: 'werk', template: 'tmpl' };
 const CORE = 'src/core';
 const DOCS = 'docs/template';
@@ -44,7 +45,7 @@ function repo(): string {
   return root;
 }
 
-// De template schuift door met een wijziging in docs/template (en optioneel ook in src/core).
+// The template moves on with a change in docs/template (and optionally also in src/core).
 function templateUpdate(root: string, metCore = false): void {
   git(root, 'switch', '-q', 'tmpl');
   schrijf(root, DOCS_BESTAND, '# Voorbeeld, bijgewerkt\n');

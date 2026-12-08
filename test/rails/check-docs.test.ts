@@ -5,7 +5,7 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 
-// check-docs (framework §10): per soort fout een fixture die faalt, plus een schone repo die groen is.
+// check-docs (framework §10): per kind of error a fixture that fails, plus a clean repo that is green.
 const SETTINGS = JSON.stringify({
   permissions: { deny: ['Edit(!.env.example)'], ask: ['Edit(AGENTS.md)', 'Edit(src/core/**)'] },
 });
@@ -69,7 +69,8 @@ test('een ADR- of specstatus buiten de woordenlijst, en een goedgekeurde spec zo
   ]);
 });
 
-// ADR 0046 punt 28: de spiegel is nu `ask` (Edit-regels) = `voorReview` in .claude/gates.json; CODEOWNERS = gates + jsonGates.
+// ADR 0046 point 28: the mirror is now `ask` (Edit rules) = `voorReview` in .claude/gates.json; CODEOWNERS = gates +
+// jsonGates.
 test('`ask` en `voorReview` lopen uit elkaar (tests en specs staan niet in `ask`)', async () => {
   const root = repo({
     '.claude/gates.json': JSON.stringify({
@@ -84,8 +85,10 @@ test('`ask` en `voorReview` lopen uit elkaar (tests en specs staan niet in `ask`
     }),
   });
 
-  // GEWIJZIGD (spec template-repo, AC-2): de fixture krijgt `template`, want check-docs eist die sleutel (anders `docs:gates:template`).
-  // GEWIJZIGD (spec padtabel AC-11, OV-1 ii): de fixture staat in de oude vorm; check-docs meldt die erbij (ADR 0079 punt 6).
+  // CHANGED (spec template-repo, AC-2): the fixture gets `template`, because check-docs demands that key (otherwise
+  // `docs:gates:template`).
+  // CHANGED (spec padtabel AC-11, OV-1 ii): the fixture is in the old shape; check-docs reports it as well (ADR 0079
+  // point 6).
   expect(await keys(root)).toStrictEqual([
     'docs:spiegel:ask:scripts/**',
     'docs:spiegel:voorreview:src/core/**',

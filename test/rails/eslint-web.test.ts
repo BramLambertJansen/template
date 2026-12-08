@@ -2,8 +2,8 @@ import { ESLint } from 'eslint';
 import tseslint from 'typescript-eslint';
 import { expect, test } from 'vitest';
 
-// Rails voor data en formulieren in de web-zone (framework §5, §6): elke regel faalt op de overtreding en op bekende
-// omzeilingen, en zwijgt waar het mag.
+// Rails for data and forms in the web zone (framework §5, §6): every rule fails on the violation and on known
+// workarounds, and stays silent where it is allowed.
 const eslint = new ESLint({ cwd: process.cwd(), overrideConfig: [tseslint.configs.disableTypeChecked] });
 
 async function railsIn(filePath: string, code: string): Promise<string[]> {

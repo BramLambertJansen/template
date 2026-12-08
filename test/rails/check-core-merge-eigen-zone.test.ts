@@ -5,9 +5,9 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { coreFouten } from '../../scripts/kit/check-core.mjs';
 
-// check-core: een template-merge waarin de app voor een zone haar EIGEN versie houdt (de zone blijft gelijk aan de
-// eerste ouder en wijkt af van de template) is rood. Elk scenario draait voor beide zones.
-// De branch `tmpl` speelt template/main, `main` de main van de app en `werk` de PR-branch.
+// check-core: a template merge in which the app keeps its OWN version of a zone (the zone stays equal to the first
+// parent and differs from the template) is red. Each scenario runs for both zones.
+// The branch `tmpl` plays template/main, `main` the main of the app and `werk` the PR branch.
 const REFS = { base: 'main', head: 'werk', template: 'tmpl' };
 const ZONES = [
   ['src/core', 'src/core/a.ts', 'core'],
@@ -48,14 +48,14 @@ function repo(): string {
   return root;
 }
 
-// De template schuift door met een wijziging in het zonebestand.
+// The template moves on with a change in the zone file.
 function templateUpdate(root: string, bestand: string): void {
   git(root, 'switch', '-q', 'tmpl');
   schrijf(root, bestand, 'template: versie 2\n');
   commit(root, 'template: zone-update');
 }
 
-// De app houdt in de merge haar eigen zone: `-s ours` neemt de hele tree van de eerste ouder.
+// In the merge the app keeps its own zone: `-s ours` takes the whole tree of the first parent.
 function mergeEigenZone(root: string): void {
   git(root, 'merge', '-q', '--no-edit', '--no-ff', '-s', 'ours', 'tmpl');
 }
@@ -64,7 +64,7 @@ test.each(ZONES)(
   '(a) %s: de app had al een afwijking en houdt die in een template-merge: check-core meldt een fout',
   (zone, bestand, naam) => {
     const root = repo();
-    // Voor de merge staat de afwijking al op main (bijvoorbeeld een eerdere, eigenaar-gemergede wijziging).
+    // Before the merge the deviation is already on main (for example an earlier change merged by the owner).
     schrijf(root, bestand, 'app: eigen versie\n');
     commit(root, 'eigen afwijking op main');
     git(root, 'switch', '-q', '-c', 'werk');

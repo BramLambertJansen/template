@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest';
 import { pgTapBronnen, policiesZonderTest } from '../../scripts/kit/check-policies.mjs';
 
-// check-policies: een policy telt pas als een pgTAP-assert met haar naam begint; een naam alleen in commentaar telt niet.
+// check-policies: a policy only counts once a pgTAP assert starts with its name; a name only in a comment does not
+// count.
 test('een policy zonder assert op naam faalt; met assert niet', () => {
   const sources = [
     "-- user_roles_select_own wordt hieronder getest\nselect ok(true, 'user_roles_select_own: ziet alleen eigen rol');",

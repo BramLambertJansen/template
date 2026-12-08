@@ -8,13 +8,13 @@ import { padNiveau } from '../../rails/hooks/lib/padtabel.mjs';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { eersteGoedkeurder } from '../../scripts/kit/codeowners.mjs';
 
-// templateregime/AC-3 (docs/specs/templateregime.md, ADR 0089 punt 2): `.github/CODEOWNERS` wordt afgeleid uit de padtabel in
-// `.claude/gates.json`: eerst `* @<eigenaar>`, dan elke glob met besluit `agent` zonder eigenaar, dan elke glob met een ander
-// besluit met de eigenaar; GitHub laat het laatste passende patroon winnen.
+// templateregime/AC-3 (docs/specs/templateregime.md, ADR 0089 point 2): `.github/CODEOWNERS` is derived from the path
+// table in `.claude/gates.json`: first `* @<eigenaar>`, then every glob with decision `agent` without an owner, then
+// every glob with another decision with the owner; GitHub lets the last matching pattern win.
 //
-// Aangenomen ingang (scripts/kit/codeowners.mjs bestaat nog niet; dynamisch geladen, zodat dit bestand zelf laadt):
-//   codeownersTekst(gatesJson: object, eigenaar: string): string   gatesJson = de GEPARSEDE gates.json, eigenaar = handle zonder `@`
-//   eigenaarVan(codeownersTekst: string, pad: string): string | null   de eigenaar (met of zonder `@`) of null
+// Assumed entry point (scripts/kit/codeowners.mjs does not exist yet; loaded dynamically, so this file itself loads):
+//   codeownersTekst(gatesJson: object, eigenaar: string): string   gatesJson = the PARSED gates.json, eigenaar = handle without `@`
+//   eigenaarVan(codeownersTekst: string, pad: string): string | null   the owner (with or without `@`) or null
 const ROOT = path.join(import.meta.dirname, '../..');
 const MODULE = path.join(ROOT, 'scripts/kit/codeowners.mjs');
 
@@ -23,7 +23,7 @@ type Codeowners = {
   eigenaarVan: (tekst: string, pad: string) => string | null;
 };
 
-// Een ontbrekende of onleesbare module is `null`; elke test laat dat een assertiefout worden.
+// A missing or unreadable module is `null`; every test turns that into an assertion error.
 async function laad(): Promise<Codeowners | null> {
   try {
     const module: unknown = await import(pathToFileURL(MODULE).href);
@@ -50,13 +50,13 @@ async function vereis(): Promise<Codeowners> {
   return gevonden;
 }
 
-// De handle met of zonder `@` telt hetzelfde.
+// The handle with or without `@` counts the same.
 const schoon = (eigenaar: string | null): string | null => (eigenaar === null ? null : eigenaar.replace(/^@/, ''));
 
 const gatesTekst = readFileSync(path.join(ROOT, '.claude/gates.json'), 'utf8');
 const echteGates: unknown = JSON.parse(gatesTekst);
-// GEWIJZIGD (templateregime, ADR 0089 punt 3): de eigenaar is de eerste handle uit `goedkeurders` van de echte gates.json,
-// geen constante: `app:init --owner` zet die lijst in een app op de handle van de app.
+// CHANGED (templateregime, ADR 0089 point 3): the owner is the first handle from `goedkeurders` of the real gates.json,
+// not a constant: `app:init --owner` sets that list in an app to the handle of the app.
 const EIGENAAR = eersteGoedkeurder(echteGates) ?? '';
 
 function getrackt(): string[] {
@@ -65,7 +65,7 @@ function getrackt(): string[] {
     .filter(Boolean);
 }
 
-// Wat de padtabel zegt: besluit `agent` is geen eigenaar, al het andere wel.
+// What the path table says: decision `agent` is not an owner, everything else is.
 function verwachteEigenaar(pad: string): string | null {
   return padNiveau(pad, echteGates).besluit === 'agent' ? null : EIGENAAR;
 }
@@ -100,7 +100,7 @@ describe('templateregime/AC-3 de echte CODEOWNERS volgt de padtabel', () => {
       beschermd.map((pad) => [pad, EIGENAAR]),
     );
     expect(vrij.map((pad) => [pad, schoon(eigenaarVan(tekst, pad))])).toStrictEqual(vrij.map((pad) => [pad, null]));
-    // Dezelfde paden volgens de padtabel zelf: de rijen van AC-3 staan erin.
+    // The same paths according to the path table itself: the rows of AC-3 are in it.
     expect(beschermd.map((pad) => padNiveau(pad, echteGates).besluit)).not.toContain('agent');
     expect(vrij.map((pad) => padNiveau(pad, echteGates).besluit)).toStrictEqual(['agent', 'agent', 'agent']);
   });
@@ -152,7 +152,7 @@ describe('templateregime/AC-3 codeownersTekst', () => {
     },
   };
 
-  // De regels zonder commentaar en lege regels, als [patroon, ...eigenaars] (spaties en uitlijning doen er niet toe).
+  // The lines without comments and blank lines, as [patroon, ...eigenaars] (spaces and alignment do not matter).
   const regels = (tekst: string): string[][] =>
     tekst
       .split('\n')
@@ -291,7 +291,7 @@ describe('templateregime/AC-3 eigenaarVan rekent met de matchregels van CODEOWNE
 });
 
 describe('templateregime/AC-3 check-docs eist dat CODEOWNERS gelijk is aan de afleiding', () => {
-  // Een git-repo met de echte gates.json en settings.json, en de opgegeven CODEOWNERS.
+  // A git repo with the real gates.json and settings.json, and the given CODEOWNERS.
   function repo(codeowners: string): string {
     const root = mkdtempSync(path.join(tmpdir(), 'check-docs-codeowners-'));
     const files: Record<string, string> = {
@@ -336,9 +336,9 @@ describe('templateregime/AC-3 check-docs eist dat CODEOWNERS gelijk is aan de af
   });
 });
 
-// Nieuw (templateregime/AC-3, ADR 0089 punt 3): een ontbrekend .github/CODEOWNERS is zelf een afwijking van de afleiding.
-// Aangenomen: de sleutel is `docs:spiegel:codeowners` (of begint ermee); het bestand weglaten geeft die melding, het
-// gegenereerde bestand niet. Nu slaat check-docs de spiegel over als CODEOWNERS niet in de repo staat.
+// New (templateregime/AC-3, ADR 0089 point 3): a missing .github/CODEOWNERS is itself a deviation from the derivation.
+// Assumed: the key is `docs:spiegel:codeowners` (or starts with it); leaving out the file gives that report, the
+// generated file does not. Now check-docs skips the mirror when CODEOWNERS is not in the repo.
 describe('templateregime/AC-3 check-docs meldt een ontbrekende CODEOWNERS', () => {
   function repoMet(codeowners: string | null): string {
     const root = mkdtempSync(path.join(tmpdir(), 'check-docs-codeowners-weg-'));
@@ -373,9 +373,9 @@ describe('templateregime/AC-3 check-docs meldt een ontbrekende CODEOWNERS', () =
   });
 });
 
-// Nieuw (templateregime/AC-3, ADR 0089 punt 3): GitHub leest sommige globs anders dan de padtabel (`**` midden in een
-// segment, `[`/`]`, een spatie, `#` vooraan); codeownersTekst weigert die met een fout die de glob noemt, in plaats van
-// een CODEOWNERS te schrijven die GitHub anders uitlegt.
+// New (templateregime/AC-3, ADR 0089 point 3): GitHub reads some globs differently from the path table (`**` in the
+// middle of a segment, `[`/`]`, a space, a leading `#`); codeownersTekst refuses those with an error that names the
+// glob, instead of writing a CODEOWNERS that GitHub interprets differently.
 describe('templateregime/AC-3 codeownersTekst weigert een glob die GitHub anders leest', () => {
   const rij = { besluit: 'eigenaar' };
 

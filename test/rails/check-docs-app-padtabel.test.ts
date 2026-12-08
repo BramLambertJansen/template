@@ -6,35 +6,35 @@ import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { codeownersTekst } from '../../scripts/kit/codeowners.mjs';
 import { NIEUW_ALTIJD_VRAGEN, nieuw, nieuwePaden, object, repo } from './padtabel-kit';
 
-// check-docs op het app-bestand (spec app-padtabel, Design "check-docs, new rules"): sleutel `docs:gates-app:<…>`, tekst
-// na `.claude/gates.app.json: `. Alleen een getrackt app-bestand telt; de spiegels (CODEOWNERS en de Edit-ask) en het
-// schrijfrecht draaien op het samengevoegde object.
+// check-docs on the app file (spec app-padtabel, Design "check-docs, new rules"): key `docs:gates-app:<…>`, text
+// after `.claude/gates.app.json: `. Only a tracked app file counts; the mirrors (CODEOWNERS and the Edit ask) and the
+// write access run on the merged object.
 const APP = '.claude/gates.app.json';
 const MELDING = `${APP}: `;
 const PADEN = '.claude/gates.json: paden.';
 
 interface Opzet {
-  /** de gates.json van de repo (standaard `nieuw()`) */
+  /** the gates.json of the repo (default `nieuw()`) */
   gates?: Record<string, unknown>;
-  /** de tekst van het app-bestand; ontbreekt: er is geen app-bestand */
+  /** the text of the app file; missing: there is no app file */
   app?: string | object;
-  /** getrackt in git (standaard) of alleen in de werkmap */
+  /** tracked in git (default) or only in the worktree */
   getrackt?: boolean;
-  /** CODEOWNERS bevat de app-rijen (standaard) of is gegenereerd uit de gates.json alleen */
+  /** CODEOWNERS contains the app rows (default) or is generated from the gates.json alone */
   codeownersMetApp?: boolean;
   ask?: string[];
 }
 
 const tekstVan = (app: string | object): string => (typeof app === 'string' ? app : JSON.stringify(app, null, 2));
 
-/** De gates.json met de rijen van het app-bestand erbij, als de CODEOWNERS-afleiding voor een gezond app-bestand ze ziet. */
+/** The gates.json with the rows of the app file added, as the CODEOWNERS derivation sees them for a sound app file. */
 function metAppRijen(gates: Record<string, unknown>, app: string | object): Record<string, unknown> {
   const parsed: unknown = JSON.parse(tekstVan(app));
   const rijen = typeof parsed === 'object' && parsed !== null && 'paden' in parsed ? object(parsed.paden) : {};
   return { ...gates, paden: { ...object(gates['paden']), ...rijen } };
 }
 
-/** De CODEOWNERS voor gates plus app-rijen, of null als die niet af te leiden is (een ongeldig bestand of een glob die GitHub anders leest). */
+/** CODEOWNERS for gates plus app rows, or null if not derivable (an invalid file or a glob GitHub reads otherwise). */
 function codeownersVoor(gates: Record<string, unknown>, app: string | object): string | null {
   try {
     return codeownersTekst(metAppRijen(gates, app), 'eigenaar');
@@ -43,7 +43,7 @@ function codeownersVoor(gates: Record<string, unknown>, app: string | object): s
   }
 }
 
-/** Een tijdelijke git-repo voor `docsViolations` met (optioneel) een app-bestand. */
+/** A temporary git repo for `docsViolations` with (optionally) an app file. */
 function appRepo({ gates = nieuw(), app, getrackt = true, codeownersMetApp = true, ask }: Opzet = {}): string {
   const root = repo({ gatesTekst: JSON.stringify(gates), ...(ask === undefined ? {} : { ask }) });
   if (app === undefined) return root;

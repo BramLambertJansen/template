@@ -5,8 +5,8 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 
-// Spec agent-recepten (leerpunt #893): een commando dat een agentinstructie of de receptenkaart voorschrijft, komt door het
-// rolhek en door permissions.deny. Bewijstest van #893: alleen check-docs.mjs wordt geïmporteerd, dat ook op de basis bestaat.
+// Spec agent-recepten (lesson #893): a command that an agent instruction or the recipe card prescribes passes the role
+// gate and permissions.deny. Evidence test of #893: only check-docs.mjs is imported, which also exists at the base.
 const REPO = path.resolve(import.meta.dirname, '../..');
 const GATES = readFileSync(path.join(REPO, '.claude/gates.json'), 'utf8');
 const SETTINGS = readFileSync(path.join(REPO, '.claude/settings.json'), 'utf8');
@@ -46,7 +46,7 @@ const kaart = (cloud: string): string =>
 describe('agent-recepten: de template zelf', () => {
   test('agent-recepten/AC-1: geen melding op de eigen bestanden, en de kaart heeft de kerntaken', async () => {
     expect((await docsViolations(REPO)).filter((v) => v.key.startsWith('docs:recept-rolhek'))).toStrictEqual([]);
-    // Eerst een assertie op de kaart: op de basis (leerpunt-bewijs) faalt de test zo rood, niet op een leesfout.
+    // First an assertion on the card: at the base (lesson evidence) the test thus fails red, not on a read error.
     expect(existsSync(path.join(REPO, 'docs/operations/recepten.md'))).toBe(true);
     const { receptRijen } = await import('../../scripts/kit/recepten.mjs');
     const taken = receptRijen(readFileSync(path.join(REPO, 'docs/operations/recepten.md'), 'utf8')).map(

@@ -5,10 +5,11 @@ import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { HEK, sluitHek } from '../../scripts/kit/markdown.mjs';
 
-// Spec cloud-netwerkvorm/AC-17 (vervolg op de review van #890, B-3): een corpustoets op de codeblokken in `docs/**` en
-// `.claude/skills/**`. Een codeblokregel die als commando leest (zoals in spec agent-recepten: begint met `git `, `gh `,
-// `pnpm ` of `node `; geen `*`, `…` of `...`; geen afgebroken regel met `\`; `<…>` wordt `1`) komt door het rolhek voor de
-// hoofdsessie. Een blok voor de terminal van de eigenaar staat direct onder de regel `<!-- terminal: eigenaar -->`.
+// Spec cloud-netwerkvorm/AC-17 (follow-up to the review of #890, B-3): a corpus test on the code blocks in `docs/**`
+// and `.claude/skills/**`. A code block line that reads as a command (as in spec agent-recepten: starts with `git `,
+// `gh `, `pnpm ` or `node `; no `*`, `…` or `...`; no line broken with `\`; `<…>` becomes `1`) passes the role
+// gate for the main session. A block for the owner's terminal sits directly below the line
+// `<!-- terminal: eigenaar -->`.
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const MARKERING = '<!-- terminal: eigenaar -->';
@@ -29,7 +30,8 @@ function netwerkvormen(): string[] {
 const ctx = {
   root: '/repo',
   cwd: '/repo',
-  // In een app ook `.claude/gates.app.json`, zoals het echte rolhek (spec agent-recepten, "3. The check: `docs:recept-rolhek`" point 5).
+  // In an app also `.claude/gates.app.json`, like the real role gate (spec agent-recepten,
+  // "3. The check: `docs:recept-rolhek`" point 5).
   config: loadConfig(
     readFileSync(path.join(ROOT, '.claude/gates.json'), 'utf8'),
     existsSync(path.join(ROOT, '.claude/gates.app.json'))
@@ -51,7 +53,7 @@ interface Regel {
   readonly commando: string;
 }
 
-/** De commandoregels uit codeblokken, behalve uit een blok direct onder de markering. */
+/** The command lines from code blocks, except from a block directly below the marker. */
 function blokCommandos(tekst: string): Regel[] {
   const gevonden: Regel[] = [];
   let open: string | null = null;
@@ -76,7 +78,7 @@ function blokCommandos(tekst: string): Regel[] {
   return gevonden;
 }
 
-/** De weigeringen van het rolhek, als `<bestand>:<regel>: <commando> → <reden>`. */
+/** The refusals of the role gate, as `<bestand>:<regel>: <commando> → <reden>`. */
 function meldingen(bestand: string, tekst: string): string[] {
   return blokCommandos(tekst).flatMap(({ regel, commando }) => {
     const ingevuld = commando.replace(/<[^>]+>/g, '1');

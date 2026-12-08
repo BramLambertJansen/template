@@ -5,11 +5,14 @@ import path from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { acItems, acToetsUitGit, geldigeToets } from '../../scripts/kit/ac-toets.mjs';
 
-// Spec ac-toets (docs/template/specs/ac-toets.md), tests vóór de bouw. Verwachte exports van scripts/kit/ac-toets.mjs:
-// - acItems(tekst, eigen): { id, regel, tekst }[] — de AC-items van de eigen namespace, tekst genormaliseerd.
-// - geldigeToets(tekst): boolean — minstens één `Toets:` met een testpad tussen backticks.
-// - acToetsUitGit(root): Violation[] — strikt kanaal; sleutel `docs:ac-toets:<bestand>:<regel>:<AC-n>`.
-// GEWIJZIGD (gate-basis/AC-5): `inCi` en `acToetsMeldingen` vervallen; zonder basis is de uitslag altijd rood (lokaal en in CI); de WP13-aanroepen `acToetsUitGit(dir, false)` zijn `acToetsUitGit(dir)`, de AC-7-verwachtingen (met een basis) zijn ongewijzigd.
+// Spec ac-toets (docs/template/specs/ac-toets.md), tests before the build. Expected exports of
+// scripts/kit/ac-toets.mjs:
+// - acItems(tekst, eigen): { id, regel, tekst }[] — the AC items of the own namespace, text normalized.
+// - geldigeToets(tekst): boolean — at least one `Toets:` with a test path in backticks.
+// - acToetsUitGit(root): Violation[] — strict channel; key `docs:ac-toets:<bestand>:<regel>:<AC-n>`.
+// CHANGED (gate-basis/AC-5): `inCi` and `acToetsMeldingen` are withdrawn; without a base the result is always red
+// (locally and in CI); the WP13 calls `acToetsUitGit(dir, false)` are `acToetsUitGit(dir)`, the AC-7 expectations (with
+// a base) are unchanged.
 const root = path.resolve(import.meta.dirname, '../..');
 const dirs: string[] = [];
 afterEach(() => {
@@ -36,7 +39,7 @@ function spec(acs: string, status = 'voorstel'): string {
   return `---\nstatus: ${status}\nnamespace: x\n---\n\n# X\n\n## Acceptatiecriteria\n\n${acs}\n\n## Testplan\n`;
 }
 
-/** Een repo met `basis` gecommit als origin/main en daarna `head` in de werkmap (getrackt, niet gecommit). */
+/** A repo with `basis` committed as origin/main and then `head` in the worktree (tracked, not committed). */
 function repo(basis: Record<string, string>, head: Record<string, string> = {}): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'ac-toets-'));
   dirs.push(dir);
@@ -160,8 +163,9 @@ describe('ac-toets: tegen de merge-base', { timeout: 60_000 }, () => {
     expect(sleutels(dir)).toEqual([`docs:ac-toets:${SPEC}:10:AC-1`]);
   });
 
-  // GEWIJZIGD (gate-basis/AC-5): zonder basis is ac-toets rood, lokaal en in CI, met de sleutel docs:ac-toets:geen-basis en
-  // de tekst uit gate-basis (Hergebruik en UX) achter `ac-toets: `; er is geen "let op"-melding en geen inCi-argument meer.
+  // CHANGED (gate-basis/AC-5): without a base ac-toets is red, locally and in CI, with the key docs:ac-toets:geen-basis
+  // and the text from gate-basis (Reuse and UX) after `ac-toets: `; there is no "let op" message and no inCi argument
+  // any more.
   test('ac-toets/AC-5: zonder basis is ac-toets rood, lokaal en in CI, en met een leesbare basis niet', () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'ac-toets-'));
     dirs.push(dir);
@@ -208,8 +212,8 @@ describe('ac-toets: in de ratchet', { timeout: 60_000 }, () => {
   });
 });
 
-// AC-7 en AC-8: de `Toets:`-paden van een gebouwd AC (een testbestand noemt `x/AC-n`) die nieuw, gewijzigd of net gebouwd is.
-// Sleutels: `docs:ac-toets:<bestand>:<AC-n>:nieuw|bestaat-niet|noemt-niet:<pad>`.
+// AC-7 and AC-8: the `Toets:` paths of a built AC (a test file names `x/AC-n`) that is new, changed or just built.
+// Keys: `docs:ac-toets:<bestand>:<AC-n>:nieuw|bestaat-niet|noemt-niet:<pad>`.
 const T_X = 'test/rails/x.test.ts';
 const T_Y = 'test/rails/y.test.ts';
 const T_WEG = 'test/rails/weg.test.ts';
@@ -217,7 +221,7 @@ const noemt = (...ids: string[]) => ids.map((id) => `test('${id}: doet iets', ()
 const item = (ac: string, toets: string) => `- **x/AC-${ac}** — Doet iets. ${toets}`;
 const ACTOETS = /:(?:nieuw|bestaat-niet|noemt-niet):/;
 
-/** De AC-1-sleutels: alles behalve de toetspad-sleutels van AC-7. */
+/** The AC-1 keys: everything except the test-path keys of AC-7. */
 function zonderPaden(dir: string): string[] {
   return sleutels(dir).filter((key) => !ACTOETS.test(key));
 }
@@ -229,7 +233,7 @@ function paden(dir: string): string[] {
 }
 
 describe('ac-toets: de toetspaden van een gebouwd AC', { timeout: 60_000 }, () => {
-  /** Een nieuw item `AC-1` met `toets` in een repo waar `testbestanden` in de werkmap staan en x/AC-1 gebouwd is. */
+  /** A new item `AC-1` with `toets` in a repo where `testbestanden` are in the worktree and x/AC-1 is built. */
   function gebouwd(toets: string, testbestanden: Record<string, string> = {}, status = 'voorstel'): string {
     return repo({}, { [SPEC]: spec(item('1', toets), status), [T_X]: noemt('x/AC-1'), ...testbestanden });
   }
@@ -307,7 +311,7 @@ describe('ac-toets: de toetspaden van een gebouwd AC', { timeout: 60_000 }, () =
       `Toets: \`${T_Y}\` (vervallen)`,
     ].join(' en ');
     expect(paden(gebouwd(toets, { [T_Y]: noemt('x/AC-2') }))).toEqual([]);
-    // Zonder merkteken blijft hetzelfde pad rood.
+    // Without a marker the same path stays red.
     expect(paden(gebouwd(`Toets: \`${T_X}\` en Toets: \`${T_WEG}\``))).toEqual([
       `docs:ac-toets:${SPEC}:AC-1:bestaat-niet:${T_WEG}`,
     ]);
@@ -367,7 +371,7 @@ describe('ac-toets: AC-8 wanneer AC-7 zwijgt', { timeout: 60_000 }, () => {
     expect(paden(repo(basis, { [SPEC]: metMerkteken }))).toEqual([]);
     const andereRegel = `${spec(item('1', `Toets: \`${T_WEG}\``))}\nExtra zin.\n`;
     expect(paden(repo(basis, { [SPEC]: andereRegel }))).toEqual([]);
-    // Een ander AC in dezelfde spec dat wel nieuw en gebouwd is, wordt wel getoetst; AC-1 blijft stil.
+    // Another AC in the same spec that is new and built is tested; AC-1 stays silent.
     const tweede = spec(`${item('1', `Toets: \`${T_WEG}\``)}\n${item('2', `Toets: \`${T_WEG}\``)}`);
     const dir = repo(basis, { [SPEC]: tweede, [T_Y]: noemt('x/AC-2') });
     expect(paden(dir)).toEqual([`docs:ac-toets:${SPEC}:AC-2:bestaat-niet:${T_WEG}`]);
@@ -421,7 +425,7 @@ describe('ac-toets: AC-7 bij een hernoemde spec', { timeout: 60_000 }, () => {
     const dir = repo({ [OUD]: inhoud(item('1', `Toets: \`${T_X}\``)), [T_X]: noemt('x/AC-1') });
     git(dir, 'mv', OUD, SPEC);
     expect(paden(dir)).toEqual([]);
-    // Ook met een merkteken erbij (gelijk genormaliseerd) blijft het stil.
+    // With a marker added as well (normalized equal) it stays silent.
     schrijf(dir, { [SPEC]: inhoud(item('1', `Toets: \`${T_X}\` (nieuw)`)) });
     git(dir, 'add', '-A');
     expect(paden(dir)).toEqual([]);
