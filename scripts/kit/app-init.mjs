@@ -145,7 +145,7 @@ function appChangelog(sha) {
  * lives only here; check-docs rule 13 compares the file with it.
  */
 export const APP_STUB =
-  '# Deze repo\n\nDit is de template zelf; er is geen app. In een app beschrijft dit bestand de app: `pnpm app:init` schrijft het skelet.\n';
+  '# Template repository\n\nThis repository contains the template. In an app, `pnpm app:init` replaces this file with an outline for describing the app.\n';
 
 /**
  * `docs/app.md` of an app (spec app-agentregels): the skeleton the main session fills after the intake. Facts, no rules;
