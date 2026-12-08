@@ -89,10 +89,12 @@ confirms D1 to D18 with the merge of this spec):
   test call is added, removed or skipped. The main session runs that command before every push: it runs in no hook and
   in no CI job (lesson #1180); after part A a slip is fixed forward in a following `strings` commit (rule 4).
   Exception, template files: `strings` has no check for `.tmpl` or Markdown (rule 1), so the translation of a template
-  (`scripts/kit/templates/*.tmpl` in part J, the Markdown, `.tmpl` and `.yml` templates of parts Y and Z) goes in its own
-  commits with `Invariance: none`, one template file per commit or a named group, and holds no other change. Its proof
-  is the part test (AC-16, AC-31 to AC-34), the golden hashes of K5 and `check:new-resource`; the reviewer reads the
-  base and the head side by side.
+  (`scripts/kit/templates/*.tmpl` in part J, the Markdown templates and `spec.md.tmpl` of parts Y and Z) goes in its own
+  commit with `Invariance: none`, one template per commit or a group named in the PR. That commit holds the template and
+  exactly the pins of that template, and nothing else: its golden hash (K5), the tests that pin its headings (part Y)
+  and the reader tests that read it (part Z). Its proof is the part test (AC-16, AC-31 to AC-34), those pins and
+  `check:new-resource`; the reviewer reads the base and the head side by side. The issue form
+  `.github/ISSUE_TEMPLATE/leerpunt.yml` is a `#` file and goes in a `strings` commit (rule 1).
 - D5 parts and fixtures: one PR per part (table below), one area each. Each part fixes its file list at its own base:
   its fixture `test/scripts/fixtures/english-conversion/strings/<part>.json` holds `part`, `area`, `base` (the
   merge-base SHA), `files` (`git ls-files` of the area at the base, filtered to the files with a Dutch `string` or
@@ -137,7 +139,8 @@ confirms D1 to D18 with the merge of this spec):
   - K5, generator output (`new-resource.mjs`, `app-init.mjs`, `nieuwe-app.mjs`, `template-release.mjs`,
     `codeowners.mjs`): the output switches in the part that owns the generator, with the golden hashes of
     `test/scripts/fixtures/english-conversion/expand/deel-j/golden.json` and, for `codeowners.mjs`, the regenerated
-    `.github/CODEOWNERS`, in the same commit (R-TEST-02 reason in the PR); `check:new-resource` stays green. The UI keys
+    `.github/CODEOWNERS`, in the same commit (R-TEST-02 reason in the PR); when the output comes from a template file,
+    that commit is the template commit of the D4 exception; `check:new-resource` stays green. The UI keys
     `new-resource` writes into `src/web/copy/ui.ts` stay (spec `ui-language` deel B). The spec skeleton
     `scripts/kit/templates/spec.md.tmpl` moves in part Y, not in part J.
   - K6, read by people only (log lines, thrown errors, script output, Better Auth messages, the stop messages of
@@ -495,7 +498,7 @@ Parts Y and Z — templates
 | Number with a decimal comma in a message | Byte-equal; a separator change is its own `none` commit (D11) | n/a |
 | Dutch input of a test about Dutch (detector, bilingual readers) | Kept as `dutch-on-purpose`; new Dutch samples go in a fixture (D14) | n/a |
 | Generator output pinned by a golden hash | Hash updated in the generator's commit with the R-TEST-02 reason (K5) | n/a |
-| Translation of a `.tmpl`, Markdown or `.yml` template | Own `Invariance: none` commits with no other change, proven by the part test, the golden hashes and `check:new-resource` (D4 exception) | n/a |
+| Translation of a `.tmpl` or Markdown template | Own `Invariance: none` commit with the template and exactly its pins (golden hash, heading pins, reader tests), proven by the part test and `check:new-resource` (D4 exception); the `.yml` issue form goes in a `strings` commit | n/a |
 | Toolchain issue open with a Dutch title | Still found: the title reader reads both (K4) | n/a |
 | Label `leerpunt` or issue-form file name | Unchanged until phase 8 | n/a |
 | A slip in a `strings` commit after push | Fixed forward in a following `strings` commit (rule 4) | n/a |
