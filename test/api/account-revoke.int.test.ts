@@ -5,9 +5,9 @@ import { Browser, latestMailTo, tokenFrom, uniqueEmail } from '../auth/harness.t
 import { deliverQueued } from '../jobs/mail-worker-harness.ts';
 import { createAccountTestApp, json, mailCountNow, NEW_PASSWORD } from './account-harness.ts';
 
-// Uitnodiging intrekken (spec accountbeheer-uitbreiding, namespace accounts): accounts/AC-15 en het intrekdeel van
-// accounts/AC-19, de RLS-vangnetten, de auditregel core.account.revoke en de races (a) t/m (d) uit het Testplan, tegen de
-// echte database, Better Auth en Mailpit (`pnpm test:db`). Resetlink (AC-16) valt erbuiten.
+// Revoking an invitation (spec accountbeheer-uitbreiding, namespace accounts): accounts/AC-15 and the revoke part of
+// accounts/AC-19, the RLS safety nets, the audit row core.account.revoke and the races (a) to (d) from the Test plan,
+// against the real database, Better Auth and Mailpit (`pnpm test:db`). Reset link (AC-16) is outside it.
 const t = createAccountTestApp();
 afterAll(async () => {
   await t.close();
@@ -24,8 +24,8 @@ async function mfaAdmin(name = 'Beheerder') {
   return admin;
 }
 
-// Een uitnodiging via de route (rol en outbox-rij zoals in productie); de mail gaat na een ronde van de worker (spec
-// mail-outbox, deel B), met het token uit de mail.
+// An invitation via the route (role and outbox row as in production); the mail goes after a round of the worker (spec
+// mail-outbox, part B), with the token from the mail.
 async function invited(admin: Browser, email = uniqueEmail('intrekken')) {
   const response = await t.call(admin, INVITE, { naam: 'Nog Niet Actief', email, rol: 'user' });
   expect(response.status).toBe(200);
@@ -69,7 +69,7 @@ const auditRow = z.object({
   details: z.record(z.string(), z.unknown()),
 });
 
-// Zoals test/api/accounts-audit.int.test.ts: lezen als app_definer (policy audit_log_definer_select).
+// Like test/api/accounts-audit.int.test.ts: read as app_definer (policy audit_log_definer_select).
 async function auditRowsFor(requestId: string) {
   const client = await t.migrator.connect();
   try {
@@ -125,7 +125,7 @@ describe('DELETE /api/accounts/:id/invitation: rechten en invoer (spec accounts/
   });
 
   test.each([
-    // DELETE negeert de body (create-app.ts), dus het extra veld gaat als query mee; .strict() weigert het.
+    // DELETE ignores the body (create-app.ts), so the extra field goes along as a query; .strict() refuses it.
     ['extra veld in de query', `${REVOKE('iets')}?rol=admin`],
     ['een id van meer dan 200 tekens', REVOKE('x'.repeat(201))],
   ])('accounts/AC-15: %s: 400 VALIDATION, vóór de handler', async (_case, request) => {

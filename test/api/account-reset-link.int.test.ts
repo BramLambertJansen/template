@@ -14,17 +14,17 @@ import {
   PASSWORD,
 } from './account-harness.ts';
 
-// Resetlink sturen (spec accountbeheer-uitbreiding, namespace accounts): accounts/AC-16 en het resetlinkdeel van
-// accounts/AC-19, de statusmapping, de TTL, de race van twee aanvragen, de sessie- en TOTP-regels na de reset en de
-// auditregel core.account.reset_link, tegen de echte database, Better Auth en Mailpit (`pnpm test:db`).
+// Sending a reset link (spec accountbeheer-uitbreiding, namespace accounts): accounts/AC-16 and the reset-link part of
+// accounts/AC-19, the status mapping, the TTL, the race of two requests, the session and TOTP rules after the reset
+// and the audit row core.account.reset_link, against the real database, Better Auth and Mailpit (`pnpm test:db`).
 const t = createAccountTestApp();
 afterAll(async () => {
   await Promise.all([closeMailWorkerHarness(), t.close()]);
 });
 
-// De resetmail gaat niet meer synchroon na de commit uit: de route zet een core.password_reset-rij in de outbox
-// (app.enqueue_mail) en de worker maakt de link en verstuurt de mail (spec mail-outbox, deel D). Wie een mail verwacht,
-// draait eerst een ronde van core.mail (zelfde patroon als test/api/mail-outbox-reset.int.test.ts).
+// The reset mail no longer goes out synchronously after the commit: the route puts a core.password_reset row in the
+// outbox (app.enqueue_mail) and the worker makes the link and sends the mail (spec mail-outbox, part D). Whoever
+// expects a mail first runs a round of core.mail (same pattern as test/api/mail-outbox-reset.int.test.ts).
 const deliver = (userId: string) => deliverQueued(t.auth, userId);
 
 const RESET = (id: string) => `POST /api/accounts/${id}/reset-link`;
@@ -33,7 +33,7 @@ const BLOCK = (id: string) => `POST /api/accounts/${id}/block`;
 const DEACTIVATE = (id: string) => `POST /api/accounts/${id}/deactivate`;
 const RESET_SUBJECT = `Nieuw wachtwoord instellen voor ${new URL(APP_ORIGIN).hostname}`;
 
-// De TTL staat pas na de bouw in limits.ts; tot dan faalt de eerste assertie hier, niet een import.
+// The TTL is in limits.ts only after the build; until then the first assertion here fails, not an import.
 function resetTtl(): number {
   const value: unknown = Reflect.get(limits, 'RESET_LINK_TTL_SECONDS');
   expect(value).toBe(3600);
@@ -46,14 +46,14 @@ async function mfaAdmin(name = 'Beheerder') {
   return admin;
 }
 
-// De resetmail heeft de link `/uitnodiging?token=…&soort=reset`; tokenFrom uit de harness zou `&soort=reset` meenemen.
+// The reset mail has the link `/uitnodiging?token=…&soort=reset`; the harness's tokenFrom would include `&soort=reset`.
 function resetTokenFrom(text: string): string {
   const match = /\/uitnodiging\?token=([^&\s]+)&soort=reset/.exec(text);
   if (match?.[1] === undefined) throw new Error('geen resetlink (soort=reset) in de mail');
   return decodeURIComponent(match[1]);
 }
 
-// Wacht tot er `count` resetmails aan het adres zijn en geeft ze (nieuwste eerst).
+// Waits until there are `count` reset mails to the address and returns them (newest first).
 async function resetMails(email: string, count = 1) {
   await expect.poll(() => mailCountNow(email, RESET_SUBJECT), { timeout: 10_000 }).toBeGreaterThanOrEqual(count);
   return (await mailsTo(email)).filter((mail) => mail.subject === RESET_SUBJECT);
@@ -73,7 +73,7 @@ async function tokenRows(token: string): Promise<number> {
   return rows.length;
 }
 
-// Is de tokenrij uiterlijk nu + TTL verlopen (databasetijd)?
+// Does the token row expire at the latest at now + TTL (database time)?
 async function expiresWithin(token: string, seconds: number): Promise<boolean | undefined> {
   const { rows } = await t.authDb.query<{ ok: boolean }>(
     `select "expiresAt" <= now() + make_interval(secs => $2) as ok from verification where identifier = $1`,
@@ -90,7 +90,7 @@ const auditRow = z.object({
   details: z.record(z.string(), z.unknown()),
 });
 
-// Zoals test/api/account-revoke.int.test.ts: lezen als app_definer (policy audit_log_definer_select).
+// Like test/api/account-revoke.int.test.ts: read as app_definer (policy audit_log_definer_select).
 async function auditRowsFor(requestId: string) {
   const client = await t.migrator.connect();
   try {
@@ -143,7 +143,7 @@ describe('POST /api/accounts/:id/reset-link: rechten en invoer (spec accounts/AC
     expect(await countMails(target.email, RESET_SUBJECT)).toBe(before);
   });
 
-  // POST leest de body (create-app.ts), dus het extra veld gaat in de body; .strict() weigert het.
+  // POST reads the body (create-app.ts), so the extra field goes in the body; .strict() refuses it.
   test.each([
     ['extra veld in de body', 'iets', { rol: 'admin' }],
     ['een id van meer dan 200 tekens', 'x'.repeat(201), {}],
@@ -270,8 +270,8 @@ describe('resetlink sturen (accounts/AC-16)', () => {
     ]);
 
     expect([one.status, two.status]).toStrictEqual([200, 200]);
-    // Twee aanvragen lopen door elkaar; de outbox houdt er één rij van over (outbox/AC-42). Het aantal mails is dus één of twee;
-    // de TTL-eis geldt voor elke tokenrij die overblijft.
+    // Two requests interleave; the outbox keeps one row of them (outbox/AC-42). The number of mails is therefore one or
+    // two; the TTL requirement holds for every token row that remains.
     await deliver(user.userId);
     await resetMails(user.email, 1);
     const { rows } = await t.authDb.query(
@@ -289,7 +289,7 @@ describe('resetlink sturen (accounts/AC-16)', () => {
     expect((await user.browser.get('/api/me')).status).toBe(200);
     expect((await requestReset(admin.browser, user.userId)).status).toBe(200);
     await deliver(user.userId);
-    // Het huidige wachtwoord blijft werken tot de reset.
+    // The current password keeps working until the reset.
     expect((await t.signIn(user.email)).cookies.size).toBeGreaterThan(0);
 
     const token = resetTokenFrom((await resetMails(user.email))[0]?.text ?? '');

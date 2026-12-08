@@ -14,8 +14,8 @@ import {
 } from '../auth/harness.ts';
 import { UserId } from '../../src/core/shared/ids.ts';
 
-// GET /api/me door de hele pipeline (spec accountbeheer; framework §6): sessie uit Better Auth, rol uit user_roles,
-// can() met de MFA-eis, output volgens het contract. Tegen de echte database, via `pnpm test:db`.
+// GET /api/me through the whole pipeline (spec accountbeheer; framework §6): session from Better Auth, role from
+// user_roles, can() with the MFA requirement, output per the contract. Against the real database, via `pnpm test:db`.
 const PASSWORD = 'ab-'.repeat(6);
 const { auth, app, pool, withUser } = createTestApp();
 const migrator = new pg.Pool({ connectionString: required('MIGRATOR_DATABASE_URL'), max: 1 });

@@ -5,8 +5,8 @@ import { defineRoute } from '../../src/api/kit.ts';
 import { defineContract } from '../../src/shared/contracts/kit.ts';
 import type { AppRoute, RouteSample } from './fixtures.ts';
 
-// sampleFor leidt geldige voorbeeldinput af uit het zod-schema (spec security-suite, "uuid" inbegrepen). Unittest zonder
-// database: fixtures.ts en harness.ts lezen APP_ORIGIN bij het laden, dus eerst stubben en dan dynamisch importeren.
+// sampleFor derives valid sample input from the zod schema (spec security-suite, "uuid" included). Unit test without a
+// database: fixtures.ts and harness.ts read APP_ORIGIN on load, so stub first and then import dynamically.
 let fixtures: typeof import('./fixtures.ts');
 beforeAll(async () => {
   vi.stubEnv('APP_ORIGIN', 'http://localhost:5173');
@@ -18,7 +18,7 @@ afterAll(() => {
 
 const uitkomst = z.null();
 
-// sampleFor gebruikt alleen route.contract; de handler is hier irrelevant.
+// sampleFor uses only route.contract; the handler is irrelevant here.
 function routeMet(method: 'GET' | 'PATCH', path: `/${string}`, input: z.ZodObject): AppRoute {
   const route = defineRoute(
     defineContract({ method, path, input, output: uitkomst, permission: 'app.use' }),
@@ -30,7 +30,7 @@ function routeMet(method: 'GET' | 'PATCH', path: `/${string}`, input: z.ZodObjec
   );
 }
 
-// Een gooiende sampleFor wordt een gefaalde assertie (not.toThrow), geen losse uitzondering in de testbody.
+// A throwing sampleFor becomes a failed assertion (not.toThrow), not a loose exception in the test body.
 function sampleVan(route: AppRoute): RouteSample {
   let sample: RouteSample | undefined;
   expect(() => {

@@ -4,7 +4,7 @@ import { Browser, latestMailTo, tokenFrom, uniqueEmail } from '../auth/harness.t
 import { outboxRows } from '../jobs/mail-harness.ts';
 import { deliverQueued } from '../jobs/mail-worker-harness.ts';
 
-// De fouten worden met echte database-locks opgewekt; app, Better Auth en Mailpit zijn de echte teststack.
+// The errors are raised with real database locks; app, Better Auth and Mailpit are the real test stack.
 // The tests that hold a lock: a 250 ms lock_timeout gives 55P03 instead of waiting 5 s for statement_timeout (int runs
 // serially, so no other request waits on a lock).
 const t = createAccountTestApp({ lockTimeoutMs: 250 });
@@ -35,8 +35,8 @@ test('mislukte rol/audit-transactie ruimt de nieuwe auth-user pas na rollback op
   expect(retry.status).toBe(200);
 }, 20000);
 
-// Gewijzigd door spec mail-outbox (deel B): uitnodigen schrijft geen token meer in de route; de route zet alleen een rij in de
-// outbox. Een geblokkeerde better_auth.verification laat uitnodigen dus slagen, en het account blijft opnieuw uitnodigbaar.
+// Changed by spec mail-outbox (part B): inviting no longer writes a token in the route; the route only puts a row in
+// the outbox. A locked better_auth.verification therefore lets inviting succeed, and the account stays re-invitable.
 test('outbox/AC-15: uitnodigen raakt better_auth.verification niet meer: met die tabel op slot slaagt de route en blijft het account opnieuw uitnodigbaar', async () => {
   const owner = await admin();
   const email = uniqueEmail('committed-invitation');
@@ -105,8 +105,9 @@ test('een door de idle-termijn verlopen sessie staat niet meer bij actieve appar
   expect(stored).toHaveLength(2);
 });
 
-// Gewijzigd door spec mail-outbox (deel B): de oude tokens gaan vóór de commit weg, en de mail gaat via de outbox. Faalt het
-// verwijderen, dan faalt de route (500) en rolt de transactie terug: geen auditregel, geen rij, oude link werkt nog.
+// Changed by spec mail-outbox (part B): the old tokens are removed before the commit, and the mail goes via the
+// outbox. If the removal fails, the route fails (500) and the transaction rolls back: no audit row, no row, old link
+// still works.
 test('outbox/AC-21: mislukt verwijderen van tokens vóór de commit: 500, geen nieuwe rij en geen auditregel, de oude link werkt nog', async () => {
   const owner = await admin();
   const email = uniqueEmail('reinvite-failure');
@@ -135,7 +136,7 @@ test('outbox/AC-21: mislukt verwijderen van tokens vóór de commit: 500, geen n
   expect(await countMails(email)).toBe(mailsBefore);
   expect(tokenFrom((await latestMailTo(email)).text)).toBe(oldToken);
   expect(await outboxRows(t.migrator, id ?? '')).toHaveLength(rowsBefore.length);
-  // De transactie is teruggedraaid: er is geen auditregel van dit verzoek.
+  // The transaction was rolled back: there is no audit row of this request.
   const audit = await t.migrator.connect();
   try {
     await audit.query('begin');
@@ -156,8 +157,8 @@ test('outbox/AC-21: mislukt verwijderen van tokens vóór de commit: 500, geen n
   expect(reset.status).toBe(200);
 }, 20000);
 
-// Nieuw (randgeval "Opnieuw uitnodigen: tokens gewist, daarna faalt de transactie van de route"): faalt de enqueue na het
-// wissen, dan is de oude link bewust al ongeldig en is er geen nieuwe rij; de admin nodigt opnieuw uit.
+// New (edge case "Re-inviting: tokens deleted, then the route's transaction fails"): if the enqueue fails after the
+// wiping, the old link is deliberately already invalid and there is no new row; the admin invites again.
 test('outbox/AC-21: faalt de enqueue na het wissen van de tokens: 500, oude link ongeldig, geen nieuwe rij, opnieuw uitnodigen herstelt', async () => {
   const owner = await admin();
   const email = uniqueEmail('reinvite-enqueue-failure');

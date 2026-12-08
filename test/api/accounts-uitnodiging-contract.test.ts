@@ -2,8 +2,8 @@ import { expect, test } from 'vitest';
 import { accountItem } from '../../src/shared/contracts/accounts.ts';
 import { expectNegativeTable } from '../support/negative-table.ts';
 
-// Spec mail-outbox, outbox/AC-29: ongeldige waarden van `uitnodiging` en het weglaten van het veld worden geweigerd. Dit staat in
-// test/ en niet naast het contract omdat de helper Node-types nodig heeft, die het web-project van src/shared niet kent.
+// Spec mail-outbox, outbox/AC-29: invalid values of `uitnodiging` and omitting the field are refused. This is in test/
+// and not next to the contract because the helper needs Node types, which the web project of src/shared does not know.
 const base: Record<string, unknown> = {
   id: 'a',
   naam: 'A',

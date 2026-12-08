@@ -7,10 +7,10 @@ import { accountsListContract } from '../../src/shared/contracts/accounts.ts';
 import { Browser, required } from '../auth/harness.ts';
 import { createAccountTestApp, json, PASSWORD } from './account-harness.ts';
 
-// Account blokkeren en deblokkeren (spec accountbeheer-uitbreiding, ADR 0043): accounts/AC-11, accounts/AC-12,
-// accounts/AC-14, accounts/AC-22, accounts/AC-23, de permissies per rol en de race van twee admins, tegen de echte
-// database en Better Auth (`pnpm test:db`).
-// De rest (AC-13 en AC-24 op database-niveau) staat in db/tests/account_blocking.sql.
+// Blocking and unblocking an account (spec accountbeheer-uitbreiding, ADR 0043): accounts/AC-11, accounts/AC-12,
+// accounts/AC-14, accounts/AC-22, accounts/AC-23, the permissions per role and the race of two admins, against the real
+// database and Better Auth (`pnpm test:db`).
+// The rest (AC-13 and AC-24 at database level) is in db/tests/account_blocking.sql.
 const t = createAccountTestApp();
 afterAll(async () => {
   await t.close();
@@ -19,7 +19,7 @@ afterAll(async () => {
 const BLOCK = (id: string) => `POST /api/accounts/${id}/block`;
 const UNBLOCK = (id: string) => `POST /api/accounts/${id}/unblock`;
 
-// Een admin met een MFA-sessie (de TOTP-bevestiging maakt de sessie mfa).
+// An admin with an MFA session (the TOTP confirmation makes the session mfa).
 async function mfaAdmin(name = 'Beheerder') {
   const admin = await t.account('admin', name);
   await t.enableTotp(admin.browser);
@@ -32,8 +32,8 @@ async function statusOf(admin: Browser, email: string): Promise<string | undefin
   return accountsListContract.output.parse(await json(response)).items.find((item) => item.email === email)?.status;
 }
 
-// Een sessie die tijdens het blokkeren ontstaat (AC-22): rechtstreeks via internalAdapter, met de ondertekende cookie
-// zoals Better Auth hem zet (waarde = token.handtekening, HMAC-SHA256 base64, URL-encoded).
+// A session that comes into being during the blocking (AC-22): directly via internalAdapter, with the signed cookie
+// as Better Auth sets it (value = token.signature, HMAC-SHA256 base64, URL-encoded).
 async function ghostBrowser(userId: string, cookieName: string): Promise<Browser> {
   const { internalAdapter } = await t.auth.$context;
   const session = await internalAdapter.createSession(userId);
@@ -106,7 +106,7 @@ describe('blokkeren (AC-11)', () => {
     const response = await t.call(admin.browser, BLOCK(user.userId), {});
 
     expect([response.status, await json(response)]).toStrictEqual([200, null]);
-    // Direct na het blokkeren, vóór er een request van de user is: alleen services.sessions.revokeAll kan dit hebben gedaan.
+    // Right after blocking, before any request from the user: only services.sessions.revokeAll can have done this.
     expect(await t.sessionsOf(user.userId)).toHaveLength(0);
     expect((await user.browser.get('/api/me')).status).toBe(401);
     expect((await second.get('/api/me')).status).toBe(401);
@@ -257,7 +257,7 @@ describe('een sessie die na het blokkeren ontstaat (AC-22)', () => {
 });
 
 describe('twee admins blokkeren elkaar tegelijk (randgeval laatste-admin-regel)', () => {
-  // Zoals test/auth/roles.int.test.ts: andere int-tests committen ook admins, dus eerst terugzetten tot alleen a en b.
+  // Like test/auth/roles.int.test.ts: other int tests commit admins too, so first reset to only a and b.
   async function onlyAdmins(a: string, b: string): Promise<void> {
     const { rows } = await t.migrator.query<{ user_id: string }>(
       "select user_id from public.user_roles where role = 'admin' and user_id not in ($1, $2)",

@@ -10,10 +10,10 @@ import { exportContract } from '../../src/shared/contracts/me.ts';
 import { APP_ORIGIN, Browser } from '../auth/harness.ts';
 import { createAccountTestApp, json } from './account-harness.ts';
 
-// Export van de eigen gegevens (spec privacy, deel B: privacy/AC-3, AC-4 en AC-8), tegen de echte database, Better Auth en
-// Mailpit (`pnpm test:db`). Rijen die de routes niet zelf kunnen maken (mails, auditregels van een ander, bestanden, een verlopen
-// sessie) zet de test als eigenaar of als app_definer neer, zoals test/api/account-revoke.int.test.ts. Antwoorden worden met
-// lokale zod-schema's gelezen: de test toetst het gedrag, niet de implementatie.
+// Export of one's own data (spec privacy, part B: privacy/AC-3, AC-4 and AC-8), against the real database, Better Auth
+// and Mailpit (`pnpm test:db`). Rows the routes cannot make themselves (mails, audit rows of another, files, an expired
+// session) the test puts down as owner or as app_definer, like test/api/account-revoke.int.test.ts. Responses are read
+// with local zod schemas: the test checks the behaviour, not the implementation.
 const t = createAccountTestApp();
 afterAll(async () => {
   await t.close();
@@ -61,8 +61,8 @@ interface Seeded {
   readonly mailAddress: string;
 }
 
-// Een gebruiker met een actieve en een verlopen sessie (met een herkenbare ruwe user-agent), twee mails (één met een ander
-// adres in recipient), een bestand en een auditregel van het systeem over dit account.
+// A user with an active and an expired session (with a recognisable raw user agent), two mails (one with another
+// address in recipient), a file and an audit row of the system about this account.
 async function seeded(label: string): Promise<Seeded> {
   const naam = `Export ${label}`;
   const account = await t.account('user', naam);
@@ -83,8 +83,8 @@ async function seeded(label: string): Promise<Seeded> {
     [account.userId, mailAddress],
   );
   const filename = `export-${label.toLowerCase()}.pdf`;
-  // Als de gebruiker zelf, met dezelfde kolommen als files.int.test.ts: public.files staat onder FORCE RLS en
-  // app_authenticated mag alleen deze kolommen invoegen; daarna zet een update het bestand op ready.
+  // As the user themselves, with the same columns as files.int.test.ts: public.files is under FORCE RLS and
+  // app_authenticated may only insert these columns; after that an update sets the file to ready.
   await t.withUser({ userId: UserId.parse(account.userId), sessionStrength: 'password' }, async (tx) => {
     await tx.execute(sql`insert into public.files (filename, content_type, size_bytes, upload_expires_at)
       values (${filename}, 'application/pdf', 2048, now() + interval '1 day')`);
@@ -109,7 +109,7 @@ interface AuditSeed {
   readonly details: Record<string, unknown>;
 }
 
-// Zoals test/api/account-revoke.int.test.ts, maar dan schrijvend en met commit (policy audit_log_definer_insert).
+// Like test/api/account-revoke.int.test.ts, but writing and with a commit (policy audit_log_definer_insert).
 async function auditAsDefiner(rows: readonly AuditSeed[]): Promise<void> {
   const client = await t.migrator.connect();
   try {
@@ -223,7 +223,7 @@ describe('privacy/AC-3: de export van een gewone gebruiker', () => {
     const { body } = await exportOf(user.browser);
 
     expect(body.kern.mails).toStrictEqual([]);
-    // Alleen de rolkoppeling bij het aanmaken van het account (core.role.assign, zonder actor).
+    // Only the role assignment at the creation of the account (core.role.assign, without actor).
     expect(body.kern.audit.map((regel) => [regel.actie, regel.actor])).toStrictEqual([['core.role.assign', 'systeem']]);
     expect(body.kern.sessies.length).toBeGreaterThanOrEqual(1);
     expect(body.app['bestanden']).toStrictEqual([]);
@@ -263,7 +263,7 @@ describe('privacy/AC-4: twee gebruikers, geen rij van de ander', () => {
     const exportA = await exportOf(a.browser);
     const exportB = await exportOf(b.browser);
 
-    // Het ID van B staat er alleen in als doelId van de eigen actie van A (A deblokkeerde B; privacy/AC-5), nergens anders.
+    // The ID of B is in it only as doelId of A's own action (A unblocked B; privacy/AC-5), nowhere else.
     const metIdVanB = exportA.body.kern.audit.filter((regel) => JSON.stringify(regel).includes(b.userId));
     expect(metIdVanB).toStrictEqual([
       expect.objectContaining({ actie: 'core.account.unblock', actor: 'zelf', doelId: b.userId }),
@@ -305,7 +305,8 @@ describe('privacy/AC-4: twee gebruikers, geen rij van de ander', () => {
 });
 
 describe('privacy/AC-8: een exporter met een uitvoer buiten zijn schema', () => {
-  // Een eigen app over dezelfde auth, pool en database, met twee exporters: een geldige en een die tegen zijn schema ingaat.
+  // A separate app over the same auth, pool and database, with two exporters: a valid one and one that breaks its
+  // schema.
   const GEHEIM = 'GEHEIME-UITVOER-VAN-EXPORTER';
   const geldig = defineExporter({
     name: 'geldig',

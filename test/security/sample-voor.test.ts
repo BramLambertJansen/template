@@ -8,14 +8,14 @@ import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { defineContract } from '../../src/shared/contracts/kit.ts';
 import type { AppRoute, RouteSample } from './fixtures.ts';
 
-// suitecontract/AC-12 (docs/template/specs/suite-volgt-contract.md, ontwerp 5): `sampleVoor(route, samples = routeSamples)` krijgt een
-// optionele samples-map; met een regel voor de route geeft hij die regel, anders de afgeleide sample (sampleFor).
-// test/security/routes.int.test.ts importeert sampleFor niet meer en haalt elke sample via sampleVoor, zodat een gedeclareerde
-// routeSamples-regel ook voor AC-2 t/m AC-7 van spec security-suite geldt (vormtoets onderaan).
+// suitecontract/AC-12 (docs/template/specs/suite-volgt-contract.md, design 5): `sampleVoor(route, samples = routeSamples)`
+// gets an optional samples map; with an entry for the route it gives that entry, otherwise the derived sample (sampleFor).
+// test/security/routes.int.test.ts no longer imports sampleFor and gets every sample via sampleVoor, so a declared
+// routeSamples entry also holds for AC-2 to AC-7 of spec security-suite (shape test at the bottom).
 //
-// Unittest zonder database: fixtures.ts en resources.ts lezen APP_ORIGIN bij het laden (via harness.ts), dus eerst stubben en
-// dan dynamisch importeren. De nieuwe tweede parameter wordt via een schema gelezen, zodat dit bestand compileert voordat hij
-// bestaat en dan op een assertie faalt.
+// Unit test without a database: fixtures.ts and resources.ts read APP_ORIGIN on load (via harness.ts), so stub first and
+// then import dynamically. The new second parameter is read via a schema, so this file compiles before it exists and
+// then fails on an assertion.
 type Samples = Readonly<Record<string, RouteSample>>;
 type SampleVoor = (route: AppRoute, samples?: Samples) => RouteSample;
 
@@ -65,7 +65,7 @@ const voor = (kandidaat: AppRoute, samples?: Samples): RouteSample => {
 
 const afgeleid = (kandidaat: AppRoute): RouteSample => sampleFor?.(kandidaat) ?? { params: {}, invoer: {} };
 
-// Een route met een stringformaat dat sampleFor niet kan afleiden: zonder regel gooit hij.
+// A route with a string format that sampleFor cannot derive: without an entry it throws.
 function onafleidbaar(): AppRoute {
   return unsafeCast<AppRoute>(
     defineRoute(
@@ -108,7 +108,7 @@ describe('suitecontract/AC-12: sampleVoor met een samples-map', () => {
     const label = 'GET /voorbeelden';
 
     const regel: RouteSample = { params: {}, invoer: { bron: 'https://voorbeeld.test' } };
-    // Een fout van sampleFor is hier een gefaalde assertie (de regel is genegeerd), geen gegooide fout.
+    // An error of sampleFor is a failed assertion here (the entry was ignored), not a thrown error.
     let sample: RouteSample | undefined;
     let fout: unknown;
     try {
@@ -139,7 +139,7 @@ describe('suitecontract/AC-12: sampleVoor met een samples-map', () => {
   });
 });
 
-// De vormtoets: routes.int.test.ts draait alleen in de runner (pnpm test:db); hier is de bron te lezen zonder database.
+// The shape test: routes.int.test.ts runs only in the runner (pnpm test:db); here the source is readable without a DB.
 describe('suitecontract/AC-12: routes.int.test.ts haalt elke sample via sampleVoor', () => {
   const pad = path.join(import.meta.dirname, 'routes.int.test.ts');
   const bron = ts.createSourceFile(pad, readFileSync(pad, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
@@ -177,7 +177,7 @@ describe('suitecontract/AC-12: routes.int.test.ts haalt elke sample via sampleVo
 
   test('suitecontract/AC-12: er is geen enkele aanroep van sampleFor meer; elke sample komt van sampleVoor', () => {
     expect(aanroepenVan('sampleFor')).toHaveLength(0);
-    // De zeven plaatsen van nu: AC-2, AC-3, AC-4, AC-5 (zonder en met MFA), de ongeldige gevallen van AC-6 en de te grote body.
+    // The seven places of now: AC-2, AC-3, AC-4, AC-5 (without and with MFA), the invalid cases of AC-6 and the too-large body.
     expect(aanroepenVan('sampleVoor').length).toBeGreaterThanOrEqual(7);
   });
 });

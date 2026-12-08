@@ -2,11 +2,12 @@ import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
 import type { Antwoord } from './fixtures.ts';
 
-// suitecontract/AC-11 (docs/template/specs/suite-volgt-contract.md, ontwerp 5): het oordeel over het antwoord van `adminMfa` op een
-// admin-GET is één functie, `mfaDoorgangProbleem(antwoord)` in test/security/fixtures.ts. Een allowlist: goed is alleen 200, of 404
-// met code NOT_FOUND; elk ander antwoord geeft een melding met status en code (400 en 429 komen vóór de MFA-controle en bewijzen
-// niets). Unittest zonder database: fixtures.ts leest APP_ORIGIN bij het laden, dus eerst stubben en dan dynamisch importeren.
-// De functie wordt via een schema gelezen, zodat dit bestand compileert voordat hij bestaat en dan op een assertie faalt.
+// suitecontract/AC-11 (docs/template/specs/suite-volgt-contract.md, design 5): the verdict on the response of `adminMfa`
+// to an admin GET is one function, `mfaDoorgangProbleem(antwoord)` in test/security/fixtures.ts. An allowlist: good is
+// only 200, or 404 with code NOT_FOUND; every other response gives a report with status and code (400 and 429 come before
+// the MFA check and prove nothing). Unit test without a database: fixtures.ts reads APP_ORIGIN on load, so stub first and
+// then import dynamically. The function is read via a schema, so this file compiles before it exists and then fails on
+// an assertion.
 type Oordeel = (antwoord: Antwoord) => string | undefined;
 const fixturesModule = z.object({ mfaDoorgangProbleem: z.custom<Oordeel>((waarde) => typeof waarde === 'function') });
 let functie: Oordeel | undefined;
@@ -19,7 +20,7 @@ afterAll(() => {
   vi.unstubAllEnvs();
 });
 
-// Het oordeel; een ontbrekende export is een gefaalde assertie, geen importfout.
+// The verdict; a missing export is a failed assertion, not an import error.
 function oordeel(gekregen: Antwoord): string | undefined {
   expect(typeof functie, 'test/security/fixtures.ts exporteert mfaDoorgangProbleem(antwoord)').toBe('function');
   return functie?.(gekregen);

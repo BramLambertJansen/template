@@ -20,9 +20,9 @@ import {
 } from './probe-eigenaar.ts';
 import { resources, routeClassificatie } from './resources.ts';
 
-// De suite test zichzelf (spec security-suite, AC-13): de probe-resource uit de generatorsjabloon is groen, en elke bewust
-// gebroken variant maakt de bijbehorende controle rood. Het bewijs is de controlefunctie op de gebroken variant aan te roepen
-// en haar problemen te lezen, niet de suite te laten falen. Elke variant draait in een eigen, terugdraaiende transactie.
+// The suite tests itself (spec security-suite, AC-13): the probe resource from the generator template is green, and every
+// deliberately broken variant turns the matching check red. The proof is to call the check function on the broken variant
+// and read its problems, not to let the suite fail. Every variant runs in its own transaction that is rolled back.
 const LANG = 120_000;
 const SELECT_POLICY = 'security_probes_select_own';
 
@@ -38,8 +38,8 @@ async function metProbe<T>(voorbereiding: readonly string[], werk: (ep: Eigenaar
 
 describe('security/AC-13: de suite test zichzelf', { timeout: LANG }, () => {
   test('security/AC-13: de goede probe-resource is groen voor elke controle van AC-8 t/m AC-11', async () => {
-    // Elke controle krijgt een eigen terugdraaiende transactie: ze maken allemaal rijen met hetzelfde sample, en de unieke
-    // index (owner_id, label) laat dat maar één keer per transactie toe.
+    // Every check gets its own transaction that is rolled back: they all create rows with the same sample, and the unique
+    // index (owner_id, label) allows that only once per transaction.
     const problemen = {
       tabel: await metProbe([], (ep) => tabelEigenaarProblemen(ep.spelers, resources)),
       spoofDb: await metProbe([], (ep) => spoofDbProblemen(ep.spelers, resources)),

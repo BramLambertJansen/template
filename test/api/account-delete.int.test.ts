@@ -18,11 +18,12 @@ import { MAX_ID_LENGTH } from '../../src/core/shared/limits.ts';
 import { APP_ORIGIN, Browser, required } from '../auth/harness.ts';
 import { createAccountTestApp, json } from './account-harness.ts';
 
-// Account verwijderen (spec privacy, deel C: privacy/AC-11 t/m AC-16 en AC-19, en files/AC-28 voor de wachtrij) tegen de echte
-// database en Better Auth (`pnpm test:db`). De databasefunctie app.delete_account bestaat pas na de bouw (nieuwe migratie): tot
-// dan falen deze tests op een assertie of op de stub NOT_IMPLEMENTED. Rijen die de routes niet zelf kunnen maken (verificatierijen,
-// mails, bestanden) zet de test als eigenaar of als de gebruiker zelf neer, zoals test/api/me-export.int.test.ts. Antwoorden worden
-// met lokale zod-schema's gelezen: de test toetst het gedrag, niet de implementatie.
+// Deleting an account (spec privacy, part C: privacy/AC-11 to AC-16 and AC-19, and files/AC-28 for the queue)
+// against the real database and Better Auth (`pnpm test:db`). The database function app.delete_account exists only
+// after the build (new migration): until then these tests fail on an assertion or on the stub NOT_IMPLEMENTED. Rows the
+// routes cannot make themselves (verification rows, mails, files) the test puts down as owner or as the user
+// themselves, like test/api/me-export.int.test.ts. Responses are read with local zod schemas: the test checks the
+// behaviour, not the implementation.
 const t = createAccountTestApp();
 const racePool = new pg.Pool({
   connectionString: required('DATABASE_URL'),
@@ -31,9 +32,10 @@ const racePool = new pg.Pool({
 });
 const raceWithUser = createWithUser(racePool);
 
-// Een verwijderaar van de testfixture (spec privacy, "Registratie (core)"): een tabel zonder foreign key naar better_auth."user"
-// en een definer-functie van app_definer die zelf app.is_mfa_admin() eist en weigert zolang het account nog bestaat. Schema app,
-// want app_definer heeft daar CREATE (zoals de functies van de migraties); alles wordt in afterAll opgeruimd.
+// An eraser of the test fixture (spec privacy, "Registration (core)"): a table without a foreign key to
+// better_auth."user" and a definer function of app_definer that itself demands app.is_mfa_admin() and refuses while
+// the account still exists. Schema app, because app_definer has CREATE there (like the functions of the migrations);
+// everything is cleaned up in afterAll.
 const FIXTURE_TABLE = 'app.privacy_erase_fixture';
 const FIXTURE_FN = 'app.privacy_erase_fixture_rows';
 
@@ -88,7 +90,7 @@ async function userExists(id: string): Promise<boolean> {
   return rows.length === 1;
 }
 
-// Rijen in een tabel onder (geforceerde) RLS als eigenaar tellen: binnen een transactie die terugdraait gaat FORCE tijdelijk uit.
+// Count rows in a table under (forced) RLS as owner: inside a transaction that rolls back, FORCE is off for a while.
 async function countRows(table: string, column: string, value: string): Promise<number> {
   const client = await t.migrator.connect();
   try {
@@ -102,7 +104,7 @@ async function countRows(table: string, column: string, value: string): Promise<
   }
 }
 
-// Alles wat bij een account hoort, per tabel geteld.
+// Everything that belongs to an account, counted per table.
 async function rowsOf(id: string) {
   const authCount = async (table: string, column: string) =>
     count.parse(
@@ -140,7 +142,7 @@ const auditRow = z.object({
   details: z.record(z.string(), z.unknown()),
 });
 
-// Als app_definer lezen (policy audit_log_definer_select), zoals test/api/account-revoke.int.test.ts.
+// Read as app_definer (policy audit_log_definer_select), like test/api/account-revoke.int.test.ts.
 async function asDefiner(query: string, params: unknown[]): Promise<Record<string, unknown>[]> {
   const client = await t.migrator.connect();
   try {
@@ -193,8 +195,9 @@ interface Target {
   readonly other: { readonly userId: string };
 }
 
-// Een actief account met meerdere sessies, TOTP, rol user, twee bestanden (ready), twee mails, en verificatierijen van elke vorm uit
-// stap 5 van de spec; plus een ander account met drie rijen die moeten blijven (niet-JSON-waarde, JSON-array, lifecycle van een ander).
+// An active account with several sessions, TOTP, role user, two files (ready), two mails, and verification rows of
+// every form from step 5 of the spec; plus another account with three rows that must stay (non-JSON value, JSON array,
+// lifecycle of another).
 async function seededTarget(label: string): Promise<Target> {
   const account = await t.account('user', `Doel ${label}`);
   const other = await t.account('user', `Ander ${label}`);
@@ -264,9 +267,9 @@ describe('privacy/AC-11: een admin met MFA verwijdert een volledig account', () 
       files: 0,
       mails: 0,
     });
-    // files/AC-28: de sleutels staan via app.delete_account in de wachtrij (het opruimen door de taak bestaat nog niet).
+    // files/AC-28: the keys are in the queue via app.delete_account (the cleanup by the job does not exist yet).
     expect(await queuedKeys(target.keys)).toStrictEqual([...target.keys].sort());
-    // Het andere account en zijn drie rijen (niet-JSON, JSON-array, lifecycle van een ander) blijven staan.
+    // The other account and its three rows (non-JSON, JSON array, lifecycle of another) stay.
     expect(await userExists(target.other.userId)).toBe(true);
     const { rows } = await t.migrator.query(
       `select identifier from better_auth.verification where value = $1 or value like '%' || $2 || '%' order by identifier`,
@@ -282,7 +285,7 @@ describe('privacy/AC-11: een admin met MFA verwijdert een volledig account', () 
       `select identifier from better_auth.verification where identifier like 'blijft-%'`,
     );
     expect(blijft.rows.length).toBeGreaterThanOrEqual(2);
-    // Precies één auditregel, het oude ID als doel, details leeg, in dezelfde request.
+    // Exactly one audit row, the old ID as target, details empty, in the same request.
     expect(await auditRowsFor(requestIdOf(response))).toStrictEqual([
       {
         action: 'core.account.delete',
@@ -386,7 +389,7 @@ describe('privacy/AC-13: rechten en invoer', () => {
   });
 });
 
-// Zoals test/api/account-blocking.int.test.ts: andere int-tests committen ook admins, dus eerst terugzetten tot alleen a en b.
+// Like test/api/account-blocking.int.test.ts: other int tests commit admins too, so first reset to only a and b.
 async function onlyAdmins(a: string, b: string): Promise<void> {
   const { rows } = await t.migrator.query<{ user_id: string }>(
     "select user_id from public.user_roles where role = 'admin' and user_id not in ($1, $2)",
@@ -418,9 +421,9 @@ describe('privacy/AC-14: weigeringen uit de database laten alles staan en schrij
     expect(await deleteAuditRows('bestaat-niet')).toStrictEqual([]);
   });
 
-  // De actor telt zelf niet mee (zijn credential-account is weg; zijn MFA-sessie en rol blijven), zodat het doel de laatste telbare
-  // beheerder is (app.has_counted_beheer: blokkade, deactivering en een credential-account). Aanname voor de bouwer: de sessie van
-  // de actor blijft geldig zonder credential-account.
+  // The actor itself does not count (its credential account is gone; its MFA session and role stay), so the target is
+  // the last countable admin (app.has_counted_beheer: block, deactivation and a credential account). Assumption for the
+  // builder: the session of the actor stays valid without a credential account.
   test('privacy/AC-14: de laatste telbare beheerder: 409 LAST_ADMIN; alles blijft staan, geen auditregel', async () => {
     const [actor, target] = [await mfaAdmin('Telt Niet Mee'), await mfaAdmin('Laatste Beheerder')];
     await onlyAdmins(actor.userId, target.userId);
@@ -496,7 +499,7 @@ describe('privacy/AC-15: twee admins verwijderen elkaar tegelijk', () => {
   });
 });
 
-// Een eigen app over dezelfde auth, pool en database met verwijderaars (zoals privacy/AC-8 in me-export.int.test.ts).
+// A separate app over the same auth, pool and database with erasers (like privacy/AC-8 in me-export.int.test.ts).
 const fixtureEraser = defineEraser({
   name: 'fixture-rij',
   run: async (tx, userId) => {
@@ -519,7 +522,7 @@ function appWith(erasers: PrivacyConfig['erasers']) {
   });
 }
 
-// DELETE tegen een eigen app, met de cookies van een bestaande browser (zoals callWith in account-harness.ts).
+// DELETE against a separate app, with the cookies of an existing browser (like callWith in account-harness.ts).
 function deleteVia(app: ReturnType<typeof appWith>, browser: Browser, id: string): Promise<Response> {
   const headers = new Headers({
     'content-type': 'application/json',
