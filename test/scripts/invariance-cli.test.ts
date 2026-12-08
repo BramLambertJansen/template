@@ -1,5 +1,5 @@
 // Tests for the range CLI `node scripts/kit/invariance.mjs <base>..<head> [--require-trailer] [--one-kind]` of
-// docs/template/specs/english-conversion-tools.md, deel C: AC-14, AC-21, AC-22, AC-29, AC-30, AC-31, AC-32, AC-34. Each test builds a
+// docs/template/specs/english-conversion-tools.md, deel C: AC-14, AC-21, AC-22, AC-29, AC-30, AC-31, AC-32, AC-34, AC-35. Each test builds a
 // temporary git repo and spawns the CLI in it. The API and the exact output lines are pinned in
 // test/scripts/invariance-kit.ts (header). A missing CLI fails on the assertion in `runCli`.
 import { spawnSync } from 'node:child_process';
@@ -372,6 +372,294 @@ describe('english-conversion-tools/AC-31: merge commits and the first-parent lin
     const run = runCli(dir, range, '--require-trailer');
     expect(run.status, run.output).toBe(1);
     expect(run.output).toContain(`${mergeSha}: merge commit changes files beyond its parents`);
+  });
+});
+
+describe('english-conversion-tools/AC-31: merge commits judged against git merge-tree', () => {
+  const file = 'docs/x.md';
+  const lines = Array.from({ length: 20 }, (_, i) => `line ${String(i + 1)}`);
+  const edit = (edits: Record<number, string>) => text(lines.map((l, i) => edits[i] ?? l));
+
+  function gitRaw(dir: string, ...args: string[]) {
+    return spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd: dir, encoding: 'utf8' });
+  }
+
+  /** Branches `upstream` and `feature` fork from the base, each with one edit commit; HEAD is `feature`. */
+  function forked(upstream: Record<number, string>, feature: Record<number, string>) {
+    const dir = makeRepo({ [file]: text(lines) }, f.map);
+    const base = rev(dir);
+    git(dir, undefined, 'switch', '-q', '-c', 'upstream');
+    commit(dir, { write: { [file]: edit(upstream) } }, 'Invariance: none: upstream change');
+    git(dir, undefined, 'switch', '-q', '--detach', base);
+    git(dir, undefined, 'switch', '-q', '-c', 'feature');
+    commit(dir, { write: { [file]: edit(feature) } }, 'Invariance: none: feature change');
+    return { dir, base };
+  }
+
+  function finish(dir: string, base: string): { run: CliResult; mergeSha: string } {
+    git(dir, undefined, 'add', '-A');
+    git(dir, undefined, 'commit', '-q', '-m', 'merge upstream');
+    return { run: runCli(dir, `${base}..${rev(dir)}`, '--require-trailer'), mergeSha: rev(dir).slice(0, 7) };
+  }
+
+  test('english-conversion-tools/AC-31: a clean merge of edits to lines with one line between them exits 0', () => {
+    const { dir, base } = forked({ 4: 'upstream edit' }, { 6: 'feature edit' });
+    const merge = gitRaw(dir, 'merge', '--no-commit', '--no-ff', 'upstream');
+    expect(merge.status, merge.stdout).toBe(0);
+    const { run } = finish(dir, base);
+    expect(run.status, run.output).toBe(0);
+    expect(run.output).not.toContain('merge commit changes files beyond its parents');
+  });
+
+  test('english-conversion-tools/AC-31: a conflict resolved by taking our side whole exits 1 as a merge beyond its parents', () => {
+    const { dir, base } = forked({ 5: 'upstream edit' }, { 5: 'feature edit' });
+    const merge = gitRaw(dir, 'merge', '--no-commit', '--no-ff', 'upstream');
+    expect(merge.status, 'the merge must conflict').toBe(1);
+    git(dir, undefined, 'checkout', '--ours', file);
+    const { run, mergeSha } = finish(dir, base);
+    expect(run.status, run.output).toBe(1);
+    expect(run.output).toContain(`${mergeSha}: merge commit changes files beyond its parents`);
+    expect(run.output).not.toContain('cannot read the merge');
+  });
+
+  test('english-conversion-tools/AC-31: a conflict resolved by taking their side whole exits 1 as a merge beyond its parents', () => {
+    const { dir, base } = forked({ 5: 'upstream edit' }, { 5: 'feature edit' });
+    const merge = gitRaw(dir, 'merge', '--no-commit', '--no-ff', 'upstream');
+    expect(merge.status, 'the merge must conflict').toBe(1);
+    git(dir, undefined, 'checkout', '--theirs', file);
+    const { run, mergeSha } = finish(dir, base);
+    expect(run.status, run.output).toBe(1);
+    expect(run.output).toContain(`${mergeSha}: merge commit changes files beyond its parents`);
+  });
+
+  test('english-conversion-tools/AC-31: a real conflict resolution exits 1 as a merge beyond its parents', () => {
+    const { dir, base } = forked({ 5: 'upstream edit' }, { 5: 'feature edit' });
+    const merge = gitRaw(dir, 'merge', '--no-commit', '--no-ff', 'upstream');
+    expect(merge.status, 'the merge must conflict').toBe(1);
+    writeFileSync(path.join(dir, file), edit({ 5: 'both edits resolved by hand' }));
+    const { run, mergeSha } = finish(dir, base);
+    expect(run.status, run.output).toBe(1);
+    expect(run.output).toContain(`${mergeSha}: merge commit changes files beyond its parents`);
+    expect(run.output).not.toContain('cannot read the merge');
+  });
+
+  test('english-conversion-tools/AC-31: a clean merge that drops one side of a file (tree differs from merge-tree) exits 1', () => {
+    const { dir, base } = forked({ 18: 'upstream bottom edit' }, { 1: 'feature top edit' });
+    const merge = gitRaw(dir, 'merge', '--no-commit', '--no-ff', 'upstream');
+    expect(merge.status, merge.stdout).toBe(0);
+    git(dir, undefined, 'checkout', 'upstream', '--', file);
+    const { run, mergeSha } = finish(dir, base);
+    expect(run.status, run.output).toBe(1);
+    expect(run.output).toContain(`${mergeSha}: merge commit changes files beyond its parents`);
+  });
+
+  test('english-conversion-tools/AC-31: an octopus merge exits 2 with `check:invariance: cannot read the merge <sha>`', () => {
+    const dir = makeRepo({ [file]: text(lines) }, f.map);
+    const base = rev(dir);
+    for (const name of ['one', 'two']) {
+      git(dir, undefined, 'switch', '-q', '--detach', base);
+      git(dir, undefined, 'switch', '-q', '-c', name);
+      commit(dir, { write: { [`docs/${name}.md`]: `${name}\n` } }, 'Invariance: none: side branch');
+    }
+    git(dir, undefined, 'switch', '-q', '--detach', base);
+    git(dir, undefined, 'switch', '-q', '-c', 'feature');
+    git(dir, undefined, 'merge', '-q', '--no-edit', 'one', 'two');
+    const run = runCli(dir, `${base}..${rev(dir)}`);
+    expect(run.status, run.output).toBe(2);
+    expect(run.output).toContain(`check:invariance: cannot read the merge ${rev(dir).slice(0, 7)}`);
+  });
+});
+
+describe('english-conversion-tools/AC-35: fix forward', () => {
+  type Kind = 'comments' | 'docs';
+  const KIND_SETUP = {
+    comments: {
+      file: 'src/fwd.ts',
+      check: 'A4',
+      render: (a: number, b: number, more: { tail?: string[]; extra?: string[] } = {}) =>
+        text([
+          `// At most ${String(a)} percent of the capacity.`,
+          `// Wait ${String(b)} seconds.`,
+          ...(more.extra ?? []),
+          'export const limit = 1;',
+          ...(more.tail ?? []),
+        ]),
+    },
+    docs: {
+      file: 'docs/fwd.md',
+      check: 'B1',
+      render: (a: number, b: number, more: { tail?: string[]; extra?: string[] } = {}) =>
+        text([
+          '# Title',
+          '',
+          `At most ${String(a)} percent of the capacity.`,
+          '',
+          `Wait ${String(b)} seconds.`,
+          ...(more.extra ?? []),
+          ...(more.tail ?? []),
+        ]),
+    },
+  } as const;
+  const trailer = (kind: string) => `Invariance: ${kind}: fix forward test`;
+
+  function setup(kind: Kind) {
+    const k = KIND_SETUP[kind];
+    const dir = makeRepo({ [k.file]: k.render(90, 30) }, f.map);
+    const write = (content: string) => ({ write: { [k.file]: content } });
+    return { dir, k, write };
+  }
+
+  const pairs: { kind: Kind; label: string; flags: string[] }[] = [
+    { kind: 'comments', label: 'no flags', flags: [] },
+    { kind: 'comments', label: '--one-kind', flags: ['--one-kind'] },
+    { kind: 'docs', label: 'no flags', flags: [] },
+    { kind: 'docs', label: '--one-kind', flags: ['--one-kind'] },
+  ];
+  test.each(pairs)(
+    'english-conversion-tools/AC-35: an exact inverse pair of $kind is green with a fixed forward note ($label)',
+    ({ kind, flags }) => {
+      const { dir, k, write } = setup(kind);
+      const x = commit(dir, write(k.render(80, 20)), trailer(kind));
+      const y = commit(dir, write(k.render(90, 30)), trailer(kind));
+      const run = runCli(dir, rangeFromBase(dir), '--require-trailer', ...flags);
+      expect(run.status, run.output).toBe(0);
+      expect(run.output).toContain(`${x} ${k.file} ${kind}: fixed forward by ${y}`);
+      expect(run.output).not.toContain(`${x} ${k.file} ${k.check}:`);
+      expect(run.output).not.toContain(`${y} ${k.file} ${k.check}:`);
+    },
+  );
+
+  const redCases: { name: string; kind: Kind; build: (dir: string, k: (typeof KIND_SETUP)[Kind]) => string[] }[] = [];
+  for (const kind of ['comments', 'docs'] as const) {
+    redCases.push(
+      {
+        name: `a partial revert of ${kind} stays red`,
+        kind,
+        build: (dir, k) => [
+          commit(dir, { write: { [k.file]: k.render(80, 20) } }, trailer(kind)),
+          commit(dir, { write: { [k.file]: k.render(90, 20) } }, trailer(kind)),
+        ],
+      },
+      {
+        name: `a revert of ${kind} with an item of its own stays red`,
+        kind,
+        build: (dir, k) => [
+          commit(dir, { write: { [k.file]: k.render(80, 20) } }, trailer(kind)),
+          commit(
+            dir,
+            {
+              write: {
+                [k.file]: k.render(90, 30, { extra: [kind === 'docs' ? '\nRetry 5 times.' : '// Retry 5 times.'] }),
+              },
+            },
+            trailer(kind),
+          ),
+        ],
+      },
+      {
+        name: `a fix of ${kind} spread over two commits stays red`,
+        kind,
+        build: (dir, k) => [
+          commit(dir, { write: { [k.file]: k.render(80, 20) } }, trailer(kind)),
+          commit(dir, { write: { [k.file]: k.render(90, 20) } }, trailer(kind)),
+          commit(dir, { write: { [k.file]: k.render(90, 30) } }, trailer(kind)),
+        ],
+      },
+      {
+        name: `a ${kind} revert with another commit between them that changes the file stays red`,
+        kind,
+        build: (dir, k) => [
+          commit(dir, { write: { [k.file]: k.render(80, 20) } }, trailer(kind)),
+          commit(dir, { write: { [k.file]: k.render(80, 20, { tail: ['// extra tail'] }) } }, 'Invariance: none: tail'),
+          commit(dir, { write: { [k.file]: k.render(90, 30, { tail: ['// extra tail'] }) } }, trailer(kind)),
+        ],
+      },
+      {
+        name: `a ${kind} revert committed as a none commit stays red`,
+        kind,
+        build: (dir, k) => [
+          commit(dir, { write: { [k.file]: k.render(80, 20) } }, trailer(kind)),
+          commit(dir, { write: { [k.file]: k.render(90, 30) } }, 'Invariance: none: revert'),
+        ],
+      },
+      {
+        name: `a ${kind} revert of another kind stays red`,
+        kind,
+        build: (dir, k) => [
+          commit(dir, { write: { [k.file]: k.render(80, 20) } }, trailer(kind)),
+          commit(dir, { write: { [k.file]: k.render(90, 30) } }, trailer('rename')),
+        ],
+      },
+    );
+  }
+  test.each(redCases)('english-conversion-tools/AC-35: $name', (rc) => {
+    const { dir, k } = setup(rc.kind);
+    const shas = rc.build(dir, k);
+    const run = runCli(dir, rangeFromBase(dir), '--require-trailer');
+    expect(run.status, run.output).toBe(1);
+    expect(run.output).toContain(`${shas[0] ?? ''} ${k.file} ${k.check}: `);
+    expect(run.output).not.toContain('fixed forward by');
+  });
+
+  test('english-conversion-tools/AC-35: a merge that changes the file between X and Y keeps both red', () => {
+    const { dir, k, write } = setup('comments');
+    const base = rev(dir);
+    git(dir, undefined, 'switch', '-q', '-c', 'upstream');
+    commit(dir, write(k.render(90, 30, { tail: ['// upstream tail'] })), 'Invariance: none: upstream change');
+    git(dir, undefined, 'switch', '-q', '--detach', base);
+    git(dir, undefined, 'switch', '-q', '-c', 'feature');
+    const x = commit(dir, write(k.render(80, 20)), trailer('comments'));
+    git(dir, undefined, 'merge', '-q', '--no-edit', '--no-ff', 'upstream');
+    commit(dir, write(k.render(90, 30, { tail: ['// upstream tail'] })), trailer('comments'));
+    const run = runCli(dir, `${base}..${rev(dir)}`, '--require-trailer');
+    expect(run.status, run.output).toBe(1);
+    expect(run.output).toContain(`${x} ${k.file} A4: `);
+    expect(run.output).not.toContain('fixed forward by');
+  });
+
+  test('english-conversion-tools/AC-35: X with a token hit (not a multiset hit) stays red although Y reverts it', () => {
+    const { dir, k, write } = setup('comments');
+    const withToken = (text: string, value: number) => text.replace('limit = 1', `limit = ${String(value)}`);
+    const x = commit(dir, write(withToken(k.render(80, 20), 2)), trailer('comments'));
+    commit(dir, write(k.render(90, 30)), trailer('comments'));
+    const run = runCli(dir, rangeFromBase(dir), '--require-trailer');
+    expect(run.status, run.output).toBe(1);
+    expect(run.output).toContain(`${x} ${k.file} A4: tokens: `);
+    expect(run.output).not.toContain('fixed forward by');
+  });
+
+  test('english-conversion-tools/AC-35: Y with a token hit of its own stays red', () => {
+    const { dir, k, write } = setup('comments');
+    const x = commit(dir, write(k.render(80, 20)), trailer('comments'));
+    const y = commit(dir, write(k.render(90, 30).replace('limit = 1', 'limit = 3')), trailer('comments'));
+    const run = runCli(dir, rangeFromBase(dir), '--require-trailer');
+    expect(run.status, run.output).toBe(1);
+    expect(run.output).toContain(`${y} ${k.file} A4: tokens: `);
+    expect(run.output).not.toContain(`${x} ${k.file} comments: fixed forward`);
+  });
+
+  test('english-conversion-tools/AC-35: a docs X with a structure hit (B2) stays red although Y reverts it', () => {
+    const { dir, k, write } = setup('docs');
+    const x = commit(dir, write(k.render(80, 20).replace('# Title', '## Title')), trailer('docs'));
+    commit(dir, write(k.render(90, 30)), trailer('docs'));
+    const run = runCli(dir, rangeFromBase(dir), '--require-trailer');
+    expect(run.status, run.output).toBe(1);
+    expect(run.output).toContain(`${x} ${k.file} B2: structure: `);
+    expect(run.output).not.toContain('fixed forward by');
+  });
+
+  test('english-conversion-tools/AC-35: pairs are made earliest unmatched X first, and the odd commit stays red', () => {
+    const { dir, k, write } = setup('comments');
+    const c1 = commit(dir, write(k.render(80, 30)), trailer('comments'));
+    const c2 = commit(dir, write(k.render(90, 30)), trailer('comments'));
+    const c3 = commit(dir, write(k.render(80, 30)), trailer('comments'));
+    const run = runCli(dir, rangeFromBase(dir), '--require-trailer');
+    expect(run.status, run.output).toBe(1);
+    expect(run.output).toContain(`${c1} ${k.file} comments: fixed forward by ${c2}`);
+    expect(run.output).toContain(`${c3} ${k.file} A4: comment references: numbers: -90 +80`);
+    expect(run.output).not.toContain(`${c2} ${k.file} A4:`);
+    expect(run.output).not.toContain(`${c1} ${k.file} A4:`);
+    expect(run.output).not.toContain(`${c3} ${k.file} comments: fixed forward`);
   });
 });
 
