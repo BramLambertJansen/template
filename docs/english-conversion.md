@@ -292,7 +292,7 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [ ] Part I: `scripts/kit` `depcruise.mjs` to `migratie-volgorde.mjs`.
 - [x] Part J: `scripts/kit` from `new-resource.mjs` to the end, 27 files, 587 units
       (`test/scripts/english-comments-j.test.ts`).
-- [ ] Part K: the role gate in `rails/hooks/lib`.
+- [x] Part K: the role gate in `rails/hooks/lib` (`test/scripts/english-comments-k.test.ts`).
 - [ ] Part L: the other `rails/hooks`, `rails/eslint`, `.claude/hooks`.
 - [ ] Part M: `test/hooks`, first half.
 - [ ] Part N: `test/hooks`, second half.
