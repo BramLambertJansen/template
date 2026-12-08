@@ -1,7 +1,7 @@
 {
   "part": "c",
   "area": ["src/core/shared", "src/core/web"],
-  "base": "dda4155a0d6b9ad91ae2c8f346ad0db85772a9b0",
+  "base": "c527e1054823c484137c957326ab36695eef098a",
   "files": [
     "src/core/shared/assert.ts",
     "src/core/shared/audit.test.ts",
@@ -659,5 +659,16 @@
       }
     ]
   },
-  "kept": []
+  "kept": [
+    {
+      "file": "src/core/web/lib/guard.ts",
+      "text": " route's ErrorBoundary shows (\"Je hebt geen toegang tot deze pagina.\").",
+      "class": "ui-text"
+    },
+    {
+      "file": "src/core/web/ui/list-toolbar.test.tsx",
+      "text": " Spec lijstpagina, \"Hergebruik en UX\": labels, help text, \"Filters wissen\", focus, 300 ms debounce.",
+      "class": "quote"
+    }
+  ]
 }
