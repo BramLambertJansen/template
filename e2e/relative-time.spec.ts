@@ -9,7 +9,7 @@ async function expectNoOverflow(page: Page): Promise<void> {
   );
 }
 
-// Spec relatieve-tijd: de catalogussectie op de echte stack, beide breedtes en beide thema's.
+// Spec relatieve-tijd: the catalogue section on the real stack, both widths and both themes.
 for (const width of [375, 1280]) {
   test(`relatieve-tijd/AC-11: RelativeTime zonder axe-schendingen en overflow op ${String(width)} px`, async ({
     page,

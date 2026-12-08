@@ -3,8 +3,8 @@ import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { scanAxe } from './support/axe.ts';
 import { signIn } from './support/eigen-account.ts';
 
-// Spec typografie-en-layout/AC-11: de voorbeelden van Text, Heading, Stack en Inline op /design-system zijn axe-schoon in
-// licht en donker. Deze suite draait in `pnpm ui:check`.
+// Spec typografie-en-layout/AC-11: the examples of Text, Heading, Stack and Inline on /design-system are axe-clean in
+// light and dark. This suite runs in `pnpm ui:check`.
 async function openCatalog(page: Page) {
   await signIn(page, await createAccount('admin', { totp: true }));
   await page.goto('/design-system?vak=layout');

@@ -3,8 +3,8 @@ import { clientIpHeaders, createAccount, PASSWORD } from './support/accounts.ts'
 import { collectCspViolations } from './support/axe.ts';
 import { axeAtBothWidths, openAccount, secondDevice, signIn } from './support/eigen-account.ts';
 
-// Spec eigen-account: naam en wachtwoord tegen de echte stack (CSP aan, axe op 375 en 1280 px). /change-password heeft een
-// rate limit per IP en pad (3 per 10 s): elke test heeft een eigen IP (clientIpHeaders).
+// Spec eigen-account: name and password against the real stack (CSP on, axe at 375 and 1280 px). /change-password has a
+// rate limit per IP and path (3 per 10 s): each test has its own IP (clientIpHeaders).
 const NEW_PASSWORD = 'nieuw-'.repeat(3);
 
 test.beforeEach(async ({ context }) => {

@@ -10,8 +10,8 @@ import {
 import { collectCspViolations } from './support/axe.ts';
 import { axeAtBothWidths } from './support/eigen-account.ts';
 
-// Herstelcodes in de UI (spec accountbeheer-uitbreiding, accounts/AC-17 en accounts/AC-18; ADR 0113) tegen de echte stack:
-// CSP aan, axe op 375 en 1280 px. De API-kant staat in test/auth/backup-codes.int.test.ts.
+// Backup codes in the UI (spec accountbeheer-uitbreiding, accounts/AC-17 and accounts/AC-18; ADR 0113) against the real
+// stack: CSP on, axe at 375 and 1280 px. The API side is in test/auth/backup-codes.int.test.ts.
 
 const CODE_SHAPE = /^[A-Za-z0-9]{5}-[A-Za-z0-9]{5}$/;
 const INVALID = 'Deze herstelcode klopt niet of is al gebruikt.';
@@ -27,7 +27,7 @@ async function readCodes(page: Page): Promise<string[]> {
   return (await codeItems(page).allTextContents()).map((code) => code.trim());
 }
 
-// Een admin zonder TOTP schrijft in: wachtwoord, sleutel, eerste code; daarna het scherm "Herstelcodes".
+// An admin without TOTP enrols: password, key, first code; then the "Herstelcodes" screen.
 async function enrolWithTotp(page: Page, admin: TestAccount): Promise<string[]> {
   await page.goto('/login');
   await page.getByLabel('E-mailadres').fill(admin.email);
@@ -42,8 +42,8 @@ async function enrolWithTotp(page: Page, admin: TestAccount): Promise<string[]> 
   return readCodes(page);
 }
 
-// Een tweede apparaat (eigen context en IP): wachtwoord, dan "Gebruik een herstelcode" en de code; de pagina blijft op het
-// herstelcodescherm staan zodat de test het resultaat kan lezen.
+// A second device (own context and IP): password, then "Gebruik een herstelcode" and the code; the page stays on the
+// backup code screen so the test can read the result.
 async function submitBackupCode(browser: Browser, admin: TestAccount, code: string): Promise<Page> {
   const page = await (await browser.newContext({ extraHTTPHeaders: clientIpHeaders() })).newPage();
   await page.goto('/login');
@@ -107,7 +107,7 @@ test('accounts/AC-18: nieuwe herstelcodes op /account met wachtwoord; de oude we
   await expect(page.getByRole('heading', { name: 'Herstelcodes' })).toBeVisible();
   await expect(page.getByText('Nieuwe codes maken maakt de oude ongeldig.')).toBeVisible();
   await axeAtBothWidths(page);
-  // De sectie Wachtwoord heeft ook een veld met dit label: de interactie blijft binnen de regio Herstelcodes.
+  // The "Wachtwoord" section also has a field with this label: the interaction stays inside the "Herstelcodes" region.
   const section = page.getByRole('region', { name: 'Herstelcodes' });
   await section.getByLabel('Wachtwoord', { exact: true }).fill(PASSWORD);
   await section.getByRole('button', { name: 'Nieuwe herstelcodes maken' }).click();

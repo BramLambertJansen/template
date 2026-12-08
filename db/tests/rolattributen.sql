@@ -1,11 +1,11 @@
--- Rolattributen en timeouts uit db/init/01-roles.sql (R-DB-01, R-DB-02): wie mag inloggen, wie erft niets, wie is geen
--- superuser of BYPASSRLS, hoe api_user bij app_authenticated komt en welke timeouts per rol gelden. Alleen wat db/init zet:
--- een wijziging daar moet dus ook deze test wijzigen. Alles in één transactie die terugdraait; alleen lezen uit de catalogus.
+-- Role attributes and timeouts from db/init/01-roles.sql (R-DB-01, R-DB-02): who may log in, who inherits nothing, who
+-- is no superuser or BYPASSRLS, how api_user reaches app_authenticated and which timeouts apply per role. Only what
+-- db/init sets: so a change there must change this test too. All in one rolled-back transaction; only catalog reads.
 begin;
 set search_path = tap, public;
 select plan(15);
 
--- De instelling `p_name` van `p_role` zoals ALTER ROLE ... SET hem opslaat (zonder database erbij), of null.
+-- The setting `p_name` of `p_role` as ALTER ROLE ... SET stores it (without a database), or null.
 create function pg_temp.role_setting(p_role text, p_name text) returns text language sql stable as $$
   select substr(c.s, length(p_name) + 2)
   from pg_catalog.pg_db_role_setting d
@@ -14,7 +14,7 @@ create function pg_temp.role_setting(p_role text, p_name text) returns text lang
   where d.setdatabase = 0 and r.rolname = p_role and left(c.s, length(p_name) + 1) = p_name || '='
 $$;
 
--- ===== De rollen en hun attributen (R-DB-01) =====
+-- ===== The roles and their attributes (R-DB-01) =====
 select is(
   (select count(*)::integer from pg_catalog.pg_roles
     where rolname in ('app_migrator', 'app_authenticated', 'api_user', 'auth_service', 'app_definer', 'app_jobs')),
@@ -46,7 +46,7 @@ select results_eq(
   'rolattributen: app_migrator is geen superuser en heeft geen BYPASSRLS'
 );
 
--- ===== Lidmaatschappen (R-DB-01) =====
+-- ===== Memberships (R-DB-01) =====
 select results_eq(
   $$select m.inherit_option, m.set_option
     from pg_catalog.pg_auth_members m
@@ -74,7 +74,7 @@ select is(
   'rolattributen: app_migrator is lid van app_definer (migraties maken functies die app_definer toebehoren)'
 );
 
--- ===== Timeouts per rol (R-DB-02) =====
+-- ===== Timeouts per role (R-DB-02) =====
 select is(pg_temp.role_setting('api_user', 'statement_timeout'), '5s', 'rolattributen: api_user heeft statement_timeout 5s');
 select is(pg_temp.role_setting('api_user', 'idle_in_transaction_session_timeout'), '10s', 'rolattributen: api_user heeft idle_in_transaction_session_timeout 10s');
 select is(pg_temp.role_setting('auth_service', 'statement_timeout'), '5s', 'rolattributen: auth_service heeft statement_timeout 5s');

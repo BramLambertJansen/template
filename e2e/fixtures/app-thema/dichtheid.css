@@ -1,4 +1,4 @@
-/* Stijlvariant voor e2e (spec app-thema/AC-5b): dichtheid onder de ondergrens; Button blijft 44 px, de focusring 2 px. */
+/* Style variant for e2e (spec app-thema/AC-5b): density below the floor; Button stays 44 px, the focus ring 2 px. */
 :root {
   --density-control: 2rem;
   --density-focus-ring: 1px;

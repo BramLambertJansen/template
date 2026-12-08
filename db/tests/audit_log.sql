@@ -1,22 +1,22 @@
--- app.audit_log en wie erin schrijft (spec audit-log, deel A en B: audit/AC-5 t/m audit/AC-20; ADR 0051): tabel, CHECKs, grants,
--- exact vier policies op naam, de guard-triggers (append-only, behalve verwijderen na de termijn), app.request_id(), app.audit, app.audit_account_action en de
--- regels van app.assign_role en app.set_account_blocked. Alles in één transactie die terugdraait.
--- Alles wat de nieuwe objecten raakt staat als tekst in een assert of in een hulpfunctie die fouten vangt, zodat een
--- ontbrekende migratie als falende assert verschijnt en niet als afgebroken script.
--- Test: de hulpfuncties draaien als app_migrator en wisselen per aanroep van rol (zoals de testkit); pgTAP zelf wordt nooit
--- als app_definer of app_authenticated aangeroepen.
+-- app.audit_log and who writes to it (spec audit-log, deel A and B: audit/AC-5 to audit/AC-20; ADR 0051): table,
+-- CHECKs, grants, exactly four policies by name, the guard triggers (append-only, except deletion after the term),
+-- app.request_id(), app.audit, app.audit_account_action and the rules of app.assign_role and app.set_account_blocked.
+-- All in one rolled-back transaction. Everything touching the new objects is text in an assert or in a helper
+-- function that catches errors, so a missing migration shows up as a failing assert, not as an aborted script.
+-- Test: the helper functions run as app_migrator and switch role per call (like the test kit); pgTAP itself is never
+-- called as app_definer or app_authenticated.
 begin;
 set search_path = tap, public;
 select plan(93);
 
--- Zet de actor zoals withUser() hem zet (set_config met is_local = true), inclusief de requestId van de server.
+-- Sets the actor as withUser() sets it (set_config with is_local = true), including the requestId of the server.
 create procedure pg_temp.act(p_user text, p_strength text, p_request text) language sql as $$
   select set_config('app.user_id', p_user, true),
          set_config('app.session_strength', p_strength, true),
          set_config('app.request_id', p_request, true)
 $$;
 
--- Voert SQL uit als een rol en geeft '00000' (gelukt) of 'sqlstate|melding' terug; de fout draait alleen dit statement terug.
+-- Runs SQL as a role and returns '00000' (succeeded) or 'sqlstate|message'; the error rolls back only this statement.
 create function pg_temp.try_as(p_role text, p_sql text) returns text language plpgsql as $$
 declare v_result text;
 begin
@@ -31,7 +31,7 @@ begin
   return v_result;
 end $$;
 
--- Idem voor een query met één waarde; een fout geeft 'ERROR sqlstate'.
+-- Same for a query with one value; an error gives 'ERROR sqlstate'.
 create function pg_temp.query_as(p_role text, p_sql text) returns text language plpgsql as $$
 declare v_result text;
 begin
@@ -45,15 +45,15 @@ begin
   return v_result;
 end $$;
 
--- Een jsonb-object van precies p_bytes bytes in tekstvorm (140 sleutels van 14 bytes, plus één opvulwaarde van 9 + m bytes),
--- met alleen korte waarden zonder spaties of @ (ook als details later per waarde bewaakt worden).
+-- A jsonb object of exactly p_bytes bytes in text form (140 keys of 14 bytes, plus one filler value of 9 + m bytes),
+-- with only short values without spaces or @ (also if details are later guarded per value).
 create function pg_temp.details_of_size(p_bytes integer) returns jsonb language sql as $$
   select (select jsonb_object_agg('k' || lpad(i::text, 4, '0'), 'v') from generate_series(1, 140) i)
          || jsonb_build_object('p', repeat('x', p_bytes - 1969))
 $$;
 
--- Testgebruikers (better_auth heeft geen RLS; app_migrator is eigenaar). al-promote en al-invited hebben geen
--- credential-account en tellen dus niet mee als admin (ADR 0043 punt 16).
+-- Test users (better_auth has no RLS; app_migrator is owner). al-promote and al-invited have no
+-- credential account and so do not count as admin (ADR 0043 point 16).
 insert into better_auth."user" (id, name, email, "emailVerified") values
   ('al-admin', 'Admin Een', 'al-admin@test.local', true),
   ('al-admin2', 'Admin Twee', 'al-admin2@test.local', true),
@@ -66,7 +66,7 @@ insert into better_auth.account (id, "accountId", "providerId", "userId", passwo
   ('alacc-2', 'al-admin2', 'credential', 'al-admin2', 'hash', now(), now()),
   ('alacc-3', 'al-user', 'credential', 'al-user', 'hash', now(), now()),
   ('alacc-4', 'al-victim', 'credential', 'al-victim', 'hash', now(), now());
--- Als script (app_migrator, geen actor, geen requestId): audit/AC-12.
+-- As a script (app_migrator, no actor, no requestId): audit/AC-12.
 do $$ begin
   perform app.assign_role('al-admin', 'admin');
   perform app.assign_role('al-admin2', 'admin');
@@ -76,7 +76,7 @@ do $$ begin
   perform app.assign_role('al-invited', 'user');
 end $$;
 
--- audit/AC-5: de tabel, RLS, kolommen, CHECKs, indexen.
+-- audit/AC-5: the table, RLS, columns, CHECKs, indexes.
 select is(to_regclass('app.audit_log')::text, 'app.audit_log', 'app.audit_log: de tabel bestaat in schema app');
 select results_eq(
   $$select c.relrowsecurity, c.relforcerowsecurity, c.relowner::regrole::text
@@ -236,13 +236,13 @@ select results_eq(
   'app.request_id: language sql, stable, geen security definer, eigenaar app_migrator (audit/AC-1)'
 );
 
--- Deel A: app.request_id() geeft de requestId van de server, een lege waarde als null.
+-- Deel A: app.request_id() gives the requestId of the server, an empty value as null.
 call pg_temp.act('al-user', 'password', 'R-fn-1');
 select is(pg_temp.query_as('app_definer', 'select app.request_id()'), 'R-fn-1', 'app.request_id: geeft app.request_id uit de transactie (audit/AC-1)');
 call pg_temp.act('al-user', 'password', '');
 select is(pg_temp.query_as('app_definer', 'select app.request_id()'), null, 'app.request_id: een lege waarde is null (script zonder request)');
 
--- audit/AC-12 (script): de setup hierboven draaide als app_migrator zonder actor en zonder requestId.
+-- audit/AC-12 (script): the setup above ran as app_migrator without an actor and without a requestId.
 select is(
   pg_temp.query_as('app_definer', $$select count(*)::text from app.audit_log where action = 'core.role.assign' and target_id = 'al-victim'$$),
   '1',
@@ -339,7 +339,7 @@ select ok(
   'audit_log_definer_select: app_definer ziet alle regels'
 );
 
--- audit/AC-9: app_authenticated schrijft nooit; api_user en auth_service hebben geen enkel recht.
+-- audit/AC-9: app_authenticated never writes; api_user and auth_service have no privilege at all.
 call pg_temp.act('al-admin', 'mfa', 'req-9');
 select results_eq(
   $$select p.stmt, left(pg_temp.try_as('app_authenticated', p.stmt), 5)
@@ -368,14 +368,14 @@ select is(
   (select count(*)::integer
    from (values ('app_authenticated'), ('app_definer')) r (rolname)
    cross join (values ('update'), ('delete'), ('truncate'), ('references'), ('trigger')) p (recht)
-   where not (r.rolname = 'app_definer' and p.recht = 'delete') -- sinds jobs/AC-6 mag app_definer verwijderen (binnen de termijn-policy)
+   where not (r.rolname = 'app_definer' and p.recht = 'delete') -- since jobs/AC-6 app_definer may delete (within the period policy)
      and coalesce(pg_catalog.has_table_privilege(r.rolname, to_regclass('app.audit_log'), p.recht), true)
       or (p.recht = 'update' and coalesce(pg_catalog.has_any_column_privilege(r.rolname, to_regclass('app.audit_log'), 'update'), true))),
   0,
   'app_authenticated en app_definer: geen update, delete, truncate, references of trigger op app.audit_log (audit/AC-9)'
 );
 
--- audit/AC-10 (gewijzigd door ADR 0103): niemand wijzigt; verwijderen alleen na de bewaartermijn (jobs/AC-6), ook als de where 0 rijen raakt.
+-- audit/AC-10 (changed by ADR 0103): nobody updates; delete only after retention (jobs/AC-6), even when 0 rows match.
 select results_eq(
   $$select r.rol, p.stmt, left(pg_temp.try_as(r.rol, p.stmt), 5)
     from (values ('app_definer')) r (rol)
@@ -402,7 +402,7 @@ select results_eq(
   'app_migrator (eigenaar): update en truncate falen met 42501 door de guard-trigger, ook met where false; delete raakt 0 rijen onder FORCE RLS (audit/AC-10, jobs/AC-6)'
 );
 
--- audit/AC-11: app.assign_role door een admin met MFA, user -> admin.
+-- audit/AC-11: app.assign_role by an admin with MFA, user -> admin.
 call pg_temp.act('al-admin', 'mfa', 'req-11');
 select is(pg_temp.try_as('app_authenticated', $$select app.assign_role('al-promote', 'admin')$$), '00000', 'voorbereiding: de admin maakt al-promote admin');
 select is(
@@ -414,7 +414,7 @@ select is(
   'app.assign_role: schrijft precies één regel met actor, db_role, doel, details en request_id (audit/AC-11)'
 );
 
--- audit/AC-14: blokkeren en deblokkeren schrijven alleen bij een echte wijziging.
+-- audit/AC-14: blocking and unblocking write only on a real change.
 call pg_temp.act('al-admin', 'mfa', 'req-14a');
 select is(pg_temp.try_as('app_authenticated', $$select app.set_account_blocked('al-victim', true)$$), '00000', 'voorbereiding: blokkeren');
 select is(
@@ -448,7 +448,7 @@ select is(
   'app.set_account_blocked: deblokkeren van een niet-geblokkeerd account schrijft niets (audit/AC-14)'
 );
 
--- audit/AC-16: app.audit weigert en slaagt op de grenzen.
+-- audit/AC-16: app.audit refuses and succeeds at the limits.
 call pg_temp.act('', 'none', 'req-16');
 select is(
   left(pg_temp.try_as('app_authenticated', $$select app.audit('note.archive', 'note', 'n16', '{}'::jsonb)$$), 5),
@@ -484,7 +484,7 @@ select is(
   'app.audit: alleen de twee geldige aanroepen hebben een regel achtergelaten (audit/AC-16)'
 );
 
--- audit/AC-17: de actor is altijd app.current_user_id().
+-- audit/AC-17: the actor is always app.current_user_id().
 call pg_temp.act('al-user', 'password', 'req-17');
 select is(
   pg_temp.try_as('app_authenticated', $$select app.audit('note.archive', 'note', 'n17', '{"actor_id": "al-admin"}'::jsonb)$$),
@@ -533,7 +533,7 @@ select is(
   'app.audit_account_action: een ongeldig target_id geeft 23514'
 );
 
--- audit/AC-20: een regel van een actie die daarna faalt, draait mee terug.
+-- audit/AC-20: a row of an action that fails afterwards rolls back with it.
 call pg_temp.act('al-user', 'password', 'req-20a');
 select is(
   left(pg_temp.try_as('app_authenticated', $sql$do $x$ begin
@@ -560,8 +560,8 @@ select is(
   'controle: zonder fout blijft de regel staan'
 );
 
--- Laatste-admin-regel (audit/AC-13, audit/AC-15). Eerst al-admin2 degraderen: al-admin is dan de enige telbare admin (al-promote is
--- admin zonder credential-account).
+-- Last-admin rule (audit/AC-13, audit/AC-15). First demote al-admin2: al-admin is then the only countable admin
+-- (al-promote is admin without a credential account).
 call pg_temp.act('al-admin', 'mfa', 'req-13a');
 select is(pg_temp.try_as('app_authenticated', $$select app.assign_role('al-admin2', 'user')$$), '00000', 'voorbereiding: een van twee telbare admins degraderen');
 select is(
@@ -597,8 +597,8 @@ select is(
 );
 
 
--- jobs/AC-6 (spec achtergrondtaken, deel A): audit_log_definer_delete. Regels met een eigen tijdstip zet de eigenaar erin;
--- app_definer mag de kolom at niet invoegen. app_migrator valt als lid van app_definer onder dezelfde policy (FORCE RLS).
+-- jobs/AC-6 (spec achtergrondtaken, deel A): audit_log_definer_delete. The owner inserts rows with their own timestamp;
+-- app_definer may not insert column at; app_migrator, a member of app_definer, falls under the same policy (FORCE RLS).
 select lives_ok(
   $$insert into app.audit_log (at, action, request_id) values
       (pg_catalog.now() - interval '2 years', 'ret.old', 'ret-old'),
@@ -632,8 +632,8 @@ select is(
   'audit_log_definer_delete: na de deletes staan alleen de regel van 364 dagen en die van vandaag nog in de tabel'
 );
 
--- jobs/AC-7: audit_log_delete_expired_only. Wie RLS omzeilt (de eigenaar na no force) komt tegen de rij-trigger aan. Alles
--- binnen deze teruggedraaide transactie.
+-- jobs/AC-7: audit_log_delete_expired_only. Whoever bypasses RLS (the owner after no force) hits the row trigger.
+-- Everything inside this rolled-back transaction.
 select lives_ok($$alter table app.audit_log no force row level security$$, 'voorbereiding: FORCE RLS uit als eigenaar, alleen in deze transactie');
 select is(
   pg_temp.try_as('app_migrator', $$delete from app.audit_log where request_id = 'ret-new'$$) ~ '^42501\|',

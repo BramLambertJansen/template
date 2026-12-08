@@ -1,11 +1,12 @@
--- Functiecatalogus (framework §6, ADR 0045, ADR 0075, ADR 0050): elke functie in public en app is `client` (uitvoerbaar voor
--- app_authenticated), `intern` (geen API-rol), `auth` (alleen auth_service, geen andere API-rol) of `job` (alleen app_jobs, geen API-rol; spec achtergrondtaken jobs/AC-13). Een nieuwe functie zonder klasse faalt hier. Elke client-functie
--- controleert de actor of heeft een vastgelegde reden waarom niet. Alles in één transactie die terugdraait.
+-- Function catalogue (framework §6, ADR 0045, ADR 0075, ADR 0050): every function in public and app is `client`
+-- (executable for app_authenticated), `intern` (no API role), `auth` (only auth_service, no other API role) or `job`
+-- (only app_jobs, no API role; spec achtergrondtaken jobs/AC-13). A new function without a class fails here. Every
+-- client function checks the actor or has a recorded reason why not. Everything in one transaction that rolls back.
 begin;
 set search_path = tap, public;
 select plan(15);
 
--- Nieuwe functie: voeg hier een regel toe, in dezelfde PR als de migratie.
+-- New function: add a line here, in the same PR as the migration.
 create temp table catalogus (functie text primary key, klasse text not null check (klasse in ('client', 'intern', 'auth', 'job')), reden text);
 insert into catalogus values
   ('app.current_user_id()', 'client', 'is zelf de bron van de actor: geeft alleen app.user_id terug'),
@@ -21,39 +22,40 @@ insert into catalogus values
   ('app.audit_log_guard()', 'intern', 'triggerfunctie van app.audit_log'),
   ('app.audit(text, text, text, jsonb)', 'client', null),
   ('app.audit_account_action(text, text)', 'client', null),
-  -- Bewaarcatalogus (spec achtergrondtaken, deel A, AC-5 en AC-7).
+  -- Retention catalogue (spec achtergrondtaken, deel A, AC-5 and AC-7).
   ('app.retention_cutoff(regclass)', 'intern', 'gelezen door policies en triggers met een termijn'),
   ('app.audit_log_guard_delete()', 'intern', 'triggerfunctie van app.audit_log'),
-  -- Opruimen van app-tabellen door app_jobs (spec achtergrondtaken, deel D, jobs/AC-30, jobs/AC-33).
+  -- Cleanup of app tables by app_jobs (spec achtergrondtaken, deel D, jobs/AC-30, jobs/AC-33).
   ('app.retention_targets()', 'job', 'alleen app_jobs: de tabellen die core.purge opruimt'),
   ('app.purge_expired(regclass, integer)', 'job', 'alleen app_jobs: verwijdert verlopen rijen in batches'),
-  -- Mail-outbox (spec mail-outbox, deel A, outbox/AC-11): enqueue door een admin met MFA in de eigen transactie; de worker claimt en markeert als app_jobs.
+  -- Mail outbox (spec mail-outbox, deel A, outbox/AC-11): enqueue by an MFA admin in its own transaction; the worker
+  -- claims and marks as app_jobs.
   ('app.enqueue_mail(text, text)', 'client', null),
   ('app.claim_mail(integer, integer, integer)', 'job', 'alleen app_jobs: claimt wachtende mails met een lease'),
   ('app.mark_mail_sent(bigint, integer)', 'job', 'alleen app_jobs: markeert een eigen claim als verzonden'),
   ('app.mark_mail_failed(bigint, integer, text, integer, integer)', 'job', 'alleen app_jobs: markeert een eigen claim als mislukt of in backoff'),
-  -- Eenmalig gebruik (ADR 0075, spec inloggat-dichten).
+  -- One-time use (ADR 0075, spec inloggat-dichten).
   ('app.claim_one_time_use(text, integer)', 'auth', 'claim van een TOTP-code of e-maillink door Better Auth'),
-  -- Register en schakelaar per koppeling (spec koppelingsregister, AC-8).
+  -- Registry and switch per integration (spec koppelingsregister, AC-8).
   ('app.integration_enabled(text)', 'client', null),
   ('app.set_integration_enabled(text, boolean)', 'client', null),
-  -- Rollenregister (spec rollenregister, ADR 0092).
+  -- Role registry (spec rollenregister, ADR 0092).
   ('app.has_counted_beheer()', 'intern', 'gelezen na de lock door de laatste-beheerder-regels'),
   ('app.assert_roles_registered()', 'intern', 'controle in de migratie voor de foreign key op user_roles.role'),
   ('app.roles_keep_one_beheer()', 'intern', 'triggerfunctie van app.roles'),
   ('app.register_role(text, boolean)', 'intern', 'alleen app_migrator, in een migratie'),
   ('app.unregister_role(text)', 'intern', 'alleen app_migrator, in een migratie'),
-  -- Bestandsopslag (spec bestandsopslag, deel B): de trigger op public.files zet de sleutel in de wachtrij.
+  -- File storage (spec bestandsopslag, deel B): the trigger on public.files puts the key in the queue.
   ('app.enqueue_file_deletion()', 'intern', 'triggerfunctie van public.files'),
-  -- Privacy (spec privacy, deel B): export van de eigen gegevens; zonder actor UNAUTHENTICATED (privacy/AC-9).
+  -- Privacy (spec privacy, deel B): export of one's own data; without an actor UNAUTHENTICATED (privacy/AC-9).
   ('app.export_me()', 'client', null),
-  -- Privacy (spec privacy, deel C): account volledig verwijderen; alleen een admin met MFA, anders 42501 (privacy/AC-17).
+  -- Privacy (spec privacy, deel C): delete an account fully; only an admin with MFA, otherwise 42501 (privacy/AC-17).
   ('app.delete_account(text)', 'client', null),
-  -- Bestandsopslag (spec bestandsopslag, deel C): de taak files.delete-blobs claimt en rondt sleutels af als app_jobs.
+  -- File storage (spec bestandsopslag, deel C): the job files.delete-blobs claims and finishes keys as app_jobs.
   ('app.claim_file_deletions(integer, integer)', 'job', 'alleen app_jobs: claimt sleutels uit app.file_deletions voor de taak files.delete-blobs'),
   ('app.finish_file_deletion(text)', 'job', 'alleen app_jobs: verwijdert de rij na een geslaagde delete van het object');
 
--- Functies van extensies tellen niet mee (pgTAP staat in schema tap).
+-- Functions of extensions do not count (pgTAP is in schema tap).
 create temp view functies as
   select n.nspname || '.' || p.proname || '(' || pg_catalog.oidvectortypes(p.proargtypes) || ')' as functie,
          p.oid, p.prosrc, p.prosecdef, p.proconfig, p.proowner
@@ -68,8 +70,8 @@ create function pg_temp.zonder_klasse() returns setof text language sql stable a
   select functie from functies except select functie from catalogus order by 1
 $$;
 
--- Client: app_authenticated mag hem uitvoeren, app_jobs niet. Intern: geen enkele API-rol en app_jobs niet. Auth: auth_service wel,
--- de andere API-rollen en app_jobs niet. Job: app_jobs wel, geen API-rol.
+-- Client: app_authenticated may run it, app_jobs not. Intern: no API role at all, not app_jobs. Auth: auth_service yes,
+-- the other API roles and app_jobs not. Job: app_jobs yes, no API role.
 create function pg_temp.verkeerde_grants() returns setof text language sql stable as $$
   select format('%s (%s): %s', f.functie, c.klasse, r.rolname)
   from functies f join catalogus c using (functie)
@@ -87,8 +89,8 @@ create function pg_temp.verkeerde_grants() returns setof text language sql stabl
   order by 1
 $$;
 
--- auth_service buiten better_auth (ADR 0075, R-LAAG-05): alleen usage op schema app en execute op de functies van klasse auth.
--- Geen recht op een tabel, view of reeks in public of app, geen ander schemarecht, geen andere functie.
+-- auth_service outside better_auth (ADR 0075, R-LAYER-05): only usage on schema app and execute on class auth functions.
+-- No privilege on a table, view or sequence in public or app, no other schema privilege, no other function.
 create function pg_temp.auth_service_buiten_better_auth() returns setof text language sql stable as $$
   select v.regel from (
     select format('%s op %I.%I', p.recht, n.nspname, c.relname) as regel
@@ -189,7 +191,7 @@ select is(
   'elke security definer-functie in public en app: eigenaar app_definer en search_path leeg'
 );
 
--- Controle: een nieuwe functie zonder klasse, en een interne functie met een grant aan app_authenticated, worden gevangen.
+-- Check: a new function without a class, and an internal function with a grant to app_authenticated, are caught.
 create function app.catalogus_probe() returns integer language sql return 1;
 select is(array(select pg_temp.zonder_klasse()), array['app.catalogus_probe()'], 'controle: een functie zonder klasse wordt gevangen');
 
@@ -201,7 +203,7 @@ select is(
   'controle: een interne functie die app_authenticated mag uitvoeren wordt gevangen'
 );
 
--- Controle: een grant aan auth_service op een functie die niet in klasse auth staat, wordt gevangen.
+-- Check: a grant to auth_service on a function that is not in class auth is caught.
 revoke execute on function app.catalogus_probe() from app_authenticated;
 grant execute on function app.catalogus_probe() to auth_service;
 select is(
@@ -210,7 +212,7 @@ select is(
   'controle: auth_service met execute op een functie buiten klasse auth wordt gevangen'
 );
 
--- Controle klasse job (jobs/AC-13): de grants van een probe worden per klasse gevangen. Eerst de grant van de vorige controle weg.
+-- Check class job (jobs/AC-13): a probe's grants are caught per class. First remove the grant of the previous check.
 revoke execute on function app.catalogus_probe() from auth_service;
 create function app.jobs_probe() returns integer language sql return 1;
 insert into catalogus values ('app.jobs_probe()', 'job', null);

@@ -3,7 +3,7 @@ import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { signIn } from './support/eigen-account.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
 
-// Open een tabblad van /design-system (spec designsystem-toolbox); een sectie buiten het open tabblad is verborgen.
+// Open a tab of /design-system (spec designsystem-toolbox); a section outside the open tab is hidden.
 async function openVak(page: Page, label: string): Promise<void> {
   const tab = page
     .getByRole('tablist', { name: 'Onderdelen per soort' })
@@ -152,7 +152,7 @@ test.describe('UI-collecties: alleen lokale data', () => {
   // ui-collections/AC-10
   test('AC-10: het bedienen van de voorbeelden stuurt geen enkel /api/-verzoek', async ({ page }) => {
     await openCatalogue(page);
-    // Wat de pagina bij het laden zelf ophaalt (sessie, rechten) is er al; meet alleen vanaf nu.
+    // What the page fetches itself on load (session, permissions) is already there; measure only from now on.
     await page.waitForLoadState('networkidle');
     const requests: string[] = [];
     page.on('request', (request) => {
@@ -172,8 +172,8 @@ test.describe('UI-collecties: alleen lokale data', () => {
     const list = page.getByRole('region', { name: 'List', exact: true });
     await list.getByRole('button', { name: 'Bekijken Anna de Vries' }).click();
     await expect(list.getByRole('status')).toHaveText('Anna de Vries');
-    // networkidle lost direct op als er op dat moment niets loopt. Een vaste stilteperiode laat de luisteraar echt lopen,
-    // zodat ook een vertraagde query of refetch na de laatste interactie wordt opgemerkt.
+    // networkidle resolves at once when nothing runs at that moment. A fixed quiet period lets the listener really run,
+    // so that a delayed query or refetch after the last interaction is noticed too.
     await page.waitForTimeout(1500);
 
     expect(requests).toStrictEqual([]);

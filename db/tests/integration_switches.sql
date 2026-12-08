@@ -1,9 +1,9 @@
--- app.integration_switches (spec koppelingsregister: koppelingsregister/AC-3, koppelingsregister/AC-6, koppelingsregister/AC-7,
--- koppelingsregister/AC-8; ADR 0077 punt 5 en 7): tabel, RLS, elke policy op
--- naam, grants per rol, retentierij, app.integration_enabled en app.set_integration_enabled (toegang, naamcontrole, upsert en
--- auditregel). Alles in één transactie die terugdraait. pgTAP verbindt als app_migrator: zonder actor is dat de scripttak
--- (OV-7); de andere takken wisselen naar app_authenticated met de actor zoals withUser hem zet (set_config, is_local true).
--- De race (AC-9) staat in test/integrations/race.int.test.ts.
+-- app.integration_switches (spec koppelingsregister: koppelingsregister/AC-3, koppelingsregister/AC-6,
+-- koppelingsregister/AC-7, koppelingsregister/AC-8; ADR 0077 points 5 and 7): table, RLS, every policy by name, grants
+-- per role, retention row, app.integration_enabled and app.set_integration_enabled (access, name check, upsert, audit
+-- row). All in one rolled-back transaction. pgTAP connects as app_migrator: without an actor that is the script branch
+-- (OV-7); other branches switch to app_authenticated with the actor as withUser sets it (set_config, is_local true).
+-- The race (AC-9) is in test/integrations/race.int.test.ts.
 begin;
 set search_path = tap, public;
 select plan(52);
@@ -19,13 +19,13 @@ do $$ begin
   perform app.assign_role('k-admin', 'admin');
 end $$;
 
--- Hulp: het aantal auditregels voor een koppeling (als app_migrator, lid van app_definer).
+-- Helper: the number of audit rows for an integration (as app_migrator, member of app_definer).
 create function pg_temp.audit_count(p_name text, p_action text) returns integer language sql as $$
   select count(*)::integer from app.audit_log
   where target_type = 'integration' and target_id = p_name and action = p_action
 $$;
 
--- Hulp: een rechtstreekse insert als app_definer; geeft '00000' of de sqlstate (vorm van try_as in audit_log.sql).
+-- Helper: a direct insert as app_definer; returns '00000' or the sqlstate (shape of try_as in audit_log.sql).
 create function pg_temp.try_insert(p_name text) returns text language plpgsql as $$
 declare v_result text;
 begin
@@ -40,7 +40,7 @@ begin
   return v_result;
 end $$;
 
--- Tabel (AC-8).
+-- Table (AC-8).
 select is(
   (select relrowsecurity and relforcerowsecurity from pg_catalog.pg_class where oid = to_regclass('app.integration_switches')),
   true,
@@ -61,7 +61,7 @@ select results_eq(
   'app.integration_switches: de CHECK weigert een naam buiten het patroon of langer dan 63 tekens (23514)'
 );
 
--- Policies (AC-8): precies select, insert en update voor app_definer; geen delete.
+-- Policies (AC-8): exactly select, insert and update for app_definer; no delete.
 select policies_are(
   'app', 'integration_switches',
   array['integration_switches_definer_select', 'integration_switches_definer_insert', 'integration_switches_definer_update'],
@@ -92,7 +92,7 @@ select results_eq(
   'integration_switches_definer_update: for update to app_definer using (true) with check (true)'
 );
 
--- Grants per rol (AC-8).
+-- Grants per role (AC-8).
 select is(
   array(
     select r.rolname || ':' || p.privilege
@@ -122,14 +122,14 @@ select is(
   'app_definer heeft precies select, insert en update op de tabel'
 );
 
--- Retentierij (AC-8).
+-- Retention row (AC-8).
 select results_eq(
   $$select time_column, keep, purger, reason from app.retention where table_name = to_regclass('app.integration_switches')$$,
   $$values (null::text, null::interval, 'app', 'configuratie per koppeling, geen persoonsgegevens')$$,
   'app.retention: rij voor app.integration_switches zonder termijn, purger app'
 );
 
--- Functies (AC-8): security definer, eigenaar app_definer, search_path leeg; execute per rol.
+-- Functions (AC-8): security definer, owner app_definer, search_path empty; execute per role.
 select results_eq(
   $$select p.proowner::regrole::text, p.prosecdef, coalesce(p.proconfig @> array['search_path=""'], false), p.provolatile::text,
            p.prorettype::regtype::text
@@ -156,14 +156,14 @@ select results_eq(
   'app.set_integration_enabled: execute voor app_authenticated en app_migrator, niet voor auth_service of PUBLIC (OV-5)'
 );
 
--- AC-7: integration_enabled zonder actor 42501, ook vóór de naamcontrole.
+-- AC-7: integration_enabled without an actor 42501, also before the name check.
 set local role app_authenticated;
 do $$ begin perform set_config('app.user_id', '', true); perform set_config('app.session_strength', '', true); end $$;
 select throws_ok($$select app.integration_enabled('pg-een')$$, '42501', null, 'app.integration_enabled: zonder actor 42501 (AC-7)');
 select throws_ok($$select app.integration_enabled('A')$$, '42501', null, 'app.integration_enabled: zonder actor eerst 42501, ook bij een ongeldige naam (AC-7)');
 select throws_ok($$select * from app.integration_switches$$, '42501', null, 'app_authenticated leest de tabel niet rechtstreeks (AC-8)');
 
--- AC-3 en AC-7 met een actor: geen rij is false; ongeldige naam 22023.
+-- AC-3 and AC-7 with an actor: no row is false; invalid name 22023.
 do $$ begin perform set_config('app.user_id', 'k-user', true); perform set_config('app.session_strength', 'password', true); end $$;
 select is(app.integration_enabled('pg-geen-rij'), false, 'app.integration_enabled: zonder rij false (AC-3, OV-2)');
 select is(app.integration_enabled(repeat('a', 63)), false, 'app.integration_enabled: een naam van precies 63 tekens is geldig');
@@ -171,13 +171,13 @@ select throws_ok($$select app.integration_enabled('A')$$, '22023', null, 'app.in
 select throws_ok($$select app.integration_enabled('a_b')$$, '22023', null, 'app.integration_enabled: naam a_b is 22023 (AC-7)');
 select throws_ok($$select app.integration_enabled(repeat('a', 64))$$, '22023', null, 'app.integration_enabled: naam van 64 tekens is 22023 (AC-7)');
 
--- AC-6: een gewone gebruiker en een admin zonder MFA krijgen 42501, ook vóór de naamcontrole.
+-- AC-6: a regular user and an admin without MFA get 42501, also before the name check.
 select throws_ok($$select app.set_integration_enabled('pg-een', true)$$, '42501', null, 'app.set_integration_enabled: een gewone gebruiker 42501 (AC-6)');
 select throws_ok($$select app.set_integration_enabled('A', true)$$, '42501', null, 'app.set_integration_enabled: een gewone gebruiker eerst 42501, ook bij een ongeldige naam');
 do $$ begin perform set_config('app.user_id', 'k-admin', true); perform set_config('app.session_strength', 'password', true); end $$;
 select throws_ok($$select app.set_integration_enabled('pg-een', true)$$, '42501', null, 'app.set_integration_enabled: een admin zonder MFA 42501 (AC-6)');
 
--- AC-6: een admin met MFA; één auditregel per echte wijziging.
+-- AC-6: an admin with MFA; one audit row per real change.
 do $$ begin perform set_config('app.user_id', 'k-admin', true); perform set_config('app.session_strength', 'mfa', true); end $$;
 select lives_ok($$select app.set_integration_enabled('pg-een', true)$$, 'integration_switches_definer_insert: een admin met MFA zet een nieuwe koppeling aan');
 select is(app.integration_enabled('pg-een'), true, 'integration_switches_definer_select: daarna leest integration_enabled true');
@@ -210,7 +210,7 @@ select results_eq(
   'app.set_integration_enabled: auditregels met de admin als actor, doeltype integration, doel-ID de naam, details {}'
 );
 
--- AC-6: app_migrator zonder actor (het script, OV-7).
+-- AC-6: app_migrator without an actor (the script, OV-7).
 do $$ begin perform set_config('app.user_id', '', true); perform set_config('app.session_strength', '', true); end $$;
 select lives_ok($$select app.set_integration_enabled('pg-drie', true)$$, 'app.set_integration_enabled: app_migrator zonder actor zet een koppeling aan (AC-6)');
 select lives_ok($$select app.set_integration_enabled('pg-drie', true)$$, 'app.set_integration_enabled: app_migrator nog eens aan: niets schrijven');
@@ -231,7 +231,7 @@ select throws_ok($$select app.set_integration_enabled('a_b', true)$$, '22023', n
 select throws_ok($$select app.set_integration_enabled(repeat('a', 64), true)$$, '22023', null, 'app.set_integration_enabled: app_migrator met naam van 64 tekens is 22023 (AC-7)');
 select throws_ok($$select app.integration_enabled('pg-drie')$$, '42501', null, 'app.integration_enabled: ook app_migrator zonder actor krijgt 42501 (AC-7)');
 
--- Rij buiten het register: de database kent het register niet; een rij voor een onbekende naam stoort niets (Randgevallen).
+-- Row outside the registry: the database does not know it; a row for an unknown name disturbs nothing (Edge cases).
 select is(
   (select count(*)::integer from app.integration_switches where name like 'pg-%'),
   2,

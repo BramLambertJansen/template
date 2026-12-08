@@ -1,16 +1,16 @@
--- app.mail_outbox en haar functies (spec mail-outbox, deel A: outbox/AC-1 t/m AC-12, AC-35, AC-36 en AC-45; ADR 0050 punt 4):
--- tabel, CHECKs, indexen, grants, vier policies op naam, opruimen via de bewaarcatalogus, app.enqueue_mail (client) en de functies
--- app.claim_mail, app.mark_mail_sent en app.mark_mail_failed (klasse job). Alles in één transactie die terugdraait.
--- Alles wat de nieuwe objecten raakt staat als tekst in een assert of in een hulpfunctie in plpgsql die fouten vangt, zodat een
--- ontbrekende migratie als falende assert verschijnt en niet als afgebroken script. De hulpfuncties wisselen per aanroep van rol
--- (zoals de testkit); pgTAP zelf draait nooit als app_definer, app_authenticated of app_jobs. Vereist dat app_migrator SET ROLE
--- app_jobs mag (db/init/02-test-tools.sql). Rijen met een eigen tijdstip zet de eigenaar (app_migrator, lid van app_definer) erin.
--- Binnen één transactie staat now() vast: een verlopen lease zetten we na door locked_until in het verleden te zetten.
+-- app.mail_outbox and its functions (spec mail-outbox, deel A: outbox/AC-1 to AC-12, AC-35, AC-36 and AC-45; ADR 0050
+-- point 4): table, CHECKs, indexes, grants, four policies by name, cleanup through the retention catalogue,
+-- app.enqueue_mail (client) and app.claim_mail, app.mark_mail_sent, app.mark_mail_failed (class job). All rolls back.
+-- Everything that touches the new objects is text in an assert or in a plpgsql helper that catches errors, so a
+-- missing migration shows up as a failing assert and not as an aborted script. The helpers switch role per call
+-- (like the test kit); pgTAP itself never runs as app_definer, app_authenticated or app_jobs. Requires app_migrator to
+-- SET ROLE app_jobs (db/init/02-test-tools.sql). The owner (app_migrator, in app_definer) inserts rows with own times.
+-- Within one transaction now() is fixed: we simulate an expired lease by setting locked_until in the past.
 begin;
 set search_path = tap, public;
 select plan(117);
 
--- Voert SQL uit als een rol en geeft '00000' (gelukt) of 'sqlstate|melding' terug; de fout draait alleen dit statement terug.
+-- Runs SQL as a role and returns '00000' (succeeded) or 'sqlstate|message'; the error rolls back only this statement.
 create function pg_temp.try_as(p_role text, p_sql text) returns text language plpgsql as $$
 declare v_result text;
 begin
@@ -25,7 +25,7 @@ begin
   return v_result;
 end $$;
 
--- Idem voor een query met één waarde; een fout geeft 'ERROR sqlstate'.
+-- Same for a query with one value; an error gives 'ERROR sqlstate'.
 create function pg_temp.query_as(p_role text, p_sql text) returns text language plpgsql as $$
 declare v_result text;
 begin
@@ -39,7 +39,7 @@ begin
   return v_result;
 end $$;
 
--- Voorbereiding: voert SQL uit als de huidige rol en meldt een fout alleen als waarschuwing (de asserts erna falen dan).
+-- Setup: runs SQL as the current role and reports an error only as a warning (the asserts after it then fail).
 create procedure pg_temp.prep(p_sql text) language plpgsql as $$
 begin
   begin
@@ -49,24 +49,24 @@ begin
   end;
 end $$;
 
--- Zet de actor zoals withUser() hem zet (set_config met is_local = true).
+-- Sets the actor as withUser() sets it (set_config with is_local = true).
 create procedure pg_temp.act(p_user text, p_strength text) language sql as $$
   select set_config('app.user_id', p_user, true), set_config('app.session_strength', p_strength, true)
 $$;
 
--- app.enqueue_mail als app_authenticated met de ingestelde actor.
+-- app.enqueue_mail as app_authenticated with the set actor.
 create function pg_temp.enq(p_user text, p_kind text default 'core.invitation') returns text language sql as $$
   select pg_temp.try_as('app_authenticated', format('select app.enqueue_mail(%L, %L)', p_kind, p_user))
 $$;
 
--- app.claim_mail als app_jobs: 'gebruiker:attempts' per geclaimde rij (op id), '-' zonder rij, 'ERROR sqlstate' bij een fout.
+-- app.claim_mail as app_jobs: 'user:attempts' per claimed row (by id), '-' without a row, 'ERROR sqlstate' on an error.
 create function pg_temp.claim(p_limit integer, p_lease integer, p_max integer) returns text language sql as $$
   select pg_temp.query_as('app_jobs', format(
     $q$select coalesce(string_agg(c.user_id || ':' || c.attempts, ',' order by c.id), '-') from app.claim_mail(%s, %s, %s) c$q$,
     p_limit, p_lease, p_max))
 $$;
 
--- Het id van de nieuwste rij van een gebruiker, en een momentopname van die rij als tekst.
+-- The id of a user's newest row, and a snapshot of that row as text.
 create function pg_temp.id_of(p_user text) returns bigint language plpgsql as $$
 begin
   return (select m.id from app.mail_outbox m where m.user_id = p_user order by m.id desc limit 1);
@@ -81,7 +81,7 @@ begin
   insert into snaps values (p_key, pg_temp.snap(p_user));
 end $$;
 
--- Een rij erin zetten als eigenaar (core-soort zonder adres, of een app-soort met adres), en daarna één rij claimen.
+-- Insert a row as owner (core kind without an address, or an app kind with an address), then claim one row.
 create procedure pg_temp.seed(p_user text, p_recipient text default null) language plpgsql as $$
 begin
   insert into app.mail_outbox (kind, user_id, recipient)
@@ -98,7 +98,7 @@ begin
     where id = pg_temp.id_of(p_user);
 end $$;
 
--- De SQL van app.mark_mail_sent en app.mark_mail_failed voor de nieuwste rij van een gebruiker.
+-- The SQL of app.mark_mail_sent and app.mark_mail_failed for a user's newest row.
 create function pg_temp.sent_sql(p_user text, p_attempt integer) returns text language sql as $$
   select format('select app.mark_mail_sent(%s, %s)::text', pg_temp.id_of(p_user), p_attempt)
 $$;
@@ -107,7 +107,7 @@ create function pg_temp.failed_sql(p_user text, p_attempt integer, p_error text,
   select format('select app.mark_mail_failed(%s, %s, %L, %s, %s)::text', pg_temp.id_of(p_user), p_attempt, p_error, p_max, p_backoff)
 $$;
 
--- Testgebruikers (better_auth heeft geen RLS; app_migrator is eigenaar). mo-admin is beheerder, mo-user gewone gebruiker.
+-- Test users (better_auth has no RLS; app_migrator is owner). mo-admin is admin, mo-user a regular user.
 insert into better_auth."user" (id, name, email, "emailVerified")
 select 'mo-' || n, 'Mo ' || n, 'mo-' || n || '@test.local', true
 from unnest(array['admin', 'user', 'pol', 'del', 'purge', 'chk', 't1', 't2', 't3', 'd', 'e', 'f', 'cas', 'keep',
@@ -124,7 +124,7 @@ select ok(
   'testomgeving: app_migrator mag SET ROLE app_jobs, app_definer en app_authenticated (db/init/02-test-tools.sql)'
 );
 
--- ===== outbox/AC-1: de tabel =====
+-- ===== outbox/AC-1: the table =====
 select results_eq(
   $$select c.relrowsecurity, c.relforcerowsecurity from pg_catalog.pg_class c where c.oid = to_regclass('app.mail_outbox')$$,
   $$values (true, true)$$,
@@ -267,7 +267,7 @@ select results_eq(
   'app.mail_outbox: precies vier policies to app_definer, één per commando, delete met app.retention_cutoff (outbox/AC-1)'
 );
 
--- ===== outbox/AC-2: de policies op naam =====
+-- ===== outbox/AC-2: the policies by name =====
 select is(
   pg_temp.try_as('app_definer', $$insert into app.mail_outbox (kind, user_id, recipient) values ('app.note', 'mo-pol', 'pol@test.local')$$),
   '00000',
@@ -310,7 +310,7 @@ select is(
   'app.mail_outbox: app_definer mag attempts niet inserten en kind, user_id en created_at niet updaten (kolomgrants, outbox/AC-1, outbox/AC-2)'
 );
 
--- ===== outbox/AC-3: de delete-policy en het opruimen via de bewaarcatalogus =====
+-- ===== outbox/AC-3: the delete policy and cleanup through the retention catalogue =====
 call pg_temp.prep($$insert into app.mail_outbox (kind, user_id, created_at) values
   ('core.invitation', 'mo-del', pg_catalog.now() - interval '31 days'),
   ('core.password_reset', 'mo-del', pg_catalog.now() - interval '29 days')$$);
@@ -348,7 +348,7 @@ select is(
   'app.retention_targets: bevat app.mail_outbox voor app_jobs (outbox/AC-3)'
 );
 
--- ===== outbox/AC-11 (kant van de database): de functies =====
+-- ===== outbox/AC-11 (database side): the functions =====
 select results_eq(
   $$select f.sig, p.proowner::regrole::text collate "default", p.prosecdef, coalesce(p.proconfig @> array['search_path=""'], false),
            (select count(*)::integer from pg_catalog.pg_proc o join pg_catalog.pg_namespace n on n.oid = o.pronamespace
@@ -385,7 +385,7 @@ select is(
   'app.enqueue_mail: neemt pg_advisory_xact_lock(1835100524, hashtext(p_user_id)), de vorm met twee sleutels (outbox/AC-7)'
 );
 
--- ===== outbox/AC-4: een enqueue door een admin met MFA =====
+-- ===== outbox/AC-4: an enqueue by an admin with MFA =====
 call pg_temp.act('mo-admin', 'mfa');
 select is(pg_temp.enq('mo-t1'), '00000', 'app.enqueue_mail: een admin met MFA zet een uitnodiging in de rij (outbox/AC-4)');
 select results_eq(
@@ -397,7 +397,7 @@ select results_eq(
   'app.enqueue_mail: één rij met recipient null, attempts 0 en send_after rond nu (outbox/AC-4)'
 );
 
--- ===== outbox/AC-5: de weigeringen =====
+-- ===== outbox/AC-5: the refusals =====
 call pg_temp.act('', '');
 select is(left(pg_temp.enq('mo-t2'), 5), '42501', 'app.enqueue_mail: zonder actor faalt met 42501 (outbox/AC-5)');
 call pg_temp.act('mo-user', 'mfa');
@@ -418,7 +418,7 @@ select is(
   'app.enqueue_mail: een geweigerde enqueue laat geen rij achter (outbox/AC-5)'
 );
 
--- ===== outbox/AC-6: een terugdraaiende transactie laat geen rij achter =====
+-- ===== outbox/AC-6: a rolled-back transaction leaves no row =====
 create function pg_temp.enqueue_then_fail(p_user text) returns text language plpgsql as $$
 begin
   begin
@@ -438,7 +438,7 @@ select is(
   'app.enqueue_mail: na een fout in dezelfde transactie is er geen rij achtergebleven (outbox/AC-6)'
 );
 
--- ===== outbox/AC-7: dubbel =====
+-- ===== outbox/AC-7: duplicate =====
 select is(pg_temp.enq('mo-d'), '00000', 'app.enqueue_mail: de eerste enqueue voor mo-d slaagt (outbox/AC-7)');
 select is(pg_temp.enq('mo-d'), '00000', 'app.enqueue_mail: de tweede enqueue terwijl de eerste rij wacht slaagt (outbox/AC-7)');
 select is(
@@ -497,7 +497,7 @@ select results_eq(
   'app.enqueue_mail: een verzonden of mislukte rij telt niet als wachtend: er komt een nieuwe rij (outbox/AC-7)'
 );
 
--- ===== outbox/AC-12: cascade bij het verwijderen van de gebruiker =====
+-- ===== outbox/AC-12: cascade on deleting the user =====
 call pg_temp.seed('mo-cas');
 call pg_temp.seed('mo-cas');
 select is(
@@ -522,12 +522,12 @@ select is(
   'app.mail_outbox: een rij voor een onbekende gebruiker faalt met 23503 (outbox/AC-1, outbox/AC-12)'
 );
 
--- ===== Vanaf hier claimt app.claim_mail: begin met een lege tabel (FORCE RLS alleen in deze transactie uit) =====
+-- ===== From here app.claim_mail claims: start with an empty table (FORCE RLS off only in this transaction) =====
 call pg_temp.prep($$alter table app.mail_outbox no force row level security$$);
 call pg_temp.prep($$delete from app.mail_outbox$$);
 call pg_temp.prep($$alter table app.mail_outbox force row level security$$);
 
--- ===== outbox/AC-8: claimen =====
+-- ===== outbox/AC-8: claiming =====
 call pg_temp.seed('mo-c1');
 call pg_temp.seed('mo-c2');
 call pg_temp.seed('mo-c3');
@@ -593,7 +593,7 @@ select is(
   'app.claim_mail: als app_authenticated faalt met 42501 (outbox/AC-8, outbox/AC-11)'
 );
 
--- ===== outbox/AC-9: als verzonden markeren =====
+-- ===== outbox/AC-9: marking as sent =====
 call pg_temp.seed_claimed('mo-s2', 's2@test.local');
 select is(
   pg_temp.query_as('app_jobs', pg_temp.sent_sql('mo-s2', 1)),
@@ -628,7 +628,7 @@ select is(
   'app.mark_mail_sent: als app_authenticated faalt met 42501 (outbox/AC-11)'
 );
 
--- ===== outbox/AC-10: als mislukt markeren =====
+-- ===== outbox/AC-10: marking as failed =====
 call pg_temp.seed_claimed('mo-f1');
 select is(
   pg_temp.query_as('app_jobs', pg_temp.failed_sql('mo-f1', 1, 'SMTP_ERROR', 5, 60)),
@@ -706,7 +706,7 @@ select is(
   '22023,22023,22023,22023',
   'app.mark_mail_failed: p_max_attempts 0 en p_backoff_seconds -1 falen met 22023, met en zonder geldige claim (outbox/AC-10)'
 );
--- mo-f5 heeft een verlopen lease en zou in de volgende claims weer meekomen: nu definitief mislukt.
+-- mo-f5 has an expired lease and would come along again in the next claims: now failed for good.
 call pg_temp.prep($$update app.mail_outbox set failed_at = pg_catalog.now() where user_id = 'mo-f5'$$);
 select is(
   pg_temp.query_as('app_jobs', 'select app.mark_mail_failed(-1, 1, ''SMTP_ERROR'', 5, 60)::text'),
@@ -724,7 +724,7 @@ select is(
   'app.mark_mail_failed: als app_authenticated faalt met 42501 (outbox/AC-11)'
 );
 
--- ===== outbox/AC-35: een vervangen claim =====
+-- ===== outbox/AC-35: a replaced claim =====
 call pg_temp.seed_claimed('mo-v1', 'v1@test.local');
 call pg_temp.prep($$update app.mail_outbox set locked_until = pg_catalog.now() - interval '1 second' where user_id = 'mo-v1'$$);
 select is(pg_temp.claim(10, 300, 5), 'mo-v1:2', 'voorbereiding: de verlopen rij wordt opnieuw geclaimd met attempts 2 (outbox/AC-35)');
@@ -760,7 +760,7 @@ select results_eq(
   'app.mark_mail_sent: de nieuwe claim zet sent_at en maakt recipient leeg (outbox/AC-35)'
 );
 
--- ===== outbox/AC-36: een verlopen claim zonder nieuwe claim =====
+-- ===== outbox/AC-36: an expired claim without a new claim =====
 call pg_temp.seed_claimed('mo-x1');
 call pg_temp.prep($$update app.mail_outbox set locked_until = pg_catalog.now() - interval '1 second' where user_id = 'mo-x1'$$);
 call pg_temp.keep('x1-verlopen', 'mo-x1');
@@ -791,7 +791,7 @@ select is(
   'app.mark_mail_sent: een tweede aanroep geeft false (outbox/AC-36)'
 );
 
--- ===== outbox/AC-45: begrensde pogingen =====
+-- ===== outbox/AC-45: bounded attempts =====
 call pg_temp.seed('mo-m1', 'm1@test.local');
 call pg_temp.prep($$update app.mail_outbox set attempts = 5, locked_until = pg_catalog.now() - interval '1 second' where user_id = 'mo-m1'$$);
 call pg_temp.seed('mo-m2');

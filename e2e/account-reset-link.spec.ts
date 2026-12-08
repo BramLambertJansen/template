@@ -9,9 +9,9 @@ import {
 } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
 
-// Resetlink sturen in de UI (spec accountbeheer-uitbreiding, accounts/AC-16): menu, ConfirmDialog, de mail uit Mailpit,
-// /uitnodiging?soort=reset en inloggen met het nieuwe wachtwoord, tegen de echte stack met CSP aan en axe op 375 en 1280 px.
-// De API-kant staat in test/api/account-reset-link.int.test.ts.
+// Sending a reset link in the UI (spec accountbeheer-uitbreiding, accounts/AC-16): menu, ConfirmDialog, the mail from
+// Mailpit, /uitnodiging?soort=reset and signing in with the new password, against the real stack with CSP on and axe at
+// 375 and 1280 px. The API side is in test/api/account-reset-link.int.test.ts.
 const NEW_PASSWORD = 'nw-e2e-'.repeat(2);
 
 async function axeAtBothWidths(page: Page): Promise<void> {
@@ -51,7 +51,7 @@ test('accounts/AC-16 en outbox/AC-44: resetlink sturen, melding "staat klaar", n
   await expect(row).toContainText('Actief');
 
   await row.getByRole('button', { name: 'Acties voor Rita Reset' }).click();
-  // Spec privacy, deel C: `Verwijderen` staat als laatste actie bij elk account behalve het eigen.
+  // Spec privacy, part C: `Verwijderen` is the last action on every account except one's own.
   await expect(page.getByRole('menuitem')).toHaveText(['Resetlink sturen', 'Blokkeren', 'Deactiveren', 'Verwijderen']);
   await axeAtBothWidths(page);
   await page.getByRole('menuitem', { name: 'Resetlink sturen', exact: true }).click();
@@ -69,7 +69,7 @@ test('accounts/AC-16 en outbox/AC-44: resetlink sturen, melding "staat klaar", n
   await expect(dialog).toBeHidden();
   await expect(row.getByRole('button', { name: 'Acties voor Rita Reset' })).toBeFocused();
 
-  // De mail komt van de worker van de outbox (interval 5 s): invitationLink wacht in Mailpit tot hij er is.
+  // The mail comes from the outbox worker (interval 5 s): invitationLink waits in Mailpit until it is there.
   const link = await invitationLink(user.email);
   expect(link).toContain('soort=reset');
   const target = await (await browser.newContext({ extraHTTPHeaders: clientIpHeaders() })).newPage();
@@ -86,7 +86,7 @@ test('accounts/AC-16 en outbox/AC-44: resetlink sturen, melding "staat klaar", n
   await target.getByLabel('E-mailadres').fill(user.email);
   await target.getByLabel('Wachtwoord').fill(NEW_PASSWORD);
   await target.getByRole('button', { name: 'Inloggen' }).click();
-  // Een gewone gebruiker landt op "Home" (zoals na een uitnodiging in e2e/accounts.spec.ts), een beheerder op "Dashboard".
+  // A regular user lands on "Home" (as after an invitation in e2e/accounts.spec.ts), an admin on "Dashboard".
   await expect(target.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
   expect(csp).toStrictEqual([]);
 });
@@ -132,7 +132,7 @@ test('accounts/AC-16: een gedeactiveerd account: de dialoog toont de eigen tekst
   await page.getByRole('menuitem', { name: 'Resetlink sturen', exact: true }).click();
   const dialog = page.getByRole('alertdialog', { name: 'Resetlink sturen?' });
 
-  // Intussen deactiveert dezelfde admin het account in een tweede sessie; de dialoog hierboven staat nog open.
+  // Meanwhile the same admin deactivates the account in a second session; the dialog above is still open.
   const other = await (await page.context().browser()?.newContext({ extraHTTPHeaders: clientIpHeaders() }))?.newPage();
   if (other === undefined) throw new Error('geen tweede pagina');
   await signInAsAdmin(other, admin);

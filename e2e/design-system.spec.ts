@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { clientIpHeaders, createAccount, PASSWORD, freshTotpFor } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
 
-// Open een tabblad van /design-system (spec designsystem-toolbox); een sectie buiten het open tabblad is verborgen.
+// Opens a tab of /design-system (spec designsystem-toolbox); a section outside the open tab is hidden.
 async function openVak(page: Page, label: string): Promise<void> {
   const tab = page
     .getByRole('tablist', { name: 'Onderdelen per soort' })
@@ -21,9 +21,9 @@ const VAKKEN = [
   'Patronen',
 ];
 
-// De catalogus als beveiligde pagina in de app (spec design-system): admin met MFA, binnen de AppShell. Op 375 en 1280 px,
-// licht en donker: axe, geen CSP-schendingen, geen horizontaal scrollen, precies een main/Hoofdmenu/Profielmenu, en de
-// toetsenbordafspraken (Esc sluit, focus terug op de knop). Een user krijgt de geen-toegang-melding.
+// The catalogue as a protected page in the app (spec design-system): admin with MFA, inside the AppShell. At 375 and
+// 1280 px, light and dark: axe, no CSP violations, no horizontal scroll, exactly one main/Hoofdmenu/Profielmenu, and
+// the keyboard conventions (Esc closes, focus back on the button). A user gets the no-access message.
 async function signInAsAdmin(page: Page): Promise<void> {
   const admin = await createAccount('admin', { totp: true });
   await page.goto('/login');
@@ -43,7 +43,7 @@ for (const width of [375, 1280]) {
   test.describe(`design-system op ${String(width)} px`, () => {
     test.use({ viewport: { width, height: 900 } });
 
-    // Spec designsystem-toolbox/AC-6: axe per tabblad, in licht en donker; ook design-system/AC-5.
+    // Spec designsystem-toolbox/AC-6: axe per tab, in light and dark; also design-system/AC-5.
     test('axe in licht en donker, zonder CSP-schendingen of horizontaal scrollen', async ({ page }) => {
       const csp = collectCspViolations(page);
       await signInAsAdmin(page);
@@ -68,7 +68,7 @@ for (const width of [375, 1280]) {
       await expect(page.getByRole('button', { name: 'Profielmenu' })).toHaveCount(1);
       await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
 
-      // Als tekst: de e2e-tsconfig kent geen DOM-types.
+      // As text: the e2e tsconfig has no DOM types.
       const overflow = await page.evaluate<number>('document.documentElement.scrollWidth - window.innerWidth');
       expect(overflow).toBeLessThanOrEqual(0);
       expect(csp).toStrictEqual([]);
@@ -102,7 +102,7 @@ test('UI-index toont tabblad zonder bronpad of importnaam; beide toastvoorbeelde
   await expect(page).toHaveURL(/q=RouteError/);
   await page.reload();
   await expect(index.getByLabel('Component zoeken')).toHaveValue('RouteError');
-  // designsystem-toolbox/AC-9: bronpad en importnaam staan alleen in feiten.mjs componenten (ADR 0048).
+  // designsystem-toolbox/AC-9: source path and import name are only in feiten.mjs componenten (ADR 0048).
   const row = index.getByRole('row', { name: /RouteError/ });
   await expect(row).toContainText('Meldingen en status');
   await expect(row).not.toContainText('src/core/web/ui/route-error.tsx');
@@ -188,7 +188,7 @@ test('design-system/AC-10: de pagina doet geen aanroep naar /api/ buiten /api/me
   });
   await page.goto('/design-system');
   await expect(page.getByRole('heading', { level: 1, name: 'Design system' })).toBeVisible();
-  // Spec designsystem-toolbox/AC-8: ook tabbladen wisselen en Toon doen geen aanroep.
+  // Spec designsystem-toolbox/AC-8: switching tabs and "Toon" make no call either.
   for (const vak of VAKKEN) await openVak(page, vak);
   const index = page.getByRole('region', { name: 'Componentenindex' });
   await index.getByLabel('Component zoeken').fill('Combobox');

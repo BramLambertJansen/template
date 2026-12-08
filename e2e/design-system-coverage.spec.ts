@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { clientIpHeaders, createAccount, PASSWORD, freshTotpFor } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
 
-// Open een tabblad van /design-system (spec designsystem-toolbox); een sectie buiten het open tabblad is verborgen.
+// Opens a tab of /design-system (spec designsystem-toolbox); a section outside the open tab is hidden.
 async function openVak(page: Page, label: string): Promise<void> {
   const tab = page
     .getByRole('tablist', { name: 'Onderdelen per soort' })
@@ -21,7 +21,7 @@ async function openCatalogue(page: Page) {
   await page.getByRole('button', { name: 'Bevestigen' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
   await page.goto('/design-system');
-  // De catalogus laadt lazy; hetzelfde gereedheidspatroon als de bestaande UI-basics-tests.
+  // The catalogue loads lazily; the same readiness pattern as the existing UI basics tests.
   await page.getByRole('region', { name: 'Componentenindex' }).waitFor();
   await expect(page.getByRole('heading', { level: 1, name: 'Design system' })).toBeVisible();
 }
@@ -37,7 +37,7 @@ for (const width of [375, 1280]) {
     test('ieder indexitem heeft een werkend, focusbaar voorbeeld; zoeken blijft behouden', async ({ page }) => {
       await openCatalogue(page);
       const index = page.getByRole('region', { name: 'Componentenindex' });
-      // Spec designsystem-toolbox/AC-3: de lijst staat dicht; Toon opent het tabblad van het voorbeeld en zet de focus.
+      // Spec designsystem-toolbox/AC-3: the list is collapsed; "Toon" opens the tab of the example and sets the focus.
       await index.getByRole('button', { name: 'Lijst met alle componenten' }).click();
       const rows = index.getByRole('row');
       const controls = index.getByRole('button', { name: /^Toon / });
