@@ -1,12 +1,12 @@
 import path from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
-// tests-naar-vermogen AC-1, AC-2, AC-6 (CI-kenmerk) en AC-7 met een geïnjecteerde proef.
-// Vorm van test/setup/vermogen.ts:
+// tests-naar-vermogen AC-1, AC-2, AC-6 (CI marker) and AC-7 with an injected probe.
+// Shape of test/setup/vermogen.ts:
 //   export default function setup(project: { provide(sleutel: 'kooi', waarde: Kooi): void }, proef?: () => Proef)
 //   export function vermogen(naam: 'kooi', lees?: (sleutel: string) => unknown): { ontbreekt: boolean; melding: string }
 // `Proef` is `{ soort: 'goed' | 'start-niet' | 'schermt-niet-af', melding: string }` (kooi.mjs `oordeelProef`).
-// De setup geeft de uitslag door via provide('kooi', proef); `vermogen` leest hem met `inject` (of `lees`).
+// The setup passes the result on through provide('kooi', proef); `vermogen` reads it with `inject` (or `lees`).
 type Proef = { soort: 'goed' | 'start-niet' | 'schermt-niet-af'; melding: string };
 type Project = { provide: (sleutel: string, waarde: unknown) => void };
 type Setup = (project: Project, proef?: () => Proef) => unknown;
@@ -100,7 +100,7 @@ describe('dicht vallen (tests-naar-vermogen/AC-2)', () => {
     const { vermogen } = await laad();
     expect(vermogen, 'export vermogen van test/setup/vermogen.ts').toBeTypeOf('function');
     if (vermogen === undefined) return;
-    // Dit bestand draait in het project `unit`.
+    // This file runs in the project `unit`.
     expect(() => vermogen('kooi', () => undefined)).toThrow(/unit/);
   });
 });
