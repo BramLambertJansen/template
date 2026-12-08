@@ -298,8 +298,9 @@ Each PR ticks its own line with the test file that proves it; the last part also
       `test/scripts/english-comments-l.test.ts`).
 - [ ] Part M: `test/hooks`, first half.
 - [ ] Part N: `test/hooks`, second half.
-- [ ] Part O: `test/rails`, first half.
-- [ ] Part P: `test/rails`, second half.
+- [x] Part O: `test/rails`, first half, up to and including the boundary `test/rails/eslint.test.ts`, 87 files, 632
+      units (`test/scripts/english-comments-o.test.ts`).
+- [ ] Part P: `test/rails`, second half, the files after the boundary `test/rails/eslint.test.ts`.
 - [ ] Part Q: `test/scripts`, first half.
 - [ ] Part R: `test/scripts`, second half.
 - [ ] Part S: `test/security`, `test/api`.

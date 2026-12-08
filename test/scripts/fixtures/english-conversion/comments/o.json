@@ -1426,5 +1426,36 @@
       }
     ]
   },
-  "kept": []
+  "kept": [
+    {
+      "file": "test/rails/ac-dekking.test.ts",
+      "text": "   dekkingVanSpec({ file, text }, boom)  → { eigenaar, stand: 'niet' | 'deels' | 'gebouwd', gebouwd: string[], levend: string[] }",
+      "class": "commented-code"
+    },
+    {
+      "file": "test/rails/ac-dekking.test.ts",
+      "text": "   acDekking(boom)                       → Map<specpad, Dekking>; boom = { bestanden, lees }",
+      "class": "commented-code"
+    },
+    {
+      "file": "test/rails/archief-spec-links.test.ts",
+      "text": "* The link reports (\"wijst naar niets\") about `file`. ",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/check-roadmap-structuur.test.ts",
+      "text": "   roadmap:stand:<regel>           R3 (dated status prose)",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/check-roadmap-structuur.test.ts",
+      "text": "   roadmap:kop:<naam>              missing required heading (Nu, Volgende, Geparkeerd, Besluiten)",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/check-roadmap-structuur.test.ts",
+      "text": "   roadmap:structuur               base had ## Nu, head did not (\"structuur verwijderd\")",
+      "class": "quote"
+    }
+  ]
 }
