@@ -6,13 +6,13 @@ import type { Mail } from '../mail/smtp.ts';
 import { MailSendError, runWithMailOutcome } from './mail-outcome.ts';
 import { createAuthOptions } from './options.ts';
 
-// sendResetPassword (spec accountbeheer-uitbreiding, accounts/AC-16): met credential-account de resetmail met TTL, zonder de
-// uitnodiging (7 dagen). Zonder database: een nagebootste pool beantwoordt de twee queries uit de spec (credential-check en de
-// `update … "expiresAt" = least(…)`), herkend aan hun SQL.
+// sendResetPassword (spec accountbeheer-uitbreiding, accounts/AC-16): with a credential account the reset mail with TTL,
+// without one the invitation (7 days). Without a database: a simulated pool answers the two queries from the spec
+// (credential check and the `update … "expiresAt" = least(…)`), recognised by their SQL.
 const ORIGIN = 'https://app.example.test';
 const USER = { id: 'u1', email: 'rita@example.test', name: 'Rita' };
 
-// De TTL staat pas na de bouw in limits.ts; tot dan faalt deze assertie, niet een import.
+// The TTL is in limits.ts only after the build; until then this assertion fails, not an import.
 function resetTtl(): number {
   const value: unknown = Reflect.get(limits, 'RESET_LINK_TTL_SECONDS');
   expect(value).toBe(3600);
@@ -106,9 +106,9 @@ describe('sendResetPassword: keuze tussen resetmail en uitnodiging', () => {
     expect(queries.some((query) => /^\s*update/i.test(query.sql))).toBe(false);
   });
 
-  // Gewijzigd door spec mail-outbox (deel B, OV-13): buiten een mail-outcome-context gooit de callback een MailSendError zonder
-  // cause en zonder tekst van de oorspronkelijke fout (Better Auth logt hooguit die vaste melding); binnen een context lost hij
-  // op en ligt de fout in de context (zie de tests hieronder).
+  // Changed by spec mail-outbox (part B, OV-13): outside a mail-outcome context the callback throws a MailSendError without
+  // cause and without text of the original error (Better Auth logs at most that fixed message); inside a context it
+  // resolves and the error is in the context (see the tests below).
   test('accounts/AC-16: geeft de update geen rij, dan een MailSendError en geen mail (fail-closed)', async () => {
     const { send, sendMail, sendInvitation } = fixture({ updated: false });
 
@@ -178,8 +178,9 @@ describe('sendResetPassword binnen een mail-outcome-context (spec mail-outbox, O
     expect(sendMail).toHaveBeenCalledOnce();
   });
 
-  // Review deel B (bevinding 3): tussen de controle in sendCoreMail en de callback kan de gebruiker een wachtwoord instellen; de
-  // callback kiest dan de credential-tak. Met een verwachte soort die niet past, verstuurt hij niets en zet hij skipped (geen fout).
+  // Review part B (finding 3): between the check in sendCoreMail and the callback the user can set a password; the
+  // callback then takes the credential branch. With an expected kind that does not match, it sends nothing and sets
+  // skipped (no error).
   test('outbox/AC-24: context invitation, account mét credential: geen verzending, skipped, niet failed', async () => {
     const { send, sendMail, sendInvitation } = fixture({ credential: true });
 

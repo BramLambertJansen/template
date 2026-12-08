@@ -1,23 +1,24 @@
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { UserId } from '../../shared/ids.ts';
 
-// Alleen types (geen pool, geen verbinding): route-code en createApp typen hiermee zonder index.ts te laden.
+// Types only (no pool, no connection): route code and createApp type with these without loading index.ts.
 
-// Drizzle over de verbinding van één transactie (ADR 0042); de handler ziet nooit de pool. Tabellen en views voor queries op
-// `tx`: `src/api/db/schema.ts` in de app (gegenereerd met `pnpm db:generate`); core importeert dat schema niet.
+// Drizzle over the connection of one transaction (ADR 0042); the handler never sees the pool. Tables and views for
+// queries on `tx`: `src/api/db/schema.ts` in the app (generated with `pnpm db:generate`); core does not import that
+// schema.
 export type Tx = NodePgDatabase;
 
 export type SessionStrength = 'password' | 'mfa';
 
-// userId is een branded UserId (framework §4, ADR 0042): dezelfde brand als de kolommen in het Drizzle-schema.
+// userId is a branded UserId (framework §4, ADR 0042): the same brand as the columns in the Drizzle schema.
 export interface Actor {
   readonly userId: UserId;
   readonly sessionStrength: SessionStrength;
 }
 
-// Rate limit (spec rate-limit): één telling per request in een eigen korte transactie vóór die van de route, zodat een
-// read-only GET ook telt en een route die faalt en terugrolt toch meetelt. De sleutel is bucket + de actor, nooit gekozen
-// door de aanroeper. Boven max: AppError RATE_LIMITED met retryAfter in seconden.
+// Rate limit (spec rate-limit): one count per request in an own short transaction before the route's, so a
+// read-only GET counts too and a route that fails and rolls back still counts. The key is bucket + the actor, never
+// chosen by the caller. Above max: AppError RATE_LIMITED with retryAfter in seconds.
 export interface RateLimit {
   readonly bucket: string;
   readonly windowSeconds: number;
@@ -27,17 +28,17 @@ export interface RateLimit {
 export type TransactionOutcome = 'committed' | 'rolledBack' | 'unknown';
 
 export interface WithUserOptions {
-  // De server-gegenereerde requestId (ADR 0051): komt als `app.request_id` in de transactie, voor de auditregels.
+  // The server-generated requestId (ADR 0051): goes into the transaction as `app.request_id`, for the audit rows.
   readonly requestId: string;
-  // GET-routes: de transactie is read only (framework §6).
+  // GET routes: the transaction is read only (framework §6).
   readonly readOnly?: boolean;
   readonly rateLimit?: RateLimit;
-  // Na vrijgeven van de verbinding; alleen een bevestigde rollback staat destructieve compensatie toe.
+  // After releasing the connection; only a confirmed rollback allows destructive compensation.
   readonly onTransactionOutcome?: (outcome: TransactionOutcome) => void;
 }
 
-// Wat withUser binnen de transactie al weet: de rol uit user_roles (framework §6: per request uit de database), of null.
-// Een naam uit app.roles; of het register van de app hem kent, beslist can() (spec rollenregister).
+// What withUser already knows inside the transaction: the role from user_roles (framework §6: per request from the
+// database), or null. A name from app.roles; whether the app's registry knows it, can() decides (spec rollenregister).
 export interface ActorRole {
   readonly role: string | null;
 }
@@ -48,15 +49,15 @@ export type WithUser = <T>(
   options: WithUserOptions,
 ) => Promise<T>;
 
-// Achtergrondtaken (ADR 0050 punt 1–2): een taak heeft een naam (voor de log) en een vast nummer, de tweede sleutel van de
-// advisory lock. Overslaan (lock bezet, try-variant) is zichtbaar als { ran: false }, niet als exception.
+// Background jobs (ADR 0050 point 1–2): a job has a name (for the log) and a fixed number, the second key of the
+// advisory lock. Skipping (lock taken, try variant) is visible as { ran: false }, not as an exception.
 export interface JobRef {
   readonly name: string;
   readonly key: number;
 }
 
 export interface WithJobOptions {
-  // Wachten op de lock (pg_advisory_xact_lock) in plaats van overslaan; begrensd door de statement_timeout van app_jobs.
+  // Wait for the lock (pg_advisory_xact_lock) instead of skipping; bounded by the statement_timeout of app_jobs.
   readonly wait?: boolean;
 }
 

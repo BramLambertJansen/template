@@ -11,7 +11,7 @@ const actor = { userId: UserId.parse('outcome-user'), sessionStrength: 'password
 const requestId = 'outcome-request';
 afterEach(() => vi.restoreAllMocks());
 
-// Unit-faultinjectie op de drivergrens: COMMIT kan uitgevoerd zijn voordat zijn bevestiging verloren gaat.
+// Unit fault injection at the driver boundary: COMMIT can have run before its acknowledgement is lost.
 function fixture(failAt?: 'commit' | 'rollback') {
   const events: string[] = [];
   let committed = false;
