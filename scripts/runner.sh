@@ -98,8 +98,8 @@ origin_untrusted() {
   exit 1
 }
 
-# Provenance of origin: exactly one remote.origin.url, from the config of the repo itself (not from ~/.gitconfig, XDG or an
-# include file), and git uses that url unchanged (no url.<x>.insteadOf that redirects it). Other insteadOf or
+# Provenance of origin: exactly one remote.origin.url, from the config of the repo itself (not from ~/.gitconfig, XDG or
+# an include file), and git uses that url unchanged (no url.<x>.insteadOf that redirects it). Other insteadOf or
 # include lines may stay.
 check_origin_url() {
   local origins count file url expected used
