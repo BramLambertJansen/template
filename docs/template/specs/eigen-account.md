@@ -1,213 +1,213 @@
 ---
-status: goedgekeurd # #484
+status: approved # #484
 namespace: eigen-account
 ---
 
-# Eigen account: naam, wachtwoord, sessies en e-mailadres
+# Own account: name, password, sessions and email address
 
-> Goedgekeurd door de agent onder mandaat van de eigenaar (2026-10-11). Elke open vraag is besloten volgens de aanbeveling
-> erbij; zie `docs/reviews/2026-10-11-keuzes-agent.md`. De eigenaar heeft dit bevestigd (2026-11-23).
+> Approved by the agent under the owner's mandate (2026-10-11). Every open question was decided according to the recommendation
+> with it; see `docs/reviews/2026-10-11-keuzes-agent.md`. The owner confirmed this (2026-11-23).
 
-Geen kop weglaten; "n.v.t. — reden" mag. Ontbreekt een antwoord, dan vraagt de agent het.
+Do not omit a heading; "n/a — reason" is allowed. If an answer is missing, the agent asks for it.
 
-## Doel
+## Goal
 
-Elke ingelogde gebruiker beheert op `/account` zijn eigen naam, wachtwoord en sessies, en wijzigt zijn e-mailadres met een
-bevestiging via het oude én het nieuwe adres (roadmap stuk 3e).
+Every signed-in user manages their own name, password and sessions on `/account`, and changes their email address with a
+confirmation via both the old and the new address (roadmap part 3e).
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-| Rol | Ziet | Mag |
+| Role | Sees | May |
 |---|---|---|
-| anoniem | — (`/account` en `/email-bevestigen` sturen naar `/login`, daarna terug) | — |
-| `user` | `/account` via het profielmenu | eigen naam, wachtwoord, sessies en e-mailadres |
-| `admin` (MFA) | idem; zonder MFA-sessie stuurt de bestaande guard hem eerst naar de TOTP-stap | idem; sectie "Herstelcodes" volgt uit spec `accountbeheer-uitbreiding` |
+| anonymous | — (`/account` and `/email-bevestigen` send to `/login`, then back) | — |
+| `user` | `/account` via the profile menu | own name, password, sessions and email address |
+| `admin` (MFA) | same; without an MFA session the existing guard first sends them to the TOTP step | same; section "Herstelcodes" follows from spec `accountbeheer-uitbreiding` |
 
-- Alles werkt alleen op het eigen account: de routes nemen de gebruiker uit `ctx.actor`, nooit uit de invoer.
-- Sessie-ID's van andere gebruikers bestaan voor de route niet: een vreemd ID geeft `NOT_FOUND`, geen `FORBIDDEN` (geen enumeratie).
-- **Wat de API afdwingt:** `me:*` eist voor een admin MFA (`can()`). `/change-password` en `/change-email` kennen geen rol: een before-hook
-  weigert ze als `twoFactorEnabled` en de sessie niet `mfa` is. Een admin zonder TOTP heeft geen sterkere factor; daar werkt alleen de UI-guard.
+- Everything works only on the user's own account: the routes take the user from `ctx.actor`, never from the input.
+- Session IDs of other users do not exist for the route: a foreign ID gives `NOT_FOUND`, not `FORBIDDEN` (no enumeration).
+- **What the API enforces:** `me:*` requires MFA for an admin (`can()`). `/change-password` and `/change-email` know no role: a before-hook
+  refuses them if `twoFactorEnabled` and the session is not `mfa`. An admin without TOTP has no stronger factor; there only the UI guard works.
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-- **Geen migratie.** Naam, e-mail, `emailVerified` en sessies staan al in `better_auth` (ADR 0010); alleen `auth_service` raakt ze.
-- **Better Auth-configuratie** (`src/core/api/auth/options.ts`): `user.changeEmail.enabled: true` met `sendChangeEmailConfirmation` (mail naar
-  het oude adres) en `emailVerification.sendVerificationEmail` (mail naar het nieuwe adres); geldigheid `EMAIL_CHANGE_TTL_SECONDS` (OV-5).
-  Beide mails linken naar `${APP_ORIGIN}/email-bevestigen?token=…` (eigen URL uit het token); de `url` en `callbackURL` van Better Auth vallen weg.
-- **Hooks** (`hooks.before`/`after`, test per regel):
-  - before `/change-password`: `revokeOtherSessions !== true` → `VALIDATION` (het veld komt uit de body); leest de oude sessie (sterkte,
-    `createdAt`) voor de after-hook, want daar is die al verwijderd. After: de nieuwe sessie (`ctx.context.newSession`) krijgt sterkte én
-    `createdAt` van de oude (OV-8); het antwoord wordt `{ user }` zonder `token`.
-  - before `/change-password` en `/change-email`: `twoFactorEnabled` en sterkte ≠ `mfa` → `MFA_REQUIRED`.
-  - before `/change-email`: verse sessie eisen (Better Auth gebruikt hier `sensitiveSessionMiddleware`, geen `freshAge`; OV-4). Is het adres
-    bezet, dan stuurt de hook een neutrale mail naar het oude adres en antwoordt zelf `{ status: true }` (OV-9).
-  - before `/verify-email`: sessie verplicht (vangnet; Better Auth maakt anders bij stap 2 zelf een sessie).
-- **`disabledPaths` erbij** (404, test per pad): `/update-user`, `/update-session`, `/list-sessions`, `/revoke-session`, `/revoke-sessions`,
-  `/revoke-other-sessions`, `/send-verification-email` (anoniem: mailt zodra `sendVerificationEmail` bestaat elk account met `emailVerified =
-  false`, dus elke uitnodiging) en `/verify-email` (GET; bevestigen via de eigen POST-route). Geen nieuwe plugin (kern van Better Auth 1.7.7).
-- `SessionInfo` in `src/core/api/auth/auth.ts` krijgt `sessionId`, zodat een route weet welke sessie "deze" is.
+- **No migration.** Name, email, `emailVerified` and sessions are already in `better_auth` (ADR 0010); only `auth_service` touches them.
+- **Better Auth configuration** (`src/core/api/auth/options.ts`): `user.changeEmail.enabled: true` with `sendChangeEmailConfirmation` (mail to
+  the old address) and `emailVerification.sendVerificationEmail` (mail to the new address); validity `EMAIL_CHANGE_TTL_SECONDS` (OV-5).
+  Both mails link to `${APP_ORIGIN}/email-bevestigen?token=…` (own URL from the token); the `url` and `callbackURL` of Better Auth are dropped.
+- **Hooks** (`hooks.before`/`after`, a test per rule):
+  - before `/change-password`: `revokeOtherSessions !== true` → `VALIDATION` (the field comes from the body); reads the old session (strength,
+    `createdAt`) for the after-hook, because by then it has been deleted. After: the new session (`ctx.context.newSession`) gets the strength and
+    `createdAt` of the old one (OV-8); the response becomes `{ user }` without `token`.
+  - before `/change-password` and `/change-email`: `twoFactorEnabled` and strength ≠ `mfa` → `MFA_REQUIRED`.
+  - before `/change-email`: require a fresh session (Better Auth uses `sensitiveSessionMiddleware` here, not `freshAge`; OV-4). If the address
+    is taken, the hook sends a neutral mail to the old address and itself responds `{ status: true }` (OV-9).
+  - before `/verify-email`: session mandatory (safety net; otherwise Better Auth creates a session itself at step 2).
+- **`disabledPaths` added** (404, a test per path): `/update-user`, `/update-session`, `/list-sessions`, `/revoke-session`, `/revoke-sessions`,
+  `/revoke-other-sessions`, `/send-verification-email` (anonymous: once `sendVerificationEmail` exists it mails every account with `emailVerified =
+  false`, so every invitation) and `/verify-email` (GET; confirming goes via the own POST route). No new plugin (core of Better Auth 1.7.7).
+- `SessionInfo` in `src/core/api/auth/auth.ts` gets `sessionId`, so that a route knows which session is "this" one.
 
-## Routes en foutcodes
+## Routes and error codes
 
-| Methode | Pad | Permissie | Foutcodes |
+| Method | Path | Permission | Error codes |
 |---|---|---|---|
 | PATCH | `/api/me` `{ name }` → `null` | `me:update` (`user`, `admin`) | `VALIDATION`, `UNAUTHENTICATED`, `MFA_REQUIRED` |
-| POST | `/api/auth/change-password` `{ currentPassword, newPassword, revokeOtherSessions: true }` → `{ user }` | ingelogd; met TOTP `mfa` | `WRONG_PASSWORD`, `VALIDATION`, `MFA_REQUIRED`, `RATE_LIMITED` |
+| POST | `/api/auth/change-password` `{ currentPassword, newPassword, revokeOtherSessions: true }` → `{ user }` | signed in; with TOTP `mfa` | `WRONG_PASSWORD`, `VALIDATION`, `MFA_REQUIRED`, `RATE_LIMITED` |
 | GET | `/api/me/sessions` → `{ items: [{ id, device, createdAt, lastActiveAt, current }] }` | `me:read` | `UNAUTHENTICATED`, `MFA_REQUIRED` |
 | DELETE | `/api/me/sessions/:id` → `null` | `me:update` | `NOT_FOUND`, `VALIDATION` |
 | POST | `/api/me/sessions/revoke-others` → `null` | `me:update` | — |
-| POST | `/api/auth/change-email` `{ newEmail }` (Better Auth) | ingelogd, verse sessie; met TOTP `mfa` | `VALIDATION`, `SESSION_NOT_FRESH`, `MFA_REQUIRED`, `RATE_LIMITED` |
+| POST | `/api/auth/change-email` `{ newEmail }` (Better Auth) | signed in, fresh session; with TOTP `mfa` | `VALIDATION`, `SESSION_NOT_FRESH`, `MFA_REQUIRED`, `RATE_LIMITED` |
 | POST | `/api/me/email/bevestigen` `{ token }` → `{ stap: 'oud' \| 'nieuw' }` | `me:update` | `EMAIL_LINK_INVALID`, `VALIDATION` |
 
-- **Naam** via een eigen route (zod uit `src/shared/contracts/me.ts`, grens `MAX_NAME_LENGTH`) en `ctx.services.profile.rename`
-  (`internalAdapter.updateUser`), niet via `/update-user`: dat accepteert ook `image` en kent onze grenzen niet (OV-2).
-- **Wachtwoord** via `changePassword` (controleert het huidige; andere sessies intrekken is verplicht, framework §6); fouten via `authErrorCode`.
-- **Sessies** via eigen routes en `ctx.services.sessions` (`internalAdapter.listSessions`/`deleteSession`; `/list-sessions` stuurt tokens naar
-  de browser, OV-3). De lijst laat sessies ouder dan `SESSION_ABSOLUTE_SECONDS` weg (die weigert `authGateway.getSession` al). `device`:
-  korte omschrijving uit de user-agent ("Firefox op Windows"), parser zonder dependency.
-- **E-mail**: flow "change-email-confirmation": mail 1 naar het oude adres, daarna mail 2 naar het nieuwe; na stap 2 is het adres gewijzigd en
-  `emailVerified` waar. De knop op `/email-bevestigen` POST naar `/api/me/email/bevestigen` (framework §6: GET-links bevestigen met een POST);
-  `ctx.services.profile.confirmEmail` roept server-side `auth.api.verifyEmail({ query: { token }, headers })` aan, zonder `callbackURL` (geen
-  redirect). `TOKEN_EXPIRED`, `INVALID_TOKEN`, `USER_NOT_FOUND`, `INVALID_USER` en een 23505 uit `updateUserByEmail` worden expliciet
-  `EMAIL_LINK_INVALID` (niet `ALREADY_EXISTS`). Na stap 2 trekt de service de andere sessies in en mailt het oude adres (OV-7).
-- **Links zijn JWT's** (HS256, geheim van Better Auth) die elk één keer werken (spec `inloggat-dichten`, ADR 0075): een tweede bevestiging
-  van dezelfde link geeft `EMAIL_LINK_INVALID`, dus link 1 stuurt mail 2 één keer. Intrekken kan niet; daarom een korte TTL (OV-5).
+- **Name** via an own route (zod from `src/shared/contracts/me.ts`, limit `MAX_NAME_LENGTH`) and `ctx.services.profile.rename`
+  (`internalAdapter.updateUser`), not via `/update-user`: that also accepts `image` and does not know our limits (OV-2).
+- **Password** via `changePassword` (checks the current one; revoking other sessions is mandatory, framework §6); errors via `authErrorCode`.
+- **Sessions** via own routes and `ctx.services.sessions` (`internalAdapter.listSessions`/`deleteSession`; `/list-sessions` sends tokens to
+  the browser, OV-3). The list leaves out sessions older than `SESSION_ABSOLUTE_SECONDS` (`authGateway.getSession` already refuses those). `device`:
+  short description from the user agent ("Firefox op Windows"), parser without a dependency.
+- **Email**: flow "change-email-confirmation": mail 1 to the old address, then mail 2 to the new one; after step 2 the address is changed and
+  `emailVerified` is true. The button on `/email-bevestigen` POSTs to `/api/me/email/bevestigen` (framework §6: GET links confirm with a POST);
+  `ctx.services.profile.confirmEmail` calls `auth.api.verifyEmail({ query: { token }, headers })` server-side, without `callbackURL` (no
+  redirect). `TOKEN_EXPIRED`, `INVALID_TOKEN`, `USER_NOT_FOUND`, `INVALID_USER` and a 23505 from `updateUserByEmail` explicitly become
+  `EMAIL_LINK_INVALID` (not `ALREADY_EXISTS`). After step 2 the service revokes the other sessions and mails the old address (OV-7).
+- **Links are JWTs** (HS256, Better Auth secret) that each work once (spec `inloggat-dichten`, ADR 0075): a second confirmation
+  of the same link gives `EMAIL_LINK_INVALID`, so link 1 sends mail 2 once. Revoking is not possible; hence a short TTL (OV-5).
 
-## Koppeling
+## Integration
 
-n.v.t. — geen externe dienst; alleen Better Auth binnen de eigen API.
+n/a — no external service; only Better Auth within the own API.
 
-## Kopieer de vorm van
+## Copy the shape of
 
-n.v.t. — gebouwd vóór deze kop in het sjabloon; de vorm volgt `docs/gouden-pad.md` (accountbeheer).
+n/a — built before this heading was in the template; the shape follows `docs/gouden-pad.md` (accountbeheer).
 
-## Hergebruik en UX
+## Reuse and UX
 
-- **Bestaande componenten:** `PageHeader`, `Section`, `Card`, `Form`/`FormField`, `Input`, `Button`, `Notice`, `Table`, `AsyncView`, `ConfirmDialog`,
-  `CenteredCard` (voor `/email-bevestigen`). Geen nieuw component.
-- **Staten per scherm:** naam/wachtwoord/e-mail: leeg, bezig (knop uit, "Bezig…"), fout per veld of melding, gelukt (`Notice`). Sessies: laden, fout
-  via `AsyncView` (leeg kan niet: de huidige sessie staat er altijd), bezig per rij. `/email-bevestigen`: klaar, bezig, gelukt, fout. Verouderd: n.v.t.
-- **Alle zichtbare tekst letterlijk:**
+- **Existing components:** `PageHeader`, `Section`, `Card`, `Form`/`FormField`, `Input`, `Button`, `Notice`, `Table`, `AsyncView`, `ConfirmDialog`,
+  `CenteredCard` (for `/email-bevestigen`). No new component.
+- **States per screen:** name/password/email: empty, busy (button off, "Bezig…"), error per field or message, success (`Notice`). Sessions: loading, error
+  via `AsyncView` (empty is impossible: the current session is always listed), busy per row. `/email-bevestigen`: ready, busy, success, error. Stale: n/a.
+- **All visible text verbatim:**
 
-| Plek | Tekst |
+| Place | Text |
 |---|---|
-| Profielmenu | menu-item "Mijn account" (boven "Uitloggen") |
-| Pagina | titel "Mijn account" |
-| Naam | sectiekop "Naam"; veld "Naam"; knop "Naam opslaan"; gelukt "Je naam is opgeslagen." |
-| Wachtwoord | sectiekop "Wachtwoord"; velden "Huidig wachtwoord", "Nieuw wachtwoord", "Nieuw wachtwoord herhalen"; hulptekst "Minstens 12 tekens. Je wordt op je andere apparaten uitgelogd."; knop "Wachtwoord wijzigen"; gelukt "Je wachtwoord is gewijzigd. Je andere sessies zijn beëindigd."; mismatch "De wachtwoorden zijn niet gelijk." |
-| Sessies | sectiekop "Sessies"; kolommen "Apparaat", "Ingelogd op", "Laatst actief"; label "Dit apparaat"; actie "Beëindigen"; knop "Alle andere sessies beëindigen"; onbekend apparaat "Onbekend apparaat"; verborgen kolomkop "Acties" |
-| Sessie beëindigen (ConfirmDialog) | titel "Sessie beëindigen?"; tekst "Het apparaat {apparaat} wordt uitgelogd."; knoppen "Beëindigen", "Annuleren"; gelukt "De sessie is beëindigd." |
-| Andere sessies (ConfirmDialog) | titel "Alle andere sessies beëindigen?"; tekst "Je blijft alleen op dit apparaat ingelogd."; knoppen "Beëindigen", "Annuleren"; gelukt "Je andere sessies zijn beëindigd." |
-| E-mailadres | sectiekop "E-mailadres"; huidig "Huidig e-mailadres: {email}"; veld "Nieuw e-mailadres"; knop "E-mailadres wijzigen"; gelukt "We hebben een bevestigingslink gestuurd naar {huidig e-mailadres}. Daarna volgt een link naar het nieuwe adres."; zelfde adres (client-side, hoofdletterongevoelig, geen request) "Dit is al je e-mailadres." |
-| Mail oud adres | onderwerp "Bevestig de wijziging van je e-mailadres"; tekst "Iemand wil het e-mailadres van je account bij {appnaam} wijzigen in {nieuw e-mailadres}. Was jij dat? Bevestig dan met de knop. Was jij het niet? Wijzig direct je wachtwoord."; knop "Wijziging bevestigen" |
-| Mail oud adres, adres bezet (OV-9) | onderwerp "Je e-mailadres is niet gewijzigd"; tekst "Iemand wilde het e-mailadres van je account bij {appnaam} wijzigen in {nieuw e-mailadres}, maar dat adres hoort al bij een ander account. Er is niets gewijzigd. Was jij het niet? Wijzig direct je wachtwoord." |
-| Mail nieuw adres | onderwerp "Bevestig je nieuwe e-mailadres"; tekst "Bevestig dat dit je nieuwe e-mailadres is voor {appnaam}."; knop "E-mailadres bevestigen" |
-| Mail oud adres, na wijziging (OV-7) | onderwerp "Je e-mailadres is gewijzigd"; tekst "Het e-mailadres van je account bij {appnaam} is nu {nieuw e-mailadres}. Je andere sessies zijn beëindigd. Was jij het niet? Neem direct contact op met een beheerder." |
-| `/email-bevestigen` | titel "E-mailadres bevestigen"; knop "Bevestigen"; na stap 1 "Gelukt. Open nu de link die we naar je nieuwe e-mailadres hebben gestuurd."; na stap 2 "Je e-mailadres is gewijzigd." met link "Naar Mijn account" |
-| Foutteksten | `WRONG_PASSWORD` "Je huidige wachtwoord klopt niet."; `SESSION_NOT_FRESH` "Log opnieuw in om dit te wijzigen."; `EMAIL_LINK_INVALID` "Deze link is verlopen of al gebruikt. Vraag de wijziging opnieuw aan." |
+| Profile menu | menu item "Mijn account" (above "Uitloggen") |
+| Page | title "Mijn account" |
+| Name | section heading "Naam"; field "Naam"; button "Naam opslaan"; success "Je naam is opgeslagen." |
+| Password | section heading "Wachtwoord"; fields "Huidig wachtwoord", "Nieuw wachtwoord", "Nieuw wachtwoord herhalen"; help text "Minstens 12 tekens. Je wordt op je andere apparaten uitgelogd."; button "Wachtwoord wijzigen"; success "Je wachtwoord is gewijzigd. Je andere sessies zijn beëindigd."; mismatch "De wachtwoorden zijn niet gelijk." |
+| Sessions | section heading "Sessies"; columns "Apparaat", "Ingelogd op", "Laatst actief"; label "Dit apparaat"; action "Beëindigen"; button "Alle andere sessies beëindigen"; unknown device "Onbekend apparaat"; hidden column heading "Acties" |
+| End session (ConfirmDialog) | title "Sessie beëindigen?"; text "Het apparaat {apparaat} wordt uitgelogd."; buttons "Beëindigen", "Annuleren"; success "De sessie is beëindigd." |
+| Other sessions (ConfirmDialog) | title "Alle andere sessies beëindigen?"; text "Je blijft alleen op dit apparaat ingelogd."; buttons "Beëindigen", "Annuleren"; success "Je andere sessies zijn beëindigd." |
+| Email address | section heading "E-mailadres"; current "Huidig e-mailadres: {email}"; field "Nieuw e-mailadres"; button "E-mailadres wijzigen"; success "We hebben een bevestigingslink gestuurd naar {huidig e-mailadres}. Daarna volgt een link naar het nieuwe adres."; same address (client-side, case-insensitive, no request) "Dit is al je e-mailadres." |
+| Mail old address | subject "Bevestig de wijziging van je e-mailadres"; text "Iemand wil het e-mailadres van je account bij {appnaam} wijzigen in {nieuw e-mailadres}. Was jij dat? Bevestig dan met de knop. Was jij het niet? Wijzig direct je wachtwoord."; button "Wijziging bevestigen" |
+| Mail old address, address taken (OV-9) | subject "Je e-mailadres is niet gewijzigd"; text "Iemand wilde het e-mailadres van je account bij {appnaam} wijzigen in {nieuw e-mailadres}, maar dat adres hoort al bij een ander account. Er is niets gewijzigd. Was jij het niet? Wijzig direct je wachtwoord." |
+| Mail new address | subject "Bevestig je nieuwe e-mailadres"; text "Bevestig dat dit je nieuwe e-mailadres is voor {appnaam}."; button "E-mailadres bevestigen" |
+| Mail old address, after the change (OV-7) | subject "Je e-mailadres is gewijzigd"; text "Het e-mailadres van je account bij {appnaam} is nu {nieuw e-mailadres}. Je andere sessies zijn beëindigd. Was jij het niet? Neem direct contact op met een beheerder." |
+| `/email-bevestigen` | title "E-mailadres bevestigen"; button "Bevestigen"; after step 1 "Gelukt. Open nu de link die we naar je nieuwe e-mailadres hebben gestuurd."; after step 2 "Je e-mailadres is gewijzigd." with link "Naar Mijn account" |
+| Error texts | `WRONG_PASSWORD` "Je huidige wachtwoord klopt niet."; `SESSION_NOT_FRESH` "Log opnieuw in om dit te wijzigen."; `EMAIL_LINK_INVALID` "Deze link is verlopen of al gebruikt. Vraag de wijziging opnieuw aan." |
 
-- **Focusvolgorde en toetsenbord:** secties in de volgorde van de tabel; Enter verzendt het formulier van de sectie waarin de focus staat; na een
-  fout gaat de focus naar de melding (`role="alert"`); `ConfirmDialog` zet de focus op "Annuleren" en geeft hem bij sluiten terug aan de knop.
+- **Focus order and keyboard:** sections in the order of the table; Enter submits the form of the section that has the focus; after an
+  error the focus moves to the message (`role="alert"`); `ConfirmDialog` puts the focus on "Annuleren" and returns it to the button on close.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-- **eigen-account/AC-1** — Gegeven een ingelogde `user`, wanneer hij in het profielmenu "Mijn account" kiest, dan ziet hij `/account` met de vier secties.
-- **eigen-account/AC-2** — Gegeven `/account`, wanneer hij zijn naam wijzigt in "Nieuwe Naam", dan toont de melding "Je naam is opgeslagen." en tonen
-  het profielmenu (initialen) en `/api/me` de nieuwe naam.
-- **eigen-account/AC-3** — Gegeven twee sessies van dezelfde gebruiker, wanneer hij met het juiste huidige wachtwoord een nieuw wachtwoord instelt,
-  dan is de andere sessie weg (volgende request 401), blijft hij zelf ingelogd, bevat het antwoord geen `token` en werkt alleen het nieuwe wachtwoord.
-- **eigen-account/AC-4** — Gegeven een admin met MFA-sessie, wanneer hij zijn wachtwoord wijzigt, dan heeft zijn nieuwe sessie sterkte `mfa` en
-  dezelfde `createdAt` als de oude, en werkt `/admin/accounts` zonder nieuwe TOTP-code.
-- **eigen-account/AC-5** — Gegeven een fout huidig wachtwoord, wanneer hij verzendt, dan ziet hij "Je huidige wachtwoord klopt niet." en is er niets gewijzigd.
-- **eigen-account/AC-6** — Gegeven twee sessies, wanneer hij de andere sessie beëindigt via de dialoog, dan verdwijnt die uit de lijst en geeft een
-  request met die sessie 401; de eigen sessie heeft geen knop "Beëindigen" maar het label "Dit apparaat".
-- **eigen-account/AC-7** — Gegeven drie sessies, wanneer hij "Alle andere sessies beëindigen" bevestigt, dan staat alleen "Dit apparaat" nog in de lijst.
-- **eigen-account/AC-8** — Gegeven `gebruiker@template.test` met twee sessies, wanneer hij `nieuw@template.test` aanvraagt, beide links (Mailpit)
-  opent en telkens op "Bevestigen" klikt, dan is zijn adres `nieuw@template.test`, logt hij daarmee in en met het oude niet meer, is de andere
-  sessie weg en staat de mail "Je e-mailadres is gewijzigd" bij het oude adres.
-- **eigen-account/AC-9** — Gegeven een e-mailadres van een ander account, wanneer hij dat aanvraagt, dan ziet hij dezelfde melding als bij een vrij
-  adres, krijgt het nieuwe adres niets en krijgt het oude adres "Je e-mailadres is niet gewijzigd".
-- **eigen-account/AC-10** — Gegeven een sessie ouder dan 10 minuten, wanneer hij een e-mailwijziging aanvraagt, dan ziet hij "Log opnieuw in om dit te wijzigen."
-- **eigen-account/AC-11** — Gegeven een anonieme bezoeker of een andere ingelogde gebruiker, wanneer hij een bevestigingslink opent en op "Bevestigen"
-  klikt, dan verandert er niets (anoniem: eerst `/login`; andere gebruiker: `EMAIL_LINK_INVALID`).
-- **eigen-account/AC-12** — Gegeven een ingelogde gebruiker, wanneer hij `/api/auth/change-password` aanroept zonder `revokeOtherSessions` of met
-  `false`, dan `VALIDATION` en blijven wachtwoord en andere sessies ongewijzigd.
-- **eigen-account/AC-13** — Gegeven een anonieme bezoeker, wanneer hij `/api/auth/send-verification-email` aanroept met het adres van een
-  uitgenodigd account, dan 404 en geen mail; `/api/auth/verify-email` en `/api/auth/update-session` geven ook 404.
-- **eigen-account/AC-14** — Gegeven een gebruiker met TOTP en een sessie met sterkte `password`, wanneer hij `/change-password` of `/change-email`
-  aanroept, dan `MFA_REQUIRED` en verandert er niets.
-- **eigen-account/AC-15** — Gegeven een ingelogde `user`, wanneer hij `GET /api/me` en `GET /api/me/sessions` opvraagt, dan heeft het antwoord
-  precies de Engelse sleutels `id`, `name`, `email`, `role`, `twoFactor` en per sessie `id`, `device`, `createdAt`, `lastActiveAt`, `current`
-  (ADR 0116, glossarium); en `PATCH /api/me` met `{ name }` slaagt, met de oude sleutel `{ naam }` faalt het met `VALIDATION` en blijft de naam
-  ongewijzigd (harde wissel, OV-10).
-  Toets: `test/api/me-english-fields.int.test.ts`
+- **eigen-account/AC-1** — Given a signed-in `user`, when they choose "Mijn account" in the profile menu, then they see `/account` with the four sections. Test: `e2e/eigen-account.spec.ts`
+- **eigen-account/AC-2** — Given `/account`, when they change their name to "Nieuwe Naam", then the message shows "Je naam is opgeslagen." and
+  the profile menu (initials) and `/api/me` show the new name. Test: `e2e/eigen-account.spec.ts`
+- **eigen-account/AC-3** — Given two sessions of the same user, when they set a new password with the correct current password,
+  then the other session is gone (next request 401), they stay signed in themselves, the response contains no `token` and only the new password works. Test: `e2e/eigen-account.spec.ts`
+- **eigen-account/AC-4** — Given an admin with an MFA session, when they change their password, then their new session has strength `mfa` and
+  the same `createdAt` as the old one, and `/admin/accounts` works without a new TOTP code. Test: `e2e/eigen-account.spec.ts`
+- **eigen-account/AC-5** — Given a wrong current password, when they submit, then they see "Je huidige wachtwoord klopt niet." and nothing has changed. Test: `e2e/eigen-account.spec.ts`
+- **eigen-account/AC-6** — Given two sessions, when they end the other session via the dialog, then it disappears from the list and a
+  request with that session gives 401; the own session has no button "Beëindigen" but the label "Dit apparaat". Test: `e2e/eigen-account-deel2.spec.ts`
+- **eigen-account/AC-7** — Given three sessions, when they confirm "Alle andere sessies beëindigen", then only "Dit apparaat" remains in the list. Test: `e2e/eigen-account-deel2.spec.ts`
+- **eigen-account/AC-8** — Given `gebruiker@template.test` with two sessions, when they request `nieuw@template.test`, open both links (Mailpit)
+  and click "Bevestigen" each time, then their address is `nieuw@template.test`, they sign in with it and no longer with the old one, the other
+  session is gone and the mail "Je e-mailadres is gewijzigd" is at the old address. Test: `e2e/eigen-account-deel2.spec.ts`
+- **eigen-account/AC-9** — Given an email address of another account, when they request it, then they see the same message as for a free
+  address, the new address receives nothing and the old address receives "Je e-mailadres is niet gewijzigd". Test: `e2e/eigen-account-deel2.spec.ts`
+- **eigen-account/AC-10** — Given a session older than 10 minutes, when they request an email change, then they see "Log opnieuw in om dit te wijzigen." Test: `e2e/eigen-account-deel2.spec.ts`
+- **eigen-account/AC-11** — Given an anonymous visitor or another signed-in user, when they open a confirmation link and click "Bevestigen",
+  then nothing changes (anonymous: first `/login`; other user: `EMAIL_LINK_INVALID`). Test: `e2e/eigen-account-deel2.spec.ts`
+- **eigen-account/AC-12** — Given a signed-in user, when they call `/api/auth/change-password` without `revokeOtherSessions` or with
+  `false`, then `VALIDATION` and the password and other sessions stay unchanged. Test: `test/api/eigen-account.int.test.ts`
+- **eigen-account/AC-13** — Given an anonymous visitor, when they call `/api/auth/send-verification-email` with the address of an
+  invited account, then 404 and no mail; `/api/auth/verify-email` and `/api/auth/update-session` also give 404. Test: `test/api/eigen-account.int.test.ts`
+- **eigen-account/AC-14** — Given a user with TOTP and a session with strength `password`, when they call `/change-password` or `/change-email`,
+  then `MFA_REQUIRED` and nothing changes. Test: `test/api/eigen-account.int.test.ts`
+- **eigen-account/AC-15** — Given a signed-in `user`, when they request `GET /api/me` and `GET /api/me/sessions`, then the response has
+  exactly the English keys `id`, `name`, `email`, `role`, `twoFactor` and per session `id`, `device`, `createdAt`, `lastActiveAt`, `current`
+  (ADR 0116, glossary); and `PATCH /api/me` with `{ name }` succeeds, with the old key `{ naam }` it fails with `VALIDATION` and the name stays
+  unchanged (hard switch, OV-10).
+  Test: `test/api/me-english-fields.int.test.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 |---|---|---|
-| Oude Nederlandse sleutel `naam` in `PATCH /api/me` (vóór ADR 0116) | geweigerd, geen alias (OV-10) | `VALIDATION` |
-| Naam leeg of > `MAX_NAME_LENGTH` | veldfout "Vul een naam in." / "Hooguit 100 tekens." | `VALIDATION` |
-| Nieuw wachtwoord < 12 of > 128 tekens | veldfout "Minstens 12 tekens." / "Hooguit 128 tekens." | `VALIDATION` |
-| Nieuw wachtwoord gelijk aan het huidige | toegestaan (Better Auth controleert het niet; OV-6) | — |
-| Te veel pogingen met een fout huidig wachtwoord | melding van `RATE_LIMITED` (regel Better Auth: 3 per 10 s per IP en pad) | `RATE_LIMITED` |
-| Sessie-ID van een andere gebruiker of onbekend | geweigerd, zelfde antwoord | `NOT_FOUND` |
-| De eigen huidige sessie beëindigen via `DELETE` | geweigerd: daarvoor is "Uitloggen" | `VALIDATION` |
-| Nieuw adres gelijk aan het huidige (ook met andere hoofdletters) | client-side "Dit is al je e-mailadres."; de server weigert het ook | `VALIDATION` |
-| Bevestigingslink verlopen, vervalst of van een ander account; link 2 al gebruikt | één melding | `EMAIL_LINK_INVALID` |
-| Link 1 nogmaals geopend binnen de geldigheid | geweigerd, één melding; mail 2 ging al één keer weg (spec `inloggat-dichten`) | `EMAIL_LINK_INVALID` |
-| Nieuw adres wordt tussen aanvraag en bevestiging door een ander account bezet | 23505 bij bijwerken; niets gewijzigd | `EMAIL_LINK_INVALID` |
-| Mail versturen mislukt (aanvraag of stap 1) | niets gewijzigd; melding, opnieuw aanvragen kan | `INTERNAL_ERROR` |
-| Uitgenodigd account (nog geen wachtwoord) | kan niet inloggen, dus n.v.t. | — |
-| Sessie verlopen tijdens het invullen | naar `/login` met melding, daarna terug naar `/account` | `UNAUTHENTICATED` |
+| Old Dutch key `naam` in `PATCH /api/me` (before ADR 0116) | refused, no alias (OV-10) | `VALIDATION` |
+| Name empty or > `MAX_NAME_LENGTH` | field error "Vul een naam in." / "Hooguit 100 tekens." | `VALIDATION` |
+| New password < 12 or > 128 characters | field error "Minstens 12 tekens." / "Hooguit 128 tekens." | `VALIDATION` |
+| New password equal to the current one | allowed (Better Auth does not check it; OV-6) | — |
+| Too many attempts with a wrong current password | message of `RATE_LIMITED` (Better Auth rule: 3 per 10 s per IP and path) | `RATE_LIMITED` |
+| Session ID of another user or unknown | refused, same response | `NOT_FOUND` |
+| Ending the own current session via `DELETE` | refused: "Uitloggen" is for that | `VALIDATION` |
+| New address equal to the current one (also with different capitals) | client-side "Dit is al je e-mailadres."; the server refuses it too | `VALIDATION` |
+| Confirmation link expired, forged or of another account; link 2 already used | one message | `EMAIL_LINK_INVALID` |
+| Link 1 opened again within the validity | refused, one message; mail 2 was already sent once (spec `inloggat-dichten`) | `EMAIL_LINK_INVALID` |
+| New address is taken by another account between request and confirmation | 23505 on update; nothing changed | `EMAIL_LINK_INVALID` |
+| Sending the mail fails (request or step 1) | nothing changed; message, requesting again is possible | `INTERNAL_ERROR` |
+| Invited account (no password yet) | cannot sign in, so n/a | — |
+| Session expires while filling in | to `/login` with a message, then back to `/account` | `UNAUTHENTICATED` |
 
-## Raakt ook
+## Also affects
 
-- `src/shared/permissions.ts`: `me:update`; contracten in `src/shared/contracts/me.ts`; foutcodes `WRONG_PASSWORD`, `SESSION_NOT_FRESH`,
-  `EMAIL_LINK_INVALID` met teksten in `src/web/copy/errors.ts`; grens `EMAIL_CHANGE_TTL_SECONDS` in `src/core/shared/limits.ts`.
-- `src/core/api/auth` (options, hooks, `SessionInfo.sessionId`, services `profile` en `sessions`), `src/core/web/lib/auth.ts` (nieuwe stappen in
-  `authErrorCode`), mail-layout (vier nieuwe mails), `AuthConfig` krijgt een algemene `sendMail` naast `sendInvitation`.
-- Mutaties invalideren `me` en `me/sessions`; na een e-mailwijziging ook `accounts`.
-- **Beschermde paden:** nieuwe ADR (nummer via `feiten.mjs`) als aanvulling op ADR 0013 voor `changeEmail`, `disabledPaths` en hooks; framework §6:
-  `session_strength` wordt niet meer "alleen in de after-hook op 2FA-verificatie" gezet, maar ook overgenomen bij `/change-password`.
-- **Engelse veldnamen (ADR 0116, OV-10):** `src/api/routes/me.ts`, de web (`src/web/features/account/`, `src/web/lib/session.ts`,
-  `src/web/features/layout/app-layout.tsx`, `src/web/dev/queries.ts`), tests met handgemaakte `/api/me`-antwoorden, e2e en
-  `test/security/` volgen het contract in dezelfde PR; een changelogfragment met "Bij een update" noemt de oude en nieuwe namen voor eigen callers van een app.
-- **Sessietoken in JSON:** `authGateway.handler` haalt elke `token` uit JSON-antwoorden van `/api/auth/*` (spec `inloggat-dichten`, ADR 0075).
+- `src/shared/permissions.ts`: `me:update`; contracts in `src/shared/contracts/me.ts`; error codes `WRONG_PASSWORD`, `SESSION_NOT_FRESH`,
+  `EMAIL_LINK_INVALID` with texts in `src/web/copy/errors.ts`; limit `EMAIL_CHANGE_TTL_SECONDS` in `src/core/shared/limits.ts`.
+- `src/core/api/auth` (options, hooks, `SessionInfo.sessionId`, services `profile` and `sessions`), `src/core/web/lib/auth.ts` (new steps in
+  `authErrorCode`), mail layout (four new mails), `AuthConfig` gets a general `sendMail` next to `sendInvitation`.
+- Mutations invalidate `me` and `me/sessions`; after an email change also `accounts`.
+- **Protected paths:** new ADR (number via `feiten.mjs`) as an addition to ADR 0013 for `changeEmail`, `disabledPaths` and hooks; framework §6:
+  `session_strength` is no longer set "only in the after-hook on 2FA verification", but is also carried over on `/change-password`.
+- **English field names (ADR 0116, OV-10):** `src/api/routes/me.ts`, the web (`src/web/features/account/`, `src/web/lib/session.ts`,
+  `src/web/features/layout/app-layout.tsx`, `src/web/dev/queries.ts`), tests with hand-made `/api/me` responses, e2e and
+  `test/security/` follow the contract in the same PR; a changelog fragment with "Bij een update" names the old and new names for an app's own callers.
+- **Session token in JSON:** `authGateway.handler` strips every `token` from JSON responses of `/api/auth/*` (spec `inloggat-dichten`, ADR 0075).
 
-## Buiten scope
+## Out of scope
 
-Profielfoto (`image`), account zelf verwijderen (`/delete-user` blijft dicht), TOTP zelf aan- of uitzetten voor `user`, "wachtwoord vergeten",
-IP per sessie (OV-3), mail bij een nieuwe login. Engels maken van `stap`, het pad `/me/email/bevestigen` en de exportvelden (`exportKern`,
-volgt `app.export_me()`): een later item onder "API contracts" in `docs/english-conversion.md` (eigenaar, 2026-12-06).
+Profile photo (`image`), deleting the account yourself (`/delete-user` stays closed), turning TOTP on or off yourself for `user`, "forgot password",
+IP per session (OV-3), mail on a new sign-in. Making `stap`, the path `/me/email/bevestigen` and the export fields English (`exportKern`,
+follows `app.export_me()`): a later item under "API contracts" in `docs/english-conversion.md` (owner, 2026-12-06).
 
-## Testplan
+## Test plan
 
-- **Unit:** zod-schema's van `me.ts` (grenzen uit `limits.ts`); user-agent-parser (tabeltest); `authErrorCode`; `confirmEmail` (elke Better
-  Auth-code en 23505 → `EMAIL_LINK_INVALID`); `can()` voor `me:update` × rol × sessiesterkte; copy-woordenlijst.
-- **pgTAP:** n.v.t. (geen migratie); de bestaande invariant "`better_auth` dicht" blijft groen.
-- **Integratie (`pnpm test:db`):** eigen routes: per verboden situatie (anoniem, admin zonder MFA) en ongeldige input; sessie van een ander →
-  `NOT_FOUND`; eigen sessie via `DELETE` → `VALIDATION`; sessie ouder dan 7 dagen niet in de lijst; AC-12, AC-13 (elk nieuw dicht pad 404) en
-  AC-14; na `change-password` sterkte en `createdAt` gelijk aan de oude, geen `token`; bezet adres: alleen de neutrale mail; adres tussendoor
-  bezet → `EMAIL_LINK_INVALID`; AC-15 (Engelse sleutels, oude sleutel `naam` → `VALIDATION`) in `test/api/me-english-fields.int.test.ts`.
-- **E2E (`pnpm ui:check`, echte stack, CSP aan):** AC-1 t/m AC-11 (mails uit Mailpit); axe op 375 en 1280 px voor `/account` (ook met open
-  `ConfirmDialog`) en `/email-bevestigen`. Better Auth telt per IP en pad (lokaal één IP): `/sign-in/*`, `/change-password` en `/change-email`
-  hebben 3 per 10 s; tests op die paden draaien serieel, de rest logt in via de dev-login (server-side, geen limiet), anders flakken ze.
+- **Unit:** zod schemas of `me.ts` (limits from `limits.ts`); user-agent parser (table test); `authErrorCode`; `confirmEmail` (every Better
+  Auth code and 23505 → `EMAIL_LINK_INVALID`); `can()` for `me:update` × role × session strength; copy word list.
+- **pgTAP:** n/a (no migration); the existing invariant "`better_auth` closed" stays green.
+- **Integration (`pnpm test:db`):** own routes: per forbidden situation (anonymous, admin without MFA) and invalid input; another user's session →
+  `NOT_FOUND`; own session via `DELETE` → `VALIDATION`; session older than 7 days not in the list; AC-12, AC-13 (every newly closed path 404) and
+  AC-14; after `change-password` strength and `createdAt` equal to the old ones, no `token`; taken address: only the neutral mail; address taken
+  in between → `EMAIL_LINK_INVALID`; AC-15 (English keys, old key `naam` → `VALIDATION`) in `test/api/me-english-fields.int.test.ts`.
+- **E2E (`pnpm ui:check`, real stack, CSP on):** AC-1 to AC-11 (mails from Mailpit); axe at 375 and 1280 px for `/account` (also with an open
+  `ConfirmDialog`) and `/email-bevestigen`. Better Auth counts per IP and path (locally one IP): `/sign-in/*`, `/change-password` and `/change-email`
+  have 3 per 10 s; tests on those paths run serially, the rest signs in via the dev login (server-side, no limit), otherwise they flake.
 
-## Open vragen
+## Open questions
 
-- **OV-1** — Pad en naam van het scherm: `/account` met titel "Mijn account"? Aanbeveling: ja, kort en in lijn met het profielmenu.
-- **OV-2** — Naam via `PATCH /api/me` (`/update-user` dicht) of via `/update-user`? Aanbeveling: eigen route (zod, `limits.ts`, geen `image`).
-- **OV-3** — Sessies via eigen routes (geen tokens naar de browser) of via `/list-sessions`? IP-adres tonen? Aanbeveling: eigen routes, geen IP.
-- **OV-4** — E-mailwijziging: verse sessie (`freshAge` 10 min) of huidig wachtwoord? Aanbeveling: verse sessie; het oude adres is de tweede drempel.
-- **OV-5** — Geldigheid van de links? Aanbeveling: 1 uur (standaard Better Auth, niet in te trekken), als `EMAIL_CHANGE_TTL_SECONDS`.
-- **OV-6** — Weigeren we een nieuw wachtwoord dat gelijk is aan het huidige? Aanbeveling: nee in deze spec (geen eis in framework §6).
-- **OV-7** — Trekt een e-mailwijziging de andere sessies in, en krijgt het oude adres een melding? Aanbeveling: beide ja (anders is
-  een overgenomen adres een overgenomen account, en merkt de eigenaar het nergens).
-- **OV-8** — Krijgt de nieuwe sessie na een wachtwoordwijziging sterkte én `createdAt` van de oude, of alleen sterkte `password` (opnieuw TOTP)?
-  Aanbeveling: beide overnemen; met een nieuwe `createdAt` verlengt elke wachtwoordwijziging een MFA-sessie (absoluut 7 dagen, `freshAge`).
-- **OV-9** — Bezet adres: tijd gelijktrekken door ook dan een (neutrale) mail naar het oude adres te sturen, of geen mail (zoals Better Auth)?
-  Aanbeveling: neutrale mail; zonder mail is een bezet adres meetbaar sneller (enumeratie), en zo ziet de eigenaar ook de poging.
-- **OV-10** — Engelse veldnamen van `/api/me` en `/api/me/sessions` (ADR 0116): accepteert de API de oude Nederlandse sleutels een tijd mee?
-  Besluit eigenaar (2026-12-06): nee, harde wissel. SPA en API gaan samen mee en uitvoervelden kunnen onder `.strict()` niet dubbel; eigen
-  callers van een app volgen de update-stap in het changelogfragment.
+- **OV-1** — Path and name of the screen: `/account` with title "Mijn account"? Recommendation: yes, short and in line with the profile menu.
+- **OV-2** — Name via `PATCH /api/me` (`/update-user` closed) or via `/update-user`? Recommendation: own route (zod, `limits.ts`, no `image`).
+- **OV-3** — Sessions via own routes (no tokens to the browser) or via `/list-sessions`? Show the IP address? Recommendation: own routes, no IP.
+- **OV-4** — Email change: fresh session (`freshAge` 10 min) or current password? Recommendation: fresh session; the old address is the second barrier.
+- **OV-5** — Validity of the links? Recommendation: 1 hour (Better Auth default, cannot be revoked), as `EMAIL_CHANGE_TTL_SECONDS`.
+- **OV-6** — Do we refuse a new password that equals the current one? Recommendation: no in this spec (no requirement in framework §6).
+- **OV-7** — Does an email change revoke the other sessions, and does the old address get a notice? Recommendation: both yes (otherwise
+  a taken-over address is a taken-over account, and the account holder notices it nowhere).
+- **OV-8** — Does the new session after a password change get the strength and `createdAt` of the old one, or only strength `password` (TOTP again)?
+  Recommendation: carry over both; with a new `createdAt` every password change extends an MFA session (absolute 7 days, `freshAge`).
+- **OV-9** — Taken address: equalise timing by sending a (neutral) mail to the old address then as well, or no mail (like Better Auth)?
+  Recommendation: neutral mail; without a mail a taken address is measurably faster (enumeration), and this way the account holder also sees the attempt.
+- **OV-10** — English field names of `/api/me` and `/api/me/sessions` (ADR 0116): does the API keep accepting the old Dutch keys for a while?
+  Owner decision (2026-12-06): no, hard switch. SPA and API move together and output fields cannot be doubled under `.strict()`; an app's own
+  callers follow the update step in the changelog fragment.

@@ -1,0 +1,718 @@
+{
+  "$comment": "english-conversion-comments AC-1, AC-2, AC-29: per file type a base (old), the same file with only its comments translated (new, green), and red variants. A red variant applies `from` -> `to` (first occurrence) to the translated text; `prefix` is the start of at least one reported difference, `exact` (optional) one whole difference line. `failClosed`: a construct the scanner cannot place, so the translated `comment` after it is code (red, `tokens: `).",
+  "samples": [
+    {
+      "ac": "AC-1",
+      "file": "db/tests/notes.sql",
+      "old": [
+        "-- migrate:up transaction:false",
+        "-- Deze tabel bewaart de notities van een gebruiker",
+        "-- en wie ze mag lezen.",
+        "create table app.notes (",
+        "  id uuid primary key, /* sleutel /* met een genest blok */ nog steeds commentaar */",
+        "  body text not null default 'a -- geen commentaar',",
+        "  quote text default 'it''s' -- opmerking na een string met een aanhalingsteken",
+        ");",
+        "select E'it\\'s -- geen commentaar' as e, \"kolom--naam\" from app.notes; -- opmerking na een naam",
+        "create function app.f() returns text language plpgsql as $fn$",
+        "begin",
+        "  -- binnen de functie",
+        "  return 'x';",
+        "end;",
+        "$fn$;",
+        "-- migrate:down",
+        "drop table app.notes;"
+      ],
+      "new": [
+        "-- migrate:up transaction:false",
+        "-- This table keeps the notes of a user",
+        "-- and who may read them.",
+        "create table app.notes (",
+        "  id uuid primary key, /* key /* with a nested block */ still a comment */",
+        "  body text not null default 'a -- geen commentaar',",
+        "  quote text default 'it''s' -- remark after a string with a quote",
+        ");",
+        "select E'it\\'s -- geen commentaar' as e, \"kolom--naam\" from app.notes; -- remark after a name",
+        "create function app.f() returns text language plpgsql as $fn$",
+        "begin",
+        "  -- binnen de functie",
+        "  return 'x';",
+        "end;",
+        "$fn$;",
+        "-- migrate:down",
+        "drop table app.notes;"
+      ],
+      "red": [
+        { "name": "a changed token", "prefix": "tokens: ", "from": "not null default", "to": "default" },
+        {
+          "name": "a changed `--` inside a quoted string",
+          "prefix": "tokens: ",
+          "from": "'a -- geen commentaar'",
+          "to": "'a -- no comment'"
+        },
+        {
+          "name": "a changed `--` inside an E'…' string with an escaped quote",
+          "prefix": "tokens: ",
+          "from": "E'it\\'s -- geen commentaar'",
+          "to": "E'it\\'s -- no comment'"
+        },
+        {
+          "name": "a changed `--` inside a quoted name",
+          "prefix": "tokens: ",
+          "from": "\"kolom--naam\"",
+          "to": "\"column--name\""
+        },
+        {
+          "name": "a changed comment-like line inside a dollar-quoted body",
+          "prefix": "tokens: ",
+          "from": "-- binnen de functie",
+          "to": "-- inside the function"
+        },
+        {
+          "name": "a changed `-- migrate:down` line",
+          "prefix": "directive changed: ",
+          "exact": "directive changed: \"-- migrate:down\" -> \"-- migrate:down transaction:false\"",
+          "from": "-- migrate:down",
+          "to": "-- migrate:down transaction:false"
+        },
+        {
+          "name": "a changed option of `-- migrate:up`",
+          "prefix": "directive changed: ",
+          "exact": "directive changed: \"-- migrate:up transaction:false\" -> \"-- migrate:up\"",
+          "from": "-- migrate:up transaction:false",
+          "to": "-- migrate:up"
+        },
+        {
+          "name": "a `-- migrate:down` line moved to other code",
+          "prefix": "directive changed: ",
+          "from": "-- migrate:down\ndrop table app.notes;",
+          "to": "drop table app.notes;\n-- migrate:down"
+        },
+        {
+          "name": "a removed `-- migrate:down` line",
+          "prefix": "directive: ",
+          "from": "-- migrate:down\n",
+          "to": ""
+        }
+      ]
+    },
+    {
+      "ac": "AC-2",
+      "file": ".github/workflows/check.yml",
+      "old": [
+        "# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json",
+        "# Deze workflow controleert elke wijziging",
+        "name: check",
+        "on: push",
+        "env:",
+        "  MESSAGE: \"geen # commentaar\" # uitleg bij de waarde",
+        "jobs:",
+        "  check:",
+        "    runs-on: ubuntu-latest",
+        "    steps:",
+        "      - name: Install",
+        "        run: |",
+        "          # stap een: de afhankelijkheden installeren",
+        "          echo \"# kop\" > out.txt",
+        "          pnpm install --frozen-lockfile",
+        "      - name: Comment",
+        "        with:",
+        "          body: |-",
+        "            # Dit is geen commentaar maar tekst van de reactie",
+        "            tweede regel"
+      ],
+      "new": [
+        "# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json",
+        "# This workflow checks every change",
+        "name: check",
+        "on: push",
+        "env:",
+        "  MESSAGE: \"geen # commentaar\" # explanation of the value",
+        "jobs:",
+        "  check:",
+        "    runs-on: ubuntu-latest",
+        "    steps:",
+        "      - name: Install",
+        "        run: |",
+        "          # step one: install the dependencies",
+        "          echo \"# kop\" > out.txt",
+        "          pnpm install --frozen-lockfile",
+        "      - name: Comment",
+        "        with:",
+        "          body: |-",
+        "            # Dit is geen commentaar maar tekst van de reactie",
+        "            tweede regel"
+      ],
+      "red": [
+        { "name": "a changed value", "prefix": "tokens: ", "from": "ubuntu-latest", "to": "ubuntu-24.04" },
+        {
+          "name": "a changed `#` inside quotes",
+          "prefix": "tokens: ",
+          "from": "\"geen # commentaar\"",
+          "to": "\"no # comment\""
+        },
+        {
+          "name": "a changed `#` line in a block scalar outside `run:`",
+          "prefix": "tokens: ",
+          "from": "# Dit is geen commentaar maar tekst van de reactie",
+          "to": "# This is no comment but text of the reply"
+        },
+        {
+          "name": "a changed comment-like line in a `run:` body that is shell code",
+          "prefix": "tokens: ",
+          "from": "echo \"# kop\"",
+          "to": "echo \"# heading\""
+        },
+        {
+          "name": "a changed `# yaml-language-server` line",
+          "prefix": "directive changed: ",
+          "from": "github-workflow.json",
+          "to": "github-action.json"
+        }
+      ]
+    },
+    {
+      "ac": "AC-2",
+      "file": "compose.yaml",
+      "old": [
+        "# Lokale diensten voor de ontwikkeling",
+        "services:",
+        "  db:",
+        "    image: postgres:17 # vaste hoofdversie",
+        "    command: >-",
+        "      postgres",
+        "      # geen commentaar in een gevouwen scalar",
+        "    environment:",
+        "      POSTGRES_PASSWORD: 'wacht #woord'"
+      ],
+      "new": [
+        "# Local services for development",
+        "services:",
+        "  db:",
+        "    image: postgres:17 # fixed major version",
+        "    command: >-",
+        "      postgres",
+        "      # geen commentaar in een gevouwen scalar",
+        "    environment:",
+        "      POSTGRES_PASSWORD: 'wacht #woord'"
+      ],
+      "red": [
+        { "name": "a changed value", "prefix": "tokens: ", "from": "postgres:17", "to": "postgres:18" },
+        {
+          "name": "a changed `#` line in a folded block scalar",
+          "prefix": "tokens: ",
+          "from": "# geen commentaar in een gevouwen scalar",
+          "to": "# no comment in a folded scalar"
+        },
+        {
+          "name": "a changed `#` inside a single-quoted scalar",
+          "prefix": "tokens: ",
+          "from": "'wacht #woord'",
+          "to": "'pass #word'"
+        }
+      ]
+    },
+    {
+      "ac": "AC-2",
+      "file": "scripts/clean.sh",
+      "old": [
+        "#!/usr/bin/env bash",
+        "# shellcheck disable=SC2086",
+        "# Dit script ruimt de tijdelijke bestanden op",
+        "set -euo pipefail",
+        "count=${#ARGS[@]} # lengte van de lijst",
+        "n=$# # aantal argumenten",
+        "echo 'een # tussen aanhalingstekens' # en dan een opmerking",
+        "cat <<EOF",
+        "# geen commentaar: dit is tekst van het document",
+        "EOF",
+        "cat <<-'END'",
+        "\t# ook tekst van het document",
+        "\tEND"
+      ],
+      "new": [
+        "#!/usr/bin/env bash",
+        "# shellcheck disable=SC2086",
+        "# This script removes the temporary files",
+        "set -euo pipefail",
+        "count=${#ARGS[@]} # length of the list",
+        "n=$# # number of arguments",
+        "echo 'een # tussen aanhalingstekens' # and then a remark",
+        "cat <<EOF",
+        "# geen commentaar: dit is tekst van het document",
+        "EOF",
+        "cat <<-'END'",
+        "\t# ook tekst van het document",
+        "\tEND"
+      ],
+      "red": [
+        { "name": "a changed value", "prefix": "tokens: ", "from": "set -euo pipefail", "to": "set -eu" },
+        { "name": "a changed `${#…}` expression", "prefix": "tokens: ", "from": "${#ARGS[@]}", "to": "${#OTHER[@]}" },
+        {
+          "name": "a changed `#` inside quotes",
+          "prefix": "tokens: ",
+          "from": "'een # tussen aanhalingstekens'",
+          "to": "'a # between quotes'"
+        },
+        {
+          "name": "a changed `#` line in a here-document",
+          "prefix": "tokens: ",
+          "from": "# geen commentaar: dit is tekst van het document",
+          "to": "# no comment: this is text of the document"
+        },
+        {
+          "name": "a changed `#` line in a `<<-'END'` here-document",
+          "prefix": "tokens: ",
+          "from": "# ook tekst van het document",
+          "to": "# also text of the document"
+        },
+        {
+          "name": "a changed shebang",
+          "prefix": "directive changed: ",
+          "exact": "directive changed: \"#!/usr/bin/env bash\" -> \"#!/bin/bash\"",
+          "from": "#!/usr/bin/env bash",
+          "to": "#!/bin/bash"
+        },
+        {
+          "name": "a changed `# shellcheck` line",
+          "prefix": "directive changed: ",
+          "exact": "directive changed: \"# shellcheck disable=SC2086\" -> \"# shellcheck disable=SC2046\"",
+          "from": "disable=SC2086",
+          "to": "disable=SC2046"
+        }
+      ]
+    },
+    {
+      "ac": "AC-2",
+      "file": "mise.toml",
+      "old": [
+        "# Versies van de gereedschappen",
+        "[tools]",
+        "node = \"22.11.0\" # vast voor een reproduceerbare bouw",
+        "note = \"geen # commentaar\"",
+        "literal = '''",
+        "# letterlijke tekst",
+        "'''",
+        "basic = \"\"\"",
+        "# ook tekst",
+        "\"\"\""
+      ],
+      "new": [
+        "# Versions of the tools",
+        "[tools]",
+        "node = \"22.11.0\" # fixed for a reproducible build",
+        "note = \"geen # commentaar\"",
+        "literal = '''",
+        "# letterlijke tekst",
+        "'''",
+        "basic = \"\"\"",
+        "# ook tekst",
+        "\"\"\""
+      ],
+      "red": [
+        { "name": "a changed value", "prefix": "tokens: ", "from": "22.11.0", "to": "22.12.0" },
+        {
+          "name": "a changed `#` inside a basic string",
+          "prefix": "tokens: ",
+          "from": "\"geen # commentaar\"",
+          "to": "\"no # comment\""
+        },
+        {
+          "name": "a changed `#` line inside a multi-line literal string",
+          "prefix": "tokens: ",
+          "from": "# letterlijke tekst",
+          "to": "# literal text"
+        },
+        {
+          "name": "a changed `#` line inside a multi-line basic string",
+          "prefix": "tokens: ",
+          "from": "# ook tekst",
+          "to": "# also text"
+        }
+      ]
+    },
+    {
+      "ac": "AC-2",
+      "file": "db/docker/postgresql.conf",
+      "old": [
+        "# Instellingen voor de lokale server",
+        "shared_preload_libraries = 'pg_stat_statements'",
+        "  # ingesprongen commentaar over de logregels",
+        "log_line_prefix = '%m '"
+      ],
+      "new": [
+        "# Settings for the local server",
+        "shared_preload_libraries = 'pg_stat_statements'",
+        "  # indented comment about the log lines",
+        "log_line_prefix = '%m '"
+      ],
+      "red": [{ "name": "a changed value", "prefix": "tokens: ", "from": "pg_stat_statements", "to": "auto_explain" }]
+    },
+    {
+      "ac": "AC-2",
+      "file": "db/docker/Dockerfile",
+      "old": [
+        "# syntax=docker/dockerfile:1",
+        "# escape=\\",
+        "# Het basisbeeld met pgTAP voor de tests",
+        "FROM postgres:17",
+        "  # ingesprongen uitleg bij de installatie",
+        "RUN apt-get update && echo \"# geen commentaar\""
+      ],
+      "new": [
+        "# syntax=docker/dockerfile:1",
+        "# escape=\\",
+        "# The base image with pgTAP for the tests",
+        "FROM postgres:17",
+        "  # indented note on the installation",
+        "RUN apt-get update && echo \"# geen commentaar\""
+      ],
+      "red": [
+        { "name": "a changed value", "prefix": "tokens: ", "from": "FROM postgres:17", "to": "FROM postgres:18" },
+        {
+          "name": "a changed `#` inside a RUN line",
+          "prefix": "tokens: ",
+          "from": "\"# geen commentaar\"",
+          "to": "\"# no comment\""
+        },
+        {
+          "name": "a changed `# syntax=` directive",
+          "prefix": "directive changed: ",
+          "from": "docker/dockerfile:1",
+          "to": "docker/dockerfile:1.7"
+        },
+        {
+          "name": "a changed `# escape=` directive",
+          "prefix": "directive changed: ",
+          "from": "# escape=\\",
+          "to": "# escape=`"
+        }
+      ]
+    },
+    {
+      "ac": "AC-2",
+      "file": ".gitignore",
+      "old": ["# Afhankelijkheden van pnpm", "node_modules/", "# Uitvoer van de bouw", "dist/"],
+      "new": ["# Dependencies of pnpm", "node_modules/", "# Output of the build", "dist/"],
+      "red": [{ "name": "a changed value", "prefix": "tokens: ", "from": "dist/", "to": "build/" }]
+    },
+    {
+      "ac": "AC-2",
+      "file": ".gitattributes",
+      "old": ["# Regeleinden voor de scripts", "*.sh text eol=lf"],
+      "new": ["# Line endings for the scripts", "*.sh text eol=lf"],
+      "red": [{ "name": "a changed value", "prefix": "tokens: ", "from": "eol=lf", "to": "eol=crlf" }]
+    },
+    {
+      "ac": "AC-2",
+      "file": ".dockerignore",
+      "old": ["# Niet meesturen naar de bouw", "node_modules", ".git"],
+      "new": ["# Do not send to the build", "node_modules", ".git"],
+      "red": [{ "name": "a changed value", "prefix": "tokens: ", "from": "\n.git", "to": "\n.github" }]
+    },
+    {
+      "ac": "AC-2",
+      "file": ".prettierignore",
+      "old": ["# Gegenereerde bestanden niet opmaken", "db/schema.snapshot.sql"],
+      "new": ["# Do not format generated files", "db/schema.snapshot.sql"],
+      "red": [{ "name": "a changed value", "prefix": "tokens: ", "from": "schema.snapshot.sql", "to": "schema.sql" }]
+    },
+    {
+      "ac": "AC-2",
+      "file": ".editorconfig",
+      "old": ["; Instellingen voor alle editors", "root = true", "# Alle bestanden", "[*]", "indent_style = space"],
+      "new": ["; Settings for every editor", "root = true", "# Every file", "[*]", "indent_style = space"],
+      "red": [
+        { "name": "a changed value", "prefix": "tokens: ", "from": "indent_style = space", "to": "indent_style = tab" }
+      ]
+    },
+    {
+      "ac": "AC-2",
+      "file": ".env.example",
+      "old": [
+        "# Verbinding met de lokale database",
+        "DATABASE_URL=postgres://app@localhost:5432/app",
+        "# Poort van de API",
+        "PORT=8787"
+      ],
+      "new": [
+        "# Connection to the local database",
+        "DATABASE_URL=postgres://app@localhost:5432/app",
+        "# Port of the API",
+        "PORT=8787"
+      ],
+      "red": [{ "name": "a changed value", "prefix": "tokens: ", "from": "PORT=8787", "to": "PORT=8788" }]
+    },
+    {
+      "ac": "AC-2",
+      "file": ".git-blame-ignore-revs",
+      "old": ["# Opmaak van alle bestanden met prettier", "0123456789abcdef0123456789abcdef01234567"],
+      "new": ["# Formatting of every file with prettier", "0123456789abcdef0123456789abcdef01234567"],
+      "red": [
+        {
+          "name": "a changed value",
+          "prefix": "tokens: ",
+          "from": "0123456789abcdef0123456789abcdef01234567",
+          "to": "1123456789abcdef0123456789abcdef01234567"
+        }
+      ]
+    },
+    {
+      "ac": "AC-29",
+      "file": "src/web/styles/theme.css",
+      "old": [
+        "/* Kleuren van het thema */",
+        ":root {",
+        "  --accent: #0a7; /* hoofdkleur van de knoppen */",
+        "  --quote: \"/* geen commentaar */\";",
+        "  background: url(/images/a/*b*/c.png);",
+        "}"
+      ],
+      "new": [
+        "/* Colors of the theme */",
+        ":root {",
+        "  --accent: #0a7; /* main color of the buttons */",
+        "  --quote: \"/* geen commentaar */\";",
+        "  background: url(/images/a/*b*/c.png);",
+        "}"
+      ],
+      "red": [
+        { "name": "a changed declaration", "prefix": "tokens: ", "from": "#0a7", "to": "#0b7" },
+        {
+          "name": "a changed `/*` inside a quoted string",
+          "prefix": "tokens: ",
+          "from": "\"/* geen commentaar */\"",
+          "to": "\"/* no comment */\""
+        },
+        {
+          "name": "a changed `/*` inside `url(…)`",
+          "prefix": "tokens: ",
+          "from": "url(/images/a/*b*/c.png)",
+          "to": "url(/images/a/*x*/c.png)"
+        }
+      ]
+    },
+    {
+      "ac": "AC-29",
+      "file": "src/web/index.html",
+      "old": [
+        "<!doctype html>",
+        "<!-- Startpagina van de app -->",
+        "<html lang=\"nl\">",
+        "  <head>",
+        "    <style>",
+        "      /* stijl voor de laadtekst */",
+        "      body { color: red; }",
+        "    </style>",
+        "    <script type=\"module\">",
+        "      // start de app zodra de pagina klaar is",
+        "      const marker = '<!-- geen commentaar -->';",
+        "    </script>",
+        "  </head>",
+        "  <body><!-- inhoud komt hier --></body>",
+        "</html>"
+      ],
+      "new": [
+        "<!doctype html>",
+        "<!-- Start page of the app -->",
+        "<html lang=\"nl\">",
+        "  <head>",
+        "    <style>",
+        "      /* style for the loading text */",
+        "      body { color: red; }",
+        "    </style>",
+        "    <script type=\"module\">",
+        "      // start the app once the page is ready",
+        "      const marker = '<!-- geen commentaar -->';",
+        "    </script>",
+        "  </head>",
+        "  <body><!-- content goes here --></body>",
+        "</html>"
+      ],
+      "red": [
+        {
+          "name": "a changed `<!--` inside a `<script>` string",
+          "prefix": "tokens: ",
+          "from": "'<!-- geen commentaar -->'",
+          "to": "'<!-- no comment -->'"
+        },
+        {
+          "name": "a changed declaration in `<style>`",
+          "prefix": "tokens: ",
+          "from": "color: red",
+          "to": "color: blue"
+        },
+        { "name": "a changed attribute", "prefix": "tokens: ", "from": "lang=\"nl\"", "to": "lang=\"en\"" }
+      ]
+    }
+  ],
+  "failClosed": [
+    {
+      "ac": "AC-1",
+      "name": "an unterminated quote in SQL makes the rest code",
+      "file": "db/tests/open.sql",
+      "old": ["select 'niet gesloten;", "-- een opmerking over de vraag", "select 1;"],
+      "new": ["select 'niet gesloten;", "-- a remark about the query", "select 1;"]
+    },
+    {
+      "ac": "AC-2",
+      "name": "an unterminated quote in shell makes the rest code",
+      "file": "scripts/open.sh",
+      "old": ["echo \"niet gesloten", "# een opmerking over de stap", "exit 0"],
+      "new": ["echo \"niet gesloten", "# a remark about the step", "exit 0"]
+    }
+  ],
+  "pins": [
+    {
+      "ac": "AC-2",
+      "name": "a changed variable inside nested quotes of a command substitution",
+      "file": "scripts/pin.sh",
+      "old": ["x=\"$(printf \"%s #%d\" \"$n\")\""],
+      "new": ["x=\"$(printf \"%s #%d\" \"$m\")\""]
+    },
+    {
+      "ac": "AC-2",
+      "name": "a comment after a command substitution with nested quotes, translated",
+      "file": "scripts/pin.sh",
+      "green": true,
+      "old": ["x=\"$(git rev-parse \"$a\")\" # de commit van de basis"],
+      "new": ["x=\"$(git rev-parse \"$a\")\" # the commit of the base"]
+    },
+    {
+      "ac": "AC-2",
+      "name": "a changed body line of a `<<\\EOF` here-document",
+      "file": "scripts/pin.sh",
+      "old": ["cat <<\\EOF", "a # b", "EOF"],
+      "new": ["cat <<\\EOF", "a # c", "EOF"]
+    },
+    {
+      "ac": "AC-2",
+      "name": "a changed `#` in a quoted scalar after a `!!str` tag",
+      "file": "pin.yml",
+      "old": ["k: !!str \"a # b\""],
+      "new": ["k: !!str \"a # c\""]
+    },
+    {
+      "ac": "AC-2",
+      "name": "a changed `#` in a quoted scalar after an anchor",
+      "file": "pin.yml",
+      "old": ["k: &x \"a # b\""],
+      "new": ["k: &x \"a # c\""]
+    },
+    {
+      "ac": "AC-2",
+      "name": "a changed block scalar line after a plain scalar with an apostrophe",
+      "file": "pin.yml",
+      "old": ["n: rock 'n roll", "b: |", "  # x"],
+      "new": ["n: rock 'n roll", "b: |", "  # y"]
+    },
+    {
+      "ac": "AC-2",
+      "name": "a changed indented `#` line in .gitignore (only column 0 is a comment)",
+      "file": ".gitignore",
+      "old": ["dist/", "  #a"],
+      "new": ["dist/", "  #b"]
+    },
+    {
+      "ac": "AC-2",
+      "name": "a changed `# check=` directive at the top of a Dockerfile",
+      "file": "db/docker/Dockerfile",
+      "prefix": "directive changed: ",
+      "old": ["# check=skip=all", "FROM x"],
+      "new": ["# check=skip=JSONArgsRecommended", "FROM x"]
+    },
+    {
+      "ac": "AC-2",
+      "name": "a changed body line of a `COPY <<EOF` here-document",
+      "file": "db/docker/Dockerfile",
+      "old": ["FROM x", "COPY <<EOF /a", "# x", "EOF"],
+      "new": ["FROM x", "COPY <<EOF /a", "# y", "EOF"]
+    },
+    {
+      "ac": "AC-29",
+      "name": "a changed `<!--` inside an attribute value",
+      "file": "src/web/pin.html",
+      "old": ["<a title=\"<!-- x -->\">y</a>"],
+      "new": ["<a title=\"<!-- z -->\">y</a>"]
+    },
+    {
+      "ac": "AC-29",
+      "name": "a changed `<!--` inside a `<textarea>`",
+      "file": "src/web/pin.html",
+      "old": ["<textarea><!-- x --></textarea>"],
+      "new": ["<textarea><!-- z --></textarea>"]
+    },
+    {
+      "ac": "AC-1",
+      "name": "trailing spaces dropped inside a multi-line string",
+      "file": "db/tests/pin.sql",
+      "old": ["select 'a  ", "b';"],
+      "new": ["select 'a", "b';"]
+    },
+    {
+      "ac": "AC-1",
+      "name": "a block comment moved inside an identifier",
+      "file": "db/tests/pin.sql",
+      "old": ["SELECT foo/* reason */bar FROM t;"],
+      "new": ["SELECT foobar/* reason */ FROM t;"]
+    },
+    {
+      "ac": "AC-2",
+      "name": "a changed body line of a `<<123` here-document",
+      "file": "scripts/pin.sh",
+      "old": ["cat <<123", "# old", "123"],
+      "new": ["cat <<123", "# new", "123"]
+    },
+    {
+      "ac": "AC-2",
+      "name": "a changed body line of a `<<'END TEXT'` here-document",
+      "file": "scripts/pin.sh",
+      "old": ["cat <<'END TEXT'", "# old", "END TEXT"],
+      "new": ["cat <<'END TEXT'", "# new", "END TEXT"]
+    },
+    {
+      "ac": "AC-2",
+      "name": "a comment after a normal `<<EOF` here-document, translated",
+      "file": "scripts/pin.sh",
+      "green": true,
+      "old": ["cat <<EOF", "text", "EOF", "# schrijf daarna het verslag van de stap"],
+      "new": ["cat <<EOF", "text", "EOF", "# write the report of the step afterwards"]
+    },
+    {
+      "ac": "AC-2",
+      "name": "a changed `#` line inside a multi-line basic string with an escaped quote",
+      "file": "pin.toml",
+      "old": ["x = \"\"\"before \\\"\"\"", "# old", "after\"\"\""],
+      "new": ["x = \"\"\"before \\\"\"\"", "# new", "after\"\"\""]
+    },
+    {
+      "ac": "AC-2",
+      "name": "a changed `#` inside a default value with nested quotes",
+      "file": "scripts/pin.sh",
+      "old": ["y=\"${x:-\"a # b\"}\""],
+      "new": ["y=\"${x:-\"a # c\"}\""]
+    },
+    {
+      "ac": "AC-2",
+      "name": "a changed `#` inside a `case` in a command substitution",
+      "file": "scripts/pin.sh",
+      "old": ["y=\"$(case $a in a) echo \"x # y\";; esac)\""],
+      "new": ["y=\"$(case $a in a) echo \"x # z\";; esac)\""]
+    },
+    {
+      "ac": "AC-29",
+      "name": "a changed `/*` inside an attribute value of `<style>`",
+      "file": "src/web/pin.html",
+      "old": ["<style data-note=\">/* old */\">body {color:red}</style>"],
+      "new": ["<style data-note=\">/* new */\">body {color:red}</style>"]
+    },
+    {
+      "ac": "AC-29",
+      "name": "a CSS comment inside a normal `<style>` body, translated",
+      "file": "src/web/pin.html",
+      "green": true,
+      "old": ["<style>/* kleur van de tekst op de pagina */ body {color:red}</style>"],
+      "new": ["<style>/* color of the text on the page */ body {color:red}</style>"]
+    }
+  ]
+}

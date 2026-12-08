@@ -6,7 +6,8 @@ import { expect, test } from 'vitest';
 // staat geen lijstitem en geen `###`-kop, alleen de verwijzing naar de fragmenten. Een PR die het oude patroon volgt (een regel
 // onder [Unreleased]) ziet zo meteen waar de regel heen moet: in docs/template-changelog.d/.
 const ROOT = path.join(import.meta.dirname, '../..');
-const VERWIJZING = 'Nog niet uitgebrachte wijzigingen staan als fragment in `docs/template-changelog.d/`.';
+// CHANGED (english-conversion-docs/AC-21): the sample pointer line is English since deel T translated the changelog.
+const VERWIJZING = 'Changes not yet released are kept as fragments in `docs/template-changelog.d/`.';
 const LIJSTITEM = /^\s*(?:[-*+]|\d+[.)])\s/;
 
 /** De regels tussen `## [Unreleased]` en de volgende `## `-kop. */
@@ -40,7 +41,10 @@ test('template-release/AC-5: onder [Unreleased] in docs/template-changelog.md st
 test('template-release/AC-5: onder [Unreleased] staat alleen de verwijzing naar docs/template-changelog.d/', () => {
   const inhoud = unreleasedBlok(echt).filter((regel) => regel.trim() !== '');
 
-  expect(inhoud).toStrictEqual([VERWIJZING]);
+  // CHANGED (english-conversion-docs/AC-21): a structure assertion, not a whole sentence (D15): exactly one line that names
+  // the fragment folder; that the line is English is proven by test/docs/english-docs-changelog.test.ts.
+  expect(inhoud).toHaveLength(1);
+  expect(inhoud[0]).toContain('`docs/template-changelog.d/`');
 });
 
 test('template-release/AC-5: de test vindt een lijstitem, een nummering en een ###-kop onder [Unreleased] en noemt de map', () => {

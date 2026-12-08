@@ -1,5 +1,9 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { acItem, acTekstViolations, VRIJSTELLING } from '../../scripts/kit/ac-tekst.mjs';
+import { isDutch, isEnglish, readParserKeywords } from '../../scripts/kit/language-detector.mjs';
+import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
 // Leerpunt #940, check-docs regel 20: een nieuwe GEWIJZIGD-regel voor een AC in een testbestand, terwijl het lijstitem van
 // dat AC in de spec gelijk is aan dat op de basis (origin/main), is een overtreding. De bomen staan in het geheugen; de
@@ -112,5 +116,127 @@ describe('check-docs regel 20: AC-tekst na een testwijziging (leerpunt #940)', (
       '- **xn/AC-1** — Alleen aanmaken.\n  met een vervolgregel.',
     );
     expect(acItem(spec('Alleen aanmaken.'), 'xn/AC-9')).toBeNull();
+  });
+});
+
+// Spec english-conversion-comments, AC-6 ("Check rules" rule 5, D13): a marker line whose Dutch reason is translated to
+// English, with the same AC ids and the marker word in either language, is the same marker as on the base. The reasons
+// live in test/scripts/fixtures/english-conversion/ac-tekst/markers.json.
+interface Reasons {
+  dutch: string;
+  dutchOther: string;
+  english: string;
+  englishOther: string;
+}
+const reasons = unsafeCast<Reasons>(
+  JSON.parse(
+    readFileSync(
+      path.resolve(import.meta.dirname, '../scripts/fixtures/english-conversion/ac-tekst/markers.json'),
+      'utf8',
+    ),
+  ),
+  'fixture shape',
+);
+/** The spec of the base tree, and the violation key of an AC (one literal each, so no Dutch unit repeats). */
+const specText = basis.lees(SPEC) ?? '';
+const key = (n: number) => `docs:ac-tekst:x:AC-${String(n)}`;
+/** A test file that builds AC-1 and AC-2, with the given marker line on top. */
+const markerFile = (line: string) =>
+  [line, "test('xn/AC-1: does something', () => {});", "test('xn/AC-2: does more', () => {});", ''].join('\n');
+const translatedKeys = (baseLine: string, headLine: string) =>
+  acTekstViolations({
+    basis: boom({ [SPEC]: specText, [TEST]: markerFile(baseLine) }),
+    nu: boom({ [SPEC]: specText, [TEST]: markerFile(headLine) }),
+    hernoemd: {},
+  }).map((violation) => violation.key);
+
+describe('english-conversion-comments/AC-6: a translated change-marker line is the same marker', () => {
+  test('english-conversion-comments/AC-6: the fixture reasons are Dutch and English for the detector (precondition)', () => {
+    for (const keywords of [[], readParserKeywords(path.resolve(import.meta.dirname, '../..'))]) {
+      expect(isDutch(reasons.dutch, keywords), reasons.dutch).toBe(true);
+      expect(isDutch(reasons.dutchOther, keywords), reasons.dutchOther).toBe(true);
+      expect(isEnglish(reasons.english, keywords), reasons.english).toBe(true);
+      expect(isEnglish(reasons.englishOther, keywords), reasons.englishOther).toBe(true);
+    }
+  });
+
+  test('english-conversion-comments/AC-6: GEWIJZIGD with a Dutch reason rewritten as CHANGED with an English reason is no new marker', () => {
+    const keys = translatedKeys(`// GEWIJZIGD (xn/AC-1): ${reasons.dutch}`, `// CHANGED (xn/AC-1): ${reasons.english}`);
+    expect(keys).toEqual([]);
+  });
+
+  test('english-conversion-comments/AC-6: GEWIJZIGD kept with the English reason is no new marker', () => {
+    const keys = translatedKeys(
+      `// GEWIJZIGD (xn/AC-1): ${reasons.dutch}`,
+      `// GEWIJZIGD (xn/AC-1): ${reasons.english}`,
+    );
+    expect(keys).toEqual([]);
+  });
+
+  test('english-conversion-comments/AC-6: a pgTAP marker translated the same way is no new marker', () => {
+    const keys = translatedKeys(`-- GEWIJZIGD (xn/AC-1): ${reasons.dutch}`, `-- CHANGED (xn/AC-1): ${reasons.english}`);
+    expect(keys).toEqual([]);
+  });
+
+  test('english-conversion-comments/AC-6: a translated marker that names another AC id is a new marker', () => {
+    const keys = translatedKeys(`// GEWIJZIGD (xn/AC-1): ${reasons.dutch}`, `// CHANGED (xn/AC-2): ${reasons.english}`);
+    expect(keys).toEqual([key(2)]);
+  });
+
+  test('english-conversion-comments/AC-6: a translated marker that names an extra AC id is a new marker', () => {
+    const keys = translatedKeys(
+      `// GEWIJZIGD (xn/AC-1): ${reasons.dutch}`,
+      `// CHANGED (xn/AC-1, xn/AC-2): ${reasons.english}`,
+    );
+    expect(keys).toEqual([key(1), key(2)]);
+  });
+
+  test('english-conversion-comments/AC-6: a Dutch reason rewritten into another Dutch reason is a new marker', () => {
+    const keys = translatedKeys(
+      `// GEWIJZIGD (xn/AC-1): ${reasons.dutch}`,
+      `// GEWIJZIGD (xn/AC-1): ${reasons.dutchOther}`,
+    );
+    expect(keys).toEqual([key(1)]);
+  });
+
+  test('english-conversion-comments/AC-6: an English reason rewritten is a new marker', () => {
+    const keys = translatedKeys(
+      `// CHANGED (xn/AC-1): ${reasons.english}`,
+      `// CHANGED (xn/AC-1): ${reasons.englishOther}`,
+    );
+    expect(keys).toEqual([key(1)]);
+  });
+
+  test('english-conversion-comments/AC-6: one Dutch base marker covers one translation only, a second English marker is new', () => {
+    const head = [`// CHANGED (xn/AC-1): ${reasons.english}`, `// CHANGED (xn/AC-1): ${reasons.englishOther}`];
+    const keys = acTekstViolations({
+      basis: boom({ [SPEC]: specText, [TEST]: markerFile(`// GEWIJZIGD (xn/AC-1): ${reasons.dutch}`) }),
+      nu: boom({ [SPEC]: specText, [TEST]: markerFile(head.join('\n')) }),
+      hernoemd: {},
+    }).map((violation) => violation.key);
+    expect(keys).toEqual([key(1)]);
+  });
+
+  test.each([
+    ['after', false],
+    ['before', true],
+  ])(
+    'english-conversion-comments/AC-6: the Dutch base marker kept and an English one added %s it is a new marker',
+    (_order, englishFirst) => {
+      const dutchLine = `// GEWIJZIGD (xn/AC-1): ${reasons.dutch}`;
+      const englishLine = `// CHANGED (xn/AC-1): ${reasons.english}`;
+      const head = englishFirst ? [englishLine, dutchLine] : [dutchLine, englishLine];
+      const keys = acTekstViolations({
+        basis: boom({ [SPEC]: specText, [TEST]: markerFile(dutchLine) }),
+        nu: boom({ [SPEC]: specText, [TEST]: markerFile(head.join('\n')) }),
+        hernoemd: {},
+      }).map((violation) => violation.key);
+      expect(keys).toEqual([key(1)]);
+    },
+  );
+
+  test('english-conversion-comments/AC-6: an English reason turned Dutch is a new marker', () => {
+    const keys = translatedKeys(`// CHANGED (xn/AC-1): ${reasons.english}`, `// GEWIJZIGD (xn/AC-1): ${reasons.dutch}`);
+    expect(keys).toEqual([key(1)]);
   });
 });

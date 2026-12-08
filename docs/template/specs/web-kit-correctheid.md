@@ -83,7 +83,7 @@ n/a — existing components and screens, no new API, permission or error code.
 
 ## Also affects
 
-- Spec foutreferentie, "Buiten scope": "`ConfirmDialog`: geen referentie" is dropped; the dialog now shows it for a
+- Spec foutreferentie, "Out of scope": "`ConfirmDialog`: geen referentie" is dropped; the dialog now shows it for a
   server error. `docs/ui-error-reference.md` names ConfirmDialog and the failed next page.
 
 ## Out of scope

@@ -1,0 +1,298 @@
+{
+  "$comment": "english-conversion-comments AC-3 and AC-28: directive comments in code. `green` pairs change only free comment text; `red` pairs report at least one difference starting with `prefix`, and every string of `contains` occurs in one such difference.",
+  "green": [
+    {
+      "ac": "AC-3",
+      "name": "a translated comment next to `@vitest-environment`",
+      "file": "src/web/a.test.ts",
+      "old": [
+        "// @vitest-environment jsdom",
+        "// Deze test draait in een browseromgeving",
+        "import { test } from 'vitest';"
+      ],
+      "new": [
+        "// @vitest-environment jsdom",
+        "// This test runs in a browser environment",
+        "import { test } from 'vitest';"
+      ]
+    },
+    {
+      "ac": "AC-3",
+      "name": "a translated `{/* … */}` comment in JSX",
+      "file": "src/web/a.tsx",
+      "old": [
+        "export const A = () => (",
+        "  <div>",
+        "    {/* Toon hier de lijst met notities */}",
+        "    <span>x</span>",
+        "  </div>",
+        ");"
+      ],
+      "new": [
+        "export const A = () => (",
+        "  <div>",
+        "    {/* Show the list of notes here */}",
+        "    <span>x</span>",
+        "  </div>",
+        ");"
+      ]
+    },
+    {
+      "ac": "AC-3",
+      "name": "a translated comment after a shebang",
+      "file": "scripts/kit/a.mjs",
+      "old": ["#!/usr/bin/env node", "// Dit script toont de status van de werkmap", "console.log(1);"],
+      "new": ["#!/usr/bin/env node", "// This script shows the status of the worktree", "console.log(1);"]
+    },
+    {
+      "ac": "AC-3",
+      "name": "a translated comment after `/// <reference`",
+      "file": "src/web/env.d.ts",
+      "old": ["/// <reference types=\"vite/client\" />", "// De typen van Vite voor de omgeving", "export {};"],
+      "new": ["/// <reference types=\"vite/client\" />", "// The types of Vite for the environment", "export {};"]
+    },
+    {
+      "ac": "AC-28",
+      "name": "a translated reason of `eslint-disable-next-line`",
+      "file": "src/a.ts",
+      "old": [
+        "// eslint-disable-next-line no-console, no-alert -- de console is hier de enige uitvoer van het script",
+        "console.log(alert);"
+      ],
+      "new": [
+        "// eslint-disable-next-line no-console, no-alert -- the console is the only output of the script here",
+        "console.log(alert);"
+      ]
+    },
+    {
+      "ac": "AC-28",
+      "name": "a translated reason of a `/* eslint-disable rule -- reason */` block",
+      "file": "src/a.ts",
+      "old": [
+        "/* eslint-disable no-console -- de console is hier de enige uitvoer van het script */",
+        "console.log(1);",
+        "/* eslint-enable no-console */"
+      ],
+      "new": [
+        "/* eslint-disable no-console -- the console is the only output of the script here */",
+        "console.log(1);",
+        "/* eslint-enable no-console */"
+      ]
+    }
+  ],
+  "red": [
+    {
+      "ac": "AC-3",
+      "name": "a changed `@vitest-environment`",
+      "file": "src/web/a.test.ts",
+      "prefix": "directive changed: ",
+      "contains": ["@vitest-environment jsdom", "@vitest-environment node"],
+      "old": ["// @vitest-environment jsdom", "import { test } from 'vitest';"],
+      "new": ["// @vitest-environment node", "import { test } from 'vitest';"]
+    },
+    {
+      "ac": "AC-3",
+      "name": "a `@vitest-environment` moved to other code",
+      "file": "src/web/a.test.ts",
+      "prefix": "directive changed: ",
+      "contains": ["@vitest-environment jsdom"],
+      "old": ["// @vitest-environment jsdom", "import { test } from 'vitest';", "import { a } from './a';"],
+      "new": ["import { test } from 'vitest';", "// @vitest-environment jsdom", "import { a } from './a';"]
+    },
+    {
+      "ac": "AC-3",
+      "name": "a changed `@jsxImportSource`",
+      "file": "src/web/a.tsx",
+      "prefix": "directive changed: ",
+      "contains": ["@jsxImportSource preact", "@jsxImportSource react"],
+      "old": ["/** @jsxImportSource preact */", "export const A = () => <div />;"],
+      "new": ["/** @jsxImportSource react */", "export const A = () => <div />;"]
+    },
+    {
+      "ac": "AC-3",
+      "name": "a changed `@jsx`",
+      "file": "src/web/a.tsx",
+      "prefix": "directive changed: ",
+      "contains": ["@jsx h", "@jsx createElement"],
+      "old": ["/** @jsx h */", "export const A = () => <div />;"],
+      "new": ["/** @jsx createElement */", "export const A = () => <div />;"]
+    },
+    {
+      "ac": "AC-3",
+      "name": "a changed `/// <reference`",
+      "file": "src/web/env.d.ts",
+      "prefix": "directive changed: ",
+      "contains": ["vite/client", "<reference types="],
+      "old": ["/// <reference types=\"vite/client\" />", "export {};"],
+      "new": ["/// <reference types=\"node\" />", "export {};"]
+    },
+    {
+      "ac": "AC-3",
+      "name": "a changed shebang",
+      "file": "scripts/kit/a.mjs",
+      "prefix": "directive changed: ",
+      "contains": ["#!/usr/bin/env node", "#!/usr/bin/env -S node --no-warnings"],
+      "old": ["#!/usr/bin/env node", "console.log(1);"],
+      "new": ["#!/usr/bin/env -S node --no-warnings", "console.log(1);"]
+    },
+    {
+      "ac": "AC-3",
+      "name": "an `eslint-disable-next-line` moved to other code",
+      "file": "src/a.ts",
+      "prefix": "directive changed: ",
+      "contains": ["eslint-disable-next-line"],
+      "old": ["// eslint-disable-next-line no-console", "console.log(1);", "console.log(2);"],
+      "new": ["console.log(1);", "// eslint-disable-next-line no-console", "console.log(2);"]
+    },
+    {
+      "ac": "AC-3",
+      "name": "a `@ts-expect-error` changed into `@ts-ignore`",
+      "file": "src/a.ts",
+      "prefix": "directive changed: ",
+      "contains": ["@ts-expect-error", "@ts-ignore"],
+      "old": ["// @ts-expect-error de waarde is geen getal", "const x: number = 'a';"],
+      "new": ["// @ts-ignore the value is no number", "const x: number = 'a';"]
+    },
+    {
+      "ac": "AC-3",
+      "name": "a removed `@vitest-environment` without counterpart",
+      "file": "src/web/a.test.ts",
+      "prefix": "directive: ",
+      "contains": ["@vitest-environment"],
+      "old": ["// @vitest-environment jsdom", "import { test } from 'vitest';"],
+      "new": ["import { test } from 'vitest';"]
+    },
+    {
+      "ac": "AC-3",
+      "name": "the braces of a JSX comment removed",
+      "file": "src/web/a.tsx",
+      "prefix": "tokens: ",
+      "contains": [],
+      "old": [
+        "export const A = () => (",
+        "  <div>",
+        "    {/* Toon hier de lijst met notities */}",
+        "    <span>x</span>",
+        "  </div>",
+        ");"
+      ],
+      "new": [
+        "export const A = () => (",
+        "  <div>",
+        "    /* Show the list of notes here */",
+        "    <span>x</span>",
+        "  </div>",
+        ");"
+      ]
+    },
+    {
+      "ac": "AC-28",
+      "name": "a rule added to `eslint-disable-next-line`",
+      "file": "src/a.ts",
+      "prefix": "directive changed: ",
+      "contains": ["no-console, no-alert", "no-console, no-alert, no-debugger"],
+      "old": [
+        "// eslint-disable-next-line no-console, no-alert -- de console is hier de enige uitvoer van het script",
+        "console.log(alert);"
+      ],
+      "new": [
+        "// eslint-disable-next-line no-console, no-alert, no-debugger -- the console is the only output of the script here",
+        "console.log(alert);"
+      ]
+    },
+    {
+      "ac": "AC-28",
+      "name": "a rule removed from `eslint-disable-next-line`",
+      "file": "src/a.ts",
+      "prefix": "directive changed: ",
+      "contains": ["no-console, no-alert"],
+      "old": [
+        "// eslint-disable-next-line no-console, no-alert -- de console is hier de enige uitvoer van het script",
+        "console.log(alert);"
+      ],
+      "new": [
+        "// eslint-disable-next-line no-console -- the console is the only output of the script here",
+        "console.log(alert);"
+      ]
+    },
+    {
+      "ac": "AC-28",
+      "name": "the rules of `eslint-disable-next-line` reordered",
+      "file": "src/a.ts",
+      "prefix": "directive changed: ",
+      "contains": ["no-console, no-alert", "no-alert, no-console"],
+      "old": [
+        "// eslint-disable-next-line no-console, no-alert -- de console is hier de enige uitvoer van het script",
+        "console.log(alert);"
+      ],
+      "new": [
+        "// eslint-disable-next-line no-alert, no-console -- the console is the only output of the script here",
+        "console.log(alert);"
+      ]
+    },
+    {
+      "ac": "AC-28",
+      "name": "the directive word changed",
+      "file": "src/a.ts",
+      "prefix": "directive changed: ",
+      "contains": ["eslint-disable-next-line", "eslint-disable-line"],
+      "old": [
+        "// eslint-disable-next-line no-console, no-alert -- de console is hier de enige uitvoer van het script",
+        "console.log(alert);"
+      ],
+      "new": [
+        "// eslint-disable-line no-console, no-alert -- the console is the only output of the script here",
+        "console.log(alert);"
+      ]
+    },
+    {
+      "ac": "AC-28",
+      "name": "` -- ` dropped so the reason joins the rule list",
+      "file": "src/a.ts",
+      "prefix": "directive changed: ",
+      "contains": ["no-console, no-alert"],
+      "old": [
+        "// eslint-disable-next-line no-console, no-alert -- de console is hier de enige uitvoer van het script",
+        "console.log(alert);"
+      ],
+      "new": [
+        "// eslint-disable-next-line no-console, no-alert the console is the only output of the script here",
+        "console.log(alert);"
+      ]
+    },
+    {
+      "ac": "AC-28",
+      "name": "a rule added to a `/* eslint-disable rule -- reason */` block",
+      "file": "src/a.ts",
+      "prefix": "directive changed: ",
+      "contains": ["no-console", "no-console, no-alert"],
+      "old": [
+        "/* eslint-disable no-console -- de console is hier de enige uitvoer van het script */",
+        "console.log(1);",
+        "/* eslint-enable no-console */"
+      ],
+      "new": [
+        "/* eslint-disable no-console, no-alert -- the console is the only output of the script here */",
+        "console.log(1);",
+        "/* eslint-enable no-console */"
+      ]
+    },
+    {
+      "ac": "AC-28",
+      "name": "` -- ` dropped in a `/* eslint-disable rule -- reason */` block",
+      "file": "src/a.ts",
+      "prefix": "directive changed: ",
+      "contains": ["no-console"],
+      "old": [
+        "/* eslint-disable no-console -- de console is hier de enige uitvoer van het script */",
+        "console.log(1);",
+        "/* eslint-enable no-console */"
+      ],
+      "new": [
+        "/* eslint-disable no-console the console is the only output of the script here */",
+        "console.log(1);",
+        "/* eslint-enable no-console */"
+      ]
+    }
+  ]
+}

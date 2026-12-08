@@ -1,11 +1,11 @@
 ---
-status: voorstel
+status: proposed
 namespace: english-conversion-rulebook
 ---
 
 # English conversion, phase 3: rulebook
 
-## Doel
+## Goal
 
 Translate the rulebook (`docs/framework.md`, `AGENTS.md`, `CLAUDE.md`, `docs/dod.md`, `.claude/agents/*.md`,
 `.claude/rules/*.md`, `.claude/skills/*/SKILL.md`) to English without changing a single norm, so that every agent reads
@@ -41,7 +41,7 @@ Design decisions:
   CI (`.github/workflows/ci.yml:57`), while `check:invariance` runs only by hand, and the channel keeps guarding every
   heading rename after the conversion (phases 4 to 9 and in apps). It compares the merge-base with the working tree,
   per pair of source file and target file, and is relative: a reference that was already broken at the base never
-  blocks (Hergebruik en UX, "Channel rules").
+  blocks (Reuse and UX, "Channel rules").
 - D6 the already broken references are not fixed in deel A, which stays one topic: "Nieuwe resource"
   (`.claude/skills/nieuw-route/SKILL.md:17`, no such heading in `docs/gouden-pad.md`) is fixed in deel F, which edits
   that skill anyway, to the heading `Begin met \`pnpm new:resource <naam>\`` (`docs/gouden-pad.md:19`); AGENTS.md "Docs
@@ -93,7 +93,7 @@ Design decisions:
   `docs/normen-vervallen.md`. If a binding file shrinks by more than 20 % and at least 1 KB (`scripts/kit/normen.mjs:9`),
   the translation lost content: the translator restores it, or the main session stops and asks the owner. An exemption
   for "translation" would stay usable after phase 3 to hide a real shrink, which is why it is not added.
-- D13 verbatim (B1 enforces the first four; the reviewer checks the rest against Randgevallen): code spans and fenced
+- D13 verbatim (B1 enforces the first four; the reviewer checks the rest against Edge cases): code spans and fenced
   blocks, paths, commands, URLs, numbers; R-ids keep their Dutch prefixes until the separate R-id rename PR; framework
   headings keep the prefix `## <n>. ` (`scripts/kit/check-docs.mjs:422`, `scripts/kit/leespad.mjs:69`); the R-ARCH-10
   line keeps its shape (`scripts/kit/mapindeling.mjs:31-49`: a backticked layer, a comma list, `;`, no "and" before the
@@ -110,7 +110,7 @@ Design decisions:
   fails on English text (for example `test/rails/spec-koppen.test.ts:455-462`: "omit" except "never omit", "leave …
   out"); the Dutch assertion stays as long as the file may still hold Dutch. Each changed assertion is red on the
   Dutch base or on an English sample that breaks it, and green on the head; the inventory per file stays equal or grows
-  (A2). The files per part are listed in "Raakt ook"; a further test found later goes to the owner before the part
+  (A2). The files per part are listed in "Also affects"; a further test found later goes to the owner before the part
   merges. A new test file is written by the tester.
 - D15 a guard against Dutch creeping back: deel A adds the table-driven test `test/docs/rulebook-english.test.ts`, which
   reads one verbatim file per rulebook source file from `test/scripts/fixtures/english-conversion/rulebook/verbatim/`
@@ -166,14 +166,14 @@ Path facts (`node scripts/kit/feiten.mjs pad <pad>` and `.claude/gates.json`, at
 Whoever writes another path (the reference fixes of D7) runs `feiten.mjs pad` for it first; a result outside this
 table goes to the owner.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-n.v.t. — developer tooling and instructions; no app role and no data visible to users. No role-gate refusal changes:
+n/a — developer tooling and instructions; no app role and no data visible to users. No role-gate refusal changes:
 the role gate reads no rulebook prose (it only cites "(AGENTS.md)" and "framework §8" in its messages).
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-n.v.t. — no database and no migration. Repository files:
+n/a — no database and no migration. Repository files:
 
 - `docs/glossary.md`: the rows of D2 move to "Frozen terms" (this spec's PR); later parts add proposed rows only for
   new terms (D10).
@@ -181,15 +181,15 @@ n.v.t. — no database and no migration. Repository files:
 - `test/scripts/fixtures/english-conversion/rulebook/`: `deel-a/` holds the fixtures of the channel and of the
   language test, `verbatim/` one file of verbatim units per converted source file (D15).
 
-## Routes en foutcodes
+## Routes and error codes
 
-n.v.t. — no API route, permission or error code.
+n/a — no API route, permission or error code.
 
-## Koppeling
+## Integration
 
-n.v.t. — no external service. The G3 back-translator is a subagent of the same runtime, not a translation service.
+n/a — no external service. The G3 back-translator is a subagent of the same runtime, not a translation service.
 
-## Kopieer de vorm van
+## Copy the shape of
 
 - `scripts/kit/old-rids.mjs` — a strict channel that compares the merge-base with the working tree and reports a hit
   when there is no merge-base; the shape of `docRefsViolations`.
@@ -199,18 +199,18 @@ n.v.t. — no external service. The G3 back-translator is a subagent of the same
 - `test/rails/schaduw-kit.ts` — temporary git repositories with a merge-base for the base/head cases of deel A.
 - `test/scripts/ratchet-modules-los.test.ts` — the run-on-its-own contract of a new ratchet module.
 
-## Hergebruik en UX
+## Reuse and UX
 
-- Bestaande componenten: n.v.t. — no UI. Reused modules: `scripts/kit/basis.mjs` (merge-base),
+- Existing components: n/a — no UI. Reused modules: `scripts/kit/basis.mjs` (merge-base),
   `scripts/kit/ratchet.mjs`, `scripts/kit/check-language.mjs`.
-- Staten per scherm: n.v.t. — no screen. Exit codes of existing CLIs do not change.
-- Alle zichtbare tekst letterlijk (English, R-CODE-10), channel `doc-refs`:
+- States per screen: n/a — no screen. Exit codes of existing CLIs do not change.
+- All visible text verbatim (English, R-CODE-10), channel `doc-refs`:
   - `<file>:<line>: link <target>#<slug> resolved at the base and no longer resolves`
   - `<file>:<line>: section "<name>" of <target> resolved at the base and no longer resolves`
   - `doc-refs: no merge-base, cannot compare`
   - `doc-refs: cannot read the <base|head>: <reason>` (a git read of the base or the head fails)
   - run on its own: `doc-refs: run through pnpm ratchet`
-- Focusvolgorde en toetsenbord: n.v.t. — no UI.
+- Focus order and keyboard: n/a — no UI.
 
 Channel rules (deel A):
 
@@ -268,7 +268,7 @@ Channel rules (deel A):
 - Deterministic: tracked files only (`git ls-files` at the base and in the working tree), no network, output sorted by
   file and line. The channel runs in the template and in apps.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
 Deel A — strict channel `doc-refs`
 
@@ -276,12 +276,12 @@ Deel A — strict channel `doc-refs`
   <naam>` ``, `## Één — twee`, two headings `## Doel`, a heading inside a fenced block and an `<a id="x">`, when
   `headingAnchors(markdown)` runs, then it returns exactly `8-werkstraat`, `begin-met-pnpm-newresource-naam`,
   `één--twee`, `doel`, `doel-1` and `x`, in that order; `## **Vet** en <kbd>Esc</kbd>` gives `vet-en-esc` and
-  `## gate_pad` gives `gate_pad`. Toets: `test/scripts/doc-refs.test.ts`
+  `## gate_pad` gives `gate_pad`. Test: `test/scripts/doc-refs.test.ts`
 - **english-conversion-rulebook/AC-2** — Given a base where `docs/a.md` links to `../AGENTS.md#werkafspraken` and
   `AGENTS.md` has `## Werkafspraken`, when the head renames the heading to `## Working agreements` and leaves the link,
   then `docRefsViolations` reports `docs/a.md:<line>: link ../AGENTS.md#werkafspraken resolved at the base and no longer
   resolves`; when the head also changes the link to `#working-agreements`, or deletes the link, it reports nothing; and
-  a link to `#kop` alone into the source itself behaves the same. Toets: `test/scripts/doc-refs.test.ts`
+  a link to `#kop` alone into the source itself behaves the same. Test: `test/scripts/doc-refs.test.ts`
 - **english-conversion-rulebook/AC-3** — Given a base where `CLAUDE.md` holds `` "Grens van de sandbox"
   (`docs/ENVIRONMENT.md`) ``, a `.claude/skills/x/SKILL.md` line holds `` (`docs/gouden-pad.md`, "Een tweede schil") ``
   and a line holds `` "Foutvolgorde" in `docs/p.md` `` where `docs/p.md` has the list item `**Foutvolgorde:**`, and a
@@ -292,7 +292,7 @@ Deel A — strict channel `doc-refs`
   `` `docs/s.md:12` … "Padparameters en foutvolgorde" in `docs/gouden-pad.md` `` (first path with a suffix, no such
   section in `docs/s.md`) resolves at `docs/gouden-pad.md`; when the head translates the quote only, the line is
   reported once, for `docs/gouden-pad.md` and not for `docs/s.md` (that pair had no key), and when the head renames
-  the heading in `docs/gouden-pad.md` only, it is reported too; a quoted name inside a code span is no candidate. Toets:
+  the heading in `docs/gouden-pad.md` only, it is reported too; a quoted name inside a code span is no candidate. Test:
   `test/scripts/doc-refs.test.ts`
 - **english-conversion-rulebook/AC-4** — Given a base with a quote that already names no section ("Nieuwe resource"
   with `docs/gouden-pad.md`), a link with an unknown fragment, and a head that adds a quote naming no section next to a
@@ -305,24 +305,24 @@ Deel A — strict channel `doc-refs`
   that translates one of the two quotes, it reports that line (lost-key rule, `R(k)` from 2 to 1), and deleting one
   of the two instead reports nothing; given a head that deletes one resolving quote and adds a quote naming no section
   in the same pair, it reports the new quote (known limit k-a); and given a head that translates a quote and adds a
-  working quote of the same section in the same source, it reports nothing (known limit k-b). Toets:
+  working quote of the same section in the same source, it reports nothing (known limit k-b). Test:
   `test/scripts/doc-refs.test.ts`
 - **english-conversion-rulebook/AC-5** — Given a broken reference whose source is `docs/reviews/r.md`,
   `docs/roadmap-archief.md`, `docs/template-changelog.md`, a file under `docs/template-changelog.d/` or `CHANGELOG.md`,
   or a reference inside a code span or a fenced block, when the channel runs, then it reports nothing for it; the same
-  break in `docs/template/specs/s.md` or `docs/template/adr/0001-x.md` is reported. Toets: `test/scripts/doc-refs.test.ts`
+  break in `docs/template/specs/s.md` or `docs/template/adr/0001-x.md` is reported. Test: `test/scripts/doc-refs.test.ts`
 - **english-conversion-rulebook/AC-6** — Given a repository without a merge-base, when the channel runs, then it
   returns the hit `doc-refs: no merge-base, cannot compare`; given a base or head that git cannot read (a missing
   object, a missing tree or a corrupt index), it returns exactly one hit `doc-refs: cannot read the <base|head>: <reason>`;
   given the committed repository, it returns nothing; and run on its own the module prints
-  `doc-refs: run through pnpm ratchet`. Toets: `test/scripts/doc-refs.test.ts`
+  `doc-refs: run through pnpm ratchet`. Test: `test/scripts/doc-refs.test.ts`
 - **english-conversion-rulebook/AC-7** — Given `scripts/kit/ratchet.mjs`, when the modules are listed, then `doc-refs`
-  is a strict channel and `test/scripts/ratchet-modules-los.test.ts` runs it on its own. Toets:
+  is a strict channel and `test/scripts/ratchet-modules-los.test.ts` runs it on its own. Test:
   `test/scripts/ratchet-modules-los.test.ts`
 - **english-conversion-rulebook/AC-20** — Given the table-driven `test/docs/rulebook-english.test.ts` and no
   `verbatim/` folder yet, when it runs on its own fixture (an English source with one allowed Dutch unit in its verbatim file,
   under `deel-a/`), then it is green; when the fixture source gets one more Dutch sentence, or its verbatim file lists a
-  unit the source no longer holds, it is red; a verbatim file whose source does not exist is red. Toets:
+  unit the source no longer holds, it is red; a verbatim file whose source does not exist is red. Test:
   `test/docs/rulebook-english.test.ts`
 
 Deel B — framework and rules
@@ -330,31 +330,31 @@ Deel B — framework and rules
 - **english-conversion-rulebook/AC-8** — Given `docs/framework.md` and `.claude/rules/*.md` at the head, when the test
   runs, then chapter 9 is found as `## 9. Documentation and token budget`, every `- **R-..**` line of the rules equals a
   framework line byte for byte, and the R-DOC lines still end in their source; the assertion on the heading is red on
-  the Dutch base. Toets: `test/rails/leesbudget-instructies.test.ts`
+  the Dutch base. Test: `test/rails/leesbudget-instructies.test.ts`
 - **english-conversion-rulebook/AC-9** — Given `docs/framework.md` at the head, when the leerlus tests run, then the
   §10 section `### Template updates to an app` (found by its heading) still holds the label `leerpunt` in its code span
   and the link to ADR 0059; and the §8 rows (the lines from `## 8. ` to `## 9. ` that start with `|` or `- ` and match
   `/role gate/i`) still hold `gh issue create`, `leerpunt` and `onderhoud.repository` and a writing `gh issue`
   subcommand. The label stays `leerpunt` (a code span, verbatim until phase 8). The heading and row-filter assertions
-  are red on the Dutch base. Toets: `test/rails/opleveren-skill.test.ts`
+  are red on the Dutch base. Test: `test/rails/opleveren-skill.test.ts`
 - **english-conversion-rulebook/AC-21** — Given `docs/framework.md` at the head, when the tests run, then the R-SEC-09
   and R-ROLE-12 lines each hold the English key words `lesson` and `cloud` and `PR` (the sentence "PR aanmaken in de
   cloud" becomes key words, D14); exactly one line holds the code span `status: gebouwd`, it is the R-WORK-08 line,
   and the English key word `approved` follows within 160 characters; the absence assertion on the old build-PR
-  sentence gets an English equivalent ("in a normal commit of the build PR") beside the Dutch one. Toets:
+  sentence gets an English equivalent ("in a normal commit of the build PR") beside the Dutch one. Test:
   `test/docs/cloud-pr-route.test.ts`, `test/rails/gebouwd-zonder-nummer.test.ts`
 - **english-conversion-rulebook/AC-10** — Given `docs/framework.md` and `.claude/rules/*.md` at the head, when the
   language test runs, then the detector classes as Dutch only their units in their verbatim files (R-ids, code spans,
   `Meer laden`, `Annuleren`, `Annuleer`, quoted Dutch section names); the heading `Decided, not yet built` and
-  `How (not a norm)` are English; a Dutch sentence added to a rules file makes it red. Toets:
-  `test/docs/rulebook-english.test.ts` (nieuw)
+  `How (not a norm)` are English; a Dutch sentence added to a rules file makes it red. Test:
+  `test/docs/rulebook-english.test.ts` (new)
 
 Deel C — AGENTS.md and CLAUDE.md
 
 - **english-conversion-rulebook/AC-11** — Given `AGENTS.md` and `CLAUDE.md` at the head, when the language test runs,
   then the detector classes as Dutch only their verbatim units (the quoted section names "Nieuw werk beginnen",
   "Grens van de sandbox" and "Branchwissels in een sandbox", code spans), `AGENTS.md` holds `## Working agreements` and
-  the line `- Start with task-relevant facts`, and `CLAUDE.md` still holds the line `@docs/app.md`. Toets:
+  the line `- Start with task-relevant facts`, and `CLAUDE.md` still holds the line `@docs/app.md`. Test:
   `test/docs/rulebook-english.test.ts`
 
 Deel D — definition of done
@@ -362,10 +362,10 @@ Deel D — definition of done
 - **english-conversion-rulebook/AC-12** — Given `docs/dod.md` at the head, when the test runs, then it splits on
   `## Always` (heading matcher kept) and the first `- [ ] ` item holds the English key words `locally`, `required
   check`, `passed`, `approval` and `does not exist yet` and the code span `docs/roadmap.md` with `protected`; the
-  sentence assertion becomes these key words (D14). The heading assertion is red on the Dutch base. Toets:
+  sentence assertion becomes these key words (D14). The heading assertion is red on the Dutch base. Test:
   `test/rails/vereiste-checks.test.ts`
 - **english-conversion-rulebook/AC-13** — Given `docs/dod.md` at the head, when the language test runs, then the
-  detector classes as Dutch only its verbatim units. Toets: `test/docs/rulebook-english.test.ts` (nieuw)
+  detector classes as Dutch only its verbatim units. Test: `test/docs/rulebook-english.test.ts` (new)
 
 Deel E — agents
 
@@ -382,14 +382,14 @@ Deel E — agents
   changed heading assertion is red on the Dutch base, each English absence assertion red on its `recognizes` samples.
   The English `reviewer.md` names `risk class` and stays within the 3900-byte cap of the review checklists test (owner
   decision 2026-12-06: shorten the text, keep the cap).
-  Toets: `test/hooks/agents.test.ts`, `test/hooks/agent-budget.test.ts`, `test/hooks/agent-teksten.test.ts`,
+  Test: `test/hooks/agents.test.ts`, `test/hooks/agent-budget.test.ts`, `test/hooks/agent-teksten.test.ts`,
   `test/hooks/agent-teksten-ac-samen.test.ts`, `test/hooks/developer-skillrouter.test.ts`,
   `test/hooks/rolhek-testakkoord-melding.test.ts`, `test/rails/reviewer-ux-modus.test.ts`,
   `test/rails/spec-en-bouw.test.ts`, `test/scripts/reviewpakket.test.ts`, `test/rails/spec-koppen.test.ts`,
   `test/rails/review-checklists.test.ts`
 - **english-conversion-rulebook/AC-15** — Given `.claude/agents/*.md` at the head, when the language test runs, then
   the detector classes as Dutch only their verbatim units (frontmatter `name:`, `## Bevindingen`, `Runnerbewijs:`,
-  `Geen blokkerende bevindingen`, spec-template heading names, quoted Dutch section names). Toets:
+  `Geen blokkerende bevindingen`, spec-template heading names, quoted Dutch section names). Test:
   `test/docs/rulebook-english.test.ts`
 
 Deel F — skills except `opleveren`
@@ -401,12 +401,12 @@ Deel F — skills except `opleveren`
   equivalents ("omit" except "never omit", "leave … out") with English `recognizes` and `allows` samples beside the
   Dutch ones; the AC-together point of the `spec` skill holds `#1081` and the English key words `exception` and `id of
   that AC`; and `nieuw-scherm` still quotes "Een tweede schil" with `docs/gouden-pad.md`. Each changed key-word
-  assertion is red on the Dutch base, each English absence assertion red on its `recognizes` samples. Toets: `test/rails/ontwerp-overnemen-skill.test.ts`,
+  assertion is red on the Dutch base, each English absence assertion red on its `recognizes` samples. Test: `test/rails/ontwerp-overnemen-skill.test.ts`,
   `test/rails/security-review-skill.test.ts`, `test/rails/spec-koppen.test.ts`,
   `test/hooks/agent-teksten-ac-samen.test.ts`, `test/rails/check-schillen.test.ts`
 - **english-conversion-rulebook/AC-17** — Given the eight skills at the head, when the language test runs, then the
   detector classes as Dutch only their verbatim units, and `nieuw-route` quotes the heading of `docs/gouden-pad.md:19`
-  instead of "Nieuwe resource" (D6). Toets: `test/docs/rulebook-english.test.ts`
+  instead of "Nieuwe resource" (D6). Test: `test/docs/rulebook-english.test.ts`
 
 Deel G — skill `opleveren`
 
@@ -417,33 +417,33 @@ Deel G — skill `opleveren`
   and phrase assertions become structure assertions (section, numbered step, English key words, code spans, issue
   numbers) (D14); and each absence assertion on the skill gets an English equivalent with English `recognizes` and
   `allows` samples. Each changed heading assertion is red on the Dutch base, each English absence assertion red on its
-  `recognizes` samples. Toets: `test/rails/opleveren-skill.test.ts`,
+  `recognizes` samples. Test: `test/rails/opleveren-skill.test.ts`,
   `test/rails/meting-stuurt.test.ts`, `test/rails/leerpunt-bijwerken-docs.test.ts`,
   `test/rails/gedragsbaseline.test.ts`, `test/rails/leerlus-herzien.test.ts`,
   `test/rails/opleveren-leerpunt-melding.test.ts`
 - **english-conversion-rulebook/AC-19** — Given the skill at the head, when the language test runs, then the detector
   classes as Dutch only its verbatim units (the quoted section names of `docs/operations/agent-doorloop.md`,
-  `docs/operations/review-checklists.md` and `docs/operations/recepten.md`, the PR-body forms, code spans). Toets:
+  `docs/operations/review-checklists.md` and `docs/operations/recepten.md`, the PR-body forms, code spans). Test:
   `test/docs/rulebook-english.test.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 |---|---|---|
-| Parsed protocol words | In a code span they stay as written in phase 3 (B1): `## Bevindingen`, `Runnerbewijs: … groen op …`, `goedgekeurd onder voorbehoud van runnerchecks` (concept `reviewReport`, `rails/hooks/lib/werkstraat.mjs:363-373`), `Leerpunt: ja`. In prose a frozen row is used in English: `Decided, not yet built`, `How (not a norm)` (D2; `normHeading`, `scripts/kit/check-docs.mjs:570`). The PR-body forms `## Leerpunt`, `trede`, `bewijs` (`lessonSection`) stay Dutch everywhere, because their row is still proposed. Claim words ("without a prompt", `scripts/kit/zonder-prompt.mjs:29-38`) and refusal words (`scripts/kit/recept-rolhek.mjs:29`) are read in both languages, so a translated sentence keeps its exemption. Covered by AC-10, AC-15, AC-18 | n.v.t. |
-| Quoted names of Dutch docs | Stay verbatim while their target is Dutch: `CLAUDE.md` "Nieuw werk beginnen", "Grens van de sandbox", "Branchwissels in een sandbox"; `opleveren` "Als pr:verify niet start of de werkmap weigert", "Werkwijze", "PR en statussen afronden", "Nieuw werk na een merge op dezelfde branch", "Branchwissels in een sandbox", "Leerpunten zoeken", "Issue bekijken"; `migratie` "Migratie in de cloud"; `nieuw-scherm` "Een tweede schil" (also read by `scripts/kit/check-schillen.mjs:386`); `ontwerp-overnemen` "Thema en tokens"; `spec` and `reviewer.md` "Padparameters en foutvolgorde"; `.claude/rules/web.md` "Screenshot-baselines van de catalogus"; `nieuwe-koppeling` "Foutvolgorde". The channel of deel A catches a change (AC-3) | n.v.t. |
-| Spec and design template headings | "Hergebruik en UX", "Kopieer de vorm van", "Open vragen", "Raakt ook", "Koppeling" (`docs/specs/_template.md`) and "Bewust buiten" (`docs/ontwerp/_template.md`) stay Dutch until phase 6 moves the templates | n.v.t. |
-| UI strings | `Meer laden` (`docs/framework.md:84`) and the Dutch UI word list `Annuleren`/`Annuleer` (`.claude/rules/web.md:33`) stay: they are the Dutch UI language set, a fixed exception (D2 of the plan) | n.v.t. |
-| Frontmatter | `name:` stays the Dutch directory or role name (phase 8); an English `description:` stays strict YAML: quoted when it holds `: ` or ` #` (`test/hooks/agents.test.ts:91-105`) | n.v.t. |
-| Two parts quote each other | The part that renames the heading edits the quote, also in another part's file (D7); a merge conflict on that one line is resolved in the later PR's merge commit, keeping the renamed form | n.v.t. |
-| Norm words | `verplicht` → `mandatory`, never `required`; `moet` → `must`, never `should`; `mag niet` → `may not`. The back-translation of D9 and the reviewer check each pair; `NORMWOORD` (`scripts/kit/check-docs.mjs:564-567`) already holds the English norm words | n.v.t. |
-| Heading anchors in apps | An app's own docs that link into a template rulebook file break when the update brings the English heading; `doc-refs` reports them in the app's update PR, which fixes the anchor. No mapping table is added | n.v.t. |
-| Budget overflow | `AGENTS.md` over 9216 bytes or `CLAUDE.md` over 50 lines: stop and ask (D11) | n.v.t. |
-| Shrink alarm | A binding file shrinks by more than 20 % and 1 KB: the translation lost content (D12) | n.v.t. |
-| No merge-base | `doc-refs` reports a hit, never a skip (AC-6) | n.v.t. |
-| Language check after 2026-12-17 | The shadow term of `check-language` ends (`.kit/schaduw.json:8`); after it the strict channel `schaduw-termijn` is red until the register changes. D2a settles it in a separate PR before that date | n.v.t. |
+| Parsed protocol words | In a code span they stay as written in phase 3 (B1): `## Bevindingen`, `Runnerbewijs: … groen op …`, `goedgekeurd onder voorbehoud van runnerchecks` (concept `reviewReport`, `rails/hooks/lib/werkstraat.mjs:363-373`), `Leerpunt: ja`. In prose a frozen row is used in English: `Decided, not yet built`, `How (not a norm)` (D2; `normHeading`, `scripts/kit/check-docs.mjs:570`). The PR-body forms `## Leerpunt`, `trede`, `bewijs` (`lessonSection`) stay Dutch everywhere, because their row is still proposed. Claim words ("without a prompt", `scripts/kit/zonder-prompt.mjs:29-38`) and refusal words (`scripts/kit/recept-rolhek.mjs:29`) are read in both languages, so a translated sentence keeps its exemption. Covered by AC-10, AC-15, AC-18 | n/a |
+| Quoted names of Dutch docs | Stay verbatim while their target is Dutch: `CLAUDE.md` "Nieuw werk beginnen", "Grens van de sandbox", "Branchwissels in een sandbox"; `opleveren` "Als pr:verify niet start of de werkmap weigert", "Werkwijze", "PR en statussen afronden", "Nieuw werk na een merge op dezelfde branch", "Branchwissels in een sandbox", "Leerpunten zoeken", "Issue bekijken"; `migratie` "Migratie in de cloud"; `nieuw-scherm` "Een tweede schil" (also read by `scripts/kit/check-schillen.mjs:386`); `ontwerp-overnemen` "Thema en tokens"; `spec` and `reviewer.md` "Padparameters en foutvolgorde"; `.claude/rules/web.md` "Screenshot-baselines van de catalogus"; `nieuwe-koppeling` "Foutvolgorde". The channel of deel A catches a change (AC-3) | n/a |
+| Spec and design template headings | "Hergebruik en UX", "Kopieer de vorm van", "Open vragen", "Raakt ook", "Koppeling" (`docs/specs/_template.md`) and "Bewust buiten" (`docs/ontwerp/_template.md`) stay Dutch until phase 6 moves the templates | n/a |
+| UI strings | `Meer laden` (`docs/framework.md:84`) and the Dutch UI word list `Annuleren`/`Annuleer` (`.claude/rules/web.md:33`) stay: they are the Dutch UI language set, a fixed exception (D2 of the plan) | n/a |
+| Frontmatter | `name:` stays the Dutch directory or role name (phase 8); an English `description:` stays strict YAML: quoted when it holds `: ` or ` #` (`test/hooks/agents.test.ts:91-105`) | n/a |
+| Two parts quote each other | The part that renames the heading edits the quote, also in another part's file (D7); a merge conflict on that one line is resolved in the later PR's merge commit, keeping the renamed form | n/a |
+| Norm words | `verplicht` → `mandatory`, never `required`; `moet` → `must`, never `should`; `mag niet` → `may not`. The back-translation of D9 and the reviewer check each pair; `NORMWOORD` (`scripts/kit/check-docs.mjs:564-567`) already holds the English norm words | n/a |
+| Heading anchors in apps | An app's own docs that link into a template rulebook file break when the update brings the English heading; `doc-refs` reports them in the app's update PR, which fixes the anchor. No mapping table is added | n/a |
+| Budget overflow | `AGENTS.md` over 9216 bytes or `CLAUDE.md` over 50 lines: stop and ask (D11) | n/a |
+| Shrink alarm | A binding file shrinks by more than 20 % and 1 KB: the translation lost content (D12) | n/a |
+| No merge-base | `doc-refs` reports a hit, never a skip (AC-6) | n/a |
+| Language check after 2026-12-17 | The shadow term of `check-language` ends (`.kit/schaduw.json:8`); after it the strict channel `schaduw-termijn` is red until the register changes. D2a settles it in a separate PR before that date | n/a |
 
-## Raakt ook
+## Also affects
 
 - Route: full route and risk work for every part; owner merge; not critical work. A tester per part (R-WORK-04); the
   main session edits the existing tests (D14).
@@ -498,10 +498,10 @@ Deel G — skill `opleveren`
   `main` (D1).
 - Not touched: `.claude/settings.json`, `.claude/gates.json`, `.claude/hooks/**`, `rails/**`, `.github/**`,
   `package.json`, `docs/normen-vervallen.md` (D12), `.kit/rename-map.json`.
-- `check:migrations`, `check:secdef`, `test:db`, `test/security/resources.ts`, permission tests: n.v.t. — no database or
+- `check:migrations`, `check:secdef`, `test:db`, `test/security/resources.ts`, permission tests: n/a — no database or
   route.
 
-## Buiten scope
+## Out of scope
 
 - The R-id rename (its own mechanical PR), renaming skills, agents and files (phase 8), the spec and design templates
   (phase 6), comments in code and workflows (phase 5), other docs (phase 4) apart from the reference fixes of D7.
@@ -511,7 +511,7 @@ Deel G — skill `opleveren`
 - Quoted section names in non-`.md` files and references in the frozen history (D5).
 - Raising any R-DOC-01 limit or adding a shrink exemption (D11, D12).
 
-## Testplan
+## Test plan
 
 - Deel A: this spec lands in an earlier commit of the deel A PR or its own PR (R-WORK-07); the tester's red tests
   against a stub, then the module; `pnpm test:unit`, `pnpm ratchet`, `pnpm lint` green; `pnpm ratchet` on `main` shows
@@ -519,14 +519,14 @@ Deel G — skill `opleveren`
 - Each translation part, in the PR body: the invariance output (D8); the G3 record (D9); the `pnpm check:language`
   totals before and after (D10); the `AGENTS.md` bytes and lines for deel C (D11); the green `pnpm ratchet` (B3 through
   `doc-refs`, B4 through `glossary`, budgets, shrink); the list of changed tests with the reason per file (D14).
-- The reviewer reads the Dutch base and the English head side by side, checks D13 and the Randgevallen rows, checks
+- The reviewer reads the Dutch base and the English head side by side, checks D13 and the Edge cases rows, checks
   that each heading or structure assertion keeps its matcher, that each former sentence assertion still pins a numbered
   point with its key words, and that each absence assertion has an English equivalent (A3, D14), and checks the "by
   hand" references of D7.
 - Each PR after the first: fixdiff review after bringing in `origin/main` (R-WORK-11); each part ticks its line in
   `docs/english-conversion.md` (D16).
 
-## Open vragen
+## Open questions
 
 - **OV-1 ✅ besloten** — The shadow term of `check-language` ends on 2026-12-17 (`.kit/schaduw.json:8`). Owner
   decision (2026-12-05, D2a): before 2026-12-17 a separate PR makes `check-language` hard if the shadow notices are

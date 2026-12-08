@@ -7,7 +7,7 @@ namespace: template-release
 
 ## Goal
 
-An app updates to a tagged template release instead of to `template/main`, sees with one read-only command which releases and "Bij een update" notes are still open, and PRs in the template no longer collide on `docs/template-changelog.md`.
+An app updates to a tagged template release instead of to `template/main`, sees with one read-only command which releases and "When updating" notes are still open, and PRs in the template no longer collide on `docs/template-changelog.md`.
 
 ## Roles and who sees what
 
@@ -15,7 +15,7 @@ No route, permission or screen. It affects whoever releases the template (owner 
 
 ## The problem
 
-- **Updates follow no release (F3).** `TEMPLATE_VERSION` (`src/core/shared/template-version.ts`) is at `0.1.0`, while under `## [Unreleased]` in `docs/template-changelog.md` there are dozens of changes, some with "Bij een update". The procedure in `docs/nieuwe-app.md` merges `template/main`; after the merge the app names the same version as before, so at the next update it does not see which notes it has already carried out.
+- **Updates follow no release (F3).** `TEMPLATE_VERSION` (`src/core/shared/template-version.ts`) is at `0.1.0`, while under `## [Unreleased]` in `docs/template-changelog.md` there are dozens of changes, some with "When updating". The procedure in `docs/nieuwe-app.md` merges `template/main`; after the merge the app names the same version as before, so at the next update it does not see which notes it has already carried out.
 - **Conflict hotspot (F8).** Every template PR adds a line at the top of the same sections of `docs/template-changelog.md`; two open PRs almost always conflict there (twice on 2026-11-18).
 - **Notes without a fixed place.** "Bij een update" now mostly sits in the middle of a list item, sometimes in its own section; a script cannot reliably find them per release.
 
@@ -23,7 +23,7 @@ No route, permission or screen. It affects whoever releases the template (owner 
 
 Follows the owner's decisions on OV-1 through OV-8 (2026-11-18).
 
-- **Release.** A release is a commit on `main` of the template with a release heading `## [x.y.z] - JJJJ-MM-DD` in `docs/template-changelog.md`, `TEMPLATE_VERSION` equal to `x.y.z` (the test of release-versie/AC-1 still applies) and an annotated tag `template-vx.y.z` on that commit. Version scheme: semver in the `0.x` series, minor for a release with at least one "Bij een update" note, otherwise patch; `1.0.0` only on a separate decision (OV-1). The owner tags by hand after the merge of the release PR, on the squash commit of that PR on `main` (OV-2); the agent does not tag, as with `v0.1.0` (spec release-versie, "The tag"). A release tag is immutable: moving it or setting it again is not allowed; you fix a mistake with a new release. `v0.1.0` stays; the owner sets `template-v0.1.0` on the same commit, so that every release has one name form (OV-3).
+- **Release.** A release is a commit on `main` of the template with a release heading `## [x.y.z] - JJJJ-MM-DD` in `docs/template-changelog.md`, `TEMPLATE_VERSION` equal to `x.y.z` (the test of release-versie/AC-1 still applies) and an annotated tag `template-vx.y.z` on that commit. Version scheme: semver in the `0.x` series, minor for a release with at least one "When updating" note, otherwise patch; `1.0.0` only on a separate decision (OV-1). The owner tags by hand after the merge of the release PR, on the squash commit of that PR on `main` (OV-2); the agent does not tag, as with `v0.1.0` (spec release-versie, "The tag"). A release tag is immutable: moving it or setting it again is not allowed; you fix a mistake with a new release. `v0.1.0` stays; the owner sets `template-v0.1.0` on the same commit, so that every release has one name form (OV-3).
 - **Why `template-v`.** An app can tag its own production releases as `v*` (R-REL-01 demands a release tag for production, but prescribes no form). With the same form a fetched template tag could collide with an app tag; with the prefix it cannot.
 - **Changelog fragments.** A template PR with a change that a user or app notices adds a fragment in `docs/template-changelog.d/` (OV-4). The name is the branch name in lower case, with every character outside `[a-z0-9-]` replaced by `-` (`docs/spec-template-release` becomes `docs-spec-template-release.md`, `chore/template-release-0.3.0` becomes `chore-template-release-0-3-0.md`, `dependabot/npm_and_yarn/vite-7.1.2` becomes `dependabot-npm-and-yarn-vite-7-1-2.md`). A fragment has one `soort`; if a PR has items of more than one kind, it adds a fragment per kind with suffix `-2`, `-3` (`docs-spec-template-release-2.md`). Form:
 

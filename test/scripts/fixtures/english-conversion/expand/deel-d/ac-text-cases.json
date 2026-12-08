@@ -105,10 +105,10 @@
       "expected": []
     },
     {
-      "name": "an old marker relabelled with a translated remainder is a new marker",
+      "name": "an old marker relabelled with a translated remainder is the same marker",
       "base": ["// GEWIJZIGD (xn/AC-1): ook bijwerken."],
       "head": ["// CHANGED (xn/AC-1): also update."],
-      "expected": ["docs:ac-tekst:x:AC-1"]
+      "expected": []
     },
     {
       "name": "SUBJECT_CHANGED is no marker",

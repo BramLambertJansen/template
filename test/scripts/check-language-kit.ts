@@ -23,6 +23,7 @@
 //     one text unit. Masked before judging: code spans (backticks), paths, identifiers (camelCase, snake_case, dotted
 //     names), R-ids, URLs, and a parsed keyword at its anchored position (the start of the unit, after an optional list
 //     marker, quote marker or heading marker). Dutch text around a masked item is still Dutch.
+//   isEnglish(text: string, keywords: readonly string[]): boolean   the mirror of isDutch (english-conversion-comments)
 //   dutchLines(text: string, keywords: readonly string[]): number[]
 //     a multi-line text where every non-empty line is one unit; the 1-based numbers of the Dutch lines, ascending, each
 //     once. Empty lines are skipped but do count for the numbering.
@@ -104,6 +105,8 @@ export interface DetectorModule {
   readParserKeywords: (root: string) => string[];
   isDutch: (text: string, keywords: readonly string[]) => boolean;
   dutchLines: (text: string, keywords: readonly string[]) => number[];
+  /** Typed only; `loadDetector` does not assert it (spec english-conversion-comments part A uses it as a precondition). */
+  isEnglish: (text: string, keywords: readonly string[]) => boolean;
 }
 export interface CheckLanguageModule {
   EXCEPTIONS: readonly ExceptionEntry[];

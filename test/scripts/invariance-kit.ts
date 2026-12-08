@@ -72,6 +72,43 @@
 //   `one invariance kind per PR: <kind>, <kind>`  only with --one-kind, kinds in order of first appearance (exit 1)
 // The trailer is `Invariance: <kind>: <reason>` (kinds comments, rename, docs, test-names, paths, none). A2 runs on every
 // commit that touches a test file (`*.test.*`, `*.spec.*`), whatever the kind or the absence of a trailer.
+//
+// API pinned by the part A tests of docs/template/specs/english-conversion-comments.md (AC-1 to AC-4, AC-28, AC-29)
+// ------------------------------------------------------------------------------------------------------------------
+// scripts/kit/invariance-files.mjs (also re-exported by scripts/kit/invariance-checks.mjs): A4 for files that are no code.
+//   commentFileType(file)                                'sql' | 'shell' | 'yaml' | 'toml' | 'dockerfile' | 'line' |
+//                                                        'css' | 'html' | null, by path: .sql; .sh; .yml/.yaml; .toml;
+//                                                        basename Dockerfile; `line` for .conf and the basenames
+//                                                        .gitignore .gitattributes .dockerignore .prettierignore
+//                                                        .editorconfig .env.example .git-blame-ignore-revs; .css; .html;
+//                                                        null for anything else (.json, .txt, code files).
+//   fileCommentCompare(oldText, newText, { file, prefixes? })  A4 for those types, null for a type without a check; []
+//                                                        is green. Difference prefixes: `tokens: ` (the code without
+//                                                        comments changed), `directive changed: "<old line>" -> "<new
+//                                                        line>"` (a directive changed or moved to other code),
+//                                                        `directive: ` (a directive removed or added without a
+//                                                        counterpart), `comment references: <first line of
+//                                                        bucketCompare over the comment text>`. `prefixes`: `rid-prefix`
+//                                                        entries in state both/new-only (an R-id under either name is
+//                                                        the same id). Directives: SQL `-- migrate:up`/`-- migrate:down`
+//                                                        with options; shell `#!` on line 1 and `# shellcheck …`; YAML
+//                                                        `# yaml-language-server: …`; Dockerfile `# syntax=`/`# escape=`
+//                                                        at the top. A construct the scanner cannot place (an
+//                                                        unterminated quote) makes the rest code (fail closed).
+//   fileComments(file, text)                             { text, line }[] | null: one entry per comment block (a run of
+//                                                        line comments on consecutive lines, or one block comment),
+//                                                        text without markers, directives excluded, `line` 1-based of
+//                                                        the first line; null for a type without a check. In YAML the
+//                                                        body of a `run:` block scalar is scanned as shell.
+// tokenCompare(oldText, newText, { file, testNames?, prefixes?, references? }) adds: `directive changed: "<old>" ->
+//   "<new>"` for a changed or moved directive with a counterpart (also `@vitest-environment`, `@jsxImportSource`, `@jsx`,
+//   `/// <reference …/>` and a shebang on line 1; for eslint only the directive word and the rule list before `--`
+//   count); a removed one without counterpart stays `directive: …`. With `references: true`: `comment references:
+//   <first line of bucketCompare over all comment text>` and `JSDoc tag changed: "<old tag>" -> "<new tag>"` (the tags
+//   of `/** */` blocks with their `{type}` and, for @param/@property/@typedef/@callback/@template, their name, in order).
+// The CLI under kind `comments`: a code file runs tokenCompare with `references: true`, a file with a non-null
+// commentFileType runs fileCommentCompare, both as `<sha> <file> A4: <difference>`; any other file stays
+// `<sha> <file> comments: no check for this file type`.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -103,7 +140,11 @@ export interface ChecksModule {
   testInventory: (oldText: string, newText: string, opts: { file: string }) => string[];
   testInventoryGrowth: (oldText: string, newText: string, opts: { file: string }) => string[];
   testInventoryCounts: (text: string, opts: { file: string }) => Counts;
-  tokenCompare: (oldText: string, newText: string, opts: { file: string; testNames?: boolean }) => string[];
+  tokenCompare: (
+    oldText: string,
+    newText: string,
+    opts: { file: string; testNames?: boolean; prefixes?: RenameEntry[]; references?: boolean },
+  ) => string[];
   renameCompare: (oldText: string, newText: string, opts: { file: string; entries: RenameEntry[] }) => string[];
   bucketCompare: (oldText: string, newText: string) => string[];
   structureCompare: (oldText: string, newText: string) => string[];
@@ -137,6 +178,35 @@ export async function loadGrowthChecks(): Promise<ChecksModule> {
     'function',
   );
   return checks;
+}
+
+export const FILES_MODULE = path.join(ROOT, 'scripts/kit/invariance-files.mjs');
+export type CommentFileType = 'sql' | 'shell' | 'yaml' | 'toml' | 'dockerfile' | 'line' | 'css' | 'html';
+export interface FileComment {
+  text: string;
+  line: number;
+}
+export interface FilesModule {
+  commentFileType: (file: string) => CommentFileType | null;
+  fileCommentCompare: (
+    oldText: string,
+    newText: string,
+    opts: { file: string; prefixes?: RenameEntry[] },
+  ) => string[] | null;
+  fileComments: (file: string, text: string) => FileComment[] | null;
+}
+export const FILE_CHECK_NAMES = ['commentFileType', 'fileCommentCompare', 'fileComments'] as const;
+
+/** Loads scripts/kit/invariance-files.mjs (spec english-conversion-comments, part A); a missing export is a failed assertion. */
+export async function loadFileChecks(): Promise<FilesModule> {
+  expect(
+    existsSync(FILES_MODULE),
+    'scripts/kit/invariance-files.mjs does not exist yet (spec english-conversion-comments part A)',
+  ).toBe(true);
+  const mod = unsafeCast<Record<string, unknown>>(await import(pathToFileURL(FILES_MODULE).href), 'dynamic import');
+  for (const name of FILE_CHECK_NAMES)
+    expect(typeof mod[name], `invariance-files.mjs does not export ${name}`).toBe('function');
+  return unsafeCast<FilesModule>(mod, 'shape checked above');
 }
 
 /** Lines of a fixture file as the text of a source file. */
