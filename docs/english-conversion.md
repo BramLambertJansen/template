@@ -284,25 +284,29 @@ Each PR ticks its own line with the test file that proves it; the last part also
       `check:language` (`test/scripts/invariance-comments-files.test.ts`, `test/scripts/invariance-comments-refs.test.ts`).
 - [x] Part B: `src/web` (pilot) (`test/scripts/english-comments-b.test.ts`).
 - [ ] Part C: `src/core/web`, `src/core/shared`.
-- [ ] Part D: `src/shared`, `src/api`.
-- [ ] Part E: `src/core/api/auth`, `src/core/api/db`.
+- [x] Part D: `src/shared`, `src/api`, 47 files, 218 units (`test/scripts/english-comments-d.test.ts`).
+- [x] Part E: `src/core/api/auth`, `src/core/api/db`, 46 files, 345 units (`test/scripts/english-comments-e.test.ts`).
 - [ ] Part F: `src/core/api` root, `http`, `route`, `server`.
 - [ ] Part G: the other `src/core/api` directories.
-- [ ] Part H: `scripts/kit` `ac-dekking.mjs` to `conflictmarkers.mjs`.
-- [ ] Part I: `scripts/kit` `depcruise.mjs` to `migratie-volgorde.mjs`.
+- [x] Part H: `scripts/kit` `ac-dekking.mjs` to `conflictmarkers.mjs`, 28 files, 619 units
+      (`test/scripts/english-comments-h.test.ts`).
+- [x] Part I: `scripts/kit` `depcruise.mjs` to `migratie-volgorde.mjs` (`test/scripts/english-comments-i.test.ts`).
 - [x] Part J: `scripts/kit` from `new-resource.mjs` to the end, 27 files, 587 units
       (`test/scripts/english-comments-j.test.ts`).
-- [ ] Part K: the role gate in `rails/hooks/lib`.
-- [ ] Part L: the other `rails/hooks`, `rails/eslint`, `.claude/hooks`.
+- [x] Part K: the role gate in `rails/hooks/lib` (`test/scripts/english-comments-k.test.ts`).
+- [x] Part L: the other `rails/hooks`, `rails/eslint`, `.claude/hooks` (34 files, 416 units at `eed26b95`;
+      `test/scripts/english-comments-l.test.ts`).
 - [ ] Part M: `test/hooks`, first half.
 - [ ] Part N: `test/hooks`, second half.
 - [ ] Part O: `test/rails`, first half.
 - [ ] Part P: `test/rails`, second half.
-- [ ] Part Q: `test/scripts`, first half.
-- [ ] Part R: `test/scripts`, second half.
+- [x] Part Q: `test/scripts`, first half, up to and including the boundary `test/scripts/nieuwe-app-kit.ts`, 72 files,
+      598 units (`test/scripts/english-comments-q.test.ts`).
+- [ ] Part R: `test/scripts`, second half, the files after the boundary `test/scripts/nieuwe-app-kit.ts` of part Q.
 - [ ] Part S: `test/security`, `test/api`.
-- [x] Part T: the other `test/` directories, 90 files, 596 units (`test/scripts/english-comments-t.test.ts`).
-- [ ] Part U: `e2e` (with the `.css` and `.html` files of `e2e/fixtures`) and `db/tests`.
+- [ ] Part T: the other `test/` directories.
+- [x] Part U: `e2e` (with the `.css` and `.html` files of `e2e/fixtures`) and `db/tests`, 73 files, 542 units
+      (`test/scripts/english-comments-u.test.ts`).
 - [ ] Part V: config, CI and shell scripts.
 
 ### Phase 6 — strings and tests
@@ -313,6 +317,9 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [ ] The other templates `docs/adr/_template.md`, `docs/ontwerp/_template.md` (its headings are pinned by
       `test/rails/ontwerp-overnemen-skill.test.ts`) and `.github/pull_request_template.md` (read by the lesson scripts),
       moved here from phase 4 (owner, 2026-12-06).
+- [ ] Translate the visible text of the lesson issue form in `.github/ISSUE_TEMPLATE/leerpunt.yml`, including the form
+      name, title prefix, descriptions, field labels and dropdown options. Prove that the lesson scripts read a
+      submission from the English form. The file name and applied GitHub label move in phase 8.
 
 ### Phase 7 — identifiers
 
@@ -366,6 +373,9 @@ and detail in the live functions (18 distinct messages in 22 statements and 1 di
 ### Phase 9 — contract
 
 - [ ] Dutch out of the parsers (G1: Dutch input is red), aliases out of the tools, `check:language` strict (D2).
+- [ ] Prove that `check:language` fails when any in-scope Dutch unit remains, even if the count stayed the same. A Dutch
+      label, description or option in the lesson issue form must fail. A frozen row in `docs/normen-vervallen.md` is
+      exempt, and Dutch prose in that file's introduction must still fail.
 - [ ] Trial sessions in Dutch and English (E).
 - [ ] The release ships an update step that runs `g2Copy` on an app's `docs/specs` and `docs/adr`.
 
