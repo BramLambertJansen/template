@@ -1,7 +1,7 @@
-// Meethook (ADR 0046 punt 36): observeert alleen. Leest de payload van stdin en voegt één regel toe aan
-// `<git common dir>/agent-meting/<session_id>.jsonl` of `METING_DIR`/`METRICS_DIR` (lib/meting.mjs); buiten een repo schrijft hij niets.
-// Schrijft nooit naar stdout, blokkeert nooit en eindigt altijd met exit 0, ook bij een fout of een lib die niet laadt
-// (fail-open; daarom de dynamische import binnen de try). Overzicht: `pnpm meting` (scripts/kit/meting.mjs).
+// Metrics hook (ADR 0046 point 36): only observes. Reads the payload from stdin and appends one line to
+// `<git common dir>/agent-meting/<session_id>.jsonl` or `METING_DIR`/`METRICS_DIR` (lib/meting.mjs); outside a repo it
+// writes nothing. Never writes to stdout, never blocks and always ends with exit 0, also on an error or a lib that does
+// not load (fail-open; hence the dynamic import inside the try). Overview: `pnpm meting` (scripts/kit/meting.mjs).
 import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
@@ -16,6 +16,6 @@ try {
     appendFileSync(doel, `${JSON.stringify(uit)}\n`);
   }
 } catch {
-  // Fail-open: meten mag het werk nooit hinderen.
+  // Fail-open: measuring may never hinder the work.
 }
 process.exit(0);

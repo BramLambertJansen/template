@@ -1,17 +1,17 @@
-// Achterstand in dependency-updates (spec dependency-achterstand): een wekelijkse check op `main` die rood wordt als een
-// Renovate-PR te lang openstaat of Renovate een update niet als PR kan openen of een fout meldt. Leest alleen (`GET`) via de
-// GitHub-API; workflow `.github/workflows/dependency-achterstand.yml`. Alleen `node:`- en relatieve imports, zonder install.
-// Een update-PR met een rode check-run op zijn head telt ook, ongeacht de leeftijd (AC-9).
-// Exitcodes: 0 groen, 1 bevindingen, 2 fout (nooit groen zonder gelezen data, AC-7).
+// Backlog in dependency updates (spec dependency-achterstand): a weekly check on `main` that turns red when a
+// Renovate PR stays open too long, or Renovate cannot open an update as a PR, or reports an error. Reads only (`GET`) via
+// the GitHub API; workflow `.github/workflows/dependency-achterstand.yml`. Only `node:` and relative imports, no install.
+// An update PR with a red check run on its head counts too, whatever its age (AC-9).
+// Exit codes: 0 green, 1 findings, 2 error (never green without data that was read, AC-7).
 import { veld } from './leerpunt.mjs';
 
 const DAG = 86_400_000;
 const PER_PAGINA = 100;
 const MAX_PAGINAS = 10;
 const RENOVATE = 'renovate[bot]';
-/** Dashboardkoppen waaronder een update staat die (nog) geen PR is of niet lukte (AC-5), in kleine letters. */
+/** Dashboard headings that list an update which is not (yet) a PR or failed (AC-5), in lower case. */
 const DASHBOARD_KOPPEN = ['errored', 'rate-limited', 'pending approval', 'repository problems'];
-/** Conclusies van een check-run die als rode CI tellen (AC-9); geslaagd, overgeslagen, neutraal of lopend niet. */
+/** Conclusions of a check run that count as red CI (AC-9); passed, skipped, neutral or running do not. */
 const ROOD = ['failure', 'timed_out', 'cancelled', 'action_required'];
 
 /** @typedef {{ nummer: number, titel: string, branch: string, sha: string, repo: string, aangemaakt: string, labels: string[] }} Pr */
@@ -50,7 +50,7 @@ export function leesCheckRun(run) {
   return { naam: String(veld(run, 'name') ?? ''), conclusie: String(veld(run, 'conclusion') ?? '') };
 }
 
-/** De alfabetisch eerste rode check (AC-9), of `undefined`. @param {CheckRun[]} runs */
+/** The alphabetically first red check (AC-9), or `undefined`. @param {CheckRun[]} runs */
 export function rodeCheck(runs) {
   return runs
     .filter((run) => ROOD.includes(run.conclusie))
@@ -63,25 +63,25 @@ function labelNamen(labels) {
   return Array.isArray(labels) ? labels.map((label) => String(veld(label, 'name') ?? '')) : [];
 }
 
-/** Grens in dagen per soort; beveiliging gaat voor major (AC-2). @param {string[]} labels */
+/** Limit in days per kind; security goes before major (AC-2). @param {string[]} labels */
 export function grens(labels) {
   if (labels.includes('security')) return { soort: 'beveiliging', dagen: 7 };
   if (labels.includes('major')) return { soort: 'major', dagen: 60 };
   return { soort: 'niet-major', dagen: 14 };
 }
 
-/** Hele dagen sinds `aangemaakt`, UTC. @param {string} aangemaakt @param {number} nu */
+/** Whole days since `aangemaakt`, UTC. @param {string} aangemaakt @param {number} nu */
 export function leeftijd(aangemaakt, nu) {
   return Math.floor((nu - Date.parse(aangemaakt)) / DAG);
 }
 
-/** Open Renovate-PR's uit deze repo zelf, geen fork (AC-6). @param {Pr[]} prs @param {string} repo */
+/** Open Renovate PRs from this repo itself, no fork (AC-6). @param {Pr[]} prs @param {string} repo */
 export function updatePrs(prs, repo) {
   return prs.filter((pr) => pr.branch.startsWith('renovate/') && pr.repo.toLowerCase() === repo.toLowerCase());
 }
 
 /**
- * De gemelde koppen van het Dependency Dashboard met het aantal lijstregels eronder (`- [ ] …`, `- WARN: …`; AC-5).
+ * The reported headings of the Dependency Dashboard with the number of list lines under each (`- [ ] …`, `- WARN: …`; AC-5).
  * @param {string} body @returns {{ kop: string, regels: number }[]}
  */
 export function dashboardKoppen(body) {
@@ -99,7 +99,7 @@ export function dashboardKoppen(body) {
   return koppen;
 }
 
-/** Bevindingen uit de Renovate-issues (AC-4, AC-5). @param {Issue[]} issues @returns {string[]} */
+/** Findings from the Renovate issues (AC-4, AC-5). @param {Issue[]} issues @returns {string[]} */
 function issueBevindingen(issues) {
   return issues
     .filter((issue) => issue.auteur === RENOVATE)
@@ -115,7 +115,7 @@ function issueBevindingen(issues) {
 }
 
 /**
- * De bevindingen van één update-PR: leeftijd boven de grens, en daarnaast rode CI op de head (AC-9).
+ * The findings of one update PR: an age over the limit, and besides that red CI on the head (AC-9).
  * @param {Pr} pr @param {CheckRun[]} runs @param {number} nu @returns {string[]}
  */
 function prBevindingen(pr, runs, nu) {
@@ -131,7 +131,7 @@ function prBevindingen(pr, runs, nu) {
 }
 
 /**
- * De beoordeling (puur): bevindingen en het aantal update-PR's. `checks` geeft per PR-nummer de check-runs op de head.
+ * The assessment (pure): findings and the number of update PRs. `checks` gives the check runs on the head per PR number.
  * @param {{ prs: Pr[], issues: Issue[], repo: string, nu: number, checks?: Record<number, CheckRun[]> }} invoer
  */
 export function beoordeel({ prs, issues, repo, nu, checks = {} }) {
@@ -149,8 +149,8 @@ export function rapport({ bevindingen, aantal }) {
 }
 
 /**
- * Alle elementen van een lijst-endpoint, per pagina van 100, hooguit 10 pagina's (AC-7). Met `lijstVeld` staat de lijst in
- * dat veld van het antwoord (`check_runs`, AC-9).
+ * All elements of a list endpoint, in pages of 100, at most 10 pages (AC-7). With `lijstVeld` the list is in that field
+ * of the response (`check_runs`, AC-9).
  * @param {string} pad @param {{ token: string, fetch: typeof globalThis.fetch }} bron @param {string} [lijstVeld]
  * @returns {Promise<unknown[]>}
  */
@@ -195,7 +195,7 @@ async function haalPagina(pad, { token, fetch }, lijstVeld) {
 }
 
 /**
- * De hele check: env lezen, ophalen, beoordelen. Een fout wordt exitcode 2 (AC-7).
+ * The whole check: read the env, fetch, assess. An error becomes exit code 2 (AC-7).
  * @param {{ env: Record<string, string | undefined>, fetch: typeof globalThis.fetch, nu: number }} omgeving
  * @returns {Promise<Uitslag>}
  */
@@ -217,7 +217,7 @@ export async function draai({ env, fetch, nu }) {
       ).map(leesCheckRun);
     return rapport(beoordeel({ prs, issues, repo, nu, checks }));
   } catch (fout) {
-    // Elke fout is exitcode 2, ook een onverwachte: nooit groen en nooit verward met bevindingen (AC-7).
+    // Every error is exit code 2, an unexpected one too: never green and never mistaken for findings (AC-7).
     return { code: 2, tekst: fout instanceof Error ? fout.message : String(fout) };
   }
 }

@@ -1,8 +1,8 @@
-// CI-bewijs op een commit: de verplichte checks van GitHub Actions, groen op exact die SHA (`pnpm pr:verify` en het
-// mergescript). Het bouwbewijs voor `gebouwd` is weg met `pnpm docs:status` (ADR 0095).
+// CI evidence on a commit: the required checks of GitHub Actions, green on exactly that SHA (`pnpm pr:verify` and the
+// merge script). The build evidence for `gebouwd` went away with `pnpm docs:status` (ADR 0095).
 
 export const GITHUB_ACTIONS_APP_ID = 15368;
-// De aparte CodeQL-resultaatcheck komt van GitHub Advanced Security, niet van de Actions-analysejob.
+// The separate CodeQL result check comes from GitHub Advanced Security, not from the Actions analysis job.
 const CODE_SCANNING_APP_ID = 57789;
 
 /** @typedef {{ id: number, name: string, headSha: string, status: string, conclusion: string | null, appId: number }} CheckRun */

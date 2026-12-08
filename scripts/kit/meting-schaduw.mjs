@@ -1,7 +1,7 @@
-// `pnpm meting --schaduw` (spec schaduwmodus, ADR 0106): per regel van .kit/schaduw.json het aantal meetregels `Schaduw`
-// (rails/hooks/lib/meting.mjs, `schaduwRegel`), de verschillende sleutels en sessies, en de einddatum. Een controle in de
-// opslag die niet in het register staat, krijgt `(niet in register)`. De gewone tellingen van scripts/kit/meting.mjs slaan
-// deze regels over. Getest in test/rails/meting-schaduw.test.ts.
+// `pnpm meting --schaduw` (spec schaduwmodus, ADR 0106): per entry of .kit/schaduw.json the number of metrics records
+// `Schaduw` (rails/hooks/lib/meting.mjs, `schaduwRegel`), the distinct keys and sessions, and the end date. A check in the
+// store that is not in the registry gets `(niet in register)`. The ordinary counts of scripts/kit/meting.mjs skip these
+// records. Tested in test/rails/meting-schaduw.test.ts.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { canonical } from '../../rails/hooks/lib/bilingual.mjs';
@@ -27,7 +27,7 @@ function treffer(lijn, branch) {
   }
 }
 
-/** Alle Schaduw-regels in de opslag, eventueel van één branch. @param {string | null} dir @param {string | undefined} branch */
+/** All Schaduw records in the store, optionally of one branch. @param {string | null} dir @param {string | undefined} branch */
 function treffers(dir, branch) {
   if (dir === null || !existsSync(dir)) return [];
   return readdirSync(dir)
@@ -42,8 +42,8 @@ function treffers(dir, branch) {
 }
 
 /**
- * Naam en einddatum per registerregel, ook onder `name` en `end` (spec english-conversion-expand, deel F); een ontbrekend of
- * ongeldig register is leeg (de vorm toetst de ratchet). @param {string} root
+ * Name and end date per registry entry, also under `name` and `end` (spec english-conversion-expand, part F); a missing
+ * or invalid registry is empty (the ratchet checks the shape). @param {string} root
  */
 function register(root) {
   const bestand = path.join(root, '.kit/schaduw.json');
@@ -66,7 +66,7 @@ function register(root) {
 }
 
 /**
- * Eén rij per registerregel (ook met 0 treffers), daarna de controles uit de opslag zonder registerregel, op naam.
+ * One row per registry entry (also with 0 hits), then the checks from the store without a registry entry, by name.
  * @param {string | null} dir @param {string} root @param {string | undefined} branch @returns {Rij[]}
  */
 export function schaduwOverzicht(dir, root, branch) {
@@ -87,7 +87,7 @@ export function schaduwOverzicht(dir, root, branch) {
   });
 }
 
-/** `schaduw <naam>: <n> treffers, <m> sleutels, <s> sessies, eind <eind>` per rij. @param {readonly Rij[]} rijen */
+/** `schaduw <naam>: <n> treffers, <m> sleutels, <s> sessies, eind <eind>` per row. @param {readonly Rij[]} rijen */
 export function schaduwTekst(rijen) {
   if (rijen.length === 0) return 'Geen controles in schaduw (.kit/schaduw.json is leeg) en geen Schaduw-regels.\n';
   const regels = rijen.map((rij) => {

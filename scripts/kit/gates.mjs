@@ -1,8 +1,8 @@
-// Gate-register (framework §4, ADR 0045): de enige gate-tabel. Per script wat het bewaakt en of het snel is
-// (zonder database of Docker, dus in gate:fast). scripts/kit/gate-fast.mjs draait de snelle gates (gate:fast);
-// test/rails/gates.test.ts eist dat dat precies de snelle gates in deze volgorde zijn en dat elk script bestaat.
-// Daarnaast de vereiste checks (spec vereiste-checks): per naam uit `requiredChecks` in .claude/decisions.json het lokale
-// commando en wat alleen in CI draait; test/rails/vereiste-checks.test.ts houdt beide lijsten gelijk.
+// Gate registry (framework §4, ADR 0045): the only gate table. Per script what it guards and whether it is fast
+// (without a database or Docker, so in gate:fast). scripts/kit/gate-fast.mjs runs the fast gates (gate:fast);
+// test/rails/gates.test.ts requires that those are exactly the fast gates in this order and that every script exists.
+// Besides that the required checks (spec vereiste-checks): per name from `requiredChecks` in .claude/decisions.json the
+// local command and what runs only in CI; test/rails/vereiste-checks.test.ts keeps both lists equal.
 
 /** @typedef {{ script: string, bewaakt: string, snel: boolean }} Gate */
 /** @typedef {{ check: string, lokaal: string | null, alleenCi: string | null }} VereisteCheck */
@@ -77,8 +77,8 @@ const KOOI = 'de kooi-proef (node scripts/kit/kooi.mjs --proef met bubblewrap)';
 const HELE_CHECK = 'de hele check (een CI-job zonder lokaal commando)';
 
 /**
- * De vereiste checks (spec vereiste-checks, besluit B5: `pnpm build` blijft alleen in CI). `lokaal` draait een agent zelf;
- * wat in `alleenCi` staat en elke check zonder `lokaal` bewijst hij met `pnpm pr:verify <nr>` op de head-SHA (R-CI-08).
+ * The required checks (spec vereiste-checks, decision B5: `pnpm build` stays only in CI). An agent runs `lokaal` itself;
+ * what is in `alleenCi` and every check without `lokaal` it proves with `pnpm pr:verify <nr>` on the head SHA (R-CI-08).
  * @type {readonly VereisteCheck[]}
  */
 export const vereisteChecks = [
@@ -100,7 +100,7 @@ export const vereisteChecks = [
 
 export const BEWIJS = 'pnpm pr:verify <nr> op de head-SHA (R-CI-08)';
 
-/** De tekstregel van een vereiste check in `feiten.mjs gates` (spec vereiste-checks, Hergebruik en UX). @param {VereisteCheck} rij */
+/** The text line of a required check in `feiten.mjs gates` (spec vereiste-checks, Hergebruik en UX). @param {VereisteCheck} rij */
 export function vereisteRegel({ check, lokaal, alleenCi }) {
   if (lokaal === null) return `vereist ${check} · alleen CI · bewijs: ${BEWIJS}`;
   if (alleenCi === null) return `vereist ${check} · lokaal: ${lokaal}`;

@@ -1,6 +1,7 @@
-// Gecontroleerd lezen uit git (ADR 0045): git controleert de hash van een object niet bij gewoon lezen, en `.git/objects` is voor
-// de sandbox schrijfbaar. Wie een bestand uit de vertrouwde basis leest, hasht daarom zelf de commit, elke tree op het pad en de blob.
-// Zelfde werkwijze als .claude/hooks/laden.mjs (de stub moet zelfstandig blijven en kan deze module niet importeren).
+// Checked reading from git (ADR 0045): git does not check the hash of an object on a plain read, and `.git/objects` is
+// writable for the sandbox. Whoever reads a file from the trusted base therefore hashes the commit, every tree on the path
+// and the blob itself. Same method as .claude/hooks/laden.mjs (the stub must stay self-contained and cannot import this
+// module).
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 
@@ -12,14 +13,14 @@ function objectOid(soort, data, lengte) {
   return createHash(lengte === 64 ? 'sha256' : 'sha1').update(`${soort} ${String(data.length)}\0`).update(data).digest('hex');
 }
 
-/** De ruwe inhoud van een object, alleen als die bij zijn oid hoort. @param {string} root @param {string} soort @param {string} oid */
+/** The raw content of an object, only if it matches its oid. @param {string} root @param {string} soort @param {string} oid */
 function gecontroleerd(root, soort, oid) {
   const data = execFileSync('git', ['cat-file', soort, oid], { cwd: root, env: GIT_ENV, stdio: ['ignore', 'pipe', 'ignore'] });
   if (objectOid(soort, data, oid.length) !== oid) throw new Error(`object ${oid} klopt niet met zijn hash`);
   return data;
 }
 
-/** De entry `naam` in een gecontroleerde tree. @param {string} root @param {string} oid @param {string} naam */
+/** The entry `naam` in a checked tree. @param {string} root @param {string} oid @param {string} naam */
 function entry(root, oid, naam) {
   const data = gecontroleerd(root, 'tree', oid);
   const breedte = oid.length / 2;
@@ -35,8 +36,8 @@ function entry(root, oid, naam) {
 }
 
 /**
- * De inhoud van `pad` in commit `sha`, alleen als commit, trees en blob bij hun oid horen; anders, of als het pad geen gewoon
- * bestand is, null.
+ * The content of `pad` in commit `sha`, only if commit, trees and blob match their oid; otherwise, or if the path is not a
+ * regular file, null.
  * @param {string} root @param {string} sha @param {string} pad
  */
 export function vertrouwdeTekst(root, sha, pad) {
@@ -58,9 +59,9 @@ export function vertrouwdeTekst(root, sha, pad) {
 }
 
 /**
- * Als `vertrouwdeTekst`, maar met afwezigheid (spec app-padtabel): `{ afwezig: true }` alleen als een geverifieerde boom op het
- * pad de naam niet bevat, de tekst bij een geverifieerde gewone blob; gooit bij een hashfout, een andere modus (symlink,
- * submodule, tree) of een onleesbare commit of boom. Een vervalst object kan zo geen afwezigheid nabootsen.
+ * Like `vertrouwdeTekst`, but with absence (spec app-padtabel): `{ afwezig: true }` only if a verified tree on the path
+ * does not hold the name, the text for a verified regular blob; throws on a hash error, another mode (symlink, submodule,
+ * tree) or an unreadable commit or tree. That way a forged object cannot fake absence.
  * @param {string} root @param {string} sha @param {string} pad @returns {string | { afwezig: true }}
  */
 export function vertrouwdeTekstOptioneel(root, sha, pad) {
@@ -83,7 +84,7 @@ export function vertrouwdeTekstOptioneel(root, sha, pad) {
   return gecontroleerd(root, 'blob', oid).toString('utf8');
 }
 
-/** Of een gecontroleerde tree tot het einde te ontleden is (een afgebroken entry is geen afwezigheid). @param {string} root @param {string} oid */
+/** Whether a checked tree can be parsed to the end (a truncated entry is no absence). @param {string} root @param {string} oid */
 function volledigGelezen(root, oid) {
   const data = gecontroleerd(root, 'tree', oid);
   const breedte = oid.length / 2;
@@ -97,7 +98,7 @@ function volledigGelezen(root, oid) {
   return true;
 }
 
-/** Of `sha` een commit is die bij zijn oid hoort. @param {string} root @param {string} sha */
+/** Whether `sha` is a commit that matches its oid. @param {string} root @param {string} sha */
 export function vertrouwdeCommit(root, sha) {
   try {
     return OID.test(sha) && gecontroleerd(root, 'commit', sha).length > 0;
@@ -106,7 +107,7 @@ export function vertrouwdeCommit(root, sha) {
   }
 }
 
-/** De anker-SHA die de stub-lader doorgeeft (ADR 0045 punt 3), of null buiten een hook (tests, scripts). */
+/** The anchor SHA the stub loader passes on (ADR 0045 point 3), or null outside a hook (tests, scripts). */
 export function anker() {
   const waarde = process.env['RAILS_ANKER'];
   return waarde === undefined || waarde === '' ? null : waarde;

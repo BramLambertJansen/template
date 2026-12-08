@@ -1,5 +1,5 @@
-// Pre-push (lefthook.yml): waarschuwt als de branch achterloopt op origin/main, zodat main binnenkomt vóór CI het merge-
-// resultaat test. Nooit een blokkade (altijd exit 0) en nooit om credentials vragen; zonder origin/main geen melding.
+// Pre-push (lefthook.yml): warns when the branch is behind origin/main, so main comes in before CI tests the merge
+// result. Never a block (always exit 0) and never asks for credentials; without origin/main no notice.
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
@@ -15,7 +15,7 @@ export function achterstandMelding(achter) {
 }
 
 /**
- * Haalt origin/main op (harde timeout, geen prompt) en telt wat de branch mist; een mislukte fetch valt terug op de laatste.
+ * Fetches origin/main (hard timeout, no prompt) and counts what the branch misses; a failed fetch falls back on the last one.
  * @param {Git} run
  * @returns {string | null}
  */
@@ -44,6 +44,6 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     const melding = achterstand(git);
     if (melding !== null) console.warn(`⚠ ${melding}`);
   } catch {
-    // Alleen een waarschuwing: een fout hier hindert de push nooit.
+    // Only a warning: an error here never hinders the push.
   }
 }

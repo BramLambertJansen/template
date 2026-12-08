@@ -1,6 +1,6 @@
-// Pure delen van scripts/kit/feiten.mjs: plafonds voor ADR's, specs en fase, volgende nummers, fase uit de roadmap en de
-// tekstweergave.
-// Geen bestandstoegang, zodat test/scripts/feiten.test.ts ze met invoer als tekst kan toetsen.
+// Pure parts of scripts/kit/feiten.mjs: caps for ADRs, specs and phase, next numbers, phase from the roadmap and the
+// text rendering.
+// No file access, so test/scripts/feiten.test.ts can test them with input as text.
 import { isSectionHeading, NO_PHASE, PHASE_REFS } from './roadmap-words.mjs';
 
 const ROADMAP = 'docs/roadmap.md';
@@ -14,8 +14,8 @@ function isHistorisch(status) {
 }
 
 /**
- * Het volgende vrije nummer van één ADR-map, over de volledige lijst (ook vervangen en vervallen ADR's, en dubbele nummers).
- * Nummers tellen per map (ADR 0089 punt 6).
+ * The next free number of one ADR directory, over the full list (superseded and withdrawn ADRs and duplicate numbers too).
+ * Numbers count per directory (ADR 0089 point 6).
  * @param {readonly { nummer: string }[]} list
  */
 export function nextAdr(list) {
@@ -27,9 +27,9 @@ const SPEC_OPEN = ['voorstel', 'goedgekeurd'];
 const VOLGENDE_GETOOND = 5;
 
 /**
- * Standaard de voorgestelde (en onbekende) ADR's en de tien geaccepteerde met het hoogste nummer, plus één telregel; `alle` toont
- * de volledige lijst (meting-stuurt/AC-5). Zo groeit de uitvoer niet met elk nieuw ADR (R-DOC-09).
- * De lijst is van één map; `volgende` is het vrije nummer van die map.
+ * By default the proposed (and unknown) ADRs and the ten accepted ones with the highest number, plus one count line; `alle`
+ * shows the full list (meting-stuurt/AC-5). So the output does not grow with every new ADR (R-DOC-09).
+ * The list is of one directory; `volgende` is the free number of that directory.
  * @param {readonly Adr[]} list
  * @param {boolean} alle
  * @param {readonly string[]} [gereserveerd]
@@ -48,15 +48,15 @@ export function adrOverzicht(list, alle, gereserveerd = []) {
   };
 }
 
-/** Een spec die nog bouw vraagt: `voorstel`, `goedgekeurd` of `deels <n>/<m>` (ADR 0104). @param {string} status */
+/** A spec that still needs building: `voorstel`, `goedgekeurd` or `deels <n>/<m>` (ADR 0104). @param {string} status */
 const isOpen = (status) => SPEC_OPEN.includes(status) || status.startsWith('deels ');
 
 /**
- * Standaard alleen specs op `voorstel`, `goedgekeurd` en deels gebouwd, plus één regel met het aantal per andere status (de
- * stand `gebouwd` en `vervallen`); `alle` toont de volledige lijst (meting-stuurt/AC-5, gebouwd-zonder-nummer/AC-25).
+ * By default only specs on `voorstel`, `goedgekeurd` and partly built, plus one line with the count per other status (the
+ * state `gebouwd` and `vervallen`); `alle` shows the full list (meting-stuurt/AC-5, gebouwd-zonder-nummer/AC-25).
  * @param {readonly Spec[]} list
  * @param {boolean} alle
- * @param {string} [map] de map van deze lijst, voor de telregel
+ * @param {string} [map] the directory of this list, for the count line
  */
 export function specsOverzicht(list, alle, map = 'docs/specs/') {
   if (alle) return list;
@@ -70,12 +70,12 @@ export function specsOverzicht(list, alle, map = 'docs/specs/') {
   };
 }
 
-/** De regel onder `specs` als een getoonde spec een roadmap-id noemt (roadmap/AC-18, leerpunt #1076). */
+/** The line under `specs` when a shown spec names a roadmap id (roadmap/AC-18, lesson #1076). */
 export const SPECS_ROADMAP =
   'wordt een spec met een roadmap-id (ST-nn, roadmap stuk n) in je PR volledig gebouwd, dan moet docs/roadmap.md mee (beschermd: neem het op in het akkoordverzoek)';
 
 /**
- * Eén rij in de tekstvorm: naam en statuskolom, plus het roadmap-id bij een spec die nog bouw vraagt (roadmap/AC-18).
+ * One row in the text form: name and status column, plus the roadmap id for a spec that still needs building (roadmap/AC-18).
  * @param {unknown} rij @returns {unknown}
  */
 function specsRij(rij) {
@@ -86,11 +86,11 @@ function specsRij(rij) {
 }
 
 /**
- * De tekstvorm van de sectie `specs`: per spec alleen naam en statuskolom; `stand`, `gebouwd` en `levend` staan alleen in
- * `--json` (gebouwd-zonder-nummer/AC-25), zodat de tekst niet met de AC-dekking groeit. Een spec die nog bouw vraagt en een
- * roadmap-id noemt, toont dat id; dan volgt één regel `roadmap:` (roadmap/AC-18), zodat docs/roadmap.md vooraf in het
- * akkoordverzoek komt en niet pas bij check:roadmap in de pre-push.
- * @param {unknown} sectie de uitvoer van `lezerSecties(…).specs()`
+ * The text form of the section `specs`: per spec only name and status column; `stand`, `gebouwd` and `levend` are only in
+ * `--json` (gebouwd-zonder-nummer/AC-25), so the text does not grow with the AC coverage. A spec that still needs building
+ * and names a roadmap id shows that id; then one line `roadmap:` follows (roadmap/AC-18), so docs/roadmap.md comes into
+ * the approval request up front and not only at check:roadmap in the pre-push.
+ * @param {unknown} sectie the output of `lezerSecties(…).specs()`
  * @returns {unknown}
  */
 export function specsTekst(sectie) {
@@ -106,8 +106,8 @@ export function specsTekst(sectie) {
 }
 
 /**
- * Eén sectie met een kop per map (templateregime/AC-11): de lijst onder de mapnaam, de telregel onder `overig <map>`. Zo blijft
- * elke lijst een eigen lijst in de tekstweergave.
+ * One section with a heading per directory (templateregime/AC-11): the list under the directory name, the count line under
+ * `overig <map>`. So every list stays a list of its own in the text rendering.
  * @param {readonly { map: string, overzicht: unknown }[]} delen
  * @returns {Record<string, unknown>}
  */
@@ -124,7 +124,7 @@ export function perMap(delen) {
 }
 
 /**
- * Componenten als tekst: varianten als `prop=a|b`, `publiek`/`intern` als label, importnaam alleen als die afwijkt.
+ * Components as text: variants as `prop=a|b`, `publiek`/`intern` as a label, the import name only when it differs.
  * @param {readonly { naam: string, bron: string, publiek: boolean, varianten: Record<string, readonly string[]>, importnamen: readonly string[] }[]} list
  */
 export function componentenTekst(list) {
@@ -142,7 +142,7 @@ export function componentenTekst(list) {
 }
 
 /**
- * Regels van een `## kop`-sectie, met het regelnummer (1-based) in het bestand.
+ * Lines of a `## kop` section, with the line number (1-based) in the file.
  * @param {readonly string[]} lines
  * @param {string} heading
  */
@@ -155,8 +155,8 @@ function sectionLines(lines, heading) {
 }
 
 /**
- * De fase van een roadmap-item uit zijn eerste regel (ook voor check:roadmap, meting-stuurt/AC-7). "uit fase N" noemt een
- * herkomst, geen fase; een item zonder fase (NO_PHASE) wint van een nummer; een kale `stuk X` is fase 1.
+ * The phase of a roadmap item from its first line (also for check:roadmap, meting-stuurt/AC-7). "uit fase N" names an
+ * origin, not a phase; an item without a phase (NO_PHASE) wins over a number; a bare `stuk X` is phase 1.
  * @param {string} first
  * @returns {{ nummer: number, label: string } | null}
  */
@@ -174,7 +174,7 @@ export function faseVan(first) {
       label: fase[2] === undefined ? `fase ${String(nummer)}` : `fase ${String(nummer)} (stuk ${fase[2]})`,
     };
   }
-  // De stukken staan onder "### Fase 1 — Fundament" in de roadmap.
+  // The parts are under "### Fase 1 — Fundament" in the roadmap.
   const stuk = PHASE_REFS[0]?.part?.exec(tekst) ?? null;
   return stuk === null ? null : { nummer: 1, label: `fase 1 (stuk ${stuk[1] ?? ''})` };
 }
@@ -194,7 +194,7 @@ function specsIn(block, specs) {
 }
 
 /**
- * Open items (`- [ ]`) van één roadmapsectie met titel, fase, genoemde specs en regelnummer.
+ * Open items (`- [ ]`) of one roadmap section with title, phase, named specs and line number.
  * @param {readonly { text: string, regel: number }[]} lines
  * @param {{ sectie: string, specs: readonly Spec[] }} context
  */
@@ -218,8 +218,8 @@ function openItems(lines, { sectie, specs }) {
 }
 
 /**
- * Wat de reviewer nodig heeft om de fase te kiezen (docs/dod.md:3) zonder de hele roadmap te lezen: alles onder "Nu", de eerste
- * vijf onder "Volgende" en een telregel; `alle` toont alles (meting-stuurt/AC-5).
+ * What the reviewer needs to choose the phase (docs/dod.md:3) without reading the whole roadmap: everything under "Nu", the
+ * first five under "Volgende" and a count line; `alle` shows everything (meting-stuurt/AC-5).
  * @param {{ roadmap: string | null, dod: string | null, specs: readonly Spec[], alle?: boolean }} input
  */
 export function faseOverzicht({ roadmap, dod, specs, alle = false }) {
@@ -247,7 +247,7 @@ export function faseOverzicht({ roadmap, dod, specs, alle = false }) {
 
 /** @param {unknown} value */
 function field(value) {
-  // Een lege lijst blijft zichtbaar: een permissie zonder rollen is informatie (de tester leidt de verboden rollen af).
+  // An empty list stays visible: a permission without roles is information (the tester derives the forbidden roles).
   if (Array.isArray(value)) return value.length === 0 ? '(geen)' : value.map(String).join(', ');
   if (typeof value !== 'object' || value === null) return String(value);
   return Object.entries(value)
@@ -285,8 +285,8 @@ export function toText(sections) {
     .join('\n\n');
 }
 
-// Tokens (spec semantische-tokens, 3c): alleen CSS als tekst, geen Tailwind of TypeScript. Groepen en klassen volgen uit
-// de toewijzingen in `@theme inline` (index.css), de standaard uit semantic.css of components.css, de app-waarde uit
+// Tokens (spec semantische-tokens, 3c): only CSS as text, no Tailwind or TypeScript. Groups and classes follow from the
+// assignments in `@theme inline` (index.css), the default from semantic.css or components.css, the app value from
 // theme.css.
 
 /** @typedef {{ selector: string, naam: string, waarde: string, regel: number }} Declaratie */
@@ -295,10 +295,10 @@ export function toText(sections) {
 const TOKEN_GROEPEN = ['kleur', 'typografie', 'dichtheid', 'lagen', 'beweging'];
 const DARK = "[data-theme='dark']";
 
-// Componenttokens (spec app-thema, deel A): de vaste lijst componentnamen; `focus-ring`, `layer` en `qr` zijn basisgroepen.
+// Component tokens (spec app-thema, part A): the fixed list of component names; `focus-ring`, `layer` and `qr` are base groups.
 const COMPONENTEN = ['button', 'control', 'card', 'dialog', 'table', 'badge', 'tabs', 'notice', 'toast', 'shell'];
 const BASISGROEPEN = ['focus-ring', 'layer', 'qr'];
-// Een componenttoken van de eerste set krijgt zijn eigen klassen; `--control-h` blijft naar `--density-control` wijzen.
+// A component token of the first set gets its own classes; `--control-h` keeps pointing to `--density-control`.
 const EIGEN_KLASSE = new RegExp(`^--(${COMPONENTEN.join('|')})-`);
 
 /** @param {string} token */
@@ -313,7 +313,7 @@ function componentVan(token) {
 /** @param {string} selector */
 const isRootBlok = (selector) => selector === ':root' || selector === '[data-app-theme]';
 
-// Volgorde telt: de langste namespace eerst (`--font-weight-` vóór `--font-`).
+// Order counts: the longest namespace first (`--font-weight-` before `--font-`).
 /** @type {readonly { prefix: RegExp, groep: string, klassen: (naam: string) => string[] }[]} */
 const NAMESPACES = [
   { prefix: /^--color-(.+)$/, groep: 'kleur', klassen: (n) => [`bg-${n}`, `text-${n}`, `border-${n}`] },
@@ -328,7 +328,7 @@ const NAMESPACES = [
 ];
 
 /**
- * Declaraties van custom properties met het innerste blok als selector; een waarde over meer regels wordt samengevoegd.
+ * Declarations of custom properties with the innermost block as selector; a value over several lines is joined.
  * @param {string} text
  * @returns {Declaratie[]}
  */
@@ -363,8 +363,8 @@ export function cssDeclaraties(text) {
 }
 
 /**
- * Groep en klassen per token uit `@theme inline`; een verwijzing via een componenttoken
- * (`--spacing-control: var(--control-h)` → `--density-control`) volgt één stap.
+ * Group and classes per token from `@theme inline`; a reference via a component token
+ * (`--spacing-control: var(--control-h)` → `--density-control`) follows one step.
  * @param {readonly Declaratie[]} theme
  * @param {readonly Declaratie[]} components
  */
@@ -394,13 +394,13 @@ function waardeVan(decls, token, selector) {
 }
 
 /**
- * De app-waarde(n) uit theme.css als tekst, of undefined.
+ * The app value(s) from theme.css as text, or undefined.
  * @param {readonly Declaratie[]} app
  * @param {string} token
  * @param {string} pad
  */
 function appWaarde(app, token, pad) {
-  // Licht staat op `:root` of op `:root, [data-app-theme]` (componenttokens, spec app-thema).
+  // Light is on `:root` or on `:root, [data-app-theme]` (component tokens, spec app-thema).
   const licht = app.find((decl) => decl.naam === token && isRootBlok(decl.selector));
   const donker = waardeVan(app, token, DARK);
   const delen = [
@@ -411,8 +411,8 @@ function appWaarde(app, token, pad) {
 }
 
 /**
- * Tokens per groep met klasse, standaard (licht/donker), app-waarde en bron; een app-override van een bekend token
- * zonder groep onder `overig`, theme.css-namen die niet in semantic.css staan onder `onbekend`.
+ * Tokens per group with class, default (light/dark), app value and source; an app override of a known token without a
+ * group under `overig`, theme.css names that are not in semantic.css under `onbekend`.
  * @param {{ semantic: string, components: string, index: string, theme: string | null }} css
  * @param {{ semantic: string, components: string, theme: string }} paden
  * @returns {Record<string, TokenItem[]>}
@@ -433,7 +433,7 @@ export function tokenOverzicht(css, paden) {
     for (const decl of decls.filter((item) => item.selector === ':root')) {
       const gekoppeld = koppeling.get(decl.naam);
       const eigen = semantisch ? appWaarde(app, decl.naam, paden.theme) : undefined;
-      // Bekend maar zonder groep (`--radius`): alleen zichtbaar als de app het overschrijft.
+      // Known but without a group (`--radius`): only visible when the app overrides it.
       const groep = gekoppeld?.groep ?? (eigen === undefined ? undefined : 'overig');
       if (groep === undefined) continue;
       const donker = semantisch ? waardeVan(semantic, decl.naam, DARK) : undefined;
@@ -462,7 +462,7 @@ export function tokenOverzicht(css, paden) {
         bron: `${paden.components}:${String(decl.regel)}`,
       };
     });
-  // Een override van een componenttoken in theme.css is geen tikfout.
+  // An override of a component token in theme.css is no typo.
   const bekend = new Set([...semantic, ...components].map((decl) => decl.naam));
   groepen['onbekend'] = app
     .filter((decl) => !bekend.has(decl.naam))
@@ -476,7 +476,7 @@ export function tokenOverzicht(css, paden) {
 }
 
 /**
- * Tekstvorm: één regel per token met gelabelde velden.
+ * Text form: one line per token with labelled fields.
  * @param {Record<string, readonly TokenItem[]>} groepen
  */
 export function tokensTekst(groepen) {
@@ -499,8 +499,8 @@ export function tokensTekst(groepen) {
   );
 }
 
-// Koppelingen (spec koppeling-agentlaag): het register van de app en per kenmerk welke waarden een bouwsteen hebben. De
-// catalogus komt uit core (integrationTraitCatalog), dus geen tweede lijst hier.
+// Integrations (spec koppeling-agentlaag): the registry of the app and per trait which values have a building block. The
+// catalogue comes from core (integrationTraitCatalog), so no second list here.
 
 const REGISTER = 'src/api/integrations/index.ts';
 const KENMERKEN = /** @type {const} */ (['auth', 'direction', 'cadence', 'sensitivity', 'cost', 'source']);
