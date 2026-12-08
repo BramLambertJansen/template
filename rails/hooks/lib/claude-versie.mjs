@@ -1,5 +1,5 @@
-// Minimale Claude Code-versie (ADR 0045 punt 3, spec rolhek-dicht AC-3): vanaf 2.1.295 bestaat `onFailure: "block"`, waarmee het
-// rolhek dichtvalt bij crash, timeout of ongeldige uitvoer. Dezelfde grens staat in `scripts/doctor.sh` (een test bewaakt dat).
+// Minimum Claude Code version (ADR 0045 point 3, spec rolhek-dicht AC-3): from 2.1.295 on `onFailure: "block"` exists, with
+// which the role gate closes on a crash, timeout or invalid output. The same limit is in `scripts/doctor.sh` (a test guards that).
 export const MIN_CLAUDE_VERSIE = '2.1.295';
 
 const DICHT = `het rolhek valt pas vanaf ${MIN_CLAUDE_VERSIE} dicht bij storing`;
@@ -8,7 +8,7 @@ const OPLOSSING = '  → werk Claude Code bij';
 /** @param {string} versie @returns {number[]} */
 const delen = (versie) => versie.split('.').map(Number);
 
-/** -1, 0 of 1 voor a tegenover b, numeriek per deel. @param {string} a @param {string} b */
+/** -1, 0 or 1 for a against b, numeric per part. @param {string} a @param {string} b */
 function vergelijk(a, b) {
   const [x, y] = [delen(a), delen(b)];
   for (let i = 0; i < 3; i += 1) {
@@ -19,8 +19,9 @@ function vergelijk(a, b) {
 }
 
 /**
- * Meldregels bij een te oude of onleesbare versie; leeg als de versie volstaat of `claude` ontbreekt (null of lege uitvoer).
- * @param {string | null} uitvoer stdout van `claude --version`, bijvoorbeeld `2.1.317 (Claude Code)`
+ * Report lines for a version that is too old or unreadable; empty if the version suffices or `claude` is missing (null or
+ * empty output).
+ * @param {string | null} uitvoer stdout of `claude --version`, for example `2.1.317 (Claude Code)`
  * @returns {string[]}
  */
 export function claudeVersieMelding(uitvoer) {
