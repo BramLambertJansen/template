@@ -133,7 +133,8 @@ function echteBron(): Bron {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// The fake source of the spec: registry with planner (not admin) and eigenaar (admin), MFA for admin and eigenaar.
+// The fake source of the spec: registry with planner (does not count as admin) and eigenaar (counts as admin), MFA for
+// admin and eigenaar.
 // ---------------------------------------------------------------------------------------------------------------------
 const NEP_REGISTER = defineRoles({ planner: { beheer: false }, eigenaar: { beheer: true } });
 const NEP_ORACLE: Readonly<Record<string, readonly string[]>> = {
@@ -148,9 +149,10 @@ const nepBron = (extra: Partial<Bron> = {}): Bron => ({
   ...extra,
 });
 
-// The FROZEN template source: a copy of what the template supplies (registry `user` without and `admin` with admin, MFA
-// for admin, the oracle from test/security/fixtures.ts), apart from the live configuration. An app that adds a role and
-// updates PERMISSIE_ORACLE and MFA_ROLLEN therefore does not have to change a test here. The live source tests AC-16.
+// The FROZEN template source: a copy of what the template supplies (registry `user` without and `admin` with the
+// counts-as-admin flag, MFA for admin, the oracle from test/security/fixtures.ts), apart from the live configuration.
+// An app that adds a role and updates PERMISSIE_ORACLE and MFA_ROLLEN therefore does not have to change a test here.
+// The live source tests AC-16.
 const BEVROREN_BRON: Bron = {
   register: defineRoles({}),
   oracle: {

@@ -52,7 +52,8 @@ export const PERMISSIE_ORACLE = {
 export type ActorSoort = string;
 
 // The admin roles that require MFA, by hand (owner decision OV-7): NOT derived from roles.isBeheer, otherwise the suite
-// tests the implementation against itself. beheerVerschil() keeps this list equal to the admin flag of the registry.
+// tests the implementation against itself. beheerVerschil() keeps this list equal to the counts-as-admin flag of the
+// registry.
 export const MFA_ROLLEN = ['admin'] as const satisfies readonly Role[];
 
 // Where the suite reads its expectation from: the role registry, the oracle and the MFA roles. Unit tests pass a fake source.
@@ -161,7 +162,7 @@ export function appUseVerschil(bron: Bron = STANDAARD_BRON): string[] {
   return bron.register.names.filter((rol) => !rollen.includes(rol));
 }
 
-// The roles where the admin flag of the registry and mfaRollen differ, in the order of register.names.
+// The roles where the counts-as-admin flag of the registry and mfaRollen differ, in the order of register.names.
 export function beheerVerschil(bron: Bron = STANDAARD_BRON): string[] {
   return bron.register.names.filter((rol) => bron.register.isBeheer(rol) !== bron.mfaRollen.includes(rol));
 }
@@ -397,8 +398,8 @@ function bodyVan(route: AppRoute, verzoek: Verzoek): string | undefined {
 }
 
 // The source decides which kinds and roles exist; the API itself (createAccountTestApp) always uses the real registry.
-// The suite runs with the local file adapter connected (spec bestandsopslag, "Raakt ook"): otherwise the file routes give
-// STORAGE_UNAVAILABLE and AC-5 (the handler of every GET of an admin role is reached) proves nothing.
+// The suite runs with the local file adapter connected (spec bestandsopslag, "Also affects"): otherwise the file routes
+// give STORAGE_UNAVAILABLE and AC-5 (the handler of every GET of an admin role is reached) proves nothing.
 export function createSecurityFixtures(
   bron: Bron = STANDAARD_BRON,
   bestanden: LocalFiles = createLocalFiles(APP_ORIGIN),
@@ -548,8 +549,9 @@ export function createSecurityFixtures(
 export type SecurityFixtures = ReturnType<typeof createSecurityFixtures>;
 
 // ---------------------------------------------------------------------------------------------------------------------
-// The probe resource and the probe app (spec: "Datawijzigingen"). The table exists only inside a transaction that is
-// rolled back; the probe app uses the test gateway of asUser(...).auth, because Better Auth does not see the table.
+// The probe resource and the probe app (spec: "Data changes (with grants)"). The table exists only inside a transaction
+// that is rolled back; the probe app uses the test gateway of asUser(...).auth, because Better Auth does not see the
+// table.
 // ---------------------------------------------------------------------------------------------------------------------
 const PROBE_TABEL = 'security_probes';
 

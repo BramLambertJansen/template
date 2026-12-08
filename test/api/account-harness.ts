@@ -63,7 +63,7 @@ export function createAccountTestApp(options: TestAppOptions = {}) {
   }
 
   // An active account with a role (invite, set password) and a first session. Any role name: the database refuses a
-  // role that is not in app.roles with 23503 (spec suite-volgt-contract, Ontwerp 7).
+  // role that is not in app.roles with 23503 (spec suite-volgt-contract, design 7).
   async function account(role: string, name = 'Iemand') {
     const email = uniqueEmail(`eigen-${role}`);
     const { userId } = await inviteAndSend(setup.auth, { name, email });
@@ -90,7 +90,8 @@ export function createAccountTestApp(options: TestAppOptions = {}) {
     return rows;
   }
 
-  // Age a session (fresh-session requirement 10 minutes, absolute lifetime 7 days): createdAt and updatedAt set back.
+  // Age a session (fresh-session requirement 10 minutes, absolute lifetime 7 days): both createdAt and updatedAt set
+  // back.
   async function ageSession(token: string, seconds: number): Promise<void> {
     await authDb.query(
       `update session set "createdAt" = now() - make_interval(secs => $2), "updatedAt" = now() - make_interval(secs => $2) where token = $1`,

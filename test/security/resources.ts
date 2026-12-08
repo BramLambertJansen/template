@@ -63,7 +63,7 @@ export interface ResourceRegel {
   // 'GET /pad' of the list route (owner route with action list).
   readonly lijst: string;
   // Only when a row is not yet visible after create (files: only after upload and complete is it in list and download):
-  // the steps the suite runs after every create, as the same user. A failing step aborts the check with its message.
+  // the steps the suite runs after every create, as the same user. A failing step aborts the check with its notice.
   readonly afronden?: (stap: AfrondContext) => Promise<void>;
 }
 
@@ -94,10 +94,10 @@ export const routeClassificatie: Readonly<Record<string, RouteKlasse>> = {
   'DELETE /files/:id': { scope: 'eigenaar', resource: 'files', actie: 'delete' },
 };
 
-// File storage (spec bestandsopslag, "Raakt ook"): a row is only visible in list and download once it is `ready`, and the
-// API creates only `pending` rows (the insert grant gives no status, the update grant only via complete). `afronden`
-// therefore takes the real path after every create: the file to the signed URL and POST complete. The sample is a PDF of
-// BESTAND_BYTES bytes.
+// File storage (spec bestandsopslag, "Also affects"): a row is only visible in list and download once it is `ready`,
+// and the API creates only `pending` rows (the insert grant gives no status, the update grant only via complete).
+// `afronden` therefore takes the real path after every create: the file to the signed URL and POST complete. The sample
+// is a PDF of BESTAND_BYTES bytes.
 const BESTAND_BYTES = 1024;
 const bestand = (naam: string) => ({ filename: naam, contentType: 'application/pdf', sizeBytes: BESTAND_BYTES });
 const startAntwoord = z.object({

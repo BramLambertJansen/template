@@ -83,7 +83,8 @@ function sampleZonderUpdate(): ResourceRegel['sample'] {
   return { create, createTweede, ...(spoof === undefined ? {} : { spoof }) };
 }
 
-// An API field name that is not a column, with the column in updateRij (pattern of sample.rij beside sample.create).
+// An API field name that is not a column, with the column in updateRij (same pattern as sample.rij beside
+// sample.create).
 function sampleMetUpdateRij(): ResourceRegel['sample'] {
   const extra = { updateRij: { label: 'beveiligingstest-gewijzigd' } };
   return { ...sampleZonderUpdate(), update: { titel: 'beveiligingstest-api' }, ...extra };

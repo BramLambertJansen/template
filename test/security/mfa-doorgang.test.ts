@@ -4,10 +4,10 @@ import type { Antwoord } from './fixtures.ts';
 
 // suitecontract/AC-11 (docs/template/specs/suite-volgt-contract.md, design 5): the verdict on the response of `adminMfa`
 // to an admin GET is one function, `mfaDoorgangProbleem(antwoord)` in test/security/fixtures.ts. An allowlist: good is
-// only 200, or 404 with code NOT_FOUND; every other response gives a report with status and code (400 and 429 come before
-// the MFA check and prove nothing). Unit test without a database: fixtures.ts reads APP_ORIGIN on load, so stub first and
-// then import dynamically. The function is read via a schema, so this file compiles before it exists and then fails on
-// an assertion.
+// only 200, or 404 with code NOT_FOUND; every other response gives a notice with status and code (400 and 429 come
+// before the MFA check and prove nothing). Unit test without a database: fixtures.ts reads APP_ORIGIN on load, so stub
+// first and then import dynamically. The function is read via a schema, so this file compiles before it exists and then
+// fails on an assertion.
 type Oordeel = (antwoord: Antwoord) => string | undefined;
 const fixturesModule = z.object({ mfaDoorgangProbleem: z.custom<Oordeel>((waarde) => typeof waarde === 'function') });
 let functie: Oordeel | undefined;

@@ -8,9 +8,10 @@ import type { AppRoute, RouteSample } from './fixtures.ts';
 // suitecontract/AC-17 (docs/template/specs/suite-volgt-contract.md, design 7, lesson #719): the only place with a real
 // third role. `createSecurityFixtures(bron)` creates, for a role from the registry of the source, the account with that
 // role in public.user_roles and the right session strength (password, or mfa for `<rol>Mfa`). Test roles
-// suitetest_planner (not admin) and suitetest_beheer (admin) are committed via app.register_role and cleaned up
-// idempotently with cleanupTestRoles (in beforeAll and in finally), so they do not clash with planner, eigenaar and
-// toezicht from the other role tests. Real database, Better Auth and Mailpit (`pnpm test:db`).
+// suitetest_planner (does not count as admin) and suitetest_beheer (counts as admin) are committed via
+// app.register_role and cleaned up idempotently with cleanupTestRoles (in beforeAll and in finally), so they do not
+// clash with planner, eigenaar and toezicht from the other role tests. Real database, Better Auth and Mailpit
+// (`pnpm test:db`).
 //
 // Expected interface (to be built by the developer in test/security/fixtures.ts): `createSecurityFixtures(bron?)` with
 // `bron = { register: Roles, oracle: Readonly<Record<string, readonly string[]>>, mfaRollen: readonly string[] }`;

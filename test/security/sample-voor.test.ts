@@ -177,7 +177,8 @@ describe('suitecontract/AC-12: routes.int.test.ts haalt elke sample via sampleVo
 
   test('suitecontract/AC-12: er is geen enkele aanroep van sampleFor meer; elke sample komt van sampleVoor', () => {
     expect(aanroepenVan('sampleFor')).toHaveLength(0);
-    // The seven places of now: AC-2, AC-3, AC-4, AC-5 (without and with MFA), the invalid cases of AC-6 and the too-large body.
+    // The seven current places: AC-2, AC-3, AC-4, AC-5 (without and with MFA), the invalid cases of AC-6 and the
+    // too-large body.
     expect(aanroepenVan('sampleVoor').length).toBeGreaterThanOrEqual(7);
   });
 });
