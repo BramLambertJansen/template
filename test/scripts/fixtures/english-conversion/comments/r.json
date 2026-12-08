@@ -576,6 +576,26 @@
   },
   "kept": [
     {
+      "file": "test/scripts/ontwerp-meten.test.ts",
+      "text": "     exists → { ok: true, opties: { bron, naam, js, uit } } | { ok: false, code: 2, melding }",
+      "class": "commented-code"
+    },
+    {
+      "file": "test/scripts/ontwerp-meten.test.ts",
+      "text": "   vatStijlenSamen(elementen) → { kleuren: { tekst, vlak, rand }, lettertypen: { families, maten, gewichten, regelhoogtes },",
+      "class": "commented-code"
+    },
+    {
+      "file": "test/scripts/ontwerp-meten.test.ts",
+      "text": "   uitvoerToegestaan(pad: string, isGenegeerd: (pad) => boolean) → { ok: true } | { ok: false, code: 2, melding }",
+      "class": "commented-code"
+    },
+    {
+      "file": "test/scripts/ontwerp-meten.test.ts",
+      "text": "   voerUit(argv: string[], { launcher: { launch(opties) }, isGenegeerd, meld: (regel) => void }) → Promise<number>",
+      "class": "commented-code"
+    },
+    {
       "file": "test/scripts/template-release.test.ts",
       "text": "     `latestRelease` in test/scripts/template-version.test.ts: \"de eerste kop is niet …\", \"geen releasekop …\",",
       "class": "quote"
