@@ -44,9 +44,11 @@ first argument of `it`, `test` or `describe`, `scripts/kit/check-language.mjs:71
   skeleton and build, the three spec templates, the template-release section, app-init, nieuwe-app `.env`) against
   `test/scripts/fixtures/english-conversion/expand/deel-j/golden.json`; `rails/hooks/lib/bilingual.mjs:109-110` says the
   generators keep writing Dutch until phase 6. `.github/CODEOWNERS:1-5` is generated from `KOP` in
-  `scripts/kit/codeowners.mjs:24-28`.
+  `scripts/kit/codeowners.mjs:24-30`.
 - Snapshots: only `src/api/mail/__snapshots__/invitation.test.ts.snap` and
-  `src/core/api/mail/__snapshots__/layout.test.ts.snap`; their keys are test names (mail text, spec `ui-language`).
+  `src/core/api/mail/__snapshots__/layout.test.ts.snap`; their keys are test names. The mail tests of
+  `src/core/api/mail` and `src/api/mail` render mail text (spec `ui-language` deel C), so their test names and
+  snapshot keys are kept as `ui-text` in parts G and D and move with deel C.
 - Templates: `docs/specs/_template.md`, `docs/specs/_mini.md` and `scripts/kit/templates/spec.md.tmpl` are read by
   `scripts/kit/spec-koppen.mjs:21-37` through the shared word table (concept `specHeading`, both languages since phase 2)
   and pinned by `test/scripts/spec-koppen.test.ts:441-449`, `test/scripts/new-resource-spec-vorm.test.ts:63-81`,
@@ -67,8 +69,8 @@ confirms D1 to D18 with the merge of this spec):
 
 - D1 models: every translator spawn runs on Opus. Phase 5 tried Sonnet in its pilot (part B) and it counted as worse
   under its D7 (a dropped spec reference, review round 3; PR #1289, "Pilot outcome"). `.claude/agents/tester.md` has
-  `model: sonnet`, so every spawn of the tester, the developer, the reviewer and the architect passes `opus` explicitly;
-  each PR names the model of every spawn.
+  `model: sonnet` and `.claude/agents/developer.md` `model: inherit`, so every tester and developer spawn passes
+  `opus` explicitly; each PR names the model of every spawn.
 - D2 part A, tools, first. Every translation part merges after part A and pastes the output of part A's checks, run
   after bringing in `origin/main` with a merge commit. Parts that edit files part A edits (`scripts/kit/invariance*.mjs`,
   `scripts/kit/check-language.mjs`: parts H and I) start after part A merged. Part A adds (Reuse and UX, "Check rules"):
@@ -123,7 +125,7 @@ confirms D1 to D18 with the merge of this spec):
     sentence, a fragment stays the same fragment; never shortened to a key word, never lengthened).
   - K3, role-gate refusals (`rails/hooks/lib/rolhek*.mjs`, part K): the refusal and every corpus fragment and assertion
     that pins it in the same commit; A6: every case of the attack corpus is still refused, by the same rule, and the
-    number of corpus cases does not drop (AC-16). The prefix `rolhek:` of a refusal stays verbatim until phase 8.
+    number of corpus cases does not drop (AC-17). The prefix `rolhek:` of a refusal stays verbatim until phase 8.
   - K4, written to GitHub (issue titles, comments and PR sections of the lesson scripts, `check-toolchain.mjs`): the
     writer switches only where the reader of the stored text reads both forms (phase 2 deel H), so an open issue with a
     Dutch title is still found; labels and the file name of the issue form stay Dutch until phase 8.
@@ -155,12 +157,14 @@ confirms D1 to D18 with the merge of this spec):
     `docs/normen-vervallen.md`, `docs/reviews/`, `docs/roadmap-archief.md`, a commit subject in git history).
   An entry of `ui-text` or `other-track` whose text is gone is released, not stale: the owning track removed it. An
   entry of the other three classes must still be present.
-- D11 verbatim inside a translated string (rule 2 enforces it): placeholders (`${…}` as tokens, `%s`, `%d`, `%o`, `%j`,
+- D11 verbatim inside a translated string, enforced by rule 2: placeholders (`${…}` as tokens, `%s`, `%d`, `%o`, `%j`,
   `{name}`, `$1`), AC ids, R-ids in their form on `main`, ADR numbers, `spec <namespace>` and `deel`/`part <letter>`
   references (lesson #1258; `deel X` may become `part X`), paths, URLs, code in backticks, numbers byte-equal with their
   unit and decimal separator (lesson #1273; a separator change is behaviour and goes in its own `none` commit with the
-  reason), the parser keywords of `.kit/parser-keywords.json`, and machine-read prefixes and symbols (`rolhek:`,
-  `check:invariance:`, `✓`, `✗`, `→`, `⚠`).
+  reason), and the machine-read symbols `✓`, `✗`, `→`, `⚠` and the leading tool prefix of a message (`rolhek:`,
+  `check:invariance:`, any `<name>:` before the first space). A parsed word of `.kit/parser-keywords.json` stays verbatim
+  too, except where K1 or K5 switches it together with its reader; that exception is checked by the reviewer and by the
+  strict channel `parser-keywords` (a listed literal that leaves its file without `--write` is red), not by rule 2.
 - D12 readers found by search (lessons #1318, #1319, #1210): before translating, the part runs for each listed file
   `git grep -l -F -e '<file path>' -- test e2e src db/tests` and for each changed literal a distinctive fragment
   `git grep -n -F -e '<fragment>' -- test e2e src db/tests docs scripts rails`. Each hit in a test is changed under K2;
@@ -198,11 +202,11 @@ confirms D1 to D18 with the merge of this spec):
 | part E | `src/core/api/auth`, `src/core/api/db` | 34 | 102 | 127 | developer, tester | A |
 | part F | `src/core/api` root, `http`, `route`, `server` | ≈ 48 | ≈ 290 | ≈ 300 | developer, tester | A |
 | part G | the other `src/core/api` directories | ≈ 47 | ≈ 297 | ≈ 303 | developer, tester | A |
-| part H | `scripts/kit` from `ac-dekking.mjs` to `conflictmarkers.mjs`, with `codeowners.mjs` → `.github/CODEOWNERS` | 23 | 286 | 0 | main session | A |
-| part I | `scripts/kit` from `depcruise.mjs` to `migratie-volgorde.mjs` | 24 | 195 | 0 | main session | A |
-| part J | `scripts/kit` from `new-resource.mjs` to the end, with `scripts/kit/templates/*.tmpl` except `spec.md.tmpl` | 24 + 6 | 419 + ≈ 15 lines | 0 | main session | A |
-| part K | role gate: `rails/hooks/lib/rolhek*.mjs` | 2 | 174 | 0 | main session | A |
-| part L | the other `rails/hooks`, `rails/eslint`, `.claude/hooks` | 19 | 123 | 0 | main session | A |
+| part H | `scripts/kit` from `ac-dekking.mjs` to `conflictmarkers.mjs`, with `codeowners.mjs` → `.github/CODEOWNERS` | 23 | 286 | 0 | main session; tester for the test edits of K2 and K3 | A |
+| part I | `scripts/kit` from `depcruise.mjs` to `migratie-volgorde.mjs` | 24 | 195 | 0 | main session; tester for the test edits of K2 and K3 | A |
+| part J | `scripts/kit` from `new-resource.mjs` to the end, with `scripts/kit/templates/*.tmpl` except `spec.md.tmpl` | 24 + 6 | 419 + ≈ 15 lines | 0 | main session; tester for the test edits of K2 and K3 | A |
+| part K | role gate: `rails/hooks/lib/rolhek*.mjs` | 2 | 174 | 0 | main session; tester for the test edits of K2 and K3 | A |
+| part L | the other `rails/hooks`, `rails/eslint`, `.claude/hooks` | 19 | 123 | 0 | main session; tester for the test edits of K2 and K3 | A |
 | part M | `test/hooks` up to and including the boundary (D6) | 54 | 575 | 797 | tester | A, K, L |
 | part N | `test/hooks` after the boundary | 62 | 760 | 872 | tester | A, K, L |
 | part O | `test/rails` up to and including the boundary, without `test/rails/fixtures/` | 89 | 1279 | 1009 | tester | A, H, I, J, L |
@@ -212,7 +216,7 @@ confirms D1 to D18 with the merge of this spec):
 | part S | `test/security`, `test/api` | 43 | 420 | 522 | tester | A, D, E, F, G |
 | part T | the other `test/` directories | 94 | 269 | 534 | tester; main session for `test/setup` | A and the writer parts its fixture names (D12) |
 | part U | `e2e` | 43 | 341 | 119 | tester | A, B, `ui-language` deel D |
-| part V | config, CI and shell: root config, `scripts/*.sh`, `scripts/*.mjs`, `scripts/db`, `db/init`, `.github/workflows` | 14 code + ≈ 20 other | 156 + ≈ 150 lines | 0 | main session | A |
+| part V | config, CI and shell: root config, `scripts/*.sh`, `scripts/*.mjs`, `scripts/db`, `db/init`, `.github/workflows` | 14 code + ≈ 20 other | 156 + ≈ 150 lines | 0 | main session; tester for the test edits of K2 and K3 | A |
 | part W | `db/tests` (pgTAP descriptions; comments inside dollar-quoted bodies) | 22 | 1278 | — | tester | A |
 | part X | `test/rails/fixtures/` (strings and the comments phase 5 left there) | 33 | 39 + 13 comment units, 37 comment lines | 0 | main session | A, O, P |
 | part Y | spec templates: `docs/specs/_template.md`, `docs/specs/_mini.md`, `scripts/kit/templates/spec.md.tmpl` and the tests that pin them | 3 | — | — | main session; tests by a tester | spec; owner approval (OV-1) |
@@ -232,8 +236,8 @@ Route and classification (the main session names it in each PR, the reviewer che
   `eigenaar`): risk work. A tester on Opus writes the red tests first; the main session writes the code; the owner
   approves the baseline handling of D3 with the merge.
 - Critical work (R-WORK-05) and risk work: parts E (`src/core/api/auth/**`, `src/core/api/db/**`), H, I, J (they hold
-  `scripts/kit` files with decision `besluit-pr`, `.claude/gates.json:84-91`: `check-roadmap.mjs`, `codeowners.mjs`
-  writes `.github/CODEOWNERS` (H); `github-evidence.mjs`, `gates.mjs` (I); `pr-log.mjs`, `pr-merge.mjs`,
+  `scripts/kit` files with decision `besluit-pr`, `.claude/gates.json:84-91`: `check-roadmap.mjs` (H; part H also
+  regenerates `.github/CODEOWNERS` from `codeowners.mjs`, a `.github/**` path with decision `besluit-pr`); `github-evidence.mjs`, `gates.mjs` (I); `pr-log.mjs`, `pr-merge.mjs`,
   `pr-resolve.mjs`, `pr-verify.mjs`, `status-git.mjs` (J)), K, L (`rails/hooks/**`, `.claude/hooks/**`), V
   (`.github/**`, `db/init/**`) and Z (`.github/**`). The owner approves the PR; in the template spec and build are one
   PR, so no decision PR. A part whose K1 commit expands a reader on a `besluit-pr` path (for example part V changing
@@ -260,7 +264,7 @@ Path facts (`node scripts/kit/feiten.mjs pad <pad>` at 34de58c):
 ## Roles and who sees what
 
 n/a — developer-facing strings, test names and templates; no app role, permission or route changes, and no text a user
-of an app sees (D9). Role-gate refusals change text, not verdict (K3, AC-16).
+of an app sees (D9). Role-gate refusals change text, not verdict (K3, AC-17).
 
 ## Data changes (with grants)
 
@@ -320,7 +324,8 @@ Check rules, part A:
    stay. Any other file type is red with `strings: no check for this file type`.
 2. Per changed literal: `bucketCompare` over its old and new text is empty (AC ids, R-ids with the prefixes in state
    `both` or `new-only`, ADR numbers, paths, URLs, code spans, numbers with their unit), the placeholders are equal in
-   order, and `spec <namespace>` references are equal with `deel <x>` read as `part <x>`.
+   order, the symbols `✓ ✗ → ⚠` are equal as a multiset, a leading `<name>:` prefix is byte-equal, and
+   `spec <namespace>` references are equal with `deel <x>` read as `part <x>`.
 3. `test-names` stays as it is; a `strings` commit may change test names too, so a part needs one kind (`--one-kind`).
 4. Runs (lesson #1290): consecutive first-parent commits with the same trailer kind are judged as one change, from the
    parent of the first to the last; a commit of another kind or a merge commit ends the run. The trailer check per
@@ -355,8 +360,9 @@ Part A — tools
   it also changes a token outside a literal, a `${…}` boundary or expression, regex flags, or JSX text, then it reports
   an A4 difference for that file. Test: `test/scripts/invariance-strings.test.ts` (new)
 - **english-conversion-strings/AC-2** — Given a literal that holds an AC id, an R-id, an ADR number, a path, a URL, a
-  code span, a number with a unit, a `%s` or `{name}` placeholder, or a `spec <namespace>, deel <x>` reference, when a
-  `strings` commit drops or changes one of them, then A4 reports `string references` or `placeholder changed`; the same
+  code span, a number with a unit, a `%s` or `{name}` placeholder, a `✗` or `→`, a leading `rolhek:` prefix, or a
+  `spec <namespace>, deel <x>` reference, when a `strings` commit drops or changes one of them, then A4 reports
+  `string references` or `placeholder changed`; the same
   literal translated with all of them kept, `deel X` written `part X`, or an R-id under its new name once its prefix is
   `both`, is green. Test: `test/scripts/invariance-strings.test.ts` (new)
 - **english-conversion-strings/AC-3** — Given a `.json`, a `.sql` and a `.sh` file, when a `strings` commit changes only
@@ -493,7 +499,7 @@ Parts Y and Z — templates
 
 ## Also affects
 
-- `pnpm ratchet`: `parser-keywords` (K1), `ac-toets`, `ac-tekst` (rule 20, D13), `glossary`, `old-rids`, `check-language`
+- `pnpm ratchet`: `parser-keywords` (K1), `ac-toets`, `ac-tekst` (check-docs rule 20, D13), `glossary`, `old-rids`, `check-language`
   in shadow run on every part and stay green; part A changes `scripts/kit/invariance.mjs`,
   `scripts/kit/invariance-tokens.mjs`, `scripts/kit/check-language.mjs` and adds `test/scripts/helpers/english-part.ts`.
 - `test/scripts/expand-kit.test.ts` and its golden fixture (part J, part Y), `test/scripts/spec-koppen.test.ts`,
