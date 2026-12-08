@@ -165,5 +165,131 @@
       }
     ]
   },
-  "kept": []
+  "kept": [
+    {
+      "file": "scripts/kit/new-resource.mjs",
+      "text": "*\n * @param {string} tekst\n * @param {GateWijziging} wijziging\n ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "text": "* @param {unknown} fout @param {string} naam ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "text": "* @param {string} tekst ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "text": "* @type {Stap[]} ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "text": "* @param {Stap} stap @param {boolean} schrijvend ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "text": "*\n * @typedef {{ id: string, wie: 'migrator' | 'api', sql: string[], melding: string, klopt: (waarde: string, r: Uitvoer) => boolean }} Bewering\n ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "text": "* @param {string} bestand ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/normen.mjs",
+      "text": "* @typedef {{ oud: string, doel: string }} Regel ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/normen.mjs",
+      "text": "* @typedef {{ intro: string[], secties: Map<string, Regel[]>, fouten: string[] }} Lijst ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/normen.mjs",
+      "text": "* @type {Lijst} ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/normen.mjs",
+      "text": "* @type {Regel[] | null} ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/normen.mjs",
+      "text": "* @param {string} regel @param {{ sectie: Regel[], nr: number, fouten: string[] }} waar ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/onderdrukkingen.mjs",
+      "text": "* @param {string} bestand @param {string} regel ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/ontwerp-meten.mjs",
+      "text": " Usage: node scripts/kit/ontwerp-meten.mjs <bron.html|https-url> --naam <bron> [--js] [--uit <map>]",
+      "class": "quote"
+    },
+    {
+      "file": "scripts/kit/pnpm-installeer.mjs",
+      "text": "*\n * @typedef {{ status: number, uitvoer: string } | { signaal: NodeJS.Signals } | { fout: Error }} PnpmUitslag\n ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/pr-resolve.mjs",
+      "text": "* @typedef {{ uit: string[], fout: string[], code: number }} Uitkomst ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/recept-rolhek.mjs",
+      "text": "* @typedef {{ commando: string, regel: number, uitzondering: boolean, span: boolean }} Kandidaat ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/reviewpakket.mjs",
+      "text": "* @param {string} tekst @param {string} taal ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/roadmap-herijking.mjs",
+      "text": "* @param {string} regel @param {number} n ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/schaduw.mjs",
+      "text": "* @param {unknown} regel @param {number} index ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/schaduw.mjs",
+      "text": "* @param {Uitvoerders} uitvoerders @param {string} naam ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/schaduw.mjs",
+      "text": "* @param {Uitvoerders} uitvoerders @param {Regel} regel @returns {Promise<Violation[]>} ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/snapshot-van-ci.mjs",
+      "text": "* @param {string} tekst ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/snapshot-van-ci.mjs",
+      "text": "* @type {Bestanden} ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/zonder-prompt.mjs",
+      "text": "* @param {string} tekst @returns {Regels | null} ",
+      "class": "commented-code"
+    }
+  ]
 }
