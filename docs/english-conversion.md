@@ -300,8 +300,9 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [ ] Part N: `test/hooks`, second half.
 - [ ] Part O: `test/rails`, first half.
 - [ ] Part P: `test/rails`, second half.
-- [ ] Part Q: `test/scripts`, first half.
-- [ ] Part R: `test/scripts`, second half.
+- [x] Part Q: `test/scripts`, first half, up to and including the boundary `test/scripts/nieuwe-app-kit.ts`, 72 files,
+      598 units (`test/scripts/english-comments-q.test.ts`).
+- [ ] Part R: `test/scripts`, second half, the files after the boundary `test/scripts/nieuwe-app-kit.ts` of part Q.
 - [ ] Part S: `test/security`, `test/api`.
 - [ ] Part T: the other `test/` directories.
 - [x] Part U: `e2e` (with the `.css` and `.html` files of `e2e/fixtures`) and `db/tests`, 73 files, 542 units

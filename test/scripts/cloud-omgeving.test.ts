@@ -5,9 +5,9 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
 
-// Spec cloud-zelfinstallatie, AC-6: scripts/cloud-omgeving.sh is de tekst voor het veld "Setup script" van een
-// cloudomgeving. Het draait in de map boven de clone(s) (F1) en zoekt daar scripts/cloud-setup.sh. De gevonden scripts
-// zijn hier stubs die hun naam loggen en met SETUP_EXIT_<naam> eindigen.
+// Spec cloud-zelfinstallatie, AC-6: scripts/cloud-omgeving.sh is the text for the field "Setup script" of a cloud
+// environment. It runs in the directory above the clone(s) (F1) and looks there for scripts/cloud-setup.sh. The
+// scripts found are stubs here that log their name and exit with SETUP_EXIT_<naam>.
 const SCRIPT = path.join(import.meta.dirname, '../../scripts/cloud-omgeving.sh');
 const dirs: string[] = [];
 
@@ -25,7 +25,7 @@ function setupScript(dir: string, naam: string) {
   chmodSync(file, 0o755);
 }
 
-// Met sh, niet bash: niet gemeten is welke shell het veld gebruikt; het bestand moet in beide werken.
+// With sh, not bash: which shell the field uses has not been measured; the file must work in both.
 function run(cwd: string, env: Record<string, string> = {}) {
   const result = spawnSync('sh', [SCRIPT], { cwd, encoding: 'utf8', env: { PATH: process.env.PATH, ...env } });
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
@@ -38,10 +38,10 @@ afterEach(() => {
 describe('scripts/cloud-omgeving.sh (spec cloud-zelfinstallatie)', () => {
   test('cloud-zelfinstallatie/AC-6: draait elk <naam>/scripts/cloud-setup.sh, gesorteerd met LC_ALL=C, met → <pad> ervoor', () => {
     const root = map();
-    // LC_ALL=C: hoofdletters vóór kleine letters.
+    // LC_ALL=C: uppercase letters before lowercase letters.
     setupScript(path.join(root, 'b'), 'b');
     setupScript(path.join(root, 'A'), 'A');
-    // Telt niet: in node_modules en dieper dan <naam>/scripts/.
+    // Does not count: in node_modules and deeper than <naam>/scripts/.
     setupScript(path.join(root, 'node_modules'), 'nm');
     setupScript(path.join(root, 'b', 'node_modules', 'x'), 'nmdiep');
     setupScript(path.join(root, 'b', 'sub'), 'diep');
@@ -91,7 +91,7 @@ describe('scripts/cloud-omgeving.sh (spec cloud-zelfinstallatie)', () => {
     const bron = readFileSync(SCRIPT, 'utf8');
 
     expect(statSync(SCRIPT).size).toBeLessThan(64 * 1024);
-    // Een vaste repo of eigenaar zou het bestand aan één repo binden; de map komt alleen uit $PWD.
+    // A fixed repo or owner would bind the file to one repo; the directory comes only from $PWD.
     expectAbsent(bron, /template|BramLambertJansen|github\.com\/|\/home\/|\/root\//i, {
       recognizes: ['template', 'Template', 'BramLambertJansen/template', 'https://github.com/x', '/home/u', '/root/x'],
       allows: ['scripts/cloud-setup.sh', '$PWD', 'node_modules'],

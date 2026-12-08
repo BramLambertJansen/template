@@ -15,10 +15,10 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
 
-// cloud-werkmap-herstel (docs/template/specs/cloud-werkmap-herstel.md): in een cloudsessie (CLAUDE_CODE_REMOTE=true)
-// installeert worktree-install ook in de hoofdcheckout, met `--config.confirm-modules-purge=false`, en haalt
-// `pnpm pr:verify <nr> --zonder-werkmap` CI-bewijs op een PR-head zonder werkmap. De modules worden dynamisch geladen,
-// zodat een ontbrekende export een falende assertie is en geen importfout.
+// cloud-werkmap-herstel (docs/template/specs/cloud-werkmap-herstel.md): in a cloud session (CLAUDE_CODE_REMOTE=true)
+// worktree-install also installs in the main checkout, with `--config.confirm-modules-purge=false`, and
+// `pnpm pr:verify <nr> --zonder-werkmap` fetches CI evidence on a PR head without a worktree. The modules are loaded
+// dynamically, so that a missing export is a failing assertion and not an import error.
 const REPO = path.join(import.meta.dirname, '../..');
 const INSTALL_MODULE = '../../scripts/kit/worktree-install.mjs';
 const VERIFY_MODULE = '../../scripts/kit/pr-verify.mjs';
@@ -47,7 +47,7 @@ function strings(raw: unknown): string[] {
 
 function exportFn(mod: unknown, naam: string): (...args: unknown[]) => unknown {
   const f: unknown = typeof mod === 'object' && mod !== null ? Reflect.get(mod, naam) : undefined;
-  // Een assertie (geen throw): een ontbrekende export is een falende test, geen import- of typefout.
+  // An assertion (no throw): a missing export is a failing test, not an import or type error.
   expect(typeof f, `export ${naam}`).toBe('function');
   if (typeof f !== 'function') return () => undefined;
   return (...args) => {
@@ -129,7 +129,7 @@ function gitUit(cwd: string, ...args: string[]): string {
   return r.stdout.trim();
 }
 
-// Hoofdcheckout (geen gekoppelde worktree) met de beheerde bestanden gecommit en het installatiescript erin.
+// Main checkout (no linked worktree) with the managed files committed and the install script in it.
 function hoofdcheckout(): string {
   const main = tmp('cwh-main-');
   gitUit(main, 'init', '-q', '-b', 'main');
@@ -143,8 +143,8 @@ function hoofdcheckout(): string {
   return main;
 }
 
-// Nep-pnpm: legt de argumenten vast en weigert een onbekende optie zoals de echte pnpm. Alleen de opties van het script
-// plus de eigen vlag `config.confirm-modules-purge` zijn toegestaan.
+// Fake pnpm: records the arguments and refuses an unknown option like the real pnpm. Only the options of the script
+// plus the own flag `config.confirm-modules-purge` are allowed.
 const TOEGESTAAN = [
   'frozen-lockfile',
   'package-import-method',
@@ -178,7 +178,7 @@ function pnpmArgs(log: string): string[] | null {
   }
 }
 
-// De omgeving van de runner zonder CLAUDE_CODE_REMOTE (in een cloudsessie staat die wel): de test bepaalt hem zelf.
+// The environment of the runner without CLAUDE_CODE_REMOTE (in a cloud session it is set): the test sets it itself.
 function draaiScript(cwd: string, bin: string, cloud: boolean) {
   const basis = Object.fromEntries(
     Object.entries(process.env).filter(
@@ -300,7 +300,7 @@ describe('cloud-werkmap-herstel: worktreeInstallFeiten tijdens een lopende merge
   const MERGE_PKG = '{"name":"x","packageManager":"pnpm@11.0.0","dependencies":{"a":"1"}}\n';
   const MERGE_LOCK = "lockfileVersion: '9.0'\n# nieuwe lockfile uit main\n";
 
-  // Niet-gecommitte merge in `dir`: package.json en pnpm-lock.yaml staan op de versie van MERGE_HEAD.
+  // Uncommitted merge in `dir`: package.json and pnpm-lock.yaml are at the version of MERGE_HEAD.
   function startMerge(dir: string, basisBranch: string, wijzig: () => void): void {
     gitUit(dir, 'switch', '-q', '-c', 'zijtak');
     wijzig();

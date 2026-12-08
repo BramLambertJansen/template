@@ -7,9 +7,10 @@ import { adrOverzicht, nextAdr } from '../../scripts/kit/feiten-tekst.mjs';
 import { expectAbsent } from '../support/absence';
 import { commit, git, tempDir, opruimen, write } from '../hooks/follow-up-kit';
 
-// templateregime/AC-11 (ADR 0089 punt 1 en 6): `feiten adr` en `feiten specs` tonen twee lijsten met een kop per map, de map van
-// de app eerst; het volgende ADR-nummer telt per map (volledige lijst, verwijderde en door main gebruikte nummers blijven
-// gereserveerd, een nummer in de ene map reserveert niets in de andere). De reeks 0001-0099 / 0100+ bestaat niet meer.
+// templateregime/AC-11 (ADR 0089 points 1 and 6): `feiten adr` and `feiten specs` show two lists with a heading per
+// directory, the directory of the app first; the next ADR number counts per directory (full list, removed numbers and
+// numbers used by main stay reserved, a number in one directory reserves nothing in the other). The range 0001-0099 /
+// 0100+ no longer exists.
 afterEach(opruimen);
 const REPO = path.resolve('.');
 const script = path.resolve('scripts/kit/feiten.mjs');
@@ -19,7 +20,7 @@ const APP_SPECS = 'docs/specs/';
 const TEMPLATE_SPECS = 'docs/template/specs/';
 
 const adr = (nummer: string, status: string, titel = 'Demo'): string => `# ${nummer} — ${titel}\n\nStatus: ${status}\n`;
-// `acs`: de AC-nummers van de spec (namespace demo); het AC is gebouwd als een testbestand `demo/AC-n` noemt (ADR 0104).
+// `acs`: the AC numbers of the spec (namespace demo); the AC is built when a test file names `demo/AC-n` (ADR 0104).
 const spec = (status: string, acs: number[] = []): string =>
   `---\nstatus: ${status}\nnamespace: demo\n---\n\n# Demo\n\n## Hergebruik en UX\n\nKit.\n${
     acs.length === 0
@@ -28,7 +29,7 @@ const spec = (status: string, acs: number[] = []): string =>
   }`;
 const dekt = (...acs: number[]): string => acs.map((n) => `test('demo/AC-${String(n)}: iets', () => {});\n`).join('');
 
-/** Een repo met één commit, die ook `origin/main` is; de docs-mappen vullen de tests zelf. */
+/** A repo with one commit, which is also `origin/main`; the tests fill the docs directories themselves. */
 function leeg(): { root: string; base: string } {
   const root = tempDir('feiten-per-map-');
   git(root, ['init', '-q', '-b', 'main']);
@@ -52,7 +53,7 @@ function uitvoer(cwd: string, ...args: string[]): string {
   return result.stdout;
 }
 
-/** De regels `- ...` onder elke kop `docs/.../:`, in volgorde van de koppen. */
+/** The lines `- ...` under every heading `docs/.../:`, in the order of the headings. */
 function lijsten(tekst: string): Map<string, string[]> {
   const uit = new Map<string, string[]>();
   let huidige: string[] | undefined;
@@ -64,7 +65,7 @@ function lijsten(tekst: string): Map<string, string[]> {
   return uit;
 }
 
-/** Het vrije nummer per map uit de regel `volgende: 0003 (docs/adr/) · 0002 (docs/template/adr/)`. */
+/** The free number per directory from the line `volgende: 0003 (docs/adr/) · 0002 (docs/template/adr/)`. */
 function volgende(tekst: string): Record<string, string> {
   const regel = tekst.split('\n').find((r) => r.startsWith('volgende: ')) ?? '';
   return Object.fromEntries(
@@ -159,8 +160,9 @@ describe('templateregime/AC-11 feiten specs: twee lijsten met een kop per map, a
     expect(perMap.get(TEMPLATE_SPECS)).toStrictEqual(['- echt.md · goedgekeurd']);
   });
 
-  // ADR 0104: `gebouwd` volgt uit de AC-dekking (een testbestand noemt `demo/AC-n`), niet uit de statusregel; de telregel telt
-  // de afgeleide status. Een oude `status: gebouwd` zonder dekking leest als `goedgekeurd` en staat dus in de lijst.
+  // ADR 0104: `gebouwd` follows from the AC coverage (a test file names `demo/AC-n`), not from the status line; the
+  // count line counts the derived status. An old `status: gebouwd` without coverage reads as `goedgekeurd` and so is
+  // in the list.
   test('templateregime/AC-11 de telregel telt per map de specs met een andere afgeleide status dan voorstel, goedgekeurd en deels', () => {
     const { root } = leeg();
     write(root, 'test/demo.test.ts', dekt(1));
@@ -306,8 +308,9 @@ describe('templateregime/AC-11 het volgende ADR-nummer telt per map', () => {
   });
 });
 
-// Het archief is met de verhuizing weggehaald (spec templateregime AC-11), maar `docs/adr/archief/` telt zolang het bestaat nog
-// in `docs/adr/` (scripts/kit/adr-numbers.mjs); de oude archieftests (compacte-kennisbasis-rails/AC-3) in de nieuwe vorm.
+// The archive was removed with the move (spec templateregime AC-11), but `docs/adr/archief/` still counts in
+// `docs/adr/` as long as it exists (scripts/kit/adr-numbers.mjs); the old archive tests
+// (compacte-kennisbasis-rails/AC-3) in the new form.
 describe('templateregime/AC-11 een overgebleven docs/adr/archief/ telt mee voor docs/adr/ en niet voor de template', () => {
   test('templateregime/AC-11 het archief telt mee, ook als dat het hoogste nummer heeft', () => {
     const { root } = leeg();
@@ -341,16 +344,16 @@ describe('templateregime/AC-11 een overgebleven docs/adr/archief/ telt mee voor 
   });
 });
 
-// Het vrije nummer telt ook de ADR-bestandsnamen op de tip van elke `refs/remotes/origin/*` en in de ADR-mappen van elke werkmap uit
-// `git worktree list` (ook niet-gecommitte bestanden), zodat twee sessies of een open PR hetzelfde nummer niet kiezen. Lokaal, zonder
-// netwerk of `gh`; het nummer blijft per map (ADR 0089 punt 6).
+// The free number also counts the ADR file names at the tip of every `refs/remotes/origin/*` and in the ADR
+// directories of every worktree from `git worktree list` (uncommitted files too), so that two sessions or an open PR
+// do not choose the same number. Local, without network or `gh`; the number stays per directory (ADR 0089 point 6).
 describe('templateregime/AC-11 het volgende ADR-nummer telt remote branches en andere werkmappen mee', () => {
   const BEIDE = [
     [APP, TEMPLATE],
     [TEMPLATE, APP],
   ] as const;
 
-  /** Een repo met ADR 0010 in beide mappen op main, zodat "ongewijzigd" een echt nummer is (0011). */
+  /** A repo with ADR 0010 in both directories on main, so that "unchanged" is a real number (0011). */
   function metBasis(): string {
     const { root } = leeg();
     write(root, 'docs/adr/0010-basis.md', adr('0010', 'geaccepteerd'));
@@ -360,7 +363,7 @@ describe('templateregime/AC-11 het volgende ADR-nummer telt remote branches en a
     return root;
   }
 
-  /** Zet `refs/remotes/origin/<branch>` op een commit met de gegeven bestanden; main en de werkmap blijven ongemoeid. */
+  /** Sets `refs/remotes/origin/<branch>` on a commit with the given files; main and the worktree stay untouched. */
   function remoteBranch(root: string, branch: string, files: Record<string, string>): void {
     git(root, ['checkout', '-q', '--detach']);
     for (const [file, tekst] of Object.entries(files)) write(root, file, tekst);
@@ -368,7 +371,7 @@ describe('templateregime/AC-11 het volgende ADR-nummer telt remote branches en a
     git(root, ['checkout', '-q', 'main']);
   }
 
-  /** Een tweede werkmap naast `root` (`git worktree add`, losgekoppelde HEAD op de huidige commit). */
+  /** A second worktree next to `root` (`git worktree add`, detached HEAD on the current commit). */
   function extraWerkmap(root: string): string {
     const dir = path.join(tempDir('feiten-werkmap-'), 'tweede');
     git(root, ['worktree', 'add', '-q', '--detach', dir]);

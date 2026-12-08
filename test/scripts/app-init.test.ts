@@ -5,25 +5,25 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { APP_STUB, AppInitError, planAppInit } from '../../scripts/kit/app-init.mjs';
 import { codeownersTekst } from '../../scripts/kit/codeowners.mjs';
 
-// pnpm app:init (roadmap stuk 6): vaste template-invoer, ook nadat de checkout zelf al een app geworden is.
+// pnpm app:init (roadmap part 6): fixed template input, also after the checkout itself has already become an app.
 const ROOT = path.join(import.meta.dirname, '../..');
 const FILES: Readonly<Record<string, string>> = {
   'package.json': '{\n  "name": "app-template",\n  "type": "module"\n}\n',
   'README.md':
     '# App-template\n\nFundering voor apps.\n\n## Nieuwe app starten\n\nSetup.\n\n## Lokaal draaien\n\nStart.\n',
   'CHANGELOG.md': '# Changelog\n\n## [Unreleased]\n\n- Template.\n\n## [0.1.0]\n\n- Basis.\n',
-  // GEWIJZIGD (spec app-agentregels, R-TEST-02): de template levert `docs/app.md` als stub en `app:init` herschrijft hem.
+  // CHANGED (spec app-agentregels, R-TEST-02): the template delivers `docs/app.md` as a stub and `app:init` rewrites it.
   'docs/app.md': APP_STUB,
   'src/shared/app.ts': "export const APP_NAME = 'App-template';\n",
   'src/web/index.html': '<!doctype html><html lang="nl"><head><title>App-template</title></head></html>\n',
   '.github/CODEOWNERS': '/AGENTS.md                @bramlambertjansen\n',
 };
-// GEWIJZIGD (spec template-repo, AC-9): `app:init` leest `template.repository` uit gates.json en stopt zonder; elke fixture heeft
-// hem, op een eigen regel die niet grenst aan de onderhoud-regel.
+// CHANGED (spec template-repo, AC-9): `app:init` reads `template.repository` from gates.json and stops without it; every
+// fixture has it, on a line of its own that does not border the onderhoud line.
 const TEMPLATE_REGEL = '"template": { "repository": "BramLambertJansen/template" }';
 const ALLEEN_TEMPLATE = `{\n  ${TEMPLATE_REGEL}\n}\n`;
 const TEMPLATE_GATES = `{\n  "onderhoud": { "repository": "BramLambertJansen/template" },\n  "altijdVragen": [],\n  ${TEMPLATE_REGEL}\n}\n`;
-// Nieuw (templateregime, ADR 0089 punt 3): gates.json met padtabel en `goedkeurders`, de invoer van `--owner`.
+// New (templateregime, ADR 0089 point 3): gates.json with path table and `goedkeurders`, the input of `--owner`.
 const GATES_MET_PADEN = `{\n  "paden": {\n    "AGENTS.md": { "besluit": "eigenaar" },\n    "src/**": { "besluit": "agent" }\n  },\n  ${TEMPLATE_REGEL},\n  "goedkeurders": ["bramlambertjansen"]\n}\n`;
 const dirs: string[] = [];
 
@@ -31,7 +31,7 @@ function copyMetPaden(gates = GATES_MET_PADEN): string {
   return copy(gates);
 }
 
-// `gates` is de tekst van .claude/gates.json van de kopie; `null` laat het bestand weg.
+// `gates` is the text of .claude/gates.json of the copy; `null` leaves the file out.
 function copy(gates: string | null = ALLEEN_TEMPLATE): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'app-init-'));
   dirs.push(dir);
@@ -55,12 +55,12 @@ const options = { slug: 'urenregistratie', name: 'Urenregistratie', sha: 'abc123
 test('de initialisatietests blijven slagen in een hernoemde app', () => {
   const dir = copy();
   for (const change of planAppInit(dir, options)) writeFileSync(path.join(dir, change.pad), change.inhoud);
-  // GEWIJZIGD (templateregime, ADR 0089 punt 3): app-init importeert codeowners.mjs en padtabel.mjs; die gaan mee in de kopie.
+  // CHANGED (templateregime, ADR 0089 point 3): app-init imports codeowners.mjs and padtabel.mjs; they go along in the copy.
   const bestanden = [
     'scripts/kit/app-init.mjs',
     'scripts/kit/codeowners.mjs',
     'rails/hooks/lib/padtabel.mjs',
-    // GEWIJZIGD (english-conversion-expand/AC-26): app-init imports bilingual.mjs, which reads the README headings in English too.
+    // CHANGED (english-conversion-expand/AC-26): app-init imports bilingual.mjs, which reads the README headings in English too.
     'rails/hooks/lib/bilingual.mjs',
     'src/core/shared/template-version.ts',
     'test/scripts/app-init.test.ts',
@@ -139,8 +139,8 @@ describe('planAppInit', () => {
     expect(() => planAppInit(dir, options)).toThrow(/onderhoud-regel/);
   });
 
-  // GEWIJZIGD (templateregime, ADR 0089 punt 3): de handle komt in `goedkeurders` in gates.json en CODEOWNERS wordt uit de
-  // padtabel gegenereerd; vroeger een tekstvervanging in een CODEOWNERS-fixture zonder gates.json.
+  // CHANGED (templateregime, ADR 0089 point 3): the handle goes into `goedkeurders` in gates.json and CODEOWNERS is
+  // generated from the path table; formerly a text replacement in a CODEOWNERS fixture without gates.json.
   test('--owner mag ook een team zijn', () => {
     const plan = planAppInit(copyMetPaden(), { ...options, owner: 'acme/beheer' });
     const gates = changed(plan, '.claude/gates.json');
@@ -154,16 +154,17 @@ describe('planAppInit', () => {
     expect(() => planAppInit(dir, options)).toThrow(/README\.md: begint niet met/);
   });
 
-  // GEWIJZIGD (templateregime, ADR 0089 punt 3): CODEOWNERS is geen invoer meer; "fout in plaats van stil niets" geldt nu voor
-  // een gates.json zonder `goedkeurders` (de melding CODEOWNERS: @bramlambertjansen niet gevonden bestaat niet meer).
+  // CHANGED (templateregime, ADR 0089 point 3): CODEOWNERS is no longer an input; "fout in plaats van stil niets" now
+  // applies to a gates.json without `goedkeurders` (the message CODEOWNERS: @bramlambertjansen niet gevonden no longer
+  // exists).
   test('--owner zonder goedkeurders in gates.json: fout in plaats van stil niets', () => {
     const dir = copyMetPaden(GATES_MET_PADEN.replace('"goedkeurders"', '"beslissers"'));
     expect(() => planAppInit(dir, { ...options, owner: 'acme' })).toThrow(/goedkeurders niet gevonden/);
   });
 
-  // Nieuw (templateregime, ADR 0089 punt 3): de twee andere weigeringen van --owner.
-  // GEWIJZIGD (spec template-repo, AC-9): zonder gates.json stopt app:init nu al bij het lezen van `template.repository`; de
-  // melding noemt nog steeds dat het bestand ontbreekt.
+  // New (templateregime, ADR 0089 point 3): the two other refusals of --owner.
+  // CHANGED (spec template-repo, AC-9): without gates.json app:init now already stops when reading `template.repository`;
+  // the message still names that the file is missing.
   test('--owner zonder .claude/gates.json: fout, geen CODEOWNERS uit niets', () => {
     expect(() => planAppInit(copy(null), { ...options, owner: 'acme' })).toThrow(/gates\.json ontbreekt/);
   });
@@ -173,8 +174,9 @@ describe('planAppInit', () => {
     expect(() => planAppInit(copyMetPaden(oud), { ...options, owner: 'acme' })).toThrow(/niet af te leiden/);
   });
 
-  // GEWIJZIGD (templateregime, ADR 0089 punt 3): vroeger werd de handle in de bestaande CODEOWNERS-regel vervangen; nu staat
-  // de handle in `goedkeurders` en is CODEOWNERS de afleiding (`* @<handle>` en elk pad met besluit anders dan agent).
+  // CHANGED (templateregime, ADR 0089 point 3): formerly the handle was replaced in the existing CODEOWNERS line; now the
+  // handle is in `goedkeurders` and CODEOWNERS is the derivation (`* @<handle>` and every path with a decision other than
+  // agent).
   test('--owner genereert CODEOWNERS uit de padtabel voor die handle', () => {
     const plan = planAppInit(copyMetPaden(), { ...options, owner: 'acme-team' });
     const codeowners = changed(plan, '.github/CODEOWNERS');

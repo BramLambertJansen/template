@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
 
-// Spec release-versie (docs/template/specs/release-versie.md), ontwerp "Build-SHA": de Dockerfile krijgt in de
-// runtime-stage, na de COPY-stappen, `ARG BUILD_SHA` en zet hem als ENV. Dat de echte image de waarde toont, bewijst
-// alleen CI of de eigenaar (AC-9, vervolg-PR); deze test bewaakt de plaats in het bestand.
+// Spec release-versie (docs/template/specs/release-versie.md), design "Build-SHA": the Dockerfile gets, in the
+// runtime stage, after the COPY steps, `ARG BUILD_SHA` and sets it as ENV. That the real image shows the value is
+// proven only by CI or the owner (AC-9, follow-up PR); this test guards the place in the file.
 const lines = readFileSync(path.join(import.meta.dirname, '../../Dockerfile'), 'utf8').split('\n');
 const indexOf = (line: string) => lines.indexOf(line);
 const lastIndex = (prefix: string) => lines.findLastIndex((line) => line.startsWith(prefix));

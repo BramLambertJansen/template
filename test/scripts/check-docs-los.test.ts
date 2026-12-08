@@ -4,7 +4,7 @@ import { expect, test } from 'vitest';
 
 const root = path.join(import.meta.dirname, '../..');
 
-// Leerpunt #693: los gedraaid gaf check-docs geen uitvoer en exit 0, terwijl alleen de ratchet met de baseline vergelijkt.
+// Lesson #693: run on its own, check-docs gave no output and exit 0, while only the ratchet compares with the baseline.
 test('check-docs los gedraaid geeft geen groen maar verwijst naar pnpm ratchet', () => {
   const result = spawnSync(process.execPath, ['scripts/kit/check-docs.mjs'], { cwd: root, encoding: 'utf8' });
   expect(result.status).toBe(1);

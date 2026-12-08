@@ -4,12 +4,12 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 
-// templateregime/AC-2 (docs/specs/templateregime.md, ADR 0089 punt 2): scripts/github-ruleset.sh eist review van een code-eigenaar
-// met nul vereiste goedkeuringen, trekt een goedkeuring in bij een nieuwe push, eist geen bijgewerkte branch en eist precies
-// `requiredChecks`. Zonder `--bypass-beheerder` is `bypass_actors` leeg; met de optie staat er precies één actor: de
-// beheerdersrol (RepositoryRole 5, bypass_mode pull_request), nooit een App (Integration).
-// Zelfde vorm als test/scripts/github-ruleset.test.ts: `gh` is een stub die de payload van `--input -` bewaart; er gaat niets
-// naar GitHub.
+// templateregime/AC-2 (docs/specs/templateregime.md, ADR 0089 point 2): scripts/github-ruleset.sh demands review by a
+// code owner with zero required approvals, dismisses an approval on a new push, demands no up-to-date branch and
+// demands exactly `requiredChecks`. Without `--bypass-beheerder` `bypass_actors` is empty; with the option there is
+// exactly one actor: the admin role (RepositoryRole 5, bypass_mode pull_request), never an App (Integration).
+// Same shape as test/scripts/github-ruleset.test.ts: `gh` is a stub that keeps the payload of `--input -`; nothing goes
+// to GitHub.
 const ROOT = path.join(import.meta.dirname, '../..');
 const SCRIPT = path.join(ROOT, 'scripts/github-ruleset.sh');
 const GITHUB_ACTIONS = 15368;
@@ -17,9 +17,9 @@ const dirs: string[] = [];
 
 type Uitvoer = { status: number | null; stdout: string; stderr: string; aanroepen: string[]; payload: unknown };
 
-// GEWIJZIGD (templateregime/AC-3, ADR 0089 punt 3): de stub kent ook `gh api repos/<repo>/codeowners/errors`, het endpoint dat
-// het script na het zetten van de ruleset opvraagt. CODEOWNERS_MODE: leeg (`{"errors":[]}`), fouten (een Unknown owner),
-// mislukt (de aanroep faalt met exit 1) of rommel (uitvoer die geen JSON is).
+// CHANGED (templateregime/AC-3, ADR 0089 point 3): the stub also knows `gh api repos/<repo>/codeowners/errors`, the
+// endpoint the script requests after setting the ruleset. CODEOWNERS_MODE: empty (`{"errors":[]}`), fouten (an Unknown
+// owner), mislukt (the call fails with exit 1) or rommel (output that is not JSON).
 const GH = `
 echo "gh $*" >> "$STUB_DIR/log"
 if [[ " $* " == *"/codeowners/errors"* ]]; then
@@ -37,8 +37,9 @@ if [[ "$GH_MODE" == bestaat ]]; then echo 42; fi
 
 type Opties = { codeowners?: string; register?: string | null };
 
-// `register`: de inhoud van een tijdelijke .claude/decisions.json (null: het bestand ontbreekt). Het script leest die relatief aan zichzelf
-// (`$(dirname "${BASH_SOURCE[0]}")/../.claude/decisions.json`), dus draait het dan als kopie in <dir>/scripts/.
+// `register`: the content of a temporary .claude/decisions.json (null: the file is missing). The script reads it
+// relative to itself (`$(dirname "${BASH_SOURCE[0]}")/../.claude/decisions.json`), so it then runs as a copy in
+// <dir>/scripts/.
 function run(args: string[], mode = '', opties: Opties = {}): Uitvoer {
   const dir = mkdtempSync(path.join(tmpdir(), 'github-ruleset-regime-'));
   dirs.push(dir);
@@ -108,9 +109,9 @@ function requiredChecks(): string[] {
   return Array.isArray(lijst) ? lijst.map(String) : [];
 }
 
-// GEWIJZIGD (agent-samenvoegen AC-5, ADR 0093; eigenaarakkoord via die spec, R-TEST-02): `require_code_owner_review` is `false`,
-// `bypass_actors` is altijd leeg, de optie `--bypass-beheerder` bestaat niet meer en de controle op fouten in CODEOWNERS na het
-// zetten van de ruleset vervalt. De overige regels van de payload blijven gelijk.
+// CHANGED (agent-samenvoegen AC-5, ADR 0093; owner approval via that spec, R-TEST-02): `require_code_owner_review` is
+// `false`, `bypass_actors` is always empty, the option `--bypass-beheerder` no longer exists and the check for errors
+// in CODEOWNERS after setting the ruleset is dropped. The other rules of the payload stay the same.
 describe('templateregime/AC-2 de reviewregels van de ruleset', () => {
   test('agent-samenvoegen/AC-5 templateregime/AC-2 de ruleset eist geen review van een code-eigenaar: require_code_owner_review false, nul goedkeuringen, geen bijgewerkte branch, lege bypass_actors', () => {
     const { status, payload } = run(['eigenaar/app']);
@@ -134,7 +135,7 @@ describe('templateregime/AC-2 de reviewregels van de ruleset', () => {
     const { status, payload } = run(['eigenaar/app']);
 
     expect(status).toBe(0);
-    // GEWIJZIGD (templateregime AC-7, ADR 0089 punt 5): `document-status` is geen verplichte check meer.
+    // CHANGED (templateregime AC-7, ADR 0089 point 5): `document-status` is no longer a mandatory check.
     expect(requiredChecks()).toEqual(
       expect.arrayContaining(['check-core', 'leerpunt-bewijs', 'codeql (javascript-typescript)']),
     );
@@ -144,13 +145,13 @@ describe('templateregime/AC-2 de reviewregels van de ruleset', () => {
         .toSorted((a, b) => a.localeCompare(b))
         .map((context) => ({ context, integration_id: GITHUB_ACTIONS })),
     );
-    // Samen met de reviewregel, zodat deze test pas groen is als de hele pull_request-regel klopt.
+    // Together with the review rule, so that this test is only green when the whole pull_request rule is correct.
     expect(veld(regelParameters(payload, 'pull_request'), 'require_code_owner_review')).toBe(false);
   });
 });
 
-// GEWIJZIGD (agent-samenvoegen AC-5, ADR 0093): de optie `--bypass-beheerder` bestaat niet meer; de vier gevallen over de bypass
-// van de beheerder zijn omgezet naar wat er nu geldt: exit 2 met de gebruiksregel, en altijd een lege `bypass_actors`.
+// CHANGED (agent-samenvoegen AC-5, ADR 0093): the option `--bypass-beheerder` no longer exists; the four cases about
+// the admin bypass are converted to what holds now: exit 2 with the usage line, and always an empty `bypass_actors`.
 describe('templateregime/AC-2 de bypass van de beheerder', () => {
   const GEBRUIK = 'Gebruik: scripts/github-ruleset.sh <owner>/<repo> [--zonder-codeql]';
 
@@ -203,8 +204,8 @@ describe('templateregime/AC-2 de bypass van de beheerder', () => {
   });
 });
 
-// Nieuw (templateregime/AC-2, ADR 0089 punt 2): de stoppaden van het lezen van `requiredChecks`. Het script leest
-// .claude/decisions.json en stopt, zonder iets naar GitHub te schrijven, als de lijst niet te lezen of niet bruikbaar is.
+// New (templateregime/AC-2, ADR 0089 point 2): the stop paths of reading `requiredChecks`. The script reads
+// .claude/decisions.json and stops, without writing anything to GitHub, if the list cannot be read or is not usable.
 describe('templateregime/AC-2 het script stopt bij een onbruikbare requiredChecks', () => {
   const schrijft = (aanroepen: string[]) => aanroepen.filter((aanroep) => /-X (POST|PUT)/.test(aanroep));
 
@@ -219,8 +220,8 @@ describe('templateregime/AC-2 het script stopt bij een onbruikbare requiredCheck
       /onverwachte checknaam/,
     ],
     ['een checknaam met een regeleinde', JSON.stringify({ requiredChecks: ['gate\nfast'] }), /onverwachte checknaam/],
-    // Een letterlijk regeleinde in de bestandstekst (geen JSON-escape): `tr` maakt er een spatie van, die in een checknaam
-    // niet mag.
+    // A literal line ending in the file text (no JSON escape): `tr` turns it into a space, which is not allowed in a
+    // check name.
     ['een checknaam met een letterlijk regeleinde', '{ "requiredChecks": ["gate\nfast"] }', /onverwachte checknaam/],
   ];
 
@@ -233,9 +234,9 @@ describe('templateregime/AC-2 het script stopt bij een onbruikbare requiredCheck
   });
 });
 
-// GEWIJZIGD (agent-samenvoegen AC-5, ADR 0093; eigenaarakkoord via die spec, R-TEST-02): de controle op fouten in CODEOWNERS na
-// het zetten van de ruleset (templateregime AC-3, ADR 0089 punt 3) vervalt. De stub antwoordt nog met fouten, een mislukte
-// aanroep of rommel: het script vraagt `codeowners/errors` niet meer op en eindigt dan ook niet rood.
+// CHANGED (agent-samenvoegen AC-5, ADR 0093; owner approval via that spec, R-TEST-02): the check for errors in
+// CODEOWNERS after setting the ruleset (templateregime AC-3, ADR 0089 point 3) is dropped. The stub still answers with
+// errors, a failed call or garbage: the script no longer requests `codeowners/errors` and so does not end red either.
 describe('templateregime/AC-3 het script controleert CODEOWNERS niet meer bij GitHub', () => {
   const codeownersAanroepen = (aanroepen: string[]) =>
     aanroepen.filter((aanroep) => aanroep.includes('/codeowners/errors'));

@@ -5,9 +5,9 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { ROOT, ruimOp, tijdelijk } from './nieuwe-app-kit.ts';
 
-// Tests voor het resultaatbestand van scripts/bootstrap.sh (spec nieuwe-app-script, AC-17), geschreven vóór de bouw. Nep-`mise`,
-// -`pnpm` en doctor in een fixture-kopie (geen git-repo, dus `head` is null). `node` en `jq` staan als markerende stubs op PATH:
-// bij een falende `mise install` is er geen Node, dus het bestand moet met printf in shell geschreven worden.
+// Tests for the result file of scripts/bootstrap.sh (spec nieuwe-app-script, AC-17), written before the build. Fake `mise`,
+// `pnpm` and doctor in a fixture copy (no git repo, so `head` is null). `node` and `jq` are marking stubs on PATH: with a
+// failing `mise install` there is no Node, so the file must be written with printf in shell.
 afterEach(ruimOp);
 
 const STAPPEN = ['mise-trust', 'mise-install', 'pnpm-install', 'lefthook', 'doctor-machine'];
@@ -35,7 +35,7 @@ function script(map: string, naam: string, body: string): void {
 }
 
 interface Opties {
-  /** De mise-opdracht die met 1 eindigt, bijvoorbeeld `install`; leeg: alles slaagt. */
+  /** The mise command that exits with 1, for example `install`; empty: everything succeeds. */
   miseFaalt?: string;
   doctorFaalt?: boolean;
 }
@@ -61,7 +61,7 @@ exit 0`,
   script(root, 'bin/pnpm', 'printf "pnpm %s\\n" "$*" >> "$STUB_LOG"');
   for (const naam of ['node', 'jq']) script(root, `bin/${naam}`, `printf '${naam}\\n' >> "$STUB_LOG"; exit 99`);
   writeFileSync(path.join(root, 'log'), '');
-  // Een oude machinecontrole die bij de start van bootstrap weg moet.
+  // An old machine check that must go at the start of bootstrap.
   writeFileSync(
     path.join(root, '.template/doctor-machine.json'),
     JSON.stringify({
