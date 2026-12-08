@@ -91,7 +91,7 @@ Decided by the owner (2026-12-02; the rulebook terms from `regelboek` on: 2026-1
 | anker, plaatshouder, overdracht | anchor, placeholder, handover |
 | partnerstap, beheerrol, bewaarcatalogus | partner step, admin role, retention catalogue |
 | trede (of the lesson ladder, in prose) | step |
-| werkmap (the current directory after a `cd`, not a git worktree) | working directory |
+| werkmap (the current directory after a change of directory, not a git worktree) | working directory |
 | uitvoerder (of a shadow check) | executor (not "runner": that is the runner of runner checks) |
 
 ## Proposed terms
