@@ -4,16 +4,17 @@ import { describe, expect, test } from 'vitest';
 import { samengevoegd } from '../../rails/hooks/lib/padtabel.mjs';
 import * as prMerge from '../../scripts/kit/pr-merge.mjs';
 
-// spec agent-samenvoegen (docs/template/specs/agent-samenvoegen.md, ADR 0093), tests vóór de bouw: het mergescript beslist weer
-// op de padtabel. AC-1 en AC-2 toetsen de pure functie `beschermdPad(pad, tabel, repo)` (`tabel` = de samengevoegde ruwe
-// gates-inhoud, `repo` = `owner/naam`; geeft `true` of `false`); AC-3 en AC-4 toetsen `beoordeelMerge` met een nep-API per
-// endpoint, zoals test/scripts/pr-merge.test.ts. AC-5 staat in test/scripts/github-ruleset-templateregime.test.ts.
-// AC-7 is vervallen (procesbewijs, ADR 0100).
+// spec agent-samenvoegen (docs/template/specs/agent-samenvoegen.md, ADR 0093), tests before the build: the merge
+// script decides on the path table again. AC-1 and AC-2 test the pure function `beschermdPad(pad, tabel, repo)`
+// (`tabel` = the combined raw gates content, `repo` = `owner/naam`; gives `true` or `false`); AC-3 and AC-4 test
+// `beoordeelMerge` with a fake API per endpoint, like test/scripts/pr-merge.test.ts. AC-5 is in
+// test/scripts/github-ruleset-templateregime.test.ts. AC-7 is withdrawn (process evidence, ADR 0100).
 //
-// Afspraken die de bouw volgt (ze volgen uit de spec, maar de spec noemt geen exacte vorm):
-// - een 404 van GitHub is in de nep-API een Error met "HTTP 404" in de melding (zo meldt `gh api` het); elke andere fout op
-//   `gates.app.json` is niet te lezen, dus een reden;
-// - `beschermdPad` gooit bij een padtabel die niet te lezen is (oude vorm zonder `paden`); `beoordeelMerge` vangt dat op.
+// Conventions the build follows (they follow from the spec, but the spec names no exact form):
+// - a 404 from GitHub is, in the fake API, an Error with "HTTP 404" in the message (that is how `gh api` reports it);
+//   any other error on `gates.app.json` means it cannot be read, so a reason;
+// - `beschermdPad` throws on a path table that cannot be read (old form without `paden`); `beoordeelMerge` catches
+//   that.
 const ROOT = path.join(import.meta.dirname, '../..');
 const REPO = 'BramLambertJansen/template';
 const APP = 'eigenaar/app';
@@ -30,10 +31,11 @@ function alsObject(ruw: unknown): Record<string, unknown> {
 }
 
 const ECHT: unknown = JSON.parse(readFileSync(path.join(ROOT, '.claude/gates.json'), 'utf8'));
-// De padtabel van de template: de echte gates.json met `onderhoud.repository` gelijk aan REPO. Expliciet gezet, want
-// `pnpm app:init` haalt `onderhoud` weg: in een app (en in check:new-resource, dat app:init draait) ontbreekt het in het bestand.
+// The path table of the template: the real gates.json with `onderhoud.repository` equal to REPO. Set explicitly,
+// because `pnpm app:init` removes `onderhoud`: in an app (and in check:new-resource, which runs app:init) the file
+// lacks it.
 const TEMPLATE_TABEL = { ...alsObject(ECHT), merge: 'niet-kritiek', onderhoud: { repository: REPO } };
-// Dezelfde tabel zonder `onderhoud`: zo ziet de padtabel van een app eruit.
+// The same table without `onderhoud`: this is what the path table of an app looks like.
 const APP_TABEL = Object.fromEntries(Object.entries(TEMPLATE_TABEL).filter(([sleutel]) => sleutel !== 'onderhoud'));
 
 function beschermdPad(pad: string, tabel: unknown, repo: string): unknown {
@@ -42,7 +44,7 @@ function beschermdPad(pad: string, tabel: unknown, repo: string): unknown {
   return typeof functie === 'function' ? Reflect.apply(functie, undefined, [pad, tabel, repo]) : undefined;
 }
 
-// De paden die niet precies `false` krijgen (dus ook bij een ontbrekende of onjuiste uitkomst): een lege lijst is goed.
+// The paths that do not get exactly `false` (so also on a missing or wrong outcome): an empty list is correct.
 function nietVrij(paden: string[], tabel: unknown, repo: string): string[] {
   return paden.filter((pad) => beschermdPad(pad, tabel, repo) !== false);
 }
@@ -128,8 +130,8 @@ describe('agent-samenvoegen/AC-2 padtoets, app', () => {
   });
 });
 
-// De nep-API per endpoint, zoals test/scripts/pr-merge.test.ts. Een waarde die een Error is, wordt gegooid; `Paginas` levert
-// een lijst per pagina van 100 uit.
+// The fake API per endpoint, like test/scripts/pr-merge.test.ts. A value that is an Error is thrown; `Paginas`
+// delivers a list per page of 100.
 class Paginas {
   readonly items: unknown[];
 
@@ -333,7 +335,7 @@ describe('agent-samenvoegen/AC-3 onleesbaar: de eigenaar voegt samen', () => {
     const wereld = templateWereld();
     zetBestanden(REPO, 'kapot')(wereld);
     expect(beoordeel(wereld, REPO, gelezen)).toEqual([ONLEESBAAR]);
-    // Alleen lezen: elk endpoint is een GET zonder schrijfvoorvoegsel.
+    // Read only: every endpoint is a GET without a write prefix.
     expect(gelezen.filter((endpoint) => /merge|-X/.test(endpoint))).toEqual([]);
   });
 });
@@ -461,12 +463,12 @@ describe('agent-samenvoegen/AC-4 de grenscontrole van templateregime AC-14 besta
       'current_user_can_bypass',
       'require_code_owner_review',
     ];
-    // Het patroon herkent elke vorm, en raakt de endpoints die blijven niet.
+    // The pattern recognises every form, and does not hit the endpoints that remain.
     expect(vormen.filter((vorm) => [...vorm.matchAll(patroon)].length === 0)).toEqual([]);
     expect(['repos/x/commits/y/check-runs', 'repos/x/branches/main'].flatMap((s) => [...s.matchAll(patroon)])).toEqual(
       [],
     );
-    // Een assertie op de treffers, zodat het geval op een assertie faalt zolang de grenscontrole in het script staat.
+    // An assertion on the hits, so the case fails on an assertion as long as the limit check is in the script.
     expect([...bron.matchAll(patroon)].map((treffer) => treffer[0])).toEqual([]);
   });
 });
@@ -486,7 +488,7 @@ describe('agent-samenvoegen/AC-6 vervallen onderdelen', () => {
 
   describe('templateregime: AC-1, AC-6, AC-7 (inhoudstoets) en AC-14 zijn gemarkeerd als vervallen door ADR 0093', () => {
     const spec = readFileSync(path.join(ROOT, 'docs/template/specs/templateregime.md'), 'utf8');
-    // Het blok van één AC: van zijn kop tot de kop van de volgende AC.
+    // The block of one AC: from its heading to the heading of the next AC.
     function blok(nummer: number): string {
       const begin = spec.indexOf(`- **templateregime/AC-${String(nummer)}**`);
       const volgende = spec.indexOf('- **templateregime/AC-', begin + 1);

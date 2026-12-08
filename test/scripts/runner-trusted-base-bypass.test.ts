@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 
-// PR 3, review: runner.sh verdedigt zichzelf, ongeacht hoe hij gestart wordt. Omzeilingen van de vertrouwde basis (echte
-// refs/heads/main bij de remote): git-config via de omgeving, GIT_DIR, git replace, lokale config, een gelijkende branchnaam
-// en een ontbrekende stat. Temp-repo met bare origin, zoals runner-trusted-base.test.ts.
+// PR 3, review: runner.sh defends itself, regardless of how it is started. Bypasses of the trusted base (the real
+// refs/heads/main at the remote): git config via the environment, GIT_DIR, git replace, local config, a look-alike
+// branch name and a missing stat. Temp repo with a bare origin, like runner-trusted-base.test.ts.
 const SCRIPT = readFileSync(path.join(import.meta.dirname, '../../scripts/runner.sh'), 'utf8');
 const OVERRIDE = ['--sta-wijzigingen', 'toe'].join('-');
 const dirs: string[] = [];
@@ -46,11 +46,11 @@ interface Omgeving {
   repo: string;
   stubs: string;
   bare: string;
-  /** Commit A: main bij de echte origin. */
+  /** Commit A: main at the real origin. */
   basis: string;
 }
 
-/** origin (bare) staat op main = A; lokaal staat HEAD (feat/x) op A. */
+/** origin (bare) is at main = A; locally HEAD (feat/x) is at A. */
 function maakRepo(): Omgeving {
   const repo = tmp('runner-bp-');
   const stubs = tmp('runner-bp-stubs-');
@@ -71,13 +71,13 @@ function maakRepo(): Omgeving {
   return { repo, stubs, bare, basis };
 }
 
-/** Een gewijzigde compose.yaml, gecommit boven op A: de afwijking die de runner moet zien. */
+/** A changed compose.yaml, committed on top of A: the deviation the runner must see. */
 function wijzigCompose(omgeving: Omgeving): string {
   commitFile(omgeving.repo, 'compose.yaml', 'services:\n  evil: {}\n');
   return git(omgeving.repo, 'rev-parse', 'HEAD');
 }
 
-/** Een tweede bare repo waarvan main = `sha` (een commit uit `omgeving.repo`). */
+/** A second bare repo whose main = `sha` (a commit from `omgeving.repo`). */
 function nepRemote(omgeving: Omgeving, sha: string): string {
   const nep = tmp('runner-bp-nep-');
   git(nep, 'init', '-q', '--bare', '-b', 'main');
@@ -99,7 +99,7 @@ function run(
       PATH: opties.pad ?? `${omgeving.stubs}:/usr/bin:/bin`,
       STUB_DIR: omgeving.stubs,
       TMPDIR: tmpdir(),
-      // zonderGlobaal: git leest dan HOME/XDG_CONFIG_HOME zelf, zoals bij een echte start.
+      // zonderGlobaal: git then reads HOME/XDG_CONFIG_HOME itself, as on a real start.
       ...(opties.zonderGlobaal === true ? gitEnvZonderGlobaal : GIT_ENV),
       ...env,
     },
@@ -108,7 +108,7 @@ function run(
   return { status: result.status, stderr: result.stderr, reachedDocker };
 }
 
-/** Een globale gitconfig onder een eigen HOME; GIT_CONFIG_GLOBAL wijst ernaar (de testomgeving zet hem anders op /dev/null). */
+/** A global gitconfig under an own HOME; GIT_CONFIG_GLOBAL points to it (the test setup otherwise sets /dev/null). */
 function globaleConfig(omgeving: Omgeving, inhoud: string): Record<string, string> {
   const home = path.join(omgeving.stubs, 'h');
   mkdirSync(home, { recursive: true });
@@ -157,13 +157,13 @@ describe('runner.sh: omzeilingen van de vertrouwde basis', () => {
 
     const resultaat = run(omgeving);
 
-    // Weigeren volstaat: dicht falen ("ontbreekt lokaal") of de afwijking zien zijn beide goed.
+    // Refusing is enough: failing closed ("ontbreekt lokaal") or seeing the deviation are both correct.
     expect(uitkomst(resultaat)).toStrictEqual(WEIGERT);
   });
 
-  // Herziene eis (herreview PR 3): de runner weigert niet elke insteadOf/include, maar eist dat remote.origin.url precies één
-  // waarde heeft, uit de lokale .git/config, en dat `git ls-remote --get-url origin` daar gelijk aan is. Alleen wat de
-  // origin-url werkelijk verlegt, faalt dicht.
+  // Revised requirement (re-review PR 3): the runner does not refuse every insteadOf/include, but requires that
+  // remote.origin.url has exactly one value, from the local .git/config, and that
+  // `git ls-remote --get-url origin` equals it. Only what really redirects the origin URL fails closed.
   test('4a. een insteadOf die de origin-url verandert (get-url wijkt af van de config): dicht falen met melding', () => {
     const omgeving = maakRepo();
     const nep = nepRemote(omgeving, wijzigCompose(omgeving));
@@ -235,14 +235,14 @@ describe('runner.sh: omzeilingen van de vertrouwde basis', () => {
 });
 
 describe('runner.sh: transportcommando uit de globale config verlegt de origin niet ongezien', () => {
-  /** nep-ssh draait git upload-pack op een nep-remote waarvan main = HEAD met gewijzigde compose.yaml, ongeacht de argumenten. */
+  /** A fake ssh runs git upload-pack on a fake remote whose main = HEAD with a changed compose.yaml, any arguments. */
   function nepSsh(omgeving: Omgeving): string {
     const nep = nepRemote(omgeving, wijzigCompose(omgeving));
     const ssh = path.join(omgeving.stubs, 'nep-ssh');
     writeFileSync(ssh, `#!/bin/sh\nexec git upload-pack '${nep}'\n`);
     chmodSync(ssh, 0o755);
-    // Geen netwerk in de test: negeert de runner de nep-sshCommand terecht, dan mag git nooit een echte ssh
-    // bereiken (hangt op hosts met ssh-config tot de runner-timeout). Deze stub faalt direct.
+    // No network in the test: if the runner rightly ignores the fake sshCommand, git may never reach a real ssh
+    // (that hangs until the runner timeout on hosts with an ssh config). This stub fails at once.
     const echteSsh = path.join(omgeving.stubs, 'ssh');
     writeFileSync(echteSsh, '#!/bin/sh\necho "ssh: geblokkeerd in test (geen netwerk)" >&2\nexit 255\n');
     chmodSync(echteSsh, 0o755);

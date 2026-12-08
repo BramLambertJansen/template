@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { mainRedenen } from '../../scripts/kit/pr-merge.mjs';
 
-// `pnpm pr:merge` onderscheidt een lopende CI op main van een rode main. opleveren stopt na een rode main met zelf mergen
-// (ADR 0069 punt 5); een lopende run is geen rode main en vraagt alleen wachten (review 2026-12-01, pr-merge-main-pending).
+// `pnpm pr:merge` tells a running CI on main apart from a red main. ship stops merging by itself after a red main
+// (ADR 0069 point 5); a running run is not a red main and only asks for waiting (review 2026-12-01,
+// pr-merge-main-pending).
 const MAIN = 'b'.repeat(40);
 const VEREIST = { names: ['gate:fast', 'check-core'], sha: MAIN };
 

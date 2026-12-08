@@ -14,22 +14,25 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence';
 import { draaiNode, git, maakBron, MODULE, nieuweWerkmap, overgebleven, ROOT } from './proef-fixture';
 
-// scripts/kit/proef-kopie.mjs (docs/template/specs/een-proefkopie.md): de kern van
+// scripts/kit/proef-kopie.mjs (docs/template/specs/een-proefkopie.md): the core of
 // check:new-resource.
-// Contract voor deze tests:
-//   kopie(bron: string, prefix: string): string          synchroon; map direct onder os.tmpdir(), naam begint met prefix;
-//                                                          inhoud = git ls-files --cached --others --exclude-standard (bestanden
-//                                                          die op schijf ontbreken overgeslagen) + symlink node_modules naar bron;
-//                                                          git init -b main, commit `basis` met de HEAD van de bron als ouder
-//                                                          (objecten via alternates, shallow-grens mee), refs/remotes/origin/main = HEAD
-//   script(root: string, naam: string): void | Promise    package.json-script zonder pnpm; `&&`-stappen via sh -c met cwd root;
-//                                                          `pnpm <naam>` als stap wordt intern uitgevoerd; PATH begint met
-//                                                          <root>/node_modules/.bin; GIT_*-repovariabelen weg uit de omgeving
-//                                                          van het kind; gooit/rejects bij een niet-nul exit of onbekend script
-//                                                          (bericht bevat `geen script <naam>`)
-//   ruimOp(pad: string, prefix: string): boolean          true = verwijderd; false = geweigerd (niets verwijderd,
+// Contract for these tests:
+//   kopie(bron: string, prefix: string): string          synchronous; directory directly under os.tmpdir(), name
+//                                                          starts with prefix; content = git ls-files --cached
+//                                                          --others --exclude-standard (files missing on disk
+//                                                          skipped) + symlink node_modules to bron; git init -b
+//                                                          main, commit `basis` with the HEAD of the source as
+//                                                          parent (objects via alternates, shallow boundary along),
+//                                                          refs/remotes/origin/main = HEAD
+//   script(root: string, naam: string): void | Promise    package.json script without pnpm; `&&` steps via sh -c
+//                                                          with cwd root; `pnpm <naam>` as a step runs internally;
+//                                                          PATH starts with <root>/node_modules/.bin; GIT_* repo
+//                                                          variables removed from the environment of the child;
+//                                                          throws/rejects on a non-zero exit or an unknown script
+//                                                          (message contains `geen script <naam>`)
+//   ruimOp(pad: string, prefix: string): boolean          true = removed; false = refused (nothing removed,
 //                                                          console.error `✗ check:new-resource: weigert <pad> te verwijderen: niet de eigen tijdelijke map`)
-// Bij import: geen proces, geen map, geen uitvoer.
+// On import: no process, no directory, no output.
 const dirs: string[] = [];
 
 afterEach(() => {
@@ -74,7 +77,8 @@ describe('import', () => {
 describe('een-proefkopie/AC-13: gedeeld door beide checks', () => {
   const lees = (naam: string) => readFileSync(path.join(ROOT, 'scripts/kit', naam), 'utf8');
 
-  // GEWIJZIGD (spec een-proefkopie, ADR 0073): check-new-resource.mjs maakt zelf geen kopie meer, maar roept draaiProef aan.
+  // CHANGED (spec een-proefkopie, ADR 0073): check-new-resource.mjs no longer makes a copy itself, but calls
+  // draaiProef.
   test.each(['draai-proef.mjs'])(
     '%s importeert kopie en script uit ./proef-kopie.mjs en definieert ze niet zelf',
     (naam) => {
@@ -108,7 +112,7 @@ describe('kopie', () => {
 
   test('maakt een map direct onder TMPDIR met het prefix, met tracked en nieuwe bestanden, zonder verwijderde', () => {
     const werkmap = bronMetWijzigingen();
-    // GEWIJZIGD (spec een-proefkopie AC-8): new-resource- is het enige prefix.
+    // CHANGED (spec een-proefkopie AC-8): new-resource- is the only prefix.
     const result = kopieInKind(werkmap, 'new-resource-');
     expect(result.code, result.alles).toBe(0);
     const doel = result.stdout.trim();
@@ -127,7 +131,7 @@ describe('kopie', () => {
     expect(realpathSync(path.join(doel, 'node_modules'))).toBe(realpathSync(path.join(werkmap.bron, 'node_modules')));
     expect(git(doel, ['rev-parse', '--abbrev-ref', 'HEAD'])).toBe('main');
     expect(git(doel, ['log', '-1', '--format=%s'])).toBe('basis');
-    // basis staat op de HEAD van de bron (leerpunt #363): de bron heeft één commit, dus twee in totaal.
+    // basis sits on the HEAD of the source (lesson #363): the source has one commit, so two in total.
     expect(git(doel, ['rev-list', '--count', 'HEAD'])).toBe('2');
     expect(git(doel, ['rev-parse', 'origin/main'])).toBe(git(doel, ['rev-parse', 'HEAD']));
     expect(git(doel, ['status', '--porcelain'])).toBe('');
@@ -148,23 +152,23 @@ describe('kopie', () => {
     expect(git(werkmap.bron, ['rev-parse', 'HEAD'])).toBe(headVoor);
     expect(git(werkmap.bron, ['for-each-ref'])).toBe(refsVoor);
     expect(git(werkmap.bron, ['rev-list', '--count', 'HEAD'])).toBe('1');
-    // De kopie zelf heeft wél zijn eigen basiscommit.
+    // The copy itself does have its own base commit.
     expect(git(result.stdout.trim(), ['log', '-1', '--format=%s'])).toBe('basis');
   });
 });
 
 describe('kopie: geschiedenis van de bron (leerpunt #363)', () => {
-  // De app-init-test zoekt in de kopie de templatestand via `git log HEAD --full-history -- package.json`: dan moet de
-  // geschiedenis van de bron vanaf HEAD bereikbaar zijn. `basis` krijgt de HEAD van de bron als ouder (objecten via
-  // git-alternates, niets gekopieerd); de inhoud van `basis` blijft gelijk.
+  // The app-init test looks up the template state in the copy via `git log HEAD --full-history -- package.json`: then
+  // the history of the source must be reachable from HEAD. `basis` gets the HEAD of the source as parent (objects via
+  // git alternates, nothing copied); the content of `basis` stays the same.
 
-  /** Git zonder te gooien: een git-fout wordt `FOUT: …`, zodat de test op een assertie faalt. */
+  /** Git without throwing: a git error becomes `FOUT: …`, so the test fails on an assertion. */
   function probeer(cwd: string, args: string[]): string {
     const result = spawnSync('git', args, { cwd, encoding: 'utf8' });
     return result.status === 0 ? result.stdout.trim() : `FOUT: ${result.stderr.trim()}`;
   }
 
-  /** Bron met twee commits: de tweede wijzigt de naam in package.json, zoals app:init doet. */
+  /** A source with two commits: the second changes the name in package.json, as app:init does. */
   function bronMetTweeCommits() {
     const werkmap = nieuweWerkmap(dirs);
     maakBron(werkmap, { scripts: { ok: 'true' } });
@@ -186,7 +190,7 @@ describe('kopie: geschiedenis van de bron (leerpunt #363)', () => {
     expect(log).toContain(tweede);
     expect(log).toContain(eerste);
     expect(probeer(doel, ['show', `${eerste}:package.json`])).toContain('"name": "app-template"');
-    // Inhoud, refs en werkmap zoals voorheen.
+    // Content, refs and worktree as before.
     expect(readFileSync(path.join(doel, 'package.json'), 'utf8')).toContain('"name": "mijn-app"');
     expect(git(doel, ['rev-parse', 'origin/main'])).toBe(git(doel, ['rev-parse', 'HEAD']));
     expect(git(doel, ['rev-parse', '--abbrev-ref', 'HEAD'])).toBe('main');
@@ -234,7 +238,7 @@ describe('script', () => {
     return { werkmap, dir };
   }
 
-  /** Draait script(dir, naam) in een kind; exit 0 = geslaagd, 1 = gegooid of afgewezen (melding na "GEFAALD:"). */
+  /** Runs script(dir, naam) in a child; exit 0 = passed, 1 = thrown or rejected (message after "GEFAALD:"). */
   function loopt(setup: ReturnType<typeof root>, naam: string, env: Record<string, string> = {}) {
     const driver = path.join(setup.werkmap.base, 'script.mjs');
     writeFileSync(
@@ -318,10 +322,10 @@ describe('ruimOp', () => {
     );
     const geweigerd = draaiNode([driver, pad, 'new-resource-'], werkmap.base, { TMPDIR: werkmap.tmp });
     expect(geweigerd.stdout).toContain('RESULTAAT:false');
-    // De melding noemt de check bij het prefix.
+    // The message names the check at the prefix.
     expect(geweigerd.alles).toContain('✗ check:new-resource: weigert');
     expect(existsSync(path.join(pad, 'bestand'))).toBe(true);
-    // Met het eigen prefix gaat dezelfde map wel weg.
+    // With its own prefix the same directory is removed.
     const toegestaan = draaiNode([driver, pad, 'app-init-proef-'], werkmap.base, { TMPDIR: werkmap.tmp });
     expect(toegestaan.stdout).toContain('RESULTAAT:true');
     expect(existsSync(pad)).toBe(false);
@@ -395,7 +399,7 @@ describe('bijSignaal', () => {
   });
 
   test('check:new-resource gebruikt hem, en een rode gate geeft een ✗-regel zonder stacktrace', () => {
-    // GEWIJZIGD (ADR 0073): check:new-resource gebruikt bijSignaal via draaiProef uit draai-proef.mjs.
+    // CHANGED (ADR 0073): check:new-resource uses bijSignaal via draaiProef from draai-proef.mjs.
     expect(readFileSync(path.join(ROOT, 'scripts/kit/check-new-resource.mjs'), 'utf8')).toMatch(
       /import \{[^}]*\bdraaiProef\b[^}]*\} from '\.\/draai-proef\.mjs'/,
     );
@@ -403,14 +407,15 @@ describe('bijSignaal', () => {
       /import \{[^}]*\bbijSignaal\b[^}]*\} from '\.\/proef-kopie\.mjs'/,
     );
     const werkmap = nieuweWerkmap(dirs);
-    // Zonder scripts/kit/new-resource.mjs in de kopie faalt de eerste stap van genereer().
+    // Without scripts/kit/new-resource.mjs in the copy the first step of genereer() fails.
     maakBron(werkmap, { scripts: { ok: 'true' } });
     const result = draaiNode([path.join(ROOT, 'scripts/kit/check-new-resource.mjs')], werkmap.bron, {
       TMPDIR: werkmap.tmp,
     });
     expect(result.code, result.alles).toBe(1);
     expect(result.stderr).toContain('✗ check:new-resource:');
-    // De stacktrace van het falende kindproces blijft; de check zelf eindigt met één ✗-regel, zonder eigen stacktrace.
+    // The stack trace of the failing child process stays; the check itself ends with one ✗ line, without its own
+    // stack trace.
     expect(result.stderr.trim().split('\n').at(-1)).toMatch(/^✗ check:new-resource: /);
     expect(result.stderr).not.toContain('check-new-resource.mjs');
     expect(overgebleven(werkmap, 'new-resource-')).toEqual([]);

@@ -13,11 +13,11 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 
-// template-update PR 2, AC-7: het doel `gen-volgorde` van scripts/runner.sh hernoemt de migraties die het hulpscript noemt in
-// de tijdelijke invoermap, nooit in de werkmap, en vertrouwt de regels van het hulpscript niet. Het echte runner.sh draait in
-// een fixture-repo met een nagebootste docker (zoals test/scripts/runner-inputs.test.ts) en een nagebootst hulpscript dat
-// vaste regels afdrukt (fixture/regels.txt) of faalt. De echte bouw met dbmate draait hier niet: de docker-stub legt alleen
-// vast welke migraties de container zou zien.
+// template-update PR 2, AC-7: the target `gen-volgorde` of scripts/runner.sh renames the migrations the helper script
+// names in the temporary input directory, never in the worktree, and does not trust the lines of the helper script.
+// The real runner.sh runs in a fixture repo with a simulated docker (like test/scripts/runner-inputs.test.ts) and a
+// simulated helper script that prints fixed lines (fixture/regels.txt) or fails. The real build with dbmate does not
+// run here: the docker stub only records which migrations the container would see.
 const root = path.join(import.meta.dirname, '../..');
 const script = readFileSync(path.join(root, 'scripts/runner.sh'), 'utf8');
 const dirs: string[] = [];
@@ -71,7 +71,7 @@ function fixture(regels?: string): string {
 }
 
 function run(dir: string, doel: string, extra: Readonly<Record<string, string>> = {}) {
-  // Alleen fixturecode en een Docker-stub: geen echte runneroverride of Docker-aanroep.
+  // Only fixture code and a Docker stub: no real runner override or Docker call.
   return spawnSync('bash', ['scripts/runner.sh', doel, '--sta-wijzigingen-toe'], {
     cwd: dir,
     encoding: 'utf8',
@@ -86,7 +86,7 @@ function run(dir: string, doel: string, extra: Readonly<Record<string, string>> 
   });
 }
 
-// Wat de container in db/migrations zou zien; undefined als de runner de container niet startte.
+// What the container would see in db/migrations; undefined when the runner did not start the container.
 function inContainer(dir: string): string[] | undefined {
   const file = path.join(dir, 'stubs/migraties');
   return existsSync(file) ? readFileSync(file, 'utf8').trim().split('\n').toSorted() : undefined;
@@ -105,7 +105,7 @@ test('template-update/AC-7: gen-volgorde hernoemt de genoemde migratie in de inv
   expect(result.status).toBe(0);
   expect(inContainer(dir)).toStrictEqual([BASIS, HERNOEMD]);
   expect(inWerkmap(dir)).toStrictEqual([VROEG, BASIS]);
-  // De werkmap wijkt niet af van de index: de hernoeming gebeurde alleen in de kopie.
+  // The worktree does not differ from the index: the rename happened only in the copy.
   expect(spawnSync('git', ['diff', '--name-only', '--', 'db'], { cwd: dir, encoding: 'utf8' }).stdout).toBe('');
 });
 

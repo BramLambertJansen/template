@@ -4,9 +4,10 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 
-// Leerpunt #812: na de tweede bouw (`gen-volgorde`) vergelijkt scripts/check-snapshot.sh alleen de SQL-dump, dus de runner
-// start daar alleen `gen-snapshot`; de eerste bouw (`gen`) maakt SQL en TypeScript. Het echte runner.sh draait in een
-// fixture-repo met een nagebootste docker die per `compose run` de dienst vastlegt (zoals runner-gen-volgorde.test.ts).
+// Lesson #812: after the second build (`gen-volgorde`) scripts/check-snapshot.sh compares only the SQL dump, so the
+// runner starts only `gen-snapshot` there; the first build (`gen`) makes SQL and TypeScript. The real runner.sh runs
+// in a fixture repo with a simulated docker that records the service per `compose run` (like
+// runner-gen-volgorde.test.ts).
 const root = path.join(import.meta.dirname, '../..');
 const script = readFileSync(path.join(root, 'scripts/runner.sh'), 'utf8');
 const dirs: string[] = [];
@@ -31,7 +32,7 @@ function fixture(): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'runner-gen-diensten-'));
   dirs.push(dir);
   write(dir, 'scripts/runner.sh', script);
-  // Een toegevoegde migratie die ouder is dan de bestaande: alleen dan draait gen-volgorde (check-snapshot.sh).
+  // An added migration that is older than the existing ones: only then does gen-volgorde run (check-snapshot.sh).
   write(
     dir,
     'scripts/kit/migratie-volgorde.mjs',
@@ -52,7 +53,7 @@ function fixture(): string {
 }
 
 function diensten(dir: string, doel: string): string[] {
-  // Alleen fixturecode en een Docker-stub: geen echte runneroverride of Docker-aanroep.
+  // Only fixture code and a Docker stub: no real runner override or Docker call.
   const result = spawnSync('bash', ['scripts/runner.sh', doel, '--sta-wijzigingen-toe'], {
     cwd: dir,
     encoding: 'utf8',

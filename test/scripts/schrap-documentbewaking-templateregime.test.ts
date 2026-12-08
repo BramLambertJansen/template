@@ -5,10 +5,11 @@ import { expectAbsent } from '../support/absence';
 import * as prMerge from '../../scripts/kit/pr-merge.mjs';
 import { voorwaarden } from '../../scripts/kit/pr-merge.mjs';
 
-// docs/specs/templateregime.md, stap 3 (AC-7, AC-9 deel "verdwijnt in stap 3", AC-13) en ADR 0089 punt 5: de documentbewaking
-// van de template verdwijnt (check-document-status, lane, diff-guard, agent-merge, document-status-lokaal, functional-ui-status,
-// adr-herzien, drie jobs in guard.yml, `document-status` in requiredChecks, de inhoudstoets van `pnpm pr:merge`). Wat blijft:
-// check-core, de verplichte CI-checks op code, de effecttoets en de modus `merge` van pr:merge, `rails/hooks/lib/document-state.mjs`.
+// docs/specs/templateregime.md, step 3 (AC-7, AC-9 part "verdwijnt in stap 3", AC-13) and ADR 0089 point 5: the
+// document safeguards of the template disappear (check-document-status, lane, diff-guard, agent-merge,
+// document-status-lokaal, functional-ui-status, adr-herzien, three jobs in guard.yml, `document-status` in
+// requiredChecks, the content check of `pnpm pr:merge`). What stays: check-core, the mandatory CI checks on code, the
+// effect check and the mode `merge` of pr:merge, `rails/hooks/lib/document-state.mjs`.
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const lees = (pad: string): string => readFileSync(path.join(ROOT, pad), 'utf8');
 
@@ -23,7 +24,7 @@ const VERWIJDERD = [
 ] as const;
 const ALTERNATIEF = VERWIJDERD.join('|');
 
-/** Alle bestanden onder `map` (relatief aan de root), zonder node_modules, .git en .cache. */
+/** All files under `map` (relative to the root), without node_modules, .git and .cache. */
 function bestanden(map: string): string[] {
   const volledig = path.join(ROOT, map);
   if (!existsSync(volledig)) return [];
@@ -46,7 +47,7 @@ describe('templateregime/AC-7 de scripts van de documentbewaking bestaan niet me
   test('templateregime/AC-7: de zeven scripts van de documentbewaking bestaan niet meer in scripts/kit/', () => {
     const bestaand = (namen: readonly string[]): string[] =>
       namen.filter((naam) => existsSync(path.join(ROOT, `scripts/kit/${naam}.mjs`)));
-    // Controle dat de toets bestaande scripts ziet: check-core blijft (document-status vervalt door ADR 0095).
+    // Check that the test sees existing scripts: check-core stays (document-status is withdrawn by ADR 0095).
     expect(bestaand(['check-core'])).toEqual(['check-core']);
     expect(bestaand(VERWIJDERD)).toEqual([]);
   });
@@ -146,8 +147,8 @@ describe('templateregime/AC-7 package.json, lefthook.yml en de rest van scripts/
     expect(existsSync(path.join(ROOT, 'scripts/kit/document-status.mjs'))).toBe(false);
   });
 
-  // Een import (`from './x.mjs'`, `import('./x.mjs')`) of een aanroep (`node scripts/kit/x.mjs`, `run: … x.mjs`). Een pad als
-  // tekenreeks in de padtabel of CODEOWNERS is geen aanroep en telt hier niet.
+  // An import (`from './x.mjs'`, `import('./x.mjs')`) or a call (`node scripts/kit/x.mjs`, `run: … x.mjs`). A path as a
+  // string in the path table or CODEOWNERS is not a call and does not count here.
   const IMPORT = new RegExp(`(?:from\\s+|import\\s*\\(\\s*)['"][^'"]*(?<![\\w-])(?:${ALTERNATIEF})\\.mjs['"]`);
   const AANROEP = new RegExp(
     `(?:\\bnode\\s|\\brun:|execFileSync\\(|spawnSync\\()[^\\n]*scripts/kit/(?:${ALTERNATIEF})\\.mjs`,
@@ -222,7 +223,7 @@ describe('templateregime/AC-7 pnpm pr:merge zonder inhoudstoets', () => {
   });
   const PR = { state: 'open', draft: false, base: { ref: 'main' }, head: { sha: HEAD, repo: { full_name: REPO } } };
 
-  /** Een mergebare wereld zonder bestandslijst, zonder blok `agentMerge`, zonder job `agent-merge` en zonder workflow-runs. */
+  /** A mergeable world without file list, block `agentMerge`, job `agent-merge` or workflow runs. */
   function goed(): Wereld {
     return {
       [`repos/${REPO}/branches/main`]: { commit: { sha: MAIN } },
@@ -233,8 +234,9 @@ describe('templateregime/AC-7 pnpm pr:merge zonder inhoudstoets', () => {
           paden: { 'src/**': { besluit: 'agent' } },
         }),
       },
-      // GEWIJZIGD (agent-samenvoegen AC-3 en AC-4, ADR 0093; R-TEST-02): het script leest de padtabel en de bestanden van de PR
-      // weer; een app-bestand dat niet bestaat (404) telt als leeg. De endpoints van de grenscontrole (AC-14) zijn weg.
+      // CHANGED (agent-samenvoegen AC-3 en AC-4, ADR 0093; R-TEST-02): the script reads the path table and the files
+      // of the PR again; an app file that does not exist (404) counts as empty. The endpoints of the boundary check
+      // (AC-14) are gone.
       [`repos/${REPO}/contents/.claude/gates.app.json?ref=${MAIN}`]: new Error('gh: Not Found (HTTP 404)'),
       [`repos/${REPO}/contents/.claude/decisions.json?ref=${MAIN}`]: { content: b64({ requiredChecks: VEREIST }) },
       [`repos/${REPO}/pulls/7`]: { ...PR, additions: 9000, deletions: 9000 },
@@ -314,12 +316,12 @@ describe('templateregime/AC-7 pnpm pr:merge zonder inhoudstoets', () => {
     expect(redenen(zet(`contents/.claude/gates.json?ref=${MAIN}`, gates))).toMatch(/modus/);
   });
 
-  // GEWIJZIGD (ADR 0091): de test "pr:merge doet de effecttoets vóór de merge-aanroep" is weg met de effecttoets; dat
-  // pr:merge hem niet meer aanroept, toetst test/hooks/effecttoets-weg.test.ts.
+  // CHANGED (ADR 0091): the test "pr:merge doet de effecttoets vóór de merge-aanroep" is gone with the effect check;
+  // that pr:merge no longer calls it is tested by test/hooks/effecttoets-weg.test.ts.
 });
 
 describe('templateregime/AC-13 geen test toetst nog verdwenen code', () => {
-  // Alleen wat een verwijderd script laadt of leest telt: een pad als voorbeeldwaarde (padtabel, rolhek) niet.
+  // Only what a removed script loads or reads counts: a path as a sample value (path table, role gate) does not.
   const GEBRUIK = new RegExp(
     `(?:from\\s+|import\\s*\\(\\s*|resolve\\(\\s*|readFileSync\\(\\s*|existsSync\\(\\s*|\\[\\s*)['"](?:[^'"]*[/])?(?:scripts/kit['"]\\s*,\\s*['"])?(?:${ALTERNATIEF})\\.mjs['"]`,
   );
