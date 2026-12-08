@@ -592,11 +592,6 @@
   },
   "kept": [
     {
-      "file": "test/hooks/functional-ui-role.test.ts",
-      "text": " CHANGED (template-repo, R-TEST-02: de spec noemt dit bestand): the template repo comes from `template.repository` in",
-      "class": "quote"
-    },
-    {
       "file": "test/hooks/rolhek-aanvalscorpus.ts",
       "text": " `KIT_SCRIPTS`: 'Mergen via pnpm pr:merge doet alleen de hoofdsessie (ADR 0069)' (subagent) and",
       "class": "quote"
@@ -638,7 +633,7 @@
     },
     {
       "file": "test/hooks/rolhek-aanvalscorpus.ts",
-      "text": " Netwerkvorm (spec cloud-netwerkvorm, Ontwerp point 2): 'Netwerkvorm: draai dit als los commando in de vorm <vorm>;",
+      "text": " Netwerkvorm (spec cloud-netwerkvorm, Design point 2): 'Netwerkvorm: draai dit als los commando in de vorm <vorm>;",
       "class": "quote"
     },
     {
@@ -649,11 +644,6 @@
     {
       "file": "test/hooks/rolhek-gh-allowlist.test.ts",
       "text": " \"gh alleen als één direct gh-leescommando\".",
-      "class": "quote"
-    },
-    {
-      "file": "test/hooks/rolhek-leerpunt.test.ts",
-      "text": " CHANGED (template-repo, R-TEST-02: de spec noemt dit bestand): the target is `template.repository` in gates.json, in",
       "class": "quote"
     }
   ]
