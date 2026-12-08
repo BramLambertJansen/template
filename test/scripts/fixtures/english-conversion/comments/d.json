@@ -1,0 +1,230 @@
+{
+  "part": "d",
+  "area": "src/shared, src/api",
+  "base": "dda4155a0d6b9ad91ae2c8f346ad0db85772a9b0",
+  "files": [
+    "src/api/app-health-build.test.ts",
+    "src/api/app.ts",
+    "src/api/dev/seed-accounts.ts",
+    "src/api/env.ts",
+    "src/api/integrations/index.ts",
+    "src/api/jobs/files.test.ts",
+    "src/api/jobs/files.ts",
+    "src/api/jobs/index.test.ts",
+    "src/api/jobs/index.ts",
+    "src/api/kit.ts",
+    "src/api/login-policy.test.ts",
+    "src/api/login-policy.ts",
+    "src/api/mail/invitation.test.ts",
+    "src/api/mail/invitation.ts",
+    "src/api/privacy.ts",
+    "src/api/routes/accounts-list-query.test.ts",
+    "src/api/routes/accounts.ts",
+    "src/api/routes/files.ts",
+    "src/api/routes/me.ts",
+    "src/api/server.ts",
+    "src/api/services-files.test.ts",
+    "src/api/services.ts",
+    "src/shared/app.ts",
+    "src/shared/audit.ts",
+    "src/shared/contracts/accounts-cursor-keys.test.ts",
+    "src/shared/contracts/accounts-cursor.test.ts",
+    "src/shared/contracts/accounts.test.ts",
+    "src/shared/contracts/accounts.ts",
+    "src/shared/contracts/files.ts",
+    "src/shared/contracts/index.ts",
+    "src/shared/contracts/me-sessions.test.ts",
+    "src/shared/contracts/me.test.ts",
+    "src/shared/contracts/me.ts",
+    "src/shared/contracts/rate-limit.test.ts",
+    "src/shared/email-length.test.ts",
+    "src/shared/errors.ts",
+    "src/shared/file-limits.test.ts",
+    "src/shared/ids.ts",
+    "src/shared/limits.test.ts",
+    "src/shared/limits.ts",
+    "src/shared/permissions.test.ts",
+    "src/shared/permissions.ts",
+    "src/shared/roles.test.ts",
+    "src/shared/roles.ts",
+    "src/shared/schemas/auth.ts",
+    "src/shared/schemas/backup-code-input.test.ts",
+    "src/shared/schemas/change-password.test.ts"
+  ],
+  "acIds": {
+    "src/api/app-health-build.test.ts": [
+      {
+        "ns": "release-versie",
+        "ac": 8
+      }
+    ],
+    "src/api/jobs/files.test.ts": [
+      {
+        "ns": "files",
+        "ac": 32
+      }
+    ],
+    "src/api/jobs/files.ts": [
+      {
+        "ns": "files",
+        "ac": 24
+      },
+      {
+        "ns": "files",
+        "ac": 25
+      },
+      {
+        "ns": "files",
+        "ac": 32
+      }
+    ],
+    "src/api/jobs/index.test.ts": [
+      {
+        "ns": "files",
+        "ac": 32
+      }
+    ],
+    "src/api/jobs/index.ts": [
+      {
+        "ns": "files",
+        "ac": 29
+      },
+      {
+        "ns": "files",
+        "ac": 32
+      }
+    ],
+    "src/api/login-policy.test.ts": [
+      {
+        "ns": "rollenregister",
+        "ac": 6
+      }
+    ],
+    "src/api/routes/accounts-list-query.test.ts": [
+      {
+        "ns": "lijstpagina",
+        "ac": 22
+      }
+    ],
+    "src/api/routes/files.ts": [
+      {
+        "ns": "files",
+        "ac": 10
+      },
+      {
+        "ns": "files",
+        "ac": 13
+      },
+      {
+        "ns": "files",
+        "ac": 14
+      },
+      {
+        "ns": "files",
+        "ac": 15
+      },
+      {
+        "ns": "files",
+        "ac": 16
+      },
+      {
+        "ns": "files",
+        "ac": 17
+      },
+      {
+        "ns": "files",
+        "ac": 21
+      }
+    ],
+    "src/api/services-files.test.ts": [
+      {
+        "ns": "create-server",
+        "ac": 13
+      }
+    ],
+    "src/shared/contracts/accounts-cursor-keys.test.ts": [
+      {
+        "ns": "lijstpagina",
+        "ac": 13
+      },
+      {
+        "ns": "lijstpagina",
+        "ac": 15
+      }
+    ],
+    "src/shared/contracts/accounts-cursor.test.ts": [
+      {
+        "ns": "lijstpagina",
+        "ac": 9
+      }
+    ],
+    "src/shared/contracts/accounts.test.ts": [
+      {
+        "ns": "outbox",
+        "ac": 29
+      }
+    ],
+    "src/shared/contracts/accounts.ts": [
+      {
+        "ns": "accounts",
+        "ac": 15
+      },
+      {
+        "ns": "accounts",
+        "ac": 16
+      }
+    ],
+    "src/shared/contracts/files.ts": [
+      {
+        "ns": "files",
+        "ac": 31
+      }
+    ],
+    "src/shared/email-length.test.ts": [
+      {
+        "ns": "e-maillengte",
+        "ac": 5
+      }
+    ],
+    "src/shared/file-limits.test.ts": [
+      {
+        "ns": "files",
+        "ac": 6
+      }
+    ],
+    "src/shared/limits.test.ts": [
+      {
+        "ns": "rate-limit",
+        "ac": 7
+      }
+    ],
+    "src/shared/limits.ts": [
+      {
+        "ns": "files",
+        "ac": 25
+      },
+      {
+        "ns": "files",
+        "ac": 32
+      }
+    ],
+    "src/shared/permissions.test.ts": [
+      {
+        "ns": "files",
+        "ac": 18
+      }
+    ],
+    "src/shared/roles.test.ts": [
+      {
+        "ns": "rollenregister",
+        "ac": 1
+      },
+      {
+        "ns": "rollenregister",
+        "ac": 6
+      }
+    ]
+  },
+  "generated": ["src/api/db/schema.ts"],
+  "kept": []
+}
