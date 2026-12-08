@@ -1,12 +1,12 @@
-// Krimpcontrole op normen (ADR 0067, spec krimp-op-normen): elke R-id die uit het regelboek verdwijnt, staat op de vaste lijst
-// `docs/normen-vervallen.md`; de bytedrempel blijft voor normen zonder R-id. Puur: de git-kant staat in `leesbudget.mjs`.
-//  - Definitie (AC-1): een regel buiten een codeblok en HTML-commentaar die exact begint met `- **R-<GROEP>-<n>[letter]**`.
-//    Lijkt een regel op een definitie maar voldoet hij niet, staat een R-id er twee keer, of volgt een ingesprongen
-//    vervolgregel, dan is dat rood.
-//  - Lijst (AC-2, AC-4): uitleg vóór de eerste `## `-kop, daarna alleen `## <pad>`, `- <oud> → <doel>` en lege regels; hij
-//    krimpt nooit. Een doel is een gedefinieerde R-id, `geschrapt: <reden van minstens drie woorden>`, of een R-id die via
-//    de lijst daarop uitkomt.
-//  - Bytes (AC-3): een bindend document dat meer dan 20 % en minstens 1 KB krimpt, vraagt een nieuwe regel onder `## <pad>`.
+// Shrink check on norms (ADR 0067, spec krimp-op-normen): every R-id that disappears from the rulebook is on the fixed list
+// `docs/normen-vervallen.md`; the byte threshold stays for norms without an R-id. Pure: the git side is in `leesbudget.mjs`.
+//  - Definition (AC-1): a line outside a code block and HTML comment that starts exactly with `- **R-<GROEP>-<n>[letter]**`.
+//    When a line looks like a definition but does not comply, an R-id is there twice, or an indented continuation line
+//    follows, that is red.
+//  - List (AC-2, AC-4): explanation before the first `## ` heading, then only `## <pad>`, `- <oud> → <doel>` and empty lines; it
+//    never shrinks. A target is a defined R-id, `geschrapt: <reden van minstens drie woorden>`, or an R-id that ends up at one
+//    via the list.
+//  - Bytes (AC-3): a binding document that shrinks by more than 20 % and at least 1 KB asks for a new line under `## <pad>`.
 
 import { alternation } from '../../rails/hooks/lib/bilingual.mjs';
 
@@ -18,9 +18,9 @@ export const LIJST = 'docs/normen-vervallen.md';
 export const REGELBOEK = 'docs/framework.md';
 const KB = 1024;
 
-/** Het enige patroon van een definitie (krimp-op-normen/AC-1). */
+/** The only pattern of a definition (krimp-op-normen/AC-1). */
 export const DEFINITIE = /^- \*\*(R-[A-Z]+-\d+[a-z]?)\*\*(?=\s|$)/;
-// Ook zonder opsommingsteken, genummerd of met `+`: alles wat een lezer voor een definitie kan houden.
+// Also without a bullet, numbered or with `+`: anything a reader can take for a definition.
 const LIJKT_OP_DEFINITIE = /^\s*(?:[-*+]|\d+[.)])?\s*(?:\*\*|__)?\s*R-[A-Z]+-\d/;
 const R_ID = /^R-[A-Z]+-\d+[a-z]?$/;
 const PIJL = ' → ';
@@ -29,8 +29,8 @@ const SLEUTELWOORD = new RegExp(`^${alternation('dropped')}`);
 const GESCHRAPT = new RegExp(`${SLEUTELWOORD.source}\\s*(.*)$`);
 
 /**
- * De regels buiten codeblokken (```` ``` ````, `~~~`; een blok sluit met hetzelfde teken en minstens even lang) en buiten
- * HTML-commentaar, met hun regelnummer. Commentaar binnen een regel valt weg, de rest van de regel blijft.
+ * The lines outside code blocks (```` ``` ````, `~~~`; a block closes with the same character and at least as long) and outside
+ * HTML comments, with their line number. A comment inside a line drops out, the rest of the line stays.
  * @param {string} tekst @returns {{ regels: { regel: string, nr: number }[], verborgen: boolean }}
  */
 export function zichtbareRegels(tekst) {
@@ -39,7 +39,7 @@ export function zichtbareRegels(tekst) {
   const staat = { blok: '', commentaar: false, verborgen: false };
   tekst.split('\n').forEach((regel, index) => {
     const hek = /^\s*(`{3,}|~{3,})/.exec(regel)?.[1] ?? '';
-    // Een sluitend hek heeft na de tekens niets dan witruimte; ```` ```voorbeeld ```` binnen een blok sluit het niet.
+    // A closing fence has nothing but whitespace after the characters; ```` ```voorbeeld ```` inside a block does not close it.
     const sluitend = /^\s*(?:`{3,}|~{3,})\s*$/.test(regel);
     if (!staat.commentaar && hek !== '' && (staat.blok === '' || (sluitend && sluit(staat.blok, hek)))) {
       staat.blok = staat.blok === '' ? hek : '';
@@ -53,11 +53,11 @@ export function zichtbareRegels(tekst) {
   return { regels, verborgen: staat.verborgen };
 }
 
-/** Sluit `hek` het blok dat met `open` begon? @param {string} open @param {string} hek */
+/** Whether `hek` closes the block that began with `open`. @param {string} open @param {string} hek */
 const sluit = (open, hek) => hek[0] === open[0] && hek.length >= open.length;
 
 /**
- * De regel zonder HTML-commentaar, of null als er niets van overblijft; houdt bij of een commentaar doorloopt.
+ * The line without HTML comments, or null when nothing of it is left; tracks whether a comment continues.
  * @param {string} regel @param {{ commentaar: boolean, verborgen: boolean }} staat
  */
 function zonderCommentaar(regel, staat) {
@@ -68,7 +68,7 @@ function zonderCommentaar(regel, staat) {
     rest = rest.slice(einde + 3);
     staat.commentaar = false;
   }
-  // Van links naar rechts, zonder vervangen: wat na een `-->` overblijft, wordt opnieuw gelezen (geen `<!<!---->--`-truc).
+  // From left to right, without replacing: what is left after a `-->` is read again (no `<!<!---->--` trick).
   let zichtbaar = '';
   for (let open = rest.indexOf('<!--'); open !== -1; open = rest.indexOf('<!--')) {
     staat.verborgen = true;
@@ -86,7 +86,7 @@ function zonderCommentaar(regel, staat) {
 }
 
 /**
- * De R-id's die het regelboek definieert (met hun regel) en de fouten van AC-1.
+ * The R-ids that the rulebook defines (with their line) and the errors of AC-1.
  * @param {string} tekst @returns {{ ids: Map<string, string>, fouten: string[] }}
  */
 export function definities(tekst) {
@@ -97,7 +97,7 @@ export function definities(tekst) {
   const ruw = tekst.split('\n');
   for (const { regel, nr } of zichtbareRegels(tekst).regels) {
     const id = DEFINITIE.exec(regel)?.[1];
-    // De ruwe volgende regel: ook een ingesprongen codeblok of commentaar direct onder een definitie telt als vervolg.
+    // The raw next line: an indented code block or comment directly under a definition also counts as a continuation.
     if (id !== undefined && /^\s+\S/.test(ruw[nr] ?? ''))
       fouten.push(`regel ${String(nr + 1)}: vervolgregel onder een definitie; een definitie beslaat één regel`);
     if (id === undefined) {
@@ -112,7 +112,7 @@ export function definities(tekst) {
 }
 
 /**
- * Leest de lijst (AC-4): uitleg tot de eerste `## `-kop, daarna koppen, lijstregels en lege regels.
+ * Reads the list (AC-4): explanation up to the first `## ` heading, then headings, list lines and empty lines.
  * @param {string} tekst @returns {Lijst}
  */
 export function leesLijst(tekst) {
@@ -159,7 +159,7 @@ function canoniekDoel(doel) {
 }
 
 /**
- * Waarom een doel ongeldig is, of null (AC-2). Een R-id-doel volgt de keten in de regelboeksectie.
+ * Why a target is invalid, or null (AC-2). An R-id target follows the chain in the rulebook section.
  * @param {string} doel @param {{ gedefinieerd: ReadonlySet<string>, keten: ReadonlyMap<string, string> }} stand
  */
 export function doelProbleem(doel, { gedefinieerd, keten }) {
@@ -189,14 +189,14 @@ const fout = (detail, message) => ({
 });
 
 /**
- * De lijst zelf (AC-2, AC-4): vorm, doelen, dubbele en nog gedefinieerde R-id's, en krimp tegenover de basis.
+ * The list itself (AC-2, AC-4): shape, targets, duplicate and still defined R-ids, and shrink against the base.
  * @param {{ lijst: Lijst, basis: Lijst | null, gedefinieerd: ReadonlySet<string> }} stand
  * @returns {Violation[]}
  */
 export function lijstViolations({ lijst, basis, gedefinieerd }) {
   const boek = lijst.secties.get(REGELBOEK) ?? [];
   const keten = new Map(boek.map(({ oud, doel }) => [oud, doel]));
-  // Onder het regelboek mag ook een norm zonder R-id staan (AC-3); alleen R-id's links tellen voor keten en dubbel.
+  // Under the rulebook a norm without an R-id may also stand (AC-3); only R-ids on the left count for chain and duplicate.
   const links = boek.map(({ oud }) => oud).filter((oud) => R_ID.test(oud));
   return [
     ...lijst.fouten.map((tekst) => fout(`vorm:${tekst}`, `${LIJST}: ${tekst}`)),
@@ -216,13 +216,13 @@ export function lijstViolations({ lijst, basis, gedefinieerd }) {
   ];
 }
 
-/** Elke kop en regel van de basis staat er nog, onder dezelfde kop (AC-4). @param {Lijst} lijst @param {Lijst | null} basis */
+/** Every heading and line of the base is still there, under the same heading (AC-4). @param {Lijst} lijst @param {Lijst | null} basis */
 function krimpVanLijst(lijst, basis) {
   if (basis === null) return [];
   return [...basis.secties].flatMap(([pad, regels]) => {
     const nu = lijst.secties.get(pad);
     if (nu === undefined) return [fout(`weg:${pad}`, `${LIJST}: de kop "## ${pad}" verdween; de lijst krimpt nooit`)];
-    // Wat de basis had en nu ontbreekt (als multiset): verdwenen of veranderd.
+    // What the base had and is missing now (as a multiset): gone or changed.
     return nieuweRegels(nu, regels).map((r) =>
       fout(
         `weg:${pad}:${r.oud}`,
@@ -233,7 +233,7 @@ function krimpVanLijst(lijst, basis) {
 }
 
 /**
- * Regels van `na` die niet in `voor` staan (als multiset): wat deze PR toevoegt.
+ * Lines of `na` that are not in `voor` (as a multiset): what this PR adds.
  * @param {readonly Regel[]} voor @param {readonly Regel[]} na
  */
 export function nieuweRegels(voor, na) {
@@ -248,13 +248,13 @@ export function nieuweRegels(voor, na) {
   });
 }
 
-/** Een bindend document (ADR 0067 punt 3). @param {string} file */
+/** A binding document (ADR 0067 point 3). @param {string} file */
 export function bindend(file) {
   return [REGELBOEK, 'AGENTS.md', 'CLAUDE.md', 'docs/dod.md'].includes(file) || file.startsWith('.claude/rules/');
 }
 
 /**
- * Bindende documenten die meer dan 20 % en minstens 1 KB krompen zonder nieuwe regel onder hun kop (AC-3).
+ * Binding documents that shrank by more than 20 % and at least 1 KB without a new line under their heading (AC-3).
  * @param {{ oud: Record<string, number>, nieuw: Record<string, number> }} bytes @param {{ lijst: Lijst, basis: Lijst | null }} lijsten
  * @returns {Violation[]}
  */
@@ -273,7 +273,7 @@ export function byteViolations({ oud, nieuw }, { lijst, basis }) {
 }
 
 /**
- * Alle overtredingen van AC-1 tot en met AC-4, puur. `boek` en `lijst` zijn de teksten (null: het bestand ontbreekt).
+ * All violations of AC-1 up to and including AC-4, pure. `boek` and `lijst` are the texts (null: the file is missing).
  * @param {{ boek: { oud: string | null, nieuw: string | null }, lijst: { oud: string | null, nieuw: string | null }, bytes: { oud: Record<string, number>, nieuw: Record<string, number> } }} invoer
  * @returns {Violation[]}
  */
@@ -300,7 +300,7 @@ export function normViolations({ boek, lijst, bytes }) {
 }
 
 /**
- * Meldingen (AC-6): elke R-id waarvan de definitieregel veranderde; nooit een overtreding.
+ * Notices (AC-6): every R-id whose definition line changed; never a violation.
  * @param {{ oud: string | null, nieuw: string | null }} boek @returns {string[]}
  */
 export function normMeldingen(boek) {

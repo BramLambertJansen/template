@@ -1,12 +1,12 @@
-// De deterministische setupstappen van docs/nieuwe-app.md als script (spec docs/template/specs/nieuwe-app-script.md):
-// `node scripts/kit/nieuwe-app.mjs <preflight|koppel|poorten|repo-instellingen|db-bewijs> [opties] [--dry-run]`. Per stap ✓, · of ✗ met herstel,
-// en een resultaatbestand `.template/nieuwe-app-<deelcommando>.json` aan de git-root (buiten een repo: ~/setup/.template/).
-// Exit 0 als elke stap ok of overgeslagen is, 1 bij een fout, 2 bij verkeerd gebruik (dan geen resultaatbestand).
-// Alleen `node:`-modules, zodat het bestand ook los in ~/setup werkt, vóór de clone. Het start nooit een container, een
-// pakketbeheerder of een rootcommando en pusht niet; andere programma's alleen met een argumentlijst, zonder shell.
-// Alleen `repo-instellingen --controleer` laadt een repomodule (scripts/kit/ruleset-controle.mjs, dynamisch, werking 7).
-// scripts/dev.mjs importeert `isVrij` en `testBind`: één vrij-regel.
-// Getest in test/scripts/nieuwe-app*.test.ts en test/scripts/dev.test.ts.
+// The deterministic setup steps of docs/nieuwe-app.md as a script (spec docs/template/specs/nieuwe-app-script.md):
+// `node scripts/kit/nieuwe-app.mjs <preflight|koppel|poorten|repo-instellingen|db-bewijs> [opties] [--dry-run]`. Per step ✓, · or ✗ with a repair,
+// and a result file `.template/nieuwe-app-<deelcommando>.json` at the git root (outside a repo: ~/setup/.template/).
+// Exit 0 when every step is ok or skipped, 1 on an error, 2 on wrong usage (then no result file).
+// Only `node:` modules, so that the file also works on its own in ~/setup, before the clone. It never starts a container, a
+// package manager or a root command and does not push; other programs only with an argument list, without a shell.
+// Only `repo-instellingen --controleer` loads a repo module (scripts/kit/ruleset-controle.mjs, dynamically, behaviour 7).
+// scripts/dev.mjs imports `isVrij` and `testBind`: one free rule.
+// Tested in test/scripts/nieuwe-app*.test.ts and test/scripts/dev.test.ts.
 import { execFileSync } from 'node:child_process';
 import {
   accessSync,
@@ -26,14 +26,14 @@ import { parseArgs } from 'node:util';
 
 const GEBRUIK =
   'Gebruik: node scripts/kit/nieuwe-app.mjs <preflight|koppel|poorten|repo-instellingen|db-bewijs> [opties] [--dry-run]';
-// Gelijk aan scripts/kit/app-init.mjs (gekopieerd, niet geïmporteerd: dit bestand werkt los; een test houdt ze gelijk).
+// Equal to scripts/kit/app-init.mjs (copied, not imported: this file works on its own; a test keeps them equal).
 const SLUG = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 const MAX_SLUG = 50;
 const MIN_INOTIFY = 524288;
 
 export const STANDAARD_POORTEN = Object.freeze({ pg: 54322, mailUi: 54324, smtp: 54325, api: 8787, web: 5173 });
 
-/** De sleutels die `poorten --env` in de kopie van `.env.example` wijzigt (spec, werking 6). */
+/** The keys that `poorten --env` changes in the copy of `.env.example` (spec, behaviour 6). */
 export const ENV_SLEUTELS = Object.freeze([
   'PG_PORT',
   'MAIL_UI_PORT',
@@ -49,7 +49,7 @@ export const ENV_SLEUTELS = Object.freeze([
   'AUTH_BASE_URL',
 ]);
 
-/** Bij welke poort de poort in een URL-sleutel hoort. @type {ReadonlyMap<string, 'pg' | 'smtp' | 'web'>} */
+/** Which port the port in a URL key belongs to. @type {ReadonlyMap<string, 'pg' | 'smtp' | 'web'>} */
 const URL_BIJ = new Map([
   ['DATABASE_URL', 'pg'],
   ['AUTH_DATABASE_URL', 'pg'],
@@ -59,12 +59,12 @@ const URL_BIJ = new Map([
   ['APP_ORIGIN', 'web'],
   ['AUTH_BASE_URL', 'web'],
 ]);
-// Alles tot en met de dubbele punt vóór de poort (protocol, gebruiker, wachtwoord, host), dan de poort.
+// Everything up to and including the colon before the port (protocol, user, password, host), then the port.
 const URL_POORT = /^([a-z][a-z0-9+.-]*:\/\/(?:[^@/]*@)?[^:/?#]*:)(\d+)/i;
 
 /**
  * @typedef {{ pg: number, mailUi: number, smtp: number, api: number, web: number, origin: string }} Poortenset
- * @typedef {(poort: number, host: string) => Promise<boolean>} Bind true: listen lukte (en is weer losgelaten)
+ * @typedef {(poort: number, host: string) => Promise<boolean>} Bind true: listen succeeded (and was released again)
  * @typedef {{ bind?: Bind, ipv6?: boolean }} VrijOpties
  * @typedef {{ id: string, status: 'ok' | 'fout' | 'overgeslagen', melding: string, herstel: string | null }} Stap
  * @typedef {{ ok: boolean, stdout: string, stderr: string }} Uitvoer
@@ -72,7 +72,7 @@ const URL_POORT = /^([a-z][a-z0-9+.-]*:\/\/(?:[^@/]*@)?[^:/?#]*:)(\d+)/i;
  * @typedef {{ cwd: string, gitRoot: string | null, root: string, map: string, waarden: Record<string, unknown> }} Context
  */
 
-// --- hulpjes --------------------------------------------------------------------------------------------------------------
+// --- helpers --------------------------------------------------------------------------------------------------------------
 
 /** @param {unknown} waarde @param {string} naam @returns {unknown} */
 function veld(waarde, naam) {
@@ -87,7 +87,7 @@ function tekstVeld(fout, naam) {
 }
 
 /**
- * Start een programma met een argumentlijst, zonder shell en zonder invoer.
+ * Starts a program with an argument list, without a shell and without input.
  * @param {string} commando @param {readonly string[]} args @param {string} cwd
  * @returns {Uitvoer}
  */
@@ -106,7 +106,7 @@ function eersteRegel(tekst) {
   return tekst.trim().split('\n')[0] ?? '';
 }
 
-/** @param {string} bestand @returns {string | null} null: niet leesbaar */
+/** @param {string} bestand @returns {string | null} null: not readable */
 function leesTekst(bestand) {
   try {
     return readFileSync(bestand, 'utf8');
@@ -126,14 +126,14 @@ function leesJson(bestand) {
   }
 }
 
-/** `template.repository` uit `.claude/gates.json` van de repo, of undefined. @param {string | null} gitRoot */
+/** `template.repository` from the repo's `.claude/gates.json`, or undefined. @param {string | null} gitRoot */
 function templateRepo(gitRoot) {
   if (gitRoot === null) return undefined;
   const repo = veld(veld(leesJson(path.join(gitRoot, '.claude/gates.json')), 'template'), 'repository');
   return typeof repo === 'string' && /^[\w.-]+\/[\w.-]+$/.test(repo) ? repo : undefined;
 }
 
-/** De sha van HEAD, of null buiten een repo of zonder commit. @param {string | null} gitRoot @returns {string | null} */
+/** The sha of HEAD, or null outside a repo or without a commit. @param {string | null} gitRoot @returns {string | null} */
 function huidigeHead(gitRoot) {
   if (gitRoot === null) return null;
   const head = voer('git', ['rev-parse', 'HEAD'], gitRoot);
@@ -146,7 +146,7 @@ function tekstOptie(waarden, naam) {
   return typeof waarde === 'string' ? waarde : undefined;
 }
 
-// --- uitvoer per stap en het resultaatbestand ------------------------------------------------------------------------------
+// --- output per step and the result file ------------------------------------------------------------------------------
 
 class Verloop {
   /** @param {string} commando @param {boolean} dryRun */
@@ -169,7 +169,7 @@ class Verloop {
     this.stappen.push(stap);
   }
 
-  /** @param {string} id @param {string} melding @param {boolean} [schrijvend] een stap die (zonder --dry-run) schrijft */
+  /** @param {string} id @param {string} melding @param {boolean} [schrijvend] a step that writes (without --dry-run) */
   ok(id, melding, schrijvend = false) {
     this.meld({ id, status: 'ok', melding, herstel: null }, schrijvend);
     return true;
@@ -187,7 +187,7 @@ class Verloop {
     return false;
   }
 
-  /** Schrijft het resultaatbestand en de slotregel; geeft de exitcode. @param {string} bestand @param {string | null} gitRoot */
+  /** Writes the result file and the closing line; returns the exit code. @param {string} bestand @param {string | null} gitRoot */
   sluit(bestand, gitRoot) {
     const fouten = this.stappen.filter((stap) => stap.status === 'fout').length;
     const resultaat = {
@@ -213,7 +213,7 @@ class Verloop {
   }
 }
 
-// --- poorten: de vrij-regel, de keuze en .env.local ------------------------------------------------------------------------
+// --- poorten: the free rule, the choice and .env.local ------------------------------------------------------------------------
 
 /** @type {Bind} */
 function echteBind(poort, host) {
@@ -235,8 +235,8 @@ function heeftIpv6() {
 }
 
 /**
- * Vrij is: listen lukt op 127.0.0.1 en 0.0.0.0, en als de machine IPv6 heeft ook op ::1 en :: (Vite bindt op localhost,
- * vaak ::1).
+ * Free is: listen succeeds on 127.0.0.1 and 0.0.0.0, and when the machine has IPv6 also on ::1 and :: (Vite binds to localhost,
+ * often ::1).
  * @param {number} poort @param {VrijOpties} [opties]
  */
 export async function isVrij(poort, opties = {}) {
@@ -265,7 +265,7 @@ function vijf(set) {
   return [set.pg, set.mailUi, set.smtp, set.api, set.web];
 }
 
-/** De bezette poorten van een set. @param {Poortenset} set @param {VrijOpties} opties */
+/** The occupied ports of a set. @param {Poortenset} set @param {VrijOpties} opties */
 async function bezette(set, opties) {
   const bezet = [];
   for (const poort of vijf(set)) if (!(await isVrij(poort, opties))) bezet.push(poort);
@@ -273,7 +273,7 @@ async function bezette(set, opties) {
 }
 
 /**
- * De eerste k in 0..9 waarvoor alle vijf poorten basis + 10·k vrij zijn; anders null.
+ * The first k in 0..9 for which all five ports base + 10·k are free; otherwise null.
  * @param {VrijOpties} [opties] @returns {Promise<Poortenset | null>}
  */
 export async function kiesPoortenset(opties = {}) {
@@ -285,9 +285,9 @@ export async function kiesPoortenset(opties = {}) {
 }
 
 /**
- * Alleen voor tests: NIEUWE_APP_BEZETTE_POORTEN (komma's, leeg = niets bezet) vervangt de echte bind, zodat de poortkeuze
- * niet afhangt van wat er op de host draait, zoals de eigen lokale stack (#856). Niet gezet: de echte bind. Ook
- * scripts/dev.mjs gebruikt hem, zodat zijn poortcontrole in tests niet racet met andere tests die poorten bezetten.
+ * Only for tests: NIEUWE_APP_BEZETTE_POORTEN (commas, empty = nothing occupied) replaces the real bind, so that the port choice
+ * does not depend on what runs on the host, such as the own local stack (#856). Not set: the real bind.
+ * scripts/dev.mjs uses it too, so that its port check in tests does not race with other tests that occupy ports.
  * @returns {VrijOpties}
  */
 export function testBind() {
@@ -303,8 +303,8 @@ export function testBind() {
 }
 
 /**
- * De kopie van `.env.example` voor een poortenset: alleen de regels van ENV_SLEUTELS wijzigen; URL's houden protocol,
- * host, gebruiker, wachtwoord en pad.
+ * The copy of `.env.example` for a port set: only the lines of ENV_SLEUTELS change; URLs keep protocol,
+ * host, user, password and path.
  * @param {string} voorbeeld @param {Poortenset} poorten
  */
 export function maakEnvLocal(voorbeeld, poorten) {
@@ -336,7 +336,7 @@ function metPoort(url, poort) {
   return url.replace(URL_POORT, (_alles, /** @type {string} */ voor) => `${voor}${String(poort)}`);
 }
 
-/** De laatste waarde van een sleutel, zoals een env-bestand telt. @param {string} tekst @param {string} sleutel */
+/** The last value of a key, as an env file counts it. @param {string} tekst @param {string} sleutel */
 function envWaarde(tekst, sleutel) {
   let waarde;
   for (const regel of tekst.split('\n'))
@@ -344,7 +344,7 @@ function envWaarde(tekst, sleutel) {
   return waarde;
 }
 
-/** Een poortsleutel, zoals `port()` in scripts/doctor.sh: alleen een regel met cijfers telt. @param {string} tekst @param {string} sleutel */
+/** A port key, like `port()` in scripts/doctor.sh: only a line with digits counts. @param {string} tekst @param {string} sleutel */
 function envPoort(tekst, sleutel) {
   let poort;
   for (const regel of tekst.split('\n')) {
@@ -361,8 +361,8 @@ function urlPoort(url) {
 }
 
 /**
- * De poorten uit een bestaande `.env.local`. Een ontbrekende API_PORT of WEB_PORT krijgt de standaardwaarde; een ontbrekende
- * of onleesbare PG_PORT, MAIL_UI_PORT of SMTP_PORT staat in `ontbreekt` (geen terugval: de sandbox kan het bestand maskeren).
+ * The ports from an existing `.env.local`. A missing API_PORT or WEB_PORT gets the default value; a missing
+ * or unreadable PG_PORT, MAIL_UI_PORT or SMTP_PORT goes into `ontbreekt` (no fallback: the sandbox can mask the file).
  * @param {string | null} tekst
  * @returns {{ ontbreekt: string[] } | { ontbreekt: [], set: Poortenset, kloptNiet: string[] }}
  */
@@ -375,7 +375,7 @@ function leesEnvLocal(tekst) {
   const api = envPoort(inhoud, 'API_PORT') ?? STANDAARD_POORTEN.api;
   const web = envPoort(inhoud, 'WEB_PORT') ?? STANDAARD_POORTEN.web;
   const set = { pg, mailUi, smtp, api, web, origin: `http://localhost:${String(web)}` };
-  // Een URL-sleutel die er niet is, kan niet afwijken; een URL zonder poort of met een andere poort wel.
+  // A URL key that is not there cannot deviate; a URL without a port or with another port can.
   const kloptNiet = [...URL_BIJ].flatMap(([sleutel, soort]) => {
     const waarde = envWaarde(inhoud, sleutel);
     return waarde === undefined || urlPoort(waarde) === set[soort] ? [] : [sleutel];
@@ -383,7 +383,7 @@ function leesEnvLocal(tekst) {
   return { ontbreekt: [], set, kloptNiet };
 }
 
-/** Een bestaande `.env.local`: niets kiezen, niets schrijven, alleen de poorten overnemen. @param {Verloop} v @param {string} bestand */
+/** An existing `.env.local`: choose nothing, write nothing, only take over the ports. @param {Verloop} v @param {string} bestand */
 function neemOver(v, bestand) {
   const gelezen = leesEnvLocal(leesTekst(bestand));
   if (!('set' in gelezen)) {
@@ -408,8 +408,8 @@ function neemOver(v, bestand) {
 }
 
 /**
- * `true` alleen als het pad niet bestaat (ENOENT); een onleesbaar of gemaskeerd bestand telt als aanwezig. Een leespoging in
- * plaats van een aparte bestaanscontrole: tussen controleren en schrijven zit dan geen venster (het schrijven gebruikt `wx`).
+ * `true` only when the path does not exist (ENOENT); an unreadable or masked file counts as present. A read attempt instead
+ * of a separate existence check: then there is no window between checking and writing (the write uses `wx`).
  * @param {string} bestand
  */
 function ontbreekt(bestand) {
@@ -447,7 +447,7 @@ async function poorten(v, ctx) {
     v.fout('env', '.env.example niet gevonden', 'draai vanuit de app-map (~/code/<slug>)');
     return;
   }
-  // `wx`: nooit een bestaand bestand overschrijven, ook niet als het tussen de controle en hier ontstond.
+  // `wx`: never overwrite an existing file, not even when it appeared between the check and here.
   if (!v.dryRun) writeFileSync(bestand, maakEnvLocal(voorbeeld, set), { flag: 'wx' });
   v.ok('env', '.env.local uit .env.example met de gekozen poorten', true);
 }
@@ -456,7 +456,7 @@ async function poorten(v, ctx) {
 
 const HERSTEL_EIGENAAR = 'stop en leg het de eigenaar voor (docs/nieuwe-app.md, 5.1)';
 
-/** De ouders van een commit; leeg als de commit niet bestaat. @param {Programma} git @param {string} rev */
+/** The parents of a commit; empty when the commit does not exist. @param {Programma} git @param {string} rev */
 function ouders(git, rev) {
   const r = git('rev-list', '--parents', '-n', '1', rev);
   return r.ok ? r.stdout.trim().split(' ').slice(1) : [];
@@ -469,7 +469,7 @@ function revParse(git, rev) {
 }
 
 /**
- * Al gekoppeld: HEAD of HEAD~1 (na de hernoem-commit van 5.2) is een merge waarvan de tweede ouder in template/main zit.
+ * Already connected: HEAD or HEAD~1 (after the rename commit of 5.2) is a merge whose second parent is in template/main.
  * @param {Verloop} v @param {Programma} git
  */
 function alGekoppeld(v, git) {
@@ -489,7 +489,7 @@ function alGekoppeld(v, git) {
   return false;
 }
 
-/** De remote `template` met push-URL DISABLED; een bestaande met een andere URL is fout. @param {Verloop} v @param {Programma} git @param {string} url */
+/** The remote `template` with push URL DISABLED; an existing one with another URL is an error. @param {Verloop} v @param {Programma} git @param {string} url */
 function remoteKlaar(v, git, url) {
   const bestaand = git('config', '--get', 'remote.template.url');
   const huidig = bestaand.ok ? bestaand.stdout.trim() : null;
@@ -516,7 +516,7 @@ function remoteKlaar(v, git, url) {
 }
 
 /**
- * Haalt template/main op; met --dry-run alleen naar FETCH_HEAD, zonder remote of ref. Geeft de ref, of null bij een fout.
+ * Fetches template/main; with --dry-run only into FETCH_HEAD, without a remote or ref. Returns the ref, or null on an error.
  * @param {Verloop} v @param {Programma} git @param {string} url
  */
 function haalOp(v, git, url) {
@@ -534,7 +534,7 @@ function haalOp(v, git, url) {
   return ref;
 }
 
-/** Harde voorwaarde: de tree van HEAD is die van template/main; anders verbergt `-s ours` het verschil. @param {Verloop} v @param {Programma} git @param {string} ref */
+/** Hard condition: the tree of HEAD is that of template/main; otherwise `-s ours` hides the difference. @param {Verloop} v @param {Programma} git @param {string} ref */
 function treeGelijk(v, git, ref) {
   const appTree = revParse(git, 'HEAD^{tree}');
   const templateTree = revParse(git, `${ref}^{tree}`);
@@ -600,7 +600,7 @@ const COMMANDOTAGS = new Set(['BEGIN', 'SET', 'COMMIT', 'ROLLBACK']);
  * @typedef {{ id: string, wie: 'migrator' | 'api', sql: string[], melding: string, klopt: (waarde: string, r: Uitvoer) => boolean }} Bewering
  */
 
-/** De zes beweringen uit playbook 8. @param {number} migraties @param {string} apiGebruiker @returns {Bewering[]} */
+/** The six assertions from playbook 8. @param {number} migraties @param {string} apiGebruiker @returns {Bewering[]} */
 function beweringen(migraties, apiGebruiker) {
   const n = String(migraties);
   /** @param {string} verwacht @returns {Bewering['klopt']} */
@@ -654,8 +654,8 @@ function beweringen(migraties, apiGebruiker) {
 }
 
 /**
- * De PG-poort: --pg, anders het resultaat van `poorten`; nooit `.env.local`. Het resultaat telt alleen als het vers is:
- * uitslag ok, geen dry-run en dezelfde head als nu (beide null buiten een repo).
+ * The PG port: --pg, else the result of `poorten`; never `.env.local`. The result counts only when it is fresh:
+ * outcome ok, no dry run and the same head as now (both null outside a repo).
  * @param {Context} ctx
  */
 function pgPoort(ctx) {
@@ -668,7 +668,7 @@ function pgPoort(ctx) {
   return typeof pg === 'number' && Number.isInteger(pg) ? pg : undefined;
 }
 
-/** Gebruikers en wachtwoorden uit `.env.example` (lokale demowaarden), met de PG-poort erin. @param {string} root @param {number} pg */
+/** Users and passwords from `.env.example` (local demo values), with the PG port in them. @param {string} root @param {number} pg */
 function databaseUrls(root, pg) {
   const voorbeeld = leesTekst(path.join(root, '.env.example')) ?? '';
   const [migrator, api] = ['MIGRATOR_DATABASE_URL', 'DATABASE_URL'].map((sleutel) => envWaarde(voorbeeld, sleutel));
@@ -693,7 +693,7 @@ function dbBewijs(v, ctx) {
   try {
     migraties = readdirSync(path.join(ctx.root, 'db/migrations')).filter((naam) => naam.endsWith('.sql')).length;
   } catch {
-    // geen map: nul migraties verwacht, de vergelijking meldt het verschil
+    // no directory: zero migrations expected, the comparison reports the difference
   }
   for (const bewering of beweringen(migraties, urls.gebruiker)) {
     const url = bewering.wie === 'migrator' ? urls.migrator : urls.api;
@@ -710,7 +710,7 @@ function dbBewijs(v, ctx) {
   return true;
 }
 
-// --- preflight (alleen lezend) ---------------------------------------------------------------------------------------------
+// --- preflight (read-only) ---------------------------------------------------------------------------------------------
 
 /** @param {string} bestand */
 function uitvoerbaar(bestand) {
@@ -728,7 +728,7 @@ function opPad(naam) {
   return mappen.some((map) => map !== '' && uitvoerbaar(path.join(map, naam)));
 }
 
-/** Een veld uit os-release, zonder aanhalingstekens. @param {string} tekst @param {string} naam */
+/** A field from os-release, without quotes. @param {string} tekst @param {string} naam */
 function osVeld(tekst, naam) {
   return new RegExp(`^${naam}=["']?([^"'\\n]*)["']?$`, 'm').exec(tekst)?.[1];
 }
@@ -793,8 +793,8 @@ function stapMachine(v, ctx) {
 }
 
 /**
- * Buiten een repo is er geen `.claude/gates.json`: dan komt de template uit het curl-blok van START-NIEUWE-APP.md naast dit
- * script of in ~/setup (stap 6 zet beide daar). Geen letterlijke repo hier: een fork past alleen die twee plekken aan.
+ * Outside a repo there is no `.claude/gates.json`: then the template comes from the curl block of START-NIEUWE-APP.md next to this
+ * script or in ~/setup (step 6 puts both there). No literal repo here: a fork only adjusts those two places.
  */
 function templateUitStart() {
   for (const map of [import.meta.dirname, path.join(homedir(), 'setup')]) {
@@ -858,7 +858,7 @@ function stapGithub(v, gh, ctx) {
   }
 }
 
-/** `owner/repo` uit een GitHub-URL, in kleine letters. @param {string} url */
+/** `owner/repo` from a GitHub URL, in lower case. @param {string} url */
 function githubRepo(url) {
   return /github\.com[:/]([^/]+\/[^/]+?)(?:\.git)?\/?$/.exec(url.trim())?.[1]?.toLowerCase();
 }
@@ -909,10 +909,10 @@ async function preflight(v, ctx) {
   else v.sla('poorten', `standaardpoort bezet (${bezet.join(', ')}): poorten verschuift naar een vrije set`);
 }
 
-// --- repo-instellingen (playbook 6.1-controle en 6.2) ----------------------------------------------------------------------
+// --- repo-instellingen (playbook 6.1 check and 6.2) ----------------------------------------------------------------------
 
 const REPO = /^[\w.-]+\/[\w.-]+$/;
-/** Grens van GitHub voor de beschrijving van een repo (spec werking 7). */
+/** GitHub's limit for the description of a repo (spec behaviour 7). */
 const MAX_BESCHRIJVING = 350;
 const HERSTEL_GH = 'controleer gh auth status en het netwerk; draai repo-instellingen opnieuw';
 const HERSTEL_LEZEN = 'controleer gh auth status en draai opnieuw; blijft het, vraag de eigenaar';
@@ -932,7 +932,7 @@ function instellingenHerstel(repo) {
 }
 
 /**
- * Melding en herstel per bevindingcode van scripts/kit/ruleset-controle.mjs (spec, Hergebruik en UX).
+ * Notice and repair per finding code of scripts/kit/ruleset-controle.mjs (spec, Hergebruik en UX).
  * @typedef {(repo: string, details: string) => readonly [string, string]} Tekst
  * @type {ReadonlyMap<string, Tekst>}
  */
@@ -966,7 +966,7 @@ const BEVINDING_TEKST = new Map(
 );
 
 /**
- * Per bevinding een stap `fout` (id: de code in kleine letters, `-` voor `_`); zonder bevindingen de eigen ok-stap.
+ * Per finding a step `fout` (id: the code in lower case, `-` for `_`); without findings the own ok step.
  * @param {Verloop} v @param {{ code: string, details: string[] }[]} bevindingen
  * @param {{ repo: string, id: string, ok: string }} stap
  */
@@ -980,7 +980,7 @@ function meldBevindingen(v, bevindingen, stap) {
   }
 }
 
-/** `requiredChecks` uit `.claude/decisions.json` (ADR 0068 punt 1), of undefined. @param {string} root */
+/** `requiredChecks` from `.claude/decisions.json` (ADR 0068 point 1), or undefined. @param {string} root */
 function leesRequiredChecks(root) {
   const lijst = veld(leesJson(path.join(root, '.claude/decisions.json')), 'requiredChecks');
   if (!Array.isArray(lijst) || lijst.length === 0 || !lijst.every((naam) => typeof naam === 'string')) return undefined;
@@ -988,8 +988,8 @@ function leesRequiredChecks(root) {
 }
 
 /**
- * `--controleer`: ruleset en instellingen tegen scripts/github-ruleset.sh en playbook 6.2, alleen lezend (werking 7).
- * Beide functies draaien altijd.
+ * `--controleer`: ruleset and settings against scripts/github-ruleset.sh and playbook 6.2, read-only (behaviour 7).
+ * Both functions always run.
  * @param {Verloop} v @param {string} root @param {string} repo
  */
 async function controleer(v, root, repo) {
@@ -1017,8 +1017,8 @@ async function controleer(v, root, repo) {
 }
 
 /**
- * De ouders van een commit op GitHub (`gh api repos/<repo>/commits/<ref>`, zonder --jq): de sha's, of de eerste regel
- * van de gh-melding (ook bij onleesbare JSON) met `ontbreekt` waar bij een 404.
+ * The parents of a commit on GitHub (`gh api repos/<repo>/commits/<ref>`, without --jq): the shas, or the first line
+ * of the gh notice (also on unreadable JSON) with `ontbreekt` true on a 404.
  * @param {Programma} gh @param {string} repo @param {string} ref
  * @returns {{ ouders: string[] } | { fout: string, ontbreekt?: boolean }}
  */
@@ -1038,16 +1038,16 @@ function commitOuders(gh, repo, ref) {
 }
 
 /**
- * `main` op GitHub heeft de vorm hernoem-commit (één ouder) boven koppel-merge (twee ouders), zoals de controle van 6.1:
- * `commits/main`, daarna `commits/<sha van de eerste ouder>`. Een 404 op `main` is de verkeerde vorm (eerst de push);
- * elke andere gh-fout op een van beide is onleesbaar (werking 7).
+ * `main` on GitHub has the shape rename commit (one parent) above connect merge (two parents), like the check of 6.1:
+ * `commits/main`, then `commits/<sha van de eerste ouder>`. A 404 on `main` is the wrong shape (the push first);
+ * every other gh error on either one is unreadable (behaviour 7).
  * @param {Verloop} v @param {Programma} gh @param {string} repo
  */
 function mainVorm(v, gh, repo) {
   const main = commitOuders(gh, repo, 'main');
   const eerste = 'ouders' in main ? main.ouders[0] : undefined;
   const vorige = eerste === undefined ? { ouders: [] } : commitOuders(gh, repo, eerste);
-  // Een 404 op `main` zelf valt door naar de vormfout; op de eerste ouder is elke fout onleesbaar.
+  // A 404 on `main` itself falls through to the shape error; on the first parent every error is unreadable.
   const stuk = 'fout' in main && main.ontbreekt !== true ? main : 'fout' in vorige ? vorige : undefined;
   if (stuk !== undefined) return v.fout('main-vorm', `main op GitHub niet te lezen: ${stuk.fout}`, HERSTEL_GH);
   const aantal = (/** @type {typeof main} */ r) => ('ouders' in r ? r.ouders.length : undefined);
@@ -1061,7 +1061,7 @@ function mainVorm(v, gh, repo) {
 }
 
 /**
- * Eén schrijvende `gh`-aanroep als stap; met --dry-run alleen gemeld. Bij een fout alleen de eerste stderr-regel.
+ * One writing `gh` call as a step; with --dry-run only reported. On an error only the first stderr line.
  * @param {Verloop} v @param {Programma} gh @param {{ id: string, naam: string, wat: string, args: string[] }} stap
  */
 function schrijf(v, gh, stap) {
@@ -1075,7 +1075,7 @@ function schrijf(v, gh, stap) {
 }
 
 /**
- * Schrijft precies wat MERGE_METHODEN, WORKFLOW_RECHTEN en ACTIONS toetsen (playbook 6.2); de ruleset zet de eigenaar.
+ * Writes exactly what MERGE_METHODEN, WORKFLOW_RECHTEN and ACTIONS check (playbook 6.2); the owner sets the ruleset.
  * @param {Verloop} v @param {Programma} gh @param {{ repo: string, beschrijving: string | undefined }} doel
  */
 function schrijfInstellingen(v, gh, doel) {
@@ -1140,7 +1140,7 @@ async function repoInstellingen(v, ctx) {
   return schrijfInstellingen(v, gh, { repo, beschrijving: tekstOptie(ctx.waarden, 'beschrijving') });
 }
 
-// --- ingang ------------------------------------------------------------------------------------------------------------------
+// --- entry point ------------------------------------------------------------------------------------------------------------------
 
 /**
  * @typedef {{ opties: Record<string, { type: 'string' | 'boolean' }>, voer: (v: Verloop, ctx: Context) => unknown }} Deelcommando
@@ -1160,17 +1160,17 @@ const DEELCOMMANDOS = new Map([
   ],
 ]);
 
-// Engelse namen (spec english-conversion-expand, AC-19, AC-35): het Nederlandse woord blijft canoniek (D2), dus
-// resultaatbestand, `commando` en meldingen blijven Nederlands. Dit bestand werkt los in ~/setup en importeert de tabel
-// niet; de paren zijn een kopie van `newAppSubcommands` en `newAppFlags` in rails/hooks/lib/bilingual.mjs (D22).
-/** @type {ReadonlyMap<string, string>} Engels deelcommando → Nederlands */
+// English names (spec english-conversion-expand, AC-19, AC-35): the Dutch word stays canonical (D2), so the
+// result file, `commando` and notices stay Dutch. This file works on its own in ~/setup and does not import the table;
+// the pairs are a copy of `newAppSubcommands` and `newAppFlags` in rails/hooks/lib/bilingual.mjs (D22).
+/** @type {ReadonlyMap<string, string>} English subcommand → Dutch */
 const ENGELSE_DEELCOMMANDOS = new Map([
   ['connect', 'koppel'],
   ['ports', 'poorten'],
   ['db-proof', 'db-bewijs'],
   ['repo-settings', 'repo-instellingen'],
 ]);
-/** @type {ReadonlyArray<readonly [string, string, 'string' | 'boolean']>} [Nederlands, Engels, type] */
+/** @type {ReadonlyArray<readonly [string, string, 'string' | 'boolean']>} [Dutch, English, type] */
 const ENGELSE_VLAGGEN = [
   ['--zichtbaarheid', '--visibility', 'string'],
   ['--beschrijving', '--description', 'string'],
@@ -1178,9 +1178,9 @@ const ENGELSE_VLAGGEN = [
 ];
 
 /**
- * De argumenten met elke Engelse vlag (ook `--vlag=waarde`) als Nederlandse, tot een kale `--`. Een waardevlag onder
- * beide namen is een gebruiksfout (D23); een booleaanse vlag onder beide namen telt als twee keer gegeven, wat parseArgs
- * toelaat. @param {string[]} args @returns {string[] | string} een tekst bij verkeerd gebruik
+ * The arguments with every English flag (also `--vlag=waarde`) as a Dutch one, up to a bare `--`. A value flag under
+ * both names is a usage error (D23); a boolean flag under both names counts as given twice, which parseArgs
+ * allows. @param {string[]} args @returns {string[] | string} a text on wrong usage
  */
 function nederlandseVlaggen(args) {
   const einde = args.indexOf('--');
@@ -1204,7 +1204,7 @@ function gebruik(reden) {
 }
 
 /**
- * De opties van een deelcommando; een tekst bij verkeerd gebruik.
+ * The options of a subcommand; a text on wrong usage.
  * @param {Deelcommando} deelcommando @param {string[]} ruweArgs
  * @returns {Record<string, unknown> | string}
  */
@@ -1230,8 +1230,8 @@ function leesOpties(deelcommando, ruweArgs) {
 }
 
 /**
- * Gebruiksfout bij de opties van repo-instellingen: `--repo` verplicht als `owner/slug`, `--beschrijving` hooguit
- * MAX_BESCHRIJVING tekens. @param {Record<string, unknown>} waarden @returns {string | undefined}
+ * Usage error in the options of repo-instellingen: `--repo` mandatory as `owner/slug`, `--beschrijving` at most
+ * MAX_BESCHRIJVING characters. @param {Record<string, unknown>} waarden @returns {string | undefined}
  */
 function repoOptiesFout(waarden) {
   const repo = tekstOptie(waarden, 'repo');
@@ -1243,7 +1243,7 @@ function repoOptiesFout(waarden) {
   return undefined;
 }
 
-/** @param {string[]} argv @returns {Promise<number>} de exitcode */
+/** @param {string[]} argv @returns {Promise<number>} the exit code */
 async function main(argv) {
   const [gegeven = '', ...rest] = argv;
   const naam = ENGELSE_DEELCOMMANDOS.get(gegeven) ?? gegeven;
@@ -1254,7 +1254,7 @@ async function main(argv) {
   const gitRoot = top.ok && top.stdout.trim() !== '' ? top.stdout.trim() : null;
   const map = gitRoot ?? path.join(homedir(), 'setup');
   const bestand = path.join(map, '.template', `nieuwe-app-${naam}.json`);
-  // Eerst het eigen oude resultaat weg: een afgebroken run of verkeerd gebruik laat geen oud bestand staan.
+  // First remove the own old result: an aborted run or wrong usage leaves no old file behind.
   rmSync(bestand, { force: true });
   const waarden = leesOpties(deelcommando, rest);
   if (typeof waarden === 'string') return gebruik(waarden);

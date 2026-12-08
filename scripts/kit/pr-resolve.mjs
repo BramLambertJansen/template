@@ -1,9 +1,9 @@
-// `pnpm pr:resolve <nr>` (ADR 0098, spec botgesprekken-sluiten): sluit precies de reviewgesprekken die een bot opende, die
-// na de laatste botopmerking door een mens met schrijfrecht beantwoord zijn en die GitHub als verouderd meldt. Dezelfde vorm
-// als het mergescript: pure functies die redenen teruggeven, de API als parameter, elke aanroep afgevangen, schrijfacties pas
-// aan het eind. Vóór enige mutatie drie trappen: lokale HEAD, kop van main en modus; de PR en de gesprekken (GraphQL, tien
-// pagina's van 100); de PR zelf en de padtoets van het mergescript op de kop van main. Verouderd bewijst geen oplossing: dit
-// script is een vangnet voor de route van de hoofdsessie, geen grens (framework §13).
+// `pnpm pr:resolve <nr>` (ADR 0098, spec botgesprekken-sluiten): resolves exactly the review threads that a bot opened, that
+// a human with write access answered after the last bot comment and that GitHub reports as outdated. The same shape
+// as the merge script: pure functions that return reasons, the API as a parameter, every call caught, writes only
+// at the end. Before any mutation three stages: local HEAD, tip of main and mode; the PR and the threads (GraphQL, ten
+// pages of 100); the PR itself and the path check of the merge script on the tip of main. Outdated proves no fix: this
+// script is a safety net for the route of the main session, no boundary (framework §13).
 import { execFileSync } from 'node:child_process';
 import { gitText, readAuthority } from '../../rails/hooks/lib/authority-context.mjs';
 import { bestandOp, gh, leesModus, nummerUit, padRedenen, ZONDER_BIN } from './pr-merge.mjs';
@@ -22,17 +22,17 @@ const KAN_NIET = 'GitHub staat sluiten niet toe';
 const MISLUKT = 'sluiten mislukt';
 const ONLEESBAAR_PR = 'de PR of de gesprekken zijn niet te lezen';
 const TE_VEEL = 'meer dan 1000 gesprekken: de eigenaar sluit ze';
-// De cloudproxy weigert GitHub GraphQL (docs/ENVIRONMENT.md, "Cloud: commit, push, PR en bewijs"); dit script leest en sluit
-// gesprekken alleen via GraphQL. Zonder deze stop kwam de algemene reden ONLEESBAAR_PR, die naar een verkeerde oorzaak wijst.
+// The cloud proxy refuses GitHub GraphQL (docs/ENVIRONMENT.md, "Cloud: commit, push, PR en bewijs"); this script reads and resolves
+// threads only via GraphQL. Without this stop the general reason ONLEESBAAR_PR came, which points to a wrong cause.
 export const CLOUD_NIET =
   'pr:resolve werkt niet in een cloudsessie (GitHub GraphQL is daar geblokkeerd): de eigenaar sluit het gesprek op GitHub';
 
-/** De stop vóór elke GitHub-aanroep in een cloudsessie, of `null`. @param {Record<string, string | undefined>} env */
+/** The stop before every GitHub call in a cloud session, or `null`. @param {Record<string, string | undefined>} env */
 export function cloudStop(env) {
   return env['CLAUDE_CODE_REMOTE'] === 'true' ? CLOUD_NIET : null;
 }
 
-// Vaste tekst, nooit uit invoer opgebouwd: de invoer gaat als variabelen mee.
+// Fixed text, never built from input: the input goes along as variables.
 const LEES_QUERY = `query($owner: String!, $name: String!, $number: Int!, $after: String) {
   repository(owner: $owner, name: $name) {
     pullRequest(number: $number) {
@@ -85,13 +85,13 @@ const tekst = (waarde) => (typeof waarde === 'string' ? waarde : '');
 /** @param {unknown} waarde */
 const isObject = (waarde) => typeof waarde === 'object' && waarde !== null && !Array.isArray(waarde);
 
-/** De opmerkingen van een gesprek, of `[]` als `comments.nodes` geen lijst is. @param {unknown} gesprek @returns {unknown[]} */
+/** The comments of a thread, or `[]` when `comments.nodes` is not a list. @param {unknown} gesprek @returns {unknown[]} */
 function opmerkingen(gesprek) {
   const nodes = pad(gesprek, 'comments', 'nodes');
   return Array.isArray(nodes) ? nodes : [];
 }
 
-/** Een opmerking die leesbaar is (AC-2): url, associatie, ISO-tijd, auteur `null` of met `__typename`, `SUBMITTED`. @param {unknown} node */
+/** A comment that is readable (AC-2): url, association, ISO time, author `null` or with `__typename`, `SUBMITTED`. @param {unknown} node */
 function opmerkingLeesbaar(node) {
   const createdAt = veld(node, 'createdAt');
   const author = veld(node, 'author');
@@ -106,7 +106,7 @@ function opmerkingLeesbaar(node) {
   );
 }
 
-/** De opmerkingen: een niet-lege, volledige lijst van leesbare opmerkingen met een `createdAt` die niet daalt. @param {unknown} gesprek */
+/** The comments: a non-empty, complete list of readable comments with a `createdAt` that does not drop. @param {unknown} gesprek */
 function opmerkingenLeesbaar(gesprek) {
   const nodes = pad(gesprek, 'comments', 'nodes');
   if (!Array.isArray(nodes) || nodes.length === 0) return false;
@@ -117,7 +117,7 @@ function opmerkingenLeesbaar(gesprek) {
   return tijden.every((tijd, index) => index === 0 || tijd >= (tijden[index - 1] ?? tijd));
 }
 
-/** Het gesprek zelf (AC-2). @param {unknown} gesprek */
+/** The thread itself (AC-2). @param {unknown} gesprek */
 function gesprekLeesbaar(gesprek) {
   return (
     tekst(veld(gesprek, 'id')) !== '' &&
@@ -130,7 +130,7 @@ function gesprekLeesbaar(gesprek) {
 }
 
 /**
- * Een botopmerking, een antwoord (een `User` met schrijfrecht, OV-1) of geen van beide.
+ * A bot comment, an answer (a `User` with write access, OV-1) or neither.
  * @param {unknown} node @returns {'bot' | 'antwoord' | null}
  */
 function soortVan(node) {
@@ -141,8 +141,8 @@ function soortVan(node) {
 }
 
 /**
- * Hoogstens één reden waarom een gesprek open blijft, de eerste in de vaste volgorde (AC-1, AC-2); leeg: sluitbaar. De
- * aanroeper toetst `isResolved` `true` vooraf (AC-5).
+ * At most one reason why a thread stays open, the first in the fixed order (AC-1, AC-2); empty: resolvable. The
+ * caller checks `isResolved` `true` beforehand (AC-5).
  * @param {unknown} gesprek @returns {string[]}
  */
 export function gesprekRedenen(gesprek) {
@@ -158,7 +158,7 @@ export function gesprekRedenen(gesprek) {
 /** @param {string[]} redenen @returns {Uitkomst} */
 const stop = (redenen) => ({ uit: [], fout: [KOP, ...redenen.map((reden) => `- ${reden}`)], code: 1 });
 
-/** De PR uit een leesantwoord, of `null` bij `errors` of zonder object. @param {unknown} body */
+/** The PR from a read response, or `null` on `errors` or without an object. @param {unknown} body */
 function prUit(body) {
   if (!isObject(body) || veld(body, 'errors') !== undefined) return null;
   const pr = pad(body, 'data', 'repository', 'pullRequest');
@@ -167,13 +167,13 @@ function prUit(body) {
 
 const PR_VELDEN = ['state', 'baseRefName', 'isCrossRepository', 'headRefOid'];
 
-/** Een latere pagina hoort bij dezelfde PR als de eerste. @param {unknown} pr @param {unknown} eerste */
+/** A later page belongs to the same PR as the first. @param {unknown} pr @param {unknown} eerste */
 const zelfdePr = (pr, eerste) =>
   PR_VELDEN.every((naam) => veld(pr, naam) === veld(eerste, naam)) &&
   pad(pr, 'reviewThreads', 'totalCount') === pad(eerste, 'reviewThreads', 'totalCount');
 
 /**
- * Eén pagina: de gesprekken en de cursor van de volgende pagina (`null`: laatste), of `null` als hij niet te lezen is.
+ * One page: the threads and the cursor of the next page (`null`: last), or `null` when it cannot be read.
  * @param {unknown} pr @returns {{ nodes: unknown[], volgende: string | null } | null}
  */
 function paginaUit(pr) {
@@ -186,7 +186,7 @@ function paginaUit(pr) {
 }
 
 /**
- * Alle pagina's (AC-4): de PR-velden van de eerste pagina en alle gesprekken, of een reden van trap 2.
+ * All pages (AC-4): the PR fields of the first page and all threads, or a reason of stage 2.
  * @param {Graphql} graphql @param {{ owner: string, name: string, number: number }} doel
  * @returns {{ pr: unknown, gesprekken: unknown[] } | { reden: string }}
  */
@@ -217,7 +217,7 @@ function leesGesprekken(graphql, doel) {
   return { reden: TE_VEEL };
 }
 
-/** De SHA van de kop van main; `''` als `rest` gooit of geen tekst geeft. @param {Api} rest @param {string} repo */
+/** The SHA of the tip of main; `''` when `rest` throws or gives no text. @param {Api} rest @param {string} repo */
 function kopVanMain(rest, repo) {
   try {
     return tekst(pad(rest(`repos/${repo}/branches/main`), 'commit', 'sha'));
@@ -227,7 +227,7 @@ function kopVanMain(rest, repo) {
 }
 
 /**
- * Trap 1 (AC-3): lokale HEAD, kop van main en modus, elk alleen; geeft de SHA van main en de padtabel, of de reden.
+ * Stage 1 (AC-3): local HEAD, tip of main and mode, each alone; returns the SHA of main and the path table, or the reason.
  * @param {Api} rest @param {{ repo: string, head: string }} doel
  * @returns {{ mainSha: string, gates: unknown } | { reden: string }}
  */
@@ -242,7 +242,7 @@ function trapEen(rest, { repo, head }) {
 }
 
 /**
- * Trap 3 (AC-3): de PR zelf en de padtoets van het mergescript op de kop van main, alle redenen samen.
+ * Stage 3 (AC-3): the PR itself and the path check of the merge script on the tip of main, all reasons together.
  * @param {unknown} pr @param {{ head: string, paden: string[] }} doel @returns {string[]}
  */
 function trapDrie(pr, { head, paden }) {
@@ -258,7 +258,7 @@ function trapDrie(pr, { head, paden }) {
   return [...redenen, ...paden];
 }
 
-/** Sluit één gesprek; `true` alleen als GitHub het gevraagde gesprek als gesloten teruggeeft (AC-5). @param {Graphql} graphql @param {string} id */
+/** Resolves one thread; `true` only when GitHub returns the requested thread as resolved (AC-5). @param {Graphql} graphql @param {string} id */
 function sluit(graphql, id) {
   try {
     const body = graphql(SLUIT_MUTATIE, { threadId: id });
@@ -270,7 +270,7 @@ function sluit(graphql, id) {
   }
 }
 
-/** `<pad> (<url>)`; onleesbaar wordt `?`. @param {unknown} gesprek */
+/** `<pad> (<url>)`; unreadable becomes `?`. @param {unknown} gesprek */
 function plek(gesprek) {
   const padTekst = veld(gesprek, 'path');
   const url = veld(opmerkingen(gesprek)[0], 'url');
@@ -278,7 +278,7 @@ function plek(gesprek) {
 }
 
 /**
- * Na alle toetsen: per gesprek in leesvolgorde een regel, dan de slotregel (AC-5, AC-6).
+ * After all checks: per thread in read order a line, then the closing line (AC-5, AC-6).
  * @param {Graphql} graphql @param {{ nummer: number, gesprekken: unknown[] }} doel @returns {Uitkomst}
  */
 function schrijf(graphql, { nummer, gesprekken }) {
@@ -297,8 +297,8 @@ function schrijf(graphql, { nummer, gesprekken }) {
 }
 
 /**
- * De drie trappen en daarna het sluiten (AC-3 tot en met AC-6). `fout`: regels voor stderr (een stop); `uit`: die voor
- * stdout; bij een stop is `uit` leeg en is er geen mutatie.
+ * The three stages and then the resolving (AC-3 up to and including AC-6). `fout`: lines for stderr (a stop); `uit`: those for
+ * stdout; on a stop `uit` is empty and there is no mutation.
  * @param {{ rest: Api, graphql: Graphql }} api @param {{ repo: string, nummer: number, head: string }} doel
  * @returns {Uitkomst}
  */
@@ -315,8 +315,8 @@ export function sluitGesprekken({ rest, graphql }, { repo, nummer, head }) {
 }
 
 /**
- * `gh api graphql` met de vaste tekst als `query` en de variabelen als `-f` (tekst) of `-F` (getal); `null` gaat niet mee.
- * Een exitcode anders dan 0 of geen JSON op stdout: gooit.
+ * `gh api graphql` with the fixed text as `query` and the variables as `-f` (text) or `-F` (number); `null` does not go along.
+ * An exit code other than 0 or no JSON on stdout: throws.
  * @type {Graphql}
  */
 function graphql(query, variabelen) {

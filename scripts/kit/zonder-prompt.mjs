@@ -1,5 +1,5 @@
-// Spec zonder-prompt (leerpunt #873): een document dat een commando buiten de sandbox "zonder prompt" noemt, klopt met
-// `permissions.allow`, `ask` en `deny` in .claude/settings.json. Aangeroepen vanuit `docsViolations` (check-docs.mjs).
+// Spec zonder-prompt (lesson #873): a document that names a command outside the sandbox "zonder prompt" agrees with
+// `permissions.allow`, `ask` and `deny` in .claude/settings.json. Called from `docsViolations` (check-docs.mjs).
 
 import { adrStatus } from '../../rails/hooks/lib/ac-dekking.mjs';
 import { canonical, escape, readWords } from '../../rails/hooks/lib/bilingual.mjs';
@@ -34,7 +34,7 @@ const woorden = (dutch) =>
 const CLAIM = new RegExp(`(?<![\\p{L}\\p{N}_-])${woorden('zonder prompt')}(?![\\p{L}\\p{N}_-])`, 'giu');
 const HOOKZIN = new RegExp(`(?<![\\p{L}\\p{N}_-])(?:${woorden('rolhek')}|hooks?)(?![\\p{L}\\p{N}_-])`, 'iu');
 const ZINSGRENS = /;|[.!?](?=\s)|\n[ \t]*\n/g;
-// Scheiding binnen een opsomming: komma, "en", "of" en witruimte, maar geen witregel (die eindigt de alinea).
+// Separator inside an enumeration: comma, "en", "of" and whitespace, but no blank line (that ends the paragraph).
 const SCHEIDING = new RegExp(`^(?:[ \\t,]|\\n(?![ \\t]*\\n)|\\b${woorden('en')}\\b|\\b${woorden('of')}\\b)*$`);
 const COMMANDO = /^[a-z]\S*\s+\S/;
 
@@ -50,7 +50,7 @@ function teksten(waarde) {
   return Array.isArray(waarde) ? waarde.filter((x) => typeof x === 'string') : [];
 }
 
-/** @param {string[]} regels @returns {string[]} de patronen binnen `Bash(…)` */
+/** @param {string[]} regels @returns {string[]} the patterns inside `Bash(…)` */
 function bash(regels) {
   return regels.flatMap((regel) => (regel.startsWith('Bash(') && regel.endsWith(')') ? [regel.slice(5, -1)] : []));
 }
@@ -76,8 +76,8 @@ function leesRegels(tekst) {
 }
 
 /**
- * Dekt een permissiepatroon het commando, zoals in Claude Code: `*` is elke tekst, een afsluitende ` *` dekt ook het kale
- * commando. Het commando wordt letterlijk getoetst.
+ * Whether a permission pattern covers the command, as in Claude Code: `*` is any text, a closing ` *` also covers the
+ * bare command. The command is tested literally.
  * @param {string} patroon @param {string} commando
  */
 export function dekt(patroon, commando) {
@@ -89,7 +89,7 @@ export function dekt(patroon, commando) {
   return new RegExp(`^${bron}${patroon.endsWith(' *') ? '(?: .*)?' : ''}$`, 's').test(commando);
 }
 
-/** @param {Regels} regels @param {string} commando @returns {string | null} de reden, of null als de claim klopt */
+/** @param {Regels} regels @param {string} commando @returns {string | null} the reason, or null when the claim holds */
 function reden(regels, commando) {
   for (const lijst of /** @type {const} */ (['deny', 'ask'])) {
     if (regels[lijst].some((p) => dekt(p, commando))) return `staat in permissions.${lijst}`;
@@ -98,7 +98,7 @@ function reden(regels, commando) {
   return buiten && !regels.allow.some((p) => dekt(p, commando)) ? 'staat niet in permissions.allow' : null;
 }
 
-/** Codeblokken tussen hekken worden lege regels; de regelnummers blijven gelijk. @param {string} tekst */
+/** Code blocks between fences become empty lines; the line numbers stay the same. @param {string} tekst */
 function zonderBlokken(tekst) {
   /** @type {string | null} */
   let open = null;
@@ -120,7 +120,7 @@ function inSpan(spans, index) {
   return spans.some((span) => index >= span.start && index < span.eind);
 }
 
-/** De zin rond `index`, met codespans weggelaten. @param {string} tekst @param {{ start: number, eind: number }[]} spans @param {number} index */
+/** The sentence around `index`, with code spans left out. @param {string} tekst @param {{ start: number, eind: number }[]} spans @param {number} index */
 function zinRond(tekst, spans, index) {
   let begin = 0;
   let eind = tekst.length;
@@ -139,7 +139,7 @@ function zinRond(tekst, spans, index) {
   );
 }
 
-/** De commando's in de opsomming direct vóór `index`. @param {string} tekst @param {{ start: number, eind: number }[]} spans @param {number} index */
+/** The commands in the enumeration right before `index`. @param {string} tekst @param {{ start: number, eind: number }[]} spans @param {number} index */
 function opsomming(tekst, spans, index) {
   /** @type {string[]} */
   const commandos = [];
@@ -179,7 +179,7 @@ function bestandViolations(file, ruw, regels) {
 }
 
 /**
- * Spec zonder-prompt: elke claim "zonder prompt" in de normatieve documenten tegen .claude/settings.json.
+ * Spec zonder-prompt: every claim "zonder prompt" in the normative documents against .claude/settings.json.
  * @param {string[]} files @param {(file: string) => string} read @returns {Violation[]}
  */
 export function zonderPromptViolations(files, read) {

@@ -1,6 +1,6 @@
-// spec-koppen (docs/template/specs/spec-koppen.md, besluit eigenaar B2): een nieuwe of gewijzigde spec heeft elke kop van
-// haar sjabloon, met inhoud; een kop die niet van toepassing is, blijft staan met "n.v.t. — reden". Draait in `docsKrimp`
-// van check-docs (strikt, nooit in .kit/baseline.json).
+// spec-koppen (docs/template/specs/spec-koppen.md, owner decision B2): a new or changed spec has every heading of its
+// template, with content; a heading that does not apply stays with "n.v.t. — reden". Runs in `docsKrimp` of check-docs
+// (strict, never in .kit/baseline.json).
 
 import { eigenaarStatus, specNamen } from '../../rails/hooks/lib/ac-dekking.mjs';
 import {
@@ -18,7 +18,7 @@ import { acItems, nederlandseRids } from './ac-toets.mjs';
 // Both lists are selected by name from the concept `specHeading` of rails/hooks/lib/bilingual.mjs and stay the Dutch
 // words in their own order; a heading is read in Dutch or English (spec english-conversion-expand/AC-10).
 
-/** De `## `-koppen van `docs/specs/_template.md` en `scripts/kit/templates/spec.md.tmpl` (spec-koppen/AC-5). */
+/** The `## ` headings of `docs/specs/_template.md` and `scripts/kit/templates/spec.md.tmpl` (spec-koppen/AC-5). */
 export const KOPPEN_VOL = selectDutch('specHeading', [
   'Doel',
   'Rollen en wie wat ziet',
@@ -35,7 +35,7 @@ export const KOPPEN_VOL = selectDutch('specHeading', [
   'Open vragen',
 ]);
 
-/** De `## `-koppen van `docs/specs/_mini.md` (spec-koppen/AC-5). */
+/** The `## ` headings of `docs/specs/_mini.md` (spec-koppen/AC-5). */
 export const KOPPEN_MINI = selectDutch('specHeading', [
   'Doel',
   'Rollen en wie wat ziet',
@@ -50,8 +50,8 @@ export const KOPPEN_MINI = selectDutch('specHeading', [
 const KOPREGEL = /^## .*$/gm;
 
 /**
- * De tekst onder `## <kop>` in het Nederlands of Engels (ge-escapet, verankerd: `## Doel en scope` is niet Doel) tot de
- * volgende `## `-kop, of undefined als de kop ontbreekt. @param {string} text @param {string} kop
+ * The text under `## <kop>` in Dutch or English (escaped, anchored: `## Doel en scope` is not Doel) up to the next
+ * `## ` heading, or undefined when the heading is missing. @param {string} text @param {string} kop
  */
 function inhoudOnder(text, kop) {
   const start = headingPattern(kop).exec(text);
@@ -62,8 +62,8 @@ function inhoudOnder(text, kop) {
 }
 
 /**
- * De tekst zonder afgesloten HTML-commentaar (`<!-- … -->`); een niet-afgesloten `<!--` blijft staan. Met indexOf in plaats
- * van een regex-replace, zodat geen opnieuw samengestelde `<!--` overblijft (CodeQL js/incomplete-multi-character-sanitization).
+ * The text without closed HTML comments (`<!-- … -->`); an unclosed `<!--` stays. With indexOf instead of a regex
+ * replace, so that no reassembled `<!--` is left (CodeQL js/incomplete-multi-character-sanitization).
  * @param {string} tekst
  */
 function zonderCommentaar(tekst) {
@@ -80,28 +80,28 @@ function zonderCommentaar(tekst) {
   return uit + tekst.slice(vanaf);
 }
 
-/** Leeg: alleen witruimte of HTML-commentaar, of "n.v.t." zonder reden (AC-2). @param {string} inhoud */
+/** Empty: only whitespace or HTML comments, or "n.v.t." without a reason (AC-2). @param {string} inhoud */
 function isLeeg(inhoud) {
   const schoon = zonderCommentaar(inhoud).trim();
   return schoon === '' || BARE_NOT_APPLICABLE.test(schoon);
 }
 
 /**
- * De verzameling `## `-regels (zonder witruimte aan het eind), een speckop als Nederlandse kop (D2, AC-12) en elk R-id
- * in de Nederlandse vorm van zijn voorvoegsel (D26, AC-42). @param {string} text
+ * The set of `## ` lines (without trailing whitespace), a spec heading as its Dutch heading (D2, AC-12) and every R-id
+ * in the Dutch form of its prefix (D26, AC-42). @param {string} text
  */
 function kopset(text) {
   return new Set([...text.matchAll(KOPREGEL)].map(([regel]) => canonicalHeadingLine(nederlandseRids(regel.trimEnd()))));
 }
 
 /**
- * Nieuw of gewijzigd (AC-3): geen tekst op de merge-base, een eigen AC-item dat daar niet gelijk genormaliseerd voorkomt,
- * of een andere verzameling `## `-regels; bij een hernoeming tellen de namen van het oude en het nieuwe pad.
+ * New or changed (AC-3): no text on the merge-base, an own AC item that does not occur there equal after normalization,
+ * or another set of `## ` lines; on a rename the names of the old and the new path count.
  * @param {{ file: string, text: string, oud: string | null, oudFile: string }} spec
  */
 function gewijzigd({ file, text, oud, oudFile }) {
   if (oud === null) return true;
-  // Bij een hernoeming tellen de namen van het oude én het nieuwe pad als eigen, in beide teksten.
+  // On a rename the names of the old and the new path count as own, in both texts.
   const eigen = new Set([...specNamen(oudFile, oud).eigen, ...specNamen(file, text).eigen]);
   const oudeItems = new Set(acItems(oud, eigen).map((item) => item.tekst));
   if (acItems(text, eigen).some((item) => !oudeItems.has(item.tekst))) return true;
@@ -110,9 +110,9 @@ function gewijzigd({ file, text, oud, oudFile }) {
 }
 
 /**
- * Overtredingen van één spec in de werkmap tegenover haar tekst op de merge-base (`oud`, null als ze daar niet bestond):
- * een ontbrekende kop (`docs:<spec>:kop-ontbreekt:<kop>`) of een lege kop (`docs:<spec>:kop-leeg:<kop>`), alleen als de spec
- * nieuw of gewijzigd is (spec-koppen/AC-1 t/m AC-3). `oudFile` is het pad op de merge-base bij een hernoeming (standaard `file`).
+ * Violations of one spec in the worktree against its text on the merge-base (`oud`, null when it did not exist there):
+ * a missing heading (`docs:<spec>:kop-ontbreekt:<kop>`) or an empty heading (`docs:<spec>:kop-leeg:<kop>`), only when the
+ * spec is new or changed (spec-koppen/AC-1 to AC-3). `oudFile` is the path on the merge-base on a rename (default `file`).
  * @param {{ file: string, text: string, oud: string | null, oudFile?: string }} spec
  * @returns {Violation[]}
  */

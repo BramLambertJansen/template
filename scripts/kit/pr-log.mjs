@@ -1,7 +1,7 @@
-// Spec ci-log (ADR 0102): per rode CI-job van een PR alleen de regels rond elke `##[error]`, met de foutmarkeringen van
-// falende tests vooraan (spec ci-bewijs). Leest alleen; schrijft niets naar
-// GitHub of de schijf. Draait buiten de sandbox onder de ankertoets van het rolhek (alleen precies `pnpm pr:log <nummer>`).
-// Imports alleen uit `node:`, `scripts/` en `rails/`: die dekt de ankertoets (MERGE_FILES).
+// Spec ci-log (ADR 0102): per red CI job of a PR only the lines around each `##[error]`, with the error markers of
+// failing tests in front (spec ci-bewijs). Only reads; writes nothing to
+// GitHub or the disk. Runs outside the sandbox under the anchor check of the role gate (only exactly `pnpm pr:log <nummer>`).
+// Imports only from `node:`, `scripts/` and `rails/`: those are covered by the anchor check (MERGE_FILES).
 import { execFileSync } from 'node:child_process';
 import { readAuthority, gitText } from '../../rails/hooks/lib/authority-context.mjs';
 import { parsePullRequest } from './github-evidence.mjs';
@@ -11,9 +11,9 @@ const VOOR = 15;
 const MAX = 120;
 const STAART = 30;
 const ROOD = new Set(['failure', 'timed_out']);
-// Spec ci-bewijs punt 3: een regel die een falende test noemt (vitest FAIL/×, Playwright ✘ of `1) [chromium] › `, TAP).
+// Spec ci-bewijs point 3: a line that names a failing test (vitest FAIL/×, Playwright ✘ or `1) [chromium] › `, TAP).
 const MARKERING = /^\s*(?:FAIL\s|×\s|✘\s|not ok \d|\d+\) \[[^\]]+\] › )/;
-// ANSI-kleurcodes (`/\x1b\[[0-9;]*m/g`), alleen voor het matchen gestript; de escape als teken, niet als control-regex.
+// ANSI colour codes (`/\x1b\[[0-9;]*m/g`), stripped only for matching; the escape as a character, not as a control regex.
 const ANSI = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, 'g');
 const MAX_MARKERINGEN = 20;
 
@@ -29,19 +29,19 @@ function veld(waarde, sleutel) {
     : undefined;
 }
 
-/** Het PR-nummer, of een fout met de gebruiksregel. @param {readonly string[]} args */
+/** The PR number, or an error with the usage line. @param {readonly string[]} args */
 export function argumenten(args) {
   const [nummer] = args;
   if (args.length !== 1 || !/^[1-9]\d*$/.test(nummer ?? '')) throw new Error('Gebruik: pnpm pr:log <nummer>');
   return Number(nummer);
 }
 
-/** De argumenten voor `gh`: alleen `api` en het endpoint, nooit een schrijvende optie. @param {string} endpoint */
+/** The arguments for `gh`: only `api` and the endpoint, never a writing option. @param {string} endpoint */
 export function ghArgs(endpoint) {
   return ['api', endpoint];
 }
 
-/** De rode jobs (failure, timed_out) uit een jobs-antwoord. @param {unknown} antwoord @returns {Job[]} */
+/** The red jobs (failure, timed_out) from a jobs response. @param {unknown} antwoord @returns {Job[]} */
 export function rodeJobs(antwoord) {
   const jobs = veld(antwoord, 'jobs');
   if (!Array.isArray(jobs)) throw new Error('GitHub-jobs zijn niet leesbaar');
@@ -54,7 +54,7 @@ export function rodeJobs(antwoord) {
 }
 
 /**
- * De runs om in te kijken (rood, of nog bezig: die kan al een rode job hebben) en het aantal dat nog loopt.
+ * The runs to look into (red, or still running: such a run can already have a red job) and the count still running.
  * @param {unknown} antwoord @returns {{ runs: Run[], bezig: number }}
  */
 export function rodeRuns(antwoord) {
@@ -69,7 +69,7 @@ export function rodeRuns(antwoord) {
   return { runs, bezig: bezig.length };
 }
 
-/** Vensters rond elke fout, samengevoegd als ze overlappen of aansluiten. @param {number[]} fouten @returns {[number, number][]} */
+/** Windows around each error, joined when they overlap or touch. @param {number[]} fouten @returns {[number, number][]} */
 function vensters(fouten) {
   /** @type {[number, number][]} */
   const uit = [];
@@ -83,8 +83,8 @@ function vensters(fouten) {
 }
 
 /**
- * De foutmarkeringen (vitest, Playwright, TAP) buiten de getoonde bereiken, in logvolgorde, hooguit 20 (spec ci-bewijs
- * punt 3). ANSI-codes tellen alleen voor het matchen niet mee; de regel zelf houdt ze.
+ * The error markers (vitest, Playwright, TAP) outside the shown ranges, in log order, at most 20 (spec ci-bewijs
+ * point 3). ANSI codes do not count only for matching; the line itself keeps them.
  * @param {readonly string[]} regels @param {readonly [number, number][]} bereiken
  */
 function markeringen(regels, bereiken) {
@@ -97,9 +97,9 @@ function markeringen(regels, bereiken) {
 }
 
 /**
- * Het uittreksel van een log: BOM en tijdstempels weg, per `##[error]` de 15 regels ervóór, blokken gescheiden door `…`;
- * zonder fout de laatste 30 regels. Foutmarkeringen buiten die regels (hooguit 20) komen vooraan, gevolgd door `…`
- * (spec ci-bewijs/AC-5, AC-6). Het geheel is hooguit 120 regels plus een telregel.
+ * The excerpt of a log: BOM and timestamps gone, per `##[error]` the 15 lines before it, blocks separated by `…`;
+ * without an error the last 30 lines. Error markers outside those lines (at most 20) come in front, followed by `…`
+ * (spec ci-bewijs/AC-5, AC-6). The whole is at most 120 lines plus a count line.
  * @param {string} log @returns {string[]}
  */
 export function foutUittreksel(log) {
@@ -121,7 +121,7 @@ export function foutUittreksel(log) {
     : [...volledig.slice(0, MAX), `… (${String(volledig.length - MAX)} regels weggelaten)`];
 }
 
-/** De uitvoer. @param {{ nummer: number, sha: string, jobs: RodeJob[], bezig: number }} uitslag */
+/** The output. @param {{ nummer: number, sha: string, jobs: RodeJob[], bezig: number }} uitslag */
 export function verslag({ nummer, sha, jobs, bezig }) {
   const regels = [`PR #${String(nummer)} · ${sha}`];
   if (jobs.length === 0) regels.push(`Geen rode jobs op ${sha}.`);
@@ -131,7 +131,7 @@ export function verslag({ nummer, sha, jobs, bezig }) {
 }
 
 /**
- * Leest de PR, zijn runs, de rode jobs en hun log via `api`, en geeft het verslag.
+ * Reads the PR, its runs, the red jobs and their log via `api`, and returns the report.
  * @param {Api} api @param {{ repository: string, nummer: number }} doel
  */
 export function leesPr(api, { repository, nummer }) {
@@ -153,7 +153,7 @@ export function leesPr(api, { repository, nummer }) {
 }
 
 /**
- * Een antwoord met een verkeerde vorm geeft dezelfde melding als een onleesbaar antwoord, met het endpoint (spec punt 9).
+ * A response with a wrong shape gives the same notice as an unreadable response, with the endpoint (spec point 9).
  * @template T @param {string} endpoint @param {() => T} lees @returns {T}
  */
 function metEndpoint(endpoint, lees) {
@@ -173,7 +173,7 @@ function jobsVan(api, endpoint) {
 }
 
 /**
- * De echte `Api` op een `exec` (standaard `gh` via execFileSync): elke fout of onleesbare JSON wordt
+ * The real `Api` on an `exec` (default `gh` via execFileSync): every error or unreadable JSON becomes
  * `GitHub is niet leesbaar: <endpoint>`.
  * @param {(endpoint: string) => string} exec @returns {Api}
  */

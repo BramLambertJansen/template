@@ -1,10 +1,10 @@
-// Reviewpakket (spec agents-leveren, punt 1d): `node scripts/kit/reviewpakket.mjs [--basis <ref>] [--sinds <sha>] [--spec <pad>]`.
-// Schrijft één Markdown-bestand met de koppen `# Reviewpakket <branch> @ <sha7>`, `Basis:` (of eerst `Fixdiff sinds:`),
-// `## Spec`, `## Log`, `## Stat` en `## Diff` naar `.reviewpakket/` in de repo-root (OV-4) en zet het relatieve pad als
-// enige regel op stdout. De basis is `git merge-base <--basis|origin/main> HEAD`; met `--sinds` lopen Log, Stat en Diff
-// vanaf die commit (re-review). Gegenereerde bestanden staan alleen in Stat, met een regel `Weggelaten …` (OV-5).
-// Refs worden vóór gebruik gevalideerd (geen leidend `-`, geen shell-tekens, `git rev-parse --verify`); git draait altijd via
-// execFileSync zonder shell. Getest in test/scripts/reviewpakket.test.ts.
+// Review packet (spec agents-leveren, point 1d): `node scripts/kit/reviewpakket.mjs [--basis <ref>] [--sinds <sha>] [--spec <pad>]`.
+// Writes one Markdown file with the headings `# Reviewpakket <branch> @ <sha7>`, `Basis:` (or first `Fixdiff sinds:`),
+// `## Spec`, `## Log`, `## Stat` and `## Diff` to `.reviewpakket/` in the repo root (OV-4) and puts the relative path as
+// the only line on stdout. The base is `git merge-base <--basis|origin/main> HEAD`; with `--sinds`, Log, Stat and Diff run
+// from that commit (re-review). Generated files are only in Stat, with a line `Weggelaten …` (OV-5).
+// Refs are validated before use (no leading `-`, no shell characters, `git rev-parse --verify`); git always runs via
+// execFileSync without a shell. Tested in test/scripts/reviewpakket.test.ts.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -13,7 +13,7 @@ import { dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
 import { nederlandseGates } from '../../rails/hooks/lib/padtabel.mjs';
 
 const MAP = '.reviewpakket';
-// Altijd gegenereerd (OV-5); daarbij komt de lijst `gegenereerd` uit `.claude/gates.json` van de repo, als die er is.
+// Always generated (OV-5); added to it is the list `gegenereerd` from the repo's `.claude/gates.json`, when it exists.
 const VAST_GEGENEREERD = ['db/schema.snapshot.sql', 'pnpm-lock.yaml', '.github/CODEOWNERS'];
 const SPEC_PAD = /^docs\/(template\/)?specs\/(?!_)[^/]+\.md$/;
 const GELDIGE_REF = /^[A-Za-z0-9_][A-Za-z0-9._/~^@{}-]*$/;
@@ -53,7 +53,7 @@ function leesOpties(ruw) {
   return opties;
 }
 
-/** Volledige sha van een geldige ref, anders een Stop. @param {string} cwd @param {string} ref */
+/** Full sha of a valid ref, otherwise a Stop. @param {string} cwd @param {string} ref */
 function commitVan(cwd, ref) {
   if (!GELDIGE_REF.test(ref)) throw new Stop(`ongeldige ref ${ref}`);
   try {
@@ -98,7 +98,7 @@ function bereik(root, opties) {
   return { head, basis, van: sinds, sinds };
 }
 
-/** Langste reeks backticks in de tekst plus één, minstens drie. @param {string} tekst */
+/** Longest run of backticks in the text plus one, at least three. @param {string} tekst */
 function hek(tekst) {
   const langste = Math.max(0, ...[...tekst.matchAll(/`+/g)].map((m) => m[0].length));
   return '`'.repeat(Math.max(3, langste + 1));
@@ -185,7 +185,7 @@ export function maakPakket(argv, cwd) {
   const vuil = werkmapVuil(root);
   const rel = bestandsnaam(root, b);
   mkdirSync(path.join(root, MAP), { recursive: true });
-  // Ook zonder regel in de .gitignore van de repo blijft de map buiten git status.
+  // Also without a line in the repo's .gitignore the directory stays out of git status.
   writeFileSync(path.join(root, MAP, '.gitignore'), '*\n');
   writeFileSync(path.join(root, rel), tekst);
   return { rel, vuil };

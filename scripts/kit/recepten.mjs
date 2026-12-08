@@ -1,5 +1,5 @@
-// Spec agent-recepten: de receptenkaart docs/operations/recepten.md als feitensectie `recepten` en als bron voor de check
-// docs:recept-rolhek (recept-rolhek.mjs). Puur: de aanroeper leest het bestand.
+// Spec agent-recepten: the recipe card docs/operations/recepten.md as the facts section `recepten` and as the source for
+// the check docs:recept-rolhek (recept-rolhek.mjs). Pure: the caller reads the file.
 
 import { canonical, pairAlternation } from '../../rails/hooks/lib/bilingual.mjs';
 
@@ -14,7 +14,7 @@ const SCHEIDING = /^\|[\s:|-]+\|\s*$/;
 /** @typedef {{ json: unknown, kop: string, inhoud: unknown }} Sectie */
 
 /**
- * De cellen van een tabelregel, zoals GFM: alleen een `|` zonder `\` ervoor scheidt; `\|` wordt een letterlijke `|`.
+ * The cells of a table line, as in GFM: only a `|` without a `\` before it separates; `\|` becomes a literal `|`.
  * @param {string} regel @returns {string[]}
  */
 export function cellen(regel) {
@@ -26,7 +26,7 @@ export function cellen(regel) {
 }
 
 /**
- * De rijen van de kaart met hun regelnummer (1-based); `idem` in Cloud is de waarde van Lokaal. Zonder kop geen rijen.
+ * The rows of the card with their line number (1-based); `idem` in Cloud is the value of Lokaal. Without a heading no rows.
  * @param {string} tekst @returns {Rij[]}
  */
 export function kaartRijen(tekst) {
@@ -51,7 +51,7 @@ export function receptRijen(tekst) {
 }
 
 /**
- * De feitensectie: per rij de cel van de eigen runtime, met `alle` beide kolommen.
+ * The facts section: per row the cell of the own runtime, with `alle` both columns.
  * @param {string | null} tekst @param {{ cloud: boolean, alle: boolean }} opties @returns {Sectie}
  */
 export function receptenSectie(tekst, { cloud, alle }) {
