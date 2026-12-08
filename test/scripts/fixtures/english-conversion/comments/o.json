@@ -1,0 +1,1430 @@
+{
+  "part": "o",
+  "area": "test/rails",
+  "base": "dda4155a0d6b9ad91ae2c8f346ad0db85772a9b0",
+  "boundary": "test/rails/eslint.test.ts",
+  "areaTotal": 1245,
+  "baseUnits": {
+    "test/rails/ac-dekking-basis.test.ts": 25,
+    "test/rails/ac-dekking.test.ts": 19,
+    "test/rails/ac-tekst-krimp.test.ts": 4,
+    "test/rails/ac-tekst.test.ts": 3,
+    "test/rails/ac-toets.test.ts": 13,
+    "test/rails/adr-per-map.test.ts": 10,
+    "test/rails/app-agentregels-leespad.test.ts": 8,
+    "test/rails/app-padtabel-kit.ts": 9,
+    "test/rails/app-padtabel-proto.test.ts": 3,
+    "test/rails/app-padtabel.test.ts": 8,
+    "test/rails/archief-check-docs.test.ts": 15,
+    "test/rails/archief-document-state.test.ts": 3,
+    "test/rails/archief-spec-links.test.ts": 4,
+    "test/rails/bouwvorm-review.test.ts": 8,
+    "test/rails/catalogus.test.ts": 2,
+    "test/rails/changelog-behoud.test.ts": 4,
+    "test/rails/check-core-merge-eigen-zone.test.ts": 6,
+    "test/rails/check-core-zones.test.ts": 5,
+    "test/rails/check-core.test.ts": 5,
+    "test/rails/check-docs-ac-voorvoegsel.test.ts": 5,
+    "test/rails/check-docs-ac.test.ts": 10,
+    "test/rails/check-docs-app-agentregels.test.ts": 7,
+    "test/rails/check-docs-app-padtabel.test.ts": 10,
+    "test/rails/check-docs-changelog-fragment.test.ts": 5,
+    "test/rails/check-docs-dood-pad.test.ts": 10,
+    "test/rails/check-docs-drift-fragment.test.ts": 6,
+    "test/rails/check-docs-drift-template-changelog.test.ts": 2,
+    "test/rails/check-docs-drift.test.ts": 2,
+    "test/rails/check-docs-foutcode-status-bewijs.test.ts": 2,
+    "test/rails/check-docs-foutcode-status.test.ts": 2,
+    "test/rails/check-docs-gates.test.ts": 7,
+    "test/rails/check-docs-hoe-norm.test.ts": 3,
+    "test/rails/check-docs-index.test.ts": 8,
+    "test/rails/check-docs-mapindeling.test.ts": 2,
+    "test/rails/check-docs-mini.test.ts": 2,
+    "test/rails/check-docs-onderhoud.test.ts": 11,
+    "test/rails/check-docs-padtabel.test.ts": 5,
+    "test/rails/check-docs-recept-rolhek.test.ts": 3,
+    "test/rails/check-docs-schrijfrecht-template.test.ts": 6,
+    "test/rails/check-docs-schrijfrecht.test.ts": 6,
+    "test/rails/check-docs-scripts.test.ts": 5,
+    "test/rails/check-docs-spec-discipline.test.ts": 4,
+    "test/rails/check-docs-voorreview.test.ts": 21,
+    "test/rails/check-docs-werkmapnegeer.test.ts": 2,
+    "test/rails/check-docs-zonder-prompt.test.ts": 1,
+    "test/rails/check-docs.test.ts": 4,
+    "test/rails/check-migrations-dynamisch.test.ts": 2,
+    "test/rails/check-migrations-volgorde.test.ts": 32,
+    "test/rails/check-migrations-vorm.test.ts": 9,
+    "test/rails/check-migrations.test.ts": 3,
+    "test/rails/check-policies-poorten.test.ts": 4,
+    "test/rails/check-policies.test.ts": 1,
+    "test/rails/check-roadmap-bewijsvorm.test.ts": 12,
+    "test/rails/check-roadmap-dekking.test.ts": 11,
+    "test/rails/check-roadmap-structuur.test.ts": 12,
+    "test/rails/check-roadmap.test.ts": 28,
+    "test/rails/check-schillen.test.ts": 8,
+    "test/rails/check-secdef-poorten.test.ts": 8,
+    "test/rails/check-secdef-quotes.test.ts": 1,
+    "test/rails/check-secdef.test.ts": 5,
+    "test/rails/check-storage-adapters.test.ts": 5,
+    "test/rails/ci-in-delen.test.ts": 5,
+    "test/rails/ci-scan.test.ts": 6,
+    "test/rails/ci-store-cache.test.ts": 3,
+    "test/rails/claude-sandbox-werkstraat.test.ts": 18,
+    "test/rails/codeowners-templateregime.test.ts": 20,
+    "test/rails/conflictmarkers.test.ts": 2,
+    "test/rails/contract-sjabloon-cursor-keys.test.ts": 2,
+    "test/rails/create-server-compose-imports.test.ts": 7,
+    "test/rails/create-server-ingang.test.ts": 5,
+    "test/rails/depcruise.test.ts": 8,
+    "test/rails/dependency-achterstand-workflow.test.ts": 3,
+    "test/rails/docs-codeblok-rolhek.test.ts": 7,
+    "test/rails/document-integrity.test.ts": 1,
+    "test/rails/document-state-a4.test.ts": 5,
+    "test/rails/document-state-herzien-zonder-nummer.test.ts": 1,
+    "test/rails/eslint-complexity.test.ts": 3,
+    "test/rails/eslint-klassen-kit.test.ts": 11,
+    "test/rails/eslint-klassen.test.ts": 4,
+    "test/rails/eslint-korte-ref.test.ts": 3,
+    "test/rails/eslint-netwerk.test.ts": 18,
+    "test/rails/eslint-omvang.test.ts": 1,
+    "test/rails/eslint-react-hooks.test.ts": 3,
+    "test/rails/eslint-route.test.ts": 10,
+    "test/rails/eslint-server-db.test.ts": 9,
+    "test/rails/eslint-web.test.ts": 2,
+    "test/rails/eslint.test.ts": 29
+  },
+  "files": [
+    "test/rails/ac-dekking-basis.test.ts",
+    "test/rails/ac-dekking.test.ts",
+    "test/rails/ac-tekst-krimp.test.ts",
+    "test/rails/ac-tekst.test.ts",
+    "test/rails/ac-toets.test.ts",
+    "test/rails/adr-per-map.test.ts",
+    "test/rails/app-agentregels-leespad.test.ts",
+    "test/rails/app-padtabel-kit.ts",
+    "test/rails/app-padtabel-proto.test.ts",
+    "test/rails/app-padtabel.test.ts",
+    "test/rails/archief-check-docs.test.ts",
+    "test/rails/archief-document-state.test.ts",
+    "test/rails/archief-spec-links.test.ts",
+    "test/rails/bouwvorm-review.test.ts",
+    "test/rails/catalogus.test.ts",
+    "test/rails/changelog-behoud.test.ts",
+    "test/rails/check-core-merge-eigen-zone.test.ts",
+    "test/rails/check-core-zones.test.ts",
+    "test/rails/check-core.test.ts",
+    "test/rails/check-docs-ac-voorvoegsel.test.ts",
+    "test/rails/check-docs-ac.test.ts",
+    "test/rails/check-docs-app-agentregels.test.ts",
+    "test/rails/check-docs-app-padtabel.test.ts",
+    "test/rails/check-docs-changelog-fragment.test.ts",
+    "test/rails/check-docs-dood-pad.test.ts",
+    "test/rails/check-docs-drift-fragment.test.ts",
+    "test/rails/check-docs-drift-template-changelog.test.ts",
+    "test/rails/check-docs-drift.test.ts",
+    "test/rails/check-docs-foutcode-status-bewijs.test.ts",
+    "test/rails/check-docs-foutcode-status.test.ts",
+    "test/rails/check-docs-gates.test.ts",
+    "test/rails/check-docs-hoe-norm.test.ts",
+    "test/rails/check-docs-index.test.ts",
+    "test/rails/check-docs-mapindeling.test.ts",
+    "test/rails/check-docs-mini.test.ts",
+    "test/rails/check-docs-onderhoud.test.ts",
+    "test/rails/check-docs-padtabel.test.ts",
+    "test/rails/check-docs-recept-rolhek.test.ts",
+    "test/rails/check-docs-schrijfrecht-template.test.ts",
+    "test/rails/check-docs-schrijfrecht.test.ts",
+    "test/rails/check-docs-scripts.test.ts",
+    "test/rails/check-docs-spec-discipline.test.ts",
+    "test/rails/check-docs-voorreview.test.ts",
+    "test/rails/check-docs-werkmapnegeer.test.ts",
+    "test/rails/check-docs-zonder-prompt.test.ts",
+    "test/rails/check-docs.test.ts",
+    "test/rails/check-migrations-dynamisch.test.ts",
+    "test/rails/check-migrations-volgorde.test.ts",
+    "test/rails/check-migrations-vorm.test.ts",
+    "test/rails/check-migrations.test.ts",
+    "test/rails/check-policies-poorten.test.ts",
+    "test/rails/check-policies.test.ts",
+    "test/rails/check-roadmap-bewijsvorm.test.ts",
+    "test/rails/check-roadmap-dekking.test.ts",
+    "test/rails/check-roadmap-structuur.test.ts",
+    "test/rails/check-roadmap.test.ts",
+    "test/rails/check-schillen.test.ts",
+    "test/rails/check-secdef-poorten.test.ts",
+    "test/rails/check-secdef-quotes.test.ts",
+    "test/rails/check-secdef.test.ts",
+    "test/rails/check-storage-adapters.test.ts",
+    "test/rails/ci-in-delen.test.ts",
+    "test/rails/ci-scan.test.ts",
+    "test/rails/ci-store-cache.test.ts",
+    "test/rails/claude-sandbox-werkstraat.test.ts",
+    "test/rails/codeowners-templateregime.test.ts",
+    "test/rails/conflictmarkers.test.ts",
+    "test/rails/contract-sjabloon-cursor-keys.test.ts",
+    "test/rails/create-server-compose-imports.test.ts",
+    "test/rails/create-server-ingang.test.ts",
+    "test/rails/depcruise.test.ts",
+    "test/rails/dependency-achterstand-workflow.test.ts",
+    "test/rails/docs-codeblok-rolhek.test.ts",
+    "test/rails/document-integrity.test.ts",
+    "test/rails/document-state-a4.test.ts",
+    "test/rails/document-state-herzien-zonder-nummer.test.ts",
+    "test/rails/eslint-complexity.test.ts",
+    "test/rails/eslint-klassen-kit.test.ts",
+    "test/rails/eslint-klassen.test.ts",
+    "test/rails/eslint-korte-ref.test.ts",
+    "test/rails/eslint-netwerk.test.ts",
+    "test/rails/eslint-omvang.test.ts",
+    "test/rails/eslint-react-hooks.test.ts",
+    "test/rails/eslint-route.test.ts",
+    "test/rails/eslint-server-db.test.ts",
+    "test/rails/eslint-web.test.ts",
+    "test/rails/eslint.test.ts"
+  ],
+  "acIds": {
+    "test/rails/ac-dekking-basis.test.ts": [
+      {
+        "ns": "extra",
+        "ac": 9
+      },
+      {
+        "ns": "gate-basis",
+        "ac": 3
+      },
+      {
+        "ns": "gate-basis",
+        "ac": 5
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 18
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 19
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 21
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 26
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 29
+      },
+      {
+        "ns": "x",
+        "ac": 1
+      },
+      {
+        "ns": "x",
+        "ac": 2
+      },
+      {
+        "ns": "xn",
+        "ac": 1
+      },
+      {
+        "ns": "xn",
+        "ac": 2
+      }
+    ],
+    "test/rails/ac-dekking.test.ts": [
+      {
+        "ns": "a",
+        "ac": 1
+      },
+      {
+        "ns": "a",
+        "ac": 2
+      },
+      {
+        "ns": "alle",
+        "ac": 1
+      },
+      {
+        "ns": "alle",
+        "ac": 2
+      },
+      {
+        "ns": "andere",
+        "ac": 7
+      },
+      {
+        "ns": "andere-spec",
+        "ac": 7
+      },
+      {
+        "ns": "b",
+        "ac": 1
+      },
+      {
+        "ns": "d",
+        "ac": 1
+      },
+      {
+        "ns": "demo",
+        "ac": 1
+      },
+      {
+        "ns": "e",
+        "ac": 1
+      },
+      {
+        "ns": "eigen",
+        "ac": 1
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 5
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 6
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 16
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 17
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 22
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 23
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 25
+      },
+      {
+        "ns": "geen",
+        "ac": 1
+      },
+      {
+        "ns": "half",
+        "ac": 1
+      },
+      {
+        "ns": "m",
+        "ac": 1
+      },
+      {
+        "ns": "m",
+        "ac": 2
+      },
+      {
+        "ns": "mijn",
+        "ac": 1
+      },
+      {
+        "ns": "mijn",
+        "ac": 4
+      },
+      {
+        "ns": "mijn",
+        "ac": 50
+      },
+      {
+        "ns": "mijn-spec",
+        "ac": 2
+      },
+      {
+        "ns": "mijn-spec",
+        "ac": 4
+      },
+      {
+        "ns": "n",
+        "ac": 2
+      },
+      {
+        "ns": "n",
+        "ac": 10
+      },
+      {
+        "ns": "oud",
+        "ac": 1
+      },
+      {
+        "ns": "v",
+        "ac": 1
+      },
+      {
+        "ns": "v",
+        "ac": 2
+      },
+      {
+        "ns": "v",
+        "ac": 3
+      },
+      {
+        "ns": "v",
+        "ac": 4
+      },
+      {
+        "ns": "verval",
+        "ac": 1
+      },
+      {
+        "ns": "verval",
+        "ac": 2
+      },
+      {
+        "ns": "vol",
+        "ac": 1
+      },
+      {
+        "ns": "vol",
+        "ac": 2
+      },
+      {
+        "ns": "voorstel",
+        "ac": 1
+      },
+      {
+        "ns": "voorstel",
+        "ac": 2
+      },
+      {
+        "ns": "x.mijn",
+        "ac": 3
+      }
+    ],
+    "test/rails/ac-tekst-krimp.test.ts": [
+      {
+        "ns": "xn",
+        "ac": 1
+      }
+    ],
+    "test/rails/ac-tekst.test.ts": [
+      {
+        "ns": "ander",
+        "ac": 1
+      },
+      {
+        "ns": "english-conversion-comments",
+        "ac": 6
+      },
+      {
+        "ns": "x",
+        "ac": 1
+      },
+      {
+        "ns": "xn",
+        "ac": 1
+      },
+      {
+        "ns": "xn",
+        "ac": 2
+      },
+      {
+        "ns": "xn",
+        "ac": 9
+      }
+    ],
+    "test/rails/ac-toets.test.ts": [
+      {
+        "ns": "ac-toets",
+        "ac": 1
+      },
+      {
+        "ns": "ac-toets",
+        "ac": 2
+      },
+      {
+        "ns": "ac-toets",
+        "ac": 3
+      },
+      {
+        "ns": "ac-toets",
+        "ac": 4
+      },
+      {
+        "ns": "ac-toets",
+        "ac": 5
+      },
+      {
+        "ns": "ac-toets",
+        "ac": 6
+      },
+      {
+        "ns": "ac-toets",
+        "ac": 7
+      },
+      {
+        "ns": "ac-toets",
+        "ac": 8
+      },
+      {
+        "ns": "andere",
+        "ac": 3
+      },
+      {
+        "ns": "gate-basis",
+        "ac": 5
+      },
+      {
+        "ns": "naam",
+        "ac": 1
+      },
+      {
+        "ns": "naam",
+        "ac": 2
+      },
+      {
+        "ns": "x",
+        "ac": 1
+      },
+      {
+        "ns": "x",
+        "ac": 2
+      },
+      {
+        "ns": "x",
+        "ac": 4
+      },
+      {
+        "ns": "x",
+        "ac": 10
+      },
+      {
+        "ns": "xn",
+        "ac": 1
+      },
+      {
+        "ns": "y",
+        "ac": 1
+      }
+    ],
+    "test/rails/adr-per-map.test.ts": [
+      {
+        "ns": "kaart",
+        "ac": 1
+      },
+      {
+        "ns": "templateregime",
+        "ac": 9
+      },
+      {
+        "ns": "vervallen-documenten-weg",
+        "ac": 6
+      }
+    ],
+    "test/rails/app-agentregels-leespad.test.ts": [
+      {
+        "ns": "app-agentregels",
+        "ac": 5
+      }
+    ],
+    "test/rails/app-padtabel-proto.test.ts": [
+      {
+        "ns": "app-padtabel",
+        "ac": 1
+      }
+    ],
+    "test/rails/app-padtabel.test.ts": [
+      {
+        "ns": "app-padtabel",
+        "ac": 1
+      },
+      {
+        "ns": "app-padtabel",
+        "ac": 2
+      },
+      {
+        "ns": "app-padtabel",
+        "ac": 3
+      },
+      {
+        "ns": "app-padtabel",
+        "ac": 5
+      },
+      {
+        "ns": "app-padtabel",
+        "ac": 6
+      },
+      {
+        "ns": "app-padtabel",
+        "ac": 9
+      },
+      {
+        "ns": "app-padtabel",
+        "ac": 10
+      },
+      {
+        "ns": "app-padtabel",
+        "ac": 11
+      }
+    ],
+    "test/rails/archief-check-docs.test.ts": [
+      {
+        "ns": "compacte-kennisbasis-rails",
+        "ac": 3
+      },
+      {
+        "ns": "compacte-kennisbasis-rails",
+        "ac": 4
+      },
+      {
+        "ns": "compacte-kennisbasis-rails",
+        "ac": 5
+      },
+      {
+        "ns": "compacte-kennisbasis-rails",
+        "ac": 6
+      },
+      {
+        "ns": "compacte-kennisbasis-rails",
+        "ac": 7
+      },
+      {
+        "ns": "compacte-kennisbasis-rails",
+        "ac": 8
+      },
+      {
+        "ns": "krimp-op-normen",
+        "ac": 1
+      },
+      {
+        "ns": "mijn",
+        "ac": 1
+      }
+    ],
+    "test/rails/archief-document-state.test.ts": [
+      {
+        "ns": "compacte-kennisbasis-rails",
+        "ac": 2
+      },
+      {
+        "ns": "compacte-kennisbasis-rails",
+        "ac": 5
+      }
+    ],
+    "test/rails/bouwvorm-review.test.ts": [
+      {
+        "ns": "demo",
+        "ac": 1
+      },
+      {
+        "ns": "demo",
+        "ac": 2
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 20
+      },
+      {
+        "ns": "specarchief-en-bouwvorm",
+        "ac": 3
+      },
+      {
+        "ns": "specarchief-en-bouwvorm",
+        "ac": 7
+      },
+      {
+        "ns": "specarchief-en-bouwvorm",
+        "ac": 10
+      }
+    ],
+    "test/rails/catalogus.test.ts": [
+      {
+        "ns": "design-system",
+        "ac": 9
+      }
+    ],
+    "test/rails/changelog-behoud.test.ts": [
+      {
+        "ns": "english-conversion-docs",
+        "ac": 1
+      },
+      {
+        "ns": "english-conversion-docs",
+        "ac": 2
+      }
+    ],
+    "test/rails/check-core-zones.test.ts": [
+      {
+        "ns": "templateregime",
+        "ac": 8
+      }
+    ],
+    "test/rails/check-docs-ac-voorvoegsel.test.ts": [
+      {
+        "ns": "mijn",
+        "ac": 1
+      },
+      {
+        "ns": "mijn-spec",
+        "ac": 1
+      },
+      {
+        "ns": "x.mijn",
+        "ac": 1
+      },
+      {
+        "ns": "x.mijn-spec",
+        "ac": 1
+      }
+    ],
+    "test/rails/check-docs-ac.test.ts": [
+      {
+        "ns": "accounts",
+        "ac": 42
+      },
+      {
+        "ns": "andere",
+        "ac": 1
+      },
+      {
+        "ns": "mijn",
+        "ac": 1
+      },
+      {
+        "ns": "mijn",
+        "ac": 10
+      },
+      {
+        "ns": "mijn-spec",
+        "ac": 1
+      },
+      {
+        "ns": "mijn-spec",
+        "ac": 10
+      }
+    ],
+    "test/rails/check-docs-app-agentregels.test.ts": [
+      {
+        "ns": "app-agentregels",
+        "ac": 2
+      },
+      {
+        "ns": "app-agentregels",
+        "ac": 3
+      }
+    ],
+    "test/rails/check-docs-app-padtabel.test.ts": [
+      {
+        "ns": "app-padtabel",
+        "ac": 2
+      },
+      {
+        "ns": "app-padtabel",
+        "ac": 4
+      },
+      {
+        "ns": "app-padtabel",
+        "ac": 5
+      },
+      {
+        "ns": "app-padtabel",
+        "ac": 6
+      },
+      {
+        "ns": "padtabel",
+        "ac": 8
+      }
+    ],
+    "test/rails/check-docs-changelog-fragment.test.ts": [
+      {
+        "ns": "template-release",
+        "ac": 1
+      }
+    ],
+    "test/rails/check-docs-dood-pad.test.ts": [
+      {
+        "ns": "demo",
+        "ac": 1
+      },
+      {
+        "ns": "demo",
+        "ac": 2
+      },
+      {
+        "ns": "demo",
+        "ac": 9
+      },
+      {
+        "ns": "samenhang-checks-rollen",
+        "ac": 1
+      }
+    ],
+    "test/rails/check-docs-drift-fragment.test.ts": [
+      {
+        "ns": "release-versie",
+        "ac": 10
+      },
+      {
+        "ns": "template-release",
+        "ac": 10
+      }
+    ],
+    "test/rails/check-docs-drift-template-changelog.test.ts": [
+      {
+        "ns": "release-versie",
+        "ac": 10
+      }
+    ],
+    "test/rails/check-docs-index.test.ts": [
+      {
+        "ns": "gate-basis",
+        "ac": 8
+      },
+      {
+        "ns": "gate-basis",
+        "ac": 9
+      }
+    ],
+    "test/rails/check-docs-padtabel.test.ts": [
+      {
+        "ns": "padtabel",
+        "ac": 3
+      },
+      {
+        "ns": "padtabel",
+        "ac": 7
+      },
+      {
+        "ns": "padtabel",
+        "ac": 8
+      },
+      {
+        "ns": "padtabel",
+        "ac": 9
+      },
+      {
+        "ns": "padtabel",
+        "ac": 10
+      },
+      {
+        "ns": "padtabel",
+        "ac": 11
+      }
+    ],
+    "test/rails/check-docs-recept-rolhek.test.ts": [
+      {
+        "ns": "agent-recepten",
+        "ac": 1
+      },
+      {
+        "ns": "agent-recepten",
+        "ac": 2
+      },
+      {
+        "ns": "agent-recepten",
+        "ac": 3
+      },
+      {
+        "ns": "agent-recepten",
+        "ac": 4
+      },
+      {
+        "ns": "agent-recepten",
+        "ac": 5
+      },
+      {
+        "ns": "agent-recepten",
+        "ac": 6
+      },
+      {
+        "ns": "english-conversion-docs",
+        "ac": 16
+      }
+    ],
+    "test/rails/check-docs-schrijfrecht-template.test.ts": [
+      {
+        "ns": "templateregime",
+        "ac": 10
+      }
+    ],
+    "test/rails/check-docs-scripts.test.ts": [
+      {
+        "ns": "vereiste-checks",
+        "ac": 4
+      }
+    ],
+    "test/rails/check-docs-spec-discipline.test.ts": [
+      {
+        "ns": "demo",
+        "ac": 1
+      },
+      {
+        "ns": "demo",
+        "ac": 2
+      }
+    ],
+    "test/rails/check-docs-voorreview.test.ts": [
+      {
+        "ns": "krimp-op-normen",
+        "ac": 4
+      }
+    ],
+    "test/rails/check-docs-zonder-prompt.test.ts": [
+      {
+        "ns": "zonder-prompt",
+        "ac": 1
+      },
+      {
+        "ns": "zonder-prompt",
+        "ac": 2
+      },
+      {
+        "ns": "zonder-prompt",
+        "ac": 3
+      },
+      {
+        "ns": "zonder-prompt",
+        "ac": 4
+      },
+      {
+        "ns": "zonder-prompt",
+        "ac": 5
+      },
+      {
+        "ns": "zonder-prompt",
+        "ac": 6
+      },
+      {
+        "ns": "zonder-prompt",
+        "ac": 7
+      }
+    ],
+    "test/rails/check-migrations-dynamisch.test.ts": [
+      {
+        "ns": "migratiepoorten",
+        "ac": 5
+      }
+    ],
+    "test/rails/check-migrations-volgorde.test.ts": [
+      {
+        "ns": "gate-basis",
+        "ac": 7
+      },
+      {
+        "ns": "template-update",
+        "ac": 1
+      },
+      {
+        "ns": "template-update",
+        "ac": 2
+      },
+      {
+        "ns": "template-update",
+        "ac": 3
+      },
+      {
+        "ns": "template-update",
+        "ac": 4
+      },
+      {
+        "ns": "template-update",
+        "ac": 5
+      },
+      {
+        "ns": "template-update",
+        "ac": 8
+      }
+    ],
+    "test/rails/check-migrations-vorm.test.ts": [
+      {
+        "ns": "migratiepoorten",
+        "ac": 4
+      },
+      {
+        "ns": "migratiepoorten",
+        "ac": 5
+      },
+      {
+        "ns": "migratiepoorten",
+        "ac": 11
+      },
+      {
+        "ns": "migratiepoorten",
+        "ac": 12
+      },
+      {
+        "ns": "migratiepoorten",
+        "ac": 13
+      }
+    ],
+    "test/rails/check-policies-poorten.test.ts": [
+      {
+        "ns": "migratiepoorten",
+        "ac": 10
+      }
+    ],
+    "test/rails/check-roadmap-bewijsvorm.test.ts": [
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 1
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 13
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 24
+      },
+      {
+        "ns": "mandate-follow-up",
+        "ac": 10
+      },
+      {
+        "ns": "mandate-follow-up",
+        "ac": 12
+      },
+      {
+        "ns": "mandate-follow-up",
+        "ac": 13
+      },
+      {
+        "ns": "mandate-follow-up",
+        "ac": 22
+      }
+    ],
+    "test/rails/check-roadmap-dekking.test.ts": [
+      {
+        "ns": "an",
+        "ac": 1
+      },
+      {
+        "ns": "an",
+        "ac": 2
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 24
+      }
+    ],
+    "test/rails/check-roadmap.test.ts": [
+      {
+        "ns": "english-conversion-docs",
+        "ac": 6
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 1
+      },
+      {
+        "ns": "roadmap",
+        "ac": 1
+      },
+      {
+        "ns": "roadmap",
+        "ac": 2
+      },
+      {
+        "ns": "roadmap",
+        "ac": 3
+      },
+      {
+        "ns": "roadmap",
+        "ac": 4
+      },
+      {
+        "ns": "roadmap",
+        "ac": 5
+      },
+      {
+        "ns": "roadmap",
+        "ac": 6
+      },
+      {
+        "ns": "roadmap",
+        "ac": 7
+      },
+      {
+        "ns": "roadmap",
+        "ac": 8
+      },
+      {
+        "ns": "roadmap",
+        "ac": 9
+      },
+      {
+        "ns": "roadmap",
+        "ac": 11
+      },
+      {
+        "ns": "roadmap",
+        "ac": 12
+      },
+      {
+        "ns": "roadmap",
+        "ac": 13
+      },
+      {
+        "ns": "roadmap",
+        "ac": 14
+      },
+      {
+        "ns": "roadmap",
+        "ac": 15
+      },
+      {
+        "ns": "roadmap",
+        "ac": 16
+      },
+      {
+        "ns": "roadmap",
+        "ac": 17
+      }
+    ],
+    "test/rails/check-schillen.test.ts": [
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 16
+      },
+      {
+        "ns": "schillen",
+        "ac": 11
+      },
+      {
+        "ns": "schillen",
+        "ac": 13
+      },
+      {
+        "ns": "schillen",
+        "ac": 14
+      }
+    ],
+    "test/rails/check-secdef-poorten.test.ts": [
+      {
+        "ns": "migratiepoorten",
+        "ac": 6
+      },
+      {
+        "ns": "migratiepoorten",
+        "ac": 7
+      },
+      {
+        "ns": "migratiepoorten",
+        "ac": 8
+      },
+      {
+        "ns": "migratiepoorten",
+        "ac": 9
+      }
+    ],
+    "test/rails/check-secdef-quotes.test.ts": [
+      {
+        "ns": "migratiepoorten",
+        "ac": 8
+      }
+    ],
+    "test/rails/check-storage-adapters.test.ts": [
+      {
+        "ns": "files",
+        "ac": 30
+      }
+    ],
+    "test/rails/ci-in-delen.test.ts": [
+      {
+        "ns": "ci-in-delen",
+        "ac": 1
+      },
+      {
+        "ns": "ci-in-delen",
+        "ac": 2
+      },
+      {
+        "ns": "ci-in-delen",
+        "ac": 3
+      },
+      {
+        "ns": "ci-in-delen",
+        "ac": 4
+      },
+      {
+        "ns": "ci-in-delen",
+        "ac": 5
+      },
+      {
+        "ns": "ci-in-delen",
+        "ac": 6
+      },
+      {
+        "ns": "ci-in-delen",
+        "ac": 7
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 44
+      }
+    ],
+    "test/rails/ci-scan.test.ts": [
+      {
+        "ns": "ci-bewijs",
+        "ac": 4
+      }
+    ],
+    "test/rails/claude-sandbox-werkstraat.test.ts": [
+      {
+        "ns": "claude-sandbox-werkstraat",
+        "ac": 3
+      },
+      {
+        "ns": "claude-sandbox-werkstraat",
+        "ac": 4
+      },
+      {
+        "ns": "claude-sandbox-werkstraat",
+        "ac": 5
+      },
+      {
+        "ns": "claude-sandbox-werkstraat",
+        "ac": 7
+      },
+      {
+        "ns": "claude-sandbox-werkstraat",
+        "ac": 8
+      },
+      {
+        "ns": "claude-sandbox-werkstraat",
+        "ac": 11
+      },
+      {
+        "ns": "cloud-pr-route",
+        "ac": 1
+      },
+      {
+        "ns": "cloud-pr-route",
+        "ac": 2
+      }
+    ],
+    "test/rails/codeowners-templateregime.test.ts": [
+      {
+        "ns": "templateregime",
+        "ac": 3
+      }
+    ],
+    "test/rails/contract-sjabloon-cursor-keys.test.ts": [
+      {
+        "ns": "lijstpagina",
+        "ac": 16
+      }
+    ],
+    "test/rails/create-server-compose-imports.test.ts": [
+      {
+        "ns": "create-server",
+        "ac": 9
+      }
+    ],
+    "test/rails/create-server-ingang.test.ts": [
+      {
+        "ns": "create-server",
+        "ac": 1
+      }
+    ],
+    "test/rails/depcruise.test.ts": [
+      {
+        "ns": "koppelingsvorm",
+        "ac": 12
+      }
+    ],
+    "test/rails/dependency-achterstand-workflow.test.ts": [
+      {
+        "ns": "dependency-achterstand",
+        "ac": 8
+      }
+    ],
+    "test/rails/docs-codeblok-rolhek.test.ts": [
+      {
+        "ns": "cloud-netwerkvorm",
+        "ac": 17
+      }
+    ],
+    "test/rails/eslint-complexity.test.ts": [
+      {
+        "ns": "samenhang-checks-rollen",
+        "ac": 2
+      }
+    ],
+    "test/rails/eslint-klassen-kit.test.ts": [
+      {
+        "ns": "app-thema",
+        "ac": 8
+      },
+      {
+        "ns": "app-thema",
+        "ac": 9
+      },
+      {
+        "ns": "app-thema",
+        "ac": 10
+      }
+    ],
+    "test/rails/eslint-klassen.test.ts": [
+      {
+        "ns": "klassenrail",
+        "ac": 9
+      },
+      {
+        "ns": "klassenrail",
+        "ac": 10
+      }
+    ],
+    "test/rails/eslint-netwerk.test.ts": [
+      {
+        "ns": "netwerk-en-geheim-rails",
+        "ac": 1
+      },
+      {
+        "ns": "netwerk-en-geheim-rails",
+        "ac": 2
+      },
+      {
+        "ns": "netwerk-en-geheim-rails",
+        "ac": 3
+      },
+      {
+        "ns": "netwerk-en-geheim-rails",
+        "ac": 4
+      },
+      {
+        "ns": "netwerk-en-geheim-rails",
+        "ac": 5
+      },
+      {
+        "ns": "netwerk-en-geheim-rails",
+        "ac": 6
+      },
+      {
+        "ns": "netwerk-en-geheim-rails",
+        "ac": 7
+      },
+      {
+        "ns": "netwerk-en-geheim-rails",
+        "ac": 8
+      },
+      {
+        "ns": "netwerk-en-geheim-rails",
+        "ac": 9
+      },
+      {
+        "ns": "netwerk-en-geheim-rails",
+        "ac": 10
+      },
+      {
+        "ns": "netwerk-en-geheim-rails",
+        "ac": 11
+      },
+      {
+        "ns": "netwerk-en-geheim-rails",
+        "ac": 12
+      },
+      {
+        "ns": "netwerk-en-geheim-rails",
+        "ac": 13
+      },
+      {
+        "ns": "netwerk-en-geheim-rails",
+        "ac": 14
+      }
+    ],
+    "test/rails/eslint-route.test.ts": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 30
+      },
+      {
+        "ns": "proza-checks",
+        "ac": 1
+      },
+      {
+        "ns": "proza-checks",
+        "ac": 2
+      },
+      {
+        "ns": "proza-checks",
+        "ac": 3
+      },
+      {
+        "ns": "proza-checks",
+        "ac": 4
+      },
+      {
+        "ns": "proza-checks",
+        "ac": 5
+      },
+      {
+        "ns": "proza-checks",
+        "ac": 6
+      },
+      {
+        "ns": "proza-checks",
+        "ac": 7
+      },
+      {
+        "ns": "proza-checks",
+        "ac": 8
+      },
+      {
+        "ns": "proza-checks",
+        "ac": 9
+      },
+      {
+        "ns": "proza-checks",
+        "ac": 13
+      }
+    ],
+    "test/rails/eslint-server-db.test.ts": [
+      {
+        "ns": "create-server",
+        "ac": 11
+      }
+    ],
+    "test/rails/eslint.test.ts": [
+      {
+        "ns": "klassenrail",
+        "ac": 1
+      },
+      {
+        "ns": "klassenrail",
+        "ac": 2
+      },
+      {
+        "ns": "klassenrail",
+        "ac": 3
+      },
+      {
+        "ns": "klassenrail",
+        "ac": 4
+      },
+      {
+        "ns": "klassenrail",
+        "ac": 5
+      },
+      {
+        "ns": "klassenrail",
+        "ac": 6
+      },
+      {
+        "ns": "klassenrail",
+        "ac": 7
+      },
+      {
+        "ns": "klassenrail",
+        "ac": 8
+      },
+      {
+        "ns": "kooi",
+        "ac": 5
+      },
+      {
+        "ns": "lijstpagina",
+        "ac": 21
+      }
+    ]
+  },
+  "kept": []
+}
