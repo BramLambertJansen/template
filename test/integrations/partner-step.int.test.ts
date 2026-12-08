@@ -27,7 +27,7 @@ import { APP_ORIGIN, Browser, inviteAndSend, latestMailTo, required, tokenFrom, 
 // Spec partnerstap (AC-1 through AC-4, AC-6 through AC-12, AC-14): a route with a partner step (definePartnerRoute) through
 // the real createApp, real sessions (Better Auth via the production authGateway, a cookie per browser, MFA via TOTP), the
 // real withUser on its own pool (createWithUser via createTestApp, not beginTestDb: that holds a connection itself and
-// ignores readOnly) and the real database (`pnpm test:db`). Only the partner is faked (R-UIT-07); "0 aanroepen" = the
+// ignores readOnly) and the real database (`pnpm test:db`). Only the partner is faked (R-EXC-07); "0 aanroepen" = the
 // counter of the fake partner stays 0. The counters of AC-12 are spies that pass through to the real gateway and withUser.
 // Users, roles and the state of the integration are committed; each run has its own integration name.
 

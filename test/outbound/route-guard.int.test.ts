@@ -20,7 +20,7 @@ import { required } from '../auth/harness.ts';
 
 // Spec uitgaande-client AC-15 (the client refuses in withUser and afterCommit) and the route part of AC-11 (a partner error
 // becomes 502 with exactly `{ code, requestId }`). Real createApp and real withUser via the test kit (`pnpm test:db`); only
-// the partner is faked (R-UIT-07). "No call": the counter of the fake partner stays 0.
+// the partner is faked (R-EXC-07). "No call": the counter of the fake partner stays 0.
 
 const pool = createPool(required('MIGRATOR_DATABASE_URL'));
 afterAll(async () => {

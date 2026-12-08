@@ -6,7 +6,7 @@ import type { OutboundConfig } from '../../src/core/api/outbound/index.ts';
 import { startFakePartner, type FakePartner, type FakeRoutes } from '../../src/core/api/outbound/testing.ts';
 
 // Spec uitgaande-client, the ACs with real wait times (AC-1, AC-2, the timeout part of AC-4, AC-5). Real fetch against the
-// local fake partner (R-UIT-07); timing assertions with the margins from the spec.
+// local fake partner (R-EXC-07); timing assertions with the margins from the spec.
 
 const partners: FakePartner[] = [];
 afterEach(async () => {

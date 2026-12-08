@@ -66,7 +66,7 @@ const NAMESPACES = [
 ];
 const ADR_0066 = 'docs/template/adr/0066-schrijfgrens-op-effect.md';
 
-// The move table (Werking): target id and the test files that now prove or name it.
+// The move table (How it works): target id and the test files that now prove or name it.
 const HOOKS = 'test/hooks';
 const VERHUIZING: [string, string[]][] = [
   ['rolhek-vooraf/AC-1', [`${HOOKS}/rolhek-padcorpus-vooraf.test.ts`, `${HOOKS}/rolhek-padcorpus.ts`]],
@@ -162,8 +162,8 @@ function baselineSleutels(): string[] {
 describe('vervallen-documenten-weg/AC-2 status', () => {
   // CHANGED (gebouwd-zonder-nummer/AC-27, ADR 0104): every `status: gebouwd` was converted to `goedgekeurd`;
   // "gebouwd" follows from the AC coverage.
-  // CHANGED (english-conversion-docs/AC-14): one expected status word per row; part M translates sandbox-plaatshouders (approved)
-  // CHANGED (english-conversion-docs/AC-13): part L translates rolhek-vooraf (approved)
+  // CHANGED (english-conversion-docs/AC-14): one expected status word per row; deel M translates sandbox-plaatshouders (approved)
+  // CHANGED (english-conversion-docs/AC-13): deel L translates rolhek-vooraf (approved)
   test.each([
     ['rolhek-vooraf', /^approved\b/],
     ['sandbox-plaatshouders', /^approved\b/],

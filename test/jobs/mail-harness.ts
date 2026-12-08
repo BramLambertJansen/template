@@ -10,7 +10,7 @@ import { addAccount, uniqueId } from '../auth/role-register-harness.ts';
 // afterwards by deleting the accounts, because the outbox rows go with them (cascade) and a delete policy on recent rows
 // does not exist.
 
-// The fixed, countable admin of the role tests: as long as it exists, a test admin can go without LAST_ADMIN.
+// The fixed, counted admin of the role tests: as long as it exists, a test admin can go without LAST_ADMIN.
 const KEEPER = 'roles-keeper';
 
 // The first key of the advisory lock in app.enqueue_mail: 'mail' as ASCII (spec mail-outbox, step 4).

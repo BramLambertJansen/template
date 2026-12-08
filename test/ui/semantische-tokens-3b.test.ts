@@ -3,7 +3,7 @@ import path from 'node:path';
 import { compile } from 'tailwindcss';
 import { describe, expect, test } from 'vitest';
 
-// Spec semantische-tokens, part 3b (status, layers and motion): AC-9, AC-13, AC-14 and AC-15. "Tailwind-compilatie" =
+// Spec semantische-tokens, part 3b (status, layers and motion): AC-9, AC-13, AC-14 and AC-15. "Tailwind compilation" =
 // src/web/styles/app.css with compile() from tailwindcss and the named candidates, as in semantische-tokens.test.ts (3a).
 const root = path.join(import.meta.dirname, '../..');
 const read = (file: string) => readFileSync(path.join(root, file), 'utf8');

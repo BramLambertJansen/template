@@ -5,7 +5,7 @@ import { ROOT, laadModule } from '../scripts/nieuwe-app-kit.ts';
 
 // Docs tests of spec nieuwe-app-script (AC-15 and AC-16, build step 1), written before the build: playbook, docs/app-naslag.md,
 // .env.example and dev.mjs. No size limit: the size of the playbook is a measurement in `pnpm leespad` (ADR 0065 point 2,
-// test/rails/leesbudget-playbook.test.ts). "Een template-update binnenhalen" stays unchanged in build step 1 (behaviour 10).
+// test/rails/leesbudget-playbook.test.ts). "Een template-update binnenhalen" stays unchanged in build step 1 (How it works, item 10).
 const mod = await laadModule();
 
 function lees(pad: string): string {
@@ -123,7 +123,7 @@ describe('nieuwe-app-script/AC-15: het playbook noemt de deelcommando\'s in plaa
     }
   });
 
-  // Build step 2 (repo-instellingen, the 6.2 sentence of AC-15 and behaviour 10).
+  // Build step 2 (repo-instellingen, the 6.2 sentence of AC-15 and How it works, item 10).
   test('nieuwe-app-script/AC-15 6.2 noemt repo-instellingen, --controleer en het resultaatbestand, niet meer de commandoblokken', () => {
     const tekst = sectie(playbook, '### 6.2 Repo settings'); // CHANGED (english-conversion-docs/AC-24): was '### 6.2 Repo-instellingen'
     expect(tekst, '6.2 bestaat').not.toBe('');

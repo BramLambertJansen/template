@@ -3,7 +3,7 @@ import { afterAll, beforeEach, afterEach, describe, expect, test } from 'vitest'
 import { MAX_AUDIT_DETAILS_BYTES, MAX_AUDIT_TARGET_ID_LENGTH } from '../../src/core/shared/limits.ts';
 import { required } from '../auth/harness.ts';
 
-// The limits in src/core/shared/limits.ts equal the CHECK values of app.audit_log (spec audit-log, "Raakt ook"
+// The limits in src/core/shared/limits.ts equal the CHECK values of app.audit_log (spec audit-log, "Also affects"
 // and .claude/rules/database.md): one source in TypeScript, the database proves the limit. Runs as app_definer in a
 // transaction that rolls back (`pnpm test:db`, ADR 0044).
 const pool = new pg.Pool({ connectionString: required('MIGRATOR_DATABASE_URL'), max: 1 });

@@ -21,7 +21,7 @@ import { required } from '../auth/harness.ts';
 
 // Spec koppelingsregister: the reading in a real withUser (via createApp and via guardWithUser, so under the marker),
 // AC-3 on the client side (no row = off, no call) and the route part of AC-2 (503 with exactly
-// `{ code, requestId }`). Real database via the test kit (`pnpm test:db`); only the partner is faked (R-UIT-07).
+// `{ code, requestId }`). Real database via the test kit (`pnpm test:db`); only the partner is faked (R-EXC-07).
 // Each run uses its own integration name: without a row in app.integration_switches it is off (OV-2).
 
 const pool = createPool(required('MIGRATOR_DATABASE_URL'));

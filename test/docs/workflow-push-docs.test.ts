@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
 // Lesson #816: docs/nieuwe-app.md attributed pushing a workflow change to the owner, because the agent supposedly had no
-// workflow permission. ADR 0093 (Gevolgen): the agent works under the owner's gh login, including `workflow`;
+// workflow permission. ADR 0093 (Consequences): the agent works under the owner's gh login, including `workflow`;
 // `.github/**` stays protected, so the owner merges such a PR. Positive assertions on the new text; an
 // old text found via expectAbsent also counts as an assertion since lesson #875.
 // CHANGED (english-conversion-docs/AC-24): docs/nieuwe-app.md is English; the two whole Dutch sentences became structure

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { compile } from 'tailwindcss';
 import { describe, expect, test } from 'vitest';
 
-// Spec semantische-tokens, part 3a (typography and density). "Tailwind-compilatie" = src/web/styles/app.css with
+// Spec semantische-tokens, part 3a (typography and density). "Tailwind compilation" = src/web/styles/app.css with
 // compile() from tailwindcss and the named candidates; we resolve imports ourselves, so that a fixture theme can replace
 // theme.css (AC-4). AC-7 is the font guard as a pure function, on the real source and on four wrong fixtures.
 const root = path.join(import.meta.dirname, '../..');
