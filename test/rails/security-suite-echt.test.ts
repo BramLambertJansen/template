@@ -3,9 +3,10 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
 
-// security/AC-14 (spec security-suite, ADR 0103 punt 2): de suite in test/security/ draait tegen de echte lokale stack,
-// zonder gemockte API of database en zonder `skip` of `todo`. Dat de suite onder gate:slow draait, is procesbewijs en geen
-// criterium meer. Alleen een spy op console (stille logregels) blijft toegestaan: die is geen mock van API of database.
+// security/AC-14 (spec security-suite, ADR 0103 point 2): the suite in test/security/ runs against the real local
+// stack, without a mocked API or database and without `skip` or `todo`. That the suite runs under gate:slow is process
+// evidence and no longer a criterion. Only a spy on console (silent log lines) stays allowed: it is no mock of API or
+// database.
 const MAP = 'test/security';
 
 function bestanden(map: string): string[] {

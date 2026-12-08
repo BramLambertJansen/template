@@ -2,8 +2,8 @@ import { existsSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { branch, cli, fixture, json, log, stuur, veld } from './meting-semantiek-kit';
 
-// Alleen de hieronder aangeleverde events worden getest; dit bewijst geen eventdekking door een runtime.
-// De gh-stub is procesisolatie voor het CLI-script; hook en overzicht zijn de echte scripts.
+// Only the events supplied below are tested; this proves no event coverage by a runtime.
+// The gh stub is process isolation for the CLI script; hook and overview are the real scripts.
 test.each(['PostToolUse', 'PostToolUseFailure'])(
   'onafgeronde PreToolUse is een bovengrens: %s rondt de eigen meting af',
   (afronding) => {

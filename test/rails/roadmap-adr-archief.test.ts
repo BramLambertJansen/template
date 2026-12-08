@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { exportVan, roep } from '../hooks/follow-up-kit';
 
-// compacte-kennisbasis-rails/AC-10 (ADR 0053 punt 3 en 5, ADR 0063 punt 4): `heeftAdr` in check-roadmap vindt een ADR ook in
-// `docs/adr/archief/`. `heeftAdr` is niet geëxporteerd; deze test gaat via `heeftBewijs`, dat voor een vervallen (doorgehaald)
-// roadmap-item een ADR-verwijzing als bewijs telt.
+// compacte-kennisbasis-rails/AC-10 (ADR 0053 points 3 and 5, ADR 0063 point 4): `heeftAdr` in check-roadmap also finds
+// an ADR in `docs/adr/archief/`. `heeftAdr` is not exported; this test goes through `heeftBewijs`, which counts an ADR
+// reference as evidence for a withdrawn (struck-through) roadmap item.
 const ROADMAP_MODULE = ['../../scripts/kit', 'check-roadmap.mjs'].join('/');
 
 async function bewijs(tekst: string, bestanden: string[]): Promise<unknown> {

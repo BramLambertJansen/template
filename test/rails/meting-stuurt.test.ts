@@ -8,8 +8,8 @@ import { adrOverzicht, faseOverzicht, faseVan, specsOverzicht } from '../../scri
 import { herijkingMeldingen, openPerFase } from '../../scripts/kit/roadmap-herijking.mjs';
 import { echteStap, trend } from '../../scripts/kit/meting-trend.mjs';
 
-// Spec meting-stuurt (ADR 0070): de trend meldt een echte stap (AC-2), de meldingen staan op de PR (AC-3), feiten.mjs heeft
-// plafonds (AC-5), en check:roadmap eist een herijking bij het sluiten van een fase (AC-7).
+// Spec meting-stuurt (ADR 0070): the trend reports a real step (AC-2), the notices are on the PR (AC-3), feiten.mjs has
+// ceilings (AC-5), and check:roadmap demands a recalibration when a phase closes (AC-7).
 const root = process.cwd();
 const lees = (pad: string) => readFileSync(path.join(root, pad), 'utf8');
 const dirs: string[] = [];
@@ -36,7 +36,8 @@ describe('meting-stuurt/AC-2: de trend meldt alleen een echte stap', () => {
   test("meting-stuurt/AC-2 trend(): één bevinding meer over tien PR's (0,1) geeft geen melding", () => {
     const prs = Array.from({ length: 20 }, (_x, i) => ({
       nummer: 100 - i,
-      // GEWIJZIGD (agent-samenvoegen/AC-11, R-TEST-02): de meting telt geen bevindingen van een externe reviewdienst meer; het geval loopt nu over CI-rood.
+      // CHANGED (agent-samenvoegen/AC-11, R-TEST-02): the metrics no longer count findings of an external review
+      // service; the case now runs on CI red.
       ciRood: i === 0 ? 1 : 0,
       reviewrondes: 1,
     }));
@@ -48,7 +49,7 @@ describe('meting-stuurt/AC-2: de trend meldt alleen een echte stap', () => {
 describe('meting-stuurt/AC-3: workflow, skill en rolhek', () => {
   test('meting-stuurt/AC-3 gate:fast draait pnpm leespad in een eigen stap met if: always(), zonder extra rechten', () => {
     const ci = lees('.github/workflows/ci.yml');
-    // GEWIJZIGD (ADR 0076): de stap staat in het deel `checks` van de matrixjob `gate-fast-part`, nog steeds met always().
+    // CHANGED (ADR 0076): the step is in the part `checks` of the matrix job `gate-fast-part`, still with always().
     const job = ci.slice(ci.indexOf('  gate-fast-part:'), ci.indexOf('\n  gate-fast:'));
     expect(job).toMatch(/- if: always\(\) && matrix\.deel == 'checks'\n\s+run: pnpm leespad\n/);
     expect(job).not.toContain('permissions:');
@@ -78,7 +79,7 @@ describe('meting-stuurt/AC-3: workflow, skill en rolhek', () => {
   const weigert = (command: string) =>
     decide({ tool_name: 'Bash', tool_input: { command }, agent_type: 'reviewer' }, ctx).deny.length > 0;
 
-  // Dezelfde waardecontrole als --ref: een vastgeplakte waarde (`--ref=…`) weigert het rolhek ook (rolhek-lezen/AC-3).
+  // The same value check as --ref: the role gate also refuses an attached value (`--ref=…`) (rolhek-lezen/AC-3).
   test.each([
     ['pnpm leespad --basis origin/main', false],
     ['pnpm leespad --basis 39fd473b428b9b4081d454ae5ca904035ba07a1c', false],
@@ -309,7 +310,7 @@ describe('meting-stuurt/AC-7: herijken bij het sluiten van een fase', { timeout:
     schrijf('docs/roadmap.md', roadmap([OPEN2], [], []).replace('## Geparkeerd\n', '## Geparkeerd\n\n## Besluiten\n'));
     git(dir, 'add', '-A');
     git(dir, 'commit', '-qm', 'basis');
-    expect(check().status).toBe(1); // zonder origin/main: onleesbare basis faalt zoals nu
+    expect(check().status).toBe(1); // without origin/main: an unreadable base fails as now
     git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
     schrijf(
       'docs/roadmap.md',

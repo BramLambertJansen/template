@@ -2,10 +2,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
 
-// ADR 0046 punt 16, 25 en 26: de skill `opleveren`.
-// GEWIJZIGD (refactorplan stap 3b, R-TEST-02): weg zijn de tests op het frontmatter (dubbel met test/hooks/agents.test.ts),
-// `--json merged`, "modus eigenaar" (getest in test/scripts/pr-merge.test.ts), framework §8 stap 6, de CI-lus in CLAUDE.md
-// en de MCP-uitzondering in de regels. De tests van de leerlus blijven (eigenaarbesluit 2026-11-17).
+// ADR 0046 points 16, 25 and 26: the skill `opleveren`.
+// CHANGED (refactor plan step 3b, R-TEST-02): gone are the tests on the frontmatter (duplicate of
+// test/hooks/agents.test.ts), `--json merged`, "modus eigenaar" (tested in test/scripts/pr-merge.test.ts), framework §8
+// step 6, the CI loop in CLAUDE.md and the MCP exception in the rules. The tests of the learning loop stay (owner
+// decision 2026-11-17).
 const SKILL = '.claude/skills/opleveren/SKILL.md';
 const skill = existsSync(SKILL) ? readFileSync(SKILL, 'utf8') : '';
 const framework = readFileSync('docs/framework.md', 'utf8');
@@ -39,8 +40,9 @@ describe('skill opleveren', () => {
   });
 });
 
-// Spec leerlus (docs/template/specs/leerlus.md), ADR 0059: de slotstap na de slotregel, de signaalmomenten en de documentatie.
-// De tekst wordt vergeleken na het weghalen van backticks en het samenvoegen van witruimte (regelafbreking in markdown).
+// Spec leerlus (docs/template/specs/leerlus.md), ADR 0059: the final step after the closing line, the signal moments
+// and the documentation. The text is compared after removing backticks and collapsing whitespace (line breaks in
+// markdown).
 function flat(text: string): string {
   return text.replace(/`/g, '').replace(/\s+/g, ' ');
 }
@@ -68,7 +70,7 @@ const ADR_0059 = 'template/adr/0059-leerlus-van-app-naar-template.md';
 const PROTOCOL = 'docs/operations/st-09-praktijkproef.md';
 const protocol = existsSync(PROTOCOL) ? readFileSync(PROTOCOL, 'utf8') : '';
 
-/** Tekst tussen twee koppen (de eindkop telt niet mee); leeg als de beginkop ontbreekt. */
+/** Text between two headings (the end heading does not count); empty when the start heading is missing. */
 function section(text: string, start: RegExp, end: RegExp): string {
   const from = text.search(start);
   if (from === -1) return '';
@@ -78,7 +80,7 @@ function section(text: string, start: RegExp, end: RegExp): string {
   return to === -1 ? rest : rest.slice(0, kop + to);
 }
 
-/** Alinea's, en per tabelregel een eigen eenheid; witruimte samengevoegd. */
+/** Paragraphs, and each table row a unit of its own; whitespace collapsed. */
 function units(text: string): string[] {
   return text
     .split(/\n\s*\n/)
@@ -95,7 +97,7 @@ describe('leerlus: slotstap in opleveren', () => {
     const stap = text.search(/8\. Lesson/);
     expect(vraag, 'slotregel ontbreekt').toBeGreaterThanOrEqual(0);
     expect(stap, 'slotstap ontbreekt').toBeGreaterThan(vraag);
-    // Tussen beide alleen opmaak (aanhalingsteken, nummering), geen andere stap.
+    // Between the two only formatting (quote mark, numbering), no other step.
     expect(text.slice(text.indexOf('?', vraag) + 1, stap).length).toBeLessThanOrEqual(40);
   });
 
@@ -106,8 +108,9 @@ describe('leerlus: slotstap in opleveren', () => {
     expect(stap).toContain('Nothing: say "no lesson".');
   });
 
-  // GEWIJZIGD (templateregime AC-9, ADR 0089 punt 6): de slotstap en spec leerlus noemen de mappen van de app in plaats van de reeks vanaf 0100.
-  // GEWIJZIGD (spec agent-recepten AC-8, leerpunt #807): het leerpuntdoel is template.repository, zoals in het rolhek.
+  // CHANGED (templateregime AC-9, ADR 0089 point 6): the final step and spec leerlus name the folders of the app
+  // instead of the range from 0100.
+  // CHANGED (spec agent-recepten AC-8, lesson #807): the lesson target is template.repository, as in the role gate.
   // GEWIJZIGD (english-conversion-rulebook/AC-18): step 8 and English key words for the app exception.
   test('leerlus/AC-3: de slotstap noemt gh issue create, --label leerpunt, template.repository en de app-uitzondering', () => {
     const stap = flat(stap8(skill));
@@ -200,17 +203,17 @@ describe('leerlus: framework en ST-09-protocol', () => {
 });
 
 describe('leerlus-bewijs/AC-8 MCP in de cloud en de sectie Leerpunt', () => {
-  // GEWIJZIGD (spec agent-recepten AC-8, leerpunt #807): de MCP-schrijfweg gaat naar template.repository.
+  // CHANGED (spec agent-recepten AC-8, lesson #807): the MCP write route goes to template.repository.
   test('leerlus-bewijs/AC-8: de slotstap noemt de MCP-schrijfweg en de sectie ## Leerpunt', () => {
     // GEWIJZIGD (english-conversion-rulebook/AC-18): step 8 slice and the English sentence on the MCP route.
     const stap = flat(stap8(skill));
-    // GEWIJZIGD (ADR 0101, leerlus-bewijs/AC-14): de MCP-tool mag een leerpunt ook bijwerken en sluiten als duplicaat;
-    // was "alleen aanmaken". Het doel blijft alleen template.repository en aanmaken blijft met label leerpunt.
+    // CHANGED (ADR 0101, leerlus-bewijs/AC-14): the MCP tool may also update a lesson and close it as a duplicate;
+    // was "alleen aanmaken". The target stays only template.repository and creating stays with label leerpunt.
     expect(stap).toMatch(
       /MCP tool for issues \(create, comment, update\), only to template\.repository: create with label leerpunt/,
     );
     expect(stap).toContain('## Leerpunt');
-    // GEWIJZIGD (spec gedragsbaseline AC-7, ADR 0107): de regel met een testpad noemt alleen de treden met een test.
+    // CHANGED (spec gedragsbaseline AC-7, ADR 0107): the line with a test path names only the steps with a test.
     expect(stap).toContain('- #<nr>: trede <Type|Check|Gouden pad of generator>; bewijs <testpad>');
     expect(stap).toContain('bewijs geen test: <reden>');
   });
@@ -218,7 +221,7 @@ describe('leerlus-bewijs/AC-8 MCP in de cloud en de sectie Leerpunt', () => {
   test('leerlus-bewijs/AC-8: het PR-sjabloon heeft de sectie ## Leerpunt met de regelvorm', () => {
     const sjabloon = readFileSync('.github/pull_request_template.md', 'utf8');
     expect(sjabloon).toMatch(/^## Leerpunt$/m);
-    // GEWIJZIGD (spec gedragsbaseline AC-7, ADR 0107): Skill, Padregel en AGENTS.md bewijzen met een baseline.
+    // CHANGED (spec gedragsbaseline AC-7, ADR 0107): Skill, Path rule and AGENTS.md prove with a baseline.
     expect(sjabloon).toContain('- #<nr>: trede <Type|Check|Gouden pad of generator>; bewijs <testpad>');
   });
 });
@@ -234,7 +237,8 @@ describe('leerlus-bewijs/AC-8 de MCP-uitzondering in de regels', () => {
   });
 });
 
-// Spec agent-recepten (leerpunten #679 en #807): de skill werkt in de cloud en volgt het leerpuntdoel van het rolhek.
+// Spec agent-recepten (lessons #679 and #807): the skill works in the cloud and follows the lesson target of the role
+// gate.
 describe('agent-recepten/AC-8: opleveren in de cloud', () => {
   // GEWIJZIGD (english-conversion-rulebook/AC-18): the section headings are English; was /^## CI-lus/m and /^## Opruimen/m.
   test('agent-recepten/AC-8: de CI-lus noemt de log van een job via gh api', () => {
@@ -260,8 +264,8 @@ describe('agent-recepten/AC-8: opleveren in de cloud', () => {
   });
 });
 
-// Leerpunt #789 (beperkte fix): main bijhalen met --no-commit en een losse commit, want de kale merge kan in de cloud niet
-// ondertekenen; bij een wijziging onder .claude/skills of .claude/agents stopt de agent.
+// Lesson #789 (limited fix): sync main with --no-commit and a separate commit, because the bare merge cannot sign in
+// the cloud; on a change under .claude/skills or .claude/agents the agent stops.
 describe('opleveren: main bijhalen in de cloud', () => {
   test('stap 1 noemt git merge --no-commit origin/main, git commit -F en de controle op de paden die de sandbox afschermt', () => {
     // GEWIJZIGD (english-conversion-rulebook/AC-18): the section heading is English; was /^## CI-lus/m.

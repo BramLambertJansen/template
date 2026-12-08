@@ -5,8 +5,8 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import ts from 'typescript';
 import { plan } from '../../scripts/kit/new-resource.mjs';
 
-// Acceptatietests resource-generator/AC-5 en AC-7 (docs/template/specs/resource-generator.md): de gegenereerde lijst is een
-// DataTable met loadMore binnen AsyncView met refresh, en de sjablonen wijzen naar het voorbeeld voor een eigen rij.
+// Acceptance tests resource-generator/AC-5 and AC-7 (docs/template/specs/resource-generator.md): the generated list is
+// a DataTable with loadMore inside AsyncView with refresh, and the templates point to the example for a custom row.
 
 const NODIG = [
   '.prettierrc.json',

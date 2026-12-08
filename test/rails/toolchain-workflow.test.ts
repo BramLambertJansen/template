@@ -2,12 +2,12 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
 
-// Spec toolchain-bewaking AC-10: de wekelijkse toolchaincheck draait niet op PR of push, krijgt alleen `contents: read` en
-// `issues: write`, en het token staat alleen in de stap die het script draait.
+// Spec toolchain-bewaking AC-10: the weekly toolchain check does not run on PR or push, gets only `contents: read` and
+// `issues: write`, and the token is only in the step that runs the script.
 const WORKFLOW = readFileSync('.github/workflows/toolchain.yml', 'utf8');
 const ACHTERSTAND = readFileSync('.github/workflows/dependency-achterstand.yml', 'utf8');
 
-/** De stappen van de enige job, elk als tekstblok. */
+/** The steps of the only job, each as a text block. */
 const stappen = (tekst: string) => tekst.split(/\n(?= {6}- )/).slice(1);
 
 describe('toolchain-bewaking/AC-10 workflow', () => {

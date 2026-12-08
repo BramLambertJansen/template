@@ -6,10 +6,10 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { migratieOordeel } from '../../scripts/kit/check-migrations.mjs';
 import { ROOT } from './template-repo-kit';
 
-// Spec template-repo (docs/template/specs/template-repo.md) AC-8: check-migrations leest de URL van de template alleen als
-// die echt nodig is (een app, een oudere toegevoegde migratie, geen lokale template-ref), en dan uit
-// `git show origin/main:.claude/gates.json`, niet uit de werkmap (die komt van de PR). De CLI draait hier echt tegen een
-// fixture-repo; `https://github.com/…` wordt met een git-config naar een lokale repo omgeleid (geen netwerk).
+// Spec template-repo (docs/template/specs/template-repo.md) AC-8: check-migrations reads the URL of the template only
+// when it is really needed (an app, an older added migration, no local template ref), and then from
+// `git show origin/main:.claude/gates.json`, not from the worktree (that comes from the PR). The CLI really runs here
+// against a fixture repo; `https://github.com/…` is redirected to a local repo with a git config (no network).
 const dirs: string[] = [];
 afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
@@ -43,14 +43,15 @@ function tempDir(): string {
 }
 
 interface Opzet {
-  /** `.claude/gates.json` op origin/main (de vertrouwde bron). */
+  /** `.claude/gates.json` on origin/main (the trusted source). */
   main: unknown;
-  /** `.claude/gates.json` in de werkmap van de PR-branch. */
+  /** `.claude/gates.json` in the worktree of the PR branch. */
   werk: unknown;
 }
 
-// Een app-repo: main (= refs/remotes/origin/main) met twee migraties, daarna de branch `werk` met een eigen gates.json en een
-// oudere migratie (TUSSEN) die ongewijzigd ook in de template staat. Geen refs/remotes/template/main: die moet opgehaald worden.
+// An app repo: main (= refs/remotes/origin/main) with two migrations, then the branch `werk` with its own gates.json
+// and an older migration (TUSSEN) that is also in the template unchanged. No refs/remotes/template/main: it must be
+// fetched.
 function appRepo({ main, werk }: Opzet): { root: string; template: string } {
   const root = tempDir();
   git(root, 'init', '-q', '-b', 'main');
@@ -64,7 +65,7 @@ function appRepo({ main, werk }: Opzet): { root: string; template: string } {
   schrijf(root, `db/migrations/${TUSSEN}`, inhoud(TUSSEN));
   git(root, 'add', '-A');
   git(root, 'commit', '-q', '-m', 'werk: oudere migratie uit de template');
-  // De template: main met dezelfde migratie, byte voor byte.
+  // The template: main with the same migration, byte for byte.
   const template = tempDir();
   git(template, 'init', '-q', '-b', 'main');
   schrijf(template, `db/migrations/${TUSSEN}`, inhoud(TUSSEN));
@@ -82,7 +83,7 @@ interface Uitslag {
 function draaiCli(root: string, omleiding: { repo: string; naar: string } | null): Uitslag {
   const gericht: [string, string][] =
     omleiding === null ? [] : [[`https://github.com/${omleiding.repo}.git`, omleiding.naar]];
-  // Al het andere op github.com bestaat niet: geen netwerk, een duidelijke fout.
+  // Everything else on github.com does not exist: no network, a clear error.
   const omleidingen: [string, string][] = [
     ...gericht,
     ['https://github.com/', 'file:///bestaat-niet-template-repo-test/'],
@@ -128,7 +129,7 @@ describe('template-repo/AC-8: check-migrations leest de template-URL uit origin/
   });
 
   test('template-repo/AC-8: de werkmap alleen is geen bron: de URL van de werkmap wordt niet gebruikt', () => {
-    // Alleen de werkmap-repo is omgeleid; origin/main wijst naar een repo die niet bestaat, dus de fetch moet falen.
+    // Only the worktree repo is redirected; origin/main points to a repo that does not exist, so the fetch must fail.
     const { root, template } = appRepo({ main: metTemplate(ECHT), werk: metTemplate(LOKAAL) });
     const uitslag = draaiCli(root, { repo: LOKAAL, naar: template });
 
@@ -169,8 +170,8 @@ describe('template-repo/AC-8: check-migrations leest de template-URL uit origin/
 });
 
 describe('template-repo/AC-8: de uitzondering voor de template blijft op onderhoud', () => {
-  // Een werkmap met alleen `template` (geen onderhoud) is een app: een oudere toegevoegde migratie zonder lokale
-  // template-ref is dan "de template is nodig en ontbreekt".
+  // A worktree with only `template` (no onderhoud) is an app: an older added migration without a local template ref is
+  // then "the template is needed and missing".
   test('template-repo/AC-8: een app met template maar zonder onderhoud is geen template: templateOntbreekt', () => {
     const { root } = appRepo({ main: metTemplate(ECHT), werk: metTemplate(ECHT) });
     const oordeel = migratieOordeel(root, 'origin/main', 'refs/remotes/template/main');
@@ -188,7 +189,8 @@ describe('template-repo/AC-8: de uitzondering voor de template blijft op onderho
   });
 
   test('template-repo/AC-8: de template zelf (onderhoud aanwezig) haalt niets op en leest origin/main:gates.json niet', () => {
-    // Zelfs zonder template-sleutel op origin/main: onderhoud in de werkmap bepaalt de uitzondering, er is niets op te halen.
+    // Even without a template key on origin/main: onderhoud in the worktree decides the exception, there is nothing to
+    // fetch.
     const gates = { onderhoud: { repository: ECHT } };
     const { root } = appRepo({ main: gates, werk: gates });
     const uitslag = draaiCli(root, null);

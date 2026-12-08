@@ -2,34 +2,35 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
 
-// Spec leerlus (docs/template/specs/leerlus.md), ADR 0059: het issue form `leerpunt`, de CLI-koppen in de skill `opleveren`
-// en de reviewermelding houden dezelfde velden, labels en soorten.
+// Spec leerlus (docs/template/specs/leerlus.md), ADR 0059: the issue form `leerpunt`, the CLI headings in the skill
+// `opleveren` and the reviewer report keep the same fields, labels and kinds.
 //
-// Vaste opmaak van .github/ISSUE_TEMPLATE/leerpunt.yml (geen YAML-dependency; deze test leest regel voor regel en
-// faalt op elke regel die niet in deze vorm past):
+// Fixed layout of .github/ISSUE_TEMPLATE/leerpunt.yml (no YAML dependency; this test reads line by line and
+// fails on every line that does not fit this form):
 //
 //   name: Leerpunt
 //   description: <tekst>
 //   title: "Leerpunt: "
 //   labels: [leerpunt]
 //   body:
-//     - type: dropdown            # twee spaties, dan `- type: dropdown|textarea|input`
-//       id: soort                 # vier spaties
-//       attributes:               # vier spaties
-//         label: Soort            # zes spaties
-//         description: <tekst>    # zes spaties, optioneel
-//         options:                # zes spaties, alleen bij dropdown
-//           - Doorgeglipte fout   # acht spaties
-//       validations:              # vier spaties
-//         required: true          # zes spaties; bij `eerder` `required: false` of geen validations-blok
+//     - type: dropdown            # two spaces, then `- type: dropdown|textarea|input`
+//       id: soort                 # four spaces
+//       attributes:               # four spaces
+//         label: Soort            # six spaces
+//         description: <tekst>    # six spaces, optional
+//         options:                # six spaces, only for dropdown
+//           - Doorgeglipte fout   # eight spaces
+//       validations:              # four spaces
+//         required: true          # six spaces; for `eerder` `required: false` or no validations block
 //
-// Een waarde staat op één regel, onomhuld of tussen dubbele aanhalingstekens (zonder escapes); waarden met `: ` of `#`
-// moeten tussen aanhalingstekens. Lege regels en regels die met `#` beginnen tellen niet. Geen andere sleutels (ook geen
-// `render:`, `placeholder:` of `value:`), geen `type: markdown`.
+// A value is on one line, unquoted or between double quotes (without escapes); values with `: ` or `#`
+// must be quoted. Empty lines and lines that start with `#` do not count. No other keys (also no
+// `render:`, `placeholder:` or `value:`), no `type: markdown`.
 //
-// CLI-tekst in de skill: één fenced codeblok in .claude/skills/opleveren/SKILL.md met de regels `### <label>`; de
-// `### `-regels in dat blok zijn precies de labels van het sjabloon, in dezelfde volgorde.
-// Reviewer: .claude/agents/reviewer.md somt de negen soorten op als backtick-spans (`Doorgeglipte fout`, …), aaneengesloten en in de volgorde van het sjabloon.
+// CLI text in the skill: one fenced code block in .claude/skills/opleveren/SKILL.md with the lines `### <label>`; the
+// `### ` lines in that block are exactly the labels of the template, in the same order.
+// Reviewer: .claude/agents/reviewer.md lists the nine kinds as backtick spans (`Doorgeglipte fout`, …), contiguous and
+// in the order of the template.
 
 const TEMPLATE = '.github/ISSUE_TEMPLATE/leerpunt.yml';
 const SKILL = '.claude/skills/opleveren/SKILL.md';
@@ -61,10 +62,10 @@ const SOORTEN = [
   'Tokenefficiëntie',
 ];
 const LADDER = ['Type', 'Check', 'Gouden pad of generator', 'Skill', 'Padregel', 'AGENTS.md'];
-// Spec leerlus-herzien AC-1 (ADR 0081): de plek voor schrappen of vereenvoudigen staat vóór de zes treden.
+// Spec leerlus-herzien AC-1 (ADR 0081): the place for removing or simplifying is before the six steps.
 const PLEKKEN = ['Schrappen of vereenvoudigen', ...LADDER];
 
-// Volgorde, type, label en uitleg letterlijk uit "Hergebruik en UX" van de spec.
+// Order, type, label and explanation literally from "Reuse and UX" of the spec.
 const VELDEN = [
   { id: 'soort', type: 'dropdown', label: 'Soort', description: null, required: true },
   {
@@ -238,7 +239,7 @@ describe('leerpunt-sjabloon: geen appdata', () => {
     expect(ids.filter((id) => !VELDEN.some((veld) => veld.id === id))).toStrictEqual([]);
     expect(ids).toHaveLength(VELDEN.length);
     expect(form.fields.filter((field) => !['dropdown', 'textarea', 'input'].includes(field.type))).toStrictEqual([]);
-    // `render:` maakt van een textarea een log- of codeblok; `extra` vangt elke sleutel buiten de vaste opmaak.
+    // `render:` turns a textarea into a log or code block; `extra` catches every key outside the fixed layout.
     expect(formText).not.toMatch(/^\s*render:/m);
     expect(form.fields.flatMap((field) => field.extra)).toStrictEqual([]);
   });
@@ -252,7 +253,7 @@ describe('leerpunt-sjabloon: geen appdata', () => {
   });
 });
 
-/** De `### `-regels uit het fenced codeblok in de skill dat `### Soort` bevat. */
+/** The `### ` lines from the fenced code block in the skill that contains `### Soort`. */
 function skillHeadings(text: string): string[] {
   const blocks = [...text.matchAll(/^\s*```[^\n]*\n([\s\S]*?)^\s*```\s*$/gm)].map((match) => match[1] ?? '');
   const block = blocks.find((body) => /^\s*### Soort\s*$/m.test(body)) ?? '';
@@ -296,9 +297,10 @@ describe('leerlus-bewijs/AC-9 en AC-10 voorsortering, meting en status', () => {
     expect(tekst).toContain('`leerpunt-zonder-bewijs`');
   });
 
-  // GEWIJZIGD (gebouwd-zonder-nummer/AC-27, ADR 0104): `status: gebouwd` is omgezet naar `goedgekeurd`; het commentaar # #538 blijft.
+  // CHANGED (gebouwd-zonder-nummer/AC-27, ADR 0104): `status: gebouwd` is converted to `goedgekeurd`; the comment
+  // # #538 stays.
   test('leerlus-bewijs/AC-10: spec leerlus is goedgekeurd en het protocol telt opgepakt met sluitbewijs of achterhaald', () => {
-    // De spec noemt #312; document-status eist het nummer van de bouw-PR (ADR 0062), dus #538.
+    // The spec names #312; document-status demands the number of the build PR (ADR 0062), so #538.
     // CHANGED (english-conversion-docs/AC-11): spec leerlus is English, its status word is `approved` (D9); the legacy
     // comment # #538 stays. Was /^status: goedgekeurd # #538$/m.
     expect(read('docs/template/specs/leerlus.md')).toMatch(/^status: approved # #538$/m);

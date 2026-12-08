@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
-// Roadmap-item "Vervolg compacte kennisbasis", V3 "slankere review": de reviewchecklists als apart doc.
+// Roadmap item "Follow-up compact knowledge base", V3 "leaner review": the review checklists as a separate doc.
 const DOC = 'docs/operations/review-checklists.md';
 const REVIEWER = '.claude/agents/reviewer.md';
 const doc = existsSync(DOC) ? readFileSync(DOC, 'utf8') : '';
@@ -18,7 +18,7 @@ const KOPPEN = [
   'Docs and instructions',
 ];
 
-/** Secties per ##-kop: kop en tekst tot de volgende ##-kop. */
+/** Sections per ## heading: heading and text up to the next ## heading. */
 function secties(text: string): { kop: string; body: string }[] {
   const delen = text.split(/^## /m).slice(1);
   return delen.map((deel) => {
@@ -28,8 +28,8 @@ function secties(text: string): { kop: string; body: string }[] {
 }
 
 describe('review-checklists', () => {
-  // GEWIJZIGD (refactorplan stap 4, eigenaarbesluit 2026-11-17): de klasse App-logica is erbij; de grens gaat van 3500 naar
-  // 4600 bytes. De reviewer leest alleen de klassen van de diff, niet het hele document.
+  // CHANGED (refactor plan step 4, owner decision 2026-11-17): the class App logic is added; the limit goes from 3500
+  // to 4600 bytes. The reviewer reads only the classes of the diff, not the whole document.
   test('review-checklists AC-1: het doc bestaat en is hooguit 4600 bytes', () => {
     expect(existsSync(DOC), `${DOC} ontbreekt`).toBe(true);
     expect(Buffer.byteLength(doc, 'utf8')).toBeLessThanOrEqual(4600);
@@ -63,7 +63,8 @@ describe('review-checklists', () => {
     expect(Buffer.byteLength(reviewer, 'utf8')).toBeLessThanOrEqual(3900);
   });
 
-  // GEWIJZIGD: "beschermd pad" is sinds WP2 geen term meer (framework R-REPO-03); de Werkwijze noemt nu een gate-pad.
+  // CHANGED: "beschermd pad" is no longer a term since WP2 (framework R-REPO-03); the Way of working now names a gate
+  // path.
   // CHANGED (english-conversion-docs/AC-16): the section is "Way of working" and the key words are English; the code
   // span `git diff <vorige-sha>..HEAD` stays verbatim (D13).
   test('review-checklists AC-4: Werkwijze eist één volledige review, git diff <vorige-sha>..HEAD en herbeoordeling bij nieuw bestand, gate-pad of rail', () => {

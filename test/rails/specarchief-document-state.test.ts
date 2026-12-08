@@ -4,13 +4,13 @@ import { beslisOvergang, documentInfo, documentKind, isArchief } from '../../rai
 import { specs } from '../../scripts/kit/feiten-secties.mjs';
 import { metingen } from '../../scripts/kit/leespad.mjs';
 
-// docs/specs/specarchief-en-bouwvorm.md (ADR 0080), de pure delen: het specarchief in `documentKind`/`isArchief` (AC-1),
-// feiten en leespad zonder archief (AC-6), de digest zonder markering en de overgangen van een gebouwde spec (AC-7, AC-12),
-// en één vorm `gebouwd # #<PR>` (AC-13).
+// docs/specs/specarchief-en-bouwvorm.md (ADR 0080), the pure parts: the spec archive in `documentKind`/`isArchief`
+// (AC-1), facts and reading-path without archive (AC-6), the digest without marker and the transitions of a built spec
+// (AC-7, AC-12), and one form `gebouwd # #<PR>` (AC-13).
 const SHA = 'a'.repeat(40);
 const SPEC = 'docs/specs/demo.md';
 
-/** Een gebouwde spec met AC-1 en, optioneel, extra AC-regels. */
+/** A built spec with AC-1 and, optionally, extra AC lines. */
 function spec(status: string, extra: string[] = []): string {
   return [
     '---',
@@ -72,7 +72,7 @@ describe('specarchief-en-bouwvorm/AC-6: feiten en leespad tellen het archief nie
   const lezer = { lees: (pad: string) => BESTANDEN[pad] ?? null, lijst: (map: string) => MAPPEN[map] ?? [] };
 
   test('specarchief-en-bouwvorm/AC-6 feiten.mjs specs noemt alleen docs/specs/a.md', () => {
-    // GEWIJZIGD (gebouwd-zonder-nummer/AC-16, ADR 0104): `feiten specs` toont ook de afgeleide stand en de AC-tellingen.
+    // CHANGED (gebouwd-zonder-nummer/AC-16, ADR 0104): `feiten specs` also shows the derived state and the AC counts.
     expect(specs(lezer)).toStrictEqual([{ spec: 'a.md', status: 'goedgekeurd', stand: 'niet', gebouwd: 0, levend: 1 }]);
   });
 
@@ -94,8 +94,8 @@ describe('specarchief-en-bouwvorm/AC-7: een levende spec en de markering (nog ni
     expect(uitslag.uitslag).toBe('besluit');
   });
 
-  // GEWIJZIGD (gebouwd-zonder-nummer/AC-20, ADR 0104): `beslisOvergang` kent geen uitslag `gebouwd` meer; markering weg met
-  // een ander PR-nummer in de statusregel (commentaar) en gelijke inhoud is een vrije wijziging.
+  // CHANGED (gebouwd-zonder-nummer/AC-20, ADR 0104): `beslisOvergang` no longer knows an outcome `gebouwd`; marker
+  // removed with another PR number in the status line (comment) and equal content is a free change.
   test('specarchief-en-bouwvorm/AC-7 markering weg met gebouwd # #<deze PR>: vrij (geen bouwbewijs meer)', () => {
     const uitslag = beslisOvergang(
       SPEC,
@@ -113,14 +113,15 @@ describe('specarchief-en-bouwvorm/AC-12: de SHA weghalen uit een gebouwd-regel',
     );
   });
 
-  // GEWIJZIGD (gebouwd-zonder-nummer/AC-9, ADR 0095): het nummer is commentaar; een ander nummer bij gelijke inhoud is vrij.
+  // CHANGED (gebouwd-zonder-nummer/AC-9, ADR 0095): the number is a comment; another number with equal content is free.
   test('specarchief-en-bouwvorm/AC-12 een ander PR-nummer bij gelijke inhoud: vrij', () => {
     expect(beslisOvergang(SPEC, spec(`gebouwd # #130; gevalideerd: ${SHA}`), spec('gebouwd # #131')).uitslag).toBe(
       'vrij',
     );
   });
 
-  // GEWIJZIGD (gebouwd-zonder-nummer/AC-9, ADR 0095): nieuwe inhoud zonder weggehaald merkteken is een besluit, geen bouwbewijs.
+  // CHANGED (gebouwd-zonder-nummer/AC-9, ADR 0095): new content without a removed marker is a decision, not build
+  // evidence.
   test('specarchief-en-bouwvorm/AC-12 SHA weg en inhoud gewijzigd: besluit', () => {
     const na = spec('gebouwd # #130', ['- **demo/AC-2** — Andere tekst.']);
     expect(beslisOvergang(SPEC, spec(`gebouwd # #130; gevalideerd: ${SHA}`), na).uitslag).toBe('besluit');
@@ -128,7 +129,7 @@ describe('specarchief-en-bouwvorm/AC-12: de SHA weghalen uit een gebouwd-regel',
 });
 
 describe('specarchief-en-bouwvorm/AC-13: één vorm gebouwd # #<PR>', () => {
-  // GEWIJZIGD (spec gebouwd-zonder-nummer, ADR 0095): de gevallen van `changeStatus` zijn weg met `pnpm docs:status`.
+  // CHANGED (spec gebouwd-zonder-nummer, ADR 0095): the cases of `changeStatus` are gone with `pnpm docs:status`.
   test('specarchief-en-bouwvorm/AC-13 geen spec in docs/specs/ heeft gevalideerd: in de statusregel', () => {
     const metSha = readdirSync('docs/specs')
       .filter((naam) => naam.endsWith('.md') && !naam.startsWith('_'))

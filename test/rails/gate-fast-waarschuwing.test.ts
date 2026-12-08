@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { gateFast } from '../../scripts/kit/gate-fast.mjs';
 
-// tests-naar-vermogen/AC-8: gate:fast toont onder een groene gate de uitvoerregels die met `⚠ ` beginnen, vóór de lijst.
+// tests-naar-vermogen/AC-8: under a green gate, gate:fast shows the output lines that start with `⚠ `, before the list.
 // The `schaduw: ` part of AC-8: see the AC-21 describe below.
 type Uitslag = { script: string; code: number; output: string; seconds: number };
 

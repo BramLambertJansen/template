@@ -1,8 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
-// Spec privacy, deel A: het registersjabloon noemt elke tabel waarvoor een migratie een rij in app.retention invoegt. De bron
-// zijn de migraties zelf (de snapshot bevat geen rijen); een app-tabel uit de generator valt er dus ook onder.
+// Spec privacy, deel A: the register template names every table for which a migration inserts a row into app.retention.
+// The source is the migrations themselves (the snapshot holds no rows); an app table from the generator is covered too.
 const REGISTER = 'docs/operations/privacyregister.md';
 const MIGRATIONS = 'db/migrations';
 

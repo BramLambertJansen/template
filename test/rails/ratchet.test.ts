@@ -5,8 +5,8 @@ import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
 import { compare } from '../../scripts/kit/ratchet.mjs';
 
-// De ratchet faalt in beide richtingen (framework §4, ADR 0045): een nieuwe overtreding, én een opgeloste die nog
-// in de baseline staat.
+// The ratchet fails in both directions (framework §4, ADR 0045): a new violation, and a fixed one that is still
+// in the baseline.
 describe('ratchet: .kit/baseline.json', () => {
   const violation = (key: string) => ({ key, message: '' });
 

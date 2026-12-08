@@ -2,12 +2,13 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
 
-// De twee workflows van de leerlus met bewijs (ADR 0078, spec leerlus-bewijs AC-3 en AC-7): minimale rechten, geen token
-// bij de PR-code, niets dat issues sluit, heropent of bewerkt, en geen event-tekst in een shellregel.
+// The two CI workflows of the learning loop with evidence (ADR 0078, spec leerlus-bewijs AC-3 and AC-7): minimal
+// permissions, no token near the PR code, nothing that closes, reopens or edits issues, and no event text in a shell
+// line.
 const CHECK = readFileSync('.github/workflows/leerpunt.yml', 'utf8');
 const BEWIJS = readFileSync('.github/workflows/leerpunt-bewijs.yml', 'utf8');
 
-/** Het blok onder een sleutel op een gegeven inspringing, tot de volgende regel met die of minder inspringing. */
+/** The block under a key at a given indentation, up to the next line with that or less indentation. */
 function blok(tekst: string, sleutel: string, inspring: number): string {
   const regels = tekst.split('\n');
   const start = regels.findIndex((r) => r === `${' '.repeat(inspring)}${sleutel}:`);
@@ -23,7 +24,7 @@ const rechten = (tekst: string) =>
     .map((r) => r.trim())
     .filter((r) => r !== '');
 
-/** De stappen van de enige job, elk als tekstblok. */
+/** The steps of the only job, each as a text block. */
 function stappen(tekst: string): string[] {
   return tekst.split(/\n(?= {6}- )/).slice(1);
 }
@@ -123,7 +124,7 @@ describe('leerlus-bewijs/AC-3 en AC-7 geen token bij de PR-code', () => {
 });
 
 describe('leerlus-bewijs/AC-3 kooi vóór de bewijsruns', () => {
-  // De testsetup weigert in CI zonder kooi (ADR 0088); zonder deze stap faalt elke bewijsrun (PR #742).
+  // The test setup refuses in CI without a cage (ADR 0088); without this step every evidence run fails (PR #742).
   test('leerlus-bewijs/AC-3: stap kooi installeert bubblewrap, toetst met de proef van de basis en komt vóór draai', () => {
     const kooi = stap(BEWIJS, 'kooi');
     expect(kooi).toContain("if: steps.basis.outputs.runs == 'true'");

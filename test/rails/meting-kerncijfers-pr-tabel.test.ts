@@ -12,7 +12,7 @@ function schrijf(f: Fixture, regels: Record<string, unknown>[]) {
   writeFileSync(path.join(f.opslag, 'sessie.jsonl'), lijnen.join('\n') + '\n');
 }
 
-// Nep-gh: elke aanroep geeft de runs als JSON, of faalt met exit 1.
+// Fake gh: every call returns the runs as JSON, or fails with exit 1.
 function ghStub(f: Fixture, runs: unknown[] | 'fout'): Fixture {
   const file = path.join(mkdtempSync(path.join(tmpdir(), 'kern-gh-')), 'gh');
   const body =
@@ -53,7 +53,8 @@ test('meting-kerncijfers/AC-2: de tabel heeft een rij per kerncijfer', () => {
   const uit = tabel(f);
 
   expect(uit).toMatch(/^\|[^\n]*\|\n\|[\s:|-]+\|$/m);
-  // GEWIJZIGD (agent-samenvoegen/AC-11, R-TEST-02): de meting telt geen bevindingen van een externe reviewdienst meer; die rij is weg.
+  // CHANGED (agent-samenvoegen/AC-11, R-TEST-02): the metrics no longer count findings of an external review service;
+  // that row is gone.
   for (const naam of [/leespad/i, /doorlooptijd/i, /reviewrondes/i, /CI-rood/i, /weigeringen/i])
     expect(rij(uit, naam), String(naam)).not.toBe('');
 });
@@ -113,7 +114,7 @@ test('meting-kerncijfers/AC-2: --json bevat dezelfde velden onder prTabel', () =
 
   expect(result.status).toBe(0);
   const data: unknown = JSON.parse(result.stdout);
-  expect(veld(data, 'prTabel', 'doorlooptijd')).toBe(1530); // seconden, of 'onbekend'
+  expect(veld(data, 'prTabel', 'doorlooptijd')).toBe(1530); // seconds, or 'onbekend'
   expect(veld(data, 'prTabel', 'reviewrondes')).toBe(2);
   expect(veld(data, 'prTabel', 'ciRood')).toBe(1);
   expect(veld(data, 'prTabel', 'weigeringen')).toBe(1);

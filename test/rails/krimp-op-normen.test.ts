@@ -7,7 +7,7 @@ import { afgeleid } from '../../rails/hooks/lib/padtabel.mjs';
 import { docsKrimp, docsMeldingen } from '../../scripts/kit/check-docs.mjs';
 import { definities, leesLijst, normMeldingen, normViolations } from '../../scripts/kit/normen.mjs';
 
-// Spec krimp-op-normen (ADR 0067): elke R-id die uit het regelboek verdwijnt, staat op docs/normen-vervallen.md.
+// Spec krimp-op-normen (ADR 0067): every R-id that disappears from the rulebook is on docs/normen-vervallen.md.
 const root = process.cwd();
 const KOP = '# Vervallen normen\n\nUitleg.\n';
 const BOEK =
@@ -75,7 +75,7 @@ describe('krimp-op-normen/AC-1: elke verdwenen R-id staat op de lijst', () => {
   });
 
   test('krimp-op-normen/AC-1 commentaar wordt van links naar rechts gelezen, niet weggevervangen', () => {
-    // `<!<!---->--` toont `<!--` als tekst; dat opent geen commentaar, dus de volgende regel blijft zichtbaar.
+    // `<!<!---->--` shows `<!--` as text; that opens no comment, so the next line stays visible.
     expect([...definities('<!<!---->--\n- **R-DOC-09** Norm\n').ids.keys()]).toStrictEqual(['R-DOC-09']);
     expect([...definities('<!-- a --> x <!-- b\n- **R-DOC-09** Norm\n-->\n').ids.keys()]).toStrictEqual([]);
   });
@@ -176,7 +176,7 @@ describe('krimp-op-normen/AC-4: de vorm van de lijst, en hij krimpt nooit', () =
   test('krimp-op-normen/AC-4 docs/normen-vervallen.md bestaat, is geldig en beschermd', () => {
     const tekst = readFileSync('docs/normen-vervallen.md', 'utf8');
     expect(leesLijst(tekst).fouten).toStrictEqual([]);
-    // De lijsten komen uit de padtabel (ADR 0079): het pad staat in de afgeleide gates en voorReview.
+    // The lists come from the path table (ADR 0079): the path is in the derived gates and voorReview.
     const lijsten = afgeleid(JSON.parse(readFileSync('.claude/gates.json', 'utf8')));
     expect(lijsten.gates).toContain('docs/normen-vervallen.md');
     expect(lijsten.voorReview).toContain('docs/normen-vervallen.md');
@@ -208,8 +208,8 @@ function repo(bestanden: Record<string, string>): string {
 }
 
 describe('krimp-op-normen/AC-5: zonder basis rood, lokaal en in CI', { timeout: 60_000 }, () => {
-  // GEWIJZIGD (gate-basis/AC-5): zonder origin/main is docs:normen:geen-basis ook lokaal rood (`<wat>: geen basis: …`);
-  // er is geen "let op"-melding in docsMeldingen meer.
+  // CHANGED (gate-basis/AC-5): without origin/main docs:normen:geen-basis is red locally too (`<wat>: geen basis: …`);
+  // there is no "let op" message in docsMeldingen any more.
   test('krimp-op-normen/AC-5 zonder origin/main', async () => {
     const dir = repo({ 'docs/framework.md': BOEK });
     const ci = spawnSync(
