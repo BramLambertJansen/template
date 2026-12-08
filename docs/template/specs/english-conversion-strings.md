@@ -88,6 +88,11 @@ confirms D1 to D18 with the merge of this spec):
   `pnpm check:invariance <base>..HEAD --require-trailer --one-kind` and its green output; A2 stays green because no
   test call is added, removed or skipped. The main session runs that command before every push: it runs in no hook and
   in no CI job (lesson #1180); after part A a slip is fixed forward in a following `strings` commit (rule 4).
+  Exception, template files: `strings` has no check for `.tmpl` or Markdown (rule 1), so the translation of a template
+  (`scripts/kit/templates/*.tmpl` in part J, the Markdown, `.tmpl` and `.yml` templates of parts Y and Z) goes in its own
+  commits with `Invariance: none`, one template file per commit or a named group, and holds no other change. Its proof
+  is the part test (AC-16, AC-31 to AC-34), the golden hashes of K5 and `check:new-resource`; the reviewer reads the
+  base and the head side by side.
 - D5 parts and fixtures: one PR per part (table below), one area each. Each part fixes its file list at its own base:
   its fixture `test/scripts/fixtures/english-conversion/strings/<part>.json` holds `part`, `area`, `base` (the
   merge-base SHA), `files` (`git ls-files` of the area at the base, filtered to the files with a Dutch `string` or
@@ -323,7 +328,8 @@ Check rules, part A:
    byte-equal. A `.json` file: values may change, keys and structure stay. A `.sql` file: quoted literals may change,
    dollar-quoted bodies are compared as text with their comments removed by the scanner of phase 5. The `#` files of
    phase 5 rule 2: quoted values and the argument text of `echo` and `printf` may change, commands, keys and options
-   stay. Any other file type is red with `strings: no check for this file type`.
+   stay. Any other file type, `.tmpl` and `.md` included, is red with `strings: no check for this file type`; template
+   translations use the exception of D4.
 2. Per changed literal: `bucketCompare` over its old and new text is empty (AC ids, R-ids with the prefixes in state
    `both` or `new-only`, ADR numbers, paths, URLs, code spans, numbers with their unit), the placeholders are equal in
    order, the symbols `✓ ✗ → ⚠` are equal as a multiset, a leading tool prefix of D11 (`rolhek:` or a `package.json` script
@@ -363,7 +369,7 @@ Part A — tools
   it also changes a token outside a literal, a `${…}` boundary or expression, regex flags, or JSX text, then it reports
   an A4 difference for that file. Test: `test/scripts/invariance-strings.test.ts` (new)
 - **english-conversion-strings/AC-2** — Given a literal that holds an AC id, an R-id, an ADR number, a path, a URL, a
-  code span, a number with a unit, a `%s` or `{name}` placeholder, a `✗` or `→`, a leading `rolhek:` prefix, or a
+  code span, a number with a unit, a `%s` or `{name}` placeholder, a `✗` or `→`, a leading `rolhek:` or `check:invariance:` prefix, or a
   `spec <namespace>, deel <x>` reference, when a `strings` commit drops or changes one of them, then A4 reports
   `string references`, `placeholder changed` or `symbol or prefix changed`; the same literal translated with all of them
   kept, `deel X` written `part X`, `Gebruik:` written `Usage:`, or an R-id under its new name once its prefix is
@@ -489,6 +495,7 @@ Parts Y and Z — templates
 | Number with a decimal comma in a message | Byte-equal; a separator change is its own `none` commit (D11) | n/a |
 | Dutch input of a test about Dutch (detector, bilingual readers) | Kept as `dutch-on-purpose`; new Dutch samples go in a fixture (D14) | n/a |
 | Generator output pinned by a golden hash | Hash updated in the generator's commit with the R-TEST-02 reason (K5) | n/a |
+| Translation of a `.tmpl`, Markdown or `.yml` template | Own `Invariance: none` commits with no other change, proven by the part test, the golden hashes and `check:new-resource` (D4 exception) | n/a |
 | Toolchain issue open with a Dutch title | Still found: the title reader reads both (K4) | n/a |
 | Label `leerpunt` or issue-form file name | Unchanged until phase 8 | n/a |
 | A slip in a `strings` commit after push | Fixed forward in a following `strings` commit (rule 4) | n/a |
