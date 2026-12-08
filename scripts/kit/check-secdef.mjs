@@ -117,7 +117,8 @@ export function statements(sql) {
     .filter(({ tekst }) => tekst.trim() !== '');
 }
 
-// The down marker as dbmate recognizes it: every line that starts like this, also in a string or body (spec migratiepoorten).
+// The down marker as dbmate recognizes it: every line that starts like this, also in a string or body (spec
+// migratiepoorten).
 const DOWN_MARKERING = /^--\s*migrate:down/;
 
 /**
@@ -129,7 +130,8 @@ export function downRegel(sql) {
 }
 
 /**
- * Only the up section: everything from the down marker on becomes whitespace, with the same lines (spec migratiepoorten, rule 6).
+ * Only the up section: everything from the down marker on becomes whitespace, with the same lines (spec
+ * migratiepoorten, rule 6).
  * @param {string} sql
  */
 export function upDeel(sql) {
@@ -158,7 +160,8 @@ export function zonderBodies(tekst) {
 }
 
 /**
- * The header of a create statement: without a dollar body and without an SQL-standard body (`return …`, `begin atomic`).
+ * The header of a create statement: without a dollar body and without an SQL-standard body (`return …`,
+ * `begin atomic`).
  * @param {string} tekst
  */
 function kop(tekst) {
@@ -272,7 +275,8 @@ function definitieFouten({ tekst }, m) {
 }
 
 /**
- * The argument types between the parentheses from `open`, as Postgres identifies a function (without names, defaults and OUT).
+ * The argument types between the parentheses from `open`, as Postgres identifies a function (without names, defaults
+ * and OUT).
  * @param {string} tekst
  * @param {number} open the index of `(`
  * @returns {string}

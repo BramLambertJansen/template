@@ -1,6 +1,6 @@
-// Cage for destructive and adopted commands (ADR 0072, spec kooi): the command runs under bubblewrap with the whole file
-// system read-only and one writable worktree under the temporary directory. The boundary is in the kernel, not in an
-// analysis of the command text. Without a working cage nothing runs (fail closed, AC-3). Without dependencies.
+// Cage for destructive and copied-in commands (ADR 0072, spec kooi): the command runs under bubblewrap with the whole
+// file system read-only and one writable worktree under the temporary directory. The boundary is in the kernel, not in
+// an analysis of the command text. Without a working cage nothing runs (fail closed, AC-3). Without dependencies.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';

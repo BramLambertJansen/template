@@ -2,8 +2,8 @@
 // created through defineFileStorage( has a test file that runs fileStorageContract (or fileStorageContractCases) from
 // src/core/api/storage/testing.ts on exactly that adapter. Static: the TypeScript parser reads the sources, nothing is
 // loaded or run. Followed are named imports (also as alias), re-exports (also `export *`), namespace imports
-// (`ns.defineFileStorage(…)`), destructuring from a namespace and const aliases. A suite counts only the adapter that its
-// setup calls or returns as `storage`, not a name that only appears as an argument.
+// (`ns.defineFileStorage(…)`), destructuring from a namespace and const aliases. A suite counts only the adapter that
+// its setup calls or returns as `storage`, not a name that only appears as an argument.
 // Scanned: src/ and deploy/ (R-ARCH-05). test/rails/check-storage-adapters.test.ts calls adapterFouten with fixtures.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';

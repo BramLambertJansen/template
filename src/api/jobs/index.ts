@@ -10,7 +10,7 @@ export interface AppJobDeps {
 
 // The background jobs of the app (spec achtergrondtaken, ADR 0050; numbers from 100). src/api/server.ts passes them as
 // a function to runServer. files.delete-blobs only with an adapter (spec bestandsopslag, files/AC-29): without an
-// adapter it can delete nothing and the rows stay in the queue until there is one. appJobs always computes the waiting
+// adapter it can delete nothing and the rows stay in the queue until there is one. appJobs always computes the wait
 // time, also without an adapter: a sum that is too large is then a startup error and not only an error in the first
 // round (files/AC-32).
 export function appJobs(deps: AppJobDeps): readonly JobDefinition[] {
