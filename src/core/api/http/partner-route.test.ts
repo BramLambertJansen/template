@@ -9,9 +9,9 @@ import { registerIntegrations, type Integrations } from '../integrations/index.t
 import { createRouteKit } from '../route/kit.ts';
 import { createApp } from './create-app.ts';
 
-// Spec partnerstap AC-5: de opstartcontroles van createApp voor een route met partnerstap (definePartnerRoute). Alleen
-// opstart: createApp gooit al bij het aanmaken, dus er is geen auth, withUser of database nodig. De volgorde per verzoek
-// bewijst test/integrations/partner-step.int.test.ts tegen de echte database.
+// Spec partnerstap AC-5: the startup checks of createApp for a route with a partner step (definePartnerRoute). Startup
+// only: createApp already throws on creation, so no auth, withUser or database is needed. The order per request is
+// proven by test/integrations/partner-step.int.test.ts against the real database.
 
 const TRAITS = {
   auth: 'none',

@@ -2,8 +2,8 @@ import { request as httpRequest } from 'node:http';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { type RunningServer, type ServeOptions, startServer } from './serve.ts';
 
-// Eén stopdeadline (spec achtergrondtaken, part C "Stopping"; jobs/AC-46, AC-47): echte poort op 127.0.0.1, echte timers.
-// T is minstens 200 ms; de marge op de deadline is 100 ms.
+// One stop deadline (spec achtergrondtaken, part C "Stopping"; jobs/AC-46, AC-47): real port on 127.0.0.1, real timers.
+// T is at least 200 ms; the margin on the deadline is 100 ms.
 
 const T = 300;
 const MARGE = 100;
@@ -30,7 +30,7 @@ function gate(): Gate {
   };
 }
 
-// Een request dat pas antwoordt als de test het loslaat, zodat het "lopend" is op het moment van stoppen.
+// A request that only answers when the test releases it, so that it is "running" at the moment of stopping.
 function slowApp(slow: Gate) {
   return {
     fetch: async (request: Request): Promise<Response> => {
@@ -73,9 +73,9 @@ async function start(overrides: StartOverrides = {}) {
   const server = await startServer(slowApp(slow), options);
   servers.push(server);
   const url = (path: string) => `http://127.0.0.1:${String(server.port)}${path}`;
-  // Een request dat de server afbreekt, telt als 'afgebroken', niet als onverwerkte afwijzing.
+  // A request that the server aborts counts as 'afgebroken', not as an unhandled rejection.
   const request = async () => {
-    // Zonder keep-alive: een idle verbinding zou de drain na het request ophouden en de timing van de test vertekenen.
+    // Without keep-alive: an idle connection would hold up the drain after the request and skew the timing of the test.
     const pending = new Promise<string>((resolve) => {
       const outgoing = httpRequest(url('/slow'), { agent: false, headers: { connection: 'close' } }, (response) => {
         let body = '';
@@ -101,7 +101,7 @@ async function start(overrides: StartOverrides = {}) {
   return { server, slow, onStopped, onStopping, request };
 }
 
-// Meet hoe lang een belofte duurt tot ze afgehandeld is, en hoe.
+// Measures how long a promise takes until it settles, and how.
 async function timed(promise: Promise<void>): Promise<{ elapsed: number; error: unknown }> {
   const t0 = performance.now();
   const outcome = await promise.then(

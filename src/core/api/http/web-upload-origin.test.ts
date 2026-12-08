@@ -6,8 +6,9 @@ import type { App } from './create-app.ts';
 import { request } from './request.test-helper.ts';
 import { createWebApp } from './web.ts';
 
-// Spec files, AC-5: createWebApp(api, webDir, { uploadOrigin }) zet die origin naast 'self' in connect-src van de SPA-headers;
-// met null, zonder waarde en zonder opties is connect-src precies 'self'. De API-responses blijven ongemoeid.
+// Spec files, AC-5: createWebApp(api, webDir, { uploadOrigin }) puts that origin next to 'self' in connect-src of the
+// SPA headers; with null, without a value and without options connect-src is exactly 'self'. The API responses stay
+// untouched.
 
 const dir = mkdtempSync(path.join(tmpdir(), 'web-upload-'));
 writeFileSync(path.join(dir, 'index.html'), '<!doctype html><title>app</title>');

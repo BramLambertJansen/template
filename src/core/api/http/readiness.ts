@@ -1,14 +1,14 @@
-// Readiness (roadmap stuk 7, framework §3): GET /api/ready zegt of de API de database bereikt, voor de load balancer
-// of containerhost. Liveness blijft GET /api/health (geen afhankelijkheden). Het antwoord wordt kort bewaard en er
-// loopt hooguit één controle tegelijk, zodat een publieke route de database niet kan belasten.
+// Readiness (roadmap part 7, framework §3): GET /api/ready says whether the API reaches the database, for the load
+// balancer or container host. Liveness stays GET /api/health (no dependencies). The response is kept briefly and at
+// most one check runs at a time, so a public route cannot load the database.
 
 export interface ReadinessOptions {
-  // Na deze tijd telt een controle als mislukt; de controle zelf mag doorlopen, maar er start geen tweede. De controle moet
-  // daarom zelf begrensd zijn (pingDatabase is dat: verbinden en query elk 900 ms), anders blijft readiness op false.
+  // After this time a check counts as failed; the check itself may keep running, but no second one starts. So the check
+  // must be bounded itself (pingDatabase is: connect and query 900 ms each), otherwise readiness stays false.
   readonly timeoutMs: number;
-  // Zolang geldt de vorige uitkomst.
+  // For this long the previous outcome holds.
   readonly cacheMs: number;
-  // Monotone klok, zodat een klokcorrectie (NTP) de bewaartijd niet verlengt.
+  // Monotonic clock, so a clock correction (NTP) does not extend the keep time.
   readonly now?: () => number;
 }
 
@@ -56,7 +56,7 @@ export function createReadiness(check: () => Promise<void>, options: ReadinessOp
 
   return async () => {
     if (last !== undefined && now() - last.at < options.cacheMs) return last.ok;
-    // Een vorige controle hangt nog (na de timeout): niet nog een verbinding openen.
+    // A previous check still hangs (after the timeout): do not open another connection.
     if (running === undefined && checking) return false;
     running ??= run().finally(() => {
       running = undefined;

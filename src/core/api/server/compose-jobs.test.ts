@@ -12,9 +12,9 @@ import type { FileLimits } from '../../shared/limits.ts';
 import { defineFileStorage, type FileService } from '../storage/index.ts';
 import { composeServer, type ServerConfig, type ServerFilesConfig } from './compose.ts';
 
-// Spec achtergrondtaken (namespace jobs): een fixture-app registreert een eigen taak zonder src/core te wijzigen
-// (jobs/AC-29) en de opstartcontrole loopt vóór startServer, met de stopvolgorde jobs eerst (jobs/AC-44).
-// Patroon van compose.test.ts: nagebootste parts, geen database, geen poort.
+// Spec achtergrondtaken (namespace jobs): a fixture app registers its own job without changing src/core
+// (jobs/AC-29) and the startup check runs before startServer, with the stop order jobs first (jobs/AC-44).
+// Pattern of compose.test.ts: faked parts, no database, no port.
 
 interface Services {
   readonly tag: 'services-van-de-test';
@@ -38,7 +38,7 @@ const ENV: Env = {
 
 const settle = () => vi.advanceTimersByTimeAsync(0);
 
-// Wat een test van de harness extra vraagt: bestanden in de config, en een kijkje in wat buildApp ontvangt (files/AC-29).
+// What a test asks of the harness in addition: files in the config, and a look at what buildApp receives (files/AC-29).
 interface HarnessExtra {
   readonly files?: ServerFilesConfig;
   readonly appEnv?: Env['appEnv'];
@@ -152,7 +152,7 @@ describe('jobs/AC-29: een fixture-app registreert een eigen taak', () => {
     expect(purgeExpired).toHaveBeenCalledTimes(1);
   });
 
-  // Gewijzigd door spec mail-outbox (deel B): core.mail (3) is erbij gekomen.
+  // Changed by spec mail-outbox (deel B): core.mail (3) was added.
   test('jobs/AC-29: coreJobs geeft core.purge_auth (1), core.purge (2) en core.mail (3)', () => {
     const jobs = coreJobs({
       purgeExpired: () => Promise.resolve(),
@@ -219,7 +219,7 @@ describe('jobs/AC-44: opstartcontrole en stopvolgorde', () => {
     const h = harness([appJob(run)]);
     h.parts.checkJobsDatabase.mockRejectedValue(new Error('jobs-verbinding geweigerd'));
 
-    // De stopmelding noemt de opstartcontrole en de foutklasse, niet de melding van pg (die host of poort kan bevatten).
+    // The stop message names the startup check and the error class, not pg's message (which can contain host or port).
     const failure = h.server.start();
     await expect(failure).rejects.toThrow(/^opstartcontrole: geen verbinding als app_jobs \(Error\)/);
     await expect(failure).rejects.not.toThrow('jobs-verbinding geweigerd');
@@ -238,7 +238,8 @@ describe('jobs/AC-44: opstartcontrole en stopvolgorde', () => {
     await h.parts.startServer.mock.calls[0]?.[1].onStopped();
   });
 
-  // Gewijzigd door spec achtergrondtaken (één stopdeadline, AC-48; R-TEST-02): jobs.stop() zit in onStopping, onStopped sluit alleen de pools.
+  // Changed by spec achtergrondtaken (one stop deadline, AC-48; R-TEST-02): jobs.stop() is in onStopping, onStopped
+  // only closes the pools.
   test('jobs/AC-48: onStopping wacht op de lopende taak (jobs.stop); onStopped sluit alleen de pools, pas na jobs.stop()', async () => {
     let finish: () => void = () => undefined;
     const running = new Promise<void>((resolve) => {
@@ -323,8 +324,9 @@ describe('jobs/AC-44: opstartcontrole en stopvolgorde', () => {
   });
 });
 
-// Spec bestandsopslag (namespace files), deel C: ServerConfig.jobs als functie krijgt de FileService van composeFiles (eigenaarbesluit
-// 2026-11-29); een lijst blijft werken (R-ARCH-02: core noemt de taak files.delete-blobs niet, de app doet dat).
+// Spec bestandsopslag (namespace files), deel C: ServerConfig.jobs as a function gets the FileService of composeFiles
+// (owner decision 2026-11-29); a list keeps working (R-ARCH-02: core does not name the job files.delete-blobs, the app
+// does).
 const FILE_LIMITS_FIXTURE: FileLimits = {
   maxBytes: 1024,
   allowedTypes: ['application/pdf'],
@@ -345,10 +347,11 @@ function fixtureStorage() {
   });
 }
 
-// Wat de functie krijgt: de FileService van composeFiles, of geen zonder files in de ServerConfig.
+// What the function gets: the FileService of composeFiles, or none without files in the ServerConfig.
 type JobsDeps = { readonly files?: FileService };
 
-// Valt een composeServer die de functievorm nog niet kent als assertie om (en niet als uitzondering uit de harness).
+// Makes a composeServer that does not know the function form yet fail as an assertion (and not as an exception from the
+// harness).
 function build(...args: Parameters<typeof harness>): ReturnType<typeof harness> {
   try {
     return harness(...args);

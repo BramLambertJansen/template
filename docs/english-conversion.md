@@ -286,7 +286,8 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [x] Part C: `src/core/web`, `src/core/shared`, 155 files, 670 units (`test/scripts/english-comments-c.test.ts`).
 - [x] Part D: `src/shared`, `src/api`, 47 files, 218 units (`test/scripts/english-comments-d.test.ts`).
 - [x] Part E: `src/core/api/auth`, `src/core/api/db`, 46 files, 345 units (`test/scripts/english-comments-e.test.ts`).
-- [ ] Part F: `src/core/api` root, `http`, `route`, `server`.
+- [x] Part F: `src/core/api` root, `http`, `route`, `server`, 56 files, 440 units
+      (`test/scripts/english-comments-f.test.ts`).
 - [ ] Part G: the other `src/core/api` directories.
 - [x] Part H: `scripts/kit` `ac-dekking.mjs` to `conflictmarkers.mjs`, 28 files, 619 units
       (`test/scripts/english-comments-h.test.ts`).

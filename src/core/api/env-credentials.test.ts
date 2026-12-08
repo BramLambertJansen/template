@@ -3,8 +3,8 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
 import { parseEnv, readEnv, Secret, secret, type SecretOptions } from './env.ts';
 
-// Spec geheimen-in-env: secret() als enige schema voor een geheim van een koppeling.
-// Testwaarden uit herhaling met een fictief voorvoegsel, zodat Betterleaks ze niet als echte sleutel ziet.
+// Spec geheimen-in-env: secret() as the only schema for a secret of an integration.
+// Test values built from repetition with a fictitious prefix, so Betterleaks does not see them as a real key.
 const geldig = 'ab12'.repeat(10); // 40 bytes
 const KEY = 'PARTNER_API_KEY';
 const ENVS = ['local', 'test', 'staging', 'production'] as const;
@@ -19,7 +19,7 @@ function readPartner(options?: SecretOptions): { PARTNER_API_KEY: Secret } {
   return readEnv((ctx) => z.object({ PARTNER_API_KEY: secret(ctx, options) }));
 }
 
-// Geeft de gegooide fout terug; faalt de test als readEnv niet gooit.
+// Returns the thrown error; fails the test if readEnv does not throw.
 function caught(run: () => unknown): Error {
   try {
     run();
@@ -30,12 +30,12 @@ function caught(run: () => unknown): Error {
   throw new Error('readEnv gooide niet');
 }
 
-// De meldingsregels in het formaat van readEnv: '- <pad>: <regel>'.
+// The message lines in the format of readEnv: '- <pad>: <regel>'.
 function issueLines(error: Error): string[] {
   return error.message.split('\n').filter((line) => line.startsWith('- '));
 }
 
-// Alle deelreeksen van vier tekens uit de waarde (AC-6).
+// All substrings of four characters from the value (AC-6).
 function substrings4(value: string): string[] {
   return Array.from({ length: value.length - 3 }, (_, index) => value.slice(index, index + 4));
 }
@@ -139,8 +139,8 @@ describe('secret(): regels per omgeving', () => {
 
 describe('secret(): melding zonder waarde', () => {
   test('geheimen-in-env/AC-6: drie geschonden regels in staging, geen deel van de waarde, geen cause', () => {
-    // Te kort (20 bytes), bevat 'demo' (hoofdletterongevoelig) en past op livePattern. Hoofdletters in de waarde zodat
-    // de vaste regeltekst ('live-sleutel', 'demo-waarde') zelf geen deelreeks van de waarde is.
+    // Too short (20 bytes), contains 'demo' (case-insensitive) and matches livePattern. Capitals in the value so that
+    // the fixed rule text ('live-sleutel', 'demo-waarde') is itself no substring of the value.
     const value = 'partner_LIVE_Demo_q7';
     stub('staging', value);
 
@@ -161,15 +161,15 @@ describe('Secret: lekt niet bij serialiseren', () => {
   test('geheimen-in-env/AC-7: alleen reveal() geeft de waarde', () => {
     stub('local', geldig);
     const k = readPartner().PARTNER_API_KEY;
-    // Als unknown: zo toetst de test de runtime, niet wat het type belooft. String() en een template literal
-    // lopen allebei via ToPrimitive met hint 'string', dus String() dekt ook `${k}`.
+    // As unknown: this way the test checks the runtime, not what the type promises. String() and a template literal
+    // both go through ToPrimitive with hint 'string', so String() also covers `${k}`.
     const loose: unknown = k;
 
     expect(k.reveal()).toBe(geldig);
     expect(String(loose)).toBe('[geheim]');
     expect(JSON.stringify({ k })).toBe('{"k":"[geheim]"}');
     expect(inspect(k)).toBe('[geheim]');
-    // { ...k } kopieert precies de eigen opsombare sleutels; er mag er geen zijn.
+    // { ...k } copies exactly the own enumerable keys; there may be none.
     expect(Reflect.ownKeys(k)).toStrictEqual([]);
     const clone: unknown = structuredClone(k);
     expect(JSON.stringify(clone)).not.toContain(geldig);

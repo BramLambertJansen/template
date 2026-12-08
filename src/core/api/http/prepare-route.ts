@@ -12,20 +12,21 @@ import { authorize } from './partner-route.ts';
 import { createRouteEffects } from './route-effects.ts';
 import { logUnexpectedError } from './safe-error-log.ts';
 
-// Het pad van een route met prepare (spec bestandsopslag, "Route kit in twee fasen", OV-20; src/core/api/db blijft
-// ongewijzigd). createApp doet stap 1 (sessie, ruwe input) en geeft hier door:
-// 2. eerste withUser met een lege work: alleen de rate limit telt (RATE_LIMITED);
-// 3. inputvalidatie buiten de database (VALIDATION);
-// 4. prepare zonder open transactie en zonder verbinding; een fout wordt als waarde bewaard (kit.ts, bindPrepare);
-// 5. tweede withUser zonder rate limit: rol, permissie en MFA, dan de handler met ctx.prepared, dan de outputcontrole.
-// De extra lege transactie is een bewuste kost en geldt alleen voor routes met prepare.
+// The path of a route with prepare (spec bestandsopslag, "Route kit in twee fasen", OV-20; src/core/api/db stays
+// unchanged). createApp does step 1 (session, raw input) and hands over here:
+// 2. first withUser with an empty work: only the rate limit counts (RATE_LIMITED);
+// 3. input validation outside the database (VALIDATION);
+// 4. prepare without an open transaction and without a connection; an error is kept as a value (kit.ts, bindPrepare);
+// 5. second withUser without rate limit: role, permission and MFA, then the handler with ctx.prepared, then the
+//    output check.
+// The extra empty transaction is a deliberate cost and applies only to routes with prepare.
 
 type Route<Services> = RouteDef<Contract, Services>;
 
 export interface PreparedRequest<Services> {
   readonly withUser: WithUser;
   readonly session: SessionInfo;
-  // Ruwe input plus padparameters; parsen gebeurt na de telling (ook een ongeldig verzoek telt mee).
+  // Raw input plus path parameters; parsing happens after the count (an invalid request counts too).
   readonly rawInput: () => unknown;
   readonly services: Services;
   readonly rateLimit: RateLimit;
@@ -53,7 +54,7 @@ export async function runPreparedRoute<Services>(
   try {
     return await handlerStep(c, route, { request, bound, effects, input: parsed.data });
   } finally {
-    // Een onverwachte fout uit prepare die de handler niet ophaalde, verdwijnt niet stil (alleen de vaste allowlist).
+    // An unexpected prepare error the handler did not claim does not vanish silently (only the fixed allowlist).
     const lost = bound.unclaimedError();
     if (lost !== null)
       logUnexpectedError({ requestId, route: routeName, label: 'route: fout uit prepare niet opgehaald' }, lost.error);
@@ -64,11 +65,11 @@ interface HandlerStep<Services> {
   readonly request: PreparedRequest<Services>;
   readonly bound: Awaited<ReturnType<NonNullable<Route<Services>['prepare']>>>;
   readonly effects: ReturnType<typeof createRouteEffects>;
-  // De gevalideerde input (z.output van het contract), zoals de handler hem verwacht.
+  // The validated input (z.output of the contract), as the handler expects it.
   readonly input: Parameters<HandlerStep<Services>['bound']['handler']>[0]['input'];
 }
 
-// Stap 5: tweede withUser zonder rate limit; rol, permissie en MFA vóór de handler.
+// Step 5: second withUser without rate limit; role, permission and MFA before the handler.
 function handlerStep<Services>(c: Context, route: Route<Services>, step: HandlerStep<Services>): Promise<unknown> {
   const { request, bound, effects } = step;
   const { session, services } = request;
@@ -80,7 +81,7 @@ function handlerStep<Services>(c: Context, route: Route<Services>, step: Handler
       guardWithUser(request.withUser)(
         actor,
         async (tx, { role }) => {
-          // Rol, permissie en MFA vóór de handler: een fout uit prepare komt pas via ctx.prepared() naar buiten.
+          // Role, permission and MFA before the handler: an error from prepare comes out only through ctx.prepared().
           const routeActor = authorize(route, session, role);
           const result = await bound.handler({
             input: step.input,
@@ -93,7 +94,7 @@ function handlerStep<Services>(c: Context, route: Route<Services>, step: Handler
             afterRollback: effects.afterRollback,
             privacy: privacyUnavailable,
           });
-          // Een output die niet bij het contract past, is een bug: INTERNAL_ERROR, nooit de data.
+          // An output that does not fit the contract is a bug: INTERNAL_ERROR, never the data.
           return contract.output.parse(result);
         },
         { readOnly: contract.method === 'GET', requestId, onTransactionOutcome: effects.onTransactionOutcome },

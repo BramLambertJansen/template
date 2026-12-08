@@ -34,76 +34,78 @@ import { createLocalFileStorage } from '../storage/local.ts';
 import type { FileStorage } from '../storage/port.ts';
 import { createFileService, type FileService } from '../storage/service.ts';
 
-// De koppeling tussen de core-onderdelen van de server (spec create-server, ADR 0040): omgeving, mail, auth, readiness,
-// dev-login, de SPA, starten en stoppen. De app geeft alleen mee wat van haar is (ServerConfig); de onderdelen met een
-// databaseverbinding of een poort komen als parts binnen (runServer in ../server.ts vult ze), zodat deze module zonder
-// omgeving en zonder database te testen is. Importeert daarom de databasemodule niet, alleen haar typen.
+// The wiring between the core parts of the server (spec create-server, ADR 0040): environment, mail, auth, readiness,
+// dev login, the SPA, starting and stopping. The app passes only what is its own (ServerConfig); the parts with a
+// database connection or a port come in as parts (runServer in ../server.ts fills them), so this module can be tested
+// without an environment and without a database. So it does not import the database module, only its types.
 
-// Readiness (GET /api/ready): een probe wacht hooguit 2 s; binnen 1 s krijgt de volgende probe dezelfde uitkomst.
+// Readiness (GET /api/ready): a probe waits at most 2 s; within 1 s the next probe gets the same outcome.
 const READY_TIMEOUT_MS = 2000;
 const READY_CACHE_MS = 1000;
 
-// Wat buildApp van de app krijgt.
+// What buildApp gets from the app.
 export interface ServerAppDeps<Services> {
   readonly appOrigin: string;
   readonly auth: AuthGateway;
-  // Bewaakt (guardWithUser): de uitgaande client weigert binnen de transactie, ook buiten een route.
+  // Guarded (guardWithUser): the outbound client refuses inside the transaction, also outside a route.
   readonly withUser: WithUser;
   readonly services: Services;
   readonly log: RequestLog;
   readonly ready: Readiness;
-  // Alleen bij APP_ENV=local (ADR 0043); in elke andere omgeving ontbreekt de sleutel en bestaat de route niet.
+  // Only with APP_ENV=local (ADR 0043); in every other environment the key is missing and the route does not exist.
   readonly devLogin?: DevLogin;
-  // De build-SHA uit BUILD_SHA (spec release-versie); zonder die variabele ontbreekt de sleutel.
+  // The build SHA from BUILD_SHA (spec release-versie); without that variable the key is missing.
   readonly build?: string;
-  // Bestandsopslag (spec bestandsopslag): service, grenzen en, alleen bij APP_ENV=local of test, de dev-route. Ontbreekt
-  // als de app geen files meegeeft.
+  // File storage (spec bestandsopslag): service, limits and, only with APP_ENV=local or test, the dev route. Missing
+  // when the app passes no files.
   readonly files?: FilesConfig;
 }
 
-// De opslag van de app (spec bestandsopslag): de grenzen uit src/shared/limits.ts, een adapter uit defineFileStorage (per
-// app een ADR) en de map van de lokale adapter (FILES_LOCAL_DIR). Zonder storage gebruikt APP_ENV=local of test de lokale
-// adapter met de dev-route; elders is er dan geen adapter (STORAGE_UNAVAILABLE) en geen dev-route.
+// The storage of the app (spec bestandsopslag): the limits from src/shared/limits.ts, an adapter from
+// defineFileStorage (an ADR per app) and the directory of the local adapter (FILES_LOCAL_DIR). Without storage,
+// APP_ENV=local or test uses the local adapter with the dev route; elsewhere there is then no adapter
+// (STORAGE_UNAVAILABLE) and no dev route.
 export interface ServerFilesConfig {
   readonly limits: FileLimits;
   readonly storage?: FileStorage;
   readonly localDir?: string;
 }
 
-// Wat de functievorm van ServerConfig.jobs krijgt.
+// What the function form of ServerConfig.jobs gets.
 export interface ServerJobsDeps {
   readonly files?: FileService;
 }
 
-// Wat van de app is (R-LAYER-02: als argument, core importeert niets uit de app).
+// What is the app's own (R-LAYER-02: as an argument, core imports nothing from the app).
 export interface ServerConfig<Services, Name extends string> {
   readonly appName: string;
-  // Eén veld, zodat TypeScript afdwingt dat elke rol van het register een seed-account heeft.
+  // One field, so TypeScript enforces that every role of the registry has a seed account.
   readonly devLogin: DevLoginConfig<Name>;
   readonly invitationMail: (invitation: Invitation) => Mail;
-  // De login-policy van de app; krijgt de bewaakte withUser.
+  // The login policy of the app; gets the guarded withUser.
   readonly loginRequiresMfa: (withUser: WithUser) => (userId: string) => Promise<boolean>;
-  // deps.files: de bestandsservice uit config.files (spec create-server, AC-12); zonder config.files ontbreekt de sleutel.
+  // deps.files: the file service from config.files (spec create-server, AC-12); without config.files the key is absent.
   readonly createServices: (auth: Auth, deps: { readonly files?: FileService }) => Services;
   readonly buildApp: (deps: ServerAppDeps<Services>) => App;
-  // Achtergrondtaken van de app (spec achtergrondtaken, ADR 0050): nummers vanaf 100; ze draaien naast de core-taken. Als
-  // functie krijgt hij de FileService van composeFiles (dezelfde als buildApp), of geen zonder files (spec bestandsopslag, deel C).
+  // Background jobs of the app (spec achtergrondtaken, ADR 0050): numbers from 100; they run next to the core jobs.
+  // As a function it gets the FileService of composeFiles (the same as buildApp), or none without files
+  // (spec bestandsopslag, deel C).
   readonly jobs?: readonly JobDefinition[] | ((deps: ServerJobsDeps) => readonly JobDefinition[]);
   readonly files?: ServerFilesConfig;
 }
 
-// De onderdelen met een verbinding of een poort; een test bootst ze na.
+// The parts with a connection or a port; a test mimics them.
 export interface ServerParts {
-  // De signatuur van WithUser zonder de generieke T (de uitkomst van work is hier unknown): zo past ook een nagebootste
-  // withUser (vi.fn<WithUser>), die de T niet kan dragen. composeServer zet het type terug.
+  // The signature of WithUser without the generic T (the outcome of work is unknown here): so a mimicked withUser
+  // (vi.fn<WithUser>), which cannot carry the T, fits too. composeServer restores the type.
   readonly withUser: (...args: Parameters<WithUser>) => ReturnType<WithUser>;
   readonly pingDatabase: () => Promise<void>;
   readonly closeDatabase: () => Promise<void>;
-  // Eén batch als app_jobs (ADR 0050 punt 2), en de opstartcontrole van die verbinding (ADR 0049 punt 3). Zonder de generieke T,
-  // net als withUser hierboven.
+  // One batch as app_jobs (ADR 0050 point 2), and the startup check of that connection (ADR 0049 point 3). Without the
+  // generic T, just like withUser above.
   readonly withJob: (...args: Parameters<WithJob>) => ReturnType<WithJob>;
   readonly checkJobsDatabase: () => Promise<void>;
-  // De taak core.purge (src/core/api/db/purge-app.ts): de SQL blijft in de databasemodule.
+  // The job core.purge (src/core/api/db/purge-app.ts): the SQL stays in the database module.
   readonly purgeAppTables: (withJob: WithJob, signal?: AbortSignal) => Promise<unknown>;
   readonly createAuth: (config: CreateAuthConfig) => Auth;
   readonly createMailer: (smtpUrl: string, from: string) => SendMail;
@@ -111,20 +113,20 @@ export interface ServerParts {
 }
 
 export interface ComposedServer {
-  // De API zonder de SPA; start() zet er met WEB_DIR de SPA voor.
+  // The API without the SPA; with WEB_DIR, start() puts the SPA in front of it.
   readonly app: App;
   readonly start: () => Promise<RunningServer>;
 }
 
-// De stopmelding van een mislukte opstartcontrole: alleen de foutklasse (R-SEC-02), niet de melding van pg, die host, poort of
-// rolnaam kan noemen; de top-level await in src/api/server.ts print hem.
+// The stop message of a failed startup check: only the error class (R-SEC-02), not the message of pg, which can name
+// host, port or role name; the top-level await in src/api/server.ts prints it.
 function jobsStartupError(error: unknown): Error {
   return new Error(
     `opstartcontrole: geen verbinding als app_jobs (${errorClass(error)}); controleer JOBS_DATABASE_URL en de rol (docs/operations/rollen.md)`,
   );
 }
 
-// De lokale adapter staat nooit in src/ (OV-8): standaard <os.tmpdir()>/app-files-local.
+// The local adapter is never in src/ (OV-8): by default <os.tmpdir()>/app-files-local.
 function composeFiles(files: ServerFilesConfig, env: Env): FilesConfig {
   const { limits, storage } = files;
   if (storage !== undefined) return { service: createFileService(storage), limits };
@@ -144,10 +146,11 @@ function appJobDefinitions(
   return jobs(files === undefined ? {} : { files: files.service });
 }
 
-// Met WEB_DIR (de containerimage) serveert dezelfde server de SPA op dezelfde origin (ADR 0049); lokaal doet Vite dat.
-// Vóór de server: de opstartcontrole als app_jobs (ADR 0049 punt 3); faalt die, dan start de server niet. Na de server: de
-// runner. Bij het stoppen loopt de runner (onStopping: de lopende batch maakt zijn transactie af) tegelijk met de drain, daarna
-// sluiten de pools (onStopped); alles binnen één SHUTDOWN_TIMEOUT_MS (spec achtergrondtaken, part C "Stopping").
+// With WEB_DIR (the container image) the same server serves the SPA on the same origin (ADR 0049); locally Vite does
+// that. Before the server: the startup check as app_jobs (ADR 0049 point 3); if it fails, the server does not start.
+// After the server: the runner. On stop the runner (onStopping: the running batch finishes its transaction) runs
+// together with the drain, then the pools close (onStopped); all within one SHUTDOWN_TIMEOUT_MS
+// (spec achtergrondtaken, part C "Stopping").
 interface StartDeps {
   readonly parts: ServerParts;
   readonly env: Env;
@@ -174,7 +177,7 @@ function createStart({ parts, env, auth }: StartDeps, webApp: App, jobs: JobsCon
         host: env.apiHost,
         port: env.apiPort,
         shutdownTimeoutMs: env.shutdownTimeoutMs,
-        // runner.jobs pas bij het stoppen lezen: de runner start na startServer.
+        // Read runner.jobs only on stop: the runner starts after startServer.
         onStopping: async () => {
           await runner.jobs?.stop();
         },
@@ -199,7 +202,7 @@ export function composeServer<Services, Name extends string>(
   env: Env,
   parts: ServerParts,
 ): ComposedServer {
-  // Ook buiten een route (de login-policy) weigert de uitgaande client binnen withUser (spec uitgaande-client).
+  // Also outside a route (the login policy) the outbound client refuses inside withUser (spec uitgaande-client).
   const withUser = guardWithUser(
     unsafeCast<WithUser>(
       parts.withUser,
@@ -211,34 +214,34 @@ export function composeServer<Services, Name extends string>(
     'withJob geeft terug wat work teruggeeft; het type van parts mist alleen de generieke T',
   );
   const sendMail = parts.createMailer(env.smtpUrl, `no-reply@${new URL(env.appOrigin).hostname}`);
-  // Eén instantie voor services, gateway, dev-login en het sluiten van de pool.
+  // One instance for services, gateway, dev login and closing the pool.
   const auth = parts.createAuth({
     origin: env.authBaseUrl,
     secret: env.authSecret,
     databaseUrl: env.authDatabaseUrl,
     clientIpHeader: env.clientIpHeader,
     sendInvitation: (invitation) => sendMail(config.invitationMail(invitation)),
-    // De mails van een e-mailwijziging (spec eigen-account).
+    // The mails of an email change (spec eigen-account).
     sendMail,
     appName: config.appName,
     loginRequiresMfa: config.loginRequiresMfa(withUser),
   });
 
-  // Eén FileService voor createServices (ctx.services.files), buildApp (grenzen en dev-route) en de taken van de app.
+  // One FileService for createServices (ctx.services.files), buildApp (limits and dev route) and the jobs of the app.
   const files = config.files === undefined ? undefined : composeFiles(config.files, env);
-  // Het register van taken faalt bij opstart, vóór de server (spec achtergrondtaken, AC-24).
+  // The job registry fails at startup, before the server (spec achtergrondtaken, AC-24).
   const jobDefinitions = {
     core: coreJobs({
       purgeExpired: auth.purgeExpired,
       purgeAppTables: parts.purgeAppTables,
-      // De worker van de mail-outbox verstuurt met dezelfde auth (spec mail-outbox, deel B).
+      // The worker of the mail outbox sends with the same auth (spec mail-outbox, deel B).
       sendCoreMail: (mail) => sendCoreMail(auth, mail),
     }),
     app: appJobDefinitions(config.jobs, files),
   };
   validateJobs(jobDefinitions);
 
-  // Dezelfde bestandsservice in ctx.services.files (spec create-server, AC-12).
+  // The same file service in ctx.services.files (spec create-server, AC-12).
   const services = config.createServices(auth, files === undefined ? {} : { files: files.service });
   const app = config.buildApp({
     appOrigin: env.appOrigin,
@@ -247,13 +250,13 @@ export function composeServer<Services, Name extends string>(
     services,
     log: writeJsonLine,
     ready: createReadiness(parts.pingDatabase, { timeoutMs: READY_TIMEOUT_MS, cacheMs: READY_CACHE_MS }),
-    // Dev-login alleen lokaal (ADR 0043); in elke andere omgeving bestaat de route niet.
+    // Dev login only locally (ADR 0043); in every other environment the route does not exist.
     ...(env.appEnv === 'local' ? { devLogin: createDevLogin(devAuthSteps(auth), config.devLogin) } : {}),
-    // GET /api/health toont de build alleen als de image hem meekreeg (spec release-versie).
+    // GET /api/health shows the build only when the image was given one (spec release-versie).
     ...(env.buildSha === undefined ? {} : { build: env.buildSha }),
     ...(files === undefined ? {} : { files }),
   });
-  // connect-src van de SPA: 'self' plus de uploadOrigin van de adapter (AC-5); de lokale adapter heeft er geen.
+  // connect-src of the SPA: 'self' plus the uploadOrigin of the adapter (AC-5); the local adapter has none.
   const uploadOrigin = files?.service.uploadOrigin ?? null;
 
   const webApp = env.webDir === undefined ? app : createWebApp(app, env.webDir, { uploadOrigin });

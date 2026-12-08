@@ -4,8 +4,8 @@ import { createApp, type DevLogin } from './create-app.ts';
 import { parseErrorBody } from './error-body.test-helper.ts';
 import { request } from './request.test-helper.ts';
 
-// POST /api/dev/login-as met een register van de app (spec rollenregister, AC-15): elke rol uit het register kan, een rol
-// buiten het register is 400 VALIDATION, en een mislukte dev-login (seed niet gedraaid) is een gewone INTERNAL_ERROR.
+// POST /api/dev/login-as with a registry of the app (spec rollenregister, AC-15): every role from the registry works, a
+// role outside the registry is 400 VALIDATION, and a failed dev login (seed not run) is a plain INTERNAL_ERROR.
 const ORIGIN = 'http://localhost:5173';
 const roles = defineRoles({ planner: { beheer: false }, eigenaar: { beheer: true }, toezicht: { beheer: true } });
 

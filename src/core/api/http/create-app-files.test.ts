@@ -4,9 +4,10 @@ import { defineFileStorage } from '../storage/port.ts';
 import { createFileService } from '../storage/service.ts';
 import { createApp } from './create-app.ts';
 
-// Spec files, AC-6: createApp({ files: { service, limits } }) weigert bij opstart een waarde boven een harde grens,
-// pendingTtlSeconds <= uploadUrlTtlSeconds en een lege allowedTypes bij een geconfigureerde adapter, met een melding die de
-// sleutel noemt. Zonder adapter (service zonder storage) is een lege lijst toegestaan. Alleen opstart: geen auth, geen database.
+// Spec files, AC-6: createApp({ files: { service, limits } }) refuses at startup a value above a hard limit,
+// pendingTtlSeconds <= uploadUrlTtlSeconds and an empty allowedTypes with a configured adapter, with a message that
+// names the key. Without an adapter (service without storage) an empty list is allowed. Startup only: no auth, no
+// database.
 
 const GOED: FileLimits = {
   maxBytes: 10_485_760,

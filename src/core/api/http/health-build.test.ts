@@ -5,8 +5,8 @@ import type { WithUser } from '../db/types.ts';
 import { createApp } from './create-app.ts';
 import { request } from './request.test-helper.ts';
 
-// Spec release-versie (docs/template/specs/release-versie.md), AC-6: GET /api/health toont de templateversie en, als de
-// config `build` heeft, de build-SHA. Zonder sessie, zonder database; GET /api/ready blijft { ok }.
+// Spec release-versie (docs/template/specs/release-versie.md), AC-6: GET /api/health shows the template version and, if
+// the config has `build`, the build SHA. Without a session, without a database; GET /api/ready stays { ok }.
 test('release-versie/AC-6: zonder build geeft GET /api/health 200 met ok en version, zonder sleutel build', async () => {
   const response = await request(createApp(), '/api/health');
 

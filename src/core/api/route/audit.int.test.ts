@@ -6,9 +6,9 @@ import { baseRoles } from '../../shared/roles.ts';
 import { createContracts } from '../../shared/contract.ts';
 import { createRouteKit, isRouteDef, type RouteContext } from './kit.ts';
 
-// De registratie van een app bereikt ctx.audit zonder src/core te wijzigen (spec audit-log AC-30). De database-kant
-// (regel met actor en request_id, niets bij een fout) staat in test/audit/ctx-audit.int.test.ts: een bestand onder
-// src/core mag process.env niet lezen (rails/process-env), dus de testkit met de echte database kan hier niet starten.
+// The registration of an app reaches ctx.audit without changing src/core (spec audit-log AC-30). The database side
+// (row with actor and request_id, nothing on an error) is in test/audit/ctx-audit.int.test.ts: a file under
+// src/core may not read process.env (rails/process-env), so the test kit with the real database cannot start here.
 const audit = defineAuditActions({
   'note.archive': { target: 'note', details: z.object({ reason: z.string() }) },
 });
