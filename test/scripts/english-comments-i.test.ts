@@ -8,32 +8,28 @@
 //   b. every kept entry still occurs as a Dutch `comment` unit of its file (no stale entry), with a class of D9,
 //   c. every AC id a listed file named at the base is still named in it (AC coverage reads any word, D10).
 // The red cases take their Dutch sentence from an existing fixture, so no Dutch prose is quoted here (it would raise
-// `pnpm check:language` for test/scripts).
+// `pnpm check:language` for test/scripts). The extractor, detector and readers are shared with the other part tests
+// (`test/scripts/helpers/english-comments-part.ts`).
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { AC_ID } from '../../rails/hooks/lib/ac-dekking.mjs';
-import { extractUnits } from '../../scripts/kit/check-language.mjs';
-import { isDutch, readParserKeywords } from '../../scripts/kit/language-detector.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
+import {
+  byteOrder as byteCompare,
+  CLASSES,
+  dutch,
+  dutchComments as dutchUnits,
+  FIXTURES,
+  type Kept,
+  KEYWORDS,
+  namedAcIds as acIdsOf,
+  readPart,
+  ROOT,
+} from './helpers/english-comments-part.ts';
 
-const ROOT = path.resolve(import.meta.dirname, '../..');
-const FIXTURES = path.join(ROOT, 'test/scripts/fixtures/english-conversion');
-const FIXTURE = path.join(FIXTURES, 'comments/i.json');
 const FIRST = 'scripts/kit/depcruise.mjs';
 const LAST = 'scripts/kit/migratie-volgorde.mjs';
-const CLASSES: readonly string[] = ['ui-text', 'quote', 'dutch-on-purpose', 'commented-code'];
 
-interface Unit {
-  kind: string;
-  text: string;
-  line: number;
-}
-interface Kept {
-  file: string;
-  text: string;
-  class: string;
-}
 interface Fixture {
   base: string;
   files: string[];
@@ -42,27 +38,12 @@ interface Fixture {
   kept: Kept[];
 }
 
-const units = unsafeCast<(file: string, text: string) => Unit[]>(extractUnits, 'JS module without types');
-const dutch = unsafeCast<(text: string, keywords: readonly string[]) => boolean>(isDutch, 'JS module without types');
-const keywordsOf = unsafeCast<(root: string) => string[]>(readParserKeywords, 'JS module without types');
-const AC_PATTERN = unsafeCast<RegExp>(AC_ID, 'JS module without types');
-const KEYWORDS: readonly string[] = keywordsOf(ROOT);
-
 const read = (file: string): string => readFileSync(file, 'utf8');
-const FIXTURE_DATA = unsafeCast<Fixture>(JSON.parse(read(FIXTURE)), 'shape checked by the first test');
+const FIXTURE_DATA = unsafeCast<Fixture>(readPart('i').fixture, 'shape checked by the first test');
 const FILES = FIXTURE_DATA.files;
 
-/** Byte order of two strings, as `LC_ALL=C` sorts. */
-const byteCompare = (a: string, b: string): number => Buffer.compare(Buffer.from(a), Buffer.from(b));
-
 /** The texts of the Dutch `comment` units of a file's text. */
-const dutchComments = (file: string, text: string): string[] =>
-  units(file, text)
-    .filter((unit) => unit.kind === 'comment' && dutch(unit.text, KEYWORDS))
-    .map((unit) => unit.text);
-
-/** The AC ids a text names, in the form the AC coverage reads them (`rails/hooks/lib/ac-dekking.mjs`). */
-const acIdsOf = (text: string): Set<string> => new Set([...text.matchAll(AC_PATTERN)].map((match) => match[0]));
+const dutchComments = (file: string, text: string): string[] => dutchUnits(file, text).map((unit) => unit.text);
 
 /** The Dutch comment units of a file that no kept entry of that file covers. */
 function untranslated(file: string, text: string, kept: readonly Kept[]): string[] {
