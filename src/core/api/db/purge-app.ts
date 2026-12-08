@@ -6,13 +6,13 @@ import type { WithJob } from './types.ts';
 
 const JOB = { name: 'core.purge', key: CORE_JOB_KEYS.purge } as const;
 
-// Opruimen van app-tabellen (spec achtergrondtaken, deel D), in de databasemodule omdat alleen die SQL schrijft (R-LAYER-05);
-// geen pool: de taak core.purge geeft zijn withJob mee. De tabellen komen uit app.retention_targets(), per tabel een reeks
-// batches app.purge_expired, elk een eigen withJob-transactie onder dezelfde taaksleutel. Geeft withJob { ran: false } (een
-// andere instantie heeft de lock), dan slaat deze ronde die tabel over; de volgende ronde ruimt hem op.
-// De tabel gaat als oid heen en terug, niet als naam: app_jobs heeft geen usage op schema public, dus 'public.x'::regclass
-// faalt als die rol, terwijl een cast van oid naar regclass niets opzoekt.
-// Faalt één tabel, dan gaan de andere door; de eerste fout komt daarna terug, zodat de runner hem logt.
+// Purging app tables (spec achtergrondtaken, part D), in the database module because only it writes SQL (R-LAYER-05);
+// no pool: the job core.purge passes its withJob. The tables come from app.retention_targets(), per table a series of
+// batches app.purge_expired, each its own withJob transaction under the same job key. If withJob gives { ran: false }
+// (another instance holds the lock), this round skips that table; the next round purges it.
+// The table goes back and forth as an oid, not as a name: app_jobs has no usage on schema public, so
+// 'public.x'::regclass fails as that role, while a cast from oid to regclass looks nothing up.
+// If one table fails, the others go on; the first error comes back afterwards, so the runner logs it.
 export async function purgeAppTables(withJob: WithJob, signal?: AbortSignal): Promise<Record<string, DrainResult>> {
   const targets = await withJob(JOB, async (tx) => {
     const result = await tx.execute<{ table_oid: string; table_name: string }>(

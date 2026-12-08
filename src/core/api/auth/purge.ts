@@ -9,22 +9,22 @@ export interface PurgeReport {
   readonly rateLimit: number;
 }
 
-// Per tabel de where-clausule van wat verlopen is (spec achtergrondtaken, deel D; ADR 0050 punt 3). Termijnen uit limits.ts
-// als parameter $1, de batchgrootte als $2; de tijd komt van de database. Vaste tekst: geen invoer in de SQL.
+// Per table the where clause of what has expired (spec achtergrondtaken, part D; ADR 0050 point 3). Periods from
+// limits.ts as parameter $1, the batch size as $2; the time comes from the database. Fixed text: no input in the SQL.
 const EXPIRED = {
-  // Verlopen, of ouder dan de absolute termijn van 7 dagen (ADR 0041), ook als expiresAt door verlengen later ligt.
+  // Expired, or older than the absolute period of 7 days (ADR 0041), also when expiresAt lies later through extension.
   session: {
     table: 'better_auth.session',
     where: `"expiresAt" < pg_catalog.now() or "createdAt" < pg_catalog.now() - pg_catalog.make_interval(secs => $1)`,
     seconds: SESSION_ABSOLUTE_SECONDS,
   },
-  // De geldigheid zit al in expiresAt (uitnodigingen, resetlinks); $1 alleen voor dezelfde vorm.
+  // The validity is already in expiresAt (invitations, reset links); $1 only for the same shape.
   verification: {
     table: 'better_auth.verification',
     where: `"expiresAt" < pg_catalog.now() - pg_catalog.make_interval(secs => $1)`,
     seconds: 0,
   },
-  // lastRequest is epoch-ms (bigint): ouder dan het langste vaste venster van Better Auth 1.7.27.
+  // lastRequest is epoch ms (bigint): older than the longest fixed window of Better Auth 1.7.27.
   rateLimit: {
     table: 'better_auth."rateLimit"',
     where: `"lastRequest" < (pg_catalog.date_part('epoch', pg_catalog.now()) * 1000)::bigint - $1::bigint * 1000`,
@@ -34,8 +34,8 @@ const EXPIRED = {
 
 type Target = (typeof EXPIRED)[keyof typeof EXPIRED];
 
-// Eén batch in een eigen transactie op de pool van Better Auth (auth_service), onder de lock van core.purge_auth: bezet bij een
-// andere instantie → null (overslaan tot de volgende ronde).
+// One batch in its own transaction on the pool of Better Auth (auth_service), under the lock of core.purge_auth: held
+// by another instance → null (skip until the next round).
 async function purgeBatch(pool: Pool, target: Target): Promise<number | null> {
   const client = await pool.connect();
   let destroy = false;
@@ -66,9 +66,9 @@ async function purgeBatch(pool: Pool, target: Target): Promise<number | null> {
   }
 }
 
-// Opruimen van better_auth (ADR 0050 punt 3): sessies, verificaties en rate-limit-rijen, per tabel in batches van
-// MAX_PURGE_BATCH, hooguit MAX_PURGE_BATCHES_PER_ROUND per tabel. Alleen hier: rijen van better_auth zijn van Better Auth en
-// alleen src/core/api/auth raakt ze als auth_service (R-DB-13). signal: het proces stopt, geen nieuwe batch.
+// Cleanup of better_auth (ADR 0050 point 3): sessions, verifications and rate-limit rows, per table in batches of
+// MAX_PURGE_BATCH, at most MAX_PURGE_BATCHES_PER_ROUND per table. Only here: rows of better_auth belong to Better Auth
+// and only src/core/api/auth touches them as auth_service (R-DB-13). signal: the process stops, no new batch.
 export function createPurgeExpired(pool: Pool): (signal?: AbortSignal) => Promise<PurgeReport> {
   const purge = async (target: Target, signal: AbortSignal | undefined) =>
     (await drainBatches(() => purgeBatch(pool, target), signal === undefined ? {} : { signal })).deleted;

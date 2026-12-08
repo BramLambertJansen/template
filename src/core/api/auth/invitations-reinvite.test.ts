@@ -31,8 +31,9 @@ function fixture(options: { user?: boolean; credential?: boolean } = {}) {
   return { auth, deleteMany, send, calls };
 }
 
-// Gewijzigd door spec mail-outbox (deel B, outbox/AC-21): reinviteUser wist de oude reset-tokens direct, vóór de commit van de
-// route, en maakt zelf geen token of mail: de worker doet dat met sendCoreMail. Geen afterCommit en geen lifecycle meer.
+// Changed by spec mail-outbox (part B, outbox/AC-21): reinviteUser deletes the old reset tokens right away, before the
+// route's commit, and makes no token or mail itself: the worker does that with sendCoreMail. No afterCommit and no
+// lifecycle any more.
 describe('reinviteUser', () => {
   test('outbox/AC-21: wist de oude tokens direct, zonder requestPasswordReset', async () => {
     const { auth, deleteMany, send, calls } = fixture();
