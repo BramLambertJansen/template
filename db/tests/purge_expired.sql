@@ -1,5 +1,6 @@
 -- app.retention_targets and app.purge_expired (spec achtergrondtaken, deel D: jobs/AC-30, jobs/AC-31, jobs/AC-32,
--- jobs/AC-33; ADR 0050 points 1 and 2): tables app_jobs cleans up, period, batch size, refusals (22023), who runs them.
+-- jobs/AC-33; ADR 0050 points 1 and 2): tables app_jobs cleans up, period, batch size, refusals (22023), who may run
+-- them.
 -- Everything in one transaction that rolls back. Everything that touches the new objects is text in an assert, so a
 -- missing migration gives a failing assert and not an aborted script. The owner (app_migrator, member of app_definer)
 -- inserts rows with their own timestamp; pgTAP never runs as app_jobs or app_authenticated. Requires that app_migrator

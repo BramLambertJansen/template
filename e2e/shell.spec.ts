@@ -51,7 +51,8 @@ test('titel per scherm, skip-link en focus na navigeren', async ({ page }) => {
   await expect(page).toHaveTitle(/^Design system · /);
 });
 
-// Spec release-versie, addendum: version (and build if the server gives one) in the shell footer, as GET /api/health.
+// Spec release-versie, addendum: version (and build if the server gives one) in the shell footer, equal to
+// GET /api/health.
 test('release-versie/AC-13: de voet toont de versie uit /api/health en axe vindt niets', async ({ page }) => {
   const admin = await createAccount('admin', { totp: true });
   await page.goto('/login');

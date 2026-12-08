@@ -76,7 +76,7 @@ select results_eq(
   'rate_limits_definer_all: app_definer ziet de tellers; de sleutel is bucket:actor'
 );
 
--- Almost expired: still refused, the remaining time (0.5 s) is rounded up to 1.
+-- Almost expired: still refused, the remaining time (0,5 s) is rounded up to 1.
 update app.rate_limits set window_start = pg_catalog.now() - interval '59.5 seconds' where key = 't:u-een';
 set local role app_authenticated;
 select is(app.consume_rate_limit('t', 60, 2), 1, 'restduur naar boven afgerond en minstens 1');

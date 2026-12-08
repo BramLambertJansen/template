@@ -2,7 +2,7 @@
 -- MFA admin (42501), the privileges, the definer requirements (R-DB-09), the allowlist of app_definer on better_auth
 -- and the behaviour in the database (NOT_FOUND, OWN_ACCOUNT, verification rows of every form, cascade, one audit row).
 -- All in one rolled-back transaction. Everything that touches the new function is in a helper that catches errors, or
--- or text in an assert, so a missing migration shows up as a failing assert and not as an aborted script. The helpers
+-- is text in an assert, so a missing migration shows up as a failing assert and not as an aborted script. The helpers
 -- switch role per call (like the test kit); pgTAP itself never runs as app_definer or app_authenticated.
 begin;
 set search_path = tap, public;

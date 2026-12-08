@@ -6,7 +6,7 @@ import { collectCspViolations } from './support/axe.ts';
 import { axeAtBothWidths, signIn } from './support/eigen-account.ts';
 
 // Spec privacy, deel B (privacy/AC-10): the card "Mijn gegevens" on /account against the real stack (CSP on, axe at 375
-// and 1280 px, checked download). The texts are in the spec verbatim ("Hergebruik en UX").
+// and 1280 px, checked download). The texts are in the spec verbatim ("Reuse and UX").
 const exportBody = z.looseObject({
   formaat: z.literal(1),
   gemaakt: z.string(),
