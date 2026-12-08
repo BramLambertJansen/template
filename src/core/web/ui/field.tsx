@@ -8,7 +8,7 @@ interface FieldProps {
   readonly children: ReactNode;
 }
 
-// Label boven het veld, hulptekst en fout eronder (framework §7). De ids sluiten aan op aria-describedby van FormField.
+// Label above the field, help text and error below it (framework §7). The ids match aria-describedby of FormField.
 export function Field({ id, label, description, error, children }: FieldProps) {
   return (
     <div className="flex flex-col gap-1.5">

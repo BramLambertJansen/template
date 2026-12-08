@@ -2,8 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { defineAuditActions } from './audit.ts';
 
-// defineAuditActions (spec audit-log AC-28, ADR 0051): het registratiepatroon van defineErrorCodes. Een app registreert
-// eigen acties zonder core te wijzigen; een fout in de registratie gooit bij het aanmaken, dus bij het opstarten.
+// defineAuditActions (spec audit-log AC-28, ADR 0051): the registration pattern of defineErrorCodes. An app registers
+// its own actions without changing core; an error in the registration throws on creation, so at startup.
 const details = z.object({ reason: z.string() });
 
 describe('defineAuditActions (uitbreidingsplek, ADR 0040; audit/AC-28)', () => {

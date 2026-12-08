@@ -352,7 +352,7 @@ Part B to V — translations
   with a class of D9, and every AC id a listed file named at the base is still named in it; the test is red on the
   base. Test: `test/scripts/english-comments-b.test.ts`
 - **english-conversion-comments/AC-8** — The same as AC-7 for part C. Test:
-  `test/scripts/english-comments-c.test.ts` (new)
+  `test/scripts/english-comments-c.test.ts`
 - **english-conversion-comments/AC-9** — The same as AC-7 for part D. Test:
   `test/scripts/english-comments-d.test.ts`
 - **english-conversion-comments/AC-10** — The same as AC-7 for part E. Test:

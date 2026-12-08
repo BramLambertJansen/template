@@ -1,13 +1,13 @@
 import { useDocumentTitle } from '../lib/document-title.ts';
 import { cn } from './cn.ts';
 
-// De enige h1 van een scherm (PageHeader, CenteredCard, RouteError): zet ook de paginatitel. tabIndex -1 zodat de schil
-// na een routewissel de focus hierheen kan zetten (WCAG 2.4.3). Bewuste uitzondering op "focusring nooit uit": de h1 is niet
-// interactief en niet met Tab bereikbaar; de focus staat er alleen zodat een schermlezer de nieuwe titel voorleest.
+// The only h1 of a screen (PageHeader, CenteredCard, RouteError): also sets the page title. tabIndex -1 so the shell
+// can move the focus here after a route change (WCAG 2.4.3). Deliberate exception to "focusring nooit uit": the h1 is
+// not interactive and not reachable with Tab; the focus is there only so a screen reader announces the new title.
 interface PageTitleProps {
   readonly title: string;
   readonly className?: string;
-  // false: geen paginatitel zetten (een voorbeeld op /design-system naast de echte kop).
+  // false: do not set a page title (an example on /design-system next to the real heading).
   readonly documentTitle?: boolean;
   readonly preview?: boolean;
 }

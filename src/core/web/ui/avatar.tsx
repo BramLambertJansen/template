@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { assert } from '#core/shared/assert.ts';
 import { cn } from './cn.ts';
 
-// Initialen: eerste letter van het eerste en het laatste woord (ook voor de profielknop van Topbar).
+// Initials: first letter of the first and the last word (also for the profile button of Topbar).
 export function initials(name: string): string {
   const words = name
     .trim()
@@ -27,14 +27,14 @@ const avatarVariants = cva('inline-flex shrink-0 items-center justify-center ove
 
 export interface AvatarProps {
   readonly name: string;
-  // Ook expliciet undefined: een app geeft vaak een optioneel profielveld door.
+  // Explicit undefined too: an app often passes an optional profile field.
   readonly src?: string | undefined;
   readonly size?: 'sm' | 'md' | 'lg';
   readonly decorative?: boolean;
   readonly className?: string;
 }
 
-// Profielfoto of initialen (spec ui-weergave-basis). Na een laadfout de initialen; een nieuwe src probeert opnieuw.
+// Profile photo or initials (spec ui-weergave-basis). After a load error the initials; a new src tries again.
 export function Avatar({ name, src, size = 'md', decorative = false, className }: AvatarProps) {
   assert(decorative || name.trim() !== '', 'Avatar needs a non-empty name unless decorative');
   const [failedSource, setFailedSource] = useState<string | null>(null);

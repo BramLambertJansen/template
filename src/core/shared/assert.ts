@@ -1,5 +1,5 @@
-// assert(cond, msg) (framework §4): actief in productie. In de API maakt onError er INTERNAL_ERROR van; in de frontend vangt
-// de ErrorBoundary per route hem op. Melden aan de fouttracking volgt met reportClientError (fase 2).
+// assert(cond, msg) (framework §4): active in production. In the API onError turns it into INTERNAL_ERROR; in the frontend
+// the per-route ErrorBoundary catches it. Reporting to error tracking follows with reportClientError (phase 2).
 export class AssertionError extends Error {
   override readonly name = 'AssertionError';
 }

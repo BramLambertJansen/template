@@ -4,8 +4,8 @@ import { uiTexts } from '../copy/ui.ts';
 import { currentTheme, setTheme } from '../lib/theme.ts';
 import { Button } from './button.tsx';
 
-// Schakelaar tussen licht en donker thema (in de topbalk via de schil, en op /design-system). Een toggle-knop: de naam
-// blijft "Donker thema", aria-pressed zegt of het aan staat; het icoon toont wat je krijgt bij klikken.
+// Switch between light and dark theme (in the top bar via the shell, and on /design-system). A toggle button: the name
+// stays "Donker thema", aria-pressed says whether it is on; the icon shows what you get on click.
 export function ThemeToggle() {
   const [dark, setDark] = useState(() => currentTheme() === 'dark');
   return (

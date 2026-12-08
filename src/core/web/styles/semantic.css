@@ -1,5 +1,5 @@
-/* Laag 2: semantisch (shadcn-namen, framework §7). De standaard van de template; een app past alleen deze laag aan,
-   in src/web/styles/theme.css. De contrasttest (contrast.test.ts) leest dit bestand. */
+/* Layer 2: semantic (shadcn names, framework §7). The template's default; an app adjusts only this layer,
+   in src/web/styles/theme.css. The contrast test (contrast.test.ts) reads this file. */
 :root {
   --background: var(--p-white);
   --foreground: var(--p-zinc-950);
@@ -30,8 +30,8 @@
   --sidebar-accent-foreground: var(--p-zinc-950);
   --radius: 0.5rem;
 
-  /* Typografie (index.css koppelt deze aan font-*, text-* en font-<gewicht>). Standaard de systeemstack en de
-     Tailwind-maten; alleen sm t/m 2xl en normal/medium/semibold bestaan. */
+  /* Typography (index.css maps these to font-*, text-* and font-<weight>). Default the system stack and the
+     Tailwind sizes; only sm to 2xl and normal/medium/semibold exist. */
   --font-family-sans:
     ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   --font-family-mono:
@@ -50,13 +50,13 @@
   --weight-medium: 500;
   --weight-semibold: 600;
 
-  /* Dichtheid: hoogte van bediening (nooit onder 44 px, zie --control-h) en de basis van alle afstanden (p-4, gap-2). */
+  /* Density: height of controls (never below 44 px, see --control-h) and the base of all spacing (p-4, gap-2). */
   --density-control: 2.75rem;
   --density-space: 0.25rem;
-  /* Breedte van de focusring (nooit onder 2 px, zie --focus-ring-width in components.css). */
+  /* Width of the focus ring (never below 2 px, see --focus-ring-width in components.css). */
   --density-focus-ring: 2px;
 
-  /* Beweging (duration-*, ease-*, standaard van transition-*). Bij prefers-reduced-motion kort index.css alles in. */
+  /* Motion (duration-*, ease-*, default of transition-*). With prefers-reduced-motion index.css shortens everything. */
   --motion-fast: 150ms;
   --motion-normal: 200ms;
   --motion-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);

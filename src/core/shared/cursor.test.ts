@@ -34,7 +34,7 @@ describe('cursor-contract (framework §5)', () => {
   });
 });
 
-// Spec lijstpagina: de cursor is aan de sortering gebonden, `encodeCursor([sort, ...sleutel])` met een tuple per sortering.
+// Spec lijstpagina: the cursor is tied to the sort, `encodeCursor([sort, ...sleutel])` with a tuple per sort.
 describe('cursor per sortering (spec lijstpagina)', () => {
   const byDate = z.tuple([z.literal('nieuwste'), z.string(), z.string()]);
   const byName = z.tuple([z.literal('naam-az'), z.string(), z.string()]);

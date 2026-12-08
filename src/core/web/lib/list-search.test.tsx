@@ -12,7 +12,7 @@ import { uniqueById, useListSearch } from './list-search.ts';
 
 afterEach(cleanup);
 
-// Echte memory-router, geen nep-API. validateSearch is hier een kale doorgeefluik: het schema zelf test list-search.test.ts.
+// Real memory router, no fake API. validateSearch is a bare pass-through here: list-search.test.ts tests the schema.
 function Probe() {
   const { search, setQuery, setFilter, setSort, clear } = useListSearch();
   return (

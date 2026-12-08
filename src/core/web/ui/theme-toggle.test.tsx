@@ -3,7 +3,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { applyStoredTheme } from '../lib/theme.ts';
 import { ThemeToggle } from './theme-toggle.tsx';
 
-// Themaschakelaar (besluit eigenaar 2026-10-10): wisselt [data-theme] op <html>, onthoudt de keuze in deze browser.
+// Theme toggle (owner decision 2026-10-10): switches [data-theme] on <html>, remembers the choice in this browser.
 afterEach(() => {
   cleanup();
   localStorage.clear();

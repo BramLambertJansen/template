@@ -8,7 +8,7 @@ export { buttonBase, buttonVariantMap, buttonVariants } from './button-recipe.ts
 
 export type ButtonProps = ComponentProps<'button'> &
   VariantProps<typeof buttonVariants> & {
-    // Rendert het kind (bijv. een link) met de stijl van een knop.
+    // Renders the child (e.g. a link) with the style of a button.
     readonly asChild?: boolean;
     readonly busy?: boolean;
     readonly busyLabel?: string;

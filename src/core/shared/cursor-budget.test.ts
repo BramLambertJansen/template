@@ -5,10 +5,10 @@ import { encodeCursor, maxCursorLength, pageQuery } from './cursor.ts';
 import { MAX_CURSOR_LENGTH } from './limits.ts';
 import { defineListSearch } from './list-search.ts';
 
-// Spec lijstpagina, cursorbudget (leerpunt #411): de server geeft nooit een cursor terug die zijn eigen invoer weigert.
+// Spec lijstpagina, cursor budget (lesson #411): the server never returns a cursor that its own input refuses.
 
-// De slechtste tekens per UTF-16-eenheid: stuurteken (\u0001), aanhalingsteken en backslash (escape), 3 UTF-8-bytes,
-// surrogaatpaar (4 bytes voor 2 eenheden) en een losse surrogaat (JSON.stringify schrijft hem als \udXXX).
+// The worst characters per UTF-16 unit: control character (\u0001), quote and backslash (escape), 3 UTF-8 bytes,
+// surrogate pair (4 bytes for 2 units) and a lone surrogate (JSON.stringify writes it as \udXXX).
 const WORST = ['\u0001', '"', '\\', '漢', '😀', '\ud800'] as const;
 
 function fill(char: string, units: number): string {
@@ -61,7 +61,7 @@ describe('assert bij emissie (lijstpagina/AC-11)', () => {
 
   test('een cursor die precies past, komt er gewoon uit', () => {
     const key = z.tuple([z.string()]);
-    // ["…"] = 4 bytes rond de inhoud; 3 bytes worden 4 tekens base64url.
+    // ["…"] = 4 bytes around the content; 3 bytes become 4 base64url characters.
     const content = 'a'.repeat((MAX_CURSOR_LENGTH / 4) * 3 - 4);
 
     const cursor = encodeCursor([content]);

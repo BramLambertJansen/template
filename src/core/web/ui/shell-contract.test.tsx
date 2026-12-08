@@ -19,7 +19,7 @@ const nav: NavItem<string>[] = [
 ];
 const props = { nav, userName: 'Ada Admin', menuItems: [] };
 
-// De contracttest slaagt op beide schillen, ook zonder nav-items (dan geen nav, menuknop of sheet).
+// The contract test passes on both shells, also without nav items (then no nav, menu button or sheet).
 describe('schillen/AC-5: shellContract op beide schillen', () => {
   shellContract(SidebarShell, { props });
   shellContract(TopbarShell, { props });
@@ -27,7 +27,7 @@ describe('schillen/AC-5: shellContract op beide schillen', () => {
   shellContract(TopbarShell, { props: { ...props, nav: [] } });
 });
 
-// schillen/AC-16: focus bij de mount van een schil, met ShellSessionProvider onder StrictMode.
+// schillen/AC-16: focus on the mount of a shell, with ShellSessionProvider under StrictMode.
 afterEach(cleanup);
 
 const nextFrame = async () => {
@@ -36,7 +36,7 @@ const nextFrame = async () => {
   });
 };
 
-// Eén router per test, zodat een rerender dezelfde router houdt.
+// One router per test, so a rerender keeps the same router.
 function appWithRouter() {
   const router = createRouter({
     routeTree: createRootRoute(),
@@ -124,12 +124,12 @@ describe('schillen/AC-16: focus bij de mount van een schil', () => {
   });
 });
 
-// schillen/AC-10: een eigen schil op ShellFrame slaagt; een schil zonder skip-link, met een tweede main of met een eigen
-// OfflineNotice faalt op het bijbehorende geval van de contracttest.
+// schillen/AC-10: a custom shell on ShellFrame passes; a shell without a skip link, with a second main or with its own
+// OfflineNotice fails on the matching case of the contract test.
 interface FixtureProps {
   readonly label: string;
   readonly routeKey?: string | undefined;
-  // Spec release-versie: een schil geeft buildInfo door aan ShellFrame.
+  // Spec release-versie: a shell passes buildInfo on to ShellFrame.
   readonly buildInfo?: BuildInfo | undefined;
   readonly children: ReactNode;
 }
@@ -155,7 +155,7 @@ function EigenSchil({ label, routeKey, buildInfo, children }: FixtureProps) {
   );
 }
 
-// Spec release-versie: geeft buildInfo niet door aan ShellFrame.
+// Spec release-versie: does not pass buildInfo on to ShellFrame.
 function SchilZonderBuildInfo({ label, routeKey, children }: FixtureProps) {
   return (
     <ShellFrame className="flex flex-col" routeKey={routeKey} header={fixtureHeader(label)} nav={null}>
@@ -196,7 +196,7 @@ function SchilMetEigenOfflineNotice({ label, routeKey, children }: FixtureProps)
 
 const fixtureProps = { props: { label: 'Eigen schil' } };
 
-// Voert elk geval uit en geeft de namen van de gevallen die falen.
+// Runs every case and returns the names of the cases that fail.
 async function failingCases(cases: ReturnType<typeof shellContractCases>): Promise<string[]> {
   const failed: string[] = [];
   for (const geval of cases) {
@@ -221,7 +221,7 @@ async function expectCaseToFail(cases: ReturnType<typeof shellContractCases>, fr
 }
 
 describe('schillen/AC-10: shellContract op een eigen schil', () => {
-  // De suite zelf registreert de gevallen als tests: een schil op ShellFrame slaagt op alle.
+  // The suite itself registers the cases as tests: a shell on ShellFrame passes all of them.
   shellContract(EigenSchil, fixtureProps);
 
   test('schillen/AC-10: shellContractCases geeft structuur- en focusgevallen en een eigen schil slaagt op alle', async () => {

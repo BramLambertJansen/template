@@ -2,9 +2,9 @@ import { z } from 'zod';
 import type { Permissions } from './can.ts';
 import type { RateLimitCategory } from './limits.ts';
 
-// Route-contracten (framework §8 "Contract"; ADR 0040): methode, pad, input, output en permissie, zonder handler. Ze staan in
-// src/shared, zodat de web-client ze kan lezen zonder iets uit src/api te importeren; de API koppelt er met defineRoute een
-// handler aan.
+// Route contracts (framework §8 "Contract"; ADR 0040): method, path, input, output and permission, without a handler. They
+// live in src/shared, so the web client can read them without importing anything from src/api; the API attaches a handler
+// to them with defineRoute.
 export type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export interface Contract<
@@ -19,7 +19,7 @@ export interface Contract<
   readonly input: I;
   readonly output: O;
   readonly permission: Permission;
-  // Categorie van de rate limit (spec rate-limit); zonder: GET → lezen, anders schrijven. Uitzetten kan niet.
+  // Rate limit category (spec rate-limit); without one: GET → lezen, otherwise schrijven. It cannot be turned off.
   readonly rateLimit?: RateLimitCategory;
 }
 
@@ -31,8 +31,8 @@ function isStrict(schema: z.ZodObject): boolean {
   return schema.def.catchall?._zod.def.type === 'never';
 }
 
-// Spec route-valkuilen, punt 3: de client zet bij GET en DELETE elk veld met String(v) in de querystring en de server leest
-// alleen strings. Een blad (geen optional, default, prefault, pipe of union): null als het kan, anders zijn soort.
+// Spec route-valkuilen, point 3: for GET and DELETE the client puts every field into the query string with String(v) and the
+// server reads only strings. A leaf (no optional, default, prefault, pipe or union): null if it fits, otherwise its kind.
 function leafKind(schema: z.core.$ZodType): string | null {
   if (schema instanceof z.core.$ZodString) return null;
   if (schema instanceof z.core.$ZodEnum)
@@ -44,8 +44,8 @@ function leafKind(schema: z.core.$ZodType): string | null {
   return schema._zod.def.type;
 }
 
-// De soort van het eerste knooppunt dat niet als querystring kan, of null: pakt optional, default en prefault uit, volgt
-// de opties van een union in volgorde en de invoerkant van een pipe.
+// The kind of the first node that cannot be a query string, or null: unwraps optional, default and prefault, follows the
+// options of a union in order and the input side of a pipe.
 function queryKind(schema: z.core.$ZodType): string | null {
   if (
     schema instanceof z.core.$ZodOptional ||
@@ -75,8 +75,8 @@ function assertQueryInput(contract: Pick<Contract, 'method' | 'path' | 'input'>)
   }
 }
 
-// Input is altijd .strict() (AGENTS.md: onbekende velden zijn een fout); het pad begint met / en bevat geen /api; GET- en
-// DELETE-velden kunnen als querystring (spec route-valkuilen, punt 3).
+// Input is always .strict() (AGENTS.md: unknown fields are an error); the path starts with / and contains no /api; GET and
+// DELETE fields fit in a query string (spec route-valkuilen, point 3).
 export function createContracts<Permission extends string>(permissions: Permissions<Permission>) {
   return {
     defineContract: <const M extends Method, const P extends `/${string}`, I extends z.ZodObject, O extends z.ZodType>(

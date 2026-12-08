@@ -45,7 +45,7 @@ test('een expliciet geregistreerde foutcode constructor houdt zijn apptekst', ()
   expect(result.current({ code: 'constructor' })).toBe('Bekende appfout.');
 });
 
-// Spec uitgaande-client AC-16: de teksten bij de partnerfouten, letterlijk.
+// Spec uitgaande-client AC-16: the texts for the partner errors, literally.
 test.each([
   ['UPSTREAM_INVALID', 'Een externe dienst gaf een onverwacht antwoord. Probeer het later opnieuw.'],
   ['UPSTREAM_UNAVAILABLE', 'Een externe dienst is nu niet bereikbaar. Probeer het later opnieuw.'],

@@ -24,7 +24,7 @@ function ParentFocusCombobox(props: ComboboxProps) {
   return <Combobox {...props} ref={input} />;
 }
 
-// ui-collections/AC-2, ui-collections/AC-4: focus opent zonder een keuze te wijzigen.
+// ui-collections/AC-2, ui-collections/AC-4: focus opens without changing a choice.
 test.each([false, true])('autofocus bij mount houdt de popup open (StrictMode: %s)', (strict) => {
   const change = vi.fn();
   const combobox = <Combobox autoFocus aria-label="Rol" value="user" onValueChange={change} options={options} />;
@@ -56,7 +56,7 @@ test('focus vanuit het layout-effect van de ouder opent bij mount in StrictMode'
   expect(screen.getAllByRole('option')).toHaveLength(2);
 });
 
-// ui-collections/AC-2, ui-collections/AC-3: annuleren blijft geldig zolang de input focus houdt.
+// ui-collections/AC-2, ui-collections/AC-3: cancelling stays in effect as long as the input keeps focus.
 test('Escape houdt de popup dicht na een rerender met dezelfde props', () => {
   const change = vi.fn();
   const props = { 'aria-label': 'Rol', value: 'user', onValueChange: change, options };
@@ -77,7 +77,7 @@ test('Escape houdt de popup dicht na een rerender met dezelfde props', () => {
   expect(change).not.toHaveBeenCalled();
 });
 
-// ui-collections/AC-2, ui-collections/AC-3, ui-collections/AC-4: oudersynchronisatie sluit en annuleert.
+// ui-collections/AC-2, ui-collections/AC-3, ui-collections/AC-4: parent synchronisation closes and cancels.
 test.each([
   { name: 'value', update: { value: 'admin' }, label: 'Beheerder' },
   { name: 'resetKey', update: { resetKey: 1 }, label: 'Gebruiker' },

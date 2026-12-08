@@ -1,9 +1,10 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { ApiError, uploadFile } from './api-client.ts';
 
-// Spec files ("Upload in de browser"): uploadFile(upload, file) stuurt het bestand naar de signed URL met precies de methode en
-// headers uit het antwoord van POST /api/files, zonder cookies (credentials: 'omit'); een niet-ok antwoord gooit ApiError met
-// de code uit het antwoord, anders INTERNAL_ERROR. Geen AC van deel A; AC-7 (deel B) dekt de hele keten in de UI.
+// Spec files ("Upload in de browser"): uploadFile(upload, file) sends the file to the signed URL with exactly the
+// method and headers from the response of POST /api/files, without cookies (credentials: 'omit'); a non-ok response throws
+// ApiError with the code from the response, otherwise INTERNAL_ERROR. No AC of part A; AC-7 (part B) covers the whole
+// chain in the UI.
 
 afterEach(() => vi.unstubAllGlobals());
 

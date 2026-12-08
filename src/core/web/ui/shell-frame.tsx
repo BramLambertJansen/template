@@ -6,18 +6,19 @@ import type { MenuItem } from './dropdown-menu.tsx';
 import { OfflineNotice } from './offline-notice.tsx';
 import type { NavItem } from './sidebar.tsx';
 
-// Het frame onder elke schil (spec schillen): skip-link als eerste Tab-stop, precies één main met het doel van de
-// skip-link, focus naar de h1 na een routewissel en bij een mount nadat er al een scherm stond, OfflineNotice precies
-// één keer boven main, het lichte thema bij afdrukken en de print-regels. Het frame bepaalt geen indeling: de schil geeft
-// de layout-klassen (className) en vult de plekken. Meldingen rendert ToastProvider, niet het frame.
+// The frame under every shell (spec schillen): skip link as the first Tab stop, exactly one main with the target of the
+// skip link, focus to the h1 after a route change and on a mount after a screen was already shown, OfflineNotice
+// exactly once above main, the light theme when printing and the print rules. The frame sets no layout: the shell
+// provides the layout classes (className) and fills the slots. ToastProvider renders the toasts, not the frame.
 
 const MAIN_ID = 'inhoud';
 
-// --- Eerste weergave van het document ---------------------------------------------------------------------------------
-// ShellSessionProvider (om de router, src/web/main.tsx) houdt bij of er al een scherm is getoond. Niet de provider zet dat,
-// maar het eerste scherm zelf (ShellFrame en CenteredCard via useMarkScreenShown): zo telt een guard die de sessie async
-// laadt niet als weergave. Binnen een frame doet useMarkScreenShown niets: effecten van kinderen lopen vóór die van de
-// ouder, dus een CenteredCard in een schil zou de ref anders zetten voordat het frame hem leest.
+// --- First display of the document ------------------------------------------------------------------------------------
+// ShellSessionProvider (around the router, src/web/main.tsx) tracks whether a screen has been shown yet. Not the
+// provider sets that, but the first screen itself (ShellFrame and CenteredCard via useMarkScreenShown): that way a
+// guard that loads the session async does not count as a display. Inside a frame useMarkScreenShown does nothing:
+// effects of children run before those of the parent, so a CenteredCard in a shell would otherwise set the ref before
+// the frame reads it.
 const ShellSessionContext = createContext<RefObject<boolean> | null>(null);
 const InsideFrameContext = createContext(false);
 
@@ -26,13 +27,14 @@ export function ShellSessionProvider({ children }: { readonly children: ReactNod
   return <ShellSessionContext.Provider value={shown}>{children}</ShellSessionContext.Provider>;
 }
 
-// True binnen een ShellFrame. Het frame rendert precies één main; een scherm dat zelf een main zou renderen (RouteError,
-// NotFound, CenteredCard) rendert binnen een frame een div.
+// True inside a ShellFrame. The frame renders exactly one main; a screen that would render a main itself (RouteError,
+// NotFound, CenteredCard) renders a div inside a frame.
 export function useInsideFrame(): boolean {
   return useContext(InsideFrameContext);
 }
 
-// Markeert dat er een scherm is getoond. enabled=false (CenteredCard preview), binnen een frame of zonder provider: niets.
+// Marks that a screen has been shown. enabled=false (CenteredCard preview), inside a frame or without a provider:
+// nothing.
 export function useMarkScreenShown(enabled = true): void {
   const session = useContext(ShellSessionContext);
   const inside = useContext(InsideFrameContext);
@@ -42,16 +44,16 @@ export function useMarkScreenShown(enabled = true): void {
   }, [enabled, inside, session]);
 }
 
-// --- Focus naar de h1 --------------------------------------------------------------------------------------------------
-// main en de h1 krijgen focus zonder focusring: niet interactief en niet met Tab bereikbaar (bewuste uitzondering op de
-// regel "focusring nooit uit"); de schermlezer leest de plek voor.
-// routeKey verandert pas als het nieuwe scherm gerenderd is (resolvedLocation), maar een scherm kan zijn h1 later tonen
-// (lazy onderdeel, Suspense): dan wachten we tot er een h1 in main staat, en na HEADING_WAIT_MS zonder h1 gaat de focus
-// naar main. Na de render, zodat een sluitend menu zijn focus eerst teruggeeft.
+// --- Focus to the h1 ---------------------------------------------------------------------------------------------------
+// main and the h1 get focus without a focus ring: not interactive and not reachable with Tab (deliberate exception to
+// the rule "focusring nooit uit"); the screen reader announces the location. routeKey changes only once the new screen
+// has rendered (resolvedLocation), but a screen can show its h1 later (lazy part, Suspense): then we wait until there
+// is an h1 in main, and after HEADING_WAIT_MS without an h1 the focus goes to main. After the render, so a closing menu
+// returns its focus first.
 const HEADING_WAIT_MS = 2000;
 
-// Een zichtbare h1: tijdens het laden van een lazy route verbergt React Suspense het oude scherm met een inline
-// display: none en blijft zijn h1 in de DOM; focus() op een verborgen element doet niets.
+// A visible h1: while a lazy route loads, React Suspense hides the old screen with an inline
+// display: none and its h1 stays in the DOM; focus() on a hidden element does nothing.
 function isHiddenWithin(element: HTMLElement, main: HTMLElement): boolean {
   for (let node: HTMLElement | null = element; node !== null && node !== main; node = node.parentElement) {
     if (node.hidden || node.style.display === 'none') return true;
@@ -65,8 +67,8 @@ function focusVisibleHeading(main: HTMLElement): boolean {
   return heading !== undefined && document.activeElement === heading;
 }
 
-// Is de focus verloren (op body, of op een element dat net uit de DOM ging)? Dan mag de focus terug naar de h1; staat hij
-// ergens anders, dan heeft de gebruiker hem verplaatst en blijven we eraf.
+// Is the focus lost (on body, or on an element that just left the DOM)? Then the focus may go back to the h1; if it is
+// anywhere else, the user moved it and we leave it alone.
 function focusLost(): boolean {
   const active = document.activeElement;
   return active === null || active === document.body || !active.isConnected;
@@ -74,7 +76,7 @@ function focusLost(): boolean {
 
 function focusHeadingWhenPresent(main: HTMLElement): () => void {
   let focused = false;
-  // Tot HEADING_WAIT_MS: een lazy scherm kan zijn h1 nog vervangen (opnieuw renderen), dan verdwijnt de gefocuste node.
+  // Until HEADING_WAIT_MS: a lazy screen can still replace its h1 (render again), and then the focused node disappears.
   const attempt = () => {
     if (focused && !focusLost()) return;
     if (focusVisibleHeading(main)) focused = true;
@@ -97,10 +99,10 @@ function focusHeadingWhenPresent(main: HTMLElement): () => void {
   return stop;
 }
 
-// Bij de mount: de focus naar de h1, behalve bij de eerste weergave van het document. De beslissing valt bij de eerste
-// effect-run en staat daarna in een eigen ref; elke run (ook de extra run van StrictMode) voert die beslissing uit met een
-// eigen cleanup. Zo verplaatst de tweede run de focus bij het eerste scherm niet, en annuleert de cleanup van de eerste
-// run de focus bij een latere mount niet. Zonder provider: geen focus bij de mount.
+// On mount: the focus to the h1, except on the first display of the document. The decision is made in the first effect
+// run and is then kept in its own ref; every run (also the extra run of StrictMode) carries out that decision with its
+// own cleanup. So the second run does not move the focus on the first screen, and the cleanup of the first run does not
+// cancel the focus on a later mount. Without a provider: no focus on mount.
 function useFocusOnMount(mainRef: RefObject<HTMLElement | null>) {
   const session = useContext(ShellSessionContext);
   const decision = useRef<boolean | null>(null);
@@ -121,9 +123,9 @@ function useFocusOnRouteChange(mainRef: RefObject<HTMLElement | null>, routeKey:
   }, [mainRef, routeKey]);
 }
 
-// --- Afdrukken ---------------------------------------------------------------------------------------------------------
-// Afdrukken in lichte kleuren: bij beforeprint tijdelijk data-theme="light", bij afterprint (of unmount tijdens het afdrukken)
-// het vorige thema terug. Zonder setTheme: de bewaarde keuze in localStorage blijft (spec offline-en-print, OV-1).
+// --- Printing ----------------------------------------------------------------------------------------------------------
+// Printing in light colours: on beforeprint temporarily data-theme="light", on afterprint (or unmount while printing)
+// the previous theme back. Without setTheme: the stored choice in localStorage stays (spec offline-en-print, OV-1).
 function usePrintInLightTheme() {
   useEffect(() => {
     const root = document.documentElement;
@@ -149,26 +151,26 @@ function usePrintInLightTheme() {
   }, []);
 }
 
-// --- Het frame ---------------------------------------------------------------------------------------------------------
+// --- The frame ---------------------------------------------------------------------------------------------------------
 interface ShellFrameProps {
-  // De balk boven de inhoud (Topbar); verborgen bij afdrukken.
+  // The bar above the content (Topbar); hidden when printing.
   readonly header: ReactNode;
-  // Navigatie buiten de balk en de kolom, bijv. de menusheet voor smalle schermen; null zonder navigatie.
+  // Navigation outside the bar and the column, e.g. the menu sheet for narrow screens; null without navigation.
   readonly nav: ReactNode;
-  // Optionele kolom naast de inhoud, bijv. <aside> met de Sidebar; verborgen bij afdrukken.
+  // Optional column next to the content, e.g. <aside> with the Sidebar; hidden when printing.
   readonly aside?: ReactNode;
-  // Layout-klassen van de buitenste container (grid of flex); het frame voegt alleen print:block toe.
+  // Layout classes of the outer container (grid or flex); the frame only adds print:block.
   readonly className?: string;
-  // Verandert bij elke routewissel (bijv. het pad); de focus gaat dan naar de h1 van het nieuwe scherm (WCAG 2.4.3).
+  // Changes on every route change (e.g. the path); the focus then moves to the h1 of the new screen (WCAG 2.4.3).
   readonly routeKey?: string | undefined;
-  // Versie en build van de server voor de voet onder main (spec release-versie); zonder geen voet.
+  // Version and build of the server for the footer below main (spec release-versie); without it no footer.
   readonly buildInfo?: BuildInfo | undefined;
   readonly children: ReactNode;
 }
 
 export function ShellFrame({ header, nav, aside, className, routeKey, buildInfo, children }: ShellFrameProps) {
   const mainRef = useRef<HTMLElement>(null);
-  // Volgorde telt: eerst lezen of er al een scherm stond, daarna markeren dat dit frame er nu staat.
+  // Order matters: first read whether a screen was already shown, then mark that this frame is now shown.
   useFocusOnMount(mainRef);
   useMarkScreenShown();
   useFocusOnRouteChange(mainRef, routeKey);
@@ -177,8 +179,8 @@ export function ShellFrame({ header, nav, aside, className, routeKey, buildInfo,
   return (
     <InsideFrameContext.Provider value={true}>
       <div className={cn('min-h-dvh', className, 'print:block')}>
-        {/* Eerste Tab-stop (WCAG 2.4.1): langs navigatie en balk direct naar de inhoud. Alleen zichtbaar met focus. */}
-        {/* Zonder fragment in de URL of extra history-stap: de klik zet zelf de focus op main. */}
+        {/* First Tab stop (WCAG 2.4.1): past navigation and bar straight to the content. Visible only with focus. */}
+        {/* Without a fragment in the URL or an extra history step: the click itself moves the focus to main. */}
         <a
           href={`#${MAIN_ID}`}
           onClick={(event) => {
@@ -192,8 +194,8 @@ export function ShellFrame({ header, nav, aside, className, routeKey, buildInfo,
         {aside}
         <div className="flex min-w-0 flex-1 flex-col">
           {header}
-          {/* In de flow, niet fixed of sticky: de melding schuift de inhoud omlaag en dekt niets af. Leeg (online) neemt de
-              wrapper geen ruimte in. */}
+          {/* In the flow, not fixed or sticky: the notice pushes the content down and covers nothing. When empty
+              (online) the wrapper takes no space. */}
           <div className="px-shell-content pt-shell-content empty:hidden md:px-shell-content-wide print:hidden">
             <OfflineNotice />
           </div>
@@ -205,7 +207,7 @@ export function ShellFrame({ header, nav, aside, className, routeKey, buildInfo,
           >
             {children}
           </main>
-          {/* De voet (spec release-versie): klein en gedempt, "Versie x.y.z" en met een build " · build <7 tekens>". */}
+          {/* The footer (spec release-versie): small and muted, "Versie x.y.z", with a build " · build <7 tekens>". */}
           {buildInfo === undefined ? null : (
             <footer className="px-shell-content pb-shell-content text-xs text-muted-foreground md:px-shell-content-wide print:hidden">
               {uiTexts.buildInfo(buildInfo.version, buildInfo.build?.slice(0, 7))}
@@ -218,16 +220,16 @@ export function ShellFrame({ header, nav, aside, className, routeKey, buildInfo,
   );
 }
 
-// De props van elke schil op het frame (SidebarShell, TopbarShell, een eigen schil van de app).
+// The props of every shell on the frame (SidebarShell, TopbarShell, a custom shell of the app).
 export interface ShellProps {
   readonly nav: readonly NavItem<string>[];
   readonly userName: string;
   readonly menuItems: readonly MenuItem[];
-  // In de topbalk, vóór het profielmenu (bijv. <ThemeToggle />).
+  // In the top bar, before the profile menu (e.g. <ThemeToggle />).
   readonly topbarActions?: ReactNode;
-  // Verandert bij elke routewissel (bijv. het pad); de focus gaat dan naar de h1 van het nieuwe scherm (WCAG 2.4.3).
+  // Changes on every route change (e.g. the path); the focus then moves to the h1 of the new screen (WCAG 2.4.3).
   readonly routeKey?: string | undefined;
-  // Versie en build voor de voet; de schil geeft hem door aan ShellFrame (spec release-versie).
+  // Version and build for the footer; the shell passes it on to ShellFrame (spec release-versie).
   readonly buildInfo?: BuildInfo | undefined;
   readonly children: ReactNode;
 }

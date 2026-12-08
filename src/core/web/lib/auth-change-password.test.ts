@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { authErrorCode } from './auth.ts';
 
-// Spec eigen-account: fouten van /change-password → foutcodes uit het register.
+// Spec eigen-account: errors from /change-password → error codes from the registry.
 describe('authErrorCode bij wachtwoord wijzigen', () => {
   test.each([
     [{ status: 400, code: 'INVALID_PASSWORD' }, 'WRONG_PASSWORD'],

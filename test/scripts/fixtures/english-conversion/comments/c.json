@@ -1,0 +1,669 @@
+{
+  "part": "c",
+  "area": ["src/core/shared", "src/core/web"],
+  "base": "c527e1054823c484137c957326ab36695eef098a",
+  "files": [
+    "src/core/shared/assert.ts",
+    "src/core/shared/audit.test.ts",
+    "src/core/shared/audit.ts",
+    "src/core/shared/can-roles.test.ts",
+    "src/core/shared/can.ts",
+    "src/core/shared/compare-roles.test.ts",
+    "src/core/shared/contract-query.test.ts",
+    "src/core/shared/contract.ts",
+    "src/core/shared/cursor-budget.test.ts",
+    "src/core/shared/cursor.test.ts",
+    "src/core/shared/cursor.ts",
+    "src/core/shared/errors.ts",
+    "src/core/shared/file-limits.test.ts",
+    "src/core/shared/ids.ts",
+    "src/core/shared/limits.ts",
+    "src/core/shared/list-search-cursor-keys-grens.test.ts",
+    "src/core/shared/list-search-cursor-keys.test.ts",
+    "src/core/shared/list-search-page-size.test.ts",
+    "src/core/shared/list-search.test.ts",
+    "src/core/shared/list-search.ts",
+    "src/core/shared/money.ts",
+    "src/core/shared/request-id.ts",
+    "src/core/shared/roles.test.ts",
+    "src/core/shared/roles.ts",
+    "src/core/shared/template-version.ts",
+    "src/core/shared/unsafe-cast.ts",
+    "src/core/web/copy/errors.ts",
+    "src/core/web/copy/ui.ts",
+    "src/core/web/lib/api-client-build-info.test.ts",
+    "src/core/web/lib/api-client-upload.test.ts",
+    "src/core/web/lib/api-client.ts",
+    "src/core/web/lib/auth-backup-codes.test.ts",
+    "src/core/web/lib/auth-change-password.test.ts",
+    "src/core/web/lib/auth-reset-password.test.ts",
+    "src/core/web/lib/auth.test.ts",
+    "src/core/web/lib/auth.ts",
+    "src/core/web/lib/document-title.test.ts",
+    "src/core/web/lib/document-title.ts",
+    "src/core/web/lib/env.ts",
+    "src/core/web/lib/format-bytes.test.ts",
+    "src/core/web/lib/format-relative.test.ts",
+    "src/core/web/lib/format.test.ts",
+    "src/core/web/lib/format.ts",
+    "src/core/web/lib/guard.test.ts",
+    "src/core/web/lib/guard.ts",
+    "src/core/web/lib/list-search.test.tsx",
+    "src/core/web/lib/list-search.ts",
+    "src/core/web/lib/query.ts",
+    "src/core/web/lib/theme-app.test.ts",
+    "src/core/web/lib/theme-register.ts",
+    "src/core/web/lib/theme.ts",
+    "src/core/web/lib/zod-config.ts",
+    "src/core/web/styles/components.css",
+    "src/core/web/styles/index.css",
+    "src/core/web/styles/primitives.css",
+    "src/core/web/styles/semantic.css",
+    "src/core/web/ui/app-shell-print.test.tsx",
+    "src/core/web/ui/app-shell.test.tsx",
+    "src/core/web/ui/app-shell.tsx",
+    "src/core/web/ui/async-view-meer-laden.test.tsx",
+    "src/core/web/ui/async-view-next-page.test.tsx",
+    "src/core/web/ui/async-view.tsx",
+    "src/core/web/ui/avatar.tsx",
+    "src/core/web/ui/breadcrumbs.test.tsx",
+    "src/core/web/ui/button-recipe.ts",
+    "src/core/web/ui/button.test.tsx",
+    "src/core/web/ui/button.tsx",
+    "src/core/web/ui/centered-card.tsx",
+    "src/core/web/ui/cn-tokens.test.ts",
+    "src/core/web/ui/cn.ts",
+    "src/core/web/ui/combobox-initial-focus.test.tsx",
+    "src/core/web/ui/combobox.tsx",
+    "src/core/web/ui/compound-input-controls.test.tsx",
+    "src/core/web/ui/confirm-dialog-error.test.tsx",
+    "src/core/web/ui/confirm-dialog.test.tsx",
+    "src/core/web/ui/confirm-dialog.tsx",
+    "src/core/web/ui/csv-security.test.ts",
+    "src/core/web/ui/csv.ts",
+    "src/core/web/ui/data-table.tsx",
+    "src/core/web/ui/date-input.tsx",
+    "src/core/web/ui/dialog-focus.test.tsx",
+    "src/core/web/ui/dialog.test.tsx",
+    "src/core/web/ui/dialog.tsx",
+    "src/core/web/ui/download-json-button.test.tsx",
+    "src/core/web/ui/download-json-button.tsx",
+    "src/core/web/ui/download.ts",
+    "src/core/web/ui/dropdown-menu.tsx",
+    "src/core/web/ui/editable-section.tsx",
+    "src/core/web/ui/error-reference.test.tsx",
+    "src/core/web/ui/error-reference.tsx",
+    "src/core/web/ui/error-texts.test.tsx",
+    "src/core/web/ui/error-texts.tsx",
+    "src/core/web/ui/export-csv-button.test.tsx",
+    "src/core/web/ui/field.tsx",
+    "src/core/web/ui/form-error-code.test.tsx",
+    "src/core/web/ui/form-error-summary.tsx",
+    "src/core/web/ui/form-patterns.test.tsx",
+    "src/core/web/ui/form-reference.test.tsx",
+    "src/core/web/ui/form.tsx",
+    "src/core/web/ui/gallery.test.tsx",
+    "src/core/web/ui/gallery.tsx",
+    "src/core/web/ui/heading.test.tsx",
+    "src/core/web/ui/heading.tsx",
+    "src/core/web/ui/image.tsx",
+    "src/core/web/ui/inline.tsx",
+    "src/core/web/ui/input.tsx",
+    "src/core/web/ui/inside-frame.test.tsx",
+    "src/core/web/ui/internal-link.ts",
+    "src/core/web/ui/list-toolbar-callback.test.tsx",
+    "src/core/web/ui/list-toolbar.test.tsx",
+    "src/core/web/ui/list-toolbar.tsx",
+    "src/core/web/ui/nav-link-native.test.tsx",
+    "src/core/web/ui/nav-link.tsx",
+    "src/core/web/ui/notice.test.tsx",
+    "src/core/web/ui/notice.tsx",
+    "src/core/web/ui/offline-notice-sync.test.tsx",
+    "src/core/web/ui/offline-notice.test.tsx",
+    "src/core/web/ui/offline-notice.tsx",
+    "src/core/web/ui/page-header.tsx",
+    "src/core/web/ui/page-title.tsx",
+    "src/core/web/ui/qr-code.tsx",
+    "src/core/web/ui/radio-group.tsx",
+    "src/core/web/ui/relative-time.tsx",
+    "src/core/web/ui/route-error-reference.test.tsx",
+    "src/core/web/ui/route-error.test.tsx",
+    "src/core/web/ui/route-error.tsx",
+    "src/core/web/ui/select.tsx",
+    "src/core/web/ui/shell-build-info.test.tsx",
+    "src/core/web/ui/shell-contract.test.tsx",
+    "src/core/web/ui/shell-frame.tsx",
+    "src/core/web/ui/shell-menu.tsx",
+    "src/core/web/ui/sidebar-shell.tsx",
+    "src/core/web/ui/sidebar.tsx",
+    "src/core/web/ui/stack.tsx",
+    "src/core/web/ui/stat-tile.tsx",
+    "src/core/web/ui/status-badge.test.tsx",
+    "src/core/web/ui/table.tsx",
+    "src/core/web/ui/testing.tsx",
+    "src/core/web/ui/text-link.test.tsx",
+    "src/core/web/ui/text-link.tsx",
+    "src/core/web/ui/text.tsx",
+    "src/core/web/ui/theme-scope.test.tsx",
+    "src/core/web/ui/theme-scope.tsx",
+    "src/core/web/ui/theme-toggle.test.tsx",
+    "src/core/web/ui/theme-toggle.tsx",
+    "src/core/web/ui/toast-effect-timers.test.tsx",
+    "src/core/web/ui/toast.test.tsx",
+    "src/core/web/ui/toast.tsx",
+    "src/core/web/ui/topbar-shell.tsx",
+    "src/core/web/ui/topbar.test.tsx",
+    "src/core/web/ui/topbar.tsx",
+    "src/core/web/ui/ui-texts-defaults.test.tsx",
+    "src/core/web/ui/unsaved-changes-guard.test.tsx",
+    "src/core/web/ui/wizard-busy.test.tsx",
+    "src/core/web/ui/wizard.tsx"
+  ],
+  "acIds": {
+    "src/core/shared/audit.test.ts": [
+      {
+        "ns": "audit",
+        "ac": 28
+      }
+    ],
+    "src/core/shared/can-roles.test.ts": [
+      {
+        "ns": "rollenregister",
+        "ac": 12
+      },
+      {
+        "ns": "rollenregister",
+        "ac": 16
+      },
+      {
+        "ns": "rollenregister",
+        "ac": 2
+      },
+      {
+        "ns": "rollenregister",
+        "ac": 3
+      },
+      {
+        "ns": "rollenregister",
+        "ac": 6
+      }
+    ],
+    "src/core/shared/compare-roles.test.ts": [
+      {
+        "ns": "rollenregister",
+        "ac": 13
+      }
+    ],
+    "src/core/shared/contract-query.test.ts": [
+      {
+        "ns": "route-valkuilen",
+        "ac": 6
+      },
+      {
+        "ns": "route-valkuilen",
+        "ac": 7
+      }
+    ],
+    "src/core/shared/cursor-budget.test.ts": [
+      {
+        "ns": "lijstpagina",
+        "ac": 10
+      },
+      {
+        "ns": "lijstpagina",
+        "ac": 11
+      },
+      {
+        "ns": "lijstpagina",
+        "ac": 12
+      }
+    ],
+    "src/core/shared/cursor.test.ts": [
+      {
+        "ns": "lijstpagina",
+        "ac": 7
+      }
+    ],
+    "src/core/shared/file-limits.test.ts": [
+      {
+        "ns": "files",
+        "ac": 6
+      }
+    ],
+    "src/core/shared/list-search-cursor-keys-grens.test.ts": [
+      {
+        "ns": "lijstpagina",
+        "ac": 13
+      }
+    ],
+    "src/core/shared/list-search-cursor-keys.test.ts": [
+      {
+        "ns": "lijstpagina",
+        "ac": 13
+      },
+      {
+        "ns": "lijstpagina",
+        "ac": 14
+      },
+      {
+        "ns": "lijstpagina",
+        "ac": 15
+      }
+    ],
+    "src/core/shared/list-search-page-size.test.ts": [
+      {
+        "ns": "suitecontract",
+        "ac": 1
+      },
+      {
+        "ns": "suitecontract",
+        "ac": 2
+      }
+    ],
+    "src/core/shared/list-search.ts": [
+      {
+        "ns": "lijstpagina",
+        "ac": 13
+      }
+    ],
+    "src/core/shared/roles.test.ts": [
+      {
+        "ns": "rollenregister",
+        "ac": 14
+      },
+      {
+        "ns": "rollenregister",
+        "ac": 6
+      }
+    ],
+    "src/core/web/lib/api-client-build-info.test.ts": [
+      {
+        "ns": "release-versie",
+        "ac": 12
+      }
+    ],
+    "src/core/web/lib/auth-backup-codes.test.ts": [
+      {
+        "ns": "accounts",
+        "ac": 17
+      },
+      {
+        "ns": "accounts",
+        "ac": 18
+      },
+      {
+        "ns": "accounts",
+        "ac": 21
+      }
+    ],
+    "src/core/web/lib/auth-reset-password.test.ts": [
+      {
+        "ns": "accounts",
+        "ac": 16
+      }
+    ],
+    "src/core/web/lib/format-relative.test.ts": [
+      {
+        "ns": "relatieve-tijd",
+        "ac": 1
+      },
+      {
+        "ns": "relatieve-tijd",
+        "ac": 2
+      },
+      {
+        "ns": "relatieve-tijd",
+        "ac": 3
+      },
+      {
+        "ns": "relatieve-tijd",
+        "ac": 4
+      },
+      {
+        "ns": "relatieve-tijd",
+        "ac": 5
+      },
+      {
+        "ns": "relatieve-tijd",
+        "ac": 6
+      }
+    ],
+    "src/core/web/lib/theme-app.test.ts": [
+      {
+        "ns": "app-thema",
+        "ac": 13
+      },
+      {
+        "ns": "app-thema",
+        "ac": 15
+      },
+      {
+        "ns": "app-thema",
+        "ac": 17
+      }
+    ],
+    "src/core/web/ui/app-shell-print.test.tsx": [
+      {
+        "ns": "offline-en-print",
+        "ac": 10
+      },
+      {
+        "ns": "offline-en-print",
+        "ac": 11
+      },
+      {
+        "ns": "offline-en-print",
+        "ac": 12
+      },
+      {
+        "ns": "offline-en-print",
+        "ac": 13
+      }
+    ],
+    "src/core/web/ui/app-shell.test.tsx": [
+      {
+        "ns": "schillen",
+        "ac": 1
+      }
+    ],
+    "src/core/web/ui/async-view-meer-laden.test.tsx": [
+      {
+        "ns": "resource-generator",
+        "ac": 6
+      }
+    ],
+    "src/core/web/ui/async-view-next-page.test.tsx": [
+      {
+        "ns": "web-kit-correctheid",
+        "ac": 6
+      }
+    ],
+    "src/core/web/ui/async-view.tsx": [
+      {
+        "ns": "resource-generator",
+        "ac": 6
+      }
+    ],
+    "src/core/web/ui/combobox-initial-focus.test.tsx": [
+      {
+        "ns": "ui-collections",
+        "ac": 2
+      },
+      {
+        "ns": "ui-collections",
+        "ac": 3
+      },
+      {
+        "ns": "ui-collections",
+        "ac": 4
+      }
+    ],
+    "src/core/web/ui/compound-input-controls.test.tsx": [
+      {
+        "ns": "datumkiezer-fallback",
+        "ac": 3
+      }
+    ],
+    "src/core/web/ui/confirm-dialog-error.test.tsx": [
+      {
+        "ns": "web-kit-correctheid",
+        "ac": 3
+      },
+      {
+        "ns": "web-kit-correctheid",
+        "ac": 4
+      },
+      {
+        "ns": "web-kit-correctheid",
+        "ac": 5
+      }
+    ],
+    "src/core/web/ui/csv-security.test.ts": [
+      {
+        "ns": "csv-export",
+        "ac": 2
+      },
+      {
+        "ns": "csv-export",
+        "ac": 3
+      },
+      {
+        "ns": "csv-export",
+        "ac": 4
+      },
+      {
+        "ns": "csv-export",
+        "ac": 5
+      }
+    ],
+    "src/core/web/ui/download-json-button.test.tsx": [
+      {
+        "ns": "privacy",
+        "ac": 10
+      }
+    ],
+    "src/core/web/ui/error-reference.test.tsx": [
+      {
+        "ns": "foutreferentie",
+        "ac": 15
+      },
+      {
+        "ns": "foutreferentie",
+        "ac": 9
+      }
+    ],
+    "src/core/web/ui/error-texts.test.tsx": [
+      {
+        "ns": "uitgaande-client",
+        "ac": 16
+      }
+    ],
+    "src/core/web/ui/export-csv-button.test.tsx": [
+      {
+        "ns": "csv-export",
+        "ac": 10
+      },
+      {
+        "ns": "csv-export",
+        "ac": 6
+      },
+      {
+        "ns": "csv-export",
+        "ac": 7
+      },
+      {
+        "ns": "csv-export",
+        "ac": 9
+      }
+    ],
+    "src/core/web/ui/form-reference.test.tsx": [
+      {
+        "ns": "foutreferentie",
+        "ac": 12
+      },
+      {
+        "ns": "foutreferentie",
+        "ac": 13
+      },
+      {
+        "ns": "foutreferentie",
+        "ac": 14
+      }
+    ],
+    "src/core/web/ui/gallery.test.tsx": [
+      {
+        "ns": "ui-data-display",
+        "ac": 5
+      },
+      {
+        "ns": "ui-data-display",
+        "ac": 8
+      }
+    ],
+    "src/core/web/ui/heading.test.tsx": [
+      {
+        "ns": "typografie-en-layout",
+        "ac": 4
+      }
+    ],
+    "src/core/web/ui/inside-frame.test.tsx": [
+      {
+        "ns": "web-kit-correctheid",
+        "ac": 2
+      }
+    ],
+    "src/core/web/ui/internal-link.ts": [
+      {
+        "ns": "text-link",
+        "ac": 2
+      }
+    ],
+    "src/core/web/ui/nav-link.tsx": [
+      {
+        "ns": "schillen",
+        "ac": 18
+      }
+    ],
+    "src/core/web/ui/notice.test.tsx": [
+      {
+        "ns": "semantische-tokens",
+        "ac": 12
+      }
+    ],
+    "src/core/web/ui/offline-notice.test.tsx": [
+      {
+        "ns": "offline-en-print",
+        "ac": 1
+      },
+      {
+        "ns": "offline-en-print",
+        "ac": 2
+      },
+      {
+        "ns": "offline-en-print",
+        "ac": 3
+      },
+      {
+        "ns": "offline-en-print",
+        "ac": 4
+      },
+      {
+        "ns": "offline-en-print",
+        "ac": 5
+      },
+      {
+        "ns": "offline-en-print",
+        "ac": 6
+      },
+      {
+        "ns": "offline-en-print",
+        "ac": 7
+      },
+      {
+        "ns": "offline-en-print",
+        "ac": 8
+      },
+      {
+        "ns": "offline-en-print",
+        "ac": 9
+      }
+    ],
+    "src/core/web/ui/route-error-reference.test.tsx": [
+      {
+        "ns": "foutreferentie",
+        "ac": 7
+      },
+      {
+        "ns": "foutreferentie",
+        "ac": 8
+      }
+    ],
+    "src/core/web/ui/shell-build-info.test.tsx": [
+      {
+        "ns": "release-versie",
+        "ac": 11
+      }
+    ],
+    "src/core/web/ui/shell-contract.test.tsx": [
+      {
+        "ns": "release-versie",
+        "ac": 11
+      },
+      {
+        "ns": "schillen",
+        "ac": 10
+      },
+      {
+        "ns": "schillen",
+        "ac": 16
+      },
+      {
+        "ns": "schillen",
+        "ac": 5
+      }
+    ],
+    "src/core/web/ui/status-badge.test.tsx": [
+      {
+        "ns": "semantische-tokens",
+        "ac": 11
+      }
+    ],
+    "src/core/web/ui/text-link.test.tsx": [
+      {
+        "ns": "text-link",
+        "ac": 1
+      },
+      {
+        "ns": "text-link",
+        "ac": 2
+      },
+      {
+        "ns": "text-link",
+        "ac": 3
+      }
+    ],
+    "src/core/web/ui/text-link.tsx": [
+      {
+        "ns": "text-link",
+        "ac": 3
+      }
+    ],
+    "src/core/web/ui/theme-scope.test.tsx": [
+      {
+        "ns": "app-thema",
+        "ac": 14
+      }
+    ],
+    "src/core/web/ui/toast.test.tsx": [
+      {
+        "ns": "schillen",
+        "ac": 15
+      }
+    ],
+    "src/core/web/ui/topbar.tsx": [
+      {
+        "ns": "ui-weergave-basis",
+        "ac": 5
+      }
+    ],
+    "src/core/web/ui/ui-texts-defaults.test.tsx": [
+      {
+        "ns": "web-kit-correctheid",
+        "ac": 9
+      }
+    ],
+    "src/core/web/ui/wizard-busy.test.tsx": [
+      {
+        "ns": "stappenformulier",
+        "ac": 6
+      }
+    ]
+  },
+  "kept": [
+    {
+      "file": "src/core/web/lib/guard.ts",
+      "text": " route's ErrorBoundary shows (\"Je hebt geen toegang tot deze pagina.\").",
+      "class": "ui-text"
+    }
+  ]
+}

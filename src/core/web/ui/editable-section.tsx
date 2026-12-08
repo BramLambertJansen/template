@@ -22,7 +22,7 @@ export function EditableSection({ title, editing, editLabel, onEdit, summary, ch
       heading.current?.focus();
       return;
     }
-    // Sluit een bevestigingsdialoog in dezelfde render, dan zet die de focus nog terug (naar body). Daarom na die effects.
+    // A confirm dialog closing in the same render still moves the focus back (to body). Hence after those effects.
     const timer = setTimeout(() => {
       const active = document.activeElement;
       const ownFocus = active === heading.current || active === edit.current;

@@ -44,7 +44,8 @@ interface NativeCase {
   readonly click: MouseEventInit;
 }
 
-// Synchroon: rendert de link in een routercontext en meldt of de router de klik overnam (standaardactie voorkomen).
+// Synchronous: renders the link in a router context and reports whether the router took over the click (default
+// action prevented).
 function routerTakesClick({ target, download, click }: NativeCase): boolean {
   const router = createRouter({
     routeTree: createRootRoute(),
@@ -64,7 +65,7 @@ function routerTakesClick({ target, download, click }: NativeCase): boolean {
   }
 }
 
-// Na React observeren en daarna de browseractie tegenhouden: jsdom hoeft geen tabblad of download te openen.
+// Observe after React and then block the browser action: jsdom does not need to open a tab or download.
 function intercepted(link: HTMLElement, options: MouseEventInit = {}): boolean | undefined {
   let prevented: boolean | undefined;
   const observe = (event: MouseEvent) => {
@@ -95,8 +96,8 @@ describe('TextLink', () => {
     });
   });
 
-  // Negatieve tabel in de vorm van expectNegativeTable (leerpunt #401): eerst bewijzen dat de basis waar is, dan per rij
-  // precies één voorwaarde wijzigen. test/support/negative-table.ts gebruikt node:util en past niet in de web-tsconfig.
+  // Negative table in the shape of expectNegativeTable (lesson #401): first prove that the base holds, then change
+  // exactly one condition per row. test/support/negative-table.ts uses node:util and does not fit in the web tsconfig.
   test('text-link/AC-2: een gewijzigde klik, eigen target of download blijft native', () => {
     const base: NativeCase = { target: '', download: false, click: {} };
     expect(routerTakesClick(base)).toBe(true);

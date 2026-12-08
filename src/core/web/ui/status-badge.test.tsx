@@ -5,8 +5,8 @@ import { StatusBadge, type StatusBadgeProps } from './status-badge.tsx';
 
 afterEach(cleanup);
 
-// semantische-tokens/AC-11: de statustonen van StatusBadge op de nieuwe tokens. De tonen bestaan pas na de bouw (3b);
-// tot dan zou het type ze weigeren, vandaar unsafeCast.
+// semantische-tokens/AC-11: the status tones of StatusBadge on the new tokens. The tones exist only after the build
+// (3b); until then the type would refuse them, hence unsafeCast.
 const tone = (value: string) =>
   unsafeCast<StatusBadgeProps['tone']>(value, 'tonen success/warning bestaan pas na de bouw van 3b');
 

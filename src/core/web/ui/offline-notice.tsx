@@ -3,12 +3,12 @@ import { uiTexts } from '../copy/ui.ts';
 import { cn } from './cn.ts';
 import { noticeVariants } from './notice.tsx';
 
-// Hoe lang "Weer online." blijft staan; gelijk aan een succes-toast (SUCCESS_MS in toast.tsx).
+// How long "Weer online." stays visible; the same as a success toast (SUCCESS_MS in toast.tsx).
 const BACK_ONLINE_MS = 5000;
 
 type Connection = 'online' | 'offline' | 'restored';
 
-// Alleen navigator.onLine en de events online/offline van window: geen ping, geen globale store (spec offline-en-print).
+// Only navigator.onLine and the online/offline events of window: no ping, no global store (spec offline-en-print).
 function useConnection(): Connection {
   const [connection, setConnection] = useState<Connection>(() => (navigator.onLine ? 'online' : 'offline'));
 
@@ -21,7 +21,7 @@ function useConnection(): Connection {
     };
     window.addEventListener('offline', handleOffline);
     window.addEventListener('online', handleOnline);
-    // Een wisseling tussen de eerste render en het koppelen hierboven gaf geen event: lees de staat één keer opnieuw.
+    // A change between the first render and the subscription above fired no event: read the state once more.
     if (navigator.onLine) handleOnline();
     else handleOffline();
     return () => {
@@ -30,7 +30,7 @@ function useConnection(): Connection {
     };
   }, []);
 
-  // De timer hoort bij de herstelstaat: een nieuwe offline-staat of unmount ruimt hem op.
+  // The timer belongs to the restored state: a new offline state or unmount clears it.
   useEffect(() => {
     if (connection !== 'restored') return;
     const timer = setTimeout(() => {
@@ -44,9 +44,9 @@ function useConnection(): Connection {
   return connection;
 }
 
-// Niet-blokkerende melding dat het netwerk weg is en, kort, dat het terug is. Beleefd voorgelezen via role="status", geen
-// Tab-stop, verplaatst de focus niet; verdwijnt bij afdrukken. Elke schil rendert hem al (ShellFrame); plaats hem zelf alleen op een
-// scherm zonder schil (docs/offline-en-print.md).
+// Non-blocking notice that the network is gone and, briefly, that it is back. Announced politely via role="status", no
+// Tab stop, does not move the focus; hidden when printing. Every shell already renders it (ShellFrame); place it
+// yourself only on a screen without a shell (docs/offline-en-print.md).
 export function OfflineNotice() {
   const connection = useConnection();
   if (connection === 'online') return null;
