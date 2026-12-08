@@ -7,7 +7,7 @@ import ts from 'typescript';
 import { afterAll, describe, expect, test } from 'vitest';
 import { pasToe, plan } from '../../scripts/kit/new-resource.mjs';
 
-// suitecontract/AC-4 (docs/template/specs/suite-volgt-contract.md, design 2): next to the declaration for
+// suitecontract/AC-4 (docs/template/specs/suite-volgt-contract.md, Ontwerp 2): next to the declaration for
 // test/security/resources.ts, pnpm new:resource also prints the lines that add <naam>:read and <naam>:write with the
 // roles from --rollen to PERMISSIE_ORACLE (test/security/fixtures.ts). Without those lines security/AC-4 ("the oracle
 // has exactly the keys of permissions.names") is red. The script does not write fixtures.ts; without fixtures.ts in the

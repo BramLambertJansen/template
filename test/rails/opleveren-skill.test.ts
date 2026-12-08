@@ -221,7 +221,7 @@ describe('leerlus-bewijs/AC-8 MCP in de cloud en de sectie Leerpunt', () => {
   test('leerlus-bewijs/AC-8: het PR-sjabloon heeft de sectie ## Leerpunt met de regelvorm', () => {
     const sjabloon = readFileSync('.github/pull_request_template.md', 'utf8');
     expect(sjabloon).toMatch(/^## Leerpunt$/m);
-    // CHANGED (spec gedragsbaseline AC-7, ADR 0107): Skill, Path rule and AGENTS.md prove with a baseline.
+    // CHANGED (spec gedragsbaseline AC-7, ADR 0107): Skill, Padregel and AGENTS.md prove with a baseline.
     expect(sjabloon).toContain('- #<nr>: trede <Type|Check|Gouden pad of generator>; bewijs <testpad>');
   });
 });

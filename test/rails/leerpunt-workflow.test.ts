@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
 
-// The two CI workflows of the learning loop with evidence (ADR 0078, spec leerlus-bewijs AC-3 and AC-7): minimal
+// The two workflows of the learning loop with evidence (ADR 0078, spec leerlus-bewijs AC-3 and AC-7): minimal
 // permissions, no token near the PR code, nothing that closes, reopens or edits issues, and no event text in a shell
 // line.
 const CHECK = readFileSync('.github/workflows/leerpunt.yml', 'utf8');
