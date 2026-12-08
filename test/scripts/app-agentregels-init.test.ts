@@ -15,7 +15,7 @@ const MODULES = [
   'scripts/kit/app-init.mjs',
   'scripts/kit/codeowners.mjs',
   'rails/hooks/lib/padtabel.mjs',
-  // CHANGED (english-conversion-expand/AC-26): app-init imports rails/hooks/lib/bilingual.mjs (part J); it goes along in the copy.
+  // CHANGED (english-conversion-expand/AC-26): app-init imports rails/hooks/lib/bilingual.mjs (deel J); it goes along in the copy.
   'rails/hooks/lib/bilingual.mjs',
   'src/core/shared/template-version.ts',
 ];

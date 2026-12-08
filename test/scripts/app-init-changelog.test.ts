@@ -28,7 +28,7 @@ const FILES: Readonly<Record<string, string>> = {
   '.claude/gates.json': '{\n  "template": { "repository": "BramLambertJansen/template" }\n}\n',
 };
 // The modules the script needs as a CLI, without the version file.
-// CHANGED (english-conversion-expand/AC-26): app-init imports rails/hooks/lib/bilingual.mjs (part J); it goes along in the copy.
+// CHANGED (english-conversion-expand/AC-26): app-init imports rails/hooks/lib/bilingual.mjs (deel J); it goes along in the copy.
 const MODULES = [
   'scripts/kit/app-init.mjs',
   'scripts/kit/codeowners.mjs',

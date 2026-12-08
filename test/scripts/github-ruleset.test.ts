@@ -19,7 +19,8 @@ const WORKFLOWS = path.join(ROOT, '.github/workflows');
 // CHANGED (spec toolchain-bewaking): toolchain runs weekly on main, not on a PR: never mandatory.
 const NIET_VERPLICHT = ['diff-guard', 'agent-merge', 'leerpunt-check', 'dependency-achterstand', 'toolchain'];
 // The matrix shards of a mandatory check with a summarising job are deliberately not a mandatory check; the summarising
-// job is. CHANGED (ADR 0076, ci-in-delen/AC-8): no longer only gate:slow, also gate:fast and check:new-resource.
+// job is. CHANGED (ADR 0076, ci-in-delen/AC-8): no longer only gate:slow, also gate:fast and check:new-resource
+// (AC text holds).
 // Exactly these names: another new matrix name stays literal and makes the test fail.
 const DEELNAMEN = [
   'gate:fast (${{ matrix.deel }})',
