@@ -18,29 +18,29 @@ import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { toolchainProbleemIn } from '../../scripts/kit/toolchain.mjs';
 
-// Spec cloud-toolchain-zelfherstel (ADR 0112): de SessionStart-hook `werkstraat toolchain-herstel`.
+// Spec cloud-toolchain-zelfherstel (ADR 0112): the SessionStart hook `werkstraat toolchain-herstel`.
 //
-// Verwachte signaturen (de module bestaat nog niet; de developer bouwt ze exact zo):
+// Expected signatures (the module does not exist yet; the developer builds them exactly like this):
 //   rails/hooks/lib/toolchain-herstel.mjs
-//     export const INVOER: readonly string[]       pathspecs, elk met `:(glob)` vanaf de root (ontwerp punt 5)
-//     export const DEADLINE_MS: number             540_000 (< 600 s van de settings-entry)
-//     export const KILL_GRACE_MS: number           5_000 (tussen SIGTERM en SIGKILL)
+//     export const INVOER: readonly string[]       pathspecs, each with `:(glob)` from the root (design point 5)
+//     export const DEADLINE_MS: number             540_000 (< 600 s of the settings entry)
+//     export const KILL_GRACE_MS: number           5_000 (between SIGTERM and SIGKILL)
 //     export async function toolchainHerstel(payload: unknown, deps: HerstelDeps): Promise<{ stdout?: string; exit?: number }>
 //   HerstelDeps = {
-//     root: string;                                projectroot (git-root); cwd van `bash scripts/cloud-setup.sh`
-//     env: Record<string, string | undefined>;     omgeving van de hook: CLAUDE_CODE_REMOTE, HOME, PATH, RAILS_ANKER (anker-SHA)
-//     deadlineMs?: number;                         standaard DEADLINE_MS
-//     killGraceMs?: number;                        standaard KILL_GRACE_MS
-//     pnpmTimeoutMs?: number;                      standaard 20_000 (PNPM_TIMEOUT_MS)
+//     root: string;                                project root (git root); cwd of `bash scripts/cloud-setup.sh`
+//     env: Record<string, string | undefined>;     environment of the hook: CLAUDE_CODE_REMOTE, HOME, PATH, RAILS_ANKER (anchor SHA)
+//     deadlineMs?: number;                         default DEADLINE_MS
+//     killGraceMs?: number;                        default KILL_GRACE_MS
+//     pnpmTimeoutMs?: number;                      default 20_000 (PNPM_TIMEOUT_MS)
 //   }
-//   - payload.source moet 'startup' zijn en env.CLAUDE_CODE_REMOTE 'true', anders geen proces, geen uitvoer, exit 0.
-//   - leest `process.version` (op het moment van de aanroep, niet bij het laden van de module) voor de Node-controle.
-//   - start commando's via PATH van `deps.env` (pnpm, git, bash); pnpm met cwd = deps.env.HOME.
-//   - stdout is één regel (eindigend op \n) of afwezig/leeg; exit is altijd 0.
-//   - logbestand: `<env.HOME>/.cache/werkstraat/toolchain-herstel.log` (stdout+stderr van het script).
-//   rails/hooks/werkstraat.mjs: subcommando `toolchain-herstel` (draait toolchainHerstel met deps.root = projectroot,
-//   deps.env = process.env); bij een onverwachte fout schrijft het `✗ toolchain-herstel faalde: <melding> (meld dit; de sessie start gewoon)`
-//   op stdout en eindigt met exit 0.
+//   - payload.source must be 'startup' and env.CLAUDE_CODE_REMOTE 'true', otherwise no process, no output, exit 0.
+//   - reads `process.version` (at the moment of the call, not when the module loads) for the Node check.
+//   - starts commands via the PATH of `deps.env` (pnpm, git, bash); pnpm with cwd = deps.env.HOME.
+//   - stdout is one line (ending in \n) or absent/empty; exit is always 0.
+//   - log file: `<env.HOME>/.cache/werkstraat/toolchain-herstel.log` (stdout+stderr of the script).
+//   rails/hooks/werkstraat.mjs: subcommand `toolchain-herstel` (runs toolchainHerstel with deps.root = project root,
+//   deps.env = process.env); on an unexpected error it writes `✗ toolchain-herstel faalde: <melding> (meld dit; de sessie start gewoon)`
+//   to stdout and ends with exit 0.
 const REPO = path.join(import.meta.dirname, '../..');
 const LEEG_RESULTAAT = { stdout: undefined, exit: 0 };
 
@@ -77,7 +77,7 @@ function isModule(mod: unknown): mod is HerstelModule {
   );
 }
 
-// Dynamisch en via een variabele: de module bestaat nog niet, en een statische import zou de typecheck breken.
+// Dynamic and via a variable: the module does not exist yet, and a static import would break the typecheck.
 const MODULE_PAD = pathToFileURL(path.join(REPO, 'rails/hooks/lib/toolchain-herstel.mjs')).href;
 async function laad(): Promise<HerstelModule> {
   const mod: unknown = await import(/* @vite-ignore */ MODULE_PAD);
@@ -145,7 +145,7 @@ interface Werkmap {
   logbestand: string;
 }
 
-/** Een logstub: schrijft `naam<TAB>arg…<TAB>@cwd` naar STUB_LOG en voert dan `uitvoer` uit. */
+/** A log stub: writes `naam<TAB>arg…<TAB>@cwd` to STUB_LOG and then runs `uitvoer`. */
 function logStub(dir: string, naam: string, uitvoer: string): void {
   const bestand = path.join(dir, naam);
   const lijn = `printf '%s' ${naam}; for a in "$@"; do printf '\\t%s' "$a"; done; printf '\\t@%s\\n' "$PWD" >> "$STUB_LOG"`;
@@ -154,8 +154,8 @@ function logStub(dir: string, naam: string, uitvoer: string): void {
 }
 
 /**
- * Een tijdelijke git-repo met de invoer van de installatie, ingecheckt; het anker is die commit. De pins staan in de
- * commit; het afwijken van de geïnstalleerde versie komt van `process.version` en de pnpm-stub.
+ * A temporary git repo with the install inputs checked in; the anchor is that commit. The pins are in the commit; the
+ * deviation of the installed version comes from `process.version` and the pnpm stub.
  */
 function maakWerkmap(o: Opties = {}): Werkmap {
   const root = tmp('th-root-');
@@ -205,7 +205,7 @@ function maakWerkmap(o: Opties = {}): Werkmap {
   return { root, home, log, anker, env, logbestand: path.join(home, '.cache/werkstraat/toolchain-herstel.log') };
 }
 
-/** De aanroepen die de stubs vastlegden: `{ naam, args, cwd }`. */
+/** The calls the stubs recorded: `{ naam, args, cwd }`. */
 function aanroepen(w: Werkmap): { naam: string; args: string[]; cwd: string }[] {
   return readFileSync(w.log, 'utf8')
     .split('\n')
@@ -220,7 +220,7 @@ const scriptGestart = (w: Werkmap) => aanroepen(w).some((a) => a.naam === 'bash'
 
 const regels = (stdout: string | undefined) => (stdout ?? '').split('\n').filter((r) => r !== '');
 
-/** Draait de hook met `process.version` ingespoten als `node`. */
+/** Runs the hook with `process.version` injected as `node`. */
 async function draai(
   w: Werkmap,
   { node = 'v26.11.1', payload, extra = {} }: { node?: string; payload?: unknown; extra?: Partial<HerstelDeps> } = {},
@@ -305,7 +305,7 @@ describe('cloud-toolchain-zelfherstel/AC-3 detectie gelijk aan toolchainProbleem
     ),
   );
 
-  /** `toolchainProbleemIn` is null? Met dezelfde ingespoten Node-versie en dezelfde pnpm-stub als de hook. */
+  /** `toolchainProbleemIn` is null? With the same injected Node version and the same pnpm stub as the hook. */
   function probleemIsNull(w: Werkmap, node: string): boolean {
     const origineel = Object.getOwnPropertyDescriptor(process, 'version');
     Object.defineProperty(process, 'version', { value: node, configurable: true });
@@ -363,7 +363,7 @@ describe('cloud-toolchain-zelfherstel/AC-3 detectie gelijk aan toolchainProbleem
   });
 });
 
-/** Alle modulespecifiers van een bronbestand, zonder commentaar: statische, `export … from` en `import('…')`. */
+/** All module specifiers of a source file, without comments: static, `export … from` and `import('…')`. */
 function specifiers(bron: string): string[] {
   const schoon = bron.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
   const gevonden: string[] = [];
@@ -399,7 +399,7 @@ describe('cloud-toolchain-zelfherstel/AC-4 importboom van rails/hooks/werkstraat
   });
 });
 
-/** De bron van de tabel: de bestandsnamen met de bron die ze noemt (spec AC-5). */
+/** The source of the table: the file names with the source that names them (spec AC-5). */
 const LEFTHOOK =
   'lefthook.dev, Configuration, "Config file", en de README van het npm-pakket (versie uit package.json)';
 const MISE = 'mise.jdx.dev, Configuration, "mise.toml" en "Idiomatic version files" (v2026.9.18)';
@@ -448,7 +448,7 @@ const TABEL: { naam: string; pad: string; bron: string }[] = [
   { naam: 'scripts/kit/', pad: 'scripts/kit/pnpm-installeer.mjs', bron: 'cloud-setup.sh draait dit' },
 ];
 
-/** Welke van `paden` matcht een pathspec uit `invoer`? Echte git, in een tijdelijke repo met die paden als ongetrackte bestanden. */
+/** Which of `paden` matches a pathspec from `invoer`? Real git, in a temporary repo with those paths as untracked files. */
 function gematcht(invoer: readonly string[], paden: readonly string[]): Set<string> {
   const dir = tmp('th-invoer-');
   git(dir, 'init', '-q');
@@ -460,7 +460,7 @@ function gematcht(invoer: readonly string[], paden: readonly string[]): Set<stri
   return new Set(r.stdout.split('\0').filter((p) => p !== ''));
 }
 
-/** Repo-relatieve paden van de relatieve imports van `bestand`, recursief. */
+/** Repo-relative paths of the relative imports of `bestand`, recursively. */
 function importboomPaden(start: string): string[] {
   const bezocht = new Set<string>();
   const wacht = [path.join(REPO, start)];
@@ -634,7 +634,7 @@ describe('cloud-toolchain-zelfherstel/AC-6 invoer wijkt af van het anker', () =>
 });
 
 describe('cloud-toolchain-zelfherstel/AC-6 vergelijking op inhoud (B1) en geneste repo (K5)', () => {
-  /** Een uitvoerbaar script dat een markeerbestand schrijft en stdin ongewijzigd doorgeeft (een clean-filter). */
+  /** An executable script that writes a marker file and passes stdin through unchanged (a clean filter). */
   function markeerFilter(markering: string): string {
     const bestand = path.join(tmp('th-filter-'), 'filter.sh');
     writeFileSync(bestand, `#!/bin/sh\ntouch "${markering}"\ncat\n`);
@@ -642,7 +642,7 @@ describe('cloud-toolchain-zelfherstel/AC-6 vergelijking op inhoud (B1) en genest
     return bestand;
   }
 
-  /** Eén `!`-regel met het pad en zonder installatie, of de reden waarom niet. */
+  /** One `!` line with the path and without an install, or the reason why not. */
   function stopFout(w: Werkmap, uitslag: Uitslag, pad: string): string | null {
     const lijst = regels(uitslag.stdout);
     if (scriptGestart(w)) return 'het script is toch gestart';
@@ -715,7 +715,7 @@ describe('cloud-toolchain-zelfherstel/AC-6 vergelijking op inhoud (B1) en genest
     expect(fouten).toStrictEqual([]);
   });
 
-  /** Maakt de afwijking in de werkmap en commit hem (het anker blijft de oude commit). */
+  /** Makes the deviation in the worktree and commits it (the anchor stays the old commit). */
   const symlinkGevallen: { naam: string; pad: string; maak: (root: string) => void }[] = [
     {
       naam: '.config -> docs/x met mise/config.toml',
@@ -843,7 +843,7 @@ describe('cloud-toolchain-zelfherstel/AC-7 herstel', () => {
   });
 });
 
-/** Leeft het proces nog? Een zombie telt als dood. */
+/** Is the process still alive? A zombie counts as dead. */
 function leeft(pid: number): boolean {
   try {
     const stat = readFileSync(`/proc/${String(pid)}/stat`, 'utf8');

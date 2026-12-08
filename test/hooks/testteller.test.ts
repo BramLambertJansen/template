@@ -1,4 +1,4 @@
-// Leerpunt #424: testgevallen en skips tellen via een lexer zonder dependency, niet via regexen over de bron (R-CODE-01).
+// Lesson #424: count test cases and skips via a lexer without a dependency, not via regexes over the source (R-CODE-01).
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
@@ -368,7 +368,7 @@ describe('testteller: review op #433', () => {
   );
 });
 
-// Spec voorwaardelijke-tests (leerpunt #410): een bestaande test voorwaardelijk registreren telt als skip.
+// Spec voorwaardelijke-tests (lesson #410): registering an existing test conditionally counts as a skip.
 describe('testteller: voorwaardelijk geregistreerde tests', () => {
   const suite = (...regels: string[]) => lines("describe('s', () => {", ...regels.map((r) => `  ${r}`), '});');
   const BASIS = suite(LOS_A, LOS_B);

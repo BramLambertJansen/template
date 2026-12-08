@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 
-// PR 6a, AC-11 en AC-12 (compacte-kennisbasis-rails): een schrijf- of verwijderactie via find, awk, sort, een redirect of een
-// map geeft dezelfde uitslag als dezelfde actie op het bestaande testbestand zelf. Verwijderen is deny (`rm f`); een
-// schrijfactie met onbekende inhoud krijgt de uitslag van `echo x > f` (nu: melding, nooit allow).
+// PR 6a, AC-11 and AC-12 (compacte-kennisbasis-rails): a write or delete action via find, awk, sort, a redirect or a
+// directory gives the same verdict as the same action on the existing test file itself. Deleting is deny (`rm f`); a
+// write action with unknown content gets the verdict of `echo x > f` (now: a notice, never allow).
 const ROOT = '/repo';
 const DOEL = 'src/api/routes/a.test.ts';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
@@ -23,7 +23,8 @@ const ctx = {
   read: (rel: string) => FILES[rel] ?? null,
   committed: (rel: string) => rel in FILES,
   isDir: (rel: string) => DIRS.has(rel),
-  // De bestanden onder een map (repo-relatief; '' is de hele repo): zo ziet het rolhek welke bestaande tests een map dekt.
+  // The files under a directory (repo-relative; '' is the whole repo): how the role gate sees which existing tests a
+  // directory covers.
   files: (rel: string) => Object.keys(FILES).filter((file) => rel === '' || file === rel || file.startsWith(`${rel}/`)),
   branch: 'feat/x',
 };
@@ -51,7 +52,7 @@ describe('referentie: een directe actie op het testbestand', () => {
   });
 });
 
-// Het commando wist het testbestand of de map eronder.
+// The command erases the test file or the directory above it.
 const VERWIJDERT: readonly string[] = [
   `find ${f} -delete`,
   'find test -name x.test.ts -delete',
@@ -61,7 +62,7 @@ const VERWIJDERT: readonly string[] = [
   'mv test x',
 ];
 
-// Het commando schrijft naar het testbestand of de map; de inhoud is voor het rolhek onbekend.
+// The command writes to the test file or the directory; the content is unknown to the role gate.
 const SCHRIJFT: readonly string[] = [
   `find ${f} -fprint ${f}`,
   `find ${f} -fprint0 ${f}`,

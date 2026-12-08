@@ -3,10 +3,10 @@ import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { OUDE_GATES_TEKST } from '../rails/padtabel-kit';
 
-// ADR 0046 punt 28 (stap 7): het rolhek vraagt (hoofdsessie ask, developer deny) alleen nog op paden in `voorReview`
-// (.claude/gates.json). Op de andere gate-paden is de schrijfactie toegestaan, met een melding "beschermd pad ... noem het
-// in de PR". Migraties, gegenereerde bestanden, bestaande tests en de andere rollen blijven ongewijzigd.
-// Laadt de echte .claude/gates.json: faalt tot `voorReview` er staat.
+// ADR 0046 point 28 (step 7): the role gate asks (main session ask, developer deny) only on paths in `voorReview` now
+// (.claude/gates.json). On the other gate paths the write action is allowed, with a notice "beschermd pad ... noem het
+// in de PR". Migrations, generated files, existing tests and the other roles stay unchanged.
+// Loads the real .claude/gates.json: fails until `voorReview` is in it.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 const FILES: Record<string, string> = {
@@ -113,7 +113,7 @@ describe('gate-pad buiten voorReview: toegestaan met melding (hoofdsessie en dev
   });
 });
 
-// ADR 0046 punt 32: geen gate meer, dus ook geen gate-melding.
+// ADR 0046 point 32: no gate any more, so no gate notice either.
 describe('src/api/app.ts en src/shared/permissions.ts: geen gate meer', () => {
   test.each(
     ['src/api/app.ts', 'src/shared/permissions.ts'].flatMap((f) => [
@@ -185,9 +185,9 @@ describe('andere rollen: schrijfrecht ongewijzigd', () => {
   });
 });
 
-// Review N1: zonder sleutel `voorReview` telt elke gate als voorReview (faalt dicht); een niet-lijst is een configfout.
+// Review N1: without the key `voorReview` every gate counts as voorReview (fails closed); a non-list is a config error.
 describe('voorReview ontbreekt of is ongeldig', () => {
-  // Alleen de oude vorm (30cc352) kent een ontbrekende voorReview; in de padtabel is een lege lijst leeg (ADR 0079).
+  // Only the old form (30cc352) knows a missing voorReview; in the path table an empty list is empty (ADR 0079).
   const raw: unknown = JSON.parse(OUDE_GATES_TEKST);
   const zonder = Object.fromEntries(
     Object.entries(typeof raw === 'object' && raw !== null ? raw : {}).filter(([k]) => k !== 'voorReview'),

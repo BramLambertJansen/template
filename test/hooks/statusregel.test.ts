@@ -5,7 +5,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { poorten, statusregel } from '../../rails/hooks/lib/statusregel.mjs';
 
-/** Het eerste uitvoerbare `naam` op PATH, zonder shell (ADR 0072). */
+/** The first executable `naam` on PATH, without a shell (ADR 0072). */
 function opPad(naam: string): string {
   for (const map of (process.env['PATH'] ?? '').split(path.delimiter)) {
     const kandidaat = path.join(map, naam);
@@ -13,13 +13,13 @@ function opPad(naam: string): string {
       accessSync(kandidaat, constants.X_OK);
       return kandidaat;
     } catch {
-      // volgende map
+      // next directory
     }
   }
   throw new Error(`${naam} niet op PATH`);
 }
 
-// Ontwikkelgemak 7: de statusregel van Claude Code toont branch, achterstand, wijzigingen, de lokale stack en het model.
+// Developer convenience 7: the Claude Code status line shows branch, lag, changes, the local stack and the model.
 
 describe('poorten', () => {
   test('zonder .env.local: de standaardpoorten van scripts/doctor.sh', () => {
@@ -71,7 +71,7 @@ describe('statusregel', () => {
   });
 });
 
-// Het echte entry-script: één regel, exit 0, en geen netwerk (git wordt gelogd: nooit een fetch).
+// The real entry script: one line, exit 0, and no network (git is logged: never a fetch).
 const root = process.cwd();
 const dirs: string[] = [];
 afterEach(() => {

@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { sessionStart } from '../../rails/hooks/lib/werkstraat.mjs';
 
-// Bewijstest van leerpunt #962 (spec rolhek-leerpunten/AC-7): `sessionStart` meldt dat de lokale `.claude/settings.json`
-// (CLAUDE_PROJECT_DIR) in `sandbox.excludedCommands` afwijkt van het anker. Dit bestand importeert alleen modules die op de basis
-// bestaan, zodat het daar op `toContain` faalt en niet op laden.
+// Evidence test of lesson #962 (spec rolhek-leerpunten/AC-7): `sessionStart` reports that the local `.claude/settings.json`
+// (CLAUDE_PROJECT_DIR) differs from the anchor in `sandbox.excludedCommands`. This file imports only modules that exist on
+// the base, so that there it fails on `toContain` and not on loading.
 const ANKER = ['git commit *', 'git push origin HEAD'];
 const MELDING = 'De lokale .claude/settings.json wijkt af van main in sandbox.excludedCommands';
 
@@ -12,14 +12,14 @@ interface NetwerkDeps {
   readonly lokaal: readonly string[] | undefined;
 }
 
-/** Nep-deps zoals test/hooks/werkstraat.test.ts; `netwerkvormen` is nieuw en weggelaten als het `undefined` is. */
+/** Fake deps as in test/hooks/werkstraat.test.ts; `netwerkvormen` is new and left out when it is `undefined`. */
 function uitvoer(netwerkvormen?: NetwerkDeps): string {
   const basis = {
     run: () => ({ code: 0, output: 'feat/x' }),
     changed: () => ['src/a.ts'],
     read: () => null,
   };
-  // Een variabele van een ruimer type, zodat de nieuwe dep geen excess-property-fout geeft.
+  // A variable of a wider type, so the new dep gives no excess-property error.
   const deps = netwerkvormen === undefined ? basis : { ...basis, netwerkvormen };
   return sessionStart(deps).stdout ?? '';
 }

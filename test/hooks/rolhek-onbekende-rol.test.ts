@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig, roleOf } from '../../rails/hooks/lib/rolhek.mjs';
 
-// R-ROL-02: een onbekende subagent (ad-hoc, Explore, general-purpose) krijgt de strengste rol. Dat was de developer, met
-// schrijfrecht op `**`; nu de reviewer: alleen lezen, en schrijfwerk gaat via een benoemde rol uit .claude/agents.
+// R-ROLE-02: an unknown subagent (ad hoc, Explore, general-purpose) gets the strictest role. That was the developer,
+// with write access on `**`; now the reviewer: read only, and write work goes through a named role from .claude/agents.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 const ONBEKEND = ['general-purpose', 'Explore', 'Plan', 'mijn-eigen-agent'];
@@ -55,8 +55,9 @@ describe('onbekende subagent: strengste rol', () => {
   });
 });
 
-// rolhek-lezen/AC-20: de verruiming van AC-11 tot AC-16 geldt voor de reviewer en dus voor elke onbekende subagent;
-// AC-18: ook het vangnet op gh-tekst in een leescommando. Zonder `ctx.gevolgd`/`ctx.werkmappen` hier alleen vormen zonder bestandspad.
+// rolhek-lezen/AC-20: the loosening of AC-11 to AC-16 applies to the reviewer and so to every unknown subagent;
+// AC-18: also the safety net on gh text in a read command. Without `ctx.gevolgd`/`ctx.werkmappen` only forms
+// without a file path here.
 function bash(command: string, agent: string) {
   return { tool_name: 'Bash', tool_input: { command }, agent_type: agent };
 }

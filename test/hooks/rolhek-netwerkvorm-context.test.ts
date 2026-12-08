@@ -7,10 +7,11 @@ import { rolhekContext } from '../../rails/hooks/lib/rolhek-context.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { nieuw } from '../rails/padtabel-kit';
 
-// Spec cloud-netwerkvorm/AC-7: `rolhekContext` leest `sandbox.excludedCommands` uit de vertrouwde basis, zoals `gates.json`.
-// Gekozen veldnaam in de ctx: `netwerkvormen: string[]` (de patronen, bv. `git push origin HEAD`, `git commit *`); `decide`
-// leest hem uit `ctx.netwerkvormen` (rolhek-netwerkvorm.test.ts). Het anker zet een test zoals app-padtabel-anker.test.ts:
-// `vi.stubEnv('RAILS_ANKER', <sha>)` op een echte tijdelijke repo; buiten een hook is er geen anker.
+// Spec cloud-netwerkvorm/AC-7: `rolhekContext` reads `sandbox.excludedCommands` from the trusted base, like
+// `gates.json`. Chosen field name in the ctx: `netwerkvormen: string[]` (the patterns, e.g. `git push origin HEAD`,
+// `git commit *`); `decide` reads it from `ctx.netwerkvormen` (rolhek-netwerkvorm.test.ts). A test sets the anchor like
+// app-padtabel-anker.test.ts: `vi.stubEnv('RAILS_ANKER', <sha>)` on a real temporary repo; outside a hook there is no
+// anchor.
 const SETTINGS = '.claude/settings.json';
 const GATES_TEKST = `${JSON.stringify(nieuw())}\n`;
 const LIJST = ['pnpm pr:merge *', 'git commit *', 'git push origin HEAD', 'gh api *'];
@@ -38,7 +39,7 @@ function write(dir: string, files: Record<string, string>) {
   }
 }
 
-/** Een repo met één commit met deze bestanden (branch feat/x); geeft de map en de SHA van die commit. */
+/** A repo with one commit holding these files (branch feat/x); returns the directory and the SHA of that commit. */
 function repoMet(files: Record<string, string>): { dir: string; sha: string } {
   const dir = realpathSync(mkdtempSync(path.join(tmpdir(), 'netwerkvorm-context-')));
   dirs.push(dir);
@@ -52,14 +53,14 @@ function repoMet(files: Record<string, string>): { dir: string; sha: string } {
 
 const settings = (sandbox?: unknown): string => `${JSON.stringify(sandbox === undefined ? {} : { sandbox })}\n`;
 
-/** De ctx-lijst; `unknown` omdat het veld pas bij de bouw in de context komt (het type kent hem nog niet). */
+/** The ctx list; `unknown` because the field only enters the context with the build (the type does not know it yet). */
 function netwerkvormen(dir: string): unknown {
   const ctx: object = rolhekContext(dir, dir);
   return Object.entries(ctx).find(([naam]) => naam === 'netwerkvormen')?.[1];
 }
 
 beforeEach(() => {
-  // Buiten een hook is er geen anker; een test die er een wil, zet hem zelf.
+  // Outside a hook there is no anchor; a test that wants one sets it itself.
   Reflect.deleteProperty(process.env, 'RAILS_ANKER');
 });
 
@@ -90,10 +91,11 @@ describe('cloud-netwerkvorm/AC-7 rolhekContext leest sandbox.excludedCommands ui
     expect(netwerkvormen(dir)).toStrictEqual(LIJST);
   });
 
-  // cloud-netwerkvorm OV-8 (R-TEST-02): was "gooit rolhekContext"; een ontbrekend settingsbestand in het anker geeft nu een lege lijst.
+  // cloud-netwerkvorm OV-8 (R-TEST-02): was "gooit rolhekContext"; a missing settings file in the anchor now gives
+  // an empty list.
   test('cloud-netwerkvorm/AC-7 in een hook zonder .claude/settings.json in het anker geeft rolhekContext een lege lijst, zonder fout', () => {
     const { dir, sha } = repoMet({ '.claude/gates.json': GATES_TEKST, 'README.md': 'x\n' });
-    // De werkmap heeft er wel een, maar de hook leest alleen het anker: dat heeft er geen, dus leeg.
+    // The worktree does have one, but the hook reads only the anchor: that has none, so empty.
     write(dir, { [SETTINGS]: settings({ excludedCommands: LIJST }) });
     vi.stubEnv('RAILS_ANKER', sha);
 
@@ -128,8 +130,9 @@ describe('cloud-netwerkvorm/AC-7 rolhekContext leest sandbox.excludedCommands ui
   });
 });
 
-// Spec rolhek-leerpunten/AC-6: `ctx.lokaleNetwerkvormen` komt uit `CLAUDE_PROJECT_DIR` (de projectmap van de sessie), los van het
-// anker en de werkmap; `decide` noemt bij een netwerkvorm-weigering de ontbrekende patronen van de geraakte groep.
+// Spec rolhek-leerpunten/AC-6: `ctx.lokaleNetwerkvormen` comes from `CLAUDE_PROJECT_DIR` (the project directory of the
+// session), apart from the anchor and the worktree; on a network-form refusal `decide` names the missing patterns of
+// the group hit.
 const LOKAAL = '.claude/settings.local.json';
 const ANKER_LIJST = ['git commit *', 'git push origin HEAD'];
 const TEKST6 = 'je lokale .claude/settings.json en settings.local.json missen in sandbox.excludedCommands:';
@@ -138,7 +141,7 @@ const VERWIJZING6 = '(docs/ENVIRONMENT.md, "Grens van de sandbox") (spec rolhek-
 const aanhangsel6 = (patronen: string): string => `; ${TEKST6} ${patronen}, ${STAART6} ${VERWIJZING6}`;
 const COMMIT_COMMANDO = "printf 'x' > msg.txt && git commit -F msg.txt";
 
-/** Een aparte projectmap (niet de repo) met settings.json en optioneel settings.local.json. */
+/** A separate project directory (not the repo) with settings.json and optionally settings.local.json. */
 function projectMet(files: Record<string, string>): string {
   const dir = realpathSync(mkdtempSync(path.join(tmpdir(), 'netwerkvorm-project-')));
   dirs.push(dir);
@@ -146,7 +149,7 @@ function projectMet(files: Record<string, string>): string {
   return dir;
 }
 
-/** `lokaleNetwerkvormen` uit de ctx; `unknown` omdat het type het veld pas na de bouw kent. */
+/** `lokaleNetwerkvormen` from the ctx; `unknown` because the type only knows the field after the build. */
 function lokaal(dir: string): unknown {
   const ctx: object = rolhekContext(dir, dir);
   return Object.entries(ctx).find(([naam]) => naam === 'lokaleNetwerkvormen')?.[1];
@@ -154,7 +157,7 @@ function lokaal(dir: string): unknown {
 
 const gatesConfig = loadConfig(GATES_TEKST);
 
-/** `decide` voor de hoofdsessie met het anker en (optioneel) de lokale lijst; de ctx is een ruimer type dan `Ctx`. */
+/** `decide` for the main session with the anchor and (optionally) the local list; the ctx is wider than `Ctx`. */
 function beslisHoofdsessie(command: string, lokaleLijst?: readonly string[]) {
   const ctx = {
     root: '/repo',

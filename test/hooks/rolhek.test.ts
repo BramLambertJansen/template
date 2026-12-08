@@ -3,8 +3,8 @@ import { describe, expect, test } from 'vitest';
 import { decide, globMatch, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { echteNetwerkvormen } from './netwerkvormen-kit.ts';
 
-// Rolhek (framework §8, ADR 0045): per regel een echte payload met de verwachte beslissing, ook bekende omzeilingen.
-// De schijf is nagebootst: FILES zijn bestaande bestanden, COMMITTED staat in HEAD.
+// Role gate (framework §8, ADR 0045): per rule a real payload with the expected decision, known bypasses included.
+// The disk is simulated: FILES are existing files, COMMITTED is in HEAD.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 const FILES: Record<string, string> = {
@@ -30,12 +30,12 @@ function ctx(branch = 'feat/x') {
 
 type Verdict = 'allow' | 'ask' | 'deny' | 'context';
 
-// cloud-netwerkvorm (OV-5, R-TEST-02): een pushvorm buiten `git push origin HEAD` is geweigerd, want `excludedCommands` geldt ook
-// lokaal. De tests hieronder die een pushvorm toetsen, krijgen daarom de echte patronen in hun ctx (`ctx.netwerkvormen`).
+// cloud-netwerkvorm (OV-5, R-TEST-02): a push form outside `git push origin HEAD` is refused, as `excludedCommands`
+// applies locally too. So the tests below that check a push form get the real patterns in their ctx (`ctx.netwerkvormen`).
 const NETWERKVORMEN = echteNetwerkvormen();
 
 function verdictMetNetwerkvormen(payload: unknown, branch?: string): Verdict {
-  // Een variabele, geen letterlijke: het veld `netwerkvormen` komt pas bij de bouw in het type `Ctx`.
+  // A variable, not a literal: the field `netwerkvormen` enters the type `Ctx` only with the build.
   const metPatronen = { ...ctx(branch), netwerkvormen: [...NETWERKVORMEN] };
   const decision = decide(payload, metPatronen);
   if (decision.deny.length > 0) return 'deny';
@@ -88,7 +88,7 @@ describe('bestanden: hoofdsessie', () => {
     { name: 'gegenereerd bestand', payload: write('src/api/db/schema.ts', 'x'), expected: 'deny' },
     { name: 'gecommitte migratie', payload: write('db/migrations/20261009000000_baseline.sql', 'x'), expected: 'deny' },
     { name: 'nieuwe migratie', payload: write('db/migrations/20261011000000_x.sql', 'x'), expected: 'allow' },
-    // GEWIJZIGD (ADR 0046 punt 6): de hoofdsessie mag een eigenaarstatus schrijven; de merge van de eigenaar is de acceptatie.
+    // CHANGED (ADR 0046 point 6): the main session may write an owner status; the owner's merge is the acceptance.
     { name: 'spec zelf goedkeuren', payload: edit('docs/specs/x.md', ['voorstel', 'goedgekeurd']), expected: 'allow' },
     { name: 'buiten de repo', payload: write('../elders.txt', 'x'), expected: 'allow' },
   ])('$name', ({ payload, expected }) => {
@@ -225,7 +225,7 @@ describe('Bash: altijd verboden', () => {
     expect(verdict(bash(command))).toBe('deny');
   });
 
-  // cloud-netwerkvorm (OV-5): `git push` zonder refspec is niet de vorm `git push origin HEAD`; was ['deny', 'allow'].
+  // cloud-netwerkvorm (OV-5): `git push` without a refspec is not the form `git push origin HEAD`; was ['deny', 'allow'].
   test('push zonder refspec: verboden op main, en op een feature-branch (netwerkvorm)', () => {
     expect([
       verdictMetNetwerkvormen(bash('git push'), 'main'),
@@ -242,7 +242,7 @@ describe('Bash: altijd verboden', () => {
     expect(verdict(bash(command))).toBe('allow');
   });
 
-  // cloud-netwerkvorm (OV-5): was 'mag: push naar een feature-branch'; `git push -u origin …` is niet `git push origin HEAD`.
+  // cloud-netwerkvorm (OV-5): was 'mag: push naar een feature-branch'; `git push -u origin …` is not `git push origin HEAD`.
   test('push naar een feature-branch met upstream: deny (netwerkvorm)', () => {
     expect(verdictMetNetwerkvormen(bash('git push -u origin feat/main-menu'))).toBe('deny');
   });
@@ -254,9 +254,9 @@ describe('Bash: alleen de hoofdsessie', () => {
     { name: 'merge', command: 'git merge origin/main' },
     { name: 'rebase', command: 'git rebase main' },
     { name: 'reset --hard', command: 'git reset --hard HEAD~1' },
-    // WS-04 punt 3: merge is voor elke rol dicht, dus ook voor de hoofdsessie.
+    // WS-04 point 3: merge is closed for every role, so for the main session too.
     { name: 'gh pr merge', command: 'gh pr merge 12 --squash', expected: ['deny', 'deny'] },
-    // ADR 0047 (OV-4): de generator schrijft gate-bestanden niet, maar wel paden die het rolhek in een script niet ziet.
+    // ADR 0047 (OV-4): the generator writes no gate files, but it does write paths the role gate cannot see in a script.
     { name: 'new:resource', command: 'pnpm new:resource invoices --rollen user' },
     { name: 'new:resource via run', command: 'pnpm run new:resource invoices' },
     { name: 'new:resource via node', command: 'node scripts/kit/new-resource.mjs invoices' },
@@ -280,7 +280,7 @@ test('loadConfig: een ontbrekende sleutel is een fout (de hook faalt dan dicht)'
   expect(() => loadConfig('{"gates": []}')).toThrow('testpaden');
 });
 
-// WS-06: MCP-tools onder het rolhek. Aanname: de leeslijst staat als `config.mcpLezen` (uit .claude/gates.json via loadConfig).
+// WS-06: MCP tools under the role gate. Assumption: the read list is `config.mcpLezen` (from .claude/gates.json via loadConfig).
 describe('MCP-tools (WS-06)', () => {
   const READ_ONLY = 'mcp__claude_ai_Vercel__list_projects';
   const mcp = (tool: string, agent?: string) => ({
@@ -341,8 +341,8 @@ describe('MCP-tools (WS-06)', () => {
   });
 });
 
-// WS-04 punt 3: mergen en force-push zijn voor elke rol dicht, ook voor de hoofdsessie (geen agent_type). De oude regel
-// hield alleen een subagent tegen; voor de hoofdsessie was een permissieregel de enige grens.
+// WS-04 point 3: merging and force-push are closed for every role, the main session included (no agent_type). The old
+// rule stopped only a subagent; for the main session a permission rule was the only boundary.
 describe('WS-04: merge en force-push voor elke rol verboden', () => {
   const merges = [
     { name: 'gh pr merge', command: 'gh pr merge 12' },
@@ -384,7 +384,7 @@ describe('WS-04: merge en force-push voor elke rol verboden', () => {
     expect(verdict(bash(command, 'developer'))).toBe('deny');
   });
 
-  // Git accepteert afgekorte long options (--forc, --force-w, ...) als force-push.
+  // Git accepts abbreviated long options (--forc, --force-w, ...) as force-push.
   const abbreviated = [
     { name: 'afgekort --forc', command: 'git push --forc origin feat' },
     { name: 'afgekort --force-w', command: 'git push --force-w origin feat' },
@@ -400,13 +400,13 @@ describe('WS-04: merge en force-push voor elke rol verboden', () => {
     expect(verdict(bash(command, 'developer'))).toBe('deny');
   });
 
-  // cloud-netwerkvorm (OV-5): --follow-tags is nog steeds geen force (de force-regel weigert niet), maar de vorm is niet
+  // cloud-netwerkvorm (OV-5): --follow-tags is still no force (the force rule does not refuse), but the form is not
   // `git push origin HEAD`; was 'allow'.
   test('regressie hoofdsessie: --follow-tags is geen force, maar buiten de netwerkvorm: deny', () => {
     expect(verdictMetNetwerkvormen(bash('git push --follow-tags origin feat'))).toBe('deny');
   });
 
-  // Regressie: samengestelde vormen die de parser al ziet; moeten deny blijven.
+  // Regression: compound forms the parser already sees; they must stay deny.
   test.each([
     { name: 'add && push -f', command: 'git add . && git push -f origin feat' },
     { name: 'subshell push --force', command: '(git push --force origin feat)' },
@@ -417,7 +417,7 @@ describe('WS-04: merge en force-push voor elke rol verboden', () => {
     expect(verdict(bash(command))).toBe('deny');
   });
 
-  // Regressie: slaagt ook op de oude code; deze vormen moeten voor de hoofdsessie door blijven.
+  // Regression: also passes on the old code; these forms must stay allowed for the main session.
   test.each([
     { name: 'gh pr create', command: 'gh pr create --title x --body y' },
     { name: 'gh pr view', command: 'gh pr view 1' },
@@ -427,7 +427,7 @@ describe('WS-04: merge en force-push voor elke rol verboden', () => {
     expect(verdict(bash(command))).toBe('allow');
   });
 
-  // cloud-netwerkvorm (OV-5): waren 'regressie hoofdsessie mag'; deze pushvormen passen niet op `git push origin HEAD`.
+  // cloud-netwerkvorm (OV-5): were 'regressie hoofdsessie mag'; these push forms do not match `git push origin HEAD`.
   test.each([
     { name: 'git push origin HEAD:feat', command: 'git push origin HEAD:feat' },
     { name: 'git push -u origin feat', command: 'git push -u origin feat' },
