@@ -1,7 +1,7 @@
 import { MAX_REQUEST_ID_LENGTH } from './limits.ts';
 
-// Spec foutreferentie: alleen een korte id uit [A-Za-z0-9_-] mag de gebruiker zien (als "Referentie: <id>"); al het andere
-// uit een foutbody, ook een vreemde requestId, blijft buiten de DOM. De server geeft een UUID (createApp, hono/request-id).
+// Spec foutreferentie: only a short id from [A-Za-z0-9_-] may be shown to the user (as "Referentie: <id>"); everything else
+// from an error body, including a strange requestId, stays out of the DOM. The server returns a UUID (createApp, hono/request-id).
 const REQUEST_ID_SHAPE = /^[A-Za-z0-9_-]+$/;
 
 export function safeRequestId(value: unknown): string | null {

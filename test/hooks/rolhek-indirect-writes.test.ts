@@ -66,7 +66,7 @@ describe('indirecte schrijvers volgen de rolgrens', () => {
     },
   );
 
-  // Eigenaarkeuze (gh-allowlist): subagents alleen lezen via REST; GraphQL is voor hen dicht, ook een leesquery.
+  // Owner choice (gh-allowlist): subagents only read via REST; GraphQL is closed to them, even a read query.
   test('graphql is voor een subagent dicht, ook een leesquery', () => {
     expect(run('gh api graphql -f "query=query { viewer { login } }"', 'developer').deny.length).toBeGreaterThan(0);
   });

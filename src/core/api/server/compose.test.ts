@@ -18,20 +18,20 @@ import { writeJsonLine } from '../obs/request-log.ts';
 import { outboundForbidden } from '../outbound/marker.ts';
 import { composeServer, type ServerAppDeps } from './compose.ts';
 
-// Spec create-server (docs/template/specs/create-server.md), AC-2 t/m AC-8: composeServer(config, env, parts) met
-// nagebootste parts, een env-object en een buildApp die een core-createApp gebruikt. Geen database, geen open poort, geen
-// import uit de app. AC-1 en AC-9 staan in test/rails/, AC-11 in test/rails/eslint-server-db.test.ts; AC-10 (bestaande tests
-// blijven groen, e2e bewijst de echte bedrading in runServer) krijgt bewust geen eigen test.
+// Spec create-server (docs/template/specs/create-server.md), AC-2 to AC-8: composeServer(config, env, parts) with
+// faked parts, an env object and a buildApp that uses a core createApp. No database, no open port, no import from the
+// app. AC-1 and AC-9 are in test/rails/, AC-11 in test/rails/eslint-server-db.test.ts; AC-10 (existing tests stay
+// green, e2e proves the real wiring in runServer) deliberately gets no test of its own.
 //
-// Keuzes waar de spec geen naam vastlegt (de developer volgt ze):
+// Choices where the spec fixes no name (the developer follows them):
 // - config = { appName, devLogin: { roles, seedAccounts }, invitationMail, loginRequiresMfa, createServices, buildApp };
-// - composeServer is synchroon en bouwt alles (ook buildApp) bij de aanroep; het resultaat is { app, start };
-// - ServerAppDeps<Services> wordt geëxporteerd uit ./compose.ts;
-// - start() roept parts.startServer(app, options) aan met de signatuur van startServer uit http/serve.ts: app is een
-//   object met fetch, options = { host, port, shutdownTimeoutMs, onStopping, onStopped }; start() heeft verder geen vaste
-//   returnwaarde;
-// - parts.createMailer(smtpUrl, from) heeft de signatuur van createSmtpMailer; parts.createAuth(config) die van createAuth;
-// - { app } uit het resultaat wordt alleen zonder WEB_DIR gebruikt; met WEB_DIR toetst AC-7 de app die start() doorgeeft.
+// - composeServer is synchronous and builds everything (buildApp too) on the call; the result is { app, start };
+// - ServerAppDeps<Services> is exported from ./compose.ts;
+// - start() calls parts.startServer(app, options) with the signature of startServer from http/serve.ts: app is an
+//   object with fetch, options = { host, port, shutdownTimeoutMs, onStopping, onStopped }; start() has no other fixed
+//   return value;
+// - parts.createMailer(smtpUrl, from) has the signature of createSmtpMailer, parts.createAuth(config) of createAuth;
+// - { app } from the result is used only without WEB_DIR; with WEB_DIR AC-7 tests the app that start() passes on.
 
 interface Services {
   readonly tag: 'services-van-de-test';
@@ -47,8 +47,8 @@ const seedAccounts = {
   planner: { email: 'planner@compose.test', name: 'Planner' },
 } satisfies SeedAccounts<RoleOf<typeof roles>>;
 
-// Elke waarde verschilt van de andere (ook AUTH_BASE_URL van APP_ORIGIN en de twee database-URL's), zodat een
-// verwisseling in de koppeling opvalt.
+// Every value differs from the others (AUTH_BASE_URL from APP_ORIGIN and the two database URLs too), so that a
+// swap in the wiring stands out.
 const ENV: Env = {
   appEnv: 'local',
   appOrigin: 'https://app.example.test:8443',
@@ -90,7 +90,7 @@ async function call(app: Fetchable, requestPath: string, init?: RequestInit): Pr
   return app.fetch(new Request(`http://localhost${requestPath}`, init));
 }
 
-// Een nagebootste Better Auth met alleen wat de koppeling aanroept: sessie (gateway), inloggen (dev-login) en sluiten.
+// A faked Better Auth with only what the wiring calls: session (gateway), sign-in (dev login) and close.
 function fakeAuth() {
   const signInEmail = vi.fn<(options: unknown) => Promise<{ headers: Headers }>>(() =>
     Promise.resolve({ headers: new Headers([['set-cookie', 'sessie=planner; Path=/']]) }),
@@ -116,7 +116,7 @@ function fakeParts(fake: ReturnType<typeof fakeAuth>) {
     withUser: vi.fn<WithUser>(async (_actor, work) => work(fakeTx, { role: null })),
     pingDatabase: vi.fn<() => Promise<void>>(() => Promise.resolve()),
     closeDatabase: vi.fn<() => Promise<void>>(() => Promise.resolve()),
-    // Achtergrondtaken (spec achtergrondtaken): nagebootst, geen taak draait iets.
+    // Background jobs (spec achtergrondtaken): faked, no job runs anything.
     withJob: vi.fn<WithJob>(() => Promise.resolve({ ran: false })),
     purgeAppTables: vi.fn<(withJob: WithJob, signal?: AbortSignal) => Promise<unknown>>(() => Promise.resolve()),
     checkJobsDatabase: vi.fn<() => Promise<void>>(() => Promise.resolve()),
@@ -129,7 +129,7 @@ function fakeParts(fake: ReturnType<typeof fakeAuth>) {
   return { parts, mailer };
 }
 
-// Stelt de koppeling samen met nagebootste parts; `received` zijn de deps die buildApp krijgt.
+// Composes the wiring with faked parts; `received` are the deps that buildApp gets.
 function harness(env: Env = ENV) {
   const fake = fakeAuth();
   const { parts, mailer } = fakeParts(fake);

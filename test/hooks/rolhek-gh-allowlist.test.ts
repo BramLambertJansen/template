@@ -70,7 +70,7 @@ const ALL_ROLES_DENIED = [
   'EP=repos/o/r/pulls/1/merge; gh api -X PUT "$EP"',
   'gh api -X PUT /repos/o/r/pulls/1/merge',
   'gh api -X PUT https://api.github.com/repos/o/r/pulls/1/merge',
-  // zelfreview en label, volgens SELF_REVIEW_API
+  // self-review and label, per SELF_REVIEW_API
   'gh api -X POST repos/o/r/pulls/1/reviews -f event=APPROVE',
   'gh api -X POST /repos/o/r/pulls/1/reviews -f event=APPROVE',
   'gh api -X POST https://api.github.com/repos/o/r/pulls/1/reviews -f event=APPROVE',
@@ -184,7 +184,7 @@ describe('review-omzeilingen: optieclusters, vlaggen, wrappers, tokens, brede fo
 });
 
 describe('ruwe-tekstregel', () => {
-  // Eigenaarsbesluit 2026-10-26: een grove, dichte regel op de ruwe commandotekst, geen shell-parsing.
+  // Owner decision 2026-10-26: a coarse, closed rule on the raw command text, no shell parsing.
   const SUB_RAW_DENIED = [
     'gh api {repos/o/r/pulls,-XPOST,-fhead=x,-fbase=main,-ftitle=t}',
     'echo $(gh pr create --title x --body y)',
@@ -205,7 +205,7 @@ describe('ruwe-tekstregel', () => {
     'pnpm exec vitest run test/x.test.ts',
     'echo hallo | grep h',
     'echo {a}',
-    // Shell-trucs tellen alleen als de tekst gh, github of credential bevat.
+    // Shell tricks count only when the text contains gh, github or credential.
     'echo $(date)',
     'echo `date`',
     'ls $(git rev-parse --show-toplevel)',
@@ -226,8 +226,8 @@ describe('ruwe-tekstregel', () => {
   test.each(SUB_RAW_ALLOWED)('subagent toegestaan: %s', (command) => {
     for (const role of SUBAGENTS) expect(run(command, role).deny).toEqual([]);
   });
-  // Was een bewust geaccepteerd vals positief (`gh` als los woord in een niet-gh-commando); rolhek-lezen/AC-18 laat een
-  // segment dat een lezer is met een pad binnen de repo door. Elk geval heeft een negatief geval dat geweigerd blijft.
+  // Was a deliberately accepted false positive (`gh` as a separate word in a non-gh command); rolhek-lezen/AC-18 lets a
+  // segment through that is a reader with a path inside the repo. Every case has a negative case that stays refused.
   test.each([
     { command: 'grep gh x', geweigerd: 'grep gh /home/x/.config/gh/hosts.yml' },
     { command: 'cat x | grep api.github.com', geweigerd: 'cat x | grep api.github.com | sh' },
@@ -241,7 +241,7 @@ describe('ruwe-tekstregel', () => {
     expect(run(command, 'developer').deny.length).toBeGreaterThan(0);
     expect(run(command).deny.length).toBeGreaterThan(0);
   });
-  // `mergeCommit` is een veldnaam; de skill opleveren heeft dit leescommando nodig, dus het blijft toegestaan.
+  // `mergeCommit` is a field name; the skill opleveren needs this read command, so it stays allowed.
   test.each([
     'gh pr view 1 --json state,mergedAt,mergeCommit',
     'git merge --ff-only origin/main',
@@ -266,7 +266,7 @@ describe('genormaliseerde-tekst', () => {
     'x=g; ${x}h pr merge 1',
     'gh pr mer""ge 1',
   ];
-  // Een niet-letterlijk commandowoord: subagent deny; de hoofdsessie krijgt deny of ask (beide acceptabel).
+  // A non-literal command word: subagent deny; the main session gets deny or ask (both acceptable).
   const NON_LITERAL = ['$CMD pr view 1', '$(echo ls)'];
   const CURL_MERGE = [
     'curl -H "Authorization: bearer $T" https://api.github.com/graphql -d \'{"query":"mutation{mergePullRequest(input:{pullRequestId:\\"x\\"}){clientMutationId}}"}\'',
@@ -300,7 +300,7 @@ describe('genormaliseerde-tekst', () => {
     expect(run(command).deny).toEqual([]);
   });
 
-  // Geaccepteerde valse melding: "merge " in een titel raakt het vangnet. De oplossing is `--body-file` en een titel zonder "merge ".
+  // Accepted false alarm: "merge " in a title hits the safety net. The fix: `--body-file` and a title without "merge ".
   test('geaccepteerde valse melding: "merge" in een PR-titel wordt geweigerd', () => {
     expect(run('gh pr create --title "fix: merge conflict" --body-file x').deny.length).toBeGreaterThan(0);
   });
@@ -331,7 +331,7 @@ describe('substituties-en-woordgrens', () => {
     },
   );
 
-  // Woordgrens: `gh` binnen een pad of bestandsnaam is geen gh-commando.
+  // Word boundary: `gh` inside a path or file name is not a gh command.
   test.each([
     'pnpm test test/hooks/rolhek-gh-allowlist.test.ts',
     './node_modules/.bin/vitest run test/hooks/rolhek-gh-allowlist.test.ts',
@@ -350,15 +350,15 @@ describe('substituties-en-woordgrens', () => {
     },
   );
 
-  // Besluit: de uitzondering voor commitberichten vervalt (een zelfherhalend bericht liet een echte merge uit de tekst wegvallen).
-  // Geaccepteerde valse melding; de oplossing is `git commit -F <bestand>`.
+  // Decision: the exception for commit messages is dropped (a self-repeating message let a real merge drop out of the
+  // text). Accepted false alarm; the fix is `git commit -F <bestand>`.
   test.each([
     'git commit -m "fix(rolhek): block graphql merge mutations"',
     'git commit --message "merge conflict via gh solved"',
   ])('hoofdsessie: commitbericht met merge/gh/graphql wordt geweigerd: %s', (command) => {
     expect(run(command).deny.length).toBeGreaterThan(0);
   });
-  // Via een bestand staat de tekst niet in het commando, dus dit blijft de werkende route.
+  // Via a file the text is not in the command, so this stays the working route.
   test('hoofdsessie: git commit -F msg.txt blijft toegestaan', () => {
     expect(run('git commit -F msg.txt').deny).toEqual([]);
   });
@@ -376,7 +376,7 @@ describe('ronde-5', () => {
     expect(run(command).deny.length).toBeGreaterThan(0);
   });
 
-  // Geen commitbericht-uitzondering meer: geaccepteerde valse melding, oplossing is `git commit -F <bestand>`.
+  // No commit message exception any more: accepted false alarm, the fix is `git commit -F <bestand>`.
   test.each(['git commit -m "fix: graphql merge note"', 'git commit -am "merge gh notes"'])(
     'hoofdsessie: commitbericht met merge/gh/graphql wordt geweigerd: %s',
     (command) => {
@@ -384,26 +384,26 @@ describe('ronde-5', () => {
     },
   );
 
-  // Een zelfherhalend bericht mag de echte merge niet uit de tekst laten wegvallen.
+  // A self-repeating message may not let the real merge drop out of the text.
   test('geweigerd voor elke rol: zelfherhalend commitbericht verbergt de merge niet', () => {
     const command = "bash -c 'gh pr merge 1'; git commit -m 'gh pr merge 1; git commit -m gh pr me'";
     expect(run(command, 'developer').deny.length).toBeGreaterThan(0);
     expect(run(command).deny.length).toBeGreaterThan(0);
   });
 
-  // Regressie: zonder gh, merge of graphql in het bericht blijft een gewone commit toegestaan.
+  // Regression: without gh, merge or graphql in the message a plain commit stays allowed.
   test('hoofdsessie: gewoon commitbericht blijft toegestaan', () => {
     expect(run('git commit -m "fix(ui): toast timers"').deny).toEqual([]);
   });
 });
 
 describe('ronde-7', () => {
-  // Globs, tilde en xargs/find -exec maken het commandowoord niet-letterlijk: dicht falen voor elke rol.
+  // Globs, tilde and xargs/find -exec make the command word non-literal: fail closed for every role.
   test.each([
     '/usr/bin/g[h] pr merge 1',
     '/usr/bin/g?  pr merge 1',
     '/usr/bin/g* pr merge 1',
-    // Een `~` in het commandowoord telt als niet-letterlijk; weigeren is goed, ook als het pad niet bestaat.
+    // A `~` in the command word counts as non-literal; refusing is right, also when the path does not exist.
     '~/bin/gh pr merge 1',
     'echo g | xargs -I% %h pr merge 1',
     "find /usr/bin -name 'g[h]' -exec {} pr merge 1 \\;",
@@ -414,8 +414,8 @@ describe('ronde-7', () => {
     expect(run(command).deny.length).toBeGreaterThan(0);
   });
 
-  // Keuze: subagents mogen xargs/find -exec niet met een commandowoord gebruiken; gewone testcommando's
-  // (`pnpm test`, `vitest run`, `git status`) hebben dat niet nodig en blijven toegestaan (zie onder).
+  // Choice: subagents may not use xargs/find -exec with a command word; plain test commands
+  // (`pnpm test`, `vitest run`, `git status`) do not need that and stay allowed (see below).
   test.each(['echo g | xargs -I% %h pr create --title t --body b', 'find . -name x -exec {} \\;', 'ls | xargs cat'])(
     'subagent: xargs of find -exec met een commandowoord geweigerd: %s',
     (command) => {
@@ -435,7 +435,7 @@ describe('ronde-7', () => {
 });
 
 describe('ronde-8', () => {
-  // Een glob-commandowoord achter een shell-sleutelwoord, `!`, `time`, `env`, `nice` of `command` is nog steeds een commandowoord.
+  // A glob command word after a shell keyword, `!`, `time`, `env`, `nice` or `command` is still a command word.
   test.each([
     '! /usr/bin/g[h] pr merge 1',
     'if /usr/bin/g[h] pr merge 1; then :; fi',
@@ -450,7 +450,7 @@ describe('ronde-8', () => {
     expect(run(command).deny.length).toBeGreaterThan(0);
   });
 
-  // Regressie: gewone shell-constructies zonder gh blijven toegestaan.
+  // Regression: plain shell constructs without gh stay allowed.
   test.each([
     'if [ -f x ]; then echo ok; fi',
     '! git diff --quiet',
@@ -463,7 +463,7 @@ describe('ronde-8', () => {
 });
 
 describe('ronde-9', () => {
-  // Onbekende wrappers en een gh-glob als argument van een willekeurig programma: dicht falen.
+  // Unknown wrappers and a gh glob as the argument of an arbitrary program: fail closed.
   test.each([
     'setsid /usr/bin/g[h] pr merge 1',
     'flock /tmp/l /usr/bin/g[h] pr merge 1',
@@ -479,7 +479,8 @@ describe('ronde-9', () => {
     expect(run(command).deny.length).toBeGreaterThan(0);
   });
 
-  // Regressie: globs als argument zijn geen gh. `cat g*.txt` matcht `gh` niet, want `*.txt` vereist de extensie .txt.
+  // Regression: globs as an argument are not gh. `cat g*.txt` does not match `gh`, because `*.txt` requires the
+  // extension .txt.
   test.each(['ls src/*.ts', 'grep -r foo docs/*.md', 'rm -f $TMPDIR/x*', 'cat g*.txt'])(
     'hoofdsessie: blijft toegestaan: %s',
     (command) => {
@@ -489,7 +490,7 @@ describe('ronde-9', () => {
 });
 
 describe('ronde-10', () => {
-  // Brace-expansie en POSIX-klassen in een glob die precies `gh` opleveren.
+  // Brace expansion and POSIX classes in a glob that yield exactly `gh`.
   test.each([
     'setsid /usr/bin/{g..g}h pr merge 1',
     'ionice /usr/bin/g{h..h} pr merge 1',
@@ -502,14 +503,14 @@ describe('ronde-10', () => {
     expect(run(command).deny.length).toBeGreaterThan(0);
   });
 
-  // Geaccepteerd vals positief: een vangnet heeft geen brace-expander nodig, dus elke brace-expansie
-  // met `,` of `..` na het eerste woord wordt geweigerd, ook zonder gh.
+  // Accepted false positive: a safety net needs no brace expander, so every brace expansion
+  // with `,` or `..` after the first word is refused, also without gh.
   test.each(['echo {a,b}', 'echo {1..3}'])('geweigerd voor alle rollen (dicht falen): %s', (command) => {
     expect(run(command, 'developer').deny.length).toBeGreaterThan(0);
     expect(run(command).deny.length).toBeGreaterThan(0);
   });
 
-  // Regressie: `{` zonder `,` of `..` op het bovenste niveau en `[[ ]]` blijven toegestaan.
+  // Regression: `{` without `,` or `..` at the top level and `[[ ]]` stay allowed.
   test.each(['if [[ -n x ]]; then :; fi', 'node -e "console.log({a:1})"', "git log --format='%h %s'"])(
     'hoofdsessie: blijft toegestaan: %s',
     (command) => {
@@ -519,7 +520,8 @@ describe('ronde-10', () => {
 });
 
 describe('ronde-11', () => {
-  // Regel: een woord na de eerste positie met `$` of backtick, plus een gh-subcommandowoord als los woord, wordt geweigerd.
+  // Rule: a word after the first position with `$` or backtick, plus a gh subcommand word as a separate word, is
+  // refused.
   test.each([
     'G=g; ionice ${G}h pr merge 1',
     'G=g; taskset 1 ${G}h pr create --title t --body b',
@@ -529,7 +531,7 @@ describe('ronde-11', () => {
     expect(run(command).deny.length).toBeGreaterThan(0);
   });
 
-  // Regressie: `$` zonder gh-subcommandowoord blijft toegestaan.
+  // Regression: `$` without a gh subcommand word stays allowed.
   test.each([
     'rm -f $TMPDIR/x*',
     'ls $(git rev-parse --show-toplevel)',
@@ -541,15 +543,15 @@ describe('ronde-11', () => {
     expect(run(command).deny).toEqual([]);
   });
 
-  // Geaccepteerd vals positief: `run` is een gh-subcommandowoord, dus `$HOME` plus `run` wordt geweigerd.
+  // Accepted false positive: `run` is a gh subcommand word, so `$HOME` plus `run` is refused.
   test('geaccepteerd vals positief: echo $HOME run wordt geweigerd', () => {
     expect(run('echo $HOME run').deny.length).toBeGreaterThan(0);
   });
 });
 
 describe('ronde-12', () => {
-  // Besluit: bevat een woord na het eerste woord shell-expansie, dan is alleen een programma uit een vaste lijst
-  // (echo, cat, ls, cp, rm, ...) toegestaan. Anders: subagent deny, hoofdsessie ask.
+  // Decision: when a word after the first word contains shell expansion, only a program from a fixed list
+  // (echo, cat, ls, cp, rm, ...) is allowed. Otherwise: subagent deny, main session ask.
   test.each([
     'G=g P=p M=mer; ionice ${G}h ${P}r ${M}ge 1',
     'G=g P=p C=cre; ionice ${G}h ${P}r ${C}ate --title t --body b',
@@ -565,7 +567,7 @@ describe('ronde-12', () => {
     expect(run(command).ask.length).toBeGreaterThan(0);
   });
 
-  // Programma's uit de lijst starten zelf geen commando; een toewijzing (`TMPDIR=$TMPDIR`) is geen geëxpandeerd argument.
+  // Programs from the list start no command themselves; an assignment (`TMPDIR=$TMPDIR`) is not an expanded argument.
   test.each([
     'rm -f $TMPDIR/x*',
     'ls $(git rev-parse --show-toplevel)',
@@ -604,7 +606,8 @@ describe('positieve regressie', () => {
   );
 });
 
-// Aanvulling van de bouwer (opdracht hoofdsessie): na een omhulsel moet elk woord letterlijk zijn, ook achter een onbekende optie.
+// Addition by the builder (task from the main session): after a wrapper every word must be literal, also after an
+// unknown option.
 describe('ronde-8b', () => {
   test.each(['sudo --weird v /usr/bin/g[h] pr merge 1', 'env --weird v /usr/bin/g* pr merge 1'])(
     'geweigerd voor hoofdsessie en developer: %s',
@@ -615,7 +618,7 @@ describe('ronde-8b', () => {
   );
 });
 
-// Review-bevindingen B1 en I1: omzeilingen via env -S, git-aliassen en xargs.
+// Review findings B1 and I1: bypasses via env -S, git aliases and xargs.
 describe('omzeilingen B1/I1', () => {
   const MERGE_ALL_ROLES = [
     "env -S'gh pr merge 1'",
@@ -738,8 +741,8 @@ describe('omzeilingen ronde 4: leeg woord vóór de gh-groep', () => {
   });
 });
 
-// rolhek-vooraf/AC-2 (ADR 0083 punt 3, leerpunten #583 en #587): vangnetten per segment, alleen op woorden die de shell
-// echt expandeert. Elk doorgelaten geval hieronder faalt op de vangnetten die het hele commando of aangehaalde woorden toetsen.
+// rolhek-vooraf/AC-2 (ADR 0083 point 3, lessons #583 and #587): safety nets per segment, only on words the shell really
+// expands. Every case let through below fails on the safety nets that test the whole command or quoted words.
 describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
   const ROLES: (string | undefined)[] = [undefined, ...SUBAGENTS];
   const doorgelaten = (command: string, roles: readonly (string | undefined)[] = ROLES) => {
@@ -749,13 +752,15 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     }
   };
 
-  // (a) Het gh-subcommando staat in een ander segment dan het geëxpandeerde argument (eigenaarsbesluit: voor de hoofdsessie;
-  // een kaal `$TMPDIR` telt als letterlijk onder de voorwaarde van (d)). Subagents houden "gh alleen als één direct gh-leescommando".
+  // (a) The gh subcommand is in another segment than the expanded argument (owner decision: for the main session; a
+  // bare `$TMPDIR` counts as literal under the condition of (d)). Subagents keep
+  // "gh alleen als één direct gh-leescommando".
   test('(a) hoofdsessie: subcommando in ander segment gaat door: ls $HOME | gh run list', () => {
     doorgelaten('ls $HOME | gh run list', [undefined]);
   });
 
-  // Eigenaarbesluit: na `cd $TMPDIR` is de werkmap onbekend (TMPDIR_MAP vervalt); een ask uit AC-3 is toegestaan, een deny niet.
+  // Owner decision: after `cd $TMPDIR` the working directory is unknown (TMPDIR_MAP is dropped); an ask from AC-3 is
+  // allowed, a deny is not.
   test.each(['cd $TMPDIR && gh issue list --limit 5', 'cd $TMPDIR; gh pr view 1', 'cd "$TMPDIR" && gh pr view 1'])(
     'vervallen-documenten-weg/AC-5: (a) hoofdsessie: geen deny, en een ask alleen met de AC-3-melding: %s',
     (command) => {
@@ -781,7 +786,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     expect(decision.deny.length + decision.ask.length).toBeGreaterThan(0);
   });
 
-  // (b) Aangehaald is geen glob, brace-expansie of POSIX-klasse.
+  // (b) Quoted is no glob, brace expansion or POSIX class.
   test.each([
     `python3 -c "print(s.get('hooks', {}), {1: 2, 3: 4})"`,
     `gh pr view 1 --json files --jq '.files[] | {path: .path, n: .additions}'`,
@@ -798,8 +803,8 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     doorgelaten(command, ['architect', 'docs']);
   });
 
-  // De spec-voorbeelden zelf slagen al op de huidige code (geen komma voor `{`, geen klasse die gh oplevert); ze blijven vastgelegd.
-  // Reviewer valt af: die mag alleen `--jq` met waarden uit [A-Za-z0-9_./,:-] (spec rolhek-lezen).
+  // The spec examples themselves already pass on the current code (no comma for `{`, no class that yields gh); they
+  // stay pinned. Reviewer drops out: it may only use `--jq` with values from [A-Za-z0-9_./,:-] (spec rolhek-lezen).
   test.each([`python3 -c "print(s.get('hooks', {}))"`, `gh pr view 1 --json files --jq '.files[].path'`])(
     '(b) spec-voorbeeld blijft doorgelaten: %s',
     (command) => {
@@ -807,7 +812,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     },
   );
 
-  // `$` en backtick tussen dubbele aanhalingstekens blijven tellen.
+  // `$` and backtick between double quotes keep counting.
   test.each([
     'G=gh; "$G" pr merge 1',
     '"$G" pr merge 1',
@@ -822,7 +827,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     },
   );
 
-  // (c) Geen geldige tekenklasse: geen interne fout, het woord telt letterlijk.
+  // (c) No valid character class: no internal error, the word counts literally.
   test.each(['echo [z-a]', 'echo a[z-a]b', 'echo g[', 'echo [h', 'echo /usr/bin/g[z-a]h', 'ls x[', 'ls g[z-a]'])(
     '(c) ongeldige klasse is letterlijk, geen interne fout: %s',
     (command) => {
@@ -831,7 +836,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     },
   );
 
-  // (d) `$TMPDIR/` aan het begin van een woord is letterlijk, zolang TMPDIR nergens anders in het commando staat.
+  // (d) `$TMPDIR/` at the start of a word is literal, as long as TMPDIR is nowhere else in the command.
   test.each(['ls $TMPDIR/x', 'cat "$TMPDIR/x"', 'cat "$TMPDIR"/x', 'cat $TMPDIR/x pr', 'cat "$TMPDIR/x" run'])(
     '(d) $TMPDIR/ is letterlijk: %s',
     (command) => {
@@ -847,7 +852,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     },
   );
 
-  // (e) Een for-lus waarvan elk segment een EXPANSION_SAFE-programma of git met een GIT_LEZEN-subcommando start.
+  // (e) A for loop of which every segment starts an EXPANSION_SAFE program or git with a GIT_LEZEN subcommand.
   test.each([
     'for d in .claude/worktrees/*/; do echo "== $d"; git -C "$d" status -sb; done',
     'for f in docs/*.md; do cat "$f"; done',
@@ -861,7 +866,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     expect(run(command, 'developer').deny.length).toBeGreaterThan(0);
   });
 
-  // Regressie: wat blijft weigeren.
+  // Regression: what keeps being refused.
   test.each([
     'G=gh; $G pr merge 1',
     'x=g; ${x}h pr merge 1',
@@ -888,7 +893,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     },
   );
 
-  // Na `cd $TMPDIR` (een vaste map buiten de repo; ctx.root is /repo) blijft het schrijven naar beschermde paden dicht.
+  // After `cd $TMPDIR` (a fixed directory outside the repo; ctx.root is /repo) writing to protected paths stays closed.
   test.each([
     'cd $TMPDIR && cp x /repo/.claude/settings.json',
     'cd $TMPDIR && cd .. && cp x repo/.claude/settings.json',
@@ -913,8 +918,8 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     expect(run(command).deny.length).toBeGreaterThan(0);
   });
 
-  // Review B1: ANSI-C quoting `$'…'` kent `\'`; een enkele quote daarin sluit het woord niet. Wat daarna onaangehaald staat,
-  // blijft brace-expansie of glob, ook zonder letterlijk `gh`. Subagent: deny.
+  // Review B1: ANSI-C quoting `$'…'` knows `\'`; a single quote in it does not close the word. What stands unquoted
+  // after it stays brace expansion or glob, also without a literal `gh`. Subagent: deny.
   test.each([
     String.raw`echo $'\'' {g,x}h`,
     String.raw`echo $'a\'b' {g,x}h`,
@@ -932,7 +937,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     for (const role of SUBAGENTS) expect(run(command, role).deny.length).toBeGreaterThan(0);
   });
 
-  // Review B2: een toewijzing van TMPDIR via een builtin met een gequote of ge-escapete naam maakt `cd $TMPDIR` niet bekend.
+  // Review B2: an assignment of TMPDIR via a builtin with a quoted or escaped name does not make `cd $TMPDIR` known.
   test.each([
     String.raw`printf -v 'TMPDIR' %s x; cd $TMPDIR && gh issue list`,
     String.raw`printf -v "TMPDIR" %s x; cd $TMPDIR && gh issue list`,
@@ -949,7 +954,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     expect(decision.deny.length + decision.ask.length).toBeGreaterThan(0);
   });
 
-  // Review B3 (eigenaarbesluit): een lus gaat alleen door met echt lezende git, niet met de volledige GIT_LEZEN.
+  // Review B3 (owner decision): a loop goes through only with truly reading git, not with the full GIT_LEZEN.
   test.each(['commit -m x', 'add .', 'fetch', 'push', 'config x y', 'branch x', 'remote add x y'])(
     'review B3: lus met git %s gaat voor de hoofdsessie niet volledig door',
     (sub) => {
@@ -996,8 +1001,8 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     expect(run(command).deny.length).toBeGreaterThan(0);
   });
 
-  // Reviewronde 2, R2-B1: een onaangehaalde backtick met een `'` erin, of een `$(…)` met een `)` tussen aanhalingstekens,
-  // brengt de lezer uit de pas; wat daarachter onaangehaald staat, blijft brace of glob. Subagent: deny.
+  // Review round 2, R2-B1: an unquoted backtick with a `'` in it, or a `$(…)` with a `)` between quotes, throws the
+  // reader out of step; what stands unquoted after it stays brace or glob. Subagent: deny.
   test.each([
     "echo `echo '` {g,x}h '`",
     "echo `echo '` /usr/bin/g[h] '`",
@@ -1012,7 +1017,8 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     for (const role of SUBAGENTS) expect(run(command, role).deny.length).toBeGreaterThan(0);
   });
 
-  // Besloten gedrag: staat ergens in het commando `$'`, een backtick of `$(`, dan telt geen woord als aangehaald voor de glob- en brace-toetsen.
+  // Decided behaviour: when the command holds `$'`, a backtick or `$(` anywhere, no word counts as quoted for the glob
+  // and brace checks.
   test.each([String.raw`echo $(date) '{a,b}'`, String.raw`echo "$(date)" '{a,b}'`])(
     'geaccepteerd vals positief (R-ROL-11): aangehaalde brace naast een substitutie wordt geweigerd voor een subagent: %s',
     (command) => {
@@ -1037,8 +1043,9 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     expect(decision.deny.length + decision.ask.length).toBeGreaterThan(0);
   });
 
-  // Eigenaarbesluit (b), 6 november 2026: aanhalingstekens tellen alleen als het hele commando geen onzekere constructie bevat
-  // (`#`, `${`, `$'`, `$(`, backtick, `\`, newline). Anders telt elk woord als ongequote voor de glob- en brace-toetsen.
+  // Owner decision (b), 6 November 2026: quotes count only when the whole command holds no uncertain construct
+  // (`#`, `${`, `$'`, `$(`, backtick, `\`, newline). Otherwise every word counts as unquoted for the glob and brace
+  // checks.
   test.each([
     "echo a; # it's\necho {g,x}h\necho x'",
     "true && # it's\necho /usr/bin/g[h]\necho x'",
@@ -1068,7 +1075,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     },
   );
 
-  // Backslash-newline is een regelvoortzetting, zoals in bash.
+  // Backslash-newline is a line continuation, as in bash.
   test('regelvoortzetting: ca\\<nl>t x leest als cat en gaat door voor developer en hoofdsessie', () => {
     doorgelaten('ca\\\nt x', [undefined, 'developer']);
   });
@@ -1083,7 +1090,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     for (const role of SUBAGENTS) expect(run('git pu\\\nsh', role).deny.length).toBeGreaterThan(0);
   });
 
-  // R4-1: `((` (arithmetic command, zonder `$`) telt als onzekere constructie.
+  // R4-1: `((` (arithmetic command, without `$`) counts as an uncertain construct.
   test.each([
     "(( x = 1 )); echo ' ; echo {g,x}h '",
     "(( x = 1 )) && echo it's && echo /usr/bin/g[h] '",
@@ -1097,7 +1104,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     for (const role of SUBAGENTS) expect(run("(( 1 )); echo '{a,b}'", role).deny.length).toBeGreaterThan(0);
   });
 
-  // R4-2: een voortzetting als los woord vóór gh maakt het eerste woord leeg en verandert de uitkomst niet.
+  // R4-2: a continuation as a separate word before gh makes the first word empty and does not change the outcome.
   test('review R4-2: een losse regelvoortzetting vóór gh geeft voor de hoofdsessie dezelfde uitkomst', () => {
     const zonder = run('gh api repos/o/r/labels -f name=x');
     const met = run('\\\n gh api repos/o/r/labels -f name=x');
@@ -1105,7 +1112,8 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     expect(met.ask).toEqual(zonder.ask);
   });
 
-  // review ronde 6 P1-1: een lusvariabele kan een git- of programma-optie worden (`--output=docs/framework.md`, `-rf`, een glob).
+  // review round 6 P1-1: a loop variable can become a git or program option (`--output=docs/framework.md`, `-rf`, a
+  // glob).
   test('review ronde 6 P1-1: lus met een optiewaarde als git-argument: subagent deny, hoofdsessie ask of deny', () => {
     const command = 'for d in --output=docs/framework.md; do git diff "$d"; done';
     for (const role of SUBAGENTS) expect(run(command, role).deny.length).toBeGreaterThan(0);
@@ -1132,27 +1140,28 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     doorgelaten(command, [undefined, 'developer']);
   });
 
-  // Strikte allowlist voor veilige lussen: lusnaam [a-z_][a-z0-9_]*, kopwaarden ^[A-Za-z0-9_./][A-Za-z0-9_./*-]*$, lusvariabele in
-  // de romp alleen tussen dubbele aanhalingstekens en beginnend met $d of een letterlijk teken dat geen `-` is, geen toewijzing in de romp.
+  // Strict allowlist for safe loops: loop name [a-z_][a-z0-9_]*, head values ^[A-Za-z0-9_./][A-Za-z0-9_./*-]*$, loop
+  // variable in the body only between double quotes and starting with $d or a literal character that is not `-`, no
+  // assignment in the body.
   test.each([
-    // B1: een voorvoegsel maakt van een onschuldige waarde een optie
+    // B1: a prefix turns a harmless value into an option
     'for d in output=x; do git diff --$d; done',
     'for d in output=x; do git grep -$d; done',
     'for d in output; do git diff --"$d"; done',
     'for d in output; do git diff "-$d"; done',
-    // B2: woordsplitsing en een gequote waarde met een spatie
+    // B2: word splitting and a quoted value with a space
     "for d in 'a --output=x'; do git diff $d; done",
     'for d in "a --output=x"; do git diff $d; done',
     'for d in a; do git diff $d; done',
-    // B3: de lusvariabele wordt in de romp opnieuw toegewezen
+    // B3: the loop variable is reassigned in the body
     'for d in a b; do printf -v d --output=x; git diff "$d"; done',
     'for d in a b; do read d <<< --output=x; git diff "$d"; done',
     'for d in a b; do d=--output=x; git diff "$d"; done',
     'for d in a b; do declare d=--output=x; git diff "$d"; done',
-    // lusnaam in hoofdletters
+    // loop name in capitals
     'for PATH in a b; do git -C "$PATH" log -1; done',
     'for D in a b; do git diff "$D"; done',
-    // een klasse die niet op gh past onderscheidt de nieuwe regel van globForGh
+    // a class that does not match gh tells the new rule apart from globForGh
     'for d in [-]x; do git diff "$d"; done',
     'for d in ?x; do git diff "$d"; done',
     'for d in *x; do git diff "$d"; done',
@@ -1162,7 +1171,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     expect(main.deny.length + main.ask.length).toBeGreaterThan(0);
   });
 
-  // R6-1: een gequote streepje vóór de lusvariabele maakt de waarde na het weghalen van de quotes tot een optie.
+  // R6-1: a quoted dash before the loop variable turns the value into an option once the quotes are removed.
   test.each([
     'for d in output; do git diff "-""$d"; done',
     'for d in output; do git diff "--""$d"; done',
@@ -1197,7 +1206,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     for (const role of SUBAGENTS) expect(run(command, role).deny.length).toBeGreaterThan(0);
   });
 
-  // review ronde 6 P1-2: de checkout kan onder TMPDIR staan; na `cd $TMPDIR` is de werkmap onbekend.
+  // review round 6 P1-2: the checkout can be under TMPDIR; after `cd $TMPDIR` the working directory is unknown.
   test.each([
     'cd "$TMPDIR/repo/.claude" && cp /tmp/payload settings.json',
     'cd "$TMPDIR/repo/.git" && cp /tmp/payload config',
@@ -1213,7 +1222,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
   });
 });
 
-// Leerpunten #583 en #587, rolhek-vooraf/AC-2 (c): een `]` direct na `[` is een klasse-teken; geen interne fout.
+// Lessons #583 and #587, rolhek-vooraf/AC-2 (c): a `]` directly after `[` is a class character; no internal error.
 describe('rolhek-vooraf/AC-2 (c): ] als eerste teken van een klasse geeft geen interne fout', () => {
   test.each(["echo '[]x(]'", `gh issue list --json number,title --jq '.[] | "\\(.number)\\t\\(.createdAt[:10])"'`])(
     'doorgelaten voor de hoofdsessie, geen throw: %s',
@@ -1225,8 +1234,8 @@ describe('rolhek-vooraf/AC-2 (c): ] als eerste teken van een klasse geeft geen i
   );
 });
 
-// Leerpunt #622, rolhek-vooraf/AC-2 (c): zonder sluitende `]` is de `[` letterlijk (bash); `[!]` of `[^]` zonder latere `]`
-// is dus geen klasse en kan niet naar gh wijzen. Een echte klasse die op gh past blijft dicht.
+// Lesson #622, rolhek-vooraf/AC-2 (c): without a closing `]` the `[` is literal (bash); `[!]` or `[^]` without a later
+// `]` is therefore no class and cannot point to gh. A real class that matches gh stays closed.
 describe('rolhek-vooraf/AC-2 (c): [ zonder sluitende ] is letterlijk', () => {
   test.each(['ls g[!]', 'ls g[^]', 'ls g[!', 'ls [!]h', 'ls [^]h'])(
     'geen gh-glob-weigering voor hoofdsessie en developer: %s',
@@ -1249,8 +1258,8 @@ describe('rolhek-vooraf/AC-2 (c): [ zonder sluitende ] is letterlijk', () => {
   );
 });
 
-// Leerpunt #618/#622, rolhek-vooraf/AC-2 (c): een negatie is hoofdlettergevoelig (bash): `[!G]` laat `g` toe, dus
-// `/usr/bin/[!G]h` kan `gh` zijn en blijft dicht voor elke rol.
+// Lesson #618/#622, rolhek-vooraf/AC-2 (c): a negation is case-sensitive (bash): `[!G]` lets `g` through, so
+// `/usr/bin/[!G]h` can be `gh` and stays closed for every role.
 describe('rolhek-vooraf/AC-2 (c): negatie met een hoofdletter kan naar gh wijzen', () => {
   test.each(['/usr/bin/[!G]h pr merge 1', '/usr/bin/[!G]h pr list', '/usr/bin/[!H]h pr list'])(
     'dicht voor elke rol: %s',
@@ -1268,7 +1277,8 @@ describe('rolhek-vooraf/AC-2 (c): negatie met een hoofdletter kan naar gh wijzen
   });
 });
 
-// Leerpunt #622 (B3): een escape in een klasse (`[\!g]`) kan bash naar `gh` laten uitvouwen; de tokenizer ziet het niet. Dichtvallen.
+// Lesson #622 (B3): an escape in a class (`[\!g]`) can make bash expand to `gh`; the tokenizer does not see it. Fail
+// closed.
 describe('rolhek-vooraf/AC-2 (c) (B3): escape in een glob-klasse kan naar gh wijzen', () => {
   test.each(['ionice /usr/bin/[\\!g]h issue create', 'setsid /usr/bin/g[\\!x] pr merge 1'])(
     'dicht voor elke rol: %s',
@@ -1281,8 +1291,8 @@ describe('rolhek-vooraf/AC-2 (c) (B3): escape in een glob-klasse kan naar gh wij
   );
 });
 
-// Leerpunt #619, rolhek-vooraf/AC-4 (ADR 0086): de body van een heredoc met aangehaalde delimiter is letterlijk
-// voor de substitutiezoeker; alles wat bash wel uitvoert, blijft dicht. De bashversie staat in de testnaam (#626).
+// Lesson #619, rolhek-vooraf/AC-4 (ADR 0086): the body of a heredoc with a quoted delimiter is literal for the
+// substitution finder; everything bash does run stays closed. The bash version is in the test name (#626).
 const BASH_VERSIE = spawnSync('bash', ['--version'], { encoding: 'utf8' }).stdout.split('\n')[0] ?? 'bash onbekend';
 const NIET_LETTERLIJK = 'een commandowoord dat niet letterlijk is';
 
@@ -1359,10 +1369,11 @@ describe('rolhek-vooraf/AC-4: aangehaalde heredoc is geen substitutie', () => {
   });
 });
 
-// codeql-bewaking/AC-1, AC-2, AC-3: subagentTokens toetst een brede "github"-substring plus een tokenvorm (geen hostparsing).
-// codeql-bewaking/AC-4 en AC-5 hebben geen eigen gedragstest: AC-4 (gitDir zonder statSync) wordt gedekt door de bestaande
-// tests in test/hooks/meting.test.ts ("zonder METING_DIR, gewone repo", "branch uit .git/HEAD", "zonder METING_DIR,
-// worktree met gitdir en commondir"); dat er geen statSync meer is en de CodeQL-uitslag (AC-5) toetsen review en CodeQL.
+// codeql-bewaking/AC-1, AC-2, AC-3: subagentTokens tests a broad "github" substring plus a token form (no host
+// parsing). codeql-bewaking/AC-4 and AC-5 have no behaviour test of their own: AC-4 (gitDir without statSync) is
+// covered by the existing tests in test/hooks/meting.test.ts ("zonder METING_DIR, gewone repo", "branch uit .git/HEAD",
+// "zonder METING_DIR, worktree met gitdir en commondir"); review and CodeQL check that there is no statSync any more
+// and the CodeQL result (AC-5).
 describe('codeql-bewaking: brede github-match in subagentTokens', () => {
   const MELDING =
     'subagent: GitHub-API met een token via curl/wget omzeilt de gh-allowlist; gebruik een lezende gh-opdracht';
@@ -1380,7 +1391,7 @@ describe('codeql-bewaking: brede github-match in subagentTokens', () => {
     }
   });
 
-  // Regressie: de oude tokenregex was hoofdletterongevoelig, dus ook `-U` telde als credentialvlag.
+  // Regression: the old token regex was case-insensitive, so `-U` also counted as a credential flag.
   test('codeql-bewaking/AC-1: curl -U (hoofdletter) met github blijft geweigerd met de bestaande melding', () => {
     for (const role of SUBAGENTS) {
       const decision = run('curl -U user:x https://github.com/x', role);
@@ -1393,8 +1404,8 @@ describe('codeql-bewaking: brede github-match in subagentTokens', () => {
       expect({ role, deny: run('curl -u user:x https://example.com/x', role).deny }).toEqual({ role, deny: [] });
   });
 
-  // Geaccepteerd vals positief (R-ROL-11): "github" in de URL en een tokenwoord (`tokens.ts`) tellen samen als token via
-  // curl/wget, ook zonder credentials; de subagent gebruikt dan een lezende gh-opdracht.
+  // Accepted false positive (R-ROLE-11): "github" in the URL and a token word (`tokens.ts`) together count as a token
+  // via curl/wget, also without credentials; the subagent then uses a reading gh command.
   test('codeql-bewaking/AC-3: geaccepteerd vals positief: een lezing van raw.githubusercontent.com met "tokens" in het pad wordt geweigerd', () => {
     const command = 'curl https://raw.githubusercontent.com/o/r/main/src/tokens.ts';
     for (const role of SUBAGENTS) {

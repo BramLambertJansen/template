@@ -165,7 +165,8 @@ Decisions:
 | part S | `test/security`, `test/api` | 36 | 533 | tester | A, B |
 | part T | the other `test/` directories (`jobs`, `auth`, `ui`, `docs`, `datapad`, `integrations`, `setup`, `support`, `outbound`, `audit`, `isolatie`) | ≈ 100 | 596 | tester; main session for `test/setup` | A, B |
 | part U | `e2e` with `e2e/support` and the `.css` and `.html` files of `e2e/fixtures`, and `db/tests` (pgTAP) | 43 + 7 + 23 | 237 + CSS/HTML (7 comments) + `db/tests` (524 comment lines), counted by part A | tester | A, B |
-| part V | config, CI and shell: root config files, `scripts/*.sh`, `scripts/*.mjs`, `scripts/db`, `db/init`, `db/docker`, `.github/workflows`, `.github/ISSUE_TEMPLATE/leerpunt.yml`, `.env.example` | 13 code + ≈ 33 other | 154 + ≈ 370 comment lines | main session | A |
+| part V | config, CI and shell: root config files, `scripts/*.sh`, `scripts/*.mjs`, `scripts/db`, `db/init`, `db/docker`, `.github/workflows`, `.github/ISSUE_TEMPLATE/leerpunt.yml` | 13 code + ≈ 33 other | 154 + ≈ 370 comment lines | main session | A |
+| part V2 | `.env.example` (protected, R-SEC-05), deferred from part V because the main session could not read it there | 1 | 2 | main session, owner approval per change | V |
 
 Units and files marked ≈ are estimated from comment lines per file (`scripts/kit`: 81 files with Dutch comments,
 `rails/hooks/lib`: 28); each part counts exactly at its base and writes the count into
@@ -352,13 +353,13 @@ Part B to V — translations
   with a class of D9, and every AC id a listed file named at the base is still named in it; the test is red on the
   base. Test: `test/scripts/english-comments-b.test.ts`
 - **english-conversion-comments/AC-8** — The same as AC-7 for part C. Test:
-  `test/scripts/english-comments-c.test.ts` (new)
+  `test/scripts/english-comments-c.test.ts`
 - **english-conversion-comments/AC-9** — The same as AC-7 for part D. Test:
   `test/scripts/english-comments-d.test.ts`
 - **english-conversion-comments/AC-10** — The same as AC-7 for part E. Test:
   `test/scripts/english-comments-e.test.ts`
 - **english-conversion-comments/AC-11** — The same as AC-7 for part F. Test:
-  `test/scripts/english-comments-f.test.ts` (new)
+  `test/scripts/english-comments-f.test.ts`
 - **english-conversion-comments/AC-12** — The same as AC-7 for part G. Test:
   `test/scripts/english-comments-g.test.ts` (new)
 - **english-conversion-comments/AC-13** — The same as AC-7 for part H. Test:
@@ -374,7 +375,7 @@ Part B to V — translations
   Test: `test/scripts/english-comments-l.test.ts`, `test/docs/rolhek-dicht-docs.test.ts`
 - **english-conversion-comments/AC-18** — The same as AC-7 for part M, and its fixture holds the field `boundary` of D6:
   every listed file sorts at or before it, and the boundary is the first file at which the cumulative Dutch comment
-  units of `test/hooks` at the part's base reach half of the total. Test: `test/scripts/english-comments-m.test.ts` (new)
+  units of `test/hooks` at the part's base reach half of the total. Test: `test/scripts/english-comments-m.test.ts`
 - **english-conversion-comments/AC-19** — The same as AC-7 for part N, and every listed file sorts after the `boundary`
   of part M's fixture (D6). Test: `test/scripts/english-comments-n.test.ts` (new)
 - **english-conversion-comments/AC-20** — The same as AC-18 for part O and `test/rails` without `test/rails/fixtures/`.
@@ -392,7 +393,10 @@ Part B to V — translations
 - **english-conversion-comments/AC-26** — The same as AC-7 for part U, with the `db/tests`, `.css` and `.html` files
   counted by part A's extractor. Test: `test/scripts/english-comments-u.test.ts`
 - **english-conversion-comments/AC-27** — The same as AC-7 for part V, with the non-code files counted by part A's
-  extractor. Test: `test/scripts/english-comments-v.test.ts` (new)
+  extractor. Test: `test/scripts/english-comments-v.test.ts`
+- **english-conversion-comments/AC-30** — Given `.env.example` at the base of part V2, when its comments are translated,
+  then it has no Dutch `comment` unit, and the part V test no longer lists it in `DEFERRED`. Test:
+  `test/scripts/english-comments-v2.test.ts` (new)
 
 ## Edge cases
 
@@ -412,6 +416,7 @@ Part B to V — translations
 | Prettier or line length after a translation | Rewrap the comment by hand within 120 columns; a function that grows past its line limit (R-CODE-02) gets a shorter comment, never a suppression or a raised limit | n/a |
 | Runner host file (`scripts/runner.sh` and the other host files of R-RUNNER-03) | Comment change still counts as a host change: part V proves it with throwaway CI (`pnpm pr:verify`) | n/a |
 | Self-loading or protected file (`lefthook.yml`, `.claude/hooks/**`, `.env.example`) | Main session with Edit and owner approval per change (D8) | n/a |
+| A listed file the main session cannot read in its environment | Deferred to its own part with the reason, its own AC and an unticked plan line; the part test names it in `DEFERRED` (part V2) | n/a |
 | The base of a part moved during its work | The fixture keeps its base SHA; a file added later is in no part, a removed file leaves the fixture with the reason (D5) | n/a |
 | Two parts touch the same file (a test helper read by two halves) | The fixture of only one part lists it; the later PR resolves a conflict in its merge commit | n/a |
 | A Dutch comment unit the detector misses or a false positive | A miss is translated anyway when the reviewer sees it; a false positive on English text is reported to the owner, no `isDutch` change in a translation part | n/a |

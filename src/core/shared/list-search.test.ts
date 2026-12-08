@@ -6,7 +6,7 @@ import { baseRoles } from './roles.ts';
 import { MAX_SEARCH_LENGTH } from './limits.ts';
 import { defineListSearch } from './list-search.ts';
 
-// Spec lijstpagina: één schema, strict voor de API (VALIDATION), `.catch()` per veld voor de URL.
+// Spec lijstpagina: one schema, strict for the API (VALIDATION), `.catch()` per field for the URL.
 const search = defineListSearch({
   sorts: ['nieuwste', 'oudste', 'naam-az'],
   filters: { rol: ['user', 'admin'], status: ['actief', 'uitgenodigd'] },

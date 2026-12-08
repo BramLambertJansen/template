@@ -2,12 +2,12 @@ import { describe, expect, test } from 'vitest';
 import { checkedCommit } from '../../rails/hooks/lib/built-evidence.mjs';
 import { parseCheckRun, parsePullRequest } from '../../scripts/kit/github-evidence.mjs';
 
-// GEWIJZIGD (spec gebouwd-zonder-nummer, ADR 0095): `canRecordBuilt` en de gevallen daarvan zijn weg met `pnpm docs:status`;
-// de typen komen nu uit de parsers die blijven.
+// CHANGED (spec gebouwd-zonder-nummer, ADR 0095): `canRecordBuilt` and its cases are gone with `pnpm docs:status`;
+// the types now come from the parsers that stay.
 type CheckRun = ReturnType<typeof parseCheckRun>;
 type PullRequest = ReturnType<typeof parsePullRequest>;
 
-// Autoritatieve feiten als invoer voor pure validators; deze tests vervangen geen GitHub- of applicatiecontrole.
+// Authoritative facts as input for pure validators; these tests do not replace a GitHub or application check.
 const REPOSITORY = 'BramLambertJansen/template';
 const BRANCH = 'feat/built-evidence';
 const VALIDATED_SHA = 'a'.repeat(40);
@@ -149,7 +149,7 @@ describe('parsePullRequest: onbekende GitHub JSON omzetten naar verplichte PR-fe
     expect(parsePullRequest(rawPullRequest())).toStrictEqual(pullRequest());
   });
 
-  // Gewijzigd door gebouwd-na-merge: een gemergde PR draagt zijn `merge_commit_sha` als `mergeSha`.
+  // Changed by gebouwd-na-merge: a merged PR carries its `merge_commit_sha` as `mergeSha`.
   test('de gemergde vlag blijft een expliciet booleanfeit', () => {
     const raw = rawPullRequest({ state: 'closed', merged: true, merge_commit_sha: 'c'.repeat(40) });
     expect(parsePullRequest(raw)).toStrictEqual(

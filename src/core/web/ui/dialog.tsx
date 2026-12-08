@@ -4,12 +4,12 @@ import { uiTexts } from '../copy/ui.ts';
 import { Button } from './button.tsx';
 import { cn } from './cn.ts';
 
-// Dialoog op het native <dialog> (showModal): modaal, focus gevangen, Esc annuleert, focus terug naar de opener.
-// Geen Radix Dialog: die vergrendelt het scrollen met een inline <style>, wat de CSP (style-src 'self') blokkeert
-// (framework §6); hier doet CSS dat (body:has(dialog[open]) in styles/index.css).
+// Dialog on the native <dialog> (showModal): modal, focus trapped, Esc cancels, focus back to the opener.
+// No Radix Dialog: it locks scrolling with an inline <style>, which the CSP (style-src 'self') blocks
+// (framework §6); here CSS does that (body:has(dialog[open]) in styles/index.css).
 //
-// Varianten: 'modal' (gecentreerd, voor formulieren en bevestigingen) en 'sheet' (schuift vanaf links over het scherm, op
-// volle hoogte; voor navigatie op smalle schermen). Een klik op de verduisterde strook naast de sheet sluit hem.
+// Variants: 'modal' (centred, for forms and confirmations) and 'sheet' (slides in from the left over the screen, at
+// full height; for navigation on narrow screens). A click on the dimmed strip next to the sheet closes it.
 
 interface DialogProps {
   readonly open: boolean;
@@ -20,14 +20,15 @@ interface DialogProps {
   readonly variant?: 'modal' | 'sheet';
   readonly children: ReactNode;
   readonly footer?: ReactNode;
-  // false: Esc, de sluitknop en de backdrop doen niets (bijv. terwijl een bevestigde actie loopt). Sluit de browser hem toch
-  // (Chrome: een tweede Esc zonder klik ertussen), dan gaat hij meteen weer open, zodat state en scherm gelijk blijven.
+  // false: Esc, the close button and the backdrop do nothing (e.g. while a confirmed action runs). If the browser
+  // closes it anyway (Chrome: a second Esc without a click in between), it reopens at once, so state and screen stay in
+  // sync.
   readonly dismissible?: boolean;
-  // 'alertdialog' voor een bevestiging vóór een onomkeerbare actie (ConfirmDialog, WAI-ARIA).
+  // 'alertdialog' for a confirmation before an irreversible action (ConfirmDialog, WAI-ARIA).
   readonly role?: 'dialog' | 'alertdialog';
 }
 
-// Openen en sluiten via CSS-overgangen; bij prefers-reduced-motion staan ze uit (0 s, styles/index.css).
+// Opening and closing via CSS transitions; with prefers-reduced-motion they are off (0 s, styles/index.css).
 const variantClasses = {
   modal: 'm-auto w-dialog-modal max-w-dialog rounded-dialog border bg-popover text-popover-foreground',
   sheet:
@@ -44,9 +45,9 @@ function focusTarget(dialog: HTMLDialogElement, selector: string): HTMLElement |
   );
 }
 
-// Openen met de focus op een bruikbaar element met data-autofocus (ConfirmDialog: "Annuleren"), anders op het eerste veld (spec
-// accountbeheer). React's autoFocus vuurt vóór showModal, als de dialoog nog dicht is, en zonder veld kiest showModal zelf
-// (de sluitknop).
+// Open with the focus on a usable element with data-autofocus (ConfirmDialog: "Annuleren"), otherwise on the first
+// field (spec accountbeheer). React's autoFocus fires before showModal, while the dialog is still closed, and without a
+// field showModal picks by itself (the close button).
 function openModal(dialog: HTMLDialogElement) {
   dialog.showModal();
   (focusTarget(dialog, '[data-autofocus]') ?? focusTarget(dialog, 'input, select, textarea'))?.focus();
@@ -54,7 +55,7 @@ function openModal(dialog: HTMLDialogElement) {
 
 function useModal(open: boolean) {
   const ref = useRef<HTMLDialogElement>(null);
-  // true zolang wij zelf sluiten (open werd false); anders kwam het close-event van de browser (Esc).
+  // true while we close it ourselves (open became false); otherwise the close event came from the browser (Esc).
   const closing = useRef(false);
   useEffect(() => {
     const dialog = ref.current;
@@ -102,17 +103,17 @@ export function Dialog({
       onCancel={(event) => {
         if (!dismissible) event.preventDefault();
       }}
-      // Een geannuleerde keydown is geen sluitverzoek (HTML-spec); zo houdt ook een herhaalde Esc in Chrome hem open.
+      // A cancelled keydown is no close request (HTML spec); that way a repeated Esc in Chrome also keeps it open.
       onKeyDown={(event) => {
         if (!dismissible && event.key === 'Escape') event.preventDefault();
       }}
-      // Een klik op de backdrop heeft de <dialog> zelf als doel; binnen de sheet is het doel altijd een kind.
+      // A click on the backdrop has the <dialog> itself as its target; inside the sheet the target is always a child.
       onClick={(event) => {
         if (dismissible && sheet && event.target === event.currentTarget) onOpenChange(false);
       }}
       className={cn('p-0 shadow-dialog', variantClasses[variant])}
     >
-      {/* Een modal begint elke keer leeg (formulieren); een sheet blijft staan, zodat hij ook dicht kan schuiven. */}
+      {/* A modal starts empty every time (forms); a sheet stays mounted, so it can also slide closed. */}
       {open || sheet ? (
         <div className={sheet ? 'flex h-full flex-col' : 'flex flex-col gap-4 p-6'}>
           <div className={cn('flex items-start justify-between gap-4', sheet && 'items-center border-b px-4 py-2')}>

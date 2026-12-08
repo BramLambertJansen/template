@@ -61,7 +61,7 @@ test('samenvatting verschijnt pas na verzenden, focust overzicht en navigeert na
   await waitFor(() => {
     expect(document.activeElement).toBe(heading.parentElement);
   });
-  // Ook de door RHF uitgestelde foutfocus mag het overzicht niet weer verlaten.
+  // The error focus that RHF defers must not leave the summary again either.
   await act(
     () =>
       new Promise<void>((resolve) => {

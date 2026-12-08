@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { createApiClient } from './api-client.ts';
 
-// Spec release-versie, addendum: buildInfo() leest versie en build uit GET /api/health en gooit nooit.
+// Spec release-versie, addendum: buildInfo() reads version and build from GET /api/health and never throws.
 
 afterEach(() => vi.unstubAllGlobals());
 

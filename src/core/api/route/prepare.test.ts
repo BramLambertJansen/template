@@ -9,12 +9,13 @@ import { parseErrorBody } from '../http/error-body.test-helper.ts';
 import { request } from '../http/request.test-helper.ts';
 import { defineRoute, errors, fakeDeps, notesContract } from './fixture.test-helper.ts';
 
-// Spec files, AC-30: de route kit in twee fasen (`defineRoute(contract, handler, { prepare })`). De echte createWithUser draait
-// over een geïnstrumenteerde pool op de drivergrens (zoals src/core/api/db/with-user-outcome.test.ts), niet over de testkit
-// beginTestDb (één vaste verbinding met savepoints, daar is "uitgegeven verbindingen" niet te meten). De pool telt connect en
-// release, volgt begin/commit/rollback en telt de aanroepen van app.consume_rate_limit; de rol uit user_roles stelt de test in.
+// Spec files, AC-30: the route kit in two phases (`defineRoute(contract, handler, { prepare })`). The real
+// createWithUser runs over an instrumented pool at the driver boundary (like
+// src/core/api/db/with-user-outcome.test.ts), not over the test kit beginTestDb (one fixed connection with savepoints, where "checked-out connections" cannot be
+// measured). The pool counts connect and release, follows begin/commit/rollback and counts the calls of
+// app.consume_rate_limit; the test sets the role from user_roles.
 
-// Persoonsgegevens in een foutmelding: nooit in het antwoord en nooit in de log.
+// Personal data in an error message: never in the response and never in the log.
 const GEHEIM = 'geheim alice@example.com select * from users';
 
 interface PoolState {
@@ -64,9 +65,9 @@ interface Options {
   readonly role: string | null;
   readonly sessionStrength?: SessionStrength;
   readonly retryAfter?: number;
-  // Wat prepare doet: slagen met een waarde of falen met STORAGE_UNAVAILABLE.
+  // What prepare does: succeed with a value or fail with STORAGE_UNAVAILABLE.
   readonly prepare?: 'slaagt' | 'faalt' | 'gewone-fout';
-  // Of de handler ctx.prepared() aanroept.
+  // Whether the handler calls ctx.prepared().
   readonly usesPrepared?: boolean;
 }
 
@@ -123,7 +124,7 @@ describe('files/AC-30: een route met prepare', () => {
     expect(await response.json()).toStrictEqual({ id: 'n1', by: 'uit-prepare' });
     expect(t.seen.prepareCalls).toBe(1);
     expect(t.seen.atPrepare).toMatchObject({ outstanding: 0, transactionOpen: false });
-    // De eerste withUser (alleen de rate limit) is af en de tweede nog niet begonnen.
+    // The first withUser (only the rate limit) is done and the second has not started yet.
     expect(t.seen.atPrepare?.connects).toBe(1);
   });
 
@@ -166,7 +167,7 @@ describe('files/AC-30: een route met prepare', () => {
     expect(await outcome(response)).toStrictEqual([400, 'VALIDATION']);
     expect(t.seen.prepareCalls).toBe(0);
     expect(t.seen.handlerCalls).toBe(0);
-    // De rate limit telde wel (spec rate-limit: ook een ongeldig verzoek telt mee).
+    // The rate limit did count (spec rate-limit: an invalid request counts too).
     expect(t.db.state().rateLimitCalls).toBe(1);
   });
 
@@ -228,7 +229,7 @@ describe('files/AC-30: een route met prepare', () => {
 
     const response = await request(t.app, '/api/notes/n1');
 
-    // parseErrorBody is strikt: een extra veld of een lege requestId laat hem falen.
+    // parseErrorBody is strict: an extra field or an empty requestId makes it fail.
     const body = parseErrorBody(await response.json());
     expect(body.code).toBe('STORAGE_UNAVAILABLE');
     expect(Object.keys(body).toSorted()).toStrictEqual(['code', 'requestId']);

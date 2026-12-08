@@ -2,13 +2,13 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence';
 
-// Spec agents-leveren (punt 1b): de developer laadt per stap de juiste skill. De router noemt elke bouwskill; een nieuwe
-// skillmap zonder rij maakt deze toets rood, zodat hij niet stil buiten de router valt.
+// Spec agents-leveren (point 1b): the developer loads the right skill per step. The router names every build skill; a
+// new skill directory without a row turns this test red, so it does not silently fall outside the router.
 const UITZONDERINGEN = ['opleveren', 'security-review', 'spec'];
 // GEWIJZIGD (english-conversion-rulebook/AC-14): the developer instruction is English, so is the router heading.
 const KOP = '## Which skill you load';
 
-/** De skillnamen in de tweede kolom van de routertabel onder `KOP`. */
+/** The skill names in the second column of the router table under `KOP`. */
 function routerSkills(tekst: string): string[] {
   const start = tekst.indexOf(KOP);
   if (start === -1) return [];
@@ -22,7 +22,7 @@ function routerSkills(tekst: string): string[] {
     .filter((naam) => naam !== undefined);
 }
 
-/** Wat er mis is tussen de router en de skillmappen; leeg is goed. */
+/** What is wrong between the router and the skill directories; empty is good. */
 function routerFouten(tekst: string, skills: readonly string[]): string[] {
   const inRouter = routerSkills(tekst);
   const verwacht = skills.filter((skill) => !UITZONDERINGEN.includes(skill));
@@ -67,10 +67,10 @@ describe('agents-leveren/AC-10 geen kopie van AGENTS.md in de developer', () => 
       expect(developer).not.toContain(kopie);
     expectAbsent(developer, /Rules from AGENTS\.md/, { recognizes: ['Rules from AGENTS.md'] });
     expectAbsent(developer, /\bno casts\b/i, { recognizes: ['no casts', 'No casts'], allows: ['no castle'] });
-    // R-TEST-02: structuur, geen hele zin. Punt 5 bestaat en gaat over pushen door de hoofdsessie.
+    // R-TEST-02: structure, no whole sentence. Point 5 exists and is about pushing by the main session.
     const punt5 = developer.split('\n').find((regel) => regel.startsWith('5. ')) ?? '';
     expect(punt5).toMatch(/\bpush\b/);
-    // GEWIJZIGD (agents-leveren PR-5, review B2): ook mergen hoort bij punt 5.
+    // CHANGED (agents-leveren PR-5, review B2): merging belongs to point 5 too.
     expect(punt5).toMatch(/\bmerge\b/);
     expect(punt5).toMatch(/main session/);
   });

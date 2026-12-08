@@ -39,7 +39,7 @@ test.each([
   expect(action(command, 'developer').deny).not.toHaveLength(0);
 });
 
-// AC-17: de labelhelper bestaat niet meer; geen enkele rol zet een label, ook de hoofdsessie niet via gh
+// AC-17: the label helper no longer exists; no role sets a label, not even the main session via gh
 test.each(['', 'developer', 'architect', 'tester', 'docs', 'reviewer', 'Explore'])(
   'compacte-kennisbasis-rails/AC-17 rol %j zet geen label bij gh pr edit of gh pr create',
   (role) => {

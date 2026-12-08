@@ -7,9 +7,10 @@ import { rolhekContext } from '../../rails/hooks/lib/rolhek-context.mjs';
 import { APP_PAYMENTS } from '../rails/app-padtabel-kit';
 import { nieuw } from '../rails/padtabel-kit';
 
-// Spec app-padtabel, Design "Readers": een basisobject zonder `readOptional` (oudere aanroepers, teststubs) telt buiten een hook als
-// "geen app-bestand"; in een hook valt het rolhek dicht met `geen gecontroleerde .claude/gates.app.json in het anker (ADR 0045)`.
-// Hier levert `trustedBase` een basisobject zonder `readOptional`.
+// Spec app-padtabel, Design "Readers": a base object without `readOptional` (older callers, test stubs) counts outside
+// a hook as "geen app-bestand"; in a hook the role gate fails closed with
+// `geen gecontroleerde .claude/gates.app.json in het anker (ADR 0045)`.
+// Here `trustedBase` delivers a base object without `readOptional`.
 vi.mock('../../rails/hooks/lib/authority-context.mjs', async (importOriginal) => {
   const echt = await importOriginal<typeof import('../../rails/hooks/lib/authority-context.mjs')>();
   return {
@@ -39,7 +40,7 @@ function git(cwd: string, ...args: string[]): string {
   return result.stdout.trim();
 }
 
-/** Een repo met origin/main op de eerste commit (gates.json en een app-bestand), github-url en branch feat/x. */
+/** A repo with origin/main on the first commit (gates.json and an app file), github url and branch feat/x. */
 function repoMetApp(): { dir: string; sha: string } {
   const dir = realpathSync(mkdtempSync(path.join(tmpdir(), 'app-padtabel-stub-')));
   dirs.push(dir);

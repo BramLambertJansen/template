@@ -5,8 +5,8 @@ import type { ListSearch, ListSearchConfig } from '../../shared/list-search.ts';
 import { unsafeCast } from '../../shared/unsafe-cast.ts';
 import { AppError } from '../errors.ts';
 
-// Gedeelde helpers voor lijstroutes (spec lijstpagina, "Lijstquery-helpers", leerpunt #662): één decoder voor de cursor en één
-// escape voor `ilike`, zodat een resource ze niet kopieert. Staat in core/api omdat de decoder `AppError` gooit.
+// Shared helpers for list routes (spec lijstpagina, "Lijstquery-helpers", lesson #662): one decoder for the cursor and
+// one escape for `ilike`, so a resource does not copy them. Lives in core/api because the decoder throws `AppError`.
 
 export type ListCursorParts = readonly [z.ZodType, ...z.ZodType[]];
 
@@ -14,13 +14,13 @@ export type ListCursorKey<Parts extends ListCursorParts> = {
   [K in keyof Parts]: Parts[K] extends z.ZodType ? z.infer<Parts[K]> : never;
 };
 
-// `%`, `_` en `\` zoeken letterlijk (`ilike` gebruikt `\` als escape). Totaal: lege invoer geeft `%%`.
+// `%`, `_` and `\` search literally (`ilike` uses `\` as escape). Total: empty input gives `%%`.
 export function containsPattern(q: string): string {
   return `%${q.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
 }
 
-// Zonder cursor `null`; anders de geparste sleuteldelen na de sorteernaam. Een gemanipuleerde cursor (ZodError) is invoer van de
-// client en dus VALIDATION; elke andere fout (een bug in een sleutelschema) gaat ongewijzigd door als INTERNAL_ERROR.
+// Without a cursor `null`; otherwise the parsed key parts after the sort name. A tampered cursor (ZodError) is input
+// from the client and so VALIDATION; every other error (a bug in a key schema) passes on unchanged as INTERNAL_ERROR.
 export function decodeListCursor<Config extends ListSearchConfig, Parts extends ListCursorParts>(
   search: ListSearch<Config>,
   input: { readonly sort: Config['sorts'][number]; readonly cursor?: string | undefined },

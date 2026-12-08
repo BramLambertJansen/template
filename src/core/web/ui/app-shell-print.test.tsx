@@ -5,7 +5,7 @@ import { Sidebar } from './sidebar.tsx';
 import { ToastProvider } from './toast.tsx';
 import { Topbar } from './topbar.tsx';
 
-// AppShell met offline-melding en printstijlen (spec offline-en-print, AC-10 t/m AC-13).
+// AppShell with offline notice and print styles (spec offline-en-print, AC-10 to AC-13).
 const OFFLINE = 'Je bent offline. Wijzigingen worden niet opgeslagen tot de verbinding terug is.';
 
 let online = true;

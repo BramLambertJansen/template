@@ -12,7 +12,7 @@ import { useState } from 'react';
 import { UnsavedChangesGuard } from './unsaved-changes-guard.tsx';
 import { Button } from './button.tsx';
 
-// jsdom mist native dialogmethoden; modaliteit, Escape en focusherstel worden in de echte-stack-e2e gecontroleerd.
+// jsdom lacks native dialog methods; modality, Escape and focus restore are checked in the real-stack e2e.
 const originalShow = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');
 const originalClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'close');
 beforeAll(() => {

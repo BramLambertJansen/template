@@ -12,7 +12,7 @@ function headerOf(header: string): string {
   return toCsv([], [{ header, value: () => '' }]).slice(BOM.length);
 }
 
-// AC-3: elk van de zes aanvalstekens als eerste teken, gecombineerd met quoteplichtige tekens.
+// AC-3: each of the six attack characters as the first character, combined with characters that require quoting.
 test.each([
   ['=a"b', `"'=a""b"`],
   ['=a\nb', `"'=a\nb"`],
@@ -46,7 +46,7 @@ test.each([
   expect(cellOf(value)).toBe(expected);
 });
 
-// AC-3: alleen het eerste teken telt.
+// AC-3: only the first character counts.
 test.each([
   ['a\n=1', '"a\n=1"'],
   ['a\r\n=1', '"a\r\n=1"'],
@@ -65,7 +65,7 @@ test.each([
   expect(cellOf(value)).toBe(expected);
 });
 
-// AC-3: de spec noemt alleen zes tekens; andere (witruimte- en unicode-)varianten blijven ongewijzigd.
+// AC-3: the spec names only six characters; other (whitespace and Unicode) variants stay unchanged.
 test.each([
   ['  =1', '  =1'],
   [' =1', ' =1'],
@@ -82,7 +82,7 @@ test.each([
   expect(cellOf(value)).toBe(expected);
 });
 
-// AC-3: koppen volgen dezelfde regels als cellen.
+// AC-3: headers follow the same rules as cells.
 test.each([
   ['=Kop', "'=Kop"],
   ['+Kop', "'+Kop"],
@@ -150,7 +150,7 @@ test('csv-export/AC-2: zeer lange waarde met quotes en puntkomma wordt volledig 
 test('csv-export/AC-2: een waarde van alleen een quote of alleen regeleinden wordt gequote', () => {
   expect(cellOf('"')).toBe('""""');
   expect(cellOf('\n')).toBe('"\n"');
-  expect(cellOf('\r\n')).toBe(`"'\r\n"`); // CR is eerste teken: AC-3 gaat voor
+  expect(cellOf('\r\n')).toBe(`"'\r\n"`); // CR is the first character: AC-3 takes precedence
   expect(cellOf(';')).toBe('";"');
 });
 

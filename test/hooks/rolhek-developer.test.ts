@@ -2,11 +2,11 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 
-// GEWIJZIGD (ADR 0091): de drie gevallen "via de toets op effect" (decideChange) zijn weg met de effecttoets; de gevallen
-// vooraf (decide) blijven.
+// CHANGED (ADR 0091): the three cases "via de toets op effect" (decideChange) are gone with the effect check; the
+// up-front cases (decide) stay.
 
-// Spec samenhang-checks-rollen/AC-4 (ADR 0068 punt 4): het rolhek weigert de developer specs en bestaande tests, via Edit,
-// Write en de toets op effect; architect, tester en hoofdsessie houden wat ze hadden.
+// Spec samenhang-checks-rollen/AC-4 (ADR 0068 point 4): the role gate refuses the developer specs and existing tests,
+// via Edit, Write and the effect check; architect, tester and main session keep what they had.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 
@@ -120,8 +120,9 @@ describe('samenhang-checks-rollen/AC-4: de developer wijzigt geen bestaande test
   });
 });
 
-// Bewijsbestand van leerpunt #960 (spec rolhek-leerpunten/AC-9): de weigering van cherry-pick, apply, format-patch of merge
-// wijst de developer de route `git checkout <sha> -- <paden>`. De ctx is een ruimer type dan `Ctx` (geen nieuwe velden nodig).
+// Evidence file of lesson #960 (spec rolhek-leerpunten/AC-9): the refusal of cherry-pick, apply, format-patch or merge
+// points the developer to the route `git checkout <sha> -- <paden>`. The ctx is a wider type than `Ctx` (no new fields
+// needed).
 const OVERNAME =
   'overnemen uit een commit kan met git checkout <sha> -- <paden> (expliciete paden), anders doet de hoofdsessie het (spec rolhek-leerpunten/AC-9)';
 const OVERNAME_AANHANGSEL = `; ${OVERNAME}`;

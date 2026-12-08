@@ -33,7 +33,7 @@ test('alleen de huidige pagina is current; voorouders navigeren via de router en
   const accounts = within(nav).getByRole('link', { name: 'Accounts' });
   expect(accounts.getAttribute('href')).toBe('/accounts');
   expect(accounts.hasAttribute('aria-current')).toBe(false);
-  // De preventDefault voorkomt alleen jsdom-navigatie, nadat de component native modifiers heeft gerespecteerd.
+  // The preventDefault only prevents jsdom navigation, after the component has respected native modifiers.
   accounts.addEventListener(
     'click',
     (event) => {

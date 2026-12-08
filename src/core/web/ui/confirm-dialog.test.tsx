@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, expect, test, vi } from 'vitest';
 import { ConfirmDialog } from './confirm-dialog.tsx';
 
-// Bevestigen vóór een onomkeerbare actie (roadmap 3f). jsdom kent showModal niet; de stub opent alleen.
+// Confirm before an irreversible action (roadmap 3f). jsdom does not know showModal; the stub only opens.
 const original = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
@@ -60,7 +60,7 @@ test('destructief is standaard rood; destructive={false} is primair', () => {
 test('tijdens busy: knoppen uit, "Bezig…", en Esc sluit niet', () => {
   const { onConfirm, onOpenChange } = renderConfirm({ busy: true });
   const confirm = screen.getByRole('button', { name: 'Bezig…' });
-  // aria-disabled in plaats van disabled: de focus blijft op de knop staan.
+  // aria-disabled instead of disabled: the focus stays on the button.
   expect(confirm.getAttribute('aria-disabled')).toBe('true');
   expect(screen.getByRole('button', { name: 'Annuleren' }).hasAttribute('disabled')).toBe(true);
   expect(screen.getByRole('button', { name: 'Sluiten' }).hasAttribute('disabled')).toBe(true);

@@ -1,5 +1,5 @@
-// Foutcoderegister (framework §6: naar buiten alleen `{ code, requestId }`; ADR 0040). Core levert de basiscodes; een app
-// voegt eigen codes toe met defineErrorCodes in src/shared/errors.ts, zonder core te wijzigen.
+// Error code registry (framework §6: to the outside only `{ code, requestId }`; ADR 0040). Core supplies the base codes; an
+// app adds its own codes with defineErrorCodes in src/shared/errors.ts, without changing core.
 export const coreErrorCodes = [
   'INTERNAL_ERROR',
   'NOT_FOUND',
@@ -12,11 +12,11 @@ export const coreErrorCodes = [
   'ALREADY_EXISTS',
   'RATE_LIMITED',
   'NOT_IMPLEMENTED',
-  // Partnerfouten van de uitgaande client (spec uitgaande-client, ADR 0077).
+  // Partner errors of the outbound client (spec uitgaande-client, ADR 0077).
   'UPSTREAM_INVALID',
   'UPSTREAM_UNAVAILABLE',
   'UPSTREAM_TIMEOUT',
-  // Bestandsopslag (spec bestandsopslag, OV-18): alleen createFileService (src/core/api/storage) gooit hem.
+  // File storage (spec bestandsopslag, OV-18): only createFileService (src/core/api/storage) throws it.
   'STORAGE_UNAVAILABLE',
 ] as const;
 
@@ -34,7 +34,7 @@ export interface ErrorRegistry<Code extends string> {
   readonly is: (value: unknown) => value is Code;
 }
 
-// Een app-code mag geen basiscode overschrijven en volgt SCREAMING_SNAKE_CASE; fouten vallen bij opstart (en in de test).
+// An app code may not override a base code and follows SCREAMING_SNAKE_CASE; errors surface at startup (and in the test).
 export function defineErrorCodes<const AppCode extends string>(
   appCodes: readonly AppCode[],
 ): ErrorRegistry<CoreErrorCode | AppCode> {

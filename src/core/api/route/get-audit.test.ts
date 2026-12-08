@@ -8,9 +8,9 @@ import { registerIntegrations } from '../integrations/index.ts';
 import { defineContract, errors, fakeDeps, permissions } from './fixture.test-helper.ts';
 import { createRouteKit } from './kit.ts';
 
-// Spec route-valkuilen, punt 4 (AC-8 en AC-9): een GET-handler krijgt geen ctx.audit, in het type en bij het uitvoeren, in alle
-// drie de paden van createApp (gewoon, prepare, partnerstap). Een GET draait read-only, dus ctx.audit gaf altijd 25006.
-// AC-8 toetst `pnpm typecheck` met @ts-expect-error: tot de bouw geeft die regel "unused" (het verwachte rood).
+// Spec route-valkuilen, point 4 (AC-8 and AC-9): a GET handler gets no ctx.audit, in the type and at run time, in all
+// three paths of createApp (plain, prepare, partner step). A GET runs read-only, so ctx.audit always gave 25006.
+// AC-8 tests `pnpm typecheck` with @ts-expect-error: until the build that line gives "unused" (the expected red).
 
 vi.mock('../db/integration-switch.ts', () => ({
   readIntegrationSwitch: (): Promise<boolean> => Promise.resolve(true),
@@ -46,7 +46,7 @@ const partnerStep = { integration: INTEGRATION, call: () => Promise.resolve('uit
 describe('route-valkuilen/AC-8: ctx.audit in het type', () => {
   test('route-valkuilen/AC-8: defineRoute zonder prepare: GET geeft een typefout, POST en DELETE niet', () => {
     const get = defineRoute(contractFor('GET', '/a8/get'), (ctx) => ({
-      // @ts-expect-error -- route-valkuilen/AC-8: een GET-handler heeft geen ctx.audit
+      // @ts-expect-error -- route-valkuilen/AC-8: a GET handler has no ctx.audit
       ok: typeof ctx.audit === 'function',
     }));
     const post = defineRoute(contractFor('POST', '/a8/post'), (ctx) => ({ ok: typeof ctx.audit === 'function' }));
@@ -60,7 +60,7 @@ describe('route-valkuilen/AC-8: ctx.audit in het type', () => {
     const get = defineRoute(
       contractFor('GET', '/a8/prep-get'),
       (ctx) => ({
-        // @ts-expect-error -- route-valkuilen/AC-8: een GET-handler met prepare heeft geen ctx.audit
+        // @ts-expect-error -- route-valkuilen/AC-8: a GET handler with prepare has no ctx.audit
         ok: typeof ctx.audit === 'function',
       }),
       options,
@@ -81,7 +81,7 @@ describe('route-valkuilen/AC-8: ctx.audit in het type', () => {
 
   test('route-valkuilen/AC-8: definePartnerRoute: GET geeft een typefout, POST en DELETE niet', () => {
     const get = definePartnerRoute(contractFor('GET', '/a8/partner-get'), partnerStep, (ctx) => ({
-      // @ts-expect-error -- route-valkuilen/AC-8: een GET-handler van definePartnerRoute heeft geen ctx.audit
+      // @ts-expect-error -- route-valkuilen/AC-8: a GET handler of definePartnerRoute has no ctx.audit
       ok: typeof ctx.audit === 'function',
     }));
     const post = definePartnerRoute(contractFor('POST', '/a8/partner-post'), partnerStep, (ctx) => ({
@@ -97,7 +97,7 @@ describe('route-valkuilen/AC-8: ctx.audit in het type', () => {
 
 type Path = 'gewoon' | 'prepare' | 'partner';
 
-// Bouwt een route van het gevraagde pad met de gevraagde methode; de handler bewaart de sleutels van zijn context.
+// Builds a route of the requested path with the requested method; the handler keeps the keys of its context.
 function build(path: Path, method: 'GET' | 'POST', seen: { keys: string[] }) {
   const contract = contractFor(method, `/a9/${path}`);
   const record = (ctx: object) => {

@@ -27,7 +27,7 @@ test('foutreferentie/AC-9: kopiëren zet precies de id op het klembord en meldt 
   render(<ErrorReference error={new ApiError('INTERNAL_ERROR', 500, id)} />);
   expect(referenceText(`Referentie: ${id}`)).toBeDefined();
   const button = screen.getByRole('button', { name: 'Referentie kopiëren' });
-  // Enter en Spatie activeren een native <button type="button"> zelf (R-UI-06); de klik is hetzelfde pad.
+  // Enter and Space activate a native <button type="button"> themselves (R-UI-06); the click is the same path.
   expect(button.tagName).toBe('BUTTON');
   expect(button.getAttribute('type')).toBe('button');
   button.focus();

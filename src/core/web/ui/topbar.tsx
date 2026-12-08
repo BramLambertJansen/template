@@ -4,20 +4,20 @@ import { Button } from './button.tsx';
 import { initials } from './avatar.tsx';
 import { DropdownMenu, type MenuItem } from './dropdown-menu.tsx';
 
-// Initialen voor de profielknop wonen bij Avatar (spec ui-weergave-basis/AC-5); her-export voor bestaande imports.
+// Initials for the profile button live with Avatar (spec ui-weergave-basis/AC-5); re-export for existing imports.
 export { initials };
 
 interface TopbarProps {
   readonly userName: string;
   readonly menuItems: readonly MenuItem[];
-  // Links in de balk, bijv. de menuknop op smalle schermen (SidebarShell, TopbarShell).
+  // Left in the bar, e.g. the menu button on narrow screens (SidebarShell, TopbarShell).
   readonly start?: ReactNode;
-  // Rechts, vóór het profielmenu: bijv. de themaschakelaar (SidebarShell, TopbarShell).
+  // Right, before the profile menu: e.g. the theme switch (SidebarShell, TopbarShell).
   readonly actions?: ReactNode;
 }
 
-// Profielmenu rechts (spec accountbeheer: knop met initialen, toegankelijke naam "Profielmenu" plus de initialen, zodat de
-// zichtbare tekst in de naam staat; WCAG 2.5.3, axe label-content-name-mismatch).
+// Profile menu on the right (spec accountbeheer: a button with initials, accessible name "Profielmenu" plus the
+// initials, so the visible text is in the name; WCAG 2.5.3, axe label-content-name-mismatch).
 export function Topbar({ userName, menuItems, start, actions }: TopbarProps) {
   const letters = initials(userName);
   return (

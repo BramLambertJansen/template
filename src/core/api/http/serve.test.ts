@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { type RunningServer, startServer } from './serve.ts';
 
-// Netjes stoppen (roadmap stuk 7): na stop() geen nieuwe verbindingen, lopende requests maken af, daarna pas onStopped.
+// Graceful stop (roadmap part 7): after stop() no new connections, running requests finish, only then onStopped.
 
 interface Gate {
   readonly started: Promise<unknown>;
@@ -10,7 +10,7 @@ interface Gate {
   readonly release: () => void;
 }
 
-// Een request dat pas antwoordt als de test het loslaat, zodat het "lopend" is op het moment van stoppen.
+// A request that only answers when the test releases it, so that it is "running" at the moment of stopping.
 function gate(): Gate {
   const started = Promise.withResolvers();
   const released = Promise.withResolvers();
@@ -70,7 +70,7 @@ describe('startServer', () => {
     vi.spyOn(console, 'info').mockImplementation(() => undefined);
     const slow = gate();
     const { server, onStopped, url } = await start(slowApp(slow));
-    // Een keep-alive-verbinding die idle is, mag het stoppen niet ophouden.
+    // A keep-alive connection that is idle may not hold up the stop.
     await (await fetch(url('/'))).text();
 
     const pending = fetch(url('/slow'));

@@ -3,7 +3,7 @@
 Plan for [ADR 0116](template/adr/0116-english-as-repository-language.md): everything in git becomes English; the agent
 replies in the language the user writes in. Terms: [glossary](glossary.md). Roadmap item: "R-CODE-10 consequent" under
 `## Now`. Tick a box only with evidence: a PR number, a check name or a test path. A phase is done when all its boxes are
-ticked; the phase line then names the PR that closed it.
+ticked; the phase line then names the PR that closed it (in its `Spec:` line when a spec quotes the phase heading).
 
 ## Rules for every conversion PR
 
@@ -124,7 +124,7 @@ Phases 2 and 9 are strictly sequential. Between them, areas may run in parallel,
 ### Phase 2 — expand
 
 Spec: `docs/template/specs/english-conversion-expand.md` (deel A to L, one PR each, except deel G: two PRs, the role
-gate first).
+gate first). Closed by #1168.
 
 - [x] Every parser from risk map item 1 reads Dutch and English, with red fixtures in both (G1) and a double run (G2)
       (`test/scripts/g2-copy.test.ts`, `test/scripts/expand-kit.test.ts`).
@@ -165,7 +165,7 @@ Each PR ticks its own line with the test file that proves it; the deel C PR also
 ### Phase 3 — rulebook
 
 Spec: `docs/template/specs/english-conversion-rulebook.md` (deel A to G, one PR each; deel A first, the others in any
-order after it).
+order after it). Closed by #1177.
 
 - [x] `docs/framework.md`, `AGENTS.md`, `CLAUDE.md`, `docs/dod.md`, `.claude/agents/`, `.claude/rules/`, `.claude/skills/`,
       each with B1–B3 and G3; the budgets of R-DOC-01 hold (deel A to G below, `test/docs/rulebook-english.test.ts`,
@@ -223,7 +223,7 @@ The prefix `R-ROL-` in `ALTIJD_HARD.voorvoegsels` is not a whole id, so a whole-
 ### Phase 4 — docs
 
 Spec: `docs/template/specs/english-conversion-docs.md` (deel A to W, one PR each). No part is built before the R-id
-rename PR is merged on `main`; deel A merges before deel T, deel B before deel C to N, the others in any order.
+rename PR is merged on `main`; deel A merges before deel T, deel B before deel C to N, the others in any order. Closed by #1256.
 
 - [x] ADRs, each with a `Revised:` line (R-CI-05); the text of old revision lines stays verbatim, only their label may
       become `Revised:` (deel C to E, `test/docs/english-docs-adr-c.test.ts`, `test/docs/english-docs-adr-d.test.ts`,
@@ -283,10 +283,11 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [x] Part A: A4 for `.sql`, `#`, `.css` and `.html` files, more directives, comment references and change markers; comment units in
       `check:language` (`test/scripts/invariance-comments-files.test.ts`, `test/scripts/invariance-comments-refs.test.ts`).
 - [x] Part B: `src/web` (pilot) (`test/scripts/english-comments-b.test.ts`).
-- [ ] Part C: `src/core/web`, `src/core/shared`.
+- [x] Part C: `src/core/web`, `src/core/shared`, 155 files, 670 units (`test/scripts/english-comments-c.test.ts`).
 - [x] Part D: `src/shared`, `src/api`, 47 files, 218 units (`test/scripts/english-comments-d.test.ts`).
 - [x] Part E: `src/core/api/auth`, `src/core/api/db`, 46 files, 345 units (`test/scripts/english-comments-e.test.ts`).
-- [ ] Part F: `src/core/api` root, `http`, `route`, `server`.
+- [x] Part F: `src/core/api` root, `http`, `route`, `server`, 56 files, 440 units
+      (`test/scripts/english-comments-f.test.ts`).
 - [ ] Part G: the other `src/core/api` directories.
 - [x] Part H: `scripts/kit` `ac-dekking.mjs` to `conflictmarkers.mjs`, 28 files, 619 units
       (`test/scripts/english-comments-h.test.ts`).
@@ -296,8 +297,9 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [x] Part K: the role gate in `rails/hooks/lib` (`test/scripts/english-comments-k.test.ts`).
 - [x] Part L: the other `rails/hooks`, `rails/eslint`, `.claude/hooks` (34 files, 416 units at `eed26b95`;
       `test/scripts/english-comments-l.test.ts`).
-- [ ] Part M: `test/hooks`, first half.
-- [ ] Part N: `test/hooks`, second half.
+- [x] Part M: `test/hooks`, first half, up to and including the boundary `test/hooks/rolhek-logscript.test.ts`, 51 files,
+      534 units (`test/scripts/english-comments-m.test.ts`).
+- [ ] Part N: `test/hooks`, second half, the files after the boundary `test/hooks/rolhek-logscript.test.ts` of part M.
 - [ ] Part O: `test/rails`, first half.
 - [ ] Part P: `test/rails`, second half.
 - [x] Part Q: `test/scripts`, first half, up to and including the boundary `test/scripts/nieuwe-app-kit.ts`, 72 files,
@@ -308,7 +310,8 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [ ] Part T: the other `test/` directories.
 - [x] Part U: `e2e` (with the `.css` and `.html` files of `e2e/fixtures`) and `db/tests`, 73 files, 542 units
       (`test/scripts/english-comments-u.test.ts`).
-- [ ] Part V: config, CI and shell scripts.
+- [x] Part V: config, CI and shell scripts, 44 files, 332 units (`test/scripts/english-comments-v.test.ts`).
+- [ ] Part V2: `.env.example` (protected), deferred from part V.
 
 ### Phase 6 — strings and tests
 

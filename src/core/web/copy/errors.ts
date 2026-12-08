@@ -1,7 +1,7 @@
 import type { CoreErrorCode } from '../../shared/errors.ts';
 
-// Teksten bij de basisfoutcodes (framework §5). Een app zet ze samen met de eigen codes in src/web/copy/errors.ts;
-// TypeScript eist daar een tekst per code.
+// Texts for the base error codes (framework §5). An app combines them with its own codes in src/web/copy/errors.ts;
+// TypeScript demands a text per code there.
 export const coreErrorTexts = {
   INTERNAL_ERROR: 'Er ging iets mis. Probeer het later opnieuw.',
   NOT_FOUND: 'Deze pagina of dit item bestaat niet (meer).',

@@ -8,8 +8,8 @@ import {
   type FileLimits,
 } from './limits.ts';
 
-// Spec files, AC-6: invalidFileLimits(limits, { hasStorage }) geeft de namen van de foute sleutels (leeg = goed); createApp
-// gebruikt het voor zijn melding. Plus de vaste waarden van de harde grenzen uit de spec ("Grenzen", OV-22).
+// Spec files, AC-6: invalidFileLimits(limits, { hasStorage }) returns the names of the invalid keys (empty = valid);
+// createApp uses it for its message. Plus the fixed values of the hard limits from the spec ("Grenzen", OV-22).
 
 const GOED: FileLimits = {
   maxBytes: 10_485_760,

@@ -7,8 +7,8 @@ import { request } from './request.test-helper.ts';
 import { securityHeaders } from './security-headers.ts';
 import { createWebApp } from './web.ts';
 
-// Elke response van de web-app buiten /api draagt de beveiligingsheaders van de SPA, ook de 404 die `isServable` geeft
-// voor een verborgen bestand of een symlink naar buiten de build. Die 404 lekt geen inhoud en is nooit `immutable`.
+// Every response of the web app outside /api carries the security headers of the SPA, also the 404 that `isServable`
+// gives for a hidden file or a symlink to outside the build. That 404 leaks no content and is never `immutable`.
 
 const dir = mkdtempSync(path.join(tmpdir(), 'weigering-web-'));
 mkdirSync(path.join(dir, 'assets'));
@@ -27,7 +27,7 @@ afterAll(() => {
 const api: App = { fetch: () => Promise.resolve(Response.json({ api: true })) };
 const web = createWebApp(api, dir);
 
-// Paden die `isServable` weigert, met het geheim dat nooit in de body mag staan.
+// Paths that `isServable` refuses, with the secret that may never be in the body.
 const REFUSED: readonly (readonly [string, string, string])[] = [
   ['verborgen bestand', '/.env', 'GEHEIM'],
   ['verborgen bestand met %0a', '/.env%0a', 'GEHEIM'],

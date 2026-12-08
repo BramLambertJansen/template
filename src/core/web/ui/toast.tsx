@@ -3,14 +3,15 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { uiTexts } from '../copy/ui.ts';
 import { Button } from './button.tsx';
 
-// Toast: korte terugkoppeling na een actie ("gelukt" of "fout"). Context zonder globale store: ToastProvider staat in de
-// app-root en rendert de meldingen zelf, één keer voor de hele app en na zijn kinderen, zodat een melding een schilwissel
-// overleeft (spec schillen). Toaster is intern: een eigen <Toaster /> zou dubbele meldingen geven. De lijst heeft
-// data-toaster voor tests, geen rol of aria-live (zie hieronder). Meldingen volgen het thema van het document. Succes is een beleefde statusmelding (role=status, polite), een fout wordt
-// direct voorgelezen (role=alert, assertive). De rol zit op de kaart en er is geen aria-live-container omheen: een role binnen
-// een aria-live-regio laat NVDA de melding dubbel aankondigen. Timing (WCAG 2.2.1): een succes verdwijnt na 5 s en pauzeert
-// zolang de muis erboven staat of de focus erin; een fout verdwijnt niet vanzelf maar blijft tot de gebruiker hem sluit (of tot
-// het maximum van drie hem verdringt).
+// Toast: short feedback after an action ("gelukt" or "fout"). Context without a global store: ToastProvider sits in the
+// app root and renders the toasts itself, once for the whole app and after its children, so a toast survives a shell
+// change (spec schillen). Toaster is internal: a separate <Toaster /> would give duplicate toasts. The list has
+// data-toaster for tests, no role or aria-live (see below). Toasts follow the theme of the document. Success is a
+// polite status message (role=status, polite), an error is announced right away (role=alert, assertive). The role sits
+// on the card and there is no aria-live container around it: a role inside an aria-live region makes NVDA announce the
+// toast twice. Timing (WCAG 2.2.1): a success disappears after 5 s and pauses while the mouse is over it or the focus
+// is in it; an error does not disappear by itself but stays until the user closes it (or the maximum of three pushes it
+// out).
 type ToastTone = 'success' | 'error';
 
 interface ToastItem {
@@ -37,7 +38,7 @@ const MAX_TOASTS = 3;
 const SUCCESS_MS = 5000;
 
 const ToastApiContext = createContext<ToastApi | null>(null);
-// Zonder provider is de lijst leeg; alleen useToast gooit.
+// Without a provider the list is empty; only useToast throws.
 const ToastStateContext = createContext<ToastState>({
   toasts: [],
   dismiss: () => undefined,
@@ -53,9 +54,9 @@ interface Countdown {
   startedAt: number;
 }
 
-// De aftellers van de succes-toasts. Zolang iets vasthoudt (muis of focus op een toast) staan alle aftellers stil; bij het
-// loslaten lopen ze verder met de resterende tijd. `holds` onthoudt per sleutel van welke toast hij is, zodat een toast die
-// sluit of door het maximum wegvalt (React stuurt dan geen mouseleave of blur) niemand vasthoudt.
+// The countdowns of the success toasts. While something holds (mouse or focus on a toast) all countdowns pause; on
+// release they continue with the remaining time. `holds` remembers per key which toast it belongs to, so a toast that
+// closes or drops out through the maximum (React then sends no mouseleave or blur) keeps nothing paused.
 function useCountdowns(remove: (id: number) => void) {
   const countdowns = useRef(new Map<number, Countdown>());
   const holds = useRef(new Map<string, number>());
@@ -110,7 +111,7 @@ function useCountdowns(remove: (id: number) => void) {
     [forget, resume, remove],
   );
 
-  // Ruimt de aftellers en holds op van toasts die niet meer in de lijst staan (het maximum liet ze wegvallen).
+  // Clears the countdowns and holds of toasts that are no longer in the list (the maximum dropped them).
   const prune = useCallback(
     (alive: ReadonlySet<number>) => {
       const held = holds.current.size > 0;

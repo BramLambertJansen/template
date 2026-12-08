@@ -2,8 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { claudeVersieMelding, MIN_CLAUDE_VERSIE } from '../../rails/hooks/lib/claude-versie.mjs';
 import { sessionStart } from '../../rails/hooks/lib/werkstraat.mjs';
 
-// Spec rolhek-dicht AC-3: `onFailure` bestaat pas vanaf Claude Code 2.1.295. Een oudere of onleesbare versie meldt
-// session-start in de context, met dezelfde regels als de doctor. Zonder `claude` (CI) geen melding.
+// Spec rolhek-dicht AC-3: `onFailure` exists only from Claude Code 2.1.295 on. session-start reports an older or
+// unreadable version in the context, with the same lines as the doctor. Without `claude` (CI) no notice.
 const TE_OUD = (versie: string) => [
   `✗ Claude Code ${versie} is te oud: het rolhek valt pas vanaf 2.1.295 dicht bij storing`,
   '  → werk Claude Code bij',
@@ -36,7 +36,7 @@ describe('rolhek-dicht/AC-3: claudeVersieMelding', () => {
   });
 });
 
-// Fake-deps zoals in test/hooks/sessionstart-slank.test.ts; alleen `claude --version` is instelbaar.
+// Fake deps as in test/hooks/sessionstart-slank.test.ts; only `claude --version` can be set.
 function maak(claude: { code: number; output: string }) {
   const calls: string[] = [];
   return {

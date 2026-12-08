@@ -5,20 +5,20 @@ import { Hono } from 'hono';
 import type { App } from './create-app.ts';
 import { securityHeaders } from './security-headers.ts';
 
-// Productieserver voor één origin (ADR 0049): /api gaat naar de API-app, de rest is de gebouwde SPA uit `vite build`
-// (dist/web) met de headers uit security-headers.ts. Bestanden in /assets/ hebben een hash in de naam en mogen
-// onbeperkt in de cache; index.html en andere bestanden nooit zonder controle. Een schermroute zonder bestand
-// (bijv. /admin/accounts) krijgt index.html; de router in de browser neemt het over.
+// Production server for one origin (ADR 0049): /api goes to the API app, the rest is the built SPA from `vite build`
+// (dist/web) with the headers from security-headers.ts. Files in /assets/ have a hash in the name and may stay
+// in the cache without limit; index.html and other files never without revalidation. A screen route without a file
+// (e.g. /admin/accounts) gets index.html; the router in the browser takes over.
 
 const IMMUTABLE = 'public, max-age=31536000, immutable';
 const REVALIDATE = 'no-cache';
 
-// Alleen een pad zonder extensie is een schermroute; een ontbrekend bestand (/oud.js) blijft 404.
+// Only a path without an extension is a screen route; a missing file (/oud.js) stays 404.
 function isScreenRoute(requestPath: string): boolean {
   return path.posix.extname(requestPath) === '';
 }
 
-// Verdediging in de diepte: geen verborgen bestanden (behalve /.well-known/) en geen symlink naar buiten de build.
+// Defence in depth: no hidden files (except /.well-known/) and no symlink to outside the build.
 function isServable(root: string, requestPath: string): boolean {
   const segments = requestPath.split('/');
   if (segments.some((segment, index) => segment.startsWith('.') && !(index === 1 && segment === '.well-known'))) {
@@ -35,7 +35,8 @@ function isServable(root: string, requestPath: string): boolean {
 }
 
 export interface WebAppOptions {
-  // De uploadOrigin van de opslagadapter (spec bestandsopslag, AC-5): komt naast 'self' in connect-src; null of weg = alleen 'self'.
+  // The uploadOrigin of the storage adapter (spec bestandsopslag, AC-5): goes next to 'self' in connect-src; null or
+  // absent = only 'self'.
   readonly uploadOrigin?: string | null;
 }
 
@@ -50,10 +51,10 @@ export function createWebApp(api: App, webDir: string, options: WebAppOptions = 
   const headers = securityHeaders(undefined, options.uploadOrigin);
   const app = new Hono();
 
-  // Eerst /api: de middleware hieronder (SPA-headers, cache) mag API-responses nooit raken (web.test.ts bewaakt dat).
+  // First /api: the middleware below (SPA headers, cache) may never touch API responses (web.test.ts guards that).
   app.all('/api', async (c) => api.fetch(c.req.raw));
   app.all('/api/*', async (c) => api.fetch(c.req.raw));
-  // Ook een geweigerd of ontbrekend bestand krijgt de SPA-headers. Alleen een geslaagd antwoord mag worden opgeslagen.
+  // A refused or missing file also gets the SPA headers. Only a successful response may be stored.
   app.use('*', async (c, next) => {
     c.header('Cache-Control', 'no-store');
     const setHeaders = () => {

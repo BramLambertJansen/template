@@ -4,9 +4,9 @@ import { Button } from './button.tsx';
 import { downloadBlob } from './download.ts';
 import { useErrorText } from './error-texts.tsx';
 
-// Spec privacy, deel B (AC-10, OV-3): laadt de data pas bij een klik en downloadt die als JSON-bestand. Bezig via `busy` op de
-// knop, klaar in een status (voorgelezen), een fout als alert met de tekst van de foutcode (useErrorText). Status en alert
-// verschijnen alleen met inhoud, zoals Notice: een pagina met eigen meldingen houdt zo één status.
+// Spec privacy, part B (AC-10, OV-3): loads the data only on a click and downloads it as a JSON file. Busy via `busy`
+// on the button, done in a status (announced), an error as an alert with the text of the error code (useErrorText).
+// Status and alert appear only with content, like Notice: a page with its own notices thus keeps one status.
 export interface DownloadJsonButtonProps {
   readonly load: () => Promise<unknown>;
   readonly filename: string;

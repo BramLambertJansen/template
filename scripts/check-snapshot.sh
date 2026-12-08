@@ -1,23 +1,23 @@
 #!/usr/bin/env bash
-# pnpm check:snapshot (gate:slow, framework §6): de gegenereerde bestanden zijn gelijk aan wat de migraties opleveren.
-# Draait dezelfde generatie als `pnpm db:generate` in de runner, maar schrijft niets in de repo: alleen vergelijken.
-# Verschil = een migratie zonder bijgewerkte snapshot, of een handmatige wijziging in een gegenereerd bestand.
-# Met een toegevoegde migratie die ouder is dan een bestaande volgt een tweede bouw op volgorde van binnenkomst (onderaan).
+# pnpm check:snapshot (gate:slow, framework §6): the generated files equal what the migrations produce.
+# Runs the same generation as `pnpm db:generate` in the runner, but writes nothing into the repo: only compares.
+# Difference = a migration without an updated snapshot, or a manual change in a generated file.
+# With an added migration that is older than an existing one, a second build in order of arrival follows (at the bottom).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 rm -rf .runner-output/gen
 scripts/runner.sh gen "$@"
-# Niet vergeleken: de \restrict-sleutel (willekeurig per dump) en de twee commentaarregels met de versie van Postgres en
-# pg_dump. Een patchrelease van het image (17.11 → 17.12) verandert het schema niet en mag CI niet rood maken.
+# Not compared: the \restrict key (random per dump) and the two comment lines with the version of Postgres and
+# pg_dump. A patch release of the image (17.11 → 17.12) does not change the schema and may not turn CI red.
 ONSTABIEL='^\\(un)?restrict |^-- Dumped (from database|by pg_dump) version '
 grep -v -E "$ONSTABIEL" .runner-output/gen/schema.snapshot.sql > .runner-output/gen/schema.snapshot.stabiel.sql
 grep -v -E "$ONSTABIEL" db/schema.snapshot.sql > .runner-output/gen/schema.snapshot.repo.sql
 
-# Leerpunten #1079 en #1047: alleen in CI en alleen bij een verschil elk gegenereerd bestand volledig in de joblog, precies zoals
-# `pnpm db:generate` het schrijft (zonder \restrict, met de versieregels), tussen markers met sha256. Een cloudsessie zonder
-# docker haalt ze op met `pnpm db:generate --van-pr <nr>` (scripts/kit/snapshot-van-ci.mjs). stop-commands zorgt dat een regel
-# uit een bestand die op `::` begint geen workflowopdracht wordt.
+# Lessons #1079 and #1047: only in CI and only on a difference every generated file in full in the job log, exactly as
+# `pnpm db:generate` writes it (without \restrict, with the version lines), between markers with sha256. A cloud session without
+# docker fetches them with `pnpm db:generate --van-pr <nr>` (scripts/kit/snapshot-van-ci.mjs). stop-commands makes sure a line
+# from a file that starts with `::` does not become a workflow command.
 print_generated() {
   local token pad bron
   grep -v -E '^\\(un)?restrict ' .runner-output/gen/schema.snapshot.sql > .runner-output/gen/schema.snapshot.db-generate.sql
@@ -43,11 +43,11 @@ if [[ "$fail" -ne 0 ]]; then
   exit 1
 fi
 
-# Tweede bouw (spec template-update, AC-7): is een toegevoegde migratie niet later dan de nieuwste bestaande, dan draait ze in
-# productie na die nieuwere en op een verse database ervoor. Het hulpscript noemt dan alle toegevoegde migraties; alleen dan
-# bouwt de runner het schema nog eens op volgorde van binnenkomst (gen-volgorde zet ze in zijn tijdelijke invoermap, nooit in
-# de werkmap, in hun versievolgorde achter de bestaande) en
-# moet die dump gelijk zijn aan de eerste. Beide doelen schrijven naar .runner-output/gen: de eerste dump gaat eerst opzij.
+# Second build (spec template-update, AC-7): if an added migration is not later than the newest existing one, it runs in
+# production after that newer one and on a fresh database before it. The helper script then names all added migrations; only then
+# does the runner build the schema once more in order of arrival (gen-volgorde puts them in its temporary input directory, never in
+# the worktree, in their version order after the existing ones) and
+# that dump must equal the first. Both targets write to .runner-output/gen: the first dump is set aside first.
 hernoemingen="$(node scripts/kit/migratie-volgorde.mjs)"
 if [[ -n "$hernoemingen" ]]; then
   namen=""
@@ -58,7 +58,7 @@ if [[ -n "$hernoemingen" ]]; then
   cp .runner-output/gen/schema.snapshot.stabiel.sql .runner-output/volgorde/versievolgorde.sql
   rm -rf .runner-output/gen
   if ! scripts/runner.sh gen-volgorde "$@" || [[ ! -f .runner-output/gen/schema.snapshot.sql ]]; then
-    # Een latere migratie bereikt dbmate niet: het stopt bij de falende migratie, ook in productie (leerpunt #810).
+    # dbmate does not reach a later migration: it stops at the failing migration, also in production (lesson #810).
     echo "✗ check:snapshot: de bouw op volgorde van binnenkomst faalt (eerst de bestaande migraties, daarna $namen) → in productie, waar de bestaande migraties al zijn toegepast, faalt een van deze migraties. De eerste fout in de runneruitvoer hierboven is het vertrekpunt; een latere migratie bereikt dbmate niet. Staat de falende migratie nog niet op main, geef haar dan een nieuwer tijdstempel; komt ze uit een templaterelease, houd de update tegen (laat de PR ongemerged) tot die oorzaak een uitvoerbaar herstel heeft (docs/nieuwe-app.md, fouttabel)." >&2
     exit 1
   fi

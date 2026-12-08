@@ -1,6 +1,6 @@
-// Lokale seed (spec accountbeheer, spec rollenregister): een vast account per rol van het register (src/shared/roles.ts), elke
-// beheerrol met het vaste TOTP-geheim. Een rol zonder rij in app.roles faalt hier op de foreign key (23503). Idempotent; draait in `pnpm dev`
-// na de migraties en via `pnpm db:seed`. Weigert buiten APP_ENV=local of tegen een niet-lokale database.
+// Local seed (spec accountbeheer, spec rollenregister): a fixed account per role of the registry (src/shared/roles.ts), every
+// admin role with the fixed TOTP secret. A role without a row in app.roles fails here on the foreign key (23503). Idempotent; runs in `pnpm dev`
+// after the migrations and via `pnpm db:seed`. Refuses outside APP_ENV=local or against a non-local database.
 import pg from 'pg';
 import { createAuth } from '../src/core/api/auth/index.ts';
 import { ensureAccount } from '../src/core/api/dev/ensure-account.ts';
@@ -48,5 +48,5 @@ try {
 } finally {
   await migrator.end();
 }
-// De pool van Better Auth zit in createAuth en zou het proces nog openhouden.
+// The pool of Better Auth lives in createAuth and would keep the process open.
 process.exit(process.exitCode ?? 0);

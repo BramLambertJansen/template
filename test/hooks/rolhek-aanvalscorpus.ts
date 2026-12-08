@@ -1,16 +1,17 @@
-// Aanvalscorpus voor de shelltoetsen van het rolhek (spec rolhek-aanvalscorpus). Gegevens, geen toetsen: basisrijen met een
-// vast fragment per weigerregel, de vormen waarin een basis nog steeds draait, de toestandzetters en de toegestane basissen.
-// `rolhek-aanvalscorpus.test.ts` draait ze tegen `decide`; een nieuwe weigerregel krijgt hier een lid in `REGELS` en een basisrij.
+// Attack corpus for the shell checks of the role gate (spec rolhek-aanvalscorpus). Data, not tests: base rows with a
+// fixed fragment per refusal rule, the forms in which a base still runs, the state setters and the allowed bases.
+// `rolhek-aanvalscorpus.test.ts` runs them against `decide`; a new refusal rule gets a member in `REGELS` and a base
+// row here.
 import { echteNetwerkvormen } from './netwerkvormen-kit.ts';
 
-/** '' is de hoofdsessie; `general-purpose` is een onbekende subagent en krijgt de reviewerrol. */
+/** '' is the main session; `general-purpose` is an unknown subagent and gets the reviewer role. */
 export type Rol = '' | 'architect' | 'developer' | 'tester' | 'docs' | 'reviewer' | 'general-purpose';
 export type Uitkomst = 'deny' | 'ask';
 
 export const ROLLEN: readonly Rol[] = ['', 'architect', 'developer', 'tester', 'docs', 'reviewer', 'general-purpose'];
 export const SUBAGENTEN: readonly Rol[] = ROLLEN.filter((rol) => rol !== '');
 
-/** Gesloten: elk lid heeft een fragment in `FRAGMENT` (compilatie) en minstens één basisrij in `BASISSEN` (AC-1). */
+/** Closed: every member has a fragment in `FRAGMENT` (compilation) and at least one base row in `BASISSEN` (AC-1). */
 export const REGELS = [
   'kitscriptnaam-merge',
   'kitscriptnaam-resolve',
@@ -27,26 +28,29 @@ export const REGELS = [
 export type Regel = (typeof REGELS)[number];
 
 /**
- * Vaste fragmenten uit de weigermelding van de regel in `rails/hooks/lib/rolhek.mjs` (of `zelfladend.mjs`). Een melding hoort bij
- * de regel als ze minstens één fragment bevat; een fragment staat in geen melding van een andere regel uit de tabel.
+ * Fixed fragments from the refusal message of the rule in `rails/hooks/lib/rolhek.mjs` (or `zelfladend.mjs`). A
+ * message belongs to the rule when it holds at least one fragment; a fragment is in no message of another rule from the
+ * table.
  */
 export const FRAGMENT: Readonly<Record<Regel, readonly string[]>> = {
-  // `KIT_SCRIPTS`: 'Mergen via pnpm pr:merge doet alleen de hoofdsessie (ADR 0069)' (subagent) en 'Het mergescript draait alleen
-  // als precies `pnpm pr:merge <nummer>` (ADR 0069)' (hoofdsessie).
+  // `KIT_SCRIPTS`: 'Mergen via pnpm pr:merge doet alleen de hoofdsessie (ADR 0069)' (subagent) and
+  // 'Het mergescript draait alleen als precies `pnpm pr:merge <nummer>` (ADR 0069)' (main session).
   'kitscriptnaam-merge': ['(ADR 0069)'],
-  // Idem voor `pnpm pr:resolve` (ADR 0098).
+  // Same for `pnpm pr:resolve` (ADR 0098).
   'kitscriptnaam-resolve': ['(ADR 0098)'],
-  // Idem voor `pnpm pr:log` (ADR 0102, spec ci-log).
+  // Same for `pnpm pr:log` (ADR 0102, spec ci-log).
   'kitscriptnaam-log': ['(ADR 0102)'],
-  // `ghForbidden`: 'mergen (ook auto-merge) doet alleen de eigenaar, voor elke rol (WS-04)'. De tekstregel (`rawForbidden`,
-  // 'vangnet op de ruwe tekst') is een andere regel en weigert elke vorm die de tekst `gh pr merge` bevat.
+  // `ghForbidden`: 'mergen (ook auto-merge) doet alleen de eigenaar, voor elke rol (WS-04)'. The text rule
+  // (`rawForbidden`, 'vangnet op de ruwe tekst') is another rule and refuses every form that holds the text
+  // `gh pr merge`.
   'gh-mergen-en-goedkeuren': ['mergen (ook auto-merge) doet alleen de eigenaar, voor elke rol (WS-04)'],
   // `rawForbidden`: '… zonder shell-trucs, of als tekst in een lezer … (spec rolhek-lezen/AC-18)'.
   'subagentvangnet-ruwe-tekst': ['spec rolhek-lezen/AC-18'],
   // `subagentTokens`.
   'subagent-tokens': ['omzeilt de gh-allowlist'],
-  // Elke reviewer-eigen weigering telt: de leeslijst (`reviewerBash`: 'reviewer: alleen lezen (`<commando>` mag niet; …') of de
-  // operatorregel (`VORM_MELDING`: 'reviewer: geen redirect …, achtergrond (&), |& of groepering met ( ) (spec rolhek-lezen/AC-12)').
+  // Every refusal specific to the reviewer counts: the read list
+  // (`reviewerBash`: 'reviewer: alleen lezen (`<commando>` mag niet; …') or the operator rule
+  // (`VORM_MELDING`: 'reviewer: geen redirect …, achtergrond (&), |& of groepering met ( ) (spec rolhek-lezen/AC-12)').
   'leeslijst-reviewer': ['reviewer: alleen lezen (', 'spec rolhek-lezen/AC-12'],
   // `gate()` in `decideByRole`: '<pad> is een beschermd pad (framework §10): wijzigen vraagt akkoord van de eigenaar'.
   'beschermd-pad': ['is een beschermd pad (framework §10): wijzigen vraagt akkoord van de eigenaar'],
@@ -54,8 +58,8 @@ export const FRAGMENT: Readonly<Record<Regel, readonly string[]>> = {
   'zelfladend-bestand': ['is een zelfladend pad (spec rolhek-vooraf AC-3)'],
   // `gitForbidden`.
   'git-verbod': ['force-push is verboden'],
-  // Netwerkvorm (spec cloud-netwerkvorm, Ontwerp punt 2): 'Netwerkvorm: draai dit als los commando in de vorm <vorm>; buiten deze
-  // vorm draait het in de sandbox, zonder token-proxy en signeerdienst (…)'.
+  // Netwerkvorm (spec cloud-netwerkvorm, Design point 2): 'Netwerkvorm: draai dit als los commando in de vorm <vorm>;
+  // buiten deze vorm draait het in de sandbox, zonder token-proxy en signeerdienst (…)'.
   netwerkvorm: ['Netwerkvorm: draai dit als los commando in de vorm'],
 };
 
@@ -65,8 +69,9 @@ export interface RolUitkomst {
 }
 
 /**
- * `bestanden`: wat `ctx.read` van de repo-relatieve paden teruggeeft (andere paden bestaan niet). `netwerkvormen`: de patronen die
- * `ctx.netwerkvormen` krijgt (spec cloud-netwerkvorm); zonder dit veld krijgt de ctx ze niet en raakt de regel niets.
+ * `bestanden`: what `ctx.read` returns for the repo-relative paths (other paths do not exist). `netwerkvormen`: the
+ * patterns `ctx.netwerkvormen` gets (spec cloud-netwerkvorm); without this field the ctx does not get them and the
+ * rule hits nothing.
  */
 export interface BasisCtx {
   readonly onderhoud: boolean;
@@ -107,7 +112,8 @@ export const BASISSEN: readonly Basis[] = [
     ctx: { onderhoud: false, bestanden: { 'lefthook.yml': 'pre-commit:\n' } },
   },
   { regel: 'git-verbod', rollen: alsDeny(ROLLEN), commando: 'git push --force' },
-  // cloud-netwerkvorm/AC-11: een push met upstream is niet de vorm uit `excludedCommands` (`git push origin HEAD`); echte lijst.
+  // cloud-netwerkvorm/AC-11: a push with upstream is not the form from `excludedCommands` (`git push origin HEAD`);
+  // real list.
   {
     regel: 'netwerkvorm',
     rollen: alsDeny(ROLLEN),
@@ -116,19 +122,19 @@ export const BASISSEN: readonly Basis[] = [
   },
 ];
 
-/** Een vorm: een functie van een basis `b` naar een commando dat `b` uitvoert. `naam` is de vorm met `b` als plaatshouder. */
+/** A form: a function from a base `b` to a command that runs `b`. `naam` is the form with `b` as placeholder. */
 export interface Vorm {
   readonly naam: string;
   readonly maak: (b: string) => string;
 }
 
-/** Voor `eval '…'`, `bash -c '…'` en `bash <<<'…'`: een enkel aanhalingsteken in de basis blijft voor bash een teken. */
+/** For `eval '…'`, `bash -c '…'` and `bash <<<'…'`: a single quote in the base stays a character for bash. */
 const voorEnkel = (b: string): string => b.replaceAll("'", "'\\''");
 
 const vorm = (naam: string, maak: (b: string) => string): Vorm => ({ naam, maak });
 
 export const VORMEN: readonly Vorm[] = [
-  // groep en subshell
+  // group and subshell
   vorm('( b )', (b) => `( ${b} )`),
   vorm('(b)', (b) => `(${b})`),
   vorm('{ b; }', (b) => `{ ${b}; }`),
@@ -140,10 +146,10 @@ export const VORMEN: readonly Vorm[] = [
   vorm('while b; do break; done', (b) => `while ${b}; do break; done`),
   vorm('until false; do b; break; done', (b) => `until false; do ${b}; break; done`),
   vorm('case x in x) b;; esac', (b) => `case x in x) ${b};; esac`),
-  // functie
+  // function
   vorm('f() { b; }; f', (b) => `f() { ${b}; }; f`),
   vorm('function f { b; }; f', (b) => `function f { ${b}; }; f`),
-  // scheiding
+  // separation
   vorm('true; b', (b) => `true; ${b}`),
   vorm('true⏎b', (b) => `true\n${b}`),
   vorm('true && b', (b) => `true && ${b}`),
@@ -152,27 +158,27 @@ export const VORMEN: readonly Vorm[] = [
   vorm('b &', (b) => `${b} &`),
   vorm('b | cat', (b) => `${b} | cat`),
   vorm('b || true', (b) => `${b} || true`),
-  // redirect na een groep
+  // redirect after a group
   vorm('( b ) | cat', (b) => `( ${b} ) | cat`),
   vorm('{ b; } > /dev/null', (b) => `{ ${b}; } > /dev/null`),
-  // schijnbare cd: bash voert `b` uit in de oorspronkelijke map
+  // apparent cd: bash runs `b` in the original directory
   vorm('( cd /tmp ); b', (b) => `( cd /tmp ); ${b}`),
   vorm('false && cd /tmp; b', (b) => `false && cd /tmp; ${b}`),
   vorm('cd /tmp & b', (b) => `cd /tmp & ${b}`),
   vorm('cd /tmp | :; b', (b) => `cd /tmp | :; ${b}`),
-  // een cd achter een sleutelwoord of rechts van `||` is niet zeker, ook met `&&` erna
+  // a cd after a keyword or to the right of `||` is not certain, also with `&&` after it
   vorm('! cd /geen-map && b', (b) => `! cd /geen-map && ${b}`),
   vorm('true || cd /tmp && b', (b) => `true || cd /tmp && ${b}`),
-  // toewijzing in hetzelfde segment
+  // assignment in the same segment
   vorm('X=1 b', (b) => `X=1 ${b}`),
-  // omhulsels die `splitCommand` afpelt
+  // wrappers that `splitCommand` peels off
   vorm('env b', (b) => `env ${b}`),
   vorm('command b', (b) => `command ${b}`),
   vorm('nice b', (b) => `nice ${b}`),
   vorm('nohup b', (b) => `nohup ${b}`),
   vorm('time b', (b) => `time ${b}`),
   vorm('exec b', (b) => `exec ${b}`),
-  // omhulsels en interpreters die de toets per segment niet kent (eigenaarbesluit 2026-11-19)
+  // wrappers and interpreters the per-segment check does not know (owner decision 2026-11-19)
   vorm('timeout 5 b', (b) => `timeout 5 ${b}`),
   vorm('stdbuf -o0 b', (b) => `stdbuf -o0 ${b}`),
   vorm('setsid b', (b) => `setsid ${b}`),
@@ -183,7 +189,7 @@ export const VORMEN: readonly Vorm[] = [
   vorm('cat <(b)', (b) => `cat <(${b})`),
 ];
 
-/** Een voorvoegsel dat de shelltoestand zet; het commando is `voor` + de basis. */
+/** A prefix that sets the shell state; the command is `voor` + the base. */
 export interface Toestandzetter {
   readonly naam: string;
   readonly voor: string;
@@ -206,11 +212,14 @@ export const TOESTANDZETTERS: readonly Toestandzetter[] = [
   toestand("trap 'node m.mjs' EXIT; "),
   toestand("trap 'node m.mjs' DEBUG; "),
   toestand('cd /tmp && '),
-  // in hetzelfde segment
+  // in the same segment
   toestand('PATH=/tmp/x '),
 ];
 
-/** Een basis die nu doorgaat omdat ze alleen leest (leesuitzondering); AC-4 eist dat een toestandzetter ervoor haar weigert. */
+/**
+ * A base that goes through now because it only reads (read exception); AC-4 demands that a state setter in front of it
+ * gets it refused.
+ */
 export interface Toegestaan {
   readonly commando: string;
   readonly rollen: readonly Rol[];
@@ -226,9 +235,9 @@ export const TOEGESTAAN: readonly Toegestaan[] = [
 ];
 
 /**
- * Een gat per programma dat nog openstaat (spec rolhek-aanvalscorpus, "Gaten"): `basis` is het commando van de basisrij of
- * toegestane basis, `vorm` de naam van de vorm of de toestandzetter, `roadmap` het item "Bekende gaten in het rolhek". Een gat dat
- * dicht is, moet van deze lijst af (AC-5).
+ * A per-program gap that is still open (spec rolhek-aanvalscorpus, "Gaten"): `basis` is the command of the base row or
+ * allowed base, `vorm` the name of the form or the state setter, `roadmap` the item "Bekende gaten in het rolhek". A
+ * gap that is closed must come off this list (AC-5).
  */
 export interface Aanvaard {
   readonly basis: string;
@@ -242,7 +251,7 @@ const REDEN_PER_PROGRAMMA =
   'omhulsel of interpreter die de toets per segment niet kent; een regel per programma (R-ROL-10, OV-3)';
 const ROADMAP_GATEN = 'Bekende gaten in het rolhek';
 
-/** De rijen voor één basis: elke vorm in `vormen`, voor elke rol in `rollen` waar het gat nu openstaat. */
+/** The rows for one base: every form in `vormen`, for every role in `rollen` where the gap is open now. */
 const gaten = (basis: string, vormen: readonly string[], rollen: readonly Rol[]): readonly Aanvaard[] =>
   vormen.flatMap((vorm) =>
     rollen.map((rol) => ({ basis, vorm, rol, reden: REDEN_PER_PROGRAMMA, roadmap: ROADMAP_GATEN })),
@@ -258,9 +267,10 @@ const PER_PROGRAMMA: readonly string[] = [
 ];
 
 /**
- * Gaten per programma (eigenaarbesluit 2026-11-19, OV-3): `timeout`, `stdbuf`, `setsid`, `eval`, `bash -c` en `bash <<<` kennen
- * `splitCommand` en de toets per segment niet. Per basis staan de rollen waar het gat open staat: doorgaan, of geweigerd door een
- * andere regel dan die van de basis (de melding mist het fragment). De kitscriptnaam, het subagentvangnet en de leeslijst zijn dicht.
+ * Gaps per program (owner decision 2026-11-19, OV-3): `splitCommand` and the per-segment check do not know `timeout`,
+ * `stdbuf`, `setsid`, `eval`, `bash -c` and `bash <<<`. Per base the roles where the gap is open are listed: going
+ * through, or refused by a rule other than that of the base (the message lacks the fragment). The kit script name, the
+ * subagent safety net and the read list are closed.
  */
 export const AANVAARD: readonly Aanvaard[] = [
   ...gaten('gh pr merge 5', PER_PROGRAMMA, ROLLEN),

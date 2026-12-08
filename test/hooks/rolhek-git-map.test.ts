@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 
-// ADR 0045 (anker en onderhoudsmodus): remote-URL, refs en objecten staan in `.git`; de vertrouwensbasis mag nooit door een
-// Edit/Write van welke rol ook worden gewijzigd, in of buiten de onderhoudsmodus.
+// ADR 0045 (anchor and maintenance mode): remote URL, refs and objects are in `.git`; the trust base may never be
+// changed by an Edit/Write of any role, in or outside maintenance mode.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 const basis = {
@@ -57,7 +57,8 @@ describe('schrijven in .git is verboden voor elke rol', () => {
   });
 });
 
-// De onderhoudsmodus geldt alleen in de template-repo: daar mag de agent frameworkwerk doen, in een app blijft `.claude/**` dicht.
+// Maintenance mode applies only in the template repo: there the agent may do framework work, in an app `.claude/**`
+// stays closed.
 describe('template tegenover app: .claude/settings.local.json', () => {
   const lokaal = (agent?: string) => write(`${ROOT}/.claude/settings.local.json`, agent);
 
@@ -78,7 +79,7 @@ describe('template tegenover app: .claude/settings.local.json', () => {
   });
 });
 
-// Dezelfde grens via Bash: een commando dat in `.git` schrijft is voor elke rol een deny, ook de hoofdsessie.
+// The same boundary via Bash: a command that writes in `.git` is a deny for every role, also the main session.
 describe('schrijven in .git via Bash is verboden voor elke rol', () => {
   const bash = (command: string, agent?: string) => ({
     tool_name: 'Bash',

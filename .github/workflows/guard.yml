@@ -1,6 +1,6 @@
-# Guard (framework §10, ADR 0040, ADR 0089). pull_request_target draait altijd de workflow en de scripts van de default
-# branch; de PR is hier alleen git-data: geen checkout van de PR, geen install, niets uit de PR uitvoeren.
-# Eén job, `check-core`, een verplichte check (`scripts/github-ruleset.sh`).
+# Guard (framework §10, ADR 0040, ADR 0089). pull_request_target always runs the workflow and the scripts of the default
+# branch; the PR is only git data here: no checkout of the PR, no install, nothing from the PR is run.
+# One job, `check-core`, a required check (`scripts/github-ruleset.sh`).
 name: guard
 
 on:
@@ -50,8 +50,8 @@ jobs:
           git -c "http.https://github.com/.extraheader=$auth" fetch --no-tags --quiet origin \
             "+refs/pull/${PR_NUMBER}/head:refs/guard/head" "+refs/heads/${BASE_REF}:refs/guard/base"
           [ "$(git rev-parse refs/guard/head)" = "$HEAD_SHA" ] || { echo "::error::de PR is intussen verder; draai de guard opnieuw"; exit 1; }
-          # base.sha in de payload blijft staan als main doorschuift (bijv. een andere PR is net gemerged): vooruit is
-          # toegestaan, een herschreven main niet. De scripts komen uit BASE_SHA, een echte commit van main.
+          # base.sha in the payload stays put when main moves on (e.g. another PR was just merged): forward is
+          # allowed, a rewritten main is not. The scripts come from BASE_SHA, a real commit of main.
           git merge-base --is-ancestor "$BASE_SHA" refs/guard/base || { echo "::error::BASE_SHA zit niet in de geschiedenis van main"; exit 1; }
           git cat-file -e "${BASE_SHA}^{commit}"
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
@@ -59,9 +59,9 @@ jobs:
           version: 2026.11.12
           install_args: node
       - name: check-core
-        # check-core (ADR 0040): een PR in een app wijzigt src/core/ niet, behalve via een template-merge. In de template zelf
-        # uit (onderhoud.repository in .claude/gates.json van main). De scripts komen uit de vertrouwde basis; het script
-        # haalt template/main zelf op van de vaste template-URL.
+        # check-core (ADR 0040): a PR in an app does not change src/core/, except via a template merge. Off in the template
+        # itself (onderhoud.repository in .claude/gates.json of main). The scripts come from the trusted base; the script
+        # fetches template/main itself from the fixed template URL.
         env:
           REPO: ${{ github.repository }}
         run: node scripts/kit/check-core.mjs
