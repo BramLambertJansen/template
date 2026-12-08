@@ -161,8 +161,9 @@ confirms D1 to D18 with the merge of this spec):
   `{name}`, `$1`), AC ids, R-ids in their form on `main`, ADR numbers, `spec <namespace>` and `deel`/`part <letter>`
   references (lesson #1258; `deel X` may become `part X`), paths, URLs, code in backticks, numbers byte-equal with their
   unit and decimal separator (lesson #1273; a separator change is behaviour and goes in its own `none` commit with the
-  reason), and the machine-read symbols `✓`, `✗`, `→`, `⚠` and the leading tool prefix of a message (`rolhek:`,
-  `check:invariance:`, any `<name>:` before the first space). A parsed word of `.kit/parser-keywords.json` stays verbatim
+  reason), and the machine-read symbols `✓`, `✗`, `→`, `⚠` and the leading tool prefix of a message: `rolhek:` or the
+  name of a script of `package.json` followed by `:` (`check:invariance:`, `ratchet:`), which phase 8 renames. An
+  ordinary word with a colon (`Gebruik:`, `Fout:`, `Let op:`) is prose and is translated. A parsed word of `.kit/parser-keywords.json` stays verbatim
   too, except where K1 or K5 switches it together with its reader; that exception is checked by the reviewer and by the
   strict channel `parser-keywords` (a listed literal that leaves its file without `--write` is red), not by rule 2.
 - D12 readers found by search (lessons #1318, #1319, #1210): before translating, the part runs for each listed file
@@ -309,6 +310,7 @@ n/a — no external service. GitHub text keeps working through the bilingual rea
   - a token outside a literal changed: `A4: <the token difference as today>`
   - a reference in a literal changed: `A4: string references: <the first line of bucketCompare>`
   - a placeholder changed: `A4: placeholder changed: "<old>" -> "<new>"`
+  - a symbol or tool prefix changed: `A4: symbol or prefix changed: "<old>" -> "<new>"`
   - regex flags changed: `A4: regex flags changed: "<old>" -> "<new>"`
   - JSX text under `strings`: `A4: JSX text is UI text (spec ui-language)`
   - `pnpm check:language --units <file>`: one line per unit, `<line> <kind> <dutch|-> <text>`.
@@ -324,7 +326,8 @@ Check rules, part A:
    stay. Any other file type is red with `strings: no check for this file type`.
 2. Per changed literal: `bucketCompare` over its old and new text is empty (AC ids, R-ids with the prefixes in state
    `both` or `new-only`, ADR numbers, paths, URLs, code spans, numbers with their unit), the placeholders are equal in
-   order, the symbols `✓ ✗ → ⚠` are equal as a multiset, a leading `<name>:` prefix is byte-equal, and
+   order, the symbols `✓ ✗ → ⚠` are equal as a multiset, a leading tool prefix of D11 (`rolhek:` or a `package.json` script
+   name with `:`) is byte-equal, and
    `spec <namespace>` references are equal with `deel <x>` read as `part <x>`.
 3. `test-names` stays as it is; a `strings` commit may change test names too, so a part needs one kind (`--one-kind`).
 4. Runs (lesson #1290): consecutive first-parent commits with the same trailer kind are judged as one change, from the
@@ -362,8 +365,8 @@ Part A — tools
 - **english-conversion-strings/AC-2** — Given a literal that holds an AC id, an R-id, an ADR number, a path, a URL, a
   code span, a number with a unit, a `%s` or `{name}` placeholder, a `✗` or `→`, a leading `rolhek:` prefix, or a
   `spec <namespace>, deel <x>` reference, when a `strings` commit drops or changes one of them, then A4 reports
-  `string references` or `placeholder changed`; the same
-  literal translated with all of them kept, `deel X` written `part X`, or an R-id under its new name once its prefix is
+  `string references`, `placeholder changed` or `symbol or prefix changed`; the same literal translated with all of them
+  kept, `deel X` written `part X`, `Gebruik:` written `Usage:`, or an R-id under its new name once its prefix is
   `both`, is green. Test: `test/scripts/invariance-strings.test.ts` (new)
 - **english-conversion-strings/AC-3** — Given a `.json`, a `.sql` and a `.sh` file, when a `strings` commit changes only
   their string values, then nothing is reported; a changed key, command, option or SQL token is reported; a `.md` or
