@@ -2,7 +2,7 @@ import { copy } from '#web/copy/ui.ts';
 import { Card, CardContent, DownloadJsonButton, Section, Text } from '#web/ui/index.ts';
 import { loadExport } from './queries.ts';
 
-// The local date (YYYY-MM-DD) of the browser, for the file name (spec privacy, "Hergebruik en UX").
+// The local date (YYYY-MM-DD) of the browser, for the file name (spec privacy, "Reuse and UX").
 function localDate(at: Date): string {
   const month = String(at.getMonth() + 1).padStart(2, '0');
   const day = String(at.getDate()).padStart(2, '0');
