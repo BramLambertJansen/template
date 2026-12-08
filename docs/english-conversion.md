@@ -296,8 +296,9 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [x] Part K: the role gate in `rails/hooks/lib` (`test/scripts/english-comments-k.test.ts`).
 - [x] Part L: the other `rails/hooks`, `rails/eslint`, `.claude/hooks` (34 files, 416 units at `eed26b95`;
       `test/scripts/english-comments-l.test.ts`).
-- [ ] Part M: `test/hooks`, first half.
-- [ ] Part N: `test/hooks`, second half.
+- [x] Part M: `test/hooks`, first half, up to and including the boundary `test/hooks/rolhek-logscript.test.ts`, 51 files,
+      534 units (`test/scripts/english-comments-m.test.ts`).
+- [ ] Part N: `test/hooks`, second half, the files after the boundary `test/hooks/rolhek-logscript.test.ts` of part M.
 - [ ] Part O: `test/rails`, first half.
 - [ ] Part P: `test/rails`, second half.
 - [x] Part Q: `test/scripts`, first half, up to and including the boundary `test/scripts/nieuwe-app-kit.ts`, 72 files,

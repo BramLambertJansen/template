@@ -1,8 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
-// De vijf rollen en de skills (framework §8, ADR 0045): vaste frontmatter, zodat de werkstraat niet ongemerkt verschuift.
-// Schrijfrecht per rol bepaalt het rolhek (.claude/gates.json), niet de tools-lijst; alleen de reviewer is hier beperkt.
+// The five roles and the skills (framework §8, ADR 0045): fixed frontmatter, so the workflow does not shift unnoticed.
+// The role gate (.claude/gates.json) sets write access per role, not the tools list; only the reviewer is limited here.
 function frontmatter(file: string): Record<string, string> {
   const text = readFileSync(file, 'utf8');
   const block = /^---\n([\s\S]*?)\n---\n/.exec(text)?.[1] ?? '';
@@ -47,7 +47,7 @@ describe('subagents', () => {
   });
 });
 
-// WS-06: MCP-tools zijn voor deze rollen uit het gereedschap gehaald (naast het rolhek, dat subagent-MCP weigert).
+// WS-06: MCP tools are removed from the toolset for these roles (besides the role gate, which refuses subagent MCP).
 describe('subagents: geen MCP (WS-06)', () => {
   test.each(['tester', 'docs', 'architect'])('%s: disallowedTools bevat mcp__*', (role) => {
     const list = (frontmatter(`.claude/agents/${role}.md`)['disallowedTools'] ?? '')
@@ -87,9 +87,9 @@ describe('skills', () => {
   });
 });
 
-// Overnameplan 1a: Claude Code leest de frontmatter als YAML. Een plain scalar met `: ` of ` #` weigert strikte YAML, en een
-// waarde die met een indicator begint, betekent iets anders. Zonder YAML-dependency: deze regels dekken de vorm die
-// agents en skills gebruiken (één `sleutel: waarde` per regel).
+// Overnameplan 1a: Claude Code reads the frontmatter as YAML. Strict YAML refuses a plain scalar with `: ` or ` #`, and
+// a value that starts with an indicator means something else. Without a YAML dependency: these rules cover the shape
+// that agents and skills use (one `sleutel: waarde` per line).
 const INDICATOR = /^[-?:,[\]{}#&*!|>%@`]/;
 
 function yamlFouten(file: string, text: string): string[] {
@@ -108,7 +108,7 @@ function yamlFouten(file: string, text: string): string[] {
   });
 }
 
-// GEWIJZIGD (spec agents-leveren, PR-3): alleen de testnamen kregen hun AC-id (AC-5, AC-6), voor de AC-dekking.
+// CHANGED (spec agents-leveren, PR-3): only the test names got their AC id (AC-5, AC-6), for the AC coverage.
 describe('frontmatter is strikte YAML (overnameplan 1a)', () => {
   const files = [
     ...readdirSync('.claude/agents')

@@ -1,8 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
-// Spec agents-leveren (punt 1c): geen geneste subagents of MCP voor de rollen, en een vast budget met skelet eerst voor de
-// reviewer en de architect (leerpunten #792, #676). Alleen de hoofdsessie start subagents.
+// Spec agents-leveren (point 1c): no nested subagents or MCP for the roles, and a fixed budget with skeleton first for
+// the reviewer and the architect (lessons #792, #676). Only the main session starts subagents.
 function frontmatter(tekst: string): Record<string, string> {
   const blok = /^---\n([\s\S]*?)\n---\n/.exec(tekst)?.[1] ?? '';
   return Object.fromEntries(
@@ -20,7 +20,7 @@ const lijst = (waarde: string | undefined): string[] =>
     .map((deel) => deel.trim())
     .filter((deel) => deel !== '');
 
-/** Waarom deze rol nog een geneste subagent of MCP kan starten; leeg is goed. */
+/** Why this role can still start a nested subagent or MCP; empty is good. */
 function gereedschapFouten(rol: string, tekst: string): string[] {
   const meta = frontmatter(tekst);
   if (meta['tools'] !== undefined) {
@@ -35,7 +35,7 @@ function gereedschapFouten(rol: string, tekst: string): string[] {
     .map((tool) => `${rol}: disallowedTools mist ${tool}`);
 }
 
-/** De tekst vóór de eerste genummerde stap. */
+/** The text before the first numbered step. */
 function voorStap1(tekst: string): string {
   const lichaam = tekst.replace(/^---\n[\s\S]*?\n---\n/, '');
   const index = lichaam.search(/^1\. /m);
@@ -67,9 +67,9 @@ describe('agents-leveren/AC-11 geen geneste Agent-tool en geen MCP voor de rolle
   });
 });
 
-// R-TEST-02: deze toetsen kijken naar structuur (de alinea `Budget:` vóór stap 1, het getal, het skelet, de kop
-// `## Report`), niet naar hele zinnen; een herformulering met dezelfde eisen blijft groen.
-/** De alinea vóór stap 1 die met `Budget:` begint. */
+// R-TEST-02: these tests look at structure (the paragraph `Budget:` before step 1, the number, the skeleton, the
+// heading `## Report`), not at whole sentences; a rewording with the same requirements stays green.
+/** The paragraph before step 1 that starts with `Budget:`. */
 function budgetAlinea(tekst: string): string {
   return (
     voorStap1(tekst)
@@ -86,9 +86,9 @@ describe('agents-leveren/AC-12 en AC-13 budget en skelet eerst', () => {
     const budget = budgetAlinea(reviewer);
     expect(budget).toMatch(/\b25 tool calls\b/);
     expect(budget).toMatch(/\bskeleton\b/);
-    // GEWIJZIGD (agents-leveren PR-5, review B1): ook het randgeval "budget op" blijft staan.
+    // CHANGED (agents-leveren PR-5, review B1): the edge case "budget op" also stays.
     expect(budget).toMatch(/not checked/);
-    // De afsluiting staat in de eigen sectie `## Report` (SubagentStop-hook); een vermelding elders telt niet.
+    // The closing is in its own section `## Report` (SubagentStop hook); a mention elsewhere does not count.
     const start = reviewer.indexOf('\n## Report\n');
     expect(start).toBeGreaterThan(-1);
     expect(reviewer.slice(start)).toContain('`## Bevindingen`');
@@ -99,7 +99,7 @@ describe('agents-leveren/AC-12 en AC-13 budget en skelet eerst', () => {
     const budget = budgetAlinea(lees('architect'));
     expect(budget).toMatch(/\b15 tool calls\b/);
     expect(budget).toMatch(/\bskeleton\b/);
-    // GEWIJZIGD (agents-leveren PR-5, review B3): het skelet volgt het sjabloon.
+    // CHANGED (agents-leveren PR-5, review B3): the skeleton follows the template.
     expect(budget).toMatch(/\btemplate\b/);
   });
 

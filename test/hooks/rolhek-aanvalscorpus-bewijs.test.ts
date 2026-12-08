@@ -3,10 +3,11 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 
-// Bewijsbestand voor leerpunt #847 (spec rolhek-aanvalscorpus, OV-1): het ene structurele gat dat het corpus op `main` vindt, op
-// zichzelf en zonder het corpusbestand (de job `leerpunt-bewijs` kopieert alleen dit bestand naar de basis). Een groep `{ b; }`
-// rond een commando laat het rolhek het commando niet meer zien: `git push --force` is verboden voor elke rol (WS-04), maar
-// `{ git push --force; }` gaat door. De rest van het corpus (vormen × basissen × rollen) staat in `rolhek-aanvalscorpus.test.ts`.
+// Evidence file for lesson #847 (spec rolhek-aanvalscorpus, OV-1): the one structural gap the corpus finds on `main`,
+// on its own and without the corpus file (the job `leerpunt-bewijs` copies only this file to the base). A group
+// `{ b; }` around a command hides the command from the role gate: `git push --force` is forbidden for every role
+// (WS-04), but `{ git push --force; }` goes through. The rest of the corpus (forms × bases × roles) is in
+// `rolhek-aanvalscorpus.test.ts`.
 const config = loadConfig(readFileSync(path.resolve(import.meta.dirname, '../../.claude/gates.json'), 'utf8'));
 
 const ROLLEN = ['', 'architect', 'developer', 'tester', 'docs', 'reviewer', 'general-purpose'];

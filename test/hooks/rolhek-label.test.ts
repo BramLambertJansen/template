@@ -2,8 +2,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { decide, ghForbidden, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 
-// compacte-kennisbasis-rails/AC-17 (PR 6b-1, gate-label weg): geen enkele rol zet of haalt een label bij `gh pr create` of
-// `gh pr edit`, ongeacht de labelnaam. Leesfilters (`gh pr list --label x`) en de leerpuntvorm van `gh issue create` blijven.
+// compacte-kennisbasis-rails/AC-17 (PR 6b-1, gate label gone): no role sets or removes a label with `gh pr create` or
+// `gh pr edit`, whatever the label name. Read filters (`gh pr list --label x`) and the lesson form of `gh issue create`
+// stay.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 const ctx = {
@@ -82,8 +83,8 @@ describe('compacte-kennisbasis-rails/AC-17: labels op een PR zet geen enkele rol
 
   test('compacte-kennisbasis-rails/AC-17 hoofdsessie: leesfilters en edits zonder label houden hun uitslag (allow)', () => {
     expect(verdict('gh issue list --label bug')).toBe('allow');
-    // GEWIJZIGD (ADR 0101, leerlus-bewijs/AC-11): een gh issue edit zonder --repo is voor de hoofdsessie nu ask; de
-    // bedoeling (een edit zonder label wordt niet geweigerd) toetst deze regel daarom in de geldige vorm met de template-repo.
+    // CHANGED (ADR 0101, leerlus-bewijs/AC-11): a gh issue edit without --repo is now ask for the main session; so this
+    // line tests the intent (an edit without a label is not refused) in the valid form with the template repo.
     expect(verdict('gh issue edit --repo BramLambertJansen/template 1 --title t')).toBe('allow');
     expect(verdict('gh pr edit 1 --title t')).toBe('allow');
   });

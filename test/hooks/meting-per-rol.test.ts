@@ -4,7 +4,7 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { regel } from '../../rails/hooks/lib/meting.mjs';
 
-// `tc` in de meetregel: alleen het gehele getal totalToolUseCount van een Agent/Task-run, niets anders uit tool_response
+// `tc` in the metrics line: only the integer totalToolUseCount of an Agent/Task run, nothing else from tool_response
 // (spec agents-leveren, PR-1).
 const cwd = mkdtempSync(path.join(tmpdir(), 'meting-per-rol-'));
 const nu = new Date('2026-11-19T10:00:00.000Z');

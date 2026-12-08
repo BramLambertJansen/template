@@ -7,9 +7,9 @@ import { padNiveau, samengevoegd } from '../../rails/hooks/lib/padtabel.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import * as runner from '../../rails/hooks/lib/runner-authority.mjs';
 
-// spec ci-log (docs/template/specs/ci-log.md, ADR 0102), tests vóór de bouw: AC-7 het rolhek op `pnpm pr:log <nr>` (ctx-veld
-// `kitTrusted`, los van `mergeTrusted`), AC-8 de ankertoets in runner-authority.mjs, AC-9 de configuratie. De vorm volgt
-// test/hooks/rolhek-gesprekken-sluiten.test.ts.
+// spec ci-log (docs/template/specs/ci-log.md, ADR 0102), tests before the build: AC-7 the role gate on
+// `pnpm pr:log <nr>` (ctx field `kitTrusted`, separate from `mergeTrusted`), AC-8 the anchor check in
+// runner-authority.mjs, AC-9 the configuration. The shape follows test/hooks/rolhek-gesprekken-sluiten.test.ts.
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 
 interface Opties {
@@ -152,7 +152,7 @@ describe('ci-log/AC-8 ankertoets in runner-authority.mjs', () => {
   });
 });
 
-// AC-9: de configuratie.
+// AC-9: the configuration.
 function sectie(waarde: unknown): Record<string, unknown> {
   return typeof waarde === 'object' && waarde !== null && !Array.isArray(waarde)
     ? Object.fromEntries(Object.entries(waarde))
@@ -166,7 +166,7 @@ function teksten(waarde: unknown): string[] {
 describe('ci-log/AC-9 configuratie', () => {
   const settings = sectie(JSON.parse(readFileSync('.claude/settings.json', 'utf8')));
 
-  // Spec-hertoets B-1: in ask, zoals pr:merge en pr:resolve; het rolhek geeft het vrij als de ankertoets klopt.
+  // Spec re-check B-1: in ask, like pr:merge and pr:resolve; the role gate releases it when the anchor check holds.
   test('ci-log/AC-9: .claude/settings.json heeft Bash(pnpm pr:log *) in permissions.ask en niet in allow', () => {
     const permissies = sectie(settings['permissions']);
     expect(teksten(permissies['ask'])).toContain('Bash(pnpm pr:log *)');
@@ -189,8 +189,9 @@ describe('ci-log/AC-9 configuratie', () => {
   });
 });
 
-// Bouwreview N-1: op een echte git-fixture (anker = main, branch eraf), zoals test/hooks/rolhek-pr-merge.test.ts. Zo staat vast
-// dat de ankertoets van het logscript de modus niet leest (ADR 0102 punt 2) en wel de bestanden en `node_modules/.bin`.
+// Build review N-1: on a real git fixture (anchor = main, branch off it), like test/hooks/rolhek-pr-merge.test.ts. This
+// pins that the anchor check of the log script does not read the mode (ADR 0102 point 2) and does read the files and
+// `node_modules/.bin`.
 const ROOTS: string[] = [];
 const GIT_ENV = {
   GIT_AUTHOR_NAME: 'Log test',
