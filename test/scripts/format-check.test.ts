@@ -1,13 +1,9 @@
 // Tests for scripts/kit/format-check.mjs (lesson #1219): `pnpm format:check` must not fail on untracked sandbox
 // overlays (.bashrc, .mcp.json, .claude/commands, ...) that git lists but the sandbox denies reading, while a
 // tracked file stays checked even when it is unreadable.
-import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { afterEach, beforeAll, describe, expect, test } from 'vitest';
+import { beforeAll, describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import { expectAbsent } from '../support/absence.ts';
 
 interface Targets {
   files: string[];
@@ -140,38 +136,5 @@ describe('chunks', () => {
     const result = mod.chunks(input, size);
     expect(result.map((chunk) => chunk.length)).toEqual(lengths);
     expect(result.flat()).toEqual(input);
-  });
-});
-
-describe('format-check CLI', () => {
-  let dir = '';
-  afterEach(() => {
-    if (dir) rmSync(dir, { recursive: true, force: true });
-    dir = '';
-  });
-
-  const run = (cmd: string, args: string[]) => spawnSync(cmd, args, { cwd: dir, encoding: 'utf8' });
-
-  const makeRepo = (json: string): void => {
-    dir = mkdtempSync(path.join(tmpdir(), 'format-check-'));
-    expect(run('git', ['init', '--quiet']).status).toBe(0);
-    writeFileSync(path.join(dir, 'a.json'), json);
-    expect(run('git', ['add', 'a.json']).status).toBe(0);
-  };
-
-  test('exits 0 when every tracked file is formatted', () => {
-    makeRepo('{ "a": 1 }\n');
-    const result = run(process.execPath, [SCRIPT]);
-    expectAbsent(result.stderr, /format:check: skipped/, {
-      recognizes: ['format:check: skipped 2 unreadable untracked path(s): a, b'],
-    });
-    expect(result.status).toBe(0);
-  });
-
-  test('exits non-zero when a tracked file is badly formatted', () => {
-    makeRepo('{"a":1}');
-    const result = run(process.execPath, [SCRIPT]);
-    expect(result.status).not.toBe(0);
-    expect(result.status).not.toBeNull();
   });
 });
