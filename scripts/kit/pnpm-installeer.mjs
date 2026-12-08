@@ -7,6 +7,7 @@ import { lstatSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { constants, tmpdir, userInfo } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { woordtabel } from './woordtabel.mjs';
 
 // Codes in the output of pnpm that point to a network problem (spec pnpm-sandbox-installatie, "Reuse and UX").
 const NETWERKFOUT = /ERR_PNPM_FETCH_|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|EAI_AGAIN/;
@@ -308,30 +309,6 @@ export async function installeer({ modus, cloud = false }) {
   }
 }
 
-/** Node's message when the word table itself is missing, not an import of it. */
-const TABLE_MISSING = /Cannot find module '[^']*bilingual\.mjs'/;
-
-/**
- * The word table (rails/hooks/lib/bilingual.mjs), loaded dynamically as in feiten.mjs: worktree-install.mjs imports
- * this module, and a copy of only scripts/kit/ without rails/ (the worktree-install tests) must keep working.
- * When the module is missing, null and only the Dutch words apply; every other error throws.
- * @returns {Promise<typeof import('../../rails/hooks/lib/bilingual.mjs') | null>}
- */
-async function woordtabel() {
-  try {
-    return await import('../../rails/hooks/lib/bilingual.mjs');
-  } catch (fout) {
-    // Only when the table itself is missing; a missing import of the table throws (review deel G PR 2).
-    if (
-      fout instanceof Error &&
-      'code' in fout &&
-      fout.code === 'ERR_MODULE_NOT_FOUND' &&
-      TABLE_MISSING.test(fout.message)
-    )
-      return null;
-    throw fout;
-  }
-}
 const TABEL = await woordtabel();
 
 /**

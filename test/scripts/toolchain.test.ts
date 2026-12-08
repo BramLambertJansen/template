@@ -230,7 +230,7 @@ describe('scripts/kit/feiten.mjs voorcontrole', () => {
     const kit = path.join(root, 'scripts/kit');
     mkdirSync(kit, { recursive: true });
     for (const naam of readdirSync(path.join(REPO, 'scripts/kit')))
-      if (/^(feiten|toolchain|gates|catalogus)\.mjs$|^catalogus-.*\.ts$/.test(naam))
+      if (/^(feiten|toolchain|gates|catalogus|woordtabel)\.mjs$|^catalogus-.*\.ts$/.test(naam))
         copyFileSync(path.join(REPO, 'scripts/kit', naam), path.join(kit, naam));
     copyFileSync(path.join(REPO, 'mise.toml'), path.join(root, 'mise.toml'));
     // Valid pin plus a fake pnpm with that version: the pnpm check then reports nothing and only node_modules remains.
@@ -266,7 +266,7 @@ describe('scripts/kit/feiten.mjs voorcontrole', () => {
     const kit = path.join(root, 'scripts/kit');
     mkdirSync(kit, { recursive: true });
     for (const naam of readdirSync(path.join(REPO, 'scripts/kit')))
-      if (/^(feiten|toolchain|gates|catalogus)\.mjs$|^catalogus-.*\.ts$/.test(naam))
+      if (/^(feiten|toolchain|gates|catalogus|woordtabel)\.mjs$|^catalogus-.*\.ts$/.test(naam))
         copyFileSync(path.join(REPO, 'scripts/kit', naam), path.join(kit, naam));
     copyFileSync(path.join(REPO, 'mise.toml'), path.join(root, 'mise.toml'));
 
@@ -288,7 +288,7 @@ describe('scripts/kit/feiten.mjs voorcontrole', () => {
     const kit = path.join(root, 'scripts/kit');
     mkdirSync(kit, { recursive: true });
     for (const naam of readdirSync(path.join(REPO, 'scripts/kit')))
-      if (/^(feiten|toolchain|gates|catalogus)\.mjs$|^catalogus-.*\.ts$/.test(naam))
+      if (/^(feiten|toolchain|gates|catalogus|woordtabel)\.mjs$|^catalogus-.*\.ts$/.test(naam))
         copyFileSync(path.join(REPO, 'scripts/kit', naam), path.join(kit, naam));
     copyFileSync(path.join(REPO, 'mise.toml'), path.join(root, 'mise.toml'));
     mkdirSync(path.join(root, 'node_modules'));

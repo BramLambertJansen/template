@@ -124,6 +124,7 @@ import { markdownUnits } from './markdown-units.mjs';
 import { bucketCompare, structureCompare } from './invariance-markdown.mjs';
 import { isDutch, isEnglish, readParserKeywords } from './language-detector.mjs';
 import { specKoppenViolations } from './spec-koppen.mjs';
+import { veld } from './veld.mjs';
 
 export { normViolations } from './normen.mjs';
 export { KOPPEN_MINI, KOPPEN_VOL, specKoppenViolations } from './spec-koppen.mjs';
@@ -1328,13 +1329,6 @@ function stringEinde(tekst, begin) {
   let index = begin + 1;
   while (index < tekst.length && tekst[index] !== '"') index += tekst[index] === '\\' ? 2 : 1;
   return index;
-}
-
-/** @param {unknown} ruw @param {string} sleutel */
-function veld(ruw, sleutel) {
-  return typeof ruw === 'object' && ruw !== null
-    ? Object.entries(ruw).find(([naam]) => naam === sleutel)?.[1]
-    : undefined;
 }
 
 /** The derived lists (ADR 0079), or null when the reader throws; `padenViolations` reports that error. @param {unknown} ruw */

@@ -5,6 +5,7 @@
 import { execFileSync } from 'node:child_process';
 import { readAuthority, gitText } from '../../rails/hooks/lib/authority-context.mjs';
 import { logLines, parsePullRequest, ZONDER_BIN } from './github-evidence.mjs';
+import { veld } from './veld.mjs';
 
 const VOOR = 15;
 const MAX = 120;
@@ -20,13 +21,6 @@ const MAX_MARKERINGEN = 20;
 /** @typedef {{ id: number, name: string }} Run */
 /** @typedef {{ run: string, job: string, conclusion: string, regels: string[] }} RodeJob */
 /** @typedef {{ json: (endpoint: string) => unknown, tekst: (endpoint: string) => string }} Api */
-
-/** @param {unknown} waarde @param {string} sleutel @returns {unknown} */
-function veld(waarde, sleutel) {
-  return typeof waarde === 'object' && waarde !== null
-    ? Object.entries(waarde).find(([k]) => k === sleutel)?.[1]
-    : undefined;
-}
 
 /** The PR number, or an error with the usage line. @param {readonly string[]} args */
 export function argumenten(args) {
