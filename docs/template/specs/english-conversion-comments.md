@@ -364,7 +364,7 @@ Part B to V — translations
 - **english-conversion-comments/AC-13** — The same as AC-7 for part H. Test:
   `test/scripts/english-comments-h.test.ts` (new)
 - **english-conversion-comments/AC-14** — The same as AC-7 for part I. Test:
-  `test/scripts/english-comments-i.test.ts` (new)
+  `test/scripts/english-comments-i.test.ts`
 - **english-conversion-comments/AC-15** — The same as AC-7 for part J. Test:
   `test/scripts/english-comments-j.test.ts`
 - **english-conversion-comments/AC-16** — The same as AC-7 for part K. Test:
