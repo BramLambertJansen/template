@@ -640,5 +640,11 @@
       }
     ]
   },
-  "kept": []
+  "kept": [
+    {
+      "file": "test/hooks/rolhek.test.ts",
+      "text": " cloud-netwerkvorm (OV-5): was 'mag: push naar een feature-branch'; `git push -u origin …` is not `git push origin HEAD`.",
+      "class": "quote"
+    }
+  ]
 }
