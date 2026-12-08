@@ -516,7 +516,7 @@ describe('opruimen: werkstraat session-start wist oude versies uit de cache', ()
     ]);
   });
 
-  // CHANGED (eigenaarakkoord 2026-11-25): chmod does not make a directory undeletable for root, and the cloud container
+  // CHANGED (owner approval 2026-11-25): chmod does not make a directory undeletable for root, and the cloud container
   // runs as root (uid 0), so this setup cannot succeed there. In CI (not root) it tests the behaviour as usual.
   test.skipIf(process.getuid?.() === 0)('een map die niet te wissen is, verandert de uitkomst van de hook niet', () => {
     const { repo, oud } = metOudeVersie();

@@ -11,7 +11,7 @@ const TEKST = readFileSync(path.join(REPO, '.claude/decisions.json'), 'utf8');
 
 describe('padtabel/AC-14 decisions.json met alleen version en requiredChecks', () => {
   // After 30cc352 main may add a mandatory check (ADR 0078: leerpunt-bewijs); no check of 30cc352 may drop out.
-  // CHANGED (templateregime AC-7, ADR 0089 punt 5): `document-status` is the one check that dropped out on purpose;
+  // CHANGED (templateregime AC-7, ADR 0089 point 5): `document-status` is the one check that dropped out on purpose;
   // GitHub guards the decision.
   test('precies version en requiredChecks, zonder een verplichte check van 30cc352 te verliezen (padtabel/AC-14)', () => {
     const ruw = object(JSON.parse(TEKST));

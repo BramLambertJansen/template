@@ -154,7 +154,7 @@ describe('developer, tester en docs: dezelfde schrijfacties blijven geweigerd (p
     ).not.toHaveLength(0);
   });
 
-  // CHANGED (samenhang-checks-rollen/AC-4, ADR 0068 punt 4): the developer no longer writes a spec, not even a
+  // CHANGED (samenhang-checks-rollen/AC-4, ADR 0068 point 4): the developer no longer writes a spec, not even a
   // proposal; the architect does.
   test('developer: een voorstel wijzigen is geweigerd, de architect mag het', () => {
     const decision = run(edit(SPEC_VOORSTEL, ['Bestaande kit.', 'Meer tekst.'], 'developer'));
@@ -163,7 +163,7 @@ describe('developer, tester en docs: dezelfde schrijfacties blijven geweigerd (p
     expect([architect.deny, architect.ask]).toStrictEqual([[], []]);
   });
 
-  // CHANGED (ADR 0104, AC-20; het geval was AC-13): nobody writes `status: gebouwd` any more, not even main session
+  // CHANGED (ADR 0104, AC-20; the case was AC-13): nobody writes `status: gebouwd` any more, not even main session
   // and architect.
   test('gebouwd-zonder-nummer/AC-13 hoofdsessie en architect: gebouwd # #<PR> zonder SHA wordt geweigerd (ADR 0104, nu AC-20)', () => {
     for (const agent of [undefined, 'architect']) {
@@ -256,7 +256,7 @@ describe('lokale A4 (punt 2): een geaccepteerd ADR wijzigt niet, behalve voor ho
     ['docs', 'docs'],
   ] as const;
 
-  // CHANGED (eigenaarbesluit 2026-10-22): changing the content is now only refused for developer, tester and docs (R2).
+  // CHANGED (owner decision 2026-10-22): changing the content is now only refused for developer, tester and docs (R2).
   describe.each(ROLLEN.filter(([rol]) => !['hoofdsessie', 'architect'].includes(rol)))('%s', (_rol, agent) => {
     test('de inhoud wijzigen, status blijft geaccepteerd: geweigerd', () => {
       expect(run(edit(ADR_GEACC, ['Iets.', 'Iets anders.'], agent)).deny).not.toHaveLength(0);
@@ -368,7 +368,7 @@ describe.each(BESLISROLLEN)('A4 tegen main: %s', (_rol, agent) => {
   });
 });
 
-// CHANGED (eigenaarbesluit 2026-10-22): for main session and architect this is allowed (R1); developer, tester and docs
+// CHANGED (owner decision 2026-10-22): for main session and architect this is allowed (R1); developer, tester and docs
 // stay refused.
 describe.each(ALLE_ROLLEN.filter(([rol]) => !['hoofdsessie', 'architect'].includes(rol)))(
   'A4 tegen main: %s',

@@ -149,7 +149,7 @@ describe('readRegistry: strikte eigenaarsbesluiten', () => {
     expect(readRegistry(JSON.stringify(expected))).toStrictEqual(expected);
   });
 
-  // CHANGED (spec padtabel AC-14, ADR 0079, eigenaarakkoord 2026-11-04): a registry without `decisions` was refused;
+  // CHANGED (spec padtabel AC-14, ADR 0079, owner approval 2026-11-04): a registry without `decisions` was refused;
   // since the decision records were withdrawn it is the normal form and is read with an empty list.
   test('ontbrekende besluiten wordt gelezen als lege lijst', () => {
     expect(readRegistry(JSON.stringify({ version: 1, requiredChecks: ['gate:fast'] }))).toStrictEqual({

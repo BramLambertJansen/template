@@ -22,7 +22,7 @@ import { expectAbsent } from '../support/absence';
 
 // Decision of the owner (2026-11-12): the check AFTERWARDS on effect ("rolhek-effect") goes. What stays: the check
 // BEFOREHAND (`decide`, PreToolUse), the write access per role and the Stop checks of the workflow.
-// CHANGED (leerpunt #760, eigenaarakkoord 2026-11-18): `.claude/settings.json` no longer calls the effect hook, so the
+// CHANGED (lesson #760, owner approval 2026-11-18): `.claude/settings.json` no longer calls the effect hook, so the
 // empty shell `rails/hooks/effect.mjs` and the refusal of `pnpm rolhek:overnemen` in the role gate are gone, with their
 // cases here.
 const ROOT = path.resolve(import.meta.dirname, '../..');
@@ -192,7 +192,7 @@ describe('effecttoets-weg: niets importeert of start een verwijderde module', ()
     });
   });
 
-  // CHANGED (leerpunt #760): rolhek.mjs no longer names the withdrawn script either; the refusal is gone.
+  // CHANGED (lesson #760): rolhek.mjs no longer names the withdrawn script either; the refusal is gone.
   test('effecttoets-weg: geen bestand noemt rolhek-overnemen of rolhek:overnemen', () => {
     nergensIn(/rolhek-overnemen|rolhek:overnemen/, {
       recognizes: ['node scripts/kit/rolhek-overnemen.mjs', 'pnpm rolhek:overnemen'],

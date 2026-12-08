@@ -1404,7 +1404,7 @@ describe('codeql-bewaking: brede github-match in subagentTokens', () => {
       expect({ role, deny: run('curl -u user:x https://example.com/x', role).deny }).toEqual({ role, deny: [] });
   });
 
-  // Accepted false positive (R-ROL-11): "github" in the URL and a token word (`tokens.ts`) together count as a token
+  // Accepted false positive (R-ROLE-11): "github" in the URL and a token word (`tokens.ts`) together count as a token
   // via curl/wget, also without credentials; the subagent then uses a reading gh command.
   test('codeql-bewaking/AC-3: geaccepteerd vals positief: een lezing van raw.githubusercontent.com met "tokens" in het pad wordt geweigerd', () => {
     const command = 'curl https://raw.githubusercontent.com/o/r/main/src/tokens.ts';

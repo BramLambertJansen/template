@@ -135,7 +135,7 @@ describe('subagent: schrijvende gh issue- en gh api-opdrachten', () => {
   });
 
   // The reviewer is left out: its Bash allowlist does not change and does not know gh issue status. An unknown subagent
-  // (Explore) counts strictly as reviewer since R-ROL-02 and so is left out too.
+  // (Explore) counts strictly as reviewer since R-ROLE-02 and so is left out too.
   test.each(SUBAGENTS.filter((agent) => agent !== 'reviewer' && agent !== 'Explore'))(
     'leerlus/AC-7: %s → gh issue view|list|status blijven toegestaan',
     (agent) => {
