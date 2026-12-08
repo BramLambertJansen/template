@@ -5,9 +5,9 @@ import { expect, test } from 'vitest';
 import { COMPONENT_TOKENS } from '../../src/web/features/design-system/component-tokens.ts';
 import { declaredTokens } from './token-resolve.ts';
 
-// app-thema/AC-7: elk componenttoken uit components.css (behalve --layer-*, die staan bij Lagen in de sectie Tokens) staat
-// in de sectie "Componenttokens" op /design-system met component en standaard, en `feiten.mjs tokens --json` geeft het
-// `laag`, `component` en `standaard` (de toets van AC-7 in de spec).
+// app-thema/AC-7: every component token from components.css (except --layer-*, which are under Lagen in the section Tokens) is
+// in the section "Componenttokens" on /design-system with component and default, and `feiten.mjs tokens --json` gives it
+// `laag`, `component` and `standaard` (the check of AC-7 in the spec).
 const root = path.join(import.meta.dirname, '../..');
 const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
 

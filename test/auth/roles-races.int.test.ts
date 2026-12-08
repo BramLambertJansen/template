@@ -16,10 +16,10 @@ import {
   uniqueId,
 } from './role-register-harness.ts';
 
-// De laatste-beheerder-regel onder gelijktijdigheid (spec rollenregister, ST-16: rollenregister/AC-10 a, b en c), tegen de echte
-// database met twee of drie verbindingen (`pnpm test:db`). De rollen planner, eigenaar en toezicht worden gecommit; elke test
-// ruimt ze op in `finally` en het bestand in beforeAll (idempotent), want een achtergebleven beheerrol breekt de bestaande
-// racetests (test/auth/roles.int.test.ts en de accountracetests rekenen met `admin` als enige beheerrol).
+// The last-admin rule under concurrency (spec rollenregister, ST-16: rollenregister/AC-10 a, b and c), against the real
+// database with two or three connections (`pnpm test:db`). The roles planner, eigenaar and toezicht are committed; each test
+// cleans them up in `finally` and the file in beforeAll (idempotent), because a leftover admin role breaks the existing
+// race tests (test/auth/roles.int.test.ts and the account race tests count on `admin` as the only admin role).
 const migrator = migratorPool(8);
 const apiPool = createPool(required('DATABASE_URL'));
 const withUser = createWithUser(apiPool);
@@ -37,8 +37,8 @@ afterAll(async () => {
 
 const mfa = (id: string) => ({ userId: UserId.parse(id), sessionStrength: 'mfa' }) as const;
 
-// Beide kanten wachten even, zodat de aanroepen elkaar waarschijnlijk overlappen (zoals test/auth/roles.int.test.ts). AC-10a
-// rekent daar niet op maar houdt de lock vast (whileLockHeld).
+// Both sides wait a moment, so that the calls probably overlap (like test/auth/roles.int.test.ts). AC-10a
+// does not count on that but holds the lock (whileLockHeld).
 const degrade = (actor: string, target: string) =>
   withUser(mfa(actor), async (tx) => {
     await tx.execute(sql`select pg_sleep(0.05)`);
@@ -50,7 +50,7 @@ const block = (actor: string, target: string) =>
     await tx.execute(sql`select app.set_account_blocked(${target}, true)`);
   });
 
-// T1 in (b): register_role in een eigen transactie, met dezelfde wachttijd.
+// T1 in (b): register_role in its own transaction, with the same wait.
 async function registerInTransaction(name: string, beheer: boolean): Promise<void> {
   const client = await migrator.connect();
   try {
@@ -66,7 +66,7 @@ async function registerInTransaction(name: string, beheer: boolean): Promise<voi
   }
 }
 
-// Twee beheerders met verschillende beheerrollen; andere dragers van een beheerrol gaan terug naar user.
+// Two admins with different admin roles; other holders of an admin role go back to user.
 async function twoBeheerders(): Promise<[string, string]> {
   const [a, b] = [uniqueId('race-a'), uniqueId('race-b')];
   await addAccount(migrator, a, { role: 'eigenaar' });
@@ -92,21 +92,21 @@ async function blockedAmong(ids: string[]): Promise<string[]> {
   return rows.map((row) => row.id);
 }
 
-// Vaste overlap voor AC-10a. assign_role en set_account_blocked controleren de actor (app.is_mfa_admin()) vóór de lock van de
-// laatste-beheerder-regel. Commit de ene kant voordat de andere die controle doet, dan is de verliezer al gedegradeerd of
-// geblokkeerd en krijgt hij FORBIDDEN in plaats van LAST_ADMIN: een wachttijd alleen garandeert de overlap niet (CI-run
-// 45889240479). Daarom houdt een derde verbinding de lock vast tot beide aanroepen hun actorcontrole voorbij zijn en op de lock
-// wachten; daarna beslist de regel binnen de lock, zoals de AC vraagt.
+// Fixed overlap for AC-10a. assign_role and set_account_blocked check the actor (app.is_mfa_admin()) before the lock of the
+// last-admin rule. If one side commits before the other does that check, the loser is already demoted or
+// blocked and gets FORBIDDEN instead of LAST_ADMIN: a wait alone does not guarantee the overlap (CI run
+// 45889240479). So a third connection holds the lock until both calls are past their actor check and wait on the lock;
+// then the rule decides within the lock, as the AC asks.
 async function whileLockHeld(
   start: () => [Promise<unknown>, Promise<unknown>],
 ): Promise<[PromiseSettledResult<unknown>, PromiseSettledResult<unknown>]> {
   const holder = await migrator.connect();
-  // Zonder geslaagde vrijgave gaat de verbinding weg in plaats van terug naar de pool: een lock op sessieniveau mag niet blijven.
+  // Without a successful release the connection is dropped instead of returned to the pool: a session-level lock must not stay.
   let unlocked = false;
   try {
     await holder.query("select pg_advisory_lock(hashtext('public.user_roles:last_admin'))");
     const calls = start();
-    // Meteen afhandelen: een aanroep die al vóór de lock faalt, is dan geen onafgehandelde rejection.
+    // Handle right away: a call that already fails before the lock is then no unhandled rejection.
     const settled = Promise.allSettled(calls);
     try {
       await waitForLockWaiters(2);
@@ -124,7 +124,7 @@ function expectOneWinner(results: PromiseSettledResult<unknown>[]): void {
   expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
   const losers = results.filter((result) => result.status === 'rejected');
   expect(losers).toHaveLength(1);
-  // Precies LAST_ADMIN: de verliezer is niet al gedegradeerd (FORBIDDEN) maar botst binnen de lock op de regel.
+  // Exactly LAST_ADMIN: the loser is not already demoted (FORBIDDEN) but runs into the rule within the lock.
   expect(losers.map(reasonOf).map(isLastAdmin)).toStrictEqual([true]);
 }
 
@@ -183,8 +183,8 @@ describe('register_role tegen blokkeren van de laatste admin (AC-10b)', () => {
   test('rollenregister/AC-10b: register_role(eigenaar, false) en het blokkeren van de laatste admin: precies één slaagt, de ander krijgt LAST_ADMIN', async () => {
     try {
       await registerTestRoles(migrator);
-      // A: de admin die geblokkeerd wordt; E: eigenaar, telbaar. Z: een beheerder die zelf niet telt (gedeactiveerd) en
-      // blokkeert, zodat zijn eigen rol niet verandert tijdens de race.
+      // A: the admin who gets blocked; E: eigenaar, counted. Z: an admin who does not count themselves (deactivated) and
+      // blocks, so that their own role does not change during the race.
       const [a, e, z] = [uniqueId('race-adm'), uniqueId('race-eig'), uniqueId('race-zon')];
       await addAccount(migrator, a, { role: 'admin' });
       await addAccount(migrator, e, { role: 'eigenaar' });
@@ -206,11 +206,11 @@ describe('register_role tegen blokkeren van de laatste admin (AC-10b)', () => {
   });
 });
 
-// Wacht tot zoveel verbindingen op een advisory lock wachten (de lock van de laatste-beheerder-regel); zo staan T2 en T3 van
-// AC-10c in een vaste volgorde in de wachtrij en zijn beide aanroepen van AC-10a hun actorcontrole voorbij (whileLockHeld),
-// zonder te rekenen op tijd. Na de wachttijd gaat de test door: de asserts melden het dan. Telt via pg_locks, niet via
-// pg_stat_activity: die toont de wachtstatus van sessies van een andere rol (api_user, de AC-10a-aanroepen) aan app_migrator
-// als NULL. De int-tests draaien serieel (vitest.config.ts), dus andere advisory locks tellen niet mee.
+// Waits until that many connections wait on an advisory lock (the lock of the last-admin rule); this way T2 and T3 of
+// AC-10c stand in the queue in a fixed order and both calls of AC-10a are past their actor check (whileLockHeld),
+// without counting on time. After the wait the test goes on: the asserts then report it. Counts via pg_locks, not via
+// pg_stat_activity: that shows the wait state of sessions of another role (api_user, the AC-10a calls) to app_migrator
+// as NULL. The int tests run serially (vitest.config.ts), so other advisory locks do not count.
 async function waitForLockWaiters(count: number): Promise<void> {
   for (let attempt = 0; attempt < 100; attempt += 1) {
     const { rows } = await migrator.query<{ n: number }>(
@@ -226,7 +226,7 @@ describe('register_role zonder dragers, open, tegen een toekenning en een degrad
     let t1: pg.PoolClient | undefined;
     try {
       await registerTestRoles(migrator);
-      // A: de laatste telbare admin; X: een telbaar account (user) dat eigenaar wordt; eigenaar heeft geen dragers.
+      // A: the last counted admin; X: a counted account (user) that becomes eigenaar; eigenaar has no holders.
       const [a, x] = [uniqueId('race-c-adm'), uniqueId('race-c-x')];
       await addAccount(migrator, a, { role: 'admin' });
       await addAccount(migrator, x, { role: 'user' });
@@ -242,7 +242,7 @@ describe('register_role zonder dragers, open, tegen een toekenning en een degrad
       await t1.query('commit');
       const results = await Promise.allSettled([second, third]);
 
-      // T1 was eerst: de rol is zonder dragers beheerloos geworden, T2 slaagt en T3 zou de laatste telbare beheerder wegnemen.
+      // T1 was first: the role, without holders, is no longer an admin role; T2 succeeds and T3 would take away the last counted admin.
       expect(results[0].status).toBe('fulfilled');
       expect(results[1].status).toBe('rejected');
       expect(

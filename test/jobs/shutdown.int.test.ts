@@ -6,9 +6,9 @@ import { startJobs } from '../../src/core/api/jobs/index.ts';
 import { UserId } from '../../src/core/shared/ids.ts';
 import { gate, required, sleep } from './harness.ts';
 
-// Stoppen met een lopende batch (spec achtergrondtaken, jobs/AC-27; ADR 0050): stop() wacht op de batch, die commit; er start
-// geen nieuwe batch of ronde; pas daarna gaan de pools dicht en falen withJob en withUser. app_jobs heeft geen tabelrechten,
-// dus de commit is zichtbaar via pg_notify: een melding komt bij de luisteraar alleen aan als de transactie committe.
+// Stopping with a running batch (spec achtergrondtaken, jobs/AC-27; ADR 0050): stop() waits for the batch, which commits; no
+// new batch or round starts; only after that do the pools close and withJob and withUser fail. app_jobs has no table rights,
+// so the commit is visible via pg_notify: a notification reaches the listener only if the transaction committed.
 const CHANNEL = 'jobs_shutdown_test';
 const JOB_KEY = 2701;
 
@@ -35,7 +35,7 @@ describe('startJobs().stop() (jobs/AC-27)', () => {
         {
           name: 'test.shutdown',
           key: 100,
-          // Een korte pauze: een ronde die na het stoppen nog start, zou binnen de wachttijd hieronder zichtbaar zijn.
+          // A short pause: a round that still starts after stopping would be visible within the wait time below.
           intervalSeconds: 1,
           run: async ({ withJob: runWithJob, signal }) => {
             for (let batch = 0; batch < 5 && !signal.aborted; batch += 1) {
@@ -58,18 +58,18 @@ describe('startJobs().stop() (jobs/AC-27)', () => {
     await runner.stop();
     events.push('stop-resolved');
 
-    // stop() kwam pas terug na de batch, en de batch is gecommit: de melding is er.
+    // stop() returned only after the batch, and the batch is committed: the notification is there.
     expect(events).toStrictEqual(['batch-committed', 'stop-resolved']);
     await vi.waitFor(() => {
       expect(notifications).toStrictEqual(['batch-1']);
     });
 
-    // Geen nieuwe batch en geen nieuwe ronde na het stoppen (het interval is 1 s).
+    // No new batch and no new round after stopping (the interval is 1 s).
     await sleep(1500);
     expect(batchesStarted).toBe(1);
     expect(notifications).toStrictEqual(['batch-1']);
 
-    // Pas daarna de pools dicht: daarna faalt elke aanroep.
+    // Only then the pools close: after that every call fails.
     await Promise.all([pool.end(), apiPool.end(), listener.end()]);
     await expect(withJob({ name: 'test.na-stop', key: JOB_KEY }, () => Promise.resolve())).rejects.toThrow();
     await expect(

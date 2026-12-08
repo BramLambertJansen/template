@@ -8,9 +8,9 @@ import {
 } from '../../src/core/shared/limits.ts';
 import { required } from '../auth/harness.ts';
 
-// De termijnen in app.retention zijn gelijk aan de constanten in src/core/shared/limits.ts (spec achtergrondtaken, jobs/AC-9):
-// één bron in TypeScript, de database bewijst de gelijkheid. De rij voor better_auth."rateLimit" volgt met deel D
-// (AC-35, AC-41). Leest als app_definer, de enige rol met select op app.retention, in een transactie die terugdraait
+// The periods in app.retention equal the constants in src/core/shared/limits.ts (spec achtergrondtaken, jobs/AC-9):
+// one source in TypeScript, the database proves the equality. The row for better_auth."rateLimit" follows with part D
+// (AC-35, AC-41). Reads as app_definer, the only role with select on app.retention, in a transaction that rolls back
 // (`pnpm test:db`, ADR 0044).
 const pool = new pg.Pool({ connectionString: required('MIGRATOR_DATABASE_URL'), max: 1 });
 let client: pg.PoolClient;
@@ -32,7 +32,7 @@ afterAll(async () => {
 const exists = z.object({ ok: z.boolean() });
 const row = z.object({ seconds: z.number().nullable(), time_column: z.string().nullable() });
 
-// De rij van een tabel in app.retention, of undefined als de tabel app.retention of de rij ontbreekt.
+// The row of a table in app.retention, or undefined if the table app.retention or the row is missing.
 async function retentionRow(table: string): Promise<z.infer<typeof row> | undefined> {
   const found = await client.query("select to_regclass('app.retention') is not null as ok");
   if (!exists.parse(found.rows[0]).ok) return undefined;

@@ -5,13 +5,13 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { expect, test } from 'vitest';
 
-// Leerpunt #755: unit-tests met git-fixtures erven de globale gitconfig van de machine (bv. verplichte commit-ondertekening
-// in een cloudcontainer: 444 rode tests). test/setup/git-env.ts isoleert git daarom van de globale en systeemconfig
-// (GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1), zodat geen fixture van de machine afhangt.
+// Lesson #755: unit tests with git fixtures inherit the global git config of the machine (for example mandatory commit
+// signing in a cloud container: 444 red tests). So test/setup/git-env.ts isolates git from the global and system config
+// (GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1), so that no fixture depends on the machine.
 const setupUrl = pathToFileURL(path.join(import.meta.dirname, 'git-env.ts')).href;
 
-// De setup werkt op process.env van zijn eigen proces: een kindproces met een eigen, schone omgeving (eigen HOME, eigen
-// globale config) importeert hem wel of niet en draait daarna een fixture: `git init` en een commit zonder eigen identiteit.
+// The setup works on process.env of its own process: a child process with its own clean environment (its own HOME, its own
+// global config) imports it or not and then runs a fixture: `git init` and a commit without an identity of its own.
 const FIXTURE = `
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
@@ -30,7 +30,7 @@ function tempDir(): string {
   return mkdtempSync(path.join(tmpdir(), 'git-global-config-'));
 }
 
-// Een machine zoals de cloudcontainer: elke commit moet ondertekend worden met een programma dat niet bestaat.
+// A machine like the cloud container: every commit must be signed with a program that does not exist.
 function ondertekenendeConfig(dir: string): string {
   const file = path.join(dir, 'gitconfig');
   writeFileSync(
@@ -76,7 +76,7 @@ test('de commit van de fixture komt niet van de globale identiteit en is niet on
   const [name, email, signature] = result.stdout.split('|');
   expect(name).not.toBe('Machine Gebruiker');
   expect(email).not.toBe('machine@example.invalid');
-  // Een vaste, niet-lege testidentiteit uit de setup, zodat fixtures niet zelf user.name/user.email hoeven te zetten.
+  // A fixed, non-empty test identity from the setup, so that fixtures need not set user.name/user.email themselves.
   expect(name).not.toBe('');
   expect(email).not.toBe('');
   expect(signature).toBe('N');

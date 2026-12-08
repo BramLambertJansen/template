@@ -107,7 +107,7 @@ describe('docs/operations/mail-outbox.md (outbox/AC-28)', () => {
     expect(internal).toMatch(/checked|check/i);
     expect(internal).toMatch(/arrived|received|delivered/i);
     expectAbsent(internal ?? '', /SMTP_ERROR/, { recognizes: ['SMTP_ERROR'] });
-    // De volgorde: eerst de mailbox, dan opnieuw uitnodigen.
+    // The order: first the mailbox, then invite again.
     expect(internal?.search(/mailbox/i) ?? -1).toBeLessThan(internal?.search(/invite again/i) ?? -1);
   });
 

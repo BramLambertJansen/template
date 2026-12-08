@@ -13,8 +13,8 @@ import {
 } from '../api/account-harness.ts';
 import { Browser, freshTotp, required, totp, uniqueEmail } from './harness.ts';
 
-// Spec inloggat-dichten (ADR 0075): een TOTP-code en een link van de e-mailwijziging werken één keer, en geen JSON-antwoord van
-// /api/auth/* bevat een sessietoken. Echte database, Better Auth en Mailpit (`pnpm test:db`), niets gemockt.
+// Spec inloggat-dichten (ADR 0075): a TOTP code and a link of the email change work once, and no JSON response of
+// /api/auth/* contains a session token. Real database, Better Auth and Mailpit (`pnpm test:db`), nothing mocked.
 const t = createAccountTestApp();
 afterAll(async () => {
   await t.close();
@@ -26,7 +26,7 @@ const SESSION_COOKIE = '__Host-auth.session_token';
 
 const totpUri = z.object({ totpURI: z.string() });
 
-// TOTP inschrijven en de inschrijfcode teruggeven: die code is daarna gebruikt.
+// Enroll TOTP and return the enrollment code: that code is used afterwards.
 async function enrol(browser: Browser): Promise<{ uri: string; enrolCode: string }> {
   const enable = await browser.post('/api/auth/two-factor/enable', { password: PASSWORD });
   const uri = totpUri.parse(await enable.json()).totpURI;
@@ -36,7 +36,7 @@ async function enrol(browser: Browser): Promise<{ uri: string; enrolCode: string
   return { uri, enrolCode };
 }
 
-// Een nieuwe browser tot aan de TOTP-stap.
+// A new browser up to the TOTP step.
 async function challenge(email: string): Promise<Browser> {
   const browser = new Browser(t.app);
   const signIn = await browser.post('/api/auth/sign-in/email', { email, password: PASSWORD });
@@ -124,9 +124,9 @@ describe('TOTP: een code werkt één keer', () => {
   });
 });
 
-// AC-5: de foutteller (twoFactor.failedVerificationCount, lockout na 10), het pogingenbudget van één challenge (5) en de rate
-// limit (3 per 10 s per IP en pad op /two-factor/*) van Better Auth. Een poging komt standaard van een eigen IP, zodat alleen
-// de test die de rate limit bewijst die raakt.
+// AC-5: the failure counter (twoFactor.failedVerificationCount, lockout after 10), the attempt budget of one challenge (5) and
+// the rate limit (3 per 10 s per IP and path on /two-factor/*) of Better Auth. By default an attempt comes from its own IP, so
+// that only the test that proves the rate limit hits it.
 function freshIp(): string {
   return `198.${String(randomInt(1, 255))}.${String(randomInt(1, 255))}.${String(randomInt(1, 255))}`;
 }
@@ -138,7 +138,7 @@ function verifyFrom(browser: Browser, code: string, ip = freshIp()): Promise<Res
   });
 }
 
-// Zes cijfers die buiten het venster van de server vallen (±1 stap van 30 s; hier ±3 stappen als marge voor een stapwissel).
+// Six digits that fall outside the server's window (±1 step of 30 s; here ±3 steps as a margin for a step change).
 function wrongCodes(uri: string, count: number): string[] {
   const now = Date.now();
   const valid = new Set([-3, -2, -1, 0, 1, 2, 3].map((step) => totp(uri, now + step * 30_000)));
@@ -164,7 +164,7 @@ describe('TOTP: foute codes en de limieten van Better Auth', () => {
     const { browser, email, userId } = await t.account('admin');
     const { uri } = await enrol(browser);
     const wrong = wrongCodes(uri, 10);
-    // Vijf pogingen per challenge: de tien fouten lopen over twee inlogpogingen.
+    // Five attempts per challenge: the ten failures span two sign-in attempts.
     const [first, second] = [await challenge(email), await challenge(email)];
 
     for (const [index, code] of wrong.entries()) {
@@ -191,12 +191,12 @@ describe('TOTP: foute codes en de limieten van Better Auth', () => {
 
     expect(await Promise.all(same.map(outcome))).toStrictEqual(Array(3).fill([401, { code: 'INVALID_CODE' }]));
     expect(await failureState(userId)).toStrictEqual({ failed: 1, locked: false });
-    // De vierde poging van dit IP binnen 10 s stuit op de rate limit: de herhaalde code telde dus mee voor de rate limit.
+    // The fourth attempt from this IP within 10 s hits the rate limit: so the repeated code did count for the rate limit.
     expect((await verifyFrom(attempt, repeated ?? '', ip)).status).toBe(429);
-    // Het budget van vijf pogingen is maar één keer gebruikt voor de herhaalde code: vier verschillende codes passen er nog bij.
+    // The budget of five attempts was used only once for the repeated code: four different codes still fit in it.
     for (const code of others.slice(0, 4)) expect((await verifyFrom(attempt, code)).status).toBe(401);
     expect(await failureState(userId)).toStrictEqual({ failed: 5, locked: false });
-    // Het budget is nu echt op: de zesde verschillende code wordt niet meer gecontroleerd en telt niet als fout.
+    // The budget is now really spent: the sixth different code is no longer checked and does not count as a failure.
     expect((await verifyFrom(attempt, others[4] ?? '')).status).toBe(400);
     expect(await failureState(userId)).toStrictEqual({ failed: 5, locked: false });
   });
@@ -210,7 +210,7 @@ async function confirm(browser: Browser, token: string): Promise<Response> {
   return t.call(browser, 'POST /api/me/email/bevestigen', { token });
 }
 
-// Link 1 van een nieuwe e-mailwijziging, met account en het nieuwe adres.
+// Link 1 of a new email change, with the account and the new address.
 async function firstLink() {
   const account = await t.account('user');
   const nieuw = uniqueEmail('nieuw');
@@ -219,9 +219,9 @@ async function firstLink() {
   return { ...account, nieuw, token };
 }
 
-// Is deze link (van deze gebruiker) geclaimd? Gelezen als app_migrator (lid van app_definer, de enige rol met een policy). De
-// sleutel volgt de spec (email-link: + sha256 van actor:header.payload), los van de code berekend. Zonder de tabel (vóór de
-// bouw) is er geen claim.
+// Is this link (of this user) claimed? Read as app_migrator (member of app_definer, the only role with a policy). The
+// key follows the spec (email-link: + sha256 of actor:header.payload), computed apart from the code. Without the table (before
+// the build) there is no claim.
 async function claimed(userId: string, token: string): Promise<boolean> {
   const signed = token.slice(0, token.lastIndexOf('.'));
   const key = `email-link:${createHash('sha256').update(`${userId}:${signed}`, 'utf8').digest('hex')}`;
@@ -235,13 +235,13 @@ async function claimed(userId: string, token: string): Promise<boolean> {
 
 const BASE64URL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 
-// Dezelfde handtekening in een andere spelling: de laatste twee bits van het 43e teken tellen niet mee.
+// The same signature in another spelling: the last two bits of the 43rd character do not count.
 function otherSpelling(token: string): string {
   const last = token.at(-1) ?? 'A';
   return `${token.slice(0, -1)}${BASE64URL.charAt(BASE64URL.indexOf(last) ^ 1)}`;
 }
 
-// Hetzelfde token met een andere payload (en dus een ongeldige handtekening, die nooit gecontroleerd wordt).
+// The same token with another payload (and so an invalid signature, which is never checked).
 function withPayload(token: string, change: (payload: Record<string, unknown>) => Record<string, unknown>): string {
   const [header = '', payload = '', signature = ''] = token.split('.');
   const parsed = z
@@ -288,7 +288,7 @@ describe('e-maillink: een link werkt één keer', () => {
     await waitForMail(nieuw, SUBJECT_NEW);
   });
 
-  // Elke rij wijzigt één voorwaarde van de echte link; daarna bewijst de echte link zelf (de basis) dat hij wel werkt.
+  // Each row changes one condition of the real link; then the real link itself (the base) proves that it does work.
   test('inloggat-dichten/AC-13: een token zonder geldige exp: 409 EMAIL_LINK_INVALID en geen claim; de echte link werkt daarna', async () => {
     const { browser, userId, token } = await firstLink();
     const now = Math.floor(Date.now() / 1000);
@@ -332,7 +332,7 @@ describe('e-maillink: een link werkt één keer', () => {
   });
 });
 
-// Elke eigenschap `token`, op elke diepte.
+// Every property `token`, at any depth.
 function hasToken(value: unknown): boolean {
   if (Array.isArray(value)) return value.some(hasToken);
   if (typeof value !== 'object' || value === null) return false;

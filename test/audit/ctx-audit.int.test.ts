@@ -12,10 +12,10 @@ import { createContracts } from '../../src/core/shared/contract.ts';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { required } from '../auth/harness.ts';
 
-// Een app registreert een eigen auditactie zonder src/core te wijzigen (spec audit-log AC-30, zoals voor foutcodes in
-// .claude/rules/core.md), en een route die daarna faalt of foute details meegeeft laat niets achter (AC-29, AC-31).
-// Echte database via de testkit (`pnpm test:db`, ADR 0044); alles draait terug.
-// Staat in test/ en niet naast de core-code: de lintregel rails/process-env staat process.env in src/ niet toe.
+// An app registers its own audit action without changing src/core (spec audit-log AC-30, as for error codes in
+// .claude/rules/core.md), and a route that then fails or passes wrong details leaves nothing behind (AC-29, AC-31).
+// Real database via the test kit (`pnpm test:db`, ADR 0044); everything rolls back.
+// Lives in test/ and not next to the core code: the lint rule rails/process-env does not allow process.env in src/.
 const pool = createPool(required('MIGRATOR_DATABASE_URL'));
 afterAll(async () => {
   await pool.end();
@@ -50,14 +50,14 @@ const failAfter = defineRoute(contractFor('/notes/fail-after'), async ({ input: 
   await record('note.archive', id, { reason: 'dubbel' });
   throw new AppError('INTERNAL_ERROR');
 });
-// Een effect van de route (rol toekennen) gevolgd door een auditregel met een extra sleutel: alles draait terug.
+// An effect of the route (assigning a role) followed by an audit row with an extra key: everything rolls back.
 const badDetails = defineRoute(contractFor('/notes/bad-details'), async ({ input: { id }, tx, audit: record }) => {
   await tx.execute(sql`select app.assign_role(${id}, 'admin')`);
   const loose = unsafeCast<Loose>(record, 'test: details buiten het schema van de registratie');
   await loose('note.archive', id, { reason: 'dubbel', extra: 'x' });
   return null;
 });
-// Geldig volgens zod, maar het doel-ID valt buiten het patroon van de CHECK: 23514, niet vertaald, dus INTERNAL_ERROR.
+// Valid according to zod, but the target ID falls outside the pattern of the CHECK: 23514, not translated, so INTERNAL_ERROR.
 const badTarget = defineRoute(contractFor('/notes/bad-target'), async ({ audit: record }) => {
   await record('note.archive', 'a@b', { reason: 'dubbel' });
   return null;
@@ -91,7 +91,7 @@ const row = z
   })
   .strict();
 
-// De regels van één request, gelezen als admin met MFA (policy audit_log_select_admin).
+// The rows of one request, read as admin with MFA (policy audit_log_select_admin).
 async function rowsOf(requestId: string | null) {
   const reader = await db.asUser('admin');
   return db.withUser(reader.actor, async (tx) => {

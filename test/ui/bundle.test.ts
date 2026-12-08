@@ -4,13 +4,13 @@ import { build, type Rolldown } from 'vite';
 import { describe, expect, test } from 'vitest';
 import { bundleBudgetKb } from '../../src/web/bundle-budget.ts';
 
-// Wat alleen in dev bestaat (src/web/dev: de rolwisselaar), zit niet in de productiebundel
-// (framework §6; devOnlyModules in vite.config.ts). Bouwt in het geheugen, schrijft niets.
+// What exists only in dev (src/web/dev: the role switcher) is not in the production bundle
+// (framework §6; devOnlyModules in vite.config.ts). Builds in memory, writes nothing.
 const root = path.join(import.meta.dirname, '../..');
 
 type Chunk = { code: string; isEntry: boolean };
 
-// Eén productiebuild voor alle tests in dit bestand.
+// One production build for all tests in this file.
 let built: Promise<Chunk[]> | undefined;
 
 async function buildChunks(): Promise<Chunk[]> {
@@ -53,7 +53,7 @@ describe('productiebundel', () => {
     expect(chunks.some((chunk) => chunk.isEntry)).toBe(true);
   }, 30_000);
 
-  // TopbarShell zit in de startbundel (AppLayout kan hem op /design-system renderen, spec schillen); de catalogus blijft lazy.
+  // TopbarShell is in the start bundle (AppLayout can render it on /design-system, spec schillen); the catalogue stays lazy.
   test('schillen/AC-17: de entry-chunk bevat de catalogus niet en past binnen het entrybudget', async () => {
     const chunks = await productionChunks();
     const entries = chunks.filter((chunk) => chunk.isEntry);

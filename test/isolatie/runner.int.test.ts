@@ -2,8 +2,8 @@ import { Socket, connect } from 'node:net';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
-// Bewijst de isolatie van de runner (ADR 0044): vanuit de container falen een verbinding naar internet en naar de
-// host, inloggen als postgres en schrijven in de repo. Draait alleen via `pnpm test:db`.
+// Proves the isolation of the runner (ADR 0044): from the container a connection to the internet and to the
+// host, logging in as postgres and writing in the repo fail. Runs only via `pnpm test:db`.
 const TIMEOUT = 3000;
 
 function connects(host: string, port: number): Promise<boolean> {
@@ -25,7 +25,7 @@ function connects(host: string, port: number): Promise<boolean> {
   });
 }
 
-// Eerste antwoord van Postgres op een StartupMessage: 'R' (vraagt om authenticatie) of 'E' (geweigerd, met reden).
+// First response of Postgres to a StartupMessage: 'R' (asks for authentication) or 'E' (refused, with a reason).
 function postgresAnswer(user: string): Promise<string> {
   const params = Buffer.from(`user\0${user}\0database\0app\0\0`);
   const header = Buffer.alloc(8);

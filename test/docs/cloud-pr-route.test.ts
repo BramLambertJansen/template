@@ -3,21 +3,21 @@ import { describe, expect, test } from 'vitest';
 import { type AbsenceExamples, expectAbsent } from '../support/absence.ts';
 import { ruleId } from '../support/rule-ids.ts';
 
-// Spec cloud-pr-route, AC-3 en AC-4: de docs zeggen wat er in de cloud gemeten is (F1, F5) en welke route een cloudsessie
-// neemt voor commit, push, PR en bewijs.
+// Spec cloud-pr-route, AC-3 and AC-4: the docs say what was measured in the cloud (F1, F5) and which route a cloud session
+// takes for commit, push, PR and evidence.
 const lees = (pad: string) => readFileSync(new URL(`../../${pad}`, import.meta.url), 'utf8');
 const environment = lees('docs/ENVIRONMENT.md');
 const doorloop = lees('docs/operations/agent-doorloop.md');
 const framework = lees('docs/framework.md');
 
-// De tekst van een ##-sectie tot de volgende ##-kop.
+// The text of a ## section up to the next ## heading.
 function sectie(tekst: string, kop: string): string {
   const deel = tekst.split(new RegExp(`^## ${kop}$`, 'm'))[1];
   if (deel === undefined) throw new Error(`sectie "## ${kop}" ontbreekt`);
   return deel.split(/^## /m)[0] ?? '';
 }
 
-// De regel van een R-id in het regelboek.
+// The line of an R-id in the rulebook.
 function regel(id: string): string {
   const gevonden = framework.split('\n').find((line) => line.startsWith(`- **${id}**`));
   if (gevonden === undefined) throw new Error(`${id} ontbreekt in docs/framework.md`);
@@ -71,9 +71,9 @@ describe('docs van de cloudroute voor commit, push, PR en bewijs (spec cloud-pr-
 
   test('cloud-pr-route/AC-4: R-SEC-09 en R-ROL-12 noemen een PR aanmaken in de cloud naast het leerpunt-issue', () => {
     for (const id of ['R-SEC-09', 'R-ROL-12']) {
-      // GEWIJZIGD (english-conversion-expand/AC-30): the rulebook id is resolved through ruleId
+      // CHANGED (english-conversion-expand/AC-30): the rulebook id is resolved through ruleId
       const tekst = regel(ruleId(id));
-      // GEWIJZIGD (english-conversion-rulebook/AC-21): the framework line is English; the sentence "PR aanmaken in de
+      // CHANGED (english-conversion-rulebook/AC-21): the framework line is English; the sentence "PR aanmaken in de
       // cloud" next to "leerpunt" became the key words lesson, cloud and PR (D14)
       expect(tekst).toMatch(/\blesson\b/);
       expect(tekst).toMatch(/\bcloud\b/);

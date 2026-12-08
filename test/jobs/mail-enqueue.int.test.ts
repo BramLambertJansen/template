@@ -18,9 +18,9 @@ import {
   seedRow,
 } from './mail-harness.ts';
 
-// app.enqueue_mail door de API-rol (spec mail-outbox, deel A: outbox/AC-4 t/m outbox/AC-7), tegen de echte database met de echte
-// withUser en meer dan één verbinding (`pnpm test:db`, ADR 0044). De accounts en rijen worden gecommit (de racetests hebben
-// dat nodig) en na elke test opgeruimd: de outbox-rijen gaan mee met het account (cascade).
+// app.enqueue_mail by the API role (spec mail-outbox, part A: outbox/AC-4 through outbox/AC-7), against the real database with
+// the real withUser and more than one connection (`pnpm test:db`, ADR 0044). The accounts and rows are committed (the race
+// tests need that) and cleaned up after each test: the outbox rows go with the account (cascade).
 const PREFIX = 'mq';
 const migrator = migratorPool(6);
 const apiPool = createPool(required('DATABASE_URL'), { applicationName: 'mail-enqueue-test', max: 6 });
@@ -106,7 +106,7 @@ describe('app.enqueue_mail weigert (outbox/AC-5)', () => {
 
     const error = await rejection(migrator.query('select app.enqueue_mail($1, $2)', ['core.invitation', target]));
 
-    // Zonder actor weigert de functie (42501), of de rol mag hem niet uitvoeren (ook 42501): in beide gevallen geen rij.
+    // Without an actor the function refuses (42501), or the role may not execute it (also 42501): in both cases no row.
     expect(errorCode(error)).toBe('42501');
     expect(await outboxRows(migrator, target)).toStrictEqual([]);
   });
@@ -209,7 +209,7 @@ describe('dubbel (outbox/AC-7)', () => {
     const admin = await seedAdmin(migrator, PREFIX);
     const target = await seedAccount(migrator, PREFIX);
     const holding = gate();
-    // De eerste transactie heeft de enqueue gedaan en houdt zijn lock (en zijn ongecommitte rij) nog even vast.
+    // The first transaction has done the enqueue and holds its lock (and its uncommitted row) a little longer.
     const first = withUser(admin, async (tx) => {
       await tx.execute(sql`select app.enqueue_mail('core.invitation', ${target})`);
       holding.open();

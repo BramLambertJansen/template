@@ -307,7 +307,7 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [x] Part R: `test/scripts`, second half, the files after the boundary `test/scripts/nieuwe-app-kit.ts` of part Q, 49
       files, 542 units (`test/scripts/english-comments-r.test.ts`).
 - [ ] Part S: `test/security`, `test/api`.
-- [ ] Part T: the other `test/` directories.
+- [x] Part T: the other `test/` directories, 90 files, 596 units (`test/scripts/english-comments-t.test.ts`).
 - [x] Part U: `e2e` (with the `.css` and `.html` files of `e2e/fixtures`) and `db/tests`, 73 files, 542 units
       (`test/scripts/english-comments-u.test.ts`).
 - [x] Part V: config, CI and shell scripts, 44 files, 332 units (`test/scripts/english-comments-v.test.ts`).

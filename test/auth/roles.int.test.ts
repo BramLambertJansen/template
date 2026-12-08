@@ -7,7 +7,7 @@ import { latestMailTo, required, uniqueEmail } from './harness.ts';
 import { mailsTo } from '../api/account-harness.ts';
 import { UserId } from '../../src/core/shared/ids.ts';
 
-// Laatste-admin-regel (spec accounts/AC-9): twee admins met MFA degraderen elkaar tegelijk; precies één slaagt.
+// Last-admin rule (spec accounts/AC-9): two admins with MFA demote each other at the same time; exactly one succeeds.
 const migrator = new pg.Pool({ connectionString: required('MIGRATOR_DATABASE_URL'), max: 2 });
 const auth = new pg.Pool({ connectionString: required('AUTH_DATABASE_URL'), max: 2 });
 const pool = createPool(required('DATABASE_URL'));
@@ -21,7 +21,7 @@ async function admin(id: string): Promise<void> {
     id,
     `${id}@race.test`,
   ]);
-  // Telbare admin (ADR 0043 punt 16): zonder credential-account telt een admin niet mee voor de laatste-admin-regel.
+  // Counted admin (ADR 0043 point 16): without a credential account an admin does not count for the last-admin rule.
   await auth.query(
     `insert into account (id, "accountId", "providerId", "userId", password, "createdAt", "updatedAt")
      values ($1, $2, 'credential', $2, 'hash', now(), now())`,
@@ -35,8 +35,8 @@ describe('laatste admin', () => {
     const [a, b] = [UserId.parse(`race-a-${String(Date.now())}`), UserId.parse(`race-b-${String(Date.now())}`)];
     await admin(a);
     await admin(b);
-    // Voorwaarde: a en b zijn de enige admins. Andere int-tests committen ook admins (dev-login: de seed-admin), dus
-    // die zet de test eerst terug naar user in plaats van op een verse database te rekenen; een admin met MFA ziet alle rollen.
+    // Precondition: a and b are the only admins. Other int tests commit admins too (dev-login: the seed admin), so
+    // the test first sets those back to user instead of counting on a fresh database; an admin with MFA sees all roles.
     const others = await withUser({ userId: a, sessionStrength: 'mfa' }, async (tx) => {
       const { rows } = await tx.execute<{ user_id: string }>(
         sql`select user_id from public.user_roles where role = 'admin' and user_id not in (${a}, ${b})`,
@@ -68,7 +68,7 @@ describe('laatste admin', () => {
     });
 
     expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
-    // Wie als tweede komt, is al gedegradeerd (FORBIDDEN) of botst binnen de lock op de regel (LAST_ADMIN).
+    // Whoever comes second is already demoted (FORBIDDEN) or runs into the rule within the lock (LAST_ADMIN).
     const rejected = results.find((result): result is PromiseRejectedResult => result.status === 'rejected');
     const message: unknown = rejected?.reason instanceof Error ? rejected.reason.message : rejected?.reason;
     expect(['LAST_ADMIN', 'FORBIDDEN']).toContain(message);
@@ -122,8 +122,8 @@ describe('admin:create', () => {
     expect(await roleOf(rows[0]?.id)).toBe('admin');
   });
 
-  // Review deel B (bevinding F): het script verstuurt de uitnodiging direct met sendCoreMail; een SMTP-fout is exitcode 1 met een
-  // aanwijzing, en het account blijft bestaan met de rol admin.
+  // Review part B (finding F): the script sends the invitation directly with sendCoreMail; an SMTP error is exit code 1 with a
+  // hint, and the account stays with the role admin.
   test('een onbereikbare SMTP_URL: exitcode 1, de melding noemt --reset-password, en het account bestaat met rol admin', async () => {
     const email = uniqueEmail('beheer-smtp');
     const result = spawnSync(
@@ -141,8 +141,8 @@ describe('admin:create', () => {
     expect(await roleOf(rows[0]?.id)).toBe('admin');
   });
 
-  // Tweede review deel B: --reset-password voor een uitgenodigd account verstuurt via requestPasswordReset; Better Auth slikt een
-  // SMTP-fout. Het script moet die fout zien (exitcode 1, geen "verstuurd") en mag geen SMTP-tekst tonen.
+  // Second review part B: --reset-password for an invited account sends via requestPasswordReset; Better Auth swallows an
+  // SMTP error. The script must see that error (exit code 1, no "verstuurd") and must not show any SMTP text.
   const SMTP_DOWN = 'smtp://127.0.0.1:1';
   const adminCreate = (args: string[], smtpUrl?: string) =>
     spawnSync(process.execPath, ['scripts/admin-create.mjs', ...args], {

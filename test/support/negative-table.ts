@@ -1,22 +1,22 @@
 import { isDeepStrictEqual } from 'node:util';
 import { assert } from 'vitest';
 
-// Negatieve tabel die eerst zijn basis bewijst (leerpunt #401). Alle rijen van een tabel gaven `false`, maar de gedeelde
-// basis was zelf al onwaar: het weghalen van een bewaakte voorwaarde liet alles groen. Daarom eerst: de basis is waar.
-// Dan per rij: de wijziging verandert iets, maakt de uitkomst onwaar en laat de basis zelf ongemoeid. Zo bewijst elke rij
-// dat precies zijn voorwaarde in de code de uitkomst bepaalt. De basis wordt diep bevroren (gewone objecten en arrays),
-// zodat een rij die hem wijzigt meteen faalt, ook als `check` die wijziging niet ziet. De rail `rails/negatieve-tabel` (eslint.config.js) laat
-// een tabel die per rij `false` eist alleen via deze route toe.
+// Negative table that first proves its base (lesson #401). All rows of a table returned `false`, but the shared
+// base was itself already false: removing a guarded condition left everything green. So first: the base is true.
+// Then per row: the change changes something, makes the outcome false and leaves the base itself untouched. So every row proves
+// that exactly its condition in the code decides the outcome. The base is deep-frozen (plain objects and arrays),
+// so a row that changes it fails at once, even if `check` does not see that change. The rail `rails/negatieve-tabel`
+// (eslint.config.js) allows a table that requires `false` per row only via this route.
 
 export interface NegativeCase<B> {
-  /** Welke ene voorwaarde deze rij onwaar maakt; staat in de melding. */
+  /** Which single condition this row makes false; appears in the message. */
   readonly name: string;
-  /** Een nieuwe waarde op basis van de basis, met precies die ene voorwaarde gewijzigd (bedoeling; niet afdwingbaar). */
+  /** A new value based on the base, with exactly that one condition changed (intent; not enforceable). */
   readonly change: (base: B) => B;
 }
 
 export interface NegativeTable<B> {
-  /** Een geldige invoer: `check(base)` is waar. */
+  /** A valid input: `check(base)` is true. */
   readonly base: B;
   readonly check: (input: B) => boolean;
   readonly cases: readonly NegativeCase<B>[];
@@ -52,6 +52,6 @@ export function expectNegativeTable<B>(table: NegativeTable<B>): void {
   }
   deepFreeze(table.base);
   const failures = table.cases.map((row) => caseFailure(table, row)).filter((failure) => failure !== null);
-  // Een rijfout is een assertie (leerpunt #875): leerpunt-bewijs telt alleen een AssertionError als rood op de basis.
+  // A row error is an assertion (lesson #875): leerpunt-bewijs counts only an AssertionError as red on the base.
   if (failures.length > 0) assert.fail(`expectNegativeTable:\n- ${failures.join('\n- ')}`);
 }

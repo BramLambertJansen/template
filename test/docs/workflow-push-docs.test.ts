@@ -1,14 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
-// Leerpunt #816: docs/nieuwe-app.md schreef het pushen van een workflowwijziging toe aan de eigenaar, omdat de agent geen
-// workflowrecht zou hebben. ADR 0093 (Gevolgen): de agent werkt onder de gh-login van de eigenaar, inclusief `workflow`;
-// `.github/**` blijft beschermd, dus de eigenaar voegt zo'n PR samen. Positieve asserties op de nieuwe tekst; een
-// gevonden oude tekst via expectAbsent telt sinds leerpunt #875 ook als assertie.
+// Lesson #816: docs/nieuwe-app.md attributed pushing a workflow change to the owner, because the agent supposedly had no
+// workflow permission. ADR 0093 (Consequences): the agent works under the owner's gh login, including `workflow`;
+// `.github/**` stays protected, so the owner merges such a PR. Positive assertions on the new text; an
+// old text found via expectAbsent also counts as an assertion since lesson #875.
 // CHANGED (english-conversion-docs/AC-24): docs/nieuwe-app.md is English; the two whole Dutch sentences became structure
 // assertions (the section or numbered point, its code spans and a few English key words, D15).
 const nieuweApp = readFileSync(new URL('../../docs/nieuwe-app.md', import.meta.url), 'utf8');
-// The update heading stays Dutch (D14, scripts/check-snapshot.sh cites it); it lives in the fixture of deel W.
+// The update heading stays Dutch (D14, scripts/check-snapshot.sh cites it); it lives in the fixture of part W.
 const fixture: unknown = JSON.parse(
   readFileSync(new URL('../scripts/fixtures/english-conversion/docs/deel-w/fixture.json', import.meta.url), 'utf8'),
 );

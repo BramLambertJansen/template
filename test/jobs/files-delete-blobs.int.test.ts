@@ -13,26 +13,27 @@ import { FILE_DELETION_MARGIN_SECONDS, FILE_LIMITS } from '../../src/shared/limi
 import { createLocalFiles, type LocalFiles } from '../support/files.ts';
 import { gate, required, sleep } from './harness.ts';
 
-// Opruimen van bestanden (spec bestandsopslag, deel C: files/AC-24, files/AC-25, files/AC-26, files/AC-28, files/AC-29,
-// files/AC-32): de taak files.delete-blobs via runJobsOnce, als app_jobs, met de echte lokale adapter (geen mock; een omhulling
-// telt alleen de aanroepen van delete). De wachtrij vult de trigger van deel B of de test zelf als app_migrator (met een eigen
-// queued_at, nooit de klok van de app). Echte database (`pnpm test:db`); wat deze tests committen ruimen ze zelf op. De
-// pgTAP-kant (claim, finish, grenzen, app.purge_expired) staat in db/tests/file_deletions.sql.
+// Cleaning up files (spec bestandsopslag, part C: files/AC-24, files/AC-25, files/AC-26, files/AC-28, files/AC-29,
+// files/AC-32): the task files.delete-blobs via runJobsOnce, as app_jobs, with the real local adapter (no mock; a wrapper
+// only counts the calls of delete). The queue is filled by the trigger of part B or by the test itself as app_migrator (with
+// its own queued_at, never the app's clock). Real database (`pnpm test:db`); what these tests commit they clean up
+// themselves. The pgTAP side (claim, finish, limits, app.purge_expired) is in db/tests/file_deletions.sql.
 //
-// Verwacht van de implementatie (contract voor de developer): `appJobs({ files })` uit src/api/jobs/index.ts geeft de taken van de
-// app; met een beschikbare FileService (`files.available`) precies één taak `files.delete-blobs` (nummer vanaf 100), anders geen.
+// Expected of the implementation (contract for the developer): `appJobs({ files })` from src/api/jobs/index.ts returns the
+// app's tasks; with an available FileService (`files.available`) exactly one task `files.delete-blobs` (number from 100),
+// otherwise none.
 const jobsPool = createPool(required('JOBS_DATABASE_URL'), { applicationName: 'files-delete-blobs-test', max: 4 });
 const withJob = createWithJob(jobsPool);
 const migrator = new pg.Pool({ connectionString: required('MIGRATOR_DATABASE_URL'), max: 2 });
 const files: LocalFiles = createLocalFiles('http://localhost:5173');
 const TASK = 'files.delete-blobs';
-// De wachttijd van files.delete-blobs: de URL-termijn plus de marge (files/AC-32).
+// The wait time of files.delete-blobs: the URL lifetime plus the margin (files/AC-32).
 const WAIT = FILE_LIMITS.uploadUrlTtlSeconds + FILE_DELETION_MARGIN_SECONDS;
-// Een queued_at ver genoeg terug: ruim boven WAIT.
+// A queued_at far enough back: well above WAIT.
 const OLD = WAIT + 3600;
 
-// De echte adapter van de lokale opslag met een telling van delete per sleutel en een korte pauze, zodat twee runners elkaar
-// werkelijk tegenkomen. Zonder pauze is een race niet te onderscheiden van twee ronden na elkaar.
+// The real adapter of the local storage with a count of delete per key and a short pause, so that two runners really
+// meet each other. Without a pause a race cannot be told apart from two rounds one after the other.
 function meteredService(pauseMs = 0): { readonly service: FileService; readonly deleted: string[] } {
   const deleted: string[] = [];
   const storage = defineFileStorage({
@@ -66,7 +67,7 @@ async function exists(key: string): Promise<boolean> {
   return (await files.storage.stat(key)) !== null;
 }
 
-// Een object in de opslag en een rij in de wachtrij, met queued_at `ageSeconds` geleden.
+// An object in the storage and a row in the queue, with queued_at `ageSeconds` ago.
 async function enqueue(ageSeconds: number): Promise<string> {
   const id = randomUUID();
   const key = `files/${id}`;
@@ -129,11 +130,11 @@ describe('files.delete-blobs: een falende delete (files/AC-25)', () => {
 
     await runTask();
 
-    // De fout stopt de ronde niet (runTask geeft geen uitzondering); het object en de rij blijven.
+    // The error does not stop the round (runTask throws no exception); the object and the row stay.
     expect(await exists(key)).toBe(true);
     expect(await rowOf(key)).toStrictEqual({ attempts: 1, claimed: true });
 
-    // Direct een volgende run, de opslag is weer bereikbaar: de claim loopt nog, dus de rij blijft met rust.
+    // Right away a next run, the storage is reachable again: the claim is still running, so the row is left alone.
     files.control.failDelete = false;
     const deletedBefore = metered.deleted.length;
     await runTask();
@@ -141,7 +142,7 @@ describe('files.delete-blobs: een falende delete (files/AC-25)', () => {
     expect(await exists(key)).toBe(true);
     expect(await rowOf(key)).toStrictEqual({ attempts: 1, claimed: true });
 
-    // Na claimed_until (de test laat hem verstrijken als app_migrator) wordt hij opnieuw geprobeerd en slaagt het.
+    // After claimed_until (the test lets it expire as app_migrator) it is tried again and succeeds.
     await migrator.query(
       `update app.file_deletions set claimed_until = pg_catalog.now() - interval '1 minute' where storage_key = $1`,
       [key],
@@ -177,7 +178,7 @@ describe('files.delete-blobs: twee runners tegelijk (files/AC-26)', () => {
       tx.execute(sql`select app.claim_file_deletions(100, 0) as key`);
     const keyOf = z.object({ key: z.string() });
 
-    // Verschillende taaknummers, dus verschillende advisory locks: alleen de rijlocks scheiden de twee claims.
+    // Different task numbers, so different advisory locks: only the row locks separate the two claims.
     const first = withJob({ name: 'test.claim-a', key: 4101 }, async (tx) => {
       const claimed = (await claim(tx)).rows.map((row) => keyOf.parse(row).key);
       claimedFirst.open();
@@ -225,20 +226,20 @@ describe('files.delete-blobs: de wachttijd van een upload-URL (files/AC-32)', ()
     expect(await exists(key)).toBe(true);
     expect(await rowOf(key)).toStrictEqual({ attempts: 0, claimed: false });
 
-    // Oud genoeg zonder marge (uploadUrlTtlSeconds + 5): zonder de marge zou hij nu opgepakt worden, met de marge niet.
+    // Old enough without the margin (uploadUrlTtlSeconds + 5): without the margin it would be picked up now, with it not.
     await ageTo(FILE_LIMITS.uploadUrlTtlSeconds + 5);
     await runTask();
     expect(metered.deleted).not.toContain(key);
     expect(await exists(key)).toBe(true);
     expect(await rowOf(key)).toStrictEqual({ attempts: 0, claimed: false });
 
-    // Net binnen de termijn plus marge.
+    // Just within the lifetime plus margin.
     await ageTo(WAIT - 10);
     await runTask();
     expect(metered.deleted).not.toContain(key);
     expect(await rowOf(key)).toStrictEqual({ attempts: 0, claimed: false });
 
-    // Net erna.
+    // Just after it.
     await ageTo(WAIT + 5);
     await runTask();
     expect(metered.deleted).toContain(key);
@@ -256,7 +257,7 @@ describe('files.delete-blobs: de wachttijd van een upload-URL (files/AC-32)', ()
     const claimWith = (seconds: number) =>
       withJob({ name: 'test.claim-grens', key: 4103 }, async (tx) => {
         await tx.execute(sql`select app.claim_file_deletions(1, ${seconds})`);
-        // Terugdraaien: de proef mag geen rij van een ander claimen.
+        // Roll back: the probe must not claim a row of someone else.
         throw new Error('terugdraaien');
       }).catch((caught: unknown) => caught);
 
@@ -276,7 +277,8 @@ describe('files.delete-blobs: accountverwijdering (files/AC-28)', () => {
       `insert into better_auth."user" (id, name, email, "emailVerified") values ($1, 'Gebruiker FDB', $2, true)`,
       [userId, `${userId}@test.local`],
     );
-    // Als eigenaar, met FORCE tijdelijk uit (zoals db/tests/schrijfbaarheid.sql): de bevoegde weg is de route, hier gaat het om de cascade.
+    // As owner, with FORCE temporarily off (like db/tests/schrijfbaarheid.sql): the authorised way is the route, here the
+    // point is the cascade.
     const client = await migrator.connect();
     let ownKeys: string[];
     try {
@@ -303,7 +305,7 @@ describe('files.delete-blobs: accountverwijdering (files/AC-28)', () => {
 
     await migrator.query('delete from better_auth."user" where id = $1', [userId]);
     userIds.splice(0);
-    // De rijen zijn net in de wachtrij gezet (queued_at nu): de wachttijd van AC-32 geldt ook hier; de test laat hem verstrijken.
+    // The rows were just put in the queue (queued_at now): the wait time of AC-32 applies here too; the test lets it expire.
     for (const key of ownKeys) expect(await rowOf(key)).toStrictEqual({ attempts: 0, claimed: false });
     await migrator.query(
       `update app.file_deletions set queued_at = pg_catalog.now() - $2 * interval '1 second' where storage_key = any($1)`,

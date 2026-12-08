@@ -9,9 +9,9 @@ import { roles } from '../../src/shared/roles.ts';
 import { APP_ORIGIN, Browser, createTestApp } from './harness.ts';
 import { addAccount, cleanupTestRoles, migratorPool, registerTestRoles, uniqueId } from './role-register-harness.ts';
 
-// Het register van de app tegen de database (spec rollenregister, ST-16): AC-13 (het register in de code en de rijen in
-// app.roles lopen niet uiteen), AC-12 (de FK) en AC-15 (seed en dev-login met een rol van de app). Echte database en Better
-// Auth (`pnpm test:db`). De testrollen planner, eigenaar en toezicht worden gecommit en opgeruimd in beforeAll en afterAll.
+// The register of the app against the database (spec rollenregister, ST-16): AC-13 (the register in the code and the rows in
+// app.roles do not drift apart), AC-12 (the FK) and AC-15 (seed and dev-login with a role of the app). Real database and Better
+// Auth (`pnpm test:db`). The test roles planner, eigenaar and toezicht are committed and cleaned up in beforeAll and afterAll.
 const migrator = migratorPool();
 const { auth, pool } = createTestApp();
 const testRoles = defineRoles({ planner: { beheer: false }, eigenaar: { beheer: true }, toezicht: { beheer: true } });
@@ -91,7 +91,7 @@ describe('de FK van user_roles naar app.roles (AC-12)', () => {
   });
 });
 
-// De dev-login van een app met eigen rollen. De seed-accounts zijn hier van de test; user en admin bestaan in elke app.
+// The dev-login of an app with its own roles. The seed accounts here belong to the test; user and admin exist in every app.
 const seedAccounts = {
   user: { email: 'gebruiker@template.test', name: 'Lokale Gebruiker' },
   admin: { email: 'admin@template.test', name: 'Lokale Beheerder' },
@@ -116,7 +116,7 @@ describe('seed en dev-login met een rol van de app (AC-15)', () => {
   });
 
   test('rollenregister/AC-15: een rol in het register zonder rij in app.roles faalt in de seed (23503) en de dev-login geeft 500 INTERNAL_ERROR', async () => {
-    // Zoals de seed: het account aanmaken en dan de rol toekennen; de rol is nog niet geregistreerd.
+    // Like the seed: create the account and then assign the role; the role is not registered yet.
     const { userId } = await ensureAccount(auth, {
       email: 'ongeseed-roles@template.test',
       name: 'Ongeseed',
@@ -126,8 +126,8 @@ describe('seed en dev-login met een rol van de app (AC-15)', () => {
       code: '23503',
     });
 
-    // Het seed-account van de rol is er daardoor niet: de dev-login kan er niet mee inloggen (een adres dat nooit bestaat,
-    // ook niet uit een eerdere run van de volgende test).
+    // So the seed account of the role does not exist: the dev-login cannot sign in with it (an address that never exists,
+    // not even from an earlier run of the next test).
     const unseeded = createApp({
       appOrigin: APP_ORIGIN,
       roles: testRoles,

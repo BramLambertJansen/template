@@ -4,9 +4,9 @@ import { z } from 'zod';
 import { FILE_DELETION_BATCH, FILE_DELETION_CLAIM_SECONDS } from '../../src/shared/limits.ts';
 import { required } from './harness.ts';
 
-// De vaste grenzen in app.claim_file_deletions zijn gelijk aan de constanten in src/shared/limits.ts (R-CODE-07; spec
-// bestandsopslag, deel C): de bovengrens van p_limit en de lease van een claim. Eén transactie als app_migrator die terugdraait
-// (`pnpm test:db`, ADR 0044): proefrijen als app_definer, de claim als app_jobs (db/init/02-test-tools.sql).
+// The fixed limits in app.claim_file_deletions equal the constants in src/shared/limits.ts (R-CODE-07; spec
+// bestandsopslag, part C): the upper bound of p_limit and the lease of a claim. One transaction as app_migrator that rolls back
+// (`pnpm test:db`, ADR 0044): sample rows as app_definer, the claim as app_jobs (db/init/02-test-tools.sql).
 const pool = new pg.Pool({ connectionString: required('MIGRATOR_DATABASE_URL'), max: 1 });
 let client: pg.PoolClient;
 beforeEach(async () => {
@@ -26,7 +26,7 @@ afterAll(async () => {
 
 const KEY = 'files/00000000-0000-4000-8000-00000000f0d1';
 
-// Een claim als app_jobs in een savepoint; geeft '00000' of de SQLSTATE.
+// A claim as app_jobs in a savepoint; returns '00000' or the SQLSTATE.
 async function claimAs(limit: number): Promise<string> {
   await client.query('savepoint claim');
   try {

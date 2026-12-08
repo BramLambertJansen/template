@@ -389,7 +389,7 @@ Part B to V — translations
 - **english-conversion-comments/AC-24** — The same as AC-7 for part S. Test:
   `test/scripts/english-comments-s.test.ts` (new)
 - **english-conversion-comments/AC-25** — The same as AC-7 for part T. Test:
-  `test/scripts/english-comments-t.test.ts` (new)
+  `test/scripts/english-comments-t.test.ts`
 - **english-conversion-comments/AC-26** — The same as AC-7 for part U, with the `db/tests`, `.css` and `.html` files
   counted by part A's extractor. Test: `test/scripts/english-comments-u.test.ts`
 - **english-conversion-comments/AC-27** — The same as AC-7 for part V, with the non-code files counted by part A's

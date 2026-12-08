@@ -3,8 +3,8 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { ROLE_NAME_MAX_LENGTH } from '../../src/core/shared/limits.ts';
 
-// Spec rollenregister, AC-14 (R-CODE-07): een grens uit limits.ts met een CHECK van dezelfde waarde krijgt een gelijkheidstest.
-// De database bewijst de grens zelf in db/tests/roles.sql (33 tekens: CHECK); hier de tekst van de migratie.
+// Spec rollenregister, AC-14 (R-CODE-07): a limit from limits.ts with a CHECK of the same value gets an equality test.
+// The database proves the limit itself in db/tests/roles.sql (33 characters: CHECK); here the text of the migration.
 describe('ROLE_NAME_MAX_LENGTH en de CHECK op app.roles.name', () => {
   const dir = path.join(import.meta.dirname, '../../db/migrations');
   const texts = readdirSync(dir)

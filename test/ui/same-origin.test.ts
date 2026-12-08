@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { redirectToAppOrigin } from '../../vite.config.ts';
 
-// De dev-server stuurt een pagina op een ander adres door naar APP_ORIGIN; anders weigert de CSRF-controle elke POST.
+// The dev server redirects a page on another address to APP_ORIGIN; otherwise the CSRF check refuses every POST.
 const APP_ORIGIN = 'http://localhost:5173';
 
 describe('redirectToAppOrigin', () => {

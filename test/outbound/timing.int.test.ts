@@ -5,8 +5,8 @@ import { createOutboundClient } from '../../src/core/api/outbound/create.ts';
 import type { OutboundConfig } from '../../src/core/api/outbound/index.ts';
 import { startFakePartner, type FakePartner, type FakeRoutes } from '../../src/core/api/outbound/testing.ts';
 
-// Spec uitgaande-client, de AC's met echte wachttijden (AC-1, AC-2, het time-outdeel van AC-4, AC-5). Echte fetch tegen de
-// lokale nep-partner (R-UIT-07); timing-asserties met de marges uit de spec.
+// Spec uitgaande-client, the ACs with real wait times (AC-1, AC-2, the timeout part of AC-4, AC-5). Real fetch against the
+// local fake partner (R-EXC-07); timing assertions with the margins from the spec.
 
 const partners: FakePartner[] = [];
 afterEach(async () => {
@@ -129,10 +129,10 @@ describe('uitgaande-client/AC-5: Retry-After', () => {
 
     expect(result).toStrictEqual({ ok: true, status: 200, data: { id: 'i-1' } });
     expect(partner.calls('GET /items')).toBe(2);
-    // Aankomsttijden zoals de nep-partner ze vastlegt (`at`, performance.now()). Aankomst 1 ligt vóór het eerste antwoord
-    // en aankomst 2 na de start van de tweede aanroep: het gemeten gat is de wachttijd plus de antwoordtijd van poging 1
-    // (lokaal enkele ms, het eerste antwoord heeft geen vertraging). Het kan dus nooit kleiner zijn dan de wachttijd; de
-    // grens van 1000 ms uit de spec geldt zonder marge.
+    // Arrival times as the fake partner records them (`at`, performance.now()). Arrival 1 lies before the first response
+    // and arrival 2 after the start of the second call: the measured gap is the wait time plus the response time of
+    // attempt 1 (locally a few ms, the first response has no delay). So it can never be smaller than the wait time; the
+    // limit of 1000 ms from the spec applies without a margin.
     const [first, second] = partner.requests;
     if (first === undefined || second === undefined) throw new Error('twee verzoeken verwacht');
     return second.at - first.at;

@@ -7,7 +7,7 @@ import { buildApp } from '../../src/api/app.ts';
 import type { AppServices } from '../../src/api/services.ts';
 import { APP_ORIGIN, required } from '../auth/harness.ts';
 
-// Testkit (framework §4, ADR 0042): één transactie per test, savepoint per withUser-aanroep, alles draait terug.
+// Test kit (framework §4, ADR 0042): one transaction per test, a savepoint per withUser call, everything rolls back.
 const pool = createPool(required('MIGRATOR_DATABASE_URL'));
 afterAll(async () => {
   await pool.end();
@@ -45,14 +45,14 @@ describe('beginTestDb', () => {
     const admin = await db.asUser('admin');
     const user = await db.asUser('user');
 
-    // Een user kan zichzelf geen admin maken: FORBIDDEN, vertaald zoals in withUser.
+    // A user cannot make themselves admin: FORBIDDEN, translated as in withUser.
     const denied = db.withUser(user.actor, (tx) =>
       tx.execute(sql`select app.assign_role(${user.actor.userId}, 'admin')`),
     );
     await expect(denied).rejects.toBeInstanceOf(AppError);
     await expect(denied).rejects.toMatchObject({ code: 'FORBIDDEN' });
 
-    // Daarna werkt de transactie nog, en de schrijfactie van de admin is zichtbaar voor de volgende aanroep.
+    // Afterwards the transaction still works, and the admin's write is visible to the next call.
     await db.withUser(admin.actor, (tx) => tx.execute(sql`select app.assign_role(${user.actor.userId}, 'admin')`));
     expect(await db.withUser(user.actor, ownRole)).toStrictEqual(['admin']);
   });
@@ -61,7 +61,7 @@ describe('beginTestDb', () => {
     const user = await db.asUser('user');
     await db.withUser(user.actor, ownRole);
 
-    // Een tweede aanroep zou op de lekcontrole (current_user = session_user) falen als de rol was blijven staan.
+    // A second call would fail on the leak check (current_user = session_user) if the role had stayed set.
     const settings = await db.withUser(user.actor, async (tx) => {
       const { rows } = await tx.execute<{ id: string | null }>(sql`select app.current_user_id() as id`);
       return rows[0]?.id;
@@ -83,13 +83,13 @@ describe('beginTestDb', () => {
   });
 });
 
-// GET /api/me gebruikt geen services; buildApp eist ze wel (sinds de accountroutes).
+// GET /api/me uses no services; buildApp does require them (since the account routes).
 const notUsed = () => Promise.reject(new Error('niet gebruikt in deze test'));
 const unusedServices: AppServices = {
   invitations: { invite: notUsed, reinvite: notUsed, revoke: notUsed, sendResetLink: notUsed },
   profile: { rename: notUsed, confirmEmail: notUsed },
   sessions: { list: notUsed, revoke: notUsed, revokeOthers: notUsed, revokeAll: notUsed },
-  // Spec bestandsopslag: ctx.services.files; als spread van een literal, zodat dit compileert voor en na AppServices.files.
+  // Spec bestandsopslag: ctx.services.files; as a spread of a literal, so this compiles before and after AppServices.files.
   ...{ files: createFileService(undefined) },
 };
 
