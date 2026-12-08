@@ -6,6 +6,7 @@
 // (`gh api .../pulls?state=closed`), so it also works in cloud sessions.
 // Fewer than twenty PRs: "te weinig data". Never measures more than twenty PRs; no exit code.
 import { execFileSync } from 'node:child_process';
+import { veld } from './veld.mjs';
 
 const AANTAL = 20;
 const HELFT = 10;
@@ -19,11 +20,6 @@ const MATEN = [
   { sleutel: 'ciRood', naam: 'CI-rood' },
   { sleutel: 'reviewrondes', naam: 'reviewrondes' },
 ];
-
-/** @param {unknown} x @param {string} naam */
-function veld(x, naam) {
-  return typeof x === 'object' && x !== null ? new Map(Object.entries(x)).get(naam) : undefined;
-}
 
 /** Average of the known values; without a known value "onbekend". @param {readonly Waarde[]} waarden @returns {Waarde} */
 function gemiddelde(waarden) {

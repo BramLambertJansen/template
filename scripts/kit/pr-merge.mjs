@@ -14,17 +14,11 @@ import { nederlandseGates, samengevoegd } from '../../rails/hooks/lib/padtabel.m
 import { beschermdPad, specStatusGeraakt } from './merge-door.mjs';
 import { parseCheckRun, ZONDER_BIN } from './github-evidence.mjs';
 import { checkProgress } from './pr-verify.mjs';
+import { veld } from './veld.mjs';
 
 const SHA = /^[0-9a-f]{40}$/;
 
 /** @typedef {(endpoint: string) => unknown} Api */
-
-/** @param {unknown} waarde @param {string} sleutel @returns {unknown} */
-function veld(waarde, sleutel) {
-  return typeof waarde === 'object' && waarde !== null
-    ? Object.entries(waarde).find(([k]) => k === sleutel)?.[1]
-    : undefined;
-}
 
 /** @param {unknown} waarde @param {...string} sleutels */
 function pad(waarde, ...sleutels) {

@@ -327,6 +327,8 @@ function kooiFixture(): { werkmap: string; pad: string } {
   writeFileSync(path.join(werkmap, 'pnpm-lock.yaml'), fixtureLock());
   // In CI the repo is under the home directory and invisible in the cage: the module travels along in the working directory.
   copyFileSync(CLI, path.join(werkmap, 'pnpm-installeer.mjs'));
+  // pnpm-installeer.mjs imports the shared word-table loader; without rails/ next to it the loader gives null.
+  copyFileSync(path.join(REPO, 'scripts/kit/woordtabel.mjs'), path.join(werkmap, 'woordtabel.mjs'));
   return { werkmap, pad: `${bin}:${path.dirname(process.execPath)}:${process.env['PATH'] ?? '/usr/bin:/bin'}` };
 }
 
