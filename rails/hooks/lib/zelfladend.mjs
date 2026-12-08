@@ -1,37 +1,37 @@
-// Zelfladende paden (ADR 0071 punt 2, spec rolhek-vooraf AC-3): wat Claude Code, git of pnpm zelf laadt of uitvoert
-// (`.git/**`, de hook-stubs, `.claude/settings.json`, `lefthook.yml`, `.pnpmfile.cjs`). Een schrijfactie daar kan het rolhek
-// zelf uitschakelen; daarom toetst het deze paden vooraf, op elk woord van het commando.
+// Self-loading paths (ADR 0071 point 2, spec rolhek-vooraf AC-3): what Claude Code, git or pnpm loads or runs itself
+// (`.git/**`, the hook stubs, `.claude/settings.json`, `lefthook.yml`, `.pnpmfile.cjs`). A write there can switch off
+// the role gate itself; that is why it checks these paths up front, on every word of the command.
 import path from 'node:path';
 import { gitSubcommand, globTekstRegex, programName } from './shell.mjs';
 
-// Lezen zonder schrijven; `sed` alleen zonder `-i`/`--in-place` (AC-3).
+// Reading without writing; `sed` only without `-i`/`--in-place` (AC-3).
 const LEESLIJST = new Set(['cat', 'head', 'tail', 'ls', 'stat', 'wc', 'diff', 'grep', 'rg', 'jq']);
-// Git-subcommando's die de werkmap schrijven (AC-3).
+// Git subcommands that write the worktree (AC-3).
 const GIT_WERKMAP = new Set([
   'checkout', 'switch', 'restore', 'reset', 'stash', 'apply', 'am', 'cherry-pick', 'merge', 'pull', 'rebase', 'revert',
   'read-tree', 'checkout-index',
 ]);
-// Git-subcommando's die de werkmap niet schrijven (AC-3); alleen hun schrijfopties tellen. Elk ander subcommando
-// (`merge-file`, `clone`, `submodule`, `bundle`, een onbekend of nieuw subcommando) toetst elk woord, dicht falen.
+// Git subcommands that do not write the worktree (AC-3); only their write options count. Every other subcommand
+// (`merge-file`, `clone`, `submodule`, `bundle`, an unknown or new subcommand) checks every word, fail closed.
 const GIT_LEZEN = new Set([
   'status', 'log', 'show', 'diff', 'diff-tree', 'diff-index', 'diff-files', 'grep', 'blame', 'ls-files', 'ls-tree', 'ls-remote',
   'rev-parse', 'rev-list', 'cat-file', 'fetch', 'push', 'branch', 'add', 'commit', 'remote', 'describe', 'shortlog', 'reflog',
   'for-each-ref', 'merge-base', 'name-rev', 'format-patch', 'var', 'version', 'help', 'check-ignore', 'check-attr',
   'count-objects', 'show-ref', 'whatchanged', 'range-diff',
-  // `git config` schrijven weigert R-ROLE-08 al apart (alleen lezen mag).
+  // R-ROLE-08 already refuses writing with `git config` separately (only reading is allowed).
   'config',
 ]);
-// Alleen deze nemen paden (na `--`); bij `apply`, `am`, `stash` … is een woord na `--` een patch of iets anders.
+// Only these take paths (after `--`); with `apply`, `am`, `stash` … a word after `--` is a patch or something else.
 const PAD_SUBCOMMANDO = new Set(['checkout', 'restore', 'checkout-index', 'reset']);
-// Bij deze subcommando's is elk woord zonder `-` een pad (er zijn geen refs als losse woorden).
+// With these subcommands every word without `-` is a path (there are no refs as single words).
 const ALLEEN_PADEN = new Set(['restore', 'checkout-index']);
 const GLOB = /[*?[]/;
-// Tekens die in een pad voorkomen; de rest scheidt (aanhalingstekens, haakjes, `=`, komma's in `node -e`-tekst).
+// Characters that occur in a path; the rest separates (quotes, brackets, `=`, commas in `node -e` text).
 const SCHEIDING = /[^\w./*?[\]@+~-]+/;
 
 /**
  * @typedef {{ root: string, cwd: string, cwdOnbekend?: boolean, ruim?: boolean, config: { zelfladend?: readonly string[] | undefined } }} ZelfCtx
- * `ruim`: `Command.ruim` van het segment; een glob-klasse leest dan ruim (`globTekstRegex`, review B3, #622).
+ * `ruim`: `Command.ruim` of the segment; a glob class then reads broadly (`globTekstRegex`, review B3, #622).
  * @typedef {{ deny: string[], ask: string[] }} ZelfBesluit
  */
 
@@ -41,10 +41,10 @@ function basis(glob) {
 }
 
 /**
- * Een glob-woord als reguliere expressie per padstuk; `*`, `?` en `[…]` passen niet op een `.` vooraan (bash zonder dotglob).
- * Een klasse volgens bash, ook met POSIX-klassen (AC-3, #618); zonder sluitende `]` is de `[` letterlijk (spec rolhek-vooraf AC-2 (c), #622).
- * `ruim`: het commando had een `\`, `'` of `"`; een klasse kan dan op elk teken passen (review B3, eigenaarbesluit
- * 7 november 2026, `globTekstRegex`).
+ * A glob word as a regular expression per path part; `*`, `?` and `[…]` do not match a leading `.` (bash without
+ * dotglob). A class as bash reads it, also with POSIX classes (AC-3, #618); without a closing `]` the `[` is literal
+ * (spec rolhek-vooraf AC-2 (c), #622). `ruim`: the command had a `\`, `'` or `"`; a class can then match any character
+ * (review B3, owner decision 7 November 2026, `globTekstRegex`).
  * @param {string} stuk @param {boolean} [ruim]
  */
 function stukRegex(stuk, ruim = false) {
@@ -53,7 +53,7 @@ function stukRegex(stuk, ruim = false) {
   return new RegExp(`^${voor}${regex}$`, 'i');
 }
 
-/** Eén teken buiten een klasse: `*`, `?` of letterlijk. @param {string} teken */
+/** One character outside a class: `*`, `?` or literal. @param {string} teken */
 function stukTeken(teken) {
   if (teken === '*') return '[^/]*';
   if (teken === '?') return '[^/]';
@@ -61,9 +61,9 @@ function stukTeken(teken) {
 }
 
 /**
- * Het zelfladende patroon waar `rel` naar wijst, of null. Een gewoon woord wijst naar het pad zelf of de map van een `/**`-patroon;
- * een glob wijst ernaar als bash hem op zo'n pad kan laten passen. Hoofdletters tellen niet (`.Git` op macOS).
- * `ruim`: zie `stukRegex` (review B3, #622).
+ * The self-loading pattern `rel` points to, or null. A plain word points to the path itself or the directory of a
+ * `/**` pattern; a glob points to it when bash can make it match such a path. Case does not count (`.Git` on macOS).
+ * `ruim`: see `stukRegex` (review B3, #622).
  * @param {string} rel @param {readonly string[]} lijst @param {boolean} [ruim]
  */
 export function zelfladendPatroon(rel, lijst, ruim = false) {
@@ -83,7 +83,7 @@ export function zelfladendPatroon(rel, lijst, ruim = false) {
   return null;
 }
 
-/** Repo-relatief pad van een woord, of null als het buiten de repository ligt. @param {string} woord @param {ZelfCtx} ctx */
+/** Repo-relative path of a word, or null when it is outside the repository. @param {string} woord @param {ZelfCtx} ctx */
 function relatief(woord, ctx) {
   const absoluut = path.posix.resolve(ctx.cwd, woord.replace(/^~(?=\/|$)/, '/~'));
   const rel = path.posix.relative(ctx.root, absoluut);
@@ -91,7 +91,7 @@ function relatief(woord, ctx) {
 }
 
 /**
- * Een woord als pad: git-pathspec-magie (`:/x`, `:(top)x`, `:!x`) wijst vanaf de root van de repository.
+ * A word as a path: git pathspec magic (`:/x`, `:(top)x`, `:!x`) points from the root of the repository.
  * @param {string} deel @param {ZelfCtx} ctx
  */
 function padVan(deel, ctx) {
@@ -100,7 +100,7 @@ function padVan(deel, ctx) {
   return relatief(path.posix.join(ctx.root, deel.slice(magie[0].length)), ctx);
 }
 
-/** De zelfladende paden waar deze woorden naar wijzen. @param {readonly string[]} woorden @param {ZelfCtx} ctx */
+/** The self-loading paths these words point to. @param {readonly string[]} woorden @param {ZelfCtx} ctx */
 function doelen(woorden, ctx) {
   const lijst = ctx.config.zelfladend ?? [];
   const gevonden = new Set();
@@ -113,13 +113,13 @@ function doelen(woorden, ctx) {
 }
 
 /**
- * `sed` schrijft met `-i`/`--in-place`, met een script uit een bestand (`-f`) en met het commando `w`/`W` (`s/a/b/w x`, `w x`).
+ * `sed` writes with `-i`/`--in-place`, with a script from a file (`-f`) and with the command `w`/`W` (`s/a/b/w x`, `w x`).
  * @param {readonly string[]} args
  */
 function sedSchrijft(args) {
   if (args.some((arg) => /^(?:-[^-]*[if]|--in-place|--file)/.test(arg))) return true;
-  // Het script: de waarden van `-e`/`--expression`, anders het eerste woord zonder `-`. Elke `w`, `W` of `e` erin kan
-  // schrijven of een commando starten (`s|a|b|w x`, `$!w x`, `e cp …`, `s/a/b/e`); dicht falen, ook bij een letterlijke e.
+  // The script: the values of `-e`/`--expression`, otherwise the first word without `-`. Any `w`, `W` or `e` in it can
+  // write or start a command (`s|a|b|w x`, `$!w x`, `e cp …`, `s/a/b/e`); fail closed, also on a literal e.
   const scripts = args.flatMap((arg, index) => {
     if (/^--e[a-z]*=/.test(arg)) return [arg.slice(arg.indexOf('=') + 1)];
     if (/^-[^-]*e./.test(arg)) return [arg.slice(arg.indexOf('e') + 1)];
@@ -131,8 +131,8 @@ function sedSchrijft(args) {
 }
 
 /**
- * Woorden die het programma kan beschrijven: bij een leesprogramma geen (alleen de redirects), bij git buiten de werkmap alleen
- * de waarden van schrijfopties (`--output=…`, `-o …`, `--output-directory …`).
+ * Words the program can write: for a read program none (only the redirects), for git outside the worktree only the
+ * values of write options (`--output=…`, `-o …`, `--output-directory …`).
  * @param {readonly string[]} argv
  */
 function schrijfWoorden(argv) {
@@ -151,8 +151,8 @@ function schrijfWoorden(argv) {
 }
 
 /**
- * `git restore --staged` zonder `--worktree` raakt alleen de index (ook `-S` en een afkorting als `--stag`).
- * @param {readonly string[]} opties de woorden vóór `--`
+ * `git restore --staged` without `--worktree` touches only the index (also `-S` and an abbreviation such as `--stag`).
+ * @param {readonly string[]} opties the words before `--`
  */
 function alleenIndex(opties) {
   const index = opties.some((arg) => /^--stag/.test(arg) || /^-[^-]*S/.test(arg));
@@ -161,7 +161,7 @@ function alleenIndex(opties) {
 }
 
 /**
- * Een letterlijk pad in de repository dat niet zelfladend is en er ook geen bevat (`.`, `.claude` tellen niet).
+ * A literal path in the repository that is not self-loading and contains none either (`.`, `.claude` do not count).
  * @param {string} pad @param {ZelfCtx} ctx
  */
 function explicietBuiten(pad, ctx) {
@@ -171,12 +171,12 @@ function explicietBuiten(pad, ctx) {
 }
 
 /**
- * Een git-subcommando dat de werkmap schrijft, mag een subagent alleen met expliciete paden buiten de zelfladende lijst
- * (`git checkout -- src/x.ts`).
+ * A git subcommand that writes the worktree is allowed for a subagent only with explicit paths outside the self-loading
+ * list (`git checkout -- src/x.ts`).
  * @param {readonly string[]} argv @param {ZelfCtx} ctx
  */
 function gitWerkmapZonderPaden(argv, ctx) {
-  // `git -C /elders …` schrijft een andere repository; de paden zelf toetst `doelen`.
+  // `git -C /elders …` writes another repository; `doelen` checks the paths themselves.
   if (programName(argv[0] ?? '') !== 'git' || relatief(ctx.cwd, ctx) === null && ctx.cwd !== ctx.root) return null;
   const { subcommand, rest } = gitSubcommand(argv.slice(1));
   if (!GIT_WERKMAP.has(subcommand) || zonderWerkmapPaden(subcommand, rest, ctx)) return null;
@@ -185,8 +185,8 @@ function gitWerkmapZonderPaden(argv, ctx) {
 }
 
 /**
- * Een branchwissel zonder paden (`git switch -c x`, `git checkout feat/x`; AC-6, verse main) zet alleen gecommitte inhoud neer;
- * `git restore --staged` raakt alleen de index.
+ * A branch switch without paths (`git switch -c x`, `git checkout feat/x`; AC-6, fresh main) only puts down committed
+ * content; `git restore --staged` touches only the index.
  * @param {string} subcommand @param {readonly string[]} rest @param {ZelfCtx} ctx
  */
 function zonderWerkmapPaden(subcommand, rest, ctx) {
@@ -194,18 +194,18 @@ function zonderWerkmapPaden(subcommand, rest, ctx) {
   if (rest.some((arg) => arg.startsWith('--pathspec-f'))) return false;
   if (subcommand === 'switch') return true;
   const losse = rest.filter((arg) => !arg.startsWith('-'));
-  // `git checkout .` of `git checkout .claude` is een pad, geen branch: alleen een woord dat geen zelfladend pad of map
-  // erboven kan zijn, telt als branchwissel.
+  // `git checkout .` or `git checkout .claude` is a path, not a branch: only a word that cannot be a self-loading path
+  // or a directory above one counts as a branch switch.
   if (subcommand === 'checkout') return scheiding < 0 && losse.length <= 1 && losse.every((woord) => !kanZelfladendRaken(woord, ctx));
   return subcommand === 'restore' && alleenIndex(scheiding >= 0 ? rest.slice(0, scheiding) : rest);
 }
 
-/** Een woord dat (via een glob, pathspec-magie of als map erboven) een zelfladend pad kan raken. @param {string} woord @param {ZelfCtx} ctx */
+/** A word that (through a glob, pathspec magic or as a directory above) can hit a self-loading path. @param {string} woord @param {ZelfCtx} ctx */
 function kanZelfladendRaken(woord, ctx) {
   return GLOB.test(woord) || woord.startsWith(':') || woord.includes('\\') || doelen([woord], ctx).length > 0 || bovenZelfladend(woord, ctx);
 }
 
-/** De paden die het commando noemt: na `--`, of de losse woorden waar git ze als pad leest. @param {string} subcommand @param {readonly string[]} rest */
+/** The paths the command names: after `--`, or the single words where git reads them as a path. @param {string} subcommand @param {readonly string[]} rest */
 function gitPaden(subcommand, rest) {
   if (!PAD_SUBCOMMANDO.has(subcommand) || rest.some((arg) => arg.startsWith('--pathspec-f'))) return [];
   const scheiding = rest.indexOf('--');
@@ -216,7 +216,7 @@ function gitPaden(subcommand, rest) {
 }
 
 /**
- * `git -C <map>` verlegt waar de paden gelden; `--work-tree`/`--git-dir` verleggen de werkmap zelf (dan valt de toets dicht).
+ * `git -C <map>` moves where the paths apply; `--work-tree`/`--git-dir` move the worktree itself (then the check fails closed).
  * @param {readonly string[]} argv @param {ZelfCtx} ctx
  * @returns {{ ctx: ZelfCtx, omgelegd: boolean }}
  */
@@ -236,9 +236,9 @@ function gitWerkmap(argv, ctx) {
 }
 
 const KOPIEER = new Set(['cp', 'rsync', 'install', 'ln']);
-// Een bronnaam die zelf een zelfladend pad of een map erboven kan worden.
+// A source name that can itself become a self-loading path or a directory above one.
 const RISICONAAM = new Set(['.', '.git', '.claude', 'hooks', 'settings.json', 'lefthook.yml', '.pnpmfile.cjs']);
-// Uitpakkers: het doel is de optiewaarde of, zonder die, de huidige map.
+// Extractors: the target is the option value or, without it, the current directory.
 const UITPAK = [
   { namen: ['tar', 'bsdtar'], uitpakken: /^(?:-[a-zA-Z]*x|--extract|--get)/, doel: /^(?:-C|--directory|--cd)/ },
   { namen: ['unzip'], uitpakken: /./, doel: /^-d$/ },
@@ -246,24 +246,24 @@ const UITPAK = [
   { namen: ['pax'], uitpakken: /^-[a-zA-Z]*r/, doel: /(?!)/ },
   { namen: ['ar'], uitpakken: /^-[a-zA-Z]*x/, doel: /^--output/ },
 ];
-// Wissen of verplaatsen: elke bron die een map boven zelfladende paden is, kan ze vervangen (`mv .claude /tmp/o`).
+// Deleting or moving: every source that is a directory above self-loading paths can replace them (`mv .claude /tmp/o`).
 const WISSEN = new Set(['rm', 'rmdir', 'mv', 'shred', 'unlink']);
 
 /**
- * Het doel van een uitpakker, of undefined als het programma geen uitpakker is.
+ * The target of an extractor, or undefined when the program is no extractor.
  * @param {string} naam @param {{ args: readonly string[], losse: readonly string[], waarde: (optie: RegExp) => string | null }} commando
  * @returns {string[] | undefined}
  */
 function uitpakDoel(naam, { args, losse, waarde }) {
   const uitpak = UITPAK.find((soort) => soort.namen.includes(naam));
-  // `tar xf x.tar`, `ar x lib.a`: het eerste woord mag een optiecluster zonder `-` zijn.
+  // `tar xf x.tar`, `ar x lib.a`: the first word may be an option cluster without `-`.
   const zonderStreep = /^[a-zA-Z]*x[a-zA-Z]*$/.test(args[0] ?? '') && naam !== 'unzip';
   if (uitpak !== undefined) return zonderStreep || args.some((arg) => uitpak.uitpakken.test(arg)) ? [waarde(uitpak.doel) ?? '.'] : [];
   if (/^7z[a-z]?$/.test(naam)) return ['x', 'e'].includes(losse[0] ?? '') ? [waarde(/^-o/) ?? '.'] : [];
   return undefined;
 }
 
-/** De startpaden van `find` met `-delete` of `-exec` (zonder pad: de huidige map). @param {readonly string[]} args */
+/** The start paths of `find` with `-delete` or `-exec` (without a path: the current directory). @param {readonly string[]} args */
 function findPaden(args) {
   if (!args.some((arg) => /^-(?:delete|exec|execdir|ok|okdir)$/.test(arg))) return [];
   const eerste = args.findIndex((arg) => arg.startsWith('-'));
@@ -272,8 +272,8 @@ function findPaden(args) {
 }
 
 /**
- * Doelmappen van kopiëren, verplaatsen en uitpakken (`cp -r /tmp/x/. .`, `mv /tmp/x .claude`, `tar -x -C .claude`,
- * `unzip -o x.zip`, `7z x x.zip`), en wat `rm`, `mv` of `find -delete` wist.
+ * Target directories of copying, moving and extracting (`cp -r /tmp/x/. .`, `mv /tmp/x .claude`, `tar -x -C .claude`,
+ * `unzip -o x.zip`, `7z x x.zip`), and what `rm`, `mv` or `find -delete` deletes.
  * @param {readonly string[]} argv
  * @returns {string[]}
  */
@@ -291,7 +291,7 @@ function mapDoelen(argv) {
   const uitpak = uitpakDoel(naam, { args, losse, waarde });
   if (uitpak !== undefined) return uitpak;
   if (naam === 'find') return findPaden(args);
-  // `-t map`, `-tmap` en `--target-directory=map`: dan zijn alle losse woorden bronnen.
+  // `-t map`, `-tmap` and `--target-directory=map`: then all single words are sources.
   const doelOptie = waarde(/^(?:-t|--target-directory)/);
   if (WISSEN.has(naam)) return doelOptie === null ? losse : [...losse, doelOptie];
   if (!KOPIEER.has(naam)) return [];
@@ -302,11 +302,11 @@ function mapDoelen(argv) {
   return risico && doel !== undefined ? [doel] : [];
 }
 
-/** Een map boven (of gelijk aan) een zelfladend pad, de root inbegrepen. @param {string} doel @param {ZelfCtx} ctx */
+/** A directory above (or equal to) a self-loading path, the root included. @param {string} doel @param {ZelfCtx} ctx */
 function bovenZelfladend(doel, ctx) {
   const absoluut = path.posix.resolve(ctx.cwd, doel);
   const rel = path.posix.relative(ctx.root, absoluut);
-  // `rm -rf ..` of `/`: een map boven de repository bevat ook alle zelfladende paden.
+  // `rm -rf ..` or `/`: a directory above the repository contains all self-loading paths too.
   if (rel.split('/').every((stuk) => stuk === '..')) return true;
   if (rel.startsWith('..') || path.posix.isAbsolute(rel)) return false;
   return (ctx.config.zelfladend ?? []).some((patroon) =>
@@ -314,7 +314,7 @@ function bovenZelfladend(doel, ctx) {
 }
 
 /**
- * Opties die van een omhulsel (`env -C map`, `sudo -u x`) in argv achterbleven: weg, met `-C`/`--chdir` als nieuwe map.
+ * Options a wrapper (`env -C map`, `sudo -u x`) left behind in argv: removed, with `-C`/`--chdir` as the new directory.
  * @param {readonly string[]} argv @param {ZelfCtx} ctx
  * @returns {{ argv: readonly string[], ctx: ZelfCtx }}
  */
@@ -332,15 +332,19 @@ function zonderOmhulsel(argv, ctx) {
   return { argv: argv.slice(index), ctx: { ...ctx, cwd } };
 }
 
-/** @param {string} melding @param {string} role @param {ZelfBesluit} besluit */
+/**
+ * A refusal: ask for the main session, deny for a subagent.
+ * @param {string} melding @param {string} role @param {ZelfBesluit} besluit
+ */
 function weiger(melding, role, besluit) {
   if (role === 'hoofdsessie') besluit.ask.push(melding);
   else besluit.deny.push(`subagent: ${melding}`);
 }
 
 /**
- * Git dat de werkmap schrijft: met `--work-tree`/`--git-dir` dicht; voor een subagent alleen met expliciete paden buiten de
- * lijst; voor de hoofdsessie ask bij een map boven zelfladende paden of een glob (`git checkout .claude`, `git restore .`).
+ * Git that writes the worktree: closed with `--work-tree`/`--git-dir`; for a subagent only with explicit paths outside
+ * the list; for the main session ask on a directory above self-loading paths or a glob (`git checkout .claude`,
+ * `git restore .`).
  * @param {readonly string[]} argv @param {{ ctx: ZelfCtx, omgelegd: boolean, role: string }} wie @param {ZelfBesluit} besluit
  */
 function gitBesluit(argv, { ctx, omgelegd, role }, besluit) {
@@ -351,8 +355,8 @@ function gitBesluit(argv, { ctx, omgelegd, role }, besluit) {
     return;
   }
   const { rest } = gitSubcommand(argv.slice(1));
-  // `git rm -r .claude`, `git mv .claude x`, `git rm -r ':/'`: wissen of verplaatsen boven zelfladende paden;
-  // `git sparse-checkout` haalt hele mappen uit de werkmap.
+  // `git rm -r .claude`, `git mv .claude x`, `git rm -r ':/'`: deleting or moving above self-loading paths;
+  // `git sparse-checkout` takes whole directories out of the worktree.
   const wist = (subcommand === 'rm' && !rest.some((arg) => /^--cac/.test(arg))) || subcommand === 'mv';
   if (subcommand === 'sparse-checkout' || (wist && rest.some((woord) => !woord.startsWith('-') && kanZelfladendRaken(woord, ctx)))) {
     weiger(`git ${subcommand} kan zelfladende paden uit de werkmap halen (spec rolhek-vooraf AC-3)`, role, besluit);
@@ -367,10 +371,10 @@ function gitBesluit(argv, { ctx, omgelegd, role }, besluit) {
 }
 
 /**
- * AC-3: `.git/**` is deny voor elke rol; de andere zelfladende paden deny voor een subagent en ask voor de hoofdsessie.
- * `ctx.cwd` is de map na een eerdere `cd` in hetzelfde commando.
- * `ruim`: `Command.ruim`; dan past een glob-klasse in elk woord en elke redirect op elk teken (review B3, #622, eigenaarbesluit
- * 7 november 2026).
+ * AC-3: `.git/**` is deny for every role; the other self-loading paths deny for a subagent and ask for the main
+ * session. `ctx.cwd` is the directory after an earlier `cd` in the same command.
+ * `ruim`: `Command.ruim`; then a glob class in every word and every redirect matches any character (review B3, #622,
+ * owner decision 7 November 2026).
  * @param {{ argv: readonly string[], redirects: readonly string[], role: string, ruim?: boolean }} commando
  * @param {ZelfCtx} basisCtx @param {ZelfBesluit} besluit
  */
@@ -380,9 +384,9 @@ export function zelfladend({ argv: ruw, redirects, role, ruim = false }, basisCt
   const { ctx, omgelegd } = gitWerkmap(argv, kaal.ctx);
   if (ctx.cwdOnbekend === true && (redirects.length > 0 || schrijfWoorden(argv).length > 0 || gitWerkmapZonderPaden(argv, ctx) !== null)) {
     const melding = 'na een `cd` naar een map die pas bij het uitvoeren bekend is ($, backtick, of meer dan 32 mogelijke mappen), ziet het rolhek niet waar paden landen (spec rolhek-vooraf AC-3)';
-    // Een doel met een `.git`-onderdeel kan vanuit een onbekende map `.git/**` raken: deny voor elke rol, zoals in een bekende
-    // map (R-ROLE-03; spec rolhek-aanvalscorpus, review B5).
-    // Dezelfde splitsing als `doelen` (`--target-directory=.git/hooks`), daarna per padstuk.
+    // A target with a `.git` part can hit `.git/**` from an unknown directory: deny for every role, as in a known
+    // directory (R-ROLE-03; spec rolhek-aanvalscorpus, review B5).
+    // The same split as `doelen` (`--target-directory=.git/hooks`), then per path part.
     const gitDoel = [...redirects, ...schrijfWoorden(argv)]
       .flatMap((woord) => [woord, ...woord.split(SCHEIDING)])
       .some((deel) => deel.split('/').some((stuk) => stukRegex(stuk, ruim).test('.git')));
@@ -391,7 +395,7 @@ export function zelfladend({ argv: ruw, redirects, role, ruim = false }, basisCt
   }
   for (const rel of doelen([...redirects, ...schrijfWoorden(argv)], ctx)) {
     const melding = `${rel} is een zelfladend pad (spec rolhek-vooraf AC-3): Claude Code, git of pnpm laadt het zelf, buiten het rolhek om`;
-    // Ook een glob die bash op `.git` laat passen (`.gi[t]`, `.gi[[:alpha:]]`) valt onder `.git/**` (AC-3, #618).
+    // A glob that bash makes match `.git` (`.gi[t]`, `.gi[[:alpha:]]`) also falls under `.git/**` (AC-3, #618).
     if (stukRegex(rel.split('/')[0] ?? '', ruim).test('.git')) besluit.deny.push(`${melding}; verboden, voor elke rol (R-ROLE-03)`);
     else weiger(melding, role, besluit);
   }

@@ -1,9 +1,9 @@
-// Conflictmarkers (leerpunt #495): een merge die markers laat staan in Markdown, YAML of JSON haalde geen enkele check;
-// Prettier slaat `*.md` en `docs/` over en tsc/ESLint zien alleen code. Deze check leest elk getrackt tekstbestand en
-// faalt op een regel die in kolom 1 begint met `<<<<<<<` of `>>>>>>>` (met of zonder label erachter), en op `|||||||`
-// (diff3) of exact `=======` tussen zulke markers. Een losse `=======` is geen marker: in Markdown is dat een
-// setext-kop. Kanaal `strikt` van `pnpm ratchet`: nooit in de baseline en geen uitzonderingslijst. Moet een document
-// markers tonen, dan springt het ze in (codeblok met vier spaties of binnen een citaat), dan staan ze niet in kolom 1.
+// Conflict markers (lesson #495): a merge that leaves markers in Markdown, YAML or JSON passed every check; Prettier
+// skips `*.md` and `docs/` and tsc/ESLint see only code. This check reads every tracked text file and fails on a line
+// that starts in column 1 with `<<<<<<<` or `>>>>>>>` (with or without a label after it), and on `|||||||`
+// (diff3) or exactly `=======` between such markers. A lone `=======` is no marker: in Markdown it is a setext
+// heading. Channel `strikt` of `pnpm ratchet`: never in the baseline and no exception list. When a document must show
+// markers, it indents them (code block with four spaces or inside a quote), so they are not in column 1.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -14,11 +14,11 @@ const BEGIN = /^<{7}(?: |$)/;
 const EIND = /^>{7}(?: |$)/;
 const MIDDEN = /^(?:={7}|\|{7}(?: .*)?)$/;
 
-/** Bytes die git ook gebruikt om binair te herkennen: een NUL in het begin. */
+/** Bytes git also uses to recognize binary: a NUL at the start. */
 const BINAIR_PROEF = 8000;
 
 /**
- * Regelnummers (vanaf 1) met een conflictmarker.
+ * Line numbers (from 1) with a conflict marker.
  * @param {string} text
  * @returns {number[]}
  */
@@ -44,7 +44,7 @@ function isBinair(inhoud) {
 }
 
 /**
- * Overtredingen in alle getrackte tekstbestanden onder `root`.
+ * Violations in all tracked text files under `root`.
  * @param {string} root
  * @returns {Violation[]}
  */
@@ -62,8 +62,8 @@ export function conflictMarkerViolations(root) {
     try {
       inhoud = readFileSync(path.join(root, file));
     } catch (error) {
-      // Alleen: verwijderd in de werkmap maar nog getrackt, of een map (submodule, symlink naar een map). Elke andere
-      // leesfout breekt de check af in plaats van het bestand stil over te slaan.
+      // Only: deleted in the worktree but still tracked, or a directory (submodule, symlink to a directory). Every
+      // other read error aborts the check instead of silently skipping the file.
       if (error instanceof Error && 'code' in error && (error.code === 'ENOENT' || error.code === 'EISDIR')) return [];
       throw error;
     }
@@ -75,8 +75,8 @@ export function conflictMarkerViolations(root) {
   });
 }
 
-// Los gedraaid zou dit bestand niets melden en met 0 eindigen; alleen de ratchet roept de check aan (leerpunt #752).
-// Daarom geen stil groen: verwijs naar de gate, zoals check-docs.mjs.
+// Run on its own this file would report nothing and exit with 0; only the ratchet calls the check (lesson #752).
+// So no silent green: point to the gate, like check-docs.mjs.
 if (import.meta.main) {
   console.error('✗ conflictmarkers draait alleen via de ratchet (kanaal strikt): gebruik `pnpm ratchet`.');
   process.exitCode = 1;

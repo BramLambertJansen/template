@@ -1,5 +1,6 @@
-// De git-laag van de AC-dekking (ADR 0104, spec gebouwd-zonder-nummer): de boom van de werkmap, de boom op een commit en de
-// dekking tegenover de merge-base met origin/main. De afleiding zelf is puur en staat in rails/hooks/lib/ac-dekking.mjs.
+// The git layer of the AC coverage (ADR 0104, spec gebouwd-zonder-nummer): the tree of the worktree, the tree at a
+// commit and the coverage against the merge-base with origin/main. The derivation itself is pure and lives in
+// rails/hooks/lib/ac-dekking.mjs.
 import { Buffer } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -9,9 +10,9 @@ import { basisVan } from './leesbudget.mjs';
 
 /** @typedef {import('../../rails/hooks/lib/ac-dekking.mjs').Boom} Boom */
 /** @typedef {import('../../rails/hooks/lib/ac-dekking.mjs').Dekking} Dekking */
-/** Een boom op een commit; `onleesbaar` als git de boom of een gevraagd object niet kon lezen (AC-29). @typedef {Boom & { onleesbaar: boolean }} BasisBoom */
+/** A tree at a commit; `onleesbaar` when git could not read the tree or a requested object (AC-29). @typedef {Boom & { onleesbaar: boolean }} BasisBoom */
 
-// De ADR-mappen naast de specmappen, voor de vervallen-vorm (AC-5).
+// The ADR directories next to the spec directories, for the withdrawn form (AC-5).
 const ADR_BESTAND = /^docs\/(?:template\/)?adr\/[^/]+\.md$/;
 const MAX = 256 * 1024 * 1024;
 
@@ -25,8 +26,8 @@ function git(root, args, input) {
 const paden = (root, args) => (git(root, args)?.toString('utf8') ?? '').split('\0').filter(Boolean);
 
 /**
- * De werkmap: `git ls-files` met de inhoud van schijf (zoals `trackedFiles` in check-docs); een getrackt bestand dat niet
- * meer op schijf staat, leest als null.
+ * The worktree: `git ls-files` with the content from disk (like `trackedFiles` in check-docs); a tracked file that is
+ * no longer on disk reads as null.
  * @param {string} root @returns {Boom}
  */
 export function boomWerkmap(root) {
@@ -42,15 +43,16 @@ export function boomWerkmap(root) {
   };
 }
 
-/** Telt het pad mee voor de dekking: testbestand, spec of ADR. @param {string} pad */
+/** Whether the path counts for the coverage: test file, spec or ADR. @param {string} pad */
 const telt = (pad) => TESTBESTAND.test(pad) || SPEC_BESTAND.test(pad) || ADR_BESTAND.test(pad);
 
 const MAX_GENOEMD = 10;
 
 /**
- * Ongetrackte, niet genegeerde bestanden die voor de dekking zouden tellen (leerpunt #966). `boomWerkmap` leest alleen
- * `git ls-files`; zonder deze melding meldt de ratchet of `feiten specs` een vals groen of `deels` tot na `git add`.
- * Eén regel of null; de uitkomst van de checks verandert niet.
+ * Untracked, not ignored files that would count for the coverage (lesson #966). `boomWerkmap` reads only
+ * `git ls-files`; without this notice the ratchet or `feiten specs` reports a false green or `deels` until after
+ * `git add`.
+ * One line or null; the outcome of the checks does not change.
  * @param {string} root @returns {string | null}
  */
 export function ongetracktMelding(root) {
@@ -63,8 +65,8 @@ export function ongetracktMelding(root) {
 const BATCH_KOP = /^[0-9a-f]+ [a-z]+ \d+$/;
 
 /**
- * Leest de uitvoer van `git cat-file --batch`: per object `<oid> <type> <grootte>\n<inhoud>\n`. Een `<naam> missing`,
- * een andere kop of een afgebroken uitvoer maakt de boom onleesbaar: null, nooit een stil ontbrekend bestand (AC-29).
+ * Reads the output of `git cat-file --batch`: per object `<oid> <type> <grootte>\n<inhoud>\n`. A `<naam> missing`,
+ * another header or a truncated output makes the tree unreadable: null, never a silently missing file (AC-29).
  * @param {Buffer} uit @param {readonly string[]} namen @returns {Map<string, string> | null}
  */
 function leesBatch(uit, namen) {
@@ -86,14 +88,15 @@ function leesBatch(uit, namen) {
 }
 
 /**
- * De boom op `sha`: `git ls-tree -r`, en de testbestanden, specs en ADR's met hun inhoud in één `git cat-file --batch`.
- * Gooit niet: faalt `ls-tree` of `cat-file`, of ontbreekt een gevraagd object, dan is `onleesbaar` true (AC-29).
+ * The tree at `sha`: `git ls-tree -r`, and the test files, specs and ADRs with their content in one
+ * `git cat-file --batch`.
+ * Does not throw: when `ls-tree` or `cat-file` fails, or a requested object is missing, `onleesbaar` is true (AC-29).
  * @param {string} root @param {string} sha @returns {BasisBoom}
  */
 export function boomOpBasis(root, sha) {
   const lijst = git(root, ['ls-tree', '-r', '--name-only', '-z', sha]);
   const bestanden = (lijst?.toString('utf8') ?? '').split('\0').filter(Boolean);
-  // Een pad met een regeleinde past niet in de batch-invoer; zo'n pad leest als null.
+  // A path with a line break does not fit the batch input; such a path reads as null.
   const nodig = bestanden.filter((pad) => telt(pad) && !pad.includes('\n'));
   const uit =
     nodig.length === 0
@@ -108,8 +111,9 @@ export function boomOpBasis(root, sha) {
 }
 
 /**
- * `git diff -M --name-status -z <basis>` tegenover de werkmap: records `R<score>`, oud pad, nieuw pad; de rest heeft één pad.
- * @param {string} root @param {string} basis @returns {Record<string, string>} nieuw pad naar oud pad
+ * `git diff -M --name-status -z <basis>` against the worktree: records `R<score>`, old path, new path; the rest has one
+ * path.
+ * @param {string} root @param {string} basis @returns {Record<string, string>} new path to old path
  */
 export function hernoemingen(root, basis) {
   const velden = (git(root, ['diff', '-M', '--name-status', '-z', basis])?.toString('utf8') ?? '').split('\0');
@@ -126,9 +130,9 @@ export function hernoemingen(root, basis) {
 }
 
 /**
- * De dekking op de merge-base `sha` met origin/main en in de werkmap, met de bomen en de hernoemingen (spec: nieuw pad naar
- * oud pad). Zonder merge-base zijn `sha` en `basis` null en `hernoemd` leeg (AC-26); bij een onleesbare boom op de
- * merge-base is `bomen.basis.onleesbaar` true (AC-29).
+ * The coverage at the merge-base `sha` with origin/main and in the worktree, with the trees and the renames (spec: new
+ * path to old path). Without a merge-base `sha` and `basis` are null and `hernoemd` is empty (AC-26); with an unreadable
+ * tree at the merge-base `bomen.basis.onleesbaar` is true (AC-29).
  * @param {string} root
  * @returns {{ sha: string | null, basis: Map<string, Dekking> | null, nu: Map<string, Dekking>, hernoemd: Record<string, string>, bomen: { basis: BasisBoom | null, nu: Boom } }}
  */

@@ -1,8 +1,8 @@
-// check-schillen (spec schillen, deel B; framework §7): elke schil op ShellFrame heeft een shellContract-suite, elke
-// layoutroute rendert een geregistreerde schil en ShellFrame staat alleen in een schil in src/core/web/ui of src/web/ui.
-// Daarnaast het recept "Een tweede schil" in docs/gouden-pad.md (AC-13). Pure functies op een root, zoals
-// check-koppelingsvorm.mjs; test/rails/check-schillen.test.ts roept ze aan met fixture-repo's. Statisch: de TypeScript-
-// parser leest de bronnen, niets wordt geladen of uitgevoerd.
+// check-schillen (spec schillen, deel B; framework §7): every shell on ShellFrame has a shellContract suite, every layout
+// route renders a registered shell and ShellFrame is only in a shell in src/core/web/ui or src/web/ui.
+// Besides, the recipe "Een tweede schil" in docs/gouden-pad.md (AC-13). Pure functions on a root, like
+// check-koppelingsvorm.mjs; test/rails/check-schillen.test.ts calls them with fixture repos. Static: the TypeScript
+// parser reads the sources, nothing is loaded or run.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -24,7 +24,7 @@ const isTest = (/** @type {string} */ rel) =>
 const inUi = (/** @type {string} */ rel) => UI_DIRS.some((dir) => rel.startsWith(dir));
 const key = (/** @type {Ref} */ ref) => `${ref.file}#${ref.name}`;
 
-/** Alle .ts- en .tsx-bestanden onder dir (repo-relatief, met /), zonder node_modules en gegenereerde routeboom. */
+/** All .ts and .tsx files under dir (repo-relative, with /), without node_modules and the generated route tree. */
 function bestanden(/** @type {string} */ root, /** @type {string} */ dir) {
   const abs = path.join(root, dir);
   if (!existsSync(abs)) return [];
@@ -38,7 +38,7 @@ function bestanden(/** @type {string} */ root, /** @type {string} */ dir) {
   return uit;
 }
 
-/** De inhoud van een bestand, of null als het er niet is of geen bestand is: lezen en de fout opvangen, niet eerst kijken. */
+/** The content of a file, or null when it is not there or is no file: read and catch the error, do not look first. */
 function leesOfNull(/** @type {string} */ abs) {
   try {
     return readFileSync(abs, 'utf8');
@@ -63,7 +63,7 @@ function bronnen(/** @type {string} */ root) {
   };
 }
 
-/** Een import-specifier naar een repo-relatief bestand, of null (pakket of niet gevonden). */
+/** An import specifier to a repo-relative file, or null (package or not found). */
 function resolve(/** @type {string} */ root, /** @type {string} */ from, /** @type {string} */ spec) {
   /** @type {string | null} */
   let base = null;
@@ -76,7 +76,7 @@ function resolve(/** @type {string} */ root, /** @type {string} */ from, /** @ty
   return kandidaten.find((rel) => existsSync(path.join(root, rel)) && statSync(path.join(root, rel)).isFile()) ?? null;
 }
 
-/** Lokale naam → { specifier, geïmporteerde naam } voor elke benoemde import. */
+/** Local name → { specifier, imported name } for every named import. */
 function imports(/** @type {ts.SourceFile} */ sf) {
   /** @type {Map<string, { spec: string, name: string }>} */
   const map = new Map();
@@ -94,7 +94,7 @@ function imports(/** @type {ts.SourceFile} */ sf) {
   return map;
 }
 
-/** Top-level componenten: naam → node (functie of de initializer van een const). */
+/** Top-level components: name → node (function or the initializer of a const). */
 function componenten(/** @type {ts.SourceFile} */ sf) {
   /** @type {Map<string, ts.Node>} */
   const map = new Map();
@@ -108,7 +108,7 @@ function componenten(/** @type {ts.SourceFile} */ sf) {
   return map;
 }
 
-/** Namen die een node als JSX-tag of als eerste argument van createElement rendert. */
+/** Names that a node renders as a JSX tag or as the first argument of createElement. */
 function gerenderd(/** @type {ts.Node} */ node) {
   /** @type {Set<string>} */
   const namen = new Set();
@@ -129,8 +129,8 @@ function gerenderd(/** @type {ts.Node} */ node) {
 }
 
 /**
- * De specifier en de naam waaronder een bestand een naam uit een ander bestand haalt: een benoemde import of een
- * heruitvoer (export { A as B } from …). Null als het bestand de naam zo niet binnenhaalt.
+ * The specifier and the name under which a file takes a name from another file: a named import or a re-export
+ * (export { A as B } from …). Null when the file does not bring in the name that way.
  * @returns {{ spec: string, name: string } | null}
  */
 function bron(/** @type {ts.SourceFile} */ sf, /** @type {string} */ name) {
@@ -148,8 +148,8 @@ function bron(/** @type {ts.SourceFile} */ sf, /** @type {string} */ name) {
 }
 
 /**
- * Waar een naam in een bestand vandaan komt: een eigen component, of via imports en heruitvoer naar het bestand dat hem
- * definieert. Null als hij buiten de repo ligt.
+ * Where a name in a file comes from: an own component, or through imports and re-exports to the file that defines it.
+ * Null when it lies outside the repo.
  * @returns {Ref | null}
  */
 function herkomst(/** @type {Ctx} */ ctx, /** @type {Ref} */ ref, depth = 0) {
@@ -164,14 +164,14 @@ function herkomst(/** @type {Ctx} */ ctx, /** @type {Ref} */ ref, depth = 0) {
 /** @typedef {{ refs: Set<string>, namen: Set<string> }} Register */
 /** @typedef {{ root: string, bron: (rel: string) => ts.SourceFile | null, register: Register }} Ctx */
 
-/** Is name in file (na herleiden) ShellFrame? */
+/** Is name in file (after resolving) ShellFrame? */
 function isFrame(/** @type {Ctx} */ ctx, /** @type {string} */ file, /** @type {string} */ name) {
   if (name === 'ShellFrame') return true;
   const sf = ctx.bron(file);
   return sf !== null && imports(sf).get(name)?.name === 'ShellFrame';
 }
 
-/** Regel 1 en de kandidaten: componenten in de UI-mappen die ShellFrame renderen. */
+/** Rule 1 and the candidates: components in the UI directories that render ShellFrame. */
 function frameSchillen(/** @type {Ctx} */ ctx, /** @type {string[]} */ src) {
   /** @type {Ref[]} */
   const uit = [];
@@ -185,7 +185,7 @@ function frameSchillen(/** @type {Ctx} */ ctx, /** @type {string[]} */ src) {
   return uit;
 }
 
-/** De schillen waarop een testbestand shellContract( draait, herleid naar hun bestand. */
+/** The shells on which a test file runs shellContract(, resolved to their file. */
 function suites(/** @type {Ctx} */ ctx, /** @type {string[]} */ tests) {
   /** @type {Set<string>} */
   const uit = new Set();
@@ -211,7 +211,7 @@ function suites(/** @type {Ctx} */ ctx, /** @type {string[]} */ tests) {
 }
 
 /**
- * De aanroep createFileRoute('<id>')(…) in een bestand, of undefined.
+ * The call createFileRoute('<id>')(…) in a file, or undefined.
  * @param {ts.Node} n @returns {{ id: string, opts: ts.Expression | undefined } | undefined}
  */
 function fileRouteCall(n) {
@@ -227,7 +227,7 @@ function fileRouteCall(n) {
   return ts.forEachChild(n, fileRouteCall);
 }
 
-/** Het id en de naam van het component van createFileRoute('<id>')({ component: X }), of null. */
+/** The id and the name of the component of createFileRoute('<id>')({ component: X }), or null. */
 function fileRoute(/** @type {ts.SourceFile} */ sf) {
   const call = fileRouteCall(sf);
   if (call === undefined) return null;
@@ -244,13 +244,13 @@ function fileRoute(/** @type {ts.SourceFile} */ sf) {
 }
 
 /**
- * Rendert het component (direct of via het layoutcomponent dat het rendert) een geregistreerde schil? Een tag die niet
- * naar een bestand in de repo te herleiden is, telt op naam.
+ * Does the component render (directly or through the layout component it renders) a registered shell? A tag that cannot
+ * be resolved to a file in the repo counts by name.
  * @param {Ctx} ctx @param {Ref} ref @param {number} [depth] @returns {boolean}
  */
 function rendertSchil(ctx, ref, depth = 0) {
   const { register } = ctx;
-  // Een vaste schil telt alleen uit core, zodat een lokale functie met dezelfde naam niet meetelt.
+  // A fixed shell counts only from core, so a local function with the same name does not count.
   if (VASTE_SCHILLEN.has(ref.name) && ref.file.startsWith('src/core/web/ui/')) return true;
   if (register.refs.has(key(ref))) return true;
   const sf = ctx.bron(ref.file);
@@ -263,7 +263,7 @@ function rendertSchil(ctx, ref, depth = 0) {
   });
 }
 
-/** Regel 1: een schil op ShellFrame zonder suite. Vult het register met de schillen die wel een suite hebben. */
+/** Rule 1: a shell on ShellFrame without a suite. Fills the registry with the shells that do have a suite. */
 function schilFouten(/** @type {Ctx} */ ctx, /** @type {string[]} */ src) {
   const getoetst = suites(ctx, [...src.filter(isTest), ...bestanden(ctx.root, 'test')]);
   /** @type {string[]} */
@@ -280,7 +280,7 @@ function schilFouten(/** @type {Ctx} */ ctx, /** @type {string[]} */ src) {
   return fouten;
 }
 
-/** Regel 2: een layoutroute (/_<naam>) waarvan het component geen geregistreerde schil rendert. */
+/** Rule 2: a layout route (/_<naam>) whose component renders no registered shell. */
 function layoutrouteFouten(/** @type {Ctx} */ ctx, /** @type {string[]} */ src) {
   /** @type {string[]} */
   const fouten = [];
@@ -298,7 +298,7 @@ function layoutrouteFouten(/** @type {Ctx} */ ctx, /** @type {string[]} */ src) 
   return fouten;
 }
 
-/** Regel 3: ShellFrame gerenderd buiten de UI-mappen en testbestanden. */
+/** Rule 3: ShellFrame rendered outside the UI directories and test files. */
 function frameBuitenUiFouten(/** @type {Ctx} */ ctx, /** @type {string[]} */ src) {
   return src
     .filter((rel) => !inUi(rel) && !isTest(rel))
@@ -329,7 +329,7 @@ const VERWIJZINGEN = [
 const PAD = /^(src|e2e|test|docs|\.claude)\//;
 const SKILL = '.claude/skills/nieuw-scherm/SKILL.md';
 
-/** Een pad zonder regelachtervoegsel (`pad:12` of `pad:12-20`); zonder regex met terugzoeken. */
+/** A path without a line suffix (`pad:12` or `pad:12-20`); without a regex with backtracking. */
 function zonderRegel(/** @type {string} */ tekst) {
   const dubbelepunt = tekst.lastIndexOf(':');
   if (dubbelepunt === -1) return tekst;
@@ -346,7 +346,7 @@ const SECTIEKOPPEN = conceptOf('shellHeading')
   .map((woord) => `## ${woord}`);
 
 /**
- * De tekst van de sectie "## Een tweede schil" (of "## A second shell") tot de volgende kop van niveau 2, of null. Both
+ * The text of the section "## Een tweede schil" (or "## A second shell") up to the next level-2 heading, or null. Both
  * headings at once is an error (D23).
  * @param {string} tekst @returns {string | null | { beide: string[] }}
  */

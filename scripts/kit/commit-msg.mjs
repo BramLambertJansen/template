@@ -1,5 +1,6 @@
-// Commit-msg (lefthook.yml): de kop van een commitbericht volgt conventional commits (AGENTS.md, Repo and boundaries), bv.
-// `fix(hooks): …`. Merge-, revert- en fixup-/squash-/amend-commits van git zelf mogen. Exit 1 met de reden bij een fout.
+// Commit-msg (lefthook.yml): the header of a commit message follows conventional commits (AGENTS.md, Repo and
+// boundaries), e.g. `fix(hooks): …`. Merge, revert and fixup/squash/amend commits of git itself are allowed. Exit 1 with
+// the reason on an error.
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
@@ -8,7 +9,7 @@ const VAN_GIT = /^(Merge |Revert "|(fixup|squash|amend)! )/;
 
 /**
  * @param {string} bericht
- * @returns {string | null} de fout, of null als de kop klopt
+ * @returns {string | null} the error, or null when the header is right
  */
 export function commitFout(bericht) {
   const kop = bericht.split('\n').find((regel) => regel.trim() !== '' && !regel.startsWith('#')) ?? '';
