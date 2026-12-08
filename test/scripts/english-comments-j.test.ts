@@ -19,7 +19,7 @@ const FIRST = 'scripts/kit/new-resource.mjs';
 const part = readPart('j');
 
 registerPartSuite(part, {
-  ac: 15,
+  ac: 'english-conversion-comments/AC-15',
   area: 'scripts/kit',
   templateGate: false,
   namespaceRequired: true,

@@ -13,11 +13,12 @@ const AREA = 'src/web/';
 const part = readPart('b');
 
 registerPartSuite(part, {
-  ac: 7,
+  ac: 'english-conversion-comments/AC-7',
   area: 'src/web',
   templateGate: true,
   namespaceRequired: false,
   checkShape: () => {
     for (const file of part.files) expect(file.startsWith(AREA), `${file} is under ${AREA}`).toBe(true);
+    expect(part.fixture.awaitingExtractor, 'part B has no awaitingExtractor list').toBeUndefined();
   },
 });

@@ -34,7 +34,7 @@ const generatedByGates = (): string[] => {
 };
 
 registerPartSuite(part, {
-  ac: 9,
+  ac: AC,
   area: 'src/shared, src/api',
   templateGate: true,
   namespaceRequired: true,

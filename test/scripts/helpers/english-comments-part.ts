@@ -11,8 +11,9 @@
 //          coverage reads it (rails/hooks/lib/ac-dekking.mjs). The fixture stores each id split so that, being a file
 //          under `test/`, it never counts as AC coverage itself; the suite joins it back to `<ns>/AC-<n>`.
 //     A listed file that no longer exists fails: removing it goes with a fixture change and its reason (D5, R-TEST-02).
-// Every test name carries the AC id of its part (`english-conversion-comments/AC-n`), so the AC coverage reads the
-// part file that calls `registerPartSuite` with its own AC number.
+// Every test name carries the AC id of its part (`english-conversion-comments/AC-n`). The AC coverage reads the source
+// text of test files (rails/hooks/lib/ac-dekking.mjs), not the names at run time, so each part file passes its whole
+// id as a literal to `registerPartSuite`; the type `PartAc` refuses a bare number.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -126,9 +127,12 @@ export function readPart(letter: string): Part {
   };
 }
 
+/** The whole AC id of a part, written as a literal in the part file so the AC coverage finds it there. */
+export type PartAc = `english-conversion-comments/AC-${number}`;
+
 export interface PartSuiteOptions {
-  /** The number n of `english-conversion-comments/AC-n` that every test name of the part carries. */
-  ac: number;
+  /** The AC id that every test name of the part carries. */
+  ac: PartAc;
   /** The expected `area` field of the fixture. */
   area: string;
   /**
@@ -300,7 +304,7 @@ export function registerPartSuite(part: Part, options: PartSuiteOptions): void {
   const suite: Suite = {
     part,
     options,
-    ac: `english-conversion-comments/AC-${String(options.ac)}`,
+    ac: options.ac,
     name: part.letter.toUpperCase(),
   };
   registerFixtureBlock(suite);

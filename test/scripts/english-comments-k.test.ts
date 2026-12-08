@@ -16,7 +16,7 @@ const DUTCH_UNITS: Readonly<Record<string, unknown>> = isRecord(part.fixture.dut
 const isPositiveInteger = (value: unknown): boolean => Number.isInteger(value) && Number(value) > 0;
 
 registerPartSuite(part, {
-  ac: 16,
+  ac: AC,
   area: 'rails/hooks/lib',
   templateGate: false,
   namespaceRequired: false,
