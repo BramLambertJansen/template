@@ -1,30 +1,32 @@
-// Leesvormen van het rolhek (spec rolhek-lezen AC-11, AC-13 en AC-14; ADR 0099): één vormtoets voor de leeslijst van de
-// reviewer en voor `leestAlleen` (AC-17, AC-18), zodat een vorm die de reviewer mag, voor elke rol als lezen telt. Puur;
-// paden toetst de aanroeper (de reviewer met `ctx.gevolgd`, AC-11), want voor starten doet het pad er niet toe (AC-17).
+// Read forms of the role gate (spec rolhek-lezen AC-11, AC-13 and AC-14; ADR 0099): one form check for the reviewer's
+// read list and for `leestAlleen` (AC-17, AC-18), so that a form the reviewer may use counts as reading for every role.
+// Pure; the caller checks paths (the reviewer with `ctx.gevolgd`, AC-11), because for starting the path does not matter
+// (AC-17).
 
-/** @typedef {{ word: string, pattern: string, raw: string, expands: boolean }} Woord een woord met zijn vormen uit `Command` */
+/** @typedef {{ word: string, pattern: string, raw: string, expands: boolean }} Woord a word with its forms from `Command` */
 
-// Een positioneel woord mag ook een ref met `~` of `^` zijn (`HEAD~1`, `HEAD^:pad`).
+// A positional word may also be a ref with `~` or `^` (`HEAD~1`, `HEAD^:pad`).
 const SAFE_REF = /^[A-Za-z0-9_./,:~^-]+$/;
 
 /**
- * Een los woord of pad van de reviewer blijft binnen de repository (reviewer-opties/AC-3): niet `/` of `~` vooraan en geen
- * segment `..`, ook niet na `<ref>:`, en geen URL (`gh pr view <url>` leest een andere repo). Anders toont `git diff /dev/null .env` (impliciet --no-index) een bestand buiten de leesregels.
+ * A single word or path of the reviewer stays inside the repository (reviewer-opties/AC-3): no `/` or `~` at the start
+ * and no segment `..`, also not after `<ref>:`, and no URL (`gh pr view <url>` reads another repo). Otherwise
+ * `git diff /dev/null .env` (implicitly --no-index) shows a file outside the read rules.
  * @param {string} word
  */
 export function insideRepo(word) {
   return SAFE_REF.test(word) && !/^[/~]/.test(word) && !word.includes('://') && !word.split(/[/:]/).includes('..');
 }
 
-// rolhek-lezen/AC-8: `insideRepo` met daarbij de globtekens `*`, `?`, `[` en `]`.
+// rolhek-lezen/AC-8: `insideRepo` plus the glob characters `*`, `?`, `[` and `]`.
 const SAFE_PATHSPEC = /^[A-Za-z0-9_./,:~^*?[\]-]+$/;
 
-/** Een pad of glob binnen de repo, zonder `:` vooraan (pathspec-magie), `-`, `/` of `~` (rolhek-lezen/AC-8). @param {string} word */
+/** A path or glob inside the repo, without `:` at the start (pathspec magic), `-`, `/` or `~` (rolhek-lezen/AC-8). @param {string} word */
 export function pathspecBinnen(word) {
   return SAFE_PATHSPEC.test(word) && !/^[-/~:]/.test(word) && !word.split(/[/:]/).includes('..');
 }
 
-/** Een pad volgens AC-8 waarvan een globteken aangehaald is (`Command.patterns`), zodat git de glob toepast en niet bash. @param {Woord} woord */
+/** A path per AC-8 with a quoted glob character (`Command.patterns`), so that git applies the glob and not bash. @param {Woord} woord */
 function pathspecAangehaald({ word, pattern }) {
   return pathspecBinnen(word) && !/[*?[]/.test(pattern);
 }
@@ -35,10 +37,10 @@ const WC_OPTIE = /^-[lwcm]+$/;
 const LS_OPTIE = /^-[1aAlhdrtSRF]+$/;
 
 /**
- * Waar de opties van een bestandslezer eindigen, of null als de vorm niet klopt (AC-11): `wc` met een cluster uit `lwcm`;
- * `head` met `-n <N>` of `-<N>`; `tail` ook met `-n +<N>`; `sed` alleen `-n '<a>p'` of `-n '<a>,<b>p'`; `ls` met een cluster
- * uit `1aAlhdrtSRF`.
- * @param {string} programma @param {readonly string[]} woorden de woorden na de programmanaam
+ * Where the options of a file reader end, or null when the form does not match (AC-11): `wc` with a cluster from
+ * `lwcm`; `head` with `-n <N>` or `-<N>`; `tail` also with `-n +<N>`; `sed` only `-n '<a>p'` or `-n '<a>,<b>p'`; `ls`
+ * with a cluster from `1aAlhdrtSRF`.
+ * @param {string} programma @param {readonly string[]} woorden the words after the program name
  * @returns {number | null}
  */
 function optiesEinde(programma, woorden) {
@@ -60,7 +62,7 @@ function optiesEinde(programma, woorden) {
   }
 }
 
-/** `-n <N>` of `-<N>` (bij `tail` ook `-n +<N>`); zonder aantal beginnen de paden meteen. @param {string} programma @param {readonly string[]} woorden */
+/** `-n <N>` or `-<N>` (for `tail` also `-n +<N>`); without a count the paths start right away. @param {string} programma @param {readonly string[]} woorden */
 function aantalEinde(programma, woorden) {
   const [eerste = '', tweede = ''] = woorden;
   const aantal = programma === 'tail' ? /^\+?[0-9]{1,7}$/ : GETAL;
@@ -69,10 +71,10 @@ function aantalEinde(programma, woorden) {
 }
 
 /**
- * De padargumenten van `wc`, `head`, `tail`, `sed` of `ls` als de vorm klopt (AC-11), anders null. Na de opties (of het
- * sed-script) is elk woord met `-` vooraan geweigerd, behalve één `--`: GNU-programma's lezen een optie ook na een pad. Geen
- * globteken (aangehaald of niet) en geen geëxpandeerd woord.
- * @param {string} programma @param {readonly Woord[]} args de woorden na de programmanaam
+ * The path arguments of `wc`, `head`, `tail`, `sed` or `ls` when the form matches (AC-11), otherwise null. After the
+ * options (or the sed script) every word with `-` at the start is refused, except one `--`: GNU programs also read an
+ * option after a path. No glob character (quoted or not) and no expanded word.
+ * @param {string} programma @param {readonly Woord[]} args the words after the program name
  * @returns {string[] | null}
  */
 export function lezerPaden(programma, args) {
@@ -85,7 +87,7 @@ export function lezerPaden(programma, args) {
   return rest.filter((woord) => woord !== '--');
 }
 
-/** De git-subcommando's met een eigen leesvorm (AC-13, AC-14). */
+/** The git subcommands with a read form of their own (AC-13, AC-14). */
 export const GIT_VORMEN = new Set(['worktree', 'branch', 'tag', 'ls-tree', 'cat-file', 'rev-parse']);
 
 const BRANCH = { flags: ['-r', '-a', '-v', '-vv', '--list', '-l'], values: ['--merged', '--no-merged', '--contains'] };
@@ -96,9 +98,9 @@ const REV_PARSE = new Set(['--show-toplevel', '--show-prefix', '--show-cdup', '-
   '--verify', '--symbolic-full-name']);
 
 /**
- * Een leesvorm van `git worktree|branch|tag|ls-tree|cat-file|rev-parse` (AC-13, AC-14); elk ander woord of een geëxpandeerd
- * woord is geen leesvorm.
- * @param {string} subcommando @param {readonly Woord[]} args de woorden na het subcommando
+ * A read form of `git worktree|branch|tag|ls-tree|cat-file|rev-parse` (AC-13, AC-14); any other word or an expanded
+ * word is no read form.
+ * @param {string} subcommando @param {readonly Woord[]} args the words after the subcommand
  */
 export function gitLeesvorm(subcommando, args) {
   if (args.some(({ expands }) => expands)) return false;
@@ -122,8 +124,8 @@ export function gitLeesvorm(subcommando, args) {
 }
 
 /**
- * `git branch` en `git tag` die alleen lijsten: vaste vlaggen, een waarde-optie met een ref volgens `insideRepo`, en een
- * los woord alleen na `--list` of `-l` (een patroon; zonder `--list` maakt het een branch of tag).
+ * `git branch` and `git tag` that only list: fixed flags, a value option with a ref per `insideRepo`, and a single word
+ * only after `--list` or `-l` (a pattern; without `--list` it creates a branch or tag).
  * @param {readonly Woord[]} args @param {{ flags: string[], values: string[] }} vorm
  */
 function lijstVorm(args, { flags, values }) {
@@ -141,8 +143,8 @@ function lijstVorm(args, { flags, values }) {
 }
 
 /**
- * Een patroon van `git branch --list` of `git tag --list`: tekens uit `[A-Za-z0-9_./*-]`, niet met `-` vooraan, en een `*`
- * alleen aangehaald (`Command.patterns`), anders breidt bash hem uit tot bestandsnamen.
+ * A pattern of `git branch --list` or `git tag --list`: characters from `[A-Za-z0-9_./*-]`, not with `-` at the start,
+ * and a `*` only quoted (`Command.patterns`), otherwise bash expands it to file names.
  * @param {Woord} woord
  */
 function lijstPatroon({ word, pattern }) {
@@ -150,7 +152,7 @@ function lijstPatroon({ word, pattern }) {
 }
 
 /**
- * `git ls-tree` met vaste vlaggen, precies één tree-ish volgens `insideRepo` en daarna paden volgens AC-8 (los of na `--`).
+ * `git ls-tree` with fixed flags, exactly one tree-ish per `insideRepo` and then paths per AC-8 (single or after `--`).
  * @param {readonly Woord[]} args
  */
 function lsTreeVorm(args) {

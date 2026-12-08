@@ -1,5 +1,5 @@
-// Uitvoer van het rolhek (spec rolhek-dicht AC-4): met `onFailure: "block"` is ongeldige uitvoer ook een storing, dus alleen
-// exit 0 of 2, en stdout leeg of één JSON-object met de PreToolUse-velden uit de Claude Code-docs.
+// Output of the role gate (spec rolhek-dicht AC-4): with `onFailure: "block"` invalid output is a failure too, so only
+// exit 0 or 2, and stdout empty or one JSON object with the PreToolUse fields from the Claude Code docs.
 
 /**
  * @param {{ deny: string[], ask: string[], context: string[], allow?: boolean }} decision
