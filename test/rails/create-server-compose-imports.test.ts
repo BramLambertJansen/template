@@ -2,14 +2,14 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 
-// Spec create-server, AC-9: src/core/api/server/compose.ts importeert #core/api/db niet. De module src/core/api/db/index.ts
-// roept bij het importeren env() aan en maakt een pool, dus een module die hem laadt is zonder volledige omgeving niet te
-// testen; daarom krijgt compose.ts de database als parts van runServer (src/core/api/server.ts). Het bestand wordt als tekst
-// gelezen. Alleen de types-module van de database (db/types.ts: geen pool, geen env) is toegestaan.
+// Spec create-server, AC-9: src/core/api/server/compose.ts does not import #core/api/db. The module
+// src/core/api/db/index.ts calls env() on import and creates a pool, so a module that loads it cannot be tested without
+// a full environment; that is why compose.ts gets the database as parts from runServer (src/core/api/server.ts). The
+// file is read as text. Only the types module of the database (db/types.ts: no pool, no env) is allowed.
 const COMPOSE = 'src/core/api/server/compose.ts';
 const root = path.join(import.meta.dirname, '../..');
 
-// Elke bronnaam van een static import, export-from, side-effect-import of dynamische import.
+// Every source name of a static import, export-from, side-effect import or dynamic import.
 function specifiersOf(code: string): string[] {
   const patterns = [
     /\b(?:import|export)\b[^;'"`]*?\bfrom\s*['"]([^'"]+)['"]/g,
@@ -23,7 +23,8 @@ function specifiersOf(code: string): string[] {
 const DB_MODULE = /(^|\/)db(\/|$)/;
 const DB_TYPES_ONLY = /(^|\/)db\/types\.ts$/;
 
-// De bronnen die de databasemodule (met pool en env()) laden: alles onder een db-map, behalve de types-module.
+// The sources that load the database module (with pool and env()): everything under a db directory, except the types
+// module.
 function databaseImports(code: string): string[] {
   return specifiersOf(code).filter((specifier) => DB_MODULE.test(specifier) && !DB_TYPES_ONLY.test(specifier));
 }
@@ -31,7 +32,7 @@ function databaseImports(code: string): string[] {
 const APP_ALIASES = ['#shared/', '#web/', '#api/'];
 const APP_DIRECTORIES = ['src/api/', 'src/shared/', 'src/web/'];
 
-// De bronnen uit de app-zone, via een alias of een relatief pad vanuit de map van compose.ts.
+// The sources from the app zone, via an alias or a relative path from the directory of compose.ts.
 function appImports(code: string): string[] {
   return specifiersOf(code).filter((specifier) => {
     if (APP_ALIASES.some((alias) => specifier.startsWith(alias))) return true;

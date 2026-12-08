@@ -2,9 +2,9 @@ import { ESLint } from 'eslint';
 import tseslint from 'typescript-eslint';
 import { describe, expect, test } from 'vitest';
 
-// Rail rails/korte-ref (leerpunt #934, #927, #932): `origin/main` als gitargument lost eerst `refs/heads/origin/main`
-// op, dus een lokale branch kan het verschuilen. Gebruik de volle naam `refs/remotes/origin/main`.
-// Zonder type-informatie: de rails zijn puur syntactisch.
+// Rail rails/korte-ref (lesson #934, #927, #932): `origin/main` as a git argument resolves `refs/heads/origin/main`
+// first, so a local branch can hide it. Use the full name `refs/remotes/origin/main`.
+// Without type information: the rails are purely syntactic.
 const eslint = new ESLint({
   cwd: process.cwd(),
   overrideConfig: [tseslint.configs.disableTypeChecked],

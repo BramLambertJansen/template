@@ -3,8 +3,8 @@ import type { loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { object, tekstLijst } from './padtabel-kit';
 
-// Gedeelde hulpmiddelen voor de tests van spec app-padtabel (het app-bestand `.claude/gates.app.json`). De nieuwe exports worden
-// dynamisch geladen: ontbreekt er een, dan faalt de test op een assertie met de naam van de export en niet op een importfout.
+// Shared helpers for the tests of spec app-padtabel (the app file `.claude/gates.app.json`). The new exports are loaded
+// dynamically: if one is missing, the test fails on an assertion with the export's name and not on an import error.
 type Functie = (...args: unknown[]) => unknown;
 const isFunctie = (waarde: unknown): waarde is Functie => typeof waarde === 'function';
 
@@ -16,7 +16,7 @@ async function exportVan(laden: () => Promise<object>, module: string, naam: str
   return gevonden;
 }
 
-/** `samengevoegd(ruw, app)` uit rails/hooks/lib/padtabel.mjs; gooit wat de functie gooit. */
+/** `samengevoegd(ruw, app)` from rails/hooks/lib/padtabel.mjs; throws what the function throws. */
 export async function laadSamengevoegd(): Promise<(ruw: unknown, app: unknown) => Record<string, unknown>> {
   const functie = await exportVan(
     () => import('../../rails/hooks/lib/padtabel.mjs'),
@@ -26,7 +26,7 @@ export async function laadSamengevoegd(): Promise<(ruw: unknown, app: unknown) =
   return (ruw, app) => object(functie(ruw, app));
 }
 
-/** `appGlobs(app)` uit rails/hooks/lib/padtabel.mjs. */
+/** `appGlobs(app)` from rails/hooks/lib/padtabel.mjs. */
 export async function laadAppGlobs(): Promise<(app: unknown) => string[]> {
   const functie = await exportVan(
     () => import('../../rails/hooks/lib/padtabel.mjs'),
@@ -36,7 +36,7 @@ export async function laadAppGlobs(): Promise<(app: unknown) => string[]> {
   return (app) => tekstLijst(functie(app));
 }
 
-/** `loadConfig(tekst, appTekst)` uit rails/hooks/lib/rolhek.mjs: de bestaande functie met de nieuwe tweede parameter. */
+/** `loadConfig(tekst, appTekst)` from rails/hooks/lib/rolhek.mjs: the existing function with the new second parameter. */
 export async function laadLoadConfig(): Promise<
   (tekst: string, appTekst?: string | null) => ReturnType<typeof loadConfig>
 > {
@@ -54,7 +54,7 @@ export async function laadLoadConfig(): Promise<
 
 export type Optioneel = string | { afwezig: true };
 
-/** `vertrouwdeTekstOptioneel(root, sha, pad)` uit rails/hooks/lib/objecten.mjs; gooit wat de functie gooit. */
+/** `vertrouwdeTekstOptioneel(root, sha, pad)` from rails/hooks/lib/objecten.mjs; throws what the function throws. */
 export async function laadVertrouwdeTekstOptioneel(): Promise<(root: string, sha: string, pad: string) => Optioneel> {
   const functie = await exportVan(
     () => import('../../rails/hooks/lib/objecten.mjs'),
@@ -64,7 +64,7 @@ export async function laadVertrouwdeTekstOptioneel(): Promise<(root: string, sha
   return (root, sha, pad) => optioneel(functie(root, sha, pad));
 }
 
-/** Een string, of precies `{ afwezig: true }`; elke andere vorm is een mislukte assertie. */
+/** A string, or exactly `{ afwezig: true }`; any other shape is a failed assertion. */
 export function optioneel(waarde: unknown): Optioneel {
   if (typeof waarde === 'string') return waarde;
   const sleutels = typeof waarde === 'object' && waarde !== null ? Object.entries(waarde) : [];
@@ -72,12 +72,12 @@ export function optioneel(waarde: unknown): Optioneel {
   return expect.fail(`verwacht een tekst of { afwezig: true }, kreeg ${JSON.stringify(waarde)}`);
 }
 
-/** Het app-bestand uit de spec (AC-1): een betaalmodule met voorReview en besluit-pr. */
+/** The app file from the spec (AC-1): a payment module with voorReview and besluit-pr. */
 export const APP_PAYMENTS = {
   paden: { 'payments/**': { schrijven: 'voorReview', besluit: 'besluit-pr' } },
 };
 
-/** Een paden-object uit een samengevoegd resultaat. */
+/** A paden object from a merged result. */
 export function padenVan(ruw: Record<string, unknown>): Record<string, unknown> {
   return object(ruw['paden']);
 }

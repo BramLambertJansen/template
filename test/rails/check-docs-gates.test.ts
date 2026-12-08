@@ -5,7 +5,8 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 
-// check-docs: CODEOWNERS is gelijk aan de afleiding uit de padtabel in .claude/gates.json (framework §10, ADR 0089 punt 3).
+// check-docs: CODEOWNERS equals the derivation from the path table in .claude/gates.json (framework §10, ADR 0089
+// point 3).
 function repo(gates: Record<string, unknown>): string {
   const root = mkdtempSync(path.join(tmpdir(), 'check-docs-gates-'));
   const files: Record<string, string> = {
@@ -27,9 +28,10 @@ function repo(gates: Record<string, unknown>): string {
   return root;
 }
 
-// GEWIJZIGD (spec template-repo, AC-2): check-docs eist `template` in gates.json; de opgebouwde fixtures krijgen die sleutel,
-// zodat deze tests blijven toetsen waar ze over gaan (CODEOWNERS en de oude vorm) en niet over `docs:gates:template`.
-// GEWIJZIGD (spec padtabel AC-11, OV-1 ii): de fixtures staan in de oude vorm; check-docs meldt die erbij (ADR 0079 punt 6).
+// CHANGED (spec template-repo, AC-2): check-docs demands `template` in gates.json; the built fixtures get that key, so
+// these tests keep testing what they are about (CODEOWNERS and the old shape) and not `docs:gates:template`.
+// CHANGED (spec padtabel AC-11, OV-1 ii): the fixtures are in the old shape; check-docs reports it as well (ADR 0079
+// point 6).
 const OUDE_VORM = {
   key: 'docs:paden:oude-vorm',
   message: '.claude/gates.json: oude vorm zonder paden; zet de lijsten om naar paden (ADR 0079)',
@@ -41,9 +43,9 @@ test('gelijk: geen overtredingen, behalve de oude vorm', async () => {
   expect(await docsViolations(root)).toStrictEqual([OUDE_VORM]);
 });
 
-// GEWIJZIGD (templateregime, ADR 0089 punt 3): CODEOWNERS wordt niet meer per gate gespiegeld maar moet gelijk zijn aan de
-// afleiding uit de padtabel; een fixture in de nieuwe vorm met een afwijkende CODEOWNERS (deploy/** ontbreekt, **/*.test.* is
-// te veel) geeft de ene melding `docs:spiegel:codeowners` in plaats van de twee oude sleutels per glob.
+// CHANGED (templateregime, ADR 0089 point 3): CODEOWNERS is no longer mirrored per gate but must equal the derivation
+// from the path table; a fixture in the new shape with a differing CODEOWNERS (deploy/** missing, **/*.test.* too much)
+// gives the single report `docs:spiegel:codeowners` instead of the two old keys per glob.
 test('een gate die CODEOWNERS mist, en een CODEOWNERS-regel die geen gate is', async () => {
   const root = repo({
     voorReview: undefined,

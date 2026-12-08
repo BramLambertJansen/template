@@ -9,16 +9,18 @@ import { documentInfo } from '../../rails/hooks/lib/document-state.mjs';
 import { docsViolations, heelWoord, SPEC_BESTAND, TESTBESTAND } from '../../scripts/kit/check-docs.mjs';
 import { lezerSecties, specs } from '../../scripts/kit/feiten-secties.mjs';
 
-// Spec gebouwd-zonder-nummer (ADR 0104), tests vóór de bouw: de pure AC-dekking van `rails/hooks/lib/ac-dekking.mjs` en wat
-// check:docs (regel 6 id-herkenning, regel 7 `:vorm`, regel 14 dood pad) en `feiten specs` daaruit lezen. AC-5, AC-6 (herschreven),
-// AC-16, AC-17, AC-22, AC-23 en AC-25. De tegenover-de-merge-base gevallen staan in test/rails/ac-dekking-basis.test.ts.
+// Spec gebouwd-zonder-nummer (ADR 0104), tests before the build: the pure AC coverage of
+// `rails/hooks/lib/ac-dekking.mjs` and what check:docs (rule 6 id recognition, rule 7 `:vorm`, rule 14 dead path) and
+// `feiten specs` read from it. AC-5, AC-6 (rewritten), AC-16, AC-17, AC-22, AC-23 and AC-25. The cases against the
+// merge base are in test/rails/ac-dekking-basis.test.ts.
 //
-// De API die de tests vastleggen (rails/hooks/lib/ac-dekking.mjs, puur: geen fs, geen git):
-//   eigenaarStatus(text)                  `status: gebouwd…` (elk commentaar) → 'goedgekeurd'; anders de status; geen status → undefined
-//   gebouwdRegel(text)                    de letterlijke statusregel als die met `status: gebouwd` begint, anders null
+// The API the tests pin (rails/hooks/lib/ac-dekking.mjs, pure: no fs, no git):
+//   eigenaarStatus(text)                  `status: gebouwd…` (any comment) → 'goedgekeurd'; else status; none → undefined
+//   gebouwdRegel(text)                    the literal status line if it starts with `status: gebouwd`, else null
 //   dekkingVanSpec({ file, text }, boom)  → { eigenaar, stand: 'niet' | 'deels' | 'gebouwd', gebouwd: string[], levend: string[] }
 //   acDekking(boom)                       → Map<specpad, Dekking>; boom = { bestanden, lees }
-// De moduleslaat TESTBESTAND, SPEC_BESTAND en heelWoord uit scripts/kit/check-docs.mjs onder (die ze opnieuw exporteert).
+// The module takes over TESTBESTAND, SPEC_BESTAND and heelWoord from scripts/kit/check-docs.mjs (which re-exports
+// them).
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const MODULE = path.join(ROOT, 'rails/hooks/lib/ac-dekking.mjs');
 
@@ -39,7 +41,7 @@ interface AcDekkingModule {
   acDekking: (boom: Boom) => Map<string, Dekking>;
 }
 
-/** Laadt rails/hooks/lib/ac-dekking.mjs; een ontbrekende module of functie is een mislukte assertie, geen importfout. */
+/** Loads rails/hooks/lib/ac-dekking.mjs; a missing module or function is a failed assertion, not an import error. */
 async function laad(): Promise<AcDekkingModule> {
   expect(existsSync(MODULE), 'rails/hooks/lib/ac-dekking.mjs bestaat niet: de developer bouwt het (ADR 0104)').toBe(
     true,
@@ -88,7 +90,7 @@ const testTekst = (...ids: string[]) => ids.map((id) => `test('${id}: doet iets'
 
 const specPad = (naam: string) => `docs/template/specs/${naam}.md`;
 
-// --- gedeelde delen ------------------------------------------------------------------------------------------------------
+// --- shared parts ----------------------------------------------------------------------------------------------------
 
 describe('rails/hooks/lib/ac-dekking.mjs: puur en gedeeld met check-docs', () => {
   test('gebouwd-zonder-nummer/AC-16: de module importeert niets uit node:fs, node:child_process of scripts/kit', () => {
@@ -109,7 +111,7 @@ describe('rails/hooks/lib/ac-dekking.mjs: puur en gedeeld met check-docs', () =>
   });
 });
 
-// --- AC-5: de vervallen-vorm -----------------------------------------------------------------------------------------------
+// --- AC-5: the withdrawn form ----------------------------------------------------------------------------------------
 
 describe('AC-5: een AC in de vervallen-vorm staat niet in levend', () => {
   const regels = (nummer: string, tekst = `Vervallen door ADR ${nummer} (reden). Was: Gegeven iets.`) => [
@@ -304,7 +306,7 @@ describe('AC-16: acDekking per spec', () => {
   });
 });
 
-// --- AC-17: gebouwd is een oude vorm van goedgekeurd -----------------------------------------------------------------------
+// --- AC-17: gebouwd is an old form of goedgekeurd --------------------------------------------------------------------
 
 describe('AC-17: een bestaande status: gebouwd leest als goedgekeurd', () => {
   const REGELS = ['status: gebouwd', 'status: gebouwd # #12', 'status: gebouwd # ander commentaar'];
@@ -366,7 +368,7 @@ describe('AC-17: een bestaande status: gebouwd leest als goedgekeurd', () => {
   });
 });
 
-// --- check:docs: regel 14 (AC-6, AC-22) en regel 7 (AC-23) -------------------------------------------------------------------
+// --- check:docs: rule 14 (AC-6, AC-22) and rule 7 (AC-23) ------------------------------------------------------------
 
 const dirs: string[] = [];
 afterEach(() => {
@@ -397,7 +399,7 @@ const DEMO = 'docs/template/specs/demo.md';
 const DOOD_KEY = `docs:${DEMO}:dood-pad:${DOOD}`;
 const TEST_DEMO = { 'test/demo.test.ts': testTekst('demo/AC-1') };
 
-/** Een goedgekeurde spec met AC-1 (getest) en een regel proza buiten elk AC-item. */
+/** An approved spec with AC-1 (tested) and a line of prose outside any AC item. */
 function metProza(prozaRegels: string[], status = 'goedgekeurd', extra: Record<string, string> = TEST_DEMO) {
   return { [DEMO]: specTekst(status, 'demo', [ac('demo', 1), '', ...prozaRegels]), ...extra };
 }
@@ -406,7 +408,7 @@ describe('AC-6 (herschreven): de markeringen (vervallen), (nieuw) en (voorbeeld)
   test.each(['(vervallen)', '(nieuw)', '(voorbeeld)'])(
     'gebouwd-zonder-nummer/AC-6: %s direct achter het pad, ook na witruimte of één regeleinde: geen melding',
     async (markering) => {
-      // Controle: zonder markering meldt de check wel (de spec heeft een gebouwd AC).
+      // Control: without the marker the check does report (the spec has a built AC).
       expect(await doodPaden(metProza([`Zie \`${DOOD}\`.`]))).toStrictEqual([DOOD_KEY]);
       for (const vorm of [`\`${DOOD}\` ${markering}.`, `\`${DOOD}\`\t${markering}.`, `\`${DOOD}\`\n  ${markering}.`])
         expect(await doodPaden(metProza([`Zie ${vorm}`])), JSON.stringify(vorm)).toStrictEqual([]);
@@ -463,7 +465,7 @@ describe('AC-22: regel 14 toetst elke spec met minstens één gebouwd AC, behalv
       `  - \`src/weg.ts\` geeft exit 1;`,
     ];
     expect(await doodPaden(tweeAcs(item))).toStrictEqual([]);
-    // Controle: dezelfde paden na het einde van het item (lege regel) tellen wel.
+    // Control: the same paths after the end of the item (empty line) do count.
     const na = tweeAcs([ac('demo', 2), '', `Daarna \`${DOOD}\`.`]);
     expect(await doodPaden(na)).toStrictEqual([DOOD_KEY]);
   });
@@ -476,7 +478,7 @@ describe('AC-22: regel 14 toetst elke spec met minstens één gebouwd AC, behalv
   });
 
   test('gebouwd-zonder-nummer/AC-22: een spec met stand niet toetst de dood-padcheck niet (zonder tests, voorstel of vervallen)', async () => {
-    // Controle: dezelfde tekst met een gebouwd AC meldt wel.
+    // Control: the same text with a built AC does report.
     expect(await doodPaden(metProza([`Zie \`${DOOD}\`.`]))).toStrictEqual([DOOD_KEY]);
     expect(await doodPaden(metProza([`Zie \`${DOOD}\`.`], 'goedgekeurd', {}))).toStrictEqual([]);
     expect(await doodPaden(metProza([`Zie \`${DOOD}\`.`], 'voorstel'))).toStrictEqual([]);
@@ -496,11 +498,11 @@ describe('AC-23: regel 7 (:vorm) toetst "Kopieer de vorm van" zolang de spec nie
   const vorm = (bestanden: Record<string, string>) => sleutels(bestanden, ':vorm');
 
   test('gebouwd-zonder-nummer/AC-23: gemeld bij voorstel en goedgekeurd met stand niet of deels, niet bij stand gebouwd (ook een oude gebouwd-regel met volledige dekking) of vervallen', async () => {
-    // Gemeld bij voorstel en bij goedgekeurd met stand niet of deels.
+    // Reported for voorstel and for goedgekeurd with state niet or deels.
     expect(await vorm(metVorm('voorstel', [ac('demo', 1)]))).toStrictEqual([VORM_KEY]);
     expect(await vorm(metVorm('goedgekeurd', [ac('demo', 1)], {}))).toStrictEqual([VORM_KEY]);
     expect(await vorm(metVorm('goedgekeurd', [ac('demo', 1), ac('demo', 2)]))).toStrictEqual([VORM_KEY]);
-    // Controle: dezelfde spec zonder tests meldt wel.
+    // Control: the same spec without tests does report.
     expect(await vorm(metVorm('goedgekeurd', [ac('demo', 1)], {}))).toStrictEqual([VORM_KEY]);
     expect(await vorm(metVorm('goedgekeurd', [ac('demo', 1)]))).toStrictEqual([]);
     expect(await vorm(metVorm('gebouwd # #12', [ac('demo', 1)]))).toStrictEqual([]);
@@ -513,7 +515,7 @@ describe('AC-23: regel 7 (:vorm) toetst "Kopieer de vorm van" zolang de spec nie
   });
 });
 
-// --- AC-25: feiten specs ---------------------------------------------------------------------------------------------------
+// --- AC-25: facts specs ----------------------------------------------------------------------------------------------
 
 describe('AC-25: feiten specs toont de afgeleide stand', () => {
   const MAP = 'docs/template/specs';

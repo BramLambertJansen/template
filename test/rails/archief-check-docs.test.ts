@@ -5,10 +5,10 @@ import path from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
 import { docsKrimp, docsViolations } from '../../scripts/kit/check-docs.mjs';
 
-// compacte-kennisbasis-rails PR 2 (docs/specs/compacte-kennisbasis-rails.md, ADR 0063 punt 1 t/m 4, ADR 0053 punt 3 en 4):
-// `check-docs` (docsViolations) op echte, tijdelijke git-repositories. Gemeten wordt wat een wijziging TOEVOEGT aan de
-// meldingen van een schone basis, zodat de exacte sleutelvorm de test niet vastlegt. Een nieuwe melding noemt het bestand,
-// en waar het om een regel gaat het regelnummer, en verwijst naar een framework-§ of R-id, nooit naar een ADR.
+// compacte-kennisbasis-rails PR 2 (docs/specs/compacte-kennisbasis-rails.md, ADR 0063 point 1 to 4, ADR 0053 point 3
+// and 4): `check-docs` (docsViolations) on real, temporary git repositories. What is measured is what a change ADDS to
+// the reports of a clean base, so that the exact key shape does not pin the test. A new report names the file, and
+// where it concerns a line the line number, and refers to a framework § or R-id, never to an ADR.
 interface Melding {
   key: string;
   message: string;
@@ -30,7 +30,7 @@ async function meldingen(files: Record<string, string>): Promise<Melding[]> {
   return (await docsViolations(repo(files))).map(({ key, message }) => ({ key, message }));
 }
 
-/** De meldingen die `files` heeft bovenop die van `basis`. */
+/** The reports that `files` has on top of those of `basis`. */
 async function toegevoegd(basis: Record<string, string>, files: Record<string, string>): Promise<Melding[]> {
   const voor = new Set((await meldingen(basis)).map(({ key }) => key));
   return (await meldingen({ ...basis, ...files })).filter(({ key }) => !voor.has(key));
@@ -103,9 +103,10 @@ describe('compacte-kennisbasis-rails/AC-4: links lossen op naar archief/', () =>
     expect(nieuw).toStrictEqual([]);
   });
 
-  // gewijzigd: spec-uitzondering (PR archief-links-specs)
-  // ADR 0053 punt 4, met de spec-uitzondering uit deze PR: links buiten docs/adr/ en docs/specs/ blijven streng, geen terugval; ze gaan in dezelfde PR naar het nieuwe pad.
-  // Specs met een eigenaarstatus mogen niet wijzigen, dus hun ADR-links lossen ook op naar archief/.
+  // changed: spec exception (PR archief-links-specs)
+  // ADR 0053 point 4, with the spec exception from this PR: links outside docs/adr/ and docs/specs/ stay strict, no
+  // fallback; they move to the new path in the same PR.
+  // Specs with an owner status may not change, so their ADR links also resolve to archief/.
   test('compacte-kennisbasis-rails/AC-4 een link buiten docs/adr/ en docs/specs/ naar docs/adr/NNNN-*.md dat in archief/ staat: rood', async () => {
     const nieuw = await toegevoegd(
       { 'docs/adr/archief/0060-doel.md': DOEL },
@@ -169,7 +170,7 @@ describe('compacte-kennisbasis-rails/AC-5: een spec onder docs/template/specs/ v
     ].join('\n');
   const SPEC = 'docs/template/specs/mijn-spec.md';
 
-  // ADR 0104: regel 6 is een ratchet tegenover de merge-base (`docsKrimp`); een goedgekeurde spec waarvan de test verdwijnt, is rood.
+  // ADR 0104: rule 6 is a ratchet against the merge base (`docsKrimp`); an approved spec whose test disappears is red.
   test('compacte-kennisbasis-rails/AC-5 een gebouwde spec die haar test voor AC-1 verliest: docs:ac:mijn-spec:AC-1', async () => {
     const test = 'test/rails/mijn.test.ts';
     const root = repo({ [SPEC]: spec('goedgekeurd'), [test]: "test('mijn/AC-1: iets', () => {});\n" });
@@ -300,7 +301,7 @@ describe('compacte-kennisbasis-rails/AC-7: een backtick-pad in docs/framework.md
     expect(nieuw).toStrictEqual([]);
   });
 
-  // Een runtime-artefact (door .gitignore genegeerd) bestaat in een verse kopie of CI niet; het wordt niet getoetst.
+  // A runtime artifact (ignored by .gitignore) does not exist in a fresh copy or CI; it is not tested.
   const NEGEER = { ...BASIS, '.gitignore': 'scripts/kit/.cache/\n*.log\n' };
 
   test.each(['scripts/kit/.cache/', 'scripts/kit/.cache/x.json', 'scripts/kit/run.log'])(
@@ -315,10 +316,10 @@ describe('compacte-kennisbasis-rails/AC-7: een backtick-pad in docs/framework.md
     expect(nieuw.some(({ message }) => message.includes('scripts/kit/weg.mjs'))).toBe(true);
   });
 
-  // Alleen .gitignore-bestanden in de repo tellen; .git/info/exclude en de globale excludesFile verschillen per machine.
+  // Only .gitignore files in the repo count; .git/info/exclude and the global excludesFile differ per machine.
   const LOKAAL_PAD = 'scripts/kit/.cache/x.json';
 
-  /** De meldingen over docs/framework.md; `exclude` gaat na `git init` in .git/info/exclude. */
+  /** The reports about docs/framework.md; `exclude` goes into .git/info/exclude after `git init`. */
   async function metExclude(files: Record<string, string>, exclude: string): Promise<Melding[]> {
     const root = repo({ ...BASIS, ...files });
     mkdirSync(path.join(root, '.git', 'info'), { recursive: true });
@@ -403,8 +404,8 @@ describe('compacte-kennisbasis-rails/AC-7: een backtick-pad in docs/framework.md
     expect(nieuw).toStrictEqual([]);
   });
 
-  // Een pad achter een symlink kan git niet tracken (zoals `node_modules/.bin` in de proef-kopie); niet in .gitignore.
-  /** De meldingen over docs/framework.md in een repo met `vendorlink` als symlink naar een map buiten de repo. */
+  // Git cannot track a path behind a symlink (such as `node_modules/.bin` in the trial copy); not in .gitignore.
+  /** The reports about docs/framework.md in a repo with `vendorlink` as a symlink to a directory outside the repo. */
   async function metSymlink(regel: string): Promise<Melding[]> {
     const { symlinkSync } = await import('node:fs');
     const root = repo({ ...BASIS, ...framework(regel) });
@@ -424,7 +425,7 @@ describe('compacte-kennisbasis-rails/AC-7: een backtick-pad in docs/framework.md
     expect(meldingen.some(({ message }) => message.includes('vendorlink/x.json'))).toBe(false);
   });
 
-  // Elk backtick-woord met een extensie of een afsluitende `/` is een pad, ook in de hoofdmap of onder een onbekende map.
+  // Every backtick word with an extension or a trailing `/` is a path, also in the root or under an unknown directory.
   test.each(['missing.json', 'unknown-dir/file.md', 'unknown-dir/'])(
     'compacte-kennisbasis-rails/AC-7 een niet-bestaand pad buiten een getrackte map (%s): rood',
     async (pad) => {
@@ -500,7 +501,7 @@ describe("compacte-kennisbasis-rails/AC-8: R-id's in .claude/rules/* en het rege
   });
 
   test("compacte-kennisbasis-rails/AC-8 R-id's met een lettersuffix zijn niet dubbel", async () => {
-    // krimp-op-normen/AC-1 staat `R-DOC-03a` en `R-DOC-03b` toe; ze zijn verschillende normen.
+    // krimp-op-normen/AC-1 allows `R-DOC-03a` and `R-DOC-03b`; they are different norms.
     expect(
       await toegevoegd({}, boek('- **R-DB-03a** Een regel (0042)', '- **R-DB-03b** Andere regel (0042)')),
     ).toStrictEqual([]);

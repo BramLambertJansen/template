@@ -5,9 +5,9 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 
-// adr-archief (ADR 0053 punt 4): een spec direct in docs/specs/ (of docs/template/specs/) met een eigenaarstatus mag niet
-// wijzigen, dus een link naar docs/adr/NNNN-*.md lost ook op naar docs/adr/archief/NNNN-*.md. Overal elders blijft de
-// letterlijke link streng (die links gaan mee naar het nieuwe pad).
+// adr-archief (ADR 0053 point 4): a spec directly in docs/specs/ (or docs/template/specs/) with an owner status may not
+// change, so a link to docs/adr/NNNN-*.md also resolves to docs/adr/archief/NNNN-*.md. Everywhere else the literal
+// link stays strict (those links move to the new path).
 const mappen: string[] = [];
 
 afterEach(() => {
@@ -27,7 +27,7 @@ function repo(files: Record<string, string>): string {
   return root;
 }
 
-/** De linkmeldingen ("wijst naar niets") over `file`. */
+/** The link reports ("wijst naar niets") about `file`. */
 async function linkMeldingen(files: Record<string, string>, file: string): Promise<string[]> {
   return (await docsViolations(repo(files)))
     .filter(({ message }) => message.includes(file) && message.includes('wijst naar niets'))

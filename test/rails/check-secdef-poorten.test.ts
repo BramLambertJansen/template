@@ -3,9 +3,10 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { secdefRegels } from '../../scripts/kit/check-secdef.mjs';
 
-// Migratiepoorten, deel C (spec migratiepoorten, AC-6 t/m AC-9): check:secdef leest alleen de up-sectie, leest de hele
-// search_path-lijst, laat search_path niet achteraf wijzigen en toetst ook namen na een komma en na `using`. Per overtreding
-// een fixture in fixtures/secdef-poorten; de groene varianten staan in dezelfde test als een falend geval.
+// Migration gates, part C (spec migratiepoorten, AC-6 to AC-9): check:secdef reads only the up section, reads the whole
+// search_path list, does not let search_path be changed afterwards, and also checks names after a comma and after
+// `using`. Per violation a fixture in fixtures/secdef-poorten; the green variants are in the same test as a failing
+// case.
 const FIXTURES = 'test/rails/fixtures/secdef-poorten';
 
 function fixture(naam: string): string[] {
@@ -26,8 +27,8 @@ test('migratiepoorten/AC-6: ook met de markering --migrate:down zonder spatie te
 });
 
 test('migratiepoorten/AC-6: een security definer-functie in de down-sectie wordt niet gelezen (groen)', () => {
-  // De goede functie in de up-sectie heeft een eigenaar; de slechte functie (search_path public) staat alleen na de markering.
-  // Samen met de falende gevallen hierboven bewijst dit dat alleen de tekst vóór de markering telt.
+  // The good function in the up section has an owner; the bad function (search_path public) is only after the marker.
+  // Together with the failing cases above this proves that only the text before the marker counts.
   expect(fixture('down-genegeerd.sql')).toStrictEqual([]);
   expect(fixture('down-verbergt-eigenaar.sql')).not.toStrictEqual([]);
 });
@@ -36,7 +37,7 @@ const LIJST = (waar: string, naam: string): string =>
   `${waar}: ${naam} is security definer met search_path '', public; gebruik \`set search_path = ''\``;
 
 test("migratiepoorten/AC-7: set search_path = '', public faalt; set search_path = '' is groen", () => {
-  // app.a (regel 2, `=`) en app.b (regel 5, `to`) falen; app.c met alleen '' (regel 8) levert niets op.
+  // app.a (line 2, `=`) and app.b (line 5, `to`) fail; app.c with only '' (line 8) yields nothing.
   expect(fixture('search-path-lijst.sql')).toStrictEqual([
     LIJST('db/migrations/search-path-lijst.sql:2', 'app.a'),
     LIJST('db/migrations/search-path-lijst.sql:5', 'app.b'),
@@ -47,13 +48,13 @@ const ALTER = (regel: number): string =>
   `db/migrations/alter-search-path.sql:${String(regel)}: app.a wijzigt search_path via alter; de waarde hoort in create function (\`set search_path = ''\`), niet in alter (R-DB-09)`;
 
 test('migratiepoorten/AC-8: alter function … set search_path, reset search_path en reset all falen na een goede definer-functie', () => {
-  // Regel 5 (owner to app_definer) en regel 11 (losse reset search_path;) blijven groen.
+  // Line 5 (owner to app_definer) and line 11 (a bare reset search_path;) stay green.
   expect(fixture('alter-search-path.sql')).toStrictEqual([ALTER(6), ALTER(7), ALTER(8), ALTER(9), ALTER(10)]);
 });
 
 test('migratiepoorten/AC-8: owner to app_definer, een losse reset search_path en alter op een gewone functie blijven groen', () => {
   expect(fixture('alter-goed.sql')).toStrictEqual([]);
-  // Zonder deze groene regels zouden de falende alters hierboven niet te onderscheiden zijn van een check die alles weigert.
+  // Without these green lines the failing alters above could not be told apart from a check that refuses everything.
   expect(fixture('alter-search-path.sql')).toHaveLength(5);
 });
 

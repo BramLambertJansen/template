@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 
-// Dit bewijst alleen configuratie; native Claude, hooks en GitHub vergen afzonderlijk echt bewijs in de PR.
+// This proves only configuration; native Claude, hooks and GitHub each need real evidence of their own in the PR.
 function section(value: unknown): Record<string, unknown> {
   return typeof value === 'object' && value !== null ? Object.fromEntries(Object.entries(value)) : {};
 }
@@ -15,12 +15,12 @@ const permissions = section(settings['permissions']);
 const allow = strings(permissions['allow']);
 const sandbox = section(settings['sandbox']);
 const filesystem = section(sandbox['filesystem']);
-// Vastgelegd vóór implementatie vanaf de geaccepteerde ontwerpbaseline; geen runtime-baseline uit de gewijzigde settings.
+// Recorded before implementation from the accepted design baseline; no runtime baseline from the changed settings.
 const boundaries = section(
   JSON.parse(readFileSync('test/rails/fixtures/claude-sandbox-werkstraat/boundaries.json', 'utf8')),
 );
 
-// claude-sandbox-werkstraat/AC-7: verplichte sandbox en bestaande toestemmingsgrenzen blijven ingesteld.
+// claude-sandbox-werkstraat/AC-7: mandatory sandbox and existing permission boundaries stay set.
 test('sandbox voert gewone Bash expliciet automatisch uit binnen de bestaande verplichte grens', () => {
   expect(sandbox['autoAllowBashIfSandboxed']).toBe(true);
   expect(sandbox['enabled']).toBe(true);
@@ -30,8 +30,8 @@ test('sandbox voert gewone Bash expliciet automatisch uit binnen de bestaande ve
   expect(permissions['defaultMode']).toBe('acceptEdits');
 });
 
-// claude-sandbox-werkstraat/AC-3 en claude-sandbox-werkstraat/AC-4 (configdeel): gerichte Git-toestemmingen.
-// Dit voert geen native commit, pre-push of GitHub-opdracht uit; dat bewijs hoort afzonderlijk in de PR.
+// claude-sandbox-werkstraat/AC-3 and claude-sandbox-werkstraat/AC-4 (config part): targeted Git permissions.
+// This runs no native commit, pre-push or GitHub command; that evidence belongs separately in the PR.
 test.each(['Bash(git add *)', 'Bash(git commit *)', 'Bash(git push origin HEAD)'])(
   'gerichte gewone werkopdracht krijgt toestemming: %s',
   (rule) => {
@@ -43,8 +43,8 @@ test.each(['create', 'view', 'list', 'diff', 'checks'])('gh pr %s blijft gericht
   expect(allow).toContain(`Bash(gh pr ${action} *)`);
 });
 
-// claude-sandbox-werkstraat/AC-5 (configdeel): geen brede Git-rechten of nieuwe upstream-toestemming.
-// De echte proef in hoofdcheckout en gekoppelde worktree blijft afzonderlijk native bewijs in de PR.
+// claude-sandbox-werkstraat/AC-5 (config part): no broad Git rights or new upstream permission.
+// The real trial in the main checkout and a linked worktree stays separate native evidence in the PR.
 test('geen brede Git-, gh- of upstream-toestemming bij de dagelijkse HEAD-push', () => {
   const broad = ['Bash(git *)', 'Bash(git push *)', 'Bash(gh *)', 'Bash(gh pr *)'];
   expect(allow.filter((rule) => broad.includes(rule))).toEqual([]);
@@ -56,9 +56,9 @@ test('deny en ask blijven ongewijzigd naast de gerichte nieuwe allows', () => {
   expect(permissions['ask']).toEqual(boundaries['ask']);
 });
 
-// cloud-pr-route/AC-1: de zeven runneruitzonderingen plus de vier commando's van de cloudroute (ADR 0061, herzien).
-// Gewijzigd door spec cloud-pr-route (R-TEST-02): de grens verandert bewust; de vergelijking met de fixture blijft.
-// GEWIJZIGD (spec ci-log, ADR 0102 punt 2, R-TEST-02): `pnpm pr:log *` komt erbij, onder dezelfde ankertoets.
+// cloud-pr-route/AC-1: the seven runner exceptions plus the four commands of the cloud route (ADR 0061, revised).
+// Changed by spec cloud-pr-route (R-TEST-02): the boundary changes on purpose; the comparison with the fixture stays.
+// CHANGED (spec ci-log, ADR 0102 point 2, R-TEST-02): `pnpm pr:log *` is added, under the same anchor test.
 const RUNNER = [
   'pnpm pr:merge *',
   'pnpm pr:resolve *',
@@ -69,7 +69,7 @@ const RUNNER = [
   'pnpm db:generate *',
   'pnpm check:snapshot *',
 ];
-// GEWIJZIGD (leerpunt #899, besluit eigenaar, R-TEST-02): `pnpm meting *` komt erbij, zodat de trend `gh` bereikt.
+// CHANGED (lesson #899, owner decision, R-TEST-02): `pnpm meting *` is added, so the trend reaches `gh`.
 const CLOUDROUTE = ['git commit *', 'git push origin HEAD', 'gh api *', 'pnpm pr:verify *', 'pnpm meting *'];
 
 test('runneruitzonderingen en de cloudroute, gelijk aan de vastgelegde grens', () => {
@@ -77,7 +77,7 @@ test('runneruitzonderingen en de cloudroute, gelijk aan de vastgelegde grens', (
   expect(boundaries['excludedCommands']).toEqual([...RUNNER, ...CLOUDROUTE]);
 });
 
-// cloud-pr-route/AC-2: regressiebewaker, geen generieke pnpm-, Git- of gh-uitsluiting.
+// cloud-pr-route/AC-2: regression guard, no generic pnpm, Git or gh exclusion.
 test('geen generieke pnpm-, Git- of gh-uitsluiting', () => {
   const generiek = ['git *', 'git push *', 'gh *', 'pnpm *', 'pnpm run *'];
   expect(strings(sandbox['excludedCommands']).filter((rule) => generiek.includes(rule))).toEqual([]);
@@ -90,16 +90,16 @@ test('netwerk en leesgrens blijven gelijk; alleen de bewezen gh-cache kan extra 
   expect([[], ['~/.cache/gh']]).toContainEqual(filesystem['allowWrite'] ?? []);
 });
 
-// claude-sandbox-werkstraat/AC-11 (ADR 0085): alleen het worktree-installatiescript is toegestaan; installatievormen
-// van pnpm blijven op ask en geen globale pnpm-map wordt schrijfbaar.
+// claude-sandbox-werkstraat/AC-11 (ADR 0085): only the worktree install script is allowed; install forms of pnpm
+// stay on ask and no global pnpm directory becomes writable.
 const ask = strings(permissions['ask']);
 
 test('het worktree-installatiescript staat letterlijk in allow', () => {
   expect(allow).toContain('Bash(node scripts/kit/worktree-install.mjs)');
 });
 
-// De volledige set pnpm-vormen die dependencies wijzigen. Elke vorm moet op ask staan (ondergrens, zodat de lijst niet
-// kan krimpen); daarnaast wordt de set afgeleid uit ask zelf, zodat een later toegevoegde vorm ook bewaakt is.
+// The full set of pnpm forms that change dependencies. Every form must be on ask (a lower bound, so the list cannot
+// shrink); besides that the set is derived from ask itself, so a form added later is guarded too.
 const INSTALL_VERBEN = ['add', 'install', 'i', 'update', 'up', 'upgrade', 'remove', 'rm', 'uninstall', 'un'];
 const INSTALL_REGEL = new RegExp(`^Bash\\(pnpm (${INSTALL_VERBEN.join('|')})[ )]`);
 const askInstallRegels = ask.filter((rule) => INSTALL_REGEL.test(rule));
@@ -129,8 +129,8 @@ test('geen globale pnpm-map schrijfbaar of leesbaar gemaakt in sandbox.filesyste
   expect(paden.filter((pad) => /pnpm|\.local\/(share|state)|\.cache/i.test(pad) && pad !== '~/.cache/gh')).toEqual([]);
 });
 
-// claude-sandbox-werkstraat/AC-8 (configdeel): supplychain en verifyDepsBeforeRun blijven bytegelijk ingesteld.
-// Het echte run/exec-weigergedrag staat in test/scripts/dependency-readiness.test.ts.
+// claude-sandbox-werkstraat/AC-8 (config part): supplychain and verifyDepsBeforeRun stay set byte-equal.
+// The real run/exec refusal behaviour is in test/scripts/dependency-readiness.test.ts.
 test('supplychain en weigering van een afwijkende installatie blijven intact', () => {
   expect(readFileSync('pnpm-workspace.yaml', 'utf8')).toBe(boundaries['workspace']);
 });

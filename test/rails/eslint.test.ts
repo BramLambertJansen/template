@@ -2,8 +2,9 @@ import { ESLint } from 'eslint';
 import tseslint from 'typescript-eslint';
 import { describe, expect, test } from 'vitest';
 
-// Fixtures voor de rails in eslint.config.js (framework §1.5): elke regel faalt op de overtreding én op bekende
-// omzeilingen, en zwijgt op de plek waar het mag. Zonder type-informatie: de rails zijn puur syntactisch.
+// Fixtures for the rails in eslint.config.js (framework §1.5): every rule fails on the violation and on known
+// workarounds, and stays silent in the place where it is allowed. Without type information: the rails are purely
+// syntactic.
 const eslint = new ESLint({
   cwd: process.cwd(),
   overrideConfig: [tseslint.configs.disableTypeChecked],
@@ -20,14 +21,15 @@ interface Fixture {
   file: string;
   code: string;
   rule: string | null;
-  // Een tweede rail die op dezelfde code terecht ook meldt (bijv. rails/netwerk-api op globalThis of child_process in api-code).
+  // A second rail that rightly also reports on the same code (e.g. rails/netwerk-api on globalThis or child_process in
+  // api code).
   also?: string[];
 }
 
-// Vormen 1 t/m 5 van de rail lijstquery: één fixture per vorm (spec lijstpagina/AC-21). `declare` houdt de code zonder
-// ongedefinieerde namen; de rails zijn puur syntactisch.
+// Forms 1 to 5 of the rail lijstquery: one fixture per form (spec lijstpagina/AC-21). `declare` keeps the code free
+// of undefined names; the rails are purely syntactic.
 const lijstqueryFouten = [
-  // Vorm 1: bron #core/shared/cursor.ts (alias of relatief pad)
+  // Form 1: source #core/shared/cursor.ts (alias or relative path)
   "import { decodeCursor } from '#core/shared/cursor.ts'; export const a = decodeCursor;",
   "import { encodeCursor } from '#core/shared/cursor.ts'; export const a = encodeCursor;",
   "import * as cursor from '#core/shared/cursor.ts'; export const a = cursor;",
@@ -36,27 +38,27 @@ const lijstqueryFouten = [
   "export { decodeCursor } from '#core/shared/cursor.ts';",
   "export * from '#core/shared/cursor.ts';",
   "const m = await import('#core/shared/cursor.ts'); export const a = m;",
-  // Vorm 2: regex-literal met zowel % als _
+  // Form 2: regex literal with both % and _
   'export const a = /[\\\\%_]/g;',
-  // Vorm 3: RegExp met een tekstliteral of expressieloze template met zowel % als _
+  // Form 3: RegExp with a string literal or a template without expressions with both % and _
   "export const a = new RegExp('[%_]');",
   "export const a = RegExp('[%_]');",
   'export const a = RegExp(`[%_]`);',
-  // Vorm 4: .replace/.replaceAll van %, _ of \ met een escape of functie als tweede argument
+  // Form 4: .replace/.replaceAll of %, _ or \ with an escape or function as the second argument
   "declare const q: string; export const a = q.replaceAll('%', '\\\\%');",
   "declare const q: string; export const a = q.replace('_', '\\\\_');",
   "declare const q: string; export const a = q.replaceAll('\\\\', '\\\\\\\\');",
   "declare const q: string; export const a = q.replaceAll('%', `\\\\%`);",
   "declare const q: string; export const a = q.replaceAll('_', (c) => c);",
-  // Vorm 5: eigen functie of variabele met de naam van een helper
+  // Form 5: own function or variable with the name of a helper
   'function containsPattern() {} export const a = containsPattern;',
   "const containsPattern = () => ''; export const a = containsPattern;",
   'function decodeListCursor() {} export const a = decodeListCursor;',
   'const decodeListCursor = () => null; export const a = decodeListCursor;',
 ];
 
-// De bestaande rail rails/import weigert in src/ elke import() met een niet-literal bron, dus ook een template literal zonder
-// expressies: die fixture geeft dan ook rails/import (in de bereiken van lijstquery en daarbuiten).
+// The existing rail rails/import refuses in src/ every import() with a non-literal source, so also a template literal
+// without expressions: that fixture therefore also gives rails/import (in the scopes of lijstquery and beyond).
 const lijstqueryImportTemplate = 'const m = await import(`#core/shared/cursor.ts`); export const a = m;';
 
 const lijstqueryMag = [
@@ -133,7 +135,7 @@ const fixtures: Fixture[] = [
   { name: 'core web', file: 'src/core/web/lib/x.ts', code: "void fetch('/x');", rule: 'rails/fetch' },
   { name: 'api-client mag', file: 'src/core/web/lib/api-client.ts', code: "void fetch('/x');", rule: null },
 
-  // rauwe elementen
+  // raw elements
   { name: '<button>', file: 'src/web/features/x.tsx', code: 'export const x = <button />;', rule: 'rails/elementen' },
   { name: '<a>', file: 'src/web/routes/x.tsx', code: 'export const x = <a href="/">x</a>;', rule: 'rails/elementen' },
   { name: '<dialog>', file: 'src/core/web/lib/x.tsx', code: 'export const x = <dialog />;', rule: 'rails/elementen' },
@@ -160,7 +162,7 @@ const fixtures: Fixture[] = [
   { name: 'web/ui mag', file: 'src/web/ui/x.tsx', code: 'export const x = <button />;', rule: null },
   { name: 'core/ui mag', file: 'src/core/web/ui/x.tsx', code: 'export const x = <input />;', rule: null },
 
-  // SQL: sessielek
+  // SQL: session leak
   { name: 'SET ROLE', file: 'src/api/x.ts', code: "export const q = 'SET ROLE admin';", rule: 'rails/sql-sessie' },
   { name: 'set role klein', file: 'src/api/x.ts', code: 'export const q = `set   role x`;', rule: 'rails/sql-sessie' },
   {
@@ -188,7 +190,7 @@ const fixtures: Fixture[] = [
     rule: null,
   },
 
-  // SQL: instellingen buiten db
+  // SQL: settings outside db
   {
     name: 'set_config buiten db',
     file: 'src/api/domain/x.ts',
@@ -202,7 +204,7 @@ const fixtures: Fixture[] = [
     rule: 'rails/sql-instellingen',
   },
 
-  // hono buiten core
+  // hono outside core
   { name: 'hono', file: 'src/api/routes/x.ts', code: "import { Hono } from 'hono'; void Hono;", rule: 'rails/hono' },
   {
     name: 'subpad',
@@ -215,7 +217,7 @@ const fixtures: Fixture[] = [
   { name: 'dynamisch', file: 'src/api/x.ts', code: "export const h = import('hono');", rule: 'rails/hono' },
   { name: 'core mag', file: 'src/core/api/http/x.ts', code: "import { Hono } from 'hono'; void Hono;", rule: null },
 
-  // niet-letterlijke import()
+  // non-literal import()
   {
     name: 'variabele',
     file: 'src/web/x.ts',
@@ -229,7 +231,7 @@ const fixtures: Fixture[] = [
     rule: 'rails/import',
   },
   { name: 'letterlijk mag', file: 'src/web/x.ts', code: "export const m = import('./a.ts');", rule: null },
-  // axe (framework §7): alleen scanAxe, zonder uitzonderingen.
+  // axe (framework §7): only scanAxe, without exceptions.
   {
     name: 'eigen AxeBuilder in een spec',
     file: 'e2e/x.spec.ts',
@@ -290,7 +292,7 @@ const fixtures: Fixture[] = [
     code: "declare const b: { disableRules(r: string[]): void }; b.disableRules.call(b, ['x']);",
     rule: 'rails/axe-uitzondering',
   },
-  // bestandskiezer (leerpunt uit PR #1054): waitForEvent('filechooser') alleen via armFileChooser.
+  // file chooser (lesson from PR #1054): waitForEvent('filechooser') only via armFileChooser.
   {
     name: 'Promise.all met waitForEvent filechooser',
     file: 'e2e/x.spec.ts',
@@ -340,22 +342,22 @@ const fixtures: Fixture[] = [
     rule: 'rails/axe-scan',
   },
 
-  // klassen (framework §7, docs/specs/klassenrail.md): alleen layout-klassen als gewone string in features/ en routes/.
-  // klassenrail/AC-1: typografie- of kleurtoken
+  // classes (framework §7, docs/specs/klassenrail.md): only layout classes as a plain string in features/ and routes/.
+  // klassenrail/AC-1: typography or colour token
   ...['text-sm', 'text-muted-foreground', 'bg-primary', 'font-medium', 'rounded-md', 'flex text-sm'].map((cls) => ({
     name: `klassenrail/AC-1: className="${cls}"`,
     file: 'src/web/features/x.tsx',
     code: `export const x = <div className="${cls}" />;`,
     rule: 'rails/klassen',
   })),
-  // klassenrail/AC-2: omzeiling binnen de string
+  // klassenrail/AC-2: circumvention inside the string
   ...['w-[3px]', '!flex', 'dark:flex', 'md:text-lg', 'md:lg:flex'].map((cls) => ({
     name: `klassenrail/AC-2: className="${cls}"`,
     file: 'src/web/features/x.tsx',
     code: `export const x = <div className="${cls}" />;`,
     rule: 'rails/klassen',
   })),
-  // klassenrail/AC-3: className die geen stringliteral is, ook met layout-inhoud
+  // klassenrail/AC-3: className that is not a string literal, also with layout content
   {
     name: 'klassenrail/AC-3: template literal',
     file: 'src/web/features/x.tsx',
@@ -380,14 +382,14 @@ const fixtures: Fixture[] = [
     code: "export const x = <div className={'flex'} />;",
     rule: 'rails/klassen',
   },
-  // klassenrail/AC-4: className via spread-object
+  // klassenrail/AC-4: className via a spread object
   {
     name: 'klassenrail/AC-4: spread-object',
     file: 'src/web/features/x.tsx',
     code: "export const x = <div {...{ className: 'flex' }} />;",
     rule: 'rails/klassen',
   },
-  // klassenrail/AC-5: inline stijl
+  // klassenrail/AC-5: inline style
   {
     name: 'klassenrail/AC-5: leeg style-object in features',
     file: 'src/web/features/x.tsx',
@@ -400,14 +402,14 @@ const fixtures: Fixture[] = [
     code: "export const x = <div style={{ color: 'red' }} />;",
     rule: 'rails/klassen',
   },
-  // klassenrail/AC-6: routes vallen ook onder de rail
+  // klassenrail/AC-6: routes also fall under the rail
   {
     name: 'klassenrail/AC-6: typografie in routes',
     file: 'src/web/routes/x.tsx',
     code: 'export const x = <div className="text-sm" />;',
     rule: 'rails/klassen',
   },
-  // klassenrail/AC-7: alleen layout-tokens mag
+  // klassenrail/AC-7: only layout tokens are allowed
   ...[
     '<div className="flex flex-col gap-4" />',
     '<div className="max-w-sm" />',
@@ -421,15 +423,15 @@ const fixtures: Fixture[] = [
     code: `export const x = ${jsx};`,
     rule: null,
   })),
-  // klassenrail/AC-8: buiten het bereik (recepten en tests) mag het
+  // klassenrail/AC-8: outside the scope (recipes and tests) it is allowed
   ...['src/web/ui/x.tsx', 'src/core/web/ui/x.tsx', 'src/web/features/x.test.tsx'].map((file) => ({
     name: 'klassenrail/AC-8: buiten het bereik mag',
     file,
     code: 'export const x = <div className="text-sm" style={{}} />;',
     rule: null,
   })),
-  // afwezigheid (leerpunt #402): een negatieve regex-assertie bewijst alleen iets als het patroon de vormen in de bron
-  // herkent; dat bewijs levert expectAbsent uit test/support/absence.ts.
+  // absence (lesson #402): a negative regex assertion only proves something when the pattern recognises the forms in
+  // the source; that proof comes from expectAbsent in test/support/absence.ts.
   ...[
     'expect(x).not.toMatch(/mandat/i);',
     "expect(x).not['toMatch'](/mandat/i);",
@@ -479,8 +481,8 @@ const fixtures: Fixture[] = [
     file,
     code: 'declare const x: string; expect(x).not.toMatch(/mandat/i);',
     rule: null,
-  })), // negatieve-tabel (leerpunt #401): een tabel die per rij `false` eist, bewijst alleen iets als de basis eerst waar is;
-  // dat bewijs levert expectNegativeTable uit test/support/negative-table.ts.
+  })), // negative table (lesson #401): a table that demands `false` per row only proves something when the base
+  // is true first; that proof comes from expectNegativeTable in test/support/negative-table.ts.
   ...[
     "test.each([1, 2])('rij %s', (n) => { expect(ok(n)).toBe(false); });",
     "it.each([1, 2])('rij %s', (n) => { expect(ok(n)).toBe(false); });",
@@ -522,7 +524,7 @@ const fixtures: Fixture[] = [
     code: "declare function ok(n: number): boolean; test.each([1])('r', (n) => { expect(ok(n)).toBe(false); });",
     rule: null,
   })),
-  // kooi (ADR 0072, kooi/AC-5): een shell met een commandotekst alleen via inKooi.
+  // cage (ADR 0072, kooi/AC-5): a shell with a command text only via inKooi.
   ...[
     "import { spawnSync } from 'node:child_process'; declare const c: string; spawnSync('bash', ['-c', c]);",
     "import { spawnSync } from 'node:child_process'; declare const c: string; spawnSync('/bin/sh', ['-eu', '-c', c]);",
@@ -562,8 +564,9 @@ const fixtures: Fixture[] = [
     code: "import { spawnSync } from 'node:child_process'; spawnSync('bwrap', ['--', 'bash', '-c', 'x']);",
     rule: null,
   },
-  // lijstquery (spec lijstpagina, Lijstquery-helpers, AC-21, leerpunt #662): een route gebruikt decodeListCursor en containsPattern
-  // uit #core/api/route/list-query.ts en maakt de cursor met search.encodeCursor; geen eigen kopie in src/api buiten tests.
+  // lijstquery (spec lijstpagina, Lijstquery-helpers, AC-21, lesson #662): a route uses decodeListCursor and
+  // containsPattern from #core/api/route/list-query.ts and makes the cursor with search.encodeCursor; no own copy in
+  // src/api outside tests.
   ...lijstqueryFouten.map((code) => ({
     name: `lijstquery: ${code}`,
     file: 'src/api/routes/x.ts',

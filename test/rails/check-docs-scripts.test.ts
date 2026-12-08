@@ -5,9 +5,9 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 
-// vereiste-checks/AC-4 (docs/template/specs/vereiste-checks.md): check-docs toetst `pnpm <script>` tegen package.json ook in
-// docs/framework.md, docs/dod.md, docs/gouden-pad.md en elk getrackt .md-bestand onder docs/operations/. De padregel blijft
-// beperkt tot AGENTS.md, CLAUDE.md en .claude/**.
+// vereiste-checks/AC-4 (docs/template/specs/vereiste-checks.md): check-docs tests `pnpm <script>` against package.json
+// also in docs/framework.md, docs/dod.md, docs/gouden-pad.md and every tracked .md file under docs/operations/. The
+// path rule stays limited to AGENTS.md, CLAUDE.md and .claude/**.
 const BRONNEN = ['docs/framework.md', 'docs/dod.md', 'docs/gouden-pad.md', 'docs/operations/recepten.md'];
 
 const dirs: string[] = [];
@@ -54,8 +54,8 @@ describe.each([...BRONNEN, 'docs/operations/ander.md'])('vereiste-checks/AC-4: %
     expect(await sleutels(bestand, 'Draai `pnpm bestaat`, `pnpm install` en `pnpm exec vitest`.\n')).toStrictEqual([]);
   });
 
-  // Regel 9 (regelboekPadViolations) geeft in docs/framework.md al een :pad:-overtreding voor een dood pad zonder
-  // "(nog niet gebouwd)"; de fixture heeft die markering, zodat alleen de nieuwe scriptregel wordt getoetst.
+  // Rule 9 (regelboekPadViolations) already gives a :pad: violation in docs/framework.md for a dead path without
+  // "(nog niet gebouwd)"; the fixture has that marker, so that only the new script rule is tested.
   test('vereiste-checks/AC-4 een pad dat niet bestaat tussen backticks geeft hier geen :pad:-overtreding', async () => {
     expect(
       await sleutels(bestand, 'Zie `scripts/kit/weg.mjs` (nog niet gebouwd) en `docs/weg.md` (nog niet gebouwd).\n'),

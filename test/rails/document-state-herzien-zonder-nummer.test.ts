@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { A4_MELDING, beslisOvergang } from '../../rails/hooks/lib/document-state.mjs';
 
-// ADR 0097: de herzieningsregel is `Herzien: JJJJ-MM-DD: wat`; een PR-nummer `(#NNN)` mag nog en moet dan ≥ 1 zijn.
+// ADR 0097: the revision line is `Herzien: JJJJ-MM-DD: wat`; a PR number `(#NNN)` is still allowed and then must be
+// ≥ 1.
 const ADR = 'docs/adr/0099-demo.md';
 const MET_NUMMER = 'Herzien: 2026-10-22 (#262): tekst aangepast.';
 

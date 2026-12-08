@@ -5,10 +5,11 @@ import { expect, test } from 'vitest';
 import { inKooi } from '../../scripts/kit/kooi.mjs';
 import { vermogen } from '../setup/vermogen.ts';
 
-// De job `secrets` leest op een PR alleen de commits van die PR (`origin/main..HEAD`) en daarbuiten alleen de geschiedenis van HEAD
-// (`--log-opts HEAD`, ci-bewijs/AC-4, besluit eigenaar #758). Alle refs scannen liet één valse melding op één branch elke open PR
-// of main rood maken (#97, #99, #758); op main is HEAD main zelf. De test draait het `run`-blok uit ci.yml echt, met een betterleaks-stub die zijn
-// argumenten teruggeeft: omdraaien of weghalen van een tak laat hem falen.
+// The job `secrets` reads on a PR only the commits of that PR (`origin/main..HEAD`) and otherwise only the history of
+// HEAD (`--log-opts HEAD`, ci-bewijs/AC-4, owner decision #758). Scanning all refs let one false report on one branch
+// turn every open PR or main red (#97, #99, #758); on main, HEAD is main itself. The test really runs the `run` block
+// from ci.yml, with a betterleaks stub that echoes its arguments: swapping or removing one of its branches makes the
+// test fail.
 const workflow = readFileSync('.github/workflows/ci.yml', 'utf8');
 const job = workflow.slice(workflow.indexOf('\n  secrets:'), workflow.indexOf('\n  image:'));
 
@@ -27,7 +28,7 @@ function scan(event: string): string {
   writeFileSync(path.join(bin, 'betterleaks'), '#!/bin/sh\necho "ARGS: $*"\n');
   chmodSync(path.join(bin, 'betterleaks'), 0o755);
   try {
-    // Een fragment uit ci.yml: in de kooi (ADR 0072).
+    // A fragment from ci.yml: in the cage (ADR 0072).
     const result = inKooi(`set -eu\n${runBlock()}`, {
       werkmap: bin,
       env: { PATH: `${bin}:${process.env['PATH'] ?? ''}`, EVENT: event },
@@ -48,7 +49,7 @@ test('op een PR alleen de commits van die PR, met eigen config en zonder inline 
   expect(args).toContain('--ignore-gitleaks-allow');
 });
 
-// test.each geeft geen testcontext mee: hier de vorm met skipIf (tests-naar-vermogen AC-3, terugval).
+// test.each passes no test context: here the form with skipIf (tests-naar-vermogen AC-3, fallback).
 test.skipIf(vermogen('kooi').ontbreekt).each(['push', 'merge_group', 'workflow_dispatch'])(
   'ci-bewijs/AC-4: bij %s alleen de geschiedenis van HEAD',
   (event) => {

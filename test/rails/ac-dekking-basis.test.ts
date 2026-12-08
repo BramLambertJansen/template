@@ -6,12 +6,12 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { docsKrimp, docsMeldingen, docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { roadmapVanRepo } from '../../scripts/kit/check-roadmap.mjs';
 
-// Spec gebouwd-zonder-nummer (ADR 0104), tests vóór de bouw: de AC-dekking tegenover de merge-base met origin/main.
-// AC-18 (AC verliest zijn test), AC-19 (nieuwe `status: gebouwd`), AC-21 (nieuw merkteken) en AC-26 (geen merge-base).
-// Elk geval is een tijdelijke git-repo met `origin/main` op de basiscommit en daarna de werkmap als head (getrackt, niet
-// gecommit). De overtredingen staan in het strikte kanaal: `docsKrimp` (de ratchet-run `check-docs (krimp)`), en nooit in
-// `docsViolations`, want alleen die komt via `pnpm ratchet:update` in `.kit/baseline.json`. De tests doen daarom geen
-// ratchetproces: ze toetsen beide functies tegen dezelfde repo.
+// Spec gebouwd-zonder-nummer (ADR 0104), tests before the build: the AC coverage against the merge base with
+// origin/main. AC-18 (an AC loses its test), AC-19 (new `status: gebouwd`), AC-21 (new marker) and AC-26 (no merge
+// base). Each case is a temporary git repo with `origin/main` on the base commit and then the worktree as head
+// (tracked, not committed). The violations are in the strict channel: `docsKrimp` (the ratchet run
+// `check-docs (krimp)`), and never in `docsViolations`, because only that one goes into `.kit/baseline.json` via
+// `pnpm ratchet:update`. The tests therefore run no ratchet process: they test both functions against the same repo.
 const dirs: string[] = [];
 beforeEach(() => {
   vi.stubEnv('GITHUB_ACTIONS', 'false');
@@ -26,7 +26,7 @@ function git(cwd: string, ...args: string[]) {
   expect(r.status, r.stderr).toBe(0);
 }
 
-/** Schrijft de bestanden; `null` verwijdert er een. */
+/** Writes the files; `null` removes one. */
 function schrijf(dir: string, bestanden: Record<string, string | null>) {
   for (const [pad, inhoud] of Object.entries(bestanden)) {
     if (inhoud === null) {
@@ -47,7 +47,7 @@ const ac = (n: number, namespace = 'xn') => `- **${namespace}/AC-${String(n)}** 
 const acMerk = (n: number) => `- **xn/AC-${String(n)}** (nog niet gebouwd) — Gegeven iets, dan iets.`;
 const testTekst = (...ids: string[]) => ids.map((id) => `test('${id}: doet iets', () => {});\n`).join('');
 
-/** Een spec; zonder `namespace` heeft ze geen namespace-regel en is de specnaam het voorvoegsel van haar AC's. */
+/** A spec; without `namespace` it has no namespace line and the spec name is the prefix of its ACs. */
 function spec(status: string, regels: string[] = [ac(1), ac(2)], namespace: string | null = 'xn'): string {
   return [
     '---',
@@ -80,7 +80,7 @@ interface Repo {
 
 const sleutelsVan = (lijst: readonly { key: string }[]) => lijst.map((violation) => violation.key);
 
-/** Een repo met `basis` als origin/main (behalve bij `zonderBasis`) en daarna `head` in de werkmap, getrackt. */
+/** A repo with `basis` as origin/main (except with `zonderBasis`) and then `head` in the worktree, tracked. */
 async function repo(stand: Stand): Promise<Repo> {
   const dir = mkdtempSync(path.join(tmpdir(), 'ac-dekking-basis-'));
   dirs.push(dir);
@@ -102,7 +102,7 @@ async function repo(stand: Stand): Promise<Repo> {
 
 const krimpSleutels = async (r: Repo) => sleutelsVan(await docsKrimp(r.dir));
 
-/** De overtreding staat in het strikte kanaal met deze tekst, en niet in wat de baseline krijgt. */
+/** The violation is in the strict channel with this text, and not in what the baseline gets. */
 async function rood(r: Repo, sleutel: string, melding?: string) {
   const krimp = await docsKrimp(r.dir);
   const gevonden = krimp.find((violation) => violation.key === sleutel);
@@ -111,7 +111,7 @@ async function rood(r: Repo, sleutel: string, melding?: string) {
   expect(sleutelsVan(await docsViolations(r.dir)), 'nooit in de baseline').not.toContain(sleutel);
 }
 
-/** Geen sleutel die aan `deel` voldoet in het strikte kanaal. */
+/** No key that matches `deel` in the strict channel. */
 async function groen(r: Repo, deel: (sleutel: string) => boolean) {
   expect((await krimpSleutels(r)).filter(deel)).toStrictEqual([]);
 }
@@ -123,7 +123,7 @@ const verlies = (ac: string, id = 'xn') =>
 const isAcSleutel = (sleutel: string) => sleutel.startsWith('docs:ac:');
 const GEBOUWD_BASIS = { [SPEC]: spec('goedgekeurd'), [TEST]: testTekst('xn/AC-1', 'xn/AC-2') };
 
-/** Controle voor de groene gevallen: zonder de uitzondering is het verlies van AC-2 rood. */
+/** Control for the green cases: without the exception the loss of AC-2 is red. */
 async function controleVerlies() {
   const r = await repo({ basis: GEBOUWD_BASIS, head: { [TEST]: testTekst('xn/AC-1') } });
   await rood(r, 'docs:ac:x:AC-2', verlies('AC-2'));
@@ -199,7 +199,7 @@ describe('AC-18: een AC die op de merge-base gebouwd was en nu niet meer, is roo
   });
 
   test('gebouwd-zonder-nummer/AC-18: groen: de spec is in de werkmap verwijderd, met haar tests', async () => {
-    // Controle: dezelfde test weg bij een spec die blijft is rood.
+    // Control: the same test removed for a spec that stays is red.
     const controle = await repo({ basis: GEBOUWD_BASIS, head: { [TEST]: null } });
     expect((await krimpSleutels(controle)).filter(isAcSleutel)).toHaveLength(2);
     const r = await repo({ basis: GEBOUWD_BASIS, head: { [SPEC]: null, [TEST]: null } });
@@ -265,7 +265,7 @@ describe('AC-19: een nieuwe status: gebouwd-regel is rood (strikt kanaal)', () =
     ['gebouwd naar goedgekeurd', 'gebouwd # #5', 'goedgekeurd'],
     ['gebouwd naar goedgekeurd zonder commentaar', 'gebouwd', 'goedgekeurd'],
   ])('gebouwd-zonder-nummer/AC-19: groen: %s', async (_naam, voor, na) => {
-    // Controle: dezelfde repo met een nieuwe sha achter de oude regel is rood.
+    // Control: the same repo with a new sha after the old line is red.
     const controle = await repo({ basis: { [SPEC]: spec(voor) }, head: { [SPEC]: spec('gebouwd # #9') } });
     await rood(controle, `docs:${SPEC}:status-gebouwd`);
     const r = await repo({ basis: { [SPEC]: spec(voor) }, head: { [SPEC]: spec(na) } });
@@ -313,7 +313,7 @@ describe('AC-21: een nieuw merkteken (nog niet gebouwd) is rood (strikt kanaal)'
 
   test('gebouwd-zonder-nummer/AC-21: groen: het merkteken stond al op de merge-base (een app), ongewijzigd of met andere tekst', async () => {
     const basis = { [SPEC]: spec('gebouwd # #5', [ac(1), acMerk(2)]), [TEST]: testTekst('xn/AC-1') };
-    // Controle: een tweede merkteken is rood.
+    // Control: a second marker is red.
     const controle = await repo({ basis, head: { [SPEC]: spec('gebouwd # #5', [acMerk(1), acMerk(2)]) } });
     await rood(controle, `docs:${SPEC}:merkteken:AC-1`);
     const gelijk = await repo({ basis, head: { [TEST]: testTekst('xn/AC-1', 'extra/AC-9') } });
@@ -352,7 +352,7 @@ describe('AC-26: zonder merge-base met origin/main toetsen alleen de boomregels'
   };
 
   test('gebouwd-zonder-nummer/AC-26: AC-18, AC-19 en AC-21 geven geen overtreding, en check:roadmap houdt roadmap:basis', async () => {
-    // Controle: met een merge-base is dezelfde head rood op AC-19 en AC-21.
+    // Control: with a merge base the same head is red on AC-19 and AC-21.
     const metBasis = await repo({
       basis: { [SPEC]: spec('goedgekeurd', [ac(1)]), [TEST]: testTekst('xn/AC-1') },
       head: ROOD_HEAD,
@@ -364,14 +364,15 @@ describe('AC-26: zonder merge-base met origin/main toetsen alleen de boomregels'
     expect(sleutelsVan(roadmapVanRepo(r.dir))).toStrictEqual(['roadmap:basis']);
   });
 
-  // GEWIJZIGD (gate-basis/AC-5): zonder basis geen "let op"-melding meer; docs:normen:geen-basis is rood, lokaal en in CI.
+  // CHANGED (gate-basis/AC-5): without a base no "let op" message any more; docs:normen:geen-basis is red, locally
+  // and in CI.
   test('gebouwd-zonder-nummer/AC-26: docsMeldingen bevat geen "let op: geen merge-base"-melding meer', async () => {
     const r = await repo({ basis: ROOD_HEAD, zonderBasis: true });
     const regels = (await docsMeldingen(r.dir)).filter((regel) => regel.includes('geen merge-base'));
     expect(regels).toStrictEqual([]);
   });
 
-  // GEWIJZIGD (gate-basis/AC-5): rood lokaal én in CI, met `<wat>: geen basis: …` uit gate-basis (Hergebruik en UX).
+  // CHANGED (gate-basis/AC-5): red locally and in CI, with `<wat>: geen basis: …` from gate-basis (Reuse and UX).
   test.each(['false', 'true'])(
     'gebouwd-zonder-nummer/AC-26: docs:normen:geen-basis is rood met GITHUB_ACTIONS=%s en begint met <wat>: geen basis:',
     async (ci) => {
@@ -420,7 +421,7 @@ function gitUit(cwd: string, ...args: string[]): string {
   return r.stdout.trim();
 }
 
-/** Verwijdert het losse object achter `rev` (bijv. `HEAD:test/x.test.ts` of `HEAD:test`); de basiscommit blijft bestaan. */
+/** Removes the loose object behind `rev` (e.g. `HEAD:test/x.test.ts` or `HEAD:test`); the base commit stays. */
 function verwijderObject(dir: string, rev: string) {
   const id = gitUit(dir, 'rev-parse', rev);
   rmSync(path.join(dir, '.git', 'objects', id.slice(0, 2), id.slice(2)), { force: true });
@@ -429,18 +430,18 @@ function verwijderObject(dir: string, rev: string) {
 const isBasisSleutel = (sleutel: string) => isAcSleutel(sleutel) || isStatusSleutel(sleutel) || isMerkSleutel(sleutel);
 
 describe('AC-29: een merge-base met een onleesbare boom is rood, geen stil groen met een lege basis (strikt kanaal)', () => {
-  // Basis én head hebben een oude gebouwd-regel en een merkteken: een lege basis zou status-gebouwd en merkteken-overtredingen
-  // en (bij een testbestand zonder basis) AC-verlies geven.
+  // Base and head both have an old gebouwd line and a marker: an empty base would give status-gebouwd and marker
+  // violations and (for a test file without a base) AC loss.
   const BASIS = {
     [SPEC]: spec('gebouwd # #5', [ac(1), acMerk(2)]),
     [TEST]: testTekst('xn/AC-1'),
   };
 
-  // GEWIJZIGD (gate-basis/AC-3): met een schone werkmap op origin/main is de basis nu HEAD^1 (hier: geen ouder, niets te
-  // vergelijken); een getrackte wijziging houdt HEAD, met de onleesbare boom, als basis. AC-tekst klopt.
+  // CHANGED (gate-basis/AC-3): with a clean worktree on origin/main the base is now HEAD^1 (here: no parent, nothing to
+  // compare); a tracked change keeps HEAD, with the unreadable tree, as the base. AC text holds.
   async function onleesbaar(rev: string) {
     const r = await repo({ basis: BASIS, head: { 'docs/notitie.md': '# Notitie\n' } });
-    // Controle: voor het wegnemen van het object is de stand groen.
+    // Control: before the object is removed the state is green.
     await groen(r, isBasisSleutel);
     const sha = gitUit(r.dir, 'rev-parse', 'refs/remotes/origin/main');
     expect(gitUit(r.dir, 'merge-base', 'HEAD', 'refs/remotes/origin/main')).toBe(sha);
@@ -487,7 +488,7 @@ describe('AC-29: een merge-base met een onleesbare boom is rood, geen stil groen
     expect(await krimpSleutels(r)).not.toContain(ONLEESBAAR_SLEUTEL);
   });
 
-  // Aangenomen contract: boomOpBasis gooit niet, maar zet `onleesbaar: true` op de teruggegeven boom (anders false).
+  // Assumed contract: boomOpBasis does not throw, but sets `onleesbaar: true` on the returned tree (otherwise false).
   test('gebouwd-zonder-nummer/AC-29: boomOpBasis meldt een onleesbare boom met onleesbaar: true, een leesbare met false', async () => {
     const { boomOpBasis } = await import('../../scripts/kit/ac-dekking.mjs');
     const leesbaar = await repo({ basis: BASIS });

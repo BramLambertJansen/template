@@ -5,9 +5,9 @@ import { acItem, acTekstViolations, VRIJSTELLING } from '../../scripts/kit/ac-te
 import { isDutch, isEnglish, readParserKeywords } from '../../scripts/kit/language-detector.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
-// Leerpunt #940, check-docs regel 20: een nieuwe GEWIJZIGD-regel voor een AC in een testbestand, terwijl het lijstitem van
-// dat AC in de spec gelijk is aan dat op de basis (origin/main), is een overtreding. De bomen staan in het geheugen; de
-// koppeling aan de merge-base zit in `docsKrimp` (scripts/kit/check-docs.mjs) en is dezelfde als voor regel 6.
+// Lesson #940, check-docs rule 20: a new GEWIJZIGD line for an AC in a test file, while the list item of that AC in the
+// spec equals the one on the base (origin/main), is a violation. The trees are in memory; the link to the merge base is
+// in `docsKrimp` (scripts/kit/check-docs.mjs) and is the same as for rule 6.
 type Boom = { bestanden: string[]; lees: (pad: string) => string | null };
 
 const boom = (bestanden: Record<string, string>): Boom => ({
