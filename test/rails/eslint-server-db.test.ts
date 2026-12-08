@@ -2,7 +2,7 @@ import { ESLint } from 'eslint';
 import tseslint from 'typescript-eslint';
 import { expect, test } from 'vitest';
 
-// Spec create-server, AC-11 (R-LAAG-06): pingDatabase and closeDatabase may only be imported from
+// Spec create-server, AC-11 (R-LAYER-06): pingDatabase and closeDatabase may only be imported from
 // src/core/api/server.ts and src/core/api/db/**. The rule is no-restricted-imports (on the names, not on the path) in
 // eslint.config.js; dependency-cruiser works per module and cannot do that. Without type information, like the other
 // rail tests.
