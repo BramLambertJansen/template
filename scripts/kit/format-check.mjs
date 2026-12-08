@@ -2,9 +2,9 @@
 // every untracked, not ignored regular file it can read. A cloud sandbox lays overlays into the worktree root (`.bashrc`,
 // `.mcp.json`, `.claude/commands`, …) that git lists as untracked but that are mount points or denied to read; Prettier then
 // fails on "No files matching the pattern" and no push passes (lesson #1219). Such an untracked path is skipped and named on
-// stderr. A tracked path is
-// always checked, readable or not, so a tracked file the sandbox hides stays red (docs/operations/agent-doorloop.md).
-// Tested in test/scripts/format-check.test.ts.
+// stderr. A tracked path is always checked, readable or not, so a tracked file the sandbox hides stays red
+// (docs/operations/agent-doorloop.md).
+// Tested in test/scripts/format-check.test.ts (selection) and test/scripts/format-check-cli.test.ts (CLI).
 import { spawnSync } from 'node:child_process';
 import { accessSync, constants, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -43,7 +43,10 @@ export function chunks(files, size) {
 /** @param {string} cwd @param {readonly string[]} args */
 function lsFiles(cwd, args) {
   const result = spawnSync('git', ['ls-files', '-z', ...args], { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-  if (result.status !== 0) throw new Error(`format:check: git ls-files ${args.join(' ')} failed`);
+  if (result.status !== 0) {
+    const detail = [result.error?.message, result.stderr?.trim()].filter(Boolean).join('; ');
+    throw new Error(`format:check: git ls-files ${args.join(' ')} failed${detail === '' ? '' : `: ${detail}`}`);
+  }
   return result.stdout.split('\0').filter((file) => file !== '');
 }
 
@@ -85,5 +88,10 @@ function main(cwd) {
 }
 
 if (process.argv[1] !== undefined && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  process.exitCode = main(process.cwd());
+  try {
+    process.exitCode = main(process.cwd());
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+  }
 }
