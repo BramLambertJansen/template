@@ -463,7 +463,10 @@ describe('english-conversion-tools/AC-31: merge commits judged against git merge
     }
     git(dir, undefined, 'switch', '-q', '--detach', base);
     git(dir, undefined, 'switch', '-q', '-c', 'feature');
+    commit(dir, { write: { 'docs/feature.md': 'feature\n' } }, 'Invariance: none: feature change');
     git(dir, undefined, 'merge', '-q', '--no-edit', 'one', 'two');
+    const parents = spawnSync('git', ['rev-list', '--parents', '-n', '1', 'HEAD'], { cwd: dir, encoding: 'utf8' });
+    expect(parents.stdout.trim().split(/\s+/), 'the merge has three parents').toHaveLength(4);
     const run = runCli(dir, `${base}..${rev(dir)}`);
     expect(run.status, run.output).toBe(2);
     expect(run.output).toContain(`check:invariance: cannot read the merge ${rev(dir).slice(0, 7)}`);
