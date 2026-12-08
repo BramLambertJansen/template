@@ -3,11 +3,11 @@ import { runCall } from './client.ts';
 import { resolveConfig } from './config.ts';
 import type { OutboundClient, OutboundConfig, OutboundRequest, OutboundResult } from './types.ts';
 
-// Maakt een uitgaande client (spec uitgaande-client). Alleen binnen src/core/api (depcruise uitgaande-client-alleen-in-core):
-// de app maakt haar clients via het register, integrations.client (spec koppelingsregister), zodat naam en hosts één bron
-// hebben en de schakelaar altijd geldt.
+// Makes an outbound client (spec uitgaande-client). Only inside src/core/api (depcruise
+// uitgaande-client-alleen-in-core): the app makes its clients through the registry, integrations.client (spec
+// koppelingsregister), so that name and hosts have one source and the switch always applies.
 
-// Controleert de configuratie bij opstart (OutboundConfigError) en geeft de client terug.
+// Checks the configuration at startup (OutboundConfigError) and returns the client.
 export function createOutboundClient(config: OutboundConfig): OutboundClient {
   const target = resolveConfig(config);
   return {

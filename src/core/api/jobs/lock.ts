@@ -1,14 +1,14 @@
-// De advisory lock van een achtergrondtaak (ADR 0050 punt 1): twee-sleutelvorm (namespace, taaknummer). Die lockruimte botst
-// niet met de één-sleutelvorm van hashtext(…)-locks (zoals de laatste-admin-lock). Gelezen door withJob
-// (src/core/api/db/with-job.ts) en purgeExpired (src/core/api/auth/purge.ts); geen import van pg.
+// The advisory lock of a background job (ADR 0050 point 1): two-key form (namespace, job number). That lock space does
+// not collide with the one-key form of hashtext(…) locks (such as the last-admin lock). Read by withJob
+// (src/core/api/db/with-job.ts) and purgeExpired (src/core/api/auth/purge.ts); no import of pg.
 
-// Een vaste int4 ('jobs' als ASCII: 0x6a6f6273). Wijzigen laat een oude en een nieuwe versie tijdens een uitrol naast elkaar
-// dezelfde taak draaien: alleen met een ADR.
+// A fixed int4 ('jobs' as ASCII: 0x6a6f6273). Changing it lets an old and a new version run the same job side by side
+// during a rollout: only with an ADR.
 export const JOB_LOCK_NAMESPACE = 0x6a_6f_62_73;
 
-// Taaknummers: 1–99 voor core, vanaf 100 voor de app (spec achtergrondtaken, OV-C2).
+// Job numbers: 1–99 for core, from 100 for the app (spec achtergrondtaken, OV-C2).
 export const CORE_JOB_KEYS = { purgeAuth: 1, purge: 2, mail: 3 } as const;
 export const MAX_CORE_JOB_KEY = 99;
 export const MIN_APP_JOB_KEY = 100;
-// De tweede sleutel van pg_try_advisory_xact_lock(int4, int4).
+// The second key of pg_try_advisory_xact_lock(int4, int4).
 export const MAX_JOB_KEY = 2_147_483_647;

@@ -4,8 +4,8 @@ import { createOutboundClient } from './create.ts';
 import { OutboundUsageError, type OutboundRequest } from './index.ts';
 import { startFakePartner, type FakePartner } from './testing.ts';
 
-// Spec uitgaande-client AC-10: de URL wordt uit sjabloon en parameters gebouwd; een verkeerde aanroep gaat niet het net op
-// en de melding noemt nooit een parameterwaarde. Netwerk alleen tegen de lokale nep-partner (R-UIT-07).
+// Spec uitgaande-client AC-10: the URL is built from template and parameters; a wrong call does not go onto the network
+// and the message never names a parameter value. Network only against the local fake partner (R-EXC-07).
 
 const partners: FakePartner[] = [];
 afterEach(async () => {

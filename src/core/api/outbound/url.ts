@@ -1,8 +1,8 @@
 import { OutboundUsageError } from './errors.ts';
 import type { Target } from './config.ts';
 
-// URL-bouw (spec uitgaande-client, URL): tekenreeks origin + padprefix + sjabloon, dan `new URL`; nooit `new URL(path, base)`.
-// Meldingen noemen nooit een parameterwaarde of query.
+// URL building (spec uitgaande-client, URL): string origin + path prefix + template, then `new URL`; never
+// `new URL(path, base)`. Messages never name a parameter value or query.
 
 export interface UrlParts {
   readonly path: string;
@@ -17,7 +17,8 @@ const fail = (message: string): never => {
   throw new OutboundUsageError(`client.call: ${message}`);
 };
 
-// Ook gebruikt door de koppelingsclient bij stand uit, vóór de logregel (spec koppelingsregister, Volgorde stap 3).
+// Also used by the integration client when the state is off, before the log line
+// (spec koppelingsregister, Order step 3).
 export function checkTemplate(path: string): readonly string[] {
   if (!TEMPLATE.test(path)) fail('het sjabloon begint niet met / of bevat een teken buiten [A-Za-z0-9-._~/:]');
   const segments = path.split('/').slice(1);

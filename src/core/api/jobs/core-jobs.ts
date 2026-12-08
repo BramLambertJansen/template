@@ -4,16 +4,16 @@ import { mailJob, type SendCoreMail } from './mail-job.ts';
 import type { JobDefinition } from './runner.ts';
 
 export interface CoreJobDeps {
-  // purgeExpired van Better Auth (src/core/api/auth/purge.ts), als auth_service op de pool van Better Auth.
+  // purgeExpired of Better Auth (src/core/api/auth/purge.ts), as auth_service on the pool of Better Auth.
   readonly purgeExpired: (signal?: AbortSignal) => Promise<unknown>;
-  // purgeAppTables uit src/core/api/db (app.retention_targets en app.purge_expired via de withJob van de taak).
+  // purgeAppTables from src/core/api/db (app.retention_targets and app.purge_expired through the withJob of the job).
   readonly purgeAppTables: (withJob: WithJob, signal?: AbortSignal) => Promise<unknown>;
-  // sendCoreMail uit src/core/api/auth (core-mail.ts) met de auth van de server (spec mail-outbox, deel B).
+  // sendCoreMail from src/core/api/auth (core-mail.ts) with the auth of the server (spec mail-outbox, part B).
   readonly sendCoreMail: SendCoreMail;
 }
 
-// De taken van de template (spec achtergrondtaken, deel D; spec mail-outbox, deel B): opruimen van better_auth en van de
-// app-tabellen met een termijn, en de mail-outbox versturen.
+// The jobs of the template (spec achtergrondtaken, part D; spec mail-outbox, part B): purging better_auth and the app
+// tables with a retention period, and sending the mail outbox.
 export function coreJobs(deps: CoreJobDeps): JobDefinition[] {
   return [
     {

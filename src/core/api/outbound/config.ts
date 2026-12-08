@@ -12,15 +12,15 @@ import { OutboundConfigError } from './errors.ts';
 import { writeOutboundLine } from './log.ts';
 import type { OutboundConfig, OutboundLog } from './types.ts';
 
-// Opstartcontrole van createOutboundClient (spec uitgaande-client, Opstart). Elke fout is een OutboundConfigError.
+// Startup check of createOutboundClient (spec uitgaande-client, Startup). Every error is an OutboundConfigError.
 
 export interface Target {
   readonly name: string;
-  // Origin van baseUrl, bijv. `https://api.partner.nl`.
+  // Origin of baseUrl, e.g. `https://api.partner.nl`.
   readonly origin: string;
-  // Padprefix van baseUrl zonder slot-`/`; leeg zonder prefix.
+  // Path prefix of baseUrl without a trailing `/`; empty without a prefix.
   readonly prefix: string;
-  // De vaste headers van de app; per aanroep gekopieerd.
+  // The fixed headers of the app; copied per call.
   readonly headers: Headers;
   readonly timeoutMs: number;
   readonly budgetMs: number;
@@ -31,7 +31,7 @@ export interface Target {
 
 const NAME = /^[a-z][a-z0-9-]*$/;
 
-// Headers die de client zelf zet of die per verbinding gelden (RFC 9110 §7.6.1, plus Transfer-Encoding en Proxy-*).
+// Headers the client sets itself or that apply per connection (RFC 9110 §7.6.1, plus Transfer-Encoding and Proxy-*).
 const FORBIDDEN_HEADERS = new Set([
   'idempotency-key',
   'content-type',
@@ -50,7 +50,7 @@ const fail = (message: string): never => {
   throw new OutboundConfigError(`createOutboundClient: ${message}`);
 };
 
-// `new URL('https://' + h).hostname`; null als dat niet lukt.
+// `new URL('https://' + h).hostname`; null if that fails.
 function normalizeHost(host: string): string | null {
   try {
     return new URL(`https://${host}`).hostname;
@@ -59,10 +59,10 @@ function normalizeHost(host: string): string | null {
   }
 }
 
-// Exacte hostnamen: geen schema, poort, pad, userinfo of `*`; daarna genormaliseerd.
+// Exact host names: no scheme, port, path, userinfo or `*`; normalized afterwards.
 const NOT_A_HOSTNAME = /[*/@?#\\]|:\d*$/;
 
-// Ook gebruikt door registerIntegrations (spec koppelingsregister): de hosts staan in het register.
+// Also used by registerIntegrations (spec koppelingsregister): the hosts are in the registry.
 export function allowedHosts(hosts: readonly string[]): ReadonlySet<string> {
   if (hosts.length === 0) fail('hosts is leeg');
   return new Set(
@@ -116,7 +116,7 @@ function fixedHeaders(headers: Readonly<Record<string, string>>): Headers {
   }
 }
 
-// Een grens is een geheel getal van 1 t/m de harde grens; zonder waarde de standaard.
+// A limit is an integer from 1 up to and including the hard limit; without a value the default.
 function limit(value: number | undefined, fallback: number, max: number): number {
   const chosen = value ?? fallback;
   if (!Number.isInteger(chosen) || chosen < 1 || chosen > max) fail('een grens ligt buiten 1 t/m de harde grens');

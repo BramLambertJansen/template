@@ -10,10 +10,10 @@ import { guardWithUser, OutboundForbiddenError, OutboundUsageError, type Outboun
 import { startFakePartner, type FakePartner } from '../outbound/testing.ts';
 import { readSwitch, registerIntegrations, type IntegrationClient, type SwitchReading } from './index.ts';
 
-// Spec koppelingsregister, unitdeel van AC-2 en AC-5: de lezing (alleen onder de markering) en de volgorde van de controles
-// in IntegrationClient.call, tegen de lokale nep-partner (R-UIT-07). "Geen aanroep" = teller 0. De stand komt hier uit een
-// nagebootste readIntegrationSwitch (src/core/api/db/integration-switch.ts); de echte lezing in withUser bewijzen de
-// integratietests in test/integrations/.
+// Spec koppelingsregister, unit part of AC-2 and AC-5: the read (only under the marker) and the order of the checks
+// in IntegrationClient.call, against the local fake partner (R-EXC-07). "No call" = counter 0. The state comes
+// from a simulated readIntegrationSwitch (src/core/api/db/integration-switch.ts); the real read in withUser is proven
+// by the integration tests in test/integrations/.
 
 const db = vi.hoisted(() => {
   const reads: string[] = [];
@@ -29,11 +29,11 @@ vi.mock('../db/integration-switch.ts', () => ({
 const actor = { userId: UserId.parse('u-koppeling'), sessionStrength: 'password' } as const;
 const fakeTx = unsafeCast<Tx>({}, 'test: readIntegrationSwitch is nagebootst, de transactie wordt niet gebruikt');
 
-// Zoals withUser, zonder database: draait work met een nep-transactie.
+// Like withUser, without a database: runs work with a fake transaction.
 const fakeWithUser: WithUser = async (_actor, work) => work(fakeTx, { role: 'user' });
 const guarded = guardWithUser(fakeWithUser);
 
-// Een lezing zoals een route hem maakt: binnen withUser, dus onder de markering.
+// A read as a route makes it: inside withUser, so under the marker.
 const readingOf = async (name: string): Promise<SwitchReading> =>
   guarded(actor, async (tx) => readSwitch(tx, name), { requestId: 'r-lezing' });
 
@@ -93,7 +93,7 @@ afterEach(async () => {
   await partner.close();
 });
 
-// De fout van een afgewezen aanroep (null als hij slaagt).
+// The error of a rejected call (null if it succeeds).
 async function failure(promise: Promise<unknown>): Promise<unknown> {
   return promise.then(
     () => null,
@@ -143,7 +143,7 @@ describe('koppelingsregister/AC-2: stand uit geeft UPSTREAM_UNAVAILABLE zonder a
     });
   });
 
-  // Randgeval: ook bij stand uit controleert call eerst het sjabloon, zodat een geheim in de query nooit in de log komt.
+  // Edge case: even with the switch off, call checks the template first, so a query secret never ends up in the log.
   test('koppelingsregister/AC-2: stand uit met een ongeldig sjabloon (/items?token=geheim): dezelfde gebruiksfout als de gewone client, geen logregel', async () => {
     const reading = await readingOf('partner');
     expect(reading.enabled).toBe(false);

@@ -14,10 +14,10 @@ import type { JobRef, Tx } from '../db/types.ts';
 import { CORE_JOB_KEYS } from './lock.ts';
 import type { JobDefinition, JobDeps } from './runner.ts';
 
-// De worker van de mail-outbox (spec mail-outbox, deel B; ADR 0050 punt 4). Per ronde hooguit MAIL_CLAIM_BATCH keer:
-// (1) één rij claimen met app.claim_mail via de try-variant van withJob (een andere instantie claimt: ronde overslaan),
-// (2) versturen met sendCoreMail buiten elke transactie, (3) markeren met de wachtende variant ({ wait: true }) en de attempts
-// uit de claim (claim-identiteit, OV-12). Een verlopen lease of een mislukte markering: de rij gaat opnieuw (at-least-once).
+// The worker of the mail outbox (spec mail-outbox, part B; ADR 0050 point 4). Per round at most MAIL_CLAIM_BATCH times:
+// (1) claim one row with app.claim_mail through the try variant of withJob (another instance claims: skip the round),
+// (2) send with sendCoreMail outside any transaction, (3) mark with the waiting variant ({ wait: true }) and the
+// attempts from the claim (claim identity, OV-12). Expired lease or failed mark: the row goes again (at-least-once).
 
 export interface MailToSend {
   readonly kind: string;
@@ -25,12 +25,12 @@ export interface MailToSend {
 }
 export type SendCoreMail = (mail: MailToSend) => Promise<void>;
 
-// De vaste lijst van app.mail_outbox.last_error (OV-11); nooit tekst van de SMTP-server.
+// The fixed list of app.mail_outbox.last_error (OV-11); never text from the SMTP server.
 type MailErrorCode = 'SMTP_ERROR' | 'ALREADY_ACTIVE' | 'NOT_FOUND' | 'INTERNAL_ERROR';
 
 const MAIL_JOB: JobRef = { name: 'core.mail', key: CORE_JOB_KEYS.mail };
 
-// pg geeft bigint als tekst; attempts is de claim-identiteit voor het markeren.
+// pg returns bigint as text; attempts is the claim identity for the marking.
 const claimedRow = z.object({ id: z.string(), kind: z.string(), user_id: z.string(), attempts: z.number().int() });
 type ClaimedRow = z.infer<typeof claimedRow>;
 const markResult = z.object({ ok: z.boolean() });
@@ -43,7 +43,7 @@ async function claimOne(tx: Tx): Promise<ClaimedRow | null> {
   return row === undefined ? null : claimedRow.parse(row);
 }
 
-// Backoff na poging attempts: index min(attempts, 4) - 1, nooit undefined.
+// Backoff after attempt attempts: index min(attempts, 4) - 1, never undefined.
 export function mailBackoffSeconds(attempts: number): number {
   const index = Math.min(Math.max(attempts, 1), MAIL_BACKOFF_SECONDS.length) - 1;
   const seconds = MAIL_BACKOFF_SECONDS[index];
@@ -58,7 +58,7 @@ function errorCodeOf(error: unknown): MailErrorCode {
   return 'INTERNAL_ERROR';
 }
 
-// null: verstuurd; anders de foutcode. De fout zelf (adres, SMTP-tekst) gaat nergens heen.
+// null: sent; otherwise the error code. The error itself (address, SMTP text) goes nowhere.
 async function deliver(send: SendCoreMail, row: ClaimedRow): Promise<MailErrorCode | null> {
   try {
     await send({ kind: row.kind, userId: row.user_id });
@@ -77,7 +77,7 @@ async function mark(tx: Tx, row: ClaimedRow, code: MailErrorCode | null): Promis
   return markResult.parse(result.rows[0]).ok;
 }
 
-// Eén regel via de log van de runner: alleen taak, uitkomst en foutcode, nooit adres, link of fout.
+// One line through the log of the runner: only job, outcome and error code, never address, link or error.
 function outcomeLine(outcome: 'lease_lost' | 'mail_failed', code?: MailErrorCode): Readonly<Record<string, unknown>> {
   return {
     time: new Date().toISOString(),
@@ -87,7 +87,7 @@ function outcomeLine(outcome: 'lease_lost' | 'mail_failed', code?: MailErrorCode
   };
 }
 
-// Eén claim–verzend–markeer-stap; false als er niets (meer) te claimen viel of de claim is overgeslagen.
+// One claim–send–mark step; false if there was nothing (left) to claim or the claim was skipped.
 async function handleOne(deps: JobDeps, send: SendCoreMail): Promise<boolean> {
   const { withJob, log } = deps;
   const claimed = await withJob(MAIL_JOB, claimOne);

@@ -2,10 +2,10 @@ import { randomUUID } from 'node:crypto';
 import { describe, expect, test } from 'vitest';
 import type { FileStorage } from './port.ts';
 
-// Alleen voor testbestanden: de contracttestsuite van de poort (spec bestandsopslag, AC-1; ADR 0060 punt 2). Elke adapter
-// uit defineFileStorage draait hem (pnpm check:storage-adapters eist dat). De setup levert de adapter, een fetch die een
-// signed URL uitvoert (lokaal: devRoute; bij een provider de echte HTTP-aanroep) en een klok die de suite kan verzetten.
-// Een geweigerd verzoek is een niet-ok antwoord of een fetch die gooit (de lokale devRoute gooit een AppError).
+// Only for test files: the contract test suite of the port (spec bestandsopslag, AC-1; ADR 0060 point 2). Every adapter
+// from defineFileStorage runs it (pnpm check:storage-adapters demands that). The setup supplies the adapter, a fetch
+// that executes a signed URL (locally: devRoute; with a provider the real HTTP call) and a clock that the suite can
+// move. A refused request is a non-ok response or a fetch that throws (the local devRoute throws an AppError).
 
 export interface ContractSetup {
   readonly storage: FileStorage;
@@ -27,7 +27,7 @@ const NAME = 'rapport één.pdf';
 const content = (fill: number) => new Uint8Array(SIZE).fill(fill);
 const newKey = () => `files/${randomUUID()}`;
 
-// De uitkomst van een verzoek: het antwoord als het ok is, anders null (ook als fetch gooit).
+// The outcome of a request: the response if it is ok, otherwise null (also if fetch throws).
 async function attempt(setup: ContractSetup, request: Request): Promise<Response | null> {
   try {
     const response = await setup.fetch(request);
@@ -121,7 +121,7 @@ const CASES: readonly (readonly [string, (setup: ContractSetup) => Promise<void>
   ],
 ];
 
-// Dezelfde gevallen als losse functies (zoals shellContractCases), zodat een test kan bewijzen dat een kapotte adapter faalt.
+// The same cases as separate functions (like shellContractCases), so a test can prove that a broken adapter fails.
 export function fileStorageContractCases(setup: () => Promise<ContractSetup>): readonly ContractCase[] {
   return CASES.map(([name, body]) => ({
     name,

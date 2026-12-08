@@ -1,8 +1,8 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo, Socket } from 'node:net';
 
-// Alleen voor testbestanden (dependency-cruiser: testing-alleen-in-tests; R-EXC-07): een lokale nep-partner, een echte
-// HTTP-server op 127.0.0.1 met vastgelegde antwoorden. Eigen code en database blijven echt; alleen de partner is nagebootst.
+// Only for test files (dependency-cruiser: testing-alleen-in-tests; R-EXC-07): a local fake partner, a real HTTP server
+// on 127.0.0.1 with recorded responses. Own code and database stay real; only the partner is imitated.
 
 export interface FakeResponse {
   readonly status?: number;
@@ -10,27 +10,27 @@ export interface FakeResponse {
   readonly json?: unknown;
   readonly body?: string | Uint8Array;
   readonly delayMs?: number;
-  // Stuurt status en headers meteen, de body pas na deze vertraging (een body die blijft hangen).
+  // Sends status and headers right away, the body only after this delay (a body that hangs).
   readonly bodyDelayMs?: number;
-  // Verbreekt de verbinding zonder antwoord.
+  // Breaks the connection without a response.
   readonly destroy?: boolean;
 }
 
-// Sleutel `'METHODE /pad'` (pad zonder query); een reeks: de laatste herhaalt. Onbekende sleutel: 404 zonder body.
+// Key `'METHODE /pad'` (path without query); a sequence: the last one repeats. Unknown key: 404 without a body.
 export type FakeRoutes = Readonly<Record<string, FakeResponse | readonly FakeResponse[]>>;
 
 export interface FakeRequest {
   readonly method: string;
-  // Pad met query, zoals de partner hem ziet.
+  // Path with query, as the partner sees it.
   readonly path: string;
   readonly headers: Readonly<Record<string, string | string[] | undefined>>;
   readonly body: string;
-  // `performance.now()` bij aankomst (vóór het lezen van de body): voor tijdmetingen tussen pogingen.
+  // `performance.now()` on arrival (before reading the body): for timing between attempts.
   readonly at: number;
 }
 
 export interface FakePartner {
-  // Origin zonder slot-`/`, bijv. `http://127.0.0.1:41234`.
+  // Origin without a trailing `/`, e.g. `http://127.0.0.1:41234`.
   readonly url: string;
   readonly calls: (key: string) => number;
   readonly requests: readonly FakeRequest[];

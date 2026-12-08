@@ -1,15 +1,15 @@
 import { renderMail } from './layout.ts';
 import type { Mail } from './smtp.ts';
 
-// De vier mails van een e-mailwijziging (spec eigen-account, tabel "Alle zichtbare tekst"), in de layout van core.
+// The four mails of an email change (spec eigen-account, table "All visible text verbatim"), in the layout of core.
 interface Base {
   readonly appName: string;
   readonly name: string;
-  // Het adres waar de mail heen gaat.
+  // The address the mail goes to.
   readonly to: string;
 }
 
-// Stap 1: naar het oude adres.
+// Step 1: to the old address.
 export function confirmOldAddressMail(input: Base & { readonly newEmail: string; readonly url: string }): Mail {
   const { appName, name, to, newEmail, url } = input;
   return {
@@ -26,7 +26,7 @@ export function confirmOldAddressMail(input: Base & { readonly newEmail: string;
   };
 }
 
-// Stap 2: naar het nieuwe adres.
+// Step 2: to the new address.
 export function verifyNewAddressMail(input: Base & { readonly url: string }): Mail {
   const { appName, name, to, url } = input;
   return {
@@ -41,7 +41,7 @@ export function verifyNewAddressMail(input: Base & { readonly url: string }): Ma
   };
 }
 
-// Het gevraagde adres hoort al bij een ander account: neutrale mail naar het oude adres, zonder link (OV-9).
+// The requested address already belongs to another account: a neutral mail to the old address, without a link (OV-9).
 export function addressTakenMail(input: Base & { readonly newEmail: string }): Mail {
   const { appName, name, to, newEmail } = input;
   return {
@@ -57,7 +57,7 @@ export function addressTakenMail(input: Base & { readonly newEmail: string }): M
   };
 }
 
-// Na stap 2: naar het oude adres (OV-7).
+// After step 2: to the old address (OV-7).
 export function emailChangedMail(input: Base & { readonly newEmail: string }): Mail {
   const { appName, name, to, newEmail } = input;
   return {

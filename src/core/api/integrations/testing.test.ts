@@ -20,9 +20,9 @@ import {
   type ContractDef,
 } from './testing.ts';
 
-// Spec koppelingsvorm, AC-5 t/m AC-11: de contracttestfabriek met de fictieve koppeling `proefpartner` (poort, adapter en
-// schema alleen in dit bestand). "Aanroep" telt de nep-partner. Elke nep-partner die de fabriek start, komt via de spion
-// hieronder in `started`, zodat de test de teller van elk geval kan lezen (ook na `close`).
+// Spec koppelingsvorm, AC-5 to AC-11: the contract test factory with the fictitious integration `proefpartner` (port,
+// adapter and schema only in this file). "Call" counts the fake partner. Every fake partner the factory starts ends up
+// in `started` via the spy below, so the test can read the counter of each case (also after `close`).
 
 const spy = vi.hoisted(() => ({ started: new Array<FakePartner>() }));
 vi.mock('../outbound/testing.ts', async (importOriginal) => {
@@ -58,7 +58,7 @@ const TRAITS = {
   source: 'partner',
 } as const;
 
-// --- De proefpartner: poort, schema en adapter (vorm uit de spec, Vaste vorm). ---
+// --- The test partner: port, schema and adapter (shape from the spec, "The fixed shape"). ---
 
 interface ProefItem {
   readonly id: string;
@@ -66,13 +66,13 @@ interface ProefItem {
 }
 
 interface ProefpartnerPort {
-  // null bij een onbekend item (404 via expect, randgeval "Adapter gebruikt expect: [404]").
+  // null for an unknown item (404 via expect, edge case "Adapter uses expect: [404]").
   readonly item: (id: string) => Promise<ProefItem | null>;
 }
 
 const itemSchema = z.object({ id: z.string(), naam: z.string() });
 
-// Afwijkingen voor de foute adapters uit AC-6 en AC-11; zonder afwijking de juiste adapter.
+// Deviations for the faulty adapters from AC-6 and AC-11; without a deviation the correct adapter.
 interface Variant {
   readonly strict?: true;
   readonly swallow?: true;
@@ -81,7 +81,7 @@ interface Variant {
   readonly reading?: (real: SwitchReading) => SwitchReading;
 }
 
-// De requestId's die de adapter kreeg, per geval één (AC-5).
+// The requestId values the adapter received, one per case (AC-5).
 const seen = { requestIds: new Array<string>() };
 
 function proefAdapter(variant: Variant = {}): Adapter<ProefpartnerPort> {
@@ -125,7 +125,7 @@ interface ContractOptions {
   readonly live?: () => IntegrationClientConfig;
 }
 
-// Het register van de "app": de proefpartner met een fictieve host; de fabriek maakt in fake-modus zelf een register.
+// The registry of the "app": the test partner with a fictitious host; in fake mode the factory makes a registry itself.
 const appIntegrations = registerIntegrations([
   { name: 'proefpartner', hosts: ['api.proefpartner.test'], traits: TRAITS },
 ]);
@@ -144,7 +144,7 @@ function proefContract(options: ContractOptions = {}): ContractDef<ProefpartnerP
   };
 }
 
-// Eigen gevallen van de proefpartner (AC-5, AC-7, AC-9).
+// Own cases of the test partner (AC-5, AC-7, AC-9).
 const unknownItem: ContractCase<ProefpartnerPort> = {
   name: 'onbekend item geeft null',
   fake: { 'GET /items/i-9': { status: 404 } },
@@ -166,7 +166,7 @@ const namedItem: ContractCase<ProefpartnerPort> = {
 
 const OWN = [unknownItem, namedItem] as const;
 
-// De vorm die contractCases volgens de spec teruggeeft.
+// The shape that contractCases returns according to the spec.
 type Built = readonly { readonly name: string; readonly run: () => Promise<void> }[];
 
 function caseNamed(list: Built, name: string): Built[number] {
@@ -175,7 +175,7 @@ function caseNamed(list: Built, name: string): Built[number] {
   return found;
 }
 
-// De fout van een afgewezen aanroep (null als hij slaagt).
+// The error of a rejected call (null if it succeeds).
 async function failure(promise: Promise<unknown>): Promise<unknown> {
   return promise.then(
     () => null,
@@ -183,7 +183,7 @@ async function failure(promise: Promise<unknown>): Promise<unknown> {
   );
 }
 
-// Draait één geval en geeft de nep-partners die de fabriek daarvoor startte.
+// Runs one case and returns the fake partners the factory started for it.
 async function runCase(list: Built, name: string): Promise<{ error: unknown; partners: FakePartner[] }> {
   spy.started.length = 0;
   const error = await failure(caseNamed(list, name).run());
@@ -195,7 +195,7 @@ beforeEach(() => {
   seen.requestIds.length = 0;
 });
 
-// Testplan: één describeContract-aanroep voor de juiste proefpartner bewijst dat de suite zich registreert.
+// Test plan: one describeContract call for the correct test partner proves that the suite registers itself.
 describeContract(proefContract(), OWN);
 
 describe('koppelingsvorm/AC-5: de juiste proefpartner slaagt in fake-modus', () => {
@@ -356,7 +356,7 @@ describe('koppelingsvorm/AC-8: contractTarget kiest het doel', () => {
 });
 
 describe('koppelingsvorm/AC-9: live-modus', () => {
-  // De testomgeving van de partner is hier een tweede nep-partner op 127.0.0.1, in een register met die host.
+  // The partner's test environment is here a second fake partner on 127.0.0.1, in a registry with that host.
   const liveIntegrations = registerIntegrations([{ name: 'proefpartner', hosts: ['127.0.0.1'], traits: TRAITS }]);
 
   async function startSecond(): Promise<FakePartner> {
@@ -459,7 +459,7 @@ describe('koppelingsvorm/AC-10: opbouwfouten geven ContractError vóór elke aan
 });
 
 describe('koppelingsvorm/AC-11: de testlezing', () => {
-  // Een eigen geval dat port.item('i-1') aanroept en de uitkomst teruggeeft aan de test.
+  // An own case that calls port.item('i-1') and returns the outcome to the test.
   function probeCase(outcome: unknown[]): ContractCase<ProefpartnerPort> {
     return {
       name: 'lezing',

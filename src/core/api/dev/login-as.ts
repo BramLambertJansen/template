@@ -4,13 +4,15 @@ import type { Roles } from '../../shared/roles.ts';
 import { SEED_ADMIN_TOTP_SLEUTEL, SEED_DEMO_WACHTWOORD, type SeedAccount, type SeedAccounts } from './seed-accounts.ts';
 import { totpCode } from './totp.ts';
 
-// Dev-login (spec accountbeheer, spec rollenregister, ADR 0043): logt echt in via Better Auth als het seed-account van de rol,
-// voor elke beheerrol van het register met de TOTP-code uit het ene vaste lokale geheim. Alleen voor APP_ENV=local; composeServer (server/compose.ts) geeft hem elders niet aan buildApp.
+// Dev login (spec accountbeheer, spec rollenregister, ADR 0043): really signs in through Better Auth as the seed
+// account of the role, for every admin role of the registry with the TOTP code from the one fixed local secret. Only
+// for APP_ENV=local; composeServer (server/compose.ts) does not pass it to buildApp elsewhere.
 //
-// Via auth.api (server-side) en niet via de HTTP-handler: dezelfde hooks (session_strength 'mfa' na de TOTP-stap), maar
-// buiten de rate limit van de router. Anders telt elke wissel als inlogpoging en weigert Better Auth na drie wissels.
+// Through auth.api (server side) and not through the HTTP handler: the same hooks (session_strength 'mfa' after the
+// TOTP step), but outside the rate limit of the router. Otherwise every switch counts as a sign-in attempt and Better
+// Auth refuses after three switches.
 
-// De twee stappen; elke stap geeft de Set-Cookie-regels terug. Smal gehouden, zodat de unit-test hem kan nabootsen.
+// The two steps; each step returns the Set-Cookie lines. Kept narrow, so the unit test can imitate it.
 export interface DevAuthSteps {
   readonly signIn: (email: string, password: string, headers: Headers) => Promise<string[]>;
   readonly verifyTotp: (code: string, headers: Headers) => Promise<string[]>;
@@ -45,7 +47,7 @@ function cookiePairs(setCookie: readonly string[]): string {
   return setCookie.map((line) => line.split(';', 1)[0] ?? '').join('; ');
 }
 
-// De headers van de browser (user-agent en IP voor de sessie), zonder zijn cookies: de wissel begint altijd schoon.
+// The headers of the browser (user agent and IP for the session), without its cookies: the switch always starts clean.
 function headersWith(incoming: Headers, cookies: readonly string[]): Headers {
   const headers = new Headers(incoming);
   headers.delete('content-length');
@@ -55,7 +57,7 @@ function headersWith(incoming: Headers, cookies: readonly string[]): Headers {
   return headers;
 }
 
-// Het register en de seed-accounts van de app (R-LAYER-02: als argument; src/api/server.ts geeft ze mee aan runServer).
+// The app's registry and seed accounts (R-LAYER-02: as an argument; src/api/server.ts passes them to runServer).
 export interface DevLoginConfig<Name extends string> {
   readonly roles: Roles<Name>;
   readonly seedAccounts: SeedAccounts<Name>;

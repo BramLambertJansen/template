@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { escapeHtml, renderMail } from './layout.ts';
 
-// Mail-layout (roadmap 3f): tekst en HTML met dezelfde inhoud; invoer van gebruikers wordt ge-escaped.
+// Mail layout (roadmap 3f): text and HTML with the same content; user input is escaped.
 const content = {
   appName: 'Mijn App',
   greeting: 'Hallo Ada,',
@@ -65,8 +65,8 @@ test('een regeleinde in een naam wordt een spatie: geen extra regel (of nep-link
   expect(text.split('\n')[0]).toBe('Hallo Ada https://kwaad.test/uitnodiging?token=nep,');
 });
 
-// Een mini-parser in plaats van een DOM (de API-tsconfig kent geen DOM-types): elke tag bestaat alleen uit bekende
-// attributen met een waarde tussen dubbele quotes; wat overblijft, is een kapot attribuut (zoals een " in een stijl).
+// A mini parser instead of a DOM (the API tsconfig has no DOM types): every tag consists only of known
+// attributes with a value in double quotes; whatever remains is a broken attribute (such as a " in a style).
 const KNOWN_ATTRIBUTES = new Set([
   'style',
   'href',

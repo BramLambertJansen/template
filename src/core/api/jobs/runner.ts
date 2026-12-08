@@ -5,9 +5,9 @@ import { MAX_CORE_JOB_KEY, MAX_JOB_KEY, MIN_APP_JOB_KEY } from './lock.ts';
 
 export type JobLog = (line: Readonly<Record<string, unknown>>) => void;
 
-// Wat een taak per ronde krijgt: withJob voor elke batch, een signaal dat stop() afbreekt en de log van de runner (één regel
-// per uitkomst, zonder gegevens). Een taak met meer batches start na de abort geen nieuwe batch (drainBatches doet dat al); de
-// lopende batch maakt zijn transactie af.
+// What a job gets per round: withJob for each batch, a signal that stop() aborts and the log of the runner (one line
+// per outcome, without data). A job with several batches starts no new batch after the abort (drainBatches already does
+// that); the running batch finishes its transaction.
 export interface JobDeps {
   readonly withJob: WithJob;
   readonly signal: AbortSignal;
@@ -15,11 +15,11 @@ export interface JobDeps {
 }
 
 export interface JobDefinition {
-  // Voor de log (bijv. 'core.purge' of 'app.reminders'); geen gegevens.
+  // For the log (e.g. 'core.purge' or 'app.reminders'); no data.
   readonly name: string;
-  // Het taaknummer, de tweede sleutel van de advisory lock: 1–99 core, vanaf 100 de app.
+  // The job number, the second key of the advisory lock: 1–99 core, from 100 the app.
   readonly key: number;
-  // Tijd tussen het einde van een ronde en het begin van de volgende; standaard JOBS_INTERVAL_SECONDS.
+  // Time between the end of a round and the start of the next; default JOBS_INTERVAL_SECONDS.
   readonly intervalSeconds?: number;
   readonly run: (deps: JobDeps) => Promise<void>;
 }
@@ -32,11 +32,11 @@ export interface JobsConfig {
 }
 
 export interface JobsRunner {
-  // Geen nieuwe ronde of batch meer; resolve't als elke lopende ronde klaar is.
+  // No new round or batch any more; resolves when every running round is done.
   readonly stop: () => Promise<void>;
 }
 
-// Eén JSON-regel op stdout, net als de request-log (src/core/api/obs/request-log.ts).
+// One JSON line on stdout, just like the request log (src/core/api/obs/request-log.ts).
 const writeJobLine: JobLog = (line) => {
   writeBestEffort(console.log.bind(console), JSON.stringify(line));
 };
@@ -66,7 +66,7 @@ function checkKey(job: JobDefinition, { min, max, zone }: KeyRange): void {
   }
 }
 
-// Bij opstart (spec achtergrondtaken, OV-C2): elk nummer uniek, core 1–99, app vanaf 100 en binnen int4.
+// At startup (spec achtergrondtaken, OV-C2): every number unique, core 1–99, app from 100 and within int4.
 export function validateJobs(config: Pick<JobsConfig, 'core' | 'app'>): void {
   for (const job of config.core) checkKey(job, { min: 1, max: MAX_CORE_JOB_KEY, zone: 'core' });
   for (const job of config.app) checkKey(job, { min: MIN_APP_JOB_KEY, max: MAX_JOB_KEY, zone: 'app' });
@@ -83,9 +83,9 @@ export function validateJobs(config: Pick<JobsConfig, 'core' | 'app'>): void {
   }
 }
 
-// De foutklasse zonder melding (R-SEC-02): de naam van de klasse, en voor een databasefout de SQLSTATE. Nooit message, SQL of
-// adres. Drizzle verpakt de pg-fout (DrizzleQueryError met de driverfout in `cause`), dus de SQLSTATE wordt ook in een korte
-// cause-keten gezocht; dan geldt de klasse van de fout die de code draagt.
+// The error class without a message (R-SEC-02): the name of the class, and for a database error the SQLSTATE. Never
+// message, SQL or address. Drizzle wraps the pg error (DrizzleQueryError with the driver error in `cause`), so the
+// SQLSTATE is also searched for in a short cause chain; then the class of the error that carries the code applies.
 const SQLSTATE = /^[0-9A-Z]{5}$/;
 const MAX_CAUSE_DEPTH = 3;
 
@@ -104,7 +104,7 @@ export function errorClass(error: unknown): string {
   }
 }
 
-// Eén ronde van één taak; gooit nooit. Een fout wordt gelogd en stopt het proces niet (spec achtergrondtaken, AC-26).
+// One round of one job; never throws. An error is logged and does not stop the process (spec achtergrondtaken, AC-26).
 async function runRound(job: JobDefinition, deps: JobDeps): Promise<void> {
   const started = performance.now();
   try {
@@ -120,7 +120,7 @@ async function runRound(job: JobDefinition, deps: JobDeps): Promise<void> {
   }
 }
 
-// Wacht ms, of korter als het signaal afbreekt.
+// Waits ms, or shorter if the signal aborts.
 function pause(ms: number, signal: AbortSignal): Promise<void> {
   return new Promise((resolve) => {
     if (signal.aborted) {
@@ -137,8 +137,8 @@ function pause(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
-// Per taak een eigen lus: eerst direct een ronde, dan het interval ná het einde van die ronde. Zo draait een taak in dit proces
-// nooit twee keer tegelijk (AC-25); over instanties heen bewaakt de advisory lock dat.
+// Per job its own loop: first a round right away, then the interval after the end of that round. So a job in this
+// process never runs twice at the same time (AC-25); across instances the advisory lock guards that.
 async function loop(job: JobDefinition, deps: JobDeps): Promise<void> {
   const intervalMs = (job.intervalSeconds ?? JOBS_INTERVAL_SECONDS) * 1000;
   while (!deps.signal.aborted) {
@@ -147,7 +147,7 @@ async function loop(job: JobDefinition, deps: JobDeps): Promise<void> {
   }
 }
 
-// De runner in het API-proces (ADR 0050 punt 1). Maakt zelf geen verbinding: withJob komt van runServer.
+// The runner in the API process (ADR 0050 point 1). Makes no connection itself: withJob comes from runServer.
 export function startJobs(config: JobsConfig): JobsRunner {
   validateJobs(config);
   const controller = new AbortController();
@@ -161,8 +161,8 @@ export function startJobs(config: JobsConfig): JobsRunner {
   };
 }
 
-// Eén ronde van elke taak, parallel, en wachten tot alle klaar zijn: voor een adapter van een host die naar nul schaalt
-// (ADR 0050 punt 7; de template levert geen adapter).
+// One round of every job, in parallel, and wait until all are done: for an adapter of a host that scales to zero
+// (ADR 0050 point 7; the template supplies no adapter).
 export async function runJobsOnce(config: JobsConfig): Promise<void> {
   validateJobs(config);
   const deps = createJobDeps(config, new AbortController().signal);

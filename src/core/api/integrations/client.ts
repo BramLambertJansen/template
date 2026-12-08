@@ -9,10 +9,10 @@ import type { OutboundRequest, OutboundResult } from '../outbound/types.ts';
 import { assertReading } from './reading.ts';
 import type { IntegrationClient, IntegrationClientConfig, IntegrationDef, SwitchReading } from './types.ts';
 
-// De client van één koppeling (spec koppelingsregister, Volgorde in IntegrationClient.call), telkens zonder aanroep:
-// 1) onder de markering OutboundForbiddenError; 2) een lezing die niet geldt OutboundUsageError; 3) stand uit
-// eerst het padsjabloon zoals de gewone client (OutboundUsageError, geen logregel), daarna UPSTREAM_UNAVAILABLE met één
-// logregel DISABLED; zo komt een query of geheim in het pad nooit in het log. Dan de gewone uitgaande client.
+// The client of one integration (spec koppelingsregister, Order in IntegrationClient.call), each time without a call:
+// 1) under the marker OutboundForbiddenError; 2) a reading that is not valid OutboundUsageError; 3) state off
+// first the path template like the ordinary client (OutboundUsageError, no log line), then UPSTREAM_UNAVAILABLE with
+// one log line DISABLED; so a query or secret in the path never ends up in the log. Then the ordinary outbound client.
 export function createIntegrationClient(def: IntegrationDef, config: IntegrationClientConfig): IntegrationClient {
   const outbound = createOutboundClient({ ...config, name: def.name, hosts: def.hosts });
   const log = config.log ?? writeOutboundLine;
