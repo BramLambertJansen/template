@@ -2,8 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../shared/unsafe-cast.ts';
 import { authErrorCode } from './auth.ts';
 
-// Stap resetPassword (spec accountbeheer-uitbreiding, "Also affects": zelfde aanroep als setPassword, andere foutcode). De stap
-// bestaat nog niet in het type `Step`; de test leest hem als dat type, zodat hij compileert en op de assertie faalt.
+// Step resetPassword (spec accountbeheer-uitbreiding, "Also affects": same call as setPassword, different error code).
+// The step does not exist in the type `Step` yet; the test reads it as that type, so it compiles and fails on the
+// assertion.
 type Step = Parameters<typeof authErrorCode>[0];
 const resetPassword = unsafeCast<Step>('resetPassword', 'stap bestaat pas na de bouw van accounts/AC-16');
 

@@ -32,7 +32,7 @@ async function advance(ms: number) {
   await act(() => vi.advanceTimersByTimeAsync(ms));
 }
 
-// De ouder beheert de lijststaat; callbacks bewaren de overige waarden uit hun render.
+// The parent owns the list state; callbacks keep the other values from their render.
 function ControlledList() {
   const [search, setSearch] = useState({ query: '', sort: 'nieuwste' });
   return (

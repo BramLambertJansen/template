@@ -1,6 +1,6 @@
 import { encode } from 'uqr';
 
-// QR-code als SVG (uqr): geen canvas en geen inline style, dus binnen de CSP. Altijd donker op licht (--qr-*).
+// QR code as SVG (uqr): no canvas and no inline style, so within the CSP. Always dark on light (--qr-*).
 export function QrCode({ value, label }: { readonly value: string; readonly label: string }) {
   const { data, size } = encode(value, { ecc: 'M', border: 2 });
   const path = data

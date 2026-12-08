@@ -1,4 +1,4 @@
-// Vaste teksten van de core-componenten (AsyncView, RouteError, NotFound, Form, Wizard).
+// Fixed texts of the core components (AsyncView, RouteError, NotFound, Form, Wizard).
 export const uiTexts = {
   loading: 'Laden…',
   retry: 'Opnieuw proberen',
@@ -7,23 +7,23 @@ export const uiTexts = {
   forbiddenTitle: 'Geen toegang',
   empty: 'Er is nog niets om te tonen.',
   mainMenu: 'Hoofdmenu',
-  // Spec schillen: de horizontale navigatie in TopbarShell en het menu met de items die er niet in passen.
+  // Spec schillen: the horizontal navigation in TopbarShell and the menu with the items that do not fit in it.
   mainNavigation: 'Hoofdnavigatie',
   more: 'Meer',
   openMenu: 'Menu openen',
-  // WCAG 2.5.3 (label in naam): de zichtbare initialen staan in de toegankelijke naam van de profielknop.
+  // WCAG 2.5.3 (label in name): the visible initials are part of the accessible name of the profile button.
   profileMenuLabel: (initials: string) => `Profielmenu ${initials}`,
   close: 'Sluiten',
-  // Lege DataTable en Gallery zonder eigen emptyContent; ListToolbar: alle filters en de zoekterm leegmaken.
+  // Empty DataTable and Gallery without their own emptyContent; ListToolbar: clear all filters and the search term.
   noResults: 'Geen resultaten.',
   clearFilters: 'Filters wissen',
-  // AsyncView: het laden van de volgende pagina van een oneindige lijst faalde; de geladen rijen blijven staan.
+  // AsyncView: loading the next page of an infinite list failed; the loaded rows stay in place.
   loadMoreFailed: 'Meer laden is niet gelukt.',
   busy: 'Bezig…',
   cancel: 'Annuleren',
   darkTheme: 'Donker thema',
   skipToContent: 'Naar de inhoud',
-  // Spec release-versie: de voet van de schil.
+  // Spec release-versie: the footer of the shell.
   buildInfo: (version: string, build: string | undefined) =>
     build === undefined ? `Versie ${version}` : `Versie ${version} · build ${build}`,
   visibilityToggle: 'Wachtwoord tonen',
@@ -37,17 +37,17 @@ export const uiTexts = {
   wizardSubmit: 'Versturen',
   wizardStepHeading: (step: number, total: number, title: string) =>
     `Stap ${String(step)} van ${String(total)}: ${title}`,
-  // Spec csv-export: knop en meldingen van ExportCsvButton.
+  // Spec csv-export: button and notices of ExportCsvButton.
   exportCsv: 'CSV exporteren',
   exportCsvDone: 'CSV-bestand aangemaakt.',
   exportCsvFailed: 'Exporteren is niet gelukt. Probeer het opnieuw.',
-  // Spec foutreferentie: de requestId bij een onverwachte serverfout, voor support.
+  // Spec foutreferentie: the requestId with an unexpected server error, for support.
   errorReference: 'Referentie:',
   copyErrorReference: 'Referentie kopiëren',
   errorReferenceCopied: 'Referentie gekopieerd.',
   offline: 'Je bent offline. Wijzigingen worden niet opgeslagen tot de verbinding terug is.',
   backOnline: 'Weer online.',
-  // Spec app-thema: de sectie met componenttokens op /design-system.
+  // Spec app-thema: the section with component tokens on /design-system.
   componentTokens: 'Componenttokens',
   componentTokensIntro:
     'Vorm en kleur per component; een app overschrijft ze in src/web/styles/theme.css op :root, [data-app-theme].',
@@ -56,7 +56,7 @@ export const uiTexts = {
   componentColumn: 'Component',
   defaultColumn: 'Standaard',
   valueColumn: 'Waarde',
-  // Spec app-thema (deel C): de themakiezer op /design-system.
+  // Spec app-thema (part C): the theme picker on /design-system.
   appTheme: 'Thema',
   defaultAppTheme: 'Standaard',
 } as const;

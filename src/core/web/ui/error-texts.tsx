@@ -1,7 +1,7 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import { coreErrorTexts } from '../copy/errors.ts';
 
-// De app geeft haar teksten per foutcode (src/web/copy/errors.ts) één keer door in main.tsx; core-componenten lezen ze hier.
+// The app passes its texts per error code (src/web/copy/errors.ts) once in main.tsx; core components read them here.
 const ErrorTexts = createContext<Readonly<Record<string, string>>>(coreErrorTexts);
 
 export function ErrorTextsProvider({
@@ -14,7 +14,7 @@ export function ErrorTextsProvider({
   return <ErrorTexts.Provider value={texts}>{children}</ErrorTexts.Provider>;
 }
 
-// Onbekende code (of geen ApiError): de algemene tekst, nooit de code of een stacktrace.
+// Unknown code (or no ApiError): the generic text, never the code or a stack trace.
 export function useErrorText(): (error: unknown) => string {
   const texts = useContext(ErrorTexts);
   return (error) => {

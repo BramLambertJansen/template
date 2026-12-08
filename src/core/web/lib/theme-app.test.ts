@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-// In het unit-project (bestandsnaam uit de spec, .ts) maar met een DOM: <html> en localStorage.
+// In the unit project (file name from the spec, .ts) but with a DOM: <html> and localStorage.
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { applyStoredTheme, currentTheme, defineThemes, setAppTheme, setTheme, themeOptions } from './theme.ts';
 
-// Spec app-thema, deel C: het app-thema op <html> (data-app-theme), bewaard onder `app-thema`, los van licht/donker
-// (`thema`). Een register uit de test, niet dat van de app (core importeert nooit app-code, R-LAAG-02).
+// Spec app-thema, part C: the app theme on <html> (data-app-theme), stored under `app-thema`, separate from light/dark
+// (`thema`). A registry from the test, not the app's (core never imports app code, R-LAAG-02).
 const themes = defineThemes({ a: { label: 'A' }, 'b-twee': { label: 'B' } });
 const html = document.documentElement;
 
@@ -21,7 +21,7 @@ describe('setAppTheme en applyStoredTheme', () => {
     expect(html.getAttribute('data-app-theme')).toBe('a');
     expect(localStorage.getItem('app-thema')).toBe('a');
 
-    // Herladen: het attribuut is weg tot applyStoredTheme het terugzet.
+    // Reload: the attribute is gone until applyStoredTheme puts it back.
     delete html.dataset['appTheme'];
     applyStoredTheme(themes);
     expect(html.getAttribute('data-app-theme')).toBe('a');
@@ -40,7 +40,7 @@ describe('setAppTheme en applyStoredTheme', () => {
     expect(html.hasAttribute('data-app-theme')).toBe(false);
     expect(localStorage.getItem('app-thema')).toBeNull();
 
-    // Ook een geërfde sleutel van een object telt niet als thema.
+    // An inherited key of an object does not count as a theme either.
     setAppTheme('constructor', themes);
     expect(html.hasAttribute('data-app-theme')).toBe(false);
   });

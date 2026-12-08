@@ -1,4 +1,4 @@
-/* Laag 1: primitief palet (OKLCH, framework §7). Nooit direct gebruiken: alleen via de semantische laag. */
+/* Layer 1: primitive palette (OKLCH, framework §7). Never use directly: only via the semantic layer. */
 :root {
   --p-white: oklch(1 0 0);
   --p-black: oklch(0 0 0);

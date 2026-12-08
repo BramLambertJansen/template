@@ -2,8 +2,8 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { OfflineNotice } from './offline-notice.tsx';
 
-// Een wisseling van navigator.onLine tussen de eerste render en het koppelen van de listeners valt vóór addEventListener;
-// de melding leest navigator.onLine daarom na het koppelen opnieuw (review offline-en-print).
+// A change of navigator.onLine between the first render and attaching the listeners falls before addEventListener;
+// the notice therefore reads navigator.onLine again after attaching (review offline-en-print).
 const OFFLINE = 'Je bent offline. Wijzigingen worden niet opgeslagen tot de verbinding terug is.';
 const BACK_ONLINE = 'Weer online.';
 

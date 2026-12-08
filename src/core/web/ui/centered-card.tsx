@@ -10,9 +10,10 @@ interface CenteredCardProps {
   readonly preview?: boolean;
 }
 
-// Voor schermen zonder app-layout: inloggen, verificatiecode, uitnodiging (spec accountbeheer). Markeert dat er een scherm
-// is getoond, zodat de schil na inloggen de focus naar de h1 zet (spec schillen); als preview of binnen een schil niet.
-// Binnen een schil (bijv. /email-bevestigen) een div zonder schermvullende achtergrond: het frame rendert de enige main.
+// For screens without the app layout: sign-in, verification code, invitation (spec accountbeheer). Marks that a screen
+// has been shown, so the shell moves the focus to the h1 after sign-in (spec schillen); not as a preview or inside a
+// shell. Inside a shell (e.g. /email-bevestigen) a div without a full-screen background: the frame renders the only
+// main.
 export function CenteredCard({ title, description, children, preview = false }: CenteredCardProps) {
   useMarkScreenShown(!preview);
   const inside = useInsideFrame();
@@ -29,7 +30,7 @@ export function CenteredCard({ title, description, children, preview = false }: 
     >
       <Card className="w-full max-w-sm">
         <CardHeader>
-          {/* De enige h1 van het scherm. */}
+          {/* The only h1 of the screen. */}
           <PageTitle title={title} preview={preview} className="text-2xl leading-none font-semibold" />
           {description === undefined ? null : <CardDescription>{description}</CardDescription>}
         </CardHeader>

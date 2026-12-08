@@ -1,6 +1,6 @@
-/* Tokens en Tailwind (framework §7). In @theme gaan kleur, radius, schaduw, lettertype, tekstmaat en gewicht van
-   Tailwind eruit, net als de easing: alleen de tokens hieronder bestaan (bg-red-500, text-xs, font-bold en ease-in
-   bestaan niet). Kale getallen als z-50 en duration-200 weert test/ui/semantische-tokens-3b.test.ts (AC-15). Dark mode via [data-theme=dark]. */
+/* Tokens and Tailwind (framework §7). In @theme Tailwind's colour, radius, shadow, font, text size and weight are
+   removed, as is the easing: only the tokens below exist (bg-red-500, text-xs, font-bold and ease-in
+   do not exist). test/ui/semantische-tokens-3b.test.ts (AC-15) blocks bare numbers such as z-50 and duration-200. Dark mode via [data-theme=dark]. */
 @import 'tailwindcss';
 @import './primitives.css';
 @import './components.css';
@@ -87,8 +87,8 @@
   --z-index-modal: var(--layer-modal);
   --z-index-toast: var(--layer-toast);
 
-  /* Componenttokens (components.css, spec app-thema) waar Tailwind een namespace heeft; randdikte, hoofdletterstand,
-     de schaduw van Button en de kleurparen staan als @utility onderaan. */
+  /* Component tokens (components.css, spec app-thema) where Tailwind has a namespace; border width, text case,
+     the shadow of Button and the colour pairs are @utility rules at the bottom. */
   --radius-button: var(--button-radius);
   --radius-control: var(--control-radius);
   --radius-card: var(--card-radius);
@@ -110,8 +110,8 @@
   --spacing-shell-topbar: var(--shell-topbar-height);
   --spacing-shell-content: var(--shell-content-padding);
   --spacing-shell-nav: var(--shell-nav-gap);
-  /* Niet --container-shell-content: max-w-* kiest bij een gelijke naam eerst --spacing-*, dan zou main de breedte van de
-     marge krijgen. */
+  /* Not --container-shell-content: with an equal name max-w-* picks --spacing-* first, so main would get the width of the
+     padding. */
   --container-shell-main: var(--shell-content-max);
 
   --transition-duration-fast: var(--motion-fast);
@@ -134,7 +134,7 @@
     color: var(--foreground);
   }
 
-  /* Een open dialoog vergrendelt het scrollen zonder inline <style> (CSP style-src 'self', framework §6). */
+  /* An open dialog locks scrolling without an inline <style> (CSP style-src 'self', framework §6). */
   body:has(dialog[open]) {
     overflow: hidden;
   }
@@ -143,9 +143,9 @@
     background-color: oklch(0 0 0 / 0.5);
   }
 
-  /* Overgangen 0s: geen overgang start meer. 0.01ms zou er op élk element een aanzetten (transition-property is standaard
-     `all`), zodat elke stijlwissel tot het volgende frame de oude waarde toont (leerpunt PR #1054). Animaties houden 0.01ms:
-     Radix Presence wacht op animationend voordat het een menu weghaalt. */
+  /* Transitions 0s: no transition starts any more. 0.01ms would start one on every element (transition-property defaults
+     to `all`), so every style change shows the old value until the next frame (lesson PR #1054). Animations keep 0.01ms:
+     Radix Presence waits for animationend before it removes a menu. */
   @media (prefers-reduced-motion: reduce) {
     *,
     ::before,
@@ -157,11 +157,11 @@
   }
 }
 
-/* Componenttokens zonder Tailwind-namespace (spec app-thema, eigenaar 2026-11-24): randdikte, hoofdletterstand, de
-   schaduw van Button en de kleurparen van een component (een --color-* in @theme zou ze als semantisch token tellen).
-   `border-card` is al de kaartkleur, daarom `border-card-width`. shadow-button zet box-shadow direct (niet
-   via --tw-shadow): zo kan geen enkele waarde van --button-shadow, ook `none`, de focusring ongeldig maken; bij focus
-   vervangt de ring de schaduw. */
+/* Component tokens without a Tailwind namespace (spec app-thema, owner 2026-11-24): border width, text case, the
+   shadow of Button and the colour pairs of a component (a --color-* in @theme would count them as a semantic token).
+   `border-card` is already the card colour, hence `border-card-width`. shadow-button sets box-shadow directly (not
+   via --tw-shadow): that way no value of --button-shadow, `none` included, can invalidate the focus ring; on focus
+   the ring replaces the shadow. */
 @utility border-button {
   border-width: var(--button-border-width);
 }
@@ -210,8 +210,8 @@
   border-width: var(--notice-border-width);
 }
 
-/* Schiltokens zonder Tailwind-namespace (spec schillen): de kolombreedte van de sidebar, de randen van balk en sidebar en
-   de bredere inhoudsmarge vanaf md (anderhalf keer --shell-content-padding, gelijk aan de marge van vóór de tokens). */
+/* Shell tokens without a Tailwind namespace (spec schillen): the column width of the sidebar, the borders of bar and sidebar and
+   the wider content padding from md (one and a half times --shell-content-padding, equal to the padding before the tokens). */
 @utility grid-cols-shell-sidebar {
   grid-template-columns: var(--shell-sidebar-width) 1fr;
 }
@@ -232,9 +232,9 @@
   padding-inline: calc(var(--shell-content-padding) * 1.5);
 }
 
-/* Maten en overgangen van de kit zelf zonder token (spec app-thema, deel B: geen arbitrary values in de kit, rail
-   klassen-kit). Dezelfde waarden als de arbitrary klassen ervoor. De overgangen volgen de vorm van Tailwind's
-   transition-*: eigenschap plus de standaardduur en -curve, die duration-* en ease-* overschrijven. */
+/* Sizes and transitions of the kit itself without a token (spec app-thema, part B: no arbitrary values in the kit, rail
+   klassen-kit). The same values as the arbitrary classes before them. The transitions follow the shape of Tailwind's
+   transition-*: property plus the default duration and curve, which duration-* and ease-* override. */
 @utility w-dialog-modal {
   width: calc(100% - 2rem);
 }
@@ -255,7 +255,7 @@
   transition-duration: var(--tw-duration, var(--motion-fast));
 }
 
-/* De QR-code is altijd donker op licht (--qr-*, components.css). */
+/* The QR code is always dark on light (--qr-*, components.css). */
 @utility fill-qr-light {
   fill: var(--qr-light);
 }

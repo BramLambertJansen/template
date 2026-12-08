@@ -4,8 +4,8 @@ import { MAX_PAGE_SIZE } from './limits.ts';
 import { defineListSearch } from './list-search.ts';
 import { unsafeCast } from './unsafe-cast.ts';
 
-// Spec suite-volgt-contract, ontwerp 1 (#656): defineListSearch krijgt een optionele `pageSize`. Met pageSize krijgt het API-schema
-// het veld `limit` (1 t/m pageSize, standaard pageSize); zonder blijft het schema zoals het was (geen `limit`).
+// Spec suite-volgt-contract, design 1 (#656): defineListSearch gets an optional `pageSize`. With pageSize the API
+// schema gets the field `limit` (1 to pageSize, default pageSize); without it the schema stays as it was (no `limit`).
 const PAGE_SIZE = 10;
 const basis = {
   sorts: ['nieuwste', 'oudste'],
@@ -16,7 +16,8 @@ const basis = {
 const metPageSize = defineListSearch({ ...basis, pageSize: PAGE_SIZE });
 const zonderPageSize = defineListSearch(basis);
 
-// `ListSearch.pageSize` bestaat nog niet in het type: lezen via de sleutels, zodat dit bestand compileert en op een assertie faalt.
+// `ListSearch.pageSize` does not exist in the type yet: read it via the keys, so this file compiles and fails on an
+// assertion.
 const pageSizeVan = (zoek: object): unknown => Object.entries(zoek).find(([naam]) => naam === 'pageSize')?.[1];
 
 describe('suitecontract/AC-1: limit in het API-schema', () => {

@@ -18,8 +18,8 @@ import { useErrorText } from './error-texts.tsx';
 import { Field } from './field.tsx';
 import { FormErrorSummary, type FormErrorSummaryOptions } from './form-error-summary.tsx';
 
-// Formulieren (framework §5): zodResolver op het gedeelde schema, valideren bij verlaten en daarna bij typen
-// (mode onTouched), verzendknop uit tijdens het versturen, serverfouten per veld via setError. useForm alleen hier.
+// Forms (framework §5): zodResolver on the shared schema, validate on blur and then while typing
+// (mode onTouched), submit button off while submitting, server errors per field via setError. useForm only here.
 
 export function useZodForm<Input extends FieldValues, Output extends FieldValues>(
   schema: z.ZodType<Output, Input>,
@@ -38,9 +38,9 @@ interface FormProps<Input extends FieldValues, Output> {
   readonly form: UseFormReturn<Input, unknown, Output>;
   readonly onSubmit: (values: Output) => Promise<unknown>;
   readonly submitLabel: string;
-  // Foutcode van de server → veld (bijv. ALREADY_EXISTS → 'email'); een andere code komt boven het formulier.
+  // Error code from the server → field (e.g. ALREADY_EXISTS → 'email'); any other code goes above the form.
   readonly fieldForCode?: Readonly<Partial<Record<string, FieldPath<Input>>>>;
-  // Naast de verzendknop, bijv. "Annuleren" in een dialoog.
+  // Next to the submit button, e.g. "Annuleren" in a dialog.
   readonly secondaryAction?: ReactNode;
   readonly errorSummary?: FormErrorSummaryOptions<Input>;
   readonly children: ReactNode;
@@ -49,11 +49,11 @@ interface FormProps<Input extends FieldValues, Output> {
 export function Form<Input extends FieldValues, Output>(props: FormProps<Input, Output>) {
   const { form, onSubmit, submitLabel, fieldForCode, secondaryAction, errorSummary, children } = props;
   const errorText = useErrorText();
-  // De fout zelf blijft bewaard voor de referentie (spec foutreferentie); de tekst komt altijd uit useErrorText.
+  // The error itself is kept for the reference (spec foutreferentie); the text always comes from useErrorText.
   const [formError, setFormError] = useState<{ readonly text: string; readonly error: unknown } | null>(null);
   const alert = useRef<HTMLParagraphElement>(null);
 
-  // Na een fout gaat de focus naar de melding (spec accountbeheer, toegankelijkheid).
+  // After an error the focus moves to the notice (spec accountbeheer, accessibility).
   useEffect(() => {
     if (formError !== null) alert.current?.focus();
   }, [formError]);
@@ -91,8 +91,8 @@ export function Form<Input extends FieldValues, Output>(props: FormProps<Input, 
           type="submit"
           disabled={form.formState.isSubmitting}
           onPointerDown={(event) => {
-            // Blurvalidatie kan fouttekst invoegen tussen pointerdown en click, waardoor de knop onder de pointer wegschuift.
-            // Houd het veld gefocust tot de click echt verzendt; het foutenoverzicht verzorgt daarna de foutfocus.
+            // Blur validation can insert error text between pointerdown and click and move the button off the pointer.
+            // Keep the field focused until the click actually submits; the error summary then handles the error focus.
             if (errorSummary !== undefined && event.button === 0) event.preventDefault();
           }}
         >
@@ -122,7 +122,8 @@ interface FormFieldProps<Input extends FieldValues, Output> {
   readonly children: (field: FieldProps) => ReactNode;
 }
 
-// Label boven het veld, hulptekst en fout eronder (Field), gekoppeld via aria-describedby. Het kind is meestal <Input {...field} />.
+// Label above the field, help text and error below it (Field), linked via aria-describedby. The child is usually
+// <Input {...field} />.
 export function FormField<Input extends FieldValues, Output>(props: FormFieldProps<Input, Output>) {
   const { form, name, label, description, children } = props;
   const { field, fieldState } = useController({ control: form.control, name });

@@ -8,19 +8,20 @@ import { PageTitle } from './page-title.tsx';
 import { useErrorText } from './error-texts.tsx';
 import { useInsideFrame } from './shell-frame.tsx';
 
-// Binnen een schil (een kindroute van _app) rendert het frame al de enige main; als preview staat er een omringende pagina.
+// Inside a shell (a child route of _app) the frame already renders the only main; as a preview a surrounding page
+// exists.
 function useContainer(preview: boolean): 'div' | 'main' {
   const inside = useInsideFrame();
   return preview || inside ? 'div' : 'main';
 }
 
-// ErrorBoundary van elke route (framework §5, via defaultErrorComponent van de router). Toont alleen een tekst bij de
-// foutcode, nooit de fout zelf. Geen rechten: de vaste tekst uit de spec, zonder "opnieuw proberen".
+// ErrorBoundary of every route (framework §5, via defaultErrorComponent of the router). Shows only a text for the
+// error code, never the error itself. No permission: the fixed text from the spec, without "opnieuw proberen".
 export function RouteError({ error, reset, preview = false }: ErrorComponentProps & { readonly preview?: boolean }) {
   const errorText = useErrorText();
   const router = useRouter();
   const forbidden = error instanceof ForbiddenError;
-  // Zonder h1 (vaste spectekst), maar wel een eigen paginatitel: anders blijft die van het vorige scherm staan.
+  // Without an h1 (fixed spec text), but with its own page title: otherwise the one of the previous screen stays.
   useDocumentTitle(forbidden && !preview ? uiTexts.forbiddenTitle : null);
   const Container = useContainer(preview);
   if (forbidden) {
@@ -39,7 +40,7 @@ export function RouteError({ error, reset, preview = false }: ErrorComponentProp
         {errorText(error)}
       </p>
       <ErrorReference error={error} />
-      {/* invalidate laadt de loaders opnieuw en wist de fout; reset() alleen zou de oude fout weer tonen. */}
+      {/* invalidate reloads the loaders and clears the error; reset() alone would show the old error again. */}
       <Button
         variant="outline"
         onClick={() => {

@@ -4,8 +4,8 @@ import { Topbar } from './topbar.tsx';
 
 afterEach(cleanup);
 
-// Spec accountbeheer (topbar): de toegankelijke naam van de profielknop bevat de zichtbare initialen (WCAG 2.5.3, label in
-// naam; axe-regel label-content-name-mismatch), zodat spraakbesturing de knop vindt met wat er staat.
+// Spec accountbeheer (topbar): the accessible name of the profile button contains the visible initials (WCAG 2.5.3,
+// label in name; axe rule label-content-name-mismatch), so voice control finds the button by what it shows.
 test.each([
   ['Ada Admin', 'AA'],
   ['Grace', 'G'],

@@ -29,7 +29,7 @@ describe('Button', () => {
   });
 
   test('een app leidt een variant af uit basis en variantkaart, zonder core te wijzigen (ADR 0040)', () => {
-    // Zoals in src/web/ui: de basis (44 px, focusring) blijft, de variantkaart krijgt er een bij.
+    // As in src/web/ui: the base (44 px, focus ring) stays, the variant map gets one more.
     const appButton = cva(buttonBase, {
       variants: { ...buttonVariantMap, variant: { ...buttonVariantMap.variant, link: 'text-primary underline' } },
       defaultVariants: { variant: 'primary', size: 'md' },

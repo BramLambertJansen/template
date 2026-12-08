@@ -1,20 +1,20 @@
 import type { Roles } from './roles.ts';
 
-// Rechten (framework §6, ADR 0040): één functie voor API en frontend; de API blijft de echte controle, RLS de tweede laag.
-// De app levert het rollenregister (src/shared/roles.ts) en de tabel (src/shared/permissions.ts). Core voegt 'app.use' toe
-// (elke rol uit het register) en leidt de MFA-eis af uit het register: elke permissie die een beheerrol heeft, eist voor die
-// rol een MFA-sessie. De app kan dat niet uitzetten; de RLS-helper app.is_mfa_admin() hanteert dezelfde regel. Een rol buiten
-// het register (alleen in de database) is FORBIDDEN op elke permissie.
+// Permissions (framework §6, ADR 0040): one function for API and frontend; the API stays the real check, RLS the second
+// layer. The app supplies the role registry (src/shared/roles.ts) and the table (src/shared/permissions.ts). Core adds
+// 'app.use' (every role in the registry) and derives the MFA requirement from the registry: every permission an admin role
+// has requires an MFA session for that role. The app cannot turn that off; the RLS helper app.is_mfa_admin() applies the
+// same rule. A role outside the registry (only in the database) is FORBIDDEN on every permission.
 export type SessionStrength = 'password' | 'mfa';
 
 export interface CanActor {
-  // De rol zoals de database hem geeft; het register beslist of hij bestaat.
+  // The role as the database returns it; the registry decides whether it exists.
   readonly role: string;
   readonly sessionStrength: SessionStrength;
 }
 
 export interface PermissionRule {
-  // Namen uit het register; een naam daarbuiten weigert definePermissions bij het laden.
+  // Names from the registry; definePermissions refuses a name outside it on load.
   readonly roles: readonly string[];
 }
 
@@ -26,7 +26,7 @@ type CorePermission = typeof CORE_PERMISSION;
 
 export interface Permissions<Permission extends string> {
   readonly names: readonly Permission[];
-  // Het register waarmee de tabel gemaakt is; de routekit en de app lezen het hier.
+  // The registry the table was built with; the route kit and the app read it here.
   readonly roles: Roles;
   readonly check: (actor: CanActor | null, permission: Permission) => Decision;
   readonly can: (actor: CanActor | null, permission: Permission) => boolean;

@@ -3,9 +3,9 @@ import { type CanActor, definePermissions, type SessionStrength } from './can.ts
 import { defineRoles } from './roles.ts';
 import { unsafeCast } from './unsafe-cast.ts';
 
-// Spec rollenregister (ST-16): can() met een eigen register, zonder core te wijzigen. Testregister van de spec: planner (geen
-// beheer), eigenaar (beheer) en toezicht (beheer). Testtabel: eigenaar heeft accounts:read en accounts:manage, toezicht
-// me:read, planner me:read. Beheerrol: elke toegestane permissie eist een MFA-sessie (framework §6, ADR 0040).
+// Spec rollenregister (ST-16): can() with its own registry, without changing core. Test registry of the spec: planner
+// (no admin), eigenaar (admin) and toezicht (admin). Test table: eigenaar has accounts:read and accounts:manage,
+// toezicht me:read, planner me:read. Admin role: every allowed permission requires an MFA session (framework §6, ADR 0040).
 const roles = defineRoles({ planner: { beheer: false }, eigenaar: { beheer: true }, toezicht: { beheer: true } });
 const permissions = definePermissions(roles, {
   'me:read': { roles: ['planner', 'toezicht'] },
@@ -21,7 +21,7 @@ const FORBIDDEN = { ok: false, code: 'FORBIDDEN' } as const;
 const MFA_REQUIRED = { ok: false, code: 'MFA_REQUIRED' } as const;
 const OK = { ok: true } as const;
 
-// Per permissie de toegestane rollen, letterlijk; 'app.use' hoort bij elke rol in het register (core, ADR 0040).
+// Per permission the allowed roles, literally; 'app.use' belongs to every role in the registry (core, ADR 0040).
 const allowed: Record<string, readonly string[]> = {
   'app.use': ['user', 'admin', 'planner', 'eigenaar', 'toezicht'],
   'me:read': ['planner', 'toezicht'],
@@ -74,7 +74,7 @@ describe('definePermissions(roles, tabel)', () => {
     expect(permissions.check(password, 'accounts:read')).toStrictEqual(MFA_REQUIRED);
     expect(permissions.check(password, 'accounts:manage')).toStrictEqual(MFA_REQUIRED);
     expect(permissions.check(password, 'app.use')).toStrictEqual(MFA_REQUIRED);
-    // Niet toegestaan blijft FORBIDDEN, ook voor een beheerrol zonder MFA (de rol gaat voor de sessiesterkte).
+    // Not allowed stays FORBIDDEN, also for an admin role without MFA (the role comes before the session strength).
     expect(permissions.check(password, 'me:read')).toStrictEqual(FORBIDDEN);
   });
 
@@ -105,7 +105,7 @@ describe('definePermissions(roles, tabel)', () => {
   });
 });
 
-// De vlag `beheer` staat in het register, niet in de tabel: wijzigt hij, dan wijzigt de MFA-eis met hem mee.
+// The flag `beheer` lives in the registry, not in the table: when it changes, the MFA requirement changes with it.
 describe('de beheervlag bepaalt de MFA-eis', () => {
   const table = { 'notes:read': { roles: ['eigenaar'] } } as const;
   const withBeheer = definePermissions(defineRoles({ eigenaar: { beheer: true } }), table);
@@ -120,7 +120,7 @@ describe('de beheervlag bepaalt de MFA-eis', () => {
   test('rollenregister/AC-16: verliest een rol beheer, dan houdt een mfa-sessie alleen de permissies van de rol', () => {
     expect(withBeheer.check(actor('eigenaar', 'mfa'), 'notes:read')).toStrictEqual(OK);
     expect(withoutBeheer.check(actor('eigenaar', 'mfa'), 'notes:read')).toStrictEqual(OK);
-    // Een mfa-sessie geeft geen extra permissies: niet in de tabel blijft FORBIDDEN, met of zonder beheer.
+    // An mfa session grants no extra permissions: not in the table stays FORBIDDEN, with or without admin.
     expect(
       definePermissions(defineRoles({ eigenaar: { beheer: false } }), { 'x:y': { roles: [] } }).check(
         actor('eigenaar', 'mfa'),

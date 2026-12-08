@@ -1,8 +1,8 @@
 import { extendTailwindMerge } from 'tailwind-merge';
 
-// De klassen van de componenttokens (spec app-thema, styles/index.css) in hun groep, zodat een latere klasse een eerdere
-// van dezelfde eigenschap vervangt: `rounded-tabs` na `rounded-button`, `px-0` na `px-button-x`. Zonder deze lijst
-// ziet tailwind-merge `border-button` als randkleur en zou hij `border-input` ernaast weggooien.
+// The classes of the component tokens (spec app-thema, styles/index.css) in their group, so a later class replaces an
+// earlier one of the same property: `rounded-tabs` after `rounded-button`, `px-0` after `px-button-x`. Without this
+// list tailwind-merge sees `border-button` as a border colour and would drop `border-input` next to it.
 const twMerge = extendTailwindMerge({
   extend: {
     classGroups: {
@@ -21,7 +21,7 @@ const twMerge = extendTailwindMerge({
   },
 });
 
-// Klassen samenvoegen; bij een conflict wint de laatste (een className van de app boven de basis van het recept).
+// Merge classes; on a conflict the last one wins (a className from the app over the base of the recipe).
 export function cn(...classes: readonly (string | false | null | undefined)[]): string {
   return twMerge(classes.filter((value) => typeof value === 'string' && value !== '').join(' '));
 }

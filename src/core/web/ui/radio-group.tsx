@@ -20,7 +20,7 @@ export interface RadioGroupProps {
   readonly error?: string | undefined;
 }
 
-// Native radios leveren exclusieve selectie en pijltjestoetsen. De ref wijst naar het eerste bruikbare groepsanker.
+// Native radios provide exclusive selection and arrow keys. The ref points to the first usable group anchor.
 export function RadioGroup(props: RadioGroupProps) {
   const { id, name, label, value, options, onValueChange, onBlur, ref, disabled, description, error } = props;
   const generatedId = useId();

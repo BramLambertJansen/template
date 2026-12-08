@@ -109,7 +109,7 @@ export function Gallery({ label, items, preview, unavailableText, emptyContent }
           onOpenChange={(open) => {
             if (!open) {
               setSelected(null);
-              // Dialog meldt ook de native close: pas dan is de gallery niet meer inert.
+              // Dialog also reports the native close: only then is the gallery no longer inert.
               const target = opener.current?.isConnected === true ? opener.current : root.current;
               target?.focus();
             }

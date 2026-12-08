@@ -1,10 +1,11 @@
 import { cva } from 'class-variance-authority';
 import type { ReactNode, Ref } from 'react';
 
-// Melding op de pagina: status (bijv. "Uitnodiging verstuurd naar …"), succes, waarschuwing of fout. role volgt de
-// soort: alleen een fout onderbreekt de schermlezer (alert); de rest is een beleefde status. OfflineNotice deelt het recept.
-// `focusRef`: de melding is dan programmatisch focusbaar (tabIndex -1, niet in de tabvolgorde), zodat een scherm de focus na
-// een actie waarvan het doel verdwijnt op de melding kan zetten (spec privacy, deel C: de statusregel na verwijderen).
+// Notice on the page: status (e.g. "Uitnodiging verstuurd naar …"), success, warning or error. role follows the kind:
+// only an error interrupts the screen reader (alert); the rest is a polite status. OfflineNotice shares the recipe.
+// `focusRef`: the notice is then programmatically focusable (tabIndex -1, not in the focus order), so a screen can move
+// the focus to the notice after an action whose target disappears (spec privacy, part C: the status line after
+// deleting).
 export const noticeVariants = cva('rounded-notice border-notice px-3 py-2 text-sm', {
   variants: {
     tone: {

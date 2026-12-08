@@ -3,15 +3,15 @@ import type { ComponentProps, MouseEvent } from 'react';
 import { cn } from './cn.ts';
 import { followInternalLink } from './internal-link.ts';
 
-// Recept (spec text-link/AC-3): onderstreept (niet alleen kleur), de focusring van de kit, 44 px aanraakdoel en geen
-// uitrekken in een flex-kolom. De linkkleur --primary staat in de contrasttests (AC-4).
+// Recipe (spec text-link/AC-3): underlined (not colour alone), the focus ring of the kit, a 44 px touch target and no
+// stretching in a flex column. The link colour --primary is in the contrast tests (AC-4).
 export const textLinkClasses =
   'inline-flex min-h-control items-center self-start rounded-sm text-sm font-medium text-primary underline ' +
   'underline-offset-4 hover:decoration-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ' +
   'focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 
-// Een zelfstandige link naar een pagina binnen de app (spec text-link). Met href: core kent de getypte routes van de app
-// niet. Voor de navigatie: NavLink; voor een hoofdactie: Button asChild.
+// A standalone link to a page within the app (spec text-link). With href: core does not know the typed routes of the
+// app. For navigation: NavLink; for a primary action: Button asChild.
 export function TextLink({ href, className, onClick, ...props }: ComponentProps<'a'> & { readonly href: string }) {
   const router = useRouter();
   const follow = (event: MouseEvent<HTMLAnchorElement>) => {

@@ -63,7 +63,7 @@ test('csv-export/AC-6: één Blob met CSV-type en toCsv-inhoud, één ankerklik,
   expect(blobs).toHaveLength(1);
   const blob = blobs[0];
   expect(blob?.type).toBe('text/csv;charset=utf-8');
-  // Bytes vergelijken: Blob.text() laat de BOM weg.
+  // Compare bytes: Blob.text() drops the BOM.
   const bytes = new Uint8Array((await blob?.arrayBuffer()) ?? new ArrayBuffer(0));
   expect([...bytes]).toStrictEqual([...new TextEncoder().encode(toCsv(rows, columns))]);
   expect(clicks).toHaveLength(1);
@@ -171,7 +171,7 @@ test('csv-export/AC-10: disabled is native disabled en levert geen Blob of downl
   expect(clicks).toHaveLength(0);
 });
 
-// Enter en Spatie activeren een native knop met een klik; jsdom simuleert die activering niet, de e2e doet het echt.
+// Enter and Space activate a native button with a click; jsdom does not simulate that activation, the e2e does.
 test('csv-export/AC-10: een native knop van type button, één Tab-stop, en de focus blijft na de export', () => {
   render(<ExportCsvButton rows={rows} columns={columns} filename="rapport" />);
   const target = button();
