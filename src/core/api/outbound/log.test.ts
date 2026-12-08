@@ -5,7 +5,7 @@ import type { OutboundConfig, OutboundLogEntry } from './index.ts';
 import { startFakePartner, type FakePartner, type FakeRoutes } from './testing.ts';
 
 // Spec uitgaande-client AC-14: one log line per attempt with exactly the spec's fields, never headers, body, query or
-// secrets; a throwing log writer does not stop the call. Network only against the local fake partner (R-UIT-07).
+// secrets; a throwing log writer does not stop the call. Network only against the local fake partner (R-EXC-07).
 
 const partners: FakePartner[] = [];
 afterEach(async () => {

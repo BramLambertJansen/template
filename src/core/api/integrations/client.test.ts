@@ -11,7 +11,7 @@ import { startFakePartner, type FakePartner } from '../outbound/testing.ts';
 import { readSwitch, registerIntegrations, type IntegrationClient, type SwitchReading } from './index.ts';
 
 // Spec koppelingsregister, unit part of AC-2 and AC-5: the read (only under the marker) and the order of the checks
-// in IntegrationClient.call, against the local fake partner (R-UIT-07). "No call" = counter 0. The state comes
+// in IntegrationClient.call, against the local fake partner (R-EXC-07). "No call" = counter 0. The state comes
 // from a simulated readIntegrationSwitch (src/core/api/db/integration-switch.ts); the real read in withUser is proven
 // by the integration tests in test/integrations/.
 

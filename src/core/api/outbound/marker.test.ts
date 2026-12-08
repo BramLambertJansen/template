@@ -9,7 +9,7 @@ import { guardWithUser, OutboundForbiddenError, type OutboundClient } from './in
 import { startFakePartner, type FakePartner } from './testing.ts';
 
 // Spec uitgaande-client, the marker without a database (AC-15 in miniature): a fake withUser with the same signature,
-// real createRouteEffects and a real client against the local fake partner (R-UIT-07). "No call": counter 0.
+// real createRouteEffects and a real client against the local fake partner (R-EXC-07). "No call": counter 0.
 
 const actor = { userId: UserId.parse('u-marker'), sessionStrength: 'password' } as const;
 const ping = { requestId: 'r-marker', method: 'GET', path: '/ping', schema: z.object({ id: z.string() }) } as const;

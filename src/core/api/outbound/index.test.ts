@@ -7,7 +7,7 @@ import { OutboundUsageError, type OutboundConfig } from './index.ts';
 import { startFakePartner, type FakePartner, type FakeRoutes } from './testing.ts';
 
 // Spec uitgaande-client, unit part: the ACs without real waiting, the spies on `cancel` of the body, the Retry-After
-// parser and the jitter (small values). Network only against the local fake partner (R-UIT-07); fetch is real.
+// parser and the jitter (small values). Network only against the local fake partner (R-EXC-07); fetch is real.
 
 const partners: FakePartner[] = [];
 afterEach(async () => {
