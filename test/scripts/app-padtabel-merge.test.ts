@@ -7,10 +7,10 @@ import { APP_PAYMENTS, laadLoadConfig, laadSamengevoegd } from '../rails/app-pad
 import { object } from '../rails/padtabel-kit';
 import { ONDERHOUD_REGEL, draai, gatesTekst, git, kopieerKit, nieuweMap, schrijf } from './app-padtabel-fixture';
 
-// app-padtabel/AC-12: een app begint met de uitvoer van `app:init` (`goedkeurders` gewijzigd, `onderhoud` weg, dezelfde
-// bewerkingen als scripts/kit/app-init.mjs) en heeft een eigen `.claude/gates.app.json`. De template voegt een rij toe aan
-// `.claude/gates.json` en de app doet `git merge template/main`: geen conflict in gates.json, beide rijen gelden.
-// CODEOWNERS kan conflicteren; het herstel is opnieuw genereren (docs/nieuwe-app.md).
+// app-padtabel/AC-12: an app starts with the output of `app:init` (`goedkeurders` changed, `onderhoud` gone, the same
+// edits as scripts/kit/app-init.mjs) and has its own `.claude/gates.app.json`. The template adds a row to
+// `.claude/gates.json` and the app runs `git merge template/main`: no conflict in gates.json, both rows apply.
+// CODEOWNERS can conflict; the repair is generating it again (docs/nieuwe-app.md).
 const dirs: string[] = [];
 const APP_EIGENAAR = 'appowner';
 const TEMPLATE_RIJ = '"deploy/**": { "schrijven": "gate" }';
@@ -22,7 +22,7 @@ afterEach(() => {
 const lees = (dir: string, rel: string) => readFileSync(path.join(dir, rel), 'utf8');
 const json = (tekst: string): Record<string, unknown> => object(JSON.parse(tekst));
 
-/** De bewerkingen van `app:init` op gates.json: de onderhoudsregel weg en de handle van de eigenaar op één plek. */
+/** The edits of `app:init` on gates.json: the onderhoud line gone and the owner's handle in one place. */
 function naAppInit(tekst: string): string {
   expect(tekst).toContain(ONDERHOUD_REGEL);
   return tekst
@@ -30,7 +30,7 @@ function naAppInit(tekst: string): string {
     .replace(/"goedkeurders"\s*:\s*\[[^\]]*\]/, `"goedkeurders": ["${APP_EIGENAAR}"]`);
 }
 
-/** CODEOWNERS voor een gates-tekst, met de rijen uit een app-tekst erbij (onafhankelijk van `samengevoegd`). */
+/** CODEOWNERS for a gates text, with the rows from an app text added (independent of `samengevoegd`). */
 function codeowners(gates: string, app: string | null, eigenaar: string): string {
   const ruw = json(gates);
   const rijen = app === null ? {} : object(json(app)['paden']);
@@ -43,7 +43,7 @@ interface Samenvoeging {
   ongemerged: string[];
 }
 
-/** Template (commit 1 en 2) en app (init, app-rij), daarna `git merge template/main` in de app. */
+/** Template (commit 1 and 2) and app (init, app row), then `git merge template/main` in the app. */
 function bouw(): Samenvoeging {
   const template = nieuweMap('app-padtabel-template-', dirs);
   const base = gatesTekst();
@@ -82,7 +82,7 @@ describe('app-padtabel/AC-12 een template-update in een app met een app-bestand'
 
     expect(ongemerged.filter((bestand) => bestand !== '.github/CODEOWNERS')).toEqual([]);
     expect(gates.split('\n').filter((regel) => /^(?:<<<<<<<|>>>>>>>)/.test(regel))).toEqual([]);
-    // De template-rij is binnengekomen en de wijzigingen van app:init zijn gebleven.
+    // The template row has come in and the changes of app:init have stayed.
     expect(gates).toContain(TEMPLATE_RIJ);
     expect(gates).toContain(`"goedkeurders": ["${APP_EIGENAAR}"]`);
     expect(gates).not.toContain('"onderhoud"');
@@ -98,7 +98,7 @@ describe('app-padtabel/AC-12 een template-update in een app met een app-bestand'
 
     expect(padNiveau('deploy/x.ts', samen)).toMatchObject({ schrijven: 'gate' });
     expect(padNiveau('payments/x.ts', samen)).toMatchObject({ schrijven: 'voorReview', besluit: 'besluit-pr' });
-    // Een template-update zonder de app-rij lost payments niet: zonder samenvoegen is payments/x.ts vrij.
+    // A template update without the app row does not solve payments: without merging, payments/x.ts is free.
     expect(padNiveau('payments/x.ts', json(lees(app, '.claude/gates.json'))).schrijven).toBe('vrij');
   });
 

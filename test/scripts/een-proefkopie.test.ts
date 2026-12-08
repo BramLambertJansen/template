@@ -16,9 +16,9 @@ import {
   type Werkmap,
 } from './proef-fixture';
 
-// check:new-resource als één proefkopie (docs/specs/een-proefkopie.md, ADR 0073). De echte generator duurt minuten; hier
-// is `genereer` een stap uit de fixture die vastlegt wat hij ziet en, per modus, een rood bestand schrijft of faalt.
-// Contract van scripts/kit/draai-proef.mjs voor deze tests:
+// check:new-resource as one trial copy (docs/specs/een-proefkopie.md, ADR 0073). The real generator takes minutes; here
+// `genereer` is a step from the fixture that records what it sees and, per mode, writes a red file or fails.
+// Contract of scripts/kit/draai-proef.mjs for these tests:
 //   draaiProef(bron, scripts, { bewaar?, genereer, naam?, onderwerp? }): Promise<number>
 const PREFIX = 'new-resource-';
 const NAAM = 'check:new-resource';
@@ -37,7 +37,7 @@ const PROBES: Record<string, string> = {
     "if (gates.onderhoud === undefined) { console.error('onderhoud ontbreekt'); process.exit(1); }",
     '',
   ].join('\n'),
-  // Rood zodra de generator zijn bestand heeft geschreven.
+  // Red as soon as the generator has written its file.
   'gegenereerd.mjs': "import { existsSync } from 'node:fs';\nif (existsSync('gegenereerd.txt')) process.exit(1);\n",
 };
 const SCRIPTS: Record<string, string> = {
@@ -47,7 +47,7 @@ const SCRIPTS: Record<string, string> = {
   'zonder-generator': 'node probe/gegenereerd.mjs',
 };
 
-/** De driver roept draaiProef aan met een generatorstap; MODUS kiest: ok, schrijf (rood bestand) of faal. */
+/** The driver calls draaiProef with a generator step; MODUS chooses: ok, schrijf (red file) or faal. */
 function schrijfDriver(werkmap: Werkmap): string {
   const driver = path.join(werkmap.base, 'driver.mjs');
   writeFileSync(
@@ -225,8 +225,9 @@ describe('een-proefkopie/AC-8: de waarborgen van stap 1 en 9, met de nieuwe naam
   });
 });
 
-// De contexts van de required_status_checks die scripts/github-ruleset.sh naar GitHub stuurt; `gh` is een stub die de payload
-// van `--input -` bewaart (zelfde vorm als test/scripts/github-ruleset-templateregime.test.ts), er gaat niets naar GitHub.
+// The contexts of the required_status_checks that scripts/github-ruleset.sh sends to GitHub; `gh` is a stub that
+// keeps the payload of `--input -` (same shape as test/scripts/github-ruleset-templateregime.test.ts), nothing goes
+// to GitHub.
 function rulesetChecks(): string[] {
   const dir = mkdtempSync(path.join(tmpdir(), 'proefkopie-ruleset-'));
   dirs.push(dir);
@@ -251,7 +252,7 @@ function rulesetChecks(): string[] {
   return Array.isArray(lijst) ? lijst.map((check) => String(Reflect.get(check, 'context'))) : [];
 }
 
-// GEWIJZIGD (bouw-PR 2): AC-9 eiste dat job en script nog bestonden; AC-10 haalt ze weg.
+// CHANGED (build PR 2): AC-9 required that job and script still existed; AC-10 removes them.
 describe('een-proefkopie/AC-9: check:app-init is geen verplichte check meer', () => {
   test('requiredChecks en de ruleset noemen check:new-resource en niet check:app-init', () => {
     const decisions: unknown = JSON.parse(readFileSync(path.join(ROOT, '.claude/decisions.json'), 'utf8'));
@@ -261,8 +262,9 @@ describe('een-proefkopie/AC-9: check:app-init is geen verplichte check meer', ()
         : [];
     expect(required).toContain('check:new-resource');
     expect(required).not.toContain('check:app-init');
-    // GEWIJZIGD (templateregime, ADR 0089 punt 3): scripts/github-ruleset.sh heeft geen letterlijke lijst `checks=(…)` meer
-    // maar leest `requiredChecks`; de payload van de ruleset (gh als stub) noemt dus check:new-resource en niet check:app-init.
+    // CHANGED (templateregime, ADR 0089 point 3): scripts/github-ruleset.sh no longer has a literal list `checks=(…)`
+    // but reads `requiredChecks`; the payload of the ruleset (gh as a stub) therefore names check:new-resource and not
+    // check:app-init.
     const lijst = rulesetChecks();
     expect(lijst).toContain('check:new-resource');
     expect(lijst).not.toContain('check:app-init');
@@ -272,7 +274,7 @@ describe('een-proefkopie/AC-9: check:app-init is geen verplichte check meer', ()
 describe('een-proefkopie/AC-10: de job en het script check:app-init bestaan niet meer (bouw-PR 2)', () => {
   const ci = readFileSync(path.join(ROOT, '.github/workflows/ci.yml'), 'utf8');
 
-  /** De regels van een job (twee spaties ingesprongen sleutel) tot de volgende job. */
+  /** The lines of a job (key indented by two spaces) up to the next job. */
   function jobBlok(naam: string): string {
     const regels = ci.split('\n');
     const naamIndex = regels.findIndex((regel) => regel === `    name: ${naam}`);
@@ -288,7 +290,7 @@ describe('een-proefkopie/AC-10: de job en het script check:app-init bestaan niet
   test('ci.yml heeft geen job check:app-init; check:new-resource draait altijd en voert pnpm check:new-resource uit', () => {
     expect(jobBlok('check:app-init')).toBe('');
     expect(ci).not.toContain('pnpm check:app-init');
-    // GEWIJZIGD (ADR 0076, ci-in-delen/AC-6): de run-stap staat in de matrixjob; `check:new-resource` is de samenvatting.
+    // CHANGED (ADR 0076, ci-in-delen/AC-6): the run step is in the matrix job; `check:new-resource` is the summary.
     const job = jobBlok('check:new-resource (${{ matrix.deel }})');
     expect(job).toContain('- run: pnpm check:new-resource --deel "$DEEL"');
     const zonderCommentaar = job

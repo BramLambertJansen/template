@@ -3,11 +3,12 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
 
-// guard.yml heeft alleen nog de job `check-core` (ADR 0040). Hij draait met pull_request_target en behandelt de PR als
-// git-data: geen checkout van de PR, `persist-credentials: false`, geen install.
-// GEWIJZIGD (templateregime AC-7, ADR 0089 punt 5): de job `document-status` is weg; daarna ook `diff-guard` en `agent-merge`.
-// Hun rijen, de vergelijking "gelijk aan diff-guard" en de describe over de job agent-merge zijn vervangen door de test dat
-// de jobs en hun scripts ontbreken; de eisen aan een guard-job gelden nu voor `check-core` alleen.
+// guard.yml now has only the job `check-core` (ADR 0040). It runs with pull_request_target and treats the PR as git
+// data: no checkout of the PR, `persist-credentials: false`, no install.
+// CHANGED (templateregime AC-7, ADR 0089 point 5): the job `document-status` is gone; after it also `diff-guard` and
+// `agent-merge`. Their rows, the comparison "gelijk aan diff-guard" and the describe about the job agent-merge are
+// replaced by the test that the jobs and their scripts are missing; the demands on a guard job now apply to
+// `check-core` alone.
 const WORKFLOW = readFileSync(path.join(import.meta.dirname, '../../.github/workflows/guard.yml'), 'utf8');
 
 function job(name: string): string {

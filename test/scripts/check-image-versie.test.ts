@@ -5,9 +5,10 @@ import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 import { TEMPLATE_VERSION } from '../../src/core/shared/template-version.ts';
 
-// Spec release-versie (docs/template/specs/release-versie.md), AC-9: scripts/check-image.sh vergelijkt `version` uit
-// GET /api/health met TEMPLATE_VERSION uit het bronbestand; met EXPECT_BUILD_SHA eist het die `build`, zonder eist het dat
-// `build` ontbreekt. Met een nagebootste docker en curl (de vorm van check-image-inputs.test.ts): er start geen container.
+// Spec release-versie (docs/template/specs/release-versie.md), AC-9: scripts/check-image.sh compares `version` from
+// GET /api/health with TEMPLATE_VERSION from the source file; with EXPECT_BUILD_SHA it demands that `build`, without it
+// demands that `build` is missing. With a simulated docker and curl (the shape of check-image-inputs.test.ts): no
+// container starts.
 const ROOT = path.join(import.meta.dirname, '../..');
 const VERSION_FILE = 'src/core/shared/template-version.ts';
 const dirs: string[] = [];
@@ -28,7 +29,7 @@ function fixture(options: { versionFile?: string | null } = {}) {
   dirs.push(dir);
   mkdirSync(path.join(dir, 'scripts'), { recursive: true });
   cpSync(path.join(ROOT, 'scripts/check-image.sh'), path.join(dir, 'scripts/check-image.sh'));
-  // Het script leest het Postgres-image voor de jobs-sidecar uit db/docker/Dockerfile (spec achtergrondtaken, jobs/AC-17).
+  // The script reads the Postgres image for the jobs sidecar from db/docker/Dockerfile (spec achtergrondtaken, jobs/AC-17).
   mkdirSync(path.join(dir, 'db/docker'), { recursive: true });
   cpSync(path.join(ROOT, 'db/docker/Dockerfile'), path.join(dir, 'db/docker/Dockerfile'));
   if (options.versionFile !== null) {

@@ -16,10 +16,10 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
 
-// scripts/cloud-setup.sh (README, Cloud): het setup-script van een cloudomgeving, met mise en curl als stubs op PATH.
-// De stubs schrijven hun aanroep naar een log; niets installeert echt en er gaat niets over het netwerk.
-// Terugval (docs/ENVIRONMENT.md): MISE_ONTBREEKT noemt tools waarvoor `mise where` faalt, MISE_BLIJFT_ONTBREKEN is de
-// uitvoer van `mise ls --missing`; `mise current` geeft voor elke tool 9.9.9.
+// scripts/cloud-setup.sh (README, Cloud): the setup script of a cloud environment, with mise and curl as stubs on PATH.
+// The stubs write their call to a log; nothing really installs and nothing goes over the network.
+// Fallback (docs/ENVIRONMENT.md): MISE_ONTBREEKT names tools for which `mise where` fails, MISE_BLIJFT_ONTBREKEN is the
+// output of `mise ls --missing`; `mise current` gives 9.9.9 for every tool.
 const SCRIPT = path.join(import.meta.dirname, '../../scripts/cloud-setup.sh');
 const dirs: string[] = [];
 
@@ -31,11 +31,12 @@ function stub(dir: string, name: string, body: string) {
   chmodSync(file, 0o755);
 }
 
-// mise-stub: logt de argumenten; faalt als MISE_FAIL in de argumenten voorkomt of bij MISE_INSTALL_FAIL op `mise install`. Zonder enkele aanhalingstekens: de
-// curl-stub schrijft hem tussen enkele aanhalingstekens weg.
+// mise stub: logs the arguments; fails when MISE_FAIL occurs in the arguments or with MISE_INSTALL_FAIL on
+// `mise install`. Without single quotes: the
+// curl stub writes it out between single quotes.
 const MISE = [
   'echo "mise $*" >> "$STUB_LOG"; [[ " $* " != *" $MISE_FAIL "* ]] || exit 3',
-  // Alleen de kale `mise install`, niet pnpm install of lefthook install.
+  // Only the bare `mise install`, not pnpm install or lefthook install.
   '[[ -z "${MISE_INSTALL_FAIL:-}" || "$*" != install ]] || exit 3',
   'case "$1" in',
   '  current) echo 9.9.9 ;;',
@@ -44,11 +45,12 @@ const MISE = [
   'esac',
 ].join('\n');
 
-// Inhoud van elke stub-download die geen mise of checksumbestand is, en de hash die het checksumbestand ervoor noemt.
+// Content of every stub download that is not mise or a checksum file, and the hash the checksum file names for it.
 const PAYLOAD = 'payload';
 const PAYLOAD_SHA = createHash('sha256').update(PAYLOAD).digest('hex');
 
-// Opties: metMise (mise al aanwezig) en metSandbox (bwrap en socat al aanwezig); zonder sandbox hoeven ze niet te bestaan op PATH.
+// Options: metMise (mise already present) and metSandbox (bwrap and socat already present); without sandbox they need
+// not exist on PATH.
 function opstelling({ metMise, metSandbox = true }: { metMise: boolean; metSandbox?: boolean }): Opstelling {
   const root = mkdtempSync(path.join(tmpdir(), 'cloud-setup-'));
   dirs.push(root);
@@ -59,8 +61,8 @@ function opstelling({ metMise, metSandbox = true }: { metMise: boolean; metSandb
   mkdirSync(stubs);
   writeFileSync(log, '');
   if (metMise) stub(stubs, 'mise', MISE);
-  // curl-stub: voor de mise-release een mise-stub, zoals de echte de release-binary; voor een checksumbestand een regel
-  // met CURL_HASH (standaard de hash van PAYLOAD) en de naam van de vorige download; anders PAYLOAD.
+  // curl stub: for the mise release a mise stub, as the real one gives the release binary; for a checksum file a line
+  // with CURL_HASH (by default the hash of PAYLOAD) and the name of the previous download; otherwise PAYLOAD.
   stub(
     stubs,
     'curl',
@@ -84,12 +86,12 @@ function opstelling({ metMise, metSandbox = true }: { metMise: boolean; metSandb
     stub(stubs, 'socat', 'true');
     return { home, stubs, log, systeem: true };
   }
-  // Zonder sandbox-pakketten: PATH krijgt alleen symlinks naar de tools die het script gebruikt, niet /usr/bin zelf.
+  // Without sandbox packages: PATH gets only symlinks to the tools the script uses, not /usr/bin itself.
   const bin = path.join(root, 'bin');
   mkdirSync(bin);
   for (const tool of ['bash', 'uname', 'mkdir', 'chmod', 'grep', 'touch', 'dirname', 'id', 'rm', 'mktemp'])
-    // Uit de systeemmappen, niet uit de PATH van de aanroeper: een agentomgeving kan daar een omhulsel vooraan zetten
-    // (zoals een rm-bewaking) dat buiten die omgeving niet werkt.
+    // From the system directories, not from the caller's PATH: an agent environment can put a wrapper first there
+    // (such as an rm safeguard) that does not work outside that environment.
     symlinkSync(
       execFileSync('which', [tool], { encoding: 'utf8', env: { PATH: '/usr/bin:/bin' } }).trim(),
       path.join(bin, tool),
@@ -103,7 +105,8 @@ function run({ home, stubs, log, systeem }: Opstelling, extra: Record<string, st
     encoding: 'utf8',
     env: {
       HOME: home,
-      // TMPDIR mee: zonder schrijft mktemp in /tmp, dat niet overal schrijfbaar is (tests-naar-vermogen AC-4).
+      // Pass TMPDIR along: without it mktemp writes in /tmp,
+      // which is not writable everywhere (tests-naar-vermogen AC-4).
       TMPDIR: tmpdir(),
       PATH: `${stubs}:${basis}`,
       STUB_LOG: log,
@@ -115,7 +118,7 @@ function run({ home, stubs, log, systeem }: Opstelling, extra: Record<string, st
   return { status: result.status, aanroepen: readFileSync(log, 'utf8').trim().split('\n').filter(Boolean) };
 }
 
-// Zoals run, met ook stderr, voor de meldingen bij een mislukte stap.
+// Like run, with stderr as well, for the messages on a failed step.
 function runMetStderr({ home, stubs, log }: Opstelling, extra: Record<string, string>) {
   const result = spawnSync('bash', [SCRIPT], {
     encoding: 'utf8',
@@ -144,14 +147,15 @@ const TOOLS = ['node', 'pnpm', 'dbmate', 'betterleaks', 'osv-scanner'];
 const NA_INSTALL: unknown[] = [
   ...TOOLS.map((tool) => `mise where ${tool}`),
   'mise ls --missing',
-  // Route 1 naar PATH en de pin voor de slotcontrole (spec cloud-zelfinstallatie); deze stub geeft geen pad voor which.
+  // Route 1 to PATH and the pin for the final check (spec cloud-zelfinstallatie); this stub gives no path for which.
   'mise which node',
   'mise which pnpm',
   'mise current node',
-  // pnpm-sandbox/AC-5: de installatie loopt via de module, zonder `netwerk` eromheen (de module meldt zelf).
+  // pnpm-sandbox/AC-5: the installation runs through the module, without `netwerk` around it (the module reports
+  // itself).
   'mise exec -- node scripts/kit/pnpm-installeer.mjs --modus setup --cloud',
   'mise exec -- pnpm exec lefthook install',
-  // Bewijs aan het eind: de voorcontrole van scripts/kit/toolchain.mjs.
+  // Evidence at the end: the precheck of scripts/kit/toolchain.mjs.
   expect.stringMatching(/^mise exec -- node --input-type=module -e .*scripts\/kit\/toolchain\.mjs/),
 ];
 const STAPPEN: unknown[] = ['mise trust', 'mise install', ...NA_INSTALL];
@@ -171,7 +175,7 @@ describe('scripts/cloud-setup.sh', () => {
 
     expect(status).toBe(0);
     expect(aanroepen).toStrictEqual([
-      // Zelfde versie als jdx/mise-action in .github/workflows/ci.yml; mise.run staat niet op de allowlist van de cloud.
+      // Same version as jdx/mise-action in .github/workflows/ci.yml; mise.run is not on the allowlist of the cloud.
       `curl -fsSL -o ${omgeving.home}/.local/bin/mise https://github.com/jdx/mise/releases/download/v2026.9.18/mise-v2026.9.18-linux-${arch}`,
       ...STAPPEN,
     ]);
@@ -313,8 +317,9 @@ describe('scripts/cloud-setup.sh', () => {
     expect(aanroepen.filter((regel) => regel.startsWith('mise'))).toStrictEqual([]);
   });
 
-  // pnpm-sandbox/AC-5: de melding (netwerk of niet, met of zonder Trusted) komt uit scripts/kit/pnpm-installeer.mjs en is
-  // getoetst in test/scripts/pnpm-installeer.test.ts (AC-6); het script zelf geeft de status van de module door, zonder eigen melding.
+  // pnpm-sandbox/AC-5: the message (network or not, with or without Trusted) comes from scripts/kit/pnpm-installeer.mjs
+  // and is tested in test/scripts/pnpm-installeer.test.ts (AC-6); the script itself passes on the status of the module,
+  // without a message of its own.
   test('mislukte pnpm-installeer: status van de module doorgegeven, geen lefthook erna en geen eigen netwerkmelding', () => {
     const omgeving = opstelling({ metMise: true });
 

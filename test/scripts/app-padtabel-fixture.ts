@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { nieuwePaden } from '../rails/padtabel-kit';
 
-// Gedeelde fixtures voor de script-tests van spec app-padtabel (geen test zelf): een map met `.claude/gates.json` en een
-// app-bestand, een kopie van de kit om `scripts/kit/*.mjs` in die map te draaien, en een gates.json-tekst in de opmaak van de
-// echte (een rij per regel, zodat een git-merge rij voor rij werkt).
+// Shared fixtures for the script tests of spec app-padtabel (no test itself): a directory with `.claude/gates.json` and an
+// app file, a copy of the kit to run `scripts/kit/*.mjs` in that directory, and a gates.json text in the layout of the
+// real one (one row per line, so a git merge works row by row).
 export const ROOT = path.join(import.meta.dirname, '../..');
 
 export const GIT_ENV = {
@@ -24,7 +24,7 @@ export interface Uitslag {
   stderr: string;
 }
 
-/** Draait een commando synchroon in `cwd`; de aanroeper beoordeelt de uitslag. */
+/** Runs a command synchronously in `cwd`; the caller judges the result. */
 export function draai(cwd: string, [commando = '', ...args]: string[], env: Record<string, string> = {}): Uitslag {
   const result = spawnSync(commando, args, {
     cwd,
@@ -35,7 +35,7 @@ export function draai(cwd: string, [commando = '', ...args]: string[], env: Reco
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 
-/** Git in `cwd`; gooit bij een fout en geeft stdout (zonder eindregel). */
+/** Git in `cwd`; throws on an error and returns stdout (without trailing newline). */
 export function git(cwd: string, ...args: string[]): string {
   const uit = draai(cwd, ['git', ...args]);
   if (uit.status !== 0) throw new Error(`git ${args.join(' ')}: ${uit.stderr}`);
@@ -55,7 +55,7 @@ export function schrijf(dir: string, files: Record<string, string>) {
   }
 }
 
-/** Kopieert `scripts/kit` en `rails/hooks/lib` naar `dir`, zodat `node scripts/kit/<script>.mjs` er met zijn eigen imports draait. */
+/** Copies `scripts/kit` and `rails/hooks/lib` to `dir`, so `node scripts/kit/<script>.mjs` runs there with its own imports. */
 export function kopieerKit(dir: string) {
   for (const map of ['scripts/kit', 'rails/hooks/lib']) {
     mkdirSync(path.join(dir, map), { recursive: true });
@@ -66,8 +66,8 @@ export function kopieerKit(dir: string) {
 export const ONDERHOUD_REGEL = '  "onderhoud": { "repository": "BramLambertJansen/template" },\n';
 
 /**
- * Een gates.json in de nieuwe vorm, een rij per regel; `extraRij` komt na de eerste rij (midden in `paden`), `onderhoud` en
- * `goedkeurders` staan eronder, ver van de rijen.
+ * A gates.json in the new form, one row per line; `extraRij` comes after the first row (in the middle of `paden`),
+ * `onderhoud` and `goedkeurders` are below it, far from the rows.
  */
 export function gatesTekst(extraRij?: string): string {
   const rijen = Object.entries(nieuwePaden()).map(

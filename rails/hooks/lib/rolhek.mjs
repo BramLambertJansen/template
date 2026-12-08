@@ -533,8 +533,8 @@ function decideFile({ rel, change, role }, ctx, decision) {
     decision.deny.push(`${rel}: ${A4_MELDING}`);
     return;
   }
-  // ADR 0104: built follows from the AC coverage on main; a built line that is not literally in the base is refused by
-  // the role gate for every role, before every decision and before "status uit main" (gebouwd-zonder-nummer/AC-20).
+  // ADR 0104: built follows from the AC coverage on main; a "gebouwd" line that is not literally in the base is refused
+  // by the role gate for every role, before every decision and before "status uit main" (gebouwd-zonder-nummer/AC-20).
   if (nieuweGebouwdRegel(rel, change, basis)) {
     decision.deny.push(`${rel}: status: gebouwd schrijft niemand meer; gebouwd volgt uit de AC-dekking op main (ADR 0104)`);
     return;
@@ -1005,8 +1005,8 @@ function alleenLusvariabele(word, naam) {
 /**
  * The directory after `cd`/`pushd`. A target that is only known at run time (no target, `~`, `-`, `$`, backtick,
  * substitution): null, and the self-loading check fails closed (spec rolhek-vooraf AC-3). `$(git rev-parse --show-toplevel)`
- * is the root. Also after `cd $TMPDIR` the worktree stays unknown (owner decision after the external review, P1-2): the
- * checkout can itself be under TMPDIR, and the hook does not know the TMPDIR of the shell.
+ * is the root. Also after `cd $TMPDIR` the working directory stays unknown (owner decision after the external review,
+ * P1-2): the checkout can itself be under TMPDIR, and the hook does not know the TMPDIR of the shell.
  * @param {{ argv: readonly string[], expanded: readonly string[] }} commando @param {string | null} cwd @param {string} root
  * @returns {string | null}
  */
@@ -1020,9 +1020,9 @@ function volgendeMap({ argv, expanded }, cwd, root) {
 }
 
 /**
- * The possible worktrees per segment (spec rolhek-aanvalscorpus, apparent cd). `nu`: the directories for the next
- * segment; `alle`: every directory the command can have had so far (null: unknown). `voor`: the separator before the
- * segment; `haakjes`: the command has a subshell, function or case pattern (`(`, `)`).
+ * The possible working directories per segment (spec rolhek-aanvalscorpus, apparent cd). `nu`: the directories for
+ * the next segment; `alle`: every directory the command can have had so far (null: unknown). `voor`: the separator
+ * before the segment; `haakjes`: the command has a subshell, function or case pattern (`(`, `)`).
  * @typedef {{ nu: (string | null)[], alle: (string | null)[], voor: string, haakjes: boolean }} MapStand
  */
 
@@ -1070,7 +1070,7 @@ function naScheiding(scheiding, stand) {
 }
 
 /**
- * One check per possible worktree; a message that falls in more directories comes into the decision once.
+ * One check per possible working directory; a message that falls in more directories comes into the decision once.
  * @param {readonly (string | null)[]} mappen
  * @param {(cwd: string | null, besluit: Decision) => void} toets
  * @param {Decision} decision
@@ -1299,7 +1299,7 @@ function werkmapRoot(pad, { cwd, feiten }) {
  * @param {string} command @param {Plek} plek
  */
 function zekerGelezen(command, plek) {
-  // A worktree outside the repo makes every "inside the repo" path a path outside it (AC-18, like AC-9).
+  // A working directory outside the repo makes every "inside the repo" path a path outside it (AC-18, like AC-9).
   if (ONZEKERE_TEKST.test(command) || !werkmapInRepo(plek.cwd, plek.root)) return false;
   return parseCommands(command).every((segment) => {
     if (segment.redirects.length + (segment.inputs ?? []).length > 0 || !leestAlleen(segment)) return false;
@@ -1540,7 +1540,7 @@ const GEEN_WOORD = { word: '', pattern: '', raw: '', expands: false };
 /**
  * Why the reviewer may not run this command, or null when it may (framework §8, spec rolhek-lezen). One
  * `git -C <root>` at the front (AC-15) drops out after the check; the rest then checks the read list, and for
- * `git grep` that root counts as a worktree in the repo (AC-9).
+ * `git grep` that root counts as a working directory in the repo (AC-9).
  * @param {readonly string[]} argv
  * @param {{ parsed: Command, cwd: string | null, root: string, feiten: LeesFeiten }} segment
  */
@@ -1861,7 +1861,8 @@ function pathspecRefusal({ word, pattern, raw }, head) {
 }
 
 /**
- * The worktree is in the repo: the root or a directory under it (rolhek-lezen/AC-9); unknown (null) counts as outside.
+ * The working directory is in the repo: the root or a directory under it (rolhek-lezen/AC-9); unknown (null) counts
+ * as outside.
  * @param {string | null} cwd @param {string} root
  */
 function werkmapInRepo(cwd, root) {
@@ -1873,8 +1874,8 @@ function werkmapInRepo(cwd, root) {
 /**
  * Path wrapper, variable before the command (`X=… cmd`, `env X=… cmd`) or a command outside the read list (rolhek-lezen/AC-4).
  * @param {{ assignments: readonly string[], argv: readonly string[], pathWrappers: readonly string[], parsed: Command }} command
- * @param {{ cwd: string | null, root: string, feiten: LeesFeiten }} plek the worktree of the segment (null: unknown), the root
- *   of the repo and the lazy facts from `ctx.gevolgd` and `ctx.werkmappen`
+ * @param {{ cwd: string | null, root: string, feiten: LeesFeiten }} plek the working directory of the segment
+ *   (null: unknown), the root of the repo and the lazy facts from `ctx.gevolgd` and `ctx.werkmappen`
  * @param {Decision} decision
  */
 function reviewerBash({ assignments, argv, pathWrappers, parsed }, { cwd, root, feiten }, decision) {

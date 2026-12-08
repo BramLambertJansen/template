@@ -14,10 +14,11 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { PLUS_TIEN, ROOT, envLocalVoor, git, ruimOp, tijdelijk, vindCommando } from './nieuwe-app-kit.ts';
 
-// Tests voor het resultaatbestand van scripts/doctor.sh (spec nieuwe-app-script, AC-13), geschreven vóór de bouw. Aanvulling op
-// test/scripts/doctor.test.ts (daar blijft alles ongewijzigd); dezelfde nep-commando's, maar de fixture is een echte git-repo
-// zodat `head` een sha kan zijn. De afbreking vóór de telling komt van een sysctl-stub die een onzin-waarde geeft: `((watches
-// >= 524288))` met `set -u` stopt het script dan midden in de controles, buiten elke ok/fail.
+// Tests for the result file of scripts/doctor.sh (spec nieuwe-app-script, AC-13), written before the build. Addition
+// to test/scripts/doctor.test.ts (everything there stays unchanged); the same fake commands, but the fixture is a real
+// git repo so that `head` can be a sha. The abort before the count comes from a sysctl stub that gives a nonsense
+// value: `((watches
+// >= 524288))` with `set -u` then stops the script in the middle of the checks, outside any ok/fail.
 afterEach(ruimOp);
 
 const Uitslag = z.object({

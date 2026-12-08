@@ -10,10 +10,10 @@ import {
   verslag,
 } from '../../scripts/kit/pr-log.mjs';
 
-// Spec ci-log (ADR 0102): de pure delen van `pnpm pr:log <nummer>`, zonder netwerk.
+// Spec ci-log (ADR 0102): the pure parts of `pnpm pr:log <nummer>`, without network.
 
 const stempel = (n: number): string => `2026-11-21T10:48:${String(n % 60).padStart(2, '0')}.0000000Z `;
-/** Een log van `aantal` regels `regel <i>`, met tijdstempels; op de indexen uit `fouten` een `##[error]`-regel. */
+/** A log of `aantal` lines `regel <i>`, with timestamps; at the indexes from `fouten` a `##[error]` line. */
 function log(aantal: number, fouten: readonly number[]): string {
   const regels = Array.from({ length: aantal }, (_, i) =>
     fouten.includes(i) ? `${stempel(i)}##[error]fout ${String(i)}` : `${stempel(i)}regel ${String(i)}`,
@@ -259,11 +259,11 @@ describe('ci-log/AC-6: maakApi en verkeerde vormen', () => {
   });
 });
 
-// Spec ci-bewijs AC-5 en AC-6: foutmarkeringen (vitest, Playwright, TAP) komen vooraan, vóór het bestaande uittreksel.
+// Spec ci-bewijs AC-5 and AC-6: failure markers (vitest, Playwright, TAP) come first, before the existing excerpt.
 const ESC = String.fromCharCode(27);
 const FAIL_ANSI = `${ESC}[31mFAIL${ESC}[39m  test/a.test.ts > x`;
 
-/** Als `log()`, met per index een eigen regel (na de tijdstempel). */
+/** Like `log()`, with its own line per index (after the timestamp). */
 function logMet(aantal: number, fouten: readonly number[], eigen: Readonly<Record<number, string>>): string {
   const regels = log(aantal, fouten)
     .slice(1)

@@ -1,4 +1,5 @@
-// Leerpunt #717, PR #751: een regel in ## Leerpunt voor een issue dat de PR niet sluit mag de bewijsjob niet stil groen laten.
+// Lesson #717, PR #751: a line in ## Leerpunt for an issue that the PR does not close may not leave the evidence job
+// silently green.
 import { describe, expect, test } from 'vitest';
 import { bewijsPlan } from '../../scripts/kit/leerpunt.mjs';
 

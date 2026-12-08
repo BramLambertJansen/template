@@ -92,8 +92,9 @@ hits without opening the CI log (B-13, AC-22). Only after green CI on the checke
 that round, it takes from the check runs it already read the parts of `gate:fast`: per name `gate:fast (<deel>)` with
 that head SHA and the GitHub Actions app, the completed run with the highest id, sorted by name. It reads every part, not
 only `checks` where the ratchet runs today, so a later split of the work across parts cannot hide hits. Per part it reads
-`repos/<repo>/actions/jobs/<id>/logs` (for GitHub Actions the check-run id is the job id) with `gh api`, drops a BOM and
-the timestamp in front of each line (`^\S+Z `, as `pnpm pr:log`) and keeps every line that starts with `schaduw: `, in
+`repos/<repo>/actions/jobs/<id>/logs` (for GitHub Actions the check-run id is the job id) with `gh api`, normalises it
+with `logLines` (`scripts/kit/github-evidence.mjs`, as `pnpm pr:log`: BOM, trailing `\r` and the GitHub timestamp
+dropped) and keeps every line that starts with `schaduw: `, in
 part order and then log order, without duplicates across all parts. It then prints, after the check lines, literally:
 - first each hit line as it is (`schaduw: <naam>: <treffer>`);
 - then per unreadable log, in part order: `Shadow hits unknown: the log of <job> is not readable.`;

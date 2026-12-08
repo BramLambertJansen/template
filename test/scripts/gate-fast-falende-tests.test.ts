@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { gateFast } from '../../scripts/kit/gate-fast.mjs';
 
-// leerpunt #957: een rode test:unit sluit de uitvoer af met een blok `Falende tests:`, zodat een staart van de uitvoer volstaat.
+// lesson #957: a red test:unit ends the output with a block `Falende tests:`, so that a tail of the output suffices.
 type Uitslag = { script: string; code: number; output: string; seconds: number };
 
 async function draai(uitvoer: Record<string, string>, rood: string[] = ['test:unit']) {
