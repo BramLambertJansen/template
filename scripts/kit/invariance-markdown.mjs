@@ -7,19 +7,25 @@ import { dutchRid } from './rename-map.mjs';
 
 // --- B1 -----------------------------------------------------------------------------------------------------------------
 
+/** @typedef {[string, RegExp, (match: string) => string]} Bucket */
+
+/** Code spans come first and are lexed per paragraph, after the fenced blocks (AC-36). @type {Bucket} */
+const CODE_SPANS = ['code spans', /(`+)([\s\S]*?)\1/g, (match) => match.replace(/^`+|`+$/g, '')];
+
 /**
  * Bucket patterns in extraction order: each match is cut out of the text before the next bucket runs, so a path inside
  * a code span or a number inside an R-id is counted once, in the first bucket.
- * @type {readonly [string, RegExp, (match: string) => string][]}
+ * @type {readonly Bucket[]}
  */
-const BUCKETS = [
-  ['code spans', /(`+)([\s\S]*?)\1/g, (match) => match.replace(/^`+|`+$/g, '')],
+const OTHER_BUCKETS = [
   ['urls', /https?:\/\/[^\s)>\]"']+/g, (match) => match.replace(/#.*$/, '').replace(/[.,;:!?]+$/, '')],
   ['r-ids', /\bR-[A-Z]+-\d+\b/g, (match) => match],
   ['ids', /\b[a-z0-9][a-z0-9-]*\/AC-\d+\b|\bADR \d{4}\b/g, (match) => match],
   ['paths', /[\w.@-]*(?:\/[\w.@-]+)+\.[A-Za-z0-9]+/g, (match) => match.replace(/\.+$/, '')],
   ['numbers', /\d+(?:[.,]\d+)*/g, normaliseNumber],
 ];
+/** @type {readonly Bucket[]} */
+const BUCKETS = [CODE_SPANS, ...OTHER_BUCKETS];
 
 /** `1.000` and `1,000` are 1000; `0,98` is 0.98 (spec, Randgevallen "Numbers in B1"). @param {string} match */
 function normaliseNumber(match) {
@@ -32,12 +38,50 @@ function normaliseNumber(match) {
   return out;
 }
 
+/** The opening or closing run of a fenced code block. */
+const FENCE = /^\s*(`{3,}|~{3,})/;
+
+/**
+ * Splits a Markdown text into fenced code blocks and blocks of prose (AC-36, lesson #1251). A fence (``` or ~~~) ends
+ * at a closing run of the same character that is at least as long, or at the end of the text when it never closes;
+ * each fence is one code-span item, its inner lines as written. Prose breaks into blocks at a blank line, a heading, a
+ * table row and a list item, so a code span never crosses a paragraph, as in CommonMark.
+ * @param {string} text
+ * @returns {{ fences: string[], blocks: string[] }}
+ */
+function markdownBlocks(text) {
+  /** @type {string[]} */
+  const fences = [];
+  /** @type {string[][]} */
+  const blocks = [[]];
+  /** @type {{ run: string, lines: string[] } | null} */
+  let fence = null;
+  for (const line of text.split('\n')) {
+    const run = FENCE.exec(line)?.[1] ?? '';
+    if (fence !== null) {
+      /** @type {boolean} */
+      const closes = run !== '' && run[0] === fence.run[0] && run.length >= fence.run.length;
+      if (closes) fences.push(fence.lines.join('\n'));
+      fence = closes ? null : { run: fence.run, lines: [...fence.lines, line] };
+    } else if (run !== '') {
+      fence = { run, lines: [line.trim().slice(run.length)] };
+      blocks.push([]);
+    } else if (line.trim() === '' || /^\s*(?:#{1,6}\s|\||(?:[-*+]|\d+[.)])\s)/.test(line)) blocks.push([line]);
+    else blocks.at(-1)?.push(line);
+  }
+  if (fence !== null) fences.push(fence.lines.join('\n'));
+  return { fences, blocks: blocks.map((lines) => lines.join('\n')) };
+}
+
 /** @param {string} text @returns {Map<string, string[]>} */
 function buckets(text) {
-  let rest = text;
+  const [codeName, codePattern, codeItem] = CODE_SPANS;
+  const { fences, blocks } = markdownBlocks(text);
+  const spans = blocks.flatMap((block) => [...block.matchAll(codePattern)].map((match) => codeItem(match[0])));
   /** @type {Map<string, string[]>} */
-  const found = new Map();
-  for (const [name, pattern, item] of BUCKETS) {
+  const found = new Map([[codeName, [...fences, ...spans].filter((value) => value !== '')]]);
+  let rest = blocks.map((block) => block.replace(codePattern, ' ')).join('\n');
+  for (const [name, pattern, item] of OTHER_BUCKETS) {
     const items = [...rest.matchAll(pattern)].map((match) => item(match[0])).filter((value) => value !== '');
     found.set(name, items);
     rest = rest.replace(pattern, ' ');
