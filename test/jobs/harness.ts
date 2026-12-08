@@ -1,8 +1,8 @@
 import pg from 'pg';
 import { JOB_LOCK_NAMESPACE } from '../../src/core/api/jobs/index.ts';
 
-// Hulpen voor de integratietests van de achtergrondtaken (spec achtergrondtaken, deel B–D). Draait via `pnpm test:db` tegen
-// de echte database (ADR 0044): JOBS_DATABASE_URL is app_jobs, MIGRATOR_DATABASE_URL is app_migrator.
+// Helpers for the integration tests of the background jobs (spec achtergrondtaken, part B–D). Runs via `pnpm test:db` against
+// the real database (ADR 0044): JOBS_DATABASE_URL is app_jobs, MIGRATOR_DATABASE_URL is app_migrator.
 export function required(name: string): string {
   const value = process.env[name];
   if (value === undefined || value === '') throw new Error(`${name} ontbreekt: draai via pnpm test:db`);
@@ -13,8 +13,8 @@ export interface HeldLock {
   readonly release: () => Promise<void>;
 }
 
-// Houdt een transactie-advisory-lock vast op een eigen verbinding (als app_jobs) tot release(): de "andere transactie" van
-// de racetests.
+// Holds a transaction advisory lock on its own connection (as app_jobs) until release(): the "other transaction" of
+// the race tests.
 async function hold(lockSql: string, params: readonly unknown[]): Promise<HeldLock> {
   const client = new pg.Client({ connectionString: required('JOBS_DATABASE_URL') });
   await client.connect();
@@ -36,17 +36,17 @@ async function hold(lockSql: string, params: readonly unknown[]): Promise<HeldLo
   };
 }
 
-// De lock van een taak (twee-sleutelvorm).
+// The lock of a task (two-key form).
 export function holdJobLock(key: number): Promise<HeldLock> {
   return hold('select pg_catalog.pg_advisory_xact_lock($1, $2)', [JOB_LOCK_NAMESPACE, key]);
 }
 
-// De één-sleutelvorm met hashtext(naam), zoals de laatste-admin-lock.
+// The one-key form with hashtext(naam), like the last-admin lock.
 export function holdNamedLock(name: string): Promise<HeldLock> {
   return hold('select pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext($1))', [name]);
 }
 
-// Een promise die je van buiten opent: een taak die wacht tot de test hem vrijgeeft.
+// A promise you open from outside: a task that waits until the test releases it.
 export function gate(): { readonly opened: Promise<void>; readonly open: () => void } {
   let open: () => void = () => {};
   const opened = new Promise<void>((resolve) => {

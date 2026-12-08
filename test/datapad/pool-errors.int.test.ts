@@ -5,8 +5,8 @@ import { afterAll, expect, test } from 'vitest';
 import { createPool, createWithUser } from '../../src/core/api/db/testing.ts';
 import { UserId } from '../../src/core/shared/ids.ts';
 
-// Een idle verbinding die wegvalt (herstart of failover van de database), stopt het proces niet: pg-pool meldt het als
-// 'error' op de pool, en zonder listener is dat een uncaught exception. Draait alleen via `pnpm test:db` (ADR 0044).
+// An idle connection that drops (restart or failover of the database) does not stop the process: pg-pool reports it as
+// 'error' on the pool, and without a listener that is an uncaught exception. Runs only via `pnpm test:db` (ADR 0044).
 function url(): string {
   const value = process.env['DATABASE_URL'];
   if (value === undefined || value === '') throw new Error('DATABASE_URL ontbreekt: draai via pnpm test:db');
@@ -24,12 +24,12 @@ afterAll(async () => {
 test('na het beëindigen van een idle verbinding werkt de volgende withUser()', async () => {
   await withUser(actor, async (tx) => tx.execute(sql`select 1`));
   expect(pool.idleCount).toBeGreaterThan(0);
-  // Wacht deterministisch tot de pool de weggevallen verbinding gemeld heeft (en bewijst dat de melding de pool bereikt).
+  // Waits deterministically until the pool has reported the dropped connection (and proves that the report reaches the pool).
   const lost = once(pool, 'error');
   const admin = new pg.Client({ connectionString: url() });
   await admin.connect();
   try {
-    // api_user mag backends van de eigen rol beëindigen; alleen die van deze pool (application_name 'api').
+    // api_user may terminate backends of its own role; only those of this pool (application_name 'api').
     const { rows } = await admin.query<{ killed: boolean }>(
       "select pg_terminate_backend(pid) as killed from pg_stat_activity where application_name = 'api' and usename = current_user and state = 'idle'",
     );

@@ -7,7 +7,7 @@ import { createRouteEffects } from '../../src/core/api/http/route-effects.ts';
 import { UserId } from '../../src/core/shared/ids.ts';
 import { required } from '../auth/harness.ts';
 
-// Echte Postgres; alleen de unit-suite injecteert een verloren COMMIT-bevestiging in de driver.
+// Real Postgres; only the unit suite injects a lost COMMIT acknowledgement into the driver.
 const pool = createPool(required('DATABASE_URL'));
 const withUser = createWithUser(pool);
 const actor = { userId: UserId.parse('outcome-integration'), sessionStrength: 'password' } as const;

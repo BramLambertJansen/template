@@ -6,9 +6,9 @@ import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 // CHANGED (english-conversion-docs/AC-3): the bilingual patterns below are proven on samples via expectAbsent
 import { expectAbsent } from '../support/absence.ts';
 
-// docs/template/specs/vervallen-documenten-weg.md, PR 1 (AC-1 t/m AC-5 en AC-7): vervallen template-documenten zijn weg,
-// hun levende AC's wonen in een levende spec, en niets verwijst nog naar het verwijderde document. AC-6 (de check) is PR 2.
-// De greps sluiten dit bestand zelf uit (pathspec): het bevat de zoekpatronen.
+// docs/template/specs/vervallen-documenten-weg.md, PR 1 (AC-1 to AC-5 and AC-7): withdrawn template documents are gone,
+// their living ACs live in a living spec, and nothing refers to the deleted document any more. AC-6 (the check) is PR 2.
+// The greps exclude this file itself (pathspec): it contains the search patterns.
 
 const REPO = path.resolve(import.meta.dirname, '../..');
 const ZICHZELF = ':!test/docs/vervallen-documenten-weg.test.ts';
@@ -22,7 +22,7 @@ function lees(pad: string): string {
   return readFileSync(path.join(REPO, pad), 'utf8');
 }
 
-/** `git grep --untracked`: ook een nieuw, nog niet toegevoegd bestand telt mee. Exit 1 is geen treffer. */
+/** `git grep --untracked`: a new file not yet added also counts. Exit 1 is no hit. */
 function gitGrep(args: string[], paden: string[]): string[] {
   try {
     const uit = execFileSync('git', ['grep', '--untracked', '-n', '-I', ...args, '--', ...paden], {
@@ -37,7 +37,7 @@ function gitGrep(args: string[], paden: string[]): string[] {
   }
 }
 
-/** Een lege lijst, of de treffers als leesbare mislukking. */
+/** An empty list, or the hits as a readable failure. */
 function treffers(lijst: string[]): string[] {
   return lijst.slice(0, 40);
 }
@@ -66,7 +66,7 @@ const NAMESPACES = [
 ];
 const ADR_0066 = 'docs/template/adr/0066-schrijfgrens-op-effect.md';
 
-// De verhuistabel (Werking): doel-id en de testbestanden die het nu bewijzen of noemen.
+// The move table (Werking): target id and the test files that now prove or name it.
 const HOOKS = 'test/hooks';
 const VERHUIZING: [string, string[]][] = [
   ['rolhek-vooraf/AC-1', [`${HOOKS}/rolhek-padcorpus-vooraf.test.ts`, `${HOOKS}/rolhek-padcorpus.ts`]],
@@ -100,7 +100,7 @@ function escape(tekst: string): string {
   return tekst.replaceAll(/[.*+?^${}()|[\]\\/]/g, String.raw`\$&`);
 }
 
-/** Het doel-id als heel woord: niet vastgeplakt aan een letter, cijfer of koppelteken (AC-1 is dus geen AC-10). */
+/** The target id as a whole word: not stuck to a letter, digit or hyphen (so AC-1 is not AC-10). */
 function heelWoord(id: string): RegExp {
   return new RegExp(`(?<![A-Za-z0-9-])${escape(id)}(?![A-Za-z0-9])`);
 }
@@ -160,9 +160,10 @@ function baselineSleutels(): string[] {
 }
 
 describe('vervallen-documenten-weg/AC-2 status', () => {
-  // GEWIJZIGD (gebouwd-zonder-nummer/AC-27, ADR 0104): alle `status: gebouwd` zijn omgezet naar `goedgekeurd`; "gebouwd" volgt uit de AC-dekking.
-  // CHANGED (english-conversion-docs/AC-14): one expected status word per row; deel M translates sandbox-plaatshouders (approved)
-  // CHANGED (english-conversion-docs/AC-13): deel L translates rolhek-vooraf (approved)
+  // CHANGED (gebouwd-zonder-nummer/AC-27, ADR 0104): every `status: gebouwd` was converted to `goedgekeurd`;
+  // "gebouwd" follows from the AC coverage.
+  // CHANGED (english-conversion-docs/AC-14): one expected status word per row; part M translates sandbox-plaatshouders (approved)
+  // CHANGED (english-conversion-docs/AC-13): part L translates rolhek-vooraf (approved)
   test.each([
     ['rolhek-vooraf', /^approved\b/],
     ['sandbox-plaatshouders', /^approved\b/],
@@ -222,12 +223,12 @@ describe('vervallen-documenten-weg/AC-3 verwijderen', () => {
 
 // --- AC-4 -----------------------------------------------------------------------------------------------------------------------
 
-/** Per verwijderde spec het pad, per namespace de AC-verwijzing, en de ADR-bestandsnaam. */
+/** Per deleted spec the path, per namespace the AC reference, and the ADR file name. */
 const ZOEKPATRONEN = [...SPECS.map((naam) => `specs/${naam}.md`), ...NAMESPACES.map((ns) => `${ns}/AC-`), '0066-schrijfgrens'];
 
 /**
- * `spec <naam>` (naam eventueel tussen backticks, niet gevolgd door letter, cijfer of `-`), met de vraag of de vermelding
- * historie is: op een regel die met `Herzien:` of `Revised:` begint, of op een vervolgregel daarvan (tot de volgende lege regel).
+ * `spec <naam>` (name optionally in backticks, not followed by a letter, digit or `-`), with whether the mention
+ * is history: on a line that starts with `Herzien:` or `Revised:`, or on a continuation line of it (up to the next empty line).
  * CHANGED (english-conversion-docs/AC-3): `Revised:` is the English label of `Herzien:`.
  */
 function vermeldingen(tekst: string): { naam: string; historie: boolean }[] {
@@ -262,7 +263,7 @@ describe('vervallen-documenten-weg/AC-4 verwijzingen', () => {
     }
     const fouten: string[] = [];
     for (const bestand of [...kandidaten].sort()) {
-      // `-n` is meegegeven aan gitGrep, maar `-l` laat het regelnummer weg: de regel is alleen het pad.
+      // `-n` is passed to gitGrep, but `-l` drops the line number: the line is only the path.
       for (const { naam, historie } of vermeldingen(lees(bestand))) {
         if (!historie) fouten.push(`${bestand}: spec ${naam} buiten een Herzien:-regel`);
       }

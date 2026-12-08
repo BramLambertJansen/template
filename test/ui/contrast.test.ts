@@ -3,8 +3,8 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { buttonVariantMap } from '../../src/core/web/ui/button-recipe.ts';
 
-// Contrast (framework §7, WCAG 2.2 AA): 4,5:1 voor tekst, 3:1 voor UI-randen en de focusring, in licht én donker, over
-// alle variantkaarten van de recepten. Leest de tokens uit de CSS (de enige bron), met het thema van de app erbij.
+// Contrast (framework §7, WCAG 2.2 AA): 4,5:1 for text, 3:1 for UI borders and the focus ring, in light and dark, across
+// all variant maps of the recipes. Reads the tokens from the CSS (the only source), with the theme of the app added.
 const read = (file: string) => readFileSync(path.join(import.meta.dirname, '../../src', file), 'utf8');
 const css = ['core/web/styles/primitives.css', 'core/web/styles/semantic.css', 'web/styles/theme.css']
   .map(read)
@@ -34,7 +34,7 @@ function resolve(values: Map<string, string>, name: string): string {
   return reference?.[1] === undefined ? value : resolve(values, reference[1]);
 }
 
-// OKLCH → lineaire sRGB (Björn Ottosson), geknipt op het sRGB-bereik.
+// OKLCH → linear sRGB (Björn Ottosson), clipped to the sRGB range.
 function linearRgb(oklch: string): [number, number, number] {
   const match = /^oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)$/.exec(oklch);
   if (match === null) throw new Error(`geen oklch(): ${oklch}`);
@@ -66,7 +66,7 @@ function contrast(foreground: string, background: string): number {
 const ratio = (theme: Theme, fg: string, bg: string) =>
   contrast(resolve(tokens(theme), fg), resolve(tokens(theme), bg));
 
-// Tekst op vlak: elk paar dat een recept of layoutblok gebruikt.
+// Text on surface: every pair that a recipe or layout block uses.
 const TEXT_PAIRS: readonly [string, string][] = [
   ['--foreground', '--background'],
   ['--muted-foreground', '--background'],
@@ -77,14 +77,14 @@ const TEXT_PAIRS: readonly [string, string][] = [
   ['--accent-foreground', '--accent'],
   ['--destructive', '--background'],
   ['--destructive', '--card'],
-  // text-link/AC-4: de linkkleur van TextLink.
+  // text-link/AC-4: the link colour of TextLink.
   ['--primary', '--background'],
   ['--primary', '--card'],
   ['--sidebar-foreground', '--sidebar'],
   ['--sidebar-accent-foreground', '--sidebar-accent'],
 ];
 
-// Elke variant van de Button-variantkaart: tekst en vlak. Een nieuwe variant zonder rij hier laat de test falen.
+// Every variant of the Button variant map: text and surface. A new variant without a row here makes the test fail.
 const BUTTON_PAIRS: Readonly<Record<string, readonly [string, string]>> = {
   primary: ['--primary-foreground', '--primary'],
   secondary: ['--secondary-foreground', '--secondary'],
@@ -93,7 +93,7 @@ const BUTTON_PAIRS: Readonly<Record<string, readonly [string, string]>> = {
   destructive: ['--destructive-foreground', '--destructive'],
 };
 
-// Rand van invoervelden en de focusring: 3:1 tegen de achtergrond (WCAG 1.4.11).
+// Border of input fields and the focus ring: 3:1 against the background (WCAG 1.4.11).
 const UI_PAIRS: readonly [string, string][] = [
   ['--input', '--background'],
   ['--input', '--card'],
@@ -129,8 +129,8 @@ describe('de contrasttest zelf', () => {
   });
 });
 
-// ui-kit-basics/AC-6: elke tone van StatusBadge (bestaande tokens) haalt 4,5:1, in licht én donker. De tonen komen uit de
-// recepttekst zelf, zodat een nieuwe tone zonder voldoende contrast hier faalt.
+// ui-kit-basics/AC-6: every tone of StatusBadge (existing tokens) reaches 4,5:1, in light and dark. The tones come from the
+// recipe text itself, so that a new tone without enough contrast fails here.
 const badgeTones = [
   ...read('core/web/ui/status-badge.tsx').matchAll(/^\s+(\w+): '(?:[^']*\s)?bg-([\w-]+) text-([\w-]+)'/gm),
 ].map((match) => [match[1] ?? '', `--${match[3] ?? ''}`, `--${match[2] ?? ''}`] as const);

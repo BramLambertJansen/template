@@ -12,29 +12,30 @@ import {
 import type { FileLimits } from '../../src/core/shared/limits.ts';
 import { FILE_LIMITS } from '../../src/shared/limits.ts';
 
-// De lokale bestandsopslag voor integratietests (spec bestandsopslag, deel B): de echte lokale adapter (geen mock) in een eigen
-// tijdelijke map, met een verzetbare klok en schakelaars om `stat` of `delete` te laten falen (de route kit wordt zo ook bij een
-// onbereikbare provider bewezen, files/AC-18, files/AC-30). `dir` staat voor FILES_LOCAL_DIR: de tests schrijven er direct in
-// (files/AC-10). Geen import van test/auth/harness.ts: dat leest env bij het laden.
+// The local file storage for integration tests (spec bestandsopslag, part B): the real local adapter (no mock) in its own
+// temporary directory, with an adjustable clock and switches to make `stat` or `delete` fail (so the route kit is also
+// proven with an unreachable provider, files/AC-18, files/AC-30). `dir` stands for FILES_LOCAL_DIR: the tests write into it directly
+// (files/AC-10). No import of test/auth/harness.ts: that reads env on load.
 
 export interface LocalFilesControl {
-  // stat gooit (de provider is onbereikbaar); de service maakt er STORAGE_UNAVAILABLE van.
+  // stat throws (the provider is unreachable); the service turns it into STORAGE_UNAVAILABLE.
   failStat: boolean;
   failDelete: boolean;
-  // Het aantal aanroepen van stat, om te bewijzen dat een ongeldig id de opslag niet bereikt (files/AC-31).
+  // The number of calls to stat, to prove that an invalid id does not reach the storage (files/AC-31).
   statCalls: number;
 }
 
 export interface LocalFiles {
-  // De opslagmap van de adapter (in productie FILES_LOCAL_DIR).
+  // The storage directory of the adapter (in production FILES_LOCAL_DIR).
   readonly dir: string;
   readonly storage: LocalFileStorage;
-  // Wat createApp ontvangt: de service uit createFileService, de grenzen van de app en de dev-route.
+  // What createApp receives: the service from createFileService, the app's limits and the dev route.
   readonly config: FilesConfig;
   readonly control: LocalFilesControl;
-  // De klok van de adapter (tokens verlopen op deze tijd): schuif hem vooruit om een URL te laten verlopen.
+  // The adapter's clock (tokens expire on this time): move it forward to make a URL expire.
   readonly clock: { offsetMs: number };
-  // Zet direct een object in de opslagmap, zoals de lokale adapter het bewaart (map files/<uuid> met `data` en `type`).
+  // Puts an object directly into the storage directory, as the local adapter stores it (directory files/<uuid> with `data`
+  // and `type`).
   readonly putObject: (id: string, bytes: Uint8Array, contentType: string) => Promise<void>;
   readonly cleanup: () => Promise<void>;
 }
@@ -45,7 +46,7 @@ export function createLocalFiles(appOrigin: string, limits: FileLimits = FILE_LI
   const clock = { offsetMs: 0 };
   const local = createLocalFileStorage({ dir, appOrigin, now: () => Date.now() + clock.offsetMs });
   const control: LocalFilesControl = { failStat: false, failDelete: false, statCalls: 0 };
-  // Een omhulling met schakelaars; de adapter zelf blijft de echte lokale adapter.
+  // A wrapper with switches; the adapter itself stays the real local adapter.
   const storage = defineFileStorage({
     createUploadUrl: (request) => local.createUploadUrl(request),
     createDownloadUrl: (request) => local.createDownloadUrl(request),
@@ -72,7 +73,7 @@ export function createLocalFiles(appOrigin: string, limits: FileLimits = FILE_LI
   };
 }
 
-// Een app zonder adapter (spec bestandsopslag, files/AC-21): alle vijf de routes geven STORAGE_UNAVAILABLE.
+// An app without an adapter (spec bestandsopslag, files/AC-21): all five routes return STORAGE_UNAVAILABLE.
 export function filesWithoutAdapter(limits: FileLimits = FILE_LIMITS): FilesConfig {
   return { service: createFileService(undefined), limits };
 }

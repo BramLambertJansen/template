@@ -1,10 +1,10 @@
 import { spawnSync } from 'node:child_process';
 import { describe, expect, test } from 'vitest';
 
-// agent-samenvoegen/AC-11: geen externe reviewdienst in de actieve werkstraat. De opdracht uit de spec (zonder de
-// fixtures) mag alleen nog de uitzonderingen 4 en 5 geven, letterlijk. Het zoekwoord wordt samengesteld, zodat dit bestand zichzelf
-// niet vindt; het sluit zichzelf bovendien uit (uitzondering 4). Een treffer in docs/adr/ of docs/specs/ telt niet: die mappen
-// staan niet in de opdracht (historie blijft).
+// agent-samenvoegen/AC-11: no external review service in the active workflow. The command from the spec (without the
+// fixtures) may only return exceptions 4 and 5 now, verbatim. The search word is assembled, so this file does not find
+// itself; it also excludes itself (exception 4). A hit in docs/adr/ or docs/specs/ does not count: those directories
+// are not in the command (history stays).
 const WOORD = ['co', 'dex'].join('');
 const ZICHZELF = 'test/docs/geen-externe-review-docs.test.ts';
 const PADEN = [
@@ -25,16 +25,16 @@ const PADEN = [
   'docs/dod.md',
 ];
 
-// GEWIJZIGD (agent-samenvoegen/AC-11, R-TEST-02): uitzondering 1 (de vijf metingbestanden) en 2 (stap 8 van de skill
-// opleveren en de twee metingzinnen in de doorloop) golden "tot de aparte meting-PR". Die PR is gemerged (#772, skill #773):
-// elke regel met het woord in die bestanden is een treffer.
-// GEWIJZIGD (templateregime AC-13, ADR 0089 punt 5): uitzondering 3 (de kop in test/rails/adr-herzien.test.ts) is vervallen;
-// dat testbestand is met adr-herzien.mjs verwijderd.
-// Uitzondering 5: per regel, alleen wat de bot nabouwt: in de opvolger van de oude omvang- en steekproeftests de regels met
-// de botnaam of de marker. Elke andere regel in dat bestand die het woord noemt, is een treffer.
-// GEWIJZIGD (eigenaarakkoord 2026-11-18, R-TEST-02): het woord staat niet meer in `scripts/`, dus de uitzondering voor de
-// sleutelregels in scripts/kit/check-docs.mjs en de vormen met de sleutel, `agentMerge.<woord>` en de afwezigheidstoets zijn
-// weg, met hun tests; één test bewijst dat een bestand buiten de uitzonderingen altijd een treffer is.
+// CHANGED (agent-samenvoegen/AC-11, R-TEST-02): exception 1 (the five measurement files) and 2 (step 8 of the skill
+// opleveren and the two measurement sentences in the walkthrough) applied "tot de aparte meting-PR". That PR is merged
+// (#772, skill #773): every line with the word in those files is a hit.
+// CHANGED (templateregime AC-13, ADR 0089 point 5): exception 3 (the heading in test/rails/adr-herzien.test.ts) has lapsed;
+// that test file was deleted together with adr-herzien.mjs.
+// Exception 5: per line, only what the bot reproduces: in the successor of the old size and sample tests the lines with
+// the bot name or the marker. Every other line in that file that names the word is a hit.
+// CHANGED (owner approval 2026-11-18, R-TEST-02): the word is no longer in `scripts/`, so the exception for the
+// key lines in scripts/kit/check-docs.mjs and the forms with the key, `agentMerge.<woord>` and the absence check are
+// gone, with their tests; one test proves that a file outside the exceptions is always a hit.
 const BOT_REGEL = new RegExp(`chatgpt-${WOORD}-connector|${WOORD}-review-state`, 'i');
 const UITZ5_TESTS = new Set(['test/scripts/pr-merge-omvang-steekproef.test.ts']);
 const GEEN_UITZONDERING = [
@@ -51,7 +51,7 @@ type Treffer = { bestand: string; regel: number; tekst: string };
 // file of any other source stays a hit.
 const VERBATIM_HISTORY = /^test\/scripts\/fixtures\/english-conversion\/rulebook\/verbatim\/docs__template__[^/]+\.json$/;
 
-/** Alle treffers buiten de uitzonderingen. */
+/** All hits outside the exceptions. */
 function buitenUitzonderingen(treffers: Treffer[]): Treffer[] {
   return treffers.filter((t) => {
     if (t.bestand === ZICHZELF) return false;

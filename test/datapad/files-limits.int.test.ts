@@ -4,9 +4,9 @@ import { z } from 'zod';
 import { MAX_FILE_BYTES, MAX_FILENAME_LENGTH } from '../../src/core/shared/limits.ts';
 import { required } from '../auth/harness.ts';
 
-// De grenzen in src/core/shared/limits.ts zijn gelijk aan de CHECK-waarden van public.files (spec bestandsopslag, "Grenzen";
-// zoals bij de audit log in audit-limits.int.test.ts): één bron in TypeScript, de database bewijst de grens. De rijen gaan als
-// de gebruiker zelf erin (SET LOCAL ROLE app_authenticated in een transactie die terugdraait, zoals de testkit). `pnpm test:db`.
+// The limits in src/core/shared/limits.ts equal the CHECK values of public.files (spec bestandsopslag, "Grenzen";
+// as for the audit log in audit-limits.int.test.ts): one source in TypeScript, the database proves the limit. The rows go in as
+// the user themselves (SET LOCAL ROLE app_authenticated in a transaction that rolls back, like the test kit). `pnpm test:db`.
 const pool = new pg.Pool({ connectionString: required('MIGRATOR_DATABASE_URL'), max: 1 });
 let client: pg.PoolClient;
 beforeEach(async () => {
@@ -29,7 +29,7 @@ afterAll(async () => {
 
 const sqlstate = z.object({ code: z.string() });
 
-// Voert één insert als de gebruiker uit in een savepoint; geeft 'ok' of de sqlstate.
+// Runs one insert as the user in a savepoint; returns 'ok' or the sqlstate.
 async function insertState(columns: { filename?: string; contentType?: string; sizeBytes?: number }): Promise<string> {
   await client.query('savepoint poging');
   try {

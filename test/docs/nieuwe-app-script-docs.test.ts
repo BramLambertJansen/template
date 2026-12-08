@@ -3,9 +3,9 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { ROOT, laadModule } from '../scripts/nieuwe-app-kit.ts';
 
-// Docs-tests van spec nieuwe-app-script (AC-15 en AC-16, bouwstap 1), geschreven vóór de bouw: playbook, docs/app-naslag.md,
-// .env.example en dev.mjs. Zonder omvangsgrens: de omvang van het playbook is een meting in `pnpm leespad` (ADR 0065 punt 2,
-// test/rails/leesbudget-playbook.test.ts). "Een template-update binnenhalen" blijft in bouwstap 1 ongewijzigd (werking 10).
+// Docs tests of spec nieuwe-app-script (AC-15 and AC-16, build step 1), written before the build: playbook, docs/app-naslag.md,
+// .env.example and dev.mjs. No size limit: the size of the playbook is a measurement in `pnpm leespad` (ADR 0065 point 2,
+// test/rails/leesbudget-playbook.test.ts). "Een template-update binnenhalen" stays unchanged in build step 1 (behaviour 10).
 const mod = await laadModule();
 
 function lees(pad: string): string {
@@ -14,7 +14,7 @@ function lees(pad: string): string {
   return readFileSync(bestand, 'utf8');
 }
 
-/** De sectie vanaf de kop tot de volgende kop van hetzelfde of een hoger niveau; leeg als de kop ontbreekt. */
+/** The section from the heading up to the next heading of the same or a higher level; empty if the heading is missing. */
 function sectie(tekst: string, kop: string): string {
   const niveau = /^#+/.exec(kop)?.[0].length ?? 1;
   const begin = tekst.split('\n').findIndex((regel) => regel === kop || regel.startsWith(`${kop} `));
@@ -103,9 +103,9 @@ describe('nieuwe-app-script/AC-15: het playbook noemt de deelcommando\'s in plaa
 
   test('nieuwe-app-script/AC-15 de naslagkoppen staan in docs/app-naslag.md en in het playbook alleen als verwijsregel', () => {
     const doel = naslag();
-    // CHANGED (english-conversion-docs/AC-22): docs/app-naslag.md carries the English headings; AC-tekst klopt.
+    // CHANGED (english-conversion-docs/AC-22): docs/app-naslag.md carries the English headings; AC text holds.
     // CHANGED (english-conversion-docs/AC-24): the playbook's pointer heading is the same English heading; the Dutch
-    // fallback is gone and the Dutch heading may not come back in either file; AC-tekst klopt.
+    // fallback is gone and the Dutch heading may not come back in either file; AC text holds.
     const paren: [string, string][] = [
       ['## Reference: daily work', '## Naslag: dagelijks werken'],
       ["## The app's own agent instructions", '## Eigen agentinstructies van de app'],
@@ -114,8 +114,8 @@ describe('nieuwe-app-script/AC-15: het playbook noemt de deelcommando\'s in plaa
     for (const [kop, nlKop] of paren) {
       expect(sectie(doel, kop).length, `${kop} staat met inhoud in docs/app-naslag.md`).toBeGreaterThan(300); // CHANGED (english-conversion-docs/AC-22)
       expect(sectie(doel, nlKop), `${nlKop} is no longer a heading in docs/app-naslag.md`).toBe(''); // CHANGED (english-conversion-docs/AC-22)
-      const inPlaybook = sectie(playbook, kop); // CHANGED (english-conversion-docs/AC-24): was `|| nlKop`; AC-tekst klopt
-      expect(sectie(playbook, nlKop), `${nlKop} is no longer a heading in the playbook`).toBe(''); // CHANGED (english-conversion-docs/AC-24): AC-tekst klopt
+      const inPlaybook = sectie(playbook, kop); // CHANGED (english-conversion-docs/AC-24): was `|| nlKop`; AC text holds
+      expect(sectie(playbook, nlKop), `${nlKop} is no longer a heading in the playbook`).toBe(''); // CHANGED (english-conversion-docs/AC-24): AC text holds
       expect(inPlaybook, `${kop} staat nog als kop in het playbook`).not.toBe('');
       expect(inPlaybook, `${kop} verwijst naar docs/app-naslag.md`).toContain('app-naslag.md');
       const inhoud = inPlaybook.split('\n').slice(1).filter((regel) => regel.trim() !== '');
@@ -123,7 +123,7 @@ describe('nieuwe-app-script/AC-15: het playbook noemt de deelcommando\'s in plaa
     }
   });
 
-  // Bouwstap 2 (repo-instellingen, 6.2-zin van AC-15 en werking 10).
+  // Build step 2 (repo-instellingen, the 6.2 sentence of AC-15 and behaviour 10).
   test('nieuwe-app-script/AC-15 6.2 noemt repo-instellingen, --controleer en het resultaatbestand, niet meer de commandoblokken', () => {
     const tekst = sectie(playbook, '### 6.2 Repo settings'); // CHANGED (english-conversion-docs/AC-24): was '### 6.2 Repo-instellingen'
     expect(tekst, '6.2 bestaat').not.toBe('');

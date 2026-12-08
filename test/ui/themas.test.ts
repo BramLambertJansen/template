@@ -3,8 +3,8 @@ import { themes } from '../../src/web/styles/themes.ts';
 import { readSrc, themeBlocks } from './app-themes.ts';
 import { currentTokens } from './token-resolve.ts';
 
-// Spec app-thema/AC-11: register (src/web/styles/themes.ts) en themablokken (theme.css) zijn gelijk, en een themablok zet
-// alleen tokens die bestaan (de drie lagen in src/core/web/styles). Elke fout noemt het thema.
+// Spec app-thema/AC-11: register (src/web/styles/themes.ts) and theme blocks (theme.css) are equal, and a theme block sets
+// only tokens that exist (the three layers in src/core/web/styles). Every error names the theme.
 const KNOWN = new Set(Object.keys(currentTokens().licht));
 const THEME = readSrc('web/styles/theme.css');
 
@@ -24,8 +24,8 @@ function themeProblems(register: Readonly<Record<string, unknown>>, css: string)
   ];
 }
 
-// Geen vaste themanamen: een app die de voorbeelden strak en zacht weghaalt of vervangt, houdt deze test groen. De
-// faalgevallen rekenen met een eigen fixture, los van het register van de app.
+// No fixed theme names: an app that removes or replaces the samples strak and zacht keeps this test green. The
+// failure cases compute with their own fixture, separate from the register of the app.
 const FIXTURE_CSS = [
   "[data-app-theme='a'] { --radius: 0; }",
   "[data-theme='dark'] [data-app-theme='a'] { --radius: 0; }",

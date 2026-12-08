@@ -2,8 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { expectAbsent } from './absence.ts';
 
-// Leerpunt #402: `expect(tekst).not.toMatch(/mandat/i)` bleef groen terwijl de bron "taakmandaat" noemde, want "mandaat"
-// bevat geen "mandat". expectAbsent bewijst eerst dat het patroon de genoemde vormen herkent, en pas dan de afwezigheid.
+// Lesson #402: `expect(tekst).not.toMatch(/mandat/i)` stayed green while the source mentioned "taakmandaat", because "mandaat"
+// does not contain "mandat". expectAbsent first proves that the pattern recognizes the given forms, and only then the absence.
 describe('expectAbsent', () => {
   test('slaagt als het patroon de voorbeelden herkent en de tekst geen match heeft', () => {
     expect(() => {
@@ -61,8 +61,8 @@ describe('expectAbsent', () => {
   });
 });
 
-// Leerpunt #875: `leerpunt-bewijs` telt een gefaalde test alleen als rood als de fout een AssertionError is. De
-// afwezigheidsfout is een inhoudelijke fout; een opzetfout (kapot patroon of voorbeelden) blijft een gewone Error.
+// Lesson #875: `leerpunt-bewijs` counts a failed test as red only if the error is an AssertionError. The
+// absence error is a substantive error; a setup error (broken pattern or examples) stays a plain Error.
 function foutnaam(run: () => void): string {
   try {
     run();

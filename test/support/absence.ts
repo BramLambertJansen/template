@@ -1,19 +1,19 @@
-// Afwezigheidstest die eerst zijn patroon bewijst (leerpunt #402). `expect(tekst).not.toMatch(/mandat/i)` bleef groen
-// terwijl de bron "taakmandaat" noemde: een negatieve assertie met een patroon dat de vormen in de bron niet herkent,
-// bewijst niets. Daarom eerst: elk voorbeeld in `recognizes` matcht (te smal faalt), geen voorbeeld in `allows` matcht
-// (te breed faalt). Pas daarna de afwezigheid. De rail `rails/afwezigheid` (eslint.config.js) laat alleen deze route toe.
+// Absence test that first proves its pattern (lesson #402). `expect(tekst).not.toMatch(/mandat/i)` stayed green
+// while the source mentioned "taakmandaat": a negative assertion with a pattern that does not recognize the forms in the source
+// proves nothing. So first: every example in `recognizes` matches (too narrow fails), no example in `allows` matches
+// (too broad fails). Only then the absence. The rail `rails/afwezigheid` (eslint.config.js) allows only this route.
 
 import { assert } from 'vitest';
 
 export interface AbsenceExamples {
-  /** Elke vorm die in de gecontroleerde bron kan staan, per taalvariant ("mandaat" én "mandate"). */
+  /** Every form that can appear in the checked source, per language variant ("mandaat" and "mandate"). */
   readonly recognizes: readonly [string, ...string[]];
-  /** Vormen die wel mogen staan; het patroon mag ze niet raken. */
+  /** Forms that may appear; the pattern must not hit them. */
   readonly allows?: readonly string[];
 }
 
 export function expectAbsent(text: string, pattern: RegExp, examples: AbsenceExamples): void {
-  // Zonder g en y: `test()` en `exec()` hangen dan niet af van `lastIndex` van een eerdere aanroep.
+  // Without g and y: `test()` and `exec()` then do not depend on `lastIndex` of an earlier call.
   const plain = new RegExp(pattern.source, pattern.flags.replace(/[gy]/g, ''));
   if (examples.recognizes.length === 0) {
     throw new Error(`expectAbsent: geef minstens één voorbeeld dat ${String(pattern)} moet herkennen`);
@@ -28,8 +28,8 @@ export function expectAbsent(text: string, pattern: RegExp, examples: AbsenceExa
       throw new Error(`expectAbsent: ${String(pattern)} raakt het toegestane "${example}"; het patroon is te breed`);
     }
   }
-  // De afwezigheid zelf is een assertie (leerpunt #875): leerpunt-bewijs telt alleen een AssertionError als rood op de
-  // basis. De opzetfouten hierboven blijven een gewone Error; dan is de test zelf kapot.
+  // The absence itself is an assertion (lesson #875): leerpunt-bewijs counts only an AssertionError as red on the
+  // base. The setup errors above stay a plain Error; then the test itself is broken.
   const found = plain.exec(text);
   if (found !== null) {
     assert.fail(`expectAbsent: ${String(pattern)} vindt "${found[0]}" op positie ${String(found.index)} in de tekst`);

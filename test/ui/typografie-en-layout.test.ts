@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 
-// Bron-eisen van spec typografie-en-layout die de DOM niet kan bewijzen: welke klassen in features staan, dat Section
-// Heading gebruikt en dat de vier componenten via de app-barrel bereikbaar zijn.
+// Source requirements of spec typografie-en-layout that the DOM cannot prove: which classes are in features, that Section
+// uses Heading and that the four components are reachable through the app barrel.
 const root = new URL('../../', import.meta.url);
 const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
 
-// Alle klassen uit className="…" en className={cn('…')}-achtige letterlijke strings in de bron.
+// All classes from className="…" and className={cn('…')}-like literal strings in the source.
 function classNames(source: string): string[] {
   const literals = [...source.matchAll(/className=(?:"([^"]*)"|\{[^}]*?'([^']*)'[^}]*\})/g)].map(
     (match) => match[1] ?? match[2] ?? '',

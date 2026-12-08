@@ -19,11 +19,11 @@ import {
   uniqueId,
 } from './role-register-harness.ts';
 
-// Spec rollenregister (ST-16): een app voegt rollen toe zonder core te wijzigen. Routes via de testkit (`asUser`), echte
-// createApp en withUser, tegen de echte database (`pnpm test:db`). Testregister: planner (geen beheer), eigenaar (beheer),
-// toezicht (beheer). Testtabel: eigenaar heeft accounts:read en accounts:manage, toezicht en planner me:read.
-// De rollen zijn gecommit (de testkit ziet ze alleen zo) en worden opgeruimd in beforeAll en afterAll (idempotent); `spook`
-// staat wel in app.roles maar niet in het register (AC-12).
+// Spec rollenregister (ST-16): an app adds roles without changing core. Routes via the test kit (`asUser`), real
+// createApp and withUser, against the real database (`pnpm test:db`). Test register: planner (no admin), eigenaar (admin),
+// toezicht (admin). Test table: eigenaar has accounts:read and accounts:manage, toezicht and planner me:read.
+// The roles are committed (the test kit only sees them that way) and are cleaned up in beforeAll and afterAll (idempotent);
+// `spook` is in app.roles but not in the register (AC-12).
 const GHOST = 'spook';
 const migrator = migratorPool();
 const pool = createPool(required('MIGRATOR_DATABASE_URL'));
@@ -43,7 +43,7 @@ afterAll(async () => {
   }
 });
 
-// Het register en de routes van de app in het klein; `plannerBeheer` zet de vlag van planner in de code (AC-16).
+// The register and the routes of the app in miniature; `plannerBeheer` sets the flag of planner in the code (AC-16).
 function kit(plannerBeheer: boolean) {
   const register = defineRoles({
     planner: { beheer: plannerBeheer },
@@ -251,8 +251,8 @@ describe('de beheervlag verandert mee met het register', () => {
     await migrator.query("select app.register_role('eigenaar', false)");
     try {
       const eigenaar = await db.asUser('eigenaar', { sessionStrength: 'mfa' });
-      // Na elkaar, niet tegelijk: de testkit heeft één verbinding, en een geweigerde aanroep naast een lopende query laat
-      // die query in een afgebroken transactie vallen.
+      // One after the other, not at the same time: the test kit has one connection, and a refused call next to a running query
+      // makes that query end up in an aborted transaction.
       expect(await isMfaAdmin(eigenaar)).toBe(false);
       const assign = db.withUser(eigenaar.actor, async (tx) => {
         await tx.execute(sql`select app.assign_role(${eigenaar.actor.userId}, 'user')`);
@@ -264,8 +264,8 @@ describe('de beheervlag verandert mee met het register', () => {
   });
 });
 
-// AC-4 en AC-5 met de echte withUser en gecommitte accounts: set_account_blocked eist een account met wachtwoord, en de
-// testkit kan er geen aanmaken. De vorm per functie staat in db/tests/roles.sql.
+// AC-4 and AC-5 with the real withUser and committed accounts: set_account_blocked requires an account with a password, and
+// the test kit cannot create one. The form per function is in db/tests/roles.sql.
 describe('accountbeheer is voor beheerrollen met mfa (database)', () => {
   const eig = UserId.parse(uniqueId('roles-eig'));
   const pl = UserId.parse(uniqueId('roles-pl'));

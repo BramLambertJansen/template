@@ -3,10 +3,10 @@ import pg from 'pg';
 import { afterAll, expect, test } from 'vitest';
 import { required } from '../auth/harness.ts';
 
-// Spec koppelingsregister/AC-9 (R-TEST-03): twee gelijktijdige `app.set_integration_enabled(x, true)` zonder rij geven één
-// rij en één auditregel. Een derde verbinding houdt de advisory lock van de functie vast tot beide aanroepen erop wachten;
-// zo lopen ze echt gelijk op. Als app_migrator zonder actor (de scripttak, OV-7); elke run een eigen naam. De pool heeft
-// vier verbindingen: de lock, twee wachtende aanroepen en de poll van waitForBothLocks.
+// Spec koppelingsregister/AC-9 (R-TEST-03): two concurrent `app.set_integration_enabled(x, true)` without a row give one
+// row and one audit row. A third connection holds the function's advisory lock until both calls wait on it; that way
+// they really run in parallel. As app_migrator without an actor (the script branch, OV-7); each run its own name. The pool
+// has four connections: the lock, two waiting calls and the poll of waitForBothLocks.
 
 const APPLICATION = 'koppeling-race';
 const pool = new pg.Pool({

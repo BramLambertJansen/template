@@ -19,10 +19,10 @@ import { baseRoles } from '../../src/core/shared/roles.ts';
 import { createContracts } from '../../src/core/shared/contract.ts';
 import { required } from '../auth/harness.ts';
 
-// Spec koppelingsregister: de lezing in een echte withUser (via createApp en via guardWithUser, dus onder de markering),
-// AC-3 aan de kant van de client (geen rij = uit, geen aanroep) en het routedeel van AC-2 (503 met precies
-// `{ code, requestId }`). Echte database via de testkit (`pnpm test:db`); alleen de partner is nagebootst (R-UIT-07).
-// Elke run gebruikt een eigen koppelingsnaam: zonder rij in app.integration_switches staat hij uit (OV-2).
+// Spec koppelingsregister: the reading in a real withUser (via createApp and via guardWithUser, so under the marker),
+// AC-3 on the client side (no row = off, no call) and the route part of AC-2 (503 with exactly
+// `{ code, requestId }`). Real database via the test kit (`pnpm test:db`); only the partner is faked (R-UIT-07).
+// Each run uses its own integration name: without a row in app.integration_switches it is off (OV-2).
 
 const pool = createPool(required('MIGRATOR_DATABASE_URL'));
 afterAll(async () => {
@@ -40,7 +40,7 @@ const TRAITS = {
 
 const ping = { requestId: 'r-koppeling', method: 'GET', path: '/ping', schema: z.object({ id: z.string() }) } as const;
 
-// Wat de routes van deze test achterlaten; elke test zet het opnieuw.
+// What the routes of this test leave behind; each test sets it again.
 interface State {
   name: string;
   reading: SwitchReading | null;

@@ -24,12 +24,12 @@ import { RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_SECONDS, type RateLimits } from '../.
 import { createAccountTestApp, PASSWORD } from '../api/account-harness.ts';
 import { APP_ORIGIN, Browser, inviteAndSend, latestMailTo, required, tokenFrom, uniqueEmail } from '../auth/harness.ts';
 
-// Spec partnerstap (AC-1 t/m AC-4, AC-6 t/m AC-12, AC-14): een route met partnerstap (definePartnerRoute) door de echte
-// createApp, echte sessies (Better Auth via de productie-authGateway, een cookie per browser, MFA via TOTP), de echte
-// withUser op een eigen pool (createWithUser via createTestApp, niet beginTestDb: die houdt zelf een verbinding vast en
-// negeert readOnly) en de echte database (`pnpm test:db`). Alleen de partner is nagebootst (R-UIT-07); "0 aanroepen" =
-// de teller van de nep-partner blijft 0. De tellers van AC-12 zijn spionnen die doorgeven aan de echte gateway en withUser.
-// Gebruikers, rollen en de stand van de koppeling worden gecommit; elke run een eigen koppelingsnaam.
+// Spec partnerstap (AC-1 through AC-4, AC-6 through AC-12, AC-14): a route with a partner step (definePartnerRoute) through
+// the real createApp, real sessions (Better Auth via the production authGateway, a cookie per browser, MFA via TOTP), the
+// real withUser on its own pool (createWithUser via createTestApp, not beginTestDb: that holds a connection itself and
+// ignores readOnly) and the real database (`pnpm test:db`). Only the partner is faked (R-UIT-07); "0 aanroepen" = the
+// counter of the fake partner stays 0. The counters of AC-12 are spies that pass through to the real gateway and withUser.
+// Users, roles and the state of the integration are committed; each run has its own integration name.
 
 const setup = createAccountTestApp();
 const { pool, migrator, authDb } = setup;
@@ -51,14 +51,14 @@ const integrations = registerIntegrations([
   { name: OFF, hosts: ['127.0.0.1'], traits: TRAITS },
 ]);
 
-// Een echte gebruiker met een echte sessie (cookie in de browser): uitgenodigd, wachtwoord ingesteld, ingelogd.
+// A real user with a real session (cookie in the browser): invited, password set, signed in.
 interface SignedIn {
   readonly id: UserId;
   readonly browser: Browser;
 }
 const created: UserId[] = [];
 
-// Zonder rol: zoals setup.account, maar zonder app.assign_role.
+// Without a role: like setup.account, but without app.assign_role.
 async function withoutRole(): Promise<{ userId: string; browser: Browser }> {
   const email = uniqueEmail('partnerstap-geen-rol');
   const { userId } = await inviteAndSend(setup.auth, { name: 'Partnerstap Zonder Rol', email });
@@ -67,7 +67,7 @@ async function withoutRole(): Promise<{ userId: string; browser: Browser }> {
   return { userId, browser: await setup.signIn(email) };
 }
 
-// Een sessie van deze sterkte; 'mfa' schrijft TOTP in en bevestigt hem, zodat de sessie een MFA-sessie wordt.
+// A session of this strength; 'mfa' enrols TOTP and confirms it, so the session becomes an MFA session.
 async function signedIn(role: Role | null, strength: SessionStrength): Promise<SignedIn> {
   const { userId, browser } = role === null ? await withoutRole() : await setup.account(role, 'Partnerstap Test');
   const id = UserId.parse(userId);
@@ -76,7 +76,7 @@ async function signedIn(role: Role | null, strength: SessionStrength): Promise<S
   return { id, browser };
 }
 
-// Een tweede admin: leest de auditregels en deactiveert of blokkeert, via withUser met een MFA-actor (vorm
+// A second admin: reads the audit rows and deactivates or blocks, via withUser with an MFA actor (shape of
 // account-lifecycle).
 let observer: SignedIn;
 beforeAll(async () => {
@@ -85,8 +85,8 @@ beforeAll(async () => {
   observer = await signedIn('admin', 'password');
 });
 afterAll(async () => {
-  // Schakelaarrijen en auditregels blijven staan (geen DELETE-policy, audit_log_delete_expired_only); de unieke naam per
-  // run voorkomt botsingen, zoals in race.int.test.ts. De koppeling gaat uit, gebruikers en rollen gaan weg.
+  // Switch rows and audit rows stay (no DELETE policy, audit_log_delete_expired_only); the unique name per run
+  // prevents collisions, as in race.int.test.ts. The integration is switched off, users and roles are removed.
   await Promise.allSettled([
     migrator.query('select app.set_integration_enabled($1, false)', [ON]),
     ...created.toReversed().map((id) => authDb.query('delete from "user" where id = $1', [id])),
@@ -94,7 +94,7 @@ afterAll(async () => {
   await setup.close();
 });
 
-// Wat de routes van deze test doen en achterlaten; elke test zet het opnieuw.
+// What the routes of this test do and leave behind; each test sets it again.
 interface State {
   loadMode: 'role' | 'not-found' | 'audit';
   callMode: 'partner' | 'error';
@@ -151,7 +151,7 @@ afterEach(async () => {
   await partner.close();
 });
 
-// Services van de testapp: een client per koppeling, op de nep-partner van deze test, met één poging.
+// Services of the test app: a client per integration, on the fake partner of this test, with one attempt.
 interface Services {
   readonly client: (name: string) => IntegrationClient;
 }
@@ -180,8 +180,8 @@ const item = z.object({ id: z.string() }).strict();
 const contractFor = (path: `/${string}`) =>
   defineContract({ method: 'POST', path, input, output, permission: 'partner:read', rateLimit: 'duur' });
 
-// De stap van elke partnerroute hier: load leest met de tx de eigen rij in public.user_roles en geeft de rol als ID
-// (AC-8), of gooit NOT_FOUND (AC-3), of schrijft een auditregel in de eerste transactie (AC-10).
+// The step of every partner route here: load reads its own row in public.user_roles with the tx and returns the role as
+// ID (AC-8), or throws NOT_FOUND (AC-3), or writes an audit row in the first transaction (AC-10).
 const loadRole = async ({ tx }: { tx: Tx }): Promise<string> => {
   state.loads += 1;
   if (state.loadMode === 'not-found') throw new AppError('NOT_FOUND');
@@ -227,7 +227,7 @@ const offRoute = definePartnerRoute(contractFor('/partnerstap/uit'), stepFor(OFF
   state.handlers += 1;
   return { id: ctx.partner.id };
 });
-// AC-8: de handler roept zelf de client aan, onder de markering van de tweede transactie.
+// AC-8: the handler calls the client itself, under the marker of the second transaction.
 const handlerCallsRoute = definePartnerRoute(
   contractFor('/partnerstap/handler-roept-aan'),
   stepFor(ON),
@@ -240,14 +240,14 @@ const handlerCallsRoute = definePartnerRoute(
     return { id: ctx.partner.id };
   },
 );
-// AC-12: een gewone route zonder stap.
+// AC-12: a plain route without a step.
 const plainRoute = defineRoute(contractFor('/partnerstap/gewoon'), () => {
   state.handlers += 1;
   return { id: 'gewoon' };
 });
 const routes = [onRoute, offRoute, handlerCallsRoute, plainRoute];
 
-// Spionnen (AC-12): tellen elke aanroep en geven door aan de echte gateway en de echte withUser.
+// Spies (AC-12): count every call and pass through to the real gateway and the real withUser.
 const countedGateway: AuthGateway = {
   handler: realGateway.handler,
   getSession: async (headers) => {
@@ -264,7 +264,7 @@ interface Send {
   readonly user: SignedIn;
   readonly body?: unknown;
 }
-// Een POST met de cookies, het IP en de CSRF-headers van de browser van de gebruiker, zoals de SPA (Browser.send).
+// A POST with the cookies, the IP and the CSRF headers of the user's browser, like the SPA (Browser.send).
 function send(path: string, { user, body = {} }: Send): Promise<Response> {
   const app = createApp<Services>({
     appOrigin: APP_ORIGIN,
@@ -293,7 +293,7 @@ async function outcome(response: Response): Promise<[number, unknown]> {
 
 const calls = (): number => partner.requests.length;
 
-// Wacht tot de nep-partner het verzoek ontvangt (AC-4, AC-11, AC-14).
+// Waits until the fake partner receives the request (AC-4, AC-11, AC-14).
 async function untilPartnerReceived(): Promise<void> {
   for (let attempt = 0; attempt < 300; attempt += 1) {
     if (partner.requests.length >= 1) return;
@@ -302,7 +302,7 @@ async function untilPartnerReceived(): Promise<void> {
   throw new Error('de nep-partner kreeg geen verzoek');
 }
 
-// De auditregels van één verzoek, gelezen door de tweede admin met MFA (audit_log_select_admin).
+// The audit rows of one request, read by the second admin with MFA (audit_log_select_admin).
 async function auditRows(requestId: string | null): Promise<{ action: string; target_id: string }[]> {
   return realWithUser({ userId: observer.id, sessionStrength: 'mfa' }, async (tx) => {
     const { rows } = await tx.execute<{ action: string; target_id: string }>(
@@ -386,7 +386,7 @@ describe('partnerstap/AC-3: samen optredende situaties, elk met 0 aanroepen', ()
   test('partnerstap/AC-3: rate limit op + alles verder geldig: RATE_LIMITED', async () => {
     state.rateLimits = { ...RATE_LIMIT_MAX, duur: 1 };
     const admin = await signedIn('admin', 'mfa');
-    // De enige plek van duur in dit venster vooraf verbruiken, met dezelfde sleutel als de route (bucket + actor).
+    // Use up the only slot of duur in this window beforehand, with the same key as the route (bucket + actor).
     await realWithUser({ userId: admin.id, sessionStrength: 'mfa' }, () => Promise.resolve(null), {
       rateLimit: { bucket: 'duur', windowSeconds: RATE_LIMIT_WINDOW_SECONDS, max: 1 },
     });

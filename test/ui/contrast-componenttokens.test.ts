@@ -4,9 +4,9 @@ import { describe, expect, test } from 'vitest';
 import { contrast } from './oklch-contrast.ts';
 import { resolveTokens, TOKEN_FILES, type Mode } from './token-resolve.ts';
 
-// Spec app-thema/AC-5: elk kleurpaar van een component (`--<component>-bg` met `--<component>-fg`) haalt 4,5:1 en de
-// focusring is minstens 2 px, in licht én donker, met het thema van de app (theme.css) erbij. Een thema dat een paar of
-// de ring breekt, laat deze test falen met het paar of het token in de melding.
+// Spec app-thema/AC-5: every colour pair of a component (`--<component>-bg` with `--<component>-fg`) reaches 4,5:1 and the
+// focus ring is at least 2 px, in light and dark, with the theme of the app (theme.css) added. A theme that breaks a pair or
+// the ring makes this test fail with the pair or the token in the message.
 const read = (file: string) => readFileSync(path.join(import.meta.dirname, '../../src', file), 'utf8');
 const BASE = TOKEN_FILES.map(read).join('\n');
 const THEME = read('web/styles/theme.css');
@@ -15,12 +15,12 @@ const MIN_TEXT = 4.5;
 const MIN_RING_PX = 2;
 const REM_PX = 16;
 
-// De kleurparen uit components.css: elk --<x>-bg met een --<x>-fg.
+// The colour pairs from components.css: every --<x>-bg with a --<x>-fg.
 const PAIRS = Object.keys(resolveTokens(BASE, 'licht'))
   .filter((name) => name.endsWith('-bg'))
   .map((bg) => [bg.replace(/-bg$/, '-fg'), bg] as const);
 
-// px of rem naar px; `max(a, b)` met beide meetbaar naar de grootste. Wat niet te meten is, telt als 0 (faalt dus).
+// px or rem to px; `max(a, b)` with both measurable to the largest. What cannot be measured counts as 0 (so it fails).
 function toPx(value: string): number {
   const max = /^max\((.+)\)$/.exec(value);
   if (max?.[1] !== undefined) return Math.max(...max[1].split(',').map((part) => toPx(part.trim())));

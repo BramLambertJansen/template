@@ -12,8 +12,8 @@ import { createContracts } from '../../src/core/shared/contract.ts';
 import { UserId } from '../../src/core/shared/ids.ts';
 import { required } from '../auth/harness.ts';
 
-// requestId in de database (spec audit-log, deel A, AC-1 t/m AC-3): withUser() zet app.request_id met is_local = true,
-// zodat de waarde bij de commit verdwijnt, ook achter een pooler in transaction mode. Alleen via `pnpm test:db` (ADR 0044).
+// requestId in the database (spec audit-log, part A, AC-1 to AC-3): withUser() sets app.request_id with is_local = true,
+// so the value disappears at commit, also behind a pooler in transaction mode. Only via `pnpm test:db` (ADR 0044).
 const actor = (name: string) => ({ userId: UserId.parse(name), sessionStrength: 'password' }) as const;
 const idOf = z.object({ id: z.string().nullable() });
 const READ_ID = "select nullif(current_setting('app.request_id', true), '') as id";
@@ -24,7 +24,7 @@ const targets = [
 ];
 
 describe.each(targets)('app.request_id in withUser, $name', ({ url }) => {
-  // Eén verbinding: de tweede aanroep hergebruikt dezelfde sessie, dus een lek zou zichtbaar zijn.
+  // One connection: the second call reuses the same session, so a leak would be visible.
   const pool = new pg.Pool({ connectionString: url, max: 1 });
   const withUser = createWithUser(pool);
   afterAll(async () => {

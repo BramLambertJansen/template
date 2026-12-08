@@ -18,9 +18,9 @@ import { baseRoles } from '../../src/core/shared/roles.ts';
 import { createContracts } from '../../src/core/shared/contract.ts';
 import { required } from '../auth/harness.ts';
 
-// Spec uitgaande-client AC-15 (de client weigert in withUser en afterCommit) en het routedeel van AC-11 (een partnerfout
-// wordt 502 met precies `{ code, requestId }`). Echte createApp en echte withUser via de testkit (`pnpm test:db`); alleen
-// de partner is nagebootst (R-UIT-07). "Geen aanroep": de teller van de nep-partner blijft 0.
+// Spec uitgaande-client AC-15 (the client refuses in withUser and afterCommit) and the route part of AC-11 (a partner error
+// becomes 502 with exactly `{ code, requestId }`). Real createApp and real withUser via the test kit (`pnpm test:db`); only
+// the partner is faked (R-UIT-07). "No call": the counter of the fake partner stays 0.
 
 const pool = createPool(required('MIGRATOR_DATABASE_URL'));
 afterAll(async () => {
@@ -31,7 +31,7 @@ const pong = z.object({ id: z.string() }).strict();
 type Pong = OutboundResult<typeof pong, never>;
 const ping = { requestId: 'r-outbound', method: 'GET', path: '/ping', schema: pong } as const;
 
-// Wat de handlers van deze test gebruiken en achterlaten; elke test zet het opnieuw.
+// What the handlers of this test use and leave behind; each test sets it again.
 interface State {
   client: OutboundClient | null;
   pending: Promise<Pong> | null;
@@ -84,7 +84,7 @@ const inAfterCommit = defineRoute(contractFor('/outbound/after-commit'), ({ afte
 });
 const voidInHandler = defineRoute(contractFor('/outbound/void'), () => {
   const pending = clientOf().call(ping);
-  // De afwijzing blijft zichtbaar via state.pending; deze catch voorkomt alleen een onafgehandelde afwijzing.
+  // The rejection stays visible via state.pending; this catch only prevents an unhandled rejection.
   pending.catch(() => undefined);
   state.pending = pending;
   return Promise.resolve(null);

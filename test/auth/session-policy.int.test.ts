@@ -7,7 +7,7 @@ import { createAccountTestApp, NEW_PASSWORD, PASSWORD } from '../api/account-har
 const t = createAccountTestApp({ lockTimeoutMs: 250 });
 afterAll(() => t.close());
 
-// Laat de sessie bewust staan: dit is de toestand na een mislukte revokeAll na de block-commit.
+// Leaves the session in place on purpose: this is the state after a failed revokeAll after the block commit.
 async function blocked() {
   const account = await t.account('user');
   await t.migrator.query('update better_auth."user" set blocked_at = now() where id = $1', [account.userId]);

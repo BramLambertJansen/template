@@ -3,9 +3,9 @@ import path from 'node:path';
 import { compile } from 'tailwindcss';
 import { describe, expect, test } from 'vitest';
 
-// Spec semantische-tokens, deel 3a (typografie en dichtheid). "Tailwind-compilatie" = src/web/styles/app.css met
-// compile() uit tailwindcss en de genoemde kandidaten; imports lossen we zelf op, zodat een fixture-thema theme.css
-// kan vervangen (AC-4). AC-7 is de lettertypeguard als pure functie, op de echte bron en op vier foute fixtures.
+// Spec semantische-tokens, part 3a (typography and density). "Tailwind-compilatie" = src/web/styles/app.css with
+// compile() from tailwindcss and the named candidates; we resolve imports ourselves, so that a fixture theme can replace
+// theme.css (AC-4). AC-7 is the font guard as a pure function, on the real source and on four wrong fixtures.
 const root = path.join(import.meta.dirname, '../..');
 const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
 const APP_CSS = 'src/web/styles/app.css';
@@ -30,7 +30,7 @@ async function compileApp(candidates: string[], theme?: string): Promise<string>
   return compiler.build(candidates);
 }
 
-// De declaratieblok(ken) van één klasse in de uitvoer, bijvoorbeeld `.text-sm { … }`.
+// The declaration block(s) of one class in the output, for example `.text-sm { … }`.
 function rule(output: string, className: string): string | undefined {
   const pattern = new RegExp(`(?:^|\\s)\\.${className.replace(/[\\^$.*+?()[\]{}|/-]/g, '\\$&')}\\s*\\{([^}]*)\\}`, 'm');
   return pattern.exec(output)?.[1];
@@ -152,7 +152,7 @@ describe('semantische-tokens 3a: dichtheid', () => {
   });
 });
 
-// AC-7: de lettertypeguard. Pure functie op CSS-bestanden (pad → inhoud) en bestandsnamen in de fontmap.
+// AC-7: the font guard. Pure function on CSS files (path → content) and file names in the font folder.
 type FontInput = { css: Map<string, string>; fontFiles: string[] };
 
 const EXTERNAL_URL = /url\(\s*['"]?\s*(?:https?:|\/\/)/i;
@@ -244,7 +244,7 @@ describe('semantische-tokens 3a: lettertypen', () => {
       }),
     ).toStrictEqual([]);
 
-    // De CSP blijft zonder font-src: lettertypen komen alleen uit de eigen build (default-src 'self').
+    // The CSP stays without font-src: fonts come only from the app's own build (default-src 'self').
     expect(read('src/core/api/http/security-headers.ts')).not.toMatch(/font-src/);
   });
 });

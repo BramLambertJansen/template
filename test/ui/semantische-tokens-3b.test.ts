@@ -3,8 +3,8 @@ import path from 'node:path';
 import { compile } from 'tailwindcss';
 import { describe, expect, test } from 'vitest';
 
-// Spec semantische-tokens, deel 3b (status, lagen en beweging): AC-9, AC-13, AC-14 en AC-15. "Tailwind-compilatie" =
-// src/web/styles/app.css met compile() uit tailwindcss en de genoemde kandidaten, zoals in semantische-tokens.test.ts (3a).
+// Spec semantische-tokens, part 3b (status, layers and motion): AC-9, AC-13, AC-14 and AC-15. "Tailwind-compilatie" =
+// src/web/styles/app.css with compile() from tailwindcss and the named candidates, as in semantische-tokens.test.ts (3a).
 const root = path.join(import.meta.dirname, '../..');
 const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
 const APP_CSS = 'src/web/styles/app.css';
@@ -29,7 +29,7 @@ async function compileApp(candidates: string[]): Promise<string> {
 
 const escape = (value: string) => value.replace(/[\\^$.*+?()[\]{}|/-]/g, '\\$&');
 
-// De declaratieblok(ken) van één klasse in de uitvoer, bijvoorbeeld `.z-toast { … }`.
+// The declaration block(s) of one class in the output, for example `.z-toast { … }`.
 function rule(output: string, className: string): string | undefined {
   return new RegExp(`(?:^|\\s)\\.${escape(className)}\\s*\\{([^}]*)\\}`, 'm').exec(output)?.[1];
 }
@@ -41,7 +41,7 @@ function declarations(source: string, selector: string): Map<string, string> {
   return new Map([...blocks.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1] ?? '', (m[2] ?? '').trim()]));
 }
 
-// Verwijst de regel naar het token, rechtstreeks of via een themavariabele van Tailwind die naar het token wijst?
+// Does the rule refer to the token, directly or through a Tailwind theme variable that points to the token?
 function usesToken(output: string, body: string, token: string): boolean {
   if (body.includes(`var(${token})`)) return true;
   return [...body.matchAll(/var\((--[\w-]+)/g)].some(([, name]) =>
@@ -138,7 +138,7 @@ describe('semantische-tokens 3b: beweging', () => {
   });
 });
 
-// AC-15: kale getallen en arbitrary values voor laag, duur, easing en vertraging, ook achter een variant (focus:, backdrop:).
+// AC-15: bare numbers and arbitrary values for layer, duration, easing and delay, also behind a variant (focus:, backdrop:).
 const RAW = /(?:^|:)!?-?(?:z-\d|z-\[|duration-\d|duration-\[|ease-\[|delay-\d)/;
 const classTokens = (content: string) => content.split(/[\s'"`]+/).filter((token) => token.length > 0);
 
