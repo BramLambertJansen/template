@@ -2,15 +2,15 @@ import { describe, expect, test } from 'vitest';
 import { teltAlsOntbrekend } from '../../scripts/kit/leerpunt-check.mjs';
 import { expectNegativeTable } from '../support/negative-table.ts';
 
-// Spec leerlus-bewijs AC-13: een duplicaatdoel dat niet bestaat geeft geen fout maar "bestaat niet". GitHub geeft een 404
-// voor een onbekend nummer en een 410 (Gone) voor een verwijderd issue; beide tellen als ontbrekend doel, zodat de job het
-// label nog zet en de volgende duplicaatcomment nog toetst. Zonder `magOntbreken` blijft elke fout een fout.
+// Spec leerlus-bewijs AC-13: a duplicate target that does not exist gives no error but "does not exist". GitHub gives a
+// 404 for an unknown number and a 410 (Gone) for a deleted issue; both count as a missing target, so the job still sets
+// the label and still checks the next duplicate comment. Without `magOntbreken` every error stays an error.
 describe('leerlus-bewijs/AC-13 een ontbrekend of verwijderd doel crasht de job niet', () => {
   test.each([404, 410])('leerlus-bewijs/AC-13: doelopvraag met status %i telt als ontbrekend', (status) => {
     expect(teltAlsOntbrekend(status, { magOntbreken: true })).toBe(true);
   });
 
-  // Negatieve tabel (rails/negatieve-tabel, leerpunt #401): de basis telt als ontbrekend, elke rij wijzigt één voorwaarde.
+  // Negative table (rails/negatieve-tabel, lesson #401): the base counts as missing, each row changes one condition.
   test.each([404, 410])(
     'leerlus-bewijs/AC-13: vanaf status %i maakt een andere status of geen magOntbreken het weer een fout',
     (status) => {

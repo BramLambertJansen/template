@@ -1,66 +1,68 @@
-// Kleine shell-lezer voor het rolhek (framework §8, ADR 0045): splitst een Bash-commando in losse commando's (`;`, `&&`, `||`,
-// `|`, `&`, regeleinde), haalt aanhalingstekens weg, slaat heredoc-teksten over en verzamelt redirect-doelen. Bewust geen
-// volledige shell: wat tekstheuristiek niet vangt (`bash -c`, `node -e`, `$(…)`), vangt de goedkeuring uit CODEOWNERS (ADR 0089, ADR 0091).
+// Small shell reader for the role gate (framework §8, ADR 0045): splits a Bash command into separate commands (`;`,
+// `&&`, `||`, `|`, `&`, line end), removes quotes, skips heredoc texts and collects redirect targets. Deliberately no
+// full shell: what text heuristics do not catch (`bash -c`, `node -e`, `$(…)`), the approval from CODEOWNERS catches
+// (ADR 0089, ADR 0091).
 
 /**
  * @typedef {{ words: string[], redirects: string[], expanded?: string[], patterns?: string[], raws?: string[], ruim?: boolean,
  *   inputs?: string[], kopieen?: string[], scheiding?: string }} Command
- * `redirects`: uitvoerdoelen (`>`, `>>`, `>|`, `&>`, `&>>`, `>&<bestand>`, `<>`, ook met een fd-nummer).
- * `inputs`: invoerdoelen (`<`, `<<<`, `<&`, en de delimiter van een heredoc na `<<`); spec rolhek-lezen/AC-12.
- * `kopieen`: kopieën van een descriptor (`2>&1`, `>&-`); die schrijven geen bestand.
- * `scheiding`: de operator na het segment (`;`, `&&`, `||`, `|`, `|&`, `&`, `(`, `)`, newline), leeg aan het einde.
- * `raws`: per woord van `words` (zelfde index) de ruwe tekst zoals in het commando, met quotes en escapes.
- * `expanded`: woorden waarin de shell nog uitbreidt (`$` of een backtick buiten enkele aanhalingstekens, ook `$'…'`); hun
- * waarde hier is dus niet wat het programma krijgt.
- * `patterns`: per woord van `words` (zelfde index) de vorm waarin glob-, brace- en tildetekens tussen aanhalingstekens of na
- * een backslash `QUOTED` zijn; bash expandeert die daar niet (spec rolhek-vooraf AC-2 (b)).
- * `ruim`: het commando (of de substitutie eromheen) bevat een `\`, `'` of `"`; een glob-klasse in een woord of redirect leest
- * dan ruim (`globTekstRegex`; review B3, #622, spec rolhek-vooraf AC-3, eigenaarbesluit 7 november 2026).
+ * `redirects`: output targets (`>`, `>>`, `>|`, `&>`, `&>>`, `>&<bestand>`, `<>`, also with an fd number).
+ * `inputs`: input targets (`<`, `<<<`, `<&`, and the delimiter of a heredoc after `<<`); spec rolhek-lezen/AC-12.
+ * `kopieen`: copies of a descriptor (`2>&1`, `>&-`); they write no file.
+ * `scheiding`: the operator after the segment (`;`, `&&`, `||`, `|`, `|&`, `&`, `(`, `)`, newline), empty at the end.
+ * `raws`: per word of `words` (same index) the raw text as in the command, with quotes and escapes.
+ * `expanded`: words in which the shell still expands (`$` or a backtick outside single quotes, also `$'…'`); so their
+ * value here is not what the program gets.
+ * `patterns`: per word of `words` (same index) the form in which glob, brace and tilde characters between quotes or
+ * after a backslash are `QUOTED`; bash does not expand them there (spec rolhek-vooraf AC-2 (b)).
+ * `ruim`: the command (or the substitution around it) contains a `\`, `'` or `"`; a glob class in a word or redirect
+ * then reads broadly (`globTekstRegex`; review B3, #622, spec rolhek-vooraf AC-3, owner decision 7 November 2026).
  */
 /** @typedef {{ kind: 'word' | 'op', value: string, expands?: boolean, pattern?: string, raw?: string }} Token */
 /**
- * Een heredoc-body: `start` tot `end` (de sluitregel valt erbuiten). `letterlijk`: bash voert er niets in uit, want de
- * delimiter is aangehaald, de body is gesloten en vóór de operator staat geen `((` of `[[` (ADR 0086).
+ * A heredoc body: `start` to `end` (the closing line is outside it). `letterlijk`: bash runs nothing in it, because the
+ * delimiter is quoted, the body is closed and no `((` or `[[` stands before the operator (ADR 0086).
  * @typedef {{ start: number, end: number, letterlijk: boolean }} HeredocBody
  */
 /** @typedef {{ delimiter: string, strip: boolean, letterlijk: boolean }} Heredoc */
 
-// Staat in `Command.patterns` voor een aangehaald glob-, brace- of tildeteken: zelf geen glob-teken en geen letter van `gh`.
+// Stands in `Command.patterns` for a quoted glob, brace or tilde character: itself no glob character and no letter of `gh`.
 export const QUOTED = '\u0000';
 const SEPARATORS = new Set([';', '&&', '||', '|', '&', '|&', '\n', '(', ')']);
 const OPERATORS = ['&>>', '>>', '>|', '&>', '>&', '<<-', '<<<', '<<', '<&', '<>', '&&', '||', '|&', '<', '>', ';', '|', '&', '(', ')', '\n'];
 
-// Allowlist (eigenaarbesluit 6 november 2026, spec rolhek-vooraf AC-2 (b)): `patterns` neutraliseert alleen wat deze lezer zeker leest, gewone
-// enkele en dubbele aanhalingstekens. Elke constructie die de quotegrenzen kan verschuiven en die de lezer niet volledig kent,
-// maakt het hele commando onzeker: `#` (commentaar), `${`, `$'` (ANSI-C), `$(`, `((` (arithmetic, review R4-1), backtick, `\`
-// en een newline (heredoc, meerdere regels). Een verkeerde quotegrens zou echte onaangehaalde tekst als aangehaald lezen (reviews B1, R2-B1); dan
-// neutraliseert `patterns` niets, ook niet in een substitutie daarbinnen (`onzeker` van de aanroeper). Een quote zonder
-// sluitteken hoeft er niet bij: bash voert zo'n commando niet uit.
+// Allowlist (owner decision 6 November 2026, spec rolhek-vooraf AC-2 (b)): `patterns` neutralizes only what this reader
+// reads for sure, plain single and double quotes. Every construct that can shift the quote boundaries and that the
+// reader does not fully know makes the whole command uncertain: `#` (comment), `${`, `$'` (ANSI-C), `$(`, `((`
+// (arithmetic, review R4-1), backtick, `\` and a newline (heredoc, several lines). A wrong quote boundary would read
+// real unquoted text as quoted (reviews B1, R2-B1); then `patterns` neutralizes nothing, also not in a substitution
+// inside it (`onzeker` of the caller). A quote without a closing character need not be included: bash does not run
+// such a command.
 export const ONZEKERE_TEKST = /[#`\\\n]|\$[{'(]|\(\(/;
-// Review B3 (#622, eigenaarbesluit 7 november 2026): de tokenizer haalt escapes en aanhalingen weg vóór de glob-omzetting;
-// met een van deze tekens in het commando is de klassegrens in een woordwaarde niet meer zeker (`Command.ruim`).
+// Review B3 (#622, owner decision 7 November 2026): the tokenizer removes escapes and quotes before the glob conversion;
+// with one of these characters in the command the class boundary in a word value is no longer certain (`Command.ruim`).
 const KLASSE_ONZEKER = /[\\'"]/;
-// Een commandosubstitutie `$(`, geen rekenkundige `$((`.
+// A command substitution `$(`, not an arithmetic `$((`.
 const SUBSTITUTIE = /\$\((?!\()/;
-// Tekens waar de lezing van spec rolhek-herstel en de oude lezing kunnen verschillen (`parseCommands`).
+// Characters where the reading of spec rolhek-herstel and the old reading can differ (`parseCommands`).
 const VERSCHIL = /[#`]|\$[{[]|\(\(/;
 
 /**
  * @param {string} script
- * @param {boolean} [onzeker] true: `patterns` gelijk aan `words`, ook als `script` zelf geen `ONZEKERE_TEKST` heeft
+ * @param {boolean} [onzeker] true: `patterns` equal to `words`, also when `script` itself has no `ONZEKERE_TEKST`
  * @returns {Command[]}
  */
 export function parseCommands(script, onzeker = false) {
   const segmenten = parseLezing(script, { onzeker, oud: false });
-  // Spec rolhek-herstel/AC-4: waar de lezingen kunnen verschillen, de vereniging van de segmenten (liever te veel). De
-  // commentaargrens en de woordgroepen van `${…}`, `$[…]`, backticks en `((…))` volgen bash zo goed mogelijk; de oude lezing
-  // (`#` alleen na witruimte, geen woordgroepen) komt erbij, zodat een fout in die nieuwe toestanden nooit minder laat zien
-  // dan voorheen (review B1, B2).
+  // Spec rolhek-herstel/AC-4: where the readings can differ, the union of the segments (rather too many). The comment
+  // boundary and the word groups of `${…}`, `$[…]`, backticks and `((…))` follow bash as well as possible; the old
+  // reading (`#` only after whitespace, no word groups) is added, so that an error in those new states never shows less
+  // than before (review B1, B2).
   if (!VERSCHIL.test(script)) return segmenten;
   const lezingen = [segmenten, parseLezing(script, { onzeker: true, oud: true })];
-  // Met `#` binnen `$(…)` kan bash de substitutie anders sluiten dan `findParen` (een commentaar slikt de `)`), en binnen
-  // backticks voert bash de inhoud als commando uit (differentieel tegen bash, AC-5): dan ook de lezing met de inhoud als
-  // subshell. `$((` is rekenen: daarin is `#` geen commentaar.
+  // With `#` inside `$(…)` bash can close the substitution differently from `findParen` (a comment swallows the `)`),
+  // and inside backticks bash runs the content as a command (differential against bash, AC-5): then also the reading
+  // with the content as a subshell. `$((` is arithmetic: in it `#` is no comment.
   if (script.includes('#') && (SUBSTITUTIE.test(script) || script.includes('`'))) {
     const subshell = script.replace(new RegExp(SUBSTITUTIE.source, 'g'), ' (').replace(/`([^`]*)`?/g, ' ($1) ');
     lezingen.push(parseLezing(subshell, { onzeker: true, oud: false }));
@@ -69,8 +71,8 @@ export function parseCommands(script, onzeker = false) {
 }
 
 /**
- * De tokens van beide lezingen achter elkaar (spec rolhek-herstel/AC-4), voor een aanroeper die alleen vraagt of er ergens
- * een token van een soort staat (`.some`): zo ziet hij nooit minder dan met de lezer van vóór die spec (review N1).
+ * The tokens of both readings one after the other (spec rolhek-herstel/AC-4), for a caller that only asks whether a
+ * token of a kind is anywhere (`.some`): so it never sees less than with the reader from before that spec (review N1).
  * @param {string} script
  * @returns {Token[]}
  */
@@ -79,7 +81,7 @@ export function tokensBeide(script) {
 }
 
 /**
- * De bodybereiken van de heredocs per lezing: `[nieuw, oud]`; zonder verschilteken is de oude lezing gelijk.
+ * The body ranges of the heredocs per reading: `[nieuw, oud]`; without a difference character the old reading is equal.
  * @param {string} script
  * @returns {[HeredocBody[], HeredocBody[]]}
  */
@@ -95,9 +97,10 @@ export function heredocsBeide(script) {
 }
 
 /**
- * De lezingen zonder herhaling: een lezing die in haar geheel gelijk is aan een eerdere, valt weg. Binnen een lezing blijft elk
- * segment staan, ook een herhaald (`cd .. && cd ..`): de werkmapstand volgt de segmenten in volgorde (PR-review P1). Elke
- * lezing eindigt met een lege scheiding, dus de volgende begint in elke map die het commando tot dan toe kon hebben.
+ * The readings without repetition: a reading that is equal as a whole to an earlier one drops out. Within a reading
+ * every segment stays, also a repeated one (`cd .. && cd ..`): the working-directory state follows the segments in
+ * order (PR review P1). Every reading ends with an empty separator, so the next starts in every directory the command
+ * could have had up to then.
  * @param {Command[][]} lezingen
  */
 function uniekeLezingen(lezingen) {
@@ -113,9 +116,9 @@ function uniekeLezingen(lezingen) {
 }
 
 /**
- * Eén lezing van `script` (zie `parseCommands`).
+ * One reading of `script` (see `parseCommands`).
  * @param {string} script
- * @param {{ onzeker: boolean, oud: boolean }} opties `oud`: de lezer van vóór spec rolhek-herstel (zie `tokenize`)
+ * @param {{ onzeker: boolean, oud: boolean }} opties `oud`: the reader from before spec rolhek-herstel (see `tokenize`)
  * @returns {Command[]}
  */
 function parseLezing(script, { onzeker, oud }) {
@@ -150,8 +153,8 @@ function heeftInhoud({ words, redirects, inputs = [], kopieen = [] }) {
 }
 
 /**
- * Wat het woord na een redirect-operator is: `<>` en elke `>`-vorm schrijven een bestand; `>&` is een kopie van een
- * descriptor of (met een bestandsnaam) een schrijfdoel; `<`, `<<`, `<<<` en `<&` lezen (spec rolhek-lezen/AC-12 en AC-17).
+ * What the word after a redirect operator is: `<>` and every `>` form write a file; `>&` is a copy of a descriptor or
+ * (with a file name) a write target; `<`, `<<`, `<<<` and `<&` read (spec rolhek-lezen/AC-12 and AC-17).
  * @param {string} op @returns {'redirect' | 'dup' | 'invoer'}
  */
 function redirectSoort(op) {
@@ -160,6 +163,7 @@ function redirectSoort(op) {
 }
 
 /**
+ * Adds one word to the command: as a redirect, copy or input target after an operator, otherwise as a word.
  * @param {Command} current
  * @param {{ token: Token, expect: 'redirect' | 'dup' | 'invoer' | null, neutraal: boolean }} woord
  */
@@ -175,15 +179,15 @@ function voegWoordToe(current, { token, expect, neutraal }) {
   if (token.expands === true) current.expanded?.push(token.value);
 }
 
-// `$TMPDIR/`, `"$TMPDIR/` of `"$TMPDIR"/` aan het begin van een woord (spec rolhek-vooraf AC-2 (d)), of een
-// woord dat precies `$TMPDIR`, `${TMPDIR}` of `"$TMPDIR"` is (spec rolhek-vooraf AC-2 (a), eigenaarbesluit 6 november 2026).
+// `$TMPDIR/`, `"$TMPDIR/` or `"$TMPDIR"/` at the start of a word (spec rolhek-vooraf AC-2 (d)), or a word that is
+// exactly `$TMPDIR`, `${TMPDIR}` or `"$TMPDIR"` (spec rolhek-vooraf AC-2 (a), owner decision 6 November 2026).
 const TMPDIR_VOORAAN = /(?<=^|[ \t\n;&|()<>])(?:"?\$TMPDIR"?\/|(?:\$TMPDIR|\$\{TMPDIR\}|"\$TMPDIR")(?=$|[ \t\n;&|()<>]))/g;
 
 /**
- * Of `$TMPDIR` (kaal of met `/…`) in dit commando letterlijk telt: alleen als het commando `TMPDIR` nergens anders noemt
- * (geen `TMPDIR=…`, `export TMPDIR`, `${TMPDIR:-…}`, `$TMPDIRX`). Geef het hele commando, ook bij een substitutie.
- * Dicht falen bij een naam die pas na het weghalen van quotes of escapes `TMPDIR` is (`declare T\MPDIR=x`), en bij elke
- * builtin die een variabelenaam neemt (`NAAM_BUILTINS`, `printf -v`): die kan TMPDIR zetten zonder het letterlijk te noemen
+ * Whether `$TMPDIR` (bare or with `/…`) counts literally in this command: only when the command names `TMPDIR` nowhere
+ * else (no `TMPDIR=…`, `export TMPDIR`, `${TMPDIR:-…}`, `$TMPDIRX`). Pass the whole command, also for a substitution.
+ * Fail closed on a name that is `TMPDIR` only after removing quotes or escapes (`declare T\MPDIR=x`), and on every
+ * builtin that takes a variable name (`NAAM_BUILTINS`, `printf -v`): it can set TMPDIR without naming it literally
  * (review B2).
  * @param {string} script
  */
@@ -195,28 +199,28 @@ export function tmpdirLetterlijk(script) {
   return !parseCommands(script).some(({ words }) => zetVariabele(splitCommand(words).argv));
 }
 
-// Builtins die een variabelenaam als woord nemen of tekst als shell uitvoeren, en die dus TMPDIR kunnen zetten of wissen;
-// `builtin` en `source`/`.` omdat ze zo'n builtin of een script kunnen starten.
+// Builtins that take a variable name as a word or run text as shell, and so can set or unset TMPDIR; `builtin` and
+// `source`/`.` because they can start such a builtin or a script.
 const NAAM_BUILTINS = new Set(['declare', 'typeset', 'local', 'export', 'readonly', 'read', 'unset', 'mapfile', 'readarray',
   'getopts', 'eval', 'builtin', 'source', '.']);
 
-/** Of dit commando een variabele kan zetten of wissen (`NAAM_BUILTINS`, `printf -v`). @param {readonly string[]} argv */
+/** Whether this command can set or unset a variable (`NAAM_BUILTINS`, `printf -v`). @param {readonly string[]} argv */
 export function zetVariabele(argv) {
   const [woord = '', ...args] = argv;
   return NAAM_BUILTINS.has(woord) || (woord === 'printf' && args.some((arg) => arg.startsWith('-v')));
 }
 
 /**
- * Eén teken als letterlijk deel van een reguliere klasse (zonder vlag `u`): een woordteken blijft staan, elk ander teken
- * krijgt een backslash. Zo wordt een `-`, `]`, `^` of `\` nooit syntaxis van de klasse.
+ * One character as a literal part of a regular class (without flag `u`): a word character stays, every other character
+ * gets a backslash. So a `-`, `]`, `^` or `\` never becomes syntax of the class.
  * @param {string} teken
  */
 function klasseTeken(teken) {
   return /\w/.test(teken) ? teken : `\\${teken}`;
 }
 
-// POSIX-klassen als ASCII-inhoud van een reguliere klasse (al geëscaped). `upper` en `lower` staan apart: de aanroepers
-// gebruiken vlag `i`, en `[[:upper:]]` past in bash niet op `l` (spec rolhek-vooraf AC-3, #618).
+// POSIX classes as ASCII content of a regular class (already escaped). `upper` and `lower` are separate: the callers
+// use flag `i`, and `[[:upper:]]` does not match `l` in bash (spec rolhek-vooraf AC-3, #618).
 /** @type {Readonly<Record<string, string>>} */
 const POSIX_KLASSE = {
   alpha: 'A-Za-z', digit: '0-9', alnum: 'A-Za-z0-9', space: ' \\t\\n\\r\\f\\v', blank: ' \\t',
@@ -226,21 +230,22 @@ const POSIX_KLASSE = {
 const POSIX_HOOFDLETTER = { upper: 'A-Z', lower: 'a-z' };
 
 /**
- * `vast`: inhoud van een reguliere klasse, al geëscaped; `hoofd`: upper en lower (hoofdlettergevoelig); `elk`: de klasse
- * past op elk teken; `escape`: de klasse bevat een `\x`.
+ * `vast`: content of a regular class, already escaped; `hoofd`: upper and lower (case-sensitive); `elk`: the class
+ * matches any character; `escape`: the class contains a `\x`.
  * @typedef {{ vast: string, hoofd: string, elk: boolean, escape: boolean }} KlasseDelen
  */
 
 /**
- * Eén atoom van de klasse-inhoud. `teken`: een letterlijk teken (gewoon, uit `\x` of uit `[.x.]`); alleen dit atoom kan
- * een bereik begrenzen. `gelijk`: het teken uit `[=x=]`; `posix`: de naam uit `[:naam:]`; `elk`: een meerletterig
- * `[.naam.]` of `[=naam=]`. `escape`: het atoom kwam uit `\x`.
+ * One atom of the class content. `teken`: a literal character (plain, from `\x` or from `[.x.]`); only this atom can
+ * bound a range. `gelijk`: the character from `[=x=]`; `posix`: the name from `[:naam:]`; `elk`: a multi-letter
+ * `[.naam.]` or `[=naam=]`. `escape`: the atom came from `\x`.
  * @typedef {{ soort: 'teken' | 'gelijk' | 'posix' | 'elk', waarde: string, escape: boolean }} KlasseAtoom
  */
 
 /**
- * Het atoom bij een afgesloten deel `[:naam:]`, `[=x=]` of `[.x.]` (`soort` is `:`, `=` of `.`). Een meerletterige naam
- * bij `=` of `.` wordt `elk`: bash kent namen als `[.hyphen.]`, en meer treffers is een strenger vangnet (spec rolhek-vooraf AC-3, #622).
+ * The atom for a closed part `[:naam:]`, `[=x=]` or `[.x.]` (`soort` is `:`, `=` or `.`). A multi-letter name with `=`
+ * or `.` becomes `elk`: bash knows names such as `[.hyphen.]`, and more hits is a stricter safety net (spec
+ * rolhek-vooraf AC-3, #622).
  * @param {string} soort @param {string} naam
  * @returns {KlasseAtoom}
  */
@@ -251,9 +256,9 @@ function deelAtoom(soort, naam) {
 }
 
 /**
- * Leest één atoom vanaf `positie`, zoals bash in een klasse: `\x` is het teken x (een `\]` sluit de klasse dus niet). Een
- * deel `[:naam:]`, `[=x=]` of `[.x.]` telt alleen als het gesloten is, anders is de `[` een gewoon teken; een `]` binnen
- * zo'n deel sluit de klasse niet.
+ * Reads one atom from `positie`, as bash does in a class: `\x` is the character x (so a `\]` does not close the class).
+ * A part `[:naam:]`, `[=x=]` or `[.x.]` only counts when it is closed, otherwise the `[` is a plain character; a `]`
+ * inside such a part does not close the class.
  * @param {string} tekst @param {number} positie
  * @returns {{ atoom: KlasseAtoom, na: number }}
  */
@@ -267,8 +272,8 @@ function klasseAtoom(tekst, positie) {
 }
 
 /**
- * Een los atoom als inhoud van de klasse; een atoom uit `\x` zet `escape` (zie `klasseUit`). Met een onbekende POSIX-naam
- * past de hele klasse, ook genegeerd, op elk teken (spec rolhek-vooraf AC-3, #618).
+ * A single atom as content of the class; an atom from `\x` sets `escape` (see `klasseUit`). With an unknown POSIX name
+ * the whole class, also negated, matches any character (spec rolhek-vooraf AC-3, #618).
  * @param {KlasseAtoom} atoom @param {KlasseDelen} delen
  */
 function voegAtoomToe(atoom, delen) {
@@ -281,14 +286,14 @@ function voegAtoomToe(atoom, delen) {
 }
 
 /**
- * Leest vanaf `positie` één atoom of één bereik en voegt het toe; geeft de positie erna. Een bereik ontstaat alleen op
- * atoomniveau: een atoom `teken` (ook `[.x.]` of `\x`), dan een echte `-` die niet vlak voor `]` staat, dan een atoom
- * `teken` (of `elk`) als eind. Een `[.-.]` is dus nooit de bereik-`-`. Naast `[=x=]` of `[:naam:]` is een `-` letterlijk
- * (`[a-[:digit:]]` is {a, -, 0-9}): bash leest daar de `[` als eindteken en sluit de klasse eerder, maar dat past alleen op
- * namen met een `]`, en zo past de klasse op meer gewone namen. Een omgekeerd bereik (`z-a`) valt weg: het past in bash
- * op niets, en een reguliere expressie weigert het. Zo is `[z-a]` geen interne fout en past `g[z-ah]` via `h` nog op gh
- * (spec rolhek-vooraf AC-3 en AC-2 (c), #622). Elk teken staat geëscaped, zodat aan elkaar geplakte stukken nooit
- * een nieuw bereik vormen.
+ * Reads one atom or one range from `positie` and adds it; returns the position after it. A range only comes into being
+ * at atom level: an atom `teken` (also `[.x.]` or `\x`), then a real `-` that does not stand right before `]`, then an
+ * atom `teken` (or `elk`) as end. So a `[.-.]` is never the range `-`. Next to `[=x=]` or `[:naam:]` a `-` is literal
+ * (`[a-[:digit:]]` is {a, -, 0-9}): bash reads the `[` there as end character and closes the class earlier, but that
+ * only matches names with a `]`, and this way the class matches more ordinary names. A reversed range (`z-a`) drops
+ * out: in bash it matches nothing, and a regular expression refuses it. So `[z-a]` is no internal error and `g[z-ah]`
+ * still matches gh through `h` (spec rolhek-vooraf AC-3 and AC-2 (c), #622). Every character is escaped, so that pieces
+ * glued together never form a new range.
  * @param {string} tekst @param {number} positie @param {KlasseDelen} delen
  */
 function klasseStuk(tekst, positie, delen) {
@@ -309,12 +314,12 @@ function klasseStuk(tekst, positie, delen) {
 }
 
 /**
- * De reguliere expressie bij de delen van een klasse. Een lege klasse past op niets; een lege negatie op elk teken, zoals
- * `[!z-a]` in bash (een omgekeerd bereik past op niets). Een negatie en `hoofd` staan in `(?-i:…)`: bash telt hoofdletters
- * daar (`[!L]` past op `l`, `[[:upper:]]` niet), en vlag `i` mag dat niet veranderen. Een positieve gewone klasse blijft
- * onder `i`: die past dan op meer, een strenger vangnet. Met een `\x` neemt een positieve klasse ook `\` zelf op: of de
- * tokenizer een rauwe `\` laat staan is niet zeker, en zo past de klasse op x en op `\` (strenger mag, nauwer niet). Een
- * negatie sluit `\` niet extra uit: dat zou haar nauwer maken dan bash.
+ * The regular expression for the parts of a class. An empty class matches nothing; an empty negation any character,
+ * like `[!z-a]` in bash (a reversed range matches nothing). A negation and `hoofd` stand in `(?-i:…)`: bash counts case
+ * there (`[!L]` matches `l`, `[[:upper:]]` does not), and flag `i` may not change that. A positive plain class stays
+ * under `i`: it then matches more, a stricter safety net. With a `\x` a positive class also takes in `\` itself: whether
+ * the tokenizer leaves a raw `\` is not certain, and this way the class matches x and `\` (stricter is allowed, narrower
+ * not). A negation does not exclude `\` extra: that would make it narrower than bash.
  * @param {KlasseDelen} delen @param {boolean} negatie
  */
 function klasseUit(delen, negatie) {
@@ -329,8 +334,8 @@ function klasseUit(delen, negatie) {
 }
 
 /**
- * `klasseUit`, gecontroleerd: is de uitkomst onverwacht geen geldige reguliere expressie, dan past de klasse op elk teken.
- * Dichtvallen is hier meer treffers, zodat een vreemde klasse geen interne fout of sluiproute wordt (#622).
+ * `klasseUit`, checked: when the result is unexpectedly no valid regular expression, the class matches any character.
+ * Failing closed here means more hits, so that a strange class becomes no internal error or bypass (#622).
  * @param {KlasseDelen} delen @param {boolean} negatie
  */
 function geldigeKlasse(delen, negatie) {
@@ -344,13 +349,13 @@ function geldigeKlasse(delen, negatie) {
 }
 
 /**
- * Een bash-glob-klasse vanaf de `[` op `index` als reguliere expressie (zonder vlag `u`, geschikt voor vlag `i`), of null
- * als er geen sluitende `]` is: dan is de `[` letterlijk (`g[!]`, `[^]h`). Na `[` mag `!` of `^` (negatie) staan; een `]`
- * direct daarna hoort bij de klasse. De inhoud wordt gelezen als atomen (`klasseStuk`): letterlijke tekens, `\x`,
- * `[:naam:]`, `[=x=]` en `[.x.]` (spec rolhek-vooraf AC-3 en AC-2 (c), leerpunten #618 en #622). Gebruikt door
- * `globTekstRegex`, en via die functie door `globForGh` (rolhek.mjs) en `stukRegex` (zelfladend.mjs).
+ * A bash glob class from the `[` at `index` as a regular expression (without flag `u`, fit for flag `i`), or null when
+ * there is no closing `]`: then the `[` is literal (`g[!]`, `[^]h`). After `[` a `!` or `^` (negation) may stand; a `]`
+ * right after it belongs to the class. The content is read as atoms (`klasseStuk`): literal characters, `\x`,
+ * `[:naam:]`, `[=x=]` and `[.x.]` (spec rolhek-vooraf AC-3 and AC-2 (c), lessons #618 and #622). Used by
+ * `globTekstRegex`, and through that function by `globForGh` (rolhek.mjs) and `stukRegex` (zelfladend.mjs).
  * @param {string} tekst @param {number} index
- * @returns {{ regex: string, eind: number } | null} `eind`: de index van de sluitende `]`
+ * @returns {{ regex: string, eind: number } | null} `eind`: the index of the closing `]`
  */
 export function globKlasseRegex(tekst, index) {
   const negatie = /[!^]/.test(tekst[index + 1] ?? '');
@@ -358,7 +363,7 @@ export function globKlasseRegex(tekst, index) {
   let positie = begin;
   /** @type {KlasseDelen} */
   const delen = { vast: '', hoofd: '', elk: false, escape: false };
-  // Het eerste atoom hoort altijd bij de klasse, ook een `]`; daarna sluit een `]` buiten een atoom de klasse.
+  // The first atom always belongs to the class, also a `]`; after that a `]` outside an atom closes the class.
   let eerste = true;
   while (positie < tekst.length && (eerste || tekst[positie] !== ']')) {
     positie = klasseStuk(tekst, positie, delen);
@@ -370,26 +375,27 @@ export function globKlasseRegex(tekst, index) {
 
 /**
  * @typedef {{ teken: (teken: string) => string, elk: string, alles: string, ruim: boolean }} GlobOpties
- * `teken`: een teken buiten een klasse als regex (`*`, `?`, letterlijk); `elk`: één willekeurig teken; `alles`: de hele tekst
- * als die te veel lezingen heeft; `ruim`: zie `globTekstRegex`.
+ * `teken`: a character outside a class as regex (`*`, `?`, literal); `elk`: one arbitrary character; `alles`: the whole
+ * text when it has too many readings; `ruim`: see `globTekstRegex`.
  * @typedef {GlobOpties & { memo: Map<number, string>, glob: boolean }} GlobStand
  */
 
-// Bovengrens voor het aantal extra lezingen van een tekst: per `[` die ruim gelezen wordt (`ruimeKlasse`) het aantal latere
-// `]`; daarboven past de hele tekst op alles (dicht). Elk vervolg staat één keer per startindex in de memo, dus de regex
-// groeit hooguit met dit aantal keer de tekstlengte en blijft zo in de praktijk begrensd (review N1).
+// Upper bound for the number of extra readings of a text: per `[` that is read broadly (`ruimeKlasse`) the number of
+// later `]`; above it the whole text matches everything (closed). Every continuation is in the memo once per start
+// index, so the regex grows at most by this number times the text length and so stays bounded in practice (review N1).
 const RUIM_MAX = 16;
 
 /**
- * Een glob-tekst (een woordwaarde zonder quotes en escapes) als reguliere expressie, met klassen volgens `globKlasseRegex`.
- * `ruim` (review B3, #622, spec rolhek-vooraf AC-3 en AC-2 (c), eigenaarbesluit 7 november 2026): het commando had een
- * `\`, `'` of `"`, die de tokenizer al weghaalde; welke `[` een klasse opent en welke `]` haar sluit, is dan niet meer te zien
- * (`.g[\!i]t`, `.gi[a\]t]`, `.gi[t']']`). Dan telt elke `[` met een `]` erna op drie manieren (`ruimeKlasse`): letterlijk,
- * als bash-klasse en als één willekeurig teken tot elke latere `]`. Zo is de regex nooit nauwer dan bash; zonder `[`
- * verandert niets. Bevat de tekst ergens `[=`, `[:` of `[.`, dan leest ze ook zonder `ruim` zo, per hele tekst: bash 5.2
- * en 5.3 lezen een klasse met een benoemd deel verschillend, een misvormd deel kan de sluitende `]` opslokken
- * (`.gi[t[=][x=]`), en de lezer bouwt geen bash-versie na (eigenaarbesluit 7 november 2026, #622).
- * `glob`: de tekst bevat een `*`, `?` of klasse.
+ * A glob text (a word value without quotes and escapes) as a regular expression, with classes per `globKlasseRegex`.
+ * `ruim` (review B3, #622, spec rolhek-vooraf AC-3 and AC-2 (c), owner decision 7 November 2026): the command had a
+ * `\`, `'` or `"`, which the tokenizer already removed; which `[` opens a class and which `]` closes it can then no
+ * longer be seen (`.g[\!i]t`, `.gi[a\]t]`, `.gi[t']']`). Then every `[` with a `]` after it counts in three ways
+ * (`ruimeKlasse`): literally, as a bash class and as one arbitrary character up to every later `]`. So the regex is
+ * never narrower than bash; without `[` nothing changes. When the text contains `[=`, `[:` or `[.` anywhere, it also
+ * reads that way without `ruim`, per whole text: bash 5.2 and 5.3 read a class with a named part differently, a
+ * malformed part can swallow the closing `]` (`.gi[t[=][x=]`), and the reader does not rebuild a bash version (owner
+ * decision 7 November 2026, #622).
+ * `glob`: the text contains a `*`, `?` or class.
  * @param {string} tekst @param {GlobOpties} opties
  * @returns {{ regex: string, glob: boolean }}
  */
@@ -403,8 +409,8 @@ export function globTekstRegex(tekst, opties) {
 }
 
 /**
- * Het aantal extra lezingen voor `RUIM_MAX`: bij `ruim` per `[` het aantal latere `]`, anders nul. Een `[` binnen een
- * klasse telt ook; dat telt hooguit te veel (dicht).
+ * The number of extra readings for `RUIM_MAX`: with `ruim` per `[` the number of later `]`, otherwise zero. A `[`
+ * inside a class counts too; at most that counts too many (closed).
  * @param {string} tekst @param {boolean} ruim
  */
 function ruimeLezingen(tekst, ruim) {
@@ -415,7 +421,10 @@ function ruimeLezingen(tekst, ruim) {
   return aantal;
 }
 
-/** @param {string} tekst @param {number} start @param {GlobStand} stand */
+/**
+ * The regex of the text from the start index on, once per start index in the memo.
+ * @param {string} tekst @param {number} start @param {GlobStand} stand
+ */
 function regexVanaf(tekst, start, stand) {
   const bekend = stand.memo.get(start);
   if (bekend !== undefined) return bekend;
@@ -437,8 +446,8 @@ function regexVanaf(tekst, start, stand) {
 }
 
 /**
- * De lezingen van een `[` die ruim gelezen wordt (`globTekstRegex`): letterlijk, als bash-klasse en als één willekeurig
- * teken tot elke `]` erna.
+ * The readings of a `[` that is read broadly (`globTekstRegex`): literally, as a bash class and as one arbitrary
+ * character up to every `]` after it.
  * @param {string} tekst @param {number} index @param {GlobStand} stand
  */
 function ruimeKlasse(tekst, index, stand) {
@@ -452,8 +461,8 @@ function ruimeKlasse(tekst, index, stand) {
 }
 
 /**
- * Een woord (waarde uit `Command.words`) dat `$TMPDIR` of `${TMPDIR}` is, of met `$TMPDIR/` begint en daarna niets meer
- * expandeert. Telt alleen samen met `tmpdirLetterlijk`.
+ * A word (value from `Command.words`) that is `$TMPDIR` or `${TMPDIR}`, or starts with `$TMPDIR/` and expands nothing
+ * after that. Counts only together with `tmpdirLetterlijk`.
  * @param {string} word
  */
 export function tmpdirWoord(word) {
@@ -462,9 +471,9 @@ export function tmpdirWoord(word) {
 
 /**
  * @param {string} script
- * @param {HeredocBody[]} [bodies] ontvangt de bodybereiken van de heredocs die de lezer overslaat (ADR 0086)
- * @param {boolean} [oud] de lezer van vóór spec rolhek-herstel: `#` alleen na witruimte, geen woordgroepen voor `${…}`,
- *   `$[…]` en backticks; `parseCommands` neemt hem mee in de vereniging (review B1, B2)
+ * @param {HeredocBody[]} [bodies] receives the body ranges of the heredocs the reader skips (ADR 0086)
+ * @param {boolean} [oud] the reader from before spec rolhek-herstel: `#` only after whitespace, no word groups for
+ *   `${…}`, `$[…]` and backticks; `parseCommands` takes it into the union (review B1, B2)
  * @returns {Token[]}
  */
 export function tokenize(script, bodies = [], oud = false) {
@@ -473,14 +482,14 @@ export function tokenize(script, bodies = [], oud = false) {
   /** @type {Heredoc[]} */
   const heredocs = [];
   let index = 0;
-  // Binnen een rekenkundig commando `(( … ))` is `#` geen commentaar (spec rolhek-herstel/AC-4).
+  // Inside an arithmetic command `(( … ))` `#` is no comment (spec rolhek-herstel/AC-4).
   let reken = false;
   while (index < script.length) {
     const char = script[index] ?? '';
     if (char === ' ' || char === '\t') {
       index += 1;
     } else if (char === '\\' && script[index + 1] === '\n') {
-      // Een voortzetting tussen woorden is geen (leeg) woord; zo blijft `argv[0]` het echte commandowoord (review R4-2).
+      // A continuation between words is no (empty) word; so `argv[0]` stays the real command word (review R4-2).
       index += 2;
     } else if (commentaarBegint(script, index, { oud, reken })) {
       while (index < script.length && script[index] !== '\n') index += 1;
@@ -493,10 +502,10 @@ export function tokenize(script, bodies = [], oud = false) {
 }
 
 /**
- * Of op `index` (het begin van een token) een commentaar begint. Nieuwe lezing: elke `#` hier begint een nieuw woord (na
- * witruimte of een operator; `a#b` leest `readWord` in zijn geheel), en is dan voor bash een commentaar tot het regeleinde,
- * ook direct na `;`, `&&`, `(` of een redirect (leerpunt #617, spec rolhek-herstel/AC-4), behalve binnen `(( … ))`. Oude
- * lezing: alleen na witruimte.
+ * Whether a comment starts at `index` (the start of a token). New reading: every `#` here starts a new word (after
+ * whitespace or an operator; `a#b` is read by `readWord` as a whole), and is then for bash a comment up to the line
+ * end, also right after `;`, `&&`, `(` or a redirect (lesson #617, spec rolhek-herstel/AC-4), except inside
+ * `(( … ))`. Old reading: only after whitespace.
  * @param {string} script @param {number} index @param {{ oud: boolean, reken: boolean }} toestand
  */
 function commentaarBegint(script, index, { oud, reken }) {
@@ -505,7 +514,7 @@ function commentaarBegint(script, index, { oud, reken }) {
 }
 
 /**
- * Of de lezer na het token op `index` binnen een rekenkundig commando `(( … ))` staat (alleen de nieuwe lezing).
+ * Whether the reader after the token at `index` stands inside an arithmetic command `(( … ))` (only the new reading).
  * @param {string} script @param {number} index @param {{ oud: boolean, reken: boolean }} toestand
  */
 function rekenNa(script, index, { oud, reken }) {
@@ -513,14 +522,14 @@ function rekenNa(script, index, { oud, reken }) {
   return reken && !script.startsWith('))', index);
 }
 
-// Een aangehaalde delimiter: aanhalingstekens of backslash, en geen `$` of backtick. `$'…'` valt dicht: de lezer decodeert
-// geen ANSI-C-escapes (hij leest `$'E'` als `$E`), bash wel.
+// A quoted delimiter: quotes or backslash, and no `$` or backtick. `$'…'` fails closed: the reader decodes no ANSI-C
+// escapes (it reads `$'E'` as `$E`), bash does.
 const DELIMITER_AANGEHAALD = /^[^$`\n]*['"\\][^$`\n]*$/;
-// Rekenkundige haakjes en `[[`: een `<<` daarin is een shift of een patroon, geen heredoc (ADR 0086).
+// Arithmetic brackets and `[[`: a `<<` in them is a shift or a pattern, no heredoc (ADR 0086).
 const REKEN_CONTEXT = /\(\(|\[\[|\$\[/;
 
 /**
- * Leest het token op `index`, voegt het toe en geeft de positie erna. Na een regeleinde slaat hij openstaande heredocs over.
+ * Reads the token at `index`, adds it and returns the position after it. After a line end it skips open heredocs.
  * @param {string} script
  * @param {number} index
  * @param {{ tokens: Token[], heredocs: Heredoc[], bodies: HeredocBody[], oud: boolean }} state
@@ -547,8 +556,8 @@ function nextToken(script, index, { tokens, heredocs, bodies, oud }) {
 }
 
 /**
- * Slaat de tekst van de heredocs over die op de vorige regel begonnen; geeft de positie na de laatste sluitregel en
- * legt per heredoc het bodybereik vast. Zonder sluitregel loopt de body tot het einde en is hij nooit letterlijk.
+ * Skips the text of the heredocs that started on the previous line; returns the position after the last closing line
+ * and records the body range per heredoc. Without a closing line the body runs to the end and is never literal.
  * @param {string} script
  * @param {number} from
  * @param {{ heredocs: Heredoc[], bodies: HeredocBody[] }} state
@@ -576,11 +585,11 @@ function skipHeredocBodies(script, from, { heredocs, bodies }) {
 }
 
 /**
- * Leest één woord; haalt aanhalingstekens en escapes weg. `$(…)` blijft letterlijk in het woord. `pattern`: de waarde met
- * aangehaalde glob-, brace- en tildetekens als `QUOTED`; `parseCommands` gebruikt die vorm alleen zonder `ONZEKERE_TEKST`.
+ * Reads one word; removes quotes and escapes. `$(…)` stays literal in the word. `pattern`: the value with quoted glob,
+ * brace and tilde characters as `QUOTED`; `parseCommands` uses that form only without `ONZEKERE_TEKST`.
  * @param {string} script
  * @param {number} start
- * @param {boolean} oud zie `tokenize`
+ * @param {boolean} oud see `tokenize`
  */
 function readWord(script, start, oud) {
   let value = '';
@@ -589,10 +598,10 @@ function readWord(script, start, oud) {
   let index = start;
   while (index < script.length) {
     const char = script[index] ?? '';
-    // Bash scheidt woorden alleen op spatie, tab, newline en metatekens; andere witruimte (`\r`, `\v`, U+00A0, U+2028) hoort bij het woord (#604).
+    // Bash splits words only on space, tab, newline and metacharacters; other whitespace (`\r`, `\v`, U+00A0, U+2028) belongs to the word (#604).
     if (/[ \t\n;&|<>()]/.test(char)) break;
     const part = wordPart(script, index, { char, oud });
-    // Buiten enkele aanhalingstekens breidt de shell `$` en backticks uit; binnen dubbele ook, tenzij geëscaped.
+    // Outside single quotes the shell expands `$` and backticks; inside double quotes too, unless escaped.
     if (char === '$' || char === '`' || (char === '"' && /[$`]/.test(script.slice(index + 1, part.end - 1).replace(/\\./g, ''))))
       expands = true;
     value += part.text;
@@ -605,11 +614,11 @@ function readWord(script, start, oud) {
 /**
  * @param {string} script
  * @param {number} index
- * @param {{ char: string, oud: boolean }} teken het teken op `index`; `oud`: zie `tokenize`
+ * @param {{ char: string, oud: boolean }} teken the character at `index`; `oud`: see `tokenize`
  * @returns {{ text: string, end: number }}
  */
 function wordPart(script, index, { char, oud }) {
-  // `\` + regeleinde is een voortzetting: bash haalt beide weg en plakt de regels aaneen (`g\⏎[h]` is `g[h]`).
+  // `\` + line end is a continuation: bash removes both and joins the lines (`g\⏎[h]` is `g[h]`).
   if (char === '\\' && script[index + 1] === '\n') return { text: '', end: index + 2 };
   if (char === '\\') return { text: script[index + 1] ?? '', end: index + 2 };
   if (char === "'" || char === '"') {
@@ -621,8 +630,8 @@ function wordPart(script, index, { char, oud }) {
     const close = findParen(script, index + 2);
     return { text: script.slice(index, close + 1), end: close + 1 };
   }
-  // `${…}`, `$[…]` en backticks horen met hun inhoud bij het woord: bash breekt daarbinnen niet op witruimte of een
-  // metateken, en `#` daarin is geen commentaar (leerpunt #617, spec rolhek-herstel/AC-4).
+  // `${…}`, `$[…]` and backticks belong to the word with their content: bash does not break on whitespace or a
+  // metacharacter inside them, and `#` in them is no comment (lesson #617, spec rolhek-herstel/AC-4).
   if (oud) return { text: char, end: index + 1 };
   const paar = char === '$' ? { '{': '}', '[': ']' }[script[index + 1] ?? ''] : undefined;
   if (paar !== undefined) {
@@ -637,7 +646,7 @@ function wordPart(script, index, { char, oud }) {
 }
 
 /**
- * De sluiter van `${` of `$[` (de opener staat vlak vóór `from`), met nesting van dezelfde opener.
+ * The closer of `${` or `$[` (the opener stands right before `from`), with nesting of the same opener.
  * @param {string} script @param {number} from @param {string} sluit
  */
 function findPaar(script, from, sluit) {
@@ -645,7 +654,7 @@ function findPaar(script, from, sluit) {
   let depth = 1;
   for (let index = from; index < script.length; index += 1) {
     const char = script[index];
-    // Zoals `parse_matched_pair` in bash: aanhalingstekens, `$(…)` en backticks sluiten de groep niet (review B2, B3).
+    // Like `parse_matched_pair` in bash: quotes, `$(…)` and backticks do not close the group (review B2, B3).
     if (char === '\\') index += 1;
     else if (char === "'" || char === '"' || char === '`') index = findClose(script, index + 1, char);
     else if (char === '$' && script[index + 1] === '(') index = findParen(script, index + 2);
@@ -680,13 +689,14 @@ function findParen(script, from) {
   return script.length;
 }
 
-/** Omhulsels die een ander commando starten; het rolhek kijkt naar dat commando. */
+/** Wrappers that start another command; the role gate looks at that command. */
 const WRAPPERS = new Set(['sudo', 'env', 'command', 'time', 'nohup', 'exec', 'nice']);
 
 /**
- * De programmanaam zonder pad: `/usr/bin/gh` en `./gh` zijn voor een weigering gewoon `gh` (V-13). Alleen voor wat het
- * rolhek weigert of als schrijfdoel ziet (ook `gh.exe` onder WSL); een toestemming (zoals de leescommando's van de reviewer) kijkt
- * naar het woord zelf, en `pathWrappers` meldt omhulsels met pad, zodat `./env` geen leescommando vrijgeeft.
+ * The program name without path: `/usr/bin/gh` and `./gh` are plain `gh` for a refusal (V-13). Only for what the role
+ * gate refuses or sees as a write target (also `gh.exe` under WSL); a permission (such as the read commands of the
+ * reviewer) looks at the word itself, and `pathWrappers` reports wrappers with a path, so that `./env` releases no read
+ * command.
  * @param {string} word
  */
 export function programName(word) {
@@ -697,17 +707,18 @@ export function programName(word) {
 }
 
 /**
- * Gereserveerde woorden waarna in hetzelfde segment een commando volgt (spec rolhek-aanvalscorpus, AC-2): `{ b; }`,
- * `if b`, `then b`, `do b`, `while b`, `! b`. `function NAAM` staat apart (`splitCommand`); bij `f() { b; }` splitst
- * `parseCommands` al op de haakjes, zodat `{ b` een eigen segment is. Een functielichaam telt alsof het draait (R-ROLE-11).
+ * Reserved words after which a command follows in the same segment (spec rolhek-aanvalscorpus, AC-2): `{ b; }`,
+ * `if b`, `then b`, `do b`, `while b`, `! b`. `function NAAM` is separate (`splitCommand`); with `f() { b; }`
+ * `parseCommands` already splits on the brackets, so that `{ b` is a segment of its own. A function body counts as if
+ * it runs (R-ROLE-11).
  */
 const SLEUTELWOORDEN = new Set(['{', '!', 'if', 'then', 'elif', 'else', 'do', 'while', 'until']);
 
 /**
- * De woorden van het eigenlijke commando: zonder voorafgaande sleutelwoorden (`{`, `if`, `do`, `!`, `function NAAM`),
- * variabelen (`A=1 cmd`) en omhulsels (`env`, `sudo`). Een sleutelwoord valt ook na een toewijzing of omhulsel weg, waar
- * bash het niet als sleutelwoord leest: dan weigert het rolhek hooguit meer (R-ROLE-11).
- * `pathWrappers`: weggehaalde omhulsels met een pad (`/usr/bin/env`, `./env`); dat kan elk programma zijn.
+ * The words of the actual command: without preceding keywords (`{`, `if`, `do`, `!`, `function NAAM`), variables
+ * (`A=1 cmd`) and wrappers (`env`, `sudo`). A keyword also drops out after an assignment or wrapper, where bash does not
+ * read it as a keyword: then the role gate at most refuses more (R-ROLE-11).
+ * `pathWrappers`: removed wrappers with a path (`/usr/bin/env`, `./env`); that can be any program.
  * @param {readonly string[]} words
  * @returns {{ assignments: string[], argv: string[], pathWrappers: string[] }}
  */
@@ -724,7 +735,7 @@ export function splitCommand(words) {
     else if (/^[A-Za-z_][A-Za-z0-9_]*=/.test(word)) assignments.push(word);
     else if (!WRAPPERS.has(programName(word))) break;
     else if (programName(word) !== word) pathWrappers.push(word);
-    // `function NAAM`: ook de naam valt weg; het lichaam (`{ b`) volgt in hetzelfde segment.
+    // `function NAAM`: the name drops out too; the body (`{ b`) follows in the same segment.
     index += 1;
   }
   return { assignments, argv: words.slice(index), pathWrappers };
@@ -733,10 +744,11 @@ export function splitCommand(words) {
 /** @typedef {{ writes: string[], deletes: string[], trees?: string[], indexOnly?: boolean }} Targets */
 
 /**
- * Bestanden die een commando schrijft of verwijdert (redirect, tee, sed -i, perl -i, cp, mv, ln, rm, touch, truncate, dd,
- * find -delete/-fprint/-fls, awk-uitvoer en -i inplace, sort -o, git checkout/restore/rm/mv). Paden zoals geschreven; het
- * rolhek maakt ze relatief aan de repo. `trees`: schrijfdoelen waarvan een map met alles eronder telt (`cp -r x map`).
- * `indexOnly`: de eigen doelen (niet de redirects) raken alleen de git-index (`git restore --staged`).
+ * Files a command writes or deletes (redirect, tee, sed -i, perl -i, cp, mv, ln, rm, touch, truncate, dd,
+ * find -delete/-fprint/-fls, awk output and -i inplace, sort -o, git checkout/restore/rm/mv). Paths as written; the
+ * role gate makes them relative to the repo. `trees`: write targets for which a directory with everything under it
+ * counts (`cp -r x map`). `indexOnly`: the own targets (not the redirects) touch only the git index
+ * (`git restore --staged`).
  * @param {Command} command
  * @returns {Targets}
  */
@@ -801,7 +813,7 @@ function fileTargets(program, args) {
   }
 }
 
-/** GNU cp/mv/ln/install kiezen met -t/--target-directory een ander schrijfdoel dan het laatste operand. @param {readonly string[]} args */
+/** GNU cp/mv/ln/install choose with -t/--target-directory another write target than the last operand. @param {readonly string[]} args */
 function targetDirectory(args) {
   for (const [index, arg] of args.entries()) {
     if (arg === '--') break;
@@ -819,8 +831,8 @@ const FIND_PREFIX = new Set(['-H', '-L', '-P']);
 const FIND_OUTPUTS = new Set(['-fprint', '-fprint0', '-fprintf', '-fls']);
 
 /**
- * `find`: `-fprint`/`-fprint0`/`-fprintf`/`-fls` schrijven het bestand erna; `-delete` verwijdert wat onder de startpaden
- * valt (zonder startpad: `.`). Het rolhek beslist voor een startmap over alles eronder.
+ * `find`: `-fprint`/`-fprint0`/`-fprintf`/`-fls` write the file after it; `-delete` removes what is under the start
+ * paths (without a start path: `.`). The role gate decides for a start directory about everything under it.
  * @param {readonly string[]} args
  * @returns {Targets}
  */
@@ -838,8 +850,8 @@ function findTargets(args) {
 const AWK_VALUE_OPTIONS = new Set(['-v', '-F', '-i', '-l', '--include', '--load', '--assign', '--field-separator']);
 
 /**
- * `awk`: bestanden waarnaar het programma schrijft (`print > "x"`, `>> "x"`) en bij `-i inplace` de invoerbestanden.
- * Een programma uit een bestand (`-f`) of een niet-letterlijk doel ziet het rolhek niet (vangnet, framework §8).
+ * `awk`: files the program writes to (`print > "x"`, `>> "x"`) and with `-i inplace` the input files. A program from a
+ * file (`-f`) or a non-literal target the role gate does not see (safety net, framework §8).
  * @param {readonly string[]} args
  */
 function awkTargets(args) {
@@ -854,7 +866,7 @@ function awkTargets(args) {
     if (/^(?:-i|--include=?)inplace$/.test(arg) || (['-i', '--include'].includes(arg) && args[index + 1] === 'inplace'))
       inplace = true;
     if (/^-[fE]/.test(arg) || arg.startsWith('--file')) programFile = true;
-    // Programmatekst via `-e`/`--source`, los of aangeplakt (`-e'…'`, `--source='…'`); dan is er geen positioneel programma.
+    // Program text through `-e`/`--source`, single or attached (`-e'…'`, `--source='…'`); then there is no positional program.
     if (arg === '-e' || arg === '--source') sources.push(args[index + 1] ?? '');
     else if (/^-e./.test(arg)) sources.push(arg.slice(2));
     else if (arg.startsWith('--source=')) sources.push(arg.slice('--source='.length));
@@ -868,7 +880,7 @@ function awkTargets(args) {
 }
 
 /**
- * `sort -o f`, `-of`, `--output=f`, `--output f` (ook afkortingen vanaf `--o`).
+ * `sort -o f`, `-of`, `--output=f`, `--output f` (also abbreviations from `--o` on).
  * @param {readonly string[]} args
  */
 function sortOutputs(args) {
@@ -876,14 +888,14 @@ function sortOutputs(args) {
     const option = arg.split('=')[0] ?? '';
     if (option.length > 2 && option.startsWith('--o') && '--output'.startsWith(option))
       return [arg.includes('=') ? arg.slice(option.length + 1) : (args[index + 1] ?? '')];
-    // Lees de cluster tot de eerste `o`; `-k`, `-t`, `-S` en `-T` nemen de rest als waarde (`-to x` is een scheidingsteken).
+    // Read the cluster up to the first `o`; `-k`, `-t`, `-S` and `-T` take the rest as value (`-to x` is a separator).
     const short = /^-(?:(?![ktSTo])[a-zA-Z])*o(.*)$/.exec(arg);
     return short === null || arg.startsWith('--') ? [] : [short[1] || (args[index + 1] ?? '')];
   });
 }
 
 /**
- * `sed -i`/`perl -pi`: de bestanden na het script (of na `-e`/`-f`).
+ * `sed -i`/`perl -pi`: the files after the script (or after `-e`/`-f`).
  * @param {string} program
  * @param {string[]} args
  */
@@ -911,7 +923,7 @@ function gitTargets(args) {
   const { subcommand, rest } = gitSubcommand(args);
   const operands = rest.filter((arg) => !arg.startsWith('-'));
   switch (subcommand) {
-    // checkout en restore met een map als pad overschrijven alles eronder: `trees`.
+    // checkout and restore with a directory as path overwrite everything under it: `trees`.
     case 'checkout': {
       const dashdash = rest.indexOf('--');
       const writes = dashdash === -1 ? [] : rest.slice(dashdash + 1);
@@ -919,9 +931,9 @@ function gitTargets(args) {
     }
     case 'restore': {
       const writes = withoutSource(rest);
-      // `--staged`/`-S` zonder `--worktree`/`-W` raakt alleen de index, niet de werkmap. Een korte cluster telt tot de `s`
-      // (die neemt een ref als waarde: `-sStable`); lange opties ook als afkorting (`--stag`, `--work`). Twijfel = werkmap.
-      // Na `--` volgen alleen paden, ook als ze met `-` beginnen.
+      // `--staged`/`-S` without `--worktree`/`-W` touches only the index, not the worktree. A short cluster counts up to
+      // the `s` (it takes a ref as value: `-sStable`); long options also as abbreviation (`--stag`, `--work`). Doubt =
+      // worktree. After `--` only paths follow, also when they start with `-`.
       const opties = rest.includes('--') ? rest.slice(0, rest.indexOf('--')) : rest;
       const alleenIndex = opties.some((arg) => longOption(arg, '--staged', 4) || /^-[a-rt-zA-Z]*S/.test(arg)) &&
         !opties.some((arg) => longOption(arg, '--worktree', 3) || /^-[a-rt-zA-Z]*W/.test(arg));
@@ -937,7 +949,7 @@ function gitTargets(args) {
 }
 
 /**
- * Een lange optie of een afkorting ervan van minstens `min` tekens (git accepteert unieke afkortingen).
+ * A long option or an abbreviation of it of at least `min` characters (git accepts unique abbreviations).
  * @param {string} arg @param {string} option @param {number} min
  */
 function longOption(arg, option, min) {
@@ -958,7 +970,7 @@ function withoutSource(rest) {
 const GIT_OPTIONS_WITH_VALUE = new Set(['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--exec-path']);
 
 /**
- * `git -C x -c a=b commit …` → subcommand `commit`, met de globale `-c`-instellingen apart.
+ * `git -C x -c a=b commit …` → subcommand `commit`, with the global `-c` settings separate.
  * @param {readonly string[]} args
  */
 export function gitSubcommand(args) {
@@ -981,14 +993,17 @@ export function gitSubcommand(args) {
 const RANG = { deny: 3, ask: 2, context: 1, allow: 0 };
 
 /**
- * Differentiële bewaking van het rolhek (spec rolhek-leerpunten/AC-1, AC-3): elke sleutel waar de nieuwe uitslag minder
- * streng is dan de oude (deny > ask > context > allow), of ontbreekt. Een sleutel die alleen in `nieuw` staat, telt niet.
+ * Differential guard of the role gate (spec rolhek-leerpunten/AC-1, AC-3): every key where the new verdict is less
+ * strict than the old (deny > ask > context > allow), or missing. A key that is only in `nieuw` does not count.
  * @param {ReadonlyMap<string, Uitslag>} oud
  * @param {ReadonlyMap<string, Uitslag>} nieuw
  * @returns {{ sleutel: string, oud: Uitslag, nieuw: Uitslag | undefined }[]}
  */
 export function vergelijkUitslagen(oud, nieuw) {
-  /** @type {{ sleutel: string, oud: Uitslag, nieuw: Uitslag | undefined }[]} */
+  /**
+   * The keys that became less strict.
+   * @type {{ sleutel: string, oud: Uitslag, nieuw: Uitslag | undefined }[]}
+   */
   const bevindingen = [];
   for (const [sleutel, vroeger] of oud) {
     const nu = nieuw.get(sleutel);
@@ -998,7 +1013,7 @@ export function vergelijkUitslagen(oud, nieuw) {
 }
 
 /**
- * Per woord het hoogste aantal keer dat het voorkomt in één lezing.
+ * Per word the highest number of times it occurs in one reading.
  * @param {readonly (readonly string[])[]} lezingen
  */
 function maximaPerWoord(lezingen) {
@@ -1007,7 +1022,7 @@ function maximaPerWoord(lezingen) {
   for (const lezing of lezingen) {
     /** @type {Map<string, number>} */
     const tellen = new Map();
-    // Ook een leeg eerste woord telt: een segment met alleen een redirect (`> lefthook.yml`) is een segment.
+    // An empty first word counts too: a segment with only a redirect (`> lefthook.yml`) is a segment.
     for (const woord of lezing) tellen.set(woord, (tellen.get(woord) ?? 0) + 1);
     for (const [woord, aantal] of tellen) maxima.set(woord, Math.max(maxima.get(woord) ?? 0, aantal));
   }
@@ -1015,9 +1030,9 @@ function maximaPerWoord(lezingen) {
 }
 
 /**
- * Differentiële bewaking van de lezer (spec rolhek-leerpunten/AC-2, AC-3): per sleutel elk eerste woord dat de nieuwe
- * lezingen minder vaak zien dan de oude, als maximum over de lezingen. Ontbreekt de sleutel in `nieuw`, dan is elk woord
- * een bevinding met `nieuw: undefined`.
+ * Differential guard of the reader (spec rolhek-leerpunten/AC-2, AC-3): per key every first word that the new readings
+ * see less often than the old, as maximum over the readings. When the key is missing in `nieuw`, every word is a
+ * finding with `nieuw: undefined`.
  * @param {ReadonlyMap<string, readonly (readonly string[])[]>} oud
  * @param {ReadonlyMap<string, readonly (readonly string[])[]>} nieuw
  * @returns {{ sleutel: string, woord: string, oud: number, nieuw: number | undefined }[]}

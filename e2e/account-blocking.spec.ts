@@ -2,9 +2,9 @@ import { expect, test, type Page } from '@playwright/test';
 import { clientIpHeaders, createAccount, PASSWORD, freshTotpFor, type TestAccount } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
 
-// Account blokkeren en deblokkeren in de UI (spec accountbeheer-uitbreiding, accounts/AC-11, accounts/AC-12,
-// accounts/AC-14 en het webdeel van accounts/AC-23; ADR 0043) tegen de
-// echte stack: CSP aan, axe op 375 en 1280 px. De rest van de acceptatiecriteria staat in test/api/account-blocking.int.test.ts.
+// Blocking and unblocking an account in the UI (spec accountbeheer-uitbreiding, accounts/AC-11, accounts/AC-12,
+// accounts/AC-14 and the web part of accounts/AC-23; ADR 0043) against the real stack: CSP on, axe at 375 and 1280 px.
+// The other acceptance criteria are in test/api/account-blocking.int.test.ts.
 
 async function axeAtBothWidths(page: Page): Promise<void> {
   for (const width of [375, 1280]) {

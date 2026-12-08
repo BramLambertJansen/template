@@ -1,8 +1,9 @@
 // Read-only check of the ruleset `main` and the repo settings on GitHub (spec
 // docs/template/specs/nieuwe-app-script.md, behaviour 7, OV-8): the start of scripts/check-github.mjs from roadmap ST-01.
 // `controleerRuleset` checks against the payload of scripts/github-ruleset.sh (ADR 0093 point 2), `controleerInstellingen`
-// against playbook 6.2 (docs/nieuwe-app.md). Both return a list `{ code, details }` (empty = equal); `details` are names
-// (field, rule type, check name or endpoint), never a value from a response. No own texts: the caller makes those.
+// against playbook 6.2 (docs/nieuwe-app.md). Both return a list `{ code, details }` (empty = equal); `details` are
+// names (field, rule type, check name or endpoint), never a value from a response. No texts of its own: the caller
+// makes those.
 // `gh` is injected with the shape of `voer()` in scripts/kit/nieuwe-app.mjs, `(args) => { ok, stdout, stderr }`, and is
 // only called as `api <endpoint>`; never an exception on a gh error or invalid JSON. Only `node:` modules
 // (none here), so that scripts/kit/nieuwe-app.mjs can load it on its own. Tested in test/scripts/ruleset-controle.test.ts.

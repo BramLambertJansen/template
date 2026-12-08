@@ -1,24 +1,24 @@
-// Nieuw werk begint vanaf een verse main (framework §8): een commando dat een nieuwe lokale branch maakt, start van
-// `origin/main` en haalt die in hetzelfde commando eerst op, verbonden met alleen `&&`. Het rolhek gebruikt geen netwerk;
-// door de `&&` ontstaat er geen branch als de fetch faalt. Geldt voor elke rol, in de template en in elke app. De melding
-// noemt alleen de vorm met `switch --no-track -c` (ADR 0083 punt 1); de andere vormen (`checkout -b`, `git branch`,
-// `worktree add -b`) blijven toegestaan, alleen de tekst noemt ze niet.
+// New work starts from a fresh main (framework §8): a command that creates a new local branch starts from
+// `origin/main` and fetches it first in the same command, joined with `&&` only. The role gate uses no network;
+// because of the `&&` no branch comes into being when the fetch fails. Holds for every role, in the template and in
+// every app. The message names only the form with `switch --no-track -c` (ADR 0083 point 1); the other forms
+// (`checkout -b`, `git branch`, `worktree add -b`) stay allowed, only the text does not name them.
 import { gitSubcommand, programName, splitCommand, tokenize } from './shell.mjs';
 
 export const VERSE_MAIN_MELDING =
   'nieuw werk begint vanaf een verse main: `git fetch origin main && git switch --no-track -c <naam> origin/main` in één ' +
   'commando (framework §8). Een branch op een andere basis maakt de eigenaar zelf.';
 
-// Sleutelwoorden vóór een commando (`{ git …; }`, `! git …`, `if git …`); het commando erna telt gewoon.
+// Keywords before a command (`{ git …; }`, `! git …`, `if git …`); the command after them counts as usual.
 const SHELL_KEYWORDS = new Set(['{', '!', 'if', 'then', 'elif', 'else', 'do', 'while', 'until', 'time']);
 const SEPARATORS = new Set([';', '&&', '||', '|', '&', '|&', '\n', '(', ')']);
 const ORIGIN_MAIN = new Set(['origin/main', 'refs/remotes/origin/main']);
 const MAIN_REFSPECS = new Set(['main', 'refs/heads/main']);
-// Opties waarmee `git branch` iets anders doet dan een branch maken (lezen, verwijderen, hernoemen, kopiëren, upstream);
-// elke andere optie, ook opmaak als `--abbrev`, `--sort` of `--column`, laat het een create blijven (dicht falen).
+// Options with which `git branch` does something other than create a branch (read, delete, rename, copy, upstream);
+// every other option, also formatting such as `--abbrev`, `--sort` or `--column`, keeps it a create (fail closed).
 const BRANCH_OTHER_LONG = /^--(?:d|mo|cop|l|al|rem|v|con|no-con|me|no-me|po|sh|se|u|e)/;
 const BRANCH_OTHER_SHORT = /^-[a-zA-Z]*[dDmMcClarvu]/;
-// Opties van `git fetch` met een losse waarde, en opties waarna origin/main niet echt is bijgewerkt.
+// Options of `git fetch` with a separate value, and options after which origin/main is not really updated.
 const FETCH_VALUE_OPTIONS = new Set(['--depth', '--deepen', '--shallow-since', '--shallow-exclude', '-j', '--jobs',
   '--upload-pack', '--negotiation-tip', '-o', '--server-option', '--filter']);
 const FETCH_NO_UPDATE = /^--(?:dr|refm|pref|negotiate-o)/;
@@ -26,7 +26,7 @@ const FETCH_NO_UPDATE = /^--(?:dr|refm|pref|negotiate-o)/;
 /** @typedef {{ words: string[], before: string | null }} Segment */
 
 /**
- * Losse commando's met de operator ervoor (`&&`, `;`, …); redirect-doelen tellen niet als woord.
+ * Separate commands with the operator before them (`&&`, `;`, …); redirect targets do not count as a word.
  * @param {string} command
  * @returns {Segment[]}
  */
@@ -38,7 +38,7 @@ function segments(command, oud = false) {
   let skipNext = false;
   for (const token of tokenize(command, [], oud)) {
     if (token.kind === 'op' && SEPARATORS.has(token.value)) {
-      // `&&` gevolgd door een regeleinde of `(` blijft `&&`: er staat nog geen commando tussen.
+      // `&&` followed by a line end or `(` stays `&&`: no command stands between them yet.
       const continues = current.words.length === 0 && current.before !== null && ['\n', '('].includes(token.value);
       if (current.words.length > 0) found.push(current);
       if (!continues) current = { words: [], before: token.value };
@@ -51,7 +51,7 @@ function segments(command, oud = false) {
 }
 
 /**
- * De naam van de nieuwe branch staat in de optie zelf (`-cfeat/x`, `--create=feat/x`) of in het volgende woord.
+ * The name of the new branch is in the option itself (`-cfeat/x`, `--create=feat/x`) or in the next word.
  * @param {readonly string[]} rest
  * @param {{ short: RegExp, long: RegExp }} flags
  * @returns {{ creates: boolean, operands: string[] }}
@@ -75,9 +75,9 @@ function createOperands(rest, { short, long }) {
 }
 
 /**
- * `git worktree add [-b|-B <naam>] <pad> [start]`. Zonder `-b`/`-B`/`--detach` en zonder start maakt git zelf een branch
- * naar het pad, vanaf HEAD; `--orphan` maakt er een zonder geschiedenis.
- * @param {readonly string[]} args de woorden na `add`
+ * `git worktree add [-b|-B <naam>] <pad> [start]`. Without `-b`/`-B`/`--detach` and without a start, git itself
+ * creates a branch named after the path, from HEAD; `--orphan` creates one without history.
+ * @param {readonly string[]} args the words after `add`
  * @returns {string | null}
  */
 function worktreeStart(args) {
@@ -89,7 +89,7 @@ function worktreeStart(args) {
 }
 
 /**
- * Het startpunt van een nieuwe branch (HEAD als het ontbreekt), of null als het commando geen branch maakt.
+ * The start point of a new branch (HEAD when it is missing), or null when the command creates no branch.
  * @param {string} subcommand
  * @param {readonly string[]} rest
  * @returns {string | null}
@@ -112,7 +112,7 @@ export function newBranchStart(subcommand, rest) {
 }
 
 /**
- * `git fetch origin` of `git fetch origin main`, met alleen opties ervoor of ertussen.
+ * `git fetch origin` or `git fetch origin main`, with only options before or between them.
  * @param {string} subcommand
  * @param {readonly string[]} rest
  */
@@ -135,8 +135,8 @@ function gitCall(segment) {
 }
 
 /**
- * `timeout [opties] <duur> cmd …` → `cmd …`: onder WSL is een fetch met timeout gangbaar, en zo ontloopt ook een
- * branchopdracht achter timeout de regel niet.
+ * `timeout [opties] <duur> cmd …` → `cmd …`: under WSL a fetch with a timeout is common, and this way a branch
+ * command behind timeout does not escape the rule either.
  * @param {readonly string[]} words
  */
 function withoutTimeout(words) {
@@ -147,12 +147,12 @@ function withoutTimeout(words) {
 }
 
 /**
- * Weigeringen voor elk commando dat een branch maakt zonder verse origin/main ervoor.
+ * Refusals for every command that creates a branch without a fresh origin/main before it.
  * @param {string} command
  * @returns {string[]}
  */
 export function staleBranchStart(command) {
-  // Beide lezingen van spec rolhek-herstel/AC-4: een weigering in een van beide telt (review N1).
+  // Both readings of spec rolhek-herstel/AC-4: a refusal in either one counts (review N1).
   return [...new Set([...staleIn(segments(command)), ...staleIn(segments(command, true))])];
 }
 
@@ -167,7 +167,7 @@ function staleIn(parts) {
     if (git === null) continue;
     const start = newBranchStart(git.subcommand, git.rest);
     if (start !== null && !(fetched && ORIGIN_MAIN.has(start))) found.push(VERSE_MAIN_MELDING);
-    // Na `||` slaat bash de fetch over als het vorige commando slaagde; die telt dus niet.
+    // After `||` bash skips the fetch when the previous command succeeded; so it does not count.
     if (fetchesMain(git.subcommand, git.rest)) fetched = segment.before !== '||';
   }
   return found;

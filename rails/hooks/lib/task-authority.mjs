@@ -1,5 +1,5 @@
-// De caller leest het register uit main. Een status in de werkmap is geen toestemming (ADR 0046). Records in `decisions`
-// geven sinds ADR 0063 punt 5 niets meer; readRegistry leest ze nog, omdat oudere commits van main ze bevatten.
+// The caller reads the registry from main. A status in the worktree is no permission (ADR 0046). Since ADR 0063 point 5
+// records in `decisions` grant nothing any more; readRegistry still reads them, because older commits of main hold them.
 import { gebouwdRegel } from './ac-dekking.mjs';
 import { documentInfo, documentKind, validStatus } from './document-state.mjs';
 
@@ -63,7 +63,7 @@ function readDecision(value) {
 export function readRegistry(text) {
   /** @type {unknown} */
   const parsed = JSON.parse(text);
-  // Spec padtabel, Werking 8: het register zonder `decisions` (ADR 0079 punt 8) en de oude vorm met records.
+  // Spec padtabel, How it works 8: the registry without `decisions` (ADR 0079 point 8) and the old form with records.
   const zonderRecords = typeof parsed === 'object' && parsed !== null && !('decisions' in parsed);
   const raw = objectWithKeys(parsed, zonderRecords ? ['version', 'requiredChecks'] : ['version', 'requiredChecks', 'decisions']);
   if (field(raw, 'version') !== 1) throw new Error('Beslissingen: onbekende versie');
@@ -79,8 +79,8 @@ export function readRegistry(text) {
 }
 
 /**
- * Een oude `status: gebouwd` leest als `goedgekeurd`; vastlegbaar is hij alleen letterlijk zoals in de vertrouwde basis, dus
- * `gebouwd` naar `goedgekeurd` is geen "status uit main" (ADR 0104, gebouwd-zonder-nummer/AC-20).
+ * An old `status: gebouwd` reads as `goedgekeurd`; it can be recorded only literally as in the trusted base, so `gebouwd`
+ * to `goedgekeurd` is no "status from main" (ADR 0104, gebouwd-zonder-nummer/AC-20).
  * @param {{ file: string, text: string }} target @param {Authority} authority
  */
 export function canRecordStatus(target, authority) {

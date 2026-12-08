@@ -3,8 +3,9 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { ROOT, draai, nieuweMap, schrijf } from './app-padtabel-fixture';
 
-// agent-samenvoegen/AC-13: `node scripts/kit/feiten.mjs pad <pad>` zet achter de bestaande regel `, merge eigenaar` of
-// `, merge hoofdsessie`. De CLI draait in een fixture-map (cwd) met een eigen `.claude/gates.json`, afgeleid van de echte.
+// agent-samenvoegen/AC-13: `node scripts/kit/feiten.mjs pad <pad>` puts after the existing line `, merge eigenaar` or
+// `, merge hoofdsessie`. The CLI runs in a fixture directory (cwd) with its own `.claude/gates.json`, derived from the
+// real one.
 const FEITEN = path.join(ROOT, 'scripts/kit/feiten.mjs');
 const dirs: string[] = [];
 
@@ -18,7 +19,7 @@ function echteGates(): Record<string, unknown> {
   return Object.fromEntries(Object.entries(ruw));
 }
 
-/** De echte padtabel met `onderhoud` (template) of zonder (app); `merge` standaard `niet-kritiek`. */
+/** The real path table with `onderhoud` (template) or without (app); `merge` by default `niet-kritiek`. */
 function gates(opzet: { app?: boolean; merge?: string | null }): Record<string, unknown> {
   const rest = Object.fromEntries(
     Object.entries(echteGates()).filter(([sleutel]) => sleutel !== 'onderhoud' && sleutel !== 'merge'),
@@ -37,7 +38,7 @@ function feitenPad(pad: string, opzet: { app?: boolean; merge?: string | null })
   return draai(dir, [process.execPath, FEITEN, 'pad', pad]);
 }
 
-/** Het eerste deel van de regel is de bestaande uitvoer (schrijven …, besluit …); de rest is het nieuwe `merge`-deel. */
+/** The first part of the line is the existing output (schrijven …, besluit …); the rest is the new `merge` part. */
 function eindigtOp(pad: string, opzet: { app?: boolean; merge?: string | null }, slot: string) {
   const uit = feitenPad(pad, opzet);
 

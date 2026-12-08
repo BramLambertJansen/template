@@ -1,6 +1,7 @@
-// Meldhook "melding" (framework §8): een bureaubladmelding als Claude Code op de eigenaar wacht (Notification-event).
-// Puur: welke opdracht er draait, beslist deze module; rails/hooks/melding.mjs start hem. Titel en tekst komen uit de payload
-// en gaan nooit in de argumenten van een shell (onder WSL via de omgeving en WSLENV met `/w`: van WSL naar Win32), zodat een bericht niets kan uitvoeren.
+// Notification hook "melding" (framework §8): a desktop notification when Claude Code waits for the owner (Notification
+// event). Pure: this module decides which command runs; rails/hooks/melding.mjs starts it. Title and text come from the
+// payload and never go into the arguments of a shell (under WSL via the environment and WSLENV with `/w`: from WSL to
+// Win32), so that a message cannot execute anything.
 
 import { canonical, conceptOf } from './bilingual.mjs';
 
@@ -9,7 +10,7 @@ const STANDAARD_TITEL = 'Claude Code';
 const STANDAARD_TEKST = 'Claude wacht op je';
 const DOORGEVEN = 'KIT_MELDING_TITEL/w:KIT_MELDING_TEKST/w';
 
-// Windows-toast zonder module; de AppUserModelID van PowerShell, omdat Windows een toast van een onbekende app niet toont.
+// Windows toast without a module; the AppUserModelID of PowerShell, because Windows does not show a toast of an unknown app.
 const TOAST = [
   "$ErrorActionPreference = 'Stop'",
   '[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null',
@@ -51,8 +52,8 @@ export function meldingFout(env) {
 }
 
 /**
- * De opdracht voor de melding, of null (uitgezet met KIT_MELDING=uit of KIT_NOTIFY=off, in elke combinatie; beide namen
- * gezet is de fout van meldingFout; of geen manier om te melden).
+ * The command for the notification, or null (switched off with KIT_MELDING=uit or KIT_NOTIFY=off, in any combination; both
+ * names set is the error of meldingFout; or no way to notify).
  * @param {unknown} payload
  * @param {Omgeving} omgeving
  * @returns {Opdracht | null}

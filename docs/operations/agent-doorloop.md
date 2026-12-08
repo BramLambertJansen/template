@@ -282,7 +282,8 @@ A handover contains only goal, applicable spec/contract or expected outcome from
 open choices and real check results. Who reviews and when the owner takes that over: framework §8 (requirements for the roles).
 
 Before every review the main session runs `node scripts/kit/reviewpakket.mjs` and passes the path from stdout to the
-reviewer; the reviewer reads the package with Read instead of separate `git log`/`git diff` calls. For a re-review:
+reviewer; the reviewer reads the package with Read instead of separate `git log`/`git diff` calls and does not run
+the script (the role gate refuses it for the reviewer, R-WORK-11). For a re-review:
 `--sinds <laatst gereviewde sha>`, then it contains only the fix commits. Further `--basis <ref>` (default `origin/main`) and
 `--spec <pad>`. The package is in `.reviewpakket/` (ignored); generated files appear only in Stat; an
 uncommitted change is not in it and gives a warning (`scripts/kit/reviewpakket.mjs:1`, spec `agents-leveren` point 1d).

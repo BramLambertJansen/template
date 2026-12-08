@@ -1,6 +1,6 @@
-// Geen sessietoken in een JSON-antwoord van /api/auth/* (ADR 0075, spec inloggat-dichten). Het token staat al in de
-// httpOnly-cookie; in de body kan script in de pagina het lezen. Op één plek en op elke diepte, zodat ook een endpoint dat
-// een update van Better Auth toevoegt eronder valt (fail-closed). Status en headers (ook Set-Cookie) blijven gelijk.
+// No session token in a JSON answer of /api/auth/* (ADR 0075, spec inloggat-dichten). The token is already in the
+// httpOnly cookie; in the body script in the page can read it. In one place and at every depth, so that an endpoint
+// that an update of Better Auth adds is covered too (fail-closed). Status and headers (also Set-Cookie) stay the same.
 
 function withoutToken(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(withoutToken);
@@ -24,7 +24,7 @@ export async function stripTokens(response: Response): Promise<Response> {
   try {
     parsed = JSON.parse(text);
   } catch {
-    // Geen geldige JSON: ongewijzigd doorgeven (de body is al gelezen, dus opnieuw opbouwen).
+    // No valid JSON: pass on unchanged (the body has already been read, so rebuild it).
     return new Response(text, { status: response.status, statusText: response.statusText, headers: response.headers });
   }
   const body = JSON.stringify(withoutToken(parsed));

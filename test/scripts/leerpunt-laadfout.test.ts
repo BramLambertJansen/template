@@ -1,4 +1,4 @@
-// Leerpunten #814 en #892: laadfouten in de bewijsjob (typeUitslag en runOordeel in scripts/kit/leerpunt.mjs).
+// Lessons #814 and #892: load errors in the evidence job (typeUitslag and runOordeel in scripts/kit/leerpunt.mjs).
 import { describe, expect, test } from 'vitest';
 import { runOordeel, TYPE_LAADFOUT, typeUitslag } from '../../scripts/kit/leerpunt.mjs';
 

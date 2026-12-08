@@ -1,6 +1,6 @@
-// Wie merget (spec agent-samenvoegen AC-1, AC-2, AC-12 en AC-13, ADR 0093 punt 4): de padtoets per pad (eigenaarpad, framework
-// R-REPO-03) en de toets op de statusregel van een spec (besluit B1). Gedeeld door `pnpm pr:merge` en `feiten.mjs pad`; daarom
-// alleen ingebouwde modules en de padtabel, zodat `feiten.mjs pad` ook zonder toolchain werkt.
+// Who merges (spec agent-samenvoegen AC-1, AC-2, AC-12 and AC-13, ADR 0093 point 4): the path check per path (owner path,
+// framework R-REPO-03) and the check on the status line of a spec (decision B1). Shared by `pnpm pr:merge` and
+// `feiten.mjs pad`; so only built-in modules and the path table, so `feiten.mjs pad` also works without a toolchain.
 import { globMatch, nederlandseGates, onderhoudVan, padNiveau } from '../../rails/hooks/lib/padtabel.mjs';
 
 /** @param {unknown} waarde @param {string} sleutel @returns {unknown} */
@@ -10,11 +10,11 @@ function veld(waarde, sleutel) {
     : undefined;
 }
 
-// De zones van `check-core`: in een app altijd een eigenaarpad (ADR 0093 punt 4).
+// The zones of `check-core`: in an app always an owner path (ADR 0093 point 4).
 const CORE_ZONES = ['src/core/', 'docs/template/'];
 const SPEC_MAPPEN = ['docs/specs/', 'docs/template/specs/'];
 
-/** De globs uit `migraties`; ontbrekend is leeg, een andere vorm gooit. @param {unknown} tabel @returns {string[]} */
+/** The globs from `migraties`; missing is empty, another shape throws. @param {unknown} tabel @returns {string[]} */
 function migraties(tabel) {
   const lijst = veld(tabel, 'migraties');
   if (lijst === undefined) return [];
@@ -24,11 +24,11 @@ function migraties(tabel) {
 }
 
 /**
- * Is een pad een eigenaarpad, zodat de eigenaar samenvoegt (ADR 0093 punt 4, spec agent-samenvoegen AC-1 en AC-2)? In de
- * template (`onderhoud.repository` is deze repository): elk pad waarvan het besluit niet `agent` is. In een app: besluit
- * `besluit-pr`, schrijven `voorReview` of hoger, een migratie, of een zone van `check-core`. `tabel` is de ruwe gates-inhoud, al
- * samengevoegd met het app-bestand; gooit bij een padtabel die niet te lezen is (oude vorm, `paden` geen object). Engelse
- * sleutels en waarden tellen als de Nederlandse (spec english-conversion-expand, deel F).
+ * Is a path an owner path, so the owner merges (ADR 0093 point 4, spec agent-samenvoegen AC-1 and AC-2)? In the
+ * template (`onderhoud.repository` is this repository): every path whose decision is not `agent`. In an app: decision
+ * `besluit-pr`, write `voorReview` or higher, a migration, or a zone of `check-core`. `tabel` is the raw gates content,
+ * already merged with the app file; throws on a path table that cannot be read (old shape, `paden` not an object).
+ * English keys and values count as the Dutch ones (spec english-conversion-expand, part F).
  * @param {string} bestand @param {unknown} ruw @param {string} repo @returns {boolean}
  */
 export function beschermdPad(bestand, ruw, repo) {
@@ -45,19 +45,20 @@ export function beschermdPad(bestand, ruw, repo) {
   );
 }
 
-/** Een specpad: onder een specmap en eindigt op `.md` (AC-12). @param {unknown} pad */
+/** A spec path: under a spec directory and ends in `.md` (AC-12). @param {unknown} pad */
 export function isSpecPad(pad) {
   return typeof pad === 'string' && pad.endsWith('.md') && SPEC_MAPPEN.some((map) => pad.startsWith(map));
 }
 
-/** Een toegevoegde of verwijderde regel die met `status:` begint; kopregels `+++`/`---` niet. @param {string} patch */
+/** An added or removed line that starts with `status:`; header lines `+++`/`---` do not count. @param {string} patch */
 function statusInPatch(patch) {
   return patch.split('\n').some((regel) => /^[+-]status:/.test(regel));
 }
 
 /**
- * Raakt dit bestand uit `pulls/<nr>/files` de statusregel van een spec (AC-12, besluit B1)? (a) een `status:`-regel in de
- * patch, (b) geen patch terwijl `changes` niet het getal 0 is, (c) een spec die over de grens van de specmappen verhuist.
+ * Does this file from `pulls/<nr>/files` touch the status line of a spec (AC-12, decision B1)? (a) a `status:` line in
+ * the patch, (b) no patch while `changes` is not the number 0, (c) a spec that moves across the boundary of the spec
+ * directories.
  * @param {unknown} item @returns {boolean}
  */
 export function specStatusGeraakt(item) {
@@ -72,9 +73,9 @@ export function specStatusGeraakt(item) {
 }
 
 /**
- * Wie merget een PR die dit pad raakt (AC-13): `eigenaar (modus)` buiten modus `niet-kritiek`, `eigenaar` op een eigenaarpad,
- * anders `hoofdsessie`, bij een specpad met ` (statusregel van een spec: eigenaar)`. De repository: die uit `onderhoud` in de
- * template, anders geen (app). @param {string} pad @param {unknown} ruw @returns {string}
+ * Who merges a PR that touches this path (AC-13): `eigenaar (modus)` outside mode `niet-kritiek`, `eigenaar` on an owner
+ * path, otherwise `hoofdsessie`, for a spec path with ` (statusregel van een spec: eigenaar)`. The repository: the one
+ * from `onderhoud` in the template, otherwise none (app). @param {string} pad @param {unknown} ruw @returns {string}
  */
 export function mergeDoor(pad, ruw) {
   const tabel = nederlandseGates(ruw);

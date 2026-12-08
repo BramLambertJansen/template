@@ -1,12 +1,14 @@
-// gate:fast (framework §4, ADR 0045): draait de snelle gates uit het register (scripts/kit/gates.mjs) in drie banen:
-// test:unit en lint (de twee langste) elk apart, de rest na elkaar in de derde. Bij weinig beschikbaar geheugen delen de
-// zware gates een wachtrij; geen check wordt overgeslagen of anders aangeroepen. Gemeten op 16 cores (2026-10-22): 92 s na
-// elkaar, 71 s alles tegelijk (CPU-druk), 61 s in drie banen. Elke gate is een eigen `pnpm <script>` met dezelfde
-// exitcode als los; de uitvoer wordt gebufferd: bij rood eerst een kop, dan die van de rode gates en de lijst in registervolgorde. Anders dan de oude &&-keten
-// stopt een rode gate de andere niet, zodat één ronde alle fouten laat zien.
-// Is test:unit rood, dan staat een blok `Falende tests:` in de kop en aan het eind, zodat kop of staart volstaat (leerpunt #957, #1000).
-// In CI draait de suite in drie delen naast elkaar (`--deel`, ADR 0076, spec ci-in-delen): `checks` (alles behalve
-// test:unit) en `test-1`/`test-2` (elk de helft van test:unit via `vitest --shard`). Zonder `--deel` draait alles.
+// gate:fast (framework §4, ADR 0045): runs the fast gates from the registry (scripts/kit/gates.mjs) in three lanes:
+// test:unit and lint (the two longest) each on their own, the rest one after another in the third. With little available
+// memory the heavy gates share a queue; no check is skipped or called differently. Measured on 16 cores (2026-10-22):
+// 92 s one after another, 71 s all at once (CPU pressure), 61 s in three lanes. Every gate is its own `pnpm <script>`
+// with the same exit code as on its own; the output is buffered: on red first a header, then the output of the red gates
+// and the list in registry order. Unlike the old &&-chain a red gate does not stop the others, so one round shows all
+// errors.
+// When test:unit is red, a block `Falende tests:` is in the header and at the end, so header or tail is enough (lesson
+// #957, #1000).
+// In CI the suite runs in three parts side by side (`--deel`, ADR 0076, spec ci-in-delen): `checks` (everything except
+// test:unit) and `test-1`/`test-2` (each half of test:unit via `vitest --shard`). Without `--deel` everything runs.
 import { Buffer } from 'node:buffer';
 import { spawn } from 'node:child_process';
 import { performance } from 'node:perf_hooks';
@@ -18,21 +20,21 @@ import { weinigGeheugen } from './geheugen.mjs';
 /** @typedef {{ script: string, code: number, output: string, seconds: number }} Uitslag */
 /** @typedef {{ scripts: readonly string[], args: Readonly<Record<string, readonly string[]>> }} Deel */
 
-/** Gates met een eigen baan; de rest deelt de laatste baan. */
+/** Gates with a lane of their own; the rest share the last lane. */
 const EIGEN_BAAN = new Set(['test:unit', 'lint']);
 
-/** De snelle gates, in de volgorde van het register. */
+/** The fast gates, in the order of the registry. */
 export function snelleGates() {
   return gates.filter((gate) => gate.snel).map((gate) => gate.script);
 }
 
-/** De delen van de snelle suite in CI (ADR 0076 punt 3); `check:new-resource` gebruikt dezelfde. */
+/** The parts of the fast suite in CI (ADR 0076 point 3); `check:new-resource` uses the same. */
 export const DELEN = Object.freeze(['checks', 'test-1', 'test-2']);
 
 /**
- * Wat een deel draait: de scripts en de extra argumenten per script. Null voor een onbekend deel.
+ * What a part runs: the scripts and the extra arguments per script. Null for an unknown part.
  * @param {string} naam
- * @param {readonly string[]} [alle] de snelle gates
+ * @param {readonly string[]} [alle] the fast gates
  * @returns {Deel | null}
  */
 export function deel(naam, alle = snelleGates()) {
@@ -87,8 +89,8 @@ function waarschuwingen(output) {
 }
 
 /**
- * Draait de banen tegelijk, elke baan na elkaar, en drukt de uitslagen af in de volgorde van `scripts`. Met een object
- * draait het een deel en noemt de slotregel dat deel.
+ * Runs the lanes at the same time, each lane one after another, and prints the results in the order of `scripts`. With
+ * an object it runs a part and the closing line names that part.
  * @param {readonly string[] | { scripts: readonly string[], naam: string }} keuze
  * @param {(script: string) => Promise<Uitslag>} run
  * @param {(text: string) => void} write
@@ -115,9 +117,9 @@ export async function gateFast(keuze, run = draai, write = (text) => process.std
 }
 
 /**
- * Drukt de uitslagen af en geeft de exitcode: bij rood eerst een kop (samenvatting en falende tests), dan de uitvoer van de
- * rode gates, de ⚠-regels van de groene, de lijst en de samenvatting. Een afgekapte uitvoer toont zo in de kop, en een
- * korte staart in het slot, welke gates rood zijn.
+ * Prints the results and returns the exit code: on red first a header (summary and failing tests), then the output of the
+ * red gates, the ⚠ lines of the green ones, the list and the summary. So a truncated output shows in the header, and a
+ * short tail in the closing part, which gates are red.
  * The shadow hits (`schaduw: `) of a green gate are printed with its ⚠ lines (`waarschuwingen`).
  * @param {readonly Uitslag[]} uitslagen
  * @param {string} naam
@@ -129,11 +131,11 @@ function rapporteer(uitslagen, naam, write) {
   const samenvatting = `✗ ${naam} rood: ${rood.map(({ script }) => script).join(', ')}\n`;
   const tests = falendeTests(rood.find(({ script }) => script === 'test:unit')?.output ?? '');
   const testblok = tests.length > 0 ? `Falende tests:\n${tests.join('\n')}\n` : '';
-  // Kop bij rood (leerpunt #1000): een uitvoer die halverwege wordt afgekapt (pre-push in de cloud), toont zo toch welke
-  // gates en tests rood zijn. Het slot hieronder blijft voor wie alleen de staart leest.
+  // Header on red (lesson #1000): an output that is cut off halfway (pre-push in the cloud) still shows which gates and
+  // tests are red. The closing part below stays for whoever reads only the tail.
   if (rood.length > 0) write(`${samenvatting}${testblok}`);
   for (const { script, output } of rood) write(`── ${script} ──\n${output}${output.endsWith('\n') ? '' : '\n'}`);
-  // De ⚠-regels van een rode gate staan al in zijn uitvoer hierboven.
+  // The ⚠ lines of a red gate are already in its output above.
   // The same holds for the shadow hits of a red gate.
   for (const regel of groen.flatMap(({ output }) => waarschuwingen(output))) write(`${regel}\n`);
   for (const { script, code, seconds } of uitslagen)
@@ -143,19 +145,19 @@ function rapporteer(uitslagen, naam, write) {
   return rood.length === 0 ? 0 : 1;
 }
 
-/** Hoeveel falende tests het slotblok hooguit noemt. */
+/** How many failing tests the closing block names at most. */
 const MAX_FALENDE_TESTS = 20;
 
 /**
- * De falende tests uit de vitest-uitvoer van test:unit (leerpunt #957): elke `FAIL`-regel zonder `FAIL`, projectmarkering en
- * voorloopwitruimte, ontdubbeld, in volgorde, hooguit MAX_FALENDE_TESTS en dan `… en <n> meer`.
+ * The failing tests from the vitest output of test:unit (lesson #957): every `FAIL` line without `FAIL`, project marker
+ * and leading whitespace, deduplicated, in order, at most MAX_FALENDE_TESTS and then `… en <n> meer`.
  * @param {string} output
  * @returns {string[]}
  */
 function falendeTests(output) {
   /** @type {Set<string>} */
   const namen = new Set();
-  // Zonder ANSI-kleurcodes: vitest kleurt zijn uitvoer als de omgeving dat toestaat (bijv. FORCE_COLOR in CI).
+  // Without ANSI colour codes: vitest colours its output when the environment allows it (e.g. FORCE_COLOR in CI).
   for (const regel of stripVTControlCharacters(output).split(/\r?\n/)) {
     const naam = /^\s*FAIL\s+(?:\|[^|]*\|\s*)?(.+?)\s*$/.exec(regel)?.[1];
     if (naam !== undefined) namen.add(naam);
@@ -180,8 +182,8 @@ function begrensZwareBanen(run) {
 }
 
 /**
- * `--deel <naam>` (of `--shard <naam>`, AC-19) uit de argumenten; null zonder deelkeuze. Beide namen samen gooit een
- * Error (AC-35); `script` is de bestandsnaam in die melding.
+ * `--deel <naam>` (or `--shard <naam>`, AC-19) from the arguments; null without a part choice. Both names together throw
+ * an Error (AC-35); `script` is the file name in that message.
  * @param {readonly string[]} argv
  * @param {string} [script]
  * @returns {{ naam: string, deel: Deel | null } | null}
@@ -195,7 +197,7 @@ export function deelUitArgs(argv, script = 'gate-fast.mjs') {
 }
 
 /**
- * `deelUitArgs` voor de CLI: beide namen van `--deel` stopt met exitcode 1 en de melding (AC-35).
+ * `deelUitArgs` for the CLI: both names of `--deel` stop with exit code 1 and the message (AC-35).
  * @param {readonly string[]} argv
  */
 function deelKeuze(argv) {
@@ -208,15 +210,15 @@ function deelKeuze(argv) {
 }
 
 if (import.meta.main) {
-  // Eerst de deelkeuze: een onbekend deel stopt zonder andere uitvoer (ci-in-delen AC-4), ook bij weinig geheugen.
+  // The part choice first: an unknown part stops without other output (ci-in-delen AC-4), also with little memory.
   const keuze = deelKeuze(process.argv.slice(2));
   if (keuze !== null && keuze.deel === null) {
     console.error(`✗ gate:fast: onbekend deel ${keuze.naam}; kies ${DELEN.join(', ').replace(/, (?=[^,]*$)/, ' of ')}`);
     process.exit(1);
   }
-  // Tijdens deze hardening: een ESLint-proces van 1,8 GiB naast de tests op een gedeelde 8-GiB-host vulde ook de swap.
-  // Laat ruimte voor de derde baan en andere processen; ook bij hoge CPU-last (leerpunt #1000). Deze grens
-  // (scripts/kit/geheugen.mjs) verandert uitsluitend de planning.
+  // During this hardening: an ESLint process of 1,8 GiB next to the tests on a shared 8-GiB host filled the swap too.
+  // Leave room for the third lane and other processes; also under high CPU load (lesson #1000). This limit
+  // (scripts/kit/geheugen.mjs) changes only the planning.
   const beperkt = weinigGeheugen();
   if (beperkt)
     console.info(

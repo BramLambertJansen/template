@@ -1,7 +1,7 @@
 // Reads real CI evidence on the current PR commit; never makes a check status itself (ADR 0046).
 import { readAuthority, gitText } from '../../rails/hooks/lib/authority-context.mjs';
 import { checkedCommit, expectedCheckAppId, requiredProofChecks } from '../../rails/hooks/lib/built-evidence.mjs';
-import { pullRequest, checkRuns, jobLog } from './github-evidence.mjs';
+import { pullRequest, checkRuns, jobLog, logLines } from './github-evidence.mjs';
 import { setTimeout } from 'node:timers/promises';
 import { unchangedHead } from './status-git.mjs';
 import { SANDBOX_LEEG, isNulApparaat } from '../../rails/hooks/lib/sandbox-plaatshouders.mjs';
@@ -198,15 +198,11 @@ export function gateFastParts(checks, sha) {
 }
 
 /**
- * The shadow-hit lines of a job log: BOM and leading timestamp (`^\S+Z `) dropped, lines starting with `schaduw: `.
+ * The shadow-hit lines of a job log, normalised by `logLines`, that start with `schaduw: `.
  * @param {string} log @returns {string[]}
  */
 export function shadowLines(log) {
-  return log
-    .replace(/^\uFEFF/u, '')
-    .split(/\r?\n/)
-    .map((line) => line.replace(/^\S+Z /, ''))
-    .filter((line) => line.startsWith(SHADOW_PREFIX));
+  return logLines(log).filter((line) => line.startsWith(SHADOW_PREFIX));
 }
 
 /**

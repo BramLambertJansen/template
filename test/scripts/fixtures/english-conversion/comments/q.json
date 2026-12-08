@@ -1,0 +1,993 @@
+{
+  "part": "q",
+  "area": "test/scripts",
+  "base": "dda4155a0d6b9ad91ae2c8f346ad0db85772a9b0",
+  "boundary": "test/scripts/nieuwe-app-kit.ts",
+  "directoryTotal": 1140,
+  "units": {
+    "test/scripts/app-agentregels-feiten.test.ts": 2,
+    "test/scripts/app-agentregels-init.test.ts": 5,
+    "test/scripts/app-agentregels-kit.ts": 6,
+    "test/scripts/app-agentregels-merge.test.ts": 5,
+    "test/scripts/app-init-changelog.test.ts": 10,
+    "test/scripts/app-init-template.test.ts": 11,
+    "test/scripts/app-init.test.ts": 16,
+    "test/scripts/app-padtabel-codeowners.test.ts": 4,
+    "test/scripts/app-padtabel-feiten.test.ts": 2,
+    "test/scripts/app-padtabel-fixture.ts": 7,
+    "test/scripts/app-padtabel-merge.test.ts": 9,
+    "test/scripts/app-start-docs.test.ts": 2,
+    "test/scripts/bewaking.test.ts": 5,
+    "test/scripts/bijhalen.test.ts": 18,
+    "test/scripts/bootstrap.test.ts": 5,
+    "test/scripts/browser-worker-budget.test.ts": 1,
+    "test/scripts/check-app-init.test.ts": 15,
+    "test/scripts/check-docs-los.test.ts": 1,
+    "test/scripts/check-image-inputs.test.ts": 6,
+    "test/scripts/check-image-versie.test.ts": 4,
+    "test/scripts/check-snapshot-volgorde.test.ts": 21,
+    "test/scripts/check-toolchain.test.ts": 7,
+    "test/scripts/ci-loguittreksel.test.ts": 4,
+    "test/scripts/cloud-omgeving.test.ts": 6,
+    "test/scripts/cloud-setup.test.ts": 22,
+    "test/scripts/cloud-werkmap-herstel-cli.test.ts": 2,
+    "test/scripts/cloud-werkmap-herstel.test.ts": 10,
+    "test/scripts/cloud-zelfinstallatie.test.ts": 12,
+    "test/scripts/commit-msg.test.ts": 1,
+    "test/scripts/dependency-achterstand.test.ts": 3,
+    "test/scripts/dependency-readiness.test.ts": 12,
+    "test/scripts/dev.test.ts": 15,
+    "test/scripts/dockerfile-build-sha.test.ts": 3,
+    "test/scripts/dockerfile.test.ts": 2,
+    "test/scripts/doctor-claude-versie.test.ts": 5,
+    "test/scripts/doctor-resultaat.test.ts": 4,
+    "test/scripts/een-proefkopie.test.ts": 13,
+    "test/scripts/expand-kit.test.ts": 1,
+    "test/scripts/feiten-koppelingen.test.ts": 10,
+    "test/scripts/feiten-pad-merge.test.ts": 4,
+    "test/scripts/feiten-pad.test.ts": 1,
+    "test/scripts/feiten-per-map.test.ts": 17,
+    "test/scripts/feiten-recepten.test.ts": 1,
+    "test/scripts/feiten-tokens.test.ts": 12,
+    "test/scripts/feiten-weergave-basis.test.ts": 2,
+    "test/scripts/feiten-zonder-toolchain.test.ts": 3,
+    "test/scripts/feiten.test.ts": 4,
+    "test/scripts/gate-fast-falende-tests.test.ts": 1,
+    "test/scripts/geheugen.test.ts": 5,
+    "test/scripts/gesprekken-sluiten-cloud.test.ts": 3,
+    "test/scripts/gesprekken-sluiten.test.ts": 30,
+    "test/scripts/github-ruleset-templateregime.test.ts": 25,
+    "test/scripts/github-ruleset.test.ts": 22,
+    "test/scripts/guard-workflow.test.ts": 5,
+    "test/scripts/helpers/gh-stub.ts": 33,
+    "test/scripts/kooi-soort.test.ts": 3,
+    "test/scripts/kooi.test.ts": 15,
+    "test/scripts/leerlus-herzien.test.ts": 4,
+    "test/scripts/leerpunt-bewijs.test.ts": 8,
+    "test/scripts/leerpunt-check.test.ts": 7,
+    "test/scripts/leerpunt-doel-ontbreekt.test.ts": 4,
+    "test/scripts/leerpunt-duplicaat.test.ts": 11,
+    "test/scripts/leerpunt-eigenaar.test.ts": 15,
+    "test/scripts/leerpunt-hint.test.ts": 1,
+    "test/scripts/leerpunt-koppeling.test.ts": 1,
+    "test/scripts/leerpunt-laadfout.test.ts": 1,
+    "test/scripts/leerpunt-opgelost.test.ts": 15,
+    "test/scripts/main-achterstand.test.ts": 3,
+    "test/scripts/merge-specstatus.test.ts": 4,
+    "test/scripts/mise-pnpm-selection.test.ts": 2,
+    "test/scripts/nieuwe-app-db-bewijs.test.ts": 4,
+    "test/scripts/nieuwe-app-kit.ts": 45
+  },
+  "files": [
+    "test/scripts/app-agentregels-feiten.test.ts",
+    "test/scripts/app-agentregels-init.test.ts",
+    "test/scripts/app-agentregels-kit.ts",
+    "test/scripts/app-agentregels-merge.test.ts",
+    "test/scripts/app-init-changelog.test.ts",
+    "test/scripts/app-init-template.test.ts",
+    "test/scripts/app-init.test.ts",
+    "test/scripts/app-padtabel-codeowners.test.ts",
+    "test/scripts/app-padtabel-feiten.test.ts",
+    "test/scripts/app-padtabel-fixture.ts",
+    "test/scripts/app-padtabel-merge.test.ts",
+    "test/scripts/app-start-docs.test.ts",
+    "test/scripts/bewaking.test.ts",
+    "test/scripts/bijhalen.test.ts",
+    "test/scripts/bootstrap.test.ts",
+    "test/scripts/browser-worker-budget.test.ts",
+    "test/scripts/check-app-init.test.ts",
+    "test/scripts/check-docs-los.test.ts",
+    "test/scripts/check-image-inputs.test.ts",
+    "test/scripts/check-image-versie.test.ts",
+    "test/scripts/check-snapshot-volgorde.test.ts",
+    "test/scripts/check-toolchain.test.ts",
+    "test/scripts/ci-loguittreksel.test.ts",
+    "test/scripts/cloud-omgeving.test.ts",
+    "test/scripts/cloud-setup.test.ts",
+    "test/scripts/cloud-werkmap-herstel-cli.test.ts",
+    "test/scripts/cloud-werkmap-herstel.test.ts",
+    "test/scripts/cloud-zelfinstallatie.test.ts",
+    "test/scripts/commit-msg.test.ts",
+    "test/scripts/dependency-achterstand.test.ts",
+    "test/scripts/dependency-readiness.test.ts",
+    "test/scripts/dev.test.ts",
+    "test/scripts/dockerfile-build-sha.test.ts",
+    "test/scripts/dockerfile.test.ts",
+    "test/scripts/doctor-claude-versie.test.ts",
+    "test/scripts/doctor-resultaat.test.ts",
+    "test/scripts/een-proefkopie.test.ts",
+    "test/scripts/expand-kit.test.ts",
+    "test/scripts/feiten-koppelingen.test.ts",
+    "test/scripts/feiten-pad-merge.test.ts",
+    "test/scripts/feiten-pad.test.ts",
+    "test/scripts/feiten-per-map.test.ts",
+    "test/scripts/feiten-recepten.test.ts",
+    "test/scripts/feiten-tokens.test.ts",
+    "test/scripts/feiten-weergave-basis.test.ts",
+    "test/scripts/feiten-zonder-toolchain.test.ts",
+    "test/scripts/feiten.test.ts",
+    "test/scripts/gate-fast-falende-tests.test.ts",
+    "test/scripts/geheugen.test.ts",
+    "test/scripts/gesprekken-sluiten-cloud.test.ts",
+    "test/scripts/gesprekken-sluiten.test.ts",
+    "test/scripts/github-ruleset-templateregime.test.ts",
+    "test/scripts/github-ruleset.test.ts",
+    "test/scripts/guard-workflow.test.ts",
+    "test/scripts/helpers/gh-stub.ts",
+    "test/scripts/kooi-soort.test.ts",
+    "test/scripts/kooi.test.ts",
+    "test/scripts/leerlus-herzien.test.ts",
+    "test/scripts/leerpunt-bewijs.test.ts",
+    "test/scripts/leerpunt-check.test.ts",
+    "test/scripts/leerpunt-doel-ontbreekt.test.ts",
+    "test/scripts/leerpunt-duplicaat.test.ts",
+    "test/scripts/leerpunt-eigenaar.test.ts",
+    "test/scripts/leerpunt-hint.test.ts",
+    "test/scripts/leerpunt-koppeling.test.ts",
+    "test/scripts/leerpunt-laadfout.test.ts",
+    "test/scripts/leerpunt-opgelost.test.ts",
+    "test/scripts/main-achterstand.test.ts",
+    "test/scripts/merge-specstatus.test.ts",
+    "test/scripts/mise-pnpm-selection.test.ts",
+    "test/scripts/nieuwe-app-db-bewijs.test.ts",
+    "test/scripts/nieuwe-app-kit.ts"
+  ],
+  "acIds": {
+    "test/scripts/app-agentregels-feiten.test.ts": [
+      {
+        "ns": "app-agentregels",
+        "ac": 6
+      }
+    ],
+    "test/scripts/app-agentregels-init.test.ts": [
+      {
+        "ns": "app-agentregels",
+        "ac": 1
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 26
+      }
+    ],
+    "test/scripts/app-agentregels-merge.test.ts": [
+      {
+        "ns": "app-agentregels",
+        "ac": 4
+      }
+    ],
+    "test/scripts/app-init-changelog.test.ts": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 26
+      },
+      {
+        "ns": "release-versie",
+        "ac": 4
+      },
+      {
+        "ns": "release-versie",
+        "ac": 5
+      }
+    ],
+    "test/scripts/app-init.test.ts": [
+      {
+        "ns": "english-conversion-docs",
+        "ac": 24
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 26
+      }
+    ],
+    "test/scripts/app-padtabel-codeowners.test.ts": [
+      {
+        "ns": "app-padtabel",
+        "ac": 11
+      },
+      {
+        "ns": "app-padtabel",
+        "ac": 5
+      }
+    ],
+    "test/scripts/app-padtabel-feiten.test.ts": [
+      {
+        "ns": "app-padtabel",
+        "ac": 10
+      }
+    ],
+    "test/scripts/app-padtabel-merge.test.ts": [
+      {
+        "ns": "app-padtabel",
+        "ac": 12
+      }
+    ],
+    "test/scripts/app-start-docs.test.ts": [
+      {
+        "ns": "english-conversion-docs",
+        "ac": 24
+      }
+    ],
+    "test/scripts/bewaking.test.ts": [
+      {
+        "ns": "bewaking-zichtbaar",
+        "ac": 1
+      },
+      {
+        "ns": "bewaking-zichtbaar",
+        "ac": 2
+      },
+      {
+        "ns": "bewaking-zichtbaar",
+        "ac": 3
+      },
+      {
+        "ns": "bewaking-zichtbaar",
+        "ac": 4
+      },
+      {
+        "ns": "bewaking-zichtbaar",
+        "ac": 5
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 30
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 44
+      }
+    ],
+    "test/scripts/bijhalen.test.ts": [
+      {
+        "ns": "bijhalen",
+        "ac": 1
+      },
+      {
+        "ns": "bijhalen",
+        "ac": 10
+      },
+      {
+        "ns": "bijhalen",
+        "ac": 11
+      },
+      {
+        "ns": "bijhalen",
+        "ac": 12
+      },
+      {
+        "ns": "bijhalen",
+        "ac": 13
+      },
+      {
+        "ns": "bijhalen",
+        "ac": 14
+      },
+      {
+        "ns": "bijhalen",
+        "ac": 2
+      },
+      {
+        "ns": "bijhalen",
+        "ac": 3
+      },
+      {
+        "ns": "bijhalen",
+        "ac": 4
+      },
+      {
+        "ns": "bijhalen",
+        "ac": 5
+      },
+      {
+        "ns": "bijhalen",
+        "ac": 6
+      },
+      {
+        "ns": "bijhalen",
+        "ac": 7
+      },
+      {
+        "ns": "bijhalen",
+        "ac": 8
+      },
+      {
+        "ns": "bijhalen",
+        "ac": 9
+      }
+    ],
+    "test/scripts/bootstrap.test.ts": [
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 17
+      }
+    ],
+    "test/scripts/browser-worker-budget.test.ts": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 44
+      }
+    ],
+    "test/scripts/check-app-init.test.ts": [
+      {
+        "ns": "een-proefkopie",
+        "ac": 1
+      },
+      {
+        "ns": "een-proefkopie",
+        "ac": 11
+      },
+      {
+        "ns": "een-proefkopie",
+        "ac": 12
+      },
+      {
+        "ns": "een-proefkopie",
+        "ac": 13
+      },
+      {
+        "ns": "een-proefkopie",
+        "ac": 2
+      },
+      {
+        "ns": "een-proefkopie",
+        "ac": 4
+      },
+      {
+        "ns": "een-proefkopie",
+        "ac": 8
+      }
+    ],
+    "test/scripts/check-image-inputs.test.ts": [
+      {
+        "ns": "jobs",
+        "ac": 17
+      },
+      {
+        "ns": "jobs",
+        "ac": 44
+      }
+    ],
+    "test/scripts/check-image-versie.test.ts": [
+      {
+        "ns": "jobs",
+        "ac": 17
+      },
+      {
+        "ns": "release-versie",
+        "ac": 9
+      }
+    ],
+    "test/scripts/check-snapshot-volgorde.test.ts": [
+      {
+        "ns": "template-update",
+        "ac": 7
+      }
+    ],
+    "test/scripts/check-toolchain.test.ts": [
+      {
+        "ns": "toolchain-bewaking",
+        "ac": 1
+      },
+      {
+        "ns": "toolchain-bewaking",
+        "ac": 2
+      },
+      {
+        "ns": "toolchain-bewaking",
+        "ac": 3
+      },
+      {
+        "ns": "toolchain-bewaking",
+        "ac": 4
+      },
+      {
+        "ns": "toolchain-bewaking",
+        "ac": 5
+      },
+      {
+        "ns": "toolchain-bewaking",
+        "ac": 6
+      },
+      {
+        "ns": "toolchain-bewaking",
+        "ac": 7
+      },
+      {
+        "ns": "toolchain-bewaking",
+        "ac": 8
+      },
+      {
+        "ns": "toolchain-bewaking",
+        "ac": 9
+      }
+    ],
+    "test/scripts/ci-loguittreksel.test.ts": [
+      {
+        "ns": "ci-bewijs",
+        "ac": 5
+      },
+      {
+        "ns": "ci-bewijs",
+        "ac": 6
+      },
+      {
+        "ns": "ci-log",
+        "ac": 1
+      },
+      {
+        "ns": "ci-log",
+        "ac": 2
+      },
+      {
+        "ns": "ci-log",
+        "ac": 3
+      },
+      {
+        "ns": "ci-log",
+        "ac": 4
+      },
+      {
+        "ns": "ci-log",
+        "ac": 5
+      },
+      {
+        "ns": "ci-log",
+        "ac": 6
+      }
+    ],
+    "test/scripts/cloud-omgeving.test.ts": [
+      {
+        "ns": "cloud-zelfinstallatie",
+        "ac": 6
+      }
+    ],
+    "test/scripts/cloud-setup.test.ts": [
+      {
+        "ns": "pnpm-sandbox",
+        "ac": 5
+      }
+    ],
+    "test/scripts/cloud-werkmap-herstel-cli.test.ts": [
+      {
+        "ns": "cloud-werkmap-herstel",
+        "ac": 8
+      }
+    ],
+    "test/scripts/cloud-werkmap-herstel.test.ts": [
+      {
+        "ns": "cloud-werkmap-herstel",
+        "ac": 1
+      },
+      {
+        "ns": "cloud-werkmap-herstel",
+        "ac": 2
+      },
+      {
+        "ns": "cloud-werkmap-herstel",
+        "ac": 3
+      },
+      {
+        "ns": "cloud-werkmap-herstel",
+        "ac": 4
+      },
+      {
+        "ns": "cloud-werkmap-herstel",
+        "ac": 5
+      },
+      {
+        "ns": "cloud-werkmap-herstel",
+        "ac": 6
+      },
+      {
+        "ns": "cloud-werkmap-herstel",
+        "ac": 7
+      },
+      {
+        "ns": "cloud-werkmap-herstel",
+        "ac": 9
+      }
+    ],
+    "test/scripts/cloud-zelfinstallatie.test.ts": [
+      {
+        "ns": "cloud-zelfinstallatie",
+        "ac": 1
+      },
+      {
+        "ns": "cloud-zelfinstallatie",
+        "ac": 2
+      },
+      {
+        "ns": "cloud-zelfinstallatie",
+        "ac": 3
+      },
+      {
+        "ns": "cloud-zelfinstallatie",
+        "ac": 4
+      },
+      {
+        "ns": "cloud-zelfinstallatie",
+        "ac": 5
+      },
+      {
+        "ns": "pnpm-sandbox",
+        "ac": 5
+      }
+    ],
+    "test/scripts/dependency-achterstand.test.ts": [
+      {
+        "ns": "dependency-achterstand",
+        "ac": 1
+      },
+      {
+        "ns": "dependency-achterstand",
+        "ac": 2
+      },
+      {
+        "ns": "dependency-achterstand",
+        "ac": 3
+      },
+      {
+        "ns": "dependency-achterstand",
+        "ac": 4
+      },
+      {
+        "ns": "dependency-achterstand",
+        "ac": 5
+      },
+      {
+        "ns": "dependency-achterstand",
+        "ac": 6
+      },
+      {
+        "ns": "dependency-achterstand",
+        "ac": 7
+      },
+      {
+        "ns": "dependency-achterstand",
+        "ac": 8
+      },
+      {
+        "ns": "dependency-achterstand",
+        "ac": 9
+      }
+    ],
+    "test/scripts/dev.test.ts": [
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 14
+      }
+    ],
+    "test/scripts/doctor-claude-versie.test.ts": [
+      {
+        "ns": "rolhek-dicht",
+        "ac": 3
+      }
+    ],
+    "test/scripts/doctor-resultaat.test.ts": [
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 13
+      }
+    ],
+    "test/scripts/een-proefkopie.test.ts": [
+      {
+        "ns": "ci-in-delen",
+        "ac": 6
+      },
+      {
+        "ns": "een-proefkopie",
+        "ac": 1
+      },
+      {
+        "ns": "een-proefkopie",
+        "ac": 10
+      },
+      {
+        "ns": "een-proefkopie",
+        "ac": 2
+      },
+      {
+        "ns": "een-proefkopie",
+        "ac": 3
+      },
+      {
+        "ns": "een-proefkopie",
+        "ac": 4
+      },
+      {
+        "ns": "een-proefkopie",
+        "ac": 5
+      },
+      {
+        "ns": "een-proefkopie",
+        "ac": 6
+      },
+      {
+        "ns": "een-proefkopie",
+        "ac": 7
+      },
+      {
+        "ns": "een-proefkopie",
+        "ac": 8
+      },
+      {
+        "ns": "een-proefkopie",
+        "ac": 9
+      }
+    ],
+    "test/scripts/expand-kit.test.ts": [
+      {
+        "ns": "english-conversion-docs",
+        "ac": 24
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 26
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 27
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 43
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 44
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 45
+      }
+    ],
+    "test/scripts/feiten-koppelingen.test.ts": [
+      {
+        "ns": "koppeling-agentlaag",
+        "ac": 1
+      },
+      {
+        "ns": "koppeling-agentlaag",
+        "ac": 2
+      },
+      {
+        "ns": "koppeling-agentlaag",
+        "ac": 5
+      },
+      {
+        "ns": "koppeling-agentlaag",
+        "ac": 6
+      }
+    ],
+    "test/scripts/feiten-pad-merge.test.ts": [
+      {
+        "ns": "agent-samenvoegen",
+        "ac": 13
+      }
+    ],
+    "test/scripts/feiten-pad.test.ts": [
+      {
+        "ns": "padtabel",
+        "ac": 13
+      }
+    ],
+    "test/scripts/feiten-per-map.test.ts": [
+      {
+        "ns": "compacte-kennisbasis-rails",
+        "ac": 3
+      },
+      {
+        "ns": "templateregime",
+        "ac": 11
+      }
+    ],
+    "test/scripts/feiten-recepten.test.ts": [
+      {
+        "ns": "agent-recepten",
+        "ac": 7
+      }
+    ],
+    "test/scripts/feiten-tokens.test.ts": [
+      {
+        "ns": "app-thema",
+        "ac": 7
+      },
+      {
+        "ns": "semantische-tokens",
+        "ac": 18
+      },
+      {
+        "ns": "semantische-tokens",
+        "ac": 19
+      }
+    ],
+    "test/scripts/feiten-weergave-basis.test.ts": [
+      {
+        "ns": "ui-weergave-basis",
+        "ac": 16
+      }
+    ],
+    "test/scripts/feiten.test.ts": [
+      {
+        "ns": "meting-stuurt",
+        "ac": 5
+      }
+    ],
+    "test/scripts/gesprekken-sluiten-cloud.test.ts": [
+      {
+        "ns": "botgesprekken-sluiten",
+        "ac": 13
+      }
+    ],
+    "test/scripts/gesprekken-sluiten.test.ts": [
+      {
+        "ns": "botgesprekken-sluiten",
+        "ac": 1
+      },
+      {
+        "ns": "botgesprekken-sluiten",
+        "ac": 2
+      },
+      {
+        "ns": "botgesprekken-sluiten",
+        "ac": 3
+      },
+      {
+        "ns": "botgesprekken-sluiten",
+        "ac": 4
+      },
+      {
+        "ns": "botgesprekken-sluiten",
+        "ac": 5
+      },
+      {
+        "ns": "botgesprekken-sluiten",
+        "ac": 6
+      }
+    ],
+    "test/scripts/github-ruleset-templateregime.test.ts": [
+      {
+        "ns": "agent-samenvoegen",
+        "ac": 5
+      },
+      {
+        "ns": "templateregime",
+        "ac": 2
+      },
+      {
+        "ns": "templateregime",
+        "ac": 3
+      }
+    ],
+    "test/scripts/github-ruleset.test.ts": [
+      {
+        "ns": "ci-in-delen",
+        "ac": 8
+      },
+      {
+        "ns": "english-conversion-docs",
+        "ac": 24
+      },
+      {
+        "ns": "samenhang-checks-rollen",
+        "ac": 1
+      },
+      {
+        "ns": "templateregime",
+        "ac": 7
+      },
+      {
+        "ns": "vereiste-checks",
+        "ac": 5
+      }
+    ],
+    "test/scripts/guard-workflow.test.ts": [
+      {
+        "ns": "templateregime",
+        "ac": 7
+      }
+    ],
+    "test/scripts/kooi-soort.test.ts": [
+      {
+        "ns": "tests-naar-vermogen",
+        "ac": 1
+      }
+    ],
+    "test/scripts/kooi.test.ts": [
+      {
+        "ns": "kooi",
+        "ac": 1
+      },
+      {
+        "ns": "kooi",
+        "ac": 2
+      },
+      {
+        "ns": "kooi",
+        "ac": 3
+      },
+      {
+        "ns": "kooi",
+        "ac": 4
+      },
+      {
+        "ns": "pnpm-sandbox",
+        "ac": 1
+      }
+    ],
+    "test/scripts/leerlus-herzien.test.ts": [
+      {
+        "ns": "leerlus-herzien",
+        "ac": 2
+      },
+      {
+        "ns": "leerlus-herzien",
+        "ac": 3
+      },
+      {
+        "ns": "leerlus-herzien",
+        "ac": 4
+      },
+      {
+        "ns": "leerlus-herzien",
+        "ac": 5
+      }
+    ],
+    "test/scripts/leerpunt-bewijs.test.ts": [
+      {
+        "ns": "gedragsbaseline",
+        "ac": 1
+      },
+      {
+        "ns": "gedragsbaseline",
+        "ac": 2
+      },
+      {
+        "ns": "gedragsbaseline",
+        "ac": 3
+      },
+      {
+        "ns": "gedragsbaseline",
+        "ac": 4
+      },
+      {
+        "ns": "gedragsbaseline",
+        "ac": 5
+      },
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 1
+      },
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 2
+      },
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 3
+      },
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 4
+      }
+    ],
+    "test/scripts/leerpunt-check.test.ts": [
+      {
+        "ns": "gedragsbaseline",
+        "ac": 6
+      },
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 22
+      },
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 5
+      },
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 6
+      }
+    ],
+    "test/scripts/leerpunt-doel-ontbreekt.test.ts": [
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 13
+      }
+    ],
+    "test/scripts/leerpunt-duplicaat.test.ts": [
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 13
+      },
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 22
+      }
+    ],
+    "test/scripts/leerpunt-eigenaar.test.ts": [
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 22
+      }
+    ],
+    "test/scripts/leerpunt-opgelost.test.ts": [
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 13
+      },
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 20
+      },
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 22
+      },
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 6
+      }
+    ],
+    "test/scripts/merge-specstatus.test.ts": [
+      {
+        "ns": "agent-samenvoegen",
+        "ac": 12
+      }
+    ],
+    "test/scripts/mise-pnpm-selection.test.ts": [
+      {
+        "ns": "claude-sandbox-werkstraat",
+        "ac": 1
+      }
+    ],
+    "test/scripts/nieuwe-app-db-bewijs.test.ts": [
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 11
+      }
+    ]
+  },
+  "kept": [
+    {
+      "file": "test/scripts/een-proefkopie.test.ts",
+      "text": "   draaiProef(bron, scripts, { bewaar?, genereer, naam?, onderwerp? }): Promise<number>",
+      "class": "commented-code"
+    },
+    {
+      "file": "test/scripts/github-ruleset.test.ts",
+      "text": " and ', alle van GitHub Actions)'.",
+      "class": "quote"
+    },
+    {
+      "file": "test/scripts/leerpunt-duplicaat.test.ts",
+      "text": "   beoordeelSluiting(nummer, bron, haalDoel): Promise<'bewijs' | 'achterhaald' | 'duplicaat' | 'zonder-bewijs'>",
+      "class": "commented-code"
+    },
+    {
+      "file": "test/scripts/leerpunt-opgelost.test.ts",
+      "text": "   beoordeelOpgelost(nummer, bron, haalPr): Promise<'opgelost' | 'zonder-bewijs'>",
+      "class": "commented-code"
+    }
+  ]
+}

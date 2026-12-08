@@ -1,6 +1,6 @@
-// Kooi voor destructieve en overgenomen commando's (ADR 0072, spec kooi): het commando draait onder bubblewrap met het hele
-// bestandssysteem alleen-lezen en één schrijfbare werkmap onder de tijdelijke map. De grens ligt in de kernel, niet in een
-// analyse van de commandotekst. Zonder werkende kooi draait niets (dicht vallen, AC-3). Zonder dependencies.
+// Cage for destructive and copied-in commands (ADR 0072, spec kooi): the command runs under bubblewrap with the whole
+// file system read-only and one writable worktree under the temporary directory. The boundary is in the kernel, not in
+// an analysis of the command text. Without a working cage nothing runs (fail closed, AC-3). Without dependencies.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
@@ -30,9 +30,10 @@ function binnenIn(binnen, buiten) {
 }
 
 /**
- * De werkmap moet een echte submap van de tijdelijke map zijn (AC-2), en mag de repository, de thuismap of `/` niet zijn of bevatten.
+ * The worktree must be a real subdirectory of the temporary directory (AC-2), and may not be or contain the repository,
+ * the home directory or `/`.
  * @param {string} werkmap
- * @returns {string} de werkmap na realpath
+ * @returns {string} the worktree after realpath
  */
 export function controleerWerkmap(werkmap) {
   const map = echt(werkmap);
@@ -48,14 +49,16 @@ export function controleerWerkmap(werkmap) {
 }
 
 /**
- * Mappen van de toolchain onder de thuismap: weer alleen-lezen zichtbaar na de lege thuismap. Alleen de installatiemap van
- * mise en zijn terugvalmap, de map van deze `node` en absolute PATH-mappen; een relatieve PATH-map (`.`) zou de hele thuismap terugbrengen.
+ * Directories of the toolchain under the home directory: visible again read-only after the empty home directory. Only the
+ * install directory of mise and its fallback directory, the directory of this `node` and absolute PATH directories; a
+ * relative PATH directory (`.`) would bring back the whole home directory.
  * @param {string} home
  */
 function toolchainMappen(home) {
   const mappen = new Set();
-  // mise-terugval: in de cloud zet scripts/cloud-setup.sh tools daar neer en `mise link` wijst ernaar (docs/ENVIRONMENT.md,
-  // "Invisible to mise"); zonder deze bind lossen de links in de strenge kooi naar een lege thuismap op.
+  // mise-terugval: in the cloud scripts/cloud-setup.sh puts tools there and `mise link` points to them
+  // (docs/ENVIRONMENT.md, "Invisible to mise"); without this bind the links resolve to an empty home directory in the
+  // strict cage.
   const share = path.join(home, '.local', 'share');
   const kandidaten = [path.join(share, 'mise'), path.join(share, 'mise-terugval'), path.dirname(process.execPath)];
   for (const deel of (process.env['PATH'] ?? '').split(':')) if (path.isAbsolute(deel)) kandidaten.push(deel);
@@ -70,11 +73,11 @@ function toolchainMappen(home) {
 }
 
 /**
- * De argumenten van bubblewrap, in de volgorde van AC-1: eerst alles alleen-lezen, dan de lege mappen, dan de toolchain, als
- * laatste de werkmap. Met `streng` (spec pnpm-sandbox-installatie) worden de lege mappen daarna ook alleen-lezen
- * (`--remount-ro`, als laatste: de binds van toolchain en werkmap hebben de tmpfs nog schrijfbaar nodig voor hun
- * koppelpunt). Bubblewrap maakt alleen dat ene koppelpunt alleen-lezen, niet de binds eronder, dus de werkmap blijft
- * schrijfbaar; daarbuiten alleen het vluchtige /dev.
+ * The arguments of bubblewrap, in the order of AC-1: first everything read-only, then the empty directories, then the
+ * toolchain, last the worktree. With `streng` (spec pnpm-sandbox-installatie) the empty directories then become read-only
+ * too (`--remount-ro`, last: the binds of toolchain and worktree still need the tmpfs writable for their mount point).
+ * Bubblewrap makes only that one mount point read-only, not the binds under it, so the worktree stays writable; outside
+ * it only the volatile /dev.
  * @param {string} werkmap
  * @param {{ streng?: boolean }} [opties]
  * @returns {string[]}
@@ -86,8 +89,8 @@ export function bwrapArgs(werkmap, opties = {}) {
   if (runtime !== undefined && runtime !== '' && existsSync(runtime)) leeg.push(echt(runtime));
   const lege = [...new Set(leeg.filter((m) => existsSync(m)).map(echt))];
   const args = ['--ro-bind', '/', '/', '--dev', '/dev', '--proc', '/proc'];
-  // Een verse /proc is schrijfbaar voor root, ook zonder capabilities: sysctl's zoals kernel.core_pattern toetsen alleen de
-  // bestandsrechten. Dezelfde delen die bubblewrap zonder root alleen-lezen maakt, hier ook.
+  // A fresh /proc is writable for root, even without capabilities: sysctls such as kernel.core_pattern check only the
+  // file permissions. The same parts that bubblewrap makes read-only without root, here too.
   for (const deel of PROC_ALLEEN_LEZEN) if (existsSync(deel)) args.push('--ro-bind', deel, deel);
   for (const map of lege) args.push('--tmpfs', map);
   for (const map of toolchainMappen(home)) args.push('--ro-bind', map, map);
@@ -99,14 +102,14 @@ export function bwrapArgs(werkmap, opties = {}) {
 
 /** @param {string} werkmap @param {Record<string, string>} env @param {boolean} [streng] */
 function omgeving(werkmap, env, streng = false) {
-  // De map van deze `node` vooraan: een mise-shim vindt zijn configuratie in de kooi niet (lege thuismap).
+  // The directory of this `node` up front: a mise shim does not find its configuration in the cage (empty home directory).
   const pad = `${path.dirname(process.execPath)}:${process.env['PATH'] ?? '/usr/bin:/bin'}`;
   return { PATH: pad, ...env, HOME: werkmap, TMPDIR: streng ? path.join(werkmap, 'tmp') : '/tmp' };
 }
 
 /** @param {string} werkmap @param {string} commando @param {{ env: Record<string, string>, timeout: number, streng: boolean }} opties */
 function draai(werkmap, commando, { env, timeout, streng }) {
-  // Met `streng` is /tmp alleen-lezen: TMPDIR wordt een map in de werkmap, die er vóór de start moet zijn.
+  // With `streng` /tmp is read-only: TMPDIR becomes a directory in the worktree, which must exist before the start.
   if (streng) mkdirSync(path.join(werkmap, 'tmp'), { recursive: true });
   return spawnSync('bwrap', [...bwrapArgs(werkmap, { streng }), '--', 'bash', '-c', commando], {
     encoding: 'utf8',
@@ -117,9 +120,9 @@ function draai(werkmap, commando, { env, timeout, streng }) {
 }
 
 /**
- * Oordeel over de proef (AC-3): de proef schreef in de werkmap en kreeg op de systeemmap `Read-only file system`.
- * Naast de melding de soort (tests-naar-vermogen AC-1): `start-niet` is een omgeving zonder werkende bubblewrap,
- * `schermt-niet-af` een kooi die draait maar buiten de werkmap laat schrijven.
+ * Verdict on the trial (AC-3): the trial wrote in the worktree and got `Read-only file system` on the system directory.
+ * Besides the message the kind (tests-naar-vermogen AC-1): `start-niet` is an environment without a working bubblewrap,
+ * `schermt-niet-af` a cage that runs but lets writes through outside the worktree.
  * @param {{ error?: Error, stdout: string, stderr: string }} r
  * @param {boolean} binnenGeschreven
  * @returns {{ soort: 'goed' | 'start-niet' | 'schermt-niet-af', melding: string }}
@@ -144,7 +147,7 @@ export function oordeelProef(r, binnenGeschreven) {
 }
 
 /**
- * De melding van `oordeelProef`: `goed` of de foutmelding.
+ * The message of `oordeelProef`: `goed` or the error message.
  * @param {{ error?: Error, stdout: string, stderr: string }} r
  * @param {boolean} binnenGeschreven
  * @returns {'goed' | string}
@@ -154,9 +157,9 @@ export function beoordeelProef(r, binnenGeschreven) {
 }
 
 /**
- * Proef (AC-3): binnen de werkmap schrijven lukt, in een systeemmap schrijven faalt op een alleen-lezen bestandssysteem.
- * `bouw` en `pad` zijn er voor de test die de proef tegen een kapotte kooi draait (R-PRIN-04).
- * Geeft de soort en de melding (tests-naar-vermogen AC-1); `proef` geeft alleen de melding.
+ * Trial (AC-3): writing inside the worktree succeeds, writing in a system directory fails on a read-only file system.
+ * `bouw` and `pad` exist for the test that runs the trial against a broken cage (R-PRIN-04).
+ * Returns the kind and the message (tests-naar-vermogen AC-1); `proef` returns only the message.
  * @param {(werkmap: string) => string[]} [bouw]
  * @param {string} [pad]
  * @returns {{ soort: 'goed' | 'start-niet' | 'schermt-niet-af', melding: string }}
@@ -179,7 +182,7 @@ export function proefOordeel(bouw = bwrapArgs, pad = PROEF_PAD) {
 }
 
 /**
- * De melding van `proefOordeel`: `goed` of de foutmelding.
+ * The message of `proefOordeel`: `goed` or the error message.
  * @param {(werkmap: string) => string[]} [bouw]
  * @param {string} [pad]
  * @returns {'goed' | string}
@@ -188,18 +191,18 @@ export function proef(bouw = bwrapArgs, pad = PROEF_PAD) {
   return proefOordeel(bouw, pad).melding;
 }
 
-/** Gooit als de kooi niet afschermt; één proef per proces. */
+/** Throws when the cage does not shield; one trial per process. */
 export function eisKooi() {
   proefUitslag ??= proef();
   if (proefUitslag !== 'goed') throw new Error(proefUitslag);
 }
 
 /**
- * Draait `commando` met `bash -c` in de kooi (AC-1). Gooit bij een ongeldige werkmap, een kooi die niet afschermt en bij de
- * timeout (bubblewrap en alle kindprocessen zijn dan gestopt); anders de uitslag, ook bij een status die niet 0 is.
+ * Runs `commando` with `bash -c` in the cage (AC-1). Throws on an invalid worktree, a cage that does not shield and on
+ * the timeout (bubblewrap and all child processes are stopped then); otherwise the result, also with a status that is not 0.
  * @param {string} commando
- * Met `streng` zijn /tmp, /run, /var/run, de thuismap en XDG_RUNTIME_DIR leeg en alleen-lezen; schrijfbaar blijven
- * alleen de werkmap en het vluchtige /dev, met TMPDIR op `<werkmap>/tmp` (spec pnpm-sandbox-installatie, AC-1).
+ * With `streng` /tmp, /run, /var/run, the home directory and XDG_RUNTIME_DIR are empty and read-only; only the worktree
+ * and the volatile /dev stay writable, with TMPDIR on `<werkmap>/tmp` (spec pnpm-sandbox-installatie, AC-1).
  * @param {{ werkmap: string, env?: Record<string, string>, timeout?: number, streng?: boolean }} opties
  * @returns {{ status: number | null, stdout: string, stderr: string }}
  */

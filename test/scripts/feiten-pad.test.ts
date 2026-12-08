@@ -2,8 +2,8 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 
-// padtabel/AC-13 (ADR 0079 punt 7): `node scripts/kit/feiten.mjs pad <pad>` toont het afgeleide niveau met zijn bronnen, op de
-// echte .claude/gates.json.
+// padtabel/AC-13 (ADR 0079 point 7): `node scripts/kit/feiten.mjs pad <pad>` shows the derived level with its sources,
+// on the real .claude/gates.json.
 const REPO = path.join(import.meta.dirname, '../..');
 
 function feiten(...args: string[]) {

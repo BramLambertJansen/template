@@ -3,23 +3,23 @@ import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-// Spec ontwerp-overnemen/AC-10: het meetscript in de runner van `pnpm ui:check` (Chromium staat niet in de agent-sandbox).
-// De fixture heeft een bekende kaartkleur, familie en radius, een script dat de achtergrond verandert en een externe
-// afbeelding. Contract dat deze test vastlegt (voorstel aan de developer, binnen wat de spec noemt):
-//   laadBron(page, bron, { js })  bron is een absoluut pad naar een .html-bestand; blokkeert alles behalve file:-verzoeken
-//     binnen de map van het bestand → Promise<{ geblokkeerd: string[] }>
-//   meetPagina(page) → Promise<{ screenshots: { '375': Buffer, '1280': Buffer }, stijlen }>, met stijlen zoals in
-//     stijlen.json zonder bron en geblokkeerd: { breedtes, kleuren: { tekst, vlak, rand }, lettertypen, afstanden, radii }
-// JavaScript is een contextoptie: de test maakt de context zelf met javaScriptEnabled en geeft { js } ook mee.
+// Spec ontwerp-overnemen/AC-10: the measuring script in the runner of `pnpm ui:check` (Chromium is not in the agent
+// sandbox). The fixture has a known card colour, family and radius, a script that changes the background and an
+// external image. Contract this test pins (proposal to the developer, within what the spec names):
+//   laadBron(page, bron, { js })  bron is an absolute path to an .html file; blocks everything except file: requests
+//     within the folder of the file → Promise<{ geblokkeerd: string[] }>
+//   meetPagina(page) → Promise<{ screenshots: { '375': Buffer, '1280': Buffer }, stijlen }>, stijlen as in stijlen.json
+//     minus bron and geblokkeerd: { breedtes, kleuren: { tekst, vlak, rand }, lettertypen, afstanden, radii }
+// JavaScript is a context option: the test creates the context itself with javaScriptEnabled and also passes { js }.
 const MODULE = ['../scripts/kit', 'ontwerp-meten.mjs'].join('/');
 const FIXTURE = path.join(import.meta.dirname, 'fixtures/ontwerp-voorbeeld.html');
 const EXTERN = 'https://ontwerp-voorbeeld.invalid/logo.png';
-// Bestaat wel, maar ligt één map hoger dan de fixture: alleen file: binnen de map van de bron mag laden.
+// Does exist, but lies one folder above the fixture: only file: within the folder of the source may load.
 const BUITEN = pathToFileURL(path.join(import.meta.dirname, 'buiten-de-map.png')).href;
 const ANDERE_HOST = 'file://ontwerp-host/elders.png';
 const ONDERRAND = [5, 150, 105] as const;
 const BREED = 'https://ontwerp-breed.invalid/achtergrond.png';
-// Kleuren van .verborgen (visibility: hidden) en .doorzichtig (opacity: 0): geen ervan mag in een kleurlijst staan.
+// Colours of .verborgen (visibility: hidden) and .doorzichtig (opacity: 0): none of them may be in a colour list.
 const ONZICHTBAAR = [
   [123, 45, 67],
   [201, 99, 47],
@@ -54,7 +54,7 @@ function waarden(lijst: unknown): string[] {
   return Array.isArray(lijst) ? lijst.map((item: unknown) => String(veld(item, 'waarde'))) : [];
 }
 
-// Referentie: sRGB → OKLab → OKLCH volgens Björn Ottosson, zoals in test/scripts/ontwerp-meten.test.ts.
+// Reference: sRGB → OKLab → OKLCH after Björn Ottosson, as in test/scripts/ontwerp-meten.test.ts.
 function referentieOklch([rood, groen, blauw]: readonly [number, number, number]): number[] {
   const lineair = (kanaal: number) => {
     const c = kanaal / 255;
@@ -76,7 +76,7 @@ function bevatKleur(lijst: unknown, rgb: readonly [number, number, number]): boo
   return waarden(lijst).some((waarde) => {
     const match = /^oklch\((\S+) (\S+) (\S+)\)$/.exec(waarde);
     if (match === null) return false;
-    // Zonder chroma (wit, zwart, grijs) zegt de tint niets: dan alleen L en C vergelijken.
+    // Without chroma (white, black, grey) the hue means nothing: then compare only L and C.
     const delen = (referentie[1] ?? 0) <= 0.002 ? 2 : 3;
     return [match[1], match[2], match[3]]
       .slice(0, delen)
@@ -85,7 +85,7 @@ function bevatKleur(lijst: unknown, rgb: readonly [number, number, number]): boo
   });
 }
 
-// naturalWidth per alt-tekst: 0 betekent dat de afbeelding niet geladen is. Als tekst, want de node-tsconfig kent geen DOM.
+// naturalWidth per alt text: 0 means the image did not load. As text, because the node tsconfig has no DOM.
 async function afbeeldingen(page: Page): Promise<Record<string, number>> {
   const lijst: unknown = await page.evaluate(
     '[...document.images].map((img) => [img.alt, img.complete ? img.naturalWidth : -1])',
@@ -111,7 +111,7 @@ async function meet(browser: Browser, js: boolean) {
 
 function pngGrootte(waarde: unknown): number {
   if (!Buffer.isBuffer(waarde)) return 0;
-  // PNG-handtekening: \x89PNG
+  // PNG signature: \x89PNG
   return waarde.subarray(0, 4).toString('latin1') === '\u0089PNG' ? waarde.length : 0;
 }
 
@@ -142,7 +142,7 @@ test.describe('ontwerp-meten op een lokale fixture', () => {
 
     expect(geblokkeerd).toContain(BUITEN);
     expect(geladen['Buiten de map']).toBe(0);
-    // Tegenproef: binnen de map laadt wel, dus 0 hierboven komt van de blokkade.
+    // Counter-check: inside the folder it does load, so the 0 above comes from the block.
     expect(geladen['Binnen de map']).toBeGreaterThan(0);
     expect(geblokkeerd).not.toContain(
       pathToFileURL(path.join(import.meta.dirname, 'fixtures/ontwerp-binnen.png')).href,

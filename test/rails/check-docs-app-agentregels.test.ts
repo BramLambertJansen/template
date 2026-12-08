@@ -77,7 +77,7 @@ describe('app-agentregels/AC-2 check-docs in de template: docs/app.md is de stub
   });
 
   test.each([
-    ['één teken gewijzigd', STUB.replace('Deze repo', 'Deze Repo')],
+    ['één teken gewijzigd', STUB.replace('Template repository', 'Template Repository')],
     ['een teken erbij aan het eind', `${STUB}\n`],
     ['de eindregel weg', STUB.trimEnd()],
     ['het skelet van een app', skelet('Urenregistratie')],

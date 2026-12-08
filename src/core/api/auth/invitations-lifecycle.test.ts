@@ -23,7 +23,7 @@ function fixture() {
   return { auth, deleteUser, send };
 }
 
-// Gewijzigd door de opdracht: een commitfout bewijst geen rollback. Alleen expliciet bevestigde rollback compenseert.
+// Changed by the task: a commit error proves no rollback. Only an explicitly confirmed rollback compensates.
 test.each(['rolledBack', 'unknown'] as const)(
   'uitkomst %s bepaalt of het auth-account wordt opgeruimd',
   async (outcome) => {
@@ -48,9 +48,9 @@ test.each(['rolledBack', 'unknown'] as const)(
   },
 );
 
-// Gewijzigd door spec mail-outbox (deel B, outbox/AC-23): inviteUser maakt geen link meer en stuurt geen mail; een fout na het
-// aanmaken komt uit beforeMail (rol, auditregel, enqueue). Een fout daar met een route-transactie laat het account staan tot de
-// rollback bevestigd is; zonder app-transactie ruimt hij het account direct op.
+// Changed by spec mail-outbox (part B, outbox/AC-23): inviteUser no longer makes a link and sends no mail; an error after
+// creation comes from beforeMail (role, audit row, enqueue). An error there with a route transaction leaves the account in
+// place until the rollback is confirmed; without an app transaction it cleans up the account right away.
 test('outbox/AC-23: een fout uit beforeMail na commit-registratie ruimt niets zelf op: alleen een bevestigde rollback compenseert', async () => {
   const { auth, deleteUser, send } = fixture();
   const effects = createRouteEffects();

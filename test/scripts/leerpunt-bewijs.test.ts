@@ -21,13 +21,13 @@ import {
   zonderToken,
 } from '../../scripts/kit/leerpunt-bewijs.mjs';
 
-// Bewijsjob voor een PR die een leerpunt sluit (ADR 0078 punt 1 en 2, spec leerlus-bewijs AC-1 t/m AC-4).
+// Evidence job for a PR that closes a lesson (ADR 0078 points 1 and 2, spec leerlus-bewijs AC-1 to AC-4).
 const sectie = (...regels: string[]) =>
   ['## Samenvatting', '', 'tekst', '', '## Leerpunt', '', ...regels, '', '## Test'].join('\n');
 const LP = (nummer: number) => ({ nummer, labels: ['leerpunt'] });
 const plan = (body: string, diff: string[] = [], gesloten = [LP(9)]) => bewijsPlan({ gesloten, body, diff });
 
-// Vitest-verslagen in de vorm die `vitest run --reporter=json` echt schrijft (vastgelegd met vitest 4 in deze repo).
+// Vitest reports in the shape that `vitest run --reporter=json` really writes (recorded with vitest 4 in this repo).
 const verslag = (
   status: string,
   asserties: string[],
@@ -53,7 +53,7 @@ const ASSERTIE = verslag('failed', ['failed']);
 const IMPORT = verslag('failed', [], {
   message: "Cannot find module './nergens.mjs' imported from /repo/test/a.test.ts",
 });
-// Een ontbrekende export: vite geeft `undefined`, de test faalt met een TypeError (vastgelegd met vitest 5.0.3).
+// A missing export: vite gives `undefined`, the test fails with a TypeError (recorded with vitest 5.0.3).
 const EXPORT = verslag('failed', ['failed'], {
   melding: 'TypeError: (0 , __vite_ssr_import_1__.nieuw) is not a function',
 });
@@ -88,7 +88,7 @@ describe('leerlus-bewijs/AC-1 welke leerpunten de PR sluit', () => {
 
   test('leerlus-bewijs/AC-1: leerpunt zonder regel in de sectie: rood met het nummer', () => {
     expect(plan('Fixes #9').fouten).toEqual(['#9: geen regel "- #9: …" in de sectie ## Leerpunt']);
-    // Sinds leerpunt #717 meldt de regel voor #8, dat de PR niet sluit, ook een eigen fout.
+    // Since lesson #717 the line for #8, which the PR does not close, also reports its own error.
     expect(plan(sectie('- #8: trede Check; bewijs test/a.test.ts'), ['test/a.test.ts']).fouten).toEqual([
       '#9: geen regel "- #9: …" in de sectie ## Leerpunt',
       '#8: staat in ## Leerpunt, maar de PR sluit het niet; voeg "Closes #8" toe aan de beschrijving',
@@ -272,8 +272,8 @@ describe('leerlus-bewijs/AC-3 rood op de basis, groen op de head', () => {
 
 describe('leerlus-bewijs/AC-4 geen test: <reden>', () => {
   test.each([
-    // GEWIJZIGD (spec gedragsbaseline AC-5, ADR 0107): `geen test: <reden>` bij Skill, Padregel en AGENTS.md was goed; de
-    // tekstfix bewijst nu `baseline:` of `geen baseline: <reden>`, dus deze drie rijen verwachten de weigering.
+    // CHANGED (spec gedragsbaseline AC-5, ADR 0107): `geen test: <reden>` with Skill, Padregel and AGENTS.md was valid;
+    // the text fix now proves `baseline:` or `geen baseline: <reden>`, so these three rows expect the refusal.
     [
       'Skill',
       'alleen skilltekst',
@@ -378,8 +378,8 @@ describe('leerlus-bewijs/AC-3 overgeslagen tests', () => {
   });
 });
 
-// Gedragsbaseline voor tekstwijzigingen (ADR 0107, spec gedragsbaseline AC-1 t/m AC-5): de job toetst de vorm van de
-// regel `baseline:` of `geen baseline:` en van het blok `### Scenario #<nr>`; er draait geen test.
+// Behaviour baseline for text changes (ADR 0107, spec gedragsbaseline AC-1 to AC-5): the job checks the shape of the
+// line `baseline:` or `geen baseline:` and of the block `### Scenario #<nr>`; no test runs.
 const TEKSTDIFF = ['.claude/skills/opleveren/SKILL.md'];
 const BASELINE = 'baseline: zonder 1/3, met 3/3 (opus)';
 const LABELS = [

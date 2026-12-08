@@ -4,11 +4,12 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { ENV_EXAMPLE, ROOT, SCRIPT, laadModule, luister, ruimOp, tijdelijk, vrijePoort } from './nieuwe-app-kit.ts';
 
-// Tests voor de poortcontrole van scripts/dev.mjs (spec nieuwe-app-script, AC-14), geschreven vóór de bouw. De nep-`docker`
-// op PATH logt elke aanroep; `docker info` slaagt, `docker compose …` mislukt zodat een run die de poortcontrole passeert
-// meteen stopt. Echte listeners in het testproces; de IPv6-gevallen ook met een geïnjecteerde bind-functie (nieuwe-app.mjs).
-// De standaardpoorten van de stack toetsen we met NIEUWE_APP_BEZETTE_POORTEN: echte listeners daarop racen met andere
-// testbestanden die dezelfde poorten even bezetten (leerpunt #856).
+// Tests for the port check of scripts/dev.mjs (spec nieuwe-app-script, AC-14), written before the build. The fake
+// `docker` on PATH logs every call; `docker info` succeeds, `docker compose …` fails so that a run that passes the
+// port check stops at once. Real listeners in the test process; the IPv6 cases
+// also with an injected bind function (nieuwe-app.mjs).
+// We test the default ports of the stack with NIEUWE_APP_BEZETTE_POORTEN: real listeners on them race with other
+// test files that briefly occupy the same ports (lesson #856).
 afterEach(ruimOp);
 const mod = await laadModule();
 const DEV = path.join(ROOT, 'scripts/dev.mjs');
@@ -33,8 +34,8 @@ function fixture(envLocal: string | null): { root: string; log: string } {
 }
 
 /**
- * `bezet`: zet NIEUWE_APP_BEZETTE_POORTEN, zodat dev.mjs alleen die poorten bezet ziet en niet wat er op de host draait (een
- * andere stack, de database van check:new-resource in CI, of een parallelle test die even een standaardpoort houdt).
+ * `bezet`: sets NIEUWE_APP_BEZETTE_POORTEN, so that dev.mjs sees only those ports as occupied and not what runs on the
+ * host (another stack, the database of check:new-resource in CI, or a parallel test that briefly holds a default port).
  */
 function draai(root: string, log: string, bezet?: number[]) {
   const testBind = bezet === undefined ? {} : { NIEUWE_APP_BEZETTE_POORTEN: bezet.join(',') };
@@ -76,7 +77,7 @@ describe('nieuwe-app-script/AC-14: dev.mjs controleert API_PORT en WEB_PORT vó�
     const poort = await vrijePoort();
     const metIpv6 = await luister(poort, '::1');
     if (!metIpv6) {
-      // Geen IPv6 op deze machine: dan bewijst de geïnjecteerde bind-functie dezelfde regel van de gedeelde vrij-functie.
+      // No IPv6 on this machine: then the injected bind function proves the same rule of the shared vrij function.
       const bind = (p: number, host: string): Promise<boolean> => Promise.resolve(!(p === poort && host === '::1'));
       expect(await mod.isVrij(poort, { bind, ipv6: true })).toBe(false);
       return;
@@ -101,7 +102,7 @@ describe('nieuwe-app-script/AC-14: dev.mjs controleert API_PORT en WEB_PORT vó�
       .split('\n')
       .filter((regel) => !regel.startsWith('API_PORT='))
       .join('\n');
-    // Of de listener lukt of 8787 al bezet was: daarna is 8787 bezet.
+    // Whether the listener succeeds or 8787 was already occupied: afterwards 8787 is occupied.
     await luister(8787, '127.0.0.1');
     const { root, log } = fixture(zonderApi);
     const r = draai(root, log);
@@ -110,10 +111,11 @@ describe('nieuwe-app-script/AC-14: dev.mjs controleert API_PORT en WEB_PORT vó�
     expect(r.docker, 'geen docker compose-aanroep').not.toContain('compose');
   });
 
-  // Keuze bij het niet-blokkerende punt van de spec-review (AC-16, kopregel van .env.example): scripts/dev.mjs blijft een ontbrekende
-  // .env.local uit .env.example kopiëren (standaardpoorten, het gedrag van vandaag); de kopregel zegt dat. Maar hij controleert de
-  // standaardpoorten eerst en kopieert pas daarna: bij een bezette standaardpoort blijft .env.local weg, zodat `nieuwe-app.mjs
-  // poorten --env` (de herstelregel van de melding) wel een andere set kan kiezen in plaats van de bezette poorten vast te leggen.
+  // Choice on the non-blocking point of the spec review (AC-16, header line of .env.example): scripts/dev.mjs keeps
+  // copying a missing .env.local from .env.example (default ports, today's behaviour); the header line says so. But it
+  // checks the default ports first and only copies after that: with an occupied default port .env.local stays
+  // absent, so that `nieuwe-app.mjs
+  // poorten --env` (the repair line of the message) can choose another set instead of recording the occupied ports.
   test('nieuwe-app-script/AC-14 een ontbrekende .env.local wordt uit .env.example gemaakt als de standaardpoorten vrij zijn', () => {
     const { root, log } = fixture(null);
     const r = draai(root, log, []);
@@ -123,7 +125,7 @@ describe('nieuwe-app-script/AC-14: dev.mjs controleert API_PORT en WEB_PORT vó�
 
   test('nieuwe-app-script/AC-14 zonder .env.local en met een bezette standaardpoort stopt dev.mjs en maakt .env.local niet aan', () => {
     const { root, log } = fixture(null);
-    // Alleen 5173 bezet: een echte listener hier zou een eigen pnpm dev op 8787 eerst laten melden (#856).
+    // Only 5173 occupied: a real listener here would make an own pnpm dev on 8787 report first (#856).
     const r = draai(root, log, [5173]);
     expect(r.status, r.uit).toBe(1);
     expect(r.uit).toContain('✗ poort 5173 (WEB_PORT) is bezet');
@@ -133,8 +135,8 @@ describe('nieuwe-app-script/AC-14: dev.mjs controleert API_PORT en WEB_PORT vó�
     );
   });
 
-  // dev.mjs controleert zonder .env.local ook de standaardpoorten van de stack (Postgres, Mailpit): de stack van een andere app
-  // blijft draaien na haar pnpm dev, en een kopie van .env.example zou haar poorten vastleggen.
+  // Without .env.local dev.mjs also checks the default ports of the stack (Postgres, Mailpit): the stack of another app
+  // keeps running after its pnpm dev, and a copy of .env.example would record its ports.
   test.for([
     { sleutel: 'PG_PORT', veld: 'pg' },
     { sleutel: 'MAIL_UI_PORT', veld: 'mailUi' },

@@ -11,12 +11,12 @@ import { sessionRejection } from './session-policy.ts';
 import { stripTokens } from './strip-token.ts';
 
 export interface CreateAuthConfig extends AuthConfig {
-  // AUTH_DATABASE_URL: de rol auth_service (framework §3, uitzondering op "alleen src/core/api/db raakt pg").
+  // AUTH_DATABASE_URL: the role auth_service (framework §3, exception to "only src/core/api/db touches pg").
   readonly databaseUrl: string;
 }
 
 const AUTH_POOL_SIZE = 3;
-// Gelijk aan de pool van withUser() (src/core/api/db/pool.ts).
+// Same as the pool of withUser() (src/core/api/db/pool.ts).
 const AUTH_CONNECT_TIMEOUT_MS = 10_000;
 
 export function createAuth(config: CreateAuthConfig) {
@@ -25,24 +25,27 @@ export function createAuth(config: CreateAuthConfig) {
     max: AUTH_POOL_SIZE,
     connectionTimeoutMillis: AUTH_CONNECT_TIMEOUT_MS,
     keepAlive: true,
-    // Zonder deze waarde gebruikt pg de OS-standaard (Linux: pas na 2 uur).
+    // Without this value pg uses the OS default (Linux: only after 2 hours).
     keepAliveInitialDelayMillis: 10_000,
     application_name: 'auth',
   });
-  // Zoals in src/core/api/db/pool.ts: een weggevallen idle verbinding mag het proces niet stoppen.
+  // As in src/core/api/db/pool.ts: a dropped idle connection may not stop the process.
   pool.on('error', (error) => {
     logUnexpectedError({ label: 'auth-database: idle verbinding verbroken' }, error, console.warn.bind(console));
   });
-  // closePool: alleen bij het stoppen van het proces (composeServer, src/core/api/server/compose.ts), na de laatste request.
-  // mailing: de mails van een e-mailwijziging, ook voor de service die na stap 2 het oude adres meldt (null zonder sendMail).
+  // closePool: only when the process stops (composeServer, src/core/api/server/compose.ts), after the last request.
+  // mailing: the mails of an email change, also for the service that notifies the old address after step 2 (null
+  // without sendMail).
   return Object.assign(betterAuth(createAuthOptions(config, pool)), {
     closePool: () => pool.end(),
     mailing: createMailing(config),
-    // Eenmalig gebruik van een e-maillink (ADR 0075); de TOTP-claim zit in de hooks van createAuthOptions.
+    // One-time use of an email link (ADR 0075); the TOTP claim is in the hooks of createAuthOptions.
     claimOnce: createClaimOnce(pool),
-    // Uitnodiging intrekken in één transactie op deze pool (spec accountbeheer-uitbreiding); via revokeInvitation in invitations.ts.
+    // Revoke an invitation in one transaction on this pool (spec accountbeheer-uitbreiding); via revokeInvitation in
+    // invitations.ts.
     revokeInvitation: createRevokeInvitation(pool),
-    // Opruimen van verlopen sessies, verificaties en rate-limit-rijen (ADR 0050 punt 3); alleen voor de taak core.purge_auth.
+    // Cleanup of expired sessions, verifications and rate-limit rows (ADR 0050 point 3); only for the job
+    // core.purge_auth.
     purgeExpired: createPurgeExpired(pool),
   });
 }
@@ -51,23 +54,23 @@ export type Auth = ReturnType<typeof createAuth>;
 
 export interface SessionInfo {
   readonly userId: UserId;
-  // Het ID van de sessie (niet het token): zo weet een route welke sessie "deze" is.
+  // The ID of the session (not the token): this way a route knows which session is "this one".
   readonly sessionId: string;
   readonly sessionStrength: 'password' | 'mfa';
   readonly name: string;
   readonly email: string;
-  // twoFactorEnabled van de gebruiker (spec accountbeheer-uitbreiding, AC-27). Optioneel: een gateway zonder tweede
-  // factor (testkit, stubs) laat het weg en dat telt als false.
+  // twoFactorEnabled of the user (spec accountbeheer-uitbreiding, AC-27). Optional: a gateway without a second
+  // factor (testkit, stubs) leaves it out and that counts as false.
   readonly twoFactorEnabled?: boolean;
 }
 
 export interface SessionLookup {
   readonly session: SessionInfo | null;
-  // Better Auth verlengt de sessie (idle 12 uur); zonder deze Set-Cookie verloopt hij in de browser alsnog.
+  // Better Auth extends the session (idle 12 hours); without this Set-Cookie it still expires in the browser.
   readonly setCookie: readonly string[];
 }
 
-// Wat createApp van auth nodig heeft (ADR 0041, 0043): de handler voor /api/auth/* en de sessie per request.
+// What createApp needs from auth (ADR 0041, 0043): the handler for /api/auth/* and the session per request.
 export interface AuthGateway {
   readonly handler: (request: Request) => Promise<Response>;
   readonly getSession: (headers: Headers) => Promise<SessionLookup>;
@@ -87,12 +90,12 @@ export function authGateway(auth: Auth, now: () => number = Date.now): AuthGatew
       if (response === null) return { session: null, setCookie };
       const { session, user } = response;
       const rejection = sessionRejection(response, now());
-      // Absoluut 7 dagen na inloggen (ADR 0041), ook als de sessie actief bleef: intrekken en als uitgelogd behandelen.
+      // Absolute 7 days after login (ADR 0041), also when the session stayed active: revoke and treat as logged out.
       if (rejection === 'expired' || rejection === 'revoked') {
         await (await auth.$context).internalAdapter.deleteSession(session.token).catch(() => undefined);
         return { session: null, setCookie };
       }
-      // ADR 0043: een geblokkeerd account heeft geen sessie, ook niet een die na het blokkeren ontstond (AC-22).
+      // ADR 0043: a blocked account has no session, not even one that came into being after the block (AC-22).
       if (rejection === 'blocked' || rejection === 'deactivated') {
         await (await auth.$context).internalAdapter.deleteUserSessions(user.id).catch(() => undefined);
         return { session: null, setCookie };

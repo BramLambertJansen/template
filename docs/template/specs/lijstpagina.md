@@ -61,7 +61,7 @@ cursor contract (`src/core/shared/cursor.ts`) and `Table`; first on `/admin/acco
   Why 4096: well above every key from the template and far below Node's header limit (16 KiB); the limit therefore stays bounded, and a separate
   value per list (like the earlier 500) can no longer drift from the key.
 - **Key budget enforced** (lesson #444): `cursorKeys` is mandatory and gives per sorting a non-empty tuple with the maximum UTF-16 length
-  of each key part after the sort name, e.g. `{ nieuwste: [MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH] }`. The type requires exactly one entry per sorting
+  of each key part after the sort name, e.g. `{ newest: [MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH] }`. The type requires exactly one entry per sorting
   (missing or extra = type error). At definition `defineListSearch` throws an `Error` if `maxCursorLength([sort.length, ...lengtes])` is greater than
   `MAX_CURSOR_LENGTH` (the message names the sorting and the computed length; exactly at the limit is allowed); also without types (JS) it throws on a missing
   or extra entry and on a length that is not an integer ≥ 0. The result gets `encodeCursor(sort, parts)`: `assert()` on the number of parts

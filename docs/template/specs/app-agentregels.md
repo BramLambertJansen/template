@@ -32,9 +32,9 @@ A file under `.claude/` (for example a rule file without `paths`) loads by itsel
 - **In the template: a fixed stub.** The target of an import must exist, so the template ships `docs/app.md` with exactly this text:
 
   ```markdown
-  # Deze repo
+  # Template repository
 
-  Dit is de template zelf; er is geen app. In een app beschrijft dit bestand de app: `pnpm app:init` schrijft het skelet.
+  This repository contains the template. In an app, `pnpm app:init` replaces this file with an outline for describing the app.
   ```
 
   The template does not change the stub after that: an app rewrites the file, and a later template change would then give a conflict in every app. `check-docs` makes a change visible: without `APP_STUB` changing along it is red, and with `APP_STUB` included the reviewer sees it (edge case below). Predecessor of this shape: `CHANGELOG.md`, which `app:init` also rewrites (spec [release-versie](release-versie.md)).

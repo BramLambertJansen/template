@@ -2,9 +2,10 @@ import { spawnSync } from 'node:child_process';
 import { describe, expect, test } from 'vitest';
 import { cloudStop } from '../../scripts/kit/pr-resolve.mjs';
 
-// botgesprekken-sluiten/AC-13: `pnpm pr:resolve` in een cloudsessie. De proxy weigert GitHub GraphQL, en het script leest en
-// sluit gesprekken alleen via GraphQL. Het stopt daarom vóór het anker en elke GitHub-aanroep met de letterlijke cloudregel
-// uit de spec, in plaats van de algemene reden "niet te lezen" (review 2026-12-01, pr-resolve-cloud-graphql).
+// botgesprekken-sluiten/AC-13: `pnpm pr:resolve` in a cloud session. The proxy refuses GitHub GraphQL, and the script
+// reads and closes conversations only via GraphQL. It therefore stops before the anchor and every GitHub call with the
+// literal cloud line from the spec, instead of the general reason "niet te lezen" (review 2026-12-01,
+// pr-resolve-cloud-graphql).
 const CLOUDREGEL =
   '- pr:resolve werkt niet in een cloudsessie (GitHub GraphQL is daar geblokkeerd): de eigenaar sluit het gesprek op GitHub';
 

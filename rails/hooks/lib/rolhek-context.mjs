@@ -1,4 +1,4 @@
-// Context van het rolhek (ADR 0045): configuratie uit het anker, vertrouwde basis, lezen uit de werkmap.
+// Context of the role gate (ADR 0045): configuration from the anchor, trusted base, reading from the worktree.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -17,7 +17,7 @@ function git(root, args) {
     cwd: root,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'ignore'],
-    // `ls-files` over een grote app-repo past niet in de standaard 1 MiB.
+    // `ls-files` over a large app repo does not fit in the default 1 MiB.
     maxBuffer: 64 * 1024 * 1024,
   }).trim();
 }
@@ -32,9 +32,10 @@ function safe(probe) {
 }
 
 /**
- * De configuratie en of die uit het anker komt. Binnen een hook (anker gezet) alleen uit het anker, gecontroleerd gelezen, anders een
- * fout (het rolhek faalt dan dicht); daarbuiten de vertrouwde basis van readAuthority, met terugval op de werkmap. Het app-bestand
- * `.claude/gates.app.json` (spec app-padtabel) komt uit dezelfde bron als gates.json; afwezig betekent geen app-rijen.
+ * The configuration and whether it comes from the anchor. Inside a hook (anchor set) only from the anchor, read with
+ * checks, otherwise an error (the role gate then fails closed); outside it the trusted base of readAuthority, with a
+ * fallback to the worktree. The app file `.claude/gates.app.json` (spec app-padtabel) comes from the same source as
+ * gates.json; absent means no app rows.
  * @param {string} root
  * @param {{ read: (file: string) => string | null, readOptional?: (file: string) => string | { afwezig: true } } | null} basis
  * @param {import('./task-authority.mjs').Authority | null} authority
@@ -51,7 +52,7 @@ function configuratie(root, basis, authority) {
     const text = readFileSync(path.join(root, '.claude/gates.json'), 'utf8');
     return { config: loadConfig(text, werkmapApp(root)), vertrouwd: false };
   }
-  // Een basisobject zonder readOptional (oudere aanroeper, teststub): buiten een hook telt het app-bestand als afwezig.
+  // A base object without readOptional (older caller, test stub): outside a hook the app file counts as absent.
   const app = basis?.readOptional === undefined ? null : appTekst(basis.readOptional(APP_BESTAND));
   return { config: loadConfig(trusted, app), vertrouwd: true };
 }
@@ -59,10 +60,10 @@ function configuratie(root, basis, authority) {
 const SETTINGS = '.claude/settings.json';
 
 /**
- * Spec cloud-netwerkvorm (Ontwerp punt 1, AC-7): de patronen uit `sandbox.excludedCommands`, uit dezelfde bron als gates.json.
- * Binnen een hook alleen uit het anker: ontbreekt het bestand daar, dan een lege lijst (OV-8); onleesbaar of geen geldige JSON
- * gooit (het rolhek faalt dicht). Daarbuiten de vertrouwde basis met terugval op de werkmap; ontbreekt het bestand daar, dan geen
- * patronen. Zonder `excludedCommands` een lege lijst.
+ * Spec cloud-netwerkvorm (Ontwerp punt 1, AC-7): the patterns from `sandbox.excludedCommands`, from the same source as
+ * gates.json. Inside a hook only from the anchor: when the file is missing there, an empty list (OV-8); unreadable or
+ * not valid JSON throws (the role gate fails closed). Outside it the trusted base with a fallback to the worktree; when
+ * the file is missing there, no patterns. Without `excludedCommands` an empty list.
  * @param {string} root
  * @param {{ read: (file: string) => string | null, readOptional?: (file: string) => string | { afwezig: true } } | null} basis
  * @param {import('./task-authority.mjs').Authority | null} authority
@@ -79,9 +80,10 @@ function netwerkvormen(root, basis, authority) {
 }
 
 /**
- * Spec rolhek-leerpunten/AC-6: de lokale lijst, de vereniging van `sandbox.excludedCommands` uit `.claude/settings.json` en
- * `.claude/settings.local.json` in `projectDir` (`CLAUDE_PROJECT_DIR`: de sandbox laadt de settings uit precies die map). Een
- * ontbrekend of onleesbaar bestand, of ongeldige JSON, draagt niets bij. Zonder `projectDir` (geen Claude Code-sessie) `undefined`.
+ * Spec rolhek-leerpunten/AC-6: the local list, the union of `sandbox.excludedCommands` from `.claude/settings.json` and
+ * `.claude/settings.local.json` in `projectDir` (`CLAUDE_PROJECT_DIR`: the sandbox loads the settings from exactly that
+ * directory). A missing or unreadable file, or invalid JSON, adds nothing. Without `projectDir` (no Claude Code session)
+ * `undefined`.
  * @param {string | undefined} projectDir
  * @returns {string[] | undefined}
  */
@@ -97,7 +99,7 @@ export function lokaleNetwerkvormen(projectDir) {
   return [...new Set(lijst)];
 }
 
-/** `sandbox.excludedCommands` uit de tekst van een settingsbestand; ongeldige JSON gooit. @param {string} text */
+/** `sandbox.excludedCommands` from the text of a settings file; invalid JSON throws. @param {string} text */
 function excludedCommands(text) {
   /** @type {unknown} */
   const raw = JSON.parse(text);
@@ -107,7 +109,7 @@ function excludedCommands(text) {
   return Array.isArray(lijst) ? lijst.filter((regel) => typeof regel === 'string') : [];
 }
 
-/** Een bestand uit de werkmap: ENOENT is afwezig (null), elke andere fout gooit. @param {string} root @param {string} rel */
+/** A file from the worktree: ENOENT is absent (null), any other error throws. @param {string} root @param {string} rel */
 function werkmapTekst(root, rel) {
   try {
     return readFileSync(path.join(root, rel), 'utf8');
@@ -120,13 +122,13 @@ function werkmapTekst(root, rel) {
 /** @param {string | { afwezig: true }} gelezen */
 const appTekst = (gelezen) => (typeof gelezen === 'string' ? gelezen : null);
 
-/** Het app-bestand uit de werkmap: ENOENT is afwezig, elke andere fout gooit. @param {string} root */
+/** The app file from the worktree: ENOENT is absent, any other error throws. @param {string} root */
 function werkmapApp(root) {
   return werkmapTekst(root, APP_BESTAND);
 }
 
 /**
- * Onderhoudsmodus (ADR 0045 punt 8): alleen uit de configuratie van het anker en alleen als origin die repository is.
+ * Maintenance mode (ADR 0045 point 8): only from the configuration of the anchor and only when origin is that repository.
  * @param {import('./rolhek.mjs').Config} config
  * @param {boolean} vertrouwd
  * @param {string} root
@@ -156,7 +158,7 @@ export function rolhekContext(root, cwd) {
     cwd,
     config,
     netwerkvormen: netwerkvormen(root, basis, authority),
-    // Spec rolhek-leerpunten/AC-6: alleen voor de meldingstekst; de uitslag komt uit het anker (`netwerkvormen`).
+    // Spec rolhek-leerpunten/AC-6: only for the message text; the verdict comes from the anchor (`netwerkvormen`).
     lokaleNetwerkvormen: lokaleNetwerkvormen(process.env['CLAUDE_PROJECT_DIR']),
     onderhoud: onderhoudActief(config, vertrouwd, root),
     read: (/** @type {string} */ rel) => {
@@ -167,10 +169,10 @@ export function rolhekContext(root, cwd) {
       }
     },
     committed: migratieGecommit(root, basis?.sha ?? null),
-    // Leerpunt #887: een testbestand is pas bestaand als het op het anker of op origin/main staat.
+    // Lesson #887: a test file only counts as existing when it is on the anchor or on origin/main.
     bestaand: opMain(root, basis?.sha ?? null),
     isDir: (/** @type {string} */ rel) => safe(() => statSync(path.join(root, rel)).isDirectory()),
-    // Een map als doel (rm -r, find -delete, cp -r): wat eronder staat, getrackt of nieuw en niet genegeerd (R-ROLE-08).
+    // A directory as target (rm -r, find -delete, cp -r): what is under it, tracked or new and not ignored (R-ROLE-08).
     files: (/** @type {string} */ rel) =>
       git(root, ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', rel === '' ? '.' : rel])
         .split('\0')
@@ -182,16 +184,16 @@ export function rolhekContext(root, cwd) {
     runnerTrusted: () => (trusted ??= trustedRunner(root, basis)),
     mergeTrusted: () => (mergeVertrouwd ??= trustedMerge(root, basis)),
     kitTrusted: () => (kitVertrouwd ??= trustedKitScript(root, basis)),
-    // Leerpunt #888: alleen voor de melding bij een weigering van de ankertoets.
+    // Lesson #888: only for the message on a refusal of the anchor check.
     ankerVerouderd: (/** @type {'merge' | 'kit'} */ modus) => ankerVerouderd(root, basis, modus),
   };
 }
 
 /**
- * Een migratie is gecommit als hij in de tip van het anker of van origin/main staat (leerpunt #927), net als `opMain`: HEAD
- * telt niet mee, want een agent kan HEAD verzetten (`checkout --orphan`, `reset --soft`). Zijn beide onleesbaar, dan
- * 'zonder-origin' ("git fetch origin") voor een migratie op schijf of in HEAD, zodat het dicht faalt; een nieuwe migratie
- * die nog nergens staat, blijft schrijfbaar.
+ * A migration is committed when it is in the tip of the anchor or of origin/main (lesson #927), like `opMain`: HEAD
+ * does not count, because an agent can move HEAD (`checkout --orphan`, `reset --soft`). When both are unreadable,
+ * 'zonder-origin' ("git fetch origin") for a migration on disk or in HEAD, so that it fails closed; a new migration
+ * that is nowhere yet stays writable.
  * @param {string} root
  * @param {string | null} basis
  * @returns {(rel: string) => boolean | 'zonder-origin'}
@@ -207,9 +209,9 @@ export function migratieGecommit(root, basis) {
 }
 
 /**
- * Leerpunt #887: staat het pad in de tip van het anker of van origin/main? HEAD telt niet mee, want een agent kan HEAD
- * verzetten (`checkout --orphan`, `reset --soft`). Is geen van beide leesbaar, dan 'zonder-origin': de aanroeper telt dat
- * als bestaand (faalt dicht).
+ * Lesson #887: is the path in the tip of the anchor or of origin/main? HEAD does not count, because an agent can move
+ * HEAD (`checkout --orphan`, `reset --soft`). When neither is readable, 'zonder-origin': the caller counts that as
+ * existing (fails closed).
  * @param {string} root
  * @param {string | null} basis
  * @returns {(rel: string) => boolean | 'zonder-origin'}
@@ -220,7 +222,7 @@ export function opMain(root, basis) {
   const exists = (/** @type {string} */ tree, /** @type {string} */ rel) =>
     safe(() => git(root, ['cat-file', '-e', `${tree}:${rel}`]) === '');
   return (rel) => {
-    // De volle naam: een korte `origin/main` kan een lokale branch `refs/heads/origin/main` schaduwen (review #927).
+    // The full name: a short `origin/main` can shadow a local branch `refs/heads/origin/main` (review #927).
     tips ??= [basis, 'refs/remotes/origin/main'].flatMap((ref) => {
       if (ref === null) return [];
       try {
@@ -237,11 +239,11 @@ export function opMain(root, basis) {
 const GEWOON_BESTAND = new Set(['100644', '100755']);
 
 /**
- * Spec rolhek-lezen/AC-11: de doorgegeven paden (zoals getypt, opgelost tegen `cwd`) die git volgt als gewoon bestand. Een pad
- * telt alleen als het zelf en zijn `realpath` binnen de root liggen en allebei exact in de index staan met modus 100644 of
- * 100755: zo blijven een link naar buiten, een map die op schijf een link is, een gevolgde link naar een niet-gevolgd bestand
- * en een map als pathspec dicht. Eén aanroep `git --literal-pathspecs ls-files -s -z -- <paden>` (`--`: een pad wordt nooit
- * een optie; geen pathspec-magie; `-z`: geen aanhaling van bijzondere namen). Faalt git, dan telt geen pad (dicht).
+ * Spec rolhek-lezen/AC-11: the passed paths (as typed, resolved against `cwd`) that git tracks as a regular file. A path
+ * only counts when it and its `realpath` are inside the root and both are exactly in the index with mode 100644 or
+ * 100755: so a link to the outside, a directory that is a link on disk, a tracked link to an untracked file and a
+ * directory as pathspec stay closed. One call `git --literal-pathspecs ls-files -s -z -- <paden>` (`--`: a path never
+ * becomes an option; no pathspec magic; `-z`: no quoting of special names). When git fails, no path counts (closed).
  * @param {{ root: string, cwd: string }} plek @param {readonly string[]} paden
  * @returns {Set<string>}
  */
@@ -267,8 +269,8 @@ function gevolgdeBestanden({ root, cwd }, paden) {
 }
 
 /**
- * De modus per pad uit de index; leeg als git faalt.
- * @param {string} root @param {readonly string[]} paden repo-relatief
+ * The mode per path from the index; empty when git fails.
+ * @param {string} root @param {readonly string[]} paden repo-relative
  * @returns {Map<string, string>}
  */
 function indexModi(root, paden) {
@@ -287,8 +289,8 @@ function indexModi(root, paden) {
 }
 
 /**
- * Spec rolhek-lezen/AC-15: de roots uit `git worktree list --porcelain`, zonder een werkmap met een `prunable`-regel (de map
- * is weg; wie hem opnieuw maakt, krijgt geen root); faalt git, dan alleen `root` (dicht).
+ * Spec rolhek-lezen/AC-15: the roots from `git worktree list --porcelain`, without a worktree with a `prunable` line
+ * (the directory is gone; whoever creates it again gets no root); when git fails, only `root` (closed).
  * @param {string} root @returns {string[]}
  */
 function werkmapRoots(root) {

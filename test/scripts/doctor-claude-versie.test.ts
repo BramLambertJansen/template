@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 
-// Spec rolhek-dicht AC-3: de doctor (volledig en --machine) controleert Claude Code 2.1.295 of nieuwer, de versie waarin
-// `onFailure` kwam. Fixture en stubs zijn een eigen kopie van test/scripts/doctor.test.ts, met een stub `claude` die
-// `--version` beantwoordt. Zonder stub staat er geen `claude` op het pad (CI).
+// Spec rolhek-dicht AC-3: the doctor (full and --machine) checks Claude Code 2.1.295 or newer, the version in which
+// `onFailure` arrived. Fixture and stubs are an own copy of test/scripts/doctor.test.ts, with a stub `claude` that
+// answers `--version`. Without a stub there is no `claude` on the path (CI).
 const ROOT = path.join(import.meta.dirname, '../..');
 const dirs: string[] = [];
 type Options = { stack?: boolean; claude?: string | null };
@@ -73,7 +73,8 @@ afterEach(() => {
   for (const root of dirs.splice(0)) rmSync(root, { recursive: true, force: true });
 });
 
-// Volledig met draaiende stack en --machine slagen verder overal, zodat alleen de Claude-controle de exitcode bepaalt.
+// Full with a running stack and --machine otherwise pass everywhere, so that only the Claude check decides the exit
+// code.
 const MODI = [
   { modus: 'volledig', args: [], stack: true },
   { modus: '--machine', args: ['--machine'], stack: false },
@@ -130,7 +131,7 @@ describe('rolhek-dicht/AC-3: doctor controleert de Claude Code-versie', () => {
     expect(result.status).toBe(0);
   });
 
-  // Dynamisch geladen: zo hangen de proces-tests hierboven niet af van de JS-module.
+  // Loaded dynamically: that way the process tests above do not depend on the JS module.
   test('rolhek-dicht/AC-3: de minimumversie in doctor.sh is gelijk aan MIN_CLAUDE_VERSIE', async () => {
     const { MIN_CLAUDE_VERSIE } = await import('../../rails/hooks/lib/claude-versie.mjs');
     const doctor = readFileSync(path.join(ROOT, 'scripts/doctor.sh'), 'utf8');

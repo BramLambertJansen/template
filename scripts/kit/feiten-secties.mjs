@@ -1,7 +1,7 @@
-// De secties van scripts/kit/feiten.mjs, zonder CLI. `specs`, `adr` en `fase` zijn pure functies over een lezer
-// (meting-stuurt/AC-5): feiten.mjs leest de werkmap, `pnpm leespad` ook de basis via `git show`. De secties uit code
-// (gates, migraties, routes, permissies, foutcodes, koppelingen, componenten, tokens) lezen altijd de werkmap; TypeScript en
-// de catalogus laden pas bij hun eigen sectie (test/scripts/feiten-lazy.test.ts).
+// The sections of scripts/kit/feiten.mjs, without a CLI. `specs`, `adr` and `fase` are pure functions over a reader
+// (meting-stuurt/AC-5): feiten.mjs reads the worktree, `pnpm leespad` also the base via `git show`. The sections from
+// code (gates, migraties, routes, permissies, foutcodes, koppelingen, componenten, tokens) always read the worktree;
+// TypeScript and the catalogue load only at their own section (test/scripts/feiten-lazy.test.ts).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { adrStatus, dekkingVanSpec } from '../../rails/hooks/lib/ac-dekking.mjs';
 import { boomWerkmap } from './ac-dekking.mjs';
@@ -21,7 +21,7 @@ import {
 /** @typedef {import('../../rails/hooks/lib/ac-dekking.mjs').Boom} Boom */
 /** @typedef {import('../../rails/hooks/lib/ac-dekking.mjs').Dekking} Dekking */
 /**
- * `boom` (optioneel, lui): de testbestanden, specs en ADR's voor de AC-dekking; alleen de sectie `specs` vraagt hem op.
+ * `boom` (optional, lazy): the test files, specs and ADRs for the AC coverage; only the section `specs` asks for it.
  * @typedef {{ lees: (pad: string) => string | null, lijst: (map: string) => readonly string[], boom?: () => Boom }} Lezer
  */
 /** @typedef {{ json: unknown, kop?: string, inhoud: unknown }} Result */
@@ -30,7 +30,7 @@ const CATALOGUS = '/design-system';
 const STYLES = 'src/core/web/styles';
 const THEME = 'src/web/styles/theme.css';
 
-/** De secties die uit bestanden komen en dus per lezer verschillen. */
+/** The sections that come from files and so differ per reader. */
 export const LEZER_SECTIES = /** @type {const} */ (['specs', 'adr', 'fase']);
 
 /** @param {string} pad */
@@ -38,14 +38,14 @@ function readOrNull(pad) {
   return existsSync(pad) ? readFileSync(pad, 'utf8') : null;
 }
 
-/** De werkmap als lezer. @type {Lezer} */
+/** The worktree as a reader. @type {Lezer} */
 export const werkmap = {
   lees: readOrNull,
   lijst: (map) => (existsSync(map) ? readdirSync(map) : []),
   boom: () => boomWerkmap('.'),
 };
 
-/** ADR- of specbestanden van een map, gesorteerd. @param {Lezer} lezer @param {string} dir */
+/** ADR or spec files of a directory, sorted. @param {Lezer} lezer @param {string} dir */
 export function markdownFiles(lezer, dir) {
   return lezer
     .lijst(dir)
@@ -55,24 +55,24 @@ export function markdownFiles(lezer, dir) {
     .sort();
 }
 
-/** De mappen van de app en van de template (ADR 0089 punt 1), app eerst. */
+/** The directories of the app and of the template (ADR 0089 point 1), app first. */
 export const ADR_MAPPEN = /** @type {const} */ (['docs/adr', 'docs/template/adr']);
 export const SPEC_MAPPEN = /** @type {const} */ (['docs/specs', 'docs/template/specs']);
 
-/** @typedef {Readonly<Record<string, readonly string[]>>} Gereserveerd nummers per ADR-map (`docs/adr/`, `docs/template/adr/`) */
+/** @typedef {Readonly<Record<string, readonly string[]>>} Gereserveerd numbers per ADR directory (`docs/adr/`, `docs/template/adr/`) */
 
 /** @typedef {(root: string, args: string[]) => string | null} GitText */
 
 const ONLEESBAAR = 'ADR-geschiedenis niet leesbaar; haal de Git-geschiedenis op';
 
-/** Uitvoer van git, of een fout als git die niet geeft. @param {GitText} gitText @param {string} root @param {string[]} args */
+/** Output of git, or an error when git gives none. @param {GitText} gitText @param {string} root @param {string[]} args */
 function gitOfFout(gitText, root, args) {
   const text = gitText(root, args);
   if (text === null) throw new Error(ONLEESBAAR);
   return text;
 }
 
-/** ADR-paden uit de geschiedenis van HEAD en, als die er is, `origin/main`. @param {GitText} gitText @param {string} root */
+/** ADR paths from the history of HEAD and, when it exists, `origin/main`. @param {GitText} gitText @param {string} root */
 function adrPadenUitGeschiedenis(gitText, root) {
   const refs = gitOfFout(gitText, root, ['for-each-ref', '--format=%(refname)', 'refs/remotes/origin/main']);
   const main = refs.split('\n').includes('refs/remotes/origin/main') ? ['refs/remotes/origin/main'] : [];
@@ -82,8 +82,8 @@ function adrPadenUitGeschiedenis(gitText, root) {
 }
 
 /**
- * ADR-paden op de tip van elke `refs/remotes/origin/*`: een open PR-branch reserveert zijn nummer al. Alleen wat
- * `git fetch origin` het laatst ophaalde; geen netwerk.
+ * ADR paths on the tip of every `refs/remotes/origin/*`: an open PR branch already reserves its number. Only what
+ * `git fetch origin` fetched last; no network.
  * @param {GitText} gitText @param {string} root
  */
 function adrPadenOpRemoteBranches(gitText, root) {
@@ -96,7 +96,7 @@ function adrPadenOpRemoteBranches(gitText, root) {
     );
 }
 
-/** De namen in een map, of niets als de map ontbreekt of onleesbaar is. @param {string} dir */
+/** The names in a directory, or nothing when the directory is missing or unreadable. @param {string} dir */
 function namenIn(dir) {
   try {
     return readdirSync(dir);
@@ -106,8 +106,8 @@ function namenIn(dir) {
 }
 
 /**
- * ADR-paden in de ADR-mappen van elke werkmap uit `git worktree list`, ook niet-gecommitte bestanden; een werkmap
- * waarvan de map niet meer bestaat, levert niets.
+ * ADR paths in the ADR directories of every worktree from `git worktree list`, uncommitted files too; a worktree whose
+ * directory no longer exists yields nothing.
  * @param {GitText} gitText @param {string} root
  */
 function adrPadenInWerkmappen(gitText, root) {
@@ -120,9 +120,9 @@ function adrPadenInWerkmappen(gitText, root) {
   return werkmappen.flatMap((dir) => mappen.flatMap((map) => namenIn(`${dir}/${map}`).map((naam) => `${map}/${naam}`)));
 }
 
-// Alleen bij de ADR-sectie: nummers die elders al in gebruik zijn, blijven gereserveerd, zonder fictieve lijstrijen. Per
-// map (ADR 0089 punt 6): een pad telt in de map waarin het stond. Bronnen: de geschiedenis van HEAD en `origin/main`, de
-// tip van elke remote branch en de ADR-mappen van elke werkmap (met het archief en niet-gecommitte bestanden).
+// Only for the ADR section: numbers already in use elsewhere stay reserved, without fictitious list rows. Per directory
+// (ADR 0089 point 6): a path counts in the directory it was in. Sources: the history of HEAD and `origin/main`, the tip
+// of every remote branch and the ADR directories of every worktree (with the archive and uncommitted files).
 /** @returns {Promise<Gereserveerd>} */
 export async function gereserveerdeAdrNummers() {
   const [{ gitText }, { adrMap, adrNumber }] = await Promise.all([
@@ -146,7 +146,7 @@ export async function gereserveerdeAdrNummers() {
   return uit;
 }
 
-/** De ADR's van één map. @param {Lezer} lezer @param {string} [map] */
+/** The ADRs of one directory. @param {Lezer} lezer @param {string} [map] */
 export function adrs(lezer, map = 'docs/adr') {
   return markdownFiles(lezer, map).map((file) => {
     const text = lezer.lees(`${map}/${file}`) ?? '';
@@ -159,8 +159,8 @@ export function adrs(lezer, map = 'docs/adr') {
 const LEGE_BOOM = { bestanden: [], lees: () => null };
 
 /**
- * De statuskolom (gebouwd-zonder-nummer/AC-25): `gebouwd`, `deels <n>/<m>` of de eigenaarstatus.
- * @param {Dekking} dekking @param {string} ruw de status zoals hij in de spec staat
+ * The status column (gebouwd-zonder-nummer/AC-25): `gebouwd`, `deels <n>/<m>` or the owner status.
+ * @param {Dekking} dekking @param {string} ruw the status as it stands in the spec
  */
 function statusKolom({ stand, eigenaar, gebouwd, levend }, ruw) {
   if (stand === 'gebouwd') return 'gebouwd';
@@ -169,9 +169,10 @@ function statusKolom({ stand, eigenaar, gebouwd, levend }, ruw) {
 }
 
 /**
- * De specs van één map met hun afgeleide stand (ADR 0104): `{ spec, status, stand, gebouwd, levend }`, `gebouwd` en `levend`
- * als aantallen; noemt de spec een roadmap-id, dan ook `roadmap` (de eerste treffer van `VERWIJZING` uit check-roadmap.mjs,
- * roadmap/AC-18). De boom komt uit `lezer.boom` (lui); een lezer zonder boom geeft elke spec lege `gebouwd`.
+ * The specs of one directory with their derived state (ADR 0104): `{ spec, status, stand, gebouwd, levend }`, `gebouwd`
+ * and `levend` as counts; when the spec names a roadmap id, also `roadmap` (the first hit of `VERWIJZING` from
+ * check-roadmap.mjs, roadmap/AC-18). The tree comes from `lezer.boom` (lazy); a reader without a tree gives every
+ * spec an empty `gebouwd`.
  * @param {Lezer} lezer @param {string} [map]
  */
 export function specs(lezer, map = 'docs/specs') {
@@ -194,7 +195,7 @@ export function specs(lezer, map = 'docs/specs') {
   });
 }
 
-/** Een lezer die zijn boom één keer opvraagt, ook over meerdere specmappen. @param {Lezer} lezer @returns {Lezer} */
+/** A reader that asks for its tree once, also across several spec directories. @param {Lezer} lezer @returns {Lezer} */
 function eenBoom(lezer) {
   const { boom } = lezer;
   if (boom === undefined) return lezer;
@@ -204,7 +205,7 @@ function eenBoom(lezer) {
 }
 
 /**
- * De ADR-sectie: per map een lijst en een telregel, en één regel `volgende` met het vrije nummer per map.
+ * The ADR section: per directory a list and a count line, and one line `volgende` with the free number per directory.
  * @param {Lezer} lezer @param {{ alle: boolean, gereserveerd: Gereserveerd, volgende?: string | undefined }} opties
  */
 function adrSectie(lezer, { alle, gereserveerd, volgende }) {
@@ -220,14 +221,15 @@ function adrSectie(lezer, { alle, gereserveerd, volgende }) {
 }
 
 /**
- * `specs`, `adr` en `fase` over een lezer; `specs` en `adr` tonen een lijst per map, app eerst (templateregime/AC-11).
- * `volgende` (het vrije ADR-nummer per map) komt van de aanroeper: uit de Git-geschiedenis van de werkmap, de tips van
- * `refs/remotes/origin/*` en de andere werkmappen (`gereserveerdeAdrNummers`), ook als de lezer de basis is.
+ * `specs`, `adr` and `fase` over a reader; `specs` and `adr` show a list per directory, app first
+ * (templateregime/AC-11). `volgende` (the free ADR number per directory) comes from the caller: from the Git history of
+ * the worktree, the tips of `refs/remotes/origin/*` and the other worktrees (`gereserveerdeAdrNummers`), also when the
+ * reader is the base.
  * @param {Lezer} lezer @param {{ alle: boolean, gereserveerd?: Gereserveerd, volgende?: string }} opties
  * @returns {Record<(typeof LEZER_SECTIES)[number], () => unknown>}
  */
 export function lezerSecties(lezer, { alle, gereserveerd = {}, volgende }) {
-  // De AC-dekking alleen in de sectie `specs` (ADR 0104): `fase` leest de specs zonder boom.
+  // The AC coverage only in the section `specs` (ADR 0104): `fase` reads the specs without a tree.
   const zonderBoom = { lees: lezer.lees, lijst: lezer.lijst };
   const alleSpecs = () => SPEC_MAPPEN.flatMap((dir) => specs(zonderBoom, dir));
   return {
@@ -257,7 +259,8 @@ function migrations() {
   return { laatste: last, volgende: `tijdstempel > ${last ?? '0'} (dbmate new <naam>)` };
 }
 
-// Routes, permissies en foutcodes rechtstreeks uit de bron (Node draait TypeScript zonder build); geen kopie in proza.
+// Routes, permissions and error codes straight from the source (Node runs TypeScript without a build); no copy in
+// prose.
 async function routes() {
   const { contracts } = await import('../../src/shared/contracts/index.ts');
   return contracts.map((contract) => ({
@@ -278,7 +281,7 @@ async function permissies() {
   }));
 }
 
-// Tokens alleen uit de CSS (spec semantische-tokens, 3c): geen Tailwind-, TypeScript- of catalogusimport.
+// Tokens only from the CSS (spec semantische-tokens, 3c): no Tailwind, TypeScript or catalogue import.
 function tokens() {
   const paden = { semantic: `${STYLES}/semantic.css`, components: `${STYLES}/components.css`, theme: THEME };
   const css = {
@@ -296,7 +299,7 @@ async function foutcodes() {
 }
 
 /**
- * JSON en tekst zijn gelijk, behalve waar een sectie een eigen tekstvorm heeft (componenten).
+ * JSON and text are equal, except where a section has its own text form (componenten).
  * @param {() => unknown} load
  * @returns {() => Promise<Result>}
  */
@@ -307,9 +310,9 @@ export function plain(load) {
   };
 }
 
-/** De secties uit code; ze lezen altijd de werkmap. @type {Record<string, () => Promise<Result> | Result>} */
+/** The sections from code; they always read the worktree. @type {Record<string, () => Promise<Result> | Result>} */
 export const codeSecties = {
-  // Eerst de gates, dan per vereiste check één rij (spec vereiste-checks); de tekst van een vereiste check heeft een eigen vorm.
+  // First the gates, then one row per required check (spec vereiste-checks); a required check has its own text form.
   gates: () => {
     const rijen = gates.map(({ script, bewaakt, snel }) => ({
       script: `pnpm ${script}`,
@@ -329,7 +332,7 @@ export const codeSecties = {
   routes: plain(routes),
   permissies: plain(permissies),
   foutcodes: plain(foutcodes),
-  // Register van de app en de kenmerkcatalogus uit core (spec koppeling-agentlaag); beide bijwerkingvrij.
+  // Registry of the app and the trait catalogue from core (spec koppeling-agentlaag); both free of side effects.
   koppelingen: async () => {
     const { integrations } = await import('../../src/api/integrations/index.ts');
     const { integrationTraitCatalog } = await import('../../src/core/api/integrations/index.ts');
@@ -354,7 +357,7 @@ export const codeSecties = {
   },
 };
 
-/** De volgorde van de secties zonder sectienaam (alles), zoals feiten.mjs die altijd toonde. */
+/** The order of the sections without a section name (everything), as feiten.mjs always showed them. */
 export const VOLGORDE = [
   'gates',
   'adr',

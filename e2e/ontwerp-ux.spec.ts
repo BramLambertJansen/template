@@ -4,8 +4,8 @@ import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { signIn } from './support/eigen-account.ts';
 import { uxScreenshot } from './support/ux.ts';
 
-// Spec ontwerp-overnemen/AC-13: `uxScreenshot` maakt de screenshots die de reviewer in Modus UX met Read bekijkt.
-// Draait in de runner van `pnpm ui:check` (Chromium staat niet in de agent-sandbox).
+// Spec ontwerp-overnemen/AC-13: `uxScreenshot` makes the screenshots the reviewer views with Read in UX mode.
+// Runs in the runner of `pnpm ui:check` (Chromium is not in the agent sandbox).
 const VIEWPORT = { width: 800, height: 700 };
 
 async function openCatalog(page: Page) {
@@ -14,7 +14,7 @@ async function openCatalog(page: Page) {
   await expect(page.getByRole('heading', { level: 1, name: 'Design system' })).toBeVisible();
 }
 
-// Breedte uit de IHDR-chunk van een PNG (bytes 16–19, big-endian), na de vaste signatuur.
+// Width from the IHDR chunk of a PNG (bytes 16–19, big-endian), after the fixed signature.
 function pngWidth(file: Buffer): number {
   expect(file.subarray(1, 4).toString('ascii'), 'PNG-signatuur').toBe('PNG');
   return file.readUInt32BE(16);

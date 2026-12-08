@@ -5,8 +5,8 @@ import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { collectCspViolations } from './support/axe.ts';
 import { axeAtBothWidths, signIn } from './support/eigen-account.ts';
 
-// Spec privacy, deel B (privacy/AC-10): de kaart "Mijn gegevens" op /account tegen de echte stack (CSP aan, axe op 375 en
-// 1280 px, gecontroleerde download). De teksten staan letterlijk in de spec ("Hergebruik en UX").
+// Spec privacy, deel B (privacy/AC-10): the card "Mijn gegevens" on /account against the real stack (CSP on, axe at 375
+// and 1280 px, checked download). The texts are in the spec verbatim ("Reuse and UX").
 const exportBody = z.looseObject({
   formaat: z.literal(1),
   gemaakt: z.string(),
@@ -19,7 +19,7 @@ const exportBody = z.looseObject({
   app: z.record(z.string(), z.unknown()),
 });
 
-// De lokale datum (YYYY-MM-DD) zoals de browser hem gebruikt voor de bestandsnaam.
+// The local date (YYYY-MM-DD) as the browser uses it for the file name.
 function localDate(at: Date): string {
   const month = String(at.getMonth() + 1).padStart(2, '0');
   const day = String(at.getDate()).padStart(2, '0');

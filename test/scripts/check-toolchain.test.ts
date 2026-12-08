@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { draai } from '../../scripts/kit/check-toolchain.mjs';
 
-// Spec toolchain-bewaking: de beoordeling is puur over de pins, vaste registry-fixtures en `nu`; de bron- en de issue-laag
-// krijgen een nep-fetch die de aanroepen vastlegt. Geen netwerk.
+// Spec toolchain-bewaking: the assessment is pure over the pins, fixed registry fixtures and `nu`; the source and the
+// issue layer get a fake fetch that records the calls. No network.
 const NU = Date.parse('2026-11-25T06:41:00Z');
 const NODE_URL = 'https://nodejs.org/dist/index.json';
 const NPM = 'https://registry.npmjs.org/';
@@ -113,7 +113,7 @@ interface Bronnen {
   'typescript-eslint'?: unknown;
 }
 
-/** Een groene stand: elke pin is de nieuwste in zijn major, geen volgende major. */
+/** A green state: every pin is the newest in its major, no next major. */
 function bronnen(over: Bronnen = {}): Record<string, Antwoord> {
   const data = {
     node: node(['26.11.1', '2026-09-01'], ['24.12.0', '2026-09-01', 'Krypton']),
@@ -133,7 +133,7 @@ function bronnen(over: Bronnen = {}): Record<string, Antwoord> {
 type Antwoord = { status: number; body: string } | Error;
 type Aanroep = { url: string; method: string; body: unknown };
 
-/** Nep-fetch: per exacte URL een antwoord, of een lijst antwoorden per aanroep; logt elke aanroep. */
+/** Fake fetch: per exact URL one response, or a list of responses per call; logs every call. */
 function nepFetch(antwoorden: Record<string, Antwoord | Antwoord[]>) {
   const log: Aanroep[] = [];
   const tellers: Record<string, number> = {};
@@ -167,7 +167,7 @@ async function check({ pins, bron, nu = NU, args = [], env = {}, github = {}, be
   return { ...uit, log, regels: uit.tekst.split('\n') };
 }
 
-// --- AC-1 t/m AC-3: achterstand ---------------------------------------------------------------------------------------------
+// --- AC-1 to AC-3: lag ------------------------------------------------------------------------------------------------------
 
 const NODE_AC1 = node(
   ['26.13.1', '2026-11-10'],
@@ -260,7 +260,7 @@ describe('toolchain-bewaking: achterstand', () => {
   });
 });
 
-// --- AC-4 t/m AC-7: volgende major en afsluitregels ---------------------------------------------------------------------------
+// --- AC-4 to AC-7: next major and closing rules -------------------------------------------------------------------------------
 
 describe('toolchain-bewaking: volgende major', () => {
   test('toolchain-bewaking/AC-4: Node 28 met een LTS-release wordt gemeld met de codenaam', async () => {
@@ -350,7 +350,7 @@ describe('toolchain-bewaking: volgende major', () => {
   });
 });
 
-// --- AC-8: fouten -------------------------------------------------------------------------------------------------------------
+// --- AC-8: errors -------------------------------------------------------------------------------------------------------------
 
 const ENV = { GITHUB_TOKEN: 't', GITHUB_REPOSITORY: REPO };
 
@@ -449,7 +449,7 @@ describe('toolchain-bewaking: fouten', () => {
   });
 });
 
-// --- AC-9: het issue ------------------------------------------------------------------------------------------------------------
+// --- AC-9: the issue ------------------------------------------------------------------------------------------------------------
 
 function ghIssue(nummer: number, body: string, { login = BOT, title = TITEL } = {}) {
   return { number: nummer, title, body, user: { login } };

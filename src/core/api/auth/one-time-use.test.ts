@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { emailLinkKey, signedPart, totpKey } from './one-time-use.ts';
 
-// Sleutels voor eenmalig gebruik (ADR 0075, spec inloggat-dichten): nooit de code of het token zelf, een vaste prefix, en
-// voor een e-maillink dezelfde sleutel voor elke spelling van de handtekening. De claim zelf: db/tests/one_time_use.sql en
+// Keys for one-time use (ADR 0075, spec inloggat-dichten): never the code or the token itself, a fixed prefix, and
+// for an email link the same key for every spelling of the signature. The claim itself: db/tests/one_time_use.sql and
 // test/auth/eenmalig.int.test.ts.
 const HEADER = 'eyJhbGciOiJIUzI1NiJ9';
 const PAYLOAD = 'eyJlbWFpbCI6ImFAYi50ZXN0In0';

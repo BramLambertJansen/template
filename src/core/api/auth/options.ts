@@ -23,20 +23,21 @@ import {
 export interface Invitation {
   readonly email: string;
   readonly name: string;
-  // Link naar het scherm "Wachtwoord instellen" van de SPA, met het eenmalige token.
+  // Link to the screen "Wachtwoord instellen" of the SPA, with the one-time token.
   readonly url: string;
 }
 
 export interface AuthConfig {
-  // Exact APP_ORIGIN (framework §6: AUTH_BASE_URL = APP_ORIGIN); Better Auth hangt onder /api/auth.
+  // Exactly APP_ORIGIN (framework §6: AUTH_BASE_URL = APP_ORIGIN); Better Auth sits under /api/auth.
   readonly origin: string;
   readonly secret: string;
   readonly sendInvitation: (invitation: Invitation) => Promise<void>;
-  // Zonder: geen enkele header vertrouwd (geen spoofbare x-forwarded-for); lokaal valt Better Auth terug op 127.0.0.1.
+  // Without it: no header at all is trusted (no spoofable x-forwarded-for); locally Better Auth falls back to
+  // 127.0.0.1.
   readonly clientIpHeader?: string | undefined;
-  // De mails van een e-mailwijziging (spec eigen-account). Zonder staat changeEmail uit.
+  // The mails of an email change (spec eigen-account). Without it changeEmail is off.
   readonly sendMail?: SendMail | undefined;
-  // Naam in die mails; zonder de hostnaam van de origin (core kent de naam van de app niet).
+  // Name in those mails; without it the host name of the origin (core does not know the name of the app).
   readonly appName?: string | undefined;
   readonly loginRequiresMfa?: ((userId: string) => Promise<boolean>) | undefined;
   // Spec test-password-hashing: only tests pass this (the test module of this folder); without it Better Auth's default
@@ -49,39 +50,42 @@ const NO_TRUSTED_IP_HEADER = 'x-template-geen-ip-header';
 export const AUTH_BASE_PATH = '/api/auth';
 export const INVITATION_PATH = '/uitnodiging';
 
-// Link naar /uitnodiging; een resetlink krijgt `&soort=reset` (spec accountbeheer-uitbreiding: titel en foutcode volgen soort).
+// Link to /uitnodiging; a reset link gets `&soort=reset` (spec accountbeheer-uitbreiding: title and error code follow
+// soort).
 function invitationLink(origin: string, token: string, soort: 'uitnodiging' | 'reset'): string {
   const base = `${origin}${INVITATION_PATH}?token=${encodeURIComponent(token)}`;
   return soort === 'reset' ? `${base}&soort=reset` : base;
 }
 
-// Publiek dicht (ADR 0043): 404 in de router; interne aanroepen via auth.api.* blijven werken. disabledPaths vergelijkt
-// letterlijk, dus een pad met een parameter staat apart in DISABLED_PREFIXES (afgevangen in authHandler).
+// Publicly closed (ADR 0043): 404 in the router; internal calls via auth.api.* keep working. disabledPaths compares
+// literally, so a path with a parameter is listed separately in DISABLED_PREFIXES (caught in authHandler).
 export const DISABLED_PREFIXES: readonly string[] = ['/reset-password/'];
 export const DISABLED_PATHS: readonly string[] = [
   '/sign-up/email',
   '/request-password-reset',
   '/two-factor/send-otp',
   '/two-factor/verify-otp',
-  // ADR 0113: verify-backup-code en generate-backup-codes zijn open; de codes lezen blijft dicht.
+  // ADR 0113: verify-backup-code and generate-backup-codes are open; reading the codes stays closed.
   '/two-factor/view-backup-codes',
-  // Spec eigen-account: naam, sessies en e-mailbevestiging via eigen routes (zod, limits.ts, geen tokens naar de browser).
+  // Spec eigen-account: name, sessions and email confirmation via own routes (zod, limits.ts, no tokens to the
+  // browser).
   '/update-user',
   '/update-session',
   '/list-sessions',
   '/revoke-session',
   '/revoke-sessions',
   '/revoke-other-sessions',
-  // Account zelf verwijderen blijft buiten scope (spec eigen-account); verwijderen is een admin-actie (ADR 0051).
+  // Deleting your own account stays out of scope (spec eigen-account); deleting is an admin action (ADR 0051).
   '/delete-user',
-  // Anoniem; zou elk account met emailVerified = false (elke uitnodiging) mailen zodra sendVerificationEmail bestaat.
+  // Anonymous; would mail every account with emailVerified = false (every invitation) as soon as sendVerificationEmail
+  // exists.
   '/send-verification-email',
-  // GET; bevestigen gaat via de eigen POST-route (framework §6: een GET-link bevestigt met een POST).
+  // GET; confirming goes via the own POST route (framework §6: a GET link confirms with a POST).
   '/verify-email',
 ];
 
-// __Host-: alleen Secure, Path=/ en zonder Domain (ADR 0041). Better Auth zou zelf __Secure- ervoor zetten; daarom
-// staat useSecureCookies uit en zet elke cookie zelf `secure: true`.
+// __Host-: only Secure, Path=/ and without Domain (ADR 0041). Better Auth would itself put __Secure- in front; so
+// useSecureCookies is off and every cookie sets `secure: true` itself.
 const HOST_COOKIES = ['session_token', 'session_data', 'dont_remember', 'two_factor'] as const;
 const cookies = Object.fromEntries(
   HOST_COOKIES.map((name) => [name, { name: `__Host-auth.${name}`, attributes: { secure: true, path: '/' } }]),
@@ -93,7 +97,7 @@ interface AccountHookContext {
   };
 }
 
-// ADR 0043: blockedAt = tijdstip van blokkeren. Alleen app.set_account_blocked schrijft de kolom; Better Auth leest hem mee.
+// ADR 0043: blockedAt = time of blocking. Only app.set_account_blocked writes the column; Better Auth reads it along.
 const USER_FIELDS = {
   blockedAt: { type: 'date', required: false, input: false, fieldName: 'blocked_at' },
   deactivatedAt: { type: 'date', required: false, input: false, fieldName: 'deactivated_at' },
@@ -101,7 +105,8 @@ const USER_FIELDS = {
   sessionVersion: { type: 'number', required: true, input: false, defaultValue: 0, fieldName: 'session_version' },
 } as const;
 
-// Stap 1 gaat naar het oude adres, stap 2 naar het nieuwe (user.email is dan het nieuwe adres); de links wijzen naar de SPA.
+// Step 1 goes to the old address, step 2 to the new one (user.email is then the new address); the links point to the
+// SPA.
 function emailChangeOptions(mailing: Mailing | null) {
   if (mailing === null) return { user: { additionalFields: USER_FIELDS } };
   return {
@@ -131,8 +136,8 @@ interface ChangeConfirmation {
   readonly token: string;
 }
 
-// Uitnodigen en de resetlink gebruiken de reset-flow (ADR 0043): de mail gaat naar het scherm in de SPA, niet naar de
-// GET-redirect. Met credential de resetmail (1 uur), anders de uitnodiging (reset-password.ts).
+// Inviting and the reset link use the reset flow (ADR 0043): the mail goes to the screen in the SPA, not to the
+// GET redirect. With a credential the reset mail (1 hour), otherwise the invitation (reset-password.ts).
 function emailAndPasswordOptions(config: AuthConfig, database: Pool, mailing: Mailing | null) {
   const hashing = config.passwordHashing;
   return {
@@ -152,7 +157,7 @@ function emailAndPasswordOptions(config: AuthConfig, database: Pool, mailing: Ma
   } satisfies BetterAuthOptions['emailAndPassword'];
 }
 
-// database: een pg-pool als auth_service (search_path better_auth, alleen DML op dat schema, ADR 0041).
+// database: a pg pool as auth_service (search_path better_auth, only DML on that schema, ADR 0041).
 export function createAuthOptions(config: AuthConfig, database: Pool) {
   const mailing = createMailing(config);
   const lifecycle = createAccountLifecycle(database, config.loginRequiresMfa);
@@ -187,7 +192,8 @@ export function createAuthOptions(config: AuthConfig, database: Pool) {
         },
       },
     },
-    // Het standaardvenster expliciet (spec achtergrondtaken, OV-A4): de opruimtermijn AUTH_RATE_LIMIT_KEEP_SECONDS hangt ervan af.
+    // The default window made explicit (spec achtergrondtaken, OV-A4): the cleanup period AUTH_RATE_LIMIT_KEEP_SECONDS
+    // depends on it.
     rateLimit: { enabled: true, storage: 'database', window: AUTH_RATE_LIMIT_WINDOW_SECONDS },
     advanced: {
       useSecureCookies: false,
@@ -221,15 +227,15 @@ function createDatabaseHooks(
         },
       },
     },
-    // Een uitgenodigde gebruiker heeft geen credential-account; dat ontstaat pas als hij via de link zijn wachtwoord
-    // instelt. Dat bewijst het e-mailadres (ADR 0043).
+    // An invited user has no credential account; it only comes into being when they set their password via the link.
+    // That proves the email address (ADR 0043).
     account: {
       create: {
-        // Spec accountbeheer-uitbreiding: een ingetrokken uitnodiging geeft INVALID_TOKEN, geen 23503 (revoke-invitation.ts).
+        // Spec accountbeheer-uitbreiding: a revoked invitation gives INVALID_TOKEN, not 23503 (revoke-invitation.ts).
         before: async (account) => {
           await inviteeGuard(account);
         },
-        // Buiten een request (seed, admin:create) geeft Better Auth 1.7.7 hier `undefined` mee, ondanks het type `| null`.
+        // Outside a request (seed, admin:create) Better Auth 1.7.7 passes `undefined` here, despite the type `| null`.
         after: async (account, ctx: AccountHookContext | null | undefined) => {
           if (account.providerId !== 'credential' || ctx === null || ctx === undefined) return;
           await ctx.context.internalAdapter.updateUser(account.userId, { emailVerified: true });

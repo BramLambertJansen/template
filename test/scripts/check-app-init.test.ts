@@ -43,16 +43,16 @@ const escapeUnsafeJsLiteral = (str: string): string =>
     }
   });
 
-// De app:init-kant van de proefkopie (docs/template/specs/een-proefkopie.md, ADR 0073; de ids zijn die van die spec): app:init op een
-// tijdelijke kopie, daarna de snelle suite in die kopie.
-// Contract van scripts/kit/draai-proef.mjs voor deze tests:
+// The app:init side of the trial copy (docs/template/specs/een-proefkopie.md, ADR 0073; the ids are those of that spec):
+// app:init on a temporary copy, then the fast suite in that copy.
+// Contract of scripts/kit/draai-proef.mjs for these tests:
 //   export async function draaiProef(bron: string, scripts: readonly string[],
 //     opties: { bewaar?: boolean, genereer: (root: string) => Promise<void> }): Promise<number>
-//   - geeft de exitcode terug (0 = geslaagd), schrijft de teksten uit de spec naar stdout (✗-regels mogen naar stderr);
-//   - bij SIGINT/SIGTERM ruimt hij op en doet process.exit(130/143);
-//   - bij import gebeurt niets; de module heeft geen CLI meer (spec een-proefkopie AC-10).
-// GEWIJZIGD (spec een-proefkopie, bouw-PR 2): naam, prefix en meldingen zijn die van check:new-resource; de driver geeft
-// een generatorstap mee die niets doet.
+//   - returns the exit code (0 = succeeded), writes the texts from the spec to stdout (✗ lines may go to stderr);
+//   - on SIGINT/SIGTERM it cleans up and does process.exit(130/143);
+//   - on import nothing happens; the module no longer has a CLI (spec een-proefkopie AC-10).
+// CHANGED (spec een-proefkopie, build PR 2): name, prefix and messages are those of check:new-resource; the driver passes
+// a generator step that does nothing.
 const PREFIX = 'new-resource-';
 const SUCCES = 'check:new-resource: time-entries haalt gate:fast na app:init';
 const NA = 'faalt na app:init en new:resource (zie leerpunt #334)';
@@ -65,14 +65,14 @@ afterEach(() => {
 const PROBES: Record<string, string> = {
   'ok.mjs': 'process.exit(0);\n',
   'faal.mjs': 'process.exit(1);\n',
-  // Slaagt in de template, faalt in een app: leest `onderhoud` uit .claude/gates.json (leerpunt #334).
+  // Succeeds in the template, fails in an app: reads `onderhoud` from .claude/gates.json (lesson #334).
   'onderhoud.mjs': [
     "import { readFileSync } from 'node:fs';",
     "const gates = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));",
     "if (gates.onderhoud === undefined) { console.error('onderhoud ontbreekt'); process.exit(1); }",
     '',
   ].join('\n'),
-  // Roept planAppInit zonder guard aan: faalt zodra package.json niet meer app-template heet.
+  // Calls planAppInit without a guard: fails as soon as package.json is no longer named app-template.
   'plan.mjs': [
     "import { planAppInit } from '../scripts/kit/app-init.mjs';",
     "planAppInit(process.cwd(), { slug: 'x', name: 'X', sha: 'abc1234' });",
@@ -295,7 +295,7 @@ describe('opruimen', () => {
       if (code === 'te-laat') child.kill('SIGKILL');
       expect(code).toBe(verwacht);
       expect(overgebleven(werkmap, PREFIX)).toEqual([]);
-      // De losgekoppelde gate is ook echt gestopt: hij haalt zijn tweede marker (na 2 s) niet meer.
+      // The detached gate has really stopped too: it no longer reaches its second marker (after 2 s).
       await new Promise((resolve) => setTimeout(resolve, 2_500));
       expect(existsSync(laat), 'de gate draait na het signaal nog door').toBe(false);
     },
@@ -345,7 +345,7 @@ describe('de opruimguard', () => {
     ['dieper dan direct onder os.tmpdir()', (w: Werkmap) => path.join(w.tmp, 'sub', `${PREFIX}x`), undefined],
     ['het oude prefix van check:app-init', (w: Werkmap) => path.join(w.tmp, 'app-init-proef-x'), undefined],
     [
-      // Aangeboden pad bevat .. en wijst naar <base>/<prefix>esc: buiten os.tmpdir(), maar met prefix.
+      // Offered path contains .. and points to <base>/<prefix>esc: outside os.tmpdir(), but with prefix.
       'met .. dat uit os.tmpdir() ontsnapt',
       (w: Werkmap) => [w.tmp, 'sub', '..', '..', `${PREFIX}esc`].join('/'),
       (w: Werkmap) => path.join(w.base, `${PREFIX}esc`),
@@ -413,12 +413,12 @@ describe('geen pnpm, npm of docker', () => {
   });
 });
 
-// GEWIJZIGD (spec een-proefkopie AC-9 en AC-10, ADR 0073): de job en het script check:app-init bestaan niet meer en de
-// check is niet meer verplicht; de toetsen op ci.yml, package.json en de lijsten staan in een-proefkopie.test.ts.
+// CHANGED (spec een-proefkopie AC-9 and AC-10, ADR 0073): the job and the script check:app-init no longer exist and the
+// check is no longer mandatory; the tests on ci.yml, package.json and the lists are in een-proefkopie.test.ts.
 
 describe('stoppen vóór het kopiëren', () => {
-  // GEWIJZIGD (spec een-proefkopie AC-5): een app slaat niet meer over; check:new-resource draait daar de generator en de
-  // suite (test/scripts/een-proefkopie.test.ts).
+  // CHANGED (spec een-proefkopie AC-5): an app no longer skips; check:new-resource runs the generator and the suite there
+  // (test/scripts/een-proefkopie.test.ts).
 
   test('een-proefkopie/AC-8: zonder node_modules: exit ≠ 0 met de melding en geen tijdelijke map', () => {
     const werkmap = nieuweWerkmap(dirs);

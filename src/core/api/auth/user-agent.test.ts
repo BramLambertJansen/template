@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { describeDevice } from './user-agent.ts';
 
-// Spec eigen-account: korte omschrijving van het apparaat uit de user-agent ("Firefox op Windows"), zonder dependency.
+// Spec eigen-account: short description of the device from the user agent ("Firefox op Windows"), without a dependency.
 const FIREFOX_WINDOWS = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0';
 const CHROME_WINDOWS =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';

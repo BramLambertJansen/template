@@ -3,8 +3,8 @@ import { clientIpHeaders, createAccount, freshTotpFor, PASSWORD, type TestAccoun
 import { collectCspViolations } from './support/axe.ts';
 import { axeAtBothWidths } from './support/eigen-account.ts';
 
-// Account verwijderen in de UI (spec privacy, deel C, privacy/AC-18) tegen de echte stack: CSP aan, axe op 375 en 1280 px met
-// open menu en dialoog. De teksten staan letterlijk in de spec ("Hergebruik en UX"). De API-kant staat in
+// Deleting an account in the UI (spec privacy, part C, privacy/AC-18) against the real stack: CSP on, axe at 375 and
+// 1280 px with the menu and dialog open. The texts are in the spec verbatim ("Reuse and UX"). The API side is in
 // test/api/account-delete.int.test.ts.
 
 async function signInAsAdmin(page: Page, admin: TestAccount): Promise<void> {

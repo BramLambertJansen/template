@@ -5,8 +5,9 @@ import { APP_PAYMENTS } from '../rails/app-padtabel-kit';
 import { nieuw } from '../rails/padtabel-kit';
 import { ROOT, draai, nieuweMap, schrijf } from './app-padtabel-fixture';
 
-// app-padtabel/AC-10: `node scripts/kit/feiten.mjs pad <pad>` leest `.claude/gates.json` en het app-bestand uit de werkmap en
-// noemt een bron uit het app-bestand als `<glob> (app)`. De CLI draait in een fixture-map (cwd), het script is dat van de repo.
+// app-padtabel/AC-10: `node scripts/kit/feiten.mjs pad <pad>` reads `.claude/gates.json` and the app file from the
+// worktree and names a source from the app file as `<glob> (app)`. The CLI runs in a fixture directory (cwd), the script is
+// the repo's.
 const FEITEN = path.join(ROOT, 'scripts/kit/feiten.mjs');
 const dirs: string[] = [];
 
