@@ -274,14 +274,17 @@ function tokenStatementFouten(alle, i) {
 
 /**
  * Rule 5 on the original up text, read by the lexer that follows Postgres. When it cannot read the text to the end, a
- * migration with `force` in it fails (fail-closed).
+ * migration with `force` in it fails as `no force`, else one with `disable` in it as `disable` (fail-closed).
  * @param {string} sql
  * @returns {Fout[]}
  */
 function tokenFouten(sql) {
   const up = upDeel(sql);
   const { tokens, fout } = lexPostgres(up);
-  if (fout !== null) return /force/i.test(up) ? [{ regel: fout, melding: NO_FORCE }] : [];
+  if (fout !== null) {
+    if (/force/i.test(up)) return [{ regel: fout, melding: NO_FORCE }];
+    return /disable/i.test(up) ? [{ regel: fout, melding: RLS_UIT }] : [];
+  }
   const alle = tokenStatements(tokens);
   return alle.flatMap((_, i) => tokenStatementFouten(alle, i));
 }

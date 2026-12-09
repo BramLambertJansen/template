@@ -61,8 +61,9 @@ stays green under every new rule; that is itself a criterion (AC-13).
    function could change an existing retention period inside the window. A backslash in such an insert also fails
    (fail-closed, also inside a string). Outside the window, `no force` and `disable row level security` count as tokens
    and as text in a string or body. The check reads the window from the original
-   text with its own lexer that follows the Postgres lexer for comments (nested `/* */`), strings (`''`, `E'…'` with
-   backslash escapes), quoted names, names with `$` (`t$a$`) and dollar quotes; it does not lean on the statement scanner
+   text with its own lexer that follows the Postgres lexer for comments (nested `/* */`, a `--` comment that ends at
+   `\n` or `\r`), strings (`''`, `E'…'` with backslash escapes, a string continued after a newline as in
+   `e'x'` newline `'…'`), quoted names, names with `$` (`t$a$`) and dollar quotes; it does not lean on the statement scanner
    of check-secdef, which differs from Postgres there. A migration that sets `standard_conforming_strings` or
    `backslash_quote`, or that the lexer cannot read to the end, fails if it contains `force`. Upper case, extra
    whitespace and quotes around `"app"` and `"retention"` do not change the verdict.
@@ -192,10 +193,13 @@ The static checks read text, not an SQL tree. They become stricter than on `main
   dollar quote) and is therefore fail-closed for text; a phrase assembled from pieces (`'disable row ' || 'level
   security'`) it does not see. Refusing every `execute` in a `do` block of a migration would close that; that is a decision
   for the owner and does not belong in this spec. The runtime invariant (RLS on and forced in the end state) keeps applying.
-- The window lexer of rule 5 follows the Postgres lexer only for what can end a token (comments, strings, quoted names,
-  names, dollar quotes); outside the window it only looks for `no force`. A `no force` on another table that the
-  statement scanner does not see (hidden behind an escape string earlier in the migration) it does catch; a phrase
-  assembled from pieces in dynamic SQL it does not (see above).
+- The window lexer of rule 5 follows the Postgres lexer only for what can end a token (comments, also ending at `\r`;
+  strings, also continued after a newline; quoted names, names, dollar quotes); outside the window it only looks for
+  `no force` and `disable row level security`. Such a phrase that the statement scanner does not see (hidden behind an
+  escape string or a nested comment earlier in the migration) it does catch; a phrase assembled from pieces in dynamic
+  SQL it does not (see above). It assumes `standard_conforming_strings` is on: Postgres reads that setting when it starts
+  reading the migration, so a `set` in the same migration changes nothing; a role or database default set elsewhere is
+  outside this check.
 - Rule 9 sees a next name in a comma list after a plain table name; after a function call, a subquery or
   `join … on` the list stops, and after `using` only the first name counts. Because every security definer function runs on
   `search_path ''`, an unqualified name there still fails at execution.

@@ -1,8 +1,12 @@
 // A lexer that follows the Postgres lexer (src/backend/parser/scan.l) for everything that can end a token: comments
-// (`--` and nested `/* */`), strings (`''` doubling, `E'…'` with backslash escapes), quoted names, names with `$`
-// (`t$a$` is one name) and dollar quotes. It does not lean on the statement scanner of check-secdef.mjs, which differs
-// from Postgres there (spec migratiepoorten, rule 5, issue #1304). Everything else is a single-character token; the
-// end positions are what matters. `b'…'`, `x'…'`, `n'…'` and `u&'…'` become a word plus a plain string: same end.
+// (`--` up to the first `\n` or `\r`, scan.l `non_newline`; nested `/* */`), strings (`''` doubling, `E'…'` with
+// backslash escapes), quoted names, names with `$` (`t$a$` is one name) and dollar quotes. A string continues after
+// its closing quote when whitespace with a newline (`--` comments allowed, no `/* */`) and a quote follow (scan.l
+// `quotecontinue`); the continued part keeps the mode, so an E-string goes on with backslash escapes. It does not
+// lean on the statement scanner of check-secdef.mjs, which differs from Postgres there (spec migratiepoorten, rule 5,
+// issue #1304). Everything else is a single-character token; the end positions are what matters. `b'…'`, `x'…'`,
+// `n'…'` and `u&'…'` become a word plus a plain string: same end. `regel` counts `\n` only, as check-migrations does:
+// `\r\n` is one line break, a lone `\r` ends a comment but does not advance the reported line.
 
 /** @typedef {'word' | 'qname' | 'string' | 'estring' | 'body' | 'param' | 'number' | 'char' | 'comment'} Soort */
 /** @typedef {{ soort: Soort, tekst: string, regel: number }} Token */
@@ -14,6 +18,7 @@ const NAAM = /[A-Za-z_\u0080-￿][A-Za-z0-9_$\u0080-￿]*/y;
 const DOLLAR = /\$(?:[A-Za-z_\u0080-￿][A-Za-z0-9_\u0080-￿]*)?\$/y;
 const PARAM = /\$\d+/y;
 const GETAL = /[0-9]+(?:\.[0-9]*)?(?:[eE][-+]?[0-9]+)?/y;
+const REGELEINDE = /[\n\r]/g;
 // Settings that change how Postgres reads a string: a migration that names them is not read (fail-closed).
 const INSTELLING = /standard_conforming_strings|backslash_quote/i;
 
@@ -70,6 +75,52 @@ function aanhalingEinde(sql, j, soort) {
 }
 
 /**
+ * The position after the opening quote of a continuation that starts at `k` (just after a closing quote), or -1:
+ * whitespace and `--` comments with at least one `\n` or `\r`, then `'` (scan.l `quotecontinue`).
+ * @param {string} sql
+ * @param {number} k
+ */
+function vervolgStart(sql, k) {
+  let j = k;
+  let regeleinde = false;
+  while (j < sql.length) {
+    const teken = sql[j] ?? '';
+    if (teken === '\n' || teken === '\r') regeleinde = true;
+    if (WIT.test(teken)) j += 1;
+    else if (sql.startsWith('--', j)) j = commentaarEinde(sql, j);
+    else return regeleinde && teken === "'" ? j + 1 : -1;
+  }
+  return -1;
+}
+
+/**
+ * The end of a string or escape string whose body starts at `j`, with every continuation in the same mode.
+ * @param {string} sql
+ * @param {number} j
+ * @param {Soort} soort `string` or `estring`
+ */
+function tekenreeksEinde(sql, j, soort) {
+  let eind = aanhalingEinde(sql, j, soort);
+  while (eind !== -1) {
+    const vervolg = vervolgStart(sql, eind);
+    if (vervolg === -1) return eind;
+    eind = aanhalingEinde(sql, vervolg, soort);
+  }
+  return -1;
+}
+
+/**
+ * The end of a `--` comment at `i`: the first `\n` or `\r` (scan.l `non_newline` is `[^\n\r]`), else the end of `sql`.
+ * @param {string} sql
+ * @param {number} i
+ */
+function commentaarEinde(sql, i) {
+  REGELEINDE.lastIndex = i;
+  const treffer = REGELEINDE.exec(sql);
+  return treffer === null ? sql.length : treffer.index;
+}
+
+/**
  * At a `$`: a dollar quote up to the next occurrence of the same delimiter, else a parameter, else one character.
  * @param {string} sql
  * @param {number} i
@@ -95,14 +146,11 @@ function dollarStuk(sql, i) {
 function stuk(sql, i) {
   const teken = sql[i];
   const volgend = sql[i + 1];
-  if (teken === '-' && volgend === '-') {
-    const regeleinde = sql.indexOf('\n', i);
-    return { soort: 'comment', eind: regeleinde === -1 ? sql.length : regeleinde };
-  }
+  if (teken === '-' && volgend === '-') return { soort: 'comment', eind: commentaarEinde(sql, i) };
   if (teken === '/' && volgend === '*') return { soort: 'comment', eind: blokEinde(sql, i) };
-  if (teken === "'") return { soort: 'string', eind: aanhalingEinde(sql, i + 1, 'string') };
+  if (teken === "'") return { soort: 'string', eind: tekenreeksEinde(sql, i + 1, 'string') };
   if ((teken === 'e' || teken === 'E') && volgend === "'")
-    return { soort: 'estring', eind: aanhalingEinde(sql, i + 2, 'estring') };
+    return { soort: 'estring', eind: tekenreeksEinde(sql, i + 2, 'estring') };
   if (teken === '"') return { soort: 'qname', eind: aanhalingEinde(sql, i + 1, 'qname') };
   if (teken === '$') return dollarStuk(sql, i);
   const naam = eindVan(NAAM, sql, i);
