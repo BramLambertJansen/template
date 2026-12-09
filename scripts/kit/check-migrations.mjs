@@ -57,7 +57,7 @@ const DOWN_SQL =
 const RLS_UIT =
   'disable row level security is niet toegestaan; toegestaan: RLS blijft aan en geforceerd, zet het niet uit (R-DB-05)';
 const NO_FORCE =
-  'no force row level security is niet toegestaan; toegestaan: alleen op app.retention als `alter table app.retention no force row level security;`, daarna alleen `insert into app.retention …;`, daarna `alter table app.retention force row level security;`, in dezelfde migratie en in die volgorde (R-DB-17)';
+  'no force row level security is niet toegestaan; toegestaan: alleen op app.retention als `alter table app.retention no force row level security;`, daarna alleen `insert into app.retention [(…)] values (…);` zonder `on conflict` en zonder `select`, daarna `alter table app.retention force row level security;`, in dezelfde migratie en in die volgorde (R-DB-17)';
 const ZONDER_TRANSACTIE =
   'no force row level security in een migratie met `transaction:false`; toegestaan: de uitzondering van R-DB-17 alleen binnen de migratietransactie, laat `transaction:false` weg (R-DB-17)';
 const RETENTION = String.raw`(?:only\s+)?app\.retention`;
@@ -90,8 +90,20 @@ function zoektekst(tekst) {
 }
 
 /**
- * Is `no force` at index `i` the exception of R-DB-17: on app.retention, followed by only inserts into app.retention and
- * then `force` on app.retention?
+ * Is a flattened statement the only insert form allowed in the R-DB-17 window:
+ * `insert into app.retention [(…)] values (…)`, without `on conflict` and without `select` anywhere? Strings are
+ * already blanked by `vlak`; the same words in a dollar-quoted body are refused (fail-closed).
+ * @param {string} tekst
+ */
+function retentionInsert(tekst) {
+  const vorm = new RegExp(String.raw`^insert into ${RETENTION}(?: ?\([^)]*\))? ?values ?\(`);
+  return vorm.test(tekst) && !/\bon conflict\b/.test(tekst) && !/\bselect\b/.test(tekst);
+}
+
+/**
+ * Is `no force` at index `i` the exception of R-DB-17: on app.retention, followed by only plain
+ * `insert into app.retention [(…)] values (…)` statements (no `on conflict`, no `select`) and then `force` on
+ * app.retention?
  * @param {readonly string[]} vlakke
  * @param {number} i
  */
@@ -99,7 +111,7 @@ function retentionUitzondering(vlakke, i) {
   if (!new RegExp(String.raw`^alter table ${RETENTION} no force row level security$`).test(vlakke[i] ?? ''))
     return false;
   let j = i + 1;
-  while (new RegExp(String.raw`^insert into ${RETENTION}[\s(]`).test(vlakke[j] ?? '')) j += 1;
+  while (retentionInsert(vlakke[j] ?? '')) j += 1;
   return new RegExp(String.raw`^alter table ${RETENTION} force row level security$`).test(vlakke[j] ?? '');
 }
 
