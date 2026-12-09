@@ -94,7 +94,9 @@ confirms D1 to D18 with the merge of this spec):
   exactly the pins of that template, and nothing else: its golden hash (K5), the tests that pin its headings (part Y)
   and the reader tests that read it (part Z). Its proof is the part test (AC-16, AC-31 to AC-34), those pins and
   `check:new-resource`; the reviewer reads the base and the head side by side. The issue form
-  `.github/ISSUE_TEMPLATE/leerpunt.yml` is a `#` file and goes in a `strings` commit (rule 1).
+  `.github/ISSUE_TEMPLATE/leerpunt.yml` is a `#` file and goes in a `strings` commit (rule 1), unless its K2 pins
+  include Markdown (the CLI block of the skill `opleveren`, the kind list of the reviewer): then it goes in the template
+  group with those pins, as part Z did.
 - D5 parts and fixtures: one PR per part (table below), one area each. Each part fixes its file list at its own base:
   its fixture `test/scripts/fixtures/english-conversion/strings/<part>.json` holds `part`, `area`, `base` (the
   merge-base SHA), `files` (`git ls-files` of the area at the base, filtered to the files with a Dutch `string` or
@@ -500,7 +502,7 @@ Parts Y and Z — templates
 | Number with a decimal comma in a message | Byte-equal; a separator change is its own `none` commit (D11) | n/a |
 | Dutch input of a test about Dutch (detector, bilingual readers) | Kept as `dutch-on-purpose`; new Dutch samples go in a fixture (D14) | n/a |
 | Generator output pinned by a golden hash | Hash updated in the generator's commit with the R-TEST-02 reason (K5) | n/a |
-| Translation of a `.tmpl` or Markdown template | Own `Invariance: none` commit with the template and exactly its pins (golden hash, heading pins, reader tests), proven by the part test and `check:new-resource` (D4 exception); the `.yml` issue form goes in a `strings` commit | n/a |
+| Translation of a `.tmpl` or Markdown template | Own `Invariance: none` commit with the template and exactly its pins (golden hash, heading pins, reader tests), proven by the part test and `check:new-resource` (D4 exception); the `.yml` issue form goes in a `strings` commit, or in the template group when its pins include Markdown (D4) | n/a |
 | Toolchain issue open with a Dutch title | Still found: the title reader reads both (K4) | n/a |
 | Label `leerpunt` or issue-form file name | Unchanged until phase 8 | n/a |
 | A slip in a `strings` commit after push | Fixed forward in a following `strings` commit (rule 4) | n/a |

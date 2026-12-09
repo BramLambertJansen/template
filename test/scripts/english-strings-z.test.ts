@@ -337,6 +337,8 @@ describe('english-conversion-strings/AC-34: the lesson issue form of part Z', ()
     expect(toetsBody(headBody, leesSjabloon(headForm))).toEqual([]);
     expect(toetsBody(headBody, leesSjabloon(atBase(ISSUE_FORM)))).toEqual([]);
     expect(toetsBody(baseBody, leesSjabloon(atBase(ISSUE_FORM)))).toEqual([]);
+    // Every label and option of the real form reads back as the base form (K1), not only the first option.
+    expect(leesSjabloon(headForm)).toEqual(leesSjabloon(atBase(ISSUE_FORM)));
     const base = kindAndPlace(baseBody);
     expect(base.place).toBe(PLEK_SCHRAPPEN);
     expect(conceptOf('lessonKind').pairs.map(([word]) => word)).toContain(base.kind);

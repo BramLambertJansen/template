@@ -11,7 +11,7 @@ added against `main` uses an avoid term outside a code span.
 
 ## Frozen terms
 
-Decided by the owner (2026-12-02; the rulebook terms from `regelboek` on: 2026-12-05, spec `docs/template/specs/english-conversion-rulebook.md`, D2; the docs terms from marker `(vervallen)` after a path on: confirmed with the merge of spec `docs/template/specs/english-conversion-docs.md`, D9; `trede` in prose: 2026-12-07; `werkmap` as current directory and `uitvoerder`: 2026-12-08; the lesson form, the PR section `## Leerpunt` and the template headings: confirmed with the merge of part Z of spec `docs/template/specs/english-conversion-strings.md`).
+Decided by the owner (2026-12-02; the rulebook terms from `regelboek` on: 2026-12-05, spec `docs/template/specs/english-conversion-rulebook.md`, D2; the docs terms from marker `(vervallen)` after a path on: confirmed with the merge of spec `docs/template/specs/english-conversion-docs.md`, D9; `trede` in prose: 2026-12-07; `werkmap` as current directory and `uitvoerder`: 2026-12-08; the lesson form, the PR section `## Leerpunt` with its scenario run lines and the template headings: confirmed with the merge of part Z of spec `docs/template/specs/english-conversion-strings.md`).
 
 | Dutch | English |
 |---|---|
@@ -105,6 +105,7 @@ Decided by the owner (2026-12-02; the rulebook terms from `regelboek` on: 2026-1
 | ADR template headings `Besluit`, `Alternatieven`, `Gevolgen` | `Decision`, `Alternatives`, `Consequences` |
 | design mapping headings `Componenten`, `Voorgestelde varianten`, `Lettertypen`, `Bewust buiten` | `Components`, `Proposed variants`, `Fonts`, `Deliberately left out` |
 | issue-form heading `Soort`, title prefix `Leerpunt: ` | `Kind`, `Lesson: ` |
+| scenario run lines `ja` / `nee` | `yes` / `no` |
 
 ## Proposed terms
 
@@ -157,6 +158,5 @@ confirms them with the merge. A term that is still open when its phase starts go
 | runner suite `gen-volgorde` | `gen-order` |
 | `db-generate.sh` flag `--van-pr` | `--from-pr` |
 | `kooi.mjs` flags `--werkmap`, `--streng`, `--proef` | `--worktree`, `--strict`, `--trial` |
-| scenario run lines `ja` / `nee` | `yes` / `no` |
 | owner comments `duplicaat van`, `opgelost:` | `duplicate of`, `resolved:` |
 | opleveren (in prose) | ship |

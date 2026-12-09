@@ -32,7 +32,7 @@ If the diff touches `src/web/{features,routes,ui,styles}/`, `src/core/web/ui/` o
 5. Touch targets ≥ 44 px.
 6. Focus: visible ring, logical order.
 7. Text: from `src/web/copy/ui.ts`, word list, no truncation at 375 px; catalogue examples excepted.
-8. Reference: every token and component matches `docs/ontwerp/<bron>.md` if it exists; deviations go under "Bewust buiten".
+8. Reference: every token and component matches `docs/ontwerp/<bron>.md` if it exists; deviations go under "Deliberately left out".
 
 Blocking for a broken rule or spec (44 px, focus, state, contrast) or an unexplained deviation; otherwise minor.
 
