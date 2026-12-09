@@ -1649,7 +1649,7 @@ const API_ZOEKEN = new RegExp(`^search/issues\\?q=[Rr][Ee][Pp][Oo]:\\{owner\\}/\
 const JQ_VERBODEN = /(?<![A-Za-z0-9_$])(?:env|\$env|inputs?|input_filename|\$__loc__|import|include)(?![A-Za-z0-9_])/i;
 const API_MELDING =
   'reviewer: `gh api` only with exactly one endpoint, wholly between quotes: "repos/{owner}/{repo}/<path>" ' +
-  '(<path>: pulls,pulls/<n>, pulls/<n>/comments|files|commits, issues/<n>, issues/<n>/comments|events, actions/runs, ' +
+  '(<path>: pulls, pulls/<n>,pulls/<n>/comments|files|commits, issues/<n>, issues/<n>/comments|events, actions/runs, ' +
   'actions/runs/<n>, actions/runs/<n>/jobs, actions/jobs/<n>, actions/jobs/<n>/logs, commits/<sha>, commits/<sha>/status; ' +
   'with a query ?<q> from [A-Za-z0-9_.,:=&+-]) or "search/issues?q=repo:{owner}/{repo}+<rest>" (<rest> from [A-Za-z0-9_.,:+()-], ' +
   `${ZOEKREGEL}); options only --paginate ` +
@@ -1856,7 +1856,7 @@ function pathspecRefusal({ word, pattern, raw }, head) {
   if (!/[*?[]/.test(pattern)) return null;
   if (/['"\\]/.test(raw))
     return `reviewer: the role gate does not reliably read that the glob \`${word}\` is quoted (#, \${, $', $(, ((, backtick, \\ or a newline in the command, R-ROLE-11); leave the glob out or search in a directory (for example \`-- docs\`) (spec rolhek-lezen/AC-8)`;
-  const vorm = head === 'git grep' ? `git grep -n -F -e '<text>' -- '${word}'` : `git ls-files -- '${word}'`;
+  const vorm = head === 'git grep' ? `git grep -n -F -e '<tekst>' -- '${word}'` : `git ls-files -- '${word}'`;
   return `reviewer: quote the glob, then git applies it inside the repo and not bash: \`${vorm}\` (spec rolhek-lezen/AC-8)`;
 }
 
