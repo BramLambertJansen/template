@@ -250,7 +250,7 @@ n/a — no screen; the texts of the `UPSTREAM_*` codes exist (spec uitgaande-cli
   with that error; an own case gets the fake partner and sees the adapter's requests.
   Test: `src/core/api/integrations/testing.test.ts`
 - **koppelingsvorm/AC-8** — `contractTarget` gives the outcomes from the table "Choosing the target", including `ContractError` with
-  `CONTRACT_LIVE` and `CI` together (for the same and another name) and with `CONTRACT_LIVE` `Proef!`.
+  `CONTRACT_LIVE` and `CI` together (for the same and another name) and with `CONTRACT_LIVE` `Trial!`.
   Test: `src/core/api/integrations/testing.test.ts`
 - **koppelingsvorm/AC-9** — Given `contractCases(…, 'live')` with `live()` to a second fake partner with `appEnv: 'test'`
   (which is in a registry with `127.0.0.1` as test environment), only the cases with `live: true` run, against that second
