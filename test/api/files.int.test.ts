@@ -12,11 +12,12 @@ import { createSecurityFixtures } from '../security/fixtures.ts';
 import { createLocalFiles, filesWithoutAdapter } from '../support/files.ts';
 import { createAccountTestApp } from './account-harness.ts';
 
-// Bestandsopslag, deel B (spec bestandsopslag, AC-7 t/m AC-23 en het contractdeel van AC-31): metadata, routes en de volledige
-// start -> upload -> complete -> download -> verwijderen tegen de echte stack (Postgres met RLS, Better Auth, Mailpit) en de echte
-// lokale adapter (geen mocks). Echte accounts met echte sessies; wat een test committeert, hoort bij zijn eigen account. De
-// uploadstap is de PUT naar de signed URL uit het antwoord, door de app zelf (de dev-route, buiten CSRF en login).
-// Antwoorden worden met lokale zod-schema's gelezen (geen import van het contract): de test toetst het gedrag, niet de implementatie.
+// File storage, part B (spec bestandsopslag, AC-7 to AC-23 and the contract part of AC-31): metadata, routes and the
+// full start -> upload -> complete -> download -> delete against the real stack (Postgres with RLS, Better Auth,
+// Mailpit) and the real local adapter (no mocks). Real accounts with real sessions; what a test commits belongs to its
+// own account. The upload step is the PUT to the signed URL from the response, by the app itself (the dev route,
+// outside CSRF and login). Responses are read with local zod schemas (no import of the contract): the test checks the
+// behaviour, not the implementation.
 const LANG = 120_000;
 const files = createLocalFiles(APP_ORIGIN);
 const t = createSecurityFixtures(undefined, files);
@@ -64,7 +65,7 @@ async function newUser(): Promise<Account> {
 const call = (who: Account, route: string, body?: unknown) =>
   t.callWith(who.browser, route, body === undefined ? {} : { body });
 
-// De fout van een antwoord: status en code, en de vorm is precies { code, requestId } (R-SEC-02).
+// The error of a response: status and code, and the shape is exactly { code, requestId } (R-SEC-02).
 async function failure(response: Response): Promise<{ status: number; code: string }> {
   const body = errorBody.parse(await response.json());
   return { status: response.status, code: body.code };
@@ -83,7 +84,7 @@ async function start(who: Account, body: Record<string, unknown> = startBody()) 
 const putTo = (upload: Upload, bytes: Uint8Array) =>
   t.app.fetch(new Request(upload.url, { method: upload.method, headers: upload.headers, body: bytes }));
 
-// start -> PUT -> complete; geeft het bestand zoals complete het teruggaf.
+// start -> PUT -> complete; returns the file as complete returned it.
 async function readyFile(who: Account, filename = 'rapport.pdf', fill = 7) {
   const { id, upload } = await start(who, startBody({ filename }));
   expect((await putTo(upload, pdfBytes(fill))).status).toBe(201);
@@ -108,7 +109,7 @@ type Row = z.infer<typeof rowSchema>;
 
 const actorOf = (userId: string) => ({ userId: UserId.parse(userId), sessionStrength: 'password' as const });
 
-// De rijen van deze eigenaar (via RLS als hijzelf): alle kolommen, tijd als tekst zodat "ongewijzigd" een vergelijking is.
+// The rows of this owner (via RLS as themselves): all columns, time as text so "unchanged" is a comparison.
 async function rowsOf(who: Account, where = sql`true`): Promise<Row[]> {
   const result = await t.withUser(actorOf(who.userId), (tx) =>
     tx.execute(
@@ -136,7 +137,7 @@ async function listAll(who: Account, query = ''): Promise<z.infer<typeof listAns
   return listAnswer.parse(await response.json());
 }
 
-// Een gebruiker met rol en MFA, een admin zonder MFA en een account zonder rol, elk één keer per bestand.
+// A user with a role and MFA, an admin without MFA and an account without a role, each once per file.
 const once = <T>(make: () => Promise<T>) => {
   let promise: Promise<T> | undefined;
   return () => (promise ??= make());
@@ -157,7 +158,7 @@ describe('files/AC-7: de hele flow tegen de echte stack', { timeout: LANG }, () 
     const { id, upload } = await start(user, startBody({ filename: 'Jaarverslag één.pdf' }));
     expect(upload.headers['Content-Type'] ?? upload.headers['content-type']).toBe(PDF);
 
-    // Zolang er niet is geüpload en afgerond, staat het bestand niet in de lijst (files/AC-14).
+    // As long as nothing has been uploaded and completed, the file is not in the list (files/AC-14).
     expect((await listAll(user)).items).toStrictEqual([]);
     expect((await putTo(upload, pdfBytes(3))).status).toBe(201);
     const done = await call(user, `POST /api/files/${id}/complete`);
@@ -428,7 +429,7 @@ describe('files/AC-15 en files/AC-23: download-URL en write-once', { timeout: LA
 });
 
 describe('files/AC-16: het maximum aantal bestanden', { timeout: LANG }, () => {
-  // 99 rijen als de gebruiker zelf (pending en ready samen): rechtstreeks, want 99 starts passen niet onder de rate limit.
+  // 99 rows as the user themselves (pending and ready together): directly, as 99 starts do not fit the rate limit.
   async function seed(who: Account, count: number): Promise<void> {
     await t.withUser(actorOf(who.userId), async (tx) => {
       await tx.execute(sql`insert into public.files (filename, content_type, size_bytes, upload_expires_at)
@@ -471,7 +472,7 @@ describe('files/AC-16: het maximum aantal bestanden', { timeout: LANG }, () => {
     const lock = await t.migrator.connect();
     try {
       await lock.query('begin');
-      // De sleutel waarmee de bestandsroute per eigenaar lockt (hashtext(owner_id)), in de namespace van de jobs.
+      // The key with which the file route locks per owner (hashtext(owner_id)), in the namespace of the jobs.
       await lock.query('select pg_advisory_xact_lock($1::int, hashtext($2))', [JOB_LOCK_NAMESPACE, user.userId]);
       const request = call(user, 'POST /api/files', startBody());
       const uitkomst = await Promise.race([

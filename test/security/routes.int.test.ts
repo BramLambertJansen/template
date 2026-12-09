@@ -28,13 +28,13 @@ import {
 } from './fixtures.ts';
 import { sampleVoor } from './resources.ts';
 
-// Generieke securitysuite, deel 1 (spec security-suite, AC-1 t/m AC-7): elke route uit het register (`routes` in
-// src/api/app.ts) krijgt sessie-, rechten-, MFA-, input- en foutvormtests, zonder dat er per route iets te schrijven is.
-// Echte stack: Better Auth-sessies, Postgres met RLS, Mailpit; niets gemockt. Draait via `pnpm test:db`.
-// Alleen weigeringen worden aangeroepen: elk verzoek eindigt vóór de handler (401, 403, 400 of 413). Eén uitzondering
-// (spec suite-volgt-contract, ontwerp 5): AC-5 roept met '<rol>Mfa' de handler van elke GET van een beheerrol aan; goed is
-// alleen 200 of 404 NOT_FOUND (mfaDoorgangProbleem). Samples komen via sampleVoor, zodat een regel in routeSamples ook hier
-// geldt. De actorsoorten komen uit het rollenregister (ontwerp 7): AC-4 en AC-5 itereren over ac4Gevallen en ac5Gevallen.
+// Generic security suite, part 1 (spec security-suite, AC-1 to AC-7): every route from the registry (`routes` in
+// src/api/app.ts) gets session, permission, MFA, input and error-shape tests, without anything to write per route.
+// Real stack: Better Auth sessions, Postgres with RLS, Mailpit; nothing mocked. Runs via `pnpm test:db`.
+// Only refusals are called: every request ends before the handler (401, 403, 400 or 413). One exception
+// (spec suite-volgt-contract, design 5): AC-5 calls with '<rol>Mfa' the handler of every GET of an admin role; good is
+// only 200 or 404 NOT_FOUND (mfaDoorgangProbleem). Samples come via sampleVoor, so an entry in routeSamples also holds
+// here. The actor kinds come from the role registry (design 7): AC-4 and AC-5 iterate over ac4Gevallen and ac5Gevallen.
 const LANG = 120_000;
 const t = createSecurityFixtures();
 afterAll(async () => {
@@ -49,7 +49,7 @@ const bezocht: Record<Ac, Set<string>> = {
   'AC-5': new Set(),
   'AC-6': new Set(),
 };
-// Elk foutantwoord uit AC-2 t/m AC-6, voor de eindcontrole van AC-7.
+// Every error response from AC-2 to AC-6, for the final check of AC-7.
 const grootboek: { readonly ac: Ac; readonly label: string; readonly antwoord: Antwoord }[] = [];
 
 const perRoute = routes.map((route) => [routeLabel(route), route] as const);
@@ -58,7 +58,7 @@ const codeVan = (antwoord: Antwoord): string | undefined => {
   return gelezen.success ? gelezen.data.code : undefined;
 };
 
-// De weigering die de oracle voorschrijft; een toegestane combinatie wordt in deze suite nooit aangeroepen.
+// The refusal the oracle prescribes; an allowed combination is never called in this suite.
 function weigering(soort: ActorSoort, route: AppRoute): { status: number; code: string } {
   const uitkomst = verwachteUitkomst(soort, route.contract.permission);
   if (uitkomst.toegestaan)
@@ -66,7 +66,7 @@ function weigering(soort: ActorSoort, route: AppRoute): { status: number; code: 
   return { status: uitkomst.status, code: uitkomst.code };
 }
 
-// Eén weigering: status en code kloppen én de foutvorm is { code, requestId } (AC-7), en de route telt mee voor AC-1.
+// One refusal: status and code match and the error shape is { code, requestId } (AC-7), and the route counts for AC-1.
 function verwachtFout(
   { ac, label, antwoord }: { ac: Ac; label: string; antwoord: Antwoord },
   verwacht: { status: number; code: string },
@@ -111,7 +111,7 @@ describe('security/AC-3: verlopen sessie', { timeout: LANG }, () => {
 
       verwachtFout({ ac: 'AC-3', label, antwoord }, { status: 401, code: 'UNAUTHENTICATED' });
       expect(zichtbaar(await t.bijwerkingen(voor.ids))).toStrictEqual(zichtbaar(voor));
-      // De geldige eerste sessie van hetzelfde account is niet ingetrokken door het verlopen verzoek.
+      // The valid first session of the same account is not revoked by the expired request.
       expect((await t.call(bron.browser, 'GET /api/me')).status).toBe(200);
     },
   );
@@ -147,8 +147,8 @@ describe('security/AC-4: rechten per permissie en rol', { timeout: LANG }, () =>
     ).toStrictEqual([]);
   });
 
-  // Alleen de combinaties die de oracle met FORBIDDEN weigert; een toegestane aanroep zou de handler uitvoeren (acceptatietest
-  // van de resource), een MFA_REQUIRED-paar hoort bij AC-5.
+  // Only the combinations the oracle refuses with FORBIDDEN; an allowed call would run the handler (acceptance test of
+  // the resource), an MFA_REQUIRED pair belongs to AC-5.
   const geweigerd = ac4Gevallen(routes).map(({ soort, route }) => [soort, routeLabel(route), route] as const);
 
   test.each(geweigerd)(
@@ -183,8 +183,8 @@ describe('security/AC-5: MFA voor beheerrollen', { timeout: LANG }, () => {
     },
   );
 
-  // Met MFA alleen op routes zonder bijwerking (GET, zo levert ac5Gevallen ze); de positieve flow van schrijfroutes is de
-  // acceptatietest van de resource.
+  // With MFA only on routes without side effects (GET, that is how ac5Gevallen supplies them); the positive flow of write
+  // routes is the acceptance test of the resource.
   const doorgang = gevallen.filter(([soort, , route]) => isDoorgang(soort, route));
 
   test.each(doorgang)(
@@ -199,7 +199,7 @@ describe('security/AC-5: MFA voor beheerrollen', { timeout: LANG }, () => {
   );
 });
 
-// De ongeldige varianten van een route: onbekend veld, ontbrekend verplicht veld, verkeerd type per veld, kapotte JSON, arraybody.
+// The invalid variants of a route: unknown field, missing mandatory field, wrong type per field, broken JSON, array body.
 function ongeldigeGevallen(route: AppRoute): { readonly omschrijving: string; readonly verzoek: Verzoek }[] {
   const sample = sampleVoor(route);
   const gevallen = [
@@ -222,7 +222,7 @@ function ongeldigeGevallen(route: AppRoute): { readonly omschrijving: string; re
 }
 
 describe('security/AC-6: ongeldige input', { timeout: LANG }, () => {
-  // Validatie komt vóór de rolcontrole (spec); een gewone user volstaat dus voor elke route.
+  // Validation comes before the role check (spec); a plain user therefore suffices for every route.
   test.each(perRoute)(
     'security/AC-6: ongeldige input op %s geeft 400 VALIDATION en de handler is niet uitgevoerd',
     async (label, route) => {
@@ -311,7 +311,7 @@ describe('security/AC-7: foutvorm', { timeout: LANG }, () => {
   test.each(databasepaden)(
     'security/AC-7: databasefoutpad $pad van de probe-app geeft precies { code, requestId }',
     async ({ rol, method, url, status, code }) => {
-      // onError logt onverwachte fouten naar de console; hier alleen stil zetten, de fout zelf blijft echt.
+      // onError logs unexpected errors to the console; only silence it here, the error itself stays real.
       const stil = vi.spyOn(console, 'error').mockImplementation(() => undefined);
       try {
         const gebruiker = await probe.db.asUser(rol);
@@ -333,7 +333,7 @@ describe('security/AC-7: foutvorm', { timeout: LANG }, () => {
     const problemen = grootboek.flatMap(({ ac, label, antwoord }) =>
       foutvormProblemen(antwoord).map((probleem) => `${ac} ${label}: ${probleem}`),
     );
-    // Rood als een eerdere groep niets heeft vastgelegd (dan is er niets gecontroleerd).
+    // Red when an earlier group recorded nothing (then nothing was checked).
     const aantal = (ac: Ac) => grootboek.filter((regel) => regel.ac === ac).length;
 
     expect(problemen).toStrictEqual([]);

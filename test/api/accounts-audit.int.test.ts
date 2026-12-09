@@ -4,11 +4,11 @@ import { inviteContract } from '../../src/shared/contracts/accounts.ts';
 import { uniqueEmail, type Browser } from '../auth/harness.ts';
 import { createAccountTestApp, json } from './account-harness.ts';
 
-// Auditregels van de accountroutes (spec audit-log, deel C, AC-22 t/m AC-27): invite, reinvite, block en unblock schrijven
-// hun regel in de transactie van de route, met de request_id van de response; een geweigerde actie laat niets achter.
-// Echte database, Better Auth en Mailpit (`pnpm test:db`). De spec noemt src/api/routes/accounts.int.test.ts; de harness
-// van de accountroutes staat in test/api, dus dit bestand staat naast zijn zusters.
-// Het lezen van app.audit_log gebeurt als app_definer (policy audit_log_definer_select) via de migrator-verbinding.
+// Audit rows of the account routes (spec audit-log, part C, AC-22 to AC-27): invite, reinvite, block and unblock write
+// their row in the transaction of the route, with the request_id of the response; a refused action leaves nothing
+// behind. Real database, Better Auth and Mailpit (`pnpm test:db`). The spec names src/api/routes/accounts.int.test.ts;
+// the harness of the account routes is in test/api, so this file sits next to its siblings.
+// Reading app.audit_log happens as app_definer (policy audit_log_definer_select) via the migrator connection.
 const t = createAccountTestApp();
 afterAll(async () => {
   await t.close();

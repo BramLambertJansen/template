@@ -5,9 +5,9 @@ import { accountsListContract } from '../../src/shared/contracts/accounts.ts';
 import { beginTestDb, createPool, type TestDb, type TestUser } from '../../src/core/api/db/testing.ts';
 import { APP_ORIGIN, createTestApp, required } from '../auth/harness.ts';
 
-// lijstpagina/AC-18 (spec lijstpagina, Lijstquery-helpers, leerpunt #662): `%`, `_` en `\` in `q` zoeken letterlijk, geen wildcard.
-// Tegen de echte database, zoals accounts-sort.int.test.ts. De test maakt de accounts zelf aan en telt per `q` hoe vaak elk ervan
-// in `items` staat, zodat een lege lijst niet kan slagen.
+// lijstpagina/AC-18 (spec lijstpagina, List query helpers, lesson #662): `%`, `_` and `\` in `q` search literally, no
+// wildcard. Against the real database, like accounts-sort.int.test.ts. The test creates the accounts itself and counts
+// per `q` how often each of them is in `items`, so an empty list cannot pass.
 const { auth, pool: apiPool } = createTestApp();
 const services = createServices(auth);
 const pool = createPool(required('MIGRATOR_DATABASE_URL'));
@@ -32,7 +32,7 @@ async function list(user: TestUser, q: string) {
 
 const NAMES = ['Zoek a_b', 'Zoek axb', 'Zoek 5%', 'Zoek 5x', 'Zoek a\\b'] as const;
 
-// Hoe vaak elk van de vijf accounts in `items` staat, per naam.
+// How often each of the five accounts is in `items`, per name.
 function countPerName(items: readonly { id: string }[], ids: ReadonlyMap<string, string>): Record<string, number> {
   return Object.fromEntries([...ids].map(([name, id]) => [name, items.filter((item) => item.id === id).length]));
 }

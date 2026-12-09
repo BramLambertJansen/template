@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import {
+  AC_NR,
   dekt,
   eigenaarStatus,
   SPEC_BESTAND,
@@ -22,9 +23,12 @@ import { dutchRid, ridPrefixEntries } from './rename-map.mjs';
 /** @typedef {{ key: string, message: string }} Violation */
 /** @typedef {{ id: string, regel: number, tekst: string }} AcItem */
 
-// An AC item: `- **<ns>/AC-n**` in column 0 plus the continuation lines up to a line that starts with `-` or `#` or is
-// empty, the same boundary as `NIEUWE_AC` in check-docs.mjs.
-const AC_ITEM = /^- \*\*([a-z0-9][\w.-]*)\/(AC-\d+)\*\*[^\n]*(?:\n(?![-#]|[ \t]*$)[^\n]*)*/gm;
+// An AC item: `- **<ns>/AC-n**` (`AC_NR`, gebouwd-zonder-nummer/AC-30) in column 0 plus the continuation lines up to a
+// line that starts with `-` or `#` or is empty, the same boundary as `NIEUWE_AC` in check-docs.mjs.
+const AC_ITEM = new RegExp(
+  `^- \\*\\*([a-z0-9][\\w.-]*)\\/(${AC_NR})\\*\\*[^\\n]*(?:\\n(?![-#]|[ \\t]*$)[^\\n]*)*`,
+  'gm',
+);
 // The words come from rails/hooks/lib/bilingual.mjs in Dutch and English (spec english-conversion-expand/AC-10, AC-12).
 // The markers of rule 14 do not count as a change (owner decision 2026-11-19); `(nog niet gebouwd)` is no marker of
 // rule 14 and stays.

@@ -30,17 +30,18 @@ import {
 import { gate } from '../jobs/harness.ts';
 import { createAccountTestApp, json, mailCountNow, mailsTo, NEW_PASSWORD } from './account-harness.ts';
 
-// De mail-outbox van uitnodigen tot verzenden (spec mail-outbox, deel B: outbox/AC-15 t/m AC-26, AC-34 en AC-38), tegen de echte
-// stack: route, Better Auth, `core.mail` uit coreJobs als app_jobs, Mailpit en de database (`pnpm test:db`, R-TEST-01). Een
-// uitnodiging zet alleen een rij in de outbox; de worker (één ronde via runJobsOnce, zie test/jobs/mail-worker-harness.ts) maakt
-// de link en verstuurt de mail. SMTP-uitval is een echte onbereikbare SMTP-URL. Alleen waar de spec het voorschrijft is de
-// verzending nagebootst: AC-38 (een afwijzing met het adres in de tekst, via de `sendInvitation` van een eigen Better Auth).
+// The mail outbox from inviting to sending (spec mail-outbox, part B: outbox/AC-15 to AC-26, AC-34 and AC-38), against
+// the real stack: route, Better Auth, `core.mail` from coreJobs as app_jobs, Mailpit and the database (`pnpm test:db`,
+// R-TEST-01). An invitation only puts a row in the outbox; the worker (one round via runJobsOnce, see
+// test/jobs/mail-worker-harness.ts) makes the link and sends the mail. SMTP outage is a real unreachable SMTP URL. Only
+// where the spec prescribes it is the sending simulated: AC-38 (a rejection with the address in the text, via the
+// `sendInvitation` of its own Better Auth).
 const t = createAccountTestApp();
 const jobsPool = createPool(required('JOBS_DATABASE_URL'), { applicationName: 'mail-outbox-test', max: 6 });
 const withJob = createWithJob(jobsPool);
 const extraAuths: Auth[] = [];
 
-// Better Auth met een eigen mailfunctie voor de uitnodiging: de enige plek waar de verzending uit de test komt.
+// Better Auth with its own mail function for the invitation: the only place where the sending comes from the test.
 function authWith(sendInvitation: (invitation: Invitation) => Promise<void>): Auth {
   const auth = createAuth({
     origin: APP_ORIGIN,
@@ -54,7 +55,7 @@ function authWith(sendInvitation: (invitation: Invitation) => Promise<void>): Au
   return auth;
 }
 
-// SMTP onbereikbaar: poort 1 weigert de verbinding.
+// SMTP unreachable: port 1 refuses the connection.
 const unreachable = createSmtpMailer('smtp://127.0.0.1:1', 'no-reply@template.test');
 const smtpDown = (): Auth => authWith((invitation) => unreachable(invitationMail(invitation)));
 
@@ -70,15 +71,15 @@ afterAll(async () => {
   ]);
 });
 
-// De log van de worker: de runner geeft config.log als deps.log aan core.mail (spec mail-outbox, deel B).
+// The log of the worker: the runner passes config.log as deps.log to core.mail (spec mail-outbox, part B).
 let jobLogged: string[] = [];
 const log: JobLog = (line) => {
   jobLogged.push(JSON.stringify(line));
 };
-// Wat naar de console gaat: de log van Better Auth.
+// What goes to the console: the log of Better Auth.
 let logged: string[] = [];
-// Rijen van eerdere tests blijven staan en kunnen voorgaan in de claim: elke test begint met een lege wachtrij (outbox/AC-16,
-// AC-34, AC-25 en AC-38 draaien één ronde en rekenen erop dat die hun eigen rij raakt).
+// Rows of earlier tests stay and can go first in the claim: every test starts with an empty queue (outbox/AC-16, AC-34,
+// AC-25 and AC-38 run one round and count on it touching their own row).
 beforeEach(async () => {
   await quiesceOutbox();
   logged = [];
@@ -109,7 +110,7 @@ async function invite(admin: Admin, email: string): Promise<{ id: string; respon
   return { id: inviteContract.output.parse(await json(response.clone())).id, response };
 }
 
-// Eén ronde van de worker met een verzending via deze Better Auth (het echte pad: sendCoreMail), en eigen withJob.
+// One round of the worker with a sending via this Better Auth (the real path: sendCoreMail), and its own withJob.
 const round = (auth: Auth) => runMailRound(auth, { withJob, log });
 const deliver = (source: MailSource, userId: string) => deliverQueued(source, userId, { withJob, log });
 
@@ -121,7 +122,7 @@ async function singleRow(userId: string) {
   return row;
 }
 
-// De auditregels van een verzoek voor een doel (alleen app_definer mag ze lezen, zoals in review-transactions).
+// The audit rows of a request for a target (only app_definer may read them, like in review-transactions).
 async function auditActions(requestId: string | null, targetId: string): Promise<string[]> {
   const client = await t.migrator.connect();
   try {
@@ -138,7 +139,7 @@ async function auditActions(requestId: string | null, targetId: string): Promise
   }
 }
 
-// De uitnodigingsstatus zoals de accountlijst hem leest (app.accounts.invitation, deel A), als admin met MFA.
+// The invitation status as the account list reads it (app.accounts.invitation, part A), as admin with MFA.
 async function invitationStatus(admin: Admin, userId: string): Promise<string | null> {
   const result = await t.withUser(actorOf(admin.userId, 'mfa'), (tx) =>
     tx.execute(sql`select invitation from app.accounts where id = ${userId}`),
@@ -233,7 +234,7 @@ describe('SMTP-uitval en herstel (outbox/AC-16, outbox/AC-17)', () => {
       attempts: MAIL_MAX_ATTEMPTS,
     });
     expect(await invitationStatus(admin, id)).toBe('failed');
-    // Geen zesde poging, ook niet na nog een ronde.
+    // No sixth attempt, not even after another round.
     await round(down);
     expect((await singleRow(id)).attempts).toBe(MAIL_MAX_ATTEMPTS);
 
@@ -246,8 +247,8 @@ describe('SMTP-uitval en herstel (outbox/AC-16, outbox/AC-17)', () => {
   }, 30_000);
 });
 
-// Twee keer verzonden: eerst een poging waarvan de markering faalt (de database is even weg), dan de volgende ronde. Beide
-// mails zijn aangekomen; alleen de laatste link werkt.
+// Sent twice: first an attempt whose marking fails (the database is briefly gone), then the next round. Both mails have
+// arrived; only the last link works.
 async function deliverTwice(userId: string, email: string): Promise<void> {
   const markFails: WithJob = (job, work, options) =>
     options?.wait === true ? Promise.reject(new Error('database even weg')) : withJob(job, work, options);
@@ -342,7 +343,7 @@ describe('opnieuw uitnodigen (outbox/AC-21, outbox/AC-22, outbox/AC-34)', () => 
     const response = await t.call(admin.browser, reinviteOf(id), {});
 
     expect([response.status, await json(response)]).toStrictEqual([200, null]);
-    // Vóór elke worker-ronde: de oude link is al dood (de tokens gaan vóór de commit weg).
+    // Before any worker round: the old link is already dead (the tokens are removed before the commit).
     expect((await usePassword(oldToken)).status).toBe(400);
     expect(await outboxRows(t.migrator, id)).toHaveLength(2);
     expect(await auditActions(response.headers.get('x-request-id'), id)).toContain('core.account.reinvite');
@@ -387,7 +388,7 @@ describe('opnieuw uitnodigen (outbox/AC-21, outbox/AC-22, outbox/AC-34)', () => 
     const linkMade = gate();
     const release = gate();
     let calls = 0;
-    // De verzending van R: de link is gemaakt en de mail is weg, maar de worker markeert pas als de test dat toestaat.
+    // The sending of R: the link is made and the mail has gone, but the worker marks only when the test allows it.
     const slowFirst = async (mail: { kind: string; userId: string }) => {
       calls += 1;
       await sendCoreMail(t.auth, mail);
@@ -405,7 +406,7 @@ describe('opnieuw uitnodigen (outbox/AC-21, outbox/AC-22, outbox/AC-34)', () => 
     const reinvite = await t.call(admin.browser, reinviteOf(id), {});
     expect(reinvite.status).toBe(200);
     expect((await usePassword(firstToken)).status).toBe(400);
-    // R is geclaimd en telt niet als wachtend: er komt een nieuwe rij R2.
+    // R is claimed and does not count as waiting: a new row R2 comes.
     expect(await outboxRows(t.migrator, id)).toHaveLength(2);
     expect(await invitationStatus(admin, id)).toBe('queued');
 

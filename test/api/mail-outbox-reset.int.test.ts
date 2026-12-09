@@ -12,18 +12,19 @@ import { outboxRows, rejection, seedAccount, seedRow, setSendAfter } from '../jo
 import { closeMailWorkerHarness, deliverQueued, quiesceOutbox, runMailRound } from '../jobs/mail-worker-harness.ts';
 import { createAccountTestApp, json, mailCountNow, mailsTo, NEW_PASSWORD } from './account-harness.ts';
 
-// De resetlink via de outbox (spec mail-outbox, deel D: outbox/AC-39 t/m AC-43), tegen de echte stack: route, Better Auth,
-// `core.mail` uit coreJobs als app_jobs, Mailpit en de database (`pnpm test:db`, R-TEST-01). De route zet alleen een
-// `core.password_reset`-rij in de outbox; de worker (één ronde, zie test/jobs/mail-worker-harness.ts) maakt de link en verstuurt
-// de mail. SMTP-uitval is een echte onbereikbare SMTP-URL. OV-15 (aanbeveling): een account dat niet actief is, geeft last_error
-// NOT_FOUND. De meldingstekst (outbox/AC-44) staat in src/web/features/accounts/account-reset-link.test.tsx en e2e/.
+// The reset link via the outbox (spec mail-outbox, part D: outbox/AC-39 to AC-43), against the real stack: route,
+// Better Auth, `core.mail` from coreJobs as app_jobs, Mailpit and the database (`pnpm test:db`, R-TEST-01). The route
+// only puts a `core.password_reset` row in the outbox; the worker (one round, see test/jobs/mail-worker-harness.ts)
+// makes the link and sends the mail. SMTP outage is a real unreachable SMTP URL. OV-15 (recommendation): an account
+// that is not active gives last_error NOT_FOUND. The message text (outbox/AC-44) is in
+// src/web/features/accounts/account-reset-link.test.tsx and e2e/.
 const t = createAccountTestApp();
 const jobsPool = createPool(required('JOBS_DATABASE_URL'), { applicationName: 'mail-outbox-reset-test', max: 4 });
 const withJob = createWithJob(jobsPool);
 const extraAuths: Auth[] = [];
 
-// Better Auth met een eigen `sendMail` (de resetmail gaat via Mailing, niet via sendInvitation): SMTP onbereikbaar, poort 1
-// weigert de verbinding.
+// Better Auth with its own `sendMail` (the reset mail goes via Mailing, not via sendInvitation): SMTP unreachable,
+// port 1 refuses the connection.
 function smtpDown(): Auth {
   const unreachable = createSmtpMailer('smtp://127.0.0.1:1', 'no-reply@template.test');
   const auth = createAuth({
@@ -56,7 +57,7 @@ const log: JobLog = (line) => {
   jobLogged.push(JSON.stringify(line));
 };
 let logged: string[] = [];
-// Elke test begint met een lege wachtrij: rijen van eerdere tests kunnen voorgaan in de claim.
+// Every test starts with an empty queue: rows of earlier tests can go first in the claim.
 beforeEach(async () => {
   await quiesceOutbox();
   logged = [];
@@ -91,12 +92,12 @@ const deliver = (auth: Auth, userId: string) => deliverQueued(auth, userId, { wi
 const applyReset = (token: string) =>
   new Browser(t.app).post('/api/auth/reset-password', { token, newPassword: NEW_PASSWORD });
 
-// De resetmails aan een adres (nieuwste eerst).
+// The reset mails to an address (newest first).
 async function resetMails(email: string) {
   return (await mailsTo(email)).filter((mail) => mail.subject === RESET_SUBJECT);
 }
 
-// De resetlink heeft `&soort=reset`; tokenFrom uit de harness zou dat meenemen.
+// The reset link has `&soort=reset`; tokenFrom from the harness would take that along.
 function resetTokenFrom(text: string): string {
   const match = /\/uitnodiging\?token=([^&\s]+)&soort=reset/.exec(text);
   if (match?.[1] === undefined) throw new Error('geen resetlink (soort=reset) in de mail');
@@ -111,7 +112,7 @@ async function singleRow(userId: string) {
   return row;
 }
 
-// De reset-tokenrijen van een gebruiker (value = user id).
+// The reset token rows of a user (value = user id).
 async function tokenCount(userId: string): Promise<number> {
   const { rows } = await t.authDb.query(
     `select 1 from verification where identifier like 'reset-password:%' and value = $1`,
@@ -135,7 +136,7 @@ async function expiresWithin(token: string, seconds: number): Promise<boolean | 
   return rows[0]?.ok;
 }
 
-// De auditregels van een verzoek voor een doel (alleen app_definer mag ze lezen, zoals in mail-outbox.int.test.ts).
+// The audit rows of a request for a target (only app_definer may read them, like in mail-outbox.int.test.ts).
 async function auditActions(requestId: string | null, targetId: string): Promise<string[]> {
   const client = await t.migrator.connect();
   try {
@@ -207,7 +208,7 @@ describe('resetlink via de outbox (outbox/AC-39)', () => {
 
     expect((await requestReset(admin, user.userId)).status).toBe(200);
 
-    // De tokens gaan vóór de commit van de route weg, niet pas bij de volgende mail.
+    // The tokens are removed before the commit of the route, not only at the next mail.
     expect(await tokenCount(user.userId)).toBe(0);
     expect((await applyReset(first)).status).toBe(400);
     await deliver(t.auth, user.userId);
@@ -218,7 +219,7 @@ describe('resetlink via de outbox (outbox/AC-39)', () => {
 });
 
 describe('weigeringen laten niets achter (outbox/AC-40)', () => {
-  // Elke weigering: geen outbox-rij, geen auditregel en een geplant reset-token blijft staan.
+  // Every refusal: no outbox row, no audit row and a planted reset token stays.
   async function expectUntouched(response: Response, targetId: string, planted: boolean): Promise<void> {
     expect(await outboxRows(t.migrator, targetId)).toHaveLength(0);
     expect(await auditActions(response.headers.get('x-request-id'), targetId)).toStrictEqual([]);
@@ -248,7 +249,7 @@ describe('weigeringen laten niets achter (outbox/AC-40)', () => {
     const response = await requestReset(admin, id);
 
     expect([response.status, await json(response)]).toMatchObject([409, { code: 'ACCOUNT_INVITED' }]);
-    // Alleen de uitnodigingsrij van het uitnodigen zelf staat er; geen resetrij en geen auditregel van deze aanvraag.
+    // Only the invitation row of the inviting itself is there; no reset row and no audit row of this request.
     expect(await outboxRows(t.migrator, id)).toHaveLength(inviteRows.length);
     expect((await outboxRows(t.migrator, id)).map((row) => row.kind)).not.toContain(RESET_KIND);
     expect(await auditActions(response.headers.get('x-request-id'), id)).toStrictEqual([]);
@@ -321,12 +322,12 @@ describe('weigeringen laten niets achter (outbox/AC-40)', () => {
 describe('account niet meer actief bij het verzenden (outbox/AC-41)', () => {
   async function expectDefinitiveFailure(userId: string, email: string, mailsBefore: number): Promise<void> {
     const row = await singleRow(userId);
-    // OV-15 (aanbeveling): NOT_FOUND ook voor een bestaand maar niet actief account.
+    // OV-15 (recommendation): NOT_FOUND also for an existing but not active account.
     expect(row).toMatchObject({ last_error: 'NOT_FOUND', sent_at: null, recipient: null, attempts: 1 });
     expect(row.failed_at).not.toBeNull();
     expect(await mailCountNow(email)).toBe(mailsBefore);
     expect(await tokenCount(userId)).toBe(0);
-    // Geen nieuwe poging.
+    // No new attempt.
     await round(t.auth);
     expect((await singleRow(userId)).attempts).toBe(1);
   }
@@ -372,7 +373,7 @@ describe('account niet meer actief bij het verzenden (outbox/AC-41)', () => {
   });
 
   test('outbox/AC-41: een core.password_reset-rij voor een uitgenodigd account verstuurt nooit een uitnodiging', async () => {
-    const userId = await seedAccount(t.migrator, 'reset-outbox-invited'); // zonder credential
+    const userId = await seedAccount(t.migrator, 'reset-outbox-invited'); // without credential
     const email = await emailOf(userId);
     await seedRow(t.migrator, userId, { kind: RESET_KIND });
 
@@ -385,7 +386,7 @@ describe('account niet meer actief bij het verzenden (outbox/AC-41)', () => {
 
 describe('TTL en dubbele aanvraag (outbox/AC-42)', () => {
   test('outbox/AC-42: de tokenrij verloopt uiterlijk RESET_LINK_TTL_SECONDS na het verzenden', async () => {
-    // De TTL staat in limits.ts; de waarde zelf is 1 uur (accounts/AC-16).
+    // The TTL is in limits.ts; the value itself is 1 hour (accounts/AC-16).
     const ttl: unknown = Reflect.get(limits, 'RESET_LINK_TTL_SECONDS');
     expect(ttl).toBe(3600);
     const admin = await mfaAdmin();

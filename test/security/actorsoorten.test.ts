@@ -7,23 +7,23 @@ import { defineRoles, type Roles } from '../../src/core/shared/roles.ts';
 import { roles } from '../../src/shared/roles.ts';
 import type { AppRoute, Uitkomst } from './fixtures.ts';
 
-// suitecontract/AC-13 t/m AC-16 (docs/template/specs/suite-volgt-contract.md, ontwerp 7, leerpunt #719): de actorsoorten van de
-// generieke securitysuite komen uit het rollenregister; de permissie-oracle en `MFA_ROLLEN` blijven met de hand. Alles hier is
-// puur (geen database): een nep-bron met `defineRoles({ planner: { beheer: false }, eigenaar: { beheer: true } })`, een nep-oracle
-// en nep-routes bewijst dat een extra rol de suite niet raakt; in de template blijft het echte register `user` en `admin`
-// (een app mag er rollen aan toevoegen en hoeft deze tests daarvoor niet te wijzigen).
+// suitecontract/AC-13 to AC-16 (docs/template/specs/suite-volgt-contract.md, design 7, lesson #719): the actor kinds of
+// the generic security suite come from the role registry; the permission oracle and `MFA_ROLLEN` stay by hand. Everything
+// here is pure (no database): a fake source with `defineRoles({ planner: { beheer: false }, eigenaar: { beheer: true } })`,
+// a fake oracle and fake routes prove that an extra role does not affect the suite; in the template the real registry
+// stays `user` and `admin` (an app may add roles to it and does not have to change these tests for that).
 //
-// Verwachte interface in test/security/fixtures.ts (door de developer te bouwen; hier dynamisch gelezen, zodat dit bestand
-// compileert voordat ze bestaan en dan op een assertie faalt):
+// Expected interface in test/security/fixtures.ts (to be built by the developer; read dynamically here, so this file
+// compiles before they exist and then fails on an assertion):
 //   type Bron = { register: Roles; oracle: Readonly<Record<string, readonly string[]>>; mfaRollen: readonly string[] }
-//   MFA_ROLLEN: readonly Role[]                           // ['admin'] in de template
+//   MFA_ROLLEN: readonly Role[]                           // ['admin'] in the template
 //   actorSoorten(bron?): { soort: string; rol: string | null; mfa: boolean }[]
 //   verwachteUitkomst(soort: string, permissie: string, bron?): Uitkomst
 //   beheerrollenMet(permissie: string, bron?): string[]
-//   ac4Gevallen(routes, bron?): { soort: string; route: R }[]      (ook een tuple [soort, route] is goed)
+//   ac4Gevallen(routes, bron?): { soort: string; route: R }[]      (a tuple [soort, route] is fine too)
 //   ac5Gevallen(routes, bron?): { soort: string; route: R }[]
 //   appUseVerschil(bron?): string[]    beheerVerschil(bron?): string[]
-// Unittest: fixtures.ts leest APP_ORIGIN bij het laden (via harness.ts), dus eerst stubben en dan dynamisch importeren.
+// Unit test: fixtures.ts reads APP_ORIGIN on load (via harness.ts), so stub first and then import dynamically.
 
 interface Bron {
   readonly register: Roles;
@@ -48,8 +48,9 @@ const appModule = z.object({ routes: z.array(z.custom<AppRoute>((waarde) => type
 beforeAll(async () => {
   vi.stubEnv('APP_ORIGIN', 'http://localhost:5173');
   uitvoer = Object.fromEntries(Object.entries(await import('./fixtures.ts')));
-  // Alleen routes waarvan de permissie in de BEVROREN oracle staat: de vergelijking met 1113a2a5 gaat over wat de template
-  // levert, niet over de routes en permissies van een app. Dat de live oracle volledig is, toetst routes.int.test.ts.
+  // Only routes whose permission is in the FROZEN oracle: the comparison with 1113a2a5 is about what the template
+  // supplies, not about the routes and permissions of an app. That the live oracle is complete is tested by
+  // routes.int.test.ts.
   const oracle = new Map(Object.entries(BEVROREN_BRON.oracle));
   echteRoutes = appModule
     .parse(await import('../../src/api/app.ts'))
@@ -59,7 +60,7 @@ afterAll(() => {
   vi.unstubAllEnvs();
 });
 
-// Een ontbrekende export is een gefaalde assertie, geen importfout.
+// A missing export is a failed assertion, not an import error.
 const isFunctie = (waarde: unknown): boolean => typeof waarde === 'function';
 type SoortenFn = (bron?: Bron) => Soort[];
 type UitkomstFn = (soort: string, permissie: string, bron?: Bron) => Uitkomst;
@@ -82,8 +83,9 @@ const soortenVan = (bron?: Bron): Soort[] => {
   const functie = nodig('actorSoorten', soortenSchema);
   return bron === undefined ? functie() : functie(bron);
 };
-// Een onverwachte fout (zoals de oude verwachteUitkomst die de bron negeert en de nep-permissie niet kent) telt als
-// gefaalde assertie, niet als laadfout: zo bewijst leerpunt-bewijs dat de test op de basis om de goede reden rood is.
+// An unexpected error (like the old verwachteUitkomst that ignores the source and does not know the fake permission)
+// counts as a failed assertion, not as a load error: that way leerpunt-bewijs proves the test is red on the base for
+// the right reason.
 const uitkomst = (soort: string, permissie: string, bron?: Bron): Uitkomst => {
   const functie = nodig('verwachteUitkomst', uitkomstSchema);
   try {
@@ -109,7 +111,7 @@ const gevallen = (naam: 'ac4Gevallen' | 'ac5Gevallen', routes: readonly NepRoute
   return (bron === undefined ? functie(routes) : functie(routes, bron)).map((geval) => paarSchema.parse(geval));
 };
 
-// Een geval is `{ soort, route }` (of een tuple `[soort, route]`); de route is dezelfde als die erin ging.
+// A case is `{ soort, route }` (or a tuple `[soort, route]`); the route is the same as the one that went in.
 const paarSchema = z.union([
   z.object({ soort: z.string(), route: z.unknown() }),
   z.tuple([z.string(), z.unknown()]).transform(([soort, route]) => ({ soort, route })),
@@ -118,8 +120,8 @@ type Paar = z.infer<typeof paarSchema>;
 
 const label = (route: NepRoute): string => `${route.contract.method} ${route.contract.path}`;
 
-// De live bron van deze repo (template of app): het echte register, de oracle en MFA_ROLLEN uit fixtures.ts. Een ontbrekende
-// MFA_ROLLEN is een gefaalde assertie, geen ZodError.
+// The live source of this repo (template or app): the real registry, the oracle and MFA_ROLLEN from fixtures.ts. A missing
+// MFA_ROLLEN is a failed assertion, not a ZodError.
 function echteBron(): Bron {
   const mfaRollen = z.array(z.string()).safeParse(uitvoer.MFA_ROLLEN);
   expect(mfaRollen.success, 'test/security/fixtures.ts exporteert MFA_ROLLEN').toBe(true);
@@ -131,7 +133,8 @@ function echteBron(): Bron {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// De nep-bron van de spec: register met planner (geen beheer) en eigenaar (beheer), MFA voor admin en eigenaar.
+// The fake source of the spec: registry with planner (does not count as admin) and eigenaar (counts as admin), MFA for
+// admin and eigenaar.
 // ---------------------------------------------------------------------------------------------------------------------
 const NEP_REGISTER = defineRoles({ planner: { beheer: false }, eigenaar: { beheer: true } });
 const NEP_ORACLE: Readonly<Record<string, readonly string[]>> = {
@@ -146,9 +149,10 @@ const nepBron = (extra: Partial<Bron> = {}): Bron => ({
   ...extra,
 });
 
-// De BEVROREN template-bron: een kopie van wat de template levert (register `user` zonder en `admin` met beheer, MFA voor
-// admin, de oracle uit test/security/fixtures.ts), los van de live configuratie. Een app die een rol toevoegt en
-// PERMISSIE_ORACLE en MFA_ROLLEN bijwerkt, hoeft dus geen test hier te wijzigen. De live bron toetst AC-16.
+// The FROZEN template source: a copy of what the template supplies (registry `user` without and `admin` with the
+// counts-as-admin flag, MFA for admin, the oracle from test/security/fixtures.ts), apart from the live configuration.
+// An app that adds a role and updates PERMISSIE_ORACLE and MFA_ROLLEN therefore does not have to change a test here.
+// The live source tests AC-16.
 const BEVROREN_BRON: Bron = {
   register: defineRoles({}),
   oracle: {
@@ -159,15 +163,15 @@ const BEVROREN_BRON: Bron = {
     'accounts:invite': ['admin'],
     'accounts:manage': ['admin'],
     'design-system:read': ['admin'],
-    // Nieuwe permissies uit spec bestandsopslag deel B (de bevroren kopie volgt de live template-bron).
+    // New permissions from spec bestandsopslag, part B (the frozen copy follows the live template source).
     'files:read': ['user', 'admin'],
     'files:write': ['user', 'admin'],
   },
   mfaRollen: ['admin'],
 };
 
-// Alleen in de template (de onderhoud-regel in .claude/gates.json; `pnpm app:init` haalt hem weg, dus in een app, ook bij
-// `check:new-resource`, wordt de bewaking overgeslagen): de bevroren kopie blijft gelijk aan de live template-bron.
+// Only in the template (the onderhoud entry in .claude/gates.json; `pnpm app:init` removes it, so in an app, also at
+// `check:new-resource`, the safeguard is skipped): the frozen copy stays equal to the live template source.
 const gatesTekst: unknown = JSON.parse(
   readFileSync(path.join(import.meta.dirname, '../../.claude/gates.json'), 'utf8'),
 );
@@ -321,8 +325,8 @@ describe('suitecontract/AC-14: verwachteUitkomst volgt can() met de bron', () =>
 });
 
 describe('suitecontract/AC-14: verwachteUitkomst met de bevroren template-bron gelijk aan een tabel met de hand', () => {
-  // `user` mag alleen deze permissies (de bestandspermissies uit spec bestandsopslag deel B horen erbij); verder is elke
-  // permissie voor admin (met MFA) en weigert ze `user`.
+  // `user` may have only these permissions (the file permissions from spec bestandsopslag, part B are among them);
+  // otherwise every permission is for admin (with MFA) and refuses `user`.
   const USER_MAG = ['app.use', 'me:read', 'me:update', 'files:read', 'files:write'];
 
   function handTabel(soort: string, permissie: string): Uitkomst {
@@ -359,7 +363,7 @@ describe('suitecontract/AC-14: verwachteUitkomst met de bevroren template-bron g
 });
 
 // ---------------------------------------------------------------------------------------------------------------------
-// AC-15: beheerrollenMet, ac4Gevallen en ac5Gevallen
+// AC-15: beheerrollenMet, ac4Gevallen and ac5Gevallen
 // ---------------------------------------------------------------------------------------------------------------------
 describe('suitecontract/AC-15: beheerrollenMet', () => {
   test('suitecontract/AC-15: plan:read heeft geen beheerrol, app.use heeft admin en eigenaar', () => {
@@ -489,8 +493,8 @@ describe('suitecontract/AC-15: ac4Gevallen en ac5Gevallen met de bevroren templa
     return rollen;
   };
 
-  // Wat routes.int.test.ts op 1113a2a5 draaide: AC-4 voor user (oracle noemt user niet) en zonderRol (elke route);
-  // AC-5 voor adminZonderMfa (oracle noemt admin) en adminMfa op de GET-routes daarvan.
+  // What routes.int.test.ts ran at 1113a2a5: AC-4 for user (oracle does not name user) and zonderRol (every route);
+  // AC-5 for adminZonderMfa (oracle names admin) and adminMfa on its GET routes.
   function oud() {
     const ac4 = echteRoutes.flatMap((route) => [
       ...(oracleRollen(route).includes('user') ? [] : [`user ${routeLabel(route)}`]),
@@ -532,7 +536,7 @@ describe('suitecontract/AC-15: ac4Gevallen en ac5Gevallen met de bevroren templa
 });
 
 // ---------------------------------------------------------------------------------------------------------------------
-// AC-16: appUseVerschil, beheerVerschil en de vorm van routes.int.test.ts
+// AC-16: appUseVerschil, beheerVerschil and the shape of routes.int.test.ts
 // ---------------------------------------------------------------------------------------------------------------------
 describe('suitecontract/AC-16: appUseVerschil', () => {
   test('suitecontract/AC-16: een oracle waarin app.use planner mist geeft [planner]', () => {
@@ -580,7 +584,7 @@ describe('suitecontract/AC-16: beheerVerschil', () => {
   });
 });
 
-// De vormtoets: routes.int.test.ts draait alleen in de runner (pnpm test:db); hier is de bron te lezen zonder database.
+// The shape test: routes.int.test.ts runs only in the runner (pnpm test:db); here the source is readable without a DB.
 describe('suitecontract/AC-16: routes.int.test.ts itereert over de soorten uit het register', () => {
   const pad = path.join(import.meta.dirname, 'routes.int.test.ts');
   const bron = ts.createSourceFile(pad, readFileSync(pad, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);

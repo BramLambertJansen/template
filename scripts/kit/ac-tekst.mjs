@@ -4,7 +4,7 @@
 // the spec is then literally as on the base, the spec may promise something other than test and code (R-WORK-15). When
 // the text still holds (only a test name or setup changed), the comment says so with `AC-tekst klopt`. Pure: no fs and
 // no git; the trees come from scripts/kit/ac-dekking.mjs.
-import { dekkingVanSpec, SPEC_BESTAND, specNamen, TESTBESTAND } from '../../rails/hooks/lib/ac-dekking.mjs';
+import { AC_NR, dekkingVanSpec, SPEC_BESTAND, specNamen, TESTBESTAND } from '../../rails/hooks/lib/ac-dekking.mjs';
 import { escape } from '../../rails/hooks/lib/bilingual.mjs';
 import { namesOf } from '../../rails/hooks/lib/document-words.mjs';
 import { nederlandseWoorden } from './ac-toets.mjs';
@@ -16,7 +16,8 @@ import { isDutch, isEnglish } from './language-detector.mjs';
 // The words come from rails/hooks/lib/bilingual.mjs (spec english-conversion-expand/AC-31).
 export const [VRIJSTELLING, EXEMPTION] = namesOf('acTextHolds', 'AC-tekst klopt');
 const [MARKER, MARKER_EN] = namesOf('testChangeMarker', 'GEWIJZIGD');
-const ID = /(?<![\w/.-])([\w.-]+)\/(AC-\d+)(?![\w-])/g;
+// An AC id with its prefix as a whole word (`AC_NR`, gebouwd-zonder-nummer/AC-30).
+const ID = new RegExp(`(?<![\\w/.-])([\\w.-]+)\\/(${AC_NR})(?![\\w-])`, 'g');
 const ONE_ID = new RegExp(ID.source);
 // The English word is common, so it is a marker only as a whole word followed by parentheses with an AC id (decision D9).
 const ENGLISH_MARKER = new RegExp(`(?<![\\p{L}\\p{N}_])${escape(MARKER_EN)}(?= \\(([^)\\n]*)\\))`, 'u');

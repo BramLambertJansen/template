@@ -241,6 +241,7 @@ async function haalJson(url, fetch) {
 /** The Node releases from `index.json` (the `v` drops). @param {unknown} data @returns {NodeRelease[]} */
 export function leesNode(data) {
   if (!Array.isArray(data)) throw new Fout(`Bron: ${NODE_URL}: antwoord is geen lijst`);
+  if (data.length === 0) throw new Fout(`Bron: ${NODE_URL}: empty list`);
   return data.map((release) => {
     const version = veld(release, 'version');
     const date = veld(release, 'date');
@@ -265,6 +266,7 @@ export function leesNpm(data, url) {
       if (!geldigeDag(dag)) throw new Fout(`Bron: ${url}: time.${versie} ontbreekt`);
       return { versie, dag };
     });
+  if (releases.length === 0) throw new Fout(`Bron: ${url}: no stable version in time`);
   return { releases, latest };
 }
 

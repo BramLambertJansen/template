@@ -22,16 +22,18 @@ import {
 } from './probe-eigenaar.ts';
 import { routeClassificatie, resources, sampleVoor } from './resources.ts';
 
-// Generieke securitysuite, deel 2 (spec security-suite, AC-8 t/m AC-11): eigenaarschap van A tegen B, op de database en via de
-// API, en de fail-closed classificatie. Draait tegen de probe-resource (public.security_probes, opgebouwd uit de generatorsjabloon
-// in een terugdraaiende transactie) en de probe-app; elke owner-tabel en eigenaar-route van het echte register doet vanzelf mee.
-// Echte database en RLS; alleen de sessie van de probe-app komt uit de test-gateway van asUser (zie fixtures.ts). `pnpm test:db`.
+// Generic security suite, part 2 (spec security-suite, AC-8 to AC-11): ownership of A against B, on the database and via
+// the API, and the fail-closed classification. Runs against the probe resource (public.security_probes, built from the
+// generator template in a transaction that is rolled back) and the probe app; every owner table and owner route of the real
+// registry takes part automatically. Real database and RLS; only the session of the probe app comes from the test gateway
+// of asUser (see fixtures.ts). `pnpm test:db`.
 const LANG = 120_000;
 
 let ep: EigenaarProbe;
-// De probe-transactie bouwt public.security_probes met een foreign key naar better_auth."user" en houdt daarvoor een lock op die
-// tabel tot hij terugdraait. Een test die echte accounts maakt (Better Auth, eigen verbinding) draait daarom buiten dit hooks-paar,
-// anders wacht de insert van de gebruiker tot de statement-timeout. Zolang er geen owner-resource was, bereikte geen test dat pad.
+// The probe transaction builds public.security_probes with a foreign key to better_auth."user" and for that holds a lock on
+// that table until it rolls back. A test that creates real accounts (Better Auth, own connection) therefore runs outside
+// this pair of hooks, otherwise the insert of the user waits until the statement timeout. As long as there was no owner
+// resource, no test reached that path.
 function metEigenaarProbe(): void {
   beforeEach(async () => {
     ep = await openEigenaarProbe();
@@ -48,8 +50,8 @@ describe('security/AC-8: eigenaarschap op de database', { timeout: LANG }, () =>
   });
 
   test('security/AC-8: bij elke owner-tabel raakt B met select, update en delete 0 rijen en blijft de rij van A ongewijzigd', async () => {
-    // Het verslag geeft naast de problemen de meldingen (spec suite-volgt-contract, ontwerp 4): een overgeslagen
-    // update-proef bij een tabel zonder UPDATE-recht staat zo in de testuitvoer.
+    // Besides the problems the report gives the notices (spec suite-volgt-contract, design 4): a skipped update trial
+    // on a table without UPDATE privilege thus shows in the test output.
     const verslag = await tabelEigenaarVerslag(ep.spelers, resources);
     for (const melding of verslag.meldingen) console.info(melding);
     expect(verslag.problemen).toStrictEqual([]);
@@ -98,7 +100,7 @@ describe('security/AC-9: eigenaarschap via de API met echte accounts', { timeout
   test('security/AC-9: elke eigenaar-route van het echte register krijgt de A-tegen-B-tests met echte accounts en cookies', async () => {
     const eigenaarRoutes = Object.entries(routeClassificatie).filter(([, klasse]) => klasse.scope === 'eigenaar');
     if (eigenaarRoutes.length === 0) {
-      // De template heeft geen owner-resource: het register bevat alleen eigen-account- en admin-routes.
+      // The template has no owner resource: the registry holds only own-account and admin routes.
       expect(Object.keys(routeClassificatie).sort()).toStrictEqual(routes.map(routeLabel).sort());
       return;
     }
@@ -116,7 +118,7 @@ describe('security/AC-9: eigenaarschap via de API met echte accounts', { timeout
           resources: { [naam]: regel },
           routes,
           gebruikers: { A: (await t.A(rol)).userId, B: (await t.B(rol)).userId },
-          // De signed URL van een resource met `afronden` (bestanden) is een URL op de app zelf.
+          // The signed URL of a resource with `afronden` (files) is a URL on the app itself.
           fetch: (request: Request) => Promise.resolve(t.app.fetch(request)),
         };
         expect(await eigenaarApiProblemen(opzet)).toStrictEqual([]);

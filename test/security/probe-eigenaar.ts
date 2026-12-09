@@ -38,9 +38,9 @@ import {
   resources,
 } from './resources.ts';
 
-// De eigenaar-routes van de probe-resource (public.security_probes, fixtures.ts) in de vorm die een app voor een resource
-// zou schrijven: create, lijst met cursor en q, lezen, wijzigen en verwijderen, allemaal onder RLS. Testfixtures, geen app-code.
-// De sessie komt uit de test-gateway van asUser (de tabel bestaat alleen binnen de testtransactie, zie fixtures.ts).
+// The owner routes of the probe resource (public.security_probes, fixtures.ts) in the shape an app would write for a
+// resource: create, list with cursor and q, read, update and delete, all under RLS. Test fixtures, not app code.
+// The session comes from the test gateway of asUser (the table exists only inside the test transaction, see fixtures.ts).
 
 const rijSchema = z.object({ id: z.string(), label: z.string() }).strict();
 const labelVeld = { label: z.string().min(1).max(MAX_SEARCH_LENGTH) };
@@ -74,7 +74,8 @@ const create = defineRoute(
   maak,
 );
 
-// Bewust gebroken: dezelfde route zonder .strict() (defineContract weigert dat, defineRoute zelf niet). Alleen voor de zelftest (AC-13).
+// Deliberately broken: the same route without .strict() (defineContract refuses that, defineRoute itself does not). Only
+// for the self-test (AC-13).
 const createLos = defineRoute(
   { method: 'POST', path: '/probes', input: z.object(labelVeld), output: rijSchema, permission: 'app.use' },
   maak,
@@ -112,7 +113,8 @@ const lijst = defineRoute(lijstContract, async ({ tx, input }) => {
   return { items, nextCursor };
 });
 
-// Bewust gebroken: de lijst geeft elke pagina dezelfde cursor, zodat de paginering nooit eindigt (alleen voor de zelftest, AC-13).
+// Deliberately broken: the list gives every page the same cursor, so the pagination never ends (only for the self-test,
+// AC-13).
 const lijstOneindig = defineRoute(lijstContract, () => ({
   items: [],
   nextCursor: encodeCursor({ id: '00000000-0000-4000-8000-000000000000' }),
@@ -129,7 +131,7 @@ const lees = defineRoute(
   ({ tx, input }) => leesRij(tx, input.id),
 );
 
-// RLS filtert de rijen van een ander weg: 0 rijen is "bestaat niet", dezelfde NOT_FOUND als bij een onbekend id.
+// RLS filters out the rows of someone else: 0 rows is "does not exist", the same NOT_FOUND as for an unknown id.
 const wijzig = defineRoute(
   defineContract({
     method: 'PATCH',
@@ -168,9 +170,10 @@ export const EIGENAAR_ROUTES_ONEINDIG = [create, lijstOneindig, lees, wijzig, ve
 export const EIGENAAR_ROUTES_LOS = [createLos, lijst, lees, wijzig, verwijder] as const;
 
 // ---------------------------------------------------------------------------------------------------------------------
-// De probe in generatorvorm (spec suite-volgt-contract, ontwerp 6): wat `pnpm new:resource` maakt, minus bewerken. De lijst
-// heeft het contract uit defineListSearch met pageSize en een handler zoals scripts/kit/templates/route.ts.tmpl voorschrijft
-// (decodeListCursor, containsPattern, input.limit); geen PATCH en geen GET /:id. Zo gaat generatorvorm door dezelfde controles.
+// The probe in generator shape (spec suite-volgt-contract, design 6): what `pnpm new:resource` makes, minus editing. The
+// list has the contract from defineListSearch with pageSize and a handler as scripts/kit/templates/route.ts.tmpl prescribes
+// (decodeListCursor, containsPattern, input.limit); no PATCH and no GET /:id. That way generator shape goes through the
+// same checks.
 // ---------------------------------------------------------------------------------------------------------------------
 const GEN_PAD = '/probes-gen';
 
@@ -183,7 +186,7 @@ const genSearch = defineListSearch({
 
 const genRij = z.object({ id: z.string(), label: z.string(), aangemaakt: z.string() }).strict();
 const genId = z.object({ id: z.string() }).strict();
-// ISO 8601 met microseconden: dezelfde waarde gaat ongewijzigd terug in de cursor (zoals src/api/routes/accounts.ts).
+// ISO 8601 with microseconds: the same value goes back unchanged into the cursor (like src/api/routes/accounts.ts).
 const GEN_SELECTEER = sql`select p.id::text as id, p.label, to_json(p.created_at) #>> '{}' as aangemaakt
   from public.security_probes_gen p`;
 
@@ -261,7 +264,7 @@ const unusedServices: AppServices = {
   invitations: { invite: notUsed, reinvite: notUsed, revoke: notUsed, sendResetLink: notUsed },
   profile: { rename: notUsed, confirmEmail: notUsed },
   sessions: { list: notUsed, revoke: notUsed, revokeOthers: notUsed, revokeAll: notUsed },
-  // Spec bestandsopslag: ctx.services.files; als spread van een literal, zodat dit compileert voor en na AppServices.files.
+  // Spec bestandsopslag: ctx.services.files; as a spread of a literal, so this compiles before and after AppServices.files.
   ...{ files: createFileService(undefined) },
 };
 
@@ -285,11 +288,11 @@ type Routes = NonNullable<AppConfig<AppServices>['routes']>;
 export interface EigenaarProbe {
   readonly probe: Probe;
   readonly spelers: Spelers;
-  // De opzet voor AC-9/AC-10 via de API: A en B bellen dezelfde app (elk met de eigen vaste sessie).
+  // The setup for AC-9/AC-10 via the API: A and B call the same app (each with their own fixed session).
   readonly opzet: (routes?: Routes) => EigenaarOpzet;
-  // De ruwe app van één gebruiker, voor een probe-specifiek verzoek.
+  // The raw app of one user, for a probe-specific request.
   readonly appVoor: (wie: Wie, routes?: Routes) => App;
-  // Voert DDL uit als eigenaar van het schema (app_migrator, zoals een migratie); alles draait terug.
+  // Runs DDL as owner of the schema (app_migrator, like a migration); everything is rolled back.
   readonly alsEigenaar: (statements: readonly string[]) => Promise<void>;
   readonly sluit: () => Promise<void>;
 }
@@ -312,7 +315,8 @@ function appVan(bron: Bron, wie: Wie, routes: Routes): App {
   });
 }
 
-// A en B bellen dezelfde routes, elk met de eigen vaste sessie; `routes` gaat mee, zodat de suite het lijstcontract kan lezen.
+// A and B call the same routes, each with their own fixed session; `routes` goes along, so the suite can read the list
+// contract.
 function opzetVan(bron: Bron, routes: Routes, declaratie: Declaratie): EigenaarOpzet & { readonly routes: Routes } {
   const apps = { A: appVan(bron, 'A', routes), B: appVan(bron, 'B', routes) };
   const zend: Zender = async (wie, aanroep) => leesAntwoord(await apps[wie].fetch(verzoek(aanroep)));
@@ -320,7 +324,7 @@ function opzetVan(bron: Bron, routes: Routes, declaratie: Declaratie): EigenaarO
   return { zend, ...declaratie, routes, gebruikers: { A: A.actor.userId, B: B.actor.userId } };
 }
 
-// Opent de probe-resource (fixtures.openProbe) met twee gewone gebruikers A en B.
+// Opens the probe resource (fixtures.openProbe) with two plain users A and B.
 export async function openEigenaarProbe(): Promise<EigenaarProbe> {
   const probe = await openProbe();
   const gebruikers = { A: await probe.db.asUser('user'), B: await probe.db.asUser('user') };
@@ -344,8 +348,9 @@ export interface GeneratorProbe {
 
 const GEN_TABEL = 'security_probes_gen';
 
-// Opent in een eigen terugdraaiende transactie de probe in generatorvorm: de sjabloontabel met het veld label en alleen
-// `grant insert (label)` (de sjabloon geeft select en delete; er is geen update-grant), met twee gewone gebruikers A en B.
+// Opens, in its own transaction that is rolled back, the probe in generator shape: the template table with the field
+// label and only `grant insert (label)` (the template gives select and delete; there is no update grant), with two plain
+// users A and B.
 export async function openGeneratorProbe(): Promise<GeneratorProbe> {
   const { db, sluit } = await openProbeDb([
     ...sjabloonStatements(GEN_TABEL),
@@ -364,13 +369,14 @@ export async function openGeneratorProbe(): Promise<GeneratorProbe> {
 async function alsEigenaar(db: TestDb, statements: readonly string[]): Promise<void> {
   const beheerder = await db.asUser('admin');
   await db.withUser(beheerder.actor, async (tx) => {
-    // Terug naar de sessiegebruiker (app_migrator): DDL kan niet als app_authenticated. Alles draait terug (zie fixtures.openProbe).
+    // Back to the session user (app_migrator): DDL cannot run as app_authenticated. Everything is rolled back (see
+    // fixtures.openProbe).
     await tx.execute(sql.raw('reset role'));
     for (const statement of statements) await tx.execute(sql.raw(statement));
   });
 }
 
-// AC-11 voor de probe-app: elke route van de probe-app is geclassificeerd en wijst naar een gedeclareerde resource.
+// AC-11 for the probe app: every route of the probe app is classified and points to a declared resource.
 export function probeClassificatieProblemen(owner: readonly string[]): string[] {
   return classificatieProblemen({
     routes: labelsVan(EIGENAAR_ROUTES),

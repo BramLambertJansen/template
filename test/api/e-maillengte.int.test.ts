@@ -3,8 +3,8 @@ import { MAX_EMAIL_LENGTH } from '../../src/core/shared/limits.ts';
 import { Browser } from '../auth/harness.ts';
 import { countMails, createAccountTestApp, json, mailCountNow, waitForMail } from './account-harness.ts';
 
-// Spec e-maillengte: /change-email weigert een nieuw adres boven MAX_EMAIL_LENGTH, na de sessie-eisen en vóór het
-// bezet-adres-antwoord. Echte database, Better Auth en Mailpit (`pnpm test:db`).
+// Spec e-maillengte: /change-email refuses a new address above MAX_EMAIL_LENGTH, after the session requirements and
+// before the address-taken response. Real database, Better Auth and Mailpit (`pnpm test:db`).
 const t = createAccountTestApp();
 afterAll(async () => {
   await t.close();
@@ -13,7 +13,7 @@ afterAll(async () => {
 const SUBJECT_OLD = 'Bevestig de wijziging van je e-mailadres';
 const SUBJECT_TAKEN = 'Je e-mailadres is niet gewijzigd';
 
-// Geldig volgens RFC 5321 op elk onderdeel (lokaal deel 64, labels ≤ 63), zodat alleen de totale lengte de grens raakt.
+// Valid per RFC 5321 on every component (local part 64, labels ≤ 63), so only the total length hits the limit.
 let counter = 0;
 function emailOfLength(length: number): string {
   counter += 1;
@@ -59,7 +59,7 @@ describe('POST /api/auth/change-email: maximale lengte van het nieuwe adres', ()
   test('e-maillengte/AC-3: een te lang adres dat al bezet is: 400 VALIDATION en geen neutrale mail', async () => {
     const { browser, email } = await t.account('user');
     const taken = emailOfLength(MAX_EMAIL_LENGTH + 1);
-    // Rechtstreeks aanmaken, zonder uitnodigingsmail: die zou naar een adres boven de SMTP-padgrens gaan.
+    // Create directly, without an invitation mail: that would go to an address above the SMTP path limit.
     await (
       await t.auth.$context
     ).internalAdapter.createUser({ name: 'Ander', email: taken, emailVerified: false }, { method: 'admin' });

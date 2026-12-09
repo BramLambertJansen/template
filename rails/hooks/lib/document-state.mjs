@@ -1,5 +1,6 @@
 // A status is derived. Only the content outside that one line gets a digest (ADR 0046).
 import { createHash } from 'node:crypto';
+import { AC_NR } from './ac-id.mjs';
 import { alternation, canonical } from './bilingual.mjs';
 import { bothNames, eitherName } from './document-words.mjs';
 
@@ -34,12 +35,13 @@ export function archiefBron(file) {
 export const MARKERING = ' (nog niet gebouwd)';
 // The marker is read in Dutch and English (spec english-conversion-expand/AC-33); tools write the Dutch MARKERING.
 const AC_REGEL = new RegExp(
-  `^- \\*\\*([a-z0-9][\\w.-]*\\/AC-\\d+)\\*\\*( ${eitherName('pathMarker', MARKERING.trim())})?`,
+  `^- \\*\\*([a-z0-9][\\w.-]*\\/${AC_NR})\\*\\*( ${eitherName('pathMarker', MARKERING.trim())})?`,
   'gm',
 );
 
 /**
- * The AC ids a spec defines (`- **<ns>/AC-n**`), with or without a marker (ADR 0080).
+ * The AC ids a spec defines (`- **<ns>/AC-n**`, also `AC-nb`: gebouwd-zonder-nummer/AC-30), with or without a
+ * marker (ADR 0080).
  * @param {string} text @returns {{ alle: Set<string>, gemarkeerd: Set<string> }}
  */
 export function acIds(text) {

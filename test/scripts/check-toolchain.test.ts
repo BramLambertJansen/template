@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { draai } from '../../scripts/kit/check-toolchain.mjs';
+import { binnen, draai, leesBereik } from '../../scripts/kit/check-toolchain.mjs';
 
 // Spec toolchain-bewaking: the assessment is pure over the pins, fixed registry fixtures and `nu`; the source and the
 // issue layer get a fake fetch that records the calls. No network.
@@ -623,5 +623,114 @@ describe('toolchain-bewaking: issue', () => {
     expect(uit.log.map((a) => a.url).toSorted()).toStrictEqual(
       [NODE_URL, `${NPM}pnpm`, `${NPM}typescript`, `${NPM}typescript-eslint`].toSorted(),
     );
+  });
+});
+
+// --- AC-8: empty sources (issue #1305) ---------------------------------------------------------------------------------------------
+
+const EMPTY_SOURCES: [string, Opzet, string][] = [
+  ['Node: empty list', { bron: { node: [] } }, `Bron: ${NODE_URL}: empty list`],
+  [
+    'pnpm: time without a stable version',
+    { bron: { pnpm: npm({ '12.22.0-rc.0': OUD }, '12.21.0') } },
+    `Bron: ${NPM}pnpm: no stable version in time`,
+  ],
+  [
+    'typescript: time without a stable version',
+    { bron: { typescript: npm({ '7.0.0-beta': OUD }, '6.0.3') } },
+    `Bron: ${NPM}typescript: no stable version in time`,
+  ],
+  [
+    'typescript-eslint: time without a stable version',
+    {
+      bron: {
+        'typescript-eslint': {
+          ...npm({ '9.0.0-alpha.1': OUD }, '8.71.0'),
+          versions: { '8.71.0': { peerDependencies: { typescript: PEER } } },
+        },
+      },
+    },
+    `Bron: ${NPM}typescript-eslint: no stable version in time`,
+  ],
+  [
+    'pnpm: time with only created and modified',
+    { bron: { pnpm: npm({}, '12.21.0') } },
+    `Bron: ${NPM}pnpm: no stable version in time`,
+  ],
+];
+
+describe('toolchain-bewaking: empty sources', () => {
+  test.each(EMPTY_SOURCES)('toolchain-bewaking/AC-8: %s exits 2 with the error line', async (_name, setup, line) => {
+    const out = await check(setup);
+    expect(out.code).toBe(2);
+    expect(out.regels).toStrictEqual([line]);
+  });
+
+  test.each(EMPTY_SOURCES)(
+    'toolchain-bewaking/AC-8: %s with --issue writes nothing, with --json gives {fout}',
+    async (_name, setup, line) => {
+      const issue = await check({
+        ...setup,
+        args: ['--issue'],
+        env: ENV,
+        github: { [LIJST]: { status: 200, body: '[]' } },
+      });
+      expect(issue.code).toBe(2);
+      expect(issue.regels).toStrictEqual([line]);
+      expect(issue.log.filter((a) => a.url.startsWith('https://api.github.com/'))).toStrictEqual([]);
+      const json = await check({ ...setup, args: ['--json'] });
+      expect(json.code).toBe(2);
+      expect(JSON.parse(json.tekst)).toStrictEqual({ fout: line });
+      const jsonIssue = await check({ ...setup, args: ['--json', '--issue'], env: ENV });
+      expect(jsonIssue.code).toBe(2);
+      expect(JSON.parse(jsonIssue.tekst)).toStrictEqual({ fout: line });
+      expect(jsonIssue.log.filter((a) => a.url.startsWith('https://api.github.com/'))).toStrictEqual([]);
+    },
+  );
+});
+
+// --- coverage gaps: exact boundaries and the range subset ---------------------------------------------------------------------------
+
+describe('toolchain-bewaking: boundaries', () => {
+  const PIN = { node: '26.13.0' };
+  const RELEASES = node(['26.13.1', '2026-11-04'], ['26.13.0', '2026-09-01']);
+
+  test('toolchain-bewaking/AC-1: exactly 14 days behind gives no message, 15 days does', async () => {
+    const fourteen = await check({ pins: PIN, bron: { node: RELEASES }, nu: Date.parse('2026-11-25T12:00:00Z') });
+    expect(fourteen.code).toBe(0);
+    expect(fourteen.tekst).not.toContain('achterstand:');
+    const fifteen = await check({ pins: PIN, bron: { node: RELEASES }, nu: Date.parse('2026-11-26T12:00:00Z') });
+    expect(fifteen.code).toBe(1);
+    expect(fifteen.regels[0]).toBe('achterstand: Node 26.13.0, toegestaan 26.13.1, achter sinds 2026-11-11 (15 dagen)');
+  });
+
+  test('toolchain-bewaking/AC-1: a release exactly 7 days old counts as a successor, 6 days old does not', async () => {
+    const sources = { node: node(['26.13.2', '2026-11-18'], ['26.13.1', '2026-10-01'], ['26.13.0', '2026-09-01']) };
+    const seven = await check({ pins: PIN, bron: sources, nu: Date.parse('2026-11-25T00:00:00Z'), args: ['--json'] });
+    expect(JSON.parse(seven.tekst)).toMatchObject({
+      achterstand: [{ toegestaan: '26.13.2', sinds: '2026-10-08', dagen: 48 }],
+    });
+    const six = await check({ pins: PIN, bron: sources, nu: Date.parse('2026-11-24T23:59:00Z'), args: ['--json'] });
+    expect(JSON.parse(six.tekst)).toMatchObject({ achterstand: [{ toegestaan: '26.13.1', dagen: 47 }] });
+  });
+
+  test.each([
+    ['^1.2.3', '1.9.0', true],
+    ['^1.2.3', '2.0.0', false],
+    ['^1.2.3', '1.2.2', false],
+    ['^0.2.3', '0.2.9', true],
+    ['^0.2.3', '0.3.0', false],
+    ['^0.0.3', '0.0.3', true],
+    ['^0.0.3', '0.0.4', false],
+    ['~1.2.3', '1.2.9', true],
+    ['~1.2.3', '1.3.0', false],
+    ['=1.2.3', '1.2.3', true],
+    ['=1.2.3', '1.2.4', false],
+    ['>=4.8.4 <6.1.0', '6.0.9', true],
+    ['>=4.8.4 <6.1.0', '6.1.0', false],
+    ['^5.0.0 || ^6.0.0', '6.2.0', true],
+    ['^5.0.0 || ^6.0.0', '7.0.0', false],
+  ])('toolchain-bewaking/AC-3: range %s and version %s gives %s', (range, version, expected) => {
+    expect(binnen(version, leesBereik(range))).toBe(expected);
   });
 });

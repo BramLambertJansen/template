@@ -19,7 +19,7 @@ file, and after it `old-rids` refuses an old id in every line a translation adds
 
 Owner decisions (2026-12-06):
 
-- D1 changelog: before deel A, `changelog-behoud` (`scripts/kit/check-docs.mjs:391-425`) compared every released
+- D1 changelog: before deel A, `changelog-behoud` (`scripts/kit/check-docs.mjs:401-426`) compared every released
   section of `docs/template-changelog.md` byte for byte with the merge-base, so no translation of a released section
   could pass. Deel A (#1207) changed the check (`changelogBehoud` calls `notATranslation`): a released section may change only when its version heading stays byte-equal, its B1
   multiset and B2 structure equal the base, and every text unit it changes is a translation out of Dutch (the unit
@@ -209,7 +209,7 @@ Route and classification (the main session names it in each PR, the reviewer che
   ADR: both are risk work, the tester writes the red tests first. The translation parts rewrite accepted decisions and
   the guides agents follow: a whole-file translation is no limited fix; they run as risk work with a tester as in
   phase 3. None is critical work: no phase 4 path is `besluit-pr` (`.claude/gates.json`).
-- Deel A: the tester writes the red tests first against the current `changelogBehoud`; the main session changes
+- Deel A: the tester writes the red tests first against `changelogBehoud` as it stood before deel A (#1207); the main session changes
   `scripts/kit/check-docs.mjs`.
 
 Path facts (`node scripts/kit/feiten.mjs pad <pad>` at this spec):
@@ -254,9 +254,9 @@ n/a — no external service.
 
 ## Copy the shape of
 
-- `scripts/kit/check-docs.mjs` — `changelogBehoud` (:391-425), the check deel A changes; its key and message shape stay.
+- `scripts/kit/check-docs.mjs` — `changelogBehoud` (:401-426), the check deel A changes; its key and message shape stay.
 - `scripts/kit/invariance-markdown.mjs` — `bucketCompare` (:72) and `structureCompare` (:131), re-exported by
-  `scripts/kit/invariance-checks.mjs:14`, the B1 and B2 comparisons deel A reuses per released section.
+  `scripts/kit/invariance-checks.mjs:16`, the B1 and B2 comparisons deel A reuses per released section.
 - `test/rails/changelog-behoud.test.ts` — temporary repositories with a merge-base, the cases deel A extends.
 - `test/docs/rulebook-english.test.ts` — the verbatim guard every translation part feeds (D16) and the shape of a part
   test (heading assertions with a red case on the Dutch base).

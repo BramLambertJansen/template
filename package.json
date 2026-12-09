@@ -28,7 +28,7 @@
     "start": "node src/api/server.ts",
     "lint": "node --max-old-space-size=4096 node_modules/eslint/bin/eslint.js . --max-warnings 0",
     "lint:prune": "node --max-old-space-size=4096 node_modules/eslint/bin/eslint.js . --prune-suppressions",
-    "format": "git ls-files -z --cached --others --exclude-standard | xargs -0 prettier --ignore-unknown --write",
+    "format": "node scripts/kit/format-check.mjs --write",
     "format:check": "node scripts/kit/format-check.mjs",
     "typecheck": "tsc -b",
     "ratchet": "node scripts/kit/ratchet.mjs",
