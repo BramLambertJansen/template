@@ -93,7 +93,8 @@ function tokenViolations(root, rows) {
 
 /**
  * The added lines of a `--unified=0` diff. A `+++ ` line is a file header only outside a hunk: inside one it is an added
- * line that starts with `++`. Each hunk header says how many lines it adds.
+ * line that starts with `++`. Each hunk header says how many lines it adds. Expects the `b/` destination prefix that
+ * `addedLinesSince` forces with `--dst-prefix=b/`.
  * @param {string} diff
  * @returns {Added[]}
  */
