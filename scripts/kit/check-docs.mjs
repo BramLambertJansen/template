@@ -1194,7 +1194,7 @@ function appViolations(gatesTekst, appTekst) {
   }
   const vorm = isObject(app) ? Object.keys(app).filter((sleutel) => sleutel !== '$comment' && sleutel !== 'paden') : [];
   const paden = veld(app, 'paden');
-  const kop = [...inTemplate, ...vorm.map((sleutel) => fout(`unexpected key ${sleutel}`))];
+  const kop = [...inTemplate, ...vorm.map((sleutel) => fout(`unexpected key name ${sleutel}`))];
   if (!isObject(paden)) return [...kop, fout('paden is no object')];
   const template = Object.keys(templatePaden(gates));
   const sleutels = padenSleutels(appTekst);

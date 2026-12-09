@@ -246,9 +246,9 @@ export function leesNode(data) {
     const version = veld(release, 'version');
     const date = veld(release, 'date');
     const lts = veld(release, 'lts');
-    if (typeof version !== 'string' || !version.startsWith('v')) throw new Fout(`Source: ${NODE_URL}: no version`);
-    if (typeof date !== 'string' || !geldigeDag(date)) throw new Fout(`Source: ${NODE_URL}: no date`);
-    if (lts !== false && typeof lts !== 'string') throw new Fout(`Source: ${NODE_URL}: no lts`);
+    if (typeof version !== 'string' || !version.startsWith('v')) throw new Fout(`Source: ${NODE_URL}: missing version`);
+    if (typeof date !== 'string' || !geldigeDag(date)) throw new Fout(`Source: ${NODE_URL}: missing date`);
+    if (lts !== false && typeof lts !== 'string') throw new Fout(`Source: ${NODE_URL}: missing lts`);
     return { versie: version.slice(1), dag: date, lts };
   });
 }
@@ -257,13 +257,13 @@ export function leesNode(data) {
 export function leesNpm(data, url) {
   const time = veld(data, 'time');
   const latest = veld(veld(data, 'dist-tags'), 'latest');
-  if (typeof time !== 'object' || time === null || Array.isArray(time)) throw new Fout(`Source: ${url}: no time`);
-  if (typeof latest !== 'string' || latest === '') throw new Fout(`Source: ${url}: no dist-tags.latest`);
+  if (typeof time !== 'object' || time === null || Array.isArray(time)) throw new Fout(`Source: ${url}: missing time`);
+  if (typeof latest !== 'string' || latest === '') throw new Fout(`Source: ${url}: missing dist-tags.latest`);
   const releases = Object.entries(time)
     .filter(([versie]) => stabiel(versie) !== null)
     .map(([versie, tijd]) => {
       const dag = typeof tijd === 'string' ? tijd.slice(0, 10) : '';
-      if (!geldigeDag(dag)) throw new Fout(`Source: ${url}: no time.${versie}`);
+      if (!geldigeDag(dag)) throw new Fout(`Source: ${url}: missing time.${versie}`);
       return { versie, dag };
     });
   if (releases.length === 0) throw new Fout(`Source: ${url}: no stable version in time`);
@@ -274,7 +274,7 @@ export function leesNpm(data, url) {
 function peer(data, url, versie) {
   const bereik = veld(veld(veld(veld(data, 'versions'), versie), 'peerDependencies'), 'typescript');
   if (typeof bereik !== 'string' || bereik === '')
-    throw new Fout(`Source: ${url}: no versions.${versie}.peerDependencies.typescript`);
+    throw new Fout(`Source: ${url}: missing versions.${versie}.peerDependencies.typescript`);
   return bereik;
 }
 

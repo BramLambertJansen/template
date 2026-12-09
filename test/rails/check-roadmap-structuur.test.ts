@@ -122,7 +122,7 @@ describe('roadmapMeldingen: structuur, meldteksten', () => {
   test('geparkeerd item noemt regel en "terug als:"', async () => {
     const [melding] = await meldingenVoor('geparkeerd-zonder-terug-als');
     expect(melding?.message).toContain('docs/roadmap.md:14');
-    expect(melding?.message).toContain('back when:');
+    expect(melding?.message).toContain('terug als:');
   });
 
   test('statusproza noemt regel en "Stand"', async () => {
@@ -134,7 +134,7 @@ describe('roadmapMeldingen: structuur, meldteksten', () => {
   test('nieuw item zonder aanleiding noemt regel en "aanleiding:"', async () => {
     const [melding] = await meldingenVoor('nieuw-item-zonder-aanleiding');
     expect(melding?.message).toContain('docs/roadmap.md:10');
-    expect(melding?.message).toContain('trigger:');
+    expect(melding?.message).toContain('aanleiding:');
   });
 
   test('ontbrekende kop noemt de kop', async () => {

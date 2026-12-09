@@ -110,8 +110,10 @@ describe('app-padtabel/AC-4 de vorm van het bestand', () => {
     async (sleutel) => {
       const uitslag = await lijst({ app: { ...GELDIG, [sleutel]: 'x' } });
 
-      expect(berichten(uitslag)).toContain(`${MELDING}unexpected key ${sleutel}`);
-      expect(uitslag.find((v) => v.message === `${MELDING}unexpected key ${sleutel}`)?.key).toMatch(/^docs:gates-app:/);
+      expect(berichten(uitslag)).toContain(`${MELDING}unexpected key name ${sleutel}`);
+      expect(uitslag.find((v) => v.message === `${MELDING}unexpected key name ${sleutel}`)?.key).toMatch(
+        /^docs:gates-app:/,
+      );
     },
   );
 

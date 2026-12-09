@@ -262,7 +262,7 @@ function sectieMeldingen({ items, secties }) {
     });
   for (const item of items)
     if (secties[item.regel - 1] === 'Geparkeerd' && !/\S/.test(fieldValue('terug als:', item.delen) ?? ''))
-      meldingen.push(regelMelding(item.regel, 'geparkeerd', 'parked item without `back when:` with a condition'));
+      meldingen.push(regelMelding(item.regel, 'geparkeerd', 'parked item without `terug als:` with a condition'));
   return meldingen;
 }
 
@@ -288,7 +288,7 @@ function aanleidingMeldingen({ items, regels, secties }, basisTekst, bestanden) 
       regelMelding(
         item.regel,
         'aanleiding',
-        'new open item without `trigger:` with a #number, an existing path or metrics',
+        'new open item without `aanleiding:` with a #number, an existing path or metrics',
       ),
     );
 }
