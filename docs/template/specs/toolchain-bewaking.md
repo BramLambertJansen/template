@@ -57,7 +57,8 @@ No resource from `docs/gouden-pad.md`. Rail work follows existing shapes:
 
 ## Reuse and UX
 
-No screen. Output in Dutch, one line per message. Below, `<tool>` is always `Node`, `pnpm` or
+No screen. Output in Dutch until the English conversion translates it; new lines are English (R-CODE-10). One line per
+message. Below, `<tool>` is always `Node`, `pnpm` or
 `TypeScript`.
 
 **Messages**
