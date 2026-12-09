@@ -54,14 +54,18 @@ stays green under every new rule; that is itself a criterion (AC-13).
    relies on the migration transaction.
 5. **No RLS off.** `disable row level security` always fails. `no force row level security` fails, except on
    `app.retention` in exactly the shape of the exception in R-DB-17: `alter table app.retention no force row level security;`,
-   then only `insert into app.retention [(…)] values (…)` statements, then `alter table app.retention force row level security;`, in
-   the same migration and in that order. An insert with `on conflict` (also `do nothing`) or with `select` (also
-   `insert … select` and a subquery in `values`) is not such an insert: an upsert could change an existing retention period
-   inside the window (issue #1304). A `\` anywhere in such an insert, a `$` or `;` outside a string, or a
-   quoted name other than a plain `"name"` also fails (fail-closed): the scanner does not read escape strings (`E'\''`), `$` inside a name
-   (`t$a$`) or a quote inside a quoted name as Postgres does, and could then hide an `on conflict` or a whole
-   statement. Upper case, extra whitespace, comments and quotes around names do not change
-   the verdict.
+   then only `insert into app.retention [(<kolom>, …)] values (<waarde>, …)[, (…)]` statements whose values are only
+   literals (`'…'`, `null`, `interval '…'`), then `alter table app.retention force row level security;`, in the same
+   migration, in that order and without a comment between the first and the last of them (issue #1304, owner decision
+   option 2). So no `on conflict`, `select`, `returning`, function call, cast or escape string (`E'…'`): an upsert or a
+   function could change an existing retention period inside the window. A backslash in such an insert also fails
+   (fail-closed, also inside a string). Outside the window, `no force` and `disable row level security` count as tokens
+   and as text in a string or body. The check reads the window from the original
+   text with its own lexer that follows the Postgres lexer for comments (nested `/* */`), strings (`''`, `E'…'` with
+   backslash escapes), quoted names, names with `$` (`t$a$`) and dollar quotes; it does not lean on the statement scanner
+   of check-secdef, which differs from Postgres there. A migration that sets `standard_conforming_strings` or
+   `backslash_quote`, or that the lexer cannot read to the end, fails if it contains `force`. Upper case, extra
+   whitespace and quotes around `"app"` and `"retention"` do not change the verdict.
 
 ### C — Static, `pnpm check:secdef` (in `gate:fast`)
 
@@ -128,10 +132,12 @@ n/a — no external service.
   `test/rails/check-migrations-vorm.test.ts`
 - **migratiepoorten/AC-5** — `alter table public.x disable row level security` fails; `alter table public.x no force row level
   security` fails, also when followed by `force`; `no force` on `app.retention` followed by anything other than inserts into
-  `app.retention` of the `values` form, or without a closing `force`, fails, also when the insert has `on conflict … do
-  update`, `on conflict do nothing`, a `\` (`E'\''`), a `$` (`t$a$`) or `;` outside a string, or a quoted name other than `"name"`, or is
-  `insert … select`; the exact R-DB-17 shape (also in upper case and with comments) is
-  green. Test: `test/rails/check-migrations-vorm.test.ts`
+  `app.retention` of the `values` form with only literals, or without a closing `force`, fails, also when the insert has
+  `on conflict … do update`, `on conflict do nothing`, `returning`, a function call, an escape string (`E'\''`), a `$`
+  in a name (`t$a$`) or a quoted name with a quote, or is `insert … select`, and also with a comment inside the window,
+  including a nested comment (`/* /* */ … */`) that hides an upsert or the closing `force`; the exact R-DB-17 shape
+  (also in upper case, with extra whitespace, a column list, several rows and comments outside the window) is green.
+  Test: `test/rails/check-migrations-vorm.test.ts`, `test/rails/check-migrations-venster.test.ts`
 - **migratiepoorten/AC-6** — A security definer function without `owner to app_definer` with `drop function` in the
   down section fails in check-secdef on the missing owner (the down section does not count). Test:
   `test/rails/check-secdef-poorten.test.ts`
@@ -162,9 +168,9 @@ n/a — no external service.
 | `-- migrate:down` is missing | no down section; green | — |
 | A line `-- migrate:down` in a string or function body | counts as a marker, as in dbmate (rule 4); the rest of the body is then after the marker and fails | — |
 | `no force` on `app.retention` in a migration that creates no table | allowed as long as the shape is exact; the reviewer checks the purpose (R-DB-17) | — |
-| Insert into `app.retention` with `on conflict` (`do update` or `do nothing`) or `select` inside the `no force` window | fails with the R-DB-17 message: only `insert into app.retention [(…)] values (…)` | — |
-| A `\` (escape string `E'…'`), a `$` (`t$a$`) or `;` outside a string, or a quoted name other than `"name"` in an insert into `app.retention` inside the `no force` window | fails with the R-DB-17 message (fail-closed) | — |
-| A function call in `values` or `returning` of an insert inside the window | passes the check; the reviewer checks it (a literals-only window is an open owner decision, raised in the review of issue #1304) | — |
+| Insert into `app.retention` inside the `no force` window with `on conflict` (`do update` or `do nothing`), `select`, `returning`, a function call, a cast or an escape string | fails with the R-DB-17 message: only literals (`'…'`, `null`, `interval '…'`) | — |
+| A comment between `no force` and `force` on `app.retention` (line or block, also nested) | fails with the R-DB-17 message; a comment before or after the window stays allowed | — |
+| A migration with the exception that sets `standard_conforming_strings` or `backslash_quote`, or that the lexer cannot read to the end | fails with the R-DB-17 message (fail-closed) | — |
 | Temporary schema of a session (`pg_temp_3`) during pgTAP | outside the allowlist check | — |
 | Policy with the same name in `better_auth` | outside AC-3 (only `public` and `app`) | — |
 
@@ -174,7 +180,9 @@ n/a — no external service.
 - `docs/framework.md` §6 names the checks in the line "Enforced by"; `.claude/rules/database.md` names them under
   "Built". The text of R-DB-05, R-DB-07, R-DB-08 and R-DB-14 itself does not change (no shrink, the mirror stays literal).
 - `.claude/skills/migratie/SKILL.md` does not name the new messages; the scripts say themselves what is allowed.
-- Existing tests and fixtures stay unchanged; new cases go into new files.
+- Existing tests and fixtures stay unchanged; new cases go into new files. Exception (issue #1304, option 2): the
+  fixture `retention-exact-hoofdletters.sql` has comments inside the window, so its expectation in
+  `test/rails/check-migrations-vorm.test.ts` becomes a refusal; the literal R-DB-17 message changes in both test copies.
 
 ## Known limits
 
@@ -184,6 +192,10 @@ The static checks read text, not an SQL tree. They become stricter than on `main
   dollar quote) and is therefore fail-closed for text; a phrase assembled from pieces (`'disable row ' || 'level
   security'`) it does not see. Refusing every `execute` in a `do` block of a migration would close that; that is a decision
   for the owner and does not belong in this spec. The runtime invariant (RLS on and forced in the end state) keeps applying.
+- The window lexer of rule 5 follows the Postgres lexer only for what can end a token (comments, strings, quoted names,
+  names, dollar quotes); outside the window it only looks for `no force`. A `no force` on another table that the
+  statement scanner does not see (hidden behind an escape string earlier in the migration) it does catch; a phrase
+  assembled from pieces in dynamic SQL it does not (see above).
 - Rule 9 sees a next name in a comma list after a plain table name; after a function call, a subquery or
   `join … on` the list stops, and after `using` only the first name counts. Because every security definer function runs on
   `search_path ''`, an unqualified name there still fails at execution.
