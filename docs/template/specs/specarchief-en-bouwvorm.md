@@ -50,8 +50,8 @@ n/a — no external service; reading GitHub as now.
 - Reused: `documentKind`, `isArchief`, `beslisOvergang`, `builtReference` (reads both forms), `mergedEvidence`.
   Components, states, focus: n/a, no UI.
 - All visible text verbatim:
-  - role gate: "het archief is onwijzigbaar; via Bash alleen `git mv docs/adr/<naam> docs/adr/archief/` of
-    `git mv docs/specs/<naam> docs/specs/archief/` met dezelfde naam (framework §10, R-CI-06)"
+  - role gate: "the archive is immutable; via Bash only `git mv docs/adr/<naam> docs/adr/archief/` or
+    `git mv docs/specs/<naam> docs/specs/archief/` with the same name (framework §10, R-CI-06)"
   - check-document-status: `<pad>: alleen een vervallen spec verhuist naar het archief (status <s>)`;
     `<spec>: <ns>/AC-n verdwijnt; een AC houdt zijn id (ADR 0080)`;
     `<spec>: een spec met eigenaarstatus verlaat docs/specs/ alleen via vervallen naar het archief (ADR 0080)`;
