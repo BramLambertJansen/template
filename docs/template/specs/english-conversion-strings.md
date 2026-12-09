@@ -358,7 +358,8 @@ Check rules, part A:
    a. no Dutch unit of those kinds outside the kept list in any listed file;
    b. every kept entry of `parsed-dutch`, `dutch-on-purpose` or `quote` still present; an entry of `ui-text` or
       `other-track` may be gone (released, D10);
-   c. every AC id a listed file named at the base still named as a whole word (`heelWoord`);
+   c. every namespaced AC id (`<ns>/AC-n`) a listed file named at the base still named as a whole word (`heelWoord`); a
+      bare `AC-n` cannot be stored in the fixture (D5) and is guarded inside a changed literal by rule 2;
    d. coverage at the base (lessons #1298, #1220): `git ls-tree` of the area at `base`, each file read with
       `git show <base>:<file>`, gives exactly the listed files plus `deferred`; a file counts when it has a Dutch unit
       or a recall hit, a unit with a word of `.kit/parser-dutch-words.json` that `isDutch` misses (lesson #1259);
