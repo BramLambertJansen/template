@@ -120,14 +120,14 @@ function gitOptioneel(root, sha, file) {
     const rij = boomRij(root, boom, naam);
     if (rij === null) return { afwezig: true };
     if (index < delen.length - 1) {
-      if (rij.mode !== '040000') throw new Error(`${file} in ${sha}: ${naam} is geen map (${rij.mode})`);
+      if (rij.mode !== '040000') throw new Error(`${file} in ${sha}: ${naam} is not a directory (${rij.mode})`);
       boom = rij.oid;
       continue;
     }
-    if (!['100644', '100755'].includes(rij.mode)) throw new Error(`${file} in ${sha} is geen gewoon bestand (${rij.mode})`);
+    if (!['100644', '100755'].includes(rij.mode)) throw new Error(`${file} in ${sha} is not a regular file (${rij.mode})`);
     return gitStrikt(root, ['cat-file', 'blob', rij.oid]);
   }
-  throw new Error(`${file} is geen pad`);
+  throw new Error(`${file} is not a path`);
 }
 
 /**

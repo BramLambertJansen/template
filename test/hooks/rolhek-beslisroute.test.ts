@@ -292,9 +292,9 @@ describe('lokale A4 (punt 2): een geaccepteerd ADR wijzigt niet, behalve voor ho
         (_naam, maak) => {
           const melding = run(maak()).deny.join('\n');
           expect(melding).not.toBe('');
-          expect(melding).not.toMatch(/heropen/i);
-          expect(melding).toMatch(/nieuw ADR/i);
-          expect(melding).toMatch(/vervang/i);
+          expect(melding).not.toMatch(/reopen/i);
+          expect(melding).toMatch(/new ADR/i);
+          expect(melding).toMatch(/replace/i);
         },
       );
     },
@@ -398,8 +398,8 @@ describe('A4 tegen main: de A4-melding en de terugval zonder authority', () => {
       werkmap: {},
     });
     const melding = decision.deny.join('\n');
-    expect(melding).toMatch(/nieuw ADR/i);
-    expect(melding).not.toMatch(/heropen/i);
+    expect(melding).toMatch(/new ADR/i);
+    expect(melding).not.toMatch(/reopen/i);
   });
 
   test.each(BESLISROLLEN)(

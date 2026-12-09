@@ -126,7 +126,7 @@ describe('subagent-stop', () => {
   test('tester: rode lint of typecheck blokkeert', () => {
     const { deps } = fakeDeps({ changed: ['src/a.test.ts'], failing: ['eslint'] });
 
-    expect(blocked(subagentStop({ agent_type: 'tester' }, deps))).toContain('lint en typecheck');
+    expect(blocked(subagentStop({ agent_type: 'tester' }, deps))).toContain('lint and typecheck');
   });
 
   test('tester: een test die op een import faalt blokkeert; een rode assertie niet', () => {
@@ -143,7 +143,7 @@ describe('subagent-stop', () => {
     });
     const assertion = fakeDeps({ changed: ['src/a.test.ts'], output: report('AssertionError: expected 1 to be 2') });
 
-    expect(blocked(subagentStop({ agent_type: 'tester' }, importError.deps))).toContain('niet op een assertie');
+    expect(blocked(subagentStop({ agent_type: 'tester' }, importError.deps))).toContain('not fail on an assertion');
     expect(subagentStop({ agent_type: 'tester' }, assertion.deps)).toStrictEqual({});
   });
 
@@ -195,13 +195,13 @@ describe('subagent-stop', () => {
         files: { [REPORT]: report('AssertionError: expected 1 to be 2') },
       });
 
-      expect(blocked(result)).toContain('geen uitvoer van vitest');
+      expect(blocked(result)).toContain('no output from vitest');
     });
 
     test('vitest noemt het bestand maar het ontbreekt: geen uitvoer blokkeert', () => {
       const { result } = tester({ output: written, failing: ['vitest'] });
 
-      expect(blocked(result)).toContain('geen uitvoer van vitest');
+      expect(blocked(result)).toContain('no output from vitest');
     });
 
     test('nog steeds bruikbaar als vitest het rapport op stdout zet', () => {
@@ -216,7 +216,7 @@ describe('subagent-stop', () => {
 
     expect(
       blocked(subagentStop({ agent_type: 'reviewer', last_assistant_message: 'Ziet er goed uit.' }, deps)),
-    ).toContain('## Bevindingen');
+    ).toContain('## Findings');
     expect(
       subagentStop(
         { agent_type: 'reviewer', last_assistant_message: '## Bevindingen\nGeen blokkerende bevindingen.' },
@@ -237,7 +237,7 @@ test('session-start: branch, wijzigingen en de verwijzing naar de feiten als con
   const text = sessionStart(deps).stdout ?? '';
 
   expect(text).toContain('Branch: feat/x');
-  expect(text).toContain('Gewijzigde bestanden: src/a.ts');
+  expect(text).toContain('Changed files: src/a.ts');
   expect(text).not.toContain('geen e2e-uitslag');
   expect(text).toContain('node scripts/kit/feiten.mjs');
 });
@@ -312,7 +312,7 @@ test('session-start: haalt origin/main op en meldt hoeveel commits de branch ach
   const text = sessionStart(deps).stdout ?? '';
 
   expect(calls).toContain(FETCH);
-  expect(text).toContain('34 commits achter op origin/main');
+  expect(text).toContain('34 commits behind origin/main');
 });
 
 test('session-start: de fetch krijgt een harde timeout en vraagt niet om een wachtwoord en laat het SSH-commando van de gebruiker met rust', () => {
@@ -326,21 +326,21 @@ test('session-start: de fetch krijgt een harde timeout en vraagt niet om een wac
 });
 
 test('session-start: geen achterstand, geen melding', () => {
-  expect(sessionStart(lagDeps({ counts: '0\t3' }).deps).stdout ?? '').not.toContain('achter op origin/main');
+  expect(sessionStart(lagDeps({ counts: '0\t3' }).deps).stdout ?? '').not.toContain('behind origin/main');
 });
 
 test('session-start: een mislukte fetch meldt dat, en de hook gaat door', () => {
   const text = sessionStart(lagDeps({ fetchCode: 1 }).deps).stdout ?? '';
 
-  expect(text).toContain('origin/main ophalen mislukt');
+  expect(text).toContain('fetching origin/main failed');
   expect(text).toContain('Branch: feat/x');
 });
 
 test('session-start: een mislukte fetch én een achterstand geven beide meldingen', () => {
   const text = sessionStart(lagDeps({ fetchCode: 1, counts: '5\t0' }).deps).stdout ?? '';
 
-  expect(text).toContain('origin/main ophalen mislukt');
-  expect(text).toContain('5 commits achter op origin/main');
+  expect(text).toContain('fetching origin/main failed');
+  expect(text).toContain('5 commits behind origin/main');
 });
 
 test('session-start: zonder bekende origin/main geen melding (een app zonder remote)', () => {

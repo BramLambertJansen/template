@@ -72,10 +72,10 @@ describe('werkstraat run: een proces dat wel startte maar is afgebroken', () => 
     const result = run(process.execPath, ['-e', script], 1500);
 
     expect(result.code).toBe(1);
-    expect(result.output).toContain(`afgebroken na 1500 ms: ${process.execPath}`);
+    expect(result.output).toContain(`aborted after 1500 ms: ${process.execPath}`);
     expect(result.output).toContain('deel-stdout');
     expect(result.output).toContain('deel-stderr');
-    expect(result.output).not.toContain('kon niet starten');
+    expect(result.output).not.toContain('could not start');
   });
 
   test('timeout: noemt de timeout die is meegegeven, niet een vaste waarde', async () => {
@@ -84,8 +84,8 @@ describe('werkstraat run: een proces dat wel startte maar is afgebroken', () => 
     const result = run(process.execPath, ['-e', 'setTimeout(() => {}, 60000);'], 700);
 
     expect(result.code).toBe(1);
-    expect(result.output).toContain('afgebroken na 700 ms');
-    expect(result.output).not.toContain('afgebroken na 1500 ms');
+    expect(result.output).toContain('aborted after 700 ms');
+    expect(result.output).not.toContain('aborted after 1500 ms');
   });
 
   test('maxBuffer (ENOBUFS): meldt "uitvoer te groot: <commando>" en houdt de uitvoer tot de grens', async () => {
@@ -96,10 +96,10 @@ describe('werkstraat run: een proces dat wel startte maar is afgebroken', () => 
     const result = run(process.execPath, ['-e', script]);
 
     expect(result.code).toBe(1);
-    expect(result.output).toContain(`uitvoer te groot: ${process.execPath}`);
+    expect(result.output).toContain(`output too large: ${process.execPath}`);
     expect(result.output).toContain('begin-uitvoer');
-    expect(result.output).not.toContain('kon niet starten');
-    expect(result.output).not.toContain('afgebroken na');
+    expect(result.output).not.toContain('could not start');
+    expect(result.output).not.toContain('aborted after');
   });
 
   // The hook cuts the output of a red check down to the last lines (lastLines in lib/werkstraat.mjs). So the error line
@@ -109,13 +109,13 @@ describe('werkstraat run: een proces dat wel startte maar is afgebroken', () => 
       naam: 'een timeout',
       script: 'for (let i = 0; i < 200; i += 1) console.log("regel " + i); setTimeout(() => {}, 60_000);',
       timeout: 1500,
-      melding: 'afgebroken na 1500 ms',
+      melding: 'aborted after 1500 ms',
     },
     {
       naam: 'te veel uitvoer',
       script: 'process.stdout.write(("regel\\n").repeat(8 * 1024 * 1024));',
       timeout: undefined,
-      melding: 'uitvoer te groot',
+      melding: 'output too large',
     },
   ])('$naam met veel regels: de foutregel overleeft de inkorting van de hook', async ({ script, timeout, melding }) => {
     const run = await laadRunCommand();
@@ -135,9 +135,9 @@ describe('werkstraat run: een proces dat niet startte houdt "kon niet starten"',
     const result = run('werkstraat-bestaat-niet-xyz', ['--versie']);
 
     expect(result.code).toBe(1);
-    expect(result.output).toContain('kon niet starten: werkstraat-bestaat-niet-xyz (ENOENT)');
-    expect(result.output).not.toContain('afgebroken na');
-    expect(result.output).not.toContain('uitvoer te groot');
+    expect(result.output).toContain('could not start: werkstraat-bestaat-niet-xyz (ENOENT)');
+    expect(result.output).not.toContain('aborted after');
+    expect(result.output).not.toContain('output too large');
   });
 
   test('EACCES: een bestand zonder uitvoerrechten meldt "kon niet starten: <commando> (EACCES)" met code 1', async () => {
@@ -149,8 +149,8 @@ describe('werkstraat run: een proces dat niet startte houdt "kon niet starten"',
     const result = run(script, []);
 
     expect(result.code).toBe(1);
-    expect(result.output).toContain(`kon niet starten: ${script} (EACCES)`);
-    expect(result.output).not.toContain('afgebroken na');
+    expect(result.output).toContain(`could not start: ${script} (EACCES)`);
+    expect(result.output).not.toContain('aborted after');
   });
 
   test('een gewoon rood proces houdt zijn eigen exitcode en uitvoer, zonder foutmelding van run', async () => {

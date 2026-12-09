@@ -12,9 +12,9 @@ import { checkEnv } from './check-env.mjs';
  */
 function foutregel(error, command, timeout) {
   const code = 'code' in error ? String(error.code) : error.message;
-  if (code === 'ETIMEDOUT') return `afgebroken na ${String(timeout)} ms: ${command}`;
-  if (code === 'ENOBUFS') return `uitvoer te groot: ${command}`;
-  return `kon niet starten: ${command} (${code})`;
+  if (code === 'ETIMEDOUT') return `aborted after ${String(timeout)} ms: ${command}`;
+  if (code === 'ENOBUFS') return `output too large: ${command}`;
+  return `could not start: ${command} (${code})`;
 }
 
 /**

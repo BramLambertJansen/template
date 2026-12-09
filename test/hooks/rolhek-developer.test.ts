@@ -177,7 +177,7 @@ describe('rolhek-leerpunten/AC-9 de developer krijgt de overnameroute bij elke w
 
   test('rolhek-leerpunten/AC-9 regressie: de weigeringen van de developer blijven (cherry-pick en merge)', () => {
     expect(bash('git cherry-pick abc1234', 'developer').deny.join('\n')).toContain(
-      'git cherry-pick schrijft de werkmap',
+      'git cherry-pick writes the worktree',
     );
     expect(bash('git merge feat/y', 'developer').deny.join('\n')).toContain('git merge doet de hoofdsessie');
   });

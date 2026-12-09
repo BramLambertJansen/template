@@ -84,11 +84,11 @@ describe('rolhek-dicht/AC-3: doctor controleert de Claude Code-versie', () => {
   test.each(MODI)('rolhek-dicht/AC-3: $modus faalt bij 2.1.294 met de te-oud-melding', ({ args, stack }) => {
     const result = run(args, { stack, claude: '2.1.294 (Claude Code)' });
     const i = result.lines.indexOf(
-      '✗ Claude Code 2.1.294 is te oud: het rolhek valt pas vanaf 2.1.295 dicht bij storing',
+      '✗ Claude Code 2.1.294 is too old: the role gate fails closed on a fault only from 2.1.295 on',
     );
 
     expect(i, result.stdout).toBeGreaterThanOrEqual(0);
-    expect(result.lines[i + 1]).toBe('  → werk Claude Code bij');
+    expect(result.lines[i + 1]).toBe('  → update Claude Code');
     expect(result.status).toBe(1);
     expect(result.calls).toContain('claude');
   });
@@ -96,11 +96,11 @@ describe('rolhek-dicht/AC-3: doctor controleert de Claude Code-versie', () => {
   test.each(MODI)('rolhek-dicht/AC-3: $modus faalt bij onleesbare uitvoer', ({ args, stack }) => {
     const result = run(args, { stack, claude: 'banaan' });
     const i = result.lines.indexOf(
-      '✗ Claude Code-versie onleesbaar: het rolhek valt pas vanaf 2.1.295 dicht bij storing',
+      '✗ Claude Code version unreadable: the role gate fails closed on a fault only from 2.1.295 on',
     );
 
     expect(i, result.stdout).toBeGreaterThanOrEqual(0);
-    expect(result.lines[i + 1]).toBe('  → werk Claude Code bij');
+    expect(result.lines[i + 1]).toBe('  → update Claude Code');
     expect(result.status).toBe(1);
   });
 

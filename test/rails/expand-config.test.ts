@@ -349,9 +349,9 @@ describe('english-conversion-expand/AC-16: padtabel reads the English path table
     ['free', { write: 'free' }, 'free'],
     ['vrij under the English key', { write: 'vrij' }, 'vrij'],
   ])('english-conversion-expand/AC-16: a row with write value %s is an unknown value', (_name, row, raw) => {
-    expect(rijFouten({ schrijven: raw }), 'the Dutch control').toStrictEqual([`onbekende waarde ${raw}`]);
-    expect(settle(() => rijFouten(row))).toStrictEqual({ value: [`onbekende waarde ${raw}`] });
-    expect(rijFouten({ schrijven: 'free' })).toStrictEqual(['onbekende waarde free']);
+    expect(rijFouten({ schrijven: raw }), 'the Dutch control').toStrictEqual([`unknown value ${raw}`]);
+    expect(settle(() => rijFouten(row))).toStrictEqual({ value: [`unknown value ${raw}`] });
+    expect(rijFouten({ schrijven: 'free' })).toStrictEqual(['unknown value free']);
   });
 
   // The old list keys stay refused by check-docs; alwaysAsk and beforeReview are values only (no English list key exists).

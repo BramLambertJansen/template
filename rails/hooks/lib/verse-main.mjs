@@ -6,8 +6,8 @@
 import { gitSubcommand, programName, splitCommand, tokenize } from './shell.mjs';
 
 export const VERSE_MAIN_MELDING =
-  'nieuw werk begint vanaf een verse main: `git fetch origin main && git switch --no-track -c <naam> origin/main` in één ' +
-  'commando (framework §8). Een branch op een andere basis maakt de eigenaar zelf.';
+  'new work starts from a fresh main: `git fetch origin main && git switch --no-track -c <naam> origin/main` in one ' +
+  'command (framework §8). The owner creates a branch on another base.';
 
 // Keywords before a command (`{ git …; }`, `! git …`, `if git …`); the command after them counts as usual.
 const SHELL_KEYWORDS = new Set(['{', '!', 'if', 'then', 'elif', 'else', 'do', 'while', 'until', 'time']);

@@ -56,7 +56,7 @@ describe('poorten', () => {
 describe('statusregel', () => {
   test('alle delen, in volgorde', () => {
     expect(statusregel({ branch: 'feat/x', achter: 3, gewijzigd: 2, uit: ['API', 'Web'], model: 'Opus' })).toBe(
-      'feat/x · 3 achter main · 2 gewijzigd · stack ✗ (API, Web) · Opus',
+      'feat/x · 3 behind main · 2 changed · stack ✗ (API, Web) · Opus',
     );
   });
 
@@ -66,7 +66,7 @@ describe('statusregel', () => {
 
   test('onbekende achterstand valt weg', () => {
     expect(statusregel({ branch: 'feat/y', achter: null, gewijzigd: 1, uit: ['Postgres'], model: 'Sonnet' })).toBe(
-      'feat/y · 1 gewijzigd · stack ✗ (Postgres) · Sonnet',
+      'feat/y · 1 changed · stack ✗ (Postgres) · Sonnet',
     );
   });
 });
@@ -126,10 +126,10 @@ describe('entry rails/hooks/statusregel.mjs', () => {
     expect(regels).toHaveLength(1);
     const regel = regels[0] ?? '';
     expect(regel.startsWith('feat/statusregel · ')).toBe(true);
-    expect(regel).toContain('1 gewijzigd');
+    expect(regel).toContain('1 changed');
     expect(regel).toMatch(/stack (✓|✗ \(.+\))/);
     expect(regel.endsWith(' · Opus')).toBe(true);
-    expect(regel).not.toContain('achter main');
+    expect(regel).not.toContain('behind main');
     expect(readFileSync(log, 'utf8')).not.toMatch(/(^|\s)fetch(\s|$)/m);
   });
 

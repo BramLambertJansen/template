@@ -132,10 +132,10 @@ describe('app-padtabel/AC-4 de vorm van het bestand', () => {
 
 describe('app-padtabel/AC-4 de rijregels (gelijk aan die van .claude/gates.json)', () => {
   test.each([
-    { naam: 'een onbekende kolom', rij: { kolom: 'gate' }, melding: 'onbekende sleutel kolom' },
-    { naam: 'een onbekende waarde voor schrijven', rij: { schrijven: 'zwaar' }, melding: 'onbekende waarde zwaar' },
-    { naam: 'een onbekende waarde voor besluit', rij: { besluit: 'iedereen' }, melding: 'onbekende waarde iedereen' },
-    { naam: 'een rij zonder kolom', rij: {}, melding: 'rij zonder kolom' },
+    { naam: 'een onbekende kolom', rij: { kolom: 'gate' }, melding: 'unknown key kolom' },
+    { naam: 'een onbekende waarde voor schrijven', rij: { schrijven: 'zwaar' }, melding: 'unknown value zwaar' },
+    { naam: 'een onbekende waarde voor besluit', rij: { besluit: 'iedereen' }, melding: 'unknown value iedereen' },
+    { naam: 'een rij zonder kolom', rij: {}, melding: 'row without a column' },
   ])('app-padtabel/AC-4: $naam is rood', async ({ rij, melding }) => {
     const uitslag = await lijst({ app: { paden: { 'payments/**': rij } } });
 

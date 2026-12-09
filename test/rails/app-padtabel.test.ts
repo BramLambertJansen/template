@@ -149,7 +149,7 @@ describe('app-padtabel/AC-2 dezelfde glob in template en app: per kolom de stren
     const paden = { ...nieuwePaden(), 'src/api/app.ts': { besluit: 'eigenaar' } };
     const samen = (await laadSamengevoegd())(nieuw(paden), { paden: { 'src/api/app.ts': { besluit: 'besluit-pr' } } });
 
-    expect(rijFouten(rij(samen, 'src/api/app.ts')).filter((fout) => fout !== 'rij zonder kolom')).toEqual([]);
+    expect(rijFouten(rij(samen, 'src/api/app.ts')).filter((fout) => fout !== 'row without a column')).toEqual([]);
     expect(padNiveau('src/api/app.ts', samen)).toMatchObject({ schrijven: 'vrij', besluit: 'besluit-pr' });
     expect(afgeleid(samen).kritiek).toContain('src/api/app.ts');
     expect(afgeleid(samen).gates).not.toContain('src/api/app.ts');

@@ -55,20 +55,20 @@ describe('werkstraat-hook: een check die niet kan starten', () => {
     const result = runHook('stop', { cwd: repoMetWijziging() }, binDir());
 
     expect(result.stdout).toContain('"decision":"block"');
-    expect(result.stdout).toMatch(/kon niet starten: pnpm[^"]*\(ENOENT\)/);
+    expect(result.stdout).toMatch(/could not start: pnpm[^"]*\(ENOENT\)/);
   });
 
   test('stop: de startfout staat bij elke check die niet start (typecheck, lint en unit)', () => {
     const result = runHook('stop', { cwd: repoMetWijziging() }, binDir());
 
-    expect((result.stdout.match(/kon niet starten: pnpm/g) ?? []).length).toBe(3);
+    expect((result.stdout.match(/could not start: pnpm/g) ?? []).length).toBe(3);
   });
 
   test('subagent-stop tester: ontbrekende pnpm blokkeert en meldt de startfout', () => {
     const result = runHook('subagent-stop', { agent_type: 'tester', cwd: repoMetWijziging() }, binDir());
 
     expect(result.stdout).toContain('"decision":"block"');
-    expect(result.stdout).toMatch(/kon niet starten: pnpm[^"]*\(ENOENT\)/);
+    expect(result.stdout).toMatch(/could not start: pnpm[^"]*\(ENOENT\)/);
   });
 
   test('stop: een check die wel start maar rood is, houdt zijn eigen uitvoer en krijgt geen startfout', () => {
@@ -78,7 +78,7 @@ describe('werkstraat-hook: een check die niet kan starten', () => {
 
     expect(result.stdout).toContain('"decision":"block"');
     expect(result.stdout).toContain('typecheck kapot: TS2322');
-    expect(result.stdout).not.toContain('kon niet starten');
+    expect(result.stdout).not.toContain('could not start');
   });
 
   test('stop: een groene check meldt geen startfout en blokkeert niet', () => {
