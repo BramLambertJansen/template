@@ -644,6 +644,21 @@ describe('bijhalen: ongetrackt bestand gelijk aan het doel (git-fixture)', () =>
     expect(leesTekst(path.join(fix.dir, 'docs/nieuw/c.md'))).toBe('c nieuw\n');
   });
 
+  test.each(['fifo', 'map'])(
+    'bijhalen/AC-15: een ongetrackt %s op het pad telt als afwijkend: geweigerd, niet geopend',
+    (soort) => {
+      const fix = fixScen(EIGEN, { schrijf: { 'docs/nieuw/f.md': 'f nieuw\n' } });
+      const doel = path.join(fix.dir, 'docs/nieuw/f.md');
+      mkdirSync(path.dirname(doel), { recursive: true });
+      if (soort === 'fifo') expect(spawnSync('mkfifo', [doel]).status).toBe(0);
+      else mkdirSync(doel);
+
+      const uit = weigert(fix, ['main'], MELDING.ongetrackt);
+
+      expect(regelsNa(uit, MELDING.ongetrackt)).toStrictEqual(['docs/nieuw/f.md']);
+    },
+  );
+
   test('bijhalen/AC-15: een ongetrackt bestand dat alleen in uitvoerbit afwijkt wordt nog overgenomen, met de modus van het doel', () => {
     const fix = fixScen(EIGEN, { schrijf: { 'docs/nieuw/x.sh': 'echo x\n' }, exec: ['docs/nieuw/x.sh'] });
     schrijfBestand(fix.dir, 'docs/nieuw/x.sh', 'echo x\n');

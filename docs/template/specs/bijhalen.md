@@ -221,7 +221,8 @@ refused by the script up front; that is rare and stays manual work.
   the script does not refuse: the file becomes tracked with the mode of the target, nothing is lost, and the output ends
   with `Overgenomen (ongetrackt, byte voor byte gelijk aan het doel):` and the path per line. With one such file and one
   that differs, the script refuses (AC-8) naming only the differing file, and nothing has changed. A file that is not a
-  regular file counts as differing. Test: `test/scripts/bijhalen.test.ts`
+  regular file (a symlink, a directory, a FIFO) counts as differing and is never opened. `terug` applies the same rule to
+  an untracked file equal to HEAD on a path that the merge had deleted. Test: `test/scripts/bijhalen.test.ts`
 
 ## Edge cases
 

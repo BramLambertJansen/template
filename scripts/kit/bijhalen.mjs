@@ -406,7 +406,10 @@ const lijstMelding = (kop, paden) => new Melding([kop, ...paden]);
  */
 function isGelijkAanDoel(root, w) {
   try {
-    const staat = leesBestand(path.join(root, w.pad));
+    const vol = path.join(root, w.pad);
+    // lstat first: opening a FIFO would block until a writer appears.
+    if (!lstatSync(vol).isFile()) return false;
+    const staat = leesBestand(vol);
     return staat !== null && staat.inhoud.equals(gitBlob(root, w.nieuwSha));
   } catch {
     return false;
