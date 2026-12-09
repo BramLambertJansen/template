@@ -273,9 +273,12 @@ export function partFindings(root: string, raw: unknown, config: PartConfig): Pa
   return findings;
 }
 
-/** The AC ids a text names, in the form the AC coverage reads them; a part fixture stores the ids of each file split. */
+/**
+ * The AC ids with a namespace a text names, in the form the AC coverage reads them; a part fixture stores the ids of
+ * each file split as `{ ns, ac }`, so a bare `AC-n` (no namespace) cannot be stored and is not counted.
+ */
 export const namedAcIds = (value: string): Set<string> =>
-  new Set([...value.matchAll(AC_PATTERN)].map((match) => match[0]));
+  new Set([...value.matchAll(AC_PATTERN)].filter((match) => match[1] !== undefined).map((match) => match[0]));
 
 /** The whole AC id of a part, written as a literal in the part file so the AC coverage finds it there. */
 export type StringsPartAc = `english-conversion-strings/AC-${number}`;
