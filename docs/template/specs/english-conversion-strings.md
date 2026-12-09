@@ -331,7 +331,10 @@ Check rules, part A:
    byte-equal. A `.json` file: values may change, keys and structure stay. A `.sql` file: quoted literals may change,
    dollar-quoted bodies are compared as text with their comments removed by the scanner of phase 5. The `#` files of
    phase 5 rule 2: quoted values and the argument text of `echo` and `printf` may change, commands, keys and options
-   stay. Any other file type, `.tmpl` and `.md` included, is red with `strings: no check for this file type`; template
+   stay; a here-document body and an empty gap beside a shell expansion stay code, and a YAML value (quoted, plain
+   or block) may change only where its path makes it prose: in an issue form under `name`, `description`, `label`,
+   `placeholder`, `title`, `about`, `value` or as an item under `options`, elsewhere a step `name` or a `description`
+   (a job name is a check name and stays). Any other file type, `.tmpl` and `.md` included, is red with `strings: no check for this file type`; template
    translations use the exception of D4.
 2. Per changed literal: `bucketCompare` over its old and new text is empty (AC ids, R-ids with the prefixes in state
    `both` or `new-only`, ADR numbers, paths, URLs, code spans, numbers with their unit), the placeholders are equal in
