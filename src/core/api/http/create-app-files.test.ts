@@ -62,15 +62,12 @@ describe('files/AC-6: createApp refuses invalid FILE_LIMITS at startup', () => {
   test.each([
     ['equal to uploadUrlTtlSeconds', 300],
     ['less than uploadUrlTtlSeconds', 299],
-  ])(
-    'files/AC-6: pendingTtlSeconds %s: createApp throws with pendingTtlSeconds and uploadUrlTtlSeconds',
-    (_, pending) => {
-      const start = metAdapter({ ...GOED, pendingTtlSeconds: pending });
+  ])('files/AC-6: pendingTtlSeconds %s: throws with pendingTtlSeconds and uploadUrlTtlSeconds', (_, pending) => {
+    const start = metAdapter({ ...GOED, pendingTtlSeconds: pending });
 
-      expect(start).toThrow('pendingTtlSeconds');
-      expect(start).toThrow('uploadUrlTtlSeconds');
-    },
-  );
+    expect(start).toThrow('pendingTtlSeconds');
+    expect(start).toThrow('uploadUrlTtlSeconds');
+  });
 
   test('files/AC-6: pendingTtlSeconds one second above uploadUrlTtlSeconds is allowed', () => {
     expect(metAdapter({ ...GOED, pendingTtlSeconds: 301 })).not.toThrow();

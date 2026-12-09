@@ -149,6 +149,8 @@ export function assertPartnerRoute<Services>(route: Route<Services>, integration
     throw new Error(`${where}: route with partner step needs integrations (the integration registry)`);
   }
   if (!integrations.has(partner.integration)) {
-    throw new Error(`${where}: integration '${partner.integration}' is not in the registry (spec koppelingsregister)`);
+    throw new Error(
+      `${where}: integration '${partner.integration}' is not in the registry of integrations (spec koppelingsregister)`,
+    );
   }
 }

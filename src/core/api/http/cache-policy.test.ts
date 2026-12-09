@@ -76,7 +76,7 @@ describe('createWebApp cache policy', () => {
     expect(response.headers.get('cache-control')).toBe('no-store');
   });
 
-  test.each(['/assets/old-999.js', '/assets/.hidden', '/old.js'])('%s returns 404 with no-store', async (urlPath) => {
+  test.each(['/assets/oud-999.js', '/assets/.hidden', '/oud.js'])('%s returns 404 with no-store', async (urlPath) => {
     const response = await request(web, urlPath);
     expect(response.status).toBe(404);
     expect(response.headers.get('cache-control')).toBe('no-store');

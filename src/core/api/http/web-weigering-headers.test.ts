@@ -75,7 +75,7 @@ describe('web app: refused paths (isServable) get the security headers', () => {
   });
 
   test('control: an ordinary 404 (missing file) carries the same headers', async () => {
-    const response = await request(web, '/old.js');
+    const response = await request(web, '/oud.js');
     expect(response.status).toBe(404);
     for (const [name, value] of EXPECTED_HEADERS) {
       expect(response.headers.get(name), name).toBe(value);

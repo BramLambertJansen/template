@@ -28,7 +28,10 @@ const contract = defineContract({
 
 // The handler catches the error of ctx.audit itself, so the test sees the error kind; `loose` bypasses the type check.
 const route = defineRoute(contract, async ({ input, audit: record }) => {
-  const loose = unsafeCast<Archive>(record, 'test: the runtime check on an unregistered action or wrong details');
+  const loose = unsafeCast<Archive>(
+    record,
+    'test: the runtime check on an action that is not registered or on wrong details',
+  );
   const calls: Record<string, () => Promise<void>> = {
     ok: () => record('note.archive', 'n1', { reason: 'duplicate' }),
     unknown: () => loose('note.unknown', 'n1', {}),

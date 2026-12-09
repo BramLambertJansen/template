@@ -78,8 +78,8 @@ describe('createWebApp', () => {
   });
 
   test('a missing file is 404, not index.html', async () => {
-    expect((await request(web, '/assets/old-999.js')).status).toBe(404);
-    expect((await request(web, '/old.js')).status).toBe(404);
+    expect((await request(web, '/assets/oud-999.js')).status).toBe(404);
+    expect((await request(web, '/oud.js')).status).toBe(404);
   });
 
   test('nothing comes from outside the build: path with .. or percent-encoding', async () => {

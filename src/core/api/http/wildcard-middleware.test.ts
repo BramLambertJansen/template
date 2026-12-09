@@ -224,12 +224,9 @@ describe('API app: requestId and X-Request-Id on every path', () => {
 });
 
 describe('API app: bodyLimit on every path', () => {
-  test.each(CASES)(
-    '$method $label refuses a body that is too large with PAYLOAD_TOO_LARGE',
-    async ({ method, urlPath }) => {
-      await expectPayloadTooLarge({ target: realTarget(), method, path: urlPath });
-    },
-  );
+  test.each(CASES)('$method $label refuses an oversized body as PAYLOAD_TOO_LARGE', async ({ method, urlPath }) => {
+    await expectPayloadTooLarge({ target: realTarget(), method, path: urlPath });
+  });
 
   test('control: without bodyLimit a body that is too large gets through', async () => {
     await expect(expectPayloadTooLarge(CONTROL_PROBE('bodyLimit'))).rejects.toThrow();
