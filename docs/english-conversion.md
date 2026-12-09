@@ -365,6 +365,13 @@ the other templates and the issue form, and the last translation part ticks the 
 - [ ] Part Y: the spec templates (owner approval).
 - [ ] Part Z: the ADR, design and PR templates and the lesson issue form (owner approval).
 
+"Beschermd pad" in a message becomes **gate path** or **owner path**, whichever axis the message means (glossary:
+`gate-pad`, eigenaarpad), never "protected path" (owner, 2026-12-08, #1350). The part that translates the file does it:
+the role gate (`rails/hooks/lib/rolhek.mjs`, "is een beschermd pad") in part K, the refusal reason of
+`scripts/kit/pr-merge.mjs` ("raakt een beschermd pad") in part J, the `$comment` of `.claude/gates.json` in part V, each
+with the docs and tests that quote the message. The same part checks the prose that says "protected path" next to it
+(`git grep -n -i -e 'protected path'`) and names the axis where one is meant.
+
 ### Phase 7 — identifiers
 
 - [ ] Identifiers per area (A5).
