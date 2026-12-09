@@ -28,8 +28,8 @@ describe('createLoginPolicy', () => {
     expect(await Promise.all(['eigenaar', 'toezicht', 'admin'].map(requiresMfa))).toStrictEqual([true, true, true]);
   });
 
-  test('rollenregister/AC-6: logging in as planner, user, a role outside the register or without a role requires no MFA', async () => {
-    const outcomes = await Promise.all(['planner', 'user', 'spook', null].map(requiresMfa));
+  test('rollenregister/AC-6: logging in as planner, user, a role outside the registry or without a role requires no MFA', async () => {
+    const outcomes = await Promise.all(['planner', 'user', 'ghost', null].map(requiresMfa));
 
     expect(outcomes.filter(Boolean)).toStrictEqual([]);
     expect(outcomes).toHaveLength(4);

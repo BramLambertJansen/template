@@ -12,9 +12,9 @@ import {
 const api = accountsListContract.input;
 
 test('AC-6: web falls back to the default on invalid values, the API rejects them', () => {
-  expect(accountsSearch.web.parse({ sort: 'onzin', rol: 'koning' })).toStrictEqual({});
-  expect(api.safeParse({ sort: 'onzin' }).success).toBe(false);
-  expect(api.safeParse({ rol: 'koning' }).success).toBe(false);
+  expect(accountsSearch.web.parse({ sort: 'nonsense', rol: 'king' })).toStrictEqual({});
+  expect(api.safeParse({ sort: 'nonsense' }).success).toBe(false);
+  expect(api.safeParse({ rol: 'king' }).success).toBe(false);
 });
 
 test('the API accepts q, filters, sorting and cursor; sort has a default', () => {

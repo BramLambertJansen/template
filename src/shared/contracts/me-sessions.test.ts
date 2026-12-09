@@ -64,7 +64,7 @@ describe('sessionsListContract', () => {
   });
 
   test('no token, IP or user agent to the browser: strict', () => {
-    expect(sessionItem.safeParse({ ...item, token: 'geheim' }).success).toBe(false);
+    expect(sessionItem.safeParse({ ...item, token: 'secret' }).success).toBe(false);
     expect(sessionItem.safeParse({ ...item, ipAddress: '10.0.0.1' }).success).toBe(false);
     expect(sessionsListContract.output.safeParse({ items: [{ ...item, userAgent: 'x' }] }).success).toBe(false);
   });
