@@ -28,6 +28,7 @@ interface PartFindings {
 interface HelperModule {
   STRING_CLASSES: readonly string[];
   partFindings: (root: string, fixture: unknown, config: PartConfig) => PartFindings;
+  namedAcIds: (value: string) => Set<string>;
 }
 interface AcRef {
   ns: string;
@@ -267,6 +268,14 @@ describe('english-conversion-strings/AC-7: (c) AC ids of the base', () => {
     const repo = partRepo({}, { 'src/a.ts': sourceFile('The file could not be read', joinId(NS, 31)) });
     const findings = await judge({ repo });
     expect(names(findings.lost, 'src/a.ts'), JSON.stringify(findings)).toBe(true);
+  });
+
+  test('english-conversion-strings/AC-7: namedAcIds pins a namespaced AC id but not a bare one, which a fixture cannot store', async () => {
+    const { namedAcIds } = await loadHelper();
+    expect(typeof namedAcIds, 'english-part.ts does not export namedAcIds').toBe('function');
+    const bare = `AC-${String(4)}`;
+    const text = `// Reads the file (${joinId(NS, 3)}, ${bare}).\n`;
+    expect([...namedAcIds(text)]).toEqual([joinId(NS, 3)]);
   });
 });
 

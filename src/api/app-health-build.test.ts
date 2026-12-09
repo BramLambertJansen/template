@@ -9,13 +9,13 @@ import type { AppServices } from './services.ts';
 // config on to createApp, so that GET /api/health shows it. Health does not touch auth, database or services; the
 // mocked parts prove that.
 function config(): BuildAppConfig {
-  const getSession = vi.fn<AuthGateway['getSession']>(() => Promise.reject(new Error('health vraagt geen sessie')));
-  const handler = vi.fn<AuthGateway['handler']>(() => Promise.reject(new Error('health raakt auth niet')));
+  const getSession = vi.fn<AuthGateway['getSession']>(() => Promise.reject(new Error('health asks for no session')));
+  const handler = vi.fn<AuthGateway['handler']>(() => Promise.reject(new Error('health does not touch auth')));
   return {
     appOrigin: 'https://app.example.test',
     auth: { getSession, handler },
-    withUser: () => Promise.reject(new Error('health raakt de database niet')),
-    services: unsafeCast<AppServices>({}, 'test: health gebruikt geen services'),
+    withUser: () => Promise.reject(new Error('health does not touch the database')),
+    services: unsafeCast<AppServices>({}, 'test: health uses no services'),
   };
 }
 
@@ -25,13 +25,13 @@ async function health(app: ReturnType<typeof buildApp>): Promise<unknown> {
   return response.json();
 }
 
-test('release-versie/AC-8: buildApp met build geeft hem door: /api/health toont version en build', async () => {
+test('release-versie/AC-8: buildApp with build passes it on: /api/health shows version and build', async () => {
   const app = buildApp({ ...config(), build: 'abc1234' });
 
   expect(await health(app)).toStrictEqual({ ok: true, version: TEMPLATE_VERSION, build: 'abc1234' });
 });
 
-test('release-versie/AC-8: buildApp zonder build: /api/health toont alleen ok en version', async () => {
+test('release-versie/AC-8: buildApp without build: /api/health shows only ok and version', async () => {
   const app = buildApp(config());
 
   expect(await health(app)).toStrictEqual({ ok: true, version: TEMPLATE_VERSION });
