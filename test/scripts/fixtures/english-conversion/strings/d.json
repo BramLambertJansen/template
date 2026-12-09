@@ -1,0 +1,143 @@
+{
+  "part": "d",
+  "area": ["src/api", "src/shared"],
+  "base": "d862151a73682e25d0736db146984f851d8682e1",
+  "files": [
+    "src/api/app-health-build.test.ts",
+    "src/api/dev/seed-accounts.ts",
+    "src/api/jobs/files.test.ts",
+    "src/api/jobs/files.ts",
+    "src/api/jobs/index.test.ts",
+    "src/api/login-policy.test.ts",
+    "src/api/mail/invitation.test.ts",
+    "src/api/mail/invitation.ts",
+    "src/api/privacy.ts",
+    "src/api/routes/accounts-cursor.test.ts",
+    "src/api/routes/accounts-list-query.test.ts",
+    "src/api/services-files.test.ts",
+    "src/api/services.ts",
+    "src/shared/contracts/accounts-cursor-keys.test.ts",
+    "src/shared/contracts/accounts-cursor.test.ts",
+    "src/shared/contracts/accounts.test.ts",
+    "src/shared/contracts/accounts.ts",
+    "src/shared/contracts/me-sessions.test.ts",
+    "src/shared/contracts/me.test.ts",
+    "src/shared/contracts/me.ts",
+    "src/shared/contracts/rate-limit.test.ts",
+    "src/shared/email-length.test.ts",
+    "src/shared/errors.test.ts",
+    "src/shared/file-limits.test.ts",
+    "src/shared/limits.test.ts",
+    "src/shared/permissions.test.ts",
+    "src/shared/roles.test.ts",
+    "src/shared/schemas/account-length-messages.test.ts",
+    "src/shared/schemas/auth.test.ts",
+    "src/shared/schemas/auth.ts",
+    "src/shared/schemas/backup-code-input.test.ts",
+    "src/shared/schemas/change-password.test.ts",
+    "src/shared/schemas/login-email-length.test.ts"
+  ],
+  "acIds": {
+    "src/api/app-health-build.test.ts": [{ "ns": "release-versie", "ac": 8 }],
+    "src/api/jobs/files.test.ts": [{ "ns": "files", "ac": 32 }],
+    "src/api/jobs/files.ts": [
+      { "ns": "files", "ac": 24 },
+      { "ns": "files", "ac": 25 },
+      { "ns": "files", "ac": 32 }
+    ],
+    "src/api/jobs/index.test.ts": [{ "ns": "files", "ac": 32 }],
+    "src/api/login-policy.test.ts": [{ "ns": "rollenregister", "ac": 6 }],
+    "src/api/routes/accounts-list-query.test.ts": [{ "ns": "lijstpagina", "ac": 22 }],
+    "src/api/services-files.test.ts": [{ "ns": "create-server", "ac": 13 }],
+    "src/shared/contracts/accounts-cursor-keys.test.ts": [
+      { "ns": "lijstpagina", "ac": 13 },
+      { "ns": "lijstpagina", "ac": 15 }
+    ],
+    "src/shared/contracts/accounts-cursor.test.ts": [{ "ns": "lijstpagina", "ac": 9 }],
+    "src/shared/contracts/accounts.test.ts": [{ "ns": "outbox", "ac": 29 }],
+    "src/shared/contracts/accounts.ts": [
+      { "ns": "accounts", "ac": 15 },
+      { "ns": "accounts", "ac": 16 }
+    ],
+    "src/shared/email-length.test.ts": [{ "ns": "e-maillengte", "ac": 5 }],
+    "src/shared/file-limits.test.ts": [{ "ns": "files", "ac": 6 }],
+    "src/shared/limits.test.ts": [{ "ns": "rate-limit", "ac": 7 }],
+    "src/shared/permissions.test.ts": [{ "ns": "files", "ac": 18 }],
+    "src/shared/roles.test.ts": [
+      { "ns": "rollenregister", "ac": 1 },
+      { "ns": "rollenregister", "ac": 6 }
+    ]
+  },
+  "kept": [
+    { "file": "src/api/login-policy.test.ts", "text": "eigenaar", "class": "other-track", "owner": "phase-7" },
+    {
+      "file": "src/api/mail/invitation.test.ts",
+      "text": "uitnodiging: onderwerp, tekst en HTML met de link",
+      "class": "ui-text"
+    },
+    { "file": "src/api/mail/invitation.test.ts", "text": "Uitnodiging voor ", "class": "ui-text" },
+    { "file": "src/api/mail/invitation.test.ts", "text": "Je bent uitgenodigd voor ", "class": "ui-text" },
+    { "file": "src/api/mail/invitation.test.ts", "text": ". Stel via deze link je wachtwoord in:", "class": "ui-text" },
+    { "file": "src/api/mail/invitation.test.ts", "text": "Je bent uitgenodigd voor App-template.", "class": "ui-text" },
+    { "file": "src/api/mail/invitation.ts", "text": "Uitnodiging voor ", "class": "ui-text" },
+    { "file": "src/api/mail/invitation.ts", "text": "Je bent uitgenodigd voor ", "class": "ui-text" },
+    { "file": "src/api/mail/invitation.ts", "text": ". Stel via deze link je wachtwoord in:", "class": "ui-text" },
+    { "file": "src/api/mail/invitation.ts", "text": "De link werkt ", "class": "ui-text" },
+    {
+      "file": "src/api/mail/invitation.ts",
+      "text": " dagen en één keer. Verwachtte je deze mail niet, dan kun je hem negeren.",
+      "class": "ui-text"
+    },
+    { "file": "src/api/privacy.ts", "text": "bestanden", "class": "other-track", "owner": "api-contracts" },
+    { "file": "src/api/services.ts", "text": "oud", "class": "other-track", "owner": "api-contracts" },
+    { "file": "src/api/services.ts", "text": "nieuw", "class": "other-track", "owner": "api-contracts" },
+    { "file": "src/shared/contracts/accounts.ts", "text": "Vul een naam in.", "class": "ui-text" },
+    { "file": "src/shared/contracts/accounts.ts", "text": "Vul een geldig e-mailadres in.", "class": "ui-text" },
+    {
+      "file": "src/shared/contracts/me-sessions.test.ts",
+      "text": "oud",
+      "class": "other-track",
+      "owner": "api-contracts"
+    },
+    {
+      "file": "src/shared/contracts/me-sessions.test.ts",
+      "text": "nieuw",
+      "class": "other-track",
+      "owner": "api-contracts"
+    },
+    { "file": "src/shared/contracts/me.test.ts", "text": "Vul een naam in.", "class": "ui-text" },
+    { "file": "src/shared/contracts/me.ts", "text": "Vul een naam in.", "class": "ui-text" },
+    { "file": "src/shared/contracts/me.ts", "text": "oud", "class": "other-track", "owner": "api-contracts" },
+    { "file": "src/shared/contracts/me.ts", "text": "nieuw", "class": "other-track", "owner": "api-contracts" },
+    { "file": "src/shared/contracts/me.ts", "text": "zelf", "class": "other-track", "owner": "api-contracts" },
+    { "file": "src/shared/contracts/me.ts", "text": "ander", "class": "other-track", "owner": "api-contracts" },
+    { "file": "src/shared/contracts/rate-limit.test.ts", "text": "lezen", "class": "other-track", "owner": "phase-7" },
+    {
+      "file": "src/shared/contracts/rate-limit.test.ts",
+      "text": "schrijven",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    { "file": "src/shared/limits.test.ts", "text": "lezen", "class": "other-track", "owner": "phase-7" },
+    { "file": "src/shared/limits.test.ts", "text": "schrijven", "class": "other-track", "owner": "phase-7" },
+    { "file": "src/shared/schemas/auth.test.ts", "text": "De wachtwoorden zijn niet gelijk.", "class": "ui-text" },
+    { "file": "src/shared/schemas/auth.ts", "text": "Vul een geldig e-mailadres in.", "class": "ui-text" },
+    { "file": "src/shared/schemas/auth.ts", "text": "Vul je wachtwoord in.", "class": "ui-text" },
+    { "file": "src/shared/schemas/auth.ts", "text": "Vul de 6 cijfers in.", "class": "ui-text" },
+    { "file": "src/shared/schemas/auth.ts", "text": "Vul een herstelcode in.", "class": "ui-text" },
+    { "file": "src/shared/schemas/auth.ts", "text": "De wachtwoorden zijn niet gelijk.", "class": "ui-text" },
+    { "file": "src/shared/schemas/auth.ts", "text": "Vul je huidige wachtwoord in.", "class": "ui-text" },
+    { "file": "src/shared/schemas/backup-code-input.test.ts", "text": "Vul een herstelcode in.", "class": "ui-text" },
+    {
+      "file": "src/shared/schemas/change-password.test.ts",
+      "text": "De wachtwoorden zijn niet gelijk.",
+      "class": "ui-text"
+    },
+    {
+      "file": "src/shared/schemas/change-password.test.ts",
+      "text": "Vul je huidige wachtwoord in.",
+      "class": "ui-text"
+    }
+  ],
+  "deferred": []
+}
