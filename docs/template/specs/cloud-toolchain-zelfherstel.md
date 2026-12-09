@@ -79,16 +79,16 @@ No UI. Reuse: `scripts/cloud-setup.sh` (unchanged, the only installation path), 
 `.claude/hooks/werkstraat.mjs` with a new subcommand, and the loader `.claude/hooks/laden.mjs` (adapted, Design, point 2).
 Visible text, verbatim (one line, `<…>` filled in):
 
-- Repaired: `✓ toolchain hersteld in <s> s: Node <gevonden> → <pin>, pnpm <gevonden> → <pin> (omgevingscache van vóór een pin-bump; elke nieuwe sessie herhaalt dit tot het veld "Setup script" wijzigt, docs/ENVIRONMENT.md, Problemen)`.
-  A tool that was already right is not in the list; if `node_modules` was missing: `node_modules → geïnstalleerd`.
-- Input differs from `main`: `! toolchain niet hersteld: <paden> wijken af van main (<anker, 12 tekens>); wijzig het veld "Setup script" van de omgeving`.
+- Repaired: `✓ toolchain repaired in <s> s: Node <gevonden> → <pin>, pnpm <gevonden> → <pin> (environment cache from before a pin bump; every new session repeats this until the "Setup script" field changes, docs/ENVIRONMENT.md, Problemen)`.
+  A tool that was already right is not in the list; if `node_modules` was missing: `node_modules → installed`.
+- Input differs from `main`: `! toolchain not repaired: <paden> differ from main (<anker, 12 tekens>); change the "Setup script" field of the environment`.
   `<paden>` names at most three paths, then `en <n> meer`.
-- pnpm unknown: `! toolchain niet hersteld: pnpm --version gaf binnen <s> s geen antwoord; de versie is onbekend`.
-- Pin invalid: `! toolchain niet hersteld: packageManager moet een exacte pnpm@x.y.z-versie bevatten`.
-- Script fails: `✗ toolchain niet hersteld (scripts/cloud-setup.sh exit <code>, <s> s): omgevingscache van vóór een pin-bump? Log: <logpad> → zie docs/ENVIRONMENT.md, Problemen`.
-- Aborted: `✗ toolchain niet hersteld: na <s> s afgebroken (procesgroep gestopt). Log: <logpad> → zie docs/ENVIRONMENT.md, Problemen`.
-- Loader cannot start the hook: `! toolchain-herstel niet gestart (ADR 0045): <reden>`.
-- Unexpected error in the hook itself: `✗ toolchain-herstel faalde: <melding> (meld dit; de sessie start gewoon)`.
+- pnpm unknown: `! toolchain not repaired: pnpm --version gave no answer within <s> s; the version is unknown`.
+- Pin invalid: `! toolchain not repaired: packageManager must hold an exact pnpm@x.y.z version`.
+- Script fails: `✗ toolchain not repaired (scripts/cloud-setup.sh exit <code>, <s> s): environment cache from before a pin bump? Log: <logpad> → see docs/ENVIRONMENT.md, Problemen`.
+- Aborted: `✗ toolchain not repaired: aborted after <s> s (process group stopped). Log: <logpad> → see docs/ENVIRONMENT.md, Problemen`.
+- Loader cannot start the hook: `! toolchain-herstel not started (ADR 0045): <reden>`.
+- Unexpected error in the hook itself: `✗ toolchain-herstel failed: <melding> (report this; the session starts as usual)`.
 - Everything right, or no cloud, or no `startup`: no output.
 - `feiten.mjs` in the cloud on a deviating Node or pnpm version (one repair route; replaces the repair texts per
   segment and the addition ", in de cloud `bash scripts/cloud-setup.sh`"):
@@ -190,7 +190,7 @@ Visible text, verbatim (one line, `<…>` filled in):
   `PATH` that gives a fixed version regardless of its `cwd`, and the Node version injected the same way on both sides,
   the hook's detection gives "klopt" exactly when `toolchainProbleemIn` returns `null`; that the hook starts `pnpm` in `$HOME`
   and `toolchainProbleemIn` in the project root does not change the outcome. A stub that does not answer within the
-  timeout gives in the hook the line `! toolchain niet hersteld: pnpm --version gaf binnen` and no installation.
+  timeout gives in the hook the line `! toolchain not repaired: pnpm --version gave no answer within` and no installation.
   Test: `test/hooks/toolchain-herstel.test.ts`
 - **cloud-toolchain-zelfherstel/AC-4** — Every module in the import tree of `rails/hooks/werkstraat.mjs` (static and
   dynamic imports, recursively) imports only `node:` modules and modules under `rails/hooks/`, nothing under `scripts/`,
@@ -212,7 +212,7 @@ Visible text, verbatim (one line, `<…>` filled in):
 - **cloud-toolchain-zelfherstel/AC-6** — Given a temporary repo with an anchor commit, a deviating pin and each of:
   a changed `pnpm-workspace.yaml`, a changed file under `scripts/kit/`, an untracked `.npmrc`, an ignored
   `mise.local.toml`, when the hook runs, then it does not start the script and gives exactly one line that starts with
-  `! toolchain niet hersteld:` and names that path, and `wijzig het veld "Setup script" van de omgeving` but no
+  `! toolchain not repaired:` and names that path, and `change the "Setup script" field of the environment` but no
   terminal command. The same holds for an `INVOER` file that is marked with `--assume-unchanged` or `--skip-worktree`
   and changed afterwards, an `INVOER` path that is a symlink, a nested git repo under `.mise/` or `.lefthook/`, a
   symlink in the place of an `INVOER` directory (`.config`, `mise`, `.mise`, `.lefthook`, `scripts/kit`, also to a directory with
@@ -224,13 +224,13 @@ Visible text, verbatim (one line, `<…>` filled in):
 - **cloud-toolchain-zelfherstel/AC-7** — Given a deviating Node and pnpm pin, input equal to the anchor and a stub for
   `scripts/cloud-setup.sh` that gives exit 0, when the hook runs, then it starts `bash scripts/cloud-setup.sh` with `cwd`
   the project root, writes the output of the script to the log file and not to stdout, and its stdout is exactly
-  one line that starts with `✓ toolchain hersteld in` and contains `Node <gevonden> → <pin>` and `pnpm <gevonden> → <pin>`.
+  one line that starts with `✓ toolchain repaired in` and contains `Node <gevonden> → <pin>` and `pnpm <gevonden> → <pin>`.
   With a stub that gives exit 3, the stdout is exactly one line that starts with
-  `✗ toolchain niet hersteld (scripts/cloud-setup.sh exit 3,` and names the log path, and the hook ends with exit 0.
+  `✗ toolchain not repaired (scripts/cloud-setup.sh exit 3,` and names the log path, and the hook ends with exit 0.
   Test: `test/hooks/toolchain-herstel.test.ts`
 - **cloud-toolchain-zelfherstel/AC-8** — Given a stub that starts a child process that keeps running, and a deadline that
   the test sets small, when the deadline passes, then after the hook no process from that process group is alive any more, not even the
-  grandchild, and the stdout is one line that starts with `✗ toolchain niet hersteld: na`. Test: `test/hooks/toolchain-herstel.test.ts`
+  grandchild, and the stdout is one line that starts with `✗ toolchain not repaired: aborted after`. Test: `test/hooks/toolchain-herstel.test.ts`
 - **cloud-toolchain-zelfherstel/AC-9** — `.claude/settings.json` has under `SessionStart` an entry with matcher exactly
   `startup`, `timeout` 600 and the command `node "$CLAUDE_PROJECT_DIR/.claude/hooks/werkstraat.mjs" toolchain-herstel`; the
   existing entry for `session-start` is unchanged (matcher and `timeout: 30`). The deadline in the hook code is smaller than
@@ -241,7 +241,7 @@ Visible text, verbatim (one line, `<…>` filled in):
   and a non-intact target directory is afterwards under a name that matches `OPRUIMBAAR` (`<tree-oid>.tmp-<pid>-<tijd>`), next to
   an intact new version; (c) without an anchor `toolchain-herstel` refreshes the anchor, and `ruimOp` does not run after
   `toolchain-herstel`; (d) a loader error on `toolchain-herstel` gives exit 0 and stdout
-  `! toolchain-herstel niet gestart (ADR 0045):`, without "faalt dicht"; (e) with a planted `.git/commondir`
+  `! toolchain-herstel not started (ADR 0045):`, without "fails closed"; (e) with a planted `.git/commondir`
   `toolchain-herstel` gives exit 0 and the message on stdout, like `session-start`. Test: `test/hooks/laden-parallel.test.ts`
 - **cloud-toolchain-zelfherstel/AC-11** — `toolchainProbleem` without the parameter `cloud` gives for every input the same
   text as before this spec. With `cloud: true` and a deviating Node or pnpm version the message ends with
@@ -256,7 +256,7 @@ Visible text, verbatim (one line, `<…>` filled in):
   Test: `test/docs/cloud-toolchain-zelfherstel.test.ts`
 - **cloud-toolchain-zelfherstel/AC-13** — Given an error that the hook does not expect (for example a `deps.run` that throws an
   exception), when `werkstraat toolchain-herstel` runs, then the stdout is exactly one line that starts with
-  `✗ toolchain-herstel faalde:`, the exit code is 0, and the message is not only on stderr (unlike the current
+  `✗ toolchain-herstel failed:`, the exit code is 0, and the message is not only on stderr (unlike the current
   `catch` in `rails/hooks/werkstraat.mjs`, which for events other than `stop` and `subagent-stop` writes only to stderr).
   Test: `test/hooks/toolchain-herstel.test.ts`
 

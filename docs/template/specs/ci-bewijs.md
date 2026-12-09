@@ -70,7 +70,7 @@ No UI. Changes:
        inside a code block (between two lines that start with three backticks) in the report: the terminal block for
        the owner.
    - Otherwise a block follows with literally this reason, `<checks>` separated by `, `:
-     `Reviewer: de diff raakt db/, test/security/ of e2e/ en het rapport heeft geen runnerbewijs (leerpunt #683). Zet per check een regel "Runnerbewijs: <check> groen op <sha van HEAD>" (uitvoer of CI-bewijs van de hoofdsessie), of schrijf "goedgekeurd onder voorbehoud van runnerchecks" met de checks in een codeblok: het terminalblok voor de eigenaar. Gevraagd: <checks>.`
+     `Reviewer: the diff touches db/, test/security/ or e2e/ and the report has no runner evidence (lesson #683). Put per check a line "Runner evidence: <check> green on <sha of HEAD>" (output or CI evidence from the main session), or write "approved subject to runner checks" with the checks in a code block: the terminal block for the owner. Asked: <checks>.`
 2. **`.github/workflows/ci.yml`**, job `secrets`: the branch for every event except `pull_request` gets
    `--log-opts "HEAD"`. Then that branch only scans the history of the checked-out commit, so on `main` it scans `main`. The
    PR branch stays `origin/main..HEAD`. The comments in the job and at the top of the file follow, and so does the header of
