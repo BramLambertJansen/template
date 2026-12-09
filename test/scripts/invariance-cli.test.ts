@@ -3,7 +3,7 @@
 // temporary git repo and spawns the CLI in it. The API and the exact output lines are pinned in
 // test/scripts/invariance-kit.ts (header). A missing CLI fails on the assertion in `runCli`.
 import { spawnSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
@@ -470,6 +470,22 @@ describe('english-conversion-tools/AC-31: merge commits judged against git merge
     const run = runCli(dir, `${base}..${rev(dir)}`);
     expect(run.status, run.output).toBe(2);
     expect(run.output).toContain(`check:invariance: cannot read the merge ${rev(dir).slice(0, 7)}`);
+  });
+
+  test('english-conversion-tools/AC-31: a two-parent merge that merge-tree cannot read exits 2 with `check:invariance: cannot read the merge <sha>`', () => {
+    const { dir, base } = forked({ 18: 'upstream bottom edit' }, { 1: 'feature top edit' });
+    const merge = gitRaw(dir, 'merge', '--no-commit', '--no-ff', 'upstream');
+    expect(merge.status, merge.stdout).toBe(0);
+    const { mergeSha } = finish(dir, base);
+    // Remove the loose blob only the second parent holds: merge-tree fails, the first-parent line stays readable.
+    const blob = gitRaw(dir, 'rev-parse', `upstream:${file}`).stdout.trim();
+    rmSync(path.join(dir, '.git', 'objects', blob.slice(0, 2), blob.slice(2)));
+    const mergeTree = gitRaw(dir, 'merge-tree', '--write-tree', 'HEAD^1', 'HEAD^2');
+    expect(mergeTree.status, 'merge-tree must fail with a status other than 0 or 1').not.toBeOneOf([0, 1]);
+    const run = runCli(dir, `${base}..${rev(dir)}`);
+    expect(run.status, run.output).toBe(2);
+    expect(run.output).toContain(`check:invariance: cannot read the merge ${mergeSha}`);
+    expect(run.output).not.toContain('merge commit changes files beyond its parents');
   });
 });
 
