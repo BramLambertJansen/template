@@ -57,7 +57,8 @@ stays green under every new rule; that is itself a criterion (AC-13).
    then only `insert into app.retention [(…)] values (…)` statements, then `alter table app.retention force row level security;`, in
    the same migration and in that order. An insert with `on conflict` (also `do nothing`) or with `select` (also
    `insert … select` and a subquery in `values`) is not such an insert: an upsert could change an existing retention period
-   inside the window (issue #1304). Upper case, extra whitespace, comments and quotes around names do not change
+   inside the window (issue #1304). A backslash anywhere in such an insert also fails (fail-closed): the scanner does
+   not read escape strings (`E'\''`), which could hide an `on conflict`. Upper case, extra whitespace, comments and quotes around names do not change
    the verdict.
 
 ### C — Static, `pnpm check:secdef` (in `gate:fast`)
@@ -126,7 +127,7 @@ n/a — no external service.
 - **migratiepoorten/AC-5** — `alter table public.x disable row level security` fails; `alter table public.x no force row level
   security` fails, also when followed by `force`; `no force` on `app.retention` followed by anything other than inserts into
   `app.retention` of the `values` form, or without a closing `force`, fails, also when the insert has `on conflict … do
-  update`, `on conflict do nothing` or is `insert … select`; the exact R-DB-17 shape (also in upper case and with comments) is
+  update`, `on conflict do nothing`, a backslash (`E'\''`) or is `insert … select`; the exact R-DB-17 shape (also in upper case and with comments) is
   green. Test: `test/rails/check-migrations-vorm.test.ts`
 - **migratiepoorten/AC-6** — A security definer function without `owner to app_definer` with `drop function` in the
   down section fails in check-secdef on the missing owner (the down section does not count). Test:
@@ -159,6 +160,8 @@ n/a — no external service.
 | A line `-- migrate:down` in a string or function body | counts as a marker, as in dbmate (rule 4); the rest of the body is then after the marker and fails | — |
 | `no force` on `app.retention` in a migration that creates no table | allowed as long as the shape is exact; the reviewer checks the purpose (R-DB-17) | — |
 | Insert into `app.retention` with `on conflict` (`do update` or `do nothing`) or `select` inside the `no force` window | fails with the R-DB-17 message: only `insert into app.retention [(…)] values (…)` | — |
+| An escape string (`E'…'`) or any backslash in an insert into `app.retention` inside the `no force` window | fails with the R-DB-17 message (fail-closed) | — |
+| A function call in `values` or `returning` of an insert inside the window | passes the check; the reviewer checks it (a literals-only window is an open owner decision, raised in the review of issue #1304) | — |
 | Temporary schema of a session (`pg_temp_3`) during pgTAP | outside the allowlist check | — |
 | Policy with the same name in `better_auth` | outside AC-3 (only `public` and `app`) | — |
 

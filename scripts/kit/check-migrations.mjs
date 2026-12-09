@@ -92,27 +92,31 @@ function zoektekst(tekst) {
 /**
  * Is a flattened statement the only insert form allowed in the R-DB-17 window:
  * `insert into app.retention [(…)] values (…)`, without `on conflict` and without `select` anywhere? Strings are
- * already blanked by `vlak`; the same words in a dollar-quoted body are refused (fail-closed).
- * @param {string} tekst
+ * already blanked by `vlak`; the same words in a dollar-quoted body are refused (fail-closed). A backslash anywhere
+ * in the raw statement is refused too: an escape string such as `E'\''` desynchronises the quote scanner, so
+ * `vlak` could blank a real `on conflict` (fail-closed).
+ * @param {{ vlak: string, ruw: string } | undefined} statement
  */
-function retentionInsert(tekst) {
+function retentionInsert(statement) {
+  if (!statement || statement.ruw.includes('\\')) return false;
+  const tekst = statement.vlak;
   const vorm = new RegExp(String.raw`^insert into ${RETENTION}(?: ?\([^)]*\))? ?values ?\(`);
   return vorm.test(tekst) && !/\bon conflict\b/.test(tekst) && !/\bselect\b/.test(tekst);
 }
 
 /**
  * Is `no force` at index `i` the exception of R-DB-17: on app.retention, followed by only plain
- * `insert into app.retention [(…)] values (…)` statements (no `on conflict`, no `select`) and then `force` on
- * app.retention?
- * @param {readonly string[]} vlakke
+ * `insert into app.retention [(…)] values (…)` statements (no `on conflict`, no `select`, no backslash) and then
+ * `force` on app.retention?
+ * @param {readonly { vlak: string, ruw: string }[]} up
  * @param {number} i
  */
-function retentionUitzondering(vlakke, i) {
-  if (!new RegExp(String.raw`^alter table ${RETENTION} no force row level security$`).test(vlakke[i] ?? ''))
+function retentionUitzondering(up, i) {
+  if (!new RegExp(String.raw`^alter table ${RETENTION} no force row level security$`).test(up[i]?.vlak ?? ''))
     return false;
   let j = i + 1;
-  while (retentionInsert(vlakke[j] ?? '')) j += 1;
-  return new RegExp(String.raw`^alter table ${RETENTION} force row level security$`).test(vlakke[j] ?? '');
+  while (retentionInsert(up[j])) j += 1;
+  return new RegExp(String.raw`^alter table ${RETENTION} force row level security$`).test(up[j]?.vlak ?? '');
 }
 
 /**
@@ -122,7 +126,7 @@ function retentionUitzondering(vlakke, i) {
  */
 function rlsFouten(sql) {
   const up = statements(upDeel(sql));
-  const vlakke = up.map(({ tekst }) => vlak(tekst));
+  const vlakke = up.map(({ tekst }) => ({ vlak: vlak(tekst), ruw: tekst }));
   const zonderTransactie = /^--\s*migrate:up\b[^\n]*\btransaction:false\b/m.test(sql);
   return up.flatMap(({ regel, tekst: ruw }, i) => {
     const tekst = zoektekst(ruw);

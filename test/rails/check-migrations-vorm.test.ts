@@ -133,6 +133,14 @@ describe('migratiepoorten/AC-5: geen RLS uit', () => {
   test('migratiepoorten/AC-5: insert with a column list and quoted "select" or "on conflict" text stays green', () => {
     expect(fixture('retention-column-list.sql')).toStrictEqual([]);
   });
+
+  test("migratiepoorten/AC-5: an upsert hidden behind an escape string E'\\'' in the retention window is refused", () => {
+    expect(fixture('retention-escape-string.sql')).toStrictEqual([regel('retention-escape-string.sql', 2, NOFORCE)]);
+  });
+
+  test('migratiepoorten/AC-5: a plain backslash in an insert inside the retention window is refused (fail-closed)', () => {
+    expect(fixture('retention-backslash.sql')).toStrictEqual([regel('retention-backslash.sql', 2, NOFORCE)]);
+  });
 });
 
 describe('migratiepoorten/AC-12: elke melding noemt bestand, regel, norm en toegestane vorm', () => {

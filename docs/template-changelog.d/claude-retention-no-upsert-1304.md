@@ -8,7 +8,7 @@ soort: gewijzigd
 
 ### Bij een update
 
-- An app migration with `on conflict` or `select` in an insert into `app.retention` between `no force` and `force` now
-  fails `pnpm check:migrations`. Check with `git grep -n -i "on conflict" -- db/migrations` before the update; the
-  template's own migrations have none. A committed migration does not change (R-DB-07): report such a hit to the
-  template owner before you merge the update.
+- An app migration with `on conflict`, `select` or a backslash in an insert into `app.retention` between `no force`
+  and `force` now fails `pnpm check:migrations`. Run `pnpm check:migrations` after the update; only such an insert
+  inside that window counts. A committed migration does not change (R-DB-07): report a failure to the template owner
+  before you merge the update.
