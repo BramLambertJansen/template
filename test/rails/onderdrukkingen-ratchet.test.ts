@@ -286,7 +286,7 @@ describe('onderdrukkingen-ratchet: koppeling met git', () => {
     expect(onderdrukkingMeldingenUitGit(root).some((m) => m.includes('a.ts: 2× complexity'))).toBe(true);
   });
 
-  // CHANGED (gate-basis/AC-5): without origin/main the result is now red locally and in CI (`<wat>: no base: …`; AC-tekst klopt);
+  // CHANGED (gate-basis/AC-5): without origin/main the result is now red locally and in CI (`<wat>: no base: …`; AC text holds);
   // `inCi` stays only for an invalid eslint-suppressions.json on the base, and there is no "let op" notice any more.
   test('onderdrukkingen-ratchet/AC-3 zonder origin/main: rood lokaal en in CI, geen let-op-melding', () => {
     const root = repo(BASIS);

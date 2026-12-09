@@ -372,7 +372,7 @@ describe('AC-26: zonder merge-base met origin/main toetsen alleen de boomregels'
     expect(regels).toStrictEqual([]);
   });
 
-  // CHANGED (gate-basis/AC-5): red locally and in CI, with `<wat>: no base: …` from gate-basis (Reuse and UX); AC-tekst klopt.
+  // CHANGED (gate-basis/AC-5): red locally and in CI, with `<wat>: no base: …` from gate-basis (Reuse and UX); AC text holds.
   test.each(['false', 'true'])(
     'gebouwd-zonder-nummer/AC-26: docs:normen:geen-basis is rood met GITHUB_ACTIONS=%s en begint met <wat>: no base:',
     async (ci) => {
