@@ -128,7 +128,7 @@ export async function gateFast(keuze, run = draai, write = (text) => process.std
 function rapporteer(uitslagen, naam, write) {
   const rood = uitslagen.filter((uitslag) => uitslag.code !== 0);
   const groen = uitslagen.filter((uitslag) => uitslag.code === 0);
-  const samenvatting = `✗ ${naam} rood: ${rood.map(({ script }) => script).join(', ')}\n`;
+  const samenvatting = `✗ ${naam} red: ${rood.map(({ script }) => script).join(', ')}\n`;
   const tests = falendeTests(rood.find(({ script }) => script === 'test:unit')?.output ?? '');
   const testblok = tests.length > 0 ? `Falende tests:\n${tests.join('\n')}\n` : '';
   // Header on red (lesson #1000): an output that is cut off halfway (pre-push in the cloud) still shows which gates and
@@ -140,7 +140,7 @@ function rapporteer(uitslagen, naam, write) {
   for (const regel of groen.flatMap(({ output }) => waarschuwingen(output))) write(`${regel}\n`);
   for (const { script, code, seconds } of uitslagen)
     write(`${code === 0 ? '✓' : '✗'} ${script} (${seconds.toFixed(1)} s)\n`);
-  write(rood.length === 0 ? `✓ ${naam} groen\n` : samenvatting);
+  write(rood.length === 0 ? `✓ ${naam} green\n` : samenvatting);
   write(testblok);
   return rood.length === 0 ? 0 : 1;
 }
@@ -213,7 +213,9 @@ if (import.meta.main) {
   // The part choice first: an unknown part stops without other output (ci-in-delen AC-4), also with little memory.
   const keuze = deelKeuze(process.argv.slice(2));
   if (keuze !== null && keuze.deel === null) {
-    console.error(`✗ gate:fast: onbekend deel ${keuze.naam}; kies ${DELEN.join(', ').replace(/, (?=[^,]*$)/, ' of ')}`);
+    console.error(
+      `✗ gate:fast: unknown part ${keuze.naam}; choose ${DELEN.join(', ').replace(/, (?=[^,]*$)/, ' or ')}`,
+    );
     process.exit(1);
   }
   // During this hardening: an ESLint process of 1,8 GiB next to the tests on a shared 8-GiB host filled the swap too.
@@ -222,7 +224,7 @@ if (import.meta.main) {
   const beperkt = weinigGeheugen();
   if (beperkt)
     console.info(
-      'gate:fast: weinig geheugen of hoge CPU-last (scripts/kit/geheugen.mjs); lint en tests draaien na elkaar',
+      'gate:fast: little memory or high CPU load (scripts/kit/geheugen.mjs); lint and tests run one after the other',
     );
   const args = keuze?.deel?.args ?? {};
   const run = (/** @type {string} */ script) => draai(script, args[script] ?? []);

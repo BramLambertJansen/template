@@ -224,12 +224,12 @@ export function eenheidMeldingen(nu, basis) {
 
 /** @param {ReturnType<typeof metingen>} m */
 function metingTekst(m) {
-  const regels = ['Metingen tegenover hun streefwaarde (ADR 0065; een meting, nooit rood):'];
+  const regels = ['Measurements against their target value (ADR 0065; a measurement, never red):'];
   for (const [soort, { streefwaarde, eenheid, aantal, boven, grootste }] of Object.entries(m)) {
-    const streef = streefwaarde === null ? 'geen streefwaarde' : `streefwaarde ${maat(streefwaarde, eenheid)}`;
-    regels.push(`${soort}: ${String(aantal)}, ${streef}${boven > 0 ? `, ${String(boven)} erboven` : ''}`);
+    const streef = streefwaarde === null ? 'no target value' : `target value ${maat(streefwaarde, eenheid)}`;
+    regels.push(`${soort}: ${String(aantal)}, ${streef}${boven > 0 ? `, ${String(boven)} above it` : ''}`);
     if (grootste.length > 0)
-      regels.push(`  grootste: ${grootste.map(({ naam, waarde }) => `${naam} ${maat(waarde, eenheid)}`).join(', ')}`);
+      regels.push(`  largest: ${grootste.map(({ naam, waarde }) => `${naam} ${maat(waarde, eenheid)}`).join(', ')}`);
   }
   return regels;
 }
@@ -254,7 +254,7 @@ async function meetScenarios(lezing, code) {
     /** @type {FeitenUitslag} */
     const feiten =
       zonder.length > 0
-        ? { bytes: null, reden: `regel zonder herkende feiten-aanroep: ${zonder.join(', ')}` }
+        ? { bytes: null, reden: `line without a recognised feiten call: ${zonder.join(', ')}` }
         : await feitenBytes(aanroep, lezing.lezer, code);
     const eigen = bestanden[naam] ?? { bytes: 0, ontbreekt: [] };
     const padregels = regels[naam] ?? { bytes: 0, ontbreekt: [] };
@@ -270,11 +270,11 @@ async function meetScenarios(lezing, code) {
  */
 function vergelijking(nu, basis, drempel) {
   if (basis === undefined) return '';
-  if (nu.totaal === null || basis.totaal === null) return '; geen vergelijking: feiten onbekend';
+  if (nu.totaal === null || basis.totaal === null) return '; no comparison: facts unknown';
   const groei = nu.totaal - basis.totaal;
-  if (groei >= KB) return `; let op: ${String(groei)} bytes gegroeid tegenover de basis (was ${String(basis.totaal)})`;
-  const boven = nu.totaal > drempel ? 'boven de drempel, ' : '';
-  return groei === 0 ? `; ${boven}gelijk aan de basis` : `; ${boven}was ${String(basis.totaal)}`;
+  if (groei >= KB) return `; let op: ${String(groei)} bytes grown against the base (was ${String(basis.totaal)})`;
+  const boven = nu.totaal > drempel ? 'above the threshold, ' : '';
+  return groei === 0 ? `; ${boven}equal to the base` : `; ${boven}was ${String(basis.totaal)}`;
 }
 
 /** @param {Record<string, Scenario>} nu @param {Record<string, Scenario> | null} basis */
@@ -282,12 +282,12 @@ function scenarioTekst(nu, basis) {
   return Object.entries(nu).map(([naam, t]) => {
     const doel = DOELEN[naam] ?? { drempel: Number.POSITIVE_INFINITY };
     const mist = [...t.ontbreekt, ...t.padregels.ontbreekt];
-    const feiten = t.feiten.bytes === null ? `onbekend (${t.feiten.reden})` : String(t.feiten.bytes);
+    const feiten = t.feiten.bytes === null ? `unknown (${t.feiten.reden})` : String(t.feiten.bytes);
     const totaal = t.totaal === null ? `${String(t.bytes)}+ bytes` : `${String(t.totaal)} bytes`;
-    const delen = `bestanden ${String(t.bytes)}, feiten ${feiten}, padregels ${String(t.padregels.bytes)}`;
-    const streef = doel.streefdoel === undefined ? '' : `streefdoel ${String(doel.streefdoel / KB)} KB, `;
-    const grens = Number.isFinite(doel.drempel) ? `; ${streef}drempel ${String(doel.drempel / KB)} KB` : '';
-    const ontbreekt = mist.length === 0 ? '' : ` (ontbreekt: ${mist.join(', ')})`;
+    const delen = `files ${String(t.bytes)}, facts ${feiten}, path rules ${String(t.padregels.bytes)}`;
+    const streef = doel.streefdoel === undefined ? '' : `target ${String(doel.streefdoel / KB)} KB, `;
+    const grens = Number.isFinite(doel.drempel) ? `; ${streef}threshold ${String(doel.drempel / KB)} KB` : '';
+    const ontbreekt = mist.length === 0 ? '' : ` (missing: ${mist.join(', ')})`;
     return `${naam}: ${totaal} (${delen}${grens})${ontbreekt}${vergelijking(t, basis?.[naam], doel.drempel)}`;
   });
 }
@@ -377,7 +377,7 @@ function basisVan(argv, cwd, ref) {
     const opties = { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] };
     return { ref: execFileSync('git', ['merge-base', 'refs/remotes/origin/main', ref ?? 'HEAD'], opties).trim() };
   } catch {
-    return { reden: 'basis niet te meten (geen origin/main of merge-base); meting zonder vergelijking' };
+    return { reden: 'base cannot be measured (no origin/main or merge-base); measurement without comparison' };
   }
 }
 
@@ -419,7 +419,7 @@ async function main(ruw) {
     const regels = [...kop, ...scenarioTekst(nu.scenarios, basis?.scenarios ?? null), ...meldingen, ...letOp];
     const tekst = `${[...regels, '', ...metingTekst(nu.metingen)].join('\n')}\n`;
     process.stdout.write(tekst);
-    naarSamenvatting('pnpm leespad (tegenover de basis)', regels);
+    naarSamenvatting('pnpm leespad (against the base)', regels);
   } catch (fout) {
     process.stderr.write(`leespad: ${fout instanceof Error ? fout.message : String(fout)}\n`);
     process.exitCode = 1;

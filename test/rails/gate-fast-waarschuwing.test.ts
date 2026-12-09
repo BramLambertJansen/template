@@ -29,7 +29,7 @@ describe('gate-fast ⚠-regels (AC-8)', () => {
     expect(code).toBe(0);
     expect(tekst.split('\n')).toContain(WAARSCHUWING);
     expect(tekst.indexOf(WAARSCHUWING)).toBeLessThan(tekst.indexOf('✓ test:unit ('));
-    expect(tekst).toContain('✓ gate:fast groen');
+    expect(tekst).toContain('✓ gate:fast green');
   });
 
   test('AC-8: alleen regels die met ⚠ en een spatie beginnen; de rest van de uitvoer blijft weg', async () => {

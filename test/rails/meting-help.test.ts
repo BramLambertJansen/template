@@ -7,10 +7,10 @@ function verwachtHelp(stdout: string) {
   for (const optie of ['--json', '--sessie', '--branch', '--help']) expect(stdout).toContain(optie);
   expect(stdout).toMatch(/(?:gebruik|usage)[^\n]*meting/i);
   expect(stdout).toMatch(/prompts[^\n]*PermissionRequest/i);
-  expect(stdout).toMatch(/(?:niet|geen)[^\n]*UserPromptSubmit/i);
-  expect(stdout).toMatch(/(?:niet|geen)[^\n]*eigenaarberichten/i);
-  expect(stdout).toMatch(/modus[^\n]*(?:alleen|uitsluitend)[^\n]*permissie/i);
-  expect(stdout).toMatch(/le(?:ge|eg)[^\n]*(?:geen bewijs|bewijst niet)[^\n]*(?:modus|mode)/i);
+  expect(stdout).toMatch(/(?:not|no)[^\n]*UserPromptSubmit/i);
+  expect(stdout).toMatch(/(?:not|no)[^\n]*owner messages/i);
+  expect(stdout).toMatch(/mode[^\n]*(?:only|exclusively)[^\n]*permission/i);
+  expect(stdout).toMatch(/empty[^\n]*(?:no evidence|does not prove)[^\n]*mode/i);
 }
 
 test('directe CLI --help legt de telbetekenis en alle bestaande opties uit', () => {

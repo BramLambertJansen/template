@@ -19,7 +19,7 @@ describe('ingangen', () => {
   });
 
   test('een node-aanroep in een vorm die de check niet kent, faalt dicht', () => {
-    expect(() => guardEntries(vlag)).toThrow(/onbekende node-aanroep.*--no-warnings/);
+    expect(() => guardEntries(vlag)).toThrow(/unknown node call.*--no-warnings/);
   });
 });
 

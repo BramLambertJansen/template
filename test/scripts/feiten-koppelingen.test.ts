@@ -19,7 +19,7 @@ import {
 
 const REPO = path.join(import.meta.dirname, '../..');
 const KOP =
-  '## koppelingen (register src/api/integrations/index.ts; ontbreekt = geen bouwsteen: stop, skill nieuwe-koppeling)';
+  '## koppelingen (register src/api/integrations/index.ts; ontbreekt = no building block: stop, skill nieuwe-koppeling)';
 const KENMERKEN = ['auth', 'direction', 'cadence', 'sensitivity', 'cost', 'source'];
 
 function feiten(args: readonly string[], options: { env?: NodeJS.ProcessEnv; hook?: string } = {}) {
@@ -35,11 +35,11 @@ const gebouwd = (info: IntegrationTraitInfo): string[] =>
   info.values.filter(({ built }) => built).map(({ value }) => value);
 const ontbreekt = (info: IntegrationTraitInfo): string[] =>
   info.values.filter(({ built }) => !built).map(({ value }) => value);
-const opsomming = (values: readonly string[]): string => (values.length === 0 ? '(geen)' : values.join(', '));
+const opsomming = (values: readonly string[]): string => (values.length === 0 ? '(none)' : values.join(', '));
 
 // The property line from "Tekst" of the spec, derived from the catalogue.
 function kenmerkRegel(info: IntegrationTraitInfo): string {
-  const naam = `${info.trait}${info.list ? ' (lijst)' : ''}`;
+  const naam = `${info.trait}${info.list ? ' (list)' : ''}`;
   return `- ${naam} · gebouwd: ${opsomming(gebouwd(info))} · ontbreekt: ${opsomming(ontbreekt(info))}`;
 }
 
@@ -78,7 +78,7 @@ describe('koppeling-agentlaag/AC-1: feiten.mjs koppelingen op het lege templater
     expect(r.stdout.trimEnd().split('\n')).toStrictEqual([
       KOP,
       'geregistreerd:',
-      '(geen)',
+      '(none)',
       'kenmerken:',
       ...catalogus.map(kenmerkRegel),
     ]);
@@ -92,7 +92,7 @@ describe('koppeling-agentlaag/AC-1: feiten.mjs koppelingen op het lege templater
     // A property without a missing value shows `ontbreekt: (geen)`.
     for (const info of catalogus.filter((item) => ontbreekt(item).length === 0)) {
       expect(regels).toContain(kenmerkRegel(info));
-      expect(kenmerkRegel(info)).toMatch(/ontbreekt: \(geen\)$/);
+      expect(kenmerkRegel(info)).toMatch(/ontbreekt: \(none\)$/);
     }
   });
 
@@ -210,7 +210,7 @@ describe('koppeling-agentlaag/AC-2: koppelingenOverzicht met het fixture-registe
   test('koppeling-agentlaag/AC-2: een leeg register geeft (geen) onder geregistreerd:', () => {
     const regels = regelsOnderKop(koppelingenOverzicht([], catalogus).inhoud);
 
-    expect(regels.slice(0, 3)).toStrictEqual(['geregistreerd:', '(geen)', 'kenmerken:']);
+    expect(regels.slice(0, 3)).toStrictEqual(['geregistreerd:', '(none)', 'kenmerken:']);
   });
 });
 
@@ -278,7 +278,7 @@ describe('koppeling-agentlaag/AC-6: plaats in de volgorde en in de keuzelijst', 
 
   test('koppeling-agentlaag/AC-6: een onbekende sectie noemt koppelingen in de keuzelijst', () => {
     const r = feiten(['onbekend']);
-    const keuzelijst = /Kies uit: (.+)$/m.exec(r.stderr)?.[1] ?? '';
+    const keuzelijst = /Choose from: (.+)$/m.exec(r.stderr)?.[1] ?? '';
 
     expect(r.status).toBe(2);
     expect(keuzelijst.split(', ')).toContain('koppelingen');

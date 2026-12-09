@@ -41,7 +41,7 @@ describe('gate-fast falende tests (leerpunt #957)', () => {
   test('leerpunt #957: het blok staat na de ✓/✗-lijst en de slotregel; de bestaande uitvoer erboven blijft', async () => {
     const { tekst } = await draai({ 'test:unit': `${fail('test/a.test.ts > x')}\n`, lint: 'schoon\n' });
 
-    expect(tekst.indexOf('Falende tests:')).toBeGreaterThan(tekst.indexOf('✗ gate:fast rood: test:unit'));
+    expect(tekst.indexOf('Falende tests:')).toBeGreaterThan(tekst.indexOf('✗ gate:fast red: test:unit'));
     expect(tekst.lastIndexOf('Falende tests:')).toBeGreaterThan(tekst.indexOf('✓ lint ('));
     expect(tekst).toContain('── test:unit ──\n');
     expect(tekst.endsWith('Falende tests:\ntest/a.test.ts > x\n')).toBe(true);

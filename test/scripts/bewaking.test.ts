@@ -263,7 +263,7 @@ describe('feiten.mjs fouttak (bewaking-zichtbaar/AC-4)', () => {
       env: { ...process.env, CLAUDECODE: undefined },
     });
 
-    expect(metCc.stderr).toMatch(/^⚠ bewaking niet te controleren: /m);
+    expect(metCc.stderr).toMatch(/^⚠ monitoring cannot be checked: /m);
     expect(metCc.stderr).toContain('✗ toolchain ontbreekt');
     expect(zonderCc.stderr).not.toContain('bewaking');
   });

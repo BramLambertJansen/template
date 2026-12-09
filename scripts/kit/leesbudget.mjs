@@ -62,7 +62,7 @@ export function grensMeldingen(lees) {
     .filter(({ waarde, grens }) => waarde >= Math.ceil(0.85 * grens))
     .map(
       ({ file, eenheid, grens, waarde }) =>
-        `let op: ${file}: ${String(waarde)} van ${String(grens)} ${eenheid}, op ${String(Math.floor((100 * waarde) / grens))} % van de grens; verplaats naar een lagere laag (ADR 0065)`,
+        `let op: ${file}: ${String(waarde)} of ${String(grens)} ${eenheid}, at ${String(Math.floor((100 * waarde) / grens))} % of the limit; move to a lower layer (ADR 0065)`,
     );
 }
 
@@ -111,7 +111,7 @@ const toen = (root, basis, file) => git(root, ['show', `${basis}:${file}`]);
 export function zonderBasis(root) {
   const { fout } = vergelijkingsbasis(root);
   if (fout === null) return [];
-  const wat = 'de krimpcontrole, het fragment- en changelogbehoud, de AC-dekking en de AC-tekst tegenover main';
+  const wat = 'the shrink check, the fragment and changelog retention, the AC coverage and the AC text against main';
   return [{ key: 'docs:normen:geen-basis', message: `${wat}: ${fout} (ADR 0067)` }];
 }
 

@@ -50,7 +50,7 @@ export function volgordeHernoemingen(root = '.', base = BASE) {
     .map(versie)
     .filter((getal) => getal !== undefined);
   const hoogste = Math.max(...versies);
-  if (hoogste + ouder.length > HOOGSTE) throw new Error(`geen versie vrij na ${String(hoogste)} in ${DIR}`);
+  if (hoogste + ouder.length > HOOGSTE) throw new Error(`no version free after ${String(hoogste)} in ${DIR}`);
   return ouder.map((van, i) => ({ van, naar: `${String(hoogste + i + 1).padStart(14, '0')}${van.slice(14)}` }));
 }
 

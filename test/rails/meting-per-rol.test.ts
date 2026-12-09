@@ -106,7 +106,7 @@ test('agents-leveren/AC-3: subagentsPerRol per sessie en per branch; een PreTool
 test('agents-leveren/AC-3: de tekstregel met runs, toolcalls en zonder telling', () => {
   const uit = meting(map({ sessie: runsAc3 }));
   expect(uit).toContain(
-    '  subagents: reviewer 3 runs, 48 toolcalls (1 zonder telling); developer 1 runs, 30 toolcalls\n',
+    '  subagents: reviewer 3 runs, 48 toolcalls (1 without a count); developer 1 runs, 30 toolcalls\n',
   );
 });
 
@@ -168,9 +168,9 @@ test('agents-leveren/AC-4: zonder weigeringen of runs is de waarde van beide rij
 test('agents-leveren/AC-2 en AC-3: --help noemt beide teldefinities letterlijk', () => {
   const uit = meting(map({}), '--help');
   expect(uit).toContain(
-    'weigeringen per rol: dezelfde weigeringen, naar de rol (a) van het geweigerde event; zonder rol: onbekend.',
+    'refusals per role: the same refusals, by the role (a) of the refused event; without a role: unknown.',
   );
   expect(uit).toContain(
-    'subagents per rol: PostToolUse en PostToolUseFailure van Agent (of Task), naar het subagenttype; toolcalls uit totalToolUseCount van de tool_response; ontbreekt die (een run op de achtergrond, een fout), dan zonder telling, geen nul.',
+    'subagents per role: PostToolUse and PostToolUseFailure of Agent (or Task), by subagent type; tool calls from totalToolUseCount of the tool_response; if that is missing (a run in the background, an error), then without a count, no zero.',
   );
 });

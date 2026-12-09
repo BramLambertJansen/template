@@ -36,46 +36,46 @@ const UUR = 60 * 60 * 1000;
 /** A subagent call: only the tool Agent or Task, not a command or path called `agent`. @param {Regel} r */
 const subagent = (r) => r.tool === 'Agent' || r.tool === 'Task';
 
-const HELP = `Gebruik: pnpm meting [--json] [--sessie <id>] [--branch <naam>] [--pr-tabel] [--schaduw] [--trend] [--help]
+const HELP = `Usage: pnpm meting [--json] [--sessie <id>] [--branch <naam>] [--pr-tabel] [--schaduw] [--trend] [--help]
 
-  --json           Dezelfde tellingen als JSON.
-  --sessie <id>    Alleen deze sessie.
-  --branch <naam>  Alleen deze branch binnen elke sessie.
-  --pr-tabel       Kerncijfers van één branch (--branch) als markdowntabel voor de PR-beschrijving: leespad (zie pnpm leespad),
-                   doorlooptijd, reviewrondes, CI-rood, weigeringen (bovengrens), weigeringen per rol en subagents per rol.
-  --schaduw        Per controle in .kit/schaduw.json (ADR 0106): "schaduw <naam>: <n> treffers, <m> sleutels, <s> sessies,
-                   eind <eind>", ook bij 0; een controle in de opslag zonder registerregel krijgt "(niet in register)".
-                   Met --branch alleen die branch, met --json als JSON. Meetregels Schaduw tellen nergens anders mee.
-  --trend          Kwaliteitstrend over de laatste twintig gemergde PR's (één gh api …/pulls?state=closed, REST): "let op:
-                   <maat> steeg" als CI-rood of reviewrondes (lokale meetdata; zonder data onbekend) gemiddeld hoger
-                   liggen over de laatste tien dan over de tien daarvoor. Minder dan twintig: te weinig data.
-  --help           Deze uitleg, zonder meetbestanden te lezen of gh aan te roepen.
+  --json           The same counts as JSON.
+  --sessie <id>    Only this session.
+  --branch <naam>  Only this branch within each session.
+  --pr-tabel       Key figures of one branch (--branch) as a markdown table for the PR description: reading path (see pnpm leespad),
+                   lead time, review rounds, CI red, refusals (upper bound), refusals per role and subagents per role.
+  --schaduw        Per check in .kit/schaduw.json (ADR 0106): "schaduw <naam>: <n> treffers, <m> sleutels, <s> sessies,
+                   eind <eind>", also at 0; a check in the store without a register line gets "(not in register)".
+                   With --branch only that branch, with --json as JSON. Schaduw measurement lines count nowhere else.
+  --trend          Quality trend over the last twenty merged PRs (one gh api …/pulls?state=closed, REST): "let op:
+                   <maat> rose" when CI red or review rounds (local measurement data; without data unknown) are higher
+                   on average over the last ten than over the ten before. Fewer than twenty: too little data.
+  --help           This explanation, without reading measurement files or calling gh.
 
-Teldefinities (alleen ontvangen en opgeslagen Claude Code-events):
-  prompts (in tekst: permissievragen): PermissionRequest-events, geen UserPromptSubmit of eigenaarberichten.
-  permissievragen per modus: alleen permissievragen, volgens hun permission_mode; ontbrekend = onbekend.
-  Een lege modusverdeling is geen bewijs van een permissiemodus, ook niet bij prompts 0.
-  In auto mode is een classifierbeslissing geen bewijs van een klik van de eigenaar.
-  eigenaarberichten: UserPromptSubmit na het eerste bericht van de sessie (de opdracht).
-  weigeringen: PermissionDenied of PreToolUse met ID zonder PostToolUse/PostToolUseFailure.
-  PreToolUse en PermissionDenied met dezelfde ID tellen samen eenmaal.
-  Een PreToolUse van een subagent (sleutel 'agent <type>') telt niet als weigering: die loopt tot hij klaar is.
-  reviewrondes (--pr-tabel): PreToolUse-aanroepen van 'agent reviewer', ontdubbeld op ID. CI-rood: gh-runs met conclusion failure.
-  Dit is een bovengrens: ook lopende, afgebroken of onvolledig geregistreerde aanroepen tellen mee.
-  Tijdens pnpm meting kan de meetaanroep zelf meetellen; na afronding kan de teller dalen.
-  Vergelijk dezelfde sessie/branch op hetzelfde afgeronde meetmoment; bewaar tijdstip en momentopname.
-  Een Read- of Edit-weigering door een deny-regel geeft geen hook-event en telt dus niet mee (Claude Code 2.1.312).
-  Een Bash-weigering door een deny-regel telt wel: PreToolUse zonder PostToolUse.
-  De hook is fail-open: ontbrekende registraties bewijzen geen nul; andere runtimes leveren niet vanzelf events.
-  weigeringen per rol: dezelfde weigeringen, naar de rol (a) van het geweigerde event; zonder rol: onbekend.
-  subagents per rol: PostToolUse en PostToolUseFailure van Agent (of Task), naar het subagenttype; toolcalls uit totalToolUseCount van de tool_response; ontbreekt die (een run op de achtergrond, een fout), dan zonder telling, geen nul.
-  beurten: Stop-events (een bovengrens).
-  pushes: PostToolUse voor git push; een proefpush telt niet mee.
-  ci-rondes: gh run list per branch, binnen eerste eventtijd tot laatste eventtijd + 60 minuten.
-  Een gh-fout, timeout of ontbrekend tijdvenster geeft onbekend, geen nul.
+Count definitions (only received and stored Claude Code events):
+  prompts (in text: permission requests): PermissionRequest events, no UserPromptSubmit or owner messages.
+  permission requests per mode: only permission requests, by their permission_mode; missing = unknown.
+  An empty mode distribution is no evidence of a permission mode, not even at prompts 0.
+  In auto mode a classifier decision is no evidence of a click by the owner.
+  owner messages: UserPromptSubmit after the first message of the session (the task).
+  refusals: PermissionDenied or PreToolUse with an ID without PostToolUse/PostToolUseFailure.
+  PreToolUse and PermissionDenied with the same ID count once together.
+  A PreToolUse of a subagent (key 'agent <type>') does not count as a refusal: it runs until it is done.
+  review rounds (--pr-tabel): PreToolUse calls of 'agent reviewer', deduplicated on ID. CI red: gh runs with conclusion failure.
+  This is an upper bound: running, aborted or incompletely registered calls count too.
+  During pnpm meting the measuring call itself can count; after completion the counter can drop.
+  Compare the same session/branch at the same completed measuring moment; keep the time and the snapshot.
+  A Read or Edit refusal by a deny rule gives no hook event and so does not count (Claude Code 2.1.312).
+  A Bash refusal by a deny rule does count: PreToolUse without PostToolUse.
+  The hook is fail-open: missing registrations prove no zero; other runtimes do not deliver events by themselves.
+  refusals per role: the same refusals, by the role (a) of the refused event; without a role: unknown.
+  subagents per role: PostToolUse and PostToolUseFailure of Agent (or Task), by subagent type; tool calls from totalToolUseCount of the tool_response; if that is missing (a run in the background, an error), then without a count, no zero.
+  turns: Stop events (an upper bound).
+  pushes: PostToolUse for git push; a trial push does not count.
+  ci-rondes: gh run list per branch, from the first event time to the last event time + 60 minutes.
+  A gh error, timeout or missing time window gives unknown, no zero.
 
-Opslag: METING_DIR (METRICS_DIR) of <git common dir>/agent-meting/ (gedeeld door worktrees, buiten git-tracking).
-Meer uitleg: docs/operations/agent-doorloop.md, "Metingen lezen".
+Storage: METING_DIR (METRICS_DIR) or <git common dir>/agent-meting/ (shared by worktrees, outside git tracking).
+More explanation: docs/operations/agent-doorloop.md, "Metingen lezen".
 `;
 
 /** @param {unknown} value @param {string} fallback */
@@ -400,7 +400,7 @@ export function alsJson(sessies) {
 
 /** @param {Map<string, number>} teller */
 function perSleutel(teller) {
-  const delen = [...teller].sort(([, a], [, b]) => b - a).map(([k, n]) => `${k === '' ? '(geen)' : k} ${String(n)}`);
+  const delen = [...teller].sort(([, a], [, b]) => b - a).map(([k, n]) => `${k === '' ? '(none)' : k} ${String(n)}`);
   return delen.length === 0 ? '' : ` (${delen.join(', ')})`;
 }
 
@@ -414,10 +414,10 @@ function rolDelen(teller) {
   return gesorteerd(teller, (n) => n).map(([rol, n]) => `${rol} ${String(n)}`);
 }
 
-/** `<rol> <runs> runs, <toolcalls> toolcalls`, with `(<n> zonder telling)` when `metZonder`. @param {Map<string, Runs>} teller @param {boolean} metZonder */
+/** `<rol> <runs> runs, <toolcalls> toolcalls`, with `(<n> without a count)` when `metZonder`. @param {Map<string, Runs>} teller @param {boolean} metZonder */
 function runDelen(teller, metZonder) {
   return gesorteerd(teller, (w) => w.runs).map(([rol, w]) => {
-    const zonder = metZonder && w.zonderTelling > 0 ? ` (${String(w.zonderTelling)} zonder telling)` : '';
+    const zonder = metZonder && w.zonderTelling > 0 ? ` (${String(w.zonderTelling)} without a count)` : '';
     return `${rol} ${String(w.runs)} runs, ${String(w.toolcalls)} toolcalls${zonder}`;
   });
 }
@@ -449,7 +449,7 @@ function branchTekst(naam, b) {
 
 /** @param {ReturnType<typeof overzicht>} sessies @param {string | null} dir */
 export function alsTekst(sessies, dir) {
-  if (sessies.size === 0) return `Geen metingen in ${dir ?? '(geen git-repo en geen METING_DIR of METRICS_DIR)'}.\n`;
+  if (sessies.size === 0) return `No measurements in ${dir ?? '(no git repo and no METING_DIR or METRICS_DIR)'}.\n`;
   const regels = [];
   for (const [sessie, t] of sessies) {
     regels.push(`sessie ${sessie}`, `  permissievragen ${String(t.prompts)}${perSleutel(t.promptsPerSleutel)}`);
@@ -527,7 +527,7 @@ export function prTabel(dir, branch, env) {
   /** @type {number | 'onbekend'} */
   const doorlooptijd = tijden === null ? 'onbekend' : Math.round((tijden.max - tijden.min) / 1000);
   return {
-    leespad: 'zie pnpm leespad',
+    leespad: 'see pnpm leespad',
     doorlooptijd,
     reviewrondes: reviews.size,
     ciRood: lijst === null ? 'onbekend' : lijst.filter((r) => r.conclusie === 'failure').length,
@@ -600,7 +600,7 @@ function main(argv) {
   }
   if (args.prTabel) {
     if (args.branch === undefined || args.branch === '' || args.branch.startsWith('-')) {
-      process.stderr.write('meting: --pr-tabel vraagt --branch <naam>\n');
+      process.stderr.write('meting: --pr-tabel needs --branch <naam>\n');
       process.exitCode = 1;
       return;
     }

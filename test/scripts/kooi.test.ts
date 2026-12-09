@@ -75,7 +75,7 @@ describe('kooi/AC-2: de werkmap', () => {
       },
     ],
   ])('weigert %s', (_naam, werkmap) => {
-    expect(() => controleerWerkmap(werkmap())).toThrow(/✗ kooi: werkmap/);
+    expect(() => controleerWerkmap(werkmap())).toThrow(/✗ kooi: worktree/);
   });
 
   test('een submap van de tijdelijke map mag', () => {
@@ -101,7 +101,7 @@ describe('kooi/AC-3: dicht vallen', () => {
   test('een proef zonder alleen-lezen bestandssysteem keurt de kooi af', () => {
     expect(beoordeelProef({ stdout: '', stderr: '' }, true)).toBe(MELDING_PROEF);
     expect(beoordeelProef({ stdout: 'Permission denied', stderr: '' }, true)).toBe(MELDING_PROEF);
-    expect(beoordeelProef({ stdout: 'x: Read-only file system', stderr: '' }, false)).toContain('start niet');
+    expect(beoordeelProef({ stdout: 'x: Read-only file system', stderr: '' }, false)).toContain('does not start');
     expect(beoordeelProef({ stdout: 'x: Read-only file system', stderr: '' }, true)).toBe('goed');
   });
 

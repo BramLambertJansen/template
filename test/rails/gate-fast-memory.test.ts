@@ -80,5 +80,5 @@ test('ook met weinig geheugen blijft een mislukte test rood en draaien de overig
   expect(result.status).toBe(1);
   expect(result.overlap).toBe(false);
   expect(result.calls.toSorted()).toStrictEqual(snelleGates().toSorted());
-  expect(result.stdout).toContain('gate:fast rood: test:unit');
+  expect(result.stdout).toContain('gate:fast red: test:unit');
 }, 30_000);

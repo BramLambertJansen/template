@@ -28,6 +28,6 @@ describe('padtabel/AC-13 feiten.mjs pad <pad>', () => {
   test('zonder argument: gebruiksregel en exit 1 (padtabel/AC-13)', () => {
     const uit = feiten('pad');
     expect(uit.status).toBe(1);
-    expect(uit.stderr).toContain('Gebruik: node scripts/kit/feiten.mjs pad <pad>');
+    expect(uit.stderr).toContain('Usage: node scripts/kit/feiten.mjs pad <pad>');
   });
 });

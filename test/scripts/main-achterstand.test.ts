@@ -35,7 +35,7 @@ describe('achterstandMelding', () => {
   test('één commit: enkelvoud en de merge-aanwijzing', () => {
     const tekst = achterstandMelding(1);
 
-    expect(tekst).toContain('1 commit achter op origin/main');
+    expect(tekst).toContain('1 commit behind origin/main');
     expect(tekst).not.toContain('1 commits');
     expect(tekst).toContain('git merge origin/main');
   });
@@ -43,7 +43,7 @@ describe('achterstandMelding', () => {
   test('meer commits: meervoud', () => {
     const tekst = achterstandMelding(5);
 
-    expect(tekst).toContain('5 commits achter op origin/main');
+    expect(tekst).toContain('5 commits behind origin/main');
     expect(tekst).toContain('git merge origin/main');
   });
 });
@@ -59,7 +59,7 @@ describe('achterstand', () => {
     expect(fetch?.timeout).toBeLessThanOrEqual(10_000);
     expect(fetch?.env?.['GIT_TERMINAL_PROMPT']).toBe('0');
     expect(tekst).toBe(achterstandMelding(3));
-    expect(tekst).toContain('3 commits achter op origin/main');
+    expect(tekst).toContain('3 commits behind origin/main');
   });
 
   test('geen achterstand: null', () => {
@@ -71,7 +71,7 @@ describe('achterstand', () => {
   });
 
   test('mislukte fetch: melding op basis van de laatste fetch', () => {
-    expect(achterstand(nepGit({ fetch: 1, count: '2' }).run)).toContain('2 commits achter op origin/main');
+    expect(achterstand(nepGit({ fetch: 1, count: '2' }).run)).toContain('2 commits behind origin/main');
   });
 
   test('mislukte fetch zonder achterstand: null', () => {
@@ -127,7 +127,7 @@ describe('script scripts/kit/main-achterstand.mjs', () => {
 
     expect(result.status).toBe(0);
     expect(result.stderr).toContain('⚠ ');
-    expect(result.stderr).toContain('2 commits achter op origin/main');
+    expect(result.stderr).toContain('2 commits behind origin/main');
   });
 
   test('zonder origin: geen melding, exit 0', () => {

@@ -240,7 +240,7 @@ describe('semantische-tokens/AC-18', () => {
   test('semantische-tokens/AC-18: een onbekende sectie noemt tokens in "Kies uit"', () => {
     const result = feiten(ROOT, 'onbestaand');
     expect(result.status).toBe(2);
-    const choices = /Kies uit: (.+)$/m.exec(result.stderr)?.[1] ?? '';
+    const choices = /Choose from: (.+)$/m.exec(result.stderr)?.[1] ?? '';
     expect(choices.split(/,\s*/)).toContain('tokens');
   });
 });

@@ -11,7 +11,7 @@ export async function dependencyViolations(baseDir) {
     ruleSet: { forbidden: config.forbidden },
     validate: true,
   });
-  if (typeof output === 'string') throw new Error('dependency-cruiser gaf geen resultaatobject');
+  if (typeof output === 'string') throw new Error('dependency-cruiser returned no result object');
   const comments = new Map(config.forbidden.map((rule) => [rule.name, rule.comment]));
   return output.summary.violations.map((violation) => ({
     key: `${violation.rule.name} ${violation.from} → ${violation.to}`,
@@ -24,8 +24,6 @@ export async function dependencyViolations(baseDir) {
 // Run on its own, this file would report nothing and exit with 0, while only the ratchet compares with
 // .kit/baseline.json (lesson #752). So no silent green: point to the gate, as check-docs.mjs does.
 if (import.meta.main) {
-  console.error(
-    '✗ depcruise draait alleen via de ratchet (vergelijking met .kit/baseline.json): gebruik `pnpm ratchet`.',
-  );
+  console.error('✗ depcruise runs only through the ratchet (comparison with .kit/baseline.json): use `pnpm ratchet`.');
   process.exitCode = 1;
 }

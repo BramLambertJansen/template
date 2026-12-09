@@ -125,8 +125,8 @@ describe('de volgorde in de ene kopie', () => {
     expect(readFileSync(setup.teller, 'utf8')).toBe('x');
     expect(overgebleven(setup.werkmap, PREFIX)).toEqual([path.basename(bewaardPad(result.stdout))]);
     expect(overgebleven(setup.werkmap, 'app-init-proef-')).toEqual([]);
-    const regels = result.stdout.split('\n').filter((regel) => regel.includes('haalt gate:fast'));
-    expect(regels).toEqual([`${NAAM}: time-entries haalt gate:fast na app:init`]);
+    const regels = result.stdout.split('\n').filter((regel) => regel.includes('passes gate:fast'));
+    expect(regels).toEqual([`${NAAM}: time-entries passes gate:fast after app:init`]);
   });
 
   test('een-proefkopie/AC-5: in een app geen app:init, wel de generator en de suite, en de slotregel zonder "na app:init"', () => {
@@ -135,7 +135,7 @@ describe('de volgorde in de ene kopie', () => {
     expect(result.code, result.alles).toBe(0);
     expect(gezien(setup)).toEqual([{ onderhoud: false, naam: 'app-template' }]);
     expect(readFileSync(setup.teller, 'utf8')).toBe('x');
-    expect(laatsteRegel(result.stdout)).toBe(`${NAAM}: time-entries haalt gate:fast`);
+    expect(laatsteRegel(result.stdout)).toBe(`${NAAM}: time-entries passes gate:fast`);
     expect(overgebleven(setup.werkmap, PREFIX)).toEqual([]);
   });
 });
@@ -146,9 +146,9 @@ describe('rood, met de stappen in de melding', () => {
     const result = draai(setup, ['eist-onderhoud']);
     expect(result.code).not.toBe(0);
     expect(result.alles).toContain('onderhoud ontbreekt');
-    expect(result.alles).toContain(`✗ ${NAAM}: eist-onderhoud faalt na app:init en new:resource (zie leerpunt #334)`);
+    expect(result.alles).toContain(`✗ ${NAAM}: eist-onderhoud fails after app:init and new:resource (see lesson #334)`);
     expect(result.alles.indexOf('eist-onderhoud: "node probe/onderhoud.mjs" faalde')).toBeLessThan(
-      result.alles.indexOf(`✗ ${NAAM}: eist-onderhoud faalt`),
+      result.alles.indexOf(`✗ ${NAAM}: eist-onderhoud fails`),
     );
     expect(overgebleven(setup.werkmap, PREFIX)).toEqual([]);
   });
@@ -163,14 +163,16 @@ describe('rood, met de stappen in de melding', () => {
     expect(draai(setup, ['zonder-generator']).code, 'zonder generatorbestand is de gate groen').toBe(0);
     const result = draai(setup, ['zonder-generator'], { modus: 'schrijf' });
     expect(result.code).not.toBe(0);
-    expect(result.alles).toContain(`✗ ${NAAM}: zonder-generator faalt na app:init en new:resource (zie leerpunt #334)`);
+    expect(result.alles).toContain(
+      `✗ ${NAAM}: zonder-generator fails after app:init and new:resource (see lesson #334)`,
+    );
   });
 
   test('een-proefkopie/AC-3 (app): in een app noemt de melding alleen new:resource', () => {
     const setup = opzet({ gates: APP_GATES });
     const result = draai(setup, ['zonder-generator'], { modus: 'schrijf' });
     expect(result.code).not.toBe(0);
-    expect(result.alles).toContain(`✗ ${NAAM}: zonder-generator faalt na new:resource`);
+    expect(result.alles).toContain(`✗ ${NAAM}: zonder-generator fails after new:resource`);
     expect(result.alles).not.toContain('leerpunt #334');
   });
 
@@ -178,7 +180,7 @@ describe('rood, met de stappen in de melding', () => {
     const setup = opzet({ readme: '# Iets anders\n\nGeen template.\n' });
     const result = draai(setup, ['teller']);
     expect(result.code).not.toBe(0);
-    expect(result.alles).toContain(`✗ ${NAAM}: app:init faalde in de kopie`);
+    expect(result.alles).toContain(`✗ ${NAAM}: app:init failed in the copy`);
     expect(gezien(setup)).toEqual([]);
     expect(existsSync(setup.teller)).toBe(false);
     expect(overgebleven(setup.werkmap, PREFIX)).toEqual([]);
@@ -212,7 +214,7 @@ describe('een-proefkopie/AC-8: de waarborgen van stap 1 en 9, met de nieuwe naam
     const setup = opzet({ nodeModules: false });
     const result = draai(setup, ['ok']);
     expect(result.code).not.toBe(0);
-    expect(result.alles).toContain(`✗ ${NAAM}: node_modules ontbreekt; draai eerst pnpm install`);
+    expect(result.alles).toContain(`✗ ${NAAM}: node_modules is missing; run pnpm install first`);
     expect(overgebleven(setup.werkmap, PREFIX)).toEqual([]);
   });
 
@@ -220,7 +222,7 @@ describe('een-proefkopie/AC-8: de waarborgen van stap 1 en 9, met de nieuwe naam
     const setup = opzet({ gates: null });
     const result = draai(setup, ['ok']);
     expect(result.code).toBe(1);
-    expect(result.alles).toContain(`✗ ${NAAM}: .claude/gates.json ontbreekt`);
+    expect(result.alles).toContain(`✗ ${NAAM}: .claude/gates.json is missing`);
     expect(overgebleven(setup.werkmap, PREFIX)).toEqual([]);
   });
 });

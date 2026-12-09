@@ -67,7 +67,7 @@ describe('adr', () => {
     // CHANGED (meting-stuurt/AC-5): the count line also counts the older accepted ADRs outside the ten newest.
     expect(overzicht).toHaveProperty(
       'overig',
-      '0 oudere geaccepteerd, 2 vervangen/vervallen (feiten adr --alle, ook voor een geldig ADR buiten de tien)',
+      '0 older geaccepteerd, 2 superseded/withdrawn (feiten adr --alle, also for a valid ADR outside the ten)',
     );
   });
 
@@ -114,13 +114,13 @@ describe('fase', () => {
 
     expect(overzicht).toHaveProperty('open', [
       'Nu · ST-09 (P1) — proef-app · fase 1 (stuk 6) · docs/roadmap.md:5',
-      'Volgende · ST-04 (P0) — audit: vervolg · fase onbekend → lees docs/roadmap.md:11 · spec audit-log (goedgekeurd)',
+      'Volgende · ST-04 (P0) — audit: vervolg · phase unknown → read docs/roadmap.md:11 · spec audit-log (goedgekeurd)',
       'Volgende · Versie en build-SHA · fase 1 (stuk 3f) · spec accountbeheer (gebouwd) · docs/roadmap.md:12',
       'Volgende · ST-10 (P1) — staging · fase 3 · docs/roadmap.md:13',
     ]);
     expect(overzicht).toHaveProperty('dod', 'Altijd · Fase 0 — Bewijs · Fase 3 — Release');
     expect(overzicht).toHaveProperty('regel', expect.stringContaining('docs/dod.md:3'));
-    expect(overzicht).toHaveProperty('anders', expect.stringContaining('lees docs/roadmap.md'));
+    expect(overzicht).toHaveProperty('anders', expect.stringContaining('read docs/roadmap.md'));
   });
 
   test.each([
@@ -128,7 +128,7 @@ describe('fase', () => {
     { naam: 'roadmap zonder ## Nu en ## Volgende', roadmap: '# Roadmap\n\n## Gebouwd\n\n- [x] a\n' },
   ])('$naam: terugval "onbekend → lees docs/roadmap.md"', ({ roadmap }) => {
     expect(faseOverzicht({ roadmap, dod: DOD, specs: SPECS })).toStrictEqual({
-      fase: 'onbekend → lees docs/roadmap.md',
+      fase: 'unknown → read docs/roadmap.md',
     });
   });
 
@@ -152,7 +152,7 @@ describe('aanroep', () => {
   test('onbekende sectie: status 2 en de keuzelijst met fase', () => {
     const r = feiten('roadmap');
 
-    expect([r.status, r.stderr.includes('Onbekende sectie: roadmap'), r.stderr.includes('fase')]).toStrictEqual([
+    expect([r.status, r.stderr.includes('Unknown section: roadmap'), r.stderr.includes('fase')]).toStrictEqual([
       2,
       true,
       true,
@@ -164,6 +164,6 @@ describe('tekstweergave', () => {
   test('een lege lijst blijft zichtbaar als (geen), zodat een permissie zonder rollen niet als rollenloos verdwijnt', () => {
     const tekst = toText([{ naam: 'permissies', inhoud: [{ permissie: 'x:read', rollen: [] }] }]);
 
-    expect(tekst).toBe('## permissies\n- x:read · (geen)');
+    expect(tekst).toBe('## permissies\n- x:read · (none)');
   });
 });

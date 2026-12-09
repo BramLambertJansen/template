@@ -69,7 +69,7 @@ describe('agent-samenvoegen/AC-13 feiten.mjs pad: wie merget, template', () => {
 
 describe('agent-samenvoegen/AC-13 feiten.mjs pad: wie merget, app', () => {
   test('agent-samenvoegen/AC-13: app, docs/specs/x.md: merge hoofdsessie met de statusregel-toelichting', () => {
-    eindigtOp('docs/specs/x.md', { app: true }, ', merge hoofdsessie (statusregel van een spec: eigenaar)');
+    eindigtOp('docs/specs/x.md', { app: true }, ', merge hoofdsessie (status line of a spec: eigenaar)');
   });
 
   test('agent-samenvoegen/AC-13: app, docs/template/specs/x.md is core-zone: merge eigenaar', () => {
