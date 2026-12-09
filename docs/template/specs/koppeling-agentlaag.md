@@ -103,8 +103,8 @@ The six specs are in the skill as a link `docs/specs/<naam>.md`. No URL.
 
 ### Template, golden path, agents
 
-- `docs/specs/_template.md` and `scripts/kit/templates/spec.md.tmpl` (OV-3): a new heading directly after "Routes en foutcodes",
-  verbatim below; in `spec.md.tmpl` with the text `n.v.t. — geen externe dienst.`
+- `docs/specs/_template.md` and `scripts/kit/templates/spec.md.tmpl` (OV-3): a new heading directly after "Routes and error codes",
+  verbatim below; in `spec.md.tmpl` with the text `n/a — no external service.`
 
   ```
   ## Koppeling
@@ -172,8 +172,8 @@ n/a — no screen.
 - **koppeling-agentlaag/AC-10** — The skill, the section "Koppeling" of `_template.md` and the chapter "Koppeling met een externe
   dienst" in the golden path contain no `http://`, `https://` or `www.`.
   Test: `test/rails/koppeling-agentlaag.test.ts`
-- **koppeling-agentlaag/AC-11** — `_template.md` has `## Koppeling` directly after `## Routes en foutcodes`, with the six
-  trait names, the six columns, `n.v.t.` and "app-ADR"; `test/rails/new-resource-spec-vorm.test.ts` stays unchanged and green.
+- **koppeling-agentlaag/AC-11** — `_template.md` has `## Integration` directly after `## Routes and error codes`, with the six
+  trait names, the six columns, `n/a` and "app ADR"; `test/rails/new-resource-spec-vorm.test.ts` stays green.
   Test: `test/rails/koppeling-agentlaag.test.ts`
 - **koppeling-agentlaag/AC-12** — The golden path has `## Koppeling met een externe dienst` with the skill and links to the
   six specs, and no longer the sentence "Het volledige hoofdstuk volgt". Test: `test/rails/koppeling-agentlaag.test.ts`

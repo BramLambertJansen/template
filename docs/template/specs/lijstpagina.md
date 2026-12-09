@@ -266,7 +266,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 - **lijstpagina/AC-23** — Given `pnpm new:resource notities`:
   - the generated `src/api/routes/notities.ts` names `decodeListCursor`, `containsPattern` and `#core/api/route/list-query.ts`, and no longer contains the sentence
     "escape `%`, `_` en `\` in `q`" (the form from `scripts/kit/templates/route.ts.tmpl`, line 14);
-  - the generated spec keeps the sentence "In `q` worden `%`, `_` en `\` ge-escaped" and names `containsPattern` with it, and with the cursor
+  - the generated spec keeps the sentence "In `q`, `%`, `_` and `\` are escaped" and names `containsPattern` with it, and with the cursor
     `decodeListCursor`;
   - `check:new-resource` passes. Test: `test/rails/new-resource-lijst.test.ts`
 - **lijstpagina/AC-24** — Given accounts with the ASCII names "<p> Bravo", "<p> Alfa" and "<p> Charlie" (`<p>` a unique prefix per test) and an
