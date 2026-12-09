@@ -54,8 +54,8 @@ as `app_migrator` and is only created in `test/`).
 only in the form of R-DB-17. `db/tests/migratiepoorten.sql`: only the schemas `public`, `app`, `better_auth` and `tap`, every
 FK to `better_auth."user"` with `on delete cascade` or `set null`, unique policy names (spec migratiepoorten).
 `pnpm check:snapshot` (snapshot comparison, in `gate:slow`) and `check-policies` (every policy a pgTAP assert by name, in `pnpm test:db`).
-ST-05 deel C: `app.delete_account` (class `client`, `db/migrations/20261201130000_delete_account.sql`;
-R-PRIV-02, R-DB-14). ST-03: role `app_jobs`
+ST-05 deel C: `app.delete_account` (class `client`, `db/migrations/20261201130000_delete_account.sql`, second admin check
+after the lock in `20261209120000_delete_account_recheck.sql`; R-PRIV-02, R-DB-14). ST-03: role `app_jobs`
 (runbook `docs/operations/rollen.md`), `withJob()` and `checkJobsDatabase()`, `app.retention_targets()` and `app.purge_expired`
 (class `job`), and the mail outbox `app.mail_outbox` with `app.enqueue_mail` (class `client`) and `app.claim_mail`,
 `app.mark_mail_sent`, `app.mark_mail_failed` (class `job`; R-JOB-05, runbook `docs/operations/mail-outbox.md`).
