@@ -28,6 +28,7 @@ interface PartFindings {
 interface HelperModule {
   STRING_CLASSES: readonly string[];
   partFindings: (root: string, fixture: unknown, config: PartConfig) => PartFindings;
+  namedAcIds: (value: string) => Set<string>;
 }
 interface AcRef {
   ns: string;
@@ -269,22 +270,12 @@ describe('english-conversion-strings/AC-7: (c) AC ids of the base', () => {
     expect(names(findings.lost, 'src/a.ts'), JSON.stringify(findings)).toBe(true);
   });
 
-  test('english-conversion-strings/AC-7: a bare AC id stored with an empty ns is found at the base and lost when a translation drops it', async () => {
-    const bare = `AC-${String(5)}`;
-    const base = { 'src/a.ts': sourceFile(nlString, bare) };
-    const fixture = { acIds: { 'src/a.ts': [{ ns: '', ac: 5 }] } };
-    const { namedAcIds } = unsafeCast<{ namedAcIds: (value: string) => Set<string> }>(
-      await import(HELPER),
-      'dynamic import',
-    );
-    expect([...namedAcIds(base['src/a.ts'])], 'the base names the bare id (precondition)').toEqual([bare]);
-    const kept = await judge({
-      repo: partRepo(base, { 'src/a.ts': sourceFile('The file could not be read', bare) }),
-      fixture,
-    });
-    expect(kept.lost, JSON.stringify(kept)).toEqual([]);
-    const dropped = await judge({ repo: partRepo(base), fixture });
-    expect(dropped.lost, JSON.stringify(dropped)).toEqual([`src/a.ts: ${bare} lost`]);
+  test('english-conversion-strings/AC-7: namedAcIds pins a namespaced AC id but not a bare one, which a fixture cannot store', async () => {
+    const { namedAcIds } = await loadHelper();
+    expect(typeof namedAcIds, 'english-part.ts does not export namedAcIds').toBe('function');
+    const bare = `AC-${String(4)}`;
+    const text = `// Reads the file (${joinId(NS, 3)}, ${bare}).\n`;
+    expect([...namedAcIds(text)]).toEqual([joinId(NS, 3)]);
   });
 });
 
