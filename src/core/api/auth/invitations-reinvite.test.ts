@@ -26,7 +26,7 @@ function fixture(options: { user?: boolean; credential?: boolean } = {}) {
       }),
       api: { requestPasswordReset: send },
     },
-    'test: alleen de interne herinvite-stappen worden gebruikt',
+    'test: only the internal reinvite steps are used',
   );
   return { auth, deleteMany, send, calls };
 }
@@ -35,7 +35,7 @@ function fixture(options: { user?: boolean; credential?: boolean } = {}) {
 // route's commit, and makes no token or mail itself: the worker does that with sendCoreMail. No afterCommit and no
 // lifecycle any more.
 describe('reinviteUser', () => {
-  test('outbox/AC-21: wist de oude tokens direct, zonder requestPasswordReset', async () => {
+  test('outbox/AC-21: erases the old tokens at once, without requestPasswordReset', async () => {
     const { auth, deleteMany, send, calls } = fixture();
     await reinviteUser(auth, 'u1');
     expect(deleteMany).toHaveBeenCalledTimes(1);
@@ -50,7 +50,7 @@ describe('reinviteUser', () => {
     });
   });
 
-  test('outbox/AC-21: de tokens zijn weg voordat de route-transactie commit (geen afterCommit nodig)', async () => {
+  test('outbox/AC-21: the tokens are gone before the route transaction commits (no afterCommit needed)', async () => {
     const { auth, deleteMany, send } = fixture();
     const effects = createRouteEffects();
     await effects.run(async () => {
@@ -61,14 +61,14 @@ describe('reinviteUser', () => {
     expect(send).not.toHaveBeenCalled();
   });
 
-  test('outbox/AC-21: faalt het verwijderen, dan gooit reinviteUser en is er niets verstuurd', async () => {
+  test('outbox/AC-21: if the deletion fails, reinviteUser throws and nothing is sent', async () => {
     const { auth, deleteMany, send } = fixture();
     deleteMany.mockRejectedValueOnce(new Error('delete failed'));
     await expect(reinviteUser(auth, 'u1')).rejects.toThrow('delete failed');
     expect(send).not.toHaveBeenCalled();
   });
 
-  test('outbox/AC-21: onbekende gebruiker en actief account gooien zonder iets te verwijderen', async () => {
+  test('outbox/AC-21: an unknown user and an active account throw without deleting anything', async () => {
     const missing = fixture({ user: false });
     await expect(reinviteUser(missing.auth, 'u1')).rejects.toBeInstanceOf(AccountNotFoundError);
     const active = fixture({ credential: true });

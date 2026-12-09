@@ -3,7 +3,7 @@ import { unsafeCast } from '../../shared/unsafe-cast.ts';
 import type { Auth } from './auth.ts';
 import { listOwnSessions } from './profile.ts';
 
-test('de sessielijst vraagt actieve sessies en sluit beide verlopen termijnen uit', async () => {
+test('the session list asks for active sessions and excludes both expired terms', async () => {
   const now = Date.now();
   const session = (id: string, age: number, expiresAt: number) => ({
     id,
@@ -28,7 +28,7 @@ test('de sessielijst vraagt actieve sessies en sluit beide verlopen termijnen ui
         internalAdapter: { listSessions, findUserById: () => Promise.resolve({ sessionVersion: 1 }) },
       }),
     },
-    'test: de sessielijst leest actieve sessies en de huidige gebruikersgeneratie',
+    'test: the session list reads active sessions and the current user generation',
   );
   const result = await listOwnSessions(auth, { userId: 'u1', sessionId: 'current' }, now);
   expect(result.map((item) => item.id)).toEqual(['current']);

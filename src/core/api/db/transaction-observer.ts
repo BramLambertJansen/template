@@ -6,6 +6,6 @@ export function reportTransactionOutcome(options: WithUserOptions, outcome: Tran
   try {
     options.onTransactionOutcome?.(outcome);
   } catch (error) {
-    logUnexpectedError({ requestId: options.requestId, label: 'database: transactie-uitkomstobserver mislukt' }, error);
+    logUnexpectedError({ requestId: options.requestId, label: 'database: transaction outcome observer failed' }, error);
   }
 }

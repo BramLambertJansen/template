@@ -31,12 +31,12 @@ function fixture(failAt?: 'commit' | 'rollback') {
   });
   const pool = unsafeCast<Pool>(
     { connect: () => Promise.resolve(client) },
-    'test: pg-drivergrens met gecontroleerd verloren bevestigingen',
+    'test: pg driver boundary with acknowledgements lost in a controlled way',
   );
   return { client, events, committed: () => committed, withUser: createWithUser(pool) };
 }
 
-test('bevestigde commit wordt precies eenmaal en na vrijgeven gerapporteerd', async () => {
+test('a confirmed commit is reported exactly once and after release', async () => {
   const t = fixture();
   const outcome = vi.fn((value: TransactionOutcome) => t.events.push(value));
   await expect(
@@ -46,7 +46,7 @@ test('bevestigde commit wordt precies eenmaal en na vrijgeven gerapporteerd', as
   expect(t.events.slice(-2)).toEqual(['release:false', 'committed']);
 });
 
-test('een bevestigde rollback van het werk wordt na vrijgeven gerapporteerd', async () => {
+test('a confirmed rollback of the work is reported after release', async () => {
   const t = fixture();
   const error = new Error('handler failed');
   const outcome = vi.fn((value: TransactionOutcome) => t.events.push(value));
@@ -57,7 +57,7 @@ test('een bevestigde rollback van het werk wordt na vrijgeven gerapporteerd', as
   expect(t.events.slice(-3)).toEqual(['rollback', 'release:false', 'rolledBack']);
 });
 
-test('verloren COMMIT-bevestiging blijft onbekend en vernietigt de verbinding', async () => {
+test('a lost COMMIT acknowledgement stays unknown and destroys the connection', async () => {
   const t = fixture('commit');
   const outcome = vi.fn();
   await expect(
@@ -68,7 +68,7 @@ test('verloren COMMIT-bevestiging blijft onbekend en vernietigt de verbinding', 
   expect(t.client.release).toHaveBeenCalledExactlyOnceWith(true);
 });
 
-test('een mislukte ROLLBACK is geen bewijs van terugdraaien', async () => {
+test('a failed ROLLBACK is no proof of a rollback', async () => {
   const t = fixture('rollback');
   const error = new Error('handler failed');
   const outcome = vi.fn();
@@ -79,7 +79,7 @@ test('een mislukte ROLLBACK is geen bewijs van terugdraaien', async () => {
   expect(t.client.release).toHaveBeenCalledWith(true);
 });
 
-test('route-cleanup verwijdert niets wanneer COMMIT al toegepast is maar de bevestiging ontbreekt', async () => {
+test('route cleanup deletes nothing when COMMIT was already applied but the acknowledgement is missing', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
   const t = fixture('commit');
   const effects = createRouteEffects({ requestId });
@@ -103,7 +103,7 @@ test('route-cleanup verwijdert niets wanneer COMMIT al toegepast is maar de beve
   expect(cleanup).not.toHaveBeenCalled();
 });
 
-test('route-cleanup blijft werken na een bevestigde rollback', async () => {
+test('route cleanup keeps working after a confirmed rollback', async () => {
   const t = fixture();
   const effects = createRouteEffects();
   const cleanup = vi.fn(() => {
@@ -123,7 +123,7 @@ test('route-cleanup blijft werken na een bevestigde rollback', async () => {
   expect(t.events.slice(-2)).toEqual(['release:false', 'cleanup']);
 });
 
-test('de rate-limitcommit is geen commitbewijs voor een later mislukte route', async () => {
+test('the rate-limit commit is no proof of commit for a route that fails later', async () => {
   const t = fixture();
   const outcome = vi.fn();
   await expect(
@@ -137,7 +137,7 @@ test('de rate-limitcommit is geen commitbewijs voor een later mislukte route', a
   expect(outcome).toHaveBeenCalledExactlyOnceWith('rolledBack');
 });
 
-test('een observerfout vervangt geen gecommitteerd resultaat en lekt geen foutinhoud', async () => {
+test('an observer error replaces no committed result and leaks no error content', async () => {
   const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
   const t = fixture();
   await expect(
