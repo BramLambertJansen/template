@@ -73,8 +73,9 @@ export function acDekking(boom)            // → Map<specpad, Dekking> voor elk
 ```
 
 **AC id form (AC-30).** An AC id is `AC-<n>` with an optional single lowercase letter suffix: `AC-5`, `AC-5b`. Every
-parser of AC ids in `rails/hooks/lib/` and `scripts/kit/` uses one shared fragment exported from
-`rails/hooks/lib/ac-dekking.mjs` (`rails/hooks/` imports nothing from `scripts/kit/`). Ids sort naturally: by number,
+parser of AC ids in `rails/hooks/lib/` and `scripts/kit/` uses one shared fragment `AC_NR`, defined in
+`rails/hooks/lib/ac-id.mjs` and re-exported by `rails/hooks/lib/ac-dekking.mjs` (`rails/hooks/` imports nothing from
+`scripts/kit/`). Ids sort naturally: by number,
 then a bare id before its suffixed ones (`AC-5`, `AC-5b`, `AC-10`). `AC-1` and `AC-1a` are different ids: a test that
 names only one does not cover the other.
 
@@ -410,7 +411,7 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
 ## Test plan
 
 - Unit, pure: `test/rails/ac-dekking.test.ts` (new), with an in-memory tree per case: AC-5, AC-6, AC-16, AC-17,
-  AC-22, AC-23, AC-30 and AC-25 (via `specs(lezer, map)` with an in-memory reader). In addition an import test: the
+  AC-22, AC-23 and AC-25 (via `specs(lezer, map)` with an in-memory reader), and AC-30. In addition an import test: the
   import specifiers of `rails/hooks/lib/ac-dekking.mjs` (new) contain no `node:fs`, `node:child_process` or `scripts/kit`.
 - Against the merge-base: `test/rails/ac-dekking-basis.test.ts` (new), a temporary git repo with `origin/main` per
   case: AC-18, AC-19, AC-21, AC-26 and AC-29; per case also that `.kit/baseline.json` has no new key after `ratchet:update`.
