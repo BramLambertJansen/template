@@ -477,13 +477,12 @@ Parts Y and Z — templates
   `.github/pull_request_template.md`, when the part Z test reads them, then they hold no Dutch prose unit, and a PR body
   filled from the English PR template with a lesson section is read by `scripts/kit/leerpunt.mjs` and
   `scripts/kit/leerpunt-bewijs.mjs` with the same result as the Dutch body of the base. Test:
-  `test/scripts/english-strings-z.test.ts` (new)
+  `test/scripts/english-strings-z.test.ts`
 - **english-conversion-strings/AC-34** — Given `.github/ISSUE_TEMPLATE/leerpunt.yml` at the head, when the part Z test
   renders a submission from it (each field label as a `### ` heading with a sample answer, the first option of each
   dropdown), then `scripts/kit/leerpunt-check.mjs` accepts it as a complete lesson with the same kind and place as the
   Dutch submission of the base; the form name, title prefix, descriptions, labels and options hold no Dutch unit; the
   file name and the applied label are unchanged (`leerpunt`, phase 8). Test: `test/scripts/english-strings-z.test.ts`
-  (new)
 
 ## Edge cases
 

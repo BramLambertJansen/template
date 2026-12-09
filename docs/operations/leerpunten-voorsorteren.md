@@ -22,7 +22,7 @@ no branches, commits or PRs. The owner decides; you only pre-sort.
      the comment) or `leerpunt-zonder-bewijs` (closed without closing evidence; name what is missing: a PR with section
      `## Leerpunt` or a comment `achterhaald: <reden>`).
    - **Can close**: already resolved on main or outdated; name the PR with closing evidence or the reason for `achterhaald:`.
-   - **Schrappen of vereenvoudigen**: every issue with that place, only in this bin (never "Small"); sorted by the measured
+   - **Remove or simplify**: every issue with that place, only in this bin (never "Small"); sorted by the measured
      gain from `Meting:`, with per issue whether `Overname:` really absorbs the covered risk.
    - **Small**: a limited fix within existing behaviour, not critical; an agent can pick it up and merge it itself if the PR touches no
      owner path and no status line of a spec (framework R-REPO-01, ADR 0093) and the checks are green, with a test that fails on the base.
@@ -34,7 +34,7 @@ no branches, commits or PRs. The owner decides; you only pre-sort.
    number of returners.
 6. CI duration: fetch the runs of the workflows on `main` of the last seven days and the seven days before (GitHub Actions,
    read-only). Name the three jobs with the longest median duration, with both medians. If a job grows by more than 20 percent,
-   propose a lesson with place "Schrappen of vereenvoudigen" in the report; file nothing. No access to the runs:
+   propose a lesson with place "Remove or simplify" in the report; file nothing. No access to the runs:
    say so in one sentence.
 7. End with a short overview: per bin the issue numbers with title, then at most three recommended first steps. At most
    40 lines. If there are no open lessons and no labels from the first bin, say so in one sentence.
