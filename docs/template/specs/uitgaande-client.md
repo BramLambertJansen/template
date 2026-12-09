@@ -169,7 +169,7 @@ Against the fake partner; "no call" means that its counter stays 0.
   Test: `src/core/api/outbound/usage.test.ts`
 - **uitgaande-client/AC-11** — Given a 200 that does not match the schema or is not JSON, then `UPSTREAM_INVALID`; a 204 or empty
   200 gives the schema `undefined`. A route of `createApp` that returns that error responds 502 with exactly `{ code, requestId }`,
-  without `partner-geheim` from the partner body. Test: `src/core/api/outbound/index.test.ts`
+  without `partner-secret` from the partner body. Test: `src/core/api/outbound/index.test.ts`
 - **uitgaande-client/AC-12** — Given a 404 without `expect`, then `UPSTREAM_INVALID`; with `expect: [404]` `{ ok: false, status: 404 }`
   and a spy on `cancel` sees the body aborted; with `expect: [429]` or `[500]` an `OutboundUsageError` without a call.
   Test: `src/core/api/outbound/index.test.ts`
