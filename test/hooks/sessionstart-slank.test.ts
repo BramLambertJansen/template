@@ -103,7 +103,7 @@ describe('sessionstart-slank AC-2: de doctor in één regel', () => {
   });
 
   test('sessionstart-slank AC-3: een onleesbare uitslag meldt laatste e2e: onbekend', () => {
-    expect(tekst({ lastRun: 'geen json' })).toContain('last e2e: unknown');
+    expect(tekst({ lastRun: 'geen json' })).toContain('last e2e run: unknown');
   });
 
   test('sessionstart-slank AC-2: een ✗ die niet "niet bereikbaar" is, blijft ongewijzigd staan', () => {
@@ -132,7 +132,9 @@ describe('sessionstart-slank AC-3: e2e alleen bij een niet-geslaagde uitslag', (
   });
 
   test('sessionstart-slank AC-3: een gefaalde uitslag wordt gemeld', () => {
-    expect(tekst({ lastRun: '{"status": "failed", "failedTests": ["a"]}' }).split('\n')).toContain('last e2e: failed');
+    expect(tekst({ lastRun: '{"status": "failed", "failedTests": ["a"]}' }).split('\n')).toContain(
+      'last e2e run: failed',
+    );
   });
 });
 

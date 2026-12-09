@@ -117,10 +117,7 @@ test('in een andere worktree: scripts/ van die worktree is een gate in voorRevie
 test('kapotte invoer: faalt dicht (exit 2)', () => {
   const result = run('geen json');
 
-  expect([result.status, result.stderr.startsWith('rolhek: internal error, therefore refused')]).toStrictEqual([
-    2,
-    true,
-  ]);
+  expect([result.status, result.stderr.startsWith('rolhek: internal error, so refused')]).toStrictEqual([2, true]);
 });
 
 test('.claude/settings.json registreert het rolhek voor Edit, Write en Bash', () => {

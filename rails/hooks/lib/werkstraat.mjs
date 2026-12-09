@@ -556,7 +556,7 @@ export function sessionStart(deps) {
   const changed = deps.changed();
   const lastRun = deps.read('.runner-output/test-results/.last-run.json');
   const e2e = lastRun === null ? undefined : (/"status":\s*"(\w+)"/.exec(lastRun)?.[1] ?? 'unknown');
-  const status = e2e === undefined || e2e === 'passed' ? '' : `last e2e: ${e2e}`;
+  const status = e2e === undefined || e2e === 'passed' ? '' : `last e2e run: ${e2e}`;
   const doctor = doctorKort(deps.run('scripts/doctor.sh', ['--quick']).output.trim());
   const versie = deps.run('claude', ['--version'], { timeout: 5000 });
   const claude = claudeVersieMelding(versie.code === 0 ? versie.output : null).join('\n');

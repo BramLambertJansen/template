@@ -113,7 +113,7 @@ registerHooks({
       env: { ...process.env, CLAUDE_PROJECT_DIR: root },
     });
     expect([result.status, result.stdout]).toStrictEqual([2, '']);
-    expect(result.stderr).toContain('rolhek: internal error, therefore refused: runner kapot');
+    expect(result.stderr).toContain('rolhek: internal error, so refused: runner kapot');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
