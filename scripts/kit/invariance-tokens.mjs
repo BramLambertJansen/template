@@ -188,7 +188,9 @@ function literalOf(node, raw) {
 /**
  * A4 under the kind `strings` (spec english-conversion-strings, Check rule 1): every token equal except the text of
  * string literals, template parts and regex bodies, which are returned as `pairs` for the reference rules; regex flags,
- * delimiters, `${…}` boundaries and JSX text stay. Directive comments as in tokenCompare.
+ * template and regex delimiters, `${…}` boundaries and JSX text stay. Prettier reflow is no change: a trailing comma
+ * before `)`, `]` or `}` is dropped on both sides and a plain string may switch between `'` and `"`. Directive comments
+ * as in tokenCompare.
  * @param {string} oldText
  * @param {string} newText
  * @param {{ file: string, prefixes?: readonly Entry[] }} options

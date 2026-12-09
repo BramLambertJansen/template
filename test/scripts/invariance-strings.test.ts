@@ -265,6 +265,23 @@ describe('english-conversion-strings/AC-1: Prettier reflow of a translated liter
     expect(await stringsOn(item)).toEqual([]);
   });
 
+  test('english-conversion-strings/AC-1: a binding-pattern hole `[a, ,]` that becomes `[a]` stays red', async () => {
+    const differences = await stringsOn({ name: '', old: 'const [x, ,] = y;', new: 'const [x] = y;' });
+    expect(startsWithOne(differences ?? [], ['tokens:'])).toBe(true);
+  });
+
+  test('english-conversion-strings/AC-1: an object inside a template substitution may lose its trailing comma', async () => {
+    expect(await stringsOn({ name: '', old: 'const s = `${f({ x, })}`;', new: 'const s = `${f({ x })}`;' })).toEqual(
+      [],
+    );
+  });
+
+  test('english-conversion-strings/AC-1: a JSX attribute switching its quotes reports nothing', async () => {
+    const stringsCompare = await loadStringsCompare();
+    const options = { file: 'src/a.tsx', prefixes: [] };
+    expect(stringsCompare('const e = <B title="it\'s" />;\n', "const e = <B title='its' />;\n", options)).toEqual([]);
+  });
+
   test.each(PURE_REFLOW)(
     'english-conversion-strings/AC-1: under kind `comments` $name stays a tokens difference',
     async (item) => {
