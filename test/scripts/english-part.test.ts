@@ -268,6 +268,27 @@ describe('english-conversion-strings/AC-7: (c) AC ids of the base', () => {
     const findings = await judge({ repo });
     expect(names(findings.lost, 'src/a.ts'), JSON.stringify(findings)).toBe(true);
   });
+
+  // A bare id (no namespace) is stored with an empty `ns` and must be joined without a leading slash.
+  const bareId = `AC-${String(2)}`;
+  const bareFixture = { acIds: { 'src/a.ts': [{ ns: '', ac: 2 }] } };
+
+  test('english-conversion-strings/AC-7: a bare AC id (empty ns) the file still names is not lost', async () => {
+    const repo = partRepo({}, { 'src/a.ts': sourceFile('The file could not be read', bareId) });
+    expect(await judge({ repo, fixture: bareFixture })).toEqual(EMPTY);
+  });
+
+  test('english-conversion-strings/AC-7: a bare AC id (empty ns) the file no longer names is lost', async () => {
+    const repo = partRepo({}, { 'src/a.ts': "export const message = 'The file could not be read';\n" });
+    const findings = await judge({ repo, fixture: bareFixture });
+    expect(findings.lost, JSON.stringify(findings)).toEqual([`src/a.ts: ${bareId} lost`]);
+  });
+
+  test('english-conversion-strings/AC-7: a pair id stored with the first id as ns round-trips', async () => {
+    const pair = `${bareId}1/AC-${String(22)}`;
+    const repo = partRepo({}, { 'src/a.ts': sourceFile('The file could not be read', pair) });
+    expect(await judge({ repo, fixture: { acIds: { 'src/a.ts': [{ ns: `${bareId}1`, ac: 22 }] } } })).toEqual(EMPTY);
+  });
 });
 
 describe('english-conversion-strings/AC-7: (d) coverage of the area at the base', () => {

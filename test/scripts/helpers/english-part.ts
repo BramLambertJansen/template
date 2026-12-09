@@ -1,7 +1,7 @@
 // Shared helper for the part tests of phase 6 of the English conversion (spec english-conversion-strings, Check rule 7;
 // lessons #1220, #1259, #1298). One place for the standard part checks over a fixture
 // `test/scripts/fixtures/english-conversion/strings/<part>.json` with `part`, `area` (a path prefix or a list of them),
-// `base` (the merge-base SHA), `files`, `acIds` (each id stored split as `{ ns, ac }`), `kept` (`{ file, text, class,
+// `base` (the merge-base SHA), `files`, `acIds` (each id stored split as `{ ns, ac }`; `ns` is empty for a bare id), `kept` (`{ file, text, class,
 // owner? }`) and `deferred` (`{ file, reason, ac: { ns, ac } }`). `partFindings` returns one list per check:
 //   a. unkept    a Dutch unit of the configured kinds outside the kept list, in a listed file at the head
 //   b. stale     a kept entry of class parsed-dutch, dutch-on-purpose or quote whose text is no longer a unit of its
@@ -98,7 +98,8 @@ const acRef = (value: unknown): AcRef | null =>
   isRecord(value) && typeof value.ns === 'string' && typeof value.ac === 'number'
     ? { ns: value.ns, ac: value.ac }
     : null;
-const joinAc = (id: AcRef): string => `${id.ns}/AC-${String(id.ac)}`;
+/** `<ns>/AC-<n>`, or a bare `AC-<n>` when the id named no namespace (`ns` empty). */
+const joinAc = (id: AcRef): string => (id.ns === '' ? `AC-${String(id.ac)}` : `${id.ns}/AC-${String(id.ac)}`);
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
 
 /** The fixture fields as the checks read them; a missing or malformed field reads as empty. */
