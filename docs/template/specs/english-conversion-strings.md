@@ -413,7 +413,6 @@ Parts B to X — translations
 - **english-conversion-strings/AC-9** — The same as AC-8 for part C. Test: `test/scripts/english-strings-c.test.ts`
   (new)
 - **english-conversion-strings/AC-10** — The same as AC-8 for part D. Test: `test/scripts/english-strings-d.test.ts`
-  (new)
 - **english-conversion-strings/AC-11** — The same as AC-8 for part E. Test: `test/scripts/english-strings-e.test.ts`
   (new)
 - **english-conversion-strings/AC-12** — The same as AC-8 for part F. Test: `test/scripts/english-strings-f.test.ts`

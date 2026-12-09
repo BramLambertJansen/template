@@ -71,6 +71,12 @@
   "kept": [
     { "file": "src/api/login-policy.test.ts", "text": "eigenaar", "class": "other-track", "owner": "phase-7" },
     {
+      "file": "src/api/login-policy.test.ts",
+      "text": "rollenregister/AC-6: logging in as eigenaar, toezicht or admin requires MFA",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
       "file": "src/api/mail/invitation.test.ts",
       "text": "uitnodiging: onderwerp, tekst en HTML met de link",
       "class": "ui-text"
@@ -105,7 +111,18 @@
       "class": "other-track",
       "owner": "api-contracts"
     },
+    {
+      "file": "src/shared/contracts/me-sessions.test.ts",
+      "text": "the output stap is \"oud\" or \"nieuw\"",
+      "class": "other-track",
+      "owner": "api-contracts"
+    },
     { "file": "src/shared/contracts/me.test.ts", "text": "Vul een naam in.", "class": "ui-text" },
+    {
+      "file": "src/shared/contracts/me.test.ts",
+      "text": "empty or only spaces: \"Vul een naam in.\"",
+      "class": "ui-text"
+    },
     { "file": "src/shared/contracts/me.ts", "text": "Vul een naam in.", "class": "ui-text" },
     { "file": "src/shared/contracts/me.ts", "text": "oud", "class": "other-track", "owner": "api-contracts" },
     { "file": "src/shared/contracts/me.ts", "text": "nieuw", "class": "other-track", "owner": "api-contracts" },
@@ -128,6 +145,16 @@
     { "file": "src/shared/schemas/auth.ts", "text": "De wachtwoorden zijn niet gelijk.", "class": "ui-text" },
     { "file": "src/shared/schemas/auth.ts", "text": "Vul je huidige wachtwoord in.", "class": "ui-text" },
     { "file": "src/shared/schemas/backup-code-input.test.ts", "text": "Vul een herstelcode in.", "class": "ui-text" },
+    {
+      "file": "src/shared/schemas/backup-code-input.test.ts",
+      "text": "only spaces: Vul een herstelcode in.",
+      "class": "ui-text"
+    },
+    {
+      "file": "src/shared/schemas/change-password.test.ts",
+      "text": "a different repetition: \"De wachtwoorden zijn niet gelijk.\"",
+      "class": "ui-text"
+    },
     {
       "file": "src/shared/schemas/change-password.test.ts",
       "text": "De wachtwoorden zijn niet gelijk.",
