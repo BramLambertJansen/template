@@ -89,16 +89,35 @@ function zoektekst(tekst) {
     .toLowerCase();
 }
 
+// Strings and quoted names in one pass, so a `'` inside `"t'"` belongs to the name; without backslashes this is how
+// Postgres reads them.
+const QUOTES = /'(?:[^']|'')*'|"(?:[^"]|"")*"/g;
+
+/**
+ * Can the scanners read this raw statement the way Postgres does? Refused (fail-closed): a backslash anywhere (an
+ * escape string such as `E'\''` ends a quote elsewhere); a quoted name other than a simple one such as `"app"`
+ * (`"t'"` desynchronises the string scanner of `vlak`, which could blank `on conflict`); and outside strings and names
+ * a `$` (`t$a$` opens a dollar quote and merges the next statement), a `;` or body marker (a statement merged that
+ * way) or an unmatched `'` or `"`. Inside a string a `;`, `$` or `"` is fine.
+ * @param {string} ruw
+ */
+function scannerVeilig(ruw) {
+  if (ruw.includes('\\')) return false;
+  const namen = ruw.match(QUOTES)?.filter((q) => q.startsWith('"')) ?? [];
+  if (!namen.every((naam) => /^"[A-Za-z_]\w*"$/.test(naam))) return false;
+  return !/[$;'"\uE001\uE002]/.test(ruw.replace(QUOTES, ' '));
+}
+
 /**
  * Is a flattened statement the only insert form allowed in the R-DB-17 window:
  * `insert into app.retention [(…)] values (…)`, without `on conflict` and without `select` anywhere? Strings are
- * already blanked by `vlak`; the same words in a dollar-quoted body are refused (fail-closed). A backslash anywhere
- * in the raw statement is refused too: an escape string such as `E'\''` desynchronises the quote scanner, so
- * `vlak` could blank a real `on conflict` (fail-closed).
+ * already blanked by `vlak`; the same words in a dollar-quoted body are refused (fail-closed). The statement
+ * scanner (check-secdef.mjs TOKEN) and `vlak` copy only part of Postgres's lexer, so every raw statement with a
+ * character that can desynchronise them is refused (fail-closed): see `scannerVeilig`.
  * @param {{ vlak: string, ruw: string } | undefined} statement
  */
 function retentionInsert(statement) {
-  if (!statement || statement.ruw.includes('\\')) return false;
+  if (!statement || !scannerVeilig(statement.ruw)) return false;
   const tekst = statement.vlak;
   const vorm = new RegExp(String.raw`^insert into ${RETENTION}(?: ?\([^)]*\))? ?values ?\(`);
   return vorm.test(tekst) && !/\bon conflict\b/.test(tekst) && !/\bselect\b/.test(tekst);
@@ -106,7 +125,7 @@ function retentionInsert(statement) {
 
 /**
  * Is `no force` at index `i` the exception of R-DB-17: on app.retention, followed by only plain
- * `insert into app.retention [(…)] values (…)` statements (no `on conflict`, no `select`, no backslash) and then
+ * `insert into app.retention [(…)] values (…)` statements (no `on conflict`, no `select`, nothing `scannerVeilig` refuses) and then
  * `force` on app.retention?
  * @param {readonly { vlak: string, ruw: string }[]} up
  * @param {number} i

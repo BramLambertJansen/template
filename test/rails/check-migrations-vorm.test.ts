@@ -141,6 +141,16 @@ describe('migratiepoorten/AC-5: geen RLS uit', () => {
   test('migratiepoorten/AC-5: a plain backslash in an insert inside the retention window is refused (fail-closed)', () => {
     expect(fixture('retention-backslash.sql')).toStrictEqual([regel('retention-backslash.sql', 2, NOFORCE)]);
   });
+
+  test('migratiepoorten/AC-5: an update hidden behind a $a$ inside an identifier (t$a$) in the retention window is refused', () => {
+    expect(fixture('retention-dollar-name.sql')).toStrictEqual([regel('retention-dollar-name.sql', 2, NOFORCE)]);
+  });
+
+  test('migratiepoorten/AC-5: an on conflict hidden behind a quoted name containing a single quote in the retention window is refused', () => {
+    expect(fixture('retention-quoted-name-quote.sql')).toStrictEqual([
+      regel('retention-quoted-name-quote.sql', 2, NOFORCE),
+    ]);
+  });
 });
 
 describe('migratiepoorten/AC-12: elke melding noemt bestand, regel, norm en toegestane vorm', () => {
