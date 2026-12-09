@@ -5,19 +5,20 @@ import { defineRoles, type Roles } from '../../src/core/shared/roles.ts';
 import { cleanupTestRoles, migratorPool } from '../auth/role-register-harness.ts';
 import type { AppRoute, RouteSample } from './fixtures.ts';
 
-// suitecontract/AC-17 (docs/template/specs/suite-volgt-contract.md, ontwerp 7, leerpunt #719): de enige plek met een echte derde
-// rol. `createSecurityFixtures(bron)` maakt voor een rol uit het register van de bron het account met die rol in
-// public.user_roles en de juiste sessiesterkte (password, of mfa voor `<rol>Mfa`). Testrollen suitetest_planner (geen beheer) en
-// suitetest_beheer (beheer) worden gecommit via app.register_role en idempotent opgeruimd met cleanupTestRoles (in beforeAll en
-// in finally), zodat ze niet botsen met planner, eigenaar en toezicht uit de andere roltests. Echte database, Better Auth en
-// Mailpit (`pnpm test:db`).
+// suitecontract/AC-17 (docs/template/specs/suite-volgt-contract.md, design 7, lesson #719): the only place with a real
+// third role. `createSecurityFixtures(bron)` creates, for a role from the registry of the source, the account with that
+// role in public.user_roles and the right session strength (password, or mfa for `<rol>Mfa`). Test roles
+// suitetest_planner (does not count as admin) and suitetest_beheer (counts as admin) are committed via
+// app.register_role and cleaned up idempotently with cleanupTestRoles (in beforeAll and in finally), so they do not
+// clash with planner, eigenaar and toezicht from the other role tests. Real database, Better Auth and Mailpit
+// (`pnpm test:db`).
 //
-// Verwachte interface (door de developer te bouwen in test/security/fixtures.ts): `createSecurityFixtures(bron?)` met
+// Expected interface (to be built by the developer in test/security/fixtures.ts): `createSecurityFixtures(bron?)` with
 // `bron = { register: Roles, oracle: Readonly<Record<string, readonly string[]>>, mfaRollen: readonly string[] }`;
-// `actor(soort: string, categorie)`, `stuurAls(soort: string, ...)`, `A(rol: string = 'user')` en `B(rol: string = 'user')` nemen
-// elke soort of rolnaam uit het register van de bron; `account()` in test/api/account-harness.ts neemt elke rolnaam. Hier
-// dynamisch gelezen en met een eigen minimale interface getypt, zodat dit bestand compileert voordat ze bestaan en dan op een
-// assertie faalt.
+// `actor(soort: string, categorie)`, `stuurAls(soort: string, ...)`, `A(rol: string = 'user')` and `B(rol: string = 'user')`
+// take every kind or role name from the registry of the source; `account()` in test/api/account-harness.ts takes every
+// role name. Read dynamically here and typed with its own minimal interface, so this file compiles before they exist and
+// then fails on an assertion.
 const LANG = 120_000;
 const PLANNER = 'suitetest_planner';
 const BEHEER = 'suitetest_beheer';

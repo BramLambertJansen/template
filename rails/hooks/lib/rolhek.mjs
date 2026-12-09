@@ -1939,8 +1939,9 @@ function forbidden({ assignments, argv, expanded }, { role, ctx }, decision) {
   if (gitEnv !== undefined)
     decision.deny.push(`${gitEnv.split('=')[0] ?? ''}: git-configuratie of -map via de omgeving kan de vertrouwde basis verleggen (ADR 0046)`);
   if (program === 'gh') decision.deny.push(...ghForbidden(args, expanded));
-  if (program === 'pnpm' && pnpmCommand(args)[0] === 'format') {
-    const melding = 'pnpm format schrijft de hele repository, inclusief beschermde paden; gebruik gerichte formattering';
+  if (wholeRepoFormat(program, args)) {
+    const melding = 'pnpm format schrijft de hele repository, inclusief beschermde paden; gebruik gerichte formattering' +
+      ' (also `node scripts/kit/format-check.mjs --write` and `pnpm format:check --write`)';
     if (role === 'hoofdsessie') decision.ask.push(melding);
     else decision.deny.push(melding);
   }
@@ -2174,6 +2175,29 @@ function subagentFormatting({ program, args }, ctx) {
     broadFormat(formatterCall(program, args), ctx))
     return ['subagent: prettier/eslint met --write/-w/--fix alleen met expliciete bestanden, geen map, glob, script of xargs'];
   return [];
+}
+
+const FORMAT_CHECK_SCRIPT = 'scripts/kit/format-check.mjs';
+
+/**
+ * Formatting that writes the whole repository: `pnpm [run] format`, `pnpm [run] format:check … --write` (also after
+ * `--`) and `node <path to scripts/kit/format-check.mjs> … --write` (`pnpm format` runs the latter, issue #1307).
+ * @param {string} program
+ * @param {readonly string[]} args
+ */
+function wholeRepoFormat(program, args) {
+  const writes = (/** @type {readonly string[]} */ words) => words.some((arg) => /^--write(?:=|$)/.test(arg));
+  if (program === 'pnpm') {
+    const [script = '', ...rest] = pnpmCommand(args);
+    return script === 'format' || (script === 'format:check' && writes(rest));
+  }
+  if (program !== 'node') return false;
+  // Any argument, so node options with a value (`-r x`, `--import y`) before the script do not hide it.
+  const index = args.findIndex((arg) => {
+    const script = arg.replace(/^(?:\.\/)+/, '');
+    return script === FORMAT_CHECK_SCRIPT || script.endsWith(`/${FORMAT_CHECK_SCRIPT}`);
+  });
+  return index !== -1 && writes(args.slice(index + 1));
 }
 
 const PNPM_OPTIONS_WITH_VALUE = new Set(['-C', '--dir', '-F', '--filter', '--filter-prod', '--reporter', '--loglevel', '--workspace-concurrency', '--test-pattern', '--changed-files-ignore-pattern']);

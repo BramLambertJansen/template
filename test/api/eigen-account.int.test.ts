@@ -3,7 +3,7 @@ import { Browser, inviteAndSend, latestMailTo, uniqueEmail } from '../auth/harne
 import { MAX_NAME_LENGTH } from '../../src/shared/limits.ts';
 import { createAccountTestApp, json, NEW_PASSWORD, PASSWORD } from './account-harness.ts';
 
-// Spec eigen-account: naam en wachtwoord door de hele pipeline, tegen de echte database (`pnpm test:db`).
+// Spec eigen-account: name and password through the whole pipeline, against the real database (`pnpm test:db`).
 const t = createAccountTestApp();
 afterAll(async () => {
   await t.close();

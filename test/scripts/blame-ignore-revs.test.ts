@@ -260,3 +260,63 @@ describe('english-conversion-tools/AC-26: not the template', () => {
     await expect(Promise.resolve().then(() => run(dir))).resolves.toEqual([]);
   });
 });
+
+/**
+ * `repo()` plus a two-parent merge commit M of the head commit and a side commit S. When `onBase` is set origin/main is
+ * moved to M, so M and its parents are reachable from the comparison base; otherwise M is not on the base.
+ */
+function mergeRepo(opts: { onBase: boolean; zonderOrigin?: boolean }): { dir: string; merge: string; single: string } {
+  const { dir, shas } = repo({ zonderOrigin: opts.zonderOrigin ?? false });
+  git(dir, '2026-10-04T12:00:00Z', 'checkout', '-q', '--detach', shas.b);
+  writeFileSync(path.join(dir, 's.txt'), 's\n');
+  git(dir, '2026-10-04T12:00:00Z', 'add', '-A');
+  git(dir, '2026-10-04T12:00:00Z', 'commit', '-qm', 's');
+  const side = revParse(dir, 'HEAD');
+  git(dir, '2026-10-05T12:00:00Z', 'checkout', '-q', '--detach', shas.head);
+  git(dir, '2026-10-05T12:00:00Z', 'merge', '--no-ff', '-qm', 'merge side', side);
+  const merge = revParse(dir, 'HEAD');
+  if (opts.onBase) {
+    git(dir, undefined, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+    // A commit on top: on a clean HEAD that is in the base the comparison base is HEAD^1, which would exclude M itself.
+    writeFileSync(path.join(dir, 'd.txt'), 'd\n');
+    git(dir, '2026-10-06T12:00:00Z', 'add', '-A');
+    git(dir, '2026-10-06T12:00:00Z', 'commit', '-qm', 'd');
+  }
+  return { dir, merge, single: shas.a };
+}
+
+describe('english-conversion-tools/AC-38: a merge commit is not a mechanical commit', () => {
+  const mergeMessage = (line: number): string => at(line, 'merge commit: list the mechanical branch commits instead');
+
+  test('english-conversion-tools/AC-38: a reachable, commented, full SHA of a merge commit is red with the merge message', async () => {
+    const { dir, merge } = mergeRepo({ onBase: true });
+    writeFileSync(path.join(dir, FILE), `# header\n# #1190 rename\n${merge}\n`);
+    const violations = await run(dir);
+    expect(violations.map((v) => v.message)).toEqual([mergeMessage(3)]);
+    expect(violations[0]?.key).not.toBe('');
+  });
+
+  test('english-conversion-tools/AC-38: a single-parent commit beside a merge commit stays green, only the merge line is red', async () => {
+    const { dir, merge, single } = mergeRepo({ onBase: true });
+    writeFileSync(path.join(dir, FILE), `# #1 rename\n${single}\n# #1190 rename\n${merge}\n`);
+    const messages = (await run(dir)).map((v) => v.message);
+    expect(messages).toEqual([mergeMessage(4)]);
+    expect(messages.join('\n')).not.toContain(':2:');
+  });
+
+  test('english-conversion-tools/AC-38: an unreachable merge commit gets only the unreachable message', async () => {
+    const { dir, merge } = mergeRepo({ onBase: false });
+    writeFileSync(path.join(dir, FILE), `# #1190 rename\n${merge}\n`);
+    const messages = (await run(dir)).map((v) => v.message);
+    expect(messages).toEqual([at(2, 'SHA not reachable from the comparison base')]);
+    expect(messages.join('\n')).not.toContain('merge commit');
+  });
+
+  test('english-conversion-tools/AC-38: without a comparison base a merge commit gets only the no-base message', async () => {
+    const { dir, merge } = mergeRepo({ onBase: false, zonderOrigin: true });
+    writeFileSync(path.join(dir, FILE), `# #1190 rename\n${merge}\n`);
+    const messages = (await run(dir)).map((v) => v.message);
+    expect(messages).toEqual([at(2, 'no comparison base (git fetch origin main)')]);
+    expect(messages.join('\n')).not.toContain('merge commit');
+  });
+});

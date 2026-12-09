@@ -111,7 +111,8 @@ refused by the script up front; that is rare and stays manual work.
 - `✗ bijhalen geweigerd: <ref> is geen commit`
 - `✗ bijhalen geweigerd: <ref> is geen opvolger van HEAD; gebruik bijhalen.mjs main`
 - `✗ bijhalen geweigerd: HEAD loopt alleen achter op origin/main; gebruik bijhalen.mjs volg origin/main`
-- `✗ bijhalen geweigerd: ongetrackte bestanden zouden overschreven worden:`, then one path per line.
+- `✗ bijhalen geweigerd: ongetrackte bestanden zouden overschreven worden:`, then one path per line (only the files that
+  differ from the target, AC-15).
 - `✗ bijhalen geweigerd: er loopt geen merge; niets terug te zetten`
 - `✗ bijhalen geweigerd: deze bestanden zijn na bijhalen gewijzigd; commit, herstel of bewaar ze eerst:`, then one path
   per line (mode `terug`).
@@ -131,6 +132,8 @@ refused by the script up front; that is rare and stays manual work.
 - After the three success messages, only if there are protected paths:
   `Beschermd, bijwerken met Edit (eigenaarakkoord); daarna moet git diff --quiet -- <paden> slagen en mag geen verwijderd
   pad nog bestaan:`. Then per line `<pad> ← <tmp-pad>` (new content) or `<pad> verwijderen (eigenaar)`.
+- After that, only if there are taken-over files (AC-15): `Taken over (untracked, byte for byte equal to the target):`,
+  then one path per line.
 
 ## Acceptance criteria
 
@@ -170,7 +173,8 @@ refused by the script up front; that is rare and stays manual work.
   is not a commit. When `main` or `volg` runs, then the exit code is 1 with the matching message and nothing has
   changed. An untracked file on a path that the target does not touch does not count as dirty.
   Test: `test/scripts/bijhalen.test.ts`
-- **bijhalen/AC-8**: Given an untracked file on a path that the target adds. When `main` or `volg` runs, then
+- **bijhalen/AC-8**: Given an untracked file on a path that the target adds, with content that differs from the target
+  (AC-15 covers a byte-equal file). When `main` or `volg` runs, then
   the exit code is 1 with the message about untracked files. Afterwards that file, the index and HEAD are byte for byte
   equal to before. Test: `test/scripts/bijhalen.test.ts`
 - **bijhalen/AC-9**: Given a `<ref>` that is a descendant of HEAD. The ref changes a protected and a regular file,
@@ -212,6 +216,13 @@ refused by the script up front; that is rare and stays manual work.
   `schrijven faalt` and also leaves everything equal. If the reset itself fails, the message names what was not reset
   instead of a raw error. A failing `update-index --refresh` after successful steps does not count as an error.
   Test: `test/scripts/bijhalen.test.ts`
+- **bijhalen/AC-15**: Given an untracked file on a path that the target adds, with exactly the bytes of the target (a
+  failed plain `git merge` in a sandbox leaves such files behind, issue #1248). When `main` or `volg` runs, then
+  the script does not refuse: the file becomes tracked with the mode of the target, nothing is lost, and the output ends
+  with `Taken over (untracked, byte for byte equal to the target):` and the path per line. With one such file and one
+  that differs, the script refuses (AC-8) naming only the differing file, and nothing has changed. A file that is not a
+  regular file (a symlink, a directory, a FIFO) counts as differing and is never opened. `terug` applies the same rule to
+  an untracked file equal to HEAD on a path that the merge had deleted. Test: `test/scripts/bijhalen.test.ts`
 
 ## Edge cases
 

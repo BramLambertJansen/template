@@ -16,6 +16,7 @@ import { nederlandseGates } from '../../rails/hooks/lib/padtabel.mjs';
 import { vergelijkingsbasis } from './basis.mjs';
 import { templateUrl } from './check-core.mjs';
 import { downRegel, statements, upDeel } from './check-secdef.mjs';
+import { lexPostgres } from './postgres-tokens.mjs';
 
 export const DIR = 'db/migrations';
 export const BASE = 'refs/remotes/origin/main';
@@ -57,7 +58,7 @@ const DOWN_SQL =
 const RLS_UIT =
   'disable row level security is niet toegestaan; toegestaan: RLS blijft aan en geforceerd, zet het niet uit (R-DB-05)';
 const NO_FORCE =
-  'no force row level security is niet toegestaan; toegestaan: alleen op app.retention als `alter table app.retention no force row level security;`, daarna alleen `insert into app.retention [(…)] values (…);` zonder `on conflict` en zonder `select`, daarna `alter table app.retention force row level security;`, in dezelfde migratie en in die volgorde (R-DB-17)';
+  "no force row level security is niet toegestaan; toegestaan: alleen op app.retention als `alter table app.retention no force row level security;`, daarna alleen `insert into app.retention [(…)] values (…);` met alleen letterlijke waarden (`'…'`, `null`, `interval '…'`), daarna `alter table app.retention force row level security;`, in dezelfde migratie, in die volgorde en zonder commentaar ertussen (R-DB-17)";
 const ZONDER_TRANSACTIE =
   'no force row level security in een migratie met `transaction:false`; toegestaan: de uitzondering van R-DB-17 alleen binnen de migratietransactie, laat `transaction:false` weg (R-DB-17)';
 const RETENTION = String.raw`(?:only\s+)?app\.retention`;
@@ -138,21 +139,179 @@ function retentionUitzondering(up, i) {
   return new RegExp(String.raw`^alter table ${RETENTION} force row level security$`).test(up[j]?.vlak ?? '');
 }
 
+// The window of R-DB-17 on the tokens of postgres-tokens.mjs (spec migratiepoorten, rule 5, issue #1304, option 2).
+/** @typedef {import('./postgres-tokens.mjs').Token} Token */
+/** @typedef {(tokens: readonly Token[], p: number) => number} Stap the position after a match, or -1 */
+/** @typedef {{ regel: number, melding: string }} Fout */
+
 /**
- * The rules for the up section: no `disable` and no `no force` outside the exception of R-DB-17.
+ * @param {Token | undefined} token
+ * @param {string} woord in lower case
+ */
+function isWoord(token, woord) {
+  return token?.soort === 'word' && token.tekst.toLowerCase() === woord;
+}
+
+/** @param {string} woord @returns {Stap} a word, case-insensitive */
+const w = (woord) => (tokens, p) => (isWoord(tokens[p], woord) ? p + 1 : -1);
+/** @param {string} wat @returns {Stap} the word or the quoted name `"wat"` (exact) */
+const naamStap = (wat) => (tokens, p) =>
+  isWoord(tokens[p], wat) || (tokens[p]?.soort === 'qname' && tokens[p]?.tekst === `"${wat}"`) ? p + 1 : -1;
+/** @param {string} teken @returns {Stap} */
+const t = (teken) => (tokens, p) => (tokens[p]?.soort === 'char' && tokens[p]?.tekst === teken ? p + 1 : -1);
+/** @param {readonly import('./postgres-tokens.mjs').Soort[]} soorten @returns {Stap} one token of these kinds */
+const vanSoort = (soorten) => (tokens, p) => {
+  const token = tokens[p];
+  return token !== undefined && soorten.includes(token.soort) ? p + 1 : -1;
+};
+/** @param {Stap[]} stappen @returns {Stap} all in order */
+const reeks =
+  (...stappen) =>
+  (tokens, p) =>
+    stappen.reduce((q, stap) => (q === -1 ? -1 : stap(tokens, q)), p);
+/** @param {Stap[]} stappen @returns {Stap} the first that matches */
+const of =
+  (...stappen) =>
+  (tokens, p) =>
+    stappen.map((stap) => stap(tokens, p)).find((q) => q !== -1) ?? -1;
+/** @param {Stap} stap @returns {Stap} */
+const optioneel = (stap) => (tokens, p) => {
+  const q = stap(tokens, p);
+  return q === -1 ? p : q;
+};
+/** @param {Stap} stap @returns {Stap} one or more, separated by commas */
+const lijstVan = (stap) => (tokens, p) => {
+  const verder = reeks(t(','), stap);
+  let q = stap(tokens, p);
+  for (let volgende = q; volgende !== -1; volgende = verder(tokens, q)) q = volgende;
+  return q;
+};
+
+const RET = reeks(naamStap('app'), t('.'), naamStap('retention'));
+const ALTER = reeks(w('alter'), w('table'), optioneel(w('only')), RET);
+const RLS = reeks(w('row'), w('level'), w('security'));
+const NO_FORCE_VORM = reeks(ALTER, w('no'), w('force'), RLS);
+const FORCE_VORM = reeks(ALTER, w('force'), RLS);
+const LETTERLIJK = of(vanSoort(['string']), w('null'), reeks(w('interval'), vanSoort(['string'])));
+const KOLOMMEN = reeks(t('('), lijstVan(vanSoort(['word', 'qname'])), t(')'));
+const RIJ = reeks(t('('), lijstVan(LETTERLIJK), t(')'));
+const INSERT_VORM = reeks(w('insert'), w('into'), RET, optioneel(KOLOMMEN), w('values'), lijstVan(RIJ));
+
+/**
+ * @param {Stap} vorm
+ * @param {readonly Token[]} statement
+ * @returns {boolean} the code tokens of the statement are exactly this shape, and it has no comment at all
+ */
+function precies(vorm, statement) {
+  const code = statement.filter(({ soort }) => soort !== 'comment');
+  return code.length === statement.length && vorm(code, 0) === code.length;
+}
+
+/**
+ * The statements as Postgres splits them: the tokens between two `;`, comments included.
+ * @param {readonly Token[]} tokens
+ * @returns {Token[][]}
+ */
+function tokenStatements(tokens) {
+  /** @type {Token[][]} */
+  const uit = [[]];
+  for (const token of tokens) {
+    if (token.soort === 'char' && token.tekst === ';') uit.push([]);
+    else uit.at(-1)?.push(token);
+  }
+  return uit;
+}
+
+/**
+ * Is the `no force` statement at `i` the exact window of R-DB-17: from its first code token up to the `;` of the
+ * closing `force`, only the allowed shapes and no comment?
+ * @param {readonly Token[][]} alle
+ * @param {number} i
+ */
+function vensterExact(alle, i) {
+  const eerste = alle[i] ?? [];
+  if (!precies(NO_FORCE_VORM, eerste.slice(eerste.findIndex(({ soort }) => soort !== 'comment')))) return false;
+  let j = i + 1;
+  while (precies(INSERT_VORM, alle[j] ?? [])) j += 1;
+  return precies(FORCE_VORM, alle[j] ?? []);
+}
+
+/**
+ * @param {readonly Token[]} code
+ * @param {readonly string[]} woorden
+ * @returns {boolean} the words follow each other directly somewhere in the code tokens
+ */
+function bevatWoorden(code, woorden) {
+  return code.some((_, p) => woorden.every((woord, k) => isWoord(code[p + k], woord)));
+}
+
+/**
+ * @param {readonly Token[]} code
+ * @param {RegExp} zin
+ * @returns {boolean} a string, escape string or dollar body contains the phrase (dynamic SQL, fail-closed)
+ */
+function inInhoud(code, zin) {
+  return code.some(({ soort, tekst }) => ['string', 'estring', 'body'].includes(soort) && zin.test(zoektekst(tekst)));
+}
+
+/**
+ * The rules of rule 5 on one statement as Postgres reads it.
+ * @param {readonly Token[][]} alle
+ * @param {number} i
+ * @returns {Fout[]}
+ */
+function tokenStatementFouten(alle, i) {
+  const code = (alle[i] ?? []).filter(({ soort }) => soort !== 'comment');
+  const regel = code[0]?.regel;
+  if (regel === undefined) return [];
+  if (bevatWoorden(code, ['disable', 'row', 'level', 'security']) || inInhoud(code, /\bdisable row level security\b/))
+    return [{ regel, melding: RLS_UIT }];
+  const fout = bevatWoorden(code, ['no', 'force'])
+    ? !vensterExact(alle, i)
+    : inInhoud(code, /\bno force row level security\b/);
+  return fout ? [{ regel, melding: NO_FORCE }] : [];
+}
+
+/**
+ * Rule 5 on the original up text, read by the lexer that follows Postgres. When it cannot read the text to the end, a
+ * migration with `force` in it fails as `no force`, else one with `disable` in it as `disable` (fail-closed).
  * @param {string} sql
- * @returns {{ regel: number, melding: string }[]}
+ * @returns {Fout[]}
+ */
+function tokenFouten(sql) {
+  const up = upDeel(sql);
+  const { tokens, fout } = lexPostgres(up);
+  if (fout !== null) {
+    if (/force/i.test(up)) return [{ regel: fout, melding: NO_FORCE }];
+    return /disable/i.test(up) ? [{ regel: fout, melding: RLS_UIT }] : [];
+  }
+  const alle = tokenStatements(tokens);
+  return alle.flatMap((_, i) => tokenStatementFouten(alle, i));
+}
+
+/**
+ * The rules for the up section: no `disable` and no `no force` outside the exception of R-DB-17. The scanner-based
+ * rules and the token-based window both apply; an identical error counts once.
+ * @param {string} sql
+ * @returns {Fout[]}
  */
 function rlsFouten(sql) {
   const up = statements(upDeel(sql));
   const vlakke = up.map(({ tekst }) => ({ vlak: vlak(tekst), ruw: tekst }));
   const zonderTransactie = /^--\s*migrate:up\b[^\n]*\btransaction:false\b/m.test(sql);
-  return up.flatMap(({ regel, tekst: ruw }, i) => {
+  const scanner = up.flatMap(({ regel, tekst: ruw }, i) => {
     const tekst = zoektekst(ruw);
     if (/\bdisable row level security\b/.test(tekst)) return [{ regel, melding: RLS_UIT }];
     if (!/\bno force row level security\b/.test(tekst)) return [];
     if (!retentionUitzondering(vlakke, i)) return [{ regel, melding: NO_FORCE }];
     return zonderTransactie ? [{ regel, melding: ZONDER_TRANSACTIE }] : [];
+  });
+  const gezien = new Set();
+  return [...scanner, ...tokenFouten(sql)].filter(({ regel, melding }) => {
+    const sleutel = `${String(regel)}\0${melding}`;
+    if (gezien.has(sleutel)) return false;
+    gezien.add(sleutel);
+    return true;
   });
 }
 

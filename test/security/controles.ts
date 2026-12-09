@@ -19,16 +19,16 @@ import {
 } from './hulp.ts';
 import type { Actie, ResourceRegel, RouteKlasse } from './resources.ts';
 
-// De controlefuncties van de eigenaarschapssuite (spec security-suite, AC-8 t/m AC-11). Elke functie geeft de problemen als
-// tekst terug (leeg = in orde) in plaats van zelf te asserteren, zodat de zelftest (AC-13) kan bewijzen dat ze een gebroken
-// variant vangen. Echte database en echte pipeline; alleen de sessie van de probe-app komt uit de test-gateway van asUser.
+// The check functions of the ownership suite (spec security-suite, AC-8 to AC-11). Every function returns the problems as
+// text (empty = in order) instead of asserting itself, so the self-test (AC-13) can prove that they catch a broken
+// variant. Real database and real pipeline; only the session of the probe app comes from the test gateway of asUser.
 
 export type Resources = Readonly<Record<string, ResourceRegel>>;
 export type Classificatie = Readonly<Record<string, RouteKlasse>>;
 const tweedeSample = z.object({ createTweede: z.record(z.string(), z.unknown()) });
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Catalogus en directe databasetoegang (AC-8, AC-10).
+// Catalogue and direct database access (AC-8, AC-10).
 // ---------------------------------------------------------------------------------------------------------------------
 export interface Spelers {
   readonly db: TestDb;
@@ -36,7 +36,7 @@ export interface Spelers {
   readonly B: TestUser;
 }
 
-// Elke tabel in public met een kolom owner_id (hetzelfde criterium als de eigenaartabellen-invariant, db/tests/invarianten.sql).
+// Every table in public with a column owner_id (the same criterion as the owner-tables invariant, db/tests/invarianten.sql).
 export async function eigenaarTabellen(spelers: Spelers): Promise<string[]> {
   return spelers.db.withUser(spelers.A.actor, async (tx) => {
     const rijen = await rijenVan(
@@ -67,7 +67,7 @@ function insertSql(tabel: string, kolommen: Readonly<Record<string, unknown>>): 
   return sql`insert into ${sql.raw(tabel)} (${namen}) values (${waarden}) returning id`;
 }
 
-// De rij zelf (alle kolommen, ook owner_id en created_at) als jsonb: "ongewijzigd" is een vergelijking op de rij, niet op id's.
+// The row itself (all columns, also owner_id and created_at) as jsonb: "unchanged" is a comparison on the row, not on ids.
 const rijSql = (tabel: string, id: string): SQL =>
   sql`select to_jsonb(t) as rij from ${sql.raw(tabel)} t where t.id = ${id}`;
 
@@ -78,7 +78,7 @@ export interface Poging {
   readonly bericht: string | undefined;
 }
 
-// Eén statement als deze gebruiker (een savepoint, dus een fout laat de rest van de testtransactie heel).
+// One statement as this user (a savepoint, so an error leaves the rest of the test transaction intact).
 async function probeer(db: TestDb, wie: TestUser, statement: SQL): Promise<Poging> {
   try {
     const { rijen, aantal } = await db.withUser(wie.actor, (tx) => uitvoerVan(tx, statement));
@@ -97,8 +97,8 @@ function idUit(poging: Poging): string | undefined {
 
 const okSchema = z.object({ ok: z.boolean() });
 
-// De kolom van de update-proef: uit sample.updateRij als die er is, anders uit sample.update (zelfde patroon als sample.rij naast
-// sample.create), zodat een API-veldnaam die afwijkt van de kolomnaam kan.
+// The column of the update trial: from sample.updateRij when it is there, otherwise from sample.update (same pattern as
+// sample.rij next to sample.create), so an API field name that differs from the column name is possible.
 interface UpdateDoel {
   readonly kolom: string;
   readonly waarde: unknown;
@@ -111,7 +111,7 @@ function updateDoel(regel: ResourceRegel): UpdateDoel | undefined {
   return kolom === undefined ? undefined : { kolom, waarde, bron };
 }
 
-// Leeg = de kolom bestaat en B heeft er UPDATE-recht op, dus de update-proef bewijst iets.
+// Empty = the column exists and B has UPDATE privilege on it, so the update trial proves something.
 async function kolomProblemen(spelers: Spelers, tabel: string, doel: UpdateDoel): Promise<string[]> {
   const bestaat = await probeer(
     spelers.db,
@@ -141,12 +141,13 @@ async function kolomProblemen(spelers: Spelers, tabel: string, doel: UpdateDoel)
   return [];
 }
 
-// B mag niets zien of raken: 0 rijen, of "geen recht" (42501). Een andere fout betekent dat de controle niets bewijst.
-// Update en delete lopen zonder where en returning: die lezen geen kolommen, dus alleen de update- en delete-policy beslissen
-// (een where of returning haalt de select-policy erbij, en die zou een te ruime update- of delete-policy maskeren). B heeft
-// zelf geen rijen, dus elke geraakte rij is van A. Een 42501 bij update telt niet als weigering: B heeft het kolomrecht (dat is
-// vooraf gecontroleerd), dus een 42501 betekent dat de policy de rij van A wel liet matchen en pas de with check weigerde.
-// Zonder doel (geen UPDATE-recht op de tabel, of geen sample) vervalt alleen de update-proef; select en delete lopen altijd.
+// B may see or touch nothing: 0 rows, or "no privilege" (42501). Another error means the check proves nothing.
+// Update and delete run without where and returning: those read no columns, so only the update and delete policy decide
+// (a where or returning pulls in the select policy, and that would mask a too-broad update or delete policy). B has no
+// rows of its own, so every row touched is A's. A 42501 on update does not count as a refusal: B has the column privilege
+// (that was checked beforehand), so a 42501 means the policy did let the row of A match and only the with check refused.
+// Without a target (no UPDATE privilege on the table, or no sample) only the update trial drops out; select and delete
+// always run.
 async function bRaaktNiets(spelers: Spelers, tabel: string, doel: UpdateDoel | undefined): Promise<string[]> {
   const problemen = doel === undefined ? [] : await kolomProblemen(spelers, tabel, doel);
   const pogingen: [string, SQL][] = [['select', sql`select id from ${sql.raw(tabel)}`]];
@@ -171,9 +172,9 @@ export type Updaterecht =
   | { readonly uitkomst: 'geen-recht' }
   | { readonly uitkomst: 'onbekend'; readonly probleem: string };
 
-// Leest het catalogusantwoord op `select has_any_column_privilege(<tabel>, 'UPDATE') as ok` (spec suite-volgt-contract,
-// ontwerp 4). Fail-closed: een fout, geen (of meer dan één) rij, null of iets anders dan een boolean is `onbekend` met het
-// probleem, nooit `geen-recht`; anders zou een mislukte catalogusvraag de update-proef stil laten vervallen.
+// Reads the catalogue answer to `select has_any_column_privilege(<tabel>, 'UPDATE') as ok` (spec suite-volgt-contract,
+// design 4). Fail-closed: an error, no (or more than one) row, null or anything other than a boolean is `onbekend` with
+// the problem, never `geen-recht`; otherwise a failed catalogue query would silently drop the update trial.
 export function updaterechtUit(tabel: string, poging: Poging): Updaterecht {
   const onbekend = (reden: string): Updaterecht => ({
     uitkomst: 'onbekend',
@@ -195,7 +196,7 @@ export function updaterechtUit(tabel: string, poging: Poging): Updaterecht {
 
 export interface TabelVerslag {
   readonly problemen: string[];
-  // Wat de controle bewust oversloeg (geen probleem): de test schrijft het naar de testuitvoer.
+  // What the check deliberately skipped (not a problem): the test writes it to the test output.
   readonly meldingen: string[];
 }
 
@@ -203,7 +204,7 @@ interface UpdateDeel extends TabelVerslag {
   readonly doel: UpdateDoel | undefined;
 }
 
-// De drie uitkomsten voor het updaterecht van de app-rol (dezelfde rol als B) op de tabel.
+// The three outcomes for the update privilege of the app role (the same role as B) on the table.
 async function updateDeel(spelers: Spelers, tabel: string, regel: ResourceRegel): Promise<UpdateDeel> {
   const vraag = sql`select has_any_column_privilege(${tabel}::text, 'UPDATE') as ok`;
   const recht = updaterechtUit(tabel, await probeer(spelers.db, spelers.B, vraag));
@@ -213,8 +214,8 @@ async function updateDeel(spelers: Spelers, tabel: string, regel: ResourceRegel)
     const ontbreekt = `${tabel}: sample.update ontbreekt of is leeg: de app-rol heeft UPDATE-recht, kies een updatebare kolom in sample.update of sample.updateRij (test/security/resources.ts)`;
     return { problemen: doel === undefined ? [ontbreekt] : [], meldingen: [], doel };
   }
-  // Geen recht: sample.update is niet nodig. Strenger dan overslaan alleen: een update zonder where moet voor A en voor B op
-  // het ontbrekende recht stuklopen (42501), anders klopt het catalogusantwoord niet met wat de database doet.
+  // No privilege: sample.update is not needed. Stricter than just skipping: an update without where must fail for A and
+  // for B on the missing privilege (42501), otherwise the catalogue answer does not match what the database does.
   const problemen: string[] = [];
   for (const wie of ['A', 'B'] as const) {
     const poging = await probeer(spelers.db, spelers[wie], sql`update ${sql.raw(tabel)} set id = id`);
@@ -244,9 +245,10 @@ async function eigenTabelVerslag(spelers: Spelers, tabel: string, regel: Resourc
   return { problemen, meldingen };
 }
 
-// AC-8: voor elke owner-tabel in de catalogus maakt A een rij en raakt B met select, update en delete 0 rijen; de rij van A
-// blijft zoals hij was. Een owner-tabel zonder resources-regel is zelf een probleem (AC-11). De update-proef volgt het
-// updaterecht van de app-rol (spec suite-volgt-contract, ontwerp 4): zonder recht vervalt hij, met een melding.
+// AC-8: for every owner table in the catalogue A creates a row and B touches 0 rows with select, update and delete; the
+// row of A stays as it was. An owner table without a resources entry is itself a problem (AC-11). The update trial follows
+// the update privilege of the app role (spec suite-volgt-contract, design 4): without the privilege it drops out, with a
+// notice.
 export async function tabelEigenaarVerslag(spelers: Spelers, resources: Resources): Promise<TabelVerslag> {
   const problemen: string[] = [];
   const meldingen: string[] = [];
@@ -263,7 +265,7 @@ export async function tabelEigenaarVerslag(spelers: Spelers, resources: Resource
   return { problemen, meldingen };
 }
 
-// De problemen van tabelEigenaarVerslag, voor aanroepers die de meldingen niet tonen.
+// The problems of tabelEigenaarVerslag, for callers that do not show the notices.
 export async function tabelEigenaarProblemen(spelers: Spelers, resources: Resources): Promise<string[]> {
   return (await tabelEigenaarVerslag(spelers, resources)).problemen;
 }
@@ -277,7 +279,7 @@ function spoofKolommen(spelers: Spelers): [string, Record<string, unknown>][] {
   ];
 }
 
-// Een poging die moet mislukken met 42501 (geen recht, of de with check van de policy).
+// An attempt that must fail with 42501 (no privilege, or the with check of the policy).
 function verwachtGeenRecht(omschrijving: string, poging: Poging): string[] {
   if (poging.pg === '42501') return [];
   const uitkomst = poging.bericht === undefined ? 'het lukte' : `fout ${poging.pg ?? '?'}: ${poging.bericht}`;
@@ -286,7 +288,7 @@ function verwachtGeenRecht(omschrijving: string, poging: Poging): string[] {
 
 async function spoofTabelProblemen(spelers: Spelers, tabel: string, regel: ResourceRegel): Promise<string[]> {
   const rij = regel.sample.rij ?? regel.sample.create;
-  // Eerst de eigen rij: een poging die ten onrechte lukt, botst daarna op de unieke index en blijft toch zichtbaar als probleem.
+  // First the own row: an attempt that wrongly succeeds then hits the unique index and still stays visible as a problem.
   const id = idUit(await probeer(spelers.db, spelers.A, insertSql(tabel, rij)));
   if (id === undefined) return [`${tabel}: A kan geen eigen rij maken om te wijzigen`];
   const voor = await probeer(spelers.db, spelers.A, rijSql(tabel, id));
@@ -311,7 +313,8 @@ async function spoofTabelProblemen(spelers: Spelers, tabel: string, regel: Resou
   return problemen;
 }
 
-// AC-10 (direct op de database): A kan owner_id, id en created_at niet kiezen, bij insert noch update (42501), en er verandert niets.
+// AC-10 (directly on the database): A cannot choose owner_id, id and created_at, on neither insert nor update (42501), and
+// nothing changes.
 export async function spoofDbProblemen(spelers: Spelers, resources: Resources): Promise<string[]> {
   const problemen: string[] = [];
   for (const tabel of await eigenaarTabellen(spelers)) {
@@ -326,14 +329,14 @@ export async function spoofDbProblemen(spelers: Spelers, resources: Resources): 
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Classificatie (AC-11): fail-closed, nooit overslaan.
+// Classification (AC-11): fail-closed, never skip.
 // ---------------------------------------------------------------------------------------------------------------------
 export interface Inventaris {
-  // 'METHODE /pad' van elke route in het register.
+  // 'METHODE /pad' of every route in the registry.
   readonly routes: readonly string[];
   readonly classificatie: Classificatie;
   readonly resources: Resources;
-  // 'schema.tabel' van elke owner-tabel in de catalogus.
+  // 'schema.tabel' of every owner table in the catalogue.
   readonly eigenaarTabellen: readonly string[];
 }
 
@@ -362,13 +365,13 @@ export function classificatieProblemen(inventaris: Inventaris): string[] {
   return [...ontbreekt, ...verouderd, ...zonderResource, ...zonderRegel, ...zonderTweede];
 }
 
-// Wat de suite van een route leest: alleen het contract (register-route of probe-route).
+// What the suite reads of a route: only the contract (registry route or probe route).
 export interface ContractRoute {
   readonly contract: Pick<Contract, 'method' | 'path' | 'input'>;
 }
 
-// Een route zonder strict input laat een onbekend veld (owner_id!) stilletjes door: createApp en defineContract weigeren dat bij
-// opstart, deze controle bewijst het ook voor wat er in het register staat.
+// A route without strict input silently lets an unknown field (owner_id!) through: createApp and defineContract refuse that
+// at startup, this check also proves it for what is in the registry.
 export function strictProblemen(lijst: readonly ContractRoute[]): string[] {
   return lijst
     .filter(({ contract }) => contract.input.def.catchall?._zod.def.type !== 'never')
@@ -376,13 +379,13 @@ export function strictProblemen(lijst: readonly ContractRoute[]): string[] {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Eigenaarschap via de API (AC-9, AC-10): A en B bellen dezelfde routes; de zender bepaalt hoe (probe-app of echt register).
+// Ownership via the API (AC-9, AC-10): A and B call the same routes; the sender decides how (probe app or real registry).
 // ---------------------------------------------------------------------------------------------------------------------
 export type Wie = 'A' | 'B';
 
 export interface Aanroep {
   readonly method: Method;
-  // Het pad met :parameters, zoals in het contract.
+  // The path with :parameters, as in the contract.
   readonly pad: string;
   readonly params: Readonly<Record<string, string>>;
   readonly invoer: Readonly<Record<string, unknown>>;
@@ -394,15 +397,15 @@ export interface EigenaarOpzet {
   readonly zend: Zender;
   readonly classificatie: Classificatie;
   readonly resources: Resources;
-  // De routes waarop de zender werkt (echt register: `routes` uit src/api/app.ts; probe-app: de probe-routes). De suite leest er
-  // het contract van de lijstroute uit (spec suite-volgt-contract, ontwerp 3).
+  // The routes the sender works on (real registry: `routes` from src/api/app.ts; probe app: the probe routes). The suite
+  // reads the contract of the list route from them (spec suite-volgt-contract, design 3).
   readonly routes: readonly ContractRoute[];
   readonly gebruikers: { readonly A: string; readonly B: string };
-  // De app voor een URL die create teruggeeft (alleen nodig voor een resource met `afronden`, zoals bestanden: de signed URL).
+  // The app for a URL that create returns (only needed for a resource with `afronden`, like files: the signed URL).
   readonly fetch?: (request: Request) => Promise<Response>;
 }
 
-// De zender voor het echte register: echte Better Auth-sessies en cookies van A en B uit de fixtures.
+// The sender for the real registry: real Better Auth sessions and cookies of A and B from the fixtures.
 export function echteZender(t: SecurityFixtures, rol: Role = 'user'): Zender {
   return async (wie, aanroep) => {
     const label = `${aanroep.method} ${aanroep.pad}`;
@@ -418,7 +421,8 @@ interface Context {
   readonly naam: string;
   readonly regel: ResourceRegel;
   readonly kaart: ReadonlyMap<Actie, string>;
-  // Het veld q van het lijstcontract, of undefined als de lijst niet zoekt. (Dat het contract limit accepteert, staat al vast.)
+  // The field q of the list contract, or undefined when the list does not search. (That the contract accepts limit is
+  // already established.)
   readonly lijstQ: z.core.$ZodType | undefined;
   readonly ids: { readonly A: string[]; readonly B: string[] };
 }
@@ -463,7 +467,7 @@ async function maakRij(ctx: Context, wie: Wie, sample: 'create' | 'createTweede'
   await rondAf(ctx, { wie, id: gelezen.data.id, antwoord: antwoord.json });
 }
 
-// Een resource met `afronden` (bestanden) is pas na die stappen zichtbaar in lijst en download; ze lopen als dezelfde gebruiker.
+// A resource with `afronden` (files) is only visible in list and download after those steps; they run as the same user.
 async function rondAf(
   ctx: Context,
   { wie, id, antwoord }: { readonly wie: Wie; readonly id: string; readonly antwoord: unknown },
@@ -475,15 +479,15 @@ async function rondAf(
   await afronden({ id, antwoord, fetch, zend: (aanroep) => ctx.o.zend(wie, { ...aanroep }) });
 }
 
-// Een probleem dat de controle van deze resource stopt maar geen afgebroken controle is: de tekst is het hele probleem.
+// A problem that stops the check of this resource but is not an aborted check: the text is the whole problem.
 class ContractProbleem extends Error {}
 
 const isZodType = (waarde: unknown): waarde is z.core.$ZodType =>
   typeof waarde === 'object' && waarde !== null && '_zod' in waarde;
 
-// Het contract van de lijstroute (spec suite-volgt-contract, ontwerp 3). De beslissing kijkt per veld naar dat ene veld, niet
-// naar het hele schema: een ander verplicht filter mag niet bepalen of de suite limit stuurt. Fail-closed, vóór het eerste
-// verzoek: zonder contract of zonder limit is de resource rood met deze reden, niet met een 400 halverwege.
+// The contract of the list route (spec suite-volgt-contract, design 3). The decision looks per field at that one field,
+// not at the whole schema: another mandatory filter may not decide whether the suite sends limit. Fail-closed, before the
+// first request: without a contract or without limit the resource is red with this reason, not with a 400 halfway.
 function lijstQVan(o: EigenaarOpzet, naam: string, label: string): z.core.$ZodType | undefined {
   const route = o.routes.find(({ contract }) => `${contract.method} ${contract.path}` === label);
   if (route === undefined) {
@@ -502,7 +506,7 @@ function lijstQVan(o: EigenaarOpzet, naam: string, label: string): z.core.$ZodTy
   return isZodType(q) ? q : undefined;
 }
 
-// Het bereiden van een resource: de routes per actie, en altijd twee verschillende rijen voor A en voor B.
+// Preparing a resource: the routes per action, and always two different rows for A and for B.
 async function bereid(o: EigenaarOpzet, naam: string): Promise<Context> {
   const regel = Object.entries(o.resources).find(([sleutel]) => sleutel === naam)?.[1];
   if (regel === undefined) throw new Error(`resource '${naam}' staat niet in resources (test/security/resources.ts)`);
@@ -524,8 +528,8 @@ async function bereid(o: EigenaarOpzet, naam: string): Promise<Context> {
   return ctx;
 }
 
-// Alle pagina's van de lijst als deze gebruiker, via de cursor (limit 1 laat de paginering echt werken; dat het lijstcontract
-// limit accepteert, is in bereid vastgesteld).
+// All pages of the list as this user, via the cursor (limit 1 makes the pagination really work; that the list contract
+// accepts limit was established in bereid).
 async function lijstItems(ctx: Context, wie: Wie, extra: Readonly<Record<string, unknown>>): Promise<unknown[][]> {
   const paginas: unknown[][] = [];
   const gezien = new Set<string>();
@@ -549,14 +553,15 @@ async function lijstItems(ctx: Context, wie: Wie, extra: Readonly<Record<string,
 
 const idsUit = (paginas: readonly unknown[][]): string[] => paginas.flat().map((item) => idSchema.parse(item).id);
 
-// De zoekterm: de eerste tekstwaarde van sample.create in declaratievolgorde; lege of alleen-witruimte tekst telt niet (#813).
+// The search term: the first text value of sample.create in declaration order; empty or whitespace-only text does not
+// count (#813).
 function eersteTekst(invoer: Readonly<Record<string, unknown>>): string | undefined {
   return Object.values(invoer).find((waarde): waarde is string => typeof waarde === 'string' && waarde.trim() !== '');
 }
 
-// De q-variant draait alleen als het lijstcontract een veld q heeft (zonder q is er geen zoekpad om te lekken). Geen
-// tekstwaarde in de sample of een veld dat de zoekterm weigert is een probleem: de variant zou anders stil wegvallen of op een
-// 400 afbreken.
+// The q variant runs only when the list contract has a field q (without q there is no search path to leak). No text value
+// in the sample, or a field that refuses the search term, is a problem: otherwise the variant would silently drop out or
+// abort on a 400.
 function zoekVariant(ctx: Context): { readonly q?: string; readonly problemen: string[] } {
   if (ctx.lijstQ === undefined) return { problemen: [] };
   const q = eersteTekst(ctx.regel.sample.create);
@@ -575,7 +580,8 @@ function zoekVariant(ctx: Context): { readonly q?: string; readonly problemen: s
   };
 }
 
-// De q-variant bewijst alleen iets als A met dezelfde term zijn rij uit sample.create (de eerste rij van A) terugvindt (#813).
+// The q variant only proves something when A finds its row from sample.create (the first row of A) with the same term
+// (#813).
 async function zoektermProblemen(ctx: Context, q: string): Promise<string[]> {
   const [eigen] = ctx.ids.A;
   if (eigen === undefined) throw new Error(`${ctx.naam}: A heeft geen rij`);
@@ -585,7 +591,7 @@ async function zoektermProblemen(ctx: Context, q: string): Promise<string[]> {
   ];
 }
 
-// AC-16: de rijen voor paginering vormen ook het positieve en negatieve voorbeeld voor elke letterlijke zoekterm.
+// AC-16: the rows for pagination also form the positive and negative example for every literal search term.
 async function zoekEscapeProblemen(ctx: Context): Promise<string[]> {
   const { lijstQ } = ctx;
   if (lijstQ === undefined) return [];
@@ -624,7 +630,7 @@ async function zoekEscapeProblemen(ctx: Context): Promise<string[]> {
   return problemen;
 }
 
-// De lijst van B bevat niets van A: gewoon, met q gelijk aan een waarde van A, en over meerdere pagina's.
+// The list of B holds nothing of A: plain, with q equal to a value of A, and across several pages.
 async function lijstProblemen(ctx: Context): Promise<string[]> {
   const { q, problemen } = zoekVariant(ctx);
   const varianten: [string, Record<string, unknown>][] = [['zonder zoekterm', {}]];
@@ -663,7 +669,7 @@ function nietGevonden(naam: string, actie: Actie, antwoorden: { echt: Antwoord; 
   return problemen;
 }
 
-// B gebruikt het id van A voor lezen, wijzigen en verwijderen: 404, gelijk aan het antwoord op een onbekend id.
+// B uses the id of A for read, update and delete: 404, equal to the response to an unknown id.
 async function idProblemen(ctx: Context): Promise<string[]> {
   const [aId] = ctx.ids.A;
   if (aId === undefined) throw new Error(`${ctx.naam}: A heeft geen rij`);
@@ -679,7 +685,7 @@ async function idProblemen(ctx: Context): Promise<string[]> {
   return problemen;
 }
 
-// De rij van A zelf, via de lijst (alle velden): voor en na moet gelijk zijn.
+// The row of A itself, via the list (all fields): before and after must be equal.
 async function rijenVanA(ctx: Context): Promise<unknown[]> {
   const items = (await lijstItems(ctx, 'A', {})).flat();
   return items.sort((x, y) => idSchema.parse(x).id.localeCompare(idSchema.parse(y).id));
@@ -707,7 +713,7 @@ const resourcesVan = (classificatie: Classificatie): string[] => [
   ...new Set(Object.values(classificatie).flatMap((klasse) => (klasse.scope === 'eigenaar' ? [klasse.resource] : []))),
 ];
 
-// Een controle die afbreekt (setup mislukt, onverwacht antwoord) is een probleem met de reden, geen stille uitval.
+// A check that aborts (setup failed, unexpected response) is a problem with the reason, not a silent dropout.
 async function bewaakt(naam: string, werk: () => Promise<string[]>): Promise<string[]> {
   try {
     return await werk();
@@ -717,8 +723,8 @@ async function bewaakt(naam: string, werk: () => Promise<string[]>): Promise<str
   }
 }
 
-// AC-9: voor elke resource met eigenaar-routes: B krijgt 404 NOT_FOUND op het id van A (gelijk aan een onbekend id), de lijst
-// van B bevat niets van A (ook met cursor en q), en de rijen van A blijven zoals ze waren.
+// AC-9: for every resource with owner routes: B gets 404 NOT_FOUND on the id of A (equal to an unknown id), the list of B
+// holds nothing of A (also with cursor and q), and the rows of A stay as they were.
 export async function eigenaarApiProblemen(o: EigenaarOpzet): Promise<string[]> {
   const problemen: string[] = [];
   for (const naam of resourcesVan(o.classificatie)) {
@@ -736,8 +742,8 @@ async function verwachtValidatie(ctx: Context, wie: Wie, poging: Parameters<type
   ];
 }
 
-// De basislijn van de spoof-controle: dezelfde input zonder spoof-veld moet gewoon lukken (200). Anders zou een 400 op een
-// ander veld (enum, formaat, max) de controle vals groen maken terwijl de route owner_id wel aanneemt.
+// The baseline of the spoof check: the same input without a spoof field must simply succeed (200). Otherwise a 400 on
+// another field (enum, format, max) would make the check falsely green while the route does accept owner_id.
 async function geldigeBasis(ctx: Context, doel: Parameters<typeof stuur>[2]): Promise<string[]> {
   const antwoord = await stuur(ctx, 'A', doel);
   if (antwoord.status === 200) return [];
@@ -770,8 +776,9 @@ async function spoofResourceProblemen(o: EigenaarOpzet, naam: string): Promise<s
   return problemen;
 }
 
-// AC-10 (via de API): owner_id, id en created_at in de input zijn onbekende velden: 400 VALIDATION, en er verandert niets.
-// (Bij update komt het id uit het pad en overschrijft het veld id in de body; daar is alleen owner_id en created_at te spoofen.)
+// AC-10 (via the API): owner_id, id and created_at in the input are unknown fields: 400 VALIDATION, and nothing changes.
+// (On update the id comes from the path and overrides the field id in the body; there only owner_id and created_at can be
+// spoofed.)
 export async function spoofApiProblemen(o: EigenaarOpzet): Promise<string[]> {
   const problemen: string[] = [];
   for (const naam of resourcesVan(o.classificatie)) {

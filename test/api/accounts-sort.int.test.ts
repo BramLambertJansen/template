@@ -5,8 +5,8 @@ import { accountsListContract } from '../../src/shared/contracts/accounts.ts';
 import { beginTestDb, createPool, type TestDb, type TestUser } from '../../src/core/api/db/testing.ts';
 import { APP_ORIGIN, createTestApp, required } from '../auth/harness.ts';
 
-// lijstpagina/AC-3 (spec lijstpagina): sortering "Naam A-Z" en meer dan 25 accounts; "Meer laden" is de volgende cursorpagina
-// en de rijen volgen de sortering zonder dubbele of ontbrekende rijen. Tegen de echte database, zoals accounts.int.test.ts.
+// lijstpagina/AC-3 (spec lijstpagina): sort "Naam A-Z" and more than 25 accounts; "Meer laden" is the next cursor page
+// and the rows follow the sort without duplicate or missing rows. Against the real database, like accounts.int.test.ts.
 const { auth, pool: apiPool } = createTestApp();
 const services = createServices(auth);
 const pool = createPool(required('MIGRATOR_DATABASE_URL'));
@@ -32,7 +32,7 @@ async function list(user: TestUser, query: string) {
 describe('lijstpagina/AC-3 (API-deel): Naam A-Z met meer dan 25 accounts, cursorpagina voor cursorpagina', () => {
   test("de pagina's volgen de sortering zonder dubbele of ontbrekende rijen", async () => {
     const admin = await db.asUser('admin', { name: 'Test Admin' });
-    // Invoegvolgorde bewust niet alfabetisch: de volgorde komt van de sortering, niet van de aanmaaktijd.
+    // Insert order deliberately not alphabetical: the order comes from the sort, not from the creation time.
     const names = Array.from({ length: 30 }, (_, i) => `Sorteer ${String((i * 7) % 30).padStart(2, '0')}`);
     const mine = new Map<string, string>();
     for (const name of names) mine.set((await db.asUser('user', { name })).actor.userId, name);

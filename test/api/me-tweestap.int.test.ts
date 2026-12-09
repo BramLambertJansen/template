@@ -11,8 +11,8 @@ import {
   uniqueEmail,
 } from '../auth/harness.ts';
 
-// Spec accountbeheer-uitbreiding, accounts/AC-27: GET /api/me geeft `twoFactor` (twoFactorEnabled van de sessiegebruiker),
-// ook voor een user zonder beheerrol. Tegen de echte database, via `pnpm test:db`.
+// Spec accountbeheer-uitbreiding, accounts/AC-27: GET /api/me returns `twoFactor` (twoFactorEnabled of the session
+// user), also for a user without an admin role. Against the real database, via `pnpm test:db`.
 const PASSWORD = 'ab-'.repeat(6);
 const { auth, app, pool } = createTestApp();
 const migrator = new pg.Pool({ connectionString: required('MIGRATOR_DATABASE_URL'), max: 1 });

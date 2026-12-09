@@ -27,14 +27,15 @@ import { pgCode, rijenVan } from './hulp.ts';
 import { EIGENAAR_ROUTES, labelsVan, openEigenaarProbe, type EigenaarProbe } from './probe-eigenaar.ts';
 import { resources, resourcesBuitenProbe, type ResourceRegel } from './resources.ts';
 
-// De suite volgt het contract van de resource (spec suite-volgt-contract, AC-5 t/m AC-8 en AC-10): de lijstcontrole leest het
-// contract van de lijstroute, de updatecontrole op de database kijkt eerst of er UPDATE-recht is, en een probe in generatorvorm
-// (tabel uit de sjabloon met alleen `grant insert (label)`, lijst met pageSize, geen PATCH en geen GET /:id) haalt alle controles.
-// Echte database en RLS; elke variant draait in een eigen, terugdraaiende transactie. `pnpm test:db`.
+// The suite follows the contract of the resource (spec suite-volgt-contract, AC-5 to AC-8 and AC-10): the list check reads
+// the contract of the list route, the update check on the database first looks whether there is UPDATE privilege, and a
+// probe in generator shape (table from the template with only `grant insert (label)`, list with pageSize, no PATCH and no
+// GET /:id) passes all checks. Real database and RLS; every variant runs in its own transaction that is rolled back.
+// `pnpm test:db`.
 //
-// Nieuwe namen (`tabelEigenaarVerslag`, `openGeneratorProbe`, `EigenaarOpzet.routes`, `sample.updateRij`) worden zo gelezen dat dit
-// bestand compileert voordat ze bestaan en dan op een assertie faalt (dynamische import met een schema, een spread zonder
-// vers object).
+// New names (`tabelEigenaarVerslag`, `openGeneratorProbe`, `EigenaarOpzet.routes`, `sample.updateRij`) are read so that
+// this file compiles before they exist and then fails on an assertion (dynamic import with a schema, a spread without a
+// fresh object).
 const LANG = 120_000;
 const TABEL = 'public.security_probes';
 const SELECT_POLICY = 'security_probes_select_own';
@@ -54,7 +55,7 @@ const ALLES_WISBAAR = [
 ];
 
 // ---------------------------------------------------------------------------------------------------------------------
-// De eerste probe, met een voorbereiding als eigenaar van het schema (zoals een migratie).
+// The first probe, with a preparation as owner of the schema (like a migration).
 // ---------------------------------------------------------------------------------------------------------------------
 async function metProbe<T>(voorbereiding: readonly string[], werk: (ep: EigenaarProbe) => Promise<T>): Promise<T> {
   const ep = await openEigenaarProbe();
@@ -76,13 +77,14 @@ function metSample(sample: ResourceRegel['sample']): Resources {
   return { ...resourcesBuitenProbe, security_probes: { ...basisRegel(), sample } };
 }
 
-// De sample zonder update en zonder updateRij.
+// The sample without update and without updateRij.
 function sampleZonderUpdate(): ResourceRegel['sample'] {
   const { create, createTweede, spoof } = basisRegel().sample;
   return { create, createTweede, ...(spoof === undefined ? {} : { spoof }) };
 }
 
-// Een API-veldnaam die geen kolom is, met de kolom in updateRij (zelfde patroon als sample.rij naast sample.create).
+// An API field name that is not a column, with the column in updateRij (same pattern as sample.rij beside
+// sample.create).
 function sampleMetUpdateRij(): ResourceRegel['sample'] {
   const extra = { updateRij: { label: 'beveiligingstest-gewijzigd' } };
   return { ...sampleZonderUpdate(), update: { titel: 'beveiligingstest-api' }, ...extra };
@@ -91,7 +93,7 @@ function sampleMetUpdateRij(): ResourceRegel['sample'] {
 const isFunctie = (waarde: unknown): boolean => typeof waarde === 'function';
 
 // ---------------------------------------------------------------------------------------------------------------------
-// tabelEigenaarVerslag(spelers, resources) -> { problemen, meldingen } (spec ontwerp 4).
+// tabelEigenaarVerslag(spelers, resources) -> { problemen, meldingen } (spec design 4).
 // ---------------------------------------------------------------------------------------------------------------------
 interface Verslag {
   readonly problemen: string[];
@@ -113,12 +115,13 @@ async function verslagVan(spelers: Spelers, lijst: Resources): Promise<Verslag> 
   return verslag.data;
 }
 
-// De melding dat de update-proef voor deze tabel is overgeslagen (de spec geeft de zin niet letterlijk: tabelnaam en "overgeslagen").
+// The notice that the update trial for this table was skipped (the spec does not give the sentence literally: table name
+// and "overgeslagen").
 const isOvergeslagen = (tabel: string) => (melding: string) =>
   melding.includes(tabel) && melding.toLowerCase().includes('overgeslagen');
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Lijstvarianten van de probe-app: dezelfde create, lezen, wijzigen en verwijderen als de eerste probe, met een eigen lijst.
+// List variants of the probe app: the same create, read, update and delete as the first probe, with its own list.
 // ---------------------------------------------------------------------------------------------------------------------
 type Routes = NonNullable<Parameters<EigenaarProbe['opzet']>[0]>;
 
@@ -153,24 +156,24 @@ async function leesPagina(tx: Tx, invoer: LijstInvoer): Promise<z.input<typeof u
 const lijstContract = <const I extends z.ZodObject>(input: I) =>
   defineContract({ method: 'GET', path: LIJST_PAD, input, output: uitvoer, permission: 'app.use' });
 
-// Een lijst zonder limit: alleen q en cursor (strict), zoals een defineListSearch zonder pageSize.
+// A list without limit: only q and cursor (strict), like a defineListSearch without pageSize.
 const lijstZonderLimit = defineRoute(
   lijstContract(z.object({ q: zoekterm, cursor: cursorVeld }).strict()),
   ({ tx, input }) => leesPagina(tx, input),
 );
-// Idem met een ander verplicht veld: de suite kent dat veld niet, en mag er toch niet door verward raken.
+// Same with another mandatory field: the suite does not know that field, and still may not get confused by it.
 const lijstZonderLimitMetVerplichtVeld = defineRoute(
   lijstContract(z.object({ q: zoekterm, cursor: cursorVeld, status: z.enum(['open', 'dicht']) }).strict()),
   ({ tx, input }) => leesPagina(tx, input),
 );
-// Een lijst met limit, én een ander verplicht veld: alleen het veld limit telt voor de beslissing.
+// A list with limit, and another mandatory field: only the field limit counts for the decision.
 const lijstMetLimitEnVerplichtVeld = defineRoute(
   lijstContract(
     z.object({ q: zoekterm, cursor: cursorVeld, limit: limietVeld, status: z.enum(['open', 'dicht']) }).strict(),
   ),
   ({ tx, input }) => leesPagina(tx, input),
 );
-// Een limit-veld dat de waarde 1 weigert: telt als "accepteert geen limit".
+// A limit field that refuses the value 1: counts as "accepts no limit".
 const lijstLimitWeigertEen = defineRoute(
   lijstContract(
     z
@@ -183,17 +186,17 @@ const lijstLimitWeigertEen = defineRoute(
   ),
   ({ tx, input }) => leesPagina(tx, input),
 );
-// Een lijst zonder q: er is geen zoekpad om te lekken, dus de q-variant vervalt.
+// A list without q: there is no search path to leak, so the q variant drops out.
 const lijstZonderQ = defineRoute(
   lijstContract(z.object({ cursor: cursorVeld, limit: limietVeld }).strict()),
   ({ tx, input }) => leesPagina(tx, input),
 );
-// Een lijst met q die de zoekterm uit de sample weigert (langer dan 3 tekens).
+// A list with q that refuses the search term from the sample (longer than 3 characters).
 const lijstQWeigertSample = defineRoute(
   lijstContract(z.object({ q: z.string().trim().max(3).optional(), cursor: cursorVeld, limit: limietVeld }).strict()),
   ({ tx, input }) => leesPagina(tx, input),
 );
-// Bewust gebroken: accepteert limit, maar geeft altijd alles op één pagina.
+// Deliberately broken: accepts limit, but always gives everything on one page.
 const lijstNegeertLimit = defineRoute(
   lijstContract(z.object({ q: zoekterm, cursor: cursorVeld, limit: limietVeld }).strict()),
   ({ tx, input }) => leesPagina(tx, { q: input.q, limit: MAX_PAGE_SIZE }),
@@ -201,10 +204,10 @@ const lijstNegeertLimit = defineRoute(
 
 const metLijst = (lijst: Routes[number]): Routes => [create, lijst, lees, wijzig, verwijder];
 
-// De opzet voor deze routes, met `routes` expliciet gezet (de ontwerpkeuze van de spec: de routes waarop de zender werkt).
+// The setup for these routes, with `routes` set explicitly (the spec's design choice: the routes the sender works on).
 const metRoutes = (opzet: EigenaarOpzet, routes: Routes) => ({ ...opzet, routes });
 
-// Neemt de invoer van elk lijstverzoek op, zodat een test kan zien wat de suite echt stuurt (limit, q).
+// Records the input of every list request, so a test can see what the suite really sends (limit, q).
 function opnemend<O extends EigenaarOpzet>(
   opzet: O,
 ): { readonly opzet: O; readonly verzoeken: Record<string, unknown>[] } {
@@ -232,7 +235,7 @@ const stuurtGeen = (verzoeken: readonly Record<string, unknown>[], veld: string)
   verzoeken.every((invoer) => !Object.hasOwn(invoer, veld));
 
 // ---------------------------------------------------------------------------------------------------------------------
-// AC-5: het lijstcontract bepaalt of de suite limit stuurt.
+// AC-5: the list contract decides whether the suite sends limit.
 // ---------------------------------------------------------------------------------------------------------------------
 describe('suitecontract/AC-5: de lijstcontrole leest het contract van de lijstroute', { timeout: LANG }, () => {
   test('suitecontract/AC-5: een lijst die limit accepteert krijgt limit 1 en een cursor, zonder problemen', async () => {
@@ -291,7 +294,7 @@ describe('suitecontract/AC-5: de lijstcontrole leest het contract van de lijstro
 });
 
 // ---------------------------------------------------------------------------------------------------------------------
-// AC-6: de q-variant volgt het contract.
+// AC-6: the q variant follows the contract.
 // ---------------------------------------------------------------------------------------------------------------------
 describe('suitecontract/AC-6: de q-variant draait alleen als het lijstcontract q heeft', { timeout: LANG }, () => {
   test('suitecontract/AC-6: een lijst met q krijgt de q-variant met de zoekterm uit de sample, zonder problemen', async () => {
@@ -323,7 +326,7 @@ describe('suitecontract/AC-6: de q-variant draait alleen als het lijstcontract q
 });
 
 // ---------------------------------------------------------------------------------------------------------------------
-// AC-18 (#813): de zoekterm is de eerste tekstwaarde van sample.create en moet de rij van A vinden.
+// AC-18 (#813): the search term is the first text value of sample.create and must find the row of A.
 // ---------------------------------------------------------------------------------------------------------------------
 const NAAM = 'security_probes';
 const ZOEKTERM = 'beveiligingstest-a';
@@ -338,7 +341,7 @@ interface WieUitkomst {
   readonly verzoeken: WieVerzoek[];
 }
 
-// Zoals `opnemend`, maar legt ook vast wie het lijstverzoek deed (de bestaande helper blijft ongewijzigd).
+// Like `opnemend`, but also records who made the list request (the existing helper stays unchanged).
 function opnemendMetWie<O extends EigenaarOpzet>(opzet: O): { readonly opzet: O; readonly verzoeken: WieVerzoek[] } {
   const verzoeken: WieVerzoek[] = [];
   const zend: Zender = (wie, aanroep) => {
@@ -355,12 +358,12 @@ async function lijstUitkomstMetWie(routes: Routes, sample: ResourceRegel['sample
   });
 }
 
-// De basissample, met een andere create en createTweede (update en spoof blijven zoals ze zijn).
+// The base sample, with a different create and createTweede (update and spoof stay as they are).
 function sampleMetCreate(eerste: Record<string, unknown>, tweede: Record<string, unknown>): ResourceRegel['sample'] {
   return { ...basisRegel().sample, create: eerste, createTweede: tweede };
 }
 
-// Een create-route zonder tekstveld: alleen een getal; het label van de rij maakt de route zelf.
+// A create route without a text field: only a number; the route itself makes the label of the row.
 const createZonderTekst = defineRoute(
   defineContract({
     method: 'POST',
@@ -379,7 +382,7 @@ const createZonderTekst = defineRoute(
   },
 );
 
-// Een lijst met q die de term accepteert, maar op het id zoekt in plaats van op het label: de rij van A wordt niet gevonden.
+// A list with q that accepts the term, but searches on the id instead of on the label: the row of A is not found.
 const lijstQZoektOpId = defineRoute(
   lijstContract(z.object({ q: zoekterm, cursor: cursorVeld, limit: limietVeld }).strict()),
   async ({ tx, input }) => {
@@ -450,7 +453,7 @@ describe('suitecontract/AC-18: de zoekterm vindt de rij van A (#813)', { timeout
 });
 
 // ---------------------------------------------------------------------------------------------------------------------
-// AC-7: de tabel heeft UPDATE-recht (de eerste probe): kolom uit sample.updateRij of sample.update.
+// AC-7: the table has UPDATE privilege (the first probe): column from sample.updateRij or sample.update.
 // ---------------------------------------------------------------------------------------------------------------------
 describe('suitecontract/AC-7: een owner-tabel met UPDATE-recht', { timeout: LANG }, () => {
   test('suitecontract/AC-7: met sample.update is er geen probleem en geen melding over een overgeslagen update-proef', async () => {
@@ -512,7 +515,7 @@ describe('suitecontract/AC-7: een owner-tabel met UPDATE-recht', { timeout: LANG
 });
 
 // ---------------------------------------------------------------------------------------------------------------------
-// AC-8: de tabel heeft geen UPDATE-recht (de eerste probe zonder update-grant).
+// AC-8: the table has no UPDATE privilege (the first probe without update grant).
 // ---------------------------------------------------------------------------------------------------------------------
 describe('suitecontract/AC-8: een owner-tabel zonder UPDATE-recht', { timeout: LANG }, () => {
   test('suitecontract/AC-8: geen probleem, en een melding met de tabelnaam dat de update-proef is overgeslagen', async () => {
@@ -566,7 +569,7 @@ describe('suitecontract/AC-8: een owner-tabel zonder UPDATE-recht', { timeout: L
   test('suitecontract/AC-8: tabelEigenaarProblemen geeft dezelfde problemen als het verslag (te ruime select- en delete-policy, sample.update ontbreekt)', async () => {
     const voorbereiding = [...ALLES_ZICHTBAAR, ...ALLES_WISBAAR];
     const lijst = metSample(sampleZonderUpdate());
-    // Elke aanroep krijgt een eigen transactie: ze maken allemaal rijen met hetzelfde sample (unieke index owner_id, label).
+    // Every call gets its own transaction: they all create rows with the same sample (unique index owner_id, label).
     const verslag = await metProbe(voorbereiding, (ep) => verslagVan(ep.spelers, lijst));
     const problemen = await metProbe(voorbereiding, async (ep) => {
       const { tabelEigenaarProblemen } = await import('./controles.ts');
@@ -590,7 +593,7 @@ describe('suitecontract/AC-8: een owner-tabel zonder UPDATE-recht', { timeout: L
 });
 
 // ---------------------------------------------------------------------------------------------------------------------
-// AC-10: de probe in generatorvorm (openGeneratorProbe, tabel security_probes_gen).
+// AC-10: the probe in generator shape (openGeneratorProbe, table security_probes_gen).
 // ---------------------------------------------------------------------------------------------------------------------
 type GeneratorOpzet = EigenaarOpzet & { readonly routes: Routes };
 interface GeneratorProbe {
@@ -614,7 +617,8 @@ async function metGeneratorProbe<T>(werk: (gp: GeneratorProbe) => Promise<T>): P
 }
 
 function heeftLimit(opzet: GeneratorOpzet): boolean {
-  // De probe-opzet bevat ook de regels van de echte resources (resourcesBuitenProbe); het lijstcontract is dat van de eigen probe.
+  // The probe setup also holds the entries of the real resources (resourcesBuitenProbe); the list contract is that of the
+  // own probe.
   const lijst = opzet.resources['security_probes_gen']?.lijst;
   const route = opzet.routes.find((kandidaat) => `${kandidaat.contract.method} ${kandidaat.contract.path}` === lijst);
   const veld: unknown = Object.entries(route?.contract.input.shape ?? {}).find(([naam]) => naam === 'limit')?.[1];

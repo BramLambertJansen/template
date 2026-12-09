@@ -1,7 +1,8 @@
 // `.git-blame-ignore-revs` of the English conversion (spec english-conversion-tools, deel D; ADR 0116). The file lists
 // the mechanical commits that `git blame` skips: R-id and identifier renames and comment-only translations, not pure
 // file renames (`git blame -M` follows those). Each SHA is a full 40-digit SHA directly under a `# #<PR> <kind>` line
-// and is reachable from the comparison base (scripts/kit/basis.mjs), so a listed commit is on main. The strict channel
+// and is reachable from the comparison base (scripts/kit/basis.mjs), so a listed commit is on main. A merge commit is
+// red: `git blame` follows its branch commits, so those are listed instead (AC-38, lesson #1190). The strict channel
 // `blame-ignore-revs` in `pnpm ratchet` checks this. Only in the template: an app does not hold template SHAs.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -28,6 +29,17 @@ function reachable(root, sha, basis) {
 }
 
 /**
+ * The number of parents of a commit; null when git cannot read it.
+ * @param {string} root @param {string} sha
+ * @returns {number | null}
+ */
+function parentCount(root, sha) {
+  const out = spawnSync('git', ['rev-list', '--parents', '-n', '1', sha], { cwd: root, encoding: 'utf8' });
+  if (out.status !== 0) return null;
+  return out.stdout.trim().split(/\s+/).length - 1;
+}
+
+/**
  * The SHA lines with their 1-based line number and whether the line directly above is a `# #<PR> <kind>` comment.
  * @param {string} text
  */
@@ -41,8 +53,8 @@ function shaLines(text) {
 }
 
 /**
- * Strict channel `blame-ignore-revs`: no short or duplicate SHA, each SHA under a `# #<PR> <kind>` comment and
- * reachable from the comparison base. Without a base every SHA is red; a missing file is red. Outside the template: `[]`.
+ * Strict channel `blame-ignore-revs`: no short or duplicate SHA, each SHA under a `# #<PR> <kind>` comment,
+ * reachable from the comparison base and not a merge commit. Without a base every SHA is red; a missing file is red. Outside the template: `[]`.
  * @param {string} root
  * @returns {Violation[]}
  */
@@ -68,6 +80,8 @@ export function blameIgnoreViolations(root) {
     if (!commented) found.push(violation(line, 'missing "# #<PR> <kind>" comment'));
     if (basis === null) found.push(violation(line, 'no comparison base (git fetch origin main)'));
     else if (!reachable(root, sha, basis)) found.push(violation(line, 'SHA not reachable from the comparison base'));
+    else if ((parentCount(root, sha) ?? 0) > 1)
+      found.push(violation(line, 'merge commit: list the mechanical branch commits instead'));
   }
   return found;
 }

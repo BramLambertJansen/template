@@ -3,8 +3,10 @@
 // `.mcp.json`, `.claude/commands`, …) that git lists as untracked but that are mount points or denied to read; Prettier then
 // fails on "No files matching the pattern" and no push passes (lesson #1219). Such an untracked path is skipped and named on
 // stderr. A tracked path is always checked, readable or not, so a tracked file the sandbox hides stays red
-// (docs/operations/agent-doorloop.md).
-// Tested in test/scripts/format-check.test.ts (selection) and test/scripts/format-check-cli.test.ts (CLI).
+// (docs/operations/agent-doorloop.md). `pnpm format` runs this script with `--write`: the same selection and chunks, but
+// Prettier `--write` instead of `--check` (issue #1307).
+// Tested in test/scripts/format-check.test.ts (selection), test/scripts/format-check-cli.test.ts (CLI) and
+// test/scripts/format-check-write.test.ts (`--write`).
 import { spawnSync } from 'node:child_process';
 import { accessSync, constants, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -12,6 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const CHUNK = 500;
+const USAGE = 'Usage: node scripts/kit/format-check.mjs [--write]';
 
 /**
  * The files Prettier checks and the untracked paths it skips, each in input order and once; a path in both lists is tracked.
@@ -64,8 +67,20 @@ const readableIn = (cwd) => (/** @type {string} */ file) => {
   }
 };
 
-/** @param {string} cwd @returns {number} the exit code */
-function main(cwd) {
+/**
+ * The Prettier mode for the arguments: none gives `--check`, only `--write` gives `--write`; anything else is an error.
+ * @param {readonly string[]} args
+ * @returns {{ mode: '--check' | '--write' } | { error: string }}
+ */
+export function parseArgs(args) {
+  if (args.length === 0) return { mode: '--check' };
+  if (args.length === 1 && args[0] === '--write') return { mode: '--write' };
+  const unknown = args.find((arg) => arg !== '--write') ?? args[0];
+  return { error: `format:check: unknown argument "${String(unknown)}". ${USAGE}` };
+}
+
+/** @param {string} cwd @param {'--check' | '--write'} mode @returns {number} the exit code */
+function main(cwd, mode) {
   const { files, skipped } = formatTargets({
     tracked: lsFiles(cwd, ['--cached']),
     untracked: lsFiles(cwd, ['--others', '--exclude-standard']),
@@ -78,7 +93,7 @@ function main(cwd) {
   const prettier = createRequire(import.meta.url).resolve('prettier/bin/prettier.cjs');
   let code = 0;
   for (const part of chunks(files, CHUNK)) {
-    const result = spawnSync(process.execPath, [prettier, '--ignore-unknown', '--check', '--', ...part], {
+    const result = spawnSync(process.execPath, [prettier, '--ignore-unknown', mode, '--', ...part], {
       cwd,
       stdio: 'inherit',
     });
@@ -88,10 +103,16 @@ function main(cwd) {
 }
 
 if (process.argv[1] !== undefined && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  try {
-    process.exitCode = main(process.cwd());
-  } catch (error) {
-    console.error(error instanceof Error ? error.message : String(error));
+  const parsed = parseArgs(process.argv.slice(2));
+  if ('error' in parsed) {
+    console.error(parsed.error);
     process.exitCode = 1;
+  } else {
+    try {
+      process.exitCode = main(process.cwd(), parsed.mode);
+    } catch (error) {
+      console.error(error instanceof Error ? error.message : String(error));
+      process.exitCode = 1;
+    }
   }
 }

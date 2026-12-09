@@ -22,13 +22,13 @@ import {
   uniqueEmail,
 } from '../auth/harness.ts';
 
-// Rate limit van app-routes (spec rate-limit, AC-1 t/m AC-5) door de hele pipeline: echte sessies uit Better Auth, de echte
-// withUser (eigen transactie voor de telling, daarna die van de route) en de echte database. De grens is verlaagd via de
-// parameter van createApp (niet via env); het venster (60 s) is dat van core. Draait via `pnpm test:db`.
+// Rate limit of app routes (spec rate-limit, AC-1 to AC-5) through the whole pipeline: real sessions from Better Auth,
+// the real withUser (own transaction for the count, then that of the route) and the real database. The limit is
+// lowered via the parameter of createApp (not via env); the window (60 s) is that of core. Runs via `pnpm test:db`.
 const LIMITS = { lezen: 3, schrijven: 2, duur: 2 } as const;
 const PASSWORD = 'rl-'.repeat(6);
 
-// Twee routes alleen voor deze test, gemaakt zoals elke app-route (defineContract + defineRoute uit de app).
+// Two routes only for this test, made like every app route (defineContract + defineRoute from the app).
 const writeRoute = defineRoute(
   defineContract({
     method: 'POST',
@@ -92,7 +92,7 @@ async function outcome(response: Response): Promise<[number, string]> {
   return [response.status, response.ok ? 'ok' : errorBody.parse(body).code];
 }
 
-// Een POST met een ruwe body (ongeldige JSON), met de cookies en CSRF-headers van de browser.
+// A POST with a raw body (invalid JSON), with the cookies and CSRF headers of the browser.
 function rawPost(browser: Browser, path: string, text: string): Promise<Response> {
   const cookie = [...browser.cookies].map(([name, value]) => `${name}=${value}`).join('; ');
   return app.fetch(
@@ -137,7 +137,7 @@ describe('rate limit (spec rate-limit)', () => {
     for (let i = 0; i <= LIMITS.schrijven; i += 1) await browser.post('/api/test/rate-limit');
     expect(await outcome(await browser.post('/api/test/rate-limit'))).toStrictEqual([429, 'RATE_LIMITED']);
 
-    // Het venster laten verlopen zonder 60 s te wachten (de database bepaalt de tijd, niet de API).
+    // Let the window expire without waiting 60 s (the database decides the time, not the API).
     await migrator.query(
       "update app.rate_limits set window_start = window_start - interval '60 seconds' where key = $1",
       [`schrijven:${userId}`],
@@ -177,7 +177,7 @@ describe('rate limit (spec rate-limit)', () => {
     const invite = () => browser.post('/api/accounts/invite', { naam: 'X', email: uniqueEmail('nooit'), rol: 'user' });
     for (let i = 0; i < LIMITS.duur; i += 1) expect(await outcome(await invite())).toStrictEqual([403, 'FORBIDDEN']);
     expect(await outcome(await invite())).toStrictEqual([429, 'RATE_LIMITED']);
-    // Een andere categorie heeft een eigen teller.
+    // Another category has its own counter.
     expect(await outcome(await browser.post('/api/test/rate-limit'))).toStrictEqual([200, 'ok']);
   });
 
@@ -189,7 +189,7 @@ describe('rate limit (spec rate-limit)', () => {
       expect(await response.json()).toStrictEqual({ readOnly: 'on' });
     }
     expect(await outcome(await browser.get('/api/test/read-only'))).toStrictEqual([429, 'RATE_LIMITED']);
-    // lezen is één teller per gebruiker, over alle GET-routes heen.
+    // lezen is one counter per user, across all GET routes.
     expect(await outcome(await browser.get('/api/me'))).toStrictEqual([429, 'RATE_LIMITED']);
   });
 
@@ -208,7 +208,7 @@ describe('rate limit (spec rate-limit)', () => {
 
 test('database onbereikbaar tijdens de telling: INTERNAL_ERROR, nooit doorlaten zonder telling (fail closed)', async () => {
   const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-  // De echte URL met een poort waar niets luistert: verbinden faalt meteen.
+  // The real URL with a port where nothing listens: connecting fails right away.
   const unreachable = new URL(required('DATABASE_URL'));
   unreachable.port = '1';
   const deadPool = createPool(unreachable.toString());

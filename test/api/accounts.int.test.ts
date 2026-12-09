@@ -20,9 +20,9 @@ import {
 import { actorOf } from '../jobs/mail-harness.ts';
 import { createAccountTestApp } from './account-harness.ts';
 
-// Accountbeheer (spec accountbeheer, AC-5/6/7): lijst, uitnodigen en opnieuw uitnodigen tegen de echte database en
-// Better Auth. De admin bestaat alleen in de testtransactie (testkit), zodat andere tests geen extra admin zien.
-// realApp: de app met echte sessies, voor de stappen van de uitgenodigde zelf (wachtwoord instellen).
+// Account management (spec accountbeheer, AC-5/6/7): list, invite and reinvite against the real database and
+// Better Auth. The admin exists only in the test transaction (test kit), so other tests see no extra admin.
+// realApp: the app with real sessions, for the steps of the invitee themselves (set password).
 const { auth, pool: apiPool, app: realApp } = createTestApp();
 const services = createServices(auth);
 const pool = createPool(required('MIGRATOR_DATABASE_URL'));
@@ -56,7 +56,7 @@ async function json(response: Response): Promise<unknown> {
   return response.json();
 }
 
-// Antwoorden parsen met dezelfde contracten als de client: geen casts.
+// Parse responses with the same contracts as the client: no casts.
 const page = (value: unknown) => accountsListContract.output.parse(value);
 const invited = (value: unknown) => inviteContract.output.parse(value);
 
@@ -134,7 +134,7 @@ describe('POST /api/accounts/invite (spec accounts/AC-5)', () => {
     const { id } = invited(await json(response));
     const listed = page(await json(await call(admin, '/accounts'))).items.find((item) => item.id === id);
     expect(listed).toMatchObject({ naam: 'Nieuwe Collega', rol: 'admin', status: 'uitgenodigd' });
-    // De rij staat in de testtransactie (niet gecommit): de mail die de worker zou sturen, gaat via sendCoreMail.
+    // The row is in the test transaction (not committed): the mail the worker would send goes via sendCoreMail.
     await deliverInvitation(auth, id);
     const mail = await latestMailTo(email);
     expect(mail.text).toContain('Hallo Nieuwe Collega,');
@@ -197,9 +197,10 @@ describe('POST /api/accounts/:id/reinvite (spec accounts/AC-6)', () => {
   });
 });
 
-// Spec mail-outbox, deel C (outbox/AC-29 en outbox/AC-32): de uitnodigingsstatus in de accountlijst, tegen de echte stack met echte
-// sessies en gecommitte rijen (de testtransactie hierboven kan de outbox niet bijwerken). De route zet een rij in de outbox (stand
-// "wachtrij"); `verstuurd` en `mislukt` zet de test zoals de worker dat doet (sent_at, failed_at met een code uit de vaste lijst).
+// Spec mail-outbox, part C (outbox/AC-29 and outbox/AC-32): the invitation status in the account list, against the
+// real stack with real sessions and committed rows (the test transaction above cannot update the outbox). The route
+// puts a row in the outbox (state "wachtrij"); `verstuurd` and `mislukt` the test sets the way the worker does
+// (sent_at, failed_at with a code from the fixed list).
 describe('accountlijst: uitnodiging (outbox/AC-29, outbox/AC-32)', () => {
   const t = createAccountTestApp();
   afterAll(async () => {
@@ -230,7 +231,7 @@ describe('accountlijst: uitnodiging (outbox/AC-29, outbox/AC-32)', () => {
   async function listed(admin: Admin) {
     const response = await t.call(admin.browser, `GET /api/accounts?q=${encodeURIComponent(search)}`);
     expect(response.status).toBe(200);
-    // Strict contract: een veld te veel of te weinig laat deze parse falen.
+    // Strict contract: one field too many or too few makes this parse fail.
     return page(await json(response)).items;
   }
 
@@ -252,7 +253,7 @@ describe('accountlijst: uitnodiging (outbox/AC-29, outbox/AC-32)', () => {
       active.userId,
       emailOf('actief'),
     ]);
-    // Blokkeren kan alleen bij een actief account (ACCOUNT_INVITED bij een uitgenodigd account).
+    // Blocking works only on an active account (ACCOUNT_INVITED on an invited account).
     const blockedAccount = await t.account('user', 'Ac29 geblokkeerd');
     const blocked = blockedAccount.userId;
     await t.migrator.query('update better_auth."user" set email = $2 where id = $1', [blocked, emailOf('geblokkeerd')]);
@@ -293,7 +294,7 @@ describe('accountlijst: uitnodiging (outbox/AC-29, outbox/AC-32)', () => {
     expect([forUser.status, bodies[0]]).toMatchObject([403, { code: 'FORBIDDEN' }]);
     expect([forNoMfa.status, bodies[1]]).toMatchObject([403, { code: 'MFA_REQUIRED' }]);
     expect(JSON.stringify(bodies)).not.toContain('uitnodiging');
-    // De beheerder ziet de status wel (de weigering komt dus niet van een lege lijst).
+    // The admin does see the status (so the refusal does not come from an empty list).
     expect((await listed(admin)).find((item) => item.id === id)?.uitnodiging).toBe('wachtrij');
   });
 });

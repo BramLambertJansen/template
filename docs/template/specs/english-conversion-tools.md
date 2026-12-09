@@ -47,7 +47,7 @@ Parts in short:
   `scripts/kit/onderdrukkingen.mjs`, without a baseline file; `.kit/baseline.json` compares sets of keys
   (`scripts/kit/ratchet.mjs:73`), so counts would need encoded keys.
 - Deel C: the range CLI `check:invariance` with A2, A4, A5, B1, B2 (AC-9 to AC-14, AC-21, AC-22, AC-29 to AC-36).
-- Deel D: `.git-blame-ignore-revs` and its strict channel (AC-15, AC-26).
+- Deel D: `.git-blame-ignore-revs` and its strict channel (AC-15, AC-26, AC-38).
 - Deel E: the glossary strict channel (AC-16, AC-17, AC-27).
 - Deel F: the strict channel `parser-keywords`, which scans the parsers and checks that `.kit/parser-keywords.json`
   matches them (AC-18, AC-28). It does not change how the detector reads the file. Deel F may merge before the shadow
@@ -354,6 +354,12 @@ Deel D — `.git-blame-ignore-revs`
 - **english-conversion-tools/AC-26** — Given a repository that is not the template (the `inTemplate` test of
   `scripts/kit/schaduw.mjs`) with an unreachable SHA in `.git-blame-ignore-revs`, when the `blame-ignore-revs` strict
   channel runs, then it returns no hit and throws no error. Test: `test/scripts/blame-ignore-revs.test.ts`
+- **english-conversion-tools/AC-38** — Given a blame-ignore file that lists a reachable, commented, full SHA of a commit
+  with more than one parent (a merge commit), when the `blame-ignore-revs` strict channel runs, then that line is red
+  with `merge commit: list the mechanical branch commits instead`; a single-parent commit stays green; a SHA whose
+  parents cannot be read, or that is unreachable, or a run without a base gets only the existing message for that case,
+  not this one (lesson #1190). The description of the channel in `scripts/kit/gates.mjs` follows in a separate decision
+  PR (owner, 2026-12-08). Test: `test/scripts/blame-ignore-revs.test.ts`
 
 Deel E — glossary check (B4)
 
