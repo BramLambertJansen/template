@@ -5,19 +5,19 @@ import type { Auth } from './auth.ts';
 
 export class AccountAlreadyActiveError extends Error {
   constructor() {
-    super('Dit account is al actief');
+    super('This account is already active');
   }
 }
 
 export class AccountExistsError extends Error {
   constructor() {
-    super('Er bestaat al een account met dit e-mailadres');
+    super('An account with this email address already exists');
   }
 }
 
 export class AccountNotFoundError extends Error {
   constructor() {
-    super('Account bestaat niet');
+    super('Account does not exist');
   }
 }
 

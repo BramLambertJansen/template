@@ -16,7 +16,7 @@ const KEEPALIVE_DELAY_MS = 10_000;
 // request connects again.
 function ignoreIdleErrors(pool: pg.Pool): pg.Pool {
   pool.on('error', (error) => {
-    logUnexpectedError({ label: 'database: idle verbinding verbroken' }, error, console.warn);
+    logUnexpectedError({ label: 'database: idle connection lost' }, error, console.warn);
   });
   return pool;
 }

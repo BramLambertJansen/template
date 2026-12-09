@@ -18,14 +18,14 @@ function fixture() {
       }),
       api: { requestPasswordReset: send },
     },
-    'test: alleen de interne uitnodigingsstappen worden gebruikt',
+    'test: only the internal invitation steps are used',
   );
   return { auth, deleteUser, send };
 }
 
 // Changed by the task: a commit error proves no rollback. Only an explicitly confirmed rollback compensates.
 test.each(['rolledBack', 'unknown'] as const)(
-  'uitkomst %s bepaalt of het auth-account wordt opgeruimd',
+  'outcome %s decides whether the auth account is cleaned up',
   async (outcome) => {
     const { auth, deleteUser, send } = fixture();
     const effects = createRouteEffects();
@@ -51,7 +51,7 @@ test.each(['rolledBack', 'unknown'] as const)(
 // Changed by spec mail-outbox (part B, outbox/AC-23): inviteUser no longer makes a link and sends no mail; an error after
 // creation comes from beforeMail (role, audit row, enqueue). An error there with a route transaction leaves the account in
 // place until the rollback is confirmed; without an app transaction it cleans up the account right away.
-test('outbox/AC-23: een fout uit beforeMail na commit-registratie ruimt niets zelf op: alleen een bevestigde rollback compenseert', async () => {
+test('outbox/AC-23: an error from beforeMail after commit registration cleans up nothing itself: only a confirmed rollback compensates', async () => {
   const { auth, deleteUser, send } = fixture();
   const effects = createRouteEffects();
   const beforeMail = vi.fn(() => Promise.reject(new Error('enqueue failed')));
@@ -65,7 +65,7 @@ test('outbox/AC-23: een fout uit beforeMail na commit-registratie ruimt niets ze
   expect(send).not.toHaveBeenCalled();
 });
 
-test('outbox/AC-15: inviteUser roept beforeMail aan en maakt zelf geen reset-token of mail, ook niet na commit', async () => {
+test('outbox/AC-15: inviteUser calls beforeMail and makes no reset token or mail itself, not even after commit', async () => {
   const { auth, deleteUser, send } = fixture();
   const effects = createRouteEffects();
   const beforeMail = vi.fn(() => Promise.resolve());
@@ -79,7 +79,7 @@ test('outbox/AC-15: inviteUser roept beforeMail aan en maakt zelf geen reset-tok
   expect(deleteUser).not.toHaveBeenCalled();
 });
 
-test('outbox/AC-23: rechtstreeks uitnodigen zonder transactie ruimt ook een fout na beforeMail op', async () => {
+test('outbox/AC-23: inviting directly without a transaction also cleans up an error after beforeMail', async () => {
   const { auth, deleteUser, send } = fixture();
   const beforeMail = () => Promise.reject(new Error('enqueue failed'));
   await expect(inviteUser(auth, { name: 'New', email: 'new@example.test' }, { beforeMail })).rejects.toThrow(
@@ -89,7 +89,7 @@ test('outbox/AC-23: rechtstreeks uitnodigen zonder transactie ruimt ook een fout
   expect(send).not.toHaveBeenCalled();
 });
 
-test('outbox/AC-15: rechtstreeks uitnodigen zonder transactie verstuurt geen mail meer (de worker doet dat met sendCoreMail)', async () => {
+test('outbox/AC-15: inviting directly without a transaction no longer sends mail (the worker does that with sendCoreMail)', async () => {
   const { auth, send } = fixture();
   await expect(inviteUser(auth, { name: 'New', email: 'new@example.test' })).resolves.toStrictEqual({ userId: 'new' });
   expect(send).not.toHaveBeenCalled();
