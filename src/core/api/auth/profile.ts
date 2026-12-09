@@ -156,7 +156,7 @@ export async function confirmEmail(auth: Auth, input: ConfirmEmailInput): Promis
       await auth.mailing?.changed({ name: input.name, email: oldEmail }, newEmail);
     } catch (error) {
       logUnexpectedError(
-        { label: 'e-mailwijziging: melding aan het oude adres mislukt' },
+        { label: 'email change: notice to the old address failed' },
         error,
         console.warn.bind(console),
       );

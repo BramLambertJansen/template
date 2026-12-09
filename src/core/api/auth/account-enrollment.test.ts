@@ -14,15 +14,15 @@ test.each([
   { required: false, strength: 'password', recordsLogin: false },
   { required: true, strength: 'password', recordsLogin: true },
   { required: true, strength: 'mfa', recordsLogin: false },
-])('TOTP bij bestaande sessie: %j', async ({ required, strength, recordsLogin }) => {
+])('TOTP with an existing session: %j', async ({ required, strength, recordsLogin }) => {
   const user = { id: 'enrollment-user', sessionVersion: 2 };
   const session = { token: 'enrollment-token', sessionStrength: strength, sessionVersion: 2 };
   vi.mocked(getSessionFromCtx).mockResolvedValue(
-    unsafeCast({ user, session }, 'Unit-fixture bevat de bestaande sessie voor MFA-inschrijving'),
+    unsafeCast({ user, session }, 'Unit fixture holds the existing session for MFA enrolment'),
   );
   const query = vi.fn(() => Promise.resolve({ rowCount: 1 }));
   const lifecycle = createAccountLifecycle(
-    unsafeCast<Pool>({ query }, 'Unit-fixture voert alleen de loginregistratiequery uit'),
+    unsafeCast<Pool>({ query }, 'Unit fixture runs only the sign-in recording query'),
     () => Promise.resolve(required),
   );
   const ctx = {
@@ -35,7 +35,7 @@ test.each([
   };
   const endpoint = unsafeCast<Parameters<typeof lifecycle.beforeEndpoint>[0]>(
     ctx,
-    'Unit-fixture bevat de velden die de account-lifecycle gebruikt',
+    'Unit fixture holds the fields the account lifecycle uses',
   );
   await lifecycle.beforeEndpoint(endpoint);
   await lifecycle.beforeSession({ userId: user.id }, ctx);

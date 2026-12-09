@@ -14,7 +14,7 @@ function withRole(role: string | null): { withUser: WithUser; calls: { strength:
   const calls: { strength: string; readOnly: boolean }[] = [];
   const withUser: WithUser = (actor, work, options) => {
     calls.push({ strength: actor.sessionStrength, readOnly: options.readOnly === true });
-    return work(unsafeCast<Tx>({}, 'test: het beleid gebruikt tx niet'), { role });
+    return work(unsafeCast<Tx>({}, 'test: the policy does not use tx'), { role });
   };
   return { withUser, calls };
 }
@@ -24,18 +24,18 @@ async function requiresMfa(role: string | null): Promise<boolean> {
 }
 
 describe('createLoginPolicy', () => {
-  test('rollenregister/AC-6: inloggen als eigenaar, toezicht of admin eist MFA', async () => {
+  test('rollenregister/AC-6: logging in as eigenaar, toezicht or admin requires MFA', async () => {
     expect(await Promise.all(['eigenaar', 'toezicht', 'admin'].map(requiresMfa))).toStrictEqual([true, true, true]);
   });
 
-  test('rollenregister/AC-6: inloggen als planner, user, een rol buiten het register of zonder rol eist geen MFA', async () => {
-    const outcomes = await Promise.all(['planner', 'user', 'spook', null].map(requiresMfa));
+  test('rollenregister/AC-6: logging in as planner, user, a role outside the registry or without a role requires no MFA', async () => {
+    const outcomes = await Promise.all(['planner', 'user', 'ghost', null].map(requiresMfa));
 
     expect(outcomes.filter(Boolean)).toStrictEqual([]);
     expect(outcomes).toHaveLength(4);
   });
 
-  test('rollenregister/AC-6: het beleid leest de rol als password-sessie, read only, voor de gegeven gebruiker', async () => {
+  test('rollenregister/AC-6: the policy reads the role as a password session, read only, for the given user', async () => {
     const { withUser, calls } = withRole('eigenaar');
     await createLoginPolicy(withUser)('u1');
 

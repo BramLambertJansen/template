@@ -46,9 +46,9 @@ function isFlagRequested(body: unknown, flag: 'trustDevice' | 'disableSession'):
 // plugin counts no attempts), no trustDevice and no disableSession; all three VALIDATION.
 async function rejectBackupCodeOptions(ctx: HookContext): Promise<void> {
   if (ctx.path !== '/two-factor/verify-backup-code') return;
-  if ((await getSessionFromCtx(ctx)) !== null) fail('BAD_REQUEST', 'VALIDATION', 'Alleen tijdens het inloggen');
+  if ((await getSessionFromCtx(ctx)) !== null) fail('BAD_REQUEST', 'VALIDATION', 'Only during sign-in');
   if (isFlagRequested(ctx.body, 'trustDevice') || isFlagRequested(ctx.body, 'disableSession')) {
-    fail('BAD_REQUEST', 'VALIDATION', 'trustDevice en disableSession staan uit (ADR 0113)');
+    fail('BAD_REQUEST', 'VALIDATION', 'trustDevice and disableSession are off (ADR 0113)');
   }
 }
 
@@ -75,7 +75,7 @@ async function currentSession(ctx: HookContext): Promise<SessionFacts | null> {
 
 function requireMfaWhenEnabled(facts: SessionFacts): void {
   if (facts.user.twoFactorEnabled === true && facts.session.sessionStrength !== 'mfa') {
-    fail('FORBIDDEN', 'MFA_REQUIRED', 'Deze actie vraagt een sessie met tweestapsverificatie');
+    fail('FORBIDDEN', 'MFA_REQUIRED', 'This action requires a session with two-step verification');
   }
 }
 
@@ -83,7 +83,7 @@ function requireMfaWhenEnabled(facts: SessionFacts): void {
 // createdAt, because a password change takes it over from the old session (OV-8).
 function requireFreshSession(facts: SessionFacts, now: number): void {
   if (now - facts.session.createdAt.getTime() > SESSION_FRESH_SECONDS * 1000) {
-    fail('FORBIDDEN', 'SESSION_NOT_FRESH', 'Log opnieuw in om dit te wijzigen');
+    fail('FORBIDDEN', 'SESSION_NOT_FRESH', 'Sign in again to change this');
   }
 }
 
@@ -128,12 +128,12 @@ export function createHooks(mailing: Mailing | null, now: () => number = Date.no
     if (ctx.path !== '/get-session' && !SESSION_RECOVERY_PATHS.has(ctx.path)) {
       if (await dropRejectedSession(ctx, now())) {
         // An error from a before hook carries Set-Cookie only when the headers are on the APIError.
-        throw new APIError('UNAUTHORIZED', { code: 'UNAUTHENTICATED', message: 'Geen sessie' }, ctx.responseHeaders);
+        throw new APIError('UNAUTHORIZED', { code: 'UNAUTHENTICATED', message: 'No session' }, ctx.responseHeaders);
       }
     }
     await lifecycle?.beforeEndpoint(ctx);
     if (ctx.path === '/two-factor/verify-totp' && isFlagRequested(ctx.body, 'trustDevice')) {
-      fail('BAD_REQUEST', 'TRUST_DEVICE_DISABLED', 'trustDevice staat uit (ADR 0043)');
+      fail('BAD_REQUEST', 'TRUST_DEVICE_DISABLED', 'trustDevice is off (ADR 0043)');
     }
     await claimTotpCode(ctx, claimOnce);
     await requireMfaForBackupCodes(ctx);
@@ -142,7 +142,7 @@ export function createHooks(mailing: Mailing | null, now: () => number = Date.no
     await resetSessionBump?.before(ctx);
     if (ctx.path === '/verify-email') {
       // Safety net next to disabledPaths: without a session Better Auth creates a session itself at step 2.
-      if ((await currentSession(ctx)) === null) fail('UNAUTHORIZED', 'UNAUTHENTICATED', 'Geen sessie');
+      if ((await currentSession(ctx)) === null) fail('UNAUTHORIZED', 'UNAUTHENTICATED', 'No session');
       return;
     }
     if (!MFA_PATHS.has(ctx.path)) return;
@@ -155,7 +155,7 @@ export function createHooks(mailing: Mailing | null, now: () => number = Date.no
       return answerTakenAddress(ctx, facts, mailing);
     }
     // Revoking other sessions is mandatory (framework §6); the field comes from the body.
-    if (!isRevokeRequested(ctx.body)) fail('BAD_REQUEST', 'VALIDATION', 'revokeOtherSessions moet true zijn');
+    if (!isRevokeRequested(ctx.body)) fail('BAD_REQUEST', 'VALIDATION', 'revokeOtherSessions must be true');
     previousSession.set(ctx.context, facts.session);
   });
 
