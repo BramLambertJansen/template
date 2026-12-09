@@ -69,7 +69,10 @@ Order, all in the caller's transaction (ADR 0051 point 11, R-PRIV-02):
 
 1. `if not app.is_mfa_admin() then raise exception 'FORBIDDEN' using errcode = '42501'`;
 2. `pg_advisory_xact_lock(hashtext('public.user_roles:last_admin'))` (the same lock as `app.set_account_deactivated`,
-   `db/schema.snapshot.sql:711`);
+   `db/schema.snapshot.sql:711`), then `app.is_mfa_admin()` again with the same `FORBIDDEN` (42501): a request that waited
+   for the lock while another request deleted its actor or removed its admin role stops here (AC-20). This relies on READ
+   COMMITTED in `withUser`: the check after the lock is a new statement in a volatile function and sees the commits made
+   while it waited;
 3. the account does not exist: `NOT_FOUND`; it is the actor himself: `OWN_ACCOUNT`;
 4. audit row `core.account.delete`, target type `account`, target the ID, `details` `{}`;
 5. `delete from better_auth.verification` where `value = p_user_id` (forms `reset-password:*`, `src/core/api/auth/invitations.ts:79`
@@ -109,7 +112,7 @@ No new error code and no new permission: `OWN_ACCOUNT` (`src/shared/errors.ts:11
 
 Error order: that of the kit (`src/core/api/http/create-app.ts:165`, `docs/gouden-pad.md:66`): CSRF (`CSRF_REJECTED`) → session
 (`UNAUTHENTICATED`) → rate limit (`RATE_LIMITED`) → input (`VALIDATION`) → permission (`FORBIDDEN`) → MFA (`MFA_REQUIRED`) →
-database (`NOT_FOUND`, `OWN_ACCOUNT`, `LAST_ADMIN`). `:id` is validated in `withUser`, after the rate limit, before the role check:
+database (`FORBIDDEN` when the actor lost its admin role while waiting for the lock, `NOT_FOUND`, `OWN_ACCOUNT`, `LAST_ADMIN`). `:id` is validated in `withUser`, after the rate limit, before the role check:
 an invalid ID gives `VALIDATION` for every role, a valid ID from a `user` gives `FORBIDDEN`.
 
 **Registration (core).** New: `src/core/api/privacy/index.ts` (new) with `defineExporter({ name, output, run })` and
@@ -226,7 +229,8 @@ n/a — no external service.
   counted admin `LAST_ADMIN`; in every case everything stays and no audit row is created. Test:
   `test/api/account-delete.int.test.ts`
 - **privacy/AC-15** — Given two admins with MFA who delete each other at the same time while they are the only two counted admins,
-  then at most one succeeds and the other gets `LAST_ADMIN`, `UNAUTHENTICATED` or `FORBIDDEN`; a counted admin always remains. Test:
+  then at most one succeeds and the other gets `LAST_ADMIN`, `UNAUTHENTICATED` or `FORBIDDEN`; a counted admin always remains. In
+  the database the losing call gets `FORBIDDEN` (42501) from the check after the lock (step 2, AC-20), no longer `LAST_ADMIN`. Test:
   `test/api/account-delete.int.test.ts`
 - **privacy/AC-16** — Given a registered eraser that cleans up a row without a foreign key, then that row is gone after the
   deletion; if the eraser throws an error, the account still exists, with all its rows, and there is no audit row. Test:
@@ -234,6 +238,9 @@ n/a — no external service.
 - **privacy/AC-19** — Given an eraser function of the test fixture, then it refuses without `app.is_mfa_admin()` and as long as the
   account still exists, and `ctx.privacy.deleteAccount` is the only way from a route to the erasers (`PrivacyContext` has no
   separate `eraseFor`). Test: `test/api/account-delete.int.test.ts`
+- **privacy/AC-20** — In the database: given three admins with MFA A, B and C, where `app.delete_account(C)` of B waits for
+  the last-admin lock that A holds while A's `app.delete_account(B)` commits, then B's call gets `FORBIDDEN` (42501) after the
+  lock, C still exists and there is no audit row `core.account.delete` with B as actor. Test: `test/api/account-delete.int.test.ts`
 - **privacy/AC-17** — `app.delete_account` as a role without `app.is_mfa_admin()` gives `42501`; `public` and `app_jobs` have no
   `execute` on it; the allowlist of `app_definer` on `better_auth` is extended with exactly the rights from "Data changes". Test:
   `db/tests/delete_account.sql`
@@ -254,6 +261,8 @@ n/a — no external service.
 | Rate limit rows with the ID as bucket | stay until their period from `app.retention`; no personal data beyond the ID | — |
 | `2fa-attempts-*` rows in `verification` | stay until they expire; they hold no ID of the user | — |
 | Storage adapter missing | keys are in `app.file_deletions`; cleanup waits for file storage part C | — |
+| Actor deleted or no longer admin while waiting for the last-admin lock | refused after the lock, nothing changes (AC-20); a blocked or deactivated actor is not caught there | `FORBIDDEN` |
+| Account with several roles (role register) | known limit: `kern.account.rol` (`src/shared/contracts/me.ts:99`) holds one role, so only the first by name is exported (`order by r.role limit 1` in `app.export_me`); the template has one role per account. A list `rollen` with a new export `formaat` follows when an app gets several roles per account | — |
 
 ## Also affects
 
@@ -267,6 +276,9 @@ n/a — no external service.
 - Docs: usage doc in `docs/gouden-pad.md` (registering an exporter and eraser), runbook line in
   `docs/operations/privacyregister.md`, changelog fragment (an app gets `privacy` in `createApp`).
 - File storage: `files/AC-28` names `app.delete_account`; with part C that AC is also proven via this route.
+- Second check after the lock (AC-20): a new migration with `create or replace function app.delete_account` (`check:migrations`,
+  `check:secdef`, `check:snapshot`), a changelog fragment (apps get a core migration), and the AC-15 database test expects
+  `FORBIDDEN` instead of `LAST_ADMIN` (AC-15).
 
 ## Out of scope
 

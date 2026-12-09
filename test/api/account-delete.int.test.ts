@@ -453,8 +453,21 @@ async function waitForBothLocks(): Promise<void> {
   throw new Error('de twee concurrerende verwijderingen wachten niet op de testlock');
 }
 
+async function waitForOneLockWaiter(): Promise<void> {
+  for (let attempt = 0; attempt < 100; attempt += 1) {
+    const { rows } = await racePool.query<{ count: number }>(
+      "select count(*)::int as count from pg_stat_activity where application_name = 'account-delete-race' and wait_event_type = 'Lock' and query like '%app.delete_account%'",
+    );
+    if (rows[0]?.count === 1) return;
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  throw new Error('the delete of B does not wait for the last-admin lock held by A');
+}
+
 describe('privacy/AC-15: twee admins verwijderen elkaar tegelijk', () => {
-  test('privacy/AC-15: in de database: de lock houdt beide vast; precies één slaagt, de ander krijgt LAST_ADMIN en er blijft een beheerder', async () => {
+  // Changed by spec privacy AC-15/AC-20: in the database the losing call now gets FORBIDDEN (42501) from the check
+  // after the lock (its actor was deleted while it waited), no longer LAST_ADMIN.
+  test('privacy/AC-15: in de database: de lock houdt beide vast; precies één slaagt, de ander krijgt FORBIDDEN en er blijft een beheerder', async () => {
     const [a, b] = [await mfaAdmin('Race A'), await mfaAdmin('Race B')];
     await onlyAdmins(a.userId, b.userId);
     const remove = (actor: string, target: string) =>
@@ -477,7 +490,7 @@ describe('privacy/AC-15: twee admins verwijderen elkaar tegelijk', () => {
 
     expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
     const rejected = results.find((result): result is PromiseRejectedResult => result.status === 'rejected');
-    expect(rejected?.reason).toMatchObject({ code: 'LAST_ADMIN' });
+    expect(rejected?.reason).toMatchObject({ code: 'FORBIDDEN' });
     const left = [await userExists(a.userId), await userExists(b.userId)].filter(Boolean);
     expect(left).toHaveLength(1);
   }, 15000);
@@ -497,6 +510,32 @@ describe('privacy/AC-15: twee admins verwijderen elkaar tegelijk', () => {
     const left = [await userExists(a.userId), await userExists(b.userId)].filter(Boolean);
     expect(left.length).toBeGreaterThanOrEqual(1);
   });
+});
+
+describe('privacy/AC-20: the check after the lock', () => {
+  test('privacy/AC-20: in the database: a call that waits for the lock while its actor is deleted gets FORBIDDEN; the target stays and there is no audit row of the actor', async () => {
+    const [a, b, c] = [await mfaAdmin('Lock A'), await mfaAdmin('Lock B'), await mfaAdmin('Lock C')];
+    let pendingB: Promise<unknown> = Promise.resolve();
+    await raceWithUser({ userId: UserId.parse(a.userId), sessionStrength: 'mfa' }, async (txA) => {
+      await txA.execute(sql`select app.delete_account(${b.userId})`);
+      pendingB = raceWithUser({ userId: UserId.parse(b.userId), sessionStrength: 'mfa' }, (txB) =>
+        txB.execute(sql`select app.delete_account(${c.userId})`),
+      );
+      pendingB.catch(() => undefined);
+      await waitForOneLockWaiter();
+    });
+    const [outcome] = await Promise.allSettled([pendingB]);
+
+    expect(outcome.status).toBe('rejected');
+    expect(outcome.status === 'rejected' ? outcome.reason : null).toMatchObject({ code: 'FORBIDDEN' });
+    expect(await userExists(b.userId)).toBe(false);
+    expect(await userExists(c.userId)).toBe(true);
+    expect(await deleteAuditRows(c.userId)).toStrictEqual([]);
+    const byB = await asDefiner("select 1 from app.audit_log where action = 'core.account.delete' and actor_id = $1", [
+      b.userId,
+    ]);
+    expect(byB).toStrictEqual([]);
+  }, 15000);
 });
 
 // A separate app over the same auth, pool and database with erasers (like privacy/AC-8 in me-export.int.test.ts).
