@@ -16,7 +16,7 @@ describe('backupCodeKey', () => {
     const key = backupCodeKey('u1', 'aB3dE-fG6hJ');
 
     expect(backupCodeKey('u2', 'aB3dE-fG6hJ')).not.toBe(key);
-    expect(backupCodeKey('u1', 'AB3DE-FG6HJ')).not.toBe(key);
+    expect(backupCodeKey('u1', 'aB3dE-fG6hJ'.toUpperCase())).not.toBe(key);
   });
 
   test('accounts/AC-25: no key for another form (then the plugin refuses itself)', () => {
