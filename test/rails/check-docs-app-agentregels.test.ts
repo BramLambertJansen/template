@@ -14,8 +14,8 @@ import { NIEUW_ALTIJD_VRAGEN, REPO, nieuw } from './padtabel-kit';
 // file exists if `CLAUDE.md` imports it. Key `docs:app-md:<…>`, text after `docs/app.md: `.
 const TEMPLATE_REPO = 'acme/sjabloon';
 const AFWIJKING =
-  'docs/app.md: wijkt af van de stub; de template wijzigt dit bestand niet (een app herschrijft het, spec app-agentregels)';
-const ONTBREEKT = 'docs/app.md: ontbreekt; CLAUDE.md importeert het';
+  'docs/app.md: differs from the stub; the template does not change this file (an app rewrites it, spec app-agentregels)';
+const ONTBREEKT = 'docs/app.md: is missing; CLAUDE.md imports it';
 const IMPORT = '@AGENTS.md\n@docs/app.md\n\nAanvullingen voor Claude Code.\n';
 const dirs: string[] = [];
 

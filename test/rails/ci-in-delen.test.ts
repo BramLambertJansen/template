@@ -101,7 +101,7 @@ describe('ci-in-delen/AC-3 en AC-4: lokaal en bij een onbekend deel', () => {
   ])('ci-in-delen/AC-4 %s --deel onbekend: exitcode ≠ 0 en de melding, zonder gate', (script, naam) => {
     const r = spawnSync(process.execPath, [script, '--deel', 'onbekend'], { cwd: ROOT, encoding: 'utf8' });
     expect(r.status).not.toBe(0);
-    expect(r.stderr).toContain(`✗ ${naam}: onbekend deel onbekend; kies checks, test-1 of test-2`);
+    expect(r.stderr).toContain(`✗ ${naam}: unknown shard onbekend; choose checks, test-1 or test-2`);
     expect(r.stdout).toBe('');
   });
 
@@ -112,7 +112,7 @@ describe('ci-in-delen/AC-3 en AC-4: lokaal en bij een onbekend deel', () => {
       env: envWith(process.env, { GATE_WEINIG_GEHEUGEN: '1' }), // CHANGED (english-conversion-expand/AC-44)
     });
     expect(r.status).not.toBe(0);
-    expect(r.stderr).toContain('✗ gate:fast: onbekend deel onbekend; kies checks, test-1 of test-2');
+    expect(r.stderr).toContain('✗ gate:fast: unknown shard onbekend; choose checks, test-1 or test-2');
     expect(r.stdout).toBe('');
   });
 });

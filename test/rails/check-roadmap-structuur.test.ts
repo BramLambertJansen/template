@@ -122,19 +122,19 @@ describe('roadmapMeldingen: structuur, meldteksten', () => {
   test('geparkeerd item noemt regel en "terug als:"', async () => {
     const [melding] = await meldingenVoor('geparkeerd-zonder-terug-als');
     expect(melding?.message).toContain('docs/roadmap.md:14');
-    expect(melding?.message).toContain('terug als:');
+    expect(melding?.message).toContain('back when:');
   });
 
   test('statusproza noemt regel en "Stand"', async () => {
     const [melding] = await meldingenVoor('stand-proza');
     expect(melding?.message).toContain('docs/roadmap.md:5');
-    expect(melding?.message).toMatch(/stand/i);
+    expect(melding?.message).toMatch(/state/i);
   });
 
   test('nieuw item zonder aanleiding noemt regel en "aanleiding:"', async () => {
     const [melding] = await meldingenVoor('nieuw-item-zonder-aanleiding');
     expect(melding?.message).toContain('docs/roadmap.md:10');
-    expect(melding?.message).toContain('aanleiding:');
+    expect(melding?.message).toContain('trigger:');
   });
 
   test('ontbrekende kop noemt de kop', async () => {
@@ -144,6 +144,6 @@ describe('roadmapMeldingen: structuur, meldteksten', () => {
 
   test('verwijderde structuur noemt "structuur verwijderd"', async () => {
     const [melding] = await meldingenVoor('structuur-verwijderd');
-    expect(melding?.message).toContain('structuur verwijderd');
+    expect(melding?.message).toContain('structure removed');
   });
 });

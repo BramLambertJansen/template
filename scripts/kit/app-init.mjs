@@ -40,16 +40,16 @@ const onderhoudRegel = (naam, repository) => `  "${naam}": { "repository": "${re
  * @returns {{ gates: string, template: string }}
  */
 function gatesMetTemplate(gates) {
-  if (gates === null) throw new AppInitError(`${GATES} ontbreekt; template.repository is niet te lezen`);
+  if (gates === null) throw new AppInitError(`${GATES} is missing; template.repository cannot be read`);
   /** @type {{ repository: string } | undefined} */
   let template;
   try {
     template = templateUitGates(gates);
   } catch (error) {
-    if (error instanceof SyntaxError) throw new AppInitError(`${GATES} is geen geldige JSON`);
+    if (error instanceof SyntaxError) throw new AppInitError(`${GATES} is no valid JSON`);
     throw new AppInitError(error instanceof Error ? error.message : String(error));
   }
-  if (template === undefined) throw new AppInitError(`${GATES}: template.repository ontbreekt`);
+  if (template === undefined) throw new AppInitError(`${GATES}: template.repository is missing`);
   return { gates, template: template.repository };
 }
 
@@ -73,19 +73,19 @@ export class AppInitError extends Error {}
 function validate({ slug, name, sha, owner }) {
   if (!SLUG.test(slug) || slug.length > MAX_SLUG) {
     throw new AppInitError(
-      `slug "${slug}": kleine letters, cijfers en streepjes, begint met een letter, hooguit ${String(MAX_SLUG)} tekens`,
+      `slug "${slug}": lower-case letters, digits and hyphens, starts with a letter, at most ${String(MAX_SLUG)} characters`,
     );
   }
   if (name.trim() === '' || name !== name.trim() || /[\r\n<>"`\\]/.test(name)) {
-    throw new AppInitError('App-naam: niet leeg, geen spaties aan de randen, geen regeleinden of < > " ` \\');
+    throw new AppInitError('App name: not empty, no spaces at the edges, no line breaks or < > " ` \\');
   }
-  if (!/^[0-9a-f]{7,40}$/.test(sha)) throw new AppInitError(`template-SHA "${sha}" is geen git-hash`);
-  if (owner !== undefined && !LOGIN.test(owner)) throw new AppInitError(`--owner "${owner}" is geen GitHub-login`);
+  if (!/^[0-9a-f]{7,40}$/.test(sha)) throw new AppInitError(`template SHA "${sha}" is no git hash`);
+  if (owner !== undefined && !LOGIN.test(owner)) throw new AppInitError(`--owner "${owner}" is no GitHub login`);
 }
 
 /** @param {{ file: string, source: string }} target @param {string} search @param {string} replacement */
 function replaceOnce({ file, source }, search, replacement) {
-  if (!source.includes(search)) throw new AppInitError(`${file}: "${search}" niet gevonden; is de app al hernoemd?`);
+  if (!source.includes(search)) throw new AppInitError(`${file}: "${search}" not found; is the app already renamed?`);
   return source.replace(search, () => replacement);
 }
 
@@ -118,7 +118,9 @@ function setupSection(lines) {
 function renameReadme(readme, { name, template }) {
   const lines = readme.split('\n');
   if (lines[0] !== `# ${TEMPLATE_TITLE}` || lines[1] !== '' || !fundering(lines[2])) {
-    throw new AppInitError('README.md: begint niet met "# App-template", een lege regel en de alinea "Fundering …"');
+    throw new AppInitError(
+      'README.md: does not start with "# App-template", an empty line and the paragraph "Foundation …"',
+    );
   }
   const start = setupSection(lines);
   const end = start === -1 ? -1 : lines.findIndex((line, index) => index > start && line.startsWith('## '));
@@ -137,7 +139,7 @@ function renameReadme(readme, { name, template }) {
  * @param {string} sha
  */
 function appChangelog(sha) {
-  return `# Changelog\n\n## [Unreleased]\n\n- Gestart vanaf template v${TEMPLATE_VERSION} (${sha}).\n`;
+  return `# Changelog\n\n## [Unreleased]\n\n- Started from template v${TEMPLATE_VERSION} (${sha}).\n`;
 }
 
 /**
@@ -155,17 +157,17 @@ export const APP_STUB =
 export function appAgentregels(naam) {
   return [
     `# ${naam}`,
-    "Feiten van deze app, geen regels (die staan in `docs/framework.md` en de app-ADR's in `docs/adr/`). Elke sessie laadt dit bestand: houd het kort en werk het bij in de PR die een feit wijzigt.",
-    '## Wat de app is',
-    'Nog in te vullen na de intake: doel en gebruikers in één alinea.',
-    '## Provider en host',
-    'Nog geen app-ADR.',
-    '## Rollen',
-    'Register: `src/shared/roles.ts`; rechten per rol: `src/shared/permissions.ts`.',
-    '## Begrippen',
-    'Nog geen.',
-    "## Eigen commando's en valkuilen",
-    'Nog geen.\n',
+    'Facts of this app, no rules (those are in `docs/framework.md` and the app ADRs in `docs/adr/`). Every session loads this file: keep it short and update it in the PR that changes a fact.',
+    '## What the app is',
+    'To fill in after the intake: purpose and users in one paragraph.',
+    '## Provider and host',
+    'No app ADR yet.',
+    '## Roles',
+    'Registry: `src/shared/roles.ts`; permissions per role: `src/shared/permissions.ts`.',
+    '## Terms',
+    'None yet.',
+    '## Own commands and pitfalls',
+    'None yet.\n',
   ].join('\n\n');
 }
 
@@ -177,7 +179,7 @@ export function appAgentregels(naam) {
  * @returns {Wijziging[]}
  */
 function eigenaarWijzigingen(gates, owner) {
-  if (!GOEDKEURDERS.test(gates)) throw new AppInitError(`${GATES}: goedkeurders niet gevonden`);
+  if (!GOEDKEURDERS.test(gates)) throw new AppInitError(`${GATES}: no approvers key found`);
   const inhoud = gates.replace(GOEDKEURDERS, (_regel, naam) => `"${String(naam)}": [${JSON.stringify(owner)}]`);
   try {
     return [
@@ -186,7 +188,7 @@ function eigenaarWijzigingen(gates, owner) {
     ];
   } catch (error) {
     throw new AppInitError(
-      `${CODEOWNERS} is niet af te leiden: ${error instanceof Error ? error.message : String(error)}`,
+      `${CODEOWNERS} cannot be derived: ${error instanceof Error ? error.message : String(error)}`,
     );
   }
 }
@@ -203,7 +205,7 @@ function gatesWijzigingen({ gates, template }, owner) {
   if (namen.length > 1) throw new AppInitError(`${GATES}: key "onderhoud" and "maintenance" both present`);
   const regel = onderhoudRegel(namen[0] ?? 'onderhoud', template);
   const metOnderhoud = namen.length === 1;
-  if (metOnderhoud && !gates.includes(regel)) throw new AppInitError(`${GATES}: de onderhoud-regel is niet gevonden`);
+  if (metOnderhoud && !gates.includes(regel)) throw new AppInitError(`${GATES}: the maintenance line is not found`);
   const zonder = metOnderhoud ? gates.replace(regel, '') : gates;
   if (owner !== undefined) return eigenaarWijzigingen(zonder, owner);
   return metOnderhoud ? [{ pad: GATES, inhoud: zonder }] : [];
@@ -220,7 +222,7 @@ export function planAppInit(root, options) {
   const read = (/** @type {string} */ file) => readFileSync(path.join(root, file), 'utf8');
   const pkg = read('package.json');
   if (!pkg.includes(`"name": "${TEMPLATE_NAME}"`)) {
-    throw new AppInitError(`package.json heet niet meer "${TEMPLATE_NAME}": app:init draait maar één keer`);
+    throw new AppInitError(`package.json is no longer named "${TEMPLATE_NAME}": app:init runs only once`);
   }
   const { gates, template } = gatesMetTemplate(readOptional(path.join(root, GATES)));
   /** @type {Wijziging[]} */
@@ -270,7 +272,7 @@ function main() {
   });
   const [slug, name] = positionals;
   if (slug === undefined || name === undefined || positionals.length !== 2) {
-    console.error('Gebruik: pnpm app:init <slug> "<App-naam>" [--owner <github-login>] [--dry-run]');
+    console.error('Usage: pnpm app:init <slug> "<App name>" [--owner <github-login>] [--dry-run]');
     process.exit(2);
   }
   const root = process.cwd();
@@ -281,7 +283,7 @@ function main() {
       stdio: ['ignore', 'pipe', 'ignore'],
     }).trim();
   } catch {
-    console.error('✗ app:init: remote template ontbreekt; koppel eerst (docs/nieuwe-app.md, fase 5.1)');
+    console.error('✗ app:init: remote template is missing; connect first (docs/nieuwe-app.md, phase 5.1)');
     process.exit(1);
   }
   try {
@@ -293,7 +295,7 @@ function main() {
     if (!values['dry-run'])
       // Like the runbook (docs/nieuwe-app.md, 5.2): `-a` misses a new file, such as docs/app.md in a copy without docs/.
       console.info(
-        '\nControleer met git diff en commit: git add -A en daarna git commit -m "chore: rename to ' + slug + '"',
+        '\nCheck with git diff and commit: git add -A and then git commit -m "chore: rename to ' + slug + '"',
       );
   } catch (error) {
     if (!(error instanceof AppInitError)) throw error;

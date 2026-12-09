@@ -213,7 +213,9 @@ if (import.meta.main) {
   // The part choice first: an unknown part stops without other output (ci-in-delen AC-4), also with little memory.
   const keuze = deelKeuze(process.argv.slice(2));
   if (keuze !== null && keuze.deel === null) {
-    console.error(`✗ gate:fast: onbekend deel ${keuze.naam}; kies ${DELEN.join(', ').replace(/, (?=[^,]*$)/, ' of ')}`);
+    console.error(
+      `✗ gate:fast: unknown shard ${keuze.naam}; choose ${DELEN.join(', ').replace(/, (?=[^,]*$)/, ' or ')}`,
+    );
     process.exit(1);
   }
   // During this hardening: an ESLint process of 1,8 GiB next to the tests on a shared 8-GiB host filled the swap too.

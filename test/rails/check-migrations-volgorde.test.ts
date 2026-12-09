@@ -121,7 +121,7 @@ test.each([
 
   const regel = eenRegelMet(fouten(root, 'main', TEMPLATE_REF), naam);
   expect(regel).toContain(NIEUWSTE);
-  expect(regel).toMatch(/tijdstempel/i);
+  expect(regel).toMatch(/timestamp/i);
 });
 
 // Design choice: in an app with a readable template ref that does not have the file, the report is the same as in the
@@ -133,7 +133,7 @@ test('template-update/AC-1: ook in een app is een eigen oudere migratie rood met
 
   const regel = eenRegelMet(fouten(root, 'main', TEMPLATE_REF), TUSSEN);
   expect(regel).toContain(NIEUWSTE);
-  expect(regel).toMatch(/tijdstempel/i);
+  expect(regel).toMatch(/timestamp/i);
 });
 
 // Design choice: without migrations at the branch point every version is later.
@@ -172,7 +172,7 @@ test('template-update/AC-2: twee toegevoegde migraties met dezelfde versie zijn 
   const root = werkRepo(true);
   voegToe(root, ['20261011000000_een.sql', '20261011000000_twee.sql']);
 
-  expect(fouten(root, 'main', TEMPLATE_REF)).toStrictEqual(['versie 20261011000000 komt meer dan één keer voor']);
+  expect(fouten(root, 'main', TEMPLATE_REF)).toStrictEqual(['version 20261011000000 occurs more than once']);
 });
 
 // AC-3 ---------------------------------------------------------------------------------------------------------------
@@ -248,28 +248,28 @@ test.each([
     (root: string) => {
       schrijf(root, BASIS, 'create table a (id int);\n');
     },
-    [`db/migrations/${BASIS}: gewijzigd`],
+    [`db/migrations/${BASIS}: changed`],
   ],
   [
     'een verwijderde migratie',
     (root: string) => {
       rmSync(path.join(root, 'db/migrations', BASIS));
     },
-    [`db/migrations/${BASIS}: verwijderd`],
+    [`db/migrations/${BASIS}: deleted`],
   ],
   [
     'een foute naam',
     (root: string) => {
       voegToe(root, ['notes.sql']);
     },
-    ['db/migrations/notes.sql: naam is niet <14 cijfers>_<naam>.sql (dbmate new <naam>)'],
+    ['db/migrations/notes.sql: name is not <14 digits>_<name>.sql (dbmate new <name>)'],
   ],
   [
     'een dubbele versie',
     (root: string) => {
       voegToe(root, ['20261013000000_een.sql', '20261013000000_twee.sql']);
     },
-    ['versie 20261013000000 komt meer dan één keer voor'],
+    ['version 20261013000000 occurs more than once'],
   ],
 ])('template-update/AC-5: de bestaande regel blijft naast de nieuwe: %s', (_, wijzig, verwacht) => {
   const root = werkRepo(true);
@@ -284,7 +284,7 @@ test('template-update/AC-5: zonder leesbare origin/main faalt de check nog steed
   voegToe(root, [LATER]);
 
   expect(fouten(root, 'origin/main', TEMPLATE_REF)).toStrictEqual([
-    'origin/main is niet te lezen; haal hem op (git fetch origin main) of gebruik in CI fetch-depth: 0',
+    'origin/main cannot be read; fetch it (git fetch origin main) or use fetch-depth: 0 in CI',
   ]);
 });
 
@@ -298,7 +298,7 @@ test('template-update/AC-8: op main is een merge die een oudere migratie toevoeg
   mergeZijtak(root, [TUSSEN]);
 
   const regel = eenRegelMet(fouten(root, 'main', TEMPLATE_REF), TUSSEN);
-  expect(regel).toMatch(/nieuwe migratie/i);
+  expect(regel).toMatch(/new migration/i);
 });
 
 test('template-update/AC-8: op main is een merge die een latere migratie toevoegde groen', () => {
@@ -331,7 +331,7 @@ test('template-update/AC-8: in een app is een merge met een oudere migratie met 
   mergeZijtak(root, [TUSSEN]);
   zetTemplate(root, { [TUSSEN]: 'create table anders ();\n' }, 'main');
 
-  expect(eenRegelMet(fouten(root, 'main', TEMPLATE_REF), TUSSEN)).toMatch(/nieuwe migratie/i);
+  expect(eenRegelMet(fouten(root, 'main', TEMPLATE_REF), TUSSEN)).toMatch(/new migration/i);
 });
 
 // Design choice: every commit on main is compared with its first parent, also a plain commit (no merge).
@@ -339,7 +339,7 @@ test('template-update/AC-8: in de template is een gewone commit op main met een 
   const root = repo(false);
   voegToe(root, [TUSSEN]);
 
-  expect(eenRegelMet(fouten(root, 'main', TEMPLATE_REF), TUSSEN)).toMatch(/nieuwe migratie/i);
+  expect(eenRegelMet(fouten(root, 'main', TEMPLATE_REF), TUSSEN)).toMatch(/new migration/i);
 });
 
 test('template-update/AC-8: een eerste commit zonder ouder is groen', () => {
@@ -360,7 +360,7 @@ test('template-update/AC-8: een verse branch zonder eigen commit met een gestage
   schrijf(root, TUSSEN, inhoud(TUSSEN));
   git(root, 'add', '-A');
 
-  expect(eenRegelMet(fouten(root, 'main', TEMPLATE_REF), TUSSEN)).toMatch(/nieuw tijdstempel/i);
+  expect(eenRegelMet(fouten(root, 'main', TEMPLATE_REF), TUSSEN)).toMatch(/new timestamp/i);
 });
 
 test('template-update/AC-8: een verse branch zonder eigen commit met een gewijzigde bestaande migratie is rood met gewijzigd', () => {
@@ -368,7 +368,7 @@ test('template-update/AC-8: een verse branch zonder eigen commit met een gewijzi
   schrijf(root, BASIS, 'create table a (id int);\n');
 
   expect(fouten(root, 'main', TEMPLATE_REF).map((regel) => regel.split(';')[0])).toStrictEqual([
-    `db/migrations/${BASIS}: gewijzigd`,
+    `db/migrations/${BASIS}: changed`,
   ]);
 });
 

@@ -134,7 +134,7 @@ async function templateMeldingen(gates: Record<string, unknown>): Promise<{ key:
   return lijst.filter(({ key }) => key.startsWith('docs:gates:template')).map(({ key, message }) => ({ key, message }));
 }
 
-const TEMPLATE_ONTBREEKT = { key: 'docs:gates:template', message: '.claude/gates.json: template ontbreekt' };
+const TEMPLATE_ONTBREEKT = { key: 'docs:gates:template', message: '.claude/gates.json: template is missing' };
 const TEMPLATE_VORM = {
   key: 'docs:gates:template',
   message: '.claude/gates.json: template is geen { "repository": "<owner>/<repo>" }',
@@ -170,7 +170,7 @@ describe('template-repo/AC-2: check-docs toetst template in .claude/gates.json',
     ).toStrictEqual([
       {
         key: 'docs:gates:template-onderhoud',
-        message: '.claude/gates.json: onderhoud.repository (acme/een) verschilt van template.repository (acme/twee)',
+        message: '.claude/gates.json: onderhoud.repository (acme/een) differs from template.repository (acme/twee)',
       },
     ]);
   });

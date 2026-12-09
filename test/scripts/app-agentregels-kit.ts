@@ -13,33 +13,33 @@ export function skelet(naam: string): string {
   return [
     `# ${naam}`,
     '',
-    "Feiten van deze app, geen regels (die staan in `docs/framework.md` en de app-ADR's in `docs/adr/`). Elke sessie laadt dit bestand: houd het kort en werk het bij in de PR die een feit wijzigt.",
+    'Facts of this app, no rules (those are in `docs/framework.md` and the app ADRs in `docs/adr/`). Every session loads this file: keep it short and update it in the PR that changes a fact.',
     '',
-    '## Wat de app is',
+    '## What the app is',
     '',
-    'Nog in te vullen na de intake: doel en gebruikers in één alinea.',
+    'To fill in after the intake: purpose and users in one paragraph.',
     '',
-    '## Provider en host',
+    '## Provider and host',
     '',
-    'Nog geen app-ADR.',
+    'No app ADR yet.',
     '',
-    '## Rollen',
+    '## Roles',
     '',
-    'Register: `src/shared/roles.ts`; rechten per rol: `src/shared/permissions.ts`.',
+    'Registry: `src/shared/roles.ts`; permissions per role: `src/shared/permissions.ts`.',
     '',
-    '## Begrippen',
+    '## Terms',
     '',
-    'Nog geen.',
+    'None yet.',
     '',
-    "## Eigen commando's en valkuilen",
+    '## Own commands and pitfalls',
     '',
-    'Nog geen.',
+    'None yet.',
     '',
   ].join('\n');
 }
 
 /** The line in the skeleton that the main session replaces after the intake. */
-export const IN_TE_VULLEN = 'Nog in te vullen na de intake: doel en gebruikers in één alinea.';
+export const IN_TE_VULLEN = 'To fill in after the intake: purpose and users in one paragraph.';
 
 /** The input of `planAppInit`: a template copy with the stub of `docs/app.md`. */
 export const TEMPLATE_BESTANDEN: Readonly<Record<string, string>> = {

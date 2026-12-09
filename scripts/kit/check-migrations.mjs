@@ -37,30 +37,28 @@ export function migratieRegels(wijzigingen, bestanden) {
   const gewijzigd = wijzigingen
     .filter(({ status }) => status !== 'A')
     .map(
-      ({ status, pad }) =>
-        `${pad}: ${status === 'D' ? 'verwijderd' : 'gewijzigd'}; maak een nieuwe migratie (expand/contract)`,
+      ({ status, pad }) => `${pad}: ${status === 'D' ? 'deleted' : 'changed'}; make a new migration (expand/contract)`,
     );
   const sql = bestanden.filter((naam) => naam.endsWith('.sql'));
   const naamFouten = sql
     .filter((naam) => !NAAM.test(naam))
-    .map((naam) => `${DIR}/${naam}: naam is niet <14 cijfers>_<naam>.sql (dbmate new <naam>)`);
+    .map((naam) => `${DIR}/${naam}: name is not <14 digits>_<name>.sql (dbmate new <name>)`);
   const versies = sql.map((naam) => NAAM.exec(naam)?.[1]).filter((versie) => versie !== undefined);
   const dubbel = [...new Set(versies.filter((versie, i) => versies.indexOf(versie) !== i))].map(
-    (versie) => `versie ${versie} komt meer dan één keer voor`,
+    (versie) => `version ${versie} occurs more than once`,
   );
   return [...gewijzigd, ...naamFouten, ...dubbel];
 }
 
 // The form of a migration (spec migratiepoorten, deel B): literal messages, in the form
 // `db/migrations/<bestand>:<regel>: <wat>; toegestaan: <vorm> (<R-id>)`.
-const DOWN_SQL =
-  'na -- migrate:down staat SQL; toegestaan: alleen commentaar en witruimte, een migratie heeft geen down (R-DB-07)';
+const DOWN_SQL = 'SQL after -- migrate:down; allowed: only comments and whitespace, a migration has no down (R-DB-07)';
 const RLS_UIT =
-  'disable row level security is niet toegestaan; toegestaan: RLS blijft aan en geforceerd, zet het niet uit (R-DB-05)';
+  'disable row level security is not allowed; allowed: RLS stays enabled and forced, do not turn it off (R-DB-05)';
 const NO_FORCE =
-  "no force row level security is niet toegestaan; toegestaan: alleen op app.retention als `alter table app.retention no force row level security;`, daarna alleen `insert into app.retention [(…)] values (…);` met alleen letterlijke waarden (`'…'`, `null`, `interval '…'`), daarna `alter table app.retention force row level security;`, in dezelfde migratie, in die volgorde en zonder commentaar ertussen (R-DB-17)";
+  "no force row level security is not allowed; allowed: only on app.retention as `alter table app.retention no force row level security;`, then only `insert into app.retention [(…)] values (…);` with only literal values (`'…'`, `null`, `interval '…'`), then `alter table app.retention force row level security;`, in the same migration, in that order and without comments in between (R-DB-17)";
 const ZONDER_TRANSACTIE =
-  'no force row level security in een migratie met `transaction:false`; toegestaan: de uitzondering van R-DB-17 alleen binnen de migratietransactie, laat `transaction:false` weg (R-DB-17)';
+  'no force row level security in a migration with `transaction:false`; allowed: the exception of R-DB-17 only inside the migration transaction, leave out `transaction:false` (R-DB-17)';
 const RETENTION = String.raw`(?:only\s+)?app\.retention`;
 
 /**
@@ -468,18 +466,18 @@ function volgorde(root, { bestaand, opMain, templateRef }) {
   const { nieuwste, ouder: geselecteerd } = ouderToegevoegd(root, bestaand);
   if (nieuwste === undefined) return { fouten: [], templateOntbreekt: false };
   const herstel = opMain
-    ? 'hernoemen kan op main niet meer, herstel met een nieuwe migratie'
-    : 'geef je eigen, nog niet gemergde migratie een nieuw tijdstempel (hernoem het bestand)';
+    ? 'renaming is no longer possible on main, fix it with a new migration'
+    : 'give your own migration, not merged yet, a new timestamp (rename the file)';
   let ouder = geselecteerd;
   if (ouder.length > 0 && !isTemplate(root)) {
     if (gitOf(root, ['rev-parse', '--verify', '--quiet', `${templateRef}^{commit}`]) === undefined) {
-      const fout = `${templateRef} is niet te lezen, dus niet te zien of ${ouder.join(', ')} (niet later dan de nieuwste bestaande versie ${nieuwste}) ongewijzigd uit de template komt; haal de template op (git fetch template main), of: ${herstel}`;
+      const fout = `${templateRef} cannot be read, so it cannot be seen whether ${ouder.join(', ')} (not later than the newest existing version ${nieuwste}) comes unchanged from the template; fetch the template (git fetch template main), or: ${herstel}`;
       return { fouten: [fout], templateOntbreekt: true };
     }
     ouder = ouder.filter((pad) => !inTemplate(root, templateRef, pad));
   }
   const fouten = ouder.map(
-    (pad) => `${pad}: de versie is niet later dan de nieuwste bestaande versie ${nieuwste}; ${herstel}`,
+    (pad) => `${pad}: the version is not later than the newest existing version ${nieuwste}; ${herstel}`,
   );
   return { fouten, templateOntbreekt: false };
 }
@@ -505,7 +503,7 @@ export function vergelijkingspunt(root, base) {
 
 /** @param {string} base */
 export function baseOnleesbaar(base) {
-  return `${base.replace(/^refs\/remotes\//, '')} is niet te lezen; haal hem op (git fetch origin main) of gebruik in CI fetch-depth: 0`;
+  return `${base.replace(/^refs\/remotes\//, '')} cannot be read; fetch it (git fetch origin main) or use fetch-depth: 0 in CI`;
 }
 
 /**
@@ -554,13 +552,13 @@ function main() {
   if (templateOntbreekt) {
     const url = vertrouwdeTemplateUrl();
     if (url === undefined) {
-      fouten = [...fouten, `template.repository ontbreekt of is ongeldig in origin/main:.claude/gates.json`];
+      fouten = [...fouten, `template.repository is missing or invalid in origin/main:.claude/gates.json`];
     } else {
       try {
         git('.', ['fetch', '--no-tags', '--quiet', url, `+refs/heads/main:${OPGEHAALDE_REF}`]);
         ({ fouten } = migratieOordeel('.', BASE, OPGEHAALDE_REF));
       } catch {
-        fouten = [...fouten, `${url} is niet op te halen (privé of onbereikbaar)`];
+        fouten = [...fouten, `${url} cannot be fetched (private or unreachable)`];
       }
     }
   }
@@ -570,7 +568,7 @@ function main() {
     process.exit(1);
   }
   console.info(
-    `✓ check:migrations: geen gewijzigde of verwijderde migraties ten opzichte van origin/main, versies uniek, nieuwe migraties later dan de bestaande, geen SQL na migrate:down, RLS nergens uit of ongeforceerd buiten de vorm van R-DB-17`,
+    `✓ check:migrations: no changed or deleted migrations against origin/main, versions unique, new migrations later than the existing ones, no SQL after migrate:down, RLS nowhere off or unforced outside the form of R-DB-17`,
   );
 }
 

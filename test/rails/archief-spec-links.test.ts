@@ -30,7 +30,7 @@ function repo(files: Record<string, string>): string {
 /** The link reports ("wijst naar niets") about `file`. */
 async function linkMeldingen(files: Record<string, string>, file: string): Promise<string[]> {
   return (await docsViolations(repo(files)))
-    .filter(({ message }) => message.includes(file) && message.includes('wijst naar niets'))
+    .filter(({ message }) => message.includes(file) && message.includes('points to nothing'))
     .map(({ message }) => message);
 }
 

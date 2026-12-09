@@ -180,10 +180,10 @@ function searchPathFouten(kopTekst) {
   const lijst = new RegExp(String.raw`\bset\s+search_path\s*(?:=|\bto\b)\s*(${waarde}(?:\s*,\s*${waarde})*)`, 'gi');
   const waarden = [...kopTekst.matchAll(lijst)].map(([, gevonden = '']) => gevonden);
   if (/\bset\s+search_path\s+from\s+current\b/i.test(kopTekst)) waarden.push('from current');
-  if (waarden.length === 0) return ["is security definer zonder `set search_path = ''`"];
+  if (waarden.length === 0) return ["is security definer without `set search_path = ''`"];
   return waarden
     .filter((waarde) => waarde !== "''")
-    .map((waarde) => `is security definer met search_path ${waarde}; gebruik \`set search_path = ''\``);
+    .map((waarde) => `is security definer with search_path ${waarde}; use \`set search_path = ''\``);
 }
 
 /**
@@ -247,7 +247,7 @@ function ongekwalificeerd(body) {
     .map(([, , naam = '']) => naam);
   const tabellen = [...eersten, ...extraTabellen(zonderSyntax)]
     .filter((naam) => !naam.includes('.') && !eigen.has(normaal(naam)) && !SYNTAX.has(naam.toLowerCase()))
-    .map((naam) => `noemt ${naam} zonder schema; schrijf <schema>.${naam} (bijv. public.user_roles)`);
+    .map((naam) => `names ${naam} without a schema; write <schema>.${naam} (e.g. public.user_roles)`);
   const aanroepen = [
     ...body.matchAll(
       new RegExp(String.raw`(?<![\w$."])(?<!\b(?:into|from|join|update|table|only|references)\s+)(${ID})\s*\(`, 'gi'),
@@ -257,7 +257,7 @@ function ongekwalificeerd(body) {
     .filter((naam) => !SYNTAX.has(naam.toLowerCase()) && !eigen.has(normaal(naam)))
     .map(
       (naam) =>
-        `roept ${naam}() aan zonder schema; schrijf <schema>.${naam}() (bijv. app.current_user_id() of pg_catalog.now())`,
+        `calls ${naam}() without a schema; write <schema>.${naam}() (e.g. app.current_user_id() or pg_catalog.now())`,
     );
   return [...new Set([...tabellen, ...aanroepen])];
 }
@@ -270,7 +270,7 @@ function ongekwalificeerd(body) {
 function definitieFouten({ tekst }, m) {
   const naam = m[2] ?? '';
   const fouten = searchPathFouten(kop(tekst));
-  if (!naam.includes('.')) fouten.push(`heeft geen schema; schrijf <schema>.${naam}`);
+  if (!naam.includes('.')) fouten.push(`has no schema; write <schema>.${naam}`);
   return [...fouten, ...ongekwalificeerd(code(tekst, m.index + m[0].length - 1))];
 }
 
@@ -323,7 +323,7 @@ function verwerkCreate(statement, create, functies) {
   const fouten = secdef ? definitieFouten(statement, create) : [];
   if (andere.length > 0 && (secdef || vorige?.secdef === true))
     fouten.push(
-      `heeft een overload: (${sig}) naast ${andere.map((oud) => `(${oud})`).join(', ')}; een security definer-functie mag geen overload hebben`,
+      `has an overload: (${sig}) next to ${andere.map((oud) => `(${oud})`).join(', ')}; a security definer function may not have an overload`,
     );
   return { naam, fouten };
 }
@@ -365,14 +365,17 @@ function verwerk(statement, functies) {
   const eigenaar = /\bowner\s+to\s+("?[\w$]+"?)/i.exec(tekst)?.[1];
   if (eigenaar !== undefined) functie.eigenaar = normaal(eigenaar);
   if (/\bsecurity\s+definer\b/i.test(tekst))
-    return { naam, fouten: ['wordt security definer via alter; zet het in create function, met de search_path'] };
+    return {
+      naam,
+      fouten: ['becomes security definer through alter; put it in create function, with the search_path'],
+    };
   // Spec migratiepoorten, rule 8: the search_path of a security definer function is only in the definition.
   // Also with the name between quotes (`set "search_path" = …`, review K2).
   if (functie.secdef && /\b(?:set\s+"?search_path\b|reset\s+(?:"?search_path\b|all\b))/i.test(tekst))
     return {
       naam,
       fouten: [
-        "wijzigt search_path via alter; de waarde hoort in create function (`set search_path = ''`), niet in alter (R-DB-09)",
+        "changes search_path through alter; the value belongs in create function (`set search_path = ''`), not in alter (R-DB-09)",
       ],
     };
   return { naam, fouten: [] };
@@ -426,18 +429,18 @@ function definerViewFouten(tekst, m) {
   const body = zonderBodies(tekst.slice(m.index + m[0].length)).replace(TEKST, "''");
   const select = body.slice(/\bas\b/i.exec(body)?.index ?? 0);
   const fouten = [];
-  if (!naam.includes('.')) fouten.push(`heeft geen schema; schrijf <schema>.${naam}`);
+  if (!naam.includes('.')) fouten.push(`has no schema; write <schema>.${naam}`);
   if (!optieAan(tekst, m, 'security_barrier')) {
-    fouten.push('leest met de rechten van zijn eigenaar zonder `security_barrier`; schrijf `with (security_barrier)`');
+    fouten.push('reads with the rights of its owner without `security_barrier`; write `with (security_barrier)`');
   }
   if (/\b(?:union|except|intersect)\b/i.test(select)) {
     fouten.push(
-      'combineert selects (union, except of intersect): de check ziet niet of elke tak een actorfilter heeft; splits de view of gebruik security_invoker',
+      'combines selects (union, except or intersect): the check cannot see whether every branch has an actor filter; split the view or use security_invoker',
     );
   }
   if (!/\bapp\s*\.\s*[a-z_]\w*\s*\(/i.test(/\bwhere\b([\s\S]*)$/i.exec(select)?.[1] ?? '')) {
     fouten.push(
-      'filtert niet op de actor: de where roept geen functie uit schema app aan (bijv. `(select app.is_mfa_admin())`)',
+      'does not filter on the actor: the where calls no function from schema app (e.g. `(select app.is_mfa_admin())`)',
     );
   }
   return [...fouten, ...ongekwalificeerd(select)];
@@ -464,7 +467,7 @@ function createView(tekst, create, views) {
   if (create[3] !== undefined) {
     return {
       naam: null,
-      fouten: [`${naam} is een materialized view: geen RLS en geen actor; gebruik een gewone view of tabel`],
+      fouten: [`${naam} is a materialized view: no RLS and no actor; use a plain view or table`],
     };
   }
   const invoker = optieAan(tekst, create, 'security_invoker');
@@ -484,7 +487,7 @@ function verwerkView(tekst, views) {
     return {
       naam: null,
       fouten: [
-        'maakt of wijzigt een view (of eigenaar en opties) op een plek die de check niet leest (bijv. in een do-blok of dynamische SQL); schrijf het als eigen statement',
+        'creates or changes a view (or owner and options) in a place the check does not read (e.g. in a do block or dynamic SQL); write it as its own statement',
       ],
     };
   }
@@ -514,14 +517,14 @@ function alterView(tekst, views) {
     return {
       naam,
       fouten: [
-        `${naam} wijzigt view-opties via alter; doe het met create or replace view (security_invoker aan, of een definer-view met barrier, actorfilter en eigenaar ${EIGENAAR})`,
+        `${naam} changes view options through alter; do it with create or replace view (security_invoker on, or a definer view with barrier, actor filter and owner ${EIGENAAR})`,
       ],
     };
   }
   if (/\brename\s+to\b|\bset\s+schema\b/i.test(tekst)) {
     return {
       naam,
-      fouten: [`${naam} wordt hernoemd of verplaatst; drop de view en maak hem opnieuw onder de nieuwe naam`],
+      fouten: [`${naam} is renamed or moved; drop the view and create it again under the new name`],
     };
   }
   return { naam, fouten: [] };
@@ -549,7 +552,7 @@ export function viewRegels(migraties) {
       .filter(([naam]) => views.get(naam)?.definer === true && views.get(naam)?.eigenaar !== EIGENAAR)
       .map(
         ([naam, waar]) =>
-          `${waar}: ${naam} leest met de rechten van zijn eigenaar, maar die is niet ${EIGENAAR}; zet \`alter view ${naam} owner to ${EIGENAAR}\` in dezelfde migratie`,
+          `${waar}: ${naam} reads with the rights of its owner, but that is not ${EIGENAAR}; put \`alter view ${naam} owner to ${EIGENAAR}\` in the same migration`,
       );
     return [...fouten, ...eigenaarFouten];
   });
@@ -572,7 +575,7 @@ export function secdefRegels(migraties) {
       if (naam !== null && !geraakt.has(naam)) geraakt.set(naam, waar);
       if (eigen.length === 0 && onbewaakt(statement.tekst))
         return [
-          `${waar}: security definer buiten een create function of procedure die de check leest (bijv. in een do-blok of dynamische SQL); schrijf een eigen create function`,
+          `${waar}: security definer outside a create function or procedure the check reads (e.g. in a do block or dynamic SQL); write an own create function`,
         ];
       return eigen.map((fout) => `${waar}: ${naam ?? '?'} ${fout}`);
     });
@@ -581,8 +584,8 @@ export function secdefRegels(migraties) {
       .filter(({ functie }) => functie !== undefined && functie.secdef && functie.eigenaar !== EIGENAAR)
       .map(({ naam, waar, functie }) =>
         functie?.eigenaar === null || functie?.eigenaar === undefined
-          ? `${waar}: ${naam} is security definer zonder eigenaar ${EIGENAAR}; zet \`alter function ${naam}(…) owner to ${EIGENAAR}\` in dezelfde migratie`
-          : `${waar}: ${naam} is security definer met eigenaar ${functie.eigenaar}; de eigenaar is ${EIGENAAR}`,
+          ? `${waar}: ${naam} is security definer without owner ${EIGENAAR}; put \`alter function ${naam}(…) owner to ${EIGENAAR}\` in the same migration`
+          : `${waar}: ${naam} is security definer with owner ${functie.eigenaar}; the owner is ${EIGENAAR}`,
       );
     return [...fouten, ...eigenaarFouten];
   });
@@ -608,6 +611,6 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     process.exit(1);
   }
   console.info(
-    `✓ check:secdef: elke security definer-functie in ${DIR} heeft search_path '', en elke security definer-functie en definer-view heeft namen met schema en eigenaar ${EIGENAAR}`,
+    `✓ check:secdef: every security definer function in ${DIR} has search_path '', and every security definer function and definer view has names with a schema and owner ${EIGENAAR}`,
   );
 }

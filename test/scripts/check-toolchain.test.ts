@@ -182,22 +182,22 @@ describe('toolchain-bewaking: achterstand', () => {
     const uit = await check({ bron: { node: NODE_AC1 } });
     expect(uit.code).toBe(1);
     expect(uit.regels).toStrictEqual([
-      'achterstand: Node 26.11.1, toegestaan 26.13.1, achter sinds 2026-10-21 (35 dagen)',
-      'Toolchain loopt achter: 1 melding(en). Werk de pin bij of zoek uit waarom Renovate vastzit.',
+      'backlog: Node 26.11.1, allowed 26.13.1, behind since 2026-10-21 (35 days)',
+      'Toolchain is behind: 1 message(s). Update the pin or find out why Renovate is stuck.',
     ]);
   });
 
   test('toolchain-bewaking/AC-1: grensgeval pin 26.13.0: op 2026-11-25 geen melding (8 dagen), op 2026-12-02 wel (15)', async () => {
     const bijna = await check({ pins: { node: '26.13.0' }, bron: { node: NODE_AC1 } });
     expect(bijna.code).toBe(0);
-    expect(bijna.tekst).not.toContain('achterstand:');
+    expect(bijna.tekst).not.toContain('backlog:');
     const wel = await check({
       pins: { node: '26.13.0' },
       bron: { node: NODE_AC1 },
       nu: Date.parse('2026-12-02T23:59:00Z'),
     });
     expect(wel.code).toBe(1);
-    expect(wel.regels[0]).toBe('achterstand: Node 26.13.0, toegestaan 26.13.1, achter sinds 2026-11-17 (15 dagen)');
+    expect(wel.regels[0]).toBe('backlog: Node 26.13.0, allowed 26.13.1, behind since 2026-11-17 (15 days)');
   });
 
   test('toolchain-bewaking/AC-1: een release jonger dan 7 dagen is nog geen opvolger', async () => {
@@ -206,7 +206,7 @@ describe('toolchain-bewaking: achterstand', () => {
       bron: { node: node(['26.13.1', '2026-11-19'], ['26.13.0', '2026-09-01']) },
       nu: Date.parse('2026-12-31T00:00:00Z'),
     });
-    expect(uit.regels[0]).toBe('achterstand: Node 26.13.0, toegestaan 26.13.1, achter sinds 2026-11-26 (35 dagen)');
+    expect(uit.regels[0]).toBe('backlog: Node 26.13.0, allowed 26.13.1, behind since 2026-11-26 (35 days)');
     const jong = await check({
       pins: { node: '26.13.0' },
       bron: { node: node(['26.13.1', '2026-11-19'], ['26.13.0', '2026-09-01']) },
@@ -231,8 +231,8 @@ describe('toolchain-bewaking: achterstand', () => {
     const uit = await check({ bron: { pnpm } });
     expect(uit.code).toBe(1);
     expect(uit.regels).toStrictEqual([
-      'achterstand: pnpm 12.21.0, toegestaan 12.25.0, achter sinds 2026-11-08 (17 dagen)',
-      'Toolchain loopt achter: 1 melding(en). Werk de pin bij of zoek uit waarom Renovate vastzit.',
+      'backlog: pnpm 12.21.0, allowed 12.25.0, behind since 2026-11-08 (17 days)',
+      'Toolchain is behind: 1 message(s). Update the pin or find out why Renovate is stuck.',
     ]);
   });
 
@@ -251,7 +251,7 @@ describe('toolchain-bewaking: achterstand', () => {
     const eslint = npm({ '8.71.0': OUD, '8.80.0': OUD }, '8.80.0', { '8.71.0': PEER, '8.80.0': '>=4.8.4 <6.2.0' });
     const uit = await check({ bron: { typescript, 'typescript-eslint': eslint } });
     expect(uit.code).toBe(0);
-    expect(uit.tekst).not.toContain('achterstand:');
+    expect(uit.tekst).not.toContain('backlog:');
   });
 
   test('toolchain-bewaking/AC-3: een pin nieuwer dan elke opvolger geeft geen achterstand', async () => {
@@ -272,22 +272,22 @@ describe('toolchain-bewaking: volgende major', () => {
     );
     const uit = await check({ bron: { node: releases } });
     expect(uit.code).toBe(0);
-    expect(uit.regels[0]).toBe('volgende major klaar: Node 28 (LTS Neon)');
+    expect(uit.regels[0]).toBe('next major ready: Node 28 (LTS Neon)');
   });
 
   test('toolchain-bewaking/AC-4: zonder melding als alleen 27.x en 28.0.0 bestaan, allemaal zonder LTS', async () => {
     const releases = node(['28.0.0', '2026-10-01'], ['27.2.0', '2026-09-20'], ['26.11.1', '2026-09-01']);
     const uit = await check({ bron: { node: releases } });
     expect(uit.code).toBe(0);
-    expect(uit.tekst).toBe('Toolchain bij: Node 26.11.1, pnpm 12.21.0, TypeScript 6.0.3.');
+    expect(uit.tekst).toBe('Toolchain up to date: Node 26.11.1, pnpm 12.21.0, TypeScript 6.0.3.');
   });
 
   test('toolchain-bewaking/AC-5: pnpm latest 13.0.0 boven een pin op 12', async () => {
     const pnpm = npm({ '12.21.0': OUD, '13.0.0': OUD }, '13.0.0');
     const uit = await check({ bron: { pnpm } });
-    expect(uit.regels[0]).toBe('volgende major klaar: pnpm 13 (latest is 13.0.0)');
+    expect(uit.regels[0]).toBe('next major ready: pnpm 13 (latest is 13.0.0)');
     const zonder = await check({ bron: { pnpm: npm({ '12.21.0': OUD, '13.0.0': OUD }, '12.21.0') } });
-    expect(zonder.tekst).not.toContain('volgende major');
+    expect(zonder.tekst).not.toContain('next major');
   });
 
   test('toolchain-bewaking/AC-6: TypeScript 7 als de nieuwste typescript-eslint hem toestaat en er een stabiele 7.x is', async () => {
@@ -296,7 +296,7 @@ describe('toolchain-bewaking: volgende major', () => {
     const uit = await check({ bron: { typescript, 'typescript-eslint': eslint } });
     expect(uit.code).toBe(0);
     expect(uit.regels[0]).toBe(
-      'volgende major klaar: TypeScript 7 (typescript-eslint 8.80.0 staat typescript >=4.8.4 <7.1.0 toe)',
+      'next major ready: TypeScript 7 (typescript-eslint 8.80.0 allows typescript >=4.8.4 <7.1.0)',
     );
   });
 
@@ -310,7 +310,7 @@ describe('toolchain-bewaking: volgende major', () => {
       { typescript: zonder7, 'typescript-eslint': breed },
     ]) {
       const uit = await check({ bron });
-      expect(uit.tekst).toBe('Toolchain bij: Node 26.11.1, pnpm 12.21.0, TypeScript 6.0.3.');
+      expect(uit.tekst).toBe('Toolchain up to date: Node 26.11.1, pnpm 12.21.0, TypeScript 6.0.3.');
     }
   });
 
@@ -320,8 +320,8 @@ describe('toolchain-bewaking: volgende major', () => {
     expect(uit).toMatchObject({
       code: 0,
       regels: [
-        'volgende major klaar: pnpm 13 (latest is 13.0.0)',
-        'Toolchain bij, volgende major klaar: 1 melding(en). Start de major met de majorchecklist (R-PROV-04).',
+        'next major ready: pnpm 13 (latest is 13.0.0)',
+        'Toolchain up to date, next major ready: 1 message(s). Start the major with the major checklist (R-PROV-04).',
       ],
     });
   });
@@ -329,7 +329,7 @@ describe('toolchain-bewaking: volgende major', () => {
   test('toolchain-bewaking/AC-7: geen melding: exitcode 0 en de groene regel, en met --json lege lijsten', async () => {
     const uit = await check();
     expect(uit.code).toBe(0);
-    expect(uit.tekst).toBe('Toolchain bij: Node 26.11.1, pnpm 12.21.0, TypeScript 6.0.3.');
+    expect(uit.tekst).toBe('Toolchain up to date: Node 26.11.1, pnpm 12.21.0, TypeScript 6.0.3.');
     const json = await check({ args: ['--json'] });
     expect(json.code).toBe(0);
     expect(JSON.parse(json.tekst)).toStrictEqual({ achterstand: [], volgendeMajor: [] });
@@ -345,7 +345,7 @@ describe('toolchain-bewaking: volgende major', () => {
     });
     const tekst = await check({ bron: { node: NODE_AC1, pnpm } });
     expect(tekst.regels.at(-1)).toBe(
-      'Toolchain loopt achter: 2 melding(en). Werk de pin bij of zoek uit waarom Renovate vastzit.',
+      'Toolchain is behind: 2 message(s). Update the pin or find out why Renovate is stuck.',
     );
   });
 });
@@ -355,51 +355,55 @@ describe('toolchain-bewaking: volgende major', () => {
 const ENV = { GITHUB_TOKEN: 't', GITHUB_REPOSITORY: REPO };
 
 const FOUTEN: [string, Opzet, string][] = [
-  ['HTTP-fout', { github: { [NODE_URL]: { status: 503, body: '' } } }, `Bron: ${NODE_URL}: HTTP 503`],
-  ['fetch die gooit', { github: { [`${NPM}pnpm`]: new Error('netwerk weg') } }, `Bron: ${NPM}pnpm: netwerk weg`],
-  ['geen JSON', { github: { [`${NPM}pnpm`]: { status: 200, body: 'niet json' } } }, `Bron: ${NPM}pnpm: `],
-  ['Node: geen lijst', { bron: { node: { versie: 1 } } }, `Bron: ${NODE_URL}: `],
-  ['Node: geen date', { bron: { node: [{ version: 'v26.11.1', lts: false }] } }, `Bron: ${NODE_URL}: date ontbreekt`],
+  ['HTTP-fout', { github: { [NODE_URL]: { status: 503, body: '' } } }, `Source: ${NODE_URL}: HTTP 503`],
+  ['fetch die gooit', { github: { [`${NPM}pnpm`]: new Error('netwerk weg') } }, `Source: ${NPM}pnpm: netwerk weg`],
+  ['geen JSON', { github: { [`${NPM}pnpm`]: { status: 200, body: 'niet json' } } }, `Source: ${NPM}pnpm: `],
+  ['Node: geen lijst', { bron: { node: { versie: 1 } } }, `Source: ${NODE_URL}: `],
+  [
+    'Node: geen date',
+    { bron: { node: [{ version: 'v26.11.1', lts: false }] } },
+    `Source: ${NODE_URL}: date is missing`,
+  ],
   [
     'Node: geen lts',
     { bron: { node: [{ version: 'v26.11.1', date: '2026-09-01' }] } },
-    `Bron: ${NODE_URL}: lts ontbreekt`,
+    `Source: ${NODE_URL}: lts is missing`,
   ],
   [
     'Node: geen version',
     { bron: { node: [{ date: '2026-09-01', lts: false }] } },
-    `Bron: ${NODE_URL}: version ontbreekt`,
+    `Source: ${NODE_URL}: version is missing`,
   ],
-  ['npm: geen time', { bron: { pnpm: { 'dist-tags': { latest: '12.21.0' } } } }, `Bron: ${NPM}pnpm: time ontbreekt`],
+  ['npm: geen time', { bron: { pnpm: { 'dist-tags': { latest: '12.21.0' } } } }, `Source: ${NPM}pnpm: time is missing`],
   [
     'npm: geen dist-tags.latest',
     { bron: { typescript: { time: { '6.0.3': OUD }, 'dist-tags': {} } } },
-    `Bron: ${NPM}typescript: dist-tags.latest ontbreekt`,
+    `Source: ${NPM}typescript: dist-tags.latest is missing`,
   ],
   [
     'typescript-eslint: geen peer bij de gepinde versie',
     { bron: { 'typescript-eslint': npm({ '8.71.0': OUD }, '8.71.0') } },
-    `Bron: ${NPM}typescript-eslint: versions.8.71.0.peerDependencies.typescript ontbreekt`,
+    `Source: ${NPM}typescript-eslint: versions.8.71.0.peerDependencies.typescript is missing`,
   ],
   [
     'typescript-eslint: geen peer bij latest',
     { bron: { 'typescript-eslint': npm({ '8.71.0': OUD, '8.80.0': OUD }, '8.80.0', { '8.71.0': PEER }) } },
-    `Bron: ${NPM}typescript-eslint: versions.8.80.0.peerDependencies.typescript ontbreekt`,
+    `Source: ${NPM}typescript-eslint: versions.8.80.0.peerDependencies.typescript is missing`,
   ],
   [
     'onbekend bereik (spatie na de operator)',
     { bron: { 'typescript-eslint': npm({ '8.71.0': OUD }, '8.71.0', { '8.71.0': '>= 4.8.4 <6.1.0' }) } },
-    'onbekende waarde: >= 4.8.4 <6.1.0',
+    'unknown value: >= 4.8.4 <6.1.0',
   ],
   [
     'onbekend bereik (wildcard)',
     { bron: { 'typescript-eslint': npm({ '8.71.0': OUD }, '8.71.0', { '8.71.0': '6.x' }) } },
-    'onbekende waarde: 6.x',
+    'unknown value: 6.x',
   ],
   [
     'ongeldige codenaam',
     { bron: { node: node(['28.1.0', '2026-10-30', 'Neon 2'], ['26.11.1', '2026-09-01']) } },
-    'onbekende waarde: Neon 2',
+    'unknown value: Neon 2',
   ],
   ['mise.toml zonder node', { bestand: { 'mise.toml': '[tools]\ndbmate = "2.36.0"\n' } }, 'mise.toml: '],
   ['mise.toml onleesbaar', { bestand: { 'mise.toml': undefined } }, 'mise.toml: '],
@@ -444,7 +448,7 @@ describe('toolchain-bewaking: fouten', () => {
 
   test('toolchain-bewaking/AC-8: een onbekende optie is exitcode 2', async () => {
     const uit = await check({ args: ['--iets'] });
-    expect(uit).toMatchObject({ code: 2, tekst: 'onbekende waarde: --iets' });
+    expect(uit).toMatchObject({ code: 2, tekst: 'unknown value: --iets' });
     expect(uit.log).toStrictEqual([]);
   });
 });
@@ -455,8 +459,8 @@ function ghIssue(nummer: number, body: string, { login = BOT, title = TITEL } = 
   return { number: nummer, title, body, user: { login } };
 }
 
-const ACHTER = 'achterstand: Node 26.11.1, toegestaan 26.13.1, achter sinds 2026-10-21 (35 dagen)';
-const BODY = `- ${ACHTER}\n\nBijgewerkt door de workflow toolchain op 2026-11-18.`;
+const ACHTER = 'backlog: Node 26.11.1, allowed 26.13.1, behind since 2026-10-21 (35 days)';
+const BODY = `- ${ACHTER}\n\nUpdated by the toolchain workflow on 2026-11-18.`;
 const OK = { status: 200, body: '{}' };
 
 async function metIssue(
@@ -479,14 +483,14 @@ describe('toolchain-bewaking: issue', () => {
     const uit = await metIssue([], { node: NODE_AC1 }, { [GH]: { status: 201, body: JSON.stringify({ number: 42 }) } });
     expect(uit.code).toBe(0);
     expect(uit.regels.slice(-2)).toStrictEqual([
-      'Toolchain loopt achter: 1 melding(en). Werk de pin bij of zoek uit waarom Renovate vastzit.',
-      'Issue #42 aangemaakt.',
+      'Toolchain is behind: 1 message(s). Update the pin or find out why Renovate is stuck.',
+      'Issue #42 created.',
     ]);
     expect(uit.schrijf).toStrictEqual([
       {
         url: GH,
         method: 'POST',
-        body: { title: TITEL, body: `- ${ACHTER}\n\nBijgewerkt door de workflow toolchain op 2026-11-25.` },
+        body: { title: TITEL, body: `- ${ACHTER}\n\nUpdated by the toolchain workflow on 2026-11-25.` },
       },
     ]);
   });
@@ -499,12 +503,12 @@ describe('toolchain-bewaking: issue', () => {
         [GH]: { status: 201, body: JSON.stringify({ number: 43 }) },
       },
     );
-    expect(uit.regels.at(-1)).toBe('Issue #43 aangemaakt.');
+    expect(uit.regels.at(-1)).toBe('Issue #43 created.');
     expect(uit.schrijf.map((a) => `${a.method} ${a.url}`)).toStrictEqual([`POST ${GH}`]);
   });
 
   test('toolchain-bewaking/AC-9: afwijkende meldingen: PATCH van de body en daarna de comment, op het oudste issue', async () => {
-    const oud = `- achterstand: Node 26.11.1, toegestaan 26.13.1, achter sinds 2026-10-21 (28 dagen)\n\nBijgewerkt door de workflow toolchain op 2026-11-18.`;
+    const oud = `- backlog: Node 26.11.1, allowed 26.13.1, behind since 2026-10-21 (28 days)\n\nUpdated by the toolchain workflow on 2026-11-18.`;
     const uit = await metIssue(
       [ghIssue(12, oud), ghIssue(9, oud), ghIssue(3, oud, { title: 'Iets anders' })],
       { node: NODE_AC1 },
@@ -514,17 +518,17 @@ describe('toolchain-bewaking: issue', () => {
       },
     );
     expect(uit.code).toBe(0);
-    expect(uit.regels.at(-1)).toBe('Issue #9 bijgewerkt.');
+    expect(uit.regels.at(-1)).toBe('Issue #9 updated.');
     expect(uit.schrijf).toStrictEqual([
       {
         url: `${GH}/9`,
         method: 'PATCH',
-        body: { body: `- ${ACHTER}\n\nBijgewerkt door de workflow toolchain op 2026-11-25.` },
+        body: { body: `- ${ACHTER}\n\nUpdated by the toolchain workflow on 2026-11-25.` },
       },
       {
         url: `${GH}/9/comments`,
         method: 'POST',
-        body: { body: 'De meldingen zijn veranderd op 2026-11-25; zie de beschrijving.' },
+        body: { body: 'The messages changed on 2026-11-25; see the description.' },
       },
     ]);
   });
@@ -532,7 +536,7 @@ describe('toolchain-bewaking: issue', () => {
   test('toolchain-bewaking/AC-9: gelijke meldingen: niets schrijven, ook al is de datumregel anders', async () => {
     const uit = await metIssue([ghIssue(9, BODY)]);
     expect(uit.code).toBe(0);
-    expect(uit.regels.at(-1)).toBe('Issue #9 ongewijzigd.');
+    expect(uit.regels.at(-1)).toBe('Issue #9 unchanged.');
     expect(uit.schrijf).toStrictEqual([]);
   });
 
@@ -544,14 +548,14 @@ describe('toolchain-bewaking: issue', () => {
     );
     expect(uit.code).toBe(0);
     expect(uit.regels).toStrictEqual([
-      'Toolchain bij: Node 26.11.1, pnpm 12.21.0, TypeScript 6.0.3.',
-      'Issue #9 gesloten.',
+      'Toolchain up to date: Node 26.11.1, pnpm 12.21.0, TypeScript 6.0.3.',
+      'Issue #9 closed.',
     ]);
     expect(uit.schrijf).toStrictEqual([
       {
         url: `${GH}/9/comments`,
         method: 'POST',
-        body: { body: 'Geen melding meer op 2026-11-25: de toolchain volgt het beleid.' },
+        body: { body: 'No message any more on 2026-11-25: the toolchain follows the policy.' },
       },
       { url: `${GH}/9`, method: 'PATCH', body: { state: 'closed' } },
     ]);
@@ -560,7 +564,7 @@ describe('toolchain-bewaking: issue', () => {
   test('toolchain-bewaking/AC-9: geen meldingen, geen open issue: niets schrijven', async () => {
     const uit = await metIssue([], {});
     expect(uit.code).toBe(0);
-    expect(uit.regels.at(-1)).toBe('Geen issue nodig.');
+    expect(uit.regels.at(-1)).toBe('No issue needed.');
     expect(uit.github.map((a) => a.url)).toStrictEqual([LIJST]);
   });
 
@@ -568,7 +572,7 @@ describe('toolchain-bewaking: issue', () => {
     const pnpm = npm({ '12.21.0': OUD, '13.0.0': OUD }, '13.0.0');
     const uit = await metIssue([], { pnpm }, { [GH]: { status: 201, body: JSON.stringify({ number: 5 }) } });
     expect(uit.code).toBe(0);
-    expect(uit.regels.at(-1)).toBe('Issue #5 aangemaakt.');
+    expect(uit.regels.at(-1)).toBe('Issue #5 created.');
   });
 
   test.each([
@@ -602,7 +606,7 @@ describe('toolchain-bewaking: issue', () => {
     const uit = await check({ bron: { node: NODE_AC1 }, args: ['--issue'], env: ENV, github: paginas });
     expect(uit.code).toBe(2);
     expect(uit.regels.at(-1)).toBe(
-      `GitHub-API: repos/${REPO}/issues?state=open&creator=github-actions%5Bbot%5D: meer dan 10 pagina's`,
+      `GitHub-API: repos/${REPO}/issues?state=open&creator=github-actions%5Bbot%5D: more than 10 pages`,
     );
     expect(uit.log.filter((a) => a.method !== 'GET')).toStrictEqual([]);
   });
@@ -611,9 +615,9 @@ describe('toolchain-bewaking: issue', () => {
     'toolchain-bewaking/AC-9: zonder %s volgt "<NAAM> ontbreekt" en exitcode 2',
     async (naam) => {
       const uit = await check({ args: ['--issue'], env: { ...ENV, [naam]: '' } });
-      expect(uit).toMatchObject({ code: 2, tekst: `${naam} ontbreekt` });
+      expect(uit).toMatchObject({ code: 2, tekst: `${naam} is missing` });
       const zonder = Object.fromEntries(Object.entries(ENV).filter(([k]) => k !== naam));
-      expect((await check({ args: ['--issue'], env: zonder })).tekst).toBe(`${naam} ontbreekt`);
+      expect((await check({ args: ['--issue'], env: zonder })).tekst).toBe(`${naam} is missing`);
     },
   );
 
@@ -629,16 +633,16 @@ describe('toolchain-bewaking: issue', () => {
 // --- AC-8: empty sources (issue #1305) ---------------------------------------------------------------------------------------------
 
 const EMPTY_SOURCES: [string, Opzet, string][] = [
-  ['Node: empty list', { bron: { node: [] } }, `Bron: ${NODE_URL}: empty list`],
+  ['Node: empty list', { bron: { node: [] } }, `Source: ${NODE_URL}: empty list`],
   [
     'pnpm: time without a stable version',
     { bron: { pnpm: npm({ '12.22.0-rc.0': OUD }, '12.21.0') } },
-    `Bron: ${NPM}pnpm: no stable version in time`,
+    `Source: ${NPM}pnpm: no stable version in time`,
   ],
   [
     'typescript: time without a stable version',
     { bron: { typescript: npm({ '7.0.0-beta': OUD }, '6.0.3') } },
-    `Bron: ${NPM}typescript: no stable version in time`,
+    `Source: ${NPM}typescript: no stable version in time`,
   ],
   [
     'typescript-eslint: time without a stable version',
@@ -650,12 +654,12 @@ const EMPTY_SOURCES: [string, Opzet, string][] = [
         },
       },
     },
-    `Bron: ${NPM}typescript-eslint: no stable version in time`,
+    `Source: ${NPM}typescript-eslint: no stable version in time`,
   ],
   [
     'pnpm: time with only created and modified',
     { bron: { pnpm: npm({}, '12.21.0') } },
-    `Bron: ${NPM}pnpm: no stable version in time`,
+    `Source: ${NPM}pnpm: no stable version in time`,
   ],
 ];
 
@@ -698,10 +702,10 @@ describe('toolchain-bewaking: boundaries', () => {
   test('toolchain-bewaking/AC-1: exactly 14 days behind gives no message, 15 days does', async () => {
     const fourteen = await check({ pins: PIN, bron: { node: RELEASES }, nu: Date.parse('2026-11-25T12:00:00Z') });
     expect(fourteen.code).toBe(0);
-    expect(fourteen.tekst).not.toContain('achterstand:');
+    expect(fourteen.tekst).not.toContain('backlog:');
     const fifteen = await check({ pins: PIN, bron: { node: RELEASES }, nu: Date.parse('2026-11-26T12:00:00Z') });
     expect(fifteen.code).toBe(1);
-    expect(fifteen.regels[0]).toBe('achterstand: Node 26.13.0, toegestaan 26.13.1, achter sinds 2026-11-11 (15 dagen)');
+    expect(fifteen.regels[0]).toBe('backlog: Node 26.13.0, allowed 26.13.1, behind since 2026-11-11 (15 days)');
   });
 
   test('toolchain-bewaking/AC-1: a release exactly 7 days old counts as a successor, 6 days old does not', async () => {

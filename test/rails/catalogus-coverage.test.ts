@@ -82,7 +82,7 @@ test('publieke UI-hookmethoden vereisen een bereikbaar gebruiksvoorbeeld', () =>
       "import { useNotification } from '../../../core/web/ui/badge.tsx'; export function DesignSystemPage() { const notice = useNotification(); return <Badge onClick={() => notice.success()} />; }",
     "export { Badge, useNotification } from '#core/web/ui/badge.tsx';",
   );
-  expect(catalogusFouten(root)).toStrictEqual(['useNotification: bereikbaar voorbeeld voor .error() ontbreekt']);
+  expect(catalogusFouten(root)).toStrictEqual(['useNotification: reachable example for .error() missing']);
 });
 
 test('alle varianten in echte voorbeelden maken de rail groen', () => {
@@ -111,7 +111,7 @@ test('een ongebruikte class-methode maskeert geen ontbrekend voorbeeld', () => {
     "export { Badge, Display } from '#core/web/ui/badge.tsx';",
   );
   expect(catalogusFouten(root)).toStrictEqual([
-    'Badge: geen bereikbaar voorbeeld op /design-system (src/core/web/ui/badge.tsx)',
+    'Badge: no reachable example on /design-system (src/core/web/ui/badge.tsx)',
   ]);
 });
 

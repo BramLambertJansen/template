@@ -150,7 +150,7 @@ export function specViolations({ file, nu, toen }, vervallen) {
     .filter((item) => !vervallen.has(item.id) && !oud.has(item.tekst) && !geldigeToets(item.tekst))
     .map((item) => ({
       key: `docs:ac-toets:${file}:${String(item.regel)}:${item.id}`,
-      message: `${file}:${String(item.regel)}: ${item.id} is nieuw of gewijzigd en noemt geen testbestand; eindig het item met Toets: \`<testbestand>\` (spec ac-toets)`,
+      message: `${file}:${String(item.regel)}: ${item.id} is new or changed and names no test file; end the item with Test: \`<test file>\` (spec ac-toets)`,
     }));
 }
 
@@ -189,16 +189,16 @@ export function toetsPadViolations({ file, nu, toen }, { gebouwdNu, gebouwdToen,
 }
 
 const UITLEG = {
-  nieuw: 'staat nog op (nieuw); haal het merkteken weg nu de AC gebouwd is',
-  'bestaat-niet': 'bestaat niet (getrackt); wijs naar het testbestand dat het id noemt',
-  'noemt-niet': 'noemt het id niet; wijs naar het testbestand dat het id noemt',
+  nieuw: 'is still marked (new); remove the marker now that the AC is built',
+  'bestaat-niet': 'does not exist (tracked); point to the test file that names the id',
+  'noemt-niet': 'does not name the id; point to the test file that names the id',
 };
 
 /** @param {{ file: string, id: string, pad: string }} plek @param {keyof typeof UITLEG} fout @returns {Violation} */
 function toetsPadFout({ file, id, pad }, fout) {
   return {
     key: `docs:ac-toets:${file}:${id}:${fout}:${pad}`,
-    message: `${file}: ${id} is gebouwd, maar het Toets:-pad \`${pad}\` ${UITLEG[fout]} (ac-toets/AC-7)`,
+    message: `${file}: ${id} is built, but the Test: path \`${pad}\` ${UITLEG[fout]} (ac-toets/AC-7)`,
   };
 }
 
@@ -275,6 +275,6 @@ export function acToetsUitGit(root) {
 
 // Run on its own this file would report nothing and exit with 0; only the ratchet calls the check (lesson #752).
 if (import.meta.main) {
-  console.error('✗ ac-toets draait alleen via de ratchet: gebruik `pnpm ratchet`.');
+  console.error('✗ ac-toets runs only through the ratchet: use `pnpm ratchet`.');
   process.exitCode = 1;
 }

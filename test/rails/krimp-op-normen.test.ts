@@ -221,13 +221,13 @@ describe('krimp-op-normen/AC-5: zonder basis rood, lokaal en in CI', { timeout: 
       { cwd: dir, encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: 'true' } },
     );
     expect(ci.stdout).toContain('docs:normen:geen-basis');
-    expect(ci.stdout).toContain('geen basis: ');
+    expect(ci.stdout).toContain('no base: ');
     const vorig = process.env['GITHUB_ACTIONS'];
     process.env['GITHUB_ACTIONS'] = '';
     try {
       const lokaal = await docsKrimp(dir);
       expect(lokaal.map(({ key }) => key)).toStrictEqual(['docs:normen:geen-basis']);
-      expect(lokaal[0]?.message).toContain('geen basis: ');
+      expect(lokaal[0]?.message).toContain('no base: ');
       expect((await docsMeldingen(dir)).join('\n')).not.toContain('geen merge-base');
     } finally {
       process.env['GITHUB_ACTIONS'] = vorig;

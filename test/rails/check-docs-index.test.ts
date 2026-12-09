@@ -83,7 +83,7 @@ describe('gate-basis/AC-8: een niet-ASCII-pad in de index', { timeout: 60_000 },
 describe('gate-basis/AC-9: een getrackt .md-bestand dat met rm is verwijderd', { timeout: 120_000 }, () => {
   const WEG = 'docs/notities.md';
   const PAD = `docs:index-zonder-bestand:${WEG}`;
-  const TEKST = `${WEG} staat in de index maar niet op schijf; git rm ${WEG} (verwijderen) of git restore ${WEG} (terugzetten)`;
+  const TEKST = `${WEG} is in the index but not on disk; git rm ${WEG} (delete) or git restore ${WEG} (restore)`;
 
   /** A template repo with origin/main and `docs/notities.md` tracked and committed, then deleted with `rm`. */
   function metVerwijderdeNotities(): string {

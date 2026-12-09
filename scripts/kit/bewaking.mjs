@@ -23,13 +23,13 @@ export function bewakingMelding({ inClaudeCode, recenteMeting, buitenWerkmapSchr
   if (fout !== undefined) delen.push(`the metrics hook writes nothing: ${fout}`);
   else if (!recenteMeting)
     delen.push(
-      `projecthooks uit .claude/settings.json draaien niet (geen recente meting in ${map ?? '(geen opslagmap)'})`,
+      `project hooks from .claude/settings.json do not run (no recent metrics in ${map ?? '(no storage directory)'})`,
     );
-  if (buitenWerkmapSchrijfbaar) delen.push(`de Bash-sandbox schermt niet af (${ouder} is schrijfbaar)`);
+  if (buitenWerkmapSchrijfbaar) delen.push(`the Bash sandbox does not shield (${ouder} is writable)`);
   if (delen.length === 0) return null;
   return (
-    `⚠ bewaking niet actief in deze sessie: ${delen.join('; ')}. Rolhek en werkstraat-hooks houden niets ` +
-    `tegen: claim ze niet (R-WORK-23); destructieve of overgenomen commando's alleen in de kooi (R-TOOL-03). Zie docs/ENVIRONMENT.md.`
+    `⚠ safeguards not active in this session: ${delen.join('; ')}. Role gate and workflow hooks stop ` +
+    `nothing: do not claim them (R-WORK-23); destructive or copied commands only in the cage (R-TOOL-03). See docs/ENVIRONMENT.md.`
   );
 }
 

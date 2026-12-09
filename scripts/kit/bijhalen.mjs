@@ -39,7 +39,7 @@ import { canonical } from '../../rails/hooks/lib/bilingual.mjs';
  * @typedef {{ sha: string, boom: string, wijzigingen: Wijziging[], refs: () => void, herstelRefs: () => void }} Plan
  */
 
-export const GEBRUIK = 'Gebruik: node scripts/kit/bijhalen.mjs main | volg <ref> | terug';
+export const GEBRUIK = 'Usage: node scripts/kit/bijhalen.mjs main | volg <ref> | terug';
 
 const BESCHERMDE_MAPPEN = ['.claude/skills/', '.claude/agents/', '.claude/hooks/'];
 const BESCHERMDE_BESTANDEN = ['.claude/settings.json', '.claude/settings.local.json'];
@@ -56,7 +56,7 @@ class Melding extends Error {
 }
 
 /** @param {string} reden @returns {Melding} */
-const geweigerd = (reden) => new Melding([`✗ bijhalen geweigerd: ${reden}`]);
+const geweigerd = (reden) => new Melding([`✗ bijhalen refused: ${reden}`]);
 
 /** @param {unknown} fout @returns {string} */
 const reden = (fout) => (fout instanceof Error ? fout.message : String(fout));
@@ -178,7 +178,7 @@ const eersteRegel = (tekst) =>
 function git(root, args, toegestaan = []) {
   const r = spawnSync('git', args, { cwd: root, encoding: 'utf8', env: omgevingZonderGit(), maxBuffer: MAX_BUFFER });
   if (r.error !== undefined || r.status === null || (r.status !== 0 && !toegestaan.includes(r.status))) {
-    throw new Error(`git ${args[0] ?? ''} faalt: ${eersteRegel(r.error?.message ?? r.stderr)}`);
+    throw new Error(`git ${args[0] ?? ''} fails: ${eersteRegel(r.error?.message ?? r.stderr)}`);
   }
   return { status: r.status, stdout: r.stdout, stderr: r.stderr };
 }
@@ -187,7 +187,7 @@ function git(root, args, toegestaan = []) {
 function gitBlob(root, sha) {
   const r = spawnSync('git', ['cat-file', 'blob', sha], { cwd: root, env: omgevingZonderGit(), maxBuffer: MAX_BUFFER });
   if (r.error !== undefined || r.status !== 0)
-    throw new Error(`git cat-file faalt: ${(r.error?.message ?? r.stderr.toString()).trim()}`);
+    throw new Error(`git cat-file fails: ${(r.error?.message ?? r.stderr.toString()).trim()}`);
   return r.stdout;
 }
 
@@ -261,12 +261,12 @@ function veiligeTmpBasis() {
   const uid = process.getuid?.();
   const ruim = () => {
     const stat = lstatSync(basis);
-    if (!stat.isDirectory()) throw new Error(`${basis} is geen gewone map`);
-    if (uid !== undefined && stat.uid !== uid) throw new Error(`${basis} is van een andere gebruiker`);
+    if (!stat.isDirectory()) throw new Error(`${basis} is no plain directory`);
+    if (uid !== undefined && stat.uid !== uid) throw new Error(`${basis} belongs to another user`);
     return (stat.mode & 0o077) !== 0;
   };
   if (ruim()) chmodSync(basis, 0o700);
-  if (ruim()) throw new Error(`${basis} is toegankelijk voor anderen (verwacht mode 0700)`);
+  if (ruim()) throw new Error(`${basis} is accessible to others (expected mode 0700)`);
   return basis;
 }
 
@@ -321,7 +321,7 @@ function leesZonderSymlink(vol) {
 function leesBestand(vol) {
   const staat = leesZonderSymlink(vol);
   if (staat === null) return null;
-  if (!staat.gewoon) throw new Error('geen gewoon bestand');
+  if (!staat.gewoon) throw new Error('no plain file');
   return { inhoud: staat.inhoud, uitvoerbaar: (staat.modus & 0o100) !== 0 };
 }
 
@@ -360,7 +360,7 @@ function heeftSymlinkVoorouder(root, pad) {
 
 /** @param {string} root @param {string} pad */
 function eisGeenSymlinkVoorouder(root, pad) {
-  if (heeftSymlinkVoorouder(root, pad)) throw new Error('een map op het pad is een symlink');
+  if (heeftSymlinkVoorouder(root, pad)) throw new Error('a directory on the path is a symlink');
 }
 
 /** The real worktree; writing and deleting never follow a symlink in an ancestor. @param {string} root @returns {WerkmapIo} */
@@ -426,20 +426,20 @@ function controleerGewoon(root, gewoon) {
   const bijzonder = gewoon.filter((w) => BIJZONDER.includes(w.oudModus) || BIJZONDER.includes(w.nieuwModus));
   if (bijzonder.length > 0)
     throw lijstMelding(
-      '✗ bijhalen geweigerd: symlink of submodule op een gewijzigd pad:',
+      '✗ bijhalen refused: symlink or submodule on a changed path:',
       bijzonder.map((w) => w.pad),
     );
   const viaSymlink = gewoon.filter((w) => heeftSymlinkVoorouder(root, w.pad));
   if (viaSymlink.length > 0)
     throw lijstMelding(
-      '✗ bijhalen geweigerd: een map op het pad is een symlink:',
+      '✗ bijhalen refused: a directory on the path is a symlink:',
       viaSymlink.map((w) => w.pad),
     );
   const ongetrackt = gewoon.filter((w) => w.oudModus === GEEN && bestaat(path.join(root, w.pad)));
   const afwijkend = ongetrackt.filter((w) => !isGelijkAanDoel(root, w));
   if (afwijkend.length > 0)
     throw lijstMelding(
-      '✗ bijhalen geweigerd: ongetrackte bestanden zouden overschreven worden:',
+      '✗ bijhalen refused: untracked files would be overwritten:',
       afwijkend.map((w) => w.pad),
     );
   return ongetrackt.map((w) => w.pad);
@@ -462,13 +462,13 @@ function bewaarBeschermd(root, sha, beschermd) {
   rmSync(basis, { recursive: true, force: true });
   if (beschermd.length === 0) return [];
   const regels = beschermd.map((w) => {
-    if (w.nieuwModus === GEEN) return `${w.pad} verwijderen (eigenaar)`;
+    if (w.nieuwModus === GEEN) return `${w.pad} delete (owner)`;
     const doel = path.join(basis, w.pad);
     schrijfTmpBestand(doel, { inhoud: gitBlob(root, w.nieuwSha), uitvoerbaar: w.nieuwModus === '100755' });
     return `${w.pad} ← ${doel}`;
   });
   const paden = beschermd.map((w) => shellPad(w.pad)).join(' ');
-  const kop = `Beschermd, bijwerken met Edit (eigenaarakkoord); daarna moet git diff --quiet -- ${paden} slagen en mag geen verwijderd pad nog bestaan:`;
+  const kop = `Protected, update with Edit (owner approval); then git diff --quiet -- ${paden} must succeed and no deleted path may still exist:`;
   return [kop, ...regels];
 }
 
@@ -503,7 +503,7 @@ function voerUit(root, plan) {
   try {
     pasWerkmapToe(stappen, io);
   } catch (fout) {
-    throw herstelMelding(`schrijven faalt (${reden(fout)})`, nietHersteld(voor.bestanden, io));
+    throw herstelMelding(`writing fails (${reden(fout)})`, nietHersteld(voor.bestanden, io));
   }
   try {
     git(root, ['read-tree', plan.boom]);
@@ -587,8 +587,8 @@ function herstelAlles(plan, voor, io) {
 
 /** @param {string} tekst @param {string[]} mislukt @returns {Melding} */
 function herstelMelding(tekst, mislukt) {
-  if (mislukt.length === 0) return new Melding([`✗ bijhalen: ${tekst}; alles is teruggezet`]);
-  return lijstMelding(`✗ bijhalen: ${tekst}; niet teruggezet:`, mislukt);
+  if (mislukt.length === 0) return new Melding([`✗ bijhalen: ${tekst}; everything is restored`]);
+  return lijstMelding(`✗ bijhalen: ${tekst}; not restored:`, mislukt);
 }
 
 /**
@@ -598,14 +598,14 @@ function herstelMelding(tekst, mislukt) {
 function controleerSchoon(root) {
   if (existsSync(gitPad(root, 'MERGE_HEAD')))
     throw geweigerd(
-      'er loopt al een merge (MERGE_HEAD); rond die af met git commit -F <bestand> of breek af met bijhalen.mjs terug',
+      'a merge is already in progress (MERGE_HEAD); finish it with git commit -F <file> or abort with bijhalen.mjs terug',
     );
   const ref = git(root, ['symbolic-ref', '-q', 'HEAD'], [1]);
-  if (ref.status !== 0) throw geweigerd('HEAD staat niet op een branch');
+  if (ref.status !== 0) throw geweigerd('HEAD is not on a branch');
   const vuil =
     git(root, ['diff', '--quiet'], [1]).status !== 0 ||
     git(root, ['diff', '--cached', '--quiet', 'HEAD'], [1]).status !== 0;
-  if (vuil) throw geweigerd('werkmap of index heeft wijzigingen; commit of herstel die eerst');
+  if (vuil) throw geweigerd('worktree or index has changes; commit or restore them first');
   const branchRef = ref.stdout.trim();
   const head = git(root, ['rev-parse', 'HEAD']).stdout.trim();
   return { branchRef, branch: branchRef.replace(/^refs\/heads\//, ''), head };
@@ -623,10 +623,10 @@ function mergeBoom(root, head, doel) {
   if (r.status === 1) {
     const eind = delen.indexOf('', 1);
     const paden = [...new Set(delen.slice(1, eind < 0 ? undefined : eind))];
-    throw lijstMelding(`✗ bijhalen: conflict in ${String(paden.length)} bestand(en); er is niets veranderd:`, paden);
+    throw lijstMelding(`✗ bijhalen: conflict in ${String(paden.length)} file(s); nothing has changed:`, paden);
   }
   const tekst = (r.error?.message ?? r.stderr ?? '').trim().replace(/\s+/g, ' ');
-  throw new Melding([`✗ bijhalen: git merge-tree faalt: ${tekst}; er is niets veranderd`]);
+  throw new Melding([`✗ bijhalen: git merge-tree fails: ${tekst}; nothing has changed`]);
 }
 
 /** @param {string} root @param {string} doel @param {string} branch @returns {Pick<Plan, 'refs' | 'herstelRefs'>} */
@@ -660,10 +660,10 @@ function mergeRefs(root, doel, branch) {
 function standMain(root) {
   const { branch, head } = controleerSchoon(root);
   const doel = commitVan(root, 'refs/remotes/origin/main');
-  if (doel === null) throw geweigerd('origin/main is geen commit');
-  if (doel === head || isVoorouder(root, doel, head)) return ['✓ niets bij te halen'];
+  if (doel === null) throw geweigerd('origin/main is no commit');
+  if (doel === head || isVoorouder(root, doel, head)) return ['✓ nothing to sync'];
   if (isVoorouder(root, head, doel))
-    throw geweigerd('HEAD loopt alleen achter op origin/main; gebruik bijhalen.mjs volg origin/main');
+    throw geweigerd('HEAD is only behind origin/main; use bijhalen.mjs volg origin/main');
   const boom = mergeBoom(root, head, doel);
   const plan = {
     sha: doel,
@@ -673,7 +673,7 @@ function standMain(root) {
   };
   const blok = voerUit(root, plan);
   return [
-    `✓ merge staat in de index (MERGE_HEAD ${doel}); werk de beschermde bestanden bij en rond af met git commit -F <bestand>`,
+    `✓ merge is in the index (MERGE_HEAD ${doel}); update the protected files and finish with git commit -F <file>`,
     ...blok,
   ];
 }
@@ -682,9 +682,9 @@ function standMain(root) {
 function standVolg(root, ref) {
   const { branchRef, branch, head } = controleerSchoon(root);
   const doel = commitVan(root, ref);
-  if (doel === null) throw geweigerd(`${ref} is geen commit`);
-  if (doel === head) return ['✓ niets bij te halen'];
-  if (!isVoorouder(root, head, doel)) throw geweigerd(`${ref} is geen opvolger van HEAD; gebruik bijhalen.mjs main`);
+  if (doel === null) throw geweigerd(`${ref} is no commit`);
+  if (doel === head) return ['✓ nothing to sync'];
+  if (!isVoorouder(root, head, doel)) throw geweigerd(`${ref} is no descendant of HEAD; use bijhalen.mjs main`);
   const plan = {
     sha: doel,
     boom: doel,
@@ -693,7 +693,7 @@ function standVolg(root, ref) {
     herstelRefs: () => undefined,
   };
   const blok = voerUit(root, plan);
-  return [`✓ ${branch} staat op ${doel}`, ...blok];
+  return [`✓ ${branch} is at ${doel}`, ...blok];
 }
 
 /** @param {string} root @returns {Pick<Plan, 'refs' | 'herstelRefs'>} */
@@ -718,7 +718,7 @@ const nulPaden = (uit) => uit.split('\0').filter((pad) => pad !== '');
 
 /** @param {string} root @returns {string[]} */
 function standTerug(root) {
-  if (!existsSync(gitPad(root, 'MERGE_HEAD'))) throw geweigerd('er loopt geen merge; niets terug te zetten');
+  if (!existsSync(gitPad(root, 'MERGE_HEAD'))) throw geweigerd('no merge in progress; nothing to restore');
   const head = git(root, ['rev-parse', 'HEAD']).stdout.trim();
   // Own work after `main`: the worktree differs from the index, or the index from the tree that `main` put in it.
   const boom = mergeBoom(root, head, git(root, ['rev-parse', 'MERGE_HEAD']).stdout.trim());
@@ -729,7 +729,7 @@ function standTerug(root) {
   const { schrijven } = verdeelPaden([...afwijkend], (pad) => schrijfbaar(root, pad));
   if (schrijven.length > 0)
     throw lijstMelding(
-      '✗ bijhalen geweigerd: deze bestanden zijn na bijhalen gewijzigd; commit, herstel of bewaar ze eerst:',
+      '✗ bijhalen refused: these files changed after bijhalen; commit, restore or keep them first:',
       schrijven,
     );
   // -R: from the index to HEAD, so the new side is HEAD.
@@ -740,7 +740,7 @@ function standTerug(root) {
     ...terugRefs(root),
   };
   const blok = voerUit(root, plan);
-  return ['✓ merge afgebroken; index en schrijfbare bestanden staan weer op HEAD', ...blok];
+  return ['✓ merge aborted; index and writable files are back at HEAD', ...blok];
 }
 
 /** @param {string} root @param {BijhalenStand} stand @returns {string[]} */

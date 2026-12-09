@@ -110,10 +110,8 @@ describe('app-padtabel/AC-4 de vorm van het bestand', () => {
     async (sleutel) => {
       const uitslag = await lijst({ app: { ...GELDIG, [sleutel]: 'x' } });
 
-      expect(berichten(uitslag)).toContain(`${MELDING}onbekende sleutel ${sleutel}`);
-      expect(uitslag.find((v) => v.message === `${MELDING}onbekende sleutel ${sleutel}`)?.key).toMatch(
-        /^docs:gates-app:/,
-      );
+      expect(berichten(uitslag)).toContain(`${MELDING}unknown key ${sleutel}`);
+      expect(uitslag.find((v) => v.message === `${MELDING}unknown key ${sleutel}`)?.key).toMatch(/^docs:gates-app:/);
     },
   );
 
@@ -125,8 +123,8 @@ describe('app-padtabel/AC-4 de vorm van het bestand', () => {
   ])('app-padtabel/AC-4: paden is $naam: paden is geen object', async ({ app }) => {
     const uitslag = await lijst({ app });
 
-    expect(berichten(uitslag)).toContain(`${MELDING}paden is geen object`);
-    expect(uitslag.find((v) => v.message === `${MELDING}paden is geen object`)?.key).toMatch(/^docs:gates-app:/);
+    expect(berichten(uitslag)).toContain(`${MELDING}paden is no object`);
+    expect(uitslag.find((v) => v.message === `${MELDING}paden is no object`)?.key).toMatch(/^docs:gates-app:/);
   });
 });
 
@@ -148,7 +146,7 @@ describe('app-padtabel/AC-4 de rijregels (gelijk aan die van .claude/gates.json)
   test('app-padtabel/AC-4: een sleutel !x/** is rood', async () => {
     const uitslag = await lijst({ app: { paden: { '!x/**': { schrijven: 'gate' } } } });
 
-    expect(berichten(uitslag)).toContain(`${MELDING}paden.!x/**: een glob begint niet met !`);
+    expect(berichten(uitslag)).toContain(`${MELDING}paden.!x/**: a glob does not start with !`);
   });
 
   test('app-padtabel/AC-4: twee keer dezelfde sleutel in de ruwe tekst is rood', async () => {
@@ -162,7 +160,7 @@ describe('app-padtabel/AC-4 de rijregels (gelijk aan die van .claude/gates.json)
     ].join('\n');
     const uitslag = await lijst({ app: tekst });
 
-    expect(berichten(uitslag)).toContain(`${MELDING}paden.payments/**: dubbele sleutel`);
+    expect(berichten(uitslag)).toContain(`${MELDING}paden.payments/**: duplicate key`);
   });
 });
 
@@ -173,7 +171,7 @@ describe('app-padtabel/AC-4 wat een app-rij niet mag', () => {
       const uitslag = await lijst({ app: { paden: { 'payments/**': rij } } });
 
       expect(berichten(uitslag)).toContain(
-        `${MELDING}paden.payments/**: altijdVragen kan alleen in de template (vloer en ask-spiegel); gebruik voorReview met besluit-pr`,
+        `${MELDING}paden.payments/**: altijdVragen is possible only in the template (floor and ask mirror); use voorReview with besluit-pr`,
       );
     },
   );
@@ -181,7 +179,7 @@ describe('app-padtabel/AC-4 wat een app-rij niet mag', () => {
   test('app-padtabel/AC-4: besluit agent kan alleen in de template, ook zonder schrijven', async () => {
     const uitslag = await lijst({ app: { paden: { 'payments/**': { besluit: 'agent' } } } });
 
-    expect(berichten(uitslag)).toContain(`${MELDING}paden.payments/**: besluit agent kan alleen in de template`);
+    expect(berichten(uitslag)).toContain(`${MELDING}paden.payments/**: besluit agent is possible only in the template`);
   });
 
   test.each(['gate', 'voorReview'])(
@@ -190,8 +188,8 @@ describe('app-padtabel/AC-4 wat een app-rij niet mag', () => {
       const uitslag = await lijst({ app: { paden: { 'payments/**': { schrijven, besluit: 'agent' } } } });
       const meldingen = berichten(appMeldingen(uitslag));
 
-      expect(meldingen).toContain(`${MELDING}paden.payments/**: besluit agent kan alleen in de template`);
-      expect(meldingen.filter((m) => m.includes(`schrijven ${schrijven} met besluit agent`))).toEqual([]);
+      expect(meldingen).toContain(`${MELDING}paden.payments/**: besluit agent is possible only in the template`);
+      expect(meldingen.filter((m) => m.includes(`schrijven ${schrijven} with besluit agent`))).toEqual([]);
     },
   );
 
@@ -199,7 +197,7 @@ describe('app-padtabel/AC-4 wat een app-rij niet mag', () => {
     const uitslag = await lijst({ app: { paden: { 'src/core/**': { besluit: 'besluit-pr' } } } });
 
     expect(berichten(uitslag)).toContain(
-      `${MELDING}paden.src/core/**: staat al in .claude/gates.json; scherp aan met een eigen glob`,
+      `${MELDING}paden.src/core/**: is already in .claude/gates.json; narrow it with an own glob`,
     );
   });
 
@@ -208,8 +206,8 @@ describe('app-padtabel/AC-4 wat een app-rij niet mag', () => {
 
     expect(berichten(uitslag)).toEqual(
       expect.arrayContaining([
-        `${MELDING}paden..claude/**: staat al in .claude/gates.json; scherp aan met een eigen glob`,
-        `${MELDING}paden.docs/adr/**: staat al in .claude/gates.json; scherp aan met een eigen glob`,
+        `${MELDING}paden..claude/**: is already in .claude/gates.json; narrow it with an own glob`,
+        `${MELDING}paden.docs/adr/**: is already in .claude/gates.json; narrow it with an own glob`,
       ]),
     );
   });
@@ -219,14 +217,14 @@ describe('app-padtabel/AC-4 wat een app-rij niet mag', () => {
     const uitslag = await lijst({ gates, app: GELDIG });
 
     expect(berichten(uitslag)).toContain(
-      `${MELDING}bestaat in de template zelf (onderhoud.repository staat in .claude/gates.json); app-rijen horen in een app`,
+      `${MELDING}exists in the template itself (onderhoud.repository is in .claude/gates.json); app rows belong in an app`,
     );
   });
 
   test('app-padtabel/AC-4: zonder onderhoud.repository (een app) is dezelfde melding er niet', async () => {
     const uitslag = await lijst({ app: GELDIG });
 
-    expect(berichten(uitslag).filter((m) => m.includes('bestaat in de template zelf'))).toEqual([]);
+    expect(berichten(uitslag).filter((m) => m.includes('exists in the template itself'))).toEqual([]);
   });
 });
 
@@ -237,7 +235,7 @@ describe('app-padtabel/AC-4 de spiegels en het schrijfrecht op het samengevoegde
 
     expect(
       berichten(uitslag).filter((m) =>
-        m.includes('schrijfrecht van architect (payments/**) overlapt met gate payments/**'),
+        m.includes('schrijfrecht of architect (payments/**) overlaps with gate payments/**'),
       ),
     ).toHaveLength(1);
   });
@@ -278,7 +276,7 @@ describe('app-padtabel/AC-6 de vloer in check-docs', () => {
     const paden = Object.fromEntries(Object.entries(nieuwePaden()).filter(([glob]) => glob !== GLOB));
     const uitslag = await docsViolations(repo({ gatesTekst: metPaden(paden) }));
 
-    expect(berichten(uitslag)).toContain(`${PADEN}${GLOB}: vloer: verwacht altijdVragen en besluit-pr`);
+    expect(berichten(uitslag)).toContain(`${PADEN}${GLOB}: floor: expected altijdVragen and besluit-pr`);
   });
 
   test.each([
@@ -290,7 +288,7 @@ describe('app-padtabel/AC-6 de vloer in check-docs', () => {
       repo({ gatesTekst: metPaden({ ...nieuwePaden(), [GLOB]: { schrijven, besluit } }) }),
     );
 
-    expect(berichten(uitslag)).toContain(`${PADEN}${GLOB}: vloer: verwacht altijdVragen en besluit-pr`);
+    expect(berichten(uitslag)).toContain(`${PADEN}${GLOB}: floor: expected altijdVragen and besluit-pr`);
   });
 
   test('app-padtabel/AC-6: de vloer telt alleen een eigen rij: .claude/** met altijdVragen dekt het app-bestand niet', async () => {
@@ -298,13 +296,13 @@ describe('app-padtabel/AC-6 de vloer in check-docs', () => {
     const paden = { ...rest, '.claude/**': { schrijven: 'altijdVragen', besluit: 'besluit-pr' } };
     const uitslag = await docsViolations(repo({ gatesTekst: metPaden(paden) }));
 
-    expect(berichten(uitslag)).toContain(`${PADEN}${GLOB}: vloer: verwacht altijdVragen en besluit-pr`);
+    expect(berichten(uitslag)).toContain(`${PADEN}${GLOB}: floor: expected altijdVragen and besluit-pr`);
   });
 
   test('app-padtabel/AC-6: met de rij is de vloer groen', async () => {
     const uitslag = await docsViolations(repo({ gatesTekst: metPaden(nieuwePaden()) }));
 
-    expect(berichten(uitslag).filter((m) => m.includes('vloer'))).toEqual([]);
+    expect(berichten(uitslag).filter((m) => m.includes('floor'))).toEqual([]);
   });
 
   test('app-padtabel/AC-6: de Edit-ask mist de regel voor het app-bestand: spiegelmelding (docs:spiegel:ask:.claude/gates.app.json)', async () => {

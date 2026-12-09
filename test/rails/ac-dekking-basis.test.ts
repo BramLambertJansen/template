@@ -119,7 +119,7 @@ async function groen(r: Repo, deel: (sleutel: string) => boolean) {
 // --- AC-18 -----------------------------------------------------------------------------------------------------------------
 
 const verlies = (ac: string, id = 'xn') =>
-  `${SPEC}: ${ac} was gebouwd op main, maar geen testbestand noemt ${id}/${ac} meer; herstel de test of laat de AC vervallen (Vervallen door ADR <nummer>; ADR 0104)`;
+  `${SPEC}: ${ac} was built on main, but no test file names ${id}/${ac} any more; restore the test or withdraw the AC (Withdrawn by ADR <number>; ADR 0104)`;
 const isAcSleutel = (sleutel: string) => sleutel.startsWith('docs:ac:');
 const GEBOUWD_BASIS = { [SPEC]: spec('goedgekeurd'), [TEST]: testTekst('xn/AC-1', 'xn/AC-2') };
 
@@ -168,7 +168,7 @@ describe('AC-18: een AC die op de merge-base gebouwd was en nu niet meer, is roo
       basis: GEBOUWD_BASIS,
       head: { [SPEC]: null, [nieuw]: spec('goedgekeurd'), [TEST]: testTekst('xn/AC-1') },
     });
-    const melding = `${nieuw}: AC-2 was gebouwd op main, maar geen testbestand noemt xn/AC-2 meer; herstel de test of laat de AC vervallen (Vervallen door ADR <nummer>; ADR 0104)`;
+    const melding = `${nieuw}: AC-2 was built on main, but no test file names xn/AC-2 any more; restore the test or withdraw the AC (Withdrawn by ADR <number>; ADR 0104)`;
     await rood(r, 'docs:ac:y:AC-2', melding);
     expect(await krimpSleutels(r)).not.toContain('docs:ac:x:AC-2');
   });
@@ -236,7 +236,7 @@ describe('AC-18: een AC die op de merge-base gebouwd was en nu niet meer, is roo
 // --- AC-19 -----------------------------------------------------------------------------------------------------------------
 
 const STATUS_MELDING = (specpad: string) =>
-  `${specpad}: status: gebouwd schrijft niemand meer; gebouwd volgt uit de AC-dekking, de statusregel draagt alleen voorstel, goedgekeurd of vervallen (ADR 0104)`;
+  `${specpad}: nobody writes status: built any more; built follows from the AC coverage, the status line carries only proposed, approved or withdrawn (ADR 0104)`;
 const isStatusSleutel = (sleutel: string) => sleutel.endsWith(':status-gebouwd');
 const SHA = 'a'.repeat(40);
 
@@ -288,7 +288,7 @@ describe('AC-19: een nieuwe status: gebouwd-regel is rood (strikt kanaal)', () =
 // --- AC-21 -----------------------------------------------------------------------------------------------------------------
 
 const MERK_MELDING = (ac: string) =>
-  `${SPEC}: ${ac} krijgt "(nog niet gebouwd)"; dat merkteken vervalt, een AC zonder test is vanzelf niet gebouwd (ADR 0104)`;
+  `${SPEC}: ${ac} gets "(not yet built)"; that marker is withdrawn, an AC without a test is not built anyway (ADR 0104)`;
 const isMerkSleutel = (sleutel: string) => sleutel.includes(':merkteken:');
 
 describe('AC-21: een nieuw merkteken (nog niet gebouwd) is rood (strikt kanaal)', () => {
@@ -385,7 +385,7 @@ describe('AC-26: zonder merge-base met origin/main toetsen alleen de boomregels'
       ).toStrictEqual(['docs:normen:geen-basis']);
       expect(
         meldingen[0]?.message.startsWith(
-          'de krimpcontrole, het fragment- en changelogbehoud, de AC-dekking en de AC-tekst tegenover main: geen basis: ',
+          'de krimpcontrole, het fragment- en changelogbehoud, de AC-dekking en de AC-tekst tegenover main: no base: ',
         ),
       ).toBe(true);
       expect(meldingen[0]?.message).toContain('git fetch origin main');
@@ -413,7 +413,7 @@ describe('AC-26: zonder merge-base met origin/main toetsen alleen de boomregels'
 
 const ONLEESBAAR_SLEUTEL = 'docs:ac:basis-onleesbaar';
 const onleesbaarMelding = (sha: string) =>
-  `ac-dekking: de boom op de merge-base ${sha} is niet te lezen (git ls-tree of git cat-file faalt); de AC-dekking tegenover main toetst niets, haal origin/main opnieuw op (ADR 0104)`;
+  `ac-dekking: the tree at the merge-base ${sha} cannot be read (git ls-tree or git cat-file fails); the AC coverage against main checks nothing, fetch origin/main again (ADR 0104)`;
 
 function gitUit(cwd: string, ...args: string[]): string {
   const r = spawnSync('git', args, { cwd, encoding: 'utf8' });
