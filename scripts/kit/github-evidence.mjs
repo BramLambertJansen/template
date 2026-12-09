@@ -4,13 +4,13 @@ import path from 'node:path';
 
 // Only absolute PATH entries without `node_modules/.bin` are kept, so a planted `gh` cannot supply the GitHub responses:
 // `pnpm run` puts `node_modules/.bin` first in PATH, and an empty or relative entry means the working directory.
-export const ZONDER_BIN = {
-  ...process.env,
-  PATH: (process.env['PATH'] ?? '')
-    .split(':')
-    .filter((deel) => path.isAbsolute(deel) && !/(?:^|\/)node_modules\/\.bin\/?$/.test(deel))
-    .join(':'),
-};
+// An empty PATH would also search the working directory, so PATH is left out then: the spawn uses the system default path (absolute only).
+const SAFE_PATH = (process.env['PATH'] ?? '')
+  .split(':')
+  .filter((deel) => path.isAbsolute(deel) && !/(?:^|\/)node_modules\/\.bin\/?$/.test(deel))
+  .join(':');
+const ENV_WITHOUT_PATH = Object.fromEntries(Object.entries(process.env).filter(([name]) => name !== 'PATH'));
+export const ZONDER_BIN = SAFE_PATH === '' ? ENV_WITHOUT_PATH : { ...ENV_WITHOUT_PATH, PATH: SAFE_PATH };
 
 // GitHub puts a timestamp before every line of a job log (`2026-11-30T09:12:00.1234567Z `), also before an empty line.
 const TIMESTAMP = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z ?/;
