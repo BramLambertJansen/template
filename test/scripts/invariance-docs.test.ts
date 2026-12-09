@@ -133,6 +133,11 @@ const paragraphs: { green: ParagraphCase[]; red: ParagraphCase[] } = {
       ],
     },
     {
+      name: 'an inline code span at the start of a paragraph is no fence, translated prose follows',
+      old: ['```pnpm test``` runs the checks.', '', 'More text here.', '', 'Run `pnpm lint` too.'],
+      new: ['```pnpm test``` executes the checks.', '', 'Other words here.', '', 'Execute `pnpm lint` too.'],
+    },
+    {
       name: 'an unclosed fence that runs to the end of the file, unchanged',
       old: [
         'Example of the output:',

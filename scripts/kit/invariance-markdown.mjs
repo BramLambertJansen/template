@@ -40,8 +40,15 @@ function normaliseNumber(match) {
   return out;
 }
 
-/** The opening or closing run of a fenced code block. */
-const FENCE = /^\s*(`{3,}|~{3,})/;
+/**
+ * The opening or closing run of a fenced code block on a line, or an empty string. As in CommonMark, text after a
+ * backtick run may not contain a backtick, so a line that opens with an inline span (```` ```pnpm test``` ````) is no fence.
+ * @param {string} line
+ */
+function fenceRun(line) {
+  const match = /^\s*(`{3,}(?=[^`]*$)|~{3,})/.exec(line);
+  return match?.[1] ?? '';
+}
 
 /**
  * Splits a Markdown text into fenced code blocks and blocks of prose (AC-36, lesson #1251). A fence (``` or ~~~) ends
@@ -59,7 +66,7 @@ function markdownBlocks(text) {
   /** @type {{ run: string, lines: string[] } | null} */
   let fence = null;
   for (const line of text.split('\n')) {
-    const run = FENCE.exec(line)?.[1] ?? '';
+    const run = fenceRun(line);
     if (fence !== null) {
       /** @type {boolean} */
       const closes = run !== '' && run[0] === fence.run[0] && run.length >= fence.run.length;
@@ -141,13 +148,13 @@ export function bucketCompare(oldText, newText, prefixes = []) {
 function proseLines(text) {
   let fence = '';
   return text.split('\n').filter((line) => {
-    const open = /^\s*(`{3,}|~{3,})/.exec(line);
+    const open = fenceRun(line);
     if (fence !== '') {
-      if (open !== null && open[1]?.[0] === fence[0] && (open[1]?.length ?? 0) >= fence.length) fence = '';
+      if (open !== '' && open[0] === fence[0] && open.length >= fence.length) fence = '';
       return false;
     }
-    if (open !== null) {
-      fence = open[1] ?? '';
+    if (open !== '') {
+      fence = open;
       return false;
     }
     return true;
