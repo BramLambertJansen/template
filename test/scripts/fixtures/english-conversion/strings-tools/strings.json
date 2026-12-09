@@ -1,0 +1,482 @@
+{
+  "$comment": "english-conversion-strings AC-1 to AC-5 (part A, rules 1, 2, 4): before/after pairs for the `strings` kind. `expect` is `green` (no difference), `unchecked` (no check for this file type) or the list of difference prefixes of which at least one must start a difference. Every case has its own file, so the CLI tests can put several cases in one repo.",
+  "compare": [
+    {
+      "id": "literal",
+      "ac": 1,
+      "name": "a translated string literal",
+      "file": "src/literal.ts",
+      "old": ["export function fail(): never {", "  throw new Error('Het bestand kon niet worden gelezen');", "}"],
+      "new": ["export function fail(): never {", "  throw new Error('The file could not be read');", "}"],
+      "expect": "green"
+    },
+    {
+      "id": "plainTemplate",
+      "ac": 1,
+      "name": "a translated no-substitution template",
+      "file": "src/plain-template.ts",
+      "old": ["export const note = `De sessie is verlopen, log opnieuw in`;"],
+      "new": ["export const note = `The session has expired, sign in again`;"],
+      "expect": "green"
+    },
+    {
+      "id": "templateParts",
+      "ac": 1,
+      "name": "a translated template head, middle and tail",
+      "file": "src/template-parts.ts",
+      "old": [
+        "export const say = (naam: string, map: string) => `Bestand ${naam} ontbreekt in ${map} sinds gisteren`;"
+      ],
+      "new": [
+        "export const say = (naam: string, map: string) => `File ${naam} is missing from ${map} since yesterday`;"
+      ],
+      "expect": "green"
+    },
+    {
+      "id": "testName",
+      "ac": 1,
+      "name": "a translated test name",
+      "file": "test/name.test.ts",
+      "old": ["import { test } from 'vitest';", "test('geeft een fout bij een lege invoer', () => {});"],
+      "new": ["import { test } from 'vitest';", "test('gives an error on empty input', () => {});"],
+      "expect": "green"
+    },
+    {
+      "id": "regexBody",
+      "ac": 1,
+      "name": "a translated regex body",
+      "file": "src/regex.ts",
+      "old": ["export const pattern = /^Fout bij het lezen: (.+)$/u;"],
+      "new": ["export const pattern = /^Error while reading: (.+)$/u;"],
+      "expect": "green"
+    },
+    {
+      "id": "token",
+      "ac": 1,
+      "name": "a token changed outside a literal",
+      "file": "src/token.ts",
+      "old": ["export function fail(): never {", "  throw new Error('Het bestand kon niet worden gelezen');", "}"],
+      "new": ["export function fail(): never {", "  throw new TypeError('The file could not be read');", "}"],
+      "expect": ["tokens:"]
+    },
+    {
+      "id": "expression",
+      "ac": 1,
+      "name": "a changed expression inside ${…}",
+      "file": "src/expression.ts",
+      "old": ["export const say = (naam: string, name: string) => `Bestand ${naam} ontbreekt`;"],
+      "new": ["export const say = (naam: string, name: string) => `File ${name} is missing`;"],
+      "expect": ["tokens:", "placeholder changed:"]
+    },
+    {
+      "id": "boundary",
+      "ac": 1,
+      "name": "a removed ${…} boundary",
+      "file": "src/boundary.ts",
+      "old": ["export const say = (naam: string) => `Bestand ${naam} ontbreekt`;"],
+      "new": ["export const say = (naam: string) => `File is missing`;"],
+      "expect": ["tokens:", "placeholder changed:"]
+    },
+    {
+      "id": "flags",
+      "ac": 1,
+      "name": "changed regex flags",
+      "file": "src/flags.ts",
+      "old": ["export const pattern = /^fout: (.+)$/u;"],
+      "new": ["export const pattern = /^error: (.+)$/iu;"],
+      "expect": ["regex flags changed:"]
+    },
+    {
+      "id": "jsx",
+      "ac": 1,
+      "name": "changed JSX text",
+      "file": "src/view.tsx",
+      "old": ["export const View = () => <p>Hallo wereld, welkom terug</p>;"],
+      "new": ["export const View = () => <p>Hello world, welcome back</p>;"],
+      "expect": ["JSX text is UI text (spec ui-language)"]
+    },
+    {
+      "id": "allKept",
+      "ac": 2,
+      "name": "a full translation that keeps every reference, placeholder and symbol",
+      "file": "src/refs-all.ts",
+      "old": [
+        "export const message = 'Zie spec-x/AC-3 en R-WERK-07 (ADR 0042) in docs/plan.md en `pnpm test` op https://example.com/a; hooguit 20 MB, %s van {name} met $1 ✗ → klaar';"
+      ],
+      "new": [
+        "export const message = 'See spec-x/AC-3 and R-WERK-07 (ADR 0042) in docs/plan.md and `pnpm test` at https://example.com/a; at most 20 MB, %s of {name} with $1 ✗ → done';"
+      ],
+      "expect": "green"
+    },
+    {
+      "id": "deelPart",
+      "ac": 2,
+      "name": "`deel B` written `part B`",
+      "file": "src/refs-deel.ts",
+      "old": ["export const message = 'Zie spec english-conversion-strings, deel B voor de regels';"],
+      "new": ["export const message = 'See spec english-conversion-strings, part B for the rules';"],
+      "expect": "green"
+    },
+    {
+      "id": "usage",
+      "ac": 2,
+      "name": "`Gebruik:` written `Usage:`",
+      "file": "src/refs-usage.ts",
+      "old": ["export const message = 'Gebruik: node scripts/kit/invariance.mjs <base>..<head>';"],
+      "new": ["export const message = 'Usage: node scripts/kit/invariance.mjs <base>..<head>';"],
+      "expect": "green"
+    },
+    {
+      "id": "rolhekKept",
+      "ac": 2,
+      "name": "a kept `rolhek:` prefix",
+      "file": "src/refs-rolhek-kept.ts",
+      "old": ["export const message = 'rolhek: rol tester mag dit pad niet schrijven';"],
+      "new": ["export const message = 'rolhek: role tester may not write this path';"],
+      "expect": "green"
+    },
+    {
+      "id": "ridBoth",
+      "ac": 2,
+      "name": "an R-id under its new name once its prefix is `both`",
+      "file": "src/refs-rid-both.ts",
+      "old": ["export const message = 'Volg R-WERK-07 voor de regel';"],
+      "new": ["export const message = 'Follow R-WORK-07 for the rule';"],
+      "prefixes": [{ "kind": "rid-prefix", "old": "WERK", "new": "WORK", "state": "both" }],
+      "expect": "green"
+    },
+    {
+      "id": "ridPlanned",
+      "ac": 2,
+      "name": "an R-id under its new name while its prefix is `planned`",
+      "file": "src/refs-rid-planned.ts",
+      "old": ["export const message = 'Volg R-WERK-07 voor de regel';"],
+      "new": ["export const message = 'Follow R-WORK-07 for the rule';"],
+      "prefixes": [{ "kind": "rid-prefix", "old": "WERK", "new": "WORK", "state": "planned" }],
+      "expect": ["string references:"]
+    },
+    {
+      "id": "acDropped",
+      "ac": 2,
+      "name": "a dropped AC id",
+      "file": "src/refs-ac-dropped.ts",
+      "old": ["export const message = 'Volgens spec-x/AC-3 is dit verplicht';"],
+      "new": ["export const message = 'This is required';"],
+      "expect": ["string references:"]
+    },
+    {
+      "id": "acChanged",
+      "ac": 2,
+      "name": "a changed AC id",
+      "file": "src/refs-ac-changed.ts",
+      "old": ["export const message = 'Volgens spec-x/AC-3 is dit verplicht';"],
+      "new": ["export const message = 'According to spec-x/AC-4 this is required';"],
+      "expect": ["string references:"]
+    },
+    {
+      "id": "ridDropped",
+      "ac": 2,
+      "name": "a dropped R-id",
+      "file": "src/refs-rid-dropped.ts",
+      "old": ["export const message = 'Volg R-WERK-07 voor de regel';"],
+      "new": ["export const message = 'Follow the rule';"],
+      "expect": ["string references:"]
+    },
+    {
+      "id": "adr",
+      "ac": 2,
+      "name": "a changed ADR number",
+      "file": "src/refs-adr.ts",
+      "old": ["export const message = 'Zie ADR 0042 voor de keuze';"],
+      "new": ["export const message = 'See ADR 0043 for the choice';"],
+      "expect": ["string references:"]
+    },
+    {
+      "id": "path",
+      "ac": 2,
+      "name": "a changed path",
+      "file": "src/refs-path.ts",
+      "old": ["export const message = 'Lees docs/plan.md eerst';"],
+      "new": ["export const message = 'Read docs/plans.md first';"],
+      "expect": ["string references:"]
+    },
+    {
+      "id": "url",
+      "ac": 2,
+      "name": "a changed URL",
+      "file": "src/refs-url.ts",
+      "old": ["export const message = 'Zie https://example.com/docs/rollen voor uitleg';"],
+      "new": ["export const message = 'See https://example.com/docs/roles for an explanation';"],
+      "expect": ["string references:"]
+    },
+    {
+      "id": "codeSpan",
+      "ac": 2,
+      "name": "a changed code span",
+      "file": "src/refs-code.ts",
+      "old": ["export const message = 'Draai `pnpm test` opnieuw';"],
+      "new": ["export const message = 'Run `pnpm tests` again';"],
+      "expect": ["string references:"]
+    },
+    {
+      "id": "number",
+      "ac": 2,
+      "name": "a changed number with a unit",
+      "file": "src/refs-number.ts",
+      "old": ["export const message = 'Het bestand is groter dan 20 MB';"],
+      "new": ["export const message = 'The file is larger than 25 MB';"],
+      "expect": ["string references:"]
+    },
+    {
+      "id": "percentS",
+      "ac": 2,
+      "name": "a changed `%s` placeholder",
+      "file": "src/refs-percent.ts",
+      "old": ["export const message = 'Bestand %s ontbreekt';"],
+      "new": ["export const message = 'File %d is missing';"],
+      "expect": ["placeholder changed:"]
+    },
+    {
+      "id": "braceName",
+      "ac": 2,
+      "name": "a changed `{name}` placeholder",
+      "file": "src/refs-brace.ts",
+      "old": ["export const message = 'Hallo {naam}, welkom terug';"],
+      "new": ["export const message = 'Hello {name}, welcome back';"],
+      "expect": ["placeholder changed:"]
+    },
+    {
+      "id": "placeholderOrder",
+      "ac": 2,
+      "name": "placeholders in another order",
+      "file": "src/refs-order.ts",
+      "old": ["export const message = '%s van de %d bestanden';"],
+      "new": ["export const message = '%d of the %s files';"],
+      "expect": ["placeholder changed:"]
+    },
+    {
+      "id": "dollarOne",
+      "ac": 2,
+      "name": "a dropped `$1` placeholder",
+      "file": "src/refs-dollar.ts",
+      "old": ["export const message = 'Vervang het door $1';"],
+      "new": ["export const message = 'Replace it with the match';"],
+      "expect": ["placeholder changed:"]
+    },
+    {
+      "id": "cross",
+      "ac": 2,
+      "name": "a dropped `✗`",
+      "file": "src/refs-cross.ts",
+      "old": ["export const message = '✗ controle mislukt';"],
+      "new": ["export const message = 'check failed';"],
+      "expect": ["symbol or prefix changed:"]
+    },
+    {
+      "id": "arrow",
+      "ac": 2,
+      "name": "a dropped `→`",
+      "file": "src/refs-arrow.ts",
+      "old": ["export const message = 'oud → nieuw';"],
+      "new": ["export const message = 'old to new';"],
+      "expect": ["symbol or prefix changed:"]
+    },
+    {
+      "id": "rolhekChanged",
+      "ac": 2,
+      "name": "a changed `rolhek:` prefix",
+      "file": "src/refs-rolhek-changed.ts",
+      "old": ["export const message = 'rolhek: rol tester mag dit pad niet schrijven';"],
+      "new": ["export const message = 'role gate: role tester may not write this path';"],
+      "expect": ["symbol or prefix changed:"]
+    },
+    {
+      "id": "specPart",
+      "ac": 2,
+      "name": "a `spec <namespace>, deel B` reference written with another part letter",
+      "file": "src/refs-spec-part.ts",
+      "old": ["export const message = 'Zie spec english-conversion-strings, deel B voor de regels';"],
+      "new": ["export const message = 'See spec english-conversion-strings, part C for the rules';"],
+      "expect": ["string references:", "placeholder changed:", "symbol or prefix changed:"]
+    },
+    {
+      "id": "specNamespace",
+      "ac": 2,
+      "name": "a `spec <namespace>` reference with another namespace",
+      "file": "src/refs-spec-namespace.ts",
+      "old": ["export const message = 'Zie spec english-conversion-strings, deel B voor de regels';"],
+      "new": ["export const message = 'See spec english-conversion-comments, part B for the rules';"],
+      "expect": ["string references:", "placeholder changed:", "symbol or prefix changed:"]
+    },
+    {
+      "id": "jsonValues",
+      "ac": 3,
+      "name": "translated .json values",
+      "file": "config/messages.json",
+      "old": [
+        "{",
+        "  \"title\": \"Alle velden zijn verplicht\",",
+        "  \"items\": [\"Kies een andere naam, deze bestaat al\"]",
+        "}"
+      ],
+      "new": [
+        "{",
+        "  \"title\": \"All fields are required\",",
+        "  \"items\": [\"Choose another name, this one exists already\"]",
+        "}"
+      ],
+      "expect": "green"
+    },
+    {
+      "id": "jsonKey",
+      "ac": 3,
+      "name": "a changed .json key",
+      "file": "config/key.json",
+      "old": ["{", "  \"titel\": \"Alle velden zijn verplicht\"", "}"],
+      "new": ["{", "  \"title\": \"All fields are required\"", "}"],
+      "expect": ["tokens:"]
+    },
+    {
+      "id": "sqlLiteral",
+      "ac": 3,
+      "name": "a translated .sql literal",
+      "file": "db/tests/strings.sql",
+      "old": ["select plan(1);", "select ok(true, 'De gebruiker is niet gevonden');"],
+      "new": ["select plan(1);", "select ok(true, 'The user was not found');"],
+      "expect": "green"
+    },
+    {
+      "id": "sqlToken",
+      "ac": 3,
+      "name": "a changed SQL token",
+      "file": "db/tests/token.sql",
+      "old": ["select plan(1);", "select ok(true, 'De gebruiker is niet gevonden');"],
+      "new": ["select plan(1);", "select ok(false, 'The user was not found');"],
+      "expect": ["tokens:"]
+    },
+    {
+      "id": "shValues",
+      "ac": 3,
+      "name": "translated .sh quoted values and echo arguments",
+      "file": "scripts/strings.sh",
+      "old": [
+        "#!/usr/bin/env bash",
+        "MSG='Het bestand kon niet worden gelezen'",
+        "echo \"Opslaan is niet gelukt omdat de verbinding is verbroken\"",
+        "echo Klaar met het bouwen van de app",
+        "printf '%s\\n' \"$MSG\""
+      ],
+      "new": [
+        "#!/usr/bin/env bash",
+        "MSG='The file could not be read'",
+        "echo \"Saving failed because the connection was lost\"",
+        "echo Done building the app",
+        "printf '%s\\n' \"$MSG\""
+      ],
+      "expect": "green"
+    },
+    {
+      "id": "shCommand",
+      "ac": 3,
+      "name": "a changed .sh command",
+      "file": "scripts/command.sh",
+      "old": ["#!/usr/bin/env bash", "echo \"Alle velden zijn verplicht\""],
+      "new": ["#!/usr/bin/env bash", "printf \"All fields are required\""],
+      "expect": ["tokens:"]
+    },
+    {
+      "id": "shOption",
+      "ac": 3,
+      "name": "a changed .sh option",
+      "file": "scripts/option.sh",
+      "old": ["#!/usr/bin/env bash", "grep -q \"Nieuwe overtreding gevonden\" log.txt"],
+      "new": ["#!/usr/bin/env bash", "grep -c \"New violation found\" log.txt"],
+      "expect": ["tokens:"]
+    },
+    {
+      "id": "shKey",
+      "ac": 3,
+      "name": "a changed .sh key",
+      "file": "scripts/key.sh",
+      "old": ["#!/usr/bin/env bash", "MSG='Het bestand kon niet worden gelezen'"],
+      "new": ["#!/usr/bin/env bash", "MESSAGE='The file could not be read'"],
+      "expect": ["tokens:"]
+    },
+    {
+      "id": "ymlValue",
+      "ac": 3,
+      "name": "a translated quoted .yml value",
+      "file": ".github/strings.yml",
+      "old": ["name: \"Controleer de rechten van de gebruiker\"", "on: push"],
+      "new": ["name: \"Check the rights of the user\"", "on: push"],
+      "expect": "green"
+    },
+    {
+      "id": "ymlKey",
+      "ac": 3,
+      "name": "a changed .yml key",
+      "file": ".github/key.yml",
+      "old": ["name: \"Controleer de rechten van de gebruiker\"", "on: push"],
+      "new": ["title: \"Check the rights of the user\"", "on: push"],
+      "expect": ["tokens:"]
+    },
+    {
+      "id": "markdown",
+      "ac": 3,
+      "name": "a .md file",
+      "file": "docs/note.md",
+      "old": ["# Notitie", "", "Dit is de uitleg."],
+      "new": ["# Note", "", "This is the explanation."],
+      "expect": "unchecked"
+    },
+    {
+      "id": "text",
+      "ac": 3,
+      "name": "an unknown file type",
+      "file": "notes/a.txt",
+      "old": ["Dit is de uitleg."],
+      "new": ["This is the explanation."],
+      "expect": "unchecked"
+    },
+    {
+      "id": "template",
+      "ac": 3,
+      "name": "a .tmpl file",
+      "file": "scripts/kit/templates/spec.md.tmpl",
+      "old": ["# Doel", "", "Beschrijf het doel."],
+      "new": ["# Goal", "", "Describe the goal."],
+      "expect": "unchecked"
+    }
+  ],
+  "scriptPrefix": {
+    "file": "src/cli-prefix.ts",
+    "old": [
+      "export const done = (): void => console.info('check:invariance: elke commit houdt wat zijn trailer noemt');"
+    ],
+    "kept": [
+      "export const done = (): void => console.info('check:invariance: every commit keeps what its trailer names');"
+    ],
+    "changed": [
+      "export const done = (): void => console.info('check-invariance: every commit keeps what its trailer names');"
+    ]
+  },
+  "run": {
+    "file": "src/run.ts",
+    "base": [
+      "export function fail(): never {",
+      "  throw new Error('Het bestand kon niet worden gelezen (spec-x/AC-3)');",
+      "}"
+    ],
+    "dropped": ["export function fail(): never {", "  throw new Error('The file could not be read');", "}"],
+    "restored": [
+      "export function fail(): never {",
+      "  throw new Error('The file could not be read (spec-x/AC-3)');",
+      "}"
+    ],
+    "tokenChanged": [
+      "export function fail(): never {",
+      "  throw new TypeError('The file could not be read (spec-x/AC-3)');",
+      "}"
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "$comment": "english-conversion-strings AC-6 and AC-7 (part A, rules 6 and 7): a word of .kit/parser-dutch-words.json that isDutch misses on its own (a recall hit), and a Dutch heading of a template. The Dutch sentences come from ../language/dutch/strings.txt.",
+  "recallWord": "archief",
+  "heading": "Doel van de wijziging en de aanleiding"
+}
