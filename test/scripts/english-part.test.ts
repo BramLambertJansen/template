@@ -268,6 +268,24 @@ describe('english-conversion-strings/AC-7: (c) AC ids of the base', () => {
     const findings = await judge({ repo });
     expect(names(findings.lost, 'src/a.ts'), JSON.stringify(findings)).toBe(true);
   });
+
+  test('english-conversion-strings/AC-7: a bare AC id stored with an empty ns is found at the base and lost when a translation drops it', async () => {
+    const bare = `AC-${String(5)}`;
+    const base = { 'src/a.ts': sourceFile(nlString, bare) };
+    const fixture = { acIds: { 'src/a.ts': [{ ns: '', ac: 5 }] } };
+    const { namedAcIds } = unsafeCast<{ namedAcIds: (value: string) => Set<string> }>(
+      await import(HELPER),
+      'dynamic import',
+    );
+    expect([...namedAcIds(base['src/a.ts'])], 'the base names the bare id (precondition)').toEqual([bare]);
+    const kept = await judge({
+      repo: partRepo(base, { 'src/a.ts': sourceFile('The file could not be read', bare) }),
+      fixture,
+    });
+    expect(kept.lost, JSON.stringify(kept)).toEqual([]);
+    const dropped = await judge({ repo: partRepo(base), fixture });
+    expect(dropped.lost, JSON.stringify(dropped)).toEqual([`src/a.ts: ${bare} lost`]);
+  });
 });
 
 describe('english-conversion-strings/AC-7: (d) coverage of the area at the base', () => {

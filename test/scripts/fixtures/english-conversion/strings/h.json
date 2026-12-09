@@ -1,0 +1,139 @@
+{
+  "part": "h",
+  "area": "scripts/kit",
+  "base": "59913c1894074e9516a6bff064c7720c76b40905",
+  "files": [
+    "scripts/kit/ac-dekking.mjs",
+    "scripts/kit/ac-tekst.mjs",
+    "scripts/kit/ac-toets.mjs",
+    "scripts/kit/adr-numbers.mjs",
+    "scripts/kit/app-init.mjs",
+    "scripts/kit/basis.mjs",
+    "scripts/kit/betterleaks.toml",
+    "scripts/kit/bewaking.mjs",
+    "scripts/kit/bijhalen.mjs",
+    "scripts/kit/blame-ignore-revs.mjs",
+    "scripts/kit/catalogus.mjs",
+    "scripts/kit/check-core.mjs",
+    "scripts/kit/check-docs-drift.mjs",
+    "scripts/kit/check-docs.mjs",
+    "scripts/kit/check-koppelingsvorm.mjs",
+    "scripts/kit/check-language-cli.mjs",
+    "scripts/kit/check-language.mjs",
+    "scripts/kit/check-migrations.mjs",
+    "scripts/kit/check-new-resource.mjs",
+    "scripts/kit/check-policies.mjs",
+    "scripts/kit/check-roadmap.mjs",
+    "scripts/kit/check-schillen.mjs",
+    "scripts/kit/check-secdef.mjs",
+    "scripts/kit/check-storage-adapters.mjs",
+    "scripts/kit/check-toolchain.mjs",
+    "scripts/kit/codeowners.mjs",
+    "scripts/kit/commit-msg.mjs",
+    "scripts/kit/conflictmarkers.mjs"
+  ],
+  "acIds": {
+    "scripts/kit/ac-dekking.mjs": [
+      { "ns": "", "ac": 26 },
+      { "ns": "", "ac": 29 },
+      { "ns": "", "ac": 5 }
+    ],
+    "scripts/kit/ac-tekst.mjs": [
+      { "ns": "", "ac": 31 },
+      { "ns": "english-conversion-expand", "ac": 31 },
+      { "ns": "gebouwd-zonder-nummer", "ac": 30 }
+    ],
+    "scripts/kit/ac-toets.mjs": [
+      { "ns": "", "ac": 12 },
+      { "ns": "", "ac": 31 },
+      { "ns": "", "ac": 42 },
+      { "ns": "", "ac": 5 },
+      { "ns": "", "ac": 7 },
+      { "ns": "", "ac": 8 },
+      { "ns": "ac-toets", "ac": 1 },
+      { "ns": "ac-toets", "ac": 2 },
+      { "ns": "ac-toets", "ac": 4 },
+      { "ns": "ac-toets", "ac": 5 },
+      { "ns": "ac-toets", "ac": 7 },
+      { "ns": "english-conversion-expand", "ac": 10 },
+      { "ns": "gebouwd-zonder-nummer", "ac": 30 }
+    ],
+    "scripts/kit/app-init.mjs": [{ "ns": "", "ac": 9 }],
+    "scripts/kit/basis.mjs": [
+      { "ns": "", "ac": 10 },
+      { "ns": "gate-basis", "ac": 10 },
+      { "ns": "gate-basis", "ac": 7 }
+    ],
+    "scripts/kit/bewaking.mjs": [
+      { "ns": "", "ac": 2 },
+      { "ns": "", "ac": 3 },
+      { "ns": "english-conversion-expand", "ac": 44 }
+    ],
+    "scripts/kit/bijhalen.mjs": [
+      { "ns": "", "ac": 19 },
+      { "ns": "", "ac": 35 }
+    ],
+    "scripts/kit/blame-ignore-revs.mjs": [{ "ns": "", "ac": 38 }],
+    "scripts/kit/check-core.mjs": [{ "ns": "", "ac": 7 }],
+    "scripts/kit/check-docs-drift.mjs": [{ "ns": "", "ac": 10 }],
+    "scripts/kit/check-docs.mjs": [
+      { "ns": "", "ac": 1 },
+      { "ns": "", "ac": 10 },
+      { "ns": "", "ac": 11 },
+      { "ns": "", "ac": 18 },
+      { "ns": "", "ac": 19 },
+      { "ns": "", "ac": 2 },
+      { "ns": "", "ac": 21 },
+      { "ns": "", "ac": 22 },
+      { "ns": "", "ac": 23 },
+      { "ns": "", "ac": 26 },
+      { "ns": "", "ac": 29 },
+      { "ns": "", "ac": 3 },
+      { "ns": "", "ac": 4 },
+      { "ns": "", "ac": 6 },
+      { "ns": "", "ac": 9 },
+      { "ns": "english-conversion-expand", "ac": 10 },
+      { "ns": "english-conversion-expand", "ac": 13 },
+      { "ns": "english-conversion-expand", "ac": 28 },
+      { "ns": "english-conversion-expand", "ac": 33 },
+      { "ns": "english-conversion-expand", "ac": 34 },
+      { "ns": "gate-basis", "ac": 9 },
+      { "ns": "gebouwd-zonder-nummer", "ac": 18 },
+      { "ns": "gebouwd-zonder-nummer", "ac": 22 },
+      { "ns": "gebouwd-zonder-nummer", "ac": 30 },
+      { "ns": "krimp-op-normen", "ac": 1 },
+      { "ns": "krimp-op-normen", "ac": 5 },
+      { "ns": "leesbudget", "ac": 2 },
+      { "ns": "templateregime", "ac": 9 },
+      { "ns": "vereiste-checks", "ac": 4 },
+      { "ns": "vervallen-documenten-weg", "ac": 6 }
+    ],
+    "scripts/kit/check-migrations.mjs": [{ "ns": "", "ac": 8 }],
+    "scripts/kit/check-new-resource.mjs": [
+      { "ns": "", "ac": 19 },
+      { "ns": "", "ac": 35 },
+      { "ns": "english-conversion-expand", "ac": 8 }
+    ],
+    "scripts/kit/check-policies.mjs": [
+      { "ns": "", "ac": 10 },
+      { "ns": "", "ac": 12 }
+    ],
+    "scripts/kit/check-roadmap.mjs": [
+      { "ns": "gebouwd-zonder-nummer", "ac": 24 },
+      { "ns": "roadmap", "ac": 18 }
+    ],
+    "scripts/kit/check-schillen.mjs": [
+      { "ns": "", "ac": 13 },
+      { "ns": "", "ac": 43 }
+    ],
+    "scripts/kit/check-storage-adapters.mjs": [{ "ns": "files", "ac": 30 }],
+    "scripts/kit/check-toolchain.mjs": [
+      { "ns": "", "ac": 22 },
+      { "ns": "", "ac": 8 },
+      { "ns": "", "ac": 9 }
+    ],
+    "scripts/kit/codeowners.mjs": [{ "ns": "", "ac": 3 }]
+  },
+  "kept": [],
+  "deferred": []
+}

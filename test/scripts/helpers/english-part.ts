@@ -98,7 +98,8 @@ const acRef = (value: unknown): AcRef | null =>
   isRecord(value) && typeof value.ns === 'string' && typeof value.ac === 'number'
     ? { ns: value.ns, ac: value.ac }
     : null;
-const joinAc = (id: AcRef): string => `${id.ns}/AC-${String(id.ac)}`;
+/** The whole id; a bare `AC-n` (no namespace) is stored with `ns: ''`. */
+const joinAc = (id: AcRef): string => (id.ns === '' ? `AC-${String(id.ac)}` : `${id.ns}/AC-${String(id.ac)}`);
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
 
 /** The fixture fields as the checks read them; a missing or malformed field reads as empty. */
