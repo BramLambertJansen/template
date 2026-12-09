@@ -3,7 +3,7 @@
 // commit of another kind or a merge commit ends the run, and the trailer check per commit stays (AC-4). Each test builds
 // a temporary repo and runs `node scripts/kit/invariance.mjs <base>..HEAD --require-trailer`. Dutch samples live in
 // test/scripts/fixtures/english-conversion/strings-tools/strings.json (D14).
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
@@ -18,8 +18,12 @@ interface RunFixture {
   tokenChanged: string[];
 }
 const FIXTURE = path.join(import.meta.dirname, 'fixtures/english-conversion/strings-tools/strings.json');
-const f = unsafeCast<{ run: RunFixture }>(JSON.parse(readFileSync(FIXTURE, 'utf8')), 'fixture file shape is fixed');
-const r = f.run;
+// Read only when present, so that on a base without the fixture the suite still loads and fails on its assertions
+// (leerpunt-bewijs runs this file on the base; spec leerlus-bewijs).
+const EMPTY: RunFixture = { file: 'src/run.ts', base: [], dropped: [], restored: [], tokenChanged: [] };
+const r: RunFixture = existsSync(FIXTURE)
+  ? unsafeCast<{ run: RunFixture }>(JSON.parse(readFileSync(FIXTURE, 'utf8')), 'fixture file shape is fixed').run
+  : EMPTY;
 const STRINGS = 'Invariance: strings: translate strings';
 
 afterEach(cleanUp);
@@ -45,6 +49,10 @@ function branch(steps: readonly Step[]): Outcome {
 const strings = (version: string[]): Step => ({ version, trailer: STRINGS });
 
 describe('english-conversion-strings/AC-4: consecutive commits of one kind are judged as one change', () => {
+  test('english-conversion-strings/AC-4: the run samples exist (precondition)', () => {
+    expect(existsSync(FIXTURE), FIXTURE).toBe(true);
+  });
+
   test('english-conversion-strings/AC-4: a `strings` commit that drops a reference followed by a `strings` commit that restores it exits 0', () => {
     const run = branch([strings(r.dropped), strings(r.restored)]);
     expect(run.status, run.output).toBe(0);

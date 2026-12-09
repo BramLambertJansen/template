@@ -62,10 +62,12 @@ const nlString = nl[1] ?? '';
 const nlTestName = nl[4] ?? '';
 const nlComment = nl[9] ?? '';
 const nlOther = nl[12] ?? '';
-const { recallWord } = unsafeCast<{ recallWord: string }>(
-  readJson(path.join(FIXTURES, 'strings-tools/samples.json')),
-  'fixture shape',
-);
+// Read only when present, so that on a base without the fixture the suite still loads and fails on its assertions
+// (leerpunt-bewijs runs this file on the base; spec leerlus-bewijs).
+const SAMPLES = path.join(FIXTURES, 'strings-tools/samples.json');
+const { recallWord } = existsSync(SAMPLES)
+  ? unsafeCast<{ recallWord: string }>(readJson(SAMPLES), 'fixture shape')
+  : { recallWord: '' };
 
 afterEach(cleanup);
 

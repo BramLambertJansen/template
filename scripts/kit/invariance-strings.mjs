@@ -126,8 +126,8 @@ function lineDifference(before, after) {
 function fileStrings(type, [oldText, newText], options) {
   const prepare = (/** @type {string} */ text) => (type === 'sql' ? sqlWithoutBodyComments(text) : text);
   const [oldSource, newSource] = [prepare(oldText), prepare(newText)];
-  const before = masked(oldSource, literalSpans(type, oldSource, 'strings') ?? []);
-  const after = masked(newSource, literalSpans(type, newSource, 'strings') ?? []);
+  const before = masked(oldSource, literalSpans(type, oldSource, { mode: 'strings', file: options.file }) ?? []);
+  const after = masked(newSource, literalSpans(type, newSource, { mode: 'strings', file: options.file }) ?? []);
   const tokens =
     type === 'json'
       ? lineDifference(before.text, after.text)

@@ -419,10 +419,22 @@
     {
       "id": "ymlValue",
       "ac": 3,
-      "name": "a translated quoted .yml value",
+      "name": "a translated quoted .yml step name",
       "file": ".github/strings.yml",
-      "old": ["name: \"Controleer de rechten van de gebruiker\"", "on: push"],
-      "new": ["name: \"Check the rights of the user\"", "on: push"],
+      "old": [
+        "jobs:",
+        "  check:",
+        "    steps:",
+        "      - name: \"Controleer de rechten van de gebruiker\"",
+        "        run: pnpm test"
+      ],
+      "new": [
+        "jobs:",
+        "  check:",
+        "    steps:",
+        "      - name: \"Check the rights of the user\"",
+        "        run: pnpm test"
+      ],
       "expect": "green"
     },
     {
@@ -430,8 +442,20 @@
       "ac": 3,
       "name": "a changed .yml key",
       "file": ".github/key.yml",
-      "old": ["name: \"Controleer de rechten van de gebruiker\"", "on: push"],
-      "new": ["title: \"Check the rights of the user\"", "on: push"],
+      "old": [
+        "jobs:",
+        "  check:",
+        "    steps:",
+        "      - name: \"Controleer de rechten van de gebruiker\"",
+        "        run: pnpm test"
+      ],
+      "new": [
+        "jobs:",
+        "  check:",
+        "    steps:",
+        "      - title: \"Check the rights of the user\"",
+        "        run: pnpm test"
+      ],
       "expect": ["tokens:"]
     },
     {
@@ -455,10 +479,22 @@
     {
       "id": "ymlPlainName",
       "ac": 3,
-      "name": "a translated plain .yml value under a text key",
+      "name": "a translated plain .yml step name",
       "file": ".github/plain-name.yml",
-      "old": ["name: Controleer de rechten van de gebruiker", "on: push"],
-      "new": ["name: Check the rights of the user", "on: push"],
+      "old": [
+        "jobs:",
+        "  check:",
+        "    steps:",
+        "      - name: Controleer de rechten van de gebruiker",
+        "        run: pnpm test"
+      ],
+      "new": [
+        "jobs:",
+        "  check:",
+        "    steps:",
+        "      - name: Check the rights of the user",
+        "        run: pnpm test"
+      ],
       "expect": "green"
     },
     {
@@ -474,7 +510,7 @@
       "id": "ymlOptions",
       "ac": 3,
       "name": "translated .yml list items under options",
-      "file": ".github/options.yml",
+      "file": ".github/ISSUE_TEMPLATE/options.yml",
       "old": [
         "body:",
         "  - type: dropdown",
@@ -545,6 +581,81 @@
       "file": "config/key.toml",
       "old": ["\"titel\" = \"Alle velden zijn verplicht\""],
       "new": ["\"title\" = \"All fields are required\""],
+      "expect": ["tokens:"]
+    },
+    {
+      "id": "ymlFormName",
+      "ac": 3,
+      "name": "a translated top-level name and description of an issue form",
+      "file": ".github/ISSUE_TEMPLATE/form.yml",
+      "old": ["name: Leerpunt", "description: Een les uit het bouwen van een app", "title: \"Leerpunt: \""],
+      "new": ["name: Lesson", "description: A lesson from building an app", "title: \"Lesson: \""],
+      "expect": "green"
+    },
+    {
+      "id": "ymlJobName",
+      "ac": 3,
+      "name": "a changed .yml job name (a check name)",
+      "file": ".github/job-name.yml",
+      "old": ["jobs:", "  secrets:", "    name: geheimen", "    runs-on: ubuntu-latest"],
+      "new": ["jobs:", "  secrets:", "    name: secrets", "    runs-on: ubuntu-latest"],
+      "expect": ["tokens:"]
+    },
+    {
+      "id": "ymlQuotedJobName",
+      "ac": 3,
+      "name": "a changed quoted .yml job name",
+      "file": ".github/job-quoted.yml",
+      "old": ["jobs:", "  secrets:", "    name: \"geheimen controleren\""],
+      "new": ["jobs:", "  secrets:", "    name: \"check secrets\""],
+      "expect": ["tokens:"]
+    },
+    {
+      "id": "ymlWithName",
+      "ac": 3,
+      "name": "a changed artifact name under with",
+      "file": ".github/with-name.yml",
+      "old": [
+        "jobs:",
+        "  a:",
+        "    steps:",
+        "      - uses: actions/upload-artifact@v4",
+        "        with:",
+        "          name: uitvoer-runner"
+      ],
+      "new": [
+        "jobs:",
+        "  a:",
+        "    steps:",
+        "      - uses: actions/upload-artifact@v4",
+        "        with:",
+        "          name: runner-output"
+      ],
+      "expect": ["tokens:"]
+    },
+    {
+      "id": "ymlWorkflowOptions",
+      "ac": 3,
+      "name": "changed workflow input options outside an issue form",
+      "file": ".github/inputs.yml",
+      "old": [
+        "on:",
+        "  workflow_dispatch:",
+        "    inputs:",
+        "      mode:",
+        "        type: choice",
+        "        options:",
+        "          - snel"
+      ],
+      "new": [
+        "on:",
+        "  workflow_dispatch:",
+        "    inputs:",
+        "      mode:",
+        "        type: choice",
+        "        options:",
+        "          - fast"
+      ],
       "expect": ["tokens:"]
     },
     {
