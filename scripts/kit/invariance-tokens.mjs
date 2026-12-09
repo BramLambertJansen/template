@@ -14,7 +14,7 @@ import { dutchRid } from './rename-map.mjs';
 
 /** @typedef {{ kind: string, old: string, new: string, scope?: string, state: string }} Entry */
 /** @typedef {{ shape: string, body: string, flags: string }} Literal */
-/** @typedef {{ text: string, line: number, identifier: boolean, property: boolean, shorthand: boolean, literal?: Literal | null, jsx?: boolean }} Token */
+/** @typedef {{ text: string, line: number, identifier: boolean, property: boolean, shorthand: boolean, literal?: Literal | null, kind?: ts.SyntaxKind }} Token */
 /** @typedef {import('./invariance-files.mjs').Directive} Directive */
 
 /** Directive comments: their removal or change is never a translation. */
@@ -197,6 +197,9 @@ function literalOf(node, raw) {
 export function stringsTokenCompare(oldText, newText, { file, prefixes = [] }) {
   const before = lex(oldText, { file });
   const after = lex(newText, { file });
+  // Prettier reflows a call, array or object around a literal whose length changed (lesson of part I).
+  before.tokens = withoutTrailingCommas(before.tokens);
+  after.tokens = withoutTrailingCommas(after.tokens);
   // Comment text is no literal: its references stay, as under `comments` (Check rule 4 of english-conversion-comments).
   const directives = [
     ...directiveChanges(before.directives, after.directives),
@@ -225,12 +228,37 @@ export function stringsTokenCompare(oldText, newText, { file, prefixes = [] }) {
  */
 function literalDifference(token, next) {
   const tokens = `tokens: line ${String(next.line)}: ${JSON.stringify(token.text)} -> ${JSON.stringify(next.text)}`;
-  if (token.jsx === true && next.jsx === true) return 'JSX text is UI text (spec ui-language)';
+  if (token.kind === ts.SyntaxKind.JsxText && next.kind === ts.SyntaxKind.JsxText)
+    return 'JSX text is UI text (spec ui-language)';
   const [old, now] = [token.literal, next.literal];
-  if (old == null || now == null || old.shape !== now.shape) return tokens;
+  if (old == null || now == null || quoteShape(old.shape) !== quoteShape(now.shape)) return tokens;
   if (old.flags !== now.flags)
     return `regex flags changed: ${JSON.stringify(old.flags)} -> ${JSON.stringify(now.flags)}`;
   return null;
+}
+
+/** The delimiter of a plain string literal (`'` or `"`) is free under `strings`; a template or regex keeps its own. @param {string} shape */
+const quoteShape = (shape) => (shape === '"' ? "'" : shape);
+
+const CLOSERS = new Set([
+  ts.SyntaxKind.CloseParenToken,
+  ts.SyntaxKind.CloseBracketToken,
+  ts.SyntaxKind.CloseBraceToken,
+]);
+
+/**
+ * The tokens without a trailing comma: a comma directly before `)`, `]` or `}`. A comma after another comma or after
+ * `[` ends an array hole (`[a,,]`, `[,]`: the hole is an OmittedExpression without a token) and stays.
+ * @param {readonly Token[]} tokens
+ */
+function withoutTrailingCommas(tokens) {
+  return tokens.filter((token, index) => {
+    if (token.kind !== ts.SyntaxKind.CommaToken) return true;
+    const next = tokens[index + 1]?.kind;
+    const previous = tokens[index - 1]?.kind;
+    if (next === undefined || !CLOSERS.has(next)) return true;
+    return previous === ts.SyntaxKind.CommaToken || previous === ts.SyntaxKind.OpenBracketToken;
+  });
 }
 
 /** The first argument of a describe/it/test call when it is a string or template. @param {ts.Node} node */
@@ -318,7 +346,7 @@ function lex(text, { file, testNames = false }) {
       property: identifier && isProperty(node),
       shorthand: identifier && isShorthand(node),
       literal: literalOf(node, value),
-      jsx: ts.isJsxText(node),
+      kind: node.kind,
     });
   };
   visit(source);
