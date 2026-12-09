@@ -1,12 +1,14 @@
 // Reads GitHub read-only, through gh. The outcome comes from GitHub, not from a PR body or a local evidence file.
 import { execFileSync } from 'node:child_process';
+import path from 'node:path';
 
-// `pnpm run` puts `node_modules/.bin` first in PATH: a `gh` planted there may not supply the GitHub responses.
+// Only absolute PATH entries without `node_modules/.bin` are kept, so a planted `gh` cannot supply the GitHub responses:
+// `pnpm run` puts `node_modules/.bin` first in PATH, and an empty or relative entry means the working directory.
 export const ZONDER_BIN = {
   ...process.env,
   PATH: (process.env['PATH'] ?? '')
     .split(':')
-    .filter((deel) => !/(?:^|\/)node_modules\/\.bin\/?$/.test(deel))
+    .filter((deel) => path.isAbsolute(deel) && !/(?:^|\/)node_modules\/\.bin\/?$/.test(deel))
     .join(':'),
 };
 

@@ -122,6 +122,39 @@ describe('ZONDER_BIN lives in github-evidence.mjs', () => {
     expect(entries.filter((entry) => /(?:^|\/)node_modules\/\.bin\/?$/.test(entry))).toStrictEqual([]);
     expect(entries.some((entry) => entry.endsWith(`${path.sep}real-bin`))).toBe(true);
   });
+
+  test('ZONDER_BIN.PATH keeps only absolute entries: no empty, ".", "./bin" or "bin" entry', () => {
+    const result = runWithPath(
+      ['', '.', './bin', 'bin', plantedPath(), ''].join(path.delimiter),
+      'process.stdout.write(JSON.stringify(evidence.ZONDER_BIN?.PATH ?? null));',
+    );
+    expect(result.status, result.err).toBe(0);
+    const zonderPath: unknown = JSON.parse(result.out);
+    expect(zonderPath, 'ZONDER_BIN.PATH is a string').toBeTypeOf('string');
+    const entries = String(zonderPath).split(path.delimiter);
+    expect(entries.filter((entry) => !path.isAbsolute(entry))).toStrictEqual([]);
+    expect(entries.filter((entry) => /(?:^|\/)node_modules\/\.bin\/?$/.test(entry))).toStrictEqual([]);
+    expect(entries.some((entry) => entry.endsWith(`${path.sep}real-bin`))).toBe(true);
+  });
+
+  test.each([
+    ['an empty entry', '', '.'],
+    ['a "." entry', '.', '.'],
+    ['a "./bin" entry', './bin', 'bin'],
+    ['a "bin" entry', 'bin', 'bin'],
+  ])('a gh in the working directory does not answer with %s on PATH', (_name, entry, subdir) => {
+    const cwd = mkdtempSync(path.join(tmpdir(), 'github-evidence-cwd-'));
+    ROOTS.push(cwd);
+    writeGh(path.join(cwd, subdir), 'planted-in-cwd');
+    const realBin = path.join(cwd, 'real-bin');
+    writeGh(realBin, 'real');
+    const result = runWithPath(
+      [entry, realBin].join(path.delimiter),
+      `process.chdir(${JSON.stringify(cwd)});\nprocess.stdout.write(evidence.pullRequest('${REPOSITORY}', 7).branch);`,
+    );
+    expect(result.status, result.err).toBe(0);
+    expect(result.out).toBe('real');
+  });
 });
 
 describe('github() and jobLog() skip a gh planted in node_modules/.bin', () => {
