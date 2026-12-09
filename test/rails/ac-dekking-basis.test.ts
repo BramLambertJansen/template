@@ -439,30 +439,38 @@ describe('AC-29: een merge-base met een onleesbare boom is rood, geen stil groen
 
   // CHANGED (gate-basis/AC-3): with a clean worktree on origin/main the base is now HEAD^1 (here: no parent, nothing to
   // compare); a tracked change keeps HEAD, with the unreadable tree, as the base. AC text holds.
-  async function onleesbaar(rev: string) {
-    const r = await repo({ basis: BASIS, head: { 'docs/notitie.md': '# Notitie\n' } });
+  // CHANGED (gate-basis/AC-10): with merge-base = HEAD a git error in `git diff HEAD` is now `geen-basis`, so the fixture
+  // puts the unreadable object only in the merge-base: the head is its own commit and touches `test/`, so HEAD's `test`
+  // tree is a different object. The object is resolved from origin/main, not from HEAD.
+  async function onleesbaar(pad: string) {
+    const r = await repo({
+      basis: BASIS,
+      head: { 'docs/notitie.md': '# Notitie\n', 'test/notitie.md': '# Notitie\n' },
+    });
+    git(r.dir, 'commit', '-qm', 'head');
     // Control: before the object is removed the state is green.
     await groen(r, isBasisSleutel);
     const sha = gitUit(r.dir, 'rev-parse', 'refs/remotes/origin/main');
     expect(gitUit(r.dir, 'merge-base', 'HEAD', 'refs/remotes/origin/main')).toBe(sha);
-    verwijderObject(r.dir, rev);
+    expect(gitUit(r.dir, 'rev-parse', 'HEAD^{commit}')).not.toBe(sha);
+    verwijderObject(r.dir, `${sha}:${pad}`);
     return { r, sha };
   }
 
   test('gebouwd-zonder-nummer/AC-29: een ontbrekend blob (git cat-file faalt): precies één docs:ac:basis-onleesbaar met de tekst uit de spec', async () => {
-    const { r, sha } = await onleesbaar(`HEAD:${TEST}`);
+    const { r, sha } = await onleesbaar(TEST);
     await rood(r, ONLEESBAAR_SLEUTEL, onleesbaarMelding(sha));
     expect((await krimpSleutels(r)).filter(isBasisSleutel)).toStrictEqual([ONLEESBAAR_SLEUTEL]);
   });
 
   test('gebouwd-zonder-nummer/AC-29: een ontbrekend tree-object (git ls-tree faalt): precies één docs:ac:basis-onleesbaar met de tekst uit de spec', async () => {
-    const { r, sha } = await onleesbaar('HEAD:test');
+    const { r, sha } = await onleesbaar('test');
     await rood(r, ONLEESBAAR_SLEUTEL, onleesbaarMelding(sha));
     expect((await krimpSleutels(r)).filter(isBasisSleutel)).toStrictEqual([ONLEESBAAR_SLEUTEL]);
   });
 
   test('gebouwd-zonder-nummer/AC-29: een ontbrekend blob geeft geen AC-verlies, status-gebouwd of merkteken uit een lege basis', async () => {
-    const { r } = await onleesbaar(`HEAD:${SPEC}`);
+    const { r } = await onleesbaar(SPEC);
     const sleutels = await krimpSleutels(r);
     expect(sleutels.filter((s) => isAcSleutel(s) && s !== ONLEESBAAR_SLEUTEL)).toStrictEqual([]);
     expect(sleutels.filter(isStatusSleutel)).toStrictEqual([]);
@@ -494,7 +502,7 @@ describe('AC-29: een merge-base met een onleesbare boom is rood, geen stil groen
     const leesbaar = await repo({ basis: BASIS });
     const sha = gitUit(leesbaar.dir, 'rev-parse', 'refs/remotes/origin/main');
     expect(boomOpBasis(leesbaar.dir, sha)).toMatchObject({ onleesbaar: false });
-    const { r, sha: kapot } = await onleesbaar(`HEAD:${TEST}`);
+    const { r, sha: kapot } = await onleesbaar(TEST);
     expect(boomOpBasis(r.dir, kapot)).toMatchObject({ onleesbaar: true });
   });
 });
