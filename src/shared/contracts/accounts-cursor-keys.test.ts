@@ -13,14 +13,14 @@ const DECLARED: Record<(typeof ACCOUNT_SORTS)[number], readonly number[]> = {
   'name-desc': [2 * MAX_NAME_LENGTH, MAX_ID_LENGTH],
 };
 
-describe('accountsSearch: slechtste cursor per sortering (lijstpagina/AC-13)', () => {
-  test('de declaratie in het contract is die uit de spec, met een budget van hooguit 3286 tekens', () => {
+describe('accountsSearch: worst cursor per sort order (lijstpagina/AC-13)', () => {
+  test('the declaration in the contract is the one from the spec, with a budget of at most 3286 characters', () => {
     expect(accountsSearch.cursorKeys).toEqual(DECLARED);
     const budgets = ACCOUNT_SORTS.map((sort) => maxCursorLength([sort.length, ...accountsSearch.cursorKeys[sort]]));
     expect(Math.max(...budgets)).toBe(3286);
   });
 
-  test.each(ACCOUNT_SORTS)('%s: de cursor met maximale delen wordt door de api weer geaccepteerd', (sort) => {
+  test.each(ACCOUNT_SORTS)('%s: the cursor with maximal parts is accepted again by the api', (sort) => {
     const parts = DECLARED[sort].map((length) => '\u0001'.repeat(length));
 
     const cursor = accountsSearch.encodeCursor(sort, parts);
@@ -28,7 +28,7 @@ describe('accountsSearch: slechtste cursor per sortering (lijstpagina/AC-13)', (
     expect(accountsSearch.api.safeParse({ sort, cursor }).success).toBe(true);
   });
 
-  test.each(ACCOUNT_SORTS)('%s: één deel te weinig geeft een AssertionError (lijstpagina/AC-15)', (sort) => {
+  test.each(ACCOUNT_SORTS)('%s: one part too few gives an AssertionError (lijstpagina/AC-15)', (sort) => {
     const parts = DECLARED[sort].slice(1).map((length) => 'a'.repeat(length));
 
     expect(() => accountsSearch.encodeCursor(sort, parts)).toThrow(expect.objectContaining({ name: 'AssertionError' }));

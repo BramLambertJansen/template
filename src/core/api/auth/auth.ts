@@ -31,7 +31,7 @@ export function createAuth(config: CreateAuthConfig) {
   });
   // As in src/core/api/db/pool.ts: a dropped idle connection may not stop the process.
   pool.on('error', (error) => {
-    logUnexpectedError({ label: 'auth-database: idle verbinding verbroken' }, error, console.warn.bind(console));
+    logUnexpectedError({ label: 'auth-database: idle connection lost' }, error, console.warn.bind(console));
   });
   // closePool: only when the process stops (composeServer, src/core/api/server/compose.ts), after the last request.
   // mailing: the mails of an email change, also for the service that notifies the old address after step 2 (null

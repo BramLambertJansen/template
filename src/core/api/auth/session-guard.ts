@@ -21,7 +21,7 @@ export async function dropRejectedSession(ctx: HookContext, now: number): Promis
     else await adapter.deleteSession(found.session.token);
   } catch {
     // An error during cleanup may not turn the refusal established earlier into a usable session.
-    ctx.context.logger.warn('Opruimen van een geweigerde sessie is mislukt');
+    ctx.context.logger.warn('Cleaning up a refused session failed');
   }
   return true;
 }

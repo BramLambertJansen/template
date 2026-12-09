@@ -9,32 +9,32 @@ const PAYLOAD = 'eyJlbWFpbCI6ImFAYi50ZXN0In0';
 const SIGNATURE = 'A'.repeat(42) + 'A';
 
 describe('totpKey', () => {
-  test('prefix totp: en een hash, zonder de code of de gebruiker leesbaar', () => {
-    const key = totpKey('gebruiker-1', '123456');
+  test('prefix totp: and a hash, without the code or the user readable', () => {
+    const key = totpKey('user-1', '123456');
 
     expect(key).toMatch(/^totp:[0-9a-f]{64}$/);
     expect(key).not.toContain('123456');
-    expect(key).not.toContain('gebruiker-1');
+    expect(key).not.toContain('user-1');
   });
 
-  test('dezelfde code van een andere gebruiker geeft een andere sleutel', () => {
+  test('the same code of another user gives another key', () => {
     expect(totpKey('a', '123456')).not.toBe(totpKey('b', '123456'));
   });
 
   test.each([[''], ['12345'], ['1234567'], ['12345a'], [123456], [null], [undefined], [' 123456']])(
-    'geen code van zes cijfers (%j): geen sleutel',
+    'no code of six digits (%j): no key',
     (code) => {
       expect(totpKey('a', code)).toBeNull();
     },
   );
 });
 
-describe('signedPart en emailLinkKey', () => {
-  test('een token met de vorm van HS256 geeft header.payload', () => {
+describe('signedPart and emailLinkKey', () => {
+  test('a token of the HS256 form gives header.payload', () => {
     expect(signedPart(`${HEADER}.${PAYLOAD}.${SIGNATURE}`)).toBe(`${HEADER}.${PAYLOAD}`);
   });
 
-  test('een andere spelling van de handtekening (laatste teken, ongebruikte bits) geeft dezelfde sleutel', () => {
+  test('another spelling of the signature (last character, unused bits) gives the same key', () => {
     const een = signedPart(`${HEADER}.${PAYLOAD}.${'A'.repeat(42)}A`);
     const ander = signedPart(`${HEADER}.${PAYLOAD}.${'A'.repeat(42)}D`);
 
@@ -43,21 +43,21 @@ describe('signedPart en emailLinkKey', () => {
   });
 
   test.each([
-    ['afgekapt', `${HEADER}.${PAYLOAD}.${'A'.repeat(20)}`],
-    ['te lang', `${HEADER}.${PAYLOAD}.${'A'.repeat(44)}`],
-    ['twee delen', `${HEADER}.${PAYLOAD}`],
-    ['vier delen', `${HEADER}.${PAYLOAD}.${SIGNATURE}.x`],
-    ['ongeldig teken', `${HEADER}.${PAYLOAD}.${'A'.repeat(42)}=`],
-    ['leeg', ''],
-  ])('geen HS256-vorm (%s): null', (_naam, token) => {
+    ['truncated', `${HEADER}.${PAYLOAD}.${'A'.repeat(20)}`],
+    ['too long', `${HEADER}.${PAYLOAD}.${'A'.repeat(44)}`],
+    ['two parts', `${HEADER}.${PAYLOAD}`],
+    ['four parts', `${HEADER}.${PAYLOAD}.${SIGNATURE}.x`],
+    ['invalid character', `${HEADER}.${PAYLOAD}.${'A'.repeat(42)}=`],
+    ['empty', ''],
+  ])('no HS256 form (%s): null', (_naam, token) => {
     expect(signedPart(token)).toBeNull();
   });
 
-  test('prefix email-link:, de actor in de sleutel, nooit het token', () => {
+  test('prefix email-link:, the actor in the key, never the token', () => {
     const key = emailLinkKey('u', `${HEADER}.${PAYLOAD}`);
 
     expect(key).toMatch(/^email-link:[0-9a-f]{64}$/);
     expect(key).not.toContain(PAYLOAD);
-    expect(emailLinkKey('ander', `${HEADER}.${PAYLOAD}`)).not.toBe(key);
+    expect(emailLinkKey('other', `${HEADER}.${PAYLOAD}`)).not.toBe(key);
   });
 });

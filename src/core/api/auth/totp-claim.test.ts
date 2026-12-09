@@ -19,8 +19,8 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-describe('interne aanroepers van verifyTOTP', () => {
-  test('alleen de dev-login roept auth.api.verifyTOTP aan', () => {
+describe('internal callers of verifyTOTP', () => {
+  test('only the dev login calls auth.api.verifyTOTP', () => {
     const callers = [...sourceFiles(ROOT), ...sourceFiles(SCRIPTS)]
       .filter((file) => CALL.test(readFileSync(file, 'utf8')))
       .map((file) => path.relative(ROOT, file).split(path.sep).join('/'));

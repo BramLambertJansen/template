@@ -10,18 +10,18 @@ import { createWithUser } from './with-user.ts';
 const actor = { userId: UserId.parse('u1'), sessionStrength: 'mfa' } as const;
 
 describe('withUser: requestId (audit/AC-4)', () => {
-  test('een lege requestId gooit en pakt geen verbinding', async () => {
+  test('an empty requestId throws and takes no connection', async () => {
     const connect = vi.fn();
-    const pool = unsafeCast<Pool>({ connect }, 'test: alleen connect wordt aangeraakt, en dat mag niet gebeuren');
+    const pool = unsafeCast<Pool>({ connect }, 'test: only connect is touched, and that must not happen');
     const withUser = createWithUser(pool);
 
-    await expect(withUser(actor, () => Promise.resolve(null), { requestId: '' })).rejects.toThrow('lege requestId');
+    await expect(withUser(actor, () => Promise.resolve(null), { requestId: '' })).rejects.toThrow('empty requestId');
     expect(connect).not.toHaveBeenCalled();
   });
 
-  test('een lege requestId gooit ook met readOnly en rateLimit', async () => {
+  test('an empty requestId throws with readOnly and rateLimit too', async () => {
     const connect = vi.fn();
-    const pool = unsafeCast<Pool>({ connect }, 'test: alleen connect wordt aangeraakt, en dat mag niet gebeuren');
+    const pool = unsafeCast<Pool>({ connect }, 'test: only connect is touched, and that must not happen');
     const withUser = createWithUser(pool);
 
     await expect(
@@ -30,11 +30,11 @@ describe('withUser: requestId (audit/AC-4)', () => {
         readOnly: true,
         rateLimit: { bucket: 'lezen', windowSeconds: 60, max: 1 },
       }),
-    ).rejects.toThrow('lege requestId');
+    ).rejects.toThrow('empty requestId');
     expect(connect).not.toHaveBeenCalled();
   });
 
-  test('het type eist een requestId van het type string (zonder requestId compileert de aanroep niet)', () => {
+  test('the type demands a requestId of type string (without requestId the call does not compile)', () => {
     expectTypeOf<WithUserOptions['requestId']>().toEqualTypeOf<string>();
     expectTypeOf<{ readonly readOnly: true }>().not.toExtend<WithUserOptions>();
     expectTypeOf<{ readonly requestId: string }>().toExtend<WithUserOptions>();

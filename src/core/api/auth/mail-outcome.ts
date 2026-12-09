@@ -8,7 +8,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 
 export class MailSendError extends Error {
   constructor() {
-    super('Mail kon niet worden verstuurd');
+    super('Mail could not be sent');
     this.name = 'MailSendError';
   }
 }
