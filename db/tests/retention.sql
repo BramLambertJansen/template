@@ -174,16 +174,16 @@ select lives_ok($$alter table app.retention no force row level security$$, 'setu
 select results_eq(
   $$select r.rowtype, left(pg_temp.try_as('app_migrator', r.stmt), 5)
     from (values
-      ('keep negatief', $s$insert into app.retention values ('app.retention_probe', 't', interval '-1 second', 'app', 'reden')$s$),
-      ('time_column null met keep', $s$insert into app.retention values ('app.retention_probe', null, interval '1 year', 'app', 'reden')$s$),
-      ('purger onbekend', $s$insert into app.retention values ('app.retention_probe', 't', interval '1 year', 'anders', 'reden')$s$),
-      ('reden leeg', $s$insert into app.retention values ('app.retention_probe', 't', interval '1 year', 'app', '   ')$s$)
+      ('keep negative', $s$insert into app.retention values ('app.retention_probe', 't', interval '-1 second', 'app', 'reason')$s$),
+      ('time_column null with keep', $s$insert into app.retention values ('app.retention_probe', null, interval '1 year', 'app', 'reason')$s$),
+      ('purger unknown', $s$insert into app.retention values ('app.retention_probe', 't', interval '1 year', 'other', 'reason')$s$),
+      ('reason empty', $s$insert into app.retention values ('app.retention_probe', 't', interval '1 year', 'app', '   ')$s$)
     ) r (rowtype, stmt) order by r.rowtype collate "C"$$,
-  $$values ('keep negatief', '23514'), ('purger onbekend', '23514'), ('reden leeg', '23514'), ('time_column null met keep', '23514')$$,
+  $$values ('keep negative', '23514'), ('purger unknown', '23514'), ('reason empty', '23514'), ('time_column null with keep', '23514')$$,
   'app.retention: the CHECKs on keep, time_column, purger and reason refuse with 23514 (AC-1)'
 );
 select is(
-  pg_temp.try_as('app_migrator', $s$insert into app.retention values ('app.retention_probe', 't', interval '0', 'app', 'reden')$s$),
+  pg_temp.try_as('app_migrator', $s$insert into app.retention values ('app.retention_probe', 't', interval '0', 'app', 'reason')$s$),
   '00000',
   'app.retention: keep of exactly 0 is allowed (bound of the CHECK, AC-1)'
 );

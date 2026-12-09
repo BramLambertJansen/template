@@ -136,7 +136,7 @@ select is(
 -- Second table: app.rate_limits (period 60 seconds).
 select lives_ok(
   $$insert into app.rate_limits (key, window_start, hits) values
-      ('pe:oud', pg_catalog.now() - interval '61 seconds', 1), ('pe:vers', pg_catalog.now() - interval '30 seconds', 1)$$,
+      ('pe:old', pg_catalog.now() - interval '61 seconds', 1), ('pe:fresh', pg_catalog.now() - interval '30 seconds', 1)$$,
   'setup: a rate-limit row 61 and one 30 seconds old'
 );
 select is(
@@ -146,7 +146,7 @@ select is(
 );
 select is(
   (select string_agg(key, ',' order by key) from app.rate_limits where key like 'pe:%'),
-  'pe:vers',
+  'pe:fresh',
   'app.purge_expired: the row of 30 seconds stays (jobs/AC-31)'
 );
 

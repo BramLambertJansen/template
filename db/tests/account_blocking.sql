@@ -81,8 +81,8 @@ select results_eq(
 -- Errors in the order of decision 3, as admin with MFA.
 set local role app_authenticated;
 do $$ begin perform set_config('app.user_id', 'b-admin', true); perform set_config('app.session_strength', 'mfa', true); end $$;
-select throws_ok($$select app.set_account_blocked('bestaat-niet', true)$$, 'P0001', 'NOT_FOUND', 'app.set_account_blocked: unknown id when blocking is NOT_FOUND');
-select throws_ok($$select app.set_account_blocked('bestaat-niet', false)$$, 'P0001', 'NOT_FOUND', 'app.set_account_blocked: unknown id when unblocking is NOT_FOUND');
+select throws_ok($$select app.set_account_blocked('does-not-exist', true)$$, 'P0001', 'NOT_FOUND', 'app.set_account_blocked: unknown id when blocking is NOT_FOUND');
+select throws_ok($$select app.set_account_blocked('does-not-exist', false)$$, 'P0001', 'NOT_FOUND', 'app.set_account_blocked: unknown id when unblocking is NOT_FOUND');
 select throws_ok($$select app.set_account_blocked('b-admin', true)$$, 'P0001', 'OWN_ACCOUNT', 'app.set_account_blocked: blocking yourself is OWN_ACCOUNT (AC-14)');
 select throws_ok($$select app.set_account_blocked('b-invited', true)$$, 'P0001', 'ACCOUNT_INVITED', 'app.set_account_blocked: blocking an account without a credential is ACCOUNT_INVITED');
 
@@ -158,7 +158,7 @@ select lives_ok($$select app.set_account_blocked('b-user', true)$$, 'setup: the 
 do $$ begin perform set_config('app.user_id', 'b-user', true); perform set_config('app.session_strength', 'mfa', true); end $$;
 select throws_ok($$select app.set_account_blocked('b-admin2', true)$$, '42501', null, 'app.set_account_blocked: a user (even with MFA) does not block');
 select throws_ok($$select app.set_account_blocked('b-user', false)$$, '42501', null, 'app.set_account_blocked: a user does not unblock');
-select throws_ok($$select app.set_account_blocked('bestaat-niet', true)$$, '42501', null, 'app.set_account_blocked: a user gets 42501, not NOT_FOUND (permissions before existence)');
+select throws_ok($$select app.set_account_blocked('does-not-exist', true)$$, '42501', null, 'app.set_account_blocked: a user gets 42501, not NOT_FOUND (permissions before existence)');
 select is((select count(*)::integer from app.accounts), 0, 'app.accounts: a user does not see blocked accounts either');
 
 do $$ begin perform set_config('app.user_id', 'b-admin', true); perform set_config('app.session_strength', 'password', true); end $$;

@@ -43,7 +43,7 @@ create function pg_temp.audit_item(p_action text, p_target text) returns jsonb l
 declare v_item jsonb;
 begin
   set local role app_definer;
-  select jsonb_build_object('actor', l.actor_id, 'doeltype', l.target_type, 'details', l.details)
+  select jsonb_build_object('actor', l.actor_id, 'targetType', l.target_type, 'details', l.details)
     into v_item from app.audit_log l where l.action = p_action and l.target_id = p_target;
   reset role;
   return coalesce(v_item, 'null'::jsonb);
@@ -53,32 +53,32 @@ end $$;
 -- admin (app.has_counted_beheer); the target has sessions, TOTP, a mail and verification rows of every form of step 5.
 insert into better_auth."user" (id, name, email, "emailVerified") values
   ('del-admin', 'Admin Delete', 'del-admin@test.local', true),
-  ('del-gewoon', 'Ordinary User', 'del-gewoon@test.local', true),
-  ('del-doel', 'Target Delete', 'del-doel@test.local', true),
-  ('del-ander', 'Other Account', 'del-ander@test.local', true);
+  ('del-ordinary', 'Ordinary User', 'del-ordinary@test.local', true),
+  ('del-target', 'Target Delete', 'del-target@test.local', true),
+  ('del-other', 'Other Account', 'del-other@test.local', true);
 insert into better_auth.account (id, "accountId", "providerId", "userId", password, "createdAt", "updatedAt") values
   ('delacc-admin', 'del-admin', 'credential', 'del-admin', 'HASH-A', now(), now()),
-  ('delacc-doel', 'del-doel', 'credential', 'del-doel', 'HASH-D', now(), now());
+  ('delacc-target', 'del-target', 'credential', 'del-target', 'HASH-D', now(), now());
 insert into better_auth."twoFactor" (id, secret, "backupCodes", "userId", verified) values
-  ('deltf-doel', 'TOTP-D', 'BACKUP-D', 'del-doel', true);
+  ('deltf-target', 'TOTP-D', 'BACKUP-D', 'del-target', true);
 do $$ begin
   perform app.assign_role('del-admin', 'admin');
-  perform app.assign_role('del-gewoon', 'user');
-  perform app.assign_role('del-doel', 'user');
-  perform app.assign_role('del-ander', 'user');
+  perform app.assign_role('del-ordinary', 'user');
+  perform app.assign_role('del-target', 'user');
+  perform app.assign_role('del-other', 'user');
 end $$;
 insert into better_auth.session (id, "expiresAt", token, "createdAt", "updatedAt", "userId") values
-  ('delses-1', now() + interval '1 day', 'DEL-TOKEN-1', now(), now(), 'del-doel'),
-  ('delses-2', now() + interval '1 day', 'DEL-TOKEN-2', now(), now(), 'del-doel');
-insert into app.mail_outbox (kind, user_id, recipient) values ('core.invitation', 'del-doel', null);
+  ('delses-1', now() + interval '1 day', 'DEL-TOKEN-1', now(), now(), 'del-target'),
+  ('delses-2', now() + interval '1 day', 'DEL-TOKEN-2', now(), now(), 'del-target');
+insert into app.mail_outbox (kind, user_id, recipient) values ('core.invitation', 'del-target', null);
 -- The target's three forms, and three rows that must stay: a non-JSON value, a JSON array, another's lifecycle row.
 insert into better_auth.verification (id, identifier, value, "expiresAt") values
-  ('delver-1', 'reset-password:tok-del', 'del-doel', now() + interval '1 hour'),
-  ('delver-2', '2fa-challenge-del', 'del-doel', now() + interval '1 hour'),
-  ('delver-3', 'lifecycle:2fa-challenge-del', '{"userId": "del-doel", "sessionVersion": 1}', now() + interval '1 hour'),
-  ('delver-4', 'blijft-niet-json', 'geen json waarde van del-ander', now() + interval '1 hour'),
-  ('delver-5', 'blijft-array', '["del-doel", "userId"]', now() + interval '1 hour'),
-  ('delver-6', 'lifecycle:2fa-ander-del', '{"userId": "del-ander", "sessionVersion": 1}', now() + interval '1 hour');
+  ('delver-1', 'reset-password:tok-del', 'del-target', now() + interval '1 hour'),
+  ('delver-2', '2fa-challenge-del', 'del-target', now() + interval '1 hour'),
+  ('delver-3', 'lifecycle:2fa-challenge-del', '{"userId": "del-target", "sessionVersion": 1}', now() + interval '1 hour'),
+  ('delver-4', 'stays-not-json', 'no json value of del-other', now() + interval '1 hour'),
+  ('delver-5', 'stays-array', '["del-target", "userId"]', now() + interval '1 hour'),
+  ('delver-6', 'lifecycle:2fa-other-del', '{"userId": "del-other", "sessionVersion": 1}', now() + interval '1 hour');
 
 -- ===== privacy/AC-17: existence, definer requirements, privileges =====
 select ok(to_regprocedure('app.delete_account(text)') is not null, 'app.delete_account: the function exists (privacy/AC-17)');
@@ -112,17 +112,17 @@ select ok(
 
 -- ===== privacy/AC-17: without app.is_mfa_admin() the function gives 42501 (step 1, before any other check) =====
 select is(
-  left(pg_temp.delete_as('', 'password', 'del-doel'), 5),
+  left(pg_temp.delete_as('', 'password', 'del-target'), 5),
   '42501',
   'app.delete_account: without an actor gives sqlstate 42501 (privacy/AC-17)'
 );
 select is(
-  left(pg_temp.delete_as('del-admin', 'password', 'del-doel'), 5),
+  left(pg_temp.delete_as('del-admin', 'password', 'del-target'), 5),
   '42501',
   'app.delete_account: an admin with a password session (without MFA) gives sqlstate 42501 (privacy/AC-17)'
 );
 select is(
-  left(pg_temp.delete_as('del-gewoon', 'mfa', 'del-doel'), 5),
+  left(pg_temp.delete_as('del-ordinary', 'mfa', 'del-target'), 5),
   '42501',
   'app.delete_account: an ordinary user, even with an MFA session, gives sqlstate 42501 (privacy/AC-17)'
 );
@@ -152,30 +152,30 @@ select is(
   'app.delete_account: the own ID gives OWN_ACCOUNT (privacy/AC-14)'
 );
 select is(
-  pg_temp.delete_as('del-admin', 'mfa', 'bestaat-niet'),
+  pg_temp.delete_as('del-admin', 'mfa', 'does-not-exist'),
   'P0001|NOT_FOUND',
   'app.delete_account: an unknown ID gives NOT_FOUND (privacy/AC-14)'
 );
 select is(
-  pg_temp.audit_count('core.account.delete', 'del-admin') + pg_temp.audit_count('core.account.delete', 'bestaat-niet'),
+  pg_temp.audit_count('core.account.delete', 'del-admin') + pg_temp.audit_count('core.account.delete', 'does-not-exist'),
   0::bigint,
   'app.delete_account: a refused deletion writes no audit row (privacy/AC-14)'
 );
 
 -- ===== The behaviour: an admin with MFA deletes the target (privacy/AC-11) =====
 select is(
-  pg_temp.delete_as('del-admin', 'mfa', 'del-doel'),
+  pg_temp.delete_as('del-admin', 'mfa', 'del-target'),
   'ok',
   'app.delete_account: an admin with MFA deletes another account (privacy/AC-11)'
 );
 select results_eq(
   $$select
-      (select count(*) from better_auth."user" where id = 'del-doel')
-      + (select count(*) from better_auth.session where "userId" = 'del-doel')
-      + (select count(*) from better_auth.account where "userId" = 'del-doel')
-      + (select count(*) from better_auth."twoFactor" where "userId" = 'del-doel')
-      + (select count(*) from public.user_roles where user_id = 'del-doel')
-      + (select count(*) from app.mail_outbox where user_id = 'del-doel')$$,
+      (select count(*) from better_auth."user" where id = 'del-target')
+      + (select count(*) from better_auth.session where "userId" = 'del-target')
+      + (select count(*) from better_auth.account where "userId" = 'del-target')
+      + (select count(*) from better_auth."twoFactor" where "userId" = 'del-target')
+      + (select count(*) from public.user_roles where user_id = 'del-target')
+      + (select count(*) from app.mail_outbox where user_id = 'del-target')$$,
   $$values (0::bigint)$$,
   'app.delete_account: user, sessions, accounts, twoFactor, role and mails of the target are gone (cascade; privacy/AC-11)'
 );
@@ -185,13 +185,13 @@ select results_eq(
   'app.delete_account: the verification rows reset-password, 2fa and lifecycle of the target are gone (privacy/AC-11)'
 );
 select results_eq(
-  $$select identifier from better_auth.verification where identifier like 'blijft-%' or identifier like 'lifecycle:2fa-ander-%' order by identifier$$,
-  $$values ('blijft-array'), ('blijft-niet-json'), ('lifecycle:2fa-ander-del')$$,
+  $$select identifier from better_auth.verification where identifier like 'stays-%' or identifier like 'lifecycle:2fa-other-%' order by identifier$$,
+  $$values ('lifecycle:2fa-other-del'), ('stays-array'), ('stays-not-json')$$,
   'app.delete_account: a non-JSON value, a JSON array and the lifecycle row of another account stay (privacy/AC-11)'
 );
 select is(
-  pg_temp.audit_item('core.account.delete', 'del-doel'),
-  '{"actor": "del-admin", "doeltype": "account", "details": {}}'::jsonb,
+  pg_temp.audit_item('core.account.delete', 'del-target'),
+  '{"actor": "del-admin", "targetType": "account", "details": {}}'::jsonb,
   'app.delete_account: exactly one core.account.delete audit row with the old ID as target and details {} (privacy/AC-11)'
 );
 

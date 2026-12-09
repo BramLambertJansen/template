@@ -17,7 +17,7 @@ insert into better_auth.account (id, "accountId", "providerId", "userId", passwo
 select lives_ok($$select app.assign_role('u-user', 'user')$$, 'app_migrator (seed, admin:create) may assign a role');
 select lives_ok($$select app.assign_role('u-admin', 'admin')$$, 'app_migrator may create the first admin');
 select throws_ok($$select app.assign_role('u-user', 'baas')$$, '23503', null, 'only the roles user and admin exist');
-select throws_ok($$select app.assign_role('onbekend', 'user')$$, '23503', null, 'a role belongs to an existing user');
+select throws_ok($$select app.assign_role('unknown', 'user')$$, '23503', null, 'a role belongs to an existing user');
 
 -- Policies as app_authenticated, with the actor as withUser sets it (set_config with is_local = true).
 set local role app_authenticated;

@@ -159,83 +159,83 @@ select results_eq(
 -- AC-7: integration_enabled without an actor 42501, also before the name check.
 set local role app_authenticated;
 do $$ begin perform set_config('app.user_id', '', true); perform set_config('app.session_strength', '', true); end $$;
-select throws_ok($$select app.integration_enabled('pg-een')$$, '42501', null, 'app.integration_enabled: without an actor 42501 (AC-7)');
+select throws_ok($$select app.integration_enabled('pg-one')$$, '42501', null, 'app.integration_enabled: without an actor 42501 (AC-7)');
 select throws_ok($$select app.integration_enabled('A')$$, '42501', null, 'app.integration_enabled: without an actor 42501 first, also for an invalid name (AC-7)');
 select throws_ok($$select * from app.integration_switches$$, '42501', null, 'app_authenticated does not read the table directly (AC-8)');
 
 -- AC-3 and AC-7 with an actor: no row is false; invalid name 22023.
 do $$ begin perform set_config('app.user_id', 'k-user', true); perform set_config('app.session_strength', 'password', true); end $$;
-select is(app.integration_enabled('pg-geen-rij'), false, 'app.integration_enabled: without a row false (AC-3, OV-2)');
+select is(app.integration_enabled('pg-no-row'), false, 'app.integration_enabled: without a row false (AC-3, OV-2)');
 select is(app.integration_enabled(repeat('a', 63)), false, 'app.integration_enabled: a name of exactly 63 characters is valid');
 select throws_ok($$select app.integration_enabled('A')$$, '22023', null, 'app.integration_enabled: name A is 22023 (AC-7)');
 select throws_ok($$select app.integration_enabled('a_b')$$, '22023', null, 'app.integration_enabled: name a_b is 22023 (AC-7)');
 select throws_ok($$select app.integration_enabled(repeat('a', 64))$$, '22023', null, 'app.integration_enabled: a name of 64 characters is 22023 (AC-7)');
 
 -- AC-6: a regular user and an admin without MFA get 42501, also before the name check.
-select throws_ok($$select app.set_integration_enabled('pg-een', true)$$, '42501', null, 'app.set_integration_enabled: an ordinary user 42501 (AC-6)');
+select throws_ok($$select app.set_integration_enabled('pg-one', true)$$, '42501', null, 'app.set_integration_enabled: an ordinary user 42501 (AC-6)');
 select throws_ok($$select app.set_integration_enabled('A', true)$$, '42501', null, 'app.set_integration_enabled: an ordinary user 42501 first, also for an invalid name');
 do $$ begin perform set_config('app.user_id', 'k-admin', true); perform set_config('app.session_strength', 'password', true); end $$;
-select throws_ok($$select app.set_integration_enabled('pg-een', true)$$, '42501', null, 'app.set_integration_enabled: an admin without MFA 42501 (AC-6)');
+select throws_ok($$select app.set_integration_enabled('pg-one', true)$$, '42501', null, 'app.set_integration_enabled: an admin without MFA 42501 (AC-6)');
 
 -- AC-6: an admin with MFA; one audit row per real change.
 do $$ begin perform set_config('app.user_id', 'k-admin', true); perform set_config('app.session_strength', 'mfa', true); end $$;
-select lives_ok($$select app.set_integration_enabled('pg-een', true)$$, 'integration_switches_definer_insert: an admin with MFA turns a new integration on');
-select is(app.integration_enabled('pg-een'), true, 'integration_switches_definer_select: after that integration_enabled reads true');
-select lives_ok($$select app.set_integration_enabled('pg-een', true)$$, 'app.set_integration_enabled: on once more is no error (equal: write nothing)');
-select lives_ok($$select app.set_integration_enabled('pg-een', false)$$, 'integration_switches_definer_update: an admin with MFA turns the integration off');
-select is(app.integration_enabled('pg-een'), false, 'app.integration_enabled: after off false');
-select lives_ok($$select app.set_integration_enabled('pg-twee', false)$$, 'app.set_integration_enabled: off without a row is no error');
+select lives_ok($$select app.set_integration_enabled('pg-one', true)$$, 'integration_switches_definer_insert: an admin with MFA turns a new integration on');
+select is(app.integration_enabled('pg-one'), true, 'integration_switches_definer_select: after that integration_enabled reads true');
+select lives_ok($$select app.set_integration_enabled('pg-one', true)$$, 'app.set_integration_enabled: on once more is no error (equal: write nothing)');
+select lives_ok($$select app.set_integration_enabled('pg-one', false)$$, 'integration_switches_definer_update: an admin with MFA turns the integration off');
+select is(app.integration_enabled('pg-one'), false, 'app.integration_enabled: after off false');
+select lives_ok($$select app.set_integration_enabled('pg-two', false)$$, 'app.set_integration_enabled: off without a row is no error');
 select throws_ok($$select app.set_integration_enabled('A', true)$$, '22023', null, 'app.set_integration_enabled: name A is 22023 (AC-7)');
 select throws_ok($$select app.set_integration_enabled('a_b', true)$$, '22023', null, 'app.set_integration_enabled: name a_b is 22023 (AC-7)');
 select throws_ok($$select app.set_integration_enabled(repeat('a', 64), true)$$, '22023', null, 'app.set_integration_enabled: a name of 64 characters is 22023 (AC-7)');
 reset role;
 
 select results_eq(
-  $$select name, enabled, updated_at = now() from app.integration_switches where name in ('pg-een', 'pg-twee') order by name$$,
-  $$values ('pg-een', false, true)$$,
-  'app.set_integration_enabled: one row for pg-een with updated_at; no row for pg-twee (off without a row)'
+  $$select name, enabled, updated_at = now() from app.integration_switches where name in ('pg-one', 'pg-two') order by name$$,
+  $$values ('pg-one', false, true)$$,
+  'app.set_integration_enabled: one row for pg-one with updated_at; no row for pg-two (off without a row)'
 );
-select is(pg_temp.audit_count('pg-een', 'core.integration.enable'), 1, 'app.set_integration_enabled: exactly one audit row for on, not for the repeat (AC-6)');
-select is(pg_temp.audit_count('pg-een', 'core.integration.disable'), 1, 'app.set_integration_enabled: exactly one audit row for off (AC-6)');
+select is(pg_temp.audit_count('pg-one', 'core.integration.enable'), 1, 'app.set_integration_enabled: exactly one audit row for on, not for the repeat (AC-6)');
+select is(pg_temp.audit_count('pg-one', 'core.integration.disable'), 1, 'app.set_integration_enabled: exactly one audit row for off (AC-6)');
 select is(
-  (select count(*)::integer from app.audit_log where target_type = 'integration' and target_id = 'pg-twee'),
+  (select count(*)::integer from app.audit_log where target_type = 'integration' and target_id = 'pg-two'),
   0,
   'app.set_integration_enabled: false without a row writes no audit row (AC-6)'
 );
 select results_eq(
   $$select action, actor_id, target_type, target_id, details from app.audit_log
-    where target_type = 'integration' and target_id = 'pg-een' order by id$$,
-  $$values ('core.integration.enable', 'k-admin', 'integration', 'pg-een', '{}'::jsonb),
-           ('core.integration.disable', 'k-admin', 'integration', 'pg-een', '{}'::jsonb)$$,
+    where target_type = 'integration' and target_id = 'pg-one' order by id$$,
+  $$values ('core.integration.enable', 'k-admin', 'integration', 'pg-one', '{}'::jsonb),
+           ('core.integration.disable', 'k-admin', 'integration', 'pg-one', '{}'::jsonb)$$,
   'app.set_integration_enabled: audit rows with the admin as actor, target type integration, target ID the name, details {}'
 );
 
 -- AC-6: app_migrator without an actor (the script, OV-7).
 do $$ begin perform set_config('app.user_id', '', true); perform set_config('app.session_strength', '', true); end $$;
-select lives_ok($$select app.set_integration_enabled('pg-drie', true)$$, 'app.set_integration_enabled: app_migrator without an actor turns an integration on (AC-6)');
-select lives_ok($$select app.set_integration_enabled('pg-drie', true)$$, 'app.set_integration_enabled: app_migrator on once more: write nothing');
-select lives_ok($$select app.set_integration_enabled('pg-vier', false)$$, 'app.set_integration_enabled: app_migrator off without a row');
+select lives_ok($$select app.set_integration_enabled('pg-three', true)$$, 'app.set_integration_enabled: app_migrator without an actor turns an integration on (AC-6)');
+select lives_ok($$select app.set_integration_enabled('pg-three', true)$$, 'app.set_integration_enabled: app_migrator on once more: write nothing');
+select lives_ok($$select app.set_integration_enabled('pg-four', false)$$, 'app.set_integration_enabled: app_migrator off without a row');
 select results_eq(
-  $$select action, actor_id, db_role from app.audit_log where target_type = 'integration' and target_id = 'pg-drie' order by id$$,
+  $$select action, actor_id, db_role from app.audit_log where target_type = 'integration' and target_id = 'pg-three' order by id$$,
   $$values ('core.integration.enable', null::text, 'app_migrator')$$,
   'app.set_integration_enabled: app_migrator writes exactly one audit row, without an actor and with db_role app_migrator (AC-6)'
 );
 select is(
-  (select count(*)::integer from app.integration_switches where name = 'pg-vier')
-    + (select count(*)::integer from app.audit_log where target_type = 'integration' and target_id = 'pg-vier'),
+  (select count(*)::integer from app.integration_switches where name = 'pg-four')
+    + (select count(*)::integer from app.audit_log where target_type = 'integration' and target_id = 'pg-four'),
   0,
   'app.set_integration_enabled: app_migrator false without a row: no row and no audit row (AC-6)'
 );
 select throws_ok($$select app.set_integration_enabled('A', true)$$, '22023', null, 'app.set_integration_enabled: app_migrator with name A is 22023 (AC-7)');
 select throws_ok($$select app.set_integration_enabled('a_b', true)$$, '22023', null, 'app.set_integration_enabled: app_migrator with name a_b is 22023 (AC-7)');
 select throws_ok($$select app.set_integration_enabled(repeat('a', 64), true)$$, '22023', null, 'app.set_integration_enabled: app_migrator with a name of 64 characters is 22023 (AC-7)');
-select throws_ok($$select app.integration_enabled('pg-drie')$$, '42501', null, 'app.integration_enabled: app_migrator without an actor gets 42501 too (AC-7)');
+select throws_ok($$select app.integration_enabled('pg-three')$$, '42501', null, 'app.integration_enabled: app_migrator without an actor gets 42501 too (AC-7)');
 
 -- Row outside the registry: the database does not know it; a row for an unknown name disturbs nothing (Edge cases).
 select is(
   (select count(*)::integer from app.integration_switches where name like 'pg-%'),
   2,
-  'app.integration_switches: only real changes are stored as a row (pg-een and pg-drie)'
+  'app.integration_switches: only real changes are stored as a row (pg-one and pg-three)'
 );
 
 select * from finish();

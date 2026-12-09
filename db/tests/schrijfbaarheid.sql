@@ -35,11 +35,11 @@
 --     Rows that start with 'D|<schema.tabel>|<rol>|' for every candidate without an applicable permissive SELECT or
 --     ALL policy (restrictive policies and only a SELECT grant do not count).
 --   d_gedrag(p_rel regclass default null, p_rol text default 'app_definer') returns setof text
---     Rows 'D|<schema.tabel>|<rol>|<detail>' from the behaviour probe, detail: 'niet geregistreerd' (candidate without
---     registration in pg_temp.d_probe/d_probe_rij), 'niet uitgevoerd' (no row in pg_temp.d_uitvoering), 'geen rij
---     verwacht verwijderd', 'SELECT-recht op <kolom>' (filter column without effective SELECT), 'rowcount <werkelijk>
---     verwacht <n>' (n = rows with expected = deleted; actual must equal it and be at least 1), 'rij <naam>: <uitkomst>
---     verwacht <verwacht>' (outcome via pg_temp.d_uitkomst) and 'observatie ontbreekt'. Empty = behaviour probe green.
+--     Rows 'D|<schema.tabel>|<rol>|<detail>' from the behaviour probe, detail: 'not registered' (candidate without
+--     registration in pg_temp.d_probe/d_probe_rij), 'not run' (no row in pg_temp.d_uitvoering), 'no row
+--     expected deleted', 'SELECT privilege on <kolom>' (filter column without effective SELECT), 'rowcount <actual>
+--     expected <n>' (n = rows with expected = deleted; actual must equal it and be at least 1), 'row <naam>: <uitkomst>
+--     expected <verwacht>' (outcome via pg_temp.d_uitkomst) and 'observation missing'. Empty = behaviour probe green.
 --   d_delete_probe(p_tabel text) returns table(rijen integer, foutcode text, melding text, stmt text)
 --     Reads pg_temp.d_probe and d_probe_rij of the table before the role switch, builds ONE real
 --     'delete from <tabel> where <kol> in (<waarden van alle rijen>) and ...' (all sample rows, protected ones too,
@@ -53,7 +53,7 @@
 -- REGISTRATIONS (temp tables, empty outside this test; no free SQL):
 --   i_registratie(tabel, rol, kolom, invoer jsonb, reden)   — trigger exception for I.
 --   d_probe(tabel, filterkolommen text[]) and d_probe_rij(tabel, rij, waarden jsonb, verwacht, reden) — D sample rows,
---     verwacht is 'verwijderd' or 'beschermd'; waarden holds the value per filter column.
+--     verwacht is 'deleted' or 'protected'; waarden holds the value per filter column.
 --   i_uitvoering / d_uitvoering — what the executors really did; d_observatie(moment, tabel, rijen jsonb) — snapshots
 --     as owner (NO FORCE in a top-level savepoint, \gset, rollback, only then insert).
 --
@@ -135,7 +135,7 @@ create function pg_temp.i_overtredingen(p_rel regclass default null, p_rollen te
   from ontbreekt m where not exists (
     select 1 from geldig g where (g.tabel, g.rol, g.kolom) = (m.tabel, m.rol, m.kolom))
   union
-  select format('I|%s|%s|%s|ongeldige bronregistratie', g.tabel, g.rol, g.kolom)
+  select format('I|%s|%s|%s|invalid source registration', g.tabel, g.rol, g.kolom)
   from registraties g where not exists (
     select 1 from geldig v where (v.tabel, v.rol, v.kolom) = (g.tabel, g.rol, g.kolom))
 $$;
@@ -147,10 +147,10 @@ begin
   rijen := 0;
   begin
     if p_rol is null or p_rol not in ('app_authenticated', 'app_definer') then
-      raise exception 'INSERT: rol % is niet beschikbaar voor deze executor', p_rol using errcode = '42501';
+      raise exception 'INSERT: role % is not available to this executor', p_rol using errcode = '42501';
     end if;
     if p_rel is null or jsonb_typeof(p_invoer) is distinct from 'object' then
-      raise exception 'INSERT: ongeldige tabel of invoerregistratie' using errcode = '22023';
+      raise exception 'INSERT: invalid table or input registration' using errcode = '22023';
     end if;
     if exists (select 1 from jsonb_object_keys(p_invoer) k
                where not exists (select 1 from pg_catalog.pg_attribute a
@@ -189,7 +189,7 @@ $$;
 
 create function pg_temp.d_structuur(p_rel regclass default null, p_rol text default 'app_definer')
   returns setof text language sql stable as $$
-  select format('D|%I.%I|%s|permissieve SELECT/ALL-policy ontbreekt', n.nspname, c.relname, r.rolname)
+  select format('D|%I.%I|%s|permissive SELECT/ALL policy missing', n.nspname, c.relname, r.rolname)
   from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
   cross join pg_catalog.pg_roles r
   where r.rolname = p_rol
@@ -209,63 +209,63 @@ begin
     v_prefix := 'D|' || t.tabel || '|' || p_rol || '|';
     if (select count(*) from pg_temp.d_probe p where p.tabel = t.tabel) <> 1
        or not exists (select 1 from pg_temp.d_probe_rij r where r.tabel = t.tabel) then
-      return next v_prefix || 'niet geregistreerd'; continue;
+      return next v_prefix || 'not registered'; continue;
     end if;
     select * into g from pg_temp.d_probe p where p.tabel = t.tabel;
     if cardinality(g.filterkolommen) is null or cardinality(g.filterkolommen) = 0
        or exists (select 1 from unnest(g.filterkolommen) a(k) group by a.k having a.k is null or count(*) > 1) then
-      return next v_prefix || 'ongeldige filterregistratie'; continue;
+      return next v_prefix || 'invalid filter registration'; continue;
     end if;
     foreach k in array g.filterkolommen loop
       if not coalesce(pg_temp.eff_recht(t.oid, p_rol, 'SELECT', k), false) then
-        return next v_prefix || 'SELECT-recht op ' || coalesce(k, '<null>');
+        return next v_prefix || 'SELECT privilege on ' || coalesce(k, '<null>');
       end if;
     end loop;
     if exists (select 1 from pg_temp.d_probe_rij r where r.tabel = t.tabel and (
       nullif(btrim(r.rij), '') is null or nullif(btrim(r.reden), '') is null
-      or r.verwacht is null or r.verwacht not in ('verwijderd', 'beschermd')
+      or r.verwacht is null or r.verwacht not in ('deleted', 'protected')
       or jsonb_typeof(r.waarden) is distinct from 'object')) then
-      return next v_prefix || 'ongeldige rijregistratie'; continue;
+      return next v_prefix || 'invalid row registration'; continue;
     end if;
     if exists (select 1 from pg_temp.d_probe_rij r where r.tabel = t.tabel and (
       not r.waarden ?& g.filterkolommen or (select count(*) from jsonb_object_keys(r.waarden)) <> cardinality(g.filterkolommen)
       or exists (select 1 from jsonb_each(r.waarden) e where e.value = 'null'::jsonb)))
       or exists (select 1 from pg_temp.d_probe_rij r where r.tabel = t.tabel group by r.rij having count(*) > 1)
       or exists (select 1 from pg_temp.d_probe_rij r where r.tabel = t.tabel group by r.waarden having count(*) > 1) then
-      return next v_prefix || 'ongeldige rijregistratie'; continue;
+      return next v_prefix || 'invalid row registration'; continue;
     end if;
-    select count(*) into v_n from pg_temp.d_probe_rij r where r.tabel = t.tabel and r.verwacht = 'verwijderd';
-    if v_n = 0 then return next v_prefix || 'geen rij verwacht verwijderd'; end if;
+    select count(*) into v_n from pg_temp.d_probe_rij r where r.tabel = t.tabel and r.verwacht = 'deleted';
+    if v_n = 0 then return next v_prefix || 'no row expected deleted'; end if;
     if t.tabel = 'app.audit_log' and not exists (select 1 from pg_temp.d_probe_rij r
-      where r.tabel = t.tabel and r.verwacht = 'beschermd') then
-      return next v_prefix || 'beschermde grenscasus ontbreekt';
+      where r.tabel = t.tabel and r.verwacht = 'protected') then
+      return next v_prefix || 'protected boundary case missing';
     end if;
     if (select count(*) from pg_temp.d_uitvoering e where e.tabel = t.tabel) <> 1 then
-      return next v_prefix || 'niet uitgevoerd';
+      return next v_prefix || 'not run';
     else
       select * into u from pg_temp.d_uitvoering e where e.tabel = t.tabel;
       if p_rol <> 'app_definer' or u.foutcode is distinct from '00000' or nullif(btrim(u.stmt), '') is null then
-        return next v_prefix || 'DELETE uitvoering: ' || coalesce(u.foutcode, 'ontbreekt');
+        return next v_prefix || 'DELETE run: ' || coalesce(u.foutcode, 'missing');
       end if;
       if u.rijen is null or u.rijen < 1 or u.rijen <> v_n then
-        return next v_prefix || format('rowcount %s verwacht %s', coalesce(u.rijen::text, 'null'), v_n);
+        return next v_prefix || format('rowcount %s expected %s', coalesce(u.rijen::text, 'null'), v_n);
       end if;
     end if;
-    v_observatie := (select count(*) = 2 and count(*) filter (where o.moment = 'voor') = 1
-      and count(*) filter (where o.moment = 'na') = 1 and bool_and(coalesce(jsonb_typeof(o.rijen) = 'array', false))
+    v_observatie := (select count(*) = 2 and count(*) filter (where o.moment = 'before') = 1
+      and count(*) filter (where o.moment = 'after') = 1 and bool_and(coalesce(jsonb_typeof(o.rijen) = 'array', false))
       from pg_temp.d_observatie o where o.tabel = t.tabel);
     if not coalesce(v_observatie, false) then
-      return next v_prefix || 'observatie ontbreekt'; continue;
+      return next v_prefix || 'observation missing'; continue;
     end if;
-    select o.rijen into v_voor from pg_temp.d_observatie o where o.tabel = t.tabel and o.moment = 'voor';
-    select o.rijen into v_na from pg_temp.d_observatie o where o.tabel = t.tabel and o.moment = 'na';
+    select o.rijen into v_voor from pg_temp.d_observatie o where o.tabel = t.tabel and o.moment = 'before';
+    select o.rijen into v_na from pg_temp.d_observatie o where o.tabel = t.tabel and o.moment = 'after';
     for x in select * from pg_temp.d_probe_rij r where r.tabel = t.tabel loop
       select count(*) into v_voor_n from jsonb_array_elements(v_voor) e(v) where e.v @> x.waarden;
       select count(*) into v_na_n from jsonb_array_elements(v_na) e(v) where e.v @> x.waarden;
       v_uitkomst := pg_temp.d_uitkomst(t.tabel, x.rij);
-      if v_voor_n <> 1 or v_na_n <> (case when x.verwacht = 'verwijderd' then 0 else 1 end)
-         or v_uitkomst is distinct from (case when x.verwacht = 'beschermd' then 'ongewijzigd' else x.verwacht end) then
-        return next v_prefix || format('rij %s: %s verwacht %s', x.rij, v_uitkomst, x.verwacht);
+      if v_voor_n <> 1 or v_na_n <> (case when x.verwacht = 'deleted' then 0 else 1 end)
+         or v_uitkomst is distinct from (case when x.verwacht = 'protected' then 'unchanged' else x.verwacht end) then
+        return next v_prefix || format('row %s: %s expected %s', x.rij, v_uitkomst, x.verwacht);
       end if;
     end loop;
   end loop;
@@ -280,21 +280,21 @@ begin
     select c.oid into v_rel from pg_catalog.pg_class c where pg_temp.qn(c.oid) = p_tabel
       and c.relkind in ('r', 'p') and c.relrowsecurity and c.relforcerowsecurity;
     if v_rel is null or (select count(*) from pg_temp.d_probe p where p.tabel = p_tabel) <> 1 then
-      raise exception 'DELETE: ongeldige tabel of proberegistratie' using errcode = '22023';
+      raise exception 'DELETE: invalid table or probe registration' using errcode = '22023';
     end if;
     select p.filterkolommen into v_filter from pg_temp.d_probe p where p.tabel = p_tabel;
     if cardinality(v_filter) is null or cardinality(v_filter) = 0
        or exists (select 1 from unnest(v_filter) a(k) group by a.k having a.k is null or count(*) > 1)
        or not exists (select 1 from pg_temp.d_probe_rij r where r.tabel = p_tabel) then
-      raise exception 'DELETE: ongeldige filters of ontbrekende proefrijen' using errcode = '22023';
+      raise exception 'DELETE: invalid filters or missing sample rows' using errcode = '22023';
     end if;
     if exists (select 1 from pg_temp.d_probe_rij r where r.tabel = p_tabel and jsonb_typeof(r.waarden) is distinct from 'object') then
-      raise exception 'DELETE: ongeldige proefwaarden' using errcode = '22023';
+      raise exception 'DELETE: invalid sample values' using errcode = '22023';
     end if;
     if exists (select 1 from pg_temp.d_probe_rij r where r.tabel = p_tabel and (
       not r.waarden ?& v_filter or (select count(*) from jsonb_object_keys(r.waarden)) <> cardinality(v_filter)
       or exists (select 1 from jsonb_each(r.waarden) e where e.value = 'null'::jsonb))) then
-      raise exception 'DELETE: elke proefrij moet alle filterkolommen invullen' using errcode = '22023';
+      raise exception 'DELETE: every sample row must fill every filter column' using errcode = '22023';
     end if;
     foreach v_k in array v_filter loop
       select pg_catalog.format_type(a.atttypid, a.atttypmod) into v_type from pg_catalog.pg_attribute a
@@ -355,7 +355,7 @@ $$;
 
 -- Diagnostic shape: per row 'match' (starts with the prefix) or 'vreemd:<regel>'; empty when there are no rows.
 create function pg_temp.herken(p_regels text[], p_prefix text) returns text[] language sql immutable as $$
-  select coalesce(array_agg(case when x like p_prefix || '%' then 'match' else 'vreemd:' || x end order by x), '{}'::text[])
+  select coalesce(array_agg(case when x like p_prefix || '%' then 'match' else 'unexpected:' || x end order by x), '{}'::text[])
   from unnest(p_regels) x
 $$;
 
@@ -415,13 +415,13 @@ end $$;
 create function pg_temp.d_uitkomst(p_tabel text, p_rij text) returns text language sql stable as $$
   with w as (select waarden from pg_temp.d_probe_rij where tabel = p_tabel and rij = p_rij),
   voor as (select e.v from pg_temp.d_observatie o, w, jsonb_array_elements(o.rijen) as e (v)
-           where o.moment = 'voor' and o.tabel = p_tabel and e.v @> w.waarden),
+           where o.moment = 'before' and o.tabel = p_tabel and e.v @> w.waarden),
   na as (select e.v from pg_temp.d_observatie o, w, jsonb_array_elements(o.rijen) as e (v)
-         where o.moment = 'na' and o.tabel = p_tabel and e.v @> w.waarden)
-  select case when not exists (select 1 from voor) then 'ontbreekt'
-              when not exists (select 1 from na) then 'verwijderd'
-              when (select v from na limit 1) = (select v from voor limit 1) then 'ongewijzigd'
-              else 'gewijzigd' end
+         where o.moment = 'after' and o.tabel = p_tabel and e.v @> w.waarden)
+  select case when not exists (select 1 from voor) then 'missing'
+              when not exists (select 1 from na) then 'deleted'
+              when (select v from na limit 1) = (select v from voor limit 1) then 'unchanged'
+              else 'changed' end
 $$;
 
 -- True when all registered D tables exist, have RLS on and are forced.
@@ -630,9 +630,9 @@ select is(pg_temp.eff_recht('sbf_fx.i_erf'::regclass, 'app_migrator', 'INSERT'),
 -- =====================================================================================================================
 -- 6. AC-3: trigger exception only via a valid registration with a run insert of exactly one row
 -- =====================================================================================================================
-create function sbf_fx.vul_b() returns trigger language plpgsql as $$ begin new.b := 'uit trigger'; return new; end $$;
+create function sbf_fx.vul_b() returns trigger language plpgsql as $$ begin new.b := 'from trigger'; return new; end $$;
 create function sbf_fx.sla_over() returns trigger language plpgsql as $$ begin return null; end $$;
-create function sbf_fx.vul_c() returns trigger language plpgsql as $$ begin new.c := 'andere kolom'; return new; end $$;
+create function sbf_fx.vul_c() returns trigger language plpgsql as $$ begin new.c := 'other column'; return new; end $$;
 
 select pg_temp.maak_t('t_unreg', '');
 create trigger vul before insert on sbf_fx.t_unreg for each row execute function sbf_fx.vul_b();
@@ -685,7 +685,7 @@ select is(
   'database-checks/AC-3: the registered helper insert on t_ok inserts exactly one row'
 );
 select is(
-  (select array_agg(b) from sbf_fx.t_ok), array['uit trigger'],
+  (select array_agg(b) from sbf_fx.t_ok), array['from trigger'],
   'database-checks/AC-3: the inserted row holds the value the trigger set for the NOT NULL column'
 );
 select is(
@@ -855,38 +855,38 @@ select is(array(select x from pg_temp.d_kandidaten('sbf_fx.d_erf_delset'::regcla
 -- (id and at); app.rate_limits: an expired window and a running window, both on key.
 with oud as (
   insert into app.audit_log (at, action, request_id)
-  values (now() - interval '2 years', 'sbf.oud', 'sbf-oud') returning id, at
+  values (now() - interval '2 years', 'sbf.old', 'sbf-old') returning id, at
 ), nieuw as (
   insert into app.audit_log (at, action, request_id)
-  values (now() - interval '1 day', 'sbf.nieuw', 'sbf-nieuw') returning id, at
+  values (now() - interval '1 day', 'sbf.new', 'sbf-new') returning id, at
 )
 insert into pg_temp.d_probe_rij
-  select 'app.audit_log', 'oud', jsonb_build_object('id', id, 'at', at), 'verwijderd', 'older than the period of 1 year' from oud
+  select 'app.audit_log', 'old', jsonb_build_object('id', id, 'at', at), 'deleted', 'older than the period of 1 year' from oud
   union all
-  select 'app.audit_log', 'nieuw', jsonb_build_object('id', id, 'at', at), 'beschermd', 'within the period: policy audit_log_definer_delete' from nieuw;
+  select 'app.audit_log', 'new', jsonb_build_object('id', id, 'at', at), 'protected', 'within the period: policy audit_log_definer_delete' from nieuw;
 insert into pg_temp.d_probe values ('app.audit_log', array['id', 'at']);
 
 insert into app.rate_limits (key, window_start, hits) values
-  ('sbf:oud', now() - interval '1 hour', 1), ('sbf:nieuw', now(), 1);
+  ('sbf:old', now() - interval '1 hour', 1), ('sbf:new', now(), 1);
 insert into pg_temp.d_probe values ('app.rate_limits', array['key']);
 insert into pg_temp.d_probe_rij values
-  ('app.rate_limits', 'oud', '{"key": "sbf:oud"}', 'verwijderd', 'window older than the period of 60 seconds'),
-  ('app.rate_limits', 'nieuw', '{"key": "sbf:nieuw"}', 'beschermd', 'running window: restrictive policy rate_limits_definer_delete_expired');
+  ('app.rate_limits', 'old', '{"key": "sbf:old"}', 'deleted', 'window older than the period of 60 seconds'),
+  ('app.rate_limits', 'new', '{"key": "sbf:new"}', 'protected', 'running window: restrictive policy rate_limits_definer_delete_expired');
 
 -- app.one_time_use (ADR 0075): an expired and a valid claim, both on key.
 insert into app.one_time_use (key, expires_at) values
-  ('sbf:oud', now() - interval '1 hour'), ('sbf:nieuw', now() + interval '1 hour');
+  ('sbf:old', now() - interval '1 hour'), ('sbf:new', now() + interval '1 hour');
 insert into pg_temp.d_probe values ('app.one_time_use', array['key']);
 insert into pg_temp.d_probe_rij values
-  ('app.one_time_use', 'oud', '{"key": "sbf:oud"}', 'verwijderd', 'claim expired (period 0 seconds after expires_at)'),
-  ('app.one_time_use', 'nieuw', '{"key": "sbf:nieuw"}', 'beschermd', 'valid claim: restrictive policy one_time_use_definer_delete_expired');
+  ('app.one_time_use', 'old', '{"key": "sbf:old"}', 'deleted', 'claim expired (period 0 seconds after expires_at)'),
+  ('app.one_time_use', 'new', '{"key": "sbf:new"}', 'protected', 'valid claim: restrictive policy one_time_use_definer_delete_expired');
 
 -- Role registry (spec rollenregister, ADR 0092): a role without holders may go, a base role never.
-select app.register_role('sbf_oud', false);
+select app.register_role('sbf_old', false);
 insert into pg_temp.d_probe values ('app.roles', array['name']);
 insert into pg_temp.d_probe_rij values
-  ('app.roles', 'oud', '{"name": "sbf_oud"}', 'verwijderd', 'test role without holders'),
-  ('app.roles', 'basis', '{"name": "admin"}', 'beschermd', 'base role: policy roles_definer_delete excludes user and admin');
+  ('app.roles', 'old', '{"name": "sbf_old"}', 'deleted', 'test role without holders'),
+  ('app.roles', 'base', '{"name": "admin"}', 'protected', 'base role: policy roles_definer_delete excludes user and admin');
 
 -- File storage (spec bestandsopslag, deel B): public.files has a definer delete only for expired pending rows (policy
 -- files_definer_delete_expired); a running upload and a ready row are protected. The sample rows are inserted as owner
@@ -894,54 +894,54 @@ insert into pg_temp.d_probe_rij values
 -- as app_definer fires the trigger files_enqueue_deletion, which puts a key files/<id> in app.file_deletions; that
 -- extra row falls outside the registered sample rows (other key). app.file_deletions is a deliberately open queue.
 insert into better_auth."user" (id, name, email, "emailVerified")
-  values ('sbf-bestanden', 'Writability', 'sbf-bestanden@test.local', true);
+  values ('sbf-files', 'Writability', 'sbf-files@test.local', true);
 alter table public.files no force row level security;
 with oud as (
   insert into public.files (owner_id, filename, content_type, size_bytes, status, upload_expires_at)
-  values ('sbf-bestanden', 'sbf-oud.pdf', 'application/pdf', 1, 'pending', now() - interval '1 day') returning id
+  values ('sbf-files', 'sbf-old.pdf', 'application/pdf', 1, 'pending', now() - interval '1 day') returning id
 ), lopend as (
   insert into public.files (owner_id, filename, content_type, size_bytes, status, upload_expires_at)
-  values ('sbf-bestanden', 'sbf-lopend.pdf', 'application/pdf', 1, 'pending', now() + interval '1 day') returning id
+  values ('sbf-files', 'sbf-running.pdf', 'application/pdf', 1, 'pending', now() + interval '1 day') returning id
 ), klaar as (
   insert into public.files (owner_id, filename, content_type, size_bytes, status, completed_at)
-  values ('sbf-bestanden', 'sbf-klaar.pdf', 'application/pdf', 1, 'ready', now()) returning id
+  values ('sbf-files', 'sbf-ready.pdf', 'application/pdf', 1, 'ready', now()) returning id
 )
 insert into pg_temp.d_probe_rij
-  select 'public.files', 'oud', jsonb_build_object('id', id), 'verwijderd', 'unfinished upload after the period (policy files_definer_delete_expired)' from oud
+  select 'public.files', 'old', jsonb_build_object('id', id), 'deleted', 'unfinished upload after the period (policy files_definer_delete_expired)' from oud
   union all
-  select 'public.files', 'lopend', jsonb_build_object('id', id), 'beschermd', 'upload within the period: the policy excludes it, not the WHERE' from lopend
+  select 'public.files', 'running', jsonb_build_object('id', id), 'protected', 'upload within the period: the policy excludes it, not the WHERE' from lopend
   union all
-  select 'public.files', 'klaar', jsonb_build_object('id', id), 'beschermd', 'ready row (upload_expires_at null) stays as long as the account exists' from klaar;
+  select 'public.files', 'ready', jsonb_build_object('id', id), 'protected', 'ready row (upload_expires_at null) stays as long as the account exists' from klaar;
 alter table public.files force row level security;
 insert into pg_temp.d_probe values ('public.files', array['id']);
 
-insert into app.file_deletions (storage_key) values ('files/sbf-een'), ('files/sbf-twee');
+insert into app.file_deletions (storage_key) values ('files/sbf-one'), ('files/sbf-two');
 insert into pg_temp.d_probe values ('app.file_deletions', array['storage_key']);
 insert into pg_temp.d_probe_rij values
-  ('app.file_deletions', 'een', '{"storage_key": "files/sbf-een"}', 'verwijderd', 'full delete access on purpose (queue shape)'),
-  ('app.file_deletions', 'twee', '{"storage_key": "files/sbf-twee"}', 'verwijderd', 'full delete access on purpose (queue shape)');
+  ('app.file_deletions', 'one', '{"storage_key": "files/sbf-one"}', 'deleted', 'full delete access on purpose (queue shape)'),
+  ('app.file_deletions', 'two', '{"storage_key": "files/sbf-two"}', 'deleted', 'full delete access on purpose (queue shape)');
 
 -- Mail queue (spec mail-outbox, deel A): app.mail_outbox has a definer delete following the 30-day retention (policy
 -- mail_outbox_definer_delete, app.retention_cutoff): a row 31 days old goes, a row from today stays. The sample rows
 -- are on id and created_at (the read filter columns) and were inserted as owner.
 with oud as (
   insert into app.mail_outbox (kind, user_id, created_at)
-  values ('core.invitation', 'sbf-bestanden', now() - interval '31 days') returning id, created_at
+  values ('core.invitation', 'sbf-files', now() - interval '31 days') returning id, created_at
 ), nieuw as (
   insert into app.mail_outbox (kind, user_id, created_at)
-  values ('core.invitation', 'sbf-bestanden', now()) returning id, created_at
+  values ('core.invitation', 'sbf-files', now()) returning id, created_at
 )
 insert into pg_temp.d_probe_rij
-  select 'app.mail_outbox', 'oud', jsonb_build_object('id', id, 'created_at', created_at), 'verwijderd', 'older than the retention period of 30 days' from oud
+  select 'app.mail_outbox', 'old', jsonb_build_object('id', id, 'created_at', created_at), 'deleted', 'older than the retention period of 30 days' from oud
   union all
-  select 'app.mail_outbox', 'nieuw', jsonb_build_object('id', id, 'created_at', created_at), 'beschermd', 'within the retention period: policy mail_outbox_definer_delete' from nieuw;
+  select 'app.mail_outbox', 'new', jsonb_build_object('id', id, 'created_at', created_at), 'protected', 'within the retention period: policy mail_outbox_definer_delete' from nieuw;
 insert into pg_temp.d_probe values ('app.mail_outbox', array['id', 'created_at']);
 
--- Synthetic D tables (rows before RLS, as owner). Domain policy old/new: only v = 'oud' may go.
+-- Synthetic D tables (rows before RLS, as owner). Domain policy old/new: only v = 'old' may go.
 select pg_temp.maak_d('d_vis_false', false, 'select, delete',
-  array[$$for delete to app_definer using (v = 'oud')$$, 'for select to app_definer using (false)']);
+  array[$$for delete to app_definer using (v = 'old')$$, 'for select to app_definer using (false)']);
 select pg_temp.maak_d('d_restr_false', false, 'select, delete',
-  array[$$for delete to app_definer using (v = 'oud')$$, 'for select to app_definer using (true)',
+  array[$$for delete to app_definer using (v = 'old')$$, 'for select to app_definer using (true)',
         'as restrictive for select to app_definer using (false)']);
 select pg_temp.maak_d('d_all_true', false, 'select, delete', array['for all to app_definer using (true) with check (true)']);
 select pg_temp.maak_d('d_all_restr', false, 'select, delete',
@@ -956,10 +956,10 @@ select pg_temp.maak_d('d_kolrecht', false, 'delete',
   array['for delete to app_definer using (true)', 'for select to app_definer using (true)']);
 grant select (id) on sbf_fx.d_kolrecht to app_definer;
 
-insert into sbf_fx.d_vis_false values (1, 'oud'), (2, 'nieuw');
-insert into sbf_fx.d_restr_false values (1, 'oud'), (2, 'nieuw');
-insert into sbf_fx.d_all_true values (1, 'een'), (2, 'twee');
-insert into sbf_fx.d_all_restr values (1, 'een'), (2, 'twee');
+insert into sbf_fx.d_vis_false values (1, 'old'), (2, 'new');
+insert into sbf_fx.d_restr_false values (1, 'old'), (2, 'new');
+insert into sbf_fx.d_all_true values (1, 'one'), (2, 'two');
+insert into sbf_fx.d_all_restr values (1, 'one'), (2, 'two');
 insert into sbf_fx.d_geen_pos values (1, 'a'), (2, 'b');
 insert into sbf_fx.d_notrun values (1, 'a'), (2, 'b');
 insert into sbf_fx.d_kolrecht values (1, 'a'), (2, 'b');
@@ -976,20 +976,20 @@ insert into pg_temp.d_probe values
   ('sbf_fx.d_all_restr', array['id']), ('sbf_fx.d_geen_pos', array['id']), ('sbf_fx.d_notrun', array['id']),
   ('sbf_fx.d_kolrecht', array['id', 'v']);
 insert into pg_temp.d_probe_rij values
-  ('sbf_fx.d_vis_false', 'oud', '{"id": 1}', 'verwijderd', 'expired row'),
-  ('sbf_fx.d_vis_false', 'nieuw', '{"id": 2}', 'beschermd', 'protected boundary case'),
-  ('sbf_fx.d_restr_false', 'oud', '{"id": 1}', 'verwijderd', 'expired row'),
-  ('sbf_fx.d_restr_false', 'nieuw', '{"id": 2}', 'beschermd', 'protected boundary case'),
-  ('sbf_fx.d_all_true', 'een', '{"id": 1}', 'verwijderd', 'full delete access on purpose (queue shape)'),
-  ('sbf_fx.d_all_true', 'twee', '{"id": 2}', 'verwijderd', 'full delete access on purpose (queue shape)'),
-  ('sbf_fx.d_all_restr', 'een', '{"id": 1}', 'verwijderd', 'expected gone, but restrictive SELECT false blocks'),
-  ('sbf_fx.d_all_restr', 'twee', '{"id": 2}', 'verwijderd', 'expected gone, but restrictive SELECT false blocks'),
-  ('sbf_fx.d_geen_pos', 'a', '{"id": 1}', 'beschermd', 'no row at all expected deleted'),
-  ('sbf_fx.d_geen_pos', 'b', '{"id": 2}', 'beschermd', 'no row at all expected deleted'),
-  ('sbf_fx.d_notrun', 'a', '{"id": 1}', 'verwijderd', 'registered but not run'),
-  ('sbf_fx.d_notrun', 'b', '{"id": 2}', 'beschermd', 'registered but not run'),
-  ('sbf_fx.d_kolrecht', 'a', '{"id": 1, "v": "a"}', 'verwijderd', 'filter column v has no SELECT privilege'),
-  ('sbf_fx.d_kolrecht', 'b', '{"id": 2, "v": "b"}', 'beschermd', 'filter column v has no SELECT privilege');
+  ('sbf_fx.d_vis_false', 'old', '{"id": 1}', 'deleted', 'expired row'),
+  ('sbf_fx.d_vis_false', 'new', '{"id": 2}', 'protected', 'protected boundary case'),
+  ('sbf_fx.d_restr_false', 'old', '{"id": 1}', 'deleted', 'expired row'),
+  ('sbf_fx.d_restr_false', 'new', '{"id": 2}', 'protected', 'protected boundary case'),
+  ('sbf_fx.d_all_true', 'one', '{"id": 1}', 'deleted', 'full delete access on purpose (queue shape)'),
+  ('sbf_fx.d_all_true', 'two', '{"id": 2}', 'deleted', 'full delete access on purpose (queue shape)'),
+  ('sbf_fx.d_all_restr', 'one', '{"id": 1}', 'deleted', 'expected gone, but restrictive SELECT false blocks'),
+  ('sbf_fx.d_all_restr', 'two', '{"id": 2}', 'deleted', 'expected gone, but restrictive SELECT false blocks'),
+  ('sbf_fx.d_geen_pos', 'a', '{"id": 1}', 'protected', 'no row at all expected deleted'),
+  ('sbf_fx.d_geen_pos', 'b', '{"id": 2}', 'protected', 'no row at all expected deleted'),
+  ('sbf_fx.d_notrun', 'a', '{"id": 1}', 'deleted', 'registered but not run'),
+  ('sbf_fx.d_notrun', 'b', '{"id": 2}', 'protected', 'registered but not run'),
+  ('sbf_fx.d_kolrecht', 'a', '{"id": 1, "v": "a"}', 'deleted', 'filter column v has no SELECT privilege'),
+  ('sbf_fx.d_kolrecht', 'b', '{"id": 2, "v": "b"}', 'protected', 'filter column v has no SELECT privilege');
 
 -- AC-6: FORCE before the delete.
 select ok(pg_temp.force_alle(), 'database-checks/AC-6: FORCE RLS is on for all registered D tables before the delete');
@@ -1015,26 +1015,26 @@ alter table sbf_fx.d_kolrecht no force row level security;
 select pg_temp.snap_alle() as snap_voor \gset
 rollback to savepoint obs_voor;
 release savepoint obs_voor;
-insert into pg_temp.d_observatie select 'voor', key, value from jsonb_each(:'snap_voor'::jsonb);
+insert into pg_temp.d_observatie select 'before', key, value from jsonb_each(:'snap_voor'::jsonb);
 
 select ok(pg_temp.force_alle(), 'database-checks/AC-6: FORCE RLS is restored after the observation before the delete');
 select is(
-  (select jsonb_array_length(rijen) from pg_temp.d_observatie where moment = 'voor' and tabel = 'app.audit_log'), 2,
+  (select jsonb_array_length(rijen) from pg_temp.d_observatie where moment = 'before' and tabel = 'app.audit_log'), 2,
   'database-checks/AC-7: before the delete both audit sample rows (expired and protected) are in the table');
 select is(
-  (select jsonb_array_length(rijen) from pg_temp.d_observatie where moment = 'voor' and tabel = 'app.rate_limits'), 2,
+  (select jsonb_array_length(rijen) from pg_temp.d_observatie where moment = 'before' and tabel = 'app.rate_limits'), 2,
   'database-checks/AC-7: before the delete both rate-limit sample rows (expired and running) are in the table');
 select is(
-  (select jsonb_array_length(rijen) from pg_temp.d_observatie where moment = 'voor' and tabel = 'app.one_time_use'), 2,
+  (select jsonb_array_length(rijen) from pg_temp.d_observatie where moment = 'before' and tabel = 'app.one_time_use'), 2,
   'database-checks/AC-7: before the delete both claim sample rows (expired and valid) are in the table');
 select is(
-  (select jsonb_array_length(rijen) from pg_temp.d_observatie where moment = 'voor' and tabel = 'public.files'), 3,
+  (select jsonb_array_length(rijen) from pg_temp.d_observatie where moment = 'before' and tabel = 'public.files'), 3,
   'database-checks/AC-7: before the delete all three file sample rows (expired, running and ready) are in the table');
 select is(
-  (select jsonb_array_length(rijen) from pg_temp.d_observatie where moment = 'voor' and tabel = 'app.file_deletions'), 2,
+  (select jsonb_array_length(rijen) from pg_temp.d_observatie where moment = 'before' and tabel = 'app.file_deletions'), 2,
   'database-checks/AC-7: before the delete both queue sample rows of app.file_deletions are in the table');
 select is(
-  (select jsonb_array_length(rijen) from pg_temp.d_observatie where moment = 'voor' and tabel = 'app.mail_outbox'), 2,
+  (select jsonb_array_length(rijen) from pg_temp.d_observatie where moment = 'before' and tabel = 'app.mail_outbox'), 2,
   'database-checks/AC-7: before the delete both outbox sample rows (31 days and today) of app.mail_outbox are in the table');
 -- AC-6/AC-7: under FORCE even the owner does not see the rows; that makes the NO FORCE observation independent.
 select is((select count(*)::integer from sbf_fx.d_vis_false), 0,
@@ -1073,58 +1073,58 @@ alter table sbf_fx.d_kolrecht no force row level security;
 select pg_temp.snap_alle() as snap_na \gset
 rollback to savepoint obs_na;
 release savepoint obs_na;
-insert into pg_temp.d_observatie select 'na', key, value from jsonb_each(:'snap_na'::jsonb);
+insert into pg_temp.d_observatie select 'after', key, value from jsonb_each(:'snap_na'::jsonb);
 
 select ok(pg_temp.force_alle(), 'database-checks/AC-6: FORCE RLS is restored after the observation after the delete');
 -- AC-7/AC-9: the NO FORCE snapshots did see the hidden rows and the failed delete left them unchanged.
-select is(pg_temp.d_uitkomst('sbf_fx.d_vis_false', 'oud'), 'ongewijzigd',
+select is(pg_temp.d_uitkomst('sbf_fx.d_vis_false', 'old'), 'unchanged',
   'database-checks/AC-7: the hidden row old in d_vis_false was seen in both snapshots and stayed unchanged');
-select is(pg_temp.d_uitkomst('sbf_fx.d_vis_false', 'nieuw'), 'ongewijzigd',
+select is(pg_temp.d_uitkomst('sbf_fx.d_vis_false', 'new'), 'unchanged',
   'database-checks/AC-7: the hidden row new in d_vis_false was seen in both snapshots and stayed unchanged');
-select is(pg_temp.d_uitkomst('sbf_fx.d_all_restr', 'een'), 'ongewijzigd',
+select is(pg_temp.d_uitkomst('sbf_fx.d_all_restr', 'one'), 'unchanged',
   'database-checks/AC-9: the row one in d_all_restr was seen in both snapshots and stayed unchanged');
-select is(pg_temp.d_uitkomst('sbf_fx.d_all_restr', 'twee'), 'ongewijzigd',
+select is(pg_temp.d_uitkomst('sbf_fx.d_all_restr', 'two'), 'unchanged',
   'database-checks/AC-9: the row two in d_all_restr was seen in both snapshots and stayed unchanged');
 
 -- AC-6/AC-7: the real tables, rowcount per table and the outcome per row.
 select is((select rijen from pg_temp.d_uitvoering where tabel = 'app.audit_log'), 1,
   'database-checks/AC-7: the one real DELETE as app_definer touches exactly one row in app.audit_log');
-select is(pg_temp.d_uitkomst('app.audit_log', 'oud'), 'verwijderd',
+select is(pg_temp.d_uitkomst('app.audit_log', 'old'), 'deleted',
   'database-checks/AC-7: the expired audit row was observed deleted as owner (id and at in the WHERE)');
-select is(pg_temp.d_uitkomst('app.audit_log', 'nieuw'), 'ongewijzigd',
+select is(pg_temp.d_uitkomst('app.audit_log', 'new'), 'unchanged',
   'database-checks/AC-7: the protected audit row is unchanged in the table; the policy excludes it, not the WHERE');
 select is((select rijen from pg_temp.d_uitvoering where tabel = 'app.rate_limits'), 1,
   'database-checks/AC-7: the one real DELETE as app_definer touches exactly one row in app.rate_limits');
-select is(pg_temp.d_uitkomst('app.rate_limits', 'oud'), 'verwijderd',
+select is(pg_temp.d_uitkomst('app.rate_limits', 'old'), 'deleted',
   'database-checks/AC-7: the expired rate-limit window was observed deleted as owner');
-select is(pg_temp.d_uitkomst('app.rate_limits', 'nieuw'), 'ongewijzigd',
+select is(pg_temp.d_uitkomst('app.rate_limits', 'new'), 'unchanged',
   'database-checks/AC-7: the running window is unchanged in the table (restrictive policy, not the WHERE)');
 select is((select rijen from pg_temp.d_uitvoering where tabel = 'app.one_time_use'), 1,
   'database-checks/AC-7: the one real DELETE as app_definer touches exactly one row in app.one_time_use');
-select is(pg_temp.d_uitkomst('app.one_time_use', 'oud'), 'verwijderd',
+select is(pg_temp.d_uitkomst('app.one_time_use', 'old'), 'deleted',
   'database-checks/AC-7: the expired claim was observed deleted as owner');
-select is(pg_temp.d_uitkomst('app.one_time_use', 'nieuw'), 'ongewijzigd',
+select is(pg_temp.d_uitkomst('app.one_time_use', 'new'), 'unchanged',
   'database-checks/AC-7: the valid claim is unchanged in the table (restrictive policy, not the WHERE)');
 
 select is((select rijen from pg_temp.d_uitvoering where tabel = 'public.files'), 1,
   'database-checks/AC-7: the one real DELETE as app_definer touches exactly one row in public.files (only the expired upload)');
-select is(pg_temp.d_uitkomst('public.files', 'oud'), 'verwijderd',
+select is(pg_temp.d_uitkomst('public.files', 'old'), 'deleted',
   'database-checks/AC-7: the expired pending upload was observed deleted as owner');
-select is(pg_temp.d_uitkomst('public.files', 'lopend'), 'ongewijzigd',
+select is(pg_temp.d_uitkomst('public.files', 'running'), 'unchanged',
   'database-checks/AC-7: the upload within the period is unchanged in the table (policy files_definer_delete_expired, not the WHERE)');
-select is(pg_temp.d_uitkomst('public.files', 'klaar'), 'ongewijzigd',
+select is(pg_temp.d_uitkomst('public.files', 'ready'), 'unchanged',
   'database-checks/AC-7: the ready row is unchanged in the table (upload_expires_at null falls outside the policy, not the WHERE)');
 select is((select rijen from pg_temp.d_uitvoering where tabel = 'app.file_deletions'), 2,
   'database-checks/AC-7: the one real DELETE as app_definer touches both registered queue rows in app.file_deletions');
-select is(pg_temp.d_uitkomst('app.file_deletions', 'een'), 'verwijderd',
+select is(pg_temp.d_uitkomst('app.file_deletions', 'one'), 'deleted',
   'database-checks/AC-7: the first queue row was observed deleted as owner');
-select is(pg_temp.d_uitkomst('app.file_deletions', 'twee'), 'verwijderd',
+select is(pg_temp.d_uitkomst('app.file_deletions', 'two'), 'deleted',
   'database-checks/AC-7: the second queue row was observed deleted as owner (no protected row required)');
 select is((select rijen from pg_temp.d_uitvoering where tabel = 'app.mail_outbox'), 1,
   'database-checks/AC-7: the one real DELETE as app_definer touches exactly one row in app.mail_outbox (only the row older than 30 days)');
-select is(pg_temp.d_uitkomst('app.mail_outbox', 'oud'), 'verwijderd',
+select is(pg_temp.d_uitkomst('app.mail_outbox', 'old'), 'deleted',
   'database-checks/AC-7: the outbox row of 31 days was observed deleted as owner (the delete policy follows the retention period)');
-select is(pg_temp.d_uitkomst('app.mail_outbox', 'nieuw'), 'ongewijzigd',
+select is(pg_temp.d_uitkomst('app.mail_outbox', 'new'), 'unchanged',
   'database-checks/AC-7: the outbox row of today is unchanged in the table (policy mail_outbox_definer_delete, not the WHERE)');
 
 -- AC-6: SELECT privilege on the read filter columns.
@@ -1149,8 +1149,8 @@ select is(
   'database-checks/AC-6: column grant only on id: SELECT on the filter column v is missing');
 select ok(
   pg_temp.rood(array(select x from pg_temp.d_gedrag('sbf_fx.d_kolrecht'::regclass) x
-                     where x like 'D|sbf_fx.d_kolrecht|app_definer|SELECT-recht op v%'),
-               'D|sbf_fx.d_kolrecht|app_definer|SELECT-recht op v'),
+                     where x like 'D|sbf_fx.d_kolrecht|app_definer|SELECT privilege on v%'),
+               'D|sbf_fx.d_kolrecht|app_definer|SELECT privilege on v'),
   'database-checks/AC-6: a filter column without a SELECT grant is red on the privilege (D|table|role|SELECT privilege on column)');
 
 -- AC-7: SELECT using (false) or a restrictive SELECT false hides the positive row: structure green, behaviour red.
@@ -1165,8 +1165,8 @@ select ok(
   'database-checks/AC-7: the behaviour probe is red on rowcount (zero deleted, one expected) with a hiding SELECT policy');
 select ok(
   pg_temp.rood(array(select x from pg_temp.d_gedrag('sbf_fx.d_vis_false'::regclass) x
-                     where x like 'D|sbf_fx.d_vis_false|app_definer|rij oud:%'),
-               'D|sbf_fx.d_vis_false|app_definer|rij oud: ongewijzigd verwacht verwijderd'),
+                     where x like 'D|sbf_fx.d_vis_false|app_definer|row old:%'),
+               'D|sbf_fx.d_vis_false|app_definer|row old: unchanged expected deleted'),
   'database-checks/AC-7: the per-row diagnosis reports for d_vis_false row old: unchanged, expected deleted');
 select is(pg_temp.d_stand_s('sbf_fx.d_restr_false'::regclass), array['sbf_fx.d_restr_false|app_definer'],
   'database-checks/AC-7: with a permissive SELECT policy and a restrictive SELECT false the structure check stays green');
@@ -1178,15 +1178,15 @@ select ok(
                'D|sbf_fx.d_restr_false|app_definer|rowcount'),
   'database-checks/AC-7: the behaviour probe is red on rowcount with a restrictive SELECT policy that hides the row');
 select ok(
-  pg_temp.rood(array(select x from pg_temp.d_gedrag('sbf_fx.d_unreg'::regclass) x), 'D|sbf_fx.d_unreg|app_definer|niet geregistreerd'),
+  pg_temp.rood(array(select x from pg_temp.d_gedrag('sbf_fx.d_unreg'::regclass) x), 'D|sbf_fx.d_unreg|app_definer|not registered'),
   'database-checks/AC-7: a D table without a registered probe is red');
 select ok(
-  pg_temp.rood(array(select x from pg_temp.d_gedrag('sbf_fx.d_notrun'::regclass) x where x like '%|niet uitgevoerd%'),
-               'D|sbf_fx.d_notrun|app_definer|niet uitgevoerd'),
+  pg_temp.rood(array(select x from pg_temp.d_gedrag('sbf_fx.d_notrun'::regclass) x where x like '%|not run%'),
+               'D|sbf_fx.d_notrun|app_definer|not run'),
   'database-checks/AC-7: a registered but not run probe is red');
 select ok(
-  pg_temp.rood(array(select x from pg_temp.d_gedrag('sbf_fx.d_geen_pos'::regclass) x where x like '%|geen rij verwacht verwijderd%'),
-               'D|sbf_fx.d_geen_pos|app_definer|geen rij verwacht verwijderd'),
+  pg_temp.rood(array(select x from pg_temp.d_gedrag('sbf_fx.d_geen_pos'::regclass) x where x like '%|no row expected deleted%'),
+               'D|sbf_fx.d_geen_pos|app_definer|no row expected deleted'),
   'database-checks/AC-7: a registration without any row expected deleted is red');
 
 -- AC-9: full delete access on purpose (ALL using true) with a real probe; a restrictive SELECT false blocks.
@@ -1194,9 +1194,9 @@ select is(pg_temp.d_stand_s('sbf_fx.d_all_true'::regclass), array['sbf_fx.d_all_
   'database-checks/AC-9: a permissive ALL policy using (true) passes the structure check (table discovered)');
 select is((select rijen from pg_temp.d_uitvoering where tabel = 'sbf_fx.d_all_true'), 2,
   'database-checks/AC-9: the one real DELETE touches both registered sample rows (rowcount two)');
-select is(pg_temp.d_uitkomst('sbf_fx.d_all_true', 'een'), 'verwijderd',
+select is(pg_temp.d_uitkomst('sbf_fx.d_all_true', 'one'), 'deleted',
   'database-checks/AC-9: the first sample row was observed deleted as owner');
-select is(pg_temp.d_uitkomst('sbf_fx.d_all_true', 'twee'), 'verwijderd',
+select is(pg_temp.d_uitkomst('sbf_fx.d_all_true', 'two'), 'deleted',
   'database-checks/AC-9: the second sample row was observed deleted as owner (no protected row required)');
 select is(array(select x from pg_temp.d_gedrag('sbf_fx.d_all_true'::regclass) x), '{}'::text[],
   'database-checks/AC-9: the behaviour probe for the full-access table is green');
@@ -1210,8 +1210,8 @@ select ok(
   'database-checks/AC-9: the behaviour probe is red on rowcount (zero deleted, two expected)');
 select ok(
   pg_temp.rood(array(select x from pg_temp.d_gedrag('sbf_fx.d_all_restr'::regclass) x
-                     where x like 'D|sbf_fx.d_all_restr|app_definer|rij een:%'),
-               'D|sbf_fx.d_all_restr|app_definer|rij een: ongewijzigd verwacht verwijderd'),
+                     where x like 'D|sbf_fx.d_all_restr|app_definer|row one:%'),
+               'D|sbf_fx.d_all_restr|app_definer|row one: unchanged expected deleted'),
   'database-checks/AC-9: the per-row diagnosis reports for d_all_restr row one: unchanged, expected deleted');
 
 -- =====================================================================================================================

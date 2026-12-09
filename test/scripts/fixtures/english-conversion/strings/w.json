@@ -546,6 +546,115 @@
       }
     ]
   },
-  "kept": [],
+  "kept": [
+    {
+      "file": "db/tests/export_me.sql",
+      "text": "{\"id\": \"exp-a\", \"naam\": \"Anna Export\", \"email\": \"exp-a@test.local\", \"rol\": \"user\"}",
+      "class": "other-track",
+      "owner": "database"
+    },
+    { "file": "db/tests/export_me.sql", "text": "soort", "class": "other-track", "owner": "database" },
+    {
+      "file": "db/tests/export_me.sql",
+      "text": "app.export_me: mails holds only the mails of A, with soort (privacy/AC-4)",
+      "class": "other-track",
+      "owner": "database"
+    },
+    {
+      "file": "db/tests/export_me.sql",
+      "text": "app.export_me: every mail has exactly soort, status and aangemaakt, without recipient or error message (privacy/AC-3)",
+      "class": "other-track",
+      "owner": "database"
+    },
+    {
+      "file": "db/tests/export_me.sql",
+      "text": "{\"actie\": \"core.account.block\", \"doeltype\": \"account\", \"doelId\": \"exp-a\", \"actor\": \"ander\", \"details\": {}}",
+      "class": "other-track",
+      "owner": "database"
+    },
+    {
+      "file": "db/tests/export_me.sql",
+      "text": "{\"actie\": \"note.write\", \"doeltype\": \"note\", \"doelId\": \"n1\", \"actor\": \"zelf\", \"details\": {\"k\": \"own\"}}",
+      "class": "other-track",
+      "owner": "database"
+    },
+    {
+      "file": "db/tests/export_me.sql",
+      "text": "{\"actie\": \"core.account.unblock\", \"doeltype\": \"account\", \"doelId\": \"exp-c\", \"actor\": \"zelf\", \"details\": {\"self\": \"yes\"}}",
+      "class": "other-track",
+      "owner": "database"
+    },
+    {
+      "file": "db/tests/export_me.sql",
+      "text": "app.export_me: an action of A on another account has its doelId and actor \"zelf\" (privacy/AC-5)",
+      "class": "other-track",
+      "owner": "database"
+    },
+    {
+      "file": "db/tests/export_me.sql",
+      "text": "{\"actie\": \"core.account.reinvite\", \"doeltype\": \"account\", \"doelId\": \"exp-a\", \"actor\": \"systeem\", \"details\": {}}",
+      "class": "other-track",
+      "owner": "database"
+    },
+    {
+      "file": "db/tests/export_me.sql",
+      "text": "{\"actie\": \"core.account.block\", \"doeltype\": \"account\", \"doelId\": \"exp-a\", \"actor\": \"zelf\", \"details\": {\"by\": \"exp-b-ID-123\", \"note\": \"secret-of-b\"}}",
+      "class": "other-track",
+      "owner": "database"
+    },
+    {
+      "file": "db/tests/integration_switches.sql",
+      "text": "configuratie per koppeling, geen persoonsgegevens",
+      "class": "other-track",
+      "owner": "database"
+    },
+    {
+      "file": "db/tests/roles.sql",
+      "text": "P0001|registreer eerst rol boss%",
+      "class": "other-track",
+      "owner": "database"
+    },
+    {
+      "file": "db/tests/schrijfbaarheid.sql",
+      "text": "grant insert (naam) on sbf_fx.%I to app_authenticated",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "db/tests/schrijfbaarheid.sql",
+      "text": "bestand_geen_default",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "db/tests/schrijfbaarheid.sql",
+      "text": "bestand_geen_update",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "db/tests/schrijfbaarheid.sql",
+      "text": "sbf_fx.bestand_geen_default",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "db/tests/schrijfbaarheid.sql",
+      "text": "I|sbf_fx.bestand_geen_default|app_authenticated|status",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    { "file": "db/tests/schrijfbaarheid.sql", "text": "{\"naam\": \"x\"}", "class": "other-track", "owner": "phase-7" },
+    { "file": "db/tests/schrijfbaarheid.sql", "text": "d_geen_pos", "class": "other-track", "owner": "phase-7" },
+    { "file": "db/tests/schrijfbaarheid.sql", "text": "sbf_fx.d_geen_pos", "class": "other-track", "owner": "phase-7" },
+    { "file": "db/tests/schrijfbaarheid.sql", "text": "snap_voor", "class": "other-track", "owner": "phase-7" },
+    {
+      "file": "db/tests/schrijfbaarheid.sql",
+      "text": "D|sbf_fx.d_geen_pos|app_definer|no row expected deleted",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    { "file": "db/tests/schrijfbaarheid.sql", "text": "stempel_voor", "class": "other-track", "owner": "phase-7" }
+  ],
   "deferred": []
 }

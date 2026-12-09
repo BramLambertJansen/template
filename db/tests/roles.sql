@@ -4,7 +4,7 @@
 -- is_mfa_admin. All in one rolled-back transaction. The races (AC-10) are in test/auth/roles-races.int.test.ts.
 -- Everything touching the new objects goes through text (pg_temp.attempt, pg_temp.scalar, results_eq or lives_ok), so
 -- a missing migration shows up as a failing assert, not as an aborted script. Test registry: planner (no beheer),
--- eigenaar (beheer) and toezicht (beheer). pgTAP runs on a fresh, account-free database (as db/tests/user_roles.sql).
+-- owner (beheer) and supervisor (beheer). pgTAP runs on a fresh, account-free database (as db/tests/user_roles.sql).
 begin;
 set search_path = tap, public;
 select plan(118);
@@ -77,14 +77,14 @@ declare v_result text;
 begin
   begin
     alter table public.user_roles drop constraint user_roles_role_fkey;
-    insert into public.user_roles (user_id, role) values ('r-baas', 'baas');
+    insert into public.user_roles (user_id, role) values ('r-boss', 'boss');
     begin
       perform app.assert_roles_registered();
       v_result := '00000';
     exception when others then
       v_result := sqlstate || '|' || sqlerrm;
     end;
-    raise exception 'terugdraaien' using errcode = 'ZZ001';
+    raise exception 'roll back' using errcode = 'ZZ001';
   exception when others then
     if sqlstate <> 'ZZ001' then v_result := 'SETUP|' || sqlerrm; end if;
   end;
@@ -99,21 +99,21 @@ select is(
 );
 select is(pg_temp.scalar($$select app.has_counted_beheer()$$), 'false', 'rollenregister/AC-9: without accounts there is no countable admin');
 select lives_ok($$select app.register_role('planner', false)$$, 'rollenregister/AC-9: without accounts register_role(planner, false) succeeds');
-select lives_ok($$select app.register_role('eigenaar', true)$$, 'rollenregister/AC-9: without accounts register_role(eigenaar, true) succeeds');
-select lives_ok($$select app.register_role('eigenaar', false)$$, 'rollenregister/AC-9: after that register_role(eigenaar, false) succeeds, without holders');
+select lives_ok($$select app.register_role('owner', true)$$, 'rollenregister/AC-9: without accounts register_role(owner, true) succeeds');
+select lives_ok($$select app.register_role('owner', false)$$, 'rollenregister/AC-9: after that register_role(owner, false) succeeds, without holders');
 select results_eq(
-  $$select beheer from app.roles where name = 'eigenaar'$$,
+  $$select beheer from app.roles where name = 'owner'$$,
   $$values (false)$$,
-  'rollenregister/AC-9: register_role is an upsert: eigenaar now has beheer false'
+  'rollenregister/AC-9: register_role is an upsert: owner now has beheer false'
 );
-select lives_ok($$select app.unregister_role('eigenaar')$$, 'rollenregister/AC-9: without holders unregister_role(eigenaar) succeeds');
+select lives_ok($$select app.unregister_role('owner')$$, 'rollenregister/AC-9: without holders unregister_role(owner) succeeds');
 select is(
-  pg_temp.scalar($$select count(*) from app.roles where name = 'eigenaar'$$),
+  pg_temp.scalar($$select count(*) from app.roles where name = 'owner'$$),
   '0',
-  'rollenregister/AC-9: after that eigenaar is no longer in app.roles'
+  'rollenregister/AC-9: after that owner is no longer in app.roles'
 );
-select lives_ok($$select app.register_role('eigenaar', true)$$, 'setup: eigenaar again with beheer');
-select lives_ok($$select app.register_role('toezicht', true)$$, 'setup: toezicht with beheer');
+select lives_ok($$select app.register_role('owner', true)$$, 'setup: owner again with beheer');
+select lives_ok($$select app.register_role('supervisor', true)$$, 'setup: supervisor with beheer');
 
 -- ===== The table (Data changes 1) =====
 select is(to_regclass('app.roles')::text, 'app.roles', 'app.roles: the table exists in schema app');
@@ -331,8 +331,8 @@ select is(
 );
 
 -- ===== Test users =====
--- r-eig (eigenaar, countable), r-blk (admin, blocked), r-dea (toezicht, deactivated), r-inv (eigenaar, invited: no
--- credential account), r-pl (planner), r-usr and r-tgt (user), r-adm (admin, countable later), r-baas (without a role).
+-- r-eig (owner, countable), r-blk (admin, blocked), r-dea (supervisor, deactivated), r-inv (owner, invited: no
+-- credential account), r-pl (planner), r-usr and r-tgt (user), r-adm (admin, countable later), r-boss (without a role).
 insert into better_auth."user" (id, name, email, "emailVerified") values
   ('r-eig', 'Owner', 'r-eig@test.local', true),
   ('r-blk', 'Blocked', 'r-blk@test.local', true),
@@ -342,7 +342,7 @@ insert into better_auth."user" (id, name, email, "emailVerified") values
   ('r-usr', 'User', 'r-usr@test.local', true),
   ('r-tgt', 'Target', 'r-tgt@test.local', true),
   ('r-adm', 'Admin', 'r-adm@test.local', true),
-  ('r-baas', 'Without a role', 'r-baas@test.local', true);
+  ('r-boss', 'Without a role', 'r-boss@test.local', true);
 insert into better_auth.account (id, "accountId", "providerId", "userId", password, "createdAt", "updatedAt") values
   ('racc-eig', 'r-eig', 'credential', 'r-eig', 'hash', now(), now()),
   ('racc-blk', 'r-blk', 'credential', 'r-blk', 'hash', now(), now()),
@@ -353,10 +353,10 @@ insert into better_auth.account (id, "accountId", "providerId", "userId", passwo
   ('racc-adm', 'r-adm', 'credential', 'r-adm', 'hash', now(), now());
 select is(
   pg_temp.attempt($$select app.assign_role('r-usr', 'user'), app.assign_role('r-tgt', 'user'), app.assign_role('r-pl', 'planner'),
-                         app.assign_role('r-blk', 'admin'), app.assign_role('r-dea', 'toezicht'), app.assign_role('r-inv', 'eigenaar'),
-                         app.assign_role('r-eig', 'eigenaar')$$),
+                         app.assign_role('r-blk', 'admin'), app.assign_role('r-dea', 'supervisor'), app.assign_role('r-inv', 'owner'),
+                         app.assign_role('r-eig', 'owner')$$),
   '00000',
-  'setup: roles assigned, also an admin role of the app (eigenaar, toezicht) and a planner'
+  'setup: roles assigned, also an admin role of the app (owner, supervisor) and a planner'
 );
 update better_auth."user" set blocked_at = now() where id = 'r-blk';
 update better_auth."user" set deactivated_at = now() where id = 'r-dea';
@@ -368,7 +368,7 @@ select results_eq(
       and exists (select 1 from better_auth.account a where a."userId" = u.id and a."providerId" = 'credential')
     order by 1$$,
   $$values ('r-eig')$$,
-  'precondition: r-eig (eigenaar) is the only countable admin; blocked, deactivated and invited do not count'
+  'precondition: r-eig (owner) is the only countable admin; blocked, deactivated and invited do not count'
 );
 select is(
   pg_temp.scalar($$select count(*) from public.user_roles ur join app.roles r on r.name = ur.role where r.beheer$$),
@@ -377,33 +377,33 @@ select is(
 );
 select is(pg_temp.scalar($$select app.has_counted_beheer()$$), 'true', 'precondition: app.has_counted_beheer() is true with r-eig');
 
--- ===== rollenregister/AC-7: the last countable admin (eigenaar) =====
+-- ===== rollenregister/AC-7: the last countable admin (owner) =====
 -- The actor is r-dea: an admin role with MFA (enough for the database), not countable itself.
 select is(
   pg_temp.attempt_as('app_authenticated', 'r-dea', 'mfa', $$select app.set_account_blocked('r-eig', true)$$),
   'P0001|LAST_ADMIN',
-  'rollenregister/AC-7: blocking the last countable admin (eigenaar) gives LAST_ADMIN'
+  'rollenregister/AC-7: blocking the last countable admin (owner) gives LAST_ADMIN'
 );
 select is(
   pg_temp.attempt_as('app_authenticated', 'r-dea', 'mfa', $$select app.set_account_deactivated('r-eig', true)$$),
   'P0001|LAST_ADMIN',
-  'rollenregister/AC-7: deactivating the last countable admin (eigenaar) gives LAST_ADMIN'
+  'rollenregister/AC-7: deactivating the last countable admin (owner) gives LAST_ADMIN'
 );
 select is(
   pg_temp.attempt($$select app.assign_role('r-eig', 'user')$$),
   'P0001|LAST_ADMIN',
-  'rollenregister/AC-7: demoting the last countable admin (eigenaar) to user gives LAST_ADMIN'
+  'rollenregister/AC-7: demoting the last countable admin (owner) to user gives LAST_ADMIN'
 );
 select is(
   pg_temp.attempt($$delete from better_auth."user" where id = 'r-eig'$$),
   'P0001|LAST_ADMIN',
-  'rollenregister/AC-7: deleting the last countable admin (eigenaar) gives LAST_ADMIN (cascade to user_roles)'
+  'rollenregister/AC-7: deleting the last countable admin (owner) gives LAST_ADMIN (cascade to user_roles)'
 );
 select results_eq(
   $$select u.blocked_at is null, u.deactivated_at is null, ur.role from better_auth."user" u
     join public.user_roles ur on ur.user_id = u.id where u.id = 'r-eig'$$,
-  $$values (true, true, 'eigenaar')$$,
-  'rollenregister/AC-7: everything rolled back: r-eig still exists, is not blocked or deactivated and stays eigenaar'
+  $$values (true, true, 'owner')$$,
+  'rollenregister/AC-7: everything rolled back: r-eig still exists, is not blocked or deactivated and stays owner'
 );
 select is(
   pg_temp.scalar($$select count(*) from app.audit_log where target_id = 'r-eig'$$),
@@ -412,29 +412,29 @@ select is(
 );
 select lives_ok(
   $$select app.assign_role('r-eig', 'admin')$$,
-  'rollenregister/AC-7: eigenaar to admin succeeds (beheer stays beheer)'
+  'rollenregister/AC-7: owner to admin succeeds (beheer stays beheer)'
 );
 select lives_ok(
-  $$select app.assign_role('r-eig', 'eigenaar')$$,
-  'rollenregister/AC-7: and admin back to eigenaar succeeds too'
+  $$select app.assign_role('r-eig', 'owner')$$,
+  'rollenregister/AC-7: and admin back to owner succeeds too'
 );
 
--- ===== rollenregister/AC-8: register_role when only eigenaar has countable holders =====
+-- ===== rollenregister/AC-8: register_role when only owner has countable holders =====
 select is(
-  pg_temp.attempt($$select app.register_role('eigenaar', false)$$),
+  pg_temp.attempt($$select app.register_role('owner', false)$$),
   'P0001|LAST_ADMIN',
-  'rollenregister/AC-8: register_role(eigenaar, false) while only eigenaar has countable holders gives LAST_ADMIN'
+  'rollenregister/AC-8: register_role(owner, false) while only owner has countable holders gives LAST_ADMIN'
 );
 select results_eq(
-  $$select beheer from app.roles where name = 'eigenaar'$$,
+  $$select beheer from app.roles where name = 'owner'$$,
   $$values (true)$$,
-  'rollenregister/AC-8: beheer of eigenaar stays true'
+  'rollenregister/AC-8: beheer of owner stays true'
 );
 select lives_ok(
-  $$select app.register_role('toezicht', false)$$,
-  'rollenregister/AC-8: a role without countable holders (toezicht: only a deactivated one) may lose its beheer'
+  $$select app.register_role('supervisor', false)$$,
+  'rollenregister/AC-8: a role without countable holders (supervisor: only a deactivated one) may lose its beheer'
 );
-select lives_ok($$select app.register_role('toezicht', true)$$, 'setup: toezicht with beheer again');
+select lives_ok($$select app.register_role('supervisor', true)$$, 'setup: supervisor with beheer again');
 
 -- ===== Phase D: a second countable admin (admin) =====
 select is(
@@ -445,7 +445,7 @@ select is(
 select is(
   pg_temp.attempt_as('app_authenticated', 'r-dea', 'mfa', $$select app.set_account_blocked('r-eig', true)$$),
   '00000',
-  'rollenregister/AC-7: with a countable admin added blocking eigenaar does succeed'
+  'rollenregister/AC-7: with a countable admin added blocking owner does succeed'
 );
 select is(
   pg_temp.attempt_as('app_authenticated', 'r-dea', 'mfa', $$select app.set_account_blocked('r-eig', false)$$),
@@ -454,40 +454,40 @@ select is(
 );
 select lives_ok(
   $$select app.assign_role('r-eig', 'user')$$,
-  'rollenregister/AC-7: with a countable admin added demoting eigenaar to user does succeed'
+  'rollenregister/AC-7: with a countable admin added demoting owner to user does succeed'
 );
-select lives_ok($$select app.assign_role('r-eig', 'eigenaar')$$, 'setup: r-eig eigenaar again');
+select lives_ok($$select app.assign_role('r-eig', 'owner')$$, 'setup: r-eig owner again');
 select lives_ok(
-  $$select app.register_role('eigenaar', false)$$,
-  'rollenregister/AC-8: with a countable admin added register_role(eigenaar, false) succeeds'
+  $$select app.register_role('owner', false)$$,
+  'rollenregister/AC-8: with a countable admin added register_role(owner, false) succeeds'
 );
 select results_eq(
-  $$select beheer from app.roles where name = 'eigenaar'$$,
+  $$select beheer from app.roles where name = 'owner'$$,
   $$values (false)$$,
-  'rollenregister/AC-8: beheer of eigenaar is now false'
+  'rollenregister/AC-8: beheer of owner is now false'
 );
 
 -- ===== rollenregister/AC-16: the beheer flag decides is_mfa_admin and the account functions =====
 select is(
   pg_temp.scalar_as('app_authenticated', 'r-eig', 'mfa', $$select app.is_mfa_admin()$$),
   'false',
-  'rollenregister/AC-16: eigenaar loses beheer: an mfa session is no longer an admin (is_mfa_admin false)'
+  'rollenregister/AC-16: owner loses beheer: an mfa session is no longer an admin (is_mfa_admin false)'
 );
 select is(
   left(pg_temp.attempt_as('app_authenticated', 'r-eig', 'mfa', $$select app.assign_role('r-usr', 'user')$$), 5),
   '42501',
-  'rollenregister/AC-16: eigenaar without beheer: app.assign_role gives 42501 even with an mfa session'
+  'rollenregister/AC-16: owner without beheer: app.assign_role gives 42501 even with an mfa session'
 );
 select is(
   pg_temp.scalar_as('app_authenticated', 'r-eig', 'mfa', $$select count(*) from app.audit_log$$),
   '0',
-  'rollenregister/AC-16: eigenaar without beheer: app.audit_log stays empty even with an mfa session'
+  'rollenregister/AC-16: owner without beheer: app.audit_log stays empty even with an mfa session'
 );
-select lives_ok($$select app.register_role('eigenaar', true)$$, 'rollenregister/AC-16: eigenaar gets beheer again');
+select lives_ok($$select app.register_role('owner', true)$$, 'rollenregister/AC-16: owner gets beheer again');
 select is(
   pg_temp.scalar_as('app_authenticated', 'r-eig', 'mfa', $$select app.is_mfa_admin()$$),
   'true',
-  'rollenregister/AC-16: eigenaar with beheer and an mfa session is is_mfa_admin'
+  'rollenregister/AC-16: owner with beheer and an mfa session is is_mfa_admin'
 );
 select lives_ok($$select app.register_role('planner', true)$$, 'rollenregister/AC-16: planner gets beheer');
 select is(
@@ -502,21 +502,21 @@ select is(
 );
 select lives_ok($$select app.register_role('planner', false)$$, 'rollenregister/AC-16: planner loses beheer again');
 
--- ===== rollenregister/AC-3: eigenaar with password =====
+-- ===== rollenregister/AC-3: owner with password =====
 select is(
   pg_temp.scalar_as('app_authenticated', 'r-eig', 'password', $$select app.is_mfa_admin()$$),
   'false',
-  'rollenregister/AC-3: eigenaar with a password session: app.is_mfa_admin() is false'
+  'rollenregister/AC-3: owner with a password session: app.is_mfa_admin() is false'
 );
 select is(
   pg_temp.scalar_as('app_authenticated', 'r-eig', 'mfa', $$select app.is_mfa_admin()$$),
   'true',
-  'rollenregister/AC-3: eigenaar with an mfa session: app.is_mfa_admin() is true'
+  'rollenregister/AC-3: owner with an mfa session: app.is_mfa_admin() is true'
 );
 select is(
   pg_temp.scalar_as('app_authenticated', 'r-dea', 'mfa', $$select app.is_mfa_admin()$$),
   'true',
-  'rollenregister/AC-3: toezicht (beheer) with an mfa session: app.is_mfa_admin() is true'
+  'rollenregister/AC-3: supervisor (beheer) with an mfa session: app.is_mfa_admin() is true'
 );
 select is(
   pg_temp.scalar_as('app_authenticated', 'r-adm', 'password', $$select app.is_mfa_admin()$$),
@@ -526,34 +526,34 @@ select is(
 select is(
   left(pg_temp.attempt_as('app_authenticated', 'r-eig', 'password', $$select app.assign_role('r-usr', 'user')$$), 5),
   '42501',
-  'rollenregister/AC-3: eigenaar with a password session: app.assign_role gives 42501'
+  'rollenregister/AC-3: owner with a password session: app.assign_role gives 42501'
 );
 select is(
   pg_temp.scalar_as('app_authenticated', 'r-eig', 'password', $$select count(*) from app.accounts$$),
   '0',
-  'rollenregister/AC-3: eigenaar with a password session sees nothing in app.accounts'
+  'rollenregister/AC-3: owner with a password session sees nothing in app.accounts'
 );
 
--- ===== rollenregister/AC-4: eigenaar with mfa =====
+-- ===== rollenregister/AC-4: owner with mfa =====
 select is(
   pg_temp.attempt_as('app_authenticated', 'r-eig', 'mfa', $$select app.assign_role('r-usr', 'user')$$),
   '00000',
-  'rollenregister/AC-4: eigenaar with mfa: app.assign_role succeeds'
+  'rollenregister/AC-4: owner with mfa: app.assign_role succeeds'
 );
 select is(
   pg_temp.attempt_as('app_authenticated', 'r-eig', 'mfa', $$select app.set_account_blocked('r-tgt', true)$$),
   '00000',
-  'rollenregister/AC-4: eigenaar with mfa: app.set_account_blocked succeeds'
+  'rollenregister/AC-4: owner with mfa: app.set_account_blocked succeeds'
 );
 select is(
   pg_temp.scalar_as('app_authenticated', 'r-eig', 'mfa', $$select count(*) from app.audit_log where action = 'core.account.block' and target_id = 'r-tgt' and actor_id = 'r-eig'$$),
   '1',
-  'rollenregister/AC-4: eigenaar with mfa reads app.audit_log: the block is in it with them as actor'
+  'rollenregister/AC-4: owner with mfa reads app.audit_log: the block is in it with them as actor'
 );
 select is(
   pg_temp.scalar_as('app_authenticated', 'r-eig', 'mfa', $$select count(*) > 0 from app.accounts$$),
   'true',
-  'rollenregister/AC-4: eigenaar with mfa reads app.accounts'
+  'rollenregister/AC-4: owner with mfa reads app.accounts'
 );
 select is(
   pg_temp.attempt_as('app_authenticated', 'r-eig', 'mfa', $$select app.set_account_blocked('r-tgt', false)$$),
@@ -656,7 +656,7 @@ select lives_ok(
 );
 select lives_ok($$select app.unregister_role(repeat('a', 32))$$, 'setup: the role of 32 characters removed again');
 select is(
-  left(pg_temp.attempt($$select app.register_role('1baas', false)$$), 5),
+  left(pg_temp.attempt($$select app.register_role('1boss', false)$$), 5),
   '23514',
   'rollenregister/AC-11: a name that starts with a digit fails the CHECK (23514)'
 );
@@ -683,7 +683,7 @@ select results_eq(
 
 -- ===== rollenregister/AC-12: the FK =====
 select is(
-  left(pg_temp.attempt($$select app.assign_role('r-usr', 'baas')$$), 5),
+  left(pg_temp.attempt($$select app.assign_role('r-usr', 'boss')$$), 5),
   '23503',
   'rollenregister/AC-12: assign_role with a role that is not in app.roles gives 23503'
 );
@@ -706,18 +706,18 @@ select is(
 );
 select alike(
   pg_temp.assert_with_unregistered_row(),
-  'P0001|registreer eerst rol baas%',
-  'rollenregister/AC-17: with the FK gone and a row with role baas, assert_roles_registered gives P0001 with the message that names role baas'
+  'P0001|registreer eerst rol boss%',
+  'rollenregister/AC-17: with the FK gone and a row with role boss, assert_roles_registered gives P0001 with the message that names role boss'
 );
 select results_eq(
   $$select count(*)::integer from pg_catalog.pg_constraint where conname = 'user_roles_role_fkey' and conrelid = 'public.user_roles'::regclass$$,
   $$values (1)$$,
-  'rollenregister/AC-17: the test transaction rolled back the FK and the row with role baas'
+  'rollenregister/AC-17: the test transaction rolled back the FK and the row with role boss'
 );
 select is(
-  pg_temp.scalar($$select count(*) from public.user_roles where role = 'baas'$$),
+  pg_temp.scalar($$select count(*) from public.user_roles where role = 'boss'$$),
   '0',
-  'rollenregister/AC-17: no row with role baas is left in user_roles'
+  'rollenregister/AC-17: no row with role boss is left in user_roles'
 );
 
 select * from finish();

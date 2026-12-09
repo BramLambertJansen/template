@@ -93,13 +93,13 @@ $$;
 -- No privilege on a table, view or sequence in public or app, no other schema privilege, no other function.
 create function pg_temp.auth_service_buiten_better_auth() returns setof text language sql stable as $$
   select v.regel from (
-    select format('%s op %I.%I', p.recht, n.nspname, c.relname) as regel
+    select format('%s on %I.%I', p.recht, n.nspname, c.relname) as regel
     from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
     cross join (values ('SELECT'), ('INSERT'), ('UPDATE'), ('DELETE'), ('TRUNCATE'), ('REFERENCES'), ('TRIGGER')) p (recht)
     where c.relkind in ('r', 'p', 'v', 'm', 'f') and n.nspname in ('public', 'app')
       and case when c.relkind in ('r', 'p', 'v', 'm', 'f') then pg_catalog.has_table_privilege('auth_service', c.oid, p.recht) else false end
     union all
-    select format('kolomrecht %s op %I.%I', p.recht, n.nspname, c.relname)
+    select format('column privilege %s on %I.%I', p.recht, n.nspname, c.relname)
     from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
     cross join (values ('SELECT'), ('INSERT'), ('UPDATE'), ('REFERENCES')) p (recht)
     where c.relkind in ('r', 'p', 'v', 'm', 'f') and n.nspname in ('public', 'app')
@@ -108,17 +108,17 @@ create function pg_temp.auth_service_buiten_better_auth() returns setof text lan
           and pg_catalog.has_any_column_privilege('auth_service', c.oid, p.recht)
         else false end
     union all
-    select format('usage op reeks %I.%I', n.nspname, c.relname)
+    select format('usage on sequence %I.%I', n.nspname, c.relname)
     from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
     where c.relkind = 'S' and n.nspname in ('public', 'app')
       -- CASE: otherwise the planner may call the function on a non-sequence before the filter on relkind.
       and case when c.relkind = 'S' then pg_catalog.has_sequence_privilege('auth_service', c.oid, 'USAGE') else false end
     union all
-    select format('%s op schema %s', s.recht, s.schema)
+    select format('%s on schema %s', s.recht, s.schema)
     from (values ('public', 'USAGE'), ('public', 'CREATE'), ('app', 'CREATE')) s (schema, recht)
     where pg_catalog.has_schema_privilege('auth_service', s.schema, s.recht)
     union all
-    select 'execute op ' || f.functie
+    select 'execute on ' || f.functie
     from functies f left join catalogus c using (functie)
     where coalesce(c.klasse, '') <> 'auth' and pg_catalog.has_function_privilege('auth_service', f.oid, 'execute')
   ) v order by 1
@@ -208,7 +208,7 @@ revoke execute on function app.catalogus_probe() from app_authenticated;
 grant execute on function app.catalogus_probe() to auth_service;
 select is(
   array(select pg_temp.auth_service_buiten_better_auth()),
-  array['execute op app.catalogus_probe()'],
+  array['execute on app.catalogus_probe()'],
   'check: auth_service with execute on a function outside class auth is caught'
 );
 

@@ -268,7 +268,7 @@ select is(pg_temp.rows_as('f-a', $$insert into public.files (owner_id, filename,
   values ('f-b', 'pgtap-vreemd.pdf', 'application/pdf', 1, now() + interval '1 day')$$), 'ERROR 42501',
   'files_insert_own: an insert with the owner_id of another fails with 42501');
 select is(pg_temp.rows_as('f-a', $$insert into public.files (owner_id, filename, content_type, size_bytes, upload_expires_at)
-  values ('f-a', 'pgtap-eigen-owner.pdf', 'application/pdf', 1, now() + interval '1 day')$$), 'ERROR 42501',
+  values ('f-a', 'pgtap-own-owner.pdf', 'application/pdf', 1, now() + interval '1 day')$$), 'ERROR 42501',
   'files_insert_own: the own owner_id cannot be chosen either (42501)');
 select is(pg_temp.rows_as('f-a', $$insert into public.files (id, filename, content_type, size_bytes, upload_expires_at)
   values (gen_random_uuid(), 'pgtap-id.pdf', 'application/pdf', 1, now() + interval '1 day')$$), 'ERROR 42501',
@@ -299,10 +299,10 @@ select is(
 );
 
 -- ===== The status CHECK in both directions =====
-select is(pg_temp.rows_as('f-a', pg_temp.insert_sql('filename, content_type, size_bytes', $$'pgtap-zonder-verloop.pdf', 'application/pdf', 1$$)),
+select is(pg_temp.rows_as('f-a', pg_temp.insert_sql('filename, content_type, size_bytes', $$'pgtap-without-expiry.pdf', 'application/pdf', 1$$)),
   'ERROR 23514', 'public.files: a pending row without upload_expires_at fails with 23514');
 select is(pg_temp.rows_as('f-a', pg_temp.insert_sql('filename, content_type, size_bytes, upload_expires_at, status',
-  $$'pgtap-ready-met-verloop.pdf', 'application/pdf', 1, now() + interval '1 day', 'ready'$$)),
+  $$'pgtap-ready-with-expiry.pdf', 'application/pdf', 1, now() + interval '1 day', 'ready'$$)),
   'ERROR 42501', 'public.files: an insert with status (no column privilege) fails with 42501');
 select is(pg_temp.rows_as('f-a', $$update public.files set status = 'ready', completed_at = now() where filename = 'pgtap-a-pending.pdf'$$),
   'ERROR 23514', 'public.files: ready with an upload_expires_at fails with 23514');

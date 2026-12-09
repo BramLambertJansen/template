@@ -48,7 +48,7 @@ select is(
 -- violation, with the name of table and constraint.
 -- ---------------------------------------------------------------------------------------------------------------------
 create function pg_temp.fk_user_afwijkingen() returns setof text language sql stable as $$
-  select format('%I.%I: foreign key %I naar better_auth."user" zonder on delete cascade of set null', n.nspname, c.relname, k.conname)
+  select format('%I.%I: foreign key %I to better_auth."user" without on delete cascade or set null', n.nspname, c.relname, k.conname)
   from pg_catalog.pg_constraint k
   join pg_catalog.pg_class c on c.oid = k.conrelid
   join pg_catalog.pg_namespace n on n.oid = c.relnamespace
@@ -89,8 +89,8 @@ create table app.ac2_probe_null (
 select is(
   array(select pg_temp.fk_user_afwijkingen()),
   array[
-    'app.ac2_probe_restrict: foreign key ac2_probe_restrict_fk naar better_auth."user" zonder on delete cascade of set null',
-    'public.ac2_probe_kaal: foreign key ac2_probe_kaal_fk naar better_auth."user" zonder on delete cascade of set null'
+    'app.ac2_probe_restrict: foreign key ac2_probe_restrict_fk to better_auth."user" without on delete cascade or set null',
+    'public.ac2_probe_kaal: foreign key ac2_probe_kaal_fk to better_auth."user" without on delete cascade or set null'
   ],
   'migratiepoorten/AC-2: references better_auth."user" (id) without on delete (and with restrict) is caught; on delete cascade and on delete set null are not'
 );

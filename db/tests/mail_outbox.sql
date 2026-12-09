@@ -174,31 +174,31 @@ select results_eq(
 select results_eq(
   $$select r.rowtype, left(pg_temp.try_as('app_migrator', r.stmt), 5)
     from (values
-      ('kind met hoofdletter', $s$insert into app.mail_outbox (kind, user_id) values ('Core.invitation', 'mo-chk')$s$),
-      ('kind zonder punt', $s$insert into app.mail_outbox (kind, user_id) values ('core', 'mo-chk')$s$),
-      ('kind eindigt op punt', $s$insert into app.mail_outbox (kind, user_id) values ('core.', 'mo-chk')$s$),
-      ('attempts negatief', $s$insert into app.mail_outbox (kind, user_id, attempts) values ('core.invitation', 'mo-chk', -1)$s$),
-      ('sent en failed beide', $s$insert into app.mail_outbox (kind, user_id, sent_at, failed_at) values ('core.invitation', 'mo-chk', pg_catalog.now(), pg_catalog.now())$s$),
-      ('last_error buiten de lijst', $s$insert into app.mail_outbox (kind, user_id, last_error) values ('core.invitation', 'mo-chk', 'FOUT')$s$),
-      ('recipient na verzenden', $s$insert into app.mail_outbox (kind, user_id, recipient, sent_at) values ('app.note', 'mo-chk', 'a@test.local', pg_catalog.now())$s$),
-      ('recipient na falen', $s$insert into app.mail_outbox (kind, user_id, recipient, failed_at) values ('app.note', 'mo-chk', 'a@test.local', pg_catalog.now())$s$)
+      ('kind with capital', $s$insert into app.mail_outbox (kind, user_id) values ('Core.invitation', 'mo-chk')$s$),
+      ('kind without dot', $s$insert into app.mail_outbox (kind, user_id) values ('core', 'mo-chk')$s$),
+      ('kind ends with dot', $s$insert into app.mail_outbox (kind, user_id) values ('core.', 'mo-chk')$s$),
+      ('attempts negative', $s$insert into app.mail_outbox (kind, user_id, attempts) values ('core.invitation', 'mo-chk', -1)$s$),
+      ('sent and failed both', $s$insert into app.mail_outbox (kind, user_id, sent_at, failed_at) values ('core.invitation', 'mo-chk', pg_catalog.now(), pg_catalog.now())$s$),
+      ('last_error outside the list', $s$insert into app.mail_outbox (kind, user_id, last_error) values ('core.invitation', 'mo-chk', 'BOGUS')$s$),
+      ('recipient after sending', $s$insert into app.mail_outbox (kind, user_id, recipient, sent_at) values ('app.note', 'mo-chk', 'a@test.local', pg_catalog.now())$s$),
+      ('recipient after failure', $s$insert into app.mail_outbox (kind, user_id, recipient, failed_at) values ('app.note', 'mo-chk', 'a@test.local', pg_catalog.now())$s$)
     ) r (rowtype, stmt) order by r.rowtype collate "C"$$,
-  $$values ('attempts negatief', '23514'), ('kind eindigt op punt', '23514'), ('kind met hoofdletter', '23514'),
-           ('kind zonder punt', '23514'), ('last_error buiten de lijst', '23514'), ('recipient na falen', '23514'),
-           ('recipient na verzenden', '23514'), ('sent en failed beide', '23514')$$,
+  $$values ('attempts negative', '23514'), ('kind ends with dot', '23514'), ('kind with capital', '23514'),
+           ('kind without dot', '23514'), ('last_error outside the list', '23514'), ('recipient after failure', '23514'),
+           ('recipient after sending', '23514'), ('sent and failed both', '23514')$$,
   'app.mail_outbox: the CHECKs on kind, attempts, sent_at/failed_at, last_error and recipient refuse with 23514 (outbox/AC-1)'
 );
 select results_eq(
   $$select r.rowtype, pg_temp.try_as('app_migrator', r.stmt)
     from (values
       ('kind core.password_reset', $s$insert into app.mail_outbox (kind, user_id) values ('core.password_reset', 'mo-chk')$s$),
-      ('kind met onderstreep en drie delen', $s$insert into app.mail_outbox (kind, user_id) values ('app.note_x.y', 'mo-chk')$s$),
-      ('app-soort met adres', $s$insert into app.mail_outbox (kind, user_id, recipient) values ('app.note', 'mo-chk', 'a@test.local')$s$),
-      ('verzonden zonder adres', $s$insert into app.mail_outbox (kind, user_id, sent_at, last_error) values ('core.invitation', 'mo-chk', pg_catalog.now(), 'SMTP_ERROR')$s$),
-      ('mislukt zonder adres', $s$insert into app.mail_outbox (kind, user_id, failed_at, last_error, attempts) values ('core.invitation', 'mo-chk', pg_catalog.now(), 'INTERNAL_ERROR', 5)$s$)
+      ('kind with underscore and three parts', $s$insert into app.mail_outbox (kind, user_id) values ('app.note_x.y', 'mo-chk')$s$),
+      ('app-kind with address', $s$insert into app.mail_outbox (kind, user_id, recipient) values ('app.note', 'mo-chk', 'a@test.local')$s$),
+      ('sent without address', $s$insert into app.mail_outbox (kind, user_id, sent_at, last_error) values ('core.invitation', 'mo-chk', pg_catalog.now(), 'SMTP_ERROR')$s$),
+      ('failed without address', $s$insert into app.mail_outbox (kind, user_id, failed_at, last_error, attempts) values ('core.invitation', 'mo-chk', pg_catalog.now(), 'INTERNAL_ERROR', 5)$s$)
     ) r (rowtype, stmt) order by r.rowtype collate "C"$$,
-  $$values ('app-soort met adres', '00000'), ('kind core.password_reset', '00000'), ('kind met onderstreep en drie delen', '00000'),
-           ('mislukt zonder adres', '00000'), ('verzonden zonder adres', '00000')$$,
+  $$values ('app-kind with address', '00000'), ('failed without address', '00000'), ('kind core.password_reset', '00000'),
+           ('kind with underscore and three parts', '00000'), ('sent without address', '00000')$$,
   'app.mail_outbox: valid combinations are not refused (control on the CHECKs, outbox/AC-1)'
 );
 select is(
@@ -407,13 +407,13 @@ select is(left(pg_temp.enq('mo-t2'), 5), '42501', 'app.enqueue_mail: an admin wi
 call pg_temp.act('mo-admin', 'mfa');
 select is(left(pg_temp.enq('mo-t2', 'app.unknown'), 5), '22023', 'app.enqueue_mail: kind app.unknown fails with 22023 (outbox/AC-5)');
 select is(left(pg_temp.enq('mo-t2', 'core.other'), 5), '22023', 'app.enqueue_mail: a core kind outside the allowlist fails with 22023 (outbox/AC-5)');
-select is(left(pg_temp.enq('bestaat-niet'), 5), '23503', 'app.enqueue_mail: an unknown user fails with 23503 (outbox/AC-5)');
+select is(left(pg_temp.enq('does-not-exist'), 5), '23503', 'app.enqueue_mail: an unknown user fails with 23503 (outbox/AC-5)');
 call pg_temp.act('mo-user', 'mfa');
 select is(left(pg_temp.enq('mo-t2', 'app.unknown'), 5), '22023', 'app.enqueue_mail: the kind is checked before the role: a user with app.unknown gets 22023 (outbox/AC-5)');
 call pg_temp.act('', '');
 select is(left(pg_temp.enq('mo-t2', 'app.unknown'), 5), '42501', 'app.enqueue_mail: the actor is checked first: without an actor with app.unknown gets 42501 (outbox/AC-5)');
 select is(
-  (select count(*)::integer from app.mail_outbox where user_id in ('mo-t2', 'bestaat-niet')),
+  (select count(*)::integer from app.mail_outbox where user_id in ('mo-t2', 'does-not-exist')),
   0,
   'app.enqueue_mail: a refused enqueue leaves no row (outbox/AC-5)'
 );
@@ -424,14 +424,14 @@ begin
   begin
     set local role app_authenticated;
     perform app.enqueue_mail('core.invitation', p_user);
-    raise exception 'na de enqueue';
+    raise exception 'after the enqueue';
   exception when others then
     reset role;
     return sqlerrm;
   end;
 end $$;
 call pg_temp.act('mo-admin', 'mfa');
-select is(pg_temp.enqueue_then_fail('mo-t3'), 'na de enqueue', 'app.enqueue_mail: the enqueue succeeds and then the transaction fails (outbox/AC-6)');
+select is(pg_temp.enqueue_then_fail('mo-t3'), 'after the enqueue', 'app.enqueue_mail: the enqueue succeeds and then the transaction fails (outbox/AC-6)');
 select is(
   (select count(*)::integer from app.mail_outbox where user_id = 'mo-t3'),
   0,
@@ -517,7 +517,7 @@ select is(
   'app.mail_outbox: the cascade leaves the rows of other users alone (outbox/AC-12)'
 );
 select is(
-  left(pg_temp.try_as('app_migrator', $$insert into app.mail_outbox (kind, user_id) values ('core.invitation', 'bestaat-niet')$$), 5),
+  left(pg_temp.try_as('app_migrator', $$insert into app.mail_outbox (kind, user_id) values ('core.invitation', 'does-not-exist')$$), 5),
   '23503',
   'app.mail_outbox: a row for an unknown user fails with 23503 (outbox/AC-1, outbox/AC-12)'
 );

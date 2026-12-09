@@ -62,8 +62,8 @@ do $$ begin
   perform set_config('app.request_id', 'lc-request', true);
 end $$;
 
-select throws_ok($$select app.set_account_deactivated('onbekend', true)$$, 'P0001', 'NOT_FOUND', 'deactivate: unknown account');
-select throws_ok($$select app.set_account_deactivated('onbekend', false)$$, 'P0001', 'NOT_FOUND', 'activate: unknown account');
+select throws_ok($$select app.set_account_deactivated('unknown', true)$$, 'P0001', 'NOT_FOUND', 'deactivate: unknown account');
+select throws_ok($$select app.set_account_deactivated('unknown', false)$$, 'P0001', 'NOT_FOUND', 'activate: unknown account');
 select throws_ok($$select app.set_account_deactivated('lc-admin', true)$$, 'P0001', 'OWN_ACCOUNT', 'deactivate: own account forbidden');
 select throws_ok($$select app.set_account_deactivated('lc-invited', true)$$, 'P0001', 'ACCOUNT_INVITED', 'deactivate: an invitation stays with invitation management');
 select throws_ok($$select app.set_account_deactivated('lc-invited', false)$$, 'P0001', 'ACCOUNT_INVITED', 'activate: an invitation stays with invitation management');
@@ -150,7 +150,7 @@ set local role app_authenticated;
 do $$ begin perform set_config('app.user_id', 'lc-user', true); end $$;
 select throws_ok($$select app.set_account_deactivated('lc-admin2', true)$$, '42501', null, 'deactivate: an ordinary user refused');
 select throws_ok($$select app.set_account_deactivated('lc-user', false)$$, '42501', null, 'activate: an ordinary user refused');
-select throws_ok($$select app.set_account_deactivated('onbekend', true)$$, '42501', null, 'deactivate: permissions before existence');
+select throws_ok($$select app.set_account_deactivated('unknown', true)$$, '42501', null, 'deactivate: permissions before existence');
 select is((select count(*)::integer from app.accounts), 0, 'app.accounts: an ordinary user does not see the new fields either');
 do $$ begin perform set_config('app.user_id', 'lc-admin', true); perform set_config('app.session_strength', 'password', true); end $$;
 select throws_ok($$select app.set_account_deactivated('lc-user', true)$$, '42501', null, 'deactivate: an admin without MFA refused');

@@ -44,10 +44,10 @@ set local role app_authenticated;
 do $$ begin perform set_config('app.user_id', '', true); perform set_config('app.session_strength', 'none', true); end $$;
 select throws_ok($$select app.consume_rate_limit('t', 60, 2)$$, '42501', null, 'without an actor: 42501');
 
-do $$ begin perform set_config('app.user_id', 'u-een', true); perform set_config('app.session_strength', 'password', true); end $$;
+do $$ begin perform set_config('app.user_id', 'u-one', true); perform set_config('app.session_strength', 'password', true); end $$;
 select throws_ok($$select key from app.rate_limits$$, '42501', null, 'app_authenticated does not read app.rate_limits directly');
 select throws_ok(
-  $$insert into app.rate_limits (key, window_start, hits) values ('t:u-een', pg_catalog.now(), 1)$$,
+  $$insert into app.rate_limits (key, window_start, hits) values ('t:u-one', pg_catalog.now(), 1)$$,
   '42501', null, 'app_authenticated does not write app.rate_limits directly'
 );
 
@@ -57,10 +57,10 @@ select is(app.consume_rate_limit('t', 60, 2), 0, 'the maximum itself is allowed'
 select is(app.consume_rate_limit('t', 60, 2), 60, 'max + 1: refused, with the seconds until the window ends');
 
 -- A separate counter per user and per bucket.
-do $$ begin perform set_config('app.user_id', 'u-twee', true); end $$;
+do $$ begin perform set_config('app.user_id', 'u-two', true); end $$;
 select is(app.consume_rate_limit('t', 60, 2), 0, 'another user has their own counter');
-do $$ begin perform set_config('app.user_id', 'u-een', true); end $$;
-select is(app.consume_rate_limit('ander', 60, 2), 0, 'another bucket of the same user has its own counter');
+do $$ begin perform set_config('app.user_id', 'u-one', true); end $$;
+select is(app.consume_rate_limit('other', 60, 2), 0, 'another bucket of the same user has its own counter');
 
 -- Invalid parameters.
 select throws_ok($$select app.consume_rate_limit('t', 0, 2)$$, '22023', null, 'window 0: 22023');
@@ -72,28 +72,28 @@ select throws_ok($$select app.consume_rate_limit('a:b', 60, 2)$$, '22023', null,
 reset role;
 select results_eq(
   $$select key, hits from app.rate_limits where key like '%:u-%' order by key$$,
-  $$values ('ander:u-een', 1), ('t:u-een', 3), ('t:u-twee', 1)$$,
+  $$values ('other:u-one', 1), ('t:u-one', 3), ('t:u-two', 1)$$,
   'rate_limits_definer_all: app_definer sees the counters; the key is bucket:actor'
 );
 
 -- Almost expired: still refused, the remaining time (0,5 s) is rounded up to 1.
-update app.rate_limits set window_start = pg_catalog.now() - interval '59.5 seconds' where key = 't:u-een';
+update app.rate_limits set window_start = pg_catalog.now() - interval '59.5 seconds' where key = 't:u-one';
 set local role app_authenticated;
 select is(app.consume_rate_limit('t', 60, 2), 1, 'remaining time rounded up and at least 1');
 reset role;
 
 -- Expired: the window starts again and the count at 1.
-update app.rate_limits set window_start = pg_catalog.now() - interval '60 seconds' where key = 't:u-een';
+update app.rate_limits set window_start = pg_catalog.now() - interval '60 seconds' where key = 't:u-one';
 set local role app_authenticated;
 select is(app.consume_rate_limit('t', 60, 2), 0, 'after the window a request is allowed again');
 reset role;
 select results_eq(
-  $$select hits, window_start = pg_catalog.now() from app.rate_limits where key = 't:u-een'$$,
+  $$select hits, window_start = pg_catalog.now() from app.rate_limits where key = 't:u-one'$$,
   $$values (1, true)$$,
   'after the window the count starts at 1 with a new window'
 );
 select throws_ok(
-  $$update app.rate_limits set hits = 0 where key = 't:u-een'$$,
+  $$update app.rate_limits set hits = 0 where key = 't:u-one'$$,
   '23514', null, 'hits is always greater than 0'
 );
 -- jobs/AC-8 (spec achtergrondtaken, deel A): rate_limits_definer_delete_expired, restrictive next to
@@ -108,23 +108,23 @@ select results_eq(
 );
 select lives_ok(
   $$insert into app.rate_limits (key, window_start, hits) values
-      ('ret:oud', pg_catalog.now() - interval '61 seconds', 1),
-      ('ret:nieuw', pg_catalog.now() - interval '30 seconds', 1)$$,
+      ('ret:old', pg_catalog.now() - interval '61 seconds', 1),
+      ('ret:new', pg_catalog.now() - interval '30 seconds', 1)$$,
   'setup: a row of 61 s and one of 30 s ago'
 );
 select is(
-  pg_temp.query_as('app_definer', $$with d as (delete from app.rate_limits where key = 'ret:nieuw' returning 1) select count(*)::text from d$$),
+  pg_temp.query_as('app_definer', $$with d as (delete from app.rate_limits where key = 'ret:new' returning 1) select count(*)::text from d$$),
   '0',
   'rate_limits_definer_delete_expired: a row of 30 s ago stays'
 );
 select is(
-  pg_temp.query_as('app_definer', $$with d as (delete from app.rate_limits where key = 'ret:oud' returning 1) select count(*)::text from d$$),
+  pg_temp.query_as('app_definer', $$with d as (delete from app.rate_limits where key = 'ret:old' returning 1) select count(*)::text from d$$),
   '1',
   'rate_limits_definer_delete_expired: as app_definer delete removes a row of 61 s ago'
 );
 select results_eq(
   $$select key from app.rate_limits where key like 'ret:%'$$,
-  $$values ('ret:nieuw')$$,
+  $$values ('ret:new')$$,
   'rate_limits_definer_delete_expired: only the row of 30 s ago is left'
 );
 select is(

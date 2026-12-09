@@ -86,27 +86,27 @@ select is(
 select is(pg_catalog.has_schema_privilege('auth_service', 'app', 'usage'), true, 'auth_service has usage on schema app');
 
 -- Claiming (AC-11): first true, then false; another key is independent.
-select is(app.claim_one_time_use('test:een', 60), true, 'one_time_use_definer_all: the first claim is new');
-select is(app.claim_one_time_use('test:een', 60), false, 'the same key once more: already in use');
-select is(app.claim_one_time_use('test:twee', 60), true, 'another key is independent');
+select is(app.claim_one_time_use('test:one', 60), true, 'one_time_use_definer_all: the first claim is new');
+select is(app.claim_one_time_use('test:one', 60), false, 'the same key once more: already in use');
+select is(app.claim_one_time_use('test:two', 60), true, 'another key is independent');
 
 -- Expired: the key may be claimed again, and gets a new expiry time.
-update app.one_time_use set expires_at = pg_catalog.now() - interval '1 second' where key = 'test:een';
-select is(app.claim_one_time_use('test:een', 60), true, 'an expired key may be claimed again');
+update app.one_time_use set expires_at = pg_catalog.now() - interval '1 second' where key = 'test:one';
+select is(app.claim_one_time_use('test:one', 60), true, 'an expired key may be claimed again');
 select is(
-  (select expires_at from app.one_time_use where key = 'test:een'),
+  (select expires_at from app.one_time_use where key = 'test:one'),
   pg_catalog.now() + interval '60 seconds',
   'the new claim gets a new expiry time'
 );
 
 -- Cleanup: only expired rows (one_time_use_definer_delete_expired).
-update app.one_time_use set expires_at = pg_catalog.now() - interval '1 second' where key = 'test:twee';
+update app.one_time_use set expires_at = pg_catalog.now() - interval '1 second' where key = 'test:two';
 set local role app_definer;
-delete from app.one_time_use where key in ('test:een', 'test:twee');
+delete from app.one_time_use where key in ('test:one', 'test:two');
 reset role;
 select results_eq(
   $$select key from app.one_time_use where key like 'test:%' order by key$$,
-  $$values ('test:een')$$,
+  $$values ('test:one')$$,
   'one_time_use_definer_delete_expired: app_definer deletes only an expired key'
 );
 

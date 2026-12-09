@@ -52,19 +52,19 @@ create function pg_temp.c1_eigenaar() returns setof text language sql stable as 
     select u.tabel from owner_uitzonderingen u where btrim(coalesce(u.reden, '')) <> ''
   )
   select v.regel from (
-    select format('%s.%s: eigenaarvormige kolom zonder foreign key naar better_auth."user"(id)', k.tabel, k.kolom)
+    select format('%s.%s: owner-shaped column without a foreign key to better_auth."user"(id)', k.tabel, k.kolom)
     from kol k
     where (k.kolom = 'owner_id' or k.kolom ~ '(^|_)user_id$')
       and not k.heeft_fk
       and k.tabel not in (select tabel from toegestaan)
     union all
-    select format('%s.%s: verwijst niet naar better_auth."user"(id)', k.tabel, k.kolom)
+    select format('%s.%s: does not reference better_auth."user"(id)', k.tabel, k.kolom)
     from kol k
     where k.verwijst_user and not k.heeft_fk
       and not (k.kolom = 'owner_id' or k.kolom ~ '(^|_)user_id$')
       and k.tabel not in (select tabel from toegestaan)
     union all
-    select format('%s: verwijst naar better_auth."user"(id) maar is geen owner-tabel (public, kolom owner_id)', t.tabel)
+    select format('%s: references better_auth."user"(id) but is not an owner table (public, column owner_id)', t.tabel)
     from (select distinct tabel from kol where heeft_fk) t
     where not exists (
         select 1 from kol o
@@ -72,11 +72,11 @@ create function pg_temp.c1_eigenaar() returns setof text language sql stable as 
       )
       and t.tabel not in (select tabel from toegestaan)
     union all
-    select format('%s: uitzondering zonder reden', u.tabel)
+    select format('%s: exception without a reason', u.tabel)
     from owner_uitzonderingen u
     where btrim(coalesce(u.reden, '')) = ''
     union all
-    select format('%s: uitzondering voor een tabel die niet bestaat', u.tabel)
+    select format('%s: exception for a table that does not exist', u.tabel)
     from owner_uitzonderingen u
     where to_regclass(u.tabel) is null
   ) v (regel)
@@ -105,13 +105,13 @@ create table public.c1_probe_email (id integer primary key, owner_id text refere
 select is(
   array(select pg_temp.c1_eigenaar()),
   pg_temp.gs(array[
-    'app.c1_probe_user.user_id: eigenaarvormige kolom zonder foreign key naar better_auth."user"(id)',
-    'public.c1_probe_owner.owner_id: eigenaarvormige kolom zonder foreign key naar better_auth."user"(id)',
-    'public.c1_probe_email.owner_id: eigenaarvormige kolom zonder foreign key naar better_auth."user"(id)',
-    'public.c1_probe_auteur_email.auteur_email: verwijst niet naar better_auth."user"(id)',
-    'public.c1_probe_invited.invited_user_id: eigenaarvormige kolom zonder foreign key naar better_auth."user"(id)',
-    'public.c1_probe_auteur: verwijst naar better_auth."user"(id) maar is geen owner-tabel (public, kolom owner_id)',
-    'app.c1_probe_app: verwijst naar better_auth."user"(id) maar is geen owner-tabel (public, kolom owner_id)'
+    'app.c1_probe_user.user_id: owner-shaped column without a foreign key to better_auth."user"(id)',
+    'public.c1_probe_owner.owner_id: owner-shaped column without a foreign key to better_auth."user"(id)',
+    'public.c1_probe_email.owner_id: owner-shaped column without a foreign key to better_auth."user"(id)',
+    'public.c1_probe_auteur_email.auteur_email: does not reference better_auth."user"(id)',
+    'public.c1_probe_invited.invited_user_id: owner-shaped column without a foreign key to better_auth."user"(id)',
+    'public.c1_probe_auteur: references better_auth."user"(id) but is not an owner table (public, column owner_id)',
+    'app.c1_probe_app: references better_auth."user"(id) but is not an owner table (public, column owner_id)'
   ]),
   'C1: user_id in app without a foreign key, owner_id or a name ending in _user_id without a foreign key, another column with a foreign key and an owner_id with a foreign key in app are caught'
 );
@@ -125,14 +125,14 @@ insert into owner_uitzonderingen values
 select is(
   array(select pg_temp.c1_eigenaar()),
   pg_temp.gs(array[
-    'public.c1_probe_owner.owner_id: eigenaarvormige kolom zonder foreign key naar better_auth."user"(id)',
-    'public.c1_probe_email.owner_id: eigenaarvormige kolom zonder foreign key naar better_auth."user"(id)',
-    'public.c1_probe_auteur_email.auteur_email: verwijst niet naar better_auth."user"(id)',
-    'public.c1_probe_owner: uitzondering zonder reden',
-    'public.c1_probe_invited.invited_user_id: eigenaarvormige kolom zonder foreign key naar better_auth."user"(id)',
-    'public.c1_probe_auteur: verwijst naar better_auth."user"(id) maar is geen owner-tabel (public, kolom owner_id)',
-    'app.c1_probe_app: verwijst naar better_auth."user"(id) maar is geen owner-tabel (public, kolom owner_id)',
-    'public.c1_probe_weg: uitzondering voor een tabel die niet bestaat'
+    'public.c1_probe_owner.owner_id: owner-shaped column without a foreign key to better_auth."user"(id)',
+    'public.c1_probe_email.owner_id: owner-shaped column without a foreign key to better_auth."user"(id)',
+    'public.c1_probe_auteur_email.auteur_email: does not reference better_auth."user"(id)',
+    'public.c1_probe_owner: exception without a reason',
+    'public.c1_probe_invited.invited_user_id: owner-shaped column without a foreign key to better_auth."user"(id)',
+    'public.c1_probe_auteur: references better_auth."user"(id) but is not an owner table (public, column owner_id)',
+    'app.c1_probe_app: references better_auth."user"(id) but is not an owner table (public, column owner_id)',
+    'public.c1_probe_weg: exception for a table that does not exist'
   ]),
   'C1: an exception with a reason lets the table pass; without a reason, or for a table that does not exist, it is a violation itself'
 );
@@ -168,24 +168,24 @@ create function pg_temp.c2_predicaat() returns setof text language sql stable as
     select * from pol where (tabel, policy) not in (select tabel, policy from toegestaan)
   )
   select v.regel from (
-    select format('%s: %s: kale app.current_user_id() (gebruik (select app.current_user_id()))', a.tabel, a.policy)
+    select format('%s: %s: bare app.current_user_id() (use (select app.current_user_id()))', a.tabel, a.policy)
     from actief a
     where regexp_replace(a.qual || ' ' || a.chk, '\(\s*SELECT\s+app\.current_user_id\(\)(\s+AS\s+\w+)?\s*\)', '', 'gi')
           ~* 'current_user_id\(\)'
     union all
-    select format('%s: %s: auth.uid() is een provider-functie', a.tabel, a.policy)
+    select format('%s: %s: auth.uid() is a provider function', a.tabel, a.policy)
     from actief a
     where (a.qual || ' ' || a.chk) ~* 'auth\.uid\('
     union all
-    select format('%s: %s: using (true) voor een API-rol', a.tabel, a.policy)
+    select format('%s: %s: using (true) for an API role', a.tabel, a.policy)
     from actief a
     where btrim(a.qual) = 'true'
     union all
-    select format('%s: %s: with check (true) voor een API-rol', a.tabel, a.policy)
+    select format('%s: %s: with check (true) for an API role', a.tabel, a.policy)
     from actief a
     where btrim(a.chk) = 'true'
     union all
-    select format('%s: %s: uitzondering zonder reden', u.tabel, u.policy)
+    select format('%s: %s: exception without a reason', u.tabel, u.policy)
     from predicaat_uitzonderingen u
     where btrim(coalesce(u.reden, '')) = ''
   ) v (regel)
@@ -215,11 +215,11 @@ create policy c2_public_true on public.c2_probe for delete to public using (true
 select is(
   array(select pg_temp.c2_predicaat()),
   pg_temp.gs(array[
-    'public.c2_probe: c2_bare: kale app.current_user_id() (gebruik (select app.current_user_id()))',
-    'public.c2_probe: c2_auth: auth.uid() is een provider-functie',
-    'public.c2_probe: c2_true_select: using (true) voor een API-rol',
-    'public.c2_probe: c2_true_insert: with check (true) voor een API-rol',
-    'public.c2_probe: c2_public_true: using (true) voor een API-rol'
+    'public.c2_probe: c2_bare: bare app.current_user_id() (use (select app.current_user_id()))',
+    'public.c2_probe: c2_auth: auth.uid() is a provider function',
+    'public.c2_probe: c2_true_select: using (true) for an API role',
+    'public.c2_probe: c2_true_insert: with check (true) for an API role',
+    'public.c2_probe: c2_public_true: using (true) for an API role'
   ]),
   'C2: a bare app.current_user_id(), auth.uid(), using (true), with check (true) and a policy to public with using (true) are caught'
 );
@@ -230,11 +230,11 @@ insert into predicaat_uitzonderingen values
 select is(
   array(select pg_temp.c2_predicaat()),
   pg_temp.gs(array[
-    'public.c2_probe: c2_bare: kale app.current_user_id() (gebruik (select app.current_user_id()))',
-    'public.c2_probe: c2_bare: uitzondering zonder reden',
-    'public.c2_probe: c2_auth: auth.uid() is een provider-functie',
-    'public.c2_probe: c2_true_insert: with check (true) voor een API-rol',
-    'public.c2_probe: c2_public_true: using (true) voor een API-rol'
+    'public.c2_probe: c2_bare: bare app.current_user_id() (use (select app.current_user_id()))',
+    'public.c2_probe: c2_bare: exception without a reason',
+    'public.c2_probe: c2_auth: auth.uid() is a provider function',
+    'public.c2_probe: c2_true_insert: with check (true) for an API role',
+    'public.c2_probe: c2_public_true: using (true) for an API role'
   ]),
   'C2: an exception with a reason lets the policy pass; without a reason the violation stays and the exception itself is one'
 );
@@ -296,28 +296,28 @@ create function pg_temp.c3_grants() returns setof text language sql stable as $$
     select l.tabel, l.rol, l.recht from grant_allowlist l where btrim(coalesce(l.reden, '')) <> ''
   )
   select v.regel from (
-    select format('%s: %s heeft %s, niet op de allowlist', x.tabel, x.rol, x.recht)
+    select format('%s: %s has %s, not on the allowlist', x.tabel, x.rol, x.recht)
     from rechten x
     where not x.is_owner and x.kolom is null
       and (x.tabel, x.rol, x.recht) not in (select tabel, rol, recht from toegestaan)
     union all
-    select format('%s: %s heeft %s op kolom %s, niet op de allowlist', x.tabel, x.rol, x.recht, x.kolom)
+    select format('%s: %s has %s on column %s, not on the allowlist', x.tabel, x.rol, x.recht, x.kolom)
     from rechten x
     where not x.is_owner and x.kolom is not null
     union all
-    select format('%s: %s heeft tabelbrede %s op een owner-tabel (alleen kolomrechten)', x.tabel, x.rol, x.recht)
+    select format('%s: %s has table-wide %s on an owner table (column privileges only)', x.tabel, x.rol, x.recht)
     from rechten x
     where x.is_owner and x.kolom is null and x.recht in ('INSERT', 'UPDATE')
     union all
-    select format('%s: %s heeft %s op een owner-tabel, niet toegestaan', x.tabel, x.rol, x.recht)
+    select format('%s: %s has %s on an owner table, not allowed', x.tabel, x.rol, x.recht)
     from rechten x
     where x.is_owner and x.kolom is null and x.recht not in ('SELECT', 'DELETE', 'INSERT', 'UPDATE')
     union all
-    select format('%s: %s heeft %s op kolom %s van een owner-tabel, niet toegestaan', x.tabel, x.rol, x.recht, x.kolom)
+    select format('%s: %s has %s on column %s of an owner table, not allowed', x.tabel, x.rol, x.recht, x.kolom)
     from rechten x
     where x.is_owner and x.kolom is not null and x.recht not in ('INSERT', 'UPDATE')
     union all
-    select format('%s: allowlist-regel zonder reden (%s %s)', l.tabel, l.rol, l.recht)
+    select format('%s: allowlist row without a reason (%s %s)', l.tabel, l.rol, l.recht)
     from grant_allowlist l
     where btrim(coalesce(l.reden, '')) = ''
   ) v (regel)
@@ -350,16 +350,16 @@ grant insert (owner_id) on public.c3_email_probe to app_authenticated;
 select is(
   array(select pg_temp.c3_grants()),
   pg_temp.gs(array[
-    'public.c3_owner_probe: app_authenticated heeft tabelbrede INSERT op een owner-tabel (alleen kolomrechten)',
-    'public.c3_owner_probe: app_authenticated heeft tabelbrede UPDATE op een owner-tabel (alleen kolomrechten)',
-    'public.c3_owner_probe: app_authenticated heeft TRUNCATE op een owner-tabel, niet toegestaan',
-    'public.c3_owner_probe: auth_service heeft REFERENCES op kolom notitie, niet op de allowlist',
-    'public.c3_probe: app_authenticated heeft SELECT, niet op de allowlist',
-    'public.c3_probe: app_authenticated heeft INSERT, niet op de allowlist',
-    'public.c3_email_probe: app_authenticated heeft SELECT, niet op de allowlist',
-    'public.c3_email_probe: app_authenticated heeft DELETE, niet op de allowlist',
-    'public.c3_email_probe: app_authenticated heeft INSERT op kolom owner_id, niet op de allowlist',
-    'public.c3_probe: api_user heeft UPDATE op kolom notitie, niet op de allowlist'
+    'public.c3_owner_probe: app_authenticated has table-wide INSERT on an owner table (column privileges only)',
+    'public.c3_owner_probe: app_authenticated has table-wide UPDATE on an owner table (column privileges only)',
+    'public.c3_owner_probe: app_authenticated has TRUNCATE on an owner table, not allowed',
+    'public.c3_owner_probe: auth_service has REFERENCES on column notitie, not on the allowlist',
+    'public.c3_probe: app_authenticated has SELECT, not on the allowlist',
+    'public.c3_probe: app_authenticated has INSERT, not on the allowlist',
+    'public.c3_email_probe: app_authenticated has SELECT, not on the allowlist',
+    'public.c3_email_probe: app_authenticated has DELETE, not on the allowlist',
+    'public.c3_email_probe: app_authenticated has INSERT on column owner_id, not on the allowlist',
+    'public.c3_probe: api_user has UPDATE on column notitie, not on the allowlist'
   ]),
   'C3: a table-wide insert or update and another privilege on an owner table, and a grant on another table outside the allowlist (table and column privilege) are caught'
 );
@@ -371,16 +371,16 @@ insert into grant_allowlist values
 select is(
   array(select pg_temp.c3_grants()),
   pg_temp.gs(array[
-    'public.c3_owner_probe: app_authenticated heeft tabelbrede INSERT op een owner-tabel (alleen kolomrechten)',
-    'public.c3_owner_probe: app_authenticated heeft tabelbrede UPDATE op een owner-tabel (alleen kolomrechten)',
-    'public.c3_owner_probe: app_authenticated heeft TRUNCATE op een owner-tabel, niet toegestaan',
-    'public.c3_owner_probe: auth_service heeft REFERENCES op kolom notitie, niet op de allowlist',
-    'public.c3_probe: app_authenticated heeft INSERT, niet op de allowlist',
-    'public.c3_email_probe: app_authenticated heeft SELECT, niet op de allowlist',
-    'public.c3_email_probe: app_authenticated heeft DELETE, niet op de allowlist',
-    'public.c3_email_probe: app_authenticated heeft INSERT op kolom owner_id, niet op de allowlist',
-    'public.c3_probe: api_user heeft UPDATE op kolom notitie, niet op de allowlist',
-    'public.c3_probe: allowlist-regel zonder reden (app_authenticated INSERT)'
+    'public.c3_owner_probe: app_authenticated has table-wide INSERT on an owner table (column privileges only)',
+    'public.c3_owner_probe: app_authenticated has table-wide UPDATE on an owner table (column privileges only)',
+    'public.c3_owner_probe: app_authenticated has TRUNCATE on an owner table, not allowed',
+    'public.c3_owner_probe: auth_service has REFERENCES on column notitie, not on the allowlist',
+    'public.c3_probe: app_authenticated has INSERT, not on the allowlist',
+    'public.c3_email_probe: app_authenticated has SELECT, not on the allowlist',
+    'public.c3_email_probe: app_authenticated has DELETE, not on the allowlist',
+    'public.c3_email_probe: app_authenticated has INSERT on column owner_id, not on the allowlist',
+    'public.c3_probe: api_user has UPDATE on column notitie, not on the allowlist',
+    'public.c3_probe: allowlist row without a reason (app_authenticated INSERT)'
   ]),
   'C3: an allowlist row with a reason lets the privilege pass; without a reason the violation stays and the row itself is one'
 );

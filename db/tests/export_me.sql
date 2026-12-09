@@ -24,7 +24,7 @@ begin
 end $$;
 
 -- app.export_me() as app_authenticated with the set actor (p_user = '' is no actor): the result, or on an error
--- {"fout": "sqlstate|melding"}. The actor is set as set_config with is_local = true, as withUser() sets it.
+-- {"error": "sqlstate|message"}. The actor is set as set_config with is_local = true, as withUser() sets it.
 create function pg_temp.export_as(p_user text, p_strength text default 'password') returns jsonb language plpgsql as $$
 declare v_result jsonb;
 begin
@@ -34,7 +34,7 @@ begin
   begin
     v_result := app.export_me();
   exception when others then
-    v_result := jsonb_build_object('fout', sqlstate || '|' || sqlerrm);
+    v_result := jsonb_build_object('error', sqlstate || '|' || sqlerrm);
   end;
   reset role;
   return v_result;
@@ -44,7 +44,7 @@ end $$;
 create function pg_temp.audit_item(p_export jsonb, p_actie text, p_doeltype text) returns jsonb language sql as $$
   select coalesce(
     (select e - 'tijd' from jsonb_array_elements(p_export -> 'audit') e where e ->> 'actie' = p_actie and e ->> 'doeltype' = p_doeltype),
-    '"ontbreekt"'::jsonb)
+    '"missing"'::jsonb)
 $$;
 
 -- Test users (better_auth has no RLS; app_migrator is owner). The ID of B is recognisable on purpose: it may appear
@@ -66,10 +66,10 @@ do $$ begin
 end $$;
 -- Sessions: A has two (one expired), B and C one each.
 insert into better_auth.session (id, "expiresAt", token, "createdAt", "updatedAt", "userId", "userAgent") values
-  ('expses-a1', now() + interval '1 day', 'SESSION-TOKEN-A1', '2026-05-01 08:00:00+00', now(), 'exp-a', 'UA-A-actief/1.0'),
-  ('expses-a2', now() - interval '30 days', 'SESSION-TOKEN-A2', '2026-01-05 08:00:00+00', now(), 'exp-a', 'UA-A-verlopen/0.9'),
-  ('expses-b1', now() + interval '1 day', 'SESSION-TOKEN-B1', now(), now(), 'exp-b-ID-123', 'UA-B-geheim/2.0'),
-  ('expses-c1', now() + interval '1 day', 'SESSION-TOKEN-C1', now(), now(), 'exp-c', 'UA-C-geheim/3.0');
+  ('expses-a1', now() + interval '1 day', 'SESSION-TOKEN-A1', '2026-05-01 08:00:00+00', now(), 'exp-a', 'UA-A-active/1.0'),
+  ('expses-a2', now() - interval '30 days', 'SESSION-TOKEN-A2', '2026-01-05 08:00:00+00', now(), 'exp-a', 'UA-A-expired/0.9'),
+  ('expses-b1', now() + interval '1 day', 'SESSION-TOKEN-B1', now(), now(), 'exp-b-ID-123', 'UA-B-secret/2.0'),
+  ('expses-c1', now() + interval '1 day', 'SESSION-TOKEN-C1', now(), now(), 'exp-c', 'UA-C-secret/3.0');
 -- Mails: A two, B one; an app mail can have a different address than the account (recipient).
 insert into app.mail_outbox (kind, user_id, recipient) values
   ('core.invitation', 'exp-a', 'other-address-a@test.local'),
@@ -93,7 +93,7 @@ select is(
   'app.export_me: without an actor the function gives the error UNAUTHENTICATED (privacy/AC-9)'
 );
 select is(
-  pg_temp.export_as('') ->> 'fout',
+  pg_temp.export_as('') ->> 'error',
   'P0001|UNAUTHENTICATED',
   'app.export_me: an empty actor gives the same error (privacy/AC-9)'
 );
@@ -145,7 +145,7 @@ select is(
 );
 select results_eq(
   $$select array(select s ->> 'userAgent' from jsonb_array_elements((select e -> 'sessies' from export_a)) s order by 1)$$,
-  $$values (array['UA-A-actief/1.0', 'UA-A-verlopen/0.9'])$$,
+  $$values (array['UA-A-active/1.0', 'UA-A-expired/0.9'])$$,
   'app.export_me: sessies holds every stored row of A, the expired one too, with the raw user agent (privacy/AC-3)'
 );
 select ok(
@@ -172,7 +172,7 @@ select ok(
 );
 select ok(
   -- The ID of C may be in it: A unblocked C itself, and an own action keeps its targetId (privacy/AC-5, line 84).
-  (select e::text from export_a) !~ '(exp-b-ID-123|UA-B-geheim|UA-C-geheim|Bert|Cor Third)',
+  (select e::text from export_a) !~ '(exp-b-ID-123|UA-B-secret|UA-C-secret|Bert|Cor Third)',
   'app.export_me: no ID of B and no name or row of B or C in the export of A (privacy/AC-4)'
 );
 
@@ -221,7 +221,7 @@ select is(
 );
 select results_eq(
   $$select array(select s ->> 'userAgent' from jsonb_array_elements((select e -> 'sessies' from export_b)) s)$$,
-  $$values (array['UA-B-geheim/2.0'])$$,
+  $$values (array['UA-B-secret/2.0'])$$,
   'app.export_me: the sessies in the export of B are only those of B (privacy/AC-4)'
 );
 select ok(

@@ -36,24 +36,24 @@ $$;
 create function pg_temp.jobs_rechten() returns setof text language plpgsql stable as $$
 begin
   if not exists (select 1 from pg_catalog.pg_roles where rolname = 'app_jobs') then
-    return next 'rol app_jobs ontbreekt';
+    return next 'role app_jobs missing';
     return;
   end if;
   return query
   select v.regel from (
-    select format('%s op %I.%I', p.recht, n.nspname, c.relname) as regel
+    select format('%s on %I.%I', p.recht, n.nspname, c.relname) as regel
     from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
     cross join (values ('SELECT'), ('INSERT'), ('UPDATE'), ('DELETE'), ('TRUNCATE'), ('REFERENCES'), ('TRIGGER')) p (recht)
     where c.relkind in ('r', 'p', 'v', 'm', 'f') and n.nspname in ('public', 'app', 'better_auth')
       and pg_catalog.has_table_privilege('app_jobs', c.oid, p.recht)
     union all
-    select format('kolomrecht %s op %I.%I', p.recht, n.nspname, c.relname)
+    select format('column privilege %s on %I.%I', p.recht, n.nspname, c.relname)
     from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
     cross join (values ('SELECT'), ('INSERT'), ('UPDATE'), ('REFERENCES')) p (recht)
     where c.relkind in ('r', 'p', 'v', 'm', 'f') and n.nspname in ('public', 'app', 'better_auth')
       and pg_catalog.has_any_column_privilege('app_jobs', c.oid, p.recht)
     union all
-    select format('usage op reeks %I.%I', n.nspname, c.relname)
+    select format('usage on sequence %I.%I', n.nspname, c.relname)
     from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
     where c.relkind = 'S' and n.nspname in ('public', 'app', 'better_auth')
       -- CASE: otherwise the planner may call the function on a non-sequence before the filter on relkind.

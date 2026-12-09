@@ -52,28 +52,28 @@ create function pg_temp.details_of_size(p_bytes integer) returns jsonb language 
          || jsonb_build_object('p', repeat('x', p_bytes - 1969))
 $$;
 
--- Test users (better_auth has no RLS; app_migrator is owner). al-promote and al-invited have no
+-- Test users (better_auth has no RLS; app_migrator is owner). alog-promote and alog-invited have no
 -- credential account and so do not count as admin (ADR 0043 point 16).
 insert into better_auth."user" (id, name, email, "emailVerified") values
-  ('al-admin', 'Admin One', 'al-admin@test.local', true),
-  ('al-admin2', 'Admin Two', 'al-admin2@test.local', true),
-  ('al-promote', 'Becomes admin', 'al-promote@test.local', true),
-  ('al-user', 'User', 'al-user@test.local', true),
-  ('al-victim', 'Victim', 'al-victim@test.local', true),
-  ('al-invited', 'Invited', 'al-invited@test.local', false);
+  ('alog-admin', 'Admin One', 'alog-admin@test.local', true),
+  ('alog-admin2', 'Admin Two', 'alog-admin2@test.local', true),
+  ('alog-promote', 'Becomes admin', 'alog-promote@test.local', true),
+  ('alog-user', 'User', 'alog-user@test.local', true),
+  ('alog-victim', 'Victim', 'alog-victim@test.local', true),
+  ('alog-invited', 'Invited', 'alog-invited@test.local', false);
 insert into better_auth.account (id, "accountId", "providerId", "userId", password, "createdAt", "updatedAt") values
-  ('alacc-1', 'al-admin', 'credential', 'al-admin', 'hash', now(), now()),
-  ('alacc-2', 'al-admin2', 'credential', 'al-admin2', 'hash', now(), now()),
-  ('alacc-3', 'al-user', 'credential', 'al-user', 'hash', now(), now()),
-  ('alacc-4', 'al-victim', 'credential', 'al-victim', 'hash', now(), now());
+  ('alacc-1', 'alog-admin', 'credential', 'alog-admin', 'hash', now(), now()),
+  ('alacc-2', 'alog-admin2', 'credential', 'alog-admin2', 'hash', now(), now()),
+  ('alacc-3', 'alog-user', 'credential', 'alog-user', 'hash', now(), now()),
+  ('alacc-4', 'alog-victim', 'credential', 'alog-victim', 'hash', now(), now());
 -- As a script (app_migrator, no actor, no requestId): audit/AC-12.
 do $$ begin
-  perform app.assign_role('al-admin', 'admin');
-  perform app.assign_role('al-admin2', 'admin');
-  perform app.assign_role('al-promote', 'user');
-  perform app.assign_role('al-user', 'user');
-  perform app.assign_role('al-victim', 'user');
-  perform app.assign_role('al-invited', 'user');
+  perform app.assign_role('alog-admin', 'admin');
+  perform app.assign_role('alog-admin2', 'admin');
+  perform app.assign_role('alog-promote', 'user');
+  perform app.assign_role('alog-user', 'user');
+  perform app.assign_role('alog-victim', 'user');
+  perform app.assign_role('alog-invited', 'user');
 end $$;
 
 -- audit/AC-5: the table, RLS, columns, CHECKs, indexes.
@@ -124,19 +124,19 @@ select results_eq(
 select results_eq(
   $$select r.rowtype, left(pg_temp.try_as('app_definer', r.stmt), 5)
     from (values
-      ('action hoofdletter', $s$insert into app.audit_log (action) values ('Bad.x')$s$),
-      ('action zonder punt', $s$insert into app.audit_log (action) values ('nodot')$s$),
-      ('action met cijfer', $s$insert into app.audit_log (action) values ('note.archive2')$s$),
-      ('target_type hoofdletter', $s$insert into app.audit_log (action, target_type) values ('a.b', 'Acc')$s$),
-      ('target_id met @', $s$insert into app.audit_log (action, target_id) values ('a.b', 'a@b')$s$),
-      ('target_id met spatie', $s$insert into app.audit_log (action, target_id) values ('a.b', 'a b')$s$),
-      ('target_id van 129 tekens', $s$insert into app.audit_log (action, target_id) values ('a.b', repeat('a', 129))$s$),
-      ('details een array', $s$insert into app.audit_log (action, details) values ('a.b', '[]'::jsonb)$s$),
-      ('details van 2049 bytes', format($s$insert into app.audit_log (action, details) values ('a.b', %L::jsonb)$s$, pg_temp.details_of_size(2049)))
+      ('action capital', $s$insert into app.audit_log (action) values ('Bad.x')$s$),
+      ('action without dot', $s$insert into app.audit_log (action) values ('nodot')$s$),
+      ('action with digit', $s$insert into app.audit_log (action) values ('note.archive2')$s$),
+      ('target_type capital', $s$insert into app.audit_log (action, target_type) values ('a.b', 'Acc')$s$),
+      ('target_id with @', $s$insert into app.audit_log (action, target_id) values ('a.b', 'a@b')$s$),
+      ('target_id with space', $s$insert into app.audit_log (action, target_id) values ('a.b', 'a b')$s$),
+      ('target_id of 129 characters', $s$insert into app.audit_log (action, target_id) values ('a.b', repeat('a', 129))$s$),
+      ('details an array', $s$insert into app.audit_log (action, details) values ('a.b', '[]'::jsonb)$s$),
+      ('details of 2049 bytes', format($s$insert into app.audit_log (action, details) values ('a.b', %L::jsonb)$s$, pg_temp.details_of_size(2049)))
     ) r (rowtype, stmt) order by r.rowtype collate "C"$$,
-  $$values ('action hoofdletter', '23514'), ('action met cijfer', '23514'), ('action zonder punt', '23514'),
-           ('details een array', '23514'), ('details van 2049 bytes', '23514'), ('target_id met @', '23514'),
-           ('target_id met spatie', '23514'), ('target_id van 129 tekens', '23514'), ('target_type hoofdletter', '23514')$$,
+  $$values ('action capital', '23514'), ('action with digit', '23514'), ('action without dot', '23514'),
+           ('details an array', '23514'), ('details of 2049 bytes', '23514'), ('target_id of 129 characters', '23514'),
+           ('target_id with @', '23514'), ('target_id with space', '23514'), ('target_type capital', '23514')$$,
   'app.audit_log: the CHECKs on action, target_type, target_id and details refuse with 23514 (audit/AC-5)'
 );
 select is(octet_length(pg_temp.details_of_size(2048)::text), 2048, 'setup: details_of_size(2048) is 2048 bytes in text form');
@@ -237,25 +237,25 @@ select results_eq(
 );
 
 -- Deel A: app.request_id() gives the requestId of the server, an empty value as null.
-call pg_temp.act('al-user', 'password', 'R-fn-1');
+call pg_temp.act('alog-user', 'password', 'R-fn-1');
 select is(pg_temp.query_as('app_definer', 'select app.request_id()'), 'R-fn-1', 'app.request_id: gives app.request_id from the transaction (audit/AC-1)');
-call pg_temp.act('al-user', 'password', '');
+call pg_temp.act('alog-user', 'password', '');
 select is(pg_temp.query_as('app_definer', 'select app.request_id()'), null, 'app.request_id: an empty value is null (a script without a request)');
 
 -- audit/AC-12 (script): the setup above ran as app_migrator without an actor and without a requestId.
 select is(
-  pg_temp.query_as('app_definer', $$select count(*)::text from app.audit_log where action = 'core.role.assign' and target_id = 'al-victim'$$),
+  pg_temp.query_as('app_definer', $$select count(*)::text from app.audit_log where action = 'core.role.assign' and target_id = 'alog-victim'$$),
   '1',
   'app.assign_role: a new account with a role writes one core.role.assign row (audit/AC-12)'
 );
 select is(
   pg_temp.query_as('app_definer', $$select (to_jsonb(a) - 'id' - 'at')::text from app.audit_log a
-    where a.action = 'core.role.assign' and a.target_id = 'al-victim'$$)::jsonb,
-  '{"actor_id": null, "db_role": "app_migrator", "action": "core.role.assign", "target_type": "account", "target_id": "al-victim", "request_id": null, "details": {"role": "user"}}'::jsonb,
+    where a.action = 'core.role.assign' and a.target_id = 'alog-victim'$$)::jsonb,
+  '{"actor_id": null, "db_role": "app_migrator", "action": "core.role.assign", "target_type": "account", "target_id": "alog-victim", "request_id": null, "details": {"role": "user"}}'::jsonb,
   'app.assign_role: as app_migrator without an actor: actor_id null, db_role app_migrator, previous left out for a new account (audit/AC-12, OV-B3)'
 );
 call pg_temp.act('', 'none', 'req-nochange');
-select is(pg_temp.try_as('app_migrator', $$select app.assign_role('al-user', 'user')$$), '00000', 'setup: assigning the same role is no error');
+select is(pg_temp.try_as('app_migrator', $$select app.assign_role('alog-user', 'user')$$), '00000', 'setup: assigning the same role is no error');
 select is(
   pg_temp.query_as('app_definer', $$select count(*)::text from app.audit_log where request_id = 'req-nochange'$$),
   '0',
@@ -264,16 +264,16 @@ select is(
 
 -- audit/AC-6: audit_log_definer_insert.
 select is(
-  left(pg_temp.try_as('app_definer', $$insert into app.audit_log (actor_id, action, target_type, target_id) values ('al-user', 'note.archive', 'note', 'n1')$$), 5),
+  left(pg_temp.try_as('app_definer', $$insert into app.audit_log (actor_id, action, target_type, target_id) values ('alog-user', 'note.archive', 'note', 'n1')$$), 5),
   '00000',
   'audit_log_definer_insert: app_definer may insert a row'
 );
 select is(
-  left(pg_temp.try_as('app_definer', $$insert into app.audit_log (actor_id, action, target_type, target_id) values ('al-admin', 'core.role.assign', 'account', 'al-user')$$), 5),
+  left(pg_temp.try_as('app_definer', $$insert into app.audit_log (actor_id, action, target_type, target_id) values ('alog-admin', 'core.role.assign', 'account', 'alog-user')$$), 5),
   '00000',
   'setup: second row, with the user as target'
 );
-call pg_temp.act('al-admin', 'mfa', 'req-6');
+call pg_temp.act('alog-admin', 'mfa', 'req-6');
 select is(
   left(pg_temp.try_as('app_authenticated', $$insert into app.audit_log (action) values ('a.b')$$), 5),
   '42501',
@@ -296,7 +296,7 @@ select is(
 );
 
 -- audit/AC-7: audit_log_select_admin.
-call pg_temp.act('al-admin', 'mfa', 'req-7');
+call pg_temp.act('alog-admin', 'mfa', 'req-7');
 select ok(
   (select case when v ~ '^[0-9]+$' then v::integer > 2 else false end
    from (select pg_temp.query_as('app_authenticated', 'select count(*)::text from app.audit_log') as v) s),
@@ -307,19 +307,19 @@ select is(
   pg_temp.query_as('app_definer', 'select count(*)::text from app.audit_log'),
   'audit_log_select_admin: an admin with MFA sees all rows'
 );
-call pg_temp.act('al-admin', 'password', 'req-7');
+call pg_temp.act('alog-admin', 'password', 'req-7');
 select is(
   pg_temp.query_as('app_authenticated', 'select count(*)::text from app.audit_log'),
   '0',
   'audit_log_select_admin: an admin with session password sees 0 rows'
 );
-call pg_temp.act('al-user', 'password', 'req-7');
+call pg_temp.act('alog-user', 'password', 'req-7');
 select is(
   pg_temp.query_as('app_authenticated', 'select count(*)::text from app.audit_log'),
   '0',
   'audit_log_select_admin: a user sees 0 rows, not even those with themselves as actor or target'
 );
-call pg_temp.act('al-user', 'mfa', 'req-7');
+call pg_temp.act('alog-user', 'mfa', 'req-7');
 select is(
   pg_temp.query_as('app_authenticated', 'select count(*)::text from app.audit_log'),
   '0',
@@ -340,7 +340,7 @@ select ok(
 );
 
 -- audit/AC-9: app_authenticated never writes; api_user and auth_service have no privilege at all.
-call pg_temp.act('al-admin', 'mfa', 'req-9');
+call pg_temp.act('alog-admin', 'mfa', 'req-9');
 select results_eq(
   $$select p.stmt, left(pg_temp.try_as('app_authenticated', p.stmt), 5)
     from (values
@@ -403,45 +403,45 @@ select results_eq(
 );
 
 -- audit/AC-11: app.assign_role by an admin with MFA, user -> admin.
-call pg_temp.act('al-admin', 'mfa', 'req-11');
-select is(pg_temp.try_as('app_authenticated', $$select app.assign_role('al-promote', 'admin')$$), '00000', 'setup: the admin makes al-promote admin');
+call pg_temp.act('alog-admin', 'mfa', 'req-11');
+select is(pg_temp.try_as('app_authenticated', $$select app.assign_role('alog-promote', 'admin')$$), '00000', 'setup: the admin makes alog-promote admin');
 select is(
   pg_temp.query_as('app_definer', $$select jsonb_build_object('n', count(*),
       'rows', jsonb_agg(jsonb_build_object('actor_id', actor_id, 'db_role_is_session_user', db_role = session_user,
         'action', action, 'target_type', target_type, 'target_id', target_id, 'details', details, 'request_id', request_id)))::text
     from app.audit_log where request_id = 'req-11'$$)::jsonb,
-  '{"n": 1, "rows": [{"actor_id": "al-admin", "db_role_is_session_user": true, "action": "core.role.assign", "target_type": "account", "target_id": "al-promote", "details": {"role": "admin", "previous": "user"}, "request_id": "req-11"}]}'::jsonb,
+  '{"n": 1, "rows": [{"actor_id": "alog-admin", "db_role_is_session_user": true, "action": "core.role.assign", "target_type": "account", "target_id": "alog-promote", "details": {"role": "admin", "previous": "user"}, "request_id": "req-11"}]}'::jsonb,
   'app.assign_role: writes exactly one row with actor, db_role, target, details and request_id (audit/AC-11)'
 );
 
 -- audit/AC-14: blocking and unblocking write only on a real change.
-call pg_temp.act('al-admin', 'mfa', 'req-14a');
-select is(pg_temp.try_as('app_authenticated', $$select app.set_account_blocked('al-victim', true)$$), '00000', 'setup: block');
+call pg_temp.act('alog-admin', 'mfa', 'req-14a');
+select is(pg_temp.try_as('app_authenticated', $$select app.set_account_blocked('alog-victim', true)$$), '00000', 'setup: block');
 select is(
   pg_temp.query_as('app_definer', $$select jsonb_build_object('n', count(*), 'actions', jsonb_agg(action), 'actors', jsonb_agg(actor_id),
       'types', jsonb_agg(target_type), 'targets', jsonb_agg(target_id), 'details', jsonb_agg(details))::text
     from app.audit_log where request_id = 'req-14a'$$)::jsonb,
-  '{"n": 1, "actions": ["core.account.block"], "actors": ["al-admin"], "types": ["account"], "targets": ["al-victim"], "details": [{}]}'::jsonb,
+  '{"n": 1, "actions": ["core.account.block"], "actors": ["alog-admin"], "types": ["account"], "targets": ["alog-victim"], "details": [{}]}'::jsonb,
   'app.set_account_blocked: blocking writes one core.account.block row with details {} (audit/AC-14)'
 );
-call pg_temp.act('al-admin', 'mfa', 'req-14b');
-select is(pg_temp.try_as('app_authenticated', $$select app.set_account_blocked('al-victim', true)$$), '00000', 'setup: blocking again is no error');
+call pg_temp.act('alog-admin', 'mfa', 'req-14b');
+select is(pg_temp.try_as('app_authenticated', $$select app.set_account_blocked('alog-victim', true)$$), '00000', 'setup: blocking again is no error');
 select is(
   pg_temp.query_as('app_definer', $$select count(*)::text from app.audit_log where request_id = 'req-14b'$$),
   '0',
   'app.set_account_blocked: blocking a blocked account again writes no second row (audit/AC-14)'
 );
-call pg_temp.act('al-admin', 'mfa', 'req-14c');
-select is(pg_temp.try_as('app_authenticated', $$select app.set_account_blocked('al-victim', false)$$), '00000', 'setup: unblock');
+call pg_temp.act('alog-admin', 'mfa', 'req-14c');
+select is(pg_temp.try_as('app_authenticated', $$select app.set_account_blocked('alog-victim', false)$$), '00000', 'setup: unblock');
 select is(
   pg_temp.query_as('app_definer', $$select jsonb_build_object('n', count(*), 'actions', jsonb_agg(action), 'details', jsonb_agg(details))::text
     from app.audit_log where request_id = 'req-14c'$$)::jsonb,
   '{"n": 1, "actions": ["core.account.unblock"], "details": [{}]}'::jsonb,
   'app.set_account_blocked: unblocking writes one core.account.unblock row (audit/AC-14)'
 );
-call pg_temp.act('al-admin', 'mfa', 'req-14d');
-select is(pg_temp.try_as('app_authenticated', $$select app.set_account_blocked('al-victim', false)$$), '00000', 'setup: unblocking again is no error');
-select is(pg_temp.try_as('app_authenticated', $$select app.set_account_blocked('al-user', false)$$), '00000', 'setup: unblocking an account that is not blocked is no error');
+call pg_temp.act('alog-admin', 'mfa', 'req-14d');
+select is(pg_temp.try_as('app_authenticated', $$select app.set_account_blocked('alog-victim', false)$$), '00000', 'setup: unblocking again is no error');
+select is(pg_temp.try_as('app_authenticated', $$select app.set_account_blocked('alog-user', false)$$), '00000', 'setup: unblocking an account that is not blocked is no error');
 select is(
   pg_temp.query_as('app_definer', $$select count(*)::text from app.audit_log where request_id = 'req-14d'$$),
   '0',
@@ -455,20 +455,20 @@ select is(
   '42501',
   'app.audit: without an actor 42501 (audit/AC-16)'
 );
-call pg_temp.act('al-user', 'password', 'req-16');
+call pg_temp.act('alog-user', 'password', 'req-16');
 select results_eq(
   $$select r.omschrijving, left(pg_temp.try_as('app_authenticated', r.stmt), 5)
     from (values
-      ('action met core.-voorvoegsel', $s$select app.audit('core.x.y', 'note', 'n16', '{}'::jsonb)$s$),
+      ('action with core. prefix', $s$select app.audit('core.x.y', 'note', 'n16', '{}'::jsonb)$s$),
       ('target_type account', $s$select app.audit('note.archive', 'account', 'n16', '{}'::jsonb)$s$),
-      ('target_id met @', $s$select app.audit('note.archive', 'note', 'a@b', '{}'::jsonb)$s$),
-      ('target_id met spatie', $s$select app.audit('note.archive', 'note', 'a b', '{}'::jsonb)$s$),
-      ('target_id van 129 tekens', $s$select app.audit('note.archive', 'note', repeat('a', 129), '{}'::jsonb)$s$),
-      ('details geen object', $s$select app.audit('note.archive', 'note', 'n16', '[]'::jsonb)$s$),
-      ('details van 2049 bytes', format($s$select app.audit('note.archive', 'note', 'n16', %L::jsonb)$s$, pg_temp.details_of_size(2049)))
+      ('target_id with @', $s$select app.audit('note.archive', 'note', 'a@b', '{}'::jsonb)$s$),
+      ('target_id with space', $s$select app.audit('note.archive', 'note', 'a b', '{}'::jsonb)$s$),
+      ('target_id of 129 characters', $s$select app.audit('note.archive', 'note', repeat('a', 129), '{}'::jsonb)$s$),
+      ('details not an object', $s$select app.audit('note.archive', 'note', 'n16', '[]'::jsonb)$s$),
+      ('details of 2049 bytes', format($s$select app.audit('note.archive', 'note', 'n16', %L::jsonb)$s$, pg_temp.details_of_size(2049)))
     ) r (omschrijving, stmt) order by r.omschrijving collate "C"$$,
-  $$values ('action met core.-voorvoegsel', '22023'), ('details geen object', '23514'), ('details van 2049 bytes', '23514'),
-           ('target_id met @', '23514'), ('target_id met spatie', '23514'), ('target_id van 129 tekens', '23514'),
+  $$values ('action with core. prefix', '22023'), ('details not an object', '23514'), ('details of 2049 bytes', '23514'),
+           ('target_id of 129 characters', '23514'), ('target_id with @', '23514'), ('target_id with space', '23514'),
            ('target_type account', '22023')$$,
   'app.audit: a core. action and target_type account give 22023; an invalid target_id or details give 23514 (audit/AC-16)'
 );
@@ -485,27 +485,27 @@ select is(
 );
 
 -- audit/AC-17: the actor is always app.current_user_id().
-call pg_temp.act('al-user', 'password', 'req-17');
+call pg_temp.act('alog-user', 'password', 'req-17');
 select is(
-  pg_temp.try_as('app_authenticated', $$select app.audit('note.archive', 'note', 'n17', '{"actor_id": "al-admin"}'::jsonb)$$),
+  pg_temp.try_as('app_authenticated', $$select app.audit('note.archive', 'note', 'n17', '{"actor_id": "alog-admin"}'::jsonb)$$),
   '00000',
   'setup: app.audit with an actor_id in details'
 );
 select is(
   pg_temp.query_as('app_definer', $$select jsonb_build_object('n', count(*), 'actors', jsonb_agg(actor_id), 'requests', jsonb_agg(request_id),
       'types', jsonb_agg(target_type))::text from app.audit_log where request_id = 'req-17'$$)::jsonb,
-  '{"n": 1, "actors": ["al-user"], "requests": ["req-17"], "types": ["note"]}'::jsonb,
+  '{"n": 1, "actors": ["alog-user"], "requests": ["req-17"], "types": ["note"]}'::jsonb,
   'app.audit: actor_id is the actor of the session and request_id comes from app.request_id(); no parameter chooses the actor (audit/AC-17)'
 );
 
 -- audit/AC-18: app.audit_account_action.
-call pg_temp.act('al-user', 'mfa', 'req-18');
-select is(left(pg_temp.try_as('app_authenticated', $$select app.audit_account_action('core.account.invite', 'al-victim')$$), 5), '42501', 'app.audit_account_action: a user (even with MFA) gets 42501 (audit/AC-18)');
-call pg_temp.act('al-admin', 'password', 'req-18');
-select is(left(pg_temp.try_as('app_authenticated', $$select app.audit_account_action('core.account.invite', 'al-victim')$$), 5), '42501', 'app.audit_account_action: an admin without MFA gets 42501 (audit/AC-18)');
-call pg_temp.act('al-admin', 'mfa', 'req-18');
+call pg_temp.act('alog-user', 'mfa', 'req-18');
+select is(left(pg_temp.try_as('app_authenticated', $$select app.audit_account_action('core.account.invite', 'alog-victim')$$), 5), '42501', 'app.audit_account_action: a user (even with MFA) gets 42501 (audit/AC-18)');
+call pg_temp.act('alog-admin', 'password', 'req-18');
+select is(left(pg_temp.try_as('app_authenticated', $$select app.audit_account_action('core.account.invite', 'alog-victim')$$), 5), '42501', 'app.audit_account_action: an admin without MFA gets 42501 (audit/AC-18)');
+call pg_temp.act('alog-admin', 'mfa', 'req-18');
 select results_eq(
-  $$select r.actie, left(pg_temp.try_as('app_authenticated', format($s$select app.audit_account_action(%L, 'al-victim')$s$, r.actie)), 5)
+  $$select r.actie, left(pg_temp.try_as('app_authenticated', format($s$select app.audit_account_action(%L, 'alog-victim')$s$, r.actie)), 5)
     from (values ('core.account.block'), ('core.account.unblock'), ('core.role.assign'), ('note.archive'), ('core.account.delete')) r (actie)
     order by 1$$,
   $$values ('core.account.block', '22023'), ('core.account.delete', '22023'), ('core.account.unblock', '22023'),
@@ -513,7 +513,7 @@ select results_eq(
   'app.audit_account_action: an action outside invite, reinvite, revoke and reset_link gives 22023 (audit/AC-18)'
 );
 select results_eq(
-  $$select r.actie, left(pg_temp.try_as('app_authenticated', format($s$select app.audit_account_action(%L, 'al-victim')$s$, r.actie)), 5)
+  $$select r.actie, left(pg_temp.try_as('app_authenticated', format($s$select app.audit_account_action(%L, 'alog-victim')$s$, r.actie)), 5)
     from (values ('core.account.invite'), ('core.account.reinvite'), ('core.account.revoke'), ('core.account.reset_link')) r (actie)
     order by 1$$,
   $$values ('core.account.invite', '00000'), ('core.account.reinvite', '00000'), ('core.account.reset_link', '00000'),
@@ -524,7 +524,7 @@ select is(
   pg_temp.query_as('app_definer', $$select jsonb_build_object('n', count(*), 'types', jsonb_agg(distinct target_type), 'targets', jsonb_agg(distinct target_id),
       'details', jsonb_agg(distinct details), 'actors', jsonb_agg(distinct actor_id), 'requests', jsonb_agg(distinct request_id))::text
     from app.audit_log where request_id = 'req-18'$$)::jsonb,
-  '{"n": 4, "types": ["account"], "targets": ["al-victim"], "details": [{}], "actors": ["al-admin"], "requests": ["req-18"]}'::jsonb,
+  '{"n": 4, "types": ["account"], "targets": ["alog-victim"], "details": [{}], "actors": ["alog-admin"], "requests": ["req-18"]}'::jsonb,
   'app.audit_account_action: writes target_type account, details {} and the actor and request_id of the session (audit/AC-18)'
 );
 select is(
@@ -534,11 +534,11 @@ select is(
 );
 
 -- audit/AC-20: a row of an action that fails afterwards rolls back with it.
-call pg_temp.act('al-user', 'password', 'req-20a');
+call pg_temp.act('alog-user', 'password', 'req-20a');
 select is(
   left(pg_temp.try_as('app_authenticated', $sql$do $x$ begin
     perform app.audit('note.archive', 'note', 'n20', '{}'::jsonb);
-    raise exception 'boem';
+    raise exception 'boom';
   end $x$$sql$), 5),
   'P0001',
   'setup: app.audit followed by an error in the same transaction'
@@ -548,7 +548,7 @@ select is(
   '0',
   'app.audit: after an error after the write the row rolls back with it (audit/AC-20)'
 );
-call pg_temp.act('al-user', 'password', 'req-20b');
+call pg_temp.act('alog-user', 'password', 'req-20b');
 select is(
   pg_temp.try_as('app_authenticated', $$select app.audit('note.archive', 'note', 'n20', '{}'::jsonb)$$),
   '00000',
@@ -560,18 +560,18 @@ select is(
   'control: without an error the row stays'
 );
 
--- Last-admin rule (audit/AC-13, audit/AC-15). First demote al-admin2: al-admin is then the only countable admin
--- (al-promote is admin without a credential account).
-call pg_temp.act('al-admin', 'mfa', 'req-13a');
-select is(pg_temp.try_as('app_authenticated', $$select app.assign_role('al-admin2', 'user')$$), '00000', 'setup: demote one of two countable admins');
+-- Last-admin rule (audit/AC-13, audit/AC-15). First demote alog-admin2: alog-admin is then the only countable admin
+-- (alog-promote is admin without a credential account).
+call pg_temp.act('alog-admin', 'mfa', 'req-13a');
+select is(pg_temp.try_as('app_authenticated', $$select app.assign_role('alog-admin2', 'user')$$), '00000', 'setup: demote one of two countable admins');
 select is(
   pg_temp.query_as('app_definer', $$select (to_jsonb(a) - 'id' - 'at' - 'db_role')::text from app.audit_log a where a.request_id = 'req-13a'$$)::jsonb,
-  '{"actor_id": "al-admin", "action": "core.role.assign", "target_type": "account", "target_id": "al-admin2", "request_id": "req-13a", "details": {"role": "user", "previous": "admin"}}'::jsonb,
+  '{"actor_id": "alog-admin", "action": "core.role.assign", "target_type": "account", "target_id": "alog-admin2", "request_id": "req-13a", "details": {"role": "user", "previous": "admin"}}'::jsonb,
   'app.assign_role: a demotion writes role and previous (audit/AC-11)'
 );
-call pg_temp.act('al-promote', 'mfa', 'req-13b');
+call pg_temp.act('alog-promote', 'mfa', 'req-13b');
 select is(
-  pg_temp.try_as('app_authenticated', $$select app.assign_role('al-admin', 'user')$$),
+  pg_temp.try_as('app_authenticated', $$select app.assign_role('alog-admin', 'user')$$),
   'P0001|LAST_ADMIN',
   'app.assign_role: demoting the only countable admin fails with LAST_ADMIN (audit/AC-13)'
 );
@@ -580,16 +580,16 @@ select is(
   '0',
   'app.assign_role: a failed action leaves no row (audit/AC-13)'
 );
-call pg_temp.act('al-promote', 'mfa', 'req-15');
-select is(pg_temp.try_as('app_authenticated', $$select app.set_account_blocked('al-admin', true)$$), 'P0001|LAST_ADMIN', 'app.set_account_blocked: blocking the only countable admin fails with LAST_ADMIN (audit/AC-15)');
-call pg_temp.act('al-admin', 'mfa', 'req-15');
-select is(pg_temp.try_as('app_authenticated', $$select app.set_account_blocked('al-admin', true)$$), 'P0001|OWN_ACCOUNT', 'app.set_account_blocked: blocking yourself fails with OWN_ACCOUNT (audit/AC-15)');
-select is(pg_temp.try_as('app_authenticated', $$select app.set_account_blocked('al-invited', true)$$), 'P0001|ACCOUNT_INVITED', 'app.set_account_blocked: blocking an invited account fails with ACCOUNT_INVITED (audit/AC-15)');
-select is(pg_temp.try_as('app_authenticated', $$select app.set_account_blocked('al-bestaat-niet', true)$$), 'P0001|NOT_FOUND', 'app.set_account_blocked: blocking an unknown account fails with NOT_FOUND (audit/AC-15)');
-call pg_temp.act('al-user', 'password', 'req-15');
-select is(left(pg_temp.try_as('app_authenticated', $$select app.set_account_blocked('al-victim', true)$$), 5), '42501', 'app.set_account_blocked: a user gets 42501 (audit/AC-15)');
-call pg_temp.act('al-admin', 'password', 'req-15');
-select is(left(pg_temp.try_as('app_authenticated', $$select app.set_account_blocked('al-victim', true)$$), 5), '42501', 'app.set_account_blocked: an admin without MFA gets 42501 (audit/AC-15)');
+call pg_temp.act('alog-promote', 'mfa', 'req-15');
+select is(pg_temp.try_as('app_authenticated', $$select app.set_account_blocked('alog-admin', true)$$), 'P0001|LAST_ADMIN', 'app.set_account_blocked: blocking the only countable admin fails with LAST_ADMIN (audit/AC-15)');
+call pg_temp.act('alog-admin', 'mfa', 'req-15');
+select is(pg_temp.try_as('app_authenticated', $$select app.set_account_blocked('alog-admin', true)$$), 'P0001|OWN_ACCOUNT', 'app.set_account_blocked: blocking yourself fails with OWN_ACCOUNT (audit/AC-15)');
+select is(pg_temp.try_as('app_authenticated', $$select app.set_account_blocked('alog-invited', true)$$), 'P0001|ACCOUNT_INVITED', 'app.set_account_blocked: blocking an invited account fails with ACCOUNT_INVITED (audit/AC-15)');
+select is(pg_temp.try_as('app_authenticated', $$select app.set_account_blocked('alog-does-not-exist', true)$$), 'P0001|NOT_FOUND', 'app.set_account_blocked: blocking an unknown account fails with NOT_FOUND (audit/AC-15)');
+call pg_temp.act('alog-user', 'password', 'req-15');
+select is(left(pg_temp.try_as('app_authenticated', $$select app.set_account_blocked('alog-victim', true)$$), 5), '42501', 'app.set_account_blocked: a user gets 42501 (audit/AC-15)');
+call pg_temp.act('alog-admin', 'password', 'req-15');
+select is(left(pg_temp.try_as('app_authenticated', $$select app.set_account_blocked('alog-victim', true)$$), 5), '42501', 'app.set_account_blocked: an admin without MFA gets 42501 (audit/AC-15)');
 select is(
   pg_temp.query_as('app_definer', $$select count(*)::text from app.audit_log where request_id = 'req-15'$$),
   '0',
