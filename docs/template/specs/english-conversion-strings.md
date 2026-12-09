@@ -468,11 +468,10 @@ Parts Y and Z — templates
   `scripts/kit/templates/spec.md.tmpl`, when the part Y test reads them, then their `## ` headings are the English
   names of the concept `specHeading` in the order of `KOPPEN_VOL` and `KOPPEN_MINI`, they hold no Dutch prose unit, the
   front matter words are English, and a new spec with the English headings and one with the Dutch headings both pass
-  `spec-koppen`; a spec missing one English heading is red. Test: `test/scripts/english-strings-y.test.ts` (new)
+  `spec-koppen`; a spec missing one English heading is red. Test: `test/scripts/english-strings-y.test.ts`
 - **english-conversion-strings/AC-32** — Given `pnpm new:resource <name>` in a temporary copy after part Y, when it
   writes `docs/specs/<name>.md`, then the spec has the English headings and `AC-n` lines with `Test:`, and
   `pnpm ratchet` (`spec-koppen`, `ac-toets`) reads it as a complete spec. Test: `test/scripts/english-strings-y.test.ts`
-  (new)
 - **english-conversion-strings/AC-33** — Given `docs/adr/_template.md`, `docs/ontwerp/_template.md` and
   `.github/pull_request_template.md`, when the part Z test reads them, then they hold no Dutch prose unit, and a PR body
   filled from the English PR template with a lesson section is read by `scripts/kit/leerpunt.mjs` and

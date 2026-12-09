@@ -323,7 +323,7 @@ translation part; parts B, C and U start after deel D of spec `ui-language`; par
 the templates.
 
 - [ ] Script output, test names and non-UI strings per area (A2, A3, A6).
-- [ ] The spec templates `docs/specs/_template.md`, `docs/specs/_mini.md` and `scripts/kit/templates/spec.md.tmpl`
+- [x] The spec templates `docs/specs/_template.md`, `docs/specs/_mini.md` and `scripts/kit/templates/spec.md.tmpl`
       together with the three tests that pin their headings, in one PR with owner approval.
 - [ ] The other templates `docs/adr/_template.md`, `docs/ontwerp/_template.md` (its headings are pinned by
       `test/rails/ontwerp-overnemen-skill.test.ts`) and `.github/pull_request_template.md` (read by the lesson scripts),
@@ -362,7 +362,7 @@ the other templates and the issue form, and the last translation part ticks the 
 - [ ] Part V: config, CI and shell scripts.
 - [ ] Part W: `db/tests`.
 - [ ] Part X: `test/rails/fixtures/`.
-- [ ] Part Y: the spec templates (owner approval).
+- [x] Part Y: the spec templates (owner approval), 3 files (`test/scripts/english-strings-y.test.ts`).
 - [ ] Part Z: the ADR, design and PR templates and the lesson issue form (owner approval).
 
 "Beschermd pad" in a message becomes **gate path** or **owner path**, whichever axis the message means (glossary:

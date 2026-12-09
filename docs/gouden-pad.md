@@ -22,7 +22,7 @@ For a resource with an owner per row (ADR 0047). Name: plural, kebab-case, Engli
 runs it; `--dry-run` shows the plan without writing, and if a target already exists, it writes nothing.
 
 1. **Without a spec:** `pnpm new:resource <naam>` creates `docs/specs/<naam>.md` (status `voorstel`) with the derived routes,
-   permissions and policies; roles, fields, visibility for an admin, deleted accounts and texts are open questions, deliberately at the top, under an `OV-1 ⚠ open` line that blocks `goedgekeurd` until the owner answers them; the section "Kopieer de vorm van" points to `src/api/routes/accounts.ts`, for deleting your own row (and, by analogy, changing it) to `src/api/routes/files.ts` (`.returning()`, 0 rows is `NOT_FOUND`) and for the list to `src/web/features/files/files-page.tsx`.
+   permissions and policies; roles, fields, visibility for an admin, deleted accounts and texts are open questions, deliberately at the top, under an `OV-1 ⚠ open` line that blocks `goedgekeurd` until the owner answers them; the section "Copy the shape of" points to `src/api/routes/accounts.ts`, for deleting your own row (and, by analogy, changing it) to `src/api/routes/files.ts` (`.returning()`, 0 rows is `NOT_FOUND`) and for the list to `src/web/features/files/files-page.tsx`.
 2. **Spec `goedgekeurd`:** `pnpm new:resource <naam> --rollen user,admin` creates workflow step 2 (contract, handlers that return
    501), without tests:
    - new: `src/shared/contracts/<naam>.ts`, `db/migrations/<tijdstempel>_<naam>.sql` (table pattern from
@@ -57,7 +57,7 @@ runs it; `--dry-run` shows the plan without writing, and if a target already exi
 
 ## Padparameters en foutvolgorde
 
-Under "Routes en foutcodes", record for every path parameter (such as `:id`) the allowed shape, the shared zod schema
+Under "Routes and error codes", record for every path parameter (such as `:id`) the allowed shape, the shared zod schema
 in the contract, the error code and the moment of validation. A body schema alone does not cover a path parameter.
 The shape follows the domain: a UUID for a UUID resource, no UUID assumption for, say, a Better Auth ID.
 A type brand proves no shape validation: `brandedId` in `src/core/shared/ids.ts` only checks length. So name
@@ -120,7 +120,7 @@ a call inside the `withUser` of a route or through `guardWithUser`, and in `afte
 
 An integration follows the skill `nieuwe-koppeling`: first classify it on six properties and check them against
 `node scripts/kit/feiten.mjs koppelingen` (a value without a building block: stop and report), then an app ADR that names the
-partner and a spec with the section "Koppeling". The building blocks:
+partner and a spec with the section "Integration". The building blocks:
 
 - Registry and switch: [koppelingsregister](template/specs/koppelingsregister.md); on and off with `pnpm integration:switch`.
 - Outbound client with timeout, retries and schema check: [uitgaande-client](template/specs/uitgaande-client.md).
