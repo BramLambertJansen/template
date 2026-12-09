@@ -86,10 +86,10 @@ Notation: `﻿` is the BOM, `\r\n` is CRLF, `\n` LF, `\r` CR, `\t` tab. Sample c
   first character after the run is `=`, `+`, `-`, `@`, tab, CR, a fullwidth start (U+FF1D `＝`, U+FF0B `＋`, U+FF0D `－`,
   U+FF20 `＠`) or a small-form start (U+FE66 `﹦`, U+FE62 `﹢`, U+FE63 `﹣`, U+FE6B `﹫`), an apostrophe goes in front of the
   original value, which is otherwise unchanged; AC-2 quoting follows. Samples, as JavaScript string literals, each of which
-  gets exactly one apostrophe in front: `' =1'`, `'  =1'`, `' =1'`, `'​=1'`, `'﻿=1'`, `'⁠+1'`,
-  `'‮=1'`, `'⁦-1'`, `'­@x'`, `'\u000B=1'`, `' \tx'`, `'＝1'`, `'＋1'`, `'－1'`, `'＠x'`, `'﹦1'`, `'﹢1'`,
+  gets exactly one apostrophe in front: `' =1'`, `'  =1'`, `'\u00A0=1'`, `'\u200B=1'`, `'\uFEFF=1'`, `'\u2060+1'`,
+  `'\u202E=1'`, `'\u2066-1'`, `'\u00AD@x'`, `'\u000B=1'`, `' \tx'`, `'＝1'`, `'＋1'`, `'－1'`, `'＠x'`, `'﹦1'`, `'﹢1'`,
   `'﹣1'`, `'﹫x'`, `' ＝1'`; `'\n=1'` becomes `"'` + `\n=1` + `"` (quoted by AC-2). Unchanged: `'−1'` (U+2212), `'–1'`
-  (U+2013), `' a=1'`, `'  '` and `'​'` (a run without a start after it). Headers follow the same rules. Test:
+  (U+2013), `' a=1'`, `'  '` and `'\u200B'` (a run without a start after it). Headers follow the same rules. Test:
   `src/core/web/ui/csv-security.test.ts`
 
 ## Reuse and UX
