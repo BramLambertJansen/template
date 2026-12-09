@@ -465,7 +465,9 @@ function closeYamlBlock(text, { run, free, start, end }, out) {
 // --- TOML, SQL, JSON ----------------------------------------------------------------------------------------------------
 
 /** A TOML table header line holds keys only: `["a"."b"]`, `[[x]]`. @param {string} line */
-const TOML_HEADER = /^[ \t]*\[\[?[^=\n]*\]\]?[ \t]*(?:#.*)?$/;
+// A line that opens with `[` is read as a table header, whatever its quoted keys hold (`["a=b"]`): a nested array
+// element that opens a line is then code too, which fails closed.
+const TOML_HEADER = /^[ \t]*\[/;
 
 /** Whether the string at `[start, end)` is a TOML key: before `=` or `.`, or anywhere in a table header line. @param {string} text @param {number} start @param {number} end */
 function isTomlKey(text, start, end) {
