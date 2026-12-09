@@ -19,7 +19,9 @@ export const BASE = 'refs/remotes/origin/main';
  */
 function git(root, args) {
   const r = spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
-  return { ok: r.status === 0, uit: (r.stdout ?? '').trim(), status: r.status, err: (r.stderr ?? '').trim() };
+  // A spawn error (ENOENT, ENOBUFS) leaves status null and stderr empty: name it as well.
+  const err = [r.error?.message, (r.stderr ?? '').trim()].filter(Boolean).join('; ');
+  return { ok: r.status === 0, uit: (r.stdout ?? '').trim(), status: r.status, err };
 }
 
 /** The short name of a ref (`refs/remotes/origin/main` → `origin/main`). @param {string} base */

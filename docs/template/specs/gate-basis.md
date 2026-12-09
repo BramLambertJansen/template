@@ -46,7 +46,8 @@ one line of explanation). Texts:
   Shallow clone on main without a readable parent:
   `geen basis: de kloon is ondiep en HEAD^1 ontbreekt; haal de geschiedenis op met git fetch --unshallow origin (in CI: fetch-depth: 0)`.
   `git diff --quiet HEAD` errors (status `<n>`, other than 0 or 1):
-  `no base: git diff --quiet HEAD failed with status <n>: <stderr>` (`<stderr>` is git's stderr, trimmed).
+  `no base: git diff --quiet HEAD failed with status <n>: <stderr>` (`<stderr>` is git's stderr, trimmed; for a spawn
+  error with status null, the error message comes first, joined with `; `).
 - A check that turns red on `fout` puts `<wat>: ` in front of it (`<wat>` per check, see AC-5) and may put a reference
   in parentheses after it, as it does now with `(ac-toets/AC-5)`; the tests check that the message starts with `<wat>: <fout>`.
 - `check:roadmap` and `check:migrations` keep their existing text (`origin/main is niet te lezen; …`); it already names
@@ -185,8 +186,8 @@ gate of this kind. `check-docs-drift.mjs`: only a warning (exit 0) with its own 
 ## Test plan
 
 `test/rails/gate-basis.test.ts`: temporary git repos per state from the table (AC-1 to AC-4), the ratchet channels without
-`origin/main` with and without `GITHUB_ACTIONS` (AC-5), a repo on main with a bad last commit (AC-6) and a text scan
-of the scripts (AC-7). `test/rails/check-docs-index.test.ts`: AC-8 and AC-9 in a temporary repo. Per AC at least one failing
+`origin/main` with and without `GITHUB_ACTIONS` (AC-5), a repo on main with a bad last commit (AC-6), a text scan
+of the scripts (AC-7) and a repo on main whose HEAD tree object was removed (AC-10). `test/rails/check-docs-index.test.ts`: AC-8 and AC-9 in a temporary repo. Per AC at least one failing
 case that must be red (R-PRIN-04). The tester first writes the failing tests and the `GEWIJZIGD` lines in the existing
 tests; then the build.
 
