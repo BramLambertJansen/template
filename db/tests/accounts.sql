@@ -25,26 +25,26 @@ select results_eq(
   $$values ('a-actief', 'Actief', 'a-actief@test.local', 'user', 'active'),
            ('a-admin', 'Admin', 'a-admin@test.local', 'admin', 'active'),
            ('a-uitgenodigd', 'Uitgenodigd', 'a-uitgenodigd@test.local', 'user', 'invited')$$,
-  'een admin met MFA ziet alle accounts met rol en status (actief = wachtwoord ingesteld)'
+  'an admin with MFA sees all accounts with role and status (active = password set)'
 );
-select ok((select bool_and(created_at is not null) from app.accounts), 'aangemaakt komt uit better_auth');
+select ok((select bool_and(created_at is not null) from app.accounts), 'created comes from better_auth');
 
 do $$ begin perform set_config('app.user_id', 'a-admin', true); perform set_config('app.session_strength', 'password', true); end $$;
-select is((select count(*)::integer from app.accounts), 0, 'een admin zonder MFA ziet geen accounts');
+select is((select count(*)::integer from app.accounts), 0, 'an admin without MFA sees no accounts');
 
 do $$ begin perform set_config('app.user_id', 'a-actief', true); perform set_config('app.session_strength', 'mfa', true); end $$;
-select is((select count(*)::integer from app.accounts), 0, 'een user ziet geen accounts, ook met MFA');
-select throws_ok($$select id from better_auth."user"$$, '42501', null, 'app_authenticated leest better_auth niet direct');
+select is((select count(*)::integer from app.accounts), 0, 'a user sees no accounts, even with MFA');
+select throws_ok($$select id from better_auth."user"$$, '42501', null, 'app_authenticated does not read better_auth directly');
 reset role;
 select is(
   has_table_privilege('app_authenticated', 'app.accounts', 'insert, update, delete'),
   false,
-  'app.accounts is alleen-lezen voor de API (alleen select)'
+  'app.accounts is read-only for the API (select only)'
 );
 
-select is(has_column_privilege('app_definer', 'better_auth.account', 'password', 'select'), false, 'app_definer leest geen wachtwoord-hash');
-select is(has_table_privilege('app_definer', 'better_auth.session', 'select'), false, 'app_definer leest geen sessies');
-select is(has_table_privilege('app_definer', 'better_auth."twoFactor"', 'select'), false, 'app_definer leest geen TOTP-geheimen');
+select is(has_column_privilege('app_definer', 'better_auth.account', 'password', 'select'), false, 'app_definer reads no password hash');
+select is(has_table_privilege('app_definer', 'better_auth.session', 'select'), false, 'app_definer reads no sessions');
+select is(has_table_privilege('app_definer', 'better_auth."twoFactor"', 'select'), false, 'app_definer reads no TOTP secrets');
 
 -- ===== Spec mail-outbox, deel A: the column invitation (outbox/AC-13, outbox/AC-32, outbox/AC-45) =====
 -- Fixtures with the prefix iv-, so the asserts above (id like 'a-%') stay untouched. Setup in plpgsql that
@@ -106,30 +106,30 @@ do $$ begin perform set_config('app.user_id', 'a-admin', true); perform set_conf
 select is(
   pg_temp.query_as('app_authenticated', $q$select string_agg(id || '=' || coalesce(invitation, 'null'), ',' order by id) from app.accounts where id like 'iv-%'$q$),
   'iv-active=null,iv-blocked=null,iv-deact=null,iv-exh=queued,iv-failed=failed,iv-multi=queued,iv-none=null,iv-queued=queued,iv-reset=null,iv-sent=sent,iv-tie=failed',
-  'app.accounts.invitation: queued, sent of failed volgens de nieuwste core.invitation-rij; null zonder rij, voor een actief, geblokkeerd of gedeactiveerd account en voor alleen een core.password_reset-rij (outbox/AC-13)'
+  'app.accounts.invitation: queued, sent or failed by the newest core.invitation row; null without a row, for an active, blocked or deactivated account and for only a core.password_reset row (outbox/AC-13)'
 );
 select results_eq(
   $$select a.attname::text collate "default" from pg_catalog.pg_attribute a
     where a.attrelid = to_regclass('app.accounts') and a.attnum > 0 and not a.attisdropped order by a.attnum$$,
   $$values ('id'), ('name'), ('email'), ('role'), ('status'), ('created_at'), ('last_login_at'), ('deactivated_at'), ('blocked_at'), ('invitation')$$,
-  'app.accounts: invitation is de nieuwe laatste kolom en de bestaande kolommen houden hun volgorde (outbox/AC-13)'
+  'app.accounts: invitation is the new last column and the existing columns keep their order (outbox/AC-13)'
 );
 select results_eq(
   $$select c.reloptions::text collate "default", c.relowner::regrole::text collate "default" from pg_catalog.pg_class c where c.oid = to_regclass('app.accounts')$$,
   $$values ('{security_barrier=true}', 'app_definer')$$,
-  'app.accounts: blijft een security_barrier-view van app_definer (outbox/AC-13)'
+  'app.accounts: stays a security_barrier view of app_definer (outbox/AC-13)'
 );
 do $$ begin perform set_config('app.user_id', 'a-admin', true); perform set_config('app.session_strength', 'password', true); end $$;
 select is(
   pg_temp.query_as('app_authenticated', $q$select count(*)::text from app.accounts where id like 'iv-%'$q$),
   '0',
-  'app.accounts: een admin zonder MFA ziet de accounts met een uitnodigingsstatus niet (outbox/AC-13, outbox/AC-32)'
+  'app.accounts: an admin without MFA does not see the accounts with an invitation status (outbox/AC-13, outbox/AC-32)'
 );
 do $$ begin perform set_config('app.user_id', 'a-actief', true); perform set_config('app.session_strength', 'mfa', true); end $$;
 select is(
   pg_temp.query_as('app_authenticated', $q$select count(*)::text from app.accounts where id like 'iv-%'$q$),
   '0',
-  'app.accounts: een user ziet de kolom invitation niet, ook met MFA (outbox/AC-13, outbox/AC-32)'
+  'app.accounts: a user does not see the column invitation, even with MFA (outbox/AC-13, outbox/AC-32)'
 );
 -- Exhausted (outbox/AC-45): the row with attempts 5 and an expired lease stays queued until app.claim_mail fails it.
 do $$ begin perform pg_temp.query_as('app_jobs', $q$select count(*)::text from app.claim_mail(10, 300, 5)$q$); end $$;
@@ -137,7 +137,7 @@ do $$ begin perform set_config('app.user_id', 'a-admin', true); perform set_conf
 select is(
   pg_temp.query_as('app_authenticated', $q$select invitation from app.accounts where id = 'iv-exh'$q$),
   'failed',
-  'app.accounts.invitation: een rij met attempts 5 en een verlopen lease toont failed nadat app.claim_mail hem op failed_at heeft gezet (outbox/AC-45)'
+  'app.accounts.invitation: a row with attempts 5 and an expired lease shows failed after app.claim_mail set it to failed_at (outbox/AC-45)'
 );
 
 select * from finish();

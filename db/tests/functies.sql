@@ -9,51 +9,51 @@ select plan(15);
 -- New function: add a line here, in the same PR as the migration.
 create temp table catalogus (functie text primary key, klasse text not null check (klasse in ('client', 'intern', 'auth', 'job')), reden text);
 insert into catalogus values
-  ('app.current_user_id()', 'client', 'is zelf de bron van de actor: geeft alleen app.user_id terug'),
-  ('app.session_strength()', 'client', 'geeft alleen de sessiesterkte van de eigen actor terug'),
+  ('app.current_user_id()', 'client', 'is itself the source of the actor: returns only app.user_id'),
+  ('app.session_strength()', 'client', 'returns only the session strength of its own actor'),
   ('app.is_mfa_admin()', 'client', null),
   ('app.assign_role(text, text)', 'client', null),
   ('app.set_account_blocked(text, boolean)', 'client', null),
   ('app.set_account_deactivated(text, boolean)', 'client', null),
-  ('app.consume_rate_limit(text, integer, integer)', 'client', 'actor uit app.current_user_id(); zonder actor 42501 (spec rate-limit)'),
-  ('app.user_roles_keep_one_admin()', 'intern', 'triggerfunctie van public.user_roles'),
+  ('app.consume_rate_limit(text, integer, integer)', 'client', 'actor from app.current_user_id(); without an actor 42501 (spec rate-limit)'),
+  ('app.user_roles_keep_one_admin()', 'intern', 'trigger function of public.user_roles'),
   -- Audit log (spec audit-log, audit/AC-19).
-  ('app.request_id()', 'intern', 'alleen gelezen door security definer-functies van de audit log'),
-  ('app.audit_log_guard()', 'intern', 'triggerfunctie van app.audit_log'),
+  ('app.request_id()', 'intern', 'read only by security definer functions of the audit log'),
+  ('app.audit_log_guard()', 'intern', 'trigger function of app.audit_log'),
   ('app.audit(text, text, text, jsonb)', 'client', null),
   ('app.audit_account_action(text, text)', 'client', null),
   -- Retention catalogue (spec achtergrondtaken, deel A, AC-5 and AC-7).
-  ('app.retention_cutoff(regclass)', 'intern', 'gelezen door policies en triggers met een termijn'),
-  ('app.audit_log_guard_delete()', 'intern', 'triggerfunctie van app.audit_log'),
+  ('app.retention_cutoff(regclass)', 'intern', 'read by policies and triggers with a period'),
+  ('app.audit_log_guard_delete()', 'intern', 'trigger function of app.audit_log'),
   -- Cleanup of app tables by app_jobs (spec achtergrondtaken, deel D, jobs/AC-30, jobs/AC-33).
-  ('app.retention_targets()', 'job', 'alleen app_jobs: de tabellen die core.purge opruimt'),
-  ('app.purge_expired(regclass, integer)', 'job', 'alleen app_jobs: verwijdert verlopen rijen in batches'),
+  ('app.retention_targets()', 'job', 'only app_jobs: the tables core.purge cleans up'),
+  ('app.purge_expired(regclass, integer)', 'job', 'only app_jobs: deletes expired rows in batches'),
   -- Mail outbox (spec mail-outbox, deel A, outbox/AC-11): enqueue by an MFA admin in its own transaction; the worker
   -- claims and marks as app_jobs.
   ('app.enqueue_mail(text, text)', 'client', null),
-  ('app.claim_mail(integer, integer, integer)', 'job', 'alleen app_jobs: claimt wachtende mails met een lease'),
-  ('app.mark_mail_sent(bigint, integer)', 'job', 'alleen app_jobs: markeert een eigen claim als verzonden'),
-  ('app.mark_mail_failed(bigint, integer, text, integer, integer)', 'job', 'alleen app_jobs: markeert een eigen claim als mislukt of in backoff'),
+  ('app.claim_mail(integer, integer, integer)', 'job', 'only app_jobs: claims waiting mails with a lease'),
+  ('app.mark_mail_sent(bigint, integer)', 'job', 'only app_jobs: marks an own claim as sent'),
+  ('app.mark_mail_failed(bigint, integer, text, integer, integer)', 'job', 'only app_jobs: marks an own claim as failed or in backoff'),
   -- One-time use (ADR 0075, spec inloggat-dichten).
-  ('app.claim_one_time_use(text, integer)', 'auth', 'claim van een TOTP-code of e-maillink door Better Auth'),
+  ('app.claim_one_time_use(text, integer)', 'auth', 'claim of a TOTP code or email link by Better Auth'),
   -- Registry and switch per integration (spec koppelingsregister, AC-8).
   ('app.integration_enabled(text)', 'client', null),
   ('app.set_integration_enabled(text, boolean)', 'client', null),
   -- Role registry (spec rollenregister, ADR 0092).
-  ('app.has_counted_beheer()', 'intern', 'gelezen na de lock door de laatste-beheerder-regels'),
-  ('app.assert_roles_registered()', 'intern', 'controle in de migratie voor de foreign key op user_roles.role'),
-  ('app.roles_keep_one_beheer()', 'intern', 'triggerfunctie van app.roles'),
-  ('app.register_role(text, boolean)', 'intern', 'alleen app_migrator, in een migratie'),
-  ('app.unregister_role(text)', 'intern', 'alleen app_migrator, in een migratie'),
+  ('app.has_counted_beheer()', 'intern', 'read after the lock by the last-admin rules'),
+  ('app.assert_roles_registered()', 'intern', 'check in the migration before the foreign key on user_roles.role'),
+  ('app.roles_keep_one_beheer()', 'intern', 'trigger function of app.roles'),
+  ('app.register_role(text, boolean)', 'intern', 'only app_migrator, in a migration'),
+  ('app.unregister_role(text)', 'intern', 'only app_migrator, in a migration'),
   -- File storage (spec bestandsopslag, deel B): the trigger on public.files puts the key in the queue.
-  ('app.enqueue_file_deletion()', 'intern', 'triggerfunctie van public.files'),
+  ('app.enqueue_file_deletion()', 'intern', 'trigger function of public.files'),
   -- Privacy (spec privacy, deel B): export of one's own data; without an actor UNAUTHENTICATED (privacy/AC-9).
   ('app.export_me()', 'client', null),
   -- Privacy (spec privacy, deel C): delete an account fully; only an admin with MFA, otherwise 42501 (privacy/AC-17).
   ('app.delete_account(text)', 'client', null),
   -- File storage (spec bestandsopslag, deel C): the job files.delete-blobs claims and finishes keys as app_jobs.
-  ('app.claim_file_deletions(integer, integer)', 'job', 'alleen app_jobs: claimt sleutels uit app.file_deletions voor de taak files.delete-blobs'),
-  ('app.finish_file_deletion(text)', 'job', 'alleen app_jobs: verwijdert de rij na een geslaagde delete van het object');
+  ('app.claim_file_deletions(integer, integer)', 'job', 'only app_jobs: claims keys from app.file_deletions for the job files.delete-blobs'),
+  ('app.finish_file_deletion(text)', 'job', 'only app_jobs: deletes the row after a successful delete of the object');
 
 -- Functions of extensions do not count (pgTAP is in schema tap).
 create temp view functies as
@@ -111,7 +111,7 @@ create function pg_temp.auth_service_buiten_better_auth() returns setof text lan
     select format('usage op reeks %I.%I', n.nspname, c.relname)
     from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
     where c.relkind = 'S' and n.nspname in ('public', 'app')
-      -- CASE: anders kan de planner de functie op een niet-reeks aanroepen vóór het filter op relkind.
+      -- CASE: otherwise the planner may call the function on a non-sequence before the filter on relkind.
       and case when c.relkind = 'S' then pg_catalog.has_sequence_privilege('auth_service', c.oid, 'USAGE') else false end
     union all
     select format('%s op schema %s', s.recht, s.schema)
@@ -124,13 +124,13 @@ create function pg_temp.auth_service_buiten_better_auth() returns setof text lan
   ) v order by 1
 $$;
 
-select is(array(select pg_temp.zonder_klasse()), '{}'::text[], 'elke functie in public en app staat in de catalogus');
+select is(array(select pg_temp.zonder_klasse()), '{}'::text[], 'every function in public and app is in the catalogue');
 select is(
   array(select functie from catalogus except select functie from functies order by 1),
   '{}'::text[],
-  'de catalogus noemt geen functies die niet (meer) bestaan'
+  'the catalogue names no functions that do not exist (any more)'
 );
-select is(array(select pg_temp.verkeerde_grants()), '{}'::text[], 'grants passen bij de klasse (client, intern, auth of job)');
+select is(array(select pg_temp.verkeerde_grants()), '{}'::text[], 'grants fit the class (client, intern, auth or job)');
 select is(
   array(select functie from catalogus where klasse = 'job' order by 1),
   array[
@@ -142,7 +142,7 @@ select is(
     'app.purge_expired(regclass, integer)',
     'app.retention_targets()'
   ],
-  'app.retention_targets(), app.purge_expired(regclass, integer), de mail-functies app.claim_mail, app.mark_mail_sent en app.mark_mail_failed en de twee functies van files.delete-blobs staan als job in de catalogus (jobs/AC-42, outbox/AC-11, files/AC-24)'
+  'app.retention_targets(), app.purge_expired(regclass, integer), the mail functions app.claim_mail, app.mark_mail_sent and app.mark_mail_failed and the two functions of files.delete-blobs are in the catalogue as job (jobs/AC-42, outbox/AC-11, files/AC-24)'
 );
 select results_eq(
   $$select f.sig, r.rolname, coalesce(pg_catalog.has_function_privilege(r.rolname, to_regprocedure(f.sig), 'execute'), false)
@@ -164,12 +164,12 @@ select results_eq(
            ('app.mark_mail_sent(bigint, integer)', 'api_user', false), ('app.mark_mail_sent(bigint, integer)', 'app_authenticated', false),
            ('app.mark_mail_sent(bigint, integer)', 'app_jobs', true), ('app.mark_mail_sent(bigint, integer)', 'auth_service', false),
            ('app.mark_mail_sent(bigint, integer)', 'public', false)$$,
-  'app.enqueue_mail is uitvoerbaar voor app_authenticated alleen (client); app.claim_mail, app.mark_mail_sent en app.mark_mail_failed voor app_jobs alleen (job) (outbox/AC-11)'
+  'app.enqueue_mail is executable for app_authenticated only (client); app.claim_mail, app.mark_mail_sent and app.mark_mail_failed for app_jobs only (job) (outbox/AC-11)'
 );
 select is(
   array(select pg_temp.auth_service_buiten_better_auth()),
   '{}'::text[],
-  'auth_service: buiten better_auth alleen usage op app en execute op de functies van klasse auth'
+  'auth_service: outside better_auth only usage on app and execute on the functions of class auth'
 );
 select is(
   array(
@@ -178,7 +178,7 @@ select is(
       and f.prosrc !~ 'app\.(current_user_id|is_mfa_admin)\(' order by 1
   ),
   '{}'::text[],
-  'elke client-functie controleert de actor (app.current_user_id of app.is_mfa_admin) of heeft een reden'
+  'every client function checks the actor (app.current_user_id or app.is_mfa_admin) or has a reason'
 );
 select is(
   array(
@@ -188,19 +188,19 @@ select is(
     order by 1
   ),
   '{}'::text[],
-  'elke security definer-functie in public en app: eigenaar app_definer en search_path leeg'
+  'every security definer function in public and app: owner app_definer and search_path empty'
 );
 
 -- Check: a new function without a class, and an internal function with a grant to app_authenticated, are caught.
 create function app.catalogus_probe() returns integer language sql return 1;
-select is(array(select pg_temp.zonder_klasse()), array['app.catalogus_probe()'], 'controle: een functie zonder klasse wordt gevangen');
+select is(array(select pg_temp.zonder_klasse()), array['app.catalogus_probe()'], 'check: a function without a class is caught');
 
 insert into catalogus values ('app.catalogus_probe()', 'intern', null);
 grant execute on function app.catalogus_probe() to app_authenticated;
 select is(
   array(select pg_temp.verkeerde_grants()),
   array['app.catalogus_probe() (intern): app_authenticated'],
-  'controle: een interne functie die app_authenticated mag uitvoeren wordt gevangen'
+  'check: an internal function app_authenticated may run is caught'
 );
 
 -- Check: a grant to auth_service on a function that is not in class auth is caught.
@@ -209,7 +209,7 @@ grant execute on function app.catalogus_probe() to auth_service;
 select is(
   array(select pg_temp.auth_service_buiten_better_auth()),
   array['execute op app.catalogus_probe()'],
-  'controle: auth_service met execute op een functie buiten klasse auth wordt gevangen'
+  'check: auth_service with execute on a function outside class auth is caught'
 );
 
 -- Check class job (jobs/AC-13): a probe's grants are caught per class. First remove the grant of the previous check.
@@ -219,13 +219,13 @@ insert into catalogus values ('app.jobs_probe()', 'job', null);
 select is(
   array(select pg_temp.verkeerde_grants()),
   array['app.jobs_probe() (job): app_jobs'],
-  'controle: een job-functie die app_jobs niet mag uitvoeren wordt gevangen (jobs/AC-13)'
+  'check: a job function app_jobs may not run is caught (jobs/AC-13)'
 );
 grant execute on function app.jobs_probe() to app_jobs, app_authenticated;
 select is(
   array(select pg_temp.verkeerde_grants()),
   array['app.jobs_probe() (job): app_authenticated'],
-  'controle: een job-functie die app_authenticated wel mag uitvoeren wordt gevangen (jobs/AC-13)'
+  'check: a job function app_authenticated may run is caught (jobs/AC-13)'
 );
 revoke execute on function app.jobs_probe() from app_authenticated;
 create function app.client_probe() returns integer language sql return 1;
@@ -234,7 +234,7 @@ grant execute on function app.client_probe() to app_authenticated, app_jobs;
 select is(
   array(select pg_temp.verkeerde_grants()),
   array['app.client_probe() (client): app_jobs'],
-  'controle: een client-functie die app_jobs wel mag uitvoeren wordt gevangen (jobs/AC-13)'
+  'check: a client function app_jobs may run is caught (jobs/AC-13)'
 );
 revoke execute on function app.client_probe() from app_jobs;
 create function app.auth_probe() returns integer language sql return 1;
@@ -243,7 +243,7 @@ grant execute on function app.auth_probe() to auth_service, app_jobs;
 select is(
   array(select pg_temp.verkeerde_grants()),
   array['app.auth_probe() (auth): app_jobs'],
-  'controle: een auth-functie die app_jobs wel mag uitvoeren wordt gevangen (jobs/AC-13)'
+  'check: an auth function app_jobs may run is caught (jobs/AC-13)'
 );
 
 select * from finish();

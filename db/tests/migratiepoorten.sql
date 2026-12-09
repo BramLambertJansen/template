@@ -25,21 +25,21 @@ $$;
 select is(
   array(select pg_temp.schema_afwijkingen()),
   '{}'::text[],
-  'migratiepoorten/AC-1: elk schema is public, app, better_auth of tap (of een systeem- of tijdelijk schema)'
+  'migratiepoorten/AC-1: every schema is public, app, better_auth or tap (or a system or temporary schema)'
 );
 
 create schema invariant_probe_schema;
 select is(
   array(select pg_temp.schema_afwijkingen()),
   array['invariant_probe_schema'],
-  'migratiepoorten/AC-1: een extra schema (create schema invariant_probe_schema) wordt gevangen, met de naam van het schema'
+  'migratiepoorten/AC-1: an extra schema (create schema invariant_probe_schema) is caught, with the name of the schema'
 );
 
 drop schema invariant_probe_schema;
 select is(
   array(select pg_temp.schema_afwijkingen()),
   '{}'::text[],
-  'migratiepoorten/AC-1: na het opruimen van de probe is de schema-invariant weer leeg'
+  'migratiepoorten/AC-1: after cleaning up the probe the schema invariant is empty again'
 );
 
 -- ---------------------------------------------------------------------------------------------------------------------
@@ -62,7 +62,7 @@ $$;
 select is(
   array(select pg_temp.fk_user_afwijkingen()),
   '{}'::text[],
-  'migratiepoorten/AC-2: elke foreign key uit public of app naar better_auth."user" heeft on delete cascade of set null'
+  'migratiepoorten/AC-2: every foreign key from public or app to better_auth."user" has on delete cascade or set null'
 );
 
 -- Probes: without on delete (no action) and with restrict are caught, cascade and set null are not.
@@ -92,14 +92,14 @@ select is(
     'app.ac2_probe_restrict: foreign key ac2_probe_restrict_fk naar better_auth."user" zonder on delete cascade of set null',
     'public.ac2_probe_kaal: foreign key ac2_probe_kaal_fk naar better_auth."user" zonder on delete cascade of set null'
   ],
-  'migratiepoorten/AC-2: references better_auth."user" (id) zonder on delete (en met restrict) wordt gevangen; on delete cascade en on delete set null niet'
+  'migratiepoorten/AC-2: references better_auth."user" (id) without on delete (and with restrict) is caught; on delete cascade and on delete set null are not'
 );
 
 drop table public.ac2_probe_kaal, app.ac2_probe_restrict, public.ac2_probe_cascade, app.ac2_probe_null;
 select is(
   array(select pg_temp.fk_user_afwijkingen()),
   '{}'::text[],
-  'migratiepoorten/AC-2: na het opruimen van de probes is de FK-invariant weer leeg'
+  'migratiepoorten/AC-2: after cleaning up the probes the FK invariant is empty again'
 );
 
 -- ---------------------------------------------------------------------------------------------------------------------
@@ -120,14 +120,14 @@ $$;
 select is(
   array(select pg_temp.policy_dubbel()),
   '{}'::text[],
-  'migratiepoorten/AC-3: elke policynaam in public en app komt hoogstens één keer voor'
+  'migratiepoorten/AC-3: every policy name in public and app occurs at most once'
 );
 
 -- Probe 1: a second table with a policy of the same name as an existing one (user_roles_select_own) is caught.
 select is(
   (select count(*)::integer from pg_catalog.pg_policy where polname = 'user_roles_select_own'),
   1,
-  'migratiepoorten/AC-3: de probe hieronder kopieert de naam van precies één bestaande policy (user_roles_select_own)'
+  'migratiepoorten/AC-3: the probe below copies the name of exactly one existing policy (user_roles_select_own)'
 );
 create table public.ac3_probe_a (id integer primary key);
 alter table public.ac3_probe_a enable row level security;
@@ -135,7 +135,7 @@ create policy user_roles_select_own on public.ac3_probe_a for select to app_auth
 select is(
   array(select pg_temp.policy_dubbel()),
   array['user_roles_select_own'],
-  'migratiepoorten/AC-3: een tweede tabel met een policy met dezelfde naam als een bestaande wordt gevangen'
+  'migratiepoorten/AC-3: a second table with a policy of the same name as an existing one is caught'
 );
 
 -- Probe 2: the same name across the schemas public and app also counts as a duplicate.
@@ -149,7 +149,7 @@ create policy ac3_probe_dubbel on app.ac3_probe_c for select to app_authenticate
 select is(
   array(select pg_temp.policy_dubbel()),
   array['ac3_probe_dubbel'],
-  'migratiepoorten/AC-3: dezelfde policynaam in public en in app wordt gevangen'
+  'migratiepoorten/AC-3: the same policy name in public and in app is caught'
 );
 
 -- A policy with an existing name in better_auth falls outside the check (edge case of the spec).
@@ -160,21 +160,21 @@ create policy user_roles_select_own on better_auth.ac3_probe_d for select to app
 select is(
   array(select pg_temp.policy_dubbel()),
   '{}'::text[],
-  'migratiepoorten/AC-3: een policy met een bestaande naam in better_auth telt niet mee'
+  'migratiepoorten/AC-3: a policy with an existing name in better_auth does not count'
 );
 
 drop table better_auth.ac3_probe_d;
 select is(
   array(select pg_temp.policy_dubbel()),
   '{}'::text[],
-  'migratiepoorten/AC-3: na het opruimen van de probes is de policy-invariant weer leeg'
+  'migratiepoorten/AC-3: after cleaning up the probes the policy invariant is empty again'
 );
 
 -- End: after all probes the schema invariant is still empty too, so the probes left nothing behind.
 select is(
   array(select pg_temp.schema_afwijkingen()),
   '{}'::text[],
-  'migratiepoorten/AC-1: na alle probes is er geen extra schema over'
+  'migratiepoorten/AC-1: after all probes no extra schema is left'
 );
 
 select * from finish();

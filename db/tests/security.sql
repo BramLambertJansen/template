@@ -23,9 +23,9 @@ $$;
 create temp table owner_uitzonderingen (tabel text, reden text);
 insert into owner_uitzonderingen values
   ('public.user_roles',
-   'koppelt een gebruiker aan zijn rol (user_id is de primaire sleutel), geen eigen gegevens van de gebruiker: een gebruiker leest alleen zijn eigen rol, een admin met MFA alle rollen, schrijven alleen via app.assign_role (security definer); gedrag in db/tests/user_roles.sql'),
+   'links a user to their role (user_id is the primary key), no own data of the user: a user reads only their own role, an admin with MFA all roles, writing only through app.assign_role (security definer); behaviour in db/tests/user_roles.sql'),
   ('app.mail_outbox',
-   'wachtrij van de worker; gebruikers zien hun rijen niet, alleen app_definer (ADR 0050 punt 4)');
+   'queue of the worker; users do not see their rows, only app_definer (ADR 0050 point 4)');
 
 create function pg_temp.c1_eigenaar() returns setof text language sql stable as $$
   with kol as (
@@ -83,14 +83,14 @@ create function pg_temp.c1_eigenaar() returns setof text language sql stable as 
   order by v.regel collate "C"
 $$;
 
-select is(array(select pg_temp.c1_eigenaar()), '{}'::text[], 'C1: elke tabel met een eigenaarvormige of naar de gebruiker verwijzende kolom is een owner-tabel of staat met reden op de uitzonderingenlijst');
+select is(array(select pg_temp.c1_eigenaar()), '{}'::text[], 'C1: every table with an owner-shaped column or a column referencing the user is an owner table or is on the exception list with a reason');
 
 -- Probe: a good owner table is let through.
 create table public.c1_probe_goed (
   id uuid primary key default gen_random_uuid(),
   owner_id text not null default app.current_user_id() references better_auth."user" (id) on delete cascade
 );
-select is(array(select pg_temp.c1_eigenaar()), '{}'::text[], 'C1: een owner-tabel met owner_id en foreign key naar better_auth."user"(id) wordt doorgelaten');
+select is(array(select pg_temp.c1_eigenaar()), '{}'::text[], 'C1: an owner table with owner_id and a foreign key to better_auth."user"(id) passes');
 
 -- Probe: deliberate errors are caught, with the name of table and column.
 create table app.c1_probe_user (id integer primary key, user_id text);
@@ -113,15 +113,15 @@ select is(
     'public.c1_probe_auteur: verwijst naar better_auth."user"(id) maar is geen owner-tabel (public, kolom owner_id)',
     'app.c1_probe_app: verwijst naar better_auth."user"(id) maar is geen owner-tabel (public, kolom owner_id)'
   ]),
-  'C1: user_id in app zonder foreign key, owner_id of een naam op _user_id zonder foreign key, een andere kolom met foreign key en een owner_id met foreign key in app worden gevangen'
+  'C1: user_id in app without a foreign key, owner_id or a name ending in _user_id without a foreign key, another column with a foreign key and an owner_id with a foreign key in app are caught'
 );
 
 -- Exceptions: with a reason the table passes, without a reason the violation stays and a second one is added, and an
 -- exception for a table that does not exist is a violation itself.
 insert into owner_uitzonderingen values
-  ('app.c1_probe_user', 'probe: bewust zonder foreign key'),
+  ('app.c1_probe_user', 'probe: without a foreign key on purpose'),
   ('public.c1_probe_owner', ''),
-  ('public.c1_probe_weg', 'probe: tabel bestaat niet');
+  ('public.c1_probe_weg', 'probe: table does not exist');
 select is(
   array(select pg_temp.c1_eigenaar()),
   pg_temp.gs(array[
@@ -134,12 +134,12 @@ select is(
     'app.c1_probe_app: verwijst naar better_auth."user"(id) maar is geen owner-tabel (public, kolom owner_id)',
     'public.c1_probe_weg: uitzondering voor een tabel die niet bestaat'
   ]),
-  'C1: een uitzondering met reden laat de tabel door; zonder reden, of voor een tabel die niet bestaat, is ze zelf een overtreding'
+  'C1: an exception with a reason lets the table pass; without a reason, or for a table that does not exist, it is a violation itself'
 );
 
 drop table public.c1_probe_goed, app.c1_probe_user, public.c1_probe_owner, public.c1_probe_invited, public.c1_probe_auteur, app.c1_probe_app, public.c1_probe_email, public.c1_probe_auteur_email;
 delete from owner_uitzonderingen where tabel like '%c1_probe%';
-select is(array(select pg_temp.c1_eigenaar()), '{}'::text[], 'C1: na het opruimen van de probes is de invariant weer leeg');
+select is(array(select pg_temp.c1_eigenaar()), '{}'::text[], 'C1: after cleaning up the probes the invariant is empty again');
 
 -- ---------------------------------------------------------------------------------------------------------------------
 -- C2 predicate. A policy for an API role (app_authenticated, api_user, auth_service or PUBLIC) uses
@@ -192,7 +192,7 @@ create function pg_temp.c2_predicaat() returns setof text language sql stable as
   order by v.regel collate "C"
 $$;
 
-select is(array(select pg_temp.c2_predicaat()), '{}'::text[], 'C2: elke policy voor een API-rol gebruikt (select app.current_user_id()), geen auth.uid() en geen using (true) of with check (true)');
+select is(array(select pg_temp.c2_predicaat()), '{}'::text[], 'C2: every policy for an API role uses (select app.current_user_id()), no auth.uid() and no using (true) or with check (true)');
 
 -- Probe: good policies are let through, also a using (true) for app_definer.
 create table public.c2_probe (id integer primary key, owner_id text);
@@ -201,7 +201,7 @@ create policy c2_ok_select on public.c2_probe for select to app_authenticated us
 create policy c2_ok_all on public.c2_probe for all to api_user
   using (owner_id = (select app.current_user_id())) with check (owner_id = (select app.current_user_id()));
 create policy c2_definer on public.c2_probe for select to app_definer using (true);
-select is(array(select pg_temp.c2_predicaat()), '{}'::text[], 'C2: (select app.current_user_id()) in using en with check, en using (true) voor app_definer worden doorgelaten');
+select is(array(select pg_temp.c2_predicaat()), '{}'::text[], 'C2: (select app.current_user_id()) in using and with check, and using (true) for app_definer pass');
 
 -- Probe: deliberate errors are caught, with table and policy. auth.uid() does not exist here; a local function with
 -- that name makes the error possible, inside the transaction that rolls back.
@@ -221,11 +221,11 @@ select is(
     'public.c2_probe: c2_true_insert: with check (true) voor een API-rol',
     'public.c2_probe: c2_public_true: using (true) voor een API-rol'
   ]),
-  'C2: een kale app.current_user_id(), auth.uid(), using (true), with check (true) en een policy to public met using (true) worden gevangen'
+  'C2: a bare app.current_user_id(), auth.uid(), using (true), with check (true) and a policy to public with using (true) are caught'
 );
 
 insert into predicaat_uitzonderingen values
-  ('public.c2_probe', 'c2_true_select', 'probe: bewust voor iedereen leesbaar'),
+  ('public.c2_probe', 'c2_true_select', 'probe: readable for everyone on purpose'),
   ('public.c2_probe', 'c2_bare', '');
 select is(
   array(select pg_temp.c2_predicaat()),
@@ -236,14 +236,14 @@ select is(
     'public.c2_probe: c2_true_insert: with check (true) voor een API-rol',
     'public.c2_probe: c2_public_true: using (true) voor een API-rol'
   ]),
-  'C2: een uitzondering met reden laat de policy door; zonder reden blijft de overtreding en is de uitzondering zelf er een'
+  'C2: an exception with a reason lets the policy pass; without a reason the violation stays and the exception itself is one'
 );
 
 drop table public.c2_probe;
 drop function auth.uid();
 drop schema auth;
 delete from predicaat_uitzonderingen where tabel = 'public.c2_probe';
-select is(array(select pg_temp.c2_predicaat()), '{}'::text[], 'C2: na het opruimen van de probes is de invariant weer leeg');
+select is(array(select pg_temp.c2_predicaat()), '{}'::text[], 'C2: after cleaning up the probes the invariant is empty again');
 
 -- ---------------------------------------------------------------------------------------------------------------------
 -- C3 grants. Every grant (table or column privilege, direct) to app_authenticated, api_user or auth_service on a
@@ -255,13 +255,13 @@ select is(array(select pg_temp.c2_predicaat()), '{}'::text[], 'C2: na het opruim
 create temp table grant_allowlist (tabel text, rol text, recht text, reden text);
 insert into grant_allowlist values
   ('public.user_roles', 'app_authenticated', 'SELECT',
-   'een gebruiker leest zijn eigen rol (policy user_roles_select_own), een admin met MFA alle rollen (user_roles_select_admin); schrijven alleen via app.assign_role'),
+   'a user reads their own role (policy user_roles_select_own), an admin with MFA all roles (user_roles_select_admin); writing only through app.assign_role'),
   ('app.accounts', 'app_authenticated', 'SELECT',
-   'view voor de accountlijst van een admin (owner app_definer leest better_auth); de view zelf filtert op admin met MFA (spec accountbeheer, ADR 0043)'),
+   'view for the account list of an admin (owner app_definer reads better_auth); the view itself filters on admin with MFA (spec accountbeheer, ADR 0043)'),
   ('app.audit_log', 'app_authenticated', 'SELECT',
-   'een admin met MFA leest de audit log (policy audit_log_select_admin, ADR 0051); schrijven alleen via app.audit (security definer)'),
+   'an admin with MFA reads the audit log (policy audit_log_select_admin, ADR 0051); writing only through app.audit (security definer)'),
   ('app.roles', 'app_authenticated', 'SELECT',
-   'een ingelogde actor leest de rolnamen en de beheervlag (policy roles_select_authenticated, ADR 0092); schrijven alleen via app.register_role en app.unregister_role (security definer, alleen in een migratie)');
+   'a signed-in actor reads the role names and the beheer flag (policy roles_select_authenticated, ADR 0092); writing only through app.register_role and app.unregister_role (security definer, only in a migration)');
 
 create function pg_temp.c3_grants() returns setof text language sql stable as $$
   with rel as (
@@ -324,7 +324,7 @@ create function pg_temp.c3_grants() returns setof text language sql stable as $$
   order by v.regel collate "C"
 $$;
 
-select is(array(select pg_temp.c3_grants()), '{}'::text[], 'C3: elke grant aan app_authenticated, api_user en auth_service op een tabel in public of app staat op de allowlist (of is het kolompatroon van een owner-tabel)');
+select is(array(select pg_temp.c3_grants()), '{}'::text[], 'C3: every grant to app_authenticated, api_user and auth_service on a table in public or app is on the allowlist (or is the column pattern of an owner table)');
 
 -- Probe: the pattern of pnpm new:resource (select and delete table-wide, insert and update on a column) is let through.
 create table public.c3_owner_probe (
@@ -335,7 +335,7 @@ create table public.c3_owner_probe (
 );
 grant select, delete on public.c3_owner_probe to app_authenticated;
 grant insert (notitie), update (notitie) on public.c3_owner_probe to app_authenticated;
-select is(array(select pg_temp.c3_grants()), '{}'::text[], 'C3: tabelbreed select en delete plus kolomrechten voor insert en update op een owner-tabel worden doorgelaten');
+select is(array(select pg_temp.c3_grants()), '{}'::text[], 'C3: table-wide select and delete plus column privileges for insert and update on an owner table pass');
 
 -- Probe: deliberate errors are caught, with table, role and privilege.
 grant insert, update, truncate on public.c3_owner_probe to app_authenticated;
@@ -361,12 +361,12 @@ select is(
     'public.c3_email_probe: app_authenticated heeft INSERT op kolom owner_id, niet op de allowlist',
     'public.c3_probe: api_user heeft UPDATE op kolom notitie, niet op de allowlist'
   ]),
-  'C3: een tabelbrede insert of update en een ander recht op een owner-tabel, en een grant op een andere tabel buiten de allowlist (tabel- en kolomrecht) worden gevangen'
+  'C3: a table-wide insert or update and another privilege on an owner table, and a grant on another table outside the allowlist (table and column privilege) are caught'
 );
 
 -- Allowlist: with a reason the privilege passes, without a reason the violation stays and the row itself is one.
 insert into grant_allowlist values
-  ('public.c3_probe', 'app_authenticated', 'SELECT', 'probe: bewust leesbaar'),
+  ('public.c3_probe', 'app_authenticated', 'SELECT', 'probe: readable on purpose'),
   ('public.c3_probe', 'app_authenticated', 'INSERT', '');
 select is(
   array(select pg_temp.c3_grants()),
@@ -382,12 +382,12 @@ select is(
     'public.c3_probe: api_user heeft UPDATE op kolom notitie, niet op de allowlist',
     'public.c3_probe: allowlist-regel zonder reden (app_authenticated INSERT)'
   ]),
-  'C3: een allowlist-regel met reden laat het recht door; zonder reden blijft de overtreding en is de regel zelf er een'
+  'C3: an allowlist row with a reason lets the privilege pass; without a reason the violation stays and the row itself is one'
 );
 
 drop table public.c3_owner_probe, public.c3_probe, public.c3_email_probe;
 delete from grant_allowlist where tabel like '%c3_%probe%';
-select is(array(select pg_temp.c3_grants()), '{}'::text[], 'C3: na het opruimen van de probes is de invariant weer leeg');
+select is(array(select pg_temp.c3_grants()), '{}'::text[], 'C3: after cleaning up the probes the invariant is empty again');
 
 select * from finish();
 rollback;
