@@ -1637,11 +1637,6 @@
       "class": "github"
     },
     {
-      "literal": "onbekende waarde bij ",
-      "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
-    },
-    {
       "literal": "./feiten-tekst.mjs",
       "file": "scripts/kit/leespad-feiten.mjs",
       "class": "document"
