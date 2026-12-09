@@ -85,7 +85,8 @@ The code blocks in `docs/**` and `.claude/skills/**` also go through the role ga
   beyond its parents (`pnpm check:invariance`: `merge commit changes files beyond its parents`): its tree must be the
   tree `git merge-tree --write-tree` computes for its parents, so resolving a conflict by hand is such a change, taking
   one side whole included, while a clean merge of nearby lines from both sides is not (english-conversion-tools AC-31,
-  spec english-conversion-strings, Check rule 5; `scripts/kit/invariance.mjs`). A conflict also stops `bijhalen.mjs main`, so the same first step comes before it.
+  spec english-conversion-strings, Check rule 5; `scripts/kit/invariance.mjs`). A conflict also stops
+  `bijhalen.mjs main`, so the same first step comes before it.
   `git checkout --theirs` is no substitute: it does nothing for a file that git merged without a conflict.
 - The sandbox cannot write `.claude/skills`, `.claude/agents`, `.claude/hooks`, `.claude/settings.json` and `.claude/settings.local.json`
   (`docs/ENVIRONMENT.md`, "Grens van de sandbox"; `.claude/agents` in the cloud, lessons #789 and #895). If `main` changes something there,
