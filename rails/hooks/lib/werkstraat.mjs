@@ -459,7 +459,7 @@ function mainLag(deps) {
 
 const CHECK_GROEN = new Set(['SUCCESS', 'NEUTRAL', 'SKIPPED']);
 const CHECK_ROOD = new Set(['FAILURE', 'TIMED_OUT', 'CANCELLED', 'ACTION_REQUIRED', 'STARTUP_FAILURE', 'ERROR']);
-const PR_STAAT = new Map([['OPEN', 'open'], ['MERGED', 'gemerged'], ['CLOSED', 'gesloten']]);
+const PR_STAAT = new Map([['MERGED', 'gemerged'], ['CLOSED', 'gesloten']]);
 const PR_REVIEW = new Map([['APPROVED', 'goedgekeurd'], ['CHANGES_REQUESTED', 'wijzigingen gevraagd'], ['REVIEW_REQUIRED', 'review nodig']]);
 
 /** CheckRun (`name`, `status`, `conclusion`) or StatusContext (`context`, `state`) → green, red or running. @param {unknown} check */
