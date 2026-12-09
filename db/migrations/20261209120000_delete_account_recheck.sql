@@ -4,7 +4,8 @@
 -- its actor or removed its admin role stops with FORBIDDEN (42501) before it changes anything. This relies on READ
 -- COMMITTED in withUser: the check after the lock is a new statement in a volatile function and sees the commits made
 -- while it waited. The body is otherwise that of 20261201130000_delete_account.sql (class client, R-DB-14).
--- create or replace keeps owner and grants; the lines after the function restate them (R-DB-09). Runs as app_migrator.
+-- create or replace keeps owner app_definer and the grants of the first migration (R-DB-09), as in
+-- 20261009195546_assign_role_actor.sql. Runs as app_migrator.
 
 create or replace function app.delete_account(p_user_id text) returns void
   language plpgsql volatile security definer set search_path = ''
@@ -45,10 +46,6 @@ create or replace function app.delete_account(p_user_id text) returns void
     end if;
   end
   $$;
-
-alter function app.delete_account(text) owner to app_definer;
-revoke all on function app.delete_account(text) from public;
-grant execute on function app.delete_account(text) to app_authenticated;
 
 -- migrate:down
 -- Append-only: no down migrations (docs/framework.md §10).
