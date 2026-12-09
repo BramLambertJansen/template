@@ -24,10 +24,10 @@ No change for users: no route, permission, role or screen changes. It concerns d
 ### Later
 
 1. **Duplicate routes.** `checkConfig` normalises every contract path by replacing every path parameter (`:naam`, also with a pattern) with `:`. An optional parameter at the end (`/x/:id?`) counts as two paths, with and without that segment (`/x/:` and `/x`), because with `/x/:id?` Hono also catches `/x`. Two routes with the same method and the same normalised path: `createApp` throws at startup
-   `createApp: dubbele route <METHODE> <pad> (zelfde methode en pad als <METHODE> <pad van de eerste>)`.
+   `createApp: duplicate route <METHOD> <path> (same method and path as <METHOD> <path of the first>)`.
    The same method on another path, or another method on the same path, stays allowed.
 2. **Reserved paths.** The first path segment of an app route may not be `health`, `ready`, `auth` or `dev`, and may not be a parameter or `*` (that also catches the core paths). The comparison is per segment: `/healthz`, `/devices` and `/authors` are allowed. The list always applies, also when `ready`, `devLogin` or `files.devRoute` is not passed, so that a route does not depend on the environment. Message:
-   `createApp: route <METHODE> <pad> botst met een corepad; het eerste segment mag geen health, ready, auth, dev, parameter of * zijn`.
+   `createApp: route <METHOD> <path> clashes with a core path; the first segment may not be health, ready, auth, dev, a parameter or *`.
 3. **GET and DELETE input.** For `method` GET or DELETE, `defineContract` checks every field of `input`. Allowed, also behind `.optional()`, `.default()` and `.prefault()`:
    - `z.string()` with checks and formats (e.g. `z.uuid()`, `z.email()`, `.trim()`, `.max()`), also `z.coerce.string()`;
    - `z.enum([...])` and `z.literal()` with string values only;
@@ -71,7 +71,7 @@ n/a — no external service.
 
 ## Acceptance criteria
 
-- **route-valkuilen/AC-1** — Given two routes `GET /x/:id` and `GET /x/:slug`, when `createApp` gets them, then it throws `createApp: dubbele route GET /x/:slug (zelfde methode en pad als GET /x/:id)`. The same for two routes with exactly the same contract path, and for `GET /x/:id?` next to `GET /x`. Test: `src/core/api/http/create-app-routes.test.ts`
+- **route-valkuilen/AC-1** — Given two routes `GET /x/:id` and `GET /x/:slug`, when `createApp` gets them, then it throws `createApp: duplicate route GET /x/:slug (same method and path as GET /x/:id)`. The same for two routes with exactly the same contract path, and for `GET /x/:id?` next to `GET /x`. Test: `src/core/api/http/create-app-routes.test.ts`
 - **route-valkuilen/AC-2** — Given `GET /x/:id` and `DELETE /x/:id`, or `GET /x/:id` and `GET /x/:id/y`, when `createApp` gets them, then it starts without an error. Test: `src/core/api/http/create-app-routes.test.ts`
 - **route-valkuilen/AC-3** — Given an app route with as its first segment `health`, `ready`, `auth` or `dev` (one test per case, among them `GET /health`, `GET /ready`, `POST /auth/x`, `POST /dev/login-as`, `GET /dev/files/:token`), when `createApp` gets it, also without `ready`, `devLogin` and `files`, then it throws the message from "Later" point 2. Test: `src/core/api/http/create-app-routes.test.ts`
 - **route-valkuilen/AC-4** — Given an app route whose first segment is a parameter (`GET /:slug`) or `*`, when `createApp` gets it, then it throws the same message. Test: `src/core/api/http/create-app-routes.test.ts`

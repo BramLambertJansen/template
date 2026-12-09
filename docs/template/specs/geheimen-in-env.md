@@ -32,7 +32,7 @@ n/a — no migration, table or function.
 ```ts
 readEnv<T>(schema: z.ZodType<T> | ((ctx: EnvContext) => z.ZodType<T>)): T; // bestaande vorm blijft werken
 secret(ctx: EnvContext, options?: { minBytes?: number; livePattern?: RegExp; testPattern?: RegExp }): z.ZodType<Secret>;
-class Secret { #value; reveal(): string } // toString, toJSON en util.inspect geven '[geheim]'
+class Secret { #value; reveal(): string } // toString, toJSON en util.inspect geven '[secret]'
 
 // src/api/env.ts van een app (functie, niet op moduleniveau):
 export function appEnv() {
@@ -46,7 +46,7 @@ const partner = integrations.client('partner', { …, headers: { authorization: 
 [bestandsopslag](bestandsopslag.md) (`FILES_LOCAL_DIR`).
 
 **Context.** If `readEnv` gets a function, it first parses `APP_ENV` with the enum from `baseSchema` (error: the same message
-`Ongeldige omgeving (app-env)` with `- APP_ENV: …`) and calls the function with an `EnvContext`: a class with a `#` field, only
+`Invalid environment (app-env)` with `- APP_ENV: …`) and calls the function with an `EnvContext`: a class with a `#` field, only
 `export type { EnvContext }`. Only `readEnv` creates it, so an app cannot pass a fixed environment without `unsafeCast`. The getter
 `ctx.appEnv` returns the environment, because the outbound client needs `appEnv`. A schema without a function (`readEnv(z.object(…))`)
 parses as now, without reading `APP_ENV`.
@@ -58,20 +58,20 @@ parses as now, without reading `APP_ENV`.
 
 | Rule | Applies in | Message |
 |---|---|---|
-| present and not empty (`z.string({ error: 'verplicht' }).min(1, { error: 'verplicht', abort: true })`) | everywhere | only `verplicht` |
-| at least `minBytes` bytes (`Buffer.byteLength`) | `staging`, `production` | `korter dan <n> bytes` |
-| contains no part from `DEMO_SECRET_PARTS` (case-insensitive) | `staging`, `production` | `bevat een demo-waarde` |
-| does not match `livePattern` | everything except `production` | `live-sleutel buiten production` |
-| does not match `testPattern` | `production` | `testsleutel in production` |
+| present and not empty (`z.string({ error: 'mandatory' }).min(1, { error: 'mandatory', abort: true })`) | everywhere | only `mandatory` |
+| at least `minBytes` bytes (`Buffer.byteLength`) | `staging`, `production` | `shorter than <n> bytes` |
+| contains no part from `DEMO_SECRET_PARTS` (case-insensitive) | `staging`, `production` | `contains a demo value` |
+| does not match `livePattern` | everything except `production` | `live key outside production` |
+| does not match `testPattern` | `production` | `test key in production` |
 
 The live rule also applies in `local` and `test`: ADR 0077 point 5 says "buiten `production`", and a live key on a laptop is exactly
 the risk. The messages contain only the key name (via the path) and the rule; never the value, a part of it or the pattern.
 
 **Configuration error** (plain `Error` when building the schema, so at startup): `minBytes` not an integer or lower than
-`MIN_SECRET_BYTES`; a pattern with flag `g` or `y` (`lastIndex` then makes `test` alternate). Message: `secret(): minBytes lager dan 32`
-or `secret(): patroon met vlag g of y`.
+`MIN_SECRET_BYTES`; a pattern with flag `g` or `y` (`lastIndex` then makes `test` alternate). Message: `secret(): minBytes lower than 32`
+or `secret(): pattern with flag g or y`.
 
-**One rule set.** A pure function `secretIssues(value, appEnv, rules): string[]` returns the messages from the table except `verplicht`.
+**One rule set.** A pure function `secretIssues(value, appEnv, rules): string[]` returns the messages from the table except `mandatory`.
 `secret()` calls it in a `superRefine`; `checkSecrets` calls it for `AUTH_SECRET` with `{ minBytes: MIN_SECRET_BYTES }`,
 without patterns. `AUTH_SECRET` thus stays the same: `z.string().min(1)` everywhere, type `string`, the same two messages outside `local`
 and `test`.
@@ -94,22 +94,22 @@ n/a — no screen; the startup message follows the existing format of `readEnv`.
 Fixtures via `vi.stubEnv` and `readEnv((ctx) => z.object({ PARTNER_API_KEY: secret(ctx, opties) }))`; `geldig` is `'ab12'.repeat(10)`.
 
 - **geheimen-in-env/AC-1** — Given `PARTNER_API_KEY` is missing or empty, then `readEnv` fails in each of the four environments with exactly one
-  message, `PARTNER_API_KEY: verplicht`. Test: `src/core/api/env-credentials.test.ts`
+  message, `PARTNER_API_KEY: mandatory`. Test: `src/core/api/env-credentials.test.ts`
 - **geheimen-in-env/AC-2** — Given `'ab12'.repeat(7)` (28 bytes), then `readEnv` fails in `staging` and `production` with
-  `PARTNER_API_KEY: korter dan 32 bytes` and succeeds in `local` and `test`. With `minBytes: 64`, `geldig` (40 bytes) fails in `staging` with
-  `korter dan 64 bytes`. Test: `src/core/api/env-credentials.test.ts`
-- **geheimen-in-env/AC-3** — Given `geldig + '-Demo'`, then `readEnv` fails in `staging` and `production` with `bevat een demo-waarde`
+  `PARTNER_API_KEY: shorter than 32 bytes` and succeeds in `local` and `test`. With `minBytes: 64`, `geldig` (40 bytes) fails in `staging` with
+  `shorter than 64 bytes`. Test: `src/core/api/env-credentials.test.ts`
+- **geheimen-in-env/AC-3** — Given `geldig + '-Demo'`, then `readEnv` fails in `staging` and `production` with `contains a demo value`
   and succeeds in `local` and `test`. Test: `src/core/api/env-credentials.test.ts`
 - **geheimen-in-env/AC-4** — Given `livePattern: /^partner_live_/` and `'partner_live_' + geldig`, then `readEnv` fails in `local`, `test`
-  and `staging` with `live-sleutel buiten production` and succeeds in `production`.
+  and `staging` with `live key outside production` and succeeds in `production`.
   Test: `src/core/api/env-credentials.test.ts`
 - **geheimen-in-env/AC-5** — Given `testPattern: /^partner_test_/` and `'partner_test_' + geldig`, then `readEnv` fails in `production`
-  with `testsleutel in production` and succeeds in the other three. Test: `src/core/api/env-credentials.test.ts`
+  with `test key in production` and succeeds in the other three. Test: `src/core/api/env-credentials.test.ts`
 - **geheimen-in-env/AC-6** — Given one value that is at the same time too short, contains `demo` and matches `livePattern`, in `staging`, then
   the message names the three rules, the message contains no substring of four or more characters from the value and `error.cause` is `undefined`.
   Test: `src/core/api/env-credentials.test.ts`
 - **geheimen-in-env/AC-7** — Given a valid value `k`, then `k.reveal()` returns it; `String(k)`, `` `${k}` ``,
-  `JSON.stringify({ k })` and `util.inspect(k)` contain only `[geheim]`; `{ ...k }` equals `{}`; `structuredClone(k)` does not contain the
+  `JSON.stringify({ k })` and `util.inspect(k)` contain only `[secret]`; `{ ...k }` equals `{}`; `structuredClone(k)` does not contain the
   value. Test: `src/core/api/env-credentials.test.ts`
 - **geheimen-in-env/AC-8** — Given `minBytes: 16`, `minBytes: 32.5` or a pattern `/x/g`, then `readEnv` fails with the
   configuration error, also in `local`. Test: `src/core/api/env-credentials.test.ts`

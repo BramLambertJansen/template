@@ -343,7 +343,8 @@ the other templates and the issue form, and the last translation part ticks the 
 - [ ] Part C: `src/core/web`, `src/core/shared` outside the UI text.
 - [ ] Part D: `src/shared`, `src/api` outside the UI text.
 - [ ] Part E: `src/core/api/auth`, `src/core/api/db`.
-- [ ] Part F: `src/core/api` root, `http`, `route`, `server`.
+- [x] Part F: `src/core/api` root, `http`, `route`, `server`; 55 files at d862151, 333 strings and 352 test names
+      (`test/scripts/english-strings-f.test.ts`).
 - [ ] Part G: the other `src/core/api` directories.
 - [ ] Part H: `scripts/kit` `ac-dekking.mjs` to `conflictmarkers.mjs`, with `.github/CODEOWNERS`.
 - [ ] Part I: `scripts/kit` `depcruise.mjs` to `migratie-volgorde.mjs`.

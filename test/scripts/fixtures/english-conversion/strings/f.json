@@ -321,6 +321,136 @@
       }
     ]
   },
-  "kept": [],
+  "kept": [
+    {
+      "file": "src/core/api/http/dev-login-roles.test.ts",
+      "text": "{\"rol\":\"Eigenaar\"}",
+      "class": "other-track",
+      "owner": "api-contracts"
+    },
+    {
+      "file": "src/core/api/http/dev-login-roles.test.ts",
+      "text": "{\"rol\":\"baas\"}",
+      "class": "other-track",
+      "owner": "api-contracts"
+    },
+    {
+      "file": "src/core/api/http/dev-login-roles.test.ts",
+      "text": "{\"rol\":\"\"}",
+      "class": "other-track",
+      "owner": "api-contracts"
+    },
+    {
+      "file": "src/core/api/http/dev-login-roles.test.ts",
+      "text": "{\"rol\":\"constructor\"}",
+      "class": "other-track",
+      "owner": "api-contracts"
+    },
+    {
+      "file": "src/core/api/http/dev-login-roles.test.ts",
+      "text": "{\"rol\":1}",
+      "class": "other-track",
+      "owner": "api-contracts"
+    },
+    {
+      "file": "src/core/api/http/dev-login-roles.test.ts",
+      "text": "{\"rol\":\"planner\",\"x\":1}",
+      "class": "other-track",
+      "owner": "api-contracts"
+    },
+    {
+      "file": "src/core/api/http/dev-login-roles.test.ts",
+      "text": "{\"rol\":\"planner\"}",
+      "class": "other-track",
+      "owner": "api-contracts"
+    },
+    {
+      "file": "src/core/api/http/dev-login.test.ts",
+      "text": "{\"rol\":\"user\"}",
+      "class": "other-track",
+      "owner": "api-contracts"
+    },
+    {
+      "file": "src/core/api/http/dev-login.test.ts",
+      "text": "{\"rol\":\"admin\"}",
+      "class": "other-track",
+      "owner": "api-contracts"
+    },
+    {
+      "file": "src/core/api/http/dev-login.test.ts",
+      "text": "{\"rol\":\"baas\"}",
+      "class": "other-track",
+      "owner": "api-contracts"
+    },
+    {
+      "file": "src/core/api/http/dev-login.test.ts",
+      "text": "{\"rol\":\"user\",\"x\":1}",
+      "class": "other-track",
+      "owner": "api-contracts"
+    },
+    { "file": "src/core/api/http/partner-route.test.ts", "text": "lezen", "class": "other-track", "owner": "phase-7" },
+    {
+      "file": "src/core/api/http/partner-route.test.ts",
+      "text": "schrijven",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "src/core/api/http/partner-route.test.ts",
+      "text": "without rateLimit (POST, so schrijven)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "src/core/api/http/partner-route.test.ts",
+      "text": "with rateLimit: 'schrijven'",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    { "file": "src/core/api/http/rate-limit.test.ts", "text": "lezen", "class": "other-track", "owner": "phase-7" },
+    { "file": "src/core/api/http/rate-limit.test.ts", "text": "schrijven", "class": "other-track", "owner": "phase-7" },
+    {
+      "file": "src/core/api/http/rate-limit.test.ts",
+      "text": "rate limit schrijven",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "src/core/api/http/rate-limit.test.ts",
+      "text": "rate limit lezen",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "src/core/api/http/rate-limit.test.ts",
+      "text": "without the field: GET → lezen, every other method → schrijven; a chosen category wins",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "src/core/api/route/list-query.test.ts",
+      "text": "naam-az",
+      "class": "other-track",
+      "owner": "api-contracts"
+    },
+    {
+      "file": "src/core/api/route/route.test.ts",
+      "text": "NIET_GEREGISTREERD",
+      "class": "other-track",
+      "owner": "api-contracts"
+    },
+    {
+      "file": "src/core/api/route/route.test.ts",
+      "text": "zonder /api",
+      "class": "other-track",
+      "owner": "english-conversion-strings part C"
+    },
+    {
+      "file": "src/core/api/server/compose.ts",
+      "text": "); check JOBS_DATABASE_URL and the role (docs/operations/rollen.md)",
+      "class": "other-track",
+      "owner": "phase-8"
+    }
+  ],
   "deferred": []
 }
