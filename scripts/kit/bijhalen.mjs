@@ -399,8 +399,26 @@ const wijzigingen = (root, args) =>
 /** @param {string} kop @param {string[]} paden @returns {Melding} */
 const lijstMelding = (kop, paden) => new Melding([kop, ...paden]);
 
-/** Checks on the writable paths of the plan: symlinks or submodules, and untracked files that the target adds.
- * @param {string} root @param {readonly Wijziging[]} gewoon */
+/**
+ * Is the untracked file on the path of the change a regular file with exactly the content of the target? Anything else
+ * (other bytes, a symlink, a directory, unreadable) counts as different. Writing the target over it loses nothing.
+ * @param {string} root @param {Wijziging} w @returns {boolean}
+ */
+function isGelijkAanDoel(root, w) {
+  try {
+    const staat = leesBestand(path.join(root, w.pad));
+    return staat !== null && staat.inhoud.equals(gitBlob(root, w.nieuwSha));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Checks on the writable paths of the plan: symlinks or submodules, and untracked files that the target adds. An
+ * untracked file that is byte for byte equal to its target is not an obstacle (a failed `git merge` in a sandbox leaves
+ * those behind); the function returns those paths so the caller can report them.
+ * @param {string} root @param {readonly Wijziging[]} gewoon @returns {string[]}
+ */
 function controleerGewoon(root, gewoon) {
   const bijzonder = gewoon.filter((w) => BIJZONDER.includes(w.oudModus) || BIJZONDER.includes(w.nieuwModus));
   if (bijzonder.length > 0)
@@ -415,12 +433,18 @@ function controleerGewoon(root, gewoon) {
       viaSymlink.map((w) => w.pad),
     );
   const ongetrackt = gewoon.filter((w) => w.oudModus === GEEN && bestaat(path.join(root, w.pad)));
-  if (ongetrackt.length > 0)
+  const afwijkend = ongetrackt.filter((w) => !isGelijkAanDoel(root, w));
+  if (afwijkend.length > 0)
     throw lijstMelding(
       '✗ bijhalen geweigerd: ongetrackte bestanden zouden overschreven worden:',
-      ongetrackt.map((w) => w.pad),
+      afwijkend.map((w) => w.pad),
     );
+  return ongetrackt.map((w) => w.pad);
 }
+
+/** @param {readonly string[]} paden @returns {string[]} */
+const overgenomenBlok = (paden) =>
+  paden.length === 0 ? [] : ['Overgenomen (ongetrackt, byte voor byte gelijk aan het doel):', ...paden];
 
 /** @param {string} pad @returns {string} */
 const shellPad = (pad) => (/^[\w./@+-]+$/.test(pad) ? pad : `'${pad.replaceAll("'", "'\\''")}'`);
@@ -464,7 +488,7 @@ function voerUit(root, plan) {
   );
   const isBeschermd = new Set(beschermd);
   const gewoon = plan.wijzigingen.filter((w) => !isBeschermd.has(w.pad));
-  controleerGewoon(root, gewoon);
+  const overgenomen = controleerGewoon(root, gewoon);
   const stappen = gewoon.map((w) => stapVoor(root, w));
   const blok = bewaarBeschermd(
     root,
@@ -489,7 +513,7 @@ function voerUit(root, plan) {
   } catch {
     // Only stat information; the steps succeeded (K1).
   }
-  return blok;
+  return [...blok, ...overgenomenBlok(overgenomen)];
 }
 
 /** @param {WerkmapIo} io @param {string} pad @returns {WerkmapStap} */
