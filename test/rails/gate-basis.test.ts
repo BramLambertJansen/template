@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -458,6 +458,36 @@ describe(
     });
   },
 );
+
+describe('gate-basis/AC-10: a git error is never read as a dirty worktree', { timeout: 60_000 }, () => {
+  /** HEAD on origin/main with two commits and a clean worktree, but the loose object of `HEAD^{tree}` is gone. */
+  function zonderBoomObject(): string {
+    const { dir } = opMain(2);
+    const tree = git(dir, 'rev-parse', 'HEAD^{tree}');
+    const objectPad = path.join(dir, '.git', 'objects', tree.slice(0, 2), tree.slice(2));
+    expect(existsSync(objectPad), `loose object of the tree is missing: ${objectPad}`).toBe(true);
+    chmodSync(objectPad, 0o600);
+    rmSync(objectPad);
+    return dir;
+  }
+
+  test('gate-basis/AC-10: an unreadable HEAD tree gives basis null, opMain false and a fout with the git status and stderr', async () => {
+    const dir = zonderBoomObject();
+    const diff = spawnSync('git', ['diff', '--quiet', 'HEAD', '--'], { cwd: dir, encoding: 'utf8' });
+    expect(
+      diff.status,
+      `precondition: git diff --quiet HEAD must be a git error, stderr: ${diff.stderr}`,
+    ).toBeGreaterThanOrEqual(128);
+    expect(git(dir, 'rev-parse', 'HEAD')).not.toBe('');
+    const uit = await vergelijk(dir);
+    expect(uit.basis).toBeNull();
+    expect(uit.opMain).toBe(false);
+    expect(uit.fout, 'fout must name the failed command and its status').toMatch(
+      /^no base: git diff --quiet HEAD failed with status \d+/,
+    );
+    expect(uit.fout, 'fout must contain the stderr of git').toContain('bad tree object HEAD');
+  });
+});
 
 describe('gate-basis/AC-7: geen gate roept zelf git merge-base aan', () => {
   const GATES = [

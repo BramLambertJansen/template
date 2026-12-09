@@ -1,7 +1,8 @@
 // One comparison base for the gates (spec gate-basis): the merge-base with origin/main, or on main the first parent of
 // HEAD, so a commit on main is checked afterwards against its parent instead of HEAD against HEAD (lesson #809).
 // "On main" is: HEAD is already in the base and worktree and index do not differ from HEAD for tracked files; with
-// tracked changes (a fresh branch on which nothing is committed yet) HEAD is the base. Without a readable base the
+// tracked changes (a fresh branch on which nothing is committed yet) HEAD is the base; a git error in that check is
+// red, not dirty (AC-10). Without a readable base the
 // function returns a `fout` with the hint `git fetch origin main`: every gate is then red, the same locally and in CI. A
 // first commit without a parent (a new app) has nothing to compare and is green; a shallow clone without a readable
 // parent is not. Used by ac-toets, schaduw, leesbudget (shrink, AC coverage, check-docs), onderdrukkingen, check-roadmap
@@ -12,10 +13,13 @@ export const BASE = 'refs/remotes/origin/main';
 
 /** @typedef {{ basis: string | null, opMain: boolean, fout: string | null }} Vergelijkingsbasis */
 
-/** @param {string} root @param {readonly string[]} args @returns {{ ok: boolean, uit: string }} */
+/**
+ * @param {string} root @param {readonly string[]} args
+ * @returns {{ ok: boolean, uit: string, status: number | null, err: string }}
+ */
 function git(root, args) {
   const r = spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
-  return { ok: r.status === 0, uit: (r.stdout ?? '').trim() };
+  return { ok: r.status === 0, uit: (r.stdout ?? '').trim(), status: r.status, err: (r.stderr ?? '').trim() };
 }
 
 /** The short name of a ref (`refs/remotes/origin/main` → `origin/main`). @param {string} base */
@@ -29,6 +33,9 @@ export function geenBasisTekst(base = BASE) {
 export const ONDIEP =
   'geen basis: de kloon is ondiep en HEAD^1 ontbreekt; haal de geschiedenis op met git fetch --unshallow origin (in CI: fetch-depth: 0)';
 
+/** @param {number | null} status @param {string} err */
+export const diffFoutTekst = (status, err) => `no base: git diff --quiet HEAD failed with status ${status}: ${err}`;
+
 /**
  * The base against which a gate compares the worktree (table in spec gate-basis, Ontwerp).
  * @param {string} root
@@ -40,8 +47,11 @@ export function vergelijkingsbasis(root, base = BASE) {
   if (!mergeBase.ok || mergeBase.uit === '') return { basis: null, opMain: false, fout: geenBasisTekst(base) };
   const head = git(root, ['rev-parse', 'HEAD']).uit;
   if (mergeBase.uit !== head) return { basis: mergeBase.uit, opMain: false, fout: null };
-  // HEAD is already in the base. With tracked changes this is local work on a fresh branch: compare with HEAD.
-  if (!git(root, ['diff', '--quiet', 'HEAD', '--']).ok) return { basis: head, opMain: false, fout: null };
+  // HEAD is already in the base. With tracked changes (status 1) this is local work on a fresh branch: compare with
+  // HEAD. Any other non-zero status (or null) is a git error, never a dirty worktree (gate-basis/AC-10).
+  const diff = git(root, ['diff', '--quiet', 'HEAD', '--']);
+  if (diff.status === 1) return { basis: head, opMain: false, fout: null };
+  if (diff.status !== 0) return { basis: null, opMain: false, fout: diffFoutTekst(diff.status, diff.err) };
   const ouder = git(root, ['rev-parse', '--verify', '--quiet', 'HEAD^1^{commit}']);
   if (ouder.ok && ouder.uit !== '') return { basis: ouder.uit, opMain: true, fout: null };
   // No readable parent. The raw commit object says whether there is one: in a shallow clone the `parent` line is there,

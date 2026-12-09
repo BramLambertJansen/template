@@ -45,6 +45,8 @@ one line of explanation). Texts:
   `geen basis: <base> ontbreekt of heeft geen merge-base met HEAD; haal hem op met git fetch origin main (in CI: fetch-depth: 0)`.
   Shallow clone on main without a readable parent:
   `geen basis: de kloon is ondiep en HEAD^1 ontbreekt; haal de geschiedenis op met git fetch --unshallow origin (in CI: fetch-depth: 0)`.
+  `git diff --quiet HEAD` errors (status `<n>`, other than 0 or 1):
+  `no base: git diff --quiet HEAD failed with status <n>: <stderr>` (`<stderr>` is git's stderr, trimmed).
 - A check that turns red on `fout` puts `<wat>: ` in front of it (`<wat>` per check, see AC-5) and may put a reference
   in parentheses after it, as it does now with `(ac-toets/AC-5)`; the tests check that the message starts with `<wat>: <fout>`.
 - `check:roadmap` and `check:migrations` keep their existing text (`origin/main is niet te lezen; …`); it already names
@@ -62,7 +64,8 @@ New module `scripts/kit/basis.mjs` with `vergelijkingsbasis(root, base = 'refs/r
 | `base` not readable, or no merge-base with HEAD (shallow clone, unrelated history) | null | false | text |
 | merge-base = HEAD, clean worktree, HEAD has a parent according to the commit but it is not readable (`git rev-parse --is-shallow-repository` is true) | null | true | text (shallow) |
 | merge-base ≠ HEAD (branch with its own commits, PR merge in CI) | merge-base | false | null |
-| merge-base = HEAD and tracked files in worktree or index differ from HEAD (`git diff --quiet HEAD` fails) | HEAD | false | null |
+| merge-base = HEAD and tracked files in worktree or index differ from HEAD (`git diff --quiet HEAD` exits with 1) | HEAD | false | null |
+| merge-base = HEAD and `git diff --quiet HEAD` errors (any status other than 0 or 1, for example an unreadable object) | null | false | text with git's stderr |
 | merge-base = HEAD, worktree and index equal to HEAD (push on main, repeated run, branch without its own work) | HEAD^1 | true | null |
 | as above, but HEAD has no parent and the repo is not shallow (first commit, new app) | null | true | null |
 
@@ -125,6 +128,11 @@ disk drops out of the list for all rules and gives the strict violation from Reu
   with the key `docs:index-zonder-bestand:<pad>`
   with the text from Reuse and UX, and `docsViolations` and `docsMeldingen` skip the path without an error.
   Test: `test/rails/check-docs-index.test.ts`
+- **gate-basis/AC-10** — Given HEAD equal to `origin/main` with two commits and a clean worktree, in which the object of
+  `HEAD^{tree}` is unreadable so that `git diff --quiet HEAD` exits with a status of 128 or higher, when
+  `vergelijkingsbasis` runs, then `basis` is null, `opMain` false and `fout` starts with
+  `no base: git diff --quiet HEAD failed with status ` and contains git's stderr; a git error is never read as a dirty
+  worktree (HEAD against HEAD, fail open). Test: `test/rails/gate-basis.test.ts`
 
 Revised ACs in other specs (R-TEST-02: the behaviour changes, the test gets a `GEWIJZIGD` line):
 
@@ -149,6 +157,7 @@ Revised ACs in other specs (R-TEST-02: the behaviour changes, the test gets a `G
 | Shallow clone (depth 1) on main | red with `git fetch --unshallow` (AC-2) | n/a |
 | CI changes a tracked file before `gate:fast` | base becomes HEAD; the CI steps before it (`pnpm install --frozen-lockfile`) change nothing tracked | n/a |
 | First commit of a new app on main | nothing to compare, green (AC-2) | n/a |
+| Corrupt or missing object on main (`git diff HEAD` exits ≥ 128) | red with git's stderr, never HEAD against HEAD (AC-10) | n/a |
 | Squash merge on main | the squash commit against its parent (AC-6) | n/a |
 | File renamed with `mv` without `git add` | old path: AC-9; new path counts only after `git add` | n/a |
 | `format:check` with an unstaged delete | out of scope: prettier reports the path (see Out of scope) | n/a |
