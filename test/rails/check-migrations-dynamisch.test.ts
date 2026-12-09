@@ -13,7 +13,7 @@ function fixture(naam: string): unknown {
 const UIT =
   'disable row level security is niet toegestaan; toegestaan: RLS blijft aan en geforceerd, zet het niet uit (R-DB-05)';
 const NOFORCE =
-  'no force row level security is niet toegestaan; toegestaan: alleen op app.retention als `alter table app.retention no force row level security;`, daarna alleen `insert into app.retention …;`, daarna `alter table app.retention force row level security;`, in dezelfde migratie en in die volgorde (R-DB-17)';
+  'no force row level security is niet toegestaan; toegestaan: alleen op app.retention als `alter table app.retention no force row level security;`, daarna alleen `insert into app.retention [(…)] values (…);` zonder `on conflict` en zonder `select`, daarna `alter table app.retention force row level security;`, in dezelfde migratie en in die volgorde (R-DB-17)';
 
 function regel(naam: string, nummer: number, melding: string): string {
   return `db/migrations/${naam}:${String(nummer)}: ${melding}`;

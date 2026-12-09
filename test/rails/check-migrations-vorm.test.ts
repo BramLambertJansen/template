@@ -43,7 +43,7 @@ const DOWN =
 const UIT =
   'disable row level security is niet toegestaan; toegestaan: RLS blijft aan en geforceerd, zet het niet uit (R-DB-05)';
 const NOFORCE =
-  'no force row level security is niet toegestaan; toegestaan: alleen op app.retention als `alter table app.retention no force row level security;`, daarna alleen `insert into app.retention …;`, daarna `alter table app.retention force row level security;`, in dezelfde migratie en in die volgorde (R-DB-17)';
+  'no force row level security is niet toegestaan; toegestaan: alleen op app.retention als `alter table app.retention no force row level security;`, daarna alleen `insert into app.retention [(…)] values (…);` zonder `on conflict` en zonder `select`, daarna `alter table app.retention force row level security;`, in dezelfde migratie en in die volgorde (R-DB-17)';
 const TRANSACTIE =
   'no force row level security in een migratie met `transaction:false`; toegestaan: de uitzondering van R-DB-17 alleen binnen de migratietransactie, laat `transaction:false` weg (R-DB-17)';
 
@@ -106,6 +106,50 @@ describe('migratiepoorten/AC-5: geen RLS uit', () => {
     expect(fixture('retention-exact-hoofdletters.sql')).toStrictEqual([]);
     // The same shape on another table is no exception.
     expect(fixture('no-force-public.sql')).toHaveLength(1);
+  });
+
+  test('migratiepoorten/AC-5: an upsert (on conflict do update) in the retention window is refused', () => {
+    expect(fixture('retention-on-conflict-update.sql')).toStrictEqual([
+      regel('retention-on-conflict-update.sql', 2, NOFORCE),
+    ]);
+  });
+
+  test('migratiepoorten/AC-5: on conflict do nothing in the retention window is refused too', () => {
+    expect(fixture('retention-on-conflict-nothing.sql')).toStrictEqual([
+      regel('retention-on-conflict-nothing.sql', 2, NOFORCE),
+    ]);
+  });
+
+  test('migratiepoorten/AC-5: insert ... select in the retention window is refused', () => {
+    expect(fixture('retention-insert-select.sql')).toStrictEqual([regel('retention-insert-select.sql', 2, NOFORCE)]);
+  });
+
+  test('migratiepoorten/AC-5: a scalar subquery inside values in the retention window is refused', () => {
+    expect(fixture('retention-values-subquery.sql')).toStrictEqual([
+      regel('retention-values-subquery.sql', 2, NOFORCE),
+    ]);
+  });
+
+  test('migratiepoorten/AC-5: insert with a column list and quoted "select" or "on conflict" text stays green', () => {
+    expect(fixture('retention-column-list.sql')).toStrictEqual([]);
+  });
+
+  test("migratiepoorten/AC-5: an upsert hidden behind an escape string E'\\'' in the retention window is refused", () => {
+    expect(fixture('retention-escape-string.sql')).toStrictEqual([regel('retention-escape-string.sql', 2, NOFORCE)]);
+  });
+
+  test('migratiepoorten/AC-5: a plain backslash in an insert inside the retention window is refused (fail-closed)', () => {
+    expect(fixture('retention-backslash.sql')).toStrictEqual([regel('retention-backslash.sql', 2, NOFORCE)]);
+  });
+
+  test('migratiepoorten/AC-5: an update hidden behind a $a$ inside an identifier (t$a$) in the retention window is refused', () => {
+    expect(fixture('retention-dollar-name.sql')).toStrictEqual([regel('retention-dollar-name.sql', 2, NOFORCE)]);
+  });
+
+  test('migratiepoorten/AC-5: an on conflict hidden behind a quoted name containing a single quote in the retention window is refused', () => {
+    expect(fixture('retention-quoted-name-quote.sql')).toStrictEqual([
+      regel('retention-quoted-name-quote.sql', 2, NOFORCE),
+    ]);
   });
 });
 

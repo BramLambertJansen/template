@@ -57,7 +57,7 @@ const DOWN_SQL =
 const RLS_UIT =
   'disable row level security is niet toegestaan; toegestaan: RLS blijft aan en geforceerd, zet het niet uit (R-DB-05)';
 const NO_FORCE =
-  'no force row level security is niet toegestaan; toegestaan: alleen op app.retention als `alter table app.retention no force row level security;`, daarna alleen `insert into app.retention …;`, daarna `alter table app.retention force row level security;`, in dezelfde migratie en in die volgorde (R-DB-17)';
+  'no force row level security is niet toegestaan; toegestaan: alleen op app.retention als `alter table app.retention no force row level security;`, daarna alleen `insert into app.retention [(…)] values (…);` zonder `on conflict` en zonder `select`, daarna `alter table app.retention force row level security;`, in dezelfde migratie en in die volgorde (R-DB-17)';
 const ZONDER_TRANSACTIE =
   'no force row level security in een migratie met `transaction:false`; toegestaan: de uitzondering van R-DB-17 alleen binnen de migratietransactie, laat `transaction:false` weg (R-DB-17)';
 const RETENTION = String.raw`(?:only\s+)?app\.retention`;
@@ -89,18 +89,53 @@ function zoektekst(tekst) {
     .toLowerCase();
 }
 
+// Strings and quoted names in one pass, so a `'` inside `"t'"` belongs to the name; without backslashes this is how
+// Postgres reads them.
+const QUOTES = /'(?:[^']|'')*'|"(?:[^"]|"")*"/g;
+
 /**
- * Is `no force` at index `i` the exception of R-DB-17: on app.retention, followed by only inserts into app.retention and
- * then `force` on app.retention?
- * @param {readonly string[]} vlakke
+ * Can the scanners read this raw statement the way Postgres does? Refused (fail-closed): a backslash anywhere (an
+ * escape string such as `E'\''` ends a quote elsewhere); a quoted name other than a simple one such as `"app"`
+ * (`"t'"` desynchronises the string scanner of `vlak`, which could blank `on conflict`); and outside strings and names
+ * a `$` (`t$a$` opens a dollar quote and merges the next statement), a `;` or body marker (a statement merged that
+ * way) or an unmatched `'` or `"`. Inside a string a `;`, `$` or `"` is fine.
+ * @param {string} ruw
+ */
+function scannerVeilig(ruw) {
+  if (ruw.includes('\\')) return false;
+  const namen = ruw.match(QUOTES)?.filter((q) => q.startsWith('"')) ?? [];
+  if (!namen.every((naam) => /^"[A-Za-z_]\w*"$/.test(naam))) return false;
+  return !/[$;'"\uE001\uE002]/.test(ruw.replace(QUOTES, ' '));
+}
+
+/**
+ * Is a flattened statement the only insert form allowed in the R-DB-17 window:
+ * `insert into app.retention [(…)] values (…)`, without `on conflict` and without `select` anywhere? Strings are
+ * already blanked by `vlak`; the same words in a dollar-quoted body are refused (fail-closed). The statement
+ * scanner (check-secdef.mjs TOKEN) and `vlak` copy only part of Postgres's lexer, so every raw statement with a
+ * character that can desynchronise them is refused (fail-closed): see `scannerVeilig`.
+ * @param {{ vlak: string, ruw: string } | undefined} statement
+ */
+function retentionInsert(statement) {
+  if (!statement || !scannerVeilig(statement.ruw)) return false;
+  const tekst = statement.vlak;
+  const vorm = new RegExp(String.raw`^insert into ${RETENTION}(?: ?\([^)]*\))? ?values ?\(`);
+  return vorm.test(tekst) && !/\bon conflict\b/.test(tekst) && !/\bselect\b/.test(tekst);
+}
+
+/**
+ * Is `no force` at index `i` the exception of R-DB-17: on app.retention, followed by only plain
+ * `insert into app.retention [(…)] values (…)` statements (no `on conflict`, no `select`, nothing `scannerVeilig` refuses) and then
+ * `force` on app.retention?
+ * @param {readonly { vlak: string, ruw: string }[]} up
  * @param {number} i
  */
-function retentionUitzondering(vlakke, i) {
-  if (!new RegExp(String.raw`^alter table ${RETENTION} no force row level security$`).test(vlakke[i] ?? ''))
+function retentionUitzondering(up, i) {
+  if (!new RegExp(String.raw`^alter table ${RETENTION} no force row level security$`).test(up[i]?.vlak ?? ''))
     return false;
   let j = i + 1;
-  while (new RegExp(String.raw`^insert into ${RETENTION}[\s(]`).test(vlakke[j] ?? '')) j += 1;
-  return new RegExp(String.raw`^alter table ${RETENTION} force row level security$`).test(vlakke[j] ?? '');
+  while (retentionInsert(up[j])) j += 1;
+  return new RegExp(String.raw`^alter table ${RETENTION} force row level security$`).test(up[j]?.vlak ?? '');
 }
 
 /**
@@ -110,7 +145,7 @@ function retentionUitzondering(vlakke, i) {
  */
 function rlsFouten(sql) {
   const up = statements(upDeel(sql));
-  const vlakke = up.map(({ tekst }) => vlak(tekst));
+  const vlakke = up.map(({ tekst }) => ({ vlak: vlak(tekst), ruw: tekst }));
   const zonderTransactie = /^--\s*migrate:up\b[^\n]*\btransaction:false\b/m.test(sql);
   return up.flatMap(({ regel, tekst: ruw }, i) => {
     const tekst = zoektekst(ruw);
