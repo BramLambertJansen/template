@@ -191,13 +191,17 @@ function literalOf(node, raw) {
  * delimiters, `${…}` boundaries and JSX text stay. Directive comments as in tokenCompare.
  * @param {string} oldText
  * @param {string} newText
- * @param {{ file: string }} options
+ * @param {{ file: string, prefixes?: readonly Entry[] }} options
  * @returns {{ differences: string[], pairs: [string, string][] }}
  */
-export function stringsTokenCompare(oldText, newText, { file }) {
+export function stringsTokenCompare(oldText, newText, { file, prefixes = [] }) {
   const before = lex(oldText, { file });
   const after = lex(newText, { file });
-  const directives = directiveChanges(before.directives, after.directives);
+  // Comment text is no literal: its references stay, as under `comments` (Check rule 4 of english-conversion-comments).
+  const directives = [
+    ...directiveChanges(before.directives, after.directives),
+    ...referenceChanges(before.commentTexts, after.commentTexts, prefixes),
+  ];
   if (before.tokens.length !== after.tokens.length)
     return { differences: [lengthDifference(before.tokens, after.tokens, 'tokens'), ...directives], pairs: [] };
   /** @type {string[]} */

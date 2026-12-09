@@ -17,7 +17,8 @@ import { stringsTokenCompare } from './invariance-tokens.mjs';
 /** @typedef {{ file: string, prefixes?: readonly Entry[], scripts?: readonly string[] }} Options */
 
 const CODE = /\.(?:ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
-const PLACEHOLDER = /\$\{\{[\s\S]*?\}\}|\$\{[^}]*\}|%[sdoj]|\{[A-Za-z_][\w.]*\}|\$\d+/g;
+// A printf conversion keeps its flags, width and precision (`%-20s`, `%5d`, `%%`): they are behaviour.
+const PLACEHOLDER = /\$\{\{[\s\S]*?\}\}|\$\{[^}]*\}|%[-+0#]*\d*(?:\.\d+)?[a-zA-Z%]|\{[A-Za-z_][\w.]*\}|\$\d+/g;
 const SYMBOL = /[✓✗→⚠]/g;
 const SPEC = /\bspec\s+([a-z0-9]+(?:-[a-z0-9]+)+|[a-z0-9]+(?=,?\s+(?:deel|part)\s+[A-Z]\b))/g;
 const PART = /\b(?:[Dd]eel|[Pp]art)\s+([A-Z])\b/g;
@@ -120,18 +121,21 @@ function lineDifference(before, after) {
  * @param {string} type
  * @param {[string, string]} texts
  * @param {Required<Options>} options
- * @returns {string[]}
+ * @returns {string[] | null}
  */
 function fileStrings(type, [oldText, newText], options) {
   const prepare = (/** @type {string} */ text) => (type === 'sql' ? sqlWithoutBodyComments(text) : text);
   const [oldSource, newSource] = [prepare(oldText), prepare(newText)];
-  const before = masked(oldSource, literalSpans(type, oldSource) ?? []);
-  const after = masked(newSource, literalSpans(type, newSource) ?? []);
+  const before = masked(oldSource, literalSpans(type, oldSource, 'strings') ?? []);
+  const after = masked(newSource, literalSpans(type, newSource, 'strings') ?? []);
   const tokens =
     type === 'json'
       ? lineDifference(before.text, after.text)
-      : (fileCommentCompare(before.text, after.text, { file: options.file, prefixes: options.prefixes }) ?? []);
-  if (tokens.length > 0 || before.literals.length !== after.literals.length) return tokens;
+      : fileCommentCompare(before.text, after.text, { file: options.file, prefixes: options.prefixes });
+  if (tokens === null) return null;
+  if (tokens.length > 0) return tokens;
+  if (before.literals.length !== after.literals.length)
+    return [`tokens: literal count changed: ${String(before.literals.length)} -> ${String(after.literals.length)}`];
   return pairChanges(
     before.literals.map((old, i) => [old, after.literals[i] ?? '']),
     options,
@@ -157,7 +161,7 @@ export function stringsCompare(oldText, newText, options) {
   const prefixes = (options.prefixes ?? []).filter((entry) => entry.kind === 'rid-prefix' && entry.state !== 'planned');
   const full = { scripts: [], ...options, prefixes };
   if (CODE.test(full.file)) {
-    const { differences, pairs } = stringsTokenCompare(oldText, newText, { file: full.file });
+    const { differences, pairs } = stringsTokenCompare(oldText, newText, { file: full.file, prefixes: full.prefixes });
     return [...differences, ...pairChanges(pairs, full)];
   }
   const type = full.file.endsWith('.json') ? 'json' : commentFileType(full.file);

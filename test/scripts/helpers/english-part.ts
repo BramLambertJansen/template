@@ -307,6 +307,13 @@ export function registerStringsPart(options: StringsPartOptions): void {
       expect([...fixture.files].sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)))).toEqual(fixture.files);
       expect(Object.keys(fixture.acIds).filter((file) => !fixture.files.includes(file))).toEqual([]);
     });
+    test(`${ac}: the AC ids of each listed file are the ids it named at the base`, () => {
+      for (const file of active() ? fixture.files : []) {
+        const blob = run(ROOT, ['show', `${fixture.base}:${file}`]);
+        const stored = (fixture.acIds[file] ?? []).map(joinAc).sort();
+        expect(stored, `${file}: acIds of the fixture against the base`).toEqual([...namedAcIds(blob.stdout)].sort());
+      }
+    });
     for (const check of ['unkept', 'stale', 'lost', 'coverage', 'recall', 'deferred'] as const)
       test(`${ac}: no ${check} finding`, () => {
         expect(active() ? findings()[check] : []).toEqual([]);

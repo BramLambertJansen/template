@@ -142,7 +142,14 @@
       "file": "src/refs-rid-both.ts",
       "old": ["export const message = 'Volg R-WERK-07 voor de regel';"],
       "new": ["export const message = 'Follow R-WORK-07 for the rule';"],
-      "prefixes": [{ "kind": "rid-prefix", "old": "WERK", "new": "WORK", "state": "both" }],
+      "prefixes": [
+        {
+          "kind": "rid-prefix",
+          "old": "WERK",
+          "new": "WORK",
+          "state": "both"
+        }
+      ],
       "expect": "green"
     },
     {
@@ -152,7 +159,14 @@
       "file": "src/refs-rid-planned.ts",
       "old": ["export const message = 'Volg R-WERK-07 voor de regel';"],
       "new": ["export const message = 'Follow R-WORK-07 for the rule';"],
-      "prefixes": [{ "kind": "rid-prefix", "old": "WERK", "new": "WORK", "state": "planned" }],
+      "prefixes": [
+        {
+          "kind": "rid-prefix",
+          "old": "WERK",
+          "new": "WORK",
+          "state": "planned"
+        }
+      ],
       "expect": ["string references:"]
     },
     {
@@ -418,6 +432,119 @@
       "file": ".github/key.yml",
       "old": ["name: \"Controleer de rechten van de gebruiker\"", "on: push"],
       "new": ["title: \"Check the rights of the user\"", "on: push"],
+      "expect": ["tokens:"]
+    },
+    {
+      "id": "commentAc",
+      "ac": 1,
+      "name": "a code comment that drops an AC id",
+      "file": "src/comment-ac.ts",
+      "old": ["// Leest het bestand (spec-x/AC-3).", "export const note = 'Het bestand kon niet worden gelezen';"],
+      "new": ["// Reads the file.", "export const note = 'The file could not be read';"],
+      "expect": ["comment references:"]
+    },
+    {
+      "id": "printfWidth",
+      "ac": 2,
+      "name": "a changed printf width",
+      "file": "src/refs-width.ts",
+      "old": ["export const format = '%-20s is klaar';"],
+      "new": ["export const format = '%20s is done';"],
+      "expect": ["placeholder changed:"]
+    },
+    {
+      "id": "ymlPlainName",
+      "ac": 3,
+      "name": "a translated plain .yml value under a text key",
+      "file": ".github/plain-name.yml",
+      "old": ["name: Controleer de rechten van de gebruiker", "on: push"],
+      "new": ["name: Check the rights of the user", "on: push"],
+      "expect": "green"
+    },
+    {
+      "id": "ymlBlockText",
+      "ac": 3,
+      "name": "a translated .yml block value under a text key",
+      "file": ".github/block.yml",
+      "old": ["description: |", "  Een les uit het bouwen van een app die de template kan verbeteren.", "name: x"],
+      "new": ["description: |", "  A lesson from building an app that can improve the template.", "name: x"],
+      "expect": "green"
+    },
+    {
+      "id": "ymlOptions",
+      "ac": 3,
+      "name": "translated .yml list items under options",
+      "file": ".github/options.yml",
+      "old": [
+        "body:",
+        "  - type: dropdown",
+        "    attributes:",
+        "      options:",
+        "        - Doorgeglipte fout",
+        "        - Herhaald handwerk"
+      ],
+      "new": [
+        "body:",
+        "  - type: dropdown",
+        "    attributes:",
+        "      options:",
+        "        - Slipped error",
+        "        - Repeated manual work"
+      ],
+      "expect": "green"
+    },
+    {
+      "id": "ymlPlainCode",
+      "ac": 3,
+      "name": "a changed plain .yml value under a key that is not a text key",
+      "file": ".github/plain-code.yml",
+      "old": ["steps:", "  - with:", "      install_args: node pnpm"],
+      "new": ["steps:", "  - with:", "      install_args: node"],
+      "expect": ["tokens:"]
+    },
+    {
+      "id": "ymlListCode",
+      "ac": 3,
+      "name": "a changed .yml list item outside options",
+      "file": ".github/list-code.yml",
+      "old": ["on:", "  push:", "    branches:", "      - hoofd"],
+      "new": ["on:", "  push:", "    branches:", "      - main"],
+      "expect": ["tokens:"]
+    },
+    {
+      "id": "shHeredoc",
+      "ac": 3,
+      "name": "a changed .sh here-document body",
+      "file": "scripts/heredoc.sh",
+      "old": ["#!/usr/bin/env bash", "cat <<EOF", "select 1;", "EOF"],
+      "new": ["#!/usr/bin/env bash", "cat <<EOF", "select 2;", "EOF"],
+      "expect": ["tokens:"]
+    },
+    {
+      "id": "shEmptyGap",
+      "ac": 3,
+      "name": "text added beside an expansion in an empty .sh gap",
+      "file": "scripts/gap.sh",
+      "old": ["#!/usr/bin/env bash", "pnpm \"$SCRIPT\""],
+      "new": ["#!/usr/bin/env bash", "pnpm \"lint $SCRIPT\""],
+      "expect": ["tokens:"]
+    },
+    {
+      "id": "tomlValue",
+      "ac": 3,
+      "name": "a translated .toml string value",
+      "file": "config/strings.toml",
+      "old": ["title = \"Alle velden zijn verplicht\""],
+      "new": ["title = \"All fields are required\""],
+      "expect": "green"
+    },
+    {
+      "id": "tomlKey",
+      "ac": 3,
+      "name": "a changed quoted .toml key",
+      "file": "config/key.toml",
+      "old": ["\"titel\" = \"Alle velden zijn verplicht\""],
+      "new": ["\"title\" = \"All fields are required\""],
       "expect": ["tokens:"]
     },
     {

@@ -1,5 +1,7 @@
 // Literal text spans of the file types that are not JS or TS (spec english-conversion-strings, part A, Check rules 1
-// and 6). A span is text that a `strings` commit may change and that the language check reads as a `string` unit; all
+// and 6). Two modes: `units` (rule 6) is every text the language check reads as a `string` unit; `strings` (rule 1) is
+// the narrower set a `strings` commit may change, an allowlist: no here-document body, no empty gap beside an
+// expansion, and in YAML a plain or block value only under a text key (TEXT_KEYS, or a list item under `options`). All
 // else is code. Spans of one quoted value, one `echo`/`printf` argument list or one here-document share a `group`, which
 // is one unit. A construct the scanner cannot place ends the scan, so the rest of the file is code (fail closed).
 //   shell  quoted values ('…', "…" without its expansions, $'…'), the argument text of `echo` and `printf` (leading
@@ -26,7 +28,8 @@ import {
 } from './invariance-scan.mjs';
 
 /** @typedef {{ start: number, end: number, group: number }} Span */
-/** @typedef {{ text: string, spans: Span[], groups: number, command: boolean, echo: number, leading: boolean, run: Span | null }} ShellState */
+/** @typedef {'units' | 'strings'} Mode */
+/** @typedef {{ text: string, spans: Span[], groups: number, command: boolean, echo: number, leading: boolean, run: Span | null, strict: boolean }} ShellState */
 
 const OPERATORS = ';&|()<>';
 const WORD_END = /[\s;&|()<>'"$`\\]/;
@@ -63,6 +66,10 @@ const CODE_KEYS = new Set([
   'permissions',
   'if-no-files-found',
 ]);
+/** YAML keys whose plain or block value is text a `strings` commit may change (workflow and issue-form prose). */
+const TEXT_KEYS = new Set(['name', 'description', 'label', 'placeholder', 'title', 'about', 'value', 'body']);
+/** YAML keys whose plain list items are text a `strings` commit may change (issue-form dropdown options). */
+const TEXT_LIST_KEYS = new Set(['options']);
 const YAML_CODE_VALUE = /^(?:true|false|yes|no|on|off|null|~|[-+]?\d[\d._:]*)$/i;
 const YAML_KEY = /^(?:"(?:[^"\\]|\\.)*"|'(?:[^']|'')*'|[^\s#'"{}[\],&*!|>%@`-][^#]*?|-[^\s#][^#]*?)\s*:(?=\s|$)/;
 
@@ -89,13 +96,13 @@ function expansionEnd(text, j) {
 }
 
 /**
- * The text gaps between the expansions of `[start, stop)`, each a span (empty ones too, so text may be added beside an
- * expansion); null when an expansion does not close.
+ * The text gaps between the expansions of `[start, stop)`, each a span; null when an expansion does not close. With
+ * `strict` (mode `strings`) an empty gap is no span, so no text can be added beside an expansion.
  * @param {string} text
- * @param {{ start: number, stop: number, group: number }} range
+ * @param {{ start: number, stop: number, group: number, strict: boolean }} range
  * @returns {Span[] | null}
  */
-function gaps(text, { start, stop, group }) {
+function gaps(text, { start, stop, group, strict }) {
   /** @type {Span[]} */
   const spans = [];
   let from = start;
@@ -111,7 +118,7 @@ function gaps(text, { start, stop, group }) {
     j = end;
   }
   spans.push({ start: from, end: stop, group });
-  return spans;
+  return strict ? spans.filter((span) => span.end > span.start) : spans;
 }
 
 /** The group of a quoted value: the echo's group inside an echo, else a new one. @param {ShellState} s */
@@ -134,7 +141,7 @@ function singleQuoted(s, i, escape) {
 function doubleQuoted(s, i) {
   const end = closeDouble(s.text, i + 1);
   if (end === -1) return -1;
-  const spans = gaps(s.text, { start: i + 1, stop: end - 1, group: quoteGroup(s) });
+  const spans = gaps(s.text, { start: i + 1, stop: end - 1, group: quoteGroup(s), strict: s.strict });
   if (spans === null) return -1;
   s.spans.push(...spans);
   return end;
@@ -183,9 +190,10 @@ function heredocBodies(s, i, pending) {
     if (line === -1) return -1;
     const stop = Math.max(start, line - 1);
     const group = s.groups++;
-    const spans = quoted ? [{ start, end: stop, group }] : gaps(s.text, { start, stop, group });
+    const spans = quoted ? [{ start, end: stop, group }] : gaps(s.text, { start, stop, group, strict: false });
     if (spans === null) return -1;
-    s.spans.push(...spans);
+    // A here-document body may feed bash, psql or an API: a unit, never free text of a `strings` commit.
+    if (!s.strict) s.spans.push(...spans);
     at = lineEnd(s.text, line) + 1;
   }
   return at;
@@ -259,11 +267,21 @@ function shellStep(s, i, pending) {
 /**
  * The literal spans of a shell text.
  * @param {string} text
+ * @param {Mode} [mode]
  * @returns {Span[]}
  */
-export function shellSpans(text) {
+export function shellSpans(text, mode = 'units') {
   /** @type {ShellState} */
-  const s = { text, spans: [], groups: 0, command: true, echo: -1, leading: false, run: null };
+  const s = {
+    text,
+    spans: [],
+    groups: 0,
+    command: true,
+    echo: -1,
+    leading: false,
+    run: null,
+    strict: mode === 'strings',
+  };
   /** @type {{ strip: boolean, word: string, quoted: boolean }[]} */
   const pending = [];
   for (let i = 0; i < text.length && i !== -1;) i = shellStep(s, i, pending);
@@ -272,13 +290,13 @@ export function shellSpans(text) {
 
 // --- YAML ---------------------------------------------------------------------------------------------------------------
 
-/** @typedef {{ spans: Span[], groups: number }} Collect */
+/** @typedef {{ spans: Span[], groups: number, mode: Mode, keys: { indent: number, key: string }[] }} Collect */
 
 /** Shell spans of `[start, end)` of `text`, shifted and regrouped into `out`. @param {string} text @param {{ start: number, end: number }} range @param {Collect} out */
 function shellInto(text, { start, end }, out) {
   /** @type {Map<number, number>} */
   const groups = new Map();
-  for (const span of shellSpans(text.slice(start, end))) {
+  for (const span of shellSpans(text.slice(start, end), out.mode)) {
     if (!groups.has(span.group)) groups.set(span.group, out.groups++);
     out.spans.push({ start: span.start + start, end: span.end + start, group: groups.get(span.group) ?? 0 });
   }
@@ -292,28 +310,40 @@ function trimmedEnd(text, start, end) {
 }
 
 /**
+ * A quoted YAML value at `at`: a span unless its key is `run` or code (rule 1: quoted values may change); returns the end
+ * of the line it closes on, -1 when it does not close.
+ * @param {string} text
+ * @param {{ at: number, key: string }} value
+ * @param {Collect} out
+ */
+function yamlQuoted(text, { at, key }, out) {
+  const c = text.charAt(at);
+  const close = closeQuote(text, at + 1, { close: c, escape: c === '"', doubled: c === "'" });
+  if (close === -1) return -1;
+  if (key !== 'run' && !CODE_KEYS.has(key)) out.spans.push({ start: at + 1, end: close - 1, group: out.groups++ });
+  return lineEnd(text, close);
+}
+
+/**
  * The value of one YAML line from `at` (after its key or list markers): pushes its spans and returns the offset where
  * the scan goes on, a block scalar to open, or -1 to stop.
  * @param {string} text
- * @param {{ at: number, end: number, key: string, line: string }} value
+ * @param {{ at: number, end: number, key: string, line: string, textual: boolean }} value
  * @param {Collect} out
- * @returns {number | { owner: number, run: boolean }}
+ * @returns {number | { owner: number, run: boolean, free: boolean }}
  */
-function yamlValue(text, { at, end, key, line }, out) {
+function yamlValue(text, { at, end, key, line, textual }, out) {
   const c = text.charAt(at);
+  // A plain or block value is free text in mode units unless its key is code; in mode strings only under a text key.
+  const free = out.mode === 'strings' ? textual : !CODE_KEYS.has(key);
   if (at >= end || c === '#') return end;
-  if (c === '|' || c === '>') return { owner: ownerColumn(line), run: key === 'run' };
-  if (c === '"' || c === "'") {
-    const close = closeQuote(text, at + 1, { close: c, escape: c === '"', doubled: c === "'" });
-    if (close === -1) return -1;
-    if (key !== 'run' && !CODE_KEYS.has(key)) out.spans.push({ start: at + 1, end: close - 1, group: out.groups++ });
-    return lineEnd(text, close);
-  }
+  if (c === '|' || c === '>') return { owner: ownerColumn(line), run: key === 'run', free };
+  if (c === '"' || c === "'") return yamlQuoted(text, { at, key }, out);
   if ('[{&*!%@`'.includes(c)) return end;
   const comment = /\s#/.exec(text.slice(at, end));
   const stop = trimmedEnd(text, at, comment === null ? end : at + comment.index);
   if (key === 'run') shellInto(text, { start: at, end: stop }, out);
-  else if (!CODE_KEYS.has(key) && !YAML_CODE_VALUE.test(text.slice(at, stop)))
+  else if (free && !YAML_CODE_VALUE.test(text.slice(at, stop)))
     out.spans.push({ start: at, end: stop, group: out.groups++ });
   return end;
 }
@@ -328,27 +358,35 @@ function yamlLine(text, { start, end }, out) {
   const raw = text.slice(start, end);
   const trimmed = raw.trim();
   if (trimmed === '' || trimmed.startsWith('#') || /^(?:---|\.\.\.)(?:\s|$)/.test(trimmed)) return end;
-  let at = start + indentOf(raw);
+  const dash = indentOf(raw);
+  let at = start + dash;
   while (text.charAt(at) === '-' && /[ \t]/.test(text.charAt(at + 1))) {
     at += 1;
     while (/[ \t]/.test(text.charAt(at))) at += 1;
   }
   const keyMatch = YAML_KEY.exec(text.slice(at, end));
   const key = keyMatch === null ? '' : keyMatch[0].replace(/\s*:$/, '').replace(/^["']|["']$/g, '');
+  const parent = out.keys.findLast((entry) => entry.indent <= dash)?.key ?? '';
+  if (keyMatch !== null) {
+    out.keys = out.keys.filter((entry) => entry.indent < at - start);
+    out.keys.push({ indent: at - start, key });
+  }
+  const textual = keyMatch === null ? TEXT_LIST_KEYS.has(parent) : TEXT_KEYS.has(key);
   let value = keyMatch === null ? at : at + keyMatch[0].length;
   while (/[ \t]/.test(text.charAt(value))) value += 1;
-  return yamlValue(text, { at: value, end, key, line: raw }, out);
+  return yamlValue(text, { at: value, end, key, line: raw, textual }, out);
 }
 
 /**
  * The literal spans of a YAML text.
  * @param {string} text
+ * @param {Mode} [mode]
  * @returns {Span[]}
  */
-export function yamlSpans(text) {
+export function yamlSpans(text, mode = 'units') {
   /** @type {Collect} */
-  const out = { spans: [], groups: 0 };
-  /** @type {{ owner: number, run: boolean, start: number } | null} */
+  const out = { spans: [], groups: 0, mode, keys: [] };
+  /** @type {{ owner: number, run: boolean, free: boolean, start: number } | null} */
   let block = null;
   let start = 0;
   while (start <= text.length) {
@@ -369,12 +407,12 @@ export function yamlSpans(text) {
   return out.spans;
 }
 
-/** A block scalar body: shell for `run:`, else one span. @param {string} text @param {{ run: boolean, start: number, end: number }} block @param {Collect} out */
-function closeYamlBlock(text, { run, start, end }, out) {
+/** A block scalar body: shell for `run:`, else one span when free. @param {string} text @param {{ run: boolean, free: boolean, start: number, end: number }} block @param {Collect} out */
+function closeYamlBlock(text, { run, free, start, end }, out) {
   const stop = trimmedEnd(text, start, end);
   if (stop <= start) return;
   if (run) shellInto(text, { start, end: stop }, out);
-  else out.spans.push({ start, end: stop, group: out.groups++ });
+  else if (free) out.spans.push({ start, end: stop, group: out.groups++ });
 }
 
 // --- TOML, SQL, JSON ----------------------------------------------------------------------------------------------------
@@ -461,14 +499,15 @@ export function jsonSpans(text) {
 }
 
 /**
- * The literal spans of a file of a scanned type, sorted; null for a type without a strings check.
+ * The literal spans of a file of a scanned type; null for a type without a strings check.
  * @param {string} type `json`, or a type of commentFileType
  * @param {string} text
+ * @param {Mode} [mode] `units` (rule 6, the default) or `strings` (rule 1)
  * @returns {Span[] | null}
  */
-export function literalSpans(type, text) {
-  if (type === 'shell') return shellSpans(text);
-  if (type === 'yaml') return yamlSpans(text);
+export function literalSpans(type, text, mode = 'units') {
+  if (type === 'shell') return shellSpans(text, mode);
+  if (type === 'yaml') return yamlSpans(text, mode);
   if (type === 'toml') return tomlSpans(text);
   if (type === 'sql') return sqlSpans(text);
   if (type === 'json') return jsonSpans(text);

@@ -4,7 +4,7 @@
 //   strings → A4 with the text of literals free and their references kept (spec english-conversion-strings, part A);
 //   comments → A4 (code, and `.sql`, `#`, `.css` and `.html` files: spec english-conversion-comments, part A); test-names → A4 with test names as comments; rename → A5; docs → B1 and B2; paths → only pure
 //   renames (100 % similarity) of a `file` entry of .kit/rename-map.json; none → no content check.
-// A2 runs on every commit that touches a test file, whatever the trailer; only a loss is red, growth is a note that
+// A2 runs on every run (below) that touches a test file, whatever the trailer; only a loss is red, growth is a note that
 // never changes the exit code (AC-33, AC-34). A file type without a check under a kind with
 // a content check is red (fail closed). Consecutive first-parent commits of one kind are judged as one change, a run,
 // from the parent of the first to the last; a merge commit or a commit of another kind ends a run, and the trailer check
@@ -290,7 +290,7 @@ if (import.meta.main) {
       requireTrailer: args.includes('--require-trailer'),
       oneKind: args.includes('--one-kind'),
       entries: 'error' in map ? [] : map.entries,
-      scripts: scriptNames(process.cwd()),
+      scripts: scriptNames(git(['rev-parse', '--show-toplevel']).out.trim() || process.cwd()),
     });
     for (const note of notes) console.info(note);
     for (const line of lines) console.error(line);
