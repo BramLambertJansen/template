@@ -28,6 +28,7 @@ interface PartFindings {
 interface HelperModule {
   STRING_CLASSES: readonly string[];
   partFindings: (root: string, fixture: unknown, config: PartConfig) => PartFindings;
+  namedAcIds: (value: string) => Set<string>;
 }
 interface AcRef {
   ns: string;
@@ -269,13 +270,12 @@ describe('english-conversion-strings/AC-7: (c) AC ids of the base', () => {
     expect(names(findings.lost, 'src/a.ts'), JSON.stringify(findings)).toBe(true);
   });
 
-  test('english-conversion-strings/AC-7: a bare AC id without a namespace is not required, only ids with one', async () => {
-    const mod = unsafeCast<Record<string, unknown>>(await import(HELPER), 'dynamic import');
-    expect(typeof mod.namedAcIds, 'english-part.ts does not export namedAcIds').toBe('function');
-    const namedAcIds = unsafeCast<(value: string) => Set<string>>(mod.namedAcIds, 'type checked above');
-    const bare = ['AC', '4'].join('-');
-    const named = joinId(NS, 3);
-    expect([...namedAcIds(`// spec audit-log ${bare}; also ${named}\n`)]).toEqual([named]);
+  test('english-conversion-strings/AC-7: namedAcIds pins a namespaced AC id but not a bare one, which a fixture cannot store', async () => {
+    const { namedAcIds } = await loadHelper();
+    expect(typeof namedAcIds, 'english-part.ts does not export namedAcIds').toBe('function');
+    const bare = `AC-${String(4)}`;
+    const text = `// Reads the file (${joinId(NS, 3)}, ${bare}).\n`;
+    expect([...namedAcIds(text)]).toEqual([joinId(NS, 3)]);
   });
 });
 
