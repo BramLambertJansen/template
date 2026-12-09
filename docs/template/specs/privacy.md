@@ -273,7 +273,7 @@ n/a — no external service.
 - The user deletes their own account (ADR 0051 Alternatives: not chosen).
 - Content of files in the export (OV-2); export to a format other than JSON.
 - More than one role per account in the export (known limit, owner 2026-12-08): `account.rol` holds one role
-  (`src/shared/contracts/me.ts`), so with several roles from the role register only the first by name is exported (`order by r.role limit 1` in
+  (`src/shared/contracts/me.ts`), so with several rows in `public.user_roles` only the first by name is exported (`order by r.role limit 1` in
   `app.export_me()`). A list `rollen` with a new export `formaat` (now `1`) follows when an app gets several roles per account.
 - Anonymising, soft delete or a recovery period after deletion.
 - An audit screen that shows "deleted account": spec beheeroverzichten (ST-22).

@@ -383,19 +383,19 @@ mkdir -p ~/code
 
 - **WSL, you run on Windows:** `wsl --shutdown`, wait 8 seconds, go on.
 - **WSL, you run in WSL:** first write the progress file, then the owner step:
-  > 1. Open PowerShell and run (the working directory does not matter). This stops the WSL session:
+  > 1. Open PowerShell en voer uit (werkmap maakt niet uit). Dit stopt de WSL-sessie:
   >
   >    ```powershell
   >    wsl --shutdown
   >    ```
   >
-  > 2. Open Ubuntu again and copy this whole block. Claude Code starts in the setup folder:
+  > 2. Open Ubuntu opnieuw en kopieer dit hele blok. Claude Code start in de setup-map:
   >
   >    ```bash
   >    cd ~/setup && claude
   >    ```
   >
-  > 3. Type: *verder met nieuwe-app.md*
+  > 3. Typ: *verder met nieuwe-app.md*
 - **Native:** no restart; until the next login use `sg docker -c "<cmd>"` for docker checks and tell the user to log out and in once.
 
 ### Check
@@ -849,8 +849,8 @@ if it asks for the **WSL** extension, let the user choose **Install**.
 
 ### 9.2 Temporary test session, then close it
 
-Tell the user up front in one sentence why: *We now do one deliberate test to see whether Claude's security works: the
-new session tries two things that are not allowed. If they are refused, that is the intent.*
+Tell the user up front in one sentence why: *We doen nu één bewuste proef om te zien of de beveiliging van Claude werkt: de
+nieuwe sessie probeert twee dingen die niet mogen. Worden ze geweigerd, dan is dat de bedoeling.*
 
 Owner step in the app window that was just opened:
 
