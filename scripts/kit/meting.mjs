@@ -414,7 +414,7 @@ function rolDelen(teller) {
   return gesorteerd(teller, (n) => n).map(([rol, n]) => `${rol} ${String(n)}`);
 }
 
-/** `<rol> <runs> runs, <toolcalls> toolcalls`, with `(<n> without a count)` when `metZonder`. @param {Map<string, Runs>} teller @param {boolean} metZonder */
+/** `<rol> <runs> runs, <toolcalls> toolcalls`, with `(<n> zonder telling)` when `metZonder`. @param {Map<string, Runs>} teller @param {boolean} metZonder */
 function runDelen(teller, metZonder) {
   return gesorteerd(teller, (w) => w.runs).map(([rol, w]) => {
     const zonder = metZonder && w.zonderTelling > 0 ? ` (${String(w.zonderTelling)} without a count)` : '';
