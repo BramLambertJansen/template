@@ -6,6 +6,7 @@
 // languages count fully, spelling patterns of unknown words count partly.
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { AC_NR } from '../../rails/hooks/lib/ac-id.mjs';
 import { CODESPAN } from './markdown.mjs';
 
 export const PARSER_KEYWORDS = '.kit/parser-keywords.json';
@@ -86,13 +87,16 @@ function stripKeyword(text, keywords) {
   return text;
 }
 
+// An AC id with its prefix (`AC_NR`, gebouwd-zonder-nummer/AC-30); `\b` keeps `n/AC-5bc` from reading as `n/AC-5b`.
+const AC_ID = new RegExp(`\\b[a-z0-9-]+\\/${AC_NR}\\b`, 'g');
+
 /** Masks everything that is not prose. @param {string} text */
 function mask(text) {
   return text
     .replace(CODESPAN, ' ')
     .replace(/https?:\/\/\S+/g, ' ')
     .replace(/\bR-[A-Z]+-\d+\b/g, ' ')
-    .replace(/\b[a-z0-9-]+\/AC-\d+\b/g, ' ')
+    .replace(AC_ID, ' ')
     .replace(/\S*\/\S*/g, ' ')
     .replace(/\b\w+(?:\.\w+)+\b/g, ' ')
     .replace(/\b\w*_\w*\b/g, ' ')

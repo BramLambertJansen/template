@@ -4,12 +4,15 @@
 // scripts/kit, so that the role gate loads this without a git layer (the git layer is in scripts/kit/ac-dekking.mjs).
 import path from 'node:path';
 import { alternation, canonical, escape, longestFirst, readWords } from './bilingual.mjs';
+import { AC_NR, acVolgorde } from './ac-id.mjs';
 import { acIds } from './document-state.mjs';
+
+export { AC_NR } from './ac-id.mjs';
 
 /** @typedef {{ bestanden: readonly string[], lees: (pad: string) => string | null }} Boom */
 /** @typedef {'voorstel' | 'goedgekeurd' | 'vervallen'} Eigenaarstatus */
 /**
- * `gebouwd` and `levend` are AC ids `AC-n`, in ascending numeric order; `vervallen` the own ACs in the withdrawn form (AC-5).
+ * `gebouwd` and `levend` are AC ids (`AC-n`, `AC-nb`: AC-30) in natural order; `vervallen` the own withdrawn ACs (AC-5).
  * @typedef {{ eigenaar: Eigenaarstatus | undefined, stand: 'niet' | 'deels' | 'gebouwd', gebouwd: string[], levend: string[], vervallen: string[] }} Dekking
  */
 
@@ -23,8 +26,8 @@ const ADR_WOORDEN = readWords('adrStatus').map((woord) =>
   canonical('adrStatus', woord) === 'vervangen door' ? `${escape(woord)} \\d{4}` : escape(woord),
 );
 export const ADR_STATUS = new RegExp(`^Status:\\s*(${ADR_WOORDEN.join('|')})\\b`, 'm');
-// An AC id as a whole word, with an optional prefix `<naam>/` (group 1); group 2 is the id.
-export const AC_ID = /(?<![\w/-])(?:([\w.-]+)\/)?(AC-\d+)(?![\w-])/g;
+// An AC id as a whole word, with an optional prefix `<naam>/` (group 1); group 2 is the id (`AC_NR`, AC-30).
+export const AC_ID = new RegExp(`(?<![\\w/-])(?:([\\w.-]+)\\/)?(${AC_NR})(?![\\w-])`, 'g');
 
 // The spec status line in Dutch or English plus the legacy `gebouwd`; group 1 is the raw word (AC-8). `eigenaarStatus`
 // gives the canonical Dutch status.
@@ -35,7 +38,7 @@ export const SPEC_STATUS = new RegExp(
 // `built` is no owner status but is refused as `gebouwd` is (spec english-conversion-expand/AC-6, decision D7).
 const GEBOUWD_REGEL = /^status:[ \t]*(?:gebouwd|built)\b[^\n]*$/m;
 // An id with a prefix as a whole word in a test file, as `heelWoord` checks it: the index of one test text.
-const GENOEMD = /(?<![\w/.-])([\w.-]+\/AC-\d+)(?![\w-])/g;
+const GENOEMD = new RegExp(`(?<![\\w/.-])([\\w.-]+\\/${AC_NR})(?![\\w-])`, 'g');
 
 /**
  * Regex that finds `naam` as a whole word: no word character, `/`, `.` or `-` before it (so not in `andere/mijn/AC-1` or
@@ -57,7 +60,7 @@ export function dekt(tekst, spec, ac) {
 // A withdrawn AC (ADR 0095 point 6): `- **<ns>/AC-n** — Vervallen door ADR <nummer> … Was: …`, right after the dash.
 // `Withdrawn by ADR` reads as `Vervallen door ADR` (spec english-conversion-expand/AC-11).
 const VERVALLEN_AC = new RegExp(
-  `^- \\*\\*([a-z0-9][\\w.-]*)\\/(AC-\\d+)\\*\\* — ${alternation('acWithdrawal')} (\\d{4})\\b`,
+  `^- \\*\\*([a-z0-9][\\w.-]*)\\/(${AC_NR})\\*\\* — ${alternation('acWithdrawal')} (\\d{4})\\b`,
   'gm',
 );
 
@@ -122,8 +125,8 @@ export function specNamen(file, text) {
   return { naam, namespace, eigen: new Set([naam, namespace]) };
 }
 
-/** @param {readonly string[]} ids */
-const oplopend = (ids) => [...new Set(ids)].sort((a, b) => Number(a.slice(3)) - Number(b.slice(3)));
+/** Unique ids in natural order (AC-5, AC-5b, AC-10; AC-30). @param {readonly string[]} ids */
+const oplopend = (ids) => [...new Set(ids)].sort(acVolgorde);
 
 /** The index per tree, so that `dekkingVanSpec` reads the test files of the same tree once. */
 /** @type {WeakMap<Boom, ReadonlySet<string>>} */

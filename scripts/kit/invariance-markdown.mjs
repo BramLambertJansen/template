@@ -3,6 +3,7 @@
 // alone (check-docs rule 19, and through it feiten.mjs) runs without it. invariance-checks.mjs re-exports both.
 //   B1 bucketCompare    numbers, R-ids, code spans, URLs, AC and ADR ids and paths of a Markdown file, as multisets
 //   B2 structureCompare headings, list items, table rows and checkboxes of a Markdown file
+import { AC_NR } from '../../rails/hooks/lib/ac-id.mjs';
 import { dutchRid } from './rename-map.mjs';
 
 // --- B1 -----------------------------------------------------------------------------------------------------------------
@@ -16,7 +17,8 @@ const BUCKETS = [
   ['code spans', /(`+)([\s\S]*?)\1/g, (match) => match.replace(/^`+|`+$/g, '')],
   ['urls', /https?:\/\/[^\s)>\]"']+/g, (match) => match.replace(/#.*$/, '').replace(/[.,;:!?]+$/, '')],
   ['r-ids', /\bR-[A-Z]+-\d+\b/g, (match) => match],
-  ['ids', /\b[a-z0-9][a-z0-9-]*\/AC-\d+\b|\bADR \d{4}\b/g, (match) => match],
+  // `\b` after the id: `n/AC-5bc` and `n/AC-5B` are no id, also not `n/AC-5b` (gebouwd-zonder-nummer/AC-30).
+  ['ids', new RegExp(`\\b[a-z0-9][a-z0-9-]*\\/${AC_NR}\\b|\\bADR \\d{4}\\b`, 'g'), (match) => match],
   ['paths', /[\w.@-]*(?:\/[\w.@-]+)+\.[A-Za-z0-9]+/g, (match) => match.replace(/\.+$/, '')],
   ['numbers', /\d+(?:[.,]\d+)*/g, normaliseNumber],
 ];
