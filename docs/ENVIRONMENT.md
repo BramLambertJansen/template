@@ -333,7 +333,7 @@ established. Whether `gh api` gives a prompt locally is not measured.
   (`scripts/kit/pnpm-installeer.mjs:180`).
 - **`✗ pnpm install gestopt door <SIGNAAL>`**: the installation got SIGINT, SIGTERM or SIGHUP (for example Ctrl+C); the
   module passed it on to pnpm, waited until pnpm stopped, cleaned up the setup base directory and stops with exit 128 plus the
-  signal number (130 for SIGINT, 143 for SIGTERM; `scripts/kit/pnpm-installeer.mjs:301`). Run the installation again.
+  signal number (130 for SIGINT, 143 for SIGTERM; `scripts/kit/pnpm-installeer.mjs:331`). Run the installation again.
 - **`✗ pnpm-installeer: <map> niet aan te maken (<reden>); controleer TMPDIR`**: the base directory under `os.tmpdir()` cannot be
   created, or it exists but is not an own directory with mode 0700; pnpm has not started. Set `TMPDIR` to a writable directory.
 - **Proxy in the Bash tool**: the setup script runs in a different process than the sandboxed Bash tool of the session. That the
