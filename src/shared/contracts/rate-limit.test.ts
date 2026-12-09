@@ -6,7 +6,7 @@ import { contracts } from './index.ts';
 // pnpm new:resource) adds routes; those fall under the default and do not break this test.
 const categories = Object.fromEntries(contracts.map((c) => [`${c.method} ${c.path}`, rateLimitCategory(c)]));
 
-test('rate limit per contract: uitnodigen en opnieuw uitnodigen zijn duur, lezen is lezen', () => {
+test('rate limit per contract: invite and reinvite are duur, reads are lezen', () => {
   expect(categories).toMatchObject({
     'GET /me': 'lezen',
     'GET /accounts': 'lezen',
@@ -15,7 +15,7 @@ test('rate limit per contract: uitnodigen en opnieuw uitnodigen zijn duur, lezen
   });
 });
 
-test('elke route heeft een geldige categorie', () => {
+test('every route has a valid category', () => {
   for (const [route, category] of Object.entries(categories)) {
     expect(['lezen', 'schrijven', 'duur'], route).toContain(category);
   }

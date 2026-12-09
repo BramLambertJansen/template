@@ -8,8 +8,8 @@
 // never changes the exit code (AC-33, AC-34). A file type without a check under a kind with
 // a content check is red (fail closed). Consecutive first-parent commits of one kind are judged as one change, a run,
 // from the parent of the first to the last; a merge commit or a commit of another kind ends a run, and the trailer check
-// stays per commit (spec english-conversion-strings, Check rule 4). A merge commit is clean when its tree is the tree
-// `git merge-tree --write-tree` computes for its two parents (Check rule 5). Exit 0 green, 1 differences, 2 usage error.
+// stays per commit (spec english-conversion-strings, Check rule 4). A merge commit is green only when it equals the
+// clean merge of its two parents (AC-31, Check rule 5). Exit 0 green, 1 differences, 2 usage error.
 // A range CLI, not a ratchet module.
 import { spawnSync } from 'node:child_process';
 import {
@@ -37,7 +37,7 @@ const TEST = /\.(?:test|spec)\.(?:ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
 /** @param {readonly string[]} args */
 function git(args) {
   const r = spawnSync('git', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-  return { ok: r.status === 0, out: r.stdout ?? '' };
+  return { ok: r.status === 0, status: r.status, out: r.stdout ?? '' };
 }
 
 /** The file at a commit, or '' when it does not exist there. @param {string} sha @param {string} file */
@@ -84,25 +84,23 @@ function changes(from, to) {
 }
 
 /**
- * A merge commit is checked only for what it adds itself, a conflict resolution or any other change that belongs in its
- * own commit with a trailer (AC-31). A merge of two parents is clean when its tree is the tree of
- * `git merge-tree --write-tree` of its parents, also when `git diff-tree --cc` prints a combined hunk for adjacent lines
- * (spec english-conversion-strings, Check rule 5, lesson #1183); a conflicting or different tree changes files. Without
- * `merge-tree --write-tree` (git before 2.38) and for an octopus merge the `--cc` patch decides: it drops every hunk
- * taken from one parent.
+ * A merge commit may only combine its parents (AC-31; spec english-conversion-strings, Check rule 5): it is green
+ * exactly when git merges its two parents without a conflict and its tree equals that clean merge, also when
+ * `git diff-tree --cc` prints a combined hunk for adjacent lines (lesson #1183). A conflict resolution, also one that
+ * takes one side of a file whole (its `--cc` patch is empty), belongs in its own commit with a trailer. Fail closed: an
+ * octopus merge or a git without `merge-tree --write-tree` (before 2.38) cannot be read.
  * @param {string} sha
- * @returns {boolean | null} null when git cannot read the merge
+ * @returns {boolean | null} whether the merge changes files beyond its parents; null when git cannot read the merge
  */
 function mergeChangesFiles(sha) {
   const parents = git(['rev-list', '--parents', '-n', '1', sha]).out.trim().split(/\s+/).slice(1);
-  if (parents.length === 2) {
-    const computed = spawnSync('git', ['merge-tree', '--write-tree', ...parents], { encoding: 'utf8' });
-    const tree = git(['rev-parse', `${sha}^{tree}`]).out.trim();
-    if (computed.status === 0) return (computed.stdout.split('\n')[0] ?? '') !== tree;
-    if (computed.status === 1) return true;
-  }
-  const diff = git(['diff-tree', '--cc', '-r', '--no-commit-id', '-p', sha]);
-  return diff.ok ? diff.out.trim() !== '' : null;
+  if (parents.length !== 2) return null;
+  const merged = git(['merge-tree', '--write-tree', ...parents]);
+  // merge-tree exits 1 on a conflict and with another status (an old git, an unreadable parent) on failure.
+  if (merged.status === 1) return true;
+  if (!merged.ok) return null;
+  const tree = git(['rev-parse', `${sha}^{tree}`]);
+  return tree.ok ? merged.out.split('\n')[0]?.trim() !== tree.out.trim() : null;
 }
 
 /**

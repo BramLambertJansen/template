@@ -185,7 +185,7 @@ sample line), on a reason exit 1 with `Geen merge (ADR 0069):` and one line per 
   about who merges); `.claude/skills/opleveren/SKILL.md` (main session with Edit, owner approval);
   `docs/operations/agent-doorloop.md`. R-WORK-12 does not change.
 - `docs/nieuwe-app.md`: 4.1 (the caution about the App), 6.2 (ruleset without review by a code owner, no App, no token),
-  phase 10 (what does not exist yet, and the line "Turn on later" about `--bypass-beheerder`), "A protected path of your own" (in an app
+  phase 10 (what does not exist yet, and the line "Later aanzetten" about `--bypass-beheerder`), "A protected path of your own" (in an app
   `besluit-pr` or `voorReview` protects).
 - `docs/template/specs/templateregime.md` (templateregime/AC-1, -2, -6, -7, -14 and the edge cases with them),
   `docs/template/specs/app-padtabel.md` and `docs/template/specs/leerlus-bewijs.md` (each one sentence about the code owner or the App),
