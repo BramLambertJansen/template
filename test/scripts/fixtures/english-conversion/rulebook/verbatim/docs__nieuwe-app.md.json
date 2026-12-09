@@ -8,7 +8,6 @@
     "## Fase 8 — Migraties en databasebewijs",
     "## Een template-update binnenhalen",
     "## Fout → oorzaak",
-    "nieuwe app",
     "> Hoe moet de app heten? Geef ook een korte beschrijving: wat doet de app en voor wie? > Ik leid de repo-naam af van de appnaam. Standaard wordt de repo openbaar (public); de overige instellingen volgen het setup-bestand. > Wil je een andere repo-naam, eigenaar of zichtbaarheid, zeg het erbij.",
     "> 1. Voer in je Ubuntu-terminal uit (werkmap maakt niet uit): > >    ```bash >    gh auth login --hostname github.com --git-protocol https --web --scopes workflow >    ``` > > 2. Kopieer de code, druk Enter, plak de code in de browser, klik **Authorize**. > 3. Typ *klaar*.",
     "> Ik heb twee wijzigingen lokaal klaargezet en gecontroleerd: de koppeling met de template (merge-commit) en de hernoeming. > Agents pushen nooit naar `main`, dus dit doe jij, één keer: > > 1. Voer in je Ubuntu-terminal dit blok uit. Verwacht: een paar regels die eindigen op `main -> main`, zonder foutmelding. > >    ```bash >    cd ~/code/<slug> && git push origin main >    ``` > > 2. Typ *klaar*, of plak de melding als er een fout staat.",

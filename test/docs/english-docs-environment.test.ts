@@ -45,7 +45,7 @@ const EXPECTED_HEADINGS = [
 /** Script messages and refusal quotes that stay byte-equal (D13). Code spans keep their backticks. */
 const QUOTES = [
   '`✗ scripts/cloud-setup.sh niet gevonden onder <map>`',
-  '`⚠ bewaking niet actief in deze sessie:`',
+  '`⚠ safeguards inactive in this session:`',
   '`✗ toolchain ontbreekt`',
   '`! mise install onvolledig`',
   '`✓ <tool> <versie> via terugval`',

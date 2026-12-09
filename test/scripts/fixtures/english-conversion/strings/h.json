@@ -221,9 +221,8 @@
     },
     {
       "file": "scripts/kit/ac-toets.mjs",
-      "text": " is new or changed and names no test file; end the item with Test: \\`<test file>\\` (spec ac-toets)",
-      "class": "other-track",
-      "owner": "phase-8"
+      "text": " is new or changed and names no test file; end the item with Test: \\`<testbestand>\\` (spec ac-toets)",
+      "class": "quote"
     },
     {
       "file": "scripts/kit/ac-toets.mjs",
@@ -726,7 +725,7 @@
     },
     {
       "file": "scripts/kit/check-docs.mjs",
-      "text": "floor: expected altijdVragen and besluit-pr",
+      "text": "floor: needs altijdVragen and besluit-pr",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -1024,9 +1023,19 @@
     },
     {
       "file": "scripts/kit/check-roadmap.mjs",
+      "text": "parked item without `terug als:` with a condition",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-roadmap.mjs",
       "text": "aanleiding",
       "class": "other-track",
       "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-roadmap.mjs",
+      "text": "new open item without `aanleiding:` with a #number, an existing path or metrics",
+      "class": "parsed-dutch"
     },
     {
       "file": "scripts/kit/check-roadmap.mjs",

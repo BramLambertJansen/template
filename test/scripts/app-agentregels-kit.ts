@@ -31,7 +31,7 @@ export function skelet(naam: string): string {
     '',
     'None yet.',
     '',
-    "## Eigen commando's en valkuilen",
+    '## Own commands and pitfalls',
     '',
     'None yet.',
     '',

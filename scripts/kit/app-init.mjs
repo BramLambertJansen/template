@@ -164,7 +164,7 @@ export function appAgentregels(naam) {
     'Registry: `src/shared/roles.ts`; permissions per role: `src/shared/permissions.ts`.',
     '## Terms',
     'None yet.',
-    "## Eigen commando's en valkuilen",
+    '## Own commands and pitfalls',
     'None yet.\n',
   ].join('\n\n');
 }

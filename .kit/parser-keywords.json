@@ -157,11 +157,6 @@
       "class": "document"
     },
     {
-      "literal": "voorgesteld",
-      "file": "scripts/kit/check-docs.mjs",
-      "class": "document"
-    },
-    {
       "literal": "geaccepteerd",
       "file": "rails/hooks/lib/document-state.mjs",
       "class": "document"
@@ -184,11 +179,6 @@
     {
       "literal": "geaccepteerd",
       "file": "scripts/kit/zonder-prompt.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "geaccepteerd",
-      "file": "scripts/kit/check-docs.mjs",
       "class": "document"
     },
     {
@@ -218,7 +208,7 @@
     },
     {
       "literal": "Toets:",
-      "file": "scripts/kit/ac-toets.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
@@ -228,7 +218,7 @@
     },
     {
       "literal": "(nieuw)",
-      "file": "scripts/kit/ac-toets.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
@@ -244,11 +234,6 @@
     {
       "literal": "Vervallen door ADR",
       "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Vervallen door ADR",
-      "file": "scripts/kit/check-docs.mjs",
       "class": "document"
     },
     {
@@ -288,7 +273,37 @@
     },
     {
       "literal": "meting",
-      "file": "scripts/kit/check-roadmap.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "meting",
+      "file": "rails/hooks/lib/meting.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "meting",
+      "file": "rails/hooks/meting.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "meting",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "meting",
+      "file": "scripts/kit/meting.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "meting",
+      "file": ".claude/hooks/laden.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "meting",
+      "file": ".claude/hooks/meting.mjs",
       "class": "document"
     },
     {
@@ -952,72 +967,12 @@
       "class": "document"
     },
     {
-      "literal": "## Eigen commando's en valkuilen",
-      "file": "scripts/kit/app-init.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "## Provider en host",
-      "file": "scripts/kit/app-init.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "## Rollen",
-      "file": "scripts/kit/app-init.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "## Wat de app is",
-      "file": "scripts/kit/app-init.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Nog geen app-ADR.",
-      "file": "scripts/kit/app-init.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Nog geen.",
-      "file": "scripts/kit/app-init.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Nog geen.\n",
-      "file": "scripts/kit/app-init.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Register: `src/shared/roles.ts`; rechten per rol: `src/shared/permissions.ts`.",
-      "file": "scripts/kit/app-init.mjs",
-      "class": "document"
-    },
-    {
-      "literal": " staat op ",
-      "file": "scripts/kit/bijhalen.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "; alles is teruggezet",
-      "file": "scripts/kit/bijhalen.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "; niet teruggezet:",
-      "file": "scripts/kit/bijhalen.mjs",
-      "class": "document"
-    },
-    {
       "literal": "bijhalen",
       "file": "scripts/kit/bijhalen.mjs",
       "class": "document"
     },
     {
       "literal": "bijhalen: volg ",
-      "file": "scripts/kit/bijhalen.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "schrijven faalt (",
       "file": "scripts/kit/bijhalen.mjs",
       "class": "document"
     },
@@ -1032,33 +987,48 @@
       "class": "cli"
     },
     {
-      "literal": "✓ niets bij te halen",
-      "file": "scripts/kit/bijhalen.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "✗ bijhalen geweigerd: ",
-      "file": "scripts/kit/bijhalen.mjs",
-      "class": "document"
-    },
-    {
       "literal": "✗ bijhalen: ",
       "file": "scripts/kit/bijhalen.mjs",
       "class": "document"
     },
     {
       "literal": " en ",
-      "file": "scripts/kit/check-core.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " en ",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " en ",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " en ",
+      "file": "scripts/kit/gate-fast.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " en ",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " en ",
+      "file": "scripts/kit/snapshot-van-ci.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " en ",
+      "file": "scripts/kit/spec-koppen.mjs",
       "class": "document"
     },
     {
       "literal": "onderhoud",
       "file": "scripts/kit/check-core.mjs",
-      "class": "document"
-    },
-    {
-      "literal": " met besluit agent",
-      "file": "scripts/kit/check-docs.mjs",
       "class": "document"
     },
     {
@@ -1107,11 +1077,6 @@
       "class": "document"
     },
     {
-      "literal": "altijdVragen vraagt besluit besluit-pr",
-      "file": "scripts/kit/check-docs.mjs",
-      "class": "document"
-    },
-    {
       "literal": "besluit",
       "file": "scripts/kit/check-docs.mjs",
       "class": "document"
@@ -1142,11 +1107,6 @@
       "class": "document"
     },
     {
-      "literal": "een glob begint niet met !",
-      "file": "scripts/kit/check-docs.mjs",
-      "class": "document"
-    },
-    {
       "literal": "eigenaar",
       "file": "scripts/kit/check-docs.mjs",
       "class": "document"
@@ -1173,11 +1133,6 @@
     },
     {
       "literal": "onderhoud",
-      "file": "scripts/kit/check-docs.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "ontbreekt; CLAUDE.md importeert het",
       "file": "scripts/kit/check-docs.mjs",
       "class": "document"
     },
@@ -1282,18 +1237,8 @@
       "class": "document"
     },
     {
-      "literal": "zie docs/gouden-pad.md, sectie \"Een tweede schil\"",
-      "file": "scripts/kit/check-schillen.mjs",
-      "class": "document"
-    },
-    {
       "literal": "Toolchain: achterstand of volgende major",
       "file": "scripts/kit/check-toolchain.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "# bewerk dit bestand niet.",
-      "file": "scripts/kit/codeowners.mjs",
       "class": "document"
     },
     {
@@ -2357,11 +2302,6 @@
       "class": "document"
     },
     {
-      "literal": " en ",
-      "file": "scripts/kit/snapshot-van-ci.mjs",
-      "class": "document"
-    },
-    {
       "literal": "<<< snapshot-van-ci eind ",
       "file": "scripts/kit/snapshot-van-ci.mjs",
       "class": "document"
@@ -2703,7 +2643,7 @@
     },
     {
       "literal": " meer",
-      "file": "scripts/kit/ac-dekking.mjs",
+      "file": "rails/hooks/lib/rolhek.mjs",
       "class": "document"
     },
     {
@@ -2723,12 +2663,17 @@
     },
     {
       "literal": "gewijzigd",
-      "file": "scripts/kit/check-migrations.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "gewijzigd",
+      "file": "scripts/kit/new-resource.mjs",
       "class": "document"
     },
     {
       "literal": "verwijderd",
-      "file": "scripts/kit/check-migrations.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
@@ -2794,16 +2739,6 @@
     {
       "literal": "onbekend",
       "file": "scripts/kit/meting-trend.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "gewijzigd",
-      "file": "scripts/kit/new-resource.mjs",
-      "class": "document"
-    },
-    {
-      "literal": " en ",
-      "file": "scripts/kit/nieuwe-app.mjs",
       "class": "document"
     },
     {
@@ -2912,36 +2847,6 @@
       "class": "github"
     },
     {
-      "literal": " bestand(en); er is niets veranderd:",
-      "file": "scripts/kit/bijhalen.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "; er is niets veranderd",
-      "file": "scripts/kit/bijhalen.mjs",
-      "class": "document"
-    },
-    {
-      "literal": ": bereikbaar voorbeeld voor .",
-      "file": "scripts/kit/catalogus.mjs",
-      "class": "document"
-    },
-    {
-      "literal": " ongezien vervangen",
-      "file": "scripts/kit/check-core.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Bijgewerkt door de workflow toolchain op ",
-      "file": "scripts/kit/check-toolchain.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Toolchain bij, volgende major klaar: ",
-      "file": "scripts/kit/check-toolchain.mjs",
-      "class": "document"
-    },
-    {
       "literal": ", boven de streefwaarde gegroeid (was ",
       "file": "scripts/kit/leespad.mjs",
       "class": "document"
@@ -3013,11 +2918,6 @@
     },
     {
       "literal": "voorstel",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "(nieuw)",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
@@ -3122,11 +3022,6 @@
       "class": "document"
     },
     {
-      "literal": "Toets:",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
       "literal": "sjabloon",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
@@ -3218,11 +3113,6 @@
     },
     {
       "literal": "fase",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "meting",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
@@ -4207,11 +4097,6 @@
       "class": "document"
     },
     {
-      "literal": "verwijderd",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
       "literal": "weigeren",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
@@ -4259,11 +4144,6 @@
     {
       "literal": "of",
       "file": "scripts/kit/zonder-prompt.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "gewijzigd",
-      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
@@ -4339,11 +4219,6 @@
     {
       "literal": "Schaduw",
       "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": " en ",
-      "file": "scripts/kit/check-docs.mjs",
       "class": "document"
     },
     {
@@ -4424,6 +4299,11 @@
     {
       "literal": "rolhek:",
       "file": "scripts/kit/invariance-strings.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "nieuw",
+      "file": "scripts/kit/ac-toets.mjs",
       "class": "document"
     }
   ]
