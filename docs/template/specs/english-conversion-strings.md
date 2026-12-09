@@ -340,7 +340,8 @@ Check rules, part A:
    `both` or `new-only`, ADR numbers, paths, URLs, code spans, numbers with their unit), the placeholders are equal in
    order, the symbols `✓ ✗ → ⚠` are equal as a multiset, a leading tool prefix of D11 (`rolhek:` or a `package.json` script
    name with `:`) is byte-equal, and
-   `spec <namespace>` references are equal with `deel <x>` read as `part <x>`.
+   `spec <namespace>` references are equal with `deel <x>` read as `part <x>`; a one-word namespace counts when it is
+   the file name of a spec in `docs/template/specs` or `docs/specs` (`spec privacy`) or is followed by `deel`/`part <x>`.
 3. `test-names` stays as it is; a `strings` commit may change test names too, so a part needs one kind (`--one-kind`).
 4. Runs (lesson #1290): consecutive first-parent commits with the same trailer kind are judged as one change, from the
    parent of the first to the last; a commit of another kind or a merge commit ends the run. The trailer check per

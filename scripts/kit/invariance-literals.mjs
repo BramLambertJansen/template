@@ -174,8 +174,23 @@ function word(s, i) {
     else s.spans.push((s.run = { start: i, end, group: s.echo }));
     return end;
   }
-  if (s.command && ECHO.has(value)) Object.assign(s, { echo: s.groups++, leading: true, command: false });
-  else if (s.command) s.command = COMMAND_WORDS.has(value) || /^[A-Za-z_]\w*=/.test(value);
+  if (s.command) commandWord(s, value);
+  return end;
+}
+
+/** A word in command position: `echo` and `printf` open an echo, the others decide whether a command word follows. @param {ShellState} s @param {string} value */
+function commandWord(s, value) {
+  if (ECHO.has(value)) Object.assign(s, { echo: s.groups++, leading: true, command: false });
+  else s.command = COMMAND_WORDS.has(value) || /^[A-Za-z_]\w*=/.test(value);
+}
+
+/** A quoted plain word in command position (`"echo"`) is the command, not a literal; its end, or null. @param {ShellState} s @param {number} i */
+function quotedCommand(s, i) {
+  const c = s.text.charAt(i);
+  if (!s.command || (c !== "'" && c !== '"')) return null;
+  const end = closeQuote(s.text, i + 1, { close: c, escape: false, doubled: false });
+  if (end === -1 || !/^[A-Za-z_][\w.-]*$/.test(s.text.slice(i + 1, end - 1))) return null;
+  commandWord(s, s.text.slice(i + 1, end - 1));
   return end;
 }
 
@@ -223,6 +238,8 @@ function delimiterLine(text, at, { strip, delimiter }) {
  */
 function quotedStep(s, i) {
   const c = s.text.charAt(i);
+  const command = quotedCommand(s, i);
+  if (command !== null) return command;
   if (c === "'") return singleQuoted(s, i, false);
   if (c === '$' && s.text.charAt(i + 1) === "'") return singleQuoted(s, i + 1, true);
   if (c === '"') return doubleQuoted(s, i);
@@ -347,14 +364,15 @@ function trimmedEnd(text, start, end) {
  * A quoted YAML value at `at`: a span when `free` (in mode strings by the same path rule as a plain value, because a
  * quoted job name is a check name too); returns the end of the line it closes on, -1 when it does not close.
  * @param {string} text
- * @param {{ at: number, free: boolean }} value
+ * @param {{ at: number, free: boolean, run: boolean }} value
  * @param {Collect} out
  */
-function yamlQuoted(text, { at, free }, out) {
+function yamlQuoted(text, { at, free, run }, out) {
   const c = text.charAt(at);
   const close = closeQuote(text, at + 1, { close: c, escape: c === '"', doubled: c === "'" });
   if (close === -1) return -1;
-  if (free) out.spans.push({ start: at + 1, end: close - 1, group: out.groups++ });
+  if (run) shellInto(text, { start: at + 1, end: close - 1 }, out);
+  else if (free) out.spans.push({ start: at + 1, end: close - 1, group: out.groups++ });
   return lineEnd(text, close);
 }
 
@@ -372,7 +390,7 @@ function yamlValue(text, { at, end, key, line, textual }, out) {
   const free = out.mode === 'strings' ? textual : !CODE_KEYS.has(key);
   if (at >= end || c === '#') return end;
   if (c === '|' || c === '>') return { owner: ownerColumn(line), run: key === 'run', free };
-  if (c === '"' || c === "'") return yamlQuoted(text, { at, free: free && key !== 'run' }, out);
+  if (c === '"' || c === "'") return yamlQuoted(text, { at, free, run: key === 'run' }, out);
   if ('[{&*!%@`'.includes(c)) return end;
   const comment = /\s#/.exec(text.slice(at, end));
   const stop = trimmedEnd(text, at, comment === null ? end : at + comment.index);
@@ -446,6 +464,16 @@ function closeYamlBlock(text, { run, free, start, end }, out) {
 
 // --- TOML, SQL, JSON ----------------------------------------------------------------------------------------------------
 
+/** A TOML table header line holds keys only: `["a"."b"]`, `[[x]]`. @param {string} line */
+const TOML_HEADER = /^[ \t]*\[\[?[^=\n]*\]\]?[ \t]*(?:#.*)?$/;
+
+/** Whether the string at `[start, end)` is a TOML key: before `=` or `.`, or anywhere in a table header line. @param {string} text @param {number} start @param {number} end */
+function isTomlKey(text, start, end) {
+  if (/^[ \t]*[=.]/.test(text.slice(end))) return true;
+  const from = text.lastIndexOf('\n', start - 1) + 1;
+  return TOML_HEADER.test(text.slice(from, lineEnd(text, end)));
+}
+
 /**
  * The literal spans of a TOML text: string values, not quoted keys.
  * @param {string} text
@@ -467,7 +495,7 @@ export function tomlSpans(text) {
       continue;
     }
     const quote = /^(?:"""|''')/.test(text.slice(i)) ? 3 : 1;
-    if (!/^[ \t]*[=.\]]/.test(text.slice(end))) spans.push({ start: i + quote, end: end - quote, group: spans.length });
+    if (!isTomlKey(text, i, end)) spans.push({ start: i + quote, end: end - quote, group: spans.length });
     i = end;
   }
   return spans;
@@ -507,7 +535,8 @@ export function sqlWithoutBodyComments(text) {
     let code = '';
     let at = 0;
     for (const range of commentRanges('sql', String(body), 'body.sql')) {
-      code += String(body).slice(at, range.start);
+      // A space keeps the tokens on both sides of the comment apart (`foo/* x */bar` is two tokens).
+      code += `${String(body).slice(at, range.start)} `;
       at = range.end;
     }
     code += String(body).slice(at);

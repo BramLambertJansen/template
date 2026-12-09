@@ -230,14 +230,15 @@ function coverageFindings(root: string, judge: Judge, fixture: Fixture): string[
   ];
 }
 
-/** Check f: each deferred entry has a reason and an unticked plan line naming its AC id. */
+/** Check f: each deferred entry has a reason and an unticked checkbox plan line naming its AC id. */
 function deferredFindings(root: string, deferred: readonly Deferred[]): string[] {
   const plan = existsSync(path.join(root, PLAN)) ? readFileSync(path.join(root, PLAN), 'utf8').split('\n') : [];
   return deferred.flatMap((entry) => {
     if (entry.reason.trim() === '') return [`${entry.file}: deferred without a reason`];
     if (entry.ac === null) return [`${entry.file}: deferred without an AC id`];
     const id = joinAc(entry.ac);
-    const line = plan.find((candidate) => wholeWord(id).test(candidate));
+    // Only a checkbox line schedules work: a mention of the id in prose or a heading is no plan line.
+    const line = plan.find((candidate) => /^\s*[-*]\s+\[[ xX]\]/.test(candidate) && wholeWord(id).test(candidate));
     if (line === undefined) return [`${entry.file}: deferred, but ${PLAN} has no plan line for ${id}`];
     return /^\s*[-*]\s+\[[xX]\]/.test(line) ? [`${entry.file}: deferred, but the plan line of ${id} is ticked`] : [];
   });

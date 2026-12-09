@@ -334,6 +334,24 @@ describe('english-conversion-strings/AC-7: (f) deferred entries', () => {
     expect(names(findings.deferred, 'src/c.ts'), JSON.stringify(findings)).toBe(true);
   });
 
+  const withPlan = (plan: string): Repo => {
+    const made = repo();
+    put(made.root, { 'docs/english-conversion.md': plan });
+    return made;
+  };
+
+  test('english-conversion-strings/AC-7: a deferred entry whose AC id is only mentioned in prose is red', async () => {
+    const plan = `# Plan\n\nA reference to ${joinId(NS, 9)}, with no scheduled checkbox.\n`;
+    const findings = await judge({ repo: withPlan(plan), fixture: { deferred: entry('cannot be read here', 9) } });
+    expect(names(findings.deferred, 'src/c.ts'), JSON.stringify(findings)).toBe(true);
+  });
+
+  test('english-conversion-strings/AC-7: a prose mention before an unticked plan line does not hide that line', async () => {
+    const plan = `# Plan\n\nSee ${joinId(NS, 9)} below.\n\n- [ ] Part B: strings of src (${joinId(NS, 9)})\n`;
+    const findings = await judge({ repo: withPlan(plan), fixture: { deferred: entry('cannot be read here', 9) } });
+    expect(findings.deferred, JSON.stringify(findings)).toEqual([]);
+  });
+
   test('english-conversion-strings/AC-7: a deferred entry whose AC id has no plan line is red', async () => {
     const findings = await judge({ repo: repo(), fixture: { deferred: entry('cannot be read here', 7) } });
     expect(names(findings.deferred, 'src/c.ts'), JSON.stringify(findings)).toBe(true);
