@@ -43,7 +43,7 @@ const DOWN =
 const UIT =
   'disable row level security is niet toegestaan; toegestaan: RLS blijft aan en geforceerd, zet het niet uit (R-DB-05)';
 const NOFORCE =
-  'no force row level security is niet toegestaan; toegestaan: alleen op app.retention als `alter table app.retention no force row level security;`, daarna alleen `insert into app.retention [(…)] values (…);` zonder `on conflict` en zonder `select`, daarna `alter table app.retention force row level security;`, in dezelfde migratie en in die volgorde (R-DB-17)';
+  "no force row level security is niet toegestaan; toegestaan: alleen op app.retention als `alter table app.retention no force row level security;`, daarna alleen `insert into app.retention [(…)] values (…);` met alleen letterlijke waarden (`'…'`, `null`, `interval '…'`), daarna `alter table app.retention force row level security;`, in dezelfde migratie, in die volgorde en zonder commentaar ertussen (R-DB-17)";
 const TRANSACTIE =
   'no force row level security in een migratie met `transaction:false`; toegestaan: de uitzondering van R-DB-17 alleen binnen de migratietransactie, laat `transaction:false` weg (R-DB-17)';
 
@@ -101,9 +101,13 @@ describe('migratiepoorten/AC-5: geen RLS uit', () => {
     expect(fixture('retention-zonder-force.sql')).toStrictEqual([regel('retention-zonder-force.sql', 2, NOFORCE)]);
   });
 
-  test('migratiepoorten/AC-5: de exacte R-DB-17-vorm is groen, ook in hoofdletters en met commentaar en aanhalingstekens', () => {
+  test('migratiepoorten/AC-5: de exacte R-DB-17-vorm is groen; commentaar binnen het venster faalt (issue #1304, optie 2)', () => {
     expect(fixture('retention-exact.sql')).toStrictEqual([]);
-    expect(fixture('retention-exact-hoofdletters.sql')).toStrictEqual([]);
+    // Upper case and quotes stay green (test/rails/check-migrations-venster.test.ts); this fixture has comments inside
+    // the window, which the strict window of issue #1304 (option 2) refuses.
+    expect(fixture('retention-exact-hoofdletters.sql')).toStrictEqual([
+      regel('retention-exact-hoofdletters.sql', 3, NOFORCE),
+    ]);
     // The same shape on another table is no exception.
     expect(fixture('no-force-public.sql')).toHaveLength(1);
   });
