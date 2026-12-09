@@ -1,13 +1,16 @@
 // `pnpm check:invariance <base>..<head> [--require-trailer] [--one-kind]` (spec english-conversion-tools, deel C;
 // ADR 0116, criteria A2, A4, A5, B1, B2, P2). Checks every commit of a range against its `Invariance:` trailer, so a
 // mechanical conversion commit is proven to change nothing but what its kind allows:
+//   strings → A4 with the text of literals free and their references kept (spec english-conversion-strings, part A);
 //   comments → A4 (code, and `.sql`, `#`, `.css` and `.html` files: spec english-conversion-comments, part A); test-names → A4 with test names as comments; rename → A5; docs → B1 and B2; paths → only pure
 //   renames (100 % similarity) of a `file` entry of .kit/rename-map.json; none → no content check.
-// A2 runs on every commit that touches a test file, whatever the trailer; only a loss is red, growth is a note that
+// A2 runs on every run (below) that touches a test file, whatever the trailer; only a loss is red, growth is a note that
 // never changes the exit code (AC-33, AC-34). A file type without a check under a kind with
-// a content check is red (fail closed). A merge is green only when it equals the clean merge of its parents (AC-31); a
-// later commit of the same kind that exactly undoes a multiset slip is a fix forward, a note (AC-35,
-// invariance-forward.mjs). Exit 0 green, 1 differences, 2 usage error. A range CLI, not a ratchet module.
+// a content check is red (fail closed). Consecutive first-parent commits of one kind are judged as one change, a run,
+// from the parent of the first to the last; a merge commit or a commit of another kind ends a run, and the trailer check
+// stays per commit (spec english-conversion-strings, Check rule 4). A merge commit is green only when it equals the
+// clean merge of its two parents (AC-31, Check rule 5). Exit 0 green, 1 differences, 2 usage error.
+// A range CLI, not a ratchet module.
 import { spawnSync } from 'node:child_process';
 import {
   bucketCompare,
@@ -18,18 +21,18 @@ import {
   testInventoryGrowth,
   tokenCompare,
 } from './invariance-checks.mjs';
-import { forwardPairs } from './invariance-forward.mjs';
+import { scriptNames, stringsCompare } from './invariance-strings.mjs';
 import { readRenameMap } from './rename-map.mjs';
 
-export const KINDS = Object.freeze(['comments', 'rename', 'docs', 'test-names', 'paths', 'none']);
+export const KINDS = Object.freeze(['comments', 'rename', 'docs', 'test-names', 'strings', 'paths', 'none']);
 const CODE = /\.(?:ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
 const TEST = /\.(?:test|spec)\.(?:ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
 
 /** @typedef {import('./rename-map.mjs').Entry} Entry */
 /** @typedef {{ status: string, from: string, to: string }} Change */
 /** @typedef {{ lines: string[], notes: string[], usage: boolean }} Report */
-/** @typedef {import('./invariance-forward.mjs').Hit} Hit */
-/** @typedef {import('./invariance-forward.mjs').CommitHits} CommitHits */
+/** @typedef {{ sha: string, kind: string | null, merge: boolean }} Commit */
+/** @typedef {{ from: string, to: string, short: string, kind: string | null, entries: readonly Entry[], scripts: readonly string[] }} Run */
 
 /** @param {readonly string[]} args */
 function git(args) {
@@ -58,13 +61,14 @@ export function trailerKind(message) {
 }
 
 /**
- * The changed files of a commit against its parent, read with `-z` so a non-ASCII path stays unquoted; null when the
- * parent cannot be read (a root commit or a shallow boundary).
- * @param {string} sha
+ * The changed files between two commits, read with `-z` so a non-ASCII path stays unquoted; null when `from` cannot be
+ * read (the parent of a root commit or a shallow boundary).
+ * @param {string} from
+ * @param {string} to
  * @returns {Change[] | null}
  */
-function changes(sha) {
-  const diff = git(['diff', '-M', '-z', '--name-status', `${sha}^`, sha]);
+function changes(from, to) {
+  const diff = git(['diff', '-M', '-z', '--name-status', from, to]);
   if (!diff.ok) return null;
   const fields = diff.out.split('\u0000');
   /** @type {Change[]} */
@@ -80,39 +84,33 @@ function changes(sha) {
 }
 
 /**
- * A merge commit may only combine its parents (AC-31): it is green exactly when git merges its two parents without a
- * conflict and its tree equals that clean merge. A conflict resolution, also one that takes one side of a file whole
- * (its `--cc` patch is empty), belongs in its own commit with a trailer. Adjacent changes that git merges cleanly are
- * green, although `--cc` prints a combined hunk for them (lesson #1183).
+ * A merge commit may only combine its parents (AC-31; spec english-conversion-strings, Check rule 5): it is green
+ * exactly when git merges its two parents without a conflict and its tree equals that clean merge, also when
+ * `git diff-tree --cc` prints a combined hunk for adjacent lines (lesson #1183). A conflict resolution, also one that
+ * takes one side of a file whole (its `--cc` patch is empty), belongs in its own commit with a trailer. Fail closed: an
+ * octopus merge or a git without `merge-tree --write-tree` (before 2.38) cannot be read.
  * @param {string} sha
- * @param {readonly string[]} parents
  * @returns {boolean | null} whether the merge changes files beyond its parents; null when git cannot read the merge
  */
-function mergeChangesFiles(sha, parents) {
+function mergeChangesFiles(sha) {
+  const parents = git(['rev-list', '--parents', '-n', '1', sha]).out.trim().split(/\s+/).slice(1);
   if (parents.length !== 2) return null;
   const merged = git(['merge-tree', '--write-tree', ...parents]);
-  // merge-tree exits 1 on a conflict and with another status (a git before 2.38, an unreadable parent) on failure.
+  // merge-tree exits 1 on a conflict and with another status (an old git, an unreadable parent) on failure.
   if (merged.status === 1) return true;
   if (!merged.ok) return null;
   const tree = git(['rev-parse', `${sha}^{tree}`]);
   return tree.ok ? merged.out.split('\n')[0]?.trim() !== tree.out.trim() : null;
 }
 
-/** The files a commit changes against its first parent, merges included. @param {string} sha */
-function touchedFiles(sha) {
-  return git(['diff', '--name-only', '-z', `${sha}^1`, sha])
-    .out.split('\u0000')
-    .filter(Boolean);
-}
-
 /**
  * The content check of one file under one kind: `[check, differences]` pairs, or null for a file type without a check.
  * @param {string} kind
  * @param {Change} change
- * @param {{ before: string, after: string, entries: readonly Entry[] }} texts
+ * @param {{ before: string, after: string, entries: readonly Entry[], scripts: readonly string[] }} texts
  * @returns {[string, string[]][] | null}
  */
-function contentCheck(kind, change, { before, after, entries }) {
+function contentCheck(kind, change, { before, after, entries, scripts }) {
   const file = change.to;
   // R-id prefixes in state both or new-only: an id under either name is the same id (english-conversion-expand/AC-30).
   const prefixes = entries.filter((entry) => entry.kind === 'rid-prefix' && entry.state !== 'planned');
@@ -125,6 +123,10 @@ function contentCheck(kind, change, { before, after, entries }) {
       : null;
   if (kind === 'comments' && !CODE.test(file)) {
     const differences = fileCommentCompare(before, after, { file, prefixes });
+    return differences === null ? null : [['A4', differences]];
+  }
+  if (kind === 'strings') {
+    const differences = stringsCompare(before, after, { file, prefixes, scripts });
     return differences === null ? null : [['A4', differences]];
   }
   if (!CODE.test(file)) return null;
@@ -142,130 +144,128 @@ function pureMappedRename(change, entries) {
 }
 
 /**
- * The hits of one file of one commit, each `{ check, text }` printed as `<sha> <file> <check>: <text>`; A2 growth goes
- * to `notes`, never to the hits.
- * @param {{ sha: string, short: string, kind: string | null, entries: readonly Entry[] }} commit
+ * The output lines of one file of one run; A2 growth goes to `notes`, never to the lines.
+ * @param {Run} run
  * @param {Change} change
  * @param {string[]} notes
- * @returns {Hit[]}
+ * @returns {string[]}
  */
-function fileHits({ sha, short, kind, entries }, change, notes) {
-  const before = change.status.startsWith('A') ? '' : blob(`${sha}^`, change.from);
-  const after = change.status.startsWith('D') ? '' : blob(sha, change.to);
-  /** @type {Hit[]} */
-  const hits = [];
+function fileLines({ from, to, short, kind, entries, scripts }, change, notes) {
+  const before = change.status.startsWith('A') ? '' : blob(from, change.from);
+  const after = change.status.startsWith('D') ? '' : blob(to, change.to);
+  /** @type {string[]} */
+  const lines = [];
   if (TEST.test(change.to) && !change.status.startsWith('A')) {
-    hits.push(...testInventory(before, after, { file: change.to }).map((text) => ({ check: 'A2', text })));
+    lines.push(...testInventory(before, after, { file: change.to }).map((d) => `${short} ${change.to} A2: ${d}`));
     notes.push(
       ...testInventoryGrowth(before, after, { file: change.to }).map((d) => `${short} ${change.to} A2 note: ${d}`),
     );
   }
   // A test file renamed to a name the test runner no longer finds loses all its tests, whatever its content.
   else if (change.status.startsWith('R') && TEST.test(change.from))
-    hits.push({ check: 'A2', text: `renamed out of test discovery (${change.from})` });
-  if (kind === null || kind === 'none') return hits;
+    lines.push(`${short} ${change.to} A2: renamed out of test discovery (${change.from})`);
+  if (kind === null || kind === 'none') return lines;
   if (kind === 'paths') {
-    if (!pureMappedRename(change, entries)) hits.push({ check: 'paths', text: 'not a pure mapped rename' });
-    return hits;
+    if (!pureMappedRename(change, entries)) lines.push(`${short} ${change.to} paths: not a pure mapped rename`);
+    return lines;
   }
-  const checks = contentCheck(kind, change, { before, after, entries });
-  if (checks === null) return [...hits, { check: kind, text: 'no check for this file type' }];
-  for (const [check, differences] of checks) hits.push(...differences.map((text) => ({ check, text })));
-  return hits;
+  const checks = contentCheck(kind, change, { before, after, entries, scripts });
+  if (checks === null) return [...lines, `${short} ${change.to} ${kind}: no check for this file type`];
+  for (const [check, differences] of checks)
+    lines.push(...differences.map((d) => `${short} ${change.to} ${check}: ${d}`));
+  return lines;
 }
 
-/** The parents of a commit. @param {string} sha */
-function parentsOf(sha) {
-  return git(['rev-list', '--parents', '-n', '1', sha]).out.trim().split(/\s+/).slice(1);
-}
-
-/**
- * Whether the check of `kind` on `file` before X against the file after Y is green (AC-35).
- * @param {readonly Entry[]} entries
- */
-function combinedGreen(entries) {
-  return (/** @type {string} */ kind, /** @type {string} */ file, /** @type {[string, string]} */ [x, y]) => {
-    const change = { status: 'M', from: file, to: file };
-    const checks = contentCheck(kind, change, { before: blob(`${x}^`, file), after: blob(y, file), entries });
-    return checks !== null && checks.every(([, differences]) => differences.length === 0);
-  };
+/** The number of parents of a commit. @param {string} sha */
+function parentCount(sha) {
+  return git(['rev-list', '--parents', '-n', '1', sha]).out.trim().split(/\s+/).length - 1;
 }
 
 /**
- * The report of one commit: its commit-level lines, its hits per file, the files it touches against its first parent,
- * whether it is a usage error, and its kind (null without a trailer or for a merge). A2 notes go to `notes`.
- * @param {string} sha
- * @param {{ requireTrailer: boolean, entries: readonly Entry[] }} options
+ * The lines of one run of commits of one kind, judged as one change from the parent of its first commit to its last;
+ * the lines carry the short SHA of the last commit.
+ * @param {readonly string[]} shas
+ * @param {{ kind: string | null, entries: readonly Entry[], scripts: readonly string[] }} context
  * @param {string[]} notes
- * @returns {CommitHits & { lines: string[], usage: boolean }}
+ * @returns {{ lines: string[], usage: boolean }}
  */
-function commitReport(sha, { requireTrailer, entries }, notes) {
-  const short = sha.slice(0, 7);
-  // A commit with a usage error still counts as touching its files, so no fix-forward pair is made across it.
-  const base = { sha, short, kind: null, files: [], touched: touchedFiles(sha) };
-  const parents = parentsOf(sha);
-  if (parents.length > 1) {
-    const evil = mergeChangesFiles(sha, parents);
-    if (evil === null) return { ...base, lines: [`check:invariance: cannot read the merge ${short}`], usage: true };
-    const lines = evil ? [`${short}: merge commit changes files beyond its parents`] : [];
-    return { ...base, lines, usage: false };
-  }
-  const kind = trailerKind(git(['log', '-1', '--format=%B', sha]).out);
-  if (kind !== null && typeof kind === 'object') return { ...base, lines: [`${short}: ${kind.error}`], usage: true };
-  const changed = changes(sha);
+function runReport(shas, { kind, entries, scripts }, notes) {
+  const first = shas[0] ?? '';
+  const to = shas.at(-1) ?? first;
+  const changed = changes(`${first}^`, to);
   if (changed === null)
-    return { ...base, kind, lines: [`check:invariance: cannot read the parent of ${short}`], usage: true };
-  const lines = kind === null && requireTrailer ? [`${short}: missing Invariance trailer`] : [];
-  const files = changed.map((change) => ({
-    file: change.to,
-    status: change.status,
-    from: change.from,
-    hits: fileHits({ sha, short, kind, entries }, change, notes),
-  }));
-  const touched = changed.flatMap((change) => (change.from === change.to ? [change.to] : [change.from, change.to]));
-  return { sha, short, kind, files, touched, lines, usage: false };
+    return { lines: [`check:invariance: cannot read the parent of ${first.slice(0, 7)}`], usage: true };
+  const run = { from: `${first}^`, to, short: to.slice(0, 7), kind, entries, scripts };
+  return { lines: changed.flatMap((change) => fileLines(run, change, notes)), usage: false };
 }
 
 /**
- * The output lines of the reports, without the hits of a fix-forward pair (AC-35).
- * @param {readonly (CommitHits & { lines: string[] })[]} reports
- * @param {Set<string>} cancelled `<sha> <file>` keys
+ * A merge commit, a commit with an invalid trailer, or a commit with its kind (null without a trailer).
+ * @param {string} sha
+ * @returns {{ merge: true } | { error: string } | { kind: string | null }}
  */
-function outputLines(reports, cancelled) {
-  return reports.flatMap((report) => [
-    ...report.lines,
-    ...report.files.flatMap(({ file, hits }) =>
-      cancelled.has(`${report.sha} ${file}`)
-        ? []
-        : hits.map(({ check, text }) => `${report.short} ${file} ${check}: ${text}`),
-    ),
-  ]);
+function classify(sha) {
+  if (parentCount(sha) > 1) return { merge: true };
+  const kind = trailerKind(git(['log', '-1', '--format=%B', sha]).out);
+  return kind !== null && typeof kind === 'object' ? kind : { kind };
+}
+
+/** The lines of a merge commit, and whether git could not read it. @param {string} sha */
+function mergeReport(sha) {
+  const short = sha.slice(0, 7);
+  const evil = mergeChangesFiles(sha);
+  if (evil === null) return { lines: [`check:invariance: cannot read the merge ${short}`], usage: true };
+  return { lines: evil ? [`${short}: merge commit changes files beyond its parents`] : [], usage: false };
+}
+
+/** Adds the lines and the usage flag of one part. @param {Report} report @param {{ lines: string[], usage: boolean }} part */
+function addTo(report, part) {
+  report.lines.push(...part.lines);
+  report.usage ||= part.usage;
 }
 
 /**
- * Checks a range; returns the output lines, the notes (A2 growth and fix forward, never red) and whether a usage error
- * occurred.
+ * Checks a range; returns the output lines, the A2 notes (never red) and whether a usage error occurred.
  * @param {string} range
- * @param {{ requireTrailer: boolean, oneKind: boolean, entries: readonly Entry[] }} options
+ * @param {{ requireTrailer: boolean, oneKind: boolean, entries: readonly Entry[], scripts?: readonly string[] }} options
  * @returns {Report}
  */
-export function checkRange(range, { requireTrailer, oneKind, entries }) {
+export function checkRange(range, { requireTrailer, oneKind, entries, scripts = [] }) {
   // First-parent only: the commits a merge brings in from the base are not this branch's work (AC-31).
   const list = git(['rev-list', '--first-parent', '--reverse', range]);
   if (!list.ok) return { lines: [`check:invariance: cannot read range ${range}`], notes: [], usage: true };
-  /** @type {string[]} */
-  const notes = [];
-  const reports = list.out
-    .split('\n')
-    .filter(Boolean)
-    .map((sha) => commitReport(sha, { requireTrailer, entries }, notes));
-  const forward = forwardPairs(reports, combinedGreen(entries));
-  const lines = outputLines(reports, forward.cancelled);
+  /** @type {Report} */
+  const report = { lines: [], notes: [], usage: false };
   /** @type {string[]} */
   const kinds = [];
-  for (const { kind } of reports) if (kind !== null && kind !== 'none' && !kinds.includes(kind)) kinds.push(kind);
-  if (oneKind && kinds.length > 1) lines.push(`one invariance kind per PR: ${kinds.join(', ')}`);
-  return { lines, notes: [...notes, ...forward.notes], usage: reports.some((report) => report.usage) };
+  /** @type {{ kind: string | null, shas: string[] } | null} */
+  let run = null;
+  const flush = () => {
+    if (run === null) return;
+    addTo(report, runReport(run.shas, { kind: run.kind, entries, scripts }, report.notes));
+    run = null;
+  };
+  for (const sha of list.out.split('\n').filter(Boolean)) {
+    const commit = classify(sha);
+    if (!('kind' in commit)) {
+      flush();
+      addTo(
+        report,
+        'merge' in commit ? mergeReport(sha) : { lines: [`${sha.slice(0, 7)}: ${commit.error}`], usage: true },
+      );
+      continue;
+    }
+    if (commit.kind === null && requireTrailer) report.lines.push(`${sha.slice(0, 7)}: missing Invariance trailer`);
+    if (commit.kind !== null && commit.kind !== 'none' && !kinds.includes(commit.kind)) kinds.push(commit.kind);
+    if (run !== null && run.kind === commit.kind) run.shas.push(sha);
+    else {
+      flush();
+      run = { kind: commit.kind, shas: [sha] };
+    }
+  }
+  flush();
+  if (oneKind && kinds.length > 1) report.lines.push(`one invariance kind per PR: ${kinds.join(', ')}`);
+  return report;
 }
 
 const OPTIONS = Object.freeze(['--require-trailer', '--one-kind']);
@@ -288,6 +288,7 @@ if (import.meta.main) {
       requireTrailer: args.includes('--require-trailer'),
       oneKind: args.includes('--one-kind'),
       entries: 'error' in map ? [] : map.entries,
+      scripts: scriptNames(git(['rev-parse', '--show-toplevel']).out.trim() || process.cwd()),
     });
     for (const note of notes) console.info(note);
     for (const line of lines) console.error(line);

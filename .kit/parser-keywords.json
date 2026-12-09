@@ -4415,6 +4415,16 @@
       "literal": "docs/roadmap-archief.md",
       "file": "scripts/kit/doc-refs.mjs",
       "class": "document"
+    },
+    {
+      "literal": "\\bspec\\s+([a-z0-9]+(?:-[a-z0-9]+)*)(,?\\s+(?:deel|part)\\s+[A-Z]\\b)?",
+      "file": "scripts/kit/invariance-strings.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "rolhek:",
+      "file": "scripts/kit/invariance-strings.mjs",
+      "class": "document"
     }
   ]
 }

@@ -2,12 +2,16 @@
 // exception list, the per-directory count, the shadow runner `check-language` and its CLI (AC-6, AC-7, AC-8, AC-24,
 // AC-25). The API is pinned in the header of check-language-kit.ts. Dutch test data lives only in the fixtures under
 // test/scripts/fixtures/english-conversion/language/ (spec "Rules for every part").
+import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import {
+  FIXTURES,
   GATES_APP_MIN,
   cleanup,
+  corpusLines,
   gitOut,
+  readJson,
   languageJson,
   loadCheckLanguage,
   loadDetector,
@@ -577,5 +581,114 @@ describe('english-conversion-tools/AC-25: not the template', () => {
       head: { write: { 'src/web/note.ts': samples.ts } },
     });
     await expect(mod.checkLanguage(repo)).resolves.toEqual({ treffers: [] });
+  });
+});
+
+// Part A of docs/template/specs/english-conversion-strings.md, check rule 6 (AC-6): `string` units for the `#` files and
+// for `.tmpl` files by the type before `.tmpl`. Dutch samples: fixtures/english-conversion/language/dutch/strings.txt and
+// fixtures/english-conversion/strings-tools/samples.json (D14).
+const dutchStrings = corpusLines('dutch', 'strings.txt');
+const toolSamples = unsafeCast<{ heading: string }>(
+  readJson(path.join(FIXTURES, 'strings-tools/samples.json')),
+  'fixture shape',
+);
+const nlEcho = dutchStrings[1] ?? '';
+const nlValue = dutchStrings[4] ?? '';
+const nlRun = dutchStrings[9] ?? '';
+const nlBody = dutchStrings[12] ?? '';
+
+/** The units of a file (without its path unit) whose text holds `needle`. */
+async function unitsHolding(file: string, source: string, needle: string): Promise<Unit[]> {
+  const mod = await loadCheckLanguage();
+  const found = mod.extractUnits(file, source).filter((unit) => unit.kind !== 'path' && unit.text.includes(needle));
+  return found;
+}
+
+/** The one unit of a file that holds `needle`, with its kind and line. */
+async function oneUnit(file: string, source: string, needle: string): Promise<{ kind: string; line: number }[]> {
+  const found = await unitsHolding(file, source, needle);
+  return found.map((unit) => ({ kind: unit.kind, line: unit.line }));
+}
+
+const SHELL = lines(
+  '#!/usr/bin/env bash',
+  '# Builds the app.',
+  `echo "${nlEcho}"`,
+  `MESSAGE='${nlValue}'`,
+  'cat <<EOF',
+  nlRun,
+  'EOF',
+);
+const WORKFLOW = lines(
+  'name: ci',
+  'on: push',
+  'jobs:',
+  '  check:',
+  '    runs-on: ubuntu-latest',
+  '    steps:',
+  `      - name: ${nlValue}`,
+  '        run: |',
+  `          echo "${nlRun}"`,
+  '          pnpm test',
+);
+
+describe('english-conversion-strings/AC-6: string units for the `#` files and templates', () => {
+  test('english-conversion-strings/AC-6: the samples are Dutch (precondition)', async () => {
+    const { isDutch } = await loadDetector();
+    for (const sample of [nlEcho, nlValue, nlRun, nlBody, toolSamples.heading])
+      expect(isDutch(sample, []), sample).toBe(true);
+  });
+
+  test('english-conversion-strings/AC-6: a Dutch echo argument of a .sh file is a string unit on its line', async () => {
+    expect(await oneUnit('scripts/kit/build.sh', SHELL, nlEcho)).toEqual([{ kind: 'string', line: 3 }]);
+  });
+
+  test('english-conversion-strings/AC-6: a Dutch quoted value of a .sh file is a string unit on its line', async () => {
+    expect(await oneUnit('scripts/kit/build.sh', SHELL, nlValue)).toEqual([{ kind: 'string', line: 4 }]);
+  });
+
+  test('english-conversion-strings/AC-6: a Dutch here-document body of a .sh file is one string unit', async () => {
+    const found = await oneUnit('scripts/kit/build.sh', SHELL, nlRun);
+    expect(found.map((unit) => unit.kind)).toEqual(['string']);
+  });
+
+  test('english-conversion-strings/AC-6: a Dutch YAML value is a string unit on its line', async () => {
+    expect(await oneUnit('.github/workflows/ci.yml', WORKFLOW, nlValue)).toEqual([{ kind: 'string', line: 7 }]);
+  });
+
+  test('english-conversion-strings/AC-6: a Dutch string in a `run:` body is read as shell and is one string unit', async () => {
+    expect(await oneUnit('.github/workflows/ci.yml', WORKFLOW, nlRun)).toEqual([{ kind: 'string', line: 9 }]);
+  });
+
+  test('english-conversion-strings/AC-6: a Dutch heading of spec.md.tmpl is a Markdown unit', async () => {
+    const source = lines('# {{title}}', '', `## ${toolSamples.heading}`, '', 'Status: draft');
+    const found = await unitsHolding('scripts/kit/templates/spec.md.tmpl', source, toolSamples.heading);
+    expect(found.map((unit) => unit.line)).toEqual([3]);
+    expect(['prose', 'string']).toContain(found[0]?.kind);
+  });
+
+  test('english-conversion-strings/AC-6: a Dutch string of route.ts.tmpl is a code string unit', async () => {
+    const source = lines('// Route of the resource.', `export const message = '${nlBody}';`);
+    expect(await oneUnit('scripts/kit/templates/route.ts.tmpl', source, nlBody)).toEqual([{ kind: 'string', line: 2 }]);
+  });
+
+  test('english-conversion-strings/AC-6: a Dutch value added to a changed .sh file raises its directory in checkLanguage', async () => {
+    const mod = await loadCheckLanguage();
+    const base = lines('#!/usr/bin/env bash', 'echo "Building the app"');
+    const repo = makeRepo({
+      base: { 'scripts/kit/build.sh': base },
+      head: { write: { 'scripts/kit/build.sh': `${base}MESSAGE="${nlValue}"\n` } },
+    });
+    expect(await mod.checkLanguage(repo)).toEqual({ treffers: [hitOf('scripts/kit', 1)] });
+  });
+
+  test('english-conversion-strings/AC-6: a changed .sh file whose Dutch echo was already there raises nothing (both sides counted alike)', async () => {
+    const mod = await loadCheckLanguage();
+    const base = lines('#!/usr/bin/env bash', `echo "${nlEcho}"`, 'exit 0');
+    const repo = makeRepo({
+      base: { 'scripts/kit/build.sh': base },
+      head: { write: { 'scripts/kit/build.sh': base.replace('exit 0', 'exit 1') } },
+    });
+    expect(await mod.checkLanguage(repo)).toEqual({ treffers: [] });
   });
 });

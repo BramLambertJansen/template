@@ -1,0 +1,12 @@
+{
+  "$comment": "english-conversion-strings part A, review findings of PR #1342: Dutch samples for test/scripts/invariance-strings-review.test.ts (D14: Dutch test data lives in a fixture).",
+  "sqlComment": "uitleg",
+  "decimal": "wacht 1,5 seconden",
+  "thousands": "er zijn 1.000 regels",
+  "runEcho": "echo oud bericht",
+  "runFalse": "false oud bericht",
+  "tomlValue": "bericht",
+  "tomlKey": "sleutel",
+  "specRef": "Zie (spec privacy) voor details",
+  "specProse": "de spec zegt dat"
+}
