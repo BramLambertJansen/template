@@ -21,7 +21,7 @@ describe('files/AC-32: deletionMinAgeSeconds', () => {
   });
 
   test('files/AC-32: a sum one second above MAX_FILE_URL_TTL_SECONDS throws', () => {
-    // First prove that the function exists and allows the limit itself, so that "gooit" cannot be a missing function.
+    // First prove that the function exists and allows the limit itself, so that "throws" cannot be a missing function.
     expect(deletionMinAgeSeconds(600, 300)).toBe(MAX_FILE_URL_TTL_SECONDS);
     expect(() => deletionMinAgeSeconds(601, 300)).toThrow(Error);
     expect(() => deletionMinAgeSeconds(600, 301)).toThrow(Error);
