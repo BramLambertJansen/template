@@ -5,7 +5,7 @@ import { request } from '../http/request.test-helper.ts';
 import { defineRoute, errors, fakeDeps, notesContract, type FakeUser } from '../route/fixture.test-helper.ts';
 import type { RequestLogEntry } from './request-log.ts';
 
-// Eén regel per request (framework §6, roadmap stuk 7): requestId, gebruiker-ID, duur en databasetijd; geen body, query of PII.
+// One line per request (framework §6, roadmap part 7): requestId, user ID, duration, database time; no body/query/PII.
 const notes = defineRoute(notesContract, ({ input, actor }) => {
   if (input.id === 'kapot') throw new AppError('NOTE_LOCKED');
   if (input.id === 'bug') throw new Error('onverwacht');

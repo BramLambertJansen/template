@@ -3,7 +3,7 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { migratieVormRegels } from '../../scripts/kit/check-migrations.mjs';
 
-// Migratiepoorten (spec migratiepoorten, AC-5): dynamische SQL en tekst in een statement omzeilen de RLS-regel niet.
+// Migration gates (spec migratiepoorten, AC-5): dynamic SQL and text in a statement do not circumvent the RLS rule.
 const FIXTURES = 'test/rails/fixtures/migrations-vorm';
 
 function fixture(naam: string): unknown {
@@ -13,7 +13,7 @@ function fixture(naam: string): unknown {
 const UIT =
   'disable row level security is niet toegestaan; toegestaan: RLS blijft aan en geforceerd, zet het niet uit (R-DB-05)';
 const NOFORCE =
-  'no force row level security is niet toegestaan; toegestaan: alleen op app.retention als `alter table app.retention no force row level security;`, daarna alleen `insert into app.retention …;`, daarna `alter table app.retention force row level security;`, in dezelfde migratie en in die volgorde (R-DB-17)';
+  'no force row level security is niet toegestaan; toegestaan: alleen op app.retention als `alter table app.retention no force row level security;`, daarna alleen `insert into app.retention [(…)] values (…);` zonder `on conflict` en zonder `select`, daarna `alter table app.retention force row level security;`, in dezelfde migratie en in die volgorde (R-DB-17)';
 
 function regel(naam: string, nummer: number, melding: string): string {
   return `db/migrations/${naam}:${String(nummer)}: ${melding}`;
@@ -21,7 +21,7 @@ function regel(naam: string, nummer: number, melding: string): string {
 
 test('migratiepoorten/AC-5: disable row level security in een execute-string van een do-blok faalt', () => {
   expect(fixture('dynamisch-disable.sql')).toStrictEqual([regel('dynamisch-disable.sql', 3, UIT)]);
-  // Groene controle: commentaar en onschuldige dynamische SQL tellen niet.
+  // Green control: comments and harmless dynamic SQL do not count.
   expect(fixture('dynamisch-onschuldig.sql')).toStrictEqual([]);
 });
 

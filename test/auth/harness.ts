@@ -10,7 +10,7 @@ import { createPool, createWithUser } from '../../src/core/api/db/testing.ts';
 import type { FilesConfig } from '../../src/core/api/http/create-app.ts';
 import { createSmtpMailer } from '../../src/core/api/mail/smtp.ts';
 
-// Testopzet voor de auth-integratietests (runner, ADR 0044): echte database als auth_service, echte SMTP naar Mailpit.
+// Test setup for the auth integration tests (runner, ADR 0044): real database as auth_service, real SMTP to Mailpit.
 export function required(name: string): string {
   const value = process.env[name];
   if (value === undefined || value === '') throw new Error(`${name} ontbreekt: draai via pnpm test:db`);
@@ -20,16 +20,16 @@ export function required(name: string): string {
 export const APP_ORIGIN = required('APP_ORIGIN');
 
 export interface TestAppOptions {
-  // Opt-in voor tests die bewust een lock vasthouden: de app-verbindingen (api_user én auth_service) falen dan na zoveel
-  // ms met 55P03 (lock_timeout) in plaats van na de statement_timeout van 5 s uit db/init/01-roles.sql. Voor de route
-  // is dat dezelfde klasse fout: een niet-vertaalde pg-fout wordt INTERNAL_ERROR met rollback, net als 57014.
+  // Opt-in for tests that hold a lock on purpose: the app connections (api_user and auth_service) then fail after that many
+  // ms with 55P03 (lock_timeout) instead of after the statement_timeout of 5 s from db/init/01-roles.sql. For the route
+  // that is the same class of error: an untranslated pg error becomes INTERNAL_ERROR with rollback, just like 57014.
   readonly lockTimeoutMs?: number;
-  // Bestandsopslag (spec bestandsopslag, deel B): de service, de grenzen en de dev-route van een adapter (test/support/files.ts).
-  // Zonder waarde krijgt de app geen files-config: alle vijf de /api/files-routes geven dan STORAGE_UNAVAILABLE (files/AC-21).
+  // File storage (spec bestandsopslag, part B): the service, the limits and the dev route of an adapter (test/support/files.ts).
+  // Without a value the app gets no files config: all five /api/files routes then return STORAGE_UNAVAILABLE (files/AC-21).
   readonly files?: FilesConfig;
 }
 
-// Zet lock_timeout als sessieparameter in de verbindings-URL (pg geeft `options` door in het startpakket).
+// Sets lock_timeout as a session parameter in the connection URL (pg passes `options` on in the startup packet).
 export function connectionUrl(url: string, { lockTimeoutMs }: TestAppOptions = {}): string {
   if (lockTimeoutMs === undefined) return url;
   const parsed = new URL(url);
@@ -47,15 +47,15 @@ export function createTestApp(options: TestAppOptions = {}) {
     databaseUrl: connectionUrl(required('AUTH_DATABASE_URL'), options),
     clientIpHeader: required('CLIENT_IP_HEADER'),
     sendInvitation: (invitation) => sendMail(invitationMail(invitation)),
-    // Spec eigen-account: de algemene `sendMail` van AuthConfig (de vier mails van de e-mailwijziging). Als spread, zodat
-    // dit ook compileert voordat de developer de optie toevoegt; daarna is het gewoon de optie.
+    // Spec eigen-account: the general `sendMail` of AuthConfig (the four mails of the email change). As a spread, so that
+    // this also compiles before the developer adds the option; after that it is just the option.
     ...{ sendMail },
     loginRequiresMfa: createLoginPolicy(withUser),
     // Spec test-password-hashing: cheap scrypt in the int tests; the real cost is covered by test/auth/password-hashing.int.test.ts.
     passwordHashing: testPasswordHashing,
   });
-  // ctx.services.files is de FileService van de adapter (spec bestandsopslag), zoals runServer hem via createServices
-  // meegeeft (spec create-server, AC-13). Zonder adapter laat de app zelf een service zonder adapter zien.
+  // ctx.services.files is the FileService of the adapter (spec bestandsopslag), as runServer passes it via createServices
+  // (spec create-server, AC-13). Without an adapter the app itself shows a service without an adapter.
   const services = {
     ...createServices(auth),
     ...(options.files === undefined ? {} : { files: options.files.service }),
@@ -82,11 +82,11 @@ function nextIp(): string {
   return `10.${String(process.pid % 250)}.${String(Math.floor(ipCounter / 250))}.${String(ipCounter % 250)}`;
 }
 
-// Een browser met cookies, die de CSRF-headers stuurt zoals de SPA (ADR 0041).
+// A browser with cookies, which sends the CSRF headers like the SPA (ADR 0041).
 export class Browser {
   readonly cookies = new Map<string, string>();
   private readonly app: App;
-  // Elke browser een eigen IP, zodat de rate limit per test geldt (zoals bij echte clients).
+  // Each browser its own IP, so that the rate limit applies per test (as with real clients).
   readonly ip = nextIp();
 
   constructor(app: App) {
@@ -124,7 +124,7 @@ export class Browser {
   }
 }
 
-// RFC 6238 (SHA-1, 30 s, 6 cijfers); het geheim staat base32 in de otpauth-URI.
+// RFC 6238 (SHA-1, 30 s, 6 digits); the secret is in base32 in the otpauth URI.
 export function totp(otpauthUri: string, at = Date.now()): string {
   const secret = new URL(otpauthUri).searchParams.get('secret') ?? '';
   const key = base32Decode(secret);
@@ -182,7 +182,7 @@ function base32Decode(input: string): Buffer {
   return Buffer.from(bytes.map((byte) => Number.parseInt(byte, 2)));
 }
 
-// Haalt de laatste mail aan dit adres uit Mailpit en geeft de tekst terug.
+// Fetches the latest mail to this address from Mailpit and returns the text.
 export async function latestMailTo(email: string): Promise<{ subject: string; text: string }> {
   const base = required('MAILPIT_URL');
   for (let attempt = 0; attempt < 20; attempt += 1) {
@@ -214,13 +214,13 @@ export function uniqueEmail(prefix: string): string {
   return `${prefix}-${String(Date.now())}-${String(counter)}@template.test`;
 }
 
-// Sinds spec mail-outbox (deel B) maakt inviteUser/reinviteUser geen link en verstuurt geen mail meer: dat doet de worker met
-// sendCoreMail. Een test die rechtstreeks uitnodigt (geen route, geen app-transactie, dus geen outbox-rij) roept daarna dit aan.
+// Since spec mail-outbox (part B) inviteUser/reinviteUser no longer makes a link or sends a mail: the worker does that with
+// sendCoreMail. A test that invites directly (no route, no app transaction, so no outbox row) calls this afterwards.
 export async function deliverInvitation(auth: Auth, userId: string): Promise<void> {
   await sendCoreMail(auth, { kind: 'core.invitation', userId });
 }
 
-// inviteUser en daarna de mail zoals de worker hem verstuurt: de vervanger van de oude "uitnodigen verstuurt direct".
+// inviteUser and then the mail as the worker sends it: the replacement of the old "inviting sends immediately".
 export async function inviteAndSend(auth: Auth, input: { name: string; email: string }): Promise<{ userId: string }> {
   const invited = await inviteUser(auth, input);
   await deliverInvitation(auth, invited.userId);

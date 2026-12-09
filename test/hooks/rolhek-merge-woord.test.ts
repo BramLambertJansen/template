@@ -4,9 +4,9 @@ import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { ruleId } from '../support/rule-ids.ts';
 
-// Spec rolhek-leerpunten/AC-5 (leerpunt #736), bewijsbestand: `gh pr create --head <branch met merge>` blijft voor de
-// hoofdsessie geweigerd (WS-04, R-ROL-11), nu met een aanwijzing. Er komt geen verruiming (OV-3): de groene rijen zijn regressie.
-// Ctx: de vaste ctx uit de meettabel (die van rolhek-pr-merge.test.ts), plus `netwerkvormen`.
+// Spec rolhek-leerpunten/AC-5 (lesson #736), evidence file: `gh pr create --head <branch met merge>` stays refused for
+// the main session (WS-04, R-ROLE-11), now with a hint. No loosening follows (OV-3): the green rows are regression.
+// Ctx: the fixed ctx from the measurement table (the one of rolhek-pr-merge.test.ts), plus `netwerkvormen`.
 const config = loadConfig(readFileSync(path.resolve(import.meta.dirname, '../../.claude/gates.json'), 'utf8'));
 
 function verdict(command: string) {
@@ -30,9 +30,9 @@ function verdict(command: string) {
   return { uitslag: decision.allow === true ? 'allow' : 'context', reden: '' };
 }
 
-// De weigering van een `--head` met merge is het vangnet op de ruwe tekst (`rawForbidden`); de aanwijzing komt erachter.
+// The refusal of a `--head` with merge is the safety net on the raw text (`rawForbidden`); the hint comes after it.
 const WS04 = 'mergen of goedkeuren via gh of …/pulls/ is voor elke rol verboden (vangnet op de ruwe tekst, WS-04)';
-// GEWIJZIGD (english-conversion-expand/AC-30): the id in the hook message is resolved through ruleId
+// CHANGED (english-conversion-expand/AC-30): the id in the hook message is resolved through ruleId
 const AANWIJZING = `het woord merge in een branchnaam telt hier mee (${ruleId('R-ROL-11')}): kies een branchnaam zonder dat woord (spec rolhek-leerpunten/AC-5)`;
 
 describe('rolhek-leerpunten/AC-5 nieuw gedrag: de weigering van --head met merge krijgt een aanwijzing', () => {
@@ -63,7 +63,7 @@ describe('rolhek-leerpunten/AC-5 regressie: wat nu groen is, blijft groen', () =
     expect(uitslag.reden).not.toContain(AANWIJZING);
   });
 
-  // `git merge main` is voor de hoofdsessie een melding (`context`), geen weigering (spec): daarom geen rij hier.
+  // `git merge main` is a notice (`context`) for the main session, not a refusal (spec): hence no row here.
   test.each(['gh pr merge 1', 'gh api -X PUT repos/o/r/pulls/1/merge'])(
     'rolhek-leerpunten/AC-5: de hoofdsessie blijft geweigerd voor %s, zonder de #736-tekst',
     (command) => {
@@ -78,7 +78,7 @@ describe('rolhek-leerpunten/AC-5 regressie: wat nu groen is, blijft groen', () =
     expect(uitslag.reden).not.toContain(AANWIJZING);
   });
 
-  // Geweigerd om een andere reden dan het woord in de `--head`-waarde: de aanwijzing hoort er dan niet bij.
+  // Refused for another reason than the word in the `--head` value: then the hint does not belong with it.
   test.each([
     'gh pr create --head chore/x --title x --body "please merge"',
     'gh pr create --head merge-x && gh pr merge 1',

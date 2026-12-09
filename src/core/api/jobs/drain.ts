@@ -1,7 +1,7 @@
 import { MAX_PURGE_BATCH, MAX_PURGE_BATCHES_PER_ROUND } from '../../shared/limits.ts';
 
-// Hoe een reeks batches eindigde: leeg (laatste batch kleiner dan de batchgrootte), op de grens van één ronde, overgeslagen
-// (lock bezet bij een andere instantie) of gestopt (het proces stopt; geen nieuwe batch).
+// How a series of batches ended: drained (last batch smaller than the batch size), at the limit of one round, skipped
+// (lock held by another instance) or stopped (the process stops; no new batch).
 export interface DrainResult {
   readonly deleted: number;
   readonly batches: number;
@@ -14,8 +14,8 @@ export interface DrainOptions {
   readonly signal?: AbortSignal;
 }
 
-// Herhaalt één batch (een eigen transactie) tot er niets meer te doen is, begrensd per ronde (spec achtergrondtaken, deel D).
-// batch geeft het aantal verwijderde rijen, of null als de lock bezet was: dan wacht de rest op de volgende ronde.
+// Repeats one batch (its own transaction) until nothing is left, limited per round (spec achtergrondtaken, part D).
+// batch returns the number of deleted rows, or null if the lock was held: then the rest waits for the next round.
 export async function drainBatches(
   batch: () => Promise<number | null>,
   options: DrainOptions = {},

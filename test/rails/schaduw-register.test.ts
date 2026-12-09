@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { DREMPEL, controle, laad, maakRepo, ruimOp, tekst, zonder } from './schaduw-kit';
 
-// Spec schaduwmodus (docs/template/specs/schaduwmodus.md), AC-1 t/m AC-4 en AC-15: het kanaal `schaduw-register`. Tests vóór
-// de bouw; de API staat in schaduw-kit.ts. Tijdelijke git-repo's met een origin/main-ref als merge-base.
+// Spec schaduwmodus (docs/template/specs/schaduwmodus.md), AC-1 to AC-4 and AC-15: the channel `schaduw-register`.
+// Tests before the build; the API is in schaduw-kit.ts. Temporary git repos with an origin/main ref as merge base.
 afterEach(() => {
   vi.unstubAllEnvs();
   ruimOp();
@@ -151,8 +151,8 @@ describe('schaduw-register: aangepast en verlengen', { timeout: 60_000 }, () => 
     expect(korter).toEqual([]);
   });
 
-  // GEWIJZIGD (gate-basis/AC-5): `registerViolations` heeft geen `{ ci }` meer; zonder basis is de sleutel `geen-basis`
-  // (was `merge-base`) en de uitslag rood, lokaal en in CI, met `schaduw-register: geen basis: …`.
+  // CHANGED (gate-basis/AC-5): `registerViolations` no longer has `{ ci }`; without a base the key is `geen-basis`
+  // (was `merge-base`) and the result red, locally and in CI, with `schaduw-register: geen basis: …`.
   test.each(['', 'true'])(
     'schaduwmodus/AC-4: zonder basis is er één strikte overtreding geen-basis (GITHUB_ACTIONS=%s)',
     async (ci) => {

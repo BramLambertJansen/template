@@ -2,8 +2,8 @@ import pg from 'pg';
 import { afterAll, describe, expect, test } from 'vitest';
 import { createPing, type Ping } from '../../src/core/api/db/testing.ts';
 
-// Readiness (ADR 0049): de ping van GET /api/ready slaagt als api_user, direct én via PgBouncer (transaction mode), en
-// faalt bij een geweigerde login. Draait alleen via `pnpm test:db` in de runner (ADR 0044).
+// Readiness (ADR 0049): the ping of GET /api/ready succeeds as api_user, directly and via PgBouncer (transaction mode), and
+// fails on a refused login. Runs only via `pnpm test:db` in the runner (ADR 0044).
 const TIMEOUT_MS = 900;
 
 function url(name: string): string {
@@ -35,7 +35,7 @@ describe.each([
 
   test('faalt bij een geweigerde login', async () => {
     const bad = new URL(url(variable));
-    // Het juiste wachtwoord met één teken erbij: dezelfde rol, maar Postgres weigert de login (scram).
+    // The correct password with one extra character: the same role, but Postgres refuses the login (scram).
     bad.password += 'x';
     await expect(ping(bad.toString()).ping()).rejects.toThrow();
   });
@@ -47,7 +47,7 @@ test('een idle verbinding die wegvalt, stopt het proces niet; de volgende ping v
   const admin = new pg.Client({ connectionString: url('DATABASE_URL') });
   await admin.connect();
   try {
-    // api_user mag backends van de eigen rol beëindigen; alleen die van de ping (application_name).
+    // api_user may terminate backends of its own role; only the one of the ping (application_name).
     const { rows } = await admin.query<{ killed: boolean }>(
       "select pg_terminate_backend(pid) as killed from pg_stat_activity where application_name = 'readiness' and usename = current_user",
     );

@@ -2,9 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { expectAbsent } from './absence.ts';
 import { expectNegativeTable } from './negative-table.ts';
 
-// Leerpunt #401: alle rijen van een negatieve tabel gaven `false`, maar de gedeelde basis was zelf al onwaar. Het weghalen
-// van een bewaakte voorwaarde (`!authority.safe(...)`) liet daardoor alles groen. expectNegativeTable bewijst eerst dat de
-// basis waar is, en eist per rij dat precies die wijziging de uitkomst onwaar maakt.
+// Lesson #401: all rows of a negative table returned `false`, but the shared base was itself already false. Removing
+// a guarded condition (`!authority.safe(...)`) therefore left everything green. expectNegativeTable first proves that the
+// base is true, and requires per row that exactly that change makes the outcome false.
 interface Toegang {
   readonly rol: string;
   readonly veilig: boolean;
@@ -88,8 +88,8 @@ describe('expectNegativeTable', () => {
   });
 });
 
-// Leerpunt #875: `leerpunt-bewijs` telt een gefaalde test alleen als rood als de fout een AssertionError is. De rijfouten
-// zijn inhoudelijk; een lege tabel of onware basis is een opzetfout en blijft een gewone Error.
+// Lesson #875: `leerpunt-bewijs` counts a failed test as red only if the error is an AssertionError. The row errors
+// are substantive; an empty table or a false base is a setup error and stays a plain Error.
 function foutnaam(run: () => void): string {
   try {
     run();

@@ -4,6 +4,7 @@
 import { adrStatus } from '../../rails/hooks/lib/ac-dekking.mjs';
 import { canonical, escape, readWords } from '../../rails/hooks/lib/bilingual.mjs';
 import { CODESPAN, HEK, sluitHek } from './markdown.mjs';
+import { veld } from './veld.mjs';
 
 /** @typedef {{ key: string, message: string }} Violation */
 /** @typedef {{ allow: string[], ask: string[], deny: string[], excluded: string[], autoAllow: boolean }} Regels */
@@ -37,13 +38,6 @@ const ZINSGRENS = /;|[.!?](?=\s)|\n[ \t]*\n/g;
 // Separator inside an enumeration: comma, "en", "of" and whitespace, but no blank line (that ends the paragraph).
 const SCHEIDING = new RegExp(`^(?:[ \\t,]|\\n(?![ \\t]*\\n)|\\b${woorden('en')}\\b|\\b${woorden('of')}\\b)*$`);
 const COMMANDO = /^[a-z]\S*\s+\S/;
-
-/** @param {unknown} waarde @param {string} sleutel @returns {unknown} */
-function veld(waarde, sleutel) {
-  return typeof waarde === 'object' && waarde !== null
-    ? Object.entries(waarde).find(([k]) => k === sleutel)?.[1]
-    : undefined;
-}
 
 /** @param {unknown} waarde @returns {string[]} */
 function teksten(waarde) {

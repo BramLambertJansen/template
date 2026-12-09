@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 
-// WS-02: railgaten dichten. Hulpbestanden in testpaden (fixtures, setup, harnesses), configs die checks bepalen
-// en de docs-rol die geen gate-paden mag schrijven. Laadt de echte .claude/gates.json: faalt tot die is bijgewerkt.
+// WS-02: closing rail gaps. Helper files in test paths (fixtures, setup, harnesses), configs that determine checks
+// and the docs role that may not write gate paths. Loads the real .claude/gates.json: fails until that is updated.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 const FILES: Record<string, string> = {

@@ -12,9 +12,10 @@ import {
   snapshotBlokken,
 } from '../../scripts/kit/snapshot-van-ci.mjs';
 
-// Leerpunten #1079 en #1047: een cloudsessie heeft geen docker en kan db/schema.snapshot.sql en src/api/db/schema.ts niet
-// genereren. `pnpm db:generate --van-pr <nr>` haalt ze uit de joblog van de rode check:snapshot, waar scripts/check-snapshot.sh
-// ze tussen markers met sha256 afdrukt. Hier de pure delen met een nep-Api en een fixture-joblog; zonder netwerk.
+// Lessons #1079 and #1047: a cloud session has no docker and cannot generate db/schema.snapshot.sql and
+// src/api/db/schema.ts. `pnpm db:generate --van-pr <nr>` fetches them from the job log of the red check:snapshot, where
+// scripts/check-snapshot.sh prints them between markers with sha256. Here the pure parts with a fake Api and a fixture
+// job log; without network.
 
 const dirs: string[] = [];
 afterEach(() => {
@@ -43,7 +44,7 @@ const BOM = String.fromCharCode(0xfeff);
 const sha256 = (tekst: string): string => createHash('sha256').update(tekst).digest('hex');
 const stempel = (n: number): string => `2026-11-30T09:12:${String(n % 60).padStart(2, '0')}.1234567Z `;
 
-/** Een blok zoals check-snapshot.sh het afdrukt (inhoud eindigt op een newline). */
+/** A block as check-snapshot.sh prints it (the content ends with a newline). */
 function blok(pad: string, inhoud: string, hash = sha256(inhoud)): string[] {
   return [
     `>>> snapshot-van-ci begin ${pad} sha256=${hash}`,
@@ -52,7 +53,7 @@ function blok(pad: string, inhoud: string, hash = sha256(inhoud)): string[] {
   ];
 }
 
-/** Een GitHub-joblog: BOM, een tijdstempel voor elke regel (ook lege), ruis, beide blokken en een `##[error]`. */
+/** A GitHub job log: BOM, a timestamp before every line (empty ones too), noise, both blocks and an `##[error]`. */
 function joblog(
   blokken: readonly string[][] = [blok(GEGENEREERD[0], SNAPSHOT), blok(GEGENEREERD[1], SCHEMA_TS)],
 ): string {
@@ -77,7 +78,7 @@ interface NepOpties {
   zonderJob?: boolean;
 }
 
-/** Een nep-Api met één PR, één ci.yml-run en de check:snapshot-job; legt elk opgevraagd endpoint vast. */
+/** A fake Api with one PR, one ci.yml run and the check:snapshot job; records every requested endpoint. */
 function nepApi({
   head = SHA,
   conclusie = 'failure',

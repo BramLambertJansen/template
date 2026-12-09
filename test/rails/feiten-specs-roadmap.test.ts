@@ -3,9 +3,9 @@ import * as checkRoadmap from '../../scripts/kit/check-roadmap.mjs';
 import { lezerSecties, specs } from '../../scripts/kit/feiten-secties.mjs';
 import { specsTekst, toText } from '../../scripts/kit/feiten-tekst.mjs';
 
-// Leerpunt #1076 (spec roadmap-vinkjes, roadmap/AC-18): `feiten.mjs specs` meldt al bij de start dat een niet of deels
-// gebouwde spec een roadmap-id noemt, zodat docs/roadmap.md (beschermd) in het akkoordverzoek komt en niet pas bij
-// check:roadmap in de pre-push. De herkenning is dezelfde regex als die van check:roadmap (VERWIJZING).
+// Lesson #1076 (spec roadmap-vinkjes, roadmap/AC-18): `feiten.mjs specs` reports already at the start that a spec that
+// is not or partly built names a roadmap id, so docs/roadmap.md (protected) gets into the approval request and not only
+// at check:roadmap in the pre-push. The recognition is the same regex as that of check:roadmap (VERWIJZING).
 
 const MAP = 'docs/template/specs';
 const PAD_A = `${MAP}/a.md`;

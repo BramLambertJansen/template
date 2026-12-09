@@ -5,9 +5,9 @@ import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { parseCommands } from '../../rails/hooks/lib/shell.mjs';
 
-// Spec rolhek-leerpunten/AC-3 (leerpunt #955), bewijsbestand: `shell.mjs` exporteert twee vergelijkers voor de differentiële
-// test (AC-1, AC-2). Dit bestand importeert alleen modules die op de basis al bestaan en laadt de nieuwe exports als namespace,
-// zodat het op de basis op een `expect` faalt en niet op een import of een throw.
+// Spec rolhek-leerpunten/AC-3 (lesson #955), evidence file: `shell.mjs` exports two comparers for the differential test
+// (AC-1, AC-2). This file imports only modules that already exist on the base and loads the new exports as a namespace,
+// so that on the base it fails on an `expect` and not on an import or a throw.
 const ns: Record<string, unknown> = await import('../../rails/hooks/lib/shell.mjs');
 
 type Uitslag = 'deny' | 'ask' | 'context' | 'allow';
@@ -38,7 +38,7 @@ function vergelijkWoorden(oud: Map<string, string[][]>, nieuw: Map<string, strin
 const SCHEIDER = '␟';
 const config = loadConfig(readFileSync(path.resolve(import.meta.dirname, '../../.claude/gates.json'), 'utf8'));
 
-// De vaste ctx uit de meettabel van de spec (die van rolhek-pr-merge.test.ts), plus `netwerkvormen`.
+// The fixed ctx from the spec's measurement table (the one of rolhek-pr-merge.test.ts), plus `netwerkvormen`.
 const ctx = {
   root: '/repo',
   cwd: '/repo',
@@ -109,7 +109,7 @@ describe('rolhek-leerpunten/AC-3 vergelijkUitslagen', () => {
       oud: 'deny',
       nieuw: 'ask',
     });
-    // Alleen de rol van de wrapper wijkt af: de andere rollen blijven buiten de bevindingen.
+    // Only the role of the wrapper differs: the other roles stay out of the findings.
     expect(bevindingen.filter(({ sleutel }) => !sleutel.endsWith(`${SCHEIDER}developer`))).toStrictEqual([]);
   });
 

@@ -1,10 +1,10 @@
 import { expect, test } from 'vitest';
 import { policiesZonderTest } from '../../scripts/kit/check-policies.mjs';
 
-// Migratiepoorten, deel D (spec migratiepoorten, AC-10): een policynaam telt alleen als stringliteral `'<naam>: …'` in een
-// echte assert. Niet in commentaar (regel, blok, of na code op dezelfde regel), niet in pass, skip, todo of diag en niet in een
-// $$-body of do-blok. Elk negatief geval staat naast een geldige assert van een andere policy ('zeker'), zodat de uitkomst
-// alleen het negatieve geval is.
+// Migration gates, part D (spec migratiepoorten, AC-10): a policy name only counts as a string literal `'<naam>: …'`
+// in a real assert. Not in a comment (line, block, or after code on the same line), not in pass, skip, todo or diag
+// and not in a $$ body or do block. Every negative case sits beside a valid assert of another policy ('zeker'), so
+// that the outcome is only the negative case.
 const ZEKER = "select ok(true, 'zeker: telt');";
 
 test.each([

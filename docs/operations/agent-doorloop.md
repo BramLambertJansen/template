@@ -9,7 +9,7 @@ The memory limit is in `scripts/kit/geheugen.mjs`: low memory is less than 6 GiB
 libuv counts only free pages, a host with at most 8 GiB RAM. A CPU load (loadavg over 1 minute) of at least
 the number of cores also counts as limited, and with tight memory and such a load Vitest runs with one worker (lesson #1000). The
 measurement happens once at the start and lags behind: load that arises only afterwards does not change the plan, so a
-timeout under load stays possible. `GATE_WEINIG_GEHEUGEN=1` or `0` (or `GATE_LOW_MEMORY`; both set is an error) decides for the host. `pnpm gate:fast` reports it below the limit: lint and tests then wait for each other,
+timeout under load stays possible. `GATE_WEINIG_GEHEUGEN=1` or `0` (or `GATE_LOW_MEMORY`; both set is an error) decides for the host, except that the one-worker rule is only turned off by `0`: `1` alone does not make it true. `pnpm gate:fast` reports it below the limit: lint and tests then wait for each other,
 while the other fast gates keep their existing lane, and Vitest runs with at most two workers instead of four
 (`vitestWorkers`, lesson #866). All checks run exactly once, also after red.
 Trigger: on the shared 8-GiB host an ESLint process of 1.8 GiB ran next to the tests; the swap was full and the gate
@@ -405,7 +405,7 @@ without a core change and a newer core that keeps app code stay possible; missin
 a full fetch. This guards core; it does not replace the substantive review of app code.
 
 The role gate reserves PR creation and every writing gh command for the main session; subagents get only a
-read list (`gh pr view/diff/checks`, `gh run view`, REST GET via `gh api`) and no GraphQL, not even a read query
+read list (for example `gh pr view/diff/checks/list/status`, `gh run view/list/watch`, `gh issue view/list`, `gh repo view`, REST GET via `gh api`) and no GraphQL, not even a read query
 (R-ROLE-12 in `docs/framework.md`; the binding list is `test/hooks/rolhek-gh-allowlist.test.ts`). Searching for that text a subagent may do, if every segment is a
 reader with arguments inside the repo (`git grep -n -F -e 'gh pr list' -- docs`; `zekerGelezen` in
 `rails/hooks/lib/rolhek.mjs`, spec rolhek-lezen/AC-18), and the name of a kit script the role gate does not refuse for any role
@@ -545,7 +545,9 @@ have findings. A red, running or still missing result check gives no green deliv
 With `--watch` wait at most 30 minutes; a deadline is unfinished, after which the agent checks again.
 After green CI, `pr:verify` also prints the shadow hits (`schaduw: <naam>: <treffer>`) from the logs of the `gate:fast`
 parts on the head SHA, or why they are unknown; the exit code stays 0 (spec schaduwmodus/AC-22,
-`scripts/kit/pr-verify.mjs:219`).
+`scripts/kit/pr-verify.mjs:227`).
+A merged PR stops `pr:verify` with exit 1 and a message with the merge SHA: start new work from `origin/main`
+(spec ci-bewijs/AC-8, `scripts/kit/pr-verify.mjs:162`).
 A changing PR or worktree needs new verification. Only the output of `pr:verify` that the main session
 ran itself counts as evidence, not that of a subagent (ADR 0084 point 5); that is a process rule that no check
 enforces (R-ROLE-05).

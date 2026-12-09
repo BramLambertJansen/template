@@ -8,10 +8,12 @@ import { codeownersTekst } from '../../scripts/kit/codeowners.mjs';
 import { STUB } from '../scripts/app-agentregels-kit';
 import { NIEUW_ALTIJD_VRAGEN, nieuw } from './padtabel-kit';
 
-// template-release/AC-1 (docs/template/specs/template-release.md): check-docs keurt een geldig changelogfragment in
-// docs/template-changelog.d/ goed en is rood met `docs:changelog-fragment:<bestand>` en de reden bij een ongeldig fragment.
-// Tijdelijke git-repo's, verder schoon (de fixture heeft geen andere overtreding). `README.md` in de map is geen fragment.
-// De exacte tekst van een reden laat de spec open; de test toetst het kernwoord en dat elke reden een eigen melding is.
+// template-release/AC-1 (docs/template/specs/template-release.md): check-docs accepts a valid changelog fragment in
+// docs/template-changelog.d/ and is red with `docs:changelog-fragment:<bestand>` and the reason for an invalid
+// fragment.
+// Temporary git repos, otherwise clean (the fixture has no other violation). `README.md` in the directory is not a
+// fragment. The spec leaves the exact text of a reason open; the test checks the key word and that each reason is its
+// own report.
 const REPOSITORY = 'acme/sjabloon';
 const MAP = 'docs/template-changelog.d';
 const SLEUTEL = 'docs:changelog-fragment:';
@@ -28,7 +30,7 @@ function schrijf(root: string, bestanden: Record<string, string>) {
   }
 }
 
-/** Een tijdelijke git-repo; `template: true` zet `onderhoud.repository` in `.claude/gates.json` (de template zelf). */
+/** A temporary git repo; `template: true` sets `onderhoud.repository` in `.claude/gates.json` (the template itself). */
 function repo(opzet: { template: boolean; fragmenten: Record<string, string> }): string {
   const root = mkdtempSync(path.join(tmpdir(), 'check-docs-changelog-fragment-'));
   dirs.push(root);
@@ -52,7 +54,7 @@ function repo(opzet: { template: boolean; fragmenten: Record<string, string> }):
   return root;
 }
 
-/** De meldingen over fragmenten; elke andere overtreding in de fixture is zelf een fout. */
+/** The reports about fragments; any other violation in the fixture is itself an error. */
 async function fragmentMeldingen(opzet: {
   template: boolean;
   fragmenten: Record<string, string>;

@@ -1,0 +1,136 @@
+// Red tests for open point D (#1316), part 3: ONE shared `veld(waarde, sleutel)` in scripts/kit/veld.mjs.
+// Own enumerable entry by key; a non-object or null gives undefined; an inherited key gives undefined (Object.entries).
+// The scripts import it; leerpunt.mjs may re-export it (check-toolchain.mjs, dependency-achterstand.mjs and
+// leerpunt-bewijs.mjs import `veld` from './leerpunt.mjs'), so the re-export must keep working.
+// The hooks loader unpacks only rails/hooks/, so nothing under rails/hooks may import scripts/kit/veld.mjs.
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { describe, expect, test } from 'vitest';
+import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
+import { expectAbsent } from '../support/absence.ts';
+
+const REPO = path.join(import.meta.dirname, '../..');
+const MODULE = path.join(REPO, 'scripts/kit/veld.mjs');
+const SCRIPTS = [
+  'check-docs',
+  'leerpunt',
+  'merge-door',
+  'meting-trend',
+  'pr-log',
+  'pr-merge',
+  'pr-resolve',
+  'recept-rolhek',
+  'snapshot-van-ci',
+  'zonder-prompt',
+].map((name) => `scripts/kit/${name}.mjs`);
+
+type Veld = (waarde: unknown, sleutel: string) => unknown;
+
+async function load(): Promise<Veld> {
+  expect(existsSync(MODULE), 'scripts/kit/veld.mjs exists').toBe(true);
+  const mod: unknown = await import(pathToFileURL(MODULE).href);
+  const loaded = unsafeCast<{ veld: Veld }>(mod, 'veld.mjs exports veld');
+  expect(typeof loaded.veld, 'veld.mjs exports a function veld').toBe('function');
+  return loaded.veld;
+}
+
+describe('open point D #1316: shared veld() behaviour', () => {
+  test('an own key of an object is returned', async () => {
+    const veld = await load();
+    expect(veld({ a: 1, b: 'x' }, 'b')).toBe('x');
+  });
+
+  test('a missing key gives undefined', async () => {
+    const veld = await load();
+    expect(veld({ a: 1 }, 'z')).toBeUndefined();
+  });
+
+  test('null, a string and a number give undefined', async () => {
+    const veld = await load();
+    expect([veld(null, 'a'), veld('abc', 'length'), veld(42, 'toFixed')]).toStrictEqual([
+      undefined,
+      undefined,
+      undefined,
+    ]);
+  });
+
+  test('an array answers to its index key as a string', async () => {
+    const veld = await load();
+    expect(veld(['first', 'second'], '0')).toBe('first');
+    expect(veld(['first'], 'length')).toBeUndefined();
+  });
+
+  test('an inherited key such as toString or constructor gives undefined', async () => {
+    const veld = await load();
+    expect(veld({}, 'toString')).toBeUndefined();
+    expect(veld({ a: 1 }, 'constructor')).toBeUndefined();
+    expect(veld({ constructor: 'own' }, 'constructor')).toBe('own');
+  });
+
+  test('an object with a null prototype works', async () => {
+    const veld = await load();
+    const bare = unsafeCast<Record<string, unknown>>(Object.create(null), 'a null-prototype object is a plain record');
+    bare['a'] = 7;
+    expect(veld(bare, 'a')).toBe(7);
+    expect(veld(bare, 'toString')).toBeUndefined();
+  });
+
+  test('a falsy own value is returned as it is', async () => {
+    const veld = await load();
+    expect([veld({ a: 0 }, 'a'), veld({ a: null }, 'a'), veld({ a: undefined }, 'a')]).toStrictEqual([
+      0,
+      null,
+      undefined,
+    ]);
+  });
+
+  test('leerpunt.mjs still exports veld, and it behaves the same', async () => {
+    const shared = await load();
+    const mod: unknown = await import(pathToFileURL(path.join(REPO, 'scripts/kit/leerpunt.mjs')).href);
+    const exported = unsafeCast<{ veld: Veld }>(mod, 'leerpunt.mjs exports veld');
+    expect(exported.veld({ a: 1 }, 'a')).toBe(1);
+    expect(exported.veld({}, 'toString')).toBeUndefined();
+    expect(exported.veld, 'one shared definition, re-exported').toBe(shared);
+  });
+});
+
+describe('open point D #1316: no script defines its own veld (structure)', () => {
+  test.each(SCRIPTS)('%s has no function veld( and uses the shared module', (file) => {
+    const source = readFileSync(path.join(REPO, file), 'utf8');
+    expectAbsent(source, /function\s+veld\s*\(/, {
+      recognizes: ['function veld(waarde, sleutel) {', 'export function veld('],
+    });
+    expect(source, `${file} refers to ./veld.mjs`).toMatch(/from\s+'\.\/veld\.mjs'/);
+  });
+
+  // nieuwe-app.mjs is the one exception: it runs alone in ~/setup before the clone and imports only `node:` modules
+  // (nieuwe-app-script/AC-1), so it keeps its own copy and must not import the shared module.
+  test('nieuwe-app.mjs keeps its own veld and does not import the shared module', () => {
+    const source = readFileSync(path.join(REPO, 'scripts/kit/nieuwe-app.mjs'), 'utf8');
+    expect(source).toMatch(/function\s+veld\s*\(/);
+    expectAbsent(source, /from\s+'\.\/veld\.mjs'/, { recognizes: ["import { veld } from './veld.mjs';"] });
+  });
+
+  test('no script under scripts/kit defines its own veld, except nieuwe-app.mjs', () => {
+    const own = readdirSync(path.join(REPO, 'scripts/kit'))
+      .filter((name) => name.endsWith('.mjs') && name !== 'veld.mjs' && name !== 'nieuwe-app.mjs')
+      .filter((name) => /function\s+veld\s*\(/.test(readFileSync(path.join(REPO, 'scripts/kit', name), 'utf8')));
+    expect(own).toStrictEqual([]);
+  });
+
+  test('rails/hooks does not import scripts/kit/veld.mjs (the hooks loader unpacks only rails/hooks/)', () => {
+    const files: string[] = [];
+    const walk = (dir: string): void => {
+      for (const entry of readdirSync(path.join(REPO, dir), { withFileTypes: true })) {
+        const rel = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(rel);
+        else if (/\.(mjs|js|ts)$/.test(entry.name)) files.push(rel);
+      }
+    };
+    walk('rails/hooks');
+    expect(files.length).toBeGreaterThan(0);
+    const importing = files.filter((file) => /veld\.mjs/.test(readFileSync(path.join(REPO, file), 'utf8')));
+    expect(importing).toStrictEqual([]);
+  });
+});

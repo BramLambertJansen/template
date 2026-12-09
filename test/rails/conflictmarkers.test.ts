@@ -6,8 +6,8 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { conflictMarkerViolations, markerRegels } from '../../scripts/kit/conflictmarkers.mjs';
 import { checks, strikt } from '../../scripts/kit/ratchet.mjs';
 
-// Leerpunt #495: conflictmarkers in Markdown, YAML of JSON haalden geen check. De markers worden hier opgebouwd, zodat dit
-// bestand zelf er geen in kolom 1 bevat.
+// Lesson #495: conflict markers in Markdown, YAML or JSON were caught by no check. The markers are built up here, so
+// this file itself holds none in column 1.
 const BEGIN = '<'.repeat(7);
 const MIDDEN = '='.repeat(7);
 const BASIS = '|'.repeat(7);

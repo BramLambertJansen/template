@@ -18,9 +18,9 @@ import { readAuthority } from '../../rails/hooks/lib/authority-context.mjs';
 import { trustedRunner } from '../../rails/hooks/lib/runner-authority.mjs';
 import { OUDE_GATES_TEKST } from '../rails/padtabel-kit';
 
-// ADR 0045 punt 3 (voorwaarde voor punt 8 en 9): de hooks lezen hun vertrouwde basis uit het anker (de SHA die de stub-lader als
-// RAILS_ANKER doorgeeft), gecontroleerd tegen de hash van elk object, en niet uit een lokale origin/main die een agent kan
-// ombuigen. Contractpunten A1 tot en met A5. Remotes zijn lokale bare repo's; het echte netwerk komt er nooit aan te pas.
+// ADR 0045 point 3 (condition for points 8 and 9): the hooks read their trusted base from the anchor (the SHA the stub loader
+// passes as RAILS_ANKER), checked against the hash of every object, and not from a local origin/main that an agent can
+// redirect. Contract points A1 to A5. Remotes are local bare repos; the real network never takes part.
 const STUB_SOURCE = path.join(process.cwd(), '.claude/hooks');
 const ROLHEK_SCRIPT = path.join(process.cwd(), 'rails/hooks/rolhek.mjs');
 const OBJECTEN = '../../rails/hooks/lib/objecten.mjs';
@@ -58,7 +58,7 @@ function write(dir: string, files: Record<string, string>) {
   }
 }
 
-/** Schrijft de bestanden, commit ze en geeft de SHA van de commit. */
+/** Writes the files, commits them and returns the SHA of the commit. */
 function commit(dir: string, files: Record<string, string>, message = 'c'): string {
   write(dir, files);
   git(dir, 'add', '-A');
@@ -73,7 +73,7 @@ function newRepo(): string {
 }
 
 beforeEach(() => {
-  // Buiten een hook is er geen anker; een test die er een wil, zet hem zelf met vi.stubEnv.
+  // Outside a hook there is no anchor; a test that wants one sets it itself with vi.stubEnv.
   Reflect.deleteProperty(process.env, 'RAILS_ANKER');
 });
 
@@ -82,7 +82,7 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-// ---------- vervalste objecten (zoals test G in hooks-van-main.test.ts) ----------
+// ---------- forged objects (the same as test G in hooks-van-main.test.ts) ----------
 
 type Entry = [mode: string, name: string, oid: string];
 
@@ -92,11 +92,11 @@ function treeBody(entries: Entry[]): Buffer {
   );
 }
 
-/** Vervangt het losse object `oid` door een ander object; git leest een los object zonder de hash te controleren. */
+/** Replaces the loose object `oid` with another object; git reads a loose object without checking the hash. */
 function forgeLoose(dir: string, oid: string, object: { type: string; body: Buffer }) {
   const { type, body } = object;
   const file = path.join(dir, '.git/objects', oid.slice(0, 2), oid.slice(2));
-  // rmSync zonder force gooit als het object niet los staat; het echte object blijft dus los, nooit gepakt.
+  // rmSync without force throws if the object is not loose; so the real object stays loose, never packed.
   expect(() => {
     rmSync(file);
   }, `${oid} moet een los object zijn`).not.toThrow();
@@ -123,7 +123,7 @@ type Lezer = (root: string, sha: string, pad: string) => string | null;
 const isLezer = (value: unknown): value is Lezer => typeof value === 'function';
 const ONTBREEKT = '<rails/hooks/lib/objecten.mjs ontbreekt of exporteert geen vertrouwdeTekst>';
 
-/** Laadt vertrouwdeTekst dynamisch, zodat een ontbrekende module als falende assertie verschijnt en niet als importfout. */
+/** Loads vertrouwdeTekst dynamically, so a missing module shows as a failing assertion and not as an import error. */
 async function vertrouwdeTekst(root: string, sha: string, pad: string): Promise<string | null> {
   const loaded: unknown = await import(OBJECTEN).catch(() => null);
   const found =
@@ -218,7 +218,7 @@ describe('A1: vertrouwdeTekst(root, sha, pad)', () => {
   });
 });
 
-// ---------- A2: de stub-lader geeft het anker door ----------
+// ---------- A2: the stub loader passes the anchor on ----------
 
 const NAMES = ['rolhek', 'werkstraat', 'meting'] as const;
 const ECHO_SCRIPT = [
@@ -283,7 +283,7 @@ describe('A2: de stub-lader zet RAILS_ANKER op de anker-SHA', () => {
 const REGISTRY = (check: string) => JSON.stringify({ version: 1, requiredChecks: [check], decisions: [] });
 const GEEN_REGISTER = { version: 1, requiredChecks: [], decisions: [] };
 
-/** Twee commits: het anker (A) en een verder gekomen origin/main (B) met andere inhoud. */
+/** Two commits: the anchor (A) and an advanced origin/main (B) with other content. */
 function twoBases() {
   const dir = newRepo();
   const a = commit(
@@ -393,7 +393,7 @@ describe('A3: readAuthority zonder base met RAILS_ANKER', () => {
 
 const GATES_RUNNER = (aan: boolean) => JSON.stringify({ autoRunner: aan });
 
-/** Anker C1 met `anker`, daarop een main-commit C2 met `origin` als omgebogen/verder gekomen origin/main; HEAD staat op een branch van C1. */
+/** Anchor C1 with `anker`, on it a main commit C2 with `origin` as a redirected/advanced origin/main; HEAD is on a branch of C1. */
 function runnerRepo(config: { anker: boolean; origin: boolean }) {
   const dir = newRepo();
   const c1 = commit(
@@ -427,7 +427,7 @@ describe('A4: trustedRunner(root) met RAILS_ANKER', () => {
     const c1 = commit(dir, { '.claude/gates.json': GATES_RUNNER(true), 'package.json': '{"v":1}\n' }, 'c1');
     const c2 = commit(dir, { 'package.json': '{"v":2}\n' }, 'c2');
     git(dir, 'update-ref', 'refs/remotes/origin/main', c2);
-    // HEAD = c1 + niets: gelijk aan het anker. Tegen origin/main (c2) zou package.json als gewijzigd tellen.
+    // HEAD = c1 + nothing: equal to the anchor. Against origin/main (c2) package.json would count as changed.
     git(dir, 'switch', '-q', '-c', 'feat/runner', c1);
     vi.stubEnv('RAILS_ANKER', c1);
 
@@ -461,10 +461,10 @@ describe('A4: trustedRunner(root) met RAILS_ANKER', () => {
   });
 });
 
-// ---------- A5: het rolhek-script ----------
+// ---------- A5: the role gate script ----------
 
-// `voorReview` als losse lijst bestaat alleen in de oude vorm: de basis is de gates.json van 30cc352 (padtabel-kit), die het
-// rolhek nog accepteert (ADR 0079, spec padtabel AC-11).
+// `voorReview` as a separate list exists only in the old form: the base is the gates.json of 30cc352 (padtabel-kit), which
+// the role gate still accepts (ADR 0079, spec padtabel AC-11).
 const echteConfig = (): Record<string, unknown> => {
   const parsed: unknown = JSON.parse(OUDE_GATES_TEKST);
   return typeof parsed === 'object' && parsed !== null ? { ...parsed } : {};
@@ -472,15 +472,15 @@ const echteConfig = (): Record<string, unknown> => {
 const VOOR = (voorReview: string[]) => JSON.stringify({ ...echteConfig(), voorReview }, null, 2);
 
 interface Opzet {
-  /** gates.json op origin/main (de lokale, ombuigbare ref) */
+  /** gates.json on origin/main (the local, redirectable ref) */
   origin: string;
-  /** gates.json van het anker; ontbreekt: het anker bevat geen .claude/gates.json */
+  /** gates.json of the anchor; missing: the anchor holds no .claude/gates.json */
   anker: string | null;
-  /** gates.json in de werkmap (ongecommit) */
+  /** gates.json in the worktree (uncommitted) */
   werk?: string;
 }
 
-/** Repo met origin/main (eerste commit, github-url zonder netwerk), het anker als tweede commit en een werkmap. */
+/** Repo with origin/main (first commit, GitHub URL without network), the anchor as second commit and a worktree. */
 function scriptRepo(opzet: Opzet) {
   const dir = newRepo();
   commit(dir, { '.claude/gates.json': opzet.origin, 'README.md': 'x\n' }, 'origin');

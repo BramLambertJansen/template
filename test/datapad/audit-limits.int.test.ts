@@ -3,9 +3,9 @@ import { afterAll, beforeEach, afterEach, describe, expect, test } from 'vitest'
 import { MAX_AUDIT_DETAILS_BYTES, MAX_AUDIT_TARGET_ID_LENGTH } from '../../src/core/shared/limits.ts';
 import { required } from '../auth/harness.ts';
 
-// De grenzen in src/core/shared/limits.ts zijn gelijk aan de CHECK-waarden van app.audit_log (spec audit-log, "Raakt ook"
-// en .claude/rules/database.md): één bron in TypeScript, de database bewijst de grens. Draait als app_definer in een
-// transactie die terugdraait (`pnpm test:db`, ADR 0044).
+// The limits in src/core/shared/limits.ts equal the CHECK values of app.audit_log (spec audit-log, "Also affects"
+// and .claude/rules/database.md): one source in TypeScript, the database proves the limit. Runs as app_definer in a
+// transaction that rolls back (`pnpm test:db`, ADR 0044).
 const pool = new pg.Pool({ connectionString: required('MIGRATOR_DATABASE_URL'), max: 1 });
 let client: pg.PoolClient;
 beforeEach(async () => {
@@ -23,8 +23,8 @@ afterAll(async () => {
   await pool.end();
 });
 
-// Een jsonb-object van precies `bytes` bytes in tekstvorm: 140 sleutels van 14 bytes, plus één opvulwaarde van 9 + m bytes
-// (alleen korte waarden zonder spaties of @).
+// A jsonb object of exactly `bytes` bytes in text form: 140 keys of 14 bytes, plus one padding value of 9 + m bytes
+// (only short values without spaces or @).
 const BASE_KEYS = 140;
 const BASE_BYTES = 14 * BASE_KEYS;
 function detailsOfSize(bytes: number): string {
@@ -34,7 +34,7 @@ function detailsOfSize(bytes: number): string {
   return JSON.stringify(details);
 }
 
-// Voert één insert als app_definer uit in een savepoint; geeft 'ok' of de sqlstate.
+// Runs one insert as app_definer in a savepoint; returns 'ok' or the sqlstate.
 async function insertAsDefinerState(column: 'details' | 'target_id', value: string): Promise<string> {
   await client.query('savepoint poging');
   try {

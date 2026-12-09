@@ -2,9 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { appGates, gatesMet } from '../rails/template-repo-kit';
 
-// Spec template-repo (docs/template/specs/template-repo.md) AC-3 t/m AC-5: het rolhek en `approvedBefore` lezen de repo van de
-// template uit `template.repository` in de configuratie, niet meer uit een constante. Vorm als test/hooks/rolhek-leerpunt.test.ts
-// en test/rails/functional-ui-akkoord.test.ts. De repo's hier zijn verzonnen (geen waarde uit de echte gates.json).
+// Spec template-repo (docs/template/specs/template-repo.md) AC-3 to AC-5: the role gate and `approvedBefore` read the
+// template's repo from `template.repository` in the config, no longer from a constant. Shape as test/hooks/rolhek-leerpunt.test.ts
+// and test/rails/functional-ui-akkoord.test.ts. The repos here are made up (no value from the real gates.json).
 const TEMPLATE = 'acme/sjabloon';
 const ANDER = 'iemand/anders';
 const ROOT = '/repo';
@@ -185,5 +185,5 @@ describe('template-repo/AC-4: de core-UI-melding vergelijkt origin met template.
   });
 });
 
-// GEWIJZIGD (spec gebouwd-zonder-nummer, ADR 0095): template-repo/AC-5 is vervallen; `approvedBefore` en `openRefusal` zijn weg
-// met `pnpm docs:status`, en daarmee de gevallen die ze toetsten.
+// CHANGED (spec gebouwd-zonder-nummer, ADR 0095): template-repo/AC-5 is withdrawn; `approvedBefore` and `openRefusal` are gone
+// with `pnpm docs:status`, and with them the cases they checked.

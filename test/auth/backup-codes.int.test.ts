@@ -3,9 +3,9 @@ import { z } from 'zod';
 import { createAccountTestApp, json, PASSWORD } from '../api/account-harness.ts';
 import { Browser, freshTotp } from './harness.ts';
 
-// Spec accountbeheer-uitbreiding, alinea "Recovery codes" (ADR 0113): inloggen met een herstelcode en nieuwe codes maken.
-// Echte database en Better Auth (`pnpm test:db`), niets gemockt. Elke browser heeft een eigen IP voor de rate limit van
-// Better Auth (3 per 10 s per IP en pad op /two-factor/*); een test houdt zich per browser en pad aan dat maximum.
+// Spec accountbeheer-uitbreiding, paragraph "Recovery codes" (ADR 0113): signing in with a recovery code and making new codes.
+// Real database and Better Auth (`pnpm test:db`), nothing mocked. Each browser has its own IP for the rate limit of
+// Better Auth (3 per 10 s per IP and path on /two-factor/*); a test keeps to that maximum per browser and path.
 const t = createAccountTestApp();
 afterAll(async () => {
   await t.close();
@@ -19,7 +19,7 @@ const enableBody = z.object({ totpURI: z.string(), backupCodes: z.array(z.string
 const codesBody = z.object({ backupCodes: z.array(z.string()) });
 const errorBody = z.object({ code: z.string() });
 
-// TOTP inschrijven en bevestigen: de browser heeft daarna een mfa-sessie; geeft geheim en de 10 herstelcodes terug.
+// Enroll and confirm TOTP: the browser then has an mfa session; returns the secret and the 10 recovery codes.
 async function enrol(browser: Browser): Promise<{ uri: string; codes: string[] }> {
   const enable = await browser.post('/api/auth/two-factor/enable', { password: PASSWORD });
   const { totpURI, backupCodes } = enableBody.parse(await enable.json());
@@ -28,7 +28,7 @@ async function enrol(browser: Browser): Promise<{ uri: string; codes: string[] }
   return { uri: totpURI, codes: backupCodes };
 }
 
-// Een nieuwe browser tot aan de TOTP-stap: wachtwoord goed, nog geen sessie.
+// A new browser up to the TOTP step: password correct, no session yet.
 async function challenge(email: string): Promise<Browser> {
   const browser = new Browser(t.app);
   const signIn = await browser.post('/api/auth/sign-in/email', { email, password: PASSWORD });

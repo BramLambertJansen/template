@@ -6,10 +6,10 @@ import type { WithJob } from '../../src/core/api/db/types.ts';
 import { coreJobs, runJobsOnce, type JobLog } from '../../src/core/api/jobs/index.ts';
 import { required, sleep } from './harness.ts';
 
-// De worker van de mail-outbox in een test (spec mail-outbox, deel B): `core.mail` uit coreJobs, één ronde via runJobsOnce, als
-// app_jobs op de echte database (`pnpm test:db`, ADR 0044). De purge-taken doen hier niet mee: alleen core.mail draait.
-// Een route in een integratietest zet een rij in de outbox; wie daarna een mail verwacht, draait eerst een ronde (spec,
-// "Raakt ook": runJobsOnce() of sendCoreMail), in plaats van op de interval van 5 s te wachten.
+// The worker of the mail outbox in a test (spec mail-outbox, part B): `core.mail` from coreJobs, one round via runJobsOnce, as
+// app_jobs on the real database (`pnpm test:db`, ADR 0044). The purge tasks do not take part here: only core.mail runs.
+// A route in an integration test puts a row in the outbox; whoever then expects a mail first runs a round (spec,
+// "Also affects": runJobsOnce() or sendCoreMail), instead of waiting for the interval of 5 s.
 
 export interface MailMessage {
   readonly kind: string;
@@ -31,17 +31,17 @@ function sharedMigrator(): pg.Pool {
 }
 
 export interface RoundOptions {
-  // Een eigen verzendfunctie die de bron overschrijft.
+  // A custom send function that overrides the source.
   readonly send?: SendCoreMail;
-  // Waar de taak zijn uitkomst en een fout logt; standaard weggegooid.
+  // Where the task logs its outcome and an error; discarded by default.
   readonly log?: JobLog;
-  // Een eigen withJob (twee runners met eigen pool); standaard de gedeelde pool.
+  // A custom withJob (two runners with their own pool); by default the shared pool.
   readonly withJob?: WithJob;
 }
 
-// Eén ronde van core.mail (de taak claimt per rij, tot MAIL_CLAIM_BATCH rijen). Een andere runner die net claimt laat deze ronde
-// overslaan (try-lock): gebruik deliverQueued als de rij zeker verstuurd moet zijn.
-// `source` is de auth van de echte verzending (sendCoreMail) of een eigen verzendfunctie (nep-mailer).
+// One round of core.mail (the task claims per row, up to MAIL_CLAIM_BATCH rows). Another runner that is just claiming makes
+// this round skip (try-lock): use deliverQueued when the row must surely be sent.
+// `source` is the auth of the real sending (sendCoreMail) or a custom send function (fake mailer).
 export type MailSource = Auth | SendCoreMail;
 
 function senderOf(source: MailSource, options: RoundOptions): SendCoreMail {
@@ -64,8 +64,8 @@ export async function runMailRound(source: MailSource, options: RoundOptions = {
   });
 }
 
-// Het aantal rijen van deze gebruiker dat nu verstuurd had kunnen worden (niet verstuurd, niet mislukt, send_after bereikt, geen
-// geldige lease).
+// The number of rows of this user that could have been sent now (not sent, not failed, send_after reached, no
+// valid lease).
 export async function dueRows(userId: string): Promise<number> {
   const { rows } = await sharedMigrator().query<{ n: number }>(
     `select count(*)::int as n from app.mail_outbox
@@ -76,8 +76,8 @@ export async function dueRows(userId: string): Promise<number> {
   return rows[0]?.n ?? 0;
 }
 
-// Rondes draaien tot er voor deze gebruiker niets meer klaarstaat. Elke ronde kan door een andere runner (andere testbestanden,
-// dezelfde database) worden overgeslagen; daarom herhalen, begrensd.
+// Runs rounds until nothing is left ready for this user. Each round can be skipped because of another runner (other test
+// files, the same database); hence repeat, bounded.
 export async function deliverQueued(source: MailSource, userId: string, options: RoundOptions = {}): Promise<void> {
   for (let attempt = 0; attempt < 50; attempt += 1) {
     await runMailRound(source, options);
@@ -93,8 +93,8 @@ export async function closeMailWorkerHarness(): Promise<void> {
   migratorPool = undefined;
 }
 
-// Rijen die andere testbestanden achterlieten (uitnodigingen via een route zonder dat een ronde draaide) buiten spel zetten, zodat
-// de nep-mailer van een racetest alleen de rijen van de test ziet. De eigenaar mag de kolommen bijwerken (grants van deel A).
+// Sidelines rows that other test files left behind (invitations via a route without a round having run), so that
+// the fake mailer of a race test sees only the rows of the test. The owner may update the columns (grants of part A).
 export async function quiesceOutbox(): Promise<void> {
   await sharedMigrator().query(
     `update app.mail_outbox set failed_at = now(), recipient = null, last_error = 'INTERNAL_ERROR', locked_until = null
@@ -102,7 +102,7 @@ export async function quiesceOutbox(): Promise<void> {
   );
 }
 
-// Een JobsConfig met alleen core.mail, voor tests die startJobs zelf willen draaien (twee runners tegelijk).
+// A JobsConfig with only core.mail, for tests that want to run startJobs themselves (two runners at once).
 export function mailOnlyJobs(send: SendCoreMail) {
   return coreJobs({
     purgeExpired: () => Promise.resolve({}),

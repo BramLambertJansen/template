@@ -4,9 +4,9 @@ import { ESLint } from 'eslint';
 import tseslint from 'typescript-eslint';
 import { expect, test } from 'vitest';
 
-// Netwerk- en geheimrails (spec netwerk-en-geheim-rails, ADR 0077): rails/netwerk-api weigert netwerk buiten de uitgaande
-// client (R-CODE-12), rails/geheim een geheim van een koppeling buiten secret() (R-SEC-05). Per fixture is de ontdubbelde
-// verzameling rail-meldingen precies de verwachte rail, of leeg.
+// Network and secret rails (spec netwerk-en-geheim-rails, ADR 0077): rails/netwerk-api refuses network outside the
+// outbound client (R-CODE-12), rails/geheim a secret of an integration outside secret() (R-SEC-05). Per fixture the
+// deduplicated set of rail messages is exactly the expected rail, or empty.
 const eslint = new ESLint({ cwd: process.cwd(), overrideConfig: [tseslint.configs.disableTypeChecked] });
 
 interface Melding {
@@ -40,10 +40,10 @@ const ENV = 'src/api/env.ts';
 const NETWERK = 'rails/netwerk-api';
 const GEHEIM = 'rails/geheim';
 
-// Toegestane basis van src/api/env.ts (AC-12): alleen zod en core-env.
+// Allowed baseline of src/api/env.ts (AC-12): only zod and core-env.
 const ENV_IMPORTS = "import { z } from 'zod';\nimport { readEnv, secret } from '#core/api/env.ts';\n";
 
-// Basis zonder melding: `secret` alleen als aanroep, zodat alleen de geteste vorm (sleutel, import, verbreding) meldt.
+// Baseline without a message: `secret` only as a call, so only the tested form (key, import, widening) reports.
 function schema(velden: string, voor = ''): string {
   return `${ENV_IMPORTS}${voor}export const e = readEnv((ctx) => z.object({ A: secret(ctx), ${velden} }));\n`;
 }
@@ -53,7 +53,7 @@ function fixture(name: string, code: string, waar: Rail | readonly [Rail, string
   return { name, file, code, rule };
 }
 
-// netwerk-en-geheim-rails/AC-1: netwerkmodules.
+// netwerk-en-geheim-rails/AC-1: network modules.
 const AC1: Fixture[] = [
   fixture("AC-1: import http from 'node:http'", "import http from 'node:http';\nexport const h = http;\n", NETWERK),
   fixture(
@@ -76,7 +76,7 @@ const AC1: Fixture[] = [
   ),
 ];
 
-// netwerk-en-geheim-rails/AC-2: omzeiling via een andere importvorm of laadweg.
+// netwerk-en-geheim-rails/AC-2: circumvention via another import form or loading path.
 const AC2: Fixture[] = [
   fixture("AC-2: await import('node:https')", "export const m = await import('node:https');\n", NETWERK),
   fixture("AC-2: export * from 'node:net'", "export * from 'node:net';\n", NETWERK),
@@ -107,7 +107,7 @@ const AC2: Fixture[] = [
     "export const m = await import('data:text/javascript,export default 1');\n",
     NETWERK,
   ),
-  // Aanvulling op de spec: de statische vorm van een data:-import.
+  // Addition to the spec: the static form of a data: import.
   fixture(
     'AC-2: statische data:-import',
     "import x from 'data:text/javascript,export default 1';\nexport const y = x;\n",
@@ -125,7 +125,7 @@ const AC2: Fixture[] = [
   fixture("AC-2: import h = require('node:http')", "import h = require('node:http');\nexport const x = h;\n", NETWERK),
 ];
 
-// netwerk-en-geheim-rails/AC-3: globale netwerk-API.
+// netwerk-en-geheim-rails/AC-3: global network API.
 const AC3: Fixture[] = [
   fixture("AC-3: await fetch('https://x')", "export const r = await fetch('https://x');\n", NETWERK),
   fixture('AC-3: const f = fetch', 'export const f = fetch;\n', NETWERK),
@@ -137,7 +137,7 @@ const AC3: Fixture[] = [
   fixture('AC-3: fetch in src/core/shared', "export const r = await fetch('x');\n", [NETWERK, 'src/core/shared/x.ts']),
 ];
 
-// netwerk-en-geheim-rails/AC-4: het globale object.
+// netwerk-en-geheim-rails/AC-4: the global object.
 const AC4: Fixture[] = [
   fixture("AC-4: globalThis.fetch('x')", "export const r = globalThis.fetch('x');\n", NETWERK),
   fixture("AC-4: globalThis['fetch']('x')", "export const r = globalThis['fetch']('x');\n", NETWERK),
@@ -157,7 +157,7 @@ const AC4: Fixture[] = [
     "declare const obj: { fetch: (n: number) => unknown };\nexport const r = obj['fetch'](1);\n",
     NETWERK,
   ),
-  // Aanvulling op de spec (OV-3: ook window als kale naam weigeren).
+  // Addition to the spec (OV-3: also refuse window as a bare name).
   fixture(
     "AC-4: window.fetch('x')",
     "declare const window: { fetch: (u: string) => unknown };\nexport const r = window.fetch('x');\n",
@@ -165,7 +165,7 @@ const AC4: Fixture[] = [
   ),
 ];
 
-// netwerk-en-geheim-rails/AC-5: toegestane vormen.
+// netwerk-en-geheim-rails/AC-5: allowed forms.
 const AC5: Fixture[] = [
   fixture(
     'AC-5: app.fetch en api.fetch',
@@ -209,7 +209,7 @@ const AC5: Fixture[] = [
   fixture('AC-5: enum-lid fetch', 'export enum E {\n  fetch = 1,\n}\n', null),
 ];
 
-// netwerk-en-geheim-rails/AC-6: een inline type-import laadt de module onder verbatimModuleSyntax.
+// netwerk-en-geheim-rails/AC-6: an inline type import loads the module under verbatimModuleSyntax.
 const AC6: Fixture[] = [
   fixture(
     "AC-6: import { type AddressInfo } from 'node:net'",
@@ -218,7 +218,7 @@ const AC6: Fixture[] = [
   ),
 ];
 
-// netwerk-en-geheim-rails/AC-7: toegestane plekken.
+// netwerk-en-geheim-rails/AC-7: allowed places.
 const NETWERK_CODE = "import http from 'node:http';\nexport const h = http;\nexport const r = await fetch('x');\n";
 const AC7: Fixture[] = [
   ...[
@@ -237,7 +237,7 @@ const AC7: Fixture[] = [
   ]),
 ];
 
-// netwerk-en-geheim-rails/AC-8: een geheime sleutel zonder secret(…).
+// netwerk-en-geheim-rails/AC-8: a secret key without secret(…).
 const AC8: Fixture[] = [
   'PARTNER_TOKEN',
   'HOOK_SECRET',
@@ -254,12 +254,12 @@ const AC8: Fixture[] = [
   'clientSecret',
 ].map((sleutel) => fixture(`AC-8: ${sleutel} zonder secret()`, schema(`${sleutel}: z.string()`), [GEHEIM, ENV]));
 
-// Controle: dezelfde basis met een gewone sleutel meldt niets, dus de melding hierboven komt van de sleutel.
+// Control: the same baseline with an ordinary key reports nothing, so the message above comes from the key.
 const AC8_BASIS: Fixture[] = [
   fixture('AC-8: basis met NOT_A_KEY meldt niets', schema('NOT_A_KEY: z.string()'), [null, ENV]),
 ];
 
-// netwerk-en-geheim-rails/AC-9: omzeiling van de sleutel.
+// netwerk-en-geheim-rails/AC-9: circumvention of the key.
 const S_DECL = 'declare const s: (c: unknown) => z.ZodString;\n';
 const AC9: Fixture[] = [
   fixture("AC-9: sleutel als string 'X_SECRET'", schema("'X_SECRET': z.string()"), [GEHEIM, ENV]),
@@ -271,7 +271,7 @@ const AC9: Fixture[] = [
   fixture('AC-9: controle: s(ctx) onder een gewone sleutel meldt niets', schema('PORT: s(ctx)', S_DECL), [null, ENV]),
 ];
 
-// netwerk-en-geheim-rails/AC-10: een eigen secret.
+// netwerk-en-geheim-rails/AC-10: an own secret.
 const ZOD = "import { z } from 'zod';\nexport const zz = z;\n";
 const AC10: Fixture[] = [
   fixture('AC-10: const secret = …', `${ZOD}export const secret = (c: unknown) => z.string();\n`, [GEHEIM, ENV]),
@@ -299,7 +299,7 @@ const AC10: Fixture[] = [
   ),
 ];
 
-// netwerk-en-geheim-rails/AC-11: imports buiten zod en core-env, en verbreding van het schema.
+// netwerk-en-geheim-rails/AC-11: imports outside zod and core-env, and widening of the schema.
 const VELD = 'B: z.number()';
 const DECLS =
   'declare const a: z.ZodObject;\ndeclare const b: z.ZodObject;\ndeclare const s: z.ZodObject;\n' +
@@ -338,7 +338,7 @@ const AC11: Fixture[] = [
   ),
 ];
 
-// netwerk-en-geheim-rails/AC-12: toegestane vormen voor rails/geheim.
+// netwerk-en-geheim-rails/AC-12: allowed forms for rails/geheim.
 const GOED_SCHEMA =
   `${ENV_IMPORTS}export const e = readEnv((ctx) => z.object({ PARTNER_API_KEY: secret(ctx, { minBytes: 48 }), ` +
   'PORT: z.number().default(1), TOKEN_TTL: z.number(), tokenTtl: z.number() }));\n';
@@ -379,7 +379,7 @@ test.each([
   expect(await railsIn(file, code)).toStrictEqual(rule === null ? [] : [rule]);
 });
 
-// netwerk-en-geheim-rails/AC-14: de meldingen noemen de juiste helper en regel.
+// netwerk-en-geheim-rails/AC-14: the messages name the right helper and rule.
 test.each([
   {
     name: 'AC-14: melding van rails/netwerk-api',
@@ -405,7 +405,8 @@ test.each([
   }
 });
 
-// netwerk-en-geheim-rails/AC-13: de huidige zone geeft geen melding van een van beide rails (regressie; pnpm lint bewijst hetzelfde op de hele repo).
+// netwerk-en-geheim-rails/AC-13: the current zone gives no message from either rail (regression; pnpm lint proves the
+// same on the whole repo).
 test('netwerk-en-geheim-rails/AC-13: huidige zone zonder melding van rails/netwerk-api of rails/geheim', async () => {
   const zone = [
     'src/api/**/*.{ts,tsx}',

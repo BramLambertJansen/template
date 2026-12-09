@@ -2,15 +2,16 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
 
-// Spec template-release (docs/template/specs/template-release.md), AC-5: onder `## [Unreleased]` in docs/template-changelog.md
-// staat geen lijstitem en geen `###`-kop, alleen de verwijzing naar de fragmenten. Een PR die het oude patroon volgt (een regel
-// onder [Unreleased]) ziet zo meteen waar de regel heen moet: in docs/template-changelog.d/.
+// Spec template-release (docs/template/specs/template-release.md), AC-5: under `## [Unreleased]` in
+// docs/template-changelog.md there is no list item and no `###` heading, only the pointer to the fragments. A PR that
+// follows the old pattern (a line under [Unreleased]) thus sees right away where the line belongs: in
+// docs/template-changelog.d/.
 const ROOT = path.join(import.meta.dirname, '../..');
 // CHANGED (english-conversion-docs/AC-21): the sample pointer line is English since deel T translated the changelog.
 const VERWIJZING = 'Changes not yet released are kept as fragments in `docs/template-changelog.d/`.';
 const LIJSTITEM = /^\s*(?:[-*+]|\d+[.)])\s/;
 
-/** De regels tussen `## [Unreleased]` en de volgende `## `-kop. */
+/** The lines between `## [Unreleased]` and the next `## ` heading. */
 function unreleasedBlok(changelog: string): string[] {
   const regels = changelog.split('\n');
   const begin = regels.indexOf('## [Unreleased]');
@@ -20,7 +21,7 @@ function unreleasedBlok(changelog: string): string[] {
   return einde === -1 ? rest : rest.slice(0, einde);
 }
 
-/** De overtredingen van AC-5, elk met de plek waar de wijziging heen moet. */
+/** The violations of AC-5, each with the place the change belongs. */
 function overtredingen(changelog: string): string[] {
   return unreleasedBlok(changelog).flatMap((regel) => {
     if (LIJSTITEM.test(regel) || regel.startsWith('### ')) {

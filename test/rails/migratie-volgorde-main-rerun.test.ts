@@ -6,9 +6,9 @@ import { afterEach, expect, test } from 'vitest';
 import { migratieFouten } from '../../scripts/kit/check-migrations.mjs';
 import { volgordeHernoemingen } from '../../scripts/kit/migratie-volgorde.mjs';
 
-// Leerpunt #809: bij een rerun van een oudere push op main staat HEAD op die oudere commit terwijl de opgehaalde base
-// (origin/main) al verder is. De selectie van toegevoegde migraties moet voor hetzelfde main-pushevent stabiel zijn.
-// Fixture-repo's met git, geen mocks; de vorm volgt migratie-volgorde.test.ts en check-migrations-volgorde.test.ts.
+// Lesson #809: on a rerun of an older push on main, HEAD is on that older commit while the fetched base
+// (origin/main) is already further. The selection of added migrations must be stable for the same main push event.
+// Fixture repos with git, no mocks; the shape follows migratie-volgorde.test.ts and check-migrations-volgorde.test.ts.
 const BASIS = '20261009000000_baseline.sql';
 const NOTES = '20261010120000_notes.sql';
 const TUSSEN = '20261009120000_tussen.sql';
@@ -43,7 +43,7 @@ function leegeCommit(root: string): void {
   git(root, 'commit', '-q', '--allow-empty', '-m', 'leeg');
 }
 
-// Template-repo (gates.json met onderhoud.repository) op `main` met de bestaande migraties in één eerste commit.
+// Template repo (gates.json with onderhoud.repository) on `main` with the existing migrations in one first commit.
 function repo(): string {
   const root = mkdtempSync(path.join(tmpdir(), 'migratie-volgorde-rerun-'));
   dirs.push(root);
@@ -58,8 +58,8 @@ function repo(): string {
   return root;
 }
 
-// Main met een oudere migratie (tweede commit) en een lege derde commit; `main` wijst naar de derde.
-// Het rerun-scenario checkt de tweede commit uit (detached), het referentiescenario laat HEAD op de base staan.
+// Main with an older migration (second commit) and an empty third commit; `main` points to the third.
+// The rerun scenario checks out the second commit (detached), the reference scenario leaves HEAD on the base.
 function mainMetOudereMigratie(): string {
   const root = repo();
   commitMigratie(root, TUSSEN);
@@ -126,8 +126,8 @@ test('leerpunt #809: een PR-branch met een eigen oudere migratie, terwijl main v
   expect(volgordeHernoemingen(root, 'main')).toHaveLength(1);
 });
 
-// Eigenaarbesluit 2026-11-24 (spec template-update, AC-8): een branch zonder eigen commits die alleen achter main ligt, telt
-// als main en krijgt hetzelfde oordeel als main over die commit.
+// Owner decision 2026-11-24 (spec template-update, AC-8): a branch without its own commits that is only behind main
+// counts as main and gets the same verdict as main about that commit.
 test('template-update/AC-8: leerpunt #809: een branch zonder eigen commits achter main krijgt het oordeel van main over die commit', () => {
   const referentieRoot = mainMetOudereMigratie();
   naarTweedeCommit(referentieRoot);

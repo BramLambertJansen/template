@@ -6,9 +6,10 @@ import * as checkMigrations from '../../scripts/kit/check-migrations.mjs';
 import { secdefRegels, viewRegels } from '../../scripts/kit/check-secdef.mjs';
 import { plan } from '../../scripts/kit/new-resource.mjs';
 
-// Migratiepoorten, deel B (spec migratiepoorten, AC-4, AC-5, AC-11, AC-12, AC-13): de vorm van een migratie. Het testoppervlak
-// staat vast in de spec: check-migrations exporteert `migratieVormRegels(bestanden)` met `bestanden: { naam, sql }[]`.
-// De export bestaat nog niet; de tests lezen hem via de namespace, zodat typecheck en lint slagen.
+// Migration gates, part B (spec migratiepoorten, AC-4, AC-5, AC-11, AC-12, AC-13): the shape of a migration. The test
+// surface is fixed in the spec: check-migrations exports `migratieVormRegels(bestanden)` with
+// `bestanden: { naam, sql }[]`. The export does not exist yet; the tests read it through the namespace, so that
+// typecheck and lint pass.
 const FIXTURES = 'test/rails/fixtures/migrations-vorm';
 
 type Bestand = { naam: string; sql: string };
@@ -26,8 +27,8 @@ function vormStreng(bestanden: Bestand[]): string[] {
   return uit;
 }
 
-// Zolang de export ontbreekt geeft dit een lege lijst, zodat de falende gevallen op een assertie falen (niet op een import).
-// AC-11 en AC-13 gebruiken `vormStreng`: die bewaken groen en moeten falen als de export ontbreekt.
+// As long as the export is missing this gives an empty list, so that the failing cases fail on an assertion (not on an
+// import). AC-11 and AC-13 use `vormStreng`: they guard green and must fail when the export is missing.
 function vorm(bestanden: Bestand[]): string[] {
   return typeof Reflect.get(checkMigrations, 'migratieVormRegels') === 'function' ? vormStreng(bestanden) : [];
 }
@@ -36,13 +37,13 @@ function fixture(naam: string): string[] {
   return vorm([{ naam, sql: readFileSync(path.join(FIXTURES, naam), 'utf8') }]);
 }
 
-// De letterlijke meldingen (AC-12): `db/migrations/<bestand>:<regel>: <wat is fout>; toegestaan: <vorm> (<R-id>)`.
+// The literal messages (AC-12): `db/migrations/<bestand>:<regel>: <wat is fout>; toegestaan: <vorm> (<R-id>)`.
 const DOWN =
   'na -- migrate:down staat SQL; toegestaan: alleen commentaar en witruimte, een migratie heeft geen down (R-DB-07)';
 const UIT =
   'disable row level security is niet toegestaan; toegestaan: RLS blijft aan en geforceerd, zet het niet uit (R-DB-05)';
 const NOFORCE =
-  'no force row level security is niet toegestaan; toegestaan: alleen op app.retention als `alter table app.retention no force row level security;`, daarna alleen `insert into app.retention …;`, daarna `alter table app.retention force row level security;`, in dezelfde migratie en in die volgorde (R-DB-17)';
+  'no force row level security is niet toegestaan; toegestaan: alleen op app.retention als `alter table app.retention no force row level security;`, daarna alleen `insert into app.retention [(…)] values (…);` zonder `on conflict` en zonder `select`, daarna `alter table app.retention force row level security;`, in dezelfde migratie en in die volgorde (R-DB-17)';
 const TRANSACTIE =
   'no force row level security in een migratie met `transaction:false`; toegestaan: de uitzondering van R-DB-17 alleen binnen de migratietransactie, laat `transaction:false` weg (R-DB-17)';
 
@@ -66,7 +67,7 @@ describe('migratiepoorten/AC-4: geen down', () => {
   test('migratiepoorten/AC-4: een down-sectie met alleen commentaar en witruimte, of geen down-sectie, is groen', () => {
     expect(fixture('down-commentaar.sql')).toStrictEqual([]);
     expect(fixture('geen-down.sql')).toStrictEqual([]);
-    // Zonder deze controle zou een check die altijd een lege lijst geeft slagen.
+    // Without this control a check that always gives an empty list would pass.
     expect(fixture('down-drop-function.sql')).toHaveLength(1);
   });
 
@@ -103,8 +104,52 @@ describe('migratiepoorten/AC-5: geen RLS uit', () => {
   test('migratiepoorten/AC-5: de exacte R-DB-17-vorm is groen, ook in hoofdletters en met commentaar en aanhalingstekens', () => {
     expect(fixture('retention-exact.sql')).toStrictEqual([]);
     expect(fixture('retention-exact-hoofdletters.sql')).toStrictEqual([]);
-    // Dezelfde vorm op een andere tabel is geen uitzondering.
+    // The same shape on another table is no exception.
     expect(fixture('no-force-public.sql')).toHaveLength(1);
+  });
+
+  test('migratiepoorten/AC-5: an upsert (on conflict do update) in the retention window is refused', () => {
+    expect(fixture('retention-on-conflict-update.sql')).toStrictEqual([
+      regel('retention-on-conflict-update.sql', 2, NOFORCE),
+    ]);
+  });
+
+  test('migratiepoorten/AC-5: on conflict do nothing in the retention window is refused too', () => {
+    expect(fixture('retention-on-conflict-nothing.sql')).toStrictEqual([
+      regel('retention-on-conflict-nothing.sql', 2, NOFORCE),
+    ]);
+  });
+
+  test('migratiepoorten/AC-5: insert ... select in the retention window is refused', () => {
+    expect(fixture('retention-insert-select.sql')).toStrictEqual([regel('retention-insert-select.sql', 2, NOFORCE)]);
+  });
+
+  test('migratiepoorten/AC-5: a scalar subquery inside values in the retention window is refused', () => {
+    expect(fixture('retention-values-subquery.sql')).toStrictEqual([
+      regel('retention-values-subquery.sql', 2, NOFORCE),
+    ]);
+  });
+
+  test('migratiepoorten/AC-5: insert with a column list and quoted "select" or "on conflict" text stays green', () => {
+    expect(fixture('retention-column-list.sql')).toStrictEqual([]);
+  });
+
+  test("migratiepoorten/AC-5: an upsert hidden behind an escape string E'\\'' in the retention window is refused", () => {
+    expect(fixture('retention-escape-string.sql')).toStrictEqual([regel('retention-escape-string.sql', 2, NOFORCE)]);
+  });
+
+  test('migratiepoorten/AC-5: a plain backslash in an insert inside the retention window is refused (fail-closed)', () => {
+    expect(fixture('retention-backslash.sql')).toStrictEqual([regel('retention-backslash.sql', 2, NOFORCE)]);
+  });
+
+  test('migratiepoorten/AC-5: an update hidden behind a $a$ inside an identifier (t$a$) in the retention window is refused', () => {
+    expect(fixture('retention-dollar-name.sql')).toStrictEqual([regel('retention-dollar-name.sql', 2, NOFORCE)]);
+  });
+
+  test('migratiepoorten/AC-5: an on conflict hidden behind a quoted name containing a single quote in the retention window is refused', () => {
+    expect(fixture('retention-quoted-name-quote.sql')).toStrictEqual([
+      regel('retention-quoted-name-quote.sql', 2, NOFORCE),
+    ]);
   });
 });
 
@@ -130,7 +175,7 @@ describe('migratiepoorten/AC-12: elke melding noemt bestand, regel, norm en toeg
   });
 });
 
-// De migratie die pnpm new:resource schrijft, uit het ongewijzigde sjabloon (zoals test/rails/new-resource.test.ts).
+// The migration that pnpm new:resource writes, from the unchanged template (like test/rails/new-resource.test.ts).
 const NODIG = [
   '.prettierrc.json',
   'db/ids.json',

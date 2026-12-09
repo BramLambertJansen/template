@@ -6,9 +6,9 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { docsKrimp, docsMeldingen, docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { maakRepo, RATCHET, ruimOp } from './schaduw-kit.ts';
 
-// Spec gate-basis (docs/template/specs/gate-basis.md), AC-8 en AC-9: check-docs leest de getrackte bestanden met
-// `git ls-files -z` en geeft bij een ongestagede delete een leesbare uitslag in plaats van een stacktrace. Tijdelijke
-// git-repo's, geen mocks.
+// Spec gate-basis (docs/template/specs/gate-basis.md), AC-8 and AC-9: check-docs reads the tracked files with
+// `git ls-files -z` and on an unstaged delete gives a readable result instead of a stack trace. Temporary git repos,
+// no mocks.
 const dirs: string[] = [];
 afterEach(() => {
   ruimOp();
@@ -28,7 +28,7 @@ function schrijf(dir: string, bestanden: Record<string, string>): void {
   }
 }
 
-/** Een repo met `bestanden` getrackt; de standaard `core.quotePath` staat expliciet aan. */
+/** A repo with `bestanden` tracked; the default `core.quotePath` is explicitly on. */
 function repo(bestanden: Record<string, string>): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'check-docs-index-'));
   dirs.push(dir);
@@ -47,7 +47,7 @@ describe('gate-basis/AC-8: een niet-ASCII-pad in de index', { timeout: 60_000 },
     [CAFE]: '# Café\n\nTekst.\n',
     'docs/a.md': '# A\n\nZie [het café](café.md).\n',
     'README.md': '# Readme\n\nZie [café](docs/café.md).\n',
-    // Een pad in backticks in een agentinstructie telt als verwijzing: het moet in de lijst getrackte bestanden staan.
+    // A path in backticks in an agent instruction counts as a reference: it must be in the list of tracked files.
     'AGENTS.md': '# Agents\n\nZie `docs/café.md`.\n',
   };
 
@@ -65,8 +65,8 @@ describe('gate-basis/AC-8: een niet-ASCII-pad in de index', { timeout: 60_000 },
     await expect(docsMeldingen(dir)).resolves.toBeInstanceOf(Array);
   });
 
-  // Zonder `-z` citeert git `docs/café.md` als "docs/caf\\303\\251.md": het pad valt dan buiten alle regels, ook die van het
-  // bestand zelf. Een dode link in het bestand moet dus gemeld worden (bewijs dat het gelezen wordt).
+  // Without `-z` git quotes `docs/café.md` as "docs/caf\\303\\251.md": the path then falls outside all rules, also
+  // those of the file itself. A dead link in the file must therefore be reported (evidence that it is read).
   test('gate-basis/AC-8: een dode link in docs/café.md zelf wordt gemeld (het bestand telt mee voor alle regels)', async () => {
     const dir = repo({ ...bestanden, [CAFE]: '# Café\n\nZie [weg](bestaat-niet.md).\n' });
     expect(sleutels(await docsViolations(dir))).toContain(`docs:${CAFE}:link:bestaat-niet.md`);
@@ -85,7 +85,7 @@ describe('gate-basis/AC-9: een getrackt .md-bestand dat met rm is verwijderd', {
   const PAD = `docs:index-zonder-bestand:${WEG}`;
   const TEKST = `${WEG} staat in de index maar niet op schijf; git rm ${WEG} (verwijderen) of git restore ${WEG} (terugzetten)`;
 
-  /** Een template-repo met origin/main en `docs/notities.md` getrackt en gecommit, daarna met `rm` verwijderd. */
+  /** A template repo with origin/main and `docs/notities.md` tracked and committed, then deleted with `rm`. */
   function metVerwijderdeNotities(): string {
     const dir = maakRepo({ register: [], extraBestanden: { [WEG]: '# Notities\n\nTekst.\n' } });
     expect(git(dir, 'ls-files', WEG)).toBe(WEG);

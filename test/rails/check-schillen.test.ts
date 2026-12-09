@@ -4,9 +4,10 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { receptFouten, schillenFouten } from '../../scripts/kit/check-schillen.mjs';
 
-// Spec schillen, AC-11, AC-13 en AC-14: de check die elke schil aan de contracttest koppelt (schillenFouten) en de toets op
-// het recept "Een tweede schil" in docs/gouden-pad.md (receptFouten). De fixture-repo's staan in een tijdelijke map onder
-// TMPDIR (test/setup/tmp-root.ts ruimt op), als .tsx-tekst, zodat er geen fixtures in typecheck, lint of depcruise komen.
+// Spec schillen, AC-11, AC-13 and AC-14: the check that links every shell to the contract test (schillenFouten) and the
+// test of the recipe "Een tweede schil" in docs/gouden-pad.md (receptFouten). The fixture repos are in a temporary
+// directory under TMPDIR (test/setup/tmp-root.ts cleans up), as .tsx text, so that no fixtures end up in typecheck,
+// lint or depcruise.
 
 const repo = path.join(import.meta.dirname, '../..');
 const VERWIJZING = 'Een tweede schil';
@@ -21,7 +22,7 @@ function put(root: string, rel: string, text: string): void {
   writeFileSync(file, text);
 }
 
-// --- Fixtures voor schillenFouten ---------------------------------------------------------------------------------------
+// --- Fixtures for schillenFouten -------------------------------------------------------------------------------------
 const frameImport = "import { ShellFrame } from '#core/web/ui/shell-frame.tsx';\n";
 const schilSource = (name: string) =>
   `${frameImport}export function ${name}({ children }) {\n  return <ShellFrame header={null} nav={null}>{children}</ShellFrame>;\n}\n`;
@@ -124,7 +125,7 @@ describe('schillen/AC-11: een layoutroute zonder geregistreerde schil', () => {
       routeSource('/_app/account', 'AccountPage', '#web/features/account/account-page.tsx'),
     );
     put(root, 'src/web/features/account/account-page.tsx', layoutWith('AccountPage', '<main>account</main>'));
-    // Een geneste layout zonder pad valt bewust buiten de check.
+    // A nested layout without a path falls outside the check on purpose.
     put(
       root,
       'src/web/routes/_app/_stap.tsx',
@@ -216,7 +217,7 @@ describe('schillen/AC-14: ShellFrame buiten de schilmappen', () => {
   });
 });
 
-// --- Fixtures voor receptFouten -----------------------------------------------------------------------------------------
+// --- Fixtures for receptFouten ---------------------------------------------------------------------------------------
 const GOUDEN_PAD = 'docs/gouden-pad.md';
 const SKILL = '.claude/skills/nieuw-scherm/SKILL.md';
 const VEREIST = [
@@ -242,7 +243,7 @@ interface ReceptOptions {
   readonly zonderSectie?: boolean;
 }
 
-// Een root met alle bestanden uit het recept en een sectie die de vereiste verwijzingen noemt (elk in backticks).
+// A root with all files from the recipe and a section that names the required references (each in backticks).
 function receptRoot({ weg, extra, skill = goedeSkill, zonderSectie = false }: ReceptOptions = {}): string {
   const root = emptyRoot();
   for (const file of BESTANDEN) put(root, file, '// fixture\n');
@@ -250,7 +251,7 @@ function receptRoot({ weg, extra, skill = goedeSkill, zonderSectie = false }: Re
   regels.push('- Een route: `src/web/routes/_<naam>.tsx`, met regel `docs/gouden-pad.md:3`.');
   if (extra !== undefined) regels.push(`- ${extra}`);
   const sectie = zonderSectie ? '' : `## ${VERWIJZING}\n\n${regels.join('\n')}\n\n`;
-  // Een pad buiten de sectie telt niet mee.
+  // A path outside the section does not count.
   put(root, GOUDEN_PAD, `# Gouden pad\n\n${sectie}## Volgende sectie\n\n\`src/bestaat/niet.ts\`\n`);
   put(root, SKILL, skill);
   return root;

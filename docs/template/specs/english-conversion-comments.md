@@ -361,7 +361,7 @@ Part B to V — translations
 - **english-conversion-comments/AC-11** — The same as AC-7 for part F. Test:
   `test/scripts/english-comments-f.test.ts`
 - **english-conversion-comments/AC-12** — The same as AC-7 for part G. Test:
-  `test/scripts/english-comments-g.test.ts` (new)
+  `test/scripts/english-comments-g.test.ts`
 - **english-conversion-comments/AC-13** — The same as AC-7 for part H. Test:
   `test/scripts/english-comments-h.test.ts`
 - **english-conversion-comments/AC-14** — The same as AC-7 for part I. Test:
@@ -377,19 +377,19 @@ Part B to V — translations
   every listed file sorts at or before it, and the boundary is the first file at which the cumulative Dutch comment
   units of `test/hooks` at the part's base reach half of the total. Test: `test/scripts/english-comments-m.test.ts`
 - **english-conversion-comments/AC-19** — The same as AC-7 for part N, and every listed file sorts after the `boundary`
-  of part M's fixture (D6). Test: `test/scripts/english-comments-n.test.ts` (new)
+  of part M's fixture (D6). Test: `test/scripts/english-comments-n.test.ts`
 - **english-conversion-comments/AC-20** — The same as AC-18 for part O and `test/rails` without `test/rails/fixtures/`.
-  Test: `test/scripts/english-comments-o.test.ts` (new)
+  Test: `test/scripts/english-comments-o.test.ts`
 - **english-conversion-comments/AC-21** — The same as AC-19 for part P after the `boundary` of part O's fixture. Test:
-  `test/scripts/english-comments-p.test.ts` (new)
+  `test/scripts/english-comments-p.test.ts`
 - **english-conversion-comments/AC-22** — The same as AC-18 for part Q and `test/scripts` with `test/scripts/helpers`,
   without `test/scripts/fixtures/`. Test: `test/scripts/english-comments-q.test.ts`
 - **english-conversion-comments/AC-23** — The same as AC-19 for part R after the `boundary` of part Q's fixture. Test:
-  `test/scripts/english-comments-r.test.ts` (new)
+  `test/scripts/english-comments-r.test.ts`
 - **english-conversion-comments/AC-24** — The same as AC-7 for part S. Test:
   `test/scripts/english-comments-s.test.ts` (new)
 - **english-conversion-comments/AC-25** — The same as AC-7 for part T. Test:
-  `test/scripts/english-comments-t.test.ts` (new)
+  `test/scripts/english-comments-t.test.ts`
 - **english-conversion-comments/AC-26** — The same as AC-7 for part U, with the `db/tests`, `.css` and `.html` files
   counted by part A's extractor. Test: `test/scripts/english-comments-u.test.ts`
 - **english-conversion-comments/AC-27** — The same as AC-7 for part V, with the non-code files counted by part A's

@@ -57,7 +57,8 @@ No resource from `docs/gouden-pad.md`. Rail work follows existing shapes:
 
 ## Reuse and UX
 
-No screen. Output in Dutch, one line per message. Below, `<tool>` is always `Node`, `pnpm` or
+No screen. Output in Dutch until the English conversion translates it; new lines are English (R-CODE-10). One line per
+message. Below, `<tool>` is always `Node`, `pnpm` or
 `TypeScript`.
 
 **Messages**
@@ -114,8 +115,8 @@ On an error one of these lines follows:
 
 | Source | Fields | Error on |
 |---|---|---|
-| `https://nodejs.org/dist/index.json` | a list with `version` (`v<x.y.z>`; the `v` is dropped), `date` (`JJJJ-MM-DD`) and `lts` (`false` or a code name) | no list, or an element without these fields |
-| `https://registry.npmjs.org/pnpm`, `…/typescript`, `…/typescript-eslint` | `time` (version → ISO timestamp), `dist-tags.latest` and for typescript-eslint `versions.<v>.peerDependencies.typescript` | missing `time` or `dist-tags.latest`, or a missing peer for the version used |
+| `https://nodejs.org/dist/index.json` | a list with `version` (`v<x.y.z>`; the `v` is dropped), `date` (`JJJJ-MM-DD`) and `lts` (`false` or a code name) | no list, an empty list, or an element without these fields |
+| `https://registry.npmjs.org/pnpm`, `…/typescript`, `…/typescript-eslint` | `time` (version → ISO timestamp), `dist-tags.latest` and for typescript-eslint `versions.<v>.peerDependencies.typescript` | missing `time` or `dist-tags.latest`, a `time` without a stable version, or a missing peer for the version used |
 
 ### Pinned versions
 
@@ -208,6 +209,8 @@ On an error one of these lines follows:
     - an answer that is not 2xx;
     - a `fetch` that throws;
     - a source in which a field from the table is missing;
+    - an empty Node list (`Bron: https://nodejs.org/dist/index.json: empty list`);
+    - an npm `time` without a stable version (`Bron: <url>: no stable version in time`);
     - an unknown range or an invalid code name;
     - a missing or invalid pin in `mise.toml`, `package.json` or `pnpm-lock.yaml`.
   - **Then:** the check ends with exit code 2 and the error line, also with `--issue`. With `--issue` it then writes nothing.

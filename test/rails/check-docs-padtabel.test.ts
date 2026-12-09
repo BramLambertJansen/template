@@ -17,8 +17,9 @@ import {
   tekstLijst,
 } from './padtabel-kit';
 
-// check-docs op de padtabel (spec padtabel, Werking 6): samenhangregels, dubbele en !-sleutels, de vloer, de spiegels naar
-// CODEOWNERS en de Edit-`ask` op de afgeleide lijsten, schrijfrecht tegen de afgeleide gates en de oude vorm.
+// check-docs on the path table (spec padtabel, How it works 6): coherence rules, duplicate and ! keys, the floor, the
+// mirrors to CODEOWNERS and the Edit `ask` on the derived lists, write access against the derived gates, and the old
+// shape.
 const PREFIX = '.claude/gates.json: paden.';
 
 async function uitslag(gatesTekst: string, extra: { codeowners?: string[]; ask?: string[] } = {}) {
@@ -54,14 +55,16 @@ describe('padtabel/AC-3 samenhang tussen schrijven en besluit', () => {
 });
 
 describe('padtabel/AC-7 CODEOWNERS en de Edit-ask spiegelen de afgeleide lijsten', () => {
-  // GEWIJZIGD (templateregime, ADR 0089 punt 3): één melding `docs:spiegel:codeowners` voor een CODEOWNERS die afwijkt van de afleiding, niet meer twee sleutels per glob.
+  // CHANGED (templateregime, ADR 0089 point 3): one report `docs:spiegel:codeowners` for a CODEOWNERS that differs from
+  // the derivation, no longer two keys per glob.
   test('CODEOWNERS mist een afgeleide gate en noemt er een te veel: rood (padtabel/AC-7)', async () => {
     const codeowners = [...NIEUW_GATES.filter((g) => g !== 'src/core/**'), 'package.json', 'deploy/**'];
     const keys = (await uitslag(JSON.stringify(nieuw()), { codeowners })).map((v) => v.key);
     expect(keys).toContain('docs:spiegel:codeowners');
   });
 
-  // GEWIJZIGD (templateregime, ADR 0089 punt 3): een CODEOWNERS zonder package.json wijkt af van de afleiding; de sleutel is `docs:spiegel:codeowners`.
+  // CHANGED (templateregime, ADR 0089 point 3): a CODEOWNERS without package.json differs from the derivation; the key
+  // is `docs:spiegel:codeowners`.
   test('CODEOWNERS zonder de jsonGates-sleutel package.json: rood (padtabel/AC-7)', async () => {
     const keys = (await uitslag(JSON.stringify(nieuw()), { codeowners: NIEUW_GATES })).map((v) => v.key);
     expect(keys).toContain('docs:spiegel:codeowners');
@@ -74,7 +77,8 @@ describe('padtabel/AC-7 CODEOWNERS en de Edit-ask spiegelen de afgeleide lijsten
     expect(keys).toContain('docs:spiegel:voorreview:.claude/**');
   });
 
-  // GEWIJZIGD (templateregime, ADR 0089 punt 3): de echte CODEOWNERS is gelijk aan `codeownersTekst` (de besluitkolom van de padtabel), niet aan gates plus jsonGates; de helft over de Edit-ask blijft gelijk.
+  // CHANGED (templateregime, ADR 0089 point 3): the real CODEOWNERS equals `codeownersTekst` (the decision column of
+  // the path table), not gates plus jsonGates; the half about the Edit ask stays the same.
   test('de echte CODEOWNERS is de afleiding uit de padtabel en de Edit-ask precies de afgeleide altijdVragen (padtabel/AC-7)', () => {
     const ruw = object(JSON.parse(readFileSync(path.join(REPO, '.claude/gates.json'), 'utf8')));
     const lijsten = afgeleid(ruw);

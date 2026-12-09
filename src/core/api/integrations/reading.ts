@@ -5,12 +5,12 @@ import { OutboundUsageError } from '../outbound/errors.ts';
 import { outboundForbidden } from '../outbound/marker.ts';
 import type { SwitchReading } from './types.ts';
 
-// De lezing van de schakelaar (spec koppelingsregister, Lezen). Alleen een object uit readSwitch staat in deze WeakSet:
-// een kopie of een nagemaakt object (ook via unsafeCast) geldt niet.
+// The reading of the switch (spec koppelingsregister, Read). Only an object from readSwitch is in this WeakSet:
+// a copy or a forged object (also through unsafeCast) is not valid.
 const issued = new WeakSet<SwitchReading>();
 
-// Leest de stand in de transactie van withUser; alleen onder de markering (route of guardWithUser), anders
-// OutboundUsageError zonder lezing.
+// Reads the state in the transaction of withUser; only under the marker (route or guardWithUser), otherwise
+// OutboundUsageError without a reading.
 export async function readSwitch(tx: Tx, name: string): Promise<SwitchReading> {
   if (!outboundForbidden()) {
     throw new OutboundUsageError('readSwitch: alleen binnen withUser (route of guardWithUser)');
@@ -21,7 +21,7 @@ export async function readSwitch(tx: Tx, name: string): Promise<SwitchReading> {
   return reading;
 }
 
-// Controle 2 van IntegrationClient.call: de lezing komt van readSwitch, hoort bij deze koppeling en is niet te oud.
+// Check 2 of IntegrationClient.call: the reading comes from readSwitch, belongs to this integration and is not too old.
 export function assertReading(reading: SwitchReading, name: string): void {
   if (!issued.has(reading)) throw new OutboundUsageError('client.call: de lezing komt niet van readSwitch');
   if (reading.name !== name) throw new OutboundUsageError(`client.call: de lezing hoort niet bij koppeling '${name}'`);

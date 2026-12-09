@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 
-// V-13 (spec agent-merge, "Bekende gaten"): een programma met een pad (`/usr/bin/gh`, `./gh`) ontliep de weigeringen, die
-// alleen op de kale naam keken. Weigeringen en schrijfdoelen kijken nu naar de naam zonder pad; een toestemming (de
-// leescommando's van de reviewer) blijft het woord zelf, zodat een willekeurig programma dat `gh` heet niets vrijgeeft.
+// V-13 (spec agent-merge, "Known gaps"): a program with a path (`/usr/bin/gh`, `./gh`) escaped the refusals, which
+// looked only at the bare name. Refusals and write targets now look at the name without the path; a permission (the
+// read commands of the reviewer) stays the word itself, so an arbitrary program named `gh` releases nothing.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 const FILES: Record<string, string> = {
@@ -75,7 +75,7 @@ describe('V-13: een volledig pad naar het programma ontloopt de weigering niet',
     },
   );
 
-  // AC-17: de labelhelper is weg; de hoofdsessie labelt niet meer, ook niet met een volledig pad naar gh
+  // AC-17: the label helper is gone; the main session no longer labels, not even with a full path to gh
   test.each([
     { name: '/usr/bin/gh pr edit --add-label', command: '/usr/bin/gh pr edit 1 --add-label bug' },
     { name: '/usr/bin/gh pr create --label', command: '/usr/bin/gh pr create --title t --body b --label bug' },

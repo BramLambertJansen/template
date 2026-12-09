@@ -5,20 +5,20 @@ import { OutboundUsageError } from './errors.ts';
 import type { OutboundMethod, OutboundRequest } from './types.ts';
 import { buildUrl } from './url.ts';
 
-// Aanroepcontrole en het verzoek zelf (spec uitgaande-client, Aanroep). Een fout is een OutboundUsageError, zonder netwerk en
-// zonder parameterwaarde, query of header in de melding.
+// Call check and the request itself (spec uitgaande-client, Call). An error is an OutboundUsageError, without network
+// and without a parameter value, query or header in the message.
 
 export interface PreparedCall<E extends number> {
   readonly url: URL;
   readonly init: RequestInit;
-  // Alleen GET, HEAD of met idempotencyKey mag een poging herhaald worden.
+  // Only GET, HEAD or with an idempotencyKey may an attempt be retried.
   readonly repeatable: boolean;
   readonly expect: readonly E[];
 }
 
 const METHODS: ReadonlySet<string> = new Set(['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE']);
 const WITH_BODY: ReadonlySet<string> = new Set(['POST', 'PUT', 'PATCH']);
-// 1 t/m MAX_ID_LENGTH zichtbare ASCII-tekens.
+// 1 up to and including MAX_ID_LENGTH visible ASCII characters.
 const KEY = /^[\x21-\x7E]+$/;
 
 const fail = (message: string): never => {
@@ -39,7 +39,7 @@ function checkKey(key: string | undefined): void {
     fail(`idempotencyKey moet 1 t/m ${String(MAX_ID_LENGTH)} zichtbare ASCII-tekens zijn`);
 }
 
-// JSON.stringify geeft undefined voor bijv. een functie; het lib-type zegt alleen string.
+// JSON.stringify returns undefined for e.g. a function; the lib type says only string.
 function stringify(value: unknown): string | undefined {
   return JSON.stringify(value);
 }

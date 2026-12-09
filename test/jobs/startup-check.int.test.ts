@@ -2,8 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { createJobsCheck, createPool } from '../../src/core/api/db/testing.ts';
 import { required } from './harness.ts';
 
-// Opstartcontrole van de jobs-verbinding (spec achtergrondtaken, jobs/AC-44; ADR 0049 punt 3): slaagt met JOBS_DATABASE_URL,
-// faalt bij een geweigerde login en bij de gegevens van een andere rol. Echte database (`pnpm test:db`).
+// Startup check of the jobs connection (spec achtergrondtaken, jobs/AC-44; ADR 0049 point 3): succeeds with JOBS_DATABASE_URL,
+// fails on a refused login and on the credentials of another role. Real database (`pnpm test:db`).
 async function checkWith(url: string): Promise<void> {
   const pool = createPool(url, { applicationName: 'jobs-check-test', max: 1 });
   try {

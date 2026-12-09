@@ -248,7 +248,7 @@ describe('feiten.mjs fouttak (bewaking-zichtbaar/AC-4)', () => {
     const root = tijdelijk();
     const kit = path.join(root, 'scripts/kit');
     mkdirSync(kit, { recursive: true });
-    for (const naam of ['feiten.mjs', 'toolchain.mjs'])
+    for (const naam of ['feiten.mjs', 'toolchain.mjs', 'woordtabel.mjs'])
       writeFileSync(path.join(kit, naam), readFileSync(path.join(REPO, 'scripts/kit', naam)));
     writeFileSync(path.join(root, 'mise.toml'), readFileSync(path.join(REPO, 'mise.toml')));
 

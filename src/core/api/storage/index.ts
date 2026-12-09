@@ -1,4 +1,4 @@
-// Bestandsopslag (spec bestandsopslag, ADR 0060). testing.ts (fileStorageContract) staat hier bewust niet in: alleen tests.
+// File storage (spec bestandsopslag, ADR 0060). testing.ts (fileStorageContract) is deliberately not here: tests only.
 export {
   defineFileStorage,
   isFileKey,

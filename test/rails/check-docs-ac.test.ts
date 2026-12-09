@@ -7,13 +7,13 @@ import { acDekking } from '../../rails/hooks/lib/ac-dekking.mjs';
 import { boomWerkmap } from '../../scripts/kit/ac-dekking.mjs';
 import { docsKrimp } from '../../scripts/kit/check-docs.mjs';
 
-// check-docs regel 6 (ADR 0104, spec gebouwd-zonder-nummer): AC-dekking. Een AC is gebouwd als een testbestand (`*.test.*`,
-// `*.spec.*`, `db/tests/**`, `e2e/**`, `test/**`) `<specnaam>/AC-n` of `<namespace>/AC-n` als heel woord noemt. De check is
-// een ratchet tegenover de merge-base met origin/main in `docsKrimp`: een AC die op de basis gebouwd was en nu niet meer,
-// is rood (sleutel `docs:ac:<spec>:<AC-n>`). Een los `AC-n`, ook met de specnaam of namespace in hetzelfde bestand of op
-// dezelfde regel, dekt niet. Specnaam `mijn-spec`, namespace `mijn`: bewust verschillend.
-// Elk geval: de basis (origin/main) heeft de spec `goedgekeurd` met een test die `mijn/AC-1` noemt; de werkmap vervangt
-// die test door de inhoud van het geval.
+// check-docs rule 6 (ADR 0104, spec gebouwd-zonder-nummer): AC coverage. An AC is built if a test file (`*.test.*`,
+// `*.spec.*`, `db/tests/**`, `e2e/**`, `test/**`) names `<specnaam>/AC-n` or `<namespace>/AC-n` as a whole word. The
+// check is a ratchet against the merge base with origin/main in `docsKrimp`: an AC that was built on the base and no
+// longer is, is red (key `docs:ac:<spec>:<AC-n>`). A bare `AC-n`, even with the spec name or namespace in the same file
+// or on the same line, does not cover. Spec name `mijn-spec`, namespace `mijn`: different on purpose.
+// Each case: the base (origin/main) has the spec `goedgekeurd` with a test that names `mijn/AC-1`; the worktree
+// replaces that test with the content of the case.
 const dirs: string[] = [];
 beforeEach(() => {
   vi.stubEnv('GITHUB_ACTIONS', 'false');
@@ -63,7 +63,7 @@ const SPEC = 'docs/specs/mijn-spec.md';
 const BASIS_TEST = 'test/basis.test.ts';
 const DEKT = "test('mijn/AC-1: doet iets', () => {});\n";
 
-/** Basis: spec en een dekkende test op origin/main; head: `head` in de werkmap, getrackt. Geeft de docsKrimp-sleutels. */
+/** Base: spec and a covering test on origin/main; head: `head` in the worktree, tracked. Returns the docsKrimp keys. */
 async function krimpKeys(status: string, head: Record<string, string | null>): Promise<string[]> {
   const root = mkdtempSync(path.join(tmpdir(), 'check-docs-ac-'));
   dirs.push(root);
@@ -78,7 +78,7 @@ async function krimpKeys(status: string, head: Record<string, string | null>): P
   return violations.map((violation) => violation.key).filter((key) => key.startsWith('docs:ac:'));
 }
 
-/** Het AC-verlies tegenover de merge-base voor een goedgekeurde spec waarvan de test door `head` is vervangen. */
+/** The AC loss against the merge base for an approved spec whose test has been replaced by `head`. */
 const acKeys = (head: Record<string, string | null>) => krimpKeys('goedgekeurd', head);
 
 test('een goedgekeurde spec waarvan de enige test verdwijnt: overtreding docs:ac:<spec>:<AC-n> (strikt kanaal)', async () => {
@@ -125,7 +125,7 @@ test('het AC-id en de specnaam in verschillende bestanden dekken niet', async ()
   expect(keys).toStrictEqual(['docs:ac:mijn-spec:AC-1']);
 });
 
-// Alleen een `goedgekeurde` spec heeft een stand; `voorstel` en `vervallen` worden niet gecontroleerd, ook niet bij verlies.
+// Only a `goedgekeurde` spec has a state; `voorstel` and `vervallen` are not checked, not even on a loss.
 test.each(['voorstel', 'vervallen'])(
   'een spec met status %s wordt niet gecontroleerd, ook niet bij verlies',
   async (status) => {

@@ -4,10 +4,11 @@ import { describe, expect, test } from 'vitest';
 import { exportVan, roep, testpaden } from '../hooks/follow-up-kit';
 import { expectAbsent } from '../support/absence';
 
-// B2 (docs/specs/taakmandaat-vervolg.md, mandate-follow-up/AC-10 t/m AC-13 en AC-22): `check:roadmap` leest voor een spec die naar
-// `gebouwd` gaat alleen `status: gebouwd # #<PR>; gevalideerd: <40 hex>`, met dezelfde code als het rolhek
-// (`documentInfo` en `builtReference` in `rails/hooks/lib/document-state.mjs`). Inline invoer: elke regel van AC-10 is één statusregel in een spec die naar gebouwd gaat.
-// De gewijzigde bestaande gevallen staan in test/rails/check-roadmap.test.ts (spec "Bestaande tests die wijzigen").
+// B2 (docs/specs/taakmandaat-vervolg.md, mandate-follow-up/AC-10 to AC-13 and AC-22): for a spec that goes to
+// `gebouwd`, `check:roadmap` reads only `status: gebouwd # #<PR>; gevalideerd: <40 hex>`, with the same code as the
+// role gate (`documentInfo` and `builtReference` in `rails/hooks/lib/document-state.mjs`). Inline input: every line of
+// AC-10 is one status line in a spec that goes to built.
+// The changed existing cases are in test/rails/check-roadmap.test.ts (spec "Bestaande tests die wijzigen").
 const ROADMAP_MODULE = ['../../scripts/kit', 'check-roadmap.mjs'].join('/');
 const DOCUMENT_STATE_MODULE = ['../../rails/hooks/lib', 'document-state.mjs'].join('/');
 const SCRIPT = path.join(import.meta.dirname, '../../scripts/kit/check-roadmap.mjs');
@@ -72,8 +73,9 @@ async function meldingen(opties: Opties): Promise<Melding[]> {
 
 const STATUSREGELS: [regel: string, geldig: boolean, bestanden?: string[]][] = [
   [`status: gebouwd # #130; gevalideerd: ${SHA}`, true],
-  // GEWIJZIGD (gebouwd-zonder-nummer/AC-13, ADR 0062): `gebouwd # #<PR>` zonder SHA is bouwbewijs in de eigen PR; het PR-nummer
-  // toetst geen check meer (ADR 0089 punt 5), check:roadmap en builtReference lezen de vorm met dezelfde code.
+  // CHANGED (gebouwd-zonder-nummer/AC-13, ADR 0062): `gebouwd # #<PR>` without a SHA is build evidence in its own PR;
+  // no check tests the PR number any more (ADR 0089 point 5), check:roadmap and builtReference read the shape with the
+  // same code.
   ['status: gebouwd # #130', true],
   ['status: gebouwd # test/rails/x.test.ts', false],
   ['status: gebouwd # db/tests/x.sql', false, ['db/tests/x.sql']],
@@ -83,8 +85,8 @@ const STATUSREGELS: [regel: string, geldig: boolean, bestanden?: string[]][] = [
   [`status: gebouwd # #130; gevalideerd: ${'a'.repeat(39)}`, false],
 ];
 
-// GEWIJZIGD (gebouwd-zonder-nummer/AC-1, ADR 0095): elke statusregel `status: gebouwd` is bouwbewijs, met of zonder commentaar;
-// geen invoer geeft nog spec:bewijs.
+// CHANGED (gebouwd-zonder-nummer/AC-1, ADR 0095): every status line `status: gebouwd` is build evidence, with or
+// without a comment; no input gives spec:bewijs any more.
 describe('mandate-follow-up/AC-10: elke gebouwd-regel is bewijs, geen invoer geeft spec:bewijs (gebouwd-zonder-nummer/AC-1)', () => {
   test.each(STATUSREGELS)('%s', async (regel, _geldig, bestanden = []) => {
     const keys = (await meldingen({ basis: GOEDGEKEURD, head: specMet(regel), bestanden })).map((m) => m.key);
@@ -98,8 +100,8 @@ describe('mandate-follow-up/AC-10: elke gebouwd-regel is bewijs, geen invoer gee
 });
 
 describe('mandate-follow-up/AC-12: dezelfde parser als het rolhek (document-state.mjs)', () => {
-  // GEWIJZIGD (gebouwd-zonder-nummer/AC-1, ADR 0095): builtReference leest nog alleen de oude `# #<PR>`-vorm; check:roadmap
-  // eist die niet meer, dus de uitkomst van check:roadmap hangt niet meer van builtReference af.
+  // CHANGED (gebouwd-zonder-nummer/AC-1, ADR 0095): builtReference still reads only the old `# #<PR>` shape;
+  // check:roadmap no longer demands it, so the outcome of check:roadmap no longer depends on builtReference.
   test.each(STATUSREGELS)(
     'builtReference blijft de oude vorm lezen en check:roadmap meldt niets voor %s',
     async (regel, geldig, bestanden = []) => {
@@ -117,8 +119,8 @@ describe('mandate-follow-up/AC-12: dezelfde parser als het rolhek (document-stat
     expect(keys).toStrictEqual([]);
   });
 
-  // GEWIJZIGD (ADR 0104, gebouwd-zonder-nummer/AC-24): check-roadmap leest de stand uit de gedeelde AC-dekking
-  // (`acDekking`, rails/hooks/lib/ac-dekking.mjs) en niet meer uit `documentInfo` of `builtReference`.
+  // CHANGED (ADR 0104, gebouwd-zonder-nummer/AC-24): check-roadmap reads the state from the shared AC coverage
+  // (`acDekking`, rails/hooks/lib/ac-dekking.mjs) and no longer from `documentInfo` or `builtReference`.
   test('check-roadmap.mjs heeft geen eigen statusparser en gebruikt acDekking', () => {
     const bron = readFileSync(SCRIPT, 'utf8');
     expect(bron).toContain('acDekking');

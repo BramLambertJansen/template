@@ -133,7 +133,9 @@ n/a — no external service of the app; pnpm fetches packages from the registry 
 - **pnpm-sandbox/AC-9** — Given a pnpm stub that writes its pid and then sleeps 60 s, when the CLI runs with
   `--modus setup` and receives SIGTERM after the stub has started, then the CLI stops within 5 s with exit code 143 and
   `✗ pnpm install gestopt door SIGTERM` on stderr, the stub process no longer exists and there is no
-  `pnpm-setup-` directory left under `TMPDIR`. The same with SIGINT gives exit code 130. Test: `test/scripts/pnpm-installeer.test.ts`
+  `pnpm-setup-` directory left under `TMPDIR`. The same with SIGINT gives exit code 130 and with SIGHUP 129. The signal
+  handlers are registered before the base directory is created and removed only after its cleanup, so a signal in
+  between does not leave it behind. Test: `test/scripts/pnpm-installeer.test.ts`
 
 ## Edge cases
 

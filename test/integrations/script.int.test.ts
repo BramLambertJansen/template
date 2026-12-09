@@ -12,12 +12,12 @@ import { guardWithUser } from '../../src/core/api/outbound/index.ts';
 import { startFakePartner, type FakePartner } from '../../src/core/api/outbound/testing.ts';
 import { required } from '../auth/harness.ts';
 
-// Spec koppelingsregister, het script `pnpm integration:switch --name <naam> --on|--off` (OV-7, OV-8): AC-4 (aan, daarna
-// uit via het script; een nieuwe lezing plus call doet geen aanroep) en AC-10 (een onbekende naam stopt met een melding,
-// zonder databasewijziging). Het script schrijft echt (eigen verbinding als app_migrator, committed); daarom krijgt elke
-// run eigen namen, en een rij voor een naam buiten het register wordt genegeerd (spec, Randgevallen).
-// Aanname voor de developer: scripts/integration-switch.mjs exporteert
-// `switchIntegration(pool, integrations, { name, enabled })` en draait de CLI alleen onder `import.meta.main`.
+// Spec koppelingsregister, the script `pnpm integration:switch --name <naam> --on|--off` (OV-7, OV-8): AC-4 (on, then
+// off via the script; a new reading plus call makes no call) and AC-10 (an unknown name stops with a message, without a
+// database change). The script really writes (its own connection as app_migrator, committed); so each run gets its own
+// names, and a row for a name outside the registry is ignored (spec, Edge cases).
+// Assumption for the developer: scripts/integration-switch.mjs exports
+// `switchIntegration(pool, integrations, { name, enabled })` and runs the CLI only under `import.meta.main`.
 
 const root = path.resolve(import.meta.dirname, '../..');
 const migratorUrl = required('MIGRATOR_DATABASE_URL');
@@ -88,11 +88,11 @@ describe('koppelingsregister/AC-4: aan, daarna uit via het script', () => {
     await expect(client.call(off, ping)).rejects.toMatchObject({ code: 'UPSTREAM_UNAVAILABLE' });
     expect(partner.calls('GET /ping')).toBe(1);
 
-    // Randgeval (OV-3): de oude lezing (aan) geldt nog tot de grens.
+    // Edge case (OV-3): the old reading (on) still holds until the limit.
     expect(await client.call(on, ping)).toStrictEqual(pong);
     expect(partner.calls('GET /ping')).toBe(2);
 
-    // OV-7: de auditregels dragen db_role app_migrator en geen actor.
+    // OV-7: the audit rows carry db_role app_migrator and no actor.
     expect(await rowsFor(name)).toStrictEqual({
       switches: [{ name, enabled: false }],
       audit: [

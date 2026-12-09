@@ -155,9 +155,21 @@ export function verifyWorktree({ root, base }) {
     );
 }
 
+/**
+ * Stops early when the PR is merged (spec ci-bewijs/AC-8), before the head and branch comparison.
+ * @param {{ merged: boolean, mergeSha: string | null }} pr @param {number} number
+ */
+function stopIfMerged(pr, number) {
+  if (pr.merged)
+    throw new Error(
+      `PR #${String(number)} is already merged (merge commit ${String(pr.mergeSha)}); start new work from origin/main`,
+    );
+}
+
 /** @param {{ root: string, head: string, base: string, authority: import('../../rails/hooks/lib/task-authority.mjs').Authority, number: number }} context */
 function verifyHead(context) {
   const pr = pullRequest(context.authority.repository, context.number);
+  stopIfMerged(pr, context.number);
   if (
     pr.headSha !== context.head ||
     pr.branch !== context.authority.branch ||
@@ -263,7 +275,9 @@ async function verifyZonderWerkmap({ authority, number, watch }) {
   const verwacht = { branch: authority.branch, head: pullRequest(authority.repository, number).headSha };
   if (!/^[0-9a-f]{40}$/.test(verwacht.head)) throw new Error('Geen vertrouwde verplichte checks of geldige commit');
   const bewaak = () => {
-    if (!prHeadKlopt(pullRequest(authority.repository, number), verwacht))
+    const pr = pullRequest(authority.repository, number);
+    stopIfMerged(pr, number);
+    if (!prHeadKlopt(pr, verwacht))
       throw new Error('PR, branch of head wijkt af van de gecontroleerde commit; bewijs opnieuw ophalen');
   };
   await volgChecks({

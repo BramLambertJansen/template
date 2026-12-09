@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 
-// WS-04 punt 4: lokaal vergelijkt scripts/runner.sh de HOST_FILES met de merge-base met origin/main (dus ook gecommitte
-// wijzigingen), in CI (CI=true) alleen met HEAD. "Voorbij de guard" is waarneembaar: de docker-stub logt elke aanroep.
+// WS-04 point 4: locally scripts/runner.sh compares the HOST_FILES with the merge-base with origin/main (so committed
+// changes too), in CI (CI=true) only with HEAD. "Past the guard" is observable: the docker stub logs every call.
 const SCRIPT = readFileSync(path.join(import.meta.dirname, '../../scripts/runner.sh'), 'utf8');
 const dirs: string[] = [];
 
@@ -30,7 +30,7 @@ function commitFile(repo: string, rel: string, text: string) {
   git(repo, 'commit', '-q', '-m', rel);
 }
 
-/** Tijdelijke repo met runner.sh, een host-bestand, een docker-stub en (met `remote`) een bare origin/main. */
+/** A temporary repo with runner.sh, a host file, a docker stub and (with `remote`) a bare origin/main. */
 function makeRepo(remote: boolean) {
   const repo = mkdtempSync(path.join(tmpdir(), 'runner-guard-'));
   const stubs = mkdtempSync(path.join(tmpdir(), 'runner-stubs-'));
@@ -95,7 +95,7 @@ describe('scripts/runner.sh: HOST_FILES tegen origin/main (lokaal)', () => {
     expect(result.stderr).toContain('git fetch origin');
   });
 
-  // Regressie (slaagt ook op de oude code): niet-gecommitte wijziging blijft geweigerd.
+  // Regression (also passes on the old code): an uncommitted change stays refused.
   test('regressie: niet-gecommitte wijziging van een host-bestand: exit 1', () => {
     const env = makeRepo(true);
     writeFileSync(path.join(env.repo, 'scripts/x.sh'), 'echo vuil\n');
@@ -103,7 +103,7 @@ describe('scripts/runner.sh: HOST_FILES tegen origin/main (lokaal)', () => {
     expect(run(env).status).toBe(1);
   });
 
-  // Regressie: schone branch gaat voorbij de guard (op de oude code ook).
+  // Regression: a clean branch goes past the guard (on the old code too).
   test('regressie: schone branch: voorbij de guard (docker bereikt, exit 0)', () => {
     const env = makeRepo(true);
     commitFile(env.repo, 'src/a.ts', 'export {};\n');
@@ -113,7 +113,7 @@ describe('scripts/runner.sh: HOST_FILES tegen origin/main (lokaal)', () => {
     expect([result.status, result.reachedDocker]).toStrictEqual([0, true]);
   });
 
-  // Regressie: de vergelijking gaat met de merge-base, niet met de punt van origin/main.
+  // Regression: the comparison is with the merge-base, not with the tip of origin/main.
   test('regressie: wijziging die alleen op origin/main zit (branch loopt achter): voorbij de guard', () => {
     const env = makeRepo(true);
     git(env.repo, 'checkout', '-q', 'main');
@@ -136,7 +136,7 @@ describe('scripts/runner.sh: HOST_FILES tegen origin/main (lokaal)', () => {
 });
 
 describe('scripts/runner.sh: in CI (CI=true) alleen tegen HEAD', () => {
-  // Regressie: op de oude code ook door.
+  // Regression: passes on the old code too.
   test('regressie: gecommitte wijziging t.o.v. origin/main gaat door', () => {
     const env = makeRepo(true);
     commitFile(env.repo, 'scripts/x.sh', 'echo nieuw\n');

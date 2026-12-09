@@ -2,15 +2,16 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 
-// De deny-regel op `*secret*` wordt ook sandbox-`denyRead`, en de sandbox maskeert elk bestand dat past. Over de hele
-// repo (`./**/*secret*`) raakte dat ook node_modules (better-auth `secret-utils.mjs`, jose `generate_secret.js`): typed
-// lint, unit-tests en de pre-push-hook faalden alleen in de sandbox. `allowRead` kan dat niet heropenen (een specifiekere
-// weigering wint). Daarom één regel per getrackte map, en deze test faalt zodra een getrackte map niet gedekt is: zo is
-// de bescherming niet smaller dan vóór de wijziging (docs/reviews/2026-10-13-wrijving.md, S-2). De root-regel is `/*secret*`:
-// `./*secret*` is een kale bestandsnaam en matcht net als `.env` op elke diepte, dus ook in node_modules; een enkele `/`
-// verankert aan de projectroot en `*` gaat niet door `/` heen (code.claude.com/docs/en/permissions). Om dezelfde reden is
-// `.claude` per getrackte submap gedekt: `./.claude/**/*secret*` raakte de node_modules in `.claude/worktrees/`. "Niet
-// smaller" geldt dus voor getrackte inhoud; ongetrackte `.claude`-inhoud (de worktrees) valt alleen onder `.env*`.
+// The deny rule on `*secret*` also becomes sandbox `denyRead`, and the sandbox masks every file that matches. Over the
+// whole repo (`./**/*secret*`) that also hit node_modules (better-auth `secret-utils.mjs`, jose `generate_secret.js`):
+// typed lint, unit tests and the pre-push hook failed only in the sandbox. `allowRead` cannot reopen that (a more
+// specific refusal wins). Hence one rule per tracked directory, and this test fails as soon as a tracked directory is
+// not covered: so the protection is not narrower than before the change (docs/reviews/2026-10-13-wrijving.md, S-2).
+// The root rule is `/*secret*`: `./*secret*` is a bare file name and, like `.env`, matches at any depth, so also in
+// node_modules; a single `/` anchors to the project root and `*` does not cross `/`
+// (code.claude.com/docs/en/permissions). For the same reason `.claude` is covered per tracked subdirectory:
+// `./.claude/**/*secret*` hit the node_modules in `.claude/worktrees/`. "Not narrower" thus holds for tracked content;
+// untracked `.claude` content (the worktrees) is only covered by `.env*`.
 type Json = Record<string, unknown>;
 
 function section(value: unknown): Json {
@@ -36,7 +37,7 @@ function dirsOf(files: string[], depth: number): string[] {
   return [...new Set(dirs)].filter((dir) => dir !== '');
 }
 
-// `.claude` zelf niet: daarin staan de worktrees met eigen node_modules; zijn getrackte submappen tellen wel.
+// Not `.claude` itself: it holds the worktrees with their own node_modules; its tracked subdirectories do count.
 const trackedDirs = [
   ...dirsOf(trackedFiles, 1).filter((dir) => dir !== '.claude'),
   ...dirsOf(
@@ -72,9 +73,9 @@ test('de grens blijft: sandbox verplicht, geen ontsnapping, inloggegevens en .en
   );
 });
 
-// ADR 0083 punt 1 (leerpunt #553): een denyWrite-pad dat in de hoofdcheckout niet bestaat, maskeert de sandbox met
-// /dev/null; dan ziet git een bestand `.git/commondir` en breekt elke git-aanroep.
-// GEWIJZIGD (ADR 0091 punt 4, stap 2): de effect-opslag is weg, dus denyWrite is leeg.
+// ADR 0083 point 1 (lesson #553): a denyWrite path that does not exist in the main checkout is masked by the sandbox
+// with /dev/null; then git sees a file `.git/commondir` and every git call breaks.
+// CHANGED (ADR 0091 point 4, step 2): the effect storage is gone, so denyWrite is empty.
 test('denyWrite is leeg en bevat geen ./.git/commondir', () => {
   expect(strings(filesystem['denyWrite'])).toStrictEqual([]);
   expect(strings(filesystem['denyWrite'])).not.toContain('./.git/commondir');

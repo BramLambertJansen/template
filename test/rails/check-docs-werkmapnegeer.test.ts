@@ -5,8 +5,8 @@ import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 
-// ADR 0045 punt 23: check-docs faalt als een pad in `werkmapNegeer` (.claude/gates.json) getrackt is of niet onder
-// `.claude/` valt. Aanname: de overtreding heeft een sleutel met "werkmapNegeer" en een bericht met het pad.
+// ADR 0045 point 23: check-docs fails when a path in `werkmapNegeer` (.claude/gates.json) is tracked or does not fall
+// under `.claude/`. Assumption: the violation has a key with "werkmapNegeer" and a message with the path.
 const GATES = ['docs/framework.md', 'scripts/**', 'test/**', '.claude/**'];
 const OWNERS = '/docs/framework.md @e\n/scripts/ @e\n/test/ @e\n/.claude/ @e\n';
 const SETTINGS = JSON.stringify({

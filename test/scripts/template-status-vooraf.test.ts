@@ -1,7 +1,8 @@
-// Leerpunt #808: `template:status` (scripts/kit/template-status.mjs) zet een notitie "Bij een update" met het merkteken
-// "eerst in een eigen PR" (docs/template-changelog.d/README.md) apart bovenaan onder "Vóór de merge (eigen PR):" en de rest
-// onder "Na de merge:". Zonder gemerkte notitie blijft de uitvoer zoals in template-status.test.ts (AC-6). Opzet als daar: een
-// fixture-template en -app zonder netwerk; de wijzigingenlijst op template/main krijgt hier eigen notities.
+// Lesson #808: `template:status` (scripts/kit/template-status.mjs) puts a note "Bij een update" with the marker
+// "eerst in een eigen PR" (docs/template-changelog.d/README.md) separately at the top under
+// "Vóór de merge (eigen PR):" and the rest under "Na de merge:". Without a marked note the output stays as in
+// template-status.test.ts (AC-6). Setup as there: a fixture template and app without network; the changelog on
+// template/main gets its own notes here.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
@@ -24,7 +25,7 @@ import type { Uitkomst } from './template-release-kit';
 
 afterEach(ruimOp);
 
-/** Een app op `versie` bij een template tot en met 0.4.0, met deze notities per release op template/main. */
+/** An app at `versie` with a template up to and including 0.4.0, with these notes per release on template/main. */
 function appMetNotities(versie: string, notities: Record<string, string[]>): string {
   const basis = tijdelijkeMap('template-status-vooraf');
   const template = `${basis}/template`;
@@ -38,7 +39,7 @@ function appMetNotities(versie: string, notities: Record<string, string[]>): str
   return app;
 }
 
-/** Draait `template:status` met het git-schim en controleert dat het niets ophaalde of schreef. */
+/** Runs `template:status` with the git shim and checks that it fetched or wrote nothing. */
 function status(root: string): Uitkomst {
   const schim = maakSchim();
   const voor = toestand(root);

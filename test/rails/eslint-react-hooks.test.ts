@@ -2,9 +2,9 @@ import { ESLint } from 'eslint';
 import tseslint from 'typescript-eslint';
 import { expect, test } from 'vitest';
 
-// Leerpunt #1031: een hook na een vroege return wisselt het aantal hooks per render; React gooit dat pas in de browser.
-// `react-hooks/rules-of-hooks` in eslint.config.js vangt het in src/web en src/core/web. `lintText` past
-// eslint-suppressions.json niet toe: dit zijn fixtures zonder onderdrukking.
+// Lesson #1031: a hook after an early return changes the number of hooks per render; React only throws that in the
+// browser. `react-hooks/rules-of-hooks` in eslint.config.js catches it in src/web and src/core/web. `lintText` does not
+// apply eslint-suppressions.json: these are fixtures without a suppression.
 const eslint = new ESLint({ cwd: process.cwd(), overrideConfig: [tseslint.configs.disableTypeChecked] });
 
 async function hookFouten(filePath: string, code: string): Promise<string[]> {

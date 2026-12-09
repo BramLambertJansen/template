@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 
-// PR 3 (plan alright-ga-hier-een-bright-dahl): de vertrouwde basis origin/main mag ook niet via git-omgevingsvariabelen
-// of een fetch met destination origin/main worden verlegd. Aanvulling op rolhek-vertrouwde-basis.test.ts.
+// PR 3 (plan alright-ga-hier-een-bright-dahl): the trusted base origin/main may not be moved via git environment
+// variables or a fetch with destination origin/main either. Addition to rolhek-vertrouwde-basis.test.ts.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 const ROLLEN = [undefined, 'developer', 'tester', 'reviewer', 'architect'] as const;
@@ -49,7 +49,7 @@ describe('vertrouwde basis: omgevingsvariabelen en fetch-destination', () => {
   });
 
   test.each(['git fetch origin', 'git fetch origin main'])('regressie, mag voor elke rol: %s', (command) => {
-    // Alleen de rollen die git fetch mogen gebruiken (zie rolhek-vertrouwde-basis.test.ts): hoofdsessie en developer.
+    // Only the roles that may use git fetch (see rolhek-vertrouwde-basis.test.ts): main session and developer.
     expect([verdict(command), verdict(command, 'developer')]).toStrictEqual(['allow', 'allow']);
   });
 });

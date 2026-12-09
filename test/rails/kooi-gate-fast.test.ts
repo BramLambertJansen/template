@@ -3,15 +3,16 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence';
 
-// kooi/AC-7 (ADR 0072), het CI- en docs-deel: de job gate:fast installeert altijd bubblewrap en laadt een AppArmor-profiel dat
-// alleen /usr/bin/bwrap een user-namespace geeft, vóór `pnpm gate:fast`; docs/ENVIRONMENT.md noemt bubblewrap als vereiste voor
-// gate:fast. Het doctor-deel staat in test/scripts/doctor.test.ts. Statisch gelezen, zoals test/rails/leerpunt-workflow.test.ts.
+// kooi/AC-7 (ADR 0072), the CI and docs part: the job gate:fast always installs bubblewrap and loads an AppArmor
+// profile that gives only /usr/bin/bwrap a user namespace, before `pnpm gate:fast`; docs/ENVIRONMENT.md names
+// bubblewrap as a requirement for gate:fast. The doctor part is in test/scripts/doctor.test.ts. Read statically, like
+// test/rails/leerpunt-workflow.test.ts.
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const CI = readFileSync(path.join(ROOT, '.github/workflows/ci.yml'), 'utf8');
 const ENVIRONMENT = readFileSync(path.join(ROOT, 'docs/ENVIRONMENT.md'), 'utf8');
 const INSTALL = 'sudo apt-get install -y -q bubblewrap';
 
-/** Het blok van een job: van `  <id>:` tot de volgende job op dezelfde inspringing. */
+/** The block of a job: from `  <id>:` up to the next job at the same indentation. */
 function job(id: string): string {
   const begin = CI.indexOf(`\n  ${id}:\n`);
   expect(begin, `job ${id} in ci.yml`).toBeGreaterThan(-1);
@@ -20,7 +21,7 @@ function job(id: string): string {
   return volgende === -1 ? rest : rest.slice(0, volgende + 1);
 }
 
-/** De stappen van een job, elk vanaf zijn `      - `-regel; commentaar vóór een stap hoort bij de stap ervoor. */
+/** The steps of a job, each from its `      - ` line; a comment before a step belongs to the step before it. */
 function stappen(blok: string): string[] {
   return blok.split(/\n(?= {6}- )/).slice(1);
 }

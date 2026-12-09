@@ -6,8 +6,8 @@ import { AUTH_RATE_LIMIT_KEEP_SECONDS, MAX_PURGE_BATCH } from '../../src/core/sh
 import { Browser, createTestApp } from '../auth/harness.ts';
 import { required } from './harness.ts';
 
-// purgeExpired() voor better_auth (spec achtergrondtaken, deel D: jobs/AC-34 t/m jobs/AC-38): als auth_service op de pool van
-// Better Auth, in batches onder de lock van core.purge_auth. Echte database (`pnpm test:db`); wat de tests committen ruimen ze op.
+// purgeExpired() for better_auth (spec achtergrondtaken, part D: jobs/AC-34 through jobs/AC-38): as auth_service on the pool of
+// Better Auth, in batches under the lock of core.purge_auth. Real database (`pnpm test:db`); what the tests commit they clean up.
 const pool = new pg.Pool({ connectionString: required('AUTH_DATABASE_URL'), max: 4 });
 const purgeExpired = createPurgeExpired(pool);
 const USER = 'pa-user';
@@ -27,7 +27,7 @@ async function cleanup(): Promise<void> {
 
 beforeAll(async () => {
   await cleanup();
-  // Verlopen rijen van andere tests tellen niet mee in de aantallen hieronder.
+  // Expired rows of other tests do not count in the numbers below.
   await purgeExpired();
 });
 beforeEach(async () => {
@@ -42,8 +42,8 @@ afterAll(async () => {
   await pool.end();
 });
 
-// Zet n sessies klaar met een eigen id-prefix.
-// Wat de test van een vi.spyOn op client.query leest: de argumenten van elke aanroep.
+// Sets up n sessions with their own id prefix.
+// What the test reads from a vi.spyOn on client.query: the arguments of each call.
 interface QuerySpy {
   readonly mock: { readonly calls: readonly (readonly unknown[])[] };
 }
@@ -146,7 +146,7 @@ describe('batches (jobs/AC-37)', () => {
       expect(report.session).toBe(MAX_PURGE_BATCH + 1);
       expect(await countRows('better_auth.session', `id like 'pa-batch-%'`)).toBe(0);
       expect(await countRows('better_auth.session', `id = 'pa-valid-1'`)).toBe(1);
-      // Twee batches voor de sessies, één lege batch voor verificaties en één voor rateLimit: elk een eigen transactie.
+      // Two batches for the sessions, one empty batch for verifications and one for rateLimit: each its own transaction.
       const commits = spies.flatMap((spy) => spy.mock.calls).filter((call) => call[0] === 'commit');
       expect(commits).toHaveLength(4);
     } finally {

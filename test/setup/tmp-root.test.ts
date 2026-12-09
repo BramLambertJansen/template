@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
 
-// Leerpunt #396: unit-tests maken tijdelijke mappen onder één per-run hoofdmap (test/setup/tmp-root.ts),
-// die de globalSetup na de run opruimt, zodat /tmp niet volloopt.
+// Lesson #396: unit tests make temporary directories under one per-run root directory (test/setup/tmp-root.ts),
+// which the globalSetup cleans up after the run, so that /tmp does not fill up.
 const RUN_PREFIX = 'vitest-run-';
 
 function runRootOf(dir: string): string | undefined {
@@ -37,7 +37,7 @@ test('AC-1: os.tmpdir() ligt in een per-run vitest-run-hoofdmap direct onder de 
   expect(root, `tmpdir() = ${tmpdir()}`).toBeDefined();
   if (root === undefined) return;
   expect(existsSync(root)).toBe(true);
-  // Direct onder de tmpdir van de aanroeper: geen geneste run-map erboven.
+  // Directly under the caller's tmpdir: no nested run directory above it.
   expect(runRootOf(path.dirname(root))).toBeUndefined();
 });
 

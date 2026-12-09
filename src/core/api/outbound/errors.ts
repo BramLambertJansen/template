@@ -1,7 +1,7 @@
-// Foutklassen van de uitgaande client (spec uitgaande-client): gewone Errors, in een route dus INTERNAL_ERROR. Een melding
-// noemt nooit een parameterwaarde, query of header.
+// Error classes of the outbound client (spec uitgaande-client): ordinary Errors, so INTERNAL_ERROR in a route. A
+// message never names a parameter value, query or header.
 
-// Bij opstart: de configuratie van createOutboundClient klopt niet.
+// At startup: the configuration of createOutboundClient is not right.
 export class OutboundConfigError extends Error {
   constructor(message: string) {
     super(message);
@@ -9,7 +9,7 @@ export class OutboundConfigError extends Error {
   }
 }
 
-// Een verkeerde aanroep van client.call; er gaat niets het net op.
+// A wrong call of client.call; nothing goes out on the network.
 export class OutboundUsageError extends Error {
   constructor(message: string) {
     super(message);
@@ -17,7 +17,7 @@ export class OutboundUsageError extends Error {
   }
 }
 
-// Een aanroep onder de markering (in withUser of afterCommit); er gaat niets het net op.
+// A call under the marker (in withUser or afterCommit); nothing goes out on the network.
 export class OutboundForbiddenError extends Error {
   constructor(message: string) {
     super(message);

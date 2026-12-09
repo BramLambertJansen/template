@@ -2,14 +2,15 @@ import { ESLint } from 'eslint';
 import tseslint from 'typescript-eslint';
 import { expect, test } from 'vitest';
 
-// Spec create-server, AC-11 (R-LAAG-06): pingDatabase en closeDatabase mogen alleen vanuit src/core/api/server.ts en
-// src/core/api/db/** worden geïmporteerd. De regel is no-restricted-imports (op de namen, niet op het pad) in
-// eslint.config.js; dependency-cruiser werkt per module en kan dat niet. Zonder type-informatie, zoals de andere railstests.
+// Spec create-server, AC-11 (R-LAYER-06): pingDatabase and closeDatabase may only be imported from
+// src/core/api/server.ts and src/core/api/db/**. The rule is no-restricted-imports (on the names, not on the path) in
+// eslint.config.js; dependency-cruiser works per module and cannot do that. Without type information, like the other
+// rail tests.
 const eslint = new ESLint({ cwd: process.cwd(), overrideConfig: [tseslint.configs.disableTypeChecked] });
 
 const RULE = 'no-restricted-imports';
 
-// Aantal meldingen van de regel (ook de @typescript-eslint-variant telt) voor deze code op dit pad.
+// Number of messages of the rule (the @typescript-eslint variant counts too) for this code on this path.
 async function restrictedImports(filePath: string, code: string): Promise<number> {
   const [result] = await eslint.lintText(code, { filePath });
   const messages = result?.messages ?? [];
@@ -26,7 +27,7 @@ interface Fixture {
   readonly code: string;
 }
 
-// Buiten de twee plekken: een import van een van de twee namen faalt, ook via een alias, een re-export of beide tegelijk.
+// Outside the two places: an import of either of the two names fails, also via an alias, a re-export or both at once.
 const WEIGERT: Fixture[] = [
   { name: 'pingDatabase in de app (src/api/x.ts)', file: 'src/api/x.ts', code: PING },
   { name: 'closeDatabase in de app (src/api/x.ts)', file: 'src/api/x.ts', code: CLOSE },
@@ -60,7 +61,7 @@ const WEIGERT: Fixture[] = [
   },
 ];
 
-// De toegestane plekken: src/core/api/server.ts en alles onder src/core/api/db/.
+// The allowed places: src/core/api/server.ts and everything under src/core/api/db/.
 const TOEGESTAAN: Fixture[] = [
   {
     name: 'beide namen in src/core/api/server.ts',
@@ -79,7 +80,8 @@ const TOEGESTAAN: Fixture[] = [
   },
 ];
 
-// Controle dat de regel op de namen kijkt en niet op de hele module: de rest van db/index.ts blijft vrij importeerbaar.
+// Control that the rule looks at the names and not at the whole module: the rest of db/index.ts stays freely
+// importable.
 const VRIJ: Fixture[] = [
   {
     name: 'withUser uit dezelfde module in de app',
@@ -91,7 +93,7 @@ const VRIJ: Fixture[] = [
     file: 'src/core/api/http/x.ts',
     code: `import { createAuditFn, readIntegrationSwitch } from '${DB}';\nexport const a = [createAuditFn, readIntegrationSwitch];\n`,
   },
-  // Een namespace-import telt voor ESLint als import van elke naam: de regel mag alleen op de databasemodule slaan.
+  // For ESLint a namespace import counts as an import of every name: the rule may only apply to the database module.
   {
     name: 'een namespace-import uit een andere module',
     file: 'src/api/x.ts',
@@ -104,7 +106,7 @@ const VRIJ: Fixture[] = [
   },
 ];
 
-// De omweg via een namespace-import van de databasemodule zelf valt wel onder de regel.
+// The detour via a namespace import of the database module itself does fall under the rule.
 test('create-server/AC-11: een namespace-import van de databasemodule faalt', async () => {
   const code = `import * as db from '${DB}';\nexport const p = db.pingDatabase;\n`;
   expect(await restrictedImports('src/api/x.ts', code)).toBeGreaterThan(0);

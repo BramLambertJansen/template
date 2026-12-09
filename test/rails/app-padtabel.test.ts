@@ -8,14 +8,14 @@ import { codeownersTekst, eersteGoedkeurder, eigenaarVan } from '../../scripts/k
 import { APP_PAYMENTS, laadAppGlobs, laadLoadConfig, laadSamengevoegd, padenVan } from './app-padtabel-kit';
 import { OUD, REPO, nieuw, nieuwePaden, object } from './padtabel-kit';
 
-// Spec app-padtabel (docs/template/specs/app-padtabel.md): `.claude/gates.app.json` vult de padtabel van de template aan,
-// alleen toevoegen of aanscherpen. Deze tests dekken de pure samenvoeging (rails/hooks/lib/padtabel.mjs), `loadConfig` en
-// het rolhek op het samengevoegde object (AC-1 t/m AC-3, AC-5, AC-6, AC-9) en de CODEOWNERS-tekst (AC-11).
+// Spec app-padtabel (docs/template/specs/app-padtabel.md): `.claude/gates.app.json` extends the path table of the
+// template, only adding or tightening. These tests cover the pure merge (rails/hooks/lib/padtabel.mjs), `loadConfig`
+// and the role gate on the merged object (AC-1 to AC-3, AC-5, AC-6, AC-9) and the CODEOWNERS text (AC-11).
 const RUW = nieuw();
 const echt = (): Record<string, unknown> =>
   object(JSON.parse(readFileSync(path.join(REPO, '.claude/gates.json'), 'utf8')));
 
-/** Een volledige rij in het resultaat van `samengevoegd`. */
+/** A complete row in the result of `samengevoegd`. */
 const rij = (samen: Record<string, unknown>, glob: string): unknown => padenVan(samen)[glob];
 
 describe('app-padtabel/AC-1 samenvoegen zonder en met een app-rij', () => {
@@ -51,7 +51,7 @@ describe('app-padtabel/AC-1 samenvoegen zonder en met een app-rij', () => {
     expect(lijsten.voorReview).toContain('payments/**');
     expect(lijsten.kritiek).toContain('payments/**');
     expect(lijsten.altijdVragen).not.toContain('payments/**');
-    // De rest van de afleiding verandert niet.
+    // The rest of the derivation does not change.
     const zonder = afgeleid(RUW);
     expect(lijsten.altijdVragen).toEqual(zonder.altijdVragen);
     expect(lijsten.gates).toEqual([...zonder.gates, 'payments/**']);
@@ -267,7 +267,7 @@ describe('app-padtabel/AC-6 de vloer telt acht paden, met .claude/gates.app.json
   });
 });
 
-/** Het rolhek met een configuratie; `.claude/gates.app.json` en `payments/x.ts` bestaan niet op schijf. */
+/** The role gate with a configuration; `.claude/gates.app.json` and `payments/x.ts` do not exist on disk. */
 function beslis(config: ReturnType<typeof loadConfig>, file: string, agent?: string) {
   const payload = {
     tool_name: 'Write',
@@ -393,8 +393,8 @@ describe('app-padtabel/AC-11 CODEOWNERS uit het samengevoegde object', () => {
 });
 
 describe('app-padtabel appGlobs (herkomst in feiten.mjs pad)', () => {
-  // `appGlobs(app)` krijgt alleen het app-bestand; in een groen repo overlapt het de template niet (check-docs), dus het zijn
-  // precies de sleutels van `paden`.
+  // `appGlobs(app)` gets only the app file; in a green repo it does not overlap the template (check-docs), so they are
+  // exactly the keys of `paden`.
   test('app-padtabel/AC-10: appGlobs geeft de globs uit het app-bestand', async () => {
     const globs = await laadAppGlobs();
 

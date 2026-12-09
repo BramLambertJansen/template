@@ -1,15 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
-// Spec leerlus-herzien AC-6 (ADR 0081): het signaal en de vorm in de skill en het PR-sjabloon.
-// Op structuur (R-TEST-02): plek, koppen en hun volgorde en de regelvorm die scripts/kit/leerpunt.mjs leest; geen hele zinnen.
+// Spec leerlus-herzien AC-6 (ADR 0081): the signal and the form in the skill and the PR template.
+// On structure (R-TEST-02): place, headings and their order and the line form that scripts/kit/leerpunt.mjs reads; no
+// whole sentences.
 const PLEK = 'Schrappen of vereenvoudigen';
 const skill = readFileSync('.claude/skills/opleveren/SKILL.md', 'utf8');
 const prSjabloon = readFileSync('.github/pull_request_template.md', 'utf8');
 
-/** Stap 8 van `opleveren` tot de volgende genummerde stap of kop. */
+/** Step 8 of `opleveren` up to the next numbered step or heading. */
 function stap8(tekst: string): string {
-  // GEWIJZIGD (english-conversion-rulebook/AC-18): the step is English; was /^8\. Leerpunt/m.
+  // CHANGED (english-conversion-rulebook/AC-18): the step is English; was /^8\. Leerpunt/m.
   const start = tekst.search(/^8\. Lesson/m);
   if (start === -1) return '';
   const rest = tekst.slice(start);
@@ -41,8 +42,9 @@ describe('leerlus-herzien/AC-6 signaal en vorm', () => {
     const regelvorm = `trede ${PLEK}; bewijs meting: <voor> → <na> (<bron>)`;
     expect(stap).toContain(`bewijs meting: <voor> → <na> (<bron>)`);
     expect(prSjabloon).toContain(`- #<nr>: ${regelvorm}`);
-    // GEWIJZIGD (spec gedragsbaseline, ADR 0107): Skill, Padregel en AGENTS.md bewijzen met `baseline:` of `geen baseline:`
-    // en niet meer met een testpad; de trede bij `bewijs <testpad>` is nu `<Type|Check|Gouden pad of generator>`.
+    // CHANGED (spec gedragsbaseline, ADR 0107): Skill, Padregel and AGENTS.md prove with `baseline:` or
+    // `geen baseline:` and no longer with a test path; the step at `bewijs <testpad>` is now
+    // `<Type|Check|Gouden pad of generator>`.
     expect(prSjabloon).toContain('- #<nr>: trede <Type|Check|Gouden pad of generator>; bewijs <testpad>');
   });
 });

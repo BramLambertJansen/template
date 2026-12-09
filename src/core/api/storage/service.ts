@@ -10,14 +10,14 @@ import {
   type UploadUrlRequest,
 } from './port.ts';
 
-// createFileService (spec bestandsopslag, "Poort"): de enige bron van STORAGE_UNAVAILABLE. Elke fout van de adapter, een
-// ontbrekende adapter en een time-out van stat worden hier `new AppError('STORAGE_UNAVAILABLE')`, zonder de oorspronkelijke
-// melding (die lekt niet naar buiten). Een sleutel die niet op ^files/<uuid>$ past, is een fout in de code: een gewone
-// Error, vóór de adapter wordt aangeroepen (AC-31). Handlers krijgen de service via ctx.services.files (deel B).
+// createFileService (spec bestandsopslag, "Port"): the only source of STORAGE_UNAVAILABLE. Every error of the adapter,
+// a missing adapter and a timeout of stat become `new AppError('STORAGE_UNAVAILABLE')` here, without the original
+// message (that does not leak outside). A key that does not match ^files/<uuid>$ is an error in the code: an ordinary
+// Error, before the adapter is called (AC-31). Handlers get the service through ctx.services.files (part B).
 
 export interface FileService {
   readonly available: boolean;
-  // Zonder adapter STORAGE_UNAVAILABLE; elke bestandshandler roept dit als eerste aan.
+  // Without an adapter STORAGE_UNAVAILABLE; every file handler calls this first.
   readonly ensureAvailable: () => void;
   readonly uploadOrigin: string | null;
   readonly createUploadUrl: (request: UploadUrlRequest) => SignedUpload;
@@ -27,7 +27,7 @@ export interface FileService {
 }
 
 export interface FileServiceOptions {
-  // Time-out op stat; standaard STORAGE_CALL_TIMEOUT_MS.
+  // Timeout on stat; default STORAGE_CALL_TIMEOUT_MS.
   readonly timeoutMs?: number;
 }
 

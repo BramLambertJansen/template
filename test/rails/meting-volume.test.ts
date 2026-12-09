@@ -5,12 +5,12 @@ import { expect, test } from 'vitest';
 import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 import { branch, cli, fixture, veld, type Fixture } from './meting-semantiek-kit';
 
-// meting-volume (issue #412): grote meetbestanden mogen niet crashen of kwadratisch vertragen.
+// meting-volume (issue #412): large metrics files may not crash or slow down quadratically.
 const BRANCH = 'feat/volume';
 const BASIS = Date.parse('2026-10-15T10:00:00.000Z');
 const root = process.cwd();
 
-/** Als `cli` uit de kit, maar met een ruime timeout voor grote invoer. */
+/** Like `cli` from the kit, but with a generous timeout for large input. */
 function groot(f: Fixture, args: string[]) {
   return spawnSync(process.execPath, [path.join(root, 'scripts/kit/meting.mjs'), ...args], {
     cwd: f.cwd,
@@ -69,7 +69,7 @@ test('meting-volume AC-2: één sessie met 40.000 events wordt lineair verwerkt'
   expect(ms).toBeLessThan(3000);
 });
 
-// GEWIJZIGD (ADR 0091): de effecttellers zijn weg uit de meting; de verwachte telling noemt ze niet meer.
+// CHANGED (ADR 0091): the effect counters are gone from the metrics; the expected count no longer names them.
 
 test('meting-volume AC-3: gemengde events geven ongewijzigde tellingen per sessie en branch', () => {
   const f = fixture();
@@ -95,7 +95,7 @@ test('meting-volume AC-3: gemengde events geven ongewijzigde tellingen per sessi
 
   expect(result.status).toBe(0);
   const data: unknown = JSON.parse(result.stdout);
-  // GEWIJZIGD (spec agents-leveren, PR-1): de tellingen per rol staan naast weigeringenPerSleutel; de rest is gelijk.
+  // CHANGED (spec agents-leveren, PR-1): the counts per role are next to weigeringenPerSleutel; the rest is the same.
   expect(veld(data, 'sessies', 'sessie')).toEqual({
     prompts: 2,
     promptsPerSleutel: { 'git push': 1, Edit: 1 },

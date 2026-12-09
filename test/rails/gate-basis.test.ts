@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -8,11 +8,11 @@ import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { expectAbsent } from '../support/absence.ts';
 import { maakRepo, RATCHET, ruimOp } from './schaduw-kit.ts';
 
-// Spec gate-basis (docs/template/specs/gate-basis.md), tests vóór de bouw. Eén gedeelde vergelijkingsbasis voor de gates:
+// Spec gate-basis (docs/template/specs/gate-basis.md), tests before the build. One shared comparison base for gates:
 //   scripts/kit/basis.mjs  vergelijkingsbasis(root, base = 'refs/remotes/origin/main')
 //     → { basis: string | null, opMain: boolean, fout: string | null }
-// De module wordt dynamisch geladen: ontbreekt hij, dan faalt elke test op een assertie met een duidelijke melding, niet op
-// een importfout. Tijdelijke git-repo's per toestand uit de tabel in "Ontwerp" van de spec; geen mocks.
+// The module is loaded dynamically: if it is missing, every test fails on an assertion with a clear message, not on an
+// import error. Temporary git repos per state from the table in "Ontwerp" of the spec; no mocks.
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const BASIS_MODULE = path.join(ROOT, 'scripts/kit/basis.mjs');
 
@@ -33,7 +33,7 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-/** Laadt scripts/kit/basis.mjs; een ontbrekende module of functie is een mislukte assertie. */
+/** Loads scripts/kit/basis.mjs; a missing module or function is a failed assertion. */
 async function laadBasis(): Promise<Vergelijk> {
   expect(existsSync(BASIS_MODULE), 'scripts/kit/basis.mjs bestaat niet: de bouw volgt (spec gate-basis)').toBe(true);
   const mod = unsafeCast<Record<string, unknown>>(
@@ -49,7 +49,7 @@ async function vergelijk(dir: string, base?: string): Promise<Uitkomst> {
   return base === undefined ? functie(dir) : functie(dir, base);
 }
 
-/** Een module van de kit, dynamisch en met een eigen vorm, zodat de test compileert vóór en na de bouw. */
+/** A module of the kit, dynamic and with its own shape, so the test compiles before and after the build. */
 async function laadKit(naam: string): Promise<Record<string, unknown>> {
   return unsafeCast<Record<string, unknown>>(
     await import(pathToFileURL(path.join(ROOT, 'scripts/kit', naam)).href),
@@ -76,14 +76,14 @@ function tijdelijkeMap(): string {
   return dir;
 }
 
-/** Een lege repo met `main`; nog geen commit en nog geen `origin/main`. */
+/** An empty repo with `main`; no commit yet and no `origin/main` yet. */
 function nieuweRepo(): string {
   const dir = tijdelijkeMap();
   git(dir, 'init', '-q', '-b', 'main');
   return dir;
 }
 
-/** Een commit met één bestand; geeft de sha. */
+/** A commit with one file; returns the sha. */
 function commit(dir: string, naam: string, inhoud = `${naam}\n`): string {
   schrijf(dir, { [naam]: inhoud });
   git(dir, 'add', '-A');
@@ -93,7 +93,7 @@ function commit(dir: string, naam: string, inhoud = `${naam}\n`): string {
 
 const zetOrigin = (dir: string, ref = 'HEAD') => git(dir, 'update-ref', 'refs/remotes/origin/main', ref);
 
-/** HEAD staat op `origin/main` met `aantal` commits en een schone werkmap; geeft de shas, oudste eerst. */
+/** HEAD is on `origin/main` with `aantal` commits and a clean worktree; returns the shas, oldest first. */
 function opMain(aantal: number): { dir: string; shas: string[] } {
   const dir = nieuweRepo();
   const shas = Array.from({ length: aantal }, (_x, i) => commit(dir, `f${String(i + 1)}.txt`));
@@ -101,7 +101,7 @@ function opMain(aantal: number): { dir: string; shas: string[] } {
   return { dir, shas };
 }
 
-/** Een ondiepe kloon (`git clone --depth 1`) van een bronrepo met twee commits op main. */
+/** A shallow clone (`git clone --depth 1`) of a source repo with two commits on main. */
 function ondiepeKloon(): string {
   const { dir: bron } = opMain(2);
   const ouder = tijdelijkeMap();
@@ -364,7 +364,7 @@ describe(
       [ADR]: '# 0100 — Proces\n\nStatus: geaccepteerd\n',
     };
 
-    /** HEAD op origin/main met een schone werkmap; `eerste` is de commit daarvoor, `laatste` de laatste commit. */
+    /** HEAD on origin/main with a clean worktree; `eerste` is the commit before it, `laatste` the last commit. */
     function opMainMet(eerste: Record<string, string>, laatste: Record<string, string>): string {
       const dir = nieuweRepo();
       schrijf(dir, { ...BASISBESTANDEN, ...eerste });
@@ -459,6 +459,36 @@ describe(
   },
 );
 
+describe('gate-basis/AC-10: a git error is never read as a dirty worktree', { timeout: 60_000 }, () => {
+  /** HEAD on origin/main with two commits and a clean worktree, but the loose object of `HEAD^{tree}` is gone. */
+  function zonderBoomObject(): string {
+    const { dir } = opMain(2);
+    const tree = git(dir, 'rev-parse', 'HEAD^{tree}');
+    const objectPad = path.join(dir, '.git', 'objects', tree.slice(0, 2), tree.slice(2));
+    expect(existsSync(objectPad), `loose object of the tree is missing: ${objectPad}`).toBe(true);
+    chmodSync(objectPad, 0o600);
+    rmSync(objectPad);
+    return dir;
+  }
+
+  test('gate-basis/AC-10: an unreadable HEAD tree gives basis null, opMain false and a fout with the git status and stderr', async () => {
+    const dir = zonderBoomObject();
+    const diff = spawnSync('git', ['diff', '--quiet', 'HEAD', '--'], { cwd: dir, encoding: 'utf8' });
+    expect(
+      diff.status,
+      `precondition: git diff --quiet HEAD must be a git error, stderr: ${diff.stderr}`,
+    ).toBeGreaterThanOrEqual(128);
+    expect(git(dir, 'rev-parse', 'HEAD')).not.toBe('');
+    const uit = await vergelijk(dir);
+    expect(uit.basis).toBeNull();
+    expect(uit.opMain).toBe(false);
+    expect(uit.fout, 'fout must name the failed command and its status').toMatch(
+      /^no base: git diff --quiet HEAD failed with status \d+/,
+    );
+    expect(uit.fout, 'fout must contain the stderr of git').toContain('bad tree object HEAD');
+  });
+});
+
 describe('gate-basis/AC-7: geen gate roept zelf git merge-base aan', () => {
   const GATES = [
     'ac-toets.mjs',
@@ -470,7 +500,7 @@ describe('gate-basis/AC-7: geen gate roept zelf git merge-base aan', () => {
     'check-docs.mjs',
   ];
   const lees = (naam: string) => readFileSync(path.join(ROOT, 'scripts/kit', naam), 'utf8');
-  // Direct uit basis.mjs, of via `basisVan` uit leesbudget.mjs (dat zelf vergelijkingsbasis importeert).
+  // Directly from basis.mjs, or through `basisVan` from leesbudget.mjs (which itself imports vergelijkingsbasis).
   const DIRECT = /import\s[^;]*\bvergelijkingsbasis\b[^;]*from\s+'\.\/basis\.mjs'/;
   const VIA_BASISVAN = /import\s[^;]*\bbasisVan\b[^;]*from\s+'\.\/leesbudget\.mjs'/;
 

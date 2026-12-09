@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 
-// Sandbox-uitzonderingen kloppen met package.json (WS-03): elk patroon noemt een bestaand script, en elk script dat
-// Docker start (runner.sh of docker, direct of via een ander script) staat in excludedCommands en in ask.
+// Sandbox exceptions match package.json (WS-03): every pattern names an existing script, and every script that starts
+// Docker (runner.sh or docker, directly or through another script) is in excludedCommands and in ask.
 type Json = Record<string, unknown>;
 interface Config {
   excluded: string[];
@@ -70,8 +70,8 @@ function dockerScripts(scripts: Record<string, string>, shellDir: string): strin
   return Object.keys(scripts).filter((name) => visit(name, [name]));
 }
 
-// De cloudroute (spec cloud-pr-route, ADR 0061 punt 5): drie uitzonderingen die geen pnpm-script zijn. Precies deze
-// drie; elk ander patroon zonder pnpm-script blijft een melding. Gewijzigd door die spec (R-TEST-02).
+// The cloud route (spec cloud-pr-route, ADR 0061 point 5): three exceptions that are not a pnpm script. Exactly these
+// three; every other pattern without a pnpm script stays a finding. Changed by that spec (R-TEST-02).
 const GEEN_SCRIPT = new Set(['git commit *', 'git push origin HEAD', 'gh api *']);
 
 function problems(config: Config, shellDir: string): string[] {
@@ -122,7 +122,8 @@ describe('excludedCommands: .claude/settings.json tegen package.json', () => {
   const config = load('.claude/settings.json', 'package.json');
 
   test('elk patroon noemt een script dat bestaat', () => {
-    // GEWIJZIGD (ADR 0091 punt 4, stap 2): het overneem-patroon is uit .claude/settings.json; de uitzondering is weer weg.
+    // CHANGED (ADR 0091 point 4, step 2): the takeover pattern is out of .claude/settings.json; the exception is gone
+    // again.
     expect(problems(config, 'scripts').filter((line) => line.includes('bestaat niet'))).toStrictEqual([]);
   });
 

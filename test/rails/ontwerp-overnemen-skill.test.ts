@@ -3,15 +3,17 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { looksLikePath, pathExists } from '../../scripts/kit/check-docs.mjs';
 
-// Spec ontwerp-overnemen, deel 5a: teksttoetsen op de skill `ontwerp-overnemen` en het mappingsjabloon (AC-1 en AC-5).
-// Vorm van security-review-skill.test.ts (frontmatter) en opleveren-skill.test.ts (`test.each` over termen).
+// Spec ontwerp-overnemen, deel 5a: text checks on the skill `ontwerp-overnemen` and the mapping template (AC-1 and
+// AC-5).
+// Shape of security-review-skill.test.ts (frontmatter) and opleveren-skill.test.ts (`test.each` over terms).
 const SKILL = '.claude/skills/ontwerp-overnemen/SKILL.md';
 const SJABLOON = 'docs/ontwerp/_template.md';
 const lees = (pad: string) => (existsSync(pad) ? readFileSync(pad, 'utf8') : '');
 const skill = lees(SKILL);
 const sjabloon = lees(SJABLOON);
 
-// Bewust lokaal: testbestanden importeren niets van elkaar, dus dezelfde korte parser als in security-review-skill.test.ts.
+// Local on purpose: test files import nothing from each other, so the same short parser as in
+// security-review-skill.test.ts.
 function frontmatter(text: string): Record<string, string> {
   const block = /^---\n([\s\S]*?)\n---\n/.exec(text)?.[1] ?? '';
   return Object.fromEntries(
@@ -23,12 +25,12 @@ function frontmatter(text: string): Record<string, string> {
   );
 }
 
-// Aantal regels zoals een editor ze telt: een afsluitende newline opent geen extra regel.
+// Number of lines as an editor counts them: a trailing newline opens no extra line.
 function regels(text: string): number {
   return text === '' ? 0 : text.replace(/\n$/, '').split('\n').length;
 }
 
-/** De controlefunctie van AC-1: een lege lijst betekent dat de skill voldoet. */
+/** The check function of AC-1: an empty list means that the skill complies. */
 function skillMeldingen(text: string): string[] {
   const meta = frontmatter(text);
   const description = meta['description'] ?? '';
@@ -104,7 +106,7 @@ describe('ontwerp-overnemen/AC-5: mappingsjabloon en paden', () => {
     ]);
   });
 
-  // Dezelfde regel als check-docs (`pnpm ratchet`), met ook nog niet gecommitte bestanden: elk pad in backticks bestaat.
+  // The same rule as check-docs (`pnpm ratchet`), also with files not yet committed: every path in backticks exists.
   test('ontwerp-overnemen/AC-5: elk pad in backticks in de skill bestaat', () => {
     const bestanden = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], {
       encoding: 'utf8',

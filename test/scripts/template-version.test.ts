@@ -4,14 +4,14 @@ import { expect, test } from 'vitest';
 import { releasesUit } from '../../scripts/kit/template-release.mjs';
 import { TEMPLATE_VERSION } from '../../src/core/shared/template-version.ts';
 
-// Spec release-versie (docs/template/specs/release-versie.md), AC-1 t/m AC-3: de versie in code is gelijk aan de nieuwste
-// releasekop in de wijzigingenlijst van de template, en CHANGELOG.md in de hoofdmap is van de app.
+// Spec release-versie (docs/template/specs/release-versie.md), AC-1 to AC-3: the version in code equals the newest
+// release heading in the changelog of the template, and CHANGELOG.md in the root belongs to the app.
 const ROOT = path.join(import.meta.dirname, '../..');
 const RELEASE = /^## \[(\d+\.\d+\.\d+)\] - \d{4}-\d{2}-\d{2}$/;
 const read = (file: string) => readFileSync(path.join(ROOT, file), 'utf8');
 
-// De nieuwste releaseversie uit de lijst; gooit als de koppen niet de afgesproken vorm hebben. Eén ontleding, gedeeld
-// met template:release en template:status (spec template-release, AC-2).
+// The newest release version from the list; throws if the headings do not have the agreed shape. One parse, shared
+// with template:release and template:status (spec template-release, AC-2).
 function latestRelease(changelog: string): string | undefined {
   return releasesUit(changelog)[0]?.versie;
 }
@@ -52,9 +52,9 @@ test('release-versie/AC-2: de wijzigingenlijst van de template heeft [Unreleased
   expect(heads).toContain('## [0.1.0] - 2026-11-15');
 });
 
-// CHANGELOG.md in de hoofdmap is van de app (app:init herschrijft hem); in de template is het alleen een verwijzing. In beide
-// gevallen staat er geen release van de template in: geen kop uit docs/template-changelog.md komt er letterlijk in voor.
-// Niet overslaan buiten de template: een overgeslagen test is in CI rood (ADR 0088), ook in een app.
+// CHANGELOG.md in the root belongs to the app (app:init rewrites it); in the template it is only a pointer. In both
+// cases it holds no release of the template: no heading from docs/template-changelog.md appears in it literally.
+// Do not skip outside the template: a skipped test is red in CI (ADR 0088), also in an app.
 test('release-versie/AC-3: CHANGELOG.md in de hoofdmap bevat geen releasekop van de template', () => {
   const templateReleases = read('docs/template-changelog.md')
     .split('\n')

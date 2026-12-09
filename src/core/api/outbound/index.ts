@@ -1,6 +1,6 @@
-// Uitgaande client voor koppelingen met een partner (ADR 0077, spec uitgaande-client). Netwerk naar een externe dienst gaat
-// alleen hierlangs (R-CODE-12). De app maakt per koppeling één client via het register (src/core/api/integrations, spec
-// koppelingsregister); createOutboundClient zelf staat in create.ts en is alleen voor core.
+// Outbound client for integrations with a partner (ADR 0077, spec uitgaande-client). Network traffic to an external
+// service goes only through here (R-CODE-12). The app makes one client per integration through the registry
+// (src/core/api/integrations, spec koppelingsregister); createOutboundClient itself is in create.ts, only for core.
 
 export { OutboundConfigError, OutboundForbiddenError, OutboundUsageError } from './errors.ts';
 export { guardWithUser } from './marker.ts';

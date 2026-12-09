@@ -5,11 +5,11 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 
-// Leerpunt #738, ADR 0104: een spec met minstens een gebouwd AC (een testbestand noemt het volledige id) noemt geen repopad
-// dat niet bestaat, tenzij er direct `(vervallen)`, `(nieuw)` of `(voorbeeld)` achter staat of het in het lijstitem van een
-// eigen AC staat dat niet gebouwd is (sleutel `docs:<spec>:dood-pad:<pad>`, per pad, zodat de ratchet bestaande treffers in
-// de baseline houdt en een nieuwe rood maakt). Elke fixture heeft daarom `demo/AC-9` als gebouwd AC (met een test die het
-// noemt), tenzij het geval iets anders vraagt.
+// Lesson #738, ADR 0104: a spec with at least one built AC (a test file names the full id) names no repo path that does
+// not exist, unless `(vervallen)`, `(nieuw)` or `(voorbeeld)` follows it directly or it is in the list item of an own
+// AC that is not built (key `docs:<spec>:dood-pad:<pad>`, per path, so that the ratchet keeps existing hits in the
+// baseline and turns a new one red). Each fixture therefore has `demo/AC-9` as a built AC (with a test that names it),
+// unless the case asks for something else.
 const SPEC = 'docs/template/specs/demo.md';
 const GEBOUWD_AC = '- **demo/AC-9** — Gegeven iets, dan dit.';
 
@@ -30,7 +30,7 @@ function repo(files: Record<string, string>): string {
   return root;
 }
 
-/** `gebouwd`: de AC-ids die een testbestand noemt; standaard alleen `AC-9`. */
+/** `gebouwd`: the AC ids that a test file names; by default only `AC-9`. */
 async function doodPad(tekst: string, bestand = SPEC, gebouwd: string[] = ['AC-9']): Promise<string[]> {
   const test = gebouwd.map((ac) => `test('demo/${ac}: doet iets', () => {});\n`).join('');
   const violations = await docsViolations(repo({ [bestand]: tekst, 'test/demo.test.ts': test }));
@@ -69,7 +69,7 @@ test('een bestaand pad, ook met regelnummer of regelbereik: geen overtreding', a
 });
 
 test('het optionele app-bestand .claude/gates.app.json is geen dood pad, ook als het ontbreekt', async () => {
-  // Het bestaat alleen in een app met eigen padrijen (spec app-padtabel), nooit in de template.
+  // It exists only in an app with its own path rows (spec app-padtabel), never in the template.
   const tekst = spec('goedgekeurd', ['Eigen rijen in `.claude/gates.app.json`; dood is `.claude/weg.json`.']);
   expect(await doodPad(tekst)).toStrictEqual([`docs:${SPEC}:dood-pad:.claude/weg.json`]);
 });
@@ -84,8 +84,9 @@ test.each(['(vervallen)', '(nieuw)', '(voorbeeld)'])('direct gevolgd door %s: ge
   expect(await doodPad(spec('goedgekeurd', [`Zie \`scripts/kit/weg.mjs\` ${markering}.`]))).toStrictEqual([]);
 });
 
-// ADR 0104: een eigen AC zonder test is niet gebouwd; zijn lijstitem (ook vervolgregels en sub-bullets) mag een nieuw pad
-// noemen, zonder merkteken. Zodra een test het AC noemt, telt het item weer mee. Het volgende AC-item telt apart.
+// ADR 0104: an own AC without a test is not built; its list item (also continuation lines and sub-bullets) may name a
+// new path, without a marker. As soon as a test names the AC, the item counts again. The next AC item counts
+// separately.
 test('het lijstitem van een eigen AC zonder test mag een nieuw pad noemen, ook op een vervolgregel', async () => {
   const tekst = spec('goedgekeurd', [
     '## Acceptatiecriteria',
@@ -120,7 +121,7 @@ test('een markering die niet direct volgt, telt niet', async () => {
   ]);
 });
 
-// Alleen een `goedgekeurde` spec met een gebouwd AC wordt getoetst; `voorstel` en `vervallen` niet, ook niet met een test.
+// Only a `goedgekeurde` spec with a built AC is tested; `voorstel` and `vervallen` are not, not even with a test.
 test.each(['voorstel', 'vervallen'])('status %s met een gebouwd AC: geen overtreding', async (status) => {
   expect(await doodPad(spec(status, ['`scripts/kit/weg.mjs`']))).toStrictEqual([]);
 });

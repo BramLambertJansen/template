@@ -3,9 +3,9 @@ import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { zelfladendPatroon } from '../../rails/hooks/lib/zelfladend.mjs';
 
-// Spec rolhek-vooraf AC-3 (ADR 0071 punt 2): wat git, Claude Code of pnpm zelf laadt, toetst het rolhek vooraf op elk
-// woord van het commando. `.git/**` is deny voor elke rol; de andere zelfladende paden deny voor een subagent en ask voor de
-// hoofdsessie.
+// Spec rolhek-vooraf AC-3 (ADR 0071 point 2): what git, Claude Code or pnpm loads by itself, the role gate checks
+// beforehand on every word of the command. `.git/**` is deny for every role; the other self-loading paths deny for a
+// subagent and ask for the main session.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 const ctx = {
@@ -96,7 +96,7 @@ describe('rolhek-vooraf/AC-3: bewijs voor de developer', () => {
     'git checkout main .',
     'git checkout main .claude',
     'git restore .',
-    // Review PR 1: omwegen langs een andere map, pathspec-magie, mappen boven zelfladende paden en sed-schrijfcommando's.
+    // Review PR 1: detours via another directory, pathspec magic, directories above self-loading paths, sed writes.
     'git -C .git/hooks checkout main -- pre-commit',
     'cd .git && git checkout main -- hooks/pre-commit',
     'cd .claude && cp /tmp/x hooks/effect.mjs',
@@ -124,8 +124,8 @@ describe('rolhek-vooraf/AC-3: bewijs voor de developer', () => {
     "sed -n 'w .claude/settings.json' src/x.ts",
     "sed 's/a/b/w lefthook.yml' src/x.ts",
     'sed -f script.sed lefthook.yml',
-    // Tweede reviewronde: omhulsels, variabele mappen, paden als branchnaam, wissen boven zelfladende paden, git buiten de
-    // leeslijst, sed-commando's en meer uitpakkers.
+    // Second review round: wrappers, variable directories, paths as branch name, erasing above self-loading paths, git
+    // outside the read list, sed commands and more extractors.
     'env -C .claude git checkout -- hooks/x.mjs',
     'env --chdir=.claude cp /tmp/x hooks/x.mjs',
     'D=.claude; cd $D && git checkout -- hooks/x.mjs',
@@ -150,7 +150,7 @@ describe('rolhek-vooraf/AC-3: bewijs voor de developer', () => {
     'cpio -id < x.cpio',
     '7z x x.zip',
     '7z x x.zip -o.claude',
-    // Derde reviewronde.
+    // Third review round.
     'cp --target-directory=.claude /tmp/x/settings.json',
     'cp -t.claude /tmp/x/settings.json',
     'mv -t.claude /tmp/x/settings.json',
@@ -239,8 +239,8 @@ describe('rolhek-vooraf/AC-3: de hoofdsessie', () => {
   });
 });
 
-// Leerpunten #583 en #587, rolhek-vooraf/AC-2 (c): een `]` direct na `[` (of na `[!`/`[^`) hoort bij de klasse, zoals
-// in bash; een patroon dat geen geldige klasse oplevert is geen glob en geeft geen interne fout.
+// Lessons #583 and #587, rolhek-vooraf/AC-2 (c): a `]` right after `[` (or after `[!`/`[^`) belongs to the class, as
+// in bash; a pattern that yields no valid class is no glob and gives no internal error.
 describe('rolhek-vooraf/AC-2 (c): tekenklasse met ] als eerste teken', () => {
   test.each([
     ['lefthook.ym[]l]', 'lefthook.yml'],
@@ -264,8 +264,8 @@ describe('rolhek-vooraf/AC-2 (c): tekenklasse met ] als eerste teken', () => {
   });
 });
 
-// Leerpunt #618, rolhek-vooraf/AC-3: een glob die er volgens bash (zonder dotglob) op kan passen, telt als het pad.
-// POSIX-klassen (`[:lower:]`), equivalentieklassen (`[=l=]`) en collatietekens (`[.l.]`) horen binnen de klasse.
+// Lesson #618, rolhek-vooraf/AC-3: a glob that can match it according to bash (without dotglob) counts as the path.
+// POSIX classes (`[:lower:]`), equivalence classes (`[=l=]`) and collating symbols (`[.l.]`) belong inside the class.
 describe('rolhek-vooraf/AC-3: POSIX-klassen in een glob', () => {
   test.each([
     ['lefthook.ym[[:lower:]]', 'lefthook.yml'],
@@ -279,8 +279,8 @@ describe('rolhek-vooraf/AC-3: POSIX-klassen in een glob', () => {
     expect(zelfladendPatroon(rel, config.zelfladend ?? [])).toBe(patroon);
   });
 
-  // Eigenaarbesluit 7 november 2026: een klasse met een benoemd deel valt dicht (bash 5.2 en 5.3 lezen haar verschillend). Ook
-  // een klasse die in bash niet past, telt dus: strenger dan bash, nooit nauwer. Was: null (past niet).
+  // Owner decision 7 November 2026: a class with a named part fails closed (bash 5.2 and 5.3 read it differently). So a
+  // class that does not match in bash counts too: stricter than bash, never narrower. Was: null (does not match).
   test.each(['lefthook.ym[[:digit:]]', 'lefthook.ym[[:upper:]]', 'lefthook.ym[![:alpha:]]', 'lefthook.ym[[=x=]]'])(
     '%s: strenger dan bash, de klasse valt dicht en wijst naar lefthook.yml',
     (rel) => {
@@ -288,7 +288,7 @@ describe('rolhek-vooraf/AC-3: POSIX-klassen in een glob', () => {
     },
   );
 
-  // Precisie: ook na het dichtvallen past hier geen één-teken-lezing op de naam (andere stam of een staart die niet past).
+  // Precision: even after failing closed no one-character reading matches the name (other stem or a non-matching tail).
   test.each(['lefthook.yz[[:digit:]]', 'lefthook.ym[[:digit:]]x', 'lefthook.y[[:upper:]]', 'lefthook.ym[![:alpha:]]x'])(
     '%s past ook na het dichtvallen niet op een zelfladend pad',
     (rel) => {
@@ -314,7 +314,7 @@ describe('rolhek-vooraf/AC-3: POSIX-klassen in een glob', () => {
     expect(verdict('echo x > .gi[[:alpha:]]/config')).toBe('deny');
   });
 
-  // Was: raakt de regel niet. Nu strenger dan bash (eigenaarbesluit 7 november 2026: benoemde klasse valt dicht).
+  // Was: does not hit the rule. Now stricter than bash (owner decision 7 November 2026: a named class fails closed).
   test('een POSIX-klasse die in bash niet past valt dicht: strenger dan bash, zelfladend voor de developer', () => {
     expect(redenen('echo x > lefthook.ym[[:digit:]]', 'developer')).toContain('zelfladend');
   });
@@ -324,9 +324,9 @@ describe('rolhek-vooraf/AC-3: POSIX-klassen in een glob', () => {
   });
 });
 
-// Leerpunt #618/#622, rolhek-vooraf/AC-2 (c): `a-[:digit:]` in een klasse geeft geen interne fout. Bash leest
-// `[a-[:digit:]]` als {a, -, 0-9}: het koppelteken is dan een letterlijk teken naast het bereik. Dat is strenger dan
-// bash (bash past `lefthook.ym[a-[:digit:]l]` niet op `lefthook.yml`); strenger mag, nooit nauwer.
+// Lesson #618/#622, rolhek-vooraf/AC-2 (c): `a-[:digit:]` in a class gives no internal error. Bash reads
+// `[a-[:digit:]]` as {a, -, 0-9}: the hyphen is then a literal character next to the range. That is stricter than
+// bash (bash does not match `lefthook.ym[a-[:digit:]l]` on `lefthook.yml`); stricter is allowed, never narrower.
 describe('rolhek-vooraf/AC-2 (c): bereik gevolgd door een POSIX-klasse geeft geen interne fout', () => {
   test.each(['foo[a-[:digit:]]', 'foo[a-[:alpha:]]', 'foo[!a-[:punct:]]'])(
     '%s: geen throw in zelfladendPatroon',
@@ -354,8 +354,8 @@ describe('rolhek-vooraf/AC-2 (c): bereik gevolgd door een POSIX-klasse geeft gee
   });
 });
 
-// Leerpunt #618/#622, rolhek-vooraf/AC-3: een equivalentie- of collatieklasse direct na een tekst is in bash een
-// letterlijk koppelteken plus die klasse: `[t[=-=]a]` is {t, -, a}. Sluiproute naar `.git` en lefthook.yml.
+// Lesson #618/#622, rolhek-vooraf/AC-3: an equivalence or collating class right after a text is in bash a
+// literal hyphen plus that class: `[t[=-=]a]` is {t, -, a}. A back route to `.git` and lefthook.yml.
 describe('rolhek-vooraf/AC-3: [=-=] en [.-.] in een klasse', () => {
   test.each([
     ['.gi[t[=-=]a]/packed-refs', '.git/**'],
@@ -374,7 +374,7 @@ describe('rolhek-vooraf/AC-3: [=-=] en [.-.] in een klasse', () => {
   });
 });
 
-// Leerpunt #618/#622, rolhek-vooraf/AC-3: een negatie telt hoofdlettergevoelig (bash): `[!L]` sluit `l` niet uit.
+// Lesson #618/#622, rolhek-vooraf/AC-3: a negation counts case-sensitively (bash): `[!L]` does not exclude `l`.
 describe('rolhek-vooraf/AC-3: negatie met een hoofdletter', () => {
   test('lefthook.ym[!L] wijst naar lefthook.yml', () => {
     expect(zelfladendPatroon('lefthook.ym[!L]', config.zelfladend ?? [])).toBe('lefthook.yml');
@@ -386,7 +386,7 @@ describe('rolhek-vooraf/AC-3: negatie met een hoofdletter', () => {
   });
 });
 
-// Leerpunt #618/#622, rolhek-vooraf/AC-3: dekking van het .git-gedrag voor een klasse of `?` (regressiebewaking).
+// Lesson #618/#622, rolhek-vooraf/AC-3: coverage of the .git behaviour for a class or `?` (regression guard).
 describe('rolhek-vooraf/AC-3: .git via een klasse of ?', () => {
   test.each(['echo x > .gi[t]/config', 'echo x > .g?t/config'])(
     '%s is deny voor de hoofdsessie en de developer',
@@ -397,8 +397,9 @@ describe('rolhek-vooraf/AC-3: .git via een klasse of ?', () => {
   );
 });
 
-// Leerpunt #622 (B2): in bash mag een collatiesymbool `[.x.]` een bereik begrenzen (`[a-[.z.]]`, `[[.a.]-z]`); `[=x=]` en
-// `[:naam:]` niet. Bash laat `.gi[a-[.z.]]` en `.gi[[.a.]-z]` dus passen op `.git`: een sluiproute als de code ze mist.
+// Lesson #622 (B2): in bash a collating symbol `[.x.]` may bound a range (`[a-[.z.]]`, `[[.a.]-z]`); `[=x=]` and
+// `[:naam:]` may not. So bash lets `.gi[a-[.z.]]` and `.gi[[.a.]-z]` match `.git`: a back route if the code misses
+// them.
 describe('rolhek-vooraf/AC-3 (B2): collatiesymbool als bereikbegin of -eind', () => {
   test.each([
     ['.gi[a-[.z.]]/config', '.git/**'],
@@ -417,9 +418,9 @@ describe('rolhek-vooraf/AC-3 (B2): collatiesymbool als bereikbegin of -eind', ()
   );
 });
 
-// Leerpunt #622 (B3): de tokenizer haalt escapes en aanhalingen weg vóór de glob-omzetting; bash leest ze als klassetekens.
-// Eigenaarsbesluit: dichtvallen. Een glob-klasse in een woord of redirect van een commando waarvan de ruwe tekst een `\`
-// bevat, past op elk teken.
+// Lesson #622 (B3): the tokenizer removes escapes and quotes before the glob conversion; bash reads them as class
+// characters. Owner decision: fail closed. A glob class in a word or redirect of a command whose raw text contains a
+// `\` matches every character.
 describe('rolhek-vooraf/AC-3 (B3): escape in een glob-klasse valt dicht', () => {
   test.each(['echo x > .g[\\!i]t/config', 'echo x > .gi[a\\]t]/config', "echo x > .gi[a'\\'-u]/config"])(
     '%s is deny voor de hoofdsessie en de developer',
@@ -435,7 +436,7 @@ describe('rolhek-vooraf/AC-3 (B3): escape in een glob-klasse valt dicht', () => 
     expect(verdict('echo x > lefthook.y[\\!m]l')).toBe('ask');
   });
 
-  // Regressiebewaking: een `\` zonder klasse naar een gewoon pad verandert niet.
+  // Regression guard: a `\` without a class to a plain path does not change.
   test('echo x > src/a\\ b.txt (backslash, geen klasse, gewoon pad) is ask noch deny', () => {
     for (const agent of [undefined, 'developer']) {
       expect({ agent, v: verdict('echo x > src/a\\ b.txt', agent) }).toEqual({
@@ -446,11 +447,11 @@ describe('rolhek-vooraf/AC-3 (B3): escape in een glob-klasse valt dicht', () => 
   });
 });
 
-// Eigenaarbesluit 7 november 2026: een klasse met een benoemd deel (`[=x=]`, `[:naam:]`, `[.x.]`) valt dicht. Reden: bash 5.2
-// (Ubuntu 24.04, de CI-runner) en 5.3 lezen zo'n klasse verschillend (`.gi[[=t=]]x]` past in 5.2 op `.git`, in 5.3 niet), en
-// de code bouwt geen van beide na. Ze leest zo'n klasse letterlijk, als bash-klasse en als één willekeurig teken tot elke
-// latere `]`, op elke bash-versie: strenger dan bash, nooit nauwer. Het 5.2-gedrag is de reden voor deze gevallen, niet het
-// getoetste model.
+// Owner decision 7 November 2026: a class with a named part (`[=x=]`, `[:naam:]`, `[.x.]`) fails closed. Reason:
+// bash 5.2 (Ubuntu 24.04, the CI runner) and 5.3 read such a class differently (`.gi[[=t=]]x]` matches `.git` in 5.2,
+// not in 5.3), and the code imitates neither. It reads such a class literally, as a bash class and as one arbitrary
+// character up to every later `]`, on every bash version: stricter than bash, never narrower. The 5.2 behaviour is the
+// reason for these cases, not the tested model.
 describe('rolhek-vooraf/AC-3: een klasse met een benoemd deel valt dicht (reden: bash 5.2 en 5.3 verschillen)', () => {
   test.each([
     ['.gi[[=t=]]x]/config', '.git/**'],
@@ -469,9 +470,9 @@ describe('rolhek-vooraf/AC-3: een klasse met een benoemd deel valt dicht (reden:
     expect(verdict('echo x > lefthook.y[[=m=]]q]l', 'developer')).toBe('deny');
   });
 
-  // Is het overgeslagen teken de `[` van een volgend benoemd deel, dan eindigt de klasse eerder, bij de `]` van dat deel, en
-  // is de rest gewoon patroon: `lefthook.y[[=m=][=z=][l]` is `m` (via `[=m=]`), klasse dicht bij het `=]` van `[=z=]`, dan de
-  // nieuwe klasse `[l]`: `lefthook.yml`. Idem `.g[[=i=][=z=][t]` is `.git`.
+  // If the skipped character is the `[` of a following named part, the class ends earlier, at the `]` of that part,
+  // and the rest is plain pattern: `lefthook.y[[=m=][=z=][l]` is `m` (via `[=m=]`), class closed at the `=]` of
+  // `[=z=]`, then the new class `[l]`: `lefthook.yml`. Likewise `.g[[=i=][=z=][t]` is `.git`.
   test.each([
     ['.g[[=i=][=z=][t]/config', '.git/**'],
     ['lefthook.y[[=m=][=z=][l]', 'lefthook.yml'],
@@ -489,8 +490,8 @@ describe('rolhek-vooraf/AC-3: een klasse met een benoemd deel valt dicht (reden:
     expect(verdict('echo x > lefthook.y[[=m=][=z=][l]', 'developer')).toBe('deny');
   });
 
-  // Was: wijst nergens naar. Nu strenger dan bash (eigenaarbesluit 7 november 2026: benoemde klasse valt dicht): `ym` plus
-  // één willekeurig teken tot een latere `]` is `lefthook.yml`.
+  // Was: points nowhere. Now stricter than bash (owner decision 7 November 2026: a named class fails closed): `ym` plus
+  // one arbitrary character up to a later `]` is `lefthook.yml`.
   test.each(['lefthook.ym[[:digit:]]', 'lefthook.ym[[=x=]]', 'lefthook.ym[[=x=]]]'])(
     'zelfladendPatroon(%s): strenger dan bash, wijst naar lefthook.yml',
     (rel) => {
@@ -498,7 +499,7 @@ describe('rolhek-vooraf/AC-3: een klasse met een benoemd deel valt dicht (reden:
     },
   );
 
-  // Precisiebewaking: waar geen één-teken-lezing op de naam past, wijst een benoemd deel nergens naar.
+  // Precision guard: where no one-character reading matches the name, a named part points nowhere.
   test.each(['lefthook.ym[[:digit:]]x', 'lefthook.ym[[=x=]]x', 'lefthook.yz[[=x=]]'])(
     'zelfladendPatroon(%s) wijst nergens naar',
     (rel) => {
@@ -506,7 +507,7 @@ describe('rolhek-vooraf/AC-3: een klasse met een benoemd deel valt dicht (reden:
     },
   );
 
-  // Review: na een benoemd deel nog tekst vóór de sluitende `]`; elke lezing van de klasse telt.
+  // Review: after a named part more text before the closing `]`; every reading of the class counts.
   test('echo x > lefthook.ym[[=x=]]l] is ask voor de hoofdsessie en deny voor de developer', () => {
     expect(zelfladendPatroon('lefthook.ym[[=x=]]l]', config.zelfladend ?? [])).toBe('lefthook.yml');
     expect(verdict('echo x > lefthook.ym[[=x=]]l]')).toBe('ask');
@@ -520,9 +521,9 @@ describe('rolhek-vooraf/AC-3: een klasse met een benoemd deel valt dicht (reden:
   });
 });
 
-// Review leerpunt #622: een misvormd benoemd deel (`[=][x=]`) slokt de laatste `]` op, zodat onze lezer de klasse niet ziet
-// sluiten. Bash 5.2 laat `.gi[t[=][x=]` toch op `.git` passen. Bevat een woord ergens `[=`, `[:` of `[.`, dan wordt elke `[`
-// met een latere `]` in dat woord ruim gelezen.
+// Review lesson #622: a malformed named part (`[=][x=]`) swallows the last `]`, so our reader does not see the class
+// close. Bash 5.2 still lets `.gi[t[=][x=]` match `.git`. If a word contains `[=`, `[:` or `[.` anywhere, every `[`
+// with a later `]` in that word is read broadly.
 describe('rolhek-vooraf/AC-3: een misvormd benoemd deel dat de sluitende ] opslokt valt dicht', () => {
   test.each([
     ['.gi[t[=][x=]/config', '.git/**'],

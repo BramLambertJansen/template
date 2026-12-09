@@ -22,11 +22,11 @@ import {
   setSendAfter,
 } from './mail-harness.ts';
 
-// app.claim_mail, app.mark_mail_sent en app.mark_mail_failed als app_jobs (spec mail-outbox, deel A: outbox/AC-8, outbox/AC-9,
-// outbox/AC-10 en outbox/AC-45), tegen de echte database met meer dan één verbinding (`pnpm test:db`, ADR 0044). De rijen en
-// accounts worden gecommit (de racetests hebben dat nodig) en na elke test opgeruimd: de outbox-rijen gaan mee met het account.
-// Andere rijen in de tabel (van een eerder bestand) kunnen ook geclaimd worden; de asserts kijken daarom alleen naar de rijen
-// van deze test (`mine`), behalve de racetests, die op de hele uitkomst controleren dat geen rij dubbel is geclaimd.
+// app.claim_mail, app.mark_mail_sent and app.mark_mail_failed as app_jobs (spec mail-outbox, part A: outbox/AC-8, outbox/AC-9,
+// outbox/AC-10 and outbox/AC-45), against the real database with more than one connection (`pnpm test:db`, ADR 0044). The
+// rows and accounts are committed (the race tests need that) and cleaned up after each test: the outbox rows go with the
+// account. Other rows in the table (from an earlier file) can be claimed too; so the asserts look only at the rows of this
+// test (`mine`), except the race tests, which check on the whole outcome that no row was claimed twice.
 const PREFIX = 'mc';
 const JOB: JobRef = { name: 'test.mail-claim', key: 4201 };
 const migrator = migratorPool(6);
@@ -79,7 +79,7 @@ const mine = (rows: readonly Claimed[]): Claimed[] => rows.filter((row) => row.u
 
 const okRow = z.object({ ok: z.boolean() });
 
-// Markeren gaat zoals in de worker met de wachtende variant van withJob.
+// Marking goes as in the worker, with the waiting variant of withJob.
 async function markSent(id: string, attempt: number): Promise<boolean> {
   const result = await withJob(
     JOB,
@@ -113,7 +113,7 @@ async function markFailed(
   return okRow.parse(result.value.rows[0]).ok;
 }
 
-// Een rij voor een nieuw account, geclaimd: geeft het id en de attempts van de claim.
+// A row for a new account, claimed: returns the id and the attempts of the claim.
 async function claimedRowFor(
   options: { readonly recipient?: string } = {},
 ): Promise<{ readonly target: string; readonly id: string; readonly attempt: number }> {
@@ -176,7 +176,7 @@ describe('app.claim_mail claimt (outbox/AC-8)', () => {
     const second = await seedAccount(migrator, PREFIX);
     const late = await seedRow(migrator, first, { sendAfterIn: -10 });
     const early = await seedRow(migrator, second, { sendAfterIn: -60 });
-    // Andere rijen in de tabel kunnen voorgaan: claim één voor één tot beide rijen van deze test aan de beurt zijn geweest.
+    // Other rows in the table can go first: claim one by one until both rows of this test have had their turn.
     const order: string[] = [];
     for (let round = 0; round < 200 && order.length < 2; round += 1) {
       const rows = await claim(1, 300, 5);
@@ -202,7 +202,7 @@ describe('app.claim_mail claimt (outbox/AC-8)', () => {
       await holder.query('begin');
       const heldRows = (await holder.query(CLAIM_SQL, [5, 300, 5])).rows.map((row: unknown) => claimedRow.parse(row));
 
-      // De rijen van de houder zijn vergrendeld maar niet gecommit: de tweede verbinding moet ze overslaan, niet erop wachten.
+      // The holder's rows are locked but not committed: the second connection must skip them, not wait on them.
       const otherRows = await claim(50, 300, 5);
       await holder.query('commit');
 
@@ -425,9 +425,9 @@ describe('pogingen zijn begrensd (outbox/AC-45)', () => {
   });
 });
 
-// De constante in stap 5 van app.enqueue_mail ('attempts < 5') is gelijk aan MAIL_MAX_ATTEMPTS, zoals MAX_PURGE_BATCH gelijk is
-// aan de grens in app.purge_expired (test/jobs/purge.int.test.ts, jobs/AC-40): een rij met attempts net onder de grens telt als
-// wachtend, een rij op de grens niet.
+// The constant in step 5 of app.enqueue_mail ('attempts < 5') equals MAIL_MAX_ATTEMPTS, as MAX_PURGE_BATCH equals
+// the limit in app.purge_expired (test/jobs/purge.int.test.ts, jobs/AC-40): a row with attempts just below the limit counts as
+// waiting, a row at the limit does not.
 describe('MAIL_MAX_ATTEMPTS is gelijk aan de grens in app.enqueue_mail (outbox/AC-45)', () => {
   test('outbox/AC-45: MAIL_MAX_ATTEMPTS is 5', () => {
     expect(MAIL_MAX_ATTEMPTS).toBe(5);

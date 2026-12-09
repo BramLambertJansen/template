@@ -284,6 +284,39 @@ describe('english-conversion-expand/AC-29: strict channel old-rids', () => {
     expect(await oldRids(repo({ head: { [file]: withId(CASES.text.notesHead, CASES.oldId) } }))).toEqual([]);
   });
 
+  describe.each<[string, [string, string][]]>([
+    ['diff.noprefix=true', [['diff.noprefix', 'true']]],
+    ['diff.mnemonicPrefix=true', [['diff.mnemonicPrefix', 'true']]],
+    [
+      'diff.srcPrefix=old/ and diff.dstPrefix=new/',
+      [
+        ['diff.srcPrefix', 'old/'],
+        ['diff.dstPrefix', 'new/'],
+      ],
+    ],
+  ])('with a user git config of %s', (_name, settings) => {
+    const configured = (head: Record<string, string>): string => {
+      const dir = repo({ head });
+      for (const [key, value] of settings) git(dir, undefined, 'config', key, value);
+      return dir;
+    };
+
+    test('english-conversion-expand/AC-29: an old id added in a normal file is reported with the right file and line', async () => {
+      const found = await oldRids(configured(citing(CASES.oldId)));
+      expect(found.map((v) => v.message)).toEqual([
+        `${CASES.paths.notes}:2: old R-id ${CASES.oldId}, use ${CASES.newId}`,
+      ]);
+    });
+
+    test.each(['docs/template-changelog.md', 'docs/reviews/2026-10-09-demo.md'])(
+      'english-conversion-expand/AC-29: an old id added in the excluded file %s is no hit',
+      async (file) => {
+        const dir = configured({ [file]: withId(CASES.text.notesHead, CASES.oldId) });
+        expect(await oldRids(dir)).toEqual([]);
+      },
+    );
+  });
+
   test('english-conversion-expand/AC-29: without a merge-base the channel reports a hit, never a skip', async () => {
     const found = await oldRids(repo({ head: citing(CASES.newId), withoutOrigin: true }));
     expect(found.length, 'a hit without a comparison base').toBeGreaterThan(0);

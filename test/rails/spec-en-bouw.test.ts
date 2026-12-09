@@ -15,9 +15,9 @@ import {
 } from '../hooks/follow-up-kit';
 import { expectAbsent } from '../support/absence';
 
-// gebouwd-zonder-nummer/AC-13 en AC-14 (ADR 0062): spec, tests, code, docs en `gebouwd` in één PR; alleen kritiek werk vraagt
-// eerst een aparte besluit-PR. Echte tijdelijke Git-repositories; de checker draait zoals guard.yml hem draait, met main als
-// vertrouwde basis en een `gh`-stub (geen netwerk). `laneVan` wordt dynamisch aangeroepen: de parameter `mini` vervalt.
+// gebouwd-zonder-nummer/AC-13 and AC-14 (ADR 0062): spec, tests, code, docs and `gebouwd` in one PR; only critical work
+// first asks for a separate decision PR. Real temporary Git repositories; the checker runs as guard.yml runs it, with
+// main as trusted base and a `gh` stub (no network). `laneVan` is called dynamically: the parameter `mini` is dropped.
 afterEach(opruimen);
 const CODE = 'export const x = 1;\n';
 
@@ -37,7 +37,7 @@ describe('gebouwd-zonder-nummer/AC-13: gebouwd # #<n> zonder SHA in de eigen PR'
   });
 });
 
-/** Van de kop `## <titel>` tot de volgende kop van niveau 2, of het einde. */
+/** From the heading `## <titel>` to the next level-2 heading, or the end. */
 function sectie(tekst: string, kop: string): string {
   const regels = tekst.split('\n');
   const start = regels.indexOf(kop);

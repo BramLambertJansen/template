@@ -19,11 +19,11 @@ import {
   templateRepositoryVan,
 } from './template-repo-kit';
 
-// Spec template-repo (docs/template/specs/template-repo.md): welke repository de template is, staat op één plek in
-// `.claude/gates.json` (`template.repository`). Hier AC-1 (templateVan en loadConfig), AC-2 (check-docs), AC-6 (de vervallen
-// functionalUiReason) en AC-10 (geen letterlijke template-repo meer in rails/ en scripts/). De rest staat in
-// test/hooks/template-repo-rolhek.test.ts (AC-3 t/m AC-5), test/scripts/template-repo-check-core.test.ts (AC-7),
-// test/rails/template-repo-check-migrations.test.ts (AC-8) en test/scripts/template-repo-app-init.test.ts (AC-9).
+// Spec template-repo (docs/template/specs/template-repo.md): which repository the template is, is in one place in
+// `.claude/gates.json` (`template.repository`). Here AC-1 (templateVan and loadConfig), AC-2 (check-docs), AC-6 (the
+// withdrawn functionalUiReason) and AC-10 (no literal template repo any more in rails/ and scripts/). The rest is in
+// test/hooks/template-repo-rolhek.test.ts (AC-3 to AC-5), test/scripts/template-repo-check-core.test.ts (AC-7),
+// test/rails/template-repo-check-migrations.test.ts (AC-8) and test/scripts/template-repo-app-init.test.ts (AC-9).
 const { loadConfig } = rolhek;
 
 // AC-1 ---------------------------------------------------------------------------------------------------------------
@@ -106,7 +106,7 @@ describe('template-repo/AC-1: loadConfig zet config.template', () => {
 
 // AC-2 ---------------------------------------------------------------------------------------------------------------
 
-// Een minimale repo met precies deze gates.json; de meldingen worden op sleutel gezocht (`docs:gates:template…`).
+// A minimal repo with exactly this gates.json; the messages are looked up by key (`docs:gates:template…`).
 function repoMet(gates: Record<string, unknown>): string {
   const root = mkdtempSync(path.join(tmpdir(), 'template-repo-docs-'));
   const basis: Record<string, unknown> = {
@@ -244,7 +244,7 @@ describe('template-repo/AC-6: functional-ui.mjs verliest de dode functionalUiRea
 
 // AC-10 --------------------------------------------------------------------------------------------------------------
 
-// `git grep --untracked`: ook een nieuw, nog niet toegevoegd bestand telt mee. Exit 1 = geen treffer.
+// `git grep --untracked`: a new file that is not yet added counts too. Exit 1 = no match.
 function gitGrep(args: string[], paden: string[]): string[] {
   try {
     const uit = execFileSync('git', ['grep', '--untracked', '-n', '-I', ...args, '--', ...paden], {

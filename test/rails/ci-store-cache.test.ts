@@ -3,15 +3,16 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence';
 
-// ADR 0096 en R-CI-08: in CI mag alleen de pnpm-store uit een cache, met de lockfile in de sleutel; node_modules, builds en
-// uitslagen nooit. En de concurrency van osv-scanner scheidt de events, zodat een push de wekelijkse scan niet afbreekt.
+// ADR 0096 and R-CI-08: in CI only the pnpm store may come from a cache, with the lockfile in the key; node_modules,
+// builds and results never. And the concurrency of osv-scanner separates the events, so a push does not abort the
+// weekly scan.
 const MAP = path.join(import.meta.dirname, '../../.github/workflows');
 const WORKFLOWS = readdirSync(MAP)
   .filter((naam) => naam.endsWith('.yml'))
   .map((naam) => ({ naam, tekst: readFileSync(path.join(MAP, naam), 'utf8') }));
 const CI = WORKFLOWS.find((w) => w.naam === 'ci.yml')?.tekst ?? '';
 
-/** De `with:`-regels van elke stap die `actions/cache` gebruikt. */
+/** The `with:` lines of every step that uses `actions/cache`. */
 function cacheStappen(tekst: string): string[] {
   return [...tekst.matchAll(/uses: actions\/cache[@/][^\n]*\n((?: {8,}[^\n]*\n)*)/g)].map((m) => m[1] ?? '');
 }

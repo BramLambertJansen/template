@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, test } from 'vitest';
-import * as evidence from '../../scripts/kit/github-evidence.mjs';
+import { logLines as evidenceLogLines, ZONDER_BIN } from '../../scripts/kit/github-evidence.mjs';
 import { foutUittreksel } from '../../scripts/kit/pr-log.mjs';
 import * as prMerge from '../../scripts/kit/pr-merge.mjs';
 import { shadowLines } from '../../scripts/kit/pr-verify.mjs';
@@ -19,13 +19,10 @@ afterEach(() => {
   for (const root of ROOTS.splice(0)) rmSync(root, { recursive: true, force: true });
 });
 
-/** Calls the exported `logLines`; a missing export fails the assertion, not the import. */
+/** Calls the exported `logLines` of github-evidence.mjs. */
 function logLines(log: string): unknown {
-  const fn: unknown = Reflect.get(evidence, 'logLines');
-  expect(fn, 'github-evidence.mjs exports logLines').toBeTypeOf('function');
-  if (typeof fn !== 'function') return undefined;
-  const lines: unknown = Reflect.apply(fn, undefined, [log]);
-  return lines;
+  expect(evidenceLogLines, 'github-evidence.mjs exports logLines').toBeTypeOf('function');
+  return evidenceLogLines(log);
 }
 
 /** A pull request answer whose head branch names the `gh` that gave it. */
@@ -106,7 +103,7 @@ describe('logLines: one normalisation of a job log', () => {
 
 describe('ZONDER_BIN lives in github-evidence.mjs', () => {
   test('github-evidence.mjs exports ZONDER_BIN', () => {
-    expect(Reflect.has(evidence, 'ZONDER_BIN')).toBe(true);
+    expect(ZONDER_BIN, 'github-evidence.mjs exports ZONDER_BIN').toBeTypeOf('object');
   });
 
   test('pr-merge.mjs no longer exports its own ZONDER_BIN', () => {
@@ -116,7 +113,7 @@ describe('ZONDER_BIN lives in github-evidence.mjs', () => {
   test('ZONDER_BIN.PATH has no node_modules/.bin entry when PATH starts with one', () => {
     const result = runWithPath(
       plantedPath(),
-      "process.stdout.write(JSON.stringify(Reflect.get(evidence, 'ZONDER_BIN')?.PATH ?? null));",
+      'process.stdout.write(JSON.stringify(evidence.ZONDER_BIN?.PATH ?? null));',
     );
     expect(result.status, result.err).toBe(0);
     const zonderPath: unknown = JSON.parse(result.out);

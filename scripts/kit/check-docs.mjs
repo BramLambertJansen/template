@@ -88,6 +88,7 @@ import {
 } from '../../rails/hooks/lib/padtabel.mjs';
 import { onderhoudVan, templateVan } from '../../rails/hooks/lib/rolhek.mjs';
 import { acIds } from '../../rails/hooks/lib/document-state.mjs';
+import { AC_NR } from '../../rails/hooks/lib/ac-id.mjs';
 import { alternation, canonical } from '../../rails/hooks/lib/bilingual.mjs';
 import { bothNames, eitherName, selectDutch } from '../../rails/hooks/lib/document-words.mjs';
 import {
@@ -124,6 +125,7 @@ import { markdownUnits } from './markdown-units.mjs';
 import { bucketCompare, structureCompare } from './invariance-markdown.mjs';
 import { isDutch, isEnglish, readParserKeywords } from './language-detector.mjs';
 import { specKoppenViolations } from './spec-koppen.mjs';
+import { veld } from './veld.mjs';
 
 export { normViolations } from './normen.mjs';
 export { KOPPEN_MINI, KOPPEN_VOL, specKoppenViolations } from './spec-koppen.mjs';
@@ -1021,9 +1023,12 @@ function disciplineViolations({ file, text, status, vormGeldt }, files) {
 // Rule 14: a full repo path under a code directory, with extension and without glob or placeholder; a line number does not count.
 const REPOPAD = /^(?:src|scripts|rails|test|e2e|db|deploy|\.claude|\.github)\/[\w.\-/]*\.[a-z]+$/;
 
-// The list item of an AC (`- **<voorvoegsel>/AC-n**`), with continuation lines and indented sub-bullets; the item ends at
-// a non-indented `-` or `#`, or an empty line.
-const AC_ITEM = /^- \*\*([a-z0-9][\w.-]*)\/(AC-\d+)\*\*[^\n]*(?:\n(?![-#]|[ \t]*$)[^\n]*)*/gm;
+// The list item of an AC (`- **<voorvoegsel>/AC-n**`, `AC_NR`: gebouwd-zonder-nummer/AC-30), with continuation lines
+// and indented sub-bullets; the item ends at a non-indented `-` or `#`, or an empty line.
+const AC_ITEM = new RegExp(
+  `^- \\*\\*([a-z0-9][\\w.-]*)\\/(${AC_NR})\\*\\*[^\\n]*(?:\\n(?![-#]|[ \\t]*$)[^\\n]*)*`,
+  'gm',
+);
 // A path between backticks with the marker after it: spaces or tabs, or one line break with indentation (`WIT`), no empty line.
 // The markers in Dutch or English, without `(nog niet gebouwd)` (spec english-conversion-expand/AC-10).
 const PAD_MET_MERKTEKEN = new RegExp(
@@ -1328,13 +1333,6 @@ function stringEinde(tekst, begin) {
   let index = begin + 1;
   while (index < tekst.length && tekst[index] !== '"') index += tekst[index] === '\\' ? 2 : 1;
   return index;
-}
-
-/** @param {unknown} ruw @param {string} sleutel */
-function veld(ruw, sleutel) {
-  return typeof ruw === 'object' && ruw !== null
-    ? Object.entries(ruw).find(([naam]) => naam === sleutel)?.[1]
-    : undefined;
 }
 
 /** The derived lists (ADR 0079), or null when the reader throws; `padenViolations` reports that error. @param {unknown} ruw */

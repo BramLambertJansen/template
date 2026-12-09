@@ -24,9 +24,9 @@ import {
   uniqueEmail,
 } from './harness.ts';
 
-// Better Auth in de API (ADR 0041, 0043; spec accountbeheer). Draait via `pnpm test:db` tegen de echte database
-// (als auth_service) en Mailpit.
-// Testwachtwoorden uit herhaling: geldig voor de lengte-eis, zonder te lijken op een echt geheim (Betterleaks).
+// Better Auth in the API (ADR 0041, 0043; spec accountbeheer). Runs via `pnpm test:db` against the real database
+// (as auth_service) and Mailpit.
+// Test passwords from repetition: valid for the length requirement, without looking like a real secret (Betterleaks).
 const PASSWORD = 'ab-'.repeat(6);
 const WRONG = 'xy-'.repeat(6);
 const ELEVEN = 'ab-'.repeat(3) + 'ab';

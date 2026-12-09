@@ -5,8 +5,8 @@ import { createPool, createWithJob } from '../../src/core/api/db/testing.ts';
 import { JOB_LOCK_NAMESPACE } from '../../src/core/api/jobs/index.ts';
 import { gate, holdJobLock, holdNamedLock, required, sleep } from './harness.ts';
 
-// withJob (spec achtergrondtaken, deel C: jobs/AC-19 t/m jobs/AC-23; ADR 0050 punt 1): één transactie als app_jobs onder een
-// advisory lock in de twee-sleutelvorm. Echte database, twee verbindingen voor de races (`pnpm test:db`).
+// withJob (spec achtergrondtaken, part C: jobs/AC-19 through jobs/AC-23; ADR 0050 point 1): one transaction as app_jobs under an
+// advisory lock in the two-key form. Real database, two connections for the races (`pnpm test:db`).
 const pool = createPool(required('JOBS_DATABASE_URL'), { applicationName: 'jobs-test', max: 4 });
 const withJob = createWithJob(pool);
 const observer = createPool(required('JOBS_DATABASE_URL'), { applicationName: 'jobs-test-observer', max: 1 });
@@ -22,7 +22,7 @@ const identity = z.object({
 });
 const locks = z.object({ held: z.number() });
 
-// Hoeveel advisory locks (namespace, key) er nu in de database staan.
+// How many advisory locks (namespace, key) are in the database now.
 async function lockCount(key: number): Promise<number> {
   const { rows } = await observer.query(
     "select count(*)::int as held from pg_catalog.pg_locks where locktype = 'advisory' and classid = $1 and objid = $2",
@@ -79,7 +79,7 @@ describe('withJob: try-variant (jobs/AC-20)', () => {
     });
     await started.opened;
 
-    // De eerste houdt de lock nog vast: de tweede moet meteen terugkomen.
+    // The first still holds the lock: the second must return right away.
     const second = await withJob(job, () => Promise.resolve('tweede'));
     release.open();
 
@@ -155,7 +155,7 @@ describe('withJob: wachtende variant (jobs/AC-21)', () => {
       await holder.release();
     }
     expect(ran).toBe(false);
-    // Niets gecommit en niets blijven hangen: de lock is vrij en de taak draait weer.
+    // Nothing committed and nothing left hanging: the lock is free and the task runs again.
     expect(await withJob(job, () => Promise.resolve('weer'))).toStrictEqual({ ran: true, value: 'weer' });
   }, 20_000);
 });

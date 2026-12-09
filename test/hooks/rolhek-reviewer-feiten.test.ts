@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 
-// Stap 1 van .claude/agents/reviewer.md: de reviewer vraagt de feiten op (gates, specs, fase) en blijft verder read-only.
+// Step 1 of .claude/agents/reviewer.md: the reviewer asks for the facts (gates, specs, phase), otherwise read-only.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 

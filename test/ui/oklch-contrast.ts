@@ -1,5 +1,5 @@
-// Contrast tussen twee oklch()-kleuren (WCAG 2.2), zoals in test/ui/contrast.test.ts: OKLCH → lineaire sRGB (Björn
-// Ottosson), geknipt op het sRGB-bereik, dan de relatieve luminantie.
+// Contrast between two oklch() colours (WCAG 2.2), as in test/ui/contrast.test.ts: OKLCH → linear sRGB (Björn
+// Ottosson), clipped to the sRGB range, then the relative luminance.
 function linearRgb(oklch: string): [number, number, number] {
   const match = /^oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)$/.exec(oklch);
   if (match === null) throw new Error(`geen oklch(): ${oklch}`);

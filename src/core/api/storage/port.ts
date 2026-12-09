@@ -1,11 +1,11 @@
-// De poort voor bestandsopslag (spec bestandsopslag, ADR 0060 punt 1–2). Een adapter ontstaat alleen via defineFileStorage
-// (vindbaar voor pnpm check:storage-adapters, dat eist dat er een testbestand fileStorageContract op draait). URL's maken is
-// synchroon lokaal ondertekenen: een adapter die daarvoor een netwerkaanroep nodig heeft, past niet op de poort.
-// Handlers zien de adapter nooit direct: createFileService (service.ts) omhult hem.
+// The port for file storage (spec bestandsopslag, ADR 0060 point 1–2). An adapter is created only through
+// defineFileStorage (findable for pnpm check:storage-adapters, which demands that a test file runs fileStorageContract
+// on it). Making URLs is synchronous local signing: an adapter that needs a network call for that does not fit the
+// port. Handlers never see the adapter directly: createFileService (service.ts) wraps it.
 
 export const FILE_STORAGE: unique symbol = Symbol('defineFileStorage');
 
-// De enige vorm van een sleutel: `files/<uuid>` (spec bestandsopslag, AC-31); nooit invoer, nooit een bestandsnaam.
+// The only shape of a key: `files/<uuid>` (spec bestandsopslag, AC-31); never input, never a file name.
 const FILE_KEY = /^files\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 export function isFileKey(key: string): boolean {
@@ -15,7 +15,7 @@ export function isFileKey(key: string): boolean {
 export interface SignedUpload {
   readonly url: string;
   readonly method: 'PUT';
-  // Precies deze headers stuurt de browser mee (uploadFile in de API-client); minstens Content-Type.
+  // Exactly these headers the browser sends along (uploadFile in the API client); at least Content-Type.
   readonly headers: Readonly<Record<string, string>>;
 }
 
@@ -28,7 +28,7 @@ export interface UploadUrlRequest {
 
 export interface DownloadUrlRequest {
   readonly key: string;
-  // Alleen voor Content-Disposition (RFC 6266 filename*); nooit onderdeel van de sleutel.
+  // Only for Content-Disposition (RFC 6266 filename*); never part of the key.
   readonly filename: string;
   readonly ttlSeconds: number;
 }
@@ -39,14 +39,15 @@ export interface StoredFile {
 }
 
 export interface FileStorage {
-  // De URL schrijft één object, alleen als het nog niet bestaat (write-once; bij een provider een conditionele write).
+  // The URL writes one object, only if it does not exist yet (write-once; with a provider a conditional write).
   createUploadUrl(request: UploadUrlRequest): SignedUpload;
-  // De response heeft Content-Disposition: attachment, Content-Type: application/octet-stream en waar mogelijk nosniff.
+  // The response has Content-Disposition: attachment, Content-Type: application/octet-stream and, where possible,
+  // nosniff.
   createDownloadUrl(request: DownloadUrlRequest): { url: string };
   stat(key: string): Promise<StoredFile | null>;
-  // Idempotent: een ontbrekend object is geen fout.
+  // Idempotent: a missing object is not an error.
   delete(key: string): Promise<void>;
-  // De origin voor connect-src, of null als de URL's op APP_ORIGIN staan.
+  // The origin for connect-src, or null if the URLs live on APP_ORIGIN.
   readonly uploadOrigin: string | null;
 }
 

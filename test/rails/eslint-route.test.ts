@@ -5,11 +5,11 @@ import tseslint from 'typescript-eslint';
 import { expect, test } from 'vitest';
 import { ruleId } from '../support/rule-ids.ts';
 
-// proza-checks (docs/template/specs/proza-checks.md), R-WEB-01: drie lintregels voor het routeraam van de web-zone. Per
-// fixture is de verzameling rail-meldingen precies één van `rails/route-guard`, `rails/router`, `rails/web-globaal` of leeg
-// (`rule: null`). Vorm en helper volgen test/rails/eslint-web.test.ts.
-// De testnamen krijgen hun voorvoegsel via test.each ('proza-checks/$name'); voor de AC-dekking van check-docs staan de
-// ids hier letterlijk: proza-checks/AC-1, proza-checks/AC-2, proza-checks/AC-3, proza-checks/AC-4, proza-checks/AC-5,
+// proza-checks (docs/template/specs/proza-checks.md), R-WEB-01: three lint rules for the route frame of the web zone.
+// Per fixture the set of rail messages is exactly one of `rails/route-guard`, `rails/router`, `rails/web-globaal` or
+// empty (`rule: null`). Shape and helper follow test/rails/eslint-web.test.ts.
+// The test names get their prefix via test.each ('proza-checks/$name'); for the AC coverage of check-docs the ids are
+// spelled out here: proza-checks/AC-1, proza-checks/AC-2, proza-checks/AC-3, proza-checks/AC-4, proza-checks/AC-5,
 // proza-checks/AC-6, proza-checks/AC-7, proza-checks/AC-8, proza-checks/AC-9.
 const eslint = new ESLint({ cwd: process.cwd(), overrideConfig: [tseslint.configs.disableTypeChecked] });
 
@@ -37,11 +37,11 @@ const IMPORTS =
 const route = (opties: string) => `${IMPORTS}export const Route = createFileRoute('/_app/x')(${opties});\n`;
 const MET_GUARD = "{ beforeLoad: guard('accounts:read'), component: X }";
 
-// De routes zelf, zoals ze nu zijn (AC-13: elk bestand onder src/web/routes voldoet).
+// The routes themselves, as they are now (AC-13: every file under src/web/routes complies).
 const REPO = path.resolve(import.meta.dirname, '../..');
 const lees = (bestand: string) => readFileSync(path.join(REPO, bestand), 'utf8');
 
-// Inhoud van src/web/routes/uitnodiging.tsx: een publieke route zonder guard.
+// Content of src/web/routes/uitnodiging.tsx: a public route without a guard.
 const UITNODIGING = [
   "import { createFileRoute } from '@tanstack/react-router';",
   "import { z } from 'zod';",
@@ -283,7 +283,7 @@ const AC6: Fixture[] = [
   },
 ];
 
-// AC-7: apparaatdetectie, in een scherm, in core-web en in een test (de regel geldt voor heel WEB, ook tests).
+// AC-7: device detection, in a screen, in core-web and in a test (the rule applies to all of WEB, tests too).
 const DETECTIE = [
   "export const v = window.matchMedia('(min-width: 1px)');",
   "export const v = matchMedia('x');",
@@ -307,7 +307,7 @@ const AC7: Fixture[] = DETECTIE_PADEN.flatMap((file) =>
   })),
 );
 
-// AC-8: een store-library, statisch, als re-export en als import().
+// AC-8: a store library, static, as a re-export and as import().
 const STORES = [
   'zustand',
   'zustand/middleware',
@@ -392,8 +392,8 @@ test.each([...AC1, ...AC2, ...AC3, ...AC4, ...AC5, ...AC6, ...AC7, ...AC8, ...AC
   },
 );
 
-// De meldingen letterlijk uit de spec, één fixture per regel.
-// GEWIJZIGD (english-conversion-expand/AC-30): the ids in the lint messages are resolved through ruleId
+// The messages verbatim from the spec, one fixture per rule.
+// CHANGED (english-conversion-expand/AC-30): the ids in the lint messages are resolved through ruleId
 test.each([
   {
     name: 'AC-1 rails/route-guard meldt de letterlijke tekst',

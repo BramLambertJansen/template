@@ -5,8 +5,8 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 
-// check-docs regel 12 (leerpunt #393): onder "Hoe (geen norm)" in `.claude/rules/*.md` staat geen normwoord. Een norm
-// hoort bij een R-id in het regelboek (R-DOC-03); onder een kop die zichzelf niet-bindend noemt, ziet geen check hem.
+// check-docs rule 12 (lesson #393): under "Hoe (geen norm)" in `.claude/rules/*.md` there is no norm word. A norm
+// belongs with an R-id in the rulebook (R-DOC-03); under a heading that calls itself non-binding, no check sees it.
 
 function repo(files: Record<string, string>): string {
   const root = mkdtempSync(path.join(tmpdir(), 'check-docs-hoe-'));
@@ -28,7 +28,8 @@ const regel = (hoe: string, na = '## Besloten, nog niet gebouwd\n\n- Moet nog: x
   `# Regels\n\n- Altijd \`x\`; nooit \`y\`; alleen via \`z\`.\n\nHoe (geen norm):\n\n${hoe}\n\n${na}`;
 
 describe('positieve controle: elk normwoord onder "Hoe (geen norm)" valt op', () => {
-  // De tabel bewijst dat de herkenning breed genoeg is (les uit #402): elke vervoeging en hoofdletter, Nederlands en Engels.
+  // The table proves that the recognition is broad enough (lesson from #402): every inflection and capital, Dutch and
+  // English.
   test.each([
     ['nooit', '- Roep `x` nooit aan.'],
     ['nooit', '- Nooit `x` aanroepen.'],

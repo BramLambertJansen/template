@@ -20,10 +20,14 @@ const migrator = new pg.Pool({ connectionString: required('MIGRATOR_DATABASE_URL
 
 // Every test is its own client for the rate limit of Better Auth (framework §6): its own IP in CLIENT_IP_HEADER,
 // as the host sets it in production. Otherwise all tests share one counter and the fourth login gets RATE_LIMITED.
+// The third octet is the Playwright worker index (unique per worker process, also after a restart), so two workers never
+// share a bucket; a process id modulo 250 could collide.
 let clients = 0;
 export function clientIpHeaders(): Record<string, string> {
   clients += 1;
-  return { [required('CLIENT_IP_HEADER')]: `10.20.${String(process.pid % 250)}.${String(clients % 250)}` };
+  const worker = Number(required('TEST_WORKER_INDEX'));
+  if (!Number.isInteger(worker) || worker < 0) throw new Error('TEST_WORKER_INDEX is not a worker index');
+  return { [required('CLIENT_IP_HEADER')]: `10.20.${String(worker % 250)}.${String(clients % 250)}` };
 }
 
 // Demo password, built so that it does not look like a secret (Betterleaks).

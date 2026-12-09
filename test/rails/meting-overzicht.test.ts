@@ -5,7 +5,8 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 
-// Het overzicht scripts/kit/meting.mjs (`pnpm meting`) als proces, met METING_DIR op een tijdelijke map (ADR 0046).
+// The overview scripts/kit/meting.mjs (`pnpm meting`) as a process, with METING_DIR on a temporary directory
+// (ADR 0046).
 const root = process.cwd();
 
 type Regel = { t?: string; m?: string; e: string; s?: string; b?: string; k?: string; id?: string; tool?: string };
@@ -26,7 +27,7 @@ function map(bestanden: Record<string, (Regel | string)[]>): string {
   return dir;
 }
 
-// Nep-gh (node-script): `uit` is de stdout, `exit` de exitcode, `slaap` laat hem hangen (timeout).
+// Fake gh (node script): `uit` is the stdout, `exit` the exit code, `slaap` makes it hang (timeout).
 function gh(gedrag: { uit?: string; exit?: number; slaap?: boolean }): string {
   const file = path.join(mkdtempSync(path.join(tmpdir(), 'meting-gh-')), 'gh');
   const body =
@@ -387,7 +388,7 @@ test('tekstvorm toont per branch ook de promptsPerSleutel-sleutels', () => {
   expect(tekst.split('pnpm lint').length - 1).toBeGreaterThanOrEqual(2);
 });
 
-// Meting per modus: `m` op een PermissionRequest-regel; ontbrekend telt als `onbekend`.
+// Metrics per mode: `m` on a PermissionRequest line; missing counts as `onbekend`.
 const modusRegels = (b: string): (Regel | string)[] => [
   s(b, 'PermissionRequest', { k: 'pnpm lint', m: 'default' }),
   s(b, 'PermissionRequest', { k: 'pnpm lint', m: 'default' }),

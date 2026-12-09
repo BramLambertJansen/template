@@ -1,0 +1,1025 @@
+{
+  "part": "t",
+  "area": [
+    "test/audit",
+    "test/auth",
+    "test/datapad",
+    "test/docs",
+    "test/integrations",
+    "test/isolatie",
+    "test/jobs",
+    "test/outbound",
+    "test/setup",
+    "test/support",
+    "test/ui"
+  ],
+  "base": "dda4155a0d6b9ad91ae2c8f346ad0db85772a9b0",
+  "files": [
+    "test/audit/ctx-audit.int.test.ts",
+    "test/auth/auth.int.test.ts",
+    "test/auth/backup-codes.int.test.ts",
+    "test/auth/cookie-attributen.int.test.ts",
+    "test/auth/dev-login.int.test.ts",
+    "test/auth/eenmalig.int.test.ts",
+    "test/auth/harness.ts",
+    "test/auth/role-name-limit.test.ts",
+    "test/auth/role-register-harness.ts",
+    "test/auth/roles-races.int.test.ts",
+    "test/auth/roles-register.int.test.ts",
+    "test/auth/roles-routes.int.test.ts",
+    "test/auth/roles.int.test.ts",
+    "test/auth/session-policy.int.test.ts",
+    "test/datapad/audit-limits.int.test.ts",
+    "test/datapad/files-limits.int.test.ts",
+    "test/datapad/ping.int.test.ts",
+    "test/datapad/policies.int.test.ts",
+    "test/datapad/pool-errors.int.test.ts",
+    "test/datapad/request-id.int.test.ts",
+    "test/datapad/retention-limits.int.test.ts",
+    "test/datapad/schema.int.test.ts",
+    "test/datapad/testkit.int.test.ts",
+    "test/datapad/transaction-outcomes.int.test.ts",
+    "test/datapad/with-user.int.test.ts",
+    "test/docs/cloud-pr-route.test.ts",
+    "test/docs/cloud-toolchain-zelfherstel.test.ts",
+    "test/docs/cloud-zelfinstallatie.test.ts",
+    "test/docs/geen-externe-review-docs.test.ts",
+    "test/docs/mail-outbox-runbook.test.ts",
+    "test/docs/nieuwe-app-script-docs.test.ts",
+    "test/docs/rolhek-dicht-docs.test.ts",
+    "test/docs/rollen-runbook.test.ts",
+    "test/docs/start-nieuwe-app.test.ts",
+    "test/docs/vervallen-documenten-weg.test.ts",
+    "test/docs/workflow-push-docs.test.ts",
+    "test/integrations/name-limit.int.test.ts",
+    "test/integrations/partner-step.int.test.ts",
+    "test/integrations/race.int.test.ts",
+    "test/integrations/script.int.test.ts",
+    "test/integrations/switch.int.test.ts",
+    "test/isolatie/runner.int.test.ts",
+    "test/jobs/files-delete-blobs-limits.int.test.ts",
+    "test/jobs/files-delete-blobs.int.test.ts",
+    "test/jobs/harness.ts",
+    "test/jobs/mail-claim.int.test.ts",
+    "test/jobs/mail-enqueue.int.test.ts",
+    "test/jobs/mail-harness.ts",
+    "test/jobs/mail-lease-race.int.test.ts",
+    "test/jobs/mail-worker-harness.ts",
+    "test/jobs/purge-auth.int.test.ts",
+    "test/jobs/purge.int.test.ts",
+    "test/jobs/shutdown.int.test.ts",
+    "test/jobs/startup-check.int.test.ts",
+    "test/jobs/with-job.int.test.ts",
+    "test/outbound/route-guard.int.test.ts",
+    "test/outbound/timing.int.test.ts",
+    "test/setup/git-env.test.ts",
+    "test/setup/git-env.ts",
+    "test/setup/git-global-config.test.ts",
+    "test/setup/skip-reporter.ts",
+    "test/setup/tmp-root.test.ts",
+    "test/setup/tmp-root.ts",
+    "test/setup/vermogen.test.ts",
+    "test/setup/vermogen.ts",
+    "test/support/absence.test.ts",
+    "test/support/absence.ts",
+    "test/support/files.ts",
+    "test/support/negative-table.test.ts",
+    "test/support/negative-table.ts",
+    "test/ui/app-themes.ts",
+    "test/ui/barrel.test.ts",
+    "test/ui/bundle-budget.test.ts",
+    "test/ui/bundle.test.ts",
+    "test/ui/componenttokens-catalogus.test.ts",
+    "test/ui/componenttokens.test.ts",
+    "test/ui/contrast-componenttokens.test.ts",
+    "test/ui/contrast-status.test.ts",
+    "test/ui/contrast-themas.test.ts",
+    "test/ui/contrast.test.ts",
+    "test/ui/oklch-contrast.ts",
+    "test/ui/public.test.ts",
+    "test/ui/same-origin.test.ts",
+    "test/ui/semantische-tokens-3b.test.ts",
+    "test/ui/semantische-tokens.test.ts",
+    "test/ui/themas.test.ts",
+    "test/ui/token-resolve.ts",
+    "test/ui/tokens-catalogus.test.ts",
+    "test/ui/typografie-en-layout.test.ts",
+    "test/ui/zod-csp-bundle.test.ts"
+  ],
+  "acIds": {
+    "test/audit/ctx-audit.int.test.ts": [
+      {
+        "ns": "audit",
+        "ac": 29
+      },
+      {
+        "ns": "audit",
+        "ac": 30
+      },
+      {
+        "ns": "audit",
+        "ac": 31
+      }
+    ],
+    "test/auth/auth.int.test.ts": [
+      {
+        "ns": "accounts",
+        "ac": 5
+      },
+      {
+        "ns": "accounts",
+        "ac": 10
+      }
+    ],
+    "test/auth/backup-codes.int.test.ts": [
+      {
+        "ns": "accounts",
+        "ac": 17
+      },
+      {
+        "ns": "accounts",
+        "ac": 18
+      },
+      {
+        "ns": "accounts",
+        "ac": 20
+      },
+      {
+        "ns": "accounts",
+        "ac": 21
+      },
+      {
+        "ns": "accounts",
+        "ac": 25
+      },
+      {
+        "ns": "accounts",
+        "ac": 26
+      }
+    ],
+    "test/auth/dev-login.int.test.ts": [
+      {
+        "ns": "inloggat-dichten",
+        "ac": 14
+      }
+    ],
+    "test/auth/eenmalig.int.test.ts": [
+      {
+        "ns": "inloggat-dichten",
+        "ac": 1
+      },
+      {
+        "ns": "inloggat-dichten",
+        "ac": 2
+      },
+      {
+        "ns": "inloggat-dichten",
+        "ac": 3
+      },
+      {
+        "ns": "inloggat-dichten",
+        "ac": 4
+      },
+      {
+        "ns": "inloggat-dichten",
+        "ac": 5
+      },
+      {
+        "ns": "inloggat-dichten",
+        "ac": 6
+      },
+      {
+        "ns": "inloggat-dichten",
+        "ac": 7
+      },
+      {
+        "ns": "inloggat-dichten",
+        "ac": 8
+      },
+      {
+        "ns": "inloggat-dichten",
+        "ac": 12
+      },
+      {
+        "ns": "inloggat-dichten",
+        "ac": 13
+      },
+      {
+        "ns": "inloggat-dichten",
+        "ac": 15
+      }
+    ],
+    "test/auth/harness.ts": [
+      {
+        "ns": "files",
+        "ac": 21
+      }
+    ],
+    "test/auth/role-name-limit.test.ts": [
+      {
+        "ns": "rollenregister",
+        "ac": 14
+      }
+    ],
+    "test/auth/roles-races.int.test.ts": [
+      {
+        "ns": "rollenregister",
+        "ac": 10
+      }
+    ],
+    "test/auth/roles-register.int.test.ts": [
+      {
+        "ns": "rollenregister",
+        "ac": 12
+      },
+      {
+        "ns": "rollenregister",
+        "ac": 13
+      },
+      {
+        "ns": "rollenregister",
+        "ac": 15
+      }
+    ],
+    "test/auth/roles-routes.int.test.ts": [
+      {
+        "ns": "rollenregister",
+        "ac": 2
+      },
+      {
+        "ns": "rollenregister",
+        "ac": 3
+      },
+      {
+        "ns": "rollenregister",
+        "ac": 4
+      },
+      {
+        "ns": "rollenregister",
+        "ac": 5
+      },
+      {
+        "ns": "rollenregister",
+        "ac": 12
+      },
+      {
+        "ns": "rollenregister",
+        "ac": 16
+      }
+    ],
+    "test/auth/roles.int.test.ts": [
+      {
+        "ns": "accounts",
+        "ac": 9
+      }
+    ],
+    "test/datapad/files-limits.int.test.ts": [
+      {
+        "ns": "files",
+        "ac": 9
+      },
+      {
+        "ns": "files",
+        "ac": 20
+      }
+    ],
+    "test/datapad/request-id.int.test.ts": [
+      {
+        "ns": "audit",
+        "ac": 1
+      },
+      {
+        "ns": "audit",
+        "ac": 2
+      },
+      {
+        "ns": "audit",
+        "ac": 3
+      }
+    ],
+    "test/datapad/retention-limits.int.test.ts": [
+      {
+        "ns": "jobs",
+        "ac": 9
+      },
+      {
+        "ns": "jobs",
+        "ac": 41
+      }
+    ],
+    "test/docs/cloud-pr-route.test.ts": [
+      {
+        "ns": "cloud-pr-route",
+        "ac": 3
+      },
+      {
+        "ns": "cloud-pr-route",
+        "ac": 4
+      },
+      {
+        "ns": "english-conversion-docs",
+        "ac": 16
+      },
+      {
+        "ns": "english-conversion-docs",
+        "ac": 23
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 30
+      },
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 21
+      }
+    ],
+    "test/docs/cloud-toolchain-zelfherstel.test.ts": [
+      {
+        "ns": "cloud-toolchain-zelfherstel",
+        "ac": 12
+      },
+      {
+        "ns": "english-conversion-docs",
+        "ac": 23
+      }
+    ],
+    "test/docs/cloud-zelfinstallatie.test.ts": [
+      {
+        "ns": "cloud-zelfinstallatie",
+        "ac": 7
+      },
+      {
+        "ns": "english-conversion-docs",
+        "ac": 23
+      },
+      {
+        "ns": "english-conversion-docs",
+        "ac": 24
+      }
+    ],
+    "test/docs/geen-externe-review-docs.test.ts": [
+      {
+        "ns": "agent-samenvoegen",
+        "ac": 11
+      },
+      {
+        "ns": "english-conversion-docs",
+        "ac": 5
+      }
+    ],
+    "test/docs/mail-outbox-runbook.test.ts": [
+      {
+        "ns": "english-conversion-docs",
+        "ac": 17
+      },
+      {
+        "ns": "outbox",
+        "ac": 28
+      }
+    ],
+    "test/docs/nieuwe-app-script-docs.test.ts": [
+      {
+        "ns": "english-conversion-docs",
+        "ac": 22
+      },
+      {
+        "ns": "english-conversion-docs",
+        "ac": 24
+      },
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 15
+      },
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 16
+      }
+    ],
+    "test/docs/rolhek-dicht-docs.test.ts": [
+      {
+        "ns": "english-conversion-docs",
+        "ac": 23
+      },
+      {
+        "ns": "rolhek-dicht",
+        "ac": 2
+      },
+      {
+        "ns": "rolhek-dicht",
+        "ac": 5
+      }
+    ],
+    "test/docs/rollen-runbook.test.ts": [
+      {
+        "ns": "jobs",
+        "ac": 18
+      }
+    ],
+    "test/docs/start-nieuwe-app.test.ts": [
+      {
+        "ns": "english-conversion-docs",
+        "ac": 24
+      }
+    ],
+    "test/docs/vervallen-documenten-weg.test.ts": [
+      {
+        "ns": "agent-samenvoegen",
+        "ac": 8
+      },
+      {
+        "ns": "agent-samenvoegen",
+        "ac": 9
+      },
+      {
+        "ns": "agent-samenvoegen",
+        "ac": 10
+      },
+      {
+        "ns": "agent-samenvoegen",
+        "ac": 11
+      },
+      {
+        "ns": "english-conversion-docs",
+        "ac": 3
+      },
+      {
+        "ns": "english-conversion-docs",
+        "ac": 5
+      },
+      {
+        "ns": "english-conversion-docs",
+        "ac": 13
+      },
+      {
+        "ns": "english-conversion-docs",
+        "ac": 14
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 13
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 14
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 27
+      },
+      {
+        "ns": "rolhek-vooraf",
+        "ac": 1
+      },
+      {
+        "ns": "rolhek-vooraf",
+        "ac": 2
+      },
+      {
+        "ns": "rolhek-vooraf",
+        "ac": 3
+      },
+      {
+        "ns": "rolhek-vooraf",
+        "ac": 4
+      },
+      {
+        "ns": "rolhek-vooraf",
+        "ac": 5
+      },
+      {
+        "ns": "rolhek-vooraf",
+        "ac": 6
+      },
+      {
+        "ns": "sandbox-plaatshouders",
+        "ac": 1
+      },
+      {
+        "ns": "sandbox-plaatshouders",
+        "ac": 2
+      },
+      {
+        "ns": "sandbox-plaatshouders",
+        "ac": 3
+      },
+      {
+        "ns": "sandbox-plaatshouders",
+        "ac": 4
+      },
+      {
+        "ns": "sandbox-plaatshouders",
+        "ac": 5
+      },
+      {
+        "ns": "vervallen-documenten-weg",
+        "ac": 1
+      },
+      {
+        "ns": "vervallen-documenten-weg",
+        "ac": 2
+      },
+      {
+        "ns": "vervallen-documenten-weg",
+        "ac": 3
+      },
+      {
+        "ns": "vervallen-documenten-weg",
+        "ac": 4
+      },
+      {
+        "ns": "vervallen-documenten-weg",
+        "ac": 5
+      },
+      {
+        "ns": "vervallen-documenten-weg",
+        "ac": 7
+      },
+      {
+        "ns": "x",
+        "ac": 1
+      }
+    ],
+    "test/docs/workflow-push-docs.test.ts": [
+      {
+        "ns": "english-conversion-docs",
+        "ac": 24
+      }
+    ],
+    "test/integrations/partner-step.int.test.ts": [
+      {
+        "ns": "partnerstap",
+        "ac": 1
+      },
+      {
+        "ns": "partnerstap",
+        "ac": 2
+      },
+      {
+        "ns": "partnerstap",
+        "ac": 3
+      },
+      {
+        "ns": "partnerstap",
+        "ac": 4
+      },
+      {
+        "ns": "partnerstap",
+        "ac": 6
+      },
+      {
+        "ns": "partnerstap",
+        "ac": 7
+      },
+      {
+        "ns": "partnerstap",
+        "ac": 8
+      },
+      {
+        "ns": "partnerstap",
+        "ac": 9
+      },
+      {
+        "ns": "partnerstap",
+        "ac": 10
+      },
+      {
+        "ns": "partnerstap",
+        "ac": 11
+      },
+      {
+        "ns": "partnerstap",
+        "ac": 12
+      },
+      {
+        "ns": "partnerstap",
+        "ac": 14
+      }
+    ],
+    "test/integrations/race.int.test.ts": [
+      {
+        "ns": "koppelingsregister",
+        "ac": 9
+      }
+    ],
+    "test/integrations/script.int.test.ts": [
+      {
+        "ns": "koppelingsregister",
+        "ac": 4
+      },
+      {
+        "ns": "koppelingsregister",
+        "ac": 10
+      }
+    ],
+    "test/integrations/switch.int.test.ts": [
+      {
+        "ns": "koppelingsregister",
+        "ac": 2
+      },
+      {
+        "ns": "koppelingsregister",
+        "ac": 3
+      },
+      {
+        "ns": "koppelingsregister",
+        "ac": 5
+      }
+    ],
+    "test/jobs/files-delete-blobs.int.test.ts": [
+      {
+        "ns": "files",
+        "ac": 24
+      },
+      {
+        "ns": "files",
+        "ac": 25
+      },
+      {
+        "ns": "files",
+        "ac": 26
+      },
+      {
+        "ns": "files",
+        "ac": 28
+      },
+      {
+        "ns": "files",
+        "ac": 29
+      },
+      {
+        "ns": "files",
+        "ac": 32
+      }
+    ],
+    "test/jobs/mail-claim.int.test.ts": [
+      {
+        "ns": "jobs",
+        "ac": 40
+      },
+      {
+        "ns": "outbox",
+        "ac": 8
+      },
+      {
+        "ns": "outbox",
+        "ac": 9
+      },
+      {
+        "ns": "outbox",
+        "ac": 10
+      },
+      {
+        "ns": "outbox",
+        "ac": 45
+      }
+    ],
+    "test/jobs/mail-enqueue.int.test.ts": [
+      {
+        "ns": "outbox",
+        "ac": 4
+      },
+      {
+        "ns": "outbox",
+        "ac": 5
+      },
+      {
+        "ns": "outbox",
+        "ac": 6
+      },
+      {
+        "ns": "outbox",
+        "ac": 7
+      }
+    ],
+    "test/jobs/mail-lease-race.int.test.ts": [
+      {
+        "ns": "outbox",
+        "ac": 37
+      },
+      {
+        "ns": "outbox",
+        "ac": 46
+      }
+    ],
+    "test/jobs/purge-auth.int.test.ts": [
+      {
+        "ns": "jobs",
+        "ac": 34
+      },
+      {
+        "ns": "jobs",
+        "ac": 35
+      },
+      {
+        "ns": "jobs",
+        "ac": 36
+      },
+      {
+        "ns": "jobs",
+        "ac": 37
+      },
+      {
+        "ns": "jobs",
+        "ac": 38
+      }
+    ],
+    "test/jobs/purge.int.test.ts": [
+      {
+        "ns": "jobs",
+        "ac": 39
+      },
+      {
+        "ns": "jobs",
+        "ac": 40
+      },
+      {
+        "ns": "jobs",
+        "ac": 43
+      }
+    ],
+    "test/jobs/shutdown.int.test.ts": [
+      {
+        "ns": "jobs",
+        "ac": 27
+      }
+    ],
+    "test/jobs/startup-check.int.test.ts": [
+      {
+        "ns": "jobs",
+        "ac": 44
+      }
+    ],
+    "test/jobs/with-job.int.test.ts": [
+      {
+        "ns": "jobs",
+        "ac": 19
+      },
+      {
+        "ns": "jobs",
+        "ac": 20
+      },
+      {
+        "ns": "jobs",
+        "ac": 21
+      },
+      {
+        "ns": "jobs",
+        "ac": 22
+      },
+      {
+        "ns": "jobs",
+        "ac": 23
+      }
+    ],
+    "test/outbound/route-guard.int.test.ts": [
+      {
+        "ns": "uitgaande-client",
+        "ac": 11
+      },
+      {
+        "ns": "uitgaande-client",
+        "ac": 15
+      }
+    ],
+    "test/outbound/timing.int.test.ts": [
+      {
+        "ns": "uitgaande-client",
+        "ac": 1
+      },
+      {
+        "ns": "uitgaande-client",
+        "ac": 2
+      },
+      {
+        "ns": "uitgaande-client",
+        "ac": 4
+      },
+      {
+        "ns": "uitgaande-client",
+        "ac": 5
+      }
+    ],
+    "test/setup/git-env.ts": [
+      {
+        "ns": "meting-stuurt",
+        "ac": 3
+      }
+    ],
+    "test/setup/vermogen.test.ts": [
+      {
+        "ns": "tests-naar-vermogen",
+        "ac": 2
+      },
+      {
+        "ns": "tests-naar-vermogen",
+        "ac": 6
+      },
+      {
+        "ns": "tests-naar-vermogen",
+        "ac": 7
+      }
+    ],
+    "test/support/files.ts": [
+      {
+        "ns": "files",
+        "ac": 10
+      },
+      {
+        "ns": "files",
+        "ac": 18
+      },
+      {
+        "ns": "files",
+        "ac": 21
+      },
+      {
+        "ns": "files",
+        "ac": 30
+      },
+      {
+        "ns": "files",
+        "ac": 31
+      }
+    ],
+    "test/ui/barrel.test.ts": [
+      {
+        "ns": "ui-collections",
+        "ac": 1
+      },
+      {
+        "ns": "ui-kit-basics",
+        "ac": 9
+      }
+    ],
+    "test/ui/bundle-budget.test.ts": [
+      {
+        "ns": "design-system",
+        "ac": 7
+      }
+    ],
+    "test/ui/bundle.test.ts": [
+      {
+        "ns": "accounts",
+        "ac": 8
+      },
+      {
+        "ns": "design-system",
+        "ac": 6
+      },
+      {
+        "ns": "schillen",
+        "ac": 17
+      }
+    ],
+    "test/ui/componenttokens-catalogus.test.ts": [
+      {
+        "ns": "app-thema",
+        "ac": 7
+      }
+    ],
+    "test/ui/componenttokens.test.ts": [
+      {
+        "ns": "app-thema",
+        "ac": 3
+      },
+      {
+        "ns": "app-thema",
+        "ac": 4
+      },
+      {
+        "ns": "app-thema",
+        "ac": 6
+      },
+      {
+        "ns": "app-thema",
+        "ac": 19
+      }
+    ],
+    "test/ui/contrast-componenttokens.test.ts": [
+      {
+        "ns": "app-thema",
+        "ac": 5
+      }
+    ],
+    "test/ui/contrast-status.test.ts": [
+      {
+        "ns": "semantische-tokens",
+        "ac": 10
+      },
+      {
+        "ns": "semantische-tokens",
+        "ac": 12
+      }
+    ],
+    "test/ui/contrast-themas.test.ts": [
+      {
+        "ns": "app-thema",
+        "ac": 12
+      },
+      {
+        "ns": "text-link",
+        "ac": 4
+      }
+    ],
+    "test/ui/contrast.test.ts": [
+      {
+        "ns": "semantische-tokens",
+        "ac": 11
+      },
+      {
+        "ns": "text-link",
+        "ac": 4
+      },
+      {
+        "ns": "ui-kit-basics",
+        "ac": 6
+      }
+    ],
+    "test/ui/semantische-tokens-3b.test.ts": [
+      {
+        "ns": "semantische-tokens",
+        "ac": 9
+      },
+      {
+        "ns": "semantische-tokens",
+        "ac": 13
+      },
+      {
+        "ns": "semantische-tokens",
+        "ac": 14
+      },
+      {
+        "ns": "semantische-tokens",
+        "ac": 15
+      }
+    ],
+    "test/ui/semantische-tokens.test.ts": [
+      {
+        "ns": "semantische-tokens",
+        "ac": 1
+      },
+      {
+        "ns": "semantische-tokens",
+        "ac": 2
+      },
+      {
+        "ns": "semantische-tokens",
+        "ac": 3
+      },
+      {
+        "ns": "semantische-tokens",
+        "ac": 4
+      },
+      {
+        "ns": "semantische-tokens",
+        "ac": 5
+      },
+      {
+        "ns": "semantische-tokens",
+        "ac": 7
+      }
+    ],
+    "test/ui/themas.test.ts": [
+      {
+        "ns": "app-thema",
+        "ac": 11
+      }
+    ],
+    "test/ui/tokens-catalogus.test.ts": [
+      {
+        "ns": "semantische-tokens",
+        "ac": 20
+      }
+    ],
+    "test/ui/typografie-en-layout.test.ts": [
+      {
+        "ns": "typografie-en-layout",
+        "ac": 7
+      },
+      {
+        "ns": "typografie-en-layout",
+        "ac": 8
+      },
+      {
+        "ns": "typografie-en-layout",
+        "ac": 9
+      },
+      {
+        "ns": "typografie-en-layout",
+        "ac": 10
+      }
+    ]
+  },
+  "kept": [
+    {
+      "file": "test/setup/vermogen.test.ts",
+      "text": "   export default function setup(project: { provide(sleutel: 'kooi', waarde: Kooi): void }, proef?: () => Proef)",
+      "class": "commented-code"
+    },
+    {
+      "file": "test/setup/vermogen.test.ts",
+      "text": "   export function vermogen(naam: 'kooi', lees?: (sleutel: string) => unknown): { ontbreekt: boolean; melding: string }",
+      "class": "commented-code"
+    }
+  ]
+}

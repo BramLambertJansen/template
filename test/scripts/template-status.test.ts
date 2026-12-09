@@ -1,18 +1,19 @@
-// Tests voor scripts/kit/template-status.mjs (spec docs/template/specs/template-release.md, AC-4, AC-6, AC-7, AC-8 en AC-9),
-// geschreven vóór de bouw. Geen netwerk, geen docker: een fixture-template met releasecommits en geannoteerde tags
-// `template-v<versie>`, en een fixture-app (een kloon daarvan) met een lokale remote `template` waarvan de URL naar iets
-// onbereikbaars wijst. Het script draait met een git-schim op PATH dat fetch, pull, push, clone en ls-remote weigert en vastlegt.
+// Tests for scripts/kit/template-status.mjs (spec docs/template/specs/template-release.md, AC-4, AC-6, AC-7, AC-8 and
+// AC-9), written before the build. No network, no docker: a fixture template with release commits and annotated tags
+// `template-v<versie>`, and a fixture app (a clone of it) with a local remote `template` whose URL points to something
+// unreachable. The script runs with a git shim on PATH that refuses and records fetch, pull, push, clone and ls-remote.
 //
-// De interface die de developer bouwt:
+// The interface the developer builds:
 //
-//   CLI: `node scripts/kit/template-status.mjs`, met de huidige map als hoofdmap van de repo; draait alleen als het script zelf
-//     wordt aangeroepen. Alleen-lezen: geen fetch, geen schrijfactie in werkmap of `.git`. De uitvoer staat letterlijk in de
-//     spec ("Hergebruik en UX"); de test leest stdout en stderr samen, de keuze van de stroom is aan de developer.
-//     Herkenning: `onderhoudVan` uit rails/hooks/lib/padtabel.mjs op `.claude/gates.json` (geen `onderhoud`: een app).
-//     App: `TEMPLATE_VERSION` uit de werkmap, releases met `releasesUit` uit `refs/remotes/template/main:docs/template-changelog.md`,
-//       lokale tags `refs/tags/template-v*` (een tag mag geannoteerd zijn; `v*`-tags telt het script niet).
-//     Template: `TEMPLATE_VERSION`, de lokale tag, de fragmenten in `docs/template-changelog.d/` (zonder README.md).
-//     Exit 0 als het iets kan melden, 1 bij een onleesbare template-ref of gates.json of een ongeldige vorm van `onderhoud`.
+//   CLI: `node scripts/kit/template-status.mjs`, with the current directory as the root of the repo; runs only when the
+//     script itself is called. Read-only: no fetch, no write in the worktree or `.git`. The output is literally in the
+//     spec ("Reuse and UX"); the test reads stdout and stderr together, the choice of stream is up to the developer.
+//     Detection: `onderhoudVan` from rails/hooks/lib/padtabel.mjs on `.claude/gates.json` (no `onderhoud`: an app).
+//     App: `TEMPLATE_VERSION` from the worktree, releases with `releasesUit` from
+//       `refs/remotes/template/main:docs/template-changelog.md`, local tags `refs/tags/template-v*` (a tag may be
+//       annotated; the script does not count `v*` tags).
+//     Template: `TEMPLATE_VERSION`, the local tag, the fragments in `docs/template-changelog.d/` (without README.md).
+//     Exit 0 if it can report something, 1 on an unreadable template ref or gates.json or an invalid `onderhoud` shape.
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { afterEach, describe, expect, test } from 'vitest';
@@ -45,15 +46,15 @@ interface Wereld {
 }
 
 interface WereldOpzet extends AppOpzet {
-  /** De releases tot en met deze versie bestaan in de template. */
+  /** The releases up to and including this version exist in the template. */
   totEnMet: string;
-  /** Na deze release komt een templatecommit zonder release (`shas.fix`). */
+  /** After this release comes a template commit without a release (`shas.fix`). */
   fixNa?: string;
-  /** De app is gebouwd op die templatecommit in plaats van op de release van `versie`. */
+  /** The app is built on that template commit instead of on the release of `versie`. */
   opFix?: boolean;
 }
 
-/** Een template met releases tot en met `totEnMet` en een app daarvan (zie `bouwApp`). */
+/** A template with releases up to and including `totEnMet` and an app of it (see `bouwApp`). */
 function wereld({ totEnMet, fixNa, opFix, ...appOpzet }: WereldOpzet): Wereld {
   const basis = tijdelijkeMap('template-status');
   const template = `${basis}/template`;
@@ -71,8 +72,9 @@ function wereld({ totEnMet, fixNa, opFix, ...appOpzet }: WereldOpzet): Wereld {
 }
 
 /**
- * Draait `template:status` in `root` met het git-schim. Controleert in elk geval (AC-8) dat het script geen netwerkcommando
- * probeerde en niets schreef in de werkmap of in `.git`; refs en `git status --porcelain` zijn na afloop gelijk aan ervoor.
+ * Runs `template:status` in `root` with the git shim. Checks in every case (AC-8) that the script tried no network
+ * command and wrote nothing in the worktree or in `.git`; refs and `git status --porcelain` are the same afterwards as
+ * before.
  */
 function status(root: string): Uitkomst {
   const schim = maakSchim();
@@ -85,7 +87,7 @@ function status(root: string): Uitkomst {
 
 const regels = (uit: Uitkomst): string[] => uit.uit.trimEnd().split('\n');
 const zonderLegeRegels = (tekst: string[]): string[] => tekst.filter((regel) => regel.trim() !== '');
-/** Zonder lege regels: of er een lege regel staat tussen de blokken en de waarschuwingen, laat de spec open. */
+/** Without empty lines: whether there is an empty line between the blocks and the warnings, the spec leaves open. */
 const zonderLeeg = (uit: Uitkomst): string[] => zonderLegeRegels(regels(uit));
 
 const datum = (versie: string): string => TEMPLATE_RELEASES.find((release) => release.versie === versie)?.datum ?? '';
@@ -137,7 +139,7 @@ describe("template-release/AC-8: het git-schim weigert netwerkcommando's en geef
   });
 });
 
-// --- AC-4: een bijgewerkte app ---------------------------------------------------------------------------------------------
+// --- AC-4: an up-to-date app -----------------------------------------------------------------------------------------
 
 describe('template-release/AC-4: een app die bij is meldt precies drie regels', () => {
   test('template-release/AC-4: versie, nieuwste release en "Bijgewerkt", exit 0, geen waarschuwing', () => {
@@ -161,7 +163,7 @@ describe('template-release/AC-4: een app die bij is meldt precies drie regels', 
   });
 });
 
-// --- AC-6: achterstand met notities ----------------------------------------------------------------------------------------
+// --- AC-6: pending releases with notes -------------------------------------------------------------------------------
 
 describe('template-release/AC-6: openstaande releases en hun notities', () => {
   test('template-release/AC-6: 0.3.0 met een notitie en 0.4.0 zonder, exit 0, de notitie van 0.2.0 ontbreekt', () => {
@@ -272,7 +274,7 @@ describe('template-release/AC-7: waarschuwingen blijven exit 0', () => {
   });
 });
 
-// --- AC-8: dicht falen en alleen-lezen ---------------------------------------------------------------------------------------
+// --- AC-8: failing closed and read-only ------------------------------------------------------------------------------
 
 describe('template-release/AC-8: een onleesbare template of gates.json is exit 1', () => {
   test('template-release/AC-8: zonder refs/remotes/template/main de foutregel over de template-ref', () => {
@@ -348,14 +350,14 @@ describe('template-release/AC-8: alleen-lezen, ook als de remote template onbere
   });
 });
 
-// --- AC-9: in de template ----------------------------------------------------------------------------------------------------
+// --- AC-9: in the template -------------------------------------------------------------------------------------------
 
 function fragment(soort: string, metNotitie: boolean): string {
   const update = metNotitie ? '\n### Bij een update\n\n- Doe iets.\n' : '';
   return `---\nsoort: ${soort}\n---\n\n- Wijziging.\n${update}`;
 }
 
-/** Een template op 0.3.0 (tag aanwezig) met een README en de gegeven fragmenten in `docs/template-changelog.d/`. */
+/** A template at 0.3.0 (tag present) with a README and the given fragments in `docs/template-changelog.d/`. */
 function templateRepo(fragmenten: Record<string, string>): string {
   const basis = tijdelijkeMap('template-status-template');
   const root = `${basis}/template`;
@@ -400,7 +402,7 @@ describe('template-release/AC-9: template:status in de template', () => {
       'Templateversie: 0.3.0',
       'Tag: template-v0.3.0 (lokaal aanwezig)',
       'Wachtend op een release: 2 fragmenten, waarvan 1 met "Bij een update".',
-      // GEWIJZIGD (spec toolchain-bewaking AC-11): de verwijsregel naar de toolchaincheck volgt in de template.
+      // CHANGED (spec toolchain-bewaking AC-11): the pointer line to the toolchain check follows in the template.
       TOOLCHAIN,
     ]);
   });
@@ -417,7 +419,7 @@ describe('template-release/AC-9: template:status in de template', () => {
       'Templateversie: 0.3.0',
       'Tag: template-v0.3.0 ontbreekt lokaal; de eigenaar tagt de squash-commit van de release-PR op main.',
       'Wachtend op een release: 2 fragmenten, waarvan 1 met "Bij een update".',
-      // GEWIJZIGD (spec toolchain-bewaking AC-11): de verwijsregel naar de toolchaincheck volgt in de template.
+      // CHANGED (spec toolchain-bewaking AC-11): the pointer line to the toolchain check follows in the template.
       TOOLCHAIN,
     ]);
   });

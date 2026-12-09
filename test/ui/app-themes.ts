@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
-// De themablokken van een app (spec app-thema, deel C) uit theme.css: per thema de declaraties van het lichte blok
-// `[data-app-theme='<naam>']` en van het donkere blok (`[data-app-theme='<naam>'][data-theme='dark']` en/of
-// `[data-theme='dark'] [data-app-theme='<naam>']`). Gedeeld door themas.test.ts en contrast-themas.test.ts.
+// The theme blocks of an app (spec app-thema, part C) from theme.css: per theme the declarations of the light block
+// `[data-app-theme='<naam>']` and of the dark block (`[data-app-theme='<naam>'][data-theme='dark']` and/or
+// `[data-theme='dark'] [data-app-theme='<naam>']`). Shared by themas.test.ts and contrast-themas.test.ts.
 export interface ThemeBlocks {
   readonly licht: ReadonlyMap<string, string>;
   readonly donker: ReadonlyMap<string, string>;

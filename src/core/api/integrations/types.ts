@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 import type { OutboundConfig, OutboundRequest, OutboundResult } from '../outbound/types.ts';
 
-// Publieke types van het koppelingsregister (spec koppelingsregister, ADR 0077 punt 1 en 2); index.ts exporteert ze.
+// Public types of the integration registry (spec koppelingsregister, ADR 0077 point 1 and 2); index.ts exports them.
 
 export interface IntegrationTraits {
   readonly auth: 'none' | 'app-key' | 'app-oauth2' | 'on-behalf-of-user';
@@ -12,21 +12,21 @@ export interface IntegrationTraits {
   readonly source: 'partner' | 'app' | 'shared';
 }
 
-// Eén koppeling: naam en hosts staan alleen hier (één bron), de client krijgt ze uit het register.
+// One integration: name and hosts live only here (one source), the client gets them from the registry.
 export interface IntegrationDef {
   readonly name: string;
   readonly hosts: readonly string[];
   readonly traits: IntegrationTraits;
 }
 
-// Wat de app per client zelf kiest; naam en hosts komen uit het register.
+// What the app chooses itself per client; name and hosts come from the registry.
 export type IntegrationClientConfig = Omit<OutboundConfig, 'name' | 'hosts'>;
 
-// Een lezing van de schakelaar, gemaakt door readSwitch binnen withUser. Alleen een lezing die core maakte geldt.
+// A reading of the switch, made by readSwitch inside withUser. Only a reading that core made is valid.
 export interface SwitchReading {
   readonly name: string;
   readonly enabled: boolean;
-  // performance.now() bij het lezen; een lezing geldt INTEGRATION_SWITCH_MAX_AGE_MS.
+  // performance.now() at the time of reading; a reading is valid for INTEGRATION_SWITCH_MAX_AGE_MS.
   readonly readAt: number;
 }
 
@@ -38,30 +38,30 @@ export interface IntegrationClient {
   ) => Promise<OutboundResult<S, E>>;
 }
 
-// Eén kenmerk uit de catalogus (spec koppeling-agentlaag): afgeleid uit TRAITS in register.ts, de enige lijst.
+// One trait from the catalogue (spec koppeling-agentlaag): derived from TRAITS in register.ts, the only list.
 export interface IntegrationTraitInfo {
-  // In de volgorde van TRAITS.
+  // In the order of TRAITS.
   readonly trait: keyof IntegrationTraits;
   readonly list: boolean;
-  // In de volgorde van known; built zegt of de waarde een bouwsteen heeft.
+  // In the order of known; built says whether the value has a building block.
   readonly values: readonly { readonly value: string; readonly built: boolean }[];
 }
 
 export interface Integrations {
-  // De geregistreerde namen, in de volgorde van het register (voor het script en straks het beheer, M7).
+  // The registered names, in the order of the registry (for the script and later the admin screens, M7).
   readonly names: readonly string[];
-  // De geregistreerde koppelingen in registervolgorde, diep bevroren kopieën (voor de feiten-sectie koppelingen).
+  // The registered integrations in registry order, deeply frozen copies (for the facts section integrations).
   readonly defs: readonly IntegrationDef[];
   readonly has: (name: string) => boolean;
-  // Gooit IntegrationConfigError bij een onbekende naam, OutboundConfigError bij een configuratie die niet klopt.
+  // Throws IntegrationConfigError for an unknown name, OutboundConfigError for a configuration that is not right.
   readonly client: (name: string, config: IntegrationClientConfig) => IntegrationClient;
 }
 
-// Wat een adapter per aanroep krijgt (spec koppelingsvorm): de lezing uit readSwitch en de requestId van de route.
+// What an adapter gets per call (spec koppelingsvorm): the reading from readSwitch and the requestId of the route.
 export interface AdapterCall {
   readonly reading: SwitchReading;
   readonly requestId: string;
 }
 
-// De vaste vorm van adapter.ts: de client komt van de compositie-root, per aanroep ontstaat de poort.
+// The fixed shape of adapter.ts: the client comes from the composition root, the port is created per call.
 export type Adapter<Port> = (client: IntegrationClient) => (call: AdapterCall) => Port;

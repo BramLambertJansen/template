@@ -9,8 +9,8 @@ import {
   subagentStop,
 } from '../../rails/hooks/lib/werkstraat.mjs';
 
-// De werkstraat-hooks (framework §8): per hook de beslissing met echte payloads; de commando's zijn nagebootst en
-// vastgelegd, zodat de test ook bewijst wát er draait (netwerk alleen voor de fetch van session-start, nooit een database).
+// The workflow hooks (framework §8): per hook the decision with real payloads; the commands are simulated and
+// recorded, so the test also proves what runs (network only for the session-start fetch, never a database).
 const ROOT = '/repo';
 
 function fakeDeps(
@@ -147,7 +147,7 @@ describe('subagent-stop', () => {
     expect(subagentStop({ agent_type: 'tester' }, assertion.deps)).toStrictEqual({});
   });
 
-  // Vitest 5 schrijft het JSON-rapport naar een bestand en meldt op stdout alleen waar; de hook leest dat bestand.
+  // Vitest 5 writes the JSON report to a file and reports only where on stdout; the hook reads that file.
   describe('tester: het JSON-rapport van vitest staat in een bestand', () => {
     const REPORT = '.vitest/json/tester-run.json';
     const written = `JSON report written to ${ROOT}/${REPORT}\n`;
@@ -274,9 +274,9 @@ test('hulpjes: git status en de laatste regels', () => {
   ).toStrictEqual(['a.test.ts: Failed to load x']);
 });
 
-// SessionStart haalt origin/main op en meldt een achterstand: een verouderde lokale basis gaf een verkeerde conclusie over
-// wat er al op main stond (docs/reviews/2026-10-13-wrijving.md). De fetch heeft een harde procestimeout en vraagt nooit om
-// credentials; een mislukte fetch blokkeert niets (fail-open).
+// SessionStart fetches origin/main and reports a lag: a stale local base gave a wrong conclusion about what was
+// already on main (docs/reviews/2026-10-13-wrijving.md). The fetch has a hard process timeout and never asks for
+// credentials; a failed fetch blocks nothing (fail-open).
 const FETCH = 'git fetch --quiet --no-tags origin +refs/heads/main:refs/remotes/origin/main';
 
 interface RunOptions {

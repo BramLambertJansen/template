@@ -7,19 +7,19 @@ import { MAX_FILE_BYTES, MAX_FILE_URL_TTL_SECONDS } from '../../shared/limits.ts
 import { AppError } from '../errors.ts';
 import { defineFileStorage, isFileKey, type FileStorage, type StoredFile } from './port.ts';
 
-// De lokale adapter (spec bestandsopslag, "Lokale adapter en dev-route", ADR 0060 punt 6): alleen bij APP_ENV=local of
-// test (composeServer). URL's staan op APP_ORIGIN onder /api/dev/files/<token>, dus uploadOrigin is null en connect-src
-// blijft 'self'. Het token is HMAC-SHA-256 over sleutel, methode, vervaltijd en bij PUT grootte en type, bij GET de
-// bestandsnaam; de sleutel is 32 willekeurige bytes per createLocalFileStorage (één per proces), nergens op schijf of in
-// env (OV-19): een herstart maakt openstaande tokens ongeldig.
-// Opslag: per object een map <dir>/files/<uuid> met `data` en `type`. Een upload bouwt die map onder <dir>/.tmp en
-// hernoemt hem pas bij de exacte grootte; een rename op een bestaande (niet-lege) map faalt, dus write-once is atomair.
-// Fouten van de dev-route zijn AppErrors: createApp maakt er `{ code, requestId }` van.
+// The local adapter (spec bestandsopslag, "Local adapter and dev route", ADR 0060 point 6): only with APP_ENV=local or
+// test (composeServer). URLs live on APP_ORIGIN under /api/dev/files/<token>, so uploadOrigin is null and connect-src
+// stays 'self'. The token is HMAC-SHA-256 over key, method, expiry time and for PUT size and type, for GET the file
+// name; the key is 32 random bytes per createLocalFileStorage (one per process), nowhere on disk or in env (OV-19): a
+// restart invalidates outstanding tokens.
+// Storage: per object a directory <dir>/files/<uuid> with `data` and `type`. An upload builds that directory under
+// <dir>/.tmp and renames it only at the exact size; a rename onto an existing (non-empty) directory fails, so
+// write-once is atomic. Errors of the dev route are AppErrors: createApp turns them into `{ code, requestId }`.
 
 const DEV_PATH = '/api/dev/files/';
 const DATA = 'data';
 const TYPE = 'type';
-// De standaardmap ligt onder os.tmpdir(): bestanden en mappen alleen voor het eigen proces (geen andere gebruikers).
+// The default directory is under os.tmpdir(): files and directories only for the own process (no other users).
 const FILE_MODE = 0o600;
 const DIR_MODE = 0o700;
 
@@ -33,14 +33,14 @@ type GetClaims = Extract<Claims, { m: 'GET' }>;
 
 export interface LocalFileStorageOptions {
   readonly dir: string;
-  // Exact APP_ORIGIN: de URL's zijn absoluut, Vite stuurt /api door naar de API.
+  // Exactly APP_ORIGIN: the URLs are absolute, Vite forwards /api to the API.
   readonly appOrigin: string;
-  // De klok in milliseconden; tests verzetten hem.
+  // The clock in milliseconds; tests move it.
   readonly now?: () => number;
 }
 
 export type LocalFileStorage = FileStorage & {
-  // De handler voor PUT en GET /api/dev/files/:token; createApp hangt hem buiten CSRF en bodyLimit.
+  // The handler for PUT and GET /api/dev/files/:token; createApp mounts it outside CSRF and bodyLimit.
   readonly devRoute: (request: Request) => Promise<Response>;
 };
 
@@ -80,7 +80,7 @@ function checkRequest(key: string, ttlSeconds: number): void {
   }
 }
 
-// RFC 6266: een ASCII-terugval in filename en de echte naam in filename* (UTF-8, procentgecodeerd).
+// RFC 6266: an ASCII fallback in filename and the real name in filename* (UTF-8, percent-encoded).
 export function contentDisposition(filename: string): string {
   const fallback = filename.replace(/[^\x20-\x7e]|["\\%]/g, '_');
   const encoded = encodeURIComponent(filename).replace(
@@ -93,12 +93,12 @@ export function contentDisposition(filename: string): string {
 interface Store {
   readonly dir: string;
   readonly objectDir: (key: string) => string;
-  // De klok in milliseconden (LocalFileStorageOptions.now).
+  // The clock in milliseconds (LocalFileStorageOptions.now).
   readonly now: () => number;
 }
 
-// Alleen "bestaat niet" (ENOENT) geeft de terugvalwaarde; elke andere fout (EACCES, EIO, …) gaat door, zodat
-// createFileService hem STORAGE_UNAVAILABLE maakt en de dev-route INTERNAL_ERROR.
+// Only "does not exist" (ENOENT) gives the fallback value; every other error (EACCES, EIO, …) passes through, so that
+// createFileService turns it into STORAGE_UNAVAILABLE and the dev route into INTERNAL_ERROR.
 async function ifMissing<T, F>(work: Promise<T>, fallback: F): Promise<T | F> {
   try {
     return await work;
@@ -108,7 +108,7 @@ async function ifMissing<T, F>(work: Promise<T>, fallback: F): Promise<T | F> {
   }
 }
 
-// Zonder `type` (een object dat een test direct in de map zette) is het type application/octet-stream.
+// Without `type` (an object a test put directly into the directory) the type is application/octet-stream.
 async function statObject(store: Store, key: string): Promise<StoredFile | null> {
   const dir = store.objectDir(key);
   const data = await ifMissing(stat(path.join(dir, DATA)), null);
@@ -117,7 +117,7 @@ async function statObject(store: Store, key: string): Promise<StoredFile | null>
   return { sizeBytes: data.size, contentType: type };
 }
 
-// Een write kan minder bytes schrijven dan gevraagd: door tot de hele chunk staat.
+// A write can write fewer bytes than requested: continue until the whole chunk is written.
 async function writeAll(handle: FileHandle, chunk: Uint8Array): Promise<void> {
   for (let offset = 0; offset < chunk.byteLength;) {
     const { bytesWritten } = await handle.write(chunk, offset, chunk.byteLength - offset);
@@ -125,7 +125,7 @@ async function writeAll(handle: FileHandle, chunk: Uint8Array): Promise<void> {
   }
 }
 
-// Leest de body als stream naar `file` en breekt af zodra hij `limit` bytes overschrijdt; geeft het aantal bytes.
+// Reads the body as a stream into `file` and aborts as soon as it exceeds `limit` bytes; returns the number of bytes.
 async function writeBody(body: ReadableStream<Uint8Array> | null, file: string, limit: number): Promise<number> {
   const handle = await open(file, 'wx', FILE_MODE);
   let total = 0;
@@ -157,10 +157,10 @@ async function put(store: Store, token: PutClaims, request: Request): Promise<Re
   await mkdir(temp, { recursive: true, mode: DIR_MODE });
   try {
     const written = await writeBody(request.body, path.join(temp, DATA), token.s);
-    // Een kortere body dan ondertekend past niet bij het token: niets opslaan.
+    // A body shorter than signed does not match the token: store nothing.
     if (written !== token.s) throw new AppError('FORBIDDEN');
-    // Verliep het token terwijl de body binnenkwam, dan niets opslaan (files/AC-33): de controle staat vlak vóór het
-    // hernoemen, zodat er geen object na het einde van het token verschijnt; de finally ruimt de tijdelijke map op.
+    // If the token expired while the body came in, store nothing (files/AC-33): the check sits right before the
+    // rename, so that no object appears after the end of the token; the finally cleans up the temporary directory.
     if (store.now() > token.e) throw new AppError('FORBIDDEN');
     await writeFile(path.join(temp, TYPE), token.t, { flag: 'wx', mode: FILE_MODE });
     await commit(temp, target);
@@ -172,8 +172,9 @@ async function put(store: Store, token: PutClaims, request: Request): Promise<Re
 
 const EXISTS: ReadonlySet<unknown> = new Set(['EEXIST', 'ENOTEMPTY']);
 
-// De rename is de write-once-grens: een bestaande objectmap (nooit leeg) laat hem falen met EEXIST of ENOTEMPTY. Elke andere
-// fout (EACCES, ENOSPC, …) gaat ongewijzigd door en wordt INTERNAL_ERROR; put ruimt de tijdelijke map in beide gevallen op.
+// The rename is the write-once boundary: an existing object directory (never empty) makes it fail with EEXIST or
+// ENOTEMPTY. Every other error (EACCES, ENOSPC, …) passes through unchanged and becomes INTERNAL_ERROR; put cleans up
+// the temporary directory in both cases.
 async function commit(temp: string, target: string): Promise<void> {
   await mkdir(path.dirname(target), { recursive: true, mode: DIR_MODE });
   try {
@@ -184,7 +185,7 @@ async function commit(temp: string, target: string): Promise<void> {
   }
 }
 
-// Streamt het bestand; de handle sluit zichzelf aan het eind van de stream (of bij afbreken).
+// Streams the file; the handle closes itself at the end of the stream (or on abort).
 async function get(store: Store, token: GetClaims): Promise<Response> {
   const handle = await ifMissing(open(path.join(store.objectDir(token.k), DATA), 'r'), null);
   if (handle === null) throw new AppError('NOT_FOUND');
@@ -212,7 +213,7 @@ function devRoute(store: Store, signer: Signer) {
   return async (request: Request): Promise<Response> => {
     const { pathname } = new URL(request.url);
     const token = pathname.startsWith(DEV_PATH) ? signer.verify(pathname.slice(DEV_PATH.length)) : null;
-    // Ongeldig, verlopen, andere methode of sleutel buiten files/<uuid>: FORBIDDEN, vóór elke bestandsbewerking.
+    // Invalid, expired, another method or a key outside files/<uuid>: FORBIDDEN, before any file operation.
     if (token === null || token.m !== request.method || store.now() > token.e || !isFileKey(token.k)) {
       throw new AppError('FORBIDDEN');
     }
@@ -223,8 +224,8 @@ function devRoute(store: Store, signer: Signer) {
 export function createLocalFileStorage(options: LocalFileStorageOptions): LocalFileStorage {
   const now = options.now ?? Date.now;
   const signer = createSigner();
-  // Elke weg naar de schijf loopt via objectDir: een sleutel buiten files/<uuid> komt nooit in een pad.
-  // Daarna nog een padcontrole: het opgeloste pad ligt altijd binnen de opslagmap.
+  // Every way to the disk goes through objectDir: a key outside files/<uuid> never ends up in a path.
+  // Then one more path check: the resolved path always lies inside the storage directory.
   const root = path.resolve(options.dir);
   const store: Store = {
     dir: root,

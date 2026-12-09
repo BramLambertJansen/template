@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { stop } from '../../rails/hooks/lib/werkstraat.mjs';
 
-// De docs-drift-herinnering komt één keer per sessie: `deps.changed()` bevat ook gecommitte branchbestanden, dus zonder
-// geheugen zou elke volgende beurt van de hoofdsessie opnieuw blokkeren.
+// The docs drift reminder comes once per session: `deps.changed()` also holds committed branch files, so without
+// memory every next turn of the main session would block again.
 function deps(onthouden: Set<string>, changed: readonly string[] = ['src/a.ts']) {
   return {
     run: () => ({ code: 0, output: '' }),

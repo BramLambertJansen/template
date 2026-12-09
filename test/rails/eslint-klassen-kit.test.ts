@@ -4,8 +4,9 @@ import { ESLint } from 'eslint';
 import tseslint from 'typescript-eslint';
 import { describe, expect, test } from 'vitest';
 
-// Rail rails/klassen-kit (spec app-thema, deel B): de kit (src/core/web/ui en src/web/ui) mag geen arbitrary values, hex- of
-// oklch-kleuren, `!`, `dark:` of vaste `style`-waarden in classstrings zetten. Eigen fixtures, geen namen uit de app-zone.
+// Rail rails/klassen-kit (spec app-thema, part B): the kit (src/core/web/ui and src/web/ui) may not put arbitrary
+// values, hex or oklch colours, `!`, `dark:` or fixed `style` values in class strings. Own fixtures, no names from
+// the app zone.
 const eslint = new ESLint({ cwd: process.cwd(), overrideConfig: [tseslint.configs.disableTypeChecked] });
 
 const KIT_PADEN = ['src/core/web/ui/x.tsx', 'src/web/ui/x.tsx'];
@@ -16,7 +17,7 @@ async function meldingen(filePath: string, code: string, regel = KIT_REGEL): Pro
   return (result?.messages ?? []).filter((m) => m.ruleId === regel).map((m) => m.message);
 }
 
-// Aantal fatale meldingen (parse- of lintcrash) voor een fixture.
+// Number of fatal messages (parse or lint crash) for a fixture.
 async function fatalen(filePath: string, code: string): Promise<number> {
   const [result] = await eslint.lintText(code, { filePath });
   return (result?.fatalErrorCount ?? 0) + (result?.messages ?? []).filter((m) => m.fatal === true).length;
@@ -24,7 +25,7 @@ async function fatalen(filePath: string, code: string): Promise<number> {
 
 type Drager = 'className' | 'cn' | 'cva-basis' | 'cva-variant' | 'cva-compound';
 
-// Eén classstring in elk van de drie dragers (className, cn(…), CVA-recept) als code.
+// One class string in each of the three carriers (className, cn(…), CVA recipe) as code.
 function metDrager(drager: Drager, klassen: string): string {
   switch (drager) {
     case 'className':
@@ -128,7 +129,7 @@ describe('rails/klassen-kit: style (AC-8)', () => {
   test.each(berekend.flatMap((code) => KIT_PADEN.map((pad) => ({ pad, code }))))(
     'app-thema/AC-8: style met alleen berekende waarden mag, mits de rail zelf aan staat: $code ($pad)',
     async ({ pad, code }) => {
-      // Positieve basis: dezelfde fixture met één vaste waarde erbij meldt precies die ene.
+      // Positive baseline: the same fixture with one fixed value added reports exactly that one.
       const metVast = code.replace('style={{', 'style={{ top: 1,');
 
       expect(await meldingen(pad, metVast)).toHaveLength(1);
@@ -143,7 +144,8 @@ describe('rails/klassen-kit: toegestane vormen (AC-8)', () => {
   );
 
   test.each(rijen)('app-thema/AC-8: $klasse in $drager ($pad) geeft geen melding', async ({ pad, drager, klasse }) => {
-    // Positieve basis: met één verboden token erbij meldt de regel precies dat token, dus de regel draait voor dit pad.
+    // Positive baseline: with one forbidden token added the rule reports exactly that token, so the rule runs for this
+    // path.
     expect(await meldingen(pad, metDrager(drager, `${klasse} w-[13rem]`))).toHaveLength(1);
     expect(await meldingen(pad, metDrager(drager, klasse))).toStrictEqual([]);
   });
@@ -183,7 +185,7 @@ describe('rails/klassen-kit: constanten in dezelfde file (AC-8)', () => {
     const basis = "const k = { a: 'flex gap-2 w-[13rem]' };\nexport const x = <div className={cn(k[v])} />;";
     const goed = "const k = { a: 'flex gap-2' };\nexport const x = <div className={cn(k[v])} />;";
 
-    // Positieve basis: met één verboden token erbij meldt de regel, dus hij draait voor dit pad.
+    // Positive baseline: with one forbidden token added the rule reports, so it runs for this path.
     expect(await meldingen(pad, basis)).toHaveLength(1);
     expect(await meldingen(pad, goed)).toStrictEqual([]);
   });
@@ -194,7 +196,7 @@ describe('rails/klassen-kit: constanten in dezelfde file (AC-8)', () => {
       const basis = "const k = 'w-[13rem]';\nexport const x = <div className={k} />;";
       const ongelezen = "const k = 'w-[13rem]';\nexport const y = k;";
 
-      // Positieve basis: dezelfde k gelezen in className meldt wel.
+      // Positive baseline: the same k read in className does report.
       expect(await meldingen(pad, basis)).toHaveLength(1);
       expect(await meldingen(pad, ongelezen)).toStrictEqual([]);
     },
@@ -204,7 +206,7 @@ describe('rails/klassen-kit: constanten in dezelfde file (AC-8)', () => {
     const basis = "const a = b;\nconst b = 'w-[13rem]';\nexport const x = <div className={cn('flex', a)} />;";
     const kring = "const a = b;\nconst b = a;\nexport const x = <div className={cn('flex', a)} />;";
 
-    // Positieve basis: zonder kring volgt de regel a naar b en meldt precies één keer.
+    // Positive baseline: without a cycle the rule follows a to b and reports exactly once.
     expect(await meldingen(pad, basis)).toHaveLength(1);
     expect(await fatalen(pad, basis)).toBe(0);
     expect(await meldingen(pad, kring)).toStrictEqual([]);
@@ -215,7 +217,7 @@ describe('rails/klassen-kit: constanten in dezelfde file (AC-8)', () => {
     const basis = "const k = [k, 'w-[13rem]'];\nexport const x = cn(k);";
     const zelf = "const k = [k, 'flex'];\nexport const x = cn(k);";
 
-    // Positieve basis: dezelfde zelfverwijzing met een verboden token meldt wel, dus de regel draait en stopt.
+    // Positive baseline: the same self-reference with a forbidden token does report, so the rule runs and stops.
     expect(await meldingen(pad, basis)).toHaveLength(1);
     expect(await fatalen(pad, basis)).toBe(0);
     expect(await meldingen(pad, zelf)).toStrictEqual([]);
@@ -271,7 +273,7 @@ describe('rails/klassen blijft ongewijzigd (AC-10)', () => {
     const goed = 'export const x = <div className="flex gap-4 p-4 w-full" />;';
     const fout = 'export const x = <div className="text-sm" />;';
 
-    // Positieve basis: een fout geval meldt wel, dus de regel draait voor dit pad.
+    // Positive baseline: a wrong case does report, so the rule runs for this path.
     expect(await meldingen(pad, fout, 'rails/klassen')).toHaveLength(1);
     expect(await meldingen(pad, goed, 'rails/klassen')).toStrictEqual([]);
   });

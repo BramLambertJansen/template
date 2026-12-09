@@ -16,7 +16,7 @@ import {
 import { checks, meldingen, strikt } from '../../scripts/kit/ratchet.mjs';
 import { expectNegativeTable } from '../support/negative-table.ts';
 
-// Spec onderdrukkingen-ratchet: geen paar (bestand, lintregel) in eslint-suppressions.json stijgt tegenover de merge-base.
+// Spec onderdrukkingen-ratchet: no pair (file, lint rule) in eslint-suppressions.json rises against the merge base.
 
 type Stand = Record<string, Record<string, number>>;
 const json = (stand: Stand) =>
@@ -286,8 +286,8 @@ describe('onderdrukkingen-ratchet: koppeling met git', () => {
     expect(onderdrukkingMeldingenUitGit(root).some((m) => m.includes('a.ts: 2× complexity'))).toBe(true);
   });
 
-  // GEWIJZIGD (gate-basis/AC-5): zonder origin/main is de uitslag nu lokaal én in CI rood (`<wat>: geen basis: …`); `inCi`
-  // blijft alleen voor een ongeldig eslint-suppressions.json op de basis, en er is geen "let op"-melding meer.
+  // CHANGED (gate-basis/AC-5): without origin/main the result is now red locally and in CI (`<wat>: geen basis: …`);
+  // `inCi` stays only for an invalid eslint-suppressions.json on the base, and there is no "let op" notice any more.
   test('onderdrukkingen-ratchet/AC-3 zonder origin/main: rood lokaal en in CI, geen let-op-melding', () => {
     const root = repo(BASIS);
     run(root, 'update-ref', '-d', 'refs/remotes/origin/main');

@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import ts from 'typescript';
 
-// Acceptatietest lijstpagina/AC-16 (leerpunt #444): het contractsjabloon van pnpm new:resource declareert het cursorbudget
-// (`cursorKeys`) voor elke sortering die het meegeeft: 'nieuwste' en 'oudste'.
+// Acceptance test lijstpagina/AC-16 (lesson #444): the contract template of pnpm new:resource declares the cursor
+// budget (`cursorKeys`) for every sort it ships: 'nieuwste' and 'oudste'.
 const SJABLOON = 'scripts/kit/templates/contract.ts.tmpl';
 
 function argumentVanDefineListSearch(): ts.ObjectLiteralExpression | undefined {

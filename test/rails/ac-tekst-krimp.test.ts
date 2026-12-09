@@ -5,9 +5,9 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { docsKrimp, docsViolations } from '../../scripts/kit/check-docs.mjs';
 
-// Leerpunt #940, check-docs regel 20 via de echte merge-base: een tijdelijke git-repo met `origin/main` op de basiscommit
-// en daarna de werkmap als head. De overtreding staat in het strikte kanaal (`docsKrimp`), nooit in `docsViolations`
-// (de baseline). De gevallen van de pure kern staan in test/rails/ac-tekst.test.ts.
+// Lesson #940, check-docs rule 20 through the real merge base: a temporary git repo with `origin/main` on the base
+// commit and then the worktree as head. The violation is in the strict channel (`docsKrimp`), never in `docsViolations`
+// (the baseline). The cases of the pure core are in test/rails/ac-tekst.test.ts.
 const dirs: string[] = [];
 beforeEach(() => {
   vi.stubEnv('GITHUB_ACTIONS', 'false');
@@ -53,7 +53,7 @@ const spec = (ac1: string) =>
 
 const testTekst = (...regels: string[]) => [...regels, "test('xn/AC-1: doet iets', () => {});", ''].join('\n');
 
-/** Basis met een gebouwd xn/AC-1 als origin/main, daarna `head` in de werkmap, getrackt. */
+/** A base with a built xn/AC-1 as origin/main, then `head` in the worktree, tracked. */
 function repo(head: Record<string, string>) {
   const dir = mkdtempSync(path.join(tmpdir(), 'ac-tekst-krimp-'));
   dirs.push(dir);

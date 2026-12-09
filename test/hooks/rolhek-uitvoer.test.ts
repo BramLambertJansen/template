@@ -2,9 +2,9 @@ import { spawnSync } from 'node:child_process';
 import { describe, expect, test } from 'vitest';
 import { uitvoer } from '../../rails/hooks/lib/rolhek-uitvoer.mjs';
 
-// Spec rolhek-dicht AC-4: met `onFailure: "block"` is ongeldige uitvoer ook een storing. Elke uitvoervorm van het rolhek
-// heeft daarom exitcode 0 of 2, en stdout leeg of één JSON-object met alleen de veldnamen uit de Claude Code-docs voor
-// PreToolUse. Eerst de pure vorm (rails/hooks/lib/rolhek-uitvoer.mjs), dan het echte script als proces.
+// Spec rolhek-dicht AC-4: with `onFailure: "block"` invalid output is a failure too. So every output form of the role
+// gate has exit code 0 or 2, and stdout empty or one JSON object with only the field names from the Claude Code docs
+// for PreToolUse. First the pure form (rails/hooks/lib/rolhek-uitvoer.mjs), then the real script as a process.
 const BUITEN = ['hookSpecificOutput'];
 const BINNEN = ['hookEventName', 'permissionDecision', 'permissionDecisionReason', 'additionalContext'];
 
@@ -17,7 +17,7 @@ function child(value: unknown, key: string): unknown {
   return Object.entries(value).find(([name]) => name === key)?.[1];
 }
 
-// De vormregels uit AC-4; geeft de afwijkingen terug (leeg = geldig), zodat een falende test zegt wat er mis is.
+// The form rules from AC-4; returns the deviations (empty = valid), so a failing test says what is wrong.
 function vormfouten(result: { exitCode: number | null; stdout: string }): string[] {
   const fouten: string[] = [];
   if (result.exitCode !== 0 && result.exitCode !== 2) fouten.push(`exitcode ${String(result.exitCode)}`);
@@ -111,7 +111,7 @@ describe('rolhek-dicht/AC-4: uitvoer(decision) per vorm', () => {
   });
 });
 
-// Procesniveau: het echte hook-script, zoals test/hooks/rolhek-script.test.ts het draait (app-origin, geen onderhoudsmodus).
+// Process level: the real hook script, as test/hooks/rolhek-script.test.ts runs it (app origin, no maintenance mode).
 const root = process.cwd();
 const APP_ORIGIN = {
   GIT_CONFIG_COUNT: '1',
@@ -129,14 +129,14 @@ function run(input: string): { exitCode: number | null; stdout: string; stderr: 
 }
 
 const bash = (command: string) => JSON.stringify({ tool_name: 'Bash', tool_input: { command }, cwd: root });
-// Edit door de hoofdsessie (geen agent_type) op een bestaand testbestand: alleen context ("is een bestaande test").
+// Edit by the main session (no agent_type) on an existing test file: only context ("is een bestaande test").
 const editBestaandeTest = JSON.stringify({
   tool_name: 'Edit',
   tool_input: { file_path: `${root}/test/hooks/rolhek.test.ts`, old_string: 'Rolhek', new_string: 'Het rolhek' },
   cwd: root,
 });
 
-/** Het soort uitvoer: exitcode, of stdout leeg is, de permissionDecision en of er additionalContext is. */
+/** The kind of output: exit code, whether stdout is empty, the permissionDecision, whether additionalContext is set. */
 function soort(result: { exitCode: number | null; stdout: string }) {
   const binnen: unknown = result.stdout === '' ? undefined : child(JSON.parse(result.stdout), 'hookSpecificOutput');
   return {
@@ -147,8 +147,8 @@ function soort(result: { exitCode: number | null; stdout: string }) {
   };
 }
 
-// Allow (automatische runner of "Status uit main") vraagt een vertrouwde basis van main (runnerIsTrusted, authority uit
-// het anker); dat is als proces niet op te zetten zonder vertrouwde runner-opzet, dus allow staat alleen bij uitvoer().
+// Allow (automatic runner or "Status uit main") needs a trusted base from main (runnerIsTrusted, authority from
+// the anchor); as a process that cannot be set up without a trusted runner setup, so allow is only under uitvoer().
 describe('rolhek-dicht/AC-4: het rolhek als proces', () => {
   test.each([
     {
@@ -182,8 +182,8 @@ describe('rolhek-dicht/AC-4: het rolhek als proces', () => {
   );
 
   test('rolhek-dicht/AC-4: deny als proces zet de reden op stderr', () => {
-    // cloud-netwerkvorm/AC-16 (R-TEST-02): `git push origin main` geeft alleen de main-reden; de netwerkvorm-melding viel weg
-    // (vervolg op de review van #890, N-5).
+    // cloud-netwerkvorm/AC-16 (R-TEST-02): `git push origin main` gives only the main reason; the network-form notice
+    // dropped off (follow-up to the review of #890, N-5).
     expect(run(bash('git push origin main')).stderr).toBe(
       ['rolhek: push naar main is verboden; open een PR', ''].join('\n'),
     );

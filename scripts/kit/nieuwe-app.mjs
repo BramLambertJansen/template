@@ -74,6 +74,8 @@ const URL_POORT = /^([a-z][a-z0-9+.-]*:\/\/(?:[^@/]*@)?[^:/?#]*:)(\d+)/i;
 
 // --- helpers ---------------------------------------------------------------------------------------------------------
 
+// Own copy of the shared `veld` (./veld.mjs): this script runs alone in ~/setup before the clone, so it imports only
+// `node:` modules (nieuwe-app-script/AC-1).
 /** @param {unknown} waarde @param {string} naam @returns {unknown} */
 function veld(waarde, naam) {
   if (typeof waarde !== 'object' || waarde === null) return undefined;

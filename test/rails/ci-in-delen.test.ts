@@ -6,10 +6,10 @@ import { z } from 'zod';
 import { DELEN, deel, deelUitArgs, gateFast, snelleGates } from '../../scripts/kit/gate-fast.mjs';
 import { CHECK, draaiNode, maakBron, nieuweWerkmap } from '../scripts/proef-fixture';
 import { expectAbsent } from '../support/absence';
-import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
+import { envWith } from '../support/env-pairs.ts'; // CHANGED (english-conversion-expand/AC-44)
 
-// Spec ci-in-delen (ADR 0076): de trage CI-jobs in delen, zonder iets over te slaan. Deze tests bewijzen dat de delen samen
-// precies het geheel dekken, zonder overlap, en dat de verplichte namen blijven.
+// Spec ci-in-delen (ADR 0076): the slow CI jobs in shards, without skipping anything. These tests prove that the shards
+// together cover exactly the whole, without overlap, and that the required names remain.
 const ROOT = path.join(import.meta.dirname, '../..');
 const CI = readFileSync(path.join(ROOT, '.github/workflows/ci.yml'), 'utf8');
 
@@ -49,7 +49,7 @@ describe('ci-in-delen/AC-1: de delen dekken precies snelleGates()', () => {
   });
 });
 
-// Vitest's eigen verdeling (de sequencer van de config), dezelfde die `vitest run --shard` gebruikt.
+// Vitest's own split (the sequencer of the config), the same one `vitest run --shard` uses.
 const VITEST_DELEN = `
 import { createVitest } from 'vitest/node';
 const uit = {};
@@ -109,7 +109,7 @@ describe('ci-in-delen/AC-3 en AC-4: lokaal en bij een onbekend deel', () => {
     const r = spawnSync(process.execPath, ['scripts/kit/gate-fast.mjs', '--deel', 'onbekend'], {
       cwd: ROOT,
       encoding: 'utf8',
-      env: envWith(process.env, { GATE_WEINIG_GEHEUGEN: '1' }), // GEWIJZIGD (english-conversion-expand/AC-44)
+      env: envWith(process.env, { GATE_WEINIG_GEHEUGEN: '1' }), // CHANGED (english-conversion-expand/AC-44)
     });
     expect(r.status).not.toBe(0);
     expect(r.stderr).toContain('✗ gate:fast: onbekend deel onbekend; kies checks, test-1 of test-2');
@@ -169,7 +169,7 @@ describe('ci-in-delen/AC-5 t/m AC-7: ci.yml', () => {
   });
 });
 
-// Dummywaarden alleen om de lijst op te bouwen: e2e/support leest ze bij het laden, maar --list verbindt nergens mee.
+// Dummy values only to build the list: e2e/support reads them on load, but --list connects to nothing.
 const LIJST_ENV = {
   APP_ORIGIN: 'http://localhost:5173',
   AUTH_DATABASE_URL: 'postgres://lijst@127.0.0.1:1/lijst',
@@ -217,7 +217,7 @@ describe('ci-in-delen/AC-7: de twee helften van ui:check', () => {
   });
 });
 
-// Eén deel in de kopie van check:new-resource: de driver roept draaiProef aan met de scripts en argumenten van een deel.
+// One shard in the copy of check:new-resource: the driver calls draaiProef with the scripts and arguments of a shard.
 const dirs: string[] = [];
 afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });

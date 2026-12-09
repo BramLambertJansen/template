@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 
-// Spec agents-leveren, punt 1d (PR-5): het reviewpakket. Een echte tijdelijke git-repo met `origin/main`, geen mock van git.
+// Spec agents-leveren, point 1d (PR-5): the review package. A real temporary git repo with `origin/main`, no mock of
+// git.
 const SCRIPT = path.join(import.meta.dirname, '../../scripts/kit/reviewpakket.mjs');
 const REPO_ROOT = path.join(import.meta.dirname, '../..');
 const GIT_ENV = {
@@ -46,7 +47,7 @@ interface Repo {
   readonly c2: string;
 }
 
-/** Repo met `origin/main` en twee commits op `feat/x`: spec, code en lockfile in de diff. */
+/** A repo with `origin/main` and two commits on `feat/x`: spec, code and lockfile in the diff. */
 function maakRepo(): Repo {
   const repo = mkdtempSync(path.join(tmpdir(), 'reviewpakket-'));
   dirs.push(repo);
@@ -79,7 +80,7 @@ function kort(sha: string): string {
   return sha.slice(0, 7);
 }
 
-/** Tekst onder een `## `-kop tot de volgende `## `-kop. */
+/** The text under a `## ` heading up to the next `## ` heading. */
 function sectie(tekst: string, kop: string): string {
   const regels = tekst.split('\n');
   const start = regels.indexOf(`## ${kop}`);
@@ -252,8 +253,9 @@ describe('reviewpakket', () => {
   });
 
   test('agents-leveren/AC-18: .gitignore negeert de map .reviewpakket/', () => {
-    // -v noemt de regel die het pad negeert: die moet uit de root-.gitignore komen, niet uit de `.reviewpakket/.gitignore`
-    // die het script zelf schrijft (anders is de toets lokaal groen zonder de regel; review B1).
+    // -v names the rule that ignores the path: it must come from the root .gitignore, not from the
+    // `.reviewpakket/.gitignore` that the script writes itself (otherwise the check is green locally without the rule;
+    // review B1).
     const uit = spawnSync('git', ['check-ignore', '-v', '.reviewpakket/feat-x-1234567.md'], {
       cwd: REPO_ROOT,
       encoding: 'utf8',
@@ -263,7 +265,7 @@ describe('reviewpakket', () => {
     expect(uit.stdout).toMatch(/^\.gitignore:\d+:/);
   });
 
-  // R-TEST-02: structuur, geen hele zin. Stap 1 van de reviewer noemt het reviewpakket.
+  // R-TEST-02: structure, not a whole sentence. Step 1 of the reviewer names the review package.
   test('agents-leveren/AC-18: stap 1 van de reviewer noemt het reviewpakket', () => {
     const reviewer = readFileSync(path.join(REPO_ROOT, '.claude/agents/reviewer.md'), 'utf8');
     const stap1 = reviewer.split('\n').find((regel) => regel.startsWith('1. ')) ?? '';

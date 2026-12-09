@@ -18,26 +18,28 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
 
-// claude-sandbox-werkstraat/AC-10 (ADR 0085): `node scripts/kit/worktree-install.mjs` installeert in een gekoppelde
-// worktree zonder (volledige) node_modules, met store, cache en state onder os.tmpdir(), en weigert in alle andere gevallen.
-// Contract van de module (pure kern, geen echte pnpm in de unit-tests):
+// claude-sandbox-werkstraat/AC-10 (ADR 0085): `node scripts/kit/worktree-install.mjs` installs in a linked worktree
+// without (complete) node_modules, with store, cache and state under os.tmpdir(), and refuses in all other cases.
+// Contract of the module (pure core, no real pnpm in the unit tests):
 //   worktreeInstallBesluit({ worktree: boolean, nodeModules: 'afwezig' | 'map' | 'symlink', gewijzigd: string[] })
 //     -> { actie: 'installeren' } | { actie: 'weigeren', melding: string }
-//     'map' installeert wel (eigenaarbesluit: een idempotente frozen install maakt een halve installatie af).
+//     'map' does install (owner decision: an idempotent frozen install completes a half installation).
 //   worktreeInstallCommando(tmp: string) -> { command: 'pnpm', args: string[], env: Record<string, string> }
-//     args = ['install', '--frozen-lockfile', '--package-import-method=copy', '--store-dir=<p>', '--cache-dir=<q>'], <p> en <q>
-//     onder tmp (en verschillend), en geen enkele andere optie. Dit is een eigen keuze (de enige opties die het script
-//     meegeeft); hun geldigheid is met echte pnpm 11.28.x gemeten (zie worktree-install-real-pnpm.test.ts): `--state-dir`
-//     weigert pnpm met `Unknown option` (exit 1), `--cache-dir` wordt geaccepteerd. Eigen keuze: de cache gaat met een
-//     CLI-vlag, want een CLI-vlag gaat voor op een globale pnpm-config van de gebruiker en XDG_CACHE_HOME niet. De state
-//     heeft geen vlag en gaat via XDG_STATE_HOME: env zet XDG_DATA_HOME, XDG_CACHE_HOME en XDG_STATE_HOME onder tmp.
-//   worktreeInstallFeiten(root: string) -> { worktree, nodeModules, gewijzigd } uit het echte bestandssysteem en git;
-//     gewijzigd = beheerde bestanden die in de werkmap afwijken van HEAD (gewijzigd, verwijderd of untracked).
-// De module wordt dynamisch geladen, zodat de typecheck ook vóór de implementatie slaagt en de tests op een assertie falen.
+//     args = ['install', '--frozen-lockfile', '--package-import-method=copy', '--store-dir=<p>', '--cache-dir=<q>'],
+//     <p> and <q> under tmp (and different), and no other option at all. This is our own choice (the only options the
+//     script passes); their validity was measured with real pnpm 11.28.x (see worktree-install-real-pnpm.test.ts): pnpm
+//     refuses `--state-dir` with `Unknown option` (exit 1), `--cache-dir` is accepted. Own choice: the cache goes via a
+//     CLI flag, because a CLI flag takes precedence over a global pnpm config of the user and XDG_CACHE_HOME does not.
+//     The state has no flag and goes via XDG_STATE_HOME: env sets XDG_DATA_HOME, XDG_CACHE_HOME and XDG_STATE_HOME
+//     under tmp.
+//   worktreeInstallFeiten(root: string) -> { worktree, nodeModules, gewijzigd } from the real file system and git;
+//     gewijzigd = managed files that differ from HEAD in the worktree (modified, deleted or untracked).
+// The module is loaded dynamically, so that the typecheck passes before the implementation too and the tests fail on an
+// assertion.
 const REPO = path.join(import.meta.dirname, '../..');
 const MODULE_PAD = '../../scripts/kit/worktree-install.mjs';
 const mod: unknown = await import(MODULE_PAD);
-// pnpm-sandbox: de pure kern (pnpm-argumenten en XDG-mappen) woont in scripts/kit/pnpm-installeer.mjs.
+// pnpm-sandbox: the pure core (pnpm arguments and XDG directories) lives in scripts/kit/pnpm-installeer.mjs.
 const installMod: unknown = await import('../../scripts/kit/pnpm-installeer.mjs');
 
 type Besluit = { actie: 'installeren' } | { actie: 'weigeren'; melding: string };
@@ -55,7 +57,7 @@ function strings(raw: unknown): string[] {
 
 function exportFn(naam: string, bron: unknown = mod): (...args: unknown[]) => unknown {
   const f: unknown = typeof bron === 'object' && bron !== null ? Reflect.get(bron, naam) : undefined;
-  // Een assertie (geen throw): een ontbrekende export is een falende test, geen import- of typefout.
+  // An assertion (no throw): a missing export is a failing test, not an import or type error.
   expect(typeof f, `export ${naam}`).toBe('function');
   if (typeof f !== 'function') return () => undefined;
   return (...args) => {
@@ -105,10 +107,10 @@ const INHOUD: Record<string, string> = {
 };
 const BEHEERD = Object.keys(INHOUD);
 const ALLEEN_UNTRACKED = ['.npmrc', '.pnpmfile.cjs', '.pnpmfile.mjs'];
-// Eigen keuze: de enige opties die worktreeInstallCommando mag meegeven (de state gaat via XDG_STATE_HOME). Hun geldigheid
-// is gemeten met echte pnpm 11.28.x; alleen `--state-dir` wordt door pnpm geweigerd.
+// Own choice: the only options worktreeInstallCommando may pass (the state goes via XDG_STATE_HOME). Their validity
+// was measured with real pnpm 11.28.x; only `--state-dir` is refused by pnpm.
 const PNPM_INSTALL_OPTIES = ['frozen-lockfile', 'package-import-method', 'store-dir', 'cache-dir'];
-// XDG_RUNTIME_DIR: daar neemt pnpm 12 zijn store-vergrendeling, anders hard in /tmp (pnpm#16390, gemeten met 12.21.0).
+// XDG_RUNTIME_DIR: pnpm 12 takes its store lock there, otherwise hard in /tmp (pnpm#16390, measured with 12.21.0).
 const XDG = ['XDG_DATA_HOME', 'XDG_CACHE_HOME', 'XDG_STATE_HOME', 'XDG_RUNTIME_DIR'];
 const dirs: string[] = [];
 
@@ -135,7 +137,7 @@ function kopieerKit(root: string): void {
     if (naam.endsWith('.mjs')) copyFileSync(path.join(REPO, 'scripts/kit', naam), path.join(kit, naam));
 }
 
-// Hoofdcheckout met de beheerde bestanden gecommit (behalve `zonderInHead`), plus een gekoppelde worktree ernaast.
+// Main checkout with the managed files committed (except `zonderInHead`), plus a linked worktree next to it.
 function fixture(zonderInHead: string[] = []): { main: string; wt: string } {
   const main = tmp('wti-main-');
   gitUit(main, 'init', '-q', '-b', 'main');
@@ -150,8 +152,9 @@ function fixture(zonderInHead: string[] = []): { main: string; wt: string } {
   return { main, wt };
 }
 
-// Nep-pnpm vooraan in PATH: legt argumenten en de volledige omgeving vast, installeert niets, eindigt met `exit`.
-// Net als de echte pnpm weigert hij een onbekende optie (allowlist PNPM_INSTALL_OPTIES): `Unknown option` op stderr, exit 1 (gemeten met pnpm 11.28.5).
+// Fake pnpm at the front of PATH: records arguments and the complete environment, installs nothing, ends with `exit`.
+// Like the real pnpm it refuses an unknown option (allowlist PNPM_INSTALL_OPTIES): `Unknown option` on stderr, exit 1
+// (measured with pnpm 11.28.5).
 function nepPnpm(exit = 0): { bin: string; log: string } {
   const bin = tmp('wti-bin-');
   const log = path.join(bin, 'aanroep.json');
@@ -172,7 +175,7 @@ function nepPnpm(exit = 0): { bin: string; log: string } {
   return { bin, log };
 }
 
-// PATH-map met alleen git (wrapper om de echte git), zonder pnpm.
+// PATH directory with only git (a wrapper around the real git), without pnpm.
 function alleenGit(): string {
   const echt = (process.env['PATH'] ?? '')
     .split(path.delimiter)
@@ -186,7 +189,7 @@ function alleenGit(): string {
 }
 
 const SCRIPT = 'scripts/kit/worktree-install.mjs';
-// Variabelen die de tests zelf bepalen: nooit lekken uit de omgeving van de testrunner.
+// Variables the tests set themselves: never leak from the environment of the test runner.
 const EIGEN_ENV =
   /^(XDG_|MISE_|npm_config_|pnpm_config_|CLAUDE_CODE_REMOTE$|GIT_(DIR|WORK_TREE|INDEX_FILE|OBJECT_DIRECTORY)$|NODE_OPTIONS$)/i;
 
@@ -197,7 +200,7 @@ interface Opties {
   pathDirs?: string[];
 }
 
-// De CLI krijgt een eigen TMPDIR (os.tmpdir() leest TMPDIR), zodat niets in de echte tmpdir achterblijft.
+// The CLI gets its own TMPDIR (os.tmpdir() reads TMPDIR), so that nothing stays behind in the real tmpdir.
 function draai(cwd: string, bin: string | null, opties: Opties = {}) {
   const tb = opties.tmpdir ?? tmp('wti-tmpdir-');
   const basis = Object.fromEntries(
@@ -257,7 +260,8 @@ describe('worktreeInstallBesluit', () => {
     expect(worktreeInstallBesluit(schoon)).toStrictEqual({ actie: 'installeren' });
   });
 
-  // Omgekeerd t.o.v. de eerste versie van deze test (die 'map' niet liet installeren): eigenaarbesluit, de spec stuurt dit.
+  // Reversed relative to the first version of this test (which did not let 'map' install): owner decision, the spec
+  // drives this.
   test('bestaande (lege of halve) node_modules-map: wel installeren', () => {
     expect(worktreeInstallBesluit({ ...schoon, nodeModules: 'map' })).toStrictEqual({ actie: 'installeren' });
   });
@@ -291,9 +295,10 @@ describe('worktreeInstallBesluit', () => {
 });
 
 describe('worktreeInstallCommando', () => {
-  // Gewijzigd t.o.v. #630: --state-dir bestaat niet als pnpm-installoptie (gemeten met pnpm 11.28.x), de state gaat via
-  // XDG_STATE_HOME. --cache-dir wel, en die staat bewust in de args (eigen keuze): een CLI-vlag gaat voor op een globale
-  // pnpm-config van de gebruiker, XDG_CACHE_HOME niet. XDG_CACHE_HOME blijft als vangnet onder tmp.
+  // Changed relative to #630: --state-dir does not exist as a pnpm install option (measured with pnpm 11.28.x), the
+  // state goes via XDG_STATE_HOME. --cache-dir does, and it is deliberately in the args (own choice): a CLI flag takes
+  // precedence over a global pnpm config of the user, XDG_CACHE_HOME does not. XDG_CACHE_HOME stays under tmp as a
+  // safety net.
   test('gemeten pnpm 11.28.5-contract: frozen lockfile, copy-import, --store-dir en --cache-dir onder tmp; state en vangnet via XDG_*', () => {
     const basis = path.join(tmpdir(), 'pnpm-wt');
     const { command, args, env } = worktreeInstallCommando(basis);
@@ -306,15 +311,15 @@ describe('worktreeInstallCommando', () => {
     expect(onder(basis, vlagWaarde(args, 'store-dir')), 'store-dir').toBe(true);
     expect(onder(basis, vlagWaarde(args, 'cache-dir')), 'cache-dir').toBe(true);
     for (const naam of XDG) expect(onder(basis, env[naam]), naam).toBe(true);
-    // Geen verwijzing naar een globale pnpm-map van de gebruiker.
+    // No reference to a global pnpm directory of the user.
     expectAbsent(JSON.stringify({ args, env }), /\.local\/share\/pnpm|\.cache\/pnpm|\.local\/state\/pnpm/, {
       recognizes: ['/home/u/.local/share/pnpm/store', '/home/u/.cache/pnpm', '/home/u/.local/state/pnpm'],
       allows: ['/tmp/pnpm-wt/store'],
     });
   });
 
-  // Allowlist: onze eigen keuze van opties, geldigheid gemeten met pnpm 11.28.x; een nieuwe vlag valt hier op en moet eerst
-  // tegen echte pnpm gemeten en aan PNPM_INSTALL_OPTIES toegevoegd worden.
+  // Allowlist: our own choice of options, validity measured with pnpm 11.28.x; a new flag stands out here and must
+  // first be measured against real pnpm and added to PNPM_INSTALL_OPTIES.
   test('eigen keuze: alleen --frozen-lockfile, --package-import-method, --store-dir en --cache-dir (gemeten geldig met pnpm 11.28.x); geen --state-dir', () => {
     const basis = path.join(tmpdir(), 'pnpm-wt');
     const { args, env } = worktreeInstallCommando(basis);
@@ -328,7 +333,7 @@ describe('worktreeInstallCommando', () => {
       recognizes: ['--state-dir=/x'],
       allows: ['--store-dir=/x', '--cache-dir=/x'],
     });
-    // De state heeft geen vlag en komt in samenhang daarmee alleen via de omgeving onder tmp (cache: ook als vangnet).
+    // The state has no flag and accordingly comes under tmp only via the environment (cache: also as a safety net).
     for (const naam of XDG) expect(onder(basis, env[naam]), naam).toBe(true);
     expect(new Set(XDG.map((naam) => env[naam])).size).toBe(XDG.length);
   });
@@ -420,7 +425,7 @@ describe('worktreeInstallFeiten (echte git-fixture)', () => {
     expect(worktreeInstallFeiten(wt).gewijzigd).toStrictEqual([]);
   });
 
-  // De inhoud wordt met HEAD vergeleken, dus een voor de index verborgen wijziging telt toch.
+  // The content is compared with HEAD, so a change hidden from the index still counts.
   test.each(['--assume-unchanged', '--skip-worktree'])(
     'pnpm-lock.yaml gewijzigd maar met %s verborgen: staat in gewijzigd',
     (vlag) => {
@@ -434,8 +439,9 @@ describe('worktreeInstallFeiten (echte git-fixture)', () => {
 });
 
 describe('node scripts/kit/worktree-install.mjs (nep-pnpm)', () => {
-  // Gewijzigd t.o.v. #630: de oude assertie eiste --cache-dir en --state-dir onder tmpdir; echte pnpm 11.28.x weigert --state-dir
-  // (state gaat via XDG_STATE_HOME), maar accepteert --cache-dir, en dat staat weer in de args (eigen keuze: een CLI-vlag gaat voor op een globale pnpm-config, XDG_CACHE_HOME niet).
+  // Changed relative to #630: the old assertion required --cache-dir and --state-dir under tmpdir; real pnpm 11.28.x
+  // refuses --state-dir (state goes via XDG_STATE_HOME), but accepts --cache-dir, and that is back in the args (own
+  // choice: a CLI flag takes precedence over a global pnpm config, XDG_CACHE_HOME does not).
   test('gekoppelde worktree: pnpm install met alleen geldige opties, store, cache en XDG-mappen onder tmpdir; lockfile ongewijzigd', () => {
     const { wt } = fixture();
     const { bin, log } = nepPnpm();
@@ -576,7 +582,7 @@ describe('node scripts/kit/worktree-install.mjs (nep-pnpm)', () => {
     expect([aangeroepen(log)]).not.toContain(true);
   });
 
-  // K2: de controle loopt op de werkmap-root; vanuit een submap is dat geen hoofdcheckout maar een verkeerde cwd.
+  // K2: the check runs on the worktree root; from a subdirectory that is not a main checkout but a wrong cwd.
   test('gestart in een submap van de worktree: weigeren met "vanuit de worktree-root", niet "hoofdcheckout"', () => {
     const { wt } = fixture();
     mkdirSync(path.join(wt, 'src'));
@@ -715,7 +721,7 @@ describe('node scripts/kit/worktree-install.mjs: basismap, omgeving en foutpaden
     for (const naam of XDG) expect(onder(tb, xdg[naam]), naam).toBe(true);
   });
 
-  // pnpm 12 maakt XDG_RUNTIME_DIR niet zelf aan en valt dan terug op /tmp, dat de sandbox niet mag schrijven.
+  // pnpm 12 does not create XDG_RUNTIME_DIR itself and then falls back on /tmp, which the sandbox may not write.
   test('XDG_RUNTIME_DIR staat onder tmp en bestaat al als pnpm start (mode 0700)', () => {
     const { wt } = fixture();
     const tb = tmp('wti-tmpdir-');
@@ -760,9 +766,9 @@ describe('node scripts/kit/worktree-install.mjs: basismap, omgeving en foutpaden
     for (const naam of XDG) expect(onder(tb, xdg[naam]), naam).toBe(true);
   });
 
-  // I5: Git-omgevingsvariabelen van de aanroeper mogen de vergelijking met HEAD niet omleiden.
-  // De alternatieve index verbergt de wijziging (assume-unchanged); de echte index niet. Zonder scrub van
-  // GIT_INDEX_FILE ziet het script de wijziging dus niet.
+  // I5: Git environment variables of the caller may not redirect the comparison with HEAD.
+  // The alternative index hides the change (assume-unchanged); the real index does not. Without scrubbing
+  // GIT_INDEX_FILE the script would therefore not see the change.
   test('GIT_INDEX_FILE naar een index die de lockfile-wijziging verbergt: nog steeds weigeren', () => {
     const { wt } = fixture();
     const gitDir = path.resolve(wt, gitUit(wt, 'rev-parse', '--git-dir'));
@@ -779,7 +785,7 @@ describe('node scripts/kit/worktree-install.mjs: basismap, omgeving en foutpaden
     expect([aangeroepen(log)]).not.toContain(true);
   });
 
-  // Punt 1: een voor de index verborgen wijziging telt toch; de inhoud wordt met HEAD vergeleken.
+  // Point 1: a change hidden from the index still counts; the content is compared with HEAD.
   test.each(['--assume-unchanged', '--skip-worktree'])(
     'pnpm-lock.yaml gewijzigd maar met %s verborgen: CLI weigert en pnpm niet aangeroepen',
     (vlag) => {
@@ -796,7 +802,7 @@ describe('node scripts/kit/worktree-install.mjs: basismap, omgeving en foutpaden
     },
   );
 
-  // Punt 2: `.git` wordt eerst getoetst; een kapotte git-staat in de hoofdcheckout verandert de weigering niet.
+  // Point 2: `.git` is checked first; a broken git state in the main checkout does not change the refusal.
   test('hoofdcheckout met kapotte index: hoofdcheckout-weigering, niet "git diff faalt"', () => {
     const { main } = fixture();
     writeFileSync(path.join(main, '.git/index'), 'geen geldige index');
@@ -830,7 +836,7 @@ describe('node scripts/kit/worktree-install.mjs: basismap, omgeving en foutpaden
     expect([aangeroepen(log)]).not.toContain(true);
   });
 
-  // Punt 3: lege of relatieve waarden tellen als niet gezet; MISE_*-paden zijn altijd absoluut.
+  // Point 3: empty or relative values count as unset; MISE_* paths are always absolute.
   test('lege XDG_DATA_HOME, XDG_STATE_HOME: afgeleid van $HOME', () => {
     const { wt } = fixture();
     const thuis = tmp('wti-home-');
@@ -865,7 +871,8 @@ describe('node scripts/kit/worktree-install.mjs: basismap, omgeving en foutpaden
     expect(env['MISE_STATE_DIR']).toBe(path.join(thuis, '.local/state/mise'));
   });
 
-  // Gekozen: bij lege HOME én lege XDG valt het script terug op os.homedir() (de homedir uit de gebruikersdatabase).
+  // Chosen: with an empty HOME and an empty XDG the script falls back on os.homedir() (the home dir from the user
+  // database).
   test('lege HOME en lege XDG_*: terugval op os.homedir()', () => {
     const { wt } = fixture();
     const { bin, log } = nepPnpm();

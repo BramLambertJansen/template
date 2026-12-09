@@ -7,6 +7,7 @@ import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { CODESPAN, HEK, sluitHek } from './markdown.mjs';
 import { KAART, kaartRijen } from './recepten.mjs';
 import { dekt } from './zonder-prompt.mjs';
+import { veld } from './veld.mjs';
 
 /** @typedef {{ key: string, message: string }} Violation */
 /** @typedef {import('../../rails/hooks/lib/rolhek.mjs').Config} Config */
@@ -30,13 +31,6 @@ const AFWIJZING = new RegExp(`(?<![\\p{L}\\p{N}_-])${alternation('refusalWord')}
 // A sentence ends at `;`, a sentence end, a blank line, a `|` without a `\` before it, or a line end before `|` or a list marker.
 const ZINSGRENS = /;|[.!?](?=\s)|\n[ \t]*\n|(?<!\\)\||\n(?=[ \t]*(?:\||[-*][ \t]|\d+\.[ \t]))/g;
 const ENDPOINT = /\{(?:owner|repo)\}/g;
-
-/** @param {unknown} waarde @param {string} sleutel @returns {unknown} */
-function veld(waarde, sleutel) {
-  return typeof waarde === 'object' && waarde !== null
-    ? Object.entries(waarde).find(([k]) => k === sleutel)?.[1]
-    : undefined;
-}
 
 /** @param {unknown} waarde @returns {string[]} */
 function teksten(waarde) {

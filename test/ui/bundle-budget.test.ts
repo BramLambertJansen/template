@@ -4,13 +4,13 @@ import { build, type Rolldown } from 'vite';
 import { expect, test } from 'vitest';
 import { bundleBudgetKb } from '../../src/web/bundle-budget.ts';
 
-// Bundelbudget (roadmap stuk 4; design-system/AC-7): de productiebundel groeit niet ongemerkt. Gemeten met gzip, zoals een browser hem ophaalt,
-// en per scherm: de entry plus de chunks van die route (statische closure, elke chunk één keer geteld; routes onder `_app/`
-// laden ook de layout mee). Gecontroleerd worden de entry, het zwaarste gewone scherm, /design-system apart, /login boven de
-// entry (legt de winst van `sideEffects` vast), de grootste chunk en de CSS.
-// De getallen staan in src/web/bundle-budget.ts (van de app: ophogen zonder deze beschermde test te raken).
-// Er is bewust geen totaalplafond voor alle JS: dat groeit met elk scherm (circa 15 kB per resource) en maakt de bundel rood
-// terwijl geen enkel scherm zwaarder werd; een browser laadt nooit alle schermen tegelijk.
+// Bundle budget (roadmap part 4; design-system/AC-7): the production bundle does not grow unnoticed. Measured with gzip,
+// as a browser fetches it, and per screen: the entry plus the chunks of that route (static closure, each chunk counted once;
+// routes under `_app/` also load the layout). Checked are the entry, the heaviest ordinary screen, /design-system separately,
+// /login above the entry (records the gain of `sideEffects`), the largest chunk and the CSS.
+// The numbers are in src/web/bundle-budget.ts (owned by the app: raise them without touching this protected test).
+// There is deliberately no total ceiling for all JS: that grows with every screen (about 15 kB per resource) and turns the
+// bundle red while no single screen got heavier; a browser never loads all screens at once.
 const BUDGET_KB = bundleBudgetKb;
 const CATALOGUS = 'routes/_app/design-system';
 const LOGIN = 'src/web/routes/login.tsx';
@@ -26,7 +26,7 @@ async function productionAssets(): Promise<Asset[]> {
     mode: 'production',
     logLevel: 'silent',
     build: { write: false },
-    // Vitest zet NODE_ENV=test; zonder dit meet de test de ontwikkelversie van React.
+    // Vitest sets NODE_ENV=test; without this the test measures the development build of React.
     define: { 'process.env.NODE_ENV': JSON.stringify('production') },
   });
   const outputs: Rolldown.RolldownOutput[] = Array.isArray(result) ? result : 'output' in result ? [result] : [];
@@ -35,7 +35,7 @@ async function productionAssets(): Promise<Asset[]> {
 
 const gzipKb = (asset: Asset) => gzipSync(asset.type === 'chunk' ? asset.code : asset.source).length / 1024;
 
-/** Chunk plus alles wat hij statisch importeert (dynamische imports tellen niet: die laadt een browser later). */
+/** Chunk plus everything it imports statically (dynamic imports do not count: a browser loads those later). */
 function staticClosure(start: Rolldown.OutputChunk, chunks: ReadonlyMap<string, Rolldown.OutputChunk>) {
   const seen = new Set<string>();
   const visit = (chunk: Rolldown.OutputChunk) => {
@@ -70,7 +70,7 @@ function routeCosts(assets: Asset[]) {
     .filter((chunk) => chunk.isDynamicEntry)
     .map((chunk) => {
       const label = labelOf(chunk);
-      // Een route onder `_app/` laadt ook de layout-chunk `_app.tsx`; die telt dus mee.
+      // A route under `_app/` also loads the layout chunk `_app.tsx`; so that counts too.
       const extra = label.startsWith(LAYOUT_DIR) && layout ? staticClosure(layout, chunks) : new Set<string>();
       return { label, kb: sumKb(new Set([...entryFiles, ...extra, ...staticClosure(chunk, chunks)]), sizes) };
     });

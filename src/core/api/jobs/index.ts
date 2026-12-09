@@ -1,5 +1,5 @@
-// Achtergrondtaken (ADR 0050, spec achtergrondtaken): de runner in het API-proces, het register met de core-taken en de lock.
-// Geen import van pg: withJob en purgeExpired komen binnen via runServer (src/core/api/server.ts).
+// Background jobs (ADR 0050, spec achtergrondtaken): the runner in the API process, the registry with the core jobs and
+// the lock. No import of pg: withJob and purgeExpired come in through runServer (src/core/api/server.ts).
 export { coreJobs, type CoreJobDeps } from './core-jobs.ts';
 export { drainBatches, type DrainOptions, type DrainResult } from './drain.ts';
 export { CORE_JOB_KEYS, JOB_LOCK_NAMESPACE } from './lock.ts';

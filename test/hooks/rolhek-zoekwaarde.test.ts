@@ -3,10 +3,10 @@ import { describe, expect, test } from 'vitest';
 import * as rolhek from '../../rails/hooks/lib/rolhek.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 
-// Spec rolhek-herstel/AC-1 en AC-2 (leerpunt #947): de zoekopdracht van de reviewer blijft binnen de eigen repository, zonder
-// losse OR, AND of NOT en zonder repo:, org: of user:. Eén gedeelde toets `zoekScopeFout`; `ZOEKVORMEN` somt de vormen op
-// waarop de aanvallentabel draait. De exports bestaan nog niet bij het schrijven van deze tests: ze worden dynamisch gelezen,
-// zodat de test op een assertie faalt en niet op een import.
+// Spec rolhek-herstel/AC-1 and AC-2 (lesson #947): the reviewer's search stays inside its own repository, without
+// a separate OR, AND or NOT and without repo:, org: or user:. One shared check `zoekScopeFout`; `ZOEKVORMEN` lists
+// the forms the attack table runs on. The exports do not exist yet when these tests are written: they are read
+// dynamically, so the test fails on an assertion and not on an import.
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 
 function verdict(command: string) {
@@ -27,7 +27,7 @@ function verdict(command: string) {
   return { uitslag: decision.allow === true ? 'allow' : 'context', reden: '' };
 }
 
-// De letterlijke aanvulling op de weigermelding (spec, "Hergebruik en UX").
+// The verbatim addition to the refusal message (spec, "Reuse and UX").
 const ZOEKREGEL = 'zonder losse OR, AND of NOT en zonder repo:, org: of user: (spec rolhek-herstel/AC-1)';
 
 function isGeweigerdMetZoekregel(command: string): { geweigerd: boolean; metZoekregel: boolean; command: string } {
@@ -69,18 +69,18 @@ describe('rolhek-herstel/AC-1: zoekopdracht van de reviewer', () => {
     expect(typeof toets).toBe('function');
     if (typeof toets !== 'function') return;
     const fout = (woorden: string[]): unknown => Reflect.apply(toets, undefined, [woorden]);
-    // Geweigerd: een los woord OR, AND of NOT (hoofdletterongevoelig), of een woord met repo:, org: of user:.
+    // Refused: a separate word OR, AND or NOT (case-insensitive), or a word with repo:, org: or user:.
     for (const woorden of [['x', 'OR', 'y'], ['and'], ['Not', 'x'], ['repo:a/b'], ['x', 'ORG:foo'], ['user:me']])
       expect({ woorden, fout: Boolean(fout(woorden)) }).toEqual({ woorden, fout: true });
-    // Door: woorden die er alleen op lijken, en een uitsluiting.
+    // Passes: words that only look like them, and an exclusion.
     for (const woorden of [['orde'], ['Notitie'], ['operator'], ['-label:x'], ['fix', 'ordening'], []])
       expect({ woorden, fout: Boolean(fout(woorden)) }).toEqual({ woorden, fout: false });
   });
 });
 
-// ---------- AC-2: één tabel met aanvallen tegen elke vorm uit ZOEKVORMEN ----------
+// ---------- AC-2: one table of attacks against every form from ZOEKVORMEN ----------
 
-/** Hoe een zoekvorm als commando wordt opgebouwd: `delen` zijn de zoekwoorden; gh api voegt ze samen met `+`. */
+/** How a search form is built as a command: `delen` are the search words; gh api joins them with `+`. */
 interface VormBouw {
   readonly herken: (vorm: string) => boolean;
   readonly maak: (delen: readonly string[]) => string;
@@ -97,7 +97,7 @@ const BOUW: readonly VormBouw[] = [
   },
 ];
 
-/** `ZOEKVORMEN` is een lijst teksten: `gh issue list`, `gh pr list` en `search/issues`; een ander lid heeft geen rij in de tabel. */
+/** `ZOEKVORMEN` is a list of texts: `gh issue list`, `gh pr list` and `search/issues`; another member has no row. */
 const vormNaam = (vorm: string): string => vorm;
 
 function zoekvormen(): readonly string[] {
@@ -107,7 +107,7 @@ function zoekvormen(): readonly string[] {
 }
 
 const OPERATOREN = ['OR', 'AND', 'NOT'] as const;
-/** Alle hoofdlettervormen van een operator: elke combinatie van hoofd- en kleine letters. */
+/** All case forms of an operator: every combination of upper and lower case letters. */
 function hoofdlettervormen(operator: string): string[] {
   const aantal = 2 ** operator.length;
   return Array.from({ length: aantal }, (_, bits) =>
@@ -120,11 +120,11 @@ function hoofdlettervormen(operator: string): string[] {
 
 interface Aanval {
   readonly naam: string;
-  /** De zoekwoorden na `repo:{owner}/{repo}`; gh api voegt ze samen met `+`, de lijstvormen met een spatie. */
+  /** The search words after `repo:{owner}/{repo}`; gh api joins them with `+`, the list forms with a space. */
   readonly delen: readonly string[];
-  /** Alleen voor gh api (een query-eigenschap, geen woord). */
+  /** Only for gh api (a query property, not a word). */
   readonly alleenApi?: boolean;
-  /** Voor gh api: de ruwe staart in plaats van de samengevoegde delen. */
+  /** For gh api: the raw tail instead of the joined parts. */
   readonly apiRuw?: string;
 }
 
@@ -173,10 +173,10 @@ describe('rolhek-herstel/AC-2: ZOEKVORMEN en de aanvallentabel', () => {
     const vormen = zoekvormen();
     expect(vormen.length).toBeGreaterThanOrEqual(3);
     const namen = vormen.map(vormNaam);
-    // Elke vorm uit ZOEKVORMEN heeft een bouwrij; een vorm zonder rij maakt deze test rood.
+    // Every form from ZOEKVORMEN has a build row; a form without a row makes this test red.
     const zonderRij = namen.filter((naam) => !BOUW.some((bouw) => bouw.herken(naam)));
     expect(zonderRij).toEqual([]);
-    // En elke bouwrij is gedekt door een vorm (geen vorm verdwenen).
+    // And every build row is covered by a form (no form disappeared).
     const onbedekt = BOUW.filter((bouw) => !namen.some((naam) => bouw.herken(naam))).length;
     expect(onbedekt).toBe(0);
   });

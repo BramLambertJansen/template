@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 
-// docs/specs/taakmandaat-vervolg.md, B3: mandate-follow-up/AC-15 (twee HOST_FILES-lijsten blijven gelijk), AC-16 (compose.*.yaml
-// als pathspec), AC-17 en AC-24 (genegeerde en onveilige hostbestanden). Zoals runner-guard.test.ts: tijdelijke repo's met een
-// docker-stub; "voorbij de guard" is waarneembaar doordat de stub elke aanroep logt.
+// docs/specs/taakmandaat-vervolg.md, B3: mandate-follow-up/AC-15 (two HOST_FILES lists stay equal), AC-16
+// (compose.*.yaml as a pathspec), AC-17 and AC-24 (ignored and unsafe host files). Like runner-guard.test.ts: temporary
+// repos with a docker stub; "past the guard" is observable because the stub logs every call.
 const ROOT = path.join(import.meta.dirname, '../..');
 const SCRIPT = readFileSync(path.join(ROOT, 'scripts/runner.sh'), 'utf8');
 const AUTHORITY_MODULE = ['../../rails/hooks/lib', 'runner-authority.mjs'].join('/');
@@ -25,9 +25,9 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-// --- AC-15: de twee lijsten blijven gelijk ---------------------------------------------------------------------------------------
+// --- AC-15: the two lists stay equal -------------------------------------------------------------------------------
 
-/** De `HOST_FILES=( … )`-array letterlijk uit runner.sh: tot de sluitende `)`, `#`-commentaar genegeerd, quotes gestript. */
+/** The `HOST_FILES=( … )` array verbatim from runner.sh: to the closing `)`, `#` comments ignored, quotes removed. */
 function hostFilesUit(script: string): string[] {
   const begin = script.indexOf('HOST_FILES=(');
   if (begin === -1) throw new Error('HOST_FILES=( ontbreekt');
@@ -71,7 +71,7 @@ describe('mandate-follow-up/AC-15: HOST_FILES in runner.sh en in de hook zijn de
   });
 });
 
-// --- runner.sh in tijdelijke repo's -------------------------------------------------------------------------------------------
+// --- runner.sh in temporary repos ----------------------------------------------------------------------------------
 
 function git(cwd: string, ...args: string[]): void {
   const result = spawnSync('git', args, { cwd, encoding: 'utf8', env: { ...process.env, ...GIT_ENV } });
@@ -93,7 +93,10 @@ interface Omgeving {
   stubs: string;
 }
 
-/** main (= origin/main) met runner.sh, host-bestanden en `basis`; daarna de branch feat/x. `voorPush` wijzigt de repo vóór de commit. */
+/**
+ * main (= origin/main) with runner.sh, host files and `basis`; then the branch feat/x. `voorPush` changes the repo
+ * before the commit.
+ */
 function maakRepo(voorPush: (repo: string) => void = () => undefined): Omgeving {
   const repo = mkdtempSync(path.join(tmpdir(), 'runner-hosts-'));
   const stubs = mkdtempSync(path.join(tmpdir(), 'runner-stubs-'));

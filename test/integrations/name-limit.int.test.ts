@@ -3,9 +3,9 @@ import { afterAll, afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { INTEGRATION_NAME_MAX_LENGTH } from '../../src/core/shared/limits.ts';
 import { required } from '../auth/harness.ts';
 
-// Spec koppelingsregister, "Raakt ook": INTEGRATION_NAME_MAX_LENGTH in src/core/shared/limits.ts is gelijk aan de CHECK op
-// app.integration_switches.name en aan de naamcontrole van de functies (vorm van test/datapad/audit-limits.int.test.ts).
-// Als app_migrator in een transactie die terugdraait (`pnpm test:db`).
+// Spec koppelingsregister, "Also affects": INTEGRATION_NAME_MAX_LENGTH in src/core/shared/limits.ts equals the CHECK on
+// app.integration_switches.name and the name check of the functions (shape of test/datapad/audit-limits.int.test.ts).
+// As app_migrator in a transaction that rolls back (`pnpm test:db`).
 const pool = new pg.Pool({ connectionString: required('MIGRATOR_DATABASE_URL'), max: 1 });
 let client: pg.PoolClient;
 beforeEach(async () => {
@@ -23,7 +23,7 @@ afterAll(async () => {
   await pool.end();
 });
 
-// Voert één statement uit in een savepoint; geeft 'ok' of de sqlstate.
+// Runs one statement in a savepoint; returns 'ok' or the sqlstate.
 async function stateOf(statement: string, values: unknown[], role?: string): Promise<string> {
   await client.query('savepoint poging');
   try {

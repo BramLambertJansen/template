@@ -4,9 +4,9 @@ import { createDevLogin, type DevAuthSteps } from './login-as.ts';
 import { SEED_ADMIN_TOTP_SLEUTEL, SEED_DEMO_WACHTWOORD } from './seed-accounts.ts';
 import { totpCode } from './totp.ts';
 
-// createDevLogin(steps, { roles, seedAccounts }) (spec rollenregister, AC-15): het seed-account komt uit de tabel van de app,
-// en elke beheerrol krijgt na het wachtwoord de TOTP-stap met dezelfde sleutel (MFA-sessie); een andere rol niet.
-// Tegen de echte Better Auth: test/auth/dev-login.int.test.ts.
+// createDevLogin(steps, { roles, seedAccounts }) (spec rollenregister, AC-15): the seed account comes from the app's
+// table, and every admin role gets the TOTP step with the same key after the password (MFA session); another role not.
+// Against the real Better Auth: test/auth/dev-login.int.test.ts.
 const roles = defineRoles({ planner: { beheer: false }, eigenaar: { beheer: true }, toezicht: { beheer: true } });
 const seedAccounts = {
   user: { email: 'gebruiker@template.test', name: 'Lokale Gebruiker' },

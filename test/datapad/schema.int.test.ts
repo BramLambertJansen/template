@@ -4,7 +4,7 @@ import { userRoles } from '../../src/api/db/schema.ts';
 import { beginTestDb, createPool, type TestDb } from '../../src/core/api/db/testing.ts';
 import { required } from '../auth/harness.ts';
 
-// Het gegenereerde Drizzle-schema (pnpm db:generate) past op de gemigreerde database, met branded IDs.
+// The generated Drizzle schema (pnpm db:generate) fits the migrated database, with branded IDs.
 const pool = createPool(required('MIGRATOR_DATABASE_URL'));
 afterAll(async () => {
   await pool.end();

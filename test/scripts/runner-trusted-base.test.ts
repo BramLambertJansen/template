@@ -6,8 +6,9 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { inKooi } from '../../scripts/kit/kooi.mjs';
 import { vermogen } from '../setup/vermogen.ts';
 
-// PR 3 (plan alright-ga-hier-een-bright-dahl): runner.sh vergelijkt met de echte remote-main (git ls-remote), niet met de
-// lokale ref origin/main; compose faalt dicht zonder RUNNER_INPUT_DIR; kleine invoerpunten. Zoals runner-guard.test.ts.
+// PR 3 (plan alright-ga-hier-een-bright-dahl): runner.sh compares with the real remote main (git ls-remote), not with
+// the local ref origin/main; compose fails closed without RUNNER_INPUT_DIR; small input points. Like
+// runner-guard.test.ts.
 const ROOT = path.join(import.meta.dirname, '../..');
 const SCRIPT = readFileSync(path.join(ROOT, 'scripts/runner.sh'), 'utf8');
 const COMPOSE = readFileSync(path.join(ROOT, 'compose.yaml'), 'utf8');
@@ -50,7 +51,7 @@ interface Omgeving {
   bare: string;
 }
 
-/** Repo met runner.sh en compose.yaml; origin (bare) staat op main = commit A; branch feat/x. */
+/** A repo with runner.sh and compose.yaml; origin (bare) is at main = commit A; branch feat/x. */
 function maakRepo(): Omgeving {
   const repo = tmp('runner-tb-');
   const stubs = tmp('runner-tb-stubs-');
@@ -74,7 +75,7 @@ function run({ repo, stubs }: Omgeving, flag?: string) {
   const result = spawnSync('bash', ['scripts/runner.sh', 'ui', ...(flag === undefined ? [] : [flag])], {
     cwd: repo,
     encoding: 'utf8',
-    // TMPDIR: de sandbox heeft een read-only /tmp.
+    // TMPDIR: the sandbox has a read-only /tmp.
     env: { HOME: stubs, PATH: `${stubs}:/usr/bin:/bin`, STUB_DIR: stubs, TMPDIR: tmpdir(), ...GIT_ENV },
   });
   const reachedDocker = readFileSync(path.join(stubs, 'log'), 'utf8').length > 0;
@@ -110,7 +111,7 @@ describe('scripts/runner.sh: vertrouwde basis is de echte remote-main', () => {
 const COMPOSE_LINES = COMPOSE.split('\n');
 const indent = (regel: string): number => regel.length - regel.trimStart().length;
 
-/** De tekst van het lijstitem (`- …`) waarin regel `index` staat, tot het volgende item of de einde van het blok. */
+/** The text of the list item (`- …`) that holds line `index`, up to the next item or the end of the block. */
 function lijstItem(index: number): string {
   let begin = index;
   while (begin > 0 && !/^\s*-\s/.test(COMPOSE_LINES[begin] ?? '')) begin -= 1;
@@ -124,7 +125,7 @@ function lijstItem(index: number): string {
   return COMPOSE_LINES.slice(begin, einde).join('\n');
 }
 
-/** Het blok van een service onder `services:` (tot de volgende service of top-level sleutel). */
+/** The block of a service under `services:` (up to the next service or top-level key). */
 function serviceBlok(naam: string): string {
   const begin = COMPOSE_LINES.findIndex((regel) => regel === `  ${naam}:`);
   if (begin === -1) throw new Error(`service ${naam} ontbreekt`);
@@ -171,7 +172,7 @@ describe('compose.yaml: dicht falen zonder runner-invoer', () => {
     }
   });
 
-  // db/tests bevat in de template tests, dus geen PGTAP_ALLOW_EMPTY-uitzondering: leeg moet altijd falen.
+  // In the template db/tests contains tests, so no PGTAP_ALLOW_EMPTY exception: empty must always fail.
   test('test-pgtap: een lege testmap geeft een niet-nul exitcode', (ctx) => {
     ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
     const start = COMPOSE.indexOf('set -- /db/tests/*.sql;');
@@ -182,7 +183,7 @@ describe('compose.yaml: dicht falen zonder runner-invoer', () => {
       .replaceAll('$$', '$')
       .replaceAll('/db/tests', leeg);
 
-    // Een fragment uit compose.yaml: in de kooi (ADR 0072).
+    // A fragment from compose.yaml: in the cage (ADR 0072).
     const result = inKooi(snippet, { werkmap: leeg });
 
     expect(result.status).not.toBe(0);

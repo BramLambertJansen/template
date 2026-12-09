@@ -288,7 +288,7 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [x] Part E: `src/core/api/auth`, `src/core/api/db`, 46 files, 345 units (`test/scripts/english-comments-e.test.ts`).
 - [x] Part F: `src/core/api` root, `http`, `route`, `server`, 56 files, 440 units
       (`test/scripts/english-comments-f.test.ts`).
-- [ ] Part G: the other `src/core/api` directories.
+- [x] Part G: the other `src/core/api` directories, 60 files, 412 units (`test/scripts/english-comments-g.test.ts`).
 - [x] Part H: `scripts/kit` `ac-dekking.mjs` to `conflictmarkers.mjs`, 28 files, 619 units
       (`test/scripts/english-comments-h.test.ts`).
 - [x] Part I: `scripts/kit` `depcruise.mjs` to `migratie-volgorde.mjs` (`test/scripts/english-comments-i.test.ts`).
@@ -299,20 +299,28 @@ Each PR ticks its own line with the test file that proves it; the last part also
       `test/scripts/english-comments-l.test.ts`).
 - [x] Part M: `test/hooks`, first half, up to and including the boundary `test/hooks/rolhek-logscript.test.ts`, 51 files,
       534 units (`test/scripts/english-comments-m.test.ts`).
-- [ ] Part N: `test/hooks`, second half, the files after the boundary `test/hooks/rolhek-logscript.test.ts` of part M.
-- [ ] Part O: `test/rails`, first half.
-- [ ] Part P: `test/rails`, second half.
+- [x] Part N: `test/hooks`, second half, the files after the boundary `test/hooks/rolhek-logscript.test.ts` of part M,
+      63 files, 528 units (`test/scripts/english-comments-n.test.ts`).
+- [x] Part O: `test/rails`, first half, up to and including the boundary `test/rails/eslint.test.ts`, 87 files, 632
+      units (`test/scripts/english-comments-o.test.ts`).
+- [x] Part P: `test/rails`, second half, the files after the boundary `test/rails/eslint.test.ts` of part O, 87 files,
+      613 units (`test/scripts/english-comments-p.test.ts`).
 - [x] Part Q: `test/scripts`, first half, up to and including the boundary `test/scripts/nieuwe-app-kit.ts`, 72 files,
       598 units (`test/scripts/english-comments-q.test.ts`).
-- [ ] Part R: `test/scripts`, second half, the files after the boundary `test/scripts/nieuwe-app-kit.ts` of part Q.
+- [x] Part R: `test/scripts`, second half, the files after the boundary `test/scripts/nieuwe-app-kit.ts` of part Q, 49
+      files, 542 units (`test/scripts/english-comments-r.test.ts`).
 - [ ] Part S: `test/security`, `test/api`.
-- [ ] Part T: the other `test/` directories.
+- [x] Part T: the other `test/` directories, 90 files, 596 units (`test/scripts/english-comments-t.test.ts`).
 - [x] Part U: `e2e` (with the `.css` and `.html` files of `e2e/fixtures`) and `db/tests`, 73 files, 542 units
       (`test/scripts/english-comments-u.test.ts`).
 - [x] Part V: config, CI and shell scripts, 44 files, 332 units (`test/scripts/english-comments-v.test.ts`).
 - [ ] Part V2: `.env.example` (protected), deferred from part V.
 
 ### Phase 6 — strings and tests
+
+Spec: `docs/template/specs/english-conversion-strings.md` (part A to Z, one PR each). Part A merges before every
+translation part; parts B, C and U start after deel D of spec `ui-language`; parts Y and Z need the owner's approval of
+the templates.
 
 - [ ] Script output, test names and non-UI strings per area (A2, A3, A6).
 - [ ] The spec templates `docs/specs/_template.md`, `docs/specs/_mini.md` and `scripts/kit/templates/spec.md.tmpl`
@@ -323,6 +331,37 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [ ] Translate the visible text of the lesson issue form in `.github/ISSUE_TEMPLATE/leerpunt.yml`, including the form
       name, title prefix, descriptions, field labels and dropdown options. Prove that the lesson scripts read a
       submission from the English form. The file name and applied GitHub label move in phase 8.
+
+Each PR ticks its own line with the test file that proves it; part Y ticks the spec-template box, part Z the boxes of
+the other templates and the issue form, and the last translation part ticks the first box.
+
+- [ ] Part A: invariance kind `strings`, runs of same-kind commits, clean merges, string units for `#` files and
+      templates, `check:language --units`, the shared part helper.
+- [ ] Part B: `src/web` outside the UI text.
+- [ ] Part C: `src/core/web`, `src/core/shared` outside the UI text.
+- [ ] Part D: `src/shared`, `src/api` outside the UI text.
+- [ ] Part E: `src/core/api/auth`, `src/core/api/db`.
+- [ ] Part F: `src/core/api` root, `http`, `route`, `server`.
+- [ ] Part G: the other `src/core/api` directories.
+- [ ] Part H: `scripts/kit` `ac-dekking.mjs` to `conflictmarkers.mjs`, with `.github/CODEOWNERS`.
+- [ ] Part I: `scripts/kit` `depcruise.mjs` to `migratie-volgorde.mjs`.
+- [ ] Part J: `scripts/kit` from `new-resource.mjs` to the end, with the generator templates.
+- [ ] Part K: the role gate in `rails/hooks/lib` (A6).
+- [ ] Part L: the other `rails/hooks`, `rails/eslint`, `.claude/hooks`.
+- [ ] Part M: `test/hooks` up to and including `test/hooks/rolhek-logscript.test.ts`.
+- [ ] Part N: `test/hooks` after `test/hooks/rolhek-logscript.test.ts`.
+- [ ] Part O: `test/rails` up to and including `test/rails/eslint.test.ts`.
+- [ ] Part P: `test/rails` after `test/rails/eslint.test.ts`.
+- [ ] Part Q: `test/scripts` up to and including `test/scripts/nieuwe-app-kit.ts`.
+- [ ] Part R: `test/scripts` after `test/scripts/nieuwe-app-kit.ts`.
+- [ ] Part S: `test/security`, `test/api`.
+- [ ] Part T: the other `test/` directories.
+- [ ] Part U: `e2e`.
+- [ ] Part V: config, CI and shell scripts.
+- [ ] Part W: `db/tests`.
+- [ ] Part X: `test/rails/fixtures/`.
+- [ ] Part Y: the spec templates (owner approval).
+- [ ] Part Z: the ADR, design and PR templates and the lesson issue form (owner approval).
 
 ### Phase 7 — identifiers
 

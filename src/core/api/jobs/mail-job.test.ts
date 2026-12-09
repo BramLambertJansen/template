@@ -7,15 +7,15 @@ import type { Tx, WithJob, WithJobOptions } from '../db/types.ts';
 import { coreJobs } from './core-jobs.ts';
 import type { JobDefinition } from './runner.ts';
 
-// De mail-taak `core.mail` (spec mail-outbox, deel B, outbox/AC-47): één rij per claim, `app.claim_mail(1, lease, max)` via de
-// try-variant van withJob, verzenden buiten elke transactie, markeren met de wachtende variant en de `attempts` uit de claim.
-// Zonder database: een nagebootste withJob legt elke SQL-aanroep vast en antwoordt als de functies uit deel A. De taak wordt via
-// `coreJobs` opgehaald (de plek waar de spec hem registreert), zodat de bestandsnaam en exports van mail-job.ts vrij blijven.
-// Open in de spec, hier vastgelegd: sendCoreMail gooit AccountNotFoundError, AccountAlreadyActiveError of MailSendError en de
-// taak vertaalt die naar NOT_FOUND, ALREADY_ACTIVE en SMTP_ERROR; elke andere fout wordt INTERNAL_ERROR (met backoff).
+// The mail job `core.mail` (spec mail-outbox, part B, outbox/AC-47): one row per claim, `app.claim_mail(1, lease, max)`
+// via the try variant of withJob, sending outside any transaction, marking with the waiting variant and the `attempts`
+// from the claim. Without a database: a fake withJob records each SQL call and answers like the functions of part A.
+// The job is taken from `coreJobs` (where the spec registers it), so file name and exports of mail-job.ts stay free.
+// Open in the spec, fixed here: sendCoreMail throws AccountNotFoundError, AccountAlreadyActiveError or MailSendError
+// and the job maps them to NOT_FOUND, ALREADY_ACTIVE and SMTP_ERROR; any other becomes INTERNAL_ERROR (with backoff).
 
-// De tekst en de parameters van een drizzle-`sql`-object, zonder driver of dialect (core/api/jobs importeert die niet): een
-// StringChunk heeft `value: string[]`, een Param `value` + `encoder`, een geneste sql `queryChunks`.
+// The text and the parameters of a drizzle `sql` object, without a driver or dialect (core/api/jobs does not import
+// them): a StringChunk has `value: string[]`, a Param `value` + `encoder`, a nested sql `queryChunks`.
 interface Rendered {
   readonly text: string[];
   readonly params: unknown[];
@@ -73,11 +73,11 @@ function kindOf(text: string): Call['kind'] {
 }
 
 interface Options {
-  // De rijen die de database nog heeft; elke claim neemt de eerstvolgende.
+  // The rows the database still has; every claim takes the next one.
   readonly waiting: readonly Waiting[];
-  // Wat markeren teruggeeft (false: lease verloren).
+  // What marking returns (false: lease lost).
   readonly marks?: boolean;
-  // Een claim die niet draait (andere instantie claimt): ran: false.
+  // A claim that does not run (another instance claims): ran: false.
   readonly claimRuns?: boolean;
 }
 
@@ -109,7 +109,7 @@ function build(options: Options, send: (mail: { kind: string; userId: string }) 
               rows: [{ id, kind: 'core.invitation', user_id: row.userId, recipient: null, attempts: row.attempts }],
             });
           }
-          // De naam van de kolom hangt van de query af (alias of functienaam): alle gangbare vormen zijn aanwezig.
+          // The column name depends on the query (alias or function name): all common forms are present.
           return Promise.resolve({ rows: [{ ok: marks, mark_mail_sent: marks, mark_mail_failed: marks }] });
         },
       },
@@ -139,7 +139,7 @@ const ok = () => Promise.resolve();
 const rows = (count: number, attempts = 1): Waiting[] =>
   Array.from({ length: count }, (_, index) => ({ userId: `u${String(index + 1)}`, attempts }));
 
-// Alles wat de taak via deps.log schrijft (de runner geeft dezelfde log als config.log mee), als JSON-tekst.
+// Everything the job writes via deps.log (the runner passes the same log as config.log), as JSON text.
 let logged: string[] = [];
 const log = (line: Readonly<Record<string, unknown>>): void => {
   logged.push(JSON.stringify(line));
@@ -167,7 +167,7 @@ describe('één rij per claim', () => {
       'claim',
       'send',
       'sent',
-      'claim', // de eerste claim zonder rij beëindigt de ronde
+      'claim', // the first claim without a row ends the round
     ]);
     const claims = calls.filter((call) => call.kind === 'claim');
     expect(claims).toHaveLength(4);
@@ -218,7 +218,7 @@ describe('één rij per claim', () => {
     await run();
 
     expect(sendCoreMail).toHaveBeenCalledWith({ kind: 'core.invitation', userId: 'u1' });
-    // Tussen het einde van de claim-transactie en het begin van de markering: geen enkele SQL tijdens het verzenden.
+    // Between the end of the claim transaction and the start of marking: no SQL at all during sending.
     expect(events.indexOf('send')).toBe(events.indexOf('claim') + 1);
     expect(events.indexOf('sent')).toBe(events.indexOf('send') + 1);
   });

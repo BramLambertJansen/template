@@ -4,8 +4,8 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
-// Register van de vereiste checks (docs/template/specs/vereiste-checks.md): wat lokaal draait en wat alleen in CI.
-// De module wordt getypeerd geladen: `vereisteChecks` bestaat nog niet, dan faalt een assertie en geen import of typecheck.
+// Registry of the required checks (docs/template/specs/vereiste-checks.md): what runs locally and what only in CI.
+// The module is loaded typed: if `vereisteChecks` does not exist yet, an assertion fails, not an import or typecheck.
 interface VereisteCheck {
   check: string;
   lokaal: string | null;
@@ -44,7 +44,7 @@ function packageScripts(): string[] {
   return Object.keys(json.scripts ?? {});
 }
 
-/** Wat er afwijkt tussen de checks van het register en `requiredChecks`: leeg = gelijk, in dezelfde volgorde. */
+/** What differs between the checks of the registry and `requiredChecks`: empty = equal, in the same order. */
 function afwijking(registerChecks: readonly string[], verplicht: readonly string[]): string[] {
   const afwijkend: string[] = [];
   for (const naam of verplicht) if (!registerChecks.includes(naam)) afwijkend.push(`ontbreekt: ${naam}`);
@@ -53,7 +53,7 @@ function afwijking(registerChecks: readonly string[], verplicht: readonly string
   return afwijkend;
 }
 
-/** Het tekstblok van één job in ci.yml (van `  <naam>:` tot de volgende job op inspringing 2). */
+/** The text block of one job in ci.yml (from `  <naam>:` to the next job at indentation 2). */
 function jobBlok(ci: string, naam: string): string {
   const begin = ci.search(new RegExp(`^ {2}${naam}:\\s*$`, 'm'));
   if (begin === -1) return '';
@@ -245,7 +245,7 @@ describe('vereiste-checks/AC-3: docs/dod.md eerste punt onder Always', () => {
     return na.split('\n').find((r) => r.startsWith('- [ ] ')) ?? '';
   }
 
-  /** Wat het punt tekortkomt tegenover de spec; leeg = in orde. */
+  /** What the point lacks against the spec; empty = in order. */
   function tekort(punt: string): string[] {
     const eis: [string, boolean][] = [
       ['locally run required checks with a local command', /locally/.test(punt) && /required checks?/.test(punt)],

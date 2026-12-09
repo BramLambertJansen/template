@@ -5,13 +5,14 @@ import { describe, expect, test } from 'vitest';
 import { koppelingsmappen, koppelingsvormFouten } from '../../scripts/kit/check-koppelingsvorm.mjs';
 import { integrations } from '../../src/api/integrations/index.ts';
 
-// Spec koppelingsvorm, AC-1 t/m AC-4: de check op de vaste vorm per koppeling. De fixture-mappen staan in een tijdelijke
-// map onder TMPDIR (test/setup/tmp-root.ts ruimt op), zodat er geen .ts-fixtures in typecheck, lint of depcruise komen.
+// Spec koppelingsvorm, AC-1 to AC-4: the check on the fixed shape per integration. The fixture directories are in a
+// temporary directory under TMPDIR (test/setup/tmp-root.ts cleans up), so no .ts fixtures get into typecheck, lint or
+// depcruise.
 
 const repo = path.join(import.meta.dirname, '../..');
 const PARTS = ['port.ts', 'adapter.ts', 'schemas.ts', 'contract.test.ts', 'fixtures'] as const;
 
-// Een lege app-root met src/api/integrations/index.ts.
+// An empty app root with src/api/integrations/index.ts.
 function appRoot(): string {
   const root = mkdtempSync(path.join(tmpdir(), 'koppelingsvorm-'));
   mkdirSync(path.join(root, 'src/api/integrations'), { recursive: true });
@@ -23,7 +24,7 @@ function dirOf(root: string, name: string): string {
   return path.join(root, 'src/api/integrations', name);
 }
 
-// Een map in de vaste vorm: vijf onderdelen, één fixture, describeContract( met de naam als letterlijke tekst.
+// A directory in the fixed shape: five parts, one fixture, describeContract( with the name as literal text.
 function goodMap(root: string, name: string): string {
   const dir = dirOf(root, name);
   mkdirSync(path.join(dir, 'fixtures'), { recursive: true });

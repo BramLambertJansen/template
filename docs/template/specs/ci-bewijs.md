@@ -33,7 +33,7 @@ Measured on `d25dbf8`:
   terminal block in the PR. On red CI `pnpm pr:verify` points to `pnpm pr:log <nr>` (AC-7).
 - **Owner:** runs the terminal block in case of a reservation. They approve this PR and merge it. It is critical work:
   `rails/hooks/**`, `.github/**` and `scripts/kit/pr-log.mjs` have `besluit-pr`.
-- **Tester:** writes the tests of AC-1 through AC-7 before the build. It is risk work, because it touches the safeguards themselves.
+- **Tester:** writes the tests of AC-1 through AC-8 before the build. It is risk work, because it touches the safeguards themselves.
 
 ## Data changes (with grants)
 
@@ -128,6 +128,11 @@ and read it with `Reflect.get`, as in `test/hooks/meting.test.ts`; the test star
 - **ci-bewijs/AC-7** — `roodMelding(12)` returns literally
   `CI is rood; herstel de oorzaak en controleer de nieuwe commit (fouten per rode job: pnpm pr:log 12)`. Test:
   `test/scripts/pr-verify-rood.test.ts`
+- **ci-bewijs/AC-8** — Given `pr:verify` as a subprocess with a `gh` stub on `PATH`, when the PR is merged
+  (`merged: true`, `merge_commit_sha` set), then both the normal path and `--zonder-werkmap` stop with exit 1 and a
+  message that says the PR is merged, contains the merge SHA and says to start new work from `origin/main`. The merged
+  check comes before the head/branch comparison. A closed PR that is not merged and any head or branch mismatch keep the
+  existing message. Test: `test/scripts/pr-verify-merged.test.ts`
 
 ## Edge cases
 

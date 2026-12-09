@@ -103,8 +103,12 @@ function formViolations(words) {
   return Object.entries(words).flatMap(([name, { form, document }]) => {
     if (form !== undefined && !FORMS.includes(form))
       return [violation(`form:${name}`, `${name} has unknown form "${String(form)}"`)];
-    if (form === 'status' && (document === undefined || !DOCUMENTS.includes(document)))
-      return [violation(`document:${name}`, `${name} has form "status" but unknown document "${String(document)}"`)];
+    if (form === 'status') {
+      if (document === undefined)
+        return [violation(`document:${name}`, `${name} has form "status" but has no document`)];
+      if (!DOCUMENTS.includes(document))
+        return [violation(`document:${name}`, `${name} has form "status" but unknown document "${document}"`)];
+    }
     if (form !== 'status' && document !== undefined)
       return [violation(`document:${name}`, `${name} has document "${document}" but form is not "status"`)];
     return [];

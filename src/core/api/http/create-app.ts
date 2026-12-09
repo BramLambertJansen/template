@@ -75,7 +75,7 @@ interface BaseConfig<Services> {
   readonly rateLimits?: RateLimits;
   // The integration registry of the app (spec koppelingsregister); buildApp passes it. A route with a partner step
   // (definePartnerRoute, spec partnerstap) needs it: without it, or with an unknown integration, createApp refuses at
-  // startup. Later also for the admin pages (M7).
+  // startup. Later also for the admin screen (M7).
   readonly integrations?: Integrations;
   // The build SHA of the image (spec release-versie): GET /api/health shows it next to the template version; without a
   // value the key is missing from the response. composeServer passes it when BUILD_SHA is set.

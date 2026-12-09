@@ -1,13 +1,13 @@
 import { symmetricEncrypt } from 'better-auth/crypto';
 import type { Auth } from '../auth/auth.ts';
 
-// Een account met wachtwoord (en eventueel een vast TOTP-geheim), idempotent. Voor de lokale seed (scripts/seed.mjs, die
-// buiten APP_ENV=local weigert) en de e2e-tests in de runner. Nooit vanuit de API aanroepen.
+// An account with a password (and optionally a fixed TOTP secret), idempotent. For the local seed (scripts/seed.mjs,
+// which refuses outside APP_ENV=local) and the e2e tests in the runner. Never call it from the API.
 export interface EnsureAccountInput {
   readonly email: string;
   readonly name: string;
   readonly password: string;
-  // Alleen voor een admin met TOTP: het geheim als tekst, zoals Better Auth het maakt (32 tekens).
+  // Only for an admin with TOTP: the secret as text, as Better Auth creates it (32 characters).
   readonly totpSecret?: string;
 }
 
@@ -41,8 +41,8 @@ async function ensureTotp(auth: Auth, userId: string, secret: string): Promise<v
     data: {
       userId,
       secret: await symmetricEncrypt({ key: context.secretConfig, data: secret }),
-      // Versleuteld zoals de plugin (storeBackupCodes 'encrypted'): platte '[]' laat symmetricDecrypt in verify-backup-code
-      // gooien (500) in plaats van INVALID_BACKUP_CODE.
+      // Encrypted like the plugin does (storeBackupCodes 'encrypted'): a plain '[]' makes symmetricDecrypt in
+      // verify-backup-code throw (500) instead of INVALID_BACKUP_CODE.
       backupCodes: await symmetricEncrypt({ key: context.secretConfig, data: JSON.stringify([]) }),
       verified: true,
     },

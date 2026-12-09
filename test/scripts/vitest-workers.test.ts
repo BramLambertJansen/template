@@ -1,4 +1,4 @@
-// Leerpunt #866: bij weinig geheugen draait Vitest met minder workers, zodat web-tests minder geheugendruk krijgen.
+// Lesson #866: with little memory Vitest runs with fewer workers, so that web tests get less memory pressure.
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { availableParallelism, tmpdir } from 'node:os';
@@ -6,12 +6,13 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { z } from 'zod';
 import * as geheugen from '../../scripts/kit/geheugen.mjs';
-import { envWithout } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
+import { envWithout } from '../support/env-pairs.ts'; // CHANGED (english-conversion-expand/AC-44)
 
 const root = path.join(import.meta.dirname, '../..');
 
 function workers(opties: { beperkt: boolean; cpus: number }): number {
-  // Eerst een assertie: zo faalt de test op de basis, waar de export nog ontbreekt, niet op laden (leerlus-bewijs AC-3).
+  // First an assertion: so the test fails on the base, where the export is still missing, not on loading
+  // (leerlus-bewijs AC-3).
   expect(geheugen).toHaveProperty('vitestWorkers');
   return geheugen.vitestWorkers(opties);
 }
@@ -32,8 +33,8 @@ test.each([{ beperkt: true }, { beperkt: false }])(
   },
 );
 
-// Laadt vitest.config.ts in een apart proces met vast geheugen en vaste CPU-last (standaard 0) (zelfde opzet als test/scripts/browser-worker-budget.test.ts),
-// zonder override uit de omgeving.
+// Loads vitest.config.ts in a separate process with fixed memory and fixed CPU load (default 0) (same setup as
+// test/scripts/browser-worker-budget.test.ts), without an override from the environment.
 function maxWorkers(memoryGiB: number, last = 0) {
   const dir = mkdtempSync(path.join(tmpdir(), 'vitest-workers-'));
   try {
@@ -48,7 +49,7 @@ Object.defineProperty(os, 'loadavg', { value: () => [${String(last)}, 0, 0] });`
     );
     const script =
       "import config from './vitest.config.ts'; console.log(JSON.stringify({ maxWorkers: config.test?.maxWorkers ?? null }));";
-    const env = envWithout(process.env, 'GATE_WEINIG_GEHEUGEN'); // GEWIJZIGD (english-conversion-expand/AC-44)
+    const env = envWithout(process.env, 'GATE_WEINIG_GEHEUGEN'); // CHANGED (english-conversion-expand/AC-44)
     const result = spawnSync(process.execPath, ['--import', hook, '--input-type=module', '-e', script], {
       cwd: root,
       encoding: 'utf8',

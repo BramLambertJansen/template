@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
-// Spec ontwerp-overnemen (5b): de UX-modus van de reviewer. Elke toets kijkt alleen in de eigen sectie, zodat een term
-// elders in het bestand niet meetelt. De tests op formuleringen in de skill `nieuw-scherm` en framework §8 zijn weg
-// (refactorplan stap 3b, R-TEST-02).
+// Spec ontwerp-overnemen (5b): the UX mode of the reviewer. Each test looks only in its own section, so that a term
+// elsewhere in the file does not count. The tests on wording in the skill `nieuw-scherm` and framework §8 are gone
+// (refactor plan step 3b, R-TEST-02).
 const reviewer = readFileSync('.claude/agents/reviewer.md', 'utf8');
 
-// Van de kop `## <titel>` (aan het begin van een regel) tot de volgende kop van niveau 2, of het einde.
+// From the heading `## <titel>` (at the start of a line) to the next level-2 heading, or the end.
 function section(text: string, heading: string): string {
   const lines = text.split('\n');
   const start = lines.indexOf(heading);

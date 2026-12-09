@@ -4,9 +4,9 @@ import { A4_MELDING, beslisOvergang } from '../../rails/hooks/lib/document-state
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { ruleId } from '../support/rule-ids.ts';
 
-// docs/template/specs/templateregime.md AC-10 en AC-11 (ADR 0089 punt 1): het rolhek behandelt `docs/template/specs/` en
-// `docs/template/adr/` exact als `docs/specs/` en `docs/adr/`. Per rol dezelfde beslissing voor beide paden (pariteit), plus de
-// verwachte uitkomst zelf, zodat twee even foute uitkomsten niet groen blijven.
+// docs/template/specs/templateregime.md AC-10 and AC-11 (ADR 0089 point 1): the role gate treats
+// `docs/template/specs/` and `docs/template/adr/` exactly like `docs/specs/` and `docs/adr/`. Per role the same
+// decision for both paths (parity), plus the expected outcome itself, so two equally wrong outcomes do not stay green.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 
@@ -17,13 +17,13 @@ const spec = (status: string, tekst = 'Bestaande kit.'): string =>
   `---\nstatus: ${status}\nnamespace: demo\n---\n\n# Demo\n\n## Hergebruik en UX\n\n${tekst}\n`;
 const adr = (status: string, tekst = 'Het besluit.'): string => `# 0001 — Demo\n\nStatus: ${status}\n\n${tekst}\n`;
 
-/** De twee kanten van de vergelijking: de map van de app en die van de template. */
+/** The two sides of the comparison: the directory of the app and that of the template. */
 const MAPPEN = [
   { naam: 'app', spec: 'docs/specs', adr: 'docs/adr' },
   { naam: 'template', spec: 'docs/template/specs', adr: 'docs/template/adr' },
 ] as const;
 
-// Wijzigingen als [van, naar, basis]: `basis` is de tekst op main en in de werkmap.
+// Changes as [van, naar, basis]: `basis` is the text on main and in the worktree.
 const SPEC_INHOUD: [string, string, string] = ['Bestaande kit.', 'Andere kit.', spec('voorstel')];
 const SPEC_GOEDKEUREN: [string, string, string] = ['status: voorstel', 'status: goedgekeurd', spec('voorstel')];
 const ADR_HERSCHRIJVEN: [string, string, string] = ['Het besluit.', 'Een ander besluit.', adr('geaccepteerd')];
@@ -33,7 +33,7 @@ const naam = (rol: string | undefined): string => rol ?? 'hoofdsessie';
 const als = (rol: string | undefined) => (rol === undefined ? {} : { agent_type: rol });
 const perRol = ROLLEN.map((rol) => [naam(rol), rol] as const);
 
-/** Een context waarin `bestanden` op main staan (de vertrouwde basis) en in de werkmap. */
+/** A context in which `bestanden` are on main (the trusted base) and in the worktree. */
 function ctx(bestanden: Record<string, string>): Ctx {
   return {
     root: ROOT,
@@ -60,7 +60,7 @@ interface Beslissing {
   context: string[];
 }
 
-/** De beslissing van het rolhek, met het pad vervangen door `<pad>` zodat beide mappen vergelijkbaar worden. */
+/** The decision of the role gate, with the path replaced by `<pad>` so both directories become comparable. */
 function beslis(payload: Payload, bestanden: Record<string, string>, pad: string): Beslissing {
   const uit = decide(payload, ctx(bestanden));
   const neutraal = (regels: readonly string[]) => regels.map((regel) => regel.replaceAll(pad, '<pad>'));
@@ -188,19 +188,20 @@ describe('templateregime/AC-11 rolhek: docs/template/adr/ is een ADR-map zoals d
   });
 });
 
-// rolhek-lezen/AC-19 (ADR 0099, OV-2): architect en hoofdsessie wijzigen de inhoud van een vervallen spec (overgang `besluit`);
-// een vervallen ADR blijft voor elke rol onwijzigbaar (`a4`); een geweigerde spec-overgang noemt de overgang, niet de rollen.
+// rolhek-lezen/AC-19 (ADR 0099, OV-2): architect and main session change the content of a withdrawn spec (transition
+// `besluit`); a withdrawn ADR stays unchangeable for every role (`a4`); a refused spec transition names the
+// transition, not the roles.
 const SPEC_VERVALLEN_INHOUD: [string, string, string] = ['Bestaande kit.', 'Andere kit.', spec('vervallen')];
 const SPEC_GEBOUWD_INHOUD: [string, string, string] = ['Bestaande kit.', 'Andere kit.', spec('gebouwd')];
 const ADR_VERVALLEN_INHOUD: [string, string, string] = ['Het besluit.', 'Een ander besluit.', adr('vervallen')];
 const BESLISROL = ['hoofdsessie', 'architect'] as const;
 const ALLEEN_BESLISROL = 'alleen architect en hoofdsessie';
 const agentVan = (rol: string): string | undefined => (rol === 'hoofdsessie' ? undefined : rol);
-// GEWIJZIGD (english-conversion-expand/AC-30): the id in the hook message is resolved through ruleId
+// CHANGED (english-conversion-expand/AC-30): the id in the hook message is resolved through ruleId
 const overgangMelding = (oud: string, nieuw: string): string =>
   `<pad>: de overgang van ${oud} naar ${nieuw} met deze inhoud mag voor geen enkele rol (ADR 0046 punt 6, ${ruleId('R-WERK-08')})`;
 
-/** Een Write die een bestaand bestand (`basis` op main en in de werkmap) door `inhoud` vervangt. */
+/** A Write that replaces an existing file (`basis` on main and in the worktree) with `inhoud`. */
 const herschrijf = (pad: string, [inhoud, basis]: [string, string], rol: string | undefined) =>
   beslis(
     { tool_name: 'Write', tool_input: { file_path: `${ROOT}/${pad}`, content: inhoud }, ...als(rol) },
@@ -229,7 +230,7 @@ describe.each(MAPPEN)('rolhek-lezen/AC-19 map $naam ($spec/): de inhoud van een 
   test.each(['tester', 'reviewer', 'docs'])(
     'rolhek-lezen/AC-19 %s heeft geen schrijfrecht op een vervallen spec',
     (rol) => {
-      // Basis: dezelfde Edit door de architect gaat door; alleen de rol verschilt.
+      // Base: the same Edit by the architect passes; only the role differs.
       expect(wijzig(pad, SPEC_VERVALLEN_INHOUD, 'architect').deny).toStrictEqual([]);
       expect(wijzig(pad, SPEC_VERVALLEN_INHOUD, rol).deny).not.toStrictEqual([]);
     },
@@ -271,8 +272,8 @@ describe.each(MAPPEN)(
     const pad = `${map.spec}/x.md`;
     const terugGoedgekeurd = spec('goedgekeurd', 'Andere kit.');
 
-    // Alleen de rollen die de statustoets bereiken (hoofdsessie, architect, developer); tester, reviewer en docs krijgen
-    // de eigen melding van hun schrijfrecht of van `approvesSpec` (zie het rapport).
+    // Only the roles that reach the status check (main session, architect, developer); tester, reviewer and docs get
+    // their own message from their write access or from `approvesSpec` (see the report).
     test.each(['hoofdsessie', 'architect', 'developer'])(
       'rolhek-lezen/AC-19 %s: vervallen terug naar goedgekeurd geeft de overgangsmelding, zonder alleen architect en hoofdsessie',
       (rol) => {

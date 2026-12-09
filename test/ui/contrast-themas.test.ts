@@ -4,9 +4,9 @@ import { readSrc, themeBlocks, type ThemeBlocks } from './app-themes.ts';
 import { contrast } from './oklch-contrast.ts';
 import { resolveTokens, TOKEN_FILES, type Mode } from './token-resolve.ts';
 
-// Spec app-thema/AC-12: elk kleurpaar haalt het contrast in elk thema uit theme.css, licht én donker. Een thema rekent als
-// thema op het document: de basis (core plus :root uit theme.css), dan het lichte themablok, in donker ook het donkere blok
-// (dat wint, hogere specificiteit). Een thema dat een paar breekt, faalt met thema, modus en paar in de melding.
+// Spec app-thema/AC-12: every colour pair reaches the contrast in every theme from theme.css, light and dark. A theme is
+// computed as a theme on the document: the base (core plus :root from theme.css), then the light theme block, in dark also
+// the dark block (which wins, higher specificity). A theme that breaks a pair fails with theme, mode and pair in the message.
 const BASE = TOKEN_FILES.map(readSrc).join('\n');
 const THEME = readSrc('web/styles/theme.css');
 const MODES: readonly Mode[] = ['licht', 'donker'];
@@ -21,8 +21,8 @@ function themed(theme: ThemeBlocks, mode: Mode): Record<string, string> {
   return resolveTokens(parts.join('\n'), mode);
 }
 
-// Tekst op vlak (4,5:1): elk semantisch `--x` met `--x-foreground`, de paren uit contrast.test.ts die die vorm niet hebben,
-// en elk componentpaar `--<component>-fg` op `--<component>-bg`. UI-randen en de focusring (3:1) zoals in contrast.test.ts.
+// Text on surface (4,5:1): every semantic `--x` with `--x-foreground`, the pairs from contrast.test.ts without that form,
+// and every component pair `--<component>-fg` on `--<component>-bg`. UI borders and the focus ring (3:1) as in contrast.test.ts.
 function textPairs(tokens: Record<string, string>): Pair[] {
   const names = Object.keys(tokens).filter((name) => !name.startsWith('--p-'));
   const named = names
@@ -37,7 +37,7 @@ function textPairs(tokens: Record<string, string>): Pair[] {
     ['--muted-foreground', '--card'],
     ['--destructive', '--background'],
     ['--destructive', '--card'],
-    // text-link/AC-4: de linkkleur van TextLink.
+    // text-link/AC-4: the link colour of TextLink.
     ['--primary', '--background'],
     ['--primary', '--card'],
   ];
@@ -65,7 +65,7 @@ function contrastProblems(css: string): string[] {
 }
 
 describe('app-thema/AC-12: contrast per thema', () => {
-  // Geen vaste themanamen (een app haalt de voorbeelden weg of vervangt ze); de faalgevallen gebruiken een eigen thema `x`.
+  // No fixed theme names (an app removes or replaces the samples); the failure cases use their own theme `x`.
   test('app-thema/AC-12: de test rekent elk thema uit het register door en kent de paren', () => {
     expect([...themeBlocks(THEME).keys()].sort()).toStrictEqual(Object.keys(themes).sort());
     expect(textPairs(themed({ licht: new Map(), donker: new Map() }, 'licht'))).toEqual(
@@ -91,7 +91,7 @@ describe('app-thema/AC-12: contrast per thema', () => {
   });
 
   test('app-thema/AC-12: een componentpaar dat in één modus van een thema breekt, faalt alleen daar', () => {
-    // zinc-300 op de lichte --control-bg breekt; op de donkere haalt het 4,5:1 wel.
+    // zinc-300 on the light --control-bg breaks; on the dark one it does reach 4,5:1.
     const broken = "[data-app-theme='x'] { --control-fg: var(--p-zinc-300); }";
     expect(contrastProblems(broken)).toStrictEqual(['thema x (licht): --control-fg op --control-bg < 4,5:1']);
   });

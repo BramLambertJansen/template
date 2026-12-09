@@ -7,8 +7,8 @@ import { z } from 'zod';
 import { plan } from '../../scripts/kit/new-resource.mjs';
 import { expectNegativeTable } from '../support/negative-table.ts';
 
-// Acceptatietests resource-generator/AC-1 (docs/template/specs/resource-generator.md): het gegenereerde contract toetst
-// `:id` als UUID, vóór de handler en dus vóór de database. Het contract wordt echt geladen.
+// Acceptance tests resource-generator/AC-1 (docs/template/specs/resource-generator.md): the generated contract checks
+// `:id` as a UUID, before the handler and so before the database. The contract is really loaded.
 
 const NODIG = [
   '.prettierrc.json',
