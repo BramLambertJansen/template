@@ -6,6 +6,6 @@ import type { Role } from '#shared/roles.ts';
 // switcher can show every role. Password and TOTP key are in core (src/core/api/dev/seed-accounts.ts); only for
 // APP_ENV=local.
 export const SEED_ACCOUNTS = {
-  user: { email: 'gebruiker@template.test', name: 'Lokale Gebruiker' },
-  admin: { email: 'admin@template.test', name: 'Lokale Beheerder' },
+  user: { email: 'gebruiker@template.test', name: 'Local User' },
+  admin: { email: 'admin@template.test', name: 'Local Admin' },
 } as const satisfies SeedAccounts<Role>;
