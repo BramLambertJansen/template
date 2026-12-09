@@ -1,0 +1,322 @@
+{
+  "part": "l",
+  "area": ["rails/hooks", "rails/eslint", ".claude/hooks"],
+  "base": "eb57d9787e7ad886cd867b10eab3332970298c87",
+  "files": [
+    ".claude/hooks/laden.mjs",
+    ".claude/hooks/melding.mjs",
+    ".claude/hooks/meting.mjs",
+    ".claude/hooks/rolhek.mjs",
+    "rails/eslint/klassen-kit.mjs",
+    "rails/hooks/lib/ac-dekking.mjs",
+    "rails/hooks/lib/authority-context.mjs",
+    "rails/hooks/lib/bilingual.mjs",
+    "rails/hooks/lib/check-env.mjs",
+    "rails/hooks/lib/claude-versie.mjs",
+    "rails/hooks/lib/document-state.mjs",
+    "rails/hooks/lib/document-words.mjs",
+    "rails/hooks/lib/melding.mjs",
+    "rails/hooks/lib/meting.mjs",
+    "rails/hooks/lib/objecten.mjs",
+    "rails/hooks/lib/padtabel.mjs",
+    "rails/hooks/lib/run.mjs",
+    "rails/hooks/lib/runner-authority.mjs",
+    "rails/hooks/lib/statusregel.mjs",
+    "rails/hooks/lib/task-authority.mjs",
+    "rails/hooks/lib/testteller.mjs",
+    "rails/hooks/lib/testvoorwaarde.mjs",
+    "rails/hooks/lib/toolchain-herstel.mjs",
+    "rails/hooks/lib/verse-main.mjs",
+    "rails/hooks/lib/werkstraat.mjs",
+    "rails/hooks/lib/zelfladend.mjs",
+    "rails/hooks/melding.mjs",
+    "rails/hooks/meting.mjs",
+    "rails/hooks/rolhek.mjs",
+    "rails/hooks/werkstraat.mjs"
+  ],
+  "acIds": {
+    ".claude/hooks/laden.mjs": [
+      {
+        "ns": "cloud-toolchain-zelfherstel",
+        "ac": 10
+      }
+    ],
+    ".claude/hooks/melding.mjs": [],
+    ".claude/hooks/meting.mjs": [],
+    ".claude/hooks/rolhek.mjs": [],
+    "rails/eslint/klassen-kit.mjs": [],
+    "rails/hooks/lib/ac-dekking.mjs": [
+      {
+        "ns": "",
+        "ac": 10
+      },
+      {
+        "ns": "",
+        "ac": 17
+      },
+      {
+        "ns": "",
+        "ac": 30
+      },
+      {
+        "ns": "",
+        "ac": 5
+      },
+      {
+        "ns": "",
+        "ac": "5b"
+      },
+      {
+        "ns": "",
+        "ac": 8
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 11
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 6
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 8
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 5
+      },
+      {
+        "ns": "x.mijn",
+        "ac": 1
+      }
+    ],
+    "rails/hooks/lib/authority-context.mjs": [],
+    "rails/hooks/lib/bilingual.mjs": [
+      {
+        "ns": "",
+        "ac": 19
+      },
+      {
+        "ns": "",
+        "ac": 20
+      },
+      {
+        "ns": "",
+        "ac": 24
+      },
+      {
+        "ns": "",
+        "ac": 27
+      },
+      {
+        "ns": "",
+        "ac": 35
+      },
+      {
+        "ns": "",
+        "ac": 41
+      },
+      {
+        "ns": "",
+        "ac": 44
+      },
+      {
+        "ns": "",
+        "ac": 45
+      }
+    ],
+    "rails/hooks/lib/check-env.mjs": [],
+    "rails/hooks/lib/claude-versie.mjs": [
+      {
+        "ns": "",
+        "ac": 3
+      }
+    ],
+    "rails/hooks/lib/document-state.mjs": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 11
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 33
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 34
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 5
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 17
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 20
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 30
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 19
+      }
+    ],
+    "rails/hooks/lib/document-words.mjs": [
+      {
+        "ns": "",
+        "ac": 34
+      }
+    ],
+    "rails/hooks/lib/melding.mjs": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 25
+      }
+    ],
+    "rails/hooks/lib/meting.mjs": [
+      {
+        "ns": "codeql-bewaking",
+        "ac": 4
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 25
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 44
+      }
+    ],
+    "rails/hooks/lib/objecten.mjs": [],
+    "rails/hooks/lib/padtabel.mjs": [],
+    "rails/hooks/lib/run.mjs": [],
+    "rails/hooks/lib/runner-authority.mjs": [],
+    "rails/hooks/lib/statusregel.mjs": [],
+    "rails/hooks/lib/task-authority.mjs": [
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 20
+      }
+    ],
+    "rails/hooks/lib/testteller.mjs": [],
+    "rails/hooks/lib/testvoorwaarde.mjs": [
+      {
+        "ns": "",
+        "ac": 1
+      },
+      {
+        "ns": "",
+        "ac": "1b"
+      },
+      {
+        "ns": "",
+        "ac": "1c"
+      },
+      {
+        "ns": "",
+        "ac": 2
+      }
+    ],
+    "rails/hooks/lib/toolchain-herstel.mjs": [
+      {
+        "ns": "",
+        "ac": 19
+      },
+      {
+        "ns": "",
+        "ac": 3
+      },
+      {
+        "ns": "",
+        "ac": 4
+      },
+      {
+        "ns": "",
+        "ac": 5
+      },
+      {
+        "ns": "",
+        "ac": 6
+      },
+      {
+        "ns": "",
+        "ac": 9
+      }
+    ],
+    "rails/hooks/lib/verse-main.mjs": [
+      {
+        "ns": "rolhek-herstel",
+        "ac": 4
+      }
+    ],
+    "rails/hooks/lib/werkstraat.mjs": [
+      {
+        "ns": "",
+        "ac": 13
+      },
+      {
+        "ns": "",
+        "ac": 3
+      },
+      {
+        "ns": "ci-bewijs",
+        "ac": 1
+      },
+      {
+        "ns": "cloud-netwerkvorm",
+        "ac": 10
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 24
+      },
+      {
+        "ns": "rolhek-leerpunten",
+        "ac": 7
+      }
+    ],
+    "rails/hooks/lib/zelfladend.mjs": [
+      {
+        "ns": "",
+        "ac": 2
+      },
+      {
+        "ns": "",
+        "ac": 3
+      },
+      {
+        "ns": "",
+        "ac": 6
+      }
+    ],
+    "rails/hooks/melding.mjs": [],
+    "rails/hooks/meting.mjs": [],
+    "rails/hooks/rolhek.mjs": [],
+    "rails/hooks/werkstraat.mjs": [
+      {
+        "ns": "cloud-netwerkvorm",
+        "ac": 10
+      },
+      {
+        "ns": "cloud-toolchain-zelfherstel",
+        "ac": 1
+      },
+      {
+        "ns": "cloud-toolchain-zelfherstel",
+        "ac": 13
+      },
+      {
+        "ns": "rolhek-leerpunten",
+        "ac": 7
+      }
+    ]
+  },
+  "kept": [],
+  "deferred": []
+}
