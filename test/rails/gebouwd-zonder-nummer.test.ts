@@ -19,9 +19,9 @@ import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { expectAbsent } from '../support/absence.ts';
 import { ruleId } from '../support/rule-ids.ts';
 
-// docs/template/specs/gebouwd-zonder-nummer.md (ADR 0095): `status: gebouwd` zonder PR-nummer in de bouw-PR; `pnpm docs:status`
-// en de bewijstoets vervallen. Fixtures als inline tekst per AC; de rolhekgevallen (AC-7, AC-8) staan naast de bestaande in
-// test/hooks/rolhek-beslisroute.test.ts.
+// docs/template/specs/gebouwd-zonder-nummer.md (ADR 0095): `status: gebouwd` without a PR number in the build PR;
+// `pnpm docs:status` and the evidence test are withdrawn. Fixtures as inline text per AC; the role gate cases (AC-7,
+// AC-8) are beside the existing ones in test/hooks/rolhek-beslisroute.test.ts.
 const REPO = path.resolve(import.meta.dirname, '../..');
 const ROADMAP_MODULE = ['../../scripts/kit', 'check-roadmap.mjs'].join('/');
 const SHA = 'a'.repeat(40);
@@ -35,7 +35,7 @@ function lees(pad: string): string {
   return readFileSync(path.join(REPO, pad), 'utf8');
 }
 
-/** Een spec met AC-1 en optioneel extra regels; `status` is de volledige waarde achter `status: `. */
+/** A spec with AC-1 and optional extra lines; `status` is the full value after `status: `. */
 function specTekst(status: string, extra: string[] = [], namespace = 'demo'): string {
   return [
     '---',
@@ -53,7 +53,7 @@ function specTekst(status: string, extra: string[] = [], namespace = 'demo'): st
   ].join('\n');
 }
 
-// --- git-repo's voor check-docs -----------------------------------------------------------------------------------------------
+// --- git repos for check-docs ----------------------------------------------------------------------------------------
 
 function repo(files: Record<string, string>): string {
   const root = mkdtempSync(path.join(tmpdir(), 'gebouwd-zonder-nummer-'));
@@ -76,7 +76,7 @@ async function sleutels(files: Record<string, string>, deel: string): Promise<st
 const TEMPLATE_SPEC = 'docs/template/specs/demo.md';
 const APP_SPEC = 'docs/specs/demo.md';
 
-// --- AC-1 en AC-2: check:roadmap -----------------------------------------------------------------------------------------------
+// --- AC-1 and AC-2: check:roadmap ------------------------------------------------------------------------------------
 
 interface Melding {
   key: string;
@@ -151,15 +151,19 @@ describe('gebouwd-zonder-nummer/AC-1: een spec naar gebouwd zonder roadmap-id is
   });
 });
 
-// AC-2, AC-3 en AC-4 vervielen door ADR 0104 (gebouwd volgt uit de AC-dekking); hun gedrag toetsen AC-24, AC-17 en AC-16 in
-// test/rails/check-roadmap-dekking.test.ts en test/rails/ac-dekking.test.ts. Geschrapt met akkoord van de eigenaar (OV-7).
+// AC-2, AC-3 and AC-4 were withdrawn by ADR 0104 (built follows from the AC coverage); their behaviour is tested by
+// AC-24, AC-17 and AC-16 in test/rails/check-roadmap-dekking.test.ts and test/rails/ac-dekking.test.ts. Removed with
+// the owner's approval (OV-7).
 
-// --- AC-5: welke AC's levend zijn ------------------------------------------------------------------------------------------------
+// --- AC-5: which ACs are live ----------------------------------------------------------------------------------------
 
 const ADR_INHOUD = (status: string): string => `# 0095 — Demo\n\nStatus: ${status}\n\n## Besluit\n\nIets.\n`;
 const VERVALLEN_AC = '- **demo/AC-2** — Vervallen door ADR 0095 (reden). Was: Gegeven meer, dan meer.';
 
-/** `levend` van de spec in `spec`; de AC-dekking komt uit `dekkingVanSpec` (ADR 0104), niet meer uit een melding van check:docs. */
+/**
+ * `levend` of the spec in `spec`; the AC coverage comes from `dekkingVanSpec` (ADR 0104), no longer from a finding of
+ * check:docs.
+ */
 function levend(spec: string, regels: string[], adrs: Record<string, string>): string[] {
   const text = specTekst('goedgekeurd', regels);
   const files: Record<string, string> = { [spec]: text, ...adrs };
@@ -167,7 +171,8 @@ function levend(spec: string, regels: string[], adrs: Record<string, string>): s
   return dekkingVanSpec({ file: spec, text }, boom).levend;
 }
 
-// GEWIJZIGD (ADR 0104, AC-16): een AC zonder test is geen overtreding meer; de vervallen-vorm (AC-5) bepaalt wat levend is.
+// CHANGED (ADR 0104, AC-16): an AC without a test is no longer a violation; the withdrawn form (AC-5) decides what is
+// live.
 describe('gebouwd-zonder-nummer/AC-5: een vervallen AC slaat de AC-dekking over als het ADR bestaat en geaccepteerd is', () => {
   test.each([
     ['de template', TEMPLATE_SPEC, 'docs/template/adr/0095-demo.md'],
@@ -211,11 +216,12 @@ describe('gebouwd-zonder-nummer/AC-5: een vervallen AC slaat de AC-dekking over 
   );
 });
 
-// --- AC-6: de dood-padcheck -----------------------------------------------------------------------------------------------------
+// --- AC-6: the dead-path check ---------------------------------------------------------------------------------------
 
 describe('gebouwd-zonder-nummer/AC-6: het merkteken van een dood pad mag na witruimte met hooguit één regeleinde staan', () => {
   const DOOD = `docs:${TEMPLATE_SPEC}:dood-pad:scripts/kit/weg.mjs`;
-  // De spec moet een gebouwd AC hebben (een test die demo/AC-1 noemt), anders toetst de dood-padcheck haar niet (ADR 0104).
+  // The spec must have a built AC (a test that names demo/AC-1), otherwise the dead-path check does not test it
+  // (ADR 0104).
   const doodPad = (regels: string[]) =>
     sleutels(
       {
@@ -254,7 +260,7 @@ describe('gebouwd-zonder-nummer/AC-6: het merkteken van een dood pad mag na witr
   });
 });
 
-// --- AC-8: vervolgbouw, de checks (het rolhek staat in test/hooks/rolhek-beslisroute.test.ts) -----------------------------------
+// --- AC-8: follow-up build, the checks (the role gate is in test/hooks/rolhek-beslisroute.test.ts) -------------------
 
 describe('gebouwd-zonder-nummer/AC-8: vervolgbouw met een onveranderde statusregel is groen voor check:docs en check:roadmap', () => {
   const GEMARKEERD = '- **demo/AC-2** (nog niet gebouwd) — Gegeven meer, dan meer.';
@@ -306,10 +312,11 @@ describe('gebouwd-zonder-nummer/AC-9: beslisOvergang voor een spec die gebouwd b
     expect(uitslag(specTekst('gebouwd # #130'), specTekst('gebouwd # #131', [NIEUW]))).toBe('besluit');
   });
 
-  // De uitslag `gebouwd` (merkteken weg, nieuwe SHA) verviel door ADR 0104 (AC-20); geschrapt met akkoord van de eigenaar (OV-7).
+  // The outcome `gebouwd` (marker gone, new SHA) was withdrawn by ADR 0104 (AC-20); removed with the owner's approval
+  // (OV-7).
 });
 
-// --- AC-10 en AC-11: de repo na de bouw -------------------------------------------------------------------------------------------
+// --- AC-10 and AC-11: the repo after the build -----------------------------------------------------------------------
 
 function jsonObject(pad: string): Record<string, unknown> {
   const json: unknown = JSON.parse(lees(pad));
@@ -377,7 +384,7 @@ describe('gebouwd-zonder-nummer/AC-11: docs:status staat niet meer in de regelbo
   });
 });
 
-// --- AC-12: check:docs op de repo zelf -------------------------------------------------------------------------------------------
+// --- AC-12: check:docs on the repo itself ----------------------------------------------------------------------------
 
 describe('gebouwd-zonder-nummer/AC-12: check:docs is groen zonder de spec gebouwd-na-merge', () => {
   // CHANGED (english-conversion-docs/AC-15): each row carries its own expected withdrawal form; deel N translated
@@ -427,9 +434,9 @@ describe('gebouwd-zonder-nummer/AC-12: check:docs is groen zonder de spec gebouw
   });
 });
 
-// --- AC-27 en AC-28: de bouw van ADR 0104 (de statusregel en het merkteken zijn weg) ----------------------------------------------
+// --- AC-27 and AC-28: the build of ADR 0104 (the status line and the marker are gone) --------------------------------
 
-/** De aaneengesloten `//`-regels aan het begin van een bronbestand. */
+/** The contiguous `//` lines at the start of a source file. */
 function kopcommentaar(pad: string): string {
   const regels = lees(pad).split('\n');
   const eerste = regels.findIndex((regel) => !regel.startsWith('//'));
@@ -496,18 +503,18 @@ describe('gebouwd-zonder-nummer/AC-28: de instructies schrijven status: gebouwd 
     const regels = lees('docs/framework.md')
       .split('\n')
       .filter((regel) => regel.includes('status: gebouwd'));
-    // GEWIJZIGD (english-conversion-expand/AC-30): the rulebook id is resolved through ruleId
+    // CHANGED (english-conversion-expand/AC-30): the rulebook id is resolved through ruleId
     const id = ruleId('R-WERK-08');
     expect(regels.length, `${id} noemt de oude vorm`).toBe(1);
     expect(regels[0]).toMatch(new RegExp(`^- \\*\\*${id}\\*\\*`));
     const regel = regels[0] ?? '';
     const vanaf = regel.slice(regel.indexOf('status: gebouwd'));
-    // GEWIJZIGD (english-conversion-rulebook/AC-21): the framework line is English; was /goedgekeurd/, now the English
+    // CHANGED (english-conversion-rulebook/AC-21): the framework line is English; was /goedgekeurd/, now the English
     // key word approved (the code span `goedgekeurd` may stay beside it)
     expect(vanaf.slice(0, 160), `${id} zegt dat de oude vorm als goedgekeurd telt`).toMatch(/\bapproved\b/);
-    // Het oude voorschrift is weg: niemand zet gebouwd nog in een bouw-PR.
+    // The old instruction is gone: nobody puts gebouwd in a build PR any more.
     expect(regel).not.toContain('in een gewone commit van de bouw-PR');
-    // GEWIJZIGD (english-conversion-rulebook/AC-21): the English equivalent of the absence assertion above
+    // CHANGED (english-conversion-rulebook/AC-21): the English equivalent of the absence assertion above
     expect(regel).not.toContain('in a normal commit of the build PR');
   });
 });

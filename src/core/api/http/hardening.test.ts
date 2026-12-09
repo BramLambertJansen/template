@@ -5,7 +5,7 @@ import { createApp } from './create-app.ts';
 import { request } from './request.test-helper.ts';
 import { parseErrorBody } from './error-body.test-helper.ts';
 
-// Framework §6: naar buiten alleen `{ code, requestId }`, nooit een stacktrace; bodyLimit; secureHeaders voor /api.
+// Framework §6: to the outside only `{ code, requestId }`, never a stack trace; bodyLimit; secureHeaders for /api.
 const json = { 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' };
 
 describe('createApp: verharding', () => {

@@ -26,14 +26,14 @@ afterEach(() => {
 });
 
 function pnpm(dir: string, args: string[]) {
-  // Geen CI-, verifyDepsBeforeRun- of purge-override: de gekopieerde repo-instelling is de controle.
+  // No CI, verifyDepsBeforeRun or purge override: the copied repo setting is the check.
   const env = Object.fromEntries(
     Object.entries(process.env).filter(
       ([key]) => !/^(ci|(?:npm|pnpm)_config_(?:verify_deps_before_run|confirm_modules_purge))$/i.test(key),
     ),
   );
-  // pnpm 12 neemt bij install een store-vergrendeling onder XDG_RUNTIME_DIR, anders hard in /tmp (pnpm#16390), dat de
-  // sandbox niet mag schrijven; de fixture heeft daarom een eigen runtime-map naast het project.
+  // pnpm 12 takes a store lock on install under XDG_RUNTIME_DIR, otherwise hard in /tmp (pnpm#16390), which the
+  // sandbox may not write; the fixture therefore has its own runtime directory next to the project.
   const runtime = path.join(path.dirname(dir), 'runtime');
   mkdirSync(runtime, { recursive: true, mode: 0o700 });
   return spawnSync(process.env['npm_execpath'] ?? 'pnpm', args, {
@@ -64,10 +64,10 @@ function fixture() {
   writeFileSync(path.join(dependency, 'package.json'), JSON.stringify({ name: 'local', version: '1.0.0' }));
   writeFileSync(path.join(dependency, 'payload.txt'), 'lokale dependency blijft behouden\n');
   writeFileSync(path.join(dir, 'package.json'), manifest());
-  // Gewijzigd bij pnpm 12: de fixture heeft geen packageManager-pin meer, dus geen versiebeheer of downloads. pnpm 12
-  // haalt ook bij een gelijke pin registrymetadata op (ERR_PNPM_BAD_CONFIG_DEP zonder netwerk), en de oude uitweg
-  // `managePackageManagerVersions: false` is daar een onbekende sleutel en dus een fout (12.21.0). Dat de CLI de pin van
-  // de repo is, toetst de versiecontrole hieronder. De pakketstore blijft lokaal.
+  // Changed with pnpm 12: the fixture no longer has a packageManager pin, so no version management or downloads.
+  // pnpm 12 fetches registry metadata even with an equal pin (ERR_PNPM_BAD_CONFIG_DEP without network), and the old
+  // way out `managePackageManagerVersions: false` is an unknown key there and so an error (12.21.0). That the CLI is the
+  // pin of the repo is tested by the version check below. The package store stays local.
   writeFileSync(path.join(dir, 'pnpm-workspace.yaml'), workspace + '\nstoreDir: ../store\n');
   writeFileSync(path.join(dir, 'install.cjs'), "require('node:fs').writeFileSync('install-ran', 'install');\n");
   writeFileSync(
@@ -85,8 +85,8 @@ function fixture() {
   return dir;
 }
 
-// Gewijzigd bij pnpm 12 (12.21.0): de workspace-state is ook de validatiecache van de controle vóór run/exec. Een
-// geslaagde controle schrijft er tijdstempels (en bij een kopie de nieuwe paden) in; een weigering laat hem bytegelijk.
+// Changed with pnpm 12 (12.21.0): the workspace state is also the validation cache of the check before run/exec. A
+// passed check writes timestamps into it (and with a copy the new paths); a refusal leaves it byte-equal.
 const STATE = 'node_modules/.pnpm-workspace-state-v1.json';
 
 function snapshot(dir: string, metState = true) {
@@ -112,7 +112,7 @@ function mutate(dir: string, change: string) {
       lock,
       readFileSync(lock, 'utf8').replace('specifier: file:../dependency', 'specifier: file:../missing'),
     );
-    // Pnpm gebruikt mtimes als snelle ingang; maak de wijziging ook op grove filesystems ondubbelzinnig nieuw.
+    // Pnpm uses mtimes as a fast path; make the change unambiguously new on coarse filesystems too.
     const later = new Date(Date.now() + 2_000);
     utimesSync(lock, later, later);
   }
@@ -137,8 +137,8 @@ describe.each(commands)('installatiecontrole vóór pnpm $name', ({ args }) => {
     expect(snapshot(dir, false)).toEqual(before);
   });
 
-  // Gewijzigd bij pnpm 12 (12.21.0): een gekopieerde projectmap met een passende installatie wordt niet meer geweigerd;
-  // pnpm valideert de kopie opnieuw op inhoud en die werkt (relatieve links). Wel draait er dan geen installatie.
+  // Changed with pnpm 12 (12.21.0): a copied project directory with a matching installation is no longer refused;
+  // pnpm validates the copy again on content and it works (relative links). No installation runs then, though.
   test('copy: een passende kopie draait het werkcommando zonder installatie en laat de installatie ongemoeid', () => {
     const dir = mutate(fixture(), 'copy');
     const before = snapshot(dir, false);

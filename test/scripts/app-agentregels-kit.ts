@@ -1,14 +1,14 @@
-// Gedeelde teksten voor de tests van spec app-agentregels (geen test zelf): de stub en het skelet staan hier letterlijk zoals
-// in de "Design" van docs/template/specs/app-agentregels.md, los van de code die ze schrijft (`APP_STUB` en
-// `appAgentregels()` in scripts/kit/app-init.mjs). Zo faalt een test als code en spec uit elkaar lopen.
+// Shared texts for the tests of spec app-agentregels (no test itself): the stub and the skeleton are here literally as in
+// the "Design" of docs/template/specs/app-agentregels.md, apart from the code that writes them (`APP_STUB` and
+// `appAgentregels()` in scripts/kit/app-init.mjs). That way a test fails when code and spec drift apart.
 export const STUB = [
-  '# Deze repo',
+  '# Template repository',
   '',
-  'Dit is de template zelf; er is geen app. In een app beschrijft dit bestand de app: `pnpm app:init` schrijft het skelet.',
+  'This repository contains the template. In an app, `pnpm app:init` replaces this file with an outline for describing the app.',
   '',
 ].join('\n');
 
-/** Het skelet dat `app:init` schrijft, met de app-naam in de kop. */
+/** The skeleton `app:init` writes, with the app name in the heading. */
 export function skelet(naam: string): string {
   return [
     `# ${naam}`,
@@ -38,10 +38,10 @@ export function skelet(naam: string): string {
   ].join('\n');
 }
 
-/** De regel in het skelet die de hoofdsessie na de intake vervangt. */
+/** The line in the skeleton that the main session replaces after the intake. */
 export const IN_TE_VULLEN = 'Nog in te vullen na de intake: doel en gebruikers in één alinea.';
 
-/** De invoer van `planAppInit`: een templatekopie met de stub van `docs/app.md`. */
+/** The input of `planAppInit`: a template copy with the stub of `docs/app.md`. */
 export const TEMPLATE_BESTANDEN: Readonly<Record<string, string>> = {
   'package.json': '{\n  "name": "app-template",\n  "type": "module"\n}\n',
   'README.md':

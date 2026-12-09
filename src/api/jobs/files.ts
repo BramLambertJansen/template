@@ -5,12 +5,12 @@ import type { FileService } from '#core/api/storage/index.ts';
 import { MAX_FILE_URL_TTL_SECONDS } from '#core/shared/limits.ts';
 import { FILE_DELETION_BATCH } from '#shared/limits.ts';
 
-// Taaknummer 100: het eerste nummer van de app (MIN_APP_JOB_KEY in src/core/api/jobs/lock.ts).
+// Job number 100: the first number of the app (MIN_APP_JOB_KEY in src/core/api/jobs/lock.ts).
 const JOB = { name: 'files.delete-blobs', key: 100 } as const;
 
-// De wachttijd van files.delete-blobs (spec bestandsopslag, deel C, files/AC-32): een sleutel wordt pas geclaimd als hij
-// minstens uploadUrlTtlSeconds + marge in de wachtrij staat. app.claim_file_deletions weigert alles boven
-// MAX_FILE_URL_TTL_SECONDS; deze functie gooit al eerder, zodat appJobs een te grote som bij opstart weigert.
+// The wait time of files.delete-blobs (spec bestandsopslag, part C, files/AC-32): a key is only claimed once it has
+// been in the queue for at least uploadUrlTtlSeconds + margin. app.claim_file_deletions refuses anything above
+// MAX_FILE_URL_TTL_SECONDS; this function throws earlier, so appJobs refuses a sum that is too large at startup.
 export function deletionMinAgeSeconds(uploadUrlTtlSeconds: number, marginSeconds: number): number {
   const sum = uploadUrlTtlSeconds + marginSeconds;
   if (sum > MAX_FILE_URL_TTL_SECONDS) {
@@ -28,10 +28,10 @@ interface Batch {
   readonly failures: readonly unknown[];
 }
 
-// Eén batch: claimen in een eigen withJob-transactie (try-lock; bezet bij een andere instantie: null), daarna per sleutel
-// delete buiten die transactie. Elke geslaagde delete rondt af met app.finish_file_deletion; die wacht op de lock in plaats van
-// over te slaan, zodat een gelijktijdige claim van een andere instantie de afronding niet laat vallen. Een falende delete laat
-// de rij staan: de claim verloopt na FILE_DELETION_CLAIM_SECONDS (files/AC-25), dus deze ronde probeert hem niet opnieuw.
+// One batch: claim in its own withJob transaction (try-lock; held by another instance: null), then per key a delete
+// outside that transaction. Each successful delete finishes with app.finish_file_deletion; that one waits for the lock
+// instead of skipping, so a concurrent claim by another instance does not drop the finishing. A failing delete leaves
+// the row in place: the claim expires after FILE_DELETION_CLAIM_SECONDS (files/AC-25), so this round does not retry it.
 async function deleteBatch(files: FileService, minAgeSeconds: number, { withJob }: JobDeps): Promise<Batch | null> {
   const claim = await withJob(JOB, async (tx) => {
     const result = await tx.execute<{ key: string }>(
@@ -53,10 +53,10 @@ async function deleteBatch(files: FileService, minAgeSeconds: number, { withJob 
   return { claimed: claim.value.length, failures };
 }
 
-// De taak files.delete-blobs (spec bestandsopslag, deel C: files/AC-24 t/m AC-28, AC-32): leegt app.file_deletions in
-// batches tot er niets meer klaarstaat of de grens van één ronde bereikt is. Een falende delete stopt de ronde niet; de eerste
-// fout komt na de ronde terug, zodat de runner zijn foutklasse logt (zoals core.purge). minAgeSeconds komt uit
-// deletionMinAgeSeconds (appJobs).
+// The job files.delete-blobs (spec bestandsopslag, part C: files/AC-24 to AC-28, AC-32): empties app.file_deletions in
+// batches until nothing is ready anymore or the limit of one round is reached. A failing delete does not stop the
+// round; the first error comes back after the round, so the runner logs its error class (like core.purge).
+// minAgeSeconds comes from deletionMinAgeSeconds (appJobs).
 export function filesDeleteBlobsJob(files: FileService, minAgeSeconds: number): JobDefinition {
   return {
     ...JOB,

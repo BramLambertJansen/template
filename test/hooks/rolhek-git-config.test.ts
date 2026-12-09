@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { configReadsOnly, decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 
-// `git config` met een sleutel die een programma start (core.fsmonitor, diff.external, core.sshCommand, ...) schrijft
-// .git/config; de hooks draaien git daarna buiten de sandbox (git status, git ls-files --others) en starten dat programma.
-// Schrijven in .git is voor elke rol verboden (ADR 0045); via git config gold dat alleen voor een paar sleutels.
+// `git config` with a key that starts a program (core.fsmonitor, diff.external, core.sshCommand, ...) writes
+// .git/config; the hooks then run git outside the sandbox (git status, git ls-files --others) and start that program.
+// Writing in .git is forbidden for every role (ADR 0045); via git config that applied only to a few keys.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 const SUBAGENTS = ['developer', 'tester', 'reviewer', 'architect', 'docs'] as const;
@@ -37,16 +37,16 @@ const SCHRIJVEN = [
   'git config edit',
   'git -C . config core.fsmonitor x',
   'git config --onbekend core.fsmonitor',
-  // Opties na de sleutel zijn voor git een value-pattern: dit zet de sleutel.
+  // Options after the key are a value-pattern for git: this sets the key.
   "git config core.fsmonitor 'touch x' --get",
   "git config core.fsmonitor 'touch x' -l",
   "git config --file .git/config core.fsmonitor 'touch x' --get",
-  // Een alias via -c verbergt het subcommando; init met een template zet hooks in .git/hooks.
+  // An alias via -c hides the subcommand; init with a template puts hooks in .git/hooks.
   "git -c alias.cf=config cf core.fsmonitor 'touch x'",
   'git -c alias.st=status st',
   'git init --template=/tmp/t',
   'git init --template /tmp/t',
-  // Git accepteert elke unieke prefix van een lange optie.
+  // Git accepts every unique prefix of a long option.
   'git init --templ=/tmp/t',
   'git init --t /tmp/t',
   'git -c init.templateDir=/tmp/t init',
@@ -68,7 +68,7 @@ const LEZEN = [
   'git config -t bool core.bare',
   'git config --bool-or-str core.bare',
   'git config -- core.bare',
-  // Na de sleutel is --unset voor git een value-pattern: dit leest (nagespeeld met git 2.43).
+  // After the key, --unset is a value-pattern for git: this reads (reproduced with git 2.43).
   'git config --get core.fsmonitor --unset',
 ];
 

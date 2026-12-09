@@ -5,8 +5,8 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { meldingen } from '../../scripts/kit/ratchet.mjs';
 
-// Leerpunt #966: ratchet en `feiten specs` lezen alleen getrackte bestanden. Ongetrackte spec, ADR of testbestand
-// worden gemeld (nooit rood, niet meegeteld); andere ongetrackte bestanden worden niet genoemd.
+// Lesson #966: ratchet and `feiten specs` read only tracked files. An untracked spec, ADR or test file is
+// reported (never red, not counted); other untracked files are not named.
 const FEITEN = path.join(import.meta.dirname, '../../scripts/kit/feiten.mjs');
 const TELT = ['docs/template/specs/x.md', 'docs/template/adr/9999-nieuw.md', 'test/scripts/nieuw.test.ts'];
 const TELT_NIET = ['notities.txt', 'src/hulp.ts'];
@@ -91,7 +91,7 @@ describe('ongetrackt-melding', () => {
     expect(regel).toContain('git add');
     for (const pad of TELT) expect(regel).toContain(pad);
     for (const pad of TELT_NIET) expect(r.stderr + r.stdout).not.toContain(pad);
-    // stdout blijft de feitenuitvoer zelf (meting-stuurt/AC-4 meet die als feitenBytes).
+    // stdout stays the facts output itself (meting-stuurt/AC-4 measures it as feitenBytes).
     expect(r.stdout).not.toContain('ongetrackt');
   });
 

@@ -1,9 +1,10 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 
-// De uitkomst van een core-mail (spec mail-outbox, deel B, OV-1 a en OV-13). Better Auth vangt elke fout uit sendResetPassword
-// en logt hem volledig (better-auth/dist/context/create-context.mjs:215); een SMTP-afwijzing draagt vaak het adres. Daarom vangt
-// captureMailError de fout zelf af: binnen runWithMailOutcome legt hij alleen vast dát er een fout was en lost op; daarbuiten
-// gooit hij een nieuwe MailSendError zonder cause en zonder tekst. De oorspronkelijke fout verlaat deze module nooit.
+// The outcome of a core mail (spec mail-outbox, part B, OV-1 a and OV-13). Better Auth catches every error from
+// sendResetPassword and logs it in full (better-auth/dist/context/create-context.mjs:215); an SMTP rejection often
+// carries the address. So captureMailError catches the error itself: inside runWithMailOutcome it only records that
+// there was an error and resolves; outside it throws a new MailSendError without cause and without text. The original
+// error never leaves this module.
 
 export class MailSendError extends Error {
   constructor() {
@@ -12,7 +13,7 @@ export class MailSendError extends Error {
   }
 }
 
-// De mail die de aanroeper verwacht: de uitnodiging (account zonder credential) of de resetmail (met credential).
+// The mail the caller expects: the invitation (account without a credential) or the reset mail (with a credential).
 export type ExpectedMail = 'invitation' | 'reset';
 
 interface MailOutcomeState {
@@ -26,11 +27,12 @@ const outcomes = new AsyncLocalStorage<MailOutcomeState>();
 export interface MailOutcome<T> {
   readonly value: T;
   readonly failed: boolean;
-  // De callback koos een andere mail dan verwacht (het account veranderde tussen controle en verzenden) en verstuurde niets.
+  // The callback chose a different mail than expected (the account changed between check and send) and sent nothing.
   readonly skipped: boolean;
 }
 
-// Draait work in een eigen context; failed is true als één verzending in work faalde. Een fout van work zelf gaat ongewijzigd door.
+// Runs work in its own context; failed is true when one send in work failed. An error of work itself passes on
+// unchanged.
 export async function runWithMailOutcome<T>(
   work: () => T | Promise<T>,
   expected: ExpectedMail,
@@ -40,7 +42,8 @@ export async function runWithMailOutcome<T>(
   return { value, failed: state.failed, skipped: state.skipped };
 }
 
-// Binnen een context: past de gekozen mail niet bij de verwachte, dan false en skipped. Buiten een context altijd true.
+// Inside a context: if the chosen mail does not match the expected one, false and skipped. Outside a context always
+// true.
 export function mailMatchesExpectation(chosen: ExpectedMail): boolean {
   const state = outcomes.getStore();
   if (state === undefined || state.expected === chosen) return true;

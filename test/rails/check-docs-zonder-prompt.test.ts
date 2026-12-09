@@ -5,7 +5,8 @@ import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 
-// Spec zonder-prompt (leerpunt #873): een claim "zonder prompt" op een commando buiten de sandbox klopt met allow, ask en deny.
+// Spec zonder-prompt (lesson #873): a claim "zonder prompt" on a command outside the sandbox matches allow, ask and
+// deny.
 const ROOTS: string[] = [];
 
 afterEach(() => {

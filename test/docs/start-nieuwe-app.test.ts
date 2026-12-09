@@ -8,7 +8,7 @@ import { vermogen } from '../setup/vermogen.ts';
 const document = readFileSync(new URL('../../START-NIEUWE-APP.md', import.meta.url), 'utf8');
 const firstDocument = 'START-NIEUWE-APP.md';
 const secondDocument = 'nieuwe-app.md';
-// Sinds spec nieuwe-app-script (OV-3) haalt stap 6 ook het setupscript op, na de twee instructies.
+// Since spec nieuwe-app-script (OV-3), step 6 also fetches the setup script, after the two instructions.
 const setupScript = 'nieuwe-app.mjs';
 
 function runBootstrap(failure = '') {
@@ -27,7 +27,7 @@ function runBootstrap(failure = '') {
   mkdirSync(bin);
   writeFileSync(trace, '');
 
-  // Een eerdere poging kan de map en beide bestanden hebben achtergelaten.
+  // An earlier attempt may have left the directory and both files behind.
   if (failure !== '') {
     mkdirSync(setup);
     for (const name of [firstDocument, secondDocument]) writeFileSync(join(setup, name), 'Oude versie\n');
@@ -81,7 +81,7 @@ test('stap 6 start Claude vanuit de setupmap nadat beide instructies zijn opgeha
   ]);
 });
 
-// test.each geeft geen testcontext mee: hier de vorm met skipIf (tests-naar-vermogen AC-3, terugval).
+// test.each passes no test context: here the form with skipIf (tests-naar-vermogen AC-3, fallback).
 test.skipIf(vermogen('kooi').ontbreekt).each([
   { failure: 'mkdir', expected: ['mkdir'] },
   { failure: firstDocument, expected: ['mkdir', `curl ${firstDocument}`] },

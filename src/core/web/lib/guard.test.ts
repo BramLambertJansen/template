@@ -5,7 +5,7 @@ import { baseRoles } from '../../shared/roles.ts';
 import { ApiError } from './api-client.ts';
 import { createGuard, ForbiddenError } from './guard.ts';
 
-// De can()-guard van een schermroute (framework §5): dezelfde beslissing als de API.
+// The can() guard of a screen route (framework §5): the same decision as the API.
 const permissions = definePermissions(baseRoles, {
   'notes:read': { roles: ['user', 'admin'] },
   'beheer:read': { roles: ['admin'] },

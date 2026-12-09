@@ -342,7 +342,7 @@
       }
     },
     "rows": [["alfa", "alpha"]],
-    "message": "bilingual table: cfg has form \"status\" but unknown document \"undefined\""
+    "message": "bilingual table: cfg has form \"status\" but has no document"
   },
   "statusUnknownDocument": {
     "words": {

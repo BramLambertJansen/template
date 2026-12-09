@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { sessionStart } from '../../rails/hooks/lib/werkstraat.mjs';
 
-// Spec cloud-netwerkvorm/AC-10: `sessionStart` toont één Cloud-regel als de omgeving van de hook `CLAUDE_CODE_REMOTE=true` heeft.
-// Gekozen veld in `deps`: `deps.env: Record<string, string | undefined>`, de omgeving van het hookproces (de aanroeper geeft
-// `process.env`); de functie leest `deps.env['CLAUDE_CODE_REMOTE']` en nooit `process.env` zelf. Zonder `deps.env` is er geen
-// Cloud-regel. De deps zijn nagebootst zoals in sessionstart-slank.test.ts.
+// Spec cloud-netwerkvorm/AC-10: `sessionStart` shows one Cloud line when the hook's environment has `CLAUDE_CODE_REMOTE=true`.
+// Chosen field in `deps`: `deps.env: Record<string, string | undefined>`, the environment of the hook process (the caller
+// passes `process.env`); the function reads `deps.env['CLAUDE_CODE_REMOTE']` and never `process.env` itself. Without
+// `deps.env` there is no Cloud line. The deps are simulated as in sessionstart-slank.test.ts.
 const CLOUD_REGEL =
   'Cloud: commit `git commit -F <bestand>`, push `git push origin HEAD`, PR via `mcp__github__create_pull_request`, elk als los commando.';
 

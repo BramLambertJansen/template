@@ -5,8 +5,8 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 
-// ADR 0046 punt 13: een mini-spec (`sjabloon: mini`) heeft vaste koppen en `check-docs` controleert het frontmatterveld.
-// Sleutel: `docs:<spec>:sjabloon`. Het volledige sjabloon (`_template.md`) heeft het veld niet en blijft ongewijzigd.
+// ADR 0046 point 13: a mini spec (`sjabloon: mini`) has fixed headings and `check-docs` checks the front-matter field.
+// Key: `docs:<spec>:sjabloon`. The full template (`_template.md`) does not have the field and stays unchanged.
 const KOPPEN = ['Doel', 'Rollen en wie wat ziet', 'Routes en foutcodes', 'Acceptatiecriteria', 'Hergebruik en UX'];
 
 function mini(opties: { sjabloon?: string; zonder?: string; status?: string } = {}): string {

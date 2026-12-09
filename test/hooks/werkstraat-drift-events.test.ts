@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { postEdit, sessionStart, stop, subagentStop } from '../../rails/hooks/lib/werkstraat.mjs';
 
-// PR 6a, AC-13: de docs-drift-herinnering komt alleen bij het Stop-event van de hoofdsessie. Bij elk ander event, ook als
-// de wijziging wel drift bevat, geeft werkstraat.mjs de herinnering niet.
+// PR 6a, AC-13: the docs drift reminder comes only on the Stop event of the main session. On every other event, even when
+// the change does contain drift, werkstraat.mjs does not give the reminder.
 const DRIFT = ['src/a.ts'];
 
 function deps(changed: readonly string[] = DRIFT) {

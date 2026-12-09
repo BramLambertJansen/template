@@ -2,10 +2,11 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 
-// check:roadmap, structuurregels (opdracht stap 4, ADR 0046 P1 en P7): hooguit 3 open items onder `## Nu`, `terug als:` bij elk
-// geparkeerd item, geen gedateerd statusproza, `aanleiding:` met verwijzing bij een nieuw open item onder Nu/Volgende, en de
-// vereiste koppen. De regels gelden alleen als de head-roadmap `## Nu` heeft; verdwijnt die kop, dan is dat een fout.
-// Zelfde opzet als check-roadmap.test.ts: fixtures als data in fixtures/roadmap/<geval>/{basis,head}/, module pas in de test geladen.
+// check:roadmap, structure rules (task step 4, ADR 0046 P1 and P7): at most 3 open items under `## Nu`, `terug als:`
+// on every parked item, no dated status prose, `aanleiding:` with a reference on a new open item under Nu/Volgende, and
+// the required headings. The rules apply only when the head roadmap has `## Nu`; if that heading disappears, that is an
+// error. Same set-up as check-roadmap.test.ts: fixtures as data in fixtures/roadmap/<geval>/{basis,head}/, module only
+// loaded in the test.
 const REPO = path.resolve(import.meta.dirname, '../..');
 const FIXTURES = path.join(import.meta.dirname, 'fixtures/roadmap');
 const ROADMAP_MODULE = ['../../scripts/kit', 'check-roadmap.mjs'].join('/');
@@ -73,14 +74,14 @@ async function meldingenVoor(geval: string): Promise<Melding[]> {
 }
 
 const GEEN: string[] = [];
-// [fixture, regel van de spec, verwachte foutsleutels]. De sleutels zijn het voorstel voor de developer:
-//   roadmap:nu-open                 R1 (meer dan 3 open items onder ## Nu)
-//   roadmap:geparkeerd:<regel>      R2 (item onder ## Geparkeerd zonder `terug als:` met tekst)
-//   roadmap:stand:<regel>           R3 (gedateerd statusproza)
-//   roadmap:aanleiding:<regel>      R4 (nieuw open item onder Nu/Volgende zonder aanleiding met verwijzing)
-//   roadmap:kop:<naam>              ontbrekende vereiste kop (Nu, Volgende, Geparkeerd, Besluiten)
-//   roadmap:structuur               basis had ## Nu, head niet ("structuur verwijderd")
-// <regel> is het regelnummer (1-gebaseerd) van het item of de proza-regel in de head-roadmap.
+// [fixture, rule of the spec, expected error keys]. The keys are the proposal for the developer:
+//   roadmap:nu-open                 R1 (more than 3 open items under ## Nu)
+//   roadmap:geparkeerd:<regel>      R2 (item under ## Geparkeerd without `terug als:` with text)
+//   roadmap:stand:<regel>           R3 (dated status prose)
+//   roadmap:aanleiding:<regel>      R4 (new open item under Nu/Volgende without a trigger with a reference)
+//   roadmap:kop:<naam>              missing required heading (Nu, Volgende, Geparkeerd, Besluiten)
+//   roadmap:structuur               base had ## Nu, head did not ("structuur verwijderd")
+// <regel> is the line number (1-based) of the item or the prose line in the head roadmap.
 const matrix: [geval: string, regel: string, verwacht: string[]][] = [
   ['structuur-schoon', 'R1 (afgevinkte items tellen niet) + R2 vervolgregel + R3 geen datum', GEEN],
   ['structuur-nieuw-ingevoerd', 'activering: basis zonder structuur, bestaande items', GEEN],

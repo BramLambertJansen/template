@@ -4,9 +4,9 @@ import { AppError } from '../errors.ts';
 import { defineFileStorage, type FileStorage } from './port.ts';
 import { createFileService } from './service.ts';
 
-// Spec files, AC-31 (sleutelcontrole): createFileService roept de adapter nooit aan met een sleutel die niet op
-// ^files/<uuid>$ past; dat is een fout in de code (een gewone Error), geen gebruikersfout (geen STORAGE_UNAVAILABLE).
-// Het routedeel van AC-31 (een :id dat geen uuid is) is deel B.
+// Spec files, AC-31 (key check): createFileService never calls the adapter with a key that does not match
+// ^files/<uuid>$; that is a bug in the code (a plain Error), not a user error (no STORAGE_UNAVAILABLE).
+// The route part of AC-31 (an :id that is not a uuid) is part B.
 
 const UUID = '3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b';
 const GOED = `files/${UUID}`;
@@ -42,7 +42,7 @@ function adapter() {
   return { spies, service: createFileService(storage) };
 }
 
-// Elke bewerking, aangeroepen met een sleutel; ook een synchrone throw telt als afwijzing (zie `afgewezen`).
+// Every operation, called with a key; a synchronous throw also counts as a rejection (see `afgewezen`).
 type Service = ReturnType<typeof adapter>['service'];
 const BEWERKINGEN = [
   [
@@ -101,7 +101,7 @@ describe('files/AC-31: createFileService en een sleutel buiten ^files/<uuid>$', 
   });
 });
 
-// Elke fout van de adapter, een time-out en een ontbrekende adapter worden hier STORAGE_UNAVAILABLE, nergens anders.
+// Every adapter error, a timeout and a missing adapter become STORAGE_UNAVAILABLE here, nowhere else.
 function codeOf(error: unknown): string | undefined {
   return error instanceof AppError ? error.code : undefined;
 }

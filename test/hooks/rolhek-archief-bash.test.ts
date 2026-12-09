@@ -2,8 +2,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 
-// PR 6a: het rolhek weigert elke Bash-schrijf- of verwijderactie op een archiefpad (docs/adr/archief/), voor elke rol, ook de
-// hoofdsessie (framework §10, R-CI-06, AC-2). Enige uitzondering: `git mv` van een ADR naar archief/ met dezelfde bestandsnaam.
+// PR 6a: the role gate refuses every Bash write or delete action on an archive path (docs/adr/archief/), for every
+// role, also the main session (framework §10, R-CI-06, AC-2). Only exception: `git mv` of an ADR to archief/ with the
+// same file name.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 const adr = (nr: string, status: string): string => `# ${nr} — Titel\n\nStatus: ${status}\n\n## Besluit\n\nIets.\n`;
@@ -23,7 +24,7 @@ const ctx = {
   read: (rel: string) => FILES[rel] ?? null,
   committed: (rel: string) => rel in FILES,
   isDir: (rel: string) => DIRS.has(rel),
-  // De bestanden onder een map (repo-relatief; '' is de hele repo).
+  // The files under a directory (repo-relative; '' is the whole repo).
   files: (rel: string) => Object.keys(FILES).filter((file) => rel === '' || file === rel || file.startsWith(`${rel}/`)),
   branch: 'feat/x',
 };

@@ -4,8 +4,8 @@ import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { ROLLEN, type Rol } from './rolhek-aanvalscorpus.ts';
 
-// Bewijstest van leerpunt #880: de job leerpunt-bewijs kopieert alleen dit bestand naar de basis, dus een import van een nieuw
-// hulpbestand (netwerkvormen-kit.ts) zou daar op laden falen in plaats van op een assertie. Daarom staat de lezer hier zelf.
+// Evidence test of lesson #880: the job leerpunt-bewijs copies only this file to the base, so an import of a new
+// helper file (netwerkvormen-kit.ts) would fail there on loading instead of on an assertion. Hence the reader is here.
 function kind(waarde: unknown, sleutel: string): unknown {
   if (typeof waarde !== 'object' || waarde === null) return undefined;
   return Object.entries(waarde).find(([naam]) => naam === sleutel)?.[1];
@@ -17,14 +17,16 @@ function echteNetwerkvormen(): string[] {
   return Array.isArray(lijst) ? lijst.filter((regel): regel is string => typeof regel === 'string') : [];
 }
 
-// Spec cloud-netwerkvorm (AC-1 t/m AC-6, AC-8, AC-9, AC-12, AC-13): het rolhek weigert een netwerk- of signeergevoelig commando
-// dat niet in de vorm van `sandbox.excludedCommands` staat, voor elke rol, en weigert de MCP-bestandsschrijftools.
+// Spec cloud-netwerkvorm (AC-1 to AC-6, AC-8, AC-9, AC-12, AC-13): the role gate refuses a network- or
+// signing-sensitive command that is not in the form of `sandbox.excludedCommands`, for every role, and refuses the MCP
+// file-write tools.
 //
-// Gekozen veldnaam in de ctx van `decide` (de spec stelt een lijst patronen voor): `ctx.netwerkvormen: readonly string[]`, de
-// patronen zoals ze in `excludedCommands` staan (`git push origin HEAD`, `git commit *`). `rolhekContext` vult hem uit de
-// vertrouwde basis (zie rolhek-netwerkvorm-context.test.ts); deze tests geven hem rechtstreeks mee, zoals rolhek-pr-merge.test.ts
-// zijn ctx opbouwt. AC-1 t/m AC-5, AC-8, AC-9, AC-12 en AC-13 gebruiken de echte lijst uit `.claude/settings.json`, AC-6 een
-// lijst met een extra patroon. Zonder het veld (een ctx van een andere test) raakt de regel niets.
+// Chosen field name in the ctx of `decide` (the spec proposes a list of patterns):
+// `ctx.netwerkvormen: readonly string[]`, the patterns as they are in `excludedCommands` (`git push origin HEAD`,
+// `git commit *`). `rolhekContext` fills it from the trusted base (see rolhek-netwerkvorm-context.test.ts); these
+// tests pass it directly, the way rolhek-pr-merge.test.ts builds its ctx. AC-1 to AC-5, AC-8, AC-9, AC-12 and AC-13
+// use the real list from `.claude/settings.json`, AC-6 a list with an extra pattern. Without the field (a ctx of
+// another test) the rule hits nothing.
 const config = loadConfig(readFileSync(path.resolve(import.meta.dirname, '../../.claude/gates.json'), 'utf8'));
 const NETWERKVORMEN = echteNetwerkvormen();
 const HOOFDSESSIE_EN_DEVELOPER: readonly Rol[] = ['', 'developer'];
@@ -63,7 +65,7 @@ function beslisPayload(payload: unknown, opties: Opties = {}): Uitslag {
 const beslis = (command: string, rol: Rol, opties?: Opties): Uitslag =>
   beslisPayload({ tool_name: 'Bash', tool_input: { command }, ...metRol(rol) }, opties);
 
-/** De afwijkingen per rol, elk `<rol>: <probleem>`; leeg als alles klopt. */
+/** The deviations per role, each `<rol>: <probleem>`; empty when everything is right. */
 function rolFouten(rollen: readonly Rol[], toets: (rol: Rol) => string | null): string[] {
   return rollen.flatMap((rol) => {
     const fout = toets(rol);
@@ -71,19 +73,20 @@ function rolFouten(rollen: readonly Rol[], toets: (rol: Rol) => string | null): 
   });
 }
 
-// De weigertekst uit Ontwerp punt 2, letterlijk; `<vorm>` is het patroon of de patronen met dit voorvoegsel.
+// The refusal text from Design point 2, verbatim; `<vorm>` is the pattern or the patterns with this prefix.
 const SANDBOX_TEKST =
   'buiten deze vorm draait het in de sandbox, zonder token-proxy en signeerdienst (docs/ENVIRONMENT.md, "Cloud: commit, push, PR en bewijs")';
 const reden = (vorm: string): string => `Netwerkvorm: draai dit als los commando in de vorm ${vorm}; ${SANDBOX_TEKST}`;
-// Gewijzigde verwachting (R-TEST-02): cloud-netwerkvorm/AC-3 zet het endpoint tussen aanhalingstekens, anders geeft gh api in de cloud HTTP 401.
+// Changed expectation (R-TEST-02): cloud-netwerkvorm/AC-3 puts the endpoint in quotes, otherwise gh api gives
+// HTTP 401 in the cloud.
 const GH_DELETE = 'gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<branch>"';
 const MAIN_REDEN = 'gh api: main verwijderen of verzetten is verboden, voor elke rol';
 
-/** Geen weigering of vraag van de regel netwerkvorm. */
+/** No refusal or question from the rule netwerkvorm. */
 const zonderNetwerkvorm = (uitslag: Uitslag): string | null =>
   `${uitslag.deny}\n${uitslag.ask}`.includes('Netwerkvorm:') ? `onterecht geweigerd: ${uitslag.deny}` : null;
 
-/** Een deny met precies de weigertekst voor `vorm`. */
+/** A deny with exactly the refusal text for `vorm`. */
 const metReden =
   (command: string, vorm: string, opties?: Opties) =>
   (rol: Rol): string | null => {
@@ -201,12 +204,12 @@ describe('cloud-netwerkvorm/AC-6 de regel haalt zijn patronen uit de ctx', () =>
 
   test('cloud-netwerkvorm/AC-6 zonder dat patroon komt er geen melding', () => {
     expect(rolFouten(ROLLEN, (rol) => zonderNetwerkvorm(beslis('foo bar x | cat', rol)))).toStrictEqual([]);
-    // Het eigen patroon in de ctx wint niet van de echte lijst en andersom: een lege lijst raakt ook git push niet.
+    // The ctx pattern does not win over the real list and vice versa: an empty list does not hit git push either.
     expect(beslis('git push -u origin claude/foo', '', { vormen: [] }).deny).not.toContain('Netwerkvorm:');
   });
 });
 
-// ---------- AC-8 en AC-9 ----------
+// ---------- AC-8 and AC-9 ----------
 
 const MCP_SCHRIJVEN = [
   'mcp__github__push_files',
@@ -371,7 +374,8 @@ describe('rolhek-leerpunten/AC-8 een geweigerde netwerkvorm in een commando met 
   });
 });
 
-// Leerpunt #880: `pnpm -s pr:verify …` viel buiten de sandboxuitzondering `pnpm pr:verify *` en gaf alleen "bewijs niet leesbaar".
+// Lesson #880: `pnpm -s pr:verify …` fell outside the sandbox exception `pnpm pr:verify *`
+// and gave only the message "bewijs niet leesbaar".
 describe('cloud-netwerkvorm leerpunt #880 pnpm -s pr:verify', () => {
   test('cloud-netwerkvorm leerpunt #880 pnpm -s pr:verify 878 --watch: deny met pnpm pr:verify … voor de hoofdsessie', () => {
     const uitslag = beslis('pnpm -s pr:verify 878 --watch', '');
@@ -383,7 +387,7 @@ describe('cloud-netwerkvorm leerpunt #880 pnpm -s pr:verify', () => {
   });
 });
 
-// ---------- AC-14 t/m AC-16 (vervolg op de review van #890: N-1, N-3, N-5) ----------
+// ---------- AC-14 to AC-16 (follow-up to the review of #890: N-1, N-3, N-5) ----------
 
 describe('cloud-netwerkvorm/AC-14 de main-regel decodeert elke procent-escape en kent branches/main/rename', () => {
   test.each([

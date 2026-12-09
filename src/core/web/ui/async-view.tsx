@@ -8,7 +8,7 @@ import { useErrorText } from './error-texts.tsx';
 
 interface AsyncViewProps<Data> {
   readonly query: UseQueryResult<Data> | UseInfiniteQueryResult<Data>;
-  // Wanneer de data als leeg telt (bijv. een lege lijst); dan staat emptyText er in plaats van children.
+  // When the data counts as empty (e.g. an empty list); emptyText then shows instead of children.
   readonly isEmpty?: (data: Data) => boolean;
   readonly emptyText?: string;
   readonly emptyContent?: ReactNode;
@@ -16,10 +16,9 @@ interface AsyncViewProps<Data> {
   readonly children: (data: Data) => ReactNode;
 }
 
-// Een oneindige lijst waarvan alleen de volgende pagina faalde: de geladen pagina's staan nog in data (TanStack v5), dus
-// blijft de lijst staan met eronder een melding die alleen die pagina opnieuw ophaalt (fetchNextPage, niet refetch). Met
-// refresh toont de verouderd-melding de fout (resource-generator/AC-6); haar "Opnieuw proberen" haalt dan ook alleen die
-// pagina op.
+// An infinite list where only the next page failed: the loaded pages are still in data (TanStack v5), so the list
+// stays, with a notice below it that refetches only that page (fetchNextPage, not refetch). With refresh the stale
+// notice shows the error (resource-generator/AC-6); its "Opnieuw proberen" then also fetches only that page.
 function nextPageFailed<Data>(query: AsyncViewProps<Data>['query']): query is UseInfiniteQueryResult<Data> {
   return 'isFetchNextPageError' in query && query.isFetchNextPageError && query.data !== undefined;
 }
@@ -39,7 +38,7 @@ function NextPageError<Data>({ query }: { readonly query: UseInfiniteQueryResult
   );
 }
 
-// Verversen met opt-in (prop refresh): status tijdens het ophalen en een verouderd-melding bij een fout, boven de data.
+// Opt-in refreshing (prop refresh): a status while fetching and a stale notice on an error, above the data.
 function RefreshStatus<Data>({
   query,
   refresh,
@@ -76,14 +75,14 @@ function RefreshStatus<Data>({
   );
 }
 
-// Met refresh blijft de data bij een serverfout staan; een 4xx vervangt hem altijd door de foutweergave.
+// With refresh the data stays on a server error; a 4xx always replaces it with the error view.
 function retainsData<Data>(query: AsyncViewProps<Data>['query'], refresh: AsyncViewProps<Data>['refresh']): boolean {
   return (
     refresh !== undefined && query.data !== undefined && !(query.error instanceof ApiError && query.error.status < 500)
   );
 }
 
-// Laden, fout, leeg en data op één plek (framework §5): features lezen nooit zelf isLoading of isError.
+// Loading, error, empty and data in one place (framework §5): features never read isLoading or isError themselves.
 export function AsyncView<Data>({
   query,
   isEmpty,

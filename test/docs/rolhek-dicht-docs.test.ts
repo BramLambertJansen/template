@@ -3,9 +3,9 @@ import { describe, expect, test } from 'vitest';
 import { MIN_CLAUDE_VERSIE } from '../../rails/hooks/lib/claude-versie.mjs';
 import { expectAbsent } from '../support/absence';
 
-// Spec rolhek-dicht AC-2 en AC-5: de timeout van het rolhek blijft 10 s, het commentaar van de lader noemt dicht bij storing
-// en ENVIRONMENT spiegelt de minimale versie. De tests die alleen een formulering in het regelboek of de agent-doorloop
-// pinden zijn weg (refactorplan stap 3b, R-TEST-02).
+// Spec rolhek-dicht AC-2 and AC-5: the timeout of the role gate stays 10 s, the loader's comment names closed on failure
+// and ENVIRONMENT mirrors the minimum version. The tests that only pinned a wording in the rulebook or the agent-doorloop
+// are gone (refactor plan step 3b, R-TEST-02).
 const ROLHEK = '.claude/hooks/rolhek.mjs';
 
 function child(value: unknown, key: string): unknown {
@@ -17,7 +17,7 @@ function lijst(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];
 }
 
-/** De sectie onder `## <kop>` tot de volgende kop van niveau 2. */
+/** The section under `## <kop>` up to the next level-2 heading. */
 function sectie(tekst: string, kop: string): string {
   const start = tekst.indexOf(`\n## ${kop}\n`);
   if (start === -1) throw new Error(`kop "## ${kop}" ontbreekt`);
@@ -42,7 +42,8 @@ describe('rolhek-dicht/AC-2: timeout', () => {
 describe('rolhek-dicht/AC-5: docs', () => {
   test('rolhek-dicht/AC-5: laden.mjs noemt onFailure "block" bij de timeout en niet meer fail-open', () => {
     const laden = readFileSync('.claude/hooks/laden.mjs', 'utf8');
-    const blok = laden.split('/**').find((stuk) => stuk.includes('timeout van 10 s'));
+    // CHANGED (english-conversion-comments/AC-17): the JSDoc of laden.mjs is English, "timeout van 10 s" became "timeout of 10 s"
+    const blok = laden.split('/**').find((stuk) => stuk.includes('timeout of 10 s'));
 
     expect(blok).toBeDefined();
     expect(blok).toContain('`onFailure: "block"`');

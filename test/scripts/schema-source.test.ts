@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { renderSchema } from '../../scripts/db/schema-source.mjs';
 
-// De generator van src/api/db/schema.ts (pnpm db:generate): catalogus → Drizzle-schema met branded IDs.
+// The generator of src/api/db/schema.ts (pnpm db:generate): catalogue → Drizzle schema with branded IDs.
 type Column = Parameters<typeof renderSchema>[0]['columns'][number];
 
 function column(table: string, name: string, udt: string, extra: Partial<Column> = {}): Column {

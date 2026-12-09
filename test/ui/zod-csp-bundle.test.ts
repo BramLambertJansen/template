@@ -15,8 +15,8 @@ function cspSandbox() {
     },
     { codeGeneration: { strings: false, wasm: false } },
   );
-  // Het VM-verbod blijft actief. Tel ook de probes waarvan Zod de EvalError zelf opvangt;
-  // een browser meldt juist die gevangen probes nog steeds als CSP-schending.
+  // The VM ban stays active. Also count the probes whose EvalError Zod catches itself;
+  // a browser still reports exactly those caught probes as a CSP violation.
   runInContext(
     `globalThis.Function = new Proxy(Function, {
       construct(target, args, receiver) {
@@ -43,8 +43,8 @@ async function productionBundle(): Promise<string> {
   const entry = path.join(root, 'test/ui/zod-csp-fixture-entry.ts');
   const schemas = path.join(root, 'test/ui/zod-csp-fixture-schemas.ts');
   const config = path.join(root, 'src/core/web/lib/zod-config.ts');
-  // Virtuele bestanden onder de echte package-grens: dezelfde sideEffects-regels als de SPA.
-  // De schema-module initialiseert bij import, zoals de gedeelde contracten van de routes.
+  // Virtual files under the real package boundary: the same sideEffects rules as the SPA.
+  // The schema module initializes on import, like the shared contracts of the routes.
   const modules = new Map([
     [
       entry,

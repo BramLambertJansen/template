@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { authErrorCode } from './auth.ts';
 
-// Fouten van Better Auth → foutcodes uit het register (spec accountbeheer, randgevallen).
+// Errors from Better Auth → error codes from the registry (spec accountbeheer, edge cases).
 describe('authErrorCode', () => {
   test('inloggen: onbekend adres en fout wachtwoord geven dezelfde code', () => {
     expect(authErrorCode('signIn', { status: 401, code: 'INVALID_EMAIL_OR_PASSWORD' })).toBe('INVALID_CREDENTIALS');

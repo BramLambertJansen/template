@@ -1,14 +1,14 @@
-// Gedeelde hulpmiddelen voor de tests van spec schaduwmodus (docs/template/specs/schaduwmodus.md, ADR 0106); geen test zelf.
-// De module die de developer bouwt (`scripts/kit/schaduw.mjs`) wordt dynamisch geladen: ontbreekt hij, dan faalt de test op
-// een assertie met een duidelijke melding, niet op een importfout.
+// Shared helpers for the tests of spec schaduwmodus (docs/template/specs/schaduwmodus.md, ADR 0106); not a test itself.
+// The module the developer builds (`scripts/kit/schaduw.mjs`) is loaded dynamically: if it is missing, the test fails
+// on an assertion with a clear message, not on an import error.
 //
-// De API die de tests vastleggen (scripts/kit/schaduw.mjs):
-//   ALTIJD_HARD                                   geëxporteerde constante
-//   registerViolations(cwd)                       Violation[] (of Promise): strikt kanaal `schaduw-register`
-//   termijnViolations(cwd, uitvoerders)           Promise<Violation[]>: strikt kanaal `schaduw-termijn`
-//   termijnMeldingen(cwd, uitvoerders)            Promise<string[]>: regels `<naam> loopt af op …`
-//   trefferMeldingen(cwd, uitvoerders)            Promise<string[]>: regels `<naam>: <treffer>`
-// Uitvoerders draaien één keer per uitvoerdersmap (geheugen per proces, sleutel = het mapobject).
+// The API the tests pin (scripts/kit/schaduw.mjs):
+//   ALTIJD_HARD                                   exported constant
+//   registerViolations(cwd)                       Violation[] (or Promise): strict channel `schaduw-register`
+//   termijnViolations(cwd, uitvoerders)           Promise<Violation[]>: strict channel `schaduw-termijn`
+//   termijnMeldingen(cwd, uitvoerders)            Promise<string[]>: lines `<naam> loopt af op …`
+//   trefferMeldingen(cwd, uitvoerders)            Promise<string[]>: lines `<naam>: <treffer>`
+// Executors run once per executors map (memory per process, key = the map object).
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -29,14 +29,14 @@ export interface Violation {
 export type Uitvoerders = Record<string, () => Promise<unknown>>;
 export interface SchaduwModule {
   ALTIJD_HARD: unknown;
-  // GEWIJZIGD (gate-basis/AC-5): registerViolations krijgt geen { ci } meer; zonder basis is de sleutel geen-basis.
+  // CHANGED (gate-basis/AC-5): registerViolations no longer gets { ci }; without a base the key is geen-basis.
   registerViolations: (cwd: string) => Violation[] | Promise<Violation[]>;
   termijnViolations: (cwd: string, uitvoerders: Uitvoerders) => Promise<Violation[]>;
   termijnMeldingen: (cwd: string, uitvoerders: Uitvoerders) => Promise<string[]>;
   trefferMeldingen: (cwd: string, uitvoerders: Uitvoerders) => Promise<string[]>;
 }
 
-/** Laadt scripts/kit/schaduw.mjs; een ontbrekende module of functie is een mislukte assertie. */
+/** Loads scripts/kit/schaduw.mjs; a missing module or function is a failed assertion. */
 export async function laad(): Promise<SchaduwModule> {
   expect(
     existsSync(SCHADUW_MODULE),
@@ -52,12 +52,12 @@ export async function laad(): Promise<SchaduwModule> {
   return unsafeCast<SchaduwModule>(mod, 'vorm gecontroleerd hierboven');
 }
 
-/** Sleutel en melding samen, voor toContain-asserties die niet vastleggen wat sleutel en wat melding is. */
+/** Key and message together, for toContain assertions that do not pin what is key and what is message. */
 export function tekst(violations: readonly Violation[]): string {
   return violations.map((violation) => `${violation.key}\n${violation.message}`).join('\n');
 }
 
-// --- registerregels ----------------------------------------------------------------------------------------------------
+// --- register rows -----------------------------------------------------------------------------------------------------
 
 export type Regel = Record<string, unknown>;
 
@@ -67,7 +67,7 @@ export const DREMPEL = {
   verwijderen: 'meer dan 20 treffers',
 };
 
-/** Een geldige registerregel; `extra` overschrijft velden. */
+/** A valid register row; `extra` overrides fields. */
 export function controle(extra: Regel = {}): Regel {
   return {
     naam: 'proef',
@@ -99,21 +99,21 @@ export function echteRegisterSpecs(): Record<string, string> {
   );
 }
 
-/** De regel zonder één veld. */
+/** The row without one field. */
 export function zonder(regel: Regel, veld: string): Regel {
   return Object.fromEntries(Object.entries(regel).filter(([naam]) => naam !== veld));
 }
 
-// --- tijdelijke git-repo's -----------------------------------------------------------------------------------------------
+// --- temporary git repos -------------------------------------------------------------------------------------------------
 
 const dirs: string[] = [];
-/** Voor `afterEach`. */
+/** For `afterEach`. */
 export function ruimOp(): void {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 }
 
-// De echte padtabel van de template: check-docs in de tijdelijke repo eist de vloer, goedkeurders en CODEOWNERS.
-// `onderhoud` altijd erbij: na `app:init` (check:new-resource) ontbreekt het in de echte padtabel.
+// The real path table of the template: check-docs in the temporary repo demands the floor, approvers and CODEOWNERS.
+// `onderhoud` always added: after `app:init` (check:new-resource) it is missing from the real path table.
 const GATES_ECHT: unknown = JSON.parse(readFileSync(path.join(ROOT, '.claude/gates.json'), 'utf8'));
 export const GATES_TEMPLATE = JSON.stringify({
   onderhoud: { repository: 'BramLambertJansen/template' },
@@ -128,17 +128,17 @@ export function git(cwd: string, datum: string | undefined, ...args: string[]): 
 }
 
 export interface Opzet {
-  /** De inhoud van .claude/gates.json; standaard een template (met `onderhoud`). */
+  /** The content of .claude/gates.json; by default a template (with `onderhoud`). */
   gates?: string;
-  /** Het register op HEAD: een lijst (wordt JSON), een tekst (ongeparsed) of null voor een ontbrekend bestand. */
+  /** The register at HEAD: a list (becomes JSON), a text (unparsed) or null for a missing file. */
   register?: Regel[] | string | null;
-  /** Het register op de merge-base; standaard gelijk aan `register`. */
+  /** The register at the merge base; by default equal to `register`. */
   basis?: Regel[] | string | null;
-  /** De committerdatum van HEAD (ISO met tijdzone). */
+  /** The committer date of HEAD (ISO with time zone). */
   datum?: string;
-  /** Geen origin/main-ref: dan is er geen merge-base. */
+  /** No origin/main ref: then there is no merge base. */
   zonderOrigin?: boolean;
-  /** Extra bestanden (pad naar inhoud) en lege mappen in de tijdelijke repo. */
+  /** Extra files (path to content) and empty directories in the temporary repo. */
   extraBestanden?: Record<string, string>;
   extraMappen?: string[];
 }
@@ -154,8 +154,8 @@ function schrijfRegister(dir: string, register: Regel[] | string | null): void {
 }
 
 /**
- * Een git-repo met een basiscommit (origin/main) en daarna een commit met het register van HEAD en de gegeven committerdatum.
- * Het register staat dus zowel in de werkmap als in HEAD.
+ * A git repo with a base commit (origin/main) and then a commit with the register of HEAD and the given committer date.
+ * So the register is both in the worktree and in HEAD.
  */
 export function maakRepo(opzet: Opzet = {}): string {
   const { gates = GATES_TEMPLATE, register = [], datum = '2026-11-05T12:00:00Z', zonderOrigin = false } = opzet;
@@ -198,7 +198,7 @@ export function maakRepo(opzet: Opzet = {}): string {
   return dir;
 }
 
-/** De ratchet als proces met `dir` als werkmap. */
+/** The ratchet as a process with `dir` as working directory. */
 export function ratchet(dir: string, ...args: string[]) {
   return spawnSync(process.execPath, [RATCHET, ...args], {
     cwd: dir,

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
-// compacte-kennisbasis-rails/AC-14 (labeldeel) en AC-16: het gate-label en zijn helper bestaan niet meer.
+// compacte-kennisbasis-rails/AC-14 (label part) and AC-16: the gate label and its helper no longer exist.
 describe('compacte-kennisbasis-rails/AC-14: het gate-label is weg', () => {
   test('compacte-kennisbasis-rails/AC-14 package.json heeft geen script pr:label-gate', () => {
     const tekst = readFileSync('package.json', 'utf8');

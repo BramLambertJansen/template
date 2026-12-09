@@ -3,9 +3,9 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { currentTokens, declaredTokens, resolveTokens, type Mode } from './token-resolve.ts';
 
-// Spec app-thema, deel A. De nulmeting (test/ui/fixtures/tokens-voor-app-thema.json) is op main opgenomen vóór de bouw:
-// elk token van de drie lagen met zijn opgeloste waarde, licht en donker. Nieuwe tokens mogen erbij; een bestaand token
-// houdt naam en opgeloste waarde, ook als de tekst van de declaratie verandert.
+// Spec app-thema, part A. The baseline (test/ui/fixtures/tokens-voor-app-thema.json) was recorded on main before the build:
+// every token of the three layers with its resolved value, light and dark. New tokens may be added; an existing token
+// keeps its name and resolved value, also when the text of the declaration changes.
 const fixture: unknown = JSON.parse(
   readFileSync(path.join(import.meta.dirname, 'fixtures/tokens-voor-app-thema.json'), 'utf8'),
 );
@@ -54,7 +54,7 @@ describe('de oplosser zelf', () => {
     expect(resolveTokens(css, 'donker')['--a']).toBe('blue');
   });
 
-  // Een :root-override van de app (na semantic.css) wint ook in donker, zoals in de browser.
+  // A :root override of the app (after semantic.css) also wins in dark, as in the browser.
   test('een latere :root-regel wint van een eerdere donkere regel (bronvolgorde, gelijke specificiteit)', () => {
     const css = ":root { --bg: black; } [data-theme='dark'] { --bg: navy; } :root { --bg: white; }";
     expect(resolveTokens(css, 'licht')['--bg']).toBe('white');
@@ -67,7 +67,7 @@ describe('de oplosser zelf', () => {
   });
 });
 
-// --- app-thema/AC-3: vaste lijst componentnamen, hooguit zes tokens per component ---------------------------------
+// --- app-thema/AC-3: fixed list of component names, at most six tokens per component ---------------------------------
 const root = path.join(import.meta.dirname, '../..');
 const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
 
@@ -86,7 +86,7 @@ const COMPONENTS = [
 const BASE_GROUPS = ['focus-ring', 'layer', 'qr'] as const;
 const MAX_TOKENS = 6;
 
-// De langste naam wint (`--focus-ring-width` hoort bij focus-ring); `--control-h` telt bij control.
+// The longest name wins (`--focus-ring-width` belongs to focus-ring); `--control-h` counts for control.
 function componentOf(token: string): string | undefined {
   return [...COMPONENTS, ...BASE_GROUPS]
     .filter((name) => token.startsWith(`--${name}-`))
@@ -129,8 +129,8 @@ describe('app-thema/AC-3: componenttokens in components.css', () => {
   });
 });
 
-// --- app-thema/AC-4: de recepten gebruiken voor hun tokeneigenschappen alleen de componenttoken-klasse --------------
-// Brontest op de recepttekst: de klassen staan als losse woorden; een variant (`aria-…:`, `[&_tr]:`) telt niet mee.
+// --- app-thema/AC-4: the recipes use only the component token class for their token properties --------------
+// Source test on the recipe text: the classes appear as separate words; a variant (`aria-…:`, `[&_tr]:`) does not count.
 const RADIUS = /^rounded(-(none|xs|sm|md|lg|xl|2xl|3xl|full))?$/;
 const SHADOW = /^shadow(-(2xs|xs|sm|md|lg|xl|2xl|none))?$/;
 const WEIGHT = /^font-(thin|light|normal|medium|semibold|bold)$/;
@@ -160,7 +160,7 @@ const RECIPES: readonly Recipe[] = [
   },
   { file: 'select.tsx', required: ['inputBase'], forbidden: CONTROL_FORBIDDEN },
   { file: 'textarea.tsx', required: ['inputBase'], forbidden: CONTROL_FORBIDDEN },
-  // Deze velden renderen <Input> (en daarmee inputBase); hun overige klassen horen bij de optielijst of de knop ernaast.
+  // These fields render <Input> (and with it inputBase); their other classes belong to the option list or the button beside it.
   { file: 'combobox.tsx', required: ['<Input'], forbidden: [] },
   { file: 'date-input.tsx', required: ['<Input'], forbidden: [] },
   { file: 'password-input.tsx', required: ['<Input'], forbidden: [] },
@@ -219,7 +219,7 @@ describe('app-thema/AC-4: recepten van de eerste set', () => {
   });
 });
 
-// --- app-thema/AC-6: een primitief token is nooit het doel van een toewijzing in theme.css ----------------------------
+// --- app-thema/AC-6: a primitive token is never the target of an assignment in theme.css ----------------------------
 function primitiveTargets(css: string): string[] {
   const code = css.replace(/\/\*[\s\S]*?\*\//g, '');
   return [...code.matchAll(/(--p-[\w-]+)\s*:/g)].map((match) => match[1] ?? '');

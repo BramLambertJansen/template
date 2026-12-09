@@ -68,7 +68,7 @@ describe('padtabel/AC-12 KRITIEK staat alleen nog bevroren in padtabel.mjs', () 
   });
 
   test('alleen padtabel.mjs definieert OUDE_KRITIEK, buiten tests en docs (padtabel/AC-12)', () => {
-    // Ook ongetrackte bestanden, zodat de test in de werkmap van de bouw-PR al telt; geen treffer is exit 1, geen fout.
+    // Untracked files too, so the test already counts in the worktree of the build PR; no match is exit 1, no error.
     const definities = spawnSync(
       'git',
       ['grep', '--untracked', '-l', '-E', 'OUDE_KRITIEK\\s*=', '--', '*.mjs', '*.ts', '*.js'],

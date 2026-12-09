@@ -5,8 +5,8 @@ import { expect, test } from 'vitest';
 import { catalogusFouten, componenten } from '../../scripts/kit/catalogus.mjs';
 
 // design-system/AC-9: pnpm check:catalogus (scripts/kit/catalogus.mjs).
-// De opdracht verandert de rail: broninventarisatie, renderpaden en geen uitzonderingen. De historische tests blijven
-// bewijzen dat de echte repo groen is en dat ontbrekende voorbeelden worden geweigerd; fixtures bevatten nu echte code.
+// The task changes the rail: source inventory, render paths and no exceptions. The historical tests keep proving that
+// the real repo is green and that missing examples are refused; fixtures now contain real code.
 function repo(barrel: string, page: string): string {
   const root = mkdtempSync(path.join(tmpdir(), 'catalogus-'));
   mkdirSync(path.join(root, 'src/web/ui'), { recursive: true });

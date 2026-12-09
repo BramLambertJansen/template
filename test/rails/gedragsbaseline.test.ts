@@ -3,17 +3,17 @@ import { describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence';
 import { ruleId } from '../support/rule-ids.ts';
 
-// Spec gedragsbaseline AC-7 (ADR 0107): de regelvormen, het scenarioblok en het recept staan in het PR-sjabloon, stap 8 van
-// `opleveren`, `docs/operations/gedragsbaseline.md` en R-WERK-13. Op structuur (R-TEST-02), geen hele zinnen.
+// Spec gedragsbaseline AC-7 (ADR 0107): the line forms, the scenario block and the recipe are in the PR template, step
+// 8 of `opleveren`, `docs/operations/gedragsbaseline.md` and R-WORK-13. On structure (R-TEST-02), no whole sentences.
 const lees = (pad: string) => (existsSync(pad) ? readFileSync(pad, 'utf8') : '');
 const skill = lees('.claude/skills/opleveren/SKILL.md');
 const prSjabloon = lees('.github/pull_request_template.md');
 const recept = lees('docs/operations/gedragsbaseline.md');
 const framework = lees('docs/framework.md');
 
-/** Stap 8 van `opleveren` tot de volgende genummerde stap of kop. */
+/** Step 8 of `opleveren` up to the next numbered step or heading. */
 function stap8(tekst: string): string {
-  // GEWIJZIGD (english-conversion-rulebook/AC-18): the step is English; was /^8\. Leerpunt/m.
+  // CHANGED (english-conversion-rulebook/AC-18): the step is English; was /^8\. Leerpunt/m.
   const start = tekst.search(/^8\. Lesson/m);
   if (start === -1) return '';
   const rest = tekst.slice(start);
@@ -25,7 +25,8 @@ const stap = stap8(skill);
 const REGEL_BASELINE = '- #<nr>: trede <Skill|Padregel|AGENTS.md>; bewijs baseline: zonder <a>/3, met 3/3 (<model>)';
 const REGEL_GEEN = '- #<nr>: trede <Skill|Padregel|AGENTS.md>; bewijs geen baseline: <reden>';
 const KOP_SCENARIO = '### Scenario #<nr>';
-// Een teksttrede, hooguit 80 tekens zonder backtick, dan `bewijs geen test`: de oude zin uit sjabloon en skill.
+// A text step, at most 80 characters without a backtick, then `bewijs geen test`: the old sentence from template and
+// skill.
 const GEEN_TEST_BIJ_TEKST = /(?:Skill|Padregel|AGENTS\.md)[^`]{0,80}`?bewijs geen test/;
 const TEKSTEN: [string, string][] = [
   ['PR-sjabloon', prSjabloon],
@@ -52,7 +53,7 @@ describe('gedragsbaseline/AC-7 regelvormen en scenarioblok in sjabloon en skill'
         recognizes: [
           'Bij Skill, Padregel, AGENTS.md of een integratie- of e2e-test (noem die in de reden):\n`bewijs geen test: <reden>`',
           'Alleen bij Skill, Padregel, AGENTS.md of een integratie- of e2e-test: `bewijs geen test: <reden>`',
-          // GEWIJZIGD (english-conversion-rulebook/AC-18): English samples beside the Dutch ones.
+          // CHANGED (english-conversion-rulebook/AC-18): English samples beside the Dutch ones.
           'For Skill, Padregel, AGENTS.md or an integration or e2e test (name it in the reason):\n`bewijs geen test: <reden>`',
           'Only for Skill, Padregel, AGENTS.md or an integration or e2e test: `bewijs geen test: <reden>`',
         ],
@@ -86,7 +87,7 @@ describe('gedragsbaseline/AC-7 recept en regelboek', () => {
   });
 
   test('gedragsbaseline/AC-7: R-WERK-13 noemt baseline: en 0107', () => {
-    // GEWIJZIGD (english-conversion-expand/AC-30): the rulebook id is resolved through ruleId
+    // CHANGED (english-conversion-expand/AC-30): the rulebook id is resolved through ruleId
     const regel = framework.split('\n').find((r) => r.startsWith(`- **${ruleId('R-WERK-13')}**`)) ?? '';
     expect(regel).not.toBe('');
     expect(regel).toContain('baseline:');

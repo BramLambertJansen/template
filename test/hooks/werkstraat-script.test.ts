@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
 
-// Het echte entry-script (rails/hooks/werkstraat.mjs) via stdin, op de snelle paden (geen gate:fast in gate:fast).
+// The real entry script (rails/hooks/werkstraat.mjs) via stdin, on the fast paths (no gate:fast inside gate:fast).
 const root = process.cwd();
 
 function run(event: string, input: string, projectDir: string = root) {
@@ -35,7 +35,7 @@ test('stop met kapotte invoer: blokkeert met de fout van de hook zelf', () => {
   expect(JSON.parse(result.stdout)).toMatchObject({ decision: 'block' });
 });
 
-// sessionstart-slank AC-1: de specslijst staat niet meer in de context (een agent vraagt `feiten.mjs specs` zelf).
+// sessionstart-slank AC-1: the spec list is no longer in the context (an agent asks `feiten.mjs specs` itself).
 test('session-start: de feiten als tekst', () => {
   const result = run('session-start', '{}');
 
@@ -54,7 +54,7 @@ test('.claude/settings.json registreert de vier werkstraat-hooks', () => {
   expect(settings).toContain('"matcher": "developer|tester|reviewer"');
 });
 
-// Root uit de payload (WS-03): in een worktree werkt de hook op `cwd` uit de payload, niet op CLAUDE_PROJECT_DIR.
+// Root from the payload (WS-03): in a worktree the hook works on `cwd` from the payload, not on CLAUDE_PROJECT_DIR.
 function tempRepo(branch: string, gateFast: string): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'werkstraat-root-'));
   const git = (...args: string[]) =>
@@ -68,8 +68,8 @@ function tempRepo(branch: string, gateFast: string): string {
 
 const PASSES = 'node -e "process.exit(0)"';
 
-// Een echte typecheck in de tijdelijke repo: tsconfig plus de node_modules van deze repo, zodat de blokkade op de
-// typefout zelf berust en niet op een ontbrekende tsc.
+// A real typecheck in the temporary repo: tsconfig plus the node_modules of this repo, so the block rests on the
+// type error itself and not on a missing tsc.
 function withTypecheck(dir: string): string {
   writeFileSync(
     path.join(dir, 'tsconfig.json'),

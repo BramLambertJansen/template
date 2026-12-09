@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '#core/shared/limits.ts';
 import { changePasswordInput } from './auth.ts';
 
-// Spec eigen-account: grenzen uit limits.ts en de teksten uit de spec.
+// Spec eigen-account: limits from limits.ts and the texts from the spec.
 const valid = { huidig: 'oud', nieuw: 'n'.repeat(MIN_PASSWORD_LENGTH), herhaal: 'n'.repeat(MIN_PASSWORD_LENGTH) };
 
 function messages(input: unknown): string[] {

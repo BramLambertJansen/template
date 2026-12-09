@@ -1,27 +1,27 @@
 import type { z } from 'zod';
 import type { Env } from '../env.ts';
 
-// Publieke types van de uitgaande client (spec uitgaande-client); index.ts exporteert ze.
+// Public types of the outbound client (spec uitgaande-client); index.ts exports them.
 
 export type OutboundMethod = 'GET' | 'HEAD' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export type UpstreamCode = 'UPSTREAM_INVALID' | 'UPSTREAM_UNAVAILABLE' | 'UPSTREAM_TIMEOUT';
 
-// Eén regel per poging; alleen deze velden: nooit headers, body, query of geheimen.
+// One line per attempt; only these fields: never headers, body, query or secrets.
 export interface OutboundLogEntry {
   readonly time: string;
   readonly requestId: string;
   readonly outbound: string;
   readonly method: OutboundMethod;
-  // Het sjabloon (`/items/:id`), nooit het echte pad.
+  // The template (`/items/:id`), never the real path.
   readonly path: string;
-  // null zonder antwoord (netwerkfout of time-out vóór de headers).
+  // null without a response (network error or timeout before the headers).
   readonly status: number | null;
   readonly durationMs: number;
-  // 0 bij DISABLED: de schakelaar staat uit, er is geen poging gedaan (spec koppelingsregister).
+  // 0 for DISABLED: the switch is off, no attempt was made (spec koppelingsregister).
   readonly attempt: number;
   readonly outcome: 'OK' | 'EXPECTED' | 'DISABLED' | UpstreamCode;
-  // Er volgt nog een poging.
+  // Another attempt follows.
   readonly retry: boolean;
 }
 

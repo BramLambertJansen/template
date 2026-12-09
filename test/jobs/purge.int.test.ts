@@ -8,13 +8,13 @@ import { CORE_JOB_KEYS, coreJobs, JOB_LOCK_NAMESPACE, runJobsOnce } from '../../
 import { MAX_PURGE_BATCH } from '../../src/core/shared/limits.ts';
 import { required } from './harness.ts';
 
-// Opruimen van app-tabellen (spec achtergrondtaken, deel D: jobs/AC-39, jobs/AC-40, jobs/AC-43): core.purge via
-// app.retention_targets() en app.purge_expired, als app_jobs; de rijen zet app_migrator klaar (de eigenaar, buiten RLS voor
-// de fixturetabel; voor de bestaande tabellen via de insert-policies van app_definer, waarvan hij lid is). Echte database
-// (`pnpm test:db`); alles wat deze tests committen ruimen ze zelf op.
+// Cleaning up app tables (spec achtergrondtaken, part D: jobs/AC-39, jobs/AC-40, jobs/AC-43): core.purge via
+// app.retention_targets() and app.purge_expired, as app_jobs; app_migrator sets up the rows (the owner, outside RLS for
+// the fixture table; for the existing tables via the insert policies of app_definer, of which it is a member). Real database
+// (`pnpm test:db`); everything these tests commit they clean up themselves.
 const jobsPool = createPool(required('JOBS_DATABASE_URL'), { applicationName: 'jobs-purge-test', max: 3 });
 const withJob = createWithJob(jobsPool);
-// Alleen de purge-taken: core.mail (spec mail-outbox, deel B) zou withJob tellen en de tel van de busy-batch verschuiven.
+// Only the purge tasks: core.mail (spec mail-outbox, part B) would count withJob and shift the count of the busy batch.
 function purgeJobs() {
   return coreJobs({
     purgeExpired: () => Promise.resolve({}),
@@ -31,7 +31,7 @@ async function countRows(query: string, params: readonly unknown[] = []): Promis
   return count.parse(rows[0]).n;
 }
 
-// De SQLSTATE van een pg-fout, ook als drizzle hem als `cause` inpakt.
+// The SQLSTATE of a pg error, also when drizzle wraps it as `cause`.
 function sqlstateOf(error: unknown): string | undefined {
   const direct = z.object({ code: z.string() }).safeParse(error);
   if (direct.success) return direct.data.code;
@@ -39,12 +39,12 @@ function sqlstateOf(error: unknown): string | undefined {
   return wrapped.success ? sqlstateOf(wrapped.data.cause) : undefined;
 }
 
-// In schema public, zoals een tabel van `pnpm new:resource`: app_jobs heeft daar geen usage (review #1032: een regclass als tekst
-// faalde daar als app_jobs).
+// In schema public, like a table of `pnpm new:resource`: app_jobs has no usage there (review #1032: a regclass as text
+// failed there as app_jobs).
 const FIXTURE = 'public.purge_fixture';
 
-// Een tabel die een app aan de bewaarcatalogus toevoegt: eigenaar app_migrator, RLS aan (niet geforceerd, zodat de eigenaar de
-// rijen kan klaarzetten), select en delete voor app_definer met een delete-policy op app.retention_cutoff.
+// A table that an app adds to the retention catalogue: owner app_migrator, RLS on (not forced, so that the owner can set up
+// the rows), select and delete for app_definer with a delete policy on app.retention_cutoff.
 async function createFixture(): Promise<void> {
   await dropFixture();
   await migrator.query(`create table ${FIXTURE} (id integer primary key, t timestamptz not null)`);
@@ -71,7 +71,7 @@ async function dropFixture(): Promise<void> {
   await migrator.query(`drop table if exists ${FIXTURE}`);
 }
 
-// app.retention heeft alleen een select-policy: de eigenaar schrijft er alleen met FORCE RLS tijdelijk uit (zoals db/tests).
+// app.retention has only a select policy: the owner writes to it only with FORCE RLS temporarily off (like db/tests).
 async function withRetentionWritable(work: () => Promise<unknown>): Promise<void> {
   await migrator.query('alter table app.retention no force row level security');
   try {
@@ -81,7 +81,7 @@ async function withRetentionWritable(work: () => Promise<unknown>): Promise<void
   }
 }
 
-// Oud genoeg om op te ruimen; verse rijen verouderen en verdwijnen daarna, zodat er niets committed achterblijft.
+// Old enough to clean up; fresh rows are aged and disappear afterwards, so that nothing committed is left behind.
 async function cleanRows(): Promise<void> {
   await migrator.query(
     `update app.rate_limits set window_start = pg_catalog.now() - interval '1 hour' where key like 'pj:%'`,
@@ -141,7 +141,7 @@ describe('core.purge via app.retention_targets (jobs/AC-39)', () => {
     expect(await countRows(`app.audit_log where request_id like 'pj-%'`)).toBe(0);
     expect(await countRows(`app.rate_limits where key like 'pj:old-%'`)).toBe(0);
     expect(await countRows(`app.one_time_use where key = 'pj:expired'`)).toBe(0);
-    // Wat nog binnen de termijn valt, blijft.
+    // What still falls within the period stays.
     expect(await countRows(`app.rate_limits where key = 'pj:fresh'`)).toBe(1);
     expect(await countRows(`app.one_time_use where key = 'pj:valid'`)).toBe(1);
   });
@@ -195,7 +195,7 @@ describe('MAX_PURGE_BATCH is gelijk aan de grens in app.purge_expired (jobs/AC-4
 });
 
 describe('core.purge met een bezette lock (jobs/AC-43)', () => {
-  // De lock van core.purge, vastgehouden door een andere transactie, precies tijdens de eerste batch van een ronde.
+  // The lock of core.purge, held by another transaction, exactly during the first batch of a round.
   function withBusyBatch(): { readonly wrapped: WithJob; readonly calls: () => number } {
     let calls = 0;
     const wrapped: WithJob = async (job, work, options) => {
@@ -222,7 +222,7 @@ describe('core.purge met een bezette lock (jobs/AC-43)', () => {
     const logged: unknown[] = [];
     const { wrapped } = withBusyBatch();
 
-    // Aanroep 1 leest de tabellen (app.audit_log eerst), aanroep 2 is de eerste batch van app.audit_log: lock bezet.
+    // Call 1 reads the tables (app.audit_log first), call 2 is the first batch of app.audit_log: lock taken.
     await runJobsOnce({
       core: purgeJobs(),
       app: [],

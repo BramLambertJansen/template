@@ -10,16 +10,16 @@ import { cancelBody, parseJson, readLimited } from './response.ts';
 import { backoffMs, minimalAttemptMs, retryableStatus, retryAfterMs } from './retry.ts';
 import type { OutboundLogEntry, OutboundRequest, OutboundResult, UpstreamCode } from './types.ts';
 
-// De pogingenlus (spec uitgaande-client, Vertaling en Herhalen). Een UPSTREAM_* is een AppError zonder cause, tekst, status
-// of body van de partner.
+// The attempt loop (spec uitgaande-client, Translation and Retry). An UPSTREAM_* is an AppError without cause, text,
+// status or body of the partner.
 
 interface Failed {
   readonly kind: 'failed';
   readonly status: number | null;
   readonly code: UpstreamCode;
-  // Mag herhaald worden als de methode het toestaat.
+  // May be retried if the method allows it.
   readonly retryable: boolean;
-  // Retry-After van de partner; null: de backoff geldt.
+  // Retry-After of the partner; null: the backoff applies.
   readonly waitMs: number | null;
 }
 
@@ -80,11 +80,11 @@ async function attemptOnce<S extends z.ZodType, E extends number>(
     const waitMs = retryAfterMs(response.headers.get('retry-after'), Date.now());
     return { ...failed('UPSTREAM_UNAVAILABLE', status, retryableStatus(status)), waitMs };
   }
-  // 3xx (nooit gevolgd) en andere 4xx.
+  // 3xx (never followed) and other 4xx.
   return failed('UPSTREAM_INVALID', status, false);
 }
 
-// De wachttijd vóór de volgende poging, of null: stoppen met deze uitkomst.
+// The wait before the next attempt, or null: stop with this outcome.
 function nextWait<S extends z.ZodType, E extends number>(
   call: Call<S, E>,
   attempt: { readonly result: Attempt<S, E>; readonly number: number },
@@ -122,7 +122,7 @@ function logAttempt<S extends z.ZodType, E extends number>(
 function finish<S extends z.ZodType, E extends number>(result: Attempt<S, E>): OutboundResult<S, E> {
   if (result.kind === 'ok') return { ok: true, status: result.status, data: result.data };
   if (result.kind === 'expected') return { ok: false, status: result.status };
-  // Uitdrukkelijk zonder oorzaak: niets van de partner reist mee in de fout.
+  // Explicitly without a cause: nothing of the partner travels along in the error.
   throw new AppError(result.code, { cause: undefined });
 }
 

@@ -4,13 +4,13 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 
-// scripts/runner.sh: images eerst binnenhalen, elke poging begrensd met `timeout`, zodat een hangende pull (gezien op
-// mcr.microsoft.com, PR #101) niet de 30 minuten van gate:slow opeet. docker en timeout zijn stubs op PATH.
+// scripts/runner.sh: pull the images first, each attempt bounded by `timeout`, so that a hanging pull (seen on
+// mcr.microsoft.com, PR #101) does not eat up the 30 minutes of gate:slow. docker and timeout are stubs on PATH.
 const SCRIPT = path.join(import.meta.dirname, '../../scripts/runner.sh');
 const dirs: string[] = [];
 
-// timeout-stub: logt zijn argumenten. Zolang HANGS > 0 telt hij af en geeft 124 (zoals de echte bij een time-out);
-// anders voert hij het commando na de duur uit.
+// timeout stub: logs its arguments. While HANGS > 0 it counts down and returns 124 (like the real one on a timeout);
+// otherwise it runs the command after the duration.
 const TIMEOUT = `
 echo "timeout $*" >> "$STUB_DIR/log"
 hangs=$(cat "$STUB_DIR/hangs")
@@ -19,7 +19,7 @@ while [[ "$1" == -* ]]; do shift; done
 shift
 exec "$@"
 `;
-// docker-stub: logt zijn argumenten en faalt een `run` van een dienst die in $STUB_DIR/rood staat (één naam per regel).
+// docker stub: logs its arguments and fails a `run` of a service listed in $STUB_DIR/rood (one name per line).
 const DOCKER = `
 echo "docker $*" >> "$STUB_DIR/log"
 for arg; do last="$arg"; done
@@ -43,7 +43,7 @@ function run(suite: string, hangs: number, red: string[] = []) {
   writeFileSync(path.join(dir, 'hangs'), String(hangs));
   writeFileSync(path.join(dir, 'log'), '');
   writeFileSync(path.join(dir, 'rood'), red.map((service) => `${service}\n`).join(''));
-  // --sta-wijzigingen-toe: de test gaat over de pull, niet over de HEAD-controle (en een werkmap kan vuil zijn).
+  // --sta-wijzigingen-toe: the test is about the pull, not about the HEAD check (and a worktree can be dirty).
   const result = spawnSync('bash', [script, suite, '--sta-wijzigingen-toe'], {
     encoding: 'utf8',
     cwd: dir,
@@ -92,8 +92,8 @@ describe('scripts/runner.sh: images binnenhalen', () => {
   });
 });
 
-// Leerpunt #1080: bij db draait elke dienst, ook na een rode, zodat één CI-ronde alle pgTAP- en integratiefouten toont.
-// gen blijft fail-fast: gen-schema hangt af van gen-snapshot.
+// Lesson #1080: for db every service runs, also after a red one, so that one CI round shows all pgTAP and integration
+// failures. gen stays fail-fast: gen-schema depends on gen-snapshot.
 describe('scripts/runner.sh: rode diensten', () => {
   test('db: rode test-pgtap draait de integratietests toch en eindigt rood', () => {
     const { status, stderr, runs } = run('db', 0, ['test-pgtap']);

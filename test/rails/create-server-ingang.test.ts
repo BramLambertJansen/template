@@ -2,12 +2,12 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 
-// Spec create-server (docs/template/specs/create-server.md), AC-1: src/api/server.ts is alleen configuratie en registraties;
-// de koppeling tussen core-onderdelen staat in core (runServer). Het bestand wordt als tekst gelezen: de test start niets en
-// laadt de omgeving niet.
+// Spec create-server (docs/template/specs/create-server.md), AC-1: src/api/server.ts is only configuration and
+// registrations; the wiring between core parts is in core (runServer). The file is read as text: the test starts
+// nothing and does not load the environment.
 const source = readFileSync(path.join(import.meta.dirname, '../../src/api/server.ts'), 'utf8');
 
-// Verboden tekst volgens de spec (letterlijk): de koppeling hoort niet meer in de app-zone.
+// Forbidden text according to the spec (literal): the wiring no longer belongs in the app zone.
 const FORBIDDEN = [
   'createAuth',
   'createSmtpMailer',
@@ -25,7 +25,8 @@ interface Import {
   readonly from: string;
 }
 
-// `import { a, type B as C } from 'x'` → namen a en B (de naam in de bron, niet de lokale alias); `import d from 'x'` → d.
+// `import { a, type B as C } from 'x'` → names a and B (the name in the source, not the local alias);
+// `import d from 'x'` → d.
 function importsOf(code: string): Import[] {
   const statements = code.matchAll(/^import\s+(?:type\s+)?([^;]*?)\s+from\s+['"]([^'"]+)['"]/gm);
   return [...statements].map(([, clause = '', from = '']) => ({

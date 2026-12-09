@@ -1,8 +1,9 @@
 import { expect, test } from 'vitest';
 import { parseEnv } from './env.ts';
 
-// Spec release-versie (docs/template/specs/release-versie.md), AC-7: BUILD_SHA is optioneel, 7 tot 40 kleine hexadecimale
-// tekens; leeg telt als niet gezet; een andere vorm weigert de omgeving met de naam in de melding en zonder de waarde.
+// Spec release-versie (docs/template/specs/release-versie.md), AC-7: BUILD_SHA is optional, 7 to 40 lowercase
+// hexadecimal characters; empty counts as not set; any other shape refuses the environment with the name in the message
+// and without the value.
 const local = {
   APP_ENV: 'local',
   APP_ORIGIN: 'http://localhost:5173',

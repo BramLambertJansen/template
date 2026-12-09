@@ -5,9 +5,9 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { SCENARIOS } from '../../scripts/kit/leespad.mjs';
 
-// app-agentregels/AC-5 (docs/template/specs/app-agentregels.md): `CLAUDE.md` importeert `docs/app.md`, `pnpm leespad` telt
-// het bestand mee in elk scenario met `CLAUDE.md` ("nieuwe-feature" en "lichte-fix", niet "review") en meet het als soort
-// `app` tegen 60 regels: een melding, nooit rood.
+// app-agentregels/AC-5 (docs/template/specs/app-agentregels.md): `CLAUDE.md` imports `docs/app.md`, `pnpm leespad`
+// counts the file in every scenario with `CLAUDE.md` ("nieuwe-feature" and "lichte-fix", not "review") and measures it
+// as kind `app` against 60 lines: a notice, never red.
 const root = path.join(import.meta.dirname, '../..');
 const LET_OP = 'let op: app: docs/app.md 61 regels, nieuw boven de streefwaarde 60 regels';
 const dirs: string[] = [];
@@ -27,7 +27,7 @@ function schrijf(dir: string, bestanden: Record<string, string>) {
   }
 }
 
-/** Een repo met `basis` gecommit als origin/main en `nu` daarna in de werkmap (toegevoegd, niet gecommit). */
+/** A repo with `basis` committed as origin/main and `nu` then in the worktree (added, not committed). */
 function repo(basis: Record<string, string>, nu: Record<string, string> = {}): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'app-agentregels-leespad-'));
   dirs.push(dir);
@@ -58,7 +58,7 @@ function veld(x: unknown, ...namen: string[]): unknown {
   return x;
 }
 
-/** De bytes aan bestanden per scenario, uit `pnpm leespad --json` in `dir`. */
+/** The bytes of files per scenario, from `pnpm leespad --json` in `dir`. */
 function bytes(dir: string): Record<string, unknown> {
   const r = leespad(dir, ['--json']);
   expect(r.status, r.stderr).toBe(0);
@@ -68,7 +68,7 @@ function bytes(dir: string): Record<string, unknown> {
   );
 }
 
-/** De regels van een Markdown-tekst buiten een codeblok (``` of ~~~). */
+/** The lines of a Markdown text outside a code block (``` or ~~~). */
 function buitenCodeblok(tekst: string): string[] {
   let hek = '';
   return tekst.split('\n').filter((regel) => {
@@ -102,7 +102,7 @@ describe('app-agentregels/AC-5 leespad telt docs/app.md mee', { timeout: 60_000 
 
   test('app-agentregels/AC-5: de CLI telt de bytes van docs/app.md in nieuwe-feature en lichte-fix en niet in review', () => {
     const basis = { 'AGENTS.md': 'a'.repeat(100), 'CLAUDE.md': 'c'.repeat(10), 'docs/dod.md': 'd'.repeat(30) };
-    // é telt twee bytes: 1 + 2 + 1 = 4 tekens, 5 bytes per regel.
+    // é counts two bytes: 1 + 2 + 1 = 4 characters, 5 bytes per line.
     const app = 'aé\n\n'.repeat(7);
 
     const zonder = bytes(repo(basis));
@@ -140,7 +140,7 @@ describe('app-agentregels/AC-5 de soort app: 60 regels, alleen een melding', { t
 
     expect(r.status, r.stderr).toBe(0);
     expect(r.stdout.split('\n').filter((regel) => regel.startsWith('let op: app'))).toStrictEqual([]);
-    // De meting zelf staat er wel: de soort bestaat, met zijn streefwaarde.
+    // The metric itself is there: the kind exists, with its target value.
     expect(r.stdout.split('\n')).toContain('app: 1, streefwaarde 60 regels');
   });
 

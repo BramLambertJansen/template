@@ -43,7 +43,7 @@ fi
 }
 
 function run(dir: string) {
-  // Alleen fixturecode en een Docker-stub: geen echte runneroverride of Docker-aanroep.
+  // Only fixture code and a Docker stub: no real runner override or Docker call.
   return spawnSync('bash', ['scripts/runner.sh', 'db', '--sta-wijzigingen-toe'], {
     cwd: dir,
     encoding: 'utf8',
@@ -98,7 +98,7 @@ test('weigert ook een symlinkouder met een regeleinde boven een getrackt bestand
   rmSync(parent, { recursive: true });
   writeFileSync(path.join(dir, 'stubs/sensitive.ts'), 'synthetic private source');
   symlinkSync(path.join(dir, 'stubs'), parent);
-  // De index blijft het kind bevatten; de genegeerde vervangende symlink staat niet in --others.
+  // The index still contains the child; the ignored replacing symlink is not in --others.
   writeFileSync(path.join(dir, '.gitignore'), 'src/escape*\nnode_modules/\n.runner-output/\n');
   const result = run(dir);
   expect(result.status).toBe(1);

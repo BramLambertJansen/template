@@ -5,8 +5,8 @@ import { Button } from './button.tsx';
 import { Dialog } from './dialog.tsx';
 import { Sidebar, type NavItem } from './sidebar.tsx';
 
-// Gedeeld door SidebarShell en TopbarShell (spec schillen): de menuknop in de balk en de sheet met alle items die hij
-// opent. Gewone functies, geen componenten: de schillen zijn de componenten in de catalogus.
+// Shared by SidebarShell and TopbarShell (spec schillen): the menu button in the bar and the sheet with all items it
+// opens. Plain functions, not components: the shells are the components in the catalogue.
 
 export function shellMenuButton(onOpen: () => void, className: string): ReactNode {
   return (
@@ -22,8 +22,8 @@ interface MenuSheetOptions {
   readonly onOpenChange: (open: boolean) => void;
 }
 
-// Op smalle schermen schuift de navigatie vanaf links over het scherm. Een klik op een link sluit het menu; de router
-// navigeert.
+// On narrow screens the navigation slides in from the left over the screen. A click on a link closes the menu; the
+// router navigates.
 export function shellMenuSheet({ nav, open, onOpenChange }: MenuSheetOptions): ReactNode {
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title={uiTexts.mainMenu} closeLabel={uiTexts.close} variant="sheet">

@@ -4,8 +4,8 @@ import { afterAll, describe, expect, test } from 'vitest';
 import { createPool, createWithUser } from '../../src/core/api/db/testing.ts';
 import { UserId } from '../../src/core/shared/ids.ts';
 
-// Fase 0, datapad (ADR 0042): withUser() lekt geen gebruiker of rol tussen requests, direct én via PgBouncer
-// (transaction mode). Draait alleen via `pnpm test:db` in de runner (ADR 0044).
+// Phase 0, data path (ADR 0042): withUser() leaks no user or role between requests, directly and via PgBouncer
+// (transaction mode). Runs only via `pnpm test:db` in the runner (ADR 0044).
 const PARALLEL = 60;
 
 function url(name: string): string {
@@ -27,7 +27,7 @@ const targets = [
 ];
 
 describe.each(targets)('withUser $name', ({ url: connectionString }) => {
-  // Kleiner dan PARALLEL, zodat verbindingen tussen gebruikers worden hergebruikt.
+  // Smaller than PARALLEL, so connections are reused between users.
   const pool = createPool(connectionString);
   const withUser = createWithUser(pool);
   const raw = new pg.Pool({ connectionString, max: 2 });

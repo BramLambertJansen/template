@@ -1054,7 +1054,7 @@ In the steps, fill in the newest release for `<x.y.z>`; you skip releases in bet
 
    ```bash
    cd ~/code/<slug>
-   git fetch origin main && git switch -c chore/template-v<x.y.z> origin/main
+   git fetch origin main && git switch --no-track -c chore/template-v<x.y.z> origin/main
    git merge --no-edit template-v<x.y.z>
    ```
 

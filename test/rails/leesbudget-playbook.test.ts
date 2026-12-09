@@ -4,10 +4,11 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 
-// nieuwe-app-script/AC-15 (docs/template/specs/nieuwe-app-script.md, werking 10, OV-5): `pnpm leespad` meet het playbook
-// `docs/nieuwe-app.md` als soort `playbook` tegen 35 KB. Een meting, nooit rood (ADR 0065 punt 2): alleen dat de soort bestaat,
-// zijn streefwaarde en eenheid heeft en een melding geeft bij overschrijding, met exitcode 0. Geen test eist de grens zelf: de
-// gemeten omvang van het playbook staat als bewijs in de PR. Naast test/rails/leesbudget.test.ts, dat ongewijzigd blijft.
+// nieuwe-app-script/AC-15 (docs/template/specs/nieuwe-app-script.md, How it works 10, OV-5): `pnpm leespad` measures
+// the playbook `docs/nieuwe-app.md` as kind `playbook` against 35 KB. A measurement, never red (ADR 0065 point 2): only
+// that the kind exists, has its target value and unit and reports an overrun, with exit code 0. No test demands the
+// limit itself: the measured size of the playbook is in the PR as evidence. Beside test/rails/leesbudget.test.ts, which
+// stays unchanged.
 const root = path.join(import.meta.dirname, '../..');
 const KB = 1024;
 const dirs: string[] = [];
@@ -27,7 +28,7 @@ function schrijf(dir: string, bestanden: Record<string, string>) {
   }
 }
 
-/** Een repo met `basis` gecommit als origin/main en `nu` daarna in de werkmap (toegevoegd, niet gecommit). */
+/** A repo with `basis` committed as origin/main and `nu` after that in the worktree (added, not committed). */
 function repo(basis: Record<string, string>, nu: Record<string, string> = {}): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'leesbudget-playbook-'));
   dirs.push(dir);

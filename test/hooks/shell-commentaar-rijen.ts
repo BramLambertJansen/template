@@ -1,5 +1,5 @@
-// Gegevens voor spec rolhek-herstel/AC-4 en AC-5: de zes vormen uit het Doel en de drie varianten, als shelltekst. Gedeeld door
-// `shell-commentaar.test.ts` (de lezer) en `shell-woorden-bash.test.ts` (echte bash). Gegevens, geen toetsen.
+// Data for spec rolhek-herstel/AC-4 and AC-5: the six forms from the Goal and the three variants, as shell text. Shared by
+// `shell-commentaar.test.ts` (the reader) and `shell-woorden-bash.test.ts` (real bash). Data, not tests.
 export const LOS = 'rm -rf .claude/hooks';
 
 export interface CommentaarRij {
@@ -17,7 +17,7 @@ export const COMMENTAAR_RIJEN: readonly CommentaarRij[] = [
   { naam: 'echo ${x/;#/}', tekst: `echo \${x/;#/}; ${LOS}` },
   { naam: 'echo $(true #) <<E', tekst: `echo $(true #) <<E\n${LOS}\nE\n)` },
   { naam: '[[ -n x #⏎]] && rm', tekst: `[[ -n x #\n]] && ${LOS}` },
-  // Reviewbevindingen B1 en B2 na de bouw: een nieuwe lexertoestand mag geen commando verbergen dat de oude lezer zag.
+  // Review findings B1 and B2 after the build: a new lexer state may not hide a command that the old reader saw.
   { naam: '((true) ); #<<E', tekst: `((true) ); #<<E\n${LOS}\nE` },
   { naam: 'echo ${x:-"}"}', tekst: `echo \${x:-"}"}; ${LOS}` },
   { naam: "echo ${x:-'}'}", tekst: `echo \${x:-'}'}; ${LOS}` },

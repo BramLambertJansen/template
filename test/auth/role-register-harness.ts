@@ -1,11 +1,11 @@
 import pg from 'pg';
 import { required } from './harness.ts';
 
-// Hulp voor de integratietests van spec rollenregister (ST-16): testrollen die ECHT gecommit worden (de testkit en de
-// racetests zien ze alleen zo), en het idempotent opruimen ervan. Een achtergebleven beheerrol zou de vier bestaande
-// racetests breken (die rekenen met `admin` als enige beheerrol), dus elk bestand ruimt op in `beforeAll` en in `finally`.
+// Helper for the integration tests of spec rollenregister (ST-16): test roles that are REALLY committed (the test kit and the
+// race tests only see them that way), and cleaning them up idempotently. A leftover admin role would break the four existing
+// race tests (which count on `admin` as the only admin role), so each file cleans up in `beforeAll` and in `finally`.
 //
-// Testregister van de spec: planner (geen beheer), eigenaar (beheer), toezicht (beheer).
+// Test register of the spec: planner (no admin), eigenaar (admin), toezicht (admin).
 export const TEST_ROLES = ['planner', 'eigenaar', 'toezicht'] as const;
 export const TEST_BEHEER: Readonly<Record<(typeof TEST_ROLES)[number], boolean>> = {
   planner: false,
@@ -13,7 +13,7 @@ export const TEST_BEHEER: Readonly<Record<(typeof TEST_ROLES)[number], boolean>>
   toezicht: true,
 };
 
-// Een vaste, telbare admin: zolang hij er is, kan elke testrol met dragers terug naar `user` zonder LAST_ADMIN.
+// A fixed, counted admin: as long as it exists, every test role with holders can go back to `user` without LAST_ADMIN.
 const KEEPER = 'roles-keeper';
 
 export function migratorPool(max = 4): pg.Pool {
@@ -21,15 +21,15 @@ export function migratorPool(max = 4): pg.Pool {
 }
 
 export interface AccountOptions {
-  // Weglaten: geen rol (zoals een gebruiker zonder rij in user_roles).
+  // Omitted: no role (like a user without a row in user_roles).
   readonly role?: string;
-  // Standaard met credential-account (telbaar); false = uitgenodigd, telt niet mee voor de laatste-beheerder-regel.
+  // By default with a credential account (counted); false = invited, does not count for the last-admin rule.
   readonly credential?: boolean;
   readonly blocked?: boolean;
   readonly deactivated?: boolean;
 }
 
-// Een account direct in better_auth (de test is app_migrator, eigenaar van die tabellen), idempotent op id.
+// An account directly in better_auth (the test is app_migrator, owner of those tables), idempotent on id.
 export async function addAccount(pool: pg.Pool, id: string, options: AccountOptions = {}): Promise<void> {
   await pool.query(
     `insert into better_auth."user" (id, name, email, "emailVerified") values ($1, $1, $2, true)
@@ -55,8 +55,8 @@ export async function registerTestRoles(pool: pg.Pool): Promise<void> {
   for (const name of TEST_ROLES) await pool.query('select app.register_role($1, $2)', [name, TEST_BEHEER[name]]);
 }
 
-// Idempotent: zet eerst een telbare admin neer, brengt de dragers van de rollen terug naar `user` en haalt de rollen uit
-// het register. Rollen die niet (meer) bestaan, worden overgeslagen.
+// Idempotent: first puts down a counted admin, brings the holders of the roles back to `user` and removes the roles from
+// the register. Roles that do not exist (any more) are skipped.
 export async function cleanupTestRoles(pool: pg.Pool, names: readonly string[] = TEST_ROLES): Promise<void> {
   await addAccount(pool, KEEPER, { role: 'admin' });
   const list = [...names];
@@ -67,8 +67,8 @@ export async function cleanupTestRoles(pool: pg.Pool, names: readonly string[] =
   await pool.query('select app.unregister_role(name) from app.roles where name = any($1)', [list]);
 }
 
-// Alle andere dragers van een beheerrol terug naar `user`: wat overblijft aan beheerders is precies `keep` (andere
-// integratietests committen ook admins). `keep` moet telbaar zijn, anders weigert de database dit met LAST_ADMIN.
+// All other holders of an admin role back to `user`: the admins that remain are exactly `keep` (other
+// integration tests commit admins too). `keep` must be counted, otherwise the database refuses this with LAST_ADMIN.
 export async function onlyCountedBeheer(pool: pg.Pool, keep: readonly string[]): Promise<void> {
   const { rows } = await pool.query<{ user_id: string }>(
     `select ur.user_id from public.user_roles ur join app.roles r on r.name = ur.role
@@ -89,7 +89,7 @@ export function uniqueId(prefix: string): string {
   return `${prefix}-${String(Date.now())}-${String(counter)}`;
 }
 
-// De foutmelding of -code van een afgewezen belofte: een pg-fout, een AppError of iets anders.
+// The error message or code of a rejected promise: a pg error, an AppError or something else.
 export function messageOf(reason: unknown): string {
   return reason instanceof Error ? reason.message : String(reason);
 }
@@ -101,7 +101,7 @@ export function codeOf(reason: unknown): string | undefined {
   return undefined;
 }
 
-// De reden van een afgewezen belofte, of undefined als hij slaagde (voor Promise.allSettled).
+// The reason of a rejected promise, or undefined if it succeeded (for Promise.allSettled).
 export function reasonOf(result: PromiseSettledResult<unknown>): unknown {
   return result.status === 'rejected' ? result.reason : undefined;
 }

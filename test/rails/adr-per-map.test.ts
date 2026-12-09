@@ -6,10 +6,11 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { documentKind } from '../../rails/hooks/lib/document-state.mjs';
 import { docsKrimp, docsViolations } from '../../scripts/kit/check-docs.mjs';
 
-// templateregime/AC-9 (ADR 0089 punt 1, 4 en 6): `check-docs` toetst `docs/adr/`, `docs/specs/`, `docs/template/adr/` en
-// `docs/template/specs/` gelijk: links, statuswoorden, unieke nummers per map, kopnummer gelijk aan bestandsnummer en AC naar
-// test. Een nummer telt per map; de reeks 0001-0099 / 0100+ bestaat niet meer. In de twee templatemappen is een vervallen of
-// vervangen document rood (vervallen-documenten-weg/AC-6); in `docs/specs/` en `docs/adr/` blijft elke geldige status groen.
+// templateregime/AC-9 (ADR 0089 point 1, 4 and 6): `check-docs` tests `docs/adr/`, `docs/specs/`, `docs/template/adr/`
+// and `docs/template/specs/` alike: links, status words, unique numbers per directory, heading number equal to file
+// number and AC to test. A number counts per directory; the range 0001-0099 / 0100+ no longer exists. In the two
+// template directories a withdrawn or superseded document is red (vervallen-documenten-weg/AC-6); in `docs/specs/` and
+// `docs/adr/` every valid status stays green.
 const dirs: string[] = [];
 beforeEach(() => {
   vi.stubEnv('GITHUB_ACTIONS', 'false');
@@ -66,7 +67,8 @@ function repo(files: Record<string, string>): string {
   return root;
 }
 
-// Alleen de meldingen over de documentmappen: de fixture is bewust klein en de rest van check-docs doet hier niet mee.
+// Only the reports about the document directories: the fixture is small on purpose and the rest of check-docs does
+// not take part here.
 const DOCUMENT = /^docs:(?:docs\/(?:template\/)?(?:adr|specs)\/|(?:template\/)?adr:\d{4}:dubbel|ac:)/;
 
 async function sleutels(files: Record<string, string>): Promise<string[]> {
@@ -178,9 +180,9 @@ describe('templateregime/AC-9 statuswoorden', () => {
   });
 });
 
-// vervallen-documenten-weg/AC-6: in de twee templatemappen staat geen vervallen of vervangen document; in `docs/specs/` en
-// `docs/adr/` (een app) blijft elke geldige status toegestaan. De groene gevallen toetsen alleen dat de sleutel
-// `vervallen-in-template` ontbreekt: een `gebouwd`-fixture zonder test geeft terecht een `docs:ac:`-sleutel (AC-dekking).
+// vervallen-documenten-weg/AC-6: the two template directories hold no withdrawn or superseded document; in
+// `docs/specs/` and `docs/adr/` (an app) every valid status stays allowed. The green cases test only that the key
+// `vervallen-in-template` is missing: a `gebouwd` fixture without a test rightly gives a `docs:ac:` key (AC coverage).
 const VERVALLEN_IN_TEMPLATE = 'vervallen-in-template';
 const MELDING = (pad: string): string =>
   `${pad}: een vervallen of vervangen document staat niet in docs/template/ (R-CI-06); verhuis levende AC's naar een levende spec en verwijder het, git is de historie`;
@@ -288,8 +290,8 @@ describe('templateregime/AC-9 links', () => {
 describe('templateregime/AC-9 AC naar test voor gebouwde template-specs', () => {
   const SPEC = 'docs/template/specs/kaart.md';
 
-  // ADR 0104: regel 6 is een ratchet tegenover de merge-base (`docsKrimp`): een AC die op main gebouwd was en geen test meer
-  // heeft, is rood. Basis: origin/main met de spec en een dekkende test; de werkmap verandert de test.
+  // ADR 0104: rule 6 is a ratchet against the merge base (`docsKrimp`): an AC that was built on main and no longer has
+  // a test is red. Base: origin/main with the spec and a covering test; the worktree changes the test.
   const BASIS_TEST = 'test/rails/kaart.test.ts';
 
   async function krimpSleutels(head: Record<string, string | null>): Promise<string[]> {

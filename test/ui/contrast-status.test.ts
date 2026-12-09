@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 
-// Spec semantische-tokens, deel 3b: contrast van de statustokens (AC-10) en van elke Notice-toon (AC-12), in licht én
-// donker, met dezelfde berekening als contrast.test.ts (OKLCH → sRGB → WCAG-luminantie). Een ontbrekend token telt als fout.
+// Spec semantische-tokens, part 3b: contrast of the status tokens (AC-10) and of every Notice tone (AC-12), in light and
+// dark, with the same calculation as contrast.test.ts (OKLCH → sRGB → WCAG luminance). A missing token counts as an error.
 const read = (file: string) => readFileSync(path.join(import.meta.dirname, '../../src', file), 'utf8');
 const css = ['core/web/styles/primitives.css', 'core/web/styles/semantic.css', 'web/styles/theme.css']
   .map(read)
@@ -59,7 +59,7 @@ function contrast(foreground: string, background: string): number {
   return ((high ?? 0) + 0.05) / ((low ?? 0) + 0.05);
 }
 
-// Paren onder 4,5:1, of met een ontbrekend token, als leesbare regels; leeg = goed.
+// Pairs below 4,5:1, or with a missing token, as readable lines; empty = good.
 function belowAa(theme: Theme, pairs: readonly (readonly [string, string])[]): string[] {
   const values = tokens(theme);
   return pairs.flatMap(([fg, bg]) => {
@@ -79,8 +79,8 @@ const STATUS_PAIRS = [
   ['--warning-foreground', '--warning'],
 ] as const;
 
-// AC-12: de tonen van Notice met hun tekst-/vlakpaar, uit de recepttekst zelf. Een toon zonder bg-/text-kleur geeft geen
-// paar en laat de test falen.
+// AC-12: the tones of Notice with their text/surface pair, from the recipe text itself. A tone without a bg/text colour gives no
+// pair and makes the test fail.
 const SIZES = new Set(['sm', 'base', 'lg', 'xl', '2xl']);
 const toneBlock = /tone:\s*\{([^}]*)\}/.exec(read('core/web/ui/notice.tsx'))?.[1] ?? '';
 const noticeTones = [...toneBlock.matchAll(/^\s+(\w+): '([^']*)'/gm)].map((match) => {

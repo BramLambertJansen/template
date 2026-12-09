@@ -1,25 +1,25 @@
-// De tweede bouw van check:snapshot (spec template-update, AC-7): is er een toegevoegde migratie die niet later is dan de
-// nieuwste bestaande, onder welke namen komen de toegevoegde migraties dan in de bouw op volgorde van binnenkomst. De
-// aanleiding is dezelfde selectie als de volgorderegel in check-migrations.mjs (op main tegen de eerste ouder van HEAD), maar
-// zonder de uitzondering voor een templatemigratie: juist de migratie die check:migrations doorlaat, moet bewezen worden. De
-// template-ref wordt niet gelezen.
-// Productie heeft de bestaande migraties al en past daarna alle nieuwe toe op versievolgorde. Daarom krijgt ELKE toegevoegde
-// migratie een nieuwe naam, niet alleen de oudere: allemaal later dan elke versie in db/migrations, in hun onderlinge
-// versievolgorde. Zo blijft een latere toegevoegde migratie ná een oudere toegevoegde waar ze van afhangt. De naam verschilt
-// alleen in de versie. Dit script wijzigt niets; scripts/runner.sh gen-volgorde hernoemt in de tijdelijke invoermap.
-// CLI: per migratie één regel `<bestandsnaam> <nieuwe bestandsnaam>`, niets als er geen is. Is origin/main niet te lezen,
-// dan faalt het script: onleesbaar telt als fout.
+// The second build of check:snapshot (spec template-update, AC-7): when there is an added migration that is not later
+// than the newest existing one, under which names the added migrations then enter the build in order of arrival. The
+// trigger is the same selection as the order rule in check-migrations.mjs (on main against the first parent of HEAD), but
+// without the exception for a template migration: exactly the migration that check:migrations lets through must be
+// proven. The template ref is not read.
+// Production already has the existing migrations and then applies all new ones in version order. So EVERY added
+// migration gets a new name, not only the older ones: all later than every version in db/migrations, in their mutual
+// version order. So a later added migration stays after an older added one it depends on. The name differs only in the
+// version. This script changes nothing; scripts/runner.sh gen-volgorde renames in the temporary input directory.
+// CLI: per migration one line `<bestandsnaam> <nieuwe bestandsnaam>`, nothing when there is none. When origin/main
+// cannot be read, the script fails: unreadable counts as an error.
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import { BASE, baseOnleesbaar, DIR, NAAM, ouderToegevoegd, vergelijkingspunt } from './check-migrations.mjs';
 
 const HOOGSTE = 99_999_999_999_999;
 
-/** @typedef {{ van: string, naar: string }} Hernoeming bestandsnamen in db/migrations, geen paden */
+/** @typedef {{ van: string, naar: string }} Hernoeming file names in db/migrations, not paths */
 
 /**
  * @param {string} naam
- * @returns {number | undefined} de versie van een migratienaam, undefined als de naam de vaste vorm niet heeft
+ * @returns {number | undefined} the version of a migration name, undefined when the name does not have the fixed form
  */
 function versie(naam) {
   const gevonden = NAAM.exec(naam)?.[1];
@@ -27,16 +27,16 @@ function versie(naam) {
 }
 
 /**
- * Een derde argument (de template-ref, zoals bij `migratieFouten`) mag meegegeven worden en wordt genegeerd.
+ * A third argument (the template ref, as with `migratieFouten`) may be passed and is ignored.
  * @param {string} [root]
  * @param {string} [base]
- * @returns {Hernoeming[]} elke toegevoegde migratie, op versievolgorde; leeg als geen ervan ouder is dan een bestaande
+ * @returns {Hernoeming[]} every added migration, in version order; empty when none of them is older than an existing one
  */
 export function volgordeHernoemingen(root = '.', base = BASE) {
   const punt = vergelijkingspunt(root, base);
   if (punt === undefined) throw new Error(baseOnleesbaar(base));
   if (punt.bestaand === undefined) return [];
-  // Alleen bestanden direct in db/migrations met de vaste naamvorm: dbmate leest geen submappen.
+  // Only files directly in db/migrations with the fixed name form: dbmate reads no subdirectories.
   const namen = (/** @type {readonly string[]} */ paden) =>
     paden
       .filter((pad) => path.posix.dirname(pad) === DIR)

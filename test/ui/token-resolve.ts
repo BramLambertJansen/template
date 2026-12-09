@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
-// Leest de tokendeclaraties van de drie lagen (primitief, component, semantisch) uit de CSS en lost ze op, voor licht en
-// donker (spec app-thema, nulmeting en AC-19). Licht = elke regel waarvan de selectorlijst `:root` bevat (dus ook
-// `:root, [data-app-theme]`); donker = licht plus de regels met `[data-theme='dark']`. Volgorde = die van index.css.
+// Reads the token declarations of the three layers (primitive, component, semantic) from the CSS and resolves them, for light and
+// dark (spec app-thema, baseline and AC-19). Light = every rule whose selector list contains `:root` (so also
+// `:root, [data-app-theme]`); dark = light plus the rules with `[data-theme='dark']`. Order = that of index.css.
 export const TOKEN_FILES = [
   'core/web/styles/primitives.css',
   'core/web/styles/components.css',
@@ -33,8 +33,8 @@ function declarations(body: string): [string, string][] {
   ]);
 }
 
-// De ruwe declaraties per modus, in bronvolgorde: `:root` en `[data-theme='dark']` hebben dezelfde specificiteit, dus
-// in de cascade wint de latere regel. Een `:root`-override in theme.css (na semantic.css) geldt daardoor ook in donker.
+// The raw declarations per mode, in source order: `:root` and `[data-theme='dark']` have the same specificity, so
+// in the cascade the later rule wins. A `:root` override in theme.css (after semantic.css) therefore also applies in dark.
 export function declaredTokens(css: string, mode: Mode): Map<string, string> {
   const result = new Map<string, string>();
   for (const rule of rules(css)) {
@@ -44,9 +44,9 @@ export function declaredTokens(css: string, mode: Mode): Map<string, string> {
   return result;
 }
 
-// Vereenvoudigt `max(…)`/`min(…)` als alle argumenten gelijk zijn, of allemaal een getal met dezelfde eenheid: zo is
-// `max(var(--density-focus-ring), 2px)` met `--density-focus-ring: 2px` opgelost gelijk aan `2px`, net als nu
-// `--focus-ring-width: 2px`. Andere functies (`calc()`, gemengde eenheden) blijven letterlijk staan.
+// Simplifies `max(…)`/`min(…)` when all arguments are equal, or all a number with the same unit: so
+// `max(var(--density-focus-ring), 2px)` with `--density-focus-ring: 2px` resolves equal to `2px`, just like the current
+// `--focus-ring-width: 2px`. Other functions (`calc()`, mixed units) stay literal.
 function simplify(value: string): string {
   let current = value;
   for (let depth = 0; depth < MAX_DEPTH; depth += 1) {
@@ -65,7 +65,7 @@ function simplify(value: string): string {
   return current;
 }
 
-// Lost elke `var(--x)` (ook `var(--x, terugval)`) in een waarde op, tot er geen meer over is.
+// Resolves every `var(--x)` (also `var(--x, terugval)`) in a value, until none is left.
 export function resolveValue(values: ReadonlyMap<string, string>, value: string): string {
   let current = value;
   for (let depth = 0; depth < MAX_DEPTH; depth += 1) {
@@ -89,7 +89,7 @@ export function resolveTokens(css: string, mode: Mode): Record<string, string> {
   return Object.fromEntries(names.map((name) => [name, resolveValue(declared, declared.get(name) ?? '')]));
 }
 
-// De opgeloste tokens uit de huidige CSS in src/, licht en donker.
+// The resolved tokens from the current CSS in src/, light and dark.
 export function currentTokens(): Record<Mode, Record<string, string>> {
   const css = TOKEN_FILES.map(readSource).join('\n');
   return { licht: resolveTokens(css, 'licht'), donker: resolveTokens(css, 'donker') };

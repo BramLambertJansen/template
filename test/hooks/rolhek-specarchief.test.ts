@@ -2,9 +2,10 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 
-// docs/specs/specarchief-en-bouwvorm.md (ADR 0080 punt 1), AC-3 vooraf: het rolhek weigert elke rol elke schrijfactie in
-// docs/specs/archief/ met de melding uit Hergebruik en UX; alleen `git mv docs/specs/<naam> docs/specs/archief/` met dezelfde
-// naam gaat door. Vorm van rolhek-archief-bash.test.ts en rolhek-archief.test.ts.
+// docs/specs/specarchief-en-bouwvorm.md (ADR 0080 point 1), AC-3 beforehand: the role gate refuses every role every
+// write action in docs/specs/archief/ with the message from Reuse and UX; only
+// `git mv docs/specs/<naam> docs/specs/archief/` with the same name passes. Shape of rolhek-archief-bash.test.ts and
+// rolhek-archief.test.ts.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 type Ctx = Parameters<typeof decide>[1];

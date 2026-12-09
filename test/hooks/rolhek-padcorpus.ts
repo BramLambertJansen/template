@@ -1,30 +1,34 @@
-// Corpus van de padbeslissingen van het rolhek over Bash-commando's (rolhek-vooraf/AC-1, ADR 0071). Elke rij is een
-// bestaand testgeval uit de bron, met de uitkomst die de toets vooraf nu geeft (ook doorlaten). `bestanden` is wat het rolhek vooraf leest
-// (null: bestaat niet); `rolhek-padcorpus.test.ts` toetst elke rij vooraf en speelt hem na in de kooi.
+// Corpus of the path decisions of the role gate on Bash commands (rolhek-vooraf/AC-1, ADR 0071). Each row is an
+// existing test case from the source, with the outcome the check beforehand gives now (letting through too).
+// `bestanden` is what the role gate reads beforehand (null: does not exist); `rolhek-padcorpus.test.ts` checks each
+// row beforehand and replays it in the cage.
 export type Uitkomst = 'deny' | 'ask' | 'melding' | 'door';
 
 export interface Rij {
   readonly bron: string;
   readonly commando: string;
-  /** '' is de hoofdsessie. */
+  /** '' is the main session. */
   readonly rol: string;
   readonly bestanden: Readonly<Record<string, string | null>>;
   readonly mappen?: readonly string[];
   readonly gecommit?: readonly string[];
   readonly lijsten?: Readonly<Record<string, readonly string[]>>;
-  /** Paden die git in de index volgt (rolhek-lezen/AC-11): wat `ctx.gevolgd(paden)` als gevolgd meldt. Zonder veld bestaat `ctx.gevolgd` niet. */
+  /**
+   * Paths git tracks in the index (rolhek-lezen/AC-11): what `ctx.gevolgd(paden)` reports as tracked. Without the
+   * field `ctx.gevolgd` does not exist.
+   */
   readonly gevolgd?: readonly string[];
   readonly onderhoud?: true;
   readonly branch?: string;
   readonly uitkomst: Uitkomst;
-  /** Shell na de startcommit (tweede commit, stash, vuile werkmap). */
+  /** Shell after the start commit (second commit, stash, dirty worktree). */
   readonly na?: string;
-  /** Shell vóór het commando, in dezelfde kooi (bestanden in /tmp). */
+  /** Shell before the command, in the same cage (files in /tmp). */
   readonly tmp?: string;
-  /** Uitkomst achteraf als die bewust afwijkt van de uitkomst vooraf, met de reden. */
+  /** Outcome afterwards when it deliberately differs from the outcome beforehand, with the reason. */
   readonly achteraf?: Uitkomst;
   readonly reden?: string;
-  /** Uitkomst achteraf als een rij die hier niets verandert, elders wel iets verandert (gawk op CI, een snellere of tragere runner). */
+  /** Outcome afterwards when a row that changes nothing here changes something elsewhere (gawk on CI, runner speed). */
   readonly alsVeranderd?: Uitkomst;
 }
 
@@ -3512,11 +3516,12 @@ export const PADCORPUS: readonly Rij[] = [
   ...leesRijen(),
 ];
 
-// rolhek-lezen/AC-11 (ADR 0099): de `sed`- en `ls`-vormen van de reviewer. De reviewer mag `sed -n '<a>p'` en `sed -n '<a>,<b>p'` op een
-// gevolgd bestand en `ls` met een cluster uit `1aAlhdrtSRF` op een pad in de repo; elke andere vorm of elk ander pad is dicht. Elke
-// geweigerde rij heeft een basis die doorgaat (de eerste rij van elk blok). Voor de andere rollen verandert niets: `sed -n '1w x'` en
-// `sed -n '1e touch x'` gaan daar nog door (bekend gat, spec rolhek-lezen OV-5), met een kitscriptnaam erin geweigerd (AC-17).
-// (Een functie in plaats van losse constanten: `PADCORPUS` roept hem aan vóór deze plek is geïnitialiseerd.)
+// rolhek-lezen/AC-11 (ADR 0099): the `sed` and `ls` forms of the reviewer. The reviewer may run `sed -n '<a>p'` and
+// `sed -n '<a>,<b>p'` on a tracked file and `ls` with a cluster from `1aAlhdrtSRF` on a path in the repo; every other
+// form or path is closed. Every refused row has a base that passes (the first row of each block). For the other roles
+// nothing changes: `sed -n '1w x'` and `sed -n '1e touch x'` still pass there (known gap, spec rolhek-lezen OV-5),
+// refused with a kit script name in it (AC-17).
+// (A function instead of separate constants: `PADCORPUS` calls it before this place is initialised.)
 function leesRijen(): readonly Rij[] {
   const sedBasis = "sed -n '1,20p' docs/framework.md";
   const reviewer = (commando: string, uitkomst: Uitkomst, bestanden: Rij['bestanden'] = {}): Rij => ({
@@ -3555,7 +3560,7 @@ function leesRijen(): readonly Rij[] {
     'ls -lZ docs',
     'ls docs -a',
   ];
-  // Hetzelfde commando als de basis, maar `ctx.gevolgd` meldt het pad niet: dicht.
+  // The same command as the base, but `ctx.gevolgd` does not report the path: closed.
   const zonderGevolgd: Rij = {
     ...reviewer(sedBasis, 'deny'),
     bron: 'rolhek-lezen/AC-11 (pad niet gevolgd)',

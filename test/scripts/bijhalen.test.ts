@@ -20,16 +20,16 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 
-// bijhalen (docs/template/specs/bijhalen.md): `main` zet een merge met origin/main in de index en MERGE_HEAD, `volg <ref>`
-// zet de branch met een fast-forward op een opvolger en `terug` breekt die merge af, zonder beschermde paden te schrijven.
-// AC-1 t/m AC-3 toetsen de pure functies met een geïnjecteerde `schrijfbaar` en `io`; AC-4 t/m AC-12 draaien het script als
-// subproces in een echte git-fixture (lokale ref refs/remotes/origin/main, zonder ondertekening of hooks). In de fixture
-// zijn de beschermde paden schrijfbaar, dus de tests toetsen dat het script ze niet aanraakt. De module wordt dynamisch
-// geladen, zodat een ontbrekende export een falende assertie is en geen importfout.
+// bijhalen (docs/template/specs/bijhalen.md): `main` puts a merge with origin/main in the index and MERGE_HEAD, `volg <ref>`
+// moves the branch with a fast-forward to a successor and `terug` aborts that merge, without writing protected paths.
+// AC-1 to AC-3 test the pure functions with an injected `schrijfbaar` and `io`; AC-4 to AC-12 run the script as a
+// subprocess in a real git fixture (local ref refs/remotes/origin/main, without signing or hooks). In the fixture the
+// protected paths are writable, so the tests check that the script does not touch them. The module is loaded
+// dynamically, so a missing export is a failing assertion and not an import error.
 const REPO = path.join(import.meta.dirname, '../..');
 const SCRIPT = path.join(REPO, 'scripts/kit/bijhalen.mjs');
 const MODULE = '../../scripts/kit/bijhalen.mjs';
-// Een ontbrekende module wordt null, zodat elke test op een assertie faalt en niet op het laden.
+// A missing module becomes null, so every test fails on an assertion and not on loading.
 const mod: unknown = await import(MODULE).catch((): unknown => null);
 
 const GEBRUIK = 'Gebruik: node scripts/kit/bijhalen.mjs main | volg <ref> | terug';
@@ -66,7 +66,7 @@ function strings(raw: unknown): string[] {
 
 function exportFn(naam: string): (...args: unknown[]) => unknown {
   const f: unknown = typeof mod === 'object' && mod !== null ? Reflect.get(mod, naam) : undefined;
-  // Een assertie (geen throw): een ontbrekende export is een falende test, geen import- of typefout.
+  // An assertion (no throw): a missing export is a failing test, not an import or type error.
   expect(typeof f, `export ${naam}`).toBe('function');
   if (typeof f !== 'function') return () => undefined;
   return (...args) => {
@@ -163,7 +163,7 @@ describe('bijhalen: pasWerkmapToe', () => {
     uitvoerbaar,
   });
 
-  // In-memory io; `faalOp` is het pad waarvan schrijf een fout gooit (zonder iets te wijzigen).
+  // In-memory io; `faalOp` is the path for which schrijf throws an error (without changing anything).
   function geheugen(start: Record<string, Staat>, faalOp: string | null) {
     const winkel = new Map(Object.entries(start));
     const io = {
@@ -216,7 +216,7 @@ describe('bijhalen: pasWerkmapToe', () => {
   });
 });
 
-// Git-fixtures.
+// Git fixtures.
 const dirs: string[] = [];
 
 afterEach(() => {
@@ -292,7 +292,7 @@ function commit(dir: string, bericht: string): string {
   return gitUit(dir, 'rev-parse', 'HEAD');
 }
 
-// Schone branch `feat` op een basiscommit; docs/run.sh is uitvoerbaar.
+// Clean branch `feat` on a base commit; docs/run.sh is executable.
 function maakFix(): Fix {
   const dir = tmp('bh-repo-');
   gitUit(dir, 'init', '-q', '-b', 'main');
@@ -304,7 +304,7 @@ function maakFix(): Fix {
   return { dir, tmpmap: tmp('bh-tmpdir-'), base };
 }
 
-// Commit op de basis via een losse HEAD, zodat de werkmap van `feat` ongemoeid blijft.
+// Commit on the base via a detached HEAD, so the worktree of `feat` stays untouched.
 function maakCommit(fix: Fix, w: Wijziging): string {
   gitUit(fix.dir, 'switch', '-q', '--detach', fix.base);
   pas(fix.dir, w);
@@ -317,7 +317,7 @@ function zetOrigin(fix: Fix, sha: string): void {
   gitUit(fix.dir, 'update-ref', 'refs/remotes/origin/main', sha);
 }
 
-// `feat` met eventueel een eigen commit, en origin/main op de basis plus `origin`.
+// `feat` with an optional commit of its own, and origin/main on the base plus `origin`.
 function fixScen(eigen: Wijziging | null, origin: Wijziging): Scen {
   const fix = maakFix();
   if (eigen !== null) {
@@ -329,7 +329,7 @@ function fixScen(eigen: Wijziging | null, origin: Wijziging): Scen {
   return { ...fix, origin: sha };
 }
 
-// origin/main met een andere historie (geen gemeenschappelijke voorouder).
+// origin/main with a different history (no common ancestor).
 function maakWees(fix: Fix): string {
   gitUit(fix.dir, 'switch', '-q', '--orphan', 'wees');
   schrijfBestand(fix.dir, 'wees.md', 'x\n');
@@ -353,7 +353,7 @@ function draai(fix: Fix, ...args: string[]): Uitvoer {
 function leesBestand(pad: string): string | null {
   let fd: number | null = null;
   try {
-    // Eén open met O_NOFOLLOW; modus en inhoud komen van dezelfde fd (geen lstat-dan-lees).
+    // One open with O_NOFOLLOW; mode and content come from the same fd (no lstat-then-read).
     fd = openSync(pad, constants.O_RDONLY | constants.O_NOFOLLOW);
     return `${(fstatSync(fd).mode & 0o777).toString(8)}:${readFileSync(fd).toString('hex')}`;
   } catch {
@@ -391,7 +391,7 @@ const OPNAME_PADS = [
   SKILL,
 ];
 
-// Toestand van HEAD, refs, index, status en bestanden, om "byte voor byte gelijk" te toetsen.
+// State of HEAD, refs, index, status and files, to test "byte for byte equal".
 function opname(fix: Fix) {
   const d = fix.dir;
   return {
@@ -415,7 +415,7 @@ function regelsNa(uit: string, kop: string): string[] {
   return eind < 0 ? rest : rest.slice(0, eind);
 }
 
-// Het blok met beschermde paden: `<pad> ← <tmp-pad>` of `<pad> verwijderen (eigenaar)`.
+// The block with protected paths: `<pad> ← <tmp-pad>` or `<pad> verwijderen (eigenaar)`.
 type BlokRegel = { pad: string; tmp: string | null };
 
 function blok(uit: string): BlokRegel[] {
@@ -440,7 +440,7 @@ function weigert(fix: Fix, args: string[], melding: string): string {
   return r.uit;
 }
 
-// Toestand na AC-4: `bijhalen.mjs main` is geslaagd (de assertie op de exitcode zit hier).
+// State after AC-4: `bijhalen.mjs main` has succeeded (the assertion on the exit code is here).
 function naMain() {
   const fix = fixScen(EIGEN, BEWERKING);
   const headVoor = gitUit(fix.dir, 'rev-parse', 'HEAD');
@@ -794,7 +794,7 @@ describe('bijhalen: extra dekking uit de bouwreview (git-fixture)', () => {
     },
   );
 
-  // Faalt een stap na de werkmapbestanden, dan staat alles terug en meldt het script "alles is teruggezet".
+  // If a step after the worktree files fails, everything is restored and the script reports "alles is teruggezet".
   function teruggezet(fix: Fix, args: string[]): string {
     const voor = opname(fix);
     const r = draai(fix, ...args);

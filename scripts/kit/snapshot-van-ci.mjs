@@ -10,9 +10,9 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { gitText, repositoryName } from '../../rails/hooks/lib/authority-context.mjs';
-import { parsePullRequest } from './github-evidence.mjs';
+import { logLines, parsePullRequest, ZONDER_BIN } from './github-evidence.mjs';
 import { maakApi } from './pr-log.mjs';
-import { ZONDER_BIN } from './pr-merge.mjs';
+import { veld } from './veld.mjs';
 
 /** The only paths this script writes, in the order of check-snapshot.sh. */
 export const GEGENEREERD = /** @type {const} */ (['db/schema.snapshot.sql', 'src/api/db/schema.ts']);
@@ -21,19 +21,10 @@ export const JOB = 'gate:slow (check:snapshot)';
 const WORKFLOW = '.github/workflows/ci.yml';
 const BEGIN = /^>>> snapshot-van-ci begin (\S+) sha256=([0-9a-f]{64})$/;
 const EIND = '<<< snapshot-van-ci eind ';
-// GitHub puts a timestamp before every line of a job log (`2026-11-30T09:12:00.1234567Z `), also before an empty line.
-const STEMPEL = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z ?/;
 const LOG_ZIEN = 'lees de oorzaak in de joblog (hoofdsessie: pnpm pr:log <nr>)';
 
 /** @typedef {import('./pr-log.mjs').Api} Api */
 /** @typedef {Record<string, string>} Bestanden */
-
-/** @param {unknown} waarde @param {string} sleutel @returns {unknown} */
-function veld(waarde, sleutel) {
-  return typeof waarde === 'object' && waarde !== null
-    ? Object.entries(waarde).find(([k]) => k === sleutel)?.[1]
-    : undefined;
-}
 
 /** The PR number, or an error with the usage line. @param {readonly string[]} args */
 export function argumenten(args) {
@@ -41,14 +32,6 @@ export function argumenten(args) {
   if (args.length !== 1 || !/^[1-9]\d*$/.test(nummer ?? ''))
     throw new Error('Gebruik: pnpm db:generate --van-pr <nummer>');
   return Number(nummer);
-}
-
-/** The lines of a job log without BOM, `\r` and timestamp. @param {string} log */
-function logRegels(log) {
-  return log
-    .replace(/^\uFEFF/u, '')
-    .split('\n')
-    .map((regel) => regel.replace(/\r$/, '').replace(STEMPEL, ''));
 }
 
 /** @param {string} tekst */
@@ -74,7 +57,7 @@ function blokVanaf(regels, begin, kop) {
  * sha256 that does not match throws; without markers the result is empty. @param {string} log @returns {Bestanden}
  */
 export function snapshotBlokken(log) {
-  const regels = logRegels(log);
+  const regels = logLines(log);
   /** @type {Bestanden} */
   const bestanden = {};
   for (let index = 0; index < regels.length; index += 1) {

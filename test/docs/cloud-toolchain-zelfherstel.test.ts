@@ -1,20 +1,21 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
-// Spec cloud-toolchain-zelfherstel, AC-12: de documentatie zegt dat de omgevingscache niet vervalt bij een pin-bump, dat de
-// startup-hook dan herstelt als de invoer gelijk is aan main, en wat een sessie ziet en doet; R-TOOL-01 noemt ADR 0112.
+// Spec cloud-toolchain-zelfherstel, AC-12: the documentation says that the environment cache is not invalidated by a pin
+// bump, that the startup hook then repairs it if the input equals main, and what a session sees and does; R-TOOL-01 names
+// ADR 0112.
 const lees = (pad: string) => readFileSync(new URL(`../../${pad}`, import.meta.url), 'utf8');
 const environment = lees('docs/ENVIRONMENT.md');
 const framework = lees('docs/framework.md');
 
-/** De tekst van een ##-sectie tot de volgende ##-kop. */
+/** The text of a ## section up to the next ## heading. */
 function sectie(tekst: string, kop: string): string {
   const deel = tekst.split(new RegExp(`^## ${kop}$`, 'm'))[1];
   if (deel === undefined) throw new Error(`sectie "## ${kop}" ontbreekt`);
   return deel.split(/^## /m)[0] ?? '';
 }
 
-/** De kop (###) of lijstitem (- **...**) in Problemen die `✗ toolchain ontbreekt` in de cloud behandelt, met zijn tekst. */
+/** The heading (###) or list item (- **...**) in Problemen that covers `✗ toolchain ontbreekt` in the cloud, with its text. */
 function cloudProbleem(problemen: string): string {
   const koppen = problemen.split(/^(?=### )/m).filter((deel) => deel.startsWith('### '));
   const kop = koppen.find((deel) => /^### .*✗ toolchain ontbreekt/.test(deel) && /cloud/i.test(deel.split('\n')[0] ?? ''));

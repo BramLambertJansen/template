@@ -5,9 +5,9 @@ import { unsafeCast } from '#core/shared/unsafe-cast.ts';
 import { buildApp, type BuildAppConfig } from './app.ts';
 import type { AppServices } from './services.ts';
 
-// Spec release-versie (docs/template/specs/release-versie.md), AC-8, het deel van de app: buildApp geeft `build` uit zijn
-// config door aan createApp, zodat GET /api/health hem toont. Health raakt auth, database en services niet; de nagebootste
-// onderdelen bewijzen dat.
+// Spec release-versie (docs/template/specs/release-versie.md), AC-8, the app's part: buildApp passes `build` from its
+// config on to createApp, so that GET /api/health shows it. Health does not touch auth, database or services; the
+// mocked parts prove that.
 function config(): BuildAppConfig {
   const getSession = vi.fn<AuthGateway['getSession']>(() => Promise.reject(new Error('health vraagt geen sessie')));
   const handler = vi.fn<AuthGateway['handler']>(() => Promise.reject(new Error('health raakt auth niet')));

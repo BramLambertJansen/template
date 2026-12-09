@@ -373,7 +373,7 @@ and AC-5 and the 6.2 sentence of AC-15.
   (new), which `github-ruleset.test.ts`, `ruleset-controle.test.ts` and `nieuwe-app-repo-instellingen.test.ts` import;
   no second copy (change of `github-ruleset.test.ts` with a reason in the PR, R-TEST-02). Before the tests the developer puts down `scripts/kit/ruleset-controle.mjs` (new) as a
   stub with the final exports and an empty list as the outcome, so that a test fails on an assertion.
-- `test/scripts/doctor.test.ts`: AC-13. `test/scripts/dev.test.ts` with fake `docker`: AC-14.
+- `test/scripts/doctor-resultaat.test.ts`: AC-13. `test/scripts/dev.test.ts` with fake `docker`: AC-14.
   `test/scripts/bootstrap.test.ts` with fake `mise`, `pnpm` and doctor on `PATH` in a fixture copy: AC-17.
 - The IPv6 cases of AC-6 and AC-14 with an injected bind function that reports `[::1]:5173` as taken, so that they can also fail on
   a machine without IPv6; `dev.mjs` imports the free function from `nieuwe-app.mjs`, so that there is one free rule.

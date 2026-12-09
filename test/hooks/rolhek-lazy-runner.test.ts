@@ -84,7 +84,7 @@ test.each(['pnpm test:db', 'pnpm run gate:slow', 'pnpm ui:check', 'pnpm gate:fas
   },
 );
 
-// Het echte entry-script, met een runner-authority waarvan trustedRunner gooit (via een resolve-hook): faalt dicht.
+// The real entry script, with a runner-authority whose trustedRunner throws (via a resolve hook): fails closed.
 test('CLI: gooit de runnerfunctie, dan weigert het rolhek met exit 2', () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'rolhek-runner-gooit-'));
   try {

@@ -2,8 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { createOutboundClient } from './create.ts';
 import { OutboundConfigError, type OutboundConfig } from './index.ts';
 
-// Spec uitgaande-client AC-8: opstartfouten. Geen netwerk: createOutboundClient controleert alleen de configuratie.
-// Harde grenzen uit de spec: timeoutMs 10 000, budgetMs 20 000, maxAttempts 5.
+// Spec uitgaande-client AC-8: startup errors. No network: createOutboundClient only checks the configuration.
+// Hard limits from the spec: timeoutMs 10 000, budgetMs 20 000, maxAttempts 5.
 
 const valid: OutboundConfig = {
   name: 'partner',

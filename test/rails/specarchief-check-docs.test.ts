@@ -5,8 +5,9 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { docsKrimp, docsViolations } from '../../scripts/kit/check-docs.mjs';
 
-// docs/specs/specarchief-en-bouwvorm.md (ADR 0080): `check-docs` (docsViolations) op echte, tijdelijke git-repositories.
-// Links vanuit en naar het specarchief (AC-4), een naam in beide mappen (AC-5), het AC-verlies van regel 6 (AC-7, ADR 0104) en de oude statusvorm met SHA (AC-11). Vorm van archief-spec-links en archief-check-docs.
+// docs/specs/specarchief-en-bouwvorm.md (ADR 0080): `check-docs` (docsViolations) on real, temporary git repositories.
+// Links from and to the spec archive (AC-4), a name in both directories (AC-5), the AC loss of rule 6 (AC-7, ADR 0104)
+// and the old status form with SHA (AC-11). Shape of archief-spec-links and archief-check-docs.
 const mappen: string[] = [];
 
 beforeEach(() => {
@@ -34,7 +35,7 @@ async function meldingen(files: Record<string, string>): Promise<string[]> {
   return (await docsViolations(repo(files))).map(({ message }) => message);
 }
 
-/** De linkmeldingen ("wijst naar niets") over `file`. */
+/** The link messages ("wijst naar niets") about `file`. */
 async function linkMeldingen(files: Record<string, string>, file: string): Promise<string[]> {
   return (await meldingen(files)).filter(
     (message) => message.startsWith(`${file}:`) && message.includes('wijst naar niets'),
@@ -98,9 +99,9 @@ describe('specarchief-en-bouwvorm/AC-5: een naam uit het archief komt niet terug
   });
 });
 
-// ADR 0104: het merkteken `(nog niet gebouwd)` vervalt; een AC zonder test is vanzelf niet gebouwd. Regel 6 is een ratchet
-// tegenover de merge-base: alleen het verlies van een AC die op main gebouwd was, is rood. Een nieuwe AC zonder test is dat
-// niet, ook niet zonder markering.
+// ADR 0104: the marker `(nog niet gebouwd)` is dropped; an AC without a test is not built by itself. Rule 6 is a
+// ratchet against the merge base: only the loss of an AC that was built on main is red. A new AC without a test is
+// not, not even without a marker.
 describe('specarchief-en-bouwvorm/AC-7: regel 6 telt alleen het verlies van een gebouwde AC', () => {
   const TEST = { 'test/demo.test.ts': "test('demo/AC-1 werkt', () => {});\n" };
   const SPEC = 'docs/specs/demo.md';
@@ -111,7 +112,7 @@ describe('specarchief-en-bouwvorm/AC-7: regel 6 telt alleen het verlies van een 
     '- **demo/AC-2** — Gegeven meer, dan meer.',
   ];
 
-  /** Basis (origin/main): spec met AC-1 en AC-2 en een test voor AC-1; head: `head` (null verwijdert). */
+  /** Base (origin/main): spec with AC-1 and AC-2 and a test for AC-1; head: `head` (null removes). */
   const verlies = async (head: Record<string, string | null>): Promise<string[]> => {
     const root = repo({ ...TEST, [SPEC]: spec('goedgekeurd', 'demo', acs) });
     execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'basis'], { cwd: root });

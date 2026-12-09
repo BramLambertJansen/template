@@ -5,7 +5,7 @@
 // Only `node:` modules, so that the file also works on its own in ~/setup, before the clone. It never starts a container, a
 // package manager or a root command and does not push; other programs only with an argument list, without a shell.
 // Only `repo-instellingen --controleer` loads a repo module (scripts/kit/ruleset-controle.mjs, dynamically, behaviour 7).
-// scripts/dev.mjs imports `isVrij` and `testBind`: one definition of free.
+// scripts/dev.mjs imports `isVrij` and `testBind`: one definition of a free port.
 // Tested in test/scripts/nieuwe-app*.test.ts and test/scripts/dev.test.ts.
 import { execFileSync } from 'node:child_process';
 import {
@@ -72,8 +72,10 @@ const URL_POORT = /^([a-z][a-z0-9+.-]*:\/\/(?:[^@/]*@)?[^:/?#]*:)(\d+)/i;
  * @typedef {{ cwd: string, gitRoot: string | null, root: string, map: string, waarden: Record<string, unknown> }} Context
  */
 
-// --- helpers --------------------------------------------------------------------------------------------------------------
+// --- helpers ---------------------------------------------------------------------------------------------------------
 
+// Own copy of the shared `veld` (./veld.mjs): this script runs alone in ~/setup before the clone, so it imports only
+// `node:` modules (nieuwe-app-script/AC-1).
 /** @param {unknown} waarde @param {string} naam @returns {unknown} */
 function veld(waarde, naam) {
   if (typeof waarde !== 'object' || waarde === null) return undefined;
@@ -146,7 +148,7 @@ function tekstOptie(waarden, naam) {
   return typeof waarde === 'string' ? waarde : undefined;
 }
 
-// --- output per step and the result file ------------------------------------------------------------------------------
+// --- output per step and the result file -----------------------------------------------------------------------------
 
 class Verloop {
   /** @param {string} commando @param {boolean} dryRun */
@@ -213,7 +215,7 @@ class Verloop {
   }
 }
 
-// --- poorten: the free rule, the choice and .env.local ------------------------------------------------------------------------
+// --- poorten: the definition of a free port, the choice and .env.local -----------------------------------------------
 
 /** @type {Bind} */
 function echteBind(poort, host) {
@@ -452,7 +454,7 @@ async function poorten(v, ctx) {
   v.ok('env', '.env.local uit .env.example met de gekozen poorten', true);
 }
 
-// --- koppel (playbook 5.1) -------------------------------------------------------------------------------------------------
+// --- koppel (playbook 5.1) -------------------------------------------------------------------------------------------
 
 const HERSTEL_EIGENAAR = 'stop en leg het de eigenaar voor (docs/nieuwe-app.md, 5.1)';
 
@@ -589,7 +591,7 @@ function koppel(v, ctx) {
   return koppelMerge(v, git, ref);
 }
 
-// --- db-bewijs (playbook 8) --------------------------------------------------------------------------------------------------
+// --- db-bewijs (playbook 8) ------------------------------------------------------------------------------------------
 
 const HERSTEL_BEVINDING =
   'een afwijking is een bevinding over de template: niet repareren, noteren voor de overdracht (docs/nieuwe-app.md, Fase 8)';
@@ -710,7 +712,7 @@ function dbBewijs(v, ctx) {
   return true;
 }
 
-// --- preflight (read-only) ---------------------------------------------------------------------------------------------
+// --- preflight (read-only) -------------------------------------------------------------------------------------------
 
 /** @param {string} bestand */
 function uitvoerbaar(bestand) {
@@ -909,7 +911,7 @@ async function preflight(v, ctx) {
   else v.sla('poorten', `standaardpoort bezet (${bezet.join(', ')}): poorten verschuift naar een vrije set`);
 }
 
-// --- repo-instellingen (playbook 6.1 check and 6.2) ----------------------------------------------------------------------
+// --- repo-instellingen (playbook 6.1 check and 6.2) ------------------------------------------------------------------
 
 const REPO = /^[\w.-]+\/[\w.-]+$/;
 /** GitHub's limit for the description of a repo (spec behaviour 7). */
@@ -966,7 +968,7 @@ const BEVINDING_TEKST = new Map(
 );
 
 /**
- * Per finding a step `fout` (id: the code in lower case, `-` for `_`); without findings the own ok step.
+ * Per finding a step `fout` (id: the code in lower case, `-` for `_`); without findings its own ok step.
  * @param {Verloop} v @param {{ code: string, details: string[] }[]} bevindingen
  * @param {{ repo: string, id: string, ok: string }} stap
  */
@@ -1140,7 +1142,7 @@ async function repoInstellingen(v, ctx) {
   return schrijfInstellingen(v, gh, { repo, beschrijving: tekstOptie(ctx.waarden, 'beschrijving') });
 }
 
-// --- entry point ------------------------------------------------------------------------------------------------------------------
+// --- entry point -----------------------------------------------------------------------------------------------------
 
 /**
  * @typedef {{ opties: Record<string, { type: 'string' | 'boolean' }>, voer: (v: Verloop, ctx: Context) => unknown }} Deelcommando
@@ -1254,7 +1256,7 @@ async function main(argv) {
   const gitRoot = top.ok && top.stdout.trim() !== '' ? top.stdout.trim() : null;
   const map = gitRoot ?? path.join(homedir(), 'setup');
   const bestand = path.join(map, '.template', `nieuwe-app-${naam}.json`);
-  // First remove the own old result: an aborted run or wrong usage leaves no old file behind.
+  // First remove our own old result: an aborted run or wrong usage leaves no old file behind.
   rmSync(bestand, { force: true });
   const waarden = leesOpties(deelcommando, rest);
   if (typeof waarden === 'string') return gebruik(waarden);

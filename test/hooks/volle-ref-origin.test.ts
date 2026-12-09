@@ -7,9 +7,9 @@ import { trustedBase } from '../../rails/hooks/lib/authority-context.mjs';
 import { ankerVerouderd } from '../../rails/hooks/lib/runner-authority.mjs';
 import { changedFiles, sessionStart } from '../../rails/hooks/lib/werkstraat.mjs';
 
-// Leerpunt #932: de hooks lezen de vertrouwde ref met de korte naam `origin/main`. Git zoekt die eerst als
-// `refs/heads/origin/main`, dus een lokale branch met die naam schaduwt de remote-tracking ref. De vier plekken moeten
-// de volle naam `refs/remotes/origin/main` gebruiken.
+// Lesson #932: the hooks read the trusted ref by the short name `origin/main`. Git looks for it first as
+// `refs/heads/origin/main`, so a local branch with that name shadows the remote-tracking ref. The four places must
+// use the full name `refs/remotes/origin/main`.
 const GIT_ENV = {
   GIT_AUTHOR_NAME: 't',
   GIT_AUTHOR_EMAIL: 't@example.com',
@@ -43,7 +43,7 @@ function commit(root: string, rel: string, tekst: string): string {
   return git(root, 'rev-parse', 'HEAD');
 }
 
-/** Commit A met scripts/x.mjs en package.json; geeft root en sha van A. */
+/** Commit A with scripts/x.mjs and package.json; returns root and sha of A. */
 function repoMetA() {
   const root = realpathSync(mkdtempSync(path.join(tmpdir(), 'volle-ref-')));
   dirs.push(root);

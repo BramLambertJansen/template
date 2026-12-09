@@ -198,7 +198,7 @@ A periodic job of the app (for example sending reminders) runs in the core runne
    `src/core/api/jobs` does that, but only with `signal`); log only through `log`, without data, never with `console`.
    Pass `signal` to every call to an external service, so that stopping does not wait for a slow connection.
    **Mail from an app job does not exist yet**: the job `core.mail` only sends the core kinds (`sendCoreMail`,
-   `src/core/api/auth/core-mail.ts`; another kind fails permanently with `INTERNAL_ERROR`). If an app job must send mail,
+   `src/core/api/auth/core-mail.ts`; another kind fails with `INTERNAL_ERROR` and, after `MAIL_MAX_ATTEMPTS` attempts with backoff, permanently). If an app job must send mail,
    first ask the owner for a decision.
 5. **Tests**: a unit test of `run` with a fake `withJob`, and an integration test (`*.int.test.ts`) of the function as
    `app_jobs`. Example: `src/api/jobs/files.ts` with `test/jobs/files-delete-blobs.int.test.ts`.

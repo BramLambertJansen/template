@@ -1,15 +1,15 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
-// Tekstchecks op de skill `security-review` en haar frontmatter. Dit bewijst niet dat `context: fork` runtime wordt
-// afgedwongen; het legt vast dat de skill de reviewer-agent aanwijst en de gerichte controlepunten benoemt.
-// Het schrijfloze toolgereedschap van de reviewer staat al in test/hooks/agents.test.ts.
+// Text checks on the skill `security-review` and its frontmatter. This does not prove that `context: fork` is enforced
+// at runtime; it pins that the skill names the reviewer agent and names the targeted checkpoints.
+// The write-free tool set of the reviewer is already in test/hooks/agents.test.ts.
 const SKILL = '.claude/skills/security-review/SKILL.md';
 const skill = existsSync(SKILL) ? readFileSync(SKILL, 'utf8') : '';
-// Zinsdelen (gescheiden door ; of .), zodat een punt met meer beweringen per bewering wordt getoetst.
+// Clauses (separated by ; or .), so that a point with several claims is tested per claim.
 const parts = skill.split(/[;.\n]/);
 
-// Bewust lokaal: testbestanden importeren niets van elkaar, dus dezelfde korte parser als in agents.test.ts.
+// Local on purpose: test files import nothing from each other, so the same short parser as in agents.test.ts.
 function frontmatter(text: string): Record<string, string> {
   const block = /^---\n([\s\S]*?)\n---\n/.exec(text)?.[1] ?? '';
   return Object.fromEntries(

@@ -231,17 +231,17 @@ describe('english-conversion-tools/AC-18: recall of the independent audit', () =
       JSON.parse(readFileSync(path.join(ROOT, KEYWORDS), 'utf8')),
       'committed kit file',
     );
-    // GEWIJZIGD (english-conversion-tools/AC-18): the functional-ui.mjs row left the audit with the dead isFunctionalUiSpec
-    // (english-conversion-expand D11), one file and two keywords fewer. AC-tekst klopt.
-    // GEWIJZIGD (english-conversion-tools/AC-18): the R-id rename (docs/english-conversion.md) writes R-WORK-09 and
+    // CHANGED (english-conversion-tools/AC-18): the functional-ui.mjs row left the audit with the dead isFunctionalUiSpec
+    // (english-conversion-expand D11), one file and two keywords fewer. AC text holds.
+    // CHANGED (english-conversion-tools/AC-18): the R-id rename (docs/english-conversion.md) writes R-WORK-09 and
     // R-LAYER-08 in the always-hard list of scripts/kit/schaduw.mjs, so its keywords `werk` and `laag` left the audit;
-    // `rol` stays with the prefix R-ROL-. Two keywords fewer. AC-tekst klopt.
+    // `rol` stays with the prefix R-ROL-. Two keywords fewer. AC text holds.
     expect(Object.keys(audit.files)).toHaveLength(58);
     expect(Object.values(audit.files).flat()).toHaveLength(356);
     const missing: string[] = [];
-    // GEWIJZIGD (english-conversion-tools/AC-18, english-conversion-expand/AC-8): a reader that imports the shared word table (english-conversion-expand,
+    // CHANGED (english-conversion-tools/AC-18, english-conversion-expand/AC-8): a reader that imports the shared word table (english-conversion-expand,
     // every word pair comes from bilingual.mjs) no longer holds its status words as literals; they count as covered when
-    // the entries of bilingual.mjs hold them and the file no longer has them as a quoted literal; AC-tekst klopt.
+    // the entries of bilingual.mjs hold them and the file no longer has them as a quoted literal; AC text holds.
     const TABLE = 'rails/hooks/lib/bilingual.mjs';
     // A reader also counts when it imports (one hop) a relative module that imports the table: feiten-secties.mjs takes its
     // statuses from adrStatus in rails/hooks/lib/ac-dekking.mjs.

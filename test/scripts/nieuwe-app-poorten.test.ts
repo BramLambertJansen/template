@@ -22,9 +22,9 @@ import {
   type Fixture,
 } from './nieuwe-app-kit.ts';
 
-// Tests voor `poorten` van scripts/kit/nieuwe-app.mjs (spec nieuwe-app-script: AC-5 voor poorten --env, AC-6, AC-7, AC-8 en
-// AC-18), geschreven vóór de bouw. De poortkeuze is ook als functie getest met een geïnjecteerde bind-functie, zodat de
-// IPv6-gevallen ook op een machine zonder IPv6 kunnen falen; daarnaast echte listeners in het testproces.
+// Tests for `poorten` of scripts/kit/nieuwe-app.mjs (spec nieuwe-app-script: AC-5 for poorten --env, AC-6, AC-7, AC-8
+// and AC-18), written before the build. The port choice is also tested as a function with an injected bind function,
+// so the IPv6 cases can fail on a machine without IPv6 too; besides that, real listeners in the test process.
 afterEach(ruimOp);
 const mod = await laadModule();
 
@@ -44,7 +44,7 @@ const SLEUTELS = [
 ];
 const URL_SLEUTELS = ['DATABASE_URL', 'AUTH_DATABASE_URL', 'JOBS_DATABASE_URL', 'MIGRATOR_DATABASE_URL', 'SMTP_URL'];
 
-/** Een bind-functie die alleen de opgegeven (poort, host)-paren bezet meldt; zonder host: elke host. */
+/** A bind function that reports only the given (port, host) pairs as taken; without a host: every host. */
 function bezet(paren: [number, string?][]): Bind {
   return (poort, host) => Promise.resolve(!paren.some(([p, h]) => p === poort && (h === undefined || h === host)));
 }
@@ -118,12 +118,12 @@ describe('nieuwe-app-script/AC-6: poortkeuze', () => {
     expect(await mod.isVrij(poort)).toBe(false);
   });
 
-  // Met de echte bind: welke set na +0 vrij is, hangt af van de host (een stack op +10 of +20, #856). De test eist dat de CLI
-  // de listener ziet (niet +0) en dezelfde set kiest als de echte poortkeuze in het testproces; +10 precies toetst de
-  // poortkeuze met een geïnjecteerde bind hierboven.
+  // With the real bind: which set is free after +0 depends on the host (a stack on +10 or +20, #856). The test
+  // requires that the CLI sees the listener (not +0) and picks the same set as the real port choice in the test
+  // process; exactly +10 is tested by the port choice with an injected bind above.
   test('nieuwe-app-script/AC-6 de CLI ziet een echte listener op 54324 en kiest dezelfde set als de echte poortkeuze', async () => {
-    // Of de listener lukt of 54324 al bezet was (de eigen stack op +0): daarna is hij bezet. Niet eisen dat hij lukt, anders
-    // faalt de test juist in het geval van #856.
+    // Whether the listener succeeds or 54324 was already taken (the own stack on +0): afterwards it is taken. Do not
+    // require that it succeeds, or the test fails precisely in the case of #856.
     await luister(54324, '127.0.0.1');
     const verwacht = await mod.kiesPoortenset();
     expect(verwacht, 'er is een vrije set op de host').not.toBeNull();
@@ -208,8 +208,8 @@ describe('nieuwe-app-script/AC-7: poorten --env schrijft .env.local uit .env.exa
     expect(JSON.stringify(resultaat), 'geen inhoud van .env.local in het resultaat').not.toContain('local-demo-secret');
   });
 
-  // Hermetisch (#856): NIEUWE_APP_BEZETTE_POORTEN='' meldt niets bezet, ook al draait er iets op de host. De listener op
-  // 54322 speelt de eigen lokale stack na; zonder testvariabele zou de CLI daarom +10 kiezen.
+  // Hermetic (#856): NIEUWE_APP_BEZETTE_POORTEN='' reports nothing as taken, even when something runs on the host. The
+  // listener on 54322 mimics the own local stack; without the test variable the CLI would therefore pick +10.
   test('nieuwe-app-script/AC-7 zonder bezette poorten is .env.local gelijk aan .env.example (standaardpoorten)', async () => {
     await luister(54322, '127.0.0.1');
     const fx = maakFixture();
@@ -305,11 +305,11 @@ describe('nieuwe-app-script/AC-18: een gemaskeerde, lege of onvolledige .env.loc
   interface Geval {
     fx: Fixture;
     bestand: string;
-    /** De verwachte inhoud na afloop; null als het "bestand" geen gewoon bestand is. */
+    /** The expected content afterwards; null when the "file" is not a regular file. */
     inhoud: string | null;
   }
 
-  /** Draai poorten, eis de fout, en bewijs dat .env.local onaangeroerd is en db-bewijs daarna geen poort kent. */
+  /** Run poorten, require the error, and prove that .env.local is untouched and db-bewijs knows no port afterwards. */
   function eisFout({ fx, bestand, inhoud }: Geval, args: string[]): string {
     const r = draai(fx, args);
     expect(r.status, r.uit).toBe(1);
@@ -347,7 +347,8 @@ describe('nieuwe-app-script/AC-18: een gemaskeerde, lege of onvolledige .env.loc
     },
   );
 
-  // Modus 000 (zoals de sandbox een .env.* maskeert). Als root blokkeert dat niets: dan is .env.local een map, ook "niet leesbaar".
+  // Mode 000 (as the sandbox masks a .env.*). As root that blocks nothing: then .env.local is a directory, also
+  // "not readable".
   test.each([['poorten'], ['poorten', '--env']])(
     'nieuwe-app-script/AC-18 een niet-leesbare .env.local (modus 000, %s)',
     (...args) => {

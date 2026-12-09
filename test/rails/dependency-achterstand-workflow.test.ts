@@ -2,12 +2,12 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
 
-// Spec dependency-achterstand AC-8: de wekelijkse check leest alleen, draait niet op PR of push, en het token staat alleen
-// in de stap die het script draait.
+// Spec dependency-achterstand AC-8: the weekly check only reads, does not run on PR or push, and the token is only in
+// the step that runs the script.
 const WORKFLOW = readFileSync('.github/workflows/dependency-achterstand.yml', 'utf8');
 const SCRIPT = readFileSync('scripts/kit/dependency-achterstand.mjs', 'utf8');
 
-/** De stappen van de enige job, elk als tekstblok. */
+/** The steps of the only job, each as a text block. */
 const stappen = (tekst: string) => tekst.split(/\n(?= {6}- )/).slice(1);
 
 describe('dependency-achterstand/AC-8 workflow', () => {

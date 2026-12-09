@@ -1,9 +1,11 @@
-// Gedeelde helper voor de `gh`-stubs van de ruleset-tests (spec nieuwe-app-script, bouwstap 2, Testplan): één plek voor
-//  1. `scripts/github-ruleset.sh` draaien met een `gh`-stub die de payload bewaart (verhuisd uit github-ruleset.test.ts),
-//  2. de payload die dat script echt schrijft, als verwachting voor `ruleset-controle.mjs` en `repo-instellingen --controleer`,
-//  3. een `gh`-stub per endpoint (antwoord en exitcode), als commando op PATH en als geïnjecteerde functie,
-//  4. de antwoorden van een gezonde repo (ruleset gelijk aan de payload, instellingen gelijk aan playbook 6.2).
-// Er gaat niets naar GitHub.
+// Shared helper for the `gh` stubs of the ruleset tests (spec nieuwe-app-script, build step 2, Test plan): one place
+// for
+//  1. running `scripts/github-ruleset.sh` with a `gh` stub that keeps the payload (moved from github-ruleset.test.ts),
+//  2. the payload that script really writes, as the expectation for `ruleset-controle.mjs` and
+//     `repo-instellingen --controleer`,
+//  3. a `gh` stub per endpoint (answer and exit code), as a command on PATH and as an injected function,
+//  4. the answers of a healthy repo (ruleset equal to the payload, settings equal to playbook 6.2).
+// Nothing goes to GitHub.
 import { spawnSync } from 'node:child_process';
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -13,18 +15,18 @@ export const ROOT = path.join(import.meta.dirname, '../../..');
 const SCRIPT = path.join(ROOT, 'scripts/github-ruleset.sh');
 const dirs: string[] = [];
 
-/** Verwijder alle tijdelijke mappen van deze helper; aanroepen in afterEach. */
+/** Remove all temporary directories of this helper; call in afterEach. */
 export function ruimGhStubOp(): void {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 }
 
-// --- 1. scripts/github-ruleset.sh met een gh-stub ---------------------------------------------------------------------------
+// --- 1. scripts/github-ruleset.sh with a gh stub --------------------------------------------------------------------
 
 export type Uitvoer = { status: number | null; stdout: string; stderr: string; aanroepen: string[]; payload: unknown };
 
-// GEWIJZIGD (templateregime, ADR 0089 punt 3): het script vraagt na de ruleset `codeowners/errors` op; de stub antwoordt daarop
-// met een lege lijst, zodat de bestaande gevallen blijven slagen.
-// gh-stub. GH_MODE: leeg (geen ruleset `main`), bestaat (ruleset 42 bestaat), upgrade (private repo zonder Pro/Team).
+// CHANGED (templateregime, ADR 0089 point 3): after the ruleset the script requests `codeowners/errors`; the stub
+// answers it with an empty list, so that the existing cases keep passing.
+// gh stub. GH_MODE: empty (no ruleset `main`), bestaat (ruleset 42 exists), upgrade (private repo without Pro/Team).
 const GH = `
 echo "gh $*" >> "$STUB_DIR/log"
 if [[ "$GH_MODE" == upgrade ]]; then
@@ -56,7 +58,7 @@ export function draaiRulesetScript(args: string[], mode = ''): Uitvoer {
   return { status: result.status, stdout: result.stdout, stderr: result.stderr, aanroepen, payload };
 }
 
-// ADR 0068 punt 1: `requiredChecks` in .claude/decisions.json is de enige lijst; ruleset en workflows volgen hem.
+// ADR 0068 point 1: `requiredChecks` in .claude/decisions.json is the only list; ruleset and workflows follow it.
 export function requiredChecks(): string[] {
   const register: unknown = JSON.parse(readFileSync(path.join(ROOT, '.claude/decisions.json'), 'utf8'));
   const lijst =
@@ -64,7 +66,7 @@ export function requiredChecks(): string[] {
   return Array.isArray(lijst) ? lijst.map(String) : [];
 }
 
-// --- 2. de payload die het script echt schrijft ------------------------------------------------------------------------------
+// --- 2. the payload the script really writes ------------------------------------------------------------------------
 
 export type Json = Record<string, unknown>;
 
@@ -72,13 +74,13 @@ export function isJson(waarde: unknown): waarde is Json {
   return typeof waarde === 'object' && waarde !== null && !Array.isArray(waarde);
 }
 
-/** Een object uit een antwoord; de test faalt (met een duidelijke fout) als het er niet is. */
+/** An object from an answer; the test fails (with a clear error) if it is not there. */
 export function obj(waarde: unknown): Json {
   if (!isJson(waarde)) throw new Error('verwacht een object in het antwoord');
   return waarde;
 }
 
-/** Een lijst uit een antwoord; de test faalt (met een duidelijke fout) als ze er niet is. */
+/** A list from an answer; the test fails (with a clear error) if it is not there. */
 export function lijst(waarde: unknown): unknown[] {
   if (!Array.isArray(waarde)) throw new Error('verwacht een lijst in het antwoord');
   return waarde;
@@ -86,18 +88,18 @@ export function lijst(waarde: unknown): unknown[] {
 
 let gelezen: Json | undefined;
 
-/** De payload van `scripts/github-ruleset.sh` (zonder `--zonder-codeql`), vers gekopieerd; geen tweede lijst in de tests. */
+/** The payload of `scripts/github-ruleset.sh` (without `--zonder-codeql`), copied fresh; no second list in tests. */
 export function rulesetPayload(): Json {
   gelezen ??= obj(draaiRulesetScript(['eigenaar/app']).payload);
   return structuredClone(gelezen);
 }
 
-// --- 4. antwoorden van een gezonde repo ---------------------------------------------------------------------------------------
+// --- 4. answers of a healthy repo -----------------------------------------------------------------------------------
 
 export interface Antwoorden {
-  /** `repos/<repo>/rulesets`: de lijst met items. */
+  /** `repos/<repo>/rulesets`: the list with items. */
   lijst: Json[];
-  /** `repos/<repo>/rulesets/<id>`: de payload plus `id`, `source_type` en `current_user_can_bypass` `never`. */
+  /** `repos/<repo>/rulesets/<id>`: the payload plus `id`, `source_type` and `current_user_can_bypass` `never`. */
   detail: Json;
   /** `repos/<repo>`. */
   repo: Json;
@@ -109,7 +111,7 @@ export interface Antwoorden {
 
 export const RULESET_ID = 42;
 
-/** Ruleset gelijk aan de payload van het script (aangevuld, zoals AC-19) en instellingen gelijk aan playbook 6.2. */
+/** Ruleset equal to the payload of the script (completed, as AC-19) and settings equal to playbook 6.2. */
 export function goedeAntwoorden(): Antwoorden {
   return {
     lijst: [{ id: RULESET_ID, name: 'main', source_type: 'Repository', enforcement: 'active' }],
@@ -131,7 +133,7 @@ export function goedeAntwoorden(): Antwoorden {
   };
 }
 
-/** De regel van een type uit de payload van een ruleset-antwoord. */
+/** The rule of a type from the payload of a ruleset answer. */
 export function regel(a: Antwoorden, type: string): Json {
   const gevonden = lijst(a.detail['rules'])
     .map(obj)
@@ -148,9 +150,9 @@ export function checkLijst(a: Antwoorden): Json[] {
   return lijst(parameters(a, 'required_status_checks')['required_status_checks']).map(obj);
 }
 
-// --- 3. een gh-stub per endpoint ----------------------------------------------------------------------------------------------
+// --- 3. a gh stub per endpoint --------------------------------------------------------------------------------------
 
-/** Wat `gh api <endpoint>` teruggeeft: stdout, stderr en exitcode. Een endpoint zonder antwoord geeft 404 (exitcode 1). */
+/** What `gh api <endpoint>` returns: stdout, stderr and exit code. An endpoint without an answer gives 404 (exit 1). */
 export interface Antwoord {
   stdout: string;
   stderr: string;
@@ -163,7 +165,7 @@ export const tekst = (stdout: string): Antwoord => ({ stdout, stderr: '', exit: 
 export const faal = (stderr: string, exit = 1): Antwoord => ({ stdout: '', stderr, exit });
 export const UPGRADE = 'gh: Upgrade to GitHub Pro or make this repository public to enable this feature. (HTTP 403)';
 
-/** De endpoints van een repo uit de antwoorden. Een extra antwoord (bijvoorbeeld de shape van `main`) gaat in `extra`. */
+/** The endpoints of a repo from the answers. An extra answer (for example the shape of `main`) goes in `extra`. */
 export function endpointsVoor(repo: string, a: Antwoorden, extra: Endpoints = {}): Endpoints {
   const id = String(RULESET_ID);
   return {
@@ -179,9 +181,10 @@ export function endpointsVoor(repo: string, a: Antwoorden, extra: Endpoints = {}
 export const EERSTE_OUDER = 'sha-eerste-ouder';
 
 /**
- * De vorm van `main` op GitHub (spec werking 7): `repos/<repo>/commits/main` met `ouders` ouders, de eerste met sha
- * `EERSTE_OUDER`, en `repos/<repo>/commits/<EERSTE_OUDER>` met `ouders1` ouders. Goed is 1 en 2. Er is geen `main~1`-endpoint:
- * een aanroep daarmee geeft 404. Zonder `--jq` geeft de stub het volledige object `{ sha, parents: [{ sha }, …] }`.
+ * The shape of `main` on GitHub (spec werking 7): `repos/<repo>/commits/main` with `ouders` parents, the first with sha
+ * `EERSTE_OUDER`, and `repos/<repo>/commits/<EERSTE_OUDER>` with `ouders1` parents. Correct is 1 and 2. There is no
+ * `main~1` endpoint: a call with it gives 404. Without `--jq` the stub returns the full object
+ * `{ sha, parents: [{ sha }, …] }`.
  */
 export function mainVorm(repo: string, ouders: number, ouders1: number): Endpoints {
   const commit = (sha: string, n: number, eerste: string): Antwoord =>
@@ -198,7 +201,7 @@ export function mainVorm(repo: string, ouders: number, ouders1: number): Endpoin
 export type GhUitvoer = { ok: boolean; stdout: string; stderr: string };
 export type GhFunctie = (args: string[]) => GhUitvoer;
 
-/** Een geïnjecteerde `gh` (de vorm van `voer()`): antwoordt per endpoint en logt elke aanroep in `log`. */
+/** An injected `gh` (the shape of `voer()`): answers per endpoint and logs every call in `log`. */
 export function ghFunctie(endpoints: Endpoints, log: string[][] = []): GhFunctie {
   return (args) => {
     log.push(args);
@@ -209,13 +212,14 @@ export function ghFunctie(endpoints: Endpoints, log: string[][] = []): GhFunctie
   };
 }
 
-// De stub op PATH. Logt elke aanroep als JSON-regel met de argumenten in $STUB_DIR/gh.log (zelfde vorm als de stub van
-// nieuwe-app-kit.ts, dus `ghLog` en `schrijvendeGhAanroepen` van die kit werken erop). `gh api <endpoint>` leest
-// $STUB_DIR/endpoints.json (sleutel: het endpoint, zonder leidende slash of query); zonder `--jq` is de uitvoer het volledige
-// antwoord. `--jq`/`-q` kent alleen een punt-pad (`.parents`, `.sha`) en `| length` (`.parents | length`); meer niet.
-// Een schrijvende aanroep (`-X PUT|POST|PATCH|DELETE` of `--input`) en `gh repo edit` geven `{}` en exitcode 0, tenzij de
-// tabel een antwoord heeft onder de sleutel `<METHODE> <endpoint>` (bijvoorbeeld `PUT repos/a/b/actions/permissions`) of
-// `repo edit <repo>`: dan geldt dat antwoord (bij exit ≠ 0 stdout, stderr, exitcode). Een mislukte aanroep staat wel in het log.
+// The stub on PATH. Logs every call as a JSON line with the arguments in $STUB_DIR/gh.log (same shape as the stub of
+// nieuwe-app-kit.ts, so `ghLog` and `schrijvendeGhAanroepen` of that kit work on it). `gh api <endpoint>` reads
+// $STUB_DIR/endpoints.json (key: the endpoint, without leading slash or query); without `--jq` the output is the full
+// answer. `--jq`/`-q` knows only a dot path (`.parents`, `.sha`) and `| length` (`.parents | length`); nothing more.
+// A writing call (`-X PUT|POST|PATCH|DELETE` or `--input`) and `gh repo edit` give `{}` and exit code 0, unless the
+// table has an answer under the key `<METHODE> <endpoint>` (for example `PUT repos/a/b/actions/permissions`) or
+// `repo edit <repo>`: then that answer applies (on exit ≠ 0 stdout, stderr, exit code). A failed call is still in the
+// log.
 const NODE_STUB = `
 const fs = require('node:fs');
 const dir = process.env.STUB_DIR;
@@ -280,7 +284,7 @@ if (commando === 'api') {
 process.exit(0);
 `;
 
-/** Zet de stub als `gh` in `bin` en de endpoints in `stub` (de map die als STUB_DIR in de omgeving staat); leegt het log. */
+/** Puts the stub as `gh` in `bin` and the endpoints in `stub` (the STUB_DIR directory of the env); empties the log. */
 export function zetGhStub(plaats: { bin: string; stub: string }, endpoints: Endpoints): void {
   mkdirSync(plaats.bin, { recursive: true });
   mkdirSync(plaats.stub, { recursive: true });

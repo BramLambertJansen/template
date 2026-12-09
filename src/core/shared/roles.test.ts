@@ -3,8 +3,8 @@ import { ROLE_NAME_MAX_LENGTH } from './limits.ts';
 import { defineRoles } from './roles.ts';
 import { unsafeCast } from './unsafe-cast.ts';
 
-// Spec rollenregister (ST-16): het register van rollen. Core voegt `user` en `admin` (beheer) toe, de app levert de rest.
-// Zonder database; de database bewaakt het register in db/tests/roles.sql en test/auth/roles-register.int.test.ts.
+// Spec rollenregister (ST-16): the role registry. Core adds `user` and `admin` (beheer), the app supplies the rest.
+// Without a database; the database guards the registry in db/tests/roles.sql and test/auth/roles-register.int.test.ts.
 type Extra = Parameters<typeof defineRoles>[0];
 
 const roles = defineRoles({ planner: { beheer: false }, eigenaar: { beheer: true } });
@@ -49,8 +49,8 @@ describe('defineRoles: het register', () => {
     expect(ROLE_NAME_MAX_LENGTH).toBe(32);
   });
 
-  // Geen globale registratie of singleton (R-LAAG-02): twee registers beïnvloeden elkaar niet. De tekst van de migratie en
-  // ROLE_NAME_MAX_LENGTH houdt test/auth/role-name-limit.test.ts gelijk (die leest bestanden, dus in een Node-project).
+  // No global registration or singleton (R-LAYER-02): two registries do not affect each other. The migration text and
+  // ROLE_NAME_MAX_LENGTH are kept equal by test/auth/role-name-limit.test.ts (it reads files, so in a Node project).
   test('rollenregister/AC-14: twee registers zijn onafhankelijk van elkaar (geen globale registratie, R-LAAG-02)', () => {
     const first = defineRoles({ planner: { beheer: true } });
     const second = defineRoles({ planner: { beheer: false } });

@@ -4,14 +4,15 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
 
-// check:roadmap (spec docs/specs/roadmap-vinkjes.md): bewijst dat een nieuw of gewijzigd `[x]` in docs/roadmap.md zonder bewijs en een
-// spec die naar `gebouwd` gaat zonder bewijs worden gemeld, dat bestaande vinkjes met rust worden gelaten, en dat de CLI de juiste
-// exitcode en uitvoer geeft. De fixtures staan als data in test/rails/fixtures/roadmap/<geval>/{basis,head}/ (geen *.test.* of
-// *.spec.*-namen: die matchen op `testpaden`).
+// check:roadmap (spec docs/specs/roadmap-vinkjes.md): proves that a new or changed `[x]` in docs/roadmap.md without
+// evidence and a spec that goes to `gebouwd` without evidence are reported, that existing ticks are left alone, and
+// that the CLI gives the right exit code and output. The fixtures are data in
+// test/rails/fixtures/roadmap/<geval>/{basis,head}/ (no *.test.* or *.spec.* names: those match `testpaden`).
 //
-// Importvorm: het script bestaat nog niet. Een statische `import { roadmapMeldingen } from '…check-roadmap.mjs'` laat het hele
-// bestand en `tsc` op de import falen. Daarom laadt `roep()` de module pas in de test, met een niet-letterlijk pad, en valideert
-// het resultaat met type-guards (geen casts). Ontbreekt de module of een export, dan faalt elke test met een duidelijke melding.
+// Import shape: the script does not exist yet. A static `import { roadmapMeldingen } from '…check-roadmap.mjs'` makes
+// the whole file and `tsc` fail on the import. So `roep()` loads the module only in the test, with a non-literal path,
+// and validates the result with type guards (no casts). If the module or an export is missing, every test fails with a
+// clear message.
 const REPO = path.resolve(import.meta.dirname, '../..');
 const FIXTURES = path.join(import.meta.dirname, 'fixtures/roadmap');
 const ROADMAP_MODULE = ['../../scripts/kit', 'check-roadmap.mjs'].join('/');
@@ -57,7 +58,7 @@ function alsMeldingen(resultaat: unknown): Melding[] {
   return lijst.map(alsMelding);
 }
 
-// --- fixtures inlezen als `basis` en `head` voor roadmapMeldingen ---------------------------------------------------------
+// --- reading fixtures as `basis` and `head` for roadmapMeldingen -----------------------------------------------------
 
 function leesMap(dir: string): { lees: (pad: string) => string | null; bestanden: string[] } {
   const bestanden = existsSync(dir)
@@ -90,7 +91,7 @@ function leesTestpaden(): string[] {
   return lijst.map(String);
 }
 
-// Zoals de aanroeper in het script: `packageScripts` in een try/catch; ontbreekt of is kapot, dan is `scripts` leeg.
+// Like the caller in the script: `packageScripts` in a try/catch; if it is missing or broken, `scripts` is empty.
 function scriptsVan(tekst: string | null): Record<string, string> {
   if (tekst === null) return {};
   try {
@@ -104,8 +105,8 @@ function scriptsVan(tekst: string | null): Record<string, string> {
   }
 }
 
-// Een package.json die geen JSON is, kan niet als bestand in git staan: Prettier (format:check) weigert hem te parsen. De test levert
-// hem daarom zelf; het bestand bestaat in `head` (git ls-files) en zijn inhoud is ongeldig.
+// A package.json that is not JSON cannot be a file in git: Prettier (format:check) refuses to parse it. So the test
+// supplies it itself; the file exists in `head` (git ls-files) and its content is invalid.
 const ONGELDIG_PACKAGE_JSON = 'dit is geen json\n';
 
 function leesHead(geval: string): {
@@ -136,7 +137,7 @@ async function meldingenVoor(geval: string): Promise<Melding[]> {
   return alsMeldingen(resultaat);
 }
 
-// --- bewijsmatrix: één test per rij van het Testplan (de beginregel van het item staat in `head`) -------------------------
+// --- evidence matrix: one test per row of the test plan (the first line of the item is in `head`) --------------------
 
 const GEEN: string[] = [];
 const matrix: [geval: string, ac: string, verwacht: string[]][] = [
@@ -171,9 +172,9 @@ const matrix: [geval: string, ac: string, verwacht: string[]][] = [
   ['identiek-dubbel', 'randgeval', GEEN],
   ['pr-bestaat-niet', 'randgeval (OV-7: alleen de vorm)', GEEN],
   ['package-json-ongeldig', 'randgeval', ['roadmap:bewijs:5']],
-  // GEWIJZIGD (gebouwd-zonder-nummer/AC-1, ADR 0095): de fixture zonder nummer is groen.
+  // CHANGED (gebouwd-zonder-nummer/AC-1, ADR 0095): the fixture without a number is green.
   ['spec-gebouwd-zonder-bewijs', 'gebouwd-zonder-nummer/AC-1', GEEN],
-  // GEWIJZIGD (gebouwd-zonder-nummer/AC-1, ADR 0095): de melding spec:bewijs bestaat niet meer; deze fixtures zijn groen.
+  // CHANGED (gebouwd-zonder-nummer/AC-1, ADR 0095): the report spec:bewijs no longer exists; these fixtures are green.
   ['spec-gebouwd-bewijs-in-status', 'gebouwd-zonder-nummer/AC-1', GEEN],
   ['spec-gebouwd-met-vinkje-zonder-verwijzing', 'gebouwd-zonder-nummer/AC-1', GEEN],
   ['spec-gebouwd-met-roadmapvinkje', 'gebouwd-zonder-nummer/AC-1', GEEN],
@@ -188,7 +189,7 @@ const matrix: [geval: string, ac: string, verwacht: string[]][] = [
   ['template', 'roadmap/AC-12', GEEN],
   ['spec-vervallen', 'randgeval', GEEN],
   ['spec-gebouwd-hernoemd', 'roadmap/AC-12', GEEN],
-  // GEWIJZIGD (gebouwd-zonder-nummer/AC-1, ADR 0095): ook hier geen spec:bewijs meer.
+  // CHANGED (gebouwd-zonder-nummer/AC-1, ADR 0095): no spec:bewijs here any more either.
   ['spec-hernoemd-en-gebouwd', 'randgeval', GEEN],
   ['spec-nieuw-gebouwd', 'roadmap/AC-13', GEEN],
 ];
@@ -219,12 +220,14 @@ describe('roadmapMeldingen: meldteksten (letterlijk uit de spec)', () => {
     ]);
   });
 
-  // GEWIJZIGD (gebouwd-zonder-nummer/AC-1, ADR 0095): `status: gebouwd` is zelf het bewijs; de melding spec:bewijs bestaat niet meer.
+  // CHANGED (gebouwd-zonder-nummer/AC-1, ADR 0095): `status: gebouwd` is the evidence itself; the report spec:bewijs no
+  // longer exists.
   test('spec naar gebouwd zonder nummer geeft geen melding', async () => {
     expect(await meldingenVoor('spec-gebouwd-zonder-bewijs')).toStrictEqual([]);
   });
 
-  // De spec laat open wat `<verwijzing>` in de tekst wordt (de gevonden tekst, bijv. "roadmap stuk 3f"); daarom alleen de vaste delen.
+  // The spec leaves open what `<verwijzing>` becomes in the text (the text found, e.g. "roadmap stuk 3f"); hence only
+  // the fixed parts.
   test('spec noemt een roadmap-item maar de roadmap wijzigt niet', async () => {
     const [melding] = await meldingenVoor('spec-roadmapverwijzing-roadmap-ongewijzigd');
     expect(melding?.message).toMatch(
@@ -233,7 +236,7 @@ describe('roadmapMeldingen: meldteksten (letterlijk uit de spec)', () => {
   });
 });
 
-// --- git-laag: een tijdelijke repo, met origin/main via update-ref (zoals check-migrations.test.ts) ----------------------
+// --- git layer: a temporary repo, with origin/main through update-ref (like check-migrations.test.ts) ----------------
 
 const tijdelijk: string[] = [];
 afterAll(() => {
@@ -260,7 +263,7 @@ function commit(root: string, bericht: string): void {
 
 const KOP = '# Roadmap\n\n## Stuk\n\n';
 
-// Een repo met `main` (= origin/main) en een branch `werk` die daarvan afsplitst; `bestanden` staan op main.
+// A repo with `main` (= origin/main) and a branch `werk` that branches off from it; `bestanden` are on main.
 function repo(bestanden: Record<string, string>): string {
   const root = mkdtempSync(path.join(tmpdir(), 'check-roadmap-'));
   tijdelijk.push(root);
@@ -309,7 +312,7 @@ describe('roadmapVanRepo (git-laag)', () => {
     expect((await vanRepo(root, 'origin/main')).map((melding) => melding.key)).toStrictEqual([]);
   });
 
-  // GEWIJZIGD (gebouwd-zonder-nummer/AC-1, ADR 0095): `status: gebouwd` zonder nummer geeft geen melding meer.
+  // CHANGED (gebouwd-zonder-nummer/AC-1, ADR 0095): `status: gebouwd` without a number gives no report any more.
   test('een spec die in een commit naar gebouwd gaat zonder nummer geeft geen melding', async () => {
     const root = repo({ 'docs/specs/a.md': spec('goedgekeurd') });
     schrijf(root, 'docs/specs/a.md', spec('gebouwd'));
@@ -327,7 +330,7 @@ describe('roadmapVanRepo (git-laag)', () => {
   });
 });
 
-// --- CLI (roadmap/AC-15): node scripts/kit/check-roadmap.mjs in een tijdelijke repo ---------------------------------------------------
+// --- CLI (roadmap/AC-15): node scripts/kit/check-roadmap.mjs in a temporary repo -------------------------------------
 
 const ZONDER_BEWIJS = 'vinkje zonder bewijs; ';
 const GROEN = '✓ check:roadmap: elk nieuw vinkje en elke gebouwde spec verwijst naar bewijs';
@@ -342,7 +345,7 @@ function cli(root: string, ci: boolean): { status: number | null; stdout: string
   return { status, stdout, stderr };
 }
 
-// Een repo waarin de branch een item zonder bewijs afvinkt (beginregel 5).
+// A repo in which the branch ticks off an item without evidence (first line 5).
 function repoMetVinkje(): string {
   const root = repo({ 'docs/roadmap.md': `${KOP}- [ ] Taak A\n` });
   schrijf(root, 'docs/roadmap.md', `${KOP}- [x] Taak A\n`);
@@ -370,7 +373,7 @@ describe('CLI node scripts/kit/check-roadmap.mjs', () => {
     expect(resultaat.stderr).not.toContain('✗');
   });
 
-  // Zonder update-ref bestaat refs/remotes/origin/main niet.
+  // Without update-ref, refs/remotes/origin/main does not exist.
   function repoZonderOrigin(): string {
     const root = mkdtempSync(path.join(tmpdir(), 'check-roadmap-'));
     tijdelijk.push(root);
@@ -394,7 +397,7 @@ describe('CLI node scripts/kit/check-roadmap.mjs', () => {
   });
 });
 
-// --- echte repo (roadmap/AC-16) ------------------------------------------------------------------------------------------------------
+// --- real repo (roadmap/AC-16) ---------------------------------------------------------------------------------------
 
 function echteRoadmap(): string {
   return readFileSync(path.join(REPO, 'docs/roadmap.md'), 'utf8');
@@ -428,21 +431,22 @@ async function echteMeldingen(basis: { lees: (pad: string) => string | null; bes
 describe('de echte docs/roadmap.md (roadmap/AC-16)', () => {
   test('basis gelijk aan head: geen enkele melding, ook niet voor de 91+ bestaande vinkjes zonder bewijs', async () => {
     const roadmap = echteRoadmap();
+    // The real head is read once and reused: calling echteHead() per file read ran one `git ls-files` each time (lesson #1223).
+    const head = echteHead();
     const basis = {
-      ...echteHead(),
-      lees: (pad: string) => (pad === 'docs/roadmap.md' ? roadmap : echteHead().lees(pad)),
+      ...head,
+      lees: (pad: string) => (pad === 'docs/roadmap.md' ? roadmap : head.lees(pad)),
     };
     expect(await echteMeldingen(basis)).toStrictEqual([]);
-    // CHANGED (english-conversion-docs/AC-6, owner 2026-12-07; lesson #1223): 30 s instead of the default 15 s. The test takes
-    // about 8 s alone and over 15 s under the load of the full gate in a cloud session; the assertion is unchanged.
-  }, 30_000);
+  });
 
-  // De spec noemt geen export van de parser. Indirect: met een lege basis is elk `[x]`-item nieuw, en een melding hoort dan bij de
-  // beginregel van een afgevinkt item (dus geen vervolgregel, `**Klaar als:**`-regel of kop als item).
+  // The spec names no export of the parser. Indirectly: with an empty base every `[x]` item is new, and a report then
+  // belongs to the first line of a ticked item (so no continuation line, `**Klaar als:**` line or heading as an item).
   test('met een lege basis horen alle meldingen bij de beginregel van een [x]-item', async () => {
     const regels = echteRoadmap().split('\n');
-    // Alleen de roadmap-meldingen: met een lege basis gaat elke bestaande gebouwde spec "naar gebouwd", en die oude statusvorm is
-    // sinds taakmandaat-vervolg (B2) geen geldig bewijs meer (spec:bewijs, zie AC-13 daar: alleen een overgang wordt gecontroleerd).
+    // Only the roadmap reports: with an empty base every existing built spec goes "to built", and since
+    // taakmandaat-vervolg (B2) that old status shape is no valid evidence any more (spec:bewijs, see AC-13 there: only
+    // a transition is checked).
     const meldingen = (await echteMeldingen(lege())).filter(({ key }) => key.startsWith('roadmap:'));
     for (const { key } of meldingen) {
       const regel = Number(/^roadmap:(?:bewijs|pad):(\d+)/.exec(key)?.[1]);
@@ -456,7 +460,7 @@ describe('de echte docs/roadmap.md (roadmap/AC-16)', () => {
   });
 });
 
-// --- hergebruik uit check-docs.mjs (de PR exporteert ze zonder gedragswijziging) ------------------------------------------
+// --- reuse from check-docs.mjs (the PR exports them without a behaviour change) --------------------------------------
 
 describe('check-docs.mjs exporteert de hulpfuncties voor check:roadmap', () => {
   test.each([

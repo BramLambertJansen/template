@@ -1,10 +1,11 @@
-// De feiten-aanroepen van een leespad (meting-stuurt/AC-4): afgeleid uit de bestanden van het scenario zelf, zodat een nieuwe
-// aanroep vanzelf meetelt. Telt: elke injectie !`node scripts/kit/feiten.mjs <secties>` en de eerste aanroep tussen backticks in
-// een regel die begint met "1. Begin met de feiten" (agentbestanden) of "- Begin met taakrelevante feiten" (AGENTS.md).
-// `hoofdstuk <n>` en een kale aanroep tellen niet (het regelboek telt leespad.mjs zelf). De secties van alle aanroepen samen
-// tellen één keer; één `--alle` geldt voor het geheel. `specs`, `adr` en `fase` komen uit de lezer (werkmap of basis), de
-// secties uit code en de regel `volgende` van `adr` altijd uit de werkmap, zodat ze in het verschil met de basis wegvallen.
-// Getest in test/rails/meting-stuurt-leespad.test.ts.
+// The facts calls of a reading path (meting-stuurt/AC-4): derived from the files of the scenario itself, so a new call
+// counts by itself. Counts: every injection !`node scripts/kit/feiten.mjs <secties>` and the first call in backticks in
+// a line that starts with "1. Begin met de feiten" (agent files) or "- Begin met taakrelevante feiten" (AGENTS.md).
+// `hoofdstuk <n>` and a bare call do not count (leespad.mjs counts the rulebook itself). The sections of all calls
+// together count once; one `--alle` applies to the whole. `specs`, `adr` and `fase` come from the reader (worktree or
+// base), the sections from code and the line `volgende` of `adr` always from the worktree, so they drop out of the
+// difference with the base.
+// Tested in test/rails/meting-stuurt-leespad.test.ts.
 import { Buffer } from 'node:buffer';
 import { canonical, pairAlternation } from '../../rails/hooks/lib/bilingual.mjs';
 
@@ -19,13 +20,13 @@ const BEGIN = new RegExp(
 /** @typedef {import('./feiten-secties.mjs').Lezer} Lezer */
 
 /**
- * Een woord van een aanroep in zijn Nederlandse vorm (D2, english-conversion-expand/AC-37): een Engelse sectie, subcommando
- * of vlag telt als de Nederlandse, zodat de Engelse kopie hetzelfde resultaat geeft. Elk ander woord blijft zoals het is.
+ * A word of a call in its Dutch form (D2, english-conversion-expand/AC-37): an English section, subcommand or flag
+ * counts as the Dutch one, so the English copy gives the same result. Every other word stays as it is.
  * @param {string} woord
  */
 const nederlands = (woord) => canonical(woord.startsWith('-') ? 'factsFlags' : 'factsSubcommands', woord) ?? woord;
 
-/** Een herkende aanroep; `hoofdstuk <n>` en een kale aanroep tellen mee als herkend, zonder secties. @param {string} args @returns {Aanroep} */
+/** A recognised call; `hoofdstuk <n>` and a bare call count as recognised, without sections. @param {string} args @returns {Aanroep} */
 function aanroep(args) {
   const woorden = args.trim().split(/\s+/).filter(Boolean).map(nederlands);
   if (woorden[0] === 'hoofdstuk') return { secties: [], alle: false };
@@ -33,7 +34,7 @@ function aanroep(args) {
 }
 
 /**
- * De aanroepen in een tekst, en de regels die een aanroep vragen maar er geen opleveren (een aanroep buiten backticks).
+ * The calls in a text, and the lines that ask for a call but yield none (a call outside backticks).
  * @param {string} tekst
  * @returns {{ aanroepen: Aanroep[], zonder: number[] }}
  */
@@ -54,7 +55,7 @@ export function feitenAanroepen(tekst) {
 }
 
 /**
- * De samengevoegde aanroep van een scenario over zijn bestanden, in volgorde van eerste verschijnen.
+ * The merged call of a scenario over its files, in order of first appearance.
  * @param {readonly string[]} paden @param {(pad: string) => string | Buffer | null} lees
  * @returns {Aanroep & { zonder: string[] }}
  */
@@ -78,8 +79,8 @@ export function scenarioFeiten(paden, lees) {
 }
 
 /**
- * De werkmapkant van de feiten (secties uit code en het volgende ADR-nummer), één keer berekend en gedeeld door werkmap en
- * basis. Een fout komt terug als reden, nooit als 0 bytes.
+ * The worktree side of the facts (sections from code and the next ADR number), computed once and shared by worktree and
+ * base. An error comes back as a reason, never as 0 bytes.
  */
 export function werkmapCode() {
   /** @type {Map<string, Promise<unknown>>} */
@@ -110,7 +111,7 @@ export function werkmapCode() {
 }
 
 /**
- * Bytes van de feiten-uitvoer van een aanroep, zoals `node scripts/kit/feiten.mjs <secties>` hem afdrukt.
+ * Bytes of the facts output of a call, as `node scripts/kit/feiten.mjs <secties>` prints it.
  * @param {Aanroep} a @param {Lezer} lezer @param {ReturnType<typeof werkmapCode>} code
  * @returns {Promise<{ bytes: number } | { bytes: null, reden: string }>}
  */
@@ -126,13 +127,13 @@ export async function feitenBytes({ secties, alle }, lezer, code) {
     const delen = await Promise.all(
       secties.map(async (naam) => {
         const eigen = /** @type {Record<string, () => unknown>} */ (uitLezer)[naam];
-        // De tekstvorm van `specs` toont alleen naam en status, zoals feiten.mjs hem afdrukt (ADR 0104).
+        // The text form of `specs` shows only name and status, as feiten.mjs prints it (ADR 0104).
         if (LEZER_SECTIES.some((s) => s === naam) && eigen !== undefined)
           return { naam, inhoud: naam === 'specs' ? specsTekst(eigen()) : eigen() };
         return { naam, .../** @type {{ kop?: string, inhoud: unknown }} */ (await code.sectie(naam)) };
       }),
     );
-    // console.info in feiten.mjs sluit af met een regeleinde.
+    // console.info in feiten.mjs ends with a line break.
     return { bytes: Buffer.byteLength(`${toText(delen)}\n`) };
   } catch (fout) {
     return { bytes: null, reden: fout instanceof Error ? fout.message : String(fout) };

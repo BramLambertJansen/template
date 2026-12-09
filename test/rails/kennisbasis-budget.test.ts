@@ -6,15 +6,15 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { metingen } from '../../scripts/kit/leespad.mjs';
 
-// compacte-kennisbasis-rails/AC-9 (ADR 0063 punt 3): budget als ratchet in `check-docs`, in bytes (1 KB = 1024):
-// AGENTS.md <= 100 regels en 9 KB. Framework.md 40 KB, een spec 10 KB en een ADR 6 KB zijn sinds ADR 0065 streefwaarden
-// (meting in `pnpm leespad`), geen budget. Bestaande
-// overschrijdingen staan in een baseline die alleen omlaag mag: groei, krimp (de baseline blijft te ruim) en een handmatig
-// te ruime baselinewaarde zijn rood. Twee soorten tests: `docsViolations` op een fixture (wat komt erbij) en de echte
-// `scripts/kit/ratchet.mjs` op een fixture met zijn eigen baseline (zodat het baselineformaat niet vastligt).
-// ADR 0065 (spec leesbudget): alleen AGENTS.md en CLAUDE.md houden een harde grens. De gevallen voor framework, spec en ADR
-// zijn meldingsgevallen geworden: geen overtreding en geen baseline-ingang, wel een meting in `pnpm leespad` (`metingen`).
-// De strengheid van de ratchet in twee richtingen geldt nog voor AGENTS.md.
+// compacte-kennisbasis-rails/AC-9 (ADR 0063 point 3): budget as a ratchet in `check-docs`, in bytes (1 KB = 1024):
+// AGENTS.md <= 100 lines and 9 KB. Framework.md 40 KB, a spec 10 KB and an ADR 6 KB are target values since ADR 0065
+// (metrics in `pnpm leespad`), no budget. Existing
+// overruns are in a baseline that may only go down: growth, shrinkage (the baseline stays too loose) and a baseline
+// value made too loose by hand are red. Two kinds of tests: `docsViolations` on a fixture (what is added) and the real
+// `scripts/kit/ratchet.mjs` on a fixture with its own baseline (so the baseline format is not pinned).
+// ADR 0065 (spec leesbudget): only AGENTS.md and CLAUDE.md keep a hard limit. The cases for framework, spec and ADR
+// have become report cases: no violation and no baseline entry, but a measurement in `pnpm leespad` (`metingen`).
+// The strictness of the ratchet in two directions still applies to AGENTS.md.
 const RATCHET = path.resolve('scripts/kit/ratchet.mjs');
 const directories: string[] = [];
 afterEach(() => {
@@ -35,22 +35,22 @@ function repo(files: Record<string, string>): string {
     writeFileSync(path.join(root, file), content);
   }
   execFileSync('git', ['init', '-q'], { cwd: root });
-  // GEWIJZIGD (compacte-kennisbasis-rails/AC-9): zonder origin/main is de ratchet nu rood (spec gate-basis). De basis is een
-  // lege commit, zodat alles in de fixture nieuw is, zoals eerder zonder basis. AC-tekst klopt.
+  // CHANGED (compacte-kennisbasis-rails/AC-9): without origin/main the ratchet is now red (spec gate-basis). The base
+  // is an empty commit, so everything in the fixture is new, as before without a base. AC text holds.
   execFileSync('git', ['commit', '-q', '--allow-empty', '-m', 'leeg'], { cwd: root });
   execFileSync('git', ['update-ref', 'refs/remotes/origin/main', 'HEAD'], { cwd: root });
   execFileSync('git', ['add', '-A'], { cwd: root });
   return root;
 }
 
-/** Een tekst van precies `bytes` bytes (ASCII) in `regels` regels, elk afgesloten met een regeleinde. */
+/** A text of exactly `bytes` bytes (ASCII) in `regels` lines, each ended by a line break. */
 function tekst(bytes: number, regels = 1): string {
   const per = Math.floor(bytes / regels);
   const rest = bytes - per * regels;
   return Array.from({ length: regels }, (_r, index) => `${'x'.repeat(per - 1 + (index === 0 ? rest : 0))}\n`).join('');
 }
 
-/** De meldingen die `files` toevoegt aan een lege repo, voor het bestand `file`. */
+/** The findings that `files` adds to an empty repo, for the file `file`. */
 async function budgetMeldingen(file: string, inhoud: string): Promise<{ key: string; message: string }[]> {
   const meldingen = await docsViolations(repo({ [file]: inhoud }));
   return meldingen.filter(({ key, message }) => key.includes(file) || message.includes(file));
@@ -58,7 +58,7 @@ async function budgetMeldingen(file: string, inhoud: string): Promise<{ key: str
 
 const KB = 1024;
 
-/** De grootste eenheid van een soort in de leespad-meting, voor één bestand. */
+/** The largest unit of a kind in the reading-path metrics, for one file. */
 function gemeten(file: string, inhoud: string, soort: 'regelboek' | 'specs' | 'adrs'): unknown {
   const uit: Record<string, { grootste: { waarde: number }[] }> = metingen([file], (p: string) =>
     p === file ? inhoud : null,
@@ -96,7 +96,7 @@ describe('compacte-kennisbasis-rails/AC-9: budgetten in bytes (1 KB = 1024)', ()
     expect(await budgetMeldingen('docs/framework.md', tekst(40 * KB))).toStrictEqual([]);
   });
 
-  // Eigenaarbesluit: de sleutels passen bij `compare()` en dragen de waarde. Sinds ADR 0065 geen sleutel voor het regelboek.
+  // Owner decision: the keys fit `compare()` and carry the value. Since ADR 0065 no key for the rulebook.
   test('compacte-kennisbasis-rails/AC-9 sleutelvorm: docs:AGENTS.md:budget:<bytes> en docs:AGENTS.md:regels:<n>; geen voor het regelboek', async () => {
     const groot = await docsViolations(
       repo({ 'docs/framework.md': tekst(40 * KB + 7), 'AGENTS.md': tekst(9 * KB + 7) }),
@@ -143,7 +143,7 @@ describe('compacte-kennisbasis-rails/AC-9: budgetten in bytes (1 KB = 1024)', ()
 
 describe('compacte-kennisbasis-rails/AC-9: de ratchet is strikt in twee richtingen', { timeout: 60_000 }, () => {
   function ratchet(root: string, ...args: string[]): { status: number | null; stderr: string; stdout: string } {
-    // Een tijdelijke repo zonder origin/main is lokaal: in CI zou de krimpcontrole daar rood zijn (krimp-op-normen/AC-5).
+    // A temporary repo without origin/main is local: in CI the shrink check would be red there (krimp-op-normen/AC-5).
     const { status, stderr, stdout } = spawnSync(process.execPath, [RATCHET, ...args], {
       cwd: root,
       encoding: 'utf8',
@@ -156,7 +156,7 @@ describe('compacte-kennisbasis-rails/AC-9: de ratchet is strikt in twee richting
   const OVER = tekst(40 * KB + 500);
   const AGENTS_OVER = tekst(9 * KB + 500, 50);
 
-  /** Een repo met `file` op `inhoud`, en een baseline die precies wat er dan overtreden is kent. */
+  /** A repo with `file` at `inhoud`, and a baseline that knows exactly what is then violated. */
   function metBaseline(file = 'docs/framework.md', inhoud = OVER): string {
     const root = repo({ [file]: inhoud });
     const update = ratchet(root, '--update');
@@ -164,7 +164,7 @@ describe('compacte-kennisbasis-rails/AC-9: de ratchet is strikt in twee richting
     return root;
   }
 
-  /** Groen en stil: geen overtreding, geen opgeloste baseline-ingang. */
+  /** Green and quiet: no violation, no resolved baseline entry. */
   function groen(root: string) {
     const uitslag = ratchet(root);
     expect(uitslag.stderr).toBe('');
@@ -218,7 +218,7 @@ describe('compacte-kennisbasis-rails/AC-9: de ratchet is strikt in twee richting
     expect(ratchet(root).status).toBe(1);
   });
 
-  // Sinds ADR 0065 heeft een ADR geen budget-ingang: een verhuizing naar het archief laat de baseline ongemoeid.
+  // Since ADR 0065 an ADR has no budget entry: a move to the archive leaves the baseline alone.
   test('compacte-kennisbasis-rails/AC-9 een ADR boven 6 KB verhuist byte-gelijk naar archief/: groen, geen baseline-ingang', () => {
     const groot = adrKop('0050') + tekst(7 * KB);
     const root = repo({ 'docs/adr/0050-groot.md': groot });

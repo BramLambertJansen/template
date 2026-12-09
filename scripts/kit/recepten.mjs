@@ -51,7 +51,7 @@ export function receptRijen(tekst) {
 }
 
 /**
- * The facts section: per row the cell of the own runtime, with `alle` both columns.
+ * The facts section: per row the cell of the current runtime, with `alle` both columns.
  * @param {string | null} tekst @param {{ cloud: boolean, alle: boolean }} opties @returns {Sectie}
  */
 export function receptenSectie(tekst, { cloud, alle }) {

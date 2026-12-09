@@ -1,11 +1,11 @@
-// Schakelaar per koppeling zetten zonder scherm (spec koppelingsregister, OV-7). Werkt in elke omgeving, voor wie
-// MIGRATOR_DATABASE_URL heeft; app.set_integration_enabled schrijft de auditregel (db_role app_migrator, geen actor).
-// Gebruik: pnpm integration:switch --name <naam> --on|--off
+// Set the switch per integration without a screen (spec koppelingsregister, OV-7). Works in every environment, for
+// whoever has MIGRATOR_DATABASE_URL; app.set_integration_enabled writes the audit row (db_role app_migrator, no actor).
+// Usage: pnpm integration:switch --name <naam> --on|--off
 import { parseArgs } from 'node:util';
 import pg from 'pg';
 
 /**
- * Zet de schakelaar van een geregistreerde koppeling. Een naam buiten het register stopt vóór elke query.
+ * Sets the switch of a registered integration. A name outside the registry stops before any query.
  * @param {{ query: (sql: string, values: unknown[]) => Promise<unknown> }} pool
  * @param {{ has: (name: string) => boolean }} integrations
  * @param {{ name: string, enabled: boolean }} change

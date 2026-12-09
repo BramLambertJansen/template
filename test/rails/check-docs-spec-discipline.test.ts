@@ -5,8 +5,8 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 
-// Spec-discipline: een open vraag mag niet in een goedgekeurde of gebouwde spec staan (`:open-vraag`),
-// en een voorgeschreven vorm-pad moet bestaan zolang de spec niet volledig gebouwd is (`:vorm`, ADR 0104).
+// Spec discipline: an open question may not be in an approved or built spec (`:open-vraag`),
+// and a prescribed shape path must exist as long as the spec is not fully built (`:vorm`, ADR 0104).
 const SPEC = 'docs/specs/demo.md';
 const OPEN = '- **OV-1 ⚠ open** — Welke limiet? A; B.';
 const BESLOTEN = '- **OV-2 ✅ besloten** — Limiet is 10.';
@@ -117,7 +117,7 @@ test('een ontbrekend vorm-pad bij status vervallen: geen overtreding', async () 
   expect(await vorm({ [SPEC]: tekst })).toStrictEqual([]);
 });
 
-// ADR 0104: `:vorm` geldt tot de spec volledig gebouwd is (elk levend eigen AC genoemd door een testbestand).
+// ADR 0104: `:vorm` applies until the spec is fully built (every live own AC named by a test file).
 const VORM_WEG = ['- `src/api/routes/bestaat-niet.ts`'];
 const eenAc = '- **demo/AC-1** — Gegeven iets, dan dit.';
 const tweeAcs = `${eenAc}\n- **demo/AC-2** — Gegeven iets anders, dan dat.`;
@@ -197,7 +197,7 @@ test('de kop "Open vragen voor de eigenaar" telt als sectie Open vragen', async 
   expect(await openVraag({ [SPEC]: tekst })).toStrictEqual([`docs:${SPEC}:open-vraag`]);
 });
 
-// Gewijzigd (PR fix/werkstraat-review-klein): de hele sectie telt, ook een regel zonder opsommingsteken.
+// Changed (PR fix/werkstraat-review-klein): the whole section counts, also a line without a bullet.
 test('een regel met ⚠ open zonder opsommingsteken telt ook als open vraag', async () => {
   const uitleg = 'Een vraag zonder aanbeveling krijgt ⚠ open en blokkeert goedgekeurd.';
   expect(await openVraag({ [SPEC]: spec({ status: 'goedgekeurd', open: [uitleg, '', BESLOTEN] }) })).toStrictEqual([

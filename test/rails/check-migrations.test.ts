@@ -5,8 +5,8 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { migratieFouten, migratieRegels } from '../../scripts/kit/check-migrations.mjs';
 
-// check:migrations (framework §10): bewijst dat de check faalt op een gewijzigde, verwijderde of hernoemde migratie, op een
-// verkeerde naam en op een dubbel versienummer, en dat een nieuwe migratie of een branch die achterloopt op main groen is.
+// check:migrations (framework §10): proves that the check fails on a changed, deleted or renamed migration, on a wrong
+// name and on a duplicate version number, and that a new migration or a branch that is behind main is green.
 const EERSTE = '20261009000000_baseline.sql';
 const TWEEDE = '20261010120000_notes.sql';
 
@@ -21,7 +21,7 @@ function migratie(root: string, naam: string, sql: string): void {
   writeFileSync(path.join(root, 'db/migrations', naam), sql);
 }
 
-// Een repo met één migratie op main, en een branch `werk` die daarvan afsplitst.
+// A repo with one migration on main, and a branch `werk` that branches off from it.
 function repo(): string {
   const root = mkdtempSync(path.join(tmpdir(), 'check-migrations-'));
   mkdirSync(path.join(root, 'db/migrations'), { recursive: true });

@@ -1,17 +1,18 @@
-// Bytes van het verplichte leespad per scenario (V2 meten): `pnpm leespad [--json] [--ref <git-ref>] [--basis <git-ref>]`.
-// Zonder --ref uit de werkmap, met --ref via `git show <ref>:<pad>`. Een bestand dat er niet is telt 0 en staat in `ontbreekt`.
-// Van docs/framework.md telt alleen de tekst vóór de eerste `## `-kop plus hoofdstuk 8 met 8a, 8b… (`hoofdstukTekst`, zoals
-// `feiten.mjs hoofdstuk 8`); zonder §8 het hele bestand. Per scenario tellen ook de feiten-uitvoer die de scenariobestanden
-// voorschrijven (leespad-feiten.mjs) en, bij `nieuwe-feature`, de padregels van een app-feature (meting-stuurt/AC-4).
-// "Let op" komt alleen uit het verschil met de basis (ADR 0070 punt 1, meting-stuurt/AC-1): standaard
-// `git merge-base origin/main <ref|HEAD>`, gemeten met deze code op de bestanden van de basis. Een scenario meldt bij minstens
-// 1 KB groei; een soort als een eenheid nieuw boven de streefwaarde komt of erboven minstens 1 KB (5 regels) groeit.
-// Streefdoel en drempel staan erbij zonder "let op". Nooit een overtreding; exit 1 alleen bij een ongeldige --ref of --basis
-// (Engels `--base`) of bij `--basis` en `--base` samen.
-// Met $GITHUB_STEP_SUMMARY schrijft het de uitvoer ook naar de samenvatting van de CI-job (meting-stuurt/AC-3).
-// `docs/app.md` telt mee in elk scenario met CLAUDE.md, dat het importeert (spec app-agentregels).
-// Getest in test/rails/meting-kerncijfers-leespad.test.ts, test/rails/leesbudget.test.ts, test/rails/meting-stuurt-leespad.test.ts
-// en test/rails/app-agentregels-leespad.test.ts.
+// Bytes of the mandatory reading path per scenario (V2 measuring): `pnpm leespad [--json] [--ref <git-ref>] [--basis <git-ref>]`.
+// Without --ref from the worktree, with --ref via `git show <ref>:<pad>`. A file that is not there counts 0 and is listed
+// in `ontbreekt`.
+// Of docs/framework.md only the text before the first `## ` heading counts, plus chapter 8 with 8a, 8b… (`hoofdstukTekst`,
+// like `feiten.mjs hoofdstuk 8`); without §8 the whole file. Per scenario the facts output that the scenario files
+// prescribe (leespad-feiten.mjs) counts too and, for `nieuwe-feature`, the path rules of an app feature (meting-stuurt/AC-4).
+// "Let op" comes only from the difference with the base (ADR 0070 point 1, meting-stuurt/AC-1): by default
+// `git merge-base origin/main <ref|HEAD>`, measured with this code on the files of the base. A scenario reports from
+// 1 KB of growth; a kind when a unit newly goes over the target value or grows above it by at least 1 KB (5 lines).
+// Target and threshold are shown without "let op". Never a violation; exit 1 only on an invalid --ref or --basis
+// (English `--base`) or on `--basis` and `--base` together.
+// With $GITHUB_STEP_SUMMARY it also writes the output to the summary of the CI job (meting-stuurt/AC-3).
+// `docs/app.md` counts in every scenario with CLAUDE.md, which imports it (spec app-agentregels).
+// Tested in test/rails/meting-kerncijfers-leespad.test.ts, test/rails/leesbudget.test.ts, test/rails/meting-stuurt-leespad.test.ts
+// and test/rails/app-agentregels-leespad.test.ts.
 import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -38,15 +39,15 @@ export const SCENARIOS = {
   review: ['.claude/agents/reviewer.md', 'docs/dod.md', 'docs/framework.md'],
 };
 
-/** Padregels die Claude Code laadt zodra een agent in dat pad leest; voor een app-feature (meting-stuurt/AC-4). */
+/** Path rules that Claude Code loads as soon as an agent reads in that path; for an app feature (meting-stuurt/AC-4). */
 export const PADREGELS = {
   'nieuwe-feature': ['.claude/rules/api.md', '.claude/rules/web.md', '.claude/rules/database.md'],
 };
 
 /**
- * Waarschuwingsdrempel en streefdoel per scenario, in bytes (ADR 0064 punt 1), herijkt op de eerlijke meting met feiten-uitvoer
- * en padregels (ADR 0070 punt 4; op 3 november 2026: 72, 18 en 27 KB). Drempel: de meting plus ongeveer 20 %, zoals in 0064;
- * streefdoel: de 25 KB van 0064 plus wat nu meetelt (~25 KB feiten-uitvoer en padregels).
+ * Warning threshold and target per scenario, in bytes (ADR 0064 point 1), recalibrated on the honest measurement with
+ * facts output and path rules (ADR 0070 point 4; on 3 November 2026: 72, 18 and 27 KB). Threshold: the measurement plus
+ * about 20 %, as in 0064; target: the 25 KB of 0064 plus what counts now (~25 KB facts output and path rules).
  * @type {Record<string, { drempel: number, streefdoel?: number }>}
  */
 export const DOELEN = {
@@ -55,7 +56,7 @@ export const DOELEN = {
   review: { drempel: 34 * KB },
 };
 
-/** De tekst vóór de eerste `## `-kop en de stukken van elke `## `-kop tot de volgende. @param {string} tekst */
+/** The text before the first `## ` heading and the pieces from every `## ` heading to the next. @param {string} tekst */
 function stukken(tekst) {
   const koppen = [...tekst.matchAll(/^## /gm)].map((m) => m.index);
   return {
@@ -64,14 +65,14 @@ function stukken(tekst) {
   };
 }
 
-/** Het nummer van een hoofdstukkop (`## 8a. …` → `8a`), of undefined. @param {string} deel */
+/** The number of a chapter heading (`## 8a. …` → `8a`), or undefined. @param {string} deel */
 function nummer(deel) {
   return /^## (\d+[a-z]?)\./.exec(deel)?.[1];
 }
 
 /**
- * De tekst vóór de eerste `## `-kop plus hoofdstuk `n`, van zijn kop tot de volgende `## `-kop; bij een nummer zonder
- * letter (`8`) ook de letter-subhoofdstukken (`8a`, `8b`). Onbekend: null.
+ * The text before the first `## ` heading plus chapter `n`, from its heading to the next `## ` heading; for a number
+ * without a letter (`8`) also the letter subchapters (`8a`, `8b`). Unknown: null.
  * @param {string} framework @param {string} n
  */
 export function hoofdstukTekst(framework, n) {
@@ -84,7 +85,7 @@ export function hoofdstukTekst(framework, n) {
   return gekozen.length === 0 ? null : voor + gekozen.join('');
 }
 
-/** Wat van een bestand in het leespad telt. @param {string} pad @param {string | Buffer} inhoud */
+/** What of a file counts in the reading path. @param {string} pad @param {string | Buffer} inhoud */
 function telbaar(pad, inhoud) {
   if (pad !== REGELBOEK) return inhoud;
   const tekst = inhoud.toString();
@@ -92,7 +93,7 @@ function telbaar(pad, inhoud) {
 }
 
 /**
- * @param {(pad: string) => string | Buffer | null} lees null: het bestand bestaat niet
+ * @param {(pad: string) => string | Buffer | null} lees null: the file does not exist
  * @param {Record<string, readonly string[]>} scenarios
  */
 export function leespad(lees, scenarios) {
@@ -114,9 +115,9 @@ export function leespad(lees, scenarios) {
 /** @typedef {{ streefwaarde: number | null, eenheid: 'bytes' | 'regels', aantal: number, boven: number, grootste: Eenheid[] }} Meting */
 
 /**
- * Streefwaarde, eenheid en welke paden per soort tellen (ADR 0065 punt 2); operations zonder streefwaarde. `app` is
- * `docs/app.md`, de feiten van de app die CLAUDE.md importeert (spec app-agentregels, R-DOC-01). `playbook` is het
- * setup-playbook `docs/nieuwe-app.md` (spec nieuwe-app-script, OV-5).
+ * Target value, unit and which paths count per kind (ADR 0065 point 2); operations without a target value. `app` is
+ * `docs/app.md`, the facts of the app that CLAUDE.md imports (spec app-agentregels, R-DOC-01). `playbook` is the
+ * setup playbook `docs/nieuwe-app.md` (spec nieuwe-app-script, OV-5).
  */
 const SOORTEN = /** @type {const} */ ({
   hoofdstukken: { streefwaarde: 12 * KB, eenheid: 'bytes', pad: null },
@@ -131,7 +132,7 @@ const SOORTEN = /** @type {const} */ ({
 });
 
 /**
- * De eenheden van een soort. Hoofdstukken komen uit het regelboek: elke `## <n>.`-kop (ook §13 en §8a) is een eenheid.
+ * The units of a kind. Chapters come from the rulebook: every `## <n>.` heading (§13 and §8a too) is a unit.
  * @param {{ eenheid: 'bytes' | 'regels', pad: RegExp | null }} soort @param {readonly string[]} paden
  * @param {(pad: string) => string | Buffer | null} lees
  * @returns {Eenheid[]}
@@ -155,7 +156,7 @@ function eenheden({ eenheid, pad }, paden, lees) {
 }
 
 /**
- * Alle eenheden per soort, aflopend (ook voor de vergelijking met de basis).
+ * All units per kind, descending (also for the comparison with the base).
  * @param {readonly string[]} paden @param {(pad: string) => string | Buffer | null} lees
  * @returns {Record<string, Eenheid[]>}
  */
@@ -169,7 +170,7 @@ export function eenhedenPerSoort(paden, lees) {
 }
 
 /**
- * Metingen per soort tegenover hun streefwaarde (leesbudget/AC-3): aantal, aantal erboven en de vijf grootste.
+ * Measurements per kind against their target value (leesbudget/AC-3): count, count above it and the five largest.
  * @param {readonly string[]} paden @param {(pad: string) => string | Buffer | null} lees
  * @returns {Record<string, Meting>}
  */
@@ -177,7 +178,7 @@ export function metingen(paden, lees) {
   return metingenUit(eenhedenPerSoort(paden, lees));
 }
 
-/** De metingen uit al berekende eenheden. @param {Record<string, readonly Eenheid[]>} perSoort @returns {Record<string, Meting>} */
+/** The measurements from units already computed. @param {Record<string, readonly Eenheid[]>} perSoort @returns {Record<string, Meting>} */
 function metingenUit(perSoort) {
   return Object.fromEntries(
     Object.entries(SOORTEN).map(([soort, { streefwaarde, eenheid }]) => {
@@ -193,14 +194,14 @@ function maat(waarde, eenheid) {
   return eenheid === 'bytes' ? `${String(Math.round(waarde / KB))} KB` : `${String(waarde)} regels`;
 }
 
-/** Minimale groei voor "let op" (ADR 0070 punt 1). @param {'bytes' | 'regels'} eenheid */
+/** Minimum growth for "let op" (ADR 0070 point 1). @param {'bytes' | 'regels'} eenheid */
 function stap(eenheid) {
   return eenheid === 'bytes' ? KB : 5;
 }
 
 /**
- * "Let op" per eenheid tegenover de basis (meting-stuurt/AC-1): nieuw boven de streefwaarde, of erboven minstens 1 KB (5 regels)
- * gegroeid; vergeleken op naam.
+ * "Let op" per unit against the base (meting-stuurt/AC-1): newly above the target value, or grown above it by at least
+ * 1 KB (5 lines); compared by name.
  * @param {Record<string, readonly Eenheid[]>} nu @param {Record<string, readonly Eenheid[]>} basis
  * @returns {string[]}
  */
@@ -238,7 +239,7 @@ function metingTekst(m) {
 /** @typedef {{ lees: (pad: string) => string | Buffer | null, lezer: import('./feiten-secties.mjs').Lezer }} Lezing */
 
 /**
- * Bestanden, feiten-uitvoer en padregels per scenario; `totaal` is null als de feiten onbekend zijn.
+ * Files, facts output and path rules per scenario; `totaal` is null when the facts are unknown.
  * @param {Lezing} lezing @param {ReturnType<import('./leespad-feiten.mjs').werkmapCode>} code
  * @returns {Promise<Record<string, Scenario>>}
  */
@@ -264,7 +265,7 @@ async function meetScenarios(lezing, code) {
 }
 
 /**
- * De vergelijking van één scenario met de basis, als staart van de scenarioregel.
+ * The comparison of one scenario with the base, as the tail of the scenario line.
  * @param {Scenario} nu @param {Scenario | undefined} basis @param {number} drempel
  */
 function vergelijking(nu, basis, drempel) {
@@ -291,7 +292,7 @@ function scenarioTekst(nu, basis) {
   });
 }
 
-/** Getrackte paden in de werkmap of in `ref`; zonder git leeg. @param {string} cwd @param {string | undefined} ref */
+/** Tracked paths in the worktree or in `ref`; empty without git. @param {string} cwd @param {string | undefined} ref */
 function paden(cwd, ref) {
   const args = ref === undefined ? ['ls-files', '-z'] : ['ls-tree', '-r', '--name-only', '-z', ref];
   try {
@@ -302,7 +303,7 @@ function paden(cwd, ref) {
   }
 }
 
-/** De waarde van `--<naam> <waarde>` of `--<naam>=<waarde>`. @param {readonly string[]} args @param {string} naam */
+/** The value of `--<naam> <waarde>` or `--<naam>=<waarde>`. @param {readonly string[]} args @param {string} naam */
 function optie(args, naam) {
   const i = args.findIndex((a) => a === naam || a.startsWith(`${naam}=`));
   if (i === -1) return undefined;
@@ -330,8 +331,8 @@ function gitLezer(ref, cwd) {
 }
 
 /**
- * Bestandslezer en feiten-lezer voor de werkmap of een ref. De feiten-lezer van de werkmap is die van feiten.mjs zelf, zodat de
- * meting gelijk is aan wat een agent ziet; voor een ref komen de mappen uit `git ls-tree`.
+ * File reader and facts reader for the worktree or a ref. The facts reader of the worktree is the one of feiten.mjs
+ * itself, so the measurement equals what an agent sees; for a ref the directories come from `git ls-tree`.
  * @param {string} cwd @param {string | undefined} ref @param {readonly string[]} bestanden
  * @returns {Promise<Lezing>}
  */
@@ -355,7 +356,7 @@ async function lezing(cwd, ref, bestanden) {
       .filter((p) => p.startsWith(`${map}/`))
       .map((p) => p.slice(map.length + 1))
       .filter((naam) => !naam.includes('/'));
-  // De boom voor de AC-dekking van `feiten specs` (ADR 0104): testbestanden, specs en ADR's in één `git cat-file --batch`.
+  // The tree for the AC coverage of `feiten specs` (ADR 0104): test files, specs and ADRs in one `git cat-file --batch`.
   const { boomOpBasis } = await import('./ac-dekking.mjs');
   return {
     lees,
@@ -364,7 +365,7 @@ async function lezing(cwd, ref, bestanden) {
 }
 
 /**
- * De basis: `--basis <ref>`, anders `git merge-base origin/main <ref|HEAD>`; niet te bepalen geeft een reden.
+ * The base: `--basis <ref>`, otherwise `git merge-base origin/main <ref|HEAD>`; when it cannot be determined, a reason.
  * @param {readonly string[]} argv @param {string} cwd @param {string | undefined} ref
  * @returns {{ ref: string } | { reden: string }}
  */
@@ -381,7 +382,7 @@ function basisVan(argv, cwd, ref) {
 }
 
 /**
- * Meet een kant: scenario's, metingen en eenheden.
+ * Measures one side: scenarios, measurements and units.
  * @param {string} cwd @param {string | undefined} ref @param {ReturnType<import('./leespad-feiten.mjs').werkmapCode>} code
  */
 async function meet(cwd, ref, code) {
@@ -395,7 +396,7 @@ async function meet(cwd, ref, code) {
 async function main(ruw) {
   const cwd = process.cwd();
   try {
-    // `--base` leest als `--basis` (D2, english-conversion-expand/AC-19); beide tegelijk is een fout (AC-35).
+    // `--base` reads as `--basis` (D2, english-conversion-expand/AC-19); both at once is an error (AC-35).
     const argv = dutchFlags('leespad.mjs', ruw, ['readingPathFlags']);
     const ref = optie(argv, '--ref');
     const { werkmapCode } = await import('./leespad-feiten.mjs');

@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 
-// Statische basis van de SPA (roadmap 3f): standaard niet indexeren, een eigen icoon. createWebApp (ADR 0049) en Vite
-// serveren src/web/public op de wortel.
+// Static base of the SPA (roadmap 3f): no indexing by default, an icon of its own. createWebApp (ADR 0049) and Vite
+// serve src/web/public at the root.
 const read = (file: string) => readFileSync(new URL(`../../src/web/${file}`, import.meta.url), 'utf8');
 
 test('index.html zegt noindex, en robots.txt laat crawlers dat zien (geen Disallow)', () => {

@@ -4,9 +4,9 @@ import { unsafeCast } from '../../shared/unsafe-cast.ts';
 import type { Tx, WithJob } from '../db/types.ts';
 import { CORE_JOB_KEYS, runJobsOnce, startJobs, validateJobs, type JobDefinition, type JobsConfig } from './index.ts';
 
-// Spec achtergrondtaken (namespace jobs), deel C: register en nummerbereik (jobs/AC-24), de lus met eerste ronde direct en
-// geen overlap (jobs/AC-25), foutlog zonder bericht en zonder unhandled rejection (jobs/AC-26) en runJobsOnce (jobs/AC-28).
-// Zonder database: een nagebootste withJob en nagebootste timers (vi.useFakeTimers).
+// Spec achtergrondtaken (namespace jobs), part C: registry and number range (jobs/AC-24), the loop with the first round
+// immediately and no overlap (jobs/AC-25), error log without the message and without unhandled rejection (jobs/AC-26)
+// and runJobsOnce (jobs/AC-28). Without a database: a simulated withJob and simulated timers (vi.useFakeTimers).
 
 const fakeTx = unsafeCast<Tx>({}, 'test: de nagebootste withJob gebruikt de transactie niet');
 const withJob: WithJob = async (_job, work) => ({ ran: true, value: await work(fakeTx) });
@@ -28,7 +28,7 @@ function deferred(): Deferred {
 }
 
 type Run = JobDefinition['run'];
-// De runner geeft elke ronde { withJob, signal } mee.
+// The runner passes { withJob, signal } to every round.
 function expectDeps(run: Mock<Run>): void {
   const deps = run.mock.calls[0]?.[0];
   expect(deps?.withJob).toBeTypeOf('function');
@@ -47,7 +47,7 @@ function config(parts: Partial<JobsConfig> & { log?: (line: LogLine) => void } =
   return { core: [], app: [], withJob, ...parts } satisfies JobsConfig;
 }
 
-// Laat lopende microtaken en timers van 0 ms draaien.
+// Lets pending microtasks and 0 ms timers run.
 const settle = () => vi.advanceTimersByTimeAsync(0);
 
 beforeEach(() => {
@@ -60,7 +60,7 @@ afterEach(() => {
 });
 
 describe('register en nummerbereik', () => {
-  // Gewijzigd door spec mail-outbox (deel B): mail 3 is erbij gekomen (naast purgeAuth 1 en purge 2).
+  // Changed by spec mail-outbox (part B): mail 3 was added (besides purgeAuth 1 and purge 2).
   test('jobs/AC-24: CORE_JOB_KEYS heeft purgeAuth 1, purge 2 en mail 3', () => {
     expect(CORE_JOB_KEYS).toStrictEqual({ purgeAuth: 1, purge: 2, mail: 3 });
   });
@@ -159,7 +159,7 @@ describe('startJobs: eerste ronde direct, interval na het einde, geen overlap', 
 
     pending.resolve();
     await settle();
-    // Het interval telt vanaf het einde van de ronde, niet vanaf het begin.
+    // The interval counts from the end of the round, not from the start.
     await vi.advanceTimersByTimeAsync(9999);
     expect(run).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(1);
@@ -233,8 +233,8 @@ describe('startJobs: fout in een taak', () => {
     await jobs.stop();
   });
 
-  // Review #1032: Drizzle verpakt de pg-fout in een DrizzleQueryError met de driverfout in `cause`; de SQLSTATE moet
-  // ook dan in de log staan, zonder de melding van een van beide.
+  // Review #1032: Drizzle wraps the pg error in a DrizzleQueryError with the driver error in `cause`; the SQLSTATE must
+  // be in the log then too, without the message of either.
   test('jobs/AC-26: een verpakte pg-fout (cause) logt de klasse en SQLSTATE van de driverfout, nooit een bericht', async () => {
     class DatabaseError extends Error {
       readonly code = '42883';
@@ -287,7 +287,7 @@ describe('startJobs: fout in een taak', () => {
     await jobs.stop();
   });
 
-  // Vitest laat de run falen bij een unhandled rejection; deze test hoeft daarom alleen een falende taak te laten lopen en te stoppen.
+  // Vitest fails the run on an unhandled rejection; this test therefore only needs to run a failing job and stop it.
   test('jobs/AC-26: geen unhandled rejection bij een falende taak (ook niet bij het stoppen)', async () => {
     const jobs = startJobs(
       config({ log: () => undefined, app: [job(['app.a', 100], () => Promise.reject(new Error('x')), 1)] }),

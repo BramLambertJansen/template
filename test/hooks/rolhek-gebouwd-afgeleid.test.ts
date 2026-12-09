@@ -4,13 +4,13 @@ import { beslisOvergang, documentInfo } from '../../rails/hooks/lib/document-sta
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { canRecordStatus } from '../../rails/hooks/lib/task-authority.mjs';
 
-// Spec gebouwd-zonder-nummer (ADR 0104), AC-20, tests vóór de bouw: niemand schrijft nog `status: gebouwd`. Het rolhek weigert
-// elke rol een statusregel die met `status: gebouwd` begint en niet letterlijk zo in de vertrouwde basis staat, ook bij een
-// nieuw bestand, ook als de vertrouwde basis een besluit heeft of alleen de statusregel verschilt (de weg "status uit main"), met de
-// rolhektekst uit de spec (Hergebruik en UX). Toegestaan voor hoofdsessie en architect: `status: gebouwd` naar
-// `status: goedgekeurd` bij verder gelijke inhoud, en een wijziging elders in een spec met een ongewijzigde oude gebouwd-regel.
-// De developer krijgt gebouwd naar goedgekeurd geweigerd door `recordedStatus` met de ingekorte tekst, omdat `canRecordStatus`
-// daarvoor `false` geeft. `beslisOvergang` geeft nooit meer de uitslag `gebouwd`.
+// Spec gebouwd-zonder-nummer (ADR 0104), AC-20, tests before the build: nobody writes `status: gebouwd` any more. The
+// role gate refuses every role a status line that starts with `status: gebouwd` and is not literally so in the trusted
+// base, also for a new file, also when the trusted base has a decision or only the status line differs (the route
+// "status from main"), with the role gate text from the spec (Reuse and UX). Allowed for main session and architect:
+// `status: gebouwd` to `status: goedgekeurd` with otherwise equal content, and a change elsewhere in a spec with an
+// unchanged old built line. The developer gets built to approved refused by `recordedStatus` with the shortened text,
+// because `canRecordStatus` gives `false` for it. `beslisOvergang` never gives the outcome `gebouwd` any more.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 
@@ -86,7 +86,7 @@ const weigering = (pad: string) =>
   `${pad}: status: gebouwd schrijft niemand meer; gebouwd volgt uit de AC-dekking op main (ADR 0104)`;
 const ingekort = (pad: string) => `${pad}: deze statusovergang heeft geen geldig besluit uit de vertrouwde basis`;
 
-/** Elke schrijfactie die een nieuwe `status: gebouwd`-regel zet, met het pad dat de weigering noemt. */
+/** Every write action that sets a new `status: gebouwd` line, with the path the refusal names. */
 const GEBOUWD_SCHRIJVEN: [string, string, (agent?: string) => unknown][] = [
   [
     'goedgekeurd naar gebouwd (Edit)',
@@ -142,7 +142,7 @@ describe('AC-20: het rolhek weigert een nieuwe status: gebouwd elke rol', () => 
   });
 
   test('gebouwd-zonder-nummer/AC-20: de weigering komt ook als de vertrouwde basis al een besluit voor de spec heeft', () => {
-    // Een goedgekeurde spec in de vertrouwde basis, met een record in het register: de statusregel gebouwd opent daar niets.
+    // An approved spec in the trusted base, with a record in the registry: the built status line opens nothing there.
     const metRecord = authority();
     metRecord.registry.decisions.push({
       file: SPEC_GOEDGEKEURD,
@@ -217,7 +217,7 @@ describe('AC-20: gebouwd naar goedgekeurd en een ongewijzigde oude regel', () =>
       for (const agent of [undefined, 'architect']) {
         const elders = run(edit(pad, ['Bestaande kit.', 'Nieuw gedrag.'], agent));
         expect([elders.deny, elders.ask], `${pad} ${String(agent)}`).toStrictEqual([[], []]);
-        // Controle: dezelfde Write met een andere gebouwd-regel is geweigerd.
+        // Check: the same Write with a different built line is refused.
         const regel = run(write(pad, spec('gebouwd # #77', 'Nieuw gedrag.'), agent));
         expect(regel.deny, `${pad} ${String(agent)} andere regel`).toContain(weigering(pad));
       }
@@ -262,13 +262,13 @@ describe('AC-20: beslisOvergang en canRecordStatus kennen gebouwd niet meer', ()
       working: () => trusted,
       safe: () => true,
     });
-    // De regel wijkt af (gebouwd naar goedgekeurd, en andersom): niet vastlegbaar.
+    // The line differs (built to approved, and the other way round): not recordable.
     expect(canRecordStatus({ file: SPEC_OUD, text: spec('goedgekeurd') }, maak(spec('gebouwd')))).toBe(false);
     expect(canRecordStatus({ file: SPEC_OUD, text: spec('gebouwd') }, maak(spec('goedgekeurd')))).toBe(false);
     expect(canRecordStatus({ file: SPEC_OUD, text: spec('gebouwd # #5') }, maak(spec('gebouwd')))).toBe(false);
-    // Een ongewijzigde oude regel bij gelijke inhoud blijft vastlegbaar, zoals een goedgekeurde.
+    // An unchanged old line with equal content stays recordable, like an approved one.
     expect(canRecordStatus({ file: SPEC_OUD, text: spec('gebouwd') }, maak(spec('gebouwd')))).toBe(true);
-    // Een commentaarwijziging bij goedgekeurd blijft zoals nu.
+    // A comment change with approved stays as it is now.
     expect(
       canRecordStatus({ file: SPEC_GOEDGEKEURD, text: spec('goedgekeurd') }, maak(spec('goedgekeurd # #12'))),
     ).toBe(true);

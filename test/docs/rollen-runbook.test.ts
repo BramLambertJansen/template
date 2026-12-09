@@ -1,12 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
-// Spec achtergrondtaken (namespace jobs), jobs/AC-18: docs/operations/rollen.md noemt elke rol uit db/init/01-roles.sql met
-// dezelfde attributen (login/nologin, noinherit, in role) en dezelfde `alter role … set`-instellingen (timeouts, search_path).
-// Het SQL-bestand wordt geparsed: een nieuwe rol of instelling zonder runbook-regel laat deze test falen.
+// Spec achtergrondtaken (namespace jobs), jobs/AC-18: docs/operations/rollen.md names every role from db/init/01-roles.sql with
+// the same attributes (login/nologin, noinherit, in role) and the same `alter role … set` settings (timeouts, search_path).
+// The SQL file is parsed: a new role or setting without a runbook line makes this test fail.
 //
-// Aanname over de vorm van het runbook: de gegevens van een rol staan bij elkaar, in een tabelrij waarin de rolnaam voorkomt, in
-// een regel of lijstitem met de rolnaam, of in de sectie onder een kop die de rolnaam bevat. De test voegt die stukken samen.
+// Assumption about the shape of the runbook: the data of a role sit together, in a table row in which the role name occurs, in
+// a line or list item with the role name, or in the section under a heading that contains the role name. The test joins
+// those pieces.
 const SQL = readFileSync('db/init/01-roles.sql', 'utf8');
 const RUNBOOK_PATH = 'docs/operations/rollen.md';
 
@@ -50,7 +51,7 @@ function parseRoles(sql: string): RoleSpec[] {
 
 const mentions = (line: string, name: string) => new RegExp(`(?<![\\w])${name}(?![\\w])`).test(line);
 
-// De tekst van het runbook die bij een rol hoort (zie de aanname bovenaan).
+// The text of the runbook that belongs to a role (see the assumption at the top).
 function chunkFor(runbook: string, name: string): string {
   const lines = runbook.split('\n');
   const parts: string[] = [];
@@ -71,7 +72,7 @@ function chunkFor(runbook: string, name: string): string {
   return parts.join('\n');
 }
 
-// "5s" in de SQL mag in het runbook als "5s" of "5 s" staan.
+// "5s" in the SQL may appear in the runbook as "5s" or "5 s".
 function valuePattern(value: string): RegExp {
   const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return new RegExp(escaped.replace(/^(\d+)([a-z]+)$/i, '$1\\s?$2'), 'i');

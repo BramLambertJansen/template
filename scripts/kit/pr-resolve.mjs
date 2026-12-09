@@ -6,7 +6,9 @@
 // script is a safety net for the route of the main session, no boundary (framework §13).
 import { execFileSync } from 'node:child_process';
 import { gitText, readAuthority } from '../../rails/hooks/lib/authority-context.mjs';
-import { bestandOp, gh, leesModus, nummerUit, padRedenen, ZONDER_BIN } from './pr-merge.mjs';
+import { ZONDER_BIN } from './github-evidence.mjs';
+import { bestandOp, gh, leesModus, nummerUit, padRedenen } from './pr-merge.mjs';
+import { veld } from './veld.mjs';
 
 const SHA = /^[0-9a-f]{40}$/;
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
@@ -66,13 +68,6 @@ const SLUIT_MUTATIE = `mutation($threadId: ID!) {
 /** @typedef {(endpoint: string) => unknown} Api */
 /** @typedef {(query: string, variabelen: Record<string, unknown>) => unknown} Graphql */
 /** @typedef {{ uit: string[], fout: string[], code: number }} Uitkomst */
-
-/** @param {unknown} waarde @param {string} sleutel @returns {unknown} */
-function veld(waarde, sleutel) {
-  return typeof waarde === 'object' && waarde !== null
-    ? Object.entries(waarde).find(([k]) => k === sleutel)?.[1]
-    : undefined;
-}
 
 /** @param {unknown} waarde @param {...string} sleutels */
 function pad(waarde, ...sleutels) {

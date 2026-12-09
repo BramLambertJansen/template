@@ -2,8 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { foutcodeRijen, foutcodeStatusViolations } from '../../scripts/kit/foutcode-status.mjs';
 
-// Leerpunt #1037: check-docs regel 22. De HTTP-status van een foutcode in een spectabel klopt met `statusFor`
-// (src/core/api/errors.ts), die elke app-code 409 geeft. Sleutel `docs:<spec>:foutcode-status:<CODE>`.
+// Lesson #1037: check-docs rule 22. The HTTP status of an error code in a spec table matches `statusFor`
+// (src/core/api/errors.ts), which gives every app code 409. Key `docs:<spec>:foutcode-status:<CODE>`.
 const APP_SPEC = 'docs/specs/uploads.md';
 const TEMPLATE_SPEC = 'docs/template/specs/uploads.md';
 

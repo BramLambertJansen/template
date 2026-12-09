@@ -3,7 +3,7 @@
 Plan for [ADR 0116](template/adr/0116-english-as-repository-language.md): everything in git becomes English; the agent
 replies in the language the user writes in. Terms: [glossary](glossary.md). Roadmap item: "R-CODE-10 consequent" under
 `## Now`. Tick a box only with evidence: a PR number, a check name or a test path. A phase is done when all its boxes are
-ticked; the phase line then names the PR that closed it.
+ticked; the phase line then names the PR that closed it (in its `Spec:` line when a spec quotes the phase heading).
 
 ## Rules for every conversion PR
 
@@ -124,7 +124,7 @@ Phases 2 and 9 are strictly sequential. Between them, areas may run in parallel,
 ### Phase 2 — expand
 
 Spec: `docs/template/specs/english-conversion-expand.md` (deel A to L, one PR each, except deel G: two PRs, the role
-gate first).
+gate first). Closed by #1168.
 
 - [x] Every parser from risk map item 1 reads Dutch and English, with red fixtures in both (G1) and a double run (G2)
       (`test/scripts/g2-copy.test.ts`, `test/scripts/expand-kit.test.ts`).
@@ -165,7 +165,7 @@ Each PR ticks its own line with the test file that proves it; the deel C PR also
 ### Phase 3 — rulebook
 
 Spec: `docs/template/specs/english-conversion-rulebook.md` (deel A to G, one PR each; deel A first, the others in any
-order after it).
+order after it). Closed by #1177.
 
 - [x] `docs/framework.md`, `AGENTS.md`, `CLAUDE.md`, `docs/dod.md`, `.claude/agents/`, `.claude/rules/`, `.claude/skills/`,
       each with B1–B3 and G3; the budgets of R-DOC-01 hold (deel A to G below, `test/docs/rulebook-english.test.ts`,
@@ -223,7 +223,7 @@ The prefix `R-ROL-` in `ALTIJD_HARD.voorvoegsels` is not a whole id, so a whole-
 ### Phase 4 — docs
 
 Spec: `docs/template/specs/english-conversion-docs.md` (deel A to W, one PR each). No part is built before the R-id
-rename PR is merged on `main`; deel A merges before deel T, deel B before deel C to N, the others in any order.
+rename PR is merged on `main`; deel A merges before deel T, deel B before deel C to N, the others in any order. Closed by #1256.
 
 - [x] ADRs, each with a `Revised:` line (R-CI-05); the text of old revision lines stays verbatim, only their label may
       become `Revised:` (deel C to E, `test/docs/english-docs-adr-c.test.ts`, `test/docs/english-docs-adr-d.test.ts`,
@@ -283,29 +283,44 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [x] Part A: A4 for `.sql`, `#`, `.css` and `.html` files, more directives, comment references and change markers; comment units in
       `check:language` (`test/scripts/invariance-comments-files.test.ts`, `test/scripts/invariance-comments-refs.test.ts`).
 - [x] Part B: `src/web` (pilot) (`test/scripts/english-comments-b.test.ts`).
-- [ ] Part C: `src/core/web`, `src/core/shared`.
-- [ ] Part D: `src/shared`, `src/api`.
-- [ ] Part E: `src/core/api/auth`, `src/core/api/db`.
-- [ ] Part F: `src/core/api` root, `http`, `route`, `server`.
-- [ ] Part G: the other `src/core/api` directories.
-- [ ] Part H: `scripts/kit` `ac-dekking.mjs` to `conflictmarkers.mjs`.
-- [ ] Part I: `scripts/kit` `depcruise.mjs` to `migratie-volgorde.mjs`.
+- [x] Part C: `src/core/web`, `src/core/shared`, 155 files, 670 units (`test/scripts/english-comments-c.test.ts`).
+- [x] Part D: `src/shared`, `src/api`, 47 files, 218 units (`test/scripts/english-comments-d.test.ts`).
+- [x] Part E: `src/core/api/auth`, `src/core/api/db`, 46 files, 345 units (`test/scripts/english-comments-e.test.ts`).
+- [x] Part F: `src/core/api` root, `http`, `route`, `server`, 56 files, 440 units
+      (`test/scripts/english-comments-f.test.ts`).
+- [x] Part G: the other `src/core/api` directories, 60 files, 412 units (`test/scripts/english-comments-g.test.ts`).
+- [x] Part H: `scripts/kit` `ac-dekking.mjs` to `conflictmarkers.mjs`, 28 files, 619 units
+      (`test/scripts/english-comments-h.test.ts`).
+- [x] Part I: `scripts/kit` `depcruise.mjs` to `migratie-volgorde.mjs` (`test/scripts/english-comments-i.test.ts`).
 - [x] Part J: `scripts/kit` from `new-resource.mjs` to the end, 27 files, 587 units
       (`test/scripts/english-comments-j.test.ts`).
-- [ ] Part K: the role gate in `rails/hooks/lib`.
-- [ ] Part L: the other `rails/hooks`, `rails/eslint`, `.claude/hooks`.
-- [ ] Part M: `test/hooks`, first half.
-- [ ] Part N: `test/hooks`, second half.
-- [ ] Part O: `test/rails`, first half.
-- [ ] Part P: `test/rails`, second half.
-- [ ] Part Q: `test/scripts`, first half.
-- [ ] Part R: `test/scripts`, second half.
+- [x] Part K: the role gate in `rails/hooks/lib` (`test/scripts/english-comments-k.test.ts`).
+- [x] Part L: the other `rails/hooks`, `rails/eslint`, `.claude/hooks` (34 files, 416 units at `eed26b95`;
+      `test/scripts/english-comments-l.test.ts`).
+- [x] Part M: `test/hooks`, first half, up to and including the boundary `test/hooks/rolhek-logscript.test.ts`, 51 files,
+      534 units (`test/scripts/english-comments-m.test.ts`).
+- [x] Part N: `test/hooks`, second half, the files after the boundary `test/hooks/rolhek-logscript.test.ts` of part M,
+      63 files, 528 units (`test/scripts/english-comments-n.test.ts`).
+- [x] Part O: `test/rails`, first half, up to and including the boundary `test/rails/eslint.test.ts`, 87 files, 632
+      units (`test/scripts/english-comments-o.test.ts`).
+- [x] Part P: `test/rails`, second half, the files after the boundary `test/rails/eslint.test.ts` of part O, 87 files,
+      613 units (`test/scripts/english-comments-p.test.ts`).
+- [x] Part Q: `test/scripts`, first half, up to and including the boundary `test/scripts/nieuwe-app-kit.ts`, 72 files,
+      598 units (`test/scripts/english-comments-q.test.ts`).
+- [x] Part R: `test/scripts`, second half, the files after the boundary `test/scripts/nieuwe-app-kit.ts` of part Q, 49
+      files, 542 units (`test/scripts/english-comments-r.test.ts`).
 - [x] Part S: `test/security`, `test/api`, 36 files, 533 units (`test/scripts/english-comments-s.test.ts`).
-- [ ] Part T: the other `test/` directories.
-- [ ] Part U: `e2e` (with the `.css` and `.html` files of `e2e/fixtures`) and `db/tests`.
-- [ ] Part V: config, CI and shell scripts.
+- [x] Part T: the other `test/` directories, 90 files, 596 units (`test/scripts/english-comments-t.test.ts`).
+- [x] Part U: `e2e` (with the `.css` and `.html` files of `e2e/fixtures`) and `db/tests`, 73 files, 542 units
+      (`test/scripts/english-comments-u.test.ts`).
+- [x] Part V: config, CI and shell scripts, 44 files, 332 units (`test/scripts/english-comments-v.test.ts`).
+- [ ] Part V2: `.env.example` (protected), deferred from part V.
 
 ### Phase 6 — strings and tests
+
+Spec: `docs/template/specs/english-conversion-strings.md` (part A to Z, one PR each). Part A merges before every
+translation part; parts B, C and U start after deel D of spec `ui-language`; parts Y and Z need the owner's approval of
+the templates.
 
 - [ ] Script output, test names and non-UI strings per area (A2, A3, A6).
 - [ ] The spec templates `docs/specs/_template.md`, `docs/specs/_mini.md` and `scripts/kit/templates/spec.md.tmpl`
@@ -313,6 +328,40 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [ ] The other templates `docs/adr/_template.md`, `docs/ontwerp/_template.md` (its headings are pinned by
       `test/rails/ontwerp-overnemen-skill.test.ts`) and `.github/pull_request_template.md` (read by the lesson scripts),
       moved here from phase 4 (owner, 2026-12-06).
+- [ ] Translate the visible text of the lesson issue form in `.github/ISSUE_TEMPLATE/leerpunt.yml`, including the form
+      name, title prefix, descriptions, field labels and dropdown options. Prove that the lesson scripts read a
+      submission from the English form. The file name and applied GitHub label move in phase 8.
+
+Each PR ticks its own line with the test file that proves it; part Y ticks the spec-template box, part Z the boxes of
+the other templates and the issue form, and the last translation part ticks the first box.
+
+- [ ] Part A: invariance kind `strings`, runs of same-kind commits, clean merges, string units for `#` files and
+      templates, `check:language --units`, the shared part helper.
+- [ ] Part B: `src/web` outside the UI text.
+- [ ] Part C: `src/core/web`, `src/core/shared` outside the UI text.
+- [ ] Part D: `src/shared`, `src/api` outside the UI text.
+- [ ] Part E: `src/core/api/auth`, `src/core/api/db`.
+- [ ] Part F: `src/core/api` root, `http`, `route`, `server`.
+- [ ] Part G: the other `src/core/api` directories.
+- [ ] Part H: `scripts/kit` `ac-dekking.mjs` to `conflictmarkers.mjs`, with `.github/CODEOWNERS`.
+- [ ] Part I: `scripts/kit` `depcruise.mjs` to `migratie-volgorde.mjs`.
+- [ ] Part J: `scripts/kit` from `new-resource.mjs` to the end, with the generator templates.
+- [ ] Part K: the role gate in `rails/hooks/lib` (A6).
+- [ ] Part L: the other `rails/hooks`, `rails/eslint`, `.claude/hooks`.
+- [ ] Part M: `test/hooks` up to and including `test/hooks/rolhek-logscript.test.ts`.
+- [ ] Part N: `test/hooks` after `test/hooks/rolhek-logscript.test.ts`.
+- [ ] Part O: `test/rails` up to and including `test/rails/eslint.test.ts`.
+- [ ] Part P: `test/rails` after `test/rails/eslint.test.ts`.
+- [ ] Part Q: `test/scripts` up to and including `test/scripts/nieuwe-app-kit.ts`.
+- [ ] Part R: `test/scripts` after `test/scripts/nieuwe-app-kit.ts`.
+- [ ] Part S: `test/security`, `test/api`.
+- [ ] Part T: the other `test/` directories.
+- [ ] Part U: `e2e`.
+- [ ] Part V: config, CI and shell scripts.
+- [ ] Part W: `db/tests`.
+- [ ] Part X: `test/rails/fixtures/`.
+- [ ] Part Y: the spec templates (owner approval).
+- [ ] Part Z: the ADR, design and PR templates and the lesson issue form (owner approval).
 
 ### Phase 7 — identifiers
 
@@ -366,6 +415,9 @@ and detail in the live functions (18 distinct messages in 22 statements and 1 di
 ### Phase 9 — contract
 
 - [ ] Dutch out of the parsers (G1: Dutch input is red), aliases out of the tools, `check:language` strict (D2).
+- [ ] Prove that `check:language` fails when any in-scope Dutch unit remains, even if the count stayed the same. A Dutch
+      label, description or option in the lesson issue form must fail. A frozen row in `docs/normen-vervallen.md` is
+      exempt, and Dutch prose in that file's introduction must still fail.
 - [ ] Trial sessions in Dutch and English (E).
 - [ ] The release ships an update step that runs `g2Copy` on an app's `docs/specs` and `docs/adr`.
 

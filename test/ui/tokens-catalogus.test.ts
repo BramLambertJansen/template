@@ -2,10 +2,10 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
 
-// semantische-tokens/AC-20 (3c): de TokenSwatch-voorbeelden op /design-system zijn precies de --color-*-namen uit @theme
-// (behalve transparent en current), en dat is ook de color-unie van TokenSwatch. Brontest zoals
-// test/ui/typografie-en-layout.test.ts; in vitest is CSS leeg, daarom staat dit deel niet naast de DOM-test
-// (src/web/features/design-system/tokens-examples.test.tsx), die de voorbeelden in de sectie "Tokens" toetst.
+// semantische-tokens/AC-20 (3c): the TokenSwatch examples on /design-system are exactly the --color-* names from @theme
+// (except transparent and current), and that is also the color union of TokenSwatch. Source test like
+// test/ui/typografie-en-layout.test.ts; in vitest CSS is empty, which is why this part is not next to the DOM test
+// (src/web/features/design-system/tokens-examples.test.tsx), which checks the examples in the section "Tokens".
 const root = path.join(import.meta.dirname, '../..');
 const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
 const escape = (value: string) => value.replace(/[\\^$.*+?()[\]{}|/-]/g, '\\$&');

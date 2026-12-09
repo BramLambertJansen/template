@@ -1,7 +1,7 @@
 // Reads real CI evidence on the current PR commit; never makes a check status itself (ADR 0046).
 import { readAuthority, gitText } from '../../rails/hooks/lib/authority-context.mjs';
 import { checkedCommit, expectedCheckAppId, requiredProofChecks } from '../../rails/hooks/lib/built-evidence.mjs';
-import { pullRequest, checkRuns, jobLog } from './github-evidence.mjs';
+import { pullRequest, checkRuns, jobLog, logLines } from './github-evidence.mjs';
 import { setTimeout } from 'node:timers/promises';
 import { unchangedHead } from './status-git.mjs';
 import { SANDBOX_LEEG, isNulApparaat } from '../../rails/hooks/lib/sandbox-plaatshouders.mjs';
@@ -155,9 +155,21 @@ export function verifyWorktree({ root, base }) {
     );
 }
 
+/**
+ * Stops early when the PR is merged (spec ci-bewijs/AC-8), before the head and branch comparison.
+ * @param {{ merged: boolean, mergeSha: string | null }} pr @param {number} number
+ */
+function stopIfMerged(pr, number) {
+  if (pr.merged)
+    throw new Error(
+      `PR #${String(number)} is already merged (merge commit ${String(pr.mergeSha)}); start new work from origin/main`,
+    );
+}
+
 /** @param {{ root: string, head: string, base: string, authority: import('../../rails/hooks/lib/task-authority.mjs').Authority, number: number }} context */
 function verifyHead(context) {
   const pr = pullRequest(context.authority.repository, context.number);
+  stopIfMerged(pr, context.number);
   if (
     pr.headSha !== context.head ||
     pr.branch !== context.authority.branch ||
@@ -198,15 +210,11 @@ export function gateFastParts(checks, sha) {
 }
 
 /**
- * The shadow-hit lines of a job log: BOM and leading timestamp (`^\S+Z `) dropped, lines starting with `schaduw: `.
+ * The shadow-hit lines of a job log, normalised by `logLines`, that start with `schaduw: `.
  * @param {string} log @returns {string[]}
  */
 export function shadowLines(log) {
-  return log
-    .replace(/^\uFEFF/u, '')
-    .split(/\r?\n/)
-    .map((line) => line.replace(/^\S+Z /, ''))
-    .filter((line) => line.startsWith(SHADOW_PREFIX));
+  return logLines(log).filter((line) => line.startsWith(SHADOW_PREFIX));
 }
 
 /**
@@ -267,7 +275,9 @@ async function verifyZonderWerkmap({ authority, number, watch }) {
   const verwacht = { branch: authority.branch, head: pullRequest(authority.repository, number).headSha };
   if (!/^[0-9a-f]{40}$/.test(verwacht.head)) throw new Error('Geen vertrouwde verplichte checks of geldige commit');
   const bewaak = () => {
-    if (!prHeadKlopt(pullRequest(authority.repository, number), verwacht))
+    const pr = pullRequest(authority.repository, number);
+    stopIfMerged(pr, number);
+    if (!prHeadKlopt(pr, verwacht))
       throw new Error('PR, branch of head wijkt af van de gecontroleerde commit; bewijs opnieuw ophalen');
   };
   await volgChecks({

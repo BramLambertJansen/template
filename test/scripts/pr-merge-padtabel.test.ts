@@ -2,12 +2,13 @@ import { describe, expect, test } from 'vitest';
 import { beoordeelMerge } from '../../scripts/kit/pr-merge.mjs';
 import { OUD, nieuw } from '../rails/padtabel-kit';
 
-// padtabel/AC-5: `pr:merge` leest de `gates.json` van main in de nieuwe vorm (a) en de oude vorm van 30cc352 (b).
-// Nep-API zoals test/scripts/pr-merge.test.ts.
-// GEWIJZIGD (templateregime AC-7, ADR 0089 punt 5): `pr:merge` leest alleen nog de modus `merge`, niet meer het blok
-// agentMerge of de padtabel. Verwijderd: de gevallen over `leesAgentMerge`, `agentMergeFouten`, maxRegels, maxBytes en het
-// padoordeel van de diff-guard, en "(c) paden naast gates faalt dicht" (dat was de lezer van de inhoudstoets; de samenhang
-// van gates.json toetst check-docs in CI). De wereld heeft geen bestandenlijst, compare, job agent-merge of review meer.
+// padtabel/AC-5: `pr:merge` reads the `gates.json` of main in the new form (a) and the old form of 30cc352 (b).
+// Fake API like test/scripts/pr-merge.test.ts.
+// CHANGED (templateregime AC-7, ADR 0089 punt 5): `pr:merge` now reads only the mode `merge`, no longer the block
+// agentMerge or the path table. Removed: the cases about `leesAgentMerge`, `agentMergeFouten`, maxRegels, maxBytes and
+// the path verdict of the diff guard, and "(c) paden naast gates faalt dicht" (that was the reader of the content
+// check; the consistency of gates.json is checked by check-docs in CI). The world no longer has a file list, compare,
+// job agent-merge or review.
 const REPO = 'BramLambertJansen/template';
 const HEAD = 'a'.repeat(40);
 const MAIN = 'b'.repeat(40);
@@ -38,8 +39,9 @@ function wereld(gates: unknown): Wereld {
       base: { ref: 'main' },
       head: { sha: HEAD, repo: { full_name: REPO } },
     },
-    // GEWIJZIGD (agent-samenvoegen AC-3 en AC-4, ADR 0093): het script leest de bestanden van de PR en de padtabel weer; een
-    // app-bestand dat niet bestaat (404) telt als leeg. De endpoints van de grenscontrole (templateregime AC-14) zijn weg.
+    // CHANGED (agent-samenvoegen AC-3 en AC-4, ADR 0093): the script reads the files of the PR and the path table
+    // again; an app file that does not exist (404) counts as empty. The endpoints of the boundary check (templateregime
+    // AC-14) are gone.
     [`repos/${REPO}/contents/.claude/gates.app.json?ref=${MAIN}`]: new Error('gh: Not Found (HTTP 404)'),
     [`repos/${REPO}/pulls/7/files`]: [{ filename: 'src/web/x.tsx', status: 'modified' }],
     [`repos/${REPO}/commits/${HEAD}/check-runs`]: { check_runs: VEREIST.map((n) => check(n, HEAD)) },
@@ -64,8 +66,8 @@ const VORMEN: [string, Record<string, unknown>][] = [
   ['(b) oude vorm van 30cc352', OUD.ruw],
 ];
 
-// GEWIJZIGD (agent-samenvoegen AC-3, ADR 0093; R-TEST-02): het script leest de padtabel weer. In de nieuwe vorm (a) merget een
-// geldige PR nog; in de oude vorm (b) zonder `paden` is de padtabel niet te lezen en weigert het script.
+// CHANGED (agent-samenvoegen AC-3, ADR 0093; R-TEST-02): the script reads the path table again. In the new form (a) a
+// valid PR still merges; in the old form (b) without `paden` the path table cannot be read and the script refuses.
 describe('padtabel/AC-5 pr:merge leest de modus uit main in beide vormen', () => {
   test('(a) nieuwe vorm: beoordeelMerge merget een geldige PR (padtabel/AC-5)', () => {
     expect(redenen(wereld(nieuw()))).toEqual([]);

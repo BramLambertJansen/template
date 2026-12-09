@@ -2,9 +2,9 @@ import { z } from 'zod';
 import { assert } from './assert.ts';
 import { DEFAULT_PAGE_SIZE, MAX_CURSOR_LENGTH, MAX_PAGE_SIZE } from './limits.ts';
 
-// Cursor-contract (framework §5): `{ items, nextCursor }`; de cursor staat alleen in de query van TanStack Query ("Meer laden"),
-// niet in de URL (spec lijstpagina, OV-1): zoeken, filters en sortering staan er wel in. De cursor is base64url-JSON van de sorteersleutel;
-// de server valideert hem met het schema van de route, dus een gemanipuleerde cursor geeft VALIDATION, geen SQL.
+// Cursor contract (framework §5): `{ items, nextCursor }`; the cursor lives only in the TanStack Query query ("Meer laden"),
+// not in the URL (spec lijstpagina, OV-1): search, filters and sort order do go there. The cursor is base64url JSON of the sort key;
+// the server validates it with the route's schema, so a tampered cursor gives VALIDATION, not SQL.
 export function pageSchema<Item extends z.ZodType>(item: Item) {
   return z.object({ items: z.array(item), nextCursor: z.string().nullable() }).strict();
 }
@@ -16,8 +16,8 @@ export const pageQuery = z
   })
   .strict();
 
-// base64url zonder Buffer: shared code draait ook in de browser. De assert (spec lijstpagina, AC-11) houdt een cursor tegen die
-// de invoer zou weigeren: liever een zichtbare INTERNAL_ERROR dan een "Meer laden" dat stil vastloopt (leerpunt #411).
+// base64url without Buffer: shared code also runs in the browser. The assert (spec lijstpagina, AC-11) stops a cursor the
+// input would refuse: better a visible INTERNAL_ERROR than a "Meer laden" that silently gets stuck (lesson #411).
 export function encodeCursor(key: unknown): string {
   let binary = '';
   for (const byte of new TextEncoder().encode(JSON.stringify(key))) binary += String.fromCharCode(byte);
@@ -29,9 +29,9 @@ export function encodeCursor(key: unknown): string {
   return cursor;
 }
 
-// Langste cursor voor een tuple strings met deze maximale UTF-16-lengtes (spec lijstpagina, AC-12). JSON maakt van één eenheid
-// hooguit 6 bytes (`\u0001`, losse surrogaat; een ander teken hooguit 3 UTF-8-bytes), plus aanhalingstekens, komma's en haken;
-// base64url zonder padding maakt van n bytes ceil(4n/3) tekens. Een lijst toetst hiermee dat zijn sleutel in MAX_CURSOR_LENGTH past.
+// Longest cursor for a tuple of strings with these maximum UTF-16 lengths (spec lijstpagina, AC-12). JSON turns one unit into
+// at most 6 bytes (`\u0001`, a lone surrogate; any other character at most 3 UTF-8 bytes), plus quotes, commas and brackets;
+// base64url without padding turns n bytes into ceil(4n/3) characters. A list uses this to test that its key fits in MAX_CURSOR_LENGTH.
 export function maxCursorLength(maxLengths: readonly number[]): number {
   const separators = Math.max(maxLengths.length - 1, 0);
   const bytes = 2 + separators + maxLengths.reduce((sum, length) => sum + 2 + 6 * length, 0);

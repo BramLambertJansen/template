@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { postEdit } from '../../rails/hooks/lib/werkstraat.mjs';
 
-// Leerpunten #1079/#1047: een bewerkte migratie noemt naast `pnpm db:generate` ook de route zonder docker
-// (`pnpm db:generate --van-pr <nr>`, docs/operations/agent-doorloop.md "Migratie in de cloud"), zodat een cloudsessie
-// niet hoeft te gokken hoe het snapshot er komt.
+// Lessons #1079/#1047: an edited migration names, next to `pnpm db:generate`, the route without docker as well
+// (`pnpm db:generate --van-pr <nr>`, docs/operations/agent-doorloop.md "Migratie in de cloud"), so a cloud session
+// need not guess how the snapshot gets there.
 const ROOT = '/repo';
 const SECTIE = 'Migratie in de cloud';
 const deps = { run: () => ({ code: 0, output: '' }), changed: () => [], read: () => null };
@@ -13,7 +13,7 @@ function isRecord(x: unknown): x is Record<string, unknown> {
   return typeof x === 'object' && x !== null && !Array.isArray(x);
 }
 
-/** De `additionalContext` van de PostToolUse-uitvoer, of '' als die ontbreekt. */
+/** The `additionalContext` of the PostToolUse output, or '' when it is missing. */
 function context(stdout: string | undefined): string {
   const parsed: unknown = JSON.parse(stdout ?? 'null');
   const specifiek = isRecord(parsed) ? parsed['hookSpecificOutput'] : undefined;

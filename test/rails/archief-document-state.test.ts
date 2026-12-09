@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { beslisOvergang, documentKind } from '../../rails/hooks/lib/document-state.mjs';
 
-// compacte-kennisbasis-rails PR 2 (docs/specs/compacte-kennisbasis-rails.md, ADR 0063 punt 1 en 4, ADR 0053 punt 2):
-// `documentKind` kent het archief en de template-specs; `beslisOvergang` geeft dan `a4` op een gearchiveerd ADR.
+// compacte-kennisbasis-rails PR 2 (docs/specs/compacte-kennisbasis-rails.md, ADR 0063 point 1 and 4, ADR 0053 point 2):
+// `documentKind` knows the archive and the template specs; `beslisOvergang` then gives `a4` on an archived ADR.
 const ARCHIEF = 'docs/adr/archief/0096-oud.md';
 
 const adr = (status: string, besluit = 'Iets.'): string =>
@@ -44,7 +44,7 @@ describe('compacte-kennisbasis-rails/AC-2: elke wijziging of verwijdering in arc
     expect(beslisOvergang(ARCHIEF, adr('vervallen'), adr('voorgesteld')).uitslag).toBe('a4');
   });
 
-  // Eigenaarbesluit: elke wijziging wordt geweigerd; `a4` of `geweigerd` maakt niet uit.
+  // Owner decision: every change is refused; `a4` or `geweigerd` does not matter.
   test('compacte-kennisbasis-rails/AC-2 alleen de status gewijzigd (vervallen naar vervangen door 0060): niet toegestaan', () => {
     expect(['a4', 'geweigerd']).toContain(
       beslisOvergang(ARCHIEF, adr('vervallen'), adr('vervangen door 0060')).uitslag,

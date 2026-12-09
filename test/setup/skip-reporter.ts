@@ -2,9 +2,9 @@ import path from 'node:path';
 import type { Reporter, TestModule } from 'vitest/node';
 import { isCi } from './vermogen.ts';
 
-// Spec tests-naar-vermogen AC-5 en AC-6 (ADR 0088): telt na elke run de overgeslagen en todo-tests in de projecten unit en
-// web. Lokaal één waarschuwing; in CI is elke overgeslagen test rood, met naam. Staat in vitest.config.ts naast de
-// standaardreporter. Getest in test/rails/vermogen-reporter.test.ts.
+// Spec tests-naar-vermogen AC-5 and AC-6 (ADR 0088): after every run, counts the skipped and todo tests in the projects unit
+// and web. Locally one warning; in CI every skipped test is red, by name. Listed in vitest.config.ts next to the default
+// reporter. Tested in test/rails/vermogen-reporter.test.ts.
 const PROJECTEN = new Set(['unit', 'web']);
 
 function overgeslagen(modules: readonly TestModule[]): string[] {

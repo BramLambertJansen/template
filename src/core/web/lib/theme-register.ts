@@ -1,8 +1,8 @@
 import { assert } from '#core/shared/assert.ts';
 
-// Het register van de app-thema's (spec app-thema, deel C): naam (kebab-case) → label voor een kiezer. De app maakt het in
-// src/web/styles/themes.ts en geeft het door (main.tsx); core importeert het register nooit (R-LAYER-02). Zonder DOM:
-// test/ui/themas.test.ts laadt het register in de node-tests. Gebruik via theme.ts, dat dit her-exporteert.
+// The registry of the app themes (spec app-thema, part C): name (kebab-case) → label for a picker. The app creates it in
+// src/web/styles/themes.ts and passes it on (main.tsx); core never imports the registry (R-LAYER-02). Without DOM:
+// test/ui/themas.test.ts loads the registry in the node tests. Use it via theme.ts, which re-exports this.
 export interface ThemeDefinition {
   readonly label: string;
 }

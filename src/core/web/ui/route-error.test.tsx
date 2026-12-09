@@ -17,7 +17,7 @@ import { NotFound, RouteError } from './route-error.tsx';
 
 afterEach(cleanup);
 
-// Een router in het klein: guard in beforeLoad, ErrorBoundary en "niet gevonden" als standaard voor elke route.
+// A router in miniature: guard in beforeLoad, ErrorBoundary and "niet gevonden" as the default for every route.
 const permissions = definePermissions(baseRoles, { 'beheer:read': { roles: ['admin'] } });
 const guard = createGuard({
   permissions,

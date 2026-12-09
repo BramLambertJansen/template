@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react';
 import { cn } from './cn.ts';
 import { gapVariants } from './stack.tsx';
 
-// Horizontale rij die op smalle schermen doorloopt naar de volgende regel.
+// Horizontal row that wraps to the next line on narrow screens.
 const inlineVariants = cva('flex flex-row flex-wrap', {
   variants: {
     gap: gapVariants,

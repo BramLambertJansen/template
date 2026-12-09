@@ -35,7 +35,7 @@ function reference(value: string) {
   return screen.queryByText((_, element) => element?.tagName === 'P' && element.textContent === `Referentie: ${value}`);
 }
 
-// De eerstvolgende focusbare knop of het eerstvolgende veld na `from` in documentvolgorde (wat Tab doet).
+// The next focusable button or field after `from` in document order (what Tab does).
 function nextFocusable(from: Element): Element | undefined {
   const focusable = [...document.querySelectorAll('button:not([disabled]), input:not([disabled])')];
   return focusable.find((element) => (from.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0);

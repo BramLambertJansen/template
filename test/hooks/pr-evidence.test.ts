@@ -3,7 +3,7 @@ import { checkProgress } from '../../scripts/kit/pr-verify.mjs';
 
 type CheckRun = Parameters<typeof checkProgress>[0][number];
 
-// Autoritatieve checkfeiten als invoer; deze pure tests halen geen GitHub-data op en wijzigen geen PR.
+// Authoritative check facts as input; these pure tests fetch no GitHub data and change no PR.
 const SHA = 'a'.repeat(40);
 const OTHER_SHA = 'b'.repeat(40);
 const REQUIRED = { names: ['gate:fast', 'gate:slow'], sha: SHA };

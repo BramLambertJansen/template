@@ -1,9 +1,9 @@
-// Haalt `main` binnen of zet de branch met een fast-forward vooruit zonder beschermde paden te schrijven (spec bijhalen,
-// leerpunt #789 deel b). Drie standen: `main` zet een merge met origin/main in de index en MERGE_HEAD, `volg <ref>` zet de
-// branch op een opvolger, `terug` breekt een lopende merge van `main` af. Beschermd is wat onder de vaste lijst valt of
-// vooraf niet schrijfbaar blijkt; de nieuwe inhoud daarvan komt onder os.tmpdir()/bijhalen/<sha>/ en de agent neemt die
-// over met Edit. Volgorde: controles, schrijfbare bestanden, index, refs; faalt een stap, dan zet het script alles terug.
-// Het script haalt niets op (de agent doet eerst `git fetch`). Zonder dependencies, zodat het op een kale Node draait.
+// Brings in `main` or moves the branch forward with a fast-forward without writing protected paths (spec bijhalen,
+// lesson #789 part b). Three modes: `main` puts a merge with origin/main in the index and MERGE_HEAD, `volg <ref>` moves
+// the branch to a successor, `terug` aborts a running merge of `main`. Protected is what falls under the fixed list or
+// turns out not writable beforehand; its new content goes under os.tmpdir()/bijhalen/<sha>/ and the agent takes it over
+// with Edit. Order: checks, writable files, index, refs; when a step fails, the script restores everything.
+// The script fetches nothing (the agent runs `git fetch` first). Without dependencies, so it runs on a bare Node.
 import { Buffer } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
 import {
@@ -46,7 +46,7 @@ const BESCHERMDE_BESTANDEN = ['.claude/settings.json', '.claude/settings.local.j
 const GEEN = '000000';
 const BIJZONDER = ['120000', '160000'];
 
-/** Een weigering of fout met de regels die het script letterlijk meldt. */
+/** A refusal or error with the lines the script reports literally. */
 class Melding extends Error {
   /** @param {string[]} regels */
   constructor(regels) {
@@ -66,8 +66,8 @@ const foutcode = (fout) =>
   fout instanceof Error && 'code' in fout && typeof fout.code === 'string' ? fout.code : reden(fout);
 
 /**
- * Valt het pad onder de vaste lijst die de sandbox niet kan schrijven?
- * @param {string} pad pad relatief aan de werkmap-root, met `/`
+ * Does the path fall under the fixed list that the sandbox cannot write?
+ * @param {string} pad path relative to the worktree root, with `/`
  * @returns {boolean}
  */
 export function isSandboxBeschermd(pad) {
@@ -75,7 +75,7 @@ export function isSandboxBeschermd(pad) {
 }
 
 /**
- * Verdeelt paden in schrijfbaar en beschermd, met behoud van de volgorde van de invoer.
+ * Splits paths into writable and protected, keeping the order of the input.
  * @param {readonly string[]} paden
  * @param {(pad: string) => boolean} schrijfbaar
  * @returns {{ schrijven: string[], beschermd: string[] }}
@@ -90,13 +90,13 @@ export function verdeelPaden(paden, schrijfbaar) {
 }
 
 /**
- * Leest de stand uit de argumenten; ongeldige invoer gooit een Error met de gebruiksmelding.
+ * Reads the mode from the arguments; invalid input throws an Error with the usage message.
  * @param {readonly string[]} args
  * @returns {BijhalenStand}
  */
 export function bijhalenArgumenten(args) {
   const [woord, ref] = args;
-  // `follow` en `back` lezen als `volg` en `terug` (spec english-conversion-expand, AC-19 en AC-35).
+  // `follow` and `back` read as `volg` and `terug` (spec english-conversion-expand, AC-19 and AC-35).
   const stand = woord === undefined ? undefined : (canonical('syncSubcommands', woord) ?? woord);
   if (args.length === 1 && stand === 'main') return { stand: 'main' };
   if (args.length === 1 && stand === 'terug') return { stand: 'terug' };
@@ -111,22 +111,22 @@ function zetStap(stap, io) {
   else io.schrijf(stap.pad, stap.inhoud, stap.uitvoerbaar);
 }
 
-/** Zet herstelstappen zo goed mogelijk terug; een fout hier verdringt de oorspronkelijke fout niet.
+/** Restores recovery steps as well as possible; an error here does not displace the original error.
  * @param {readonly WerkmapStap[]} herstel @param {WerkmapIo} io */
 function herstelStil(herstel, io) {
   for (const stap of herstel) {
     try {
       zetStap(stap, io);
     } catch {
-      // Best effort: de oorspronkelijke fout gaat voor.
+      // Best effort: the original error takes precedence.
     }
   }
 }
 
 /**
- * Past de stappen toe op de werkmap (`inhoud: null` is verwijderen). Faalt een stap, dan zet de functie de eerdere
- * stappen terug en gooit ze de oorspronkelijke fout door. Geeft de herstelstappen terug (nieuwste eerst), waarmee de
- * aanroeper alles kan terugzetten als een latere stap faalt.
+ * Applies the steps to the worktree (`inhoud: null` is delete). When a step fails, the function restores the earlier
+ * steps and rethrows the original error. Returns the recovery steps (newest first), with which the caller can restore
+ * everything when a later step fails.
  * @param {readonly WerkmapStap[]} stappen
  * @param {WerkmapIo} io
  * @returns {WerkmapStap[]}
@@ -158,7 +158,7 @@ function omgevingZonderGit() {
 
 const MAX_BUFFER = 512 * 1024 * 1024;
 
-/** Eerste niet-lege regel van een foutuitvoer, zonder vervolguitleg. @param {string} tekst @returns {string} */
+/** First non-empty line of an error output, without further explanation. @param {string} tekst @returns {string} */
 const eersteRegel = (tekst) =>
   (
     tekst
@@ -168,8 +168,8 @@ const eersteRegel = (tekst) =>
   ).replace(/\s+/g, ' ');
 
 /**
- * Voert git uit zonder GIT_*-variabelen van de aanroeper (GIT_DIR, GIT_INDEX_FILE …). Een niet-nul status buiten
- * `toegestaan` is een fout met een korte melding, zonder stacktrace.
+ * Runs git without GIT_* variables of the caller (GIT_DIR, GIT_INDEX_FILE …). A non-zero status outside
+ * `toegestaan` is an error with a short message, without a stack trace.
  * @param {string} root
  * @param {string[]} args
  * @param {number[]} [toegestaan]
@@ -204,7 +204,7 @@ function commitVan(root, ref) {
 const isVoorouder = (root, a, b) => git(root, ['merge-base', '--is-ancestor', a, b], [1]).status === 0;
 
 /**
- * Schrijfbaar volgens het bestandssysteem: W_OK op het pad zelf, of anders op de diepste bestaande voorouder.
+ * Writable according to the file system: W_OK on the path itself, or else on the deepest existing ancestor.
  * @param {string} root @param {string} pad @returns {boolean}
  */
 function schrijfbaar(root, pad) {
@@ -234,8 +234,8 @@ function bestaat(vol) {
 }
 
 /**
- * Schrijft een werkmapbestand via één fd: openen zonder een symlink te volgen, schrijven en de modus zetten op dezelfde
- * fd, zodat er tussen controle en gebruik geen pad opnieuw wordt opgezocht.
+ * Writes a worktree file through one fd: open without following a symlink, write and set the mode on the same fd, so
+ * no path is looked up again between check and use.
  * @param {string} vol @param {{ inhoud: Buffer, uitvoerbaar: boolean }} staat
  */
 function schrijfWerkmapBestand(vol, { inhoud, uitvoerbaar }) {
@@ -251,8 +251,8 @@ function schrijfWerkmapBestand(vol, { inhoud, uitvoerbaar }) {
 }
 
 /**
- * De basismap `<os.tmpdir()>/bijhalen`: een echte map (geen symlink) van deze gebruiker, alleen voor de eigenaar
- * (zoals veiligeBasismap() in pnpm-installeer.mjs). Een eigen map met te ruime rechten wordt eerst dichtgezet.
+ * The base directory `<os.tmpdir()>/bijhalen`: a real directory (no symlink) of this user, for the owner only
+ * (like veiligeBasismap() in pnpm-installeer.mjs). An own directory with too wide permissions is closed first.
  * @returns {string}
  */
 function veiligeTmpBasis() {
@@ -271,8 +271,8 @@ function veiligeTmpBasis() {
 }
 
 /**
- * Schrijft een nieuw tmp-bestand onder de veilige basismap: `wx` (nooit een bestaand bestand of symlink) en mode 0600,
- * of 0700 als de inhoud uitvoerbaar is.
+ * Writes a new tmp file under the safe base directory: `wx` (never an existing file or symlink) and mode 0600,
+ * or 0700 when the content is executable.
  * @param {string} vol @param {{ inhoud: Buffer, uitvoerbaar: boolean }} staat
  */
 function schrijfTmpBestand(vol, { inhoud, uitvoerbaar }) {
@@ -280,7 +280,7 @@ function schrijfTmpBestand(vol, { inhoud, uitvoerbaar }) {
   writeFileSync(vol, inhoud, { flag: 'wx', mode: uitvoerbaar ? 0o700 : 0o600 });
 }
 
-/** Verwijdert een bestand en daarna de lege mappen erboven, tot de root (zoals git). @param {string} root @param {string} pad */
+/** Deletes a file and then the empty directories above it, up to the root (like git). @param {string} root @param {string} pad */
 function verwijderBestand(root, pad) {
   const vol = path.join(root, pad);
   rmSync(vol, { force: true });
@@ -296,7 +296,7 @@ function verwijderBestand(root, pad) {
 }
 
 /**
- * Leest een bestand via één fd zonder een symlink te volgen (ELOOP is een fout). Afwezig (ENOENT, ENOTDIR) geeft null.
+ * Reads a file through one fd without following a symlink (ELOOP is an error). Absent (ENOENT, ENOTDIR) returns null.
  * @param {string} vol @returns {{ inhoud: Buffer, modus: number, gewoon: boolean } | null}
  */
 function leesZonderSymlink(vol) {
@@ -325,7 +325,7 @@ function leesBestand(vol) {
   return { inhoud: staat.inhoud, uitvoerbaar: (staat.modus & 0o100) !== 0 };
 }
 
-/** Inhoud van een gewoon bestand, of null als het ontbreekt. @param {string} vol @returns {Buffer | null} */
+/** Content of a regular file, or null when it is missing. @param {string} vol @returns {Buffer | null} */
 const inhoudOfNull = (vol) => leesBestand(vol)?.inhoud ?? null;
 
 /**
@@ -341,8 +341,8 @@ function metPad(pad, actie) {
 }
 
 /**
- * Is een bestaande map tussen de root en het pad een symlink? Dan zou schrijven of verwijderen buiten de werkmap kunnen
- * belanden (R-TOOL-03).
+ * Is an existing directory between the root and the path a symlink? Then writing or deleting could end up outside the
+ * worktree (R-TOOL-03).
  * @param {string} root @param {string} pad @returns {boolean}
  */
 function heeftSymlinkVoorouder(root, pad) {
@@ -363,7 +363,7 @@ function eisGeenSymlinkVoorouder(root, pad) {
   if (heeftSymlinkVoorouder(root, pad)) throw new Error('een map op het pad is een symlink');
 }
 
-/** De echte werkmap; schrijven en verwijderen volgen nooit een symlink in een voorouder. @param {string} root @returns {WerkmapIo} */
+/** The real worktree; writing and deleting never follow a symlink in an ancestor. @param {string} root @returns {WerkmapIo} */
 function werkmapIo(root) {
   return {
     lees: (pad) => metPad(pad, () => leesBestand(path.join(root, pad))),
@@ -380,7 +380,7 @@ function werkmapIo(root) {
   };
 }
 
-/** Leest raw-diffuitvoer met `-z`: `:<oud> <nieuw> <oudsha> <nieuwsha> <status>\0<pad>\0`. @param {string} uit @returns {Wijziging[]} */
+/** Reads raw diff output with `-z`: `:<oud> <nieuw> <oudsha> <nieuwsha> <status>\0<pad>\0`. @param {string} uit @returns {Wijziging[]} */
 function leesRaw(uit) {
   const delen = uit.split('\0');
   /** @type {Wijziging[]} */
@@ -399,7 +399,7 @@ const wijzigingen = (root, args) =>
 /** @param {string} kop @param {string[]} paden @returns {Melding} */
 const lijstMelding = (kop, paden) => new Melding([kop, ...paden]);
 
-/** Controles op de schrijfbare paden van het plan: symlinks of submodules, en ongetrackte bestanden die het doel toevoegt.
+/** Checks on the writable paths of the plan: symlinks or submodules, and untracked files that the target adds.
  * @param {string} root @param {readonly Wijziging[]} gewoon */
 function controleerGewoon(root, gewoon) {
   const bijzonder = gewoon.filter((w) => BIJZONDER.includes(w.oudModus) || BIJZONDER.includes(w.nieuwModus));
@@ -426,8 +426,8 @@ function controleerGewoon(root, gewoon) {
 const shellPad = (pad) => (/^[\w./@+-]+$/.test(pad) ? pad : `'${pad.replaceAll("'", "'\\''")}'`);
 
 /**
- * Schrijft de nieuwe inhoud van de beschermde paden naar `<os.tmpdir()>/bijhalen/<sha>/` (eerst leeggemaakt) en geeft
- * het blok voor de agent.
+ * Writes the new content of the protected paths to `<os.tmpdir()>/bijhalen/<sha>/` (emptied first) and returns the
+ * block for the agent.
  * @param {string} root @param {string} sha @param {readonly Wijziging[]} beschermd @returns {string[]}
  */
 function bewaarBeschermd(root, sha, beschermd) {
@@ -453,8 +453,8 @@ const stapVoor = (root, w) => ({
 });
 
 /**
- * Voert een plan uit in de vaste volgorde: controles, schrijfbare bestanden, index, refs. Faalt de index of een ref, dan
- * gaan werkmap en index terug naar de toestand van vóór de bestanden. Geeft het blok met beschermde paden.
+ * Runs a plan in the fixed order: checks, writable files, index, refs. When the index or a ref fails, worktree and index
+ * go back to the state from before the files. Returns the block with protected paths.
  * @param {string} root @param {Plan} plan @returns {string[]}
  */
 function voerUit(root, plan) {
@@ -487,7 +487,7 @@ function voerUit(root, plan) {
   try {
     git(root, ['update-index', '-q', '--refresh'], [1]);
   } catch {
-    // Alleen statinformatie; de stappen zijn geslaagd (K1).
+    // Only stat information; the steps succeeded (K1).
   }
   return blok;
 }
@@ -498,7 +498,7 @@ function huidigeStap(io, pad) {
   return { pad, inhoud: staat?.inhoud ?? null, uitvoerbaar: staat?.uitvoerbaar ?? false };
 }
 
-/** Paden die niet (meer) op hun oude toestand staan. @param {readonly WerkmapStap[]} voor @param {WerkmapIo} io @returns {string[]} */
+/** Paths that are not (or no longer) in their old state. @param {readonly WerkmapStap[]} voor @param {WerkmapIo} io @returns {string[]} */
 function nietHersteld(voor, io) {
   return voor
     .filter((oud) => {
@@ -519,7 +519,7 @@ function leesIndex(root) {
   return { vol, inhoud: inhoudOfNull(vol) };
 }
 
-/** Zet het indexbestand byte voor byte terug als het veranderd is. @param {{ vol: string, inhoud: Buffer | null }} index */
+/** Restores the index file byte for byte when it changed. @param {{ vol: string, inhoud: Buffer | null }} index */
 function herstelIndex({ vol, inhoud }) {
   const nu = inhoudOfNull(vol);
   if (inhoud === null || nu === null ? inhoud === nu : inhoud.equals(nu)) return;
@@ -534,7 +534,7 @@ function herstelIndex({ vol, inhoud }) {
 }
 
 /**
- * Zet refs, werkmap en index terug na een fout in stap 3 of 4; geeft wat niet terug kon.
+ * Restores refs, worktree and index after an error in step 3 or 4; returns what could not be restored.
  * @param {Plan} plan
  * @param {{ bestanden: WerkmapStap[], index: { vol: string, inhoud: Buffer | null } }} voor
  * @param {WerkmapIo} io
@@ -565,7 +565,7 @@ function herstelMelding(tekst, mislukt) {
 }
 
 /**
- * Controles vooraf voor `main` en `volg`: geen lopende merge, HEAD op een branch, schone werkmap en index.
+ * Checks beforehand for `main` and `volg`: no running merge, HEAD on a branch, clean worktree and index.
  * @param {string} root @returns {{ branchRef: string, branch: string, head: string }}
  */
 function controleerSchoon(root) {
@@ -585,7 +585,7 @@ function controleerSchoon(root) {
 }
 
 /**
- * De samengevoegde boom van HEAD en het doel via `git merge-tree --write-tree -z --name-only`.
+ * The combined tree of HEAD and the target via `git merge-tree --write-tree -z --name-only`.
  * @param {string} root @param {string} head @param {string} doel @returns {string}
  */
 function mergeBoom(root, head, doel) {
@@ -611,9 +611,9 @@ function mergeRefs(root, doel, branch) {
   let oudMsg = null;
   return {
     refs: () => {
-      // Eén fd zonder symlink te volgen; een symlink of iets anders dan een gewoon bestand is een fout.
+      // One fd without following a symlink; a symlink or anything other than a regular file is an error.
       oudMsg = metPad('MERGE_MSG', () => inhoudOfNull(mergeMsg));
-      // `wx`: een MERGE_HEAD die er al was (ook een symlink) wordt nooit overschreven.
+      // `wx`: a MERGE_HEAD that was already there (also a symlink) is never overwritten.
       metPad('MERGE_HEAD', () => writeFileSync(mergeHead, `${doel}\n`, { flag: 'wx' }));
       geraakt.head = true;
       geraakt.msg = true;
@@ -680,7 +680,7 @@ function terugRefs(root) {
       for (const { vol } of bewaard) rmSync(vol, { force: true });
     },
     herstelRefs: () => {
-      // De bestanden zijn net verwijderd; `wx` volgt nooit een symlink die er intussen is neergezet.
+      // The files were just deleted; `wx` never follows a symlink that was placed there meanwhile.
       for (const { vol, inhoud } of bewaard) if (inhoud !== null) writeFileSync(vol, inhoud, { flag: 'wx' });
     },
   };
@@ -693,7 +693,7 @@ const nulPaden = (uit) => uit.split('\0').filter((pad) => pad !== '');
 function standTerug(root) {
   if (!existsSync(gitPad(root, 'MERGE_HEAD'))) throw geweigerd('er loopt geen merge; niets terug te zetten');
   const head = git(root, ['rev-parse', 'HEAD']).stdout.trim();
-  // Eigen werk na `main`: de werkmap wijkt af van de index, of de index van de boom die `main` erin zette.
+  // Own work after `main`: the worktree differs from the index, or the index from the tree that `main` put in it.
   const boom = mergeBoom(root, head, git(root, ['rev-parse', 'MERGE_HEAD']).stdout.trim());
   const afwijkend = new Set([
     ...nulPaden(git(root, ['diff', '--name-only', '-z']).stdout),
@@ -705,7 +705,7 @@ function standTerug(root) {
       '✗ bijhalen geweigerd: deze bestanden zijn na bijhalen gewijzigd; commit, herstel of bewaar ze eerst:',
       schrijven,
     );
-  // -R: van de index naar HEAD, zodat de nieuwe kant HEAD is.
+  // -R: from the index to HEAD, so the new side is HEAD.
   const plan = {
     sha: head,
     boom: head,

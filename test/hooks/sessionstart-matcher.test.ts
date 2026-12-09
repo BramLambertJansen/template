@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 
-// SessionStart draait `werkstraat session-start` (branch, achterstand op main, open PR, anker van de hook-lader, ADR 0045 punt 3)
-// voor elke bron waarmee Claude Code een sessie start. De bronnen staan in de Claude Code-docs (hooks, matcher-tabel):
-// `startup`, `resume`, `clear`, `compact` en `fork` (`--fork-session`, `/fork`). Een geforkte sessie zonder deze hook start
-// zonder vers anker en zonder melding over een verouderde main.
+// SessionStart runs `werkstraat session-start` (branch, lag behind main, open PR, anchor of the hook loader, ADR 0045 point 3)
+// for every source with which Claude Code starts a session. The sources are in the Claude Code docs (hooks, matcher table):
+// `startup`, `resume`, `clear`, `compact` and `fork` (`--fork-session`, `/fork`). A forked session without this hook starts
+// without a fresh anchor and without a notice about a stale main.
 const BRONNEN = ['startup', 'resume', 'clear', 'compact', 'fork'];
 
 function child(value: unknown, key: string): unknown {

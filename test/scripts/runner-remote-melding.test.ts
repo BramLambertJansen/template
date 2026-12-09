@@ -6,8 +6,9 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence';
 
-// claude-sandbox-werkstraat/AC-13 en AC-14 (leerpunt #658): de runner-melding bij een onleesbare remote noemt de kale
-// vorm van het runnercommando, en de runner zet zelf geen git-config via de omgeving. Opzet als runner-trusted-base-bypass.
+// claude-sandbox-werkstraat/AC-13 and AC-14 (lesson #658): the runner message for an unreadable remote names the bare
+// form of the runner command, and the runner sets no git config itself via the environment. Set up like
+// runner-trusted-base-bypass.
 const SCRIPT_PATH = path.join(import.meta.dirname, '../../scripts/runner.sh');
 const SCRIPT = readFileSync(SCRIPT_PATH, 'utf8');
 const BESTAANDE_REGEL =
@@ -89,7 +90,7 @@ function run(omgeving: Omgeving, env: Record<string, string> = {}, pad?: string)
   return { status: result.status, stderr: result.stderr, reachedDocker };
 }
 
-/** Een poort van 127.0.0.1 die net nog gebonden was en nu dicht is: verbinden geeft direct 'connection refused'. */
+/** A port of 127.0.0.1 that was bound a moment ago and is now closed: connecting gives 'connection refused' at once. */
 async function geslotenPoort(): Promise<number> {
   const server = createServer();
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -147,7 +148,8 @@ describe('claude-sandbox-werkstraat/AC-14: runner zet geen git-config via de omg
     const zonder = run(omgeving);
     const met = run(omgeving, { GIT_CONFIG_PARAMETERS: `'remote.origin.url=${nep}'` });
 
-    // De echte main bij origin is de vorige commit; de gewijzigde compose.yaml moet zichtbaar blijven (geweigerd), met en zonder.
+    // The real main at origin is the previous commit; the changed compose.yaml must stay visible (refused), with and
+    // without.
     expect({ status: met.status, reachedDocker: met.reachedDocker }).toStrictEqual({
       status: zonder.status,
       reachedDocker: zonder.reachedDocker,
@@ -165,8 +167,8 @@ describe('claude-sandbox-werkstraat/AC-14: runner zet geen git-config via de omg
     const zonder = run(omgeving);
     const met = run(omgeving, { GIT_CONFIG_PARAMETERS: `'remote.origin.url=${nep}'` });
 
-    // Zonder wordt de run geaccepteerd. Haalt de runner de GIT_*-variabelen niet weg, dan telt check_origin_url twee
-    // waarden voor remote.origin.url en stopt met exit 1: deze toets wordt dan rood.
+    // Without, the run is accepted. If the runner does not remove the GIT_* variables, check_origin_url counts two
+    // values for remote.origin.url and stops with exit 1: this check then turns red.
     expect({ status: zonder.status, reachedDocker: zonder.reachedDocker }).toStrictEqual({
       status: 0,
       reachedDocker: true,

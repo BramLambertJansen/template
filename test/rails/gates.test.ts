@@ -3,7 +3,7 @@ import { expect, test } from 'vitest';
 import { snelleGates } from '../../scripts/kit/gate-fast.mjs';
 import { gates } from '../../scripts/kit/gates.mjs';
 
-// Het gate-register is de enige gate-tabel (framework §4, ADR 0045): gate:fast draait precies de snelle gates.
+// The gate registry is the only gate table (framework §4, ADR 0045): gate:fast runs exactly the fast gates.
 const pkg: unknown = JSON.parse(readFileSync('package.json', 'utf8'));
 const scripts: Record<string, unknown> =
   typeof pkg === 'object' && pkg !== null && 'scripts' in pkg && typeof pkg.scripts === 'object' && pkg.scripts !== null

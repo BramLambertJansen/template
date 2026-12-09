@@ -4,7 +4,7 @@ import { Button } from './button.tsx';
 import { Dialog } from './dialog.tsx';
 import { Input } from './input.tsx';
 
-// Alleen openen simuleren; de keuze van het focusdoel gebeurt in Dialog. Native modaliteit draait ook in de browser-CI.
+// Only simulate opening; the choice of the focus target happens in Dialog. Native modality also runs in the browser CI.
 const original = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {

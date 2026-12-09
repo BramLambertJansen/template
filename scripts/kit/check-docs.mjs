@@ -1,76 +1,77 @@
-// check-docs (framework §10, ADR 0045), via de ratchet (scripts/kit/ratchet.mjs): proza mag niet wijzen naar iets dat
-// niet bestaat, en de gespiegelde lijsten mogen niet uit elkaar lopen. De bestanden komen uit `git ls-files -z` (ook
-// niet-ASCII); een pad in de index dat niet op schijf staat, is strikt rood (`docs:index-zonder-bestand`, spec gate-basis).
-//  1. Elk pad en elk `pnpm <script>` tussen backticks in AGENTS.md, CLAUDE.md en .claude/**/*.md bestaat
-//     (een kale naam of relatief pad telt als een bestand in git erop eindigt; `/route` is een URL, geen pad); in
-//     docs/framework.md, docs/dod.md, docs/gouden-pad.md en docs/operations/**/*.md alleen het script (spec vereiste-checks).
-//  2. Relatieve links in docs/**/*.md en README.md wijzen naar een bestaand bestand.
-//  3. ADR- en spec-statussen komen uit de vaste woordenlijst; een goedgekeurde spec (ook een oude `status: gebouwd`, die als
-//     `goedgekeurd` telt, ADR 0104) heeft "Hergebruik en UX".
-//     Een ADR-nummer is uniek per map en staat in de kop (`:adr-kop`). Regel 2, 3, 6 en 7 gelden gelijk in docs/adr/,
-//     docs/specs/, docs/template/adr/ en docs/template/specs/ (ADR 0089 punt 4 en 6, templateregime/AC-9).
-//  4. De padtabel `paden` in .claude/gates.json (ADR 0079, spec padtabel Werking 6): samenhang (altijdVragen ⇒ besluit-pr,
-//     schrijven ≥ gate ⇒ niet agent), geen onbekende kolom of waarde, geen `{}`, dubbele of `!`-sleutel, en de vloer (VLOER);
-//     de oude vorm is rood. CODEOWNERS is gelijk aan de afleiding uit de padtabel voor de eerste handle uit `goedkeurders`
-//     (ADR 0089, scripts/kit/codeowners.mjs; sleutel `docs:spiegel:codeowners`), de Edit-regels in `ask` van
-//     .claude/settings.json zijn precies de afgeleide `altijdVragen` (ADR 0045 punt 9). `onderhoud` heeft de vorm { repository }.
-//     `template` is verplicht met dezelfde vorm, en `onderhoud.repository` is gelijk aan `template.repository` (spec template-repo).
-//     Het app-bestand `.claude/gates.app.json` (spec app-padtabel), alleen als het getrackt is: vorm (`$comment` en `paden`),
-//     dezelfde rijregels, geen altijdVragen, geen besluit agent, geen glob uit gates.json en niet in de template zelf
-//     (sleutel `docs:gates-app:<…>`); de spiegels en check 5 draaien op het samengevoegde object (`samengevoegd`).
-//  5. `schrijfrecht` van een rol overlapt niet met de afgeleide gates (WS-02), op de uitzonderingen in SCHRIJFRECHT_VRIJ na.
-//  6. Een ratchet tegenover de merge-base met origin/main (ADR 0104, gebouwd-zonder-nummer/AC-18): een AC die daar in een
-//     `goedgekeurde` spec gebouwd was (een testbestand noemt `<namespace>/AC-n` of `<specnaam>/AC-n` als heel woord, de
-//     afleiding in rails/hooks/lib/ac-dekking.mjs), is het in de werkmap nog (sleutel `docs:ac:<spec>:<AC-n>`), tenzij de AC
-//     de vervallen-vorm heeft (`Vervallen door ADR <nummer>`, ADR geaccepteerd) of de spec verdwijnt of `vervallen` wordt.
-//     Daarnaast geen nieuwe statusregel `status: gebouwd` (`docs:<spec>:status-gebouwd`, AC-19) en geen nieuw merkteken
-//     `(nog niet gebouwd)` op een AC (`docs:<spec>:merkteken:<AC-n>`, AC-21). Is de boom op de merge-base onleesbaar, dan
-//     alleen `docs:ac:basis-onleesbaar` (AC-29). In `docsKrimp`: strikt, nooit in de baseline.
-//  7. Spec-discipline: geen lijstitem met `⚠ open` in "Open vragen" bij goedgekeurd (`:open-vraag`); elk pad in
-//     "Kopieer de vorm van" bestaat bij voorstel, en bij goedgekeurd zolang de spec niet volledig gebouwd is (`:vorm`, AC-23).
-//  8. `framework §N` buiten §1–§12, §11a en de `## <n>.`-koppen van het regelboek (niet in de ADR-mappen); 9. backtick-paden in
-//     het regelboek; 10. R-id's in .claude/rules/* en het regelboek; 11. harde grenzen alleen op `AGENTS.md` (9 KB, 100
-//     regels) en `CLAUDE.md` (50 regels), sleutels `docs:AGENTS.md:budget:<bytes>` en `docs:<bestand>:regels:<n>`, zodat
-//     de ratchet groei en krimp ziet (ADR 0065, scripts/kit/leesbudget.mjs). Hoofdstuk, regelboek, spec en ADR zijn een
-//     meting in `pnpm leespad`, nooit een overtreding. `docsMeldingen` geeft "let op" vanaf 85 % van een grens;
-//     `docsKrimp` de krimpcheck (AC-6), die de ratchet buiten de baseline houdt.
-//  12. Geen normwoord onder "Hoe (geen norm)" in .claude/rules/*.md (leerpunt #393, sleutel `docs:<bestand>:hoe-norm:<woord>`).
-//  13. `docs/app.md` (spec app-agentregels, sleutel `docs:app-md:<…>`): in de template byte-gelijk aan `APP_STUB` uit
-//     scripts/kit/app-init.mjs (een app herschrijft het bestand, dus de template wijzigt het niet), en overal getrackt als
-//     `CLAUDE.md` de regel `@docs/app.md` heeft.
-//  14. Een spec met minstens één gebouwd AC (stand `gebouwd` of `deels`, ADR 0104) noemt tussen backticks geen repopad (src/,
-//     scripts/, rails/, test/, e2e/, db/, deploy/, .claude/, .github/, met extensie) dat niet bestaat, tenzij gevolgd door
-//     `(vervallen)`, `(nieuw)` of `(voorbeeld)` na witruimte met hooguit één regeleinde (ADR 0095), of in het lijstitem van een
-//     niet-gebouwd AC (gebouwd-zonder-nummer/AC-22, leerpunt #738, sleutel `docs:<spec>:dood-pad:<pad>`); behalve het
-//     optionele app-bestand `.claude/gates.app.json` (spec app-padtabel). "Kopieer de vorm van" toetst regel 7 zolang die geldt.
-//  15. Elk changelogfragment in docs/template-changelog.d/ (spec template-release AC-1, sleutel
-//     `docs:changelog-fragment:<bestand>`): naam, front matter met één `soort`, minstens één lijstitem en als enige kop
-//     `### Bij een update` met een lijstitem eronder (`fragmentFout` in scripts/kit/template-release.mjs). In template en
-//     app; `README.md` in de map is geen fragment.
-//  16. Geen document met status `vervallen` of `vervangen door NNNN` in docs/template/specs/ of docs/template/adr/
-//     (R-CI-06, spec vervallen-documenten-weg AC-6, sleutel `docs:<pad>:vervallen-in-template`); niet in docs/specs/ of docs/adr/.
-//  17. Geen gewijzigd changelogfragment dat al op de merge-base met origin/main staat (leerpunt #877, sleutel
-//     `docs:fragment-behoud:<bestand>`); in `docsKrimp`, dus strikt en nooit in de baseline.
+// check-docs (framework §10, ADR 0045), through the ratchet (scripts/kit/ratchet.mjs): prose may not point to something
+// that does not exist, and the mirrored lists may not drift apart. The files come from `git ls-files -z` (also
+// non-ASCII); a path in the index that is not on disk is strictly red (`docs:index-zonder-bestand`, spec gate-basis).
+//  1. Every path and every `pnpm <script>` between backticks in AGENTS.md, CLAUDE.md and .claude/**/*.md exists
+//     (a bare name or relative path counts when a file in git ends with it; `/route` is a URL, not a path); in
+//     docs/framework.md, docs/dod.md, docs/gouden-pad.md and docs/operations/**/*.md only the script (spec vereiste-checks).
+//  2. Relative links in docs/**/*.md and README.md point to an existing file.
+//  3. ADR and spec statuses come from the fixed word list; an approved spec (also an old `status: gebouwd`, which counts
+//     as `goedgekeurd`, ADR 0104) has "Hergebruik en UX".
+//     An ADR number is unique per directory and is in the heading (`:adr-kop`). Rules 2, 3, 6 and 7 apply equally in
+//     docs/adr/, docs/specs/, docs/template/adr/ and docs/template/specs/ (ADR 0089 points 4 and 6, templateregime/AC-9).
+//  4. The path table `paden` in .claude/gates.json (ADR 0079, spec padtabel Werking 6): coherence (altijdVragen ⇒
+//     besluit-pr, schrijven ≥ gate ⇒ not agent), no unknown column or value, no `{}`, duplicate or `!` key, and the floor
+//     (VLOER); the old form is red. CODEOWNERS equals the derivation from the path table for the first handle of
+//     `goedkeurders` (ADR 0089, scripts/kit/codeowners.mjs; key `docs:spiegel:codeowners`), the Edit rules in `ask` of
+//     .claude/settings.json are exactly the derived `altijdVragen` (ADR 0045 point 9). `onderhoud` has the form { repository }.
+//     `template` is mandatory with the same form, and `onderhoud.repository` equals `template.repository` (spec template-repo).
+//     The app file `.claude/gates.app.json` (spec app-padtabel), only when it is tracked: form (`$comment` and `paden`),
+//     the same row rules, no altijdVragen, no decision agent, no glob of gates.json and not in the template itself
+//     (key `docs:gates-app:<…>`); the mirrors and check 5 run on the merged object (`samengevoegd`).
+//  5. `schrijfrecht` of a role does not overlap with the derived gates (WS-02), except the exceptions in SCHRIJFRECHT_VRIJ.
+//  6. A ratchet against the merge-base with origin/main (ADR 0104, gebouwd-zonder-nummer/AC-18): an AC that was built
+//     there in a `goedgekeurde` spec (a test file names `<namespace>/AC-n` or `<specnaam>/AC-n` as a whole word, the
+//     derivation in rails/hooks/lib/ac-dekking.mjs) still is in the worktree (key `docs:ac:<spec>:<AC-n>`), unless the AC
+//     has the withdrawn form (`Vervallen door ADR <nummer>`, ADR accepted) or the spec disappears or becomes `vervallen`.
+//     Besides, no new status line `status: gebouwd` (`docs:<spec>:status-gebouwd`, AC-19) and no new marker
+//     `(nog niet gebouwd)` on an AC (`docs:<spec>:merkteken:<AC-n>`, AC-21). When the tree at the merge-base is unreadable,
+//     only `docs:ac:basis-onleesbaar` (AC-29). In `docsKrimp`: strict, never in the baseline.
+//  7. Spec discipline: no list item with `⚠ open` in "Open vragen" when approved (`:open-vraag`); every path in
+//     "Kopieer de vorm van" exists when proposed, and when approved as long as the spec is not fully built (`:vorm`, AC-23).
+//  8. `framework §N` outside §1–§12, §11a and the `## <n>.` headings of the rulebook (not in the ADR directories);
+//     9. backtick paths in the rulebook; 10. R-ids in .claude/rules/* and the rulebook; 11. hard limits only on
+//     `AGENTS.md` (9 KB, 100 lines) and `CLAUDE.md` (50 lines), keys `docs:AGENTS.md:budget:<bytes>` and
+//     `docs:<bestand>:regels:<n>`, so the ratchet sees growth and shrink (ADR 0065, scripts/kit/leesbudget.mjs). Chapter,
+//     rulebook, spec and ADR are a metric in `pnpm leespad`, never a violation. `docsMeldingen` gives "let op" from 85 %
+//     of a limit; `docsKrimp` the shrink check (AC-6), which the ratchet keeps outside the baseline.
+//  12. No norm word under "Hoe (geen norm)" in .claude/rules/*.md (lesson #393, key `docs:<bestand>:hoe-norm:<woord>`).
+//  13. `docs/app.md` (spec app-agentregels, key `docs:app-md:<…>`): in the template byte-equal to `APP_STUB` from
+//     scripts/kit/app-init.mjs (an app rewrites the file, so the template does not change it), and tracked everywhere when
+//     `CLAUDE.md` has the line `@docs/app.md`.
+//  14. A spec with at least one built AC (state `gebouwd` or `deels`, ADR 0104) names between backticks no repo path (src/,
+//     scripts/, rails/, test/, e2e/, db/, deploy/, .claude/, .github/, with extension) that does not exist, unless followed
+//     by `(vervallen)`, `(nieuw)` or `(voorbeeld)` after whitespace with at most one line break (ADR 0095), or in the list
+//     item of a not-built AC (gebouwd-zonder-nummer/AC-22, lesson #738, key `docs:<spec>:dood-pad:<pad>`); except the
+//     optional app file `.claude/gates.app.json` (spec app-padtabel). "Kopieer de vorm van" checks rule 7 while it applies.
+//  15. Every changelog fragment in docs/template-changelog.d/ (spec template-release AC-1, key
+//     `docs:changelog-fragment:<bestand>`): name, front matter with one `soort`, at least one list item and as the only
+//     heading `### Bij een update` with a list item below it (`fragmentFout` in scripts/kit/template-release.mjs). In
+//     template and app; `README.md` in the directory is no fragment.
+//  16. No document with status `vervallen` or `vervangen door NNNN` in docs/template/specs/ or docs/template/adr/
+//     (R-CI-06, spec vervallen-documenten-weg AC-6, key `docs:<pad>:vervallen-in-template`); not in docs/specs/ or docs/adr/.
+//  17. No changed changelog fragment that is already on the merge-base with origin/main (lesson #877, key
+//     `docs:fragment-behoud:<bestand>`); in `docsKrimp`, so strict and never in the baseline.
 //  19. No released section `## [x.y.z]` of docs/template-changelog.md that vanished, got another heading line or changed
 //     beyond a translation out of Dutch against the merge-base with origin/main (lesson #837, spec english-conversion-docs
 //     D1, key `docs:changelog-behoud:<version>`); in `docsKrimp`, so strict and never in the baseline. Adding a new
 //     section (`template:release`) is allowed.
-//  20. Een nieuwe regel `GEWIJZIGD (… <ns>/AC-n …)` in een testbestand tegenover de merge-base met origin/main, terwijl het
-//      AC daar al gebouwd was en zijn lijstitem in de spec gelijk is aan dat op de basis: de AC-tekst volgt de test niet (leerpunt #940,
-//      R-WORK-15, sleutel `docs:ac-tekst:<spec>:<AC-n>`, scripts/kit/ac-tekst.mjs). Klopt de tekst nog, dan staat
-//      `AC-tekst klopt` in het commentaar. In `docsKrimp`, dus strikt en nooit in de baseline.
-//  21. Bestaat `leerpunt` in .claude/gates.json, dan is `leerpunt.accounts` een niet-lege lijst van precies
-//      `{ id: <positief geheel getal>, login: <tekst> }` (spec leerlus-bewijs AC-22, sleutel `docs:gates:leerpunt-accounts`).
-//  22. In een spec (niet `vervallen`) geeft een tabel met de kolommen `Code` en `HTTP` per foutcode de status van `statusFor`
-//      (src/core/api/errors.ts; app-code 409), behalve een nieuwe core-code in een templatespec (leerpunt #1037, sleutel
+//  20. A new line `GEWIJZIGD (… <ns>/AC-n …)` in a test file against the merge-base with origin/main, while the AC was
+//      already built there and its list item in the spec equals the one on the base: the AC text does not follow the
+//      test (lesson #940, R-WORK-15, key `docs:ac-tekst:<spec>:<AC-n>`, scripts/kit/ac-tekst.mjs). When the text still
+//      holds, `AC-tekst klopt` is in the comment. In `docsKrimp`, so strict and never in the baseline.
+//  21. When `leerpunt` exists in .claude/gates.json, `leerpunt.accounts` is a non-empty list of exactly
+//      `{ id: <positief geheel getal>, login: <tekst> }` (spec leerlus-bewijs AC-22, key `docs:gates:leerpunt-accounts`).
+//  22. In a spec (not `vervallen`) a table with the columns `Code` and `HTTP` gives per error code the status of
+//      `statusFor` (src/core/api/errors.ts; app code 409), except a new core code in a template spec (lesson #1037, key
 //      `docs:<spec>:foutcode-status:<CODE>`, scripts/kit/foutcode-status.mjs).
-//  23. Een spec die tegenover de merge-base met origin/main nieuw is, of een nieuw of gewijzigd eigen AC-item of een andere
-//      verzameling `## `-regels heeft, heeft elke kop van haar sjabloon (`KOPPEN_VOL`, of `KOPPEN_MINI` bij `sjabloon: mini`)
-//      met inhoud; niet van toepassing: "n.v.t. — reden" (besluit eigenaar B2, spec spec-koppen, sleutels
-//      `docs:<spec>:kop-ontbreekt:<kop>` en `docs:<spec>:kop-leeg:<kop>`, scripts/kit/spec-koppen.mjs). In `docsKrimp`, dus
-//      strikt en nooit in de baseline.
-//  24. In de template noemt R-ARCH-10 per laag onder `src/` precies de mappen (en bij api en shared de `.ts`-modules) op het
-//      eerste niveau (bevinding arch10-map-outdated, sleutel `docs:mapindeling:<laag>:<naam>`, scripts/kit/mapindeling.mjs).
+//  23. A spec that is new against the merge-base with origin/main, or has a new or changed own AC item or another set of
+//      `## ` lines, has every heading of its template (`KOPPEN_VOL`, or `KOPPEN_MINI` with `sjabloon: mini`) with
+//      content; not applicable: "n.v.t. — reden" (owner decision B2, spec spec-koppen, keys
+//      `docs:<spec>:kop-ontbreekt:<kop>` and `docs:<spec>:kop-leeg:<kop>`, scripts/kit/spec-koppen.mjs). In `docsKrimp`,
+//      so strict and never in the baseline.
+//  24. In the template R-ARCH-10 names per layer under `src/` exactly the directories (and for api and shared the `.ts`
+//      modules) at the first level (finding arch10-map-outdated, key `docs:mapindeling:<laag>:<naam>`,
+//      scripts/kit/mapindeling.mjs).
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -123,10 +124,11 @@ import { markdownUnits } from './markdown-units.mjs';
 import { bucketCompare, structureCompare } from './invariance-markdown.mjs';
 import { isDutch, isEnglish, readParserKeywords } from './language-detector.mjs';
 import { specKoppenViolations } from './spec-koppen.mjs';
+import { veld } from './veld.mjs';
 
 export { normViolations } from './normen.mjs';
 export { KOPPEN_MINI, KOPPEN_VOL, specKoppenViolations } from './spec-koppen.mjs';
-// Verhuisd naar de pure AC-dekking (ADR 0104); hier opnieuw geëxporteerd voor ac-toets en andere importeurs.
+// Moved to the pure AC coverage (ADR 0104); re-exported here for ac-toets and other importers.
 export {
   AC_ID,
   ADR_STATUS,
@@ -142,24 +144,24 @@ export {
 /** @typedef {import('../../rails/hooks/lib/ac-dekking.mjs').Dekking} Dekking */
 /** @typedef {import('./rename-map.mjs').Entry} RenameEntry */
 
-// Pakketbeheer-commando's van pnpm zelf, geen scripts uit package.json.
-// Bindende docs waarin alleen `pnpm <script>` getoetst wordt, naast elk .md-bestand in docs/operations/ (spec vereiste-checks).
+// Package-manager commands of pnpm itself, no scripts from package.json.
+// Binding docs in which only `pnpm <script>` is checked, next to every .md file in docs/operations/ (spec vereiste-checks).
 const SCRIPT_DOCS = ['docs/framework.md', 'docs/dod.md', 'docs/gouden-pad.md'];
 const PNPM_COMMANDS = new Set(['add', 'install', 'i', 'update', 'up', 'remove', 'rm', 'exec', 'dlx', 'run', 'why']);
 
-/** Alle paden in de index, ook niet-ASCII (`-z`: geen quotePath). @param {string} root */
+/** All paths in the index, also non-ASCII (`-z`: no quotePath). @param {string} root */
 function indexPaden(root) {
   return execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean);
 }
 
-/** De getrackte bestanden die op schijf staan; een pad dat alleen in de index staat, meldt `indexZonderBestand`. @param {string} root */
+/** The tracked files that are on disk; a path that is only in the index is reported by `indexZonderBestand`. @param {string} root */
 function trackedFiles(root) {
   return indexPaden(root).filter((file) => existsSync(path.join(root, file)));
 }
 
 /**
- * Een pad in de index dat niet op schijf staat (verwijderd met `rm`, niet `git rm`): strikt en leesbaar in plaats van een
- * exceptie bij het lezen (gate-basis/AC-9).
+ * A path in the index that is not on disk (removed with `rm`, not `git rm`): strict and readable instead of an exception
+ * when reading (gate-basis/AC-9).
  * @param {string} root @returns {Violation[]}
  */
 function indexZonderBestand(root) {
@@ -179,9 +181,9 @@ export async function docsViolations(root = '.') {
   const files = trackedFiles(root);
   /** @param {string} file */
   const read = (file) => readFileSync(path.join(root, file), 'utf8');
-  // Spec app-padtabel: alleen een getrackt app-bestand telt.
+  // Spec app-padtabel: only a tracked app file counts.
   const app = files.includes(APP_BESTAND) ? read(APP_BESTAND) : null;
-  // Regel 7 en 14 lezen de stand uit de boom alleen (ADR 0104), dus ook in een ondiepe kloon gelijk (AC-26).
+  // Rules 7 and 14 read the state from the tree alone (ADR 0104), so equal in a shallow clone too (AC-26).
   const dekking = acDekking(boomWerkmap(root));
   return Promise.resolve([
     ...identifierViolations(files, read),
@@ -211,7 +213,7 @@ export async function docsViolations(root = '.') {
 }
 
 /**
- * Meldingen vanaf 85 % van een harde grens (leesbudget/AC-2); nooit een overtreding.
+ * Notices from 85 % of a hard limit (leesbudget/AC-2); never a violation.
  * @param {string} root
  * @returns {Promise<string[]>}
  */
@@ -222,11 +224,11 @@ export async function docsMeldingen(root = '.') {
 }
 
 /**
- * De krimpcontrole op normen tegenover `git merge-base origin/main HEAD` (spec krimp-op-normen) en het behoud van
- * changelogfragmenten die al op die basis staan (regel 17, leerpunt #877) en van de uitgebrachte changelogsecties
- * (regel 19, leerpunt #837), de AC-dekking (regel 6, ADR 0104) en de AC-tekst na een testwijziging (regel 20, leerpunt
- * #940); nooit in de baseline.
- * Zonder basis is ze rood, lokaal en in CI (krimp-op-normen/AC-5, spec gate-basis).
+ * The shrink check on norms against `git merge-base origin/main HEAD` (spec krimp-op-normen) and the keeping of
+ * changelog fragments that are already on that base (rule 17, lesson #877) and of the released changelog sections
+ * (rule 19, lesson #837), the AC coverage (rule 6, ADR 0104) and the AC text after a test change (rule 20, lesson
+ * #940); never in the baseline.
+ * Without a base it is red, locally and in CI (krimp-op-normen/AC-5, spec gate-basis).
  * @param {string} root
  * @returns {Promise<Violation[]>}
  */
@@ -242,9 +244,9 @@ export async function docsKrimp(root = '.') {
 }
 
 /**
- * Regel 6 tegenover de merge-base met origin/main (ADR 0104): AC-verlies (AC-18), een nieuwe `status: gebouwd` (AC-19) en
- * een nieuw merkteken (AC-21). Zonder basis toetst dit niets; de strikte overtreding daarvan geeft `zonderBasis` (AC-26, spec gate-basis). Een
- * onleesbare boom op de merge-base geeft alleen `docs:ac:basis-onleesbaar` (AC-29).
+ * Rule 6 against the merge-base with origin/main (ADR 0104): AC loss (AC-18), a new `status: gebouwd` (AC-19) and a new
+ * marker (AC-21). Without a base this checks nothing; `zonderBasis` gives the strict violation for that (AC-26, spec
+ * gate-basis). An unreadable tree at the merge-base gives only `docs:ac:basis-onleesbaar` (AC-29).
  * @param {string} root
  * @returns {Violation[]}
  */
@@ -270,7 +272,7 @@ function dekkingKrimp(root) {
 }
 
 /**
- * AC-29: een merge-base waarvan de boom niet te lezen is, is rood; een lege basis zou stil groen geven.
+ * AC-29: a merge-base whose tree cannot be read is red; an empty base would give a silent green.
  * @param {string} sha @returns {Violation}
  */
 function basisOnleesbaar(sha) {
@@ -281,7 +283,7 @@ function basisOnleesbaar(sha) {
 }
 
 /**
- * AC-19: een statusregel die met `status: gebouwd` begint en niet letterlijk zo op de merge-base stond.
+ * AC-19: a status line that starts with `status: gebouwd` and was not literally so on the merge-base.
  * @param {{ file: string, text: string, oud: string | null }} spec
  * @returns {Violation[]}
  */
@@ -297,7 +299,7 @@ function statusGebouwdViolations({ file, text, oud }) {
 }
 
 /**
- * AC-21: een AC-regel met `(nog niet gebouwd)` die zo niet op de merge-base stond.
+ * AC-21: an AC line with `(nog niet gebouwd)` that was not so on the merge-base.
  * @param {{ file: string, text: string, oud: string | null }} spec
  * @returns {Violation[]}
  */
@@ -313,9 +315,9 @@ function merktekenViolations({ file, text, oud }) {
 }
 
 /**
- * AC-18: een AC die op de merge-base in een `goedgekeurde` spec gebouwd was, is het in de werkmap nog, of heeft daar de
- * vervallen-vorm. Een spec die verdwijnt of `vervallen` wordt, laat haar tests los (OV-8). Een hernoemde spec (`hernoemd`:
- * nieuw pad naar oud pad) vergelijkt met haar oude naam; de sleutel draagt de nieuwe naam.
+ * AC-18: an AC that was built on the merge-base in a `goedgekeurde` spec still is in the worktree, or has the withdrawn
+ * form there. A spec that disappears or becomes `vervallen` lets go of its tests (OV-8). A renamed spec (`hernoemd`:
+ * new path to old path) compares with its old name; the key carries the new name.
  * @param {{ basis: ReadonlyMap<string, Dekking>, nu: ReadonlyMap<string, Dekking>, hernoemd: Readonly<Record<string, string>> }} stand
  * @param {import('../../rails/hooks/lib/ac-dekking.mjs').Boom} nuBoom
  * @returns {Violation[]}
@@ -424,9 +426,10 @@ function changelogBehoud(root) {
 }
 
 /**
- * Regel 17 (leerpunt #877): een changelogfragment dat al op de merge-base met origin/main staat, is nog niet uitgebracht
- * en mag niet wijzigen (status M, ook ongecommit in de werkmap). Een PR op een hergebruikte branchnaam overschreef zo stil
- * het item van een eerdere PR. Verwijderen mag (`template:release`), toevoegen ook; zonder merge-base toetst dit niets.
+ * Rule 17 (lesson #877): a changelog fragment that is already on the merge-base with origin/main is not yet released
+ * and may not change (status M, also uncommitted in the worktree). A PR on a reused branch name silently overwrote the
+ * item of an earlier PR this way. Deleting is allowed (`template:release`), adding too; without a merge-base this checks
+ * nothing.
  * @param {string} root
  * @returns {Violation[]}
  */
@@ -453,7 +456,7 @@ function fragmentBehoud(root) {
 }
 
 /**
- * Regel 15: de vorm van elk changelogfragment; de reden komt uit `fragmentFout`, dezelfde toets als `template:release`.
+ * Rule 15: the form of every changelog fragment; the reason comes from `fragmentFout`, the same check as `template:release`.
  * @param {readonly string[]} files
  * @param {(file: string) => string} read
  * @returns {Violation[]}
@@ -474,15 +477,15 @@ const ADR_MAP = 'docs/adr/';
 const ARCHIEF = 'docs/adr/archief/';
 const SPEC_ARCHIEF = 'docs/specs/archief/';
 
-/** Regelnummer (1-based) van een positie in een tekst. @param {string} text @param {number} index */
+/** Line number (1-based) of a position in a text. @param {string} text @param {number} index */
 function regelVan(text, index) {
   return text.slice(0, index).split('\n').length;
 }
 
 /**
- * Regel 8: `framework §N` of `framework.md §N` wijst naar een bestaande paragraaf: de ankers §1–§12 en §11a, of een
- * `## <n>.`-kop van het regelboek (§13, §8a; ADR 0065 punt 3). ADR's (ook het archief) vallen erbuiten: ze wijzigen
- * niet, hun ankers blijven.
+ * Rule 8: `framework §N` or `framework.md §N` points to an existing section: the anchors §1–§12 and §11a, or a
+ * `## <n>.` heading of the rulebook (§13, §8a; ADR 0065 point 3). ADRs (also the archive) fall outside it: they do not
+ * change, their anchors stay.
  * @param {readonly string[]} files @param {(file: string) => string} read @returns {Violation[]}
  */
 function paragraafViolations(files, read) {
@@ -504,8 +507,8 @@ function paragraafViolations(files, read) {
 }
 
 /**
- * Een pad in het regelboek heeft een extensie of eindigt op `/`. Zo tellen `origin/main`, `application/json` en een
- * lintregel als `rails/klassen` niet als pad.
+ * A path in the rulebook has an extension or ends with `/`. So `origin/main`, `application/json` and a lint rule such as
+ * `rails/klassen` do not count as a path.
  * @param {string} id
  */
 function regelboekPad(id) {
@@ -513,9 +516,9 @@ function regelboekPad(id) {
 }
 
 /**
- * Begint een pad met een getrackte topmap of een getrackt topbestand, met `./` of met een alias (`#core/…`), dan telt alleen
- * een match vanaf de hoofdmap. Een kale naam of relatief pad (`queries.ts`, `features/`) telt als een getrackt bestand erop
- * eindigt, zoals regel 1.
+ * When a path starts with a tracked top directory or a tracked top file, with `./` or with an alias (`#core/…`), only a
+ * match from the root counts. A bare name or relative path (`queries.ts`, `features/`) counts when a tracked file ends
+ * with it, like rule 1.
  * @param {string} id @param {readonly string[]} files
  */
 function regelboekPadGetrackt(id, files) {
@@ -529,11 +532,11 @@ function regelboekPadGetrackt(id, files) {
 }
 
 /**
- * Getrackt (of een map met getrackte bestanden), of een runtime-artefact dat git niet trackt: een pad dat `.gitignore`
- * negeert, ook als het niet bestaat (`.claude/hooks/.cache/`), of een pad achter een symlink (`node_modules/.bin` in een
- * kopie met `node_modules` als link). De afsluitende `/` blijft staan: zo matcht een map-regel ook zonder de map.
- * Alleen een getrackte `.gitignore` telt: `.git/info/exclude` en de globale `core.excludesFile` verschillen per machine
- * (leerpunt #390). `-v -z` geeft bron, regel, patroon en pad; een negatie (`!…`) negeert niet.
+ * Tracked (or a directory with tracked files), or a runtime artefact that git does not track: a path that `.gitignore`
+ * ignores, also when it does not exist (`.claude/hooks/.cache/`), or a path behind a symlink (`node_modules/.bin` in a
+ * copy with `node_modules` as a link). The closing `/` stays: that way a directory rule matches without the directory too.
+ * Only a tracked `.gitignore` counts: `.git/info/exclude` and the global `core.excludesFile` differ per machine
+ * (lesson #390). `-v -z` gives source, line, pattern and path; a negation (`!…`) does not ignore.
  * @param {string} root @param {string} id @param {readonly string[]} files
  */
 function regelboekPadBestaat(root, id, files) {
@@ -543,7 +546,7 @@ function regelboekPadBestaat(root, id, files) {
     cwd: root,
     input: `${pad}\0`,
     encoding: 'utf8',
-    // Git vertaalt zijn meldingen; de C-locale houdt "beyond a symbolic link" taalonafhankelijk.
+    // Git translates its messages; the C locale keeps "beyond a symbolic link" language-independent.
     env: { ...process.env, LC_ALL: 'C' },
   });
   if (status === 128) return stderr.includes('beyond a symbolic link');
@@ -551,12 +554,12 @@ function regelboekPadBestaat(root, id, files) {
   return status === 0 && path.basename(bron) === '.gitignore' && files.includes(bron) && !patroon.startsWith('!');
 }
 
-// Een backtick-pad met `(nog niet gebouwd)` of `(not yet built)` direct erachter (spec english-conversion-expand/AC-33).
+// A backtick path with `(nog niet gebouwd)` or `(not yet built)` directly after it (spec english-conversion-expand/AC-33).
 const REGELBOEK_PAD = new RegExp(`\`([^\`\\n]+)\`( ${eitherName('pathMarker', '(nog niet gebouwd)')})?`, 'g');
 
 /**
- * Regel 9: elk backtick-pad in het regelboek bestaat, of staat direct gevolgd door `(nog niet gebouwd)`; die markering bij
- * een bestaand pad is ook een fout.
+ * Rule 9: every backtick path in the rulebook exists, or is directly followed by `(nog niet gebouwd)`; that marker on an
+ * existing path is an error too.
  * @param {string} root @param {string} text @param {readonly string[]} files @returns {Violation[]}
  */
 function regelboekPadViolations(root, text, files) {
@@ -585,11 +588,11 @@ function regelboekPadViolations(root, text, files) {
 const R_ID = /\bR-[A-Z]+-\d+(?![\d-])/g;
 
 /**
- * Regel 10: een R-id in `.claude/rules/*` staat letterlijk in het regelboek, en het regelboek definieert elk R-id één keer
- * (een definitie begint de regel, eventueel na een opsommingsteken). Staat een voorvoegsel in `.kit/rename-map.json` op
- * `both` of `new-only`, dan telt een id onder de andere naam van zijn voorvoegsel ook, en is een id dat onder beide
- * namen gedefinieerd staat dubbel onder zijn Nederlandse id (spec english-conversion-expand/AC-28). De krimpcontrole
- * (`normen.mjs`, krimp-op-normen/AC-1) toetst dubbele definities in het vaste patroon ook, buiten de baseline.
+ * Rule 10: an R-id in `.claude/rules/*` is literally in the rulebook, and the rulebook defines every R-id once (a
+ * definition starts the line, possibly after a bullet). When a prefix in `.kit/rename-map.json` is on `both` or
+ * `new-only`, an id under the other name of its prefix counts too, and an id defined under both names is a duplicate
+ * under its Dutch id (spec english-conversion-expand/AC-28). The shrink check (`normen.mjs`, krimp-op-normen/AC-1) also
+ * checks duplicate definitions in the fixed pattern, outside the baseline.
  * @param {readonly string[]} files @param {(file: string) => string} read @param {readonly RenameEntry[]} prefixes
  * @returns {Violation[]}
  */
@@ -624,22 +627,22 @@ function rIdViolations(files, read, prefixes) {
   ];
 }
 
-// Regel 12: woorden die een norm maken, als heel woord; Nederlands en Engels, elk met zijn vervoegingen (#402: een te
-// smalle regex blijft stil groen, daarom pint test/rails/check-docs-hoe-norm.test.ts elke vorm). Bewust erbuiten:
-// woorden die ook beschrijven ("dient als", "vereist", "eist", "dwingt af"): Hoe-tekst mag zeggen wat een check doet.
-// Een woordgroep mag over één regelafbreking lopen, niet over een witregel.
+// Rule 12: words that make a norm, as a whole word; Dutch and English, each with its conjugations (#402: a too narrow
+// regex stays silently green, so test/rails/check-docs-hoe-norm.test.ts pins every form). Left out on purpose: words
+// that also describe ("dient als", "vereist", "eist", "dwingt af"): text under the "Hoe" heading may say what a check
+// does. A word group may run over one line break, not over a blank line.
 const WIT = '(?:[ \\t]+|[ \\t]*\\n[ \\t]*)';
 const NORMWOORD = new RegExp(
   `\\b(?:nooit|never|alleen|uitsluitend|exclusively|only|altijd|always|moet(?:en)?|must|should|shall|verboden|forbidden|mag${WIT}niet|mogen${WIT}niet|may${WIT}not|verplicht(?:e|en)?|mandatory)\\b`,
   'gi',
 );
-// De kop kaal, als Markdown-kop of vet, met of zonder dubbele punt; tekst erachter hoort bij de sectie. Nederlands of
-// Engels uit rails/hooks/lib/bilingual.mjs (spec english-conversion-expand/AC-13).
+// The heading bare, as a Markdown heading or bold, with or without a colon; text after it belongs to the section. Dutch
+// or English from rails/hooks/lib/bilingual.mjs (spec english-conversion-expand/AC-13).
 const HOE_KOP = new RegExp(`^(?:#{1,6}\\s+)?(?:\\*\\*)?${alternation('normHeading')}(?:\\*\\*)?:?(?:\\*\\*)?(.*)$`);
 
 /**
- * De secties onder "Hoe (geen norm)" tot de volgende Markdown-kop. Regels in een codeblok worden leeg (een
- * `# commentaar` daarin is geen kop), zodat regelnummers kloppen. @param {string} text
+ * The sections under "Hoe (geen norm)" up to the next Markdown heading. Lines in a code block become empty (a
+ * `# commentaar` in it is no heading), so line numbers stay right. @param {string} text
  */
 function hoeSecties(text) {
   /** @type {{ regels: string[], start: number }[]} */
@@ -660,9 +663,9 @@ function hoeSecties(text) {
 }
 
 /**
- * Regel 12 (leerpunt #393): onder "Hoe (geen norm)" in `.claude/rules/*.md` staat geen normwoord. Zo'n sectie noemt
- * zichzelf niet-bindend, dus een norm daar valt buiten het regelboek (R-DOC-03) en buiten de R-id-controles (regel 10,
- * krimp-op-normen). Codespans tellen niet (`--only` is een optie).
+ * Rule 12 (lesson #393): under "Hoe (geen norm)" in `.claude/rules/*.md` there is no norm word. Such a section calls
+ * itself non-binding, so a norm there falls outside the rulebook (R-DOC-03) and outside the R-id checks (rule 10,
+ * krimp-op-normen). Code spans do not count (`--only` is an option).
  * @param {readonly string[]} files @param {(file: string) => string} read @returns {Violation[]}
  */
 function hoeNormViolations(files, read) {
@@ -680,7 +683,7 @@ function hoeNormViolations(files, read) {
 }
 
 /**
- * De template zelf: `onderhoud.repository` staat in `.claude/gates.json` (een app heeft dat veld niet).
+ * The template itself: `onderhoud.repository` is in `.claude/gates.json` (an app does not have that field).
  * @param {readonly string[]} files @param {(file: string) => string} read
  */
 function inTemplate(files, read) {
@@ -695,7 +698,7 @@ const APP_MD_STUB =
   'wijkt af van de stub; de template wijzigt dit bestand niet (een app herschrijft het, spec app-agentregels)';
 const APP_MD_ONTBREEKT = 'ontbreekt; CLAUDE.md importeert het';
 
-/** Heeft de tekst buiten een codeblok een regel die alleen `@docs/app.md` is (een import van Claude Code)? @param {string} text */
+/** Does the text outside a code block have a line that is only `@docs/app.md` (an import of Claude Code)? @param {string} text */
 function importeertAppMd(text) {
   let hek = '';
   return text.split('\n').some((line) => {
@@ -707,9 +710,9 @@ function importeertAppMd(text) {
 }
 
 /**
- * Regel 13 (spec app-agentregels): `docs/app.md` is in de template (`onderhoud.repository` in gates.json) byte-gelijk aan
- * `APP_STUB`; een app herschrijft het bestand met `app:init`, dus een templatewijziging gaf in elke app een conflict. Overal:
- * importeert `CLAUDE.md` het bestand, dan is het getrackt. Sleutel `docs:app-md:<…>`.
+ * Rule 13 (spec app-agentregels): `docs/app.md` is in the template (`onderhoud.repository` in gates.json) byte-equal to
+ * `APP_STUB`; an app rewrites the file with `app:init`, so a template change gave a conflict in every app. Everywhere:
+ * when `CLAUDE.md` imports the file, it is tracked. Key `docs:app-md:<…>`.
  * @param {readonly string[]} files @param {(file: string) => string} read @returns {Violation[]}
  */
 function appMdViolations(files, read) {
@@ -732,7 +735,7 @@ function identifierViolations(files, read) {
     'CLAUDE.md',
     ...files.filter((file) => file.startsWith('.claude/') && file.endsWith('.md')),
   ];
-  // Alleen de scriptnaam, niet de padregel, ook in de bindende docs (spec vereiste-checks/AC-4).
+  // Only the script name, not the path rule, also in the binding docs (spec vereiste-checks/AC-4).
   const alleenScripts = files.filter(
     (file) => SCRIPT_DOCS.includes(file) || (file.startsWith('docs/operations/') && file.endsWith('.md')),
   );
@@ -779,7 +782,7 @@ export function looksLikePath(id) {
 }
 
 /**
- * Het pad waarnaar een verwijzing wijst: aliasstap (`#core/…` naar `src/core/…`) en de afsluitende `/` weg.
+ * The path a reference points to: alias step (`#core/…` to `src/core/…`) and the closing `/` removed.
  * @param {string} id
  */
 export function doelPad(id) {
@@ -821,13 +824,13 @@ function linkViolations(root, files, read) {
 }
 
 /**
- * Waar een relatieve link mag landen. Binnen `docs/adr/` en `archief/` (framework §10) leest een link uit het archief alsof
- * het bestand nog in `docs/adr/` stond, en een ADR-doel in `docs/adr/` lost ook op naar `archief/`. Een spec met een
- * eigenaarstatus mag niet van inhoud wijzigen, dus ook vanuit een spec lost een ADR-doel op naar `archief/`. Zo ook het
- * specarchief (ADR 0080): een link uit `docs/specs/archief/` leest alsof in `docs/specs/`, en een doel `docs/specs/<naam>.md`
- * lost vanuit `docs/adr/**` en `docs/specs/**` ook op naar `docs/specs/archief/`. Elders geldt alleen het letterlijke pad: die
- * links gaan mee naar het nieuwe pad (ADR 0053 punt 4). `docs/template/adr/` en `docs/template/specs/` hebben geen archief
- * (ADR 0089 punt 1): daar geldt het letterlijke pad.
+ * Where a relative link may land. Within `docs/adr/` and `archief/` (framework §10) a link from the archive reads as if
+ * the file were still in `docs/adr/`, and an ADR target in `docs/adr/` also resolves to `archief/`. A spec with an owner
+ * status may not change in content, so from a spec too an ADR target resolves to `archief/`. Likewise the spec archive
+ * (ADR 0080): a link from `docs/specs/archief/` reads as if in `docs/specs/`, and a target `docs/specs/<naam>.md`
+ * resolves from `docs/adr/**` and `docs/specs/**` also to `docs/specs/archief/`. Elsewhere only the literal path
+ * applies: those links move along to the new path (ADR 0053 point 4). `docs/template/adr/` and `docs/template/specs/`
+ * have no archive (ADR 0089 point 1): the literal path applies there.
  * @param {string} file @param {string} doel
  */
 function linkDoelen(file, doel) {
@@ -842,7 +845,7 @@ function linkDoelen(file, doel) {
   );
 }
 
-/** De doelen voor het ADR-archief (ADR 0053 punt 4). @param {string} file @param {string} doel */
+/** The targets for the ADR archive (ADR 0053 point 4). @param {string} file @param {string} doel */
 function adrLinkDoelen(file, doel) {
   const letterlijk = path.posix.join(path.posix.dirname(file), doel);
   if (SPEC_BESTAND.test(file) && /^docs\/adr\/\d{4}-[^/]+\.md$/.test(letterlijk))
@@ -859,8 +862,8 @@ function adrLinkDoelen(file, doel) {
 }
 
 /**
- * ADR 0080 en 0095: een statusregel in `docs/specs/` of `docs/template/specs/` heeft geen `; gevalideerd: <sha>` meer; de vorm is
- * `status: gebouwd`, en een bestaand `# #<PR>` is commentaar.
+ * ADR 0080 and 0095: a status line in `docs/specs/` or `docs/template/specs/` no longer has `; gevalideerd: <sha>`; the
+ * form is `status: gebouwd`, and an existing `# #<PR>` is a comment.
  * @param {readonly string[]} files @param {(file: string) => string} read
  * @returns {Violation[]}
  */
@@ -883,8 +886,9 @@ const TEMPLATE_ADR_MAP = 'docs/template/adr/';
 const TEMPLATE_SPEC_MAP = 'docs/template/specs/';
 
 /**
- * Regel 16 (R-CI-06, vervallen-documenten-weg/AC-6): in `docs/template/specs/` en `docs/template/adr/` staat geen document met
- * status `vervallen` of `vervangen door NNNN`; git is de historie. `docs/specs/` en `docs/adr/` (een app) vallen erbuiten.
+ * Rule 16 (R-CI-06, vervallen-documenten-weg/AC-6): in `docs/template/specs/` and `docs/template/adr/` there is no
+ * document with status `vervallen` or `vervangen door NNNN`; git is the history. `docs/specs/` and `docs/adr/` (an app)
+ * fall outside it.
  * @param {readonly string[]} files
  * @param {(file: string) => string} read
  * @returns {Violation[]}
@@ -906,7 +910,7 @@ function vervallenInTemplateViolations(files, read) {
 /**
  * @param {readonly string[]} files
  * @param {(file: string) => string} read
- * @param {ReadonlyMap<string, Dekking>} dekking de AC-dekking van de werkmap
+ * @param {ReadonlyMap<string, Dekking>} dekking the AC coverage of the worktree
  * @returns {Violation[]}
  */
 function statusViolations(files, read, dekking) {
@@ -927,13 +931,13 @@ function statusViolations(files, read, dekking) {
 }
 
 /**
- * Regel 3, 7 en 14 voor één spec. De eigenaarstatus leest een oude `status: gebouwd` als `goedgekeurd`; de stand komt uit
- * de AC-dekking van de boom (ADR 0104).
+ * Rules 3, 7 and 14 for one spec. The owner status reads an old `status: gebouwd` as `goedgekeurd`; the state comes from
+ * the AC coverage of the tree (ADR 0104).
  * @param {{ file: string, text: string }} spec @param {readonly string[]} files @param {Dekking | undefined} dekking
  * @returns {Violation[]}
  */
 function specViolations({ file, text }, files, dekking) {
-  // Een sleutel of kop in beide talen tegelijk is altijd een fout (spec english-conversion-expand/AC-34).
+  // A key or heading in both languages at once is always an error (spec english-conversion-expand/AC-34).
   const dubbel = bothNames(file, text.replaceAll('\r\n', '\n'));
   const status = eigenaarStatus(text);
   if (status === undefined)
@@ -945,7 +949,7 @@ function specViolations({ file, text }, files, dekking) {
       },
     ];
   const stand = dekking?.stand ?? 'niet';
-  // Regel 7 (`:vorm`) bij voorstel en bij goedgekeurd zolang de spec niet volledig gebouwd is (AC-23).
+  // Rule 7 (`:vorm`) when proposed and when approved as long as the spec is not fully built (AC-23).
   const vormGeldt = status === 'voorstel' || (status === 'goedgekeurd' && stand !== 'gebouwd');
   return [
     ...dubbel,
@@ -956,7 +960,7 @@ function specViolations({ file, text }, files, dekking) {
 }
 
 /**
- * Hergebruik en UX bij goedgekeurd (ook een oude `status: gebouwd`); zonder die sectie wordt het sjabloon niet getoetst.
+ * "Hergebruik en UX" when approved (also an old `status: gebouwd`); without that section the template is not checked.
  * @param {string} file @param {string} text @param {string} status
  * @returns {Violation[]}
  */
@@ -972,9 +976,9 @@ function specVormViolations(file, text, status) {
   return sjabloonViolations(file, text);
 }
 
-// Fenced codeblokken worden niet apart behandeld: een `## ` in een codeblok sluit de sectie ook af.
+// Fenced code blocks are not handled separately: a `## ` in a code block closes the section too.
 /**
- * De tekst onder `## <kop>…` (de Nederlandse of Engelse speckop) tot de volgende `## `-kop, of undefined.
+ * The text under `## <kop>…` (the Dutch or English spec heading) up to the next `## ` heading, or undefined.
  * @param {string} text @param {string} kop
  */
 function sectie(text, kop) {
@@ -986,8 +990,8 @@ function sectie(text, kop) {
 }
 
 /**
- * Spec-discipline: `⚠ open` (een vraag zonder aanbeveling) blokkeert goedgekeurd; elk pad in "Kopieer de vorm van"
- * bestaat zolang er nog gebouwd moet worden (`vormGeldt`: voorstel, of goedgekeurd met stand niet of deels; AC-23).
+ * Spec discipline: `⚠ open` (a question without a recommendation) blocks approved; every path in "Kopieer de vorm van"
+ * exists as long as building is still to come (`vormGeldt`: proposed, or approved with state not or partly; AC-23).
  * @param {{ file: string, text: string, status: string, vormGeldt: boolean }} spec @param {readonly string[]} files
  * @returns {Violation[]}
  */
@@ -1000,7 +1004,7 @@ function disciplineViolations({ file, text, status, vormGeldt }, files) {
       (id) => looksLikePath(id) && !files.some((file) => file === doelPad(id) || file.startsWith(`${doelPad(id)}/`)),
     );
   return [
-    // Ook `⚠️` (met U+FE0F), hoofdletters en een regel zonder opsommingsteken tellen als open vraag.
+    // Also `⚠️` (with U+FE0F), capitals and a line without a bullet count as an open question.
     ...(status === 'goedgekeurd' && /⚠️?\s*open\b/i.test(open)
       ? [{ key: `docs:${file}:open-vraag`, message: `${file}: ${status}, maar "Open vragen" bevat nog "⚠ open"` }]
       : []),
@@ -1015,22 +1019,22 @@ function disciplineViolations({ file, text, status, vormGeldt }, files) {
   ];
 }
 
-// Regel 14: een volledig repopad onder een codemap, met extensie en zonder glob of placeholder; een regelnummer telt niet mee.
+// Rule 14: a full repo path under a code directory, with extension and without glob or placeholder; a line number does not count.
 const REPOPAD = /^(?:src|scripts|rails|test|e2e|db|deploy|\.claude|\.github)\/[\w.\-/]*\.[a-z]+$/;
 
-// Het lijstitem van een AC (`- **<voorvoegsel>/AC-n**`), met vervolgregels en ingesprongen sub-bullets; het item eindigt bij
-// een niet-ingesprongen `-` of `#`, of een lege regel.
+// The list item of an AC (`- **<voorvoegsel>/AC-n**`), with continuation lines and indented sub-bullets; the item ends at
+// a non-indented `-` or `#`, or an empty line.
 const AC_ITEM = /^- \*\*([a-z0-9][\w.-]*)\/(AC-\d+)\*\*[^\n]*(?:\n(?![-#]|[ \t]*$)[^\n]*)*/gm;
-// Een pad tussen backticks met het merkteken erachter: spaties of tabs, of één regeleinde met inspringing (`WIT`), geen lege regel.
-// De merktekens in het Nederlands of Engels, zonder `(nog niet gebouwd)` (spec english-conversion-expand/AC-10).
+// A path between backticks with the marker after it: spaces or tabs, or one line break with indentation (`WIT`), no empty line.
+// The markers in Dutch or English, without `(nog niet gebouwd)` (spec english-conversion-expand/AC-10).
 const PAD_MET_MERKTEKEN = new RegExp(
   `\`([^\`\\n]+)\`(${WIT}(?:${['(vervallen)', '(nieuw)', '(voorbeeld)'].map((merk) => eitherName('pathMarker', merk)).join('|')}))?`,
   'g',
 );
 
 /**
- * De tekst die regel 14 toetst: zonder het lijstitem van een eigen AC dat niet gebouwd is (AC-22), en zonder "Kopieer de
- * vorm van" zolang regel 7 die sectie toetst (geen dubbele melding).
+ * The text that rule 14 checks: without the list item of an own AC that is not built (AC-22), and without "Kopieer de
+ * vorm van" as long as rule 7 checks that section (no double report).
  * @param {{ file: string, text: string, vormGeldt: boolean }} spec @param {readonly string[]} gebouwd
  */
 function doodPadTekst({ file, text, vormGeldt }, gebouwd) {
@@ -1043,12 +1047,12 @@ function doodPadTekst({ file, text, vormGeldt }, gebouwd) {
 }
 
 /**
- * Regel 14 (leerpunt #738, ADR 0104): een spec met minstens één gebouwd AC noemt geen repopad dat niet bestaat, tenzij er
- * `(vervallen)`, `(nieuw)` of `(voorbeeld)` achter staat, na witruimte met hooguit één regeleinde (ADR 0095), of het in het
- * lijstitem van een niet-gebouwd AC staat (gebouwd-zonder-nummer/AC-22, R-DOC-10).
- * Eén sleutel per pad, zodat de ratchet bestaande treffers in de baseline houdt.
+ * Rule 14 (lesson #738, ADR 0104): a spec with at least one built AC names no repo path that does not exist, unless
+ * `(vervallen)`, `(nieuw)` or `(voorbeeld)` follows it, after whitespace with at most one line break (ADR 0095), or it
+ * is in the list item of a not-built AC (gebouwd-zonder-nummer/AC-22, R-DOC-10).
+ * One key per path, so the ratchet keeps existing hits in the baseline.
  * @param {{ file: string, text: string, vormGeldt: boolean }} spec @param {readonly string[]} files
- * @param {readonly string[]} gebouwd de gebouwde eigen AC's (`AC-n`)
+ * @param {readonly string[]} gebouwd the built own ACs (`AC-n`)
  * @returns {Violation[]}
  */
 function doodPadViolations({ file, text, vormGeldt }, files, gebouwd) {
@@ -1056,7 +1060,7 @@ function doodPadViolations({ file, text, vormGeldt }, files, gebouwd) {
   const dood = [...doodPadTekst({ file, text, vormGeldt }, gebouwd).matchAll(PAD_MET_MERKTEKEN)]
     .filter((match) => match[2] === undefined)
     .map((match) => (match[1] ?? '').replace(/:\d+(-\d+)?$/, ''))
-    // Het app-bestand is optioneel en bestaat alleen in een app met eigen padrijen (spec app-padtabel).
+    // The app file is optional and exists only in an app with own path rows (spec app-padtabel).
     .filter((pad) => REPOPAD.test(pad) && pad !== APP_BESTAND && !bestaand.has(pad));
   return [...new Set(dood)].map((pad) => ({
     key: `docs:${file}:dood-pad:${pad}`,
@@ -1074,8 +1078,8 @@ const MINI_KOPPEN = selectDutch('specHeading', [
 const SJABLOON = new RegExp(`^${eitherName('specFrontKey', 'sjabloon')}:[ \\t]*(.*?)\\s*$`, 'm');
 
 /**
- * ADR 0046 punt 13: `sjabloon: mini` (of `template: mini`) is de marker van de mini-spec (`docs/specs/_mini.md`); die heeft
- * vaste koppen, elk in het Nederlands of Engels (spec english-conversion-expand/AC-10).
+ * ADR 0046 point 13: `sjabloon: mini` (or `template: mini`) is the marker of the mini spec (`docs/specs/_mini.md`); it
+ * has fixed headings, each in Dutch or English (spec english-conversion-expand/AC-10).
  * @param {string} file @param {string} text
  * @returns {Violation[]}
  */
@@ -1095,7 +1099,7 @@ function sjabloonViolations(file, text) {
 /**
  * @param {readonly string[]} files
  * @param {(file: string) => string} read
- * @param {string | null} app de tekst van het getrackte app-bestand, of null
+ * @param {string | null} app the text of the tracked app file, or null
  * @returns {Violation[]}
  */
 function mirrorViolations(files, read, app) {
@@ -1117,8 +1121,8 @@ function mirrorViolations(files, read, app) {
 const PADEN = '.claude/gates.json: paden.';
 
 /**
- * De geparste gates.json in de Nederlandse vorm (spec english-conversion-expand, deel F): Engelse sleutels en waarden tellen
- * als de Nederlandse. Staan beide namen van één sleutel erin, dan de ruwe vorm; die fout meldt `padenViolations` (D8).
+ * The parsed gates.json in the Dutch form (spec english-conversion-expand, deel F): English keys and values count as the
+ * Dutch ones. When both names of one key are in it, the raw form; `padenViolations` reports that error (D8).
  * @param {string} tekst @returns {unknown}
  */
 function gatesVan(tekst) {
@@ -1132,8 +1136,8 @@ function gatesVan(tekst) {
 }
 
 /**
- * De geparste gates.json samengevoegd met het app-bestand (spec app-padtabel) en de globs uit het app-bestand. Is het
- * app-bestand ongeldig, dan alleen gates.json: die fout meldt `appViolations`.
+ * The parsed gates.json merged with the app file (spec app-padtabel) and the globs from the app file. When the app file
+ * is invalid, only gates.json: `appViolations` reports that error.
  * @param {unknown} gates @param {string | null} appTekst @returns {{ ruw: unknown, appGlobs: string[] }}
  */
 function samen(gates, appTekst) {
@@ -1159,9 +1163,9 @@ const APP_TEMPLATE =
   'bestaat in de template zelf (onderhoud.repository staat in .claude/gates.json); app-rijen horen in een app';
 
 /**
- * Het app-bestand (spec app-padtabel, Design "check-docs, new rules"): alleen `$comment` en `paden`, `paden` een object,
- * dezelfde rijregels als gates.json, geen altijdVragen, geen besluit agent, geen glob die gates.json al heeft, en niet in de
- * template zelf. Sleutel `docs:gates-app:<…>`.
+ * The app file (spec app-padtabel, Design "check-docs, new rules"): only `$comment` and `paden`, `paden` an object, the
+ * same row rules as gates.json, no altijdVragen, no decision agent, no glob that gates.json already has, and not in the
+ * template itself. Key `docs:gates-app:<…>`.
  * @param {string} gatesTekst @param {string | null} appTekst @returns {Violation[]}
  */
 function appViolations(gatesTekst, appTekst) {
@@ -1200,7 +1204,7 @@ function appViolations(gatesTekst, appTekst) {
   ];
 }
 
-/** `paden` van gates.json, of leeg als die onleesbaar is (dat meldt `padenViolations`). @param {unknown} gates */
+/** `paden` of gates.json, or empty when it is unreadable (`padenViolations` reports that). @param {unknown} gates */
 function templatePaden(gates) {
   try {
     return padenVan(gates) ?? {};
@@ -1210,7 +1214,7 @@ function templatePaden(gates) {
 }
 
 /**
- * Meldingen voor één app-rij: de rijregels van gates.json zonder de samenhangregel, plus wat alleen de template mag.
+ * Messages for one app row: the row rules of gates.json without the coherence rule, plus what only the template may do.
  * @param {string} glob @param {unknown} rij @param {boolean} inTemplate @returns {string[]}
  */
 function appRijMeldingen(glob, rij, inTemplate) {
@@ -1227,9 +1231,10 @@ function appRijMeldingen(glob, rij, inTemplate) {
 }
 
 /**
- * De padtabel (spec padtabel, Werking 6, AC-3, AC-4, AC-9 t/m AC-11): de oude vorm is rood (migratiemelding), beide vormen
- * tegelijk of `paden` geen object ook; verder per rij onbekende kolom of waarde, `{}`, `!`-sleutel, dubbele sleutel in de ruwe
- * tekst (`JSON.parse` houdt stil de laatste), de samenhangregels en de vloer (elk VLOER-pad een eigen rij altijdVragen/besluit-pr).
+ * The path table (spec padtabel, Werking 6, AC-3, AC-4, AC-9 to AC-11): the old form is red (migration message), both
+ * forms at once or `paden` not an object too; further per row an unknown column or value, `{}`, `!` key, a duplicate key
+ * in the raw text (`JSON.parse` silently keeps the last), the coherence rules and the floor (every VLOER path its own row
+ * altijdVragen/besluit-pr).
  * @param {string} tekst
  * @returns {Violation[]}
  */
@@ -1266,7 +1271,7 @@ function opVloer(rij) {
 }
 
 /**
- * Meldingen voor één rij: `!`-sleutel, onleesbaar (`rijFouten`) of in strijd met de samenhang.
+ * Messages for one row: `!` key, unreadable (`rijFouten`) or against the coherence.
  * @param {string} glob @param {unknown} rij @returns {string[]}
  */
 function rijMeldingen(glob, rij) {
@@ -1284,7 +1289,7 @@ function rijMeldingen(glob, rij) {
 }
 
 /**
- * De sleutels van het object `paden` (direct onder de wortel) zoals ze in de ruwe tekst staan, dubbele incluis.
+ * The keys of the object `paden` (directly under the root) as they stand in the raw text, duplicates included.
  * @param {string} tekst @returns {string[]}
  */
 export function padenSleutels(tekst) {
@@ -1309,7 +1314,7 @@ export function padenSleutels(tekst) {
 }
 
 /**
- * De string die op `begin` opent: de index van het sluitende `"`, en de inhoud als er een `:` volgt (een sleutel), anders null.
+ * The string that opens at `begin`: the index of the closing `"`, and the content when a `:` follows (a key), else null.
  * @param {string} tekst @param {number} begin
  */
 function leesString(tekst, begin) {
@@ -1319,21 +1324,14 @@ function leesString(tekst, begin) {
   return { eind, sleutel: dubbelepunt.test(tekst) ? String(JSON.parse(tekst.slice(begin, eind + 1))) : null };
 }
 
-/** De index van het sluitende `"` van de string die op `begin` opent. @param {string} tekst @param {number} begin */
+/** The index of the closing `"` of the string that opens at `begin`. @param {string} tekst @param {number} begin */
 function stringEinde(tekst, begin) {
   let index = begin + 1;
   while (index < tekst.length && tekst[index] !== '"') index += tekst[index] === '\\' ? 2 : 1;
   return index;
 }
 
-/** @param {unknown} ruw @param {string} sleutel */
-function veld(ruw, sleutel) {
-  return typeof ruw === 'object' && ruw !== null
-    ? Object.entries(ruw).find(([naam]) => naam === sleutel)?.[1]
-    : undefined;
-}
-
-/** De afgeleide lijsten (ADR 0079), of null als de lezer gooit; `padenViolations` meldt die fout. @param {unknown} ruw */
+/** The derived lists (ADR 0079), or null when the reader throws; `padenViolations` reports that error. @param {unknown} ruw */
 function lijstenVan(ruw) {
   try {
     return afgeleid(ruw);
@@ -1343,7 +1341,7 @@ function lijstenVan(ruw) {
 }
 
 /**
- * De Edit-regels in `ask` zijn precies de afgeleide `altijdVragen` (oude vorm zonder die lijst: `voorReview`; ADR 0045 punt 9).
+ * The Edit rules in `ask` are exactly the derived `altijdVragen` (old form without that list: `voorReview`; ADR 0045 point 9).
  * @param {ReadonlySet<string>} bron @param {string} naam @param {ReadonlySet<string>} ask
  * @returns {Violation[]}
  */
@@ -1364,7 +1362,7 @@ function askViolations(bron, naam, ask) {
   ];
 }
 
-/** `onderhoud` is ontbrekend of precies `{ "repository": "<owner>/<repo>" }` (ADR 0045 punt 8); dezelfde vormcheck als het rolhek. @param {unknown} value @returns {Violation[]} */
+/** `onderhoud` is missing or exactly `{ "repository": "<owner>/<repo>" }` (ADR 0045 point 8); the same form check as the role gate. @param {unknown} value @returns {Violation[]} */
 function onderhoudViolations(value) {
   try {
     onderhoudVan(value);
@@ -1375,8 +1373,8 @@ function onderhoudViolations(value) {
 }
 
 /**
- * Spec template-repo AC-2: `template` is verplicht en precies `{ "repository": "<owner>/<repo>" }` (dezelfde vormcheck als het
- * rolhek), en `onderhoud.repository` is, als hij er geldig is, gelijk aan `template.repository`.
+ * Spec template-repo AC-2: `template` is mandatory and exactly `{ "repository": "<owner>/<repo>" }` (the same form check
+ * as the role gate), and `onderhoud.repository`, when it is validly there, equals `template.repository`.
  * @param {unknown} value @param {unknown} onderhoud @returns {Violation[]}
  */
 function templateViolations(value, onderhoud) {
@@ -1391,7 +1389,7 @@ function templateViolations(value, onderhoud) {
   try {
     onderhoudRepo = onderhoudVan(onderhoud)?.repository;
   } catch {
-    // De vorm van onderhoud meldt onderhoudViolations al.
+    // onderhoudViolations already reports the form of onderhoud.
     return [];
   }
   if (template === undefined || onderhoudRepo === undefined || onderhoudRepo === template.repository) return [];
@@ -1404,8 +1402,8 @@ function templateViolations(value, onderhoud) {
 }
 
 /**
- * Spec leerlus-bewijs AC-22: bestaat `leerpunt` in .claude/gates.json, dan is `leerpunt.accounts` een niet-lege lijst van
- * precies `{ "id": <positief geheel getal>, "login": "<naam>" }`; dezelfde regel als de issue-check (`eigenaarIds`).
+ * Spec leerlus-bewijs AC-22: when `leerpunt` exists in .claude/gates.json, `leerpunt.accounts` is a non-empty list of
+ * exactly `{ "id": <positief geheel getal>, "login": "<naam>" }`; the same rule as the issue check (`eigenaarIds`).
  * @param {string} tekst @returns {Violation[]}
  */
 function leerpuntAccountsViolations(tekst) {
@@ -1421,7 +1419,7 @@ function leerpuntAccountsViolations(tekst) {
   ];
 }
 
-/** De regels van een CODEOWNERS-tekst zonder lege regels en zonder uitlijning. @param {string} tekst */
+/** The lines of a CODEOWNERS text without empty lines and without alignment. @param {string} tekst */
 function codeownersRegels(tekst) {
   return tekst
     .split('\n')
@@ -1430,13 +1428,13 @@ function codeownersRegels(tekst) {
 }
 
 /**
- * CODEOWNERS is gelijk aan de afleiding uit de padtabel voor de eerste handle uit `goedkeurders` (ADR 0089, spec
- * templateregime AC-3): regel voor regel, in dezelfde volgorde (het laatste passende patroon wint), uitlijning telt niet.
- * In de oude vorm of met een onleesbare `paden` is er geen afleiding; die fout meldt `padenViolations`. Een ontbrekend
- * bestand en een glob die GitHub anders leest (`codeownersTekst` gooit) zijn ook een melding.
- * @param {unknown} ruw de geparste gates.json, samengevoegd met het app-bestand
- * @param {string | null} tekst de inhoud van CODEOWNERS, of null als het bestand ontbreekt
- * @param {readonly string[]} appGlobs de globs uit het app-bestand (een fout erin noemt `.claude/gates.app.json`)
+ * CODEOWNERS equals the derivation from the path table for the first handle of `goedkeurders` (ADR 0089, spec
+ * templateregime AC-3): line by line, in the same order (the last matching pattern wins), alignment does not count.
+ * In the old form or with an unreadable `paden` there is no derivation; `padenViolations` reports that error. A missing
+ * file and a glob that GitHub reads differently (`codeownersTekst` throws) are a message too.
+ * @param {unknown} ruw the parsed gates.json, merged with the app file
+ * @param {string | null} tekst the content of CODEOWNERS, or null when the file is missing
+ * @param {readonly string[]} appGlobs the globs from the app file (an error in it names `.claude/gates.app.json`)
  * @returns {Violation[]}
  */
 function codeownersViolations(ruw, tekst, appGlobs) {
@@ -1476,8 +1474,8 @@ function codeownersViolations(ruw, tekst, appGlobs) {
 }
 
 /**
- * `merge` (ADR 0069; blijft tot ADR 0089 punt 9): de modus is `eigenaar` of `niet-kritiek`; `pnpm pr:merge`,
- * `pnpm pr:resolve` (ADR 0098) en het rolhek lezen hem; `pnpm pr:log` (ADR 0102) gebruikt de ankertoets zonder de modus.
+ * `merge` (ADR 0069; stays until ADR 0089 point 9): the mode is `eigenaar` or `niet-kritiek`; `pnpm pr:merge`,
+ * `pnpm pr:resolve` (ADR 0098) and the role gate read it; `pnpm pr:log` (ADR 0102) uses the anchor check without the mode.
  * @param {string} text
  * @returns {Violation[]}
  */
@@ -1495,7 +1493,7 @@ export function mergeModusViolations(text) {
 }
 
 /**
- * `werkmapNegeer` (ADR 0045 punt 23): een lijst paden onder `.claude/`, zonder `..`, waarvan niets getrackt is.
+ * `werkmapNegeer` (ADR 0045 point 23): a list of paths under `.claude/`, without `..`, of which nothing is tracked.
  * @param {readonly string[]} files
  * @param {string} text
  * @returns {Violation[]}
@@ -1519,7 +1517,7 @@ function werkmapNegeerViolations(files, text) {
 }
 
 /**
- * De paden uit `Edit(…)` in `permissions.ask`.
+ * The paths from `Edit(…)` in `permissions.ask`.
  * @param {string} text
  * @returns {string[]}
  */
@@ -1534,10 +1532,11 @@ function askEditPaths(text) {
     .filter((entry) => entry !== undefined);
 }
 
-// Uitzonderingen op check 5 (besluit eigenaar, 2026-10-12). Architect en tester schrijven bewust in een gate: specs en ADR's
-// (status `goedgekeurd` bewaakt check-spec-approval), ook die van de template onder `docs/template/` (spec templateregime
-// AC-10; de rest van `docs/template/**` blijft dicht), en testpaden (bestaande tests bewaakt het rolhek). Developer en hoofdsessie
-// zijn vrijgesteld: voor hen handelt het rolhek gates af met ask/deny (rails/hooks/lib/rolhek.mjs, decideByRole).
+// Exceptions to check 5 (owner decision, 2026-10-12). Architect and tester write in a gate on purpose: specs and ADRs
+// (check-spec-approval guards status `goedgekeurd`), also those of the template under `docs/template/` (spec
+// templateregime AC-10; the rest of `docs/template/**` stays closed), and test paths (the role gate guards existing
+// tests). Developer and main session are exempt: for them the role gate handles gates with ask/deny
+// (rails/hooks/lib/rolhek.mjs, decideByRole).
 /** @type {Record<string, (config: { testpaden: string[] }) => string[]>} */
 const SCHRIJFRECHT_VRIJ = {
   architect: () => ['docs/adr/**', 'docs/specs/**', 'docs/template/adr/**', 'docs/template/specs/**'],
@@ -1546,13 +1545,13 @@ const SCHRIJFRECHT_VRIJ = {
 const SCHRIJFRECHT_ALLES = new Set(['developer', 'hoofdsessie']);
 
 /**
- * Check 5: een rol mag niet zonder ask/deny in een gate schrijven. Alleen de bestandsnaam-gates uit `testpaden`
- * (beginnend met `**\/`, zoals `**\/*.test.*`) tellen niet: die overlappen met elke map, ook `docs/reviews/**`, en een
- * bestaand testbestand bewaakt het rolhek (existingTest). Map-gates (`test/**`, `e2e/**`, `db/tests/**`) tellen wel: daar
- * schrijft alleen de tester (SCHRIJFRECHT_VRIJ).
- * Op het samengevoegde object (spec app-padtabel): een app-rij telt mee.
+ * Check 5: a role may not write in a gate without ask/deny. Only the file-name gates from `testpaden` (starting with
+ * `**\/`, like `**\/*.test.*`) do not count: they overlap with every directory, also `docs/reviews/**`, and the role gate
+ * guards an existing test file (existingTest). Directory gates (`test/**`, `e2e/**`, `db/tests/**`) do count: only the
+ * tester writes there (SCHRIJFRECHT_VRIJ).
+ * On the merged object (spec app-padtabel): an app row counts too.
  * @param {string} text
- * @param {string | null} app de tekst van het getrackte app-bestand, of null
+ * @param {string | null} app the text of the tracked app file, or null
  * @returns {Violation[]}
  */
 function schrijfrechtViolations(text, app) {
@@ -1580,8 +1579,8 @@ function schrijfrechtViolations(text, app) {
 }
 
 /**
- * Glob als NFA-stappen (zelfde taal als globMatch in rails/hooks/lib/rolhek.mjs): `*`, `**`, `**\/` en `?`.
- * Een stap leest één teken: een letterlijk teken, 'segment' (geen `/`) of 'alles'.
+ * Glob as NFA steps (the same language as globMatch in rails/hooks/lib/rolhek.mjs): `*`, `**`, `**\/` and `?`.
+ * A step reads one character: a literal character, 'segment' (no `/`) or 'alles'.
  * @typedef {{ from: number, to: number, read: string | null }} Step
  * @param {string} glob
  * @returns {{ steps: Step[], end: number }}
@@ -1610,7 +1609,7 @@ function globNfa(glob) {
 }
 
 /**
- * Of twee leesstappen hetzelfde teken kunnen lezen.
+ * Whether two read steps can read the same character.
  * @param {string} a
  * @param {string} b
  */
@@ -1622,8 +1621,8 @@ function readsMeet(a, b) {
 }
 
 /**
- * Echte overlap: bestaat er een pad dat beide globs matcht (`docs/**` en `docs/framework.md`: ja)? Zoekt in het product
- * van de twee NFA's een weg van begin naar eind.
+ * Real overlap: is there a path that matches both globs (`docs/**` and `docs/framework.md`: yes)? Searches the product
+ * of the two NFAs for a way from start to end.
  * @param {string} left
  * @param {string} right
  */
@@ -1656,8 +1655,8 @@ export function globsOverlap(left, right) {
   return false;
 }
 
-// Los gedraaid zou dit bestand niets melden en met 0 eindigen, terwijl alleen de ratchet met .kit/baseline.json vergelijkt
-// (leerpunt #693). Daarom geen stil groen: verwijs naar de gate.
+// Run on its own this file would report nothing and exit with 0, while only the ratchet compares with .kit/baseline.json
+// (lesson #693). So no silent green: point to the gate.
 if (import.meta.main) {
   console.error(
     '✗ check-docs draait alleen via de ratchet (vergelijking met .kit/baseline.json): gebruik `pnpm ratchet`.',

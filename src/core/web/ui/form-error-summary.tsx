@@ -29,8 +29,8 @@ export function FormErrorSummary<Input extends FieldValues, Output>({
     const newServerErrors = serverErrors !== '[]' && handled.current.serverErrors !== serverErrors;
     handled.current = { submit: state.submitCount, serverErrors };
     if (state.submitCount === 0 || !hasErrors || (!newSubmit && !newServerErrors)) return;
-    // RHF plant zelf nog een veldfocus vóór submitCount wijzigt. Onze focus volgt die timer, ook als React
-    // effects vóór de timers uitvoert. Unmount of nieuwe invoer annuleert de geplande focus.
+    // RHF itself still schedules a field focus before submitCount changes. Our focus follows that timer, even if React
+    // runs effects before the timers. Unmount or new input cancels the scheduled focus.
     const timer = setTimeout(() => {
       summary.current?.focus();
     }, 0);

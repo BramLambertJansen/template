@@ -2,8 +2,8 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { expect, test } from 'vitest';
 
-// Spec ui-weergave-basis AC-16: `feiten.mjs componenten` noemt Avatar, Image en StatTile als publiek met hun bron en
-// eindige varianten. De e2e toetst de Componentenindex; deze test de feitenuitvoer zelf.
+// Spec ui-weergave-basis AC-16: `feiten.mjs componenten` names Avatar, Image and StatTile as public with their source
+// and finite variants. The e2e tests the Componentenindex; this one tests the facts output itself.
 const ROOT = path.join(import.meta.dirname, '../..');
 
 function componentLine(stdout: string, name: string): string {

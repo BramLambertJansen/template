@@ -7,13 +7,14 @@ import { afgeleid } from '../../rails/hooks/lib/padtabel.mjs';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { eersteGoedkeurder, eigenaarVan } from '../../scripts/kit/codeowners.mjs';
 
-// ADR 0046 punt 27, 28 en 32 (stap 7): `voorReview` in .claude/gates.json is een deelverzameling van gates + jsonGates en
-// de `Edit(...)`-regels in permissions.ask van .claude/settings.json zijn er exact aan gelijk. CODEOWNERS volgt de
-// besluitkolom van de padtabel (ADR 0089 punt 3), niet gates + jsonGates. Sleutels (contract van de developer): `docs:spiegel:voorreview-gates:<pad>` (voorReview-item buiten gates en
-// jsonGates), `docs:spiegel:ask:<pad>` (voorReview-item zonder Edit-regel) en `docs:spiegel:voorreview:<pad>` (Edit-regel
-// die niet in voorReview staat).
+// ADR 0046 point 27, 28 and 32 (step 7): `voorReview` in .claude/gates.json is a subset of gates + jsonGates and the
+// `Edit(...)` rules in permissions.ask of .claude/settings.json are exactly equal to it. CODEOWNERS follows the
+// decision column of the path table (ADR 0089 point 3), not gates + jsonGates. Keys (contract of the developer):
+// `docs:spiegel:voorreview-gates:<pad>` (voorReview item outside gates and jsonGates), `docs:spiegel:ask:<pad>`
+// (voorReview item without an Edit rule) and `docs:spiegel:voorreview:<pad>` (Edit rule that is not in voorReview).
 
-// GEWIJZIGD (templateregime, ADR 0089 punt 3): `gatesJson` vervangt de gates.json in de oude vorm door een in de nieuwe vorm.
+// CHANGED (templateregime, ADR 0089 point 3): `gatesJson` replaces the gates.json in the old shape with one in the new
+// shape.
 type Opzet = {
   gates: string[];
   voorReview: string[];
@@ -72,8 +73,9 @@ test('Bash-ask-regels vallen buiten de spiegel', async () => {
   expect(await keys(root)).toStrictEqual([]);
 });
 
-// GEWIJZIGD (spec padtabel, Werking 6, OV-1 ii): de regel voorReview ⊆ gates + jsonGates vervalt; in de padtabel is elk
-// voorReview-pad per definitie een gate (ADR 0079). Een voorReview-item buiten gates geeft geen spiegelmelding meer.
+// CHANGED (spec padtabel, How it works 6, OV-1 ii): the rule voorReview ⊆ gates + jsonGates is dropped; in the path
+// table every voorReview path is a gate by definition (ADR 0079). A voorReview item outside gates gives no mirror
+// report any more.
 test('een voorReview-item dat niet in gates of jsonGates staat: geen spiegelmelding meer (padtabel)', async () => {
   const root = repo({
     gates: GATES,
@@ -106,9 +108,9 @@ test('een Edit-regel in ask die niet in voorReview staat (ook al is het een gate
   expect(await keys(root)).toStrictEqual(['docs:spiegel:voorreview:src/core/**']);
 });
 
-// GEWIJZIGD (templateregime, ADR 0089 punt 3): CODEOWNERS is niet meer gates + jsonGates maar de afleiding uit de padtabel; de
-// fixture staat in de nieuwe vorm en een gate buiten de Edit-ask (src/core/**) die in CODEOWNERS ontbreekt geeft
-// `docs:spiegel:codeowners` in plaats van `docs:spiegel:codeowners-gates:src/core/**`.
+// CHANGED (templateregime, ADR 0089 point 3): CODEOWNERS is no longer gates + jsonGates but the derivation from the
+// path table; the fixture is in the new shape and a gate outside the Edit ask (src/core/**) that is missing from
+// CODEOWNERS gives `docs:spiegel:codeowners` instead of `docs:spiegel:codeowners-gates:src/core/**`.
 test('CODEOWNERS volgt de padtabel: een gate buiten de Edit-ask moet er wel in staan', async () => {
   const STRENG = { schrijven: 'altijdVragen', besluit: 'besluit-pr' };
   const root = repo({
@@ -130,8 +132,8 @@ test('CODEOWNERS volgt de padtabel: een gate buiten de Edit-ask moet er wel in s
   expect(await keys(root)).toStrictEqual(['docs:spiegel:codeowners']);
 });
 
-// De echte lijst, letterlijk uit de lijst uit ADR 0046 punt 27, plus `rails/**` (ADR 0045 punt 3: de hookbroncode) en
-// `docs/normen-vervallen.md` (ADR 0067, krimp-op-normen/AC-4).
+// The real list, literally from the list in ADR 0046 point 27, plus `rails/**` (ADR 0045 point 3: the hook source code)
+// and `docs/normen-vervallen.md` (ADR 0067, krimp-op-normen/AC-4).
 const VOOR_REVIEW = [
   'AGENTS.md',
   'CLAUDE.md',
@@ -175,15 +177,17 @@ function lees(file: string): Record<string, unknown> {
   return typeof parsed === 'object' && parsed !== null ? { ...parsed } : {};
 }
 
-// De echte lijsten zijn afgeleid uit de padtabel (ADR 0079); de verwachte lijsten zijn ongewijzigd.
+// The real lists are derived from the path table (ADR 0079); the expected lists are unchanged.
 const ECHT = afgeleid(lees('.claude/gates.json'));
 
 test('de echte .claude/gates.json: voorReview is precies de lijst uit ADR 0046 punt 27', () => {
   const voorReview = ECHT.voorReview;
 
-  // GEWIJZIGD (spec padtabel AC-10, ADR 0079, eigenaarakkoord 2026-11-04): de vloer geeft vier `.claude/`-paden een eigen
-  // rij; ze vielen al onder `.claude/**`, dus het niveau verandert niet, maar ze staan nu ook in de afgeleide lijst.
-  // GEWIJZIGD (spec app-padtabel, vloer; R-TEST-02): `.claude/gates.app.json` is de achtste vloerrij en valt ook onder `.claude/**`.
+  // CHANGED (spec padtabel AC-10, ADR 0079, owner approval 2026-11-04): the floor gives four `.claude/` paths a row of
+  // their own; they already fell under `.claude/**`, so the level does not change, but they are now also in the derived
+  // list.
+  // CHANGED (spec app-padtabel, floor; R-TEST-02): `.claude/gates.app.json` is the eighth floor row and also falls
+  // under `.claude/**`.
   const VLOERRIJEN = [
     '.claude/hooks/**',
     '.claude/settings.json',
@@ -219,8 +223,9 @@ test.each([
   expect(Array.isArray(voorReview) ? voorReview : null).not.toContain(pad);
 });
 
-// GEWIJZIGD (templateregime, ADR 0089 punt 3): CODEOWNERS volgt de besluitkolom van de padtabel; deze twee paden staan nog
-// steeds niet in gates, maar hebben (besluit `eigenaar`) nu wel de eigenaar in CODEOWNERS (`eigenaarVan`, laatste patroon wint).
+// CHANGED (templateregime, ADR 0089 point 3): CODEOWNERS follows the decision column of the path table; these two paths
+// are still not in gates, but (decision `eigenaar`) now do have the owner in CODEOWNERS (`eigenaarVan`, last pattern
+// wins).
 test.each(['src/api/app.ts', 'src/shared/permissions.ts'])(
   'punt 18: %s staat niet in gates maar heeft in CODEOWNERS de eigenaar',
   (pad) => {
@@ -233,9 +238,10 @@ test.each(['src/api/app.ts', 'src/shared/permissions.ts'])(
   },
 );
 
-// ADR 0045 punt 9 (contract B4): de Edit-regels in `ask` zijn precies `altijdVragen` (niet meer `voorReview`); zonder altijdVragen
-// blijft ask = voorReview (fixtures hierboven). De echte altijdVragen-lijst staat in check-docs-onderhoud.test.ts.
-// GEWIJZIGD (spec app-padtabel, vloer; R-TEST-02): `.claude/gates.app.json` is altijdVragen en heeft dus een Edit-regel in `ask`.
+// ADR 0045 point 9 (contract B4): the Edit rules in `ask` are exactly `altijdVragen` (no longer `voorReview`); without
+// altijdVragen ask stays = voorReview (fixtures above). The real altijdVragen list is in check-docs-onderhoud.test.ts.
+// CHANGED (spec app-padtabel, floor; R-TEST-02): `.claude/gates.app.json` is altijdVragen and so has an Edit rule in
+// `ask`.
 const ALTIJD_VRAGEN = [
   '.github/**',
   '.claude/hooks/**',

@@ -8,8 +8,8 @@ import { eenheidMeldingen, PADREGELS, SCENARIOS } from '../../scripts/kit/leespa
 import { expectAbsent } from '../support/absence';
 import { werkmap } from '../../scripts/kit/feiten-secties.mjs';
 
-// Spec meting-stuurt (ADR 0070): het leespad tegenover de basis (AC-1), in de samenvatting van de CI-job (AC-3), met de
-// feiten-aanroepen uit de scenariobestanden (AC-4) en een plafond dat niet met de repo groeit (AC-6).
+// Spec meting-stuurt (ADR 0070): the reading-path against the base (AC-1), in the summary of the CI job (AC-3), with
+// the facts calls from the scenario files (AC-4) and a ceiling that does not grow with the repo (AC-6).
 const root = process.cwd();
 const KB = 1024;
 const dirs: string[] = [];
@@ -30,7 +30,7 @@ function schrijf(dir: string, bestanden: Record<string, string>) {
   }
 }
 
-/** Een repo met `basis` gecommit als origin/main en `nu` daarna in de werkmap (toegevoegd, niet gecommit). */
+/** A repo with `basis` committed as origin/main and `nu` after that in the worktree (added, not committed). */
 function repo(basis: Record<string, string>, nu: Record<string, string> = {}): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'meting-stuurt-'));
   dirs.push(dir);
@@ -161,7 +161,7 @@ describe('meting-stuurt/AC-1: "let op" alleen tegenover de basis', { timeout: 60
   test('meting-stuurt/AC-1 de basis is de merge-base, niet de kop van origin/main', () => {
     const dir = repo({ 'docs/gouden-pad.md': x(2000) });
     const afsplitsing = git(dir, 'rev-parse', 'HEAD');
-    // main loopt door met een grote groei die niet bij deze branch hoort.
+    // main moves on with a large growth that does not belong to this branch.
     git(dir, 'checkout', '-q', '-b', 'main-verder');
     schrijf(dir, { 'docs/gouden-pad.md': x(9000) });
     git(dir, 'commit', '-qam', 'main verder');
@@ -209,7 +209,7 @@ describe('meting-stuurt/AC-3: meldingen in de samenvatting van de CI-job', { tim
 
   test('meting-stuurt/AC-3 ratchet schrijft zijn meldingen naar $GITHUB_STEP_SUMMARY, ook als hij rood is', () => {
     const dir = repo({ '.kit/baseline.json': '{}\n', 'src/leeg.ts': 'export {};\n' });
-    // AGENTS.md op 90 % van de grens (melding) en CLAUDE.md boven de grens (een nieuwe overtreding: rood).
+    // AGENTS.md at 90 % of the limit (notice) and CLAUDE.md above the limit (a new violation: red).
     schrijf(dir, { 'AGENTS.md': `${'x'.repeat(829)}\n`.repeat(10), 'CLAUDE.md': 'r\n'.repeat(60) });
     git(dir, 'add', '-A');
     const bestand = samenvatting();
@@ -319,8 +319,9 @@ describe('meting-stuurt/AC-6: het leespad groeit niet met de repo', { timeout: 6
     (_x, i) => `- [ ] **Extra roadmap-item ${String(i)}** (fase 2). Aanleiding: #1.`,
   ).join('\n');
 
-  // ADR 0104: gebouwd volgt uit de AC-dekking, dus de lezer heeft een boom met een testbestand dat het AC van elke gebouwde
-  // extra spec noemt (een lezer zonder boom geeft elke spec lege `gebouwd`, en dan toont de lijst ze als goedgekeurd).
+  // ADR 0104: built follows from the AC coverage, so the reader has a tree with a test file that names the AC of every
+  // built extra spec (a reader without a tree gives every spec an empty `gebouwd`, and then the list shows them as
+  // approved).
   const EXTRA_TEST = 'test/extra.test.ts';
   const extraTest = EXTRA_SPECS.slice(0, 100)
     .map((naam) => `test('${naam.slice(0, -3)}/AC-1: iets', () => {});\n`)
@@ -333,7 +334,7 @@ describe('meting-stuurt/AC-6: het leespad groeit niet met de repo', { timeout: 6
     };
   };
 
-  /** De werkmap plus 200 specs (100 gebouwd door dekking, 100 vervallen), 50 geaccepteerde ADR's en 50 items onder Volgende. */
+  /** The worktree plus 200 specs (100 built by coverage, 100 withdrawn), 50 accepted ADRs and 50 items under Next. */
   const gegroeid = {
     boom,
     lees: (pad: string) => {

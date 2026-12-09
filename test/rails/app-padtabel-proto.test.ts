@@ -3,11 +3,11 @@ import { padNiveau } from '../../rails/hooks/lib/padtabel.mjs';
 import { laadSamengevoegd, padenVan } from './app-padtabel-kit';
 import { nieuw } from './padtabel-kit';
 
-// Spec app-padtabel (AC-1, Afwezig of vervalst): een app-rij mag niet stil verdwijnen. Een glob `__proto__` uit JSON.parse is een
-// eigen sleutel; een naïeve `samen[glob] = rij` zet in plaats daarvan het prototype en laat de rij uit de tabel vallen.
+// Spec app-padtabel (AC-1, Absent or forged): an app row may not disappear silently. A glob `__proto__` from JSON.parse
+// is an own key; a naive `samen[glob] = rij` sets the prototype instead and drops the row from the table.
 const RUW = nieuw();
 const RIJ = { schrijven: 'voorReview', besluit: 'besluit-pr' };
-/** Via JSON.parse, zodat `__proto__` een eigen eigenschap is en geen prototype-instelling. */
+/** Through JSON.parse, so that `__proto__` is an own property and not a prototype setting. */
 const app = (): unknown => JSON.parse(`{"paden":{"__proto__":${JSON.stringify(RIJ)}}}`);
 
 describe('app-padtabel/AC-1 een glob __proto__ in het app-bestand', () => {

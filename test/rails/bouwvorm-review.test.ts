@@ -3,10 +3,10 @@ import { describe, expect, test } from 'vitest';
 import { beslisOvergang, documentInfo } from '../../rails/hooks/lib/document-state.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 
-// docs/specs/specarchief-en-bouwvorm.md (ADR 0080), aanvullende gevallen uit de review van de bouw-PR: een weggehaalde
-// markering vraagt nieuw bouwbewijs (AC-7), nieuwe inhoud van een gebouwde spec hoort niet in een PR met code (AC-7), de
-// markering telt alleen voor een spec niet mee in de digest (AC-7), een markering alleen op een spec die op main gebouwd is en
-// niet in de mergecommit (AC-7, AC-10), en het rolhek kijkt naar elk pad onder docs/specs/archief/ (AC-3).
+// docs/specs/specarchief-en-bouwvorm.md (ADR 0080), additional cases from the review of the build PR: a removed marker
+// asks for new build evidence (AC-7), new content of a built spec does not belong in a PR with code (AC-7), the marker
+// is left out of the digest only for a spec (AC-7), a marker only on a spec that is built on main and not in the merge
+// commit (AC-7, AC-10), and the role gate looks at every path under docs/specs/archief/ (AC-3).
 const SPEC = 'docs/specs/demo.md';
 const AC1 = '- **demo/AC-1** — Gegeven iets, dan iets.';
 const AC2 = '- **demo/AC-2** — Gegeven meer, dan meer.';
@@ -32,8 +32,8 @@ function spec(status: string, acs: string[] = [AC1], proza = 'Bestaande kit.'): 
   ].join('\n');
 }
 
-// GEWIJZIGD (gebouwd-zonder-nummer/AC-20, ADR 0104): `beslisOvergang` kent geen uitslag `gebouwd` meer; de markering weghalen
-// is geen bouwbewijs maar een vrije wijziging (de markering telt niet mee in de digest).
+// CHANGED (gebouwd-zonder-nummer/AC-20, ADR 0104): `beslisOvergang` no longer has a result `gebouwd`; removing the
+// marker is not build evidence but a free change (the marker does not count in the digest).
 describe('specarchief-en-bouwvorm/AC-7: de markering weghalen geeft geen nieuw bouwbewijs meer', () => {
   test('specarchief-en-bouwvorm/AC-7 markering weg, verwijzing gelijk: vrij (geen bouwbewijs meer)', () => {
     const uitslag = beslisOvergang(
@@ -53,8 +53,8 @@ describe('specarchief-en-bouwvorm/AC-7: de markering valt alleen bij een spec ui
   });
 });
 
-// GEWIJZIGD (spec gebouwd-zonder-nummer, ADR 0095): het geval van specarchief-en-bouwvorm/AC-10 (docs:status na de merge) is
-// weg met het script.
+// CHANGED (spec gebouwd-zonder-nummer, ADR 0095): the case of specarchief-en-bouwvorm/AC-10 (docs:status after the
+// merge) is gone with the script.
 
 describe('specarchief-en-bouwvorm/AC-3: het rolhek kijkt naar elk pad onder docs/specs/archief/', () => {
   const ROOT = '/repo';

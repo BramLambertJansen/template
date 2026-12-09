@@ -3,7 +3,7 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { migratieVormRegels } from '../../scripts/kit/check-migrations.mjs';
 
-// Migratiepoorten (spec migratiepoorten, AC-5): dynamische SQL en tekst in een statement omzeilen de RLS-regel niet.
+// Migration gates (spec migratiepoorten, AC-5): dynamic SQL and text in a statement do not circumvent the RLS rule.
 const FIXTURES = 'test/rails/fixtures/migrations-vorm';
 
 function fixture(naam: string): unknown {
@@ -21,7 +21,7 @@ function regel(naam: string, nummer: number, melding: string): string {
 
 test('migratiepoorten/AC-5: disable row level security in een execute-string van een do-blok faalt', () => {
   expect(fixture('dynamisch-disable.sql')).toStrictEqual([regel('dynamisch-disable.sql', 3, UIT)]);
-  // Groene controle: commentaar en onschuldige dynamische SQL tellen niet.
+  // Green control: comments and harmless dynamic SQL do not count.
   expect(fixture('dynamisch-onschuldig.sql')).toStrictEqual([]);
 });
 

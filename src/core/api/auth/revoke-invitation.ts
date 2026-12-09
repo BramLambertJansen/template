@@ -38,7 +38,7 @@ export function createRevokeInvitation(database: Pool): (userId: string) => Prom
       });
       throw error;
     } finally {
-      // Een verbinding waarop zelfs de rollback faalde, gaat niet terug in de pool.
+      // A connection on which even the rollback failed does not go back into the pool.
       client.release(broken);
     }
   };

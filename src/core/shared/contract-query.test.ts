@@ -4,8 +4,8 @@ import { definePermissions } from './can.ts';
 import { createContracts } from './contract.ts';
 import { baseRoles } from './roles.ts';
 
-// Spec route-valkuilen, punt 3: de client zet bij GET en DELETE elk veld met String(v) in de querystring en de server leest
-// alleen strings, dus defineContract weigert bij het laden een veld dat daar niet doorheen komt.
+// Spec route-valkuilen, point 3: on GET and DELETE the client puts every field into the query string with String(v) and
+// the server reads only strings, so defineContract refuses at load time a field that does not survive that trip.
 
 const permissions = definePermissions(baseRoles, { 'x:read': { roles: ['user', 'admin'] } });
 const { defineContract } = createContracts(permissions);

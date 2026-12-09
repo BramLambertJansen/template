@@ -4,10 +4,10 @@ import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
 import { NewResourceError, plan } from '../../scripts/kit/new-resource.mjs';
 
-// Acceptatietests resource-generator/AC-2 t/m AC-4 (docs/template/specs/resource-generator.md): het anker voor het
-// menu-item en het tekstblok is de lijst `navItems` en het object `copy`, niet de laatste lijst of het laatste object van
-// het bestand. De fixtures komen uit de echte bestanden, aangevuld met tekst, zodat de rest geldig blijft; een app mag de
-// voorbeeldinhoud vervangen, dus de tests toetsen alleen de structuur (.claude/rules/web.md).
+// Acceptance tests resource-generator/AC-2 to AC-4 (docs/template/specs/resource-generator.md): the anchor for the
+// menu item and the text block is the list `navItems` and the object `copy`, not the last list or the last object of
+// the file. The fixtures come from the real files, extended with text, so that the rest stays valid; an app may replace
+// the sample content, so the tests check only the structure (.claude/rules/web.md).
 
 const NODIG = [
   '.prettierrc.json',
@@ -64,7 +64,7 @@ async function uitvoer(root: string, pad: string): Promise<string> {
   return p.bestanden.find((b) => b.pad === pad)?.inhoud ?? '';
 }
 
-// Alle bestanden onder de map met inhoud, om te bewijzen dat plan niets schrijft.
+// All files under the directory with content, to prove that plan writes nothing.
 function momentopname(map: string): Record<string, string> {
   const resultaat: Record<string, string> = {};
   for (const naam of readdirSync(map, { recursive: true, encoding: 'utf8' })) {

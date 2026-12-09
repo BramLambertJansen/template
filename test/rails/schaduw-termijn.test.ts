@@ -19,8 +19,8 @@ import {
   type Uitvoerders,
 } from './schaduw-kit';
 
-// Spec schaduwmodus (docs/template/specs/schaduwmodus.md), AC-5 t/m AC-9 en AC-13: het kanaal `schaduw-termijn`, de
-// meldingen en de uitvoerders. De datum is de committerdatum van HEAD, nooit de klok. Tests vóór de bouw.
+// Spec schaduwmodus (docs/template/specs/schaduwmodus.md), AC-5 to AC-9 and AC-13: the channel `schaduw-termijn`, the
+// messages and the executors. The date is the committer date of HEAD, never the clock. Tests before the build.
 afterEach(ruimOp);
 
 const EIND = '2026-12-01';
@@ -45,10 +45,10 @@ describe('schaduw-termijn: na de einddatum', { timeout: 60_000 }, () => {
 
   test('schaduwmodus/AC-5: de datum is die van de committer (zijn tijdzone), niet UTC en niet de klok', async () => {
     const { termijnViolations } = await laad();
-    // 2026-12-01T22:30Z is in UTC nog eind, maar de committer in +02:00 zit al op 2026-12-02.
+    // 2026-12-01T22:30Z is still the end date in UTC, but the committer in +02:00 is already on 2026-12-02.
     const laat = await termijnViolations(maakRepo({ register: [REGEL], datum: '2026-12-02T00:30:00+02:00' }), {});
     expect(laat.map((violation) => violation.key)).toEqual(['proef']);
-    // 2026-12-02T04:30Z is in UTC na eind, maar de committer in -05:00 zit nog op 2026-12-01.
+    // 2026-12-02T04:30Z is past the end date in UTC, but the committer in -05:00 is still on 2026-12-01.
     const vroeg = await termijnViolations(maakRepo({ register: [REGEL], datum: '2026-12-01T23:30:00-05:00' }), {});
     expect(vroeg).toEqual([]);
   });

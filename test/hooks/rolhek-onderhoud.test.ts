@@ -6,8 +6,9 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { OUDE_GATES_TEKST } from '../rails/padtabel-kit';
 
-// ADR 0045 punt 8 tot 9 (contract B1 tot en met B3): de modus `onderhoud` (alleen in de template-repo) behandelt `voorReview` voor
-// de hoofdsessie en de developer zoals de andere gate-paden, behalve de paden in `altijdVragen`. Al het andere blijft zoals het is.
+// ADR 0045 points 8 to 9 (contract B1 to B3): the mode `onderhoud` (only in the template repo) treats `voorReview`
+// for the main session and the developer like the other gate paths, except the paths in `altijdVragen`. All else
+// stays as it is.
 const ROOT = '/repo';
 const ROLHEK_SCRIPT = path.join(process.cwd(), 'rails/hooks/rolhek.mjs');
 const REPOSITORY = 'BramLambertJansen/template';
@@ -21,13 +22,14 @@ const ALTIJD_VRAGEN = [
   'pnpm-lock.yaml',
 ];
 
-// `altijdVragen` als losse lijst bestaat alleen in de oude vorm: de basis is de gates.json van 30cc352 (padtabel-kit), die de
-// lezers nog accepteren en die dezelfde lijsten geeft als de padtabel (ADR 0079, spec padtabel AC-6).
+// `altijdVragen` as a separate list exists only in the old form: the base is the gates.json of 30cc352
+// (padtabel-kit), which the readers still accept and which gives the same lists as the path table (ADR 0079, spec
+// padtabel AC-6).
 const echte = (): Record<string, unknown> => {
   const parsed: unknown = JSON.parse(OUDE_GATES_TEKST);
   return typeof parsed === 'object' && parsed !== null ? { ...parsed } : {};
 };
-// De echte configuratie zonder de twee nieuwe sleutels, zodat elke test ze zelf zet (de echte krijgt ze pas met de implementatie).
+// The real configuration without the two new keys, so each test sets them (the real one gets them with the build).
 const kaal = () =>
   Object.fromEntries(Object.entries(echte()).filter(([naam]) => naam !== 'onderhoud' && naam !== 'altijdVragen'));
 const withKeys = (extra: Record<string, unknown>) => JSON.stringify({ ...kaal(), ...extra });
@@ -94,7 +96,7 @@ const basis = {
   isDir: () => false,
   branch: 'feat/x',
 };
-// Een variabele, geen letterlijke: Ctx kent `onderhoud` pas na de implementatie en een letterlijke zou een typefout geven.
+// A variable, not a literal: Ctx knows `onderhoud` only after the build, and a literal would give a type error.
 const ctxVoor = (config: typeof conMetAltijd, onderhoud: Modus) => ({
   ...basis,
   config,
@@ -277,7 +279,7 @@ describe('B3: ongewijzigd, ook in onderhoud', () => {
   });
 });
 
-// ---------- B2: het rolhek-script zet onderhoud alleen met een vertrouwde sleutel en een passende origin ----------
+// ---------- B2: the role gate script sets onderhoud only with a trusted key and a matching origin ----------
 
 const dirs: string[] = [];
 const GIT_ENV = {
@@ -315,17 +317,17 @@ const MET_ONDERHOUD = GATES({ onderhoud: { repository: REPOSITORY }, altijdVrage
 const ZONDER_ONDERHOUD = GATES({ altijdVragen: ALTIJD_VRAGEN });
 
 interface Opzet {
-  /** gates.json op origin/main (de eerste commit) */
+  /** gates.json on origin/main (the first commit) */
   origin: string;
-  /** de url van remote origin na het pushen naar de lokale bare repo */
+  /** the url of remote origin after pushing to the local bare repo */
   url: string;
-  /** gates.json van het anker (een tweede commit); zonder: geen anker */
+  /** gates.json of the anchor (a second commit); without it: no anchor */
   anker?: string;
-  /** gates.json in de werkmap, ongecommit */
+  /** gates.json in the worktree, uncommitted */
   werk?: string;
 }
 
-/** Repo met een lokale bare remote; de url die rolhek ziet wordt achteraf gezet, zodat er geen netwerk nodig is. */
+/** Repo with a local bare remote; the url the role gate sees is set afterwards, so no network is needed. */
 function scriptRepo(opzet: Opzet) {
   const dir = tmp('onderhoud-repo-');
   git(dir, 'init', '-q', '-b', 'main');
@@ -359,7 +361,7 @@ function runRolhek(dir: string, file: string, ankerSha?: string) {
 }
 
 type Uitkomst = 'onderhoud' | 'ask' | 'anders';
-/** Het script op een voorReview-pad buiten altijdVragen: onderhoud geeft een melding zonder ask, anders vraagt de hoofdsessie. */
+/** The script on a voorReview path outside altijdVragen: onderhoud gives a notice, otherwise the main session asks. */
 function uitkomst(result: ReturnType<typeof runRolhek>): Uitkomst {
   if (result.status !== 0) return 'anders';
   if (result.stdout.includes('"permissionDecision":"ask"')) return 'ask';

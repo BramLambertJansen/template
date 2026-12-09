@@ -7,8 +7,9 @@ import ts from 'typescript';
 import { z } from 'zod';
 import { plan } from '../../scripts/kit/new-resource.mjs';
 
-// Acceptatietests lijstpagina/AC-8 (docs/specs/lijstpagina.md, 'Generator'): de uitvoer van pnpm new:resource bevat een
-// lijst met zoeken en sorteren in de search params. Dat die uitvoer compileert en gate:fast haalt, bewijst check:new-resource.
+// Acceptance tests lijstpagina/AC-8 (docs/specs/lijstpagina.md, 'Generator'): the output of pnpm new:resource holds a
+// list with search and sort in the search params. That this output compiles and passes gate:fast is proven by
+// check:new-resource.
 
 const NODIG = [
   '.prettierrc.json',
@@ -24,7 +25,7 @@ const NODIG = [
   'src/web/routes.test.tsx',
 ];
 
-// Elke tijdelijke map die de test aanmaakt, voor de opruiming na afloop.
+// Every temporary directory the test creates, for the cleanup afterwards.
 const tijdelijkeMappen: string[] = [];
 
 function tijdelijk(voorvoegsel: string): string {
@@ -105,7 +106,7 @@ describe('pagina (lijstpagina/AC-8)', () => {
 
 describe('teksten (lijstpagina/AC-8)', () => {
   test('zoeken, sorteren en leeg-met-filters letterlijk uit de spec', () => {
-    // Alleen het blok van de nieuwe resource telt: 'Zoeken' en 'Nieuwste eerst' staan al in het blok van accounts.
+    // Only the block of the new resource counts: 'Zoeken' and 'Nieuwste eerst' are already in the block of accounts.
     const tekst = inhoud('src/web/copy/ui.ts').split(/^\s*notities:\s*\{/m)[1] ?? '';
 
     expect(tekst).toContain("'Zoeken'");
@@ -115,8 +116,8 @@ describe('teksten (lijstpagina/AC-8)', () => {
   });
 });
 
-// De gegenereerde contractmodule echt laden: in een map binnen de repo (zodat '#core/*' en zod oplossen), met de
-// gegenereerde ids.ts en de permissies na de gate-wijziging, en de echte kit.ts.
+// Really load the generated contract module: in a directory inside the repo (so that '#core/*' and zod resolve), with
+// the generated ids.ts and the permissions after the gate change, and the real kit.ts.
 const searchModule = z.object({
   notitiesSearch: z.object({ api: z.instanceof(z.ZodType), web: z.instanceof(z.ZodType) }),
 });
@@ -143,11 +144,11 @@ describe('gegenereerd contract, echt geladen (lijstpagina/AC-8)', () => {
       mkdirSync(path.dirname(path.join(werkmap, pad)), { recursive: true });
       writeFileSync(path.join(werkmap, pad), tekst);
     };
-    // limits.ts erbij (spec suite-volgt-contract): het gegenereerde contract importeert NOTITIES_PAGE_SIZE voor pageSize.
+    // limits.ts added (spec suite-volgt-contract): the generated contract imports NOTITIES_PAGE_SIZE for pageSize.
     for (const pad of ['src/shared/contracts/notities.ts', 'src/shared/ids.ts', 'src/shared/limits.ts'])
       schrijf(pad, p.bestanden.find((b) => b.pad === pad)?.inhoud ?? '');
     schrijf('src/shared/contracts/kit.ts', readFileSync('src/shared/contracts/kit.ts', 'utf8'));
-    // ADR 0046 punt 32: permissions.ts is geen gate-wijziging meer maar een bestand dat het script zelf schrijft.
+    // ADR 0046 point 32: permissions.ts is no longer a gate change but a file the script writes itself.
     expect(p.bestanden.map((b) => b.pad)).toContain('src/shared/permissions.ts');
     schrijf('src/shared/permissions.ts', p.bestanden.find((b) => b.pad === 'src/shared/permissions.ts')?.inhoud ?? '');
     schrijf('src/web/copy/ui.ts', p.bestanden.find((b) => b.pad === 'src/web/copy/ui.ts')?.inhoud ?? '');
@@ -238,7 +239,7 @@ describe('statusregel van de gegenereerde pagina (lijstpagina/AC-8)', () => {
   });
 });
 
-// Vorm in plaats van tekst (B4): de gegenereerde bestanden als syntaxboom bekijken.
+// Shape instead of text (B4): look at the generated files as a syntax tree.
 function boom(pad: string): ts.SourceFile {
   return ts.createSourceFile(pad, inhoud(pad), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
 }
@@ -306,7 +307,8 @@ describe('vorm van de gegenereerde pagina en queries (lijstpagina/AC-8)', () => 
   });
 });
 
-// Lijstquery-helpers (lijstpagina/AC-23, leerpunt #662): het sjabloon verwijst naar de gedeelde helpers in plaats van een eigen escape.
+// List query helpers (lijstpagina/AC-23, lesson #662): the template points to the shared helpers instead of its own
+// escape.
 describe('route en spec verwijzen naar de lijstquery-helpers (lijstpagina/AC-23)', () => {
   test('de gemaakte route noemt decodeListCursor, containsPattern en list-query.ts', () => {
     const route = inhoud('src/api/routes/notities.ts');

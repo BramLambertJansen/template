@@ -3,8 +3,8 @@ import { describe, expect, test } from 'vitest';
 import { A4_MELDING } from '../../rails/hooks/lib/document-state.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 
-// compacte-kennisbasis-rails/AC-2 (ADR 0053 punt 2, ADR 0063 punt 1): ook het rolhek geeft `a4` op een gearchiveerd ADR,
-// omdat het via `documentKind` het archiefpad als ADR herkent. Echte payloads; main bevat de gearchiveerde ADR's.
+// compacte-kennisbasis-rails/AC-2 (ADR 0053 point 2, ADR 0063 point 1): the role gate also gives `a4` on an archived
+// ADR, because via `documentKind` it recognises the archive path as an ADR. Real payloads; main has the archived ADRs.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 type Ctx = Parameters<typeof decide>[1];
@@ -54,7 +54,7 @@ const edit = (file: string, [from, to]: [string, string], agent?: string) => ({
 });
 const bash = (command: string, agent?: string) => ({ tool_name: 'Bash', tool_input: { command }, ...as(agent) });
 
-// hoofdsessie en architect (geen agent_type of `architect`) schrijven een eigenaarstatus, maar een gearchiveerd ADR wijzigt voor niemand.
+// main session and architect (no agent_type or `architect`) write an owner status, but no one changes an archived ADR.
 const ROLLEN = [
   ['hoofdsessie', undefined],
   ['architect', 'architect'],
@@ -72,7 +72,7 @@ describe.each(ROLLEN)('compacte-kennisbasis-rails/AC-2: %s wijzigt een gearchive
     const nummer = pad.slice('docs/adr/archief/'.length, 'docs/adr/archief/'.length + 4);
     const tekst = `# ${nummer} — Oud\n\n${regel}\n\n## Besluit\n\nIets anders.\n`;
     const melding = run(write(pad, tekst, agent)).deny.join('\n');
-    // tester, reviewer en docs worden al door hun rolregel geweigerd (docs/adr is hun pad niet), zonder A4-melding.
+    // tester, reviewer and docs are already refused by their role rule (docs/adr is not their path), no A4 message.
     if (!['tester', 'reviewer', 'docs'].includes(rol)) expect(melding).toContain(A4_MELDING);
     else expect(melding).not.toBe('');
   });
@@ -90,7 +90,7 @@ describe.each(ROLLEN)('compacte-kennisbasis-rails/AC-2: %s wijzigt een gearchive
   });
 });
 
-// Eigenaarbesluit (ADR 0053): verwijderen uit archief/ is absoluut geweigerd, ook voor hoofdsessie en architect.
+// Owner decision (ADR 0053): deleting from archief/ is refused absolutely, also for main session and architect.
 describe.each(ROLLEN.filter(([rol]) => ['hoofdsessie', 'architect', 'developer'].includes(rol)))(
   'compacte-kennisbasis-rails/AC-2: %s verwijdert een gearchiveerd ADR',
   (_rol, agent) => {

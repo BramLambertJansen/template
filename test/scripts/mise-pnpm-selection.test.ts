@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 
-// claude-sandbox-werkstraat/AC-1: echte mise-evaluatie, geen eigen imitatie van Tera of shellafleiding.
-// CI levert mise 2026.9.18; lokaal draait dezelfde proef met de aanwezige mise-versie.
+// claude-sandbox-werkstraat/AC-1: real mise evaluation, no own imitation of Tera or shell derivation.
+// CI provides mise 2026.9.18; locally the same trial runs with the installed mise version.
 const miseToml = readFileSync('mise.toml', 'utf8');
 const dirs: string[] = [];
 

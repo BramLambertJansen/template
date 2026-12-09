@@ -1,0 +1,196 @@
+{
+  "part": "k",
+  "area": "rails/hooks/lib",
+  "base": "eed26b95b4e9f10c73d10d0ced995e4358acc8d9",
+  "files": [
+    "rails/hooks/lib/rolhek-context.mjs",
+    "rails/hooks/lib/rolhek-lezers.mjs",
+    "rails/hooks/lib/rolhek-uitvoer.mjs",
+    "rails/hooks/lib/rolhek.mjs",
+    "rails/hooks/lib/shell.mjs",
+    "rails/hooks/lib/verse-main.mjs",
+    "rails/hooks/lib/zelfladend.mjs"
+  ],
+  "dutchUnits": {
+    "rails/hooks/lib/rolhek-context.mjs": 20,
+    "rails/hooks/lib/rolhek-lezers.mjs": 17,
+    "rails/hooks/lib/rolhek-uitvoer.mjs": 2,
+    "rails/hooks/lib/rolhek.mjs": 306,
+    "rails/hooks/lib/shell.mjs": 100,
+    "rails/hooks/lib/verse-main.mjs": 19,
+    "rails/hooks/lib/zelfladend.mjs": 50
+  },
+  "acIds": {
+    "rails/hooks/lib/rolhek-context.mjs": [
+      {
+        "ns": "rolhek-leerpunten",
+        "ac": 6
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 11
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 15
+      }
+    ],
+    "rails/hooks/lib/rolhek-lezers.mjs": [
+      {
+        "ns": "reviewer-opties",
+        "ac": 3
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 8
+      }
+    ],
+    "rails/hooks/lib/rolhek.mjs": [
+      {
+        "ns": "cloud-netwerkvorm",
+        "ac": 13
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 4
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 20
+      },
+      {
+        "ns": "rolhek-herstel",
+        "ac": 1
+      },
+      {
+        "ns": "rolhek-herstel",
+        "ac": 2
+      },
+      {
+        "ns": "rolhek-herstel",
+        "ac": 3
+      },
+      {
+        "ns": "rolhek-herstel",
+        "ac": 4
+      },
+      {
+        "ns": "rolhek-leerpunten",
+        "ac": 10
+      },
+      {
+        "ns": "rolhek-leerpunten",
+        "ac": 5
+      },
+      {
+        "ns": "rolhek-leerpunten",
+        "ac": 6
+      },
+      {
+        "ns": "rolhek-leerpunten",
+        "ac": 8
+      },
+      {
+        "ns": "rolhek-leerpunten",
+        "ac": 9
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 1
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 10
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 11
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 12
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 13
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 15
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 17
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 18
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 19
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 2
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 21
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 4
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 6
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 7
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 8
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 9
+      },
+      {
+        "ns": "rolhek-weigerroute",
+        "ac": 2
+      },
+      {
+        "ns": "rolhek-weigerroute",
+        "ac": 3
+      }
+    ],
+    "rails/hooks/lib/shell.mjs": [
+      {
+        "ns": "rolhek-herstel",
+        "ac": 4
+      },
+      {
+        "ns": "rolhek-leerpunten",
+        "ac": 1
+      },
+      {
+        "ns": "rolhek-leerpunten",
+        "ac": 2
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 12
+      }
+    ],
+    "rails/hooks/lib/verse-main.mjs": [
+      {
+        "ns": "rolhek-herstel",
+        "ac": 4
+      }
+    ]
+  },
+  "kept": []
+}

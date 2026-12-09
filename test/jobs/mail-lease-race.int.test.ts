@@ -17,12 +17,12 @@ import {
 } from './mail-harness.ts';
 import { closeMailWorkerHarness, quiesceOutbox, runMailRound, type MailMessage } from './mail-worker-harness.ts';
 
-// Race met een verlopen lease en begrensde pogingen bij trage SMTP (spec mail-outbox, deel B: outbox/AC-37 en outbox/AC-46),
-// tegen de echte database met twee runners (twee pools als app_jobs, `core.mail` uit coreJobs, `pnpm test:db`). Alleen de
-// verzending is nagebootst, via CoreJobDeps.sendCoreMail: een nep-mailer met instelbare vertraging en uitkomst (de spec laat dat
-// hier toe). De lease verloopt door `locked_until` in het verleden te zetten, zoals de spec voorschrijft; de taak zelf claimt
-// met MAIL_LEASE_SECONDS. Andere rijen in de tabel (van een eerder bestand) worden vooraf buiten spel gezet; de nep-mailer
-// laat de rijen van andere gebruikers verder met rust.
+// Race with an expired lease and bounded attempts on slow SMTP (spec mail-outbox, part B: outbox/AC-37 and outbox/AC-46),
+// against the real database with two runners (two pools as app_jobs, `core.mail` from coreJobs, `pnpm test:db`). Only the
+// sending is faked, via CoreJobDeps.sendCoreMail: a fake mailer with a settable delay and outcome (the spec allows that
+// here). The lease expires by setting `locked_until` in the past, as the spec prescribes; the task itself claims
+// with MAIL_LEASE_SECONDS. Other rows in the table (from an earlier file) are sidelined beforehand; the fake mailer
+// otherwise leaves the rows of other users alone.
 const PREFIX = 'mlr';
 const migrator = migratorPool(4);
 const poolA = createPool(required('JOBS_DATABASE_URL'), { applicationName: 'mail-race-a', max: 3 });
@@ -45,7 +45,7 @@ afterAll(async () => {
   await Promise.all([migrator.end(), poolA.end(), poolB.end(), closeMailWorkerHarness()]);
 });
 
-// De log van de taak: de runner geeft config.log als deps.log aan core.mail (spec mail-outbox, deel B).
+// The log of the task: the runner passes config.log as deps.log to core.mail (spec mail-outbox, part B).
 let logged: string[] = [];
 const log: JobLog = (line) => {
   logged.push(JSON.stringify(line));
@@ -54,7 +54,7 @@ beforeEach(() => {
   logged = [];
 });
 
-// Een nep-mailer per runner: tel de verzendingen van de testgebruiker en laat een gedrag per verzending kiezen.
+// A fake mailer per runner: counts the sends of the test user and lets a behaviour be chosen per send.
 interface FakeMailer {
   readonly send: (mail: MailMessage) => Promise<void>;
   readonly sent: () => number;
@@ -106,7 +106,7 @@ describe('twee runners en een verlopen lease (outbox/AC-37)', () => {
     const finalRow = only(await outboxRows(migrator, userId));
     expect(finalRow).toMatchObject({ attempts: 2, last_error: null, failed_at: null, recipient: null });
     expect(finalRow?.sent_at).not.toBeNull();
-    // Geen backoff: send_after is niet vooruit gezet door de late fout van A.
+    // No backoff: send_after was not moved forward by the late error of A.
     expect(finalRow?.send_in ?? 999).toBeLessThan(5);
     expect(a.sent()).toBe(1);
     expect(b.sent()).toBe(1);
@@ -130,7 +130,7 @@ describe('twee runners en een verlopen lease (outbox/AC-37)', () => {
 
     const afterB = only(await outboxRows(migrator, userId));
     expect(afterB).toMatchObject({ attempts: 2, last_error: 'SMTP_ERROR', sent_at: null, failed_at: null });
-    // Backoff na poging 2: MAIL_BACKOFF_SECONDS[1].
+    // Backoff after attempt 2: MAIL_BACKOFF_SECONDS[1].
     expect(afterB?.send_in ?? 0).toBeGreaterThan((MAIL_BACKOFF_SECONDS[1] ?? 0) - 30);
     expect(afterB?.send_in ?? 0).toBeLessThanOrEqual(MAIL_BACKOFF_SECONDS[1] ?? 0);
 
@@ -142,7 +142,7 @@ describe('twee runners en een verlopen lease (outbox/AC-37)', () => {
     expect(afterA?.send_in ?? 0).toBeGreaterThan((MAIL_BACKOFF_SECONDS[1] ?? 0) - 30);
     expect(logged.join('\n')).toContain('lease_lost');
 
-    // De backoff is voorbij: een volgende ronde verstuurt de rij opnieuw.
+    // The backoff is over: a next round sends the row again.
     await setSendAfter(migrator, id, -1);
     await runMailRound(b.send, { withJob: withJobB, log });
     const resent = only(await outboxRows(migrator, userId));
@@ -166,7 +166,7 @@ describe('twee runners en een verlopen lease (outbox/AC-37)', () => {
 });
 
 describe('trage SMTP die wel accepteert (outbox/AC-46)', () => {
-  // Elke verzending is trager dan de lease: de nep-mailer laat de lease tijdens de verzending verlopen, dus elke markering geeft false.
+  // Every send is slower than the lease: the fake mailer lets the lease expire during the send, so every marking returns false.
   function slowAccepting(userId: string, id: string): FakeMailer {
     return fakeMailer(userId, async () => {
       await sleep(20);

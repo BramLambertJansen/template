@@ -5,9 +5,9 @@ import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 
-// Bewijs voor leerpunt #1037 via de bestaande ingang `docsViolations` (check-docs regel 22), op een tijdelijke git-repo:
-// een app-foutcode op HTTP 422 in een spec is rood, want `statusFor` geeft elke app-code 409. Het gedrag per geval staat in
-// test/rails/check-docs-foutcode-status.test.ts.
+// Evidence for lesson #1037 through the existing entry point `docsViolations` (check-docs rule 22), on a temporary git
+// repo: an app error code on HTTP 422 in a spec is red, because `statusFor` gives every app code 409. The behaviour per
+// case is in test/rails/check-docs-foutcode-status.test.ts.
 const dirs: string[] = [];
 
 afterEach(() => {

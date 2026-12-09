@@ -20,9 +20,9 @@ import {
   type Fixture,
 } from './follow-up-kit';
 
-// compacte-kennisbasis-rails/AC-14, AC-15 en AC-18 (PR 6b, docs/specs/compacte-kennisbasis-rails.md): het taakmandaat bestaat
-// niet meer. Een eigenaarrecord in `.claude/decisions.json` geeft niets meer: geen schrijfrecht voor de developer, geen
-// statusrecht, geen route voor `docs:status`. `readRegistry` leest een oud register nog wel (oude main-commits).
+// compacte-kennisbasis-rails/AC-14, AC-15 and AC-18 (PR 6b, docs/specs/compacte-kennisbasis-rails.md): the task mandate no
+// longer exists. An owner record in `.claude/decisions.json` grants nothing any more: no write access for the developer, no
+// status right, no route for `docs:status`. `readRegistry` still reads an old registry (old main commits).
 afterEach(opruimen);
 
 const ROOT = path.join(import.meta.dirname, '../..');
@@ -30,7 +30,7 @@ const GATES = readFileSync(path.join(ROOT, '.claude/gates.json'), 'utf8');
 const RECORD = '.claude/decisions.json';
 const NIET_NEUTRAAL = /manda+te?|taakscope/i;
 
-/** Alle paden waarvoor een record vóór de PR een `Taakmandaat:`-allow gaf (of had kunnen geven). */
+/** All paths for which a record before the PR gave (or could have given) a `Taakmandaat:` allow. */
 const PADEN = [
   'src/core/web/ui/example.tsx',
   'src/core/api/http/example.ts',
@@ -45,8 +45,8 @@ const PADEN = [
 ];
 
 /**
- * main (= origin/main) met een spec en, als `metRecord`, een eigenaarrecord dat alle `PADEN` noemt; daarna de branch
- * `feat/example`. De spec staat op `status` (digest van de inhoud, dus ook voor `voorstel` geldig).
+ * main (= origin/main) with a spec and, if `metRecord`, an owner record that names all `PADEN`; then the branch
+ * `feat/example`. The spec is at `status` (digest of the content, so valid for `voorstel` too).
  */
 function maakRepo(opties: { status: string; metRecord: boolean; recordStatus?: string }): Fixture {
   const root = tempDir('taakmandaat-weg-');
@@ -98,7 +98,7 @@ describe('compacte-kennisbasis-rails/AC-14: de mandaatonderdelen bestaan niet me
     expect(authority).not.toContain('canWriteProtected');
   });
 
-  // GEWIJZIGD (templateregime AC-13, ADR 0089 punt 5): de rij voor het verwijderde check-document-status.mjs is weg.
+  // CHANGED (templateregime AC-13, ADR 0089 point 5): the row for the removed check-document-status.mjs is gone.
   test.each(['.github/workflows/guard.yml'])('%s noemt geen mandaat of taakscope', (bestand) => {
     expect(readFileSync(path.join(ROOT, bestand), 'utf8')).not.toMatch(NIET_NEUTRAAL);
   });
@@ -150,7 +150,7 @@ describe('compacte-kennisbasis-rails/AC-15: een record geeft de developer geen s
       });
       const met = decide(call(metRecord.root), ctxVan(metRecord.root, onderhoud));
       const uitslag = decide(call(zonder.root), ctxVan(zonder.root, onderhoud));
-      // De paden in de uitslag bevatten de fixturemap; vergelijk daarom op de tekst met het pad genormaliseerd.
+      // The paths in the result hold the fixture directory; so compare on the text with the path normalised.
       const normaal = (value: unknown, root: string): string => JSON.stringify(value).replaceAll(root, '<root>');
       expect(normaal(met, metRecord.root)).toStrictEqual(normaal(uitslag, zonder.root));
       expect(met.allow).toBeUndefined();
@@ -220,10 +220,10 @@ describe('compacte-kennisbasis-rails/AC-15: een record geeft de developer geen s
   });
 });
 
-// GEWIJZIGD (spec gebouwd-zonder-nummer, ADR 0095): de gevallen "docs:status schrijft alleen nog gebouwd" zijn weg met het script.
+// CHANGED (spec gebouwd-zonder-nummer, ADR 0095): the cases "docs:status schrijft alleen nog gebouwd" are gone with the script.
 
 describe('compacte-kennisbasis-rails/AC-18: een gewijzigde of verwijderde mandaattest vraagt de eigenaar', () => {
-  // Proces, geen test van de spec; deze regressietest legt vast dat het rolhek elke subagent blijft weigeren.
+  // Process, not a test of the spec; this regression test pins that the role gate keeps refusing every subagent.
   const TESTS = ['test/hooks/authority.test.ts', 'test/hooks/authority-git.test.ts'];
   const SUBAGENTS = ['developer', 'tester', 'reviewer', 'architect', 'docs', 'Explore'];
   const ctx = () => ({

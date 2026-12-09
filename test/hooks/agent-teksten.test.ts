@@ -2,11 +2,11 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { subagentStop } from '../../rails/hooks/lib/werkstraat.mjs';
 
-// Spec agents-leveren (punt 1a, gebouwd in #850): de agentteksten zeggen wat de hooks en skills werkelijk doen, en verwijzen
-// naar één bron in plaats van een kopie.
+// Spec agents-leveren (point 1a, built in #850): the agent texts say what the hooks and skills actually do, and refer
+// to one source instead of a copy.
 const lees = (rol: string): string => readFileSync(`.claude/agents/${rol}.md`, 'utf8');
 
-/** Punt `n` van een genummerde lijst: de regel die met `n. ` begint. */
+/** Point `n` of a numbered list: the line that starts with `n. `. */
 function punt(tekst: string, n: number): string {
   return tekst.split('\n').find((regel) => regel.startsWith(`${String(n)}. `)) ?? '';
 }
@@ -39,7 +39,8 @@ describe('agents-leveren/AC-7 tester punt 4 zegt wat de SubagentStop-hook draait
   });
 });
 
-// Bewijsbestand van leerpunt #958 (spec rolhek-leerpunten/AC-11 en AC-12): structuurtoets op het R-id en de functienaam, niet op de zin.
+// Evidence file of lesson #958 (spec rolhek-leerpunten/AC-11 and AC-12): structure test on the R-id and the function
+// name, not on the sentence.
 const heeftRegel = (tekst: string, delen: readonly string[]): boolean =>
   tekst.split('\n').some((regel) => delen.every((deel) => regel.includes(deel)));
 

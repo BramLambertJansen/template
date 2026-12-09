@@ -3,9 +3,9 @@ import { cpSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-// Gedeelde fixtures voor check-app-init.test.ts en proef-kopie.test.ts (geen test zelf).
-// Een werkmap heeft `bron` (een git-repo met de app:init-invoer) en `tmp` (een eigen TMPDIR voor de kindprocessen,
-// zodat "de tijdelijke map bestaat niet meer" te toetsen is zonder andere runs te raken).
+// Shared fixtures for check-app-init.test.ts and proef-kopie.test.ts (not a test itself).
+// A working directory has `bron` (a git repo with the app:init input) and `tmp` (an own TMPDIR for the child processes, so
+// "the temporary directory no longer exists" can be tested without touching other runs).
 export const ROOT = path.join(import.meta.dirname, '../..');
 export const CHECK = path.join(ROOT, 'scripts/kit/draai-proef.mjs');
 export const MODULE = path.join(ROOT, 'scripts/kit/proef-kopie.mjs');
@@ -25,10 +25,11 @@ const FILES: Readonly<Record<string, string>> = {
   '.github/CODEOWNERS': '/AGENTS.md                @bramlambertjansen\n',
   '.gitignore': 'node_modules\n',
 };
-// GEWIJZIGD (templateregime, ADR 0089 punt 3): `app:init --owner` zet `goedkeurders` in gates.json en genereert CODEOWNERS uit
-// de padtabel; de template-gates hebben dus `paden` en `goedkeurders` (niet meer de oude vorm met `altijdVragen`).
-// GEWIJZIGD (spec template-repo, AC-9): `app:init` leest `template.repository`; zonder die sleutel stopt het, dus de
-// template-gates hebben hem, op een eigen regel die niet grenst aan de onderhoud-regel.
+// CHANGED (templateregime, ADR 0089 punt 3): `app:init --owner` sets `goedkeurders` in gates.json and generates
+// CODEOWNERS from the path table; so the template gates have `paden` and `goedkeurders` (no longer the old form with
+// `altijdVragen`).
+// CHANGED (spec template-repo, AC-9): `app:init` reads `template.repository`; without that key it stops, so the
+// template gates have it, on a line of its own that does not border on the onderhoud line.
 export const TEMPLATE_GATES = `${[
   '{',
   '  "onderhoud": { "repository": "BramLambertJansen/template" },',
@@ -41,12 +42,15 @@ export const TEMPLATE_GATES = `${[
   '}',
 ].join('\n')}\n`;
 
-/** De modules die `scripts/kit/app-init.mjs` in een kopie nodig heeft (hij importeert `./codeowners.mjs`, dat `padtabel.mjs`, en de templateversie). */
+/**
+ * The modules `scripts/kit/app-init.mjs` needs in a copy (it imports `./codeowners.mjs`, that `padtabel.mjs`, and the
+ * template version).
+ */
 export const APP_INIT_MODULES = [
   'scripts/kit/app-init.mjs',
   'scripts/kit/codeowners.mjs',
   'rails/hooks/lib/padtabel.mjs',
-  // GEWIJZIGD (english-conversion-expand/AC-26): app-init imports rails/hooks/lib/bilingual.mjs (deel J); it goes along in the copy.
+  // CHANGED (english-conversion-expand/AC-26): app-init imports rails/hooks/lib/bilingual.mjs (deel J); it goes along in the copy.
   'rails/hooks/lib/bilingual.mjs',
   'src/core/shared/template-version.ts',
 ] as const;
@@ -74,7 +78,7 @@ export function nieuweWerkmap(dirs: string[]): Werkmap {
   return { base, bron: path.join(base, 'bron'), tmp };
 }
 
-/** Een git-repo met de invoer van app:init (de echte scripts/kit/app-init.mjs), eigen package.json-scripts en probes. */
+/** A git repo with the input of app:init (the real scripts/kit/app-init.mjs), own package.json scripts and probes. */
 export function maakBron(werkmap: Werkmap, options: BronOptions = {}): string {
   const { bron } = werkmap;
   const files: Record<string, string> = { ...FILES };
@@ -87,7 +91,8 @@ export function maakBron(werkmap: Werkmap, options: BronOptions = {}): string {
     mkdirSync(path.dirname(path.join(bron, file)), { recursive: true });
     writeFileSync(path.join(bron, file), content);
   }
-  // GEWIJZIGD (templateregime, ADR 0089 punt 3): app-init importeert codeowners.mjs en padtabel.mjs; die gaan mee in de bron.
+  // CHANGED (templateregime, ADR 0089 punt 3): app-init imports codeowners.mjs and padtabel.mjs; they go along in the
+  // source.
   for (const module of APP_INIT_MODULES) {
     mkdirSync(path.dirname(path.join(bron, module)), { recursive: true });
     cpSync(path.join(ROOT, module), path.join(bron, module));
@@ -109,7 +114,7 @@ export interface Uitslag {
   alles: string;
 }
 
-/** Draait node synchroon met een eigen TMPDIR; combineert stdout en stderr in `alles`. */
+/** Runs node synchronously with an own TMPDIR; combines stdout and stderr in `alles`. */
 export function draaiNode(args: string[], cwd: string, env: Record<string, string>): Uitslag {
   const result = spawnSync(process.execPath, args, {
     cwd,
@@ -126,9 +131,9 @@ export function draaiNode(args: string[], cwd: string, env: Record<string, strin
 }
 
 /**
- * Schrijft een driver die `draaiProef(bron, scripts, { bewaar, genereer })` uit draai-proef.mjs aanroept, met een
- * generatorstap die niets doet (de generator zelf toetst een-proefkopie.test.ts); de uitvoer en exitcode van dat proces
- * zijn die van de check. Argumenten: <bron> <json-scripts> [--bewaar].
+ * Writes a driver that calls `draaiProef(bron, scripts, { bewaar, genereer })` from draai-proef.mjs, with a generator
+ * step that does nothing (een-proefkopie.test.ts tests the generator itself); the output and exit code of that process
+ * are those of the check. Arguments: <bron> <json-scripts> [--bewaar].
  */
 export function schrijfDriver(werkmap: Werkmap): string {
   const driver = path.join(werkmap.base, 'driver.mjs');
@@ -147,7 +152,7 @@ export function schrijfDriver(werkmap: Werkmap): string {
   return driver;
 }
 
-/** Alle mappen in TMPDIR van de werkmap met dit prefix. */
+/** All directories in the TMPDIR of the working directory with this prefix. */
 export function overgebleven(werkmap: Werkmap, prefix: string): string[] {
   return readdirSync(werkmap.tmp).filter((naam) => naam.startsWith(prefix));
 }

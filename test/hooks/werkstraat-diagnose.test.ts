@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { postEdit, subagentStop } from '../../rails/hooks/lib/werkstraat.mjs';
 
-// leerpunt #817 (a): een falende Prettier meldt zich; (b): zonder leesbaar vitest-rapport staat de procesuitvoer in de reden.
+// lesson #817 (a): a failing Prettier reports itself; (b): without a readable vitest report the process output is in the reason.
 const ROOT = '/repo';
 
 function fakeDeps(options: { failing?: readonly string[]; output?: string; changed?: readonly string[] }) {

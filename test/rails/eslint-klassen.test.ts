@@ -4,8 +4,8 @@ import { ESLint } from 'eslint';
 import tseslint from 'typescript-eslint';
 import { describe, expect, test } from 'vitest';
 
-// Rail rails/klassen (docs/specs/klassenrail.md): de melding en de huidige code. De fixtures per verboden vorm staan in
-// test/rails/eslint.test.ts.
+// Rail rails/klassen (docs/specs/klassenrail.md): the message and the current code. The fixtures per forbidden form
+// are in test/rails/eslint.test.ts.
 const eslint = new ESLint({ cwd: process.cwd(), overrideConfig: [tseslint.configs.disableTypeChecked] });
 
 async function klassenMeldingen(filePath: string, code: string): Promise<string[]> {
@@ -14,7 +14,7 @@ async function klassenMeldingen(filePath: string, code: string): Promise<string[
 }
 
 describe('rails/klassen', () => {
-  // klassenrail/AC-10: de melding wijst de componentenlijst en framework §7 aan.
+  // klassenrail/AC-10: the message points to the component list and framework §7.
   test('klassenrail/AC-10: melding noemt feiten.mjs componenten en framework §7', async () => {
     const meldingen = await klassenMeldingen('src/web/features/x.tsx', 'export const x = <div className="text-sm" />;');
 
@@ -34,13 +34,13 @@ describe('rails/klassen', () => {
     ]);
   });
 
-  // klassenrail/AC-9: de rail staat in de config en de huidige code krijgt geen onderdrukking voor rails/klassen.
+  // klassenrail/AC-9: the rail is in the config and the current code gets no suppression for rails/klassen.
   test('klassenrail/AC-9: geen onderdrukking voor rails/klassen in eslint-suppressions.json', () => {
     let suppressions = '{}';
     try {
       suppressions = readFileSync('eslint-suppressions.json', 'utf8');
     } catch {
-      // Zonder bestand zijn er geen onderdrukkingen.
+      // Without a file there are no suppressions.
     }
 
     expect(suppressions).not.toContain('rails/klassen');

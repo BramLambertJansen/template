@@ -3,7 +3,7 @@ import pg from 'pg';
 import { createAuth } from '../../src/core/api/auth/index.ts';
 import { ensureAccount } from '../../src/core/api/dev/ensure-account.ts';
 
-// Accounts voor de e2e-tests in de runner (ADR 0044): direct via Better Auth en app.assign_role, zoals de lokale seed.
+// Accounts for the e2e tests in the runner (ADR 0044): directly via Better Auth and app.assign_role, as the local seed.
 function required(name: string): string {
   const value = process.env[name];
   if (value === undefined || value === '') throw new Error(`${name} ontbreekt (alleen in de runner: pnpm ui:check)`);
@@ -18,15 +18,19 @@ const auth = createAuth({
 });
 const migrator = new pg.Pool({ connectionString: required('MIGRATOR_DATABASE_URL'), max: 1 });
 
-// Elke test is een eigen client voor de rate limit van Better Auth (framework §6): een eigen IP in CLIENT_IP_HEADER,
-// zoals de host die in productie zet. Anders delen alle tests één teller en krijgt de vierde login RATE_LIMITED.
+// Every test is its own client for the rate limit of Better Auth (framework §6): its own IP in CLIENT_IP_HEADER,
+// as the host sets it in production. Otherwise all tests share one counter and the fourth login gets RATE_LIMITED.
+// The third octet is the Playwright worker index (unique per worker process, also after a restart), so two workers never
+// share a bucket; a process id modulo 250 could collide.
 let clients = 0;
 export function clientIpHeaders(): Record<string, string> {
   clients += 1;
-  return { [required('CLIENT_IP_HEADER')]: `10.20.${String(process.pid % 250)}.${String(clients % 250)}` };
+  const worker = Number(required('TEST_WORKER_INDEX'));
+  if (!Number.isInteger(worker) || worker < 0) throw new Error('TEST_WORKER_INDEX is not a worker index');
+  return { [required('CLIENT_IP_HEADER')]: `10.20.${String(worker % 250)}.${String(clients % 250)}` };
 }
 
-// Demo-wachtwoord, opgebouwd zodat het geen geheim lijkt (Betterleaks).
+// Demo password, built so that it does not look like a secret (Betterleaks).
 export const PASSWORD = 'e2e-'.repeat(4);
 
 export interface TestAccount {
@@ -53,7 +57,7 @@ export async function createAccount(
   return { email, name, ...(totpSecret === undefined ? {} : { totpSecret }) };
 }
 
-// RFC 6238 zoals Better Auth: de sleutel is de tekst van het geheim als bytes.
+// RFC 6238 as in Better Auth: the key is the text of the secret as bytes.
 export function totpFor(secret: Buffer | string, at = Date.now()): string {
   const counter = Buffer.alloc(8);
   counter.writeBigUInt64BE(BigInt(Math.floor(at / 1000 / 30)));
@@ -64,8 +68,8 @@ export function totpFor(secret: Buffer | string, at = Date.now()): string {
   return String((hmac.readUInt32BE(offset) & 0x7f_ff_ff_ff) % 1_000_000).padStart(6, '0');
 }
 
-// Een code werkt één keer (spec inloggat-dichten AC-1): per geheim geeft deze hulp elke tijdstap hooguit één keer (eerst de
-// huidige, dan de volgende, die de server ook nog accepteert) en gooit daarna in plaats van te wachten.
+// A code works once (spec inloggat-dichten AC-1): per secret this helper gives each time step at most once (first the
+// current one, then the next, which the server still accepts too) and then throws instead of waiting.
 const usedSteps = new Map<string, Set<number>>();
 export function freshTotpFor(secret: Buffer | string, at = Date.now()): string {
   const id = typeof secret === 'string' ? secret : secret.toString('hex');
@@ -80,7 +84,7 @@ export function freshTotpFor(secret: Buffer | string, at = Date.now()): string {
   throw new Error('freshTotpFor: huidige en volgende tijdstap al gebruikt voor dit geheim; gebruik een eigen account');
 }
 
-// De sleutel op het scherm "Tweestapsverificatie instellen" is base32 (zoals in de otpauth-URI).
+// The key on the screen "Tweestapsverificatie instellen" is base32 (as in the otpauth URI).
 export function base32Decode(input: string): Buffer {
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
   let bits = '';
@@ -89,8 +93,8 @@ export function base32Decode(input: string): Buffer {
   return Buffer.from((bits.match(/.{8}/g) ?? []).map((byte) => Number.parseInt(byte, 2)));
 }
 
-// De link uit de laatste mail aan dit adres (Mailpit in de runner). De mail komt van de worker van de mail-outbox (spec
-// mail-outbox, outbox/AC-27; interval 5 s), dus tot ~15 s wachten in plaats van 3 s.
+// The link from the last mail to this address (Mailpit in the runner). The mail comes from the mail outbox worker
+// (spec mail-outbox, outbox/AC-27; interval 5 s), so wait up to ~15 s instead of 3 s.
 export async function invitationLink(email: string): Promise<string> {
   const base = required('MAILPIT_URL');
   for (let attempt = 0; attempt < 150; attempt += 1) {
@@ -108,9 +112,9 @@ export async function invitationLink(email: string): Promise<string> {
   throw new Error(`geen uitnodiging aan ${email}`);
 }
 
-// De uitnodigingsstatus van een account vastzetten, zoals de worker hem zou achterlaten (spec mail-outbox, outbox/AC-30): de
-// worker draait elke 5 s, dus "wachtrij" kan alleen met een send_after in de toekomst blijven staan. Werkt de nieuwste
-// core.invitation-rij van het adres bij; de rij moet er zijn (de uitnodiging via de UI of de API is gedaan).
+// Pins the invitation state of an account as the worker would leave it (spec mail-outbox, outbox/AC-30): the worker
+// runs every 5 s, so "wachtrij" can only stay with a send_after in the future. Updates the newest core.invitation row
+// of the address; the row must exist (the invitation via the UI or the API is done).
 export async function setInvitationState(email: string, state: 'wachtrij' | 'verstuurd' | 'mislukt'): Promise<void> {
   const set = {
     wachtrij:

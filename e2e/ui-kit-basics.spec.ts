@@ -3,7 +3,7 @@ import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
 import { signIn } from './support/eigen-account.ts';
 
-// Open een tabblad van /design-system (spec designsystem-toolbox); een sectie buiten het open tabblad is verborgen.
+// Open a tab of /design-system (spec designsystem-toolbox); a section outside the open tab is hidden.
 async function openVak(page: Page, label: string): Promise<void> {
   const tab = page
     .getByRole('tablist', { name: 'Onderdelen per soort' })
@@ -15,7 +15,7 @@ async function openVak(page: Page, label: string): Promise<void> {
 async function openCatalog(page: Page) {
   await signIn(page, await createAccount('admin', { totp: true }));
   await page.goto('/design-system?vak=formulieren');
-  // De route laadt zijn cataloguschunk lazy; wacht op de echte scherminhoud binnen de bestaande test-timeout.
+  // The route loads its catalogue chunk lazily; wait for the real screen content within the existing test timeout.
   await page.getByRole('region', { name: 'Textarea, Checkbox en RadioGroup' }).waitFor();
   await expect(page.getByRole('heading', { level: 1, name: 'Design system' })).toBeVisible();
 }
@@ -43,7 +43,7 @@ for (const width of [375, 1280]) {
       await checkbox.focus();
       await page.keyboard.press('Space');
       await expect(checkbox).toBeChecked();
-      // Eén licht-scan met zowel de veldfout als een actieve checkbox; disabled/invalid voorbeelden staan op dezelfde pagina.
+      // One light scan with both the field error and a checked checkbox; disabled/invalid examples are on this page.
       await scanAxe(page);
       await name.fill('Ada\nLovelace');
       await user.focus();
@@ -67,7 +67,7 @@ for (const width of [375, 1280]) {
       await label.scrollIntoViewIfNeeded();
       const bounds = await label.boundingBox();
       if (bounds === null) throw new Error('Het checkboxlabel is niet zichtbaar.');
-      // Een echte muisklik: locator.click weigert al vóór de browser een label van een disabled input te activeren.
+      // A real mouse click: locator.click refuses before the browser would activate the label of a disabled input.
       await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
       await expect(disabled.getByRole('checkbox')).toBeChecked();
       await expect(disabled.getByRole('textbox')).toBeDisabled();

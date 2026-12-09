@@ -1,16 +1,16 @@
-// pnpm app:init <slug> "<App-naam>" [--owner <login>] [--dry-run] (roadmap stuk 6): de hernoemstap uit docs/nieuwe-app.md
-// (fase 5.2) als script, zodat elke nieuwe app hem hetzelfde doet. Eén keer, direct na de koppeling met de template; hij
-// weigert als de app al hernoemd is. Raakt alleen de bestanden uit de tabel in nieuwe-app.md, plus de twee plekken met de
-// app-naam (src/shared/app.ts voor mails, src/web/index.html voor de paginatitel) en docs/app.md, de feiten van de app die
-// CLAUDE.md importeert (spec app-agentregels). Met --owner komt de handle op één plek,
-// `goedkeurders` in .claude/gates.json; .github/CODEOWNERS wordt daaruit en uit de padtabel gegenereerd (ADR 0089,
-// scripts/kit/codeowners.mjs), niet met tekstvervanging.
+// pnpm app:init <slug> "<App-naam>" [--owner <login>] [--dry-run] (roadmap part 6): the rename step of docs/nieuwe-app.md
+// (phase 5.2) as a script, so every new app does it the same way. Once, directly after connecting to the template; it
+// refuses when the app is already renamed. Touches only the files of the table in nieuwe-app.md, plus the two places with
+// the app name (src/shared/app.ts for mails, src/web/index.html for the page title) and docs/app.md, the facts of the app
+// that CLAUDE.md imports (spec app-agentregels). With --owner the handle goes in one place,
+// `goedkeurders` in .claude/gates.json; .github/CODEOWNERS is generated from it and from the path table (ADR 0089,
+// scripts/kit/codeowners.mjs), not by text replacement.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-// De templateversie waar de app op start (spec release-versie). Ontbreekt het bestand, dan laadt het script niet en noemt
-// Node het pad in de fout.
+// The template version the app starts on (spec release-versie). When the file is missing, the script does not load and
+// Node names the path in the error.
 import { TEMPLATE_VERSION } from '../../src/core/shared/template-version.ts';
 import { CODEOWNERS, codeownersTekst } from './codeowners.mjs';
 import { canonical, readWords } from '../../rails/hooks/lib/bilingual.mjs';
@@ -20,22 +20,22 @@ const TEMPLATE_NAME = 'app-template';
 const TEMPLATE_TITLE = 'App-template';
 const SLUG = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 const MAX_SLUG = 50;
-// Een GitHub-login of een team (org/team).
+// A GitHub login or a team (org/team).
 const LOGIN = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}(?:\/[A-Za-z0-9][A-Za-z0-9_.-]*)?$/;
 const GATES = '.claude/gates.json';
-// De sleutels onder hun Nederlandse of Engelse naam (spec english-conversion-expand, deel F).
+// The keys under their Dutch or English name (spec english-conversion-expand, deel F).
 const GOEDKEURDERS = /"(goedkeurders|approvers)"\s*:\s*\[[^\]]*\]/;
 const ONDERHOUD = /** @type {const} */ (['onderhoud', 'maintenance']);
 
 /**
- * De onderhoud-regel van de template; `pnpm app:init` haalt hem weg (ADR 0045 punt 8).
- * @param {string} naam `onderhoud` of `maintenance` @param {string} repository
+ * The maintenance line of the template; `pnpm app:init` removes it (ADR 0045 point 8).
+ * @param {string} naam `onderhoud` or `maintenance` @param {string} repository
  */
 const onderhoudRegel = (naam, repository) => `  "${naam}": { "repository": "${repository}" },\n`;
 
 /**
- * De gates.json van de verse kopie en `template.repository` daaruit (spec template-repo AC-9); zonder bestand of zonder
- * geldige sleutel stopt app:init.
+ * The gates.json of the fresh copy and `template.repository` from it (spec template-repo AC-9); without a file or without
+ * a valid key app:init stops.
  * @param {string | null} gates
  * @returns {{ gates: string, template: string }}
  */
@@ -123,7 +123,7 @@ function renameReadme(readme, { name, template }) {
   const start = setupSection(lines);
   const end = start === -1 ? -1 : lines.findIndex((line, index) => index > start && line.startsWith('## '));
   const kept = start === -1 ? lines : [...lines.slice(0, start), ...(end === -1 ? [] : lines.slice(end))];
-  // Kop en eerste alinea (regel 3) vervangen; de rest blijft.
+  // Replace the heading and first paragraph (line 3); the rest stays.
   kept[0] = `# ${name}`;
   // English origin sentence (spec english-conversion-docs, deel W, owner decision 2026-12-06): the app README is checked
   // against the verbatim file of the template README, so app:init writes no Dutch line into it.
@@ -132,8 +132,8 @@ function renameReadme(readme, { name, template }) {
 }
 
 /**
- * CHANGELOG.md is van de app (spec release-versie): opnieuw geschreven, met de templateversie en -commit waar de app op
- * start. De wijzigingen van de template zelf staan in docs/template-changelog.md; dat bestand blijft ongemoeid.
+ * CHANGELOG.md belongs to the app (spec release-versie): rewritten, with the template version and commit the app starts
+ * on. The changes of the template itself are in docs/template-changelog.md; that file stays untouched.
  * @param {string} sha
  */
 function appChangelog(sha) {
@@ -141,15 +141,15 @@ function appChangelog(sha) {
 }
 
 /**
- * `docs/app.md` in de template: een vaste stub, het doel van de import in CLAUDE.md (spec app-agentregels). De tekst staat
- * alleen hier; check-docs regel 13 vergelijkt het bestand ermee.
+ * `docs/app.md` in the template: a fixed stub, the target of the import in CLAUDE.md (spec app-agentregels). The text
+ * lives only here; check-docs rule 13 compares the file with it.
  */
 export const APP_STUB =
-  '# Deze repo\n\nDit is de template zelf; er is geen app. In een app beschrijft dit bestand de app: `pnpm app:init` schrijft het skelet.\n';
+  '# Template repository\n\nThis repository contains the template. In an app, `pnpm app:init` replaces this file with an outline for describing the app.\n';
 
 /**
- * `docs/app.md` van een app (spec app-agentregels): het skelet dat de hoofdsessie na de intake vult. Feiten, geen regels;
- * opnieuw geschreven zoals CHANGELOG.md, dus de inhoud van de template doet er niet toe.
+ * `docs/app.md` of an app (spec app-agentregels): the skeleton the main session fills after the intake. Facts, no rules;
+ * rewritten like CHANGELOG.md, so the content of the template does not matter.
  * @param {string} naam
  */
 export function appAgentregels(naam) {
@@ -170,9 +170,9 @@ export function appAgentregels(naam) {
 }
 
 /**
- * De eigenaar op één plek: `goedkeurders` in gates.json krijgt de handle, CODEOWNERS is de afleiding uit de padtabel
- * voor die handle. Zonder `goedkeurders` is er geen afleiding: fout.
- * @param {string} gates de tekst van gates.json, na het weghalen van de onderhoud-regel
+ * The owner in one place: `goedkeurders` in gates.json gets the handle, CODEOWNERS is the derivation from the path table
+ * for that handle. Without `goedkeurders` there is no derivation: error.
+ * @param {string} gates the text of gates.json, after removing the maintenance line
  * @param {string} owner
  * @returns {Wijziging[]}
  */
@@ -192,13 +192,13 @@ function eigenaarWijzigingen(gates, owner) {
 }
 
 /**
- * De wijzigingen aan .claude/gates.json en, met --owner, .github/CODEOWNERS. De `template`-regel blijft staan.
- * @param {{ gates: string, template: string }} bron de tekst van gates.json en `template.repository` daaruit
+ * The changes to .claude/gates.json and, with --owner, .github/CODEOWNERS. The `template` line stays.
+ * @param {{ gates: string, template: string }} bron the text of gates.json and `template.repository` from it
  * @param {string | undefined} owner
  * @returns {Wijziging[]}
  */
 function gatesWijzigingen({ gates, template }, owner) {
-  // De onderhoudsmodus hoort bij de template-repo, niet bij een app (ADR 0045 punt 8).
+  // The maintenance mode belongs to the template repo, not to an app (ADR 0045 point 8).
   const namen = ONDERHOUD.filter((naam) => new RegExp(`"${naam}"\\s*:`).test(gates));
   if (namen.length > 1) throw new AppInitError(`${GATES}: key "onderhoud" and "maintenance" both present`);
   const regel = onderhoudRegel(namen[0] ?? 'onderhoud', template);
@@ -210,7 +210,7 @@ function gatesWijzigingen({ gates, template }, owner) {
 }
 
 /**
- * De wijzigingen voor een nieuwe app, zonder iets te schrijven.
+ * The changes for a new app, without writing anything.
  * @param {string} root
  * @param {Options} options
  * @returns {Wijziging[]}
@@ -257,7 +257,7 @@ export function planAppInit(root, options) {
   return plan;
 }
 
-/** Schrijft een bestand uit het plan; een map die de kopie nog niet heeft (`docs/` voor `docs/app.md`) ontstaat. @param {string} file @param {string} inhoud */
+/** Writes a file of the plan; a directory the copy does not have yet (`docs/` for `docs/app.md`) is created. @param {string} file @param {string} inhoud */
 function schrijf(file, inhoud) {
   mkdirSync(path.dirname(file), { recursive: true });
   writeFileSync(file, inhoud);
@@ -291,7 +291,7 @@ function main() {
       console.info(`${values['dry-run'] ? '(dry-run) ' : ''}✓ ${pad}`);
     }
     if (!values['dry-run'])
-      // Zoals het draaiboek (docs/nieuwe-app.md, 5.2): `-a` mist een nieuw bestand, zoals docs/app.md in een kopie zonder docs/.
+      // Like the runbook (docs/nieuwe-app.md, 5.2): `-a` misses a new file, such as docs/app.md in a copy without docs/.
       console.info(
         '\nControleer met git diff en commit: git add -A en daarna git commit -m "chore: rename to ' + slug + '"',
       );

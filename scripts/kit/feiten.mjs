@@ -1,19 +1,20 @@
-// Live feiten (framework §8, ADR 0045): elke rol begint hiermee, niet met wat in proza staat.
-// Gebruik: node scripts/kit/feiten.mjs [gates|adr|specs|migraties|routes|permissies|foutcodes|koppelingen|componenten|tokens|fase|recepten] [--alle] [--json]
-//          node scripts/kit/feiten.mjs hoofdstuk <n>: de tekst vóór de eerste `## `-kop van docs/framework.md plus
-//          hoofdstuk <n> (bij 8 ook 8a, 8b…; zoals `pnpm leespad` telt); onbekend: foutmelding en exit 1 (ADR 0065).
-//          node scripts/kit/feiten.mjs pad <pad>: schrijfniveau en besluit uit de padtabel, met de globs die ze leveren (ADR 0079),
-//          en wie merget (`merge eigenaar` of `merge hoofdsessie`, spec agent-samenvoegen/AC-13).
-// Engelse secties, `path`, `chapter` en `--all` lezen als de Nederlandse (english-conversion-expand/AC-19, D2).
-// Zonder sectie alles; elke rol vraagt in stap 1 van zijn agentbestand alleen wat hij nodig heeft (.claude/agents/*.md).
-// `specs`, `adr` en `fase` tonen standaard een begrensde lijst met een telregel; `--alle` toont alles (meting-stuurt/AC-5).
-// De secties staan in feiten-secties.mjs, weergave en filters in feiten-tekst.mjs; dit bestand is alleen de CLI.
+// Live facts (framework §8, ADR 0045): every role starts with these, not with what prose says.
+// Usage: node scripts/kit/feiten.mjs [gates|adr|specs|migraties|routes|permissies|foutcodes|koppelingen|componenten|tokens|fase|recepten] [--alle] [--json]
+//        node scripts/kit/feiten.mjs hoofdstuk <n>: the text before the first `## ` heading of docs/framework.md plus
+//        chapter <n> (for 8 also 8a, 8b…; as `pnpm leespad` counts); unknown: error message and exit 1 (ADR 0065).
+//        node scripts/kit/feiten.mjs pad <pad>: write level and decision from the path table, with the globs that give them
+//        (ADR 0079), and who merges (`merge eigenaar` or `merge hoofdsessie`, spec agent-samenvoegen/AC-13).
+// English sections, `path`, `chapter` and `--all` read as the Dutch ones (english-conversion-expand/AC-19, D2).
+// Without a section everything; every role asks in step 1 of its agent file only for what it needs (.claude/agents/*.md).
+// `specs`, `adr` and `fase` show a capped list with a count line by default; `--alle` shows everything (meting-stuurt/AC-5).
+// The sections are in feiten-secties.mjs, rendering and filters in feiten-tekst.mjs; this file is only the CLI.
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { toolchainProbleemIn } from './toolchain.mjs';
+import { woordtabel } from './woordtabel.mjs';
 
-// Eerst de bewaking (leerpunt #462): ook een verse cloudsessie die op de toolchain faalt, hoort dat hooks of sandbox ontbreken.
-// Alleen in Claude Code (AC-1); daarbuiten wordt bewaking.mjs niet eens geladen.
+// The safeguards first (lesson #462): a fresh cloud session that fails on the toolchain also hears that hooks or sandbox
+// are missing. Only in Claude Code (AC-1); outside it bewaking.mjs is not even loaded.
 if (process.env['CLAUDECODE'] === '1')
   try {
     const { bewakingMeldingIn } = await import('./bewaking.mjs');
@@ -23,36 +24,11 @@ if (process.env['CLAUDECODE'] === '1')
     console.error(`⚠ bewaking niet te controleren: ${fout instanceof Error ? fout.message : String(fout)}`);
   }
 
-/** Node's message when the word table itself is missing, not an import of it. */
-const TABLE_MISSING = /Cannot find module '[^']*bilingual\.mjs'/;
-
 /**
- * De woordtabel (rails/hooks/lib/bilingual.mjs), dynamisch geladen zoals padtabel.mjs hieronder: een kopie van alleen
- * scripts/kit/ zonder rails/ (de toolchaintests) moet de toolchainmelding nog halen. Ontbreekt de module, dan null en
- * gelden alleen de Nederlandse woorden; elke andere fout gooit.
- * @returns {Promise<typeof import('../../rails/hooks/lib/bilingual.mjs') | null>}
- */
-async function woordtabel() {
-  try {
-    return await import('../../rails/hooks/lib/bilingual.mjs');
-  } catch (fout) {
-    // Only when the table itself is missing; a missing import of the table throws (review deel G PR 2).
-    if (
-      fout instanceof Error &&
-      'code' in fout &&
-      fout.code === 'ERR_MODULE_NOT_FOUND' &&
-      TABLE_MISSING.test(fout.message)
-    )
-      return null;
-    throw fout;
-  }
-}
-
-/**
- * De argumenten in hun Nederlandse vorm (D2, english-conversion-expand/AC-19 en AC-35): `--all` leest als `--alle`, een
- * Engelse sectie of `path`/`chapter` als de Nederlandse, zodat sleutels en meldingen Nederlands blijven. Het argument na
- * `pad` of `hoofdstuk` blijft zoals het is; een onbekend woord ook. `--alle` en `--all` samen telt als twee keer
- * `--alle` (D23); een waardevlag onder beide namen geeft de melding en exit 2.
+ * The arguments in their Dutch form (D2, english-conversion-expand/AC-19 and AC-35): `--all` reads as `--alle`, an
+ * English section or `path`/`chapter` as the Dutch one, so keys and messages stay Dutch. The argument after `pad` or
+ * `hoofdstuk` stays as it is; an unknown word too. `--alle` and `--all` together count as `--alle` given twice (D23); a
+ * value flag under both names gives the message and exit 2.
  * @param {readonly string[]} ruw @param {typeof import('../../rails/hooks/lib/bilingual.mjs') | null} tabel
  * @returns {string[]}
  */
@@ -79,7 +55,7 @@ function nederlandseArgs(ruw, tabel) {
 
 const args = nederlandseArgs(process.argv.slice(2), await woordtabel());
 
-/** Drukt een hoofdstuk van het regelboek af (leesbudget/AC-4) en stopt. @param {string | undefined} n */
+/** Prints a chapter of the rulebook (leesbudget/AC-4) and stops. @param {string | undefined} n */
 async function hoofdstuk(n) {
   const { hoofdstukTekst } = await import('./leespad.mjs');
   const boek = existsSync('docs/framework.md') ? readFileSync('docs/framework.md', 'utf8') : null;
@@ -96,7 +72,7 @@ async function hoofdstuk(n) {
 
 if (args[0] === 'hoofdstuk') await hoofdstuk(args[1]);
 
-/** Het geparste app-bestand; ongeldige JSON gooit met de naam van het bestand. @param {string} pad @returns {unknown} */
+/** The parsed app file; invalid JSON throws with the name of the file. @param {string} pad @returns {unknown} */
 function leesApp(pad) {
   try {
     return JSON.parse(readFileSync(pad, 'utf8'));
@@ -105,7 +81,7 @@ function leesApp(pad) {
   }
 }
 
-/** Drukt het niveau van één pad uit de padtabel af (ADR 0079 punt 7, spec padtabel AC-13) en stopt. @param {string | undefined} rel */
+/** Prints the level of one path from the path table (ADR 0079 point 7, spec padtabel AC-13) and stops. @param {string | undefined} rel */
 async function padRegel(rel) {
   if (rel === undefined || rel === '') {
     console.error('Gebruik: node scripts/kit/feiten.mjs pad <pad>');
@@ -120,13 +96,13 @@ async function padRegel(rel) {
   try {
     /** @type {unknown} */
     const gates = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));
-    // Spec app-padtabel: het app-bestand uit de werkmap vult de padtabel aan; een app-bron heet `<glob> (app)`.
+    // Spec app-padtabel: the app file from the worktree adds to the path table; an app source is called `<glob> (app)`.
     /** @type {unknown} */
     const app = existsSync(APP_BESTAND) ? leesApp(APP_BESTAND) : null;
     uitApp = app === null ? [] : appGlobs(app, gates);
     const tabel = samengevoegd(gates, app);
     niveau = padNiveau(rel, tabel);
-    // Spec agent-samenvoegen/AC-13: wie merget, met dezelfde functie als het mergescript.
+    // Spec agent-samenvoegen/AC-13: who merges, with the same function as the merge script.
     const { mergeDoor } = await import('./merge-door.mjs');
     merge = mergeDoor(rel, tabel);
   } catch (fout) {
@@ -143,11 +119,11 @@ async function padRegel(rel) {
 
 if (args[0] === 'pad') await padRegel(args[1]);
 
-// `hoofdstuk` en `pad` hierboven laden geen dependencies en werken dus ook met een kapotte toolchain: het regelboek en de
-// padtabel blijven leesbaar terwijl de agent het herstel uitzoekt. Ook de Node-versiecontrole vervalt voor hen; ze
-// gebruiken alleen ingebouwde modules. De secties hieronder laden typescript (catalogus.mjs),
-// dus zonder node_modules anders een stacktrace (docs/ENVIRONMENT.md).
-// In de cloud noemt de melding de omgevingscache als oorzaak (spec cloud-toolchain-zelfherstel/AC-11).
+// `hoofdstuk` and `pad` above load no dependencies and so also work with a broken toolchain: the rulebook and the path
+// table stay readable while the agent works out the repair. The Node version check is skipped for them too; they use
+// only built-in modules. The sections below load typescript (catalogus.mjs),
+// so without node_modules a stack trace otherwise (docs/ENVIRONMENT.md).
+// In the cloud the message names the environment cache as the cause (spec cloud-toolchain-zelfherstel/AC-11).
 const probleem = toolchainProbleemIn(fileURLToPath(new URL('../..', import.meta.url)), {
   cloud: process.env['CLAUDE_CODE_REMOTE'] === 'true',
 });
@@ -168,13 +144,13 @@ const uitLezer = (/** @type {import('./feiten-secties.mjs').Gereserveerd} */ ger
 const sections = {
   ...codeSecties,
   adr: plain(async () => uitLezer(await gereserveerdeAdrNummers()).adr()),
-  // `--json` geeft per spec { spec, status, stand, gebouwd, levend }; de tekst alleen naam en status (ADR 0104, AC-25).
+  // `--json` gives per spec { spec, status, stand, gebouwd, levend }; the text only name and status (ADR 0104, AC-25).
   specs: () => {
     const json = uitLezer({}).specs();
     return { json, inhoud: specsTekst(json) };
   },
   fase: plain(() => uitLezer({}).fase()),
-  // Spec agent-recepten: de receptenkaart voor de eigen runtime; `--alle` toont beide kolommen.
+  // Spec agent-recepten: the recipe card for the own runtime; `--alle` shows both columns.
   recepten: async () => {
     const { KAART, receptenSectie } = await import('./recepten.mjs');
     return receptenSectie(werkmap.lees(KAART), { cloud: process.env['CLAUDE_CODE_REMOTE'] === 'true', alle });
@@ -197,8 +173,8 @@ if (json) {
     toText(results.map(({ naam, kop, inhoud }) => ({ naam, ...(kop === undefined ? {} : { kop }), inhoud }))),
   );
 }
-// Leerpunt #966: de dekking van `specs` leest alleen getrackte bestanden; meld wat daardoor niet meetelt. Op stderr:
-// stdout blijft de feitenuitvoer zelf (JSON bij --json; `feitenBytes` in meting-stuurt/AC-4 meet die).
+// Lesson #966: the coverage of `specs` reads only tracked files; report what does not count because of that. On stderr:
+// stdout stays the facts output itself (JSON with --json; `feitenBytes` in meting-stuurt/AC-4 measures it).
 if (names.includes('specs')) {
   const { ongetracktMelding } = await import('./ac-dekking.mjs');
   const melding = ongetracktMelding('.');

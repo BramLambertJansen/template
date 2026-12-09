@@ -19,9 +19,9 @@ file, and after it `old-rids` refuses an old id in every line a translation adds
 
 Owner decisions (2026-12-06):
 
-- D1 changelog: `changelog-behoud` (`scripts/kit/check-docs.mjs:399-424`) compares every released section of
-  `docs/template-changelog.md` byte for byte with the merge-base, so no translation of a released section can pass.
-  Deel A changes the check: a released section may change only when its version heading stays byte-equal, its B1
+- D1 changelog: before deel A, `changelog-behoud` (`scripts/kit/check-docs.mjs:391-425`) compared every released
+  section of `docs/template-changelog.md` byte for byte with the merge-base, so no translation of a released section
+  could pass. Deel A (#1207) changed the check (`changelogBehoud` calls `notATranslation`): a released section may change only when its version heading stays byte-equal, its B1
   multiset and B2 structure equal the base, and every text unit it changes is a translation out of Dutch (the unit
   that went is Dutch, the unit that came is English; "Check rule" under Reuse and UX). A Dutch-to-Dutch edit and any edit
   of an English unit stay red, so the relaxation closes itself once the file is English. ADR 0116 point 7 (the
@@ -254,7 +254,7 @@ n/a — no external service.
 
 ## Copy the shape of
 
-- `scripts/kit/check-docs.mjs` — `changelogBehoud` (:399-424), the check deel A changes; its key and message shape stay.
+- `scripts/kit/check-docs.mjs` — `changelogBehoud` (:391-425), the check deel A changes; its key and message shape stay.
 - `scripts/kit/invariance-markdown.mjs` — `bucketCompare` (:72) and `structureCompare` (:131), re-exported by
   `scripts/kit/invariance-checks.mjs:14`, the B1 and B2 comparisons deel A reuses per released section.
 - `test/rails/changelog-behoud.test.ts` — temporary repositories with a merge-base, the cases deel A extends.

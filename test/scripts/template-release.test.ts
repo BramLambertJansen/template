@@ -1,17 +1,19 @@
-// Tests voor scripts/kit/template-release.mjs (spec docs/template/specs/template-release.md, AC-2 en AC-3, plus `releasesUit`
-// met de meldingen van release-versie/AC-1), geschreven vóór de bouw. Geen netwerk, geen docker: fixture-templates in een
-// tijdelijke map; het script draait via spawnSync met de fixture als werkmap.
+// Tests for scripts/kit/template-release.mjs (spec docs/template/specs/template-release.md, AC-2 and AC-3, plus
+// `releasesUit` with the messages of release-versie/AC-1), written before the build. No network, no docker: fixture
+// templates in a temporary directory; the script runs via spawnSync with the fixture as working directory.
 //
-// De interface die de developer bouwt:
+// The interface the developer builds:
 //
 //   export function releasesUit(changelog: string): { versie: string; datum: string; notities: string[] }[]
-//     de releases onder `## [Unreleased]` op volgorde van de lijst (nieuwste eerst); `notities` zijn de lijstitems onder
-//     `### Bij een update` van die release. Een notitie is de tekst van het item zonder `- `, een ingesprongen vervolgregel hoort
-//     bij hetzelfde item (de test normaliseert witruimte en toetst alleen de tekst). Gooit met de meldingen van `latestRelease`
-//     in test/scripts/template-version.test.ts: "de eerste kop is niet …", "geen releasekop …", "releasekop zonder de vorm …".
-//   CLI: `node scripts/kit/template-release.mjs <x.y.z> [--datum JJJJ-MM-DD]`, met de huidige map als hoofdmap van de template
-//     (zoals check-docs-drift.mjs `root = '.'` gebruikt). Exit 0 bij succes; anders exit 1, een regel `✗ template:release: <reden>`
-//     op stdout of stderr, en geen enkel bestand gewijzigd. Draait zijn CLI alleen als het script zelf wordt aangeroepen.
+//     the releases under `## [Unreleased]` in the order of the list (newest first); `notities` are the list items under
+//     `### Bij een update` of that release. A note is the text of the item without `- `; an indented continuation line
+//     belongs to the same item (the test normalizes whitespace and checks only the text). Throws with the messages of
+//     `latestRelease` in test/scripts/template-version.test.ts: "de eerste kop is niet …", "geen releasekop …",
+//     "releasekop zonder de vorm …".
+//   CLI: `node scripts/kit/template-release.mjs <x.y.z> [--datum JJJJ-MM-DD]`, with the current directory as the root
+//     of the template (as check-docs-drift.mjs uses `root = '.'`). Exit 0 on success; otherwise exit 1, a line
+//     `✗ template:release: <reden>` on stdout or stderr, and not a single file changed. Runs its CLI only when the
+//     script itself is called.
 import { readdirSync } from 'node:fs';
 import { afterEach, describe, expect, test } from 'vitest';
 import {
@@ -144,7 +146,7 @@ describe('template-release/AC-2: releasesUit leest releases en notities', () => 
   });
 });
 
-// --- AC-2: een release samenstellen -----------------------------------------------------------------------------------------
+// --- AC-2: composing a release ---------------------------------------------------------------------------------------
 
 const ORIGINEEL = changelogTekst([
   { versie: '0.2.0', datum: '2026-11-18', notities: ['Oude notitie.'] },
@@ -203,7 +205,7 @@ const vandaag = (): string[] => {
   return [nu.toISOString().slice(0, 10), lokaal];
 };
 
-/** De regels van de nieuwe sectie tussen het [Unreleased]-blok en de oude releases, zonder lege regels. */
+/** The lines of the new section between the [Unreleased] block and the old releases, without empty lines. */
 function nieuweSectie(origineel: string, nieuw: string): string[] {
   const grens = origineel.indexOf('## [0.2.0]');
   const voor = origineel.slice(0, grens);
@@ -312,7 +314,7 @@ describe('template-release/AC-2: pnpm template:release voegt de fragmenten samen
     expect(uit.status, uit.uit).toBe(0);
     expect(git(root, 'rev-list', '--all', '--count')).toBe(commitsVoor);
     expect(git(root, 'tag')).toBe('');
-    // `git()` trimt de uitvoer, dus de eerste porcelain-regel verliest zijn voorloopspatie: vergelijk per regel getrimd.
+    // `git()` trims the output, so the first porcelain line loses its leading space: compare line by line, trimmed.
     const status = git(root, 'status', '--porcelain')
       .split('\n')
       .map((regel) => regel.trim())
@@ -354,7 +356,7 @@ describe('template-release/AC-2: pnpm template:release voegt de fragmenten samen
   });
 });
 
-// --- AC-3: weigeren zonder iets te wijzigen --------------------------------------------------------------------------------
+// --- AC-3: refusing without changing anything ------------------------------------------------------------------------
 
 const KAPOT = JSON.stringify({ onderhoud: 'kapot', template: { repository: 'acme/sjabloon' } });
 const ALLEEN_NOTITIE = { 'a.md': FRAGMENT_A };
@@ -363,7 +365,7 @@ interface Geval {
   naam: string;
   versie: string;
   opzet: Opzet;
-  /** Tekst die in de melding moet staan, of een patroon. */
+  /** Text that must be in the message, or a pattern. */
   melding: RegExp | string;
 }
 
@@ -434,7 +436,7 @@ describe('template-release/AC-3: weigeren met exit 1 en geen enkel bestand gewij
   });
 });
 
-// --- schaduwmodus/AC-10: een gevuld register weigert de release (ADR 0106 punt 8) -------------------------------------------
+// --- schaduwmodus/AC-10: a filled registry refuses the release (ADR 0106 point 8) ------------------------------------
 
 const SCHADUW_REGEL = {
   naam: 'proef',
@@ -472,7 +474,7 @@ describe('schaduwmodus/AC-10: template:release weigert een gevuld schaduwregiste
   });
 });
 
-// --- schaduwmodus/AC-18: een register dat geen JSON-lijst is weigert de release (B-9) --------------------------------------
+// --- schaduwmodus/AC-18: a registry that is not a JSON list refuses the release (B-9) --------------------------------
 
 describe('schaduwmodus/AC-18: template:release weigert een register dat geen JSON-lijst is', () => {
   test.each([

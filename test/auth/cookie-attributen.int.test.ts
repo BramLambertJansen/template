@@ -3,8 +3,8 @@ import { afterAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { Browser, createTestApp, inviteAndSend, latestMailTo, required, tokenFrom, uniqueEmail } from './harness.ts';
 
-// R-AUTH-02 (framework §6, ADR 0041): de sessiecookie heeft de prefix __Host-, HttpOnly, Secure, SameSite=Lax, Path=/ en
-// geen Domain, en cookieCache staat uit. Draait via `pnpm test:db` tegen de echte database (als auth_service) en Mailpit.
+// R-AUTH-02 (framework §6, ADR 0041): the session cookie has the prefix __Host-, HttpOnly, Secure, SameSite=Lax, Path=/ and
+// no Domain, and cookieCache is off. Runs via `pnpm test:db` against the real database (as auth_service) and Mailpit.
 const PASSWORD = 'ab-'.repeat(6);
 const SESSION_COOKIE = '__Host-auth.session_token';
 const { auth, app, pool } = createTestApp();
@@ -29,7 +29,7 @@ async function signIn(email: string): Promise<{ browser: Browser; setCookies: st
   return { browser, setCookies: response.headers.getSetCookie() };
 }
 
-// `name=value; Attr; Attr=waarde` naar de naam en de attributen (naam in kleine letters, waarde leeg zonder `=`).
+// `name=value; Attr; Attr=waarde` to the name and the attributes (name in lower case, value empty without `=`).
 function parseSetCookie(line: string): { name: string; attributes: Map<string, string> } {
   const [pair = '', ...rest] = line.split(';');
   const attributes = new Map<string, string>();

@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 
-// De hooks lezen hun bevoegdheid (besluiten, autoRunner, gateMarker) uit de lokale ref origin/main (ADR 0046). Die ref en de
-// remote waar ze vandaan komt mogen alleen door `git fetch` veranderen, nooit door een agent met een eigen commit.
+// The hooks read their authority (decisions, autoRunner, gateMarker) from the local ref origin/main (ADR 0046). That
+// ref and the remote it comes from may change only through `git fetch`, never through an agent with its own commit.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 

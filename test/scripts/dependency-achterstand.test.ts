@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { beoordeel, draai, leesIssue, leesPr, rapport } from '../../scripts/kit/dependency-achterstand.mjs';
 
-// Spec dependency-achterstand: de beoordeling is puur over PR's, issues en `nu`; de API-laag krijgt een nep-fetch.
+// Spec dependency-achterstand: the assessment is pure over PRs, issues and `nu`; the API layer gets a fake fetch.
 const REPO = 'eigenaar/template';
 const NU = Date.parse('2026-11-24T06:23:00Z');
 const DAG = 86_400_000;
@@ -123,7 +123,7 @@ describe('dependency-achterstand: Renovate-fouten', () => {
 
 type Antwoord = { status: number; body: string } | Error;
 
-/** Nep-fetch: per padprefix een antwoord of een lijst antwoorden per aanroep; logt elke aanroep. */
+/** Fake fetch: per path prefix one response or a list of responses per call; logs every call. */
 function nepFetch(antwoorden: Record<string, Antwoord | Antwoord[]>) {
   const log: { url: string; method: string }[] = [];
   const tellers: Record<string, number> = {};
@@ -149,7 +149,7 @@ describe('dependency-achterstand: API-laag', () => {
     const { fetch, log } = nepFetch({
       '/pulls?': { status: 200, body: JSON.stringify([pr(1, 2)]) },
       '/issues?': { status: 200, body: JSON.stringify([{ ...issue(2, 'Action Required: x'), pull_request: {} }]) },
-      // GEWIJZIGD (spec dependency-achterstand AC-9): per update-PR leest de check nu ook de check-runs op de head.
+      // CHANGED (spec dependency-achterstand AC-9): per update PR the check now also reads the check runs on the head.
       '/check-runs?': { status: 200, body: '{"total_count":0,"check_runs":[]}' },
     });
     const uit = await draai({ env: ENV, fetch, nu: NU });

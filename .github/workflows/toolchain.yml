@@ -1,6 +1,6 @@
-# Bewaking van de toolchain (spec toolchain-bewaking, R-PROV-04): wekelijks, na dependency-achterstand, één issue als Node,
-# pnpm of TypeScript achterloopt op "hoogste binnen de vertrouwde major" of als de volgende major klaar is. Schrijft alleen
-# dat ene issue en zijn comments; geen PR-check (R-CI-01). Een app zet hem uit door dit bestand te verwijderen.
+# Safeguards of the toolchain (spec toolchain-bewaking, R-PROV-04): weekly, after dependency-achterstand, one issue when Node,
+# pnpm or TypeScript lags behind "hoogste binnen de vertrouwde major" or when the next major is ready. Writes only
+# that one issue and its comments; no PR check (R-CI-01). An app switches it off by removing this file.
 name: toolchain
 
 on:
@@ -19,7 +19,7 @@ jobs:
     name: toolchain
     runs-on: ubuntu-26.04
     timeout-minutes: 5
-    # Een jobblok vervangt dat van de workflow: alleen lezen en het ene issue schrijven.
+    # A job block replaces that of the workflow: only read and write the one issue.
     permissions:
       contents: read
       issues: write

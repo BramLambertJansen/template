@@ -12,27 +12,13 @@ import { execFileSync } from 'node:child_process';
 import { gitText, readAuthority } from '../../rails/hooks/lib/authority-context.mjs';
 import { nederlandseGates, samengevoegd } from '../../rails/hooks/lib/padtabel.mjs';
 import { beschermdPad, specStatusGeraakt } from './merge-door.mjs';
-import { parseCheckRun } from './github-evidence.mjs';
+import { parseCheckRun, ZONDER_BIN } from './github-evidence.mjs';
 import { checkProgress } from './pr-verify.mjs';
+import { veld } from './veld.mjs';
 
 const SHA = /^[0-9a-f]{40}$/;
-// `pnpm run` puts `node_modules/.bin` first in PATH: a `gh` planted there may not supply the GitHub responses.
-export const ZONDER_BIN = {
-  ...process.env,
-  PATH: (process.env['PATH'] ?? '')
-    .split(':')
-    .filter((deel) => !/(?:^|\/)node_modules\/\.bin\/?$/.test(deel))
-    .join(':'),
-};
 
 /** @typedef {(endpoint: string) => unknown} Api */
-
-/** @param {unknown} waarde @param {string} sleutel @returns {unknown} */
-function veld(waarde, sleutel) {
-  return typeof waarde === 'object' && waarde !== null
-    ? Object.entries(waarde).find(([k]) => k === sleutel)?.[1]
-    : undefined;
-}
 
 /** @param {unknown} waarde @param {...string} sleutels */
 function pad(waarde, ...sleutels) {

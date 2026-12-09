@@ -44,7 +44,8 @@ test('bronvoorbeelden verwijzen naar het exacte repositorypad', async () => {
   expect((await docsViolations(f.root)).some(({ key }) => key.endsWith(':vorm'))).toBe(true);
 });
 
-// GEWIJZIGD (templateregime AC-11, ADR 0089 punt 1): de test op het historische 0039-paar is weg; het paar stond in het verwijderde archief.
+// CHANGED (templateregime AC-11, ADR 0089 point 1): the test on the historical 0039 pair is gone; the pair was in the
+// removed archive.
 
 test.each([
   'docs/adr/0060_second.md',

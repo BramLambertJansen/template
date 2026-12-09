@@ -5,9 +5,9 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { coreFouten, isTemplateRepo } from '../../scripts/kit/check-core.mjs';
 
-// check-core (ADR 0040 "Afdwingen"): bewijst dat een app-PR die src/core wijzigt faalt, ook via een merge van een andere
-// branch of een eigen wijziging in de merge zelf, en dat een zuivere template-merge en een merge van main groen zijn.
-// De branch `tmpl` speelt template/main, `main` de main van de app en `werk` de PR-branch.
+// check-core (ADR 0040 "Afdwingen"): proves that an app PR that changes src/core fails, also through a merge of another
+// branch or an own change in the merge itself, and that a pure template merge and a merge of main are green.
+// The branch `tmpl` plays template/main, `main` the main of the app and `werk` the PR branch.
 const REFS = { base: 'main', head: 'werk', template: 'tmpl' };
 
 function git(root: string, ...args: string[]): void {
@@ -38,7 +38,7 @@ function repo(): string {
   return root;
 }
 
-// De template schuift door met een core-wijziging.
+// The template moves on with a core change.
 function templateUpdate(root: string): void {
   git(root, 'switch', '-q', 'tmpl');
   schrijf(root, 'src/core/a.ts', 'export const a = 2;\n');
@@ -75,7 +75,7 @@ test('een nieuw bestand in src/core faalt ook', () => {
 test('een zuivere template-merge is groen', () => {
   const root = repo();
   templateUpdate(root);
-  // --no-ff: zoals in een app, waar main eigen commits heeft en de merge nooit fast-forward is.
+  // --no-ff: as in an app, where main has its own commits and the merge is never a fast-forward.
   git(root, 'merge', '-q', '--no-edit', '--no-ff', 'tmpl');
 
   expect(coreFouten(root, REFS)).toStrictEqual([]);

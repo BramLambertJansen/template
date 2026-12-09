@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, test } from 'vitest';
 import { automaticRunner, trustedRunner } from '../../rails/hooks/lib/runner-authority.mjs';
 
-// Alleen tijdelijke Git-fixtures; deze tests starten geen runner, package-manager, netwerk of Docker.
+// Only temporary Git fixtures; these tests start no runner, package manager, network or Docker.
 const ROOTS: string[] = [];
 const GIT_ENV = {
   GIT_AUTHOR_NAME: 'Runner test',

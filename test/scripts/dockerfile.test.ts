@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 
-// De productie-image (ADR 0049) loopt niet achter op de rest van de toolchain: dezelfde pnpm als packageManager, dezelfde
-// Node als mise.toml, en dezelfde basisimage (op digest) als de runner in compose.yaml.
+// The production image (ADR 0049) does not lag behind the rest of the toolchain: the same pnpm as packageManager, the
+// same Node as mise.toml, and the same base image (by digest) as the runner in compose.yaml.
 const read = (file: string) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
 const dockerfile = read('Dockerfile');
 

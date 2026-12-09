@@ -1,19 +1,20 @@
 import { z } from 'zod';
 
-// Enige plek met process.env (framework §4). Het schema draait bij opstart: `env()` faalt met alle fouten tegelijk.
-// Een app breidt uit met `readEnv(eigenSchema)` of `readEnv((ctx) => …)` met `secret(ctx)` vanuit src/api/env.ts (ADR 0040, 0077).
+// The only place with process.env (framework §4). The schema runs at startup: `env()` fails with all errors at once.
+// An app extends it with `readEnv(eigenSchema)` or `readEnv((ctx) => …)` with `secret(ctx)` from src/api/env.ts
+// (ADR 0040, 0077).
 
 const DEFAULT_API_PORT = 8787;
-// Lokaal alleen bereikbaar vanaf de eigen machine; een containerimage zet API_HOST=0.0.0.0 expliciet.
+// Locally reachable only from this machine; a container image sets API_HOST=0.0.0.0 explicitly.
 const DEFAULT_API_HOST = '127.0.0.1';
-// Eén deadline voor het hele stoppen (drain, runner en pools samen, src/core/api/http/serve.ts); ruim binnen de gebruikelijke
-// 30 s die een containerhost na SIGTERM geeft.
+// One deadline for the whole stop (drain, runner and pools together, src/core/api/http/serve.ts); well within the usual
+// 30 s a container host gives after SIGTERM.
 const DEFAULT_SHUTDOWN_TIMEOUT_MS = 10_000;
 const MAX_SHUTDOWN_TIMEOUT_MS = 120_000;
 const MIN_SECRET_BYTES = 32;
 
-// Demo-waarden uit .env.example, db/init en compose: buiten local/test geweigerd (framework §6, Secrets).
-// Bewust hier als lijst, niet ingelezen uit .env.example: dat bestand kan een agent aanpassen.
+// Demo values from .env.example, db/init and compose: refused outside local/test (framework §6, Secrets).
+// Deliberately a list here, not read from .env.example: an agent can change that file.
 export const DEMO_SECRET_PARTS: readonly string[] = ['demo', 'change-per-environment', 'changeme', 'change-me'];
 export const DEMO_DB_PASSWORDS: readonly string[] = [
   'postgres',
@@ -38,10 +39,10 @@ const origin = url.refine(
   (value) => new URL(value).origin === value,
   'alleen schema, host en poort, zonder slash achteraan',
 );
-// Een lege waarde in een .env-bestand telt als niet gezet, net als bij API_PORT.
+// An empty value in a .env file counts as unset, just like for API_PORT.
 const unsetIfEmpty = (value: unknown): unknown => (value === '' ? undefined : value);
-// URL.canParse eerst: zod draait deze refine ook als `url` al faalde (lege waarde), en new URL zou dan gooien in plaats van een
-// melding voor de variabele te geven.
+// URL.canParse first: zod runs this refine even when `url` already failed (empty value), and new URL would then throw
+// instead of giving a message for the variable.
 const databaseUrl = url.refine(
   (value) => URL.canParse(value) && /^postgres(ql)?:$/.test(new URL(value).protocol),
   'geen postgres-URL',
@@ -68,21 +69,23 @@ const baseSchema = z.object({
   ),
   DATABASE_URL: databaseUrl,
   AUTH_DATABASE_URL: databaseUrl,
-  // De rol app_jobs voor achtergrondtaken (ADR 0050 punt 5): verplicht, zonder start de server niet (spec achtergrondtaken, OV-B1).
+  // The role app_jobs for background jobs (ADR 0050 point 5): mandatory, without it the server does not start
+  // (spec achtergrondtaken, OV-B1).
   JOBS_DATABASE_URL: databaseUrl,
   AUTH_BASE_URL: origin,
   AUTH_SECRET: z.string().min(1),
   SMTP_URL: url,
-  // Map met de build van de SPA (dist/web); gezet = de server serveert de SPA naast /api op één origin (ADR 0049).
-  // Lokaal leeg: dan serveert Vite de SPA.
+  // Directory with the build of the SPA (dist/web); set = the server serves the SPA next to /api on one origin
+  // (ADR 0049). Empty locally: then Vite serves the SPA.
   WEB_DIR: z.preprocess(unsetIfEmpty, z.string().min(1).optional()),
-  // Header met het client-IP die de host zet en de client niet kan vervalsen (framework §6, Verharding); voor de rate limit.
+  // Header with the client IP that the host sets and the client cannot forge (framework §6, Verharding); for the rate
+  // limit.
   CLIENT_IP_HEADER: z
     .string()
     .regex(/^[a-z0-9-]+$/, 'kleine letters, cijfers en streepjes')
     .optional(),
-  // De commit waaruit de image is gebouwd (spec release-versie): de Dockerfile zet hem uit een build-arg, GET /api/health
-  // toont hem. Lokaal en in tests leeg.
+  // The commit the image was built from (spec release-versie): the Dockerfile sets it from a build arg, GET /api/health
+  // shows it. Empty locally and in tests.
   BUILD_SHA: z.preprocess(
     unsetIfEmpty,
     z
@@ -103,7 +106,7 @@ export interface SecretRules {
   readonly testPattern?: RegExp | undefined;
 }
 
-// Eén regelset voor elk geheim (spec geheimen-in-env, ADR 0077): meldingen noemen de regel, nooit de waarde of het patroon.
+// One rule set for every secret (spec geheimen-in-env, ADR 0077): messages name the rule, never the value or pattern.
 export function secretIssues(value: string, appEnv: AppEnvName, rules: SecretRules): string[] {
   const issues: string[] = [];
   const strict = appEnv === 'staging' || appEnv === 'production';
@@ -120,7 +123,7 @@ function checkSecrets(raw: RawEnv, issue: Issue): void {
     issue('AUTH_SECRET', message);
   }
   for (const key of ['DATABASE_URL', 'AUTH_DATABASE_URL', 'JOBS_DATABASE_URL'] as const) {
-    // Een ongeldige URL heeft al een melding van het veld zelf; zod draait deze controle toch.
+    // An invalid URL already has a message from the field itself; zod runs this check anyway.
     if (!URL.canParse(raw[key])) continue;
     const parsed = new URL(raw[key]);
     const password = decodeURIComponent(parsed.password);
@@ -135,7 +138,7 @@ function checkSecrets(raw: RawEnv, issue: Issue): void {
   if (raw.CLIENT_IP_HEADER === undefined) issue('CLIENT_IP_HEADER', 'verplicht: anders werkt de rate limit niet');
 }
 
-// Buiten local en test gelden de secrets-regels (framework §6); lokaal zijn de demo-waarden juist de bedoeling.
+// Outside local and test the secrets rules apply (framework §6); locally the demo values are exactly the intent.
 export const envSchema = baseSchema.superRefine((raw, ctx) => {
   if (raw.APP_ENV === 'local' || raw.APP_ENV === 'test') return;
   checkSecrets(raw, (path, message) => {
@@ -157,7 +160,7 @@ export interface Env {
   readonly smtpUrl: string;
   readonly clientIpHeader: string | undefined;
   readonly webDir: string | undefined;
-  // Optioneel in het type: een env-object zonder dit veld (tests) is een omgeving zonder build-SHA.
+  // Optional in the type: an env object without this field (tests) is an environment without a build SHA.
   readonly buildSha?: string | undefined;
 }
 
@@ -187,7 +190,7 @@ export function parseEnv(source: Readonly<Record<string, string | undefined>>): 
   };
 }
 
-// Leest en controleert process.env; alleen bij opstart aanroepen (runServer in server.ts, db/index.ts), niet per request.
+// Reads and checks process.env; call only at startup (runServer in server.ts, db/index.ts), not per request.
 export function env(): Env {
   return parseEnv(process.env);
 }
@@ -202,9 +205,9 @@ const processHost: SignalHost = {
   exit: (code) => process.exit(code),
 };
 
-// Signalen van de host (SIGTERM) en Ctrl+C (SIGINT) voor startServer: process alleen hier (framework §4). Na de afhandeling
-// eindigt het proces expliciet (0, of 1 bij een fout), ook als er nog een verbinding openstaat. Een tweede keer hetzelfde signaal
-// stopt direct (standaardgedrag van Node). host is alleen voor tests.
+// Signals from the host (SIGTERM) and Ctrl+C (SIGINT) for startServer: process only here (framework §4). After
+// handling, the process ends explicitly (0, or 1 on an error), even when a connection is still open. The same signal a
+// second time stops at once (default behaviour of Node). host is only for tests.
 export function onProcessSignal(
   signal: NodeJS.Signals,
   handle: () => Promise<void>,
@@ -223,7 +226,7 @@ export function onProcessSignal(
   });
 }
 
-// Alleen readEnv maakt een context, dus een app kan geen vaste omgeving meegeven (spec geheimen-in-env).
+// Only readEnv creates a context, so an app cannot pass a fixed environment (spec geheimen-in-env).
 class EnvContext {
   readonly #appEnv: AppEnvName;
   constructor(appEnv: AppEnvName) {
@@ -237,7 +240,7 @@ export type { EnvContext };
 
 const HIDDEN = '[geheim]';
 
-// Geheim van een koppeling: de waarde staat alleen in het privéveld en komt er alleen uit via reveal().
+// Secret of an integration: the value lives only in the private field and comes out only through reveal().
 export class Secret {
   readonly #value: string;
   constructor(value: string) {
@@ -274,7 +277,7 @@ function assertSecretOptions(options: SecretOptions): void {
   }
 }
 
-// Het enige schema voor een geheim van een koppeling (ADR 0077): overal verplicht, verder de regels uit secretIssues.
+// The only schema for a secret of an integration (ADR 0077): mandatory everywhere, beyond that the secretIssues rules.
 export function secret(ctx: EnvContext, options: SecretOptions = {}): z.ZodType<Secret> {
   assertSecretOptions(options);
   const appEnv = ctx.appEnv;
@@ -294,15 +297,15 @@ export function secret(ctx: EnvContext, options: SecretOptions = {}): z.ZodType<
 
 const appEnvSchema = z.object({ APP_ENV: baseSchema.shape.APP_ENV });
 
-// De omgeving voor een app-schema: een lege waarde telt als niet gezet, net als unsetIfEmpty in het coreschema
-// (`KEY=` in een .env-bestand); een verplichte variabele faalt dan als ontbrekend.
+// The environment for an app schema: an empty value counts as unset, just like unsetIfEmpty in the core schema
+// (`KEY=` in a .env file); a mandatory variable then fails as missing.
 function appEnvInput(): Record<string, string | undefined> {
   return Object.fromEntries(Object.entries(process.env).map(([key, value]) => [key, value === '' ? undefined : value]));
 }
 
-// Uitbreidingsplek voor de app (ADR 0040): src/api/env.ts geeft een eigen schema mee, of een functie die een EnvContext krijgt.
-// Een lege waarde telt als niet gezet (appEnvInput).
-// Gewone Error zonder cause en zonder reportInput: een melding bevat nooit een waarde (spec geheimen-in-env).
+// Extension point for the app (ADR 0040): src/api/env.ts passes its own schema, or a function that gets an EnvContext.
+// An empty value counts as unset (appEnvInput).
+// Plain Error without cause and without reportInput: a message never contains a value (spec geheimen-in-env).
 export function readEnv<T>(schema: z.ZodType<T> | ((ctx: EnvContext) => z.ZodType<T>)): T {
   if (typeof schema === 'function') {
     const context = appEnvSchema.safeParse(appEnvInput());

@@ -2,17 +2,17 @@ import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 import { ApiError } from './api-client.ts';
 
 export interface QueryClientConfig {
-  // Een 401 uit een query of mutatie (framework §5: 401 → naar inloggen). De app koppelt hier de navigatie naar /login.
+  // A 401 from a query or mutation (framework §5: 401 → to sign-in). The app hooks up the navigation to /login here.
   readonly onUnauthenticated?: () => void;
 }
 
 const MAX_RETRIES = 2;
 
-// Een partnerfout herhaalt de server al binnen zijn budget, en elke herhaling kost een duur-telling (spec partnerstap OV-5).
+// The server already retries a partner error within its budget, and every retry costs a duur count (spec partnerstap OV-5).
 const UPSTREAM_CODES: readonly string[] = ['UPSTREAM_INVALID', 'UPSTREAM_UNAVAILABLE', 'UPSTREAM_TIMEOUT'];
 
-// Een fout van de client zelf (4xx) of een partnerfout (UPSTREAM_*) wordt niet herhaald; een netwerk- of andere
-// serverfout hooguit twee keer.
+// An error of the client itself (4xx) or a partner error (UPSTREAM_*) is not retried; a network or other
+// server error at most twice.
 export function shouldRetry(failureCount: number, error: unknown): boolean {
   if (error instanceof ApiError && (error.status < 500 || UPSTREAM_CODES.includes(error.code))) return false;
   return failureCount < MAX_RETRIES;

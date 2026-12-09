@@ -12,9 +12,10 @@ import {
   type IntegrationTraitInfo,
 } from '../../src/core/api/integrations/index.ts';
 
-// Spec koppeling-agentlaag, sectie `koppelingen` van scripts/kit/feiten.mjs: AC-1 (CLI op het lege templateregister),
-// AC-2 (koppelingenOverzicht met een fixture-register), AC-5 (geen env, database of compiler) en AC-6 (volgorde en keuzelijst).
-// De verwachte kenmerkregels komen uit de echte catalogus in core, niet uit een kopie.
+// Spec koppeling-agentlaag, section `koppelingen` of scripts/kit/feiten.mjs: AC-1 (CLI on the empty template registry),
+// AC-2 (koppelingenOverzicht with a fixture registry), AC-5 (no env, database or compiler) and AC-6 (order and choice
+// list).
+// The expected property lines come from the real catalogue in core, not from a copy.
 
 const REPO = path.join(import.meta.dirname, '../..');
 const KOP =
@@ -36,7 +37,7 @@ const ontbreekt = (info: IntegrationTraitInfo): string[] =>
   info.values.filter(({ built }) => !built).map(({ value }) => value);
 const opsomming = (values: readonly string[]): string => (values.length === 0 ? '(geen)' : values.join(', '));
 
-// De kenmerkregel uit "Tekst" van de spec, afgeleid uit de catalogus.
+// The property line from "Tekst" of the spec, derived from the catalogue.
 function kenmerkRegel(info: IntegrationTraitInfo): string {
   const naam = `${info.trait}${info.list ? ' (lijst)' : ''}`;
   return `- ${naam} · gebouwd: ${opsomming(gebouwd(info))} · ontbreekt: ${opsomming(ontbreekt(info))}`;
@@ -46,7 +47,7 @@ function kenmerkJson(info: IntegrationTraitInfo) {
   return { kenmerk: info.trait, lijst: info.list, gebouwd: gebouwd(info), ontbreekt: ontbreekt(info) };
 }
 
-// De regel van een geregistreerde koppeling uit "Tekst" van de spec: lijstwaarden met `|`.
+// The line of a registered integration from "Tekst" of the spec: list values with `|`.
 function koppelingRegel(def: IntegrationDef): string {
   const { traits } = def;
   const kenmerken = [
@@ -60,7 +61,7 @@ function koppelingRegel(def: IntegrationDef): string {
   return `- ${def.name} · hosts: ${def.hosts.join(', ')} · ${kenmerken}`;
 }
 
-// De regels onder de kop: een sectie zoals feiten.mjs haar toont, zonder de kopregel.
+// The lines under the heading: a section as feiten.mjs shows it, without the heading line.
 function regelsOnderKop(inhoud: unknown): string[] {
   return toText([{ naam: 'koppelingen', inhoud }])
     .split('\n')
@@ -88,7 +89,7 @@ describe('koppeling-agentlaag/AC-1: feiten.mjs koppelingen op het lege templater
     const regels = r.stdout.split('\n').filter((regel) => / · gebouwd: /.test(regel));
 
     expect(regels.map((regel) => /^- (\w+)/.exec(regel)?.[1])).toStrictEqual(KENMERKEN);
-    // Een kenmerk zonder ontbrekende waarde toont `ontbreekt: (geen)`.
+    // A property without a missing value shows `ontbreekt: (geen)`.
     for (const info of catalogus.filter((item) => ontbreekt(item).length === 0)) {
       expect(regels).toContain(kenmerkRegel(info));
       expect(kenmerkRegel(info)).toMatch(/ontbreekt: \(geen\)$/);
@@ -110,7 +111,7 @@ describe('koppeling-agentlaag/AC-1: feiten.mjs koppelingen op het lege templater
 });
 
 describe('koppeling-agentlaag/AC-2: koppelingenOverzicht met het fixture-register', () => {
-  // Twee fictieve koppelingen op 127.0.0.1, bewust niet alfabetisch geregistreerd.
+  // Two fictitious integrations on 127.0.0.1, deliberately registered out of alphabetical order.
   const fixture = registerIntegrations([
     {
       name: 'zuid-bron',
@@ -185,8 +186,8 @@ describe('koppeling-agentlaag/AC-2: koppelingenOverzicht met het fixture-registe
     });
   });
 
-  // De pure functie krijgt ook definities buiten het register: zo is een lijst met meer dan één waarde te tonen, ook al
-  // heeft nu alleen `read` en `on-demand` een bouwsteen.
+  // The pure function also gets definitions outside the registry: that way a list with more than one value can be
+  // shown, even though only `read` and `on-demand` have a building block now.
   test('koppeling-agentlaag/AC-2: lijstwaarden met `|`', () => {
     const def: IntegrationDef = {
       name: 'lijst-bron',
@@ -285,7 +286,9 @@ describe('koppeling-agentlaag/AC-6: plaats in de volgorde en in de keuzelijst', 
 
   test('koppeling-agentlaag/AC-6: de gebruiksregel van feiten.mjs noemt koppelingen', () => {
     const bron = readFileSync(path.join(REPO, 'scripts/kit/feiten.mjs'), 'utf8');
-    const gebruik = /^\/\/ Gebruik: node scripts\/kit\/feiten\.mjs \[([^\]]+)\]/m.exec(bron)?.[1] ?? '';
+    // CHANGED (english-conversion-comments/AC-14): the usage comment of feiten.mjs is translated, so the matcher keys on
+    // the English word `Usage:` (D11).
+    const gebruik = /^\/\/ Usage: node scripts\/kit\/feiten\.mjs \[([^\]]+)\]/m.exec(bron)?.[1] ?? '';
 
     expect(gebruik.split('|')).toContain('koppelingen');
   });

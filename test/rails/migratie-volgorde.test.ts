@@ -4,17 +4,20 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 
-// template-update PR 2, AC-7, niveau 1 (docs/template/specs/template-update.md): het hulpscript scripts/kit/migratie-volgorde.mjs
-// zegt welke toegevoegde migraties ouder zijn dan een bestaande en onder welke nieuwe naam ze in de tweede bouw van
-// `check:snapshot` komen. Fixture-repo's, geen mocks; de vorm volgt test/rails/check-migrations-volgorde.test.ts.
+// template-update PR 2, AC-7, level 1 (docs/template/specs/template-update.md): the helper script
+// scripts/kit/migratie-volgorde.mjs says which added migrations are older than an existing one and under which new name
+// they go into the second build of `check:snapshot`. Fixture repos, no mocks; the shape follows
+// test/rails/check-migrations-volgorde.test.ts.
 //
-// Ontwerpkeuze (de developer volgt hem): het script exporteert `volgordeHernoemingen(root, base, templateRef)` met dezelfde
-// parameters als `migratieFouten` en geeft een lijst `{ van, naar }` terug: bestandsnamen zonder map (`<14 cijfers>_<naam>.sql`),
-// niet de paden. De CLI-ingang (`import.meta.main`) drukt per element `<van> <naar>` af, en niets als de lijst leeg is.
+// Design choice (the developer follows it): the script exports `volgordeHernoemingen(root, base, templateRef)` with the
+// same parameters as `migratieFouten` and returns a list `{ van, naar }`: file names without a directory
+// (`<14 cijfers>_<naam>.sql`), not the paths. The CLI entry (`import.meta.main`) prints `<van> <naar>` per element, and
+// nothing when the list is empty.
 //
-// Importvorm: het script bestaat nog niet. Een statische import laat het hele bestand en `tsc` op de import falen; daarom laadt
-// `hernoemingen()` de module pas in de test, met een niet-letterlijk pad (zoals test/rails/check-roadmap.test.ts), en valideert
-// het resultaat met type-guards in plaats van casts. Ontbreekt de module of de export, dan faalt elke test op een assertie.
+// Import form: the script does not exist yet. A static import makes the whole file and `tsc` fail on the import; so
+// `hernoemingen()` loads the module only in the test, with a non-literal path (like test/rails/check-roadmap.test.ts),
+// and validates the result with type guards instead of casts. If the module or the export is missing, every test fails
+// on an assertion.
 const REPO = path.resolve(import.meta.dirname, '../..');
 const MODULE = ['../../scripts/kit', 'migratie-volgorde.mjs'].join('/');
 const SCRIPT = path.join(REPO, 'scripts/kit/migratie-volgorde.mjs');
@@ -96,7 +99,8 @@ function hoogsteVersie(root: string): number {
   );
 }
 
-// Een repo op `main` met de gegeven migraties in één eerste commit; `app` bepaalt of `onderhoud.repository` ontbreekt.
+// A repo on `main` with the given migrations in one first commit; `app` decides whether `onderhoud.repository` is
+// missing.
 function repo(app: boolean, bestaand: readonly string[] = [BASIS, NOTES]): string {
   const root = mkdtempSync(path.join(tmpdir(), 'migratie-volgorde-'));
   dirs.push(root);
@@ -117,7 +121,7 @@ function werkRepo(app: boolean, bestaand?: readonly string[]): string {
   return root;
 }
 
-// Elke migratie in een eigen commit, in de gegeven volgorde, op de huidige branch.
+// Each migration in its own commit, in the given order, on the current branch.
 function voegToe(root: string, namen: readonly string[]): void {
   for (const naam of namen) {
     schrijf(root, naam, inhoud(naam));
@@ -126,7 +130,7 @@ function voegToe(root: string, namen: readonly string[]): void {
   }
 }
 
-// De template-ref (een tweede ref in dezelfde repo) bevat main plus de gegeven bestanden; daarna terug op `terug`.
+// The template ref (a second ref in the same repo) holds main plus the given files; then back on `terug`.
 function zetTemplate(root: string, bestanden: Readonly<Record<string, string>>, terug = 'werk'): void {
   git(root, 'switch', '-q', '-c', 'sjabloon', 'main');
   for (const [naam, sql] of Object.entries(bestanden)) schrijf(root, naam, sql);
@@ -136,7 +140,7 @@ function zetTemplate(root: string, bestanden: Readonly<Record<string, string>>, 
   git(root, 'switch', '-q', terug);
 }
 
-// Op main: een zijtak voegt de migraties toe (of alleen een ander bestand) en wordt met een echte merge-commit gemerged.
+// On main: a side branch adds the migrations (or only another file) and is merged with a real merge commit.
 function mergeZijtak(root: string, namen: readonly string[]): void {
   git(root, 'switch', '-q', '-c', 'zijtak');
   if (namen.length === 0) writeFileSync(path.join(root, 'notities.md'), 'tekst\n');
@@ -147,8 +151,8 @@ function mergeZijtak(root: string, namen: readonly string[]): void {
   git(root, 'merge', '-q', '--no-ff', '-m', 'merge zijtak', 'zijtak');
 }
 
-// De hernoeming van `naam`: precies één, met een geldige nieuwe naam die alleen in de versie verschilt en later is dan alle
-// migraties in de werkmap (bestaande en toegevoegde).
+// The rename of `naam`: exactly one, with a valid new name that differs only in the version and is later than all
+// migrations in the worktree (existing and added).
 function hernoemingVan(lijst: readonly Hernoeming[], naam: string, hoogste: number): Hernoeming {
   const gevonden = lijst.filter(({ van }) => van === naam);
   expect(gevonden).toHaveLength(1);
@@ -159,7 +163,7 @@ function hernoemingVan(lijst: readonly Hernoeming[], naam: string, hoogste: numb
   return { van, naar };
 }
 
-// Geen oudere toegevoegde migratie ---------------------------------------------------------------------------------------
+// No older added migration --------------------------------------------------------------------------------------------
 
 test('template-update/AC-7: zonder toegevoegde migratie is er niets te hernoemen', async () => {
   const root = werkRepo(true);
@@ -174,7 +178,7 @@ test('template-update/AC-7: alleen latere toegevoegde migraties worden niet hern
   expect(await hernoemingen(root, 'main')).toStrictEqual([]);
 });
 
-// Ontwerpkeuze: zonder migraties op het afsplitspunt is elke versie later (zoals in `check:migrations`), dus geen hernoeming.
+// Design choice: without migrations at the fork point every version is later (as in `check:migrations`), so no rename.
 test('template-update/AC-7: zonder migraties op het afsplitspunt is er niets te hernoemen', async () => {
   const root = werkRepo(false, []);
   voegToe(root, [TUSSEN]);
@@ -182,7 +186,7 @@ test('template-update/AC-7: zonder migraties op het afsplitspunt is er niets te 
   expect(await hernoemingen(root, 'main')).toStrictEqual([]);
 });
 
-// Oudere toegevoegde migraties -------------------------------------------------------------------------------------------
+// Older added migrations ----------------------------------------------------------------------------------------------
 
 test('template-update/AC-7: één oudere toegevoegde migratie krijgt een versie later dan alle andere en dezelfde naam erna', async () => {
   const root = werkRepo(false);
@@ -195,8 +199,8 @@ test('template-update/AC-7: één oudere toegevoegde migratie krijgt een versie 
   expect(naar.slice(0, 14)).not.toBe(TUSSEN.slice(0, 14));
 });
 
-// Ontwerpkeuze: "oorspronkelijke onderlinge volgorde" is de versievolgorde (zoals dbmate ze toepast), niet de volgorde van de
-// commits: hier is TUSSEN eerst toegevoegd, maar VROEG heeft de oudere versie en blijft dus voor TUSSEN.
+// Design choice: "original mutual order" is the version order (as dbmate applies them), not the order of the
+// commits: here TUSSEN was added first, but VROEG has the older version and so stays before TUSSEN.
 test('template-update/AC-7: twee oudere toegevoegde migraties worden beide hernoemd, in hun onderlinge volgorde', async () => {
   const root = werkRepo(false);
   voegToe(root, [TUSSEN, VROEG]);
@@ -209,9 +213,9 @@ test('template-update/AC-7: twee oudere toegevoegde migraties worden beide herno
   expect(versie(vroeg.naar)).toBeLessThan(versie(tussen.naar));
 });
 
-// Productie heeft de bestaande migraties al en past daarna ALLE nieuwe toe op versievolgorde. Een latere toegevoegde migratie
-// kan van een oudere toegevoegde afhangen (de template maakt een tabel en wijzigt haar in een volgende migratie), dus beide
-// krijgen een nieuwe naam en de oudere blijft vóór de latere.
+// Production already has the existing migrations and then applies ALL new ones in version order. A later added
+// migration can depend on an older added one (the template creates a table and changes it in a next migration), so both
+// get a new name and the older stays before the later one.
 test('template-update/AC-7: bij een oudere en een latere toegevoegde migratie worden beide hernoemd, de oudere vóór de latere', async () => {
   const root = werkRepo(false);
   voegToe(root, [TUSSEN, LATER]);
@@ -224,8 +228,8 @@ test('template-update/AC-7: bij een oudere en een latere toegevoegde migratie wo
   expect(versie(tussen.naar)).toBeLessThan(versie(later.naar));
 });
 
-// Ontwerpkeuze: de uitzondering voor een templatemigratie in `check:migrations` laat deze migratie door; juist daarom moet de
-// volgorde bewezen worden, dus ze staat wel in de lijst. De template-ref wordt voor de selectie niet gelezen.
+// Design choice: the exception for a template migration in `check:migrations` lets this migration through; that is
+// exactly why the order must be proven, so it is in the list. The template ref is not read for the selection.
 test('template-update/AC-7: in een app staat een oudere migratie die ongewijzigd in de template-ref staat wel in de lijst', async () => {
   const root = werkRepo(true);
   voegToe(root, [TUSSEN]);
@@ -247,9 +251,9 @@ test('template-update/AC-7: in een app met een onleesbare template-ref staat een
   hernoemingVan(lijst, TUSSEN, hoogsteVersie(root));
 });
 
-// Op main -------------------------------------------------------------------------------------------------------------
+// On main -------------------------------------------------------------------------------------------------------------
 
-// Ontwerpkeuze: staat HEAD op de base, dan is "bestaand" de eerste ouder van HEAD (zoals in `check:migrations`).
+// Design choice: when HEAD is on the base, "existing" is the first parent of HEAD (as in `check:migrations`).
 test('template-update/AC-7: op main is een merge die een oudere migratie toevoegde te hernoemen, vergeleken met de eerste ouder', async () => {
   const root = repo(false);
   mergeZijtak(root, [TUSSEN]);
@@ -276,7 +280,7 @@ test('template-update/AC-7: op main is een eerste commit zonder ouder niet te he
   expect(await hernoemingen(root, 'main')).toStrictEqual([]);
 });
 
-// De werkmap ----------------------------------------------------------------------------------------------------------
+// The worktree --------------------------------------------------------------------------------------------------------
 
 test('template-update/AC-7: de werkmap blijft zoals ze was: de bestanden in db/migrations heten na de aanroep hetzelfde', async () => {
   const root = werkRepo(false);
@@ -290,9 +294,10 @@ test('template-update/AC-7: de werkmap blijft zoals ze was: de bestanden in db/m
   expect(execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' })).toBe('');
 });
 
-// De CLI-ingang -------------------------------------------------------------------------------------------------------
+// The CLI entry -------------------------------------------------------------------------------------------------------
 
-// Ontwerpkeuze: de CLI leest origin/main en de huidige map (zoals `check:migrations`); de fixture zet origin/main op main.
+// Design choice: the CLI reads origin/main and the current directory (like `check:migrations`); the fixture sets
+// origin/main to main.
 function cli(root: string): { status: number | null; stdout: string; stderr: string } {
   git(root, 'update-ref', 'refs/remotes/origin/main', 'main');
   const result = spawnSync('node', [SCRIPT], { cwd: root, encoding: 'utf8', timeout: 20_000 });
@@ -322,11 +327,11 @@ test('template-update/AC-7: de CLI drukt niets af als er geen oudere toegevoegde
   expect(uitkomst.stdout).toBe('');
 });
 
-// Een verse branch --------------------------------------------------------------------------------------------------------
+// A fresh branch ------------------------------------------------------------------------------------------------------
 
-// GEWIJZIGD (gate-basis/AC-7, template-update/AC-7): "op main" volgt de tabel van gate-basis. Een verse branch zonder eigen
-// commit maar met een getrackte (hier gestagede) wijziging vergelijkt met HEAD (`opMain` false), dus stelt een hernoeming
-// voor in plaats van "op main niet te hernoemen". AC-tekst klopt: AC-7 beschrijft de hernoeming zelf.
+// CHANGED (gate-basis/AC-7, template-update/AC-7): "on main" follows the table of gate-basis. A fresh branch without
+// its own commit but with a tracked (here staged) change compares with HEAD (`opMain` false), so proposes a rename
+// instead of "not to rename on main". AC text holds: AC-7 describes the rename itself.
 test('template-update/AC-7: een ongecommitte oudere migratie op een verse branch (HEAD op origin/main) wordt voorgesteld voor hernoeming', async () => {
   const root = werkRepo(false);
   git(root, 'update-ref', 'refs/remotes/origin/main', 'main');

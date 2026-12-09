@@ -1,25 +1,29 @@
-// Leerlus met bewijs (ADR 0078, spec leerlus-bewijs; ADR 0081, spec leerlus-herzien): pure functies voor de issue-check (AC-5, AC-6), de sectie
-// `## Leerpunt` in een PR-beschrijving (AC-1, AC-2, AC-4) en het oordeel over de bewijsruns (AC-3). Zonder dependencies:
-// de workflows draaien dit vanaf main zonder install, net als de guard (alleen `node:`- en relatieve imports).
+// Learning loop with evidence (ADR 0078, spec leerlus-bewijs; ADR 0081, spec leerlus-herzien): pure functions for the
+// issue check (AC-5, AC-6), the section `## Leerpunt` in a PR description (AC-1, AC-2, AC-4) and the verdict on the
+// evidence runs (AC-3). Without dependencies: the workflows run this from main without install, like the guard (only
+// `node:` and relative imports).
 // English GitHub text (spec english-conversion-expand, deel H, AC-21/AC-22) is read through the shared word table and
 // mapped to its Dutch form before any comparison (D2): returned values and messages stay Dutch.
 import { alternation, canonical, conceptOf, pairAlternation } from '../../rails/hooks/lib/bilingual.mjs';
+import { veld } from './veld.mjs';
+
+export { veld } from './veld.mjs';
 
 /** @typedef {{ label: string, verplicht: boolean, opties: string[] }} Veld */
 /** @typedef {{ nummer: number, trede: string, pad: string | null, reden: string | null, meting: string | null, baseline: string | null, geenBaseline: string | null }} Regel */
 /** @typedef {{ status: string, assertieFouten: number, laadFout: boolean }} RunUitslag */
 
 export const LADDER = ['Type', 'Check', 'Gouden pad of generator', 'Skill', 'Padregel', 'AGENTS.md'];
-/** De plek naast de ladder voor schrappen, vereenvoudigen of versnellen (ADR 0081 punt 1); de keuzelijst is `PLEKKEN`. */
+/** The place next to the ladder for dropping, simplifying or speeding up (ADR 0081 point 1); the choice list is `PLEKKEN`. */
 export const PLEK_SCHRAPPEN = 'Schrappen of vereenvoudigen';
 export const PLEKKEN = [PLEK_SCHRAPPEN, ...LADDER];
-/** De drie verplichte delen van `Onderbouwing` bij `PLEK_SCHRAPPEN` (ADR 0081 punt 2). */
+/** The three mandatory parts of `Onderbouwing` for `PLEK_SCHRAPPEN` (ADR 0081 point 2). */
 export const ONDERBOUWING = ['Meting', 'Overname', 'Terugval'];
 const KOP_PLEK = 'Voorstel voor de plek';
 const KOP_ONDERBOUWING = 'Onderbouwing';
-/** Teksttreden: het bewijs is `baseline: …` of `geen baseline: <reden>` (ADR 0107, spec gedragsbaseline). */
+/** Text steps: the evidence is `baseline: …` or `geen baseline: <reden>` (ADR 0107, spec gedragsbaseline). */
 export const TEKSTTREDEN = ['Skill', 'Padregel', 'AGENTS.md'];
-/** Paden waarvan een baseline er minstens één in de diff vraagt (ADR 0107 punt 1): mappen en exacte bestanden. */
+/** Paths of which a baseline asks for at least one in the diff (ADR 0107 point 1): directories and exact files. */
 export const TEKSTPADEN = ['.claude/agents/', '.claude/skills/', '.claude/rules/'];
 const TEKSTBESTANDEN = ['AGENTS.md', 'CLAUDE.md'];
 export const GEEN_ANTWOORD = '_No response_';
@@ -37,8 +41,8 @@ function ontquote(waarde) {
 }
 
 /**
- * De velden van `.github/ISSUE_TEMPLATE/leerpunt.yml` in de vaste opmaak die `leerpunt-sjabloon.test.ts` bewaakt: per veld
- * het label, of het verplicht is en de opties van een keuzelijst.
+ * The fields of `.github/ISSUE_TEMPLATE/leerpunt.yml` in the fixed layout that `leerpunt-sjabloon.test.ts` guards: per
+ * field the label, whether it is mandatory and the options of a choice list.
  * @param {string} tekst @returns {Veld[]}
  */
 export function leesSjabloon(tekst) {
@@ -62,7 +66,7 @@ export function leesSjabloon(tekst) {
 }
 
 /**
- * De `### `-koppen van een issuebody met hun waarde, in volgorde.
+ * The `### ` headings of an issue body with their value, in order.
  * @param {string} body @returns {{ kop: string, waarde: string }[]}
  */
 export function bodyKoppen(body) {
@@ -111,8 +115,8 @@ function leeg(waarde) {
 }
 
 /**
- * De fouten van een leerpunt-issue tegen het sjabloon (AC-5): ontbrekende kop, lege verplichte waarde, onbekende waarde in
- * een keuzelijst, verkeerde volgorde. Leeg = het issue klopt. English headings and options count as their Dutch form; a
+ * The errors of a lesson issue against the template (AC-5): missing heading, empty mandatory value, unknown value in a
+ * choice list, wrong order. Empty = the issue holds. English headings and options count as their Dutch form; a
  * heading in both forms is an error (spec english-conversion-expand, AC-22, D23).
  * @param {string} body @param {Veld[]} velden @param {number} [nummer] the issue number for the D23 message
  * @returns {string[]}
@@ -144,7 +148,7 @@ function waardeVan(koppen, naam) {
   return koppen.find(({ kop }) => kop === naam)?.waarde ?? '';
 }
 
-/** De plek uit een issuebody, of '' (spec leerlus-herzien AC-3). @param {string} body */
+/** The place from an issue body, or '' (spec leerlus-herzien AC-3). @param {string} body */
 export function plekVan(body) {
   return waardeVan(canoniekeKoppen(body), KOP_PLEK);
 }
@@ -153,8 +157,8 @@ export function plekVan(body) {
 const DEEL = new RegExp(`^${alternation('rationalePart')}`);
 
 /**
- * Bij plek `Schrappen of vereenvoudigen` moet `Onderbouwing` per deel een regel `<deel>: <tekst>` hebben, ook na `- ` of
- * met `**` of na `1. ` (spec leerlus-herzien AC-2). Bij een andere plek: geen eis.
+ * With place `Schrappen of vereenvoudigen`, `Onderbouwing` must have a line `<deel>: <tekst>` per part, also after `- `
+ * or with `**` or after `1. ` (spec leerlus-herzien AC-2). With another place: no requirement.
  * @param {{ kop: string, waarde: string }[]} koppen @returns {string[]}
  */
 function onderbouwingFouten(koppen) {
@@ -173,14 +177,14 @@ function onderbouwingFouten(koppen) {
   return ONDERBOUWING.filter((deel) => !heeft(deel)).map((deel) => `onderbouwing ontbreekt: ${deel}`);
 }
 
-/** @param {string[]} fouten @param {Veld[]} [velden] voor een hint per keuzeveld met een onbekende waarde */
+/** @param {string[]} fouten @param {Veld[]} [velden] for a hint per choice field with an unknown value */
 export function commentOnvolledig(fouten, velden = []) {
   return [COMMENT_ONVOLLEDIG, '', ...fouten.map((fout) => `- ${fout}`), ...keuzeHints(fouten, velden)].join('\n');
 }
 
 /**
- * Per keuzeveld met een onbekende waarde één hint met de toegestane opties (leerpunt #759): agents zetten toelichting
- * achter de waarde of kiezen een plekwaarde als Soort, en de foutregel alleen zei niet wat wel mag.
+ * Per choice field with an unknown value one hint with the allowed options (lesson #759): agents added an explanation
+ * after the value or chose a place value as Soort, and the error line alone did not say what was allowed.
  * @param {string[]} fouten @param {Veld[]} velden @returns {string[]}
  */
 function keuzeHints(fouten, velden) {
@@ -206,8 +210,8 @@ const MET_METING = BEWIJSVORM('meting:');
 const GEEN_BASELINE = BEWIJSVORM('geen baseline:');
 
 /**
- * De regels uit de sectie `## Leerpunt` van een PR-beschrijving (AC-1): `- #<nr>: trede <trede>; bewijs <pad>` of
- * `- #<nr>: trede <trede>; bewijs geen test: <reden>`. De parser van de bewijsjob en de issue-check.
+ * The lines from the section `## Leerpunt` of a PR description (AC-1): `- #<nr>: trede <trede>; bewijs <pad>` or
+ * `- #<nr>: trede <trede>; bewijs geen test: <reden>`. The parser of the evidence job and the issue check.
  * @param {string} body @returns {Regel[]}
  */
 export function leesLeerpuntSectie(body) {
@@ -252,9 +256,9 @@ export function soortBewijs(pad) {
 }
 
 /**
- * Toets één regel tegen trede, diff en soort bewijs (AC-2, AC-4). `geen test: <reden>` mag bij elke trede behalve de
- * teksttreden als de reden een integratie- of e2e-test noemt die de PR toevoegt of wijzigt; bij Skill, Padregel en
- * AGENTS.md is het bewijs `baseline:` of `geen baseline:` (spec gedragsbaseline AC-5). Geeft een fout of null.
+ * Checks one line against step, diff and kind of evidence (AC-2, AC-4). `geen test: <reden>` is allowed at every step
+ * except the text steps when the reason names an integration or e2e test that the PR adds or changes; for Skill, Padregel
+ * and AGENTS.md the evidence is `baseline:` or `geen baseline:` (spec gedragsbaseline AC-5). Returns an error or null.
  * @param {Regel} regel @param {Set<string>} diff
  */
 export function regelFout(regel, diff) {
@@ -286,7 +290,7 @@ function testFout(regel, diff, naam) {
   return null;
 }
 
-/** `zonder <a>/3, met <b>/3 (<model>)` (spec gedragsbaseline): de tellingen toetst `baselineFout` apart. */
+/** `zonder <a>/3, met <b>/3 (<model>)` (spec gedragsbaseline): `baselineFout` checks the counts separately. */
 const BASELINE = /^zonder\s+([0-3])\/3,\s*met\s+([0-3])\/3\s*\(\s*(\S[^()]*?)\s*\)$/;
 
 /** `zonder`/`without` at the start and `met`/`with` after the comma of a baseline value. */
@@ -312,8 +316,8 @@ function isTekstpad(pad) {
 }
 
 /**
- * Toets `baseline:` en `geen baseline:` (spec gedragsbaseline AC-3, AC-5): eerst de trede, dan de reden of de vorm, dan
- * `met`, dan `zonder`, dan de diff. `geen baseline:` vraagt alleen een reden (besluit eigenaar 2026-11-22, OV-1b).
+ * Checks `baseline:` and `geen baseline:` (spec gedragsbaseline AC-3, AC-5): first the step, then the reason or the form,
+ * then `met`, then `zonder`, then the diff. `geen baseline:` asks only for a reason (owner decision 2026-11-22, OV-1b).
  * @param {Regel} regel @param {Set<string>} diff @param {string} naam
  */
 function baselineFout(regel, diff, naam) {
@@ -342,7 +346,7 @@ const RUNSTART = new RegExp(`^(?:${RUNSOORT})\\s+\\d`, 'i');
 /** The Dutch run word of a run-line word in any case (`Without` → `zonder`, `yes` → `ja`). @param {string | undefined} woord */
 const runWoord = (woord) => nl('lessonEvidence', (woord ?? '').toLowerCase());
 
-/** Een regel zonder opsommingsteken, nummer of `**` (zoals `onderbouwingFouten`). @param {string} regel */
+/** A line without bullet, number or `**` (like `onderbouwingFouten`). @param {string} regel */
 function kaal(regel) {
   return regel
     .replace(/^\s*(?:[-*]|\d+\.)\s+/, '')
@@ -351,7 +355,7 @@ function kaal(regel) {
 }
 
 /**
- * De regels van het blok `### Scenario #<nr>` binnen `## Leerpunt`, tot de volgende kop van niveau 1 tot en met 3, of null.
+ * The lines of the block `### Scenario #<nr>` inside `## Leerpunt`, up to the next heading of level 1 to 3, or null.
  * @param {string} body @param {number} nummer @returns {string[] | null}
  */
 function scenarioBlok(body, nummer) {
@@ -371,7 +375,7 @@ function scenarioBlok(body, nummer) {
   return (volgende === -1 ? rest : rest.slice(0, volgende)).map(kaal);
 }
 
-/** De labels zonder waarde: een waarde loopt door tot het volgende label of de eerste runregel. @param {string[]} blok */
+/** The labels without a value: a value runs on up to the next label or the first run line. @param {string[]} blok */
 function legeLabels(blok) {
   /** @type {Map<string, string>} */
   const waarden = new Map();
@@ -388,7 +392,7 @@ function legeLabels(blok) {
 }
 
 /**
- * Het aantal ja per soort uit precies één runregel per `zonder 1-3` en `met 1-3`, of null als dat niet klopt.
+ * The number of yes per kind from exactly one run line per `zonder 1-3` and `met 1-3`, or null when that does not hold.
  * @param {string[]} blok @returns {{ zonder: number, met: number } | null}
  */
 function runTellingen(blok) {
@@ -404,8 +408,8 @@ function runTellingen(blok) {
 }
 
 /**
- * Toets het scenarioblok bij een `baseline:`-regel (spec gedragsbaseline AC-4): eerst de kop, dan de labels (één fout per
- * label), dan de runregels, dan de tellingen tegen de bewijsregel.
+ * Checks the scenario block for a `baseline:` line (spec gedragsbaseline AC-4): first the heading, then the labels (one
+ * error per label), then the run lines, then the counts against the evidence line.
  * @param {string} body @param {Regel} regel @returns {string[]}
  */
 export function scenarioFout(body, regel) {
@@ -425,7 +429,7 @@ export function scenarioFout(body, regel) {
   ];
 }
 
-/** `<voor> → <na> (<bron>)`: voor en na beginnen met een cijfer, de bron is niet leeg (spec leerlus-herzien AC-3). */
+/** `<voor> → <na> (<bron>)`: before and after start with a digit, the source is not empty (spec leerlus-herzien AC-3). */
 const METING = /^\d[^→>]*?\s*(?:→|->)\s*\d[^→>]*\(\s*\S[^()]*\)\s*$/;
 
 /** @param {Regel} regel @param {string} naam */
@@ -438,9 +442,9 @@ function metingFout(regel, naam) {
 }
 
 /**
- * Het plan van de bewijsjob (AC-1, AC-2, AC-4): welke leerpunten de PR sluit, of elk een geldige regel heeft, en welke
- * testbestanden op basis en head draaien.
- * Bij trede `Schrappen of vereenvoudigen` moet het issue zelf die plek hebben (spec leerlus-herzien AC-3).
+ * The plan of the evidence job (AC-1, AC-2, AC-4): which lessons the PR closes, whether each has a valid line, and which
+ * test files run on base and head.
+ * With step `Schrappen of vereenvoudigen` the issue itself must have that place (spec leerlus-herzien AC-3).
  * @param {{ gesloten: { nummer: number, labels: string[], body?: string }[], body: string, diff: string[] }} invoer
  */
 export function bewijsPlan({ gesloten, body, diff }) {
@@ -469,7 +473,7 @@ export function bewijsPlan({ gesloten, body, diff }) {
     else if (regel.pad !== null && !runs.some((run) => run.pad === regel.pad))
       runs.push({ pad: regel.pad, soort: soortBewijs(regel.pad) ?? 'unit' });
   }
-  // Leerpunt #717: een regel voor een issue dat de PR niet sluit, draait geen proef en sluit het issue niet bij de merge.
+  // Lesson #717: a line for an issue that the PR does not close runs no trial and does not close the issue at the merge.
   const sluit = new Set(gesloten.map(({ nummer }) => nummer));
   for (const { nummer } of regels.filter((r) => !sluit.has(r.nummer)))
     fouten.push(
@@ -485,10 +489,10 @@ function isAssertie(test) {
 }
 
 /**
- * Uitslag van één vitest-run uit het JSON-verslag, alleen voor het bewijsbestand (vitest filtert op deelstring, dus
- * `a.test.ts` neemt ook `a.test.tsx` mee). Een gefaalde test telt alleen als assertie bij een `AssertionError`; elke andere
- * fout is een laadfout. Zo telt een ontbrekende export op de basis (`TypeError: … is not a function`, vite geeft `undefined`
- * in plaats van een importfout) niet als bewijs (spec randgeval "nieuwe helper die op de basis niet bestaat").
+ * Result of one vitest run from the JSON report, only for the evidence file (vitest filters on a substring, so
+ * `a.test.ts` also takes `a.test.tsx`). A failed test counts as an assertion only with an `AssertionError`; every other
+ * error is a load error. So a missing export on the base (`TypeError: … is not a function`, vite gives `undefined`
+ * instead of an import error) does not count as evidence (spec edge case "nieuwe helper die op de basis niet bestaat").
  * @param {unknown} verslag @param {string} pad @returns {RunUitslag}
  */
 export function leesVitest(verslag, pad) {
@@ -507,21 +511,21 @@ export function leesVitest(verslag, pad) {
     assertieFouten += asserties;
     if (asserties < gefaald.length || (veld(bestand, 'status') === 'failed' && gefaald.length === 0)) laadFout = true;
   }
-  // Alles overgeslagen is geen groen: er moet minstens één test echt slagen.
+  // Everything skipped is not green: at least one test must really pass.
   if (!laadFout && assertieFouten === 0 && geslaagd === 0) laadFout = true;
   return { status: laadFout ? 'laadfout' : assertieFouten > 0 ? 'rood' : 'groen', assertieFouten, laadFout };
 }
 
-/** tsc-codes voor een ontbrekend bestand of een ontbrekende export: geen bewijs (AC-3). */
+/** tsc codes for a missing file or a missing export: no evidence (AC-3). */
 export const TYPE_LAADFOUT = /\berror TS(2305|2307|2614|2724|2792|6053)\b/;
 
-/** tsc-codes van een onbruikbare projectconfiguratie (pad bestaat niet, onleesbaar, geen invoer): geen bewijs (#814). */
+/** tsc codes of an unusable project configuration (path does not exist, unreadable, no input): no evidence (#814). */
 const TYPE_CONFIGFOUT = new Set(['5058', '5083', '18003']);
 
 /**
- * Uitslag van een typetest uit de exitstatus en uitvoer van `tsc` (AC-3): 0 is groen; een ontbrekend bestand of een
- * ontbrekende export is een laadfout; een compiler die niet startte, een uitvoer zonder `error TS`-diagnose of alleen
- * configuratiefouten ook (leerpunt #814); elke andere compileerfout is rood.
+ * Result of a type test from the exit status and output of `tsc` (AC-3): 0 is green; a missing file or a missing export
+ * is a load error; a compiler that did not start, an output without an `error TS` diagnostic or only configuration
+ * errors too (lesson #814); every other compile error is red.
  * @param {number | null} status @param {string} uitvoer @returns {RunUitslag}
  */
 export function typeUitslag(status, uitvoer) {
@@ -534,9 +538,9 @@ export function typeUitslag(status, uitvoer) {
 }
 
 /**
- * Het oordeel over één bewijsbestand (AC-3): op de basis rood op een assertie (bij een typetest: rood), op de head groen.
+ * The verdict on one evidence file (AC-3): on the base red on an assertion (for a type test: red), on the head green.
  * @param {{ pad: string, soort: string }} run @param {{ basis: RunUitslag, head: RunUitslag }} uitslag
- * @returns {string | null} fout of null
+ * @returns {string | null} error or null
  */
 export function runOordeel(run, { basis, head }) {
   const beide = `basis ${basis.status}, head ${head.status}`;
@@ -550,8 +554,8 @@ export function runOordeel(run, { basis, head }) {
 /** @typedef {{ body: string, association: string, id?: unknown }} Comment */
 
 /**
- * Het GitHub-id van één element van `leerpunt.accounts` (spec leerlus-bewijs AC-22), of null als het element niet precies
- * `{ id: <positief geheel getal>, login: <tekst> }` is.
+ * The GitHub id of one element of `leerpunt.accounts` (spec leerlus-bewijs AC-22), or null when the element is not
+ * exactly `{ id: <positief geheel getal>, login: <tekst> }`.
  * @param {unknown} element @returns {number | null}
  */
 function accountId(element) {
@@ -563,8 +567,8 @@ function accountId(element) {
 }
 
 /**
- * De eigenaar-ids uit `leerpunt.accounts` van .claude/gates.json (AC-22), of null als de lijst ontbreekt, leeg is of één
- * ongeldig element heeft. Gedeeld door de issue-check (fail closed) en `check-docs` (vormregel).
+ * The owner ids from `leerpunt.accounts` of .claude/gates.json (AC-22), or null when the list is missing, empty or has
+ * one invalid element. Shared by the issue check (fail closed) and `check-docs` (shape rule).
  * @param {unknown} accounts @returns {Set<number> | null}
  */
 export function eigenaarIds(accounts) {
@@ -580,8 +584,8 @@ export function eigenaarIds(accounts) {
 }
 
 /**
- * Telt deze comment als die van een eigenaaraccount (AC-22)? Alleen `id` (`user.id`) beslist; `association` niet.
- * @param {Set<number> | null} ids uit `eigenaarIds` @param {Comment} comment
+ * Does this comment count as one from an owner account (AC-22)? Only `id` (`user.id`) decides; `association` does not.
+ * @param {Set<number> | null} ids from `eigenaarIds` @param {Comment} comment
  */
 export function vanEigenaar(ids, comment) {
   return ids !== null && typeof comment.id === 'number' && ids.has(comment.id);
@@ -591,8 +595,8 @@ export function vanEigenaar(ids, comment) {
 const ACHTERHAALD = new RegExp(`^\\s*${pairAlternation('ownerComment', 'achterhaald:')}\\s*\\S`, 'i');
 
 /**
- * Het sluitoordeel (AC-6): gemergde PR die het issue sluit met een regel voor dit nummer in `## Leerpunt`, of een comment
- * `achterhaald: <reden>` van een eigenaaraccount uit `accounts` (AC-22).
+ * The close verdict (AC-6): a merged PR that closes the issue with a line for this number in `## Leerpunt`, or a comment
+ * `achterhaald: <reden>` from an owner account in `accounts` (AC-22).
  * @param {number} nummer
  * @param {{ prs: { merged: boolean, body: string }[], comments: Comment[], accounts?: unknown }} bron
  * @returns {'bewijs' | 'achterhaald' | 'zonder-bewijs'}
@@ -608,9 +612,9 @@ export function sluitOordeel(nummer, { prs, comments, accounts }) {
 }
 
 /**
- * Het `data`-deel van een GraphQL-antwoord, of een fout. GitHub geeft bij een fout vaak HTTP 200 met `errors`; zonder deze
- * toets zou ontbrekende data als een lege lijst tellen en een verplichte check stil slagen.
- * @param {unknown} antwoord @param {string[]} pad sleutels onder `data` die er moeten zijn @returns {unknown}
+ * The `data` part of a GraphQL response, or an error. On an error GitHub often gives HTTP 200 with `errors`; without this
+ * check missing data would count as an empty list and a mandatory check would pass silently.
+ * @param {unknown} antwoord @param {string[]} pad keys under `data` that must be there @returns {unknown}
  */
 export function graphqlData(antwoord, pad) {
   const fouten = lijst(veld(antwoord, 'errors'));
@@ -625,18 +629,12 @@ export function graphqlData(antwoord, pad) {
 }
 
 /**
- * Een vitest-uitslag samen met de exitstatus: groen telt alleen bij status 0. Een run die faalt zonder gefaalde assertie
- * (bijv. een onafgehandelde fout) is geen bewijs op de basis en geen groen op de head: laadfout.
+ * A vitest result together with the exit status: green counts only with status 0. A run that fails without a failed
+ * assertion (e.g. an unhandled error) is no evidence on the base and no green on the head: load error.
  * @param {RunUitslag} uitslag @param {number | null} status @returns {RunUitslag}
  */
 export function metExit(uitslag, status) {
   return status !== 0 && uitslag.status === 'groen' ? { ...uitslag, status: 'laadfout', laadFout: true } : uitslag;
-}
-
-/** @param {unknown} waarde @param {string} sleutel @returns {unknown} */
-export function veld(waarde, sleutel) {
-  if (typeof waarde !== 'object' || waarde === null) return undefined;
-  return Object.entries(waarde).find(([k]) => k === sleutel)?.[1];
 }
 
 /** @param {unknown} waarde @returns {unknown[]} */

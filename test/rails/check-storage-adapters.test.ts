@@ -4,11 +4,12 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { adapterFouten } from '../../scripts/kit/check-storage-adapters.mjs';
 
-// Spec files, AC-30 (tweede deel): `pnpm check:storage-adapters` faalt voor een defineFileStorage-adapter zonder testbestand
-// dat fileStorageContract op die adapter draait. De fixture-repo's staan in test/rails/fixtures/storage-adapters/<geval>/ als
-// bestanden met de extensie .fixture (zodat ze niet in typecheck, lint of depcruise komen); elke test kopieert er één naar een
-// tijdelijke map onder TMPDIR (test/setup/tmp-root.ts ruimt op) en haalt de extensie weg. Wat de check meldt (de naam
-// adapterFouten, bronbestand en het woord fileStorageContract) staat in de koppelnotitie van deel A.
+// Spec files, AC-30 (second part): `pnpm check:storage-adapters` fails for a defineFileStorage adapter without a test
+// file that runs fileStorageContract on that adapter. The fixture repos are in
+// test/rails/fixtures/storage-adapters/<geval>/ as files with the extension .fixture (so they stay out of typecheck,
+// lint and depcruise); each test copies one to a temporary directory under TMPDIR (test/setup/tmp-root.ts cleans up)
+// and strips the extension. What the check reports (the name adapterFouten, source file and the word
+// fileStorageContract) is in the integration note of part A.
 
 const repo = path.join(import.meta.dirname, '../..');
 const FIXTURES = path.join(import.meta.dirname, 'fixtures/storage-adapters');

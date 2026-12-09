@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 
-// claude-sandbox-werkstraat/AC-6: rolhekbeslissingen voor de dagelijkse HEAD-vorm en algemene branchnamen.
-// Force/hookomzeiling/merge/zelfreview: rolhek.test.ts; gh/API-omzeilingen en lokale merges: rolhek-gh-allowlist.test.ts.
+// claude-sandbox-werkstraat/AC-6: role gate decisions for the daily HEAD form and general branch names.
+// Force/hook bypass/merge/self-review: rolhek.test.ts; gh/API bypasses and local merges: rolhek-gh-allowlist.test.ts.
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 
 function result(command: string, branch = 'claude/sandbox-runtime', role = 'hoofdsessie') {

@@ -1,8 +1,8 @@
 import type { MiddlewareHandler } from 'hono';
 
-// CSRF-controle volgens ADR 0041: voor elk request behalve GET, HEAD en OPTIONS moet het mediatype application/json zijn,
-// minstens een van Sec-Fetch-Site en Origin aanwezig zijn, en elke aanwezige header kloppen. Een header die dubbel of als
-// lijst voorkomt (de Fetch-standaard voegt dubbele headers samen met ", "), telt als niet kloppend.
+// CSRF check per ADR 0041: for every request except GET, HEAD and OPTIONS the media type must be application/json,
+// at least one of Sec-Fetch-Site and Origin must be present, and every present header must match. A header that occurs
+// twice or as a list (the Fetch standard joins duplicate headers with ", ") counts as not matching.
 const SAFE_METHODS: ReadonlySet<string> = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 function single(value: string | null): string | null | false {
@@ -26,7 +26,7 @@ export function isCsrfSafe(request: Request, appOrigin: string | undefined): boo
   return origin === null || (appOrigin !== undefined && origin === appOrigin);
 }
 
-// Zonder appOrigin wordt elk request met een Origin-header geweigerd (veilige standaard).
+// Without appOrigin every request with an Origin header is refused (safe default).
 export function csrf(appOrigin: string | undefined): MiddlewareHandler {
   return async (c, next) => {
     if (!isCsrfSafe(c.req.raw, appOrigin)) {

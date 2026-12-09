@@ -1,6 +1,6 @@
-# Achterstand in dependency-updates (spec dependency-achterstand): wekelijks, na de Renovate-run van maandagochtend, rood als
-# een Renovate-PR te lang openstaat (14 dagen, beveiliging 7, major 60) of rode CI heeft, of Renovate een update niet als PR
-# kan openen of een fout meldt. Leest alleen; geen PR-check, zodat een hangende update geen andere PR rood maakt (R-CI-01).
+# Backlog in dependency updates (spec dependency-achterstand): weekly, after the Renovate run of Monday morning, red when
+# a Renovate PR stays open too long (14 days, security 7, major 60) or has red CI, or Renovate cannot open an update as a PR
+# or reports an error. Only reads; no PR check, so that a pending update turns no other PR red (R-CI-01).
 name: dependency-achterstand
 
 on:

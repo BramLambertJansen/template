@@ -9,8 +9,8 @@ import { SEED_ACCOUNTS } from '../../src/api/dev/seed-accounts.ts';
 import { roles } from '../../src/shared/roles.ts';
 import { APP_ORIGIN, Browser, createTestApp } from './harness.ts';
 
-// Dev-rolwisselaar (ADR 0043) tegen de echte Better Auth: snel wisselen vanaf één IP loopt niet tegen de rate limit van
-// het inloggen aan (dat gaf lokaal een 500 na drie wissels), en de admin krijgt een MFA-sessie.
+// Dev role switcher (ADR 0043) against the real Better Auth: switching quickly from one IP does not run into the rate limit of
+// signing in (locally that gave a 500 after three switches), and the admin gets an MFA session.
 const { auth, pool, withUser } = createTestApp();
 const gateway = authGateway(auth);
 const app = buildApp({
@@ -35,7 +35,7 @@ afterAll(async () => {
   await pool.end();
 });
 
-// inloggat-dichten/AC-14: de eenmalige TOTP-claim breekt de dev-login niet.
+// inloggat-dichten/AC-14: the one-time TOTP claim does not break the dev login.
 test('tien wissels achter elkaar vanaf één IP: elke keer 204 en een sessie met de juiste sterkte', async () => {
   const browser = new Browser(app);
   const seen: string[] = [];

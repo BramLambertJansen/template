@@ -1,29 +1,31 @@
-// check:secdef (AGENTS.md "`security definer` alleen met `set search_path = ''`, volledig gekwalificeerde namen en eigenaar
-// `app_definer`", framework §6): leest db/migrations op volgorde, zonder database. Elke `create function`/`create procedure` met
-// `security definer`:
-//  1. heeft in de kop `set search_path = ''` (of `to ''`), niets anders;
-//  2. heeft zelf een schemanaam, en noemt in de body tabellen (na from, join, insert into, update, merge into, truncate, lock)
-//     en functies (`naam(`) alleen met schema (`public.x`, `pg_catalog.y`). SQL-syntax als `exists (`, `coalesce(` en
-//     typemodifiers als `numeric(` tellen niet; namen uit een eigen `with` ook niet;
-//  3. is aan het eind van de migratie waarin hij ontstaat of wijzigt van `app_definer` (`alter function … owner to app_definer`).
-//     `create or replace` houdt de eigenaar van de vorige versie, zoals Postgres;
-//  4. heeft geen overload (over alle migraties heen), zodat koppelen op naam klopt.
-// Fail-closed: `alter function … security definer` faalt, en `security definer` op een plek die de check niet als create leest
-// (een do-blok, dynamische SQL) ook.
+// check:secdef (AGENTS.md "`security definer` only with `set search_path = ''`, fully qualified names, owner
+// `app_definer`", framework §6): reads db/migrations in order, without a database. Every `create function`/
+// `create procedure` with `security definer`:
+//  1. has in the header `set search_path = ''` (or `to ''`), nothing else;
+//  2. has a schema name itself, and names in the body tables (after from, join, insert into, update, merge into,
+//     truncate, lock) and functions (`naam(`) only with a schema (`public.x`, `pg_catalog.y`). SQL syntax such as
+//     `exists (`, `coalesce(` and type modifiers such as `numeric(` do not count; names from an own `with` neither;
+//  3. is owned by `app_definer` at the end of the migration in which it is created or changed
+//     (`alter function … owner to app_definer`). `create or replace` keeps the owner of the previous version, like
+//     Postgres;
+//  4. has no overload (across all migrations), so linking by name holds.
+// Fail-closed: `alter function … security definer` fails, and so does `security definer` in a place the check does not
+// read as a create (a do block, dynamic SQL).
 //
-// Views (roadmap stuk 4): een view zonder `security_invoker = true` leest met de rechten van zijn eigenaar, net als een
-// security definer-functie (zoals app.accounts, ADR 0043). Zo'n view:
-//  5. heeft een schemanaam en `security_barrier` (het filter gaat vóór filters van de aanroeper);
-//  6. noemt tabellen en functies alleen met schema (regel 2);
-//  7. filtert op de actor: de `where` roept een functie uit schema app aan (bijv. `(select app.is_mfa_admin())`);
-//  8. is aan het eind van zijn migratie van `app_definer` (`alter view … owner to app_definer`).
-// Een view met `security_invoker` aan (een waarde die Postgres als waar leest) valt onder de RLS van de aanroeper en hoeft
-// niets. Fail-closed: een materialized view (ook unlogged), view-opties wijzigen, hernoemen of verplaatsen via alter, een
-// view of eigenaar wisselen in een do-blok of dynamische SQL, en een definer-view met union, except of intersect falen (dus
-// ook een recursieve definer-view: maak die security_invoker).
-// Het actorfilter (7) is een heuristiek: hij ziet een `app.`-functie na `where`, niet of die het echte filter is.
-// De pgTAP-functiecatalogus (db/tests/functies.sql, in test:db) controleert eigenaar en search_path daarnaast in de database;
-// deze check vangt het eerder (gate:fast) en controleert ook de namen. Twijfel telt als fout: herschrijf de SQL of vraag de eigenaar.
+// Views (roadmap part 4): a view without `security_invoker = true` reads with the rights of its owner, just like a
+// security definer function (such as app.accounts, ADR 0043). Such a view:
+//  5. has a schema name and `security_barrier` (the filter goes before filters of the caller);
+//  6. names tables and functions only with a schema (rule 2);
+//  7. filters on the actor: the `where` calls a function from schema app (e.g. `(select app.is_mfa_admin())`);
+//  8. is owned by `app_definer` at the end of its migration (`alter view … owner to app_definer`).
+// A view with `security_invoker` on (a value Postgres reads as true) falls under the RLS of the caller and needs
+// nothing. Fail-closed: a materialized view (also unlogged), changing view options, renaming or moving through alter,
+// switching a view or owner in a do block or dynamic SQL, and a definer view with union, except or intersect fail (so
+// also a recursive definer view: make it security_invoker).
+// The actor filter (7) is a heuristic: it sees an `app.` function after `where`, not whether it is the real filter.
+// The pgTAP function catalogue (db/tests/functies.sql, in test:db) also checks owner and search_path in the database;
+// this check catches it earlier (gate:fast) and checks the names too. Doubt counts as an error: rewrite the SQL or ask
+// the owner.
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -47,16 +49,16 @@ const DROP_VIEW = new RegExp(
   String.raw`^\s*drop\s+(?:materialized\s+)?view\s+(?:if\s+exists\s+)?(${NAAM}(?:\s*,\s*${NAAM})*)`,
   'i',
 );
-// Ergens in een statement, ook in een body of string: een view maken, of een view of tabel van eigenaar of opties wisselen.
+// Anywhere in a statement, also in a body or string: creating a view, or switching owner or options of a view or table.
 const VIEW_OVERAL =
   /\bcreate\s+(?:or\s+replace\s+)?(?:(?:temp|temporary|unlogged)\s+)?(?:recursive\s+)?(?:materialized\s+)?view\b/gi;
 const ALTER_VIEW_OVERAL = /\balter\s+(?:materialized\s+)?(?:view|table)\b[^;]*?\b(?:owner\s+to|set\s*\(|reset\s*\()/gi;
-// Waarden die Postgres (parse_bool) als waar leest; alles anders telt niet als aan.
+// Values Postgres (parse_bool) reads as true; anything else does not count as on.
 const WAAR = new Set(['t', 'tr', 'tru', 'true', 'y', 'ye', 'yes', 'on', '1']);
 const TOKEN = /--[^\n]*|\/\*[\s\S]*?\*\/|'(?:[^']|'')*'|"(?:[^"]|"")*"|\$(?:[A-Za-z_]\w*)?\$|[^-/'"$;]+|[\s\S]/y;
 const TEKST = /'(?:[^']|'')*'/g;
 const BODY = /\uE001[^\uE001\uE002]*\uE002/g;
-// Gevolgd door `(` maar geen functieaanroep: SQL- en PL/pgSQL-syntax, en typemodifiers (typen vallen buiten deze check).
+// Followed by `(` but no function call: SQL and PL/pgSQL syntax, and type modifiers (types fall outside this check).
 const SYNTAX = new Set(
   (
     'all and any array as atomic between by case cast check coalesce conflict cube default distinct do else elsif except ' +
@@ -67,7 +69,7 @@ const SYNTAX = new Set(
   ).split(' '),
 );
 
-// Typen van meer woorden: het eerste woord is dan geen argumentnaam.
+// Types of several words: the first word is then no argument name.
 const TYPE_BEGIN = new Set(['bit', 'char', 'character', 'double', 'interval', 'national', 'time', 'timestamp']);
 
 /** @typedef {{ naam: string, sql: string }} Migratie */
@@ -75,8 +77,8 @@ const TYPE_BEGIN = new Set(['bit', 'char', 'character', 'double', 'interval', 'n
 /** @typedef {{ secdef: boolean, eigenaar: string | null, signaturen: Set<string> }} Functie */
 
 /**
- * Haalt commentaar weg (regels blijven staan) en zet dollar-gequote bodies als code tussen \uE001 en \uE002.
- * Bovenaan wordt een `;` een \0, zodat statements te splitsen zijn; in een body blijft hij staan.
+ * Removes comments (lines stay) and puts dollar-quoted bodies as code between \uE001 and \uE002.
+ * At the top level a `;` becomes a \0, so statements can be split; in a body it stays.
  * @param {string} sql
  * @param {boolean} boven
  * @returns {string}
@@ -115,11 +117,12 @@ export function statements(sql) {
     .filter(({ tekst }) => tekst.trim() !== '');
 }
 
-// De down-markering zoals dbmate haar herkent: elke regel die zo begint, ook in een string of body (spec migratiepoorten).
+// The down marker as dbmate recognizes it: every line that starts like this, also in a string or body (spec
+// migratiepoorten).
 const DOWN_MARKERING = /^--\s*migrate:down/;
 
 /**
- * Het nummer (0-gebaseerd) van de regel met de down-markering, of -1.
+ * The number (0-based) of the line with the down marker, or -1.
  * @param {string} sql
  */
 export function downRegel(sql) {
@@ -127,7 +130,8 @@ export function downRegel(sql) {
 }
 
 /**
- * Alleen de up-sectie: alles vanaf de down-markering wordt witruimte, met dezelfde regels (spec migratiepoorten, regel 6).
+ * Only the up section: everything from the down marker on becomes whitespace, with the same lines (spec
+ * migratiepoorten, rule 6).
  * @param {string} sql
  */
 export function upDeel(sql) {
@@ -146,7 +150,7 @@ function normaal(naam) {
 }
 
 /**
- * Zonder dollar-bodies, ook geneste (`execute $q$ … $q$` in een body).
+ * Without dollar bodies, also nested ones (`execute $q$ … $q$` in a body).
  * @param {string} tekst
  * @returns {string}
  */
@@ -156,7 +160,8 @@ export function zonderBodies(tekst) {
 }
 
 /**
- * De kop van een create-statement: zonder dollar-body en zonder SQL-standaard-body (`return …`, `begin atomic`).
+ * The header of a create statement: without a dollar body and without an SQL-standard body (`return …`,
+ * `begin atomic`).
  * @param {string} tekst
  */
 function kop(tekst) {
@@ -170,7 +175,7 @@ function kop(tekst) {
  * @returns {string[]}
  */
 function searchPathFouten(kopTekst) {
-  // De hele lijst, ook na een '' (spec migratiepoorten, regel 7): `'', public` is niet leeg.
+  // The whole list, also after a '' (spec migratiepoorten, rule 7): `'', public` is not empty.
   const waarde = String.raw`(?:'(?:[^']|'')*'|[^\s',]+)`;
   const lijst = new RegExp(String.raw`\bset\s+search_path\s*(?:=|\bto\b)\s*(${waarde}(?:\s*,\s*${waarde})*)`, 'gi');
   const waarden = [...kopTekst.matchAll(lijst)].map(([, gevonden = '']) => gevonden);
@@ -182,7 +187,7 @@ function searchPathFouten(kopTekst) {
 }
 
 /**
- * De code waarin namen gekwalificeerd moeten zijn: na de functienaam, zonder tekst, met een eventuele body in quotes.
+ * The code in which names must be qualified: after the function name, without text, with a possible body in quotes.
  * @param {string} tekst
  * @param {number} vanaf
  */
@@ -194,9 +199,9 @@ function code(tekst, vanaf) {
 }
 
 /**
- * Tabellen die de eerste-naam-regel niet ziet (spec migratiepoorten, regel 9): elke volgende naam in een kommalijst na
- * `from`, en de bron na `using` in `delete from … using` en `merge into … using`. Een naam gevolgd door `(` is een
- * functieaanroep; die toetst de aanroepregel.
+ * Tables the first-name rule does not see (spec migratiepoorten, rule 9): every next name in a comma list after
+ * `from`, and the source after `using` in `delete from … using` and `merge into … using`. A name followed by `(` is a
+ * function call; the call rule checks it.
  * @param {string} body
  * @returns {string[]}
  */
@@ -216,7 +221,7 @@ function extraTabellen(body) {
 }
 
 /**
- * Namen zonder schema in de body: tabellen na from/join/insert into/… en functieaanroepen.
+ * Names without a schema in the body: tables after from/join/insert into/… and function calls.
  * @param {string} body
  * @returns {string[]}
  */
@@ -231,7 +236,7 @@ function ongekwalificeerd(body) {
       ),
     ].map(([, naam = '']) => normaal(naam)),
   );
-  // extract(epoch from x) en dergelijke: `from` daarin noemt geen tabel.
+  // extract(epoch from x) and the like: `from` in it names no table.
   const zonderSyntax = body.replace(/\b(?:extract|substring|trim|position|overlay)\s*\([^()]*\)/gi, ' x ');
   const tabel = new RegExp(
     String.raw`(\w+\s+)?\b(?:from|join|insert\s+into|merge\s+into|update|truncate(?:\s+table)?|lock(?:\s+table)?)\s+(?:only\s+)?(${NAAM}|\()`,
@@ -259,7 +264,7 @@ function ongekwalificeerd(body) {
 
 /**
  * @param {Statement} statement
- * @param {RegExpExecArray} m de match van CREATE
+ * @param {RegExpExecArray} m the match of CREATE
  * @returns {string[]}
  */
 function definitieFouten({ tekst }, m) {
@@ -270,9 +275,10 @@ function definitieFouten({ tekst }, m) {
 }
 
 /**
- * De argumenttypen tussen de haakjes vanaf `open`, zoals Postgres een functie herkent (zonder namen, defaults en OUT).
+ * The argument types between the parentheses from `open`, as Postgres identifies a function (without names, defaults
+ * and OUT).
  * @param {string} tekst
- * @param {number} open de index van `(`
+ * @param {number} open the index of `(`
  * @returns {string}
  */
 function signatuur(tekst, open) {
@@ -302,7 +308,7 @@ function signatuur(tekst, open) {
 
 /**
  * @param {Statement} statement
- * @param {RegExpExecArray} create de match van CREATE
+ * @param {RegExpExecArray} create the match of CREATE
  * @param {Map<string, Functie>} functies
  * @returns {{ naam: string, fouten: string[] }}
  */
@@ -340,7 +346,7 @@ function verwerkDrop(tekst, functies) {
 }
 
 /**
- * Verwerkt één statement: definities, eigenaren en drops in `functies`; fouten in de definitie terug.
+ * Processes one statement: definitions, owners and drops in `functies`; returns errors in the definition.
  * @param {Statement} statement
  * @param {Map<string, Functie>} functies
  * @returns {{ naam: string | null, fouten: string[] }}
@@ -360,8 +366,8 @@ function verwerk(statement, functies) {
   if (eigenaar !== undefined) functie.eigenaar = normaal(eigenaar);
   if (/\bsecurity\s+definer\b/i.test(tekst))
     return { naam, fouten: ['wordt security definer via alter; zet het in create function, met de search_path'] };
-  // Spec migratiepoorten, regel 8: de search_path van een security definer-functie staat alleen in de definitie.
-  // Ook met de naam tussen aanhalingstekens (`set "search_path" = …`, review K2).
+  // Spec migratiepoorten, rule 8: the search_path of a security definer function is only in the definition.
+  // Also with the name between quotes (`set "search_path" = …`, review K2).
   if (functie.secdef && /\b(?:set\s+"?search_path\b|reset\s+(?:"?search_path\b|all\b))/i.test(tekst))
     return {
       naam,
@@ -373,7 +379,7 @@ function verwerk(statement, functies) {
 }
 
 /**
- * Fail-closed: `security definer` op een plek die de check niet als create leest (do-blok, dynamische SQL, tekst).
+ * Fail-closed: `security definer` in a place the check does not read as a create (do block, dynamic SQL, text).
  * @param {string} tekst
  */
 function onbewaakt(tekst) {
@@ -385,13 +391,13 @@ function onbewaakt(tekst) {
 /** @typedef {{ definer: boolean, eigenaar: string | null }} View */
 
 /**
- * Of een view-optie aan staat: zonder waarde, of met een waarde die Postgres als waar leest (ook tussen quotes).
- * @param {string} tekst het create-statement
- * @param {RegExpExecArray} m de match van CREATE_VIEW
- * @param {string} sleutel bijv. security_invoker
+ * Whether a view option is on: without a value, or with a value Postgres reads as true (also between quotes).
+ * @param {string} tekst the create statement
+ * @param {RegExpExecArray} m the match of CREATE_VIEW
+ * @param {string} sleutel e.g. security_invoker
  */
 function optieAan(tekst, m, sleutel) {
-  // Alleen direct na de naam (en een eventuele kolomlijst), zodat een string in de select nooit voor opties doorgaat.
+  // Only directly after the name (and a possible column list), so a string in the select never passes for options.
   const rest = zonderBodies(tekst.slice(m.index + m[0].length));
   const opties = /^\s*(?:\([^)]*\)\s*)?with\s*\(([^)]*)\)\s*as\b/i.exec(rest)?.[1] ?? '';
   return opties.split(',').some((optie) => {
@@ -409,10 +415,10 @@ function optieAan(tekst, m, sleutel) {
 }
 
 /**
- * Fouten in de definitie van een view die met de rechten van zijn eigenaar leest (regels 5–7). Het actorfilter is een
- * heuristiek (een `app.`-functie na `where`); de review en pgTAP blijven de echte grens.
+ * Errors in the definition of a view that reads with the rights of its owner (rules 5–7). The actor filter is a
+ * heuristic (an `app.` function after `where`); the review and pgTAP stay the real boundary.
  * @param {string} tekst
- * @param {RegExpExecArray} m de match van CREATE_VIEW
+ * @param {RegExpExecArray} m the match of CREATE_VIEW
  * @returns {string[]}
  */
 function definerViewFouten(tekst, m) {
@@ -438,9 +444,9 @@ function definerViewFouten(tekst, m) {
 }
 
 /**
- * Fail-closed: een view maken, of eigenaar en opties van een view of tabel wisselen, op een plek die de check niet leest.
+ * Fail-closed: creating a view, or switching owner and options of a view or table, in a place the check does not read.
  * @param {string} tekst
- * @param {boolean} create het statement zelf is een create view die de check leest
+ * @param {boolean} create the statement itself is a create view that the check reads
  */
 function viewOnbewaakt(tekst, create) {
   const views = tekst.match(VIEW_OVERAL)?.length ?? 0;
@@ -492,7 +498,7 @@ function verwerkView(tekst, views) {
 }
 
 /**
- * Eigenaar wisselen mag; opties, naam en schema van een gevolgde view alleen via drop en create (or replace).
+ * Switching the owner is allowed; options, name and schema of a tracked view only through drop and create (or replace).
  * @param {string} tekst
  * @param {Map<string, View>} views
  * @returns {{ naam: string | null, fouten: string[] }}
@@ -522,8 +528,8 @@ function alterView(tekst, views) {
 }
 
 /**
- * Views (regels 5–8), per migratie; de eigenaar telt aan het eind van de migratie.
- * @param {readonly Migratie[]} migraties op volgorde (versie)
+ * Views (rules 5–8), per migration; the owner counts at the end of the migration.
+ * @param {readonly Migratie[]} migraties in order (version)
  * @returns {string[]}
  */
 export function viewRegels(migraties) {
@@ -550,7 +556,7 @@ export function viewRegels(migraties) {
 }
 
 /**
- * @param {readonly Migratie[]} migraties op volgorde (versie)
+ * @param {readonly Migratie[]} migraties in order (version)
  * @returns {string[]}
  */
 export function secdefRegels(migraties) {

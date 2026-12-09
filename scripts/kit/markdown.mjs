@@ -1,11 +1,11 @@
-// Markdown-herkenning die check-docs en zonder-prompt delen (CommonMark).
+// Markdown recognition that check-docs and zonder-prompt share (CommonMark).
 
-/** Een codespan sluit met een reeks backticks van dezelfde lengte (CommonMark), ook over regels heen. */
+/** A code span closes with a run of backticks of the same length (CommonMark), also across lines. */
 export const CODESPAN = /(?<!`)(`+)(?!`)[\s\S]*?(?<!`)\1(?!`)/g;
 export const HEK = /^ {0,3}(`{3,}|~{3,})/;
 
 /**
- * Een hek sluit alleen met hetzelfde teken, minstens even lang en zonder tekst erachter (CommonMark).
+ * A fence closes only with the same character, at least as long and without text after it (CommonMark).
  * @param {string} line @param {string} open
  */
 export function sluitHek(line, open) {

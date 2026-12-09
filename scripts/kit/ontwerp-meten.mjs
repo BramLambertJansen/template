@@ -291,7 +291,7 @@ function echtPad(pad) {
 /** @typedef {{ status: number, headers: Record<string, string> }} Stap */
 
 /**
- * Follows a redirect chain under own control: `haal` fetches one step without following a redirect. A target that
+ * Follows a redirect chain under its own control: `haal` fetches one step without following a redirect. A target that
  * `verzoekToegestaan` refuses is not fetched but logged; after 20 steps it stops (toegestaan: false) and the target
  * no longer fetched is under `geblokkeerd`. `url` is the step that gave the final response.
  * @template {Stap} T
@@ -314,7 +314,7 @@ export async function volgRedirects(bron, url, haal) {
 }
 
 /**
- * The URL where the page really is: the redirect chain from the source, under own control. `laadBron` navigates
+ * The URL where the page really is: the redirect chain from the source, under its own control. `laadBron` navigates
  * there directly, so that relative URLs resolve against the right directory. A 3xx to the browser cannot work: a followed
  * redirect does not pass the route. When the chain leaves the origin or hits the limit, an error (exit code 1).
  * @param {string} bron
@@ -337,7 +337,7 @@ export function chromiumArgs(bron) {
 }
 
 /**
- * An https request with the whole redirect chain under own control (Playwright does not intercept a followed redirect):
+ * An https request with the whole redirect chain under its own control (Playwright does not intercept a followed redirect):
  * every step via `route.fetch` without redirect, and only the last response goes to the browser.
  * @param {import('@playwright/test').Route} route
  * @param {string} bron

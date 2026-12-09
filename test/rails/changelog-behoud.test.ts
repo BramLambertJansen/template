@@ -8,9 +8,9 @@ import { bucketCompare, structureCompare } from '../../scripts/kit/invariance-ch
 import { markdownUnits } from '../../scripts/kit/markdown-units.mjs';
 import { isDutch, isEnglish, readParserKeywords } from '../../scripts/kit/language-detector.mjs';
 
-// Leerpunt #837: een PR voegde een regel toe aan een al uitgebrachte sectie `## [x.y.z]` in docs/template-changelog.md in
-// plaats van een fragment in docs/template-changelog.d/; `template:release` neemt alleen fragmenten mee, dus de wijziging
-// kwam in geen enkele release. Een uitgebrachte sectie moet tegenover de merge-base met origin/main ongewijzigd blijven.
+// Lesson #837: a PR added a line to an already released section `## [x.y.z]` in docs/template-changelog.md instead of
+// a fragment in docs/template-changelog.d/; `template:release` takes only fragments, so the change reached no release
+// at all. A released section must stay unchanged against the merge base with origin/main.
 const BESTAND = 'docs/template-changelog.md';
 const UITWEG = 'docs/template-changelog.d/';
 const SLEUTEL = 'docs:changelog-behoud:';
@@ -39,7 +39,7 @@ function schrijf(root: string, naam: string, inhoud: string): void {
   writeFileSync(path.join(root, naam), inhoud);
 }
 
-/** Fixture-repo met een basis-commit die origin/main is; daarna kan de test wijzigen. */
+/** A fixture repo with a base commit that is origin/main; after that the test can make changes. */
 function repo(bestanden: Record<string, string>, metOrigin = true): string {
   const root = mkdtempSync(path.join(tmpdir(), 'changelog-behoud-'));
   mappen.push(root);

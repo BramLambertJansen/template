@@ -12,8 +12,8 @@ import { createRouteKit } from '../route/kit.ts';
 import type { RequestLogEntry } from '../obs/request-log.ts';
 import { createApp } from './create-app.ts';
 
-// requestId van de server in de transactie (spec audit-log AC-1, AC-2): createApp geeft c.get('requestId') door aan withUser,
-// nooit de X-Request-Id van de client. De database-kant (app.request_id) staat in test/datapad/request-id.int.test.ts.
+// The server's requestId in the transaction (spec audit-log AC-1, AC-2): createApp passes c.get('requestId') to
+// withUser, never the X-Request-Id of the client. The database side (app.request_id) is in test/datapad/request-id.int.test.ts.
 const permissions = definePermissions(baseRoles, { 'notes:read': { roles: ['user', 'admin'] } });
 const { defineContract } = createContracts(permissions);
 const { defineRoute } = createRouteKit({ permissions, audit: defineAuditActions({}) });

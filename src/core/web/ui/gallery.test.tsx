@@ -52,7 +52,7 @@ test('preview sluit met cancel en herstelt opener; verwijderen focust galerij', 
     screen.getByRole('dialog', { name: 'Landschap' }),
     new Event('cancel', { bubbles: true, cancelable: true }),
   );
-  // De browser volgt een niet-geannuleerd cancel-event op met close.
+  // The browser follows a non-cancelled cancel event with close.
   fireEvent(screen.getByRole('dialog'), new Event('close'));
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(document.activeElement).toBe(opener);

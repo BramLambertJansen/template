@@ -13,10 +13,10 @@ import { createRouteKit } from '../route/kit.ts';
 import { defineAuditActions } from '../../shared/audit.ts';
 import { defineExporter, type Exporter } from './index.ts';
 
-// Spec privacy, deel B: privacy/AC-6 (elke exporter krijgt de tx van het request en het ID van ctx.actor, uitvoer onder zijn
-// naam in `app`, een exporter die gooit geeft INTERNAL_ERROR) en privacy/AC-7 (createApp weigert dubbele of ongeldige namen bij
-// opstart). Zonder database: een nep-sessie en een nep-withUser met een herkenbare tx, en een testroute die alleen
-// `ctx.privacy.exportForActor()` aanroept (de echte route draait ook app.export_me(); dat staat in test/api/me-export.int.test.ts).
+// Spec privacy, part B: privacy/AC-6 (every exporter gets the request's tx and the ID of ctx.actor, output under its
+// name in `app`, an exporter that throws gives INTERNAL_ERROR) and privacy/AC-7 (createApp refuses duplicate or invalid
+// names at startup). Without database: a fake session and a fake withUser with a recognisable tx, and a test route that
+// only calls `ctx.privacy.exportForActor()` (the real route also runs app.export_me(): test/api/me-export.int.test.ts).
 afterEach(() => vi.restoreAllMocks());
 
 const permissions = definePermissions(baseRoles, { 'notes:read': { roles: ['user', 'admin'] } });

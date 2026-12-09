@@ -15,12 +15,13 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { inKooi } from '../../scripts/kit/kooi.mjs';
 import { pnpmInstallCommando, stdioVoor } from '../../scripts/kit/pnpm-installeer.mjs';
+import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { vermogen } from '../setup/vermogen.ts';
 import { expectAbsent } from '../support/absence.ts';
 
-// Spec pnpm-sandbox-installatie: één installatiepad voor pnpm (scripts/kit/pnpm-installeer.mjs), getoetst in de strenge kooi.
-// AC-1 staat in test/scripts/kooi.test.ts. De kooitests (AC-2, AC-3) worden zonder werkende bubblewrap overgeslagen; in CI is
-// overslaan rood (ADR 0088).
+// Spec pnpm-sandbox-installatie: one install path for pnpm (scripts/kit/pnpm-installeer.mjs), tested in the strict
+// cage. AC-1 is in test/scripts/kooi.test.ts. The cage tests (AC-2, AC-3) are skipped without a working bubblewrap; in
+// CI skipping is red (ADR 0088).
 const REPO = path.resolve(import.meta.dirname, '../..');
 const CLI = path.join(REPO, 'scripts/kit/pnpm-installeer.mjs');
 const LOCK_TIMEOUT = 120_000;
@@ -31,14 +32,14 @@ const stubPidBestanden: string[] = [];
 
 afterEach(() => {
   for (const kind of kinderen.splice(0)) kind.kill('SIGKILL');
-  // Een rode test mag geen `sleep 60` achterlaten.
+  // A red test may not leave a `sleep 60` behind.
   for (const bestand of stubPidBestanden.splice(0)) {
     const pid = Number.parseInt(existsSync(bestand) ? readFileSync(bestand, 'utf8').trim() : '', 10);
     if (Number.isInteger(pid) && pid > 0) {
       try {
         process.kill(pid, 'SIGKILL');
       } catch {
-        // al weg
+        // already gone
       }
     }
   }
@@ -98,8 +99,8 @@ describe('pnpm-sandbox/AC-4: de pure kern pnpmInstallCommando', () => {
   });
 });
 
-// De regel van AC-5. Tekst tussen aanhalingstekens en commentaar (`#` aan het begin van een woord, tot regeleinde) gaan eerst
-// weg; een commentaar met een apostrof valt zo onder het commentaar, want dat begint eerder.
+// The rule of AC-5. Quoted text and comments (`#` at the start of a word, up to the end of the line) are removed first;
+// a comment with an apostrophe thus falls under the comment, because that starts earlier.
 const SH_TEKST = /'[^']*'|"(?:\\.|[^"\\])*"|^#[^\n]*|(?<=\s)#[^\n]*/gm;
 const SH_AANROEP = /(?:^|[;&|]|\b(?:then|do)\b|\bmise\s+exec\s+--)\s*pnpm\s+install\b/m;
 const JS_AANROEP = /(['"])pnpm\1[\s\S]{0,200}(['"])install\2/;
@@ -171,7 +172,8 @@ describe('pnpm-sandbox/AC-5: alleen scripts/kit/pnpm-installeer.mjs start een pn
   });
 });
 
-// Een pnpm-stub op PATH. De CLI start de stub als `pnpm`; het logbestand krijgt de argumenten, het markerbestand bewijst een start.
+// A pnpm stub on PATH. The CLI starts the stub as `pnpm`; the log file gets the arguments, the marker file proves a
+// start.
 function pnpmStub(body: string): { bin: string; log: string; marker: string } {
   const bin = tmp('pnpm-stub-');
   const log = path.join(bin, 'args.log');
@@ -274,15 +276,15 @@ describe('pnpm-sandbox/AC-7: de basismap is niet aan te maken', () => {
 
       expect(r.status, r.stderr).toBe(1);
       expect(r.stderr).toMatch(/^✗ pnpm-installeer: \/proc\/nee\S* niet aan te maken \(.+\); controleer TMPDIR$/m);
-      // De stub schrijft bij elke start een logbestand en een markerbestand naast zichzelf: dan staat er alleen `pnpm`.
+      // On every start the stub writes a log file and a marker file beside itself: so only `pnpm` is there.
       expect(readdirSync(path.dirname(marker)), 'pnpm is gestart').toStrictEqual(['pnpm']);
     },
   );
 });
 
-// De kooitests (AC-2, AC-3): een fixtureproject in een werkmap onder os.tmpdir(), geïnstalleerd met de echte pnpm in de
-// strenge kooi. Het lockbestand is een geldig bestand voor nul dependencies: het eerste document van het lockbestand van de
-// repo (de pnpm-pin) plus een leeg projectdocument.
+// The cage tests (AC-2, AC-3): a fixture project in a working directory under os.tmpdir(), installed with the real pnpm in the
+// strict cage. The lockfile is a valid file for zero dependencies: the first document of the lockfile of the repo (the
+// pnpm pin) plus an empty project document.
 const pakket: unknown = JSON.parse(readFileSync(path.join(REPO, 'package.json'), 'utf8'));
 const manager: unknown =
   typeof pakket === 'object' && pakket !== null ? Reflect.get(pakket, 'packageManager') : undefined;
@@ -296,7 +298,7 @@ function fixtureLock(): string {
   return `---\n${env ?? ''}---\n${project}`;
 }
 
-// Buiten de kooi: de echte pnpm-binary (`mise which pnpm`, anders `which pnpm` na realpath).
+// Outside the cage: the real pnpm binary (`mise which pnpm`, otherwise `which pnpm`, after realpath).
 function echtePnpm(): string {
   for (const [command, args] of [
     ['mise', ['which', 'pnpm']],
@@ -316,7 +318,7 @@ function kooiFixture(): { werkmap: string; pad: string } {
     encoding: 'utf8',
     timeout: 30_000,
   }).stdout.trim();
-  // Rood, niet overgeslagen: in de kooi zou pnpm zonder netwerk een andere versie willen ophalen.
+  // Red, not skipped: in the cage pnpm would want to fetch another version without a network.
   expect(versie, `pnpm in ${bin} is ${versie}, de pin in package.json is ${PIN}`).toBe(PIN);
   const werkmap = tmp('pnpm-kooi-');
   writeFileSync(
@@ -324,8 +326,10 @@ function kooiFixture(): { werkmap: string; pad: string } {
     `${JSON.stringify({ name: 'fixture', version: '0.0.0', private: true, packageManager: PACKAGE_MANAGER })}\n`,
   );
   writeFileSync(path.join(werkmap, 'pnpm-lock.yaml'), fixtureLock());
-  // De repo staat in CI onder de thuismap en is in de kooi onzichtbaar: de module reist mee in de werkmap.
+  // In CI the repo is under the home directory and invisible in the cage: the module travels along in the working directory.
   copyFileSync(CLI, path.join(werkmap, 'pnpm-installeer.mjs'));
+  // pnpm-installeer.mjs imports the shared word-table loader; without rails/ next to it the loader gives null.
+  copyFileSync(path.join(REPO, 'scripts/kit/woordtabel.mjs'), path.join(werkmap, 'woordtabel.mjs'));
   return { werkmap, pad: `${bin}:${path.dirname(process.execPath)}:${process.env['PATH'] ?? '/usr/bin:/bin'}` };
 }
 
@@ -366,7 +370,7 @@ describe('pnpm-sandbox/AC-2 en AC-3: installeren in de strenge kooi', () => {
       });
 
       expect(r.status, `${r.stdout}${r.stderr}`).not.toBe(0);
-      // Niet elke fout telt: het moet de vergrendeling buiten de werkmap zijn die de kooi tegenhoudt.
+      // Not every error counts: it must be the lock outside the working directory that the cage stops.
       expect(`${r.stdout}${r.stderr}`).toMatch(/ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK|Read-only file system|EROFS/);
     },
     LOCK_TIMEOUT + 30_000,
@@ -421,7 +425,7 @@ interface Signaaluitslag {
 
 const wacht = (ms: number) => new Promise<void>((klaar) => setTimeout(klaar, ms));
 
-async function stuurSignaal(signaal: 'SIGTERM' | 'SIGINT'): Promise<Signaaluitslag> {
+async function stuurSignaal(signaal: 'SIGTERM' | 'SIGINT' | 'SIGHUP'): Promise<Signaaluitslag> {
   const pidDir = tmp('pnpm-pid-');
   const pidBestand = path.join(pidDir, 'pid');
   stubPidBestanden.push(pidBestand);
@@ -468,6 +472,7 @@ describe('pnpm-sandbox/AC-9: signalen gaan door naar pnpm en de CLI ruimt op', (
   test.each([
     ['SIGTERM', 143],
     ['SIGINT', 130],
+    ['SIGHUP', 129],
   ] as const)(
     'pnpm-sandbox/AC-9: %s: exitcode %i, melding, stub weg en geen pnpm-setup-map',
     async (signaal, exitcode) => {
@@ -481,5 +486,81 @@ describe('pnpm-sandbox/AC-9: signalen gaan door naar pnpm en de CLI ruimt op', (
       expect(readdirSync(r.tmpdir).filter((n) => n.startsWith('pnpm-setup-'))).toStrictEqual([]);
     },
     20_000,
+  );
+});
+
+interface ListenerCounts {
+  at: 'mkdtemp' | 'rmSync';
+  term: number;
+  int: number;
+  hup: number;
+}
+
+// Preload for the CLI subprocess: wraps fs.mkdtempSync and fs.rmSync (the CLI imports them by name, so the ESM named
+// exports are synced) and records the signal listener counts at the moment the pnpm-setup- directory is made and removed.
+const LISTENER_PRELOAD = `
+import fs from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
+const record = (at) => {
+  const line = JSON.stringify({
+    at,
+    term: process.listenerCount('SIGTERM'),
+    int: process.listenerCount('SIGINT'),
+    hup: process.listenerCount('SIGHUP'),
+  });
+  fs.appendFileSync(process.env.LISTENER_LOG, line + '\\n');
+};
+const originalMkdtemp = fs.mkdtempSync;
+const originalRm = fs.rmSync;
+fs.mkdtempSync = (prefix, ...rest) => {
+  const result = originalMkdtemp(prefix, ...rest);
+  if (String(prefix).endsWith('pnpm-setup-')) record('mkdtemp');
+  return result;
+};
+fs.rmSync = (target, ...rest) => {
+  const result = originalRm(target, ...rest);
+  if (String(target).includes('pnpm-setup-')) record('rmSync');
+  return result;
+};
+syncBuiltinESMExports();
+`;
+
+function listenerCounts(): ListenerCounts[] {
+  const dir = tmp('pnpm-listener-');
+  const preload = path.join(dir, 'preload.mjs');
+  const log = path.join(dir, 'listener.log');
+  writeFileSync(preload, LISTENER_PRELOAD);
+  const { bin } = pnpmStub('exit 0');
+  const r = spawnSync(process.execPath, ['--import', preload, CLI, '--modus', 'setup'], {
+    cwd: tmp('pnpm-project-'),
+    encoding: 'utf8',
+    timeout: 30_000,
+    env: {
+      PATH: `${bin}:${path.dirname(process.execPath)}:/usr/bin:/bin`,
+      HOME: tmp('pnpm-home-'),
+      TMPDIR: tmp('pnpm-tmpdir-'),
+      LISTENER_LOG: log,
+    },
+  });
+  expect(r.status, r.stderr).toBe(0);
+  expect(existsSync(log), 'preload wrappers never ran').toBe(true);
+  return readFileSync(log, 'utf8')
+    .trim()
+    .split('\n')
+    .map((line) => unsafeCast<ListenerCounts>(JSON.parse(line), 'JSON line written by the preload in this file'));
+}
+
+describe('pnpm-sandbox/AC-9: signal handlers cover the whole base directory lifetime', () => {
+  test.each(['mkdtemp', 'rmSync'] as const)(
+    'pnpm-sandbox/AC-9: SIGTERM, SIGINT and SIGHUP handlers are registered at %s time',
+    (at) => {
+      const counts = listenerCounts().filter((s) => s.at === at);
+
+      expect(counts, `no ${at} call recorded`).toHaveLength(1);
+      expect(counts[0]?.term, 'SIGTERM listeners').toBeGreaterThanOrEqual(1);
+      expect(counts[0]?.int, 'SIGINT listeners').toBeGreaterThanOrEqual(1);
+      expect(counts[0]?.hup, 'SIGHUP listeners').toBeGreaterThanOrEqual(1);
+    },
+    40_000,
   );
 });

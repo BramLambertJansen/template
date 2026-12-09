@@ -5,10 +5,11 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 
-// templateregime/AC-10 (docs/specs/templateregime.md): het schrijfrecht van de architect omvat `docs/template/adr/**` en
-// `docs/template/specs/**`, ook in SCHRIJFRECHT_VRIJ (scripts/kit/check-docs.mjs); check-docs is groen op de samenhang met de
-// padtabel. De fixtures zijn in de oude vorm (`gates`), zoals check-docs-schrijfrecht.test.ts; dat levert een eigen melding
-// `docs:paden:oude-vorm` op, die hier buiten beschouwing blijft (alleen sleutels met `schrijfrecht` tellen).
+// templateregime/AC-10 (docs/specs/templateregime.md): the write access of the architect covers `docs/template/adr/**`
+// and `docs/template/specs/**`, also in SCHRIJFRECHT_VRIJ (scripts/kit/check-docs.mjs); check-docs is green on the
+// coherence with the path table. The fixtures are in the old shape (`gates`), like check-docs-schrijfrecht.test.ts;
+// that yields a report of its own `docs:paden:oude-vorm`, which is left out of account here (only keys with
+// `schrijfrecht` count).
 const ROOT = path.join(import.meta.dirname, '../..');
 const TEMPLATE_DOCUMENTEN = ['docs/template/adr/**', 'docs/template/specs/**'];
 const BASIS = ['docs/adr/**', 'docs/specs/**'];
@@ -21,7 +22,7 @@ function veld(waarde: unknown, sleutel: string): unknown {
   return typeof waarde === 'object' && waarde !== null ? Reflect.get(waarde, sleutel) : undefined;
 }
 
-// Een git-repo met `gates` waarin de architect-paden en de template-documenten gates zijn.
+// A git repo with `gates` in which the architect paths and the template documents are gates.
 function repo(schrijfrecht: Record<string, string[]>): string {
   const gates = ['docs/framework.md', ...BASIS, ...TEMPLATE_DOCUMENTEN, 'scripts/**', 'test/**'];
   const root = mkdtempSync(path.join(tmpdir(), 'check-docs-schrijfrecht-template-'));
@@ -69,7 +70,8 @@ describe('templateregime/AC-10 schrijfrecht van de architect op de template-docu
     const root = repo({ architect: [...BASIS, ...TEMPLATE_DOCUMENTEN], docs: ['docs/template/adr/**'] });
     const meldingen = await schrijfrechtMeldingen(root);
 
-    // Alleen de rol docs wordt gemeld; de architect niet (nu nog wel: SCHRIJFRECHT_VRIJ kent de template-documenten niet).
+    // Only the role docs is reported; the architect is not (still is now: SCHRIJFRECHT_VRIJ does not know the template
+    // documents).
     expect(meldingen.some((m) => m.message.includes('docs') && m.message.includes('docs/template/adr/**'))).toBe(true);
     expect(meldingen.some((m) => m.message.includes('architect'))).toBe(false);
   });

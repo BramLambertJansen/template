@@ -4,8 +4,8 @@
 // Imports only from `node:`, `scripts/` and `rails/`: those are covered by the anchor check (MERGE_FILES).
 import { execFileSync } from 'node:child_process';
 import { readAuthority, gitText } from '../../rails/hooks/lib/authority-context.mjs';
-import { parsePullRequest } from './github-evidence.mjs';
-import { ZONDER_BIN } from './pr-merge.mjs';
+import { logLines, parsePullRequest, ZONDER_BIN } from './github-evidence.mjs';
+import { veld } from './veld.mjs';
 
 const VOOR = 15;
 const MAX = 120;
@@ -21,13 +21,6 @@ const MAX_MARKERINGEN = 20;
 /** @typedef {{ id: number, name: string }} Run */
 /** @typedef {{ run: string, job: string, conclusion: string, regels: string[] }} RodeJob */
 /** @typedef {{ json: (endpoint: string) => unknown, tekst: (endpoint: string) => string }} Api */
-
-/** @param {unknown} waarde @param {string} sleutel @returns {unknown} */
-function veld(waarde, sleutel) {
-  return typeof waarde === 'object' && waarde !== null
-    ? Object.entries(waarde).find(([k]) => k === sleutel)?.[1]
-    : undefined;
-}
 
 /** The PR number, or an error with the usage line. @param {readonly string[]} args */
 export function argumenten(args) {
@@ -97,16 +90,13 @@ function markeringen(regels, bereiken) {
 }
 
 /**
- * The excerpt of a log: BOM and timestamps gone, per `##[error]` the 15 lines before it, blocks separated by `…`;
+ * The excerpt of a log: normalised by `logLines` (BOM, `\r` and timestamps gone), per `##[error]` the 15 lines before it, blocks separated by `…`;
  * without an error the last 30 lines. Error markers outside those lines (at most 20) come in front, followed by `…`
  * (spec ci-bewijs/AC-5, AC-6). The whole is at most 120 lines plus a count line.
  * @param {string} log @returns {string[]}
  */
 export function foutUittreksel(log) {
-  const regels = log
-    .replace(/^\uFEFF/u, '')
-    .split('\n')
-    .map((regel) => regel.replace(/^\S+Z /, ''));
+  const regels = logLines(log);
   const fouten = regels.flatMap((regel, index) => (regel.includes('##[error]') ? [index] : []));
   /** @type {[number, number][]} */
   const bereiken = fouten.length === 0 ? [[Math.max(0, regels.length - STAART), regels.length - 1]] : vensters(fouten);

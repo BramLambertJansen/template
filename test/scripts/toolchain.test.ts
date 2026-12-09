@@ -14,7 +14,7 @@ import path from 'node:path';
 import { toolchainProbleem, toolchainProbleemIn } from '../../scripts/kit/toolchain.mjs';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
-// scripts/kit/toolchain.mjs en de voorcontrole in scripts/kit/feiten.mjs: één leesbare regel i.p.v. een stacktrace.
+// scripts/kit/toolchain.mjs and the precheck in scripts/kit/feiten.mjs: one readable line instead of a stack trace.
 const REPO = path.join(import.meta.dirname, '../..');
 const MISE = '[tools]\nnode = "26.11.1"\npnpm = "11"\n';
 const dirs: string[] = [];
@@ -102,12 +102,12 @@ describe('toolchainProbleem', () => {
   });
 });
 
-// claude-sandbox-werkstraat/AC-12: per probleem apart het herstel. Nieuw optioneel feit `worktree` (boolean, standaard
-// false = hoofdcheckout), zodat de bestaande asserties hierboven ongewijzigd blijven gelden. Segmenten staan gescheiden
-// door '; ' en elk segment is "<probleem> → <herstel>".
+// claude-sandbox-werkstraat/AC-12: a separate fix per problem. New optional fact `worktree` (boolean, default
+// false = main checkout), so that the existing assertions above still hold unchanged. Segments are separated
+// by '; ' and each segment is "<probleem> → <herstel>".
 describe('toolchainProbleem per probleem het herstel (AC-12)', () => {
   const WORKTREE_HERSTEL = 'node scripts/kit/worktree-install.mjs';
-  // Het feit gaat via een variabele, zodat de typecheck ook vóór de implementatie op de assertie faalt.
+  // The fact goes via a variable, so that the typecheck also fails on the assertion before the implementation.
   const metWorktree = (basis: { node: string; miseToml: string; nodeModules: boolean }, worktree: boolean) => {
     const feiten = { ...basis, worktree };
     return toolchainProbleem(feiten);
@@ -168,8 +168,8 @@ describe('toolchainProbleem per probleem het herstel (AC-12)', () => {
     expect(metWorktree({ node: 'v26.11.1', miseToml: MISE, nodeModules: true }, true)).toBeNull();
   });
 
-  // Review: ook de pnpm-versie hoort bij de meldingen; toolchainProbleemIn meldt hem samen met een ontbrekende
-  // node_modules, elk met eigen herstel (pnpm → bootstrap, node_modules → worktree-script in een worktree).
+  // Review: the pnpm version also belongs among the messages; toolchainProbleemIn reports it together with a missing
+  // node_modules, each with its own fix (pnpm → bootstrap, node_modules → worktree script in a worktree).
   test('worktree met pnpm-mismatch en zonder node_modules: beide, elk met eigen herstel', () => {
     const root = mkdtempSync(path.join(tmpdir(), 'toolchain-wt-'));
     dirs.push(root);
@@ -193,8 +193,8 @@ describe('toolchainProbleem per probleem het herstel (AC-12)', () => {
     expect(modulesDeel).not.toContain('bootstrap.sh');
   });
 
-  // I4: een ontbrekende of ongeldige packageManager-pin wordt altijd gemeld, ook naast een ander probleem,
-  // met herstel scripts/bootstrap.sh (de eigenaar beheert pnpm, niet het worktree-script).
+  // I4: a missing or invalid packageManager pin is always reported, also next to another problem,
+  // with the fix scripts/bootstrap.sh (the owner manages pnpm, not the worktree script).
   test.each([
     { naam: 'gekoppelde worktree', git: 'bestand' },
     { naam: 'hoofdcheckout', git: 'map' },
@@ -230,10 +230,10 @@ describe('scripts/kit/feiten.mjs voorcontrole', () => {
     const kit = path.join(root, 'scripts/kit');
     mkdirSync(kit, { recursive: true });
     for (const naam of readdirSync(path.join(REPO, 'scripts/kit')))
-      if (/^(feiten|toolchain|gates|catalogus)\.mjs$|^catalogus-.*\.ts$/.test(naam))
+      if (/^(feiten|toolchain|gates|catalogus|woordtabel)\.mjs$|^catalogus-.*\.ts$/.test(naam))
         copyFileSync(path.join(REPO, 'scripts/kit', naam), path.join(kit, naam));
     copyFileSync(path.join(REPO, 'mise.toml'), path.join(root, 'mise.toml'));
-    // Geldige pin plus een nep-pnpm met die versie: de pnpm-controle meldt dan niets en alleen node_modules blijft over.
+    // Valid pin plus a fake pnpm with that version: the pnpm check then reports nothing and only node_modules remains.
     writeFileSync(path.join(root, 'package.json'), JSON.stringify({ packageManager: 'pnpm@11.28.2' }));
     mkdirSync(path.join(root, 'bin'));
     writeFileSync(path.join(root, 'bin/pnpm'), "#!/bin/sh\nprintf '%s\\n' '11.28.2'\n");
@@ -266,7 +266,7 @@ describe('scripts/kit/feiten.mjs voorcontrole', () => {
     const kit = path.join(root, 'scripts/kit');
     mkdirSync(kit, { recursive: true });
     for (const naam of readdirSync(path.join(REPO, 'scripts/kit')))
-      if (/^(feiten|toolchain|gates|catalogus)\.mjs$|^catalogus-.*\.ts$/.test(naam))
+      if (/^(feiten|toolchain|gates|catalogus|woordtabel)\.mjs$|^catalogus-.*\.ts$/.test(naam))
         copyFileSync(path.join(REPO, 'scripts/kit', naam), path.join(kit, naam));
     copyFileSync(path.join(REPO, 'mise.toml'), path.join(root, 'mise.toml'));
 
@@ -288,7 +288,7 @@ describe('scripts/kit/feiten.mjs voorcontrole', () => {
     const kit = path.join(root, 'scripts/kit');
     mkdirSync(kit, { recursive: true });
     for (const naam of readdirSync(path.join(REPO, 'scripts/kit')))
-      if (/^(feiten|toolchain|gates|catalogus)\.mjs$|^catalogus-.*\.ts$/.test(naam))
+      if (/^(feiten|toolchain|gates|catalogus|woordtabel)\.mjs$|^catalogus-.*\.ts$/.test(naam))
         copyFileSync(path.join(REPO, 'scripts/kit', naam), path.join(kit, naam));
     copyFileSync(path.join(REPO, 'mise.toml'), path.join(root, 'mise.toml'));
     mkdirSync(path.join(root, 'node_modules'));

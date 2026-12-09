@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { sessionStart } from '../../rails/hooks/lib/werkstraat.mjs';
 
-// SessionStart slank (roadmap: Vervolg compacte kennisbasis): geen specslijst, de doctor als één regel, e2e alleen bij een
-// niet-geslaagde uitslag. De deps zijn nagebootst; de specslijst en de doctor-uitvoer zijn de huidige, volledige vormen.
+// SessionStart lean (roadmap: Follow-up compact knowledge base): no spec list, the doctor as one line, e2e only on a
+// result that did not pass. The deps are simulated; the spec list and the doctor output are the current, full forms.
 const SPECS = Array.from({ length: 24 }, (_, i) => `docs/specs/spec-nummer-${String(i)}.md gebouwd`).join('\n');
 const STACK_UIT = [
   ['Postgres', '54322'],

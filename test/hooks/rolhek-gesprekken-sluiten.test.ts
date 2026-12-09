@@ -4,14 +4,15 @@ import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { codeownersTekst, eersteGoedkeurder } from '../../scripts/kit/codeowners.mjs';
 import { expectNegativeTable } from '../support/negative-table.ts';
 
-// spec botgesprekken-sluiten (docs/template/specs/botgesprekken-sluiten.md, ADR 0098), tests vóór de bouw: AC-7 en AC-8 het
-// rolhek op `pnpm pr:resolve <nr>` (alleen de hoofdsessie, alleen precies die vorm), AC-9 en AC-10 de kale mutaties en de
-// wisroute voor reviewopmerkingen (voor elke rol dicht), AC-11 de configuratie. De vorm volgt test/hooks/rolhek-pr-merge.test.ts.
-// De bestaande tests in dat bestand slagen ongewijzigd (AC-9).
+// spec botgesprekken-sluiten (docs/template/specs/botgesprekken-sluiten.md, ADR 0098), tests before the build: AC-7 and
+// AC-8 the role gate on `pnpm pr:resolve <nr>` (only the main session, only exactly that form), AC-9 and AC-10 the bare
+// mutations and the delete route for review comments (closed for every role), AC-11 the configuration. The shape
+// follows test/hooks/rolhek-pr-merge.test.ts. The existing tests in that file pass unchanged (AC-9).
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 
-// `expectNegativeTable` faalt met de rijen die niet bewaakt worden (sinds leerpunt #875 al als AssertionError); hier wordt dat een assertie op die melding,
-// zodat een rij die nog niet geweigerd wordt als assertie faalt (SubagentStop-hook) en de melding de rijen noemt.
+// `expectNegativeTable` fails with the rows that are not guarded (since lesson #875 already as an AssertionError); here
+// that becomes an assertion on that message, so that a row that is not yet refused fails as an assertion (SubagentStop
+// hook) and the message names the rows.
 function verwachtTabel<B>(tabel: Parameters<typeof expectNegativeTable<B>>[0]): void {
   let melding = '';
   try {
@@ -139,7 +140,8 @@ describe('botgesprekken-sluiten/AC-8 rolhek: andere vormen van het sluitscript z
   });
 });
 
-// De kale mutaties: voor de hoofdsessie en elke subagent dezelfde reden als bij labels, reviews en statussen (AC-9).
+// The bare mutations: for the main session and every subagent the same reason as for labels, reviews and statuses
+// (AC-9).
 const MUTATIES = [
   'resolveReviewThread',
   'unresolveReviewThread',
@@ -173,7 +175,8 @@ describe('botgesprekken-sluiten/AC-9 kale mutaties op reviewgesprekken en -opmer
   );
 });
 
-// De wisroute (AC-10): `gh api` die een reviewopmerking wijzigt of wist, voor elke rol, ook de hoofdsessie. De tabel van de spec.
+// The delete route (AC-10): `gh api` that changes or deletes a review comment, for every role, also the main session.
+// The table of the spec.
 const LEES_OPMERKING = 'gh api repos/o/r/pulls/comments/1';
 const WEIGERINGEN = [
   'gh api -X DELETE repos/o/r/pulls/comments/1',
@@ -211,7 +214,7 @@ describe('botgesprekken-sluiten/AC-10 wisroute dicht: een reviewopmerking wijzig
     });
   });
 
-  // De reviewer mag `gh api` nooit zelf draaien (bestaande regel, framework §8), dus die staat niet in deze lijst.
+  // The reviewer may never run `gh api` itself (existing rule, framework §8), so it is not in this list.
   test('botgesprekken-sluiten/AC-10: de hoofdsessie en de subagent mogen een opmerking lezen: geen deny', () => {
     expect(beslis(LEES_OPMERKING).deny).toStrictEqual([]);
     for (const agent of ['developer', 'tester', 'architect', 'docs']) {
@@ -243,8 +246,8 @@ describe('botgesprekken-sluiten/AC-10 wisroute dicht: een reviewopmerking wijzig
   });
 });
 
-// AC-11: de configuratie. `.claude/settings.json` en de fixture krijgen de regels direct na die van het samenvoegscript; de
-// padtabel en CODEOWNERS de rij voor het sluitscript.
+// AC-11: the configuration. `.claude/settings.json` and the fixture get the rules directly after those of the merge
+// script; the path table and CODEOWNERS the row for the close script.
 function sectie(waarde: unknown): Record<string, unknown> {
   return typeof waarde === 'object' && waarde !== null && !Array.isArray(waarde)
     ? Object.fromEntries(Object.entries(waarde))
@@ -257,7 +260,7 @@ function teksten(waarde: unknown): string[] {
 
 function regels(bestand: string) {
   const ruw = sectie(JSON.parse(readFileSync(bestand, 'utf8')));
-  // De fixture heeft `ask` en `excludedCommands` op het hoogste niveau, settings.json onder `permissions` en `sandbox`.
+  // The fixture has `ask` and `excludedCommands` at the top level, settings.json under `permissions` and `sandbox`.
   const permissions = sectie(ruw['permissions']);
   const sandbox = sectie(ruw['sandbox']);
   return {
@@ -267,7 +270,7 @@ function regels(bestand: string) {
   };
 }
 
-/** De regel direct na `na`, of `undefined` als `na` ontbreekt of laatste is. */
+/** The rule directly after `na`, or `undefined` when `na` is missing or last. */
 const direktNa = (lijst: string[], na: string) => {
   const index = lijst.indexOf(na);
   return index === -1 ? undefined : lijst[index + 1];

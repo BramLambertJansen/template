@@ -5,8 +5,8 @@ import { unsafeCast } from '../../shared/unsafe-cast.ts';
 import type { WithUserOptions } from './types.ts';
 import { createWithUser } from './with-user.ts';
 
-// requestId in withUser (spec audit-log AC-4, OV-A2): verplicht in het type, en een lege waarde gooit vóór er een verbinding
-// wordt gepakt (net als een lege userId).
+// requestId in withUser (spec audit-log AC-4, OV-A2): mandatory in the type, and an empty value throws before a connection
+// is taken (just like an empty userId).
 const actor = { userId: UserId.parse('u1'), sessionStrength: 'mfa' } as const;
 
 describe('withUser: requestId (audit/AC-4)', () => {

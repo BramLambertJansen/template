@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
 import { driftVanRepo, driftWaarschuwing } from '../../scripts/kit/check-docs-drift.mjs';
 
-// check:docs-drift (AGENTS.md "Docs in dezelfde PR"): waarschuwt bij src/ zonder docs/ of CHANGELOG.md, nooit bij tests of
-// gegenereerde bestanden, en zwijgt als de doc meewijzigt.
+// check:docs-drift (AGENTS.md "Docs in dezelfde PR"): warns on src/ without docs/ or CHANGELOG.md, never on tests or
+// generated files, and stays silent when the doc changes along.
 test('src/ zonder doc geeft een waarschuwing', () => {
   expect(driftWaarschuwing(['src/api/routes/notes.ts'])).toContain('src/ wijzigt (1 bestand)');
 });

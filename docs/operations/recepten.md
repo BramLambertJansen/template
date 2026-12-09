@@ -17,7 +17,7 @@ The code blocks in `docs/**` and `.claude/skills/**` also go through the role ga
 | Task | Local | Cloud |
 |---|---|---|
 | Facts about the repo | `node scripts/kit/feiten.mjs <sectie>` | same |
-| New branch | `git fetch origin main && git switch --no-track -c <naam> origin/main` | same |
+| New branch | `git fetch origin main && git switch --no-track -c <naam> origin/main` | same, but only with the owner's consent: by default a cloud session works on the branch the platform gave (see agent-doorloop, "Starting new work") |
 | Commit | `git commit -F <bestand>` | same |
 | Push | `git push origin HEAD` | same |
 | Open a PR | `gh pr create --head <branch> --base main --title <titel> --body-file <bestand>` | MCP `mcp__github__create_pull_request` (head the working branch, base `main`) |
@@ -77,6 +77,15 @@ The code blocks in `docs/**` and `.claude/skills/**` also go through the role ga
   conventional commits (for example `Merge origin/main into <branch>`), otherwise the commit-msg hook refuses. No `MERGE_HEAD`
   (a fast-forward or already up to date): then there is nothing to commit. If a `MERGE_HEAD` already exists after a failed merge,
   `git commit -F <bestand>` completes it the same way.
+- Bringing in `main` when `main` changed the same or nearby lines of a file the branch also changed (a plan line or AC
+  line that a parallel part ticked): after one `git fetch origin main`, first `git checkout origin/main -- <paden>` and
+  `git commit -F <bestand>` with trailer `Invariance: none`, then, without fetching again, `git merge --no-commit
+  origin/main` (or `node scripts/kit/bijhalen.mjs main`) and `git commit -F <bestand>`, then put the own lines back with
+  Edit and `git commit -F <bestand>`, again `Invariance: none`. A merge commit may not change files beyond its parents
+  (`pnpm check:invariance`: `merge commit changes files beyond its parents`); resolving a conflict by hand is such a
+  change, and so is a clean merge of changes from both sides close enough to share a hunk. A conflict also stops
+  `bijhalen.mjs main`, so the same first step comes before it. `git checkout --theirs` is no substitute: it does nothing
+  for a file that git merged without a conflict.
 - The sandbox cannot write `.claude/skills`, `.claude/agents`, `.claude/hooks`, `.claude/settings.json` and `.claude/settings.local.json`
   (`docs/ENVIRONMENT.md`, "Grens van de sandbox"; `.claude/agents` in the cloud, lessons #789 and #895). If `main` changes something there,
   the merge breaks off halfway. Check that before the merge with

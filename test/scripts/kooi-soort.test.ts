@@ -2,9 +2,9 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { MELDING_GEEN_BWRAP, MELDING_PROEF } from '../../scripts/kit/kooi.mjs';
 
-// tests-naar-vermogen/AC-1: de proef van de kooi geeft naast de melding een gestructureerde soort
-// (`goed`, `start-niet`, `schermt-niet-af`). `oordeelProef(r, binnenGeschreven)` is de nieuwe export met dezelfde
-// invoer als `beoordeelProef`; hij geeft `{ soort, melding }`.
+// tests-naar-vermogen/AC-1: the trial of the cage gives, besides the message, a structured kind
+// (`goed`, `start-niet`, `schermt-niet-af`). `oordeelProef(r, binnenGeschreven)` is the new export with the same
+// input as `beoordeelProef`; it returns `{ soort, melding }`.
 type Invoer = { error?: Error; stdout: string; stderr: string };
 type Oordeel = { soort: string; melding: string };
 type OordeelFn = (r: Invoer, binnenGeschreven: boolean) => Oordeel;

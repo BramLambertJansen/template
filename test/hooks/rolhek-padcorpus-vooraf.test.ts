@@ -4,10 +4,10 @@ import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { PADCORPUS, type Rij, type Uitkomst } from './rolhek-padcorpus.ts';
 
-// Spec rolhek-vooraf AC-1 (ADR 0071): elke padbeslissing van het rolhek over een Bash-commando staat in één corpus
-// (`rolhek-padcorpus.ts`). Vooraf: de toets (`decide`, PreToolUse) geeft nog steeds de vastgelegde uitkomst. De toets achteraf
-// (uit het vervallen krimpplan) is met de effecttoets vervallen (ADR 0091); de velden `achteraf`, `reden` en `alsVeranderd` van het corpus
-// tellen hier niet mee.
+// Spec rolhek-vooraf AC-1 (ADR 0071): every path decision of the role gate on a Bash command is in one corpus
+// (`rolhek-padcorpus.ts`). Beforehand: the check (`decide`, PreToolUse) still gives the recorded outcome. The check
+// afterwards (from the withdrawn shrink plan) was withdrawn with the effect check (ADR 0091); the fields `achteraf`,
+// `reden` and `alsVeranderd` of the corpus do not count here.
 const config = loadConfig(readFileSync(path.resolve(import.meta.dirname, '../../.claude/gates.json'), 'utf8'));
 const ROOT = '/repo';
 
@@ -23,7 +23,7 @@ function voorafCtx(rij: Rij) {
     committed: (rel: string) => rij.gecommit?.includes(rel) ?? false,
     isDir: (rel: string) => rij.mappen?.includes(rel) ?? false,
     ...(lijsten === undefined ? {} : { files: (rel: string) => [...(lijsten[rel] ?? [])] }),
-    // Zoals de testkit van rolhek-lezen: een Set met de doorgegeven paden die git volgt (de spec noemt de vorm niet).
+    // Like the test kit of rolhek-lezen: a Set with the passed paths that git tracks (the spec does not name the form).
     ...(gevolgd === undefined
       ? {}
       : {

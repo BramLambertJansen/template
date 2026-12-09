@@ -2,8 +2,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
 
-// Leerpunt #560 (eigenaarbesluit 26-11-2026, optie b; spec leerlus AC-3): de slotstap van `opleveren` meldt alleen het
-// issuenummer van een leerpunt, niet de tekst, en de skill eindigt met een vaste regel dat de sessie klaar is.
+// Lesson #560 (owner decision 26-11-2026, option b; spec leerlus AC-3): the final step of `opleveren` reports only the
+// issue number of a lesson, not the text, and the skill ends with a fixed line that the session is done.
 const SKILL = '.claude/skills/opleveren/SKILL.md';
 const skill = existsSync(SKILL) ? readFileSync(SKILL, 'utf8') : '';
 const SPEC = readFileSync('docs/template/specs/leerlus.md', 'utf8');
@@ -23,10 +23,10 @@ const VOORBEELDEN_EN = {
   allows: [MELDING, 'show the PR', 'shows the text'],
 } as const;
 
-/** Backticks weg en witruimte samengevoegd (regelafbreking in markdown). */
+/** Backticks removed and whitespace collapsed (line breaks in markdown). */
 const flat = (text: string): string => text.replace(/`/g, '').replace(/\s+/g, ' ');
 
-/** Tekst vanaf de kop `## Cleanup` tot de volgende kop van niveau 2, of tot het einde. */
+/** Text from the heading `## Cleanup` to the next level-2 heading, or to the end. */
 function opruimen(text: string): string {
   // GEWIJZIGD (english-conversion-rulebook/AC-18): the heading is English; was /^## Opruimen/m.
   const from = text.search(/^## Cleanup/m);

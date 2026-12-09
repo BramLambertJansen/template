@@ -18,13 +18,13 @@ function openPicker(input: HTMLInputElement | null) {
     input.showPicker();
     return true;
   } catch {
-    // Houd native datuminvoer bruikbaar als de browser de kalender niet kan openen.
+    // Keep native date input usable when the browser cannot open the calendar.
     input.focus();
     return false;
   }
 }
 
-// Een kalenderdatum blijft YYYY-MM-DD (of leeg); geen Date, tijdzone of eigen kalender.
+// A calendar date stays YYYY-MM-DD (or empty); no Date, time zone or custom calendar.
 export function DateInput({
   id,
   ref,

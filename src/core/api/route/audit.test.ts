@@ -9,8 +9,8 @@ import { request } from '../http/request.test-helper.ts';
 import { defineContract, fakeDeps, permissions } from './fixture.test-helper.ts';
 import { createRouteKit, type AuditFn } from './kit.ts';
 
-// ctx.audit (spec audit-log AC-29, ADR 0051): getypt op de geregistreerde acties, runtime-controle op de actie en op details.
-// Zonder database: tx.execute is een spy. Het effect in de database (geen regel bij een fout) staat in audit.int.test.ts.
+// ctx.audit (spec audit-log AC-29, ADR 0051): typed on the registered actions, runtime check of the action and details.
+// Without a database: tx.execute is a spy. The effect in the database (no row on an error) is in audit.int.test.ts.
 const audit = defineAuditActions({
   'note.archive': { target: 'note', details: z.object({ reason: z.string() }) },
 });
@@ -26,7 +26,7 @@ const contract = defineContract({
   permission: 'notes:read',
 });
 
-// De handler vangt de fout van ctx.audit zelf op, zodat de test het soort fout ziet; `loose` omzeilt de typecontrole.
+// The handler catches the error of ctx.audit itself, so the test sees the error kind; `loose` bypasses the type check.
 const route = defineRoute(contract, async ({ input, audit: record }) => {
   const loose = unsafeCast<Archive>(
     record,

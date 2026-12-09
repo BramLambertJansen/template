@@ -9,21 +9,23 @@ import * as kit from '../../scripts/kit/leerpunt.mjs';
 import { exported } from '../rails/template-repo-kit';
 import { type NegativeCase, expectNegativeTable } from '../support/negative-table';
 
-// Spec leerlus-bewijs AC-22 (ADR 0101, Herzien 2026-11-24): een comment `achterhaald:` (AC-6), `duplicaat van #<nr>` (AC-13) of
-// `opgelost:` (AC-20) telt alleen als `user.id` van de comment in `leerpunt.accounts` van .claude/gates.json staat.
-// `author_association` beslist niet meer. Fail closed bij een ontbrekende, lege of ongeldige lijst en bij een ontbrekend id.
+// Spec leerlus-bewijs AC-22 (ADR 0101, Revised 2026-11-24): a comment `achterhaald:` (AC-6), `duplicaat van #<nr>`
+// (AC-13) or `opgelost:` (AC-20) counts only when the comment's `user.id` is in `leerpunt.accounts` of
+// .claude/gates.json.
+// `author_association` no longer decides. Fail closed on a missing, empty or invalid list and on a missing id.
 //
-// De tester neemt deze vormen aan (de developer bouwt ze; zie het rapport):
-//   - de bron van de pure functies krijgt een veld `accounts` (de lijst uit gates.json, ongevalideerd: `unknown`):
+// The tester assumes these shapes (the developer builds them; see the report):
+//   - the source of the pure functions gets a field `accounts` (the list from gates.json, unvalidated: `unknown`):
 //       sluitOordeel(nummer, { prs, comments, accounts })
 //       beoordeelSluiting(nummer, { prs, comments, reden, accounts }, haalDoel)
 //       beoordeelOpgelost(nummer, { reden, comments, standaardBranch, accounts }, haalPr)
-//   - `duplicaatDoelen(nummer, comments, accounts)` krijgt de lijst als derde parameter.
-//   - elke comment is `{ body, association, id }`: `id` is `user.id` van de auteur (getal), `association` blijft meegaan maar
-//     beslist niet meer. Een extra veld `login` op de comment (uit `user.login`) heeft geen invloed.
-//   - een lijst telt alleen als hij een niet-lege array is waarvan ELK element een object is met een positief geheel getal als
-//     `id`; één slecht element maakt de hele lijst ongeldig.
-//   - `check-docs` meldt een ongeldige `leerpunt.accounts` met een melding waarvan sleutel of tekst `leerpunt` of `accounts` noemt.
+//   - `duplicaatDoelen(nummer, comments, accounts)` gets the list as its third parameter.
+//   - every comment is `{ body, association, id }`: `id` is the author's `user.id` (a number), `association` is still
+//     passed along but no longer decides. An extra field `login` on the comment (from `user.login`) has no effect.
+//   - a list counts only if it is a non-empty array of which EVERY element is an object with a positive integer as
+//     `id`; one bad element makes the whole list invalid.
+//   - `check-docs` reports an invalid `leerpunt.accounts` with a message whose key or text names `leerpunt` or
+//     `accounts`.
 const sluitOordeel = (...args: unknown[]) => exported(kit, 'sluitOordeel')(...args);
 const duplicaatDoelen = (...args: unknown[]) => exported(check, 'duplicaatDoelen')(...args);
 const beoordeelSluiting = (...args: unknown[]) => Promise.resolve(exported(check, 'beoordeelSluiting')(...args));
@@ -55,8 +57,9 @@ const comment = (body: string, id: unknown, extra: Comment = { association: 'NON
   ...extra,
 });
 
-// Rijen die voor elke soort comment gelden: elke rij maakt precies één voorwaarde onwaar op een basis waarin de comment van
-// ID_BRAM telt. De basis heeft association OWNER, zodat een rij die alleen het id wijzigt ook bewijst dat OWNER niet volstaat.
+// Rows that hold for every kind of comment: each row makes exactly one condition false on a base in which the comment
+// of ID_BRAM counts. The base has association OWNER, so a row that changes only the id also proves that OWNER is not
+// enough.
 const wijzig = (basis: Basis, patch: Comment): Basis => ({ ...basis, comment: { ...basis.comment, ...patch } });
 const metLijst = (basis: Basis, accounts: unknown): Basis => ({ ...basis, accounts });
 
@@ -220,8 +223,8 @@ describe('leerlus-bewijs/AC-22 en AC-20: opgelost telt alleen van een id uit de 
   });
 });
 
-// De vormregel van check-docs voor `leerpunt.accounts` op een fixture-gates.json. De fixture is een minimale repo zoals in
-// test/rails/check-docs-onderhoud.test.ts; alleen meldingen die `leerpunt` of `accounts` noemen tellen mee.
+// The shape rule of check-docs for `leerpunt.accounts` on a fixture gates.json. The fixture is a minimal repo as in
+// test/rails/check-docs-onderhoud.test.ts; only messages that name `leerpunt` or `accounts` count.
 function fixtureRepo(leerpunt: unknown, metSleutel = true): string {
   const root = mkdtempSync(path.join(tmpdir(), 'leerpunt-eigenaar-'));
   const gates = {

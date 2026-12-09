@@ -1,0 +1,152 @@
+{
+  "part": "e",
+  "area": ["src/core/api/auth", "src/core/api/db"],
+  "base": "dda4155a0d6b9ad91ae2c8f346ad0db85772a9b0",
+  "files": [
+    "src/core/api/auth/account-lifecycle.ts",
+    "src/core/api/auth/auth.ts",
+    "src/core/api/auth/backup-code-claim.ts",
+    "src/core/api/auth/backup-code-key.test.ts",
+    "src/core/api/auth/blocked.test.ts",
+    "src/core/api/auth/core-mail.test.ts",
+    "src/core/api/auth/core-mail.ts",
+    "src/core/api/auth/hooks.ts",
+    "src/core/api/auth/index.ts",
+    "src/core/api/auth/invitations-lifecycle.test.ts",
+    "src/core/api/auth/invitations-reinvite.test.ts",
+    "src/core/api/auth/invitations.ts",
+    "src/core/api/auth/mail-outcome.test.ts",
+    "src/core/api/auth/mail-outcome.ts",
+    "src/core/api/auth/mailing.ts",
+    "src/core/api/auth/one-time-use.test.ts",
+    "src/core/api/auth/one-time-use.ts",
+    "src/core/api/auth/options-reset.test.ts",
+    "src/core/api/auth/options.ts",
+    "src/core/api/auth/profile.ts",
+    "src/core/api/auth/purge.test.ts",
+    "src/core/api/auth/purge.ts",
+    "src/core/api/auth/reset-password.ts",
+    "src/core/api/auth/revoke-invitation.ts",
+    "src/core/api/auth/session-guard.ts",
+    "src/core/api/auth/session-policy.ts",
+    "src/core/api/auth/strip-token.test.ts",
+    "src/core/api/auth/strip-token.ts",
+    "src/core/api/auth/totp-claim.test.ts",
+    "src/core/api/auth/totp-claim.ts",
+    "src/core/api/auth/user-agent.test.ts",
+    "src/core/api/auth/user-agent.ts",
+    "src/core/api/db/audit.ts",
+    "src/core/api/db/client-lease.ts",
+    "src/core/api/db/index.ts",
+    "src/core/api/db/integration-switch.ts",
+    "src/core/api/db/pool.ts",
+    "src/core/api/db/purge-app.ts",
+    "src/core/api/db/test-transaction.ts",
+    "src/core/api/db/testing.ts",
+    "src/core/api/db/transaction-observer.ts",
+    "src/core/api/db/types.ts",
+    "src/core/api/db/with-job.ts",
+    "src/core/api/db/with-user-outcome.test.ts",
+    "src/core/api/db/with-user.request-id.test.ts",
+    "src/core/api/db/with-user.ts"
+  ],
+  "acIds": {
+    "src/core/api/auth/backup-code-key.test.ts": [
+      {
+        "ns": "accounts",
+        "ac": 25
+      }
+    ],
+    "src/core/api/auth/core-mail.test.ts": [
+      {
+        "ns": "outbox",
+        "ac": 24
+      },
+      {
+        "ns": "outbox",
+        "ac": 41
+      }
+    ],
+    "src/core/api/auth/invitations-lifecycle.test.ts": [
+      {
+        "ns": "outbox",
+        "ac": 15
+      },
+      {
+        "ns": "outbox",
+        "ac": 23
+      }
+    ],
+    "src/core/api/auth/invitations-reinvite.test.ts": [
+      {
+        "ns": "outbox",
+        "ac": 21
+      }
+    ],
+    "src/core/api/auth/invitations.ts": [
+      {
+        "ns": "accounts",
+        "ac": 15
+      },
+      {
+        "ns": "accounts",
+        "ac": 16
+      },
+      {
+        "ns": "outbox",
+        "ac": 21
+      }
+    ],
+    "src/core/api/auth/mail-outcome.test.ts": [
+      {
+        "ns": "outbox",
+        "ac": 38
+      }
+    ],
+    "src/core/api/auth/options-reset.test.ts": [
+      {
+        "ns": "accounts",
+        "ac": 16
+      },
+      {
+        "ns": "outbox",
+        "ac": 24
+      },
+      {
+        "ns": "outbox",
+        "ac": 38
+      }
+    ],
+    "src/core/api/auth/purge.test.ts": [
+      {
+        "ns": "jobs",
+        "ac": 36
+      }
+    ],
+    "src/core/api/auth/reset-password.ts": [
+      {
+        "ns": "accounts",
+        "ac": 16
+      }
+    ],
+    "src/core/api/auth/revoke-invitation.ts": [
+      {
+        "ns": "accounts",
+        "ac": 15
+      }
+    ],
+    "src/core/api/auth/strip-token.test.ts": [
+      {
+        "ns": "inloggat-dichten",
+        "ac": 9
+      }
+    ],
+    "src/core/api/db/with-user.request-id.test.ts": [
+      {
+        "ns": "audit",
+        "ac": 4
+      }
+    ]
+  },
+  "kept": []
+}

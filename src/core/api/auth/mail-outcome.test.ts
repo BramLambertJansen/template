@@ -2,17 +2,18 @@ import { describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../shared/unsafe-cast.ts';
 import { captureMailError, MailSendError, runWithMailOutcome } from './mail-outcome.ts';
 
-// De helper rond sendResetPassword (spec mail-outbox, deel B, OV-13, outbox/AC-38): Better Auth logt elke fout die de callback
-// gooit, en een SMTP-afwijzing draagt vaak het adres of de envelop. Binnen een context vangt captureMailError de fout af en
-// legt alleen vast dát er een fout was; buiten een context gooit hij een nieuwe MailSendError zonder cause en zonder tekst.
-// Gekozen vorm (de spec laat hem open): `runWithMailOutcome(work, expected)` geeft `{ value, failed, skipped }`; `captureMailError(send)` geeft
-// void; `MailSendError` komt uit dit bestand.
-// Een gegooide waarde die geen Error is (een string): wat een adapter soms rejecte.
+// The helper around sendResetPassword (spec mail-outbox, part B, OV-13, outbox/AC-38): Better Auth logs every error the
+// callback throws, and an SMTP rejection often carries the address or the envelope. Inside a context captureMailError catches
+// the error and records only that there was an error; outside a context it throws a new MailSendError without cause and
+// without text.
+// Chosen form (the spec leaves it open): `runWithMailOutcome(work, expected)` returns `{ value, failed, skipped }`;
+// `captureMailError(send)` returns void; `MailSendError` comes from this file.
+// A thrown value that is not an Error (a string): what an adapter sometimes rejected with.
 function nonError(): Promise<void> {
   return Promise.reject(unsafeCast<Error>('550 rita@example.test', 'test: bewust een string in plaats van een Error'));
 }
 
-// De verwachte soort (OV-13 uitgebreid, review deel B): 'invitation' of 'reset'; deze tests raken hem niet.
+// The expected kind (OV-13 extended, review part B): 'invitation' or 'reset'; these tests do not touch it.
 const inContext = <T>(work: () => T | Promise<T>) => runWithMailOutcome(work, 'invitation');
 
 const SMTP_TEXT = '550 rita@example.test: rejected, relay denied for https://app.example.test/uitnodiging?token=geheim';
@@ -21,7 +22,7 @@ function smtpFailure(): Promise<void> {
   return Promise.reject(Object.assign(new Error(SMTP_TEXT), { response: SMTP_TEXT, command: 'RCPT TO' }));
 }
 
-// Alles wat een logger van een fout zou tonen: message, name, cause, stack en een JSON-weergave.
+// Everything a logger would show of an error: message, name, cause, stack and a JSON rendering.
 function visibleText(error: unknown): string {
   if (!(error instanceof Error)) return String(error);
   return [error.name, error.message, String(error.cause), error.stack ?? '', JSON.stringify(error)].join('\n');

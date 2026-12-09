@@ -7,8 +7,9 @@ import { lstatSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { constants, tmpdir, userInfo } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { woordtabel } from './woordtabel.mjs';
 
-// Codes in the output of pnpm that point to a network problem (spec pnpm-sandbox-installatie, "Meldingen").
+// Codes in the output of pnpm that point to a network problem (spec pnpm-sandbox-installatie, "Reuse and UX").
 const NETWERKFOUT = /ERR_PNPM_FETCH_|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|EAI_AGAIN/;
 // This many characters of the end of stdout and stderr `installeer` keeps to classify the error.
 const STAART = 64 * 1024;
@@ -169,7 +170,7 @@ export function pnpmOmgeving(extra) {
 }
 
 /**
- * The notice lines after a failed installation (spec pnpm-sandbox-installatie, "Meldingen", verbatim).
+ * The notice lines after a failed installation (spec pnpm-sandbox-installatie, "Reuse and UX", messages verbatim).
  * @param {number} status
  * @param {string} uitvoer the tail of stdout and stderr of pnpm
  * @param {boolean} cloud
@@ -199,24 +200,35 @@ export function stdioVoor(terminal) {
 const DOORGEGEVEN = ['SIGINT', 'SIGTERM', 'SIGHUP'];
 
 /**
- * Catches SIGINT, SIGTERM and SIGHUP while pnpm runs and forwards them to `kind`; `stop()` removes the handlers and
- * returns the first caught signal (or null).
- * @param {import('node:child_process').ChildProcess} kind
- * @returns {{ stop: () => NodeJS.Signals | null }}
+ * Catches SIGINT, SIGTERM and SIGHUP from creation until `stop()`, so the handlers cover the whole lifetime of the base
+ * directory. `attach(kind)` forwards signals to pnpm; `stop()` removes the handlers and returns the first caught
+ * signal (or null).
+ * @typedef {{
+ *   attach: (kind: import('node:child_process').ChildProcess) => void,
+ *   caught: () => NodeJS.Signals | null,
+ *   stop: () => NodeJS.Signals | null,
+ * }} SignalCatcher
+ * @returns {SignalCatcher}
  */
-function stuurSignalenDoor(kind) {
+function createSignalCatcher() {
   /** @type {NodeJS.Signals | null} */
-  let gevangen = null;
+  let caught = null;
+  /** @type {import('node:child_process').ChildProcess | null} */
+  let kind = null;
   /** @param {NodeJS.Signals} sig */
   const handler = (sig) => {
-    gevangen ??= sig;
-    kind.kill(sig);
+    caught ??= sig;
+    kind?.kill(sig);
   };
   for (const sig of DOORGEGEVEN) process.on(sig, handler);
   return {
+    attach: (child) => {
+      kind = child;
+    },
+    caught: () => caught,
     stop: () => {
       for (const sig of DOORGEGEVEN) process.off(sig, handler);
-      return gevangen;
+      return caught;
     },
   };
 }
@@ -230,16 +242,17 @@ function stuurSignalenDoor(kind) {
  * with a terminal pnpm inherits it and the tail stays empty. When pnpm stops by a signal, or the module caught one, the
  * result is that signal.
  * @param {InstallCommando} commando
+ * @param {SignalCatcher} catcher
  * @returns {Promise<PnpmUitslag>}
  */
-function draaiPnpm({ command, args, env }) {
+function draaiPnpm({ command, args, env }, catcher) {
   return new Promise((klaar) => {
     const kind = spawn(command, args, {
       cwd: process.cwd(),
       stdio: stdioVoor(process.stdout.isTTY === true),
       env: pnpmOmgeving(env),
     });
-    const signalen = stuurSignalenDoor(kind);
+    catcher.attach(kind);
     let staart = '';
     /** @param {NodeJS.WriteStream} doel @returns {(stuk: Buffer) => void} */
     const door = (doel) => (stuk) => {
@@ -248,19 +261,16 @@ function draaiPnpm({ command, args, env }) {
     };
     kind.stdout?.on('data', door(process.stdout));
     kind.stderr?.on('data', door(process.stderr));
-    kind.on('error', (fout) => {
-      signalen.stop();
-      klaar({ fout });
-    });
+    kind.on('error', (fout) => klaar({ fout }));
     kind.on('close', (status, sig) => {
-      const signaal = signalen.stop() ?? sig;
+      const signaal = catcher.caught() ?? sig;
       klaar(signaal === null ? { status: status ?? 1, uitvoer: staart } : { signaal });
     });
   });
 }
 
 /**
- * The exit code for a signal: 128 plus the signal number (spec pnpm-sandbox-installatie, "Meldingen").
+ * The exit code for a signal: 128 plus the signal number (spec pnpm-sandbox-installatie, "Reuse and UX").
  * @param {NodeJS.Signals} signaal
  * @returns {number}
  */
@@ -275,63 +285,56 @@ export function signaalExitcode(signaal) {
  * @returns {Promise<number>}
  */
 export async function installeer({ modus, cloud = false }) {
-  let map;
+  // Registered before the base directory exists and removed after its cleanup, so no signal falls in between.
+  const catcher = createSignalCatcher();
   try {
-    map = basismap(modus);
-  } catch (fout) {
-    console.error(`✗ pnpm-installeer: ${fout instanceof Error ? fout.message : String(fout)}; controleer TMPDIR`);
-    return 1;
-  }
-  try {
-    const commando = pnpmInstallCommando(map.basis, { modus, cloud });
-    const runtime = commando.env['XDG_RUNTIME_DIR'] ?? path.join(map.basis, 'xdg-run');
+    let map;
     try {
-      // pnpm does not create XDG_RUNTIME_DIR itself and then falls back to /tmp; 0700 like a real runtime directory.
-      mkdirSync(runtime, { recursive: true, mode: 0o700 });
+      map = basismap(modus);
     } catch (fout) {
-      console.error(`✗ pnpm-installeer: ${runtime} niet aan te maken (${reden(fout)}); controleer TMPDIR`);
+      console.error(`✗ pnpm-installeer: ${fout instanceof Error ? fout.message : String(fout)}; controleer TMPDIR`);
       return 1;
     }
-    const r = await draaiPnpm(commando);
-    if ('fout' in r) {
-      console.error(`✗ pnpm-installeer: pnpm ontbreekt of start niet (${r.fout.message}); zie scripts/bootstrap.sh`);
-      return 1;
+    try {
+      return await installIn(map.basis, { modus, cloud }, catcher);
+    } finally {
+      map.opruimen();
     }
-    if ('signaal' in r) {
-      console.error(`✗ pnpm install gestopt door ${r.signaal}`);
-      return signaalExitcode(r.signaal);
-    }
-    if (r.status !== 0) for (const regel of foutmelding(r.status, r.uitvoer, cloud)) console.error(regel);
-    return r.status;
   } finally {
-    map.opruimen();
+    catcher.stop();
   }
 }
-
-/** Node's message when the word table itself is missing, not an import of it. */
-const TABLE_MISSING = /Cannot find module '[^']*bilingual\.mjs'/;
 
 /**
- * The word table (rails/hooks/lib/bilingual.mjs), loaded dynamically as in feiten.mjs: worktree-install.mjs imports
- * this module, and a copy of only scripts/kit/ without rails/ (the worktree-install tests) must keep working.
- * When the module is missing, null and only the Dutch words apply; every other error throws.
- * @returns {Promise<typeof import('../../rails/hooks/lib/bilingual.mjs') | null>}
+ * The installation in an existing base directory; the exit code as for `installeer`.
+ * @param {string} basis
+ * @param {InstallOpties} opties
+ * @param {SignalCatcher} catcher
+ * @returns {Promise<number>}
  */
-async function woordtabel() {
+async function installIn(basis, { modus, cloud = false }, catcher) {
+  const commando = pnpmInstallCommando(basis, { modus, cloud });
+  const runtime = commando.env['XDG_RUNTIME_DIR'] ?? path.join(basis, 'xdg-run');
   try {
-    return await import('../../rails/hooks/lib/bilingual.mjs');
+    // pnpm does not create XDG_RUNTIME_DIR itself and then falls back to /tmp; 0700 like a real runtime directory.
+    mkdirSync(runtime, { recursive: true, mode: 0o700 });
   } catch (fout) {
-    // Only when the table itself is missing; a missing import of the table throws (review deel G PR 2).
-    if (
-      fout instanceof Error &&
-      'code' in fout &&
-      fout.code === 'ERR_MODULE_NOT_FOUND' &&
-      TABLE_MISSING.test(fout.message)
-    )
-      return null;
-    throw fout;
+    console.error(`✗ pnpm-installeer: ${runtime} niet aan te maken (${reden(fout)}); controleer TMPDIR`);
+    return 1;
   }
+  const r = await draaiPnpm(commando, catcher);
+  if ('fout' in r) {
+    console.error(`✗ pnpm-installeer: pnpm ontbreekt of start niet (${r.fout.message}); zie scripts/bootstrap.sh`);
+    return 1;
+  }
+  if ('signaal' in r) {
+    console.error(`✗ pnpm install gestopt door ${r.signaal}`);
+    return signaalExitcode(r.signaal);
+  }
+  if (r.status !== 0) for (const regel of foutmelding(r.status, r.uitvoer, cloud)) console.error(regel);
+  return r.status;
 }
+
 const TABEL = await woordtabel();
 
 /**

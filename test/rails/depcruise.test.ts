@@ -2,8 +2,8 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { dependencyViolations } from '../../scripts/kit/depcruise.mjs';
 
-// Fixtures voor .dependency-cruiser.mjs (framework §1.5, §2): een mini-project met per regel een overtreding,
-// ook via bekende omzeilingen (alias, re-export, dynamische import), en wat wél mag.
+// Fixtures for .dependency-cruiser.mjs (framework §1.5, §2): a mini project with a violation per rule, also via known
+// workarounds (alias, re-export, dynamic import), and what is allowed.
 const fixtures = path.join(import.meta.dirname, 'fixtures/depcruise');
 const violations = await dependencyViolations(fixtures);
 
@@ -27,7 +27,7 @@ const cases: [file: string, rules: string[]][] = [
   ['src/api/db/schema.ts', ['api-alleen-querybouwer']],
   ['src/api/drizzle-buiten-schema.ts', []],
   ['src/api/drizzle-driver.ts', ['api-alleen-querybouwer']],
-  // Spec mail-outbox (deel B): een job (src/core/api/jobs) bouwt queries met drizzle-orm, maar importeert geen driver.
+  // Spec mail-outbox (part B): a job (src/core/api/jobs) builds queries with drizzle-orm, but imports no driver.
   ['src/core/api/jobs/querybouwer.ts', []],
   ['src/core/api/jobs/driver.ts', ['api-alleen-querybouwer']],
   ['src/core/api/jobs/pg-direct.ts', ['api-alleen-querybouwer']],
@@ -42,19 +42,21 @@ const cases: [file: string, rules: string[]][] = [
   // Spec test-password-hashing (AC-5): auth/testing.ts falls under the same rule; a test file may import it.
   ['src/api/auth-testing-in-code.ts', ['testing-alleen-in-tests']],
   ['src/api/auth-testing.int.test.ts', []],
-  // Spec koppelingsregister: createOutboundClient (outbound/create.ts) alleen binnen src/core/api; de app gaat via het register.
+  // Spec koppelingsregister: createOutboundClient (outbound/create.ts) only inside src/core/api; the app goes through
+  // the registry.
   ['src/api/uitgaande-client.ts', ['uitgaande-client-alleen-in-core']],
-  // Ook de bouwstenen achter create.ts en de registerclient: elk pad een eigen fixture, met precies deze ene regel.
+  // Also the building blocks behind create.ts and the registry client: each path its own fixture, with exactly this one
+  // rule.
   ['src/api/uitgaande-client-client.ts', ['uitgaande-client-alleen-in-core']],
   ['src/api/uitgaande-client-config.ts', ['uitgaande-client-alleen-in-core']],
   ['src/api/register-client.ts', ['uitgaande-client-alleen-in-core']],
   ['src/api/register-reading.ts', ['uitgaande-client-alleen-in-core']],
-  // Het register (src/core/api/integrations) maakt de client en leest de schakelaar via db/integration-switch.ts.
+  // The registry (src/core/api/integrations) creates the client and reads the switch via db/integration-switch.ts.
   ['src/core/api/integrations/register.ts', []],
 ];
 
-// Spec koppelingsvorm (AC-12): een route kent alleen de poort, een poort geen HTTP of adapter, en de contracttestfabriek
-// (integrations/testing.ts) alleen in tests; de fabriek zelf mag vitest, de nep-partner en het register gebruiken.
+// Spec koppelingsvorm (AC-12): a route knows only the port, a port no HTTP or adapter, and the contract test factory
+// (integrations/testing.ts) only in tests; the factory itself may use vitest, the fake partner and the registry.
 const koppelingCases: [file: string, rules: string[]][] = [
   ['src/api/routes/koppeling-adapter.ts', ['koppeling-via-poort']],
   ['src/api/routes/koppeling-schemas.ts', ['koppeling-via-poort']],

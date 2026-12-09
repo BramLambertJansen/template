@@ -1,9 +1,9 @@
-// Lokale ontwikkelomgeving (framework §11): Docker-check, poortcontrole (API_PORT en WEB_PORT vrij), .env.local uit
-// .env.example als hij ontbreekt, de stack (Postgres + Mailpit) via compose, migraties, daarna Hono (API) en Vite (web)
-// naast elkaar; stopt allebei als er één stopt. De poortcontrole komt vóór de kopie: ontbreekt .env.local, dan moeten alle
-// vijf standaardpoorten vrij zijn (ook Postgres en Mailpit: de stack van een andere app blijft draaien na haar pnpm dev).
-// Is er één bezet, dan blijft .env.local weg, zodat `node scripts/kit/nieuwe-app.mjs poorten --env` een andere set kan
-// kiezen in plaats van de bezette poorten over te nemen (spec nieuwe-app-script).
+// Local development environment (framework §11): Docker check, port check (API_PORT and WEB_PORT free), .env.local
+// from .env.example when it is missing, the stack (Postgres + Mailpit) via compose, migrations, then Hono (API) and
+// Vite (web) side by side; stops both when one stops. The port check comes before the copy: if .env.local is missing,
+// all five default ports must be free (also Postgres and Mailpit: the stack of another app keeps running after its
+// pnpm dev). If one is taken, .env.local stays absent, so that `node scripts/kit/nieuwe-app.mjs poorten --env` can
+// choose another set instead of taking over the occupied ports (spec nieuwe-app-script).
 import { spawn, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, readFileSync } from 'node:fs';
 import { STANDAARD_POORTEN, isVrij, testBind } from './kit/nieuwe-app.mjs';
@@ -11,7 +11,7 @@ import { STANDAARD_POORTEN, isVrij, testBind } from './kit/nieuwe-app.mjs';
 const ENV_FILE = '.env.local';
 
 /**
- * Een poortsleutel uit het env-bestand (alleen een regel met cijfers telt, zoals `port()` in scripts/doctor.sh).
+ * A port key from the env file (only a line with digits counts, like `port()` in scripts/doctor.sh).
  * @param {string} tekst
  * @param {string} sleutel
  * @param {number} terugval
@@ -21,13 +21,13 @@ function poort(tekst, sleutel, terugval) {
   return waarden.at(-1) ?? terugval;
 }
 
-/** Stopt als API_PORT of WEB_PORT bezet is: vóór compose, zodat niet een halve stack start. */
+/** Stops when API_PORT or WEB_PORT is taken: before compose, so that no half stack starts. */
 async function eisVrijePoorten() {
   let tekst = '';
   try {
     tekst = readFileSync(existsSync(ENV_FILE) ? ENV_FILE : '.env.example', 'utf8');
   } catch {
-    // niet leesbaar: de standaardpoorten
+    // not readable: the default ports
   }
   for (const [sleutel, terugval] of /** @type {const} */ ([
     ['API_PORT', 8787],
@@ -43,9 +43,9 @@ async function eisVrijePoorten() {
 }
 
 /**
- * Zonder .env.local zou de kopie van .env.example de standaardpoorten van Postgres en Mailpit vastleggen. Is er één bezet
- * (de stack van een andere app), stop dan vóór de kopie: `poorten --env` neemt een bestaande .env.local over en verschuift
- * dan niets meer.
+ * Without .env.local the copy of .env.example would fix the default ports of Postgres and Mailpit. If one is taken
+ * (the stack of another app), stop before the copy: `poorten --env` takes over an existing .env.local and then
+ * shifts nothing any more.
  */
 async function eisVrijeStackPoorten() {
   for (const [sleutel, nummer] of /** @type {const} */ ([

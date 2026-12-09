@@ -1,15 +1,15 @@
-// Eén basissjabloon voor elke mail (roadmap 3f): platte tekst én HTML met dezelfde inhoud, afzender (app-naam) en
-// voettekst. Alle tekst wordt ge-escaped (een naam is invoer van een gebruiker); een actielink moet http(s) zijn.
-// HTML met inline stijlen en een tabel als knop: mailprogramma's negeren <style> en moderne CSS.
+// One base template for every mail (roadmap 3f): plain text and HTML with the same content, sender (app name) and
+// footer. All text is escaped (a name is input from a user); an action link must be http(s).
+// HTML with inline styles and a table as the button: mail clients ignore <style> and modern CSS.
 
 export interface MailContent {
   readonly appName: string;
   readonly greeting: string;
   readonly paragraphs: readonly string[];
-  // De knop; in de tekstversie staat de link op een eigen regel, zodat een mailprogramma hem klikbaar maakt.
-  // labelInText: ook in de tekstversie het label van de knop, vóór de link (bevestigingsmails: "Wijziging bevestigen:").
+  // The button; in the text version the link is on its own line, so a mail client makes it clickable.
+  // labelInText: the button label in the text version too, before the link (confirmations: "Wijziging bevestigen:").
   readonly action?: { readonly label: string; readonly url: string; readonly labelInText?: boolean };
-  // Na de knop, bijv. hoe lang de link werkt.
+  // After the button, e.g. how long the link works.
   readonly closing?: readonly string[];
 }
 
@@ -30,7 +30,7 @@ export function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (char) => ESCAPES[char] ?? char);
 }
 
-// Alleen absolute http(s)-links; de genormaliseerde vorm (geen spaties of regeleinden) komt in de mail.
+// Only absolute http(s) links; the normalized form (no spaces or line breaks) goes into the mail.
 function safeUrl(url: string): string {
   if (!URL.canParse(url)) throw new Error('mail: alleen absolute http(s)-links');
   const parsed = new URL(url);
@@ -40,12 +40,12 @@ function safeUrl(url: string): string {
   return parsed.href;
 }
 
-// Een regeleinde in invoer (bijv. een naam) zou in de tekstversie een eigen regel worden, zelfs een nep-link.
+// A line break in input (e.g. a name) would become its own line in the text version, even a fake link.
 function oneLine(text: string): string {
   return text.replace(/[\r\n]+/g, ' ');
 }
 
-// Enkele quotes: de stijl staat zelf tussen dubbele quotes in het attribuut.
+// Single quotes: the style itself is between double quotes in the attribute.
 const FONT = "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;";
 const P = `margin:0 0 16px;font-size:15px;line-height:1.5;color:#1f2933;${FONT}`;
 const SMALL = `margin:0 0 16px;font-size:13px;line-height:1.5;color:#52606d;${FONT}`;
@@ -58,7 +58,7 @@ function paragraph(text: string): string {
 function button(label: string, url: string): string {
   const href = escapeHtml(url);
   return [
-    // Padding op de cel, niet op de link: Outlook negeert padding op een inline element.
+    // Padding on the cell, not on the link: Outlook ignores padding on an inline element.
     '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 24px;"><tr>',
     '<td style="border-radius:6px;background:#1f2933;padding:12px 20px;">',
     `<a href="${href}" style="font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;${FONT}">`,
@@ -97,7 +97,7 @@ function renderHtml(content: MailContent, url: string | undefined): string {
     '<meta name="viewport" content="width=device-width,initial-scale=1">',
     `<title>${escapeHtml(content.appName)}</title></head>`,
     '<body style="margin:0;padding:24px;background:#f5f7fa;">',
-    // Een tabel met vaste breedte i.p.v. max-width op een div: Outlook negeert max-width.
+    // A table with a fixed width instead of max-width on a div: Outlook ignores max-width.
     '<table role="presentation" width="560" cellpadding="0" cellspacing="0" align="center" ',
     'style="width:100%;max-width:560px;margin:0 auto;background:#ffffff;border-radius:8px;"><tr><td style="padding:32px;">',
     body,
