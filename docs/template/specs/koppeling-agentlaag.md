@@ -107,13 +107,13 @@ The six specs are in the skill as a link `docs/specs/<naam>.md`. No URL.
   verbatim below; in `spec.md.tmpl` with the text `n/a — no external service.`
 
   ```
-  ## Koppeling
+  ## Integration
 
-  Zonder externe dienst: "n.v.t. — reden". Anders volgens de skill `nieuwe-koppeling` en het app-ADR dat de partner noemt.
-  Indeling: machtiging, richting, ritme, gevoeligheid, kosten en quota, bron van waarheid; elke waarde gebouwd volgens
-  `node scripts/kit/feiten.mjs koppelingen`. Per aanroep:
+  Without an external service: "n/a — reason". Otherwise following the skill `nieuwe-koppeling` and the app ADR that names
+  the partner. Classification: authorization, direction, cadence, sensitivity, cost and quotas, source of truth; every
+  value built according to `node scripts/kit/feiten.mjs koppelingen`. Per call:
 
-  | Methode | Padsjabloon | Time-out | Herhaalbaar | Schema | Foutcode |
+  | Method | Path template | Timeout | Retryable | Schema | Error code |
   |---|---|---|---|---|---|
   ```
 

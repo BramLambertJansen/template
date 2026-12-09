@@ -132,8 +132,8 @@ cursor contract (`src/core/shared/cursor.ts`) and `Table`; first on `/admin/acco
   - **Generator:** in `scripts/kit/templates/route.ts.tmpl` the comment sentence "escape `%`, `_` en `\` in `q` voordat je zoekt met ilike"
     (lines 14–15) is replaced by a reference to `decodeListCursor` and `containsPattern` from `#core/api/route/list-query.ts`. The routes stay
     `notImplemented` (R-ROLE-06, step 2 of the workflow). An import that is not used yet would fail on lint; the rail stops a copy
-    as soon as the developer builds the route (OV-7). In `scripts/kit/templates/spec.md.tmpl` line 65 ("In `q` worden `%`, `_` en `\`
-    ge-escaped …") stays, because `test/rails/new-resource-lijst.test.ts` (test "escapen van %, _ en \\ bij zoeken") requires that text. That line only
+    as soon as the developer builds the route (OV-7). In `scripts/kit/templates/spec.md.tmpl` the escape sentence ("In `q`, `%`, `_` and `\`
+    are escaped …", English since spec english-conversion-strings, part Y) stays, because `test/rails/new-resource-lijst.test.ts` (test "escapen van %, _ en \\ bij zoeken") requires that text. That line only
     gets `containsPattern` added, and the cursor line `decodeListCursor`. No other test reads the text of `route.ts.tmpl` literally.
     `test/rails/new-resource.test.ts` and `test/rails/contract-sjabloon-cursor-keys.test.ts` do read other files, but not this sentence.
 
