@@ -110,8 +110,8 @@ describe('app-padtabel/AC-4 de vorm van het bestand', () => {
     async (sleutel) => {
       const uitslag = await lijst({ app: { ...GELDIG, [sleutel]: 'x' } });
 
-      expect(berichten(uitslag)).toContain(`${MELDING}unknown key ${sleutel}`);
-      expect(uitslag.find((v) => v.message === `${MELDING}unknown key ${sleutel}`)?.key).toMatch(/^docs:gates-app:/);
+      expect(berichten(uitslag)).toContain(`${MELDING}unexpected key ${sleutel}`);
+      expect(uitslag.find((v) => v.message === `${MELDING}unexpected key ${sleutel}`)?.key).toMatch(/^docs:gates-app:/);
     },
   );
 
@@ -276,7 +276,7 @@ describe('app-padtabel/AC-6 de vloer in check-docs', () => {
     const paden = Object.fromEntries(Object.entries(nieuwePaden()).filter(([glob]) => glob !== GLOB));
     const uitslag = await docsViolations(repo({ gatesTekst: metPaden(paden) }));
 
-    expect(berichten(uitslag)).toContain(`${PADEN}${GLOB}: floor: expected altijdVragen and besluit-pr`);
+    expect(berichten(uitslag)).toContain(`${PADEN}${GLOB}: floor: needs altijdVragen and besluit-pr`);
   });
 
   test.each([
@@ -288,7 +288,7 @@ describe('app-padtabel/AC-6 de vloer in check-docs', () => {
       repo({ gatesTekst: metPaden({ ...nieuwePaden(), [GLOB]: { schrijven, besluit } }) }),
     );
 
-    expect(berichten(uitslag)).toContain(`${PADEN}${GLOB}: floor: expected altijdVragen and besluit-pr`);
+    expect(berichten(uitslag)).toContain(`${PADEN}${GLOB}: floor: needs altijdVragen and besluit-pr`);
   });
 
   test('app-padtabel/AC-6: de vloer telt alleen een eigen rij: .claude/** met altijdVragen dekt het app-bestand niet', async () => {
@@ -296,7 +296,7 @@ describe('app-padtabel/AC-6 de vloer in check-docs', () => {
     const paden = { ...rest, '.claude/**': { schrijven: 'altijdVragen', besluit: 'besluit-pr' } };
     const uitslag = await docsViolations(repo({ gatesTekst: metPaden(paden) }));
 
-    expect(berichten(uitslag)).toContain(`${PADEN}${GLOB}: floor: expected altijdVragen and besluit-pr`);
+    expect(berichten(uitslag)).toContain(`${PADEN}${GLOB}: floor: needs altijdVragen and besluit-pr`);
   });
 
   test('app-padtabel/AC-6: met de rij is de vloer groen', async () => {

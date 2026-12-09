@@ -37,7 +37,8 @@ export function migratieRegels(wijzigingen, bestanden) {
   const gewijzigd = wijzigingen
     .filter(({ status }) => status !== 'A')
     .map(
-      ({ status, pad }) => `${pad}: ${status === 'D' ? 'deleted' : 'changed'}; make a new migration (expand/contract)`,
+      ({ status, pad }) =>
+        `${pad}: ${status === 'D' ? 'deleted' : 'changed'}; make a new migration instead (expand/contract)`,
     );
   const sql = bestanden.filter((naam) => naam.endsWith('.sql'));
   const naamFouten = sql
@@ -52,7 +53,8 @@ export function migratieRegels(wijzigingen, bestanden) {
 
 // The form of a migration (spec migratiepoorten, deel B): literal messages, in the form
 // `db/migrations/<bestand>:<regel>: <wat>; toegestaan: <vorm> (<R-id>)`.
-const DOWN_SQL = 'SQL after -- migrate:down; allowed: only comments and whitespace, a migration has no down (R-DB-07)';
+const DOWN_SQL =
+  'SQL after -- migrate:down; allowed: only comments and whitespace, because a migration has no down (R-DB-07)';
 const RLS_UIT =
   'disable row level security is not allowed; allowed: RLS stays enabled and forced, do not turn it off (R-DB-05)';
 const NO_FORCE =

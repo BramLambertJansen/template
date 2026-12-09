@@ -38,7 +38,8 @@ function fixture(naam: string): string[] {
 }
 
 // The literal messages (AC-12): `db/migrations/<bestand>:<regel>: <wat is fout>; toegestaan: <vorm> (<R-id>)`.
-const DOWN = 'SQL after -- migrate:down; allowed: only comments and whitespace, a migration has no down (R-DB-07)';
+const DOWN =
+  'SQL after -- migrate:down; allowed: only comments and whitespace, because a migration has no down (R-DB-07)';
 const UIT =
   'disable row level security is not allowed; allowed: RLS stays enabled and forced, do not turn it off (R-DB-05)';
 const NOFORCE =

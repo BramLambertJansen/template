@@ -20,7 +20,8 @@ const drift = unsafeCast<DriftModule>(
 );
 const SCRIPT = path.join(import.meta.dirname, '../../scripts/kit/check-docs-drift.mjs');
 
-const FRAGMENT = 'no changelog fragment in docs/template-changelog.d/; add one if an app or user notices this change';
+const FRAGMENT =
+  'no changelog fragment in docs/template-changelog.d/; add one if an app or a user would notice this change';
 const SRC = ['src/api/routes/notes.ts'];
 const SRC_WAARSCHUWING = drift.driftWaarschuwing(SRC);
 const TEMPLATE = { template: true };

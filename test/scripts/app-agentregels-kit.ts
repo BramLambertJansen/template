@@ -13,7 +13,7 @@ export function skelet(naam: string): string {
   return [
     `# ${naam}`,
     '',
-    'Facts of this app, no rules (those are in `docs/framework.md` and the app ADRs in `docs/adr/`). Every session loads this file: keep it short and update it in the PR that changes a fact.',
+    "Facts of this app, no rules (those are in `docs/framework.md` and in the app's ADRs in `docs/adr/`). Every session loads this file: keep it short and update it in the PR that changes a fact.",
     '',
     '## What the app is',
     '',
@@ -31,7 +31,7 @@ export function skelet(naam: string): string {
     '',
     'None yet.',
     '',
-    '## Own commands and pitfalls',
+    "## Eigen commando's en valkuilen",
     '',
     'None yet.',
     '',

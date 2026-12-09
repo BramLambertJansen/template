@@ -279,7 +279,7 @@ describe('toolchain-bewaking: volgende major', () => {
     const releases = node(['28.0.0', '2026-10-01'], ['27.2.0', '2026-09-20'], ['26.11.1', '2026-09-01']);
     const uit = await check({ bron: { node: releases } });
     expect(uit.code).toBe(0);
-    expect(uit.tekst).toBe('Toolchain up to date: Node 26.11.1, pnpm 12.21.0, TypeScript 6.0.3.');
+    expect(uit.tekst).toBe('Toolchain ok: Node 26.11.1, pnpm 12.21.0, TypeScript 6.0.3.');
   });
 
   test('toolchain-bewaking/AC-5: pnpm latest 13.0.0 boven een pin op 12', async () => {
@@ -310,7 +310,7 @@ describe('toolchain-bewaking: volgende major', () => {
       { typescript: zonder7, 'typescript-eslint': breed },
     ]) {
       const uit = await check({ bron });
-      expect(uit.tekst).toBe('Toolchain up to date: Node 26.11.1, pnpm 12.21.0, TypeScript 6.0.3.');
+      expect(uit.tekst).toBe('Toolchain ok: Node 26.11.1, pnpm 12.21.0, TypeScript 6.0.3.');
     }
   });
 
@@ -329,7 +329,7 @@ describe('toolchain-bewaking: volgende major', () => {
   test('toolchain-bewaking/AC-7: geen melding: exitcode 0 en de groene regel, en met --json lege lijsten', async () => {
     const uit = await check();
     expect(uit.code).toBe(0);
-    expect(uit.tekst).toBe('Toolchain up to date: Node 26.11.1, pnpm 12.21.0, TypeScript 6.0.3.');
+    expect(uit.tekst).toBe('Toolchain ok: Node 26.11.1, pnpm 12.21.0, TypeScript 6.0.3.');
     const json = await check({ args: ['--json'] });
     expect(json.code).toBe(0);
     expect(JSON.parse(json.tekst)).toStrictEqual({ achterstand: [], volgendeMajor: [] });
@@ -359,36 +359,24 @@ const FOUTEN: [string, Opzet, string][] = [
   ['fetch die gooit', { github: { [`${NPM}pnpm`]: new Error('netwerk weg') } }, `Source: ${NPM}pnpm: netwerk weg`],
   ['geen JSON', { github: { [`${NPM}pnpm`]: { status: 200, body: 'niet json' } } }, `Source: ${NPM}pnpm: `],
   ['Node: geen lijst', { bron: { node: { versie: 1 } } }, `Source: ${NODE_URL}: `],
-  [
-    'Node: geen date',
-    { bron: { node: [{ version: 'v26.11.1', lts: false }] } },
-    `Source: ${NODE_URL}: date is missing`,
-  ],
-  [
-    'Node: geen lts',
-    { bron: { node: [{ version: 'v26.11.1', date: '2026-09-01' }] } },
-    `Source: ${NODE_URL}: lts is missing`,
-  ],
-  [
-    'Node: geen version',
-    { bron: { node: [{ date: '2026-09-01', lts: false }] } },
-    `Source: ${NODE_URL}: version is missing`,
-  ],
-  ['npm: geen time', { bron: { pnpm: { 'dist-tags': { latest: '12.21.0' } } } }, `Source: ${NPM}pnpm: time is missing`],
+  ['Node: geen date', { bron: { node: [{ version: 'v26.11.1', lts: false }] } }, `Source: ${NODE_URL}: no date`],
+  ['Node: geen lts', { bron: { node: [{ version: 'v26.11.1', date: '2026-09-01' }] } }, `Source: ${NODE_URL}: no lts`],
+  ['Node: geen version', { bron: { node: [{ date: '2026-09-01', lts: false }] } }, `Source: ${NODE_URL}: no version`],
+  ['npm: geen time', { bron: { pnpm: { 'dist-tags': { latest: '12.21.0' } } } }, `Source: ${NPM}pnpm: no time`],
   [
     'npm: geen dist-tags.latest',
     { bron: { typescript: { time: { '6.0.3': OUD }, 'dist-tags': {} } } },
-    `Source: ${NPM}typescript: dist-tags.latest is missing`,
+    `Source: ${NPM}typescript: no dist-tags.latest`,
   ],
   [
     'typescript-eslint: geen peer bij de gepinde versie',
     { bron: { 'typescript-eslint': npm({ '8.71.0': OUD }, '8.71.0') } },
-    `Source: ${NPM}typescript-eslint: versions.8.71.0.peerDependencies.typescript is missing`,
+    `Source: ${NPM}typescript-eslint: no versions.8.71.0.peerDependencies.typescript`,
   ],
   [
     'typescript-eslint: geen peer bij latest',
     { bron: { 'typescript-eslint': npm({ '8.71.0': OUD, '8.80.0': OUD }, '8.80.0', { '8.71.0': PEER }) } },
-    `Source: ${NPM}typescript-eslint: versions.8.80.0.peerDependencies.typescript is missing`,
+    `Source: ${NPM}typescript-eslint: no versions.8.80.0.peerDependencies.typescript`,
   ],
   [
     'onbekend bereik (spatie na de operator)',
@@ -548,7 +536,7 @@ describe('toolchain-bewaking: issue', () => {
     );
     expect(uit.code).toBe(0);
     expect(uit.regels).toStrictEqual([
-      'Toolchain up to date: Node 26.11.1, pnpm 12.21.0, TypeScript 6.0.3.',
+      'Toolchain ok: Node 26.11.1, pnpm 12.21.0, TypeScript 6.0.3.',
       'Issue #9 closed.',
     ]);
     expect(uit.schrijf).toStrictEqual([

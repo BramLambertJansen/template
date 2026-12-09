@@ -86,7 +86,7 @@ if (import.meta.main) {
   const keuze = deelUitArgs(argv, 'check-new-resource.mjs');
   if (keuze !== null && keuze.deel === null) {
     console.error(
-      `✗ check:new-resource: unknown shard ${keuze.naam}; choose ${DELEN.join(', ').replace(/, (?=[^,]*$)/, ' or ')}`,
+      `✗ check:new-resource: unknown shard ${keuze.naam}; pick ${DELEN.join(', ').replace(/, (?=[^,]*$)/, ' or ')}`,
     );
     process.exit(1);
   }

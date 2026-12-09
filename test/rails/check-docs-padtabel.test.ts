@@ -139,7 +139,7 @@ describe('padtabel/AC-9 dubbele sleutels en !-globs', () => {
 describe('padtabel/AC-10 de vloer', () => {
   test.each(VLOER)('rij %s ontbreekt: rood (padtabel/AC-10)', async (glob) => {
     const paden = Object.fromEntries(Object.entries(nieuwePaden()).filter(([sleutel]) => sleutel !== glob));
-    expect(await meldingen(paden)).toContain(`${PREFIX}${glob}: floor: expected altijdVragen and besluit-pr`);
+    expect(await meldingen(paden)).toContain(`${PREFIX}${glob}: floor: needs altijdVragen and besluit-pr`);
   });
 
   test.each(
@@ -149,7 +149,7 @@ describe('padtabel/AC-10 de vloer', () => {
     ]),
   )('rij %s lager dan de vloer (%s, %s): rood (padtabel/AC-10)', async (glob = '', schrijven, besluit) => {
     const paden = { ...nieuwePaden(), [glob]: { schrijven, besluit } };
-    expect(await meldingen(paden)).toContain(`${PREFIX}${glob}: floor: expected altijdVragen and besluit-pr`);
+    expect(await meldingen(paden)).toContain(`${PREFIX}${glob}: floor: needs altijdVragen and besluit-pr`);
   });
 
   test('de vloer telt alleen een eigen rij: .claude/** met altijdVragen dekt .claude/gates.json niet (padtabel/AC-10)', async () => {
@@ -157,9 +157,7 @@ describe('padtabel/AC-10 de vloer', () => {
       Object.entries(nieuwePaden()).filter(([sleutel]) => sleutel !== '.claude/gates.json'),
     );
     const paden = { ...rest, '.claude/**': { schrijven: 'altijdVragen', besluit: 'besluit-pr' } };
-    expect(await meldingen(paden)).toContain(
-      `${PREFIX}.claude/gates.json: floor: expected altijdVragen and besluit-pr`,
-    );
+    expect(await meldingen(paden)).toContain(`${PREFIX}.claude/gates.json: floor: needs altijdVragen and besluit-pr`);
   });
 });
 

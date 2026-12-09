@@ -1194,7 +1194,7 @@ function appViolations(gatesTekst, appTekst) {
   }
   const vorm = isObject(app) ? Object.keys(app).filter((sleutel) => sleutel !== '$comment' && sleutel !== 'paden') : [];
   const paden = veld(app, 'paden');
-  const kop = [...inTemplate, ...vorm.map((sleutel) => fout(`unknown key ${sleutel}`))];
+  const kop = [...inTemplate, ...vorm.map((sleutel) => fout(`unexpected key ${sleutel}`))];
   if (!isObject(paden)) return [...kop, fout('paden is no object')];
   const template = Object.keys(templatePaden(gates));
   const sleutels = padenSleutels(appTekst);
@@ -1260,7 +1260,7 @@ function padenViolations(tekst) {
     ...Object.entries(paden).flatMap(([glob, rij]) => rijMeldingen(glob, rij).map((melding) => ({ glob, melding }))),
     ...VLOER.filter((glob) => !opVloer(paden[glob])).map((glob) => ({
       glob,
-      melding: 'floor: expected altijdVragen and besluit-pr',
+      melding: 'floor: needs altijdVragen and besluit-pr',
     })),
   ];
   return meldingen.map(({ glob, melding }) => ({
@@ -1451,10 +1451,7 @@ function codeownersViolations(ruw, tekst, appGlobs) {
   const eigenaar = eersteGoedkeurder(ruw);
   if (eigenaar === null)
     return [
-      {
-        key,
-        message: `.claude/gates.json: the approvers list is empty; ${CODEOWNERS} cannot be derived from the path table`,
-      },
+      { key, message: `.claude/gates.json: approvers is empty; ${CODEOWNERS} cannot be derived from the path table` },
     ];
   if (tekst === null)
     return [{ key, message: `${CODEOWNERS} is missing; generate it from the path table with \`${HERSTEL}\`` }];
@@ -1665,6 +1662,8 @@ export function globsOverlap(left, right) {
 // Run on its own this file would report nothing and exit with 0, while only the ratchet compares with .kit/baseline.json
 // (lesson #693). So no silent green: point to the gate.
 if (import.meta.main) {
-  console.error('✗ check-docs runs only through the ratchet (comparison with .kit/baseline.json): use `pnpm ratchet`.');
+  console.error(
+    '✗ check-docs runs only through the ratchet (the comparison with .kit/baseline.json): use `pnpm ratchet` instead.',
+  );
   process.exitCode = 1;
 }

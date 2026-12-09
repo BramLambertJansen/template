@@ -118,7 +118,7 @@ test('security definer zetten via alter function faalt', () => {
       { naam: '2.sql', sql: 'alter function app.f() security definer;\n' },
     ]),
   ).toStrictEqual([
-    'db/migrations/2.sql:1: app.f becomes security definer through alter; put it in create function, with the search_path',
+    'db/migrations/2.sql:1: app.f is made security definer via alter; set it in create function with search_path',
   ]);
 });
 

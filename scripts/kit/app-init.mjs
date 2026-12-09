@@ -118,9 +118,7 @@ function setupSection(lines) {
 function renameReadme(readme, { name, template }) {
   const lines = readme.split('\n');
   if (lines[0] !== `# ${TEMPLATE_TITLE}` || lines[1] !== '' || !fundering(lines[2])) {
-    throw new AppInitError(
-      'README.md: does not start with "# App-template", an empty line and the paragraph "Foundation …"',
-    );
+    throw new AppInitError('README.md: does not start with "# App-template", a blank line and "Foundation …"');
   }
   const start = setupSection(lines);
   const end = start === -1 ? -1 : lines.findIndex((line, index) => index > start && line.startsWith('## '));
@@ -157,7 +155,7 @@ export const APP_STUB =
 export function appAgentregels(naam) {
   return [
     `# ${naam}`,
-    'Facts of this app, no rules (those are in `docs/framework.md` and the app ADRs in `docs/adr/`). Every session loads this file: keep it short and update it in the PR that changes a fact.',
+    "Facts of this app, no rules (those are in `docs/framework.md` and in the app's ADRs in `docs/adr/`). Every session loads this file: keep it short and update it in the PR that changes a fact.",
     '## What the app is',
     'To fill in after the intake: purpose and users in one paragraph.',
     '## Provider and host',
@@ -166,7 +164,7 @@ export function appAgentregels(naam) {
     'Registry: `src/shared/roles.ts`; permissions per role: `src/shared/permissions.ts`.',
     '## Terms',
     'None yet.',
-    '## Own commands and pitfalls',
+    "## Eigen commando's en valkuilen",
     'None yet.\n',
   ].join('\n\n');
 }

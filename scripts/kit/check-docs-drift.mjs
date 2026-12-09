@@ -34,7 +34,7 @@ function fragmentWaarschuwing(paden) {
     (pad) => !pad.startsWith('docs/') && !pad.startsWith('test/') && !TEST.test(pad) && !GEGENEREERD.has(pad),
   );
   if (!merkbaar || paden.some((pad) => pad.startsWith(`${FRAGMENT_MAP}/`))) return null;
-  return `no changelog fragment in ${FRAGMENT_MAP}/; add one if an app or user notices this change`;
+  return `no changelog fragment in ${FRAGMENT_MAP}/; add one if an app or a user would notice this change`;
 }
 
 /**

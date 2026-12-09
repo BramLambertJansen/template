@@ -59,10 +59,12 @@ describe('bewakingMelding (bewaking-zichtbaar/AC-1)', () => {
   ])('$naam: één regel met precies de gevonden delen en de gevolgen', ({ feiten, hooks, sandbox }) => {
     const regel = bewakingMelding({ ...BASIS, ...feiten }) ?? '';
 
-    expect(regel).toMatch(/^⚠ safeguards not active in this session:/);
+    expect(regel).toMatch(/^⚠ safeguards inactive in this session:/);
     expect(regel).not.toContain('\n');
     expect(
-      regel.includes('project hooks from .claude/settings.json do not run (no recent metrics in /r/.git/agent-meting)'),
+      regel.includes(
+        'project hooks from .claude/settings.json do not run (no recent metrics found in /r/.git/agent-meting)',
+      ),
     ).toBe(hooks);
     expect(regel.includes('the Bash sandbox does not shield (/home is writable)')).toBe(sandbox);
     for (const deel of [
@@ -149,7 +151,7 @@ describe('bewakingMeldingIn (bewaking-zichtbaar/AC-2, bewaking-zichtbaar/AC-3)',
     const env = { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: sessie, METING_DIR: map };
 
     expect(bewakingMeldingIn(REPO, env, NU)).toContain(
-      `project hooks from .claude/settings.json do not run (no recent metrics in ${map})`,
+      `project hooks from .claude/settings.json do not run (no recent metrics found in ${map})`,
     );
   });
 
@@ -185,7 +187,7 @@ describe('bewakingMeldingIn (bewaking-zichtbaar/AC-2, bewaking-zichtbaar/AC-3)',
     const env = { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'sessie-1', METING_DIR: undefined };
 
     expect(bewakingMeldingIn(root, env, NU)).toContain(
-      `no recent metrics in ${path.join(root, '.git', 'agent-meting')})`,
+      `no recent metrics found in ${path.join(root, '.git', 'agent-meting')})`,
     );
     meting(path.join(root, '.git', 'agent-meting'), 'sessie-1.jsonl', 0);
     expect(bewakingMeldingIn(root, env, NU) ?? '').not.toContain('project hooks');
@@ -214,7 +216,7 @@ describe('feiten.mjs (bewaking-zichtbaar/AC-4)', () => {
     const uit = feiten(['adr', '--json'], { CLAUDECODE: '1', METING_DIR: tijdelijk() });
 
     expect(uit.status).toBe(0);
-    expect(uit.stderr).toMatch(/^⚠ safeguards not active in this session:/m);
+    expect(uit.stderr).toMatch(/^⚠ safeguards inactive in this session:/m);
     const lees = (): unknown => JSON.parse(uit.stdout);
     expect(lees).not.toThrow();
   });
@@ -223,7 +225,7 @@ describe('feiten.mjs (bewaking-zichtbaar/AC-4)', () => {
     const uit = feiten(['hoofdstuk', '1'], { CLAUDECODE: '1', METING_DIR: tijdelijk() });
 
     expect(uit.status).toBe(0);
-    expect(uit.stderr).toContain('⚠ safeguards not active in this session:');
+    expect(uit.stderr).toContain('⚠ safeguards inactive in this session:');
   });
 
   test('zonder CLAUDECODE: geen melding', () => {
@@ -270,8 +272,6 @@ describe('feiten.mjs fouttak (bewaking-zichtbaar/AC-4)', () => {
 describe('docs (bewaking-zichtbaar/AC-5)', () => {
   // Not CHANGELOG.md: app:init rewrites it in an app (check:new-resource).
   test.each(['docs/ENVIRONMENT.md'])('%s noemt de melding van feiten.mjs', (bestand) => {
-    expect(readFileSync(path.join(REPO, bestand), 'utf8').includes('⚠ safeguards not active in this session')).toBe(
-      true,
-    );
+    expect(readFileSync(path.join(REPO, bestand), 'utf8').includes('⚠ safeguards inactive in this session')).toBe(true);
   });
 });

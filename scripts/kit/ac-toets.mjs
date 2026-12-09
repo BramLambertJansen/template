@@ -150,7 +150,7 @@ export function specViolations({ file, nu, toen }, vervallen) {
     .filter((item) => !vervallen.has(item.id) && !oud.has(item.tekst) && !geldigeToets(item.tekst))
     .map((item) => ({
       key: `docs:ac-toets:${file}:${String(item.regel)}:${item.id}`,
-      message: `${file}:${String(item.regel)}: ${item.id} is new or changed and names no test file; end the item with Test: \`<test file>\` (spec ac-toets)`,
+      message: `${file}:${String(item.regel)}: ${item.id} is new or changed and names no test file; end the item with Test: \`<testbestand>\` (spec ac-toets)`,
     }));
 }
 

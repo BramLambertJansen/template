@@ -365,10 +365,7 @@ function verwerk(statement, functies) {
   const eigenaar = /\bowner\s+to\s+("?[\w$]+"?)/i.exec(tekst)?.[1];
   if (eigenaar !== undefined) functie.eigenaar = normaal(eigenaar);
   if (/\bsecurity\s+definer\b/i.test(tekst))
-    return {
-      naam,
-      fouten: ['becomes security definer through alter; put it in create function, with the search_path'],
-    };
+    return { naam, fouten: ['is made security definer via alter; set it in create function with search_path'] };
   // Spec migratiepoorten, rule 8: the search_path of a security definer function is only in the definition.
   // Also with the name between quotes (`set "search_path" = …`, review K2).
   if (functie.secdef && /\b(?:set\s+"?search_path\b|reset\s+(?:"?search_path\b|all\b))/i.test(tekst))

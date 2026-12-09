@@ -23,12 +23,12 @@ export function bewakingMelding({ inClaudeCode, recenteMeting, buitenWerkmapSchr
   if (fout !== undefined) delen.push(`the metrics hook writes nothing: ${fout}`);
   else if (!recenteMeting)
     delen.push(
-      `project hooks from .claude/settings.json do not run (no recent metrics in ${map ?? '(no storage directory)'})`,
+      `project hooks from .claude/settings.json do not run (no recent metrics found in ${map ?? '(no storage directory)'})`,
     );
   if (buitenWerkmapSchrijfbaar) delen.push(`the Bash sandbox does not shield (${ouder} is writable)`);
   if (delen.length === 0) return null;
   return (
-    `⚠ safeguards not active in this session: ${delen.join('; ')}. Role gate and workflow hooks stop ` +
+    `⚠ safeguards inactive in this session: ${delen.join('; ')}. Role gate and workflow hooks stop ` +
     `nothing: do not claim them (R-WORK-23); destructive or copied commands only in the cage (R-TOOL-03). See docs/ENVIRONMENT.md.`
   );
 }

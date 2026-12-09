@@ -303,12 +303,7 @@ function structuurMeldingen({ basis, head }) {
   const basisTekst = basis.lees(ROADMAP);
   if (!heeftNu(tekst))
     return heeftNu(basisTekst ?? '')
-      ? [
-          {
-            key: 'roadmap:structuur',
-            message: `${ROADMAP}: structure removed; the heading ## Now is missing (ADR 0046)`,
-          },
-        ]
+      ? [{ key: 'roadmap:structuur', message: `${ROADMAP}: structure removed; no heading ## Now (ADR 0046)` }]
       : [];
   const regels = tekst.split('\n');
   const roadmap = { items: leesItems(tekst), regels, secties: sectiePerRegel(regels) };
