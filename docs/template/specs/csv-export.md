@@ -79,13 +79,18 @@ Notation: `﻿` is the BOM, `\r\n` is CRLF, `\n` LF, `\r` CR, `\t` tab. Sample c
 - **csv-export/AC-12** — On the real local stack the button in the DataTable example gives a download named
   `voorbeeldgegevens.csv` whose bytes start with `EF BB BF` and whose first line after the BOM is `Naam;Rol`; `scanAxe`
   at 375 and 1280 px reports no violations, light and dark, without page overflow. Test: `e2e/csv-export.spec.ts`
-- **csv-export/AC-13** — The formula rule of AC-3 also applies after a leading run of whitespace and invisible characters
-  (Unicode `\s`, U+200B to U+200D, U+2060, U+FEFF), and to the fullwidth formula starts U+FF1D `＝`, U+FF0B `＋`, U+FF0D `－`
-  and U+FF20 `＠`, with or without that run. The run is skipped only to decide: the apostrophe goes in front of the original
-  value, which is otherwise unchanged. Exactly: ` =1` → `' =1`, `  =1` → `'  =1`, ` =1` → `' =1`, `​=1` →
-  `'​=1`, `﻿=1` → `'﻿=1`, `⁠+1` → `'⁠+1`, `\n=1` → `"'\n=1"`, `＝1` → `'＝1`, `＋1` → `'＋1`,
-  `－1` → `'－1`, `＠x` → `'＠x`, ` ＝1` → `' ＝1`. Not a formula start, so unchanged: `−1` (U+2212), `–1` (U+2013), ` a=1`,
-  and a cell of only whitespace (`  ` → `  `). Headers follow the same rules. Test: `src/core/web/ui/csv-security.test.ts`
+- **csv-export/AC-13** — The formula rule of AC-3 also applies behind a leading run of whitespace and invisible characters,
+  and to look-alike formula starts. Decision order: (1) if the very first character is one of AC-3, AC-3 applies; (2)
+  otherwise skip the leading run, the longest prefix of: JavaScript `\s` except tab and CR (so also U+00A0, U+2000 to U+200A,
+  U+3000, U+FEFF, LF, U+000B, U+000C), U+00AD, U+200B to U+200F, U+202A to U+202E, U+2060 and U+2066 to U+2069; (3) if the
+  first character after the run is `=`, `+`, `-`, `@`, tab, CR, a fullwidth start (U+FF1D `＝`, U+FF0B `＋`, U+FF0D `－`,
+  U+FF20 `＠`) or a small-form start (U+FE66 `﹦`, U+FE62 `﹢`, U+FE63 `﹣`, U+FE6B `﹫`), an apostrophe goes in front of the
+  original value, which is otherwise unchanged; AC-2 quoting follows. Samples, as JavaScript string literals, each of which
+  gets exactly one apostrophe in front: `' =1'`, `'  =1'`, `' =1'`, `'​=1'`, `'﻿=1'`, `'⁠+1'`,
+  `'‮=1'`, `'⁦-1'`, `'­@x'`, `'\u000B=1'`, `' \tx'`, `'＝1'`, `'＋1'`, `'－1'`, `'＠x'`, `'﹦1'`, `'﹢1'`,
+  `'﹣1'`, `'﹫x'`, `' ＝1'`; `'\n=1'` becomes `"'` + `\n=1` + `"` (quoted by AC-2). Unchanged: `'−1'` (U+2212), `'–1'`
+  (U+2013), `' a=1'`, `'  '` and `'​'` (a run without a start after it). Headers follow the same rules. Test:
+  `src/core/web/ui/csv-security.test.ts`
 
 ## Reuse and UX
 
@@ -130,7 +135,7 @@ Notation: `﻿` is the BOM, `\r\n` is CRLF, `\n` LF, `\r` CR, `\t` tab. Sample c
 | Zero rows | Only BOM + header row | n/a |
 | Zero columns, empty header or empty file name | `ExportCsvButton`: `assert()` throws during render (ErrorBoundary); `toCsv` called on its own: `assert()` throws to the caller | n/a |
 | Cell starts with `=` `+` `-` `@` tab or CR | Apostrophe in front, then quoting if needed | n/a |
-| Formula start (also fullwidth `＝＋－＠`) behind leading whitespace or invisible characters | Apostrophe in front of the original value (AC-13) | n/a |
+| Formula start (also fullwidth `＝＋－＠` and small forms `﹦﹢﹣﹫`), alone or behind leading whitespace, zero-width or bidi characters | Apostrophe in front of the original value (AC-13) | n/a |
 | Negative number as text (`-5`) | Becomes `'-5` (text in Excel); safety above calculability | n/a |
 | `value` throws or `createObjectURL` fails | Alert message, no download, no ErrorBoundary | n/a |
 | Partly loaded list | Only the passed rows; no total | n/a |
@@ -143,7 +148,7 @@ Build PR (functional UI in the template, R-WORK-18), exactly these files:
 - source: `src/core/web/ui/csv.ts` (new: `CsvColumn`, `toCsv`), `src/core/web/ui/export-csv-button.tsx` (new:
   `ExportCsvButton`, `ExportCsvButtonProps`), `src/core/web/copy/ui.ts` (three new keys `exportCsv`,
   `exportCsvDone`, `exportCsvFailed`; existing keys unchanged);
-- tests (new): `src/core/web/ui/csv.test.ts` and `src/core/web/ui/csv-security.test.ts` (AC-1 to AC-5, the latter from a separate tester),
+- tests (new): `src/core/web/ui/csv.test.ts` and `src/core/web/ui/csv-security.test.ts` (AC-1 to AC-5, the latter from a separate tester; AC-13 there too),
   `src/core/web/ui/export-csv-button.test.tsx` (AC-6, AC-7, AC-9, AC-10), `src/web/features/design-system/csv-export-example.test.tsx` (AC-11), `e2e/csv-export.spec.ts`
   (AC-8, AC-10 for Enter and Space, AC-12);
 - barrel: `src/web/ui/index.ts` (exports of AC-11);
@@ -162,12 +167,13 @@ index-to-example test, `check-docs` (AC traceability to tests) and `pnpm ui:chec
 Server-side export or an export route, fetching all pages before export, totals or summary lines,
 XLSX or other formats, a choice of separator or encoding, column choice by the user, streaming or a
 row limit, automatic number or date formatting in `toCsv`, and adding exports to existing screens
-(accountbeheer). No new dependency, token, variant, gate, rule or change of existing tests.
+(accountbeheer). No new dependency, token, variant, gate or rule; existing tests change only as OV-6 names.
 
 ## Test plan
 
 - Unit (`csv.test.ts`): exact strings of AC-1 to AC-4, including all examples from AC-2 and AC-3; the
   `TextEncoder` bytes of the output for AC-5.
+- Unit (`csv-security.test.ts`, separate tester, risk work): every sample of AC-13, red on the base.
 - Component (`export-csv-button.test.tsx`, jsdom): `URL.createObjectURL`/`revokeObjectURL` and the anchor click spied on;
   Blob type and content, `download` name per AC-7 example, anchor gone from the document, revoke after timers, status and
   alert text, own labels, disabled, Enter/Space and focus retention, assert during render on an empty file name, empty
@@ -196,5 +202,7 @@ n/a — no table or migration; the export runs entirely in the browser (Routes a
   a separate tester writes the tests before the developer. Execution: the developer wrote the first tests themselves; a separate
   tester checked them afterwards against the spec and added `csv-security.test.ts` (owner decision, 2026-11-23).
 - **OV-6 ✅ decided** — Look-alike and invisible characters before a formula start (open point of PR #929): neutralize them
-  too (AC-13; owner decision 2026-12-08, #1345). The tests in `csv.test.ts` and `csv-security.test.ts` that pinned ` =1`,
-  `\n=1` and the fullwidth starts as unchanged change with it.
+  too (AC-13; owner decision 2026-12-08, #1345). At the spec review the owner added the bidi controls, U+00AD and the small
+  forms (2026-12-09). Tests that pinned such a cell as unchanged under AC-3 change with it and move to AC-13 in
+  `csv-security.test.ts`: `csv.test.ts` (` =1`), `csv-security.test.ts` (`\n=1`, `\n-1`, the list of not-named first
+  characters, the header ` =Kop`).

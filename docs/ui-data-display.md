@@ -46,7 +46,9 @@ entirely in the browser: no route, permission or dependency. Example: the DataTa
 - Excel format: UTF-8 with BOM, semicolon as separator and CRLF between lines, so Dutch Excel opens the file
   correctly right away. A cell with `;`, `"` or a line break goes between quotes.
 - Formula neutralisation: a cell or header that starts with `=`, `+`, `-`, `@`, tab or CR gets a leading apostrophe,
-  so Excel does not run it as a formula. A negative number therefore becomes text.
+  so Excel does not run it as a formula. A negative number therefore becomes text. The same holds when such a start, or
+  a fullwidth or small-form look-alike (`＝＋－＠`, `﹦﹢﹣﹫`), comes after leading whitespace, zero-width or bidi
+  characters; the apostrophe goes in front of the value as it is (csv-export/AC-13).
 - Loaded rows only: the button exports exactly the passed `rows`, in that order. With "Meer laden" or a cursor,
   an export of a partly loaded list holds only the loaded rows; no total or count line is added.
 - Formatting: `value` always returns a string. Format numbers, amounts and dates yourself via
