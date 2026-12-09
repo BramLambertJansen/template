@@ -27,6 +27,7 @@ import { createAccountTestApp, json } from './account-harness.ts';
 const t = createAccountTestApp();
 const racePool = new pg.Pool({
   connectionString: required('DATABASE_URL'),
+  // At least 3: the AC-20 race holds A's and B's transactions and polls pg_stat_activity at the same time.
   max: 3,
   application_name: 'account-delete-race',
 });

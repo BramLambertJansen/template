@@ -112,7 +112,8 @@ No new error code and no new permission: `OWN_ACCOUNT` (`src/shared/errors.ts:11
 
 Error order: that of the kit (`src/core/api/http/create-app.ts:165`, `docs/gouden-pad.md:66`): CSRF (`CSRF_REJECTED`) → session
 (`UNAUTHENTICATED`) → rate limit (`RATE_LIMITED`) → input (`VALIDATION`) → permission (`FORBIDDEN`) → MFA (`MFA_REQUIRED`) →
-database (`FORBIDDEN` when the actor lost its admin role while waiting for the lock, `NOT_FOUND`, `OWN_ACCOUNT`, `LAST_ADMIN`). `:id` is validated in `withUser`, after the rate limit, before the role check:
+database (`FORBIDDEN` when the actor was deleted or lost its admin role while waiting for the lock, `NOT_FOUND`,
+`OWN_ACCOUNT`, `LAST_ADMIN`). `:id` is validated in `withUser`, after the rate limit, before the role check:
 an invalid ID gives `VALIDATION` for every role, a valid ID from a `user` gives `FORBIDDEN`.
 
 **Registration (core).** New: `src/core/api/privacy/index.ts` (new) with `defineExporter({ name, output, run })` and
