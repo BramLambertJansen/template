@@ -93,7 +93,8 @@ function tokenViolations(root, rows) {
 
 /**
  * The added lines of a `--unified=0` diff. A `+++ ` line is a file header only outside a hunk: inside one it is an added
- * line that starts with `++`. Each hunk header says how many lines it adds.
+ * line that starts with `++`. Each hunk header says how many lines it adds. Expects the `b/` destination prefix that
+ * `addedLinesSince` forces with `--dst-prefix=b/`.
  * @param {string} diff
  * @returns {Added[]}
  */
@@ -113,23 +114,24 @@ export function parseAdded(diff) {
       next = Number(hunk?.[1] ?? '0');
       remaining = Number(hunk?.[2] ?? '1');
     } else if (remaining === 0 && raw.startsWith('+++ '))
-      file = raw === '+++ /dev/null' ? '' : raw.slice(6).replace(/\t$/, '');
+      file = raw === '+++ /dev/null' ? '' : raw.slice(4).replace(/^b\//, '').replace(/\t$/, '');
   }
   return lines;
 }
 
 /**
  * The lines added between the base and the working tree, or why git could not give them. A failed or cut-off diff is
- * red, never an empty diff.
+ * red, never an empty diff. Shared with the `old-rids` channel, so both read the same diff.
  * @param {string} root
  * @param {string} basis
  * @returns {{ lines: Added[] } | { error: string }}
  */
-function addedLines(root, basis) {
+export function addedLinesSince(root, basis) {
   const r = spawnSync(
     'git',
     // --inter-hunk-context=0: a configured diff.interHunkContext would put context lines in a hunk, which parseAdded
-    // does not count.
+    // does not count. --src-prefix/--dst-prefix: a configured diff.noprefix, diff.srcPrefix or diff.dstPrefix would
+    // change the `+++ b/` header parseAdded reads the file name from (--default-prefix needs git 2.41).
     [
       '-c',
       'core.quotePath=false',
@@ -137,6 +139,8 @@ function addedLines(root, basis) {
       '-M',
       '--unified=0',
       '--inter-hunk-context=0',
+      '--src-prefix=a/',
+      '--dst-prefix=b/',
       '--no-color',
       '--no-ext-diff',
       basis,
@@ -155,7 +159,7 @@ function avoidViolations(root, rows) {
   if (avoiding.length === 0) return [];
   const { basis } = vergelijkingsbasis(root);
   if (basis === null) return [violation('no-base', 'glossary: no comparison base (git fetch origin main)')];
-  const added = addedLines(root, basis);
+  const added = addedLinesSince(root, basis);
   if ('error' in added) return [violation('git-diff', `glossary: git diff failed (${added.error})`)];
   return added.lines
     .filter(({ file }) => file !== GLOSSARY)

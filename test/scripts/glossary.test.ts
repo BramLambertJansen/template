@@ -357,6 +357,40 @@ describe('english-conversion-tools/AC-17: avoid terms in added lines', () => {
     expect((await run(dir)).map((v) => v.message)).toEqual([avoidMessage('docs/b-new.md', 1, 'proprietor')]);
   });
 
+  describe.each<[string, [string, string][]]>([
+    ['diff.noprefix=true', [['diff.noprefix', 'true']]],
+    ['diff.mnemonicPrefix=true', [['diff.mnemonicPrefix', 'true']]],
+    [
+      'diff.srcPrefix=old/ and diff.dstPrefix=new/',
+      [
+        ['diff.srcPrefix', 'old/'],
+        ['diff.dstPrefix', 'new/'],
+      ],
+    ],
+  ])('with a user git config of %s', (_name, settings) => {
+    const configure = (dir: string): void => {
+      for (const [key, value] of settings) git(dir, undefined, 'config', key, value);
+    };
+
+    test('english-conversion-tools/AC-17: an avoid term in a new file is reported with the right file and line', async () => {
+      const dir = repo({
+        base: { [GLOSSARY]: fixture('avoid.md') },
+        head: { 'docs/new.md': 'First line.\nThe proprietor signs.\n' },
+      });
+      configure(dir);
+      expect((await run(dir)).map((v) => v.message)).toEqual([avoidMessage('docs/new.md', 2, 'proprietor')]);
+    });
+
+    test('english-conversion-tools/AC-17: an avoid term added to docs/glossary.md itself stays excluded', async () => {
+      const dir = repo({
+        base: { [GLOSSARY]: fixture('avoid.md') },
+        head: { [GLOSSARY]: `${fixture('avoid.md')}\nNever write proprietor in prose.\n` },
+      });
+      configure(dir);
+      expect(await run(dir)).toEqual([]);
+    });
+  });
+
   test('english-conversion-tools/AC-17: without a comparison base the channel is red, not skipped', async () => {
     const dir = repo({ base: { [GLOSSARY]: fixture('avoid.md') }, zonderOrigin: true });
     const violations = await run(dir);
