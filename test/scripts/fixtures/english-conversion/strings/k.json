@@ -373,6 +373,11 @@
     },
     {
       "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "git grep -n -F -e '<tekst>' -- '",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
       "text": " (<n> from [0-9]{1,3}), each as a separate word (no cluster, attached value or =-form); pattern without a control character (newline, tab) and without $ or backtick outside single quotes; then refs or paths inside the repo, a glob quoted after -- (spec rolhek-lezen; framework §8)",
       "class": "other-track",
       "owner": "phase-8"
