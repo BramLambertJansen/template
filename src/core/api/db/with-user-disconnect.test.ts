@@ -5,14 +5,14 @@ import { UserId } from '../../shared/ids.ts';
 import { unsafeCast } from '../../shared/unsafe-cast.ts';
 import { createWithUser } from './with-user.ts';
 
-test('disconnect tijdens een wachtende handler faalt gecontroleerd en vernietigt de client', async () => {
+test('a disconnect during a waiting handler fails in a controlled way and destroys the client', async () => {
   const client = Object.assign(new EventEmitter(), {
     query: vi.fn((text: string) => Promise.resolve({ rows: text.includes('current_user') ? [{ clean: true }] : [] })),
     release: vi.fn(),
   });
   const pool = unsafeCast<Pool>(
     { connect: () => Promise.resolve(client) },
-    'test: pg-client met echte error-events en gesimuleerde queryantwoorden',
+    'test: pg client with real error events and simulated query responses',
   );
   const entered = Promise.withResolvers<undefined>();
   const resume = Promise.withResolvers<undefined>();

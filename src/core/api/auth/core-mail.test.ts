@@ -20,9 +20,9 @@ function fixture({ vanishing = false }: { vanishing?: boolean } = {}) {
   const resetPassword = vi.fn<Mailing['resetPassword']>(() => Promise.resolve());
   const pool = unsafeCast<Pool>(
     { query: () => Promise.resolve(vanishing ? { rows: [], rowCount: 0 } : { rows: [{}], rowCount: 1 }) },
-    'test: alleen query wordt gebruikt; de callback ziet wel of geen credential en tokenrij',
+    'test: only query is used; the callback sees a credential and token row or not',
   );
-  const mailing = unsafeCast<Mailing>({ resetPassword }, 'test: alleen resetPassword wordt gebruikt');
+  const mailing = unsafeCast<Mailing>({ resetPassword }, 'test: only resetPassword is used');
   const callback = createSendResetPassword({
     database: pool,
     mailing,
@@ -40,7 +40,7 @@ function fixture({ vanishing = false }: { vanishing?: boolean } = {}) {
       }),
       api: { requestPasswordReset: () => callback({ user: USER, token: 'tok' }).then(() => ({ status: true })) },
     },
-    'test: alleen de stappen van sendCoreMail worden gebruikt',
+    'test: only the steps of sendCoreMail are used',
   );
   return { auth, sendInvitation, resetPassword };
 }
@@ -52,8 +52,8 @@ async function rejectionOf(promise: Promise<unknown>): Promise<unknown> {
   );
 }
 
-describe('sendCoreMail: wachtwoord ingesteld tussen controle en verzenden', () => {
-  test('outbox/AC-24: een core.invitation voor een account dat intussen een credential kreeg, geeft AccountAlreadyActiveError', async () => {
+describe('sendCoreMail: password set between check and send', () => {
+  test('outbox/AC-24: a core.invitation for an account that got a credential in the meantime gives AccountAlreadyActiveError', async () => {
     const { auth } = fixture();
 
     const error = await rejectionOf(sendCoreMail(auth, { kind: 'core.invitation', userId: 'u1' }));
@@ -61,7 +61,7 @@ describe('sendCoreMail: wachtwoord ingesteld tussen controle en verzenden', () =
     expect(error).toBeInstanceOf(AccountAlreadyActiveError);
   });
 
-  test('outbox/AC-24: en er gaat geen mail uit (geen uitnodiging, geen resetmail)', async () => {
+  test('outbox/AC-24: and no mail goes out (no invitation, no reset mail)', async () => {
     const { auth, sendInvitation, resetPassword } = fixture();
 
     await rejectionOf(sendCoreMail(auth, { kind: 'core.invitation', userId: 'u1' }));
@@ -74,8 +74,8 @@ describe('sendCoreMail: wachtwoord ingesteld tussen controle en verzenden', () =
 // Part D, AC-41: the reverse race. The pre-check of sendResetMail sees a credential, then it disappears; the
 // callback (the real createSendResetPassword) then picks the invitation, skips the mail and runWithMailOutcome returns
 // `skipped`. Expected: AccountNotFoundError and no mail at all, not even an invitation.
-describe('sendCoreMail: credential verdwijnt tussen controle en verzenden (core.password_reset)', () => {
-  test('outbox/AC-41: een core.password_reset zonder credential in de callback geeft AccountNotFoundError', async () => {
+describe('sendCoreMail: credential disappears between check and send (core.password_reset)', () => {
+  test('outbox/AC-41: a core.password_reset without a credential in the callback gives AccountNotFoundError', async () => {
     const { auth } = fixture({ vanishing: true });
 
     const error = await rejectionOf(sendCoreMail(auth, { kind: 'core.password_reset', userId: 'u1' }));
@@ -83,7 +83,7 @@ describe('sendCoreMail: credential verdwijnt tussen controle en verzenden (core.
     expect(error).toBeInstanceOf(AccountNotFoundError);
   });
 
-  test('outbox/AC-41: en er gaat nooit een uitnodiging of resetmail uit', async () => {
+  test('outbox/AC-41: and no invitation or reset mail ever goes out', async () => {
     const { auth, sendInvitation, resetPassword } = fixture({ vanishing: true });
 
     await rejectionOf(sendCoreMail(auth, { kind: 'core.password_reset', userId: 'u1' }));

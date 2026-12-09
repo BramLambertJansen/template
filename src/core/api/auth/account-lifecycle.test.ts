@@ -19,7 +19,7 @@ function setupLifecycle(
   requiresMfa: (userId: string) => Promise<boolean> = () => Promise.resolve(false),
 ) {
   const query = vi.fn(() => Promise.resolve({ rowCount: 1 }));
-  const database = unsafeCast<Pool>({ query }, 'Unit-testpool voert alleen de loginregistratiequery uit');
+  const database = unsafeCast<Pool>({ query }, 'Unit test pool runs only the sign-in recording query');
   const lifecycle = createAccountLifecycle(database, requiresMfa);
   const deleteSession = vi.fn(() => Promise.resolve());
   const setNewSession = vi.fn();
@@ -33,7 +33,7 @@ function setupLifecycle(
   };
   const endpoint = unsafeCast<Parameters<typeof lifecycle.afterEndpoint>[0]>(
     context,
-    'Unit-testcontext bevat uitsluitend de endpointvelden die account-lifecycle leest',
+    'Unit test context holds only the endpoint fields that account-lifecycle reads',
   );
   return { lifecycle, query, context, endpoint, deleteSession, setNewSession };
 }
@@ -42,8 +42,8 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-describe('sessieaanmaak met een vastgelegde accountgeneratie', () => {
-  test('neemt de serverversie over en weigert een generatieverandering binnen dezelfde request', async () => {
+describe('session creation with a recorded account generation', () => {
+  test('takes over the server version and refuses a generation change within the same request', async () => {
     const user = { id: USER_ID, sessionVersion: 2 };
     const setup = setupLifecycle(user);
     const input = { userId: USER_ID };
@@ -58,7 +58,7 @@ describe('sessieaanmaak met een vastgelegde accountgeneratie', () => {
     });
   });
 
-  test('een sessievervanging mag een oude sessiegeneratie niet opwaarderen', async () => {
+  test('a session replacement may not upgrade an old session generation', async () => {
     const setup = setupLifecycle({ id: USER_ID, sessionVersion: 3 });
     const context = {
       context: { ...setup.context.context, session: { session: { sessionVersion: 2 } } },
@@ -69,11 +69,11 @@ describe('sessieaanmaak met een vastgelegde accountgeneratie', () => {
     });
   });
 
-  test('een snapshot voor een andere gebruiker kan niet worden hergebruikt', async () => {
+  test('a snapshot for another user cannot be reused', async () => {
     const setup = setupLifecycle();
     await setup.lifecycle.beforeSession({ userId: USER_ID }, setup.context);
 
-    await expect(setup.lifecycle.beforeSession({ userId: 'andere-gebruiker' }, setup.context)).rejects.toMatchObject({
+    await expect(setup.lifecycle.beforeSession({ userId: 'other-user' }, setup.context)).rejects.toMatchObject({
       body: { code: 'UNAUTHENTICATED' },
     });
   });
@@ -83,7 +83,7 @@ describe('sessieaanmaak met een vastgelegde accountgeneratie', () => {
     [{ id: USER_ID, sessionVersion: 2, deactivatedAt: new Date(NOW) }, 'ACCOUNT_DEACTIVATED'],
     [{ id: USER_ID, sessionVersion: -1 }, 'UNAUTHENTICATED'],
     [null, 'UNAUTHENTICATED'],
-  ] as const)('een onbeschikbaar account %j geeft een gecontroleerde fout %s', async (user, code) => {
+  ] as const)('an unavailable account %j gives a controlled error %s', async (user, code) => {
     const setup = setupLifecycle(user);
     const result = await setup.lifecycle
       .beforeSession({ userId: USER_ID }, setup.context)
@@ -93,7 +93,7 @@ describe('sessieaanmaak met een vastgelegde accountgeneratie', () => {
     expect(result).toMatchObject({ body: { code } });
   });
 
-  test('scriptcontexten blijven ondersteund en bestaande users beginnen op generatie nul', async () => {
+  test('script contexts stay supported and existing users start at generation zero', async () => {
     const setup = setupLifecycle({ id: USER_ID });
 
     await expect(setup.lifecycle.beforeSession({ userId: USER_ID }, null)).resolves.toBeUndefined();
@@ -102,8 +102,8 @@ describe('sessieaanmaak met een vastgelegde accountgeneratie', () => {
   });
 });
 
-describe('laatste login registreren en falende registratie opruimen', () => {
-  test('schrijft het vastgelegde account en de generatie met de serverdatum', async () => {
+describe('recording the last sign-in and cleaning up a failed recording', () => {
+  test('writes the recorded account and the generation with the server date', async () => {
     const setup = setupLifecycle();
     await setup.lifecycle.beforeSession({ userId: USER_ID }, setup.context);
 
@@ -114,7 +114,7 @@ describe('laatste login registreren en falende registratie opruimen', () => {
     expect(setup.setNewSession).not.toHaveBeenCalled();
   });
 
-  test('een nieuwe login zonder snapshot wordt geweigerd en opgeruimd', async () => {
+  test('a new sign-in without a snapshot is refused and cleaned up', async () => {
     const setup = setupLifecycle();
 
     await expect(setup.lifecycle.afterEndpoint(setup.endpoint, NOW)).rejects.toMatchObject({
@@ -127,7 +127,7 @@ describe('laatste login registreren en falende registratie opruimen', () => {
     expect(setup.deleteSession).toHaveBeenCalledExactlyOnceWith('lifecycle-unit-token');
   });
 
-  test('de MFA-eis uit de rollen voorkomt registratie tot de verificatiestap', async () => {
+  test('the MFA requirement from the roles prevents recording until the verification step', async () => {
     const requiresMfa = vi.fn(() => Promise.resolve(true));
     const setup = setupLifecycle({ id: USER_ID, sessionVersion: 2 }, requiresMfa);
     await setup.lifecycle.beforeSession({ userId: USER_ID }, setup.context);
@@ -141,7 +141,7 @@ describe('laatste login registreren en falende registratie opruimen', () => {
     expect(setup.query).toHaveBeenCalledOnce();
   });
 
-  test('een gebruiker met TOTP krijgt na het wachtwoord nog geen loginregistratie', async () => {
+  test('a user with TOTP gets no sign-in recording yet after the password', async () => {
     const setup = setupLifecycle({ id: USER_ID, sessionVersion: 2, twoFactorEnabled: true });
     await setup.lifecycle.beforeSession({ userId: USER_ID }, setup.context);
 
@@ -150,8 +150,8 @@ describe('laatste login registreren en falende registratie opruimen', () => {
     expect(setup.query).not.toHaveBeenCalled();
   });
 
-  test('een fout bij het bepalen van de MFA-eis maakt de nieuwe login onbruikbaar', async () => {
-    const failure = new Error('Rollen opvragen mislukt');
+  test('an error while determining the MFA requirement makes the new sign-in unusable', async () => {
+    const failure = new Error('Fetching roles failed');
     const setup = setupLifecycle({ id: USER_ID, sessionVersion: 2 }, () => Promise.reject(failure));
     await setup.lifecycle.beforeSession({ userId: USER_ID }, setup.context);
 
@@ -163,7 +163,7 @@ describe('laatste login registreren en falende registratie opruimen', () => {
     expect(setup.deleteSession).toHaveBeenCalledExactlyOnceWith('lifecycle-unit-token');
   });
 
-  test('een ingetrokken snapshot maakt cookie en nieuwe sessie onbruikbaar', async () => {
+  test('a revoked snapshot makes the cookie and the new session unusable', async () => {
     const setup = setupLifecycle();
     await setup.lifecycle.beforeSession({ userId: USER_ID }, setup.context);
     setup.query.mockResolvedValueOnce({ rowCount: 0 });
@@ -176,19 +176,19 @@ describe('laatste login registreren en falende registratie opruimen', () => {
     expect(setup.deleteSession).toHaveBeenCalledExactlyOnceWith('lifecycle-unit-token');
   });
 
-  test('ook bij een mislukte fysieke opruiming blijft de oorspronkelijke registratiefout gelden', async () => {
+  test('the original recording error still holds when the physical cleanup fails too', async () => {
     const setup = setupLifecycle();
-    const failure = new Error('Loginregistratie mislukt');
+    const failure = new Error('Sign-in recording failed');
     await setup.lifecycle.beforeSession({ userId: USER_ID }, setup.context);
     setup.query.mockRejectedValueOnce(failure);
-    setup.deleteSession.mockRejectedValueOnce(new Error('Sessieverwijdering mislukt'));
+    setup.deleteSession.mockRejectedValueOnce(new Error('Session deletion failed'));
 
     await expect(setup.lifecycle.afterEndpoint(setup.endpoint, NOW)).rejects.toBe(failure);
     expect(deleteSessionCookie).toHaveBeenCalledExactlyOnceWith(setup.endpoint);
     expect(setup.setNewSession).toHaveBeenCalledExactlyOnceWith(null);
   });
 
-  test('een gewone sessie-opvraging registreert geen login', async () => {
+  test('an ordinary session fetch records no sign-in', async () => {
     const setup = setupLifecycle();
     await setup.lifecycle.beforeSession({ userId: USER_ID }, setup.context);
     setup.context.path = '/get-session';
@@ -199,8 +199,8 @@ describe('laatste login registreren en falende registratie opruimen', () => {
   });
 });
 
-describe('MFA-challenge binden aan de oorspronkelijke accountgeneratie', () => {
-  test('slaat de snapshot apart op met dezelfde vervaldatum als de uitdaging', async () => {
+describe('binding the MFA challenge to the original account generation', () => {
+  test('stores the snapshot separately with the same expiry date as the challenge', async () => {
     const setup = setupLifecycle();
     const expiresAt = new Date(NOW + 60_000);
     const write = vi.fn(() => Promise.resolve());
@@ -220,7 +220,7 @@ describe('MFA-challenge binden aan de oorspronkelijke accountgeneratie', () => {
   });
 
   test.each(['2fa-attempts-challenge', 'password-reset-challenge'])(
-    'verificatierecord %s krijgt geen login-snapshot',
+    'verification record %s gets no sign-in snapshot',
     async (identifier) => {
       const setup = setupLifecycle();
       const write = vi.fn(() => Promise.resolve());
@@ -236,7 +236,7 @@ describe('MFA-challenge binden aan de oorspronkelijke accountgeneratie', () => {
     },
   );
 
-  test('een andere request of een andere gebruiker erft de snapshot niet', async () => {
+  test('another request or another user does not inherit the snapshot', async () => {
     const setup = setupLifecycle();
     const write = vi.fn(() => Promise.resolve());
     await setup.lifecycle.beforeSession({ userId: USER_ID }, setup.context);
@@ -247,7 +247,7 @@ describe('MFA-challenge binden aan de oorspronkelijke accountgeneratie', () => {
       write,
     );
     await setup.lifecycle.bindChallenge(
-      { identifier: '2fa-challenge', value: 'andere-gebruiker', expiresAt: new Date(NOW) },
+      { identifier: '2fa-challenge', value: 'other-user', expiresAt: new Date(NOW) },
       setup.context.context,
       write,
     );
@@ -257,26 +257,26 @@ describe('MFA-challenge binden aan de oorspronkelijke accountgeneratie', () => {
 });
 
 function setupSessionGuard(user: object) {
-  const deleteUserSessions = vi.fn(() => Promise.reject(new Error('Opruimen mislukt')));
-  const deleteSession = vi.fn(() => Promise.reject(new Error('Opruimen mislukt')));
+  const deleteUserSessions = vi.fn(() => Promise.reject(new Error('Cleanup failed')));
+  const deleteSession = vi.fn(() => Promise.reject(new Error('Cleanup failed')));
   const warn = vi.fn();
   const context = {
     path: '/get-session',
     context: {
-      session: { user, session: { token: 'oude-sessie', createdAt: new Date(NOW), sessionVersion: 2 } },
+      session: { user, session: { token: 'old-session', createdAt: new Date(NOW), sessionVersion: 2 } },
       internalAdapter: { deleteUserSessions, deleteSession },
       logger: { warn },
     },
   };
   const endpoint = unsafeCast<Parameters<typeof dropRejectedSession>[0]>(
     context,
-    'Unit-testcontext bevat de bestaande sessie en opruimfuncties van de auth-guard',
+    'Unit test context holds the existing session and the cleanup functions of the auth guard',
   );
   return { context, endpoint, deleteUserSessions, deleteSession, warn };
 }
 
-describe('sessieweigering blijft gelden als fysieke opruiming mislukt', () => {
-  test.each(['blockedAt', 'deactivatedAt'])('een maatregel %s weigert de sessie bij een opruimfout', async (field) => {
+describe('session refusal still holds when the physical cleanup fails', () => {
+  test.each(['blockedAt', 'deactivatedAt'])('a measure %s refuses the session on a cleanup error', async (field) => {
     const setup = setupSessionGuard({ id: USER_ID, sessionVersion: 2, [field]: new Date(NOW) });
 
     await expect(dropRejectedSession(setup.endpoint, NOW)).resolves.toBe(true);
@@ -288,18 +288,18 @@ describe('sessieweigering blijft gelden als fysieke opruiming mislukt', () => {
     expect(setup.warn).toHaveBeenCalledOnce();
   });
 
-  test('een ingetrokken generatie verwijdert alleen de oude sessie en blijft geweigerd bij fouten', async () => {
+  test('a revoked generation deletes only the old session and stays refused on errors', async () => {
     const setup = setupSessionGuard({ id: USER_ID, sessionVersion: 3 });
 
     await expect(dropRejectedSession(setup.endpoint, NOW)).resolves.toBe(true);
 
     expect(setup.context.context.session).toBeNull();
-    expect(setup.deleteSession).toHaveBeenCalledExactlyOnceWith('oude-sessie');
+    expect(setup.deleteSession).toHaveBeenCalledExactlyOnceWith('old-session');
     expect(setup.deleteUserSessions).not.toHaveBeenCalled();
     expect(setup.warn).toHaveBeenCalledOnce();
   });
 
-  test('een geldige sessie blijft intact zonder cookie of database te wijzigen', async () => {
+  test('a valid session stays intact without changing the cookie or the database', async () => {
     const setup = setupSessionGuard({ id: USER_ID, sessionVersion: 2 });
 
     await expect(dropRejectedSession(setup.endpoint, NOW)).resolves.toBe(false);

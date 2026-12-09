@@ -15,12 +15,12 @@ function fill(char: string, units: number): string {
   return char.repeat(Math.floor(units / char.length));
 }
 
-test('het budget van de accountsleutel past binnen MAX_CURSOR_LENGTH', () => {
+test('the budget of the account key fits within MAX_CURSOR_LENGTH', () => {
   expect(maxCursorLength([longestSort, MAX_NAME_LENGTH, MAX_ID_LENGTH])).toBeLessThanOrEqual(MAX_CURSOR_LENGTH);
 });
 
-describe.each(['name-asc', 'name-desc'] as const)('lijstpagina/AC-9: roundtrip bij %s', (sort) => {
-  test.each(WORST)('naam van maximale lengte uit %j', (char) => {
+describe.each(['name-asc', 'name-desc'] as const)('lijstpagina/AC-9: roundtrip for %s', (sort) => {
+  test.each(WORST)('name of maximal length from %j', (char) => {
     const naam = fill(char, MAX_NAME_LENGTH);
     const cursor = encodeCursor([sort, naam, 'i'.repeat(MAX_ID_LENGTH)]);
 
@@ -28,7 +28,7 @@ describe.each(['name-asc', 'name-desc'] as const)('lijstpagina/AC-9: roundtrip b
   });
 });
 
-test('de reproductie uit #411 geeft overal true', () => {
+test('the reproduction from #411 gives true everywhere', () => {
   const naam = 'a' + '\u0001'.repeat(98) + 'b';
   const cursor = encodeCursor(['name-asc', naam, 'a'.repeat(32)]);
 

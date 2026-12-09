@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { SESSION_ABSOLUTE_SECONDS } from '../../shared/limits.ts';
 import { accountRejection, sessionRejection, sessionVersion } from './session-policy.ts';
 
-test('de absolute grens behoudt de bestaande strikte vergelijking op milliseconden', () => {
+test('the absolute limit keeps the existing strict comparison in milliseconds', () => {
   const createdAt = new Date('2026-10-01T00:00:00Z');
   const boundary = createdAt.getTime() + SESSION_ABSOLUTE_SECONDS * 1000;
   const facts = { session: { createdAt }, user: { blockedAt: null } };
@@ -11,7 +11,7 @@ test('de absolute grens behoudt de bestaande strikte vergelijking op millisecond
   expect(sessionRejection(facts, boundary + 1)).toBe('expired');
 });
 
-test('een blokkade wordt ook bij een zojuist gemaakte sessie geweigerd', () => {
+test('a block is refused even for a session just created', () => {
   const createdAt = new Date();
   const session = { createdAt };
   expect(sessionRejection({ session, user: {} }, createdAt.getTime())).toBeNull();
@@ -21,7 +21,7 @@ test('een blokkade wordt ook bij een zojuist gemaakte sessie geweigerd', () => {
 
 const NOW = Date.parse('2026-10-22T12:00:00.000Z');
 
-describe('sessiegeneraties', () => {
+describe('session generations', () => {
   test.each([
     [{}, 0],
     [{ sessionVersion: 0 }, 0],
@@ -35,12 +35,12 @@ describe('sessiegeneraties', () => {
     [{ sessionVersion: '1' }, -1],
     [{ sessionVersion: null }, -1],
     [{ sessionVersion: undefined }, -1],
-  ] as const)('leest %j als %s', (value, expected) => {
+  ] as const)('reads %j as %s', (value, expected) => {
     expect(sessionVersion(value)).toBe(expected);
   });
 });
 
-describe('onafhankelijke accountmaatregelen', () => {
+describe('independent account measures', () => {
   test.each([
     [{}, null],
     [{ blockedAt: null, deactivatedAt: null }, null],
@@ -48,30 +48,30 @@ describe('onafhankelijke accountmaatregelen', () => {
     [{ blockedAt: new Date(NOW) }, 'blocked'],
     [{ deactivatedAt: new Date(NOW) }, 'deactivated'],
     [{ blockedAt: new Date(NOW), deactivatedAt: new Date(NOW) }, 'blocked'],
-  ] as const)('weigert %j met reden %s', (user, expected) => {
+  ] as const)('refuses %j with reason %s', (user, expected) => {
     expect(accountRejection(user)).toBe(expected);
   });
 });
 
-describe('sessietoegang', () => {
-  test('een nog geldige bestaande sessie zonder versiekolommen blijft bruikbaar', () => {
+describe('session access', () => {
+  test('a still valid existing session without version columns stays usable', () => {
     expect(sessionRejection({ session: { createdAt: new Date(NOW) }, user: {} }, NOW)).toBeNull();
   });
 
-  test('gelijke nieuwe generaties zijn bruikbaar; een oude generatie is ingetrokken', () => {
+  test('equal new generations are usable; an old generation is revoked', () => {
     const session = { createdAt: new Date(NOW), sessionVersion: 2 };
 
     expect(sessionRejection({ session, user: { sessionVersion: 2 } }, NOW)).toBeNull();
     expect(sessionRejection({ session, user: { sessionVersion: 3 } }, NOW)).toBe('revoked');
   });
 
-  test('ook een ongeldige maar aan beide kanten gelijke generatie is geweigerd', () => {
+  test('an invalid generation that is equal on both sides is refused too', () => {
     const session = { createdAt: new Date(NOW), sessionVersion: -1 };
 
     expect(sessionRejection({ session, user: { sessionVersion: -1 } }, NOW)).toBe('revoked');
   });
 
-  test('maatregelen worden direct toegepast op een sessie met de huidige generatie', () => {
+  test('measures apply at once to a session with the current generation', () => {
     const session = { createdAt: new Date(NOW), sessionVersion: 2 };
 
     expect(sessionRejection({ session, user: { sessionVersion: 2, blockedAt: new Date(NOW) } }, NOW)).toBe('blocked');
@@ -80,7 +80,7 @@ describe('sessietoegang', () => {
     );
   });
 
-  test('de absolute eindtijd kent dezelfde grens op iedere ingang', () => {
+  test('the absolute end time has the same limit at every entry point', () => {
     const createdAt = new Date(NOW - SESSION_ABSOLUTE_SECONDS * 1000);
     const facts = { session: { createdAt, sessionVersion: 2 }, user: { sessionVersion: 2 } };
 
