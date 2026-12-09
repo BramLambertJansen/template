@@ -6,7 +6,8 @@
 //   a. unkept    a Dutch unit of the configured kinds outside the kept list, in a listed file at the head
 //   b. stale     a kept entry of class parsed-dutch, dutch-on-purpose or quote whose text is no longer a unit of its
 //                file, or an entry with a class outside the set; a gone ui-text or other-track entry is released (D10)
-//   c. lost      an AC id a listed file named at the base, no longer named as a whole word
+//   c. lost      a namespaced AC id a listed file named at the base, no longer named as a whole word (a bare `AC-n`
+//                is not pinned)
 //   d. coverage  at the base (`git ls-tree` of the area, each file read with `git show <base>:<file>`): every file with a
 //                Dutch unit or a recall hit is listed or deferred, and every listed file has one
 //   e. recall    a unit at the head holding a word of the kit's .kit/parser-dutch-words.json that `isDutch` misses
@@ -274,8 +275,9 @@ export function partFindings(root: string, raw: unknown, config: PartConfig): Pa
 }
 
 /**
- * The AC ids with a namespace a text names, in the form the AC coverage reads them; a part fixture stores the ids of
- * each file split as `{ ns, ac }`, so a bare `AC-n` (no namespace) cannot be stored and is not counted.
+ * The namespaced AC ids a text names (`<ns>/AC-n`), in the form the AC coverage reads them. A part fixture stores the
+ * ids of each file split as `{ ns, ac }`, so a bare `AC-n` cannot be stored; only namespaced ids are pinned, as in
+ * phase 5 (spec english-conversion-strings, D5).
  */
 export const namedAcIds = (value: string): Set<string> =>
   new Set([...value.matchAll(AC_PATTERN)].filter((match) => match[1] !== undefined).map((match) => match[0]));
