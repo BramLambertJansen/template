@@ -96,13 +96,15 @@ describe('ontwerp-overnemen/AC-5: mappingsjabloon en paden', () => {
   test('ontwerp-overnemen/AC-5: het sjabloon heeft de zes koppen in volgorde', () => {
     const koppen = [...sjabloon.matchAll(/^## .+$/gm)].map((match) => match[0].trim());
 
+    // CHANGED (ontwerp-overnemen/AC-5): the template headings are English (spec english-conversion-strings, part Z); was the
+    // six Dutch headings of the base eb57d97 in the same order ('## Tokens' unchanged).
     expect(koppen).toStrictEqual([
-      '## Bron',
+      '## Source',
       '## Tokens',
-      '## Componenten',
-      '## Voorgestelde varianten',
-      '## Lettertypen',
-      '## Bewust buiten',
+      '## Components',
+      '## Proposed variants',
+      '## Fonts',
+      '## Deliberately left out',
     ]);
   });
 

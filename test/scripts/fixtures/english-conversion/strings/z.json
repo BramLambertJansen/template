@@ -22,6 +22,36 @@
   "kept": [
     {
       "file": ".github/ISSUE_TEMPLATE/leerpunt.yml",
+      "text": "Only counts from pnpm meting or the PR: CI rounds, turns, prompts, minutes. Unknown is unknown.",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".github/pull_request_template.md",
+      "text": "- Phase(s) from `docs/roadmap.md` and why: - Acceptance criteria this PR covers (e.g. `notes/AC-1`) and the tests that prove them: - Check result per exact command (`gate:fast`, `gate:slow`, osv-scanner, CodeQL; what does not exist yet: \"not available\"): - For screen work: `ui:check` done for: - Changed existing tests, with the reason: - R-ids that were withdrawn or whose text changed (`docs/normen-vervallen.md`), or \"none\":",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "docs/ontwerp/_template.md",
+      "text": "- Kind: HTML file / URL / image / none (existing style) - Origin: <from whom, from where; who holds the rights> - Date: <YYYY-MM-DD> - Measured: yes (`node scripts/kit/ontwerp-meten.mjs`) / no (read statically or estimated from an image) - Output: `.runner-output/ontwerp/<naam>/` (375.png, 1280.png, stijlen.json; not committed) - Mode: no input / existing style plus reference / styling refactor (only when the task literally asks for it)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "docs/ontwerp/_template.md",
+      "text": "Only semantic tokens from `node scripts/kit/feiten.mjs tokens`. A changed existing value also names the old value.",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "docs/ontwerp/_template.md",
+      "text": "Elements without a fitting component or variant, with the proposal through the skill `nieuw-component`. None: \"None\".",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".github/ISSUE_TEMPLATE/leerpunt.yml",
       "text": "leerpunt",
       "class": "other-track",
       "owner": "phase-8"

@@ -50,75 +50,82 @@ type Field = {
 
 type Form = { top: Map<string, string>; fields: Field[]; unknown: string[] };
 
+// CHANGED (leerlus/AC-1): the form's kinds are English (spec english-conversion-strings, part Z); was the nine Dutch
+// kinds of the base eb57d97, in the same order (the Dutch side of the concept lessonKind in rails/hooks/lib/bilingual.mjs).
 const SOORTEN = [
-  'Doorgeglipte fout',
-  'Herhaald handwerk',
-  'Onduidelijke instructie',
-  'Ontbrekend component',
-  'Wrijving in de werkstraat',
-  'Valkuil zonder check',
-  'Efficiëntie van de code',
-  'Kracht van de coding agent',
-  'Tokenefficiëntie',
+  'Missed error',
+  'Repeated manual work',
+  'Unclear instruction',
+  'Missing component',
+  'Friction in the workflow',
+  'Pitfall without a check',
+  'Code efficiency',
+  'Coding agent strength',
+  'Token efficiency',
 ];
-const LADDER = ['Type', 'Check', 'Gouden pad of generator', 'Skill', 'Padregel', 'AGENTS.md'];
+// CHANGED (leerlus/AC-1): the steps are English (spec english-conversion-strings, part Z); was 'Gouden pad of generator' and 'Padregel'.
+const LADDER = ['Type', 'Check', 'Golden path or generator', 'Skill', 'Path rule', 'AGENTS.md'];
 // Spec leerlus-herzien AC-1 (ADR 0081): the place for removing or simplifying is before the six steps.
-const PLEKKEN = ['Schrappen of vereenvoudigen', ...LADDER];
+// CHANGED (leerlus-herzien/AC-1): the place is English (spec english-conversion-strings, part Z); was 'Schrappen of vereenvoudigen'.
+const PLEKKEN = ['Remove or simplify', ...LADDER];
 
 // Order, type, label and explanation literally from "Reuse and UX" of the spec.
+// CHANGED (leerlus/AC-1): labels and explanations are English (spec english-conversion-strings, part Z); was the eight
+// Dutch labels (the Dutch side of the concept issueFormHeading in rails/hooks/lib/bilingual.mjs) and the Dutch
+// explanations of the base eb57d97, each translated as a whole sentence.
 const VELDEN = [
-  { id: 'soort', type: 'dropdown', label: 'Soort', description: null, required: true },
+  { id: 'soort', type: 'dropdown', label: 'Kind', description: null, required: true },
   {
     id: 'bron',
     type: 'textarea',
-    label: 'Bron',
+    label: 'Source',
     description:
-      'App-PR-nummer, checknaam of signaalmoment (slotvraag, derde CI-ronde, eigenaarcorrectie, reviewbevinding, tweede correctiepoging). Geen appdata, logs of schermafbeeldingen.',
+      'App PR number, check name or signal moment (closing question, third CI round, owner correction, review finding, second correction attempt). No app data, logs or screenshots.',
     required: true,
   },
   {
     id: 'kosten',
     type: 'textarea',
-    label: 'Kosten',
-    description:
-      'Alleen tellingen uit pnpm meting of de PR: CI-rondes, beurten, prompts, minuten. Onbekend is onbekend.',
+    label: 'Cost',
+    description: 'Only counts from pnpm meting or the PR: CI rounds, turns, prompts, minutes. Unknown is unknown.',
     required: true,
   },
   {
     id: 'reproductie',
     type: 'textarea',
-    label: 'Generieke reproductie',
-    description:
-      'Stappen op een verse kopie van de template, zonder appcode of appdata. Zonder reproductie geen leerpunt.',
+    label: 'Generic reproduction',
+    description: 'Steps on a fresh copy of the template, without app code or app data. No reproduction, no lesson.',
     required: true,
   },
-  { id: 'ladder', type: 'dropdown', label: 'Voorstel voor de plek', description: null, required: true },
+  { id: 'ladder', type: 'dropdown', label: 'Proposed place', description: null, required: true },
   {
     id: 'onderbouwing',
     type: 'textarea',
-    label: 'Onderbouwing',
+    label: 'Rationale',
     description:
-      'Alleen bij Schrappen of vereenvoudigen, dan verplicht. Drie regels - Meting: nu en verwacht, elk een getal of onbekend met reden, en de bron. Overname: welk risico het stuk dekt en wat dat daarna dekt, of waarom het weg is. Terugval: signaal dat het fout was en hoe terug. Geen appcode, appdata of geheimen.',
+      'Only with Remove or simplify, and then mandatory. Three lines - Metrics: now and expected, each a number or unknown with a reason, and the source. Takeover: which risk the piece covers and what covers it afterwards, or why it is gone. Fallback: the signal that it was wrong and how to go back. No app code, app data or secrets.',
     required: false,
   },
   {
     id: 'template_sha',
     type: 'input',
-    label: 'Template-SHA van de app',
-    description: 'Uitvoer van git merge-base HEAD template/main (40 tekens); in de template zelf: HEAD.',
+    label: 'Template SHA of the app',
+    description: 'Output of git merge-base HEAD template/main (40 characters); in the template itself: HEAD.',
     required: true,
   },
   {
     id: 'eerder',
     type: 'input',
-    label: 'Eerder',
-    description: 'Bij een terugkerende fout: eerder: #nnn. Anders leeg.',
+    label: 'Earlier',
+    description: 'For a recurring error: earlier: #nnn. Otherwise empty.',
     required: false,
   },
 ];
 
+// CHANGED (leerlus/AC-2): the form description is English (spec english-conversion-strings, part Z); was the Dutch
+// description of the base eb57d97, translated as a whole sentence.
 const BESCHRIJVING =
-  'Een les uit het bouwen van een app die de template kan verbeteren. Alleen in de template-repo; geen appcode, appdata of geheimen.';
+  'A lesson from building an app that can improve the template. Only in the template repo; no app code, app data or secrets.';
 
 function unquote(value: string): string {
   const trimmed = value.trim();
@@ -207,8 +214,9 @@ describe('leerpunt-sjabloon: velden en opmaak', () => {
 
   test('leerlus/AC-1: naam, titel en labels [leerpunt]', () => {
     expect([...form.top.keys()].sort()).toStrictEqual(['body', 'description', 'labels', 'name', 'title']);
-    expect(form.top.get('name')).toBe('Leerpunt');
-    expect(form.top.get('title')).toBe('Leerpunt: ');
+    // CHANGED (leerlus/AC-1): name and title prefix are English (spec english-conversion-strings, part Z); was 'Leerpunt' and 'Leerpunt: '.
+    expect(form.top.get('name')).toBe('Lesson');
+    expect(form.top.get('title')).toBe('Lesson: ');
     expect(form.top.get('labels')).toBe('[leerpunt]');
   });
 
@@ -246,17 +254,20 @@ describe('leerpunt-sjabloon: geen appdata', () => {
 
   test('leerlus/AC-2: beschrijving, bron en reproductie sluiten appcode, appdata of geheimen uit', () => {
     expect(form.top.get('description')).toBe(BESCHRIJVING);
-    expect(form.top.get('description')).toContain('geen appcode, appdata of geheimen');
-    expect(byId('bron')?.description).toContain('Geen appdata, logs of schermafbeeldingen.');
-    expect(byId('reproductie')?.description).toContain('zonder appcode of appdata');
-    expect(byId('onderbouwing')?.description).toContain('Geen appcode, appdata of geheimen.');
+    // CHANGED (leerlus/AC-2): the same fragments in English (spec english-conversion-strings, part Z); was the four Dutch
+    // fragments of the base eb57d97, each the translated form of the same span (two whole sentences, two fragments).
+    expect(form.top.get('description')).toContain('no app code, app data or secrets');
+    expect(byId('bron')?.description).toContain('No app data, logs or screenshots.');
+    expect(byId('reproductie')?.description).toContain('without app code or app data');
+    expect(byId('onderbouwing')?.description).toContain('No app code, app data or secrets.');
   });
 });
 
-/** The `### ` lines from the fenced code block in the skill that contains `### Soort`. */
+/** The `### ` lines from the fenced code block in the skill that contains `### Kind`. */
 function skillHeadings(text: string): string[] {
   const blocks = [...text.matchAll(/^\s*```[^\n]*\n([\s\S]*?)^\s*```\s*$/gm)].map((match) => match[1] ?? '');
-  const block = blocks.find((body) => /^\s*### Soort\s*$/m.test(body)) ?? '';
+  // CHANGED (leerlus/AC-3): the CLI block of the skill is English (spec english-conversion-strings, part Z); was /^\s*### Soort\s*$/m.
+  const block = blocks.find((body) => /^\s*### Kind\s*$/m.test(body)) ?? '';
   return [...block.matchAll(/^\s*### (.+?)\s*$/gm)].map((match) => match[1] ?? '');
 }
 
