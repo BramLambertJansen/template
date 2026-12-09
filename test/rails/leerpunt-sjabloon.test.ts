@@ -50,7 +50,7 @@ type Field = {
 
 type Form = { top: Map<string, string>; fields: Field[]; unknown: string[] };
 
-// CHANGED (leerlus/AC-1): the form's kinds are English (spec english-conversion-strings, part Z); was the nine Dutch
+// CHANGED (leerlus/AC-1): AC text holds, its "Reuse and UX" moved with the form; the form's kinds are English (spec english-conversion-strings, part Z); was the nine Dutch
 // kinds of the base eb57d97, in the same order (the Dutch side of the concept lessonKind in rails/hooks/lib/bilingual.mjs).
 const SOORTEN = [
   'Missed error',
@@ -63,14 +63,14 @@ const SOORTEN = [
   'Coding agent strength',
   'Token efficiency',
 ];
-// CHANGED (leerlus/AC-1): the steps are English (spec english-conversion-strings, part Z); was 'Gouden pad of generator' and 'Padregel'.
+// CHANGED (leerlus/AC-1): AC text holds, its "Reuse and UX" moved with the form; the steps are English (spec english-conversion-strings, part Z); was 'Gouden pad of generator' and 'Padregel'.
 const LADDER = ['Type', 'Check', 'Golden path or generator', 'Skill', 'Path rule', 'AGENTS.md'];
 // Spec leerlus-herzien AC-1 (ADR 0081): the place for removing or simplifying is before the six steps.
 // CHANGED (leerlus-herzien/AC-1): the place is English (spec english-conversion-strings, part Z); was 'Schrappen of vereenvoudigen'.
 const PLEKKEN = ['Remove or simplify', ...LADDER];
 
 // Order, type, label and explanation literally from "Reuse and UX" of the spec.
-// CHANGED (leerlus/AC-1): labels and explanations are English (spec english-conversion-strings, part Z); was the eight
+// CHANGED (leerlus/AC-1): AC text holds, its "Reuse and UX" moved with the form; labels and explanations are English (spec english-conversion-strings, part Z); was the eight
 // Dutch labels (the Dutch side of the concept issueFormHeading in rails/hooks/lib/bilingual.mjs) and the Dutch
 // explanations of the base eb57d97, each translated as a whole sentence.
 const VELDEN = [
@@ -122,7 +122,7 @@ const VELDEN = [
   },
 ];
 
-// CHANGED (leerlus/AC-2): the form description is English (spec english-conversion-strings, part Z); was the Dutch
+// CHANGED (leerlus/AC-2): AC text holds, its "Reuse and UX" moved with the form; the form description is English (spec english-conversion-strings, part Z); was the Dutch
 // description of the base eb57d97, translated as a whole sentence.
 const BESCHRIJVING =
   'A lesson from building an app that can improve the template. Only in the template repo; no app code, app data or secrets.';
@@ -214,7 +214,7 @@ describe('leerpunt-sjabloon: velden en opmaak', () => {
 
   test('leerlus/AC-1: naam, titel en labels [leerpunt]', () => {
     expect([...form.top.keys()].sort()).toStrictEqual(['body', 'description', 'labels', 'name', 'title']);
-    // CHANGED (leerlus/AC-1): name and title prefix are English (spec english-conversion-strings, part Z); was 'Leerpunt' and 'Leerpunt: '.
+    // CHANGED (leerlus/AC-1): AC text holds, its "Reuse and UX" moved with the form; name and title prefix are English (spec english-conversion-strings, part Z); was 'Leerpunt' and 'Leerpunt: '.
     expect(form.top.get('name')).toBe('Lesson');
     expect(form.top.get('title')).toBe('Lesson: ');
     expect(form.top.get('labels')).toBe('[leerpunt]');
@@ -254,7 +254,7 @@ describe('leerpunt-sjabloon: geen appdata', () => {
 
   test('leerlus/AC-2: beschrijving, bron en reproductie sluiten appcode, appdata of geheimen uit', () => {
     expect(form.top.get('description')).toBe(BESCHRIJVING);
-    // CHANGED (leerlus/AC-2): the same fragments in English (spec english-conversion-strings, part Z); was the four Dutch
+    // CHANGED (leerlus/AC-2): AC text holds, its "Reuse and UX" moved with the form; the same fragments in English (spec english-conversion-strings, part Z); was the four Dutch
     // fragments of the base eb57d97, each the translated form of the same span (two whole sentences, two fragments).
     expect(form.top.get('description')).toContain('no app code, app data or secrets');
     expect(byId('bron')?.description).toContain('No app data, logs or screenshots.');
@@ -266,7 +266,7 @@ describe('leerpunt-sjabloon: geen appdata', () => {
 /** The `### ` lines from the fenced code block in the skill that contains `### Kind`. */
 function skillHeadings(text: string): string[] {
   const blocks = [...text.matchAll(/^\s*```[^\n]*\n([\s\S]*?)^\s*```\s*$/gm)].map((match) => match[1] ?? '');
-  // CHANGED (leerlus/AC-3): the CLI block of the skill is English (spec english-conversion-strings, part Z); was /^\s*### Soort\s*$/m.
+  // CHANGED (leerlus/AC-3): AC text holds, its "Reuse and UX" moved with the form; the CLI block of the skill is English (spec english-conversion-strings, part Z); was /^\s*### Soort\s*$/m.
   const block = blocks.find((body) => /^\s*### Kind\s*$/m.test(body)) ?? '';
   return [...block.matchAll(/^\s*### (.+?)\s*$/gm)].map((match) => match[1] ?? '');
 }
