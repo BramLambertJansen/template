@@ -370,36 +370,36 @@ Part A — tools
 - **english-conversion-strings/AC-1** — Given a code file, when a commit with `Invariance: strings` changes only the
   text of string literals, template parts, test names and regex bodies, then `check:invariance` reports nothing; when
   it also changes a token outside a literal, a `${…}` boundary or expression, regex flags, or JSX text, then it reports
-  an A4 difference for that file. Test: `test/scripts/invariance-strings.test.ts` (new)
+  an A4 difference for that file. Test: `test/scripts/invariance-strings.test.ts`
 - **english-conversion-strings/AC-2** — Given a literal that holds an AC id, an R-id, an ADR number, a path, a URL, a
   code span, a number with a unit, a `%s` or `{name}` placeholder, a `✗` or `→`, a leading `rolhek:` or `check:invariance:` prefix, or a
   `spec <namespace>, deel <x>` reference, when a `strings` commit drops or changes one of them, then A4 reports
   `string references`, `placeholder changed` or `symbol or prefix changed`; the same literal translated with all of them
   kept, `deel X` written `part X`, `Gebruik:` written `Usage:`, or an R-id under its new name once its prefix is
-  `both`, is green. Test: `test/scripts/invariance-strings.test.ts` (new)
+  `both`, is green. Test: `test/scripts/invariance-strings.test.ts`
 - **english-conversion-strings/AC-3** — Given a `.json`, a `.sql` and a `.sh` file, when a `strings` commit changes only
   their string values, then nothing is reported; a changed key, command, option or SQL token is reported; a `.md` or
   unknown file type is reported with `strings: no check for this file type`. Test:
-  `test/scripts/invariance-strings.test.ts` (new)
+  `test/scripts/invariance-strings.test.ts`
 - **english-conversion-strings/AC-4** — Given a branch with a `strings` commit that drops a reference and a following
   `strings` commit that restores it, when the CLI runs on the range, then it exits 0; when the following commit
   restores it under a `none` commit, or the run's net difference changes a token, then it exits 1. Test:
-  `test/scripts/invariance-runs.test.ts` (new)
+  `test/scripts/invariance-runs.test.ts`
 - **english-conversion-strings/AC-5** — Given a branch and a `main` that changed adjacent lines of one file, when the
   branch brings in `main` with a clean merge commit, then the CLI exits 0; a merge commit whose tree differs from the
   tree of `git merge-tree --write-tree` of its parents still exits 1 with
-  `merge commit changes files beyond its parents`. Test: `test/scripts/invariance-merge.test.ts` (new)
+  `merge commit changes files beyond its parents`. Test: `test/scripts/invariance-merge.test.ts`
 - **english-conversion-strings/AC-6** — Given a `.sh`, a `.yml` with a `run:` block and a `spec.md.tmpl`, when
   `extractUnits` reads them, then a Dutch `echo` argument, a Dutch YAML value, a Dutch string in the `run:` body and a
   Dutch heading of the template are units, and a Dutch value added to a changed `.sh` file raises its directory in
   `checkLanguage`; `pnpm check:language --units <file>` prints one line per unit with kind, line and Dutch flag. Test:
-  `test/scripts/check-language.test.ts`, `test/scripts/check-language-units.test.ts` (new)
+  `test/scripts/check-language.test.ts`, `test/scripts/check-language-units.test.ts`
 - **english-conversion-strings/AC-7** — Given a temporary repository with a base and a head and a fixture, when the
   shared part helper runs, then it is red for a Dutch `string` or `testName` unit outside the kept list, for a missing
   `quote` entry, for a lost AC id, for a file of the area with a Dutch unit or a recall hit at the base that is neither
   listed nor deferred, for a recall hit at the head, and for a deferred entry whose plan line is ticked; it is green for
   a released `ui-text` or `other-track` entry; and with the base commit missing it fails naming
-  `git fetch --unshallow`. Test: `test/scripts/english-part.test.ts` (new)
+  `git fetch --unshallow`. Test: `test/scripts/english-part.test.ts`
 
 Parts B to X — translations
 

@@ -2,15 +2,42 @@
 // every tracked file per directory at the merge-base and at HEAD, and names each directory whose count rose. Exit 1 when
 // one rose, 0 otherwise; without a merge-base it names the base it needs and exits 2. The shadow runner in
 // `pnpm ratchet` (check-language.mjs) reads only the changed files.
+// `pnpm check:language --units <file>` (spec english-conversion-strings, Check rule 6) prints the units of one file of
+// the working tree, one line per unit `<line> <kind> <dutch|-> <text>` with a line break shown as `\n`, and exits 0; it
+// only reads and needs no merge-base. A missing file exits 2.
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { vergelijkingsbasis } from './basis.mjs';
-import { perDirectory } from './check-language.mjs';
+import { extractUnits, perDirectory } from './check-language.mjs';
+import { isDutch, readParserKeywords } from './language-detector.mjs';
 
 const root = process.cwd();
-const { basis } = vergelijkingsbasis(root);
-if (basis === null) {
-  console.error('check:language: no base, run against origin/main');
-  process.exitCode = 2;
-} else {
+const args = process.argv.slice(2);
+
+/** Prints the units of one file. @param {string | undefined} file */
+function printUnits(file) {
+  const full = file === undefined ? '' : path.resolve(root, file);
+  if (file === undefined || !existsSync(full)) {
+    console.error(`check:language: no such file: ${file ?? '(none)'}; usage: pnpm check:language --units <file>`);
+    process.exitCode = 2;
+    return;
+  }
+  const keywords = readParserKeywords(root);
+  const name = path.relative(root, full).split(path.sep).join('/');
+  for (const unit of extractUnits(name, readFileSync(full, 'utf8')))
+    console.info(
+      `${String(unit.line)} ${unit.kind} ${isDutch(unit.text, keywords) ? 'dutch' : '-'} ${unit.text.replaceAll('\n', '\\n')}`,
+    );
+}
+
+/** Counts every tracked file at the base and at HEAD. */
+function countAll() {
+  const { basis } = vergelijkingsbasis(root);
+  if (basis === null) {
+    console.error('check:language: no base, run against origin/main');
+    process.exitCode = 2;
+    return;
+  }
   const before = perDirectory(root, { ref: basis, base: basis });
   const after = perDirectory(root, { ref: 'HEAD', base: basis });
   const rose = Object.keys(after)
@@ -25,3 +52,6 @@ if (basis === null) {
       `✓ check:language: no directory rose (${String(total(before))} Dutch units at the base, ${String(total(after))} at HEAD)`,
     );
 }
+
+if (args[0] === '--units') printUnits(args[1]);
+else countAll();

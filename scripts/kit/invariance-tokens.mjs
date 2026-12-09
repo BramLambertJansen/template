@@ -13,7 +13,8 @@ import { directiveChanges, referenceChanges } from './invariance-files.mjs';
 import { dutchRid } from './rename-map.mjs';
 
 /** @typedef {{ kind: string, old: string, new: string, scope?: string, state: string }} Entry */
-/** @typedef {{ text: string, line: number, identifier: boolean, property: boolean, shorthand: boolean }} Token */
+/** @typedef {{ shape: string, body: string, flags: string }} Literal */
+/** @typedef {{ text: string, line: number, identifier: boolean, property: boolean, shorthand: boolean, literal?: Literal | null, jsx?: boolean }} Token */
 /** @typedef {import('./invariance-files.mjs').Directive} Directive */
 
 /** Directive comments: their removal or change is never a translation. */
@@ -158,6 +159,76 @@ function calleeRoot(callee) {
   return ts.isIdentifier(node) ? node.text : '';
 }
 
+/** Template part kinds: the length of their opening and closing delimiters (`` ` `` or `}`, and `` ` `` or `${`). */
+const TEMPLATE_PARTS = new Map([
+  [ts.SyntaxKind.NoSubstitutionTemplateLiteral, [1, 1]],
+  [ts.SyntaxKind.TemplateHead, [1, 2]],
+  [ts.SyntaxKind.TemplateMiddle, [1, 2]],
+  [ts.SyntaxKind.TemplateTail, [1, 1]],
+]);
+
+/**
+ * The literal parts of a string, template part or regex token: its delimiters (`shape`), its text (`body`) and, for a
+ * regex, its flags; null for any other token (spec english-conversion-strings, Check rule 1).
+ * @param {ts.Node} node
+ * @param {string} raw
+ * @returns {Literal | null}
+ */
+function literalOf(node, raw) {
+  if (ts.isStringLiteral(node)) return { shape: raw.charAt(0), body: raw.slice(1, -1), flags: '' };
+  if (node.kind === ts.SyntaxKind.RegularExpressionLiteral) {
+    const end = raw.lastIndexOf('/');
+    return { shape: '/', body: raw.slice(1, end), flags: raw.slice(end + 1) };
+  }
+  const [open = 0, close = 0] = TEMPLATE_PARTS.get(node.kind) ?? [];
+  if (open === 0) return null;
+  return { shape: `${raw.slice(0, open)}…${raw.slice(raw.length - close)}`, body: raw.slice(open, -close), flags: '' };
+}
+
+/**
+ * A4 under the kind `strings` (spec english-conversion-strings, Check rule 1): every token equal except the text of
+ * string literals, template parts and regex bodies, which are returned as `pairs` for the reference rules; regex flags,
+ * delimiters, `${…}` boundaries and JSX text stay. Directive comments as in tokenCompare.
+ * @param {string} oldText
+ * @param {string} newText
+ * @param {{ file: string }} options
+ * @returns {{ differences: string[], pairs: [string, string][] }}
+ */
+export function stringsTokenCompare(oldText, newText, { file }) {
+  const before = lex(oldText, { file });
+  const after = lex(newText, { file });
+  const directives = directiveChanges(before.directives, after.directives);
+  if (before.tokens.length !== after.tokens.length)
+    return { differences: [lengthDifference(before.tokens, after.tokens, 'tokens'), ...directives], pairs: [] };
+  /** @type {string[]} */
+  const differences = [];
+  /** @type {[string, string][]} */
+  const pairs = [];
+  before.tokens.forEach((token, index) => {
+    const next = after.tokens[index];
+    if (next === undefined || token.text === next.text) return;
+    const difference = literalDifference(token, next);
+    if (difference === null) pairs.push([token.literal?.body ?? '', next.literal?.body ?? '']);
+    else differences.push(difference);
+  });
+  return { differences: [...new Set(differences), ...directives], pairs };
+}
+
+/**
+ * The difference of two unequal tokens at the same place, or null when only the text of a literal changed.
+ * @param {Token} token
+ * @param {Token} next
+ */
+function literalDifference(token, next) {
+  const tokens = `tokens: line ${String(next.line)}: ${JSON.stringify(token.text)} -> ${JSON.stringify(next.text)}`;
+  if (token.jsx === true && next.jsx === true) return 'JSX text is UI text (spec ui-language)';
+  const [old, now] = [token.literal, next.literal];
+  if (old == null || now == null || old.shape !== now.shape) return tokens;
+  if (old.flags !== now.flags)
+    return `regex flags changed: ${JSON.stringify(old.flags)} -> ${JSON.stringify(now.flags)}`;
+  return null;
+}
+
 /** The first argument of a describe/it/test call when it is a string or template. @param {ts.Node} node */
 function isTestName(node) {
   const parent = node.parent;
@@ -242,6 +313,8 @@ function lex(text, { file, testNames = false }) {
       identifier,
       property: identifier && isProperty(node),
       shorthand: identifier && isShorthand(node),
+      literal: literalOf(node, value),
+      jsx: ts.isJsxText(node),
     });
   };
   visit(source);
