@@ -39,9 +39,9 @@ n/a — no external service.
 
 n/a — no UI. Text of a required check in `feiten.mjs gates` (one line per check, after the gates):
 
-- with a local command: `- vereist <check> · lokaal: <commando> · <wat alleen in CI draait, als dat er is>`
-- without: `- vereist <check> · alleen CI · bewijs: pnpm pr:verify <nr> op de head-SHA (R-CI-08)`
-- the row with a local command and an `alleenCi` ends in `· alleen in CI: <alleenCi>; bewijs: pnpm pr:verify <nr> op de head-SHA (R-CI-08)`
+- with a local command: `- required <check> · local: <commando> · <what runs only in CI, if there is any>`
+- without: `- required <check> · CI only · evidence: pnpm pr:verify <nr> on the head SHA (R-CI-08)`
+- the row with a local command and an `alleenCi` ends in `· only in CI: <alleenCi>; evidence: pnpm pr:verify <nr> on the head SHA (R-CI-08)`
 
 ## Design
 
@@ -58,7 +58,7 @@ a name from `requiredChecks` in `.claude/decisions.json` (same order), `lokaal` 
 
 `feiten.mjs gates` stays one array (with `--json` the value under `gates`). The gate rows keep their shape (`{ script, soort, bewaakt }`, `soort` `snel` or `traag`);
 then follows per required check a row `{ soort: 'vereist', check, lokaal, alleenCi, bewijs }`, with `bewijs` always
-`pnpm pr:verify <nr> op de head-SHA (R-CI-08)`: the CI result on the head SHA is the build evidence for every required check. The
+`pnpm pr:verify <nr> on the head SHA (R-CI-08)`: the CI result on the head SHA is the build evidence for every required check. The
 text comes from its own rendering per Reuse and UX (the section no longer uses `plain`); the gate rows stay
 the same in text as now. A step in `ci.yml` that never turns red (`check:docs-drift`, `leespad`) does not belong in `alleenCi`. `docs/dod.md` "Always", first item: run locally every required check with a
 local command; prove the rest, and `pnpm build`, with `pnpm pr:verify <nr>` on the head SHA (R-CI-08).

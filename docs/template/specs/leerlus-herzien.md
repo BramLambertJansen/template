@@ -65,7 +65,7 @@ n/a for `docs/gouden-pad.md` (no resource); rails work follows existing shapes:
   - #<nr>: trede Schrappen of vereenvoudigen; bewijs meting: <voor> → <na> (<bron>)
   ```
 
-- New error lines in the comment of `leerpunt-onvolledig`: `onderbouwing ontbreekt: Meting`, likewise `Overname` and
+- New error lines in the comment of `leerpunt-onvolledig`: `rationale missing: Meting`, likewise `Overname` and
   `Terugval`.
 - Focus order and keyboard: n/a — no own UI.
 
@@ -78,7 +78,7 @@ n/a for `docs/gouden-pad.md` (no resource); rails work follows existing shapes:
   other extra field makes the test fail, and the description of `onderbouwing` excludes app code, app data and secrets.
   Test: `test/rails/leerpunt-sjabloon.test.ts`
 - **leerlus-herzien/AC-2** — For place `Schrappen of vereenvoudigen`, `toetsBody` gives an error per missing or empty part
-  `onderbouwing ontbreekt: <deel>` for the parts `Meting`, `Overname` and `Terugval` (in that order). A part counts as
+  `rationale missing: <deel>` for the parts `Meting`, `Overname` and `Terugval` (in that order). A part counts as
   present if a line in the field starts with `<deel>:` (same case, optionally after `- ` or `**`) and is not empty after
   that. The order check of `toetsBody` also applies to this field when it is present. For another place the field may be missing, be empty or contain `_No response_`. Table test: all three present (no
   error), each part removed separately, field empty, another place with an empty field (no error).

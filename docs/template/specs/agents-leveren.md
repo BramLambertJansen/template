@@ -134,7 +134,7 @@ Point 5 ("Regels uit AGENTS.md: …") becomes `5. Nooit pushen, mergen of rebase
 - Text output per session and per branch, below the line with `weigeringen`, only if there is something to count:
   - `  weigeringen per rol: <rol> <n>, <rol> <n>`, descending by count and then by name;
   - `  subagents: <rol> <runs> runs, <toolcalls> toolcalls; <rol> …`, descending by runs and then by name, with
-    `(<n> zonder telling)` after a role if there are such runs.
+    `(<n> without a count)` after a role if there are such runs.
 - In `--pr-tabel` two rows are added, after `Weigeringen (bovengrens)`: `Weigeringen per rol` (value
   `<rol> <n> · <rol> <n>` in the same order, or `0`) and `Subagents per rol` (value `<rol> <runs> runs, <toolcalls> toolcalls · …`
   in the same order as the text line, or `0` without runs).
@@ -146,8 +146,8 @@ Point 5 ("Regels uit AGENTS.md: …") becomes `5. Nooit pushen, mergen of rebase
 - Without a count: a run without `tc`. `toolcalls` is the sum of the
   present `tc`; a run without `tc` does not count as zero, only in `zonderTelling`.
 - In `HELP`, added to the count definitions:
-  - `weigeringen per rol: dezelfde weigeringen, naar de rol (a) van het geweigerde event; zonder rol: onbekend.`
-  - `subagents per rol: PostToolUse en PostToolUseFailure van Agent (of Task), naar het subagenttype; toolcalls uit totalToolUseCount van de tool_response; ontbreekt die (een run op de achtergrond, een fout), dan zonder telling, geen nul.`
+  - `refusals per role: the same refusals, by the role (a) of the refused event; without a role: unknown.`
+  - `subagents per role: PostToolUse and PostToolUseFailure of Agent (or Task), by subagent type; tool calls from totalToolUseCount of the tool_response; if that is missing (a run in the background, an error), then without a count, no zero.`
 
 ## Acceptance criteria
 
@@ -168,7 +168,7 @@ Point 5 ("Regels uit AGENTS.md: …") becomes `5. Nooit pushen, mergen of rebase
   `PostToolUseFailure` of `agent reviewer` without `tc`, one `PostToolUse` of `agent developer` with `tc` 30 and one
   `PreToolUse` of `agent developer`, when `pnpm meting --json` runs, then `subagentsPerRol` of that session and of that
   branch is `{ reviewer: { runs: 3, toolcalls: 48, zonderTelling: 1 }, developer: { runs: 1, toolcalls: 30, zonderTelling: 0 } }`.
-  The text output contains `  subagents: reviewer 3 runs, 48 toolcalls (1 zonder telling); developer 1 runs, 30 toolcalls`.
+  The text output contains `  subagents: reviewer 3 runs, 48 toolcalls (1 without a count); developer 1 runs, 30 toolcalls`.
   A `PreToolUse` of a subagent does not count as a run. Test: `test/rails/meting-per-rol.test.ts`
 - **agents-leveren/AC-4** — Given the metrics files from AC-2 and AC-3 on one branch, when
   `pnpm meting --pr-tabel --branch <naam>` runs, then after `| Weigeringen (bovengrens) | … |` follow the rows
