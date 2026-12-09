@@ -51,10 +51,153 @@ interface ParagraphCase extends Pair {
   contains?: string[];
   excludes?: string[];
 }
-const paragraphs = unsafeCast<{ green: ParagraphCase[]; red: ParagraphCase[] }>(
-  fixture('docs-b1-paragraphs.json'),
-  'fixture file shape is fixed',
+// The "old" side stands for the source prose, the "new" side for its rewording; the code stays as it is.
+const FENCE = '```';
+const strayOld = (separator: string[]) => [
+  '# Title',
+  '',
+  'Begin with `pnpm new:resource <name> and look further.',
+  '',
+  ...separator,
+  'This is the first text between the paragraphs.',
+  '',
+  'Then run `pnpm test` to check.',
+];
+const strayNew = (separator: string[]) => [
+  '# Heading',
+  '',
+  'Start with `pnpm new:resource <name> and look on.',
+  '',
+  ...separator,
+  'Here is the second text between the paragraphs.',
+  '',
+  'Afterwards run `pnpm test` to verify.',
+];
+const strayRun = (first: string, middle: string, closing: string): [string[], string[]] => [
+  [
+    'Begin with `pnpm new:resource <name> and look.',
+    first,
+    '',
+    'Text between the blocks.',
+    '',
+    'Run `pnpm test` here.',
+  ],
+  ['Start with `pnpm new:resource <name> and look on.', middle, '', closing, '', 'Execute `pnpm test` here.'],
+];
+const [headingOld, headingNew] = strayRun('## Next heading', '## Following heading', 'Other text between the blocks.');
+const [itemOld, itemNew] = strayRun(
+  '- First point with text',
+  '- First item with words',
+  'Other text between the blocks.',
+  ['Run', 'Execute'],
 );
+const [rowOld, rowNew] = strayRun('| column | value |', '| column | value |', 'Other text between the blocks.');
+const paragraphs: { green: ParagraphCase[]; red: ParagraphCase[] } = {
+  green: [
+    {
+      name: 'an odd backtick paragraph followed by translated prose and a later code span',
+      old: strayOld(['## Section', '']),
+      new: strayNew(['## Part', '']),
+    },
+    { name: 'an odd backtick run ended by a blank line', old: strayOld([]), new: strayNew([]) },
+    { name: 'an odd backtick run ended by a heading', old: headingOld, new: headingNew },
+    { name: 'an odd backtick run ended by a list item', old: itemOld, new: itemNew },
+    { name: 'an odd backtick run ended by a table row', old: rowOld, new: rowNew },
+    {
+      name: 'an unchanged backtick fence with a blank line and translated prose around it',
+      old: ['Example of the output:', '', FENCE, 'first line `', '', 'second line', FENCE, '', 'See `pnpm test` next.'],
+      new: [
+        'Sample of the output:',
+        '',
+        FENCE,
+        'first line `',
+        '',
+        'second line',
+        FENCE,
+        '',
+        'Look at `pnpm test` after.',
+      ],
+    },
+    {
+      name: 'an unchanged tilde fence with a stray backtick and a blank line',
+      old: ['Example of the output:', '', '~~~', 'first line `', '', 'second line', '~~~', '', 'See `pnpm test` next.'],
+      new: [
+        'Sample of the output:',
+        '',
+        '~~~',
+        'first line `',
+        '',
+        'second line',
+        '~~~',
+        '',
+        'Look at `pnpm test` after.',
+      ],
+    },
+    {
+      name: 'an unclosed fence that runs to the end of the file, unchanged',
+      old: [
+        'Example of the output:',
+        '',
+        FENCE,
+        'first line',
+        '',
+        'second line with `pnpm test`',
+        '',
+        '## not a heading',
+      ],
+      new: [
+        'Sample of the output:',
+        '',
+        FENCE,
+        'first line',
+        '',
+        'second line with `pnpm test`',
+        '',
+        '## not a heading',
+      ],
+    },
+  ],
+  red: [
+    {
+      name: 'a real changed code span in a file with an odd backtick paragraph',
+      old: strayOld(['## Section', '']),
+      new: [...strayNew(['## Part', '']).slice(0, -1), 'Afterwards run `pnpm tests` to verify.'],
+      contains: ['pnpm test', 'pnpm tests'],
+      excludes: ['first text', 'second text'],
+    },
+    {
+      name: 'changed text in a backtick fence that holds a blank line',
+      old: ['Begin with `pnpm new:resource <name> and look.', '', 'Sample:', '', FENCE, 'alpha', '', 'beta', FENCE],
+      new: [
+        'Start with `pnpm new:resource <name> and look on.',
+        '',
+        'Instance:',
+        '',
+        FENCE,
+        'alpha',
+        '',
+        'gamma',
+        FENCE,
+      ],
+      contains: ['beta', 'gamma'],
+      excludes: ['Sample', 'Instance', 'Begin', 'Start'],
+    },
+    {
+      name: 'changed text in a tilde fence that holds a blank line',
+      old: ['Sample:', '', '~~~', 'alpha', '', 'beta', '~~~'],
+      new: ['Instance:', '', '~~~', 'alpha', '', 'gamma', '~~~'],
+      contains: ['beta', 'gamma'],
+      excludes: ['Sample', 'Instance'],
+    },
+    {
+      name: 'changed text after the blank line inside an unclosed fence',
+      old: ['Sample:', '', FENCE, 'alpha', '', 'beta'],
+      new: ['Instance:', '', FENCE, 'alpha', '', 'gamma'],
+      contains: ['beta', 'gamma'],
+      excludes: ['Sample', 'Instance'],
+    },
+  ],
+};
 
 describe('english-conversion-tools/AC-36: B1 ends an unmatched backtick run at its paragraph, fences come out first', () => {
   test.each(paragraphs.green)(
