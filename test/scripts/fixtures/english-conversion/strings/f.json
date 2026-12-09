@@ -1,0 +1,326 @@
+{
+  "part": "f",
+  "area": ["src/core/api"],
+  "base": "d862151a73682e25d0736db146984f851d8682e1",
+  "files": [
+    "src/core/api/env-build-sha-vorm.test.ts",
+    "src/core/api/env-credentials.test.ts",
+    "src/core/api/env-jobs.test.ts",
+    "src/core/api/env-schema.test.ts",
+    "src/core/api/env.test.ts",
+    "src/core/api/env.ts",
+    "src/core/api/errors.test.ts",
+    "src/core/api/http/cache-policy.test.ts",
+    "src/core/api/http/create-app-files.test.ts",
+    "src/core/api/http/create-app-routes.test.ts",
+    "src/core/api/http/create-app.test.ts",
+    "src/core/api/http/create-app.ts",
+    "src/core/api/http/csrf.test.ts",
+    "src/core/api/http/dev-login-roles.test.ts",
+    "src/core/api/http/dev-login.test.ts",
+    "src/core/api/http/hardening.test.ts",
+    "src/core/api/http/health-build.test.ts",
+    "src/core/api/http/partner-route.test.ts",
+    "src/core/api/http/partner-route.ts",
+    "src/core/api/http/prepare-route.ts",
+    "src/core/api/http/rate-limit.test.ts",
+    "src/core/api/http/readiness-sync-error.test.ts",
+    "src/core/api/http/readiness.test.ts",
+    "src/core/api/http/request-id-shape.test.ts",
+    "src/core/api/http/request-id.test.ts",
+    "src/core/api/http/route-effects-outcome.test.ts",
+    "src/core/api/http/route-effects.test.ts",
+    "src/core/api/http/route-effects.ts",
+    "src/core/api/http/safe-error-log.test.ts",
+    "src/core/api/http/security-headers.test.ts",
+    "src/core/api/http/serve-cleanup-timer.test.ts",
+    "src/core/api/http/serve-deadline.test.ts",
+    "src/core/api/http/serve.test.ts",
+    "src/core/api/http/serve.ts",
+    "src/core/api/http/web-directory-index.test.ts",
+    "src/core/api/http/web-upload-origin.test.ts",
+    "src/core/api/http/web-weigering-headers.test.ts",
+    "src/core/api/http/web.test.ts",
+    "src/core/api/http/web.ts",
+    "src/core/api/http/wildcard-middleware.test.ts",
+    "src/core/api/route/audit.int.test.ts",
+    "src/core/api/route/audit.test.ts",
+    "src/core/api/route/fixture.test-helper.ts",
+    "src/core/api/route/get-audit.test.ts",
+    "src/core/api/route/kit.ts",
+    "src/core/api/route/list-query.test.ts",
+    "src/core/api/route/list-query.ts",
+    "src/core/api/route/partner.ts",
+    "src/core/api/route/prepare.test.ts",
+    "src/core/api/route/route.test.ts",
+    "src/core/api/server/compose-build.test.ts",
+    "src/core/api/server/compose-files.test.ts",
+    "src/core/api/server/compose-jobs.test.ts",
+    "src/core/api/server/compose.test.ts",
+    "src/core/api/server/compose.ts"
+  ],
+  "acIds": {
+    "src/core/api/env-build-sha-vorm.test.ts": [
+      {
+        "ns": "release-versie",
+        "ac": 7
+      }
+    ],
+    "src/core/api/env-credentials.test.ts": [
+      {
+        "ns": "geheimen-in-env",
+        "ac": 1
+      },
+      {
+        "ns": "geheimen-in-env",
+        "ac": 10
+      },
+      {
+        "ns": "geheimen-in-env",
+        "ac": 2
+      },
+      {
+        "ns": "geheimen-in-env",
+        "ac": 3
+      },
+      {
+        "ns": "geheimen-in-env",
+        "ac": 4
+      },
+      {
+        "ns": "geheimen-in-env",
+        "ac": 5
+      },
+      {
+        "ns": "geheimen-in-env",
+        "ac": 6
+      },
+      {
+        "ns": "geheimen-in-env",
+        "ac": 7
+      },
+      {
+        "ns": "geheimen-in-env",
+        "ac": 8
+      },
+      {
+        "ns": "geheimen-in-env",
+        "ac": 9
+      }
+    ],
+    "src/core/api/env-jobs.test.ts": [
+      {
+        "ns": "jobs",
+        "ac": 15
+      },
+      {
+        "ns": "jobs",
+        "ac": 16
+      }
+    ],
+    "src/core/api/errors.test.ts": [
+      {
+        "ns": "uitgaande-client",
+        "ac": 16
+      }
+    ],
+    "src/core/api/http/create-app-files.test.ts": [
+      {
+        "ns": "files",
+        "ac": 6
+      }
+    ],
+    "src/core/api/http/create-app-routes.test.ts": [
+      {
+        "ns": "route-valkuilen",
+        "ac": 1
+      },
+      {
+        "ns": "route-valkuilen",
+        "ac": 2
+      },
+      {
+        "ns": "route-valkuilen",
+        "ac": 3
+      },
+      {
+        "ns": "route-valkuilen",
+        "ac": 4
+      },
+      {
+        "ns": "route-valkuilen",
+        "ac": 5
+      }
+    ],
+    "src/core/api/http/dev-login-roles.test.ts": [
+      {
+        "ns": "rollenregister",
+        "ac": 15
+      }
+    ],
+    "src/core/api/http/health-build.test.ts": [
+      {
+        "ns": "release-versie",
+        "ac": 1
+      },
+      {
+        "ns": "release-versie",
+        "ac": 6
+      }
+    ],
+    "src/core/api/http/partner-route.test.ts": [
+      {
+        "ns": "partnerstap",
+        "ac": 5
+      }
+    ],
+    "src/core/api/http/rate-limit.test.ts": [
+      {
+        "ns": "rate-limit",
+        "ac": 1
+      },
+      {
+        "ns": "rate-limit",
+        "ac": 4
+      }
+    ],
+    "src/core/api/http/request-id-shape.test.ts": [
+      {
+        "ns": "foutreferentie",
+        "ac": 16
+      }
+    ],
+    "src/core/api/http/security-headers.test.ts": [
+      {
+        "ns": "files",
+        "ac": 5
+      }
+    ],
+    "src/core/api/http/serve-deadline.test.ts": [
+      {
+        "ns": "jobs",
+        "ac": 46
+      },
+      {
+        "ns": "jobs",
+        "ac": 47
+      }
+    ],
+    "src/core/api/http/web-upload-origin.test.ts": [
+      {
+        "ns": "files",
+        "ac": 5
+      }
+    ],
+    "src/core/api/route/audit.test.ts": [
+      {
+        "ns": "audit",
+        "ac": 29
+      }
+    ],
+    "src/core/api/route/get-audit.test.ts": [
+      {
+        "ns": "route-valkuilen",
+        "ac": 8
+      },
+      {
+        "ns": "route-valkuilen",
+        "ac": 9
+      }
+    ],
+    "src/core/api/route/list-query.test.ts": [
+      {
+        "ns": "lijstpagina",
+        "ac": 17
+      },
+      {
+        "ns": "lijstpagina",
+        "ac": 19
+      },
+      {
+        "ns": "lijstpagina",
+        "ac": 20
+      }
+    ],
+    "src/core/api/route/prepare.test.ts": [
+      {
+        "ns": "files",
+        "ac": 30
+      }
+    ],
+    "src/core/api/server/compose-build.test.ts": [
+      {
+        "ns": "release-versie",
+        "ac": 8
+      }
+    ],
+    "src/core/api/server/compose-files.test.ts": [
+      {
+        "ns": "create-server",
+        "ac": 12
+      },
+      {
+        "ns": "create-server",
+        "ac": 2
+      },
+      {
+        "ns": "files",
+        "ac": 2
+      }
+    ],
+    "src/core/api/server/compose-jobs.test.ts": [
+      {
+        "ns": "files",
+        "ac": 29
+      },
+      {
+        "ns": "jobs",
+        "ac": 29
+      },
+      {
+        "ns": "jobs",
+        "ac": 44
+      },
+      {
+        "ns": "jobs",
+        "ac": 48
+      }
+    ],
+    "src/core/api/server/compose.test.ts": [
+      {
+        "ns": "create-server",
+        "ac": 2
+      },
+      {
+        "ns": "create-server",
+        "ac": 3
+      },
+      {
+        "ns": "create-server",
+        "ac": 4
+      },
+      {
+        "ns": "create-server",
+        "ac": 5
+      },
+      {
+        "ns": "create-server",
+        "ac": 6
+      },
+      {
+        "ns": "create-server",
+        "ac": 7
+      },
+      {
+        "ns": "create-server",
+        "ac": 8
+      },
+      {
+        "ns": "test-password-hashing",
+        "ac": 6
+      }
+    ]
+  },
+  "kept": [],
+  "deferred": []
+}
