@@ -26,20 +26,20 @@ afterEach(() => {
   ttl.override = undefined;
 });
 
-describe('files/AC-32: appJobs bewaakt uploadUrlTtlSeconds + marge bij het registreren', () => {
-  test('files/AC-32: met de standaardwaarde geeft appJobs zonder files geen taken en gooit niet', () => {
+describe('files/AC-32: appJobs guards uploadUrlTtlSeconds + margin on registration', () => {
+  test('files/AC-32: with the default value appJobs without files gives no tasks and does not throw', () => {
     expect(FILE_LIMITS.uploadUrlTtlSeconds).toBe(300);
     expect(appJobs({ files: undefined })).toEqual([]);
   });
 
-  test('files/AC-32: uploadUrlTtlSeconds 601 gooit zonder files', () => {
+  test('files/AC-32: uploadUrlTtlSeconds 601 throws without files', () => {
     ttl.override = 601;
 
     expect(FILE_LIMITS.uploadUrlTtlSeconds).toBe(601);
     expect(() => appJobs({ files: undefined })).toThrow(/uploadUrlTtlSeconds/);
   });
 
-  test('files/AC-32: uploadUrlTtlSeconds 601 gooit ook met een niet-beschikbare adapter', () => {
+  test('files/AC-32: uploadUrlTtlSeconds 601 also throws with an unavailable adapter', () => {
     ttl.override = 601;
     const files = createFileService(undefined);
 
@@ -47,7 +47,7 @@ describe('files/AC-32: appJobs bewaakt uploadUrlTtlSeconds + marge bij het regis
     expect(() => appJobs({ files })).toThrow(/uploadUrlTtlSeconds/);
   });
 
-  test('files/AC-32: uploadUrlTtlSeconds 600 (som precies op de grens) gooit niet', () => {
+  test('files/AC-32: uploadUrlTtlSeconds 600 (sum exactly at the limit) does not throw', () => {
     ttl.override = 600;
 
     expect(appJobs({ files: undefined })).toEqual([]);

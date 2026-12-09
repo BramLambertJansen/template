@@ -13,8 +13,8 @@ vi.mock('better-auth', () => ({ betterAuth: () => ({}) }));
 const origin = 'https://app.example.test';
 const oldEmail = 'old@example.test';
 const newEmail = 'new@example.test';
-const idleLabel = 'auth-database: idle verbinding verbroken';
-const mailLabel = 'e-mailwijziging: melding aan het oude adres mislukt';
+const idleLabel = 'auth-database: idle connection lost';
+const mailLabel = 'email change: notice to the old address failed';
 
 class DatabaseError extends Error {
   readonly code = '08006';

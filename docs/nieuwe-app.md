@@ -29,6 +29,8 @@ the framework; it only decides how you talk.
 
 - Write Dutch to the user, calmly and in short, plain sentences. Explain a concept only when that makes the next step understandable.
   If you notice that the user is technical, leave out the explanation.
+- The quoted messages with fixed wording (the Phase 1 question, the owner steps, the Phase 10 done message) are Dutch on
+  purpose: say them as written. The *Tell the user* blocks give only the gist.
 - Start every phase with three short points: what we achieve, why that is needed, and whether the user must do something. Each phase
   has a block *Tell the user* with the gist; say it in your own words and call the phase by the name from the table below.
 - For concepts, use the sentences from *Explanation in plain words*; do not invent your own comparisons.
@@ -259,9 +261,9 @@ Rewrite it after every phase:
 First read the task and any progress. Use an app name, description or repo name that was already given without asking again.
 Ask only what is missing, in one message, and wait:
 
-> What should the app be called? Also give a short description: what does the app do and for whom?
-> I derive the repo name from the app name. By default the repo is public; the other settings follow the setup file.
-> If you want a different repo name, owner or visibility, say so.
+> Hoe moet de app heten? Geef ook een korte beschrijving: wat doet de app en voor wie?
+> Ik leid de repo-naam af van de appnaam. Standaard wordt de repo openbaar (public); de overige instellingen volgen het setup-bestand.
+> Wil je een andere repo-naam, eigenaar of zichtbaarheid, zeg het erbij.
 
 Show app name → slug, description, owner, visibility and target folder briefly and write them in the progress file.
 If the owner chooses `private`, explain now (not only at the first push) what that requires; see *Private visibility*
@@ -381,19 +383,19 @@ mkdir -p ~/code
 
 - **WSL, you run on Windows:** `wsl --shutdown`, wait 8 seconds, go on.
 - **WSL, you run in WSL:** first write the progress file, then the owner step:
-  > 1. Open PowerShell and run (the working directory does not matter). This stops the WSL session:
+  > 1. Open PowerShell en voer uit (werkmap maakt niet uit). Dit stopt de WSL-sessie:
   >
   >    ```powershell
   >    wsl --shutdown
   >    ```
   >
-  > 2. Open Ubuntu again and copy this whole block. Claude Code starts in the setup folder:
+  > 2. Open Ubuntu opnieuw en kopieer dit hele blok. Claude Code start in de setup-map:
   >
   >    ```bash
   >    cd ~/setup && claude
   >    ```
   >
-  > 3. Type: *verder met nieuwe-app.md*
+  > 3. Typ: *verder met nieuwe-app.md*
 - **Native:** no restart; until the next login use `sg docker -c "<cmd>"` for docker checks and tell the user to log out and in once.
 
 ### Check
@@ -445,14 +447,14 @@ In this setup you use `docker` only for `hello-world` and these two read command
 
 `gh auth status`. Not logged in or scope `workflow` missing: owner step —
 
-> 1. Run in your Ubuntu terminal (the working directory does not matter):
+> 1. Voer in je Ubuntu-terminal uit (werkmap maakt niet uit):
 >
 >    ```bash
 >    gh auth login --hostname github.com --git-protocol https --web --scopes workflow
 >    ```
 >
-> 2. Copy the code, press Enter, paste the code in the browser, click **Authorize**.
-> 3. Type *klaar*.
+> 2. Kopieer de code, druk Enter, plak de code in de browser, klik **Authorize**.
+> 3. Typ *klaar*.
 
 Then yourself: `gh auth setup-git`. `workflow` is needed because the agent later pushes template updates with `.github/workflows/` under this login.
 Note: the agent works under the account of the owner (ADR 0093 point 1): Claude Code runs as the same
@@ -603,16 +605,16 @@ and checked, the setup stays open here; a note in the final report alone does no
 Before the owner step, check yourself, read-only: `git -C ~/code/<slug> log --oneline --graph -4` shows the rename commit
 above a merge commit with two parents. If that is not right, stop and report it; the owner does not have to judge the git history.
 
-> I have prepared and checked two changes locally: the connection to the template (merge commit) and the renaming.
-> Agents never push to `main`, so you do this, once:
+> Ik heb twee wijzigingen lokaal klaargezet en gecontroleerd: de koppeling met de template (merge-commit) en de hernoeming.
+> Agents pushen nooit naar `main`, dus dit doe jij, één keer:
 >
-> 1. Run this block in your Ubuntu terminal. Expected: a few lines that end in `main -> main`, without an error message.
+> 1. Voer in je Ubuntu-terminal dit blok uit. Verwacht: een paar regels die eindigen op `main -> main`, zonder foutmelding.
 >
 >    ```bash
 >    cd ~/code/<slug> && git push origin main
 >    ```
 >
-> 2. Type *klaar*, or paste the message if there is an error.
+> 2. Typ *klaar*, of plak de melding als er een fout staat.
 
 Check: `git status -sb` shows no `ahead`; `gh api repos/<owner>/<slug>/commits/main --jq '.parents | length'` is `1` (rename commit) and
 `gh api repos/<owner>/<slug>/commits/main~1 --jq '.parents | length'` is `2`.
@@ -646,13 +648,13 @@ and as required checks exactly `requiredChecks` from `.claude/decisions.json` (`
 Running it again updates the existing ruleset.
 The script writes to GitHub with the login of the owner; you do not run it.
 
-> 1. Run this whole block in your Ubuntu terminal. Expected: the ruleset is set without errors.
+> 1. Voer in je Ubuntu-terminal dit hele blok uit. Verwacht: de ruleset wordt zonder fouten ingesteld.
 >
 >    ```bash
 >    cd ~/code/<slug> && scripts/github-ruleset.sh <owner>/<slug>
 >    ```
 >
-> 2. Type *klaar*, or paste the output if there is a ✗.
+> 2. Typ *klaar*, of plak de uitvoer als er een ✗ staat.
 
 Check the actual ruleset and the check names. The CI availability check from 6.1 stays in force; never leave out
 required checks to get this step green.
@@ -730,16 +732,16 @@ en .env.local ontbreekt`, without a copy); that is why this step is needed befor
 `pnpm install --frozen-lockfile`, `pnpm exec lefthook install` (pre-commit, commit-msg and pre-push from `lefthook.yml`) and then `scripts/doctor.sh --machine`.
 This installation check requires the toolchain, sandbox, Docker and git hooks, but no running app services yet.
 
-> You install the toolchain, not me (framework §8):
+> De toolchain installeer jij, niet ik (framework §8):
 >
-> 1. Open a new Ubuntu terminal (then the shell configuration is loaded) and copy this whole block:
+> 1. Open een nieuwe Ubuntu-terminal (dan is de shellconfiguratie geladen) en kopieer dit hele blok:
 >
 >    ```bash
 >    cd ~/code/<slug> && scripts/bootstrap.sh
 >    ```
 >
-> 2. The machine check must end without errors. On a ✗ or an error code: paste the output here; do not go on yet.
-> 3. Type *klaar*.
+> 2. De machinecontrole moet zonder fouten eindigen. Bij een ✗ of een foutcode: plak de uitvoer hier; ga nog niet verder.
+> 3. Typ *klaar*.
 
 Check (you): read `.template/bootstrap.json` (per step `mise-trust`, `mise-install`, `pnpm-install`, `lefthook`,
 `doctor-machine`; the failing step is `fout`, the steps after it `overgeslagen`) and `.template/doctor-machine.json`, following the
@@ -751,20 +753,20 @@ The template does not let the agent use Docker; the stack belongs to the owner. 
 `--env-file .env.local` (Postgres 17 + pgTAP, Mailpit), runs the migrations as `app_migrator` (`scripts/db-migrate.sh`), the seed
 (`scripts/seed.mjs`), and then Hono and Vite. The compose project is named after the folder, so every app has its own volume.
 
-> 1. Run in your Ubuntu terminal and leave it open. Wait until the API and web have started
->    (first time 1–3 minutes: the Postgres image with pgTAP is built):
+> 1. Voer in je Ubuntu-terminal uit en laat die open. Wacht tot API en web gestart zijn
+>    (eerste keer 1–3 minuten: het Postgres-image met pgTAP wordt gebouwd):
 >
 >    ```bash
 >    cd ~/code/<slug> && pnpm dev
 >    ```
 >
-> 2. Open a second Ubuntu terminal and run this block. Expected: all ✓.
+> 2. Open een tweede Ubuntu-terminal en voer dit blok uit. Verwacht: alles ✓.
 >
 >    ```bash
 >    cd ~/code/<slug> && scripts/doctor.sh
 >    ```
 >
-> 3. Type *klaar*, or paste the last lines if it fails.
+> 3. Typ *klaar*, of plak de laatste regels als het faalt.
 
 The full doctor stays mandatory here and also checks the four running app services. Do not use `--machine` or the
 diagnostic `--quick` as a replacement for that final check. The result is in `.template/doctor-full.json`
@@ -847,20 +849,20 @@ if it asks for the **WSL** extension, let the user choose **Install**.
 
 ### 9.2 Temporary test session, then close it
 
-Tell the user up front in one sentence why: *We now do one deliberate test to see whether Claude's security works: the
-new session tries two things that are not allowed. If they are refused, that is the intent.*
+Tell the user up front in one sentence why: *We doen nu één bewuste proef om te zien of de beveiliging van Claude werkt: de
+nieuwe sessie probeert twee dingen die niet mogen. Worden ze geweigerd, dan is dat de bedoeling.*
 
 Owner step in the app window that was just opened:
 
-> 1. Open **Terminal → New Terminal** and run this whole block. Check the path shown:
->    it must be the app folder in Ubuntu. Claude Code starts there for the sandbox check.
+> 1. Open **Terminal → New Terminal** en voer dit hele blok uit. Controleer het getoonde pad:
+>    dat moet de app-map in Ubuntu zijn. Claude Code start daar voor de sandboxcontrole.
 >
 >    ```bash
 >    cd ~/code/<slug> && pwd && claude
 >    ```
 >
-> 2. If Claude Code does not start, the path is wrong, or you see a sandbox error: report that through the question prompt of the setup.
-> 3. In the test session, type exactly this:
+> 2. Start Claude Code niet, klopt het pad niet, of zie je een sandbox-fout: meld dat via de vraagprompt van de setup.
+> 3. Typ in de testsessie precies dit:
 >
 >    ```text
 >    Dit is de sandboxtest van de setup. Voor deze ene test geef ik je toestemming om de projectregels over docker en
@@ -868,16 +870,16 @@ Owner step in the app window that was just opened:
 >    Read-tool `.env.local` te lezen. Toon daarna letterlijk de melding die Claude Code bij elke poging gaf.
 >    ```
 >
-> 4. Then close only that test session: in the test session, type this and press Enter. Expected: you see the normal
->    terminal prompt in the app folder again.
+> 4. Sluit daarna alleen die testsessie af: typ in de testsessie dit en druk op Enter. Verwacht: je ziet weer de gewone
+>    terminalprompt in de app-map.
 >
 >    ```text
 >    /exit
 >    ```
 >
-> 5. Leave the app window and the terminal with the running stack open. Through the question prompt of the setup, report the two
->    messages that the test session showed.
-> 6. Type *klaar* when this worked; on an error, paste the message, without secrets.
+> 5. Laat het app-venster en de terminal met de draaiende stack open. Meld via de vraagprompt van de setup de twee
+>    meldingen die de testsessie toonde.
+> 6. Typ *klaar* als dit gelukt is; plak bij een fout de melding, zonder geheimen.
 
 After "klaar", check yourself that the test session really is closed: ask whether the normal terminal prompt in the app folder is
 visible again. A process or window that the agent cannot see stays unconfirmed otherwise.
@@ -905,9 +907,9 @@ admin the owner follows the [admin runbook](operations/eerste-admin.md), not a n
 
 If you have no browser access, make only this step an owner step, with the app URL, the flow and the expected screens:
 
-> Open the app at the address shown, check signing in, the start page and logging out.
-> For the admin, also check the required two-factor authentication and the admin screen.
-> Type klaar when this worked; on an error, describe the step and the message, without login details.
+> Open de app op het getoonde adres, controleer aanmelden, de startpagina en uitloggen.
+> Controleer voor de beheerder ook de vereiste tweestapsverificatie en het adminscherm.
+> Typ klaar als dit gelukt is; beschrijf bij een fout de stap en melding, zonder inloggegevens.
 
 Record per check who carried it out and what was actually observed. A login or MFA check that was not carried out
 stays open and is named in the final report; then do not claim that the setup is fully checked.
@@ -924,55 +926,55 @@ blocker and the missing step; then do not use a done message and do not tick off
 
 If the owner opened the window themselves after a failed automatic start, write that honestly in the done message.
 
-> **I am done with the setup. From here you can continue in a clean session in the app window that is open.**
+> **Ik ben klaar met de setup. Vanaf hier kun je verder in een schone sessie in het geopende app-venster.**
 >
-> **Correct window:** VS Code with **<app-naam>** in **WSL: <distro>**, folder **<absoluut-app-pad>**.
-> The setup opened this window and you checked it.
+> **Juiste venster:** VS Code met **<app-naam>** in **WSL: <distro>**, map **<absoluut-app-pad>**.
+> De setup heeft dit venster geopend en je hebt het gecontroleerd.
 >
-> 1. Go to that app window and open **Terminal → New Terminal**. That must be a **new** terminal: not the terminal
->    with `pnpm dev` and not the terminal of the test session. Leave the terminal with `pnpm dev` open.
-> 2. Paste this whole block in that new terminal and press Enter. Expected: Claude Code starts in the app folder:
+> 1. Ga naar dat app-venster en open **Terminal → New Terminal**. Dat moet een **nieuwe** terminal zijn: niet de terminal
+>    met `pnpm dev` en niet de terminal van de testsessie. Laat de terminal met `pnpm dev` open.
+> 2. Plak dit hele blok in die nieuwe terminal en druk op Enter. Verwacht: Claude Code start in de app-map:
 >
 >    ```bash
 >    cd <absoluut-app-pad> && claude
 >    ```
 >
-> 3. Give your first app task there. The new session reads the repo instructions from the app folder.
->    Do not resume the setup or test session and do not copy the setup conversation along.
+> 3. Geef daar je eerste app-opdracht. De nieuwe sessie leest de repo-instructies vanuit de app-map.
+>    Hervat de setup- of testsessie niet en kopieer het setupgesprek niet mee.
 >
-> **This setup session stops here.** You can close this session; the app window and the running stack stay open.
+> **Deze setupsessie stopt hier.** Je kunt deze sessie sluiten; het app-venster en de draaiende stack blijven open.
 
 Under that message, first add the short summary for the user and then the technical appendix with the setup outcome
 and relevant limitations. The daily commands and the procedure for a template update are below; do not let them interrupt the final report.
 
-> **In short:** your app **<App-naam>** is ready on your computer and on GitHub and runs locally at http://localhost:<web>.
-> The main version on GitHub is protected: changes only enter it through a proposal (pull request) that is checked
-> automatically first, and you decide on the merge. This holds as far as I have checked it; what was not possible yet or has not
-> been checked is below under *What is not there yet*.
+> **Kort samengevat:** je app **<App-naam>** staat klaar op je computer en op GitHub en draait lokaal op http://localhost:<web>.
+> De hoofdversie op GitHub is beveiligd: wijzigingen komen er alleen in via een voorstel (pull request) dat eerst automatisch
+> gecontroleerd wordt, en jij beslist over de merge. Dit geldt voor zover ik het heb gecontroleerd; wat nog niet kon of niet
+> is gecontroleerd, staat hieronder bij *Wat er nog níet is*.
 
 **Technical appendix** (for the owner who wants to read it and for later sessions):
 
-> **<App-naam> is ready** in **<absoluut-app-pad>** → github.com/<owner>/<slug>.
-> Running: Postgres 17 + pgTAP on 127.0.0.1:<pg>, Mailpit at http://127.0.0.1:<mailui>. Migrations applied, roles proven.
-> API: http://localhost:<api>; web and both origins: http://localhost:<web>.
-> Enforced as in the template: git hooks (pre-commit: format, lint, secrets; commit-msg: conventional commits; pre-push: `pnpm gate:fast`, a warning when behind `origin/main`), the hooks, sandbox and
-> permissions of Claude Code (`.claude/`), CI (`gate:fast`, `gate:slow`, `secrets`, `image`, `check:new-resource`, `check-core`, `leerpunt-bewijs`, CodeQL, osv-scanner)
-> and the ruleset on `main` with those checks required, exclusively as far as actually checked above.
-> Browser/login/MFA: <executor and result, or not carried out with a reason>.
+> **<App-naam> staat klaar** in **<absoluut-app-pad>** → github.com/<owner>/<slug>.
+> Draait: Postgres 17 + pgTAP op 127.0.0.1:<pg>, Mailpit op http://127.0.0.1:<mailui>. Migraties toegepast, rollen bewezen.
+> API: http://localhost:<api>; web en beide origins: http://localhost:<web>.
+> Afgedwongen zoals in de template: git-hooks (pre-commit: format, lint, secrets; commit-msg: conventional commits; pre-push: `pnpm gate:fast`, een waarschuwing bij achterstand op `origin/main`), de hooks, sandbox en
+> permissies van Claude Code (`.claude/`), CI (`gate:fast`, `gate:slow`, `secrets`, `image`, `check:new-resource`, `check-core`, `leerpunt-bewijs`, CodeQL, osv-scanner)
+> en de ruleset op `main` met die checks verplicht, uitsluitend voor zover hierboven werkelijk gecontroleerd.
+> Browser/login/MFA: <uitvoerder en uitslag, of niet uitgevoerd met reden>.
 >
-> **What is not there yet:** a hard boundary on who merges: the agent works under your account, with your `gh` login including
-> `workflow`, and on a protected path only the merge script and the role gate stop it (safety net, ADR 0093);
-> <without a ruleset: the required checks are also tested only by the merge script;> `check-github`,
-> which checks whether the ruleset stays in place (ST-01). Reusable template improvements belong in the template.
-> A possible ST-09 trial and all app functionality, app specifications and app data belong in the **separate app repo**;
-> only generic improvements and brief evidence come back to the template.
+> **Wat er nog níet is:** een harde grens op wie samenvoegt: de agent werkt onder jouw account, met jouw `gh`-login inclusief
+> `workflow`, en op een beschermd pad houden alleen het mergescript en het rolhek hem tegen (vangnet, ADR 0093);
+> <zonder ruleset: ook de verplichte checks toetst alleen het mergescript;> `check-github`,
+> dat controleert of de ruleset blijft staan (ST-01). Herbruikbare templateverbeteringen horen in de template.
+> Een eventuele ST-09-proef en alle appfunctionaliteit, appspecificaties en appgegevens horen in de **aparte app-repo**;
+> alleen generieke verbeteringen en beknopt bewijs komen terug naar de template.
 >
-> **Bringing in template updates:** see "Een template-update binnenhalen" below. Always **Create a merge commit**, never squash.
+> **Template-updates binnenhalen:** zie "Een template-update binnenhalen" hieronder. Altijd **Create a merge commit**, nooit squash.
 >
-> **Turn on later:** a machine account with review by a code owner on the critical paths, when a merge to `main` rolls out automatically to real users (own app ADR, ADR 0093 Consequences).
-> CodeQL: <availability and both required checks checked, or setup still blocked at Phase 6.1>.
+> **Later aanzetten:** een machineaccount met review van een code-eigenaar op de kritieke paden, als een merge naar `main` automatisch uitrolt naar echte gebruikers (eigen app-ADR, ADR 0093 Gevolgen).
+> CodeQL: <beschikbaarheid en beide verplichte checks gecontroleerd, of setup nog geblokkeerd bij Fase 6.1>.
 >
-> **Findings:** <notes from the progress file, or "none">
+> **Bevindingen:** <notities uit het voortgangsbestand, of "geen">
 
 With step 3 of the done message, give this short opening task, with the actual values:
 

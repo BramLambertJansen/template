@@ -17,7 +17,7 @@ export interface CoreMail {
 
 class UnsupportedMailKindError extends Error {
   constructor() {
-    super('Onbekende soort core-mail');
+    super('Unknown kind of core mail');
   }
 }
 

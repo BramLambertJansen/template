@@ -45,7 +45,7 @@ export interface AuthConfig {
   readonly passwordHashing?: TestPasswordHashing | undefined;
 }
 
-const NO_TRUSTED_IP_HEADER = 'x-template-geen-ip-header';
+const NO_TRUSTED_IP_HEADER = 'x-template-no-ip-header';
 
 export const AUTH_BASE_PATH = '/api/auth';
 export const INVITATION_PATH = '/uitnodiging';

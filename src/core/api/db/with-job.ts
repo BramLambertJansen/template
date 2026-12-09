@@ -9,7 +9,7 @@ const JOBS_ROLE = 'app_jobs';
 
 class WrongJobsRoleError extends Error {
   constructor() {
-    super(`withJob: verbinding is niet ${JOBS_ROLE} (of niet als session_user); weggegooid`);
+    super(`withJob: connection is not ${JOBS_ROLE} (or not as session_user); discarded`);
   }
 }
 

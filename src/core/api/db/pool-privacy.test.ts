@@ -3,7 +3,7 @@ import { createPool } from './pool.ts';
 
 afterEach(() => vi.restoreAllMocks());
 
-test('idle poolfouten loggen alleen veilige metadata, zonder SQL, persoonsgegevens of detail', async () => {
+test('idle pool errors log only safe metadata, without SQL, personal data or detail', async () => {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
   const pool = createPool('postgres://unused.invalid/test');
   try {
@@ -22,7 +22,7 @@ test('idle poolfouten loggen alleen veilige metadata, zonder SQL, persoonsgegeve
   }
 });
 
-test('een mislukte idle-foutlogger laat het proces niet alsnog falen', async () => {
+test('a failing idle error logger does not make the process fail after all', async () => {
   vi.spyOn(console, 'warn').mockImplementation(() => {
     throw new Error('logger failed');
   });
