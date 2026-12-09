@@ -64,7 +64,7 @@ type Adapter<Port> = (client: IntegrationClient) => (call: AdapterCall) => Port;
 `IntegrationClient.call` demands a `SwitchReading` that `readSwitch` made; `readSwitch` only works under the marker and
 reads the transaction via `readIntegrationSwitch`. `testing.ts` makes the test reading like `src/core/api/integrations/client.test.ts`:
 `guardWithUser` around a `withUser` without a database, with a stub transaction
-`unsafeCast<Tx>({ execute: async () => ({ rows: [{ enabled }] }) }, 'testlezing: readIntegrationSwitch leest alleen rows[0].enabled')`,
+`unsafeCast<Tx>({ execute: async () => ({ rows: [{ enabled }] }) }, 'test reading: readIntegrationSwitch reads only rows[0].enabled')`,
 and inside it the real `readSwitch(tx, name)`. `reading.ts`, the `WeakSet` and the checks in `IntegrationClient.call` (marker,
 reading, age, state) do not change: the protection from spec koppelingsregister stays as it is.
 
@@ -116,15 +116,15 @@ and what deviates, never a partner body):
 
 | Case | Fake partner on `probe.route` | Expected |
 |---|---|---|
-| geslaagd | `probe.ok` | `probe.run` succeeds; `partner.requests.length` is 1; every log line has `outbound` = name and `requestId` = that of the case |
-| extra veld | `probe.ok` with field `contractExtraVeld: 'x'` in the object (or in every object of the list) | `probe.run` succeeds |
-| uitgezet | `probe.ok`, test reading with the switch off | `AppError` `UPSTREAM_UNAVAILABLE`, 0 calls |
+| succeeded | `probe.ok` | `probe.run` succeeds; `partner.requests.length` is 1; every log line has `outbound` = name and `requestId` = that of the case |
+| extra field | `probe.ok` with field `contractExtraVeld: 'x'` in the object (or in every object of the list) | `probe.run` succeeds |
+| switched off | `probe.ok`, test reading with the switch off | `AppError` `UPSTREAM_UNAVAILABLE`, 0 calls |
 | time-out | `probe.ok` with `delayMs` 1000 | `AppError` `UPSTREAM_TIMEOUT`, 1 call |
-| niet bereikbaar | `destroy: true` | `AppError` `UPSTREAM_UNAVAILABLE` |
-| tijdelijk niet beschikbaar | status 503 | `AppError` `UPSTREAM_UNAVAILABLE` |
-| serverfout | status 500, body with `partner-geheim` | `AppError` `UPSTREAM_UNAVAILABLE`; `partner-geheim` not in `message` or `JSON.stringify` of the error |
-| geen JSON | status 200, `content-type: text/plain`, body `geen json` | `AppError` `UPSTREAM_INVALID` |
-| ongeldig antwoord | status 200, `json: 'x'` | `AppError` `UPSTREAM_INVALID` |
+| unreachable | `destroy: true` | `AppError` `UPSTREAM_UNAVAILABLE` |
+| temporarily unavailable | status 503 | `AppError` `UPSTREAM_UNAVAILABLE` |
+| server error | status 500, body with `partner-secret` | `AppError` `UPSTREAM_UNAVAILABLE`; `partner-secret` not in `message` or `JSON.stringify` of the error |
+| no JSON | status 200, `content-type: text/plain`, body `no json` | `AppError` `UPSTREAM_INVALID` |
+| invalid response | status 200, `json: 'x'` | `AppError` `UPSTREAM_INVALID` |
 
 Then the app's own cases, all of them in fake mode, in live mode only those with `live: true` (the generic cases
 cannot be enforced against a real partner).
@@ -136,7 +136,7 @@ cannot be enforced against a real partner).
 |---|---|---|
 | empty or not set | — | `fake` |
 | outside the name pattern | — | `ContractError` (no silent fake) |
-| set | set | `ContractError` "handmatige run nooit in CI" |
+| set | set | `ContractError` "manual run never in CI" |
 | equal to `name` | not set | `live` |
 | other valid name | not set | `fake` |
 
@@ -239,12 +239,12 @@ n/a — no screen; the texts of the `UPSTREAM_*` codes exist (spec uitgaande-cli
   file in a subfolder no error; a `.DS_Store` next to the five parts gives no error. If `src/api/integrations` is missing,
   `[]` without an exception. Test: `test/rails/koppelingsvorm.test.ts`
 - **koppelingsvorm/AC-5** — Given the trial partner with a correct adapter, in fake mode all nine generic
-  cases and the own cases pass; the case names contain the nine generic ones; "geslaagd" counts `partner.requests.length` 1 and
-  "uitgezet" 0; two cases never have the same `requestId`. Test: `src/core/api/integrations/testing.test.ts`
+  cases and the own cases pass; the case names contain the nine generic ones; "succeeded" counts `partner.requests.length` 1 and
+  "switched off" 0; two cases never have the same `requestId`. Test: `src/core/api/integrations/testing.test.ts`
 - **koppelingsvorm/AC-6** — Given a faulty adapter, the named case fails with `ContractError`: (a) schema with
-  `.strict()`: "extra veld"; (b) adapter catches every `AppError` and returns a default value: "uitgezet", "time-out", "niet
-  bereikbaar", "tijdelijk niet beschikbaar", "serverfout", "geen JSON" and "ongeldig antwoord"; (c) adapter passes a fixed
-  `requestId`: "geslaagd"; (d) adapter calls the client twice: "geslaagd". With a and b, "geslaagd" passes.
+  `.strict()`: "extra field"; (b) adapter catches every `AppError` and returns a default value: "switched off",
+  "time-out", "unreachable", "temporarily unavailable", "server error", "no JSON" and "invalid response"; (c) adapter
+  passes a fixed `requestId`: "succeeded"; (d) adapter calls the client twice: "succeeded". With a and b, "succeeded" passes.
   Test: `src/core/api/integrations/testing.test.ts`
 - **koppelingsvorm/AC-7** — Given an own case whose `run` contains a failed `expect`, `run` from `contractCases` rejects
   with that error; an own case gets the fake partner and sees the adapter's requests.
@@ -272,7 +272,7 @@ n/a — no screen; the texts of the `UPSTREAM_*` codes exist (spec uitgaande-cli
 
 | Situation | Behaviour | Error code |
 |---|---|---|
-| Probe response is a list | "extra veld" puts the field in every object of the list | — |
+| Probe response is a list | "extra field" puts the field in every object of the list | — |
 | Adapter uses `expect: [404]` and returns `null` | allowed; an own case tests it | — |
 | `CONTRACT_LIVE` with a valid but wrong name | everything runs fake; the test names lack `live: `, so the PR outcome shows it | — |
 | Manual run with a live key | `secret()` refuses it outside `production` (pattern from the app ADR) | — |
@@ -353,7 +353,7 @@ A fake adapter in memory (OV-6); a check that scans fixtures for personal data (
   exception to testing. Both refer to 0077.
 - **OV-9** — Scan fixtures automatically for personal data? Recommendation: no, not now; secrets are caught by the existing
   secret scan, personal data by the review. Revisit only with ST-05 (`personal-data`).
-- **OV-10** — Schemas strip or strict? Recommendation: strip (plain `z.object`); the generic case "extra veld" enforces it.
+- **OV-10** — Schemas strip or strict? Recommendation: strip (plain `z.object`); the generic case "extra field" enforces it.
   `.strict()` stays for route input (R-CODE-03).
 - **OV-11 ✅ decided** (spec review) — Name binding between folder and `describeContract`: the check demands the folder name as literal
   text in `contract.test.ts`. Vitest cannot reliably provide the name derived from the test path while building.
