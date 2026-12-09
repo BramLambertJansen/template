@@ -1,0 +1,16 @@
+{
+  "part": "y",
+  "area": ["docs/specs/_template.md", "docs/specs/_mini.md", "scripts/kit/templates/spec.md.tmpl"],
+  "base": "eb57d9787e7ad886cd867b10eab3332970298c87",
+  "files": ["docs/specs/_mini.md", "docs/specs/_template.md", "scripts/kit/templates/spec.md.tmpl"],
+  "acIds": {
+    "docs/specs/_mini.md": [{ "ns": "", "ac": 7 }],
+    "docs/specs/_template.md": [{ "ns": "", "ac": 7 }],
+    "scripts/kit/templates/spec.md.tmpl": [
+      { "ns": "", "ac": 7 },
+      { "ns": "__naam__", "ac": 1 }
+    ]
+  },
+  "kept": [],
+  "deferred": []
+}

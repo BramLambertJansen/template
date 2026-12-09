@@ -145,6 +145,13 @@ const wordsOf = (value: string): string[] =>
       .match(/\p{L}{2,}/gu) ?? []
   ).map((word) => word.toLowerCase());
 
+/**
+ * The words of a unit text from the kit's .kit/parser-dutch-words.json, when `isDutch` misses the text (a recall hit,
+ * rule 7d and 7e); empty when `isDutch` flags it or no such word occurs. For part tests over other unit kinds (part Y).
+ */
+export const recallWords = (value: string, keywords: readonly string[]): string[] =>
+  dutch(value, keywords) ? [] : wordsOf(value).filter((word) => RECALL_WORDS.has(word));
+
 function run(root: string, args: readonly string[]): { status: number | null; stdout: string } {
   const result = spawnSync('git', ['-C', root, ...args], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
   return { status: result.status, stdout: result.stdout };
