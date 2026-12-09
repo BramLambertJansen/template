@@ -21,15 +21,15 @@ const CHROME_ANDROID =
 
 describe('describeDevice', () => {
   test.each([
-    ['Firefox op Windows', FIREFOX_WINDOWS, 'Firefox op Windows'],
-    ['Chrome op Windows', CHROME_WINDOWS, 'Chrome op Windows'],
-    ['Edge (bevat ook "Chrome" en "Safari") op Windows', EDGE_WINDOWS, 'Edge op Windows'],
-    ['Safari op macOS (bevat geen "Chrome")', SAFARI_MAC, 'Safari op macOS'],
-    ['Chrome op macOS (bevat ook "Safari")', CHROME_MAC, 'Chrome op macOS'],
-    ['Firefox op Linux', FIREFOX_LINUX, 'Firefox op Linux'],
-    ['Chrome op Linux', CHROME_LINUX, 'Chrome op Linux'],
-    ['Safari op iOS (iPhone)', SAFARI_IPHONE, 'Safari op iOS'],
-    ['Chrome op Android (bevat ook "Linux")', CHROME_ANDROID, 'Chrome op Android'],
+    ['Firefox on Windows', FIREFOX_WINDOWS, 'Firefox op Windows'],
+    ['Chrome on Windows', CHROME_WINDOWS, 'Chrome op Windows'],
+    ['Edge (also contains "Chrome" and "Safari") on Windows', EDGE_WINDOWS, 'Edge op Windows'],
+    ['Safari on macOS (does not contain "Chrome")', SAFARI_MAC, 'Safari op macOS'],
+    ['Chrome on macOS (also contains "Safari")', CHROME_MAC, 'Chrome op macOS'],
+    ['Firefox on Linux', FIREFOX_LINUX, 'Firefox op Linux'],
+    ['Chrome on Linux', CHROME_LINUX, 'Chrome op Linux'],
+    ['Safari on iOS (iPhone)', SAFARI_IPHONE, 'Safari op iOS'],
+    ['Chrome on Android (also contains "Linux")', CHROME_ANDROID, 'Chrome op Android'],
   ])('%s', (_, userAgent, expected) => {
     expect(describeDevice(userAgent)).toBe(expected);
   });
@@ -37,15 +37,15 @@ describe('describeDevice', () => {
   test.each([
     ['null', null],
     ['undefined', undefined],
-    ['leeg', ''],
-    ['alleen spaties', '   '],
-    ['een script (curl)', 'curl/8.4.0'],
-    ['onzin', 'xyz'],
+    ['empty', ''],
+    ['only spaces', '   '],
+    ['a script (curl)', 'curl/8.4.0'],
+    ['nonsense', 'xyz'],
   ])('%s: "Onbekend apparaat"', (_, userAgent) => {
     expect(describeDevice(userAgent)).toBe('Onbekend apparaat');
   });
 
-  test('een zeer lange of vijandige user-agent geeft een korte omschrijving zonder te crashen', () => {
+  test('a very long or hostile user agent gives a short description without crashing', () => {
     const hostile = `${'(((<script>'.repeat(5000)} Firefox/1 Windows`;
     const result = describeDevice(hostile);
 

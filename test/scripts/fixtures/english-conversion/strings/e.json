@@ -1,0 +1,291 @@
+{
+  "part": "e",
+  "area": ["src/core/api/auth", "src/core/api/db"],
+  "base": "d862151a73682e25d0736db146984f851d8682e1",
+  "files": [
+    "src/core/api/auth/account-enrollment.test.ts",
+    "src/core/api/auth/account-lifecycle.test.ts",
+    "src/core/api/auth/account-lifecycle.ts",
+    "src/core/api/auth/backup-code-key.test.ts",
+    "src/core/api/auth/blocked.test.ts",
+    "src/core/api/auth/core-mail.test.ts",
+    "src/core/api/auth/core-mail.ts",
+    "src/core/api/auth/hooks.ts",
+    "src/core/api/auth/invitations-lifecycle.test.ts",
+    "src/core/api/auth/invitations-reinvite.test.ts",
+    "src/core/api/auth/invitations.ts",
+    "src/core/api/auth/mail-outcome.test.ts",
+    "src/core/api/auth/mail-outcome.ts",
+    "src/core/api/auth/one-time-use.test.ts",
+    "src/core/api/auth/options-reset.test.ts",
+    "src/core/api/auth/options.ts",
+    "src/core/api/auth/profile.ts",
+    "src/core/api/auth/purge.test.ts",
+    "src/core/api/auth/reset-password.ts",
+    "src/core/api/auth/runtime-warning-log.test.ts",
+    "src/core/api/auth/session-expiry.test.ts",
+    "src/core/api/auth/session-guard.ts",
+    "src/core/api/auth/session-policy.test.ts",
+    "src/core/api/auth/strip-token.test.ts",
+    "src/core/api/auth/totp-claim.test.ts",
+    "src/core/api/auth/user-agent-ios.test.ts",
+    "src/core/api/auth/user-agent.test.ts",
+    "src/core/api/auth/user-agent.ts",
+    "src/core/api/db/audit.ts",
+    "src/core/api/db/pool-privacy.test.ts",
+    "src/core/api/db/test-transaction.ts",
+    "src/core/api/db/with-job.ts",
+    "src/core/api/db/with-user-disconnect.test.ts",
+    "src/core/api/db/with-user-outcome.test.ts",
+    "src/core/api/db/with-user.request-id.test.ts",
+    "src/core/api/db/with-user.test.ts",
+    "src/core/api/db/with-user.ts"
+  ],
+  "acIds": {
+    "src/core/api/auth/backup-code-key.test.ts": [
+      {
+        "ns": "accounts",
+        "ac": 25
+      }
+    ],
+    "src/core/api/auth/core-mail.test.ts": [
+      {
+        "ns": "outbox",
+        "ac": 24
+      },
+      {
+        "ns": "outbox",
+        "ac": 41
+      }
+    ],
+    "src/core/api/auth/invitations-lifecycle.test.ts": [
+      {
+        "ns": "outbox",
+        "ac": 15
+      },
+      {
+        "ns": "outbox",
+        "ac": 23
+      }
+    ],
+    "src/core/api/auth/invitations-reinvite.test.ts": [
+      {
+        "ns": "outbox",
+        "ac": 21
+      }
+    ],
+    "src/core/api/auth/invitations.ts": [
+      {
+        "ns": "accounts",
+        "ac": 15
+      },
+      {
+        "ns": "accounts",
+        "ac": 16
+      },
+      {
+        "ns": "outbox",
+        "ac": 21
+      }
+    ],
+    "src/core/api/auth/mail-outcome.test.ts": [
+      {
+        "ns": "outbox",
+        "ac": 38
+      }
+    ],
+    "src/core/api/auth/options-reset.test.ts": [
+      {
+        "ns": "accounts",
+        "ac": 16
+      },
+      {
+        "ns": "outbox",
+        "ac": 24
+      },
+      {
+        "ns": "outbox",
+        "ac": 38
+      }
+    ],
+    "src/core/api/auth/purge.test.ts": [
+      {
+        "ns": "jobs",
+        "ac": 36
+      }
+    ],
+    "src/core/api/auth/reset-password.ts": [
+      {
+        "ns": "accounts",
+        "ac": 16
+      }
+    ],
+    "src/core/api/auth/runtime-warning-log.test.ts": [
+      {
+        "ns": "veilige-runtime-logging",
+        "ac": 3
+      },
+      {
+        "ns": "veilige-runtime-logging",
+        "ac": 4
+      }
+    ],
+    "src/core/api/auth/strip-token.test.ts": [
+      {
+        "ns": "inloggat-dichten",
+        "ac": 9
+      }
+    ],
+    "src/core/api/db/with-user.request-id.test.ts": [
+      {
+        "ns": "audit",
+        "ac": 4
+      }
+    ]
+  },
+  "kept": [
+    {
+      "file": "src/core/api/auth/user-agent.ts",
+      "text": "Onbekend apparaat",
+      "class": "ui-text"
+    },
+    {
+      "file": "src/core/api/auth/user-agent.test.ts",
+      "text": "Firefox op Windows",
+      "class": "ui-text"
+    },
+    {
+      "file": "src/core/api/auth/user-agent.test.ts",
+      "text": "Chrome op Windows",
+      "class": "ui-text"
+    },
+    {
+      "file": "src/core/api/auth/user-agent.test.ts",
+      "text": "Edge op Windows",
+      "class": "ui-text"
+    },
+    {
+      "file": "src/core/api/auth/user-agent.test.ts",
+      "text": "Safari op macOS",
+      "class": "ui-text"
+    },
+    {
+      "file": "src/core/api/auth/user-agent.test.ts",
+      "text": "Chrome op macOS",
+      "class": "ui-text"
+    },
+    {
+      "file": "src/core/api/auth/user-agent.test.ts",
+      "text": "Firefox op Linux",
+      "class": "ui-text"
+    },
+    {
+      "file": "src/core/api/auth/user-agent.test.ts",
+      "text": "Chrome op Linux",
+      "class": "ui-text"
+    },
+    {
+      "file": "src/core/api/auth/user-agent.test.ts",
+      "text": "Safari op iOS",
+      "class": "ui-text"
+    },
+    {
+      "file": "src/core/api/auth/user-agent.test.ts",
+      "text": "Chrome op Android",
+      "class": "ui-text"
+    },
+    {
+      "file": "src/core/api/auth/user-agent.test.ts",
+      "text": "%s: \"Onbekend apparaat\"",
+      "class": "ui-text"
+    },
+    {
+      "file": "src/core/api/auth/user-agent.test.ts",
+      "text": "Onbekend apparaat",
+      "class": "ui-text"
+    },
+    {
+      "file": "src/core/api/auth/user-agent-ios.test.ts",
+      "text": "Firefox op iOS",
+      "class": "ui-text"
+    },
+    {
+      "file": "src/core/api/auth/user-agent-ios.test.ts",
+      "text": "Chrome op iOS",
+      "class": "ui-text"
+    },
+    {
+      "file": "src/core/api/auth/user-agent-ios.test.ts",
+      "text": "Edge op iOS",
+      "class": "ui-text"
+    },
+    {
+      "file": "src/core/api/auth/user-agent-ios.test.ts",
+      "text": "Safari op iOS",
+      "class": "ui-text"
+    },
+    {
+      "file": "src/core/api/auth/options-reset.test.ts",
+      "text": "Voorbeeld",
+      "class": "ui-text"
+    },
+    {
+      "file": "src/core/api/auth/options-reset.test.ts",
+      "text": "Nieuw wachtwoord instellen voor Voorbeeld",
+      "class": "ui-text"
+    },
+    {
+      "file": "src/core/api/auth/options-reset.test.ts",
+      "text": "Een beheerder heeft een link voor je aangevraagd om een nieuw wachtwoord in te stellen.",
+      "class": "ui-text"
+    },
+    {
+      "file": "src/core/api/auth/options-reset.test.ts",
+      "text": "De link is 1 uur geldig.",
+      "class": "ui-text"
+    },
+    {
+      "file": "src/core/api/auth/options.ts",
+      "text": "&soort=reset",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "src/core/api/auth/options-reset.test.ts",
+      "text": "&soort=reset",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "src/core/api/auth/options-reset.test.ts",
+      "text": "accounts/AC-16: with a credential account: first shorten the expiresAt to the TTL, then the reset mail with soort=reset",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "src/core/api/auth/profile.ts",
+      "text": "oud",
+      "class": "other-track",
+      "owner": "api-contracts"
+    },
+    {
+      "file": "src/core/api/auth/profile.ts",
+      "text": "nieuw",
+      "class": "other-track",
+      "owner": "api-contracts"
+    },
+    {
+      "file": "src/core/api/auth/runtime-warning-log.test.ts",
+      "text": "nieuw",
+      "class": "other-track",
+      "owner": "api-contracts"
+    },
+    {
+      "file": "src/core/api/db/with-user.request-id.test.ts",
+      "text": "lezen",
+      "class": "other-track",
+      "owner": "phase-7"
+    }
+  ],
+  "deferred": []
+}

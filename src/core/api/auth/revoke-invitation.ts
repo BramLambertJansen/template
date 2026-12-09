@@ -34,7 +34,7 @@ export function createRevokeInvitation(database: Pool): (userId: string) => Prom
       return outcome;
     } catch (error) {
       await client.query('rollback').catch((rollbackError: unknown) => {
-        broken = rollbackError instanceof Error ? rollbackError : new Error('rollback mislukt');
+        broken = rollbackError instanceof Error ? rollbackError : new Error('rollback failed');
       });
       throw error;
     } finally {

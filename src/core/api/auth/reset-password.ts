@@ -59,8 +59,8 @@ async function sendResetOrInvitation(deps: ResetMailDeps, user: ResetUser, token
        where identifier = $1`,
     [`reset-password:${token}`, RESET_LINK_TTL_SECONDS],
   );
-  if (shortened.rowCount !== 1) throw new Error('resetlink: tokenrij niet gevonden, geen mail');
-  if (mailing === null) throw new Error('resetlink: geen mailer (sendMail) geconfigureerd, geen mail');
+  if (shortened.rowCount !== 1) throw new Error('reset link: token row not found, no mail');
+  if (mailing === null) throw new Error('reset link: no mailer (sendMail) configured, no mail');
   await mailing.resetPassword(user, linkFor(token, 'reset'));
 }
 

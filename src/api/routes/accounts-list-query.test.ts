@@ -7,7 +7,7 @@ import { expect, test } from 'vitest';
 // helpers.
 const BRON = readFileSync(new URL('./accounts.ts', import.meta.url), 'utf8');
 
-test('accounts.ts importeert decodeListCursor en containsPattern uit de gedeelde lijstquery-helpers (lijstpagina/AC-22)', () => {
+test('accounts.ts imports decodeListCursor and containsPattern from the shared list-query helpers (lijstpagina/AC-22)', () => {
   expect(BRON).toMatch(/^import \{[^}]*\bdecodeListCursor\b[^}]*\} from '#core\/api\/route\/list-query\.ts';$/m);
   expect(BRON).toMatch(/^import \{[^}]*\bcontainsPattern\b[^}]*\} from '#core\/api\/route\/list-query\.ts';$/m);
   expect(BRON).toContain("import { containsPattern, decodeListCursor } from '#core/api/route/list-query.ts';");
