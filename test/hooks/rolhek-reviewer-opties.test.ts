@@ -93,9 +93,9 @@ describe('reviewer-opties/AC-4: de gewone review blijft mogen', () => {
 describe('reviewer-opties/AC-5: de weigering noemt de toegestane opties', () => {
   test.each([
     { command: 'git status --ignored=matching', opties: ['--short', '--porcelain', '--branch'] },
-    { command: 'gh pr view 1 --web', opties: ['--comments', '--json <waarde>', '--jq <waarde>'] },
-    { command: 'git log --format=%H', opties: ['--oneline', '-n <waarde>', '--grep <waarde>'] },
-    { command: 'pnpm test:unit -u', opties: ['geen opties'] },
+    { command: 'gh pr view 1 --web', opties: ['--comments', '--json <value>', '--jq <value>'] },
+    { command: 'git log --format=%H', opties: ['--oneline', '-n <value>', '--grep <value>'] },
+    { command: 'pnpm test:unit -u', opties: ['no options'] },
   ])('$command', ({ command, opties }) => {
     const melding = run(command).deny.join('\n');
     for (const optie of opties) expect(melding).toContain(optie);

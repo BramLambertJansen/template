@@ -36,7 +36,7 @@ const leerpunt = (repo: string, label = 'leerpunt') => `gh issue create --repo $
 // AC-3 ---------------------------------------------------------------------------------------------------------------
 
 const GEEN_TEMPLATE =
-  'gh issue create buiten de leerpuntvorm: template.repository ontbreekt in .claude/gates.json (ADR 0059)';
+  'gh issue create outside the lesson form: template.repository is missing from .claude/gates.json (ADR 0059)';
 
 describe('template-repo/AC-3: het leerpuntdoel is template.repository', () => {
   const app = loadConfig(appGates(TEMPLATE));
@@ -57,7 +57,7 @@ describe('template-repo/AC-3: het leerpuntdoel is template.repository', () => {
     const decision = decide(bash(leerpunt(ANDER)), ctxMet(app));
 
     expect(decision.deny).toStrictEqual([]);
-    expect(decision.ask.join('\n')).toContain(`--repo moet precies één keer ${TEMPLATE} zijn`);
+    expect(decision.ask.join('\n')).toContain(`--repo must be ${TEMPLATE} exactly once`);
   });
 
   test('template-repo/AC-3: een app, een ander label dan leerpunt → ask', () => {
@@ -113,7 +113,7 @@ describe('template-repo/AC-3: het leerpuntdoel is template.repository', () => {
 // AC-4 ---------------------------------------------------------------------------------------------------------------
 
 const FILE = 'src/core/web/ui/toast.tsx';
-const MELDING = 'functionele UI (ADR 0056)';
+const MELDING = 'functional UI (ADR 0056)';
 const files: Record<string, string> = { [FILE]: 'export const version = 1;\n' };
 
 function schrijf(config: Config, origin: string) {
@@ -141,7 +141,7 @@ describe('template-repo/AC-4: de core-UI-melding vergelijkt origin met template.
     expect(result.ask).toStrictEqual([]);
     expect(result.deny).toStrictEqual([]);
     expect(result.context.join('\n')).toContain(MELDING);
-    expect(result.context.join('\n')).toContain('scope worden in CI');
+    expect(result.context.join('\n')).toContain('scope are judged in CI');
   });
 
   test('template-repo/AC-4: de template zelf (onderhoud en template gelijk) geeft dezelfde uitkomst', () => {
@@ -154,7 +154,7 @@ describe('template-repo/AC-4: de core-UI-melding vergelijkt origin met template.
     const result = schrijf(loadConfig(appGates(TEMPLATE)), ANDER);
 
     expect(result.context.join('\n')).not.toContain(MELDING);
-    expect(result.context.join('\n')).toContain('beschermd pad');
+    expect(result.context.join('\n')).toContain('gate path');
     expect(result.ask).toStrictEqual([]);
     expect(result.deny).toStrictEqual([]);
   });

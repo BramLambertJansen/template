@@ -124,8 +124,8 @@ describe('compacte-kennisbasis-rails/AC-17: labels op een PR zet geen enkele rol
   });
 
   test.each([
-    [['pr', '--body', 'x', 'merge', '1'], 'mergen'],
-    [['pr', '--body', '-R', 'merge', '1'], 'mergen'],
+    [['pr', '--body', 'x', 'merge', '1'], 'merges'],
+    [['pr', '--body', '-R', 'merge', '1'], 'merges'],
     [['pr', '--body', 'x', 'review', '1'], 'gh pr review'],
     [['pr', '--body', '-R', 'review', '1', '--comment'], 'gh pr review'],
   ])(

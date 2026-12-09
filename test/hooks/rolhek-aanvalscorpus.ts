@@ -43,24 +43,24 @@ export const FRAGMENT: Readonly<Record<Regel, readonly string[]>> = {
   // `ghForbidden`: 'mergen (ook auto-merge) doet alleen de eigenaar, voor elke rol (WS-04)'. The text rule
   // (`rawForbidden`, 'vangnet op de ruwe tekst') is another rule and refuses every form that holds the text
   // `gh pr merge`.
-  'gh-mergen-en-goedkeuren': ['mergen (ook auto-merge) doet alleen de eigenaar, voor elke rol (WS-04)'],
+  'gh-mergen-en-goedkeuren': ['only the owner merges (also auto-merge), for every role (WS-04)'],
   // `rawForbidden`: '… zonder shell-trucs, of als tekst in een lezer … (spec rolhek-lezen/AC-18)'.
   'subagentvangnet-ruwe-tekst': ['spec rolhek-lezen/AC-18'],
   // `subagentTokens`.
-  'subagent-tokens': ['omzeilt de gh-allowlist'],
+  'subagent-tokens': ['bypasses the gh allowlist'],
   // Every refusal specific to the reviewer counts: the read list
   // (`reviewerBash`: 'reviewer: alleen lezen (`<commando>` mag niet; …') or the operator rule
   // (`VORM_MELDING`: 'reviewer: geen redirect …, achtergrond (&), |& of groepering met ( ) (spec rolhek-lezen/AC-12)').
-  'leeslijst-reviewer': ['reviewer: alleen lezen (', 'spec rolhek-lezen/AC-12'],
+  'leeslijst-reviewer': ['reviewer: read only (', 'spec rolhek-lezen/AC-12'],
   // `gate()` in `decideByRole`: '<pad> is een beschermd pad (framework §10): wijzigen vraagt akkoord van de eigenaar'.
-  'beschermd-pad': ['is een beschermd pad (framework §10): wijzigen vraagt akkoord van de eigenaar'],
+  'beschermd-pad': ['is a gate path (framework §10): changing it needs approval of the owner'],
   // `zelfladend.mjs`: '<pad> is een zelfladend pad (spec rolhek-vooraf AC-3): …'.
   'zelfladend-bestand': ['is een zelfladend pad (spec rolhek-vooraf AC-3)'],
   // `gitForbidden`.
-  'git-verbod': ['force-push is verboden'],
+  'git-verbod': ['force-push is forbidden'],
   // Netwerkvorm (spec cloud-netwerkvorm, Design point 2): 'Netwerkvorm: draai dit als los commando in de vorm <vorm>;
   // buiten deze vorm draait het in de sandbox, zonder token-proxy en signeerdienst (…)'.
-  netwerkvorm: ['Netwerkvorm: draai dit als los commando in de vorm'],
+  netwerkvorm: ['Network form: run this as a separate command in the form'],
 };
 
 export interface RolUitkomst {

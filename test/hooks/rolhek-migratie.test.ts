@@ -90,7 +90,7 @@ describe('rolhek: gecommitte migratie = staat op de tip van origin/main', () => 
     const result = editMigration(dir);
 
     expect(result.status).toBe(2);
-    expect(result.output).toContain('gecommitte migratie');
+    expect(result.output).toContain('committed migration');
   });
 
   test('zonder origin/main en anker: een bestaande migratie wordt geweigerd met de melding git fetch origin', () => {

@@ -104,14 +104,14 @@ describe('WS-02: overige hulpbestanden', () => {
 
     expect(decision.deny).toStrictEqual([]);
     expect(decision.ask).toStrictEqual([]);
-    expect(decision.context.join('\n')).toContain('hulpbestand gewijzigd');
+    expect(decision.context.join('\n')).toContain('helper file changed');
   });
 
   test('e2e/support wijzigen mag, met dezelfde melding', () => {
     const decision = run(edit('e2e/support/login.ts', ['login = 1', 'login = 2'], 'tester'));
 
     expect(decision.deny).toStrictEqual([]);
-    expect(decision.context.join('\n')).toContain('hulpbestand gewijzigd');
+    expect(decision.context.join('\n')).toContain('helper file changed');
   });
 
   test('een nieuw hulpbestand toevoegen is vrij, zonder melding', () => {
@@ -125,8 +125,8 @@ describe('WS-02: overige hulpbestanden', () => {
 
     expect(decision.deny).toStrictEqual([]);
     expect(decision.ask).toStrictEqual([]);
-    expect(decision.context.join('\n')).toContain('bestaande test');
-    expect(decision.context.join('\n')).not.toContain('hulpbestand gewijzigd');
+    expect(decision.context.join('\n')).toContain('existing test');
+    expect(decision.context.join('\n')).not.toContain('helper file changed');
   });
 });
 

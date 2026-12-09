@@ -74,14 +74,14 @@ export function loadConfig(text, appText = null) {
   const list = (/** @type {string} */ key) => {
     const found = value(key);
     if (!Array.isArray(found) || !found.every((item) => typeof item === 'string'))
-      throw new Error(`.claude/gates.json: ${key} is geen lijst`);
+      throw new Error(`.claude/gates.json: ${key} is not a list`);
     return found.map(String);
   };
   const optionalList = (/** @type {string} */ key) => (value(key) === undefined ? undefined : list(key));
   const record = (/** @type {string} */ key) => {
     const found = value(key);
     if (typeof found !== 'object' || found === null || Array.isArray(found))
-      throw new Error(`.claude/gates.json: ${key} is geen object`);
+      throw new Error(`.claude/gates.json: ${key} is not an object`);
     return Object.fromEntries(Object.entries(found).map(([name, items]) => [name, Array.isArray(items) ? items.map(String) : []]));
   };
   // Spec padtabel (ADR 0079): gates, voorReview, altijdVragen and kritiek come from the path table (or the old form); both forms throws.
@@ -132,7 +132,7 @@ export function decide(payload, ctx) {
     decideBash({ command, role, feiten: leesFeiten(command, context) }, context, decision);
     // Before the automatic runner allow and decidePrMerge: a deny of the network form wins (spec cloud-netwerkvorm, punt 2).
     decideNetwerkvorm(command, ctx, decision);
-    if (RUNNER_VLAGGEN.some((vlag) => command.includes(vlag))) decision.deny.push('De agent omzeilt de hostcontrole van de runner nooit; gebruik voor gewijzigd railwerk de CI-runner');
+    if (RUNNER_VLAGGEN.some((vlag) => command.includes(vlag))) decision.deny.push('The agent never bypasses the host check of the runner; for changed rail work use the CI runner');
     if (ctx.cwd === ctx.root && automaticRunner(command) && decision.ask.length + decision.deny.length === 0 && runnerIsTrusted(ctx))
       decision.allow = true;
     decidePrMerge({ command, role }, ctx, decision);
@@ -140,7 +140,7 @@ export function decide(payload, ctx) {
   }
   else if (['Edit', 'Write', 'MultiEdit', 'NotebookEdit'].includes(tool)) {
     decideEdit({ tool, input, role }, context, decision);
-    if (decision.context.some((reason) => reason.startsWith('Status uit main:')) && decision.ask.length + decision.deny.length === 0)
+    if (decision.context.some((reason) => reason.startsWith('Status from main:')) && decision.ask.length + decision.deny.length === 0)
       decision.allow = true;
   }
   return decision;
@@ -149,7 +149,7 @@ export function decide(payload, ctx) {
 // Spec rolhek-leerpunten/AC-9 (#960): the route for the developer after a refusal of these git subcommands.
 const OVERNAME_SUBS = new Set(['cherry-pick', 'apply', 'format-patch', 'merge']);
 const OVERNAME_ROUTE =
-  'overnemen uit een commit kan met git checkout <sha> -- <paden> (expliciete paden), anders doet de hoofdsessie het (spec rolhek-leerpunten/AC-9)';
+  'taking over from a commit works with git checkout <sha> -- <paths> (explicit paths), otherwise the main session does it (spec rolhek-leerpunten/AC-9)';
 
 /**
  * Only extra text, never another verdict: on a refusal for the developer of a command with a git segment
@@ -183,10 +183,10 @@ function runnerIsTrusted(ctx) {
  * @type {KitScript[]}
  */
 const KIT_SCRIPTS = [
-  kitScript({ naam: 'merge', bron: 'ADR 0069', subagent: 'Mergen via pnpm pr:merge doet alleen de hoofdsessie (ADR 0069)', vorm: 'Het mergescript draait alleen als precies `pnpm pr:merge <nummer>` (ADR 0069)' }),
-  kitScript({ naam: 'resolve', bron: 'ADR 0098', subagent: 'Gesprekken sluiten via pnpm pr:resolve doet alleen de hoofdsessie (ADR 0098)', vorm: 'Het sluitscript draait alleen als precies `pnpm pr:resolve <nummer>` (ADR 0098)' }),
+  kitScript({ naam: 'merge', bron: 'ADR 0069', subagent: 'Only the main session merges via pnpm pr:merge (ADR 0069)', vorm: 'The merge script runs only as exactly `pnpm pr:merge <nummer>` (ADR 0069)' }),
+  kitScript({ naam: 'resolve', bron: 'ADR 0098', subagent: 'Only the main session resolves conversations via pnpm pr:resolve (ADR 0098)', vorm: 'The resolve script runs only as exactly `pnpm pr:resolve <nummer>` (ADR 0098)' }),
   // ADR 0102: read only, so the anchor check without the mode; the file name only as a whole name (`pr-login` does not hit).
-  kitScript({ naam: 'log', bron: 'ADR 0102', subagent: 'De CI-log via pnpm pr:log leest alleen de hoofdsessie (ADR 0102)', vorm: 'Het logscript draait alleen als precies `pnpm pr:log <nummer>` (ADR 0102)', vertrouwd: 'kit' }),
+  kitScript({ naam: 'log', bron: 'ADR 0102', subagent: 'Only the main session reads the CI log via pnpm pr:log (ADR 0102)', vorm: 'The log script runs only as exactly `pnpm pr:log <nummer>` (ADR 0102)', vertrouwd: 'kit' }),
 ];
 
 /**
@@ -195,7 +195,7 @@ const KIT_SCRIPTS = [
  */
 function kitScript({ naam, bron, subagent, vorm, vertrouwd = 'merge' }) {
   const bestand = `pr-${naam}.mjs`;
-  const modus = vertrouwd === 'merge' ? 'met modus "niet-kritiek" in het anker en ' : 'met ';
+  const modus = vertrouwd === 'merge' ? 'with mode "niet-kritiek" in the anchor and ' : 'with ';
   return {
     exact: new RegExp(`^pnpm pr:${naam} [1-9]\\d*$`),
     script: new RegExp(`(?:^|[^\\w.-])pr:${naam}(?=$|[^\\w.-])`),
@@ -203,7 +203,7 @@ function kitScript({ naam, bron, subagent, vorm, vertrouwd = 'merge' }) {
     doelen: [bestand, `pr:${naam}`, `scripts/kit/${bestand}`, `./scripts/kit/${bestand}`],
     subagent,
     vorm,
-    basis: `pnpm pr:${naam} alleen vanuit de repo-root, ${modus}scripts, rails en hostbestanden (package.json, .npmrc, …) gelijk aan het anker (${bron})`,
+    basis: `pnpm pr:${naam} only from the repo root, ${modus}scripts, rails and host files (package.json, .npmrc, …) equal to the anchor (${bron})`,
     vertrouwd,
   };
 }
@@ -337,9 +337,9 @@ function decideKitScript({ command, role }, { ctx, script }, decision) {
 }
 
 // Spec rolhek-weigerroute (Ontwerp punt 3): only the text grows, the rule of rolhek-lezen/AC-17 stays.
-const KIT_ROUTE = 'Noemt het commando de bestandsnaam als pad (een test, lint of formattering), dan telt dat als starten (spec ' +
-  'rolhek-lezen/AC-17). Route: test of lint de map (pnpm exec vitest run test/scripts, pnpm exec eslint scripts/kit), of ' +
-  'lees met de Read-, Grep- of Glob-tool (spec rolhek-weigerroute/AC-3)';
+const KIT_ROUTE = 'If the command names the file name as a path (a test, lint or formatting), that counts as starting it (spec ' +
+  'rolhek-lezen/AC-17). Route: test or lint the directory (pnpm exec vitest run test/scripts, pnpm exec eslint scripts/kit), or ' +
+  'read with the Read, Grep or Glob tool (spec rolhek-weigerroute/AC-3)';
 const TEST_LINT_PROGRAMMAS = new Set(['vitest', 'eslint', 'prettier', 'tsc']);
 
 /**
@@ -361,9 +361,9 @@ function alsBestandsnaam(command, script) {
 }
 
 // Lesson #888: only an explanation with the refusal, no exception.
-const ANKER_ACHTER = 'Hier wijkt alleen het anker af: het anker loopt achter op origin/main, want main kreeg na de ' +
-  'sessiestart een merge die scripts of rails wijzigt. Een nieuwe sessie, /clear of /compact zet het anker opnieuw; ' +
-  'anders doet de eigenaar het zelf';
+const ANKER_ACHTER = 'Only the anchor differs here: the anchor is behind origin/main, because after the ' +
+  'session start main got a merge that changes scripts or rails. A new session, /clear or /compact resets the anchor; ' +
+  'otherwise the owner does it themselves';
 
 /**
  * Only `true` counts.
@@ -436,7 +436,7 @@ function gate(decision, role, reason) {
  */
 function decideMcp({ tool, role }, ctx, decision) {
   if (ctx.config.mcpLezen.includes(tool)) return;
-  gate(decision, role, `${tool} staat niet in mcpLezen (.claude/gates.json): MCP alleen read-only (AGENTS.md)`);
+  gate(decision, role, `${tool} is not in mcpLezen (.claude/gates.json): MCP only read-only (AGENTS.md)`);
 }
 
 // ---------- files ----------
@@ -507,13 +507,13 @@ function decideFile({ rel, change, role }, ctx, decision) {
   const { config } = ctx;
   const matches = (/** @type {readonly string[]} */ globs) => globs.some((glob) => globMatch(glob, rel));
   if (matches(config.gegenereerd)) {
-    decision.deny.push(`${rel} is gegenereerd: draai het script dat hem maakt (pnpm db:generate, de router-plugin)`);
+    decision.deny.push(`${rel} is generated: run the script that makes it (pnpm db:generate, the router plugin)`);
     return;
   }
   const committed = matches(config.migraties) ? ctx.committed(rel) : false;
   if (committed !== false) {
-    const hint = committed === 'zonder-origin' ? ' (origin/main en het anker onleesbaar, daarom telt elke bestaande migratie als gecommit: draai git fetch origin)' : '';
-    decision.deny.push(`${rel} is een gecommitte migratie: wijzig hem nooit, maak een nieuwe (AGENTS.md)${hint}`);
+    const hint = committed === 'zonder-origin' ? ' (origin/main and the anchor unreadable, so every existing migration counts as committed: run git fetch origin)' : '';
+    decision.deny.push(`${rel} is a committed migration: never change it, make a new one (AGENTS.md)${hint}`);
     return;
   }
   // A4 and the transition compare with main (the trusted base); only without authority is the worktree the fallback.
@@ -536,14 +536,14 @@ function decideFile({ rel, change, role }, ctx, decision) {
   // ADR 0104: built follows from the AC coverage on main; a "gebouwd" line that is not literally in the base is refused
   // by the role gate for every role, before every decision and before "status uit main" (gebouwd-zonder-nummer/AC-20).
   if (nieuweGebouwdRegel(rel, change, basis)) {
-    decision.deny.push(`${rel}: status: gebouwd schrijft niemand meer; gebouwd volgt uit de AC-dekking op main (ADR 0104)`);
+    decision.deny.push(`${rel}: no one writes status built any more; built follows from the AC coverage on main (ADR 0104)`);
     return;
   }
   // ADR 0046 point 6: the architect and the main session write the owner status in the proposal; the owner's merge decides.
   const eigenaarstatus = beslisrol && (a4Toegestaan || ['besluit', 'vrij'].includes(overgang?.uitslag ?? ''));
   if (!eigenaarstatus && statusZonderBesluit({ rel, change, role, overgang, basis }, ctx, decision)) return;
   if (role === 'developer' && developerSpec(rel, change, basis)) {
-    decision.deny.push(`${rel}: de developer schrijft geen spec; dat doet de architect (R-WORK-07, ADR 0068 punt 4)`);
+    decision.deny.push(`${rel}: the developer writes no spec; the architect does that (R-WORK-07, ADR 0068 point 4)`);
     return;
   }
   // Lesson #887: existing is what is on the tip of origin/main or the anchor; a new test file on the branch is not.
@@ -607,11 +607,11 @@ function statusZonderBesluit({ rel, change, role, overgang, basis }, ctx, decisi
   }
   if (ctx.authority != null && nextDocument !== null && !['voorstel', 'voorgesteld'].includes(nextDocument.status) &&
     !canRecordStatus({ file: rel, text: change.after ?? '' }, ctx.authority)) {
-    decision.deny.push(`${rel}: een eigenaarstatus of de inhoud van een goedgekeurde spec schrijven alleen architect en hoofdsessie (ADR 0046 punt 6)`);
+    decision.deny.push(`${rel}: only the architect and the main session write an owner status or the content of an approved spec (ADR 0046 point 6)`);
     return true;
   }
   if (!['hoofdsessie', 'architect'].includes(role) && approvesSpec(rel, change, ctx)) {
-    decision.deny.push(`${rel}: status goedgekeurd schrijven alleen architect en hoofdsessie (ADR 0046 punt 6)`);
+    decision.deny.push(`${rel}: only the architect and the main session write status approved (ADR 0046 point 6)`);
     return true;
   }
   return false;
@@ -624,7 +624,7 @@ function statusZonderBesluit({ rel, change, role, overgang, basis }, ctx, decisi
 function geweigerdeSpecOvergang(rel, basis, nieuw) {
   const oud = basis === null ? null : documentInfo(rel, basis);
   if (!inSpecMap(rel) || oud === null || nieuw === null) return null;
-  return `${rel}: de overgang van ${oud.status} naar ${nieuw.status} met deze inhoud mag voor geen enkele rol (ADR 0046 punt 6, R-WORK-08)`;
+  return `${rel}: the transition from ${oud.status} to ${nieuw.status} with this content is allowed for no role (ADR 0046 point 6, R-WORK-08)`;
 }
 
 /**
@@ -640,8 +640,8 @@ function recordedStatus({ rel, change, role }, ctx, decision) {
   const next = documentInfo(rel, change.after);
   if (old === null || next === null || before === change.after || old.digest !== next.digest) return false;
   if (!['hoofdsessie', 'developer', 'architect'].includes(role) || !canRecordStatus({ file: rel, text: change.after }, ctx.authority)) {
-    decision.deny.push(`${rel}: deze statusovergang heeft geen geldig besluit uit de vertrouwde basis`);
-  } else decision.context.push(`Status uit main: ${rel}: dezelfde status en inhoud als op main`);
+    decision.deny.push(`${rel}: this status transition has no valid decision from the trusted base`);
+  } else decision.context.push(`Status from main: ${rel}: the same status and content as on main`);
   return true;
 }
 
@@ -677,10 +677,10 @@ const LOCKED_HELPERS = ['test/rails/fixtures/**', 'test/setup/**'];
 // Spec rolhek-herstel/AC-3 (lesson #688): the role gate does not read the test approval in a merged spec; a subagent
 // gets the route through the main session, which gets the question to the owner.
 const TESTAKKOORD =
-  '; noemt een gemergede spec het akkoord (Raakt ook), dan doet de hoofdsessie deze wijziging: zij krijgt de vraag aan de eigenaar (spec rolhek-herstel/AC-3)';
+  '; if a merged spec names the approval (Also affects), the main session makes this change: it gets the question to the owner (spec rolhek-herstel/AC-3)';
 
 const ZONDER_ORIGIN_TEST =
-  '; (origin/main en het anker onleesbaar, daarom telt elk testbestand als bestaand: draai git fetch origin) (spec rolhek-leerpunten/AC-10)';
+  '; (origin/main and the anchor unreadable, so every test file counts as existing: run git fetch origin) (spec rolhek-leerpunten/AC-10)';
 
 /** @param {string} reden @param {string} role */
 function testakkoord(reden, role) {
@@ -702,19 +702,19 @@ function existingTest({ rel, change, role }, ctx, decision) {
   const helper = !TEST_FILES.some((glob) => globMatch(glob, rel));
   // Before the classification as test file: a fixture named `*.test.*` also stays locked (WS-02 follow-up).
   if (LOCKED_HELPERS.some((glob) => globMatch(glob, rel))) {
-    gate(decision, role, `${rel} is een fixture of setup: wijzigen of verwijderen alleen met akkoord van de eigenaar (WS-02)`);
+    gate(decision, role, `${rel} is a fixture or setup: change or delete it only with approval of the owner (WS-02)`);
   } else if (change.kind === 'delete') {
-    gate(decision, role, testakkoord(`${rel} is een bestaande test: verwijderen alleen met akkoord van de eigenaar (AGENTS.md)${fetch}`, role));
+    gate(decision, role, testakkoord(`${rel} is an existing test: delete it only with approval of the owner (AGENTS.md)${fetch}`, role));
   } else if (risk === 'skip') {
-    gate(decision, role, testakkoord(`${rel}: een test skippen alleen met akkoord van de eigenaar (AGENTS.md)`, role));
+    gate(decision, role, testakkoord(`${rel}: skip a test only with approval of the owner (AGENTS.md)`, role));
   } else if (risk === 'removed') {
-    gate(decision, role, testakkoord(`${rel}: testgevallen weghalen alleen met akkoord van de eigenaar (AGENTS.md)`, role));
+    gate(decision, role, testakkoord(`${rel}: remove test cases only with approval of the owner (AGENTS.md)`, role));
   } else if (helper) {
-    decision.context.push(`${rel}: hulpbestand gewijzigd: noem het met reden in de PR (AGENTS.md, framework §8).`);
+    decision.context.push(`${rel}: helper file changed: name it with the reason in the PR (AGENTS.md, framework §8).`);
   } else if (role === 'developer') {
-    decision.deny.push(`${rel} is een bestaande test: de developer wijzigt hem niet; de hoofdsessie doet dat als spec of opdracht het gedrag verandert, de tester na akkoord van de eigenaar als hij fout lijkt (R-TEST-02, ADR 0068 punt 4)${fetch}`);
+    decision.deny.push(`${rel} is an existing test: the developer does not change it; the main session does that when a spec or task changes the behaviour, the tester after approval of the owner when it seems wrong (R-TEST-02, ADR 0068 point 4)${fetch}`);
   } else {
-    decision.context.push(`${rel} is een bestaande test: noem de wijziging met reden in de PR (AGENTS.md, framework §8)${fetch}.`);
+    decision.context.push(`${rel} is an existing test: name the change with the reason in the PR (AGENTS.md, framework §8)${fetch}.`);
   }
 }
 
@@ -728,13 +728,13 @@ function decideByRole({ rel, change, role }, ctx, decision) {
   const allowed = config.schrijfrecht[role];
   if (role !== 'hoofdsessie' && role !== 'developer') {
     if (!(allowed ?? []).some((glob) => globMatch(glob, rel)))
-      decision.deny.push(`rol ${role} mag ${rel} niet schrijven (schrijfrecht in .claude/gates.json)`);
+      decision.deny.push(`role ${role} may not write ${rel} (schrijfrecht in .claude/gates.json)`);
     return;
   }
   const keys = config.jsonGates[rel];
   if (keys !== undefined) {
     if (jsonKeysChanged(keys, ctx.read(rel), change.after))
-      gate(decision, role, `${rel}: ${keys.join(', ')} is een gate; wijzigen vraagt akkoord van de eigenaar`);
+      gate(decision, role, `${rel}: ${keys.join(', ')} is a gate; changing it needs approval of the owner`);
     return;
   }
   // Tests (adding is free) and specs (the agent writes them; the check guards goedgekeurd) are no gate for writing.
@@ -746,12 +746,12 @@ function decideByRole({ rel, change, role }, ctx, decision) {
   // Spec template-repo AC-4: exactly equal to `template.repository`; missing counts as unequal.
   const template = config.template?.repository;
   if (melding && isCoreUiSource(rel) && template !== undefined && ctx.authority?.repository === template)
-    decision.context.push(`${rel}: functionele UI (ADR 0056): geen voorafgaand besluit; toepasselijke mini-spec en scope worden in CI en door de eigenaar beoordeeld; beperkte fixes vragen geen nieuwe mini-spec (ADR 0058)`);
+    decision.context.push(`${rel}: functional UI (ADR 0056): no prior decision; the applicable mini spec and scope are judged in CI and by the owner; limited fixes need no new mini spec (ADR 0058)`);
   else if (melding && ctx.onderhoud === true && voorReview.some((glob) => globMatch(glob, rel)))
-    decision.context.push(`${rel} is een beschermd pad (framework §10, onderhoudsmodus ADR 0045): noem het in de PR (eigenaarreview)`);
+    decision.context.push(`${rel} is a gate path (framework §10, maintenance mode ADR 0045): name it in the PR (owner review)`);
   else if (melding)
-    decision.context.push(`${rel} is een beschermd pad (framework §10): noem het in de PR (eigenaarreview, ADR 0046 punt 28)`);
-  else gate(decision, role, `${rel} is een beschermd pad (framework §10): wijzigen vraagt akkoord van de eigenaar`);
+    decision.context.push(`${rel} is a gate path (framework §10): name it in the PR (owner review, ADR 0046 point 28)`);
+  else gate(decision, role, `${rel} is a gate path (framework §10): changing it needs approval of the owner`);
 }
 
 /**
@@ -800,7 +800,7 @@ function inGitMap(file) {
 
 /** @param {string} file */
 function gitMapMelding(file) {
-  return `${file}: schrijven in .git is verboden voor elke rol (ADR 0045)`;
+  return `${file}: writing in .git is forbidden for every role (ADR 0045)`;
 }
 
 
@@ -842,8 +842,8 @@ function decideBash({ command, role, feiten, tmpdirVrij = tmpdirLetterlijk(comma
 }
 
 // Spec rolhek-weigerroute (Ontwerp punt 1): the route on the refusal of a bare glob; the rule stays (rolhek-vooraf AC-2).
-const GLOB_ROUTE = "Route: zet een patroon dat tekst is tussen enkele aanhalingstekens ('dir/*'), beperk het met een extensie " +
-  "(dir/*.ts), of gebruik de Glob- of Grep-tool; zonder die tools: git ls-files '<glob>'";
+const GLOB_ROUTE = "Route: put a pattern that is text between single quotes ('dir/*'), narrow it with an extension " +
+  "(dir/*.ts), or use the Glob or Grep tool; without those tools: git ls-files '<glob>'";
 
 /**
  * The up-front safety nets, per segment (spec rolhek-vooraf AC-2): a command word that is not literal, a word that can
@@ -867,18 +867,18 @@ function vangnetten({ parsed, argv, variabel }, role, decision) {
   // same segment.
   const expandedArg = argv.slice(1).some((word) => variabel.includes(word));
   if (expandedArg && GH_SUBCOMMAND.test(parsed.words.join(' ')))
-    decision.deny.push('een variabel woord naast een gh-subcommando (pr, api, run …) is verboden, voor elke rol');
+    decision.deny.push('a variable word next to a gh subcommand (pr, api, run …) is forbidden, for every role');
   // Allowlist: with an expanded argument only a program that itself starts no command or network call is allowed.
   if (expandedArg && !EXPANSION_SAFE.has(programName(argv[0] ?? ''))) {
-    const melding = `\`${argv[0] ?? ''}\` met een geëxpandeerd argument ($, backtick): het rolhek ziet niet wat er draait`;
+    const melding = `\`${argv[0] ?? ''}\` with an expanded argument ($, backtick): the role gate does not see what runs`;
     if (role === 'hoofdsessie') decision.ask.push(melding);
     else decision.deny.push(`subagent: ${melding}`);
   }
-  if (ghGlob !== undefined) decision.deny.push(`\`${ghGlob}\` kan naar gh wijzen (glob, brace-expansie of POSIX-klasse); verboden, voor elke rol. ${GLOB_ROUTE}`);
+  if (ghGlob !== undefined) decision.deny.push(`\`${ghGlob}\` can point to gh (glob, brace expansion or POSIX class); forbidden, for every role. ${GLOB_ROUTE}`);
   if (hidden !== null)
-    decision.deny.push(`een commandowoord dat niet letterlijk is (\`${hidden}\`) is verboden, voor elke rol`);
+    decision.deny.push(`a command word that is not literal (\`${hidden}\`) is forbidden, for every role`);
   if (envSplitsString(parsed.words))
-    decision.deny.push('env -S/--split-string maakt van tekst een nieuw commando dat het rolhek niet ziet; verboden, voor elke rol');
+    decision.deny.push('env -S/--split-string turns text into a new command that the role gate does not see; forbidden, for every role');
 }
 
 /**
@@ -1180,7 +1180,7 @@ const BRACE_TRICK = /\{[^}]*(?:,|\.\.)[^}]*\}/;
 
 // Lesson #736: the word merge in the branch name of `gh pr create --head` hits the safety net on the raw text. The
 // refusal stays (R-ROLE-11); the hint points the route (spec rolhek-leerpunten/AC-5).
-const MERGE_IN_HEAD = '; het woord merge in een branchnaam telt hier mee (R-ROLE-11): kies een branchnaam zonder dat woord (spec rolhek-leerpunten/AC-5)';
+const MERGE_IN_HEAD = '; the word merge in a branch name counts here (R-ROLE-11): choose a branch name without that word (spec rolhek-leerpunten/AC-5)';
 
 // The value of `--head`/`-H` (also `--head=x` and `-Hx`); case-sensitive, like cobra and `RAW_MERGE`.
 const HEAD_WAARDE = /((?:^|\s)(?:--head=|--head\s+|-H\s*))\S+/g;
@@ -1219,16 +1219,16 @@ function rawForbidden(command, { role, onzeker, plek }) {
   // Without `\`, `'` and `"`: `g\h`, `g""h` and `mer''ge` are plain gh and merge for the shell.
   const text = command.replace(/[\\'"]/g, '');
   if (rawMergeOfApprove(text))
-    found.push(`mergen of goedkeuren via gh of …/pulls/ is voor elke rol verboden (vangnet op de ruwe tekst, WS-04)${alleenHeadMetMerge(text) ? MERGE_IN_HEAD : ''}`);
+    found.push(`merging or approving via gh or …/pulls/ is forbidden for every role (safety net on the raw text, WS-04)${alleenHeadMetMerge(text) ? MERGE_IN_HEAD : ''}`);
   else if (GH_WORD.test(text) && RAW_PR_REVIEW.test(text))
-    found.push('gh pr review is voor elke rol verboden, ook achter een omhulsel en zonder --approve (vangnet op de ruwe tekst, AGENTS.md)');
+    found.push('gh pr review is forbidden for every role, also behind a wrapper and without --approve (safety net on the raw text, AGENTS.md)');
   else if (RAW_PR_MERGE.test(text) || MERGE_MUTATION.test(text) || (RAW_PR_REVIEW.test(text) && RAW_APPROVE.test(text)))
-    found.push('`pr merge`, `pr review --approve` of een GraphQL-merge is voor elke rol verboden, ook zonder herkenbaar gh (vangnet op de ruwe tekst, WS-04)');
+    found.push('`pr merge`, `pr review --approve` or a GraphQL merge is forbidden for every role, also without a recognisable gh (safety net on the raw text, WS-04)');
   if (role === 'hoofdsessie' || !RAW_SUBAGENT.test(text) || (!onzeker && zekerGelezen(command, plek))) return found;
   const segments = parseCommands(command, onzeker);
   const brace = segments.some(({ words, patterns = words }) => patterns.some((pattern) => BRACE_TRICK.test(pattern)));
   if (segments.length !== 1 || segments[0]?.words[0] !== 'gh' || SHELL_TRICKS.test(command) || brace)
-    found.push('subagent: gh, de GitHub-API of git credential alleen als één direct gh-leescommando zonder shell-trucs, of als tekst in een lezer met argumenten binnen de repo (spec rolhek-lezen/AC-18)');
+    found.push('subagent: gh, the GitHub API or git credential only as one direct gh read command without shell tricks, or as text in a reader with arguments inside the repo (spec rolhek-lezen/AC-18)');
   return found;
 }
 
@@ -1342,11 +1342,11 @@ function bashTarget({ file, kind, role }, ctx, decision) {
   const rel = relative(ctx, file);
   if (rel === null) return;
   // To an existing directory (cp x src/core/): decide for a new file in it.
-  const target = kind === 'write' && ctx.isDir(rel) ? `${rel}/nieuw-bestand` : rel;
+  const target = kind === 'write' && ctx.isDir(rel) ? `${rel}/new-file` : rel;
   decideFile({ rel: target, change: { kind, after: null }, role }, ctx, decision);
 }
 
-const ARCHIEF_MELDING = 'het archief is onwijzigbaar; via Bash alleen `git mv docs/adr/<naam> docs/adr/archief/` of `git mv docs/specs/<naam> docs/specs/archief/` met dezelfde naam (framework §10, R-CI-06)';
+const ARCHIEF_MELDING = 'the archive is immutable; via Bash only `git mv docs/adr/<naam> docs/adr/archief/` or `git mv docs/specs/<naam> docs/specs/archief/` with the same name (framework §10, R-CI-06)';
 const VERPLAATSERS = new Set(['cp', 'mv', 'install', 'ln']);
 
 /**
@@ -1405,7 +1405,7 @@ function treeTarget({ file, kind, role }, ctx, decision) {
     decideFile({ rel, change: { kind, after: null }, role }, scoped, found);
   }
   const meer = found.context.length - MAX_TREE_MELDINGEN;
-  if (meer > 0) found.context = [...found.context.slice(0, MAX_TREE_MELDINGEN), `… en ${String(meer)} meldingen meer onder ${file}`];
+  if (meer > 0) found.context = [...found.context.slice(0, MAX_TREE_MELDINGEN), `… and ${String(meer)} more messages under ${file}`];
   for (const key of /** @type {const} */ (['deny', 'ask', 'context'])) {
     for (const message of found[key]) if (!decision[key].includes(message)) decision[key].push(message);
   }
@@ -1491,7 +1491,7 @@ function zoekwaarde(waarde, expanded) {
 }
 
 // Spec rolhek-herstel/AC-1: the addition to every refusal of a search form of the reviewer.
-const ZOEKREGEL = 'zonder losse OR, AND of NOT en zonder repo:, org: of user: (spec rolhek-herstel/AC-1)';
+const ZOEKREGEL = 'without a separate OR, AND or NOT and without repo:, org: or user: (spec rolhek-herstel/AC-1)';
 
 /**
  * The shared scope check of every search form of the reviewer (spec rolhek-herstel/AC-1): true when a word, case
@@ -1517,21 +1517,21 @@ const JQ_PATHS = /^\.[A-Za-z0-9_.]*(?:,\.[A-Za-z0-9_.]*)*$/;
 // The generic refusal of the reviewer (spec rolhek-lezen/AC-10): one template with the placeholders `<commando>`,
 // `<tekst>` and `<glob>`. Every term with `<tekst>` or `<glob>` is allowed itself once filled in; the test
 // rolhek-lezen/AC-10 guards that.
-const REVIEWER_ROUTE = "reviewer: alleen lezen (`<commando>` mag niet; framework §8); zoeken en tellen: gebruik de Grep-tool; zonder die tool: zoeken met `git grep -n -F -e '<tekst>' -- '<glob>'`, bestanden vinden met `git ls-files '<glob>'`, tellen met `git grep -c -F -e '<tekst>'`; noem in je rapport wat je niet kon nazoeken";
+const REVIEWER_ROUTE = "reviewer: read only (`<commando>` is not allowed; framework §8); search and count: use the Grep tool; without that tool: search with `git grep -n -F -e '<tekst>' -- '<glob>'`, find files with `git ls-files '<glob>'`, count with `git grep -c -F -e '<tekst>'`; name in your report what you could not check";
 
 // rolhek-lezen/AC-6: `git grep` of the reviewer, every option as a single word.
 const GREP_FLAGS = ['-n', '-i', '-w', '-v', '-l', '-L', '-c', '--count', '-h', '-F', '-E', '-I'];
 const GREP_AANTAL = ['-C', '-A', '-B'];
-const GREP_MELDING = `reviewer: \`git grep\` alleen met: ${GREP_FLAGS.join(', ')}, -e <patroon> (mag vaker), ${GREP_AANTAL.map((optie) => `${optie} <n>`).join(', ')} (<n> uit [0-9]{1,3}), elk als los woord (geen cluster, vastgeplakte waarde of =-vorm); patroon zonder stuurteken (newline, tab) en zonder $ of backtick buiten enkele aanhalingstekens; daarna refs of paden binnen de repo, een glob aangehaald na -- (spec rolhek-lezen; framework §8)`;
-const GREP_WERKMAP = 'reviewer: `git grep` alleen met de werkmap in de repo; deze werkmap ligt erbuiten of is onbekend (na een `cd`), en dan kan git buiten de repo lezen (spec rolhek-lezen/AC-9)';
-const GREP_GLOB_PATROON = "reviewer: een patroon met `*`, `?`, `[` of `{` alleen tussen enkele aanhalingstekens (`'a.*b'`), anders breidt bash het uit tot bestandsnamen; het rolhek leest de aanhaling niet zeker bij #, ${, $', $(, ((, backtick, \\ of een newline in het commando (spec rolhek-lezen/AC-7, R-ROLE-11)";
-const LS_FILES_MELDING = "reviewer: `git ls-files` alleen zonder opties; paden of een aangehaalde glob (`'*.md'`), los of na -- (spec rolhek-lezen; framework §8)";
-const PAD_MELDING = 'reviewer: een pad of glob blijft binnen de repo: geen `:` (pathspec-magie), `/` of `~` vooraan, geen segment `..` en alleen [A-Za-z0-9_./,:~^-] met de globtekens *, ?, [ en ] (spec rolhek-lezen/AC-8)';
-const LEZER_MELDING = "reviewer: `wc` alleen met -l -w -c -m (ook als cluster), `head` met -n <N> of -<N>, `tail` met -n <N>, -n +<N> of -<N>, `sed` alleen als `sed -n '<a>p'` of `sed -n '<a>,<b>p'`, `ls` met een cluster uit 1aAlhdrtSRF; <N> uit [0-9]{1,7}; opties vooraan, daarna alleen paden (één -- mag), geen glob of $ (spec rolhek-lezen/AC-11)";
-const GEVOLGD_MELDING = 'reviewer: `wc`, `head`, `tail` en `sed` lezen alleen bestanden die git volgt, binnen de werkmap (geen .env, link of nieuw bestand); lees een nieuw bestand met de Read-tool (spec rolhek-lezen/AC-11)';
-const GIT_VORM_MELDING = 'reviewer: `git worktree list [--porcelain]`, `git branch` en `git tag` alleen lijsten (een patroon na --list, aangehaald met *), `git ls-tree` met lees-vlaggen, één tree-ish en paden, `git cat-file -s|-t|-e|-p <object>`, `git rev-parse` met lees-vlaggen en refs binnen de repo (spec rolhek-lezen/AC-13 en AC-14)';
-const WERKMAP_MELDING = 'reviewer: `git -C <pad>` alleen precies één keer, letterlijk, naar de root van een werkmap uit `git worktree list`, en daarna geen andere globale optie (spec rolhek-lezen/AC-15)';
-const VORM_MELDING = 'reviewer: geen redirect (ook geen invoer of 2>/dev/null), achtergrond (&), |& of groepering met ( ) (spec rolhek-lezen/AC-12)';
+const GREP_MELDING = `reviewer: \`git grep\` only with: ${GREP_FLAGS.join(', ')}, -e <pattern> (may repeat), ${GREP_AANTAL.map((optie) => `${optie} <n>`).join(', ')} (<n> from [0-9]{1,3}), each as a separate word (no cluster, attached value or =-form); pattern without a control character (newline, tab) and without $ or backtick outside single quotes; then refs or paths inside the repo, a glob quoted after -- (spec rolhek-lezen; framework §8)`;
+const GREP_WERKMAP = 'reviewer: `git grep` only with the working directory in the repo; this working directory lies outside it or is unknown (after a `cd`), and then git can read outside the repo (spec rolhek-lezen/AC-9)';
+const GREP_GLOB_PATROON = "reviewer: a pattern with `*`, `?`, `[` or `{` only between single quotes (`'a.*b'`), otherwise bash expands it to file names; the role gate does not read the quoting reliably with #, ${, $', $(, ((, backtick, \\ or a newline in the command (spec rolhek-lezen/AC-7, R-ROLE-11)";
+const LS_FILES_MELDING = "reviewer: `git ls-files` only without options; paths or a quoted glob (`'*.md'`), alone or after -- (spec rolhek-lezen; framework §8)";
+const PAD_MELDING = 'reviewer: a path or glob stays inside the repo: no `:` (pathspec magic), `/` or `~` at the start, no segment `..` and only [A-Za-z0-9_./,:~^-] with the glob characters *, ?, [ and ] (spec rolhek-lezen/AC-8)';
+const LEZER_MELDING = "reviewer: `wc` only with -l -w -c -m (also as a cluster), `head` with -n <N> or -<N>, `tail` with -n <N>, -n +<N> or -<N>, `sed` only as `sed -n '<a>p'` or `sed -n '<a>,<b>p'`, `ls` with a cluster from 1aAlhdrtSRF; <N> from [0-9]{1,7}; options first, then only paths (one -- allowed), no glob or $ (spec rolhek-lezen/AC-11)";
+const GEVOLGD_MELDING = 'reviewer: `wc`, `head`, `tail` and `sed` read only files that git tracks, inside the worktree (no .env, link or new file); read a new file with the Read tool (spec rolhek-lezen/AC-11)';
+const GIT_VORM_MELDING = 'reviewer: `git worktree list [--porcelain]`, `git branch` and `git tag` only listing (a pattern after --list, quoted with *), `git ls-tree` with read flags, one tree-ish and paths, `git cat-file -s|-t|-e|-p <object>`, `git rev-parse` with read flags and refs inside the repo (spec rolhek-lezen/AC-13 and AC-14)';
+const WERKMAP_MELDING = 'reviewer: `git -C <pad>` only exactly once, literally, to the root of a worktree from `git worktree list`, and after it no other global option (spec rolhek-lezen/AC-15)';
+const VORM_MELDING = 'reviewer: no redirect (also no input or 2>/dev/null), background (&), |& or grouping with ( ) (spec rolhek-lezen/AC-12)';
 
 /** @typedef {import('./rolhek-lezers.mjs').Woord} Woord */
 /** @type {Woord} */
@@ -1572,10 +1572,10 @@ function leeslijstRefusal(kern, { parsed, werkmapInRepo, feiten }) {
   if (read === undefined) return generic;
   const args = kern.slice(head.split(' ').length).map((arg) => leesVlag(head, arg));
   if (readArgsAllowed(args, read, parsed.expanded ?? [])) return null;
-  const opties = [...read.flags, ...read.values.map((value) => `${value} <waarde>`)];
-  const lijst = opties.length > 0 ? opties.join(', ') : 'geen opties; paden na --';
+  const opties = [...read.flags, ...read.values.map((value) => `${value} <value>`)];
+  const lijst = opties.length > 0 ? opties.join(', ') : 'no options; paths after --';
   const zoek = read.values.includes('--search') ? `; --search ${ZOEKREGEL}` : '';
-  return `reviewer: \`${head}\` alleen met: ${lijst}; waarden alleen [A-Za-z0-9_./,:-] (spec rolhek-lezen; framework §8)${zoek}`;
+  return `reviewer: \`${head}\` only with: ${lijst}; values only [A-Za-z0-9_./,:-] (spec rolhek-lezen; framework §8)${zoek}`;
 }
 
 /**
@@ -1608,8 +1608,8 @@ const RUNNER_VLAGGEN = conceptOf('runnerFlags').pairs.flat();
 
 const FEITEN = 'scripts/kit/feiten.mjs';
 const FEITEN_MELDING =
-  'reviewer: feiten.mjs alleen als node scripts/kit/feiten.mjs … vanuit de werkmaproot, of met het absolute pad naar een ' +
-  'werkmap uit git worktree list (<root>/scripts/kit/feiten.mjs) (spec rolhek-weigerroute/AC-2)';
+  'reviewer: feiten.mjs only as node scripts/kit/feiten.mjs … from the worktree root, or with the absolute path to a ' +
+  'worktree from git worktree list (<root>/scripts/kit/feiten.mjs) (spec rolhek-weigerroute/AC-2)';
 
 /**
  * `node <root>/scripts/kit/feiten.mjs …` counts as the relative form when the path is literal (no expansion, `$`,
@@ -1648,13 +1648,13 @@ const API_ZOEKEN = new RegExp(`^search/issues\\?q=[Rr][Ee][Pp][Oo]:\\{owner\\}/\
 // jq names that show the environment, other input or a module, as a single word (also `.env`, an accepted false positive).
 const JQ_VERBODEN = /(?<![A-Za-z0-9_$])(?:env|\$env|inputs?|input_filename|\$__loc__|import|include)(?![A-Za-z0-9_])/i;
 const API_MELDING =
-  'reviewer: `gh api` alleen met precies één endpoint, in zijn geheel tussen aanhalingstekens: "repos/{owner}/{repo}/<pad>" ' +
-  '(<pad>: pulls, pulls/<n>, pulls/<n>/comments|files|commits, issues/<n>, issues/<n>/comments|events, actions/runs, ' +
+  'reviewer: `gh api` only with exactly one endpoint, wholly between quotes: "repos/{owner}/{repo}/<path>" ' +
+  '(<path>: pulls,pulls/<n>, pulls/<n>/comments|files|commits, issues/<n>, issues/<n>/comments|events, actions/runs, ' +
   'actions/runs/<n>, actions/runs/<n>/jobs, actions/jobs/<n>, actions/jobs/<n>/logs, commits/<sha>, commits/<sha>/status; ' +
-  'met een query ?<q> uit [A-Za-z0-9_.,:=&+-]) of "search/issues?q=repo:{owner}/{repo}+<rest>" (<rest> uit [A-Za-z0-9_.,:+()-], ' +
-  `${ZOEKREGEL}); opties alleen --paginate ` +
-  'en --jq <filter>, elk als los woord; het filter zonder stuurteken, expansie, onaangehaald *, ?, [ of { en zonder env, ' +
-  '$ENV, input, inputs, input_filename, $__loc__, import of include (spec rolhek-lezen/AC-21)';
+  'with a query ?<q> from [A-Za-z0-9_.,:=&+-]) or "search/issues?q=repo:{owner}/{repo}+<rest>" (<rest> from [A-Za-z0-9_.,:+()-], ' +
+  `${ZOEKREGEL}); options only --paginate ` +
+  'and --jq <filter>, each as a separate word; the filter without a control character, expansion, unquoted *, ?, [ or { and without env, ' +
+  '$ENV, input, inputs, input_filename, $__loc__, import or include (spec rolhek-lezen/AC-21)';
 
 /**
  * `gh api` of the reviewer (rolhek-lezen/AC-21): GET on one endpoint from the fixed list, with only `--paginate` and
@@ -1815,7 +1815,7 @@ function grepWoordRefusal(woord, stand) {
  */
 function patroonRefusal({ word, pattern, expands }) {
   const stuurteken = [...word].some((teken) => teken.charCodeAt(0) < 0x20 || teken.charCodeAt(0) === 0x7f);
-  if (stuurteken) return `${GREP_MELDING}; zoek een newline of tab met -E en [[:space:]]`;
+  if (stuurteken) return `${GREP_MELDING}; search a newline or tab with -E and [[:space:]]`;
   if (expands) return GREP_MELDING;
   return /[*?[{]/.test(pattern) ? GREP_GLOB_PATROON : null;
 }
@@ -1856,8 +1856,8 @@ function pathspecRefusal({ word, pattern, raw }, head) {
   if (!/[*?[]/.test(pattern)) return null;
   if (/['"\\]/.test(raw))
     return `reviewer: het rolhek leest niet zeker dat de glob \`${word}\` aangehaald is (#, \${, $', $(, ((, backtick, \\ of een newline in het commando, R-ROLE-11); laat de glob weg of zoek in een map (bijv. \`-- docs\`) (spec rolhek-lezen/AC-8)`;
-  const vorm = head === 'git grep' ? `git grep -n -F -e '<tekst>' -- '${word}'` : `git ls-files -- '${word}'`;
-  return `reviewer: haal de glob aan, dan past git hem binnen de repo toe en niet bash: \`${vorm}\` (spec rolhek-lezen/AC-8)`;
+  const vorm = head === 'git grep' ? `git grep -n -F -e '<text>' -- '${word}'` : `git ls-files -- '${word}'`;
+  return `reviewer: quote the glob, then git applies it inside the repo and not bash: \`${vorm}\` (spec rolhek-lezen/AC-8)`;
 }
 
 /**
@@ -1879,9 +1879,9 @@ function werkmapInRepo(cwd, root) {
  * @param {Decision} decision
  */
 function reviewerBash({ assignments, argv, pathWrappers, parsed }, { cwd, root, feiten }, decision) {
-  if (pathWrappers.length > 0) decision.deny.push(`reviewer: een pad-wrapper (\`${pathWrappers[0] ?? ''}\`) is verboden; framework §8`);
+  if (pathWrappers.length > 0) decision.deny.push(`reviewer: a path wrapper (\`${pathWrappers[0] ?? ''}\`) is forbidden; framework §8`);
   if (assignments.length > 0)
-    decision.deny.push(`reviewer: geen variabele vóór het commando (\`${(assignments[0] ?? '').split('=')[0] ?? ''}\`); framework §8`);
+    decision.deny.push(`reviewer: no variable before the command (\`${(assignments[0] ?? '').split('=')[0] ?? ''}\`); framework §8`);
   const refusal = reviewerRefusal(argv, { parsed, cwd, root, feiten });
   if (refusal !== null) decision.deny.push(refusal);
 }
@@ -1929,18 +1929,18 @@ function forbidden({ assignments, argv, expanded }, { role, ctx }, decision) {
   const [word = '', ...args] = argv;
   const program = programName(word);
   const lefthook = [...assignments, ...(program === 'export' ? args : [])].find((word) => /^LEFTHOOK(?:_\w+)?=/.test(word));
-  if (lefthook !== undefined) decision.deny.push(`${lefthook}: git-hooks overslaan is verboden (AGENTS.md)`);
+  if (lefthook !== undefined) decision.deny.push(`${lefthook}: skipping git hooks is forbidden (AGENTS.md)`);
   if ([...assignments, ...(program === 'export' ? args : [])].some((word) => /^CI=/.test(word)))
-    decision.deny.push('De agent zet CI niet lokaal; dit kan de hostcontrole van de runner omzeilen');
+    decision.deny.push('The agent does not set CI locally; this can bypass the host check of the runner');
   if (program === 'git') decision.deny.push(...gitForbidden(args, { role, branch: ctx.branch }));
   if (program === 'git' && role === 'hoofdsessie') decision.ask.push(...gitPersistsProgram(args));
   // For every program (also pnpm test:db or bash scripts/runner.sh), and also `export NAAM` or `declare -x NAAM=…`.
   const gitEnv = [...assignments, ...(ENV_EXPORTERS.has(program) ? args : [])].find((word) => GIT_ENV.test(word));
   if (gitEnv !== undefined)
-    decision.deny.push(`${gitEnv.split('=')[0] ?? ''}: git-configuratie of -map via de omgeving kan de vertrouwde basis verleggen (ADR 0046)`);
+    decision.deny.push(`${gitEnv.split('=')[0] ?? ''}: git configuration or directory via the environment can move the trusted base (ADR 0046)`);
   if (program === 'gh') decision.deny.push(...ghForbidden(args, expanded));
   if (wholeRepoFormat(program, args)) {
-    const melding = 'pnpm format schrijft de hele repository, inclusief beschermde paden; gebruik gerichte formattering' +
+    const melding = 'pnpm format writes the whole repository, including gate paths; use targeted formatting' +
       ' (also `node scripts/kit/format-check.mjs --write` and `pnpm format:check --write`)';
     if (role === 'hoofdsessie') decision.ask.push(melding);
     else decision.deny.push(melding);
@@ -1948,13 +1948,13 @@ function forbidden({ assignments, argv, expanded }, { role, ctx }, decision) {
   decision.deny.push(...indirectForbidden(program, args, role));
   if (role !== 'hoofdsessie' && (['eval', 'source', '.'].includes(program) ||
     (SHELLS.has(program) && !args.some((arg) => !arg.startsWith('-')))))
-    decision.deny.push(`subagent: ${program} voert tekst uit die het rolhek niet ziet (eval, source, shell zonder scriptbestand)`);
+    decision.deny.push(`subagent: ${program} runs text that the role gate does not see (eval, source, shell without a script file)`);
   if (role !== 'hoofdsessie') {
     const command = { program, args, expanded };
     decision.deny.push(...subagentGitHub(command), ...subagentTokens(command), ...subagentFormatting(command, ctx));
   }
   if (role !== 'hoofdsessie' && isNewResource(program, args))
-    decision.deny.push('pnpm new:resource: alleen de hoofdsessie (ADR 0047 punt 6); wat hij schrijft, ziet het rolhek niet');
+    decision.deny.push('pnpm new:resource: only the main session (ADR 0047 point 6); what it writes, the role gate does not see');
 }
 
 // Shell keywords that are no program; that is why `{` and `[` are not under the glob rule.
@@ -2066,18 +2066,18 @@ function indirectForbidden(program, args, role) {
   const replaced = xargs !== null && xargs.command !== null &&
     (!literalWord(xargs.command) || (xargs.replace !== null && xargs.command.includes(xargs.replace)));
   if (replaced || execs.some((word) => !literalWord(word)))
-    found.push(`${program}: een commandowoord dat niet letterlijk is, is verboden, voor elke rol`);
+    found.push(`${program}: a command word that is not literal is forbidden, for every role`);
   const launched = [xargs?.command ?? '', ...execs].map((word) => programName(word));
   if (launched.includes('gh'))
-    found.push(`${program}: gh via xargs of find -exec ontloopt de gh-controles; verboden, voor elke rol (roep gh rechtstreeks aan)`);
+    found.push(`${program}: gh via xargs or find -exec evades the gh checks; forbidden, for every role (call gh directly)`);
   const launcher = launched.find((name) => INDIRECT_LAUNCHERS.has(name));
   if (launcher !== undefined)
-    found.push(`${program}: \`${launcher}\` via xargs of find -exec kan gh of een alias starten die het rolhek niet ziet; verboden, voor elke rol`);
+    found.push(`${program}: \`${launcher}\` via xargs or find -exec can start gh or an alias that the role gate does not see; forbidden, for every role`);
   if ((program === 'eval' || (SHELLS.has(program) && args.some((arg) => /^-[a-zA-Z]*c[a-zA-Z]*$/.test(arg)))) &&
     args.some((arg) => /[$`]/.test(arg)))
-    found.push(`${program}: tekst met expansie uitvoeren is verboden, voor elke rol`);
+    found.push(`${program}: running text with expansion is forbidden, for every role`);
   if (role !== 'hoofdsessie' && ((xargs !== null && xargs.command !== null) || execs.length > 0))
-    found.push(`subagent: ${program} start een ander commando; roep het commando rechtstreeks aan`);
+    found.push(`subagent: ${program} starts another command; call the command directly`);
   return found;
 }
 
@@ -2126,7 +2126,7 @@ const SHELLS = new Set(['bash', 'sh', 'zsh', 'dash', 'ksh']);
 function subagentGitHub({ program, args }) {
   const gh = withoutRepo(args);
   if (program === 'gh' && !(gh[0] === 'api' ? apiReads(apiCall(gh.slice(1))) : SUBAGENT_GH.some((p) => p.test(gh.slice(0, 2).join(' ')))))
-    return [`subagent: alleen lezende gh-opdrachten (\`gh ${gh.slice(0, 2).join(' ')}\` mag niet); de rest doet de hoofdsessie`];
+    return [`subagent: only reading gh commands (\`gh ${gh.slice(0, 2).join(' ')}\` is not allowed); the main session does the rest`];
   return [];
 }
 
@@ -2150,13 +2150,13 @@ function subagentTokens({ program, args, expanded }) {
   const text = args.join(' ');
   // On purpose anywhere in the text (deny side): "github" in every form, no host parsing (spec codeql-bewaking, OV-1).
   if (/github/i.test(text) && (TOKEN_WOORD.test(text) || KORT_U.test(text)))
-    found.push('subagent: GitHub-API met een token via curl/wget omzeilt de gh-allowlist; gebruik een lezende gh-opdracht');
+    found.push('subagent: the GitHub API with a token via curl/wget bypasses the gh allowlist; use a reading gh command');
   const headerFile = (/** @type {string} */ arg, /** @type {number} */ index) =>
     /^(?:-[a-zA-Z]*H|--header=?)@/.test(arg) || (/^(?:-[a-zA-Z]*H|--header)$/.test(arg) && (args[index + 1] ?? '').startsWith('@'));
   if (args.some((arg, index) => CURL_CONFIG.test(arg) || headerFile(arg, index)))
-    found.push('subagent: curl/wget met een config-, netrc- of headerbestand is verboden; zet opties letterlijk');
+    found.push('subagent: curl/wget with a config, netrc or header file is forbidden; write options literally');
   if (args.some((arg) => expanded.includes(arg) || arg.includes('$')))
-    found.push('subagent: curl/wget alleen met letterlijke argumenten, geen $-expansie');
+    found.push('subagent: curl/wget only with literal arguments, no $ expansion');
   return found;
 }
 
@@ -2173,7 +2173,7 @@ function subagentFormatting({ program, args }, ctx) {
   if ((/^(?:lint|format)(?::|$)/.test(script) && writes(scriptArgs)) ||
     (program === 'xargs' && args.some((arg) => ['prettier', 'eslint'].includes(programName(arg))) && writes(args)) ||
     broadFormat(formatterCall(program, args), ctx))
-    return ['subagent: prettier/eslint met --write/-w/--fix alleen met expliciete bestanden, geen map, glob, script of xargs'];
+    return ['subagent: prettier/eslint with --write/-w/--fix only with explicit files, no directory, glob, script or xargs'];
   return [];
 }
 
@@ -2267,23 +2267,23 @@ export function gitForbidden(args, { role, branch }) {
   const { subcommand, rest, config } = gitSubcommand(args);
   /** @type {string[]} */
   const found = [];
-  if (config.some((setting) => /^core\.hookspath/i.test(setting))) found.push('git -c core.hooksPath: hooks omleiden is verboden');
-  if (args.includes('--no-verify')) found.push('--no-verify is verboden (AGENTS.md)');
-  if (subcommand === 'commit' && commitSkipsHooks(rest)) found.push('git commit -n slaat de hooks over: verboden');
-  if (subcommand === 'config' && setsHooksPath(rest)) found.push('core.hooksPath zetten is verboden');
+  if (config.some((setting) => /^core\.hookspath/i.test(setting))) found.push('git -c core.hooksPath: redirecting hooks is forbidden');
+  if (args.includes('--no-verify')) found.push('--no-verify is forbidden (AGENTS.md)');
+  if (subcommand === 'commit' && commitSkipsHooks(rest)) found.push('git commit -n skips the hooks: forbidden');
+  if (subcommand === 'config' && setsHooksPath(rest)) found.push('setting core.hooksPath is forbidden');
   if (config.some((setting) => TRUSTED_CONFIG.test(setting)) || movesTrustedBase(subcommand, rest))
-    found.push('de vertrouwde basis (origin/main en remote origin) verander je alleen met git fetch (ADR 0046)');
+    found.push('you change the trusted base (origin/main and remote origin) only with git fetch (ADR 0046)');
   if (subcommand === 'push' && pushesMain(rest, branch)) found.push(PUSH_MAIN_REDEN);
-  if (subcommand === 'push' && forcePushes(rest)) found.push('force-push is verboden, ook voor de hoofdsessie (WS-04)');
-  if (subcommand === 'branch' && deletesMain(rest)) found.push('git branch -d/-D/--delete van main is verboden (ADR 0046 punt 26)');
+  if (subcommand === 'push' && forcePushes(rest)) found.push('force-push is forbidden, also for the main session (WS-04)');
+  if (subcommand === 'branch' && deletesMain(rest)) found.push('git branch -d/-D/--delete of main is forbidden (ADR 0046 point 26)');
   if (shellAlias(args, { subcommand, rest, config }))
-    found.push('een git-alias met `!` (shellcommando) of via --config-env is verboden, voor elke rol: het rolhek ziet niet wat er draait');
+    found.push('a git alias with `!` (shell command) or via --config-env is forbidden, for every role: the role gate does not see what runs');
   found.push(...gitWriteOptions(subcommand, rest));
   if (role === 'hoofdsessie') return found;
   if (subcommand === 'push' || subcommand === 'merge' || subcommand === 'rebase')
-    found.push(`subagent: git ${subcommand} doet de hoofdsessie`);
-  if (subcommand === 'reset' && rest.includes('--hard')) found.push('subagent: git reset --hard is verboden');
-  if (subcommand.startsWith('credential')) found.push('subagent: git credential geeft tokens vrij; verboden');
+    found.push(`subagent: git ${subcommand} is done by the main session`);
+  if (subcommand === 'reset' && rest.includes('--hard')) found.push('subagent: git reset --hard is forbidden');
+  if (subcommand.startsWith('credential')) found.push('subagent: git credential releases tokens; forbidden');
   found.push(...gitPersistsProgram(args));
   return found;
 }
@@ -2313,11 +2313,11 @@ const DIFF_OUTPUT = new Set(['diff', 'log', 'show', 'diff-tree', 'diff-index', '
  */
 function gitWriteOptions(subcommand, rest) {
   if (DIFF_OUTPUT.has(subcommand) && rest.some((arg) => abbreviates(arg, '--output', 3)))
-    return [`git ${subcommand} --output schrijft een bestand buiten het rolhek om; verboden, voor elke rol`];
+    return [`git ${subcommand} --output writes a file past the role gate; forbidden, for every role`];
   if (subcommand === 'format-patch' && rest.some((arg) => /^-[^-]*o/.test(arg) || abbreviates(arg, '--output-directory', 3)))
-    return ['git format-patch -o/--output schrijft bestanden buiten het rolhek om; verboden, voor elke rol'];
+    return ['git format-patch -o/--output writes files past the role gate; forbidden, for every role'];
   if (subcommand === 'grep' && grepOpensFiles(rest))
-    return ['git grep -O/--open-files-in-pager start een programma; verboden, voor elke rol'];
+    return ['git grep -O/--open-files-in-pager starts a program; forbidden, for every role'];
   return [];
 }
 
@@ -2464,7 +2464,7 @@ const CONFIG_READ_FLAGS = new Set(['--show-origin', '--show-scope', '--null', '-
 const CONFIG_READ_VALUE_FLAGS = new Set(['--type', '-t', '--default', '--file', '-f', '--blob', '--url']);
 
 const CONFIG_WRITE =
-  'git config schrijft de git-configuratie; een sleutel als core.fsmonitor start later een programma buiten de sandbox. Subagent: alleen lezen (--get, --list, get, list); hoofdsessie: de eigenaar beslist (ADR 0045)';
+  'git config writes the git configuration; a key such as core.fsmonitor later starts a program outside the sandbox. Subagent: read only (--get, --list, get, list); main session: the owner decides (ADR 0045)';
 
 /**
  * Git calls that can durably put a program in the repository that the hooks later start outside the sandbox:
@@ -2479,9 +2479,9 @@ export function gitPersistsProgram(args) {
   const found = [];
   if (subcommand === 'config' && !configReadsOnly(rest)) found.push(CONFIG_WRITE);
   if (config.some((setting) => /^alias\./i.test(setting)))
-    found.push('git -c alias.…: het rolhek ziet niet welk subcommando de alias start; roep het subcommando zelf aan');
+    found.push('git -c alias.…: the role gate does not see which subcommand the alias starts; call the subcommand itself');
   const template = rest.some((arg) => abbreviates(arg, '--template', 3)) || config.some((setting) => /^init\.templatedir/i.test(setting));
-  if (subcommand === 'init' && template) found.push('git init met een template zet hooks in .git/hooks; verboden zonder de eigenaar');
+  if (subcommand === 'init' && template) found.push('git init with a template puts hooks in .git/hooks; forbidden without the owner');
   return found;
 }
 
@@ -2628,8 +2628,8 @@ function verborgenGhIssue(program, args) {
 function ghAliasReden(args) {
   const [first = ''] = ghCommandWords(args);
   if (first === 'alias' && args.some((arg) => arg === 'set' || arg === 'import'))
-    return 'subagent: gh alias set/import kan een schrijvende opdracht verbergen (ADR 0059)';
-  if (first !== '' && !GH_GROUPS.has(first)) return `subagent: gh ${first} is geen ingebouwde gh-groep (alias of extensie; ADR 0059)`;
+    return 'subagent: gh alias set/import can hide a writing command (ADR 0059)';
+  if (first !== '' && !GH_GROUPS.has(first)) return `subagent: gh ${first} is not a built-in gh group (alias or extension; ADR 0059)`;
   return '';
 }
 
@@ -2646,7 +2646,7 @@ function ghIssue(argv, { role, ctx, setsGhEnv }, decision) {
   const [word = '', ...args] = argv;
   const program = programName(word);
   if (verborgenGhIssue(program, args)) {
-    gate(decision, role, `gh issue binnen ${program} (string, substitutie of omhulsel): het rolhek kijkt daar niet in; gebruik een los gh-commando (ADR 0059)`);
+    gate(decision, role, `gh issue inside ${program} (string, substitution or wrapper): the role gate does not look in there; use a separate gh command (ADR 0059)`);
     return;
   }
   const alias = program === 'gh' && role !== 'hoofdsessie' ? ghAliasReden(args) : '';
@@ -2654,18 +2654,18 @@ function ghIssue(argv, { role, ctx, setsGhEnv }, decision) {
   const action = program === 'gh' ? ghIssueAction(args) : '';
   if (action === '') return;
   if (role !== 'hoofdsessie') {
-    decision.deny.push(`subagent: gh issue ${action} doet alleen de hoofdsessie (ADR 0059)`);
+    decision.deny.push(`subagent: gh issue ${action} is done only by the main session (ADR 0059)`);
     return;
   }
   // Spec template-repo AC-3: the target is `template.repository`, in the template and in an app (ADR 0059); no fallback.
   const repository = ctx.config.template?.repository;
   const reden = repository === undefined
-    ? 'template.repository ontbreekt in .claude/gates.json'
+    ? 'template.repository is missing from .claude/gates.json'
     : action === 'create'
       ? leerpuntAfwijking(args, repository, setsGhEnv)
       : bijwerkAfwijking(action, args, { repository, setsGhEnv });
   const adr = action === 'create' ? 'ADR 0059' : 'ADR 0101';
-  if (reden !== '') decision.ask.push(`gh issue ${action} buiten de leerpuntvorm: ${reden} (${adr})`);
+  if (reden !== '') decision.ask.push(`gh issue ${action} outside the lesson form: ${reden} (${adr})`);
 }
 
 // Spec leerlus-bewijs AC-11 (ADR 0101 point 5): per action the options next to `--repo`, as long name; short forms through GH_KORT.
@@ -2687,19 +2687,19 @@ const GETAL = /^\d+$/;
  */
 function bijwerkAfwijking(action, args, { repository, setsGhEnv }) {
   const toegestaan = BIJWERK_OPTIES.get(action);
-  if (toegestaan === undefined) return `alleen comment, edit en close hebben een leerpuntvorm; ${action} vraagt toestemming`;
-  if (setsGhEnv) return 'GH_REPO of GH_HOST verlegt het doel';
-  if (args.some((arg) => /\$\(|`/.test(arg))) return 'commandosubstitutie in het commando; zet de tekst in --body-file';
+  if (toegestaan === undefined) return `only comment, edit and close have a lesson form; ${action} asks for permission`;
+  if (setsGhEnv) return 'GH_REPO or GH_HOST moves the target';
+  if (args.some((arg) => /\$\(|`/.test(arg))) return 'command substitution in the command; put the text in --body-file';
   const { opties, woorden, fout } = leesGhArgs(args);
   if (fout !== '') return fout;
   const vreemd = opties.find(({ naam }) => naam !== '--repo' && !toegestaan.has(naam));
-  if (vreemd !== undefined) return `optie ${vreemd.naam} hoort niet bij de vorm (alleen ${[...toegestaan].join(', ')} en --repo)`;
+  if (vreemd !== undefined) return `option ${vreemd.naam} is not part of the form (only ${[...toegestaan].join(', ')} and --repo)`;
   const repos = optieWaarden(opties, '--repo');
   if (repos.length !== 1 || (repos[0] ?? '').toLowerCase() !== repository.toLowerCase())
-    return `--repo moet precies één keer ${repository} zijn`;
+    return `--repo must be ${repository} exactly once`;
   const [groep, actie, nummer = '', ...meer] = woorden;
   if (groep !== 'issue' || actie !== action || !GETAL.test(nummer) || meer.length > 0)
-    return 'precies één issuenummer als getal (geen URL, geen tweede nummer)';
+    return 'exactly one issue number as a number (no URL, no second number)';
   return bijwerkOptieAfwijking(action, opties);
 }
 
@@ -2715,7 +2715,7 @@ function leesGhArgs(args) {
   const woorden = [];
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index] ?? '';
-    if (arg === '--') return { opties, woorden, fout: '`--` (einde van de opties) hoort niet bij de vorm' };
+    if (arg === '--') return { opties, woorden, fout: '`--` (end of the options) is not part of the form' };
     if (!arg.startsWith('-') || arg === '-') {
       woorden.push(arg);
       continue;
@@ -2755,11 +2755,11 @@ function optieWaarden(opties, naam) {
 function bijwerkOptieAfwijking(action, opties) {
   const bestanden = optieWaarden(opties, '--body-file');
   const titels = optieWaarden(opties, '--title');
-  if (bestanden.some((pad) => pad === undefined || pad === '' || pad === '-')) return '--body-file met een pad, geen stdin (-)';
-  if (titels.some((titel) => titel === undefined || titel === '')) return '--title zonder waarde';
-  if (action === 'comment' && bestanden.length !== 1) return 'comment met precies één --body-file';
+  if (bestanden.some((pad) => pad === undefined || pad === '' || pad === '-')) return '--body-file with a path, no stdin (-)';
+  if (titels.some((titel) => titel === undefined || titel === '')) return '--title without a value';
+  if (action === 'comment' && bestanden.length !== 1) return 'comment with exactly one --body-file';
   if (action === 'edit' && (bestanden.length > 1 || titels.length > 1 || bestanden.length + titels.length === 0))
-    return 'edit met --title en/of --body-file, elk hooguit één keer';
+    return 'edit with --title and/or --body-file, each at most once';
   return action === 'close' ? sluitAfwijking(opties) : '';
 }
 
@@ -2773,7 +2773,7 @@ function sluitAfwijking(opties) {
   const alsDuplicaat = duplicaat.length === 1 && GETAL.test(duplicaat[0] ?? '') && redenen.length === 0;
   const alsOpgelost = redenen.length === 1 && redenen[0] === 'completed' && duplicaat.length === 0;
   if (alsDuplicaat || alsOpgelost) return '';
-  return 'close alleen met precies één --duplicate-of <getal> (geen URL) of precies één --reason completed, niet beide';
+  return 'close only with exactly one --duplicate-of <number> (no URL) or exactly one --reason completed, not both';
 }
 
 /**
@@ -2783,13 +2783,13 @@ function sluitAfwijking(opties) {
  * @param {boolean} setsGhEnv
  */
 function leerpuntAfwijking(args, repository, setsGhEnv) {
-  if (setsGhEnv) return 'GH_REPO of GH_HOST verlegt het doel';
-  if (args.some((arg) => /\$\(|`/.test(arg))) return 'commandosubstitutie in het commando; zet de tekst in --body-file';
+  if (setsGhEnv) return 'GH_REPO or GH_HOST moves the target';
+  if (args.some((arg) => /\$\(|`/.test(arg))) return 'command substitution in the command; put the text in --body-file';
   const repos = optionValues(args, ['--repo', '-R']);
   const labels = optionValues(args, ['--label', '-l']);
   if (repos.length !== 1 || (repos[0] ?? '').toLowerCase() !== repository.toLowerCase())
-    return `--repo moet precies één keer ${repository} zijn`;
-  if (labels.length !== 1 || (labels[0] ?? '').toLowerCase() !== LEERPUNT) return `precies één --label ${LEERPUNT}, geen ander label`;
+    return `--repo must be ${repository} exactly once`;
+  if (labels.length !== 1 || (labels[0] ?? '').toLowerCase() !== LEERPUNT) return `exactly one --label ${LEERPUNT}, no other label`;
   return '';
 }
 
@@ -2847,17 +2847,17 @@ export function ghForbidden(rawArgs, expanded = []) {
   const api = group === 'api' ? apiCall(args.slice(1)) : null;
   /** @type {string[]} */
   const found = [];
-  if (group !== '' && !GH_GROUPS.has(group)) found.push(`gh ${group}: onbekende opdracht (mogelijk een alias), voor elke rol geweigerd`);
-  if (group === 'alias' && (action === 'set' || action === 'import')) found.push('gh alias set/import: een alias omzeilt het rolhek');
-  if (group === 'pr' && prAction === 'review') found.push('gh pr review: de agent keurt nooit zelf goed (AGENTS.md)');
-  if (zetLabel(rawArgs)) found.push('een PR-label zet alleen de eigenaar, voor elke rol (R-ROLE-08)');
+  if (group !== '' && !GH_GROUPS.has(group)) found.push(`gh ${group}: unknown command (possibly an alias), refused for every role`);
+  if (group === 'alias' && (action === 'set' || action === 'import')) found.push('gh alias set/import: an alias bypasses the role gate');
+  if (group === 'pr' && prAction === 'review') found.push('gh pr review: the agent never approves itself (AGENTS.md)');
+  if (zetLabel(rawArgs)) found.push('only the owner sets a PR label, for every role (R-ROLE-08)');
   if (api !== null) found.push(...apiUnreadable(api, expanded));
-  if (api !== null && apiVerzetMain(api)) found.push('gh api: main verwijderen of verzetten is verboden, voor elke rol');
-  if (api !== null && apiWritesSelfReview(api)) found.push('gh api: labels, reviews en statussen zet alleen de eigenaar');
+  if (api !== null && apiVerzetMain(api)) found.push('gh api: deleting or moving main is forbidden, for every role');
+  if (api !== null && apiWritesSelfReview(api)) found.push('gh api: only the owner sets labels, reviews and statuses');
   if (api !== null && apiWritesReviewComment(api))
-    found.push('gh api: een reviewopmerking wijzigen of wissen doet alleen de eigenaar, voor elke rol (ADR 0098)');
+    found.push('gh api: only the owner changes or deletes a review comment, for every role (ADR 0098)');
   if ((group === 'pr' && prAction === 'merge') || (api !== null && apiMerges(api)))
-    found.push('mergen (ook auto-merge) doet alleen de eigenaar, voor elke rol (WS-04)');
+    found.push('only the owner merges (also auto-merge), for every role (WS-04)');
   return found;
 }
 
@@ -2924,9 +2924,9 @@ function apiUnreadable({ endpoint, options }, expanded) {
   const hidden = (/** @type {ApiOption} */ { value, word }) =>
     expanded.includes(word) || UNREADABLE_QUERY.test(value) || /^[^=]*=@/.test(value);
   if (isGraphql(endpoint) && (options.some(({ name }) => name === 'input') || query.some(hidden)))
-    return ['gh api graphql met een niet-letterlijke query ($(…), shell-variabele, \\, @file of --input) is verboden, voor elke rol'];
+    return ['gh api graphql with a non-literal query ($(…), shell variable, \\, @file or --input) is forbidden, for every role'];
   if (UNREADABLE.test(endpoint) && apiMutates({ endpoint, options, args: [] }))
-    return ['gh api: een schrijvende aanroep naar een onleesbaar endpoint is verboden, voor elke rol'];
+    return ['gh api: a writing call to an unreadable endpoint is forbidden, for every role'];
   return [];
 }
 
@@ -3046,10 +3046,10 @@ function shortCluster(options, arg, next) {
 // `mcp__plugin_engineering_github__…`); `create_pull_request` falls outside it (ADR 0078 point 4).
 const MCP_SCHRIJVEN = /^mcp__.+__(?:push_files|create_or_update_file|delete_file)$/;
 // AC-16: the reason of the main rule for `git push`; with this reason the network form gives no second message.
-const PUSH_MAIN_REDEN = 'push naar main is verboden; open een PR';
-const MCP_SCHRIJVEN_REDEN = 'Push met `git push origin HEAD` als los commando; deze route slaat lefthook over';
+const PUSH_MAIN_REDEN = 'push to main is forbidden; open a PR';
+const MCP_SCHRIJVEN_REDEN = 'Push with `git push origin HEAD` as a separate command; this route skips lefthook';
 const NETWERK_SANDBOX =
-  'buiten deze vorm draait het in de sandbox, zonder token-proxy en signeerdienst (docs/ENVIRONMENT.md, "Cloud: commit, push, PR en bewijs")';
+  'outside this form it runs in the sandbox, without the token proxy and signing service (docs/ENVIRONMENT.md, "Cloud: commit, push, PR en bewijs")';
 // These prefixes have their own rule (`decideKitScript`).
 const NETWERK_EIGEN_REGEL = new Set(['pnpm pr:merge', 'pnpm pr:resolve', 'pnpm pr:log']);
 const GH_DELETE_VORM = 'gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<branch>"';
@@ -3104,14 +3104,14 @@ function decideNetwerkvorm(command, ctx, decision) {
 
 // Spec rolhek-leerpunten/AC-8: a refusal stops the whole command, also the parts that are no network form.
 const NETWERK_DEELS =
-  'niets van dit commando is uitgevoerd, ook de andere delen niet: draai elk deel als eigen aanroep (spec rolhek-leerpunten/AC-8)';
+  'nothing of this command ran, the other parts neither: run each part as its own call (spec rolhek-leerpunten/AC-8)';
 
 /**
  * Spec rolhek-leerpunten/AC-6 (#962): the local settings miss patterns of the hit group, so the demanded form also runs
  * in the sandbox. @param {readonly string[]} ontbreekt
  */
 function netwerkDrift(ontbreekt) {
-  return `je lokale .claude/settings.json en settings.local.json missen in sandbox.excludedCommands: ${ontbreekt.join(', ')}, dus ook deze vorm draait in de sandbox; de eigenaar werkt de hoofdcheckout bij naar main (docs/ENVIRONMENT.md, "Grens van de sandbox") (spec rolhek-leerpunten/AC-6)`;
+  return `sandbox.excludedCommands of your local .claude/settings.json and settings.local.json lacks: ${ontbreekt.join(', ')}, so this form runs in the sandbox too; the owner updates the main checkout to main (docs/ENVIRONMENT.md, "Grens van de sandbox") (spec rolhek-leerpunten/AC-6)`;
 }
 
 /** The segments of the command and, recursively, of every `$(…)` and backtick substitution. @param {string} command @returns {Command[]} */
@@ -3195,8 +3195,8 @@ function alleTekstGelezen(command, tokens) {
  */
 function netwerkReden(sleutel, groep, verwijdert) {
   const vorm = sleutel === 'git commit'
-    ? 'git commit -F <bestand>'
-    : groep.map(({ woorden, open }) => `${woorden.join(' ')}${open ? ' …' : ''}`).join(' of ');
-  const reden = `Netwerkvorm: draai dit als los commando in de vorm ${vorm}; ${NETWERK_SANDBOX}`;
-  return verwijdert ? `${reden}; een remote branch verwijder je met ${GH_DELETE_VORM}` : reden;
+    ? 'git commit -F <file>'
+    : groep.map(({ woorden, open }) => `${woorden.join(' ')}${open ? ' …' : ''}`).join(' or ');
+  const reden = `Network form: run this as a separate command in the form ${vorm}; ${NETWERK_SANDBOX}`;
+  return verwijdert ? `${reden}; you delete a remote branch with ${GH_DELETE_VORM}` : reden;
 }
