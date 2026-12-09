@@ -39,7 +39,7 @@ import { toolchainProbleemIn } from '../../scripts/kit/toolchain.mjs';
 //   - stdout is one line (ending in \n) or absent/empty; exit is always 0.
 //   - log file: `<env.HOME>/.cache/werkstraat/toolchain-herstel.log` (stdout+stderr of the script).
 //   rails/hooks/werkstraat.mjs: subcommand `toolchain-herstel` (runs toolchainHerstel with deps.root = project root,
-//   deps.env = process.env); on an unexpected error it writes `✗ toolchain-herstel faalde: <melding> (meld dit; de sessie start gewoon)`
+//   deps.env = process.env); on an unexpected error it writes `✗ toolchain-herstel failed: <melding> (report this; the session starts as usual)`
 //   to stdout and ends with exit 0.
 const REPO = path.join(import.meta.dirname, '../..');
 const LEEG_RESULTAAT = { stdout: undefined, exit: 0 };

@@ -628,11 +628,6 @@
     },
     {
       "file": "test/hooks/rolhek-aanvalscorpus.ts",
-      "text": " `zelfladend.mjs`: '<pad> is een zelfladend pad (spec rolhek-vooraf AC-3): …'.",
-      "class": "quote"
-    },
-    {
-      "file": "test/hooks/rolhek-aanvalscorpus.ts",
       "text": " Netwerkvorm (spec cloud-netwerkvorm, Design point 2): 'Netwerkvorm: draai dit als los commando in de vorm <vorm>;",
       "class": "quote"
     },

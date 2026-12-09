@@ -344,7 +344,7 @@ describe('english-conversion-expand/AC-16: padtabel reads the English path table
   );
 
   // Randgevallen "vrij as a written value": vrij is the default write level and never written in a row; `free` is refused
-  // the same way, with the raw word it read (an English input that a reader refuses gets the Dutch message).
+  // the same way, with the raw word it read (an English input that a reader refuses gets the same message as the Dutch input).
   test.each([
     ['free', { write: 'free' }, 'free'],
     ['vrij under the English key', { write: 'vrij' }, 'vrij'],

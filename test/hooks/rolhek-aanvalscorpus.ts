@@ -54,7 +54,7 @@ export const FRAGMENT: Readonly<Record<Regel, readonly string[]>> = {
   'leeslijst-reviewer': ['reviewer: alleen lezen (', 'spec rolhek-lezen/AC-12'],
   // `gate()` in `decideByRole`: '<pad> is een beschermd pad (framework §10): wijzigen vraagt akkoord van de eigenaar'.
   'beschermd-pad': ['is een beschermd pad (framework §10): wijzigen vraagt akkoord van de eigenaar'],
-  // `zelfladend.mjs`: '<pad> is een zelfladend pad (spec rolhek-vooraf AC-3): …'.
+  // `zelfladend.mjs`: '<pad> is a self-loading path (spec rolhek-vooraf AC-3): …'.
   'zelfladend-bestand': ['is a self-loading path (spec rolhek-vooraf AC-3)'],
   // `gitForbidden`.
   'git-verbod': ['force-push is verboden'],

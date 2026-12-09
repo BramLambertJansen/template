@@ -256,7 +256,7 @@ export function nederlandseSchaduwRegel(regel) {
 }
 
 /**
- * Why a row is not readable (the text after `paden.<glob>: `); `rij zonder kolom` for `{}`, which is readable. Reads the
+ * Why a row is not readable (the text after `paden.<glob>: `); `row without a column` for `{}`, which is readable. Reads the
  * English columns and values; both names of one column is an error that names both (D8).
  * @param {unknown} rij @returns {string[]}
  */
