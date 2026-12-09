@@ -1,12 +1,13 @@
 // Shared helper for the part tests of phase 6 of the English conversion (spec english-conversion-strings, Check rule 7;
 // lessons #1220, #1259, #1298). One place for the standard part checks over a fixture
 // `test/scripts/fixtures/english-conversion/strings/<part>.json` with `part`, `area` (a path prefix or a list of them),
-// `base` (the merge-base SHA), `files`, `acIds` (each id stored split as `{ ns, ac }`; `ns` is empty for a bare id), `kept` (`{ file, text, class,
+// `base` (the merge-base SHA), `files`, `acIds` (each id stored split as `{ ns, ac }`), `kept` (`{ file, text, class,
 // owner? }`) and `deferred` (`{ file, reason, ac: { ns, ac } }`). `partFindings` returns one list per check:
 //   a. unkept    a Dutch unit of the configured kinds outside the kept list, in a listed file at the head
 //   b. stale     a kept entry of class parsed-dutch, dutch-on-purpose or quote whose text is no longer a unit of its
 //                file, or an entry with a class outside the set; a gone ui-text or other-track entry is released (D10)
-//   c. lost      an AC id a listed file named at the base, no longer named as a whole word
+//   c. lost      a namespaced AC id a listed file named at the base, no longer named as a whole word (a bare `AC-n`
+//                is not pinned)
 //   d. coverage  at the base (`git ls-tree` of the area, each file read with `git show <base>:<file>`): every file with a
 //                Dutch unit or a recall hit is listed or deferred, and every listed file has one
 //   e. recall    a unit at the head holding a word of the kit's .kit/parser-dutch-words.json that `isDutch` misses
@@ -98,8 +99,7 @@ const acRef = (value: unknown): AcRef | null =>
   isRecord(value) && typeof value.ns === 'string' && typeof value.ac === 'number'
     ? { ns: value.ns, ac: value.ac }
     : null;
-/** `<ns>/AC-<n>`, or a bare `AC-<n>` when the id named no namespace (`ns` empty). */
-const joinAc = (id: AcRef): string => (id.ns === '' ? `AC-${String(id.ac)}` : `${id.ns}/AC-${String(id.ac)}`);
+const joinAc = (id: AcRef): string => `${id.ns}/AC-${String(id.ac)}`;
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
 
 /** The fixture fields as the checks read them; a missing or malformed field reads as empty. */
@@ -274,9 +274,13 @@ export function partFindings(root: string, raw: unknown, config: PartConfig): Pa
   return findings;
 }
 
-/** The AC ids a text names, in the form the AC coverage reads them; a part fixture stores the ids of each file split. */
+/**
+ * The namespaced AC ids a text names (`<ns>/AC-n`), in the form the AC coverage reads them. A part fixture stores the
+ * ids of each file split as `{ ns, ac }`, so a bare `AC-n` cannot be stored; only namespaced ids are pinned, as in
+ * phase 5 (spec english-conversion-strings, D5).
+ */
 export const namedAcIds = (value: string): Set<string> =>
-  new Set([...value.matchAll(AC_PATTERN)].map((match) => match[0]));
+  new Set([...value.matchAll(AC_PATTERN)].filter((match) => match[1] !== undefined).map((match) => match[0]));
 
 /** The whole AC id of a part, written as a literal in the part file so the AC coverage finds it there. */
 export type StringsPartAc = `english-conversion-strings/AC-${number}`;

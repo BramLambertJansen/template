@@ -36,39 +36,9 @@
   ],
   "acIds": {
     "scripts/kit/depcruise.mjs": [],
-    "scripts/kit/dependency-achterstand.mjs": [
-      {
-        "ns": "",
-        "ac": 2
-      },
-      {
-        "ns": "",
-        "ac": 4
-      },
-      {
-        "ns": "",
-        "ac": 5
-      },
-      {
-        "ns": "",
-        "ac": 6
-      },
-      {
-        "ns": "",
-        "ac": 7
-      },
-      {
-        "ns": "",
-        "ac": 9
-      }
-    ],
+    "scripts/kit/dependency-achterstand.mjs": [],
     "scripts/kit/doc-refs.mjs": [],
-    "scripts/kit/draai-proef.mjs": [
-      {
-        "ns": "",
-        "ac": 8
-      }
-    ],
+    "scripts/kit/draai-proef.mjs": [],
     "scripts/kit/feiten-secties.mjs": [
       {
         "ns": "english-conversion-expand",
@@ -119,22 +89,6 @@
     ],
     "scripts/kit/feiten.mjs": [
       {
-        "ns": "",
-        "ac": 1
-      },
-      {
-        "ns": "",
-        "ac": 13
-      },
-      {
-        "ns": "",
-        "ac": 25
-      },
-      {
-        "ns": "",
-        "ac": 35
-      },
-      {
         "ns": "agent-samenvoegen",
         "ac": 13
       },
@@ -160,37 +114,10 @@
       }
     ],
     "scripts/kit/foutcode-status.mjs": [],
-    "scripts/kit/g2-copy.mjs": [
-      {
-        "ns": "",
-        "ac": 15
-      }
-    ],
-    "scripts/kit/gate-fast.mjs": [
-      {
-        "ns": "",
-        "ac": 19
-      },
-      {
-        "ns": "",
-        "ac": 35
-      },
-      {
-        "ns": "",
-        "ac": 4
-      },
-      {
-        "ns": "",
-        "ac": 8
-      }
-    ],
+    "scripts/kit/g2-copy.mjs": [],
+    "scripts/kit/gate-fast.mjs": [],
     "scripts/kit/gates.mjs": [],
-    "scripts/kit/geheugen.mjs": [
-      {
-        "ns": "",
-        "ac": 44
-      }
-    ],
+    "scripts/kit/geheugen.mjs": [],
     "scripts/kit/github-evidence.mjs": [
       {
         "ns": "schaduwmodus",
@@ -205,111 +132,16 @@
         "ac": 30
       }
     ],
-    "scripts/kit/kooi.mjs": [
-      {
-        "ns": "",
-        "ac": 1
-      },
-      {
-        "ns": "",
-        "ac": 19
-      },
-      {
-        "ns": "",
-        "ac": 2
-      },
-      {
-        "ns": "",
-        "ac": 3
-      }
-    ],
-    "scripts/kit/leerpunt-bewijs.mjs": [
-      {
-        "ns": "",
-        "ac": 1
-      },
-      {
-        "ns": "",
-        "ac": 19
-      },
-      {
-        "ns": "",
-        "ac": 3
-      },
-      {
-        "ns": "",
-        "ac": 4
-      }
-    ],
-    "scripts/kit/leerpunt-check.mjs": [
-      {
-        "ns": "",
-        "ac": 13
-      },
-      {
-        "ns": "",
-        "ac": 20
-      },
-      {
-        "ns": "",
-        "ac": 22
-      },
-      {
-        "ns": "",
-        "ac": 5
-      },
-      {
-        "ns": "",
-        "ac": 6
-      }
-    ],
+    "scripts/kit/kooi.mjs": [],
+    "scripts/kit/leerpunt-bewijs.mjs": [],
+    "scripts/kit/leerpunt-check.mjs": [],
     "scripts/kit/leerpunt.mjs": [
-      {
-        "ns": "",
-        "ac": 1
-      },
-      {
-        "ns": "",
-        "ac": 2
-      },
-      {
-        "ns": "",
-        "ac": 21
-      },
       {
         "ns": "AC-21",
         "ac": 22
-      },
-      {
-        "ns": "",
-        "ac": 22
-      },
-      {
-        "ns": "",
-        "ac": 3
-      },
-      {
-        "ns": "",
-        "ac": 4
-      },
-      {
-        "ns": "",
-        "ac": 5
-      },
-      {
-        "ns": "",
-        "ac": 6
       }
     ],
     "scripts/kit/leesbudget.mjs": [
-      {
-        "ns": "",
-        "ac": 1
-      },
-      {
-        "ns": "",
-        "ac": 4
-      },
       {
         "ns": "gate-basis",
         "ac": 5
@@ -337,10 +169,6 @@
     ],
     "scripts/kit/leespad-feiten.mjs": [
       {
-        "ns": "",
-        "ac": 45
-      },
-      {
         "ns": "english-conversion-expand",
         "ac": 37
       },
@@ -350,10 +178,6 @@
       }
     ],
     "scripts/kit/leespad.mjs": [
-      {
-        "ns": "",
-        "ac": 35
-      },
       {
         "ns": "english-conversion-expand",
         "ac": 19
@@ -377,24 +201,7 @@
     ],
     "scripts/kit/main-achterstand.mjs": [],
     "scripts/kit/mapindeling.mjs": [],
-    "scripts/kit/merge-door.mjs": [
-      {
-        "ns": "",
-        "ac": 1
-      },
-      {
-        "ns": "",
-        "ac": 12
-      },
-      {
-        "ns": "",
-        "ac": 13
-      },
-      {
-        "ns": "",
-        "ac": 2
-      }
-    ],
+    "scripts/kit/merge-door.mjs": [],
     "scripts/kit/meting-schaduw.mjs": [
       {
         "ns": "english-conversion-expand",
@@ -413,32 +220,11 @@
     ],
     "scripts/kit/meting.mjs": [
       {
-        "ns": "",
-        "ac": 19
-      },
-      {
-        "ns": "",
-        "ac": 25
-      },
-      {
-        "ns": "",
-        "ac": 35
-      },
-      {
-        "ns": "",
-        "ac": 44
-      },
-      {
         "ns": "english-conversion-expand",
         "ac": 25
       }
     ],
-    "scripts/kit/migratie-volgorde.mjs": [
-      {
-        "ns": "",
-        "ac": 7
-      }
-    ]
+    "scripts/kit/migratie-volgorde.mjs": []
   },
   "kept": [
     {
