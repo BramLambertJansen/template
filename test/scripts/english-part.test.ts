@@ -31,7 +31,7 @@ interface HelperModule {
 }
 interface AcRef {
   ns: string;
-  ac: number;
+  ac: number | string;
 }
 interface KeptEntry {
   file: string;
@@ -267,6 +267,34 @@ describe('english-conversion-strings/AC-7: (c) AC ids of the base', () => {
     const repo = partRepo({}, { 'src/a.ts': sourceFile('The file could not be read', joinId(NS, 31)) });
     const findings = await judge({ repo });
     expect(names(findings.lost, 'src/a.ts'), JSON.stringify(findings)).toBe(true);
+  });
+
+  // A bare id (no namespace) and an id with a letter suffix, as AC_ID reads them; stored split as `{ ns: '', ac }`.
+  const bare = ['AC', '10'].join('-');
+  const suffixed = ['AC', '5b'].join('-');
+  const allIds = [joinId(NS, 3), bare, suffixed].join(', ');
+  const acIds = {
+    'src/a.ts': [
+      { ns: NS, ac: 3 },
+      { ns: '', ac: 10 },
+      { ns: '', ac: '5b' },
+    ],
+  };
+
+  test('english-conversion-strings/AC-7: a bare and a suffixed AC id read back from the fixture are green while the file still names them', async () => {
+    const repo = partRepo(
+      { 'src/a.ts': sourceFile(nlString, allIds) },
+      { 'src/a.ts': sourceFile('The file could not be read', allIds) },
+    );
+    expect(await judge({ repo, fixture: { acIds } })).toEqual(EMPTY);
+  });
+
+  test('english-conversion-strings/AC-7: a bare and a suffixed AC id the file no longer names are lost under their whole id', async () => {
+    const repo = partRepo({ 'src/a.ts': sourceFile(nlString, allIds) });
+    const findings = await judge({ repo, fixture: { acIds } });
+    expect([...findings.lost].sort(), JSON.stringify(findings)).toEqual(
+      [`src/a.ts: ${bare} lost`, `src/a.ts: ${suffixed} lost`].sort(),
+    );
   });
 });
 

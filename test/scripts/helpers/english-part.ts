@@ -1,7 +1,7 @@
 // Shared helper for the part tests of phase 6 of the English conversion (spec english-conversion-strings, Check rule 7;
 // lessons #1220, #1259, #1298). One place for the standard part checks over a fixture
 // `test/scripts/fixtures/english-conversion/strings/<part>.json` with `part`, `area` (a path prefix or a list of them),
-// `base` (the merge-base SHA), `files`, `acIds` (each id stored split as `{ ns, ac }`), `kept` (`{ file, text, class,
+// `base` (the merge-base SHA), `files`, `acIds` (each id stored split as `{ ns, ac }`; `ns` '' for a bare id, `ac` a string for a suffix), `kept` (`{ file, text, class,
 // owner? }`) and `deferred` (`{ file, reason, ac: { ns, ac } }`). `partFindings` returns one list per check:
 //   a. unkept    a Dutch unit of the configured kinds outside the kept list, in a listed file at the head
 //   b. stale     a kept entry of class parsed-dutch, dutch-on-purpose or quote whose text is no longer a unit of its
@@ -18,7 +18,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { AC_ID, heelWoord } from '../../../rails/hooks/lib/ac-dekking.mjs';
+import { AC_ID, AC_NR, heelWoord } from '../../../rails/hooks/lib/ac-dekking.mjs';
 import { extractUnits } from '../../../scripts/kit/check-language.mjs';
 import { isDutch, readParserKeywords } from '../../../scripts/kit/language-detector.mjs';
 import { inTemplate } from '../../../scripts/kit/template-release.mjs';
@@ -59,8 +59,10 @@ interface Unit {
   line: number;
 }
 interface AcRef {
+  /** The namespace; empty for a bare id (`AC-10`). */
   ns: string;
-  ac: number;
+  /** The number, or a numbered string with a letter suffix (`'5b'`). */
+  ac: number | string;
 }
 interface Kept {
   file: string;
@@ -94,11 +96,15 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const strings = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
 const records = (value: unknown): Record<string, unknown>[] => (Array.isArray(value) ? value.filter(isRecord) : []);
+/** A whole AC number as `AC_NR` reads it (`AC-5`, `AC-5b`), anchored. */
+const AC_NUMBER = new RegExp(`^${unsafeCast<string>(AC_NR, 'JS module without types')}$`);
+const validAc = (ac: unknown): ac is number | string =>
+  (typeof ac === 'number' && Number.isInteger(ac) && ac >= 0) || (typeof ac === 'string' && AC_NUMBER.test(`AC-${ac}`));
+/** A stored id `{ ns, ac }`: `ns` may be empty (a bare id), `ac` a number or a numbered string with a suffix (`'5b'`). */
 const acRef = (value: unknown): AcRef | null =>
-  isRecord(value) && typeof value.ns === 'string' && typeof value.ac === 'number'
-    ? { ns: value.ns, ac: value.ac }
-    : null;
-const joinAc = (id: AcRef): string => `${id.ns}/AC-${String(id.ac)}`;
+  isRecord(value) && typeof value.ns === 'string' && validAc(value.ac) ? { ns: value.ns, ac: value.ac } : null;
+/** `AC-<ac>` for a bare id, `<ns>/AC-<ac>` otherwise. */
+const joinAc = (id: AcRef): string => (id.ns === '' ? `AC-${String(id.ac)}` : `${id.ns}/AC-${String(id.ac)}`);
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
 
 /** The fixture fields as the checks read them; a missing or malformed field reads as empty. */
