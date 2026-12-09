@@ -32,10 +32,10 @@ export function escapeHtml(value: string): string {
 
 // Only absolute http(s) links; the normalized form (no spaces or line breaks) goes into the mail.
 function safeUrl(url: string): string {
-  if (!URL.canParse(url)) throw new Error('mail: alleen absolute http(s)-links');
+  if (!URL.canParse(url)) throw new Error('mail: only absolute http(s) links');
   const parsed = new URL(url);
   if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
-    throw new Error(`mail: alleen http(s)-links, niet ${parsed.protocol}`);
+    throw new Error(`mail: only http(s) links, not ${parsed.protocol}`);
   }
   return parsed.href;
 }

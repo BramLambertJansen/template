@@ -19,7 +19,7 @@ export interface DevAuthSteps {
 }
 
 function failed(path: string, error: unknown): Error {
-  return new Error(`dev-login: ${path} mislukte (draait de seed?)`, { cause: error });
+  return new Error(`dev-login: ${path} failed (is the seed running?)`, { cause: error });
 }
 
 export function devAuthSteps(auth: Auth): DevAuthSteps {
@@ -69,7 +69,7 @@ export function createDevLogin<Name extends string>(steps: DevAuthSteps, config:
   return async (requested, incoming) => {
     const role = roles.parse(requested);
     const account = role === null ? undefined : seedAccounts[role];
-    if (account === undefined) throw new Error('dev-login: de rol staat niet in het register van de app');
+    if (account === undefined) throw new Error('dev-login: the role is not in the registry of the app');
     const signedIn = await steps.signIn(account.email, SEED_DEMO_WACHTWOORD, headersWith(incoming, []));
     if (!roles.isBeheer(role)) return signedIn;
     const verified = await steps.verifyTotp(totpCode(SEED_ADMIN_TOTP_SLEUTEL), headersWith(incoming, signedIn));

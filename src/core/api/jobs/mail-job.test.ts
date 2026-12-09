@@ -113,7 +113,7 @@ function build(options: Options, send: (mail: { kind: string; userId: string }) 
           return Promise.resolve({ rows: [{ ok: marks, mark_mail_sent: marks, mark_mail_failed: marks }] });
         },
       },
-      'test: alleen execute wordt door de mail-taak gebruikt',
+      'test: only execute is used by the mail job',
     );
     return { ran: true, value: await work(tx) };
   };
@@ -126,7 +126,7 @@ function build(options: Options, send: (mail: { kind: string; userId: string }) 
     purgeAppTables: () => Promise.resolve({}),
     sendCoreMail,
   }).find((candidate): candidate is JobDefinition => candidate.name === 'core.mail');
-  if (job === undefined) throw new Error('core.mail ontbreekt in coreJobs');
+  if (job === undefined) throw new Error('core.mail is missing from coreJobs');
   return {
     events,
     calls,
@@ -151,8 +151,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('één rij per claim', () => {
-  test('outbox/AC-47: een ronde met 3 wachtende rijen claimt met p_limit 1 en p_max_attempts MAIL_MAX_ATTEMPTS, steeds na het markeren van de vorige', async () => {
+describe('one row per claim', () => {
+  test('outbox/AC-47: a round with 3 waiting rows claims with p_limit 1 and p_max_attempts MAIL_MAX_ATTEMPTS, each time after marking the previous one', async () => {
     const { events, calls, run } = build({ waiting: rows(3) }, ok);
 
     await run();
@@ -174,7 +174,7 @@ describe('één rij per claim', () => {
     for (const claim of claims) expect(claim.params).toStrictEqual([1, MAIL_LEASE_SECONDS, MAIL_MAX_ATTEMPTS]);
   });
 
-  test('outbox/AC-47: de ronde stopt na MAIL_CLAIM_BATCH claims, ook als er nog rijen wachten', async () => {
+  test('outbox/AC-47: the round stops after MAIL_CLAIM_BATCH claims, even if rows are still waiting', async () => {
     const { events, sendCoreMail, run } = build({ waiting: rows(MAIL_CLAIM_BATCH + 5) }, ok);
 
     await run();
@@ -183,7 +183,7 @@ describe('één rij per claim', () => {
     expect(sendCoreMail).toHaveBeenCalledTimes(MAIL_CLAIM_BATCH);
   });
 
-  test('outbox/AC-47: zonder wachtende rij: één claim, niets verstuurd, niets gemarkeerd', async () => {
+  test('outbox/AC-47: without a waiting row: one claim, nothing sent, nothing marked', async () => {
     const { events, sendCoreMail, run } = build({ waiting: [] }, ok);
 
     await run();
@@ -192,7 +192,7 @@ describe('één rij per claim', () => {
     expect(sendCoreMail).not.toHaveBeenCalled();
   });
 
-  test('outbox/AC-47: claimen via de try-variant van withJob, markeren via de wachtende variant ({ wait: true })', async () => {
+  test('outbox/AC-47: claiming via the try variant of withJob, marking via the waiting variant ({ wait: true })', async () => {
     const { calls, run } = build({ waiting: rows(1) }, ok);
 
     await run();
@@ -203,7 +203,7 @@ describe('één rij per claim', () => {
     expect(sent?.options?.wait).toBe(true);
   });
 
-  test('outbox/AC-47: een claim die niet draait (andere instantie claimt) slaat de ronde over zonder fout of verzending', async () => {
+  test('outbox/AC-47: a claim that does not run (another instance claims) skips the round without an error or a send', async () => {
     const { events, sendCoreMail, run } = build({ waiting: rows(2), claimRuns: false }, ok);
 
     await expect(run()).resolves.toBeUndefined();
@@ -212,7 +212,7 @@ describe('één rij per claim', () => {
     expect(sendCoreMail).not.toHaveBeenCalled();
   });
 
-  test('outbox/AC-47: de verzending krijgt kind en gebruiker van de geclaimde rij en gebeurt buiten elke withJob-transactie', async () => {
+  test('outbox/AC-47: the send gets kind and user of the claimed row and happens outside any withJob transaction', async () => {
     const { events, sendCoreMail, run } = build({ waiting: rows(1) }, ok);
 
     await run();
@@ -223,7 +223,7 @@ describe('één rij per claim', () => {
     expect(events.indexOf('sent')).toBe(events.indexOf('send') + 1);
   });
 
-  test('outbox/AC-47: markeren krijgt de id en de attempts uit de claim als p_attempt', async () => {
+  test('outbox/AC-47: marking gets the id and the attempts from the claim as p_attempt', async () => {
     const { calls, run } = build({ waiting: [{ userId: 'u1', attempts: 3 }] }, ok);
 
     await run();
@@ -233,7 +233,7 @@ describe('één rij per claim', () => {
   });
 });
 
-describe('uitkomsten en backoff', () => {
+describe('outcomes and backoff', () => {
   test.each([
     [1, MAIL_BACKOFF_SECONDS[0]],
     [2, MAIL_BACKOFF_SECONDS[1]],
@@ -243,7 +243,7 @@ describe('uitkomsten en backoff', () => {
     [6, MAIL_BACKOFF_SECONDS[3]],
     [99, MAIL_BACKOFF_SECONDS[3]],
   ])(
-    'outbox/AC-47: een mislukte verzending na poging %i geeft backoff %i seconden (nooit undefined)',
+    'outbox/AC-47: a failed send after attempt %i gives backoff %i seconds (never undefined)',
     async (attempts, backoff) => {
       const { calls, run } = build({ waiting: [{ userId: 'u1', attempts }] }, () =>
         Promise.reject(new MailSendError()),
@@ -257,7 +257,7 @@ describe('uitkomsten en backoff', () => {
     },
   );
 
-  test('outbox/AC-47: de backoff na poging 5 of hoger is MAIL_BACKOFF_SECONDS[3]', () => {
+  test('outbox/AC-47: the backoff after attempt 5 or higher is MAIL_BACKOFF_SECONDS[3]', () => {
     expect(MAIL_BACKOFF_SECONDS).toHaveLength(4);
     expect(MAIL_MAX_ATTEMPTS).toBe(5);
   });
@@ -266,8 +266,8 @@ describe('uitkomsten en backoff', () => {
     ['AccountNotFoundError', () => Promise.reject(new AccountNotFoundError()), 'NOT_FOUND'],
     ['AccountAlreadyActiveError', () => Promise.reject(new AccountAlreadyActiveError()), 'ALREADY_ACTIVE'],
     ['MailSendError', () => Promise.reject(new MailSendError()), 'SMTP_ERROR'],
-    ['een onverwachte fout', () => Promise.reject(new Error('lock timeout')), 'INTERNAL_ERROR'],
-  ])('outbox/AC-47: %s wordt foutcode %s uit de vaste lijst', async (_label, fail, code) => {
+    ['an unexpected error', () => Promise.reject(new Error('lock timeout')), 'INTERNAL_ERROR'],
+  ])('outbox/AC-47: %s becomes error code %s from the fixed list', async (_label, fail, code) => {
     const { calls, run } = build({ waiting: rows(1) }, fail);
 
     await run();
@@ -276,7 +276,7 @@ describe('uitkomsten en backoff', () => {
     expect(calls.find((call) => call.kind === 'failed')?.params[2]).toBe(code);
   });
 
-  test('outbox/AC-47: een fout bij één rij houdt de ronde niet tegen: de volgende rij wordt nog geclaimd en verstuurd', async () => {
+  test('outbox/AC-47: an error on one row does not stop the round: the next row is still claimed and sent', async () => {
     let first = true;
     const { events, run } = build({ waiting: rows(2) }, () => {
       if (!first) return Promise.resolve();
@@ -290,8 +290,8 @@ describe('uitkomsten en backoff', () => {
   });
 });
 
-describe('lease verloren en logregels', () => {
-  test('outbox/AC-37: geeft markeren false, dan logt de taak lease_lost en gaat gewoon verder met de volgende rij', async () => {
+describe('lease lost and log lines', () => {
+  test('outbox/AC-37: if marking gives false, the job logs lease_lost and simply goes on with the next row', async () => {
     const { events, run } = build({ waiting: rows(2), marks: false }, ok);
 
     await run();
@@ -300,19 +300,19 @@ describe('lease verloren en logregels', () => {
     expect(events.filter((event) => event === 'send')).toHaveLength(2);
   });
 
-  test('outbox/AC-25: logregels van de taak bevatten geen adres, link, token of tekst van een fout', async () => {
-    const secret = '550 rita@example.test: rejected https://app.example.test/uitnodiging?token=geheim';
+  test('outbox/AC-25: log lines of the job contain no address, link, token or text of an error', async () => {
+    const secret = '550 rita@example.test: rejected https://app.example.test/invitation?token=secret';
     const { run } = build({ waiting: rows(2), marks: false }, () => Promise.reject(new Error(secret)));
 
     await run();
 
     const text = logged.join('\n');
-    for (const forbidden of ['rita@example.test', 'rejected', 'geheim', 'uitnodiging?token', '550 rita']) {
+    for (const forbidden of ['rita@example.test', 'rejected', 'secret', 'invitation?token', '550 rita']) {
       expect(text).not.toContain(forbidden);
     }
   });
 
-  test('outbox/AC-25: ook bij een geslaagde verzending staat er geen adres of token in de log', async () => {
+  test('outbox/AC-25: also after a successful send there is no address or token in the log', async () => {
     const { run } = build({ waiting: rows(1), marks: false }, ok);
 
     await run();

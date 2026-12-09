@@ -28,7 +28,7 @@ const def = (name: string, extra: Partial<IntegrationDef> = {}): IntegrationDef 
 
 // A definition with traits outside the type (missing, unknown or a value without a building block).
 const withTraits = (name: string, traits: Record<string, unknown>): IntegrationDef =>
-  def(name, { traits: unsafeCast<Traits>(traits, 'test: kenmerken buiten het type') });
+  def(name, { traits: unsafeCast<Traits>(traits, 'test: traits outside the type') });
 
 // The error of registerIntegrations; null if it does not throw.
 function configError(list: readonly IntegrationDef[]): unknown {
@@ -47,28 +47,28 @@ function expectConfigError(list: readonly IntegrationDef[], ...mentions: string[
   for (const mention of mentions) expect(message).toContain(mention);
 }
 
-describe('koppelingsregister/AC-1: een register dat niet klopt geeft IntegrationConfigError', () => {
-  test('koppelingsregister/AC-1: een geldig register, en een leeg register, gooien niet', () => {
+describe('koppelingsregister/AC-1: a registry that is not valid gives IntegrationConfigError', () => {
+  test('koppelingsregister/AC-1: a valid registry, and an empty registry, do not throw', () => {
     expect(() => registerIntegrations([])).not.toThrow();
-    expect(() => registerIntegrations([def('betaal-partner'), def('kaart2')])).not.toThrow();
+    expect(() => registerIntegrations([def('payment-partner'), def('map2')])).not.toThrow();
   });
 
-  test('koppelingsregister/AC-1: een dubbele naam; de melding noemt de naam', () => {
-    expectConfigError([def('dubbel'), def('dubbel', { hosts: ['ander.example'] })], 'dubbel');
+  test('koppelingsregister/AC-1: a duplicate name; the message names the name', () => {
+    expectConfigError([def('twin'), def('twin', { hosts: ['other.example'] })], 'twin');
   });
 
   test.each([
-    ['een hoofdletter', 'A'],
-    ['een liggend streepje', 'a_b'],
-    ['een cijfer vooraan', '1partner'],
-    ['een streepje vooraan', '-partner'],
-    ['een punt', 'partner.nl'],
-    ['een lege naam', ''],
-  ])('koppelingsregister/AC-1: een naam met %s (%j)', (_label, name) => {
+    ['a capital letter', 'A'],
+    ['an underscore', 'a_b'],
+    ['a leading digit', '1partner'],
+    ['a leading hyphen', '-partner'],
+    ['a dot', 'partner.nl'],
+    ['an empty name', ''],
+  ])('koppelingsregister/AC-1: a name with %s (%j)', (_label, name) => {
     expectConfigError([def(name)]);
   });
 
-  test('koppelingsregister/AC-1: een naam langer dan INTEGRATION_NAME_MAX_LENGTH; precies de grens mag', () => {
+  test('koppelingsregister/AC-1: a name longer than INTEGRATION_NAME_MAX_LENGTH; exactly the limit is allowed', () => {
     const atLimit = 'a'.repeat(INTEGRATION_NAME_MAX_LENGTH);
     const overLimit = 'a'.repeat(INTEGRATION_NAME_MAX_LENGTH + 1);
 
@@ -77,34 +77,34 @@ describe('koppelingsregister/AC-1: een register dat niet klopt geeft Integration
   });
 
   test.each([
-    ['`*` als host', ['*']],
-    ['een wildcard-host', ['*.partner.example']],
-    ['een lege lijst', []],
-    ['een schema', ['https://partner.example']],
-    ['een poort', ['partner.example:443']],
-  ])('koppelingsregister/AC-1: hosts met %s; de melding noemt de naam', (_label, hosts) => {
-    expectConfigError([def('host-fout', { hosts })], 'host-fout');
+    ['`*` as host', ['*']],
+    ['a wildcard host', ['*.partner.example']],
+    ['an empty list', []],
+    ['a scheme', ['https://partner.example']],
+    ['a port', ['partner.example:443']],
+  ])('koppelingsregister/AC-1: hosts with %s; the message names the name', (_label, hosts) => {
+    expectConfigError([def('host-error', { hosts })], 'host-error');
   });
 
   test.each(Object.keys(TRAITS))(
-    'koppelingsregister/AC-1: een ontbrekend kenmerk %s; de melding noemt naam en kenmerk',
+    'koppelingsregister/AC-1: a missing trait %s; the message names the name and the trait',
     (key) => {
       const traits = Object.fromEntries(Object.entries(TRAITS).filter(([name]) => name !== key));
-      expectConfigError([withTraits('zonder-kenmerk', traits)], 'zonder-kenmerk', key);
+      expectConfigError([withTraits('without-trait', traits)], 'without-trait', key);
     },
   );
 
-  test('koppelingsregister/AC-1: een onbekend kenmerk; de melding noemt naam en kenmerk', () => {
-    expectConfigError([withTraits('extra-kenmerk', { ...TRAITS, kleur: 'blauw' })], 'extra-kenmerk', 'kleur');
+  test('koppelingsregister/AC-1: an unknown trait; the message names the name and the trait', () => {
+    expectConfigError([withTraits('extra-trait', { ...TRAITS, kleur: 'blue' })], 'extra-trait', 'kleur');
   });
 
   test.each([
-    ['auth', 'magie'],
-    ['sensitivity', 'geheim'],
-    ['cost', 'gratis'],
-    ['source', 'elders'],
-  ])('koppelingsregister/AC-1: een onbekende waarde voor %s (%s)', (key, value) => {
-    expectConfigError([withTraits('onbekende-waarde', { ...TRAITS, [key]: value })], 'onbekende-waarde', key);
+    ['auth', 'magic'],
+    ['sensitivity', 'secret'],
+    ['cost', 'costless'],
+    ['source', 'elsewhere'],
+  ])('koppelingsregister/AC-1: an unknown value for %s (%s)', (key, value) => {
+    expectConfigError([withTraits('odd-value', { ...TRAITS, [key]: value })], 'odd-value', key);
   });
 
   // OV-6: a value without a building block is refused; every later build PR extends the list.
@@ -116,8 +116,8 @@ describe('koppelingsregister/AC-1: een register dat niet klopt geeft Integration
     ['auth', 'on-behalf-of-user'],
     ['cadence', ['periodic']],
     ['cadence', ['on-demand', 'push']],
-  ])('koppelingsregister/AC-1: %s %j heeft nog geen bouwsteen (OV-6)', (key, value) => {
-    expectConfigError([withTraits('zonder-bouwsteen', { ...TRAITS, [key]: value })], 'zonder-bouwsteen', key);
+  ])('koppelingsregister/AC-1: %s %j has no building block yet (OV-6)', (key, value) => {
+    expectConfigError([withTraits('without-block', { ...TRAITS, [key]: value })], 'without-block', key);
   });
 
   test.each([
@@ -128,35 +128,35 @@ describe('koppelingsregister/AC-1: een register dat niet klopt geeft Integration
     ['cost', 'paid'],
     ['source', 'app'],
     ['source', 'shared'],
-  ])('koppelingsregister/AC-1: %s %j is nu toegestaan', (key, value) => {
-    expect(() => registerIntegrations([withTraits('toegestaan', { ...TRAITS, [key]: value })])).not.toThrow();
+  ])('koppelingsregister/AC-1: %s %j is allowed now', (key, value) => {
+    expect(() => registerIntegrations([withTraits('allowed', { ...TRAITS, [key]: value })])).not.toThrow();
   });
 
-  test("koppelingsregister/AC-1: client('onbekend', …) gooit IntegrationConfigError met de naam", () => {
-    const integrations = registerIntegrations([def('bekend')]);
-    const attempt = () => integrations.client('onbekend', { baseUrl: 'https://partner.example', appEnv: 'test' });
+  test("koppelingsregister/AC-1: client('unknown', …) throws IntegrationConfigError with the name", () => {
+    const integrations = registerIntegrations([def('known')]);
+    const attempt = () => integrations.client('unknown', { baseUrl: 'https://partner.example', appEnv: 'test' });
 
     expect(attempt).toThrow(IntegrationConfigError);
-    expect(attempt).toThrow(/onbekend/);
+    expect(attempt).toThrow(/unknown/);
   });
 
-  test('koppelingsregister/AC-1: client() met een geregistreerde naam geeft een client; hosts komen uit het register', () => {
-    const integrations = registerIntegrations([def('bekend')]);
+  test('koppelingsregister/AC-1: client() with a registered name gives a client; hosts come from the registry', () => {
+    const integrations = registerIntegrations([def('known')]);
 
-    expect(() => integrations.client('bekend', { baseUrl: 'https://partner.example', appEnv: 'test' })).not.toThrow();
+    expect(() => integrations.client('known', { baseUrl: 'https://partner.example', appEnv: 'test' })).not.toThrow();
     // One source for hosts: a baseUrl outside the hosts of the registry is refused.
-    expect(() => integrations.client('bekend', { baseUrl: 'https://ander.example', appEnv: 'test' })).toThrow();
+    expect(() => integrations.client('known', { baseUrl: 'https://other.example', appEnv: 'test' })).toThrow();
   });
 });
 
-describe('koppelingsregister: grenzen in limits.ts', () => {
-  test('INTEGRATION_NAME_MAX_LENGTH is 63 en INTEGRATION_SWITCH_MAX_AGE_MS 30 000 (OV-3)', () => {
+describe('koppelingsregister: limits in limits.ts', () => {
+  test('INTEGRATION_NAME_MAX_LENGTH is 63 and INTEGRATION_SWITCH_MAX_AGE_MS 30 000 (OV-3)', () => {
     expect(INTEGRATION_NAME_MAX_LENGTH).toBe(63);
     expect(INTEGRATION_SWITCH_MAX_AGE_MS).toBe(30_000);
   });
 
   // The database proves the limit in test/integrations/name-limit.int.test.ts; here the text of the migration.
-  test('INTEGRATION_NAME_MAX_LENGTH is gelijk aan de CHECK op app.integration_switches.name in de migratie', () => {
+  test('INTEGRATION_NAME_MAX_LENGTH equals the CHECK on app.integration_switches.name in the migration', () => {
     const dir = path.join(import.meta.dirname, '../../../../db/migrations');
     const texts = readdirSync(dir)
       .filter((file) => file.endsWith('.sql'))
@@ -173,18 +173,18 @@ describe('koppelingsregister: grenzen in limits.ts', () => {
 // Spec koppeling-agentlaag (AC-3, AC-4): the catalogue of traits is bound to the real check, and the registry
 // returns deeply frozen copies that a later change does not affect.
 
-describe('koppeling-agentlaag/AC-3: de catalogus volgt de controle van registerIntegrations', () => {
+describe('koppeling-agentlaag/AC-3: the catalogue follows the check of registerIntegrations', () => {
   const catalog = integrationTraitCatalog();
   const cases = catalog.flatMap((info) =>
     info.values.map(({ value, built }) => ({ trait: info.trait, list: info.list, value, built })),
   );
 
-  test('koppeling-agentlaag/AC-3: precies de zes sleutels in de volgorde auth tot en met source; direction en cadence zijn lijsten', () => {
+  test('koppeling-agentlaag/AC-3: exactly the six keys in the order auth up to and including source; direction and cadence are lists', () => {
     expect(catalog.map(({ trait }) => trait)).toStrictEqual(Object.keys(TRAITS));
     expect(catalog.filter(({ list }) => list).map(({ trait }) => trait)).toStrictEqual(['direction', 'cadence']);
   });
 
-  test('koppeling-agentlaag/AC-3: de catalogus is diep bevroren en een wijzigpoging verandert hem niet', () => {
+  test('koppeling-agentlaag/AC-3: the catalogue is deeply frozen and an attempt to change it does not change it', () => {
     const before = JSON.stringify(catalog);
 
     expect(Object.isFrozen(catalog)).toBe(true);
@@ -194,34 +194,34 @@ describe('koppeling-agentlaag/AC-3: de catalogus volgt de controle van registerI
       for (const item of info.values) expect(Object.isFrozen(item)).toBe(true);
     }
     expectRejectedMutation(() => {
-      unsafeCast<{ built: boolean }[]>(catalog[0]?.values, 'test: wijzigpoging op de bevroren catalogus').push({
+      unsafeCast<{ built: boolean }[]>(catalog[0]?.values, 'test: change attempt on the frozen catalogue').push({
         built: true,
       });
     });
     expectRejectedMutation(() => {
-      const first = unsafeCast<{ built: boolean }>(catalog[0]?.values[0], 'test: wijzigpoging op een catalogwaarde');
+      const first = unsafeCast<{ built: boolean }>(catalog[0]?.values[0], 'test: change attempt on a catalogue value');
       first.built = !first.built;
     });
     expect(JSON.stringify(integrationTraitCatalog())).toBe(before);
   });
 
   test.each(cases.filter(({ built }) => built))(
-    'koppeling-agentlaag/AC-3: $trait $value (built: true) wordt aanvaard',
+    'koppeling-agentlaag/AC-3: $trait $value (built: true) is accepted',
     ({ trait, list, value }) => {
       const traits = { ...TRAITS, [trait]: list ? [value] : value };
-      expect(() => registerIntegrations([withTraits('gebouwd', traits)])).not.toThrow();
+      expect(() => registerIntegrations([withTraits('built', traits)])).not.toThrow();
     },
   );
 
   test.each(cases.filter(({ built }) => !built))(
-    'koppeling-agentlaag/AC-3: $trait $value (built: false) gooit IntegrationConfigError met "nog geen bouwsteen"',
+    'koppeling-agentlaag/AC-3: $trait $value (built: false) throws IntegrationConfigError with "no building block yet"',
     ({ trait, list, value }) => {
       const traits = { ...TRAITS, [trait]: list ? [value] : value };
-      expectConfigError([withTraits('zonder-bouwsteen', traits)], 'zonder-bouwsteen', trait, 'nog geen bouwsteen');
+      expectConfigError([withTraits('without-block', traits)], 'without-block', trait, 'no building block yet');
     },
   );
 
-  test('koppeling-agentlaag/AC-3: de catalogus heeft waarden met en zonder bouwsteen', () => {
+  test('koppeling-agentlaag/AC-3: the catalogue has values with and without a building block', () => {
     expect(cases.some(({ built }) => built)).toBe(true);
     expect(cases.some(({ built }) => !built)).toBe(true);
   });
@@ -258,27 +258,27 @@ const freshTraits = (): MutableTraits => ({
 
 const CLIENT_CONFIG = { baseUrl: 'http://127.0.0.1:1', appEnv: 'test' } as const;
 const SNAPSHOT = [
-  { name: 'eerste', hosts: ['127.0.0.1'], traits: freshTraits() },
-  { name: 'tweede', hosts: ['127.0.0.1'], traits: freshTraits() },
+  { name: 'first', hosts: ['127.0.0.1'], traits: freshTraits() },
+  { name: 'second', hosts: ['127.0.0.1'], traits: freshTraits() },
 ];
 
-describe('koppeling-agentlaag/AC-4: integrations.defs is een bevroren kopie in registervolgorde', () => {
-  test('koppeling-agentlaag/AC-4: defs geeft naam, hosts en kenmerken in registervolgorde', () => {
+describe('koppeling-agentlaag/AC-4: integrations.defs is a frozen copy in registry order', () => {
+  test('koppeling-agentlaag/AC-4: defs gives name, hosts and traits in registry order', () => {
     const integrations = registerIntegrations([
-      def('tweede', { hosts: ['127.0.0.1'] }),
-      def('eerste', { hosts: ['127.0.0.1', 'localhost'] }),
+      def('second', { hosts: ['127.0.0.1'] }),
+      def('first', { hosts: ['127.0.0.1', 'localhost'] }),
     ]);
 
     expect(integrations.defs).toStrictEqual([
-      { name: 'tweede', hosts: ['127.0.0.1'], traits: TRAITS },
-      { name: 'eerste', hosts: ['127.0.0.1', 'localhost'], traits: TRAITS },
+      { name: 'second', hosts: ['127.0.0.1'], traits: TRAITS },
+      { name: 'first', hosts: ['127.0.0.1', 'localhost'], traits: TRAITS },
     ]);
     expect(integrations.defs.map(({ name }) => name)).toStrictEqual(integrations.names);
     expect(registerIntegrations([]).defs).toStrictEqual([]);
   });
 
-  test('koppeling-agentlaag/AC-4: defs, elke definitie, hosts, traits, direction en cadence zijn bevroren', () => {
-    const integrations = registerIntegrations([def('bevroren', { hosts: ['127.0.0.1'] })]);
+  test('koppeling-agentlaag/AC-4: defs, every definition, hosts, traits, direction and cadence are frozen', () => {
+    const integrations = registerIntegrations([def('frozen', { hosts: ['127.0.0.1'] })]);
     const [first] = integrations.defs;
 
     expect(Object.isFrozen(integrations.defs)).toBe(true);
@@ -288,26 +288,26 @@ describe('koppeling-agentlaag/AC-4: integrations.defs is een bevroren kopie in r
     }
   });
 
-  test('koppeling-agentlaag/AC-4: een wijziging via defs (ook traits.direction) verandert defs, names en client niet', () => {
+  test('koppeling-agentlaag/AC-4: a change through defs (also traits.direction) does not change defs, names or client', () => {
     const integrations = registerIntegrations([
-      { name: 'eerste', hosts: ['127.0.0.1'], traits: freshTraits() },
-      { name: 'tweede', hosts: ['127.0.0.1'], traits: freshTraits() },
+      { name: 'first', hosts: ['127.0.0.1'], traits: freshTraits() },
+      { name: 'second', hosts: ['127.0.0.1'], traits: freshTraits() },
     ]);
-    const viaDefs = unsafeCast<MutableDef[]>(integrations.defs, 'test: wijzigpoging op de bevroren defs');
+    const viaDefs = unsafeCast<MutableDef[]>(integrations.defs, 'test: change attempt on the frozen defs');
     const first = viaDefs[0];
 
     expectRejectedMutation(() => {
-      viaDefs.push({ name: 'erbij', hosts: ['127.0.0.1'], traits: freshTraits() });
+      viaDefs.push({ name: 'added', hosts: ['127.0.0.1'], traits: freshTraits() });
     });
     expectRejectedMutation(() => {
       viaDefs.reverse();
     });
     if (first !== undefined) {
       expectRejectedMutation(() => {
-        first.name = 'anders';
+        first.name = 'other';
       });
       expectRejectedMutation(() => {
-        first.hosts.push('ander.example');
+        first.hosts.push('other.example');
       });
       expectRejectedMutation(() => {
         first.traits.direction.push('write');
@@ -324,35 +324,35 @@ describe('koppeling-agentlaag/AC-4: integrations.defs is een bevroren kopie in r
     }
 
     expect(integrations.defs).toStrictEqual(SNAPSHOT);
-    expect(integrations.names).toStrictEqual(['eerste', 'tweede']);
-    expect(integrations.has('anders')).toBe(false);
-    expect(integrations.client('eerste', CLIENT_CONFIG).name).toBe('eerste');
-    expect(() => integrations.client('eerste', { baseUrl: 'http://ander.example', appEnv: 'test' })).toThrow();
+    expect(integrations.names).toStrictEqual(['first', 'second']);
+    expect(integrations.has('other')).toBe(false);
+    expect(integrations.client('first', CLIENT_CONFIG).name).toBe('first');
+    expect(() => integrations.client('first', { baseUrl: 'http://other.example', appEnv: 'test' })).toThrow();
   });
 
-  test('koppeling-agentlaag/AC-4: een wijziging van het invoerobject (ook traits en lijsten) verandert defs, names en client niet', () => {
+  test('koppeling-agentlaag/AC-4: a change to the input object (also traits and lists) does not change defs, names or client', () => {
     const traits = freshTraits();
-    const first: MutableDef = { name: 'eerste', hosts: ['127.0.0.1'], traits };
-    const list: MutableDef[] = [first, { name: 'tweede', hosts: ['127.0.0.1'], traits: freshTraits() }];
+    const first: MutableDef = { name: 'first', hosts: ['127.0.0.1'], traits };
+    const list: MutableDef[] = [first, { name: 'second', hosts: ['127.0.0.1'], traits: freshTraits() }];
     const integrations = registerIntegrations(list);
 
-    first.name = 'anders';
-    first.hosts.push('ander.example');
+    first.name = 'other';
+    first.hosts.push('other.example');
     traits.direction.push('write');
     traits.cadence.push('periodic');
     traits.auth = 'on-behalf-of-user';
     traits.sensitivity = 'personal-data';
     first.traits = { ...freshTraits(), source: 'shared' };
-    list.push({ name: 'derde', hosts: ['127.0.0.1'], traits: freshTraits() });
+    list.push({ name: 'third', hosts: ['127.0.0.1'], traits: freshTraits() });
     list.reverse();
 
     expect(integrations.defs).toStrictEqual(SNAPSHOT);
-    expect(integrations.names).toStrictEqual(['eerste', 'tweede']);
-    expect(integrations.has('anders')).toBe(false);
-    expect(integrations.has('derde')).toBe(false);
-    expect(integrations.client('eerste', CLIENT_CONFIG).name).toBe('eerste');
+    expect(integrations.names).toStrictEqual(['first', 'second']);
+    expect(integrations.has('other')).toBe(false);
+    expect(integrations.has('third')).toBe(false);
+    expect(integrations.client('first', CLIENT_CONFIG).name).toBe('first');
     // The host that was added to the input object later does not apply to the client.
-    expect(() => integrations.client('eerste', { baseUrl: 'http://ander.example', appEnv: 'test' })).toThrow();
-    expect(() => integrations.client('anders', CLIENT_CONFIG)).toThrow(IntegrationConfigError);
+    expect(() => integrations.client('first', { baseUrl: 'http://other.example', appEnv: 'test' })).toThrow();
+    expect(() => integrations.client('other', CLIENT_CONFIG)).toThrow(IntegrationConfigError);
   });
 });

@@ -22,7 +22,7 @@ export interface ContractCase {
 const TYPE = 'application/pdf';
 const TTL = 60;
 const SIZE = 32;
-const NAME = 'rapport één.pdf';
+const NAME = 'report café.pdf';
 
 const content = (fill: number) => new Uint8Array(SIZE).fill(fill);
 const newKey = () => `files/${randomUUID()}`;
@@ -47,18 +47,18 @@ function getRequest(setup: ContractSetup, key: string): Request {
 }
 
 async function upload(setup: ContractSetup, key: string, fill = 1): Promise<void> {
-  expect(await attempt(setup, putRequest(setup, key, content(fill))), 'upload binnen de termijn').not.toBeNull();
+  expect(await attempt(setup, putRequest(setup, key, content(fill))), 'upload within the time limit').not.toBeNull();
 }
 
 async function download(setup: ContractSetup, key: string): Promise<Uint8Array> {
   const response = await attempt(setup, getRequest(setup, key));
-  expect(response, 'download binnen de termijn').not.toBeNull();
+  expect(response, 'download within the time limit').not.toBeNull();
   return new Uint8Array((await response?.arrayBuffer()) ?? new ArrayBuffer(0));
 }
 
 const CASES: readonly (readonly [string, (setup: ContractSetup) => Promise<void>])[] = [
   [
-    'upload en stat: het object heeft de ondertekende grootte en het type',
+    'upload and stat: the object has the signed size and the type',
     async (setup) => {
       const key = newKey();
       await upload(setup, key);
@@ -66,7 +66,7 @@ const CASES: readonly (readonly [string, (setup: ContractSetup) => Promise<void>
     },
   ],
   [
-    'download: de inhoud, Content-Disposition attachment met filename* en Content-Type application/octet-stream',
+    'download: the content, Content-Disposition attachment with filename* and Content-Type application/octet-stream',
     async (setup) => {
       const key = newKey();
       await upload(setup, key, 3);
@@ -80,7 +80,7 @@ const CASES: readonly (readonly [string, (setup: ContractSetup) => Promise<void>
     },
   ],
   [
-    'delete is idempotent: daarna geeft stat null, een tweede delete en een delete zonder object slagen',
+    'delete is idempotent: afterwards stat gives null, a second delete and a delete without an object succeed',
     async (setup) => {
       const key = newKey();
       await upload(setup, key);
@@ -91,7 +91,7 @@ const CASES: readonly (readonly [string, (setup: ContractSetup) => Promise<void>
     },
   ],
   [
-    'een verlopen upload-URL wordt geweigerd en schrijft niets',
+    'an expired upload URL is refused and writes nothing',
     async (setup) => {
       const key = newKey();
       const request = putRequest(setup, key, content(1));
@@ -101,7 +101,7 @@ const CASES: readonly (readonly [string, (setup: ContractSetup) => Promise<void>
     },
   ],
   [
-    'een verlopen download-URL wordt geweigerd',
+    'an expired download URL is refused',
     async (setup) => {
       const key = newKey();
       await upload(setup, key);
@@ -111,7 +111,7 @@ const CASES: readonly (readonly [string, (setup: ContractSetup) => Promise<void>
     },
   ],
   [
-    'een tweede upload op dezelfde sleutel wordt geweigerd en de inhoud blijft gelijk',
+    'a second upload to the same key is refused and the content stays the same',
     async (setup) => {
       const key = newKey();
       await upload(setup, key, 1);

@@ -43,8 +43,8 @@ export function defineEraser(eraser: Eraser): Eraser {
 // ctx.privacy in the prepare and partner path, and without privacy in createApp: there the mechanism is not available
 // (spec privacy, "Registration (core)").
 export const privacyUnavailable: PrivacyContext = {
-  exportForActor: () => Promise.reject(new Error('ctx.privacy is hier niet beschikbaar')),
-  deleteAccount: () => Promise.reject(new Error('ctx.privacy is hier niet beschikbaar')),
+  exportForActor: () => Promise.reject(new Error('ctx.privacy is not available here')),
+  deleteAccount: () => Promise.reject(new Error('ctx.privacy is not available here')),
 };
 
 const NAME = /^[a-z][a-z0-9-]*$/;
@@ -54,8 +54,8 @@ function assertNames(kind: string, names: readonly string[]): void {
   const seen = new Set<string>();
   for (const name of names) {
     if (!NAME.test(name))
-      throw new Error(`createApp: ${kind}-naam "${name}" past niet bij [a-z][a-z0-9-]* (spec privacy)`);
-    if (seen.has(name)) throw new Error(`createApp: ${kind}-naam "${name}" komt twee keer voor (spec privacy)`);
+      throw new Error(`createApp: ${kind} name "${name}" does not match [a-z][a-z0-9-]* (spec privacy)`);
+    if (seen.has(name)) throw new Error(`createApp: ${kind} name "${name}" occurs twice (spec privacy)`);
     seen.add(name);
   }
 }
@@ -68,7 +68,7 @@ export function assertPrivacyConfig(config: PrivacyConfig | undefined): void {
     config.exporters.map((exporter) => exporter.name),
   );
   assertNames(
-    'verwijderaar',
+    'eraser',
     config.erasers.map((eraser) => eraser.name),
   );
 }
@@ -82,7 +82,7 @@ async function runExporters(
   const result: Record<string, unknown> = {};
   for (const exporter of exporters) {
     const parsed = exporter.output.safeParse(await exporter.run(scope.tx, scope.userId));
-    if (!parsed.success) throw new Error(`privacy: uitvoer van exporter ${exporter.name} past niet bij zijn schema`);
+    if (!parsed.success) throw new Error(`privacy: output of exporter ${exporter.name} does not match its schema`);
     result[exporter.name] = parsed.data;
   }
   return result;

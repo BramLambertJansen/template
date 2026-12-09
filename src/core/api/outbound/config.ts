@@ -64,12 +64,11 @@ const NOT_A_HOSTNAME = /[*/@?#\\]|:\d*$/;
 
 // Also used by registerIntegrations (spec koppelingsregister): the hosts are in the registry.
 export function allowedHosts(hosts: readonly string[]): ReadonlySet<string> {
-  if (hosts.length === 0) fail('hosts is leeg');
+  if (hosts.length === 0) fail('hosts is empty');
   return new Set(
     hosts.map((host) => {
       const normalized = normalizeHost(host);
-      if (normalized === null || NOT_A_HOSTNAME.test(host))
-        fail('hosts bevat een schema, poort, `*` of ongeldige naam');
+      if (normalized === null || NOT_A_HOSTNAME.test(host)) fail('hosts contains a scheme, port, `*` or invalid name');
       return normalized ?? '';
     }),
   );
@@ -80,13 +79,13 @@ function parseBaseUrl(baseUrl: string): URL {
   try {
     url = new URL(baseUrl);
   } catch {
-    return fail('baseUrl is geen geldige URL');
+    return fail('baseUrl is not a valid URL');
   }
-  if (url.protocol !== 'https:' && url.protocol !== 'http:') fail('baseUrl moet http: of https: zijn');
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') fail('baseUrl must be http: or https:');
   if (url.search !== '' || url.hash !== '' || baseUrl.includes('?') || baseUrl.includes('#')) {
-    fail('baseUrl mag geen query of hash hebben');
+    fail('baseUrl may not have a query or hash');
   }
-  if (url.username !== '' || url.password !== '') fail('baseUrl mag geen userinfo hebben');
+  if (url.username !== '' || url.password !== '') fail('baseUrl may not have userinfo');
   return url;
 }
 
@@ -98,39 +97,41 @@ function isLocalHost(hostname: string): boolean {
 
 function checkTarget(config: OutboundConfig, url: URL): void {
   const hosts = allowedHosts(config.hosts);
-  if (!hosts.has(normalizeHost(url.hostname) ?? '')) fail('de host van baseUrl staat niet in hosts');
+  if (!hosts.has(normalizeHost(url.hostname) ?? '')) fail('the host of baseUrl is not in hosts');
   if (config.appEnv === 'local' || config.appEnv === 'test') return;
-  if (url.protocol !== 'https:') fail('buiten local en test alleen https:');
-  if (isLocalHost(url.hostname)) fail('buiten local en test geen IP-adres of localhost');
+  if (url.protocol !== 'https:') fail('outside local and test only https:');
+  if (isLocalHost(url.hostname)) fail('outside local and test no IP address or localhost');
 }
 
 function fixedHeaders(headers: Readonly<Record<string, string>>): Headers {
   for (const name of Object.keys(headers)) {
     const lower = name.toLowerCase();
-    if (FORBIDDEN_HEADERS.has(lower) || lower.startsWith('proxy-')) fail('headers bevat een header die niet mag');
+    if (FORBIDDEN_HEADERS.has(lower) || lower.startsWith('proxy-'))
+      fail('headers contains a header that is not allowed');
   }
   try {
     return new Headers(headers);
   } catch {
-    return fail('headers bevat een ongeldige naam of waarde');
+    return fail('headers contains an invalid name or value');
   }
 }
 
 // A limit is an integer from 1 up to and including the hard limit; without a value the default.
 function limit(value: number | undefined, fallback: number, max: number): number {
   const chosen = value ?? fallback;
-  if (!Number.isInteger(chosen) || chosen < 1 || chosen > max) fail('een grens ligt buiten 1 t/m de harde grens');
+  if (!Number.isInteger(chosen) || chosen < 1 || chosen > max)
+    fail('a limit lies outside 1 up to and including the hard limit');
   return chosen;
 }
 
 export function resolveConfig(config: OutboundConfig): Target {
-  if (!NAME.test(config.name)) fail('name moet voldoen aan /^[a-z][a-z0-9-]*$/');
+  if (!NAME.test(config.name)) fail('name must match /^[a-z][a-z0-9-]*$/');
   const url = parseBaseUrl(config.baseUrl);
   checkTarget(config, url);
   const headers = fixedHeaders(config.headers ?? {});
   const timeoutMs = limit(config.timeoutMs, OUTBOUND_TIMEOUT_MS, OUTBOUND_TIMEOUT_MAX_MS);
   const budgetMs = limit(config.budgetMs, OUTBOUND_BUDGET_MS, OUTBOUND_BUDGET_MAX_MS);
-  if (timeoutMs > budgetMs) fail('timeoutMs is groter dan budgetMs');
+  if (timeoutMs > budgetMs) fail('timeoutMs is greater than budgetMs');
   return {
     name: config.name,
     origin: url.origin,

@@ -74,9 +74,9 @@ function createSigner(): Signer {
 }
 
 function checkRequest(key: string, ttlSeconds: number): void {
-  if (!isFileKey(key)) throw new Error('lokale opslag: sleutel past niet op files/<uuid>');
+  if (!isFileKey(key)) throw new Error('local storage: key does not match files/<uuid>');
   if (!Number.isInteger(ttlSeconds) || ttlSeconds < 1 || ttlSeconds > MAX_FILE_URL_TTL_SECONDS) {
-    throw new Error('lokale opslag: ttlSeconds buiten 1 t/m MAX_FILE_URL_TTL_SECONDS');
+    throw new Error('local storage: ttlSeconds outside 1 up to and including MAX_FILE_URL_TTL_SECONDS');
   }
 }
 
@@ -153,7 +153,7 @@ async function put(store: Store, token: PutClaims, request: Request): Promise<Re
   const target = store.objectDir(token.k);
   if ((await ifMissing(stat(target), null)) !== null) throw new AppError('ALREADY_EXISTS');
   const temp = path.resolve(store.dir, '.tmp', randomUUID());
-  if (!temp.startsWith(store.dir + path.sep)) throw new Error('lokale opslag: pad buiten de opslagmap');
+  if (!temp.startsWith(store.dir + path.sep)) throw new Error('local storage: path outside the storage directory');
   await mkdir(temp, { recursive: true, mode: DIR_MODE });
   try {
     const written = await writeBody(request.body, path.join(temp, DATA), token.s);
@@ -230,9 +230,9 @@ export function createLocalFileStorage(options: LocalFileStorageOptions): LocalF
   const store: Store = {
     dir: root,
     objectDir: (key) => {
-      if (!isFileKey(key)) throw new Error('lokale opslag: sleutel past niet op files/<uuid>');
+      if (!isFileKey(key)) throw new Error('local storage: key does not match files/<uuid>');
       const full = path.resolve(root, key);
-      if (!full.startsWith(root + path.sep)) throw new Error('lokale opslag: pad buiten de opslagmap');
+      if (!full.startsWith(root + path.sep)) throw new Error('local storage: path outside the storage directory');
       return full;
     },
     now,
@@ -242,7 +242,7 @@ export function createLocalFileStorage(options: LocalFileStorageOptions): LocalF
     createUploadUrl: ({ key, contentType, sizeBytes, ttlSeconds }) => {
       checkRequest(key, ttlSeconds);
       if (!Number.isInteger(sizeBytes) || sizeBytes < 1 || sizeBytes > MAX_FILE_BYTES) {
-        throw new Error('lokale opslag: sizeBytes buiten 1 t/m MAX_FILE_BYTES');
+        throw new Error('local storage: sizeBytes outside 1 up to and including MAX_FILE_BYTES');
       }
       const e = now() + ttlSeconds * 1000;
       return {

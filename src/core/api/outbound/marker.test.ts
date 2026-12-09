@@ -18,7 +18,7 @@ const pong = { ok: true, status: 200, data: { id: 'pong' } };
 // Like withUser: runs work and reports the outcome; on an error first 'rolledBack', then the error passes through.
 const fakeWithUser: WithUser = async (_actor, work, options) => {
   try {
-    const result = await work(unsafeCast<Tx>({}, 'test: de nep-transactie wordt niet gebruikt'), { role: 'user' });
+    const result = await work(unsafeCast<Tx>({}, 'test: the fake transaction is not used'), { role: 'user' });
     options.onTransactionOutcome?.('committed');
     return result;
   } catch (error) {
@@ -44,8 +44,8 @@ afterEach(async () => {
   await partner.close();
 });
 
-describe('uitgaande-client/AC-15: de markering zonder database', () => {
-  test('uitgaande-client/AC-15: een aanroep in de work van guardWithUser geeft OutboundForbiddenError, zonder aanroep', async () => {
+describe('uitgaande-client/AC-15: the marker without a database', () => {
+  test('uitgaande-client/AC-15: a call in the work of guardWithUser gives OutboundForbiddenError, without a call', async () => {
     await setUp();
     const guarded = guardWithUser(fakeWithUser);
 
@@ -55,7 +55,7 @@ describe('uitgaande-client/AC-15: de markering zonder database', () => {
     expect(partner.calls('GET /ping')).toBe(0);
   });
 
-  test('uitgaande-client/AC-15: dezelfde async-functie mag na await guarded(...) wel aanroepen', async () => {
+  test('uitgaande-client/AC-15: the same async function may call after await guarded(...)', async () => {
     await setUp();
     const guarded = guardWithUser(fakeWithUser);
     const flow = async () => {
@@ -67,14 +67,14 @@ describe('uitgaande-client/AC-15: de markering zonder database', () => {
     expect(partner.calls('GET /ping')).toBe(1);
   });
 
-  test('uitgaande-client/AC-15: een late afterRollback, vanuit de gemarkeerde handler na de afwijzing geregistreerd, mag aanroepen', async () => {
+  test('uitgaande-client/AC-15: a late afterRollback, registered from the marked handler after the rejection, may call', async () => {
     await setUp();
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const guarded = guardWithUser(fakeWithUser);
     const effects = createRouteEffects({ requestId: 'r-1' });
     const late = Promise.withResolvers<undefined>();
     const cleaned = Promise.withResolvers<unknown>();
-    const failure = new Error('handler faalt');
+    const failure = new Error('handler fails');
 
     const run = effects.run(() =>
       guarded(
@@ -100,7 +100,7 @@ describe('uitgaande-client/AC-15: de markering zonder database', () => {
     expect(partner.calls('GET /ping')).toBe(1);
   });
 
-  test('uitgaande-client/AC-15: een afterCommit-effect dat de client aanroept wordt geweigerd, zonder aanroep', async () => {
+  test('uitgaande-client/AC-15: an afterCommit effect that calls the client is refused, without a call', async () => {
     await setUp();
     const effects = createRouteEffects({ requestId: 'r-1' });
     effects.afterCommit(async () => client.call(ping));

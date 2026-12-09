@@ -13,7 +13,7 @@ const issued = new WeakSet<SwitchReading>();
 // OutboundUsageError without a reading.
 export async function readSwitch(tx: Tx, name: string): Promise<SwitchReading> {
   if (!outboundForbidden()) {
-    throw new OutboundUsageError('readSwitch: alleen binnen withUser (route of guardWithUser)');
+    throw new OutboundUsageError('readSwitch: only inside withUser (route or guardWithUser)');
   }
   const enabled = await readIntegrationSwitch(tx, name);
   const reading: SwitchReading = Object.freeze({ name, enabled, readAt: performance.now() });
@@ -23,9 +23,10 @@ export async function readSwitch(tx: Tx, name: string): Promise<SwitchReading> {
 
 // Check 2 of IntegrationClient.call: the reading comes from readSwitch, belongs to this integration and is not too old.
 export function assertReading(reading: SwitchReading, name: string): void {
-  if (!issued.has(reading)) throw new OutboundUsageError('client.call: de lezing komt niet van readSwitch');
-  if (reading.name !== name) throw new OutboundUsageError(`client.call: de lezing hoort niet bij koppeling '${name}'`);
+  if (!issued.has(reading)) throw new OutboundUsageError('client.call: the reading does not come from readSwitch');
+  if (reading.name !== name)
+    throw new OutboundUsageError(`client.call: the reading does not belong to integration '${name}'`);
   if (performance.now() - reading.readAt > INTEGRATION_SWITCH_MAX_AGE_MS) {
-    throw new OutboundUsageError('client.call: de lezing is ouder dan INTEGRATION_SWITCH_MAX_AGE_MS');
+    throw new OutboundUsageError('client.call: the reading is older than INTEGRATION_SWITCH_MAX_AGE_MS');
   }
 }
