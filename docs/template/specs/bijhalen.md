@@ -132,7 +132,7 @@ refused by the script up front; that is rare and stays manual work.
 - After the three success messages, only if there are protected paths:
   `Beschermd, bijwerken met Edit (eigenaarakkoord); daarna moet git diff --quiet -- <paden> slagen en mag geen verwijderd
   pad nog bestaan:`. Then per line `<pad> ← <tmp-pad>` (new content) or `<pad> verwijderen (eigenaar)`.
-- After that, only if there are taken-over files (AC-15): `Overgenomen (ongetrackt, byte voor byte gelijk aan het doel):`,
+- After that, only if there are taken-over files (AC-15): `Taken over (untracked, byte for byte equal to the target):`,
   then one path per line.
 
 ## Acceptance criteria
@@ -219,7 +219,7 @@ refused by the script up front; that is rare and stays manual work.
 - **bijhalen/AC-15**: Given an untracked file on a path that the target adds, with exactly the bytes of the target (a
   failed plain `git merge` in a sandbox leaves such files behind, issue #1248). When `main` or `volg` runs, then
   the script does not refuse: the file becomes tracked with the mode of the target, nothing is lost, and the output ends
-  with `Overgenomen (ongetrackt, byte voor byte gelijk aan het doel):` and the path per line. With one such file and one
+  with `Taken over (untracked, byte for byte equal to the target):` and the path per line. With one such file and one
   that differs, the script refuses (AC-8) naming only the differing file, and nothing has changed. A file that is not a
   regular file (a symlink, a directory, a FIFO) counts as differing and is never opened. `terug` applies the same rule to
   an untracked file equal to HEAD on a path that the merge had deleted. Test: `test/scripts/bijhalen.test.ts`

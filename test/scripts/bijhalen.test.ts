@@ -610,7 +610,7 @@ describe('bijhalen: controles vooraf (git-fixture)', () => {
 });
 
 describe('bijhalen: ongetrackt bestand gelijk aan het doel (git-fixture)', () => {
-  const OVERGENOMEN = 'Overgenomen (ongetrackt, byte voor byte gelijk aan het doel):';
+  const OVERGENOMEN = 'Taken over (untracked, byte for byte equal to the target):';
 
   test.each(STANDEN)(
     'bijhalen/AC-15: $naam neemt een ongetrackt bestand over dat byte voor byte gelijk is aan het doel en meldt het',

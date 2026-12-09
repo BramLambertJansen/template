@@ -447,7 +447,7 @@ function controleerGewoon(root, gewoon) {
 
 /** @param {readonly string[]} paden @returns {string[]} */
 const overgenomenBlok = (paden) =>
-  paden.length === 0 ? [] : ['Overgenomen (ongetrackt, byte voor byte gelijk aan het doel):', ...paden];
+  paden.length === 0 ? [] : ['Taken over (untracked, byte for byte equal to the target):', ...paden];
 
 /** @param {string} pad @returns {string} */
 const shellPad = (pad) => (/^[\w./@+-]+$/.test(pad) ? pad : `'${pad.replaceAll("'", "'\\''")}'`);
