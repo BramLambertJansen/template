@@ -16,8 +16,8 @@ export function deletionMinAgeSeconds(uploadUrlTtlSeconds: number, marginSeconds
   if (sum > MAX_FILE_URL_TTL_SECONDS) {
     throw new Error(
       `files.delete-blobs: uploadUrlTtlSeconds (${String(uploadUrlTtlSeconds)}) + FILE_DELETION_MARGIN_SECONDS ` +
-        `(${String(marginSeconds)}) is ${String(sum)}, meer dan MAX_FILE_URL_TTL_SECONDS ` +
-        `(${String(MAX_FILE_URL_TTL_SECONDS)}); verlaag uploadUrlTtlSeconds in src/shared/limits.ts`,
+        `(${String(marginSeconds)}) is ${String(sum)}, more than MAX_FILE_URL_TTL_SECONDS ` +
+        `(${String(MAX_FILE_URL_TTL_SECONDS)}); lower uploadUrlTtlSeconds in src/shared/limits.ts`,
     );
   }
   return sum;

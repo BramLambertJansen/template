@@ -11,13 +11,13 @@ import {
 // Spec lijstpagina: AC-6 (invalid values), AC-7 in part (strict API input), edge cases for q.
 const api = accountsListContract.input;
 
-test('AC-6: web valt bij ongeldige waarden terug op de standaard, de API weigert ze', () => {
+test('AC-6: web falls back to the default on invalid values, the API rejects them', () => {
   expect(accountsSearch.web.parse({ sort: 'onzin', rol: 'koning' })).toStrictEqual({});
   expect(api.safeParse({ sort: 'onzin' }).success).toBe(false);
   expect(api.safeParse({ rol: 'koning' }).success).toBe(false);
 });
 
-test('de API neemt q, filters, sortering en cursor aan; sort heeft een standaard', () => {
+test('the API accepts q, filters, sorting and cursor; sort has a default', () => {
   expect(api.parse({ q: ' ada ', rol: 'admin', status: 'actief', sort: 'name-asc', cursor: 'x' })).toStrictEqual({
     q: 'ada',
     rol: 'admin',
@@ -28,7 +28,7 @@ test('de API neemt q, filters, sortering en cursor aan; sort heeft een standaard
   expect(api.parse({})).toStrictEqual({ sort: 'newest' });
 });
 
-test('onbekende sleutels en te lange of lege q: API weigert, web negeert', () => {
+test('unknown keys and a too long or empty q: the API rejects, web ignores', () => {
   expect(api.safeParse({ onbekend: '1' }).success).toBe(false);
   expect(api.safeParse({ q: 'x'.repeat(101) }).success).toBe(false);
   expect(api.parse({ q: '   ' })).toStrictEqual({ sort: 'newest' });
@@ -40,11 +40,11 @@ describe.each([
   ['blockContract', blockContract, '/accounts/:id/block'],
   ['unblockContract', unblockContract, '/accounts/:id/unblock'],
 ])('%s', (_, contract, path) => {
-  test('POST met permissie accounts:manage en pad met :id', () => {
+  test('POST with permission accounts:manage and a path with :id', () => {
     expect([contract.method, contract.path, contract.permission]).toStrictEqual(['POST', path, 'accounts:manage']);
   });
 
-  test('input: alleen een id van 1 tot 200 tekens, strict; antwoord is null', () => {
+  test('input: only an id of 1 to 200 characters, strict; the response is null', () => {
     expect(contract.input.parse({ id: 'abc' })).toStrictEqual({ id: 'abc' });
     for (const bad of [{}, { id: '' }, { id: 'x'.repeat(201) }, { id: 'a', extra: 1 }, { id: 1 }])
       expect(contract.input.safeParse(bad).success, JSON.stringify(bad)).toBe(false);
@@ -53,7 +53,7 @@ describe.each([
   });
 });
 
-test('de status geblokkeerd is een geldige status in de lijst, het filter en het item', () => {
+test('the status geblokkeerd is a valid status in the list, the filter and the item', () => {
   expect(STATUSSEN).toContain('geblokkeerd');
   expect(api.parse({ status: 'geblokkeerd' })).toStrictEqual({ status: 'geblokkeerd', sort: 'newest' });
   const item = {
@@ -85,11 +85,11 @@ describe('accountItem.uitnodiging (outbox/AC-29)', () => {
     geblokkeerd: false,
   };
 
-  test.each(['wachtrij', 'verstuurd', 'mislukt', null])('%s is een geldige waarde', (uitnodiging) => {
+  test.each(['wachtrij', 'verstuurd', 'mislukt', null])('%s is a valid value', (uitnodiging) => {
     expect(accountItem.safeParse({ ...base, uitnodiging }).success).toBe(true);
   });
 
-  test('het item blijft strict: een extra veld wordt geweigerd', () => {
+  test('the item stays strict: an extra field is rejected', () => {
     expect(accountItem.safeParse({ ...base, uitnodiging: null, extra: 1 }).success).toBe(false);
   });
 });
