@@ -362,7 +362,7 @@ function fileFailures(file) {
 
 // Spec ci-bewijs, Reuse and UX point 1 (lesson #683): runner paths, evidence line and reservation. The report may be
 // Dutch or English, each line as a whole in one language (spec english-conversion-expand/AC-24): per language one heading,
-// one evidence line and one reservation from the concept `reviewReport` in bilingual.mjs; the messages name the Dutch form.
+// one evidence line and one reservation from the concept `reviewReport` in bilingual.mjs; the messages name the English form.
 const [KOP, BEWIJS, GROEN, VOORBEHOUDEN] = conceptOf('reviewReport').pairs;
 /** @param {0 | 1} taal */
 const taalvorm = (taal) => ({
@@ -374,9 +374,9 @@ const taalvorm = (taal) => ({
   voorbehoud: VOORBEHOUDEN?.[taal] ?? '',
 });
 const RAPPORT = [taalvorm(0), taalvorm(1)];
-// The Dutch heading named in the block message; the concept's Dutch word gives the same heading (RAPPORT[0]).
+// The heading named in the block message: the English word of the concept (RAPPORT[1]); the reader reads both.
 const REVIEW_HEADING = '## Bevindingen';
-const VOORBEHOUD = RAPPORT[0]?.voorbehoud ?? '';
+const VOORBEHOUD = RAPPORT[1]?.voorbehoud ?? '';
 const FENCE = '```';
 
 /**
