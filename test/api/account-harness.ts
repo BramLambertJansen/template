@@ -13,8 +13,8 @@ import {
   uniqueEmail,
 } from '../auth/harness.ts';
 
-// Opzet voor de integratietests van spec eigen-account (runner, ADR 0044): echte database, Better Auth en Mailpit.
-// Testwachtwoorden uit herhaling: geldig voor de lengte-eis, zonder te lijken op een echt geheim (Betterleaks).
+// Setup for the integration tests of spec eigen-account (runner, ADR 0044): real database, Better Auth and Mailpit.
+// Test passwords from repetition: valid for the length requirement, without looking like a real secret (Betterleaks).
 export const PASSWORD = 'ab-'.repeat(6);
 export const NEW_PASSWORD = 'cd-'.repeat(6);
 
@@ -24,7 +24,7 @@ export function createAccountTestApp(options: TestAppOptions = {}) {
   const authDb = new pg.Pool({ connectionString: required('AUTH_DATABASE_URL'), max: 1 });
   type App = typeof setup.app;
 
-  // Zoals Browser.send, maar met elke methode (PATCH, DELETE) en dezelfde cookies en IP als de browser: `call(b, 'PATCH /api/me')`.
+  // Like Browser.send, but any method (PATCH, DELETE) and the browser's cookies and IP: `call(b, 'PATCH /api/me')`.
   async function callWith(
     browser: Browser,
     route: string,
@@ -62,8 +62,8 @@ export function createAccountTestApp(options: TestAppOptions = {}) {
     return browser;
   }
 
-  // Een actief account met rol (uitnodigen, wachtwoord instellen) en een eerste sessie. Elke rolnaam: de database weigert een
-  // rol die niet in app.roles staat met 23503 (spec suite-volgt-contract, ontwerp 7).
+  // An active account with a role (invite, set password) and a first session. Any role name: the database refuses a
+  // role that is not in app.roles with 23503 (spec suite-volgt-contract, design 7).
   async function account(role: string, name = 'Iemand') {
     const email = uniqueEmail(`eigen-${role}`);
     const { userId } = await inviteAndSend(setup.auth, { name, email });
@@ -73,7 +73,7 @@ export function createAccountTestApp(options: TestAppOptions = {}) {
     return { email, userId, browser: await signIn(setup.app, email) };
   }
 
-  // TOTP inschrijven en bevestigen: daarna heeft deze browser een MFA-sessie (after-hook op verify-totp).
+  // Enrol and confirm TOTP: after that this browser has an MFA session (after hook on verify-totp).
   async function enableTotp(browser: Browser): Promise<string> {
     const enable = await browser.post('/api/auth/two-factor/enable', { password: PASSWORD });
     const { totpURI } = z.object({ totpURI: z.string() }).parse(await enable.json());
@@ -90,7 +90,8 @@ export function createAccountTestApp(options: TestAppOptions = {}) {
     return rows;
   }
 
-  // Een sessie ouder maken (verse-sessie-eis van 10 minuten, absolute duur van 7 dagen): createdAt én updatedAt terug in de tijd.
+  // Age a session (fresh-session requirement 10 minutes, absolute lifetime 7 days): both createdAt and updatedAt set
+  // back.
   async function ageSession(token: string, seconds: number): Promise<void> {
     await authDb.query(
       `update session set "createdAt" = now() - make_interval(secs => $2), "updatedAt" = now() - make_interval(secs => $2) where token = $1`,
@@ -118,7 +119,7 @@ export interface MailSummary {
   readonly text: string;
 }
 
-// Alle mails aan een adres uit Mailpit (nieuwste eerst), met tekst.
+// All mails to an address from Mailpit (newest first), with text.
 export async function mailsTo(email: string): Promise<MailSummary[]> {
   const base = required('MAILPIT_URL');
   const search = await fetch(`${base}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`);
@@ -133,7 +134,7 @@ export async function mailsTo(email: string): Promise<MailSummary[]> {
   );
 }
 
-// Wacht tot er een mail met dit onderwerp aan het adres is (SMTP is asynchroon).
+// Waits until there is a mail with this subject to the address (SMTP is asynchronous).
 export async function waitForMail(email: string, subject: string): Promise<MailSummary> {
   for (let attempt = 0; attempt < 30; attempt += 1) {
     const found = (await mailsTo(email)).find((mail) => mail.subject === subject);
@@ -143,22 +144,22 @@ export async function waitForMail(email: string, subject: string): Promise<MailS
   throw new Error(`geen mail "${subject}" aan ${email}`);
 }
 
-// Het aantal mails nu, zonder pauze: voor de nulmeting vóór de handeling, zolang de mails van de opzet al zijn
-// afgewacht (waitForMail). Een late opzetmail kan de latere telling alleen hoger maken (de test faalt dan luid),
-// nooit een mail verbergen die de handeling zelf verstuurt.
+// The number of mails now, without a pause: for the baseline count before the action, as long as the mails of the setup
+// have already been awaited (waitForMail). A late setup mail can only make the later count higher (the test then fails
+// loudly), never hide a mail that the action itself sends.
 export async function mailCountNow(email: string, subject?: string): Promise<number> {
   const mails = await mailsTo(email);
   return subject === undefined ? mails.length : mails.filter((mail) => mail.subject === subject).length;
 }
 
-// Geeft na een pauze het aantal mails met dit onderwerp (voor "er gaat niets heen"): de pauze geeft een asynchroon
-// verzonden mail de tijd om aan te komen, dus blijft hier staan voor elke bewering dat er géén mail is.
+// Returns after a pause the number of mails with this subject (for "nothing goes out"): the pause gives an
+// asynchronously sent mail the time to arrive, so it stays here for every assertion that there is no mail.
 export async function countMails(email: string, subject?: string): Promise<number> {
   await new Promise((resolve) => setTimeout(resolve, 500));
   return mailCountNow(email, subject);
 }
 
-// De link uit een bevestigingsmail: `${APP_ORIGIN}/email-bevestigen?token=…` (spec eigen-account).
+// The link from a confirmation mail: `${APP_ORIGIN}/email-bevestigen?token=…` (spec eigen-account).
 export function confirmTokenFrom(text: string): string {
   const match = /\/email-bevestigen\?token=([^\s]+)/.exec(text);
   if (match?.[1] === undefined) throw new Error('geen bevestigingslink in de mail');

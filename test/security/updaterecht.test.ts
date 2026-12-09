@@ -1,19 +1,19 @@
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
 
-// suitecontract/AC-9 (docs/template/specs/suite-volgt-contract.md, ontwerp 4): het lezen van het catalogusantwoord over
-// UPDATE-recht is een losse, geëxporteerde functie `updaterechtUit(tabel, poging)` in test/security/controles.ts. Fail-closed: een
-// fout, een lege rij, null of een antwoord dat geen boolean is geeft `onbekend` met het probleem
-// `<tabel>: updaterecht niet vast te stellen: <reden>`, nooit `geen-recht`.
+// suitecontract/AC-9 (docs/template/specs/suite-volgt-contract.md, design 4): reading the catalogue answer about UPDATE
+// privilege is a separate, exported function `updaterechtUit(tabel, poging)` in test/security/controles.ts. Fail-closed:
+// an error, an empty row, null or an answer that is not a boolean gives `onbekend` with the problem
+// `<tabel>: updaterecht niet vast te stellen: <reden>`, never `geen-recht`.
 //
-// Verwachte vorm (de spec noemt de vorm van het resultaat niet; deze test legt hem vast, de developer volgt):
+// Expected shape (the spec does not name the shape of the result; this test pins it, the developer follows):
 //   updaterechtUit(tabel: string, poging: Poging):
 //     | { uitkomst: 'recht' } | { uitkomst: 'geen-recht' } | { uitkomst: 'onbekend'; probleem: string }
-// `poging` is de bestaande (niet-geëxporteerde) interface Poging uit controles.ts: { rijen, aantal, pg, bericht }, en het
-// catalogusantwoord is een rij met de boolean in de kolom `ok` (zoals de bestaande `has_column_privilege(...) as ok`).
+// `poging` is the existing (non-exported) interface Poging from controles.ts: { rijen, aantal, pg, bericht }, and the
+// catalogue answer is a row with the boolean in the column `ok` (like the existing `has_column_privilege(...) as ok`).
 //
-// Unittest zonder database: controles.ts leest APP_ORIGIN via fixtures.ts bij het laden, dus eerst stubben en dan dynamisch
-// importeren. De functie wordt via een schema gelezen, zodat dit bestand compileert voordat hij bestaat en dan op een assertie faalt.
+// Unit test without a database: controles.ts reads APP_ORIGIN via fixtures.ts on load, so stub first and then import
+// dynamically. The function is read via a schema, so this file compiles before it exists and then fails on an assertion.
 interface Poging {
   readonly rijen: Record<string, unknown>[];
   readonly aantal: number;
@@ -45,7 +45,7 @@ afterAll(() => {
 const TABEL = 'public.facturen';
 const VOORVOEGSEL = `${TABEL}: updaterecht niet vast te stellen: `;
 
-// De uitkomst; een ontbrekende export of een andere vorm is een gefaalde assertie, geen importfout.
+// The outcome; a missing export or a different shape is a failed assertion, not an import error.
 function lees(poging: Poging): Uitkomst | undefined {
   expect(typeof functie, 'test/security/controles.ts exporteert updaterechtUit(tabel, poging)').toBe('function');
   const ruw = functie?.(TABEL, poging);
@@ -61,7 +61,7 @@ const antwoord = (rij: Record<string, unknown>): Poging => ({
   bericht: undefined,
 });
 
-// De reden na het voorvoegsel; leeg als het probleem niet de vorm van de spec heeft.
+// The reason after the prefix; empty when the problem does not have the shape of the spec.
 function reden(uitkomst: Uitkomst | undefined): string {
   if (uitkomst?.uitkomst !== 'onbekend' || !uitkomst.probleem.startsWith(VOORVOEGSEL)) return '';
   return uitkomst.probleem.slice(VOORVOEGSEL.length);

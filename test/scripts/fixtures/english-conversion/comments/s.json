@@ -1,0 +1,633 @@
+{
+  "part": "s",
+  "area": ["test/api", "test/security"],
+  "base": "dda4155a0d6b9ad91ae2c8f346ad0db85772a9b0",
+  "files": [
+    "test/api/account-blocking.int.test.ts",
+    "test/api/account-delete.int.test.ts",
+    "test/api/account-harness.ts",
+    "test/api/account-reset-link.int.test.ts",
+    "test/api/account-revoke.int.test.ts",
+    "test/api/accounts-audit.int.test.ts",
+    "test/api/accounts-search-escape.int.test.ts",
+    "test/api/accounts-sort.int.test.ts",
+    "test/api/accounts-uitnodiging-contract.test.ts",
+    "test/api/accounts.int.test.ts",
+    "test/api/e-maillengte.int.test.ts",
+    "test/api/eigen-account-deel2.int.test.ts",
+    "test/api/eigen-account.int.test.ts",
+    "test/api/files.int.test.ts",
+    "test/api/mail-outbox-reset.int.test.ts",
+    "test/api/mail-outbox.int.test.ts",
+    "test/api/me-export.int.test.ts",
+    "test/api/me-tweestap.int.test.ts",
+    "test/api/me.int.test.ts",
+    "test/api/rate-limit.int.test.ts",
+    "test/api/review-transactions.int.test.ts",
+    "test/security/actorsoorten.int.test.ts",
+    "test/security/actorsoorten.test.ts",
+    "test/security/controles.ts",
+    "test/security/fixtures.ts",
+    "test/security/hulp.ts",
+    "test/security/mfa-doorgang.test.ts",
+    "test/security/ownership.int.test.ts",
+    "test/security/probe-eigenaar.ts",
+    "test/security/resources.ts",
+    "test/security/routes.int.test.ts",
+    "test/security/sample-for.test.ts",
+    "test/security/sample-voor.test.ts",
+    "test/security/self.int.test.ts",
+    "test/security/suite-contract.int.test.ts",
+    "test/security/updaterecht.test.ts"
+  ],
+  "acIds": {
+    "test/api/account-blocking.int.test.ts": [
+      {
+        "ns": "accounts",
+        "ac": 11
+      },
+      {
+        "ns": "accounts",
+        "ac": 12
+      },
+      {
+        "ns": "accounts",
+        "ac": 14
+      },
+      {
+        "ns": "accounts",
+        "ac": 19
+      },
+      {
+        "ns": "accounts",
+        "ac": 22
+      },
+      {
+        "ns": "accounts",
+        "ac": 23
+      }
+    ],
+    "test/api/account-delete.int.test.ts": [
+      {
+        "ns": "files",
+        "ac": 28
+      },
+      {
+        "ns": "privacy",
+        "ac": 8
+      },
+      {
+        "ns": "privacy",
+        "ac": 11
+      },
+      {
+        "ns": "privacy",
+        "ac": 12
+      },
+      {
+        "ns": "privacy",
+        "ac": 13
+      },
+      {
+        "ns": "privacy",
+        "ac": 14
+      },
+      {
+        "ns": "privacy",
+        "ac": 15
+      },
+      {
+        "ns": "privacy",
+        "ac": 16
+      },
+      {
+        "ns": "privacy",
+        "ac": 19
+      }
+    ],
+    "test/api/account-reset-link.int.test.ts": [
+      {
+        "ns": "accounts",
+        "ac": 16
+      },
+      {
+        "ns": "accounts",
+        "ac": 19
+      },
+      {
+        "ns": "outbox",
+        "ac": 42
+      }
+    ],
+    "test/api/account-revoke.int.test.ts": [
+      {
+        "ns": "accounts",
+        "ac": 15
+      },
+      {
+        "ns": "accounts",
+        "ac": 19
+      }
+    ],
+    "test/api/accounts-audit.int.test.ts": [
+      {
+        "ns": "audit",
+        "ac": 22
+      },
+      {
+        "ns": "audit",
+        "ac": 23
+      },
+      {
+        "ns": "audit",
+        "ac": 24
+      },
+      {
+        "ns": "audit",
+        "ac": 25
+      },
+      {
+        "ns": "audit",
+        "ac": 26
+      },
+      {
+        "ns": "audit",
+        "ac": 27
+      }
+    ],
+    "test/api/accounts-search-escape.int.test.ts": [
+      {
+        "ns": "lijstpagina",
+        "ac": 18
+      }
+    ],
+    "test/api/accounts-sort.int.test.ts": [
+      {
+        "ns": "lijstpagina",
+        "ac": 3
+      }
+    ],
+    "test/api/accounts-uitnodiging-contract.test.ts": [
+      {
+        "ns": "outbox",
+        "ac": 29
+      }
+    ],
+    "test/api/accounts.int.test.ts": [
+      {
+        "ns": "accounts",
+        "ac": 5
+      },
+      {
+        "ns": "accounts",
+        "ac": 6
+      },
+      {
+        "ns": "accounts",
+        "ac": 7
+      },
+      {
+        "ns": "outbox",
+        "ac": 13
+      },
+      {
+        "ns": "outbox",
+        "ac": 29
+      },
+      {
+        "ns": "outbox",
+        "ac": 32
+      }
+    ],
+    "test/api/e-maillengte.int.test.ts": [
+      {
+        "ns": "e-maillengte",
+        "ac": 1
+      },
+      {
+        "ns": "e-maillengte",
+        "ac": 2
+      },
+      {
+        "ns": "e-maillengte",
+        "ac": 3
+      },
+      {
+        "ns": "e-maillengte",
+        "ac": 4
+      }
+    ],
+    "test/api/eigen-account-deel2.int.test.ts": [
+      {
+        "ns": "eigen-account",
+        "ac": 13
+      },
+      {
+        "ns": "eigen-account",
+        "ac": 14
+      },
+      {
+        "ns": "inloggat-dichten",
+        "ac": 6
+      }
+    ],
+    "test/api/eigen-account.int.test.ts": [
+      {
+        "ns": "eigen-account",
+        "ac": 12
+      },
+      {
+        "ns": "eigen-account",
+        "ac": 13
+      },
+      {
+        "ns": "eigen-account",
+        "ac": 14
+      }
+    ],
+    "test/api/files.int.test.ts": [
+      {
+        "ns": "files",
+        "ac": 7
+      },
+      {
+        "ns": "files",
+        "ac": 8
+      },
+      {
+        "ns": "files",
+        "ac": 9
+      },
+      {
+        "ns": "files",
+        "ac": 10
+      },
+      {
+        "ns": "files",
+        "ac": 11
+      },
+      {
+        "ns": "files",
+        "ac": 12
+      },
+      {
+        "ns": "files",
+        "ac": 13
+      },
+      {
+        "ns": "files",
+        "ac": 14
+      },
+      {
+        "ns": "files",
+        "ac": 15
+      },
+      {
+        "ns": "files",
+        "ac": 16
+      },
+      {
+        "ns": "files",
+        "ac": 17
+      },
+      {
+        "ns": "files",
+        "ac": 18
+      },
+      {
+        "ns": "files",
+        "ac": 19
+      },
+      {
+        "ns": "files",
+        "ac": 20
+      },
+      {
+        "ns": "files",
+        "ac": 21
+      },
+      {
+        "ns": "files",
+        "ac": 23
+      },
+      {
+        "ns": "files",
+        "ac": 30
+      },
+      {
+        "ns": "files",
+        "ac": 31
+      }
+    ],
+    "test/api/mail-outbox-reset.int.test.ts": [
+      {
+        "ns": "accounts",
+        "ac": 16
+      },
+      {
+        "ns": "outbox",
+        "ac": 39
+      },
+      {
+        "ns": "outbox",
+        "ac": 40
+      },
+      {
+        "ns": "outbox",
+        "ac": 41
+      },
+      {
+        "ns": "outbox",
+        "ac": 42
+      },
+      {
+        "ns": "outbox",
+        "ac": 43
+      },
+      {
+        "ns": "outbox",
+        "ac": 44
+      }
+    ],
+    "test/api/mail-outbox.int.test.ts": [
+      {
+        "ns": "outbox",
+        "ac": 7
+      },
+      {
+        "ns": "outbox",
+        "ac": 15
+      },
+      {
+        "ns": "outbox",
+        "ac": 16
+      },
+      {
+        "ns": "outbox",
+        "ac": 17
+      },
+      {
+        "ns": "outbox",
+        "ac": 18
+      },
+      {
+        "ns": "outbox",
+        "ac": 19
+      },
+      {
+        "ns": "outbox",
+        "ac": 20
+      },
+      {
+        "ns": "outbox",
+        "ac": 21
+      },
+      {
+        "ns": "outbox",
+        "ac": 22
+      },
+      {
+        "ns": "outbox",
+        "ac": 23
+      },
+      {
+        "ns": "outbox",
+        "ac": 24
+      },
+      {
+        "ns": "outbox",
+        "ac": 25
+      },
+      {
+        "ns": "outbox",
+        "ac": 26
+      },
+      {
+        "ns": "outbox",
+        "ac": 34
+      },
+      {
+        "ns": "outbox",
+        "ac": 38
+      }
+    ],
+    "test/api/me-export.int.test.ts": [
+      {
+        "ns": "privacy",
+        "ac": 3
+      },
+      {
+        "ns": "privacy",
+        "ac": 4
+      },
+      {
+        "ns": "privacy",
+        "ac": 5
+      },
+      {
+        "ns": "privacy",
+        "ac": 8
+      }
+    ],
+    "test/api/me-tweestap.int.test.ts": [
+      {
+        "ns": "accounts",
+        "ac": 27
+      }
+    ],
+    "test/api/me.int.test.ts": [
+      {
+        "ns": "accounts",
+        "ac": 4
+      }
+    ],
+    "test/api/rate-limit.int.test.ts": [
+      {
+        "ns": "rate-limit",
+        "ac": 2
+      },
+      {
+        "ns": "rate-limit",
+        "ac": 3
+      },
+      {
+        "ns": "rate-limit",
+        "ac": 5
+      }
+    ],
+    "test/api/review-transactions.int.test.ts": [
+      {
+        "ns": "outbox",
+        "ac": 15
+      },
+      {
+        "ns": "outbox",
+        "ac": 21
+      }
+    ],
+    "test/security/actorsoorten.int.test.ts": [
+      {
+        "ns": "suitecontract",
+        "ac": 17
+      }
+    ],
+    "test/security/actorsoorten.test.ts": [
+      {
+        "ns": "suitecontract",
+        "ac": 13
+      },
+      {
+        "ns": "suitecontract",
+        "ac": 14
+      },
+      {
+        "ns": "suitecontract",
+        "ac": 15
+      },
+      {
+        "ns": "suitecontract",
+        "ac": 16
+      }
+    ],
+    "test/security/fixtures.ts": [
+      {
+        "ns": "security",
+        "ac": 4
+      },
+      {
+        "ns": "security",
+        "ac": 5
+      }
+    ],
+    "test/security/mfa-doorgang.test.ts": [
+      {
+        "ns": "suitecontract",
+        "ac": 11
+      }
+    ],
+    "test/security/ownership.int.test.ts": [
+      {
+        "ns": "security",
+        "ac": 8
+      },
+      {
+        "ns": "security",
+        "ac": 9
+      },
+      {
+        "ns": "security",
+        "ac": 10
+      },
+      {
+        "ns": "security",
+        "ac": 11
+      }
+    ],
+    "test/security/resources.ts": [
+      {
+        "ns": "security",
+        "ac": 16
+      }
+    ],
+    "test/security/routes.int.test.ts": [
+      {
+        "ns": "security",
+        "ac": 1
+      },
+      {
+        "ns": "security",
+        "ac": 2
+      },
+      {
+        "ns": "security",
+        "ac": 3
+      },
+      {
+        "ns": "security",
+        "ac": 4
+      },
+      {
+        "ns": "security",
+        "ac": 5
+      },
+      {
+        "ns": "security",
+        "ac": 6
+      },
+      {
+        "ns": "security",
+        "ac": 7
+      }
+    ],
+    "test/security/sample-voor.test.ts": [
+      {
+        "ns": "security",
+        "ac": 11
+      },
+      {
+        "ns": "suitecontract",
+        "ac": 12
+      }
+    ],
+    "test/security/self.int.test.ts": [
+      {
+        "ns": "security",
+        "ac": 13
+      }
+    ],
+    "test/security/suite-contract.int.test.ts": [
+      {
+        "ns": "suitecontract",
+        "ac": 5
+      },
+      {
+        "ns": "suitecontract",
+        "ac": 6
+      },
+      {
+        "ns": "suitecontract",
+        "ac": 7
+      },
+      {
+        "ns": "suitecontract",
+        "ac": 8
+      },
+      {
+        "ns": "suitecontract",
+        "ac": 10
+      },
+      {
+        "ns": "suitecontract",
+        "ac": 18
+      }
+    ],
+    "test/security/updaterecht.test.ts": [
+      {
+        "ns": "suitecontract",
+        "ac": 9
+      }
+    ]
+  },
+  "kept": [
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "   ac5Gevallen(routes, bron?): { soort: string; route: R }[]",
+      "class": "commented-code"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": " AC-15: beheerrollenMet, ac4Gevallen and ac5Gevallen",
+      "class": "commented-code"
+    },
+    {
+      "file": "test/security/suite-contract.int.test.ts",
+      "text": " tabelEigenaarVerslag(spelers, resources) -> { problemen, meldingen } (spec design 4).",
+      "class": "commented-code"
+    },
+    {
+      "file": "test/security/updaterecht.test.ts",
+      "text": "     | { uitkomst: 'recht' } | { uitkomst: 'geen-recht' } | { uitkomst: 'onbekend'; probleem: string }",
+      "class": "commented-code"
+    }
+  ]
+}

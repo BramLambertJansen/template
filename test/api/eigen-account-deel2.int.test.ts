@@ -14,8 +14,9 @@ import {
   waitForMail,
 } from './account-harness.ts';
 
-// Spec eigen-account, deel 2: sessies (AC-6, AC-7), e-mailadres wijzigen (AC-8 t/m AC-11) en de dichte paden en hooks die
-// deel 1 nog niet dekt (AC-13, AC-14 voor /change-email). Echte database, Better Auth en Mailpit (`pnpm test:db`).
+// Spec eigen-account, part 2: sessions (AC-6, AC-7), changing the email address (AC-8 to AC-11) and the closed paths
+// and hooks that part 1 does not cover yet (AC-13, AC-14 for /change-email). Real database, Better Auth and Mailpit
+// (`pnpm test:db`).
 const t = createAccountTestApp();
 afterAll(async () => {
   await t.close();
@@ -47,7 +48,7 @@ async function listSessions(browser: Browser) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Sessies
+// Sessions
 // ---------------------------------------------------------------------------------------------------------------------
 describe('GET /api/me/sessions', () => {
   test('AC-6: twee sessies: precies één is huidig; zonder tokens, IP of user-agent in het antwoord', async () => {
@@ -98,7 +99,7 @@ describe('GET /api/me/sessions', () => {
   test('een sessie ouder dan 7 dagen staat niet in de lijst', async () => {
     const { browser, email, userId } = await t.account('user');
     await t.signIn(email);
-    // De eerste sessie is die van `browser`; maak de tweede 8 dagen oud.
+    // The first session is that of `browser`; make the second 8 days old.
     const [, second] = await t.sessionsOf(userId);
     await t.ageSession(second?.token ?? '', 8 * DAY);
 
@@ -244,7 +245,7 @@ describe('POST /api/me/sessions/revoke-others', () => {
 });
 
 // ---------------------------------------------------------------------------------------------------------------------
-// E-mailadres wijzigen
+// Changing the email address
 // ---------------------------------------------------------------------------------------------------------------------
 async function requestChange(browser: Browser, newEmail: string): Promise<Response> {
   return t.call(browser, 'POST /api/auth/change-email', { newEmail });
@@ -467,7 +468,7 @@ describe('POST /api/auth/change-email en /api/me/email/bevestigen', () => {
     expect(await countMails(email, SUBJECT_CHANGED)).toBe(0);
   });
 
-  // Gewijzigd door spec inloggat-dichten/AC-6 (ADR 0075): een link werkt één keer; vroeger stuurde link 1 mail 2 opnieuw.
+  // Changed by spec inloggat-dichten/AC-6 (ADR 0075): a link works once; before, link 1 sent mail 2 again.
   test('inloggat-dichten/AC-6: link 1 nogmaals geopend binnen de geldigheid: 409 EMAIL_LINK_INVALID en één mail 2', async () => {
     const { browser, email } = await t.account('user');
     const nieuw = uniqueEmail('nieuw');
@@ -498,8 +499,8 @@ describe('POST /api/auth/change-email en /api/me/email/bevestigen', () => {
 });
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Dichte paden en hooks die deel 1 nog niet dekt (AC-13). In deel 1 gaan list-sessions e.d. alleen met POST; Better Auth
-// kent list-sessions als GET, en een methode die niet past geeft sowieso 404. Hier dus ook de echte methode.
+// Closed paths and hooks that part 1 does not cover yet (AC-13). In part 1 list-sessions etc. go only with POST; Better
+// Auth knows list-sessions as GET, and a method that does not fit gives 404 anyway. So here also the real method.
 // ---------------------------------------------------------------------------------------------------------------------
 describe('dichte paden (eigen-account/AC-13), echte methode en met sessie', () => {
   test('GET /api/auth/list-sessions met een sessie: 404 (geen tokens naar de browser)', async () => {
