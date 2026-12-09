@@ -43,35 +43,35 @@ A file under `.claude/` (for example a rule file without `paths`) loads by itsel
   ```markdown
   # <App-naam>
 
-  Feiten van deze app, geen regels (die staan in `docs/framework.md` en de app-ADR's in `docs/adr/`). Elke sessie laadt dit bestand: houd het kort en werk het bij in de PR die een feit wijzigt.
+  Facts of this app, no rules (those are in `docs/framework.md` and in the app's ADRs in `docs/adr/`). Every session loads this file: keep it short and update it in the PR that changes a fact.
 
-  ## Wat de app is
+  ## What the app is
 
-  Nog in te vullen na de intake: doel en gebruikers in één alinea.
+  To fill in after the intake: purpose and users in one paragraph.
 
-  ## Provider en host
+  ## Provider and host
 
-  Nog geen app-ADR.
+  No app ADR yet.
 
-  ## Rollen
+  ## Roles
 
-  Register: `src/shared/roles.ts`; rechten per rol: `src/shared/permissions.ts`.
+  Registry: `src/shared/roles.ts`; permissions per role: `src/shared/permissions.ts`.
 
-  ## Begrippen
+  ## Terms
 
-  Nog geen.
+  None yet.
 
-  ## Eigen commando's en valkuilen
+  ## Own commands and pitfalls
 
-  Nog geen.
+  None yet.
   ```
 
 - **Content.** Only facts of the app: what the app is, provider and host, roles, concepts, own commands and pitfalls (what fails, and why). No copy of the rulebook and no norm: a norm of the app is in an app ADR (framework, introduction) and the file refers to it by its number.
-- **Filling in.** `docs/nieuwe-app.md`: the sentence "raak `docs/` … niet aan" gets `docs/app.md` as an exception; after the intake the main session fills in "Wat de app is" and, once the app ADR exists, "Provider en host"; a reference heading "The app's own agent instructions" says what belongs in it and what does not, and refers to `appAgentregels()` for the skeleton. The table of `app:init` gets the row; the table of red checks on a template update gets the row "conflict op `docs/app.md`: houd de versie van de app".
+- **Filling in.** `docs/nieuwe-app.md`: the sentence "raak `docs/` … niet aan" gets `docs/app.md` as an exception; after the intake the main session fills in "What the app is" and, once the app ADR exists, "Provider and host"; a reference heading "The app's own agent instructions" says what belongs in it and what does not, and refers to `appAgentregels()` for the skeleton. The table of `app:init` gets the row; the table of red checks on a template update gets the row "conflict op `docs/app.md`: houd de versie van de app".
 - **Keeping up to date.** New rule R-DOC-11 in `docs/framework.md` §9: "Een app zet wat elke sessie over die app moet weten (doel, provider en host, rollen, begrippen, eigen commando's en valkuilen) als feiten in `docs/app.md`, dat `CLAUDE.md` importeert; in de template is het een vaste stub; het bevat geen norm, wordt gemeten in `pnpm leespad` (R-DOC-01) en gaat mee in de PR die een van die feiten wijzigt (fw)". The reviewer checks it with the existing question about docs in the same PR (R-WORK-15). The line "Afgedwongen door" of §9 also names the stub of `docs/app.md` under `check-docs`.
 - **check-docs, new rule 13** (key `docs:app-md:<…>`, text after `docs/app.md: `; the header comment of `check-docs.mjs` gets the number):
-  - in the template (`onderhoud.repository` is in `.claude/gates.json`): `wijkt af van de stub; de template wijzigt dit bestand niet (een app herschrijft het, spec app-agentregels)`, if the content is not byte-equal to the stub;
-  - everywhere: `ontbreekt; CLAUDE.md importeert het`, if the file is not tracked while `CLAUDE.md` has the line `@docs/app.md`.
+  - in the template (`onderhoud.repository` is in `.claude/gates.json`): `differs from the stub; the template does not change this file (an app rewrites it, spec app-agentregels)`, if the content is not byte-equal to the stub;
+  - everywhere: `is missing; CLAUDE.md imports it`, if the file is not tracked while `CLAUDE.md` has the line `@docs/app.md`.
 
   The stub text is in one place in code (`APP_STUB`, exported from `scripts/kit/app-init.mjs`); `check-docs` and the tests read it there.
 - **Size.** Measure only (the owner's choice): `pnpm leespad` gets the kind `app` in `SOORTEN` (`{ streefwaarde: 60, eenheid: 'regels', pad: /^docs\/app\.md$/ }`), never red, as R-DOC-01 says for everything outside `AGENTS.md` and `CLAUDE.md`; in R-DOC-01 "rule 60 en skill 200 regels" becomes "rule 60, `docs/app.md` 60 en skill 200 regels". The number is only there. The file counts in every scenario that contains `CLAUDE.md` ("nieuwe-feature" and "lichte-fix").

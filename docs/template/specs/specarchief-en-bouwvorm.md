@@ -56,7 +56,7 @@ n/a — no external service; reading GitHub as now.
     `<spec>: <ns>/AC-n verdwijnt; een AC houdt zijn id (ADR 0080)`;
     `<spec>: een spec met eigenaarstatus verlaat docs/specs/ alleen via vervallen naar het archief (ADR 0080)`;
     the messages about `gebouwd # #<n>` with a marked AC or an unmerged PR are withdrawn by ADR 0104.
-  - check-docs: `<spec>: statusregel met gevalideerd: <sha>; schrijf status: gebouwd # #<PR> (ADR 0080)`;
+  - check-docs: `<spec>: status line with gevalideerd: <sha>; write status: built # #<PR> (ADR 0080)`;
     `<spec>: de naam staat ook in docs/specs/archief/; een naam komt niet terug (ADR 0080)`.
   - check-roadmap and `docs:status`: their messages about the build evidence are withdrawn by ADR 0095.
 

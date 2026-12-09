@@ -61,9 +61,9 @@ n/a — no external service.
   - `feiten.mjs pad <pad>`: `<pad>: schrijven <niveau> (<bronnen>), besluit <niveau> (<bronnen>)`. The sources are the globs
     that supply the winning value, comma-separated; if the value comes from the default, `standaard`. Free is called `vrij`.
   - without an argument: `Gebruik: node scripts/kit/feiten.mjs pad <pad>` and exit 1.
-  - check-docs, each time after `.claude/gates.json: paden.<glob>: `: `altijdVragen vraagt besluit besluit-pr`,
-    `schrijven <niveau> met besluit agent`, `onbekende <sleutel of waarde> <x>`, `rij zonder kolom`, `dubbele sleutel`,
-    `een glob begint niet met !`, `vloer: verwacht altijdVragen en besluit-pr`; further `.claude/gates.json: paden naast de
+  - check-docs, each time after `.claude/gates.json: paden.<glob>: `: `altijdVragen requires besluit besluit-pr`,
+    `schrijven <niveau> with besluit agent`, `onbekende <sleutel of waarde> <x>`, `rij zonder kolom`, `duplicate key`,
+    `a glob does not start with !`, `floor: needs altijdVragen and besluit-pr`; further `.claude/gates.json: paden naast de
     oude lijsten` and `.claude/gates.json: oude vorm zonder paden; zet de lijsten om naar paden (ADR 0079)`.
 
 ### How it works (binding)
@@ -135,7 +135,7 @@ n/a — no external service.
 - **padtabel/AC-7** — CODEOWNERS is exactly the derived gates plus the `jsonGates` files; the Edit `ask` is exactly the
   derived `altijdVragen`; a deviation is red. Test: `test/rails/check-docs-padtabel.test.ts`
 - **padtabel/AC-8** — In the new shape, a `schrijfrecht` glob of architect, tester, reviewer or docs that overlaps a row with
-  schrijven ≥ gate (e.g. docs: `docs/**`) gives the message `schrijfrecht van <rol> (<glob>) overlapt met gate <glob>`. Test: `test/rails/check-docs-padtabel.test.ts`
+  schrijven ≥ gate (e.g. docs: `docs/**`) gives the message `schrijfrecht of <rol> (<glob>) overlaps with gate <glob>`. Test: `test/rails/check-docs-padtabel.test.ts`
 - **padtabel/AC-9** — The same key twice in `paden` in the raw text, or a key `!x/**`, is red. Test: `test/rails/check-docs-padtabel.test.ts`
 - **padtabel/AC-10** — If the row `.claude/gates.json` is missing or has a lower level than altijdVragen/besluit-pr, then
   check-docs is red (floor); the same for every other floor path. Test: `test/rails/check-docs-padtabel.test.ts`

@@ -634,7 +634,7 @@ points to a test path or check name. `feiten.mjs specs` already shows that id at
 For a spec with a built AC, `check-docs` refuses a repo path that does not exist
 without `(vervallen)`, `(nieuw)` or `(voorbeeld)` after it (the marker may be on the next line), except inside the
 list item of an AC not yet built. Without a base (no `origin/main`, no merge base or a shallow clone on main)
-`pnpm ratchet` is red locally and in CI with `geen basis: …`; fetch it with `git fetch origin main` (spec gate-basis). On main
+`pnpm ratchet` is red locally and in CI with `no base: …`; fetch it with `git fetch origin main` (spec gate-basis). On main
 itself, with a clean worktree, the gates compare the last commit with its first parent (`scripts/kit/basis.mjs`).
 
 **Existing `gebouwd` lines** (also `gebouwd # #<n>`) are read by all checks as `goedgekeurd`; leaving them unchanged is allowed,

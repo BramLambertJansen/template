@@ -345,7 +345,8 @@ the other templates and the issue form, and the last translation part ticks the 
 - [ ] Part E: `src/core/api/auth`, `src/core/api/db`.
 - [ ] Part F: `src/core/api` root, `http`, `route`, `server`.
 - [ ] Part G: the other `src/core/api` directories.
-- [ ] Part H: `scripts/kit` `ac-dekking.mjs` to `conflictmarkers.mjs`, with `.github/CODEOWNERS`.
+- [x] Part H: `scripts/kit` `ac-dekking.mjs` to `conflictmarkers.mjs`, with `.github/CODEOWNERS`, 28 files, 287
+      `string` units (`test/scripts/english-strings-h.test.ts`).
 - [ ] Part I: `scripts/kit` `depcruise.mjs` to `migratie-volgorde.mjs`.
 - [ ] Part J: `scripts/kit` from `new-resource.mjs` to the end, with the generator templates.
 - [ ] Part K: the role gate in `rails/hooks/lib` (A6).
