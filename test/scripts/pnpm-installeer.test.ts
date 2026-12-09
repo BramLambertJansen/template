@@ -15,6 +15,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { inKooi } from '../../scripts/kit/kooi.mjs';
 import { pnpmInstallCommando, stdioVoor } from '../../scripts/kit/pnpm-installeer.mjs';
+import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { vermogen } from '../setup/vermogen.ts';
 import { expectAbsent } from '../support/absence.ts';
 
@@ -424,7 +425,7 @@ interface Signaaluitslag {
 
 const wacht = (ms: number) => new Promise<void>((klaar) => setTimeout(klaar, ms));
 
-async function stuurSignaal(signaal: 'SIGTERM' | 'SIGINT'): Promise<Signaaluitslag> {
+async function stuurSignaal(signaal: 'SIGTERM' | 'SIGINT' | 'SIGHUP'): Promise<Signaaluitslag> {
   const pidDir = tmp('pnpm-pid-');
   const pidBestand = path.join(pidDir, 'pid');
   stubPidBestanden.push(pidBestand);
@@ -471,6 +472,7 @@ describe('pnpm-sandbox/AC-9: signalen gaan door naar pnpm en de CLI ruimt op', (
   test.each([
     ['SIGTERM', 143],
     ['SIGINT', 130],
+    ['SIGHUP', 129],
   ] as const)(
     'pnpm-sandbox/AC-9: %s: exitcode %i, melding, stub weg en geen pnpm-setup-map',
     async (signaal, exitcode) => {
@@ -484,5 +486,81 @@ describe('pnpm-sandbox/AC-9: signalen gaan door naar pnpm en de CLI ruimt op', (
       expect(readdirSync(r.tmpdir).filter((n) => n.startsWith('pnpm-setup-'))).toStrictEqual([]);
     },
     20_000,
+  );
+});
+
+interface ListenerCounts {
+  at: 'mkdtemp' | 'rmSync';
+  term: number;
+  int: number;
+  hup: number;
+}
+
+// Preload for the CLI subprocess: wraps fs.mkdtempSync and fs.rmSync (the CLI imports them by name, so the ESM named
+// exports are synced) and records the signal listener counts at the moment the pnpm-setup- directory is made and removed.
+const LISTENER_PRELOAD = `
+import fs from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
+const record = (at) => {
+  const line = JSON.stringify({
+    at,
+    term: process.listenerCount('SIGTERM'),
+    int: process.listenerCount('SIGINT'),
+    hup: process.listenerCount('SIGHUP'),
+  });
+  fs.appendFileSync(process.env.LISTENER_LOG, line + '\\n');
+};
+const originalMkdtemp = fs.mkdtempSync;
+const originalRm = fs.rmSync;
+fs.mkdtempSync = (prefix, ...rest) => {
+  const result = originalMkdtemp(prefix, ...rest);
+  if (String(prefix).endsWith('pnpm-setup-')) record('mkdtemp');
+  return result;
+};
+fs.rmSync = (target, ...rest) => {
+  const result = originalRm(target, ...rest);
+  if (String(target).includes('pnpm-setup-')) record('rmSync');
+  return result;
+};
+syncBuiltinESMExports();
+`;
+
+function listenerCounts(): ListenerCounts[] {
+  const dir = tmp('pnpm-listener-');
+  const preload = path.join(dir, 'preload.mjs');
+  const log = path.join(dir, 'listener.log');
+  writeFileSync(preload, LISTENER_PRELOAD);
+  const { bin } = pnpmStub('exit 0');
+  const r = spawnSync(process.execPath, ['--import', preload, CLI, '--modus', 'setup'], {
+    cwd: tmp('pnpm-project-'),
+    encoding: 'utf8',
+    timeout: 30_000,
+    env: {
+      PATH: `${bin}:${path.dirname(process.execPath)}:/usr/bin:/bin`,
+      HOME: tmp('pnpm-home-'),
+      TMPDIR: tmp('pnpm-tmpdir-'),
+      LISTENER_LOG: log,
+    },
+  });
+  expect(r.status, r.stderr).toBe(0);
+  expect(existsSync(log), 'preload wrappers never ran').toBe(true);
+  return readFileSync(log, 'utf8')
+    .trim()
+    .split('\n')
+    .map((line) => unsafeCast<ListenerCounts>(JSON.parse(line), 'JSON line written by the preload in this file'));
+}
+
+describe('pnpm-sandbox/AC-9: signal handlers cover the whole base directory lifetime', () => {
+  test.each(['mkdtemp', 'rmSync'] as const)(
+    'pnpm-sandbox/AC-9: SIGTERM, SIGINT and SIGHUP handlers are registered at %s time',
+    (at) => {
+      const counts = listenerCounts().filter((s) => s.at === at);
+
+      expect(counts, `no ${at} call recorded`).toHaveLength(1);
+      expect(counts[0]?.term, 'SIGTERM listeners').toBeGreaterThanOrEqual(1);
+      expect(counts[0]?.int, 'SIGINT listeners').toBeGreaterThanOrEqual(1);
+      expect(counts[0]?.hup, 'SIGHUP listeners').toBeGreaterThanOrEqual(1);
+    },
+    40_000,
   );
 });
