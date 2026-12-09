@@ -89,7 +89,6 @@ const [itemOld, itemNew] = strayRun(
   '- First point with text',
   '- First item with words',
   'Other text between the blocks.',
-  ['Run', 'Execute'],
 );
 const [rowOld, rowNew] = strayRun('| column | value |', '| column | value |', 'Other text between the blocks.');
 const paragraphs: { green: ParagraphCase[]; red: ParagraphCase[] } = {
