@@ -5,9 +5,13 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import { documentInfo } from '../../rails/hooks/lib/document-state.mjs';
+import { acIds, documentInfo } from '../../rails/hooks/lib/document-state.mjs';
 import { docsViolations, heelWoord, SPEC_BESTAND, TESTBESTAND } from '../../scripts/kit/check-docs.mjs';
 import { lezerSecties, specs } from '../../scripts/kit/feiten-secties.mjs';
+import { acItems } from '../../scripts/kit/ac-toets.mjs';
+import { acItem, acTekstViolations } from '../../scripts/kit/ac-tekst.mjs';
+import { bucketCompare } from '../../scripts/kit/invariance-markdown.mjs';
+import { isEnglish } from '../../scripts/kit/language-detector.mjs';
 
 // Spec gebouwd-zonder-nummer (ADR 0104), tests before the build: the pure AC coverage of
 // `rails/hooks/lib/ac-dekking.mjs` and what check:docs (rule 6 id recognition, rule 7 `:vorm`, rule 14 dead path) and
@@ -600,5 +604,126 @@ describe('AC-25: feiten specs toont de afgeleide stand', () => {
     const lijst: unknown =
       typeof alles === 'object' && alles !== null ? Reflect.get(alles, 'docs/template/specs/') : null;
     expect(Array.isArray(lijst) ? lijst.length : -1).toBe(6);
+  });
+});
+
+// --- AC-30: AC ids with one lowercase letter suffix (`AC-5b`) ------------------------------------------------------------
+
+const acRaw = (namespace: string, id: string, tekst = 'Gegeven iets, dan iets.') =>
+  `- **${namespace}/${id}** — ${tekst}`;
+const SUFFIX_ACS = [ac('n', 1), acRaw('n', 'AC-5'), acRaw('n', 'AC-5b'), ac('n', 10)];
+
+describe('AC-30: an AC id with a letter suffix is one id', () => {
+  test('gebouwd-zonder-nummer/AC-30: levend is AC-1, AC-5, AC-5b, AC-10 in natural order', async () => {
+    const { dekkingVanSpec, acDekking } = await laad();
+    const text = specTekst('goedgekeurd', 'n', SUFFIX_ACS);
+    const tree = boom({ [specPad('n')]: text, 'test/n.test.ts': testTekst('n/AC-1') });
+    expect(dekkingVanSpec({ file: specPad('n'), text }, tree).levend).toStrictEqual(['AC-1', 'AC-5', 'AC-5b', 'AC-10']);
+    expect(acDekking(tree).get(specPad('n'))?.levend).toStrictEqual(['AC-1', 'AC-5', 'AC-5b', 'AC-10']);
+  });
+
+  test('gebouwd-zonder-nummer/AC-30: AC-5b is built exactly when a test file names <naam>/AC-5b', async () => {
+    const { dekkingVanSpec } = await laad();
+    const text = specTekst('goedgekeurd', 'n', SUFFIX_ACS);
+    const bouw = (...ids: string[]) =>
+      dekkingVanSpec({ file: specPad('n'), text }, boom({ [specPad('n')]: text, 'test/n.test.ts': testTekst(...ids) }));
+    expect(bouw('n/AC-5b').gebouwd).toStrictEqual(['AC-5b']);
+    expect(bouw('n/AC-5').gebouwd).toStrictEqual(['AC-5']);
+    expect(bouw('n/AC-1a').gebouwd).toStrictEqual([]);
+    expect(bouw('n/AC-1', 'n/AC-1a').gebouwd).toStrictEqual(['AC-1']);
+  });
+
+  test('gebouwd-zonder-nummer/AC-30: AC-5bc and AC-5B are no AC id', async () => {
+    const { dekkingVanSpec } = await laad();
+    const text = specTekst('goedgekeurd', 'n', [ac('n', 1), acRaw('n', 'AC-5bc'), acRaw('n', 'AC-5B')]);
+    const tree = boom({ [specPad('n')]: text, 'test/n.test.ts': testTekst('n/AC-1', 'n/AC-5bc', 'n/AC-5B') });
+    const dekking = dekkingVanSpec({ file: specPad('n'), text }, tree);
+    expect(dekking.levend).toStrictEqual(['AC-1']);
+    expect(dekking.gebouwd).toStrictEqual(['AC-1']);
+  });
+
+  test('gebouwd-zonder-nummer/AC-30: a test like app-thema/AC-5b builds AC-5b of a spec with namespace app-thema', async () => {
+    const { dekkingVanSpec } = await laad();
+    const file = specPad('thema-spec');
+    const text = specTekst('goedgekeurd', 'app-thema', [ac('app-thema', 5), acRaw('app-thema', 'AC-5b')]);
+    const e2e =
+      "test('app-thema/AC-5b: met --density-control 2rem en --density-focus-ring 1px is Button 44 px hoog', async () => {});\n";
+    const dekking = dekkingVanSpec({ file, text }, boom({ [file]: text, 'e2e/app-thema.spec.ts': e2e }));
+    expect(dekking.levend).toStrictEqual(['AC-5', 'AC-5b']);
+    expect(dekking.gebouwd).toStrictEqual(['AC-5b']);
+  });
+
+  test('gebouwd-zonder-nummer/AC-30: the withdrawn form of AC-5b removes exactly AC-5b from levend', async () => {
+    const { dekkingVanSpec } = await laad();
+    const text = specTekst('goedgekeurd', 'v', [
+      ac('v', 1),
+      acRaw('v', 'AC-5b', 'Vervallen door ADR 0100 (reden). Was: Gegeven iets.'),
+    ]);
+    const tree = boom({
+      [specPad('v')]: text,
+      [ADR_TEMPLATE]: adr('geaccepteerd'),
+      'test/v.test.ts': testTekst('v/AC-1'),
+    });
+    const dekking = dekkingVanSpec({ file: specPad('v'), text }, tree);
+    expect(dekking.levend).toStrictEqual(['AC-1']);
+    expect(dekking.stand).toBe('gebouwd');
+    // Control: with a proposed (not accepted) ADR the suffixed AC is not withdrawn, so it is alive.
+    const open = boom({
+      [specPad('v')]: text,
+      [ADR_TEMPLATE]: adr('voorgesteld'),
+      'test/v.test.ts': testTekst('v/AC-1'),
+    });
+    expect(dekkingVanSpec({ file: specPad('v'), text }, open).levend).toStrictEqual(['AC-1', 'AC-5b']);
+  });
+
+  test('gebouwd-zonder-nummer/AC-30: acIds returns AC-5b as one id, also with the marker', () => {
+    const text = specTekst('voorstel', 'n', [
+      acRaw('n', 'AC-5b'),
+      acRaw('n', 'AC-7b').replace('** —', '** (nog niet gebouwd) —'),
+    ]);
+    const { alle, gemarkeerd } = acIds(text);
+    expect([...alle]).toStrictEqual(['n/AC-5b', 'n/AC-7b']);
+    expect([...gemarkeerd]).toStrictEqual(['n/AC-7b']);
+  });
+
+  test('gebouwd-zonder-nummer/AC-30: ac-toets acItems reads AC-5b as one id', () => {
+    const tekst = `${acRaw('x', 'AC-5b')} Toets: \`test/x.test.ts\`\n`;
+    expect(acItems(tekst, new Set(['x'])).map((item) => item.id)).toStrictEqual(['AC-5b']);
+  });
+
+  test('gebouwd-zonder-nummer/AC-30: the AC items of check-docs (dead path) read AC-5b: an unbuilt item is exempt', async () => {
+    const tekst = specTekst('goedgekeurd', 'demo', [ac('demo', 1), acRaw('demo', 'AC-5b', `See \`${DOOD}\`.`)]);
+    expect(await doodPaden({ [DEMO]: tekst, ...TEST_DEMO })).toStrictEqual([]);
+  });
+
+  test('gebouwd-zonder-nummer/AC-30: ac-tekst acItem and rule 20 read xn/AC-5b as one id', () => {
+    const specTxt = [
+      '---',
+      'status: goedgekeurd',
+      'namespace: xn',
+      '---',
+      '',
+      '## Acceptatiecriteria',
+      '',
+      acRaw('xn', 'AC-5b', 'Alleen aanmaken.'),
+      '',
+    ].join('\n');
+    expect(acItem(specTxt, 'xn/AC-5b')).toContain('Alleen aanmaken.');
+    const bouwt = "test('xn/AC-5b: doet iets', () => {});\n";
+    const bestand = 'docs/template/specs/x.md';
+    const basis = boom({ [bestand]: specTxt, 'test/x.test.ts': bouwt });
+    const nu = boom({ [bestand]: specTxt, 'test/x.test.ts': `// GEWIJZIGD (xn/AC-5b): ook bijwerken.\n${bouwt}` });
+    expect(acTekstViolations({ basis, nu, hernoemd: {} }).map((violation) => violation.key)).toStrictEqual([
+      'docs:ac-tekst:x:AC-5b',
+    ]);
+  });
+
+  test('gebouwd-zonder-nummer/AC-30: invariance-markdown counts n/AC-5b as one id in the ids bucket', () => {
+    const verschil = bucketCompare('See n/AC-5b.', 'See n/AC-5c.');
+    expect(verschil).toStrictEqual(['ids: -n/AC-5b +n/AC-5c']);
+  });
+
+  test('gebouwd-zonder-nummer/AC-30: language-detector masks n/AC-5b as an id, the rest stays English', () => {
+    expect(isEnglish('The user opens the list and sees n/AC-5b in the overview.', [])).toBe(true);
   });
 });

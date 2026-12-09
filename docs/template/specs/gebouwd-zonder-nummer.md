@@ -64,13 +64,20 @@ No UI. One shared derivation in two layers, so that the role gate loads no git l
 /** @typedef {{ bestanden: readonly string[], lees: (pad: string) => string | null }} Boom */
 /** @typedef {'voorstel' | 'goedgekeurd' | 'vervallen'} Eigenaarstatus */
 /** @typedef {{ eigenaar: Eigenaarstatus | undefined, stand: 'niet' | 'deels' | 'gebouwd',
- *              gebouwd: string[], levend: string[] }} Dekking */   // AC-ids `AC-n`, oplopend
+ *              gebouwd: string[], levend: string[] }} Dekking */   // AC-ids `AC-n` or `AC-n<letter>`, oplopend
 
 export function eigenaarStatus(text)       // `status: gebouwd…` (elk commentaar) → 'goedgekeurd' (AC-17)
 export function gebouwdRegel(text)         // de letterlijke statusregel als die met `status: gebouwd` begint, anders null
 export function dekkingVanSpec({ file, text }, boom)   // → Dekking; `boom` levert de testbestanden en de ADR-map
 export function acDekking(boom)            // → Map<specpad, Dekking> voor elk SPEC_BESTAND in boom.bestanden
 ```
+
+**AC id form (AC-30).** An AC id is `AC-<n>` with an optional single lowercase letter suffix: `AC-5`, `AC-5b`. Every
+parser of AC ids in `rails/hooks/lib/` and `scripts/kit/` uses one shared fragment `AC_NR`, defined in
+`rails/hooks/lib/ac-id.mjs` and re-exported by `rails/hooks/lib/ac-dekking.mjs` (`rails/hooks/` imports nothing from
+`scripts/kit/`). Ids sort naturally: by number,
+then a bare id before its suffixed ones (`AC-5`, `AC-5b`, `AC-10`). `AC-1` and `AC-1a` are different ids: a test that
+names only one does not cover the other.
 
 `stand` is `gebouwd` if `eigenaar === 'goedgekeurd'`, `levend.length > 0` and `gebouwd.length === levend.length`; `deels` if
 `eigenaar === 'goedgekeurd'` and `0 < gebouwd.length < levend.length`; otherwise `niet`. `n/m` is
@@ -277,6 +284,12 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
   runs, then there is exactly one strict violation `docs:ac:basis-onleesbaar` with the text from Reuse and UX, and no
   AC loss, `status-gebouwd` or marker on the grounds of an empty base. A readable base without test files, specs or
   ADRs does not give that violation. Test: `test/rails/ac-dekking-basis.test.ts`
+- **gebouwd-zonder-nummer/AC-30** — Given a `goedgekeurde` spec with own ACs `AC-1`, `AC-5`, `AC-5b` and `AC-10`, when
+  `acDekking` runs, then `levend` is `AC-1`, `AC-5`, `AC-5b`, `AC-10` in that order, and `AC-5b` counts as built exactly
+  when a test file names `<naam>/AC-5b` as a whole word; a test that names only `<naam>/AC-5` does not build `AC-5b`, one
+  that names only `<naam>/AC-1a` does not build `AC-1`, and `AC-5bc` or `AC-5B` is no AC id. The withdrawn form (AC-5),
+  `acIds`, `ac-toets`, the AC items of `check-docs`, `ac-tekst`, `invariance-markdown` and `language-detector` read a suffixed
+  id as one id. Test: `test/rails/ac-dekking.test.ts`
 
 ## Edge cases
 
@@ -300,6 +313,7 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
 | No merge-base (sandbox, CI with `fetch-depth: 1`) | only the tree rules check; `docs:normen:geen-basis` is red locally and in CI (AC-26, spec gate-basis) | n/a |
 | Merge-base exists, tree there unreadable (missing object, git error) | red: `docs:ac:basis-onleesbaar` (AC-29); no silent green with an empty base | n/a |
 | Cross-reference `andere-spec/AC-n` in a test | counts as built for that other spec if it defines the AC (AC-16); not an own AC of this spec | n/a |
+| Sub-label `<ns>/AC-10a` in a test while the spec defines only `AC-10` | names the id `AC-10a`, which the spec does not define; it does not build `AC-10` (AC-30) | n/a |
 
 ## Also affects
 
@@ -397,7 +411,7 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
 ## Test plan
 
 - Unit, pure: `test/rails/ac-dekking.test.ts` (new), with an in-memory tree per case: AC-5, AC-6, AC-16, AC-17,
-  AC-22, AC-23 and AC-25 (via `specs(lezer, map)` with an in-memory reader). In addition an import test: the
+  AC-22, AC-23 and AC-25 (via `specs(lezer, map)` with an in-memory reader), and AC-30. In addition an import test: the
   import specifiers of `rails/hooks/lib/ac-dekking.mjs` (new) contain no `node:fs`, `node:child_process` or `scripts/kit`.
 - Against the merge-base: `test/rails/ac-dekking-basis.test.ts` (new), a temporary git repo with `origin/main` per
   case: AC-18, AC-19, AC-21, AC-26 and AC-29; per case also that `.kit/baseline.json` has no new key after `ratchet:update`.
@@ -427,3 +441,5 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
   go without AC-18 turning red; an AC from a live spec without the withdrawn form stays red (owner, 2026-11-23).
 - **OV-9 ✅ decided** — A `goedgekeurde` spec without a live own AC has state `niet`, as a departure from the letter of
   ADR 0104 point 1 (owner, 2026-11-23); AC-16 tests it.
+- **OV-10 ✅ decided** — An AC id may carry one lowercase letter suffix (`AC-5b`) everywhere; no rename of existing
+  suffixed ACs (owner, 2026-12-08, issue #1302); AC-30 tests it.
