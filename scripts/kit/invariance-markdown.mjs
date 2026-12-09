@@ -70,8 +70,10 @@ function markdownBlocks(text) {
     if (fence !== null) {
       /** @type {boolean} */
       const closes = run !== '' && run[0] === fence.run[0] && run.length >= fence.run.length;
-      if (closes) fences.push(fence.lines.join('\n'));
-      fence = closes ? null : { run: fence.run, lines: [...fence.lines, line] };
+      if (closes) {
+        fences.push(fence.lines.join('\n'));
+        fence = null;
+      } else fence.lines.push(line);
     } else if (run !== '') {
       fence = { run, lines: [line.trim().slice(run.length)] };
       blocks.push([]);
