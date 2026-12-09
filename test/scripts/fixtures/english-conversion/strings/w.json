@@ -1,0 +1,551 @@
+{
+  "part": "w",
+  "area": "db/tests",
+  "base": "eb57d9787e7ad886cd867b10eab3332970298c87",
+  "files": [
+    "db/tests/account_blocking.sql",
+    "db/tests/account_lifecycle.sql",
+    "db/tests/accounts.sql",
+    "db/tests/app_jobs.sql",
+    "db/tests/audit_log.sql",
+    "db/tests/datapad.sql",
+    "db/tests/delete_account.sql",
+    "db/tests/export_me.sql",
+    "db/tests/file_deletions.sql",
+    "db/tests/files.sql",
+    "db/tests/functies.sql",
+    "db/tests/integration_switches.sql",
+    "db/tests/invarianten.sql",
+    "db/tests/mail_outbox.sql",
+    "db/tests/migratiepoorten.sql",
+    "db/tests/one_time_use.sql",
+    "db/tests/purge_expired.sql",
+    "db/tests/rate_limits.sql",
+    "db/tests/retention.sql",
+    "db/tests/rolattributen.sql",
+    "db/tests/roles.sql",
+    "db/tests/schrijfbaarheid.sql",
+    "db/tests/security.sql",
+    "db/tests/user_roles.sql"
+  ],
+  "acIds": {
+    "db/tests/account_blocking.sql": [
+      {
+        "ns": "accounts",
+        "ac": 11
+      },
+      {
+        "ns": "accounts",
+        "ac": 12
+      },
+      {
+        "ns": "accounts",
+        "ac": 13
+      },
+      {
+        "ns": "accounts",
+        "ac": 14
+      },
+      {
+        "ns": "accounts",
+        "ac": 24
+      }
+    ],
+    "db/tests/accounts.sql": [
+      {
+        "ns": "outbox",
+        "ac": 13
+      },
+      {
+        "ns": "outbox",
+        "ac": 32
+      },
+      {
+        "ns": "outbox",
+        "ac": 45
+      }
+    ],
+    "db/tests/app_jobs.sql": [
+      {
+        "ns": "jobs",
+        "ac": 11
+      },
+      {
+        "ns": "jobs",
+        "ac": 12
+      },
+      {
+        "ns": "jobs",
+        "ac": 14
+      }
+    ],
+    "db/tests/audit_log.sql": [
+      {
+        "ns": "audit",
+        "ac": 1
+      },
+      {
+        "ns": "audit",
+        "ac": 10
+      },
+      {
+        "ns": "audit",
+        "ac": 11
+      },
+      {
+        "ns": "audit",
+        "ac": 12
+      },
+      {
+        "ns": "audit",
+        "ac": 13
+      },
+      {
+        "ns": "audit",
+        "ac": 14
+      },
+      {
+        "ns": "audit",
+        "ac": 15
+      },
+      {
+        "ns": "audit",
+        "ac": 16
+      },
+      {
+        "ns": "audit",
+        "ac": 17
+      },
+      {
+        "ns": "audit",
+        "ac": 18
+      },
+      {
+        "ns": "audit",
+        "ac": 20
+      },
+      {
+        "ns": "audit",
+        "ac": 5
+      },
+      {
+        "ns": "audit",
+        "ac": 6
+      },
+      {
+        "ns": "audit",
+        "ac": 7
+      },
+      {
+        "ns": "audit",
+        "ac": 8
+      },
+      {
+        "ns": "audit",
+        "ac": 9
+      },
+      {
+        "ns": "jobs",
+        "ac": 6
+      },
+      {
+        "ns": "jobs",
+        "ac": 7
+      }
+    ],
+    "db/tests/delete_account.sql": [
+      {
+        "ns": "privacy",
+        "ac": 11
+      },
+      {
+        "ns": "privacy",
+        "ac": 14
+      },
+      {
+        "ns": "privacy",
+        "ac": 17
+      }
+    ],
+    "db/tests/export_me.sql": [
+      {
+        "ns": "privacy",
+        "ac": 3
+      },
+      {
+        "ns": "privacy",
+        "ac": 4
+      },
+      {
+        "ns": "privacy",
+        "ac": 5
+      },
+      {
+        "ns": "privacy",
+        "ac": 9
+      }
+    ],
+    "db/tests/file_deletions.sql": [
+      {
+        "ns": "files",
+        "ac": 24
+      },
+      {
+        "ns": "files",
+        "ac": 25
+      },
+      {
+        "ns": "files",
+        "ac": 26
+      },
+      {
+        "ns": "files",
+        "ac": 27
+      },
+      {
+        "ns": "files",
+        "ac": 32
+      }
+    ],
+    "db/tests/files.sql": [
+      {
+        "ns": "files",
+        "ac": 20
+      },
+      {
+        "ns": "files",
+        "ac": 28
+      },
+      {
+        "ns": "files",
+        "ac": 8
+      }
+    ],
+    "db/tests/functies.sql": [
+      {
+        "ns": "audit",
+        "ac": 19
+      },
+      {
+        "ns": "files",
+        "ac": 24
+      },
+      {
+        "ns": "jobs",
+        "ac": 13
+      },
+      {
+        "ns": "jobs",
+        "ac": 30
+      },
+      {
+        "ns": "jobs",
+        "ac": 33
+      },
+      {
+        "ns": "jobs",
+        "ac": 42
+      },
+      {
+        "ns": "outbox",
+        "ac": 11
+      },
+      {
+        "ns": "privacy",
+        "ac": 17
+      },
+      {
+        "ns": "privacy",
+        "ac": 9
+      }
+    ],
+    "db/tests/integration_switches.sql": [
+      {
+        "ns": "koppelingsregister",
+        "ac": 3
+      },
+      {
+        "ns": "koppelingsregister",
+        "ac": 6
+      },
+      {
+        "ns": "koppelingsregister",
+        "ac": 7
+      },
+      {
+        "ns": "koppelingsregister",
+        "ac": 8
+      }
+    ],
+    "db/tests/invarianten.sql": [
+      {
+        "ns": "jobs",
+        "ac": 12
+      },
+      {
+        "ns": "jobs",
+        "ac": 4
+      },
+      {
+        "ns": "jobs",
+        "ac": 7
+      },
+      {
+        "ns": "outbox",
+        "ac": 1
+      },
+      {
+        "ns": "outbox",
+        "ac": 14
+      },
+      {
+        "ns": "privacy",
+        "ac": 1
+      }
+    ],
+    "db/tests/mail_outbox.sql": [
+      {
+        "ns": "outbox",
+        "ac": 1
+      },
+      {
+        "ns": "outbox",
+        "ac": 10
+      },
+      {
+        "ns": "outbox",
+        "ac": 11
+      },
+      {
+        "ns": "outbox",
+        "ac": 12
+      },
+      {
+        "ns": "outbox",
+        "ac": 2
+      },
+      {
+        "ns": "outbox",
+        "ac": 3
+      },
+      {
+        "ns": "outbox",
+        "ac": 35
+      },
+      {
+        "ns": "outbox",
+        "ac": 36
+      },
+      {
+        "ns": "outbox",
+        "ac": 4
+      },
+      {
+        "ns": "outbox",
+        "ac": 45
+      },
+      {
+        "ns": "outbox",
+        "ac": 5
+      },
+      {
+        "ns": "outbox",
+        "ac": 6
+      },
+      {
+        "ns": "outbox",
+        "ac": 7
+      },
+      {
+        "ns": "outbox",
+        "ac": 8
+      },
+      {
+        "ns": "outbox",
+        "ac": 9
+      }
+    ],
+    "db/tests/migratiepoorten.sql": [
+      {
+        "ns": "migratiepoorten",
+        "ac": 1
+      },
+      {
+        "ns": "migratiepoorten",
+        "ac": 2
+      },
+      {
+        "ns": "migratiepoorten",
+        "ac": 3
+      }
+    ],
+    "db/tests/one_time_use.sql": [
+      {
+        "ns": "inloggat-dichten",
+        "ac": 10
+      },
+      {
+        "ns": "inloggat-dichten",
+        "ac": 11
+      }
+    ],
+    "db/tests/purge_expired.sql": [
+      {
+        "ns": "jobs",
+        "ac": 30
+      },
+      {
+        "ns": "jobs",
+        "ac": 31
+      },
+      {
+        "ns": "jobs",
+        "ac": 32
+      },
+      {
+        "ns": "jobs",
+        "ac": 33
+      },
+      {
+        "ns": "outbox",
+        "ac": 14
+      },
+      {
+        "ns": "outbox",
+        "ac": 3
+      }
+    ],
+    "db/tests/rate_limits.sql": [
+      {
+        "ns": "jobs",
+        "ac": 8
+      }
+    ],
+    "db/tests/retention.sql": [
+      {
+        "ns": "audit",
+        "ac": 10
+      },
+      {
+        "ns": "jobs",
+        "ac": 1
+      },
+      {
+        "ns": "jobs",
+        "ac": 2
+      },
+      {
+        "ns": "jobs",
+        "ac": 3
+      },
+      {
+        "ns": "jobs",
+        "ac": 5
+      },
+      {
+        "ns": "outbox",
+        "ac": 14
+      },
+      {
+        "ns": "outbox",
+        "ac": 3
+      }
+    ],
+    "db/tests/roles.sql": [
+      {
+        "ns": "rollenregister",
+        "ac": 11
+      },
+      {
+        "ns": "rollenregister",
+        "ac": 12
+      },
+      {
+        "ns": "rollenregister",
+        "ac": 16
+      },
+      {
+        "ns": "rollenregister",
+        "ac": 17
+      },
+      {
+        "ns": "rollenregister",
+        "ac": 3
+      },
+      {
+        "ns": "rollenregister",
+        "ac": 4
+      },
+      {
+        "ns": "rollenregister",
+        "ac": 5
+      },
+      {
+        "ns": "rollenregister",
+        "ac": 7
+      },
+      {
+        "ns": "rollenregister",
+        "ac": 8
+      },
+      {
+        "ns": "rollenregister",
+        "ac": 9
+      }
+    ],
+    "db/tests/schrijfbaarheid.sql": [
+      {
+        "ns": "AC-6",
+        "ac": 7
+      },
+      {
+        "ns": "AC-7",
+        "ac": 9
+      },
+      {
+        "ns": "database-checks",
+        "ac": 1
+      },
+      {
+        "ns": "database-checks",
+        "ac": 2
+      },
+      {
+        "ns": "database-checks",
+        "ac": 3
+      },
+      {
+        "ns": "database-checks",
+        "ac": 4
+      },
+      {
+        "ns": "database-checks",
+        "ac": 5
+      },
+      {
+        "ns": "database-checks",
+        "ac": 6
+      },
+      {
+        "ns": "database-checks",
+        "ac": 7
+      },
+      {
+        "ns": "database-checks",
+        "ac": 8
+      },
+      {
+        "ns": "database-checks",
+        "ac": 9
+      }
+    ],
+    "db/tests/security.sql": [
+      {
+        "ns": "security",
+        "ac": 12
+      }
+    ]
+  },
+  "kept": [],
+  "deferred": []
+}
