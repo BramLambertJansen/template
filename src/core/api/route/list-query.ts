@@ -31,15 +31,15 @@ export function decodeListCursor<Config extends ListSearchConfig, Parts extends 
   const declared = search.cursorKeys[sort];
   assert(
     declared !== undefined && parts.length === declared.length,
-    `decodeListCursor: sortering '${sort}' heeft ${String(parts.length)} sleutelschema's, cursorKeys geeft er ${String(declared?.length)}`,
+    `decodeListCursor: sort '${sort}' has ${String(parts.length)} key schemas, cursorKeys gives ${String(declared?.length)}`,
   );
   const schema = unsafeCast<z.ZodType<readonly unknown[]>>(
     z.tuple([z.literal(sort), ...parts]),
-    'z.tuple met een gespreide tuple geeft geen vaste tuple af; het schema parst een array',
+    'z.tuple with a spread tuple does not yield a fixed tuple; the schema parses an array',
   );
   try {
     const [, ...key] = decodeCursor(cursor, schema);
-    return unsafeCast<ListCursorKey<Parts>>(key, 'de delen na de sorteernaam zijn door de schema’s in parts geparst');
+    return unsafeCast<ListCursorKey<Parts>>(key, 'the parts after the sort name are parsed by the schemas in parts');
   } catch (error) {
     if (error instanceof z.ZodError) throw new AppError('VALIDATION');
     throw error;

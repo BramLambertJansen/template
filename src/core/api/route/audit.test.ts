@@ -28,36 +28,33 @@ const contract = defineContract({
 
 // The handler catches the error of ctx.audit itself, so the test sees the error kind; `loose` bypasses the type check.
 const route = defineRoute(contract, async ({ input, audit: record }) => {
-  const loose = unsafeCast<Archive>(
-    record,
-    'test: de runtime-controle op een niet-geregistreerde actie of foute details',
-  );
+  const loose = unsafeCast<Archive>(record, 'test: the runtime check on an unregistered action or wrong details');
   const calls: Record<string, () => Promise<void>> = {
-    ok: () => record('note.archive', 'n1', { reason: 'dubbel' }),
-    unknown: () => loose('note.onbekend', 'n1', {}),
+    ok: () => record('note.archive', 'n1', { reason: 'duplicate' }),
+    unknown: () => loose('note.unknown', 'n1', {}),
     wrongType: () => loose('note.archive', 'n1', { reason: 1 }),
     missing: () => loose('note.archive', 'n1', {}),
-    extra: () => loose('note.archive', 'n1', { reason: 'dubbel', extra: 'x' }),
+    extra: () => loose('note.archive', 'n1', { reason: 'duplicate', extra: 'x' }),
   };
   try {
     await calls[input.case]?.();
     return { caught: null };
   } catch (error) {
     if (input.case === 'rethrow') throw error;
-    return { caught: error instanceof ZodError ? 'ZodError' : error instanceof Error ? error.message : 'onbekend' };
+    return { caught: error instanceof ZodError ? 'ZodError' : error instanceof Error ? error.message : 'unknown' };
   }
 });
 
 const rethrow = defineRoute(contract, async ({ audit: record }) => {
-  const loose = unsafeCast<Archive>(record, 'test: een niet-geregistreerde actie');
-  await loose('note.onbekend', 'n1', {});
+  const loose = unsafeCast<Archive>(record, 'test: an unregistered action');
+  await loose('note.unknown', 'n1', {});
   return { caught: null };
 });
 
 function setup() {
   const deps = fakeDeps({ role: 'user', sessionStrength: 'password' });
   const execute = vi.fn(() => Promise.resolve({ rows: [] }));
-  const tx = unsafeCast<Tx>({ execute }, 'test: alleen execute wordt gebruikt');
+  const tx = unsafeCast<Tx>({ execute }, 'test: only execute is used');
   const withUser: WithUser = async (_actor, work) => work(tx, { role: 'user' });
   const app = createApp({ appOrigin: 'http://localhost:5173', auth: deps.auth, withUser, routes: [route] });
   const call = (name: string) =>
@@ -70,9 +67,9 @@ function setup() {
 }
 
 describe('ctx.audit: types', () => {
-  test('alleen geregistreerde acties compileren, met de z.input van hun details', () => {
+  test('only registered actions compile, with the z.input of their details', () => {
     expectTypeOf<AuditAction<typeof audit>>().toEqualTypeOf<'note.archive'>();
-    expectTypeOf<'note.onbekend'>().not.toExtend<AuditAction<typeof audit>>();
+    expectTypeOf<'note.unknown'>().not.toExtend<AuditAction<typeof audit>>();
     expectTypeOf<AuditDetails<typeof audit, 'note.archive'>>().toEqualTypeOf<{ reason: string }>();
     expectTypeOf<Parameters<AuditFn<typeof audit>>[0]>().toEqualTypeOf<'note.archive'>();
     expectTypeOf<Parameters<AuditFn<typeof audit>>[1]>().toEqualTypeOf<string>();
@@ -80,7 +77,7 @@ describe('ctx.audit: types', () => {
 });
 
 describe('ctx.audit: runtime (audit/AC-29)', () => {
-  test('een geregistreerde actie met geldige details gaat in één statement naar de eigen tx', async () => {
+  test('a registered action with valid details goes to its own tx in one statement', async () => {
     const { call, execute } = setup();
     const response = await call('ok');
 
@@ -89,17 +86,17 @@ describe('ctx.audit: runtime (audit/AC-29)', () => {
     expect(execute).toHaveBeenCalledTimes(1);
   });
 
-  test('een niet-geregistreerde actie gooit een Error met de actienaam, zonder database-aanroep', async () => {
+  test('an unregistered action throws an Error with the action name, without a database call', async () => {
     const { call, execute } = setup();
     const body = z.object({ caught: z.string() }).parse(await (await call('unknown')).json());
 
-    expect(body.caught).toContain('note.onbekend');
+    expect(body.caught).toContain('note.unknown');
     expect(body.caught).not.toBe('ZodError');
     expect(execute).not.toHaveBeenCalled();
   });
 
   test.each(['wrongType', 'missing', 'extra'])(
-    'details %s gooit een ZodError, zonder database-aanroep',
+    'details %s throws a ZodError, without a database call',
     async (name) => {
       const { call, execute } = setup();
 
@@ -108,7 +105,7 @@ describe('ctx.audit: runtime (audit/AC-29)', () => {
     },
   );
 
-  test('een fout van ctx.audit die de handler niet vangt: 500 INTERNAL_ERROR, geen details naar buiten', async () => {
+  test('an error of ctx.audit the handler does not catch: 500 INTERNAL_ERROR, no details to the outside', async () => {
     const { deps, withUser } = setup();
     const app = createApp({ appOrigin: 'http://localhost:5173', auth: deps.auth, withUser, routes: [rethrow] });
     const response = await request(app, '/api/notes/archive', {
@@ -119,6 +116,6 @@ describe('ctx.audit: runtime (audit/AC-29)', () => {
     const body = parseErrorBody(await response.json());
 
     expect([response.status, body.code]).toStrictEqual([500, 'INTERNAL_ERROR']);
-    expect(JSON.stringify(body)).not.toContain('note.onbekend');
+    expect(JSON.stringify(body)).not.toContain('note.unknown');
   });
 });

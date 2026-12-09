@@ -121,7 +121,7 @@ export async function runPartnerRoute<Services>(
   request: PartnerRequest<Services>,
 ): Promise<unknown> {
   const step = route.partner;
-  if (step === undefined) throw new Error('runPartnerRoute: alleen voor routes uit definePartnerRoute');
+  if (step === undefined) throw new Error('runPartnerRoute: only for routes from definePartnerRoute');
   const run: Run<Services> = { c, route, step, request };
   const { input, actor, loaded, reading } = await loadStep(run);
   // Step 3: outside every transaction and outside the marker; requestId = X-Request-Id.
@@ -143,14 +143,12 @@ export function assertPartnerRoute<Services>(route: Route<Services>, integration
   if (partner === undefined) return;
   const where = `createApp: ${contract.method} ${contract.path}`;
   if (rateLimitCategory(contract) !== 'duur') {
-    throw new Error(`${where}: route met partnerstap vraagt rateLimit: 'duur' (ADR 0077, spec partnerstap)`);
+    throw new Error(`${where}: route with partner step needs rateLimit: 'duur' (ADR 0077, spec partnerstap)`);
   }
   if (integrations === undefined) {
-    throw new Error(`${where}: route met partnerstap vraagt integrations (het koppelingsregister)`);
+    throw new Error(`${where}: route with partner step needs integrations (the integration registry)`);
   }
   if (!integrations.has(partner.integration)) {
-    throw new Error(
-      `${where}: koppeling '${partner.integration}' staat niet in het register (spec koppelingsregister)`,
-    );
+    throw new Error(`${where}: integration '${partner.integration}' is not in the registry (spec koppelingsregister)`);
   }
 }

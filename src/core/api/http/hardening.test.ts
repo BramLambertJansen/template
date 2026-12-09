@@ -8,11 +8,11 @@ import { parseErrorBody } from './error-body.test-helper.ts';
 // Framework §6: to the outside only `{ code, requestId }`, never a stack trace; bodyLimit; secureHeaders for /api.
 const json = { 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' };
 
-describe('createApp: verharding', () => {
-  test('een fout in een route geeft 500 met alleen code en requestId', async () => {
+describe('createApp: hardening', () => {
+  test('an error in a route returns 500 with only code and requestId', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const boom = defineRoute(notesContract, () => {
-      throw new Error('geheime details met SQL');
+      throw new Error('secret details with SQL');
     });
     const { app } = appWith({ role: 'user', sessionStrength: 'password' }, [boom]);
 
@@ -21,12 +21,12 @@ describe('createApp: verharding', () => {
 
     expect(response.status).toBe(500);
     expect(parseErrorBody(body).code).toBe('INTERNAL_ERROR');
-    expect(JSON.stringify(body)).not.toContain('geheim');
+    expect(JSON.stringify(body)).not.toContain('secret');
     expect(error).toHaveBeenCalledOnce();
     error.mockRestore();
   });
 
-  test('een fout met een e-mailadres in message en detail lekt niet naar de log, de requestId wel', async () => {
+  test('an error with an email address in message and detail does not leak to the log, the requestId does', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     try {
       const boom = defineRoute(notesContract, () => {
@@ -57,13 +57,13 @@ describe('createApp: verharding', () => {
     }
   });
 
-  test('onbekende route geeft NOT_FOUND met requestId', async () => {
-    const response = await request(createApp(), '/api/onbekend');
+  test('unknown route returns NOT_FOUND with requestId', async () => {
+    const response = await request(createApp(), '/api/unknown');
 
     expect(parseErrorBody(await response.json()).code).toBe('NOT_FOUND');
   });
 
-  test('een te grote body geeft 413 PAYLOAD_TOO_LARGE', async () => {
+  test('a body that is too large returns 413 PAYLOAD_TOO_LARGE', async () => {
     const response = await request(createApp(), '/api/x', {
       method: 'POST',
       headers: json,
@@ -74,7 +74,7 @@ describe('createApp: verharding', () => {
     expect(await response.json()).toMatchObject({ code: 'PAYLOAD_TOO_LARGE' });
   });
 
-  test('elke response heeft secureHeaders en een X-Request-Id', async () => {
+  test('every response has secureHeaders and an X-Request-Id', async () => {
     const response = await request(createApp(), '/api/health');
 
     expect(response.headers.get('x-content-type-options')).toBe('nosniff');

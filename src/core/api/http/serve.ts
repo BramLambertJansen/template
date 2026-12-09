@@ -53,7 +53,7 @@ function drain(server: Server): Promise<void> {
 }
 
 function deadlineError(shutdownTimeoutMs: number): Error {
-  return new Error(`bronnen niet gesloten binnen ${String(shutdownTimeoutMs)} ms`);
+  return new Error(`resources not closed within ${String(shutdownTimeoutMs)} ms`);
 }
 
 // An unreachable database may not hold up the stop: closing gets the time left until the deadline; the error names the
@@ -117,7 +117,7 @@ async function stopOnce(server: Server, options: ServeOptions): Promise<void> {
   let drained = false;
   const deadline = startDeadline(timeoutMs, () => {
     if (drained) return;
-    console.warn(`API: lopende requests na ${String(timeoutMs)} ms afgebroken`);
+    console.warn(`API: running requests aborted after ${String(timeoutMs)} ms`);
     server.closeAllConnections();
   });
   const draining = drain(server).then(() => {
@@ -161,10 +161,10 @@ export async function startServer(app: Fetchable, options: ServeOptions): Promis
   const stop = shutdown(server, options);
   for (const signal of options.signals ?? DEFAULT_SIGNALS) {
     onProcessSignal(signal, async () => {
-      console.info(`API: ${signal} ontvangen, stoppen`);
+      console.info(`API: ${signal} received, stopping`);
       await stop();
     });
   }
-  console.info(`API op http://${options.host}:${String(port)}`);
+  console.info(`API on http://${options.host}:${String(port)}`);
   return { port, stop };
 }

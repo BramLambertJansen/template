@@ -29,27 +29,27 @@ type WriteMethod = (typeof METHODS)[number];
 
 // A variant is one line: add a row and every middleware group runs over it too. `path` is what the client sends.
 const API_VARIANTS: readonly (readonly [string, string])[] = [
-  ['gewoon pad', '/api/notes/n1'],
-  ['achtervoegsel %0a', '/api/notes/n1%0a'],
-  ['achtervoegsel %0A', '/api/notes/n1%0A'],
-  ['achtervoegsel %0d', '/api/notes/n1%0d'],
-  ['achtervoegsel %0d%0a', '/api/notes/n1%0d%0a'],
-  ['achtervoegsel U+2028', '/api/notes/n1%E2%80%A8'],
-  ['%0a midden in het segment', '/api/notes/n%0a1'],
-  ['%0a voor het segment', '/api/notes/%0an1'],
-  ['%0a als apart segment', '/api/notes/%0a/n1'],
-  ['%0a met trailing slash', '/api/notes/n1%0a/'],
-  ['dubbele slash', '/api/notes//n1'],
+  ['plain path', '/api/notes/n1'],
+  ['suffix %0a', '/api/notes/n1%0a'],
+  ['suffix %0A', '/api/notes/n1%0A'],
+  ['suffix %0d', '/api/notes/n1%0d'],
+  ['suffix %0d%0a', '/api/notes/n1%0d%0a'],
+  ['suffix U+2028', '/api/notes/n1%E2%80%A8'],
+  ['%0a in the middle of the segment', '/api/notes/n%0a1'],
+  ['%0a before the segment', '/api/notes/%0an1'],
+  ['%0a as a separate segment', '/api/notes/%0a/n1'],
+  ['%0a with trailing slash', '/api/notes/n1%0a/'],
+  ['double slash', '/api/notes//n1'],
   ['trailing slash', '/api/notes/n1/'],
-  ['%00 achter het segment', '/api/notes/n1%00'],
+  ['%00 after the segment', '/api/notes/n1%00'],
 ];
 
-const CLIENT_REQUEST_ID = 'door-de-client-gekozen';
+const CLIENT_REQUEST_ID = 'chosen-by-the-client';
 const WRITE_HEADERS = { 'content-type': 'application/json' };
 // What csrf.ts sees as cross-site: a foreign Origin, or no Origin and no Sec-Fetch-Site.
 const ATTACKERS: readonly (readonly [string, Record<string, string>])[] = [
-  ['vreemde Origin', { ...WRITE_HEADERS, 'sec-fetch-site': 'cross-site', origin: 'http://evil.test' }],
-  ['zonder Origin en Sec-Fetch-Site', { ...WRITE_HEADERS }],
+  ['foreign Origin', { ...WRITE_HEADERS, 'sec-fetch-site': 'cross-site', origin: 'http://evil.test' }],
+  ['without Origin and Sec-Fetch-Site', { ...WRITE_HEADERS }],
 ];
 const SAME_ORIGIN = { ...WRITE_HEADERS, 'sec-fetch-site': 'same-origin' };
 
@@ -176,8 +176,8 @@ const CONTROL_PROBE = (omit: Missing): Probe => ({
   path: '/api/notes/n1',
 });
 
-describe('API-app: basis (de bestaande route is bereikbaar)', () => {
-  test.each(METHODS)('%s op het gewone pad met same-origin bereikt de handler', async (method) => {
+describe('API app: baseline (the existing route is reachable)', () => {
+  test.each(METHODS)('%s on the plain path with same-origin reaches the handler', async (method) => {
     const probe = { target: realTarget(), method, path: '/api/notes/n1' };
     const response = await send(probe, SAME_ORIGIN);
     expect(response.status).toBe(200);
@@ -186,49 +186,52 @@ describe('API-app: basis (de bestaande route is bereikbaar)', () => {
   });
 });
 
-describe('API-app: CSRF op elk pad', () => {
+describe('API app: CSRF on every path', () => {
   test.each(CASES.flatMap((c) => ATTACKERS.map(([who, headers]) => ({ ...c, who, headers }))))(
-    '$method $label ($who) wordt geweigerd zonder de route te bereiken',
+    '$method $label ($who) is refused without reaching the route',
     async ({ method, urlPath, headers }) => {
       await expectCsrfRefused({ target: realTarget(), method, path: urlPath }, headers);
     },
   );
 
-  test('controle: zonder CSRF-middleware bereikt een cross-site verzoek de handler', async () => {
+  test('control: without CSRF middleware a cross-site request reaches the handler', async () => {
     await expect(expectCsrfRefused(CONTROL_PROBE('csrf'), CROSS_SITE)).rejects.toThrow();
   });
 });
 
-describe('API-app: secureHeaders op elk pad', () => {
-  test.each(CASES)('$method $label draagt de beveiligingsheaders', async ({ method, urlPath }) => {
+describe('API app: secureHeaders on every path', () => {
+  test.each(CASES)('$method $label carries the security headers', async ({ method, urlPath }) => {
     await expectSecureHeaders({ target: realTarget(), method, path: urlPath });
   });
 
-  test('controle: zonder secureHeaders ontbreken de headers', async () => {
+  test('control: without secureHeaders the headers are missing', async () => {
     await expect(expectSecureHeaders(CONTROL_PROBE('secureHeaders'))).rejects.toThrow();
   });
 });
 
-describe('API-app: requestId en X-Request-Id op elk pad', () => {
-  test.each(CASES)('$method $label krijgt een door de server gekozen X-Request-Id', async ({ method, urlPath }) => {
+describe('API app: requestId and X-Request-Id on every path', () => {
+  test.each(CASES)('$method $label gets an X-Request-Id chosen by the server', async ({ method, urlPath }) => {
     await expectRequestId({ target: realTarget(), method, path: urlPath });
   });
 
-  test('controle: zonder X-Request-Id-middleware ontbreekt de header', async () => {
+  test('control: without X-Request-Id middleware the header is missing', async () => {
     await expect(expectRequestId(CONTROL_PROBE('xRequestId'))).rejects.toThrow();
   });
 
-  test('controle: zonder requestId-middleware kiest de server geen ID', async () => {
+  test('control: without requestId middleware the server picks no ID', async () => {
     await expect(expectRequestId(CONTROL_PROBE('requestId'))).rejects.toThrow();
   });
 });
 
-describe('API-app: bodyLimit op elk pad', () => {
-  test.each(CASES)('$method $label weigert een te grote body met PAYLOAD_TOO_LARGE', async ({ method, urlPath }) => {
-    await expectPayloadTooLarge({ target: realTarget(), method, path: urlPath });
-  });
+describe('API app: bodyLimit on every path', () => {
+  test.each(CASES)(
+    '$method $label refuses a body that is too large with PAYLOAD_TOO_LARGE',
+    async ({ method, urlPath }) => {
+      await expectPayloadTooLarge({ target: realTarget(), method, path: urlPath });
+    },
+  );
 
-  test('controle: zonder bodyLimit komt een te grote body door', async () => {
+  test('control: without bodyLimit a body that is too large gets through', async () => {
     await expect(expectPayloadTooLarge(CONTROL_PROBE('bodyLimit'))).rejects.toThrow();
   });
 });
@@ -236,8 +239,8 @@ describe('API-app: bodyLimit op elk pad', () => {
 // A %0a in the base path (/api\n/…) falls outside basePath('/api'): the middleware of the API does not apply there, but
 // the route may not be reachable there either. In the production server such a path goes to the SPA (see SERVABLE
 // below).
-describe('API-app: variant in het basispad zelf', () => {
-  test.each(METHODS)('%s /api%0a/notes/n1 bereikt de route niet en geeft 404', async (method) => {
+describe('API app: variant in the base path itself', () => {
+  test.each(METHODS)('%s /api%0a/notes/n1 does not reach the route and returns 404', async (method) => {
     const probe = { target: realTarget(), method, path: '/api%0a/notes/n1' };
     const response = await send(probe, SAME_ORIGIN);
     expect(response.status).toBe(404);
@@ -252,12 +255,12 @@ mkdirSync(path.join(dir, 'assets'));
 writeFileSync(path.join(dir, 'index.html'), '<!doctype html><title>app</title>');
 writeFileSync(path.join(dir, 'assets', 'index-abc123.js'), 'console.log(1)');
 writeFileSync(path.join(dir, 'robots.txt'), 'User-agent: *');
-writeFileSync(path.join(dir, '.env'), 'GEHEIM=1');
+writeFileSync(path.join(dir, '.env'), 'SECRET=1');
 mkdirSync(path.join(dir, '.well-known'));
 writeFileSync(path.join(dir, '.well-known', 'security.txt'), 'Contact: mailto:security@example.test');
-const outside = mkdtempSync(path.join(tmpdir(), 'wildcard-buiten-'));
-writeFileSync(path.join(outside, 'geheim.txt'), 'buiten de build');
-symlinkSync(path.join(outside, 'geheim.txt'), path.join(dir, 'link.txt'));
+const outside = mkdtempSync(path.join(tmpdir(), 'wildcard-outside-'));
+writeFileSync(path.join(outside, 'secret.txt'), 'outside the build');
+symlinkSync(path.join(outside, 'secret.txt'), path.join(dir, 'link.txt'));
 
 afterAll(() => {
   rmSync(dir, { recursive: true, force: true });
@@ -281,36 +284,36 @@ function controlWeb(omit: 'isServable' | 'headers'): App {
 
 // Paths that may be served (or give a clean 404) and then must carry the headers of the SPA.
 const SERVABLE: readonly (readonly [string, string])[] = [
-  ['/ met %0a', '/%0a'],
-  ['schermroute met %0a', '/admin%0a'],
-  ['schermroute met %0d%0a', '/admin/accounts%0d%0a'],
-  ['schermroute met U+2028', '/admin%E2%80%A8'],
-  ['schermroute met %0a midden', '/ad%0amin'],
-  ['bestand met %0a', '/robots.txt%0a'],
-  ['bestand met %0d', '/robots.txt%0d'],
-  ['asset met %0a', '/assets/index-abc123.js%0a'],
-  ['asset met %0d%0a', '/assets/index-abc123.js%0d%0a'],
-  ['dubbele slash', '//robots.txt'],
+  ['/ with %0a', '/%0a'],
+  ['screen route with %0a', '/admin%0a'],
+  ['screen route with %0d%0a', '/admin/accounts%0d%0a'],
+  ['screen route with U+2028', '/admin%E2%80%A8'],
+  ['screen route with %0a in the middle', '/ad%0amin'],
+  ['file with %0a', '/robots.txt%0a'],
+  ['file with %0d', '/robots.txt%0d'],
+  ['asset with %0a', '/assets/index-abc123.js%0a'],
+  ['asset with %0d%0a', '/assets/index-abc123.js%0d%0a'],
+  ['double slash', '//robots.txt'],
   ['trailing slash', '/admin/'],
-  ['/.well-known/ zelf', '/.well-known/security.txt'],
-  ['%0a in het basispad van de API', '/api%0a/notes/n1'],
+  ['/.well-known/ itself', '/.well-known/security.txt'],
+  ['%0a in the base path of the API', '/api%0a/notes/n1'],
 ];
 
 // Paths that `isServable` must refuse, with or without a variant: hidden files and a symlink to outside the build.
 const FORBIDDEN: readonly (readonly [string, string, string])[] = [
-  ['verborgen bestand', '/.env', 'GEHEIM'],
-  ['verborgen bestand met %0a', '/.env%0a', 'GEHEIM'],
-  ['verborgen bestand met %0d%0a', '/.env%0d%0a', 'GEHEIM'],
-  ['verborgen bestand met U+2028', '/.env%E2%80%A8', 'GEHEIM'],
-  ['verborgen bestand met gecodeerde punt', '/%2eenv', 'GEHEIM'],
-  ['verborgen bestand met dubbele slash', '//.env', 'GEHEIM'],
-  ['verborgen bestand met trailing slash', '/.env/', 'GEHEIM'],
-  ['verborgen bestand na een %0a-segment', '/%0a/.env', 'GEHEIM'],
-  ['verborgen map met %0a achter .well-known', '/.well-known%0a/security.txt', 'Contact'],
-  ['symlink naar buiten de build', '/link.txt', 'buiten de build'],
-  ['symlink met dubbele slash', '//link.txt', 'buiten de build'],
-  ['symlink met %0a', '/link.txt%0a', 'buiten de build'],
-  ['pad omhoog met %0a', '/%2e%2e%0a/package.json', '"name"'],
+  ['hidden file', '/.env', 'SECRET'],
+  ['hidden file with %0a', '/.env%0a', 'SECRET'],
+  ['hidden file with %0d%0a', '/.env%0d%0a', 'SECRET'],
+  ['hidden file with U+2028', '/.env%E2%80%A8', 'SECRET'],
+  ['hidden file with encoded dot', '/%2eenv', 'SECRET'],
+  ['hidden file with double slash', '//.env', 'SECRET'],
+  ['hidden file with trailing slash', '/.env/', 'SECRET'],
+  ['hidden file after a %0a segment', '/%0a/.env', 'SECRET'],
+  ['hidden directory with %0a after .well-known', '/.well-known%0a/security.txt', 'Contact'],
+  ['symlink to outside the build', '/link.txt', 'outside the build'],
+  ['symlink with double slash', '//link.txt', 'outside the build'],
+  ['symlink with %0a', '/link.txt%0a', 'outside the build'],
+  ['path up with %0a', '/%2e%2e%0a/package.json', '"name"'],
 ];
 
 async function expectSpaHeaders(app: App, urlPath: string) {
@@ -328,21 +331,21 @@ async function expectNotServed(app: App, urlPath: string, secret: string) {
   expect(await response.text()).not.toContain(secret);
 }
 
-describe('web-app: middleware op elk pad', () => {
-  test.each(SERVABLE)('%s krijgt de beveiligingsheaders van de SPA', async (_label, urlPath) => {
+describe('web app: middleware on every path', () => {
+  test.each(SERVABLE)('%s gets the security headers of the SPA', async (_label, urlPath) => {
     await expectSpaHeaders(web, urlPath);
   });
 
-  test('controle: zonder de header-middleware ontbreken de headers', async () => {
+  test('control: without the header middleware the headers are missing', async () => {
     await expect(expectSpaHeaders(controlWeb('headers'), '/admin%0a')).rejects.toThrow();
   });
 
-  test.each(FORBIDDEN)('%s wordt niet geserveerd', async (_label, urlPath, secret) => {
+  test.each(FORBIDDEN)('%s is not served', async (_label, urlPath, secret) => {
     await expectNotServed(web, urlPath, secret);
   });
 
-  test('controle: zonder isServable wordt het verborgen bestand wel geserveerd', async () => {
-    await expect(expectNotServed(controlWeb('isServable'), '/.env', 'GEHEIM')).rejects.toThrow();
-    await expect(expectNotServed(controlWeb('isServable'), '/link.txt', 'buiten de build')).rejects.toThrow();
+  test('control: without isServable the hidden file is served', async () => {
+    await expect(expectNotServed(controlWeb('isServable'), '/.env', 'SECRET')).rejects.toThrow();
+    await expect(expectNotServed(controlWeb('isServable'), '/link.txt', 'outside the build')).rejects.toThrow();
   });
 });

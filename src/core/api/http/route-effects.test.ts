@@ -1,7 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import { createRouteEffects } from './route-effects.ts';
 
-test('gevolgen lopen na commit en vrijgeven, cleanup alleen na rollback', async () => {
+test('effects run after commit and release, cleanup only after rollback', async () => {
   const effects = createRouteEffects();
   const events: string[] = [];
   effects.afterCommit(() => {
@@ -21,7 +21,7 @@ test('gevolgen lopen na commit en vrijgeven, cleanup alleen na rollback', async 
   expect(events).toEqual(['commit', 'release', 'mail']);
 });
 
-test('bevestigde rollback compenseert in omgekeerde volgorde en bewaart de oorspronkelijke fout', async () => {
+test('a confirmed rollback compensates in reverse order and keeps the original error', async () => {
   const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
   try {
     const effects = createRouteEffects();
@@ -47,7 +47,7 @@ test('bevestigde rollback compenseert in omgekeerde volgorde en bewaart de oorsp
   }
 });
 
-test('een fout na commit draait geen compensatie maar voert de andere gevolgen wel uit', async () => {
+test('an error after commit runs no compensation but does run the other effects', async () => {
   const effects = createRouteEffects();
   const cleanup = vi.fn();
   const other = vi.fn(() => Promise.resolve());
@@ -59,7 +59,7 @@ test('een fout na commit draait geen compensatie maar voert de andere gevolgen w
   expect(other).toHaveBeenCalledOnce();
 });
 
-test('een externe stap die pas na een bevestigde rollback afrondt wordt alsnog gecompenseerd', async () => {
+test('an external step that only finishes after a confirmed rollback is still compensated', async () => {
   const effects = createRouteEffects();
   effects.onTransactionOutcome('rolledBack');
   await expect(effects.run(() => Promise.reject(new Error('disconnect')))).rejects.toThrow('disconnect');
@@ -74,7 +74,7 @@ test('een externe stap die pas na een bevestigde rollback afrondt wordt alsnog g
   expect(mail).not.toHaveBeenCalled();
 });
 
-test('een mislukte cleanup na rollback lekt geen persoonsgegevens naar de log', async () => {
+test('a failed cleanup after rollback leaks no personal data to the log', async () => {
   const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
   try {
     const effects = createRouteEffects();

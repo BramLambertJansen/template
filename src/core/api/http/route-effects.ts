@@ -10,7 +10,7 @@ async function cleanUp(effect: Effect, context: LogContext): Promise<void> {
   try {
     await allowOutbound(effect);
   } catch (error) {
-    logUnexpectedError({ ...context, label: 'route: cleanup na rollback mislukt' }, error);
+    logUnexpectedError({ ...context, label: 'route: cleanup after rollback failed' }, error);
   }
 }
 
@@ -23,7 +23,7 @@ export function createRouteEffects(context: LogContext = {}) {
   let outcome: TransactionOutcome = 'unknown';
   let failure: unknown;
   const unknown = () => {
-    logUnexpectedError({ ...context, label: 'route: onbekende transactie-uitkomst, cleanup overgeslagen' }, failure);
+    logUnexpectedError({ ...context, label: 'route: unknown transaction outcome, cleanup skipped' }, failure);
   };
   return {
     onTransactionOutcome: (value: TransactionOutcome): void => {

@@ -46,7 +46,7 @@ const auth: AuthGateway = {
 function setup() {
   const seen: WithUserOptions[] = [];
   const logged: RequestLogEntry[] = [];
-  const tx = unsafeCast<Tx>({}, 'test: de route gebruikt tx niet');
+  const tx = unsafeCast<Tx>({}, 'test: the route does not use tx');
   const withUser: WithUser = async (_actor, work, options) => {
     seen.push(options);
     return work(tx, { role: 'user' });
@@ -70,8 +70,8 @@ const post = (app: ReturnType<typeof setup>['app'], headers: Record<string, stri
     }),
   );
 
-describe('requestId naar withUser (ADR 0051)', () => {
-  test('withUser krijgt de requestId van de response, ook voor de rate-limit-transactie dezelfde', async () => {
+describe('requestId to withUser (ADR 0051)', () => {
+  test('withUser gets the requestId of the response, the same one for the rate limit transaction too', async () => {
     const { app, seen } = setup();
     const response = await post(app);
 
@@ -81,14 +81,14 @@ describe('requestId naar withUser (ADR 0051)', () => {
     expect(seen[0]?.requestId).toMatch(/^[0-9a-f-]{36}$/);
   });
 
-  test('een X-Request-Id van de client wordt genegeerd: de database en de request-log zien dezelfde server-ID', async () => {
+  test('an X-Request-Id from the client is ignored: the database and the request log see the same server ID', async () => {
     const { app, seen, logged } = setup();
-    const response = await post(app, { 'X-Request-Id': 'vervalst-door-client' });
+    const response = await post(app, { 'X-Request-Id': 'forged-by-client' });
     const id = response.headers.get('x-request-id');
 
-    expect(id).not.toBe('vervalst-door-client');
+    expect(id).not.toBe('forged-by-client');
     expect(seen[0]?.requestId).toBe(id);
-    expect(seen[0]?.requestId).not.toBe('vervalst-door-client');
+    expect(seen[0]?.requestId).not.toBe('forged-by-client');
     expect(logged.map((entry) => entry.requestId)).toStrictEqual([id]);
   });
 });
