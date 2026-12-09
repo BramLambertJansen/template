@@ -152,7 +152,7 @@ describe('schaduw-register: aangepast en verlengen', { timeout: 60_000 }, () => 
   });
 
   // CHANGED (gate-basis/AC-5): `registerViolations` no longer has `{ ci }`; without a base the key is `geen-basis`
-  // (was `merge-base`) and the result red, locally and in CI, with `schaduw-register: geen basis: …`.
+  // (was `merge-base`) and the result red, locally and in CI, with `schaduw-register: no base: …`.
   test.each(['', 'true'])(
     'schaduwmodus/AC-4: zonder basis is er één strikte overtreding geen-basis (GITHUB_ACTIONS=%s)',
     async (ci) => {
@@ -161,7 +161,7 @@ describe('schaduw-register: aangepast en verlengen', { timeout: 60_000 }, () => 
       const dir = maakRepo({ register: [controle()], zonderOrigin: true });
       const violations = await registerViolations(dir);
       expect(violations.map((violation) => violation.key)).toEqual(['geen-basis']);
-      expect(violations[0]?.message.startsWith('schaduw-register: geen basis: ')).toBe(true);
+      expect(violations[0]?.message.startsWith('schaduw-register: no base: ')).toBe(true);
       expect(violations[0]?.message).toContain('git fetch origin main');
     },
   );

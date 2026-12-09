@@ -372,9 +372,9 @@ describe('AC-26: zonder merge-base met origin/main toetsen alleen de boomregels'
     expect(regels).toStrictEqual([]);
   });
 
-  // CHANGED (gate-basis/AC-5): red locally and in CI, with `<wat>: geen basis: …` from gate-basis (Reuse and UX).
+  // CHANGED (gate-basis/AC-5): red locally and in CI, with `<wat>: no base: …` from gate-basis (Reuse and UX); AC-tekst klopt.
   test.each(['false', 'true'])(
-    'gebouwd-zonder-nummer/AC-26: docs:normen:geen-basis is rood met GITHUB_ACTIONS=%s en begint met <wat>: geen basis:',
+    'gebouwd-zonder-nummer/AC-26: docs:normen:geen-basis is rood met GITHUB_ACTIONS=%s en begint met <wat>: no base:',
     async (ci) => {
       vi.stubEnv('GITHUB_ACTIONS', ci);
       const r = await repo({ basis: ROOD_HEAD, zonderBasis: true });
@@ -385,7 +385,7 @@ describe('AC-26: zonder merge-base met origin/main toetsen alleen de boomregels'
       ).toStrictEqual(['docs:normen:geen-basis']);
       expect(
         meldingen[0]?.message.startsWith(
-          'de krimpcontrole, het fragment- en changelogbehoud, de AC-dekking en de AC-tekst tegenover main: geen basis: ',
+          'de krimpcontrole, het fragment- en changelogbehoud, de AC-dekking en de AC-tekst tegenover main: no base: ',
         ),
       ).toBe(true);
       expect(meldingen[0]?.message).toContain('git fetch origin main');

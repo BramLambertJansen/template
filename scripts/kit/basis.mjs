@@ -29,11 +29,11 @@ export const korteNaam = (base) => base.replace(/^refs\/remotes\//, '');
 
 /** @param {string} base */
 export function geenBasisTekst(base = BASE) {
-  return `geen basis: ${korteNaam(base)} ontbreekt of heeft geen merge-base met HEAD; haal hem op met git fetch origin main (in CI: fetch-depth: 0)`;
+  return `no base: ${korteNaam(base)} is missing or has no merge-base with HEAD; fetch it with git fetch origin main (in CI: fetch-depth: 0)`;
 }
 
 export const ONDIEP =
-  'geen basis: de kloon is ondiep en HEAD^1 ontbreekt; haal de geschiedenis op met git fetch --unshallow origin (in CI: fetch-depth: 0)';
+  'no base: the clone is shallow and HEAD^1 is missing; fetch the history with git fetch --unshallow origin (in CI: fetch-depth: 0)';
 
 /** @param {number | null} status @param {string} err */
 export const diffFoutTekst = (status, err) => `no base: git diff --quiet HEAD failed with status ${status}: ${err}`;
