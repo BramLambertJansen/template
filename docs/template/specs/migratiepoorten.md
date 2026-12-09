@@ -65,7 +65,8 @@ stays green under every new rule; that is itself a criterion (AC-13).
    `\n` or `\r`), strings (`''`, `E'…'` with backslash escapes, a string continued after a newline as in
    `e'x'` newline `'…'`), quoted names, names with `$` (`t$a$`) and dollar quotes; it does not lean on the statement scanner
    of check-secdef, which differs from Postgres there. A migration that sets `standard_conforming_strings` or
-   `backslash_quote`, or that the lexer cannot read to the end, fails if it contains `force`. Upper case, extra
+   `backslash_quote`, or that the lexer cannot read to the end, fails if it contains `force` (with the R-DB-17 message),
+   else if it contains `disable` (with the R-DB-05 message). Upper case, extra
    whitespace and quotes around `"app"` and `"retention"` do not change the verdict.
 
 ### C — Static, `pnpm check:secdef` (in `gate:fast`)

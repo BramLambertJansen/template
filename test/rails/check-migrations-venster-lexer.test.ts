@@ -60,10 +60,27 @@ test('migratiepoorten/AC-5: lexer, a lone CR ends a line comment', () => {
   expect(tokens.some((t) => t.soort === 'word' && t.tekst.toLowerCase() === 'select')).toBe(true);
 });
 
-test('migratiepoorten/AC-5: lexer, an E-string continuation fails or exposes no and force as words', () => {
+function strings(sql: string): string[] {
+  const { tokens, fout } = lex(sql);
+  expect(fout).toBeNull();
+  return tokens.filter((t) => t.soort === 'string' || t.soort === 'estring').map((t) => t.tekst);
+}
+
+test('migratiepoorten/AC-5: lexer, an E-string continuation exposes no and force as words', () => {
   const sql = "select e'x'\n'\\' '; alter table app.retention no/**/force row level security; -- '\n";
   const { tokens, fout } = lex(sql);
   const woorden = tokens.filter((t) => t.soort === 'word').map((t) => t.tekst.toLowerCase());
-  const naast = woorden.some((w, i) => w === 'no' && woorden[i + 1] === 'force');
-  expect(fout !== null || naast).toBe(true);
+  expect(fout).toBeNull();
+  expect(woorden.some((w, i) => w === 'no' && woorden[i + 1] === 'force')).toBe(true);
+});
+
+test('migratiepoorten/AC-5: lexer, a plain string continues after a newline, also across a line comment', () => {
+  expect(strings("select 'a'\n'b';")).toHaveLength(1);
+  expect(strings("select 'a' -- c\n'b';")).toHaveLength(1);
+  // Without a newline there is no continuation.
+  expect(strings("select 'a' 'b';")).toHaveLength(2);
+});
+
+test('migratiepoorten/AC-5: lexer, a block comment stops a string continuation', () => {
+  expect(strings("select 'a'\n/* c */'b';")).toHaveLength(2);
 });
