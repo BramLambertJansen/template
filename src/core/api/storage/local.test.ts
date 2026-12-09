@@ -502,7 +502,7 @@ describe('files/AC-4: the size from the token and write-once', () => {
     expect(response.ok).toBe(true);
   });
 
-  test('files/AC-4: race test, two concurrent PUTs on one key give exactly one 201 and one 409 and the content is that of the winner', async () => {
+  test("files/AC-4: race test, two concurrent PUTs on one key give exactly one 201 and one 409 and the content is the winner's", async () => {
     const r = rig();
     const eerste = putRequest(r.storage.createUploadUrl(upload(KEY_X)), bytes(SIZE, 1));
     const tweede = putRequest(r.storage.createUploadUrl(upload(KEY_X)), bytes(SIZE, 2));

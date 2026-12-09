@@ -145,7 +145,7 @@ describe('koppelingsregister/AC-1: a registry that is not valid gives Integratio
 
     expect(() => integrations.client('known', { baseUrl: 'https://partner.example', appEnv: 'test' })).not.toThrow();
     // One source for hosts: a baseUrl outside the hosts of the registry is refused.
-    expect(() => integrations.client('known', { baseUrl: 'https://other.example', appEnv: 'test' })).toThrow();
+    expect(() => integrations.client('known', { baseUrl: 'https://ander.example', appEnv: 'test' })).toThrow();
   });
 });
 
@@ -327,7 +327,7 @@ describe('koppeling-agentlaag/AC-4: integrations.defs is a frozen copy in regist
     expect(integrations.names).toStrictEqual(['first', 'second']);
     expect(integrations.has('other')).toBe(false);
     expect(integrations.client('first', CLIENT_CONFIG).name).toBe('first');
-    expect(() => integrations.client('first', { baseUrl: 'http://other.example', appEnv: 'test' })).toThrow();
+    expect(() => integrations.client('first', { baseUrl: 'http://ander.example', appEnv: 'test' })).toThrow();
   });
 
   test('koppeling-agentlaag/AC-4: a change to the input object (also traits and lists) does not change defs, names or client', () => {
@@ -352,7 +352,7 @@ describe('koppeling-agentlaag/AC-4: integrations.defs is a frozen copy in regist
     expect(integrations.has('third')).toBe(false);
     expect(integrations.client('first', CLIENT_CONFIG).name).toBe('first');
     // The host that was added to the input object later does not apply to the client.
-    expect(() => integrations.client('first', { baseUrl: 'http://other.example', appEnv: 'test' })).toThrow();
+    expect(() => integrations.client('first', { baseUrl: 'http://ander.example', appEnv: 'test' })).toThrow();
     expect(() => integrations.client('other', CLIENT_CONFIG)).toThrow(IntegrationConfigError);
   });
 });

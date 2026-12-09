@@ -30,11 +30,11 @@ const FOUT = [
 function adapter() {
   const spies = {
     createUploadUrl: vi.fn<FileStorage['createUploadUrl']>(() => ({
-      url: 'https://storage.test/up',
+      url: 'https://opslag.test/up',
       method: 'PUT',
       headers: {},
     })),
-    createDownloadUrl: vi.fn<FileStorage['createDownloadUrl']>(() => ({ url: 'https://storage.test/down' })),
+    createDownloadUrl: vi.fn<FileStorage['createDownloadUrl']>(() => ({ url: 'https://opslag.test/down' })),
     stat: vi.fn<FileStorage['stat']>(() => Promise.resolve({ sizeBytes: 1, contentType: 'application/pdf' })),
     delete: vi.fn<FileStorage['delete']>(() => Promise.resolve()),
   };
@@ -142,8 +142,8 @@ describe('files/AC-31: the time-out on stat', () => {
   const hangend = (options?: { timeoutMs?: number }) =>
     createFileService(
       defineFileStorage({
-        createUploadUrl: () => ({ url: 'https://storage.test/up', method: 'PUT', headers: {} }),
-        createDownloadUrl: () => ({ url: 'https://storage.test/down' }),
+        createUploadUrl: () => ({ url: 'https://opslag.test/up', method: 'PUT', headers: {} }),
+        createDownloadUrl: () => ({ url: 'https://opslag.test/down' }),
         stat: () => new Promise<never>(() => undefined),
         delete: () => Promise.resolve(),
         uploadOrigin: null,

@@ -301,13 +301,13 @@ describe('lease lost and log lines', () => {
   });
 
   test('outbox/AC-25: log lines of the job contain no address, link, token or text of an error', async () => {
-    const secret = '550 rita@example.test: rejected https://app.example.test/invitation?token=secret';
+    const secret = '550 rita@example.test: rejected https://app.example.test/uitnodiging?token=geheim';
     const { run } = build({ waiting: rows(2), marks: false }, () => Promise.reject(new Error(secret)));
 
     await run();
 
     const text = logged.join('\n');
-    for (const forbidden of ['rita@example.test', 'rejected', 'secret', 'invitation?token', '550 rita']) {
+    for (const forbidden of ['rita@example.test', 'rejected', 'geheim', 'uitnodiging?token', '550 rita']) {
       expect(text).not.toContain(forbidden);
     }
   });
