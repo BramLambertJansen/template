@@ -1855,7 +1855,7 @@ function pathspecRefusal({ word, pattern, raw }, head) {
   if (!pathspecBinnen(word)) return PAD_MELDING;
   if (!/[*?[]/.test(pattern)) return null;
   if (/['"\\]/.test(raw))
-    return `reviewer: het rolhek leest niet zeker dat de glob \`${word}\` aangehaald is (#, \${, $', $(, ((, backtick, \\ of een newline in het commando, R-ROLE-11); laat de glob weg of zoek in een map (bijv. \`-- docs\`) (spec rolhek-lezen/AC-8)`;
+    return `reviewer: the role gate does not reliably read that the glob \`${word}\` is quoted (#, \${, $', $(, ((, backtick, \\ or a newline in the command, R-ROLE-11); leave the glob out or search in a directory (for example \`-- docs\`) (spec rolhek-lezen/AC-8)`;
   const vorm = head === 'git grep' ? `git grep -n -F -e '<text>' -- '${word}'` : `git ls-files -- '${word}'`;
   return `reviewer: quote the glob, then git applies it inside the repo and not bash: \`${vorm}\` (spec rolhek-lezen/AC-8)`;
 }
