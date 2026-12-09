@@ -6,7 +6,8 @@
 //   a. unkept    a Dutch unit of the configured kinds outside the kept list, in a listed file at the head
 //   b. stale     a kept entry of class parsed-dutch, dutch-on-purpose or quote whose text is no longer a unit of its
 //                file, or an entry with a class outside the set; a gone ui-text or other-track entry is released (D10)
-//   c. lost      an AC id a listed file named at the base, no longer named as a whole word
+//   c. lost      a namespaced AC id a listed file named at the base, no longer named as a whole word (a bare `AC-n`
+//                is not pinned)
 //   d. coverage  at the base (`git ls-tree` of the area, each file read with `git show <base>:<file>`): every file with a
 //                Dutch unit or a recall hit is listed or deferred, and every listed file has one
 //   e. recall    a unit at the head holding a word of the kit's .kit/parser-dutch-words.json that `isDutch` misses
@@ -145,13 +146,6 @@ const wordsOf = (value: string): string[] =>
       .match(/\p{L}{2,}/gu) ?? []
   ).map((word) => word.toLowerCase());
 
-/**
- * The words of a unit text from the kit's .kit/parser-dutch-words.json, when `isDutch` misses the text (a recall hit,
- * rule 7d and 7e); empty when `isDutch` flags it or no such word occurs. For part tests over other unit kinds (part Y).
- */
-export const recallWords = (value: string, keywords: readonly string[]): string[] =>
-  dutch(value, keywords) ? [] : wordsOf(value).filter((word) => RECALL_WORDS.has(word));
-
 function run(root: string, args: readonly string[]): { status: number | null; stdout: string } {
   const result = spawnSync('git', ['-C', root, ...args], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
   return { status: result.status, stdout: result.stdout };
@@ -280,9 +274,13 @@ export function partFindings(root: string, raw: unknown, config: PartConfig): Pa
   return findings;
 }
 
-/** The AC ids a text names, in the form the AC coverage reads them; a part fixture stores the ids of each file split. */
+/**
+ * The namespaced AC ids a text names (`<ns>/AC-n`), in the form the AC coverage reads them. A part fixture stores the
+ * ids of each file split as `{ ns, ac }`, so a bare `AC-n` cannot be stored; only namespaced ids are pinned, as in
+ * phase 5 (spec english-conversion-strings, D5).
+ */
 export const namedAcIds = (value: string): Set<string> =>
-  new Set([...value.matchAll(AC_PATTERN)].map((match) => match[0]));
+  new Set([...value.matchAll(AC_PATTERN)].filter((match) => match[1] !== undefined).map((match) => match[0]));
 
 /** The whole AC id of a part, written as a literal in the part file so the AC coverage finds it there. */
 export type StringsPartAc = `english-conversion-strings/AC-${number}`;

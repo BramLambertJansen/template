@@ -18,14 +18,7 @@ import { plan } from '../../scripts/kit/new-resource.mjs';
 import { KOPPEN_MINI, KOPPEN_VOL, specKoppenViolations } from '../../scripts/kit/spec-koppen.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { expectAbsent } from '../support/absence.ts';
-import {
-  ROOT,
-  STRINGS_FIXTURES,
-  STRING_CLASSES,
-  namedAcIds,
-  parseFixture,
-  recallWords,
-} from './helpers/english-part.ts';
+import { ROOT, STRINGS_FIXTURES, STRING_CLASSES, namedAcIds, parseFixture } from './helpers/english-part.ts';
 
 const FULL = 'docs/specs/_template.md';
 const MINI = 'docs/specs/_mini.md';
@@ -61,8 +54,7 @@ const NEW_MARKER_EN = pairsOf('pathMarker')[0]?.[1] ?? '';
 
 const read = (file: string): string => readFileSync(path.join(ROOT, file), 'utf8');
 const headingsOf = (text: string): string[] => [...text.matchAll(/^## (.+?)[ \t]*$/gm)].map((match) => match[1] ?? '');
-const joinAc = (id: { ns: string; ac: number }): string =>
-  id.ns === '' ? `AC-${String(id.ac)}` : `${id.ns}/AC-${String(id.ac)}`;
+const joinAc = (id: { ns: string; ac: number }): string => `${id.ns}/AC-${String(id.ac)}`;
 const byteOrder = (list: readonly string[]): string[] =>
   [...list].sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
 const keptHere = (file: string, text: string): boolean =>
@@ -154,6 +146,23 @@ const withoutVerbatim = (text: string): string =>
     .replaceAll(/__\w+?__/g, ' ')
     .replaceAll(/\bspec [a-z0-9][\w.-]*/g, ' ');
 
+/** The Dutch words of the kit (.kit/parser-dutch-words.json, field `words`), as the part helper reads them. */
+const kitList: unknown = Reflect.get(Object(JSON.parse(read('.kit/parser-dutch-words.json'))), 'words');
+const KIT_WORDS: ReadonlySet<string> = new Set(
+  Array.isArray(kitList) ? kitList.filter((word): word is string => typeof word === 'string') : [],
+);
+
+/** The kit Dutch words of a text the detector misses: camelCase split, lower case, at least two letters. */
+function recallWords(text: string, words: readonly string[]): string[] {
+  if (dutch(text, words)) return [];
+  const found = (
+    text
+      .replaceAll(/\\[a-zA-Z]/g, ' ')
+      .replaceAll(/(\p{Ll})(\p{Lu})/gu, '$1 $2')
+      .match(/\p{L}{2,}/gu) ?? []
+  ).map((word) => word.toLowerCase());
+  return [...new Set(found.filter((word) => KIT_WORDS.has(word)))];
+}
 describe('english-conversion-strings/AC-31: the prose of the templates', () => {
   test('english-conversion-strings/AC-31: no Dutch prose unit outside the kept list', () => {
     const unkept = PART_FILES.flatMap((file) =>
