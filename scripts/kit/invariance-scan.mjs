@@ -48,13 +48,13 @@ export function commentFileType(file) {
 }
 
 /** The offset of the end of the line at `i` (the `\n` itself, or the end of the text). @param {string} text @param {number} i */
-function lineEnd(text, i) {
+export function lineEnd(text, i) {
   const end = text.indexOf('\n', i);
   return end === -1 ? text.length : end;
 }
 
 /** Whether position `i` is at a line start or after whitespace. @param {string} text @param {number} i */
-const wordStart = (text, i) => i === 0 || /\s/.test(text.charAt(i - 1));
+export const wordStart = (text, i) => i === 0 || /\s/.test(text.charAt(i - 1));
 
 /**
  * The offset after a quoted text that opened before `i`, or -1 when it does not close.
@@ -62,7 +62,7 @@ const wordStart = (text, i) => i === 0 || /\s/.test(text.charAt(i - 1));
  * @param {number} i the first character inside the quote
  * @param {{ close: string, escape: boolean, doubled: boolean }} quote
  */
-function closeQuote(text, i, { close, escape, doubled }) {
+export function closeQuote(text, i, { close, escape, doubled }) {
   for (let j = i; j < text.length; j += 1) {
     const c = text.charAt(j);
     if (escape && c === '\\') j += 1;
@@ -79,7 +79,7 @@ const DOLLAR_TAG = /^\$(?:[\p{L}_][\p{L}\p{N}_]*)?\$/u;
 const MIGRATE = /^--\s*migrate:(?:up|down)\b/;
 
 /** The end of a nested `/* *\/` comment that opens at `i`, or -1. @param {string} text @param {number} i */
-function nestedBlockEnd(text, i) {
+export function nestedBlockEnd(text, i) {
   let depth = 0;
   for (let j = i; j < text.length - 1; j += 1) {
     if (text.startsWith('/*', j)) depth += 1;
@@ -97,7 +97,7 @@ function nestedBlockEnd(text, i) {
  * @param {string} text
  * @param {number} i
  */
-function sqlQuoteEnd(text, i) {
+export function sqlQuoteEnd(text, i) {
   const c = text.charAt(i);
   const free = i === 0 || !IDENT_CHAR.test(text.charAt(i - 1));
   if (c === "'") return closeQuote(text, i + 1, { close: "'", escape: false, doubled: true });
@@ -169,7 +169,7 @@ function afterHeredocs(text, i, pending) {
  * @param {{ start: number, open: string, close: string }} group
  * @returns {number}
  */
-function closeGroup(text, { start, open, close }) {
+export function closeGroup(text, { start, open, close }) {
   let depth = 1;
   for (let j = start; j < text.length; j += 1) {
     const c = text.charAt(j);
@@ -191,7 +191,7 @@ function closeGroup(text, { start, open, close }) {
  * @param {number} i
  * @returns {number}
  */
-function closeDouble(text, i) {
+export function closeDouble(text, i) {
   for (let j = i; j < text.length; j += 1) {
     const c = text.charAt(j);
     let next = j;
@@ -235,7 +235,7 @@ function shellSkip(text, i) {
  * @param {number} i
  * @returns {{ pending: { strip: boolean, word: string }, length: number } | 'stop' | null}
  */
-function heredocAt(text, i) {
+export function heredocAt(text, i) {
   if (!text.startsWith('<<', i) || text.charAt(i + 2) === '<' || text.charAt(i - 1) === '<') return null;
   const match = HEREDOC.exec(text.slice(i));
   if (match === null) return 'stop';
@@ -294,13 +294,13 @@ function shellRanges(text, { shebang }) {
 const BLOCK_SCALAR = /(?:^|[\s:-])[|>][-+0-9]*$/;
 
 /** The indentation of a line. @param {string} line */
-const indentOf = (line) => line.length - line.trimStart().length;
+export const indentOf = (line) => line.length - line.trimStart().length;
 
 /**
  * The column a block scalar's body must exceed: the key's column, or the column of the last `-` for `- |`.
  * @param {string} line
  */
-function ownerColumn(line) {
+export function ownerColumn(line) {
   let col = indentOf(line);
   let dash = col;
   while (line.startsWith('-', col) && /\s/.test(line.charAt(col + 1))) {
@@ -391,7 +391,7 @@ function closeTripleBasic(text, i) {
 }
 
 /** The offset after a TOML string at `i`, `i` when none opens there, -1 when it does not close. @param {string} text @param {number} i */
-function tomlStringEnd(text, i) {
+export function tomlStringEnd(text, i) {
   if (text.startsWith('"""', i)) return closeTripleBasic(text, i + 3);
   if (text.startsWith("'''", i)) {
     const end = text.indexOf("'''", i + 3);

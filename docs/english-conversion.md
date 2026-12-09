@@ -335,8 +335,10 @@ the templates.
 Each PR ticks its own line with the test file that proves it; part Y ticks the spec-template box, part Z the boxes of
 the other templates and the issue form, and the last translation part ticks the first box.
 
-- [ ] Part A: invariance kind `strings`, runs of same-kind commits, clean merges, string units for `#` files and
-      templates, `check:language --units`, the shared part helper.
+- [x] Part A: invariance kind `strings`, runs of same-kind commits, clean merges, string units for `#` files and
+      templates, `check:language --units`, the shared part helper (`test/scripts/invariance-strings.test.ts`,
+      `test/scripts/invariance-runs.test.ts`, `test/scripts/invariance-merge.test.ts`,
+      `test/scripts/check-language-units.test.ts`, `test/scripts/english-part.test.ts`).
 - [ ] Part B: `src/web` outside the UI text.
 - [ ] Part C: `src/core/web`, `src/core/shared` outside the UI text.
 - [ ] Part D: `src/shared`, `src/api` outside the UI text.

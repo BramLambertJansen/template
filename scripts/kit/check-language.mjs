@@ -9,6 +9,7 @@ import path from 'node:path';
 import ts from 'typescript';
 import { vergelijkingsbasis } from './basis.mjs';
 import { commentFileType, fileComments } from './invariance-files.mjs';
+import { literalSpans } from './invariance-literals.mjs';
 import { isDutch, readParserKeywords } from './language-detector.mjs';
 import { lexSpans } from './lexer.mjs';
 import { markdownUnits } from './markdown-units.mjs';
@@ -122,14 +123,47 @@ function jsonString(raw) {
 }
 
 /**
+ * The `string` units of a `#` file (shell, YAML, TOML): one per group of literal spans of
+ * scripts/kit/invariance-literals.mjs (a quoted value, the arguments of one `echo` or `printf`, a here-document body,
+ * a YAML value), from its first span to its last; blank ones are left out (spec english-conversion-strings, Check rule 6).
+ * @param {string} type
+ * @param {string} text
+ * @returns {Unit[]}
+ */
+function hashStringUnits(type, text) {
+  /** @type {Map<number, { start: number, end: number }>} */
+  const groups = new Map();
+  for (const span of literalSpans(type, text) ?? []) {
+    const group = groups.get(span.group);
+    if (group === undefined) groups.set(span.group, { start: span.start, end: span.end });
+    else group.end = Math.max(group.end, span.end);
+  }
+  return [...groups.values()]
+    .filter(({ start, end }) => text.slice(start, end).trim() !== '')
+    .map(({ start, end }) => ({
+      kind: 'string',
+      text: text.slice(start, end),
+      line: text.slice(0, start).split('\n').length,
+    }));
+}
+
+const HASH_STRINGS = new Set(['shell', 'yaml', 'toml']);
+
+/**
  * The text units of one file: by type, plus one `path` unit for the file name. A `.sql`, `#`, `.css` or `.html` file
  * yields one `comment` unit per comment block of scripts/kit/invariance-files.mjs (spec english-conversion-comments,
- * Check rules 6 and 7); a `.sql` file also its string literals.
+ * Check rules 6 and 7); a `.sql` file also its string literals, a shell, YAML or TOML file its literal values. A
+ * `.tmpl` file is read as the type its name carries before `.tmpl` (spec english-conversion-strings, Check rule 6).
  * @param {string} file
  * @param {string} text
  * @returns {Unit[]}
  */
 export function extractUnits(file, text) {
+  if (file.endsWith('.tmpl'))
+    return [
+      ...extractUnits(file.slice(0, -'.tmpl'.length), text).filter((unit) => unit.kind !== 'path'),
+      pathUnit(file),
+    ];
   /** @type {Unit[]} */
   let units = [];
   if (file.endsWith('.md')) units = markdownUnits(text);
@@ -137,6 +171,8 @@ export function extractUnits(file, text) {
   else if (file.endsWith('.json')) units = literalUnits(text, /"(?:[^"\\\n]|\\.)*"/g, jsonString);
   else if (file.endsWith('.sql'))
     units = literalUnits(text, /'(?:[^']|'')*'/g, (raw) => raw.slice(1, -1).replace(/''/g, "'"));
+  const type = commentFileType(file);
+  if (type !== null && HASH_STRINGS.has(type)) units = hashStringUnits(type, text);
   const comments = CODE.test(file) ? null : fileComments(file, text);
   /** @type {Unit['kind']} */
   const kind = 'comment';
@@ -145,7 +181,7 @@ export function extractUnits(file, text) {
 }
 
 /** Whether `file` has content the extractor reads. @param {string} file */
-const readable = (file) => /\.(?:md|json|sql)$/.test(file) || CODE.test(file) || commentFileType(file) !== null;
+const readable = (file) => /\.(?:md|json|sql|tmpl)$/.test(file) || CODE.test(file) || commentFileType(file) !== null;
 
 /** The directory of a file: the first two segments, `.` for a root file. @param {string} file */
 const directoryOf = (file) => (file.includes('/') ? file.split('/').slice(0, -1).slice(0, 2).join('/') : '.');
