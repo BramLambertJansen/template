@@ -8,7 +8,7 @@ import type { Tx } from './types.ts';
 export function createAuditFn(tx: Tx, actions: AuditActions): AuditFn {
   return async (action, targetId, details) => {
     const def = actions[action];
-    if (def === undefined) throw new Error(`ctx.audit: actie '${action}' is niet geregistreerd`);
+    if (def === undefined) throw new Error(`ctx.audit: action '${action}' is not registered`);
     const parsed = def.details.parse(details);
     await tx.execute(sql`select app.audit(${action}, ${def.target}, ${targetId}, ${JSON.stringify(parsed)}::jsonb)`);
   };

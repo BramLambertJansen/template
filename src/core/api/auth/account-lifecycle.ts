@@ -30,12 +30,12 @@ function rejectAccount(user: object) {
   const reason = accountRejection(user);
   if (reason !== null) {
     const code = reason === 'blocked' ? 'ACCOUNT_BLOCKED' : 'ACCOUNT_DEACTIVATED';
-    throw new APIError('FORBIDDEN', { code, message: 'Account is niet beschikbaar' });
+    throw new APIError('FORBIDDEN', { code, message: 'Account is not available' });
   }
 }
 
 function unauthenticated(): never {
-  throw new APIError('UNAUTHORIZED', { code: 'UNAUTHENTICATED', message: 'Log opnieuw in' });
+  throw new APIError('UNAUTHORIZED', { code: 'UNAUTHENTICATED', message: 'Sign in again' });
 }
 
 async function recordLogin(database: Pool, snapshot: LoginSnapshot, completedAt: number) {

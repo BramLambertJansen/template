@@ -15,7 +15,7 @@ function json(body: unknown, headers: Record<string, string> = {}): Response {
 }
 
 describe('stripTokens', () => {
-  test('token weg op het hoogste niveau, in een genest object en in een array; de rest blijft', async () => {
+  test('token gone at the top level, in a nested object and in an array; the rest stays', async () => {
     const response = await stripTokens(
       json({
         token: 't1',
@@ -28,7 +28,7 @@ describe('stripTokens', () => {
     expect(await response.json()).toStrictEqual({ user: { id: 'u' }, session: { id: 's' }, list: [{ a: 1 }] });
   });
 
-  test('status, Set-Cookie en content-type blijven gelijk; Content-Length klopt met de nieuwe body', async () => {
+  test('status, Set-Cookie and content-type stay equal; Content-Length matches the new body', async () => {
     const response = await stripTokens(json({ token: 't', user: { id: 'u' } }));
     const text = await response.clone().text();
 
@@ -41,7 +41,7 @@ describe('stripTokens', () => {
     expect(response.headers.get('content-length')).toBe(String(Buffer.byteLength(text)));
   });
 
-  test('ook bij een foutstatus en bij application/problem+json', async () => {
+  test('also with an error status and with application/problem+json', async () => {
     const response = await stripTokens(
       new Response(JSON.stringify({ token: 't', code: 'X' }), {
         status: 401,
@@ -53,12 +53,12 @@ describe('stripTokens', () => {
     expect(await response.json()).toStrictEqual({ code: 'X' });
   });
 
-  test('null en JSON zonder token blijven gelijk', async () => {
+  test('null and JSON without a token stay equal', async () => {
     expect(await (await stripTokens(json(null))).json()).toBeNull();
     expect(await (await stripTokens(json({ status: true }))).json()).toStrictEqual({ status: true });
   });
 
-  test('geen JSON: dezelfde response, byte voor byte', async () => {
+  test('no JSON: the same response, byte for byte', async () => {
     const original = new Response('Not Found token', { status: 404, headers: { 'content-type': 'text/plain' } });
 
     const response = await stripTokens(original);
@@ -67,12 +67,12 @@ describe('stripTokens', () => {
     expect(await response.text()).toBe('Not Found token');
   });
 
-  test('ongeldige JSON met een JSON-type: ongewijzigde tekst en status', async () => {
+  test('invalid JSON with a JSON type: unchanged text and status', async () => {
     const response = await stripTokens(
-      new Response('{kapot', { status: 500, headers: { 'content-type': 'application/json' } }),
+      new Response('{broken', { status: 500, headers: { 'content-type': 'application/json' } }),
     );
 
     expect(response.status).toBe(500);
-    expect(await response.text()).toBe('{kapot');
+    expect(await response.text()).toBe('{broken');
   });
 });
