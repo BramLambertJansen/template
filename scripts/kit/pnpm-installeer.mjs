@@ -200,24 +200,35 @@ export function stdioVoor(terminal) {
 const DOORGEGEVEN = ['SIGINT', 'SIGTERM', 'SIGHUP'];
 
 /**
- * Catches SIGINT, SIGTERM and SIGHUP while pnpm runs and forwards them to `kind`; `stop()` removes the handlers and
- * returns the first caught signal (or null).
- * @param {import('node:child_process').ChildProcess} kind
- * @returns {{ stop: () => NodeJS.Signals | null }}
+ * Catches SIGINT, SIGTERM and SIGHUP from creation until `stop()`, so the handlers cover the whole lifetime of the base
+ * directory. `attach(kind)` forwards signals to pnpm; `stop()` removes the handlers and returns the first caught
+ * signal (or null).
+ * @typedef {{
+ *   attach: (kind: import('node:child_process').ChildProcess) => void,
+ *   caught: () => NodeJS.Signals | null,
+ *   stop: () => NodeJS.Signals | null,
+ * }} SignalCatcher
+ * @returns {SignalCatcher}
  */
-function stuurSignalenDoor(kind) {
+function createSignalCatcher() {
   /** @type {NodeJS.Signals | null} */
-  let gevangen = null;
+  let caught = null;
+  /** @type {import('node:child_process').ChildProcess | null} */
+  let kind = null;
   /** @param {NodeJS.Signals} sig */
   const handler = (sig) => {
-    gevangen ??= sig;
-    kind.kill(sig);
+    caught ??= sig;
+    kind?.kill(sig);
   };
   for (const sig of DOORGEGEVEN) process.on(sig, handler);
   return {
+    attach: (child) => {
+      kind = child;
+    },
+    caught: () => caught,
     stop: () => {
       for (const sig of DOORGEGEVEN) process.off(sig, handler);
-      return gevangen;
+      return caught;
     },
   };
 }
@@ -231,16 +242,17 @@ function stuurSignalenDoor(kind) {
  * with a terminal pnpm inherits it and the tail stays empty. When pnpm stops by a signal, or the module caught one, the
  * result is that signal.
  * @param {InstallCommando} commando
+ * @param {SignalCatcher} catcher
  * @returns {Promise<PnpmUitslag>}
  */
-function draaiPnpm({ command, args, env }) {
+function draaiPnpm({ command, args, env }, catcher) {
   return new Promise((klaar) => {
     const kind = spawn(command, args, {
       cwd: process.cwd(),
       stdio: stdioVoor(process.stdout.isTTY === true),
       env: pnpmOmgeving(env),
     });
-    const signalen = stuurSignalenDoor(kind);
+    catcher.attach(kind);
     let staart = '';
     /** @param {NodeJS.WriteStream} doel @returns {(stuk: Buffer) => void} */
     const door = (doel) => (stuk) => {
@@ -249,12 +261,9 @@ function draaiPnpm({ command, args, env }) {
     };
     kind.stdout?.on('data', door(process.stdout));
     kind.stderr?.on('data', door(process.stderr));
-    kind.on('error', (fout) => {
-      signalen.stop();
-      klaar({ fout });
-    });
+    kind.on('error', (fout) => klaar({ fout }));
     kind.on('close', (status, sig) => {
-      const signaal = signalen.stop() ?? sig;
+      const signaal = catcher.caught() ?? sig;
       klaar(signaal === null ? { status: status ?? 1, uitvoer: staart } : { signaal });
     });
   });
@@ -276,37 +285,54 @@ export function signaalExitcode(signaal) {
  * @returns {Promise<number>}
  */
 export async function installeer({ modus, cloud = false }) {
-  let map;
+  // Registered before the base directory exists and removed after its cleanup, so no signal falls in between.
+  const catcher = createSignalCatcher();
   try {
-    map = basismap(modus);
+    let map;
+    try {
+      map = basismap(modus);
+    } catch (fout) {
+      console.error(`✗ pnpm-installeer: ${fout instanceof Error ? fout.message : String(fout)}; controleer TMPDIR`);
+      return 1;
+    }
+    try {
+      return await installIn(map.basis, { modus, cloud }, catcher);
+    } finally {
+      map.opruimen();
+    }
+  } finally {
+    catcher.stop();
+  }
+}
+
+/**
+ * The installation in an existing base directory; the exit code as for `installeer`.
+ * @param {string} basis
+ * @param {InstallOpties} opties
+ * @param {SignalCatcher} catcher
+ * @returns {Promise<number>}
+ */
+async function installIn(basis, { modus, cloud = false }, catcher) {
+  const commando = pnpmInstallCommando(basis, { modus, cloud });
+  const runtime = commando.env['XDG_RUNTIME_DIR'] ?? path.join(basis, 'xdg-run');
+  try {
+    // pnpm does not create XDG_RUNTIME_DIR itself and then falls back to /tmp; 0700 like a real runtime directory.
+    mkdirSync(runtime, { recursive: true, mode: 0o700 });
   } catch (fout) {
-    console.error(`✗ pnpm-installeer: ${fout instanceof Error ? fout.message : String(fout)}; controleer TMPDIR`);
+    console.error(`✗ pnpm-installeer: ${runtime} niet aan te maken (${reden(fout)}); controleer TMPDIR`);
     return 1;
   }
-  try {
-    const commando = pnpmInstallCommando(map.basis, { modus, cloud });
-    const runtime = commando.env['XDG_RUNTIME_DIR'] ?? path.join(map.basis, 'xdg-run');
-    try {
-      // pnpm does not create XDG_RUNTIME_DIR itself and then falls back to /tmp; 0700 like a real runtime directory.
-      mkdirSync(runtime, { recursive: true, mode: 0o700 });
-    } catch (fout) {
-      console.error(`✗ pnpm-installeer: ${runtime} niet aan te maken (${reden(fout)}); controleer TMPDIR`);
-      return 1;
-    }
-    const r = await draaiPnpm(commando);
-    if ('fout' in r) {
-      console.error(`✗ pnpm-installeer: pnpm ontbreekt of start niet (${r.fout.message}); zie scripts/bootstrap.sh`);
-      return 1;
-    }
-    if ('signaal' in r) {
-      console.error(`✗ pnpm install gestopt door ${r.signaal}`);
-      return signaalExitcode(r.signaal);
-    }
-    if (r.status !== 0) for (const regel of foutmelding(r.status, r.uitvoer, cloud)) console.error(regel);
-    return r.status;
-  } finally {
-    map.opruimen();
+  const r = await draaiPnpm(commando, catcher);
+  if ('fout' in r) {
+    console.error(`✗ pnpm-installeer: pnpm ontbreekt of start niet (${r.fout.message}); zie scripts/bootstrap.sh`);
+    return 1;
   }
+  if ('signaal' in r) {
+    console.error(`✗ pnpm install gestopt door ${r.signaal}`);
+    return signaalExitcode(r.signaal);
+  }
+  if (r.status !== 0) for (const regel of foutmelding(r.status, r.uitvoer, cloud)) console.error(regel);
+  return r.status;
 }
 
 const TABEL = await woordtabel();
