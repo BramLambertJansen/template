@@ -1,0 +1,31 @@
+{
+  "part": "z",
+  "area": [
+    ".github/ISSUE_TEMPLATE/leerpunt.yml",
+    ".github/pull_request_template.md",
+    "docs/adr/_template.md",
+    "docs/ontwerp/_template.md"
+  ],
+  "base": "eb57d9787e7ad886cd867b10eab3332970298c87",
+  "files": [
+    ".github/ISSUE_TEMPLATE/leerpunt.yml",
+    ".github/pull_request_template.md",
+    "docs/adr/_template.md",
+    "docs/ontwerp/_template.md"
+  ],
+  "acIds": {
+    ".github/ISSUE_TEMPLATE/leerpunt.yml": [],
+    ".github/pull_request_template.md": [{ "ns": "notes", "ac": 1 }],
+    "docs/adr/_template.md": [],
+    "docs/ontwerp/_template.md": []
+  },
+  "kept": [
+    {
+      "file": ".github/ISSUE_TEMPLATE/leerpunt.yml",
+      "text": "leerpunt",
+      "class": "other-track",
+      "owner": "phase-8"
+    }
+  ],
+  "deferred": []
+}

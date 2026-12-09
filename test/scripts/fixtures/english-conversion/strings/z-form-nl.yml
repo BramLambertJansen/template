@@ -1,0 +1,45 @@
+# Minimal Dutch lesson form in the layout of .github/ISSUE_TEMPLATE/leerpunt.yml (spec english-conversion-strings, part Z, G1)
+name: Leerpunt
+description: Minimaal formulier voor de lezertest.
+title: "Leerpunt: "
+labels: [leerpunt]
+body:
+  - type: dropdown
+    id: soort
+    attributes:
+      label: Soort
+      options:
+        - Doorgeglipte fout
+        - Tokenefficiëntie
+    validations:
+      required: true
+  - type: textarea
+    id: bron
+    attributes:
+      label: Bron
+    validations:
+      required: true
+  - type: dropdown
+    id: ladder
+    attributes:
+      label: Voorstel voor de plek
+      options:
+        - Schrappen of vereenvoudigen
+        - Check
+        - Gouden pad of generator
+        - Padregel
+    validations:
+      required: true
+  - type: textarea
+    id: onderbouwing
+    attributes:
+      label: Onderbouwing
+      description: "Drie regels - Meting: nu en verwacht. Overname: wat het dekt. Terugval: hoe terug."
+    validations:
+      required: false
+  - type: input
+    id: template_sha
+    attributes:
+      label: Template-SHA van de app
+    validations:
+      required: true
