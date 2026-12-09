@@ -1,0 +1,519 @@
+{
+  "part": "k",
+  "area": "rails/hooks/lib",
+  "base": "eb57d9787e7ad886cd867b10eab3332970298c87",
+  "files": ["rails/hooks/lib/rolhek-context.mjs", "rails/hooks/lib/rolhek-uitvoer.mjs", "rails/hooks/lib/rolhek.mjs"],
+  "acIds": {
+    "rails/hooks/lib/rolhek-context.mjs": [
+      {
+        "ns": "rolhek-leerpunten",
+        "ac": 6
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 11
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 15
+      }
+    ],
+    "rails/hooks/lib/rolhek.mjs": [
+      {
+        "ns": "cloud-netwerkvorm",
+        "ac": 13
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 4
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 20
+      },
+      {
+        "ns": "rolhek-herstel",
+        "ac": 1
+      },
+      {
+        "ns": "rolhek-herstel",
+        "ac": 2
+      },
+      {
+        "ns": "rolhek-herstel",
+        "ac": 3
+      },
+      {
+        "ns": "rolhek-herstel",
+        "ac": 4
+      },
+      {
+        "ns": "rolhek-leerpunten",
+        "ac": 5
+      },
+      {
+        "ns": "rolhek-leerpunten",
+        "ac": 6
+      },
+      {
+        "ns": "rolhek-leerpunten",
+        "ac": 8
+      },
+      {
+        "ns": "rolhek-leerpunten",
+        "ac": 9
+      },
+      {
+        "ns": "rolhek-leerpunten",
+        "ac": 10
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 1
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 2
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 4
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 6
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 7
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 8
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 9
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 10
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 11
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 12
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 13
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 15
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 17
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 18
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 19
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 21
+      },
+      {
+        "ns": "rolhek-weigerroute",
+        "ac": 2
+      },
+      {
+        "ns": "rolhek-weigerroute",
+        "ac": 3
+      }
+    ]
+  },
+  "kept": [
+    {
+      "file": "rails/hooks/lib/rolhek-context.mjs",
+      "text": "./rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek-context.mjs",
+      "text": "zonder-origin",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek-uitvoer.mjs",
+      "text": "rolhek: ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek-uitvoer.mjs",
+      "text": "\nrolhek: ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "./rolhek-lezers.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "./zelfladend.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "zonder-origin",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "testpaden",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "gegenereerd",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "migraties",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "schrijfrecht",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "zelfladend",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "onderhoud",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "taking over from a commit works with git checkout <sha> -- <paths> (explicit paths), otherwise the main session does it (spec rolhek-leerpunten/AC-9)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "with mode \"niet-kritiek\" in the anchor and ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "hoofdsessie",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "rolhek-lezen/AC-17). Route: test or lint the directory (pnpm exec vitest run test/scripts, pnpm exec eslint scripts/kit), or ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "read with the Read, Grep or Glob tool (spec rolhek-weigerroute/AC-3)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "herzien",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "besluit",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "vrij",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "voorgesteld",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "voorstel",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "goedgekeurd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "; if a merged spec names the approval (Also affects), the main session makes this change: it gets the question to the owner (spec rolhek-herstel/AC-3)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "; (origin/main and the anchor unreadable, so every test file counts as existing: run git fetch origin) (spec rolhek-leerpunten/AC-10)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": " (schrijfrecht in .claude/gates.json)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "; the word merge in a branch name counts here (R-ROLE-11): choose a branch name without that word (spec rolhek-leerpunten/AC-5)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "subagent: gh, the GitHub API or git credential only as one direct gh read command without shell tricks, or as text in a reader with arguments inside the repo (spec rolhek-lezen/AC-18)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "the archive is immutable; via Bash only `git mv docs/adr/<naam> docs/adr/archief/` or `git mv docs/specs/<naam> docs/specs/archief/` with the same name (framework §10, R-CI-06)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "--alle",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "pnpm leespad",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "--basis",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "pnpm meting",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "--pr-tabel",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "--schaduw",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "--sessie",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "without a separate OR, AND or NOT and without repo:, org: or user: (spec rolhek-herstel/AC-1)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "reviewer: read only (`<commando>` is not allowed; framework §8); search and count: use the Grep tool; without that tool: search with `git grep -n -F -e '<tekst>' -- '<glob>'`, find files with `git ls-files '<glob>'`, count with `git grep -c -F -e '<tekst>'`; name in your report what you could not check",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": " (<n> from [0-9]{1,3}), each as a separate word (no cluster, attached value or =-form); pattern without a control character (newline, tab) and without $ or backtick outside single quotes; then refs or paths inside the repo, a glob quoted after -- (spec rolhek-lezen; framework §8)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "reviewer: `git grep` only with the working directory in the repo; this working directory lies outside it or is unknown (after a `cd`), and then git can read outside the repo (spec rolhek-lezen/AC-9)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "reviewer: a pattern with `*`, `?`, `[` or `{` only between single quotes (`'a.*b'`), otherwise bash expands it to file names; the role gate does not read the quoting reliably with #, ${, $', $(, ((, backtick, \\ or a newline in the command (spec rolhek-lezen/AC-7, R-ROLE-11)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "reviewer: `git ls-files` only without options; paths or a quoted glob (`'*.md'`), alone or after -- (spec rolhek-lezen; framework §8)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "reviewer: a path or glob stays inside the repo: no `:` (pathspec magic), `/` or `~` at the start, no segment `..` and only [A-Za-z0-9_./,:~^-] with the glob characters *, ?, [ and ] (spec rolhek-lezen/AC-8)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "reviewer: `wc` only with -l -w -c -m (also as a cluster), `head` with -n <N> or -<N>, `tail` with -n <N>, -n +<N> or -<N>, `sed` only as `sed -n '<a>p'` or `sed -n '<a>,<b>p'`, `ls` with a cluster from 1aAlhdrtSRF; <N> from [0-9]{1,7}; options first, then only paths (one -- allowed), no glob or $ (spec rolhek-lezen/AC-11)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "reviewer: `wc`, `head`, `tail` and `sed` read only files that git tracks, inside the worktree (no .env, link or new file); read a new file with the Read tool (spec rolhek-lezen/AC-11)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "reviewer: `git worktree list [--porcelain]`, `git branch` and `git tag` only listing (a pattern after --list, quoted with *), `git ls-tree` with read flags, one tree-ish and paths, `git cat-file -s|-t|-e|-p <object>`, `git rev-parse` with read flags and refs inside the repo (spec rolhek-lezen/AC-13 and AC-14)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "reviewer: `git -C <pad>` only exactly once, literally, to the root of a worktree from `git worktree list`, and after it no other global option (spec rolhek-lezen/AC-15)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "reviewer: no redirect (also no input or 2>/dev/null), background (&), |& or grouping with ( ) (spec rolhek-lezen/AC-12)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "; values only [A-Za-z0-9_./,:-] (spec rolhek-lezen; framework §8)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "node scripts/kit/feiten.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "scripts/kit/feiten.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "reviewer: feiten.mjs only as node scripts/kit/feiten.mjs … from the worktree root, or with the absolute path to a ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "worktree from git worktree list (<root>/scripts/kit/feiten.mjs) (spec rolhek-weigerroute/AC-2)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "$ENV, input, inputs, input_filename, $__loc__, import or include (spec rolhek-lezen/AC-21)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "\\` is quoted (#, \\${, $', $(, ((, backtick, \\\\ or a newline in the command, R-ROLE-11); leave the glob out or search in a directory (for example \\`-- docs\\`) (spec rolhek-lezen/AC-8)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "\\` (spec rolhek-lezen/AC-8)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "geen",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "open",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "leerpunt",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "outside this form it runs in the sandbox, without the token proxy and signing service (docs/ENVIRONMENT.md, \"Cloud: commit, push, PR en bewijs\")",
+      "class": "quote"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": "nothing of this command ran, the other parts neither: run each part as its own call (spec rolhek-leerpunten/AC-8)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "text": ", so this form runs in the sandbox too; the owner updates the main checkout to main (docs/ENVIRONMENT.md, \"Grens van de sandbox\") (spec rolhek-leerpunten/AC-6)",
+      "class": "quote"
+    }
+  ],
+  "deferred": [],
+  "corpusCases": 2880
+}
