@@ -522,7 +522,10 @@ or moving your own branch forward, use `node scripts/kit/bijhalen.mjs main` or `
 The script writes only the writable files and names the protected ones. Update those with Edit (owner approval) before
 `git commit -F`: otherwise the pre-commit hook fails on `Read-only file system`. No `git add -u`, `-A`, `.` or `commit -a` as long as
 `git diff --quiet -- <paden>` fails or a deleted protected path still exists. Abort before the commit: `bijhalen.mjs
-terug`, not `git merge --abort`. For another switch: start further work in a
+terug`, not `git merge --abort`. A plain `git merge` that broke off on a protected path leaves main's new files
+untracked; `bijhalen.mjs main` accepts an untracked file that is byte for byte equal to its target in `origin/main`,
+takes it over and names it under `Taken over`. A file that differs stays a refusal (spec bijhalen, AC-8 and AC-15).
+For another switch: start further work in a
 separate clean worktree from the intended target ref if the runtime allows it, or let the owner carry out the switch.
 A new worktree does not restore the old one; report which branch or worktree has not been cleaned up yet. Do not widen the sandbox.
 

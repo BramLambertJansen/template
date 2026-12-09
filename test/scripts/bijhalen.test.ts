@@ -609,6 +609,68 @@ describe('bijhalen: controles vooraf (git-fixture)', () => {
   );
 });
 
+describe('bijhalen: ongetrackt bestand gelijk aan het doel (git-fixture)', () => {
+  const OVERGENOMEN = 'Taken over (untracked, byte for byte equal to the target):';
+
+  test.each(STANDEN)(
+    'bijhalen/AC-15: $naam neemt een ongetrackt bestand over dat byte voor byte gelijk is aan het doel en meldt het',
+    ({ args, eigen }) => {
+      const fix = fixScen(eigen, BEWERKING);
+      schrijfBestand(fix.dir, 'docs/nieuw/c.md', 'c nieuw\n');
+
+      const r = draai(fix, ...args);
+
+      expect(r.status, r.uit).toBe(0);
+      expect(regelsNa(r.uit, OVERGENOMEN)).toStrictEqual(['docs/nieuw/c.md']);
+      expect(gitUit(fix.dir, 'ls-files', '--', 'docs/nieuw/c.md')).toBe('docs/nieuw/c.md');
+      expect(leesTekst(path.join(fix.dir, 'docs/nieuw/c.md'))).toBe('c nieuw\n');
+      expect(gitUit(fix.dir, 'diff', '--name-only')).toBe(SKILL);
+      expect(gitUit(fix.dir, 'ls-files', '--others', '--exclude-standard')).toBe('');
+    },
+  );
+
+  test('bijhalen/AC-15: main met een gelijk en een afwijkend ongetrackt bestand weigert alleen voor het afwijkende', () => {
+    const fix = fixScen(EIGEN, {
+      schrijf: { 'docs/nieuw/c.md': 'c nieuw\n', 'docs/nieuw/e.md': 'e nieuw\n' },
+    });
+    schrijfBestand(fix.dir, 'docs/nieuw/c.md', 'c nieuw\n');
+    schrijfBestand(fix.dir, 'docs/nieuw/e.md', 'lokaal\n');
+
+    const uit = weigert(fix, ['main'], MELDING.ongetrackt);
+
+    expect(regelsNa(uit, MELDING.ongetrackt)).toStrictEqual(['docs/nieuw/e.md']);
+    expect(uit).not.toContain(OVERGENOMEN);
+    expect(leesTekst(path.join(fix.dir, 'docs/nieuw/e.md'))).toBe('lokaal\n');
+    expect(leesTekst(path.join(fix.dir, 'docs/nieuw/c.md'))).toBe('c nieuw\n');
+  });
+
+  test.each(['fifo', 'map'])(
+    'bijhalen/AC-15: een ongetrackt %s op het pad telt als afwijkend: geweigerd, niet geopend',
+    (soort) => {
+      const fix = fixScen(EIGEN, { schrijf: { 'docs/nieuw/f.md': 'f nieuw\n' } });
+      const doel = path.join(fix.dir, 'docs/nieuw/f.md');
+      mkdirSync(path.dirname(doel), { recursive: true });
+      if (soort === 'fifo') expect(spawnSync('mkfifo', [doel]).status).toBe(0);
+      else mkdirSync(doel);
+
+      const uit = weigert(fix, ['main'], MELDING.ongetrackt);
+
+      expect(regelsNa(uit, MELDING.ongetrackt)).toStrictEqual(['docs/nieuw/f.md']);
+    },
+  );
+
+  test('bijhalen/AC-15: een ongetrackt bestand dat alleen in uitvoerbit afwijkt wordt nog overgenomen, met de modus van het doel', () => {
+    const fix = fixScen(EIGEN, { schrijf: { 'docs/nieuw/x.sh': 'echo x\n' }, exec: ['docs/nieuw/x.sh'] });
+    schrijfBestand(fix.dir, 'docs/nieuw/x.sh', 'echo x\n');
+
+    const r = draai(fix, 'main');
+
+    expect(r.status, r.uit).toBe(0);
+    expect(statSync(path.join(fix.dir, 'docs/nieuw/x.sh')).mode & 0o111).not.toBe(0);
+    expect(gitUit(fix.dir, 'ls-files', '-s', 'docs/nieuw/x.sh')).toMatch(/^100755 /);
+  });
+});
+
 describe('bijhalen: volg (git-fixture)', () => {
   test('bijhalen/AC-9: volg zet de branch en de index op de ref, schrijft de gewone paden en laat het beschermde bestand oud', () => {
     const fix = fixScen(null, BEWERKING);
