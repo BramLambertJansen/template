@@ -341,10 +341,11 @@ the other templates and the issue form, and the last translation part ticks the 
       `test/scripts/check-language-units.test.ts`, `test/scripts/english-part.test.ts`).
 - [ ] Part B: `src/web` outside the UI text.
 - [ ] Part C: `src/core/web`, `src/core/shared` outside the UI text.
-- [ ] Part D: `src/shared`, `src/api` outside the UI text.
-- [ ] Part E: `src/core/api/auth`, `src/core/api/db`.
-- [x] Part F: `src/core/api` root, `http`, `route`, `server`; 55 files at d862151, 333 strings and 352 test names
-      (`test/scripts/english-strings-f.test.ts`).
+- [x] Part D: `src/shared`, `src/api` outside the UI text; 33 files at base d862151, 64 `string` and 79 `testName`
+      units (`test/scripts/english-strings-d.test.ts`).
+- [x] Part E: `src/core/api/auth`, `src/core/api/db`, 37 files, 113 strings, 130 test names at `d862151a`
+      (`test/scripts/english-strings-e.test.ts`).
+- [ ] Part F: `src/core/api` root, `http`, `route`, `server`.
 - [ ] Part G: the other `src/core/api` directories.
 - [ ] Part H: `scripts/kit` `ac-dekking.mjs` to `conflictmarkers.mjs`, with `.github/CODEOWNERS`.
 - [ ] Part I: `scripts/kit` `depcruise.mjs` to `migratie-volgorde.mjs`.
@@ -365,6 +366,13 @@ the other templates and the issue form, and the last translation part ticks the 
 - [ ] Part X: `test/rails/fixtures/`.
 - [ ] Part Y: the spec templates (owner approval).
 - [ ] Part Z: the ADR, design and PR templates and the lesson issue form (owner approval).
+
+"Beschermd pad" in a message becomes **gate path** or **owner path**, whichever axis the message means (glossary:
+`gate-pad`, `eigenaarpad`), never "protected path" (owner, 2026-12-08, #1350). The part that translates the file does it:
+the role gate (`rails/hooks/lib/rolhek.mjs`, "is een beschermd pad") in part K, the refusal reason of
+`scripts/kit/pr-merge.mjs` ("raakt een beschermd pad") in part J, the `$comment` of `.claude/gates.json` in part V, each
+with the docs and tests that quote the message. The same part checks the prose that says "protected path" next to it
+(`git grep -n -i -e 'protected path'`) and names the axis where one is meant.
 
 ### Phase 7 — identifiers
 
