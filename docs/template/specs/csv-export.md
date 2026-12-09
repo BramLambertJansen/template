@@ -44,8 +44,8 @@ Notation: `﻿` is the BOM, `\r\n` is CRLF, `\n` LF, `\r` CR, `\t` tab. Sample c
   quotes (`Anna de Vries` → `Anna de Vries`). Test: `src/core/web/ui/csv.test.ts`
 - **csv-export/AC-3** — Given a cell whose first character is `=`, `+`, `-`, `@`, `\t` or `\r`, then that cell gets
   an apostrophe in front, before quoting. Exactly: `=SOM(A1)` → `'=SOM(A1)`, `+31 6` → `'+31 6`, `-5` → `'-5`, `@x` → `'@x`,
-  `\tx` → `'\tx`, `\rx` → `"'\rx"`, `=a;b` → `"'=a;b"`. Only the first character counts: ` =1` (space first), `a=1` and
-  `'x` stay unchanged; an empty cell stays empty. Headers follow the same rules as cells. Test: `src/core/web/ui/csv.test.ts`
+  `\tx` → `'\tx`, `\rx` → `"'\rx"`, `=a;b` → `"'=a;b"`. Otherwise only the first character counts, apart from the leading run
+  of AC-13: `a=1` and `'x` stay unchanged; an empty cell stays empty. Headers follow the same rules as cells. Test: `src/core/web/ui/csv.test.ts`
 - **csv-export/AC-4** — Given zero rows, then the output is exactly `﻿` plus the header row (`﻿Naam;Rol`). Given
   zero columns or a header that is empty after trimming, then `toCsv` throws via `assert()`; duplicate headers are allowed. Test: `src/core/web/ui/csv.test.ts`
 - **csv-export/AC-5** — Given a cell with `é`, `ë`, `€` and an emoji, then the UTF-8 encoding (`TextEncoder`) of
@@ -79,6 +79,13 @@ Notation: `﻿` is the BOM, `\r\n` is CRLF, `\n` LF, `\r` CR, `\t` tab. Sample c
 - **csv-export/AC-12** — On the real local stack the button in the DataTable example gives a download named
   `voorbeeldgegevens.csv` whose bytes start with `EF BB BF` and whose first line after the BOM is `Naam;Rol`; `scanAxe`
   at 375 and 1280 px reports no violations, light and dark, without page overflow. Test: `e2e/csv-export.spec.ts`
+- **csv-export/AC-13** — The formula rule of AC-3 also applies after a leading run of whitespace and invisible characters
+  (Unicode `\s`, U+200B to U+200D, U+2060, U+FEFF), and to the fullwidth formula starts U+FF1D `＝`, U+FF0B `＋`, U+FF0D `－`
+  and U+FF20 `＠`, with or without that run. The run is skipped only to decide: the apostrophe goes in front of the original
+  value, which is otherwise unchanged. Exactly: ` =1` → `' =1`, `  =1` → `'  =1`, ` =1` → `' =1`, `​=1` →
+  `'​=1`, `﻿=1` → `'﻿=1`, `⁠+1` → `'⁠+1`, `\n=1` → `"'\n=1"`, `＝1` → `'＝1`, `＋1` → `'＋1`,
+  `－1` → `'－1`, `＠x` → `'＠x`, ` ＝1` → `' ＝1`. Not a formula start, so unchanged: `−1` (U+2212), `–1` (U+2013), ` a=1`,
+  and a cell of only whitespace (`  ` → `  `). Headers follow the same rules. Test: `src/core/web/ui/csv-security.test.ts`
 
 ## Reuse and UX
 
@@ -123,6 +130,7 @@ Notation: `﻿` is the BOM, `\r\n` is CRLF, `\n` LF, `\r` CR, `\t` tab. Sample c
 | Zero rows | Only BOM + header row | n/a |
 | Zero columns, empty header or empty file name | `ExportCsvButton`: `assert()` throws during render (ErrorBoundary); `toCsv` called on its own: `assert()` throws to the caller | n/a |
 | Cell starts with `=` `+` `-` `@` tab or CR | Apostrophe in front, then quoting if needed | n/a |
+| Formula start (also fullwidth `＝＋－＠`) behind leading whitespace or invisible characters | Apostrophe in front of the original value (AC-13) | n/a |
 | Negative number as text (`-5`) | Becomes `'-5` (text in Excel); safety above calculability | n/a |
 | `value` throws or `createObjectURL` fails | Alert message, no download, no ErrorBoundary | n/a |
 | Partly loaded list | Only the passed rows; no total | n/a |
@@ -187,3 +195,6 @@ n/a — no table or migration; the export runs entirely in the browser (Routes a
 - **OV-5 ✅ decided** — Division of roles: neutralizing formula injection is security, so risk work (R-WORK-04);
   a separate tester writes the tests before the developer. Execution: the developer wrote the first tests themselves; a separate
   tester checked them afterwards against the spec and added `csv-security.test.ts` (owner decision, 2026-11-23).
+- **OV-6 ✅ decided** — Look-alike and invisible characters before a formula start (open point of PR #929): neutralize them
+  too (AC-13; owner decision 2026-12-08, #1345). The tests in `csv.test.ts` and `csv-security.test.ts` that pinned ` =1`,
+  `\n=1` and the fullwidth starts as unchanged change with it.
