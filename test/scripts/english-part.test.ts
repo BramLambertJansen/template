@@ -268,6 +268,15 @@ describe('english-conversion-strings/AC-7: (c) AC ids of the base', () => {
     const findings = await judge({ repo });
     expect(names(findings.lost, 'src/a.ts'), JSON.stringify(findings)).toBe(true);
   });
+
+  test('english-conversion-strings/AC-7: a bare AC id without a namespace is not required, only ids with one', async () => {
+    const mod = unsafeCast<Record<string, unknown>>(await import(HELPER), 'dynamic import');
+    expect(typeof mod.namedAcIds, 'english-part.ts does not export namedAcIds').toBe('function');
+    const namedAcIds = unsafeCast<(value: string) => Set<string>>(mod.namedAcIds, 'type checked above');
+    const bare = ['AC', '4'].join('-');
+    const named = joinId(NS, 3);
+    expect([...namedAcIds(`// spec audit-log ${bare}; also ${named}\n`)]).toEqual([named]);
+  });
 });
 
 describe('english-conversion-strings/AC-7: (d) coverage of the area at the base', () => {
