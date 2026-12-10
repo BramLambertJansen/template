@@ -14,6 +14,10 @@ One environment for all repos from the template, once per account:
 3. From now on, choose that environment for every session, for this repo and for every app from the template.
 4. Start every session with one repo, so that the hooks and permission rules from `.claude/settings.json` apply.
 
+The project turns off four synced plugins (`enabledPlugins` in `.claude/settings.json`): `superpowers`, `product-management`, `data` and
+`explanatory-output-style`. Their skills conflict with the template, which has its own skills for these four. The plugins stay available in
+your own account; all other plugins stay as they are.
+
 The field runs in the directory **above** the clone, as root, before Claude Code starts. That is why `scripts/cloud-omgeving.sh`
 looks for `scripts/cloud-setup.sh` under that directory (`<repo>/scripts/`, not in `node_modules`), runs every script it finds with a
 line `→ <pad>` before it and ends with the exit code of the first script that fails. If it finds nothing, it ends with
