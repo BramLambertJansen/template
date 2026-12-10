@@ -61,10 +61,10 @@ n/a — no external service.
   - `feiten.mjs pad <pad>`: `<pad>: schrijven <niveau> (<bronnen>), besluit <niveau> (<bronnen>)`. The sources are the globs
     that supply the winning value, comma-separated; if the value comes from the default, `standaard`. Free is called `vrij`.
   - without an argument: `Gebruik: node scripts/kit/feiten.mjs pad <pad>` and exit 1.
-  - check-docs, each time after `.claude/gates.json: paden.<glob>: `: `altijdVragen vraagt besluit besluit-pr`,
-    `schrijven <niveau> met besluit agent`, `unknown <key or value> <x>`, `row without a column`, `dubbele sleutel`,
-    `een glob begint niet met !`, `vloer: verwacht altijdVragen en besluit-pr`; further `.claude/gates.json: paden next to
-    the old lists` and `.claude/gates.json: old form without paden; convert the lists to paden (ADR 0079)`.
+  - check-docs, each time after `.claude/gates.json: paden.<glob>: `: `altijdVragen requires besluit besluit-pr`,
+    `schrijven <niveau> with besluit agent`, `onbekende <sleutel of waarde> <x>`, `rij zonder kolom`, `duplicate key`,
+    `a glob does not start with !`, `floor: needs altijdVragen and besluit-pr`; further `.claude/gates.json: paden naast de
+    oude lijsten` and `.claude/gates.json: oude vorm zonder paden; zet de lijsten om naar paden (ADR 0079)`.
 
 ### How it works (binding)
 
@@ -119,7 +119,7 @@ n/a — no external service.
 - **padtabel/AC-3** — A row with `altijdVragen` without `besluit-pr`, or schrijven ≥ gate with `agent`, gives the message from
   Reuse and UX. Test: `test/rails/check-docs-padtabel.test.ts`
 - **padtabel/AC-4** — An unknown column or value: check-docs red and `padNiveau` altijdVragen/besluit-pr for that glob.
-  `{}`: check-docs red (`row without a column`) and `padNiveau` vrij/eigenaar for that glob. Test: `test/rails/padtabel.test.ts`
+  `{}`: check-docs red (`rij zonder kolom`) and `padNiveau` vrij/eigenaar for that glob. Test: `test/rails/padtabel.test.ts`
 - **padtabel/AC-5** — Since ADR 0093 `beoordeelMerge` refuses in (b), the old shape: the path table is then unreadable (spec
   agent-samenvoegen AC-3). Was: Given as the `gates.json` of main (a) the new shape or (b) the old shape of 30cc352: `leesAgentMerge`
   and `agentMergeFouten` give no "ontbreekt of is onleesbaar", and `beoordeelMerge` uses `codex`, `maxRegels` and
@@ -135,7 +135,7 @@ n/a — no external service.
 - **padtabel/AC-7** — CODEOWNERS is exactly the derived gates plus the `jsonGates` files; the Edit `ask` is exactly the
   derived `altijdVragen`; a deviation is red. Test: `test/rails/check-docs-padtabel.test.ts`
 - **padtabel/AC-8** — In the new shape, a `schrijfrecht` glob of architect, tester, reviewer or docs that overlaps a row with
-  schrijven ≥ gate (e.g. docs: `docs/**`) gives the message `schrijfrecht van <rol> (<glob>) overlapt met gate <glob>`. Test: `test/rails/check-docs-padtabel.test.ts`
+  schrijven ≥ gate (e.g. docs: `docs/**`) gives the message `schrijfrecht of <rol> (<glob>) overlaps with gate <glob>`. Test: `test/rails/check-docs-padtabel.test.ts`
 - **padtabel/AC-9** — The same key twice in `paden` in the raw text, or a key `!x/**`, is red. Test: `test/rails/check-docs-padtabel.test.ts`
 - **padtabel/AC-10** — If the row `.claude/gates.json` is missing or has a lower level than altijdVragen/besluit-pr, then
   check-docs is red (floor); the same for every other floor path. Test: `test/rails/check-docs-padtabel.test.ts`
