@@ -513,7 +513,7 @@ function prRegel(deps, branch) {
 
 /**
  * The doctor in one line if every ✗ is "niet bereikbaar" (stack down): the ✗ lines and their `→` follow-up become
- * `stack uit: <namen> — …`; warnings stay. A mix with another error stays unchanged.
+ * `stack down: <namen> — …`; warnings stay. A mix with another error stays unchanged.
  * @param {string} uitvoer
  */
 export function doctorKort(uitvoer) {

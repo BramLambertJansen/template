@@ -119,7 +119,7 @@ not (F14), and in auto mode the classifier refuses it first (F13).
    whether it is still there; if so, the final message names it and the owner deletes it on GitHub.
 6. **Start message.** `sessionStart` (`rails/hooks/lib/werkstraat.mjs`) shows one line if the environment of the hook
    has `CLAUDE_CODE_REMOTE=true`:
-   `Cloud: commit \`git commit -F <bestand>\`, push \`git push origin HEAD\`, PR via \`mcp__github__create_pull_request\`, elk als los commando.`
+   `Cloud: commit \`git commit -F <bestand>\`, push \`git push origin HEAD\`, PR via \`mcp__github__create_pull_request\`, each as a separate command.`
    Without that variable, or with another value, the line is not there (OV-3). The function gets the environment via `deps`,
    so that the test can set it.
 7. **Attack corpus.** `netwerkvorm` gets a member in `REGELS` with a fragment and a base row in

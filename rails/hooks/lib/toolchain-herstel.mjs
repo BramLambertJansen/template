@@ -317,7 +317,7 @@ function vormAfwijkingen(root, paden) {
   return [...controles].filter(([pad, magBestand]) => geenMap(root, pad, magBestand)).map(([pad]) => pad);
 }
 
-/** At most three paths, then "en <n> meer". @param {string[]} paden */
+/** At most three paths, then "and <n> more". @param {string[]} paden */
 function noem(paden) {
   const eerste = paden.slice(0, 3).join(', ');
   return paden.length > 3 ? `${eerste} and ${String(paden.length - 3)} more` : eerste;

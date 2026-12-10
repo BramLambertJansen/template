@@ -70,7 +70,7 @@ n/a — change to existing hooks; no new build pattern.
      a single `error TS` line (closed: it cannot be proven to lie outside the role).
    - The hook does not read `stop_hook_active`: own errors always block (R-PRIN-09).
    - Only errors outside the role: no block. The hook gives `systemMessage` with
-     `Tester: buiten je rol (niet blokkerend; meld dit aan de hoofdsessie): …` and the files.
+     `Tester: outside your role (not blocking; report this to the main session): …` and the files.
 5. **Comments.** `rails/hooks/lib/root.mjs` no longer says that the gates.json of the branch applies: in a hook the
    configuration comes from the anchor (`rails/hooks/lib/rolhek-context.mjs:42`, ADR 0045). `rails/hooks/werkstraat.mjs` says
    that post-edit reports with exit 2 (visible to Claude, the edit stays).
@@ -88,8 +88,8 @@ n/a — change to existing hooks; no new build pattern.
   - kit script: `Noemt het commando de bestandsnaam als pad (een test, lint of formattering), dan telt dat als starten (spec
     rolhek-lezen/AC-17). Route: test of lint de map (pnpm exec vitest run test/scripts, pnpm exec eslint scripts/kit), of
     lees met de Read-, Grep- of Glob-tool (spec rolhek-weigerroute/AC-3)`;
-  - tester: `Tester: lint en typecheck moeten groen zijn in je eigen testbestanden.` and `Tester: buiten je rol (niet
-    blokkerend; meld dit aan de hoofdsessie): <bestanden>`.
+  - tester: `Tester: lint and typecheck must be green in your own test files.` and `Tester: outside your role (not
+    blocking; report this to the main session): <bestanden>`.
 
 ## Acceptance criteria
 

@@ -1600,12 +1600,6 @@
     },
     {
       "file": "rails/hooks/lib/toolchain-herstel.mjs",
-      "text": "onbekend",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "rails/hooks/lib/toolchain-herstel.mjs",
       "text": "toolchain-herstel-",
       "class": "other-track",
       "owner": "phase-8"

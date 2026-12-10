@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { checkEnv } from './check-env.mjs';
 
 /**
- * An error of spawnSync is no red check with empty output: name it (lesson #720). "kon niet starten" only when the
+ * An error of spawnSync is no red check with empty output: name it (lesson #720). "could not start" only when the
  * process did not start (e.g. ENOENT: pnpm is missing); after a timeout or an exceeded maxBuffer it did run.
  * @param {Error} error
  * @param {string} command
