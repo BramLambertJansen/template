@@ -238,12 +238,12 @@ describe('english-conversion-tools/AC-19: parsed keywords come from .kit/parser-
       ).toBe(true);
   });
 
-  // GEWIJZIGD (english-conversion-tools/AC-19): deel F regenerates the file from the parsers (owner decision 2026-12-03); nothing of the hand list may disappear except the five literals no parser holds as written. AC-tekst klopt: the AC already allows later parts to add and remove entries. Deel H of english-conversion-expand (AC-21) reads `Beginstand:` and `Criterium:` again through the shared word table, so they are listed again.
+  // GEWIJZIGD (english-conversion-tools/AC-19): deel F regenerates the file from the parsers (owner decision 2026-12-03); nothing of the hand list may disappear except the five literals no parser holds as written. AC-tekst klopt: the AC already allows later parts to add and remove entries. Deel H of english-conversion-expand (AC-21) reads `Beginstand:` and `Criterium:` again through the shared word table, so they are listed again. Phase 6 part L (spec english-conversion-strings, K1) drops `## Bevindingen` because the stop message now names the English heading and the reader takes the Dutch heading from the word table.
   test('english-conversion-tools/AC-19: the committed .kit/parser-keywords.json covers the frozen hand list', () => {
     const committed = path.join(ROOT, KEYWORDS_FILE);
     expect(existsSync(committed), `${KEYWORDS_FILE} is not committed yet`).toBe(true);
     const actual = unsafeCast<KeywordFile>(readJson(committed), 'committed file');
-    const dropped = ['Was:', 'Prompt:', 'zonder <a>/3, met <b>/3'];
+    const dropped = ['Was:', 'Prompt:', 'zonder <a>/3, met <b>/3', '## Bevindingen'];
     const actualLiterals = new Set(actual.entries.map((item) => item.literal));
     const handLiterals = [...new Set(handList.entries.map((item) => item.literal))];
     expect(actual.version).toBe(1);

@@ -2693,11 +2693,6 @@
     },
     {
       "literal": "onbekend",
-      "file": "rails/hooks/lib/toolchain-herstel.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "onbekend",
       "file": "scripts/kit/leerpunt.mjs",
       "class": "document"
     },

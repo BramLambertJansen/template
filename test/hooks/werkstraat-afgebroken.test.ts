@@ -5,9 +5,9 @@ import { pathToFileURL } from 'node:url';
 import { afterAll, describe, expect, test } from 'vitest';
 import { lastLines } from '../../rails/hooks/lib/werkstraat.mjs';
 
-// Follow-up to lesson #720 (see werkstraat-startfout.test.ts): "kon niet starten" belongs only to a process that did not
+// Follow-up to lesson #720 (see werkstraat-startfout.test.ts): "could not start" belongs only to a process that did not
 // start (ENOENT, EACCES). A timeout (ETIMEDOUT) or an exceeded maxBuffer (ENOBUFS) means that the process did run:
-// then `run` reports "afgebroken na <ms> ms: <commando>" or "uitvoer te groot: <commando>" respectively, with the
+// then `run` reports "aborted after <ms> ms: <commando>" or "output too large: <commando>" respectively, with the
 // partial output there was. The code stays 1 (red) in all three cases.
 //
 // Contract for the developer: the `run` from makeDeps (rails/hooks/werkstraat.mjs) moves to

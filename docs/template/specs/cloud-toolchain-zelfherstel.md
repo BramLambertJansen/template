@@ -82,7 +82,7 @@ Visible text, verbatim (one line, `<…>` filled in):
 - Repaired: `✓ toolchain repaired in <s> s: Node <gevonden> → <pin>, pnpm <gevonden> → <pin> (environment cache from before a pin bump; every new session repeats this until the "Setup script" field changes, docs/ENVIRONMENT.md, Problemen)`.
   A tool that was already right is not in the list; if `node_modules` was missing: `node_modules → installed`.
 - Input differs from `main`: `! toolchain not repaired: <paden> differ from main (<anker, 12 tekens>); change the "Setup script" field of the environment`.
-  `<paden>` names at most three paths, then `en <n> meer`.
+  `<paden>` names at most three paths, then `and <n> more`.
 - pnpm unknown: `! toolchain not repaired: pnpm --version gave no answer within <s> s; the version is unknown`.
 - Pin invalid: `! toolchain not repaired: packageManager must hold an exact pnpm@x.y.z version`.
 - Script fails: `✗ toolchain not repaired (scripts/cloud-setup.sh exit <code>, <s> s): environment cache from before a pin bump? Log: <logpad> → see docs/ENVIRONMENT.md, Problemen`.

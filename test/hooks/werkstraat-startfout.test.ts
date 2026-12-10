@@ -5,7 +5,7 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 
 // Lesson #720: a check that cannot start (ENOENT: pnpm is missing) may not look like a red check with empty output.
-// The hook then reports "kon niet starten: <commando> (<foutcode>)"; the result stays red (decision block).
+// The hook then reports "could not start: <commando> (<foutcode>)"; the result stays red (decision block).
 // The real entry script (rails/hooks/werkstraat.mjs) with a PATH that holds only git, without pnpm.
 const root = process.cwd();
 
