@@ -43,7 +43,7 @@ test.each([
   ['\tx', "'\tx"],
   ['\rx', `"'\rx"`],
   ['=a;b', `"'=a;b"`],
-  [' =1', ' =1'],
+  // CHANGED (spec csv-export, AC-13): ' =1' now gets an apostrophe; moved to csv-security.test.ts (AC-13).
   ['a=1', 'a=1'],
   ["'x", "'x"],
   ['', ''],

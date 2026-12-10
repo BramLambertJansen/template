@@ -42,9 +42,9 @@ n/a — no UI. The message without a base follows the shape of the existing ratc
 one line of explanation). Texts:
 
 - Without a base (`fout` from `vergelijkingsbasis`, with `<base>` the short name of the ref, default `origin/main`):
-  `geen basis: <base> ontbreekt of heeft geen merge-base met HEAD; haal hem op met git fetch origin main (in CI: fetch-depth: 0)`.
+  `no base: <base> is missing or has no merge-base with HEAD; fetch it with git fetch origin main (in CI: fetch-depth: 0)`.
   Shallow clone on main without a readable parent:
-  `geen basis: de kloon is ondiep en HEAD^1 ontbreekt; haal de geschiedenis op met git fetch --unshallow origin (in CI: fetch-depth: 0)`.
+  `no base: the clone is shallow and HEAD^1 is missing; fetch the history with git fetch --unshallow origin (in CI: fetch-depth: 0)`.
   `git diff --quiet HEAD` errors (status `<n>`, other than 0 or 1):
   `no base: git diff --quiet HEAD failed with status <n>: <stderr>` (`<stderr>` is git's stderr, trimmed; for a spawn
   error with status null, the error message comes first, joined with `; `).
