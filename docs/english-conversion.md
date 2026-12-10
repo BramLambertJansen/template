@@ -353,7 +353,8 @@ the other templates and the issue form, and the last translation part ticks the 
       `string` units (`test/scripts/english-strings-h.test.ts`).
 - [x] Part I: `scripts/kit` `depcruise.mjs` to `migratie-volgorde.mjs`, 30 files, 464 units at `59913c18`
       (`test/scripts/english-strings-i.test.ts`).
-- [ ] Part J: `scripts/kit` from `new-resource.mjs` to the end, with the generator templates.
+- [x] Part J: `scripts/kit` from `new-resource.mjs` to the end, with the generator templates; 33 files, 420 Dutch
+      `string` units and 348 recall hits at base 59913c1 (`test/scripts/english-strings-j.test.ts`).
 - [x] Part K: the role gate in `rails/hooks/lib` (A6) (`test/scripts/english-strings-k.test.ts`).
 - [x] Part L: the other `rails/hooks`, `rails/eslint`, `.claude/hooks`; 30 files at base eb57d97, 552 `string` and 0
       `testName` units (`test/scripts/english-strings-l.test.ts`).
