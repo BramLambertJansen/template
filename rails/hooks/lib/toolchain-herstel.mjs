@@ -137,7 +137,7 @@ function pnpmDeel(pin, deps, home) {
       regel: `! toolchain not repaired: pnpm --version gave no answer within ${seconden(timeout)} s; the version is unknown`,
     };
   if (result.error !== undefined || result.status !== 0) return { deel: `pnpm missing → ${pin}` };
-  const werkelijk = result.stdout.trim().replace(/\s+/g, ' ').slice(0, 120) || 'onbekend';
+  const werkelijk = result.stdout.trim().replace(/\s+/g, ' ').slice(0, 120) || 'unknown';
   return { deel: werkelijk === pin ? null : `pnpm ${werkelijk} → ${pin}` };
 }
 
