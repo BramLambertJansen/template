@@ -91,7 +91,7 @@ test('release-versie/AC-4: het plan schrijft CHANGELOG.md opnieuw met [Unrelease
   const plan = planAppInit(copy(), options);
 
   expect(changelogOf(plan)).toBe(
-    `# Changelog\n\n## [Unreleased]\n\n- Gestart vanaf template v${TEMPLATE_VERSION} (abc1234).\n`,
+    `# Changelog\n\n## [Unreleased]\n\n- Started from template v${TEMPLATE_VERSION} (abc1234).\n`,
   );
 });
 
@@ -102,7 +102,7 @@ test('release-versie/AC-4: de regels van de template verdwijnen uit CHANGELOG.md
   expect(changelog).not.toContain('Template-regel');
   expect(changelog).not.toContain('Oude regel');
   expect(changelog.split('\n').filter((line) => line.startsWith('- '))).toStrictEqual([
-    `- Gestart vanaf template v${TEMPLATE_VERSION} (abc1234).`,
+    `- Started from template v${TEMPLATE_VERSION} (abc1234).`,
   ]);
 });
 
@@ -140,7 +140,7 @@ test('release-versie/AC-5: de invoer van een oudere template (zonder versiebesta
   const plan = planAppInit(dir, options);
 
   expect(plan.map((change) => change.pad)).toContain('CHANGELOG.md');
-  expect(changelogOf(plan)).toContain(`- Gestart vanaf template v${TEMPLATE_VERSION} (abc1234).`);
+  expect(changelogOf(plan)).toContain(`- Started from template v${TEMPLATE_VERSION} (abc1234).`);
   expect(changelogOf(plan)).not.toContain('oude template');
 });
 
@@ -152,7 +152,7 @@ test('release-versie/AC-4: als CLI schrijft app:init de startregel en blijft doc
 
   expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
   expect(readFileSync(path.join(dir, 'CHANGELOG.md'), 'utf8')).toBe(
-    `# Changelog\n\n## [Unreleased]\n\n- Gestart vanaf template v${TEMPLATE_VERSION} (${sha}).\n`,
+    `# Changelog\n\n## [Unreleased]\n\n- Started from template v${TEMPLATE_VERSION} (${sha}).\n`,
   );
   expect(readFileSync(path.join(dir, 'docs/template-changelog.md'), 'utf8')).toBe(TEMPLATE_CHANGELOG);
   // CHANGED (spec app-agentregels, R-TEST-02): under `docs/` only `docs/app.md` changes (was: nothing).

@@ -1,0 +1,1160 @@
+{
+  "part": "h",
+  "area": "scripts/kit",
+  "base": "59913c1894074e9516a6bff064c7720c76b40905",
+  "files": [
+    "scripts/kit/ac-dekking.mjs",
+    "scripts/kit/ac-tekst.mjs",
+    "scripts/kit/ac-toets.mjs",
+    "scripts/kit/adr-numbers.mjs",
+    "scripts/kit/app-init.mjs",
+    "scripts/kit/basis.mjs",
+    "scripts/kit/betterleaks.toml",
+    "scripts/kit/bewaking.mjs",
+    "scripts/kit/bijhalen.mjs",
+    "scripts/kit/blame-ignore-revs.mjs",
+    "scripts/kit/catalogus.mjs",
+    "scripts/kit/check-core.mjs",
+    "scripts/kit/check-docs-drift.mjs",
+    "scripts/kit/check-docs.mjs",
+    "scripts/kit/check-koppelingsvorm.mjs",
+    "scripts/kit/check-language-cli.mjs",
+    "scripts/kit/check-language.mjs",
+    "scripts/kit/check-migrations.mjs",
+    "scripts/kit/check-new-resource.mjs",
+    "scripts/kit/check-policies.mjs",
+    "scripts/kit/check-roadmap.mjs",
+    "scripts/kit/check-schillen.mjs",
+    "scripts/kit/check-secdef.mjs",
+    "scripts/kit/check-storage-adapters.mjs",
+    "scripts/kit/check-toolchain.mjs",
+    "scripts/kit/codeowners.mjs",
+    "scripts/kit/commit-msg.mjs",
+    "scripts/kit/conflictmarkers.mjs"
+  ],
+  "acIds": {
+    "scripts/kit/ac-tekst.mjs": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 31
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 30
+      }
+    ],
+    "scripts/kit/ac-toets.mjs": [
+      {
+        "ns": "ac-toets",
+        "ac": 1
+      },
+      {
+        "ns": "ac-toets",
+        "ac": 2
+      },
+      {
+        "ns": "ac-toets",
+        "ac": 4
+      },
+      {
+        "ns": "ac-toets",
+        "ac": 5
+      },
+      {
+        "ns": "ac-toets",
+        "ac": 7
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 10
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 30
+      }
+    ],
+    "scripts/kit/basis.mjs": [
+      {
+        "ns": "gate-basis",
+        "ac": 10
+      },
+      {
+        "ns": "gate-basis",
+        "ac": 7
+      }
+    ],
+    "scripts/kit/bewaking.mjs": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 44
+      }
+    ],
+    "scripts/kit/check-docs.mjs": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 10
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 13
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 28
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 33
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 34
+      },
+      {
+        "ns": "gate-basis",
+        "ac": 9
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 18
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 22
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 30
+      },
+      {
+        "ns": "krimp-op-normen",
+        "ac": 1
+      },
+      {
+        "ns": "krimp-op-normen",
+        "ac": 5
+      },
+      {
+        "ns": "leesbudget",
+        "ac": 2
+      },
+      {
+        "ns": "templateregime",
+        "ac": 9
+      },
+      {
+        "ns": "vereiste-checks",
+        "ac": 4
+      },
+      {
+        "ns": "vervallen-documenten-weg",
+        "ac": 6
+      }
+    ],
+    "scripts/kit/check-new-resource.mjs": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 8
+      }
+    ],
+    "scripts/kit/check-roadmap.mjs": [
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 24
+      },
+      {
+        "ns": "roadmap",
+        "ac": 18
+      }
+    ],
+    "scripts/kit/check-storage-adapters.mjs": [
+      {
+        "ns": "files",
+        "ac": 30
+      }
+    ]
+  },
+  "kept": [
+    {
+      "file": "scripts/kit/ac-tekst.mjs",
+      "text": "./ac-toets.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/ac-tekst.mjs",
+      "text": "AC-tekst klopt",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/ac-tekst.mjs",
+      "text": "GEWIJZIGD",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/ac-tekst.mjs",
+      "text": "docs:ac-tekst:",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/ac-toets.mjs",
+      "text": "./basis.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/ac-toets.mjs",
+      "text": "(nog niet gebouwd)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/ac-toets.mjs",
+      "text": "vervallen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/ac-toets.mjs",
+      "text": "docs:ac-toets:",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/ac-toets.mjs",
+      "text": " is new or changed and names no test file; end the item with Test: \\`<testbestand>\\` (spec ac-toets)",
+      "class": "quote"
+    },
+    {
+      "file": "scripts/kit/ac-toets.mjs",
+      "text": "voorbeeld",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/ac-toets.mjs",
+      "text": "nieuw",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/ac-toets.mjs",
+      "text": "bestaat-niet",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/ac-toets.mjs",
+      "text": "noemt-niet",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/ac-toets.mjs",
+      "text": " (ac-toets/AC-7)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/ac-toets.mjs",
+      "text": "docs:ac-toets:geen-basis",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/ac-toets.mjs",
+      "text": "ac-toets: ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/ac-toets.mjs",
+      "text": " (ac-toets/AC-5)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/ac-toets.mjs",
+      "text": "✗ ac-toets runs only through the ratchet: use `pnpm ratchet`.",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/adr-numbers.mjs",
+      "text": ":adr-naam",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/adr-numbers.mjs",
+      "text": "docs/adr/archief/",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/adr-numbers.mjs",
+      "text": "docs/adr/0039-lokale-gate-hergebruik.md",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/adr-numbers.mjs",
+      "text": "docs/adr/0039-stack-provider-neutraal-en-toolchain.md",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/app-init.mjs",
+      "text": "onderhoud",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/app-init.mjs",
+      "text": "Fundering",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/app-init.mjs",
+      "text": "## Nieuwe app starten",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/app-init.mjs",
+      "text": ": key \"onderhoud\" and \"maintenance\" both present",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/app-init.mjs",
+      "text": "✗ app:init: remote template is missing; connect first (docs/nieuwe-app.md, phase 5.1)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/bewaking.mjs",
+      "text": "../../rails/hooks/lib/meting.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/bewaking.mjs",
+      "text": "METING_DIR",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/bijhalen.mjs",
+      "text": "volg",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/bijhalen.mjs",
+      "text": "terug",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/bijhalen.mjs",
+      "text": "Usage: node scripts/kit/bijhalen.mjs main | volg <ref> | terug",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/bijhalen.mjs",
+      "text": ".bijhalen-herstel",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/bijhalen.mjs",
+      "text": "a merge is already in progress (MERGE_HEAD); finish it with git commit -F <file> or abort with bijhalen.mjs terug",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/bijhalen.mjs",
+      "text": "herstelRefs",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/kit/bijhalen.mjs",
+      "text": "HEAD is only behind origin/main; use bijhalen.mjs volg origin/main",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/bijhalen.mjs",
+      "text": "bijhalen: volg ",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/blame-ignore-revs.mjs",
+      "text": "./basis.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-core.mjs",
+      "text": "onderhoud",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-core.mjs",
+      "text": "check-core: off in the template itself (onderhoud.repository, ADR 0040)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "../../rails/hooks/lib/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "./ac-tekst.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "./leerpunt.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "./zonder-prompt.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "./recept-rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "./foutcode-status.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "docs/gouden-pad.md",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "docs:index-zonder-bestand:",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "docs:ac:basis-onleesbaar",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": ":status-gebouwd",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "goedgekeurd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "vervallen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "docs/adr/archief/",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "docs/specs/archief/",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "(nog niet gebouwd)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": ":pad:",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "\\\\b(?:nooit|never|alleen|uitsluitend|exclusively|only|altijd|always|moet(?:en)?|must|should|shall|verboden|forbidden|mag",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "niet|mogen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "niet|may",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "not|verplicht(?:e|en)?|mandatory)\\\\b",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "normHeading",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": ":hoe-norm:",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "\" under \"How (not a norm)\" is a norm without an R-id; put it as a rule with an R-id in ",
+      "class": "quote"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "onderhoud",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "docs/adr/archief",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": ":gevalideerd",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": ": status line with gevalideerd: ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "vervangen door ",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": ":vervallen-in-template",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "niet",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "voorstel",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "gebouwd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "Hergebruik en UX",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": ":hergebruik",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "Open vragen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "Kopieer de vorm van",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": ":vorm",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "(vervallen)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "(nieuw)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "(voorbeeld)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": ":dood-pad:",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "Doel",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "Rollen en wie wat ziet",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "Routes en foutcodes",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "Acceptatiecriteria",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "sjabloon",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": ":sjabloon",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "voorReview",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "altijdVragen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": ".claude/gates.json: paden.",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "paden",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "exists in the template itself (onderhoud.repository is in .claude/gates.json); app rows belong in an app",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "paden is no object",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "paden.",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "schrijven",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "altijdVragen is possible only in the template (floor and ask mirror); use voorReview with besluit-pr",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "besluit",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "besluit agent is possible only in the template",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "docs:paden:vorm",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "docs:paden:oude-vorm",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "floor: needs altijdVragen and besluit-pr",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "docs:paden:",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "besluit-pr",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "vrij",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "eigenaar",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "altijdVragen requires besluit besluit-pr",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "schrijven ",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": " with besluit agent",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "docs:gates:onderhoud",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "docs:gates:template-onderhoud",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": ".claude/gates.json: onderhoud.repository (",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "leerpunt",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "docs:gates:leerpunt-accounts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": ".claude/gates.json: leerpunt.accounts is no non-empty list of { \"id\": <positive integer>, \"login\": \"<name>\" } (spec leerlus-bewijs AC-22)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "niet-kritiek",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": ", not \"eigenaar\" or \"niet-kritiek\"",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "werkmapNegeer",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "docs:werkmapNegeer",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": ".claude/gates.json: werkmapNegeer must be a list of strings",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "werkmapNegeer: ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "hoofdsessie",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "testpaden",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "schrijfrecht",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": "docs:schrijfrecht:",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-docs.mjs",
+      "text": ".claude/gates.json: schrijfrecht of ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-language-cli.mjs",
+      "text": "./basis.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-language.mjs",
+      "text": "./basis.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-language.mjs",
+      "text": "docs/roadmap-archief.md",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-migrations.mjs",
+      "text": "./basis.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-migrations.mjs",
+      "text": "onderhoud",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-new-resource.mjs",
+      "text": "./draai-proef.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-new-resource.mjs",
+      "text": "./proef-kopie.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-new-resource.mjs",
+      "text": "voorstel",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-new-resource.mjs",
+      "text": "status: goedgekeurd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-new-resource.mjs",
+      "text": "--rollen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-new-resource.mjs",
+      "text": "--bewaar",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-policies.mjs",
+      "text": "tekst",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/kit/check-policies.mjs",
+      "text": "naam",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-roadmap.mjs",
+      "text": "../../rails/hooks/lib/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-roadmap.mjs",
+      "text": "./basis.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-roadmap.mjs",
+      "text": "./roadmap-herijking.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-roadmap.mjs",
+      "text": "docs/roadmap-archief.md",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-roadmap.mjs",
+      "text": "^docs/(?:template/adr|adr(?:/archief)?)/",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-roadmap.mjs",
+      "text": "roadmap:bewijs:",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-roadmap.mjs",
+      "text": "roadmap:pad:",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-roadmap.mjs",
+      "text": "gebouwd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-roadmap.mjs",
+      "text": "Nu",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-roadmap.mjs",
+      "text": "Volgende",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-roadmap.mjs",
+      "text": "Geparkeerd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-roadmap.mjs",
+      "text": "Besluiten",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-roadmap.mjs",
+      "text": "aanleiding:",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-roadmap.mjs",
+      "text": "roadmap:nu-open",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-roadmap.mjs",
+      "text": "terug als:",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-roadmap.mjs",
+      "text": "geparkeerd",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-roadmap.mjs",
+      "text": "parked item without `terug als:` with a condition",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-roadmap.mjs",
+      "text": "aanleiding",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-roadmap.mjs",
+      "text": "new open item without `aanleiding:` with a #number, an existing path or metrics",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-roadmap.mjs",
+      "text": "roadmap:basis",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-roadmap.mjs",
+      "text": "testpaden",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-schillen.mjs",
+      "text": "see docs/gouden-pad.md, section \"Een tweede schil\"",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-schillen.mjs",
+      "text": "src/web/features/layout/twee-schillen.test.tsx",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-schillen.mjs",
+      "text": ".claude/skills/nieuw-scherm/SKILL.md",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-schillen.mjs",
+      "text": "docs/gouden-pad.md",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/check-schillen.mjs",
+      "text": "docs/gouden-pad.md: section \"## Een tweede schil\" is missing",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-schillen.mjs",
+      "text": "docs/gouden-pad.md: heading \"",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-schillen.mjs",
+      "text": "docs/gouden-pad.md, section \"Een tweede schil\": does not name \\`",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-schillen.mjs",
+      "text": "docs/gouden-pad.md, section \"Een tweede schil\": path \\`",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-schillen.mjs",
+      "text": ": does not point to \"docs/gouden-pad.md\"",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-schillen.mjs",
+      "text": ": does not point to \"Een tweede schil\"",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-schillen.mjs",
+      "text": "check:schillen: every shell tested, every layout route with a shell, recipe complete",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-toolchain.mjs",
+      "text": "./leerpunt.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/check-toolchain.mjs",
+      "text": "Toolchain: achterstand of volgende major",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/codeowners.mjs",
+      "text": "node scripts/kit/codeowners.mjs --schrijf",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/codeowners.mjs",
+      "text": "# Generated from the path table `paden` in .claude/gates.json and .claude/gates.app.json (ADR 0089, scripts/kit/codeowners.mjs);",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/codeowners.mjs",
+      "text": "# then every path with another decision again with the owner. The owner is the first handle from `goedkeurders`.",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/codeowners.mjs",
+      "text": ": paden.",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/codeowners.mjs",
+      "text": "goedkeurders",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/codeowners.mjs",
+      "text": "--schrijf",
+      "class": "parsed-dutch"
+    }
+  ],
+  "deferred": []
+}

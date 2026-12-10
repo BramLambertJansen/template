@@ -104,34 +104,34 @@ refused by the script up front; that is rare and stays manual work.
 
 **Texts** (verbatim):
 
-- Usage: `Gebruik: node scripts/kit/bijhalen.mjs main | volg <ref> | terug`
-- `✗ bijhalen geweigerd: werkmap of index heeft wijzigingen; commit of herstel die eerst`
-- `✗ bijhalen geweigerd: er loopt al een merge (MERGE_HEAD); rond die af met git commit -F <bestand> of breek af met bijhalen.mjs terug`
-- `✗ bijhalen geweigerd: HEAD staat niet op een branch`
-- `✗ bijhalen geweigerd: <ref> is geen commit`
-- `✗ bijhalen geweigerd: <ref> is geen opvolger van HEAD; gebruik bijhalen.mjs main`
-- `✗ bijhalen geweigerd: HEAD loopt alleen achter op origin/main; gebruik bijhalen.mjs volg origin/main`
-- `✗ bijhalen geweigerd: ongetrackte bestanden zouden overschreven worden:`, then one path per line (only the files that
+- Usage: `Usage: node scripts/kit/bijhalen.mjs main | volg <ref> | terug`
+- `✗ bijhalen refused: worktree or index has changes; commit or restore them first`
+- `✗ bijhalen refused: a merge is already in progress (MERGE_HEAD); finish it with git commit -F <file> or abort with bijhalen.mjs terug`
+- `✗ bijhalen refused: HEAD is not on a branch`
+- `✗ bijhalen refused: <ref> is no commit`
+- `✗ bijhalen refused: <ref> is no descendant of HEAD; use bijhalen.mjs main`
+- `✗ bijhalen refused: HEAD is only behind origin/main; use bijhalen.mjs volg origin/main`
+- `✗ bijhalen refused: untracked files would be overwritten:`, then one path per line (only the files that
   differ from the target, AC-15).
-- `✗ bijhalen geweigerd: er loopt geen merge; niets terug te zetten`
-- `✗ bijhalen geweigerd: deze bestanden zijn na bijhalen gewijzigd; commit, herstel of bewaar ze eerst:`, then one path
+- `✗ bijhalen refused: no merge in progress; nothing to restore`
+- `✗ bijhalen refused: these files changed after bijhalen; commit, restore or keep them first:`, then one path
   per line (mode `terug`).
-- `✗ bijhalen geweigerd: symlink of submodule op een gewijzigd pad:`, then one path per line.
-- `✗ bijhalen geweigerd: een map op het pad is een symlink:`, then one path per line.
-- `✗ bijhalen: conflict in <n> bestand(en); er is niets veranderd:`, then one path per line.
-- `✗ bijhalen: git merge-tree faalt: <reden>; er is niets veranderd`
-- `✗ bijhalen: schrijven faalt (<pad>: <reden>); alles is teruggezet`
-- `✗ bijhalen: <reden>; alles is teruggezet` (an error at the index or a ref, step 3 or 4)
-- `✗ bijhalen: <reden>; niet teruggezet:`, then per line a path, `index (<reden>)` or `refs (<reden>)` (the reset
+- `✗ bijhalen refused: symlink or submodule on a changed path:`, then one path per line.
+- `✗ bijhalen refused: a directory on the path is a symlink:`, then one path per line.
+- `✗ bijhalen: conflict in <n> file(s); nothing has changed:`, then one path per line.
+- `✗ bijhalen: git merge-tree fails: <reason>; nothing has changed`
+- `✗ bijhalen: writing fails (<path>: <reason>); everything is restored`
+- `✗ bijhalen: <reason>; everything is restored` (an error at the index or a ref, step 3 or 4)
+- `✗ bijhalen: <reason>; not restored:`, then per line a path, `index (<reden>)` or `refs (<reden>)` (the reset
   itself failed). The script restores the index from the bytes from before step 2, only if git failed after a successful
   step 3.
-- `✓ niets bij te halen`
-- `✓ merge staat in de index (MERGE_HEAD <sha>); werk de beschermde bestanden bij en rond af met git commit -F <bestand>`
-- `✓ <branch> staat op <sha>`
-- `✓ merge afgebroken; index en schrijfbare bestanden staan weer op HEAD`
+- `✓ nothing to sync`
+- `✓ merge is in the index (MERGE_HEAD <sha>); update the protected files and finish with git commit -F <file>`
+- `✓ <branch> is at <sha>`
+- `✓ merge aborted; index and writable files are back at HEAD`
 - After the three success messages, only if there are protected paths:
-  `Beschermd, bijwerken met Edit (eigenaarakkoord); daarna moet git diff --quiet -- <paden> slagen en mag geen verwijderd
-  pad nog bestaan:`. Then per line `<pad> ← <tmp-pad>` (new content) or `<pad> verwijderen (eigenaar)`.
+  `Protected, update with Edit (owner approval); then git diff --quiet -- <paths> must succeed and no deleted path may
+  still exist:`. Then per line `<pad> ← <tmp-pad>` (new content) or `<pad> delete (owner)`.
 - After that, only if there are taken-over files (AC-15): `Taken over (untracked, byte for byte equal to the target):`,
   then one path per line.
 
@@ -182,10 +182,10 @@ refused by the script up front; that is rare and stays manual work.
   - the branch is on `<ref>` and the index equals the tree of `<ref>`;
   - the regular paths have the new state;
   - the protected file has the old content and is in the block;
-  - a `<ref>` equal to HEAD gives `✓ niets bij te halen` and changes nothing;
+  - a `<ref>` equal to HEAD gives `✓ nothing to sync` and changes nothing;
   - a ref that is not a descendant gives the fast-forward message and changes nothing. Test: `test/scripts/bijhalen.test.ts`
 - **bijhalen/AC-10**: Given a HEAD that is an ancestor of `origin/main`. Then `main` refuses with the pointer to
-  `volg origin/main` and changes nothing. If `origin/main` is an ancestor of HEAD, then `main` gives `✓ niets bij te halen`
+  `volg origin/main` and changes nothing. If `origin/main` is an ancestor of HEAD, then `main` gives `✓ nothing to sync`
   with exit code 0 and without `MERGE_HEAD`. Test: `test/scripts/bijhalen.test.ts`
 - **bijhalen/AC-11**: Given the state after AC-4, in which the protected file has already been set to the new content by
   hand. When `bijhalen.mjs terug` runs, then:
@@ -206,12 +206,12 @@ refused by the script up front; that is rare and stays manual work.
   Test: `test/scripts/bijhalen.test.ts`
 - **bijhalen/AC-13**: Given an untracked symlink in the worktree (`docs/nieuw -> <map buiten de werkmap>`) and a target that
   adds `docs/nieuw/c.md`. When `main` or `volg` runs, then the script refuses with
-  `✗ bijhalen geweigerd: een map op het pad is een symlink:` and the path. Nothing is in the directory outside the worktree
+  `✗ bijhalen refused: a directory on the path is a symlink:` and the path. Nothing is in the directory outside the worktree
   and nothing has changed. No write or delete follows a symlink in an ancestor (R-TOOL-03).
   Test: `test/scripts/bijhalen.test.ts`
 - **bijhalen/AC-14**: Given a fixture in which step 3 fails (`.git/index.lock` exists) or step 4 fails
   (`.git/refs/heads/<branch>.lock` exists for `volg`, or `MERGE_HEAD` cannot be written for `main`). Then the
-  exit code is 1 with `✗ bijhalen: <reden>; alles is teruggezet`, and the worktree, the index, HEAD and `MERGE_HEAD` are
+  exit code is 1 with `✗ bijhalen: <reason>; everything is restored`, and the worktree, the index, HEAD and `MERGE_HEAD` are
   byte for byte equal to before. A `main` that fails at script level while writing a worktree file gives the message
   `schrijven faalt` and also leaves everything equal. If the reset itself fails, the message names what was not reset
   instead of a raw error. A failing `update-index --refresh` after successful steps does not count as an error.
@@ -229,7 +229,7 @@ refused by the script up front; that is rare and stays manual work.
 | Situation | Behaviour |
 |---|---|
 | Protected file new in the target | in the block with a tmp path; the agent creates it with Write or Edit (owner approval) |
-| Protected file deleted in the target | in the block as `verwijderen (eigenaar)`; it stays untracked in the worktree until the owner removes it. It does not block the commit, but `git diff --quiet` does not see it: until it is gone the ban on `-A` and `.` applies (a later `git add -A` would undo the deletion), and `pr:verify` refuses on it |
+| Protected file deleted in the target | in the block as `delete (owner)`; it stays untracked in the worktree until the owner removes it. It does not block the commit, but `git diff --quiet` does not see it: until it is gone the ban on `-A` and `.` applies (a later `git add -A` would undo the deletion), and `pr:verify` refuses on it |
 | Path with spaces or non-ASCII | git with `-z` and splitting on NUL |
 | Commit-msg hook | the message starts with `Merge ` (existing row from the recipe card) |
 | Pre-commit hook with an outdated protected file | fails (measured). Hence first Edit and `git diff --quiet -- <paden>`, and only then `git commit -F` |

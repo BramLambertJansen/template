@@ -107,7 +107,7 @@ function draaiCli(root: string, omleiding: { repo: string; naar: string } | null
 }
 
 const GROEN = '✓ check:migrations';
-const ONTBREEKT = 'template.repository ontbreekt of is ongeldig in origin/main:.claude/gates.json';
+const ONTBREEKT = 'template.repository is missing or invalid in origin/main:.claude/gates.json';
 const metTemplate = (repository: string) => ({ template: { repository } });
 
 describe('template-repo/AC-8: check-migrations leest de template-URL uit origin/main:.claude/gates.json', () => {
@@ -133,7 +133,7 @@ describe('template-repo/AC-8: check-migrations leest de template-URL uit origin/
     const { root, template } = appRepo({ main: metTemplate(ECHT), werk: metTemplate(LOKAAL) });
     const uitslag = draaiCli(root, { repo: LOKAAL, naar: template });
 
-    expect(uitslag.stderr).toContain(`https://github.com/${ECHT}.git is niet op te halen`);
+    expect(uitslag.stderr).toContain(`https://github.com/${ECHT}.git cannot be fetched`);
     expect(uitslag.status).toBe(1);
   });
 
@@ -196,6 +196,6 @@ describe('template-repo/AC-8: de uitzondering voor de template blijft op onderho
     const uitslag = draaiCli(root, null);
 
     expect(uitslag.stderr).not.toContain('template.repository');
-    expect(uitslag.stderr).not.toContain('niet op te halen');
+    expect(uitslag.stderr).not.toContain('cannot be fetched');
   });
 });

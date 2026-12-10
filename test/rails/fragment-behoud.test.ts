@@ -72,7 +72,7 @@ describe('docs:fragment-behoud: een gewijzigd fragment is een violation', () => 
     const melding = (await behoud(root)).map(({ message }) => message).join('\n');
 
     expect(melding).toContain(`${MAP}/x.md`);
-    expect(melding).toMatch(/nieuw fragment/);
+    expect(melding).toMatch(/new fragment/);
     expect(melding).toContain('-2');
   });
 

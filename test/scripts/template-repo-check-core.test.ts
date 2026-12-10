@@ -142,8 +142,8 @@ function draaiCheckCore({ gates, omgeleid = [] }: Opzet, repo = 'acme/app'): Uit
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 
-const ONTBREEKT = '✗ check-core: template.repository ontbreekt of is ongeldig in .claude/gates.json';
-const ANNOTATIE = '::error title=check-core::template.repository ontbreekt of is ongeldig';
+const ONTBREEKT = '✗ check-core: template.repository is missing or invalid in .claude/gates.json';
+const ANNOTATIE = '::error title=check-core::template.repository is missing or invalid';
 
 describe('template-repo/AC-7: de check-core-CLI', () => {
   test('template-repo/AC-7: een app haalt de template op van de URL uit template.repository en is groen', () => {
@@ -156,7 +156,7 @@ describe('template-repo/AC-7: de check-core-CLI', () => {
   test('template-repo/AC-7: een andere template.repository is een andere URL (een niet bereikbare is rood)', () => {
     const uitslag = draaiCheckCore({ gates: { template: { repository: ANDER } }, omgeleid: [FORK] });
 
-    expect(uitslag.stdout).toContain(`https://github.com/${ANDER}.git is niet op te halen`);
+    expect(uitslag.stdout).toContain(`https://github.com/${ANDER}.git cannot be fetched`);
     expect(uitslag.status).toBe(1);
   });
 
@@ -174,14 +174,14 @@ describe('template-repo/AC-7: de check-core-CLI', () => {
 
     expect(uitslag.stdout).toContain(ONTBREEKT);
     expect(uitslag.stdout).toContain(ANNOTATIE);
-    expect(uitslag.stdout).not.toContain('niet op te halen');
+    expect(uitslag.stdout).not.toContain('cannot be fetched');
     expect(uitslag.status).toBe(1);
   });
 
   test('template-repo/AC-7: in de template (onderhoud gelijk aan REPO) blijft hij uit, ook zonder template-sleutel', () => {
     const uitslag = draaiCheckCore({ gates: { onderhoud: { repository: 'acme/sjabloon' } } }, 'acme/sjabloon');
 
-    expect(uitslag.stdout).toMatch(/check-core: uit in de template/);
+    expect(uitslag.stdout).toMatch(/check-core: off in the template/);
     expect(uitslag.stdout).not.toContain('✗');
     expect(uitslag.status).toBe(0);
   });
@@ -192,16 +192,16 @@ describe('template-repo/AC-7: de check-core-CLI', () => {
       'acme/sjabloon',
     );
 
-    expect(uitslag.stdout).toMatch(/check-core: uit in de template/);
+    expect(uitslag.stdout).toMatch(/check-core: off in the template/);
     expect(uitslag.status).toBe(0);
   });
 
   test('template-repo/AC-7: een app met template maar zonder onderhoud staat niet uit (REPO gelijk aan template.repository)', () => {
     const uitslag = draaiCheckCore({ gates: { template: { repository: FORK } }, omgeleid: [FORK] }, FORK);
 
-    expectAbsent(uitslag.stdout, /uit in de template/, {
-      recognizes: ['check-core: uit in de template zelf (onderhoud.repository, ADR 0040)', 'uit in de template'],
-      allows: ['✓ check-core: src/core/ en docs/template/ alleen gewijzigd via template-merges'],
+    expectAbsent(uitslag.stdout, /off in the template/, {
+      recognizes: ['check-core: off in the template itself (onderhoud.repository, ADR 0040)', 'off in the template'],
+      allows: ['✓ check-core: src/core/ and docs/template/ changed only through template merges'],
     });
     expect(uitslag.stdout).toContain('✓ check-core');
     expect(uitslag.status).toBe(0);

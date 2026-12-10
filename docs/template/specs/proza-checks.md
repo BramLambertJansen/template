@@ -48,8 +48,8 @@ n/a — no external service.
     createLazyFileRoute); createRouter zet defaultErrorComponent en een route zet errorComponent niet uit (R-WEB-01)."
   - `rails/web-globaal`: "Geen matchMedia, userAgent, isMobile of store-library in de web-zone: breakpoints in CSS,
     UI-state in de URL, serverdata via queries.ts (R-WEB-01)."
-  - `pgtap-vorm` (ratchet, strict): "pgTAP-vorm (R-TEST-05): na `begin;` eerst `set search_path = tap, public;`, en
-    `select plan(<n>);` vóór de eerste `set local role`; geen no_plan()." Key `db/tests/<bestand>: <reden>`, with
+  - `pgtap-vorm` (ratchet, strict): "pgTAP form (R-TEST-05): after `begin;` first `set search_path = tap, public;`, and
+    `select plan(<n>);` before the first `set local role`; no no_plan()." Key `db/tests/<bestand>: <reden>`, with
     reason `search_path`, `plan ontbreekt`, `plan na set local role` or `no_plan`.
 
 ## Acceptance criteria

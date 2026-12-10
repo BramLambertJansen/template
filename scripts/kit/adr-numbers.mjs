@@ -36,7 +36,7 @@ export function invalidAdrNames(files) {
     )
     .map((file) => ({
       key: `docs:${file}:adr-naam`,
-      message: `${file}: een ADR heet NNNN-slug.md (vier cijfers, een streepje, een slug); README.md en _sjablonen uitgezonderd`,
+      message: `${file}: an ADR is named NNNN-slug.md (four digits, a hyphen, a slug); README.md and the _ templates excepted`,
     }));
 }
 
@@ -53,7 +53,7 @@ export function adrKopViolations(files, read) {
     return [
       {
         key: `docs:${file}:adr-kop`,
-        message: `${file}: de kop begint niet met het bestandsnummer; schrijf "# ${nummer} — <titel>"`,
+        message: `${file}: the heading does not start with the file number; write "# ${nummer} — <title>"`,
       },
     ];
   });
@@ -85,7 +85,7 @@ export function duplicateAdrNumbers(files) {
       const suffix = number === '0039' && !legacy ? `:${[...paths].sort().join('|')}` : '';
       return {
         key: `docs:${map.slice('docs/'.length, -1)}:${number}:dubbel${suffix}`,
-        message: `ADR-nummer ${number} is al gebruikt in meer dan één bestand: ${paths.join(', ')}`,
+        message: `ADR number ${number} is already used in more than one file: ${paths.join(', ')}`,
       };
     });
 }

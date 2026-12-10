@@ -128,7 +128,7 @@ describe('roadmapMeldingen: structuur, meldteksten', () => {
   test('statusproza noemt regel en "Stand"', async () => {
     const [melding] = await meldingenVoor('stand-proza');
     expect(melding?.message).toContain('docs/roadmap.md:5');
-    expect(melding?.message).toMatch(/stand/i);
+    expect(melding?.message).toMatch(/state/i);
   });
 
   test('nieuw item zonder aanleiding noemt regel en "aanleiding:"', async () => {
@@ -144,6 +144,6 @@ describe('roadmapMeldingen: structuur, meldteksten', () => {
 
   test('verwijderde structuur noemt "structuur verwijderd"', async () => {
     const [melding] = await meldingenVoor('structuur-verwijderd');
-    expect(melding?.message).toContain('structuur verwijderd');
+    expect(melding?.message).toContain('structure removed');
   });
 });
