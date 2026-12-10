@@ -146,8 +146,8 @@ Point 5 ("Regels uit AGENTS.md: …") becomes `5. Nooit pushen, mergen of rebase
 - Without a count: a run without `tc`. `toolcalls` is the sum of the
   present `tc`; a run without `tc` does not count as zero, only in `zonderTelling`.
 - In `HELP`, added to the count definitions:
-  - `refusals per role: the same refusals, by the role (a) of the refused event; without a role: unknown.`
-  - `subagents per role: PostToolUse and PostToolUseFailure of Agent (or Task), by subagent type; tool calls from totalToolUseCount of the tool_response; if that is missing (a run in the background, an error), then without a count, no zero.`
+  - `weigeringen per rol: the same refusals, by the role (a) of the refused event; without a role: onbekend.`
+  - `subagents per rol: PostToolUse and PostToolUseFailure of Agent (or Task), by subagent type; tool calls from totalToolUseCount of the tool_response; if that is missing (a run in the background, an error), then without a count, no zero.`
 
 ## Acceptance criteria
 

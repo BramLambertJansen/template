@@ -188,8 +188,12 @@ export function commentOnvolledig(fouten, velden = []) {
  * @param {string[]} fouten @param {Veld[]} velden @returns {string[]}
  */
 function keuzeHints(fouten, velden) {
+  // The error line in either language: English from toetsBody, Dutch from before phase 6 (spec
+  // english-conversion-strings, D8 K1: no phase 6 part removes a Dutch form from a reader).
+  const onbekend = (/** @type {string} */ f, /** @type {string} */ label) =>
+    [`unknown value for ${label}: `, `onbekende waarde bij ${label}: `].some((kop) => f.startsWith(kop));
   return velden
-    .filter((veld) => veld.opties.length > 0 && fouten.some((f) => f.startsWith(`unknown value for ${veld.label}: `)))
+    .filter((veld) => veld.opties.length > 0 && fouten.some((f) => onbekend(f, veld.label)))
     .map(
       (veld) =>
         `For ${veld.label} choose exactly one of: ${veld.opties.map((o) => `\`${o}\``).join(', ')}; put an explanation under Bron or Onderbouwing, not after the value.`,

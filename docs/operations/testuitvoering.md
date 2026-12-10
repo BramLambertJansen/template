@@ -52,8 +52,8 @@ shield is no reason to skip: that test fails. A project without this setup makes
 - **Message locally:** exactly one line after the run, `⚠ overgeslagen: <n> tests, want de kooi kan hier niet starten (<reden>);
   ze draaien in CI, waar overslaan rood is (ADR 0088)` (`test/setup/skip-reporter.ts:44`). `gate:fast` shows lines that start with
   `⚠ ` also under a green gate (`scripts/kit/gate-fast.mjs:85`). If `test:unit` is red, the output ends
-  with `Falende tests:` and one line per failing test, at most 20 (`scripts/kit/gate-fast.mjs:142`, lesson #957). With a
-  red gate the line `✗ gate:fast rood: …` and that block are also at the top, so that a truncated output (the pre-push in the
+  with `Failing tests:` and one line per failing test, at most 20 (`scripts/kit/gate-fast.mjs:142`, lesson #957). With a
+  red gate the line `✗ gate:fast red: …` and that block are also at the top, so that a truncated output (the pre-push in the
   cloud) still shows the cause (`scripts/kit/gate-fast.mjs:134`, lesson #1000). Under a green gate, `gate:fast` also
   shows the shadow hits (`schaduw: <naam>: <treffer>`, ADR 0106) of the ratchet, next to the `⚠ ` lines (spec
   schaduwmodus, AC-21).

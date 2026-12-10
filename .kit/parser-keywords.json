@@ -4420,6 +4420,11 @@
       "literal": "rolhek:",
       "file": "scripts/kit/invariance-strings.mjs",
       "class": "document"
+    },
+    {
+      "literal": "onbekende waarde bij ",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
     }
   ]
 }

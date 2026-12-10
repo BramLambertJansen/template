@@ -47,6 +47,13 @@ describe('leerpunt #759 hint bij een onbekende keuzewaarde', () => {
     expect(opties('Soort').length).toBeGreaterThan(1);
   });
 
+  test('leerpunt-hint: a Dutch error line for Soort still gives the English hint with the options of Soort', () => {
+    // dutch-on-purpose: the reader also accepts the old Dutch error form (spec english-conversion-strings D8).
+    const comment = commentOnvolledig(['onbekende waarde bij Soort: Check'], velden);
+    expect(comment.split('\n')).toContain(hint('Soort'));
+    expect(comment.match(/^For /gm)).toHaveLength(1);
+  });
+
   test('leerpunt-hint: twee fouten in hetzelfde label geven één hint', () => {
     const fouten = ['unknown value for Soort: Check', 'unknown value for Soort: Skill'];
     const comment = commentOnvolledig(fouten, velden);
