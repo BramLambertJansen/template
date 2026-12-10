@@ -90,7 +90,7 @@ export const vereisteChecks = [
   {
     check: 'gate:fast',
     lokaal: 'pnpm gate:fast',
-    alleenCi: `pnpm build (tsc -b and vite build) in the part checks and ${KOOI}`,
+    alleenCi: `pnpm build (tsc -b en vite build) in het deel checks en ${KOOI}`,
   },
   {
     check: 'gate:slow',
