@@ -7,8 +7,8 @@ import type { RequestLogEntry } from './request-log.ts';
 
 // One line per request (framework §6, roadmap part 7): requestId, user ID, duration, database time; no body/query/PII.
 const notes = defineRoute(notesContract, ({ input, actor }) => {
-  if (input.id === 'kapot') throw new AppError('NOTE_LOCKED');
-  if (input.id === 'bug') throw new Error('onverwacht');
+  if (input.id === 'broken') throw new AppError('NOTE_LOCKED');
+  if (input.id === 'bug') throw new Error('unexpected');
   return { id: input.id, by: actor.name };
 });
 const user: FakeUser = { role: 'user', sessionStrength: 'password' };
@@ -27,14 +27,14 @@ function loggedApp(actor: FakeUser | null) {
   return { app, lines };
 }
 
-test('ingelogde route: één regel met routepatroon, gebruiker, status, duur en databasetijd', async () => {
+test('signed-in route: one line with route pattern, user, status, duration and database time', async () => {
   const { app, lines } = loggedApp(user);
-  const response = await request(app, '/api/notes/geheim-id?q=jan@voorbeeld.nl');
+  const response = await request(app, '/api/notes/secret-id?q=jan@example.com');
 
   expect(response.status).toBe(200);
   expect(lines).toHaveLength(1);
   const [line] = lines;
-  if (line === undefined) throw new Error('geen logregel');
+  if (line === undefined) throw new Error('no log line');
   const { time, durationMs, dbMs, ...rest } = line;
   expect(rest).toStrictEqual({
     requestId: response.headers.get('x-request-id'),
@@ -48,17 +48,17 @@ test('ingelogde route: één regel met routepatroon, gebruiker, status, duur en 
   expect(dbMs).toBeGreaterThanOrEqual(0);
 });
 
-test('geen waarden uit pad, query, body of sessie in de regel', async () => {
+test('no values from path, query, body or session in the line', async () => {
   const { app, lines } = loggedApp(user);
-  await request(app, '/api/notes/geheim-id?q=jan@voorbeeld.nl');
+  await request(app, '/api/notes/secret-id?q=jan@example.com');
 
   const text = JSON.stringify(lines);
-  for (const leak of ['geheim-id', 'jan@voorbeeld.nl', 't@test.local', 'Test', 'session_token']) {
+  for (const leak of ['secret-id', 'jan@example.com', 't@test.local', 'Test', 'session_token']) {
     expect(text).not.toContain(leak);
   }
 });
 
-test('publieke route zonder database: userId en dbMs null', async () => {
+test('public route without a database: userId and dbMs null', async () => {
   const { app, lines } = loggedApp(null);
   await request(app, '/api/health');
 
@@ -75,12 +75,12 @@ const cases: readonly {
   readonly status: number;
   readonly userId: string | null;
 }[] = [
-  { name: 'niet ingelogd', actor: null, path: '/api/notes/n1', status: 401, userId: null },
-  { name: 'foutcode uit de handler', actor: user, path: '/api/notes/kapot', status: 409, userId: 'u1' },
-  { name: 'onverwachte fout', actor: user, path: '/api/notes/bug', status: 500, userId: 'u1' },
-  { name: 'onbekende route', actor: user, path: '/api/onbekend', status: 404, userId: null },
+  { name: 'not signed in', actor: null, path: '/api/notes/n1', status: 401, userId: null },
+  { name: 'error code from the handler', actor: user, path: '/api/notes/broken', status: 409, userId: 'u1' },
+  { name: 'unexpected error', actor: user, path: '/api/notes/bug', status: 500, userId: 'u1' },
+  { name: 'unknown route', actor: user, path: '/api/unknown', status: 404, userId: null },
   {
-    name: 'CSRF geweigerd',
+    name: 'CSRF refused',
     actor: user,
     path: '/api/notes/n1',
     init: { method: 'POST', headers: { origin: 'https://evil.test' } },
@@ -90,7 +90,7 @@ const cases: readonly {
 ];
 
 test.each(cases)(
-  '$name: ook één regel, met de status van het antwoord',
+  '$name: also one line, with the status of the response',
   async ({ actor, path, init, status, userId }) => {
     const { app, lines } = loggedApp(actor);
     const response = await request(app, path, init);
@@ -100,7 +100,7 @@ test.each(cases)(
   },
 );
 
-test('zonder log schrijft createApp niets en werkt de route gewoon', async () => {
+test('without a log createApp writes nothing and the route simply works', async () => {
   const deps = fakeDeps(user);
   const app = createApp({ auth: deps.auth, withUser: deps.withUser, routes: [notes], errors });
 

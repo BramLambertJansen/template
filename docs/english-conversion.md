@@ -346,7 +346,8 @@ the other templates and the issue form, and the last translation part ticks the 
 - [x] Part E: `src/core/api/auth`, `src/core/api/db`, 37 files, 113 strings, 130 test names at `d862151a`
       (`test/scripts/english-strings-e.test.ts`).
 - [ ] Part F: `src/core/api` root, `http`, `route`, `server`.
-- [ ] Part G: the other `src/core/api` directories.
+- [x] Part G: the other `src/core/api` directories, 41 files, 361 `string` and 259 `testName` units at the base
+      (`test/scripts/english-strings-g.test.ts`).
 - [ ] Part H: `scripts/kit` `ac-dekking.mjs` to `conflictmarkers.mjs`, with `.github/CODEOWNERS`.
 - [ ] Part I: `scripts/kit` `depcruise.mjs` to `migratie-volgorde.mjs`.
 - [ ] Part J: `scripts/kit` from `new-resource.mjs` to the end, with the generator templates.

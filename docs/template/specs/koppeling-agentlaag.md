@@ -152,7 +152,7 @@ n/a — no screen.
   line from "Text" with hosts and all six traits (list values with `|`), and the same values in JSON.
   Test: `test/scripts/feiten-koppelingen.test.ts`
 - **koppeling-agentlaag/AC-3** — Every catalogue value with `built: true` is accepted by `registerIntegrations`; with `built: false`
-  it throws `IntegrationConfigError` with "nog geen bouwsteen"; the catalogue has exactly the six keys and is frozen.
+  it throws `IntegrationConfigError` with "no building block yet"; the catalogue has exactly the six keys and is frozen.
   Test: `src/core/api/integrations/register.test.ts`
 - **koppeling-agentlaag/AC-4** — `integrations.defs` gives name, hosts and traits in registry order; a change after
   registration, via `defs` (also `traits.direction`) or via the input object (also its `traits` and lists), does not change `defs`,
