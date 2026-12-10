@@ -213,7 +213,7 @@ n/a — no external service.
   key `thema` stays separate from `app-thema`. Test: `src/core/web/lib/theme-app.test.ts`
 - **app-thema/AC-16** — Given `/design-system` with the two shipped themes, then the picker shows "Standaard", "Strak"
   and "Zacht", the examples switch along (except notifications, which follow the document theme) and `<html>` does not change. Test: `e2e/app-thema.spec.ts`
-- **app-thema/AC-17** — Given a registry without themes (`defineThemes({})`), then the catalogue renders no picker and
+- **app-thema/AC-17** — Given a registry without themes (`defineThemes({})`), then the catalog renders no picker and
   `applyStoredTheme` sets no `data-app-theme`. Test: `src/core/web/lib/theme-app.test.ts`
 
 ## Edge cases

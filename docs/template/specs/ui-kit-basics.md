@@ -23,7 +23,7 @@ No new dependency.
 ## Roles and who sees what
 
 No new role, permission or route. Components are reusable presentation; they decide no authorization.
-The existing design-system route and its guard stay in force. Catalogue examples use exclusively
+The existing design-system route and its guard stay in force. Catalog examples use exclusively
 fictitious data and make no new API call.
 
 A possible follow-up action element in EmptyState comes from the composition of the app and keeps the existing
@@ -35,7 +35,7 @@ n/a — no migration, database connection, storage or data model change.
 
 ## Routes and error codes
 
-n/a — extending the existing component catalogue; no API route, permission or error code added.
+n/a — extending the existing component catalog; no API route, permission or error code added.
 
 ## Integration
 
@@ -48,7 +48,7 @@ the existing kit under Reuse and UX.
 
 ## Reuse and UX
 
-The existing UI kit, the Form/RHF path and the protected catalogue stay the basis for this extension.
+The existing UI kit, the Form/RHF path and the protected catalog stay the basis for this extension.
 
 ### Proposed scope
 
@@ -107,12 +107,12 @@ The caller ends the state. The existing disabled keeps its existing behavior.
 
 ### States, texts and keyboard
 
-Show in the catalogue default, filled/chosen, disabled, invalid with help/error, reset and pending where applicable.
-Show new finite tone variants explicitly for the existing catalogue check. Keep the focus ring, tokens, reduced
+Show in the catalog default, filled/chosen, disabled, invalid with help/error, reset and pending where applicable.
+Show new finite tone variants explicitly for the existing catalog check. Keep the focus ring, tokens, reduced
 motion and the repo requirements for touch targets/contrast. Test light/dark and 375/1280 px via the existing UI checks.
 
 Product texts are props or come from the app copy. No new fixed core texts are added.
-The catalogue reuses these existing texts: Naam, Rol, Meldingen, Gebruiker, Beheerder, Versturen,
+The catalog reuses these existing texts: Naam, Rol, Meldingen, Gebruiker, Beheerder, Versturen,
 Vul een naam in., Actief, Uitgenodigd, Geblokkeerd and Bezig… . The empty state uses the existing text
 from uiTexts.empty: Er is nog niets om te tonen. Examples of errors reuse the existing error texts.
 
@@ -146,7 +146,7 @@ group anchor. A rejected submit keeps the input available.
   and has demonstrable focus/recovery behavior. After an error the same action can be tried again.
   Test: `src/core/web/ui/button-busy.test.tsx`
 - **ui-kit-basics/AC-9** — All public parts are reusable via the app barrel and all own finite
-  variants/applicable states have reachable catalogue examples; no baseline/catalogue exception.
+  variants/applicable states have reachable catalog examples; no baseline/catalogue exception.
   Test: `test/ui/barrel.test.ts`
 - **ui-kit-basics/AC-10** — The form controls and composed examples work with the real local stack,
   CSP on, axe without exceptions at 375/1280 px and the existing light/dark coverage.
@@ -172,7 +172,7 @@ Exact proposed source paths for the task mandate:
   `src/core/web/ui/form-checkbox-field.tsx`, `src/core/web/ui/form-radio-group-field.tsx`.
 - Existing core parts: `src/core/web/ui/form.tsx`, `async-view.tsx`, `button.tsx`, `dropdown-menu.tsx`.
 - App exports: `src/web/ui/index.ts`.
-- Catalogue: `src/web/features/design-system/design-system-page.tsx` and a new example file
+- Catalog: `src/web/features/design-system/design-system-page.tsx` and a new example file
   `src/web/features/design-system/ui-basics-examples.tsx`.
 
 This is the exact proposed list for the decision record, not an active mandate.
@@ -191,7 +191,7 @@ extra roles and roadmap restructuring are also outside this first UI assignment.
   keyboard operation and pending/recovery are substantive assertions. Change no existing test to hide red.
 - Add a separate test file for the extension of FormField instead of rewriting existing tests.
   Add type-oriented checks for the agreed field contract; give unsuitable types no runtime fallback.
-- The catalogue shows all public parts/variants; check:catalogus and the existing contrast/bundle checks
+- The catalog shows all public parts/variants; check:catalogus and the existing contrast/bundle checks
   stay in force. New color pairs must be proven by the fitting existing check.
 - E2e exercises the examples via the existing real design-system route; no mocked API/database and no
   new product route only to make a UI test run.
@@ -206,7 +206,7 @@ extra roles and roadmap restructuring are also outside this first UI assignment.
 - **OV-3 — EmptyState:** title, optional description/action; AsyncView keeps emptyText and gets emptyContent.
 - **OV-4 — Busy:** busy/busyLabel; focus retention with aria-disabled and refused activation; a menu item does not close
   during busy/disabled. Add no destructive menu variant, retry or timing policy.
-- **OV-5 — Example texts:** product texts stay supplied; the catalogue reuses the existing texts listed
+- **OV-5 — Example texts:** product texts stay supplied; the catalog reuses the existing texts listed
   above. No new fixed core copy or domain rule.
 
 Origin: the recommendations from the proposal, substantively approved by the owner with "akkoord" on 2026-10-13;

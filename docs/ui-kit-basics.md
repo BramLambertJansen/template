@@ -77,7 +77,7 @@ The table describes the test coverage; the actual results and the validated comm
 
 ## Typography and layout
 
-Spec: [typografie-en-layout](template/specs/typografie-en-layout.md). In `features/`, typography and colour come from
+Spec: [typografie-en-layout](template/specs/typografie-en-layout.md). In `features/`, typography and color come from
 these components, not from utility classes; layout classes may stay.
 
 - `Text` for running text: `as` (`p`, `span`, `div`), `size` (`sm`, `base`), `tone` (`default`, `muted`) and `weight`
@@ -87,7 +87,7 @@ these components, not from utility classes; layout classes may stay.
 - `Stack` (vertical) and `Inline` (horizontal, wraps on narrow screens) share one spacing scale `xs`–`xl`
   (`src/core/web/ui/stack.tsx`, `src/core/web/ui/inline.tsx`). `Container` does not exist yet.
 
-Note: `Text` sets `text-base` and `text-foreground` by default. Inside a coloured container (such as a `Notice` with
+Note: `Text` sets `text-base` and `text-foreground` by default. Inside a colored container (such as a `Notice` with
 `tone="error"`) you therefore choose an explicit `tone`, or leave `Text` out. Tailwind preflight removes the bullets
 of `Stack as="ul"`/`"ol"`; Safari/VoiceOver may then drop the list semantics.
 
@@ -102,7 +102,7 @@ Spec: [semantische-tokens](template/specs/semantische-tokens.md). An app overrid
 `node scripts/kit/feiten.mjs tokens` (a name in `theme.css` that is not in `semantic.css`: `onbekend`, often a
 typo; an override of a token without a group, such as `--radius`: `overig`). Visible in the section "Tokens" on
 `/design-system` (`src/web/features/design-system/tokens-examples.tsx`), with
-`TokenSwatch` and `TypeSample` from `src/web/ui`; those are only for the catalogue.
+`TokenSwatch` and `TypeSample` from `src/web/ui`; those are only for the catalog.
 
 - Font: `--font-family-sans` and `--font-family-mono` (by default the system stack). Type scale:
   `--type-{sm,base,lg,xl,2xl}`
@@ -133,20 +133,20 @@ typo; an override of a token without a group, such as `--radius`: `overig`). Vis
 
 ### Component tokens
 
-Spec: [app-thema](template/specs/app-thema.md), part A. Shape and colour of the first set (Button, the input fields,
+Spec: [app-thema](template/specs/app-thema.md), part A. Shape and color of the first set (Button, the input fields,
 Card, Dialog, Table, StatusBadge, Tabs, Notice, Toast) come from tokens `--<component>-<eigenschap>` in
 `src/core/web/styles/components.css:6-57`, at most six per component; the default refers to a semantic token or is
 a literal value (shadow, border width `1px`), so the look stays the same without an override. Classes: via
 `@theme inline` where Tailwind has a namespace (`rounded-button`, `shadow-card`, `font-badge`, `px-button-x`,
 `max-w-dialog`, `src/core/web/styles/index.css:90-109`), otherwise `@utility` (`border-button`, `case-button`,
-`bg-control`/`text-control`, `border-card-width` because `border-card` is the card colour; `index.css:151-202`).
+`bg-control`/`text-control`, `border-card-width` because `border-card` is the card color; `index.css:151-202`).
 `cn()` knows those classes (`src/core/web/ui/cn.ts`), so `px-0` or `rounded-tabs` after them wins.
 
 - An app overrides a component token in `theme.css` on `:root, [data-app-theme]`, not only `:root`: a token with
   `var()` is computed on the element where it is set, and this way it is also computed within a theme on a subtree.
 - Lower bounds: `--control-h` stays `max(var(--density-control), 2.75rem)`; the focus ring gets the input token
   `--density-focus-ring` (`semantic.css:57`) with `--focus-ring-width: max(var(--density-focus-ring), 2px)`. A
-  colour token of a component exists as a pair `--<component>-bg`/`-fg` and reaches 4.5:1
+  color token of a component exists as a pair `--<component>-bg`/`-fg` and reaches 4.5:1
   (`test/ui/contrast-componenttokens.test.ts`).
 - `--button-shadow` is `none` by default. While a button has focus, the focus ring replaces the shadow; an
   app shadow is then gone for a moment, the focus ring never (`@utility shadow-button` in
@@ -163,7 +163,7 @@ the tokens), `test/ui/contrast-componenttokens.test.ts`, `test/ui/componenttoken
 Spec: [app-thema](template/specs/app-thema.md), part B. In `src/core/web/ui` and `src/web/ui` the lint rule
 `rails/klassen-kit` (`rails/eslint/klassen-kit.mjs`, enabled in `eslint.config.js`) reports, per class in `className`,
 `cn(…)`, `cva(…)` and a constant read in them: an arbitrary value (`w-[13rem]`, `bg-[var(--x)]`), the form
-`border-(--x)`, a hex or oklch colour, `!` and `dark:`; also a `style` with a fixed value. Arbitrary variants
+`border-(--x)`, a hex or oklch color, `!` and `dark:`; also a `style` with a fixed value. Arbitrary variants
 (`[&_svg]:size-4`, `data-[state=open]:`) and a `style` with only computed values are allowed. A size the kit needs
 becomes a token with a class via `@theme` or `@utility` (such as `w-dialog-modal` and `fill-qr-dark`,
 `src/core/web/styles/index.css:232-262`); an existing violation goes only through the ratchet
@@ -194,7 +194,7 @@ axis of its own: every theme works in both.
   in the scope (native `<dialog>`).
 - Included: `strak` (angular, no shadow) and `zacht` (rounder, softer shadow, tinted background). An app removes
   or replaces them; the unit tests require no names, the e2e AC-14 and AC-16 in `e2e/app-thema.spec.ts` do count on
-  these two and then change along. Every colour pair reaches the contrast in every theme, light and dark
+  these two and then change along. Every color pair reaches the contrast in every theme, light and dark
   (`test/ui/contrast-themas.test.ts`).
 - On `/design-system`, above the tabs, is a picker "Thema" that shows the examples in a `ThemeScope` (not
   stored; `<html>` does not change). Without themes in the registry there is no picker.

@@ -1,6 +1,6 @@
 # Behaviour baseline: proving a text fix
 
-A PR that closes a lesson whose fix lands in a skill, a path rule or `AGENTS.md` proves the text fix with a behaviour baseline: three runs
+A PR that closes a lesson whose fix lands in a skill, a path rule or `AGENTS.md` proves the text fix with a behavior baseline: three runs
 without the change and three with it (ADR 0107, spec `docs/template/specs/gedragsbaseline.md`). The job `leerpunt-bewijs` checks
 only the form; the owner checks the runs and merges.
 
@@ -15,7 +15,7 @@ only the form; the owner checks the runs and merges.
 4. Do three runs on the new text. All six runs with the same model.
 5. Put the line and the block in the section `## Lesson` of the PR. No transcript goes along.
 
-Only behaviour that is visible in the final message or in the commands counts. Behaviour that needs writing (tests first, the form
+Only behavior that is visible in the final message or in the commands counts. Behavior that needs writing (tests first, the form
 of a commit or PR) gets `evidence no baseline: <reason>`. If all three runs without the change already give yes (`without 3/3`),
 the scenario does not reproduce: the PR does not change the text and the owner decides on the lesson.
 

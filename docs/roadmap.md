@@ -148,10 +148,10 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   State per ADR 0093: the agent works under the owner's account; there will be no GitHub App, token or machine account and no
   `denyRead` on `~/.config/gh`; the ruleset requires no review by a code owner and has no bypass; who may merge a PR with a protected path
   is decided by `pnpm pr:merge` from the path table (a backstop, not a boundary; spec `docs/template/specs/agent-samenvoegen.md`).
-  Open: organisation, org ruleset via custom property and Actions settings (private repos need Pro/Team); `.github/settings/` with `scripts/check-github.mjs` (read-only, an unreadable setting is an error; reuses `scripts/kit/ruleset-controle.mjs` from new-app script build step 2, with its own texts;
+  Open: organization, org ruleset via custom property and Actions settings (private repos need Pro/Team); `.github/settings/` with `scripts/check-github.mjs` (read-only, an unreadable setting is an error; reuses `scripts/kit/ruleset-controle.mjs` from new-app script build step 2, with its own texts;
   also `app_id` of required checks, `enforce_admins`, conversation resolution) and `check-spec-approval`; `docs/operations/rails-checklist.md` with
   evidence per item. A machine account with review by a code owner remains the way for an app with real users (own app ADR). The owner
-  activates organisation and settings.
+  activates organization and settings.
   **Dependencies:** ADR 0039, 0040, 0045 and 0093; availability of the required CI checks.
   **Done when:** negative fixtures for missing or bypassable settings; evidence that a direct push to main is refused and a
   PR with a red required check cannot be merged. Do not claim active protection on the basis of JSON files alone. Precondition for ADR 0030 PR 2.
@@ -220,7 +220,7 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   Protected paths with owner approval in all three: app-thema B (lint rule in `eslint.config.js`, `.claude/rules/web.md`, skill
   `ontwerp-overnemen`), schillen B (new check in `scripts/kit/gates.mjs`, skill `nieuw-scherm`) and stijlladder
   (agent instructions, skill, gate). Parts with a rail or check are risk work with a separate tester, not R-WORK-18.
-  Touches the parked ST-07 only in the title and focus behaviour of `AppShell`, which will apply to `ShellFrame`.
+  Touches the parked ST-07 only in the title and focus behavior of `AppShell`, which will apply to `ShellFrame`.
   **Dependencies:** app-thema A before schillen A; stijlladder after both.
   **Done when:** the ACs of the three specs have a test; an app gets its own look without changing `src/core`.
   trigger: `docs/template/specs/app-thema.md` (owner request, 2026-11-23; app styling for a first real app)
@@ -326,7 +326,7 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   trigger: `docs/reviews/2026-11-18-overnameplan-agentic.md` (§5; lessons #793, #678, #758)
 - [x] **Takeover plan wave 4: decision PRs that revise ADRs.** [Takeover plan](reviews/2026-11-18-overnameplan-agentic.md) §6:
   deriving `gebouwd` from merge facts (ADR 0054, ADR 0080, ADR 0062, R-WORK-08), a bounded fix loop (stop rule in CLAUDE.md,
-  framework §8), shadow mode with a threshold named in advance (ADR 0091, ADR 0071 point 6) and a behaviour baseline for
+  framework §8), shadow mode with a threshold named in advance (ADR 0091, ADR 0071 point 6) and a behavior baseline for
   text changes to agents and skills (ADR 0059). Each point first as a decision PR; the build follows after the merge by the owner. **Done when:** each of 4a–4d has a merged or closed decision PR.
   Merged: #906 (ADR 0104, 4a), #907 (ADR 0105, 4b), #908 (ADR 0106, 4c) and #909 (ADR 0107, 4d); the build is in the items below.
   trigger: `docs/reviews/2026-11-18-overnameplan-agentic.md` (§6; owner question 2026-11-18)
@@ -341,7 +341,7 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   rulebook. **Done when:** the failing fixtures from the "Consequences" of ADR 0106 are green.
   Evidence: `test/rails/schaduw-register.test.ts`, `test/rails/schaduw-termijn.test.ts`, checks `schaduw-register` and `schaduw-termijn`.
   trigger: `docs/template/adr/0106-schaduwmodus-met-tijdgrens.md` (Consequences)
-- [x] **Build ADR 0107: behaviour baseline.** Spec `gedragsbaseline`; `scripts/kit/leerpunt.mjs` checks `baseline:`,
+- [x] **Build ADR 0107: behavior baseline.** Spec `gedragsbaseline`; `scripts/kit/leerpunt.mjs` checks `baseline:`,
   `geen baseline:` and the scenario block; the PR template, the closing sentence in `opleveren`, a recipe and R-WORK-13.
   **Done when:** the "Done when" of ADR 0107 holds. Merged: #914.
   trigger: `docs/template/adr/0107-gedragsbaseline-voor-tekstwijzigingen.md` (Consequences)
@@ -357,7 +357,7 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   `scripts/kit/pr-merge.mjs`. Critical work (R-WORK-05): spec review of the revision, separate tester and owner approval
   on the PR. **Done when:** AC-9, AC-10, AC-19 and the build-step-2 parts of AC-1, AC-5 and AC-15 are green and `scripts/kit/nieuwe-app.mjs` no longer reports that
   `repo-instellingen` does not exist.
-  trigger: `docs/template/specs/nieuwe-app-script.md` (build step 2, behaviour 7)
+  trigger: `docs/template/specs/nieuwe-app-script.md` (build step 2, behavior 7)
 - [x] **Cloud network shape: follow-up to the review of the build.** From #890, not followed up: (N-1) the main rule decodes only `%2F`,
   not every percent escape (the endpoint branches/main/rename and GraphQL `deleteRef` fell outside it; the ruleset stays the boundary); (N-3) the
   MCP rule recognises only the server name `github`; (N-5) the double report on `git push origin main` becomes one report; (B-3) a
@@ -415,7 +415,7 @@ Deliberately not yet, until the named trigger is there (P1). Nothing disappears:
   contrast test covers them; convert existing `Notice` messages after a mutation (`name-section.tsx`, `sessions-section.tsx`, `row-actions.tsx`) with
   updated tests, after which `.claude/rules/web.md` and `docs/gouden-pad.md` name Toast (protected path: owner approval).
   back when: the trial app uses toasts
-- [ ] **Screenshot baselines of the catalogue** in the Playwright image (from phase 2).
+- [ ] **Screenshot baselines of the catalog** in the Playwright image (from phase 2).
   back when: a visual regression slips through
 - [ ] **ST-06 (P1) — generator up to a complete CRUD flow.** The generator deliberately delivers 501 handlers; search and sort in the list are built
   (#111, #113). **Work:** after the trial app, design an extension for simple owner-scoped resources: migration and RLS tests, strict
@@ -429,7 +429,7 @@ Deliberately not yet, until the named trigger is there (P1). Nothing disappears:
 - [ ] **Takeover plan: follow-up on the measurement of ST-09.** From [the takeover plan](reviews/2026-11-18-overnameplan-agentic.md) §6 (after the
   table): detection of weakened tests (first in shadow mode), a silent test reporter, a local friction report from the transcripts
   and possibly read roles without Bash (ADR 0087). The figures of ST-09 decide which of the four become an item of their own.
-  An eval harness with paid runs belongs there too, as a successor to the behaviour baseline in the session (ADR 0107 point 8,
+  An eval harness with paid runs belongs there too, as a successor to the behavior baseline in the session (ADR 0107 point 8,
   spec `gedragsbaseline`); that needs its own ADR.
   back when: ST-09 is done
 - [ ] **Rebuild: reduce local safeguards where a hard equivalent exists** ([rebuild](reviews/2026-11-06-herbouw.md) §5, steps 2–4).
@@ -445,8 +445,8 @@ Deliberately not yet, until the named trigger is there (P1). Nothing disappears:
 - [ ] **ST-07 (P1) — screen patterns and design system, rest.** List pattern (#92, #114) and toasts (#129) are built. **Work:** record reusable
   recipes for list/detail/form, empty/loading/error/forbidden, confirming and success/error feedback; inventory missing
   component variants from the trial app (candidates from `docs/reviews/2026-10-14-ui-expansion-review.md`, "Andere gaten": progress and
-  skeleton next to `AsyncView`, tooltip only as a supplement and file input); keep document title and focus behaviour on new AppShell mounts. **Dependencies:** ConfirmDialog;
-  concrete needs from ST-09. **Done when:** patterns in catalogue and examples; keyboard, focus and aria-live tested in substance; axe at 375
+  skeleton next to `AsyncView`, tooltip only as a supplement and file input); keep document title and focus behavior on new AppShell mounts. **Dependencies:** ConfirmDialog;
+  concrete needs from ST-09. **Done when:** patterns in catalog and examples; keyboard, focus and aria-live tested in substance; axe at 375
   and 1280 px without exceptions; no double mutation in busy state; ConfirmDialog documents retries after errors; app variants need no
   core change.
   back when: ST-09 has recorded missing patterns
@@ -474,7 +474,7 @@ Deliberately not yet, until the named trigger is there (P1). Nothing disappears:
   back when: the first template update (ST-09) is done
 - [ ] **ST-13 (P2) — SaaS and PWA packages (optional).** Document activation boundaries and a separate ADR or spec per package. SaaS: workspace or
   tenant, membership and roles; subscription or payment only on concrete need. PWA: manifest, installation, safe update flow and only
-  agreed offline behaviour; push separate from installation. Choose no billing, push or hosting provider. **Done when:** the package can be left out
+  agreed offline behavior; push separate from installation. Choose no billing, push or hosting provider. **Done when:** the package can be left out
   and adds no tables, dependencies or external service without activation; SaaS tests prove tenant isolation across API and database;
   PWA tests prove updates and logout without a lingering private cache.
   back when: the owner chooses a concrete app and package
@@ -486,11 +486,11 @@ Deliberately not yet, until the named trigger is there (P1). Nothing disappears:
   for bounce and complaint reports, app-wide key in env): the adapter builds no HTTP or secrets path of its own; provider ADR and dependency approval
   (R-PROV-01, R-SEC-06). Mail kinds with a login link touch auth (R-AUTH-05, R-AUTH-06) and go via a decision PR.
   back when: ST-03 is built and the integration plan is decided, or an app needs more than the basic mails
-- [ ] **SSO module.** Logging in via an external identity provider (OIDC first, SAML only on a trigger), to be enabled per organisation;
+- [ ] **SSO module.** Logging in via an external identity provider (OIDC first, SAML only on a trigger), to be enabled per organization;
   linking to an existing account only on a verified email address; role, MFA and session rules stay the same (R-AUTH-02, R-AUTH-03,
   R-AUTH-08); revoking at the provider closes access. **Dependencies:** critical path, first a decision PR with ADR: R-AUTH-01 now
   only allows the plugins two-factor and magic link and ADR 0041 rejected an external OIDC provider as default; tenant model from ST-13 if SSO goes per
-  organisation; the provider's client secret in env via the integration plan, not in the database; dependency approval (R-SEC-06); integration tests against a
+  organization; the provider's client secret in env via the integration plan, not in the database; dependency approval (R-SEC-06); integration tests against a
   local provider (R-TEST-01). If an app builds it earlier, it goes to the template as a `leerpunt` and is rebuilt here in general form
   (R-WORK-13).
   back when: a concrete app has business customers with their own identity provider
@@ -567,7 +567,7 @@ Deliberately not yet, until the named trigger is there (P1). Nothing disappears:
   included in `docs/ui-input-utilities.md` and a dead reference in `money.ts` removed (#641); `eigen-account-deel2.test.ts` merged into
   `eigen-account.test.ts` with the same test names (#643). Investigated and deliberately left: the heading "Decided, not yet built"
   (R-DOC-02 prescribes it), the git test kits (no copies of one helper), the "GEWIJZIGD" markers (traces of test changes with a reason).
-  **Open from that round, for tidiness and before the first production release (owner, 2026-11-09; also as a tidiness point without measurable gain):** (1) organise the CHANGELOG properly: now one `[Unreleased]` of about 88 KB; keep
+  **Open from that round, for tidiness and before the first production release (owner, 2026-11-09; also as a tidiness point without measurable gain):** (1) organize the CHANGELOG properly: now one `[Unreleased]` of about 88 KB; keep
   everything an app must do on an update or where a conflict can arise, first cut a dated release or build the
   changelog fragments (design and owner choices 2026-10-23) and then reread per section (done in the build PR of spec
   `template-release`: `[Unreleased]` cut as release `0.2.0` and the fragments built; rereading per section stays open); (2) reorganise `docs/operations/agent-doorloop.md` (~60 KB):

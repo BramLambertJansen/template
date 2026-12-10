@@ -29,13 +29,13 @@ null`, `updated_at timestamptz not null default now()`); no personal data. RLS o
   `select, insert, update` to `app_definer`; `app_authenticated`, `api_user`, `auth_service` and `PUBLIC` nothing. Policies
   `integration_switches_definer_select`, `_insert`, `_update` (`to app_definer`, `true`); no delete.
 - **`app.integration_enabled(p_name text) returns boolean`**: security definer, `stable`, `search_path = ''`, owner
-  `app_definer`. Without `app.current_user_id()` 42501; then an invalid name (pattern or > 63) 22023. No row = `false`. Execute: `app_authenticated`. Catalogue: `client`.
+  `app_definer`. Without `app.current_user_id()` 42501; then an invalid name (pattern or > 63) 22023. No row = `false`. Execute: `app_authenticated`. Catalog: `client`.
 - **`app.set_integration_enabled(p_name text, p_enabled boolean)`**: security definer. Without access 42501: only
   `app.is_mfa_admin()`, or `session_user = 'app_migrator'` without an actor (shape of `app.assign_role`). Invalid name 22023. First
   `pg_advisory_xact_lock(pg_catalog.hashtext('app.integration_switches:' || p_name))`, then the current state (no row = `false`).
   Equal: write nothing, no row, no audit row. Otherwise an upsert with `updated_at` and in the same transaction an audit row
   `core.integration.enable` or `core.integration.disable`, target type `integration`, target ID the name, details `{}`. Execute:
-  `app_authenticated`, `app_migrator` (OV-5). Catalogue: `client`.
+  `app_authenticated`, `app_migrator` (OV-5). Catalog: `client`.
 - **`app.retention`**: `('app.integration_switches', null, null, 'app', 'configuratie per koppeling, geen persoonsgegevens')`.
 
 ## Routes and error codes
@@ -119,7 +119,7 @@ Against the fake partner; "no call" = counter 0.
 - **koppelingsregister/AC-7** — `integration_enabled` without an actor: 42501. Both functions with name `A`, `a_b` or 64 characters: 22023.
   Test: `db/tests/integration_switches.sql`
 - **koppelingsregister/AC-8** — `app_authenticated`, `api_user`, `auth_service` and `PUBLIC` have no privilege on the table;
-  `app_definer` exactly select, insert, update. Every policy has a pgTAP test by name; retention row and both functions in the catalogue.
+  `app_definer` exactly select, insert, update. Every policy has a pgTAP test by name; retention row and both functions in the catalog.
   Test: `db/tests/integration_switches.sql`
 - **koppelingsregister/AC-9** — Two concurrent `set_integration_enabled(x, true)` without a row: one row, one audit row.
   Test: `test/integrations/race.int.test.ts`

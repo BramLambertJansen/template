@@ -8,7 +8,7 @@ namespace: suitecontract
 ## Goal
 
 The security suite (spec `security-suite`) derives its expectation from the contract of a resource (route contract and
-database catalogue), so that a resource from `pnpm new:resource` passes the suite without manual work outside the declaration, and
+database catalog), so that a resource from `pnpm new:resource` passes the suite without manual work outside the declaration, and
 generator and suite can no longer drift apart. Resolves lessons #656, #657 and #681, plus the same drift in the
 permission oracle.
 
@@ -125,15 +125,15 @@ Per owner table the suite establishes, under the same app role as B, whether the
 - **No privilege:** the suite does not demand `sample.update`, skips the update trial and reports that with the table name in the
   test output (a notice, not a problem). Stricter than now: as A and as B, `update <tabel> set id = id` (without where) fails
   with `42501`; any other outcome is a problem. Select and delete by B remain.
-- **Cannot be established** (the catalogue query gives an error or an unreadable answer): a problem
+- **Cannot be established** (the catalog query gives an error or an unreadable answer): a problem
   `<tabel>: updaterecht niet vast te stellen: <reden>`; never read as "no privilege".
 
 Shape:
 
-- Reading the catalogue answer is a separate, exported function `updaterechtUit(tabel, poging)` in `controles.ts`, with
+- Reading the catalog answer is a separate, exported function `updaterechtUit(tabel, poging)` in `controles.ts`, with
   as outcome `recht`, `geen-recht` or `onbekend` with the problem `<tabel>: updaterecht niet vast te stellen: <reden>`. An
   error, an empty row, `null` or an answer that is not a boolean gives `onbekend`. The report takes that problem over
-  verbatim; this way the whole path can be proven with a unit test, without making a catalogue query fail.
+  verbatim; this way the whole path can be proven with a unit test, without making a catalog query fail.
 - A new, exported `tabelEigenaarVerslag(spelers, resources)` returns `{ problemen, meldingen }`. The existing
   `tabelEigenaarProblemen` stays and returns `(await tabelEigenaarVerslag(...)).problemen`, so that the existing callers
   do not change. The test of AC-8 writes the notices to the test output (`console.info`).
@@ -263,7 +263,7 @@ is written by hand in the suite (no derivation from `permissions.ts`, `check()` 
   then `sample.update` is not needed, there is no problem about update privilege, `meldingen` contains a notice with the table name that the
   update trial was skipped, and `update <tabel> set id = id` fails as A and as B with `42501`; select and delete by B touch
   0 rows. `tabelEigenaarProblemen` gives the same problems as the report. Test: `test/security/suite-contract.int.test.ts`
-- **suitecontract/AC-9** — Given a catalogue answer about update privilege that is an error, has no row, is `null` or is not a
+- **suitecontract/AC-9** — Given a catalog answer about update privilege that is an error, has no row, is `null` or is not a
   boolean, when `updaterechtUit(tabel, poging)` reads it, then the outcome is `onbekend` with the problem
   `<tabel>: updaterecht niet vast te stellen: <reden>`; `true` gives `recht` and `false` `geen-recht`. Test: `test/security/updaterecht.test.ts`
 - **suitecontract/AC-10** — Given the probe in generator form (`openGeneratorProbe`: template table with only
@@ -385,7 +385,7 @@ Ontwerp 7 (#719, C-2), also risk work (security suite): tester first, developer,
 - `test/security/fixtures.ts`: `actorSoorten`, `ActorSoort` as `string` (the line `export type ActorSoort` stays the anchor of
   `new:resource`), `MFA_ROLLEN`, `verwachteUitkomst` with `bron`, `beheerrollenMet` instead of `adminHeeftPermissie`,
   `ac4Gevallen`, `ac5Gevallen`, `appUseVerschil`, `beheerVerschil`, `maak`/`A`/`B` from the source, `createSecurityFixtures(bron)`.
-- `test/api/account-harness.ts`: `account()` takes any role name (no other behaviour for `user` and `admin`).
+- `test/api/account-harness.ts`: `account()` takes any role name (no other behavior for `user` and `admin`).
 - Affected but unchanged: `test/security/controles.ts` (`echteZender` keeps `rol: Role`) and `test/security/resources.ts`
   (`ResourceRegel.rol` keeps `Role`).
 - Existing tests the main session converts, with the reason in the PR (R-TEST-02):
@@ -451,7 +451,7 @@ Ontwerp 7 (#719, C-2), also risk work (security suite): tester first, developer,
   (owner, 2026-11-15). Rejected: only the suite (cursor check is dropped), only the generator (detour around `.overwrite`).
 - **OV-2 ✅ decided** — #681: AC-5 stays one read call with `adminMfa`; good is only `200` or `404 NOT_FOUND` (allowlist,
   owner 2026-11-15, after the spec review: a denylist let `400` and `429` through without the MFA check being reached).
-- **OV-3 ✅ decided** — #657: without UPDATE privilege skip the update trial with a notice, fail-closed catalogue query (owner in
+- **OV-3 ✅ decided** — #657: without UPDATE privilege skip the update trial with a notice, fail-closed catalog query (owner in
   #657), plus the stricter requirement `42501` for A and B (owner, 2026-11-15).
 - **OV-4 ✅ decided** — The oracle line from the generator and the probe in generator form also belong in this PR (owner, 2026-11-15).
 - **OV-5** — Does `PERMISSIE_ORACLE` stay in `test/security/fixtures.ts`, or does it move to its own data file

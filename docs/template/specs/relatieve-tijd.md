@@ -14,7 +14,7 @@ testable through an explicit reference moment.
 ## Roles and who sees what
 
 No new role, permission or visibility rule. The formatter and the component know no accounts; they only show
-the moment the caller passes. The catalogue example is on the existing route `/design-system` behind the
+the moment the caller passes. The catalog example is on the existing route `/design-system` behind the
 existing guard `design-system:read`, with only fixed example data (R-WEB-08).
 
 ## Data changes (with grants)
@@ -39,7 +39,7 @@ n/a — no external service; `Intl.RelativeTimeFormat` and `Intl.DateTimeFormat`
 - `src/core/web/lib/format.test.ts` — compare Dutch output literally; the new test goes into a new file next to it.
 - `src/web/features/accounts/account-row.tsx` — how a screen shows an ISO time from the API via `format`.
 - `src/core/web/ui/copy-button.tsx` — shape of a small public kit component with a `readonly` props interface.
-- `src/web/features/design-system/input-utilities-examples.tsx` — catalogue section with `Section` (id, title, usage sentence, `framed`).
+- `src/web/features/design-system/input-utilities-examples.tsx` — catalog section with `Section` (id, title, usage sentence, `framed`).
 - `src/web/features/design-system/example-targets.ts` — location of the example per component and tab.
 - `docs/ui-input-utilities.md` — shape of the usage doc.
 
@@ -75,16 +75,16 @@ Reuses `Intl.RelativeTimeFormat` within `src/core/web/lib/format.ts` and `format
   via `src/web/ui/index.ts`. Props: `readonly iso: string`, `readonly now?: Date` (default `new Date()` at the moment of rendering).
 - Renders exactly `<time dateTime={iso} title={format.dateTime(iso)}>{format.relative(iso, now)}<span className="sr-only"> ({format.dateTime(iso)})</span></time>`.
   This way a screen reader also reads the full date (`title` alone is not accessible), a mouse user sees it as a
-  tooltip, and the visible text stays short. No own classes for colour or typography: the component inherits from the parent (`Text`, `TableCell`, `DescriptionList`).
+  tooltip, and the visible text stays short. No own classes for color or typography: the component inherits from the parent (`Text`, `TableCell`, `DescriptionList`).
 - Static at render: no timer, interval or live refresh. If the parent renders again (e.g. a query refetch), it
   recalculates with a new `now`. Reason: no timers in the kit keeps tests deterministic and prevents
   needless renders in long lists; an app that wants live text passes its own `now`.
 - No new dependency, token, variant or copy text: all visible text comes from `Intl` via `format`.
-- Existing components: `DescriptionList`, `Section`, `Stack`, `Text` (catalogue); `format.dateTime` (full date).
+- Existing components: `DescriptionList`, `Section`, `Stack`, `Text` (catalog); `format.dateTime` (full date).
 
 ### States
 
-| State | Behaviour |
+| State | Behavior |
 |---|---|
 | loading, empty, error, busy, success | n/a — no data fetching; the parent handles those states with `AsyncView`. |
 | invalid `iso` | Throws the same error as `format.dateTime`; the route's existing ErrorBoundary catches it (no "Invalid Date"). |
@@ -122,7 +122,7 @@ Output of `format.relative` (established with Node `Intl`, `nl-NL`, `numeric: 'a
 
 Screen reader text after the relative text: ` (<format.dateTime(iso)>)`, e.g. ` (13 november 2026 om 11:00)`.
 
-Catalogue, tab "Gegevens tonen", section:
+Catalog, tab "Gegevens tonen", section:
 
 - id `example-relative-time`, title `RelativeTime`, usage sentence `Een tijdstip ten opzichte van nu, met de volledige datum voor schermlezers en als tooltip.`
 - A `DescriptionList` with fixed `now` = `2026-11-13T10:00:00Z` and these terms and times:
@@ -162,7 +162,7 @@ exact date gets it from the screen via `format.dateTime` (a choice of the featur
 - **relatieve-tijd/AC-10** — On `/design-system?vak=gegevens` there is the section `RelativeTime` with the usage sentence from this spec and
   the nine example terms with their texts (`nu`, `3 minuten geleden`, `3 uur geleden`, `gisteren`, `vorige week`, `3 maanden geleden`,
   `3 jaar geleden`, `morgen`, `over 2 weken`); `pnpm check:catalogus` passes without an exception. Test: `src/web/features/design-system/relative-time-examples.test.tsx`
-- **relatieve-tijd/AC-11** — The catalogue section has no axe violations (one `scanAxe(page)` per width and theme) and no page overflow at 375 and 1280 px, light and dark. Test: `e2e/relative-time.spec.ts`
+- **relatieve-tijd/AC-11** — The catalog section has no axe violations (one `scanAxe(page)` per width and theme) and no page overflow at 375 and 1280 px, light and dark. Test: `e2e/relative-time.spec.ts`
 
 ## Edge cases
 
@@ -197,7 +197,7 @@ Other files of the build PR:
 - `src/web/features/design-system/example-targets.ts` — location `example-relative-time` in tab `gegevens`.
 - new `src/web/features/design-system/relative-time-examples.test.tsx` — AC-10 (section, usage sentence, texts).
 - new `e2e/relative-time.spec.ts` — AC-11 (375/1280 px, light/dark, `scanAxe`, no overflow).
-- new `docs/ui-relative-time.md` — usage doc: signature, bounds table, static behaviour, when to use `format.dateTime` instead.
+- new `docs/ui-relative-time.md` — usage doc: signature, bounds table, static behavior, when to use `format.dateTime` instead.
 
 Checks the build touches: `pnpm check:catalogus` (new public component + example), `pnpm ui:check` (375/1280, axe),
 `pnpm ratchet` (among others the docs check), lint/typecheck/format. Not touched: `check:migrations`, `check:secdef`,
@@ -217,7 +217,7 @@ Checks the build touches: `pnpm check:catalogus` (new public component + example
   directions; truncating (AC-3); `nu` and no `-0` (AC-4); both error messages (AC-5); clock independence with `vi.setSystemTime` (AC-6).
 - Component (`relative-time.test.tsx`): attributes, visible and full text (AC-7); default `now`, no timers with
   fake timers (AC-8); no `tabIndex`/`role` and barrel export (AC-9).
-- Catalogue (`relative-time-examples.test.tsx`): section on `?vak=gegevens`, usage sentence and nine texts (AC-10); `pnpm check:catalogus`.
+- Catalog (`relative-time-examples.test.tsx`): section on `?vak=gegevens`, usage sentence and nine texts (AC-10); `pnpm check:catalogus`.
 - E2e (`e2e/relative-time.spec.ts`) against the real local stack: 375/1280 px, light/dark, `scanAxe`, no overflow (AC-11).
 - Process evidence (no AC): `git diff --stat origin/main -- package.json pnpm-lock.yaml` empty and the full existing test suite green.
 - Risk: the texts come from the ICU data of the runtime. If they differ in a browser from Node, AC-10 or AC-11 fails visibly; report that and change nothing in the bounds without the owner.

@@ -250,7 +250,7 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
   for downloading, `destructive` in the confirmation, `busy` during an action), `ConfirmDialog` for deleting, `Notice` (`tone=error`)
   for an error in the list, toasts through `useToast().success/error`.
 - **No new component**: there is no file picker in the kit. A variant of `Input` for `type="file"` (only styling of the button in the
-  field, same focus ring and `aria-invalid`), with a catalogue row on `/design-system` (OV-11). No drag and drop.
+  field, same focus ring and `aria-invalid`), with a catalog row on `/design-system` (OV-11). No drag and drop.
   `FormField` demands a text value; the file field is therefore `Field` with `Input type="file"` through `useController` in the feature
   (`src/web/features/files/upload-dialog.tsx`), with the same aria wiring as `FormField` (build of part B).
 - **Formatting**: date through `format.date`; size through a new `format.bytes` in `src/core/web/lib/format.ts`: multiples of 1024, units
@@ -417,7 +417,7 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
 - **Core** (part A; protected, owner approval or an exact task mandate): `src/core/api/storage/` (new), `src/core/api/route/kit.ts` and
   `src/core/api/http/create-app.ts` (pre-step `prepare`, startup checks, dev route), `src/core/api/http/security-headers.ts` with
   `src/core/api/http/web.ts`, `src/core/shared/limits.ts`, `src/core/shared/errors.ts` and `src/core/web/copy/errors.ts` (only
-  `STORAGE_UNAVAILABLE`), `src/core/web/lib/format.ts` (`format.bytes`), `src/core/web/lib/api-client.ts`, `src/core/web/ui/input.tsx` and the catalogue.
+  `STORAGE_UNAVAILABLE`), `src/core/web/lib/format.ts` (`format.bytes`), `src/core/web/lib/api-client.ts`, `src/core/web/ui/input.tsx` and the catalog.
   Part C (owner approval 2026-11-29): `src/core/api/server/compose.ts` (`ServerConfig.jobs` as a function with `{ files }`) with its core test.
 - **Other protected paths**: `vite.config.ts`, `src/api/server.ts`, `src/api/env.ts` (new, `FILES_LOCAL_DIR`), `scripts/` and
   `package.json` (`check:storage-adapters`, included in `gate:fast` and the gate registry), `docs/framework.md`, `docs/roadmap.md`, and the
@@ -432,7 +432,7 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
   spec and ADR 0060; notifications stays parked. Three differences from "Done when": (1) the template does add tables, routes and a
   screen to every app, which are inert without an adapter (`STORAGE_UNAVAILABLE`, no env, no job); (2) the provider ADR and
   dependency approval belong to the app, not to the template; (3) "cleaning up orphaned files" covers objects with a row (queue
-  and retention catalogue), not a reconciliation of objects without a row (see "Out of scope").
+  and retention catalog), not a reconciliation of objects without a row (see "Out of scope").
 - **Other docs** in the build PRs: `docs/gouden-pad.md` (section "Files", OV-12), a runbook for an app adapter (CORS, conditional
   writes, lifecycle, region), `CHANGELOG.md` with "Bij een update".
 
@@ -454,7 +454,7 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
   `app_authenticated` has no access to `app.file_deletions`; `app_jobs` only `execute` on the two job functions.
 - **Unit**: contract test suite against the local adapter with an injectable clock (AC-1, AC-3, AC-4, AC-23); CSP (AC-5); startup checks (AC-6);
   route kit with `prepare` (AC-30: pool measurement on `createWithUser` with an instrumented pool (counting `connect`/`release`), not with the test kit `beginTestDb` (one fixed connection with savepoints), one rate-limit count, user without a role and admin without MFA with a failing `prepare`);
-  key check and timeout of `createFileService` (AC-31); fixtures of `check:storage-adapters` (AC-30); `format.bytes`; form derivation from `File`; `Input` variant in the catalogue.
+  key check and timeout of `createFileService` (AC-31); fixtures of `check:storage-adapters` (AC-30); `format.bytes`; form derivation from `File`; `Input` variant in the catalog.
 - **Integration** (`test/api/files.int.test.ts`, real local stack, local adapter): AC-2, AC-8 to AC-21 and AC-31, with race tests for AC-12 and
   AC-16 (two simultaneous requests); AC-10 by writing directly into `FILES_LOCAL_DIR`; per forbidden role and admin without MFA; a test that
   the advisory-lock namespace of files differs from that of the jobs.

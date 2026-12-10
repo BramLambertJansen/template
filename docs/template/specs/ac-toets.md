@@ -52,7 +52,7 @@ spec, plus the continuation lines up to a line that starts with `-` or `#` or is
 file counts only after `git add`, as with `check-docs`. A `Toets:` counts when it is followed by a path in backticks that is a
 test file according to `TESTBESTAND`, ends in a file name with an extension and holds no `<` (a placeholder); an
 AC item may have more `Toets:` fields, one valid one is enough. The comparison is on the whole item, id included, after
-normalising: every run of whitespace (also line ends and indentation) becomes one space, and the markers `(vervallen)`,
+normalizing: every run of whitespace (also line ends and indentation) becomes one space, and the markers `(vervallen)`,
 `(nieuw)` and `(voorbeeld)` are dropped (owner decision 2026-11-19).
 
 - **ac-toets/AC-1** — Given a spec with an AC item that is missing on the merge-base and has no `Toets:` with a path in
@@ -61,7 +61,7 @@ normalising: every run of whitespace (also line ends and indentation) becomes on
   test path, also with `(nieuw)` after it, no message. It stays red with only a placeholder (`<testbestand>`), a
   command (`pnpm test:unit`), a bare directory (`test/`) or a path that is not a test file (`src/x.ts` (example)).
   Test: `test/rails/ac-toets.test.ts`
-- **ac-toets/AC-2** — Given an AC item that has an equally normalised item in the same file on the merge-base, then
+- **ac-toets/AC-2** — Given an AC item that has an equally normalized item in the same file on the merge-base, then
   no message, also without `Toets:`; that also holds when only whitespace, line breaking or a marker `(vervallen)`,
   `(nieuw)` or `(voorbeeld)` differs. If the text differs otherwise, AC-1 applies.
   Test: `test/rails/ac-toets.test.ts`
@@ -87,7 +87,7 @@ normalising: every run of whitespace (also line ends and indentation) becomes on
   word (`dekt`), red with `docs:ac-toets:<bestand>:<AC-n>:noemt-niet:<pad>`. Every message names the file, the AC and the path.
   Test: `test/rails/ac-toets.test.ts`
 - **ac-toets/AC-8** — No message of AC-7 for an AC that is not built in the worktree (`(nieuw)` may then stay),
-  for an AC that was already built on the merge-base and whose item is equally normalised (existing specs: no
+  for an AC that was already built on the merge-base and whose item is equally normalized (existing specs: no
   mass change), for a withdrawn AC (AC-4) and for a spec with `status: vervallen`. An AC item without `Toets:`
   falls under AC-1, not under AC-7. Test: `test/rails/ac-toets.test.ts`
 

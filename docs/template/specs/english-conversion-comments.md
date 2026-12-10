@@ -458,7 +458,7 @@ Part B to V — translations
 ## Test plan
 
 - This spec lands in its own PR (spec review, owner merge) with the plan lines of phase 5.
-- Part A: the tester's red tests first (AC-1 to AC-6, AC-29; AC-28 is a pinning test of today's behaviour and may be
+- Part A: the tester's red tests first (AC-1 to AC-6, AC-29; AC-28 is a pinning test of today's behavior and may be
   green on the base), then the change by the main session; `pnpm test:unit`,
   `pnpm ratchet`, `pnpm lint` green; the PR pastes `pnpm check:language` totals before and after (D3).
 - Part B (pilot): the measurement of D7 in the PR of the next part, with the decision Sonnet or Opus.

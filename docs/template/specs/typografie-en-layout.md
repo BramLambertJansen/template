@@ -11,15 +11,15 @@ Light fixes without a mini spec; a mini spec shortens the document, not the role
 
 ## Goal
 
-Add `Text`, `Heading`, `Stack` and `Inline` to the kit, so that `features/` takes typography and colour from components
+Add `Text`, `Heading`, `Stack` and `Inline` to the kit, so that `features/` takes typography and color from components
 instead of from utility classes, and move the three existing deviations onto them.
 
 The owner (Bram) chose this work on 2026-10-28 in the project thread, as step 1 of the plan to strengthen the UI agent
-with a token-based library. Follow-up steps (new tokens, a lint rail that forbids typography and colour classes in
+with a token-based library. Follow-up steps (new tokens, a lint rail that forbids typography and color classes in
 `features/`) are separate PRs and fall outside this spec.
 
 Trigger: framework §7 and `.claude/rules/web.md` prescribe that `features/` uses only layout classes and that
-colour and typography come from components, and refer to `Stack`/`Inline`, but those components do not exist.
+color and typography come from components, and refer to `Stack`/`Inline`, but those components do not exist.
 As a result there are now typography classes in features:
 
 - `src/web/features/account/sessions-section.tsx` (`SessionRow`): `font-medium` on the device name and
@@ -39,7 +39,7 @@ still applies; the examples use only fixed, fictional text and make no API call.
 ## Routes and error codes
 
 n/a — no route, permission, API contract, error code, migration or dependency. Only kit components, one existing
-web component (`Section`), two existing feature screens, the catalogue and user documentation.
+web component (`Section`), two existing feature screens, the catalog and user documentation.
 
 ## Design
 
@@ -55,7 +55,7 @@ existing Tailwind/theme classes, exported through `src/web/ui/index.ts`. No new 
 | `Inline` | `gap`: same scale (`'sm'`); `align`: `'start'` \| `'center'` \| `'baseline'` (`'center'`); `justify`: `'start'` \| `'between'` \| `'end'` (`'start'`); native `div` props pass through | base `flex flex-row flex-wrap`; gap as `Stack`; align: start → `items-start`, center → `items-center`, baseline → `items-baseline`; justify: start → `justify-start`, between → `justify-between`, end → `justify-end` |
 
 `Section` (`src/web/ui/section.tsx`) renders its title from now on with `<Heading level={2} id={id}>`. The element (`h2`),
-the classes (`text-xl font-semibold`), the `useId` link with `aria-labelledby` and the `landmark` behaviour stay the same.
+the classes (`text-xl font-semibold`), the `useId` link with `aria-labelledby` and the `landmark` behavior stay the same.
 
 Feature places:
 
@@ -66,13 +66,13 @@ Feature places:
 ## Copy the shape of
 
 - `src/core/web/ui/status-badge.tsx` — CVA recipe with `defaultVariants`, `VariantProps`, `cn()` and passed-through native props.
-- `src/core/web/ui/notice.tsx` — finite `tone` variant on existing tokens, documented in the catalogue.
+- `src/core/web/ui/notice.tsx` — finite `tone` variant on existing tokens, documented in the catalog.
 - `src/core/web/ui/page-title.tsx` — heading semantics; `Heading` takes over the style, not the `h1` level.
 - `src/web/ui/section.tsx` — the title link (`useId`, `aria-labelledby`) that must stay the same with `Heading`.
 - `src/web/ui/section.test.tsx` — shape of the accessibility test for the section.
 - `src/core/web/ui/empty-state.test.tsx` — shape of a unit test for a kit component.
 - `src/web/features/design-system/ui-basics-examples.tsx` — examples per component and variant on `/design-system`.
-- `src/web/features/design-system/example-targets.ts` — location and explanation per kit part in the catalogue.
+- `src/web/features/design-system/example-targets.ts` — location and explanation per kit part in the catalog.
 - `src/web/features/accounts/accounts-page.tsx` — golden path (`docs/gouden-pad.md`, screen); is itself adjusted here.
 
 ## Acceptance criteria
@@ -112,11 +112,11 @@ Unit and component tests next to the code (`*.test.tsx`), with the AC id in the 
   Test: `src/web/features/accounts/accounts-status-line.test.tsx`
 - **typografie-en-layout/AC-10** — `Text`, `Heading`, `Stack` and `Inline` are in `src/web/ui/index.ts`, each has a
   reachable example on `/design-system` with every finite string variant, and `pnpm check:catalogus` is green. `Heading`
-  shows all three levels (numeric variant; not enforced by the catalogue, but by the component index test or an
+  shows all three levels (numeric variant; not enforced by the catalog, but by the component index test or an
   example test). Test: `src/web/features/design-system/typografie-examples.test.tsx`
 - **typografie-en-layout/AC-11** — `pnpm ui:check` (axe on `/design-system`, light and dark) is green with the new
   examples. `test/ui/contrast.test.ts` already covers `--muted-foreground` on `--background` and on `--card`; no
-  new contrast row is added, because `Text` introduces no new colour pair. Test: `e2e/typografie-en-layout.spec.ts`
+  new contrast row is added, because `Text` introduces no new color pair. Test: `e2e/typografie-en-layout.spec.ts`
 
 ## Reuse and UX
 
@@ -152,7 +152,7 @@ Unit and component tests next to the code (`*.test.tsx`), with the AC id in the 
 
 ## Data changes (with grants)
 
-n/a — no table or migration; only kit components, two existing screens and the catalogue.
+n/a — no table or migration; only kit components, two existing screens and the catalog.
 
 ## Open questions
 

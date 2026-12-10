@@ -175,7 +175,7 @@ first, with every edge case from the table. The `goed()` world of `test/scripts/
 `pr-merge-padtabel.test.ts` and `schrap-documentbewaking-templateregime.test.ts` gets the answers on `rules/branches/main`
 (a rule `pull_request` with `require_code_owner_review: true` and a `ruleset_id`), `rulesets/<id>`
 (`current_user_can_bypass: "never"`) and `codeowners/errors?ref=<main>` (`{ errors: [] }`); beyond that those tests do not change
-(behaviour change through this spec, R-TEST-02, reason in the PR). Also affects: `docs/framework.md` R-REPO-01 (the list of
+(behavior change through this spec, R-TEST-02, reason in the PR). Also affects: `docs/framework.md` R-REPO-01 (the list of
 merge conditions), ADR 0069 point 3 (`Herzien:` line), the header comment of `scripts/kit/pr-merge.mjs`, `docs/nieuwe-app.md`
 phase 6 ("`pnpm pr:merge` refuses if the ruleset does not require a review by a code owner, whoever merges can bypass it, or
 `CODEOWNERS` has errors (templateregime AC-14); nothing checks whether the rest of the ruleset stays in place: `check-github`

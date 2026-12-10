@@ -5,12 +5,12 @@ model: opus
 modelreden: new database role and security definer functions app.purge_expired and app.retention_targets (ADR 0046 point 18), concurrency via advisory locks and the stop order (point 18), and changes in src/core (db, auth, new folder jobs; point 18)
 ---
 
-# Background jobs: retention catalogue, role `app_jobs`, runner and purging
+# Background jobs: retention catalog, role `app_jobs`, runner and purging
 
 Do not omit a heading; "n/a — reason" is allowed. If an answer is missing, the agent asks for it.
 
 Elaboration of [ADR 0050](../adr/0050-achtergrondtaken-en-mail-outbox.md) (leading; was ADR 0020, section Build order, steps 5 to 8), and of
-[ADR 0051](../adr/0051-audit-log-en-avg.md) point 14 (retention catalogue); roadmap ST-03 (and the retention catalogue part of ST-05). Steps 1 to 4 were
+[ADR 0051](../adr/0051-audit-log-en-avg.md) point 14 (retention catalog); roadmap ST-03 (and the retention catalog part of ST-05). Steps 1 to 4 were
 built in #128 (spec [audit-log](audit-log.md)): `app.request_id()` and `app.audit_log` are in `db/schema.snapshot.sql:207` and `:403`.
 Step 9 (mail outbox) is in the spec [mail-outbox](mail-outbox.md) and waits for all four parts of this spec.
 
@@ -34,8 +34,8 @@ above), C builds on B and D on C, and each part keeps its own acceptance criteri
 
 | Part | ADR 0020 step | Content | Waits for | ACs |
 |---|---|---|---|---|
-| **A — retention catalogue** | 5 | migration `app.retention`, `app.retention_cutoff(regclass)`, a row per existing table, delete policy and row trigger on `app.audit_log`, restrictive delete policy on `app.rate_limits`, invariant, generator template | — (audit log is built) | AC-1 to AC-10 |
-| **B — role `app_jobs`** | 6 | `db/init/01-roles.sql`, migration with `usage`, mandatory env `JOBS_DATABASE_URL` with demo password, class `job` in the function catalogue, invariants, runbook for all roles, framework §6 | A | AC-11 to AC-18 |
+| **A — retention catalog** | 5 | migration `app.retention`, `app.retention_cutoff(regclass)`, a row per existing table, delete policy and row trigger on `app.audit_log`, restrictive delete policy on `app.rate_limits`, invariant, generator template | — (audit log is built) | AC-1 to AC-10 |
+| **B — role `app_jobs`** | 6 | `db/init/01-roles.sql`, migration with `usage`, mandatory env `JOBS_DATABASE_URL` with demo password, class `job` in the function catalog, invariants, runbook for all roles, framework §6 | A | AC-11 to AC-18 |
 | **C — runner** | 7 | `src/core/api/jobs/` (registry, `startJobs`, `runJobsOnce`), `withJob()` (try and waiting variant) and `checkJobsDatabase()` in `src/core/api/db`, startup check and stop order in `runServer`/`composeServer` (`src/core/api/server.ts`, `src/core/api/server/compose.ts`), export lists | B | AC-19 to AC-29, AC-44; one stop deadline (review 2026-12-01): AC-46 to AC-48 |
 | **D — purging** | 8 | migration `app.purge_expired` and `app.retention_targets` (class `job`), `purgeExpired()` in `src/core/api/auth`, `AUTH_RATE_LIMIT_WINDOW_SECONDS` and `AUTH_RATE_LIMIT_KEEP_SECONDS`, the two core jobs | A, C | AC-30 to AC-43 |
 
@@ -70,7 +70,7 @@ above), C builds on B and D on C, and each part keeps its own acceptance criteri
 - Policy `retention_definer_select` — `for select to app_definer using (true)`.
 - **`app.retention_cutoff(p_table regclass) returns timestamptz`** — `language plpgsql stable`, security definer of `app_definer`,
   `set search_path = ''`, no overload: `pg_catalog.now() - keep`; `'-infinity'` if `keep` is null; a table without a row →
-  `raise exception … using errcode = '22023'`. `execute` only to `app_definer`. Function catalogue: class `intern`, reason
+  `raise exception … using errcode = '22023'`. `execute` only to `app_definer`. Function catalog: class `intern`, reason
   "gelezen door policies en triggers met een termijn".
 - **Rows** (one source for the registry; `app` = purged by `app.purge_expired`, `auth` = by `purgeExpired()`):
 
@@ -122,7 +122,7 @@ above), C builds on B and D on C, and each part keeps its own acceptance criteri
   `DEMO_DB_PASSWORDS` and in the loop of `checkSecrets`; `Env.jobsDatabaseUrl`. Demo value in `.env.example` and
   `db/test.env` (`postgres://app_jobs:app_jobs@…`), passed on in `compose.yaml` (runner env) and in `scripts/check-image.sh` (see AC-17).
   The workflows in `.github/` set no database URLs (the runner reads `db/test.env`); nothing changes there.
-- **Function catalogue** (`db/tests/functies.sql`): class `job` added (CHECK on the class); `verkeerde_grants` also looks at
+- **Function catalog** (`db/tests/functies.sql`): class `job` added (CHECK on the class); `verkeerde_grants` also looks at
   `app_jobs`: `job` → executable for `app_jobs` and for no API role; `client`, `intern` and `auth` → not for `app_jobs`.
 - **Role attributes** (`db/tests/rolattributen.sql`): the role lists and the message about who may log in get `app_jobs`.
 - **Invariants** (`db/tests/invarianten.sql`): `app_jobs` in `verboden_rechten` (`:22`); new: `app_jobs` has no table or
@@ -211,7 +211,7 @@ above), C builds on B and D on C, and each part keeps its own acceptance criteri
 - **`src/core/shared/limits.ts`**: `MAX_PURGE_BATCH = 1000`, `MAX_PURGE_BATCHES_PER_ROUND = 100` (OV-D1), and for Better Auth (OV-A4):
   - `AUTH_RATE_LIMIT_WINDOW_SECONDS = 10`: the default window, set explicitly in `src/core/api/auth/options.ts` (`rateLimit`, now `:184`)
     (`rateLimit: { enabled: true, storage: 'database', window: AUTH_RATE_LIMIT_WINDOW_SECONDS }`); equal to the current default
-    (`better-auth/dist/context/create-context.mjs:173`), so no change in behaviour;
+    (`better-auth/dist/context/create-context.mjs:173`), so no change in behavior;
   - `AUTH_RATE_LIMIT_KEEP_SECONDS = 60`: the purge period = the longest window that Better Auth 1.7.27 uses (the same in 1.7.7). Besides the default window
     Better Auth has fixed rules: 10 s for `/sign-in*`, `/sign-up*`, `/change-password*`, `/change-email*` and **60 s** for
     `/request-password-reset`, `/send-verification-email`, `/forget-password*` and two `/email-otp/…` paths
@@ -246,19 +246,19 @@ n/a — parts A to D are built; the shape is in the files that "Also affects" an
 - **Reuse in API and database:** `createPool`/`ignoreIdleErrors` (`src/core/api/db/pool.ts`), `closeWithin` and `onStopped`
   (`src/core/api/http/serve.ts`), `writeJsonLine` (`src/core/api/obs/request-log.ts`) for the job log, the pattern of `withUser()`
   (`current_user = session_user`, error translation), the policy `to app_definer` approach of `app.rate_limits`, the invariants
-  (`db/tests/invarianten.sql`), the function catalogue (`db/tests/functies.sql`), `check-policies` and `check:secdef`.
+  (`db/tests/invarianten.sql`), the function catalog (`db/tests/functies.sql`), `check-policies` and `check:secdef`.
 - **States per screen:** n/a — no screen.
 - **All visible text verbatim:** n/a — no UI text; log lines are not UI.
 - **Focus order and keyboard:** n/a — no screen.
 
 ## Acceptance criteria
 
-### Part A — retention catalogue
+### Part A — retention catalog
 
 - **jobs/AC-1** — `app.retention` has RLS enabled and forced, the columns and CHECKs from part A, only `select` for `app_definer` and
   policy `retention_definer_select`; `app_authenticated`, `api_user` and `auth_service` have no right (`has_table_privilege` false). Test: `db/tests/retention.sql`
 - **jobs/AC-2** — `retention_definer_select: …` — as `app_definer` all rows are visible; as `app_authenticated` `select` fails with 42501. Test: `db/tests/retention.sql`
-- **jobs/AC-3** — The catalogue contains exactly the rows from the table in part A, with that `time_column`, `keep` and `purger`. Test: `db/tests/retention.sql`
+- **jobs/AC-3** — The catalog contains exactly the rows from the table in part A, with that `time_column`, `keep` and `purger`. Test: `db/tests/retention.sql`
 - **jobs/AC-4** — Invariant rule 1: a new table in `app` without a row is caught; rule 2: a row for a deleted table;
   rule 3: `purger = 'auth'` on a table in `app`; rule 4: `purger = 'app'` with a `time_column` of type `date`, and a table with a
   permissive delete policy `to app_definer` without `app.retention_cutoff` and without a restrictive policy; rule 5: `app.audit_log` with
@@ -284,7 +284,7 @@ n/a — parts A to D are built; the shape is in the files that "Also affects" an
   `bypassrls`, member of no role; `statement_timeout = 5s` and `idle_in_transaction_session_timeout = 10s`. Test: `db/tests/app_jobs.sql`
 - **jobs/AC-12** — `app_jobs` has `connect` and `usage` on `app`, no table or column right at all in `public`, `app` and `better_auth`, and
   no `usage` on `better_auth`; the invariant catches a deliberate `grant select on app.audit_log to app_jobs`. Test: `db/tests/app_jobs.sql`
-- **jobs/AC-13** — Function catalogue: a function of class `job` that `app_jobs` may not execute, a `job` function that
+- **jobs/AC-13** — Function catalog: a function of class `job` that `app_jobs` may not execute, a `job` function that
   `app_authenticated` may execute, and a `client` or `auth` function that `app_jobs` may execute are each caught. Test: `db/tests/functies.sql`
 - **jobs/AC-14** — As `app_jobs`, `select app.current_user_id()`, `select app.assign_role(…)` and `select * from app.audit_log` fail with
   42501. Test: `db/tests/app_jobs.sql`
@@ -295,7 +295,7 @@ n/a — parts A to D are built; the shape is in the files that "Also affects" an
 - **jobs/AC-17** — `scripts/check-image.sh` (sidecar: the pinned image from the `FROM` line of `db/docker/Dockerfile`, pull with a timeout
   as for Playwright, its own non-internal bridge, `POSTGRES_USER=app_jobs` with a random password): with an unreachable `JOBS_DATABASE_URL` the image stops at startup with an exit code ≠ 0
   (startup check, AC-44); with `JOBS_DATABASE_URL` pointing to its own Postgres container (role `app_jobs`) it starts and readiness gives 503
-  without the API database (existing behaviour), and the other checks of the script still apply. Test: `test/scripts/check-image-inputs.test.ts`
+  without the API database (existing behavior), and the other checks of the script still apply. Test: `test/scripts/check-image-inputs.test.ts`
 - **jobs/AC-18** — `docs/operations/rollen.md` exists and names every role from `db/init/01-roles.sql` with the same attributes and
   timeouts. Test: `test/docs/rollen-runbook.test.ts`
 
@@ -349,13 +349,13 @@ n/a — parts A to D are built; the shape is in the files that "Also affects" an
 ### Part D — purging
 
 - **jobs/AC-30** — `app.retention_targets()` as `app_jobs` returns exactly the tables with `purger = 'app'` and `keep` not null,
-  sorted by name (now `app.audit_log`, `app.one_time_use`, `app.rate_limits`; `app.one_time_use` came after part A); not executable for `app_authenticated`, `api_user` and `auth_service` (42501); catalogue: class
+  sorted by name (now `app.audit_log`, `app.one_time_use`, `app.rate_limits`; `app.one_time_use` came after part A); not executable for `app_authenticated`, `api_user` and `auth_service` (42501); catalog: class
   `job`. Test: `db/tests/purge_expired.sql`
 - **jobs/AC-31** — `app.purge_expired('app.audit_log', n)` as `app_jobs` deletes only rows older than 1 year, at most `n` per call,
   and returns the count; rows 364 days old stay. Test: `db/tests/purge_expired.sql`
 - **jobs/AC-32** — `app.purge_expired` refuses with 22023: a table without a row in `app.retention`, `better_auth.session` (`purger = 'auth'`),
   a partitioned table, `p_batch` 0 and 1001; for `public.user_roles` (`keep` null) it returns 0 and deletes nothing. Test: `db/tests/purge_expired.sql`
-- **jobs/AC-33** — `app.purge_expired` is not executable for `app_authenticated`, `api_user` and `auth_service` (42501); catalogue: class
+- **jobs/AC-33** — `app.purge_expired` is not executable for `app_authenticated`, `api_user` and `auth_service` (42501); catalog: class
   `job`. Test: `db/tests/purge_expired.sql`
 - **jobs/AC-34** — `purgeExpired()` deletes a session with `expiresAt` in the past, and a session with `createdAt` 7 days and 1 minute
   ago and `expiresAt` in the future; a session of 6 days with `expiresAt` in the future stays (roadmap ST-03, **Done when**);
@@ -366,7 +366,7 @@ n/a — parts A to D are built; the shape is in the files that "Also affects" an
   `1.7.27` (the version for which 60 s is the longest window; the windows are equal to those of 1.7.7); and four anonymous requests on `/api/auth/forget-password/x` within 60 s give
   `429` on the fourth, also with a `purgeExpired()` between the third and the fourth. Test: `src/core/api/auth/purge.test.ts`, `test/jobs/purge-auth.int.test.ts`
 - **jobs/AC-37** — `purgeExpired()` works in batches of 1000: with 1001 expired sessions there are no expired sessions left after one call
-  and the report counts 1001 (two batches; the unit tests the batch behaviour itself); with `MAX_PURGE_BATCHES_PER_ROUND` × 1000 + 1 expired rows one round stops after 100 batches (unit with fake batches).
+  and the report counts 1001 (two batches; the unit tests the batch behavior itself); with `MAX_PURGE_BATCHES_PER_ROUND` × 1000 + 1 expired rows one round stops after 100 batches (unit with fake batches).
   Test: `test/jobs/purge-auth.int.test.ts`, `src/core/api/jobs/drain.test.ts`
 - **jobs/AC-38** — Two concurrent `purgeExpired()` calls: per batch one runs; together they delete every expired row exactly
   once and no valid row. Test: `test/jobs/purge-auth.int.test.ts`
@@ -377,7 +377,7 @@ n/a — parts A to D are built; the shape is in the files that "Also affects" an
   `app_jobs` with `MAX_PURGE_BATCH` (succeeds) and `MAX_PURGE_BATCH + 1` (22023). Test: `test/jobs/purge.int.test.ts`
 - **jobs/AC-41** — `keep` of `better_auth."rateLimit"` in `app.retention` equals `AUTH_RATE_LIMIT_KEEP_SECONDS` (integration), and the
   rows from AC-9 stay green. Test: `test/datapad/retention-limits.int.test.ts`
-- **jobs/AC-42** — `pnpm check:secdef` and `pnpm check:snapshot` green; the two new functions are in the function catalogue as `job`; part D
+- **jobs/AC-42** — `pnpm check:secdef` and `pnpm check:snapshot` green; the two new functions are in the function catalog as `job`; part D
   adds no policy. Test: `db/tests/functies.sql`
 - **jobs/AC-43** — If another transaction holds the lock of `core.purge`, `core.purge` gets `{ ran: false }` for that table, skips
   it without error or error log and continues with the next table; the next round still purges the skipped table.
@@ -418,11 +418,11 @@ Protected paths (framework §10; owner approval needed, label `gate-wijziging` w
   `('app_definer', 'DELETE')` and triggers `:163`; `plan()` changes), `db/tests/audit_log.sql` (the assert on `audit_log_no_delete`, `:180`,
   changes along: existing test, with the reason in the PR), `db/tests/functies.sql` (`app.retention_cutoff(regclass)` and
   `app.audit_log_guard_delete()`, both `intern`), new `db/tests/retention.sql`, `db/tests/rate_limits.sql` (new policy assert);
-  `scripts/kit/templates/migratie.sql.tmpl` and `test/rails/new-resource.test.ts`; `docs/framework.md` §6 (bullet retention catalogue; "append-only"
+  `scripts/kit/templates/migratie.sql.tmpl` and `test/rails/new-resource.test.ts`; `docs/framework.md` §6 (bullet retention catalog; "append-only"
   in the bullet audit log, `:215`, becomes "append-only, behalve verwijderen na de termijn") and `.claude/rules/database.md:43` (same).
 - **Part B:** `db/init/01-roles.sql`; `.env.example`; `db/test.env`; `compose.yaml`; `scripts/check-image.sh`; `src/core/api/env.ts`
   (+ tests); `db/tests/functies.sql`, `db/tests/invarianten.sql`, `db/tests/rolattributen.sql`; `docs/framework.md` §6 (role list `:180`, timeouts `:184`,
-  "Systeemjobs krijgen een aparte rol" `:176`, runbook `:182`, function catalogue `:210`). Not protected: `docs/operations/rollen.md` (new),
+  "Systeemjobs krijgen een aparte rol" `:176`, runbook `:182`, function catalog `:210`). Not protected: `docs/operations/rollen.md` (new),
   a changelog fragment in `docs/template-changelog.d/` with a note for an update: add `JOBS_DATABASE_URL` to your own `.env.local` (an existing
   checkout does not start otherwise), and create role `app_jobs` locally or recreate the database volume.
 - **Amending ADR:** withdrawn (revision 2026-11-26): the deviations are in ADR 0049, 0050 and 0051.
@@ -441,7 +441,7 @@ Protected paths (framework §10; owner approval needed, label `gate-wijziging` w
   comment with the options of `startServer` in `src/core/api/server/compose.test.ts`. Not protected, but included:
   `docs/operations/achtergrondtaken.md` (SIGTERM: at the same time as the drain, one deadline), `docs/operations/mail-outbox.md` (the
   closing falls within the same deadline; a hanging send rolls back), and a changelog fragment (`ServeOptions` gets an
-  optional field; behaviour: at most once `SHUTDOWN_TIMEOUT_MS` instead of twice).
+  optional field; behavior: at most once `SHUTDOWN_TIMEOUT_MS` instead of twice).
 
 Not protected, but included: `db/schema.snapshot.sql` and `src/api/db/schema.ts` (generated, `pnpm db:generate`), `db/ids.json` if
 a new column requires it, `CHANGELOG.md`, `docs/roadmap.md` ST-03/ST-05 (state per part; checkmark only with approval),
@@ -495,7 +495,7 @@ of the choice. This decision gives no approval for the protected paths from "Als
   retention-period policy pointless, because permissive policies add up. (a) an `as restrictive` policy `rate_limits_definer_delete_expired` for delete
   with the retention period added; (b) split `rate_limits_definer_all` into select/insert/update and a separate delete policy. Recommendation: (a); no
   change to what `app.consume_rate_limit` needs. Invariant rule 4 then also counts a restrictive policy.
-- **OV-A3 — Which `better_auth` tables in the catalogue.** ADR 0022 names `session`, `verification` and `rateLimit`. Also `user`, `account`
+- **OV-A3 — Which `better_auth` tables in the catalog.** ADR 0022 names `session`, `verification` and `rateLimit`. Also `user`, `account`
   and `twoFactor` with `keep` null (one registry for all personal data)? And `"rateLimit"."lastRequest"` is `bigint` (epoch ms,
   `db/schema.snapshot.sql:462`), not `timestamptz`: rule 4 of the invariant therefore applies only to `purger = 'app'`. Recommendation: all six, and the
   type check only for `app`.
@@ -538,13 +538,13 @@ Evidence matrix (tester writes red before the developer; for a migration one `pn
 | Evidence | Kind | Place | AC |
 |---|---|---|---|
 | table, grants, policy by name (`retention_definer_select: …`), rows, cutoff | pgTAP + `check-policies` | `db/tests/retention.sql` | AC-1 to AC-3, AC-5 |
-| invariant retention catalogue, every rule with a deliberate error | pgTAP | `db/tests/invarianten.sql` | AC-4 |
+| invariant retention catalog, every rule with a deliberate error | pgTAP | `db/tests/invarianten.sql` | AC-4 |
 | `audit_log_definer_delete: …` (0 rows within the retention period, also as `app_migrator`), row trigger without FORCE in a rolled-back transaction, update/truncate closed, allowlists | pgTAP | `db/tests/audit_log.sql`, `db/tests/invarianten.sql` | AC-6, AC-7 |
 | `rate_limits_definer_delete_expired: …` | pgTAP | `db/tests/rate_limits.sql` | AC-8 |
 | `app.retention` equal to `limits.ts` | integration | `test/datapad/retention-limits.int.test.ts` | AC-9, AC-35, AC-41 |
 | generator creates row | unit | `test/rails/new-resource.test.ts` | AC-10 |
 | role attributes, rights, `better_auth` closed, forbidden rights, deliberate grant | pgTAP | `db/tests/app_jobs.sql`, `db/tests/invarianten.sql` | AC-11, AC-12 |
-| class `job` in the catalogue, with deliberate errors | pgTAP | `db/tests/functies.sql` | AC-13, AC-42 |
+| class `job` in the catalog, with deliberate errors | pgTAP | `db/tests/functies.sql` | AC-13, AC-42 |
 | `app_jobs` refused on client functions and tables | pgTAP | `db/tests/app_jobs.sql` | AC-14 |
 | env schema `JOBS_DATABASE_URL` and demo password | unit | `src/core/api/env-jobs.test.ts` | AC-15, AC-16 |
 | image stops without jobs connection, starts with its own Postgres | unit (docker stub) + CI job `image` | `test/scripts/check-image-inputs.test.ts`, `scripts/check-image.sh` | AC-17 |
@@ -554,7 +554,7 @@ Evidence matrix (tester writes red before the developer; for a migration one `pn
 | fixture app with its own job; startup check before `startServer` | unit | `src/core/api/server/compose-jobs.test.ts` | AC-29, AC-44 |
 | stop order with a running batch | integration | `test/jobs/shutdown.int.test.ts` | AC-27 |
 | one stop deadline: hanging request, hanging close, hanging or failing `onStopping`, second `stop()` (real port, T ≥ 200 ms) | unit | `src/core/api/http/serve-deadline.test.ts` | AC-46, AC-47 |
-| `jobs.stop()` in `onStopping`, pools in `onStopped`, order; the existing tests "jobs/AC-44: onStopped wacht eerst op de lopende taak (jobs.stop) en sluit dan pas de pools" and "jobs/AC-44: na onStopped start er geen nieuwe ronde meer" are rewritten to `onStopping` (behaviour changes because of AC-48, R-TEST-02) | unit | `src/core/api/server/compose-jobs.test.ts` | AC-48 |
+| `jobs.stop()` in `onStopping`, pools in `onStopped`, order; the existing tests "jobs/AC-44: onStopped wacht eerst op de lopende taak (jobs.stop) en sluit dan pas de pools" and "jobs/AC-44: na onStopped start er geen nieuwe ronde meer" are rewritten to `onStopping` (behavior changes because of AC-48, R-TEST-02) | unit | `src/core/api/server/compose-jobs.test.ts` | AC-48 |
 | `checkJobsDatabase()`: succeeds as `app_jobs`, fails on a refused login and on another role | integration | `test/jobs/startup-check.int.test.ts` | AC-44 |
 | `app.retention_targets`, `app.purge_expired`: retention period, batch, refusals, rights | pgTAP | `db/tests/purge_expired.sql` | AC-30 to AC-33 |
 | `MAX_PURGE_BATCH` equal to the bound; job `core.purge` via `app.retention_targets()`, skipping on `{ ran: false }` | integration | `test/jobs/purge.int.test.ts` | AC-39, AC-40, AC-43 |

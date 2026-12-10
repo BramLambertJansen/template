@@ -36,4 +36,4 @@ dependency, route, permission or migration.
 | AC-10, AC-11 AsyncView | src/core/web/ui/async-view-reference.test.tsx |
 | AC-12, AC-13, AC-14 Form | src/core/web/ui/form-reference.test.tsx |
 | AC-16 shape of the server id | src/core/api/http/request-id-shape.test.ts |
-| AC-17 barrel and catalogue | src/web/features/design-system/error-reference-example.test.tsx; also check:catalogus, ui:check (CI) |
+| AC-17 barrel and catalog | src/web/features/design-system/error-reference-example.test.tsx; also check:catalogus, ui:check (CI) |

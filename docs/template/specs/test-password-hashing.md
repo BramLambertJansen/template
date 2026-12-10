@@ -157,5 +157,5 @@ n/a — no external service.
 - **OV-2** — Scrypt N=1024, r=8, p=1 (about 1 MiB, ~1 ms) or a plain fast hash? Decided (owner, 2026-12-03): scrypt
   with low cost: same code path and format checks as production, still far cheaper.
 - **OV-3** — An ADR for this change to the auth boundary? Decided (owner, 2026-12-03): no; it copies the existing
-  `testing.ts` pattern and production behaviour does not change; this spec, the security review and the owner's approval
+  `testing.ts` pattern and production behavior does not change; this spec, the security review and the owner's approval
   record the decision.

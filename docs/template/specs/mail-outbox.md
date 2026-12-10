@@ -10,7 +10,7 @@ modelreden: new security definer functions and a changed security definer view a
 Do not omit a heading; "n/a — reason" is allowed. If an answer is missing, the agent asks for it.
 
 Elaboration of [ADR 0050](../adr/0050-achtergrondtaken-en-mail-outbox.md) (leading) point 4 (was ADR 0020 point 3, section Bouwvolgorde step 9); roadmap ST-03.
-The spec [achtergrondtaken](achtergrondtaken.md) is built and merged (part A retention catalogue, B role `app_jobs` and class `job`, C runner
+The spec [achtergrondtaken](achtergrondtaken.md) is built and merged (part A retention catalog, B role `app_jobs` and class `job`, C runner
 and `withJob` with the waiting variant `{ wait: true }`, D `app.purge_expired`; `src/core/api/jobs/`, `src/core/api/db/with-job.ts`,
 migrations `20261126120000_app_jobs.sql` and `20261126130000_purge_expired.sql`). Part A below can therefore start. Aligned with the code
 of 2026-11-29, also after the spec [accountbeheer-uitbreiding](accountbeheer-uitbreiding.md) (revoking, reset link by an admin, blocking).
@@ -449,11 +449,11 @@ Protected paths (owner approval separately, per part; this spec does not give th
 - **Part B:** `src/core/api/auth/{invitations,reset-password,index}.ts` and new `core-mail.ts`, `mail-outcome.ts` and `mail-outcome.test.ts`;
   `src/core/api/jobs/{core-jobs,lock}.ts` and new `mail-job.ts` and `mail-job.test.ts`; `src/core/api/server/compose.ts`; `src/core/shared/limits.ts`. The waiting variant of `withJob`
   already exists; the export list of `src/core/api/db` does not change.
-  Unit tests with changed behaviour (with a reason in the PR): `src/core/api/auth/invitations-lifecycle.test.ts` and
+  Unit tests with changed behavior (with a reason in the PR): `src/core/api/auth/invitations-lifecycle.test.ts` and
   `src/core/api/auth/invitations-reinvite.test.ts` (no mail after commit any more; tokens gone before the commit), `src/core/api/auth/options-reset.test.ts`
   (the fail-closed tests `:108` and `:117` expect an error: outside a context that stays a `MailSendError` without `cause`; within a
   context the callback resolves and the error is in the context), `src/core/api/jobs/runner.test.ts` if it pins the number of core jobs.
-  Integration and e2e tests that expect a mail right after inviting (changed behaviour, with a reason in the PR). Whoever calls `inviteUser` or
+  Integration and e2e tests that expect a mail right after inviting (changed behavior, with a reason in the PR). Whoever calls `inviteUser` or
   `reinviteUser` directly (no route, no app transaction, so no row) then calls `sendCoreMail`, preferably via one helper in the
   harnesses: `test/api/account-harness.ts`, `test/security/fixtures.ts`, `e2e/support/rate-limit.ts`, and
   `test/auth/auth.int.test.ts`, `test/auth/cookie-attributen.int.test.ts`, `test/auth/login-tracking.int.test.ts`,
@@ -467,7 +467,7 @@ Protected paths (owner approval separately, per part; this spec does not give th
   rulebook, R-DOC-10); `.claude/rules/api.md` (inviting via the outbox).
 - **Part C:** `e2e/` (new or changed spec).
 - **Part D:** `src/core/api/auth/invitations.ts` (`sendResetLink`) and `core-mail.ts` (branch `core.password_reset`); OV-15 (a) chose no
-  new code, so no migration. Existing tests with changed behaviour (with a reason
+  new code, so no migration. Existing tests with changed behavior (with a reason
   in the PR): `test/api/account-reset-link.int.test.ts` and `e2e/account-reset-link.spec.ts` (the reset mail arrives only after a round of the
   worker: `runJobsOnce()` or waiting), `src/web/features/accounts/account-reset-link.test.tsx:134`–`:146` (notice text, OV-16). No new
   route, permission or resource, so no change in `test/security/resources.ts`; the permission test per forbidden role for the route stays
@@ -477,7 +477,7 @@ Protected paths (owner approval separately, per part; this spec does not give th
   worker de resetmail in Mailpit"; "de tokenrij verloopt uiterlijk na `RESET_LINK_TTL_SECONDS`, ook direct nadat de mail binnen is" stays,
   counted from sending; the edge case "Resetmail kan niet uit" (route 200, UI says "verstuurd") is dropped for SMTP errors (they become
   `SMTP_ERROR` with new attempts, AC-43). Reason: decision OV-14 takes the reset mail out of the synchronous path (roadmap ST-02: "do not copy a
-  synchronous mail path once the outbox becomes the valid route"); the AC would otherwise describe behaviour that no longer exists. The change goes
+  synchronous mail path once the outbox becomes the valid route"); the AC would otherwise describe behavior that no longer exists. The change goes
   into the PR of part D, with the Test paths of accounts/AC-16 unchanged.
 
 Not protected, but included: `src/api/routes/accounts.ts`, `src/api/services.ts`, `src/shared/contracts/accounts.ts`, `src/web/features/accounts/`
@@ -620,9 +620,9 @@ SMTP error in the Better Auth log, AC-38, AC-25 tightened) are adjustments by th
 | claim race, lease, backoff, failed, idempotent marking | pgTAP + integration (two connections) | same, `test/jobs/mail-claim.int.test.ts` | AC-8 to AC-10, AC-45 |
 | bounded attempts with slow SMTP; one row per claim, backoff index | integration (fake mailer with delay, short lease) + unit | `test/jobs/mail-lease-race.int.test.ts` (new), `src/core/api/jobs/mail-job.test.ts` (new) | AC-46, AC-47 |
 | marking with a replaced or expired claim: `false`, row unchanged | pgTAP (lease expired by setting `locked_until` in the past, in a rolled-back transaction) | `db/tests/mail_outbox.sql` | AC-35, AC-36 |
-| function catalogue | pgTAP | `db/tests/functies.sql` | AC-11 |
+| function catalog | pgTAP | `db/tests/functies.sql` | AC-11 |
 | view column and filter | pgTAP | `db/tests/accounts.sql` | AC-13 |
-| secdef, snapshot, catalogue | `pnpm check:secdef`, `pnpm check:snapshot`, `pnpm test:db` | `db/tests/invarianten.sql`, `db/tests/purge_expired.sql` | AC-14 |
+| secdef, snapshot, catalog | `pnpm check:secdef`, `pnpm check:snapshot`, `pnpm test:db` | `db/tests/invarianten.sql`, `db/tests/purge_expired.sql` | AC-14 |
 | invite/reinvite via outbox, Mailpit, link valid/invalid | integration (real stack) | `test/api/mail-outbox.int.test.ts` (new) | AC-15, AC-19, AC-21, AC-23, AC-26 |
 | SMTP outage (unreachable SMTP URL), 5 attempts, recovery | integration | same | AC-16, AC-17 |
 | crash after claim, two runners, re-invite during sending | integration | same | AC-18, AC-20, AC-22, AC-34 |

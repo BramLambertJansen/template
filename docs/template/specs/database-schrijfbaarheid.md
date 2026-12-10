@@ -3,24 +3,24 @@ status: approved # #381
 namespace: database-checks
 ---
 
-# Catalogue checks for executable database operations
+# Catalog checks for executable database operations
 
 ## Goal
 
 Catch the two lessons from lesson ticket #328 automatically: a mandatory insert field without an available value, and an
 `app_definer` delete that deletes nothing because of missing read visibility. In addition, the regression probes prove the
-key derivation and status transition that a catalogue check cannot derive from domain prose.
+key derivation and status transition that a catalog check cannot derive from domain prose.
 
 This is new check functionality: the full workflow per ADR 0058. Per ADR 0046 point 4 a stricter check needs no
 new ADR. This decision PR holds only this spec; implementation follows only after the owner merge on main.
 
 ## Roles and who sees what
 
-- Tester: new catalogue checks, registrations and probes in one new pgTAP file `db/tests/schrijfbaarheid.sql`.
+- Tester: new catalog checks, registrations and probes in one new pgTAP file `db/tests/schrijfbaarheid.sql`.
   Everything runs against the real migrated database inside a rolled-back test transaction.
 - `app_authenticated`, `api_user`, `auth_service`, `app_definer`: the insert check uses their **effective** privileges.
   Only `app_definer` falls under the new delete check. The checks change no roles or production privileges.
-- Architect and reviewer: judge the domain meaning and the probe content; a policy name, test name or reason proves no behaviour.
+- Architect and reviewer: judge the domain meaning and the probe content; a policy name, test name or reason proves no behavior.
 
 ## Data changes (with grants)
 
@@ -29,7 +29,7 @@ test transaction. Existing migrations, tests, `scripts/kit/check-policies.mjs` a
 
 ### I — A source for every mandatory insert field
 
-Discover tables (`pg_class.relkind` `r`/`p`) in `public` and `app` via the migrated catalogue. For every named role with
+Discover tables (`pg_class.relkind` `r`/`p`) in `public` and `app` via the migrated catalog. For every named role with
 any effective table or column privilege `INSERT`, the invariant checks every non-dropped user column with
 `pg_attribute.attnotnull`. There is structurally a source if at least one of these holds:
 
@@ -44,7 +44,7 @@ A table without an effective insert privilege for these roles gives no insert ob
 This check does not look at `UPDATE` to excuse a missing insert source: a later change cannot repair a failed insert.
 A default, identity or generated expression is a source, not proof that the value is valid or not null.
 
-A missing source is red, except when the catalogue shows an enabled `BEFORE INSERT FOR EACH ROW` trigger
+A missing source is red, except when the catalog shows an enabled `BEFORE INSERT FOR EACH ROW` trigger
 and an **executed insert probe** proves the missing source. A trigger on its own never gives an exemption.
 The test registration binds table, role and missing column to input values and a reason; no free SQL to skip the invariant.
 A test helper builds a real `INSERT` from the registered columns, executes it under the registered role and demands
@@ -68,7 +68,7 @@ actually inherits (`pg_has_role(..., 'USAGE')`). `ALL` counts on both sides; res
 access and so do not satisfy it. Restrictive policies keep applying in the real execution. Do not compare policy names or
 SQL strings and do not try to prove a logical implication between predicates.
 
-The internal catalogue helpers for effective privileges and policy applicability accept a target role parameter for
+The internal catalog helpers for effective privileges and policy applicability accept a target role parameter for
 tests; the real D gate always uses the fixed target role `app_definer` (I uses the four roles above). The probes
 use existing memberships: `app_migrator` inherits `app_definer` (`INHERIT`), but has `app_authenticated` only
 available via `SET`; `api_user` too has `app_authenticated` only via `SET`. No new cluster roles or
@@ -109,7 +109,7 @@ and timestamps, before and after the cutoff respectively. Build `WHERE id IN (:o
 stays unchanged; keeping that new row can thus not be explained by the WHERE filter.
 
 An applicable `SELECT using (false)` or a restrictive policy that hides the positive row must also turn the
-behaviour probe red, although the structural check rightly finds a present SELECT policy. The visibility of
+behavior probe red, although the structural check rightly finds a present SELECT policy. The visibility of
 all possible rows stays resource-specific; the probe proves its concrete boundary cases.
 
 For a delete that reads target columns, for example in `WHERE`, PostgreSQL requires the matching SELECT privileges and
@@ -182,11 +182,11 @@ n/a — no external service; the checks run as pgTAP against the local migrated 
   app_definer. FORCE is restored before the delete and after every observation. A SELECT grant on a read
   filter column is missing: red on the privilege. Test: `db/tests/schrijfbaarheid.sql`
 - **database-checks/AC-7** — With a present SELECT policy that hides the positive row, or a restrictive policy that
-  does so, the structural check stays green but the mandatory behaviour probe turns red on zero deleted rows.
+  does so, the structural check stays green but the mandatory behavior probe turns red on zero deleted rows.
   The existing app.audit_log case and the specific regression probe always hold an expired and a protected
   row that both match the WHERE: rowcount one, expired row gone, protected row unchanged. A missing probe is red.
   Test: `db/tests/schrijfbaarheid.sql`
-- **database-checks/AC-8** — Every new catalogue query has, in the same file, a deliberately wrong and a good
+- **database-checks/AC-8** — Every new catalog query has, in the same file, a deliberately wrong and a good
   probe, plus proof that cleaning up restores the initial situation. All new tests run via the existing pnpm test:db;
   no mocked database/API, skip, todo, change of existing tests or new dependency.
   Test: `db/tests/schrijfbaarheid.sql`
@@ -206,7 +206,7 @@ n/a — no external service; the checks run as pgTAP against the local migrated 
 | Only a restrictive DELETE policy | No D candidate that grants access; no general claim that the delete is executable | n/a |
 | Deliberately full delete permission via a permissive ALL policy | The real probe may delete all rows; expected outcome per row, no artificial protected row | n/a |
 | Valid blind DELETE without a column read | PostgreSQL can allow it; the proposed conservative project rail rejects it (OV-2) | n/a |
-| Partitioning or inheritance | The catalogue checks ordinary and partitioned tables; proof only for the concretely addressed relation, no claim about all child expressions | n/a |
+| Partitioning or inheritance | The catalog checks ordinary and partitioned tables; proof only for the concretely addressed relation, no claim about all child expressions | n/a |
 | Trigger can change data depending on the actor | A concrete actor/probe proves only that case; resource tests cover the other domain boundaries | n/a |
 
 ## Also affects
@@ -221,7 +221,7 @@ n/a — no external service; the checks run as pgTAP against the local migrated 
 
 ## Out of scope
 
-- Parsing SQL or prose in unbuilt specs; the catalogue cannot check a migration that is not yet built.
+- Parsing SQL or prose in unbuilt specs; the catalog cannot check a migration that is not yet built.
 - Changing the existing policy name check, proving all positive resource operations generically, understanding arbitrary
   SQL/trigger bodies or testing policy predicates for logical equivalence.
 - Building or repairing the RLS/role model, production grants or file storage; no new ADR or dependency.
@@ -229,11 +229,11 @@ n/a — no external service; the checks run as pgTAP against the local migrated 
 ## Test plan
 
 1. After the owner merge a separate tester writes the new file with the AC references and real probes; red must
-   come from the substantive assertions. The builder then completes the catalogue functions within the same new test code.
+   come from the substantive assertions. The builder then completes the catalog functions within the same new test code.
 2. Run the I and D variants in isolation inside the rolled-back transaction, including the broken status update,
    key derivation, trigger and non-overlapping SELECT policy. No wrong probe may pollute the rest of the suite.
 3. Run `pnpm test:db` via the existing runner, or `pnpm pr:verify <nr> --watch` for CI evidence; collect the full
-   mandatory CI on the right commit and let a separate reviewer check the route, catalogue semantics and probe content.
+   mandatory CI on the right commit and let a separate reviewer check the route, catalog semantics and probe content.
 4. This spec PR needs documentation checks and an independent spec review. There is no execution yet of the
    proposed database checks; the current analysis rests on reading the source and the existing facts output.
 

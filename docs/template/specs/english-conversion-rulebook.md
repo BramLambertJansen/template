@@ -100,7 +100,7 @@ Design decisions:
   last item); skill and agent frontmatter `name:` (renamed in phase 8); quoted names of headings in docs that stay
   Dutch; spec and design template heading names; UI strings; parsed protocol words whose glossary row is not frozen.
 - D14 test changes (R-TEST-02, `docs/framework.md:92`; `.claude/agents/tester.md` point 5), with no exception: this
-  spec changes the behaviour the tests pin, so the main session edits the existing tests, names each with its reason in
+  spec changes the behavior the tests pin, so the main session edits the existing tests, names each with its reason in
   the PR, and marks each changed line `GEWIJZIGD (english-conversion-rulebook/AC-n)`. A sentence test on a rulebook
   file that a part touches becomes a structure test: it asserts headings, R-ids, links, paths, code spans, numbered
   points and a few English key words per point (the pattern of `heeftRegel` in

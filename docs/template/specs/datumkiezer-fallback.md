@@ -29,14 +29,14 @@ n/a — exclusively the existing UI component, without an API or data change.
   Test: `src/core/web/ui/date-input-fallback.test.tsx`
 - **datumkiezer-fallback/AC-2** — On a refused call the native control recovers without loss of value or focus.
   Test: `src/core/web/ui/date-input-fallback.test.tsx`
-- **datumkiezer-fallback/AC-3** — Supported opening, disabled/readonly, bounds and form behaviour keep working.
+- **datumkiezer-fallback/AC-3** — Supported opening, disabled/readonly, bounds and form behavior keep working.
   Test: `src/core/web/ui/compound-input-controls.test.tsx`
 
 ## Reuse and UX
 
 Reuse DateInput, Input and Button. The existing text "Kalender openen" stays the same where the extra button works.
 The native control follows the browser and stays linked to the field label. No browser detection or new component.
-The adjusted existing compound input tests explicitly model a supported browser; their behaviour assertions stay.
+The adjusted existing compound input tests explicitly model a supported browser; their behavior assertions stay.
 
 ## Data changes (with grants)
 

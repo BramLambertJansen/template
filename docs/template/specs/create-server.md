@@ -11,7 +11,7 @@ The wiring between core parts (environment, mail, auth, readiness, dev login, th
 
 ## Roles and who sees what
 
-No change: no route, permission or screen changes. The behaviour of the running server is the same as now.
+No change: no route, permission or screen changes. The behavior of the running server is the same as now.
 
 ## Design
 
@@ -31,7 +31,7 @@ No change: no route, permission or screen changes. The behaviour of the running 
   `ServerConfig.createServices` becomes `(auth, deps: { readonly files?: FileService }) => Services`: `composeServer` composes the storage
   (`composeFiles`) before `createServices` and passes `files.service`, or `files` absent without `config.files`. The app puts it in
   `services.files` with `createServices(auth, deps: { readonly files?: FileService } = {})` (`src/api/services.ts`; without `deps`, as in
-  the existing integration tests, the behaviour stays the same); `buildApp` (`src/api/app.ts`) no longer replaces `services.files`. So the wiring
+  the existing integration tests, the behavior stays the same); `buildApp` (`src/api/app.ts`) no longer replaces `services.files`. So the wiring
   between the composed storage and `ctx.services.files` is in core (R-LAYER-02) and not in the app. An app with its own `createServices`
   that ignores `deps` keeps `createFileService(undefined)` (`STORAGE_UNAVAILABLE`), just as now without the replacement in `buildApp`;
   the changelog fragment names that.
@@ -99,7 +99,7 @@ n/a — no edge case outside the Design and the ACs (among them an own `createSe
 - Docs: `docs/framework.md` R-LAYER-06 and R-LAYER-02 with their mirrors in `.claude/rules/`, `AGENTS.md` (names `src/api/server.ts` as the entry point), ADR 0040 (a rule added: the app zone holds configuration and registrations, no wiring between core parts; the merge of this PR is that decision), `CHANGELOG.md` (release note: an app replaces its `server.ts`).
 - AC-12 and AC-13 (review 2026-12-01): `src/core/api/server/compose.ts`, `src/api/services.ts`, `src/api/app.ts`, the comments there
   and in `docs/gouden-pad.md` ("Files", Wiring), and a changelog fragment with a note for an app with its own
-  `createServices` or `buildApp`. Spec bestandsopslag does not change in behaviour: `ctx.services.files` stays the composed service.
+  `createServices` or `buildApp`. Spec bestandsopslag does not change in behavior: `ctx.services.files` stays the composed service.
 - `Dockerfile`, `package.json` (`pnpm start`) and `scripts/dev.mjs` keep starting `src/api/server.ts`. Tests that name the path as a protected path do not change: the file keeps existing, and the choice for the dev login moves to `src/core/**`, which is just as protected.
 
 ## Out of scope
@@ -116,5 +116,5 @@ with their line `Toets:`).
 None. Decided by the owner on 2026-11-15:
 
 - **OV-1**: the function is called `runServer` (no confusion with `createServer` from `node:http`, which `serve.ts` uses); the spec and the AC ids keep the name `create-server`.
-- **OV-2**: the behaviour on a failed start stays the same; closing the pools is its own PR.
+- **OV-2**: the behavior on a failed start stays the same; closing the pools is its own PR.
 - **OV-3**: an ESLint rule enforces R-LAYER-06 (see AC-11).

@@ -14,7 +14,7 @@ back without data loss and one submit action on the last step, so that no new ap
 
 ## Roles and who sees what
 
-No new roles or rights. The component knows no accounts. The catalogue example is on the existing
+No new roles or rights. The component knows no accounts. The catalog example is on the existing
 admin route `/design-system` (tab "Patronen"), behind the existing guard, with fictional local data.
 
 ## Routes and error codes
@@ -33,7 +33,7 @@ n/a — no route, API, permission or error code. Errors of the submit action go 
 - `src/core/web/ui/tabs.tsx` — ids per instance (`useId`), assert on empty/duplicate ids, no focus theft on first render.
 - `src/web/features/login/login-page.tsx` — only as inspiration: steps within one route, values in memory;
   this file does not change.
-- `src/web/features/design-system/editable-details-example.tsx` — catalogue example with `UnsavedChangesGuard`,
+- `src/web/features/design-system/editable-details-example.tsx` — catalog example with `UnsavedChangesGuard`,
   `NavLink` to leave the page and local storage.
 - `src/web/features/design-system/editable-details-example.test.tsx` — example test within a memory router.
 
@@ -49,7 +49,7 @@ Component contract (`src/core/web/ui/wizard.tsx`):
 - **stappenformulier/AC-2** — Given a step that is not the last, when the user activates "Volgende" (click or
   Enter in a text field) with invalid input, then the same step stays active, the field errors from the
   zod schema of that step appear and the `FormErrorSummary` with the given title gets the focus; without `errorSummary`
-  the first invalid field gets the focus (existing RHF behaviour). Test: `src/core/web/ui/wizard.test.tsx`
+  the first invalid field gets the focus (existing RHF behavior). Test: `src/core/web/ui/wizard.test.tsx`
 - **stappenformulier/AC-3** — Given valid input on a step that is not the last, when the user activates "Volgende",
   then the next step becomes active, `aria-current="step"` moves along and the step heading
   ("Stap 2 van 3: Adres") gets the focus; `onSubmit` has not been called. Test: `src/core/web/ui/wizard.test.tsx`
@@ -89,7 +89,7 @@ Edge cases:
 - **stappenformulier/AC-19** — All steps are in the DOM as a section with `aria-labelledby` pointing to their own step heading
   (`tabIndex={-1}`); only the active section has no `hidden` attribute. Test: `src/core/web/ui/wizard.test.tsx`
 
-Catalogue (`/design-system?vak=patronen`):
+Catalog (`/design-system?vak=patronen`):
 
 - **stappenformulier/AC-14** — The example "Stappenformulier" shows three steps with the literal texts from
   "Reuse and UX", is reachable via the search function and the source index (`check:catalogus` and
@@ -162,7 +162,7 @@ Build in one PR with this spec (R-WORK-18):
 - `src/core/web/copy/ui.ts` — four new keys for "Volgende", "Vorige", "Versturen" and the step heading;
   existing keys stay unchanged (`src/web/copy/woordenlijst.test.ts` covers them automatically).
 - `src/web/ui/index.ts` — export of `Wizard`, `WizardProps`, `WizardStep`.
-- `src/web/features/design-system/wizard-example.tsx` — new catalogue example.
+- `src/web/features/design-system/wizard-example.tsx` — new catalog example.
 - `src/web/features/design-system/wizard-example.test.tsx` — new; AC-14 to AC-16 within a memory router.
 - `src/web/features/design-system/vak-panels.tsx` — add the example to the tab "Patronen".
 - `src/web/features/design-system/example-targets.ts` — location `{ names: ['Wizard'], id: 'example-wizard',

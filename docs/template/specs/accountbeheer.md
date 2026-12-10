@@ -154,7 +154,7 @@ editing a profile, session management per device, searching and filtering in the
 
 - **Unit:** `can()` per permission × role × session strength; zod schemas (email, role, password length equal to `limits.ts`); copy word list.
 - **pgTAP:** every policy by name (`user_roles_select_own`, `user_roles_select_admin`, policy `to app_definer`); `app.accounts` only for an admin with MFA;
-  last-admin trigger; function catalogue and RLS invariants.
+  last-admin trigger; function catalog and RLS invariants.
 - **Integration (`pnpm test:db`):** per route a test per forbidden role (`FORBIDDEN`) and for an admin without MFA (`MFA_REQUIRED`); invalid input;
   race tests "invite the same address twice" and "last two admins"; `/api/dev/login-as` 404 outside `local`; seed guard.
 - **E2E (`pnpm ui:check`, real stack, CSP on):** AC-1 to AC-8 and AC-10, with the invitation mail from Mailpit; axe at 375 and 1280 px for
