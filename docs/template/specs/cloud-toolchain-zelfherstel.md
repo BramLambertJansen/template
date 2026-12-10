@@ -91,8 +91,8 @@ Visible text, verbatim (one line, `<…>` filled in):
 - Unexpected error in the hook itself: `✗ toolchain-herstel faalde: <melding> (meld dit; de sessie start gewoon)`.
 - Everything right, or no cloud, or no `startup`: no output.
 - `feiten.mjs` in the cloud on a deviating Node or pnpm version (one repair route; replaces the repair texts per
-  segment and the addition ", in de cloud `bash scripts/cloud-setup.sh`"):
-  `✗ toolchain ontbreekt: <reden>; <reden> → in de cloud waarschijnlijk een omgevingscache van vóór een pin-bump: start een nieuwe sessie (de startup-hook herstelt het), of de eigenaar wijzigt het veld "Setup script"; brengt deze branch zelf de hogere pin (pin-bump), dan helpt een nieuwe sessie niet: draai `mise exec -- <commando>` (de pre-push doet dat zelf), zie docs/ENVIRONMENT.md` (lesson #1087).
+  segment and the addition ", in the cloud `bash scripts/cloud-setup.sh`"):
+  `✗ toolchain missing: <reden>; <reden> → in the cloud probably an environment cache from before a pin bump: start a new session (the startup hook repairs it), or the owner changes the field "Setup script"; if this branch itself brings the higher pin (pin bump), a new session does not help: run `mise exec -- <commando>` (the pre-push does that itself), see docs/ENVIRONMENT.md` (lesson #1087).
 
 ## Design
 
@@ -251,7 +251,7 @@ Visible text, verbatim (one line, `<…>` filled in):
   `CLAUDE_CODE_REMOTE=true`. Test: `test/scripts/toolchain-cloudoorzaak.test.ts`
 - **cloud-toolchain-zelfherstel/AC-12** — `docs/ENVIRONMENT.md` says under "Opzetten" that the cache does not expire on a
   pin bump and that the startup hook then repairs if the input is equal to `main`, and "Problemen" has a heading for
-  `✗ toolchain ontbreekt` in the cloud with the cause (cache from before a pin bump), the lines of the hook and the repair
+  `✗ toolchain missing` in the cloud with the cause (cache from before a pin bump), the lines of the hook and the repair
   (new session; lasting: changing the "Setup script" field). `docs/framework.md` names ADR 0112 at R-TOOL-01.
   Test: `test/docs/cloud-toolchain-zelfherstel.test.ts`
 - **cloud-toolchain-zelfherstel/AC-13** — Given an error that the hook does not expect (for example a `deps.run` that throws an
@@ -325,7 +325,7 @@ and not on an import. Then AC-1 up to and including AC-13 with stubs, without a 
 code (R-PRIN-04).
 
 **Step 3 — after the merge, in the cloud**: (a) an environment with a cache from before a pin bump: a new session on
-a branch equal to `main` gives the `✓` line and `feiten.mjs` no `✗ toolchain ontbreekt`; (b) a second new session
+a branch equal to `main` gives the `✓` line and `feiten.mjs` no `✗ toolchain missing`; (b) a second new session
 on a renewed cache: no line; (c) an environment without a setup script (Node 22): the duration (M5) and whether the hook runs on Node 22.
 
 Result on 26 November 2026, after the merge of #1008, on the environment "template":

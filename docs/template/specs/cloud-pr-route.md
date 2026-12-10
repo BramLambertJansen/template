@@ -176,7 +176,7 @@ reviewer checks them against Design point 2.
 
 | Situation | Behaviour |
 |---|---|
-| A session on the environment Default | no toolchain; `feiten.mjs` reports `✗ toolchain ontbreekt` (F8) |
+| A session on the environment Default | no toolchain; `feiten.mjs` reports `✗ toolchain missing` (F8) |
 | PR text or title contains "merge", "reviews", "statuses" or "check-runs" | a `gh api` call is refused by `deny` or the role gate (R6); does not apply to the MCP tool |
 | A subagent calls `gh api` with `-f`, `-X POST` or `--hostname` | the role gate refuses (R10); outside the sandbox that is the only boundary |
 | The owner does not approve the prompt for the PR | no PR; the session reports it and tries no other route |

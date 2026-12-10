@@ -60,8 +60,8 @@ How it works:
 
 Messages verbatim, key `docs:zonder-prompt:<bestand>:<commando>`:
 
-- `<bestand>:<regel>: \`<commando>\` heet zonder prompt, maar staat niet in permissions.allow van .claude/settings.json`
-- `<bestand>:<regel>: \`<commando>\` heet zonder prompt, maar staat in permissions.<ask|deny> van .claude/settings.json`
+- `<bestand>:<regel>: \`<commando>\` is called zonder prompt, but is not in permissions.allow of .claude/settings.json`
+- `<bestand>:<regel>: \`<commando>\` is called zonder prompt, but is in permissions.<ask|deny> of .claude/settings.json`
 
 Without a tracked `.claude/settings.json` the check gives nothing; unreadable JSON gives one message with key
 `docs:zonder-prompt:settings`.
@@ -69,11 +69,11 @@ Without a tracked `.claude/settings.json` the check gives nothing; unreadable JS
 ## Acceptance criteria
 
 - **zonder-prompt/AC-1** — Given `docs/framework.md` with "`gh api *` zonder prompt", `gh api *` in `excludedCommands` and not in
-  `allow`, when `check-docs` runs, then a message with key `docs:zonder-prompt:docs/framework.md:gh api *` and "staat niet
-  in permissions.allow"; with `Bash(gh api *)` in `allow` no message. Test: `test/rails/check-docs-zonder-prompt.test.ts`
+  `allow`, when `check-docs` runs, then a message with key `docs:zonder-prompt:docs/framework.md:gh api *` and "is not in
+  permissions.allow"; with `Bash(gh api *)` in `allow` no message. Test: `test/rails/check-docs-zonder-prompt.test.ts`
 - **zonder-prompt/AC-2** — Given "`git commit`, `git push origin HEAD` en `pnpm pr:verify *` zonder prompt", all three in
   `excludedCommands` and covered by `allow`, when `check-docs` runs, then no message; with `Bash(pnpm pr:verify *)` also in
-  `ask` there is one, with "staat in permissions.ask". Test: `test/rails/check-docs-zonder-prompt.test.ts`
+  `ask` there is one, with "is in permissions.ask". Test: `test/rails/check-docs-zonder-prompt.test.ts`
 - **zonder-prompt/AC-3** — Given "`git status --short` zonder prompt", not in `excludedCommands` and not in `allow`, when
   `check-docs` runs, then no message; with `autoAllowBashIfSandboxed: false` there is one. Test: `test/rails/check-docs-zonder-prompt.test.ts`
 - **zonder-prompt/AC-4** — Given an ADR with status `geaccepteerd` and a claim outside `allow`, when `check-docs` runs, then

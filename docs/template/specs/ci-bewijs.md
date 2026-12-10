@@ -86,7 +86,7 @@ No UI. Changes:
      last 30 lines. A marker that falls within those last 30 lines does not come first.
    - The limit of 120 lines and the count line apply to the whole. Without a marker the output stays the same as now.
 4. **`scripts/kit/pr-verify.mjs`**: new export `roodMelding(nummer)` returns
-   `CI is rood; herstel de oorzaak en controleer de nieuwe commit (fouten per rode job: pnpm pr:log <nummer>)`.
+   `CI is red; fix the cause and check the new commit (errors per red job: pnpm pr:log <nummer>)`.
    `volgChecks` gets the PR number and throws that message on red.
 5. **Docs:**
    - `docs/operations/agent-doorloop.md`, at the review package: which runner evidence the main session passes along and what the hook
@@ -126,7 +126,7 @@ and read it with `Reflect.get`, as in `test/hooks/meting.test.ts`; the test star
   line 5 and `not ok 2 - x` on line 90 of 100, then that first line, `…` and the last 30 lines. Test:
   `test/scripts/ci-loguittreksel.test.ts`
 - **ci-bewijs/AC-7** — `roodMelding(12)` returns literally
-  `CI is rood; herstel de oorzaak en controleer de nieuwe commit (fouten per rode job: pnpm pr:log 12)`. Test:
+  `CI is red; fix the cause and check the new commit (errors per red job: pnpm pr:log 12)`. Test:
   `test/scripts/pr-verify-rood.test.ts`
 - **ci-bewijs/AC-8** — Given `pr:verify` as a subprocess with a `gh` stub on `PATH`, when the PR is merged
   (`merged: true`, `merge_commit_sha` set), then both the normal path and `--zonder-werkmap` stop with exit 1 and a

@@ -122,10 +122,10 @@ Point 5 ("Regels uit AGENTS.md: …") becomes `5. Nooit pushen, mergen of rebase
 - Output on stdout on success: one line, the path of the package relative to the repo root.
 - The headings of the package are in AC-15.
 - Messages on stderr, with exit code 1, except the last (exit code 0):
-  - `reviewpakket: ongeldige ref <waarde>`
-  - `reviewpakket: <waarde> is geen voorouder van HEAD; geef de laatst gereviewde commit`
-  - `reviewpakket: geen commits in <range>`
-  - `reviewpakket: de werkmap heeft niet-gecommitte wijzigingen; die staan niet in het pakket`
+  - `reviewpakket: invalid ref <waarde>`
+  - `reviewpakket: <waarde> is no ancestor of HEAD; give the last reviewed commit`
+  - `reviewpakket: no commits in <range>`
+  - `reviewpakket: the working tree has uncommitted changes; they are not in the package`
 - `.claude/agents/reviewer.md` step 1: ``bekijk het reviewpakket (anders `git diff origin/main...HEAD`)`` instead of
   ``bekijk `git diff origin/main...HEAD` ``; short, because `reviewer.md` stays within 3900 bytes.
 
@@ -230,14 +230,14 @@ Point 5 ("Regels uit AGENTS.md: …") becomes `5. Nooit pushen, mergen of rebase
   is empty if `.reviewpakket/` is ignored). Test: `test/scripts/reviewpakket.test.ts`
 - **agents-leveren/AC-15** — Given the same repo, with in the diff a changed `docs/template/specs/a.md` (example), a changed
   `src/a.ts` (example) and a changed `pnpm-lock.yaml`, when the package is made, then the headings are in this order:
-  `# Reviewpakket feat/x @ <sha7>`, the line `Basis: <sha7 van de merge-base>`, `## Spec`, `## Log`, `## Stat` and `## Diff`.
-  Under `## Spec` is `docs/template/specs/a.md`, without a spec in the diff the line `geen spec in de diff`, with `--spec <pad>`
+  `# Review package feat/x @ <sha7>`, the line `Base: <sha7 van de merge-base>`, `## Spec`, `## Log`, `## Stat` and `## Diff`.
+  Under `## Spec` is `docs/template/specs/a.md`, without a spec in the diff the line `no spec in the diff`, with `--spec <pad>`
   that path. `## Log` equals `git log --oneline <basis>..HEAD` and `## Stat` equals `git diff --stat <basis>..HEAD`. `## Diff`
   contains the diff of `src/a.ts` (example) and not that of `pnpm-lock.yaml`, but does contain the line
-  `Weggelaten (gegenereerd, staat in Stat): pnpm-lock.yaml`. Test: `test/scripts/reviewpakket.test.ts`
+  `Left out (generated, listed in Stat): pnpm-lock.yaml`. Test: `test/scripts/reviewpakket.test.ts`
 - **agents-leveren/AC-16** — Given the same repo with a third commit (the fix), when
   `node scripts/kit/reviewpakket.mjs --sinds <sha van commit 2>` runs, then the file is called
-  `.reviewpakket/feat-x-<sha7>-fix-<sha7 van commit 2>.md`. The second line is `Fixdiff sinds: <sha7 van commit 2>`, and Log,
+  `.reviewpakket/feat-x-<sha7>-fix-<sha7 van commit 2>.md`. The second line is `Fixdiff since: <sha7 van commit 2>`, and Log,
   Stat and Diff contain only commit 3. Test: `test/scripts/reviewpakket.test.ts`
 - **agents-leveren/AC-17** — Given the same repo, when the script runs with `--basis '-x'`, with `--basis 'a;b'`, with
   `--sinds <sha die geen voorouder van HEAD is>` or on a branch without commits after the base, then the exit code is 1, the

@@ -81,14 +81,14 @@ n/a — no external service of the app; pnpm fetches packages from the registry 
   `trap` from #997 are dropped from `cloud-setup.sh`.
 - Messages of `installeer`, verbatim:
   - network error (output contains `ERR_PNPM_FETCH_`, `ECONNREFUSED`, `ETIMEDOUT`, `ENOTFOUND` or `EAI_AGAIN`):
-    `✗ pnpm install mislukt (exit <n>): waarschijnlijk geen netwerk → docs/ENVIRONMENT.md, Problemen.`; with `cloud` a
-    second line follows, indented by two spaces: `→ staat netwerktoegang van de omgeving op Trusted (claude.ai/code)? Is de proxy bereikbaar?`
-  - otherwise: `✗ pnpm install mislukt (exit <n>): zie de pnpm-fout hierboven → docs/ENVIRONMENT.md, Problemen.`
-  - base directory cannot be created: `✗ pnpm-installeer: <map> niet aan te maken (<reden>); controleer TMPDIR`, exit 1.
-  - stopped by a signal: `✗ pnpm install gestopt door <SIGNAAL>`, exit 128 plus the signal number.
+    `✗ pnpm install failed (exit <n>): probably no network → docs/ENVIRONMENT.md, Problemen.`; with `cloud` a
+    second line follows, indented by two spaces: `→ is the network access of the environment set to Trusted (claude.ai/code)? Is the proxy reachable?`
+  - otherwise: `✗ pnpm install failed (exit <n>): see the pnpm error above → docs/ENVIRONMENT.md, Problemen.`
+  - base directory cannot be created: `✗ pnpm-installeer: <map> cannot be created (<reden>); check TMPDIR`, exit 1.
+  - stopped by a signal: `✗ pnpm install stopped by <SIGNAAL>`, exit 128 plus the signal number.
 - **Terminal.** If stdout of the process is a terminal, pnpm gets stdin, stdout and stderr of that terminal
   (progress bar and colour, as before this module); the module then cannot classify the output and on an error always reports
-  "zie de pnpm-fout hierboven". Without a terminal (cloud, CI, tests) the output runs through the module, which passes it on and classifies it.
+  "see the pnpm error above". Without a terminal (cloud, CI, tests) the output runs through the module, which passes it on and classifies it.
 - **Signals.** SIGINT, SIGTERM and SIGHUP sent to the module are passed on to pnpm. The module waits until pnpm stops, cleans up
   the base directory of `setup` and stops with the message above.
 
@@ -122,8 +122,8 @@ n/a — no external service of the app; pnpm fetches packages from the registry 
   `scripts/bootstrap.sh`) and `fail "draai eerst pnpm install"` (`scripts/check-image.sh`). The test also runs the rule on the
   current `scripts/` and expects `scripts/kit/pnpm-installeer.mjs` as the only hit. Test: `test/scripts/pnpm-installeer.test.ts`
 - **pnpm-sandbox/AC-6** — Given a pnpm stub on `PATH` that writes `ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK` and exits with 1,
-  when the CLI runs, then the exit code is 1 and the message "zie de pnpm-fout hierboven" is on stderr, without "waarschijnlijk geen
-  netwerk". With `ERR_PNPM_FETCH_404` it says "waarschijnlijk geen netwerk", and with `--cloud` also the second line about Trusted and the proxy. Test: `test/scripts/pnpm-installeer.test.ts`
+  when the CLI runs, then the exit code is 1 and the message "see the pnpm error above" is on stderr, without "probably no
+  network". With `ERR_PNPM_FETCH_404` it says "probably no network", and with `--cloud` also the second line about Trusted and the proxy. Test: `test/scripts/pnpm-installeer.test.ts`
 - **pnpm-sandbox/AC-7** — Given a `TMPDIR` under a directory that is not writable (for example `/proc/nee`), when the
   CLI starts with `--modus werkmap` and also with `--modus setup`, then the exit code is 1 each time with the base directory message and pnpm has not started. Test: `test/scripts/pnpm-installeer.test.ts`
 - **pnpm-sandbox/AC-8** — `stdioVoor(terminal)` returns `['inherit', 'inherit', 'inherit']` if `terminal` is true and
@@ -132,7 +132,7 @@ n/a — no external service of the app; pnpm fetches packages from the registry 
   (a pseudo-terminal), then the stub reports a terminal; without `script` it does not. Test: `test/scripts/pnpm-installeer.test.ts`
 - **pnpm-sandbox/AC-9** — Given a pnpm stub that writes its pid and then sleeps 60 s, when the CLI runs with
   `--modus setup` and receives SIGTERM after the stub has started, then the CLI stops within 5 s with exit code 143 and
-  `✗ pnpm install gestopt door SIGTERM` on stderr, the stub process no longer exists and there is no
+  `✗ pnpm install stopped by SIGTERM` on stderr, the stub process no longer exists and there is no
   `pnpm-setup-` directory left under `TMPDIR`. The same with SIGINT gives exit code 130 and with SIGHUP 129. The signal
   handlers are registered before the base directory is created and removed only after its cleanup, so a signal in
   between does not leave it behind. Test: `test/scripts/pnpm-installeer.test.ts`
@@ -147,7 +147,7 @@ n/a — no external service of the app; pnpm fetches packages from the registry 
 | `cloud-setup.sh` at container start as root, `TMPDIR` empty | `setup` creates `mkdtemp` under `/tmp`, only for the lock; the store stays the usual one, so the session uses the same store. |
 | `XDG_RUNTIME_DIR` already exists in the environment | The CLI overrides it with its own directory, as `worktree-install.mjs` does now. |
 | An installation via `pnpm i`, `pnpm add` or a command from a variable | AC-5 does not see that (residual risk); the import requirement in AC-5 covers the known second place, `worktree-install.mjs`. |
-| pnpm is missing from `PATH` | The same message as now in `worktree-install.mjs` (`pnpm ontbreekt of start niet … zie scripts/bootstrap.sh`), exit 1. |
+| pnpm is missing from `PATH` | The same message as now in `worktree-install.mjs` (`pnpm is missing or does not start … see scripts/bootstrap.sh`), exit 1. |
 
 ## Also affects
 
