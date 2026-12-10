@@ -193,4 +193,10 @@
     "Notification": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/melding.mjs\"", "timeout": 10 }] }]
   },
   "statusLine": { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/statusregel.mjs\"" }
+},
+"enabledPlugins": {
+  "superpowers@synced": false,
+  "product-management@synced": false,
+  "data@synced": false,
+  "explanatory-output-style@synced": false
 }
