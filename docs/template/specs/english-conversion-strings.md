@@ -328,7 +328,10 @@ Check rules, part A:
 1. Kind `strings`: A4 compares the token stream of a code file (`.ts .tsx .mts .cts .js .jsx .mjs .cjs`) where the text
    of each string literal, no-substitution template, template head, middle and tail, test name and regex body may
    change; every other token, the `${…}` boundaries and their expressions, the regex flags and JSX text stay
-   byte-equal. A `.json` file: values may change, keys and structure stay. A `.sql` file: quoted literals may change,
+   byte-equal. Two Prettier side effects of a literal's new length or content are no change: a trailing comma
+   directly before `)`, `]` or `}` counts as absent on both sides (a comma that ends an array hole, `[a,,]` or `[,]`,
+   stays), and the delimiter of a plain string literal (`'…'` or `"…"`) is free; a switch to or from a template
+   literal stays red (`scripts/kit/invariance-tokens.mjs`, `withoutTrailingCommas`). A `.json` file: values may change, keys and structure stay. A `.sql` file: quoted literals may change,
    dollar-quoted bodies are compared as text with their comments removed by the scanner of phase 5. The `#` files of
    phase 5 rule 2: quoted values and the argument text of `echo` and `printf` may change, commands, keys and options
    stay; a here-document body and an empty gap beside a shell expansion stay code, and a YAML value (quoted, plain
