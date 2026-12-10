@@ -181,7 +181,7 @@ owner decision (owner path, `docs/framework.md` R-REPO-03).
 The sandbox reads `sandbox.excludedCommands` from the `.claude/settings.json` and `.claude/settings.local.json` of the directory in which
 the session started (`CLAUDE_PROJECT_DIR`), not from the worktree in which you work, unless the session started there. The role gate demands the commit and push form from the settings of
 `main` (the anchor). If that project directory lags behind `main` (a main checkout with old settings while you work in a worktree),
-then the demanded form also runs in the sandbox. Session-start reports that drift ("wijkt af van main in
+then the demanded form also runs in the sandbox. Session-start reports that drift ("differs from main in
 sandbox.excludedCommands"), and a network form refusal names the missing patterns (spec rolhek-leerpunten/AC-6, AC-7;
 `lokaleNetwerkvormen` in `rails/hooks/lib/rolhek-context.mjs`). The role gate does not read settings at user level (`~/.claude/settings.json`) or
 managed settings; if the pattern is only there, the message is false. Without `CLAUDE_PROJECT_DIR`
@@ -189,7 +189,7 @@ managed settings; if the pattern is only there, the message is false. Without `C
 
 1. Your own terminal, in the main checkout (the directory in which the session started, without pending changes): go to `main`
    and fetch it. Expected: `Switched to branch 'main'` and a fast-forward, or `Already up to date`.
-2. Then start a new session. Expected: session-start no longer reports "wijkt af van main".
+2. Then start a new session. Expected: session-start no longer reports "differs from main".
 
 ```bash
 git switch main
