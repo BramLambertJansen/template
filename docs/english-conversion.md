@@ -325,12 +325,13 @@ the templates.
 - [ ] Script output, test names and non-UI strings per area (A2, A3, A6).
 - [x] The spec templates `docs/specs/_template.md`, `docs/specs/_mini.md` and `scripts/kit/templates/spec.md.tmpl`
       together with the three tests that pin their headings, in one PR with owner approval.
-- [ ] The other templates `docs/adr/_template.md`, `docs/ontwerp/_template.md` (its headings are pinned by
+- [x] The other templates `docs/adr/_template.md`, `docs/ontwerp/_template.md` (its headings are pinned by
       `test/rails/ontwerp-overnemen-skill.test.ts`) and `.github/pull_request_template.md` (read by the lesson scripts),
-      moved here from phase 4 (owner, 2026-12-06).
-- [ ] Translate the visible text of the lesson issue form in `.github/ISSUE_TEMPLATE/leerpunt.yml`, including the form
+      moved here from phase 4 (owner, 2026-12-06) (`test/scripts/english-strings-z.test.ts`).
+- [x] Translate the visible text of the lesson issue form in `.github/ISSUE_TEMPLATE/leerpunt.yml`, including the form
       name, title prefix, descriptions, field labels and dropdown options. Prove that the lesson scripts read a
-      submission from the English form. The file name and applied GitHub label move in phase 8.
+      submission from the English form. The file name and applied GitHub label move in phase 8
+      (`test/scripts/english-strings-z.test.ts`).
 
 Each PR ticks its own line with the test file that proves it; part Y ticks the spec-template box, part Z the boxes of
 the other templates and the issue form, and the last translation part ticks the first box.
@@ -366,7 +367,8 @@ the other templates and the issue form, and the last translation part ticks the 
 - [ ] Part W: `db/tests`.
 - [ ] Part X: `test/rails/fixtures/`.
 - [x] Part Y: the spec templates (owner approval), 3 files (`test/scripts/english-strings-y.test.ts`).
-- [ ] Part Z: the ADR, design and PR templates and the lesson issue form (owner approval).
+- [x] Part Z: the ADR, design and PR templates and the lesson issue form (owner approval), 4 files
+      (`test/scripts/english-strings-z.test.ts`).
 
 "Beschermd pad" in a message becomes **gate path** or **owner path**, whichever axis the message means (glossary:
 `gate-pad`, `eigenaarpad`), never "protected path" (owner, 2026-12-08, #1350). The part that translates the file does it:
