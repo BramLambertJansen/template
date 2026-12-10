@@ -1,119 +1,120 @@
 ---
-status: voorstel # voorstel | goedgekeurd | vervallen — alleen de eigenaar zet goedgekeurd; gebouwd volgt uit de AC-dekking (ADR 0104)
+status: proposed # proposed | approved | withdrawn — only the owner sets approved; built follows from the AC coverage (ADR 0104)
 namespace: __naam__
 ---
 
 # __naam__
 
-Skelet van `pnpm new:resource __naam__` (fase 1, ADR 0047). Routes, permissies en de tabel zijn afgeleid uit de naam; de
-vragen onder "Open vragen" (bewust vooraan, anders dan in `_template.md`) beantwoordt de eigenaar. Elke kop blijft staan en
-heeft inhoud; is een kop niet van toepassing, schrijf dan "n.v.t. — reden" (spec spec-koppen). Ontbreekt een antwoord, dan
-vraagt de agent het. Na `goedgekeurd` maakt `pnpm new:resource __naam__ --rollen <rollen>` het contract, de 501-handlers,
-de migratie, de queries, het scherm, de route en het menu-item; de tests schrijft de tester.
+Skeleton of `pnpm new:resource __naam__` (phase 1, ADR 0047). Routes, permissions and the table are derived from the
+name; the owner answers the questions under "Open questions" (first on purpose, unlike in `_template.md`). Every heading
+stays and has content; if a heading does not apply, write "n/a — reason" (spec spec-koppen). If an answer is missing,
+the agent asks for it. After `approved`, `pnpm new:resource __naam__ --rollen <rollen>` makes the contract, the 501
+handlers, the migration, the queries, the screen, the route and the menu item; the tester writes the tests.
 
-## Open vragen
+## Open questions
 
-- **OV-1 ⚠ open** — de eigenaar beantwoordt de onderstaande vragen; daarna gaat OV-1 op `✅ besloten` (pas dan laat `check-docs` `goedgekeurd` toe); opties: zie de vragen (geen aanbeveling: de eigenaar kiest)
-- **Rollen:** welke rollen mogen `__naam__:read` en `__naam__:write`? (wordt `--rollen`; de generator kiest niet zelf)
-- **Velden:** welke kolommen, met type, grens (`src/shared/limits.ts`) en of de gebruiker ze bij aanmaken en wijzigen zet?
-- **Admin:** ziet een admin rijen van anderen? Zo ja: een aparte policy `__tabel___select_admin` met
-  `(select app.is_mfa_admin())`, nooit `using (true)` (review tabelpatroon, B2).
-- **Verwijderd account:** wat gebeurt er met de rijen als het account weg is? Standaard gaan ze mee (`on delete cascade`);
-  geldt er een bewaarplicht, dan iets anders (review tabelpatroon, B3).
-- **Zoeken en filters:** op welke velden zoekt `q`, en welke filters (enum uit het contract) krijgt de lijst? De standaard is alleen
-  zoeken en de sorteringen `nieuwste` en `oudste`.
-- **Teksten:** paginatitel, menu-item, lege lijst, kolommen, knoppen en meldingen, letterlijk.
+- **OV-1 ⚠ open** — the owner answers the questions below; then OV-1 goes to `✅ decided` (only then does `check-docs` allow `approved`); options: see the questions (no recommendation: the owner chooses)
+- **Roles:** which roles may `__naam__:read` and `__naam__:write`? (becomes `--rollen`; the generator does not choose by itself)
+- **Fields:** which columns, with type, limit (`src/shared/limits.ts`) and whether the user sets them on create and update?
+- **Admin:** does an admin see rows of others? If so: a separate policy `__tabel___select_admin` with
+  `(select app.is_mfa_admin())`, never `using (true)` (table-pattern review, B2).
+- **Deleted account:** what happens to the rows when the account is gone? By default they go with it (`on delete cascade`);
+  if a retention duty applies, something else (table-pattern review, B3).
+- **Search and filters:** which fields does `q` search, and which filters (an enum from the contract) does the list get? The
+  default is search only and the sorts `nieuwste` and `oudste`.
+- **Texts:** page title, menu item, empty list, columns, buttons and messages, verbatim.
 
-## Doel
+## Goal
 
-<één zin>
+<one sentence>
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-Een gebruiker ziet, wijzigt en verwijdert alleen eigen rijen (RLS op `owner_id`). Rollen per permissie: zie "Open vragen".
+A user sees, changes and deletes only their own rows (RLS on `owner_id`). Roles per permission: see "Open questions".
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-Tabel `public.__tabel__`: `id uuid` (`gen_random_uuid()`, brand `__Naam__Id` in `db/ids.json`), `owner_id text`
-(`app.current_user_id()`, verwijst naar `better_auth."user"`, `on delete cascade`), `created_at timestamptz`, plus de velden
-uit "Open vragen". Index op `owner_id`. RLS aan en geforceerd.
+Table `public.__tabel__`: `id uuid` (`gen_random_uuid()`, brand `__Naam__Id` in `db/ids.json`), `owner_id text`
+(`app.current_user_id()`, references `better_auth."user"`, `on delete cascade`), `created_at timestamptz`, plus the
+fields from "Open questions". Index on `owner_id`. RLS enabled and forced.
 
-- Grants aan `app_authenticated`: `select` en `delete` op de tabel; `insert` en `update` alleen op de velden, nooit op
-  `id`, `owner_id` of `created_at` (review tabelpatroon, A1/A2).
-- Policies: `__tabel___select_own`, `__tabel___insert_own`, `__tabel___update_own`, `__tabel___delete_own`, elk met
+- Grants to `app_authenticated`: `select` and `delete` on the table; `insert` and `update` only on the fields, never on
+  `id`, `owner_id` or `created_at` (table-pattern review, A1/A2).
+- Policies: `__tabel___select_own`, `__tabel___insert_own`, `__tabel___update_own`, `__tabel___delete_own`, each with
   `owner_id = (select app.current_user_id())`.
 
-## Routes en foutcodes
+## Routes and error codes
 
-| Methode | Pad | Permissie | Foutcodes |
+| Method | Path | Permission | Error codes |
 |---|---|---|---|
 | GET | /api/__naam__ | __naam__:read | UNAUTHENTICATED, FORBIDDEN, MFA_REQUIRED, VALIDATION |
 | POST | /api/__naam__ | __naam__:write | UNAUTHENTICATED, FORBIDDEN, MFA_REQUIRED, VALIDATION |
 | PATCH | /api/__naam__/:id | __naam__:write | UNAUTHENTICATED, FORBIDDEN, MFA_REQUIRED, VALIDATION, NOT_FOUND |
 | DELETE | /api/__naam__/:id | __naam__:write | UNAUTHENTICATED, FORBIDDEN, MFA_REQUIRED, VALIDATION, NOT_FOUND |
 
-Padparameter `:id`: de tabel gebruikt een UUID. Het gegenereerde contract controleert de UUID-vorm met
-`__naamCamel__IdParam` (`z.uuid().pipe(__Naam__Id)`): een ongeldige id, ook `..%2F..%2Fx`, geeft `VALIDATION` vóór de handler.
-Beschrijf bij externe aanroepen ook validatie vóór die aanroep en de foutvolgorde van eventuele voor-stappen.
-Neem gecombineerde foutgevallen als acceptatiecriteria op volgens "Padparameters en foutvolgorde" in `docs/gouden-pad.md`.
+Path parameter `:id`: the table uses a UUID. The generated contract checks the UUID shape with
+`__naamCamel__IdParam` (`z.uuid().pipe(__Naam__Id)`): an invalid id, also `..%2F..%2Fx`, gives `VALIDATION` before the
+handler. For external calls also describe the validation before that call and the error order of any preceding steps.
+Include combined error cases as acceptance criteria following "Padparameters en foutvolgorde" in `docs/gouden-pad.md`.
 
-Een rij van een ander bestaat voor de gebruiker niet: `NOT_FOUND`, niet `FORBIDDEN`. De lijst heeft een vaste paginagrootte
-(`__NAAM___PAGE_SIZE`, hooguit `MAX_PAGE_SIZE`), accepteert `limit` tot die grens en heeft een cursor.
+A row of someone else does not exist for the user: `NOT_FOUND`, not `FORBIDDEN`. The list has a fixed page size
+(`__NAAM___PAGE_SIZE`, at most `MAX_PAGE_SIZE`), accepts `limit` up to that limit and has a cursor.
 
-Zoeken en sorteren (spec lijstpagina): `GET` neemt `/api/__naam__?q=&sort=&cursor=` (`q` zoekt, `sort` is `nieuwste` of `oudste`).
-De cursor is aan de sortering gebonden: een cursor van een andere sortering, een vreemde cursor of een ongeldige `sort` geeft `VALIDATION`; de route decodeert hem met `decodeListCursor`.
-Een nieuwe sortering krijgt in `cursorKeys` de maximale lengte van elk sleuteldeel; `defineListSearch` weigert bij het laden een sleutel die niet in `MAX_CURSOR_LENGTH` past (spec lijstpagina, sleutelbudget).
-In `q` worden `%`, `_` en `\` ge-escaped (`containsPattern`), zodat ze letterlijk worden gezocht. Velden en filters: zie "Open vragen", vraag "Zoeken en filters".
+Search and sort (spec lijstpagina): `GET` takes `/api/__naam__?q=&sort=&cursor=` (`q` searches, `sort` is `nieuwste` or `oudste`).
+The cursor is bound to the sort: a cursor of another sort, a foreign cursor or an invalid `sort` gives `VALIDATION`; the route decodes it with `decodeListCursor`.
+A new sort gets in `cursorKeys` the maximum length of each key part; `defineListSearch` refuses at load time a key that does not fit in `MAX_CURSOR_LENGTH` (spec lijstpagina, key budget).
+In `q`, `%`, `_` and `\` are escaped (`containsPattern`), so that they are searched literally. Fields and filters: see "Open questions", question "Search and filters".
 
-## Koppeling
+## Integration
 
-n.v.t. — geen externe dienst.
+n/a — no external service.
 
-## Kopieer de vorm van
+## Copy the shape of
 
-Per regel een bestaand pad uit `docs/gouden-pad.md` (accountbeheer) en wat je overneemt; `check-docs` controleert het pad.
+Per line an existing path from `docs/gouden-pad.md` (account management) and what you take over; `check-docs` checks the
+path.
 
-- `src/api/routes/accounts.ts` — de vorm van een route met `defineRoute`, permissie en foutcodes
-- `src/api/routes/files.ts` — eigen rij verwijderen onder RLS, en wijzigen naar analogie: `.returning()`, 0 rijen is `NOT_FOUND`
-- `src/web/features/files/files-page.tsx` — de lijst met `DataTable` en `loadMore` binnen `AsyncView`
+- `src/api/routes/accounts.ts` — the shape of a route with `defineRoute`, permission and error codes
+- `src/api/routes/files.ts` — deleting an own row under RLS, and updating by analogy: `.returning()`, 0 rows is `NOT_FOUND`
+- `src/web/features/files/files-page.tsx` — the list with `DataTable` and `loadMore` inside `AsyncView`
 
-## Hergebruik en UX
+## Reuse and UX
 
-- Bestaande componenten: `PageHeader`, `AsyncView` (met `refresh`, zodat een mislukte "Meer laden" de lijst laat staan),
-  `DataTable` met `loadMore`, `ListToolbar` en `useListSearch` voor zoeken en sorteren in de search params
+- Existing components: `PageHeader`, `AsyncView` (with `refresh`, so that a failed load of more rows keeps the list),
+  `DataTable` with `loadMore`, `ListToolbar` and `useListSearch` for search and sort in the search params
   (`node scripts/kit/feiten.mjs componenten`).
-- Staten per scherm: laden, leeg, fout, bezig, gelukt, verouderd
-- Alle zichtbare tekst letterlijk: zie "Open vragen".
-- Focusvolgorde en toetsenbord:
+- States per screen: loading, empty, error, busy, success, stale
+- All visible text verbatim: see "Open questions".
+- Focus order and keyboard:
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-Elk criterium eindigt met `Toets:` en het testbestand dat `__naam__/AC-n` noemt, met `(nieuw)` erachter zolang het niet
-bestaat. Een nieuwe of gewijzigde AC zonder geldige `Toets:` maakt `pnpm ratchet` meteen rood. Noemt een test het id, dan
-is de AC gebouwd; in de PR die haar bouwt of wijzigt, moet het `Toets:`-pad dan bestaan, zonder `(nieuw)`, en het id
-noemen, anders is `pnpm ratchet` rood (spec ac-toets, AC-7). Is het bewijs alleen een CI-uitslag of een stap in de PR, dan
-is het geen criterium maar een regel in het Testplan.
+Every criterion ends with `Test:` and the test file that names `__naam__/AC-n`, with `(new)` after it as long as it does
+not exist. A new or changed AC without a valid `Test:` turns `pnpm ratchet` red at once. When a test names the id, the AC
+is built; in the PR that builds or changes it, the `Test:` path must then exist, without `(new)`, and name the id,
+otherwise `pnpm ratchet` is red (spec ac-toets, AC-7). If the proof is only a CI result or a step in the PR, it is no
+criterion but a line in the Test plan.
 
-- **__naam__/AC-1** — Gegeven … wanneer … dan … Toets: `test/api/__naam__.int.test.ts` (nieuw)
+- **__naam__/AC-1** — Given … when … then … Test: `test/api/__naam__.int.test.ts` (new)
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 |---|---|---|
-| Rij van een ander opvragen, wijzigen of verwijderen | bestaat niet | NOT_FOUND |
+| Reading, changing or deleting a row of someone else | does not exist | NOT_FOUND |
 
-## Raakt ook
+## Also affects
 
-- `src/shared/contracts/__naam__.ts` (`defineListSearch`), de lijstquery in `src/api/routes/__naam__.ts` en `ListToolbar` in het scherm.
-- Menu-item per rol in `src/web/lib/nav.ts` en de menutest in `src/web/routes.test.tsx`.
+- `src/shared/contracts/__naam__.ts` (`defineListSearch`), the list query in `src/api/routes/__naam__.ts` and `ListToolbar` in the screen.
+- Menu item per role in `src/web/lib/nav.ts` and the menu test in `src/web/routes.test.tsx`.
 
-## Buiten scope
+## Out of scope
 
-<wat deze resource bewust niet doet; anders n.v.t. — reden>
+<what this resource deliberately does not do; otherwise n/a — reason>
 
-## Testplan
+## Test plan
 
-- pgTAP per policy (`db/tests/__tabel__.sql`), met de rijen "Wat standhoudt" en A1/A2 uit de review tabelpatroon.
-- Integratietests (`test/api/__naam__.int.test.ts`): per verboden rol `FORBIDDEN`, een admin zonder MFA `MFA_REQUIRED`,
-  ongeldige invoer `VALIDATION`, elk acceptatiecriterium.
-- E2E per acceptatiecriterium met axe op 375 en 1280 px (`e2e/__naam__.spec.ts`).
+- pgTAP per policy (`db/tests/__tabel__.sql`), with the rows under `Wat standhoudt` and A1/A2 from the table-pattern review.
+- Integration tests (`test/api/__naam__.int.test.ts`): per forbidden role `FORBIDDEN`, an admin without MFA
+  `MFA_REQUIRED`, invalid input `VALIDATION`, every acceptance criterion.
+- E2E per acceptance criterion with axe at 375 and 1280 px (`e2e/__naam__.spec.ts`).
