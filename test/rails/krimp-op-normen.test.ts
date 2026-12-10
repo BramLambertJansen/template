@@ -208,7 +208,7 @@ function repo(bestanden: Record<string, string>): string {
 }
 
 describe('krimp-op-normen/AC-5: zonder basis rood, lokaal en in CI', { timeout: 60_000 }, () => {
-  // CHANGED (gate-basis/AC-5): without origin/main docs:normen:geen-basis is red locally too (`<wat>: geen basis: …`);
+  // CHANGED (gate-basis/AC-5): without origin/main docs:normen:geen-basis is red locally too (`<wat>: no base: …`; AC text holds);
   // there is no "let op" message in docsMeldingen any more.
   test('krimp-op-normen/AC-5 zonder origin/main', async () => {
     const dir = repo({ 'docs/framework.md': BOEK });
@@ -221,14 +221,15 @@ describe('krimp-op-normen/AC-5: zonder basis rood, lokaal en in CI', { timeout: 
       { cwd: dir, encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: 'true' } },
     );
     expect(ci.stdout).toContain('docs:normen:geen-basis');
-    expect(ci.stdout).toContain('geen basis: ');
+    expect(ci.stdout).toContain('no base: ');
     const vorig = process.env['GITHUB_ACTIONS'];
     process.env['GITHUB_ACTIONS'] = '';
     try {
       const lokaal = await docsKrimp(dir);
       expect(lokaal.map(({ key }) => key)).toStrictEqual(['docs:normen:geen-basis']);
-      expect(lokaal[0]?.message).toContain('geen basis: ');
+      expect(lokaal[0]?.message).toContain('no base: ');
       expect((await docsMeldingen(dir)).join('\n')).not.toContain('geen merge-base');
+      expect((await docsMeldingen(dir)).join('\n')).not.toContain('no base:');
     } finally {
       process.env['GITHUB_ACTIONS'] = vorig;
     }
