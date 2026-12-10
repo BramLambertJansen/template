@@ -188,7 +188,7 @@ of `.claude/gates.json`, and the role gate then fails closed itself. This keeps 
   `gh api "repos/{owner}/{repo}/commits/<sha>/check-runs" --jq .total_count` and `Bash(gh api */check-runs*)` in
   `permissions.deny` gives "is in permissions.deny of .claude/settings.json". Test: `test/rails/check-docs-recept-rolhek.test.ts`
 - **agent-recepten/AC-5** — Given a card with `gh api repos/{owner}/{repo}/pulls/<nr>/comments --jq '.[].id'`, when
-  `check-docs` runs, then the message "zet een endpoint met {owner} of {repo} tussen aanhalingstekens"; with the endpoint in
+  `check-docs` runs, then the message "put an endpoint with {owner} or {repo} in quotes"; with the endpoint in
   double or single quotes none; the same form without quotes in a SKILL.md gives the same message.
   Test: `test/rails/check-docs-recept-rolhek.test.ts`
 - **agent-recepten/AC-6** — Given `pnpm pr:merge <nr>` in a SKILL.md, when `check-docs` runs, then no message
