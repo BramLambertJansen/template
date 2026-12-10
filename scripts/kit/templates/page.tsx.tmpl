@@ -15,11 +15,11 @@ import {
 } from '#web/ui/index.ts';
 import { use__Naam__ } from './queries.ts';
 
-// Resource __naam__ (spec docs/specs/__naam__.md), gemaakt door pnpm new:resource.
-// De lijst met zoeken en sorteren in de search params (spec lijstpagina), via AsyncView (laden, leeg, fout) en DataTable
-// met loadMore (spec resource-generator): één lijstpatroon, vorm src/web/features/files/files-page.tsx. `refresh` laat de
-// geladen rijen staan als "Meer laden" of een herhaalde ophaling met een serverfout mislukt. Kolommen, filters en acties
-// volgen uit de spec.
+// Resource __naam__ (spec docs/specs/__naam__.md), made by pnpm new:resource.
+// The list with search and sort in the search params (spec lijstpagina), via AsyncView (loading, empty, error) and DataTable
+// with loadMore (spec resource-generator): one list pattern, shape src/web/features/files/files-page.tsx. `refresh` keeps the
+// loaded rows when "Meer laden" or a repeated fetch fails with a server error. Columns, filters and actions
+// follow from the spec.
 const sortOptions: readonly SelectOption[] = [
   { value: 'nieuwste', label: copy.__naamCamel__.sorts.nieuwste },
   { value: 'oudste', label: copy.__naamCamel__.sorts.oudste },
@@ -33,10 +33,10 @@ const columns: readonly DataTableColumn<__Naam__Item>[] = [
 
 export function __Naam__Page() {
   const list = useListSearch();
-  // De router laat ongeldige sleutels uit de URL staan: opnieuw schonen vóór gebruik.
+  // The router leaves invalid keys from the URL in place: clean again before use.
   const route = __naamCamel__Search.web.parse(useSearch({ from: '/_app/__naam__' }));
   const query = use__Naam__(route);
-  // Voegt de app filters toe, breid dan deze voorwaarde uit, zoals `filtered` in src/web/features/accounts/accounts-page.tsx.
+  // When the app adds filters, extend this condition, like `filtered` in src/web/features/accounts/accounts-page.tsx.
   const filtered = route.q !== undefined;
   return (
     <div className="flex flex-col gap-6">

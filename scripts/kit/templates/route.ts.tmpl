@@ -7,23 +7,23 @@ import {
 } from '#shared/contracts/__naam__.ts';
 import { defineRoute } from '../kit.ts';
 
-// Resource __naam__ (spec docs/specs/__naam__.md), gemaakt door pnpm new:resource.
-// Werkstraat-stap 2 (framework §8): elke route geeft 501 tot de developer hem bouwt; de tester schrijft de tests eerst.
-// De tabel public.__tabel__ komt na pnpm db:generate in src/api/db/schema.ts. De lijst geeft `input.limit` rijen (vraag er
-// één meer op om te zien of er een volgende pagina is), niet de constante zelf: het contract begrenst `limit` op
-// __NAAM___PAGE_SIZE (limits.ts) en vult die waarde in als de client niets stuurt.
-// De lijst (spec lijstpagina): sorteer op (aangemaakt, id) en houd de cursor per sortering. Decodeer de cursor met
-// `decodeListCursor` en maak `q` geschikt voor ilike met `containsPattern`, beide uit '#core/api/route/list-query.ts' (een
-// eigen kopie weigert de rail lijstquery). Maak de cursor met `__naamCamel__Search.encodeCursor(sort, [aangemaakt, id])`,
-// niet met de losse `encodeCursor`: die volgt `cursorKeys` uit het contract.
+// Resource __naam__ (spec docs/specs/__naam__.md), made by pnpm new:resource.
+// Workflow step 2 (framework §8): every route returns 501 until the developer builds it; the tester writes the tests first.
+// The table public.__tabel__ appears in src/api/db/schema.ts after pnpm db:generate. The list returns `input.limit` rows (fetch
+// one more to see whether there is a next page), not the constant itself: the contract caps `limit` at
+// __NAAM___PAGE_SIZE (limits.ts) and fills in that value when the client sends nothing.
+// The list (spec lijstpagina): sort on (aangemaakt, id) and keep the cursor per sort. Decode the cursor with
+// `decodeListCursor` and make `q` fit for ilike with `containsPattern`, both from '#core/api/route/list-query.ts' (an
+// own copy is refused by the rail lijstquery). Make the cursor with `__naamCamel__Search.encodeCursor(sort, [aangemaakt, id])`,
+// not with the separate `encodeCursor`: that one follows `cursorKeys` from the contract.
 function notImplemented(): never {
   throw new AppError('NOT_IMPLEMENTED');
 }
 
 export const __naamCamel__ListRoute = defineRoute(__naamCamel__ListContract, notImplemented);
 export const __naamCamel__CreateRoute = defineRoute(__naamCamel__CreateContract, notImplemented);
-// Verwijderen van de eigen rij (vorm: `src/api/routes/files.ts`), en wijzigen naar analogie: één delete of update onder RLS
-// met `.returning()`; 0 rijen betekent dat de rij niet bestaat of van een ander is, dus `NOT_FOUND`, geen select vooraf en
-// geen FORBIDDEN.
+// Deleting the own row (shape: `src/api/routes/files.ts`), and updating by analogy: one delete or update under RLS
+// with `.returning()`; 0 rows means the row does not exist or belongs to someone else, so `NOT_FOUND`, no select beforehand and
+// no FORBIDDEN.
 export const __naamCamel__UpdateRoute = defineRoute(__naamCamel__UpdateContract, notImplemented);
 export const __naamCamel__DeleteRoute = defineRoute(__naamCamel__DeleteContract, notImplemented);
