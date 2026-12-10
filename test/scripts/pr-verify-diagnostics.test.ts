@@ -152,8 +152,8 @@ describe('pr:verify CLI: concrete diagnose vóór CI-bewijs', () => {
 
     expect(result.status).toBe(1);
     expect(result.requests).toStrictEqual([`repos/${REPOSITORY}/pulls/329`]);
-    expect(result.output).toMatch(/status|werkmap/i);
-    expect(result.output).toMatch(/onleesbaar|niet.*(?:leesbaar|lezen|gelezen)/i);
+    expect(result.output).toMatch(/status|working tree/i);
+    expect(result.output).toMatch(/unreadable|not.*(?:readable|read)/i);
   });
 
   test.each([

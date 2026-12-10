@@ -63,16 +63,16 @@ describe('leerpunt #808: template:status zet een notitie "eerst in een eigen PR"
 
     expect(uit.status, uit.uit).toBe(0);
     expect(regels(uit).slice(2)).toStrictEqual([
-      'Openstaande releases: 0.3.0, 0.4.0',
+      'Pending releases: 0.3.0, 0.4.0',
       '',
-      'Vóór de merge (eigen PR):',
-      'Bij een update naar 0.3.0:',
+      'Before the merge (own PR):',
+      'When updating to 0.3.0:',
       `- ${VOORAF}`,
       '',
-      'Na de merge:',
-      'Bij een update naar 0.3.0:',
+      'After the merge:',
+      'When updating to 0.3.0:',
       '- Voer NOTITIE-0.3.0 uit.',
-      'Bij een update naar 0.4.0: geen notities.',
+      'When updating to 0.4.0: no notes.',
     ]);
   });
 
@@ -83,15 +83,15 @@ describe('leerpunt #808: template:status zet een notitie "eerst in een eigen PR"
 
     expect(uit.status, uit.uit).toBe(0);
     expect(regels(uit).slice(2)).toStrictEqual([
-      'Openstaande releases: 0.3.0, 0.4.0',
+      'Pending releases: 0.3.0, 0.4.0',
       '',
-      'Vóór de merge (eigen PR):',
-      'Bij een update naar 0.4.0:',
+      'Before the merge (own PR):',
+      'When updating to 0.4.0:',
       '- Eerst in een eigen PR: zet SLEUTEL-0.4.0.',
       '',
-      'Na de merge:',
-      'Bij een update naar 0.3.0: geen notities.',
-      'Bij een update naar 0.4.0: geen notities.',
+      'After the merge:',
+      'When updating to 0.3.0: no notes.',
+      'When updating to 0.4.0: no notes.',
     ]);
   });
 
@@ -102,11 +102,11 @@ describe('leerpunt #808: template:status zet een notitie "eerst in een eigen PR"
 
     expect(uit.status, uit.uit).toBe(0);
     expect(regels(uit).slice(2)).toStrictEqual([
-      'Openstaande releases: 0.3.0, 0.4.0',
+      'Pending releases: 0.3.0, 0.4.0',
       '',
-      'Bij een update naar 0.3.0:',
+      'When updating to 0.3.0:',
       '- Voer NOTITIE-0.3.0 uit.',
-      'Bij een update naar 0.4.0: geen notities.',
+      'When updating to 0.4.0: no notes.',
     ]);
   });
 });

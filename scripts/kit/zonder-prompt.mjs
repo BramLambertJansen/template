@@ -86,10 +86,10 @@ export function dekt(patroon, commando) {
 /** @param {Regels} regels @param {string} commando @returns {string | null} the reason, or null when the claim holds */
 function reden(regels, commando) {
   for (const lijst of /** @type {const} */ (['deny', 'ask'])) {
-    if (regels[lijst].some((p) => dekt(p, commando))) return `staat in permissions.${lijst}`;
+    if (regels[lijst].some((p) => dekt(p, commando))) return `is in permissions.${lijst}`;
   }
   const buiten = !regels.autoAllow || regels.excluded.some((p) => dekt(p, commando));
-  return buiten && !regels.allow.some((p) => dekt(p, commando)) ? 'staat niet in permissions.allow' : null;
+  return buiten && !regels.allow.some((p) => dekt(p, commando)) ? 'is not in permissions.allow' : null;
 }
 
 /** Code blocks between fences become empty lines; the line numbers stay the same. @param {string} tekst */
@@ -165,7 +165,7 @@ function bestandViolations(file, ruw, regels) {
       if (waarom === null) continue;
       uit.push({
         key: `docs:zonder-prompt:${file}:${commando}`,
-        message: `${file}:${String(regel)}: \`${commando}\` heet zonder prompt, maar ${waarom} van ${SETTINGS}`,
+        message: `${file}:${String(regel)}: \`${commando}\` is called zonder prompt, but ${waarom} of ${SETTINGS}`,
       });
     }
   }
@@ -179,7 +179,7 @@ function bestandViolations(file, ruw, regels) {
 export function zonderPromptViolations(files, read) {
   if (!files.includes(SETTINGS)) return [];
   const regels = leesRegels(read(SETTINGS));
-  if (regels === null) return [{ key: 'docs:zonder-prompt:settings', message: `${SETTINGS}: geen geldige JSON` }];
+  if (regels === null) return [{ key: 'docs:zonder-prompt:settings', message: `${SETTINGS}: no valid JSON` }];
   const gezien = new Set();
   return files
     .filter((file) => BEREIK.some((re) => re.test(file)))

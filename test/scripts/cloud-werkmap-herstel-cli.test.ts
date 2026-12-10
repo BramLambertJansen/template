@@ -16,7 +16,7 @@ const GIT_ENV = {
   GIT_CONFIG_GLOBAL: '/dev/null',
   GIT_CONFIG_SYSTEM: '/dev/null',
 };
-const AFWIJKING = 'PR, branch of head wijkt af van de gecontroleerde commit';
+const AFWIJKING = 'PR, branch or head differs from the checked commit';
 
 interface Fixture {
   root: string;
@@ -142,9 +142,9 @@ describe('pr:verify --zonder-werkmap als subproces', () => {
 
     expect(result.status).toBe(0);
     const kopregel = result.stdout.split('\n')[0] ?? '';
-    expect(kopregel).toMatch(/^PR #329 · [0-9a-f]{40} .*werkmap niet getoetst/);
+    expect(kopregel).toMatch(/^PR #329 · [0-9a-f]{40} .*working tree not checked/);
     expect(result.stdout).toContain('gate:fast: success');
-    expect(result.output).not.toContain('Werkmap bevat blokkerende wijzigingen');
+    expect(result.output).not.toContain('Working tree holds blocking changes');
   });
 
   test('cloud-werkmap-herstel/AC-8 (c): zonder CLAUDE_CODE_REMOTE geeft --zonder-werkmap de cloudmelding en exit 1', () => {
@@ -153,7 +153,7 @@ describe('pr:verify --zonder-werkmap als subproces', () => {
     const result = run(setup, undefined);
 
     expect(result.status).toBe(1);
-    expect(result.stderr).toContain('--zonder-werkmap werkt alleen in een cloudsessie (CLAUDE_CODE_REMOTE=true)');
+    expect(result.stderr).toContain('--zonder-werkmap works only in a cloud session (CLAUDE_CODE_REMOTE=true)');
     expect(result.stdout).not.toContain('gate:fast');
   });
 
@@ -166,7 +166,7 @@ describe('pr:verify --zonder-werkmap als subproces', () => {
       const result = run(setup, 'true');
 
       expect(result.status).toBe(1);
-      expect(result.stderr).toContain('Geen vertrouwde verplichte checks of geldige commit');
+      expect(result.stderr).toContain('No trusted required checks or valid commit');
       expect(result.stdout).not.toContain('gate:fast');
     },
   );

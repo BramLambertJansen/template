@@ -72,14 +72,14 @@ describe('naam (OV-5)', () => {
     (naam) => {
       weigert(() => {
         controleerNaam(naam);
-      }, /geen geldige naam/);
+      }, /not a valid name/);
     },
   );
 
   test.each(['api', 'auth', 'dev'])("'%s' is gereserveerd", (naam) => {
     weigert(() => {
       controleerNaam(naam);
-    }, /gereserveerd/);
+    }, /reserved/);
   });
 });
 
@@ -90,14 +90,14 @@ describe('fase uit de spec (OV-2)', () => {
   });
 
   test.each(['voorstel', 'gebouwd', 'vervallen'])('status %s: weigeren', (status) => {
-    weigert(() => fase(`---\nstatus: ${status}\n---\n`, 'invoices'), /goedgekeurd/);
+    weigert(() => fase(`---\nstatus: ${status}\n---\n`, 'invoices'), /approved/);
   });
 });
 
 describe('--rollen (OV-5)', () => {
   test('verplicht, zonder standaard', () => {
-    weigert(() => parseRollen(undefined), /verplicht/);
-    weigert(() => parseRollen(' '), /verplicht/);
+    weigert(() => parseRollen(undefined), /required/);
+    weigert(() => parseRollen(' '), /required/);
   });
 
   test('in de volgorde van ROLES', () => {
@@ -106,8 +106,8 @@ describe('--rollen (OV-5)', () => {
   });
 
   test('een onbekende of dubbele rol: weigeren', () => {
-    weigert(() => parseRollen('user,baas'), /onbekende rol: baas/);
-    weigert(() => parseRollen('user,user'), /twee keer/);
+    weigert(() => parseRollen('user,baas'), /unknown role: baas/);
+    weigert(() => parseRollen('user,user'), /twice/);
   });
 });
 
@@ -131,15 +131,15 @@ describe('plan', () => {
   });
 
   test('fase 1 met --rollen: weigeren', async () => {
-    await expect(plan(kopie(null), 'invoices', { rollen: ['user'] })).rejects.toThrow(/fase 2/);
+    await expect(plan(kopie(null), 'invoices', { rollen: ['user'] })).rejects.toThrow(/phase 2/);
   });
 
   test('een naam die al bestaat: weigeren en niets schrijven', async () => {
-    await expect(plan('.', 'accounts')).rejects.toThrow(/bestaat al, er is niets geschreven/);
+    await expect(plan('.', 'accounts')).rejects.toThrow(/already exists, nothing was written/);
   });
 
   test('fase 2 zonder --rollen: weigeren', async () => {
-    await expect(plan(kopie(goedgekeurd), 'invoices')).rejects.toThrow(/--rollen is verplicht/);
+    await expect(plan(kopie(goedgekeurd), 'invoices')).rejects.toThrow(/--rollen is required/);
   });
 
   test('fase 2 volgt het bestandsplan, met een migratie na de laatste', async () => {

@@ -13,7 +13,7 @@ import { woordtabel } from './woordtabel.mjs';
 const NETWERKFOUT = /ERR_PNPM_FETCH_|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|EAI_AGAIN/;
 // This many characters of the end of stdout and stderr `installeer` keeps to classify the error.
 const STAART = 64 * 1024;
-const GEBRUIK = 'gebruik: node scripts/kit/pnpm-installeer.mjs --modus werkmap|setup [--cloud]';
+const GEBRUIK = 'usage: node scripts/kit/pnpm-installeer.mjs --modus werkmap|setup [--cloud]';
 
 /**
  * @typedef {'werkmap' | 'setup'} InstallModus
@@ -73,7 +73,7 @@ function lstatOfNull(pad) {
 class BasismapFout extends Error {
   /** @param {string} map @param {string} reden */
   constructor(map, reden) {
-    super(`${map} niet aan te maken (${reden})`);
+    super(`${map} cannot be created (${reden})`);
   }
 }
 
@@ -98,9 +98,9 @@ export function veiligeBasismap() {
     throw new BasismapFout(basis, reden(fout));
   }
   const stat = lstatOfNull(basis);
-  if (stat === null || !stat.isDirectory()) throw new BasismapFout(basis, 'geen gewone map');
-  if (uid !== undefined && stat.uid !== uid) throw new BasismapFout(basis, 'van een andere gebruiker');
-  if ((stat.mode & 0o077) !== 0) throw new BasismapFout(basis, 'toegankelijk voor anderen, verwacht mode 0700');
+  if (stat === null || !stat.isDirectory()) throw new BasismapFout(basis, 'no regular directory');
+  if (uid !== undefined && stat.uid !== uid) throw new BasismapFout(basis, 'owned by another user');
+  if ((stat.mode & 0o077) !== 0) throw new BasismapFout(basis, 'accessible to others, expected mode 0700');
   return basis;
 }
 
@@ -177,11 +177,13 @@ export function pnpmOmgeving(extra) {
  * @returns {string[]}
  */
 export function foutmelding(status, uitvoer, cloud) {
-  const kop = `✗ pnpm install mislukt (exit ${String(status)}):`;
-  if (!NETWERKFOUT.test(uitvoer)) return [`${kop} zie de pnpm-fout hierboven → docs/ENVIRONMENT.md, Problemen.`];
-  const regels = [`${kop} waarschijnlijk geen netwerk → docs/ENVIRONMENT.md, Problemen.`];
+  const kop = `✗ pnpm install failed (exit ${String(status)}):`;
+  if (!NETWERKFOUT.test(uitvoer)) return [`${kop} see the pnpm error above → docs/ENVIRONMENT.md, Problemen.`];
+  const regels = [`${kop} probably no network → docs/ENVIRONMENT.md, Problemen.`];
   if (cloud)
-    regels.push('  → staat netwerktoegang van de omgeving op Trusted (claude.ai/code)? Is de proxy bereikbaar?');
+    regels.push(
+      '  → is the network access of the environment set to Trusted (claude.ai/code)? Is the proxy reachable?',
+    );
   return regels;
 }
 
@@ -292,7 +294,7 @@ export async function installeer({ modus, cloud = false }) {
     try {
       map = basismap(modus);
     } catch (fout) {
-      console.error(`✗ pnpm-installeer: ${fout instanceof Error ? fout.message : String(fout)}; controleer TMPDIR`);
+      console.error(`✗ pnpm-installeer: ${fout instanceof Error ? fout.message : String(fout)}; check TMPDIR`);
       return 1;
     }
     try {
@@ -319,16 +321,16 @@ async function installIn(basis, { modus, cloud = false }, catcher) {
     // pnpm does not create XDG_RUNTIME_DIR itself and then falls back to /tmp; 0700 like a real runtime directory.
     mkdirSync(runtime, { recursive: true, mode: 0o700 });
   } catch (fout) {
-    console.error(`✗ pnpm-installeer: ${runtime} niet aan te maken (${reden(fout)}); controleer TMPDIR`);
+    console.error(`✗ pnpm-installeer: ${runtime} cannot be created (${reden(fout)}); check TMPDIR`);
     return 1;
   }
   const r = await draaiPnpm(commando, catcher);
   if ('fout' in r) {
-    console.error(`✗ pnpm-installeer: pnpm ontbreekt of start niet (${r.fout.message}); zie scripts/bootstrap.sh`);
+    console.error(`✗ pnpm-installeer: pnpm is missing or does not start (${r.fout.message}); see scripts/bootstrap.sh`);
     return 1;
   }
   if ('signaal' in r) {
-    console.error(`✗ pnpm install gestopt door ${r.signaal}`);
+    console.error(`✗ pnpm install stopped by ${r.signaal}`);
     return signaalExitcode(r.signaal);
   }
   if (r.status !== 0) for (const regel of foutmelding(r.status, r.uitvoer, cloud)) console.error(regel);

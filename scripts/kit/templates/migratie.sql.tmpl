@@ -1,7 +1,7 @@
 -- migrate:up
--- Resource __naam__ (spec docs/specs/__naam__.md), gemaakt door pnpm new:resource.
--- Een tabel met een eigenaar (security-review docs/reviews/2026-10-10-tabelpatroon.md): een gebruiker ziet en wijzigt
--- alleen eigen rijen.
+-- Resource __naam__ (spec docs/specs/__naam__.md), made by pnpm new:resource.
+-- A table with an owner (security review docs/reviews/2026-10-10-tabelpatroon.md): a user sees and changes
+-- only their own rows.
 
 create table public.__tabel__ (
   id uuid primary key default gen_random_uuid(),
@@ -12,8 +12,8 @@ create index __tabel___owner_id_idx on public.__tabel__ (owner_id);
 alter table public.__tabel__ enable row level security;
 alter table public.__tabel__ force row level security;
 
--- Insert en update alleen op de velden uit de spec, nooit op id, owner_id of created_at (review A1/A2). De velden en hun
--- grants komen in deze migratie, zolang ze niet gecommit is (een PR bevat hoogstens één nieuwe migratie):
+-- Insert and update only on the fields from the spec, never on id, owner_id or created_at (review A1/A2). The fields and their
+-- grants go into this migration, as long as it is not committed (a PR holds at most one new migration):
 -- grant insert (<velden>), update (<velden>) on public.__tabel__ to app_authenticated;
 grant select, delete on public.__tabel__ to app_authenticated;
 
@@ -27,8 +27,8 @@ create policy __tabel___update_own on public.__tabel__
 create policy __tabel___delete_own on public.__tabel__
   for delete to app_authenticated using (owner_id = (select app.current_user_id()));
 
--- Bewaarcatalogus (spec achtergrondtaken, OV-A5; invariant in db/tests/invarianten.sql): de tabel verdwijnt met het account.
--- app.retention staat onder FORCE RLS zonder insert-policy; FORCE gaat alleen binnen deze migratietransactie uit.
+-- Retention catalogue (spec achtergrondtaken, OV-A5; invariant in db/tests/invarianten.sql): the table goes with the account.
+-- app.retention is under FORCE RLS without an insert policy; FORCE is off only within this migration transaction.
 alter table app.retention no force row level security;
 insert into app.retention values (
   'public.__tabel__', null, null, 'app', 'verdwijnt met het account (owner_id, on delete cascade)'
@@ -36,4 +36,4 @@ insert into app.retention values (
 alter table app.retention force row level security;
 
 -- migrate:down
--- Append-only: geen down-migraties (docs/framework.md §10).
+-- Append-only: no down migrations (docs/framework.md §10).

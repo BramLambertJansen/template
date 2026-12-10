@@ -36,11 +36,11 @@ function alle(api, endpoint, sleutel) {
     const scheiding = endpoint.includes('?') ? '&' : '?';
     const antwoord = api(`${endpoint}${scheiding}per_page=100&page=${String(pagina)}`);
     const deel = sleutel === undefined ? antwoord : veld(antwoord, sleutel);
-    if (!Array.isArray(deel)) throw new Error(`GitHub-antwoord is geen lijst: ${endpoint}`);
+    if (!Array.isArray(deel)) throw new Error(`GitHub answer is no list: ${endpoint}`);
     items.push(...deel);
     if (deel.length < 100) return items;
   }
-  throw new Error(`Te veel items: ${endpoint}`);
+  throw new Error(`Too many items: ${endpoint}`);
 }
 
 /** A file on a commit of main, via the contents API. @param {Api} api @param {{ repo: string, sha: string, bestand: string }} doel */
@@ -77,22 +77,21 @@ function requiredChecks(decisions) {
  */
 export function prRedenen(raw, { repo, head }) {
   const redenen = [];
-  if (tekst(veld(raw, 'state')) !== 'open') redenen.push('de PR is niet open');
-  if (veld(raw, 'draft') !== false) redenen.push('de PR is een draft');
-  if (tekst(pad(raw, 'base', 'ref')) !== 'main') redenen.push('de basis is niet main');
-  if (tekst(pad(raw, 'head', 'repo', 'full_name')) !== repo)
-    redenen.push('de head staat niet in deze repository (fork)');
+  if (tekst(veld(raw, 'state')) !== 'open') redenen.push('the PR is not open');
+  if (veld(raw, 'draft') !== false) redenen.push('the PR is a draft');
+  if (tekst(pad(raw, 'base', 'ref')) !== 'main') redenen.push('the base is not main');
+  if (tekst(pad(raw, 'head', 'repo', 'full_name')) !== repo) redenen.push('the head is not in this repository (fork)');
   const prHead = tekst(pad(raw, 'head', 'sha'));
   if (prHead !== head)
-    redenen.push(`de head van de PR (${prHead.slice(0, 7)}) is niet de lokale HEAD (${head.slice(0, 7)})`);
+    redenen.push(`the head of the PR (${prHead.slice(0, 7)}) is not the local HEAD (${head.slice(0, 7)})`);
   return redenen;
 }
 
 /** All required checks on the head: the same check as `pr:verify`. @param {unknown[]} ruw @param {{ names: string[], sha: string }} vereist */
 export function checkRedenen(ruw, vereist) {
-  if (vereist.names.length === 0) return ['requiredChecks op main is leeg of onleesbaar'];
+  if (vereist.names.length === 0) return ['requiredChecks on main is empty or unreadable'];
   const voortgang = checkProgress(ruw.map(parseCheckRun), vereist);
-  return voortgang.state === 'success' ? [] : [`verplichte checks niet groen: ${voortgang.lines.join(', ')}`];
+  return voortgang.state === 'success' ? [] : [`required checks not green: ${voortgang.lines.join(', ')}`];
 }
 
 /**
@@ -107,7 +106,7 @@ export function mainRedenen(ruw, vereist) {
   const laatste = vereist.names
     .map((naam) => checks.filter((check) => check.name === naam).toSorted((a, b) => b.id - a.id)[0])
     .filter((check) => check !== undefined);
-  if (laatste.length === 0) return ['geen verplichte check op de kop van main'];
+  if (laatste.length === 0) return ['no required check on the tip of main'];
   const fout = laatste.filter((check) => check.status !== 'completed' || check.conclusion !== 'success');
   if (fout.length === 0) return [];
   const lijst = fout.map((c) => `${c.name} ${c.conclusion ?? c.status}`).join(', ');
@@ -116,11 +115,11 @@ export function mainRedenen(ruw, vereist) {
   // another is still running: main was already red. `checks` is already limited to the required names on this SHA.
   const eerderRood = checks.some((check) => check.status === 'completed' && check.conclusion !== 'success');
   return !eerderRood && fout.every((check) => check.status !== 'completed')
-    ? [`main is niet groen: CI op main loopt nog (${lijst}); geen rode main: wacht tot hij klaar is en probeer opnieuw`]
-    : [`main is niet groen: ${lijst}`];
+    ? [`main is not green: CI on main is still running (${lijst}); no red main: wait until it is done and try again`]
+    : [`main is not green: ${lijst}`];
 }
 
-const NIET_TE_LEZEN = 'de bestanden van de PR of de padtabel op main zijn niet te lezen: de eigenaar voegt samen';
+const NIET_TE_LEZEN = 'the files of the PR or the path table on main cannot be read: the owner lands it';
 const MAX_GENOEMD = 5;
 
 // `beschermdPad` (the owner path, framework R-REPO-03) is in merge-door.mjs, shared with `feiten.mjs pad` (AC-13).
@@ -129,7 +128,7 @@ export { beschermdPad };
 /** At most five paths, with `, en <n> meer`. @param {string[]} paden */
 function genoemd(paden) {
   const meer = paden.length - MAX_GENOEMD;
-  return paden.slice(0, MAX_GENOEMD).join(', ') + (meer > 0 ? `, en ${String(meer)} meer` : '');
+  return paden.slice(0, MAX_GENOEMD).join(', ') + (meer > 0 ? `, and ${String(meer)} more` : '');
 }
 
 /**
@@ -152,9 +151,9 @@ function appBestand(api, { repo, sha }) {
 function padenVanBestand(item) {
   const naam = veld(item, 'filename');
   const vorige = veld(item, 'previous_filename');
-  if (typeof naam !== 'string' || naam === '') throw new Error('bestand zonder filename');
+  if (typeof naam !== 'string' || naam === '') throw new Error('file without filename');
   if (vorige === undefined || vorige === null) return [naam];
-  if (typeof vorige !== 'string' || vorige === '') throw new Error('previous_filename is geen tekst');
+  if (typeof vorige !== 'string' || vorige === '') throw new Error('previous_filename is no text');
   return [naam, vorige];
 }
 
@@ -173,10 +172,8 @@ export function padRedenen(api, { repo, nummer, mainSha, gates }) {
     // AC-12 (decision B1): the status line of a spec is always an owner decision, also in an app.
     const specs = [...new Set(bestanden.filter(specStatusGeraakt).map((item) => padenVanBestand(item)[0] ?? ''))];
     return [
-      ...(geraakt.length === 0 ? [] : [`raakt een beschermd pad (${genoemd(geraakt)}): de eigenaar voegt samen`]),
-      ...(specs.length === 0
-        ? []
-        : [`wijzigt de statusregel van een spec (${genoemd(specs)}): de eigenaar voegt samen`]),
+      ...(geraakt.length === 0 ? [] : [`touches a protected path (${genoemd(geraakt)}): the owner lands it`]),
+      ...(specs.length === 0 ? [] : [`changes the status line of a spec (${genoemd(specs)}): the owner lands it`]),
     ];
   } catch {
     return [NIET_TE_LEZEN];
@@ -190,12 +187,12 @@ export function padRedenen(api, { repo, nummer, mainSha, gates }) {
  * @returns {{ redenen: string[] }}
  */
 export function beoordeelMerge(api, { repo, nummer, head }) {
-  if (!SHA.test(head)) return { redenen: ['geen geldige lokale HEAD'] };
+  if (!SHA.test(head)) return { redenen: ['no valid local HEAD'] };
   const mainSha = tekst(pad(api(`repos/${repo}/branches/main`), 'commit', 'sha'));
-  if (!SHA.test(mainSha)) return { redenen: ['de kop van main is niet leesbaar'] };
+  if (!SHA.test(mainSha)) return { redenen: ['the tip of main cannot be read'] };
   const gates = bestandOp(api, { repo, sha: mainSha, bestand: '.claude/gates.json' });
   if (leesModus(gates) !== 'niet-kritiek')
-    return { redenen: ['de modus op main is niet "niet-kritiek": de eigenaar merget'] };
+    return { redenen: ['the mode on main is not "niet-kritiek": the owner lands it'] };
   const vereist = requiredChecks(bestandOp(api, { repo, sha: mainSha, bestand: '.claude/decisions.json' }));
   const pull = api(`repos/${repo}/pulls/${String(nummer)}`);
   const redenen = [
@@ -217,7 +214,7 @@ export function voorwaarden(api, doel) {
   return beoordeelMerge(api, doel).redenen;
 }
 
-export const STEEKPROEF = 'Meld deze merge als steekproef (ADR 0069 punt 5).';
+export const STEEKPROEF = 'Report this merge as a sample (ADR 0069 point 5).';
 
 /**
  * The closing lines after a successful merge: the notice and the sample line (spec agent-samenvoegen AC-10). The script
@@ -226,7 +223,7 @@ export const STEEKPROEF = 'Meld deze merge als steekproef (ADR 0069 punt 5).';
  */
 export function slotRegels(nummer, head) {
   return [
-    `PR #${String(nummer)} gemerged op ${head}. Meld PR en SHA in de thread en volg de CI op main (ADR 0069 punt 5).`,
+    `PR #${String(nummer)} merged at ${head}. Report PR and SHA in the thread and follow the CI on main (ADR 0069 point 5).`,
     STEEKPROEF,
   ];
 }
@@ -242,13 +239,13 @@ export function gh(endpoint) {
     );
   } catch (error) {
     const nietGevonden = tekst(veld(error, 'stderr')).includes('(HTTP 404)');
-    throw new Error(`GitHub is niet leesbaar: ${endpoint}${nietGevonden ? ' (HTTP 404)' : ''}`, { cause: error });
+    throw new Error(`GitHub cannot be read: ${endpoint}${nietGevonden ? ' (HTTP 404)' : ''}`, { cause: error });
   }
 }
 
 /** `script`: the pnpm script in the usage line (`pnpm pr:resolve` reuses this, ADR 0098). @param {string[]} args */
 export function nummerUit(args, script = 'pr:merge') {
-  if (args.length !== 1 || !/^[1-9]\d*$/.test(args[0] ?? '')) throw new Error(`Gebruik: pnpm ${script} <nummer>`);
+  if (args.length !== 1 || !/^[1-9]\d*$/.test(args[0] ?? '')) throw new Error(`Usage: pnpm ${script} <nummer>`);
   return Number(args[0]);
 }
 
@@ -258,10 +255,10 @@ function main() {
   const base = gitText(root, ['rev-parse', 'refs/remotes/origin/main'])?.trim();
   const authority = base === undefined ? null : readAuthority({ root, base });
   const head = gitText(root, ['rev-parse', 'HEAD'])?.trim() ?? '';
-  if (authority === null) throw new Error('Geen leesbare vertrouwde basis');
+  if (authority === null) throw new Error('No readable trusted base');
   const repo = authority.repository;
   const { redenen } = beoordeelMerge(gh, { repo, nummer, head });
-  if (redenen.length > 0) throw new Error(`Geen merge (ADR 0069):\n${redenen.map((r) => `- ${r}`).join('\n')}`);
+  if (redenen.length > 0) throw new Error(`No merge (ADR 0069):\n${redenen.map((r) => `- ${r}`).join('\n')}`);
   execFileSync(
     'gh',
     [

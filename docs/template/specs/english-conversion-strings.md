@@ -429,7 +429,7 @@ Parts B to X — translations
 - **english-conversion-strings/AC-16** — The same as AC-8 for part J, and the generators write English: the skeleton of
   `pnpm new:resource` outside the UI keys, the fragment kinds and `soort:` words, app-init and the template-release
   section, each read back by its parser in a temporary copy; the golden hashes match the new output. Test:
-  `test/scripts/english-strings-j.test.ts` (new)
+  `test/scripts/english-strings-j.test.ts`
 - **english-conversion-strings/AC-17** — The same as AC-8 for part K, and A6: every case of the attack corpus
   (`test/hooks/rolhek-aanvalscorpus.ts`) is refused at the head by the same rule as at the base, the number of cases is
   not lower, and every `FRAGMENT` occurs in the refusal of its rule. Test: `test/scripts/english-strings-k.test.ts`

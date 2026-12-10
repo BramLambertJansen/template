@@ -26,13 +26,13 @@ import { afterAll, describe, expect, test } from 'vitest';
 //   naarOklch: also oklab() and oklch() with alpha; an unknown modern format (color(), lab()) stays the raw value
 const MODULE = ['../../scripts/kit', 'ontwerp-meten.mjs'].join('/');
 
-const GEBRUIK = 'Gebruik: node scripts/kit/ontwerp-meten.mjs <bron.html|https-url> --naam <bron> [--js] [--uit <map>]';
-const ONGELDIGE_NAAM = "Ongeldige --naam: alleen kleine letters, cijfers en '-'.";
-const ALLEEN_HTML = 'Alleen een lokaal .html-bestand of een https-URL.';
+const GEBRUIK = 'Usage: node scripts/kit/ontwerp-meten.mjs <bron.html|https-url> --naam <bron> [--js] [--uit <map>]';
+const ONGELDIGE_NAAM = "Invalid --naam: only lower case letters, digits and '-'.";
+const ALLEEN_HTML = 'Only a local .html file or an https URL.';
 const GEEN_CHROMIUM =
-  'Geen Chromium beschikbaar: lees de bron statisch (skill ontwerp-overnemen) of draai op een apparaat met Playwright-browsers.';
+  'No Chromium available: read the source statically (skill ontwerp-overnemen) or run on a device with Playwright browsers.';
 const nietGenegeerd = (map: string) =>
-  `Uitvoermap ${map} is niet door git genegeerd; screenshots horen niet in de repo.`;
+  `Output directory ${map} is not ignored by git; screenshots do not belong in the repo.`;
 
 async function roep(naam: string, ...args: unknown[]): Promise<unknown> {
   const geladen: unknown = await import(/* @vite-ignore */ MODULE).catch(() => null);
@@ -541,13 +541,13 @@ describe('ontwerp-overnemen/AC-10: eind-URL van een redirectketen', () => {
     expect(await roep('startUrl', 'https://a.test/a', metKeten.haal)).toBe('https://a.test/b');
     expect(await roep('startUrl', 'https://a.test/a', zonder.haal)).toBe('https://a.test/a');
     await expect(roep('startUrl', 'https://a.test/a', buiten.haal)).rejects.toThrow(
-      /^Bron verwijst buiten de origin:\s*https:\/\/b\.test\/c/,
+      /^Source points outside the origin:\s*https:\/\/b\.test\/c/,
     );
     expect(buiten.gehaald).toStrictEqual(['https://a.test/a']);
     const fout: unknown = await roep('startUrl', 'https://a.test/x', lus.haal).catch((reden: unknown) => reden);
     const volgende = lus.gehaald.at(-1) === 'https://a.test/x' ? 'https://a.test/y' : 'https://a.test/x';
     expect(fout).toBeInstanceOf(Error);
-    expect(fout instanceof Error ? fout.message : '').toMatch(/^Bron verwijst buiten de origin:/);
+    expect(fout instanceof Error ? fout.message : '').toMatch(/^Source points outside the origin:/);
     expect(fout instanceof Error ? fout.message.endsWith(volgende) : false).toBe(true);
     expect(lus.gehaald.length).toBeLessThanOrEqual(20);
   });

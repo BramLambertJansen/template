@@ -7,8 +7,8 @@ import type {
 } from '#shared/contracts/__naam__.ts';
 import { api } from '#web/lib/api.ts';
 
-// Resource __naam__ (spec docs/specs/__naam__.md), gemaakt door pnpm new:resource.
-// Lijst per pagina met cursor (alleen hier, niet in de URL), zoeken en sorteren uit de search params; aanmaken, wijzigen en verwijderen invalideren de lijst.
+// Resource __naam__ (spec docs/specs/__naam__.md), made by pnpm new:resource.
+// List per page with cursor (only here, not in the URL), search and sort from the search params; create, update and delete invalidate the list.
 export const __naamCamel__Keys = {
   all: ['__naam__'] as const,
   list: (search: __Naam__ListSearch) => [...__naamCamel__Keys.all, 'list', search] as const,
@@ -18,7 +18,7 @@ export type __Naam__ListSearch = z.output<typeof __naamCamel__Search.web>;
 
 const firstPage: string | null = null;
 
-// Zoek- en sorteerwaarden zitten in de query key: elke wijziging begint bij de eerste pagina; de vorige rijen blijven staan tot het antwoord er is.
+// Search and sort values are in the query key: every change starts at the first page; the previous rows stay until the answer is there.
 export function use__Naam__(search: __Naam__ListSearch) {
   return useInfiniteQuery({
     queryKey: __naamCamel__Keys.list(search),

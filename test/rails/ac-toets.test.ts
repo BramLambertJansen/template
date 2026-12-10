@@ -201,7 +201,7 @@ describe('ac-toets: in de ratchet', { timeout: 60_000 }, () => {
     const r = ratchet(dir);
     expect(r.status).toBe(1);
     expect(r.stderr).toContain(`docs:ac-toets:${SPEC}:10:AC-1`);
-    expect(r.stderr).toContain('Komt nooit in');
+    expect(r.stderr).toContain('Never goes into');
     expect(readFileSync(path.join(dir, '.kit/baseline.json'), 'utf8')).not.toContain('docs:ac-toets:');
   });
 

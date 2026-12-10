@@ -102,7 +102,7 @@ describe('nieuwe-app-script/AC-11: db-bewijs', () => {
     expect(stapStatus(resultaat, 'geen-superuser')).toBe('fout');
     expect(resultaat.stappen.find((s) => s.id === 'geen-superuser')?.herstel).not.toBeNull();
     for (const id of STAPPEN.filter((s) => s !== 'geen-superuser')) expect(stapStatus(resultaat, id), id).toBe('ok');
-    expect(r.stdout).toMatch(/^✗ nieuwe-app db-bewijs: 1 fout\(en\) → \.template\/nieuwe-app-db-bewijs\.json$/m);
+    expect(r.stdout).toMatch(/^✗ nieuwe-app db-bewijs: 1 error\(s\) → \.template\/nieuwe-app-db-bewijs\.json$/m);
   });
 
   test("nieuwe-app-script/AC-11 ontbreken de schema's, dan is alleen die stap fout", () => {
@@ -132,8 +132,8 @@ describe('nieuwe-app-script/AC-11: db-bewijs', () => {
       schrijfPoortenbestand(fx, 54999, opties);
       const r = draai(fx, ['db-bewijs']);
       expect(r.status, r.uit).toBe(1);
-      expect(r.stdout).toContain('✗ PG-poort onbekend');
-      expect(r.stdout).toContain('→ eerst poorten, of geef --pg <poort>');
+      expect(r.stdout).toContain('✗ PG port unknown');
+      expect(r.stdout).toContain('→ first poorten, or pass --pg <port>');
       expect(psqlLog(fx), 'de poort uit het onbetrouwbare bestand is niet gebruikt').toStrictEqual([]);
       expect(leesResultaat(fx.repo, 'db-bewijs').uitslag).toBe('fout');
     },
@@ -162,8 +162,8 @@ describe('nieuwe-app-script/AC-11: db-bewijs', () => {
     chmodSync(envLocal, 0o000);
     const r = draai(fx, ['db-bewijs']);
     expect(r.status, r.uit).toBe(1);
-    expect(r.stdout).toContain('✗ PG-poort onbekend');
-    expect(r.stdout).toContain('→ eerst poorten, of geef --pg <poort>');
+    expect(r.stdout).toContain('✗ PG port unknown');
+    expect(r.stdout).toContain('→ first poorten, or pass --pg <port>');
     expect(r.uit, 'geen toegangsfout van een geopend .env.local').not.toContain('EACCES');
     expect(psqlLog(fx)).toStrictEqual([]);
     expect(leesResultaat(fx.repo, 'db-bewijs').uitslag).toBe('fout');
@@ -174,7 +174,7 @@ describe('nieuwe-app-script/AC-11: db-bewijs', () => {
     writeFileSync(path.join(fx.repo, '.env.local'), 'PG_PORT=54332\n');
     const r = draai(fx, ['db-bewijs']);
     expect(r.status, r.uit).toBe(1);
-    expect(r.stdout).toContain('✗ PG-poort onbekend');
+    expect(r.stdout).toContain('✗ PG port unknown');
     expect(psqlLog(fx)).toStrictEqual([]);
   });
 

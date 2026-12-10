@@ -55,7 +55,7 @@ function geldigeJson(tekst) {
 function leesRegels(files, read) {
   const bronnen = [GATES, SETTINGS, ...(files.includes(APP) ? [APP] : [])];
   const kapot = bronnen.find((file) => !geldigeJson(read(file)));
-  if (kapot !== undefined) return { key: 'docs:recept-rolhek:config', message: `${kapot}: geen geldige JSON` };
+  if (kapot !== undefined) return { key: 'docs:recept-rolhek:config', message: `${kapot}: no valid JSON` };
   /** @type {unknown} */
   const settings = JSON.parse(read(SETTINGS));
   try {
@@ -104,10 +104,10 @@ function kaalEndpoint(commando) {
 function reden(regels, commando) {
   const ingevuld = commando.replace(/<[^>]+>/g, '1');
   const rolhek = rolhekReden(regels, ingevuld);
-  if (rolhek !== null) return ` weigert het rolhek: ${rolhek}`;
-  if (regels.deny.some((patroon) => dekt(patroon, ingevuld))) return ` staat in permissions.deny van ${SETTINGS}`;
+  if (rolhek !== null) return ` the role gate refuses it: ${rolhek}`;
+  if (regels.deny.some((patroon) => dekt(patroon, ingevuld))) return ` is in permissions.deny of ${SETTINGS}`;
   if (kaalEndpoint(commando))
-    return ': zet een endpoint met {owner} of {repo} tussen aanhalingstekens, anders draait gh api in de sandbox en geeft het 401';
+    return ': put an endpoint with {owner} or {repo} in quotes, otherwise gh api runs in the sandbox and returns 401';
   return null;
 }
 

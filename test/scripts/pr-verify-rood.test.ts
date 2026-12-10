@@ -17,7 +17,5 @@ test('ci-bewijs/AC-7: roodMelding(12) verwijst naar de logcommando voor die PR',
     undefined,
     [12],
   );
-  expect(uit).toBe(
-    'CI is rood; herstel de oorzaak en controleer de nieuwe commit (fouten per rode job: pnpm pr:log 12)',
-  );
+  expect(uit).toBe('CI is red; fix the cause and check the new commit (errors per red job: pnpm pr:log 12)');
 });

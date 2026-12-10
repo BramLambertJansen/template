@@ -321,7 +321,7 @@ describe('meting-stuurt/AC-7: herijken bij het sluiten van een fase', { timeout:
     );
     const rood = check();
     expect(rood.status).toBe(1);
-    expect(rood.stderr).toMatch(/sluit fase 2[^\n]*R-DOC-08/);
+    expect(rood.stderr).toMatch(/closes phase 2[^\n]*R-DOC-08/);
     schrijf('docs/roadmap-archief.md', met(ARCHIEF, HERIJKING));
     const groen = check();
     expect(groen.stderr).toBe('');

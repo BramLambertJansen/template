@@ -497,7 +497,7 @@ gh api repos/BramLambertJansen/template/commits/main --jq .sha
 - Then run `preflight` from `~/setup` (*The setup script*, with `--slug <slug>` and `--zichtbaarheid <public|private>`) and
   read `~/setup/.template/nieuwe-app-preflight.json`. In one go it checks the Ubuntu version, working directory, systemd,
   tools, inotify, the `gh` login with scope `workflow`, the template, the plan when private, the slug and the five
-  default ports. You fix a `✗` following the repair line before you create the repo; `· hervatting: controleer
+  default ports. You fix a `✗` following the repair line before you create the repo; `· resuming: check
   SETUP-PROGRESS.md` means that the folder and repo already exist.
 
 ### 4.3 Creating and cloning the repo
@@ -533,13 +533,13 @@ Check: `git log --oneline` shows one commit; `ls` shows `AGENTS.md`, `compose.ya
 `template.repository` from `.claude/gates.json`. It sets the remote `template` with push URL `DISABLED` (never push to the template
 by accident), fetches `template/main` and demands that the tree of `HEAD` is exactly that of `template/main`: if the
 template changed since "Use this template", `-s ours` would silently hide that difference. Only then does it create the
-merge commit `chore: link to template (<korte sha>)`. A second run reports `· al gekoppeld aan template/main (overgeslagen)`.
+merge commit `chore: link to template (<korte sha>)`. A second run reports `· already linked to template/main (skipped)`.
 
 `-s ours` keeps the content of the app and registers the template as an ancestor. After that the merge of a `template-v<x.y.z>` tag brings in only new template commits (see "Een template-update binnenhalen").
 Check: read `.template/nieuwe-app-koppel.json`: `uitslag` is `ok` and `head` is the new merge commit. Note
 `gegevens.templateSha` (the full `template/main` SHA) and both tree IDs in the progress file.
 `git log --oneline --graph -5` shows a merge with two parents; `git diff HEAD~1 --stat` is empty. **On
-`✗ tree van HEAD wijkt af van template/main; niet gekoppeld`:** do not merge, do not throw away the content and do not secretly mark the template version as processed. Record the mismatch and ask for a targeted repair decision (for example a checked regeneration if the new repo holds no own work yet).
+`✗ tree of HEAD differs from template/main; not linked`:** do not merge, do not throw away the content and do not secretly mark the template version as processed. Record the mismatch and ask for a targeted repair decision (for example a checked regeneration if the new repo holds no own work yet).
 
 ### 5.2 Renaming
 
@@ -636,7 +636,7 @@ Check: `git status -sb` shows no `ahead`; `gh api repos/<owner>/<slug>/commits/m
 rebase and auto-merge off, branch deleted after the merge, workflows read-only and without PR approval, and Actions on with all
 actions on a full SHA (`scripts/kit/nieuwe-app.mjs`, `schrijfInstellingen`); with `--beschrijving` also the short
 description from the intake (at most 350 characters). The description goes along as an argument, not through a shell. If a
-step fails, the script stops with `✗ … niet gezet: <gh-melding>` and writes nothing more. Check: read
+step fails, the script stops with `✗ … not set: <gh-melding>` and writes nothing more. Check: read
 `.template/nieuwe-app-repo-instellingen.json`: `uitslag` is `ok`.
 
 **Ruleset on `main` (owner step).** `scripts/github-ruleset.sh` sets the ruleset `main` following framework §10: no delete or force push,
@@ -719,9 +719,9 @@ Read `.template/nieuwe-app-poorten.json` and record the five ports and the origi
 `web`, `origin`) in the progress file. Do not read or show `.env.local` yourself to check ports.
 
 If `.env.local` already existed, the script picks and writes nothing: it takes the ports over from it
-(`✓ .env.local bestaat; poorten overgenomen …`). On `✗ .env.local bestaat met poorten die niet kloppen: <sleutels>` you ask
+(`✓ .env.local exists; ports taken over …`). On `✗ .env.local exists with ports that do not match: <sleutels>` you ask
 the owner for the limited port change; the agent changes no other values. On
-`✗ .env.local niet leesbaar of zonder …` (the sandbox masks `.env.*`) you run `poorten` outside the sandbox, or in
+`✗ .env.local not readable or without …` (the sandbox masks `.env.*`) you run `poorten` outside the sandbox, or in
 Fase 8 you give `--pg <poort>` from the owner's report. At start, `pnpm dev` checks that `API_PORT` and `WEB_PORT`
 are free and creates a missing `.env.local` only if all five default ports are free (otherwise `✗ poort … is bezet
 en .env.local ontbreekt`, without a copy); that is why this step is needed before starting.
@@ -802,7 +802,7 @@ Then prove it with the script (*The setup script*):
 ~/.local/bin/mise exec node -- node scripts/kit/nieuwe-app.mjs db-bewijs
 ```
 
-The PG port comes from `.template/nieuwe-app-poorten.json` (7.1) or from `--pg <poort>`; on `✗ PG-poort onbekend` you
+The PG port comes from `.template/nieuwe-app-poorten.json` (7.1) or from `--pg <poort>`; on `✗ PG port unknown` you
 first run `poorten` or give the port from the owner's report. The script never reads `.env.local`; users and passwords are
 the local demo values from `.env.example`. With `psql` it proves six claims, each a step in
 `.template/nieuwe-app-db-bewijs.json`:
@@ -1033,8 +1033,8 @@ In the steps, fill in the newest release for `<x.y.z>`; you skip releases in bet
    do you start step 3. Example: an app from before `0.2.0` without the key `template` first adds
    `template.repository` to `.claude/gates.json` this way. All other notes follow in step 5. If the app is on `0.2.0` or
    higher (`TEMPLATE_VERSION` in `src/core/shared/template-version.ts`), do it with `pnpm template:status` (reads only local
-   refs, fetches nothing); it puts the marked notes at the top under "Vóór de merge (eigen PR):" and the rest under "Na de
-   merge:" (`scripts/kit/template-status.mjs`, `openstaand`):
+   refs, fetches nothing); it puts the marked notes at the top under "Before the merge (own PR):" and the rest under "After
+   the merge:" (`scripts/kit/template-status.mjs`, `openstaand`):
 
    ```bash
    cd ~/code/<slug> && pnpm template:status

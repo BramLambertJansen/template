@@ -27,7 +27,7 @@ const bereik = (van: number, tot: number, fouten: readonly number[]): string[] =
 
 describe('ci-log/AC-1: argumenten', () => {
   test.each([[[]], [['0']], [['12', 'x']], [['abc']], [['-1']]])('ci-log/AC-1: %j geeft de gebruiksregel', (args) => {
-    expect(() => argumenten(args)).toThrow('Gebruik: pnpm pr:log <nummer>');
+    expect(() => argumenten(args)).toThrow('Usage: pnpm pr:log <nummer>');
   });
 
   test('ci-log/AC-1: één positief nummer', () => {
@@ -53,7 +53,7 @@ describe('ci-log/AC-2: rodeJobs', () => {
   });
 
   test('ci-log/AC-2: een onleesbaar antwoord gooit', () => {
-    expect(() => rodeJobs({ jobs: 'x' })).toThrow('GitHub-jobs zijn niet leesbaar');
+    expect(() => rodeJobs({ jobs: 'x' })).toThrow('GitHub jobs cannot be read');
   });
 });
 
@@ -80,7 +80,7 @@ describe('ci-log/AC-4: foutUittreksel, grenzen', () => {
     const volledig = fouten.flatMap((f, i) => [...(i === 0 ? [] : ['…']), ...bereik(f - 15, f, fouten)]);
     expect(uit).toHaveLength(121);
     expect(uit.slice(0, 120)).toStrictEqual(volledig.slice(0, 120));
-    expect(uit[120]).toBe(`… (${String(volledig.length - 120)} regels weggelaten)`);
+    expect(uit[120]).toBe(`… (${String(volledig.length - 120)} lines left out)`);
   });
 
   test('ci-log/AC-4: zonder ##[error] de laatste 30 regels', () => {
@@ -108,13 +108,13 @@ describe('ci-log/AC-5: verslag', () => {
         '',
         '## leerpunt-bewijs / leerpunt-bewijs (timed_out)',
         'y',
-        'Nog bezig: 1 run(s)',
+        'Still running: 1 run(s)',
       ].join('\n'),
     );
   });
 
   test('ci-log/AC-5: geen rode jobs', () => {
-    expect(verslag({ nummer: 12, sha: 'abc', jobs: [], bezig: 0 })).toBe('PR #12 · abc\nGeen rode jobs op abc.');
+    expect(verslag({ nummer: 12, sha: 'abc', jobs: [], bezig: 0 })).toBe('PR #12 · abc\nNo red jobs on abc.');
   });
 });
 
@@ -189,7 +189,7 @@ describe('ci-log/AC-6: leesPr met een nep-Api', () => {
         '',
         '## leerpunt-bewijs / bewijs (timed_out)',
         'klaar',
-        'Nog bezig: 1 run(s)',
+        'Still running: 1 run(s)',
       ].join('\n'),
     );
     expect(gevraagd.every((endpoint) => endpoint.startsWith(`repos/${REPO}/`))).toBe(true);
@@ -226,10 +226,10 @@ describe('ci-log/AC-6: maakApi en verkeerde vormen', () => {
       throw new Error('HTTP 401');
     });
     expect(() => gooit.tekst('repos/x/y/actions/jobs/1/logs')).toThrow(
-      'GitHub is niet leesbaar: repos/x/y/actions/jobs/1/logs',
+      'GitHub cannot be read: repos/x/y/actions/jobs/1/logs',
     );
     expect(() => maakApi(() => 'geen json').json('repos/x/y/pulls/1')).toThrow(
-      'GitHub is niet leesbaar: repos/x/y/pulls/1',
+      'GitHub cannot be read: repos/x/y/pulls/1',
     );
     expect(maakApi(() => '{"a":1}').json('repos/x/y/pulls/1')).toStrictEqual({ a: 1 });
   });
@@ -240,7 +240,7 @@ describe('ci-log/AC-6: maakApi en verkeerde vormen', () => {
       json: (gevraagd: string): unknown => (gevraagd === endpoint ? { workflow_runs: 'x' } : PR),
       tekst: (): string => '',
     };
-    expect(() => leesPr(api, { repository: REPO, nummer: 12 })).toThrow(`GitHub is niet leesbaar: ${endpoint}`);
+    expect(() => leesPr(api, { repository: REPO, nummer: 12 })).toThrow(`GitHub cannot be read: ${endpoint}`);
   });
 
   test('ci-log/AC-6: een kop die geen sha is, komt niet in een endpoint', () => {
@@ -253,7 +253,7 @@ describe('ci-log/AC-6: maakApi en verkeerde vormen', () => {
       tekst: (): string => '',
     };
     expect(() => leesPr(api, { repository: REPO, nummer: 12 })).toThrow(
-      `GitHub is niet leesbaar: repos/${REPO}/pulls/12`,
+      `GitHub cannot be read: repos/${REPO}/pulls/12`,
     );
     expect(gevraagd).toStrictEqual([`repos/${REPO}/pulls/12`]);
   });
