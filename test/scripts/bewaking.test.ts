@@ -264,7 +264,7 @@ describe('feiten.mjs fouttak (bewaking-zichtbaar/AC-4)', () => {
     });
 
     expect(metCc.stderr).toMatch(/^⚠ bewaking niet te controleren: /m);
-    expect(metCc.stderr).toContain('✗ toolchain missing');
+    expect(metCc.stderr).toContain('✗ toolchain ontbreekt');
     expect(zonderCc.stderr).not.toContain('bewaking');
   });
 });
