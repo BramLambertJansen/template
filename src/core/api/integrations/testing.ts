@@ -59,7 +59,7 @@ export interface BuiltCase {
 }
 
 const NAME = /^[a-z][a-z0-9-]*$/;
-const SECRET = 'partner-geheim';
+const SECRET = 'partner-secret';
 const ACTOR = { userId: UserId.parse('u-contracttest'), sessionStrength: 'password' } as const;
 const TEST_TRAITS = {
   auth: 'none',
@@ -76,10 +76,10 @@ const TARGET_ENV = z.object({ CONTRACT_LIVE: z.string().optional(), CI: z.string
 async function testReading(name: string, enabled: boolean): Promise<SwitchReading> {
   const tx = unsafeCast<Tx>(
     { execute: () => Promise.resolve({ rows: [{ enabled }] }) },
-    'testlezing: readIntegrationSwitch leest alleen rows[0].enabled',
+    'test reading: readIntegrationSwitch reads only rows[0].enabled',
   );
   const withUser: WithUser = async (_actor, work) => work(tx, { role: 'user' });
-  return guardWithUser(withUser)(ACTOR, async (inner) => readSwitch(inner, name), { requestId: 'contract-lezing' });
+  return guardWithUser(withUser)(ACTOR, async (inner) => readSwitch(inner, name), { requestId: 'contract-reading' });
 }
 
 const sequence = { next: 0 };
@@ -98,10 +98,10 @@ export function contractTarget(
   const live = vars.CONTRACT_LIVE;
   if (live === undefined || live === '') return 'fake';
   if (!NAME.test(live)) {
-    throw new ContractError(`CONTRACT_LIVE ${JSON.stringify(live)} voldoet niet aan /^[a-z][a-z0-9-]*$/`);
+    throw new ContractError(`CONTRACT_LIVE ${JSON.stringify(live)} does not match /^[a-z][a-z0-9-]*$/`);
   }
   if (vars.CI !== undefined && vars.CI !== '') {
-    throw new ContractError('CONTRACT_LIVE met CI: de handmatige run nooit in CI');
+    throw new ContractError('CONTRACT_LIVE with CI: the manual run never in CI');
   }
   return live === name ? 'live' : 'fake';
 }
@@ -115,18 +115,19 @@ function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
 function checkProbe(name: string, ok: FakeResponse): void {
   const { status, json } = ok;
   if (status !== undefined && (status < 200 || status > 299)) {
-    throw new ContractError(`contract ${name}: probe.ok.status ${String(status)} is geen 2xx`);
+    throw new ContractError(`contract ${name}: probe.ok.status ${String(status)} is not a 2xx`);
   }
   // An empty list would make the generic case 'extra veld' falsely green: no field gets added there then.
   const valid = isRecord(json) || (Array.isArray(json) && json.length > 0 && json.every((item) => isRecord(item)));
-  if (!valid) throw new ContractError(`contract ${name}: probe.ok.json is geen object of niet-lege lijst van objecten`);
+  if (!valid)
+    throw new ContractError(`contract ${name}: probe.ok.json is not an object or a non-empty list of objects`);
 }
 
 function checkCaseNames<Port>(name: string, cases: readonly ContractCase<Port>[]): void {
   const seen = new Set<string>(GENERIC.map((generic) => generic.name));
   for (const own of cases) {
     if (seen.has(own.name)) {
-      throw new ContractError(`contract ${name}: casenaam ${JSON.stringify(own.name)} is dubbel of generiek`);
+      throw new ContractError(`contract ${name}: case name ${JSON.stringify(own.name)} is a duplicate or generic`);
     }
     seen.add(own.name);
   }
@@ -134,7 +135,7 @@ function checkCaseNames<Port>(name: string, cases: readonly ContractCase<Port>[]
 
 function checkContract<Port>(contract: ContractDef<Port>, cases: readonly ContractCase<Port>[]): void {
   if (!contract.integrations.has(contract.name)) {
-    throw new ContractError(`contract ${contract.name}: naam staat niet in het register`);
+    throw new ContractError(`contract ${contract.name}: name is not in the registry`);
   }
   checkProbe(contract.name, contract.probe.ok);
   checkCaseNames(contract.name, cases);
@@ -204,35 +205,35 @@ function withExtraField(ok: FakeResponse): FakeResponse {
 }
 
 const GENERIC: readonly Generic[] = [
-  { name: 'geslaagd', response: (ok) => ok, enabled: true, code: null, calls: 1, logs: true },
-  { name: 'extra veld', response: withExtraField, enabled: true, code: null },
-  { name: 'uitgezet', response: (ok) => ok, enabled: false, code: 'UPSTREAM_UNAVAILABLE', calls: 0 },
+  { name: 'succeeded', response: (ok) => ok, enabled: true, code: null, calls: 1, logs: true },
+  { name: 'extra field', response: withExtraField, enabled: true, code: null },
+  { name: 'switched off', response: (ok) => ok, enabled: false, code: 'UPSTREAM_UNAVAILABLE', calls: 0 },
   { name: 'time-out', response: (ok) => ({ ...ok, delayMs: 1000 }), enabled: true, code: 'UPSTREAM_TIMEOUT', calls: 1 },
-  { name: 'niet bereikbaar', response: () => ({ destroy: true }), enabled: true, code: 'UPSTREAM_UNAVAILABLE' },
+  { name: 'unreachable', response: () => ({ destroy: true }), enabled: true, code: 'UPSTREAM_UNAVAILABLE' },
   {
-    name: 'tijdelijk niet beschikbaar',
+    name: 'temporarily unavailable',
     response: () => ({ status: 503 }),
     enabled: true,
     code: 'UPSTREAM_UNAVAILABLE',
   },
   {
-    name: 'serverfout',
+    name: 'server error',
     response: () => ({ status: 500, body: `{"error":"${SECRET}"}` }),
     enabled: true,
     code: 'UPSTREAM_UNAVAILABLE',
   },
   {
-    name: 'geen JSON',
-    response: () => ({ status: 200, headers: { 'content-type': 'text/plain' }, body: 'geen json' }),
+    name: 'no JSON',
+    response: () => ({ status: 200, headers: { 'content-type': 'text/plain' }, body: 'no json' }),
     enabled: true,
     code: 'UPSTREAM_INVALID',
   },
-  { name: 'ongeldig antwoord', response: () => ({ status: 200, json: 'x' }), enabled: true, code: 'UPSTREAM_INVALID' },
+  { name: 'invalid response', response: () => ({ status: 200, json: 'x' }), enabled: true, code: 'UPSTREAM_INVALID' },
 ];
 
 // Describes an outcome without the message of the error: that can contain a partner body.
 function describeOutcome(error: unknown): string {
-  if (error === null) return 'geen fout';
+  if (error === null) return 'no error';
   if (error instanceof AppError) return `AppError ${error.code}`;
   if (error instanceof Error) return error.name;
   return typeof error;
@@ -256,18 +257,18 @@ function leaksSecret(error: unknown): boolean {
 
 // What deviates in a generic case, or null if it holds.
 function genericProblem<Port>(generic: Generic, error: unknown, session: Session<Port>): string | null {
-  const expected = generic.code === null ? 'geen fout' : `AppError ${generic.code}`;
-  if (describeOutcome(error) !== expected) return `verwacht ${expected}, kreeg ${describeOutcome(error)}`;
-  if (leaksSecret(error)) return 'de fout bevat de partnerbody';
+  const expected = generic.code === null ? 'no error' : `AppError ${generic.code}`;
+  if (describeOutcome(error) !== expected) return `expected ${expected}, got ${describeOutcome(error)}`;
+  if (leaksSecret(error)) return 'the error contains the partner body';
   const count = session.partner.requests.length;
   if (generic.calls !== undefined && count !== generic.calls) {
-    return `verwacht ${String(generic.calls)} aanroep(en), kreeg ${String(count)}`;
+    return `expected ${String(generic.calls)} call(s), got ${String(count)}`;
   }
   if (generic.logs !== true) return null;
-  if (session.lines.length === 0) return 'geen logregel van de client';
+  if (session.lines.length === 0) return 'no log line from the client';
   for (const line of session.lines) {
-    if (line.outbound !== session.name) return `een logregel heeft outbound ${JSON.stringify(line.outbound)}`;
-    if (line.requestId !== session.requestId) return 'een logregel heeft niet de requestId van het geval';
+    if (line.outbound !== session.name) return `a log line has outbound ${JSON.stringify(line.outbound)}`;
+    if (line.requestId !== session.requestId) return 'a log line does not have the requestId of the case';
   }
   return null;
 }
@@ -285,7 +286,7 @@ function runGeneric<Port>(contract: ContractDef<Port>, generic: Generic): BuiltC
         );
         const problem = genericProblem(generic, error, session);
         if (problem !== null) {
-          throw new ContractError(`contract ${contract.name}, geval ${JSON.stringify(generic.name)}: ${problem}`);
+          throw new ContractError(`contract ${contract.name}, case ${JSON.stringify(generic.name)}: ${problem}`);
         }
       }),
   };
@@ -305,11 +306,11 @@ function ownFake<Port>(contract: ContractDef<Port>, own: ContractCase<Port>): Bu
 
 function liveClient<Port>(contract: ContractDef<Port>, cases: readonly ContractCase<Port>[]): IntegrationClient {
   if (!cases.some((own) => own.live === true)) {
-    throw new ContractError(`contract ${contract.name}: live-modus zonder geval met live: true`);
+    throw new ContractError(`contract ${contract.name}: live mode without a case with live: true`);
   }
   const config = contract.live();
   if (config.appEnv !== 'test') {
-    throw new ContractError(`contract ${contract.name}: live() moet appEnv 'test' geven, niet '${config.appEnv}'`);
+    throw new ContractError(`contract ${contract.name}: live() must give appEnv 'test', not '${config.appEnv}'`);
   }
   return contract.integrations.client(contract.name, config);
 }

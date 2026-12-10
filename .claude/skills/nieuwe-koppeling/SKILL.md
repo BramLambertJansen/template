@@ -19,11 +19,11 @@ findings (R-WORK-07). The template names no existing service
 
 !`node scripts/kit/feiten.mjs koppelingen foutcodes`
 
-## 3. Classifying (spec, section "Koppeling")
+## 3. Classifying (spec, section "Integration")
 
 A fact of the partner (authorization, quota, cost, shape of the response) comes from its documentation; if it is not there,
 then `⚠ open` in the spec, no assumption. A choice of the owner (sensitivity, quota policy) is an open question with
-`Aanbeveling:`. If the partner calls the app, that is both direction and cadence (step 4). A later extension for
+`Recommendation:`. If the partner calls the app, that is both direction and cadence (step 4). A later extension for
 the same partner is the same registration with an extra value, not a second integration.
 
 | Trait | Code key | Built values and consequence |
@@ -63,7 +63,7 @@ the partner's test environment and the pattern of a live key.
 
 ## 6. Spec
 
-Section "Koppeling" from `docs/specs/_template.md`: per call the method, path template (the path after the base URL of the
+Section "Integration" from `docs/specs/_template.md`: per call the method, path template (the path after the base URL of the
 app ADR), timeout (without a figure from the partner the client's default, and note that), retryable, schema and
 error code. The route follows "Error order" in [partnerstap](../../../docs/template/specs/partnerstap.md); a switched-off integration and
 a 429 from the partner count as in [uitgaande-client](../../../docs/template/specs/uitgaande-client.md).

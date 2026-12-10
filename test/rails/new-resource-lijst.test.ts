@@ -199,9 +199,12 @@ describe('gegenereerde spec (fase 1, lijstpagina/AC-8)', () => {
     spec = p.bestanden.find(({ pad }) => pad === 'docs/specs/notities.md')?.inhoud ?? '';
   });
 
-  test('vraagt naar zoeken en sorteren', () => {
-    expect(spec).toMatch(/zoeken/i);
-    expect(spec).toMatch(/sorteren|sortering/i);
+  // CHANGED (lijstpagina/AC-8, english-conversion-strings/AC-32): the spec skeleton is English since part Y (K2, K5);
+  // "zoeken" and "sorteren|sortering" become "search" and "sort|sorting". AC text holds: the AC asks for search and
+  // sorting in the generated list, which the skeleton still names.
+  test('asks about search and sorting', () => {
+    expect(spec).toMatch(/search/i);
+    expect(spec).toMatch(/sort|sorting/i);
     expect(spec).toContain('`/api/notities?q=&sort=&cursor=`');
   });
 
@@ -322,13 +325,15 @@ describe('route en spec verwijzen naar de lijstquery-helpers (lijstpagina/AC-23)
     expect(inhoud('src/api/routes/notities.ts')).not.toContain('escape `%`, `_` en `\\` in `q`');
   });
 
-  test('de gemaakte spec houdt de zin "In `q` worden `%`, `_` en `\\` ge-escaped" en noemt daarbij containsPattern en bij de cursor decodeListCursor', async () => {
+  // CHANGED (lijstpagina/AC-23, english-conversion-strings/AC-32): the spec skeleton is English since part Y (K2, K5);
+  // the pinned sentence is the translated form of the same span. The AC quotes the Dutch sentence, so its text follows.
+  test('the generated spec keeps the sentence "In `q`, `%`, `_` and `\\` are escaped" and names containsPattern with it, and decodeListCursor with the cursor', async () => {
     const root = tijdelijk('new-resource-lijst-ac23-');
     for (const pad of NODIG) cpSync(pad, path.join(root, pad), { recursive: true });
     mkdirSync(path.join(root, 'docs/specs'), { recursive: true });
     const p = await plan(root, 'notities');
     const spec = p.bestanden.find(({ pad }) => pad === 'docs/specs/notities.md')?.inhoud ?? '';
-    const zin = 'In `q` worden `%`, `_` en `\\` ge-escaped';
+    const zin = 'In `q`, `%`, `_` and `\\` are escaped';
     const alinea = spec.split(/\n\s*\n/).find((blok) => blok.includes(zin)) ?? '';
 
     expect(spec).toContain(zin);

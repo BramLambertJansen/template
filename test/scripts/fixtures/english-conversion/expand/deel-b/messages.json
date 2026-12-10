@@ -1,7 +1,7 @@
 {
-  "approvesSpec": "{file}: status goedgekeurd schrijven alleen architect en hoofdsessie (ADR 0046 punt 6)",
-  "noDecision": "{file}: deze statusovergang heeft geen geldig besluit uit de vertrouwde basis",
-  "gebouwdRefused": "{file}: status: gebouwd schrijft niemand meer; gebouwd volgt uit de AC-dekking op main (ADR 0104)",
+  "approvesSpec": "{file}: only the architect and the main session write status approved (ADR 0046 point 6)",
+  "noDecision": "{file}: this status transition has no valid decision from the trusted base",
+  "gebouwdRefused": "{file}: no one writes status built any more; built follows from the AC coverage on main (ADR 0104)",
   "checkDocs": "{file}: status: gebouwd schrijft niemand meer; gebouwd volgt uit de AC-dekking, de statusregel draagt alleen voorstel, goedgekeurd of vervallen (ADR 0104)",
   "alwaysHard": "{id} moet altijd meteen hard zijn (ADR 0106 punt 2); deze controle kan niet in schaduw",
   "invalidDecision": "Beslissing: ongeldig document of besluit"

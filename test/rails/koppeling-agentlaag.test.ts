@@ -110,7 +110,9 @@ describe('koppeling-agentlaag/AC-9: links naar de zes specs en het schakelscript
 describe('koppeling-agentlaag/AC-10: geen URL in skill, template en gouden pad', () => {
   test.each([
     ['de skill', skill],
-    ['de sectie "Koppeling" van _template.md', sectie(sjabloon, 'Koppeling')],
+    // CHANGED (koppeling-agentlaag/AC-10, english-conversion-strings/AC-31): the template section is now headed
+    // "Integration". AC text holds: "Integration" is the pair of "Koppeling" in the shared word table (specHeading).
+    ['the section "Integration" of _template.md', sectie(sjabloon, 'Integration')],
     [
       'het hoofdstuk "Koppeling met een externe dienst" in het gouden pad',
       sectie(goudenPad, HOOFDSTUK), // CHANGED (english-conversion-docs/AC-22)
@@ -121,42 +123,54 @@ describe('koppeling-agentlaag/AC-10: geen URL in skill, template en gouden pad',
   });
 });
 
-describe('koppeling-agentlaag/AC-11: paragraaf "Koppeling" in het spec-template', () => {
-  const koppeling = sectie(sjabloon, 'Koppeling');
+// CHANGED (koppeling-agentlaag/AC-11, english-conversion-strings/AC-31): the spec templates are English since part Y;
+// every pin below is the translated form of the same span. AC text holds: the reader reads the heading pair
+// Koppeling/Integration and Routes en foutcodes/Routes and error codes and the pair n.v.t./n/a of the shared word table.
+describe('koppeling-agentlaag/AC-11: section "Integration" in the spec template', () => {
+  const koppeling = sectie(sjabloon, 'Integration');
 
-  test('koppeling-agentlaag/AC-11: ## Koppeling staat direct na ## Routes en foutcodes', () => {
+  // CHANGED (koppeling-agentlaag/AC-11, english-conversion-strings/AC-31): English heading pair. AC text holds: the
+  // headings are the pairs of `## Koppeling` and `## Routes en foutcodes` in the shared word table.
+  test('koppeling-agentlaag/AC-11: ## Integration directly follows ## Routes and error codes', () => {
     const lijst = koppen(sjabloon);
 
-    expect(lijst).toContain('Koppeling');
-    expect(lijst.indexOf('Koppeling')).toBe(lijst.indexOf('Routes en foutcodes') + 1);
+    expect(lijst).toContain('Integration');
+    expect(lijst.indexOf('Integration')).toBe(lijst.indexOf('Routes and error codes') + 1);
   });
 
-  test('koppeling-agentlaag/AC-11: de zes kenmerknamen, "n.v.t." en het app-ADR', () => {
-    for (const naam of ['machtiging', 'richting', 'ritme', 'gevoeligheid', 'kosten en quota', 'bron van waarheid']) {
+  // CHANGED (koppeling-agentlaag/AC-11, english-conversion-strings/AC-31): the six trait names, "n/a" and "app ADR" in
+  // English. AC text holds: the six traits are the same six, "n/a" is the pair of "n.v.t.", and the section still names
+  // the app ADR.
+  test('koppeling-agentlaag/AC-11: the six trait names, "n/a" and the app ADR', () => {
+    for (const naam of ['authorization', 'direction', 'cadence', 'sensitivity', 'cost and quotas', 'source of truth']) {
       expect(koppeling.toLowerCase()).toContain(naam);
     }
-    expect(koppeling).toContain('n.v.t.');
+    expect(koppeling).toContain('n/a');
     // CHANGED (templateregime AC-11, ADR 0089 point 1 and 6): the series 0100+ is withdrawn; the section names the
     // app ADR.
-    expect(koppeling).toContain('app-ADR');
+    expect(koppeling).toContain('app ADR');
   });
 
-  test('koppeling-agentlaag/AC-11: een tabel met precies de zes kolommen per aanroep', () => {
-    const kopregel = koppeling.split('\n').find((regel) => regel.trim().startsWith('| Methode'));
+  // CHANGED (koppeling-agentlaag/AC-11, english-conversion-strings/AC-31): the six columns in English. AC text holds:
+  // the table still has exactly six columns per call, each the translation of the Dutch one.
+  test('koppeling-agentlaag/AC-11: a table with exactly the six columns per call', () => {
+    const kopregel = koppeling.split('\n').find((regel) => regel.trim().startsWith('| Method'));
     const kolommen = (kopregel ?? '')
       .split('|')
       .map((cel) => cel.trim())
       .filter((cel) => cel !== '');
 
-    expect(kolommen).toStrictEqual(['Methode', 'Padsjabloon', 'Time-out', 'Herhaalbaar', 'Schema', 'Foutcode']);
+    expect(kolommen).toStrictEqual(['Method', 'Path template', 'Timeout', 'Retryable', 'Schema', 'Error code']);
   });
 
   // OV-3: the skeleton of `pnpm new:resource` follows the same headings (new-resource-spec-vorm stays green).
-  test('koppeling-agentlaag/AC-11: spec.md.tmpl heeft ## Koppeling direct na ## Routes en foutcodes, met "n.v.t. — geen externe dienst."', () => {
+  // CHANGED (koppeling-agentlaag/AC-11, english-conversion-strings/AC-31): the skeleton is English since part Y.
+  // AC text holds: the headings are the word-table pairs and "n/a — no external service." translates the same sentence.
+  test('koppeling-agentlaag/AC-11: spec.md.tmpl has ## Integration directly after ## Routes and error codes, with "n/a — no external service."', () => {
     const lijst = koppen(specSjabloon);
 
-    expect(lijst.indexOf('Koppeling')).toBe(lijst.indexOf('Routes en foutcodes') + 1);
-    expect(sectie(specSjabloon, 'Koppeling')).toContain('n.v.t. — geen externe dienst.');
+    expect(lijst.indexOf('Integration')).toBe(lijst.indexOf('Routes and error codes') + 1);
+    expect(sectie(specSjabloon, 'Integration')).toContain('n/a — no external service.');
   });
 });
 

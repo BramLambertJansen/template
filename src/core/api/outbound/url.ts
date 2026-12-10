@@ -20,16 +20,17 @@ const fail = (message: string): never => {
 // Also used by the integration client when the state is off, before the log line
 // (spec koppelingsregister, Order step 3).
 export function checkTemplate(path: string): readonly string[] {
-  if (!TEMPLATE.test(path)) fail('het sjabloon begint niet met / of bevat een teken buiten [A-Za-z0-9-._~/:]');
+  if (!TEMPLATE.test(path))
+    fail('the template does not start with / or contains a character outside [A-Za-z0-9-._~/:]');
   const segments = path.split('/').slice(1);
-  if (path.includes('//') || segments.includes('..')) fail('het sjabloon bevat // of een ..-segment');
+  if (path.includes('//') || segments.includes('..')) fail('the template contains // or a .. segment');
   return segments;
 }
 
 function paramValue(value: string | number): string {
-  if (typeof value === 'number' && !Number.isFinite(value)) fail('een parameter is geen eindig getal');
+  if (typeof value === 'number' && !Number.isFinite(value)) fail('a parameter is not a finite number');
   const text = String(value);
-  if (text === '' || text === '.' || text === '..') fail('een parameter is leeg, . of ..');
+  if (text === '' || text === '.' || text === '..') fail('a parameter is empty, . or ..');
   return encodeURIComponent(text);
 }
 
@@ -38,13 +39,13 @@ function fillTemplate(segments: readonly string[], params: Readonly<Record<strin
   const filled = segments.map((segment) => {
     if (!segment.startsWith(':')) return segment;
     const name = PLACEHOLDER.exec(segment)?.[1];
-    if (name === undefined) return fail('een :naam in het sjabloon is ongeldig');
+    if (name === undefined) return fail('a :name in the template is invalid');
     const value = Object.hasOwn(params, name) ? params[name] : undefined;
-    if (value === undefined) return fail('params mist een :naam uit het sjabloon');
+    if (value === undefined) return fail('params is missing a :name from the template');
     used.add(name);
     return paramValue(value);
   });
-  if (Object.keys(params).some((key) => !used.has(key))) fail('params bevat een naam die niet in het sjabloon staat');
+  if (Object.keys(params).some((key) => !used.has(key))) fail('params contains a name that is not in the template');
   return `/${filled.join('/')}`;
 }
 
@@ -60,10 +61,10 @@ export function buildUrl(target: Target, parts: UrlParts): URL {
   try {
     url = new URL(`${target.origin}${target.prefix}${path}${queryString(parts.query)}`);
   } catch {
-    return fail('de URL is ongeldig');
+    return fail('the URL is invalid');
   }
   const { prefix } = target;
   const onBoundary = url.pathname === prefix || url.pathname.startsWith(`${prefix}/`);
-  if (url.origin !== target.origin || !onBoundary) fail('de URL valt buiten baseUrl');
+  if (url.origin !== target.origin || !onBoundary) fail('the URL falls outside baseUrl');
   return url;
 }

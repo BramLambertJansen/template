@@ -121,21 +121,30 @@ describe('de gegenereerde lijstpagina (resource-generator/AC-5)', () => {
 });
 
 describe('spec en route wijzen naar het voorbeeld (resource-generator/AC-7)', () => {
-  test('resource-generator/AC-7: "Kopieer de vorm van" noemt src/api/routes/files.ts, .returning() en NOT_FOUND', () => {
-    const kopieer = sectie(skelet, 'Kopieer de vorm van');
+  // CHANGED (resource-generator/AC-7, english-conversion-strings/AC-32): the spec skeleton is English since part Y (K2,
+  // K5); the section is "Copy the shape of". AC text holds: that heading is the pair of "Kopieer de vorm van" in the
+  // shared word table, and the section still names files.ts, .returning() and NOT_FOUND.
+  test('resource-generator/AC-7: "Copy the shape of" names src/api/routes/files.ts, .returning() and NOT_FOUND', () => {
+    const kopieer = sectie(skelet, 'Copy the shape of');
 
     expect(kopieer).toContain('src/api/routes/files.ts');
     expect(kopieer).toContain('.returning()');
     expect(kopieer).toContain('NOT_FOUND');
   });
 
-  test('resource-generator/AC-7: "Hergebruik en UX" noemt DataTable', () => {
-    expect(sectie(skelet, 'Hergebruik en UX')).toContain('DataTable');
+  // CHANGED (resource-generator/AC-7, english-conversion-strings/AC-32): the section is "Reuse and UX". AC text holds:
+  // that heading is the pair of "Hergebruik en UX" in the shared word table.
+  test('resource-generator/AC-7: "Reuse and UX" names DataTable', () => {
+    expect(sectie(skelet, 'Reuse and UX')).toContain('DataTable');
   });
 
-  test('resource-generator/AC-7: "Routes en foutcodes" zegt dat het contract de UUID-vorm controleert, niet alleen de lengte', () => {
+  // CHANGED (resource-generator/AC-7, english-conversion-strings/AC-32): the section is "Routes and error codes" and
+  // "UUID-vorm" becomes "UUID shape"; the Dutch absence check stays and the English one stands beside it. AC text holds:
+  // the heading is the word-table pair, and the AC (English) says the contract checks the UUID form.
+  test('resource-generator/AC-7: "Routes and error codes" says that the contract checks the UUID shape, not only the length', () => {
     expect(skelet).not.toContain('controleert alleen lengte');
-    expect(sectie(skelet, 'Routes en foutcodes')).toContain('UUID-vorm');
+    expect(skelet).not.toContain('checks only the length');
+    expect(sectie(skelet, 'Routes and error codes')).toContain('UUID shape');
   });
 
   test('resource-generator/AC-7: de gegenereerde route noemt src/api/routes/files.ts', () => {

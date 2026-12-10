@@ -1,71 +1,75 @@
 ---
-status: voorstel # voorstel | goedgekeurd | vervallen — de architect zet de status in het voorstel, de merge door de eigenaar is het besluit (ADR 0046); gebouwd volgt uit de AC-dekking (ADR 0104)
+status: proposed # proposed | approved | withdrawn — the architect sets the status in the proposal, the owner's merge is the decision (ADR 0046); built follows from the AC coverage (ADR 0104)
 namespace: <resource>
-sjabloon: mini
+template: mini
 ---
 
 # <Feature>
 
-Lichte fixes zonder mini-spec; een mini-spec verkort het document, niet de rollen — route en rollen: framework §8 (ADR 0058).
+Limited fixes need no mini spec; a mini spec shortens the document, not the roles — route and roles: framework §8
+(ADR 0058).
 
-Korte spec voor app-werk (ADR 0046 punt 13), of een functionele UI-wijziging in de template
-(ADR 0056). Voor die UI-scope voeg je `scope: functionele-ui` toe aan de frontmatter. Bestaande componenten in
-`src/core/web/ui` en vaste teksten in `src/core/web/copy` mogen dan met hun UI-tests en gebruiksdocumentatie in dezelfde PR,
-zonder voorafgaand broncodemandaat. De eigenaar beoordeelt het gedrag en de gewijzigde tests en merget de complete PR.
-Auth, API/contracten, overige core, queries, dependencies, agentinstructies en bewaking vallen buiten deze UI-scope;
-een app mag core niet wijzigen. Een migratie op bestaande rijen, rollen/RLS-model of `security definer` vraagt het
-volledige sjabloon (`_template.md`). Elke kop hieronder blijft staan en heeft inhoud; is een kop niet van toepassing, schrijf
-dan "n.v.t. — reden". Een nieuwe of gewijzigde spec met een ontbrekende of lege kop maakt `pnpm ratchet` rood (spec
-spec-koppen). Ontbreekt een antwoord, dan vraagt de agent het.
+A short spec for app work (ADR 0046 point 13), or a functional UI change in the template
+(ADR 0056). For that UI scope you add `scope: functionele-ui` to the front matter. Existing components in
+`src/core/web/ui` and fixed texts in `src/core/web/copy` may then go in the same PR with their UI tests and user
+documentation, without a prior source-code mandate. The owner judges the behaviour and the changed tests and merges the
+complete PR. Auth, API/contracts, other core, queries, dependencies, agent instructions and safeguards fall outside this
+UI scope; an app may not change core. A migration on existing rows, the roles/RLS model or `security definer` needs the
+full template (`_template.md`). Every heading below stays and has content; if a heading does not apply, write
+"n/a — reason". A new or changed spec with a missing or empty heading turns `pnpm ratchet` red (spec
+spec-koppen). If an answer is missing, the agent asks for it.
 
-## Doel
+## Goal
 
-<één zin>
+<one sentence>
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-## Routes en foutcodes
+## Routes and error codes
 
-| Methode | Pad | Permissie | Foutcodes |
+| Method | Path | Permission | Error codes |
 |---|---|---|---|
 
-Bij routes: beschrijf per padparameter de vorm, het contractschema, de foutcode en validatie vóór een externe aanroep.
-Leg de foutvolgorde en eventuele voor-stappen vast, met gecombineerde foutgevallen als acceptatiecriteria;
-zie "Padparameters en foutvolgorde" in `docs/gouden-pad.md`. Zonder routes: "n.v.t. — reden".
+For routes: describe per path parameter the shape, the contract schema, the error code and validation before an external
+call. Fix the error order and any preceding steps, with combined error cases as acceptance criteria;
+see "Padparameters en foutvolgorde" in `docs/gouden-pad.md`. Without routes: "n/a — reason".
 
-## Kopieer de vorm van
+## Copy the shape of
 
-Per regel een bestaand pad uit `docs/gouden-pad.md` (accountbeheer) en wat je overneemt; `check-docs` controleert het pad.
+Per line an existing path from `docs/gouden-pad.md` (account management) and what you take over; `check-docs` checks the
+path.
 
-- `src/api/routes/accounts.ts` — <wat je overneemt>
+- `src/api/routes/accounts.ts` — <what you take over>
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-Randgevallen zijn ook criteria. Elk criterium eindigt met `Toets:` en het testbestand dat `<namespace>/AC-n` noemt, met
-`(nieuw)` erachter zolang het niet bestaat. Een nieuwe of gewijzigde AC zonder geldige `Toets:` maakt `pnpm ratchet` meteen
-rood. Noemt een test het id, dan is de AC gebouwd; in de PR die haar bouwt of wijzigt, moet het `Toets:`-pad dan bestaan,
-zonder `(nieuw)`, en het id noemen, anders is `pnpm ratchet` rood (spec ac-toets, AC-7). Is het bewijs alleen een
-CI-uitslag of een stap in de PR, dan is het geen criterium maar hoort het in de PR-beschrijving.
+Edge cases are criteria too. Every criterion ends with `Test:` and the test file that names `<namespace>/AC-n`, with
+`(new)` after it as long as it does not exist. A new or changed AC without a valid `Test:` turns `pnpm ratchet` red at
+once. When a test names the id, the AC is built; in the PR that builds or changes it, the `Test:` path must then exist,
+without `(new)`, and name the id, otherwise `pnpm ratchet` is red (spec ac-toets, AC-7). If the proof is only a CI
+result or a step in the PR, it is no criterion but belongs in the PR description.
 
-- **<namespace>/AC-1** — Gegeven … wanneer … dan … Toets: `test/<pad>.test.ts` (nieuw)
+- **<namespace>/AC-1** — Given … when … then … Test: `test/<path>.test.ts` (new)
 
-## Hergebruik en UX
+## Reuse and UX
 
-Verplicht niet-leeg vanaf `goedgekeurd`; zonder UI: "n.v.t. — reden".
+Mandatory and not empty from `approved` on; without UI: "n/a — reason".
 
-- Bestaande componenten:
-- Staten per scherm: laden, leeg, fout, bezig, gelukt, verouderd
-- Alle zichtbare tekst letterlijk:
-- Focusvolgorde en toetsenbord:
+- Existing components:
+- States per screen: loading, empty, error, busy, success, stale
+- All visible text verbatim:
+- Focus order and keyboard:
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-Bij een nieuwe tabel: naam, kolommen, RLS-regel en grants zoals `pnpm new:resource` ze genereert. Anders: "n.v.t. — reden".
+For a new table: name, columns, RLS rule and grants as `pnpm new:resource` generates them. Otherwise: "n/a — reason".
 
-## Open vragen
+## Open questions
 
-Een vraag zonder aanbeveling (de eigenaar kiest) blokkeert `goedgekeurd`; een vraag met aanbeveling mag blijven staan. `check-docs` telt elke regel in deze sectie met het waarschuwingsteken en "open" (ook met U+FE0F of hoofdletter, ook zonder opsommingsteken).
+A question without a recommendation (the owner chooses) blocks `approved`; a question with a recommendation may stay.
+`check-docs` counts every line in this section with the warning sign and "open" (also with U+FE0F or a capital, also
+without a bullet).
 
-- **OV-1 ⚠ open** — <vraag>; <opties> (geen aanbeveling: de eigenaar kiest)
-- **OV-2** — <vraag>; <opties>. Aanbeveling: <keuze en reden>
-- **OV-3 ✅ besloten** — <besluit en reden>
+- **OV-1 ⚠ open** — <question>; <options> (no recommendation: the owner chooses)
+- **OV-2** — <question>; <options>. Recommendation: <choice and reason>
+- **OV-3 ✅ decided** — <decision and reason>

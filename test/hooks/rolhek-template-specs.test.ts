@@ -81,7 +81,7 @@ const verwijder = (pad: string, basis: string, rol: string | undefined) =>
   beslis({ tool_name: 'Bash', tool_input: { command: `rm ${pad}` }, ...als(rol) }, { [pad]: basis }, pad);
 
 const alleen = (regels: readonly string[]): string => regels.join('\n');
-const GEEN_SPEC = 'de developer schrijft geen spec; dat doet de architect';
+const GEEN_SPEC = 'the developer writes no spec; the architect does that';
 
 describe('templateregime/AC-10 rolhek: docs/template/specs/ is een specmap zoals docs/specs/', () => {
   test.each(perRol)(
@@ -137,7 +137,7 @@ describe('templateregime/AC-10 rolhek: docs/template/specs/ is een specmap zoals
     test.each(['tester', 'reviewer', 'docs'])(
       'templateregime/AC-10 de rol %s heeft geen schrijfrecht op de specmap',
       (rol) => {
-        expect(alleen(schrijf(pad, spec('voorstel'), rol).deny)).toContain(`rol ${rol} mag <pad> niet schrijven`);
+        expect(alleen(schrijf(pad, spec('voorstel'), rol).deny)).toContain(`role ${rol} may not write <pad>`);
       },
     );
 
@@ -195,11 +195,11 @@ const SPEC_VERVALLEN_INHOUD: [string, string, string] = ['Bestaande kit.', 'Ande
 const SPEC_GEBOUWD_INHOUD: [string, string, string] = ['Bestaande kit.', 'Andere kit.', spec('gebouwd')];
 const ADR_VERVALLEN_INHOUD: [string, string, string] = ['Het besluit.', 'Een ander besluit.', adr('vervallen')];
 const BESLISROL = ['hoofdsessie', 'architect'] as const;
-const ALLEEN_BESLISROL = 'alleen architect en hoofdsessie';
+const ALLEEN_BESLISROL = 'only the architect and the main session';
 const agentVan = (rol: string): string | undefined => (rol === 'hoofdsessie' ? undefined : rol);
 // CHANGED (english-conversion-expand/AC-30): the id in the hook message is resolved through ruleId
 const overgangMelding = (oud: string, nieuw: string): string =>
-  `<pad>: de overgang van ${oud} naar ${nieuw} met deze inhoud mag voor geen enkele rol (ADR 0046 punt 6, ${ruleId('R-WERK-08')})`;
+  `<pad>: the transition from ${oud} to ${nieuw} with this content is allowed for no role (ADR 0046 point 6, ${ruleId('R-WORK-08')})`;
 
 /** A Write that replaces an existing file (`basis` on main and in the worktree) with `inhoud`. */
 const herschrijf = (pad: string, [inhoud, basis]: [string, string], rol: string | undefined) =>

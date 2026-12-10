@@ -138,7 +138,7 @@ function localParts(): Parts {
 }
 
 // The real suite against the local adapter: the cases of AC-1 end up here as tests.
-fileStorageContract('files/AC-1: lokale adapter', () => {
+fileStorageContract('files/AC-1: local adapter', () => {
   const dir = tempDir();
   let now = START;
   const storage = createLocalFileStorage({ dir, appOrigin: APP_ORIGIN, now: () => now });
@@ -215,8 +215,8 @@ function brokenDownload(change: (headers: Headers) => void) {
   };
 }
 
-describe('files/AC-1: de suite laat een kapotte adapter falen', () => {
-  test('files/AC-1: de suite heeft minstens de zes gevallen van de spec en de lokale adapter slaagt op alle', async () => {
+describe('files/AC-1: the suite makes a broken adapter fail', () => {
+  test('files/AC-1: the suite has at least the six cases of the spec and the local adapter passes all of them', async () => {
     const { total, failed } = await failingCases(healthy);
 
     expect(total).toBeGreaterThanOrEqual(6);
@@ -224,33 +224,33 @@ describe('files/AC-1: de suite laat een kapotte adapter falen', () => {
   });
 
   test.each([
-    ['accepteert een verlopen URL', acceptsExpired],
-    ['staat een tweede upload op dezelfde sleutel toe', allowsSecondUpload],
+    ['accepts an expired URL', acceptsExpired],
+    ['allows a second upload to the same key', allowsSecondUpload],
     [
-      'laat Content-Disposition: attachment weg',
+      'leaves out Content-Disposition: attachment',
       brokenDownload((headers) => {
         headers.delete('content-disposition');
       }),
     ],
     [
-      'geeft een download zonder attachment (inline)',
+      'gives a download without attachment (inline)',
       brokenDownload((headers) => {
         headers.set('content-disposition', 'inline');
       }),
     ],
     [
-      'laat Content-Type: application/octet-stream weg',
+      'leaves out Content-Type: application/octet-stream',
       brokenDownload((headers) => {
         headers.delete('content-type');
       }),
     ],
     [
-      'geeft de download het opgeslagen type in plaats van application/octet-stream',
+      'gives the download the stored type instead of application/octet-stream',
       brokenDownload((headers) => {
         headers.set('content-type', PDF);
       }),
     ],
-  ])('files/AC-1: een adapter die %s laat minstens één geval falen', async (_, build) => {
+  ])('files/AC-1: an adapter that %s makes at least one case fail', async (_, build) => {
     const { failed } = await failingCases(build);
 
     expect(failed.length).toBeGreaterThanOrEqual(1);
@@ -259,7 +259,7 @@ describe('files/AC-1: de suite laat een kapotte adapter falen', () => {
 
 // --- AC-3: a token applies only to what was signed -------------------------------------------------------------------------
 
-describe('files/AC-3: een ongeldig token geeft 403 FORBIDDEN en er wordt niets geschreven of gelezen', () => {
+describe('files/AC-3: an invalid token gives 403 FORBIDDEN and nothing is written or read', () => {
   const secret = bytes(SIZE, 42);
 
   async function stored(r: Rig, key: string): Promise<void> {
@@ -272,7 +272,7 @@ describe('files/AC-3: een ongeldig token geeft 403 FORBIDDEN en er wordt niets g
     await expectError(response, 403, 'FORBIDDEN');
   }
 
-  test('files/AC-3: een token voor sleutel X, samengesteld met dat van sleutel Y, geeft 403 en schrijft niets', async () => {
+  test('files/AC-3: a token for key X, combined with that of key Y, gives 403 and writes nothing', async () => {
     const r = rig();
     const x = r.storage.createUploadUrl(upload(KEY_X));
     const y = r.storage.createUploadUrl(upload(KEY_Y));
@@ -290,7 +290,7 @@ describe('files/AC-3: een ongeldig token geeft 403 FORBIDDEN en er wordt niets g
     expect(await r.storage.stat(KEY_Y)).toBeNull();
   });
 
-  test('files/AC-3: een upload-token geeft toegang tot zijn eigen sleutel en tot geen andere (controle op de test zelf)', async () => {
+  test('files/AC-3: an upload token gives access to its own key and to no other (check on the test itself)', async () => {
     const r = rig();
     const signed = r.storage.createUploadUrl(upload(KEY_X));
 
@@ -301,7 +301,7 @@ describe('files/AC-3: een ongeldig token geeft 403 FORBIDDEN en er wordt niets g
     expect(await r.storage.stat(KEY_Y)).toBeNull();
   });
 
-  test('files/AC-3: een upload-token gebruikt met GET geeft 403 en niet 404, ook als het object bestaat', async () => {
+  test('files/AC-3: an upload token used with GET gives 403 and not 404, even if the object exists', async () => {
     const r = rig();
     await stored(r, KEY_X);
     const signed = r.storage.createUploadUrl(upload(KEY_X, SIZE));
@@ -311,7 +311,7 @@ describe('files/AC-3: een ongeldig token geeft 403 FORBIDDEN en er wordt niets g
     await notRead(response);
   });
 
-  test('files/AC-3: een download-token gebruikt met PUT geeft 403 en schrijft niets', async () => {
+  test('files/AC-3: a download token used with PUT gives 403 and writes nothing', async () => {
     const r = rig();
     const download = r.storage.createDownloadUrl({ key: KEY_X, filename: 'a.pdf', ttlSeconds: DOWNLOAD_TTL });
     const headers = new Headers({ 'content-type': PDF });
@@ -322,7 +322,7 @@ describe('files/AC-3: een ongeldig token geeft 403 FORBIDDEN en er wordt niets g
     expect(filesIn(r.dir)).toStrictEqual([]);
   });
 
-  test('files/AC-3: een download-token voor een ontbrekend object geeft 404, een ongeldig token 403 (volgorde van de controles)', async () => {
+  test('files/AC-3: a download token for a missing object gives 404, an invalid token 403 (order of the checks)', async () => {
     const r = rig();
     const download = r.storage.createDownloadUrl({ key: KEY_X, filename: 'a.pdf', ttlSeconds: DOWNLOAD_TTL });
     const bad = withToken(download.url, tamper(tokenOf(download.url), Math.floor(tokenOf(download.url).length / 2)));
@@ -331,7 +331,7 @@ describe('files/AC-3: een ongeldig token geeft 403 FORBIDDEN en er wordt niets g
     await expectError(await r.app.fetch(new Request(bad)), 403, 'FORBIDDEN');
   });
 
-  test('files/AC-3: een ander Content-Type dan in het token geeft 403 en schrijft niets', async () => {
+  test('files/AC-3: a Content-Type other than in the token gives 403 and writes nothing', async () => {
     const r = rig();
     const signed = r.storage.createUploadUrl(upload(KEY_X));
 
@@ -342,7 +342,7 @@ describe('files/AC-3: een ongeldig token geeft 403 FORBIDDEN en er wordt niets g
     expect(await r.storage.stat(KEY_X)).toBeNull();
   });
 
-  test('files/AC-3: na het verlopen van de upload-URL geeft PUT 403 en schrijft niets', async () => {
+  test('files/AC-3: after the upload URL expires PUT gives 403 and writes nothing', async () => {
     const r = rig();
     const signed = r.storage.createUploadUrl(upload(KEY_X));
     r.advance((UPLOAD_TTL + 1) * 1000);
@@ -353,7 +353,7 @@ describe('files/AC-3: een ongeldig token geeft 403 FORBIDDEN en er wordt niets g
     expect(filesIn(r.dir)).toStrictEqual([]);
   });
 
-  test('files/AC-3: na het verlopen van de download-URL geeft GET 403 en lekt de inhoud niet', async () => {
+  test('files/AC-3: after the download URL expires GET gives 403 and does not leak the content', async () => {
     const r = rig();
     await stored(r, KEY_X);
     const download = r.storage.createDownloadUrl({ key: KEY_X, filename: 'a.pdf', ttlSeconds: DOWNLOAD_TTL });
@@ -364,7 +364,7 @@ describe('files/AC-3: een ongeldig token geeft 403 FORBIDDEN en er wordt niets g
     await expectError(response, 403, 'FORBIDDEN');
   });
 
-  test('files/AC-3: na een herstart van het proces (nieuwe sleutel) geeft een oude upload-URL 403 en schrijft niets', async () => {
+  test('files/AC-3: after a restart of the process (new key) an old upload URL gives 403 and writes nothing', async () => {
     const clock = { now: START };
     const before = rig(undefined, clock);
     const signed = before.storage.createUploadUrl(upload(KEY_X));
@@ -379,7 +379,7 @@ describe('files/AC-3: een ongeldig token geeft 403 FORBIDDEN en er wordt niets g
     expect((await after.app.fetch(putRequest(fresh, bytes(SIZE)))).ok).toBe(true);
   });
 
-  test('files/AC-3: na een herstart geeft een oude download-URL 403 en lekt de inhoud niet', async () => {
+  test('files/AC-3: after a restart an old download URL gives 403 and does not leak the content', async () => {
     const clock = { now: START };
     const before = rig(undefined, clock);
     await stored(before, KEY_X);
@@ -392,7 +392,7 @@ describe('files/AC-3: een ongeldig token geeft 403 FORBIDDEN en er wordt niets g
   });
 
   test.each([0, 0.5, 0.9, -5])(
-    'files/AC-3: een gewijzigd token (teken op positie %s van de lengte) geeft 403 en schrijft niets',
+    'files/AC-3: a changed token (character at position %s of the length) gives 403 and writes nothing',
     async (positie) => {
       const r = rig();
       const signed = r.storage.createUploadUrl(upload(KEY_X));
@@ -408,13 +408,13 @@ describe('files/AC-3: een ongeldig token geeft 403 FORBIDDEN en er wordt niets g
     },
   );
 
-  test('files/AC-3: een gewijzigd of afgekapt download-token lekt de inhoud niet', async () => {
+  test('files/AC-3: a changed or truncated download token does not leak the content', async () => {
     const r = rig();
     await stored(r, KEY_X);
     const download = r.storage.createDownloadUrl({ key: KEY_X, filename: 'a.pdf', ttlSeconds: DOWNLOAD_TTL });
     const token = tokenOf(download.url);
 
-    for (const bad of [tamper(token, Math.floor(token.length / 2)), token.slice(0, -4), 'onzin']) {
+    for (const bad of [tamper(token, Math.floor(token.length / 2)), token.slice(0, -4), 'nonsense']) {
       const response = await r.app.fetch(new Request(withToken(download.url, bad)));
       expect(response.headers.get('content-disposition')).toBeNull();
       await expectError(response, 403, 'FORBIDDEN');
@@ -424,8 +424,8 @@ describe('files/AC-3: een ongeldig token geeft 403 FORBIDDEN en er wordt niets g
 
 // --- AC-4: size and write-once ---------------------------------------------------------------------------------------------
 
-describe('files/AC-4: de grootte uit het token en write-once', () => {
-  test('files/AC-4: een body groter dan N geeft 413 PAYLOAD_TOO_LARGE en het object bestaat niet', async () => {
+describe('files/AC-4: the size from the token and write-once', () => {
+  test('files/AC-4: a body larger than N gives 413 PAYLOAD_TOO_LARGE and the object does not exist', async () => {
     const r = rig();
     const signed = r.storage.createUploadUrl(upload(KEY_X, SIZE));
 
@@ -436,7 +436,7 @@ describe('files/AC-4: de grootte uit het token en write-once', () => {
     expect(filesIn(r.dir)).toStrictEqual([]);
   });
 
-  test('files/AC-4: een veel grotere body (een kilobyte bij N = 16) geeft ook 413 en laat niets achter', async () => {
+  test('files/AC-4: a much larger body (a kilobyte at N = 16) also gives 413 and leaves nothing behind', async () => {
     const r = rig();
     const signed = r.storage.createUploadUrl(upload(KEY_X, SIZE));
 
@@ -446,7 +446,7 @@ describe('files/AC-4: de grootte uit het token en write-once', () => {
     expect(filesIn(r.dir)).toStrictEqual([]);
   });
 
-  test('files/AC-4: een body van precies N bytes slaagt en het object heeft die grootte en dat type', async () => {
+  test('files/AC-4: a body of exactly N bytes succeeds and the object has that size and that type', async () => {
     const r = rig();
     const signed = r.storage.createUploadUrl(upload(KEY_X, SIZE));
 
@@ -456,7 +456,7 @@ describe('files/AC-4: de grootte uit het token en write-once', () => {
     expect(await r.storage.stat(KEY_X)).toStrictEqual({ sizeBytes: SIZE, contentType: PDF });
   });
 
-  test('files/AC-4: een body kleiner dan N maakt het object niet (hernoemen pas bij de exacte grootte)', async () => {
+  test('files/AC-4: a body smaller than N does not make the object (rename only at the exact size)', async () => {
     const r = rig();
     const signed = r.storage.createUploadUrl(upload(KEY_X, SIZE));
 
@@ -467,7 +467,7 @@ describe('files/AC-4: de grootte uit het token en write-once', () => {
     expect(filesIn(r.dir)).toStrictEqual([]);
   });
 
-  test('files/AC-4: een tweede upload op een bestaand object geeft 409 ALREADY_EXISTS en de inhoud blijft gelijk', async () => {
+  test('files/AC-4: a second upload to an existing object gives 409 ALREADY_EXISTS and the content stays the same', async () => {
     const r = rig();
     const first = r.storage.createUploadUrl(upload(KEY_X, SIZE));
     expect((await r.app.fetch(putRequest(first, bytes(SIZE, 1)))).ok).toBe(true);
@@ -481,7 +481,7 @@ describe('files/AC-4: de grootte uit het token en write-once', () => {
     expect(content).toStrictEqual(bytes(SIZE, 1));
   });
 
-  test('files/AC-4: dezelfde URL een tweede keer gebruiken geeft 409 en laat de inhoud ongewijzigd', async () => {
+  test('files/AC-4: using the same URL a second time gives 409 and leaves the content unchanged', async () => {
     const r = rig();
     const signed = r.storage.createUploadUrl(upload(KEY_X, SIZE));
     expect((await r.app.fetch(putRequest(signed, bytes(SIZE, 1)))).ok).toBe(true);
@@ -492,7 +492,7 @@ describe('files/AC-4: de grootte uit het token en write-once', () => {
     expect(await r.storage.stat(KEY_X)).toStrictEqual({ sizeBytes: SIZE, contentType: PDF });
   });
 
-  test('files/AC-4: na delete is de sleutel weer vrij en slaagt een nieuwe upload (write-once geldt per object)', async () => {
+  test('files/AC-4: after delete the key is free again and a new upload succeeds (write-once applies per object)', async () => {
     const r = rig();
     expect((await r.app.fetch(putRequest(r.storage.createUploadUrl(upload(KEY_X)), bytes(SIZE)))).ok).toBe(true);
     await r.storage.delete(KEY_X);
@@ -502,7 +502,7 @@ describe('files/AC-4: de grootte uit het token en write-once', () => {
     expect(response.ok).toBe(true);
   });
 
-  test("files/AC-4: racetest, twee gelijktijdige PUT's op één sleutel geven precies één 201 en één 409 en de inhoud is die van de winnaar", async () => {
+  test("files/AC-4: race test, two concurrent PUTs on one key give exactly one 201 and one 409 and the content is the winner's", async () => {
     const r = rig();
     const eerste = putRequest(r.storage.createUploadUrl(upload(KEY_X)), bytes(SIZE, 1));
     const tweede = putRequest(r.storage.createUploadUrl(upload(KEY_X)), bytes(SIZE, 2));
@@ -522,7 +522,7 @@ describe('files/AC-4: de grootte uit het token en write-once', () => {
     expect(filesIn(r.dir)).toHaveLength(filesIn(basis.dir).length);
   });
 
-  test('files/AC-4: een upload groter dan MAX_BODY_BYTES slaagt via createApp (R-UIT-06: bodyLimit geldt niet voor de dev-route)', async () => {
+  test('files/AC-4: an upload larger than MAX_BODY_BYTES succeeds via createApp (R-EXC-06: bodyLimit does not apply to the dev route)', async () => {
     const r = rig();
     const size = MAX_BODY_BYTES + 1;
     const signed = r.storage.createUploadUrl(upload(KEY_X, size));
@@ -536,7 +536,7 @@ describe('files/AC-4: de grootte uit het token en write-once', () => {
 
 // --- AC-33: a token that expires while the body comes in ----------------------------------------------------------------------
 
-describe('files/AC-33: een token dat verloopt terwijl de body binnenkomt', () => {
+describe('files/AC-33: a token that expires while the body comes in', () => {
   // A body that delivers one full chunk (exactly the signed size) and then, just before the end of the stream, moves
   // the clock past the end of the token: at the start of the PUT the token was still valid.
   function expiringBody(r: Rig): ReadableStream<Uint8Array> {
@@ -554,7 +554,7 @@ describe('files/AC-33: een token dat verloopt terwijl de body binnenkomt', () =>
     });
   }
 
-  test('files/AC-33: verloopt het token tijdens de body, dan 403 FORBIDDEN, geen object en een lege tijdelijke map', async () => {
+  test('files/AC-33: if the token expires during the body, then 403 FORBIDDEN, no object and an empty temporary directory', async () => {
     const r = rig();
     const signed = r.storage.createUploadUrl(upload(KEY_X, SIZE));
     const headers = new Headers({ 'content-type': PDF });
@@ -569,7 +569,7 @@ describe('files/AC-33: een token dat verloopt terwijl de body binnenkomt', () =>
     expect(filesIn(r.dir)).toStrictEqual([]);
   });
 
-  test('files/AC-33: blijft het token geldig tot het einde van de body, dan slaagt dezelfde PUT (controle op de test zelf)', async () => {
+  test('files/AC-33: if the token stays valid until the end of the body, the same PUT succeeds (check on the test itself)', async () => {
     const r = rig();
     const signed = r.storage.createUploadUrl(upload(KEY_X, SIZE));
     const headers = new Headers({ 'content-type': PDF });
@@ -591,11 +591,11 @@ describe('files/AC-33: een token dat verloopt terwijl de body binnenkomt', () =>
 
 // --- stat: read errors are not "missing" ------------------------------------------------------------------------------------
 
-describe('files/AC-1: stat op de lokale adapter', () => {
+describe('files/AC-1: stat on the local adapter', () => {
   async function storedObject(r: Rig): Promise<{ typeFile: string; objectDir: string }> {
     expect((await r.app.fetch(putRequest(r.storage.createUploadUrl(upload(KEY_X)), bytes(SIZE)))).ok).toBe(true);
     const typeFile = filesIn(r.dir).find((file) => readFileSync(file, 'utf8') === PDF);
-    if (typeFile === undefined) throw new Error('het typebestand van het object is niet gevonden');
+    if (typeFile === undefined) throw new Error('the type file of the object was not found');
     return { typeFile, objectDir: path.dirname(typeFile) };
   }
 
@@ -608,14 +608,14 @@ describe('files/AC-1: stat op de lokale adapter', () => {
     return undefined;
   }
 
-  test('files/AC-1: een ontbrekend object geeft null, ook via createFileService', async () => {
+  test('files/AC-1: a missing object gives null, also via createFileService', async () => {
     const r = rig();
 
     expect(await r.storage.stat(KEY_X)).toBeNull();
     expect(await createFileService(r.storage).stat(KEY_X)).toBeNull();
   });
 
-  test('files/AC-1: een ontbrekend typebestand geeft application/octet-stream met de grootte van het object', async () => {
+  test('files/AC-1: a missing type file gives application/octet-stream with the size of the object', async () => {
     const r = rig();
     const { typeFile } = await storedObject(r);
     rmSync(typeFile);
@@ -623,7 +623,7 @@ describe('files/AC-1: stat op de lokale adapter', () => {
     expect(await r.storage.stat(KEY_X)).toStrictEqual({ sizeBytes: SIZE, contentType: 'application/octet-stream' });
   });
 
-  test('files/AC-1: een typebestand dat een map is (EISDIR) laat stat falen, en via createFileService is dat STORAGE_UNAVAILABLE', async () => {
+  test('files/AC-1: a type file that is a directory (EISDIR) makes stat fail, and via createFileService that is STORAGE_UNAVAILABLE', async () => {
     const r = rig();
     const { typeFile } = await storedObject(r);
     rmSync(typeFile);
@@ -636,7 +636,7 @@ describe('files/AC-1: stat op de lokale adapter', () => {
   });
 
   test.skipIf(userInfo().uid === 0)(
-    'files/AC-1: een onleesbare objectmap (chmod 000) laat stat falen en wordt via createFileService STORAGE_UNAVAILABLE',
+    'files/AC-1: an unreadable object directory (chmod 000) makes stat fail and becomes STORAGE_UNAVAILABLE via createFileService',
     async () => {
       const r = rig();
       const { objectDir } = await storedObject(r);

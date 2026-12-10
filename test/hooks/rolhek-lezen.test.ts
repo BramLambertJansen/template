@@ -505,14 +505,14 @@ describe('rolhek-lezen/AC-6 en rolhek-lezen/AC-7: git grep voor de reviewer', ()
     expect(verdict('git grep -n -e x', REVIEWER)).toBe('allow');
     const tekst = melding('git grep -n -e x -P');
     for (const optie of ['-n', '-i', '-C <n>', '-e']) expect(tekst).toContain(optie);
-    expect(tekst).toContain('stuurteken');
+    expect(tekst).toContain('control character');
   });
 
   // AC-7: an unquoted glob or brace character in a pattern or separate word is refused; the base with quotes passes.
   test.each(['git grep x*', 'git grep -e a?', 'git grep {a,b}', 'git grep -n -e x[ab]'])('%s → deny', (command) => {
     expect(verdict("git grep 'x*'", REVIEWER)).toBe('allow');
     expect(verdict(command, REVIEWER)).toBe('deny');
-    expect(melding(command)).toContain('alleen tussen enkele aanhalingstekens');
+    expect(melding(command)).toContain('only between single quotes');
   });
 
   // For the other roles git grep does not change.
@@ -574,14 +574,14 @@ describe('rolhek-lezen/AC-8: globs bij git ls-files en git grep', () => {
   test('aangehaalde glob in een commando dat het rolhek niet zeker leest: vals-positief met eigen melding', () => {
     expect(verdict("git grep -n -e '##' -- docs", REVIEWER)).toBe('allow');
     const tekst = melding("git grep -n -e '## ' -- '*.md'");
-    expect(tekst).toContain('laat de glob weg of zoek in een map (bijv. `-- docs`)');
+    expect(tekst).toContain('leave the glob out or search in a directory (for example `-- docs`)');
     expect(tekst).not.toContain("-- '*.md'");
   });
 
   test("echt onaangehaalde glob in zo'n commando: de melding noemt '*.md'", () => {
     const tekst = melding("git grep -n -e '## ' -- *.md");
     expect(tekst).toContain("'*.md'");
-    expect(tekst).not.toContain('laat de glob weg');
+    expect(tekst).not.toContain('leave the glob out');
   });
 });
 
@@ -610,7 +610,7 @@ describe('rolhek-lezen/AC-10: de weigering wijst naar een route die werkt', () =
   // From AC-11 on `wc -l x` and `git log | head` are allowed; the template check takes `git blame x` and `cat x` (spec
   // "Also affects" for AC-11 to AC-20).
   const GEWEIGERD = ['git blame x', 'cat x'];
-  const COMMANDO = /^reviewer: alleen lezen \(`([^`]*)` mag niet; framework §8\)/;
+  const COMMANDO = /^reviewer: read only \(`([^`]*)` is not allowed; framework §8\)/;
 
   // The template is the real refusal text with only the refused command replaced by `<commando>`.
   const sjabloon = (command: string) => {
@@ -627,7 +627,7 @@ describe('rolhek-lezen/AC-10: de weigering wijst naar een route die werkt', () =
     const eerste = sjabloon('git blame x');
     for (const command of GEWEIGERD) expect(sjabloon(command)).toBe(eerste);
     for (const plaatshouder of ['<commando>', '<tekst>', '<glob>']) expect(eerste).toContain(plaatshouder);
-    expect(eerste).toContain('gebruik de Grep-tool');
+    expect(eerste).toContain('use the Grep tool');
   });
 
   test('elke term met <tekst> of <glob> geeft, ingevuld met 7 dagen en *.md, allow voor de reviewer', () => {
@@ -975,8 +975,8 @@ describe('rolhek-lezen/AC-12: pipes en voorwaardelijke reeksen tussen lezers; ge
   ])('rolhek-lezen/AC-12: de weigering van $command noemt het geweigerde segment', ({ command, segment }) => {
     expect(verdictLees('git log | head -n 5', REVIEWER)).toBe('allow');
     const tekst = meldingLees(command, REVIEWER);
-    expect(tekst).toContain(`alleen lezen (\`${segment}\` mag niet; framework §8)`);
-    expect(tekst).toContain('gebruik de Grep-tool');
+    expect(tekst).toContain(`read only (\`${segment}\` is not allowed; framework §8)`);
+    expect(tekst).toContain('use the Grep tool');
   });
 });
 
