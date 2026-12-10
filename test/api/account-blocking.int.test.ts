@@ -20,7 +20,7 @@ const BLOCK = (id: string) => `POST /api/accounts/${id}/block`;
 const UNBLOCK = (id: string) => `POST /api/accounts/${id}/unblock`;
 
 // An admin with an MFA session (the TOTP confirmation makes the session mfa).
-async function mfaAdmin(name = 'Beheerder') {
+async function mfaAdmin(name = 'Admin') {
   const admin = await t.account('admin', name);
   await t.enableTotp(admin.browser);
   return admin;
@@ -45,23 +45,23 @@ async function ghostBrowser(userId: string, cookieName: string): Promise<Browser
 
 function sessionCookieName(browser: Browser): string {
   const name = [...browser.cookies.keys()].find((key) => key.endsWith('session_token'));
-  if (name === undefined) throw new Error('geen sessiecookie na inloggen');
+  if (name === undefined) throw new Error('no session cookie after signing in');
   return name;
 }
 
 describe.each([
   ['block', BLOCK],
   ['unblock', UNBLOCK],
-])('POST /api/accounts/:id/%s: rechten en invoer (spec accounts/AC-19, ADR 0043)', (_, route) => {
-  test('niet ingelogd: 401 UNAUTHENTICATED', async () => {
+])('POST /api/accounts/:id/%s: permissions and input (spec accounts/AC-19, ADR 0043)', (_, route) => {
+  test('not signed in: 401 UNAUTHENTICATED', async () => {
     const response = await t.call(new Browser(t.app), route('x'), {});
 
     expect([response.status, await json(response)]).toMatchObject([401, { code: 'UNAUTHENTICATED' }]);
   });
 
-  test('user: 403 FORBIDDEN, ook met TOTP; het doelaccount blijft ongemoeid', async () => {
-    const victim = await t.account('user', 'Slachtoffer');
-    const user = await t.account('user', 'Gewone Gebruiker');
+  test('user: 403 FORBIDDEN, also with TOTP; the target account stays untouched', async () => {
+    const victim = await t.account('user', 'Victim');
+    const user = await t.account('user', 'Ordinary User');
     await t.enableTotp(user.browser);
     const response = await t.call(user.browser, route(victim.userId), {});
 
@@ -69,25 +69,25 @@ describe.each([
     expect((await victim.browser.get('/api/me')).status).toBe(200);
   });
 
-  test('admin zonder MFA: 403 MFA_REQUIRED; het doelaccount blijft ongemoeid', async () => {
-    const victim = await t.account('user', 'Slachtoffer');
-    const admin = await t.account('admin', 'Zonder MFA');
+  test('admin without MFA: 403 MFA_REQUIRED; the target account stays untouched', async () => {
+    const victim = await t.account('user', 'Victim');
+    const admin = await t.account('admin', 'Without MFA');
     const response = await t.call(admin.browser, route(victim.userId), {});
 
     expect([response.status, await json(response)]).toMatchObject([403, { code: 'MFA_REQUIRED' }]);
     expect((await victim.browser.get('/api/me')).status).toBe(200);
   });
 
-  test('onbekend account: 404 NOT_FOUND', async () => {
+  test('unknown account: 404 NOT_FOUND', async () => {
     const admin = await mfaAdmin();
-    const response = await t.call(admin.browser, route('bestaat-niet'), {});
+    const response = await t.call(admin.browser, route('does-not-exist'), {});
 
     expect([response.status, await json(response)]).toMatchObject([404, { code: 'NOT_FOUND' }]);
   });
 
   test.each([
-    ['extra veld in de body', 'iets', { rol: 'admin' }],
-    ['een id van meer dan 200 tekens', 'x'.repeat(201), {}],
+    ['extra field in the body', 'something', { rol: 'admin' }],
+    ['an id of more than 200 characters', 'x'.repeat(201), {}],
   ])('%s: 400 VALIDATION', async (_case, id, body) => {
     const admin = await mfaAdmin();
     const response = await t.call(admin.browser, route(id), body);
@@ -96,10 +96,10 @@ describe.each([
   });
 });
 
-describe('blokkeren (AC-11)', () => {
-  test('beide sessies geven daarna 401, de sessierijen zijn weg, de status is Geblokkeerd', async () => {
+describe('blocking (AC-11)', () => {
+  test('both sessions then give 401, the session rows are gone, the status is Blocked', async () => {
     const admin = await mfaAdmin();
-    const user = await t.account('user', 'Te Blokkeren');
+    const user = await t.account('user', 'To Be Blocked');
     const second = await t.signIn(user.email);
     expect(await t.sessionsOf(user.userId)).toHaveLength(2);
 
@@ -113,9 +113,9 @@ describe('blokkeren (AC-11)', () => {
     expect(await statusOf(admin.browser, user.email)).toBe('geblokkeerd');
   });
 
-  test('de lijst filtert op de status geblokkeerd', async () => {
+  test('the list filters on the blocked status', async () => {
     const admin = await mfaAdmin();
-    const user = await t.account('user', 'Gefilterd');
+    const user = await t.account('user', 'Filtered');
     await t.call(admin.browser, BLOCK(user.userId), {});
 
     const response = await t.call(
@@ -126,9 +126,9 @@ describe('blokkeren (AC-11)', () => {
     expect(items.map((item) => item.id)).toStrictEqual([user.userId]);
   });
 
-  test('blokkeren is idempotent: twee keer 200, nog steeds geblokkeerd en zonder sessies', async () => {
+  test('blocking is idempotent: 200 twice, still blocked and without sessions', async () => {
     const admin = await mfaAdmin();
-    const user = await t.account('user', 'Dubbel');
+    const user = await t.account('user', 'Twice');
 
     const first = await t.call(admin.browser, BLOCK(user.userId), {});
     const second = await t.call(admin.browser, BLOCK(user.userId), {});
@@ -137,10 +137,10 @@ describe('blokkeren (AC-11)', () => {
     expect(await statusOf(admin.browser, user.email)).toBe('geblokkeerd');
   });
 
-  test('een uitgenodigd account blokkeren: 409 ACCOUNT_INVITED, de status blijft Uitgenodigd', async () => {
+  test('blocking an invited account: 409 ACCOUNT_INVITED, the status stays Invited', async () => {
     const admin = await mfaAdmin();
-    const email = `uitgenodigd-${String(Date.now())}@template.test`;
-    const { userId } = await inviteUser(t.auth, { name: 'Nog Niet Actief', email });
+    const email = `invited-${String(Date.now())}@template.test`;
+    const { userId } = await inviteUser(t.auth, { name: 'Not Yet Active', email });
     await t.migrator.query('select app.assign_role($1, $2)', [userId, 'user']);
 
     const response = await t.call(admin.browser, BLOCK(userId), {});
@@ -150,8 +150,8 @@ describe('blokkeren (AC-11)', () => {
   });
 });
 
-describe('eigen account (AC-14)', () => {
-  test('een admin blokkeert zichzelf: 409 OWN_ACCOUNT; sessie en status blijven', async () => {
+describe('own account (AC-14)', () => {
+  test('an admin blocks themselves: 409 OWN_ACCOUNT; session and status stay', async () => {
     const admin = await mfaAdmin();
     const response = await t.call(admin.browser, BLOCK(admin.userId), {});
 
@@ -161,10 +161,10 @@ describe('eigen account (AC-14)', () => {
   });
 });
 
-describe('deblokkeren (AC-12)', () => {
-  test('de user kan weer inloggen en de status is Actief', async () => {
+describe('unblocking (AC-12)', () => {
+  test('the user can sign in again and the status is Active', async () => {
     const admin = await mfaAdmin();
-    const user = await t.account('user', 'Terug');
+    const user = await t.account('user', 'Back');
     await t.call(admin.browser, BLOCK(user.userId), {});
     await expect(t.signIn(user.email)).rejects.toThrow();
 
@@ -176,9 +176,9 @@ describe('deblokkeren (AC-12)', () => {
     expect(await statusOf(admin.browser, user.email)).toBe('actief');
   });
 
-  test('deblokkeren van een actief account is geen fout (idempotent) en verandert niets', async () => {
+  test('unblocking an active account is no error (idempotent) and changes nothing', async () => {
     const admin = await mfaAdmin();
-    const user = await t.account('user', 'Nooit Geblokkeerd');
+    const user = await t.account('user', 'Never Blocked');
     const response = await t.call(admin.browser, UNBLOCK(user.userId), {});
 
     expect([response.status, await json(response)]).toStrictEqual([200, null]);
@@ -187,10 +187,10 @@ describe('deblokkeren (AC-12)', () => {
   });
 });
 
-describe('inloggen met een geblokkeerd account (AC-23)', () => {
-  test('met het juiste wachtwoord: 4xx met code ACCOUNT_BLOCKED (geen 500), geen sessie, geen cookie', async () => {
+describe('signing in with a blocked account (AC-23)', () => {
+  test('with the correct password: 4xx with code ACCOUNT_BLOCKED (not 500), no session, no cookie', async () => {
     const admin = await mfaAdmin();
-    const user = await t.account('user', 'Geblokkeerd');
+    const user = await t.account('user', 'Blocked');
     await t.call(admin.browser, BLOCK(user.userId), {});
 
     const browser = new Browser(t.app);
@@ -203,9 +203,9 @@ describe('inloggen met een geblokkeerd account (AC-23)', () => {
     expect(await t.sessionsOf(user.userId)).toHaveLength(0);
   });
 
-  test('ook een gebruiker met TOTP krijgt na het wachtwoord geen sessie (sign-in maakt eerst een sessie)', async () => {
+  test('a user with TOTP also gets no session after the password (sign-in creates a session first)', async () => {
     const admin = await mfaAdmin();
-    const user = await t.account('user', 'Met TOTP');
+    const user = await t.account('user', 'With TOTP');
     await t.enableTotp(user.browser);
     await t.call(admin.browser, BLOCK(user.userId), {});
 
@@ -218,14 +218,14 @@ describe('inloggen met een geblokkeerd account (AC-23)', () => {
     expect(await t.sessionsOf(user.userId)).toHaveLength(0);
   });
 
-  test('met een fout wachtwoord: de gewone inlogfout, geen ACCOUNT_BLOCKED (geen orakel voor het wachtwoord)', async () => {
+  test('with a wrong password: the ordinary sign-in error, no ACCOUNT_BLOCKED (no oracle for the password)', async () => {
     const admin = await mfaAdmin();
-    const user = await t.account('user', 'Geen Orakel');
+    const user = await t.account('user', 'No Oracle');
     await t.call(admin.browser, BLOCK(user.userId), {});
 
     const response = await new Browser(t.app).post('/api/auth/sign-in/email', {
       email: user.email,
-      password: 'fout-'.repeat(3),
+      password: 'wrong-'.repeat(3),
     });
 
     expect(response.status).toBeGreaterThanOrEqual(400);
@@ -233,10 +233,10 @@ describe('inloggen met een geblokkeerd account (AC-23)', () => {
   });
 });
 
-describe('een sessie die na het blokkeren ontstaat (AC-22)', () => {
-  test('de volgende request geeft 401 en de sessierij is weg', async () => {
+describe('a session that comes into being after the blocking (AC-22)', () => {
+  test('the next request gives 401 and the session row is gone', async () => {
     const admin = await mfaAdmin();
-    const user = await t.account('user', 'Spooksessie');
+    const user = await t.account('user', 'Ghost Session');
     const cookieName = sessionCookieName(user.browser);
     await t.call(admin.browser, BLOCK(user.userId), {});
     const ghost = await ghostBrowser(user.userId, cookieName);
@@ -248,15 +248,15 @@ describe('een sessie die na het blokkeren ontstaat (AC-22)', () => {
     expect(await t.sessionsOf(user.userId)).toHaveLength(0);
   });
 
-  test('controle van de opzet: dezelfde route voor een niet-geblokkeerde user geeft 200', async () => {
-    const user = await t.account('user', 'Geen Blokkade');
+  test('check of the setup: the same route for a non-blocked user gives 200', async () => {
+    const user = await t.account('user', 'No Block');
     const ghost = await ghostBrowser(user.userId, sessionCookieName(user.browser));
 
     expect((await ghost.get('/api/me')).status).toBe(200);
   });
 });
 
-describe('twee admins blokkeren elkaar tegelijk (randgeval laatste-admin-regel)', () => {
+describe('two admins block each other at the same time (edge case of the last-admin rule)', () => {
   // Like test/auth/roles.int.test.ts: other int tests commit admins too, so first reset to only a and b.
   async function onlyAdmins(a: string, b: string): Promise<void> {
     const { rows } = await t.migrator.query<{ user_id: string }>(
@@ -274,7 +274,7 @@ describe('twee admins blokkeren elkaar tegelijk (randgeval laatste-admin-regel)'
     return rows.map((row) => row.id);
   }
 
-  test('in de database: precies één slaagt, de ander krijgt LAST_ADMIN en er blijft één niet-geblokkeerde admin', async () => {
+  test('in the database: exactly one succeeds, the other gets LAST_ADMIN and one non-blocked admin remains', async () => {
     const [a, b] = [await mfaAdmin('Race A'), await mfaAdmin('Race B')];
     await onlyAdmins(a.userId, b.userId);
     const block = (actor: string, target: string) =>
@@ -291,7 +291,7 @@ describe('twee admins blokkeren elkaar tegelijk (randgeval laatste-admin-regel)'
     expect(await blockedOf([a.userId, b.userId])).toHaveLength(1);
   });
 
-  test('via de API: precies één 200; de ander faalt met 409 LAST_ADMIN (of 401 als zijn sessie al weg was)', async () => {
+  test('via the API: exactly one 200; the other fails with 409 LAST_ADMIN (or 401 if its session was already gone)', async () => {
     const [a, b] = [await mfaAdmin('Race C'), await mfaAdmin('Race D')];
     await onlyAdmins(a.userId, b.userId);
 

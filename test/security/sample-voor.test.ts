@@ -53,13 +53,13 @@ afterAll(() => {
 
 function route(label: string): AppRoute {
   const gevonden = routes.find((kandidaat) => routeLabel?.(kandidaat) === label);
-  expect(gevonden, `route '${label}' staat in het register`).toBeDefined();
-  if (gevonden === undefined) throw new Error(`route '${label}' ontbreekt`);
+  expect(gevonden, `route '${label}' is in the registry`).toBeDefined();
+  if (gevonden === undefined) throw new Error(`route '${label}' is missing`);
   return gevonden;
 }
 
 const voor = (kandidaat: AppRoute, samples?: Samples): RouteSample => {
-  expect(typeof sampleVoor, 'test/security/resources.ts exporteert sampleVoor(route, samples)').toBe('function');
+  expect(typeof sampleVoor, 'test/security/resources.ts exports sampleVoor(route, samples)').toBe('function');
   return sampleVoor?.(kandidaat, ...(samples === undefined ? [] : [samples])) ?? { params: {}, invoer: {} };
 };
 
@@ -71,14 +71,14 @@ function onafleidbaar(): AppRoute {
     defineRoute(
       defineContract({
         method: 'GET',
-        path: '/voorbeelden',
+        path: '/samples',
         input: z.object({ bron: z.url() }).strict(),
         output: z.null(),
         permission: 'app.use',
       }),
       () => null,
     ),
-    'sampleVoor leest alleen route.contract; een testroute hoeft niet in het register te staan',
+    'sampleVoor reads only route.contract; a test route does not have to be in the registry',
   );
 }
 
@@ -86,8 +86,8 @@ const LABEL_MET_ID = 'POST /accounts/:id/block';
 const LABEL_ZONDER_ID = 'GET /accounts';
 const GEDECLAREERD: RouteSample = { params: { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' }, invoer: { reden: 'test' } };
 
-describe('suitecontract/AC-12: sampleVoor met een samples-map', () => {
-  test('suitecontract/AC-12: met een regel voor de route geeft hij die regel, niet de afgeleide sample', () => {
+describe('suitecontract/AC-12: sampleVoor with a samples map', () => {
+  test('suitecontract/AC-12: with an entry for the route it gives that entry, not the derived sample', () => {
     const kandidaat = route(LABEL_MET_ID);
 
     const sample = voor(kandidaat, { [LABEL_MET_ID]: GEDECLAREERD });
@@ -96,18 +96,18 @@ describe('suitecontract/AC-12: sampleVoor met een samples-map', () => {
     expect(sample).not.toStrictEqual(afgeleid(kandidaat));
   });
 
-  test('suitecontract/AC-12: zonder regel voor de route geeft hij de afgeleide sample (ook als de map een regel voor een andere route heeft)', () => {
+  test('suitecontract/AC-12: without an entry for the route it gives the derived sample (also when the map has an entry for another route)', () => {
     const kandidaat = route(LABEL_MET_ID);
 
     expect(voor(kandidaat, { [LABEL_ZONDER_ID]: GEDECLAREERD })).toStrictEqual(afgeleid(kandidaat));
     expect(voor(kandidaat, {})).toStrictEqual(afgeleid(kandidaat));
   });
 
-  test('suitecontract/AC-12: een regel voor een route zonder afleidbare sample voorkomt de fout van sampleFor', () => {
+  test('suitecontract/AC-12: an entry for a route without a derivable sample prevents the error of sampleFor', () => {
     const kandidaat = onafleidbaar();
-    const label = 'GET /voorbeelden';
+    const label = 'GET /samples';
 
-    const regel: RouteSample = { params: {}, invoer: { bron: 'https://voorbeeld.test' } };
+    const regel: RouteSample = { params: {}, invoer: { bron: 'https://example.test' } };
     // An error of sampleFor is a failed assertion here (the entry was ignored), not a thrown error.
     let sample: RouteSample | undefined;
     let fout: unknown;
@@ -117,22 +117,22 @@ describe('suitecontract/AC-12: sampleVoor met een samples-map', () => {
       fout = error;
     }
 
-    expect(fout, 'sampleVoor negeert de regel in de samples-map en leidt de sample af').toBeUndefined();
+    expect(fout, 'sampleVoor ignores the entry in the samples map and derives the sample').toBeUndefined();
     expect(sample).toStrictEqual(regel);
   });
 
-  test('suitecontract/AC-12: zonder regel gooit een onafleidbare route nog steeds met de sample-boodschap', () => {
-    expect(() => voor(onafleidbaar(), {})).toThrow('voeg sample toe aan test/security/resources.ts');
+  test('suitecontract/AC-12: without an entry a non-derivable route still throws with the sample message', () => {
+    expect(() => voor(onafleidbaar(), {})).toThrow('add a sample to test/security/resources.ts');
   });
 
-  test('suitecontract/AC-12: zonder samples-map geldt routeSamples (de standaard): zelfde uitkomst als met routeSamples zelf', () => {
+  test('suitecontract/AC-12: without a samples map routeSamples applies (the default): same outcome as with routeSamples itself', () => {
     for (const kandidaat of routes) {
       expect(voor(kandidaat), routeLabel?.(kandidaat)).toStrictEqual(voor(kandidaat, routeSamples));
     }
     expect(routes.length).toBeGreaterThan(0);
   });
 
-  test('suitecontract/AC-12: elke route van het register is afleidbaar of gedeclareerd (zoals security/AC-11)', () => {
+  test('suitecontract/AC-12: every route of the registry is derivable or declared (like security/AC-11)', () => {
     for (const kandidaat of routes) {
       expect(() => voor(kandidaat), routeLabel?.(kandidaat)).not.toThrow();
     }
@@ -140,7 +140,7 @@ describe('suitecontract/AC-12: sampleVoor met een samples-map', () => {
 });
 
 // The shape test: routes.int.test.ts runs only in the runner (pnpm test:db); here the source is readable without a DB.
-describe('suitecontract/AC-12: routes.int.test.ts haalt elke sample via sampleVoor', () => {
+describe('suitecontract/AC-12: routes.int.test.ts gets every sample via sampleVoor', () => {
   const pad = path.join(import.meta.dirname, 'routes.int.test.ts');
   const bron = ts.createSourceFile(pad, readFileSync(pad, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
 
@@ -160,12 +160,12 @@ describe('suitecontract/AC-12: routes.int.test.ts haalt elke sample via sampleVo
   const geimporteerd = (): string[] =>
     vind(ts.isImportSpecifier).map((specifier) => (specifier.propertyName ?? specifier.name).text);
 
-  test('suitecontract/AC-12: sampleFor wordt niet meer geïmporteerd', () => {
+  test('suitecontract/AC-12: sampleFor is no longer imported', () => {
     expect(geimporteerd()).not.toContain('sampleFor');
     expect(geimporteerd()).toContain('sampleVoor');
   });
 
-  test('suitecontract/AC-12: sampleVoor komt uit ./resources.ts', () => {
+  test('suitecontract/AC-12: sampleVoor comes from ./resources.ts', () => {
     const uitResources = vind(ts.isImportDeclaration).filter(
       (declaratie) => declaratie.moduleSpecifier.getText() === "'./resources.ts'",
     );
@@ -175,7 +175,7 @@ describe('suitecontract/AC-12: routes.int.test.ts haalt elke sample via sampleVo
     );
   });
 
-  test('suitecontract/AC-12: er is geen enkele aanroep van sampleFor meer; elke sample komt van sampleVoor', () => {
+  test('suitecontract/AC-12: there is no call of sampleFor any more; every sample comes from sampleVoor', () => {
     expect(aanroepenVan('sampleFor')).toHaveLength(0);
     // The seven current places: AC-2, AC-3, AC-4, AC-5 (without and with MFA), the invalid cases of AC-6 and the
     // too-large body.

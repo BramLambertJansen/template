@@ -18,19 +18,19 @@ function inventory(sample: object) {
     resources: {
       notes: unsafeCast<ResourceRegel>(
         { tabel: 'public.notes', lijst: 'GET /notes', sample },
-        'Mutante metadata bewijst dat ontbrekende pagineringssamples rood worden',
+        'Mutant metadata proves that missing pagination samples turn red',
       ),
     },
     eigenaarTabellen: ['public.notes'],
   };
 }
 
-test('een eigenaarresource zonder tweede create-sample wordt rood vóór de pagineringsproef', () => {
+test('an owner resource without a second create sample turns red before the pagination trial', () => {
   const problems = controls.classificatieProblemen(inventory({ create: { label: 'one' } }));
   expect(problems.some((problem) => problem.includes('createTweede'))).toBe(true);
 });
 
-test('een tweede create-sample laat een volledige pagineringsproef toe', () => {
+test('a second create sample allows a full pagination trial', () => {
   expect(
     controls.classificatieProblemen(inventory({ create: { label: 'one' }, createTweede: { label: 'two' } })),
   ).toStrictEqual([]);

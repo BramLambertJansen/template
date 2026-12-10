@@ -88,7 +88,7 @@ export function actorSoorten(bron: Bron = STANDAARD_BRON): SoortRegel[] {
 function soortRegel(soort: ActorSoort, bron: Bron): SoortRegel {
   const regel = actorSoorten(bron).find((kandidaat) => kandidaat.soort === soort);
   if (regel === undefined) {
-    throw new Error(`onbekende actorsoort '${soort}' (niet in actorSoorten van het rollenregister)`);
+    throw new Error(`unknown actor kind '${soort}' (not in actorSoorten of the role registry)`);
   }
   return regel;
 }
@@ -96,7 +96,7 @@ function soortRegel(soort: ActorSoort, bron: Bron): SoortRegel {
 function oracleRollen(permissie: string, bron: Bron): readonly string[] {
   const rollen = new Map(Object.entries(bron.oracle)).get(permissie);
   if (rollen === undefined)
-    throw new Error(`permissie '${permissie}' staat niet in PERMISSIE_ORACLE (test/security/fixtures.ts)`);
+    throw new Error(`permission '${permissie}' is not in PERMISSIE_ORACLE (test/security/fixtures.ts)`);
   return rollen;
 }
 
@@ -180,8 +180,8 @@ export function oracleSleutelsVerschil(): { readonly alleenInOracle: string[]; r
 // ---------------------------------------------------------------------------------------------------------------------
 // Sample input and invalid variants, derived from the zod schema of the contract (zod v4 introspection).
 // ---------------------------------------------------------------------------------------------------------------------
-const SAMPLE_BOODSCHAP = 'voeg sample toe aan test/security/resources.ts';
-export const SAMPLE_EMAIL_PREFIX = 'beveiligingstest-sample';
+const SAMPLE_BOODSCHAP = 'add a sample to test/security/resources.ts';
+export const SAMPLE_EMAIL_PREFIX = 'securitytest-sample';
 // Fixed uuid (version 4, RFC variant) that z.uuid() accepts; deterministic, so repeatable tests.
 const SAMPLE_UUID = '6f1c2b3a-4d5e-4f60-8a7b-9c0d1e2f3a4b';
 
@@ -212,7 +212,7 @@ const isZodType = (waarde: unknown): waarde is z.core.$ZodType =>
 function veldenVan(route: AppRoute): [string, z.core.$ZodType][] {
   const velden: [string, z.core.$ZodType][] = [];
   for (const [naam, veld] of Object.entries(z.record(z.string(), z.unknown()).parse(route.contract.input.shape))) {
-    if (!isZodType(veld)) throw new Error(`${routeLabel(route)}: veld '${naam}' is geen zod-schema`);
+    if (!isZodType(veld)) throw new Error(`${routeLabel(route)}: field '${naam}' is not a zod schema`);
     velden.push([naam, veld]);
   }
   return velden;
@@ -229,10 +229,10 @@ function sampleString(field: z.core.$ZodType): string {
   const format: unknown = 'format' in field ? field.format : undefined;
   if (format === 'email') return `${SAMPLE_EMAIL_PREFIX}@template.test`;
   if (format === 'uuid') return SAMPLE_UUID;
-  if (typeof format === 'string') throw new Error(`${SAMPLE_BOODSCHAP} (stringformaat '${format}')`);
+  if (typeof format === 'string') throw new Error(`${SAMPLE_BOODSCHAP} (string format '${format}')`);
   const min = getal(field, 'minLength') ?? 1;
   const max = getal(field, 'maxLength') ?? 50;
-  return 'beveiligingstest'.padEnd(min, 'x').slice(0, Math.max(min, Math.min(max, 16)));
+  return 'securitytestdata'.padEnd(min, 'x').slice(0, Math.max(min, Math.min(max, 16)));
 }
 
 function sampleWaarde(naam: string, veld: z.core.$ZodType): unknown {
@@ -245,7 +245,7 @@ function sampleWaarde(naam: string, veld: z.core.$ZodType): unknown {
   if (type === 'boolean') return true;
   if (field instanceof z.ZodEnum) return field.options[0];
   if (field instanceof z.ZodLiteral) return field.value;
-  throw new Error(`${SAMPLE_BOODSCHAP} (veld '${naam}', type '${type}')`);
+  throw new Error(`${SAMPLE_BOODSCHAP} (field '${naam}', type '${type}')`);
 }
 
 // Valid sample input: only the mandatory fields; optional fields and fields with a default value are left out.
@@ -260,7 +260,7 @@ export function sampleFor(route: AppRoute): RouteSample {
     else invoer[naam] = waarde;
   }
   for (const naam of inPad) {
-    if (!(naam in params)) throw new Error(`${SAMPLE_BOODSCHAP} (padparameter '${naam}' staat niet in het schema)`);
+    if (!(naam in params)) throw new Error(`${SAMPLE_BOODSCHAP} (path parameter '${naam}' is not in the schema)`);
   }
   return { params, invoer };
 }
@@ -282,10 +282,10 @@ export function verplichteVelden(route: AppRoute): string[] {
 function onjuisteWaarde(naam: string, veld: z.core.$ZodType, method: Method): { readonly waarde: unknown } | null {
   const type = kern(veld)._zod.def.type;
   if (!['string', 'number', 'boolean', 'enum', 'literal'].includes(type)) {
-    throw new Error(`${SAMPLE_BOODSCHAP} (veld '${naam}', type '${type}')`);
+    throw new Error(`${SAMPLE_BOODSCHAP} (field '${naam}', type '${type}')`);
   }
   if (heeftBody(method)) return { waarde: { onjuist: true } };
-  return type === 'string' ? null : { waarde: 'ongeldig-§' };
+  return type === 'string' ? null : { waarde: 'invalid-§' };
 }
 
 export function onjuisteVelden(route: AppRoute): { readonly veld: string; readonly waarde: unknown }[] {
@@ -339,14 +339,12 @@ const foutBody = z.object({ code: z.string(), requestId: z.string() }).strict();
 export function foutvormProblemen(antwoord: Antwoord): string[] {
   const problemen: string[] = [];
   const body = foutBody.safeParse(antwoord.json);
-  if (!body.success) return [`body is niet precies { code, requestId }: ${antwoord.tekst.slice(0, 200)}`];
+  if (!body.success) return [`body is not exactly { code, requestId }: ${antwoord.tekst.slice(0, 200)}`];
   if (body.data.requestId === '' || body.data.requestId !== antwoord.requestId) {
-    problemen.push(
-      `requestId '${body.data.requestId}' is niet gelijk aan X-Request-Id '${String(antwoord.requestId)}'`,
-    );
+    problemen.push(`requestId '${body.data.requestId}' is not equal to X-Request-Id '${String(antwoord.requestId)}'`);
   }
-  if (!errors.is(body.data.code)) problemen.push(`code '${body.data.code}' is geen publieke code`);
-  if (LEK.test(antwoord.tekst)) problemen.push(`het antwoord lekt interne details: ${antwoord.tekst.slice(0, 200)}`);
+  if (!errors.is(body.data.code)) problemen.push(`code '${body.data.code}' is not a public code`);
+  if (LEK.test(antwoord.tekst)) problemen.push(`the response leaks internal details: ${antwoord.tekst.slice(0, 200)}`);
   return problemen;
 }
 
@@ -361,7 +359,7 @@ export function mfaDoorgangProbleem(antwoord: Antwoord): string | undefined {
   const code = gelezen.success ? gelezen.data.code : undefined;
   if (antwoord.status === 200) return undefined;
   if (antwoord.status === 404 && code === 'NOT_FOUND') return undefined;
-  return `adminMfa kreeg ${String(antwoord.status)} ${code ?? '(geen code)'}; goed is alleen 200 of 404 NOT_FOUND (anders is niet bewezen dat de MFA-controle is gepasseerd)`;
+  return `adminMfa got ${String(antwoord.status)} ${code ?? '(no code)'}; only 200 or 404 NOT_FOUND is good (otherwise it is not proven that the MFA check was passed)`;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -414,8 +412,8 @@ export function createSecurityFixtures(
   }
 
   async function zonderRolAccount() {
-    const email = uniqueEmail('beveiliging-zonder-rol');
-    const { userId } = await inviteAndSend(h.auth, { name: 'Zonder Rol', email });
+    const email = uniqueEmail('security-no-role');
+    const { userId } = await inviteAndSend(h.auth, { name: 'No Role', email });
     const token = tokenFrom((await latestMailTo(email)).text);
     await new Browser(h.app).post('/api/auth/reset-password', { token, newPassword: PASSWORD });
     return { email, userId, browser: await h.signIn(email) };
@@ -485,7 +483,7 @@ export function createSecurityFixtures(
     const { email, userId } = await verlopenBron();
     const browser = await h.signIn(email);
     const token = (await h.sessionsOf(userId)).at(-1)?.token;
-    if (token === undefined) throw new Error('verlopen sessie: geen sessie gevonden na het inloggen');
+    if (token === undefined) throw new Error('expired session: no session found after signing in');
     if (variant === 'absoluut') await h.ageSession(token, SESSION_ABSOLUTE_SECONDS + 3600);
     else await expireSession(token);
     return browser;
@@ -497,7 +495,7 @@ export function createSecurityFixtures(
   function eerste(naam: 'A' | 'B', rol: string): Promise<Actor> {
     if (!bron.register.names.includes(rol)) {
       return Promise.reject(
-        new Error(`rol '${rol}' staat niet in het rollenregister (${naam} in test/security/fixtures.ts)`),
+        new Error(`role '${rol}' is not in the role registry (${naam} in test/security/fixtures.ts)`),
       );
     }
     const sleutel = `${naam}:${rol}`;
@@ -584,42 +582,48 @@ const nergens = z.null();
 
 // Every route fails with a database error or an unexpected exception; the handler never reaches a response.
 const probeDubbel = defineRoute(
-  defineContract({ method: 'POST', path: '/probes/dubbel', input: leeg, output: nergens, permission: 'app.use' }),
+  defineContract({ method: 'POST', path: '/probes/duplicate', input: leeg, output: nergens, permission: 'app.use' }),
   async ({ tx }) => {
-    await tx.execute(sql`insert into public.security_probes (label) values ('dubbel')`);
-    await tx.execute(sql`insert into public.security_probes (label) values ('dubbel')`);
+    await tx.execute(sql`insert into public.security_probes (label) values ('duplicate')`);
+    await tx.execute(sql`insert into public.security_probes (label) values ('duplicate')`);
     return null;
   },
 );
 const probeOnbekendDoel = defineRoute(
   defineContract({
     method: 'POST',
-    path: '/probes/onbekend-doel',
+    path: '/probes/unknown-target',
     input: leeg,
     output: nergens,
     permission: 'accounts:manage',
   }),
   async ({ tx }) => {
-    await tx.execute(sql`select app.assign_role('beveiligingstest-bestaat-niet', 'user')`);
+    await tx.execute(sql`select app.assign_role('securitytest-does-not-exist', 'user')`);
     return null;
   },
 );
 const probeVerboden = defineRoute(
-  defineContract({ method: 'POST', path: '/probes/verboden', input: leeg, output: nergens, permission: 'app.use' }),
+  defineContract({ method: 'POST', path: '/probes/forbidden', input: leeg, output: nergens, permission: 'app.use' }),
   async ({ tx, actor }) => {
     await tx.execute(sql`select app.assign_role(${actor.userId}, 'admin')`);
     return null;
   },
 );
 const probeDeelDoorNul = defineRoute(
-  defineContract({ method: 'GET', path: '/probes/deel-door-nul', input: leeg, output: nergens, permission: 'app.use' }),
+  defineContract({
+    method: 'GET',
+    path: '/probes/divide-by-zero',
+    input: leeg,
+    output: nergens,
+    permission: 'app.use',
+  }),
   async ({ tx }) => {
     await tx.execute(sql`select 1 / 0`);
     return null;
   },
 );
 const probeUitzondering = defineRoute(
-  defineContract({ method: 'GET', path: '/probes/uitzondering', input: leeg, output: nergens, permission: 'app.use' }),
+  defineContract({ method: 'GET', path: '/probes/exception', input: leeg, output: nergens, permission: 'app.use' }),
   () => {
     throw new Error('select * from public.security_probes violates constraint security_probes_owner_label_key');
   },
@@ -633,7 +637,7 @@ export const PROBE_ROUTES = [
   probeUitzondering,
 ] as const;
 
-const notUsed = () => Promise.reject(new Error('niet gebruikt in de probe-app'));
+const notUsed = () => Promise.reject(new Error('not used in the probe app'));
 const unusedServices: AppServices = {
   invitations: { invite: notUsed, reinvite: notUsed, revoke: notUsed, sendResetLink: notUsed },
   profile: { rename: notUsed, confirmEmail: notUsed },

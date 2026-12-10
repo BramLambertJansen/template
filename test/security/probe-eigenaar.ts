@@ -259,7 +259,7 @@ export const labelsVan = (
   lijstMetRoutes: readonly { readonly contract: { method: string; path: string } }[],
 ): string[] => lijstMetRoutes.map(({ contract }) => `${contract.method} ${contract.path}`);
 
-const notUsed = () => Promise.reject(new Error('niet gebruikt in de probe-app'));
+const notUsed = () => Promise.reject(new Error('not used in the probe app'));
 const unusedServices: AppServices = {
   invitations: { invite: notUsed, reinvite: notUsed, revoke: notUsed, sendResetLink: notUsed },
   profile: { rename: notUsed, confirmEmail: notUsed },

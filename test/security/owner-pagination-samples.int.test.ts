@@ -4,15 +4,15 @@ import { eigenaarApiProblemen } from './controles.ts';
 import { openEigenaarProbe } from './probe-eigenaar.ts';
 import type { ResourceRegel } from './resources.ts';
 
-test('security/AC-13: een ontbrekend tweede sample maakt de echte eigenaarschapssuite rood', async () => {
+test('security/AC-13: a missing second sample turns the real ownership suite red', async () => {
   const probe = await openEigenaarProbe();
   try {
     const setup = probe.opzet();
     const rule = setup.resources['security_probes'];
-    if (rule === undefined) throw new Error('Probe-resource ontbreekt');
+    if (rule === undefined) throw new Error('Probe resource is missing');
     const broken = unsafeCast<ResourceRegel>(
       { ...rule, sample: { create: rule.sample.create } },
-      'Mutante fixture verwijdert het verplichte tweede pagineringssample',
+      'Mutant fixture removes the mandatory second pagination sample',
     );
     const problems = await eigenaarApiProblemen({ ...setup, resources: { security_probes: broken } });
     expect(problems.some((problem) => problem.includes('createTweede'))).toBe(true);

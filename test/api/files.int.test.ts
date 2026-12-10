@@ -30,7 +30,7 @@ const PDF = 'application/pdf';
 const PDF_SIZE = 2048;
 const pdfBytes = (fill = 7) => new Uint8Array(PDF_SIZE).fill(fill);
 const startBody = (extra: Record<string, unknown> = {}) => ({
-  filename: 'rapport.pdf',
+  filename: 'report.pdf',
   contentType: PDF,
   sizeBytes: PDF_SIZE,
   ...extra,
@@ -41,7 +41,7 @@ interface Account {
   readonly browser: Parameters<typeof t.callWith>[0];
 }
 
-const iso = z.string().refine((value) => !Number.isNaN(Date.parse(value)), 'geen ISO-tijd');
+const iso = z.string().refine((value) => !Number.isNaN(Date.parse(value)), 'not an ISO time');
 const fileItem = z.looseObject({
   id: z.uuid(),
   filename: z.string(),
@@ -85,7 +85,7 @@ const putTo = (upload: Upload, bytes: Uint8Array) =>
   t.app.fetch(new Request(upload.url, { method: upload.method, headers: upload.headers, body: bytes }));
 
 // start -> PUT -> complete; returns the file as complete returned it.
-async function readyFile(who: Account, filename = 'rapport.pdf', fill = 7) {
+async function readyFile(who: Account, filename = 'report.pdf', fill = 7) {
   const { id, upload } = await start(who, startBody({ filename }));
   expect((await putTo(upload, pdfBytes(fill))).status).toBe(201);
   const response = await call(who, `POST /api/files/${id}/complete`);
@@ -152,10 +152,10 @@ const zonderRol = once(() => t.actor('zonderRol', 'lezen'));
 const geenSessie = once(() => t.actor('geenSessie', 'lezen'));
 
 // ---------------------------------------------------------------------------------------------------------------------
-describe('files/AC-7: de hele flow tegen de echte stack', { timeout: LANG }, () => {
-  test('files/AC-7: start, upload, complete, lijst en download: het bestand staat er met naam, grootte en datum en de inhoud klopt', async () => {
+describe('files/AC-7: the whole flow against the real stack', { timeout: LANG }, () => {
+  test('files/AC-7: start, upload, complete, list and download: the file is there with name, size and date and the content is right', async () => {
     const user = await newUser();
-    const { id, upload } = await start(user, startBody({ filename: 'Jaarverslag één.pdf' }));
+    const { id, upload } = await start(user, startBody({ filename: 'Annual report café.pdf' }));
     expect(upload.headers['Content-Type'] ?? upload.headers['content-type']).toBe(PDF);
 
     // As long as nothing has been uploaded and completed, the file is not in the list (files/AC-14).
@@ -165,10 +165,10 @@ describe('files/AC-7: de hele flow tegen de echte stack', { timeout: LANG }, () 
     expect(done.status).toBe(200);
 
     const item = fileItem.parse(await done.json());
-    expect(item).toMatchObject({ id, filename: 'Jaarverslag één.pdf', contentType: PDF, sizeBytes: PDF_SIZE });
+    expect(item).toMatchObject({ id, filename: 'Annual report café.pdf', contentType: PDF, sizeBytes: PDF_SIZE });
     const listed = (await listAll(user)).items;
     expect(listed.map((entry) => entry.id)).toStrictEqual([id]);
-    expect(listed[0]).toMatchObject({ filename: 'Jaarverslag één.pdf', sizeBytes: PDF_SIZE });
+    expect(listed[0]).toMatchObject({ filename: 'Annual report café.pdf', sizeBytes: PDF_SIZE });
     expect(Number.isNaN(Date.parse(z.object({ createdAt: iso }).parse(listed[0]).createdAt))).toBe(false);
 
     const download = downloadAnswer.parse(await (await call(user, `GET /api/files/${id}/download`)).json());
@@ -177,12 +177,12 @@ describe('files/AC-7: de hele flow tegen de echte stack', { timeout: LANG }, () 
     expect(new Uint8Array(await content.arrayBuffer())).toStrictEqual(pdfBytes(3));
   });
 
-  test('files/AC-7: de lijst pagineert met een cursor: elke pagina heeft hooguit limit bestanden, geen dubbelen, niets mist', async () => {
+  test('files/AC-7: the list paginates with a cursor: each page has at most limit files, no duplicates, nothing missing', async () => {
     const user = await newUser();
     const ids = [
-      (await readyFile(user, 'een.pdf')).id,
-      (await readyFile(user, 'twee.pdf')).id,
-      (await readyFile(user, 'drie.pdf')).id,
+      (await readyFile(user, 'one.pdf')).id,
+      (await readyFile(user, 'two.pdf')).id,
+      (await readyFile(user, 'three.pdf')).id,
     ];
 
     const seen: string[] = [];
@@ -200,14 +200,14 @@ describe('files/AC-7: de hele flow tegen de echte stack', { timeout: LANG }, () 
     expect([...seen].sort()).toStrictEqual([...ids].sort());
   });
 
-  test('files/AC-7: een gemanipuleerde cursor geeft VALIDATION', async () => {
+  test('files/AC-7: a tampered cursor gives VALIDATION', async () => {
     const user = await newUser();
-    await expectFailure(await call(user, 'GET /api/files?cursor=kapot'), 400, 'VALIDATION');
+    await expectFailure(await call(user, 'GET /api/files?cursor=broken'), 400, 'VALIDATION');
   });
 });
 
-describe('files/AC-8 en files/AC-9: type en grootte worden in de handler getoetst', { timeout: LANG }, () => {
-  test('files/AC-8: een type buiten allowedTypes geeft FILE_TYPE_NOT_ALLOWED (409) en geen rij', async () => {
+describe('files/AC-8 and files/AC-9: type and size are checked in the handler', { timeout: LANG }, () => {
+  test('files/AC-8: a type outside allowedTypes gives FILE_TYPE_NOT_ALLOWED (409) and no row', async () => {
     const user = await newUser();
     for (const contentType of ['text/plain', 'image/png', 'application/pdf+evil', 'x']) {
       await expectFailure(
@@ -219,7 +219,7 @@ describe('files/AC-8 en files/AC-9: type en grootte worden in de handler getoets
     expect(await rowsOf(user)).toStrictEqual([]);
   });
 
-  test('files/AC-9: boven FILE_LIMITS.maxBytes, boven MAX_FILE_BYTES en boven elke waarde geeft FILE_TOO_LARGE (409), niet VALIDATION, en geen rij', async () => {
+  test('files/AC-9: above FILE_LIMITS.maxBytes, above MAX_FILE_BYTES and above any value gives FILE_TOO_LARGE (409), not VALIDATION, and no row', async () => {
     const user = await newUser();
     for (const sizeBytes of [FILE_LIMITS.maxBytes + 1, MAX_FILE_BYTES + 1, Number.MAX_SAFE_INTEGER]) {
       await expectFailure(await call(user, 'POST /api/files', startBody({ sizeBytes })), 409, 'FILE_TOO_LARGE');
@@ -227,7 +227,7 @@ describe('files/AC-8 en files/AC-9: type en grootte worden in de handler getoets
     expect(await rowsOf(user)).toStrictEqual([]);
   });
 
-  test('files/AC-9: precies FILE_LIMITS.maxBytes mag; 0, negatief en een breuk zijn VALIDATION', async () => {
+  test('files/AC-9: exactly FILE_LIMITS.maxBytes is allowed; 0, negative and a fraction are VALIDATION', async () => {
     const user = await newUser();
     const ok = await call(user, 'POST /api/files', startBody({ sizeBytes: FILE_LIMITS.maxBytes }));
     expect(ok.status).toBe(200);
@@ -238,8 +238,8 @@ describe('files/AC-8 en files/AC-9: type en grootte worden in de handler getoets
   });
 });
 
-describe('files/AC-10, files/AC-11 en files/AC-12: complete', { timeout: LANG }, () => {
-  test('files/AC-10: een object met een andere grootte onder de sleutel geeft FILE_UPLOAD_INCOMPLETE; de rij blijft ongewijzigd pending en staat niet in de lijst', async () => {
+describe('files/AC-10, files/AC-11 and files/AC-12: complete', { timeout: LANG }, () => {
+  test('files/AC-10: an object with another size under the key gives FILE_UPLOAD_INCOMPLETE; the row stays unchanged pending and is not in the list', async () => {
     const user = await newUser();
     const { id } = await start(user);
     await files.putObject(id, new Uint8Array(PDF_SIZE - 1).fill(1), PDF);
@@ -252,7 +252,7 @@ describe('files/AC-10, files/AC-11 en files/AC-12: complete', { timeout: LANG },
     expect((await listAll(user)).items).toStrictEqual([]);
   });
 
-  test('files/AC-10: een object met de goede grootte maar een ander type is ook onvolledig', async () => {
+  test('files/AC-10: an object with the right size but another type is incomplete too', async () => {
     const user = await newUser();
     const { id } = await start(user);
     await files.putObject(id, pdfBytes(), 'text/plain');
@@ -263,7 +263,7 @@ describe('files/AC-10, files/AC-11 en files/AC-12: complete', { timeout: LANG },
     expect(await rowOf(user, id)).toStrictEqual(voor);
   });
 
-  test('files/AC-11: zonder object onder de sleutel geeft complete FILE_UPLOAD_INCOMPLETE en blijft de rij ongewijzigd pending', async () => {
+  test('files/AC-11: without an object under the key complete gives FILE_UPLOAD_INCOMPLETE and the row stays unchanged pending', async () => {
     const user = await newUser();
     const { id } = await start(user);
     const voor = await rowOf(user, id);
@@ -274,7 +274,7 @@ describe('files/AC-10, files/AC-11 en files/AC-12: complete', { timeout: LANG },
     expect(await rowOf(user, id)).toStrictEqual(voor);
   });
 
-  test('files/AC-12: complete op een ready-bestand geeft elke keer 200 met hetzelfde bestand en laat completed_at en de rest ongewijzigd', async () => {
+  test('files/AC-12: complete on a ready file gives 200 with the same file every time and leaves completed_at and the rest unchanged', async () => {
     const user = await newUser();
     const { id, file } = await readyFile(user);
     const voor = await rowOf(user, id);
@@ -288,7 +288,7 @@ describe('files/AC-10, files/AC-11 en files/AC-12: complete', { timeout: LANG },
     expect(await rowOf(user, id)).toStrictEqual(voor);
   });
 
-  test('files/AC-12: complete met het eigen id in hoofdletters (z.uuid() accepteert dat) geeft 200 en hetzelfde bestand ready, met het id in kleine letters', async () => {
+  test('files/AC-12: complete with the own id in capitals (z.uuid() accepts that) gives 200 and the same file ready, with the id in lower case', async () => {
     const user = await newUser();
     const { id, upload } = await start(user);
     expect((await putTo(upload, pdfBytes())).status).toBe(201);
@@ -300,7 +300,7 @@ describe('files/AC-10, files/AC-11 en files/AC-12: complete', { timeout: LANG },
     expect(await rowOf(user, id)).toMatchObject({ status: 'ready', upload_expires_at: null });
   });
 
-  test('files/AC-12: twee keer tegelijk complete op een ready-bestand geeft twee keer 200 met hetzelfde bestand', async () => {
+  test('files/AC-12: complete twice at the same time on a ready file gives 200 twice with the same file', async () => {
     const user = await newUser();
     const { id, file } = await readyFile(user);
     const voor = await rowOf(user, id);
@@ -315,7 +315,7 @@ describe('files/AC-10, files/AC-11 en files/AC-12: complete', { timeout: LANG },
     expect(await rowOf(user, id)).toStrictEqual(voor);
   });
 
-  test('files/AC-12: twee keer tegelijk complete op een pending-bestand met object: één zet ready, de ander raakt 0 rijen en geeft ook 200 met hetzelfde bestand', async () => {
+  test('files/AC-12: complete twice at the same time on a pending file with an object: one sets ready, the other touches 0 rows and also gives 200 with the same file', async () => {
     const user = await newUser();
     const { id, upload } = await start(user);
     expect((await putTo(upload, pdfBytes())).status).toBe(201);
@@ -334,8 +334,8 @@ describe('files/AC-10, files/AC-11 en files/AC-12: complete', { timeout: LANG },
   });
 });
 
-describe('files/AC-13 en files/AC-14: eigenaar en zichtbaarheid', { timeout: LANG }, () => {
-  test('files/AC-13: B krijgt voor complete, download en DELETE op een bestand van A hetzelfde antwoord (NOT_FOUND) als voor een onbekend id', async () => {
+describe('files/AC-13 and files/AC-14: owner and visibility', { timeout: LANG }, () => {
+  test('files/AC-13: for complete, download and DELETE on a file of A, B gets the same answer (NOT_FOUND) as for an unknown id', async () => {
     const [a, b] = [await newUser(), await newUser()];
     const { id } = await readyFile(a);
     const { id: pendingId } = await start(a);
@@ -356,7 +356,7 @@ describe('files/AC-13 en files/AC-14: eigenaar en zichtbaarheid', { timeout: LAN
     expect(await rowsOf(a)).toStrictEqual(voorA);
   });
 
-  test('files/AC-13: ook een admin met MFA ziet en raakt geen bestanden van een ander (NOT_FOUND, OV-10), en een eigen bestand wel', async () => {
+  test('files/AC-13: an admin with MFA also sees and touches no files of another (NOT_FOUND, OV-10), but does an own file', async () => {
     const user = await newUser();
     const admin = await adminMfa();
     const { id } = await readyFile(user);
@@ -367,20 +367,20 @@ describe('files/AC-13 en files/AC-14: eigenaar en zichtbaarheid', { timeout: LAN
     expect((await readyFile(admin, 'admin.pdf')).file.filename).toBe('admin.pdf');
   });
 
-  test('files/AC-14: pending-bestanden staan niet in GET /api/files en download geeft NOT_FOUND', async () => {
+  test('files/AC-14: pending files are not in GET /api/files and download gives NOT_FOUND', async () => {
     const user = await newUser();
     const { id } = await start(user);
-    const ready = await readyFile(user, 'klaar.pdf');
+    const ready = await readyFile(user, 'done.pdf');
 
     expect((await listAll(user)).items.map((entry) => entry.id)).toStrictEqual([ready.id]);
     await expectFailure(await call(user, `GET /api/files/${id}/download`), 404, 'NOT_FOUND');
   });
 });
 
-describe('files/AC-15 en files/AC-23: download-URL en write-once', { timeout: LANG }, () => {
-  test('files/AC-15: de download-URL geeft attachment met de oorspronkelijke naam en application/octet-stream, en expiresAt ligt niet voorbij downloadUrlTtlSeconds', async () => {
+describe('files/AC-15 and files/AC-23: download URL and write-once', { timeout: LANG }, () => {
+  test('files/AC-15: the download URL gives attachment with the original name and application/octet-stream, and expiresAt lies not beyond downloadUrlTtlSeconds', async () => {
     const user = await newUser();
-    const naam = 'Jaarverslag één (def).pdf';
+    const naam = 'Annual report café (final).pdf';
     const { id } = await readyFile(user, naam, 9);
 
     const voor = Date.now();
@@ -403,7 +403,7 @@ describe('files/AC-15 en files/AC-23: download-URL en write-once', { timeout: LA
     expect(new Uint8Array(await content.arrayBuffer())).toStrictEqual(pdfBytes(9));
   });
 
-  test('files/AC-15: de download-URL werkt niet meer na downloadUrlTtlSeconds', async () => {
+  test('files/AC-15: the download URL no longer works after downloadUrlTtlSeconds', async () => {
     const user = await newUser();
     const { id } = await readyFile(user);
     const download = downloadAnswer.parse(await (await call(user, `GET /api/files/${id}/download`)).json());
@@ -416,9 +416,9 @@ describe('files/AC-15 en files/AC-23: download-URL en write-once', { timeout: LA
     }
   });
 
-  test('files/AC-23: na complete faalt de oude upload-URL (ALREADY_EXISTS) en blijft de inhoud gelijk', async () => {
+  test('files/AC-23: after complete the old upload URL fails (ALREADY_EXISTS) and the content stays the same', async () => {
     const user = await newUser();
-    const { id, upload } = await readyFile(user, 'vast.pdf', 5);
+    const { id, upload } = await readyFile(user, 'fixed.pdf', 5);
 
     await expectFailure(await putTo(upload, pdfBytes(6)), 409, 'ALREADY_EXISTS');
 
@@ -428,7 +428,7 @@ describe('files/AC-15 en files/AC-23: download-URL en write-once', { timeout: LA
   });
 });
 
-describe('files/AC-16: het maximum aantal bestanden', { timeout: LANG }, () => {
+describe('files/AC-16: the maximum number of files', { timeout: LANG }, () => {
   // 99 rows as the user themselves (pending and ready together): directly, as 99 starts do not fit the rate limit.
   async function seed(who: Account, count: number): Promise<void> {
     await t.withUser(actorOf(who.userId), async (tx) => {
@@ -439,7 +439,7 @@ describe('files/AC-16: het maximum aantal bestanden', { timeout: LANG }, () => {
     });
   }
 
-  test('files/AC-16: bij 99 eigen bestanden slaagt van twee gelijktijdige starts er precies één; de ander geeft FILE_LIMIT_REACHED (409)', async () => {
+  test('files/AC-16: at 99 own files exactly one of two simultaneous starts succeeds; the other gives FILE_LIMIT_REACHED (409)', async () => {
     const user = await newUser();
     await seed(user, FILE_LIMITS.maxPerUser - 1);
     expect(await rowsOf(user)).toHaveLength(FILE_LIMITS.maxPerUser - 1);
@@ -452,12 +452,12 @@ describe('files/AC-16: het maximum aantal bestanden', { timeout: LANG }, () => {
     const statussen = antwoorden.map((response) => response.status).sort();
     expect(statussen).toStrictEqual([200, 409]);
     const fout = antwoorden.find((response) => response.status === 409);
-    if (fout === undefined) throw new Error('geen tweede antwoord');
+    if (fout === undefined) throw new Error('no second response');
     await expectFailure(fout, 409, 'FILE_LIMIT_REACHED');
     expect(await rowsOf(user)).toHaveLength(FILE_LIMITS.maxPerUser);
   });
 
-  test('files/AC-16: bij 100 geeft elke start FILE_LIMIT_REACHED en komt er geen rij bij', async () => {
+  test('files/AC-16: at 100 every start gives FILE_LIMIT_REACHED and no row is added', async () => {
     const user = await newUser();
     await seed(user, FILE_LIMITS.maxPerUser);
 
@@ -467,7 +467,7 @@ describe('files/AC-16: het maximum aantal bestanden', { timeout: LANG }, () => {
     expect(await rowsOf(user)).toHaveLength(FILE_LIMITS.maxPerUser);
   });
 
-  test('files/AC-16: de advisory-lock-namespace van bestanden verschilt van die van de jobs: een job-lock op dezelfde sleutel houdt een start niet op', async () => {
+  test('files/AC-16: the advisory lock namespace of files differs from that of the jobs: a job lock on the same key does not hold up a start', async () => {
     const user = await newUser();
     const lock = await t.migrator.connect();
     try {
@@ -479,7 +479,7 @@ describe('files/AC-16: het maximum aantal bestanden', { timeout: LANG }, () => {
         request.then((response) => response.status),
         new Promise<string>((resolve) =>
           setTimeout(() => {
-            resolve('geblokkeerd door de job-lock');
+            resolve('blocked by the job lock');
           }, 3000),
         ),
       ]);
@@ -491,11 +491,11 @@ describe('files/AC-16: het maximum aantal bestanden', { timeout: LANG }, () => {
   });
 });
 
-describe('files/AC-17: verwijderen', { timeout: LANG }, () => {
-  test('files/AC-17: DELETE haalt het bestand uit de lijst, zet de sleutel in app.file_deletions en download geeft daarna NOT_FOUND; een tweede DELETE ook', async () => {
+describe('files/AC-17: deleting', { timeout: LANG }, () => {
+  test('files/AC-17: DELETE takes the file out of the list, puts the key in app.file_deletions and download then gives NOT_FOUND; a second DELETE too', async () => {
     const user = await newUser();
-    const keep = await readyFile(user, 'blijft.pdf');
-    const { id } = await readyFile(user, 'weg.pdf');
+    const keep = await readyFile(user, 'stays.pdf');
+    const { id } = await readyFile(user, 'gone.pdf');
     const key = `files/${id}`;
     expect(await queued(key)).toBe(0);
 
@@ -510,7 +510,7 @@ describe('files/AC-17: verwijderen', { timeout: LANG }, () => {
     await expectFailure(await call(user, `DELETE /api/files/${id}`), 404, 'NOT_FOUND');
   });
 
-  test('files/AC-17: een pending-bestand verwijderen werkt ook (de sleutel staat in de wachtrij)', async () => {
+  test('files/AC-17: deleting a pending file works too (the key is in the queue)', async () => {
     const user = await newUser();
     const { id } = await start(user);
 
@@ -520,7 +520,7 @@ describe('files/AC-17: verwijderen', { timeout: LANG }, () => {
   });
 });
 
-describe('files/AC-18: rollen, MFA en sessie', { timeout: LANG }, () => {
+describe('files/AC-18: roles, MFA and session', { timeout: LANG }, () => {
   const routes = [
     ['POST /api/files', startBody()],
     [`POST /api/files/${UUID}/complete`, undefined],
@@ -530,13 +530,13 @@ describe('files/AC-18: rollen, MFA en sessie', { timeout: LANG }, () => {
   ] as const;
 
   const verboden = [
-    { naam: 'zonder sessie', wie: geenSessie, status: 401, code: 'UNAUTHENTICATED' },
-    { naam: 'een account zonder rol', wie: zonderRol, status: 403, code: 'FORBIDDEN' },
-    { naam: 'een admin zonder MFA', wie: adminZonderMfa, status: 403, code: 'MFA_REQUIRED' },
+    { naam: 'without a session', wie: geenSessie, status: 401, code: 'UNAUTHENTICATED' },
+    { naam: 'an account without a role', wie: zonderRol, status: 403, code: 'FORBIDDEN' },
+    { naam: 'an admin without MFA', wie: adminZonderMfa, status: 403, code: 'MFA_REQUIRED' },
   ] as const;
 
   test.each(verboden)(
-    'files/AC-18: $naam: alle vijf de routes geven de vaste code, ook als prepare faalt',
+    'files/AC-18: $naam: all five routes give the fixed code, also when prepare fails',
     async ({ wie, status, code }) => {
       const account = await wie();
       files.control.failStat = true;
@@ -551,7 +551,7 @@ describe('files/AC-18: rollen, MFA en sessie', { timeout: LANG }, () => {
   );
 
   test.each(verboden)(
-    'files/AC-18: $naam: ook zonder adapter geeft elke route de vaste code, nooit STORAGE_UNAVAILABLE',
+    'files/AC-18: $naam: also without an adapter every route gives the fixed code, never STORAGE_UNAVAILABLE',
     async ({ wie, status, code }) => {
       const zonder = createAccountTestApp({ files: filesWithoutAdapter() });
       try {
@@ -566,14 +566,14 @@ describe('files/AC-18: rollen, MFA en sessie', { timeout: LANG }, () => {
     },
   );
 
-  test('files/AC-18: een admin met MFA mag wel (eigen bestanden, geen andere)', async () => {
+  test('files/AC-18: an admin with MFA is allowed (own files, no others)', async () => {
     const admin = await adminMfa();
     const { id } = await start(admin);
     expect(id).toMatch(/^[0-9a-f-]{36}$/);
   });
 });
 
-describe('files/AC-19 en files/AC-20: input', { timeout: LANG }, () => {
+describe('files/AC-19 and files/AC-20: input', { timeout: LANG }, () => {
   test.each([
     ['ownerId', 'x'],
     ['owner_id', 'x'],
@@ -581,13 +581,13 @@ describe('files/AC-19 en files/AC-20: input', { timeout: LANG }, () => {
     ['status', 'ready'],
     ['id', UUID],
     ['extra', 1],
-  ])('files/AC-19: POST /api/files met een onbekend veld %s geeft VALIDATION en geen rij', async (veld, waarde) => {
+  ])('files/AC-19: POST /api/files with an unknown field %s gives VALIDATION and no row', async (veld, waarde) => {
     const user = await newUser();
     await expectFailure(await call(user, 'POST /api/files', startBody({ [veld]: waarde })), 400, 'VALIDATION');
     expect(await rowsOf(user)).toStrictEqual([]);
   });
 
-  test('files/AC-19: een onbekend veld in de body van complete of in de query van de lijst geeft VALIDATION; complete verandert niets', async () => {
+  test('files/AC-19: an unknown field in the body of complete or in the query of the list gives VALIDATION; complete changes nothing', async () => {
     const user = await newUser();
     const { id } = await start(user);
     const voor = await rowOf(user, id);
@@ -597,7 +597,7 @@ describe('files/AC-19 en files/AC-20: input', { timeout: LANG }, () => {
     expect(await rowOf(user, id)).toStrictEqual(voor);
   });
 
-  test('files/AC-20: een lege naam, stuurtekens en een naam boven MAX_FILENAME_LENGTH geven VALIDATION; precies MAX_FILENAME_LENGTH mag', async () => {
+  test('files/AC-20: an empty name, control characters and a name above MAX_FILENAME_LENGTH give VALIDATION; exactly MAX_FILENAME_LENGTH is allowed', async () => {
     const user = await newUser();
     const slecht = ['', 'a\u0000b.pdf', 'a\nb.pdf', 'a\tb.pdf', 'a\u007fb.pdf', 'x'.repeat(MAX_FILENAME_LENGTH + 1)];
     for (const filename of slecht) {
@@ -608,7 +608,7 @@ describe('files/AC-19 en files/AC-20: input', { timeout: LANG }, () => {
     expect(ok.status).toBe(200);
   });
 
-  test('files/AC-20: elke naam, ook ../x.pdf, komt nooit in storage_key of in het pad op schijf; die is altijd files/<id>', async () => {
+  test('files/AC-20: no name, ../x.pdf included, ever ends up in storage_key or in the path on disk; that is always files/<id>', async () => {
     const user = await newUser();
     const { id, upload } = await start(user, startBody({ filename: '../x.pdf' }));
     expect((await putTo(upload, pdfBytes())).status).toBe(201);
@@ -622,8 +622,8 @@ describe('files/AC-19 en files/AC-20: input', { timeout: LANG }, () => {
   });
 });
 
-describe('files/AC-21: geen adapter', { timeout: LANG }, () => {
-  test('files/AC-21: met een app zonder adapter geven alle vijf de routes STORAGE_UNAVAILABLE (503), ook voor een id van een ander', async () => {
+describe('files/AC-21: no adapter', { timeout: LANG }, () => {
+  test('files/AC-21: with an app without an adapter all five routes give STORAGE_UNAVAILABLE (503), also for an id of another', async () => {
     const [a, b] = [await newUser(), await newUser()];
     const { id: vreemd } = await readyFile(b);
     const zonder = createAccountTestApp({ files: filesWithoutAdapter() });
@@ -652,7 +652,7 @@ describe('files/AC-21: geen adapter', { timeout: LANG }, () => {
     }
   });
 
-  test('files/AC-21: een app gebouwd zonder files-config (zonder extra env) geeft ook STORAGE_UNAVAILABLE; de eigen routes werken gewoon', async () => {
+  test('files/AC-21: an app built without files config (without extra env) gives STORAGE_UNAVAILABLE too; the own routes just work', async () => {
     const a = await newUser();
     const kaal = createAccountTestApp();
     try {
@@ -665,11 +665,11 @@ describe('files/AC-21: geen adapter', { timeout: LANG }, () => {
 });
 
 describe(
-  'files/AC-31 (contract): een :id dat geen uuid is geeft VALIDATION zonder aanroep naar de opslag',
+  'files/AC-31 (contract): an :id that is not a uuid gives VALIDATION without a call to the storage',
   { timeout: LANG },
   () => {
     test.each(['abc', '..%2Fx', '%2e%2e%2fetc', `${UUID}x`, 'files%2F' + UUID])(
-      'files/AC-31: complete, download en DELETE met id %s geven VALIDATION en roepen stat niet aan',
+      'files/AC-31: complete, download and DELETE with id %s give VALIDATION and do not call stat',
       async (id) => {
         const user = await newUser();
         const voor = files.control.statCalls;
@@ -686,8 +686,8 @@ describe(
   },
 );
 
-describe('files/AC-30 en de randgevallen: een falende opslag bij complete', { timeout: LANG }, () => {
-  test('files/AC-30: bij een onbereikbare opslag geeft complete op een onbekend of vreemd id NOT_FOUND, op een ready-bestand 200 en op een pending-bestand STORAGE_UNAVAILABLE zonder wijziging', async () => {
+describe('files/AC-30 and the edge cases: a failing storage at complete', { timeout: LANG }, () => {
+  test('files/AC-30: with an unreachable storage complete gives NOT_FOUND on an unknown or foreign id, 200 on a ready file and STORAGE_UNAVAILABLE on a pending file without a change', async () => {
     const [a, b] = [await newUser(), await newUser()];
     const klaar = await readyFile(a);
     const { id: pending } = await start(a);
