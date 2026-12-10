@@ -1,0 +1,1019 @@
+{
+  "$comment": "Part V of phase 6 (spec english-conversion-strings, AC-28, D5): the area is the repository root, filtered by inArea of test/scripts/english-strings-v.test.ts. .env.example is left out of this part entirely: it is protected (R-SEC-05), the owner's file.",
+  "part": "v",
+  "area": ["."],
+  "base": "eb57d9787e7ad886cd867b10eab3332970298c87",
+  "files": [
+    ".claude/gates.json",
+    ".dependency-cruiser.mjs",
+    ".github/workflows/ci.yml",
+    ".github/workflows/dependency-achterstand.yml",
+    ".github/workflows/guard.yml",
+    ".github/workflows/leerpunt-bewijs.yml",
+    ".github/workflows/leerpunt.yml",
+    "compose.yaml",
+    "eslint-suppressions.json",
+    "eslint.config.js",
+    "lefthook.yml",
+    "osv-scanner.toml",
+    "package.json",
+    "playwright.config.ts",
+    "playwright.smoke.config.ts",
+    "renovate.json",
+    "scripts/admin-create.mjs",
+    "scripts/auth-schema.mjs",
+    "scripts/bootstrap.sh",
+    "scripts/check-image.sh",
+    "scripts/check-snapshot.sh",
+    "scripts/cloud-omgeving.sh",
+    "scripts/cloud-setup.sh",
+    "scripts/db-generate.sh",
+    "scripts/db-introspect.mjs",
+    "scripts/db-migrate.sh",
+    "scripts/db/schema-source.mjs",
+    "scripts/dev.mjs",
+    "scripts/doctor.sh",
+    "scripts/github-ruleset.sh",
+    "scripts/integration-switch.mjs",
+    "scripts/runner.sh",
+    "scripts/seed.mjs",
+    "vite.config.ts",
+    "vitest.config.ts"
+  ],
+  "acIds": {
+    ".github/workflows/ci.yml": [
+      {
+        "ns": "meting-stuurt",
+        "ac": 3
+      }
+    ]
+  },
+  "kept": [
+    {
+      "file": ".claude/gates.json",
+      "text": "The single source for how much weight a path carries (framework §8 and §10, ADR 0045, ADR 0079). `paden`: per glob `schrijven` (`gate`, `voorReview`, `altijdVragen`; missing = vrij) and `besluit` (`agent`, `eigenaar`, `besluit-pr`; missing = eigenaar); per column the strictest value of all matching globs wins, a path without a matching glob is vrij and eigenaar. Read the level with `node scripts/kit/feiten.mjs pad <pad>`. In an app the optional `.claude/gates.app.json` (only `paden`) adds to the table: only adding or tightening, no `altijdVragen`, no `agent`, no glob that is already here; the readers combine with strictest-wins (spec app-padtabel). The role gate, check-docs, codeowners and `feiten.mjs pad` derive from it (rails/hooks/lib/padtabel.mjs): gates = schrijven ≥ gate (except a file from `jsonGates`), voorReview (ADR 0046 point 27: only there the role gate asks the main session and refuses the developer) = schrijven ≥ voorReview, altijdVragen = schrijven altijdVragen, critical (decision PR, ADR 0062) = besluit-pr or schrijven altijdVragen. CODEOWNERS is generated from this table for the first handle from `goedkeurders` (`node scripts/kit/codeowners.mjs --schrijf`, ADR 0089 point 3): everything belongs to the owner, except a path with besluit `agent`; since ADR 0093 it is a readable list, not a boundary (the ruleset no longer requires a review by a code owner); the Edit rules in `ask` of .claude/settings.json mirror the derived altijdVragen; check-docs requires consistency (altijdVragen ⇒ besluit-pr, schrijven ≥ gate ⇒ not agent) and the floor. The role-gate hook reads this file from the anchor of the stub loader; outside a hook from origin/main, locally when that is unreadable. `onderhoud` (ADR 0045 point 8): the repository in which the maintenance mode applies; there a voorReview path is only a notice for the main session and the developer, except altijdVragen (point 9); `onderhoud` also stays the mark \"this is the template\" (`pnpm app:init` removes it). `template` (spec template-repo): the identity of the template, also in an app (`pnpm app:init` leaves it in place); target of a lesson, URL of `check-core` and `check:migrations` (the latter from origin/main), provenance line of `app:init`. Globs: `*` within one directory, `**` across directories. `mcpLezen`: exact names of read-only MCP tools the role gate lets through; every other `mcp__` tool is ask (main session) or deny (subagent). `merge` (ADR 0069): the mode (`eigenaar` or `niet-kritiek`) for a merge by the main session via `pnpm pr:merge`, and for closing an answered and outdated bot conversation via `pnpm pr:resolve` (ADR 0098); the script refuses a PR that touches an owner path (ADR 0093): in the template every path whose besluit is not `agent`, in an app besluit `besluit-pr`, schrijven ≥ voorReview, a glob from `migraties` or `src/core/**` and `docs/template/**`. `werkmapNegeer`: untracked paths under `.claude/` that `pnpm pr:verify` does not count as a dirty worktree (read from origin/main, ADR 0045).",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".claude/gates.json",
+      "text": "paden",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".claude/gates.json",
+      "text": "schrijven",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".claude/gates.json",
+      "text": "voorReview",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".claude/gates.json",
+      "text": "docs/normen-vervallen.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".claude/gates.json",
+      "text": "docs/roadmap-archief.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".claude/gates.json",
+      "text": "besluit",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".claude/gates.json",
+      "text": "besluit-pr",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".claude/gates.json",
+      "text": "altijdVragen",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".claude/gates.json",
+      "text": "docs/nieuwe-app.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".claude/gates.json",
+      "text": "eigenaar",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".claude/gates.json",
+      "text": "docs/gouden-pad.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".claude/gates.json",
+      "text": "onderhoud",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".claude/gates.json",
+      "text": "niet-kritiek",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".claude/gates.json",
+      "text": "testpaden",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".claude/gates.json",
+      "text": "leerpunt",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".claude/gates.json",
+      "text": "zelfladend",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".claude/gates.json",
+      "text": "gegenereerd",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".claude/gates.json",
+      "text": "migraties",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".claude/gates.json",
+      "text": "werkmapNegeer",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".claude/gates.json",
+      "text": "goedkeurders",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".claude/gates.json",
+      "text": "schrijfrecht",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".dependency-cruiser.mjs",
+      "text": "geen-cycles",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": ".dependency-cruiser.mjs",
+      "text": "core-niet-naar-app",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": ".dependency-cruiser.mjs",
+      "text": "web-niet-naar-api",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": ".dependency-cruiser.mjs",
+      "text": "api-niet-naar-web",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": ".dependency-cruiser.mjs",
+      "text": "shared-alleen-shared",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": ".dependency-cruiser.mjs",
+      "text": "database-alleen-in-core-db",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": ".dependency-cruiser.mjs",
+      "text": "api-alleen-querybouwer",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": ".dependency-cruiser.mjs",
+      "text": "db-alleen-via-index",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": ".dependency-cruiser.mjs",
+      "text": "uitgaande-client-alleen-in-core",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": ".dependency-cruiser.mjs",
+      "text": "testing-alleen-in-tests",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": ".dependency-cruiser.mjs",
+      "text": "src/core/api/auth/testing.ts (cheap password hash, spec test-password-hashing), src/core/api/db/testing.ts (own pools, injected transactions), src/core/api/outbound/testing.ts (fake partner, R-EXC-07), src/core/api/integrations/testing.ts (contract test factory with vitest and test reading, spec koppelingsvorm) and src/core/web/ui/testing.tsx (contract test of a shell with vitest and Testing Library, spec schillen) only from test files or from each other. This rule keeps vitest and the test reading out of production code; deploy/ is outside the cruise.",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".dependency-cruiser.mjs",
+      "text": "koppeling-via-poort",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": ".dependency-cruiser.mjs",
+      "text": "poort-zonder-http",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": ".dependency-cruiser.mjs",
+      "text": "niet-oplosbaar",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "text": "gate:fast (${{ matrix.deel }})",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "text": "pad=$(pnpm store path --silent)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "text": "$DEEL",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "text": "${{ matrix.deel }}",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "text": "gate:slow (${{ matrix.deel }})",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "text": "check:new-resource (${{ matrix.deel }})",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": ".github/workflows/dependency-achterstand.yml",
+      "text": "dependency-achterstand",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".github/workflows/leerpunt-bewijs.yml",
+      "text": "leerpunt-bewijs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".github/workflows/leerpunt-bewijs.yml",
+      "text": "::notice title=leerpunt-bewijs::the script is not on the base yet: nothing to check",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".github/workflows/leerpunt-bewijs.yml",
+      "text": "voorbereiden",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".github/workflows/leerpunt-bewijs.yml",
+      "text": "$RUNNER_TEMP/leerpunt.json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".github/workflows/leerpunt-bewijs.yml",
+      "text": "basis",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".github/workflows/leerpunt-bewijs.yml",
+      "text": "$RUNNER_TEMP/basis",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".github/workflows/leerpunt-bewijs.yml",
+      "text": "draai",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".github/workflows/leerpunt.yml",
+      "text": "leerpunt",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".github/workflows/leerpunt.yml",
+      "text": "leerpunt-check",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "compose.yaml",
+      "text": "${RUNNER_INPUT_DIR:-./.runner-output/geen-invoer-start-via-runner}",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "compose.yaml",
+      "text": "${UI_DEEL:-}",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "compose.yaml",
+      "text": "${RUNNER_INPUT_DIR:-./.runner-output/geen-invoer-start-via-runner}/db/init",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "compose.yaml",
+      "text": "${RUNNER_INPUT_DIR:-./.runner-output/geen-invoer-start-via-runner}/db/docker/pg_hba.test.conf",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "compose.yaml",
+      "text": "${RUNNER_INPUT_DIR:-./.runner-output/geen-invoer-start-via-runner}/db/migrations",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "compose.yaml",
+      "text": "${RUNNER_INPUT_DIR:-./.runner-output/geen-invoer-start-via-runner}/db/tests",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "eslint-suppressions.json",
+      "text": "rails/hooks/lib/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "eslint-suppressions.json",
+      "text": "rails/negatieve-tabel",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "eslint-suppressions.json",
+      "text": "src/web/features/account/account-deel2.test.tsx",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "eslint-suppressions.json",
+      "text": "test/api/eigen-account-deel2.int.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "eslint-suppressions.json",
+      "text": "test/hooks/hooks-van-main.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "eslint-suppressions.json",
+      "text": "test/hooks/meting.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "eslint-suppressions.json",
+      "text": "test/hooks/rolhek-beslisroute.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "eslint-suppressions.json",
+      "text": "test/hooks/rolhek-git-map.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "eslint-suppressions.json",
+      "text": "test/hooks/rolhek-onderhoud.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "eslint-suppressions.json",
+      "text": "test/hooks/rolhek-pr-merge.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "eslint-suppressions.json",
+      "text": "test/rails/archief-check-docs.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "eslint-suppressions.json",
+      "text": "test/rails/leerpunt-sjabloon.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "eslint-suppressions.json",
+      "text": "test/rails/meting-eventketen.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "eslint-suppressions.json",
+      "text": "test/rails/meting-kerncijfers-pr-tabel.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "eslint-suppressions.json",
+      "text": "test/rails/meting-labels.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "eslint-suppressions.json",
+      "text": "test/rails/meting-sandbox-werkstraat.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "eslint-suppressions.json",
+      "text": "test/rails/meting-volume.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "eslint-suppressions.json",
+      "text": "test/rails/new-resource-spec-vorm.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "eslint-suppressions.json",
+      "text": "test/rails/samenhang-checks-rollen.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "eslint-suppressions.json",
+      "text": "test/scripts/geheugen.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "eslint-suppressions.json",
+      "text": "test/scripts/proef-kopie.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "eslint.config.js",
+      "text": "sql-sessie",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "eslint.config.js",
+      "text": "sql-instellingen",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "eslint.config.js",
+      "text": "negatieve-tabel",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "eslint.config.js",
+      "text": "'#web/ui/…' (list: `node scripts/kit/feiten.mjs componenten`). If none fits, propose a variant (framework §7).",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "eslint.config.js",
+      "text": "next user. Use withUser() from src/core/api/db (framework §4, 'Geen sessielek').",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "eslint.config.js",
+      "text": "`Heading`, `Stack` or `Inline` from '#web/ui/…' (list: `node scripts/kit/feiten.mjs componenten`). If ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "lefthook.yml",
+      "text": "main-achterstand",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "package.json",
+      "text": "meting",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "package.json",
+      "text": "node scripts/kit/meting.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "package.json",
+      "text": "leespad",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "package.json",
+      "text": "node scripts/kit/leespad.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "package.json",
+      "text": "check:schillen",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "package.json",
+      "text": "node scripts/kit/check-schillen.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "playwright.config.ts",
+      "text": "./scripts/kit/geheugen.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "playwright.config.ts",
+      "text": "UI_DEEL",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "playwright.config.ts",
+      "text": "UI_DEEL must be 1/2 or 2/2, not ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "renovate.json",
+      "text": "niet-major",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/admin-create.mjs",
+      "text": "Usage: pnpm admin:create --email <adres> [--name \"<naam>\"] [--reset-mfa] [--reset-password]",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/bootstrap.sh",
+      "text": "${json:+,}{\\\"id\\\":\\\"${step_ids[$i]}\\\",\\\"status\\\":\\\"$status\\\",\\\"melding\\\":\\\"${step_texts[$i]}\\\",\\\"herstel\\\":$herstel}",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/bootstrap.sh",
+      "text": "{\"schema\":1,\"commando\":\"bootstrap\",\"tijd\":\"%s\",\"head\":%s,\"dryRun\":false,\"uitslag\":\"%s\",\"stappen\":[%s],\"gegevens\":{}}\\n' \\\n    \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\" \"$head\" \"$uitslag\" \"$json",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/check-image.sh",
+      "text": "$(timeout --kill-after=10s 60 docker run --rm --name \"${name}-zonder-jobs\" \"${app_env[@]}\" \\\n  -e JOBS_DATABASE_URL=\"postgres://app_jobs:${jobspass}@db.invalid:5432/app\" \"$image\" 2>&1)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/check-image.sh",
+      "text": "opstartcontrole: geen verbinding als app_jobs",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/check-image.sh",
+      "text": "$(curl -s \"$base/api/bestaat-niet\")",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/check-image.sh",
+      "text": "GET /api/bestaat-niet fails",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/check-snapshot.sh",
+      "text": "$pad",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/check-snapshot.sh",
+      "text": ">>> snapshot-van-ci begin $pad sha256=$(sha256sum < \"$bron\" | cut -d' ' -f1)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/check-snapshot.sh",
+      "text": "<<< snapshot-van-ci eind $pad",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/check-snapshot.sh",
+      "text": "✗ check:snapshot: generated files differ from the migrations → run pnpm db:generate and commit the result (without docker, in a cloud session: pnpm db:generate --van-pr <nr>).",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/check-snapshot.sh",
+      "text": "${namen:+$namen, }$van",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/check-snapshot.sh",
+      "text": "record the intended end result in a new migration (docs/nieuwe-app.md, \\\"Een template-update binnenhalen\\\")",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/check-snapshot.sh",
+      "text": "✗ check:snapshot: the build in order of arrival fails (first the existing migrations, then $namen) → in production, where the existing migrations are already applied, one of these migrations fails. The first error in the runner output above is the starting point; dbmate does not reach a later migration. If the failing migration is not on main yet, give it a newer timestamp; if it comes from a template release, hold the update back (leave the PR open) until that cause has a fix that can be carried out (docs/nieuwe-app.md, error table).",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/check-snapshot.sh",
+      "text": "✗ check:snapshot: in order of arrival (first the existing migrations, then $namen) the schema differs from the one in version order → one of these migrations and an existing, newer migration touch the same object; $herstel.",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/cloud-omgeving.sh",
+      "text": "$lijst",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/cloud-setup.sh",
+      "text": "$HOME/.local/share/mise-terugval",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/cloud-setup.sh",
+      "text": "$(awk -v n=\"$naam\" '$2 == n || $2 == \"*\" n { print $1; exit }' \"$sums\")",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/cloud-setup.sh",
+      "text": "%s  %s\\n' \"$verwacht\" \"$bestand",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/cloud-setup.sh",
+      "text": "✗ checksum of %s does not match or is missing in %s; nothing installed.\\n' \"$naam\" \"${sums##*/}",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/cloud-setup.sh",
+      "text": "$naam download",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/cloud-setup.sh",
+      "text": "$tmp/$naam",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/cloud-setup.sh",
+      "text": "$basis/$naam",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/cloud-setup.sh",
+      "text": "$basis/$sums",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/cloud-setup.sh",
+      "text": "$naam",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/cloud-setup.sh",
+      "text": "%s\\n' \"$tmp/$naam",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/cloud-setup.sh",
+      "text": "$TERUGVAL/$tool-$versie",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/cloud-setup.sh",
+      "text": "$doel",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/cloud-setup.sh",
+      "text": "$bestand",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/cloud-setup.sh",
+      "text": "$doel/osv-scanner",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/cloud-setup.sh",
+      "text": "${bestand:-}",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/cloud-setup.sh",
+      "text": "! mise install incomplete: fallback for the missing tools (docs/ENVIRONMENT.md, Terugval).\\n",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/cloud-setup.sh",
+      "text": "✗ tools from mise.toml are missing, also after the fallback:\\n%s\\n  → see docs/ENVIRONMENT.md, Terugval.\\n' \"$ontbreekt",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/cloud-setup.sh",
+      "text": "$pad",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/cloud-setup.sh",
+      "text": "$REGEL",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/cloud-setup.sh",
+      "text": "%s\\n' \"$REGEL",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/cloud-setup.sh",
+      "text": "$CONTROLE",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/cloud-setup.sh",
+      "text": "$( (PATH=\"$PATH_VOOR\" && node --version) 2>/dev/null)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/cloud-setup.sh",
+      "text": "$koppelingen",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/db-generate.sh",
+      "text": "✗ db:generate: docker is not reachable here (the runner needs it). In a cloud session: commit and push the\" \\\n    \"migration, wait for the red gate:slow (check:snapshot) and then run pnpm db:generate --van-pr <nr>\" \\\n    \"(docs/operations/agent-doorloop.md, \\\"Migratie in de cloud\\\").",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/db/schema-source.mjs",
+      "text": "  → put them in db/ids.json (\"schema.tabel.kolom\": \"NaamId\", or null with a reason in the PR) and define the ID with\n",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/dev.mjs",
+      "text": "./kit/nieuwe-app.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/dev.mjs",
+      "text": ") is in use\\n  → stop the other pnpm dev, or choose ports with node scripts/kit/nieuwe-app.mjs poorten",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/dev.mjs",
+      "text": ") is in use and .env.local is missing\\n  → choose a free set with node scripts/kit/nieuwe-app.mjs poorten --env",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/dev.mjs",
+      "text": "docker compose --env-file .env.local logs postgres; see docs/nieuwe-app.md, problem table",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/doctor.sh",
+      "text": "${steps_json:+,}{\\\"id\\\":\\\"controle-$steps\\\",\\\"status\\\":\\\"$1\\\",\\\"melding\\\":\\\"$(json_escape \"$2\")\\\",\\\"herstel\\\":$herstel}",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/doctor.sh",
+      "text": "{\"schema\":1,\"commando\":\"doctor-%s\",\"tijd\":\"%s\",\"head\":%s,\"dryRun\":false,\"uitslag\":\"%s\",\"stappen\":[%s],\"gegevens\":{}}\\n' \\\n    \"$result_name\" \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\" \"$head\" \"$uitslag\" \"$steps_json",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/doctor.sh",
+      "text": "node scripts/kit/nieuwe-app.mjs poorten; change .env.local only with the owner's approval",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/doctor.sh",
+      "text": "stop and ask the owner (docs/nieuwe-app.md, Standaardwaarden)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/doctor.sh",
+      "text": "clone to ext4, for example ~/code/<slug> (docs/nieuwe-app.md, Fout → oorzaak)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/doctor.sh",
+      "text": "sudo apt-get install -y $tool (docs/nieuwe-app.md)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/doctor.sh",
+      "text": "fs.inotify.max_user_watches=524288 (docs/nieuwe-app.md)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/doctor.sh",
+      "text": "do not change it yourself; report it (docs/nieuwe-app.md)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/doctor.sh",
+      "text": "docs/nieuwe-app.md, problem table",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/doctor.sh",
+      "text": "the cage shields (node scripts/kit/kooi.mjs --proef)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/doctor.sh",
+      "text": "node scripts/kit/kooi.mjs --proef shows the cause (docs/ENVIRONMENT.md)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/doctor.sh",
+      "text": "sudo systemctl start docker (docs/nieuwe-app.md)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/github-ruleset.sh",
+      "text": "Usage: scripts/github-ruleset.sh <owner>/<repo> [--zonder-codeql]",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/github-ruleset.sh",
+      "text": "  --zonder-codeql  only the ruleset without CodeQL; changes neither the workflow nor pr:verify",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/github-ruleset.sh",
+      "text": "Note: --zonder-codeql changes only the ruleset, not codeql.yml or the required checks of pr:verify.",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/github-ruleset.sh",
+      "text": "$naam",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/github-ruleset.sh",
+      "text": "unexpected check name in requiredChecks: $naam",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/integration-switch.mjs",
+      "text": "Usage: pnpm integration:switch --name <naam> --on|--off",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/runner.sh",
+      "text": "Usage: scripts/runner.sh db|ui|gen|gen-volgorde [--sta-wijzigingen-toe]",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "vitest.config.ts",
+      "text": "./scripts/kit/geheugen.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    }
+  ],
+  "deferred": []
+}
