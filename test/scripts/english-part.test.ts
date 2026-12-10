@@ -309,6 +309,16 @@ describe('english-conversion-strings/AC-7: (d) coverage of the area at the base'
     expect(findings.coverage).toEqual([]);
   });
 
+  test('english-conversion-strings/AC-7: an area `.` is the repository root, so a Dutch root file counts and inArea decides the rest', async () => {
+    const repo = partRepo({ ...unlisted, 'root.ts': sourceFile(nlOther) });
+    const inArea = (file: string): boolean => !file.includes('/');
+    const findings = await judge({ repo, fixture: { area: ['.'], files: [], acIds: {} }, config: { inArea } });
+    expect(
+      findings.coverage.map((line) => line.split(':')[0]),
+      JSON.stringify(findings),
+    ).toEqual(['root.ts']);
+  });
+
   test('english-conversion-strings/AC-7: a deferred file with a reason and an unticked plan line is covered', async () => {
     const deferred = [{ file: 'src/c.ts', reason: 'cannot be read in this environment', ac: { ns: NS, ac: 9 } }];
     expect(await judge({ repo: partRepo(unlisted), fixture: { deferred } })).toEqual(EMPTY);

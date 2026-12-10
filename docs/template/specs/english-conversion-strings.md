@@ -454,7 +454,7 @@ Parts B to X — translations
 - **english-conversion-strings/AC-28** — The same as AC-8 for part V, with the `#`-file units of rule 6, and the
   session-start hook still folds a doctor run with the stack down into one line when `scripts/doctor.sh` writes its
   English "not reachable" line, and still when it writes the Dutch one (K1: `rails/hooks/lib/werkstraat.mjs` reads
-  both). Test: `test/scripts/english-strings-v.test.ts` (new)
+  both). Test: `test/scripts/english-strings-v.test.ts`
 - **english-conversion-strings/AC-29** — The same as AC-8 for part W, with the `.sql` units of `db/tests`. Test:
   `test/scripts/english-strings-w.test.ts`
 - **english-conversion-strings/AC-30** — The same as AC-8 for part X, for `string` and `comment` units of

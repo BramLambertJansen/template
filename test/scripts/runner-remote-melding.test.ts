@@ -12,9 +12,9 @@ import { expectAbsent } from '../support/absence';
 const SCRIPT_PATH = path.join(import.meta.dirname, '../../scripts/runner.sh');
 const SCRIPT = readFileSync(SCRIPT_PATH, 'utf8');
 const BESTAANDE_REGEL =
-  '✗ main bij de remote is niet te lezen, dus de host-bestanden zijn niet te vergelijken: draai git fetch origin main.';
+  '✗ main at the remote cannot be read, so the host files cannot be compared: run git fetch origin main.';
 const KALE_VORM =
-  '  → Agent in Claude Code: draai het runnercommando kaal, als enige commando in de aanroep, vanuit de wortel, zonder cd, &&, pipe, omleiding of omhulsel; anders blijft het in de sandbox.';
+  '  → Agent in Claude Code: run the runner command bare, as the only command in the call, from the root, without cd, &&, pipe, redirection or wrapper; otherwise it stays in the sandbox.';
 const dirs: string[] = [];
 const GIT_ENV = {
   GIT_AUTHOR_NAME: 't',

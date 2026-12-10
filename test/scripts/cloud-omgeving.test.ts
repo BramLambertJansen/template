@@ -84,7 +84,7 @@ describe('scripts/cloud-omgeving.sh (spec cloud-zelfinstallatie)', () => {
     const { status, stderr } = run(root);
 
     expect(status).toBe(1);
-    expect(stderr).toContain(`✗ scripts/cloud-setup.sh niet gevonden onder ${root}`);
+    expect(stderr).toContain(`✗ scripts/cloud-setup.sh not found under ${root}`);
   });
 
   test('cloud-zelfinstallatie/AC-6: geen repo-naam in het bestand en kleiner dan 64 KB (veld "Setup script")', () => {

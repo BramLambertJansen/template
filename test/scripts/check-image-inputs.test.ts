@@ -194,7 +194,7 @@ test.each([0, 23])('tijdelijke smoke-projectie verdwijnt na browser-exit %s', (b
   const result = run(dir, { browserExit });
 
   expect(result.status).toBe(browserExit === 0 ? 0 : 1);
-  if (browserExit !== 0) expect(result.stderr).toContain('browser-smoke van de productie-SPA faalt');
+  if (browserExit !== 0) expect(result.stderr).toContain('browser smoke of the production SPA fails');
   const snapshot = readFileSync(path.join(dir, 'stubs/snapshot'), 'utf8').trim();
   expect(existsSync(snapshot)).toBe(false);
   expect(existsSync(path.join(dir, 'package.json'))).toBe(true);

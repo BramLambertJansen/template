@@ -723,8 +723,8 @@ If `.env.local` already existed, the script picks and writes nothing: it takes t
 the owner for the limited port change; the agent changes no other values. On
 `✗ .env.local niet leesbaar of zonder …` (the sandbox masks `.env.*`) you run `poorten` outside the sandbox, or in
 Fase 8 you give `--pg <poort>` from the owner's report. At start, `pnpm dev` checks that `API_PORT` and `WEB_PORT`
-are free and creates a missing `.env.local` only if all five default ports are free (otherwise `✗ poort … is bezet
-en .env.local ontbreekt`, without a copy); that is why this step is needed before starting.
+are free and creates a missing `.env.local` only if all five default ports are free (otherwise `✗ port … is in use
+and .env.local is missing`, without a copy); that is why this step is needed before starting.
 
 ### 7.2 Toolchain and git hooks (owner step)
 
@@ -1116,8 +1116,8 @@ A red check during a template update:
 | `check:migrations`: "changed" or "deleted" | A committed migration was changed while resolving conflicts | Put it back as on `origin/main`; a change is a new migration |
 | `check:migrations` on `main` after the merge: "fix it with a new migration" | A migration arrived on `main` after a newer one (a PR that was green against an older `main`) | Do not rename; write a new migration that records the intended end result |
 | `check:snapshot` (in `gate:slow`) | The generated schema is behind the migrations | Step 6 again and commit; never edit by hand |
-| `check:snapshot`: "op volgorde van binnenkomst … ontstaat een ander schema" | An added migration (usually a template migration) is older than a migration of the app and both touch the same object: production, where the older one runs after the newer one, gets a different schema than a fresh database | Do not rename or change the named migration; write a new migration that records the intended end result, then step 6 again. If the template migration is the cause: report it as a lesson to the template |
-| `check:snapshot`: "de bouw op volgorde van binnenkomst faalt" | As above, but the older migration fails after the newer one: dbmate stops there, also in production, and reaches no later migration | A new migration at the end does not help here. Take the first error in the runner output as the starting point. If the failing migration is not on `main` yet, give it a newer timestamp. If it comes from a template release, leave the PR unmerged until a template release fixes it, and report it as a lesson to the template (leerpunt #810) |
+| `check:snapshot`: "in order of arrival … the schema differs" | An added migration (usually a template migration) is older than a migration of the app and both touch the same object: production, where the older one runs after the newer one, gets a different schema than a fresh database | Do not rename or change the named migration; write a new migration that records the intended end result, then step 6 again. If the template migration is the cause: report it as a lesson to the template |
+| `check:snapshot`: "the build in order of arrival fails" | As above, but the older migration fails after the newer one: dbmate stops there, also in production, and reaches no later migration | A new migration at the end does not help here. Take the first error in the runner output as the starting point. If the failing migration is not on `main` yet, give it a newer timestamp. If it comes from a template release, leave the PR unmerged until a template release fixes it, and report it as a lesson to the template (leerpunt #810) |
 | `check-core` | `src/core/` or `docs/template/` differs from the template, or the update is no real merge of a `template-v` tag (squash, rebase, cherry-pick) | Repair in the merge commit itself, not in a separate commit after it (that one is red too): if the merge is not committed yet, `git checkout --no-overlay template-v<x.y.z> -- src/core docs/template` and `git commit`; if the merge is the last commit and the branch is not pushed yet, the same followed by `git commit --amend --no-edit`; if the branch is already pushed (`check-core` runs in CI, so usually that is when you see it) or there are already commits after the merge, start again from step 3 on a branch with another name (for example with `-2` after it), open a new PR and close the old one (an amend after the push needs a force push, and no agent does that) |
 | Conflict in `.github/CODEOWNERS`, or `check-docs`: `docs:spiegel:codeowners` | The file is generated from the path table of the template plus `.claude/gates.app.json` of the app, and both sides changed | Take either version, regenerate with `node scripts/kit/codeowners.mjs --schrijf` and commit; never merge by hand |
 | Conflict on `docs/app.md` | The template changed the stub and the app rewrote the file | Keep the version of the app (`git checkout --ours docs/app.md`, `git add docs/app.md`); the file belongs to the app |
@@ -1136,7 +1136,7 @@ App-specific ADRs are in `docs/adr/` and app specs in `docs/specs/`, with their 
 
 | You see | Cause | Do |
 |---|---|---|
-| `pwd` starts with `/mnt/c`, or `doctor.sh` reports "de repo staat op een Windows-schijf" | Started from a Windows folder | `cd ~/code/<slug>`; never clone there |
+| `pwd` starts with `/mnt/c`, or `doctor.sh` reports "the repo is on a Windows drive" | Started from a Windows folder | `cd ~/code/<slug>`; never clone there |
 | `ps -p 1` gives `init`, not `systemd` | `wsl.conf` not applied | Check `/etc/wsl.conf`, `wsl --shutdown` again |
 | `permission denied … /var/run/docker.sock` | Group `docker` not active yet | Restart WSL or log in again; temporarily `sg docker -c "…"` |
 | `docker` points to `docker-desktop` | WSL integration of Docker Desktop on | Phase 2.3 |
@@ -1153,7 +1153,7 @@ App-specific ADRs are in `docs/adr/` and app specs in `docs/specs/`, with their 
 | `dependency failed to start: container … is unhealthy` | `db/init` fails, or a volume from an older attempt | Have `docker compose --env-file .env.local logs postgres` pasted; throw away an old volume only with permission |
 | `role "app_migrator" does not exist` | The volume already existed before `db/init` (init runs only on an empty volume) | The owner decides: clean up the old stack with the block in Fase 3, *Leftovers from an earlier round*, and again — destroys that database |
 | dbmate `permission denied for database app` | Run as the wrong role | Only through `pnpm db:migrate` / `scripts/db-migrate.sh` (uses `MIGRATOR_DATABASE_URL`) |
-| `doctor.sh`: ✗ git-hooks ontbreken | `scripts/bootstrap.sh` not run (completely) | The owner runs `scripts/bootstrap.sh` again (Phase 7.2) |
+| `doctor.sh`: ✗ git hooks are missing | `scripts/bootstrap.sh` not run (completely) | The owner runs `scripts/bootstrap.sh` again (Phase 7.2) |
 | `mise: command not found` in a script | Non-interactive shell without `mise activate` | The owner runs it in a new terminal; you use `~/.local/bin/mise exec --` |
 | Claude Code: sandbox not available / `bwrap: … Permission denied` | `bubblewrap`/`socat` is missing, or AppArmor restricts user namespaces (`sysctl kernel.apparmor_restrict_unprivileged_userns` = 1) | Install the packages; do not change the AppArmor setting yourself, report it |
 | `code: command not found` in Ubuntu | VS Code is missing on Windows or is not on `PATH` | The owner installs VS Code on Windows, opens Ubuntu again and repeats Phase 9 step 1 |

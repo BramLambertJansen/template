@@ -22,8 +22,8 @@ elif command -v dscl >/dev/null 2>&1; then
   account_home="$(dscl . -read "/Users/$(id -un)" NFSHomeDirectory 2>/dev/null | sed -n 's/^NFSHomeDirectory: *//p' || true)"
 fi
 if [[ -z "$account_home" ]]; then
-  printf '✗ De home van gebruiker %s is niet uit de gebruikersdatabase te lezen (getent of dscl).\n' "$(id -u)" >&2
-  printf '  → de runner kan de globale git-config dan niet vertrouwen; gebruik de wegwerp-CI (ADR 0044 punt 6).\n' >&2
+  printf '✗ The home of user %s cannot be read from the user database (getent or dscl).\n' "$(id -u)" >&2
+  printf '  → the runner then cannot trust the global git config; use the disposable CI (ADR 0044 point 6).\n' >&2
   exit 1
 fi
 export HOME="$account_home"
@@ -56,12 +56,12 @@ case "$suite" in
   # compares only the SQL dump after that build; the first build already checks schema.ts (lesson #812).
   gen) services=(gen-snapshot gen-schema) ;;
   gen-volgorde) services=(gen-snapshot) ;;
-  *) echo "Gebruik: scripts/runner.sh db|ui|gen|gen-volgorde [--sta-wijzigingen-toe]" >&2; exit 2 ;;
+  *) echo "Usage: scripts/runner.sh db|ui|gen|gen-volgorde [--sta-wijzigingen-toe]" >&2; exit 2 ;;
 esac
 
 unsafe_host_path() {
-  printf '✗ Hostpad is een symlink of geen veilig pad: %s\n' "$1" >&2
-  printf '  → gebruik de wegwerp-CI (ADR 0044 punt 6); geen agentoverride.\n' >&2
+  printf '✗ Host path is a symlink or not a safe path: %s\n' "$1" >&2
+  printf '  → use the disposable CI (ADR 0044 point 6); no agent override.\n' >&2
   exit 1
 }
 
@@ -74,8 +74,8 @@ check_host_paths() {
   local LC_ALL=C # otherwise the character ranges [A-Za-z] depend on the locale
   ignored="$(git ls-files --others --ignored --exclude-standard -- "${HOST_FILES[@]}")"
   if [[ -n "$ignored" ]]; then
-    printf '✗ Genegeerde bestanden in hostpaden; de host zou ze ongezien gebruiken:\n%s\n' "$ignored" >&2
-    printf '  → verwijder ze of gebruik de wegwerp-CI (ADR 0044 punt 6).\n' >&2
+    printf '✗ Ignored files in host paths; the host would use them unseen:\n%s\n' "$ignored" >&2
+    printf '  → remove them or use the disposable CI (ADR 0044 point 6).\n' >&2
     exit 1
   fi
   [[ "$(pwd -P)" == "$PWD" ]] || unsafe_host_path "$PWD"
@@ -93,8 +93,8 @@ check_host_paths() {
 }
 
 origin_untrusted() {
-  printf '✗ De remote origin is niet vast te stellen: %s\n' "$1" >&2
-  printf '  → zet remote.origin.url alleen in .git/config en haal wat hem omlegt weg, of gebruik de wegwerp-CI (ADR 0044 punt 6).\n' >&2
+  printf '✗ The remote origin cannot be determined: %s\n' "$1" >&2
+  printf '  → set remote.origin.url only in .git/config and remove what redirects it, or use the disposable CI (ADR 0044 point 6).\n' >&2
   exit 1
 }
 
@@ -105,15 +105,15 @@ check_origin_url() {
   local origins count file url expected used
   origins="$(git config --show-origin --get-all remote.origin.url || true)"
   count="$(grep -c . <<<"$origins" || true)"
-  [[ "$count" == "0" ]] && origin_untrusted "geen remote origin; zet hem in .git/config en draai git fetch origin main"
-  [[ "$count" == "1" ]] || origin_untrusted "remote.origin.url heeft $count waarden in de git-config"
+  [[ "$count" == "0" ]] && origin_untrusted "no remote origin; set it in .git/config and run git fetch origin main"
+  [[ "$count" == "1" ]] || origin_untrusted "remote.origin.url has $count values in the git config"
   file="${origins%%$'\t'*}"
   url="${origins#*$'\t'}"
   expected="$(realpath -- "$(git rev-parse --git-common-dir)/config")"
   [[ "$file" == file:* && "$(realpath -- "${file#file:}" 2>/dev/null || true)" == "$expected" ]] ||
-    origin_untrusted "remote.origin.url komt uit ${file:-onbekend}, niet uit de config van de repo"
+    origin_untrusted "remote.origin.url comes from ${file:-unknown}, not from the config of the repo"
   used="$(git ls-remote --get-url origin)"
-  [[ "$used" == "$url" ]] || origin_untrusted "git gebruikt $used in plaats van $url (insteadOf legt origin om)"
+  [[ "$used" == "$url" ]] || origin_untrusted "git uses $used instead of $url (insteadOf redirects origin)"
 }
 
 # The merge-base of HEAD with main as the remote reports it now. If that commit is missing locally, fail closed: only a
@@ -124,15 +124,15 @@ trusted_base() {
   check_origin_url
   if command -v timeout >/dev/null 2>&1; then limit=(timeout --kill-after=5s 30); fi
   if ! remote="$("${limit[@]}" git ls-remote origin refs/heads/main 2>/dev/null)"; then
-    printf '✗ main bij de remote is niet te lezen, dus de host-bestanden zijn niet te vergelijken: draai git fetch origin main.\n' >&2
-    printf '  → Agent in Claude Code: draai het runnercommando kaal, als enige commando in de aanroep, vanuit de wortel, zonder cd, &&, pipe, omleiding of omhulsel; anders blijft het in de sandbox.\n' >&2
+    printf '✗ main at the remote cannot be read, so the host files cannot be compared: run git fetch origin main.\n' >&2
+    printf '  → Agent in Claude Code: run the runner command bare, as the only command in the call, from the root, without cd, &&, pipe, redirection or wrapper; otherwise it stays in the sandbox.\n' >&2
     exit 1
   fi
   # Exactly refs/heads/main: ls-remote matches on the tail, so also for example refs/heads/fix/refs/heads/main.
   sha="$(awk -F'\t' '$2=="refs/heads/main"{print $1}' <<<"$remote")"
   if [[ ! "$sha" =~ ^[0-9a-f]{40}([0-9a-f]{24})?$ ]] || ! git cat-file -e "$sha^{commit}" 2>/dev/null ||
     ! base="$(git merge-base "$sha" HEAD 2>/dev/null)"; then
-    printf '✗ main bij de remote (%s) ontbreekt lokaal; draai git fetch origin main en probeer opnieuw.\n' "${sha:-onbekend}" >&2
+    printf '✗ main at the remote (%s) is missing locally; run git fetch origin main and try again.\n' "${sha:-unknown}" >&2
     exit 1
   fi
   printf '%s\n' "$base"
@@ -143,16 +143,16 @@ check_host_files() {
   check_host_paths
   changed="$(git status --porcelain --untracked-files=all -- "${HOST_FILES[@]}")"
   if [[ -n "$changed" ]]; then
-    printf '✗ Bestanden die de host uitvoert, wijken af van HEAD:\n%s\n' "$changed" >&2
-    printf '  → leg ze vast en gebruik de wegwerp-CI; de agent wacht op de echte gate:slow-uitslag.\n' >&2
+    printf '✗ Files the host runs differ from HEAD:\n%s\n' "$changed" >&2
+    printf '  → commit them and use the disposable CI; the agent waits for the real gate:slow result.\n' >&2
     exit 1
   fi
   [[ "${CI:-}" == "true" ]] && return 0
   base="$(trusted_base)"
   changed="$(git diff --name-status "$base" -- "${HOST_FILES[@]}")"
   if [[ -n "$changed" ]]; then
-    printf '✗ Bestanden die de host uitvoert, wijken af van origin/main (merge-base):\n%s\n' "$changed" >&2
-    printf '  → gebruik de wegwerp-CI en verzamel de echte gate:slow-uitslag (ADR 0044 punt 6); geen agentoverride.\n' >&2
+    printf '✗ Files the host runs differ from origin/main (merge-base):\n%s\n' "$changed" >&2
+    printf '  → use the disposable CI and collect the real gate:slow result (ADR 0044 point 6); no agent override.\n' >&2
     exit 1
   fi
 }
@@ -188,7 +188,7 @@ RUNNER_PRIVATE_CANARY="$(mktemp "$PWD/.runner-canary.XXXXXXXX")"
 RUNNER_PRIVATE_CANARY_NAME="$(basename "$RUNNER_PRIVATE_CANARY")"
 cleanup_inputs() { rm -rf -- "$RUNNER_INPUT_DIR"; rm -f -- "$RUNNER_PRIVATE_CANARY"; }
 trap cleanup_inputs EXIT
-printf 'synthetische leesgrenscontrole\n' > "$RUNNER_PRIVATE_CANARY"
+printf 'synthetic read boundary check\n' > "$RUNNER_PRIVATE_CANARY"
 
 # An untracked file with more than one hardlink can have the same content as a file outside the repo (a
 # key, a private file); git does not see that and cp would copy it along. Tracked files stay allowed.
@@ -199,8 +199,8 @@ check_untracked_links() {
     # find is portable (no GNU stat needed); if find fails, the file counts as a hardlink.
     linked="$(find "./$input" -maxdepth 0 -links +1 -print 2>/dev/null || echo fout)"
     if [[ -n "$linked" ]]; then
-      printf '✗ Niet-getrackt invoerbestand is een hardlink (linkcount > 1): %s\n' "$input" >&2
-      printf '  → vervang het door een gewone kopie of leg het vast; geen agentoverride.\n' >&2
+      printf '✗ Untracked input file is a hardlink (link count > 1): %s\n' "$input" >&2
+      printf '  → replace it with a plain copy or commit it; no agent override.\n' >&2
       exit 1
     fi
   done < <(git ls-files --others --exclude-standard -z -- "${RUNNER_INPUTS[@]}")
@@ -220,7 +220,7 @@ mkdir -p "$RUNNER_INPUT_DIR/node_modules"
 
 arrival_order_failed() {
   printf '✗ gen-volgorde: %s\n' "$1" >&2
-  printf '  → de bouw op volgorde van binnenkomst draait niet; geen agentoverride.\n' >&2
+  printf '  → the build in order of arrival does not run; no agent override.\n' >&2
   exit 1
 }
 
@@ -235,17 +235,17 @@ rename_arrival_order() {
   local lines line from to dir="$RUNNER_INPUT_DIR/db/migrations"
   local form='^([0-9]{14}_[a-z0-9_]+\.sql) ([0-9]{14}_[a-z0-9_]+\.sql)$'
   local LC_ALL=C # otherwise the character ranges [a-z] depend on the locale
-  command -v node >/dev/null 2>&1 || arrival_order_failed "node ontbreekt op de host"
+  command -v node >/dev/null 2>&1 || arrival_order_failed "node is missing on the host"
   lines="$(env -i PATH="$PATH" HOME="$HOME" GIT_NO_REPLACE_OBJECTS=1 GIT_TERMINAL_PROMPT=0 GIT_CONFIG_NOSYSTEM=1 \
-    node scripts/kit/migratie-volgorde.mjs)" || arrival_order_failed "scripts/kit/migratie-volgorde.mjs faalde"
-  [[ -n "$lines" ]] || arrival_order_failed "geen toegevoegde migratie die ouder is dan een bestaande"
-  [[ -d "$dir" && ! -L "$dir" ]] || arrival_order_failed "db/migrations ontbreekt in de invoermap"
+    node scripts/kit/migratie-volgorde.mjs)" || arrival_order_failed "scripts/kit/migratie-volgorde.mjs failed"
+  [[ -n "$lines" ]] || arrival_order_failed "no added migration that is older than an existing one"
+  [[ -d "$dir" && ! -L "$dir" ]] || arrival_order_failed "db/migrations is missing in the input directory"
   while IFS= read -r line; do
-    [[ "$line" =~ $form ]] || arrival_order_failed "onverwachte regel van scripts/kit/migratie-volgorde.mjs"
+    [[ "$line" =~ $form ]] || arrival_order_failed "unexpected line from scripts/kit/migratie-volgorde.mjs"
     from="${BASH_REMATCH[1]}"
     to="${BASH_REMATCH[2]}"
-    [[ -f "$dir/$from" && ! -L "$dir/$from" ]] || arrival_order_failed "$from is geen gewoon bestand in de invoermap"
-    [[ ! -e "$dir/$to" && ! -L "$dir/$to" ]] || arrival_order_failed "$to bestaat al in de invoermap"
+    [[ -f "$dir/$from" && ! -L "$dir/$from" ]] || arrival_order_failed "$from is not a regular file in the input directory"
+    [[ ! -e "$dir/$to" && ! -L "$dir/$to" ]] || arrival_order_failed "$to already exists in the input directory"
     mv -- "$dir/$from" "$dir/$to"
   done <<<"$lines"
 }
@@ -266,9 +266,9 @@ pull_images() {
   local attempt
   for attempt in 1 2 3; do
     if timeout --kill-after=10s 300 "${COMPOSE[@]}" pull --ignore-buildable --include-deps "${services[@]}"; then return 0; fi
-    printf '✗ images binnenhalen: poging %s van 3 faalde of hing langer dan 300 s.\n' "$attempt" >&2
+    printf '✗ pulling images: attempt %s of 3 failed or hung longer than 300 s.\n' "$attempt" >&2
   done
-  printf '✗ images binnenhalen faalde na 3 pogingen; de registry is traag of onbereikbaar. Draai de job later opnieuw.\n' >&2
+  printf '✗ pulling images failed after 3 attempts; the registry is slow or unreachable. Run the job again later.\n' >&2
   exit 1
 }
 
@@ -287,13 +287,13 @@ red=()
 for service in "${services[@]}"; do
   if ! compose run --rm --build "$service"; then
     # First show why (migrations, pooler, Mailpit), only then clean up via the trap.
-    printf '\n✗ %s faalde. Logs van de testdiensten:\n' "$service" >&2
+    printf '\n✗ %s failed. Logs of the test services:\n' "$service" >&2
     compose logs --no-color --tail=60 test-db test-migrate test-pooler test-mailpit >&2 || true
     [[ "$suite" == "db" ]] || exit 1
     red+=("$service")
   fi
 done
 if ((${#red[@]} > 0)); then
-  printf '\n✗ rood: %s\n' "${red[*]}" >&2
+  printf '\n✗ red: %s\n' "${red[*]}" >&2
   exit 1
 fi

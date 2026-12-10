@@ -39,7 +39,7 @@ diff -u .runner-output/gen/schema.snapshot.repo.sql .runner-output/gen/schema.sn
 diff -u src/api/db/schema.ts .runner-output/gen/schema.ts || fail=1
 if [[ "$fail" -ne 0 ]]; then
   [[ "${GITHUB_ACTIONS:-}" == "true" ]] && print_generated
-  echo "✗ check:snapshot: gegenereerde bestanden wijken af van de migraties → draai pnpm db:generate en commit het resultaat (zonder docker, in een cloudsessie: pnpm db:generate --van-pr <nr>)." >&2
+  echo "✗ check:snapshot: generated files differ from the migrations → run pnpm db:generate and commit the result (without docker, in a cloud session: pnpm db:generate --van-pr <nr>)." >&2
   exit 1
 fi
 
@@ -52,22 +52,22 @@ hernoemingen="$(node scripts/kit/migratie-volgorde.mjs)"
 if [[ -n "$hernoemingen" ]]; then
   namen=""
   while read -r van _; do namen="${namen:+$namen, }$van"; done <<<"$hernoemingen"
-  herstel="leg het bedoelde eindresultaat vast in een nieuwe migratie (docs/nieuwe-app.md, \"Een template-update binnenhalen\")"
+  herstel="record the intended end result in a new migration (docs/nieuwe-app.md, \"Een template-update binnenhalen\")"
   rm -rf .runner-output/volgorde
   mkdir -p .runner-output/volgorde
   cp .runner-output/gen/schema.snapshot.stabiel.sql .runner-output/volgorde/versievolgorde.sql
   rm -rf .runner-output/gen
   if ! scripts/runner.sh gen-volgorde "$@" || [[ ! -f .runner-output/gen/schema.snapshot.sql ]]; then
     # dbmate does not reach a later migration: it stops at the failing migration, also in production (lesson #810).
-    echo "✗ check:snapshot: de bouw op volgorde van binnenkomst faalt (eerst de bestaande migraties, daarna $namen) → in productie, waar de bestaande migraties al zijn toegepast, faalt een van deze migraties. De eerste fout in de runneruitvoer hierboven is het vertrekpunt; een latere migratie bereikt dbmate niet. Staat de falende migratie nog niet op main, geef haar dan een nieuwer tijdstempel; komt ze uit een templaterelease, houd de update tegen (laat de PR ongemerged) tot die oorzaak een uitvoerbaar herstel heeft (docs/nieuwe-app.md, fouttabel)." >&2
+    echo "✗ check:snapshot: the build in order of arrival fails (first the existing migrations, then $namen) → in production, where the existing migrations are already applied, one of these migrations fails. The first error in the runner output above is the starting point; dbmate does not reach a later migration. If the failing migration is not on main yet, give it a newer timestamp; if it comes from a template release, hold the update back (leave the PR open) until that cause has a fix that can be carried out (docs/nieuwe-app.md, error table)." >&2
     exit 1
   fi
   grep -v -E "$ONSTABIEL" .runner-output/gen/schema.snapshot.sql > .runner-output/volgorde/binnenkomst.sql
   if ! diff -u .runner-output/volgorde/versievolgorde.sql .runner-output/volgorde/binnenkomst.sql; then
-    echo "✗ check:snapshot: op volgorde van binnenkomst (eerst de bestaande migraties, daarna $namen) ontstaat een ander schema dan op versievolgorde → een van deze migraties en een bestaande, nieuwere migratie raken hetzelfde object; $herstel." >&2
+    echo "✗ check:snapshot: in order of arrival (first the existing migrations, then $namen) the schema differs from the one in version order → one of these migrations and an existing, newer migration touch the same object; $herstel." >&2
     exit 1
   fi
-  echo "✓ check:snapshot: db/schema.snapshot.sql en src/api/db/schema.ts zijn gelijk aan de migraties, ook op volgorde van binnenkomst ($namen)"
+  echo "✓ check:snapshot: db/schema.snapshot.sql and src/api/db/schema.ts equal the migrations, also in order of arrival ($namen)"
   exit 0
 fi
-echo "✓ check:snapshot: db/schema.snapshot.sql en src/api/db/schema.ts zijn gelijk aan de migraties"
+echo "✓ check:snapshot: db/schema.snapshot.sql and src/api/db/schema.ts equal the migrations"

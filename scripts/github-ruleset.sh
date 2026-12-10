@@ -12,8 +12,8 @@
 set -euo pipefail
 
 usage() {
-  echo "Gebruik: scripts/github-ruleset.sh <owner>/<repo> [--zonder-codeql]" >&2
-  echo "  --zonder-codeql  alleen de ruleset zonder CodeQL; wijzigt workflow en pr:verify niet" >&2
+  echo "Usage: scripts/github-ruleset.sh <owner>/<repo> [--zonder-codeql]" >&2
+  echo "  --zonder-codeql  only the ruleset without CodeQL; changes neither the workflow nor pr:verify" >&2
   exit 2
 }
 
@@ -39,30 +39,30 @@ for optie in "$@"; do
   esac
 done
 if ! $codeql; then
-  echo 'Let op: --zonder-codeql wijzigt alleen de ruleset, niet codeql.yml of de verplichte checks van pr:verify.' >&2
-  echo 'Dit is geen volledig CI-profiel; rond de setup niet af zonder een besloten en gecontroleerde appconfiguratie.' >&2
+  echo 'Note: --zonder-codeql changes only the ruleset, not codeql.yml or the required checks of pr:verify.' >&2
+  echo 'This is not a complete CI profile; do not finish the setup without a decided and checked app configuration.' >&2
 fi
 
 # The mandatory checks are exactly `requiredChecks` from .claude/decisions.json (ADR 0068 point 1): job names as they appear on a
 # PR. Read without jq or node, so that the script needs only bash and gh; an unreadable or empty list stops the script.
 register="$(dirname "${BASH_SOURCE[0]}")/../.claude/decisions.json"
-[[ -r "$register" ]] || stop "$register is niet te lezen; zonder requiredChecks geen ruleset."
+[[ -r "$register" ]] || stop "$register is not readable; without requiredChecks no ruleset."
 # Line endings stay: a line ending inside a name then falls outside the allowed characters and stops the script.
 inhoud=$(<"$register")
 lijst_patroon='"requiredChecks"[[:space:]]*:[[:space:]]*\[([^]]*)\]'
 naam_patroon='"([^"]*)"(.*)'
-[[ "$inhoud" =~ $lijst_patroon ]] || stop "requiredChecks ontbreekt in $register."
+[[ "$inhoud" =~ $lijst_patroon ]] || stop "requiredChecks is missing in $register."
 rest="${BASH_REMATCH[1]}"
 checks=()
 while [[ "$rest" =~ $naam_patroon ]]; do
   naam="${BASH_REMATCH[1]}"
   rest="${BASH_REMATCH[2]}"
   # Only characters that occur in a check name: the name goes into the JSON payload unchanged.
-  [[ "$naam" =~ ^[A-Za-z0-9\ _:().-]+$ ]] || stop "onverwachte checknaam in requiredChecks: $naam"
+  [[ "$naam" =~ ^[A-Za-z0-9\ _:().-]+$ ]] || stop "unexpected check name in requiredChecks: $naam"
   if ! $codeql && [[ "$naam" == "codeql ("* ]]; then continue; fi
   checks+=("$naam")
 done
-((${#checks[@]} > 0)) || stop "requiredChecks in $register is leeg."
+((${#checks[@]} > 0)) || stop "requiredChecks in $register is empty."
 
 # 15368 = GitHub Actions: a status from another source does not count (otherwise it could be forged).
 status_checks=""
@@ -101,20 +101,20 @@ JSON
 # gh error to stderr; rulesets on a private repo without Pro/Team get their own message.
 fail() {
   if [[ "$1" == *"Upgrade to GitHub Pro"* ]]; then
-    echo "✗ GitHub weigert rulesets op $repo: een private repo vraagt GitHub Pro of Team." >&2
-    echo "  → de eigenaar kiest: Pro, een organisatie met Team, of public. Dit script wijzigt de zichtbaarheid niet." >&2
+    echo "✗ GitHub refuses rulesets on $repo: a private repo needs GitHub Pro or Team." >&2
+    echo "  → the owner chooses: Pro, an organisation with Team, or public. This script does not change the visibility." >&2
   else
-    printf '✗ gh api faalde:\n%s\n' "$1" >&2
+    printf '✗ gh api failed:\n%s\n' "$1" >&2
   fi
   exit 1
 }
 
 id=$(gh api "repos/$repo/rulesets" --jq '.[] | select(.name == "main") | .id' 2>&1) || fail "$id"
-[[ "$id" =~ ^[0-9]*$ ]] || fail "onverwachte uitvoer bij het zoeken naar ruleset main: $id"
+[[ "$id" =~ ^[0-9]*$ ]] || fail "unexpected output when searching for ruleset main: $id"
 if [[ -n "$id" ]]; then
   out=$(gh api -X PUT "repos/$repo/rulesets/$id" --input - <<<"$payload" 2>&1) || fail "$out"
-  echo "✓ ruleset main bijgewerkt op $repo (${#checks[@]} verplichte checks)"
+  echo "✓ ruleset main updated on $repo (${#checks[@]} required checks)"
 else
   out=$(gh api -X POST "repos/$repo/rulesets" --input - <<<"$payload" 2>&1) || fail "$out"
-  echo "✓ ruleset main gezet op $repo (${#checks[@]} verplichte checks)"
+  echo "✓ ruleset main set on $repo (${#checks[@]} required checks)"
 fi

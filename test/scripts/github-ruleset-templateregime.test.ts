@@ -153,7 +153,7 @@ describe('templateregime/AC-2 de reviewregels van de ruleset', () => {
 // CHANGED (agent-samenvoegen AC-5, ADR 0093): the option `--bypass-beheerder` no longer exists; the four cases about
 // the admin bypass are converted to what holds now: exit 2 with the usage line, and always an empty `bypass_actors`.
 describe('templateregime/AC-2 de bypass van de beheerder', () => {
-  const GEBRUIK = 'Gebruik: scripts/github-ruleset.sh <owner>/<repo> [--zonder-codeql]';
+  const GEBRUIK = 'Usage: scripts/github-ruleset.sh <owner>/<repo> [--zonder-codeql]';
 
   test('agent-samenvoegen/AC-5 templateregime/AC-2 met --bypass-beheerder: exit 2 met de gebruiksregel, zonder de optie, en geen aanroep van gh', () => {
     const { status, stderr, aanroepen, payload } = run(['eigenaar/app', '--bypass-beheerder']);
@@ -210,19 +210,19 @@ describe('templateregime/AC-2 het script stopt bij een onbruikbare requiredCheck
   const schrijft = (aanroepen: string[]) => aanroepen.filter((aanroep) => /-X (POST|PUT)/.test(aanroep));
 
   const GEVALLEN: [string, string | null, RegExp][] = [
-    ['geen JSON', '{ dit is geen json', /requiredChecks ontbreekt/],
-    ['het bestand ontbreekt', null, /niet te lezen/],
-    ['zonder requiredChecks', JSON.stringify({ version: 1 }), /requiredChecks ontbreekt/],
-    ['een lege lijst', JSON.stringify({ requiredChecks: [] }), /requiredChecks .* is leeg/],
+    ['geen JSON', '{ dit is geen json', /requiredChecks is missing/],
+    ['het bestand ontbreekt', null, /not readable/],
+    ['zonder requiredChecks', JSON.stringify({ version: 1 }), /requiredChecks is missing/],
+    ['een lege lijst', JSON.stringify({ requiredChecks: [] }), /requiredChecks .* is empty/],
     [
       'een checknaam met een aanhalingsteken',
       JSON.stringify({ requiredChecks: ['gate"fast'] }),
-      /onverwachte checknaam/,
+      /unexpected check name/,
     ],
-    ['een checknaam met een regeleinde', JSON.stringify({ requiredChecks: ['gate\nfast'] }), /onverwachte checknaam/],
+    ['een checknaam met een regeleinde', JSON.stringify({ requiredChecks: ['gate\nfast'] }), /unexpected check name/],
     // A literal line ending in the file text (no JSON escape): `tr` turns it into a space, which is not allowed in a
     // check name.
-    ['een checknaam met een letterlijk regeleinde', '{ "requiredChecks": ["gate\nfast"] }', /onverwachte checknaam/],
+    ['een checknaam met een letterlijk regeleinde', '{ "requiredChecks": ["gate\nfast"] }', /unexpected check name/],
   ];
 
   test.each(GEVALLEN)('templateregime/AC-2 %s: exitcode niet 0 en geen POST of PUT', (_naam, register, melding) => {

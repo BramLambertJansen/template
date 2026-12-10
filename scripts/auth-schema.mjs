@@ -16,21 +16,21 @@ const options = createAuthOptions(
   pool,
 );
 const { compileMigrations, toBeCreated, toBeAdded } = await getMigrations(options);
-if (toBeAdded.length > 0) throw new Error('onverwacht: kolommen toevoegen aan een leeg schema');
+if (toBeAdded.length > 0) throw new Error('unexpected: adding columns to an empty schema');
 console.info(`-- migrate:up
--- Tabellen van Better Auth ${'1.7.27'} (ADR 0041, 0043), gegenereerd met scripts/auth-schema.mjs. Draait als app_migrator.
--- Grants: default privileges uit de baseline geven auth_service DML op schema better_auth.
+-- Tables of Better Auth ${'1.7.27'} (ADR 0041, 0043), generated with scripts/auth-schema.mjs. Runs as app_migrator.
+-- Grants: default privileges from the baseline give auth_service DML on schema better_auth.
 set local search_path = better_auth;
 
 ${(await compileMigrations()).trim()}
 
--- Template: session_strength alleen 'password' of 'mfa', standaard 'password' (framework §6, ADR 0043).
+-- Template: session_strength only 'password' or 'mfa', default 'password' (framework §6, ADR 0043).
 alter table "session" alter column "session_strength" set default 'password';
 alter table "session" add constraint "session_strength_check" check ("session_strength" in ('password', 'mfa'));
 
--- dbmate schrijft schema_migrations in dezelfde transactie, zonder schemanaam: zonder reset belandt die in better_auth.
+-- dbmate writes schema_migrations in the same transaction, without a schema name: without a reset it ends up in better_auth.
 reset search_path;
 
 -- migrate:down
--- Append-only: geen down-migraties (docs/framework.md §10).`);
-console.error(`tabellen: ${toBeCreated.map((table) => table.table).join(', ')}`);
+-- Append-only: no down migrations (docs/framework.md §10).`);
+console.error(`tables: ${toBeCreated.map((table) => table.table).join(', ')}`);

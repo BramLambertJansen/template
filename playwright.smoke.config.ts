@@ -5,7 +5,7 @@ import { defineConfig, devices } from '@playwright/test';
 // specs; this config picks up only *.smoke.spec.ts.
 const baseURL = process.env['SMOKE_BASE_URL'];
 if (baseURL === undefined || baseURL === '') {
-  throw new Error('SMOKE_BASE_URL ontbreekt: draai de smoke via SMOKE_BROWSER=1 scripts/check-image.sh <image>.');
+  throw new Error('SMOKE_BASE_URL is missing: run the smoke via SMOKE_BROWSER=1 scripts/check-image.sh <image>.');
 }
 
 export default defineConfig({

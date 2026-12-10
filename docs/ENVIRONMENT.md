@@ -21,7 +21,7 @@ your own account; all other plugins stay as they are.
 The field runs in the directory **above** the clone, as root, before Claude Code starts. That is why `scripts/cloud-omgeving.sh`
 looks for `scripts/cloud-setup.sh` under that directory (`<repo>/scripts/`, not in `node_modules`), runs every script it finds with a
 line `→ <pad>` before it and ends with the exit code of the first script that fails. If it finds nothing, it ends with
-`✗ scripts/cloud-setup.sh niet gevonden onder <map>` and exit 1. Done within about five minutes means that the environment
+`✗ scripts/cloud-setup.sh not found under <map>` and exit 1. Done within about five minutes means that the environment
 is cached; the script then does not run again until the field or the allowed hosts change.
 The cache does not expire on a pin-bump of Node or pnpm in `mise.toml` or `package.json`: then the startup hook
 (`werkstraat toolchain-herstel`, only at `startup` in the cloud) restores the toolchain at the start of every new session,
@@ -317,15 +317,15 @@ established. Whether `gh api` gives a prompt locally is not measured.
   pins` or a different version than `packageManager` means that a global mise pin (`~/.config/mise/config.toml`) is on `PATH` via
   `mise activate` before the shims. Set that global pin equal to `packageManager` and restart the terminal or
   editor.
-- **`! mise install onvolledig`** followed by `✓ <tool> <versie> via terugval`: expected in a cloud session (see Terugval).
-- **`✗ checksum van … klopt niet`**: the download deviates from the checksum file of the release; nothing is installed.
+- **`! mise install incomplete`** followed by `✓ <tool> <versie> via fallback`: expected in a cloud session (see Terugval).
+- **`✗ checksum of … does not match`**: the download deviates from the checksum file of the release; nothing is installed.
   Run the script again; if it persists, report it as a lesson and do not continue without a check.
-- **`✗ tools uit mise.toml ontbreken, ook na de terugval`**: a tool without a fallback; add a branch to `terugval` in
+- **`✗ tools from mise.toml are missing, also after the fallback`**: a tool without a fallback; add a branch to `terugval` in
   `scripts/cloud-setup.sh`.
 - **Installing the toolchain from the session fails**: in the measured session with an active sandbox `~/.local` was
   read-only (spec `cloud-zelfinstallatie`, M2); `bash scripts/cloud-setup.sh` from the Bash tool then cannot put the toolchain
   there. Set up the field of the environment (Opzetten) and start a new session.
-- **`✗ mise ophalen van github.com mislukt`** (or a download of the fallback): no network. Check that network access
+- **`✗ fetching mise from github.com failed`** (or a download of the fallback): no network. Check that network access
   is set to Trusted. If curl reports `Failed to connect to localhost port 3128`, the proxy from `HTTPS_PROXY` does not answer.
 - **`✗ pnpm install mislukt (exit <n>): waarschijnlijk geen netwerk`**: the output of pnpm names `ERR_PNPM_FETCH_`,
   `ECONNREFUSED`, `ETIMEDOUT`, `ENOTFOUND` or `EAI_AGAIN` (`scripts/kit/pnpm-installeer.mjs:12`). In the cloud a
@@ -346,17 +346,17 @@ established. Whether `gh api` gives a prompt locally is not measured.
   `bash scripts/cloud-setup.sh`, but the script of the environment starts in the directory above the clone, where that path does not exist.
   Put the contents of `scripts/cloud-omgeving.sh` in the field (see Opzetten). On 19 November 2026 the session then started
   anyway, without toolchain (Node 22, no pnpm).
-- **`✗ scripts/cloud-setup.sh niet gevonden onder <map>`**: the chosen repo has no `scripts/cloud-setup.sh`, or the clone
+- **`✗ scripts/cloud-setup.sh not found under <map>`**: the chosen repo has no `scripts/cloud-setup.sh`, or the clone
   is deeper than one directory below the start directory.
-- **`✗ node op PATH is <versie>, verwacht <pin>`**: none of the three routes to `PATH` works (see What the script does):
+- **`✗ node on PATH is <versie>, expected <pin>`**: none of the three routes to `PATH` works (see What the script does):
   `~/.local/bin` does not come before the system node, `CLAUDE_ENV_FILE` is not set or not writable and `~/.bashrc` is not
   either. Check `echo "$PATH"` and `ls -l ~/.local/bin/node`; `mise exec -- <commando>` does work in the meantime.
-- **`! ~/.local/bin staat niet vóór de systeem-node: hooks en git-hooks blijven op <versie>`**: the Bash tool gets the
+- **`! ~/.local/bin is not before the system node: hooks and git hooks stay on <versie>`**: the Bash tool gets the
   pinned Node via `CLAUDE_ENV_FILE` or `~/.bashrc`, but hooks and git hooks do not. The pre-push already starts gate:fast via
   `mise exec --` (`lefthook.yml`, job `gate-fast`); a command from the Bash tool that reports `✗ toolchain ontbreekt`, you run
   as `mise exec -- <commando>`. A Claude Code hook (`.claude/settings.json`) stays on the old Node; you do not repair that
   from the session, but with the field "Setup script" or a new session.
-- **`! bubblewrap en socat niet geïnstalleerd (apt-get exit <code>); de kooi kan niet starten`**: the session works, but
+- **`! bubblewrap and socat not installed (apt-get exit <code>); the cage cannot start`**: the session works, but
   tests that need the cage skip locally (`⚠`). Run the script again when the package source is reachable again.
 - **Startup message about the sandbox**: expected in a cloud session. The message says that the session starts without a Bash sandbox,
   but in a session on the environment from Opzetten the sandbox was active: `~/.local` and the directory above the repo

@@ -1,6 +1,7 @@
 // Shared helper for the part tests of phase 6 of the English conversion (spec english-conversion-strings, Check rule 7;
 // lessons #1220, #1259, #1298). One place for the standard part checks over a fixture
-// `test/scripts/fixtures/english-conversion/strings/<part>.json` with `part`, `area` (a path prefix or a list of them),
+// `test/scripts/fixtures/english-conversion/strings/<part>.json` with `part`, `area` (a path prefix or a list of them;
+// `.` is the repository root and leaves the choice to the part's `inArea` filter),
 // `base` (the merge-base SHA), `files`, `acIds` (each id stored split as `{ ns, ac }`), `kept` (`{ file, text, class,
 // owner? }`) and `deferred` (`{ file, reason, ac: { ns, ac } }`). `partFindings` returns one list per check:
 //   a. unkept    a Dutch unit of the configured kinds outside the kept list, in a listed file at the head
@@ -208,7 +209,8 @@ function staleFindings(root: string, judge: Judge, kept: readonly Kept[]): strin
 
 /** Check d: the files of the area at the base with a Dutch unit or a recall hit, against the listed and deferred files. */
 function coverageFindings(root: string, judge: Judge, fixture: Fixture): string[] {
-  const prefixes = fixture.area.map((prefix) => prefix.replace(/\/?$/, '/'));
+  // `.` is the repository root: it matches every path, and the part's `inArea` filter decides (part V, root files).
+  const prefixes = fixture.area.map((prefix) => (prefix === '.' ? '' : prefix.replace(/\/?$/, '/')));
   const inArea = (file: string): boolean =>
     prefixes.some((prefix) => file.startsWith(prefix)) && (judge.config.inArea?.(file) ?? true);
   const tree = run(root, ['ls-tree', '-r', '--name-only', '-z', fixture.base]).stdout.split('\u0000');

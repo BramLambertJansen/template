@@ -158,6 +158,6 @@ test('template-update/AC-7: gen-volgorde stopt als het hulpscript faalt, vóór 
   const result = run(dir, 'gen-volgorde');
 
   expect(result.status).toBe(1);
-  expect(result.stderr).toContain('scripts/kit/migratie-volgorde.mjs faalde');
+  expect(result.stderr).toContain('scripts/kit/migratie-volgorde.mjs failed');
   expect(inContainer(dir)).toBeUndefined();
 });

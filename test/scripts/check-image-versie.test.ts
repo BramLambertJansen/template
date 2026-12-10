@@ -91,7 +91,7 @@ test('release-versie/AC-9: slaagt bij ok en de versie uit het bronbestand, zonde
   expect(result.stderr).toBe('');
   expect(result.status).toBe(0);
   expect(result.stdout).toContain(`version ${TEMPLATE_VERSION}`);
-  expect(result.stdout).toContain('✓ na SIGTERM netjes gestopt');
+  expect(result.stdout).toContain('✓ stopped cleanly after SIGTERM');
 });
 
 test('release-versie/AC-9: een lege EXPECT_BUILD_SHA telt als niet gezet', () => {

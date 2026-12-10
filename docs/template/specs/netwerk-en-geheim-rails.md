@@ -36,11 +36,11 @@ n/a — no external service; the lint rules only enforce the shape of an integra
 
 - Existing components, states, focus: n/a — no UI.
 - Messages verbatim:
-  - `rails/netwerk-api`: "Netwerk vanuit api- en shared-code alleen via de uitgaande client: gebruik createOutboundClient
-    uit '#core/api/outbound' (R-CODE-12, ADR 0077). Geen node:http(s), net, tls, undici, nodemailer, child_process,
-    worker_threads, vm, node:module, data:-import, eval, globale fetch/WebSocket of globalThis."
-  - `rails/geheim`: "Een geheim van een koppeling alleen via secret(ctx, …) uit '#core/api/env.ts' in readEnv((ctx) => …)
-    (R-SEC-05, ADR 0077); geen eigen secret, geen andere imports, geen .partial/.or/.catch/z.union."
+  - `rails/netwerk-api`: "Network from api and shared code only via the outbound client: use createOutboundClient
+    from '#core/api/outbound' (R-CODE-12, ADR 0077). No node:http(s), net, tls, undici, nodemailer, child_process,
+    worker_threads, vm, node:module, data: import, eval, global fetch/WebSocket or globalThis."
+  - `rails/geheim`: "A secret of an integration only via secret(ctx, …) from '#core/api/env.ts' in readEnv((ctx) => …)
+    (R-SEC-05, ADR 0077); no own secret, no other imports, no .partial/.or/.catch/z.union."
 
 ## Acceptance criteria
 

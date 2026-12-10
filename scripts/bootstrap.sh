@@ -10,17 +10,17 @@ cd "$(dirname "$0")/.."
 step_ids=(mise-trust mise-install pnpm-install lefthook doctor-machine)
 step_texts=(
   'mise trust'
-  'mise install (toolchain uit mise.toml)'
+  'mise install (toolchain from mise.toml)'
   'pnpm install --frozen-lockfile'
   'lefthook install (git-hooks)'
   'scripts/doctor.sh --machine'
 )
 step_fixes=(
-  'lees de fout hierboven en draai scripts/bootstrap.sh opnieuw'
-  'lees de fout hierboven (netwerk, mise.toml) en draai scripts/bootstrap.sh opnieuw'
-  'lees de fout hierboven (netwerk, lockfile) en draai scripts/bootstrap.sh opnieuw'
-  'lees de fout hierboven en draai scripts/bootstrap.sh opnieuw'
-  'lees de ✗-regels hierboven en .template/doctor-machine.json; herstel en draai scripts/bootstrap.sh opnieuw'
+  'read the error above and run scripts/bootstrap.sh again'
+  'read the error above (network, mise.toml) and run scripts/bootstrap.sh again'
+  'read the error above (network, lockfile) and run scripts/bootstrap.sh again'
+  'read the error above and run scripts/bootstrap.sh again'
+  'read the ✗ lines above and .template/doctor-machine.json; fix them and run scripts/bootstrap.sh again'
 )
 done_steps=0
 

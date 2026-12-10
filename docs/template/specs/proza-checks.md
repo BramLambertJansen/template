@@ -42,12 +42,12 @@ n/a — no external service.
 - Owner decision 2026-11-19: the guard appears literally as `beforeLoad: guard('…')`, not as an own beforeLoad with
   `can()`; `no_plan()` is refused; every `set local role` counts, not only `app_authenticated`.
 - Messages verbatim:
-  - `rails/route-guard`: "Elke schermroute in src/web/routes zet in createFileRoute(…)({ … }) `beforeLoad: guard('<permissie>')`,
-    met guard uit '#web/lib/session.ts' (R-WEB-01, R-EXC-03); uitzondering alleen login.tsx en uitnodiging.tsx."
-  - `rails/router`: "Routes alleen als bestandsroute in src/web/routes (geen createRoute, createLazyRoute of
-    createLazyFileRoute); createRouter zet defaultErrorComponent en een route zet errorComponent niet uit (R-WEB-01)."
-  - `rails/web-globaal`: "Geen matchMedia, userAgent, isMobile of store-library in de web-zone: breakpoints in CSS,
-    UI-state in de URL, serverdata via queries.ts (R-WEB-01)."
+  - `rails/route-guard`: "Every screen route in src/web/routes sets `beforeLoad: guard('<permissie>')` in createFileRoute(…)({ … }),
+    with guard from '#web/lib/session.ts' (R-WEB-01, R-EXC-03); exception only login.tsx and uitnodiging.tsx."
+  - `rails/router`: "Routes only as a file route in src/web/routes (no createRoute, createLazyRoute or
+    createLazyFileRoute); createRouter sets defaultErrorComponent and a route does not switch errorComponent off (R-WEB-01)."
+  - `rails/web-globaal`: "No matchMedia, userAgent, isMobile or store library in the web zone: breakpoints in CSS,
+    UI state in the URL, server data via queries.ts (R-WEB-01)."
   - `pgtap-vorm` (ratchet, strict): "pgTAP form (R-TEST-05): after `begin;` first `set search_path = tap, public;`, and
     `select plan(<n>);` before the first `set local role`; no no_plan()." Key `db/tests/<bestand>: <reden>`, with
     reason `search_path`, `plan ontbreekt`, `plan na set local role` or `no_plan`.

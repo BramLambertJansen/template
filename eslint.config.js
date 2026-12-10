@@ -238,8 +238,8 @@ const railConfigs = [
     'route-guard',
     ['src/web/routes/**/*.{ts,tsx}'],
     ['src/web/routes/login.tsx', 'src/web/routes/uitnodiging.tsx'],
-    "Elke schermroute in src/web/routes zet in createFileRoute(…)({ … }) `beforeLoad: guard('<permissie>')`, met guard uit " +
-      "'#web/lib/session.ts' (R-WEB-01, R-EXC-03); uitzondering alleen login.tsx en uitnodiging.tsx.",
+    "Every screen route in src/web/routes sets `beforeLoad: guard('<permissie>')` in createFileRoute(…)({ … }), with guard from " +
+      "'#web/lib/session.ts' (R-WEB-01, R-EXC-03); exception only login.tsx and uitnodiging.tsx.",
     ROUTE_GUARD_SELECTORS,
   ),
   restrict(
@@ -248,16 +248,16 @@ const railConfigs = [
     // testing.tsx: the contract test of a shell (spec schillen) builds a router in memory; only from tests
     // (dependency-cruiser: testing-alleen-in-tests).
     [...TESTS, 'src/core/web/ui/testing.tsx'],
-    'Routes alleen als bestandsroute in src/web/routes (geen createRoute, createLazyRoute of createLazyFileRoute); ' +
-      'createRouter zet defaultErrorComponent en een route zet errorComponent niet uit (R-WEB-01).',
+    'Routes only as a file route in src/web/routes (no createRoute, createLazyRoute or createLazyFileRoute); ' +
+      'createRouter sets defaultErrorComponent and a route does not switch errorComponent off (R-WEB-01).',
     ROUTER_SELECTORS,
   ),
   restrict(
     'web-globaal',
     WEB,
     [],
-    'Geen matchMedia, userAgent, isMobile of store-library in de web-zone: breakpoints in CSS, UI-state in de URL, ' +
-      'serverdata via queries.ts (R-WEB-01).',
+    'No matchMedia, userAgent, isMobile or store library in the web zone: breakpoints in CSS, UI state in the URL, ' +
+      'server data via queries.ts (R-WEB-01).',
     WEB_GLOBAAL_SELECTORS,
   ),
   restrict(
@@ -276,24 +276,24 @@ const railConfigs = [
       'src/core/api/mail/smtp.ts',
       'src/core/api/http/serve.ts',
     ],
-    "Netwerk vanuit api- en shared-code alleen via de uitgaande client: gebruik integrations.client(…) uit het register in '#core/api/integrations' " +
-      '(R-CODE-12, ADR 0077). Geen node:http(s), net, tls, undici, nodemailer, child_process, worker_threads, vm, ' +
-      'node:module, data:-import, eval, globale fetch/WebSocket of globalThis.',
+    "Network from api and shared code only via the outbound client: use integrations.client(…) from the registry in '#core/api/integrations' " +
+      '(R-CODE-12, ADR 0077). No node:http(s), net, tls, undici, nodemailer, child_process, worker_threads, vm, ' +
+      'node:module, data: import, eval, global fetch/WebSocket or globalThis.',
     NETWERK_SELECTORS,
   ),
   restrict(
     'geheim',
     ['src/api/env.ts'],
     [],
-    "Een geheim van een koppeling alleen via secret(ctx, …) uit '#core/api/env.ts' in readEnv((ctx) => …) (R-SEC-05, " +
-      'ADR 0077); geen eigen secret, geen andere imports, geen .partial/.or/.catch/z.union.',
+    "A secret of an integration only via secret(ctx, …) from '#core/api/env.ts' in readEnv((ctx) => …) (R-SEC-05, " +
+      'ADR 0077); no own secret, no other imports, no .partial/.or/.catch/z.union.',
     GEHEIM_SELECTORS,
   ),
   restrict(
     'kooi',
     [...CODE, 'deploy/**/*.{ts,mjs,js}', '*.{mjs,js}'],
     ['scripts/kit/kooi.mjs'],
-    'Een shell met een commandotekst alleen via inKooi uit scripts/kit/kooi.mjs (ADR 0072, R-TOOL-03); child_process alleen met benoemde imports, zonder exec/execSync.',
+    'A shell with a command text only via inKooi from scripts/kit/kooi.mjs (ADR 0072, R-TOOL-03); child_process only with named imports, without exec/execSync.',
     KOOI_SELECTORS,
   ),
   // Short ref (lesson #934): `origin/main` as a git argument first resolves `refs/heads/origin/main`, so a local
@@ -303,15 +303,15 @@ const railConfigs = [
     'korte-ref',
     ['rails/**/*.mjs', 'scripts/kit/**/*.mjs'],
     ['rails/hooks/lib/verse-main.mjs'],
-    'Lees origin/main als git-argument met de volle naam refs/remotes/origin/main: de korte naam kan een lokale branch ' +
-      'refs/heads/origin/main schaduwen (leerpunt #934).',
+    'Read origin/main as a git argument with the full name refs/remotes/origin/main: the short name can be shadowed by a local branch ' +
+      'refs/heads/origin/main (lesson #934).',
     [KORTE_REF, KORTE_REF_TEMPLATE],
   ),
   restrict(
     'query-hooks',
     WEB,
     ['**/queries.ts', '**/*.test.{ts,tsx}'],
-    'useQuery/useMutation alleen in features/<resource>/queries.ts (framework §5): roep daar een hook aan.',
+    'useQuery/useMutation only in features/<resource>/queries.ts (framework §5): call a hook from there.',
     [
       "ImportDeclaration[source.value='@tanstack/react-query'] > ImportSpecifier[imported.name=/^use(Suspense)?(Query|Queries|InfiniteQuery|Mutation)$/]",
       "ImportDeclaration[source.value='@tanstack/react-query'] > ImportNamespaceSpecifier",
@@ -322,7 +322,7 @@ const railConfigs = [
     'use-form',
     WEB,
     ['src/core/web/ui/form.tsx', '**/*.test.{ts,tsx}'],
-    "Formulieren via <Form> en useZodForm uit '#web/ui/index.ts' (framework §5), niet useForm zelf.",
+    "Forms via <Form> and useZodForm from '#web/ui/index.ts' (framework §5), not useForm itself.",
     [
       "ImportDeclaration[source.value='react-hook-form'] > ImportSpecifier[imported.name='useForm']",
       "ImportDeclaration[source.value='react-hook-form'] > ImportNamespaceSpecifier",
@@ -332,7 +332,7 @@ const railConfigs = [
     'console-error',
     ['src/**/queries.ts', 'src/core/web/lib/api-client.ts', 'src/web/lib/api.ts'],
     [],
-    'Geen kale console.error in queries.ts of de API-client (framework §6): een fout gaat als ApiError naar AsyncView/Form.',
+    'No bare console.error in queries.ts or the API client (framework §6): an error goes as an ApiError to AsyncView/Form.',
     [
       "CallExpression > MemberExpression.callee[object.name='console'][property.name='error']",
       "CallExpression > MemberExpression.callee[object.name='console'][computed=true]",
@@ -342,7 +342,7 @@ const railConfigs = [
     'process-env',
     SRC,
     ['src/core/api/env.ts'],
-    "process.env alleen in src/core/api/env.ts: importeer `env` uit '#core/api/env.ts' (framework §4).",
+    "process.env only in src/core/api/env.ts: import `env` from '#core/api/env.ts' (framework §4).",
     [
       "Identifier[name='process']",
       "MemberExpression[computed=true] > Literal.property[value='process']",
@@ -353,7 +353,7 @@ const railConfigs = [
     'import-meta-env',
     SRC,
     ['src/core/web/lib/env.ts'],
-    'import.meta.env alleen in src/core/web/lib/env.ts: importeer de waarde daaruit (framework §4).',
+    'import.meta.env only in src/core/web/lib/env.ts: import the value from there (framework §4).',
     [
       "MemberExpression[object.type='MetaProperty'][property.name='env']",
       "MemberExpression[object.type='MetaProperty'][computed=true]",
@@ -364,7 +364,7 @@ const railConfigs = [
     'fetch',
     WEB,
     ['src/core/web/lib/api-client.ts'],
-    "Netwerkverkeer alleen via de API-client: gebruik `api` uit '#web/lib/api.ts' (framework §5).",
+    "Network traffic only via the API client: use `api` from '#web/lib/api.ts' (framework §5).",
     [
       'Identifier[name=/^(fetch|XMLHttpRequest|EventSource|WebSocket|sendBeacon)$/]',
       'MemberExpression[computed=true] > Literal.property[value=/^(fetch|XMLHttpRequest|EventSource|WebSocket|sendBeacon)$/]',
@@ -374,8 +374,8 @@ const railConfigs = [
     'elementen',
     WEB,
     ['src/core/web/ui/**', 'src/web/ui/**'],
-    'Geen rauw <button>, <input>, <select>, <textarea>, <dialog> of <a> buiten de UI-kit: gebruik een component uit ' +
-      "'#web/ui/…' (lijst: `node scripts/kit/feiten.mjs componenten`). Past er geen, stel dan een variant voor (framework §7).",
+    'No raw <button>, <input>, <select>, <textarea>, <dialog> or <a> outside the UI kit: use a component from ' +
+      "'#web/ui/…' (list: `node scripts/kit/feiten.mjs componenten`). If none fits, propose a variant (framework §7).",
     [
       `JSXOpeningElement[name.name=${ELEMENTS}]`,
       `CallExpression[callee.name='createElement'][arguments.0.value=${ELEMENTS}]`,
@@ -387,8 +387,8 @@ const railConfigs = [
     'sql-sessie',
     SRC,
     [],
-    'Nooit SET ROLE, SET SESSION AUTHORIZATION of set_config(…, false): op een gedeelde verbinding lekt dat naar de ' +
-      "volgende gebruiker. Gebruik withUser() uit src/core/api/db (framework §4, 'Geen sessielek').",
+    'Never SET ROLE, SET SESSION AUTHORIZATION or set_config(…, false): on a shared connection that leaks to the ' +
+      "next user. Use withUser() from src/core/api/db (framework §4, 'Geen sessielek').",
     [
       'Literal[value=/\\bset\\s+(session\\s+)?(role|authorization)\\b/i]',
       'TemplateElement[value.raw=/\\bset\\s+(session\\s+)?(role|authorization)\\b/i]',
@@ -400,8 +400,8 @@ const railConfigs = [
     'sql-instellingen',
     SRC,
     ['src/core/api/db/**'],
-    'set_config en current_setting alleen in src/core/api/db: anders kan een query een andere gebruiker of MFA ' +
-      'voorwenden. Gebruik ctx.actor (framework §4).',
+    'set_config and current_setting only in src/core/api/db: otherwise a query can pretend to be another user or MFA. ' +
+      'Use ctx.actor (framework §4).',
     [
       'Literal[value=/\\b(set_config|current_setting)\\b/i]',
       'TemplateElement[value.raw=/\\b(set_config|current_setting)\\b/i]',
@@ -411,14 +411,14 @@ const railConfigs = [
     'hono',
     SRC,
     ['src/core/**'],
-    'Hono alleen in src/core: een route ontstaat via defineRoute(), de app via createApp() (ADR 0040).',
+    'Hono only in src/core: a route comes from defineRoute(), the app from createApp() (ADR 0040).',
     [fromModule('/^(hono|@hono\\/[^/]+)(\\/|$)/')],
   ),
   restrict(
     'import',
     SRC,
     [],
-    "Alleen import('letterlijk pad'): een berekend pad ziet dependency-cruiser niet, dus ook de lagenregels niet.",
+    "Only import('literal path'): dependency-cruiser does not see a computed path, so neither do the layer rules.",
     ["ImportExpression[source.type!='Literal']"],
   ),
   // List query (spec lijstpagina, Lijstquery-helpers, lesson #662): the cursor decoder and the ilike escape live once in
@@ -428,8 +428,8 @@ const railConfigs = [
     'lijstquery',
     ['src/api/**/*.ts'],
     TESTS,
-    'Lijstquery: decodeer de cursor met decodeListCursor en escape de zoekterm met containsPattern uit ' +
-      '#core/api/route/list-query.ts; maak de cursor met search.encodeCursor. Geen eigen kopie (spec lijstpagina, leerpunt #662).',
+    'List query: decode the cursor with decodeListCursor and escape the search term with containsPattern from ' +
+      '#core/api/route/list-query.ts; make the cursor with search.encodeCursor. No own copy (spec lijstpagina, lesson #662).',
     LIJSTQUERY_SELECTORS,
   ),
   // Style in screens only via the kit (framework §7, spec klassenrail): className as a plain string with layout tokens.
@@ -437,10 +437,10 @@ const railConfigs = [
     'klassen',
     ['src/web/features/**/*.{ts,tsx}', 'src/web/routes/**/*.{ts,tsx}'],
     ['**/*.test.{ts,tsx}'],
-    'In features/ en routes/ alleen layout-klassen als gewone string (flex, grid, gap, padding, breedte); kleur, ' +
-      'typografie, rand, schaduw, arbitrary values, `!`, `dark:` en `style` komen uit componenten. Gebruik `Text`, ' +
-      "`Heading`, `Stack` of `Inline` uit '#web/ui/…' (lijst: `node scripts/kit/feiten.mjs componenten`). Past er " +
-      'geen, stel dan een variant voor (framework §7).',
+    'In features/ and routes/ only layout classes as a plain string (flex, grid, gap, padding, width); colour, ' +
+      'typography, border, shadow, arbitrary values, `!`, `dark:` and `style` come from components. Use `Text`, ' +
+      "`Heading`, `Stack` or `Inline` from '#web/ui/…' (list: `node scripts/kit/feiten.mjs componenten`). If " +
+      'none fits, propose a variant (framework §7).',
     [
       "JSXAttribute[name.name='className'][value.type!='Literal']",
       "JSXSpreadAttribute > ObjectExpression > Property[key.name='className']",
@@ -454,9 +454,9 @@ const railConfigs = [
     'afwezigheid',
     TESTS,
     ['test/support/absence.ts'],
-    'Een afwezigheidstest bewijst alleen iets als het patroon de vormen in de bron herkent (leerpunt #402): gebruik ' +
-      "expectAbsent(tekst, patroon, { recognizes: ['mandaat', 'mandate'] }) uit test/support/absence.ts en noem elke " +
-      'vorm en taalvariant die in de bron kan staan.',
+    'An absence test proves something only if the pattern recognises the forms in the source (lesson #402): use ' +
+      "expectAbsent(text, pattern, { recognizes: ['mandaat', 'mandate'] }) from test/support/absence.ts and name every " +
+      'form and language variant that can be in the source.',
     [
       `MemberExpression[object.property.name='not'][property.name=${NEGATIEF_REGEX}]`,
       `MemberExpression[object.property.name='not'][property.value=${NEGATIEF_REGEX}]`,
@@ -480,9 +480,9 @@ const railConfigs = [
     'negatieve-tabel',
     TESTS,
     ['test/support/negative-table.ts'],
-    'Een negatieve tabel bewijst alleen iets als de basis eerst waar is (leerpunt #401): gebruik ' +
-      'expectNegativeTable({ base, check, cases }) uit test/support/negative-table.ts; elke rij wijzigt één voorwaarde. ' +
-      'Is `false` een bijassertie in een positieve tabel, schrijf die dan als not.toHaveClass of not.toContain.',
+    'A negative table proves something only if the base is true first (lesson #401): use ' +
+      'expectNegativeTable({ base, check, cases }) from test/support/negative-table.ts; every row changes one condition. ' +
+      'If `false` is a side assertion in a positive table, write it as not.toHaveClass or not.toContain.',
     [
       `CallExpression[callee.callee.property.name=/^(each|for)$/]:has(${ONWAAR})`,
       `CallExpression[callee.tag.property.name=/^(each|for)$/]:has(${ONWAAR})`,
@@ -494,14 +494,14 @@ const railConfigs = [
     'axe-import',
     CODE,
     ['e2e/support/axe.ts'],
-    'Scan met scanAxe uit e2e/support/axe.ts (framework §7); een eigen AxeBuilder kan regels of elementen overslaan.',
+    'Scan with scanAxe from e2e/support/axe.ts (framework §7); an own AxeBuilder can skip rules or elements.',
     [fromModule('/^@axe-core\\//')],
   ),
   restrict(
     'axe-uitzondering',
     ['e2e/**/*.ts'],
     [],
-    'Geen uitzonderingen in scanAxe (framework §7): los de toegankelijkheidsfout op; een uitzondering vraagt een ADR van de eigenaar.',
+    'No exceptions in scanAxe (framework §7): fix the accessibility error; an exception needs an ADR from the owner.',
     [
       `MemberExpression[property.name=${AXE_UITZONDERING}]`,
       `MemberExpression[property.value=${AXE_UITZONDERING}]`,
@@ -516,8 +516,8 @@ const railConfigs = [
     'bestandskiezer',
     TESTS,
     ['e2e/support/file-chooser.ts'],
-    'Wacht op de bestandskiezer met armFileChooser(page) uit e2e/support/file-chooser.ts, vóór de actie: een kale ' +
-      "waitForEvent('filechooser') of on('filechooser') racet met het aanzetten van het onderscheppen (PR #1054).",
+    'Wait for the file chooser with armFileChooser(page) from e2e/support/file-chooser.ts, before the action: a bare ' +
+      "waitForEvent('filechooser') or on('filechooser') races with switching on the interception (PR #1054).",
     ["Literal[value='filechooser']", "TemplateElement[value.raw='filechooser']"],
   ),
   // In scanAxe itself also no computed property access (a way around the names above) and no re-export of axe.
@@ -525,7 +525,7 @@ const railConfigs = [
     'axe-scan',
     ['e2e/support/axe.ts'],
     [],
-    'scanAxe blijft één vaste scan (framework §7): geen berekende property-toegang en geen re-export van axe.',
+    'scanAxe stays one fixed scan (framework §7): no computed property access and no re-export of axe.',
     [
       "MemberExpression[computed=true][property.type!='Literal']",
       ':matches(ExportNamedDeclaration, ExportAllDeclaration)[source.value=/^@axe-core\\//]',
@@ -602,7 +602,7 @@ export default defineConfig(
               regex: '(^|/)db/index\\.ts$',
               importNames: ['pingDatabase', 'closeDatabase', 'withJob', 'checkJobsDatabase', 'purgeAppTables'],
               message:
-                'pingDatabase, closeDatabase, withJob, checkJobsDatabase en purgeAppTables alleen in src/core/api/server.ts (runServer) en src/core/api/db (R-LAYER-06); elders komen ze als argument binnen (parts van composeServer).',
+                'pingDatabase, closeDatabase, withJob, checkJobsDatabase and purgeAppTables only in src/core/api/server.ts (runServer) and src/core/api/db (R-LAYER-06); elsewhere they come in as an argument (parts of composeServer).',
             },
           ],
         },
