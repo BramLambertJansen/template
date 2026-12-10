@@ -185,9 +185,9 @@ if ! command -v claude >/dev/null; then
 else
   claude_versie="$(claude --version 2>/dev/null | sed -nE '1s/^([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' || true)"
   if [[ -z "$claude_versie" ]]; then
-    fail "Claude Code-versie onleesbaar: het rolhek valt pas vanaf $min_claude dicht bij storing" "werk Claude Code bij"
+    fail "Claude Code version unreadable: the role gate fails closed on a fault from $min_claude on" "update Claude Code"
   elif [[ "$(printf '%s\n%s\n' "$min_claude" "$claude_versie" | sort -V | head -1)" != "$min_claude" ]]; then
-    fail "Claude Code $claude_versie is te oud: het rolhek valt pas vanaf $min_claude dicht bij storing" "werk Claude Code bij"
+    fail "Claude Code $claude_versie is too old: the role gate fails closed on a fault from $min_claude on" "update Claude Code"
   else
     ok "Claude Code $claude_versie"
   fi

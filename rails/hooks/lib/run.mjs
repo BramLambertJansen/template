@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { checkEnv } from './check-env.mjs';
 
 /**
- * An error of spawnSync is no red check with empty output: name it (lesson #720). "kon niet starten" only when the
+ * An error of spawnSync is no red check with empty output: name it (lesson #720). "could not start" only when the
  * process did not start (e.g. ENOENT: pnpm is missing); after a timeout or an exceeded maxBuffer it did run.
  * @param {Error} error
  * @param {string} command
@@ -12,9 +12,9 @@ import { checkEnv } from './check-env.mjs';
  */
 function foutregel(error, command, timeout) {
   const code = 'code' in error ? String(error.code) : error.message;
-  if (code === 'ETIMEDOUT') return `afgebroken na ${String(timeout)} ms: ${command}`;
-  if (code === 'ENOBUFS') return `uitvoer te groot: ${command}`;
-  return `kon niet starten: ${command} (${code})`;
+  if (code === 'ETIMEDOUT') return `aborted after ${String(timeout)} ms: ${command}`;
+  if (code === 'ENOBUFS') return `output too large: ${command}`;
+  return `could not start: ${command} (${code})`;
 }
 
 /**

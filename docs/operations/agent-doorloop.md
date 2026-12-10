@@ -45,7 +45,7 @@ Each red check gets its own share of the 40 lines (`feedback` in `rails/hooks/li
 ## SessionStart context
 
 The hook gives only what a session needs right away: branch, lag behind main, PR status, changed files, a
-failed e2e result and the stack notice (`stack uit: <diensten>` when only "niet bereikbaar" errors occur; other
+failed e2e result and the stack notice (`stack down: <diensten>` when only "niet bereikbaar" errors occur; other
 doctor errors appear in full). The spec list, a passed or missing e2e result and the ✓ lines of the doctor are no longer
 in it: ask for `node scripts/kit/feiten.mjs gates specs fase` and `scripts/doctor.sh` yourself (sessionstart-slank AC-1 to AC-5).
 

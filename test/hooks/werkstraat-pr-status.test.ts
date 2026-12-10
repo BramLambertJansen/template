@@ -27,12 +27,12 @@ describe('prStatus', () => {
   });
 
   test('open PR zonder checks en zonder reviewbesluit', () => {
-    expect(prStatus(pr({ statusCheckRollup: [] }))).toBe('PR #12 (open): geen checks');
+    expect(prStatus(pr({ statusCheckRollup: [] }))).toBe('PR #12 (open): no checks');
   });
 
   test('ontbrekende checklijst telt als geen checks', () => {
     expect(prStatus(JSON.stringify({ number: 5, state: 'OPEN', isDraft: false, reviewDecision: null }))).toBe(
-      'PR #5 (open): geen checks',
+      'PR #5 (open): no checks',
     );
   });
 
@@ -54,7 +54,7 @@ describe('prStatus', () => {
     });
 
     expect(prStatus(uitvoer)).toBe(
-      'PR #7 (open, concept): checks 4 groen, 2 rood (lint, ci/extern), 2 bezig; review: wijzigingen gevraagd',
+      'PR #7 (open, draft): checks 4 green, 2 red (lint, ci/extern), 2 running; review: changes requested',
     );
   });
 
@@ -62,14 +62,14 @@ describe('prStatus', () => {
     'conclusie %s telt als rood',
     (conclusion) => {
       expect(prStatus(pr({ statusCheckRollup: [run('x', 'COMPLETED', conclusion)] }))).toBe(
-        'PR #12 (open): checks 0 groen, 1 rood (x), 0 bezig',
+        'PR #12 (open): checks 0 green, 1 red (x), 0 running',
       );
     },
   );
 
   test.each(['FAILURE', 'ERROR'])('status-context %s telt als rood', (state) => {
     expect(prStatus(pr({ statusCheckRollup: [context('ci/y', state)] }))).toBe(
-      'PR #12 (open): checks 0 groen, 1 rood (ci/y), 0 bezig',
+      'PR #12 (open): checks 0 green, 1 red (ci/y), 0 running',
     );
   });
 
@@ -83,7 +83,7 @@ describe('prStatus', () => {
       ],
     });
 
-    expect(prStatus(uitvoer)).toBe('PR #12 (open): checks 1 groen, 0 rood, 3 bezig');
+    expect(prStatus(uitvoer)).toBe('PR #12 (open): checks 1 green, 0 red, 3 running');
   });
 
   test('gemerged en goedgekeurd: met de aanwijzing voor nieuw werk vanaf een verse origin/main', () => {
@@ -95,13 +95,13 @@ describe('prStatus', () => {
     });
 
     expect(prStatus(uitvoer)).toBe(
-      'PR #3 (gemerged): checks 1 groen, 0 rood, 0 bezig; review: goedgekeurd — gemerged: begin nieuw werk vanaf een verse origin/main',
+      'PR #3 (merged): checks 1 green, 0 red, 0 running; review: approved — merged: start new work from a fresh origin/main',
     );
   });
 
   test('gesloten met review nodig', () => {
     expect(prStatus(pr({ number: 4, state: 'CLOSED', reviewDecision: 'REVIEW_REQUIRED', statusCheckRollup: [] }))).toBe(
-      'PR #4 (gesloten): geen checks; review: review nodig',
+      'PR #4 (closed): no checks; review: review required',
     );
   });
 });
@@ -144,7 +144,7 @@ describe('session-start: open PR', () => {
     expect(fake.ghOptions).toStrictEqual([
       { timeout: 5000, env: { GH_PROMPT_DISABLED: '1', GIT_TERMINAL_PROMPT: '0' } },
     ]);
-    expect(text.split('\n')).toContain('PR #12 (open): geen checks');
+    expect(text.split('\n')).toContain('PR #12 (open): no checks');
     expect(text).toContain('Branch: feat/x');
   });
 

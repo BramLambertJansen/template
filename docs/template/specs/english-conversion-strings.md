@@ -434,7 +434,6 @@ Parts B to X — translations
   (`test/hooks/rolhek-aanvalscorpus.ts`) is refused at the head by the same rule as at the base, the number of cases is
   not lower, and every `FRAGMENT` occurs in the refusal of its rule. Test: `test/scripts/english-strings-k.test.ts`
 - **english-conversion-strings/AC-18** — The same as AC-8 for part L. Test: `test/scripts/english-strings-l.test.ts`
-  (new)
 - **english-conversion-strings/AC-19** — The same as AC-8 for part M, and every listed file sorts at or before the
   `boundary` of fixture `comments/m.json` (D6). Test: `test/scripts/english-strings-m.test.ts` (new)
 - **english-conversion-strings/AC-20** — The same as AC-8 for part N, and every listed file sorts after that boundary.

@@ -20,7 +20,7 @@ stuck on errors in files it may not write. No rule is weakened (R-PRIN-09, R-ROL
   (`rails/hooks/lib/rolhek.mjs:318`) names the route.
 - Reviewer: `node <werkmaproot>/scripts/kit/feiten.mjs …` is allowed, next to the relative form (`rails/hooks/lib/rolhek.mjs:1394`).
 - Tester: the SubagentStop hook (`rails/hooks/lib/werkstraat.mjs:194`) blocks only on diagnostics in files it may
-  write (under `testpaden`); the rest it reports as "buiten je rol".
+  write (under `testpaden`); the rest it reports as "outside your role".
 - Main session: sees that message (systemMessage). At its next Stop its own Stop feedback
   (`rails/hooks/lib/werkstraat.mjs:134`) typechecks the whole project; that feedback does stay silent on `stop_hook_active` and in plan mode.
 
@@ -70,7 +70,7 @@ n/a — change to existing hooks; no new build pattern.
      a single `error TS` line (closed: it cannot be proven to lie outside the role).
    - The hook does not read `stop_hook_active`: own errors always block (R-PRIN-09).
    - Only errors outside the role: no block. The hook gives `systemMessage` with
-     `Tester: buiten je rol (niet blokkerend; meld dit aan de hoofdsessie): …` and the files.
+     `Tester: outside your role (not blocking; report this to the main session): …` and the files.
 5. **Comments.** `rails/hooks/lib/root.mjs` no longer says that the gates.json of the branch applies: in a hook the
    configuration comes from the anchor (`rails/hooks/lib/rolhek-context.mjs:42`, ADR 0045). `rails/hooks/werkstraat.mjs` says
    that post-edit reports with exit 2 (visible to Claude, the edit stays).
@@ -88,8 +88,8 @@ n/a — change to existing hooks; no new build pattern.
   - kit script: `If the command names the file name as a path (a test, lint or formatting), that counts as starting it
     (spec rolhek-lezen/AC-17). Route: test or lint the directory (pnpm exec vitest run test/scripts, pnpm exec eslint
     scripts/kit), or read with the Read, Grep or Glob tool (spec rolhek-weigerroute/AC-3)`;
-  - tester: `Tester: lint en typecheck moeten groen zijn in je eigen testbestanden.` and `Tester: buiten je rol (niet
-    blokkerend; meld dit aan de hoofdsessie): <bestanden>`.
+  - tester: `Tester: lint and typecheck must be green in your own test files.` and `Tester: outside your role (not
+    blocking; report this to the main session): <bestanden>`.
 
 ## Acceptance criteria
 
@@ -113,10 +113,10 @@ n/a — change to existing hooks; no new build pattern.
   `test/hooks/rolhek-weigerroute.test.ts`
 - **rolhek-weigerroute/AC-5** — Given the tester with `testpaden` from `.claude/gates.json`, when tsc reports an error only
   in `src/a.ts` (example) (not in an own test file) and eslint fails only on a changed file outside the test paths,
-  then the stop does not block, and the `systemMessage` names "buiten je rol" and the file. Test:
+  then the stop does not block, and the `systemMessage` names "outside your role" and the file. Test:
   `test/hooks/werkstraat-tester-rol.test.ts`
 - **rolhek-weigerroute/AC-6** — Given the tester, when tsc reports an error in a file under `testpaden` (changed
-  or not) or eslint in a changed test file, then the stop blocks with the text `in je eigen testbestanden` and
+  or not) or eslint in a changed test file, then the stop blocks with the text `in your own test files` and
   that file in the reason, also with `stop_hook_active: true`; an `error TS` line without a path next to errors outside the role
   blocks too, as does a red tsc without an `error TS` line. Test: `test/hooks/werkstraat-tester-rol.test.ts`
 - **rolhek-weigerroute/AC-7** — Given the tester without readable `testpaden` (anchor unreadable), when tsc reports an error

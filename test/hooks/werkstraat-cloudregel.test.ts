@@ -6,7 +6,7 @@ import { sessionStart } from '../../rails/hooks/lib/werkstraat.mjs';
 // passes `process.env`); the function reads `deps.env['CLAUDE_CODE_REMOTE']` and never `process.env` itself. Without
 // `deps.env` there is no Cloud line. The deps are simulated as in sessionstart-slank.test.ts.
 const CLOUD_REGEL =
-  'Cloud: commit `git commit -F <bestand>`, push `git push origin HEAD`, PR via `mcp__github__create_pull_request`, elk als los commando.';
+  'Cloud: commit `git commit -F <bestand>`, push `git push origin HEAD`, PR via `mcp__github__create_pull_request`, each as a separate command.';
 
 interface Opties {
   readonly env?: Readonly<Record<string, string | undefined>>;

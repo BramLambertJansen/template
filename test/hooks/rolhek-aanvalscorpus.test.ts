@@ -169,7 +169,7 @@ describe('rolhek-aanvalscorpus/AC-2 vormen: een weigering blijft staan, wat er o
     expect(beslis(`${cds(5)}tee x`, 'developer').uitslag).toBe('door');
     const zes = beslis(`${cds(6)}tee x`, 'developer');
     expect(zes.uitslag).toBe('deny');
-    expect(zes.melding).toContain('ziet het rolhek niet waar paden landen');
+    expect(zes.melding).toContain('the role gate does not see where paths land');
   });
 
   // Review B5: the unknown directory may not weaken a deny for `.git/**` to ask, not even for the main session.

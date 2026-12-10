@@ -31,9 +31,9 @@ const LINTABLE = /\.(?:ts|tsx|mjs|js)$/;
 const FORMATTABLE = /\.(?:ts|tsx|mjs|js|json|md|css|ya?ml)$/;
 const MIGRATIE = /^db\/migrations\/[^/]+\.sql$/;
 const MIGRATIE_HINT =
-  'migratie gewijzigd: draai `pnpm db:generate`, zodat db/schema.snapshot.sql en src/api/db/schema.ts meegaan ' +
-  '(check:snapshot in gate:slow controleert dat). Zonder docker (cloud): push, wacht op de rode check:snapshot en draai ' +
-  '`pnpm db:generate --van-pr <nr>` (docs/operations/agent-doorloop.md, "Migratie in de cloud"). Nieuwe tabel: RLS aan en geforceerd, grants en een pgTAP-test per policy (AGENTS.md).';
+  'migration changed: run `pnpm db:generate`, so that db/schema.snapshot.sql and src/api/db/schema.ts follow ' +
+  '(check:snapshot in gate:slow checks that). Without docker (cloud): push, wait for the red check:snapshot and run ' +
+  '`pnpm db:generate --van-pr <nr>` (docs/operations/agent-doorloop.md, "Migratie in de cloud"). New table: RLS enabled and forced, grants and a pgTAP test per policy (AGENTS.md).';
 // The same line as driftWaarschuwing in scripts/kit/check-docs-drift.mjs; the hooks run from main and load only rails/hooks.
 const DRIFT_GEGENEREERD = new Set(['src/web/routeTree.gen.ts', 'src/api/db/schema.ts']);
 const DRIFT_TEST = /\.(test|spec)\.[cm]?[jt]sx?$/;
@@ -151,12 +151,12 @@ function feedback(payload, deps, herinneren) {
   // Only on Stop (AC-13 compacte-kennisbasis-rails); a payload without an event is the Stop call of the hook.
   const event = get(payload, 'hook_event_name');
   const drift = herinneren && (event === undefined || event === 'Stop') ? docsDrift(changed) : null;
-  const herinnering = drift === null || !eersteKeer(payload, deps, 'docs-drift') ? [] : [`${drift}. Raakt de wijziging geen gedrag, API of conventies, dan mag je opnieuw stoppen.`];
-  if (failures.length === 0) return herinnering.length === 0 ? {} : block(`Herinnering (framework §8): ${herinnering.join('')}`);
+  const herinnering = drift === null || !eersteKeer(payload, deps, 'docs-drift') ? [] : [`${drift}. If the change touches no behaviour, API or conventions, you may stop again.`];
+  if (failures.length === 0) return herinnering.length === 0 ? {} : block(`Reminder (framework §8): ${herinnering.join('')}`);
   // Every red check gets its own share of the 40 lines: a long lint or test output does not push the type error out.
   const budget = Math.max(1, Math.floor(MAX_LINES / failures.length) - 1);
   const report = failures.map(([name, result]) => `✗ ${String(name)}\n${typeof result === 'object' ? lastLines(result.output, budget) : ''}`);
-  return block(`Nog niet groen (framework §8, Stop-hook):\n${[...report, ...herinnering].join('\n')}`);
+  return block(`Not green yet (framework §8, Stop hook):\n${[...report, ...herinnering].join('\n')}`);
 }
 
 /**
@@ -178,7 +178,7 @@ function eersteKeer(payload, deps, soort) {
 export function docsDrift(files) {
   const code = files.filter((file) => file.startsWith('src/') && !DRIFT_TEST.test(file) && !DRIFT_GEGENEREERD.has(file));
   if (code.length === 0 || files.some((file) => file.startsWith('docs/') || file === 'CHANGELOG.md')) return null;
-  return `docs-drift: src/ wijzigt (${String(code.length)} bestand${code.length === 1 ? '' : 'en'}) zonder wijziging in docs/ of CHANGELOG.md; raakt dit gedrag, API of conventies, werk dan de doc in deze PR bij`;
+  return `docs-drift: src/ changes (${String(code.length)} file${code.length === 1 ? '' : 's'}) without a change in docs/ or CHANGELOG.md; if this touches behaviour, API or conventions, update the doc in this PR`;
 }
 
 /**
@@ -213,12 +213,12 @@ function testerStop(deps) {
   // The two parts share the 40 lines, as feedback() does.
   const half = Math.floor(MAX_LINES / 2);
   const proces = wrong.every((regel) => GEEN_RAPPORT.has(regel)) ? `\n${lastLines(run.output, half)}` : '';
-  return antwoord(`Tester: een nieuwe test faalt niet op een assertie (compileert hij, bestaat de import?):\n${lastLines(wrong.join('\n'), half)}${proces}`, melding);
+  return antwoord(`Tester: a new test does not fail on an assertion (does it compile, does the import exist?):\n${lastLines(wrong.join('\n'), half)}${proces}`, melding);
 }
 
 // Spec rolhek-weigerroute ("Ontwerp" point 4): the tester blocks only on errors in files it may write.
-const EIGEN_ROOD = 'Tester: lint en typecheck moeten groen zijn in je eigen testbestanden.';
-const BUITEN_ROL = 'Tester: buiten je rol (niet blokkerend; meld dit aan de hoofdsessie)';
+const EIGEN_ROOD = 'Tester: lint and typecheck must be green in your own test files.';
+const BUITEN_ROL = 'Tester: outside your role (not blocking; report this to the main session)';
 const TSC_PAD = /^(.+?)(?:\(\d+,\d+\): |:\d+:\d+ - )error TS/;
 
 /**
@@ -307,7 +307,7 @@ function relatief(pad, root) {
 }
 
 /** The messages of nonAssertionFailures if there is no readable vitest report. */
-const GEEN_RAPPORT = new Set(['geen uitvoer van vitest', 'onleesbare uitvoer van vitest']);
+const GEEN_RAPPORT = new Set(['no output from vitest', 'unreadable output from vitest']);
 
 /** Fixed output file for the JSON report: vitest 5 writes it there and reports on stdout only where. */
 const TESTER_REPORT = '.vitest/json/tester-run.json';
@@ -329,16 +329,16 @@ function vitestReport(output, deps) {
  */
 export function nonAssertionFailures(output) {
   const start = output.indexOf('{');
-  if (start === -1) return ['geen uitvoer van vitest'];
+  if (start === -1) return ['no output from vitest'];
   /** @type {unknown} */
   let report;
   try {
     report = JSON.parse(output.slice(start));
   } catch {
-    return ['onleesbare uitvoer van vitest'];
+    return ['unreadable output from vitest'];
   }
   const files = get(report, 'testResults');
-  if (!Array.isArray(files)) return ['onleesbare uitvoer van vitest'];
+  if (!Array.isArray(files)) return ['unreadable output from vitest'];
   return files.flatMap((file) => fileFailures(file));
 }
 
@@ -362,7 +362,7 @@ function fileFailures(file) {
 
 // Spec ci-bewijs, Reuse and UX point 1 (lesson #683): runner paths, evidence line and reservation. The report may be
 // Dutch or English, each line as a whole in one language (spec english-conversion-expand/AC-24): per language one heading,
-// one evidence line and one reservation from the concept `reviewReport` in bilingual.mjs; the messages name the Dutch form.
+// one evidence line and one reservation from the concept `reviewReport` in bilingual.mjs; the messages name the English form.
 const [KOP, BEWIJS, GROEN, VOORBEHOUDEN] = conceptOf('reviewReport').pairs;
 /** @param {0 | 1} taal */
 const taalvorm = (taal) => ({
@@ -374,9 +374,9 @@ const taalvorm = (taal) => ({
   voorbehoud: VOORBEHOUDEN?.[taal] ?? '',
 });
 const RAPPORT = [taalvorm(0), taalvorm(1)];
-// The Dutch heading named in the block message; the concept's Dutch word gives the same heading (RAPPORT[0]).
-const REVIEW_HEADING = '## Bevindingen';
-const VOORBEHOUD = RAPPORT[0]?.voorbehoud ?? '';
+// The heading named in the block message: the English word of the concept (RAPPORT[1]); the reader reads both.
+const REVIEW_HEADING = '## Findings';
+const VOORBEHOUD = RAPPORT[1]?.voorbehoud ?? '';
 const FENCE = '```';
 
 /**
@@ -425,7 +425,7 @@ function bewezen(message, deps) {
 function reviewerStop(payload, deps) {
   const message = get(payload, 'last_assistant_message');
   if (typeof message !== 'string' || !RAPPORT.some((vorm) => message.includes(vorm.kop)))
-    return block(`Reviewer: sluit af met het rapport onder de kop "${REVIEW_HEADING}" (per bevinding bestand:regel en het pad van invoer naar fout, of "Geen blokkerende bevindingen").`);
+    return block(`Reviewer: end with the report under the heading "${REVIEW_HEADING}" (per finding file:line and the path from input to fault, or "No blocking findings").`);
   const checks = runnerChecks(deps.changed());
   if (checks.length === 0) return {};
   const blok = codeblokken(message);
@@ -433,7 +433,7 @@ function reviewerStop(payload, deps) {
   const bewijs = bewezen(message, deps);
   if (checks.every((check) => bewijs.has(check))) return {};
   return block(
-    `Reviewer: de diff raakt db/, test/security/ of e2e/ en het rapport heeft geen runnerbewijs (leerpunt #683). Zet per check een regel "Runnerbewijs: <check> groen op <sha van HEAD>" (uitvoer of CI-bewijs van de hoofdsessie), of schrijf "${VOORBEHOUD}" met de checks in een codeblok: het terminalblok voor de eigenaar. Gevraagd: ${checks.join(', ')}.`,
+    `Reviewer: the diff touches db/, test/security/ or e2e/ and the report has no runner evidence (lesson #683). Put per check a line "Runner evidence: <check> green on <sha of HEAD>" (output or CI evidence from the main session), or write "${VOORBEHOUD}" with the checks in a code block: the terminal block for the owner. Asked: ${checks.join(', ')}.`,
   );
 }
 
@@ -452,30 +452,30 @@ function mainLag(deps) {
   const counts = deps.run('git', ['rev-list', '--left-right', '--count', 'refs/remotes/origin/main...HEAD']);
   if (counts.code !== 0) return '';
   const behind = Number(counts.output.trim().split(/\s+/)[0]);
-  const stale = fetched.code === 0 ? '' : 'origin/main ophalen mislukt (stand van de laatste fetch). ';
+  const stale = fetched.code === 0 ? '' : 'fetching origin/main failed (state of the last fetch). ';
   if (!Number.isFinite(behind) || behind === 0) return stale.trim();
-  return `${stale}Let op: ${behind} commits achter op origin/main; haal ze binnen voor je bouwt (git merge origin/main, nooit rebase; in de cloud met --no-commit en dan git commit -F, zie docs/operations/recepten.md).`;
+  return `${stale}Note: ${behind} commits behind origin/main; bring them in before you build (git merge origin/main, never rebase; in the cloud with --no-commit and then git commit -F, see docs/operations/recepten.md).`;
 }
 
 const CHECK_GROEN = new Set(['SUCCESS', 'NEUTRAL', 'SKIPPED']);
 const CHECK_ROOD = new Set(['FAILURE', 'TIMED_OUT', 'CANCELLED', 'ACTION_REQUIRED', 'STARTUP_FAILURE', 'ERROR']);
-const PR_STAAT = new Map([['OPEN', 'open'], ['MERGED', 'gemerged'], ['CLOSED', 'gesloten']]);
-const PR_REVIEW = new Map([['APPROVED', 'goedgekeurd'], ['CHANGES_REQUESTED', 'wijzigingen gevraagd'], ['REVIEW_REQUIRED', 'review nodig']]);
+const PR_STAAT = new Map([['MERGED', 'merged'], ['CLOSED', 'closed']]);
+const PR_REVIEW = new Map([['APPROVED', 'approved'], ['CHANGES_REQUESTED', 'changes requested'], ['REVIEW_REQUIRED', 'review required']]);
 
 /** CheckRun (`name`, `status`, `conclusion`) or StatusContext (`context`, `state`) → green, red or running. @param {unknown} check */
 function checkUitslag(check) {
   const uitslag = get(check, 'conclusion') ?? get(check, 'state');
-  if (typeof uitslag === 'string' && CHECK_ROOD.has(uitslag)) return 'rood';
-  return typeof uitslag === 'string' && CHECK_GROEN.has(uitslag) ? 'groen' : 'bezig';
+  if (typeof uitslag === 'string' && CHECK_ROOD.has(uitslag)) return 'red';
+  return typeof uitslag === 'string' && CHECK_GROEN.has(uitslag) ? 'green' : 'running';
 }
 
 /** @param {unknown} lijst */
 function checksTekst(lijst) {
-  if (!Array.isArray(lijst) || lijst.length === 0) return 'geen checks';
-  const rood = lijst.filter((check) => checkUitslag(check) === 'rood').map((check) => String(get(check, 'name') ?? get(check, 'context') ?? '?'));
-  const groen = lijst.filter((check) => checkUitslag(check) === 'groen').length;
+  if (!Array.isArray(lijst) || lijst.length === 0) return 'no checks';
+  const rood = lijst.filter((check) => checkUitslag(check) === 'red').map((check) => String(get(check, 'name') ?? get(check, 'context') ?? '?'));
+  const groen = lijst.filter((check) => checkUitslag(check) === 'green').length;
   const bezig = lijst.length - groen - rood.length;
-  return `checks ${String(groen)} groen, ${String(rood.length)} rood${rood.length === 0 ? '' : ` (${rood.join(', ')})`}, ${String(bezig)} bezig`;
+  return `checks ${String(groen)} green, ${String(rood.length)} red${rood.length === 0 ? '' : ` (${rood.join(', ')})`}, ${String(bezig)} running`;
 }
 
 /**
@@ -496,9 +496,9 @@ export function prStatus(output) {
   if (typeof nummer !== 'number') return '';
   const staat = String(get(pr, 'state') ?? '');
   const review = PR_REVIEW.get(String(get(pr, 'reviewDecision') ?? ''));
-  const kop = `PR #${String(nummer)} (${PR_STAAT.get(staat) ?? staat.toLowerCase()}${get(pr, 'isDraft') === true ? ', concept' : ''})`;
+  const kop = `PR #${String(nummer)} (${PR_STAAT.get(staat) ?? staat.toLowerCase()}${get(pr, 'isDraft') === true ? ', draft' : ''})`;
   const regel = `${kop}: ${checksTekst(get(pr, 'statusCheckRollup'))}${review === undefined ? '' : `; review: ${review}`}`;
-  return staat === 'MERGED' ? `${regel} — gemerged: begin nieuw werk vanaf een verse origin/main` : regel;
+  return staat === 'MERGED' ? `${regel} — merged: start new work from a fresh origin/main` : regel;
 }
 
 /** The PR line for a feature branch; gh with a hard timeout and without a prompt, fail-open. @param {Deps} deps @param {string} branch */
@@ -513,7 +513,7 @@ function prRegel(deps, branch) {
 
 /**
  * The doctor in one line if every ✗ is "niet bereikbaar" (stack down): the ✗ lines and their `→` follow-up become
- * `stack uit: <namen> — …`; warnings stay. A mix with another error stays unchanged.
+ * `stack down: <namen> — …`; warnings stay. A mix with another error stays unchanged.
  * @param {string} uitvoer
  */
 export function doctorKort(uitvoer) {
@@ -523,13 +523,13 @@ export function doctorKort(uitvoer) {
   if (namen.some((naam) => naam === undefined)) return uitvoer;
   // ✓ (everything works) is no warning; a → drops out only if it directly follows an omitted ✗.
   const rest = regels.filter((regel, i) => !regel.startsWith('✓') && !regel.startsWith('✗') && !(/^\s*→/.test(regel) && regels[i - 1]?.startsWith('✗') === true));
-  const uit = fouten.length === 0 ? [] : [`stack uit: ${namen.join(', ')} — de eigenaar start hem met pnpm dev`];
+  const uit = fouten.length === 0 ? [] : [`stack down: ${namen.join(', ')} — the owner starts it with pnpm dev`];
   return [...rest, ...uit].filter((regel) => regel !== '').join('\n');
 }
 
 // Spec cloud-netwerkvorm (Design point 6): the forms that run outside the sandbox in a cloud session.
 const CLOUD_REGEL =
-  'Cloud: commit `git commit -F <bestand>`, push `git push origin HEAD`, PR via `mcp__github__create_pull_request`, elk als los commando.';
+  'Cloud: commit `git commit -F <bestand>`, push `git push origin HEAD`, PR via `mcp__github__create_pull_request`, each as a separate command.';
 
 /**
  * Spec rolhek-leerpunten/AC-7 (#962): the anchor patterns missing in the local settings, in anchor order; without a local
@@ -541,7 +541,7 @@ function netwerkDrift(netwerkvormen) {
   if (netwerkvormen === undefined || lokaal === undefined) return '';
   const ontbreekt = netwerkvormen.anker.filter((patroon) => !lokaal.includes(patroon));
   if (ontbreekt.length === 0) return '';
-  return `De lokale .claude/settings.json wijkt af van main in sandbox.excludedCommands (ontbreekt: ${ontbreekt.join(', ')}); commit en push in de vorm die het rolhek eist draaien dan in de sandbox. Eigenaar: werk de hoofdcheckout bij naar main (spec rolhek-leerpunten/AC-7).`;
+  return `The local .claude/settings.json differs from main in sandbox.excludedCommands (missing: ${ontbreekt.join(', ')}); commit and push in the form the role gate requires then run in the sandbox. Owner: update the main checkout to main (spec rolhek-leerpunten/AC-7).`;
 }
 
 /**
@@ -555,23 +555,23 @@ export function sessionStart(deps) {
   const branch = deps.run('git', ['rev-parse', '--abbrev-ref', 'HEAD']).output.trim();
   const changed = deps.changed();
   const lastRun = deps.read('.runner-output/test-results/.last-run.json');
-  const e2e = lastRun === null ? undefined : (/"status":\s*"(\w+)"/.exec(lastRun)?.[1] ?? 'onbekend');
-  const status = e2e === undefined || e2e === 'passed' ? '' : `laatste e2e: ${e2e}`;
+  const e2e = lastRun === null ? undefined : (/"status":\s*"(\w+)"/.exec(lastRun)?.[1] ?? 'unknown');
+  const status = e2e === undefined || e2e === 'passed' ? '' : `last e2e run: ${e2e}`;
   const doctor = doctorKort(deps.run('scripts/doctor.sh', ['--quick']).output.trim());
   const versie = deps.run('claude', ['--version'], { timeout: 5000 });
   const claude = claudeVersieMelding(versie.code === 0 ? versie.output : null).join('\n');
   return {
     stdout: [
-      `Branch: ${branch}${branch === 'main' ? ' (begin nieuw werk met `git fetch origin main && git switch --no-track -c <naam> origin/main`)' : ''}`,
+      `Branch: ${branch}${branch === 'main' ? ' (start new work with `git fetch origin main && git switch --no-track -c <naam> origin/main`)' : ''}`,
       mainLag(deps),
       prRegel(deps, branch),
-      `Gewijzigde bestanden: ${changed.length === 0 ? 'geen' : changed.slice(0, 20).join(', ')}`,
+      `Changed files: ${changed.length === 0 ? 'none' : changed.slice(0, 20).join(', ')}`,
       status,
       doctor,
       claude,
       deps.env?.['CLAUDE_CODE_REMOTE'] === 'true' ? CLOUD_REGEL : '',
       netwerkDrift(deps.netwerkvormen),
-      'Vraag alleen taakrelevante feiten: node scripts/kit/feiten.mjs gates specs fase; componenten alleen bij UI (framework §8).',
+      'Ask only for task-relevant facts: node scripts/kit/feiten.mjs gates specs fase; componenten only for UI (framework §8).',
     ]
       .filter((line) => line !== '')
       .join('\n'),

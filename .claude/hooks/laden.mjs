@@ -86,7 +86,7 @@ function objectOid(soort, data, lengte) {
  */
 function gecontroleerd(soort, oid) {
   const data = execFileSync('git', ['cat-file', soort, oid], { cwd: HIER, env: GIT_ENV, stdio: ['ignore', 'pipe', 'ignore'] });
-  if (objectOid(soort, data, oid.length) !== oid) throw new Error(`object ${oid} klopt niet met zijn hash`);
+  if (objectOid(soort, data, oid.length) !== oid) throw new Error(`object ${oid} does not match its hash`);
   return data;
 }
 
@@ -98,7 +98,7 @@ function entries(oid) {
   for (let i = 0; i < data.length; ) {
     const spatie = data.indexOf(0x20, i);
     const nul = data.indexOf(0, spatie);
-    if (spatie < 0 || nul < 0) throw new Error(`tree ${oid} is onleesbaar`);
+    if (spatie < 0 || nul < 0) throw new Error(`tree ${oid} is unreadable`);
     const id = data.subarray(nul + 1, nul + 1 + breedte).toString('hex');
     lijst.push({ modus: data.subarray(i, spatie).toString(), naam: data.subarray(spatie + 1, nul).toString(), oid: id });
     i = nul + 1 + breedte;
@@ -143,7 +143,7 @@ function paar(sha, naam) {
 function inhoud(boom, voor = '') {
   return entries(boom).flatMap(({ modus, naam, oid }) => {
     if (modus === '40000') return inhoud(oid, `${voor}${naam}/`);
-    if (modus !== '100644' && modus !== '100755') throw new Error(`rails/hooks/${voor}${naam} is geen gewoon bestand op main`);
+    if (modus !== '100644' && modus !== '100755') throw new Error(`rails/hooks/${voor}${naam} is not a regular file on main`);
     return [{ pad: `${voor}${naam}`, oid }];
   });
 }
@@ -227,7 +227,7 @@ function uitpakken(boom) {
     rmSync(tijdelijk, { recursive: true, force: true });
     if (!intact(doel, lijst)) throw error;
   }
-  if (!intact(doel, lijst)) throw new Error('de uitgepakte versie klopt niet met main');
+  if (!intact(doel, lijst)) throw new Error('the unpacked version does not match main');
   return doel;
 }
 
@@ -305,11 +305,11 @@ function uitkomstBijGeplant(naam, event) {
  */
 function meldingBijRename(pad, error) {
   if (error instanceof Error && 'code' in error && error.code === 'ENOENT')
-    return `een geplant ${pad} is al door een andere hook van dit event weggezet als ${pad}.geplant-*`;
+    return `a planted ${pad} was already moved aside by another hook of this event as ${pad}.geplant-*`;
   const reden = error instanceof Error ? error.message : String(error);
   return (
-    `een geplant ${pad} kon niet worden weggezet (${reden}); haal het buiten Claude Code zelf weg, bijvoorbeeld met ` +
-    '`mv .git/commondir .git/commondir.geplant` in een eigen terminal'
+    `a planted ${pad} could not be moved aside (${reden}); remove it yourself outside Claude Code, for example with ` +
+    '`mv .git/commondir .git/commondir.geplant` in a terminal of your own'
   );
 }
 
@@ -327,13 +327,13 @@ function geplantCommondir(naam) {
   let melding;
   try {
     renameSync(pad, nieuw);
-    melding = `een geplant ${pad} is weggezet als ${nieuw}`;
+    melding = `a planted ${pad} was moved aside as ${nieuw}`;
   } catch (error) {
     melding = meldingBijRename(pad, error);
   }
   const soort = uitkomstBijGeplant(naam, process.argv[2]);
-  const tekst = `hook ${naam} (ADR 0083 punt 1): ${melding}; de hook deed geen git-aanroep`;
-  if (soort === 'blokkeert') process.stderr.write(`${tekst}; de hook faalt dicht\n`);
+  const tekst = `hook ${naam} (ADR 0083 point 1): ${melding}; the hook made no git call`;
+  if (soort === 'blokkeert') process.stderr.write(`${tekst}; the hook fails closed\n`);
   else if (soort === 'meldt') process.stdout.write(`${tekst}\n`);
   process.exitCode = soort === 'blokkeert' ? 2 : 0;
   return true;
@@ -352,11 +352,11 @@ const isHerstel = (naam) => naam === 'werkstraat' && process.argv[2] === 'toolch
  */
 function weiger(naam, dicht, reden) {
   if (isHerstel(naam)) {
-    process.stdout.write(`! toolchain-herstel niet gestart (ADR 0045): ${reden}\n`);
+    process.stdout.write(`! toolchain-herstel not started (ADR 0045): ${reden}\n`);
     process.exitCode = 0;
     return;
   }
-  process.stderr.write(`hook ${naam} (ADR 0045): ${reden}${dicht ? '; de hook faalt dicht' : ''}\n`);
+  process.stderr.write(`hook ${naam} (ADR 0045): ${reden}${dicht ? '; the hook fails closed' : ''}\n`);
   process.exitCode = dicht ? 2 : 0;
 }
 
@@ -369,8 +369,8 @@ function weiger(naam, dicht, reden) {
 function naHerstel(result, naam) {
   const uitvoer = result.stdout.toString();
   if (result.status === null || (result.status !== 0 && uitvoer === '')) {
-    const hoe = result.status === null ? 'zonder exitcode' : `met exitcode ${String(result.status)}`;
-    return weiger(naam, false, `rails/hooks/${naam}.mjs stopte ${hoe}`);
+    const hoe = result.status === null ? 'without an exit code' : `with exit code ${String(result.status)}`;
+    return weiger(naam, false, `rails/hooks/${naam}.mjs stopped ${hoe}`);
   }
   process.stdout.write(uitvoer);
   process.exitCode = result.status;
@@ -388,7 +388,7 @@ function laad(naam, dicht, verversen) {
   try {
     const gevonden = bron(naam, verversen);
     if (gevonden !== null) return { map: uitpakken(gevonden.boom), anker: gevonden.sha };
-    weiger(naam, dicht, `geen geldig anker met rails/hooks/${naam}.mjs; een nieuwe sessie met netwerk legt het vast`);
+    weiger(naam, dicht, `no valid anchor with rails/hooks/${naam}.mjs; a new session with network records it`);
   } catch (error) {
     weiger(naam, dicht, error instanceof Error ? error.message : String(error));
   }
@@ -420,11 +420,11 @@ export function draai(naam, dicht) {
     env: { ...process.env, RAILS_ANKER: anker },
   });
   if (herstel) return naHerstel(result, naam);
-  if (result.status === null) return weiger(naam, dicht, `rails/hooks/${naam}.mjs stopte zonder exitcode`);
+  if (result.status === null) return weiger(naam, dicht, `rails/hooks/${naam}.mjs stopped without an exit code`);
   // The role gate and the workflow gates give only 0 or 2. Every other code is a crash, such as a load error before the
   // script's own try (exit 1), and Claude Code would let it pass. session-start lets an error pass on purpose (werkstraat.mjs).
   if (isPoort(naam) && result.status !== 0 && result.status !== 2)
-    return weiger(naam, true, `rails/hooks/${naam}.mjs gaf exitcode ${String(result.status)}`);
+    return weiger(naam, true, `rails/hooks/${naam}.mjs gave exit code ${String(result.status)}`);
   process.exitCode = result.status;
   // Only after the hook: its output and exit code are fixed by then.
   if (sessieStart) ruimOp(path.basename(map), Date.now());

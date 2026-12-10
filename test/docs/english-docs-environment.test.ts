@@ -55,10 +55,10 @@ const QUOTES = [
   '`✗ pnpm install mislukt (exit <n>): zie de pnpm-fout hierboven`',
   '`✗ pnpm install gestopt door <SIGNAAL>`',
   '`✗ node op PATH is <versie>, verwacht <pin>`',
-  '`✓ toolchain hersteld in <s> s: …`',
-  '`! toolchain-herstel niet gestart (ADR 0045)`',
-  '`✗ toolchain-herstel faalde: …`',
-  'geen geldig anker',
+  '`✓ toolchain repaired in <s> s: …`',
+  '`! toolchain-herstel not started (ADR 0045)`',
+  '`✗ toolchain-herstel failed: …`',
+  'no valid anchor',
   'het anker loopt achter op origin/main',
 ];
 

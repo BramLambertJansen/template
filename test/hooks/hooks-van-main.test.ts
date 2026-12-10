@@ -294,7 +294,7 @@ describe('punt 1/E: exitcodes van het script', () => {
 
       expect([zeven.status, crash.status, nul.status, twee.status]).toStrictEqual([2, 2, 0, 2]);
       expect(zeven.stdout).toContain('"marker":"main-versie"');
-      expect(zeven.stderr).toContain('rails/hooks/werkstraat.mjs gaf exitcode 7; de hook faalt dicht');
+      expect(zeven.stderr).toContain('rails/hooks/werkstraat.mjs gave exit code 7; the hook fails closed');
       expect(crash.stderr).toContain('crash-van-main');
     },
   );
@@ -308,7 +308,7 @@ describe('punt 1/E: exitcodes van het script', () => {
     const stop = run(repo, 'werkstraat', { args: ['stop'] });
 
     expect(stop.status).toBe(2);
-    expect(stop.stderr).toContain('rails/hooks/werkstraat.mjs gaf exitcode 1; de hook faalt dicht');
+    expect(stop.stderr).toContain('rails/hooks/werkstraat.mjs gave exit code 1; the hook fails closed');
   });
 
   test('E: werkstraat session-start geeft een andere exitcode ongewijzigd door (laat bewust door)', () => {

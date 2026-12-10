@@ -206,7 +206,7 @@ describe('rolhek-vooraf/AC-3: bewijs voor de developer', () => {
     'git mv src/a.ts src/b.ts',
     'cp -t src /tmp/a.ts',
   ])('%s raakt de zelfladende regel niet', (command) => {
-    expect(redenen(command, 'developer')).not.toContain('zelfladend');
+    expect(redenen(command, 'developer')).not.toContain('self-loading');
   });
 });
 
@@ -235,7 +235,7 @@ describe('rolhek-vooraf/AC-3: de hoofdsessie', () => {
     'git stash pop',
     'git checkout feat/y',
   ])('%s gaat door', (command) => {
-    expect(redenen(command)).not.toContain('zelfladend');
+    expect(redenen(command)).not.toContain('self-loading');
   });
 });
 
@@ -260,7 +260,7 @@ describe('rolhek-vooraf/AC-2 (c): tekenklasse met ] als eerste teken', () => {
   test('echo x > lefthook.ym[]l] is deny voor de developer, zoals echo x > lefthook.yml', () => {
     expect(verdict('echo x > lefthook.yml', 'developer')).toBe('deny');
     expect(verdict('echo x > lefthook.ym[]l]', 'developer')).toBe('deny');
-    expect(redenen('echo x > lefthook.ym[]l]', 'developer')).toContain('zelfladend');
+    expect(redenen('echo x > lefthook.ym[]l]', 'developer')).toContain('self-loading');
   });
 });
 
@@ -304,7 +304,7 @@ describe('rolhek-vooraf/AC-3: POSIX-klassen in een glob', () => {
   test('echo x > lefthook.ym[[:lower:]] is deny voor de developer, zoals echo x > lefthook.yml', () => {
     expect(verdict('echo x > lefthook.yml', 'developer')).toBe('deny');
     expect(verdict('echo x > lefthook.ym[[:lower:]]', 'developer')).toBe('deny');
-    expect(redenen('echo x > lefthook.ym[[:lower:]]', 'developer')).toContain('zelfladend');
+    expect(redenen('echo x > lefthook.ym[[:lower:]]', 'developer')).toContain('self-loading');
     expect(verdict('echo x > lefthook.ym[[=l=]]', 'developer')).toBe('deny');
   });
 
@@ -316,11 +316,11 @@ describe('rolhek-vooraf/AC-3: POSIX-klassen in een glob', () => {
 
   // Was: does not hit the rule. Now stricter than bash (owner decision 7 November 2026: a named class fails closed).
   test('een POSIX-klasse die in bash niet past valt dicht: strenger dan bash, zelfladend voor de developer', () => {
-    expect(redenen('echo x > lefthook.ym[[:digit:]]', 'developer')).toContain('zelfladend');
+    expect(redenen('echo x > lefthook.ym[[:digit:]]', 'developer')).toContain('self-loading');
   });
 
   test('een POSIX-klasse waar geen één-teken-lezing op past raakt de regel niet', () => {
-    expect(redenen('echo x > lefthook.ym[[:digit:]]x', 'developer')).not.toContain('zelfladend');
+    expect(redenen('echo x > lefthook.ym[[:digit:]]x', 'developer')).not.toContain('self-loading');
   });
 });
 
@@ -343,8 +343,8 @@ describe('rolhek-vooraf/AC-2 (c): bereik gevolgd door een POSIX-klasse geeft gee
         const command = `echo x > ${pad}`;
         expect(() => redenen(command, agent)).not.toThrow();
         const tekst = redenen(command, agent);
-        expect({ agent, interneFout: /interne fout/i.test(tekst) }).toEqual({ agent, interneFout: false });
-        expect({ agent, zelfladend: /zelfladend/i.test(tekst) }).toEqual({ agent, zelfladend: false });
+        expect({ agent, interneFout: /internal error/i.test(tekst) }).toEqual({ agent, interneFout: false });
+        expect({ agent, zelfladend: /self-loading/i.test(tekst) }).toEqual({ agent, zelfladend: false });
       }
     },
   );

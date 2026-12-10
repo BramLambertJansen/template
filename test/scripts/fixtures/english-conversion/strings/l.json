@@ -1,0 +1,1759 @@
+{
+  "part": "l",
+  "area": ["rails/hooks", "rails/eslint", ".claude/hooks"],
+  "base": "eb57d9787e7ad886cd867b10eab3332970298c87",
+  "files": [
+    ".claude/hooks/laden.mjs",
+    ".claude/hooks/melding.mjs",
+    ".claude/hooks/meting.mjs",
+    ".claude/hooks/rolhek.mjs",
+    "rails/eslint/klassen-kit.mjs",
+    "rails/hooks/lib/ac-dekking.mjs",
+    "rails/hooks/lib/authority-context.mjs",
+    "rails/hooks/lib/bilingual.mjs",
+    "rails/hooks/lib/check-env.mjs",
+    "rails/hooks/lib/claude-versie.mjs",
+    "rails/hooks/lib/document-state.mjs",
+    "rails/hooks/lib/document-words.mjs",
+    "rails/hooks/lib/melding.mjs",
+    "rails/hooks/lib/meting.mjs",
+    "rails/hooks/lib/objecten.mjs",
+    "rails/hooks/lib/padtabel.mjs",
+    "rails/hooks/lib/run.mjs",
+    "rails/hooks/lib/runner-authority.mjs",
+    "rails/hooks/lib/statusregel.mjs",
+    "rails/hooks/lib/task-authority.mjs",
+    "rails/hooks/lib/testteller.mjs",
+    "rails/hooks/lib/testvoorwaarde.mjs",
+    "rails/hooks/lib/toolchain-herstel.mjs",
+    "rails/hooks/lib/verse-main.mjs",
+    "rails/hooks/lib/werkstraat.mjs",
+    "rails/hooks/lib/zelfladend.mjs",
+    "rails/hooks/melding.mjs",
+    "rails/hooks/meting.mjs",
+    "rails/hooks/rolhek.mjs",
+    "rails/hooks/werkstraat.mjs"
+  ],
+  "acIds": {
+    ".claude/hooks/laden.mjs": [
+      {
+        "ns": "cloud-toolchain-zelfherstel",
+        "ac": 10
+      }
+    ],
+    ".claude/hooks/melding.mjs": [],
+    ".claude/hooks/meting.mjs": [],
+    ".claude/hooks/rolhek.mjs": [],
+    "rails/eslint/klassen-kit.mjs": [],
+    "rails/hooks/lib/ac-dekking.mjs": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 11
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 6
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 8
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 5
+      },
+      {
+        "ns": "x.mijn",
+        "ac": 1
+      }
+    ],
+    "rails/hooks/lib/authority-context.mjs": [],
+    "rails/hooks/lib/bilingual.mjs": [],
+    "rails/hooks/lib/check-env.mjs": [],
+    "rails/hooks/lib/claude-versie.mjs": [],
+    "rails/hooks/lib/document-state.mjs": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 11
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 33
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 34
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 5
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 17
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 20
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 30
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 19
+      }
+    ],
+    "rails/hooks/lib/document-words.mjs": [],
+    "rails/hooks/lib/melding.mjs": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 25
+      }
+    ],
+    "rails/hooks/lib/meting.mjs": [
+      {
+        "ns": "codeql-bewaking",
+        "ac": 4
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 25
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 44
+      }
+    ],
+    "rails/hooks/lib/objecten.mjs": [],
+    "rails/hooks/lib/padtabel.mjs": [],
+    "rails/hooks/lib/run.mjs": [],
+    "rails/hooks/lib/runner-authority.mjs": [],
+    "rails/hooks/lib/statusregel.mjs": [],
+    "rails/hooks/lib/task-authority.mjs": [
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 20
+      }
+    ],
+    "rails/hooks/lib/testteller.mjs": [],
+    "rails/hooks/lib/testvoorwaarde.mjs": [],
+    "rails/hooks/lib/toolchain-herstel.mjs": [],
+    "rails/hooks/lib/verse-main.mjs": [
+      {
+        "ns": "rolhek-herstel",
+        "ac": 4
+      }
+    ],
+    "rails/hooks/lib/werkstraat.mjs": [
+      {
+        "ns": "ci-bewijs",
+        "ac": 1
+      },
+      {
+        "ns": "cloud-netwerkvorm",
+        "ac": 10
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 24
+      },
+      {
+        "ns": "rolhek-leerpunten",
+        "ac": 7
+      }
+    ],
+    "rails/hooks/lib/zelfladend.mjs": [],
+    "rails/hooks/melding.mjs": [],
+    "rails/hooks/meting.mjs": [],
+    "rails/hooks/rolhek.mjs": [],
+    "rails/hooks/werkstraat.mjs": [
+      {
+        "ns": "cloud-netwerkvorm",
+        "ac": 10
+      },
+      {
+        "ns": "cloud-toolchain-zelfherstel",
+        "ac": 1
+      },
+      {
+        "ns": "cloud-toolchain-zelfherstel",
+        "ac": 13
+      },
+      {
+        "ns": "rolhek-leerpunten",
+        "ac": 7
+      }
+    ]
+  },
+  "kept": [
+    {
+      "file": ".claude/hooks/laden.mjs",
+      "text": "rolhek",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".claude/hooks/laden.mjs",
+      "text": "meting",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".claude/hooks/laden.mjs",
+      "text": "melding",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".claude/hooks/laden.mjs",
+      "text": "toolchain-herstel",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".claude/hooks/laden.mjs",
+      "text": "! toolchain-herstel not started (ADR 0045): ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".claude/hooks/melding.mjs",
+      "text": "melding",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".claude/hooks/meting.mjs",
+      "text": "meting",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": ".claude/hooks/rolhek.mjs",
+      "text": "rolhek",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/eslint/klassen-kit.mjs",
+      "text": "`style` with a fixed value ({{wat}}). A size or colour becomes a token with a class via `@theme` or `@utility` ",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "rails/eslint/klassen-kit.mjs",
+      "text": "verboden",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "rails/hooks/lib/ac-dekking.mjs",
+      "text": "voorstel",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/ac-dekking.mjs",
+      "text": "goedgekeurd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/ac-dekking.mjs",
+      "text": "vervallen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/ac-dekking.mjs",
+      "text": "niet",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/ac-dekking.mjs",
+      "text": "deels",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/ac-dekking.mjs",
+      "text": "gebouwd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/ac-dekking.mjs",
+      "text": "vervangen door",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/ac-dekking.mjs",
+      "text": "geaccepteerd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "voorstel",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "goedgekeurd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "vervallen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "voorgesteld",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "geaccepteerd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "vervangen door",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Doel",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Rollen en wie wat ziet",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Datawijzigingen (met grants)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Routes en foutcodes",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Koppeling",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Kopieer de vorm van",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Hergebruik en UX",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Acceptatiecriteria",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Randgevallen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Raakt ook",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Buiten scope",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Testplan",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Open vragen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "sjabloon",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Toets:",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "(nieuw)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "(voorbeeld)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "(vervallen)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "(nog niet gebouwd)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Herzien:",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Vervallen door ADR",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Hoe (geen norm)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "How (not a norm)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "GEWIJZIGD",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "AC-tekst klopt",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Nu",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Volgende",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Geparkeerd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Besluiten",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "terug als:",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "aanleiding:",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "meting",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "uit fase",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "fase",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "stuk",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "doorlopend",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "toegevoegd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "gewijzigd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "opgelost",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "verwijderd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "documentatie",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "soort:",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Bij een update",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "eerst in een eigen PR",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "geschrapt:",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Taak",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Lokaal",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "idem",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "nooit",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "weigert",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "weigeren",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "verboden",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "dicht",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "zonder prompt",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "rolhek",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Een tweede schil",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Wat de app is",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Rollen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Nieuwe app starten",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Fundering",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Eigen commando's en valkuilen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "paden",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "onderhoud",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "goedkeurders",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "werkmapNegeer",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "leerpunt",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "testpaden",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "gegenereerd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "migraties",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "schrijfrecht",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "zelfladend",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "schrijven",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "besluit",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "vrij",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "voorReview",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "altijdVragen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "eigenaar",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "besluit-pr",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "niet-kritiek",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "hoofdsessie",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "naam",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "soort",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "eind",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "drempel",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "aangepast",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "aanpassen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "verwijderen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "lintregel",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Schaduw",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "KIT_MELDING",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "uit",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "GATE_WEINIG_GEHEUGEN",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "METING_DIR",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "METING_GH",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "METING_GH_TIMEOUT_MS",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Begin met de feiten",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Begin met taakrelevante feiten",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "--sta-wijzigingen-toe",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "--alle",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "pad",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "hoofdstuk",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "permissies",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "foutcodes",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "koppelingen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "componenten",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "recepten",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "--sessie",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "--schaduw",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "--pr-tabel",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "--basis",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "--sinds",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "--schrijf",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "--deel",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "--bewaar",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "--rollen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "--zonder-werkmap",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "koppel",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "poorten",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "db-bewijs",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "repo-instellingen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "--zichtbaarheid",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "--beschrijving",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "--controleer",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "--naam",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "--uit",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "volg",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "terug",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "voorbereiden",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "basis",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "draai",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "--modus",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "werkmap",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "--van-pr",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "--zonder-codeql",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "--datum",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "--werkmap",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "--streng",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "--proef",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Leerpunt",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "trede",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "bewijs",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "geen test:",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "meting:",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "geen baseline:",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "zonder",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "met",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "ja",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "nee",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Beginstand:",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Criterium:",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "achterhaald:",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "duplicaat van",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "opgelost:",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Soort",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Voorstel voor de plek",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Onderbouwing",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Template-SHA van de app",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Valkuil zonder check",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Efficiëntie van de code",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Kracht van de coding agent",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Schrappen of vereenvoudigen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Gouden pad of generator",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Padregel",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Meting:",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Overname:",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Terugval:",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Bevindingen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Runnerbewijs:",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "groen op",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "goedgekeurd onder voorbehoud van runnerchecks",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "text": "Toolchain: achterstand of volgende major",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/check-env.mjs",
+      "text": "RAILS_ANKER",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "rails/hooks/lib/document-state.mjs",
+      "text": "voorstel",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/document-state.mjs",
+      "text": "goedgekeurd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/document-state.mjs",
+      "text": "gebouwd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/document-state.mjs",
+      "text": "vervallen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/document-state.mjs",
+      "text": "voorgesteld",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/document-state.mjs",
+      "text": "geaccepteerd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/document-state.mjs",
+      "text": "docs/adr/archief/",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/document-state.mjs",
+      "text": "docs/specs/archief/",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/document-state.mjs",
+      "text": " (nog niet gebouwd)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/document-state.mjs",
+      "text": "|gebouwd)(?:\\\\s+#.*)?$",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/document-state.mjs",
+      "text": "vervangen door",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/document-state.mjs",
+      "text": "only the architect or the main session may rewrite an accepted ADR or delete an ADR with an owner status (in the template in every PR, in an app only in a decision PR), and a rewritten ADR gets a revision line (`Herzien: JJJJ-MM-DD: wat`); a superseded or replaced ADR does not change in an app (in the template it is removed, R-CI-06) and an ADR never goes back to proposed; otherwise you write a new ADR that replaces it (`vervangen door NNNN`) (A4, ADR 0046 point 2, R-CI-05)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/document-state.mjs",
+      "text": "vrij",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/document-state.mjs",
+      "text": "herzien",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/document-state.mjs",
+      "text": "besluit",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/document-words.mjs",
+      "text": "sjabloon",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/document-words.mjs",
+      "text": ":sjabloon-dubbel",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/melding.mjs",
+      "text": "KIT_MELDING_TITEL/w:KIT_MELDING_TEKST/w",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "rails/hooks/lib/melding.mjs",
+      "text": "[void]$regels.Item(0).AppendChild($xml.CreateTextNode($env:KIT_MELDING_TITEL))",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "rails/hooks/lib/melding.mjs",
+      "text": "[void]$regels.Item(1).AppendChild($xml.CreateTextNode($env:KIT_MELDING_TEKST))",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "rails/hooks/lib/meting.mjs",
+      "text": "onbekend",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "rails/hooks/lib/meting.mjs",
+      "text": "buiten-repo",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "rails/hooks/lib/meting.mjs",
+      "text": "hoofdsessie",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "rails/hooks/lib/meting.mjs",
+      "text": "Schaduw",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "rails/hooks/lib/meting.mjs",
+      "text": "METING_DIR",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "rails/hooks/lib/meting.mjs",
+      "text": "agent-meting",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/objecten.mjs",
+      "text": "RAILS_ANKER",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": "vrij",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": "voorReview",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": "altijdVragen",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": "eigenaar",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": "besluit-pr",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": ".claude/gates.json: old form without paden; convert the lists to paden (ADR 0079)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": ".claude/gates.json: paden next to the old lists",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": "paden",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": "onderhoud",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": "goedkeurders",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": "werkmapNegeer",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": "leerpunt",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": "testpaden",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": "gegenereerd",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": "migraties",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": "schrijfrecht",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": "zelfladend",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": "schrijven",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": "besluit",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": "niet-kritiek",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": "hoofdsessie",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": "naam",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": "soort",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": "eind",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": "drempel",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": "aangepast",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": "aanpassen",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": "verwijderen",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": "lintregel",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": ": schrijfrecht",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": ".claude/gates.json: paden is not an object",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": "toegestaan",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": "kritiek",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": ": paden is not an object",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": " needs paden",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/runner-authority.mjs",
+      "text": "niet-kritiek",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "rails/hooks/lib/task-authority.mjs",
+      "text": "gebouwd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/task-authority.mjs",
+      "text": "voorstel",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/task-authority.mjs",
+      "text": "voorgesteld",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "rails/hooks/lib/testteller.mjs",
+      "text": "naam",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "rails/hooks/lib/testteller.mjs",
+      "text": "soort",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "rails/hooks/lib/testvoorwaarde.mjs",
+      "text": "naam",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "rails/hooks/lib/testvoorwaarde.mjs",
+      "text": "neutraal",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "rails/hooks/lib/testvoorwaarde.mjs",
+      "text": "soort",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "rails/hooks/lib/toolchain-herstel.mjs",
+      "text": "klopt",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "rails/hooks/lib/toolchain-herstel.mjs",
+      "text": "herstel",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "rails/hooks/lib/toolchain-herstel.mjs",
+      "text": "toolchain-herstel-",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/toolchain-herstel.mjs",
+      "text": "toolchain-herstel.log",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/toolchain-herstel.mjs",
+      "text": "RAILS_ANKER",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "rails/hooks/lib/verse-main.mjs",
+      "text": "new work starts from a fresh main: `git fetch origin main && git switch --no-track -c <naam> origin/main` in one ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/werkstraat.mjs",
+      "text": "`pnpm db:generate --van-pr <nr>` (docs/operations/agent-doorloop.md, \"Migratie in de cloud\"). New table: RLS enabled and forced, grants and a pgTAP test per policy (AGENTS.md).",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/werkstraat.mjs",
+      "text": " commits behind origin/main; bring them in before you build (git merge origin/main, never rebase; in the cloud with --no-commit and then git commit -F, see docs/operations/recepten.md).",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/werkstraat.mjs",
+      "text": "); commit and push in the form the role gate requires then run in the sandbox. Owner: update the main checkout to main (spec rolhek-leerpunten/AC-7).",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/werkstraat.mjs",
+      "text": " (start new work with `git fetch origin main && git switch --no-track -c <naam> origin/main`)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/werkstraat.mjs",
+      "text": "Ask only for task-relevant facts: node scripts/kit/feiten.mjs gates specs fase; componenten only for UI (framework §8).",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/zelfladend.mjs",
+      "text": "hoofdsessie",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "rails/hooks/lib/zelfladend.mjs",
+      "text": " can take self-loading paths out of the worktree (spec rolhek-vooraf AC-3)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/zelfladend.mjs",
+      "text": " writes the worktree, self-loading paths too; only with explicit paths outside the self-loading list (spec rolhek-vooraf AC-3)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/zelfladend.mjs",
+      "text": " with a directory above self-loading paths or a glob may write them back (spec rolhek-vooraf AC-3)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/zelfladend.mjs",
+      "text": "after a `cd` to a directory known only at run time ($, backtick, or more than 32 possible directories), the role gate does not see where paths land (spec rolhek-vooraf AC-3)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/zelfladend.mjs",
+      "text": " is a self-loading path (spec rolhek-vooraf AC-3): Claude Code, git or pnpm loads it itself, bypassing the role gate",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/lib/zelfladend.mjs",
+      "text": "\\` is a directory above self-loading paths; copying, moving, unpacking or deleting there can replace them (spec rolhek-vooraf AC-3)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/melding.mjs",
+      "text": "./lib/melding.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/meting.mjs",
+      "text": "./lib/meting.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/rolhek.mjs",
+      "text": "./lib/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/rolhek.mjs",
+      "text": "./lib/rolhek-context.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/rolhek.mjs",
+      "text": "./lib/rolhek-uitvoer.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/rolhek.mjs",
+      "text": "rolhek: internal error, so refused: ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/werkstraat.mjs",
+      "text": "./lib/rolhek-context.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/werkstraat.mjs",
+      "text": "./lib/toolchain-herstel.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/werkstraat.mjs",
+      "text": "✗ toolchain-herstel failed: ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "rails/hooks/werkstraat.mjs",
+      "text": "toolchain-herstel",
+      "class": "other-track",
+      "owner": "phase-8"
+    }
+  ],
+  "deferred": []
+}
