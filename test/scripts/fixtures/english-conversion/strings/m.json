@@ -1,0 +1,612 @@
+{
+  "part": "m",
+  "area": ["test/hooks"],
+  "base": "14804fb85c777781995fcdac6f2bec88ef1f7b56",
+  "files": [
+    "test/hooks/agent-budget.test.ts",
+    "test/hooks/agent-teksten-ac-samen.test.ts",
+    "test/hooks/agent-teksten.test.ts",
+    "test/hooks/agents.test.ts",
+    "test/hooks/app-padtabel-anker.test.ts",
+    "test/hooks/app-padtabel-basis-stub.test.ts",
+    "test/hooks/app-padtabel-buiten-hook.test.ts",
+    "test/hooks/authority-git.test.ts",
+    "test/hooks/authority.test.ts",
+    "test/hooks/automatic-actions.test.ts",
+    "test/hooks/built-evidence.test.ts",
+    "test/hooks/check-env.test.ts",
+    "test/hooks/claude-versie.test.ts",
+    "test/hooks/code-scanning-evidence.test.ts",
+    "test/hooks/developer-skillrouter.test.ts",
+    "test/hooks/effecttoets-weg.test.ts",
+    "test/hooks/expand-cli-gate.test.ts",
+    "test/hooks/expand-reports.test.ts",
+    "test/hooks/expand-security.test.ts",
+    "test/hooks/follow-up-kit.ts",
+    "test/hooks/functional-ui-role.test.ts",
+    "test/hooks/hooks-van-main.test.ts",
+    "test/hooks/laden-commondir.test.ts",
+    "test/hooks/laden-parallel.test.ts",
+    "test/hooks/lean-workflow.test.ts",
+    "test/hooks/melding.test.ts",
+    "test/hooks/meting-netwerkvorm.test.ts",
+    "test/hooks/meting-per-rol.test.ts",
+    "test/hooks/meting.test.ts",
+    "test/hooks/opruimen-git.test.ts",
+    "test/hooks/pr-evidence.test.ts",
+    "test/hooks/registry-padtabel.test.ts",
+    "test/hooks/reviewer-review-package.test.ts",
+    "test/hooks/rolhek-aanvalscorpus-bewijs.test.ts",
+    "test/hooks/rolhek-aanvalscorpus.test.ts",
+    "test/hooks/rolhek-aanvalscorpus.ts",
+    "test/hooks/rolhek-anker-migratie.test.ts",
+    "test/hooks/rolhek-anker-verouderd.test.ts",
+    "test/hooks/rolhek-archief-bash.test.ts",
+    "test/hooks/rolhek-archief.test.ts",
+    "test/hooks/rolhek-beslisroute.test.ts",
+    "test/hooks/rolhek-developer.test.ts",
+    "test/hooks/rolhek-dicht-settings.test.ts",
+    "test/hooks/rolhek-format-write.test.ts",
+    "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+    "test/hooks/rolhek-gesprekken-sluiten.test.ts",
+    "test/hooks/rolhek-gh-allowlist.test.ts",
+    "test/hooks/rolhek-git-config.test.ts",
+    "test/hooks/rolhek-git-map.test.ts",
+    "test/hooks/rolhek-indirect-writes.test.ts",
+    "test/hooks/rolhek-label.test.ts",
+    "test/hooks/rolhek-lazy-runner.test.ts",
+    "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+    "test/hooks/rolhek-leerpunt.test.ts",
+    "test/hooks/rolhek-lezen.test.ts",
+    "test/hooks/rolhek-logscript.test.ts"
+  ],
+  "acIds": {
+    "test/hooks/agent-budget.test.ts": [
+      {
+        "ns": "agents-leveren",
+        "ac": 11
+      },
+      {
+        "ns": "agents-leveren",
+        "ac": 12
+      },
+      {
+        "ns": "agents-leveren",
+        "ac": 13
+      },
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 14
+      }
+    ],
+    "test/hooks/agent-teksten-ac-samen.test.ts": [
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 14
+      },
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 16
+      }
+    ],
+    "test/hooks/agent-teksten.test.ts": [
+      {
+        "ns": "agents-leveren",
+        "ac": 7
+      },
+      {
+        "ns": "agents-leveren",
+        "ac": 8
+      },
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 14
+      },
+      {
+        "ns": "rolhek-leerpunten",
+        "ac": 11
+      },
+      {
+        "ns": "rolhek-leerpunten",
+        "ac": 12
+      }
+    ],
+    "test/hooks/agents.test.ts": [
+      {
+        "ns": "agents-leveren",
+        "ac": 5
+      },
+      {
+        "ns": "agents-leveren",
+        "ac": 6
+      },
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 14
+      }
+    ],
+    "test/hooks/app-padtabel-anker.test.ts": [
+      {
+        "ns": "app-padtabel",
+        "ac": 7
+      },
+      {
+        "ns": "app-padtabel",
+        "ac": 8
+      }
+    ],
+    "test/hooks/app-padtabel-basis-stub.test.ts": [
+      {
+        "ns": "app-padtabel",
+        "ac": 8
+      }
+    ],
+    "test/hooks/app-padtabel-buiten-hook.test.ts": [
+      {
+        "ns": "app-padtabel",
+        "ac": 7
+      }
+    ],
+    "test/hooks/authority.test.ts": [
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 17
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 20
+      }
+    ],
+    "test/hooks/automatic-actions.test.ts": [
+      {
+        "ns": "compacte-kennisbasis-rails",
+        "ac": 17
+      }
+    ],
+    "test/hooks/claude-versie.test.ts": [
+      {
+        "ns": "rolhek-dicht",
+        "ac": 3
+      }
+    ],
+    "test/hooks/developer-skillrouter.test.ts": [
+      {
+        "ns": "agents-leveren",
+        "ac": 10
+      },
+      {
+        "ns": "agents-leveren",
+        "ac": 9
+      },
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 14
+      }
+    ],
+    "test/hooks/expand-cli-gate.test.ts": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 20
+      }
+    ],
+    "test/hooks/expand-reports.test.ts": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 24
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 25
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 44
+      }
+    ],
+    "test/hooks/expand-security.test.ts": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 4
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 5
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 6
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 7
+      }
+    ],
+    "test/hooks/follow-up-kit.ts": [
+      {
+        "ns": "mandate-follow-up",
+        "ac": 1
+      }
+    ],
+    "test/hooks/laden-commondir.test.ts": [
+      {
+        "ns": "rolhek-vooraf",
+        "ac": 5
+      }
+    ],
+    "test/hooks/laden-parallel.test.ts": [
+      {
+        "ns": "cloud-toolchain-zelfherstel",
+        "ac": 10
+      },
+      {
+        "ns": "cloud-toolchain-zelfherstel",
+        "ac": 10,
+        "suffix": "a"
+      },
+      {
+        "ns": "cloud-toolchain-zelfherstel",
+        "ac": 10,
+        "suffix": "b"
+      },
+      {
+        "ns": "cloud-toolchain-zelfherstel",
+        "ac": 10,
+        "suffix": "c"
+      },
+      {
+        "ns": "cloud-toolchain-zelfherstel",
+        "ac": 10,
+        "suffix": "d"
+      },
+      {
+        "ns": "cloud-toolchain-zelfherstel",
+        "ac": 10,
+        "suffix": "e"
+      }
+    ],
+    "test/hooks/melding.test.ts": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 44
+      }
+    ],
+    "test/hooks/meting-per-rol.test.ts": [
+      {
+        "ns": "agents-leveren",
+        "ac": 1
+      }
+    ],
+    "test/hooks/meting.test.ts": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 44
+      },
+      {
+        "ns": "schaduwmodus",
+        "ac": 11
+      }
+    ],
+    "test/hooks/registry-padtabel.test.ts": [
+      {
+        "ns": "padtabel",
+        "ac": 14
+      }
+    ],
+    "test/hooks/rolhek-aanvalscorpus-bewijs.test.ts": [
+      {
+        "ns": "rolhek-aanvalscorpus",
+        "ac": 2
+      }
+    ],
+    "test/hooks/rolhek-aanvalscorpus.test.ts": [
+      {
+        "ns": "cloud-netwerkvorm",
+        "ac": 11
+      },
+      {
+        "ns": "rolhek-aanvalscorpus",
+        "ac": 1
+      },
+      {
+        "ns": "rolhek-aanvalscorpus",
+        "ac": 2
+      },
+      {
+        "ns": "rolhek-aanvalscorpus",
+        "ac": 3
+      },
+      {
+        "ns": "rolhek-aanvalscorpus",
+        "ac": 4
+      },
+      {
+        "ns": "rolhek-aanvalscorpus",
+        "ac": 5
+      }
+    ],
+    "test/hooks/rolhek-aanvalscorpus.ts": [
+      {
+        "ns": "cloud-netwerkvorm",
+        "ac": 11
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 12
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 18
+      }
+    ],
+    "test/hooks/rolhek-archief.test.ts": [
+      {
+        "ns": "compacte-kennisbasis-rails",
+        "ac": 2
+      }
+    ],
+    "test/hooks/rolhek-beslisroute.test.ts": [
+      {
+        "ns": "demo",
+        "ac": 2
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 13
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 20
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 7
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 8
+      },
+      {
+        "ns": "samenhang-checks-rollen",
+        "ac": 4
+      }
+    ],
+    "test/hooks/rolhek-developer.test.ts": [
+      {
+        "ns": "rolhek-leerpunten",
+        "ac": 9
+      },
+      {
+        "ns": "samenhang-checks-rollen",
+        "ac": 4
+      }
+    ],
+    "test/hooks/rolhek-dicht-settings.test.ts": [
+      {
+        "ns": "rolhek-dicht",
+        "ac": 1
+      }
+    ],
+    "test/hooks/rolhek-gebouwd-afgeleid.test.ts": [
+      {
+        "ns": "demo",
+        "ac": 1
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 20
+      }
+    ],
+    "test/hooks/rolhek-gesprekken-sluiten.test.ts": [
+      {
+        "ns": "botgesprekken-sluiten",
+        "ac": 10
+      },
+      {
+        "ns": "botgesprekken-sluiten",
+        "ac": 11
+      },
+      {
+        "ns": "botgesprekken-sluiten",
+        "ac": 7
+      },
+      {
+        "ns": "botgesprekken-sluiten",
+        "ac": 8
+      },
+      {
+        "ns": "botgesprekken-sluiten",
+        "ac": 9
+      }
+    ],
+    "test/hooks/rolhek-gh-allowlist.test.ts": [
+      {
+        "ns": "codeql-bewaking",
+        "ac": 1
+      },
+      {
+        "ns": "codeql-bewaking",
+        "ac": 2
+      },
+      {
+        "ns": "codeql-bewaking",
+        "ac": 3
+      },
+      {
+        "ns": "codeql-bewaking",
+        "ac": 4
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 18
+      },
+      {
+        "ns": "rolhek-vooraf",
+        "ac": 2
+      },
+      {
+        "ns": "rolhek-vooraf",
+        "ac": 4
+      },
+      {
+        "ns": "vervallen-documenten-weg",
+        "ac": 5
+      }
+    ],
+    "test/hooks/rolhek-label.test.ts": [
+      {
+        "ns": "compacte-kennisbasis-rails",
+        "ac": 17
+      },
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 11
+      }
+    ],
+    "test/hooks/rolhek-leerpunt-bijwerken.test.ts": [
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 11
+      },
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 16
+      },
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 17
+      }
+    ],
+    "test/hooks/rolhek-leerpunt.test.ts": [
+      {
+        "ns": "AC-5",
+        "ac": 6
+      },
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 11
+      },
+      {
+        "ns": "leerlus",
+        "ac": 5
+      },
+      {
+        "ns": "leerlus",
+        "ac": 6
+      },
+      {
+        "ns": "leerlus",
+        "ac": 7
+      }
+    ],
+    "test/hooks/rolhek-lezen.test.ts": [
+      {
+        "ns": "english-conversion-tools",
+        "ac": 14
+      },
+      {
+        "ns": "english-conversion-tools",
+        "ac": 8
+      },
+      {
+        "ns": "leesbudget",
+        "ac": 9
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 1
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 10
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 11
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 12
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 13
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 14
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 15
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 16
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 18
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 2
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 20
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 21
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 3
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 4
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 5
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 6
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 7
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 8
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 9
+      },
+      {
+        "ns": "schaduwmodus",
+        "ac": 20
+      }
+    ],
+    "test/hooks/rolhek-logscript.test.ts": [
+      {
+        "ns": "ci-log",
+        "ac": 7
+      },
+      {
+        "ns": "ci-log",
+        "ac": 8
+      },
+      {
+        "ns": "ci-log",
+        "ac": 9
+      }
+    ]
+  },
+  "kept": [],
+  "deferred": []
+}
