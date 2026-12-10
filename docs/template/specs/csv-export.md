@@ -82,14 +82,18 @@ Notation: `﻿` is the BOM, `\r\n` is CRLF, `\n` LF, `\r` CR, `\t` tab. Sample c
 - **csv-export/AC-13** — The formula rule of AC-3 also applies behind a leading run of whitespace and invisible characters,
   and to look-alike formula starts. Decision order: (1) if the very first character is one of AC-3, AC-3 applies; (2)
   otherwise skip the leading run, the longest prefix of: JavaScript `\s` except tab and CR (so also U+00A0, U+2000 to U+200A,
-  U+3000, U+FEFF, LF, U+000B, U+000C), U+00AD, U+200B to U+200F, U+202A to U+202E, U+2060 and U+2066 to U+2069; (3) if the
+  U+3000, U+FEFF, LF, U+000B, U+000C), U+00AD, U+034F, U+061C, U+180E, U+200B to U+200F, U+202A to U+202E, U+2060,
+  U+2066 to U+2069 and the tag characters U+E0000 to U+E007F (astral: matched as one code point, not as two surrogate halves); (3) if the
   first character after the run is `=`, `+`, `-`, `@`, tab, CR, a fullwidth start (U+FF1D `＝`, U+FF0B `＋`, U+FF0D `－`,
   U+FF20 `＠`) or a small-form start (U+FE66 `﹦`, U+FE62 `﹢`, U+FE63 `﹣`, U+FE6B `﹫`), an apostrophe goes in front of the
   original value, which is otherwise unchanged; AC-2 quoting follows. Samples, as JavaScript string literals, each of which
   gets exactly one apostrophe in front: `' =1'`, `'  =1'`, `'\u00A0=1'`, `'\u200B=1'`, `'\uFEFF=1'`, `'\u2060+1'`,
-  `'\u202E=1'`, `'\u2066-1'`, `'\u00AD@x'`, `'\u000B=1'`, `' \tx'`, `'＝1'`, `'＋1'`, `'－1'`, `'＠x'`, `'﹦1'`, `'﹢1'`,
+  `'\u202E=1'`, `'\u2066-1'`, `'\u00AD@x'`, `'\u000B=1'`, `'\u061C=1'`, `'\u180E=1'`, `'\u034F=1'`, `'\u{E0000}=1'`, `'\u{E0041}+1'`,
+  `'\u{E007F}@x'`, `'\u061C\u{E0041}\u034F=1'`, `' \tx'`, `'＝1'`, `'＋1'`, `'－1'`, `'＠x'`, `'﹦1'`, `'﹢1'`,
   `'﹣1'`, `'﹫x'`, `' ＝1'`; `'\n=1'` becomes `"'` + `\n=1` + `"` (quoted by AC-2). Unchanged: `'−1'` (U+2212), `'–1'`
-  (U+2013), `' a=1'`, `'  '` and `'\u200B'` (a run without a start after it). Headers follow the same rules. Test:
+  (U+2013), `' a=1'`, `'\u061Ca=1'`, `'\uDB40=1'` and `'\uDC41=1'` (lone surrogate halves: not tag characters), `'\u{E0080}=1'` (first code point after the tag range, not in the run: it is the end of
+  the run and no start), `'  '`, `'\u200B'`, `'\u061C'` and `'\u{E0041}'` (a run without a start after it). Headers follow the
+  same rules. Test:
   `src/core/web/ui/csv-security.test.ts`
 
 ## Reuse and UX
@@ -135,7 +139,7 @@ Notation: `﻿` is the BOM, `\r\n` is CRLF, `\n` LF, `\r` CR, `\t` tab. Sample c
 | Zero rows | Only BOM + header row | n/a |
 | Zero columns, empty header or empty file name | `ExportCsvButton`: `assert()` throws during render (ErrorBoundary); `toCsv` called on its own: `assert()` throws to the caller | n/a |
 | Cell starts with `=` `+` `-` `@` tab or CR | Apostrophe in front, then quoting if needed | n/a |
-| Formula start (also fullwidth `＝＋－＠` and small forms `﹦﹢﹣﹫`), alone or behind leading whitespace, zero-width or bidi characters | Apostrophe in front of the original value (AC-13) | n/a |
+| Formula start (also fullwidth `＝＋－＠` and small forms `﹦﹢﹣﹫`), alone or behind leading whitespace, zero-width, bidi (also U+061C), U+180E, U+034F or tag characters (U+E0000 to U+E007F) | Apostrophe in front of the original value (AC-13) | n/a |
 | Negative number as text (`-5`) | Becomes `'-5` (text in Excel); safety above calculability | n/a |
 | `value` throws or `createObjectURL` fails | Alert message, no download, no ErrorBoundary | n/a |
 | Partly loaded list | Only the passed rows; no total | n/a |
@@ -151,6 +155,9 @@ Build PR (functional UI in the template, R-WORK-18), exactly these files:
 - tests (new): `src/core/web/ui/csv.test.ts` and `src/core/web/ui/csv-security.test.ts` (AC-1 to AC-5, the latter from a separate tester; AC-13 there too),
   `src/core/web/ui/export-csv-button.test.tsx` (AC-6, AC-7, AC-9, AC-10), `src/web/features/design-system/csv-export-example.test.tsx` (AC-11), `e2e/csv-export.spec.ts`
   (AC-8, AC-10 for Enter and Space, AC-12);
+- AC-13 extension (open point #1365, OV-7; separate follow-up PR): `src/core/web/ui/csv.ts` (`RUN_END` and its comment),
+  `src/core/web/ui/csv-security.test.ts` (new samples, red first), `docs/ui-data-display.md` (section "CSV export"),
+  a changelog fragment in `docs/template-changelog.d/`;
 - barrel: `src/web/ui/index.ts` (exports of AC-11);
 - catalogue: `src/web/features/design-system/data-display-examples.tsx` (button in the DataTable section with the shown
   rows) and `src/web/features/design-system/example-targets.ts` (`ExportCsvButton` in the group `example-data-table`,
@@ -173,7 +180,9 @@ row limit, automatic number or date formatting in `toCsv`, and adding exports to
 
 - Unit (`csv.test.ts`): exact strings of AC-1 to AC-4, including all examples from AC-2 and AC-3; the
   `TextEncoder` bytes of the output for AC-5.
-- Unit (`csv-security.test.ts`, separate tester, risk work): every sample of AC-13, red on the base.
+- Unit (`csv-security.test.ts`, separate tester, risk work): every new sample of AC-13 that gets an apostrophe is red on the base; the unchanged samples are green on base and head. Invisible samples are
+  written as `\u` escapes (`\u{…}` for the tag range), never as literal code points (lesson #1367). The `u` flag of the
+  extended `RUN_END` must not change the other ranges: the existing samples stay green and unchanged.
 - Component (`export-csv-button.test.tsx`, jsdom): `URL.createObjectURL`/`revokeObjectURL` and the anchor click spied on;
   Blob type and content, `download` name per AC-7 example, anchor gone from the document, revoke after timers, status and
   alert text, own labels, disabled, Enter/Space and focus retention, assert during render on an empty file name, empty
@@ -206,3 +215,7 @@ n/a — no table or migration; the export runs entirely in the browser (Routes a
   forms (2026-12-09). Tests that pinned such a cell as unchanged under AC-3 change with it and move to AC-13 in
   `csv-security.test.ts`: `csv.test.ts` (` =1`), `csv-security.test.ts` (`\n=1`, `\n-1`, the list of not-named first
   characters, the header ` =Kop`).
+- **OV-7 ✅ decided** — Invisible characters outside the AC-13 run (open point #1365, follow-up of #1345): U+061C (the
+  only bidi mark missing), U+180E, U+034F and the tag range U+E0000 to U+E007F join the run, same reasoning as the bidi
+  controls and OV-2 (neutralize when in doubt; whether Excel evaluates such cells is not proven). Owner decision
+  2026-12-09: spec change, recommendation (all four) followed. `RUN_END` stays one unanchored search without a quantifier.
