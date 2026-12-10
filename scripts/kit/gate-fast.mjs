@@ -5,7 +5,7 @@
 // with the same exit code as on its own; the output is buffered: on red first a header, then the output of the red gates
 // and the list in registry order. Unlike the old &&-chain a red gate does not stop the others, so one round shows all
 // errors.
-// When test:unit is red, a block `Falende tests:` is in the header and at the end, so header or tail is enough (lesson
+// When test:unit is red, a block `Failing tests:` is in the header and at the end, so header or tail is enough (lesson
 // #957, #1000).
 // In CI the suite runs in three parts side by side (`--deel`, ADR 0076, spec ci-in-delen): `checks` (everything except
 // test:unit) and `test-1`/`test-2` (each half of test:unit via `vitest --shard`). Without `--deel` everything runs.

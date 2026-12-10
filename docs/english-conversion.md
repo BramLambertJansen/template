@@ -351,7 +351,8 @@ the other templates and the issue form, and the last translation part ticks the 
       (`test/scripts/english-strings-g.test.ts`).
 - [x] Part H: `scripts/kit` `ac-dekking.mjs` to `conflictmarkers.mjs`, with `.github/CODEOWNERS`, 28 files, 287
       `string` units (`test/scripts/english-strings-h.test.ts`).
-- [ ] Part I: `scripts/kit` `depcruise.mjs` to `migratie-volgorde.mjs`.
+- [x] Part I: `scripts/kit` `depcruise.mjs` to `migratie-volgorde.mjs`, 30 files, 464 units at `59913c18`
+      (`test/scripts/english-strings-i.test.ts`).
 - [ ] Part J: `scripts/kit` from `new-resource.mjs` to the end, with the generator templates.
 - [x] Part K: the role gate in `rails/hooks/lib` (A6) (`test/scripts/english-strings-k.test.ts`).
 - [ ] Part L: the other `rails/hooks`, `rails/eslint`, `.claude/hooks`.
