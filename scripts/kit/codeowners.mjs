@@ -54,7 +54,7 @@ function patroon(glob, bestand) {
   const reden = afwijkendeVorm(glob);
   if (reden !== null)
     throw new Error(
-      `${bestand}: paden.${glob}: ${reden} GitHub reads differently from the path table; choose another glob`,
+      `${bestand}: paden.${glob}: ${reden}: GitHub reads it differently from the path table; choose another glob`,
     );
   if (glob.startsWith('**/')) return glob;
   return glob.endsWith('/**') ? `/${glob.slice(0, -2)}` : `/${glob}`;

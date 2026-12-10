@@ -85,7 +85,7 @@ export function duplicateAdrNumbers(files) {
       const suffix = number === '0039' && !legacy ? `:${[...paths].sort().join('|')}` : '';
       return {
         key: `docs:${map.slice('docs/'.length, -1)}:${number}:dubbel${suffix}`,
-        message: `ADR number ${number} is already used in more than one file:${paths.join(', ')}`,
+        message: `ADR number ${number} is already used in more than one file: ${paths.join(', ')}`,
       };
     });
 }
