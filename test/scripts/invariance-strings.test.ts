@@ -276,6 +276,17 @@ describe('english-conversion-strings/AC-1: Prettier reflow of a translated liter
     );
   });
 
+  test('english-conversion-strings/AC-1: a directive after a dropped trailing comma stays at its place', async () => {
+    const old = "f(\n  'a long sample sentence',\n  x,\n);\n// @ts-expect-error\ng();";
+    expect(await stringsOn({ name: '', old, new: "f('short', x);\n// @ts-expect-error\ng();" })).toEqual([]);
+  });
+
+  test('english-conversion-strings/AC-1: a directive moved past a dropped trailing comma stays red', async () => {
+    const old = "// @ts-expect-error\nf(\n  'a long sample sentence',\n  x,\n);\ng();";
+    const differences = await stringsOn({ name: '', old, new: "f('short', x);\n// @ts-expect-error\ng();" });
+    expect(startsWithOne(differences ?? [], ['directive'])).toBe(true);
+  });
+
   test('english-conversion-strings/AC-1: a JSX attribute switching its quotes reports nothing', async () => {
     const stringsCompare = await loadStringsCompare();
     const options = { file: 'src/a.tsx', prefixes: [] };

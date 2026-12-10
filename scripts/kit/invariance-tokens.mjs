@@ -200,8 +200,7 @@ export function stringsTokenCompare(oldText, newText, { file, prefixes = [] }) {
   const before = lex(oldText, { file });
   const after = lex(newText, { file });
   // Prettier reflows a call, array or object around a literal whose length changed (lesson of part I).
-  before.tokens = withoutTrailingCommas(before.tokens);
-  after.tokens = withoutTrailingCommas(after.tokens);
+  for (const side of [before, after]) Object.assign(side, withoutTrailingCommas(side));
   // Comment text is no literal: its references stay, as under `comments` (Check rule 4 of english-conversion-comments).
   const directives = [
     ...directiveChanges(before.directives, after.directives),
@@ -250,17 +249,26 @@ const CLOSERS = new Set([
 
 /**
  * The tokens without a trailing comma: a comma directly before `)`, `]` or `}`. A comma after another comma or after
- * `[` ends an array hole (`[a,,]`, `[,]`: the hole is an OmittedExpression without a token) and stays.
- * @param {readonly Token[]} tokens
+ * `[` ends an array hole (`[a,,]`, `[,]`: the hole is an OmittedExpression without a token) and stays. Each directive
+ * keeps its place: `before token <n>` counts the tokens that remain.
+ * @param {{ tokens: readonly Token[], directives: readonly Directive[] }} lexed
  */
-function withoutTrailingCommas(tokens) {
-  return tokens.filter((token, index) => {
+function withoutTrailingCommas({ tokens, directives }) {
+  const kept = tokens.map((token, index) => {
     if (token.kind !== ts.SyntaxKind.CommaToken) return true;
     const next = tokens[index + 1]?.kind;
     const previous = tokens[index - 1]?.kind;
     if (next === undefined || !CLOSERS.has(next)) return true;
     return previous === ts.SyntaxKind.CommaToken || previous === ts.SyntaxKind.OpenBracketToken;
   });
+  const place = (/** @type {string} */ at) => String(kept.slice(0, Number(at)).filter(Boolean).length);
+  return {
+    tokens: tokens.filter((_, index) => kept[index]),
+    directives: directives.map((d) => ({
+      ...d,
+      key: d.key.replace(/ before token (\d+)$/, (_, at) => ` before token ${place(at)}`),
+    })),
+  };
 }
 
 /** The first argument of a describe/it/test call when it is a string or template. @param {ts.Node} node */
