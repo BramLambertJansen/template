@@ -4140,11 +4140,6 @@
       "literal": "usage: node scripts/kit/pnpm-installeer.mjs --modus werkmap|setup [--cloud]",
       "file": "scripts/kit/pnpm-installeer.mjs",
       "class": "cli"
-    },
-    {
-      "literal": " en ",
-      "file": "scripts/kit/snapshot-van-ci.mjs",
-      "class": "document"
     }
   ]
 }

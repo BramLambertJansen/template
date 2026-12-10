@@ -62,6 +62,10 @@ const SOORTEN = new Map([
   ['verwijderd', '### Removed'],
   ['documentatie', '### Documentation'],
 ]);
+/** The kinds as a fragment writes them in English, in the fixed order (the readers accept both languages). */
+const ENGLISH_KINDS = [...SOORTEN.keys()].map(
+  (soort) => conceptOf('fragmentKind').pairs.find(([nl]) => nl === soort)?.[1] ?? soort,
+);
 
 /** @typedef {{ versie: string, datum: string, notities: string[] }} Release */
 /** @typedef {{ soort: string, items: string[], notities: string[] }} Fragment `items` and `notities`: the lines of each list item. */
@@ -273,7 +277,7 @@ export function fragmentFout(naam, tekst) {
   if (beide !== null) return beide;
   const { soort, voor, onder, updateKop } = splits(tekst);
   if (!SOORTEN.has(soort))
-    return `the front matter has no valid kind (${soort === '' ? 'missing' : `"${soort}"`}); choose from ${[...SOORTEN.keys()].join(', ')}`;
+    return `the front matter has no valid kind (${soort === '' ? 'missing' : `"${soort}"`}); choose from ${ENGLISH_KINDS.join(', ')}`;
   const kop = [...voor, ...(onder ?? [])].find((regel) => /^#{1,6}(\s|$)/.test(regel));
   if (kop !== undefined)
     return `the heading "${kop.trim()}" is not allowed; the only allowed heading is "${UPDATE_KOP}", once`;

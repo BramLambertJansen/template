@@ -65,7 +65,7 @@ export function snapshotBlokken(log) {
     if (match === null) continue;
     const [, pad = '', hash = ''] = match;
     if (!GEGENEREERD.some((toegestaan) => toegestaan === pad))
-      throw new Error(`The job log names ${pad}; only ${GEGENEREERD.join(' en ')} are written`);
+      throw new Error(`The job log names ${pad}; only ${GEGENEREERD.join(' and ')} are written`);
     const blok = blokVanaf(regels, index, { pad, hash });
     bestanden[pad] = blok.inhoud;
     index = blok.eind;
@@ -121,7 +121,7 @@ export function haalSnapshot(api, { repository, nummer, head }) {
       `${JOB} is red but the log holds no snapshot blocks: the cause is not an outdated snapshot; ${LOG_ZIEN}`,
     );
   const mist = GEGENEREERD.filter((pad) => !(pad in bestanden));
-  if (mist.length > 0) throw new Error(`The job log misses ${mist.join(' en ')}: nothing written; ${LOG_ZIEN}`);
+  if (mist.length > 0) throw new Error(`The job log misses ${mist.join(' and ')}: nothing written; ${LOG_ZIEN}`);
   return bestanden;
 }
 

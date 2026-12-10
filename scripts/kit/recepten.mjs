@@ -55,7 +55,7 @@ export function receptRijen(tekst) {
  * @param {string | null} tekst @param {{ cloud: boolean, alle: boolean }} opties @returns {Sectie}
  */
 export function receptenSectie(tekst, { cloud, alle }) {
-  const kop = `runtime ${cloud ? 'cloud' : 'lokaal'} (CLAUDE_CODE_REMOTE); source ${KAART}; --alle shows both columns`;
+  const kop = `runtime ${cloud ? 'cloud' : 'local'} (CLAUDE_CODE_REMOTE); source ${KAART}; --alle shows both columns`;
   const rijen = tekst === null ? [] : receptRijen(tekst);
   /** @type {unknown[]} */
   let inhoud;
