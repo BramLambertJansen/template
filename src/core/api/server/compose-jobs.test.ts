@@ -418,8 +418,8 @@ describe('files/AC-29: ServerConfig.jobs as a function', () => {
 
   test('files/AC-29: the function is called when building: a duplicate job number fails at startup, before the server', () => {
     expect(() =>
-      harness(() => [appJob(() => Promise.resolve()), { ...appJob(() => Promise.resolve()), name: 'app.second' }]),
-    ).toThrow(/number 100 is already in use/);
+      harness(() => [appJob(() => Promise.resolve()), { ...appJob(() => Promise.resolve()), name: 'app.tweede' }]),
+    ).toThrow(/nummer 100 is al in gebruik/);
   });
 
   test('files/AC-29: a list keeps working beside files in the config (as before)', async () => {
