@@ -3033,12 +3033,6 @@
     },
     {
       "file": "test/hooks/shell-lezer-differentieel.test.ts",
-      "text": "draai git fetch origin",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/hooks/shell-lezer-differentieel.test.ts",
       "text": "rolhek-leerpunten/AC-1 the new reader sees on every input at least what the reader of origin/main saw",
       "class": "other-track",
       "owner": "phase-8"
@@ -3701,6 +3695,61 @@
     },
     {
       "file": "test/hooks/werkstraat-runnerbewijs.test.ts",
+      "text": "## Bevindingen\nGeen blokkerende bevindingen.",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/werkstraat-runnerbewijs.test.ts",
+      "text": "Draai ook pnpm ui:check.",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/werkstraat-runnerbewijs.test.ts",
+      "text": "\\n- Runnerbewijs: pnpm test:db groen op ",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/werkstraat-runnerbewijs.test.ts",
+      "text": "\\nIk zag dat Runnerbewijs: pnpm test:db groen op abcdef1 in de PR staat.",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/werkstraat-runnerbewijs.test.ts",
+      "text": "\\nRunnerbewijs: pnpm test:db groen op 1234567",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/werkstraat-runnerbewijs.test.ts",
+      "text": "\\nRunnerbewijs: pnpm test:db groen op ABCDEF1",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/werkstraat-runnerbewijs.test.ts",
+      "text": "\\nRunnerbewijs: pnpm test:db groen op abcdef",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/werkstraat-runnerbewijs.test.ts",
+      "text": "\\nRunnerbewijs: pnpm test:db groen op abcdef1",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/werkstraat-runnerbewijs.test.ts",
+      "text": "\\nRunnerbewijs: pnpm test:db groen op abcdef1\\n* Runnerbewijs: pnpm ui:check groen op abcdef1",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/werkstraat-runnerbewijs.test.ts",
+      "text": "\\ngoedgekeurd onder voorbehoud van runnerchecks.\\n",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/werkstraat-runnerbewijs.test.ts",
+      "text": "\\ngoedgekeurd onder voorbehoud van runnerchecks: pnpm test:db",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/werkstraat-runnerbewijs.test.ts",
       "text": "ci-bewijs/AC-1: block without runner evidence or caveat",
       "class": "other-track",
       "owner": "phase-8"
@@ -3926,6 +3975,16 @@
       "text": "testpaden is missing in .claude/gates.json",
       "class": "other-track",
       "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/werkstraat.test.ts",
+      "text": "## Bevindingen\nGeen blokkerende bevindingen.",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/werkstraat.test.ts",
+      "text": "Ziet er goed uit.",
+      "class": "parsed-dutch"
     },
     {
       "file": "test/hooks/werkstraat.test.ts",
