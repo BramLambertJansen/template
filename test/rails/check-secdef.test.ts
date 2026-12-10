@@ -210,6 +210,8 @@ test('de migraties in db/migrations zijn groen, en zonder `owner to app_definer`
     'db/migrations/20261201130000_delete_account.sql:12: app.delete_account',
     'db/migrations/20261202120000_file_deletion_jobs.sql:13: app.claim_file_deletions',
     'db/migrations/20261202120000_file_deletion_jobs.sql:43: app.finish_file_deletion',
+    // CHANGED (spec privacy, part C step 2, privacy/AC-20): app.delete_account replaced with a second check after the lock.
+    'db/migrations/20261209120000_delete_account_recheck.sql:10: app.delete_account',
   ]);
 });
 

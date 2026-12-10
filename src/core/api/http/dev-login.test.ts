@@ -17,13 +17,13 @@ function post(body: string, site = 'same-origin') {
 }
 
 describe('/api/dev/login-as', () => {
-  test('zonder devLogin (buiten local): 404', async () => {
+  test('without devLogin (outside local): 404', async () => {
     const response = await request(createApp({ appOrigin: ORIGIN }), '/api/dev/login-as', post('{"rol":"user"}'));
 
     expect(response.status).toBe(404);
   });
 
-  test('met devLogin: 204 en de sessiecookie van de rol', async () => {
+  test('with devLogin: 204 and the session cookie of the role', async () => {
     const app = createApp({ appOrigin: ORIGIN, roles: baseRoles, devLogin });
     const response = await request(app, '/api/dev/login-as', post('{"rol":"admin"}'));
 
@@ -34,16 +34,16 @@ describe('/api/dev/login-as', () => {
     expect(calls.at(-1)).toBe('admin');
   });
 
-  test('een onbekende rol of een extra veld: 400 VALIDATION', async () => {
+  test('an unknown role or an extra field: 400 VALIDATION', async () => {
     const app = createApp({ appOrigin: ORIGIN, roles: baseRoles, devLogin });
 
-    for (const body of ['{"rol":"baas"}', '{"rol":"user","x":1}', 'kapot']) {
+    for (const body of ['{"rol":"baas"}', '{"rol":"user","x":1}', 'broken']) {
       const response = await request(app, '/api/dev/login-as', post(body));
       expect([response.status, parseErrorBody(await response.json()).code]).toStrictEqual([400, 'VALIDATION']);
     }
   });
 
-  test('cross-site: geweigerd door de CSRF-controle, zoals elke POST', async () => {
+  test('cross-site: refused by the CSRF check, like every POST', async () => {
     const response = await request(
       createApp({ appOrigin: ORIGIN, roles: baseRoles, devLogin }),
       '/api/dev/login-as',

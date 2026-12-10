@@ -47,7 +47,7 @@ async function claimOne(tx: Tx): Promise<ClaimedRow | null> {
 export function mailBackoffSeconds(attempts: number): number {
   const index = Math.min(Math.max(attempts, 1), MAIL_BACKOFF_SECONDS.length) - 1;
   const seconds = MAIL_BACKOFF_SECONDS[index];
-  assert(seconds !== undefined, 'MAIL_BACKOFF_SECONDS is leeg');
+  assert(seconds !== undefined, 'MAIL_BACKOFF_SECONDS is empty');
   return seconds;
 }
 

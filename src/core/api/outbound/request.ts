@@ -28,7 +28,7 @@ const fail = (message: string): never => {
 function checkExpect(expect: readonly number[]): void {
   for (const status of expect) {
     if (!Number.isInteger(status) || status < 400 || status > 499 || status === 429) {
-      fail('expect mag alleen statussen 400–499 bevatten, niet 429');
+      fail('expect may only contain statuses 400–499, not 429');
     }
   }
 }
@@ -36,7 +36,7 @@ function checkExpect(expect: readonly number[]): void {
 function checkKey(key: string | undefined): void {
   if (key === undefined) return;
   if (key.length > MAX_ID_LENGTH || !KEY.test(key))
-    fail(`idempotencyKey moet 1 t/m ${String(MAX_ID_LENGTH)} zichtbare ASCII-tekens zijn`);
+    fail(`idempotencyKey must be 1 up to and including ${String(MAX_ID_LENGTH)} visible ASCII characters`);
 }
 
 // JSON.stringify returns undefined for e.g. a function; the lib type says only string.
@@ -46,14 +46,14 @@ function stringify(value: unknown): string | undefined {
 
 function jsonBody(method: OutboundMethod, body: unknown): string | undefined {
   if (body === undefined) return undefined;
-  if (!WITH_BODY.has(method)) fail('een body mag alleen bij POST, PUT of PATCH');
+  if (!WITH_BODY.has(method)) fail('a body is only allowed with POST, PUT or PATCH');
   let text: string | undefined;
   try {
     text = stringify(body);
   } catch {
-    return fail('de body is niet als JSON te schrijven');
+    return fail('the body cannot be written as JSON');
   }
-  return text ?? fail('de body is niet als JSON te schrijven');
+  return text ?? fail('the body cannot be written as JSON');
 }
 
 function headersFor(target: Target, body: string | undefined, key: string | undefined): Headers {
@@ -69,7 +69,7 @@ export function prepareCall<S extends z.ZodType, E extends number>(
   request: OutboundRequest<S, E>,
 ): PreparedCall<E> {
   const { method, idempotencyKey } = request;
-  if (!METHODS.has(method)) fail('onbekende methode');
+  if (!METHODS.has(method)) fail('unknown method');
   const expect = request.expect ?? [];
   checkExpect(expect);
   checkKey(idempotencyKey);

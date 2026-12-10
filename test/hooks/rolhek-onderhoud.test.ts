@@ -153,7 +153,7 @@ describe('B3: onderhoud aan, voorReview buiten altijdVragen: geen ask en geen de
       const decision = run(write(file, 'x', agent), true);
 
       expect([decision.deny, decision.ask]).toStrictEqual([[], []]);
-      expect(decision.context.join('\n')).toMatch(/onderhoud/i);
+      expect(decision.context.join('\n')).toMatch(/maintenance/i);
     },
   );
 
@@ -161,7 +161,7 @@ describe('B3: onderhoud aan, voorReview buiten altijdVragen: geen ask en geen de
     const decision = run(edit('docs/framework.md', ['# Framework', '# Kader'], agent), true);
 
     expect([decision.deny, decision.ask]).toStrictEqual([[], []]);
-    expect(decision.context.join('\n')).toMatch(/onderhoud/i);
+    expect(decision.context.join('\n')).toMatch(/maintenance/i);
   });
 });
 
@@ -218,7 +218,7 @@ describe('B3: altijdVragen ontbreekt of de modus staat uit: elke voorReview-gate
   test.each([false, undefined] as const)('B3: onderhoud %s: geen melding over onderhoud', (modus) => {
     const decision = run(write('docs/framework.md', 'x'), modus);
 
-    expect(decision.context.join('\n')).not.toMatch(/onderhoud/i);
+    expect(decision.context.join('\n')).not.toMatch(/maintenance/i);
   });
 });
 
@@ -365,7 +365,7 @@ type Uitkomst = 'onderhoud' | 'ask' | 'anders';
 function uitkomst(result: ReturnType<typeof runRolhek>): Uitkomst {
   if (result.status !== 0) return 'anders';
   if (result.stdout.includes('"permissionDecision":"ask"')) return 'ask';
-  return /onderhoud/i.test(result.stdout) ? 'onderhoud' : 'anders';
+  return /maintenance/i.test(result.stdout) ? 'onderhoud' : 'anders';
 }
 
 const VRIJ_PAD = 'scripts/kit/x.mjs';

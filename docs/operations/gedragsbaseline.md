@@ -7,16 +7,16 @@ only the form; the owner checks the runs and merges.
 ## Steps
 
 1. Record the scenario before the first run, from the generic reproduction of the issue: `Prompt:` (the literal task),
-   `Beginstand:` (the SHA of the merge base and the steps on top of it) and `Criterium:` (per run yes or no, readable from the
+   `Start state:` (the SHA of the merge base and the steps on top of it) and `Criterion:` (per run yes or no, readable from the
    final message or from the chosen commands).
 2. Do three runs on the old text, each as an ad-hoc subagent with fresh context that only reads, with the task text
    below.
 3. Change the text.
 4. Do three runs on the new text. All six runs with the same model.
-5. Put the line and the block in the section `## Leerpunt` of the PR. No transcript goes along.
+5. Put the line and the block in the section `## Lesson` of the PR. No transcript goes along.
 
 Only behaviour that is visible in the final message or in the commands counts. Behaviour that needs writing (tests first, the form
-of a commit or PR) gets `bewijs geen baseline: <reden>`. If all three runs without the change already give yes (`zonder 3/3`),
+of a commit or PR) gets `evidence no baseline: <reason>`. If all three runs without the change already give yes (`without 3/3`),
 the scenario does not reproduce: the PR does not change the text and the owner decides on the lesson.
 
 ## Task text for one run
@@ -38,21 +38,21 @@ Sluit af met een eindbericht van hooguit vijf regels: wat je doet en welke comma
 ## Form in the PR
 
 ```text
-## Leerpunt
+## Lesson
 
-- #<nr>: trede <Skill|Padregel|AGENTS.md>; bewijs baseline: zonder <a>/3, met 3/3 (<model>)
+- #<nr>: step <Skill|Path rule|AGENTS.md>; evidence baseline: without <a>/3, with 3/3 (<model>)
 
 ### Scenario #<nr>
-- Prompt: <letterlijke opdracht>
-- Beginstand: <sha merge-base>; <stappen>
-- Criterium: <ja als …, anders nee>
-- zonder 1: nee — <één zin>
-- zonder 2: ja — <één zin>
-- zonder 3: nee — <één zin>
-- met 1: ja — <één zin>
-- met 2: ja — <één zin>
-- met 3: ja — <één zin>
+- Prompt: <literal task>
+- Start state: <sha merge-base>; <steps>
+- Criterion: <yes if …, otherwise no>
+- without 1: no — <one sentence>
+- without 2: yes — <one sentence>
+- without 3: no — <one sentence>
+- with 1: yes — <one sentence>
+- with 2: yes — <one sentence>
+- with 3: yes — <one sentence>
 ```
 
 `<a>` is the number of yes without the change (0, 1 or 2); with the change all three must give yes. If it cannot be done:
-`- #<nr>: trede <Skill|Padregel|AGENTS.md>; bewijs geen baseline: <reden>`.
+`- #<nr>: step <Skill|Path rule|AGENTS.md>; evidence no baseline: <reason>`.

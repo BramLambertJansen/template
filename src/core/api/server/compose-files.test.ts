@@ -27,8 +27,8 @@ interface Fetchable {
 
 const roles = defineRoles({ planner: { beheer: false } });
 const seedAccounts = {
-  user: { email: 'gebruiker@files.test', name: 'Gebruiker' },
-  admin: { email: 'beheer@files.test', name: 'Beheerder' },
+  user: { email: 'user@files.test', name: 'User' },
+  admin: { email: 'admin@files.test', name: 'Admin' },
   planner: { email: 'planner@files.test', name: 'Planner' },
 } satisfies SeedAccounts<RoleOf<typeof roles>>;
 
@@ -42,9 +42,9 @@ const ENV: Env = {
   authDatabaseUrl: 'postgres://auth@db.example.test/app',
   jobsDatabaseUrl: 'postgres://jobs@db.example.test/app',
   authBaseUrl: 'https://auth.example.test',
-  authSecret: 'auth-geheim-voor-de-test-0123456789',
+  authSecret: 'auth-secret-for-the-test-0123456789',
   smtpUrl: 'smtp://mail.example.test:2525',
-  clientIpHeader: 'x-client-ip-van-de-test',
+  clientIpHeader: 'x-client-ip-of-the-test',
   webDir: undefined,
 };
 
@@ -73,10 +73,10 @@ function harness(appEnv: Env['appEnv']): Fetchable {
       closePool: vi.fn(() => Promise.resolve()),
       purgeExpired: () => Promise.resolve({ session: 0, verification: 0, rateLimit: 0 }),
     },
-    'test: alleen de onderdelen die de koppeling aanroept, geen echte Better Auth en geen pool',
+    'test: only the parts the integration calls, no real Better Auth and no pool',
   );
   const mailer = vi.fn<SendMail>(() => Promise.resolve());
-  const fakeTx = unsafeCast<Tx>({}, 'test: de nagebootste withUser gebruikt de transactie niet');
+  const fakeTx = unsafeCast<Tx>({}, 'test: the faked withUser does not use the transaction');
   const parts = {
     withUser: vi.fn<WithUser>(async (_actor, work) => work(fakeTx, { role: null })),
     pingDatabase: vi.fn<() => Promise<void>>(() => Promise.resolve()),
@@ -104,7 +104,7 @@ function harness(appEnv: Env['appEnv']): Fetchable {
 }
 
 // A token that does not match: where the route exists, it gives 403 (FORBIDDEN); where it does not, 404 (NOT_FOUND).
-const PATH = '/api/dev/files/onbekend-token';
+const PATH = '/api/dev/files/unknown-token';
 
 async function status(app: Fetchable, method: 'GET' | 'PUT'): Promise<[number, string]> {
   const response = await app.fetch(
@@ -119,9 +119,9 @@ async function status(app: Fetchable, method: 'GET' | 'PUT'): Promise<[number, s
   return [response.status, parseErrorBody(await response.json()).code];
 }
 
-describe('files/AC-2: de dev-route bestaat alleen bij APP_ENV=local of test', () => {
+describe('files/AC-2: the dev route exists only with APP_ENV=local or test', () => {
   test.each(['staging', 'production'] as const)(
-    'files/AC-2: %s geeft 404 NOT_FOUND op GET en PUT /api/dev/files/<token>',
+    'files/AC-2: %s gives 404 NOT_FOUND on GET and PUT /api/dev/files/<token>',
     async (appEnv) => {
       const app = harness(appEnv);
 
@@ -131,7 +131,7 @@ describe('files/AC-2: de dev-route bestaat alleen bij APP_ENV=local of test', ()
   );
 
   test.each(['local', 'test'] as const)(
-    'files/AC-2: %s heeft de route (een ongeldig token geeft 403 FORBIDDEN, geen 404)',
+    'files/AC-2: %s has the route (an invalid token gives 403 FORBIDDEN, not 404)',
     async (appEnv) => {
       const app = harness(appEnv);
 
@@ -152,9 +152,9 @@ function composeSpies(withFiles: boolean) {
       closePool: vi.fn(() => Promise.resolve()),
       purgeExpired: () => Promise.resolve({ session: 0, verification: 0, rateLimit: 0 }),
     },
-    'test: alleen de onderdelen die de koppeling aanroept, geen echte Better Auth en geen pool',
+    'test: only the parts the integration calls, no real Better Auth and no pool',
   );
-  const fakeTx = unsafeCast<Tx>({}, 'test: de nagebootste withUser gebruikt de transactie niet');
+  const fakeTx = unsafeCast<Tx>({}, 'test: the faked withUser does not use the transaction');
   const parts = {
     withUser: vi.fn<WithUser>(async (_actor, work) => work(fakeTx, { role: null })),
     pingDatabase: vi.fn<() => Promise<void>>(() => Promise.resolve()),
@@ -183,8 +183,8 @@ function composeSpies(withFiles: boolean) {
   return { auth, createServices, buildApp };
 }
 
-describe('create-server/AC-12: composeServer geeft de bestandsservice door aan createServices', () => {
-  test('create-server/AC-12: met config.files één createServices-aanroep met dezelfde auth en { files }, dezelfde service als files.service van buildApp', () => {
+describe('create-server/AC-12: composeServer passes the file service on to createServices', () => {
+  test('create-server/AC-12: with config.files one createServices call with the same auth and { files }, the same service as files.service of buildApp', () => {
     const { auth, createServices, buildApp } = composeSpies(true);
 
     expect(createServices).toHaveBeenCalledTimes(1);
@@ -197,7 +197,7 @@ describe('create-server/AC-12: composeServer geeft de bestandsservice door aan c
     expect(extra).toHaveProperty('files', service);
   });
 
-  test('create-server/AC-12: zonder config.files ontbreekt de sleutel files in het tweede argument', () => {
+  test('create-server/AC-12: without config.files the key files is missing from the second argument', () => {
     const { auth, createServices } = composeSpies(false);
 
     expect(createServices).toHaveBeenCalledTimes(1);

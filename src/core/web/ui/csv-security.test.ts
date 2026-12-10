@@ -59,25 +59,17 @@ test.each([
   ['"=1', '"""=1"'],
   ["'=1", "'=1"],
   ["'-5", "'-5"],
-  ['\n=1', '"\n=1"'],
-  ['\n-1', '"\n-1"'],
+  // CHANGED (spec csv-export, AC-13): '\n=1' and '\n-1' no longer stay unchanged; moved to the AC-13 tests below.
 ])('csv-export/AC-3: alleen het eerste teken telt, cel %j wordt %j', (value, expected) => {
   expect(cellOf(value)).toBe(expected);
 });
 
-// AC-3: the spec names only six characters; other (whitespace and Unicode) variants stay unchanged.
+// CHANGED (spec csv-export, AC-13): the table of not-named first characters pinned spaces, NBSP, U+200B, U+FEFF, U+000B,
+// U+000C, fullwidth and the leading-run cases as unchanged under AC-3; those moved to the AC-13 tests below with the new
+// expectation. U+2212 and U+2013 are no formula start and stay unchanged.
 test.each([
-  ['  =1', '  =1'],
-  [' =1', ' =1'],
-  ['​=1', '​=1'],
-  ['﻿=1', '﻿=1'],
-  ['\u000b=1', '\u000b=1'],
-  ['\u000c=1', '\u000c=1'],
-  ['＝1', '＝1'],
-  ['＋1', '＋1'],
-  ['−1', '−1'],
-  ['–1', '–1'],
-  ['＠x', '＠x'],
+  ['\u22121', '\u22121'],
+  ['\u20131', '\u20131'],
 ])('csv-export/AC-3: niet-genoemd eerste teken %j blijft ongewijzigd (%j)', (value, expected) => {
   expect(cellOf(value)).toBe(expected);
 });
@@ -95,7 +87,7 @@ test.each([
   ['Zeg "hoi"', '"Zeg ""hoi"""'],
   ['a;b', '"a;b"'],
   ['a=1', 'a=1'],
-  [' =Kop', ' =Kop'],
+  // CHANGED (spec csv-export, AC-13): header ' =Kop' now gets an apostrophe; moved to the AC-13 header tests below.
 ])('csv-export/AC-3: kop %j wordt %j', (header, expected) => {
   expect(headerOf(header)).toBe(expected);
 });
@@ -178,4 +170,135 @@ test('csv-export/AC-5: unicode in een gevaarlijke cel blijft ongewijzigd achter 
   expect(csv).toBe(`${BOM}Waarde\r\n'=é€😀`);
   const bytes = new TextEncoder().encode(csv);
   expect([...bytes.slice(0, 3)]).toStrictEqual([0xef, 0xbb, 0xbf]);
+});
+
+// AC-13: samples of the spec, each gets exactly one apostrophe in front of the original value.
+test.each([
+  [' =1', "' =1"],
+  ['  =1', "'  =1"],
+  ['\u00a0=1', "'\u00a0=1"],
+  ['\u200b=1', "'\u200b=1"],
+  ['\ufeff=1', "'\ufeff=1"],
+  ['\u2060+1', "'\u2060+1"],
+  ['\u202e=1', "'\u202e=1"],
+  ['\u2066-1', "'\u2066-1"],
+  ['\u00ad@x', "'\u00ad@x"],
+  ['\u000b=1', "'\u000b=1"],
+  [' \tx', "' \tx"],
+  ['\uff1d1', "'\uff1d1"],
+  ['\uff0b1', "'\uff0b1"],
+  ['\uff0d1', "'\uff0d1"],
+  ['\uff20x', "'\uff20x"],
+  ['\ufe661', "'\ufe661"],
+  ['\ufe621', "'\ufe621"],
+  ['\ufe631', "'\ufe631"],
+  ['\ufe6bx', "'\ufe6bx"],
+  [' \uff1d1', "' \uff1d1"],
+])('csv-export/AC-13: cell %j gets exactly one apostrophe', (value, expected) => {
+  expect(cellOf(value)).toBe(expected);
+});
+
+// AC-13: a leading LF is part of the run; AC-2 quoting follows the apostrophe.
+test.each([
+  ['\n=1', `"'\n=1"`],
+  ['\n-1', `"'\n-1"`],
+  [' =a;b', `"' =a;b"`],
+  ['\u200b=a"b', `"'\u200b=a""b"`],
+  ['\u2028=1', `'\u2028=1`],
+  ['\u2029+1', `'\u2029+1`],
+])('csv-export/AC-13: cell %j is neutralized and then quoted per AC-2 (%j)', (value, expected) => {
+  expect(cellOf(value)).toBe(expected);
+});
+
+// AC-13: the rest of the whitespace and invisible set, one per character of the spec ranges.
+test.each([
+  '\u000c',
+  '\u2000',
+  '\u2001',
+  '\u2009',
+  '\u200a',
+  '\u200c',
+  '\u200d',
+  '\u200e',
+  '\u200f',
+  '\u202a',
+  '\u202b',
+  '\u202c',
+  '\u202d',
+  '\u2067',
+  '\u2068',
+  '\u2069',
+  '\u3000',
+  '\u1680',
+  '\u202f',
+  '\u205f',
+])('csv-export/AC-13: leading %j before = gets an apostrophe', (lead) => {
+  expect(cellOf(`${lead}=1`)).toBe(`'${lead}=1`);
+});
+
+// AC-13: AC-3 applies on the very first character; the run rule never adds a second apostrophe.
+test.each([
+  ['=\u200b=1', "'=\u200b=1"],
+  ['\t =1', "'\t =1"],
+  ['\r =1', `"'\r =1"`],
+])('csv-export/AC-13: cell %j with an AC-3 first character gets exactly one apostrophe (%j)', (value, expected) => {
+  expect(cellOf(value)).toBe(expected);
+});
+
+// AC-13: the run stops at the first character that is not in the set; tab and CR end the run as formula starts.
+test.each([
+  [' \r=1', `"' \r=1"`],
+  [' \u200b\u00a0\u2060\u202e\ufeff\u00ad=1', "' \u200b\u00a0\u2060\u202e\ufeff\u00ad=1"],
+  ['\u200b \u00ad\n\u2066\uff1d1', `"'\u200b \u00ad\n\u2066\uff1d1"`],
+  [' \u200b\ufe6b1', "' \u200b\ufe6b1"],
+])('csv-export/AC-13: mixed run in %j gets one apostrophe (%j)', (value, expected) => {
+  expect(cellOf(value)).toBe(expected);
+});
+
+test('csv-export/AC-13: a very long run before a formula start gets exactly one apostrophe', () => {
+  const run = ' \u200b'.repeat(100_000);
+  const cell = cellOf(`${run}=1`);
+  expect(cell).toBe(`'${run}=1`);
+  expect(cell.length).toBe(run.length + 3);
+});
+
+test('csv-export/AC-13: a very long run without a start after it stays unchanged', () => {
+  const run = ' \u200b'.repeat(100_000);
+  expect(cellOf(`${run}a`)).toBe(`${run}a`);
+});
+
+// AC-13: unchanged cells.
+test.each([
+  ['\u22121', '\u22121'],
+  ['\u20131', '\u20131'],
+  [' a=1', ' a=1'],
+  ['  ', '  '],
+  ['\u200b', '\u200b'],
+  ['\u200b\u00a0', '\u200b\u00a0'],
+  [' x', ' x'],
+  ['\u200ba', '\u200ba'],
+  [" '=1", " '=1"],
+  [' 1+1', ' 1+1'],
+  ['\u2014=1', '\u2014=1'],
+])('csv-export/AC-13: cell %j stays unchanged (%j)', (value, expected) => {
+  expect(cellOf(value)).toBe(expected);
+});
+
+// AC-13: headers follow the same rules as cells.
+test.each([
+  [' =Kop', "' =Kop"],
+  ['\u200b+Kop', "'\u200b+Kop"],
+  ['\u00ad@Kop', "'\u00ad@Kop"],
+  ['\uff1dKop', "'\uff1dKop"],
+  ['\ufe6bKop', "'\ufe6bKop"],
+  ['\n-Kop', `"'\n-Kop"`],
+  [' =a;b', `"' =a;b"`],
+  [' a=Kop', ' a=Kop'],
+  ['\u2212Kop', '\u2212Kop'],
+])('csv-export/AC-13: header %j becomes %j', (header, expected) => {
+  expect(headerOf(header)).toBe(expected);
+});
+
+test('csv-export/AC-13: header made only of invisible characters still passes the non-empty check by trim and is unchanged', () => {
+  expect(headerOf('\u200b')).toBe('\u200b');
 });

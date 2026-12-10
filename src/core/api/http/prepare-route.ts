@@ -38,7 +38,7 @@ export async function runPreparedRoute<Services>(
   request: PreparedRequest<Services>,
 ): Promise<unknown> {
   const { prepare, contract } = route;
-  if (prepare === undefined) throw new Error('runPreparedRoute: alleen voor routes met prepare');
+  if (prepare === undefined) throw new Error('runPreparedRoute: only for routes with prepare');
   const { session, services } = request;
   const requestId = c.get('requestId');
   const actor = { userId: session.userId, sessionStrength: session.sessionStrength };
@@ -57,7 +57,7 @@ export async function runPreparedRoute<Services>(
     // An unexpected prepare error the handler did not claim does not vanish silently (only the fixed allowlist).
     const lost = bound.unclaimedError();
     if (lost !== null)
-      logUnexpectedError({ requestId, route: routeName, label: 'route: fout uit prepare niet opgehaald' }, lost.error);
+      logUnexpectedError({ requestId, route: routeName, label: 'route: error from prepare not picked up' }, lost.error);
   }
 }
 

@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { WORDS } from '../../rails/hooks/lib/bilingual.mjs';
 import { expectAbsent } from '../support/absence';
 import {
   docsKrimp,
@@ -437,18 +438,30 @@ describe('spec-koppen: AC-5 de sjablonen', () => {
   const koppen = (inhoud: string) => [...inhoud.matchAll(/^## (.+?)\s*$/gm)].map((match) => match[1] ?? '');
   const VOLLE = ['docs/specs/_template.md', 'scripts/kit/templates/spec.md.tmpl'];
   const ALLE = [...VOLLE, 'docs/specs/_mini.md'];
+  // The English name of each Dutch heading, from the pairs of concept `specHeading` (rails/hooks/lib/bilingual.mjs).
+  const engels = (koppenLijst: readonly string[]) =>
+    koppenLijst.map((kop) => WORDS.specHeading?.pairs.find(([dutch]) => dutch === kop)?.[1] ?? kop);
 
+  // CHANGED (spec-koppen/AC-5, english-conversion-strings/AC-31): the templates carry the English headings since part Y;
+  // the set is compared with the English names of KOPPEN_VOL and KOPPEN_MINI (the lists stay Dutch in the code).
+  // AC text holds: the reader reads the heading pair of the shared word table, so the headings are still those lists.
   test('spec-koppen/AC-5: KOPPEN_VOL is als verzameling gelijk aan de koppen van _template.md en spec.md.tmpl', () => {
-    for (const pad of VOLLE) expect([...new Set(koppen(lees(pad)))].sort(), pad).toEqual([...KOPPEN_VOL].sort());
+    for (const pad of VOLLE)
+      expect([...new Set(koppen(lees(pad)))].sort(), pad).toEqual(engels([...KOPPEN_VOL]).sort());
     expect([...KOPPEN_VOL].sort()).toEqual([...VOL].sort());
   });
 
+  // CHANGED (spec-koppen/AC-5, english-conversion-strings/AC-31): as above, for the mini template. AC text holds: the
+  // English heading is the pair of the Dutch one in the shared word table.
   test('spec-koppen/AC-5: KOPPEN_MINI is als verzameling gelijk aan de koppen van _mini.md', () => {
-    expect([...new Set(koppen(lees('docs/specs/_mini.md')))].sort()).toEqual([...KOPPEN_MINI].sort());
+    expect([...new Set(koppen(lees('docs/specs/_mini.md')))].sort()).toEqual(engels([...KOPPEN_MINI]).sort());
     expect([...KOPPEN_MINI].sort()).toEqual([...MINI].sort());
   });
 
-  test('spec-koppen/AC-5: geen sjabloon zegt "weglaten" of "laat ... weg", elk noemt "n.v.t. — reden"', () => {
+  // CHANGED (spec-koppen/AC-5, english-conversion-strings/AC-31): the templates are English; "n.v.t. — reden" becomes
+  // "n/a — reason" and English absence assertions stand beside the Dutch ones. AC text holds: "n/a" is the pair of
+  // "n.v.t." in the shared word table and the templates still never propose leaving a heading out.
+  test('spec-koppen/AC-5: no template says "weglaten", "laat ... weg", "omit" or "leave ... out", each names "n/a — reason"', () => {
     for (const pad of ALLE) {
       const inhoud = lees(pad);
       expectAbsent(inhoud, /weglaten/i, { recognizes: ['weglaten', 'Weglaten'] });
@@ -456,7 +469,12 @@ describe('spec-koppen: AC-5 de sjablonen', () => {
         recognizes: ['laat je weg', 'Laat de kop weg', 'laat het weg'],
         allows: ['laat `goedgekeurd` toe. Weg is kort', 'laat de kop staan'],
       });
-      expect(inhoud, pad).toContain('n.v.t. — reden');
+      expectAbsent(inhoud, /\bomit/i, { recognizes: ['omit', 'Omit', 'You may omit'] });
+      expectAbsent(inhoud, /\bleave\b[^.!?\n]*\bout\b/i, {
+        recognizes: ['leave it out', 'Leave the heading out', 'leave out'],
+        allows: ['leave the heading in place', 'out of scope'],
+      });
+      expect(inhoud, pad).toContain('n/a — reason');
     }
   });
 
@@ -492,8 +510,12 @@ describe('spec-koppen: AC-5 de sjablonen', () => {
     });
   });
 
+  // CHANGED (spec-koppen/AC-5, english-conversion-strings/AC-31): the red case renames the English heading and compares
+  // with the English names, so it is not green merely because the template is English. AC text holds: the check still
+  // sees a template that misses a heading.
   test('spec-koppen/AC-5: de toets ziet een sjabloon dat een kop mist of weglaten voorstelt', () => {
-    const kaal = lees('docs/specs/_template.md').replace('## Koppeling', '## Koppeling en meer');
-    expect([...new Set(koppen(kaal))].sort()).not.toEqual([...KOPPEN_VOL].sort());
+    const kaal = lees('docs/specs/_template.md').replace('## Integration', '## Integration and more');
+    expect(kaal).not.toBe(lees('docs/specs/_template.md'));
+    expect([...new Set(koppen(kaal))].sort()).not.toEqual(engels([...KOPPEN_VOL]).sort());
   });
 });

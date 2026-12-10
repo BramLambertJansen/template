@@ -65,7 +65,7 @@ n/a — no external service.
 No screens. Messages verbatim:
 
 - check-docs: `.claude/gates.json: template is geen { "repository": "<owner>/<repo>" }`; `.claude/gates.json: template ontbreekt`; `.claude/gates.json: onderhoud.repository (<a>) verschilt van template.repository (<b>)`.
-- role gate: `gh issue create buiten de leerpuntvorm: template.repository ontbreekt in .claude/gates.json (ADR 0059)`.
+- role gate: `gh issue create outside the lesson form: template.repository is missing from .claude/gates.json (ADR 0059)`.
 - check-core: `✗ check-core: template.repository ontbreekt of is ongeldig in .claude/gates.json`.
 - check-migrations: `template.repository ontbreekt of is ongeldig in origin/main:.claude/gates.json`.
 - app-init: `.claude/gates.json: template.repository ontbreekt`.

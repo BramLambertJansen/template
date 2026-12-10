@@ -105,21 +105,21 @@ n/a — no external service.
 - All visible text verbatim. Each piece goes after the existing refusal or message, with a semicolon and space
   before it:
   - #736, after the WS-04 refusal, only if `merge` is in the value of `--head` of `gh pr create`:
-    `het woord merge in een branchnaam telt hier mee (R-ROLE-11): kies een branchnaam zonder dat woord (spec rolhek-leerpunten/AC-5)`
+    `the word merge in a branch name counts here (R-ROLE-11): choose a branch name without that word (spec rolhek-leerpunten/AC-5)`
   - #962, after the refusal of a network form, if a pattern from the affected group of the anchor is not in the local
-    list: `je lokale .claude/settings.json en settings.local.json missen in sandbox.excludedCommands:
-    <patronen>, dus ook deze vorm draait in de sandbox; de eigenaar werkt de hoofdcheckout bij naar main
+    list: `sandbox.excludedCommands of your local .claude/settings.json and settings.local.json lacks:
+    <patterns>, so this form runs in the sandbox too; the owner updates the main checkout to main
     (docs/ENVIRONMENT.md, "Grens van de sandbox") (spec rolhek-leerpunten/AC-6)`
   - #962, in the output of `sessionStart`: `De lokale .claude/settings.json wijkt af van main in
     sandbox.excludedCommands (ontbreekt: <patronen>); commit en push in de vorm die het rolhek eist draaien dan in de
     sandbox. Eigenaar: werk de hoofdcheckout bij naar main (spec rolhek-leerpunten/AC-7).`
-  - #962, after the refusal of a network form in a command with more than one segment: `niets van dit commando is
-    uitgevoerd, ook de andere delen niet: draai elk deel als eigen aanroep (spec rolhek-leerpunten/AC-8)`
+  - #962, after the refusal of a network form in a command with more than one segment: `nothing of this command ran,
+    the other parts neither: run each part as its own call (spec rolhek-leerpunten/AC-8)`
   - #960, only for the developer, after every refusal of `git cherry-pick`, `git apply`, `git format-patch` or
-    `git merge`, whatever the reason: `overnemen uit een commit kan met git checkout <sha> -- <paden> (expliciete paden),
-    anders doet de hoofdsessie het (spec rolhek-leerpunten/AC-9)`
-  - #960, after `is een bestaande test` if `bestaand` gives `'zonder-origin'`: `(origin/main en het anker onleesbaar,
-    daarom telt elk testbestand als bestaand: draai git fetch origin) (spec rolhek-leerpunten/AC-10)`
+    `git merge`, whatever the reason: `taking over from a commit works with git checkout <sha> -- <paths> (explicit paths),
+    otherwise the main session does it (spec rolhek-leerpunten/AC-9)`
+  - #960, after `is een bestaande test` if `bestaand` gives `'zonder-origin'`: `(origin/main and the anchor unreadable,
+    so every test file counts as existing: run git fetch origin) (spec rolhek-leerpunten/AC-10)`
 
 ## Acceptance criteria
 

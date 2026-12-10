@@ -1,12 +1,12 @@
 import { expect, test, vi } from 'vitest';
 import { createReadiness } from './readiness.ts';
 
-test('een synchrone fout wordt bewaard als niet klaar; na de cachetijd kan de controle herstellen', async () => {
+test('a synchronous error is kept as not ready; after the cache time the check can recover', async () => {
   let now = 0;
   const check = vi
     .fn<() => Promise<void>>()
     .mockImplementationOnce(() => {
-      throw new Error('verbinding kon niet worden gestart');
+      throw new Error('connection could not be started');
     })
     .mockResolvedValue(undefined);
   const ready = createReadiness(check, { timeoutMs: 100, cacheMs: 1000, now: () => now });
@@ -20,9 +20,9 @@ test('een synchrone fout wordt bewaard als niet klaar; na de cachetijd kan de co
   expect(check).toHaveBeenCalledTimes(2);
 });
 
-test('gelijktijdige aanvragen delen ook een synchroon falende controle', async () => {
+test('concurrent requests also share a synchronously failing check', async () => {
   const check = vi.fn<() => Promise<void>>(() => {
-    throw new Error('controle mislukt');
+    throw new Error('check failed');
   });
   const ready = createReadiness(check, { timeoutMs: 100, cacheMs: 0 });
 
@@ -30,12 +30,12 @@ test('gelijktijdige aanvragen delen ook een synchroon falende controle', async (
   expect(check).toHaveBeenCalledTimes(1);
 });
 
-test('een synchrone fout na een geslaagde controle blokkeert latere controles niet', async () => {
+test('a synchronous error after a successful check does not block later checks', async () => {
   const check = vi
     .fn<() => Promise<void>>()
     .mockResolvedValueOnce(undefined)
     .mockImplementationOnce(() => {
-      throw new Error('tijdelijke fout');
+      throw new Error('temporary error');
     })
     .mockResolvedValue(undefined);
   const ready = createReadiness(check, { timeoutMs: 100, cacheMs: 0 });

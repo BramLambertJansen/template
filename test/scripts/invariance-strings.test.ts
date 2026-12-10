@@ -12,6 +12,7 @@ import {
   ROOT,
   cleanUp,
   commit,
+  loadChecks,
   makeRepo,
   rangeFromBase,
   runCli,
@@ -143,6 +144,164 @@ describe('english-conversion-strings/AC-1: string literals of a code file under 
     expect(run.status, run.output).toBe(1);
     expect(run.output).toContain(line(run.sha, item.file, 'A4: regex flags changed: "u" -> "iu"'));
   });
+});
+
+// Prettier side effects of a translated literal's new length or content: a trailing comma added or dropped before a
+// closing `)`, `]` or `}`, and a switch between `"…"` and `'…'`. Only these two pass under `strings`; an array hole, a
+// template literal, a real token change next to a reflow and a non-trailing comma stay differences, and kind `comments`
+// (tokenCompare with references) stays byte-strict. Samples are neutral English: the subject is not Dutch input (D14).
+interface ReflowCase {
+  name: string;
+  old: string;
+  new: string;
+}
+
+const REFLOW_GREEN: ReflowCase[] = [
+  {
+    name: 'a call that collapses to one line and drops its trailing comma',
+    old: "f(\n  'a long sample sentence that no longer fits on a single line of eighty columns',\n  x,\n);",
+    new: "f('short', x);",
+  },
+  {
+    name: 'a call that breaks over lines and gains a trailing comma',
+    old: "f('short', x);",
+    new: "f(\n  'a long sample sentence that no longer fits on a single line of eighty columns',\n  x,\n);",
+  },
+  {
+    name: 'an array that collapses to one line and drops its trailing comma',
+    old: "const a = [\n  'a long sample sentence that no longer fits on a single line of eighty columns',\n  x,\n];",
+    new: "const a = ['short', x];",
+  },
+  {
+    name: 'an array that breaks over lines and gains a trailing comma',
+    old: "const a = ['short', x];",
+    new: "const a = [\n  'a long sample sentence that no longer fits on a single line of eighty columns',\n  x,\n];",
+  },
+  {
+    name: 'an object literal that collapses to one line and drops its trailing comma',
+    old: "const o = {\n  label: 'a long sample sentence that no longer fits on a single line of eighty columns',\n  x,\n};",
+    new: "const o = { label: 'short', x };",
+  },
+  {
+    name: 'an object literal that breaks over lines and gains a trailing comma',
+    old: "const o = { label: 'short', x };",
+    new: "const o = {\n  label: 'a long sample sentence that no longer fits on a single line of eighty columns',\n  x,\n};",
+  },
+  {
+    name: 'a double-quoted literal with an apostrophe that becomes single-quoted',
+    old: 'const s = "the turn\'s text";',
+    new: "const s = 'turn text';",
+  },
+  {
+    name: 'a single-quoted literal that becomes double-quoted with an apostrophe',
+    old: "const s = 'plain';",
+    new: 'const s = "it\'s plain";',
+  },
+];
+
+const REFLOW_RED: ReflowCase[] = [
+  { name: 'a string literal that becomes a template literal', old: "const s = 'text';", new: 'const s = `text`;' },
+  { name: 'a template literal that becomes a string literal', old: 'const s = `text`;', new: "const s = 'text';" },
+  { name: 'an array hole `[a,,]` that becomes `[a]`', old: 'const a = [x, ,];', new: 'const a = [x];' },
+  { name: 'an array hole `[a,,]` that becomes `[a,]`', old: 'const a = [x, ,];', new: 'const a = [x,];' },
+  { name: 'an array hole `[,]` that becomes `[]`', old: 'const a = [,];', new: 'const a = [];' },
+  {
+    name: 'a dropped trailing comma together with a removed argument',
+    old: "f(\n  'a long sample sentence that no longer fits on a single line of eighty columns',\n  x,\n  y,\n);",
+    new: "f('short', x);",
+  },
+  {
+    name: 'a dropped trailing comma together with a renamed argument',
+    old: "f(\n  'a long sample sentence that no longer fits on a single line of eighty columns',\n  x,\n);",
+    new: "f('short', y);",
+  },
+  {
+    name: 'a removed comma and element that are not trailing',
+    old: "const a = ['text', x];",
+    new: "const a = ['text'];",
+  },
+  {
+    name: 'a removed non-trailing comma inside a call when only the last one may go',
+    old: "f('text', g(x, y), z);",
+    new: "f('text', g(x), z);",
+  },
+];
+
+async function stringsOn(item: ReflowCase): Promise<string[] | null> {
+  const stringsCompare = await loadStringsCompare();
+  return stringsCompare(`${item.old}\n`, `${item.new}\n`, { file: 'src/a.ts', prefixes: [] });
+}
+
+describe('english-conversion-strings/AC-1: Prettier reflow of a translated literal under `strings`', () => {
+  test.each(REFLOW_GREEN)('english-conversion-strings/AC-1: $name reports nothing', async (item) => {
+    expect(await stringsOn(item)).toEqual([]);
+  });
+
+  test.each(REFLOW_RED)('english-conversion-strings/AC-1: $name is an A4 tokens difference', async (item) => {
+    const differences = await stringsOn(item);
+    expect(differences, 'a .ts file has a check under `strings`').not.toBeNull();
+    const label = `expected a difference starting with tokens:; got ${JSON.stringify(differences)}`;
+    expect(startsWithOne(differences ?? [], ['tokens:']), label).toBe(true);
+  });
+
+  // Pure reflows without a literal text change, so only the comma or the delimiter can make these red.
+  const PURE_REFLOW: ReflowCase[] = [
+    { name: 'a dropped trailing comma in a call', old: 'f(\n  x,\n  y,\n);', new: 'f(x, y);' },
+    { name: 'an added trailing comma in an array', old: 'const a = [x, y];', new: 'const a = [\n  x,\n  y,\n];' },
+    { name: 'a dropped trailing comma in an object', old: 'const o = {\n  x,\n  y,\n};', new: 'const o = { x, y };' },
+    {
+      name: 'a double-quoted literal that becomes single-quoted',
+      old: 'const s = "plain";',
+      new: "const s = 'plain';",
+    },
+    {
+      name: 'a single-quoted literal that becomes double-quoted',
+      old: "const s = 'plain';",
+      new: 'const s = "plain";',
+    },
+  ];
+
+  test.each(PURE_REFLOW)('english-conversion-strings/AC-1: $name reports nothing under `strings`', async (item) => {
+    expect(await stringsOn(item)).toEqual([]);
+  });
+
+  test('english-conversion-strings/AC-1: a binding-pattern hole `[a, ,]` that becomes `[a]` stays red', async () => {
+    const differences = await stringsOn({ name: '', old: 'const [x, ,] = y;', new: 'const [x] = y;' });
+    expect(startsWithOne(differences ?? [], ['tokens:'])).toBe(true);
+  });
+
+  test('english-conversion-strings/AC-1: an object inside a template substitution may lose its trailing comma', async () => {
+    expect(await stringsOn({ name: '', old: 'const s = `${f({ x, })}`;', new: 'const s = `${f({ x })}`;' })).toEqual(
+      [],
+    );
+  });
+
+  test('english-conversion-strings/AC-1: a directive after a dropped trailing comma stays at its place', async () => {
+    const old = "f(\n  'a long sample sentence',\n  x,\n);\n// @ts-expect-error\ng();";
+    expect(await stringsOn({ name: '', old, new: "f('short', x);\n// @ts-expect-error\ng();" })).toEqual([]);
+  });
+
+  test('english-conversion-strings/AC-1: a directive moved past a dropped trailing comma stays red', async () => {
+    const old = "// @ts-expect-error\nf(\n  'a long sample sentence',\n  x,\n);\ng();";
+    const differences = await stringsOn({ name: '', old, new: "f('short', x);\n// @ts-expect-error\ng();" });
+    expect(startsWithOne(differences ?? [], ['directive'])).toBe(true);
+  });
+
+  test('english-conversion-strings/AC-1: a JSX attribute switching its quotes reports nothing', async () => {
+    const stringsCompare = await loadStringsCompare();
+    const options = { file: 'src/a.tsx', prefixes: [] };
+    expect(stringsCompare('const e = <B title="it\'s" />;\n', "const e = <B title='its' />;\n", options)).toEqual([]);
+  });
+
+  test.each(PURE_REFLOW)(
+    'english-conversion-strings/AC-1: under kind `comments` $name stays a tokens difference',
+    async (item) => {
+      const checks = await loadChecks();
+      const differences = checks.tokenCompare(`${item.old}\n`, `${item.new}\n`, { file: 'src/a.ts', references: true });
+      const label = `expected a difference starting with tokens:; got ${JSON.stringify(differences)}`;
+      expect(startsWithOne(differences, ['tokens:']), label).toBe(true);
+    },
+  );
 });
 
 describe('english-conversion-strings/AC-2: references, placeholders, symbols and prefixes inside a literal', () => {

@@ -25,9 +25,9 @@ function caught(run: () => unknown): Error {
     run();
   } catch (error) {
     if (error instanceof Error) return error;
-    return new Error(`geen Error gegooid: ${String(error)}`);
+    return new Error(`no Error thrown: ${String(error)}`);
   }
-  throw new Error('readEnv gooide niet');
+  throw new Error('readEnv did not throw');
 }
 
 // The message lines in the format of readEnv: '- <pad>: <regel>'.
@@ -48,7 +48,7 @@ function expectAccepted(value: string, options?: SecretOptions): void {
 
 function expectRejected(rule: string, options?: SecretOptions): void {
   const error = caught(() => readPartner(options));
-  expect(error.message).toContain('Ongeldige omgeving (app-env)');
+  expect(error.message).toContain('Invalid environment (app-env)');
   expect(issueLines(error)).toContain(`- ${KEY}: ${rule}`);
 }
 
@@ -56,31 +56,31 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-describe('secret(): regels per omgeving', () => {
+describe('secret(): rules per environment', () => {
   const missing = ENVS.flatMap(
     (appEnv) =>
       [
-        [appEnv, 'ontbreekt', undefined],
-        [appEnv, 'leeg', ''],
+        [appEnv, 'missing', undefined],
+        [appEnv, 'empty', ''],
       ] as const,
   );
 
   test.each(missing)(
-    'geheimen-in-env/AC-1: %s, %s → precies één melding verplicht',
+    'geheimen-in-env/AC-1: %s, %s → exactly one message mandatory',
     (appEnv: AppEnvName, _label: string, value: string | undefined) => {
       stub(appEnv, value);
 
       const error = caught(() => readPartner({ livePattern: /^partner_live_/, testPattern: /^partner_test_/ }));
 
-      expect(issueLines(error)).toStrictEqual([`- ${KEY}: verplicht`]);
+      expect(issueLines(error)).toStrictEqual([`- ${KEY}: mandatory`]);
     },
   );
 
   test.each([
     ['local', null],
     ['test', null],
-    ['staging', 'korter dan 32 bytes'],
-    ['production', 'korter dan 32 bytes'],
+    ['staging', 'shorter than 32 bytes'],
+    ['production', 'shorter than 32 bytes'],
   ] as const)('geheimen-in-env/AC-2: 28 bytes in %s → %s', (appEnv: AppEnvName, rule: string | null) => {
     const short = 'ab12'.repeat(7);
     stub(appEnv, short);
@@ -89,18 +89,18 @@ describe('secret(): regels per omgeving', () => {
     else expectRejected(rule);
   });
 
-  test('geheimen-in-env/AC-2: minBytes 64 weigert 40 bytes in staging', () => {
+  test('geheimen-in-env/AC-2: minBytes 64 refuses 40 bytes in staging', () => {
     stub('staging', geldig);
 
-    expectRejected('korter dan 64 bytes', { minBytes: 64 });
+    expectRejected('shorter than 64 bytes', { minBytes: 64 });
   });
 
   test.each([
     ['local', null],
     ['test', null],
-    ['staging', 'bevat een demo-waarde'],
-    ['production', 'bevat een demo-waarde'],
-  ] as const)('geheimen-in-env/AC-3: demo-waarde in %s → %s', (appEnv: AppEnvName, rule: string | null) => {
+    ['staging', 'contains a demo value'],
+    ['production', 'contains a demo value'],
+  ] as const)('geheimen-in-env/AC-3: demo value in %s → %s', (appEnv: AppEnvName, rule: string | null) => {
     const demo = `${geldig}-Demo`;
     stub(appEnv, demo);
 
@@ -109,11 +109,11 @@ describe('secret(): regels per omgeving', () => {
   });
 
   test.each([
-    ['local', 'live-sleutel buiten production'],
-    ['test', 'live-sleutel buiten production'],
-    ['staging', 'live-sleutel buiten production'],
+    ['local', 'live key outside production'],
+    ['test', 'live key outside production'],
+    ['staging', 'live key outside production'],
     ['production', null],
-  ] as const)('geheimen-in-env/AC-4: live-sleutel in %s → %s', (appEnv: AppEnvName, rule: string | null) => {
+  ] as const)('geheimen-in-env/AC-4: live key in %s → %s', (appEnv: AppEnvName, rule: string | null) => {
     const live = `partner_live_${geldig}`;
     const options = { livePattern: /^partner_live_/ };
     stub(appEnv, live);
@@ -126,8 +126,8 @@ describe('secret(): regels per omgeving', () => {
     ['local', null],
     ['test', null],
     ['staging', null],
-    ['production', 'testsleutel in production'],
-  ] as const)('geheimen-in-env/AC-5: testsleutel in %s → %s', (appEnv: AppEnvName, rule: string | null) => {
+    ['production', 'test key in production'],
+  ] as const)('geheimen-in-env/AC-5: test key in %s → %s', (appEnv: AppEnvName, rule: string | null) => {
     const testKey = `partner_test_${geldig}`;
     const options = { testPattern: /^partner_test_/ };
     stub(appEnv, testKey);
@@ -137,8 +137,8 @@ describe('secret(): regels per omgeving', () => {
   });
 });
 
-describe('secret(): melding zonder waarde', () => {
-  test('geheimen-in-env/AC-6: drie geschonden regels in staging, geen deel van de waarde, geen cause', () => {
+describe('secret(): message without the value', () => {
+  test('geheimen-in-env/AC-6: three broken rules in staging, no part of the value, no cause', () => {
     // Too short (20 bytes), contains 'demo' (case-insensitive) and matches livePattern. Capitals in the value so that
     // the fixed rule text ('live-sleutel', 'demo-waarde') is itself no substring of the value.
     const value = 'partner_LIVE_Demo_q7';
@@ -147,9 +147,9 @@ describe('secret(): melding zonder waarde', () => {
     const error = caught(() => readPartner({ livePattern: /^partner_LIVE_/ }));
 
     expect(issueLines(error)).toStrictEqual([
-      `- ${KEY}: korter dan 32 bytes`,
-      `- ${KEY}: bevat een demo-waarde`,
-      `- ${KEY}: live-sleutel buiten production`,
+      `- ${KEY}: shorter than 32 bytes`,
+      `- ${KEY}: contains a demo value`,
+      `- ${KEY}: live key outside production`,
     ]);
     const leaked = substrings4(value).filter((part) => error.message.includes(part));
     expect(leaked).toStrictEqual([]);
@@ -157,8 +157,8 @@ describe('secret(): melding zonder waarde', () => {
   });
 });
 
-describe('Secret: lekt niet bij serialiseren', () => {
-  test('geheimen-in-env/AC-7: alleen reveal() geeft de waarde', () => {
+describe('Secret: does not leak when serialised', () => {
+  test('geheimen-in-env/AC-7: only reveal() gives the value', () => {
     stub('local', geldig);
     const k = readPartner().PARTNER_API_KEY;
     // As unknown: this way the test checks the runtime, not what the type promises. String() and a template literal
@@ -166,9 +166,9 @@ describe('Secret: lekt niet bij serialiseren', () => {
     const loose: unknown = k;
 
     expect(k.reveal()).toBe(geldig);
-    expect(String(loose)).toBe('[geheim]');
-    expect(JSON.stringify({ k })).toBe('{"k":"[geheim]"}');
-    expect(inspect(k)).toBe('[geheim]');
+    expect(String(loose)).toBe('[secret]');
+    expect(JSON.stringify({ k })).toBe('{"k":"[secret]"}');
+    expect(inspect(k)).toBe('[secret]');
     // { ...k } copies exactly the own enumerable keys; there may be none.
     expect(Reflect.ownKeys(k)).toStrictEqual([]);
     const clone: unknown = structuredClone(k);
@@ -177,46 +177,46 @@ describe('Secret: lekt niet bij serialiseren', () => {
   });
 });
 
-describe('secret(): configuratiefout bij opstart', () => {
+describe('secret(): configuration error at startup', () => {
   test.each([
-    ['minBytes 16', { minBytes: 16 }, 'secret(): minBytes lager dan 32'],
+    ['minBytes 16', { minBytes: 16 }, 'secret(): minBytes lower than 32'],
     ['minBytes 32.5', { minBytes: 32.5 }, 'secret(): minBytes'],
-    ['livePattern met vlag g', { livePattern: /x/g }, 'secret(): patroon met vlag g of y'],
-    ['testPattern met vlag g', { testPattern: /x/g }, 'secret(): patroon met vlag g of y'],
-    ['livePattern met vlag y', { livePattern: /x/y }, 'secret(): patroon met vlag g of y'],
+    ['livePattern with flag g', { livePattern: /x/g }, 'secret(): pattern with flag g or y'],
+    ['testPattern with flag g', { testPattern: /x/g }, 'secret(): pattern with flag g or y'],
+    ['livePattern with flag y', { livePattern: /x/y }, 'secret(): pattern with flag g or y'],
   ] as const)(
-    'geheimen-in-env/AC-8: %s faalt ook in local',
+    'geheimen-in-env/AC-8: %s fails in local too',
     (_label: string, options: SecretOptions, message: string) => {
       stub('local', geldig);
 
       const error = caught(() => readPartner(options));
 
       expect(error.message).toContain(message);
-      expect(error.message).not.toContain('nog niet gebouwd');
-      expect(error.message).not.toContain('Ongeldige omgeving');
+      expect(error.message).not.toContain('not yet built');
+      expect(error.message).not.toContain('Invalid environment');
     },
   );
 });
 
-describe('readEnv met schemafunctie: APP_ENV eerst', () => {
+describe('readEnv with a schema function: APP_ENV first', () => {
   test.each([
-    ['ontbreekt', undefined],
-    ['onbekend', 'prod'],
+    ['missing', undefined],
+    ['unknown', 'prod'],
   ] as const)(
-    'geheimen-in-env/AC-9: APP_ENV %s → fout en functie niet aangeroepen',
+    'geheimen-in-env/AC-9: APP_ENV %s → error and function not called',
     (_label: string, appEnv: string | undefined) => {
       stub(appEnv, geldig);
       const build = vi.fn(() => z.object({ [KEY]: z.string() }));
 
       const error = caught(() => readEnv(build));
 
-      expect(error.message).toContain('Ongeldige omgeving (app-env)');
+      expect(error.message).toContain('Invalid environment (app-env)');
       expect(issueLines(error).some((line) => line.startsWith('- APP_ENV: '))).toBe(true);
       expect(build).not.toHaveBeenCalled();
     },
   );
 
-  test.each(ENVS)('geheimen-in-env/AC-9: APP_ENV %s komt als ctx.appEnv binnen', (appEnv: AppEnvName) => {
+  test.each(ENVS)('geheimen-in-env/AC-9: APP_ENV %s arrives as ctx.appEnv', (appEnv: AppEnvName) => {
     stub(appEnv, geldig);
     const seen: string[] = [];
 
@@ -229,12 +229,12 @@ describe('readEnv met schemafunctie: APP_ENV eerst', () => {
   });
 });
 
-describe('regressie: bestaande vorm blijft werken', () => {
+describe('regression: the existing form keeps working', () => {
   test.each([
-    ['ontbreekt', undefined],
-    ['onbekend', 'prod'],
+    ['missing', undefined],
+    ['unknown', 'prod'],
   ] as const)(
-    'geheimen-in-env/AC-10: gewoon schema leest APP_ENV niet (APP_ENV %s)',
+    'geheimen-in-env/AC-10: a plain schema does not read APP_ENV (APP_ENV %s)',
     (_label: string, appEnv: string | undefined) => {
       stub(appEnv, geldig);
 
@@ -242,7 +242,7 @@ describe('regressie: bestaande vorm blijft werken', () => {
     },
   );
 
-  test('geheimen-in-env/AC-10: AUTH_SECRET blijft string met dezelfde meldingen', () => {
+  test('geheimen-in-env/AC-10: AUTH_SECRET stays a string with the same messages', () => {
     const production = {
       APP_ENV: 'production',
       APP_ORIGIN: 'https://app.example.com',
@@ -258,8 +258,8 @@ describe('regressie: bestaande vorm blijft werken', () => {
     expect(parseEnv(production).authSecret).toBe(geldig);
     const error = caught(() => parseEnv({ ...production, AUTH_SECRET: 'ab12-Demo' }));
     expect(issueLines(error)).toStrictEqual([
-      '- AUTH_SECRET: korter dan 32 bytes',
-      '- AUTH_SECRET: bevat een demo-waarde',
+      '- AUTH_SECRET: shorter than 32 bytes',
+      '- AUTH_SECRET: contains a demo value',
     ]);
   });
 });

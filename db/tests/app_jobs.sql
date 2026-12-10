@@ -36,44 +36,44 @@ $$;
 create function pg_temp.jobs_rechten() returns setof text language plpgsql stable as $$
 begin
   if not exists (select 1 from pg_catalog.pg_roles where rolname = 'app_jobs') then
-    return next 'rol app_jobs ontbreekt';
+    return next 'role app_jobs missing';
     return;
   end if;
   return query
   select v.regel from (
-    select format('%s op %I.%I', p.recht, n.nspname, c.relname) as regel
+    select format('%s on %I.%I', p.recht, n.nspname, c.relname) as regel
     from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
     cross join (values ('SELECT'), ('INSERT'), ('UPDATE'), ('DELETE'), ('TRUNCATE'), ('REFERENCES'), ('TRIGGER')) p (recht)
     where c.relkind in ('r', 'p', 'v', 'm', 'f') and n.nspname in ('public', 'app', 'better_auth')
       and pg_catalog.has_table_privilege('app_jobs', c.oid, p.recht)
     union all
-    select format('kolomrecht %s op %I.%I', p.recht, n.nspname, c.relname)
+    select format('column privilege %s on %I.%I', p.recht, n.nspname, c.relname)
     from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
     cross join (values ('SELECT'), ('INSERT'), ('UPDATE'), ('REFERENCES')) p (recht)
     where c.relkind in ('r', 'p', 'v', 'm', 'f') and n.nspname in ('public', 'app', 'better_auth')
       and pg_catalog.has_any_column_privilege('app_jobs', c.oid, p.recht)
     union all
-    select format('usage op reeks %I.%I', n.nspname, c.relname)
+    select format('usage on sequence %I.%I', n.nspname, c.relname)
     from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
     where c.relkind = 'S' and n.nspname in ('public', 'app', 'better_auth')
-      -- CASE: anders kan de planner de functie op een niet-reeks aanroepen vóór het filter op relkind.
+      -- CASE: otherwise the planner may call the function on a non-sequence before the filter on relkind.
       and case when c.relkind = 'S' then pg_catalog.has_sequence_privilege('app_jobs', c.oid, 'USAGE') else false end
   ) v order by v.regel collate "C";
 end $$;
 
-select ok(pg_catalog.pg_has_role('app_migrator', 'app_jobs', 'set'), 'testomgeving: app_migrator mag SET ROLE app_jobs (db/init/02-test-tools.sql)');
+select ok(pg_catalog.pg_has_role('app_migrator', 'app_jobs', 'set'), 'test environment: app_migrator may SET ROLE app_jobs (db/init/02-test-tools.sql)');
 
 -- jobs/AC-11: role attributes.
-select is((select count(*)::integer from pg_catalog.pg_roles where rolname = 'app_jobs'), 1, 'app_jobs: de rol bestaat (jobs/AC-11)');
+select is((select count(*)::integer from pg_catalog.pg_roles where rolname = 'app_jobs'), 1, 'app_jobs: the role exists (jobs/AC-11)');
 select results_eq(
   $$select rolcanlogin, rolinherit, rolsuper, rolcreaterole, rolcreatedb, rolbypassrls from pg_catalog.pg_roles where rolname = 'app_jobs'$$,
   $$values (true, false, false, false, false, false)$$,
-  'app_jobs: login, noinherit, geen superuser, createrole, createdb of bypassrls (jobs/AC-11)'
+  'app_jobs: login, noinherit, no superuser, createrole, createdb or bypassrls (jobs/AC-11)'
 );
 select is(
   (select count(*)::integer from pg_catalog.pg_auth_members m join pg_catalog.pg_roles u on u.oid = m.member where u.rolname = 'app_jobs'),
   0,
-  'app_jobs: lid van geen enkele rol (jobs/AC-11)'
+  'app_jobs: member of no role at all (jobs/AC-11)'
 );
 select is(pg_temp.role_setting('app_jobs', 'statement_timeout'), '5s', 'app_jobs: statement_timeout 5s (jobs/AC-11)');
 select is(pg_temp.role_setting('app_jobs', 'idle_in_transaction_session_timeout'), '10s', 'app_jobs: idle_in_transaction_session_timeout 10s (jobs/AC-11)');
@@ -83,38 +83,38 @@ select is(
   (select case when exists (select 1 from pg_catalog.pg_roles where rolname = 'app_jobs')
           then pg_catalog.has_database_privilege('app_jobs', pg_catalog.current_database(), 'connect') else false end),
   true,
-  'app_jobs: connect op de database (jobs/AC-12)'
+  'app_jobs: connect on the database (jobs/AC-12)'
 );
 select is(
   (select case when exists (select 1 from pg_catalog.pg_roles where rolname = 'app_jobs')
           then pg_catalog.has_schema_privilege('app_jobs', 'app', 'usage') else false end),
   true,
-  'app_jobs: usage op schema app (jobs/AC-12)'
+  'app_jobs: usage on schema app (jobs/AC-12)'
 );
 select is(
   (select case when exists (select 1 from pg_catalog.pg_roles where rolname = 'app_jobs')
           then pg_catalog.has_schema_privilege('app_jobs', 'better_auth', 'usage') else true end),
   false,
-  'app_jobs: geen usage op schema better_auth (jobs/AC-12)'
+  'app_jobs: no usage on schema better_auth (jobs/AC-12)'
 );
 select is(
   (select case when exists (select 1 from pg_catalog.pg_roles where rolname = 'app_jobs')
           then pg_catalog.has_schema_privilege('app_jobs', 'app', 'create') or pg_catalog.has_schema_privilege('app_jobs', 'public', 'create')
           else true end),
   false,
-  'app_jobs: geen create op app of public (jobs/AC-12)'
+  'app_jobs: no create on app or public (jobs/AC-12)'
 );
-select is(array(select pg_temp.jobs_rechten()), '{}'::text[], 'app_jobs: geen enkel tabel- of kolomrecht in public, app en better_auth (jobs/AC-12)');
+select is(array(select pg_temp.jobs_rechten()), '{}'::text[], 'app_jobs: no table or column privilege at all in public, app and better_auth (jobs/AC-12)');
 
 -- jobs/AC-14: as app_jobs its client functions and tables are closed (42501).
-select is(left(pg_temp.try_as('app_jobs', $$select app.current_user_id()$$), 5), '42501', 'app_jobs: select app.current_user_id() faalt met 42501 (jobs/AC-14)');
-select is(left(pg_temp.try_as('app_jobs', $$select app.assign_role('x', 'y')$$), 5), '42501', 'app_jobs: select app.assign_role(...) faalt met 42501 (jobs/AC-14)');
-select is(left(pg_temp.try_as('app_jobs', $$select * from app.audit_log$$), 5), '42501', 'app_jobs: select * from app.audit_log faalt met 42501 (jobs/AC-14)');
+select is(left(pg_temp.try_as('app_jobs', $$select app.current_user_id()$$), 5), '42501', 'app_jobs: select app.current_user_id() fails with 42501 (jobs/AC-14)');
+select is(left(pg_temp.try_as('app_jobs', $$select app.assign_role('x', 'y')$$), 5), '42501', 'app_jobs: select app.assign_role(...) fails with 42501 (jobs/AC-14)');
+select is(left(pg_temp.try_as('app_jobs', $$select * from app.audit_log$$), 5), '42501', 'app_jobs: select * from app.audit_log fails with 42501 (jobs/AC-14)');
 select is(
   (select string_agg(left(pg_temp.try_as('app_jobs', t.stmt), 5), ',' order by t.nr)
    from (values (1, 'select * from app.retention'), (2, 'select * from public.user_roles'), (3, 'select * from better_auth.session')) t (nr, stmt)),
   '42501,42501,42501',
-  'app_jobs: ook app.retention, public.user_roles en better_auth.session zijn dicht (42501, jobs/AC-14)'
+  'app_jobs: app.retention, public.user_roles and better_auth.session are closed too (42501, jobs/AC-14)'
 );
 
 select * from finish();

@@ -32,15 +32,15 @@ const TRAITS = {
 } as const satisfies Record<keyof IntegrationTraits, TraitRule>;
 
 const fail = (name: string, rule: string): never => {
-  throw new IntegrationConfigError(`registerIntegrations: koppeling ${JSON.stringify(name)}: ${rule}`);
+  throw new IntegrationConfigError(`registerIntegrations: integration ${JSON.stringify(name)}: ${rule}`);
 };
 
 function checkName(name: string, seen: ReadonlySet<string>): void {
-  if (!NAME.test(name)) fail(name, 'naam moet voldoen aan /^[a-z][a-z0-9-]*$/');
+  if (!NAME.test(name)) fail(name, 'name must match /^[a-z][a-z0-9-]*$/');
   if (name.length > INTEGRATION_NAME_MAX_LENGTH) {
-    fail(name, `naam is langer dan INTEGRATION_NAME_MAX_LENGTH (${String(INTEGRATION_NAME_MAX_LENGTH)})`);
+    fail(name, `name is longer than INTEGRATION_NAME_MAX_LENGTH (${String(INTEGRATION_NAME_MAX_LENGTH)})`);
   }
-  if (seen.has(name)) fail(name, 'dubbele naam');
+  if (seen.has(name)) fail(name, 'duplicate name');
 }
 
 function checkHosts(def: IntegrationDef): void {
@@ -48,33 +48,33 @@ function checkHosts(def: IntegrationDef): void {
     allowedHosts(def.hosts);
   } catch (error) {
     if (!(error instanceof OutboundConfigError)) throw error;
-    fail(def.name, `hosts klopt niet (${error.message})`);
+    fail(def.name, `hosts is not valid (${error.message})`);
   }
 }
 
 // The error for one trait, or null if the value is allowed.
 function traitProblem(rule: TraitRule, value: unknown): string | null {
   const values: readonly unknown[] = rule.list ? (Array.isArray(value) ? Array.from<unknown>(value) : []) : [value];
-  if (rule.list && values.length === 0) return 'moet een lijst met minstens één waarde zijn';
-  if (!values.every((item) => typeof item === 'string' && rule.known.includes(item))) return 'onbekende waarde';
+  if (rule.list && values.length === 0) return 'must be a list with at least one value';
+  if (!values.every((item) => typeof item === 'string' && rule.known.includes(item))) return 'unknown value';
   if (!values.every((item) => typeof item === 'string' && rule.built.includes(item))) {
-    return 'waarde heeft nog geen bouwsteen (OV-6)';
+    return 'value has no building block yet (OV-6)';
   }
   return null;
 }
 
 function checkTraits(def: IntegrationDef): void {
   const traits: unknown = def.traits;
-  if (typeof traits !== 'object' || traits === null) return fail(def.name, 'kenmerken ontbreken');
+  if (typeof traits !== 'object' || traits === null) return fail(def.name, 'traits are missing');
   const rules: Readonly<Record<string, TraitRule>> = TRAITS;
   const given = new Map<string, unknown>(Object.entries(traits));
   for (const key of given.keys()) {
-    if (!(key in rules)) fail(def.name, `onbekend kenmerk ${key}`);
+    if (!(key in rules)) fail(def.name, `unknown trait ${key}`);
   }
   for (const [key, rule] of Object.entries(rules)) {
-    if (!given.has(key)) fail(def.name, `kenmerk ${key} ontbreekt`);
+    if (!given.has(key)) fail(def.name, `trait ${key} is missing`);
     const problem = traitProblem(rule, given.get(key));
-    if (problem !== null) fail(def.name, `kenmerk ${key}: ${problem}`);
+    if (problem !== null) fail(def.name, `trait ${key}: ${problem}`);
   }
 }
 
@@ -137,7 +137,7 @@ export function registerIntegrations(list: readonly IntegrationDef[]): Integrati
       const def = defs.get(name);
       if (def === undefined) {
         throw new IntegrationConfigError(
-          `integrations.client: koppeling ${JSON.stringify(name)} staat niet in het register`,
+          `integrations.client: integration ${JSON.stringify(name)} is not in the registry`,
         );
       }
       return createIntegrationClient(def, config);

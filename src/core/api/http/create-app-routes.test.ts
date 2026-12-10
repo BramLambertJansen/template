@@ -24,59 +24,59 @@ function start(...routes: ReturnType<typeof route>[]) {
 }
 
 const dubbel = (nieuw: string, eerste: string) =>
-  new Error(`createApp: dubbele route ${nieuw} (zelfde methode en pad als ${eerste})`);
+  new Error(`createApp: duplicate route ${nieuw} (same method and path as ${eerste})`);
 const botst = (methodPad: string) =>
   new Error(
-    `createApp: route ${methodPad} botst met een corepad; het eerste segment mag geen health, ready, auth, dev, parameter of * zijn`,
+    `createApp: route ${methodPad} clashes with a core path; the first segment may not be health, ready, auth, dev, a parameter or *`,
   );
 
-describe('route-valkuilen/AC-1: dubbele routes', () => {
-  test('route-valkuilen/AC-1: GET /x/:id en GET /x/:slug zijn dubbel', () => {
+describe('route-valkuilen/AC-1: duplicate routes', () => {
+  test('route-valkuilen/AC-1: GET /x/:id and GET /x/:slug are duplicates', () => {
     expect(start(route('GET', '/x/:id'), route('GET', '/x/:slug'))).toThrow(dubbel('GET /x/:slug', 'GET /x/:id'));
   });
 
-  test('route-valkuilen/AC-1: precies hetzelfde contractpad twee keer is dubbel', () => {
+  test('route-valkuilen/AC-1: exactly the same contract path twice is a duplicate', () => {
     expect(start(route('GET', '/x/:id'), route('GET', '/x/:id'))).toThrow(dubbel('GET /x/:id', 'GET /x/:id'));
   });
 
-  test('route-valkuilen/AC-1: twee keer hetzelfde statische pad is dubbel', () => {
+  test('route-valkuilen/AC-1: the same static path twice is a duplicate', () => {
     expect(start(route('POST', '/notes'), route('POST', '/notes'))).toThrow(dubbel('POST /notes', 'POST /notes'));
   });
 
-  test('route-valkuilen/AC-1: een patroonparameter /x/:id{[0-9]+} naast /x/:slug is dubbel', () => {
+  test('route-valkuilen/AC-1: a pattern parameter /x/:id{[0-9]+} next to /x/:slug is a duplicate', () => {
     expect(start(route('GET', '/x/:slug'), route('GET', '/x/:id{[0-9]+}'))).toThrow(
       dubbel('GET /x/:id{[0-9]+}', 'GET /x/:slug'),
     );
   });
 
-  test('route-valkuilen/AC-1: GET /x/:id? naast GET /x is dubbel (Hono vangt met /x/:id? ook /x)', () => {
+  test('route-valkuilen/AC-1: GET /x/:id? next to GET /x is a duplicate (with /x/:id? Hono also catches /x)', () => {
     expect(start(route('GET', '/x/:id?'), route('GET', '/x'))).toThrow(dubbel('GET /x', 'GET /x/:id?'));
   });
 
-  test('route-valkuilen/AC-1: GET /x/:id? naast GET /x/:slug is dubbel', () => {
+  test('route-valkuilen/AC-1: GET /x/:id? next to GET /x/:slug is a duplicate', () => {
     expect(start(route('GET', '/x/:slug'), route('GET', '/x/:id?'))).toThrow(dubbel('GET /x/:id?', 'GET /x/:slug'));
   });
 
-  test('route-valkuilen/AC-1: de volgorde maakt niet uit: GET /x vóór GET /x/:id? is ook dubbel', () => {
+  test('route-valkuilen/AC-1: the order does not matter: GET /x before GET /x/:id? is also a duplicate', () => {
     expect(start(route('GET', '/x'), route('GET', '/x/:id?'))).toThrow(dubbel('GET /x/:id?', 'GET /x'));
   });
 });
 
-describe('route-valkuilen/AC-2: toegestane combinaties', () => {
-  test('route-valkuilen/AC-2: GET /x/:id en DELETE /x/:id (andere methode, zelfde pad) starten', () => {
+describe('route-valkuilen/AC-2: allowed combinations', () => {
+  test('route-valkuilen/AC-2: GET /x/:id and DELETE /x/:id (different method, same path) start', () => {
     expect(start(route('GET', '/x/:id'), route('DELETE', '/x/:id'))).not.toThrow();
   });
 
-  test('route-valkuilen/AC-2: GET /x/:id en GET /x/:id/y (zelfde methode, ander pad) starten', () => {
+  test('route-valkuilen/AC-2: GET /x/:id and GET /x/:id/y (same method, different path) start', () => {
     expect(start(route('GET', '/x/:id'), route('GET', '/x/:id/y'))).not.toThrow();
   });
 
-  test('route-valkuilen/AC-2: een statisch segment naast een parameter (GET /x/new en GET /x/:id) start', () => {
+  test('route-valkuilen/AC-2: a static segment next to a parameter (GET /x/new and GET /x/:id) starts', () => {
     expect(start(route('GET', '/x/new'), route('GET', '/x/:id'))).not.toThrow();
   });
 });
 
-describe('route-valkuilen/AC-3: gereserveerde eerste segmenten', () => {
+describe('route-valkuilen/AC-3: reserved first segments', () => {
   test.each<[Method, `/${string}`]>([
     ['GET', '/health'],
     ['GET', '/ready'],
@@ -87,35 +87,35 @@ describe('route-valkuilen/AC-3: gereserveerde eerste segmenten', () => {
     ['PUT', '/dev/files/:token'],
     ['GET', '/dev'],
     ['DELETE', '/health/deep'],
-  ])('route-valkuilen/AC-3: %s %s botst met een corepad, ook zonder ready, devLogin en files', (method, path) => {
+  ])('route-valkuilen/AC-3: %s %s clashes with a core path, also without ready, devLogin and files', (method, path) => {
     expect(start(route(method, path))).toThrow(botst(`${method} ${path}`));
   });
 });
 
-describe('route-valkuilen/AC-4: een parameter of * als eerste segment', () => {
-  test('route-valkuilen/AC-4: GET /:slug botst met een corepad', () => {
+describe('route-valkuilen/AC-4: a parameter or * as the first segment', () => {
+  test('route-valkuilen/AC-4: GET /:slug clashes with a core path', () => {
     expect(start(route('GET', '/:slug'))).toThrow(botst('GET /:slug'));
   });
 
-  test('route-valkuilen/AC-4: GET /:id{[0-9]+} (patroonparameter) botst met een corepad', () => {
+  test('route-valkuilen/AC-4: GET /:id{[0-9]+} (pattern parameter) clashes with a core path', () => {
     expect(start(route('GET', '/:id{[0-9]+}'))).toThrow(botst('GET /:id{[0-9]+}'));
   });
 
-  test('route-valkuilen/AC-4: GET /* botst met een corepad', () => {
+  test('route-valkuilen/AC-4: GET /* clashes with a core path', () => {
     expect(start(route('GET', '/*'))).toThrow(botst('GET /*'));
   });
 
-  test('route-valkuilen/AC-4: GET /*/x botst met een corepad', () => {
+  test('route-valkuilen/AC-4: GET /*/x clashes with a core path', () => {
     expect(start(route('GET', '/*/x'))).toThrow(botst('GET /*/x'));
   });
 });
 
-describe('route-valkuilen/AC-5: de vergelijking is per segment', () => {
-  test('route-valkuilen/AC-5: GET /healthz, GET /devices en GET /authors/:id starten', () => {
+describe('route-valkuilen/AC-5: the comparison is per segment', () => {
+  test('route-valkuilen/AC-5: GET /healthz, GET /devices and GET /authors/:id start', () => {
     expect(start(route('GET', '/healthz'), route('GET', '/devices'), route('GET', '/authors/:id'))).not.toThrow();
   });
 
-  test('route-valkuilen/AC-5: gereserveerde woorden verderop in het pad zijn toegestaan (GET /x/health)', () => {
+  test('route-valkuilen/AC-5: reserved words further along the path are allowed (GET /x/health)', () => {
     expect(start(route('GET', '/x/health'), route('GET', '/x/:id/auth'))).not.toThrow();
   });
 });

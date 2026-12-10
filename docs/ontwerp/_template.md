@@ -1,44 +1,44 @@
-# Ontwerp: <bron>
+# Design: <source>
 
-Mappingdocument van de skill `ontwerp-overnemen` (spec [ontwerp-overnemen](../template/specs/ontwerp-overnemen.md)). Kopieer dit
-sjabloon naar `docs/ontwerp/<bron>.md` en verwijs ernaar vanuit de spec van de PR die de stijl overneemt. Screenshots en
-meetuitvoer komen niet in de repo (OV-1); noem hier alleen herkomst, datum en het pad.
+Mapping document of the skill `ontwerp-overnemen` (spec [ontwerp-overnemen](../template/specs/ontwerp-overnemen.md)). Copy this
+template to `docs/ontwerp/<bron>.md` and link to it from the spec of the PR that adopts the style. Screenshots and
+measurement output do not go into the repo (OV-1); name only the origin, the date and the path here.
 
-## Bron
+## Source
 
-- Soort: HTML-bestand / URL / afbeelding / geen (bestaande stijl)
-- Herkomst: <van wie, waar vandaan; wie de rechten heeft>
-- Datum: <JJJJ-MM-DD>
-- Gemeten: ja (`node scripts/kit/ontwerp-meten.mjs`) / nee (statisch gelezen of geschat uit een afbeelding)
-- Uitvoer: `.runner-output/ontwerp/<naam>/` (375.png, 1280.png, stijlen.json; niet gecommit)
-- Modus: geen invoer / bestaande stijl plus referentie / stylingrefactor (alleen als de opdracht dat letterlijk vraagt)
+- Kind: HTML file / URL / image / none (existing style)
+- Origin: <from whom, from where; who holds the rights>
+- Date: <YYYY-MM-DD>
+- Measured: yes (`node scripts/kit/ontwerp-meten.mjs`) / no (read statically or estimated from an image)
+- Output: `.runner-output/ontwerp/<naam>/` (375.png, 1280.png, stijlen.json; not committed)
+- Mode: no input / existing style plus reference / styling refactor (only when the task literally asks for it)
 
 ## Tokens
 
-Alleen semantische tokens uit `node scripts/kit/feiten.mjs tokens`. Een gewijzigde bestaande waarde noemt ook de oude
-waarde.
+Only semantic tokens from `node scripts/kit/feiten.mjs tokens`. A changed existing value also names the old
+value.
 
-| Referentie | Token | Waarde licht | Waarde donker | Contrast |
+| Reference | Token | Light value | Dark value | Contrast |
 |---|---|---|---|---|
-| <bijv. merkblauw van de knoppen> | `--primary` | `oklch(…)` | `oklch(…)` | <bijv. 5,1:1 op `--primary-foreground`> |
+| <e.g. brand blue of the buttons> | `--primary` | `oklch(…)` | `oklch(…)` | <e.g. 5.1:1 on `--primary-foreground`> |
 
-## Componenten
+## Components
 
 | Element | Component | Variant |
 |---|---|---|
-| <bijv. primaire knop in de kop> | `Button` | `default` |
+| <e.g. primary button in the header> | `Button` | `default` |
 
-## Voorgestelde varianten
+## Proposed variants
 
-Elementen zonder passend component of variant, met het voorstel via de skill `nieuw-component`. Geen: "Geen".
+Elements without a fitting component or variant, with the proposal through the skill `nieuw-component`. None: "None".
 
-## Lettertypen
+## Fonts
 
-| Familie | Versie | Licentie | Herkomst |
+| Family | Version | Licence | Origin |
 |---|---|---|---|
-| <bijv. Inter> | <bijv. 4.1> | OFL 1.1 / Apache 2.0 | <eigenaar of Fontsource-tarball uit `registry.npmjs.org`> |
+| <e.g. Inter> | <e.g. 4.1> | OFL 1.1 / Apache 2.0 | <owner or Fontsource tarball from `registry.npmjs.org`> |
 
-## Bewust buiten
+## Deliberately left out
 
-Wat niet is overgenomen en waarom (bijv. een kleur die geen 4,5:1 haalt, een maat buiten de schaal, een effect zonder
+What was not adopted and why (e.g. a colour that does not reach 4.5:1, a size outside the scale, an effect without a
 token).

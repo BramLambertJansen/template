@@ -25,7 +25,7 @@ describe('logUnexpectedError', () => {
     spy.mockReset();
   });
 
-  test('logt precies één keer, met een string en een plain object met alleen toegestane velden', () => {
+  test('logs exactly once, with a string and a plain object with only allowed fields', () => {
     logUnexpectedError({ requestId: 'req-1', route: '/api/notes/:id', label: 'route' }, pgError());
 
     expect(spy).toHaveBeenCalledOnce();
@@ -42,23 +42,23 @@ describe('logUnexpectedError', () => {
     });
   });
 
-  test('een AppError-achtige of SQLSTATE-code blijft, een vrije tekstcode niet', () => {
+  test('an AppError-like or SQLSTATE code stays, a free text code does not', () => {
     logUnexpectedError({ requestId: 'r' }, Object.assign(new Error('x'), { code: 'ECONNRESET' }));
-    logUnexpectedError({ requestId: 'r' }, Object.assign(new Error('x'), { code: 'tekst met spaties alice' }));
+    logUnexpectedError({ requestId: 'r' }, Object.assign(new Error('x'), { code: 'text with spaces alice' }));
 
     expect(JSON.stringify(spy.mock.calls)).not.toContain('ECONNRESET');
-    expect(JSON.stringify(spy.mock.calls)).not.toContain('spaties');
+    expect(JSON.stringify(spy.mock.calls)).not.toContain('spaces');
     expect(spy.mock.calls[0]?.[1]).not.toHaveProperty('code');
   });
 
-  test('de constructor-naam komt als errorClass in de log', () => {
+  test('the constructor name ends up in the log as errorClass', () => {
     class VerbindingFout extends Error {}
     logUnexpectedError({ requestId: 'r' }, new VerbindingFout('x'));
 
     expect(spy.mock.calls[0]?.[1]).toMatchObject({ errorClass: 'VerbindingFout' });
   });
 
-  test('geen e-mailadres, SQL, stack, detail of cause in enig argument', () => {
+  test('no email address, SQL, stack, detail or cause in any argument', () => {
     logUnexpectedError({ requestId: 'req-2', route: '/api/users' }, pgError());
 
     const logged = JSON.stringify(spy.mock.calls);
@@ -81,8 +81,8 @@ describe('logUnexpectedError', () => {
     }
   });
 
-  test('niet-Error waarden crashen niet en lekken niets', () => {
-    for (const waarde of [`fout voor ${EMAIL}`, { message: EMAIL, detail: EMAIL }, null, undefined, 42]) {
+  test('non-Error values do not crash and leak nothing', () => {
+    for (const waarde of [`error for ${EMAIL}`, { message: EMAIL, detail: EMAIL }, null, undefined, 42]) {
       spy.mockClear();
       expect(() => {
         logUnexpectedError({ requestId: 'r' }, waarde);
@@ -93,7 +93,7 @@ describe('logUnexpectedError', () => {
     }
   });
 
-  test('een kapotte fout (gooiende getter of Proxy) laat de functie niet gooien', () => {
+  test('a broken error (throwing getter or Proxy) does not make the function throw', () => {
     const getter = new Error('x');
     Object.defineProperty(getter, 'code', {
       get() {
@@ -125,15 +125,15 @@ describe('logUnexpectedError', () => {
     expect(JSON.stringify(spy.mock.calls)).not.toContain('alice');
   });
 
-  test('een AppError-code komt in het logobject', () => {
+  test('an AppError code ends up in the log object', () => {
     logUnexpectedError({ requestId: 'r' }, new AppError('LAST_ADMIN'));
 
     expect(spy.mock.calls[0]?.[1]).toEqual({ requestId: 'r', errorClass: 'AppError', code: 'LAST_ADMIN' });
   });
 
-  test('een gooiende console.error breekt het request ook niet', () => {
+  test('a throwing console.error does not break the request either', () => {
     spy.mockImplementation(() => {
-      throw new Error('stderr dicht');
+      throw new Error('stderr closed');
     });
 
     expect(() => {

@@ -340,7 +340,7 @@ the reviewer checks.
   quoted object names, expressions and other SQL forms are critical work (ADR 0062 point 2, R-WORK-05): in an app first a decision PR. The fixed
   reference to `better_auth."user" (id)` stays allowed. A retention registration has exactly the order
   NO FORCE → one row for the new table → FORCE; separate or repeated toggles are refused. The mini spec has the heading
-  "Datawijzigingen (met grants)". A nested `CLAUDE.md` or `AGENTS.md` falls outside. An unknown path outside `gates` and outside `src/`, `docs/` and `db/` (such as `.vscode/` or `.mcp.json`) falls outside. The path check of the merge script
+  "Data changes (with grants)". A nested `CLAUDE.md` or `AGENTS.md` falls outside. An unknown path outside `gates` and outside `src/`, `docs/` and `db/` (such as `.vscode/` or `.mcp.json`) falls outside. The path check of the merge script
   keeps applying to every owner path in the PR. The scope follows ADR 0062.
 - **Decision PR:** one or more ADRs and specs that get an owner status (also `vervangen door NNNN` or `vervallen`, or new content of an approved spec), without `.claude/decisions.json`, code or other files: only documents in `docs/adr/` and `docs/specs/` that themselves get a decision, also no index or other document. Building follows in a next PR. In an app this is the route for critical work (ADR 0062 point 2); in the template only for those who want to submit a decision separately (ADR 0090 point 4).
 - If the PR fits neither, that is a finding of the reviewer; a decision record no longer exists (ADR 0063).
@@ -634,7 +634,7 @@ points to a test path or check name. `feiten.mjs specs` already shows that id at
 For a spec with a built AC, `check-docs` refuses a repo path that does not exist
 without `(vervallen)`, `(nieuw)` or `(voorbeeld)` after it (the marker may be on the next line), except inside the
 list item of an AC not yet built. Without a base (no `origin/main`, no merge base or a shallow clone on main)
-`pnpm ratchet` is red locally and in CI with `geen basis: …`; fetch it with `git fetch origin main` (spec gate-basis). On main
+`pnpm ratchet` is red locally and in CI with `no base: …`; fetch it with `git fetch origin main` (spec gate-basis). On main
 itself, with a clean worktree, the gates compare the last commit with its first parent (`scripts/kit/basis.mjs`).
 
 **Existing `gebouwd` lines** (also `gebouwd # #<n>`) are read by all checks as `goedgekeurd`; leaving them unchanged is allowed,

@@ -23,7 +23,7 @@ export function createIntegrationClient(def: IntegrationDef, config: Integration
       request: OutboundRequest<S, E>,
     ): Promise<OutboundResult<S, E>> => {
       if (outboundForbidden()) {
-        throw new OutboundForbiddenError('client.call: geen partneraanroep binnen withUser of afterCommit (R-CODE-12)');
+        throw new OutboundForbiddenError('client.call: no partner call inside withUser or afterCommit (R-CODE-12)');
       }
       assertReading(reading, def.name);
       if (!reading.enabled) {

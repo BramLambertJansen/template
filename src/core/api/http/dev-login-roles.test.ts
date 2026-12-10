@@ -21,8 +21,8 @@ function post(body: string) {
   };
 }
 
-describe('/api/dev/login-as met een rollenregister', () => {
-  test('rollenregister/AC-15: elke rol uit het register geeft 204 en de sessiecookie van die rol', async () => {
+describe('/api/dev/login-as with a role registry', () => {
+  test('rollenregister/AC-15: every role from the registry returns 204 and the session cookie of that role', async () => {
     const seen: string[] = [];
     const devLogin: DevLogin = (role) => {
       seen.push(role);
@@ -41,7 +41,7 @@ describe('/api/dev/login-as met een rollenregister', () => {
     expect(seen).toStrictEqual([...roles.names]);
   });
 
-  test('rollenregister/AC-15: een rol buiten het register of een andere schrijfwijze is 400 VALIDATION, devLogin niet aangeroepen', async () => {
+  test('rollenregister/AC-15: a role outside the registry or a different spelling is 400 VALIDATION, devLogin not called', async () => {
     const devLogin = vi.fn<DevLogin>(() => Promise.resolve([]));
     const app = createApp({ appOrigin: ORIGIN, roles, devLogin });
 
@@ -60,19 +60,20 @@ describe('/api/dev/login-as met een rollenregister', () => {
     expect(devLogin).not.toHaveBeenCalled();
   });
 
-  test('rollenregister/AC-15: een extra veld of een kapotte body is 400 VALIDATION (.strict())', async () => {
+  test('rollenregister/AC-15: an extra field or a broken body is 400 VALIDATION (.strict())', async () => {
     const app = createApp({ appOrigin: ORIGIN, roles, devLogin: () => Promise.resolve([]) });
 
-    for (const body of ['{"rol":"planner","x":1}', 'kapot']) {
+    for (const body of ['{"rol":"planner","x":1}', 'broken']) {
       const response = await request(app, '/api/dev/login-as', post(body));
 
       expect([response.status, parseErrorBody(await response.json()).code], body).toStrictEqual([400, 'VALIDATION']);
     }
   });
 
-  test('rollenregister/AC-15: een dev-login die faalt (rol zonder seed-account) geeft 500 INTERNAL_ERROR zonder details', async () => {
+  test('rollenregister/AC-15: a dev login that fails (role without a seed account) returns 500 INTERNAL_ERROR without details', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    const devLogin: DevLogin = () => Promise.reject(new Error('dev-login: /sign-in/email mislukte (draait de seed?)'));
+    const devLogin: DevLogin = () =>
+      Promise.reject(new Error('dev-login: /sign-in/email failed (is the seed running?)'));
     const app = createApp({ appOrigin: ORIGIN, roles, devLogin });
 
     const response = await request(app, '/api/dev/login-as', post('{"rol":"planner"}'));
@@ -83,7 +84,7 @@ describe('/api/dev/login-as met een rollenregister', () => {
     expect(text).not.toContain('seed');
   });
 
-  test('rollenregister/AC-15: zonder devLogin (buiten local) bestaat de route niet, ook met een register', async () => {
+  test('rollenregister/AC-15: without devLogin (outside local) the route does not exist, even with a registry', async () => {
     const response = await request(
       createApp({ appOrigin: ORIGIN, roles }),
       '/api/dev/login-as',

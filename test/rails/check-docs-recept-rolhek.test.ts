@@ -72,7 +72,7 @@ describe('agent-recepten: agentinstructies', () => {
       'docs:recept-rolhek:.claude/agents/y.md:git push -u origin HEAD',
       'docs:recept-rolhek:.claude/skills/x/SKILL.md:git push -u origin HEAD',
     ]);
-    expect(fout[0]?.message).toContain('weigert het rolhek: Netwerkvorm');
+    expect(fout[0]?.message).toContain('weigert het rolhek: Network form');
     expect(fout.find((v) => v.key.includes('SKILL.md'))?.message).toContain('.claude/skills/x/SKILL.md:1:');
     expect(await found({ '.claude/skills/x/SKILL.md': 'Push met `git push origin HEAD`.\n' })).toStrictEqual([]);
   });

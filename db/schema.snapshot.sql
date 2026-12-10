@@ -3,8 +3,8 @@
 --
 
 
--- Dumped from database version 17.11 (Debian 17.11-1.pgdg12+2)
--- Dumped by pg_dump version 17.11 (Debian 17.11-1.pgdg12+2)
+-- Dumped from database version 17.12 (Debian 17.12-1.pgdg12+1)
+-- Dumped by pg_dump version 17.12 (Debian 17.12-1.pgdg12+1)
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -351,6 +351,10 @@ CREATE FUNCTION app.delete_account(p_user_id text) RETURNS void
       raise exception 'FORBIDDEN' using errcode = '42501';
     end if;
     perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext('public.user_roles:last_admin'));
+    -- Second check: the actor may have been deleted or lost its admin role while this call waited for the lock.
+    if not app.is_mfa_admin() then
+      raise exception 'FORBIDDEN' using errcode = '42501';
+    end if;
     if not exists (select 1 from better_auth."user" u where u.id = p_user_id) then
       raise exception 'NOT_FOUND';
     end if;
@@ -359,8 +363,8 @@ CREATE FUNCTION app.delete_account(p_user_id text) RETURNS void
     end if;
     insert into app.audit_log (actor_id, action, target_type, target_id, request_id, details)
       values (app.current_user_id(), 'core.account.delete', 'account', p_user_id, app.request_id(), '{}'::jsonb);
-    -- Vormen reset-password:* en 2fa-* (value = ID) en lifecycle:* (JSON-object met userId). Alleen op value; de JSON-tak in een
-    -- case, zodat een niet-JSON-waarde nooit wordt omgezet.
+    -- Forms reset-password:* and 2fa-* (value = ID) and lifecycle:* (JSON object with userId). Only on value; the JSON
+    -- branch in a case, so a non-JSON value is never cast.
     delete from better_auth.verification v
       where v.value = p_user_id
          or case
@@ -369,10 +373,10 @@ CREATE FUNCTION app.delete_account(p_user_id text) RETURNS void
                 then (v.value::jsonb ->> 'userId') = p_user_id
               else false
             end;
-    -- Cascades: sessies, accounts, twoFactor, public.user_roles (trigger user_roles_keep_one_admin: LAST_ADMIN), public.files
-    -- (trigger naar app.file_deletions) en app.mail_outbox.
+    -- Cascades: sessions, accounts, twoFactor, public.user_roles (trigger user_roles_keep_one_admin: LAST_ADMIN),
+    -- public.files (trigger to app.file_deletions) and app.mail_outbox.
     delete from better_auth."user" u where u.id = p_user_id;
-    -- Vangnet voor een beheerrol buiten admin.
+    -- Safety net for an admin role other than admin.
     if not app.has_counted_beheer() then
       raise exception 'LAST_ADMIN' using detail = 'De laatste beheerder kan niet weg.';
     end if;

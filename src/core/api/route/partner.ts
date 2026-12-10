@@ -67,7 +67,7 @@ export function partnerDef<Input, Output, Services, Loaded, Result, Audit extend
         ...ctx,
         loaded: unsafeCast<Loaded>(
           ctx.loaded,
-          'komt uit load van dezelfde definePartnerRoute; RouteDef bewaart hem zonder type',
+          'comes from load of the same definePartnerRoute; RouteDef stores it without a type',
         ),
       }),
     handler: (ctx) =>
@@ -75,7 +75,7 @@ export function partnerDef<Input, Output, Services, Loaded, Result, Audit extend
         ...handlerContext(method, ctx),
         partner: unsafeCast<Result>(
           ctx.partner,
-          'komt uit call van dezelfde definePartnerRoute; RouteDef bewaart hem zonder type',
+          'comes from call of the same definePartnerRoute; RouteDef stores it without a type',
         ),
       }),
   };

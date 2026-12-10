@@ -16,7 +16,7 @@ An unknown outcome is therefore never treated automatically as rolled back.
 
 ## Recovery
 
-With registered route effects the API writes the fixed message "onbekende transactie-uitkomst, cleanup overgeslagen"
+With registered route effects the API writes the fixed message "unknown transaction outcome, cleanup skipped"
 with the requestId and the route pattern, without an error message, SQL or personal data (`src/core/api/http/route-effects.ts`).
 The request may have an error response while its data is already committed.
 

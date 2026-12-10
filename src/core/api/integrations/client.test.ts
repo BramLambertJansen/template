@@ -26,8 +26,8 @@ vi.mock('../db/integration-switch.ts', () => ({
   },
 }));
 
-const actor = { userId: UserId.parse('u-koppeling'), sessionStrength: 'password' } as const;
-const fakeTx = unsafeCast<Tx>({}, 'test: readIntegrationSwitch is nagebootst, de transactie wordt niet gebruikt');
+const actor = { userId: UserId.parse('u-integration'), sessionStrength: 'password' } as const;
+const fakeTx = unsafeCast<Tx>({}, 'test: readIntegrationSwitch is simulated, the transaction is not used');
 
 // Like withUser, without a database: runs work with a fake transaction.
 const fakeWithUser: WithUser = async (_actor, work) => work(fakeTx, { role: 'user' });
@@ -35,7 +35,7 @@ const guarded = guardWithUser(fakeWithUser);
 
 // A read as a route makes it: inside withUser, so under the marker.
 const readingOf = async (name: string): Promise<SwitchReading> =>
-  guarded(actor, async (tx) => readSwitch(tx, name), { requestId: 'r-lezing' });
+  guarded(actor, async (tx) => readSwitch(tx, name), { requestId: 'r-reading' });
 
 const TRAITS = {
   auth: 'none',
@@ -78,7 +78,7 @@ beforeEach(async () => {
   partner = await startFakePartner({ 'GET /items/i-1': { status: 200, json: { id: 'i-1' } } });
   const integrations = registerIntegrations([
     { name: 'partner', hosts: ['127.0.0.1'], traits: TRAITS },
-    { name: 'andere', hosts: ['127.0.0.1'], traits: TRAITS },
+    { name: 'other', hosts: ['127.0.0.1'], traits: TRAITS },
   ]);
   client = integrations.client('partner', {
     baseUrl: partner.url,
@@ -101,26 +101,26 @@ async function failure(promise: Promise<unknown>): Promise<unknown> {
   );
 }
 
-describe('koppelingsregister: readSwitch leest alleen onder de markering', () => {
-  test('koppelingsregister/AC-5: readSwitch buiten withUser geeft OutboundUsageError, zonder lezing', async () => {
+describe('koppelingsregister: readSwitch reads only under the marker', () => {
+  test('koppelingsregister/AC-5: readSwitch outside withUser gives OutboundUsageError, without a reading', async () => {
     await expect(readSwitch(fakeTx, 'partner')).rejects.toBeInstanceOf(OutboundUsageError);
     expect(db.reads).toStrictEqual([]);
   });
 
-  test('koppelingsregister: readSwitch in withUser geeft naam en stand van readIntegrationSwitch', async () => {
+  test('koppelingsregister: readSwitch in withUser gives the name and state of readIntegrationSwitch', async () => {
     db.states.set('partner', true);
 
     const on = await readingOf('partner');
-    const off = await readingOf('andere');
+    const off = await readingOf('other');
 
     expect([on.name, on.enabled]).toStrictEqual(['partner', true]);
-    expect([off.name, off.enabled]).toStrictEqual(['andere', false]);
-    expect(db.reads).toStrictEqual(['partner', 'andere']);
+    expect([off.name, off.enabled]).toStrictEqual(['other', false]);
+    expect(db.reads).toStrictEqual(['partner', 'other']);
   });
 });
 
-describe('koppelingsregister/AC-2: stand uit geeft UPSTREAM_UNAVAILABLE zonder aanroep', () => {
-  test('koppelingsregister/AC-2: stand uit: UPSTREAM_UNAVAILABLE, geen aanroep, één logregel DISABLED met attempt 0 en status null', async () => {
+describe('koppelingsregister/AC-2: switch off gives UPSTREAM_UNAVAILABLE without a call', () => {
+  test('koppelingsregister/AC-2: switch off: UPSTREAM_UNAVAILABLE, no call, one log line DISABLED with attempt 0 and status null', async () => {
     const reading = await readingOf('partner');
     expect(reading.enabled).toBe(false);
 
@@ -144,10 +144,10 @@ describe('koppelingsregister/AC-2: stand uit geeft UPSTREAM_UNAVAILABLE zonder a
   });
 
   // Edge case: even with the switch off, call checks the template first, so a query secret never ends up in the log.
-  test('koppelingsregister/AC-2: stand uit met een ongeldig sjabloon (/items?token=geheim): dezelfde gebruiksfout als de gewone client, geen logregel', async () => {
+  test('koppelingsregister/AC-2: switch off with an invalid template (/items?token=secret): the same usage error as the plain client, no log line', async () => {
     const reading = await readingOf('partner');
     expect(reading.enabled).toBe(false);
-    const invalid = { requestId: 'r-1', method: 'GET', path: '/items?token=geheim', schema: item } as const;
+    const invalid = { requestId: 'r-1', method: 'GET', path: '/items?token=secret', schema: item } as const;
     const plain = createOutboundClient({
       name: 'partner',
       baseUrl: partner.url,
@@ -167,7 +167,7 @@ describe('koppelingsregister/AC-2: stand uit geeft UPSTREAM_UNAVAILABLE zonder a
     expect(JSON.stringify(lines)).not.toContain('token');
   });
 
-  test('koppelingsregister/AC-2: stand aan: de gewone client doet de aanroep', async () => {
+  test('koppelingsregister/AC-2: switch on: the plain client makes the call', async () => {
     db.states.set('partner', true);
     const reading = await readingOf('partner');
 
@@ -177,17 +177,17 @@ describe('koppelingsregister/AC-2: stand uit geeft UPSTREAM_UNAVAILABLE zonder a
   });
 });
 
-describe('koppelingsregister/AC-5: een lezing die niet geldt geeft OutboundUsageError, zonder aanroep', () => {
-  test('koppelingsregister/AC-5: een lezing van een andere koppeling', async () => {
-    db.states.set('andere', true);
-    const reading = await readingOf('andere');
+describe('koppelingsregister/AC-5: a reading that is not valid gives OutboundUsageError, without a call', () => {
+  test('koppelingsregister/AC-5: a reading of another integration', async () => {
+    db.states.set('other', true);
+    const reading = await readingOf('other');
 
     await expect(client.call(reading, request)).rejects.toBeInstanceOf(OutboundUsageError);
     expect(partner.requests).toHaveLength(0);
     expect(lines).toHaveLength(0);
   });
 
-  test('koppelingsregister/AC-5: een lezing ouder dan INTEGRATION_SWITCH_MAX_AGE_MS', async () => {
+  test('koppelingsregister/AC-5: a reading older than INTEGRATION_SWITCH_MAX_AGE_MS', async () => {
     db.states.set('partner', true);
     const reading = await readingOf('partner');
     const now = performance.now.bind(performance);
@@ -198,7 +198,7 @@ describe('koppelingsregister/AC-5: een lezing die niet geldt geeft OutboundUsage
     expect(lines).toHaveLength(0);
   });
 
-  test('koppelingsregister/AC-5: een lezing binnen de grens geldt nog (OV-3)', async () => {
+  test('koppelingsregister/AC-5: a reading within the limit is still valid (OV-3)', async () => {
     db.states.set('partner', true);
     const reading = await readingOf('partner');
     const now = performance.now.bind(performance);
@@ -208,7 +208,7 @@ describe('koppelingsregister/AC-5: een lezing die niet geldt geeft OutboundUsage
     expect(partner.calls('GET /items/i-1')).toBe(1);
   });
 
-  test('koppelingsregister/AC-5: een oude lezing die uit staat geeft OutboundUsageError, geen DISABLED (controle 2 vóór 3)', async () => {
+  test('koppelingsregister/AC-5: an old reading that is off gives OutboundUsageError, not DISABLED (check 2 before 3)', async () => {
     const reading = await readingOf('partner');
     const now = performance.now.bind(performance);
     vi.spyOn(performance, 'now').mockImplementation(() => now() + INTEGRATION_SWITCH_MAX_AGE_MS + 1);
@@ -219,12 +219,12 @@ describe('koppelingsregister/AC-5: een lezing die niet geldt geeft OutboundUsage
   });
 
   test.each([
-    ['een kopie van een echte lezing', (real: SwitchReading) => ({ ...real })],
-    ['een kopie met de stand op aan', (real: SwitchReading) => ({ ...real, enabled: true })],
-    ['een object met dezelfde naam en stand', (real: SwitchReading) => ({ name: real.name, enabled: true })],
-  ])('koppelingsregister/AC-5: een nagemaakt object (%s)', async (_label, forge) => {
+    ['a copy of a real reading', (real: SwitchReading) => ({ ...real })],
+    ['a copy with the switch set to on', (real: SwitchReading) => ({ ...real, enabled: true })],
+    ['an object with the same name and state', (real: SwitchReading) => ({ name: real.name, enabled: true })],
+  ])('koppelingsregister/AC-5: a forged object (%s)', async (_label, forge) => {
     const real = await readingOf('partner');
-    const forged = unsafeCast<SwitchReading>(forge(real), 'test: een lezing die core niet maakte');
+    const forged = unsafeCast<SwitchReading>(forge(real), 'test: a reading that core did not make');
 
     await expect(client.call(forged, request)).rejects.toBeInstanceOf(OutboundUsageError);
     expect(partner.requests).toHaveLength(0);
@@ -232,12 +232,12 @@ describe('koppelingsregister/AC-5: een lezing die niet geldt geeft OutboundUsage
   });
 });
 
-describe('koppelingsregister/AC-5: onder de markering eerst OutboundForbiddenError', () => {
+describe('koppelingsregister/AC-5: under the marker OutboundForbiddenError first', () => {
   test.each([
-    ['een lezing die uit staat', false],
-    ['een lezing die aan staat', true],
+    ['a reading that is off', false],
+    ['a reading that is on', true],
   ])(
-    'koppelingsregister/AC-5: call in withUser met %s geeft OutboundForbiddenError, zonder aanroep',
+    'koppelingsregister/AC-5: call in withUser with %s gives OutboundForbiddenError, without a call',
     async (_label, on) => {
       db.states.set('partner', on);
       const reading = await readingOf('partner');
@@ -250,9 +250,9 @@ describe('koppelingsregister/AC-5: onder de markering eerst OutboundForbiddenErr
     },
   );
 
-  test('koppelingsregister/AC-5: call in withUser met een nagemaakt object of een andere koppeling geeft OutboundForbiddenError', async () => {
-    const other = await readingOf('andere');
-    const forged = unsafeCast<SwitchReading>({ ...other, name: 'partner' }, 'test: een lezing die core niet maakte');
+  test('koppelingsregister/AC-5: call in withUser with a forged object or another integration gives OutboundForbiddenError', async () => {
+    const other = await readingOf('other');
+    const forged = unsafeCast<SwitchReading>({ ...other, name: 'partner' }, 'test: a reading that core did not make');
 
     for (const reading of [other, forged]) {
       const error = await failure(guarded(actor, async () => client.call(reading, request), { requestId: 'r-in' }));

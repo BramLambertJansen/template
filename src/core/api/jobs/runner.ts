@@ -61,7 +61,7 @@ interface KeyRange {
 function checkKey(job: JobDefinition, { min, max, zone }: KeyRange): void {
   if (!Number.isInteger(job.key) || job.key < min || job.key > max) {
     throw new Error(
-      `Achtergrondtaak ${job.name}: nummer ${String(job.key)} ligt niet in ${String(min)}–${String(max)} (${zone})`,
+      `Background job ${job.name}: number ${String(job.key)} is not in ${String(min)}–${String(max)} (${zone})`,
     );
   }
 }
@@ -72,13 +72,13 @@ export function validateJobs(config: Pick<JobsConfig, 'core' | 'app'>): void {
   for (const job of config.app) checkKey(job, { min: MIN_APP_JOB_KEY, max: MAX_JOB_KEY, zone: 'app' });
   const seen = new Set<number>();
   for (const job of [...config.core, ...config.app]) {
-    if (seen.has(job.key)) throw new Error(`Achtergrondtaak ${job.name}: nummer ${String(job.key)} is al in gebruik`);
+    if (seen.has(job.key)) throw new Error(`Background job ${job.name}: number ${String(job.key)} is already in use`);
     seen.add(job.key);
   }
   for (const job of [...config.core, ...config.app]) {
     const interval = job.intervalSeconds;
     if (interval !== undefined && !(Number.isFinite(interval) && interval > 0)) {
-      throw new Error(`Achtergrondtaak ${job.name}: interval moet een positief aantal seconden zijn`);
+      throw new Error(`Background job ${job.name}: interval must be a positive number of seconds`);
     }
   }
 }

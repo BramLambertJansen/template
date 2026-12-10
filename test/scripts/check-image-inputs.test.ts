@@ -50,7 +50,7 @@ if [[ "$1" == run ]]; then
   done
   # Opstartcontrole (jobs/AC-17): een app die in de voorgrond start met een onbereikbare jobs-database hoort te stoppen.
   if [[ "$detached" == 0 && "$unreachable" == 1 ]]; then
-    echo 'Error: opstartcontrole: geen verbinding als app_jobs (Error); controleer JOBS_DATABASE_URL' >&2
+    echo 'Error: startup check: no connection as app_jobs (Error); check JOBS_DATABASE_URL' >&2
     exit "\${STUB_UNREACHABLE_EXIT:-1}"
   fi
 fi

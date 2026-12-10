@@ -6,12 +6,12 @@ import { drainBatches } from './index.ts';
 // stops after MAX_PURGE_BATCHES_PER_ROUND batches. Simulated batches, no database.
 
 describe('drainBatches', () => {
-  test('jobs/AC-37: de standaardgrenzen zijn 1000 rijen per batch en 100 batches per ronde', () => {
+  test('jobs/AC-37: the default limits are 1000 rows per batch and 100 batches per round', () => {
     expect(MAX_PURGE_BATCH).toBe(1000);
     expect(MAX_PURGE_BATCHES_PER_ROUND).toBe(100);
   });
 
-  test('jobs/AC-37: 100 volle batches × 1000 + 1 rij: de ronde stopt na 100 batches met "limit"', async () => {
+  test('jobs/AC-37: 100 full batches × 1000 + 1 row: the round stops after 100 batches with "limit"', async () => {
     let remaining = MAX_PURGE_BATCHES_PER_ROUND * MAX_PURGE_BATCH + 1;
     const batch = vi.fn(() => {
       const deleted = Math.min(MAX_PURGE_BATCH, remaining);
@@ -26,7 +26,7 @@ describe('drainBatches', () => {
     expect(remaining).toBe(1);
   });
 
-  test('jobs/AC-37: een korte batch (1001 rijen: 1000 en 1) geeft "drained" na twee batches', async () => {
+  test('jobs/AC-37: a short batch (1001 rows: 1000 and 1) gives "drained" after two batches', async () => {
     const sizes = [1000, 1];
     const batch = vi.fn(() => Promise.resolve(sizes.shift() ?? 0));
 
@@ -36,7 +36,7 @@ describe('drainBatches', () => {
     expect(result).toStrictEqual({ deleted: 1001, batches: 2, stoppedBy: 'drained' });
   });
 
-  test('jobs/AC-37: een lege tabel (0 rijen) geeft "drained" na één batch', async () => {
+  test('jobs/AC-37: an empty table (0 rows) gives "drained" after one batch', async () => {
     const batch = vi.fn(() => Promise.resolve(0));
 
     const result = await drainBatches(batch);
@@ -45,7 +45,7 @@ describe('drainBatches', () => {
     expect(result).toStrictEqual({ deleted: 0, batches: 1, stoppedBy: 'drained' });
   });
 
-  test('jobs/AC-37: precies 1000 rijen is een volle batch; de tweede (lege) batch sluit af met "drained"', async () => {
+  test('jobs/AC-37: exactly 1000 rows is a full batch; the second (empty) batch ends with "drained"', async () => {
     const sizes = [1000, 0];
     const batch = vi.fn(() => Promise.resolve(sizes.shift() ?? 0));
 
@@ -55,7 +55,7 @@ describe('drainBatches', () => {
     expect(result).toStrictEqual({ deleted: 1000, batches: 2, stoppedBy: 'drained' });
   });
 
-  test('jobs/AC-37: null (lock bezet) op de eerste batch geeft "skipped" zonder verdere batches', async () => {
+  test('jobs/AC-37: null (lock taken) on the first batch gives "skipped" without further batches', async () => {
     const batch = vi.fn(() => Promise.resolve(null));
 
     const result = await drainBatches(batch);
@@ -64,7 +64,7 @@ describe('drainBatches', () => {
     expect(result).toStrictEqual({ deleted: 0, batches: 0, stoppedBy: 'skipped' });
   });
 
-  test('jobs/AC-37: null midden in een ronde stopt met "skipped" en telt wat al verwijderd is', async () => {
+  test('jobs/AC-37: null in the middle of a round stops with "skipped" and counts what was already deleted', async () => {
     const results: (number | null)[] = [1000, 1000, null];
     // Not `?? 0`: that turns the null into an empty batch.
     const batch = vi.fn(() => Promise.resolve(results.length > 0 ? (results.shift() ?? null) : 0));
@@ -75,7 +75,7 @@ describe('drainBatches', () => {
     expect(result).toMatchObject({ deleted: 2000, stoppedBy: 'skipped' });
   });
 
-  test('jobs/AC-37: batchSize en maxBatches zijn instelbaar', async () => {
+  test('jobs/AC-37: batchSize and maxBatches are configurable', async () => {
     const batch = vi.fn(() => Promise.resolve(10));
 
     const result = await drainBatches(batch, { batchSize: 10, maxBatches: 3 });
@@ -84,7 +84,7 @@ describe('drainBatches', () => {
     expect(result).toStrictEqual({ deleted: 30, batches: 3, stoppedBy: 'limit' });
   });
 
-  test('jobs/AC-37: batches lopen na elkaar, nooit twee tegelijk', async () => {
+  test('jobs/AC-37: batches run one after another, never two at once', async () => {
     let running = 0;
     let peak = 0;
     const sizes = [1000, 1000, 5];
@@ -101,13 +101,13 @@ describe('drainBatches', () => {
     expect(peak).toBe(1);
   });
 
-  test('jobs/AC-37: een fout in een batch komt bij de aanroeper', async () => {
-    const batch = vi.fn(() => Promise.reject(new Error('batch faalt')));
+  test('jobs/AC-37: an error in a batch reaches the caller', async () => {
+    const batch = vi.fn(() => Promise.reject(new Error('batch fails')));
 
-    await expect(drainBatches(batch)).rejects.toThrow('batch faalt');
+    await expect(drainBatches(batch)).rejects.toThrow('batch fails');
   });
 
-  test('jobs/AC-37: een signaal dat vóór de eerste batch al is afgebroken geeft "stopped" zonder batch', async () => {
+  test('jobs/AC-37: a signal that was already aborted before the first batch gives "stopped" without a batch', async () => {
     const batch = vi.fn(() => Promise.resolve(1000));
 
     const result = await drainBatches(batch, { signal: AbortSignal.abort() });
@@ -116,7 +116,7 @@ describe('drainBatches', () => {
     expect(result).toStrictEqual({ deleted: 0, batches: 0, stoppedBy: 'stopped' });
   });
 
-  test('jobs/AC-37: een signaal dat midden in een ronde wordt afgebroken stopt vóór de volgende batch', async () => {
+  test('jobs/AC-37: a signal that is aborted in the middle of a round stops before the next batch', async () => {
     const controller = new AbortController();
     const batch = vi.fn(() => {
       if (batch.mock.calls.length === 2) controller.abort();

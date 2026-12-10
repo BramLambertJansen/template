@@ -12,19 +12,19 @@ const UUID = '3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b';
 const GOED = `files/${UUID}`;
 
 const FOUT = [
-  ['een bestandsnaam als sleutel', 'rapport.pdf'],
-  ['een pad met ..', '../x'],
-  ['een pad met een ontsnapte slash', `files/..%2Fx`],
-  ['geen uuid', 'files/abc'],
-  ['een lege sleutel', ''],
-  ['alleen het voorvoegsel', 'files/'],
-  ['een andere map', `bestanden/${UUID}`],
-  ['een extra padsegment', `files/${UUID}/x`],
-  ['een achtervoegsel', `files/${UUID}.pdf`],
-  ['een voorvoegsel voor de sleutel', `x/files/${UUID}`],
-  ['een slash vooraan', `/files/${UUID}`],
-  ['een afsluitende nieuwe regel', `files/${UUID}\n`],
-  ['een uuid met een spatie', `files/${UUID} `],
+  ['a file name as key', 'report.pdf'],
+  ['a path with ..', '../x'],
+  ['a path with an escaped slash', `files/..%2Fx`],
+  ['no uuid', 'files/abc'],
+  ['an empty key', ''],
+  ['only the prefix', 'files/'],
+  ['another directory', `documents/${UUID}`],
+  ['an extra path segment', `files/${UUID}/x`],
+  ['a suffix', `files/${UUID}.pdf`],
+  ['a prefix before the key', `x/files/${UUID}`],
+  ['a leading slash', `/files/${UUID}`],
+  ['a trailing newline', `files/${UUID}\n`],
+  ['a uuid with a space', `files/${UUID} `],
 ] as const;
 
 function adapter() {
@@ -64,10 +64,10 @@ async function afgewezen(run: () => unknown): Promise<unknown> {
   return undefined;
 }
 
-describe('files/AC-31: createFileService en een sleutel buiten ^files/<uuid>$', () => {
+describe('files/AC-31: createFileService and a key outside ^files/<uuid>$', () => {
   describe.each(BEWERKINGEN)('%s', (naam, bewerking) => {
     test.each(FOUT)(
-      `files/AC-31: ${naam} met %s gooit een gewone Error en roept de adapter niet aan`,
+      `files/AC-31: ${naam} with %s throws a plain Error and does not call the adapter`,
       async (_, key) => {
         const { spies, service } = adapter();
 
@@ -79,7 +79,7 @@ describe('files/AC-31: createFileService en een sleutel buiten ^files/<uuid>$', 
       },
     );
 
-    test(`files/AC-31: ${naam} met een geldige sleutel files/<uuid> roept de adapter wel aan (controle op de test zelf)`, async () => {
+    test(`files/AC-31: ${naam} with a valid key files/<uuid> does call the adapter (check on the test itself)`, async () => {
       const { spies, service } = adapter();
 
       const error = await afgewezen(() => bewerking(service, GOED));
@@ -90,7 +90,7 @@ describe('files/AC-31: createFileService en een sleutel buiten ^files/<uuid>$', 
     });
   });
 
-  test('files/AC-31: de geldige sleutel gaat ongewijzigd naar de adapter', async () => {
+  test('files/AC-31: the valid key goes unchanged to the adapter', async () => {
     const { spies, service } = adapter();
 
     await service.stat(GOED);
@@ -108,21 +108,21 @@ function codeOf(error: unknown): string | undefined {
 
 function brokenService(options?: { timeoutMs?: number }) {
   const boom = () => {
-    throw new Error('adapter stuk');
+    throw new Error('adapter broken');
   };
   const storage = defineFileStorage({
     createUploadUrl: boom,
     createDownloadUrl: boom,
-    stat: () => Promise.reject(new Error('adapter stuk')),
-    delete: () => Promise.reject(new Error('adapter stuk')),
+    stat: () => Promise.reject(new Error('adapter broken')),
+    delete: () => Promise.reject(new Error('adapter broken')),
     uploadOrigin: null,
   });
   return createFileService(storage, options);
 }
 
-describe('files/AC-31: elke adapterfout wordt STORAGE_UNAVAILABLE', () => {
+describe('files/AC-31: every adapter error becomes STORAGE_UNAVAILABLE', () => {
   test.each(BEWERKINGEN)(
-    'files/AC-31: %s met een falende adapter geeft AppError STORAGE_UNAVAILABLE',
+    'files/AC-31: %s with a failing adapter gives AppError STORAGE_UNAVAILABLE',
     async (_, bewerking) => {
       const error = await afgewezen(() => bewerking(brokenService(), GOED));
 
@@ -130,15 +130,15 @@ describe('files/AC-31: elke adapterfout wordt STORAGE_UNAVAILABLE', () => {
     },
   );
 
-  test('files/AC-31: de foutmelding van de adapter lekt niet in de fout naar buiten', async () => {
+  test('files/AC-31: the error message of the adapter does not leak into the error to the outside', async () => {
     const error = await afgewezen(() => brokenService().stat(GOED));
 
     expect(error).toBeInstanceOf(AppError);
-    expect(error instanceof Error ? error.message : '').not.toContain('adapter stuk');
+    expect(error instanceof Error ? error.message : '').not.toContain('adapter broken');
   });
 });
 
-describe('files/AC-31: de time-out op stat', () => {
+describe('files/AC-31: the time-out on stat', () => {
   const hangend = (options?: { timeoutMs?: number }) =>
     createFileService(
       defineFileStorage({
@@ -151,21 +151,21 @@ describe('files/AC-31: de time-out op stat', () => {
       options,
     );
 
-  test('files/AC-31: een stat die langer duurt dan timeoutMs geeft STORAGE_UNAVAILABLE', async () => {
+  test('files/AC-31: a stat that takes longer than timeoutMs gives STORAGE_UNAVAILABLE', async () => {
     const error = await afgewezen(() => hangend({ timeoutMs: 20 }).stat(GOED));
 
     expect(codeOf(error)).toBe('STORAGE_UNAVAILABLE');
   });
 
-  test('files/AC-31: standaard is de time-out STORAGE_CALL_TIMEOUT_MS (5000 ms)', async () => {
+  test('files/AC-31: by default the time-out is STORAGE_CALL_TIMEOUT_MS (5000 ms)', async () => {
     vi.useFakeTimers();
     try {
-      let result: unknown = 'lopend';
+      let result: unknown = 'pending';
       void afgewezen(() => hangend().stat(GOED)).then((error) => {
         result = error;
       });
       await vi.advanceTimersByTimeAsync(STORAGE_CALL_TIMEOUT_MS - 1);
-      expect(result).toBe('lopend');
+      expect(result).toBe('pending');
       await vi.advanceTimersByTimeAsync(1);
       expect(codeOf(result)).toBe('STORAGE_UNAVAILABLE');
     } finally {
@@ -173,15 +173,15 @@ describe('files/AC-31: de time-out op stat', () => {
     }
   });
 
-  test('files/AC-31: een stat binnen de time-out geeft het resultaat van de adapter', async () => {
+  test('files/AC-31: a stat within the time-out gives the result of the adapter', async () => {
     const { service } = adapter();
 
     await expect(service.stat(GOED)).resolves.toStrictEqual({ sizeBytes: 1, contentType: 'application/pdf' });
   });
 });
 
-describe('files/AC-31: zonder adapter', () => {
-  test('files/AC-31: available is false, ensureAvailable en elke bewerking gooien STORAGE_UNAVAILABLE', async () => {
+describe('files/AC-31: without an adapter', () => {
+  test('files/AC-31: available is false, ensureAvailable and every operation throw STORAGE_UNAVAILABLE', async () => {
     const service = createFileService(undefined);
 
     expect(service.available).toBe(false);
@@ -197,7 +197,7 @@ describe('files/AC-31: zonder adapter', () => {
     }
   });
 
-  test('files/AC-31: met een adapter is available true en gooit ensureAvailable niet', () => {
+  test('files/AC-31: with an adapter available is true and ensureAvailable does not throw', () => {
     const { service } = adapter();
 
     expect(service.available).toBe(true);

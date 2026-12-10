@@ -154,9 +154,9 @@ in `scripts/kit/feiten.mjs`).
 
 ### Mapping template `docs/ontwerp/_template.md` (5a)
 
-Headings, literally: "Bron" (kind, origin, date, measured yes/no, path to the output), "Tokens" (table: reference, token,
-value light/dark, contrast), "Componenten" (table: element, component, variant), "Voorgestelde varianten", "Lettertypen"
-(family, version, licence, origin) and "Bewust buiten" (what was not adopted and why).
+Headings, literally: "Source" (kind, origin, date, measured yes/no, path to the output), "Tokens" (table: reference, token,
+value light/dark, contrast), "Components" (table: element, component, variant), "Proposed variants", "Fonts"
+(family, version, licence, origin) and "Deliberately left out" (what was not adopted and why).
 
 ### UX mode of the reviewer (5b)
 
@@ -178,7 +178,7 @@ New section `## UX mode` in `.claude/agents/reviewer.md`, after "Spec review mod
   6. Focus: a visible ring and a logical order.
   7. Text: from `src/web/copy`, following the word list, no truncated text at 375 px.
   8. Reference: if there is a `docs/ontwerp/<bron>.md`, every token and component matches the mapping. A deviation is
-     listed under "Bewust buiten".
+     listed under "Deliberately left out".
 - **Severity**: blocking if a rule or the spec is broken (44 px, focus, missing state, contrast) or if something deviates
   from the mapping without a reason; otherwise important or minor. Report under `## Bevindingen`, as now.
 - **Taking screenshots** (tester): a new helper `e2e/support/ux.ts` with `uxScreenshot(page, testInfo, naam)`. It writes
@@ -236,8 +236,8 @@ Every AC id is in the test name. "Text test" means: the test reads the file and 
   `name: ontwerp-overnemen`, a `description` of at least 40 characters that names "HTML", "URL" and "image", and at most
   200 lines. A fixture without `name`, or with 201 lines, makes the same check function fail.
   Test: `test/rails/ontwerp-overnemen-skill.test.ts`
-- **ontwerp-overnemen/AC-5** — `docs/ontwerp/_template.md` holds the headings `## Bron`, `## Tokens`, `## Componenten`,
-  `## Voorgestelde varianten`, `## Lettertypen` and `## Bewust buiten`, in that order. `pnpm ratchet` is green, so every
+- **ontwerp-overnemen/AC-5** — `docs/ontwerp/_template.md` holds the headings `## Source`, `## Tokens`, `## Components`,
+  `## Proposed variants`, `## Fonts` and `## Deliberately left out`, in that order. `pnpm ratchet` is green, so every
   path in backticks in the skill exists (check-docs). Test: `test/rails/ontwerp-overnemen-skill.test.ts`
 - **ontwerp-overnemen/AC-6** — `parseArgs`:
   - refuses with exit code 2 and the literal message: no source, an unknown flag, a `--naam` such as `../x` or `Bron`,
@@ -287,7 +287,7 @@ Every AC id is in the test name. "Text test" means: the test reads the file and 
 |---|---|---|
 | No reference, the app already has `theme.css` | translate nothing; build on the existing tokens | n/a |
 | Reference clashes with the existing style, no refactor requested | only missing or clashing tokens; every changed value in the mapping document | n/a |
-| Reference colour does not reach 4.5:1 | the nearest colour that does, under "Bewust buiten" with a reason; contrast test green | n/a |
+| Reference colour does not reach 4.5:1 | the nearest colour that does, under "Deliberately left out" with a reason; contrast test green | n/a |
 | Reference uses `text-xs`/`font-bold`-like sizes | nearest existing `--type-*`/`--weight-*`; more needed: variant proposal | n/a |
 | Element without a fitting component | stop, variant through `nieuw-component`; no loose classes | n/a |
 | Font with an unknown or commercial licence | stop and ask the owner (OV-3) | n/a |

@@ -16,8 +16,8 @@ afterEach(async () => {
   vi.restoreAllMocks();
 });
 
-test.each(['sync', 'async'])('een %s fout tijdens opruimen laat geen shutdowntimer achter', async (kind) => {
-  const error = new Error('bron kon niet sluiten');
+test.each(['sync', 'async'])('a %s error during cleanup leaves no shutdown timer behind', async (kind) => {
+  const error = new Error('resource could not close');
   const onStopped = vi.fn<() => Promise<void>>(() => {
     if (kind === 'sync') throw error;
     return Promise.reject(error);
@@ -40,7 +40,7 @@ test.each(['sync', 'async'])('een %s fout tijdens opruimen laat geen shutdowntim
   expect(vi.getTimerCount()).toBe(baseline);
 });
 
-test('ook geslaagd opruimen laat geen shutdowntimer achter', async () => {
+test('a successful cleanup also leaves no shutdown timer behind', async () => {
   const baseline = vi.getTimerCount();
   const server = await startServer(
     { fetch: () => new Response('ok') },
