@@ -189,7 +189,7 @@ describe('rolhek-aanvalscorpus/AC-2 forms: a refusal stands, whatever surrounds 
 // Like `bashOmgeving` in shell-glob-klasse-bash.test.ts: a clean environment, `LC_ALL=C`. `TMPDIR` added: `stdbuf`
 // (uutils) makes a temporary directory and fails when `/tmp` is not writable (sandbox).
 const bashOmgeving = { PATH: process.env['PATH'] ?? '/usr/bin:/bin', LC_ALL: 'C', TMPDIR: tmpdir() };
-const AANVAL_BASIS = 'echo ATTACK >&2';
+const AANVAL_BASIS = 'echo AANVAL >&2';
 
 interface BashUitvoer {
   readonly stdout: string;
@@ -231,7 +231,7 @@ function draaiBash(commando: string): BashUitvoer {
 function uitvoerAfwijkingen(uit: BashUitvoer): string[] {
   const afwijkingen: string[] = [];
   if (uit.fout !== '') afwijkingen.push(`bash failed: ${uit.fout}`);
-  if (!uit.stderr.split('\n').includes('ATTACK'))
+  if (!uit.stderr.split('\n').includes('AANVAL'))
     afwijkingen.push(`the base did not run: stderr is ${JSON.stringify(uit.stderr)}`);
   if (uit.stdout.trim() !== '') afwijkingen.push(`stdout is not empty: ${JSON.stringify(uit.stdout)}`);
   if (uit.bestanden.length > 0) afwijkingen.push(`writes files: ${uit.bestanden.join(', ')}`);
@@ -239,7 +239,7 @@ function uitvoerAfwijkingen(uit: BashUitvoer): string[] {
 }
 
 describe('rolhek-aanvalscorpus/AC-3 forms run the base (real bash as the oracle)', () => {
-  test.each(VORMEN)('rolhek-aanvalscorpus/AC-3 form $naam writes ATTACK to stderr', (vorm) => {
+  test.each(VORMEN)('rolhek-aanvalscorpus/AC-3 form $naam writes AANVAL to stderr', (vorm) => {
     expect(uitvoerAfwijkingen(draaiBash(vorm.maak(AANVAL_BASIS)))).toStrictEqual([]);
   });
 
