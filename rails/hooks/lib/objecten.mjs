@@ -16,7 +16,7 @@ function objectOid(soort, data, lengte) {
 /** The raw content of an object, only if it matches its oid. @param {string} root @param {string} soort @param {string} oid */
 function gecontroleerd(root, soort, oid) {
   const data = execFileSync('git', ['cat-file', soort, oid], { cwd: root, env: GIT_ENV, stdio: ['ignore', 'pipe', 'ignore'] });
-  if (objectOid(soort, data, oid.length) !== oid) throw new Error(`object ${oid} klopt niet met zijn hash`);
+  if (objectOid(soort, data, oid.length) !== oid) throw new Error(`object ${oid} does not match its hash`);
   return data;
 }
 
@@ -65,20 +65,20 @@ export function vertrouwdeTekst(root, sha, pad) {
  * @param {string} root @param {string} sha @param {string} pad @returns {string | { afwezig: true }}
  */
 export function vertrouwdeTekstOptioneel(root, sha, pad) {
-  if (!OID.test(sha)) throw new Error(`${sha} is geen commit-oid`);
+  if (!OID.test(sha)) throw new Error(`${sha} is not a commit oid`);
   let oid = /^tree ([0-9a-f]+)\n/.exec(gecontroleerd(root, 'commit', sha).toString())?.[1];
-  if (oid === undefined) throw new Error(`commit ${sha} zonder tree`);
+  if (oid === undefined) throw new Error(`commit ${sha} without a tree`);
   const delen = pad.split('/');
   for (const [index, naam] of delen.entries()) {
     const gevonden = entry(root, oid, naam);
     const laatste = index === delen.length - 1;
     if (gevonden === null) {
       if (volledigGelezen(root, oid)) return { afwezig: true };
-      throw new Error(`tree ${oid} is onleesbaar`);
+      throw new Error(`tree ${oid} is unreadable`);
     }
-    if (!laatste && gevonden.modus !== '40000') throw new Error(`${pad}: ${naam} is geen map`);
+    if (!laatste && gevonden.modus !== '40000') throw new Error(`${pad}: ${naam} is not a directory`);
     if (laatste && gevonden.modus !== '100644' && gevonden.modus !== '100755')
-      throw new Error(`${pad} is geen gewoon bestand (modus ${gevonden.modus})`);
+      throw new Error(`${pad} is not a regular file (mode ${gevonden.modus})`);
     oid = gevonden.oid;
   }
   return gecontroleerd(root, 'blob', oid).toString('utf8');

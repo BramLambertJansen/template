@@ -28,7 +28,7 @@ const vereist: readonly VereisteCheck[] = register.vereisteChecks ?? [];
 
 const ROOT = path.join(import.meta.dirname, '../..');
 const lees = (bestand: string): string => readFileSync(path.join(ROOT, bestand), 'utf8');
-const BEWIJS = 'pnpm pr:verify <nr> op de head-SHA (R-CI-08)';
+const BEWIJS = 'pnpm pr:verify <nr> on the head SHA (R-CI-08)';
 
 function requiredChecks(): string[] {
   const json: unknown = JSON.parse(lees('.claude/decisions.json'));
@@ -119,8 +119,8 @@ describe('vereiste-checks/AC-1: het register volgt requiredChecks', () => {
 
   test('vereiste-checks/AC-1 gate:slow names pr:verify as the evidence without a runner', () => {
     const gateSlow = vereist.find((kandidaat) => kandidaat.check === 'gate:slow');
-    expect(gateSlow?.lokaal).toContain('in de runner, R-TOOL-02');
-    expect(gateSlow?.lokaal).toContain('zonder runner: bewijs via pnpm pr:verify <nr>');
+    expect(gateSlow?.lokaal).toContain('in the runner, R-TOOL-02');
+    expect(gateSlow?.lokaal).toContain('without a runner: evidence via pnpm pr:verify <nr>');
   });
 
   test('vereiste-checks/AC-1 gate:fast noemt pnpm build en kooi.mjs --proef als alleen CI, check:new-resource de kooi-proef', () => {
@@ -159,14 +159,14 @@ describe('vereiste-checks/AC-2: feiten.mjs gates', () => {
 
   function regel(check: string, rij: VereisteCheck | undefined): string {
     if (rij === undefined) return `onbekend: ${check}`;
-    if (rij.lokaal === null) return `- vereist ${check} · alleen CI · bewijs: ${BEWIJS}`;
-    if (rij.alleenCi === null) return `- vereist ${check} · lokaal: ${rij.lokaal}`;
-    return `- vereist ${check} · lokaal: ${rij.lokaal} · alleen in CI: ${rij.alleenCi}; bewijs: ${BEWIJS}`;
+    if (rij.lokaal === null) return `- required ${check} · CI only · evidence: ${BEWIJS}`;
+    if (rij.alleenCi === null) return `- required ${check} · local: ${rij.lokaal}`;
+    return `- required ${check} · local: ${rij.lokaal} · only in CI: ${rij.alleenCi}; evidence: ${BEWIJS}`;
   }
 
   test('vereiste-checks/AC-2 na de gates staat per vereiste check precies één regel, in de vorm uit de spec', () => {
     const regels = feiten().split('\n');
-    const vereisteRegels = regels.filter((r) => r.startsWith('- vereist '));
+    const vereisteRegels = regels.filter((r) => r.startsWith('- required '));
     expect(vereisteRegels).toStrictEqual(
       requiredChecks().map((check) =>
         regel(
@@ -175,7 +175,7 @@ describe('vereiste-checks/AC-2: feiten.mjs gates', () => {
         ),
       ),
     );
-    const eersteVereist = regels.findIndex((r) => r.startsWith('- vereist '));
+    const eersteVereist = regels.findIndex((r) => r.startsWith('- required '));
     const laatsteGate = regels.findLastIndex((r) => r.startsWith('- pnpm '));
     expect(eersteVereist).toBeGreaterThan(laatsteGate);
   });
@@ -183,25 +183,25 @@ describe('vereiste-checks/AC-2: feiten.mjs gates', () => {
   test('vereiste-checks/AC-2 een regel met lokaal commando zegt niet alleen CI, een regel zonder wel, met pr:verify', () => {
     const vereisteRegels = feiten()
       .split('\n')
-      .filter((r) => r.startsWith('- vereist '));
-    const gateSlow = vereisteRegels.find((r) => r.startsWith('- vereist gate:slow · '));
-    const secrets = vereisteRegels.find((r) => r.startsWith('- vereist secrets · '));
-    expect(gateSlow).toContain('lokaal: pnpm gate:slow');
-    expect(gateSlow).not.toContain('alleen CI');
+      .filter((r) => r.startsWith('- required '));
+    const gateSlow = vereisteRegels.find((r) => r.startsWith('- required gate:slow · '));
+    const secrets = vereisteRegels.find((r) => r.startsWith('- required secrets · '));
+    expect(gateSlow).toContain('local: pnpm gate:slow');
+    expect(gateSlow).not.toContain('CI only');
     // CHANGED (spec vereiste-checks, gate:slow row; #1352): the local command now notes pr:verify as the evidence without a
-    // runner, so the line holds no `bewijs:` field, not the absence of pr:verify altogether.
-    expect(gateSlow).not.toContain(`bewijs: ${BEWIJS}`);
-    expect(secrets).toBe(`- vereist secrets · alleen CI · bewijs: ${BEWIJS}`);
+    // runner, so the line holds no `evidence:` field, not the absence of pr:verify altogether.
+    expect(gateSlow).not.toContain(`evidence: ${BEWIJS}`);
+    expect(secrets).toBe(`- required secrets · CI only · evidence: ${BEWIJS}`);
   });
 
   test('vereiste-checks/AC-2 de regel van gate:fast noemt pnpm build en eindigt op het bewijs via pr:verify', () => {
     const fast = feiten()
       .split('\n')
-      .find((r) => r.startsWith('- vereist gate:fast · '));
-    expect(fast).toContain('lokaal: pnpm gate:fast');
+      .find((r) => r.startsWith('- required gate:fast · '));
+    expect(fast).toContain('local: pnpm gate:fast');
     expect(fast).toContain('pnpm build');
-    expect(fast?.endsWith(`· alleen in CI: ${fast.split('· alleen in CI: ')[1] ?? ''}`)).toBe(true);
-    expect(fast).toMatch(/; bewijs: pnpm pr:verify <nr> op de head-SHA \(R-CI-08\)$/);
+    expect(fast?.endsWith(`· only in CI: ${fast.split('· only in CI: ')[1] ?? ''}`)).toBe(true);
+    expect(fast).toMatch(/; evidence: pnpm pr:verify <nr> on the head SHA \(R-CI-08\)$/);
   });
 
   test('vereiste-checks/AC-2 de gaterijen in de tekst blijven gelijk aan nu', () => {
@@ -241,7 +241,7 @@ describe('vereiste-checks/AC-2: feiten.mjs gates', () => {
   });
 
   test('vereiste-checks/AC-2 de regelvorm van de test zelf: een ontbrekende registerrij is nooit gelijk aan een geldige regel', () => {
-    expect(regel('secrets', undefined)).not.toBe(`- vereist secrets · alleen CI · bewijs: ${BEWIJS}`);
+    expect(regel('secrets', undefined)).not.toBe(`- required secrets · CI only · evidence: ${BEWIJS}`);
   });
 });
 

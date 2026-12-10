@@ -2,8 +2,8 @@
 // which the role gate fails closed on a crash, timeout or invalid output. The same limit is in `scripts/doctor.sh` (a test guards that).
 export const MIN_CLAUDE_VERSIE = '2.1.295';
 
-const DICHT = `het rolhek valt pas vanaf ${MIN_CLAUDE_VERSIE} dicht bij storing`;
-const OPLOSSING = '  → werk Claude Code bij';
+const DICHT = `the role gate fails closed on a fault from ${MIN_CLAUDE_VERSIE} on`;
+const OPLOSSING = '  → update Claude Code';
 
 /** @param {string} versie @returns {number[]} */
 const delen = (versie) => versie.split('.').map(Number);
@@ -28,6 +28,6 @@ export function claudeVersieMelding(uitvoer) {
   const tekst = (uitvoer ?? '').trim();
   if (tekst === '') return [];
   const versie = /^(\d+\.\d+\.\d+)/.exec(tekst)?.[1];
-  if (versie === undefined) return [`✗ Claude Code-versie onleesbaar: ${DICHT}`, OPLOSSING];
-  return vergelijk(versie, MIN_CLAUDE_VERSIE) < 0 ? [`✗ Claude Code ${versie} is te oud: ${DICHT}`, OPLOSSING] : [];
+  if (versie === undefined) return [`✗ Claude Code version unreadable: ${DICHT}`, OPLOSSING];
+  return vergelijk(versie, MIN_CLAUDE_VERSIE) < 0 ? [`✗ Claude Code ${versie} is too old: ${DICHT}`, OPLOSSING] : [];
 }

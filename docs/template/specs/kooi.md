@@ -35,9 +35,9 @@ n/a — no external service.
 
 ## Reuse and UX
 
-n/a — no UI. Message without bubblewrap: `✗ kooi: bubblewrap ontbreekt; het commando is niet uitgevoerd → installeer
-het (scripts/bootstrap.sh lokaal, scripts/cloud-setup.sh in de cloud), zie docs/ENVIRONMENT.md`. Message on a failed
-trial: `✗ kooi: de proef schreef buiten de werkmap; het commando is niet uitgevoerd`.
+n/a — no UI. Message without bubblewrap: `✗ kooi: bubblewrap is missing; the command was not run → install
+it (scripts/bootstrap.sh locally, scripts/cloud-setup.sh in the cloud), see docs/ENVIRONMENT.md`. Message on a failed
+trial: `✗ kooi: the trial wrote outside the worktree; the command was not run`.
 
 Option `streng` (spec `pnpm-sandbox-installatie`, AC-1): `inKooi(commando, { werkmap, streng: true })`, CLI
 `--streng --werkmap <map> -- <commando>`. The empty directories (`/tmp`, `/run`, `/var/run`, home directory, `$XDG_RUNTIME_DIR`) are

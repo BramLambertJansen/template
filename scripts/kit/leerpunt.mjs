@@ -29,7 +29,7 @@ const TEKSTBESTANDEN = ['AGENTS.md', 'CLAUDE.md'];
 export const GEEN_ANTWOORD = '_No response_';
 export const COMMENT_ONVOLLEDIG = 'Dit leerpunt volgt het sjabloon niet:';
 export const COMMENT_ZONDER_BEWIJS =
-  'Gesloten zonder sluitbewijs (ADR 0078): geen gemergde PR met een sectie Leerpunt voor dit issue en geen comment "achterhaald: <reden>".';
+  'Closed without closing evidence (ADR 0078): no merged PR with a section Leerpunt for this issue and no comment "achterhaald: <reden>".';
 
 /** The Dutch word of a word of the concept, or the word itself (D2). @param {string} naam @param {string} woord */
 const nl = (naam, woord) => canonical(naam, woord) ?? woord;
@@ -136,14 +136,14 @@ export function toetsBody(body, velden, nummer) {
     const index = namen.indexOf(veld.label);
     const gevonden = koppen[index];
     if (gevonden === undefined) {
-      if (veld.verplicht) fouten.push(`ontbreekt: ${veld.label}`);
+      if (veld.verplicht) fouten.push(`missing: ${veld.label}`);
       continue;
     }
-    if (index < vorige) fouten.push(`volgorde: ${veld.label}`);
+    if (index < vorige) fouten.push(`order: ${veld.label}`);
     vorige = Math.max(vorige, index);
-    if (veld.verplicht && leeg(gevonden.waarde)) fouten.push(`leeg: ${veld.label}`);
+    if (veld.verplicht && leeg(gevonden.waarde)) fouten.push(`empty: ${veld.label}`);
     else if (veld.opties.length > 0 && !leeg(gevonden.waarde) && !veld.opties.includes(gevonden.waarde))
-      fouten.push(`onbekende waarde bij ${veld.label}: ${gevonden.waarde}`);
+      fouten.push(`unknown value for ${veld.label}: ${gevonden.waarde}`);
   }
   return [...dubbeleKoppen(koppen, nummer), ...fouten, ...onderbouwingFouten(koppen)];
 }
@@ -179,7 +179,7 @@ function onderbouwingFouten(koppen) {
     );
   const heeft = (/** @type {string} */ deel) =>
     regels.some((regel) => regel.startsWith(`${deel}:`) && regel.slice(deel.length + 1).trim() !== '');
-  return ONDERBOUWING.filter((deel) => !heeft(deel)).map((deel) => `onderbouwing ontbreekt: ${deel}`);
+  return ONDERBOUWING.filter((deel) => !heeft(deel)).map((deel) => `rationale missing: ${deel}`);
 }
 
 /** @param {string[]} fouten @param {Veld[]} [velden] for a hint per choice field with an unknown value */
@@ -193,13 +193,15 @@ export function commentOnvolledig(fouten, velden = []) {
  * @param {string[]} fouten @param {Veld[]} velden @returns {string[]}
  */
 function keuzeHints(fouten, velden) {
+  // The error line in either language: English from toetsBody, Dutch from before phase 6 (spec
+  // english-conversion-strings, D8 K1: no phase 6 part removes a Dutch form from a reader).
+  const onbekend = (/** @type {string} */ f, /** @type {string} */ label) =>
+    [`unknown value for ${label}: `, `onbekende waarde bij ${label}: `].some((kop) => f.startsWith(kop));
   return velden
-    .filter(
-      (veld) => veld.opties.length > 0 && fouten.some((f) => f.startsWith(`onbekende waarde bij ${veld.label}: `)),
-    )
+    .filter((veld) => veld.opties.length > 0 && fouten.some((f) => onbekend(f, veld.label)))
     .map(
       (veld) =>
-        `Kies bij ${veld.label} precies één van: ${veld.opties.map((o) => `\`${o}\``).join(', ')}; zet toelichting onder Bron of Onderbouwing, niet achter de waarde.`,
+        `For ${veld.label} choose exactly one of: ${veld.opties.map((o) => `\`${o}\``).join(', ')}; put an explanation under Bron or Onderbouwing, not after the value.`,
     );
 }
 
@@ -268,7 +270,7 @@ export function soortBewijs(pad) {
  */
 export function regelFout(regel, diff) {
   const naam = `#${String(regel.nummer)}`;
-  if (!PLEKKEN.includes(regel.trede)) return `${naam}: onbekende trede "${regel.trede}"`;
+  if (!PLEKKEN.includes(regel.trede)) return `${naam}: unknown step "${regel.trede}"`;
   if (regel.baseline !== null || regel.geenBaseline !== null) return baselineFout(regel, diff, naam);
   if (regel.trede === PLEK_SCHRAPPEN || regel.meting !== null) return metingFout(regel, naam);
   return testFout(regel, diff, naam);
@@ -277,21 +279,21 @@ export function regelFout(regel, diff) {
 /** @param {Regel} regel @param {Set<string>} diff @param {string} naam */
 function testFout(regel, diff, naam) {
   const tekst = TEKSTTREDEN.includes(regel.trede);
-  const alleen = `${naam}: bij trede ${regel.trede} is het bewijs "baseline: …" of "geen baseline: <reden>"`;
+  const alleen = `${naam}: at step ${regel.trede} the evidence is "baseline: …" or "geen baseline: <reden>"`;
   if (regel.reden !== null) {
-    if (regel.reden === '') return `${naam}: "geen test" zonder reden`;
-    if (tekst) return `${alleen}, geen "geen test:"`;
+    if (regel.reden === '') return `${naam}: "geen test" without a reason`;
+    if (tekst) return `${alleen}, not "geen test:"`;
     const integratie = regel.reden.split(/[\s`,;()]+/).filter((woord) => soortBewijs(woord) === 'integratie');
     if (integratie.some((pad) => diff.has(pad))) return null;
-    return `${naam}: "geen test" mag bij trede ${regel.trede} alleen met een integratie- of e2e-test uit de diff in de reden`;
+    return `${naam}: "geen test" is allowed at step ${regel.trede} only with an integration or e2e test from the diff in the reason`;
   }
-  if (tekst) return `${alleen}, geen testpad`;
+  if (tekst) return `${alleen}, not a test path`;
   const pad = regel.pad ?? '';
   const soort = soortBewijs(pad);
   if (soort === null || soort === 'integratie')
-    return `${naam}: ${pad} is geen unit- of typetest (integratie of e2e: "geen test: <reden>")`;
-  if (soort === 'type' && regel.trede !== 'Type') return `${naam}: een typetest hoort bij trede Type`;
-  if (!diff.has(pad)) return `${naam}: ${pad} staat niet als toegevoegd of gewijzigd in de diff`;
+    return `${naam}: ${pad} is not a unit or type test (integration or e2e: "geen test: <reden>")`;
+  if (soort === 'type' && regel.trede !== 'Type') return `${naam}: a type test belongs to step Type`;
+  if (!diff.has(pad)) return `${naam}: ${pad} is not added or changed in the diff`;
   return null;
 }
 
@@ -328,16 +330,17 @@ function isTekstpad(pad) {
 function baselineFout(regel, diff, naam) {
   const soort = regel.baseline !== null ? 'baseline:' : 'geen baseline:';
   if (!TEKSTTREDEN.includes(regel.trede))
-    return `${naam}: "${soort}" hoort alleen bij trede Skill, Padregel of AGENTS.md`;
-  if (regel.geenBaseline !== null) return regel.geenBaseline === '' ? `${naam}: "geen baseline" zonder reden` : null;
+    return `${naam}: "${soort}" belongs only to step Skill, Padregel or AGENTS.md`;
+  if (regel.geenBaseline !== null)
+    return regel.geenBaseline === '' ? `${naam}: "geen baseline" without a reason` : null;
   const m = BASELINE.exec(regel.baseline ?? '');
   if (m === null)
-    return `${naam}: baseline "${regel.baseline ?? ''}" heeft niet de vorm zonder <a>/3, met 3/3 (<model>)`;
-  if (m[2] !== '3') return `${naam}: met ${m[2] ?? ''}/3: alle drie runs met de wijziging moeten ja geven`;
+    return `${naam}: baseline "${regel.baseline ?? ''}" does not have the form zonder <a>/3, met 3/3 (<model>)`;
+  if (m[2] !== '3') return `${naam}: met ${m[2] ?? ''}/3: all three runs with the change must answer ja`;
   if (m[1] === '3')
-    return `${naam}: zonder 3/3: het scenario reproduceert niet; wijzig de tekst niet, de eigenaar beslist over het leerpunt`;
+    return `${naam}: zonder 3/3: the scenario does not reproduce; do not change the text, the owner decides on the lesson`;
   if (![...diff].some(isTekstpad))
-    return `${naam}: geen pad onder .claude/agents/, .claude/skills/, .claude/rules/, AGENTS.md of CLAUDE.md toegevoegd of gewijzigd in de diff`;
+    return `${naam}: no path under .claude/agents/, .claude/skills/, .claude/rules/, AGENTS.md or CLAUDE.md added or changed in the diff`;
   return null;
 }
 
@@ -420,17 +423,17 @@ function runTellingen(blok) {
 export function scenarioFout(body, regel) {
   const naam = `#${String(regel.nummer)}`;
   const blok = scenarioBlok(body, regel.nummer);
-  if (blok === null) return [`${naam}: geen blok "### Scenario ${naam}" in de sectie ## Leerpunt`];
+  if (blok === null) return [`${naam}: no block "### Scenario ${naam}" in the section ## Leerpunt`];
   const leeg = legeLabels(blok);
-  if (leeg.length > 0) return leeg.map((label) => `${naam}: scenario zonder ${label}`);
+  if (leeg.length > 0) return leeg.map((label) => `${naam}: scenario without ${label}`);
   const tel = runTellingen(blok);
-  if (tel === null) return [`${naam}: scenario heeft niet precies één runregel voor zonder 1-3 en met 1-3`];
+  if (tel === null) return [`${naam}: scenario does not have exactly one run line for zonder 1-3 and met 1-3`];
   const m = BASELINE.exec(regel.baseline ?? '');
   const a = Number(m?.[1] ?? '0');
   const b = Number(m?.[2] ?? '0');
   if (tel.zonder === a && tel.met === b) return [];
   return [
-    `${naam}: runregels geven zonder ${String(tel.zonder)}/3, met ${String(tel.met)}/3; de bewijsregel zegt zonder ${String(a)}/3, met ${String(b)}/3`,
+    `${naam}: run lines give zonder ${String(tel.zonder)}/3, met ${String(tel.met)}/3; the evidence line says zonder ${String(a)}/3, met ${String(b)}/3`,
   ];
 }
 
@@ -439,10 +442,10 @@ const METING = /^\d[^→>]*?\s*(?:→|->)\s*\d[^→>]*\(\s*\S[^()]*\)\s*$/;
 
 /** @param {Regel} regel @param {string} naam */
 function metingFout(regel, naam) {
-  if (regel.trede !== PLEK_SCHRAPPEN) return `${naam}: "meting:" hoort alleen bij trede ${PLEK_SCHRAPPEN}`;
-  if (regel.meting === null) return `${naam}: bij ${PLEK_SCHRAPPEN} is het bewijs "meting: <voor> → <na> (<bron>)"`;
+  if (regel.trede !== PLEK_SCHRAPPEN) return `${naam}: "meting:" belongs only to step ${PLEK_SCHRAPPEN}`;
+  if (regel.meting === null) return `${naam}: at ${PLEK_SCHRAPPEN} the evidence is "meting: <voor> → <na> (<bron>)"`;
   if (!METING.test(regel.meting))
-    return `${naam}: meting "${regel.meting}" heeft niet de vorm <voor> → <na> (<bron>), met getallen voor en na`;
+    return `${naam}: meting "${regel.meting}" does not have the form <voor> → <na> (<bron>), with numbers before and after`;
   return null;
 }
 
@@ -464,14 +467,14 @@ export function bewijsPlan({ gesloten, body, diff }) {
   for (const nummer of leerpunten) {
     const regel = regels.find((r) => r.nummer === nummer);
     if (regel === undefined) {
-      fouten.push(`#${String(nummer)}: geen regel "- #${String(nummer)}: …" in de sectie ## Leerpunt`);
+      fouten.push(`#${String(nummer)}: no line "- #${String(nummer)}: …" in the section ## Leerpunt`);
       continue;
     }
     const issueBody = issues.find((issue) => issue.nummer === nummer)?.body ?? '';
     const fout =
       regelFout(regel, set) ??
       (regel.trede === PLEK_SCHRAPPEN && plekVan(issueBody) !== PLEK_SCHRAPPEN
-        ? `#${String(nummer)}: het issue heeft een andere plek dan ${PLEK_SCHRAPPEN}`
+        ? `#${String(nummer)}: the issue has another place than ${PLEK_SCHRAPPEN}`
         : null);
     if (fout !== null) fouten.push(fout);
     else if (regel.baseline !== null) fouten.push(...scenarioFout(body, regel));
@@ -482,7 +485,7 @@ export function bewijsPlan({ gesloten, body, diff }) {
   const sluit = new Set(gesloten.map(({ nummer }) => nummer));
   for (const { nummer } of regels.filter((r) => !sluit.has(r.nummer)))
     fouten.push(
-      `#${String(nummer)}: staat in ## Leerpunt, maar de PR sluit het niet; voeg "Closes #${String(nummer)}" toe aan de beschrijving`,
+      `#${String(nummer)}: is in ## Leerpunt, but the PR does not close it; add "Closes #${String(nummer)}" to the description`,
     );
   return { leerpunten, fouten, runs };
 }
@@ -548,11 +551,11 @@ export function typeUitslag(status, uitvoer) {
  * @returns {string | null} error or null
  */
 export function runOordeel(run, { basis, head }) {
-  const beide = `basis ${basis.status}, head ${head.status}`;
-  if (head.status !== 'groen') return `${run.pad}: faalt op de head (${beide})`;
-  if (basis.status === 'groen') return `${run.pad}: slaagt ook op de basis (${beide})`;
+  const beide = `base ${basis.status}, head ${head.status}`;
+  if (head.status !== 'groen') return `${run.pad}: fails on the head (${beide})`;
+  if (basis.status === 'groen') return `${run.pad}: also passes on the base (${beide})`;
   if (basis.laadFout)
-    return `${run.pad}: faalt op de basis op laden, niet op een assertie (${beide}); importeert de bewijstest iets dat nog niet op de basis staat, zet een nieuwe helper dan in het testbestand zelf (spec leerlus-bewijs, leerpunt #892)`;
+    return `${run.pad}: fails on the base on loading, not on an assertion (${beide}); if the evidence test imports something that is not on the base yet, put a new helper in the test file itself (spec leerlus-bewijs, lesson #892)`;
   return null;
 }
 
@@ -628,7 +631,7 @@ export function graphqlData(antwoord, pad) {
   let deel = veld(antwoord, 'data');
   for (const sleutel of pad) {
     deel = veld(deel, sleutel);
-    if (typeof deel !== 'object' || deel === null) throw new Error(`GraphQL: geen ${sleutel} in het antwoord`);
+    if (typeof deel !== 'object' || deel === null) throw new Error(`GraphQL: no ${sleutel} in the response`);
   }
   return veld(antwoord, 'data');
 }

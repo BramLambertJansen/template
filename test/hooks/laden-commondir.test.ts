@@ -207,7 +207,7 @@ describe('rolhek-vooraf/AC-5: laden: een geplant .git/commondir wordt hernoemd, 
     chmodSync(gitDir(root), 0o755);
 
     expect(uitkomst.status).toBe(2);
-    expect(uitkomst.stderr).toContain('buiten Claude Code');
+    expect(uitkomst.stderr).toContain('outside Claude Code');
     expect(existsSync(uitkomst.marker)).toBe(false);
     expect(bestaat(path.join(gitDir(root), 'commondir'))).toBe(true);
     expect(geplant(root)).toStrictEqual([]);
@@ -223,7 +223,7 @@ describe('rolhek-vooraf/AC-5: laden: een geplant .git/commondir wordt hernoemd, 
     chmodSync(gitDir(root), 0o755);
 
     expect([uitkomst.status, existsSync(uitkomst.marker)]).toStrictEqual([0, false]);
-    expect(uitkomst.stdout).toContain('buiten Claude Code');
+    expect(uitkomst.stdout).toContain('outside Claude Code');
   });
 
   test.skipIf(IS_ROOT)('lstat geeft EACCES (.git niet doorzoekbaar): geen git-aanroep, rolhek blokkeert', () => {
@@ -236,7 +236,7 @@ describe('rolhek-vooraf/AC-5: laden: een geplant .git/commondir wordt hernoemd, 
     chmodSync(gitDir(root), 0o755);
 
     expect(uitkomst.status).toBe(2);
-    expect(uitkomst.stderr).toContain('buiten Claude Code');
+    expect(uitkomst.stderr).toContain('outside Claude Code');
     expect(existsSync(uitkomst.marker)).toBe(false);
   });
 

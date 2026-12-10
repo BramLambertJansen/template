@@ -293,7 +293,8 @@ describe('gate-basis/AC-4: zonder bruikbare origin/main is het rood met de hint'
 
 describe('gate-basis/AC-5: zonder origin/main is pnpm ratchet rood, lokaal en in CI', { timeout: 120_000 }, () => {
   const FOUT = ZONDER_ORIGIN;
-  const KRIMP_WAT = 'de krimpcontrole, het fragment- en changelogbehoud, de AC-dekking en de AC-tekst tegenover main';
+  const KRIMP_WAT =
+    'the shrink check, the fragment and changelog retention, the AC coverage and the AC text against main';
   const KANALEN: readonly (readonly [string, string, string])[] = [
     ['check-docs (krimp)', 'docs:normen:geen-basis', KRIMP_WAT],
     ['ac-toets', 'docs:ac-toets:geen-basis', 'ac-toets'],

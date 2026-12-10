@@ -43,7 +43,7 @@ export function adrOverzicht(list, alle, gereserveerd = []) {
   const ouder = geaccepteerd.length - nieuwste.size;
   return {
     lijst: list.filter((adr) => nieuwste.has(adr) || (adr.status !== 'geaccepteerd' && !isHistorisch(adr.status))),
-    overig: `${String(ouder)} oudere geaccepteerd, ${String(historisch)} vervangen/vervallen (feiten adr --alle, ook voor een geldig ADR buiten de tien)`,
+    overig: `${String(ouder)} older geaccepteerd, ${String(historisch)} superseded/withdrawn (feiten adr --alle, also for a valid ADR outside the ten)`,
     volgende,
   };
 }
@@ -66,13 +66,13 @@ export function specsOverzicht(list, alle, map = 'docs/specs/') {
   const telling = [...anders].map(([status, aantal]) => `${String(aantal)} ${status}`).join(', ');
   return {
     lijst: list.filter(({ status }) => isOpen(status)),
-    overig: `${telling === '' ? 'geen andere' : telling} (feiten specs --alle of ${map})`,
+    overig: `${telling === '' ? 'no others' : telling} (feiten specs --alle or ${map})`,
   };
 }
 
 /** The line under `specs` when a shown spec names a roadmap id (roadmap/AC-18, lesson #1076). */
 export const SPECS_ROADMAP =
-  'wordt een spec met een roadmap-id (ST-nn, roadmap stuk n) in je PR volledig gebouwd, dan moet docs/roadmap.md mee (beschermd: neem het op in het akkoordverzoek)';
+  'if your PR fully builds a spec with a roadmap id (ST-nn, roadmap stuk n), docs/roadmap.md must change too (owner path: include it in the approval request)';
 
 /**
  * One row in the text form: name and status column, plus the roadmap id for a spec that still needs building (roadmap/AC-18).
@@ -210,7 +210,7 @@ function openItems(lines, { sectie, specs }) {
     const fase = faseVan(text)?.label;
     const waar = `${ROADMAP}:${regel}`;
     return [
-      [sectie, titel, fase ?? `fase onbekend → lees ${waar}`, ...specsIn(block, specs), ...(fase ? [waar] : [])].join(
+      [sectie, titel, fase ?? `phase unknown → read ${waar}`, ...specsIn(block, specs), ...(fase ? [waar] : [])].join(
         ' · ',
       ),
     ];
@@ -226,7 +226,7 @@ export function faseOverzicht({ roadmap, dod, specs, alle = false }) {
   const lines = roadmap?.split('\n') ?? [];
   const nu = sectionLines(lines, 'Nu');
   const volgende = sectionLines(lines, 'Volgende');
-  if (nu.length === 0 && volgende.length === 0) return { fase: `onbekend → lees ${ROADMAP}` };
+  if (nu.length === 0 && volgende.length === 0) return { fase: `unknown → read ${ROADMAP}` };
   const kopjes = (dod ?? '')
     .split('\n')
     .filter((line) => line.startsWith('## '))
@@ -235,20 +235,20 @@ export function faseOverzicht({ roadmap, dod, specs, alle = false }) {
   const getoond = alle ? later : later.slice(0, VOLGENDE_GETOOND);
   return {
     regel:
-      'fase van de roadmap-items die de PR aanvinkt of raakt; meer fases: loop ze alle af; twijfel: de eigenaar (docs/dod.md:3)',
-    dod: kopjes.length > 0 ? kopjes.join(' · ') : 'onbekend → lees docs/dod.md',
+      'phase of the roadmap items the PR ticks or touches; several phases: go through them all; doubt: the owner (docs/dod.md:3)',
+    dod: kopjes.length > 0 ? kopjes.join(' · ') : 'unknown → read docs/dod.md',
     open: [...openItems(nu, { sectie: 'Nu', specs }), ...getoond],
     ...(alle
       ? {}
-      : { overig: `${String(later.length - getoond.length)} meer open onder Volgende (feiten fase --alle)` }),
-    anders: `staat het item niet in deze lijst (afgevinkt, Geparkeerd, Gebouwd) of is de fase onbekend → lees ${ROADMAP}`,
+      : { overig: `${String(later.length - getoond.length)} more open under Volgende (feiten fase --alle)` }),
+    anders: `if the item is not in this list (ticked, Geparkeerd, Gebouwd) or the phase is unknown → read ${ROADMAP}`,
   };
 }
 
 /** @param {unknown} value */
 function field(value) {
   // An empty list stays visible: a permission without roles is information (the tester derives the forbidden roles).
-  if (Array.isArray(value)) return value.length === 0 ? '(geen)' : value.map(String).join(', ');
+  if (Array.isArray(value)) return value.length === 0 ? '(none)' : value.map(String).join(', ');
   if (typeof value !== 'object' || value === null) return String(value);
   return Object.entries(value)
     .map(([key, content]) => `${key}=${Array.isArray(content) ? content.join('|') : String(content)}`)
@@ -269,7 +269,7 @@ function inline(value) {
  * @returns {string}
  */
 function render(value) {
-  if (Array.isArray(value)) return value.length === 0 ? '(geen)' : value.map((item) => `- ${inline(item)}`).join('\n');
+  if (Array.isArray(value)) return value.length === 0 ? '(none)' : value.map((item) => `- ${inline(item)}`).join('\n');
   if (typeof value !== 'object' || value === null) return String(value);
   return Object.entries(value)
     .map(([key, content]) => (Array.isArray(content) ? `${key}:\n${render(content)}` : `${key}: ${inline(content)}`))
@@ -488,7 +488,7 @@ export function tokensTekst(groepen) {
           token,
           ...(laag === undefined ? [] : [`laag ${laag}`]),
           ...(component === undefined ? [] : [`component ${component}`]),
-          `klasse ${klassen.length === 0 ? '(geen)' : klassen.join(', ')}`,
+          `klasse ${klassen.length === 0 ? '(none)' : klassen.join(', ')}`,
           `standaard ${licht}`,
           ...(donker === undefined ? [] : [`donker ${donker}`]),
           ...(app === undefined ? [] : [`app ${app}`]),
@@ -506,7 +506,7 @@ const REGISTER = 'src/api/integrations/index.ts';
 const KENMERKEN = /** @type {const} */ (['auth', 'direction', 'cadence', 'sensitivity', 'cost', 'source']);
 
 /** @param {readonly string[]} values */
-const opsomming = (values) => (values.length === 0 ? '(geen)' : values.join(', '));
+const opsomming = (values) => (values.length === 0 ? '(none)' : values.join(', '));
 
 /**
  * @param {readonly import('../../src/core/api/integrations/index.ts').IntegrationDef[]} defs
@@ -524,7 +524,7 @@ export function koppelingenOverzicht(defs, catalogus) {
   const waarde = (/** @type {string | readonly string[]} */ v) => (typeof v === 'string' ? v : v.join('|'));
   return {
     json: { register: REGISTER, geregistreerd, kenmerken },
-    kop: `register ${REGISTER}; ontbreekt = geen bouwsteen: stop, skill nieuwe-koppeling`,
+    kop: `register ${REGISTER}; ontbreekt = no building block: stop, skill nieuwe-koppeling`,
     inhoud: {
       geregistreerd: geregistreerd.map(
         ({ naam, hosts, kenmerken: k }) =>
@@ -532,7 +532,7 @@ export function koppelingenOverzicht(defs, catalogus) {
       ),
       kenmerken: kenmerken.map(
         ({ kenmerk, lijst, gebouwd, ontbreekt }) =>
-          `${kenmerk}${lijst ? ' (lijst)' : ''} · gebouwd: ${opsomming(gebouwd)} · ontbreekt: ${opsomming(ontbreekt)}`,
+          `${kenmerk}${lijst ? ' (list)' : ''} · gebouwd: ${opsomming(gebouwd)} · ontbreekt: ${opsomming(ontbreekt)}`,
       ),
     },
   };

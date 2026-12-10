@@ -4,6 +4,10 @@ Dutch → English terms for the conversion of [ADR 0116](template/adr/0116-engli
 permanent: it is the bridge to the Dutch history (issues, PRs, commits, `docs/reviews/`, `docs/roadmap-archief.md`). It
 only grows; a term never gets a second translation (P4). This file is a fixed exception of the language check.
 
+Spelling: American English, for example *color*, *behavior*, *catalog*; decided 2026-12-08. This also changes the English
+of a frozen row where it was spelled British (not a second translation, P4). The PR template heading `Behaviour` stays
+until the template switches (issue #1349).
+
 A table may add a third column `Avoid` with rejected translations, comma-separated. The strict channel `glossary` in
 `pnpm ratchet` (`scripts/kit/glossary.mjs`) is red when the same Dutch entry (the whole first cell, ignoring case
 and backticks) has two translations, when a `token` entry of `.kit/rename-map.json` has no row here, and when a line
@@ -89,7 +93,7 @@ Decided by the owner (2026-12-02; the rulebook terms from `regelboek` on: 2026-1
 | vangnet, vertrouwensgrens | safety net, trust boundary |
 | afspraak (an unenforced convention) | convention |
 | anker, plaatshouder, overdracht | anchor, placeholder, handover |
-| partnerstap, beheerrol, bewaarcatalogus | partner step, admin role, retention catalogue |
+| partnerstap, beheerrol, bewaarcatalogus | partner step, admin role, retention catalog |
 | trede (of the lesson ladder, in prose) | step |
 | werkmap (the current directory after a change of directory, not a git worktree) | working directory |
 | uitvoerder (of a shadow check) | executor (not "runner": that is the runner of runner checks) |
@@ -123,7 +127,7 @@ confirms them with the merge. A term that is still open when its phase starts go
 | labels `leerpunt-onvolledig`, `leerpunt-zonder-bewijs` | `lesson-incomplete`, `lesson-without-evidence` |
 | issue title `Toolchain: achterstand of volgende major` | `Toolchain: backlog or next major` |
 | `.claude/gates.json` keys `paden`, `onderhoud`, `schrijven`, `besluit`, `altijdVragen`, `voorReview`, `goedkeurders`, `werkmapNegeer`, `leerpunt` | `paths`, `maintenance`, `write`, `decision`, `alwaysAsk`, `beforeReview`, `approvers`, `worktreeIgnore`, `lesson` |
-| `pnpm` scripts `meting`, `leespad`, `check:catalogus`, `check:schillen` | `metrics`, `reading-path`, `check:catalogue`, `check:shells` |
+| `pnpm` scripts `meting`, `leespad`, `check:catalogus`, `check:schillen` | `metrics`, `reading-path`, `check:catalog`, `check:shells` |
 | flags `--zonder-codeql`, `--datum`, `--alle` | `--without-codeql`, `--date`, `--all` |
 | `feiten.mjs pad` / `hoofdstuk` | `facts.mjs path` / `chapter` |
 | `werkstraat.mjs toolchain-herstel` | `workflow.mjs toolchain-repair` |

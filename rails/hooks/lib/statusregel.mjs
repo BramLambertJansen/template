@@ -31,8 +31,8 @@ export function poorten(envLocal) {
 export function statusregel({ branch, achter, gewijzigd, uit, model }) {
   return [
     branch,
-    achter !== null && achter > 0 ? `${String(achter)} achter main` : '',
-    gewijzigd > 0 ? `${String(gewijzigd)} gewijzigd` : '',
+    achter !== null && achter > 0 ? `${String(achter)} behind main` : '',
+    gewijzigd > 0 ? `${String(gewijzigd)} changed` : '',
     uit.length === 0 ? 'stack ✓' : `stack ✗ (${uit.join(', ')})`,
     model ?? '',
   ]

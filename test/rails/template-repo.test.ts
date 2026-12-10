@@ -62,7 +62,7 @@ describe('template-repo/AC-1: templateVan', () => {
   ])('template-repo/AC-1: $naam gooit', ({ waarde }) => {
     const uitkomst = probeer(() => exported(rolhek, 'templateVan')(waarde));
     expect(uitkomst.fout, 'templateVan hoort te gooien').toMatch(
-      /template is geen \{ "repository": "<owner>\/<repo>" \}/,
+      /template is not \{ "repository": "<owner>\/<repo>" \}/,
     );
   });
 });
@@ -96,7 +96,7 @@ describe('template-repo/AC-1: loadConfig zet config.template', () => {
       loadConfig(appGates(undefined).replace(/\}$/, `,"template":${JSON.stringify(template)}}`)),
     );
 
-    expect(uitkomst.fout, 'loadConfig hoort te gooien').toMatch(/template is geen \{ "repository"/);
+    expect(uitkomst.fout, 'loadConfig hoort te gooien').toMatch(/template is not \{ "repository"/);
   });
 
   test('template-repo/AC-1: de echte .claude/gates.json laadt met een template.repository', () => {
@@ -137,7 +137,7 @@ async function templateMeldingen(gates: Record<string, unknown>): Promise<{ key:
 const TEMPLATE_ONTBREEKT = { key: 'docs:gates:template', message: '.claude/gates.json: template is missing' };
 const TEMPLATE_VORM = {
   key: 'docs:gates:template',
-  message: '.claude/gates.json: template is geen { "repository": "<owner>/<repo>" }',
+  message: '.claude/gates.json: template is not { "repository": "<owner>/<repo>" }',
 };
 
 describe('template-repo/AC-2: check-docs toetst template in .claude/gates.json', () => {

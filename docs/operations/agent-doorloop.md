@@ -45,7 +45,7 @@ Each red check gets its own share of the 40 lines (`feedback` in `rails/hooks/li
 ## SessionStart context
 
 The hook gives only what a session needs right away: branch, lag behind main, PR status, changed files, a
-failed e2e result and the stack notice (`stack uit: <diensten>` when only "niet bereikbaar" errors occur; other
+failed e2e result and the stack notice (`stack down: <diensten>` when only "niet bereikbaar" errors occur; other
 doctor errors appear in full). The spec list, a passed or missing e2e result and the ✓ lines of the doctor are no longer
 in it: ask for `node scripts/kit/feiten.mjs gates specs fase` and `scripts/doctor.sh` yourself (sessionstart-slank AC-1 to AC-5).
 
@@ -82,8 +82,8 @@ When a measurement says "let op" (ADR 0070, spec `meting-stuurt`):
 - **Against the base.** `pnpm leespad` also measures the base, by default `git merge-base origin/main HEAD`
   (`scripts/kit/leespad.mjs:basisVan`), with the current code on the files of the base (`git show`). A scenario gets
   "let op" at 1 KB growth or more, a unit (spec, ADR, chapter, rule, skill) when it newly comes above its target value
-  or grows 1 KB (5 lines) above it (`eenheidMeldingen`). Otherwise it says "gelijk aan de basis" or "was M".
-- **Real step in the trend.** "let op: <maat> steeg" only at 0.5 or more and 25 % higher (`meting-trend.mjs:echteStap`).
+  or grows 1 KB (5 lines) above it (`eenheidMeldingen`). Otherwise it says "equal to the base" or "was M".
+- **Real step in the trend.** "let op: <maat> rose" only at 0.5 or more and 25 % higher (`meting-trend.mjs:echteStap`).
 - **Derived facts calls.** Per scenario, the output of the `feiten.mjs` calls that the scenario files
   prescribe counts: injections and the step "Start with the facts" (`scripts/kit/leespad-feiten.mjs`); for `nieuwe-feature` also the
   path rules `api.md`, `web.md` and `database.md` (`PADREGELS`). A new call in an agent file therefore counts by itself.

@@ -222,9 +222,7 @@ describe('leesbudget/AC-1: alleen AGENTS.md en CLAUDE.md hebben een harde grens'
 });
 
 const MELDING = (eenheid: string, procent: number) =>
-  new RegExp(
-    `^let op: .*${eenheid.replace('.', '\\.')}.* op ${String(procent)} % van de grens; verplaats naar een lagere laag`,
-  );
+  new RegExp(`^let op: .*${eenheid.replace('.', '\\.')}.* at ${String(procent)} % of the limit; move to a lower layer`);
 
 describe('leesbudget/AC-2: melding vanaf 85 % van een harde grens', { timeout: 60_000 }, () => {
   test.each([
@@ -254,13 +252,13 @@ describe('leesbudget/AC-2: melding vanaf 85 % van een harde grens', { timeout: 6
     expect(node(dir, ['scripts/kit/ratchet.mjs', '--update']).status).toBe(0);
     const r = node(dir, ['scripts/kit/ratchet.mjs']);
     expect(r.status).toBe(0);
-    expect(r.uit).toMatch(/let op: .*AGENTS\.md.* op 90 % van de grens; verplaats naar een lagere laag/);
+    expect(r.uit).toMatch(/let op: .*AGENTS\.md.* at 90 % of the limit; move to a lower layer/);
   });
 
   test('leesbudget/AC-2 pnpm leespad drukt de melding af en blijft op exit 0', () => {
     const r = node(repo({ 'AGENTS.md': tekst(8300, 10) }), ['scripts/kit/leespad.mjs']);
     expect(r.status).toBe(0);
-    expect(r.stdout).toMatch(/let op: .*AGENTS\.md.* op 90 % van de grens; verplaats naar een lagere laag/);
+    expect(r.stdout).toMatch(/let op: .*AGENTS\.md.* at 90 % of the limit; move to a lower layer/);
   });
 });
 
@@ -302,7 +300,7 @@ describe('leesbudget/AC-3: leespad telt §8 en toont metingen', { timeout: 60_00
     expect(r.status).toBe(0);
     // CHANGED (ADR 0070 point 4): recalibrated values.
     for (const kb of ['50 KB', '88 KB', '34 KB', '22 KB']) expect(r.stdout).toContain(kb);
-    expect(r.stdout).toContain('basis niet te meten');
+    expect(r.stdout).toContain('base cannot be measured');
     expect(r.stdout).not.toContain('let op');
   });
 });
@@ -376,7 +374,7 @@ describe('leesbudget/AC-3: metingen tegenover streefwaarden', () => {
   test('leesbudget/AC-3 CLI: metingen met het aantal erboven, begrensde uitvoer, exit 0 en nooit een overtreding', () => {
     const r = node(repo(metingFixture()), ['scripts/kit/leespad.mjs']);
     expect(r.status).toBe(0);
-    expect(r.stdout).toContain('7 erboven');
+    expect(r.stdout).toContain('7 above it');
     expect(r.stdout).toContain('docs/specs/s7.md');
     for (const klein of ['docs/specs/s1.md', 'docs/specs/s2.md']) expect(r.stdout).not.toContain(klein);
     expect(r.uit).not.toMatch(/overtreding/i);
@@ -644,7 +642,7 @@ describe("leesbudget/AC-7: meting --trend over twintig gemergde PR's", () => {
     ['reviewrondes', { nieuw: { reviewrondes: 3 }, oud: { reviewrondes: 1 }, sleutel: 'reviewrondes' }],
   ])('leesbudget/AC-7 %s hoger over de laatste tien: "let op: <maat> steeg"', async (maat, { nieuw, oud, sleutel }) => {
     const { uit, meldingen } = await trend(prs(20, nieuw, oud));
-    expect(meldingen.filter((m) => m.startsWith(`let op: ${maat} steeg`))).toHaveLength(1);
+    expect(meldingen.filter((m) => m.startsWith(`let op: ${maat} rose`))).toHaveLength(1);
     expect(meldingen).toHaveLength(1);
     expect(veld(uit, 'maten', sleutel, 'steeg')).toBe(true);
     expect(veld(uit, 'teWeinigData')).toBe(false);
@@ -726,9 +724,9 @@ describe('leesbudget/AC-7: pnpm meting --trend als proces', { timeout: 60_000 },
   test('leesbudget/AC-7 CI-rood steeg: melding, exit 0, reviewrondes onbekend zonder meetdata', () => {
     const r = trendCli(20);
     expect(r.status).toBe(0);
-    expect(r.stdout).toMatch(/^let op: CI-rood steeg/m);
+    expect(r.stdout).toMatch(/^let op: CI-rood rose/m);
     expect(r.stdout).toMatch(/reviewrondes[^\n]*onbekend/);
-    expect(r.stdout).not.toMatch(/let op: reviewrondes steeg/);
+    expect(r.stdout).not.toMatch(/let op: reviewrondes rose/);
   });
 
   test("leesbudget/AC-7 meet nooit meer dan twintig PR's", () => {
@@ -753,7 +751,7 @@ describe('leesbudget/AC-7: pnpm meting --trend als proces', { timeout: 60_000 },
   test('leesbudget/AC-7 minder dan twintig gemergde PR\'s: "te weinig data", exit 0', () => {
     const r = trendCli(19);
     expect(r.status).toBe(0);
-    expect(r.stdout).toContain('te weinig data');
+    expect(r.stdout).toContain('too little data');
     expect(r.stdout).not.toContain('let op');
   });
 });

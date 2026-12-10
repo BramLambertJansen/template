@@ -19,8 +19,8 @@ const PNPM_TIMEOUT_MS = 20_000;
 // Marker files under node_modules, equal to INSTALLATIE in scripts/kit/toolchain.mjs.
 const INSTALLATIE = ['.modules.yaml', 'typescript/package.json'];
 const OID = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/;
-const VELD = 'wijzig het veld "Setup script" van de omgeving';
-const PROBLEMEN = 'zie docs/ENVIRONMENT.md, Problemen';
+const VELD = 'change the "Setup script" field of the environment';
+const PROBLEMEN = 'see docs/ENVIRONMENT.md, Problemen';
 // No fsmonitor or external diff from the git configuration of the worktree: the hook runs as root (Design point 5).
 const GIT_HARD = ['-c', 'core.fsmonitor=', '-c', 'diff.external='];
 
@@ -134,10 +134,10 @@ function pnpmDeel(pin, deps, home) {
   });
   if (result.error !== undefined && 'code' in result.error && result.error.code === 'ETIMEDOUT')
     return {
-      regel: `! toolchain niet hersteld: pnpm --version gaf binnen ${seconden(timeout)} s geen antwoord; de versie is onbekend`,
+      regel: `! toolchain not repaired: pnpm --version gave no answer within ${seconden(timeout)} s; the version is unknown`,
     };
-  if (result.error !== undefined || result.status !== 0) return { deel: `pnpm ontbreekt → ${pin}` };
-  const werkelijk = result.stdout.trim().replace(/\s+/g, ' ').slice(0, 120) || 'onbekend';
+  if (result.error !== undefined || result.status !== 0) return { deel: `pnpm missing → ${pin}` };
+  const werkelijk = result.stdout.trim().replace(/\s+/g, ' ').slice(0, 120) || 'unknown';
   return { deel: werkelijk === pin ? null : `pnpm ${werkelijk} → ${pin}` };
 }
 
@@ -149,7 +149,7 @@ function pnpmDeel(pin, deps, home) {
 function detecteer(deps, home) {
   const pin = pnpmPin(deps.root);
   if (pin === null)
-    return { soort: 'stop', regel: '! toolchain niet hersteld: packageManager moet een exacte pnpm@x.y.z-versie bevatten' };
+    return { soort: 'stop', regel: '! toolchain not repaired: packageManager must hold an exact pnpm@x.y.z version' };
   const delen = [];
   const nodePin = /^node\s*=\s*"([^"]+)"/m.exec(leesTekst(deps.root, 'mise.toml') ?? '')?.[1];
   if (nodePin !== undefined && !passend(process.version, nodePin)) delen.push(`Node ${process.version} → ${nodePin}`);
@@ -157,7 +157,7 @@ function detecteer(deps, home) {
   if ('regel' in pnpm) return { soort: 'stop', regel: pnpm.regel };
   if (pnpm.deel !== null) delen.push(pnpm.deel);
   if (!INSTALLATIE.every((rel) => existsSync(path.join(deps.root, 'node_modules', rel))))
-    delen.push('node_modules → geïnstalleerd');
+    delen.push('node_modules → installed');
   return delen.length === 0 ? { soort: 'klopt' } : { soort: 'herstel', delen };
 }
 
@@ -317,10 +317,10 @@ function vormAfwijkingen(root, paden) {
   return [...controles].filter(([pad, magBestand]) => geenMap(root, pad, magBestand)).map(([pad]) => pad);
 }
 
-/** At most three paths, then "en <n> meer". @param {string[]} paden */
+/** At most three paths, then "and <n> more". @param {string[]} paden */
 function noem(paden) {
   const eerste = paden.slice(0, 3).join(', ');
-  return paden.length > 3 ? `${eerste} en ${String(paden.length - 3)} meer` : eerste;
+  return paden.length > 3 ? `${eerste} and ${String(paden.length - 3)} more` : eerste;
 }
 
 /**
@@ -391,12 +391,12 @@ async function herstel(deps, delen, home) {
   const uitslag = await wachtOpScript(startScript(deps, log), tijden);
   const s = seconden(Date.now() - begin);
   if (uitslag.afgebroken)
-    return `✗ toolchain niet hersteld: na ${s} s afgebroken (procesgroep gestopt). Log: ${log} → ${PROBLEMEN}`;
+    return `✗ toolchain not repaired: aborted after ${s} s (process group stopped). Log: ${log} → ${PROBLEMEN}`;
   if (uitslag.exit !== '0')
-    return `✗ toolchain niet hersteld (scripts/cloud-setup.sh exit ${uitslag.exit}, ${s} s): omgevingscache van vóór een pin-bump? Log: ${log} → ${PROBLEMEN}`;
+    return `✗ toolchain not repaired (scripts/cloud-setup.sh exit ${uitslag.exit}, ${s} s): environment cache from before a pin bump? Log: ${log} → ${PROBLEMEN}`;
   return (
-    `✓ toolchain hersteld in ${s} s: ${delen.join(', ')} (omgevingscache van vóór een pin-bump; elke nieuwe sessie ` +
-    'herhaalt dit tot het veld "Setup script" wijzigt, docs/ENVIRONMENT.md, Problemen)'
+    `✓ toolchain repaired in ${s} s: ${delen.join(', ')} (environment cache from before a pin bump; every new session ` +
+    'repeats this until the "Setup script" field changes, docs/ENVIRONMENT.md, Problemen)'
   );
 }
 
@@ -418,11 +418,11 @@ export async function toolchainHerstel(payload, deps) {
   if (detectie.soort === 'stop') return { stdout: `${detectie.regel}\n`, exit: 0 };
   const anker = deps.env['RAILS_ANKER'] ?? '';
   if (!OID.test(anker))
-    return { stdout: `! toolchain niet hersteld: geen anker om de invoer met main te vergelijken; ${VELD}\n`, exit: 0 };
+    return { stdout: `! toolchain not repaired: no anchor to compare the input with main; ${VELD}\n`, exit: 0 };
   const paden = afwijkend(deps, anker);
   if (paden.length > 0)
     return {
-      stdout: `! toolchain niet hersteld: ${noem(paden)} wijken af van main (${anker.slice(0, 12)}); ${VELD}\n`,
+      stdout: `! toolchain not repaired: ${noem(paden)} differ from main (${anker.slice(0, 12)}); ${VELD}\n`,
       exit: 0,
     };
   return { stdout: `${await herstel(deps, detectie.delen, home)}\n`, exit: 0 };

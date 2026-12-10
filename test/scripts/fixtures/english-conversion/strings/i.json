@@ -1,0 +1,1488 @@
+{
+  "part": "i",
+  "area": "scripts/kit",
+  "base": "59913c1894074e9516a6bff064c7720c76b40905",
+  "files": [
+    "scripts/kit/depcruise.mjs",
+    "scripts/kit/dependency-achterstand.mjs",
+    "scripts/kit/doc-refs.mjs",
+    "scripts/kit/draai-proef.mjs",
+    "scripts/kit/feiten-secties.mjs",
+    "scripts/kit/feiten-tekst.mjs",
+    "scripts/kit/feiten.mjs",
+    "scripts/kit/foutcode-status.mjs",
+    "scripts/kit/g2-copy.mjs",
+    "scripts/kit/gate-fast.mjs",
+    "scripts/kit/gates.mjs",
+    "scripts/kit/geheugen.mjs",
+    "scripts/kit/github-evidence.mjs",
+    "scripts/kit/glossary.mjs",
+    "scripts/kit/guard-imports.mjs",
+    "scripts/kit/invariance-strings.mjs",
+    "scripts/kit/kooi.mjs",
+    "scripts/kit/leerpunt-bewijs.mjs",
+    "scripts/kit/leerpunt-check.mjs",
+    "scripts/kit/leerpunt.mjs",
+    "scripts/kit/leesbudget.mjs",
+    "scripts/kit/leespad-feiten.mjs",
+    "scripts/kit/leespad.mjs",
+    "scripts/kit/main-achterstand.mjs",
+    "scripts/kit/mapindeling.mjs",
+    "scripts/kit/merge-door.mjs",
+    "scripts/kit/meting-schaduw.mjs",
+    "scripts/kit/meting-trend.mjs",
+    "scripts/kit/meting.mjs",
+    "scripts/kit/migratie-volgorde.mjs"
+  ],
+  "acIds": {
+    "scripts/kit/depcruise.mjs": [],
+    "scripts/kit/dependency-achterstand.mjs": [],
+    "scripts/kit/doc-refs.mjs": [],
+    "scripts/kit/draai-proef.mjs": [],
+    "scripts/kit/feiten-secties.mjs": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 8
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 25
+      },
+      {
+        "ns": "meting-stuurt",
+        "ac": 5
+      },
+      {
+        "ns": "roadmap",
+        "ac": 18
+      },
+      {
+        "ns": "templateregime",
+        "ac": 11
+      }
+    ],
+    "scripts/kit/feiten-tekst.mjs": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 14
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 25
+      },
+      {
+        "ns": "meting-stuurt",
+        "ac": 5
+      },
+      {
+        "ns": "meting-stuurt",
+        "ac": 7
+      },
+      {
+        "ns": "roadmap",
+        "ac": 18
+      },
+      {
+        "ns": "templateregime",
+        "ac": 11
+      }
+    ],
+    "scripts/kit/feiten.mjs": [
+      {
+        "ns": "agent-samenvoegen",
+        "ac": 13
+      },
+      {
+        "ns": "cloud-toolchain-zelfherstel",
+        "ac": 11
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 19
+      },
+      {
+        "ns": "leesbudget",
+        "ac": 4
+      },
+      {
+        "ns": "meting-stuurt",
+        "ac": 4
+      },
+      {
+        "ns": "meting-stuurt",
+        "ac": 5
+      }
+    ],
+    "scripts/kit/foutcode-status.mjs": [],
+    "scripts/kit/g2-copy.mjs": [],
+    "scripts/kit/gate-fast.mjs": [],
+    "scripts/kit/gates.mjs": [],
+    "scripts/kit/geheugen.mjs": [],
+    "scripts/kit/github-evidence.mjs": [
+      {
+        "ns": "schaduwmodus",
+        "ac": 22
+      }
+    ],
+    "scripts/kit/glossary.mjs": [],
+    "scripts/kit/guard-imports.mjs": [],
+    "scripts/kit/invariance-strings.mjs": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 30
+      }
+    ],
+    "scripts/kit/kooi.mjs": [],
+    "scripts/kit/leerpunt-bewijs.mjs": [],
+    "scripts/kit/leerpunt-check.mjs": [],
+    "scripts/kit/leerpunt.mjs": [
+      {
+        "ns": "AC-21",
+        "ac": 22
+      }
+    ],
+    "scripts/kit/leesbudget.mjs": [
+      {
+        "ns": "gate-basis",
+        "ac": 5
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 26
+      },
+      {
+        "ns": "krimp-op-normen",
+        "ac": 1
+      },
+      {
+        "ns": "krimp-op-normen",
+        "ac": 5
+      },
+      {
+        "ns": "krimp-op-normen",
+        "ac": 6
+      },
+      {
+        "ns": "leesbudget",
+        "ac": 2
+      }
+    ],
+    "scripts/kit/leespad-feiten.mjs": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 37
+      },
+      {
+        "ns": "meting-stuurt",
+        "ac": 4
+      }
+    ],
+    "scripts/kit/leespad.mjs": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 19
+      },
+      {
+        "ns": "leesbudget",
+        "ac": 3
+      },
+      {
+        "ns": "meting-stuurt",
+        "ac": 1
+      },
+      {
+        "ns": "meting-stuurt",
+        "ac": 3
+      },
+      {
+        "ns": "meting-stuurt",
+        "ac": 4
+      }
+    ],
+    "scripts/kit/main-achterstand.mjs": [],
+    "scripts/kit/mapindeling.mjs": [],
+    "scripts/kit/merge-door.mjs": [],
+    "scripts/kit/meting-schaduw.mjs": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 25
+      }
+    ],
+    "scripts/kit/meting-trend.mjs": [
+      {
+        "ns": "leesbudget",
+        "ac": 7
+      },
+      {
+        "ns": "meting-stuurt",
+        "ac": 2
+      }
+    ],
+    "scripts/kit/meting.mjs": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 25
+      }
+    ],
+    "scripts/kit/migratie-volgorde.mjs": []
+  },
+  "kept": [
+    {
+      "file": "scripts/kit/dependency-achterstand.mjs",
+      "text": "./leerpunt.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/dependency-achterstand.mjs",
+      "text": "Renovate meldt een fout: ",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/doc-refs.mjs",
+      "text": "./basis.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/doc-refs.mjs",
+      "text": "docs/roadmap-archief.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/draai-proef.mjs",
+      "text": "./proef-kopie.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/draai-proef.mjs",
+      "text": "onderhoud",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/draai-proef.mjs",
+      "text": "proef-app",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/draai-proef.mjs",
+      "text": "Proef-app",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/draai-proef.mjs",
+      "text": "proef-eigenaar",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/draai-proef.mjs",
+      "text": "chore: rename to proef-app",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten-secties.mjs",
+      "text": "./feiten-tekst.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/feiten-secties.mjs",
+      "text": "fase",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten-secties.mjs",
+      "text": "docs/adr/archief",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/feiten-secties.mjs",
+      "text": "onbekend",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten-secties.mjs",
+      "text": "gebouwd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten-secties.mjs",
+      "text": "deels",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten-secties.mjs",
+      "text": "deels ",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten-secties.mjs",
+      "text": " (dbmate new <naam>)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/feiten-secties.mjs",
+      "text": ") · bron; onbekend = not in semantic.css",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten-secties.mjs",
+      "text": "migraties",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten-secties.mjs",
+      "text": "permissies",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten-secties.mjs",
+      "text": "foutcodes",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten-secties.mjs",
+      "text": "koppelingen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten-secties.mjs",
+      "text": "componenten",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten-secties.mjs",
+      "text": "recepten",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "text": "vervallen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "text": "vervangen door",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "text": "voorstel",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "text": "goedgekeurd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "text": "geaccepteerd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "text": " older geaccepteerd, ",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "text": " superseded/withdrawn (feiten adr --alle, also for a valid ADR outside the ten)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "text": "deels ",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "text": " (feiten specs --alle or ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "text": "if your PR fully builds a spec with a roadmap id (ST-nn, roadmap stuk n), docs/roadmap.md must change too (owner path: include it in the approval request)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "text": "fase ",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "text": " (stuk ",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "text": "fase 1 (stuk ",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "text": "Nu",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "text": "Volgende",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "text": " more open under Volgende (feiten fase --alle)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "text": "if the item is not in this list (ticked, Geparkeerd, Gebouwd) or the phase is unknown → read ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "text": "(onbekend)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "text": "componenten",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "text": "onbekend",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "text": "laag ",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "text": "; ontbreekt = no building block: stop, skill nieuwe-koppeling",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "text": " · gebouwd: ",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten.mjs",
+      "text": "feiten.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/feiten.mjs",
+      "text": "pad",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten.mjs",
+      "text": "hoofdstuk",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten.mjs",
+      "text": "./leespad.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/feiten.mjs",
+      "text": ". Usage: node scripts/kit/feiten.mjs hoofdstuk <n>, with <n> a \\`## <n>.\\` heading of docs/framework.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/feiten.mjs",
+      "text": "Usage: node scripts/kit/feiten.mjs pad <pad>",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/feiten.mjs",
+      "text": ": schrijven ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/feiten.mjs",
+      "text": "), besluit ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/feiten.mjs",
+      "text": "./feiten-tekst.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/feiten.mjs",
+      "text": "./feiten-secties.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/feiten.mjs",
+      "text": "--alle",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/feiten.mjs",
+      "text": "./recepten.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/foutcode-status.mjs",
+      "text": "foutcode",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/foutcode-status.mjs",
+      "text": "vervallen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/foutcode-status.mjs",
+      "text": ":foutcode-status:",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/g2-copy.mjs",
+      "text": "(uit fase|fase)( \\\\d+)(?:(,? )stuk( \\\\d+[a-z]?))?",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/g2-copy.mjs",
+      "text": "stuk",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/gate-fast.mjs",
+      "text": "./geheugen.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/gate-fast.mjs",
+      "text": "schaduw: ",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/gate-fast.mjs",
+      "text": "naam",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/gate-fast.mjs",
+      "text": " meer",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/gate-fast.mjs",
+      "text": "--deel",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/gate-fast.mjs",
+      "text": "gate:fast: little memory or high CPU load (scripts/kit/geheugen.mjs); lint and tests run one after the other",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/gates.mjs",
+      "text": "layers and zones (dependency-cruiser) and docs (check-docs: paths, links, statuses, mirroring, claims \"without a prompt\" against .claude/settings.json, prescribed commands in agent instructions and docs/operations/recepten.md against the role gate, pnpm scripts in agent instructions, framework, dod, golden path and docs/operations/ against package.json) against .kit/baseline.json; strict: no suppression in eslint-suppressions.json rises against the merge-base, no conflict marker in a tracked text file, no changed changelog fragment that is already on the merge-base, every pgTAP file in db/tests in the shape of R-TEST-05, every new or changed AC names its test file after Test:, and an AC the PR builds or changes has an existing Test: path without (new) that names the id (ac-toets), a new or changed spec has every heading of its template with content or \"n/a — reason\" (spec-koppen) and .kit/schaduw.json has the shape from ADR 0106 without an expired end date or skipping executor (schaduw-register, schaduw-termijn); English conversion (specs english-conversion-tools and english-conversion-expand, template only), strict: .kit/rename-map.json has a valid shape (rename-map), each SHA in .git-blame-ignore-revs is full, single, commented and on main (blame-ignore-revs), docs/glossary.md has one translation per Dutch entry, a row per rename-map token and no avoid term in an added line (glossary), every Dutch parser literal of scripts/kit and rails/hooks is in .kit/parser-keywords.json for each file that holds it, and every listed literal still occurs (parser-keywords), every pair of the shared word table in rails/hooks/lib/bilingual.mjs has a glossary row and, for a tied kind, a rename-map entry in state both (bilingual-table), and no added line cites an old R-id once its prefix is in state both or new-only (old-rids); in shadow: Dutch text units per directory do not rise against the merge-base (check-language); without a base (no origin/main or merge-base, scripts/kit/basis.mjs) every strict channel that compares with main is red, locally and in CI; a path in the index that is not on disk is strictly red; notices (never red): among others \"loopt af\" and hits of checks in shadow (schaduw-termijn, schaduw)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/gates.mjs",
+      "text": "check:schillen",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/kit/gates.mjs",
+      "text": "every shell on ShellFrame has a shellContract suite, every layout route renders a registered shell and ShellFrame is only in a shell in src/core/web/ui or src/web/ui (spec schillen, part B)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/gates.mjs",
+      "text": "a new or changed [x] in docs/roadmap.md points to evidence (test path, check name or PR number) and a spec that the PR builds fully (AC coverage, ADR 0104) and that names a roadmap id changes docs/roadmap.md in the same PR, against origin/main (framework §8); if docs/roadmap.md has a heading ## Nu, the structure rules apply too: required headings, at most 3 open items under Nu, terug als: for parked, no dated status prose and aanleiding: for a new open item (ADR 0046)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/gates.mjs",
+      "text": "the cage trial (node scripts/kit/kooi.mjs --proef with bubblewrap)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/gates.mjs",
+      "text": "leerpunt-bewijs",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/kit/geheugen.mjs",
+      "text": "GATE_WEINIG_GEHEUGEN",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/glossary.mjs",
+      "text": "./basis.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/guard-imports.mjs",
+      "text": "buiten-hookmap",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/kit/invariance-strings.mjs",
+      "text": "rolhek:",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/kooi.mjs",
+      "text": "/usr/.kooi-proef",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/kooi.mjs",
+      "text": "mise-terugval",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/kooi.mjs",
+      "text": "start-niet",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/kit/kooi.mjs",
+      "text": "schermt-niet-af",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/kit/kooi.mjs",
+      "text": "kooi-proef-",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/kooi.mjs",
+      "text": ": > binnen && { : > ",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/kooi.mjs",
+      "text": "usage: node scripts/kit/kooi.mjs --proef | [--streng] --werkmap <map> -- <commando>",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/kooi.mjs",
+      "text": "--proef",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/kooi.mjs",
+      "text": "--streng",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/kooi.mjs",
+      "text": "--werkmap",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/leerpunt-bewijs.mjs",
+      "text": "./leerpunt.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/leerpunt-bewijs.mjs",
+      "text": "::error title=leerpunt-bewijs::",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt-bewijs.mjs",
+      "text": ".leerpunt-tsconfig.json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/leerpunt-bewijs.mjs",
+      "text": ".leerpunt-vitest.json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/leerpunt-bewijs.mjs",
+      "text": "pad",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt-bewijs.mjs",
+      "text": "soort",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt-bewijs.mjs",
+      "text": "voorbereiden",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt-bewijs.mjs",
+      "text": "basis",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt-bewijs.mjs",
+      "text": "draai",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt-bewijs.mjs",
+      "text": "usage: leerpunt-bewijs.mjs voorbereiden|plan|basis|draai …",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt-check.mjs",
+      "text": "./leerpunt.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/leerpunt-check.mjs",
+      "text": "leerpunt-onvolledig",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt-check.mjs",
+      "text": "leerpunt-zonder-bewijs",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt-check.mjs",
+      "text": "<!-- leerpunt-check:onvolledig -->",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt-check.mjs",
+      "text": "<!-- leerpunt-check:zonder-bewijs -->",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt-check.mjs",
+      "text": "open",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/leerpunt-check.mjs",
+      "text": "leerpunt",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt-check.mjs",
+      "text": "zonder-bewijs",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt-check.mjs",
+      "text": "duplicaat van",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt-check.mjs",
+      "text": "bewijs",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt-check.mjs",
+      "text": "achterhaald",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/kit/leerpunt-check.mjs",
+      "text": "duplicaat",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/kit/leerpunt-check.mjs",
+      "text": "opgelost:",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt-check.mjs",
+      "text": "opgelost",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt-check.mjs",
+      "text": "onderhoud",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt-check.mjs",
+      "text": ".github/ISSUE_TEMPLATE/leerpunt.yml",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "Gouden pad of generator",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "Padregel",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "Schrappen of vereenvoudigen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "Meting",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "Overname",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "Terugval",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "Voorstel voor de plek",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "Onderbouwing",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "Dit leerpunt volgt het sjabloon niet:",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "Closed without closing evidence (ADR 0078): no merged PR with a section Leerpunt for this issue and no comment \"achterhaald: <reden>\".",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "Soort",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "onbekende waarde bij ",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "; put an explanation under Bron or Onderbouwing, not after the value.",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "trede",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "bewijs",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "Leerpunt",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "geen test:",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "meting:",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "geen baseline:",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": " the evidence is \"baseline: …\" or \"geen baseline: <reden>\"",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": ": \"geen test\" without a reason",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": ", not \"geen test:\"",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": ": \"geen test\" is allowed at step ",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": " is not a unit or type test (integration or e2e: \"geen test: <reden>\")",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "zonder",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "met",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "\" belongs only to step Skill, Padregel or AGENTS.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": ": \"geen baseline\" without a reason",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "\" does not have the form zonder <a>/3, met 3/3 (<model>)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": ": met ",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "/3: all three runs with the change must answer ja",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": ": zonder 3/3: the scenario does not reproduce; do not change the text, the owner decides on the lesson",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "Beginstand",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "Criterium",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "ja",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "nee",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "\" in the section ## Leerpunt",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": ": scenario does not have exactly one run line for zonder 1-3 and met 1-3",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": ": run lines give zonder ",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "/3, met ",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "/3; the evidence line says zonder ",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": ": \"meting:\" belongs only to step ",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": " the evidence is \"meting: <voor> → <na> (<bron>)\"",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": ": meting \"",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "\" does not have the form <voor> → <na> (<bron>), with numbers before and after",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "leerpunt",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": ": …\" in the section ## Leerpunt",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": ": is in ## Leerpunt, but the PR does not close it; add \"Closes #",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "groen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "); if the evidence test imports something that is not on the base yet, put a new helper in the test file itself (spec leerlus-bewijs, lesson #892)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "achterhaald:",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "achterhaald",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "zonder-bewijs",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leesbudget.mjs",
+      "text": "./basis.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/leesbudget.mjs",
+      "text": "docs:normen:geen-basis",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/kit/leespad-feiten.mjs",
+      "text": "Begin met de feiten",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leespad-feiten.mjs",
+      "text": "Begin met taakrelevante feiten",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leespad-feiten.mjs",
+      "text": "./feiten-secties.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/leespad-feiten.mjs",
+      "text": "hoofdstuk",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leespad-feiten.mjs",
+      "text": "--alle",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/leespad-feiten.mjs",
+      "text": "!`node scripts/kit/feiten",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leespad-feiten.mjs",
+      "text": "volgende:",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leespad-feiten.mjs",
+      "text": "./feiten-tekst.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/leespad.mjs",
+      "text": "nieuwe-feature",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/kit/leespad.mjs",
+      "text": "docs/gouden-pad.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/leespad.mjs",
+      "text": ", nieuw boven de streefwaarde ",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leespad.mjs",
+      "text": "./feiten-secties.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/leespad.mjs",
+      "text": "./leespad-feiten.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/leespad.mjs",
+      "text": "line without a recognised feiten call: ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/leespad.mjs",
+      "text": "; let op: ",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leespad.mjs",
+      "text": "--basis",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/leespad.mjs",
+      "text": "leespad.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/leespad.mjs",
+      "text": "basis: ",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/leespad.mjs",
+      "text": "pnpm leespad (against the base)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/leespad.mjs",
+      "text": "leespad: ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/main-achterstand.mjs",
+      "text": " behind origin/main; bring them in with \\`git merge origin/main\\` (never rebase; in the cloud with \\`--no-commit\\` and then \\`git commit -F\\`, see docs/operations/recepten.md) and run the checks again",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/mapindeling.mjs",
+      "text": "docs:mapindeling:regel",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "scripts/kit/merge-door.mjs",
+      "text": "migraties",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/merge-door.mjs",
+      "text": ".claude/gates.json: migraties is not a list",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/merge-door.mjs",
+      "text": "onderhoud",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/merge-door.mjs",
+      "text": "besluit-pr",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/merge-door.mjs",
+      "text": "voorReview",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/merge-door.mjs",
+      "text": "altijdVragen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/merge-door.mjs",
+      "text": "niet-kritiek",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/merge-door.mjs",
+      "text": "eigenaar (modus)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/merge-door.mjs",
+      "text": "eigenaar",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/merge-door.mjs",
+      "text": "hoofdsessie (status line of a spec: eigenaar)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/merge-door.mjs",
+      "text": "hoofdsessie",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/meting-schaduw.mjs",
+      "text": "onbekend",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/meting-schaduw.mjs",
+      "text": ".kit/schaduw.json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/meting-schaduw.mjs",
+      "text": "naam",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/meting-schaduw.mjs",
+      "text": "eind",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/meting-schaduw.mjs",
+      "text": "No checks in shadow (.kit/schaduw.json is empty) and no Schaduw lines.\n",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/meting-schaduw.mjs",
+      "text": "schaduw ",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/meting-schaduw.mjs",
+      "text": ", eind ",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/meting-trend.mjs",
+      "text": "onbekend",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/meting-trend.mjs",
+      "text": "meting --trend: the PR list via gh api gave no usable output; trend unknown\n",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/meting.mjs",
+      "text": "../../rails/hooks/lib/meting.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/meting.mjs",
+      "text": "./meting-schaduw.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/meting.mjs",
+      "text": "./meting-trend.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/meting.mjs",
+      "text": "onbekend",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/meting.mjs",
+      "text": "Usage: pnpm meting [--json] [--sessie <id>] [--branch <naam>] [--pr-tabel] [--schaduw] [--trend] [--help]\n\n  --json           The same counts as JSON.\n  --sessie <id>    Only this session.\n  --branch <naam>  Only this branch within each session.\n  --pr-tabel       Key figures of one branch (--branch) as a markdown table for the PR description: reading path (see pnpm leespad),\n                   lead time, review rounds, CI red, refusals (upper bound), refusals per role and subagents per role.\n  --schaduw        Per check in .kit/schaduw.json (ADR 0106): \"schaduw <naam>: <n> treffers, <m> sleutels, <s> sessies,\n                   eind <eind>\", also at 0; a check in the store without a register line gets \"(not in register)\".\n                   With --branch only that branch, with --json as JSON. Schaduw measurement lines count nowhere else.\n  --trend          Quality trend over the last twenty merged PRs (one gh api …/pulls?state=closed, REST): \"let op:\n                   <maat> rose\" when CI red or review rounds (local measurement data; without data unknown) are higher\n                   on average over the last ten than over the ten before. Fewer than twenty: too little data.\n  --help           This explanation, without reading measurement files or calling gh.\n\nCount definitions (only received and stored Claude Code events):\n  prompts (in text: permissievragen, permission requests): PermissionRequest events, no UserPromptSubmit or owner messages.\n  permissievragen per modus: only permission requests, by their permission_mode; missing = unknown.\n  An empty mode distribution is no evidence of a permission mode, not even at prompts 0.\n  In auto mode a classifier decision is no evidence of a click by the owner.\n  eigenaarberichten (owner messages): UserPromptSubmit after the first message of the session (the task).\n  weigeringen (refusals): PermissionDenied or PreToolUse with an ID without PostToolUse/PostToolUseFailure.\n  PreToolUse and PermissionDenied with the same ID count once together.\n  A PreToolUse of a subagent (key 'agent <type>') does not count as a refusal: it runs until it is done.\n  reviewrondes (--pr-tabel, review rounds): PreToolUse calls of 'agent reviewer', deduplicated on ID. CI red: gh runs with conclusion failure.\n  This is an upper bound: running, aborted or incompletely registered calls count too.\n  During pnpm meting the measuring call itself can count; after completion the counter can drop.\n  Compare the same session/branch at the same completed measuring moment; keep the time and the snapshot.\n  A Read or Edit refusal by a deny rule gives no hook event and so does not count (Claude Code 2.1.312).\n  A Bash refusal by a deny rule does count: PreToolUse without PostToolUse.\n  The hook is fail-open: missing registrations prove no zero; other runtimes do not deliver events by themselves.\n  weigeringen per rol: the same refusals, by the role (a) of the refused event; without a role: onbekend.\n  subagents per rol: PostToolUse and PostToolUseFailure of Agent (or Task), by subagent type; tool calls from totalToolUseCount of the tool_response; if that is missing (a run in the background, an error), then without a count, no zero.\n  beurten (turns): Stop events (an upper bound).\n  pushes: PostToolUse for git push; a trial push does not count.\n  ci-rondes: gh run list per branch, from the first event time to the last event time + 60 minutes.\n  A gh error, timeout or missing time window gives unknown, no zero.\n\nStorage: METING_DIR (METRICS_DIR) or <git common dir>/agent-meting/ (shared by worktrees, outside git tracking).\nMore explanation: docs/operations/agent-doorloop.md, \"Metingen lezen\".\n",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/meting.mjs",
+      "text": "METING_GH_TIMEOUT_MS",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/meting.mjs",
+      "text": "METING_GH",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/meting.mjs",
+      "text": "weigeringen per rol: ",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/meting.mjs",
+      "text": "    permissievragen per modus",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/meting.mjs",
+      "text": "(no git repo and no METING_DIR or METRICS_DIR)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/meting.mjs",
+      "text": "sessie ",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/meting.mjs",
+      "text": "  permissievragen per modus",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/meting.mjs",
+      "text": "see pnpm leespad",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/meting.mjs",
+      "text": "Leespad (bytes)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/meting.mjs",
+      "text": "Weigeringen per rol",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/meting.mjs",
+      "text": "Subagents per rol",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/meting.mjs",
+      "text": "--pr-tabel",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/meting.mjs",
+      "text": "--schaduw",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/meting.mjs",
+      "text": "--sessie",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "scripts/kit/meting.mjs",
+      "text": "meting: --pr-tabel needs --branch <naam>\n",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "scripts/kit/meting.mjs",
+      "text": "meting.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    }
+  ],
+  "deferred": []
+}

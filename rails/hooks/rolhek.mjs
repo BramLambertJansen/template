@@ -26,7 +26,7 @@ try {
   main();
 } catch (error) {
   process.stderr.write(
-    `rolhek: interne fout, daarom geweigerd: ${error instanceof Error ? error.message : String(error)}\n`,
+    `rolhek: internal error, so refused: ${error instanceof Error ? error.message : String(error)}\n`,
   );
   process.exit(2);
 }

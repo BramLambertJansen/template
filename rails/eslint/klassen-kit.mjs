@@ -11,9 +11,9 @@
  */
 
 const MESSAGE =
-  'In de kit (src/core/web/ui, src/web/ui) geen arbitrary value, `x-(--y)`, hex- of oklch-kleur, `!`, `dark:` of ' +
-  '`style` met een vaste waarde ({{wat}}). Een maat of kleur wordt een token met een klasse via `@theme` of `@utility` ' +
-  'in src/core/web/styles/; arbitrary variants zoals `data-[state=open]:` mogen wel (framework §7, spec app-thema).';
+  'In the kit (src/core/web/ui, src/web/ui) no arbitrary value, `x-(--y)`, hex or oklch colour, `!`, `dark:` or ' +
+  '`style` with a fixed value ({{wat}}). A size or colour becomes a token with a class via `@theme` or `@utility` ' +
+  'in src/core/web/styles/; arbitrary variants such as `data-[state=open]:` are allowed (framework §7, spec app-thema).';
 
 const KLASSE_FUNCTIES = new Set(['cn', 'cva']);
 
@@ -125,7 +125,7 @@ function verzamel(node, uit) {
 const regel = {
   meta: {
     type: 'problem',
-    docs: { description: 'Alleen token-klassen in de UI-kit (spec app-thema, deel B).' },
+    docs: { description: 'Only token classes in the UI kit (spec app-thema, part B).' },
     schema: [],
     messages: { verboden: MESSAGE },
   },
@@ -190,7 +190,7 @@ const regel = {
       const vast = (Array.isArray(properties) ? properties : [])
         .filter(isNode)
         .find((p) => p.type === 'Property' && isNode(p['value']) && isVast(p['value']));
-      if (vast !== undefined) context.report({ node: vast, messageId: 'verboden', data: { wat: 'vaste `style`' } });
+      if (vast !== undefined) context.report({ node: vast, messageId: 'verboden', data: { wat: 'fixed `style`' } });
     }
 
     return {

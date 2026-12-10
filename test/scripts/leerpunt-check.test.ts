@@ -57,14 +57,14 @@ describe('leerlus-bewijs/AC-5 het sjabloon', () => {
   });
 
   test.each([
-    ['kop ontbreekt', body(zonder('Kosten')), ['ontbreekt: Kosten']],
-    ['verplicht veld leeg', body({ ...WAARDEN, Bron: '' }), ['leeg: Bron']],
-    ['_No response_ telt als leeg', body({ ...WAARDEN, Bron: '_No response_' }), ['leeg: Bron']],
-    ['vrije tekst in Soort', body({ ...WAARDEN, Soort: 'valkuil' }), ['onbekende waarde bij Soort: valkuil']],
+    ['kop ontbreekt', body(zonder('Kosten')), ['missing: Kosten']],
+    ['verplicht veld leeg', body({ ...WAARDEN, Bron: '' }), ['empty: Bron']],
+    ['_No response_ telt als leeg', body({ ...WAARDEN, Bron: '_No response_' }), ['empty: Bron']],
+    ['vrije tekst in Soort', body({ ...WAARDEN, Soort: 'valkuil' }), ['unknown value for Soort: valkuil']],
     [
       'vrije tekst in de plek',
       body({ ...WAARDEN, 'Voorstel voor de plek': 'Lintregel of check' }),
-      ['onbekende waarde bij Voorstel voor de plek: Lintregel of check'],
+      ['unknown value for Voorstel voor de plek: Lintregel of check'],
     ],
     [
       'verkeerde volgorde',
@@ -76,14 +76,14 @@ describe('leerlus-bewijs/AC-5 het sjabloon', () => {
         'Voorstel voor de plek',
         'Template-SHA van de app',
       ]),
-      ['volgorde: Bron'],
+      ['order: Bron'],
     ],
   ])('leerlus-bewijs/AC-5: %s', (_naam, tekst, fouten) => {
     expect(toetsBody(tekst, velden)).toEqual(fouten);
   });
 
   test.each(Object.entries(ECHT))('leerlus-bewijs/AC-5: vorm van #%s volgt het sjabloon niet', (_nummer, tekst) => {
-    expect(toetsBody(tekst, velden)).toEqual(velden.filter((v) => v.verplicht).map((v) => `ontbreekt: ${v.label}`));
+    expect(toetsBody(tekst, velden)).toEqual(velden.filter((v) => v.verplicht).map((v) => `missing: ${v.label}`));
   });
 
   test('leerlus-bewijs/AC-5: bij fouten label aan met één comment, zonder fouten label uit', () => {

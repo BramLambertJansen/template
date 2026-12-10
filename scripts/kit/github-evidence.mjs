@@ -36,7 +36,7 @@ function valueOf(value, key) {
 /** @param {unknown} value @param {string} key */
 function textField(value, key) {
   const found = valueOf(value, key);
-  if (typeof found !== 'string') throw new Error(`GitHub-bewijs mist ${key}`);
+  if (typeof found !== 'string') throw new Error(`GitHub evidence lacks ${key}`);
   return found;
 }
 
@@ -44,7 +44,7 @@ function textField(value, key) {
 function numberField(value, key) {
   const found = valueOf(value, key);
   if (typeof found !== 'number' || !Number.isSafeInteger(found) || found <= 0)
-    throw new Error(`GitHub-bewijs mist ${key}`);
+    throw new Error(`GitHub evidence lacks ${key}`);
   return found;
 }
 
@@ -55,13 +55,13 @@ function github(endpoint) {
       execFileSync('gh', ['api', endpoint], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], env: ZONDER_BIN }),
     );
   } catch {
-    throw new Error(`GitHub-bewijs is niet leesbaar: ${endpoint}`);
+    throw new Error(`GitHub evidence is not readable: ${endpoint}`);
   }
 }
 
 /** @param {string} repository */
 function repoPath(repository) {
-  if (!/^[\w-]+\/[\w.-]+$/.test(repository)) throw new Error('Ongeldige repository-identiteit');
+  if (!/^[\w-]+\/[\w.-]+$/.test(repository)) throw new Error('Invalid repository identity');
   return `repos/${repository}`;
 }
 
@@ -71,11 +71,11 @@ export function parsePullRequest(raw) {
   const head = valueOf(raw, 'head');
   const repository = textField(valueOf(base, 'repo'), 'full_name');
   const merged = valueOf(raw, 'merged');
-  if (typeof merged !== 'boolean') throw new Error('GitHub-PR mist zijn merge-uitkomst');
+  if (typeof merged !== 'boolean') throw new Error('GitHub PR lacks its merge outcome');
   if (textField(valueOf(head, 'repo'), 'full_name') !== repository)
-    throw new Error('Statusbewijs uit een fork wordt niet vertrouwd');
+    throw new Error('Status evidence from a fork is not trusted');
   const mergeSha = merged ? textField(raw, 'merge_commit_sha') : null;
-  if (mergeSha !== null && !/^[0-9a-f]{40}$/.test(mergeSha)) throw new Error('GitHub-bewijs mist merge_commit_sha');
+  if (mergeSha !== null && !/^[0-9a-f]{40}$/.test(mergeSha)) throw new Error('GitHub evidence lacks merge_commit_sha');
   return {
     number: numberField(raw, 'number'),
     repository,
@@ -109,14 +109,14 @@ export function jobLog(repository, jobId) {
 
 /** @param {string} repository @param {number} number */
 export function pullRequest(repository, number) {
-  if (!Number.isSafeInteger(number) || number <= 0) throw new Error('Ongeldig PR-nummer');
+  if (!Number.isSafeInteger(number) || number <= 0) throw new Error('Invalid PR number');
   return parsePullRequest(github(`${repoPath(repository)}/pulls/${String(number)}`));
 }
 
 /** @param {unknown} raw @returns {import('../../rails/hooks/lib/built-evidence.mjs').CheckRun} */
 export function parseCheckRun(raw) {
   const conclusion = valueOf(raw, 'conclusion');
-  if (conclusion !== null && typeof conclusion !== 'string') throw new Error('GitHub-check mist zijn uitslag');
+  if (conclusion !== null && typeof conclusion !== 'string') throw new Error('GitHub check lacks its conclusion');
   return {
     id: numberField(raw, 'id'),
     name: textField(raw, 'name'),
@@ -129,15 +129,15 @@ export function parseCheckRun(raw) {
 
 /** @param {string} repository @param {string} sha */
 export function checkRuns(repository, sha) {
-  if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error('Ongeldige gevalideerde commit');
+  if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error('Invalid validated commit');
   /** @type {import('../../rails/hooks/lib/built-evidence.mjs').CheckRun[]} */
   const checks = [];
   for (let page = 1; page <= 10; page += 1) {
     const response = github(`${repoPath(repository)}/commits/${sha}/check-runs?per_page=100&page=${String(page)}`);
     const items = valueOf(response, 'check_runs');
-    if (!Array.isArray(items)) throw new Error('GitHub-checks zijn niet leesbaar');
+    if (!Array.isArray(items)) throw new Error('GitHub checks are not readable');
     checks.push(...items.map((item) => parseCheckRun(item)));
     if (items.length < 100) return checks;
   }
-  throw new Error('Te veel GitHub-checks om het bewijs volledig te controleren');
+  throw new Error('Too many GitHub checks to check the evidence completely');
 }

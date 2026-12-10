@@ -110,9 +110,9 @@ n/a — no external service.
     list: `sandbox.excludedCommands of your local .claude/settings.json and settings.local.json lacks:
     <patterns>, so this form runs in the sandbox too; the owner updates the main checkout to main
     (docs/ENVIRONMENT.md, "Grens van de sandbox") (spec rolhek-leerpunten/AC-6)`
-  - #962, in the output of `sessionStart`: `De lokale .claude/settings.json wijkt af van main in
-    sandbox.excludedCommands (ontbreekt: <patronen>); commit en push in de vorm die het rolhek eist draaien dan in de
-    sandbox. Eigenaar: werk de hoofdcheckout bij naar main (spec rolhek-leerpunten/AC-7).`
+  - #962, in the output of `sessionStart`: `The local .claude/settings.json differs from main in
+    sandbox.excludedCommands (missing: <patronen>); commit and push in the form the role gate requires then run in the
+    sandbox. Owner: update the main checkout to main (spec rolhek-leerpunten/AC-7).`
   - #962, after the refusal of a network form in a command with more than one segment: `nothing of this command ran,
     the other parts neither: run each part as its own call (spec rolhek-leerpunten/AC-8)`
   - #960, only for the developer, after every refusal of `git cherry-pick`, `git apply`, `git format-patch` or

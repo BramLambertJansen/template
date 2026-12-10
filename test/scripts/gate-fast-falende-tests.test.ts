@@ -31,7 +31,7 @@ describe('gate-fast falende tests (leerpunt #957)', () => {
 
     expect(code).toBe(1);
     expect(regels.slice(-4)).toStrictEqual([
-      'Falende tests:',
+      'Failing tests:',
       'test/a.test.ts > groep > naam',
       'test/b.test.ts > andere',
       'test/c.test.ts > zonder projectmarkering',
@@ -41,17 +41,17 @@ describe('gate-fast falende tests (leerpunt #957)', () => {
   test('leerpunt #957: het blok staat na de ✓/✗-lijst en de slotregel; de bestaande uitvoer erboven blijft', async () => {
     const { tekst } = await draai({ 'test:unit': `${fail('test/a.test.ts > x')}\n`, lint: 'schoon\n' });
 
-    expect(tekst.indexOf('Falende tests:')).toBeGreaterThan(tekst.indexOf('✗ gate:fast rood: test:unit'));
-    expect(tekst.lastIndexOf('Falende tests:')).toBeGreaterThan(tekst.indexOf('✓ lint ('));
+    expect(tekst.indexOf('Failing tests:')).toBeGreaterThan(tekst.indexOf('✗ gate:fast red: test:unit'));
+    expect(tekst.lastIndexOf('Failing tests:')).toBeGreaterThan(tekst.indexOf('✓ lint ('));
     expect(tekst).toContain('── test:unit ──\n');
-    expect(tekst.endsWith('Falende tests:\ntest/a.test.ts > x\n')).toBe(true);
+    expect(tekst.endsWith('Failing tests:\ntest/a.test.ts > x\n')).toBe(true);
   });
 
   test('leerpunt #957: hooguit 20 regels, daarna "… en <n> meer" als laatste regel', async () => {
     const uitvoer = Array.from({ length: 25 }, (_, i) => fail(`test/t.test.ts > geval ${String(i)}`)).join('\n');
     const { regels } = await draai({ 'test:unit': uitvoer });
 
-    const blok = regels.slice(regels.lastIndexOf('Falende tests:') + 1);
+    const blok = regels.slice(regels.lastIndexOf('Failing tests:') + 1);
     expect(blok).toHaveLength(21);
     expect(blok[0]).toBe('test/t.test.ts > geval 0');
     expect(blok[19]).toBe('test/t.test.ts > geval 19');
@@ -62,7 +62,7 @@ describe('gate-fast falende tests (leerpunt #957)', () => {
     const uitvoer = Array.from({ length: 20 }, (_, i) => fail(`test/t.test.ts > geval ${String(i)}`)).join('\n');
     const { tekst } = await draai({ 'test:unit': uitvoer });
 
-    expect(tekst).toContain('Falende tests:');
+    expect(tekst).toContain('Failing tests:');
     expect(tekst).not.toContain('meer');
   });
 
@@ -70,24 +70,24 @@ describe('gate-fast falende tests (leerpunt #957)', () => {
     const gekleurd = '\u001b[31m FAIL \u001b[39m \u001b[2m|unit|\u001b[22m test/a.test.ts > groep > naam';
     const { regels } = await draai({ 'test:unit': `${gekleurd}\n` });
 
-    expect(regels.slice(-2)).toStrictEqual(['Falende tests:', 'test/a.test.ts > groep > naam']);
+    expect(regels.slice(-2)).toStrictEqual(['Failing tests:', 'test/a.test.ts > groep > naam']);
   });
 
   test('leerpunt #957: een rode test:unit zonder FAIL-regels krijgt geen blok', async () => {
     const { code, tekst } = await draai({ 'test:unit': 'Error: vitest crashte\n' });
 
-    expect([code, tekst.includes('Falende tests:')]).toStrictEqual([1, false]);
+    expect([code, tekst.includes('Failing tests:')]).toStrictEqual([1, false]);
   });
 
   test('leerpunt #957: een groene test:unit met FAIL in de uitvoer krijgt geen blok', async () => {
     const { code, tekst } = await draai({ 'test:unit': `${fail('test/a.test.ts > x')}\n` }, []);
 
-    expect([code, tekst.includes('Falende tests:')]).toStrictEqual([0, false]);
+    expect([code, tekst.includes('Failing tests:')]).toStrictEqual([0, false]);
   });
 
   test('leerpunt #957: een andere rode gate met FAIL-regels krijgt geen blok', async () => {
     const { tekst } = await draai({ 'test:unit': 'ok\n', lint: `${fail('test/a.test.ts > x')}\n` }, ['lint']);
 
-    expect(tekst).not.toContain('Falende tests:');
+    expect(tekst).not.toContain('Failing tests:');
   });
 });

@@ -162,14 +162,14 @@ describe('B5: een ander nummer in de kop is a4, ook met herzieningsregel', () =>
 
 describe('B4: A4_MELDING noemt de nieuwe regel', () => {
   test.each([
-    ['besluit-PR', /besluit-PR/i],
-    ['herzieningsregel', /herzieningsregel/i],
+    ['besluit-PR', /decision PR/i],
+    ['herzieningsregel', /revision line/i],
     ['architect', /architect/i],
-    ['hoofdsessie', /hoofdsessie/i],
-    ['vervallen en vervangen ADR wijzigen niet', /vervallen/i],
-    ['vervangen', /vervangen/i],
-    ['nooit terug naar voorgesteld', /voorgesteld/i],
-    ['ADR 0046 punt 2', /0046 punt 2/],
+    ['hoofdsessie', /main session/i],
+    ['vervallen en vervangen ADR wijzigen niet', /superseded/i],
+    ['vervangen', /replaced/i],
+    ['nooit terug naar voorgesteld', /proposed/i],
+    ['ADR 0046 punt 2', /0046 point 2/],
   ])('B4 de melding noemt %s', (_naam, patroon) => {
     expect(A4_MELDING).toMatch(patroon);
   });

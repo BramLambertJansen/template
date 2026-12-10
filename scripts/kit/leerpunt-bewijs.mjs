@@ -54,7 +54,7 @@ async function voorbereiden(uit) {
     headers: { authorization: `Bearer ${env('GH_TOKEN')}`, 'content-type': 'application/json' },
     body: JSON.stringify({ query: GRAPHQL, variables: { owner, name, nummer: Number(env('PR_NUMBER')) } }),
   });
-  if (!antwoord.ok) throw new Error(`geen toegang tot issuelabels: HTTP ${String(antwoord.status)}`);
+  if (!antwoord.ok) throw new Error(`no access to issue labels: HTTP ${String(antwoord.status)}`);
   const event = JSON.parse(readFileSync(env('GITHUB_EVENT_PATH'), 'utf8'));
   const body = String(veld(veld(event, 'pull_request'), 'body') ?? '');
   const data = graphqlData(await antwoord.json(), ['repository', 'pullRequest']);
@@ -96,7 +96,7 @@ function plan([invoer = '', head = '', basisSha = '', uit = '']) {
   const diff = diffPaden(git(head, ['diff', '--name-status', '-z', '--find-renames', splitsing, 'HEAD']));
   const uitslag = bewijsPlan({ gesloten, body, diff });
   writeFileSync(uit, JSON.stringify({ ...uitslag, splitsing }));
-  if (uitslag.leerpunten.length === 0) console.log('Deze PR sluit geen leerpunt: niets te bewijzen.');
+  if (uitslag.leerpunten.length === 0) console.log('This PR closes no lesson: nothing to prove.');
   for (const fout of uitslag.fouten) console.log(`::error title=leerpunt-bewijs::${fout}`);
   if (uitslag.fouten.length > 0) process.exitCode = 1;
 }
@@ -162,7 +162,7 @@ function draai(planBestand, head, basis) {
     copyFileSync(path.join(head, r.pad), path.join(basis, r.pad));
     const fout = runOordeel(r, { basis: draaiEen(r, basis), head: draaiEen(r, head) });
     console.log(
-      fout === null ? `✓ ${r.pad}: rood op de basis, groen op de head` : `::error title=leerpunt-bewijs::${fout}`,
+      fout === null ? `✓ ${r.pad}: red on the base, green on the head` : `::error title=leerpunt-bewijs::${fout}`,
     );
     if (fout !== null) fouten.push(fout);
   }
@@ -186,7 +186,7 @@ async function main() {
   else if (stap === 'plan') plan(args);
   else if (stap === 'basis') maakBasis(args[0] ?? '', args[1] ?? '', args[2] ?? '');
   else if (stap === 'draai') draai(args[0] ?? '', args[1] ?? '', args[2] ?? '');
-  else throw new Error('gebruik: leerpunt-bewijs.mjs voorbereiden|plan|basis|draai …');
+  else throw new Error('usage: leerpunt-bewijs.mjs voorbereiden|plan|basis|draai …');
 }
 
 if (import.meta.main) await main();

@@ -117,7 +117,7 @@ test('in een andere worktree: scripts/ van die worktree is een gate in voorRevie
 test('kapotte invoer: faalt dicht (exit 2)', () => {
   const result = run('geen json');
 
-  expect([result.status, result.stderr.startsWith('rolhek: interne fout, daarom geweigerd')]).toStrictEqual([2, true]);
+  expect([result.status, result.stderr.startsWith('rolhek: internal error, so refused')]).toStrictEqual([2, true]);
 });
 
 test('.claude/settings.json registreert het rolhek voor Edit, Write en Bash', () => {
@@ -135,7 +135,7 @@ test('MCP-tool door een subagent: exit 2 met de reden op stderr', () => {
   const result = run(mcpCall('mcp__claude_ai_Supabase__apply_migration', { agent_type: 'developer' }));
 
   expect([result.status, result.stderr.startsWith('rolhek: ')]).toStrictEqual([2, true]);
-  expect(result.stderr).not.toContain('interne fout');
+  expect(result.stderr).not.toContain('internal error');
 });
 
 test('MCP-tool door de hoofdsessie: permissionDecision ask', () => {

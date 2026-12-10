@@ -40,7 +40,7 @@ Rails PR:
 
 - **leesbudget/AC-1** — `check-docs` gives a violation only for `AGENTS.md` (9 KB, 100 lines) and `CLAUDE.md` (50 lines); an existing overrun is in the baseline (ratchet). For a chapter of `docs/framework.md` (heading `## <n>.` with `<n>` a number, also §13 and beyond, with an optional letter such as `11a` or `8a`), the total of `framework.md`, a spec and an ADR, `check-docs` no longer gives a violation; their budget entries disappear from `.kit/baseline.json`. The anchor check (rule 8) allows chapters above §12; the anchors §1–§12 stay mandatory.
   Test: `test/rails/leesbudget.test.ts`
-- **leesbudget/AC-2** — From 85 % of a limit from AC-1 (threshold `ceil(0,85 × grens)`; the limit itself is not a violation) `check-docs` reports "let op: <eenheid> op <n> % van de grens; verplaats naar een lagere laag" without a violation and without another exit code; the notice is in the output of `pnpm ratchet` and `pnpm leespad`. `scripts/kit/ratchet.mjs` gets a channel for notices for this.
+- **leesbudget/AC-2** — From 85 % of a limit from AC-1 (threshold `ceil(0,85 × grens)`; the limit itself is not a violation) `check-docs` reports "let op: <eenheid> at <n> % of the limit; move to a lower layer" without a violation and without another exit code; the notice is in the output of `pnpm ratchet` and `pnpm leespad`. `scripts/kit/ratchet.mjs` gets a channel for notices for this.
   Test: `test/rails/leesbudget.test.ts`
 - **leesbudget/AC-3** — `pnpm leespad` counts chapter 8 of `docs/framework.md` and its letter subchapters plus the text before the first `## ` heading, shows per scenario the target (nieuwe-feature ≤ 50 KB) and the warning threshold (88, 34 and 22 KB; recalibrated in meting-stuurt, ADR 0070 point 4), and shows as a measurement against their target value: each chapter (12 KB), the total of `framework.md` (40 KB), specs (10 KB), ADRs (6 KB), rules (60 lines) and skills (200 lines); per kind the number above the target value and the five largest, so that the output stays bounded. Operations docs are listed without a target value. When "let op" appears, [meting-stuurt/AC-1](meting-stuurt.md) follows (difference with the base); never a violation or another exit code.
   Test: `test/rails/leesbudget.test.ts`
@@ -50,7 +50,7 @@ Rails PR:
   Test: `test/rails/leesbudget.test.ts`
 - **leesbudget/AC-6** — Shrinkage: superseded by [krimp-op-normen](krimp-op-normen.md) (ADR 0067). The byte threshold (more than 20 % and at least 1 KB relative to `git merge-base origin/main HEAD`, per binding document `docs/framework.md`, `AGENTS.md`, `CLAUDE.md`, `.claude/rules/*`, `docs/dod.md`; deleting counts as 100 %, a rename against the old file, a new document not) stays; the inventory is in `docs/normen-vervallen.md` per krimp-op-normen/AC-3, and a heading `Normeninventaris` in another file no longer counts. This violation never goes into the baseline.
   Test: `test/rails/leesbudget.test.ts`
-- **leesbudget/AC-7** — `pnpm meting --trend` reads the last twenty merged PRs (via REST: one `gh api …/pulls?state=closed`, the twenty newest by `merged_at`) and reports "let op: <maat> steeg" if the average over the last ten is a real step higher than over the ten before (threshold: meting-stuurt/AC-2), per measure: CI red runs (`gh run list` per head branch) and review rounds (local metrics data; without data "onbekend", never 0). Fewer than twenty PRs gives "te weinig data". No exit code; never measures more than twenty PRs.
+- **leesbudget/AC-7** — `pnpm meting --trend` reads the last twenty merged PRs (via REST: one `gh api …/pulls?state=closed`, the twenty newest by `merged_at`) and reports "let op: <maat> rose" if the average over the last ten is a real step higher than over the ten before (threshold: meting-stuurt/AC-2), per measure: CI red runs (`gh run list` per head branch) and review rounds (local metrics data; without data "onbekend", never 0). Fewer than twenty PRs gives "too little data". No exit code; never measures more than twenty PRs.
   Test: `test/rails/leesbudget.test.ts`
 
 Instructions PR:
@@ -67,7 +67,7 @@ Instructions PR:
 | Existing overrun `AGENTS.md`/`CLAUDE.md` | in the baseline; growth red, shrinkage asks for `ratchet:update` | n/a |
 | Exactly the threshold or exactly the limit | threshold: notice; equal to the limit: no violation | n/a |
 | New binding document or move to another binding document | shrinkage counts per file; moved norms are listed as `oud → R-id` in `docs/normen-vervallen.md` (krimp-op-normen/AC-3) | n/a |
-| Fewer than twenty merged PRs | `meting --trend`: "te weinig data" | n/a |
+| Fewer than twenty merged PRs | `meting --trend`: "too little data" | n/a |
 | Binding document deleted or renamed | deleting counts as 100 % shrinkage; a rename counts as a move; shrinkage counts against the old file | n/a |
 | Shrinkage in steps below 20 % | not caught; known gap, roadmap item in the rails PR (R-DOC-02) | n/a |
 

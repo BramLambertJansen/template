@@ -53,7 +53,7 @@ describe('docsDrift', () => {
     const tekst = docsDrift(['src/a.ts']);
 
     expect(tekst).toContain('docs-drift');
-    expect(tekst).toContain('docs/ of CHANGELOG.md');
+    expect(tekst).toContain('docs/ or CHANGELOG.md');
   });
 
   test.each(
@@ -82,7 +82,7 @@ describe('stop: docs-drift', () => {
     const reason = blocked(stop({ stop_hook_active: false }, deps));
 
     expect(reason).toContain('docs-drift');
-    expect(reason).toContain('opnieuw stoppen');
+    expect(reason).toContain('stop again');
     expect(reason).not.toContain('✗');
   });
 

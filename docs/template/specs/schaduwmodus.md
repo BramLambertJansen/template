@@ -121,7 +121,7 @@ If the register is not valid JSON or not a list, it refuses as well (B-9):
 For an invalid check it returns `null`. `EVENTS` stays for hook payloads; a payload with `hook_event_name: "Schaduw"` returns
 `null`. `pnpm meting --schaduw` (also with `--json`, `--branch`) gives per register entry
 `schaduw <naam>: <n> treffers, <m> sleutels, <s> sessies, eind <eind>`, with a line of 0 if there is no hit. A check in
-the store that is not in the register gets `(niet in register)` after the line. The existing counts do not change. The
+the store that is not in the register gets `(not in register)` after the line. The existing counts do not change. The
 help names `--schaduw`.
 
 ## Rulebook (R-DOC-10)

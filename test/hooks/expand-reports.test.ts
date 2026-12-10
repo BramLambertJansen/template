@@ -437,7 +437,7 @@ describe('english-conversion-expand/AC-25: RAILS_ANCHOR changes nothing beside R
     const alone = await recover({ ...w.env, [englishName]: w.anchor }, w.root);
     const both = await recover({ ...w.env, [dutchName]: w.anchor, [englishName]: 'b'.repeat(40) }, w.root);
 
-    expect(alone).toContain('geen anker');
+    expect(alone).toContain('no anchor');
     expect(alone).not.toContain('scripts/kit/toolchain.mjs');
     expect(both).toBe(dutch);
   }, 60_000);

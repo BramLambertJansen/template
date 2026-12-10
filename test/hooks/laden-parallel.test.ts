@@ -207,8 +207,8 @@ describe('cloud-toolchain-zelfherstel/AC-10 lader', () => {
     const uitkomst = await draai(repo, ['toolchain-herstel']);
 
     expect(uitkomst.status).toBe(0);
-    expect(uitkomst.stdout).toContain('! toolchain-herstel niet gestart (ADR 0045):');
-    expect(uitkomst.stdout + uitkomst.stderr).not.toContain('faalt dicht');
+    expect(uitkomst.stdout).toContain('! toolchain-herstel not started (ADR 0045):');
+    expect(uitkomst.stdout + uitkomst.stderr).not.toContain('fails closed');
   });
 
   test('cloud-toolchain-zelfherstel/AC-10e een geplant .git/commondir: exit 0 en de melding op stdout, zoals session-start', async () => {

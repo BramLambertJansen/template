@@ -129,7 +129,7 @@ async function toolchainHerstelEntry() {
     tekst = (await toolchainHerstel(payload, { root, env: process.env })).stdout ?? '';
   } catch (error) {
     const melding = (error instanceof Error ? error.message : String(error)).replace(/\s+/g, ' ').trim();
-    tekst = `✗ toolchain-herstel faalde: ${melding} (meld dit; de sessie start gewoon)\n`;
+    tekst = `✗ toolchain-herstel failed: ${melding} (report this; the session starts as usual)\n`;
   }
   await new Promise((klaar) => process.stdout.write(tekst, klaar));
   process.exit(0);
@@ -145,7 +145,7 @@ try {
 } catch (error) {
   const message = `werkstraat-hook ${event}: ${error instanceof Error ? error.message : String(error)}`;
   if (event === 'stop' || event === 'subagent-stop') {
-    process.stdout.write(JSON.stringify({ decision: 'block', reason: `${message} (meld dit; de hook zelf faalt)` }));
+    process.stdout.write(JSON.stringify({ decision: 'block', reason: `${message} (report this; the hook itself fails)` }));
     process.exit(0);
   }
   process.stderr.write(`${message}\n`);

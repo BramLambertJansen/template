@@ -78,7 +78,7 @@ describe('rolhek-weigerroute/AC-5 fouten buiten de rol blokkeren niet', () => {
     });
 
     expect(uitkomst.decision).toBeUndefined();
-    expect(uitkomst.systemMessage).toContain('buiten je rol');
+    expect(uitkomst.systemMessage).toContain('outside your role');
     expect(uitkomst.systemMessage).toContain('src/a.ts');
   });
 
@@ -86,7 +86,7 @@ describe('rolhek-weigerroute/AC-5 fouten buiten de rol blokkeren niet', () => {
     const uitkomst = stopTester({ changed: ['src/a.ts'], tsc: tscFout(`${ROOT}/src/a.ts`) });
 
     expect(uitkomst.decision).toBeUndefined();
-    expect(uitkomst.systemMessage).toContain('buiten je rol');
+    expect(uitkomst.systemMessage).toContain('outside your role');
   });
 
   test('rolhek-weigerroute/AC-5: een absoluut tsc-pad onder testpaden blokkeert wel', () => {
@@ -103,7 +103,7 @@ describe('rolhek-weigerroute/AC-5 fouten buiten de rol blokkeren niet', () => {
     });
 
     expect(uitkomst.decision).toBe('block');
-    expect(uitkomst.reason).toContain('in je eigen testbestanden');
+    expect(uitkomst.reason).toContain('in your own test files');
     expect(uitkomst.reason).toContain('test/x.test.ts');
   });
 });
@@ -120,7 +120,7 @@ describe('rolhek-weigerroute/AC-6 eigen fouten blokkeren', () => {
     const uitkomst = stopTester({ changed: ['src/a.ts'], tsc: tscFout('test/b.test.ts') });
 
     expect(uitkomst.decision).toBe('block');
-    expect(uitkomst.reason).toContain('in je eigen testbestanden');
+    expect(uitkomst.reason).toContain('in your own test files');
     expect(uitkomst.reason).toContain('test/b.test.ts');
   });
 
@@ -128,7 +128,7 @@ describe('rolhek-weigerroute/AC-6 eigen fouten blokkeren', () => {
     const uitkomst = stopTester({ changed: ['src/a.ts', 'test/c.test.ts'], eslintRood: ['test/c.test.ts'] });
 
     expect(uitkomst.decision).toBe('block');
-    expect(uitkomst.reason).toContain('in je eigen testbestanden');
+    expect(uitkomst.reason).toContain('in your own test files');
     expect(uitkomst.reason).toContain('test/c.test.ts');
   });
 
@@ -146,7 +146,7 @@ describe('rolhek-weigerroute/AC-6 eigen fouten blokkeren', () => {
     );
 
     expect(uitkomst.decision).toBe('block');
-    expect(uitkomst.reason).toContain('in je eigen testbestanden');
+    expect(uitkomst.reason).toContain('in your own test files');
   });
 
   test('rolhek-weigerroute/AC-6: error TS zonder pad naast een src-fout blokkeert', () => {

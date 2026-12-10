@@ -178,7 +178,7 @@ describe('ZONDER_BIN lives in github-evidence.mjs', () => {
     );
     expect(result.out).not.toContain('planted-in-cwd');
     expect(result.status).not.toBe(0);
-    expect(result.err).toContain('GitHub-bewijs is niet leesbaar');
+    expect(result.err).toContain('GitHub evidence is not readable');
   });
 
   test('ZONDER_BIN.PATH is never an empty string when no PATH entry survives', () => {

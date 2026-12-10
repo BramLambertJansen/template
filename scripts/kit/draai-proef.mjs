@@ -42,8 +42,8 @@ function vorm(opties, template) {
   return {
     naam: opties.naam ?? 'check:new-resource',
     onderwerp: opties.onderwerp ?? 'time-entries',
-    wat: opties.deel === undefined ? 'gate:fast' : `deel ${opties.deel} van gate:fast`,
-    stappen: template ? 'app:init en new:resource (zie leerpunt #334)' : 'new:resource',
+    wat: opties.deel === undefined ? 'gate:fast' : `part ${opties.deel} of gate:fast`,
+    stappen: template ? 'app:init and new:resource (see lesson #334)' : 'new:resource',
     genereer: opties.genereer,
     args: opties.args ?? {},
   };
@@ -59,7 +59,7 @@ async function initialiseer(doel, naam) {
   git(doel, ['update-ref', 'refs/remotes/template/main', 'HEAD']);
   const args = ['scripts/kit/app-init.mjs', 'proef-app', 'Proef-app', '--owner', 'proef-eigenaar'];
   if ((await start(doel, 'node', args)) !== 0) {
-    console.error(`✗ ${naam}: app:init faalde in de kopie`);
+    console.error(`✗ ${naam}: app:init failed in the copy`);
     return false;
   }
   git(doel, ['add', '-A']);
@@ -97,11 +97,11 @@ async function proefIn(doel, scripts, { v, template }) {
       await script(doel, naam, v.args[naam] ?? []);
     } catch (error) {
       if (error instanceof Error) console.error(error.message);
-      console.error(`✗ ${v.naam}: ${naam} faalt na ${v.stappen}`);
+      console.error(`✗ ${v.naam}: ${naam} fails after ${v.stappen}`);
       return 1;
     }
   }
-  console.log(`${v.naam}: ${v.onderwerp} haalt ${v.wat}${template ? ' na app:init' : ''}`);
+  console.log(`${v.naam}: ${v.onderwerp} passes ${v.wat}${template ? ' after app:init' : ''}`);
   return 0;
 }
 
@@ -114,12 +114,12 @@ async function proefIn(doel, scripts, { v, template }) {
 function voorcontrole(bron, opties) {
   const naam = opties.naam ?? 'check:new-resource';
   if (!existsSync(path.join(bron, '.claude/gates.json'))) {
-    console.error(`✗ ${naam}: .claude/gates.json ontbreekt`);
+    console.error(`✗ ${naam}: .claude/gates.json is missing`);
     return { code: 1 };
   }
   const template = isTemplate(bron);
   if (!existsSync(path.join(bron, 'node_modules'))) {
-    console.error(`✗ ${naam}: node_modules ontbreekt; draai eerst pnpm install`);
+    console.error(`✗ ${naam}: node_modules is missing; run pnpm install first`);
     return { code: 1 };
   }
   return { template };

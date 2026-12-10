@@ -203,7 +203,7 @@ Whoever changes `rails/hooks/` on a branch does not change the running session. 
 `.claude/gates.json` and `.claude/gates.app.json`: a hook reads them from the anchor, never from the branch (`configuratie` in
 `rails/hooks/lib/rolhek-context.mjs:42`, ADR 0045); the worktree root only determines the relative paths and where
 lint and `gate:fast` run. The anchor (the SHA of `main` on the
-remote) records the start of a session and needs network; if the role gate refuses everything with "geen geldig anker", try the action again (the metrics hook then usually records the anchor) or start one session
+remote) records the start of a session and needs network; if the role gate refuses everything with "no valid anchor", try the action again (the metrics hook then usually records the anchor) or start one session
 with network.
 
 The anchor is per worktree in `.claude/hooks/.cache/main` (a worktree has its own) and is, as long as it is valid, refreshed only at the
@@ -380,17 +380,17 @@ cause and one repair route (`scripts/kit/toolchain.mjs`, option `cloud`). At `st
 `werkstraat toolchain-herstel` runs ([ADR 0112](template/adr/0112-cloud-toolchain-herstel-bij-startup.md)); it gives one line
 in the context of the start, or nothing if everything is right:
 
-- **`✓ toolchain hersteld in <s> s: …`**: `scripts/cloud-setup.sh` ran; the session works. Every new session repeats
+- **`✓ toolchain repaired in <s> s: …`**: `scripts/cloud-setup.sh` ran; the session works. Every new session repeats
   this until the field changes.
-- **`! toolchain niet hersteld: <paden> wijken af van main (…)`**: the branch deviates in the input of the installation
+- **`! toolchain not repaired: <paden> differ from main (…)`**: the branch deviates in the input of the installation
   (`INVOER` in `rails/hooks/lib/toolchain-herstel.mjs`), for example a Renovate branch with a pin that is not yet on
   `main`. The hook does not run that configuration as root. Also with a missing or invalid
   `packageManager` and with a `pnpm --version` that does not answer, it does not install.
-- **`✗ toolchain niet hersteld (scripts/cloud-setup.sh exit <code>, …)`** or **`✗ toolchain niet hersteld: na <s> s
-  afgebroken`**: the script failed or ran longer than 540 s; the output is in
+- **`✗ toolchain not repaired (scripts/cloud-setup.sh exit <code>, …)`** or **`✗ toolchain not repaired: aborted
+  after <s> s`**: the script failed or ran longer than 540 s; the output is in
   `~/.cache/werkstraat/toolchain-herstel.log`. See the messages of the script above.
-- **`! toolchain-herstel niet gestart (ADR 0045)`**: the loader found no anchor (no network to the remote).
-- **`✗ toolchain-herstel faalde: …`**: an error in the hook itself; report it as a lesson.
+- **`! toolchain-herstel not started (ADR 0045)`**: the loader found no anchor (no network to the remote).
+- **`✗ toolchain-herstel failed: …`**: an error in the hook itself; report it as a lesson.
 
 Repair depends on where the higher pin is:
 

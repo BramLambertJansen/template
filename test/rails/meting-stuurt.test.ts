@@ -105,7 +105,7 @@ describe('meting-stuurt/AC-5: plafonds in feiten.mjs', () => {
   test('meting-stuurt/AC-5 specs: alleen voorstel en goedgekeurd, een telregel per andere status; --alle alles', () => {
     expect(specsOverzicht(specs, false)).toStrictEqual({
       lijst: [specs[1], specs[3]],
-      overig: '2 gebouwd, 1 vervallen (feiten specs --alle of docs/specs/)',
+      overig: '2 gebouwd, 1 vervallen (feiten specs --alle or docs/specs/)',
     });
     expect(specsOverzicht(specs, true)).toStrictEqual(specs);
   });
@@ -136,7 +136,7 @@ describe('meting-stuurt/AC-5: plafonds in feiten.mjs', () => {
     ]);
     expect(overzicht).toHaveProperty(
       'overig',
-      expect.stringMatching(/^4 oudere geaccepteerd, 1 vervangen\/vervallen \(feiten adr --alle/),
+      expect.stringMatching(/^4 older geaccepteerd, 1 superseded\/withdrawn \(feiten adr --alle/),
     );
     expect(adrOverzicht(lijst, true).lijst).toHaveLength(16);
   });
@@ -166,7 +166,7 @@ describe('meting-stuurt/AC-5: plafonds in feiten.mjs', () => {
       'Later 3',
       'Later 4',
     ]);
-    expect(kort).toHaveProperty('overig', '3 meer open onder Volgende (feiten fase --alle)');
+    expect(kort).toHaveProperty('overig', '3 more open under Volgende (feiten fase --alle)');
     const alles = faseOverzicht({ roadmap: ROADMAP, dod: null, specs: [], alle: true });
     expect('open' in alles ? alles.open : []).toHaveLength(11);
     expect(alles).not.toHaveProperty('overig');

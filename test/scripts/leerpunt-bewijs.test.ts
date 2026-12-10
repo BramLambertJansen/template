@@ -87,11 +87,11 @@ describe('leerlus-bewijs/AC-1 welke leerpunten de PR sluit', () => {
   });
 
   test('leerlus-bewijs/AC-1: leerpunt zonder regel in de sectie: rood met het nummer', () => {
-    expect(plan('Fixes #9').fouten).toEqual(['#9: geen regel "- #9: …" in de sectie ## Leerpunt']);
+    expect(plan('Fixes #9').fouten).toEqual(['#9: no line "- #9: …" in the section ## Leerpunt']);
     // Since lesson #717 the line for #8, which the PR does not close, also reports its own error.
     expect(plan(sectie('- #8: trede Check; bewijs test/a.test.ts'), ['test/a.test.ts']).fouten).toEqual([
-      '#9: geen regel "- #9: …" in de sectie ## Leerpunt',
-      '#8: staat in ## Leerpunt, maar de PR sluit het niet; voeg "Closes #8" toe aan de beschrijving',
+      '#9: no line "- #9: …" in the section ## Leerpunt',
+      '#8: is in ## Leerpunt, but the PR does not close it; add "Closes #8" to the description',
     ]);
   });
 
@@ -112,12 +112,12 @@ describe('leerlus-bewijs/AC-2 het bewijspad', () => {
     ['tsx in de diff', 'Check', 'src/web/a.test.tsx', ['src/web/a.test.tsx'], null],
     ['pad tussen backticks', 'Check', '`test/a.test.ts`', ['test/a.test.ts'], null],
     ['typetest bij Type', 'Type', 'test/a.test-d.ts', ['test/a.test-d.ts'], null],
-    ['niet in de diff', 'Check', 'test/a.test.ts', [], /staat niet als toegevoegd of gewijzigd/],
-    ['geen test', 'Check', 'src/a.ts', ['src/a.ts'], /geen unit- of typetest/],
-    ['integratietest', 'Check', 'src/a.int.test.ts', ['src/a.int.test.ts'], /geen unit- of typetest/],
-    ['e2e', 'Check', 'e2e/a.test.ts', ['e2e/a.test.ts'], /geen unit- of typetest/],
-    ['typetest bij Check', 'Check', 'test/a.test-d.ts', ['test/a.test-d.ts'], /hoort bij trede Type/],
-    ['onbekende trede', 'Lint', 'test/a.test.ts', ['test/a.test.ts'], /onbekende trede "Lint"/],
+    ['niet in de diff', 'Check', 'test/a.test.ts', [], /is not added or changed/],
+    ['geen test', 'Check', 'src/a.ts', ['src/a.ts'], /not a unit or type test/],
+    ['integratietest', 'Check', 'src/a.int.test.ts', ['src/a.int.test.ts'], /not a unit or type test/],
+    ['e2e', 'Check', 'e2e/a.test.ts', ['e2e/a.test.ts'], /not a unit or type test/],
+    ['typetest bij Check', 'Check', 'test/a.test-d.ts', ['test/a.test-d.ts'], /belongs to step Type/],
+    ['onbekende trede', 'Lint', 'test/a.test.ts', ['test/a.test.ts'], /unknown step "Lint"/],
   ])('leerlus-bewijs/AC-2: %s', (...[, trede, pad, diff, fout]) => {
     const uitslag = plan(sectie(`- #9: trede ${trede}; bewijs ${pad}`), diff);
     if (fout === null) {
@@ -162,15 +162,15 @@ describe('leerlus-bewijs/AC-3 rood op de basis, groen op de head', () => {
   const unit = { pad: 'test/a.test.ts', soort: 'unit' };
   test.each([
     ['assertie op de basis, groen op de head', ASSERTIE, GROEN, null],
-    ['slaagt ook op de basis', GROEN, GROEN, /slaagt ook op de basis \(basis groen, head groen\)/],
-    ['faalt op de basis alleen op een import', IMPORT, GROEN, /op laden, niet op een assertie \(basis laadfout/],
+    ['slaagt ook op de basis', GROEN, GROEN, /also passes on the base \(base groen, head groen\)/],
+    ['faalt op de basis alleen op een import', IMPORT, GROEN, /on loading, not on an assertion \(base laadfout/],
     [
       'faalt op de basis op een ontbrekende export (TypeError)',
       EXPORT,
       GROEN,
-      /op laden, niet op een assertie \(basis laadfout/,
+      /on loading, not on an assertion \(base laadfout/,
     ],
-    ['faalt op de head', ASSERTIE, ASSERTIE, /faalt op de head \(basis rood, head rood\)/],
+    ['faalt op de head', ASSERTIE, ASSERTIE, /fails on the head \(base rood, head rood\)/],
   ])('leerlus-bewijs/AC-3: %s', (...[, basis, head, fout]) => {
     const uitslag = runOordeel(unit, { basis: leesVitest(basis, PAD), head: leesVitest(head, PAD) });
     if (fout === null) expect(uitslag).toBeNull();
@@ -185,13 +185,15 @@ describe('leerlus-bewijs/AC-3 rood op de basis, groen op de head', () => {
         head: typeUitslag(0, ''),
       }),
     ).toBeNull();
-    expect(runOordeel(type, { basis: typeUitslag(0, ''), head: typeUitslag(0, '') })).toMatch(/slaagt ook op de basis/);
+    expect(runOordeel(type, { basis: typeUitslag(0, ''), head: typeUitslag(0, '') })).toMatch(
+      /also passes on the base/,
+    );
     expect(
       runOordeel(type, {
         basis: typeUitslag(2, "x.ts(1,7): error TS2322: Type 'string' is not assignable to type 'number'."),
         head: typeUitslag(2, "x.ts(1,7): error TS2322: Type 'string' is not assignable to type 'number'."),
       }),
-    ).toMatch(/faalt op de head/);
+    ).toMatch(/fails on the head/);
   });
 
   test('leerlus-bewijs/AC-3: opdracht en tsconfig per soort', () => {
@@ -278,26 +280,26 @@ describe('leerlus-bewijs/AC-4 geen test: <reden>', () => {
       'Skill',
       'alleen skilltekst',
       [],
-      /bij trede Skill is het bewijs "baseline: …" of "geen baseline: <reden>", geen "geen test:"/,
+      /at step Skill the evidence is "baseline: …" or "geen baseline: <reden>", not "geen test:"/,
     ],
     [
       'Padregel',
       'regel in .claude/rules',
       [],
-      /bij trede Padregel is het bewijs "baseline: …" of "geen baseline: <reden>", geen "geen test:"/,
+      /at step Padregel the evidence is "baseline: …" or "geen baseline: <reden>", not "geen test:"/,
     ],
     [
       'AGENTS.md',
       'instructie',
       [],
-      /bij trede AGENTS.md is het bewijs "baseline: …" of "geen baseline: <reden>", geen "geen test:"/,
+      /at step AGENTS.md the evidence is "baseline: …" or "geen baseline: <reden>", not "geen test:"/,
     ],
     ['Check', 'integratietest src/a.int.test.ts', ['src/a.int.test.ts'], null],
     ['Check', 'e2e-test `e2e/login.test.ts`', ['e2e/login.test.ts'], null],
-    ['Check', 'integratietest src/a.int.test.ts', [], /alleen met een integratie- of e2e-test uit de diff/],
-    ['Check', 'te lastig', [], /alleen met een integratie- of e2e-test/],
-    ['Type', 'geen zin', [], /alleen met een integratie- of e2e-test/],
-    ['Skill', '', [], /"geen test" zonder reden/],
+    ['Check', 'integratietest src/a.int.test.ts', [], /only with an integration or e2e test from the diff/],
+    ['Check', 'te lastig', [], /only with an integration or e2e test/],
+    ['Type', 'geen zin', [], /only with an integration or e2e test/],
+    ['Skill', '', [], /"geen test" without a reason/],
   ])('leerlus-bewijs/AC-4: trede %s, reden %j', (...[trede, reden, diff, fout]) => {
     const uitslag = plan(sectie(`- #9: trede ${trede}; bewijs geen test: ${reden}`), diff);
     if (fout === null) {
@@ -313,7 +315,7 @@ describe('leerlus-bewijs/AC-1 en AC-3 GraphQL-fouten en exitstatus', () => {
       graphqlData({ data: { repository: null }, errors: [{ message: 'Resource not accessible' }] }, ['repository']),
     ).toThrow(/Resource not accessible/);
     expect(() => graphqlData({ data: { repository: { pullRequest: null } } }, ['repository', 'pullRequest'])).toThrow(
-      /geen pullRequest/,
+      /no pullRequest/,
     );
     const data = { repository: { pullRequest: { closingIssuesReferences: { nodes: [] } } } };
     expect(graphqlData({ data }, ['repository', 'pullRequest'])).toEqual(data);
@@ -325,7 +327,7 @@ describe('leerlus-bewijs/AC-1 en AC-3 GraphQL-fouten en exitstatus', () => {
     expect(metExit(leesVitest(ASSERTIE, PAD), 1).status).toBe('rood');
     const unit = { pad: 'test/a.test.ts', soort: 'unit' };
     expect(runOordeel(unit, { basis: leesVitest(ASSERTIE, PAD), head: metExit(leesVitest(GROEN, PAD), 1) })).toMatch(
-      /faalt op de head/,
+      /fails on the head/,
     );
   });
 });
@@ -363,7 +365,7 @@ describe('leerlus-bewijs/AC-3 alleen een echte assertie is bewijs', () => {
       2,
       "t.test-d.ts(1,10): error TS2305: Module '\"./mod.ts\"' has no exported member 'nieuw'.",
     );
-    expect(runOordeel(type, { basis, head: typeUitslag(0, '') })).toMatch(/op laden, niet op een assertie/);
+    expect(runOordeel(type, { basis, head: typeUitslag(0, '') })).toMatch(/on loading, not on an assertion/);
   });
 });
 
@@ -374,7 +376,7 @@ describe('leerlus-bewijs/AC-3 overgeslagen tests', () => {
     const unit = { pad: PAD, soort: 'unit' };
     expect(
       runOordeel(unit, { basis: leesVitest(ASSERTIE, PAD), head: leesVitest(verslag('passed', ['skipped']), PAD) }),
-    ).toMatch(/faalt op de head/);
+    ).toMatch(/fails on the head/);
   });
 });
 
@@ -401,10 +403,10 @@ interface Opties {
 }
 const baselinePlan = ({ trede = 'Skill', bewijs = BASELINE, scenario = blok(), diff = TEKSTDIFF }: Opties = {}) =>
   plan(sectie(`- #9: trede ${trede}; bewijs ${bewijs}`, '', ...scenario), diff);
-const NIET_TEKST = (soort: string) => `#9: "${soort}" hoort alleen bij trede Skill, Padregel of AGENTS.md`;
-const GEEN_BLOK = '#9: geen blok "### Scenario #9" in de sectie ## Leerpunt';
-const RUNREGELS = '#9: scenario heeft niet precies één runregel voor zonder 1-3 en met 1-3';
-const VORM = (tekst: string) => `#9: baseline "${tekst}" heeft niet de vorm zonder <a>/3, met 3/3 (<model>)`;
+const NIET_TEKST = (soort: string) => `#9: "${soort}" belongs only to step Skill, Padregel or AGENTS.md`;
+const GEEN_BLOK = '#9: no block "### Scenario #9" in the section ## Leerpunt';
+const RUNREGELS = '#9: scenario does not have exactly one run line for zonder 1-3 and met 1-3';
+const VORM = (tekst: string) => `#9: baseline "${tekst}" does not have the form zonder <a>/3, met 3/3 (<model>)`;
 
 describe('gedragsbaseline/AC-1 de regel leest baseline en geenBaseline', () => {
   const leeg = { pad: null, reden: null, meting: null, baseline: null, geenBaseline: null };
@@ -482,26 +484,26 @@ describe('gedragsbaseline/AC-3 een afwijking in de bewijsregel geeft de melding'
     ['trede Type', { trede: 'Type' }, [NIET_TEKST('baseline:')]],
     ['trede Gouden pad of generator', { trede: 'Gouden pad of generator' }, [NIET_TEKST('baseline:')]],
     ['trede Schrappen of vereenvoudigen', { trede: 'Schrappen of vereenvoudigen' }, [NIET_TEKST('baseline:')]],
-    ['onbekende trede gaat voor', { trede: 'Lint' }, ['#9: onbekende trede "Lint"']],
+    ['onbekende trede gaat voor', { trede: 'Lint' }, ['#9: unknown step "Lint"']],
     [
       'met 2/3',
       { bewijs: 'baseline: zonder 1/3, met 2/3 (opus)' },
-      ['#9: met 2/3: alle drie runs met de wijziging moeten ja geven'],
+      ['#9: met 2/3: all three runs with the change must answer ja'],
     ],
     [
       'met 0/3',
       { bewijs: 'baseline: zonder 1/3, met 0/3 (opus)' },
-      ['#9: met 0/3: alle drie runs met de wijziging moeten ja geven'],
+      ['#9: met 0/3: all three runs with the change must answer ja'],
     ],
     [
       'zonder 3/3',
       { bewijs: 'baseline: zonder 3/3, met 3/3 (opus)' },
-      ['#9: zonder 3/3: het scenario reproduceert niet; wijzig de tekst niet, de eigenaar beslist over het leerpunt'],
+      ['#9: zonder 3/3: the scenario does not reproduce; do not change the text, the owner decides on the lesson'],
     ],
     [
       'met gaat voor zonder',
       { bewijs: 'baseline: zonder 3/3, met 2/3 (opus)' },
-      ['#9: met 2/3: alle drie runs met de wijziging moeten ja geven'],
+      ['#9: met 2/3: all three runs with the change must answer ja'],
     ],
     ['model leeg', { bewijs: 'baseline: zonder 1/3, met 3/3 ()' }, [VORM('zonder 1/3, met 3/3 ()')]],
     ['model alleen spaties', { bewijs: 'baseline: zonder 1/3, met 3/3 (  )' }, [VORM('zonder 1/3, met 3/3 (  )')]],
@@ -514,21 +516,21 @@ describe('gedragsbaseline/AC-3 een afwijking in de bewijsregel geeft de melding'
       'diff met alleen src/a.ts',
       { diff: ['src/a.ts'] },
       [
-        '#9: geen pad onder .claude/agents/, .claude/skills/, .claude/rules/, AGENTS.md of CLAUDE.md toegevoegd of gewijzigd in de diff',
+        '#9: no path under .claude/agents/, .claude/skills/, .claude/rules/, AGENTS.md or CLAUDE.md added or changed in the diff',
       ],
     ],
     [
       'AGENTS.md alleen als exact pad',
       { diff: ['docs/AGENTS.md', '.claude/settings.json'] },
       [
-        '#9: geen pad onder .claude/agents/, .claude/skills/, .claude/rules/, AGENTS.md of CLAUDE.md toegevoegd of gewijzigd in de diff',
+        '#9: no path under .claude/agents/, .claude/skills/, .claude/rules/, AGENTS.md or CLAUDE.md added or changed in the diff',
       ],
     ],
     [
       'lege diff',
       { diff: [] },
       [
-        '#9: geen pad onder .claude/agents/, .claude/skills/, .claude/rules/, AGENTS.md of CLAUDE.md toegevoegd of gewijzigd in de diff',
+        '#9: no path under .claude/agents/, .claude/skills/, .claude/rules/, AGENTS.md or CLAUDE.md added or changed in the diff',
       ],
     ],
   ] satisfies [string, Opties, string[]][])('gedragsbaseline/AC-3: %s', (...[, opties, fouten]) => {
@@ -554,16 +556,16 @@ describe('gedragsbaseline/AC-4 het scenarioblok', () => {
   });
 
   test.each([
-    ['Prompt', zonderLabel('Prompt:'), ['#9: scenario zonder Prompt']],
-    ['Beginstand', zonderLabel('Beginstand:'), ['#9: scenario zonder Beginstand']],
-    ['Criterium', zonderLabel('Criterium:'), ['#9: scenario zonder Criterium']],
+    ['Prompt', zonderLabel('Prompt:'), ['#9: scenario without Prompt']],
+    ['Beginstand', zonderLabel('Beginstand:'), ['#9: scenario without Beginstand']],
+    ['Criterium', zonderLabel('Criterium:'), ['#9: scenario without Criterium']],
     [
       'Prompt en Criterium',
       LABELS.filter((regel) => regel.includes('Beginstand:')),
-      ['#9: scenario zonder Prompt', '#9: scenario zonder Criterium'],
+      ['#9: scenario without Prompt', '#9: scenario without Criterium'],
     ],
-    ['leeg Prompt', ['- Prompt:', LABELS[1] ?? '', LABELS[2] ?? ''], ['#9: scenario zonder Prompt']],
-    ['Criterium alleen spaties', [...LABELS.slice(0, 2), '- Criterium:   '], ['#9: scenario zonder Criterium']],
+    ['leeg Prompt', ['- Prompt:', LABELS[1] ?? '', LABELS[2] ?? ''], ['#9: scenario without Prompt']],
+    ['Criterium alleen spaties', [...LABELS.slice(0, 2), '- Criterium:   '], ['#9: scenario without Criterium']],
   ])('gedragsbaseline/AC-4: label ontbreekt of is leeg: %s', (...[, labels, fouten]) => {
     expect(regelFoutMet(blok(9, labels))).toEqual(fouten);
   });
@@ -605,17 +607,17 @@ describe('gedragsbaseline/AC-4 het scenarioblok', () => {
     [
       'zonder 2 ja bij zonder 1/3',
       runRegels(2),
-      '#9: runregels geven zonder 2/3, met 3/3; de bewijsregel zegt zonder 1/3, met 3/3',
+      '#9: run lines give zonder 2/3, met 3/3; the evidence line says zonder 1/3, met 3/3',
     ],
     [
       'zonder 0 ja bij zonder 1/3',
       runRegels(0),
-      '#9: runregels geven zonder 0/3, met 3/3; de bewijsregel zegt zonder 1/3, met 3/3',
+      '#9: run lines give zonder 0/3, met 3/3; the evidence line says zonder 1/3, met 3/3',
     ],
     [
       'met 2 ja bij met 3/3',
       runRegels(1, 2),
-      '#9: runregels geven zonder 1/3, met 2/3; de bewijsregel zegt zonder 1/3, met 3/3',
+      '#9: run lines give zonder 1/3, met 2/3; the evidence line says zonder 1/3, met 3/3',
     ],
   ])('gedragsbaseline/AC-4: tellingen passen niet: %s', (...[, runs, fout]) => {
     expect(regelFoutMet(blok(9, LABELS, runs))).toEqual([fout]);
@@ -623,7 +625,7 @@ describe('gedragsbaseline/AC-4 het scenarioblok', () => {
 
   test('gedragsbaseline/AC-4: de toets heeft hooguit één fout per leerpunt: eerst kop, dan labels, dan runregels', () => {
     expect(regelFoutMet(blok(9, zonderLabel('Prompt:'), runRegels(2).slice(1)))).toEqual([
-      '#9: scenario zonder Prompt',
+      '#9: scenario without Prompt',
     ]);
     expect(regelFoutMet([`### Scenario #9`, ...LABELS, ...runRegels(2).slice(1)])).toEqual([RUNREGELS]);
   });
@@ -665,14 +667,14 @@ describe('gedragsbaseline/AC-5 geen baseline: <reden>', () => {
 
   test('gedragsbaseline/AC-5: een lege reden is fout', () => {
     expect(baselinePlan({ bewijs: 'geen baseline:', scenario: [] }).fouten).toEqual([
-      '#9: "geen baseline" zonder reden',
+      '#9: "geen baseline" without a reason',
     ]);
   });
 
   test.each(['Skill', 'Padregel', 'AGENTS.md'])(
     'gedragsbaseline/AC-5: trede %s met "geen test:" is altijd fout (OV-1)',
     (trede) => {
-      const fout = `#9: bij trede ${trede} is het bewijs "baseline: …" of "geen baseline: <reden>", geen "geen test:"`;
+      const fout = `#9: at step ${trede} the evidence is "baseline: …" or "geen baseline: <reden>", not "geen test:"`;
       expect(baselinePlan({ trede, bewijs: 'geen test: alleen tekst' }).fouten).toEqual([fout]);
       expect(baselinePlan({ trede, bewijs: 'geen test: e2e/a.test.ts', diff: ['e2e/a.test.ts'] }).fouten).toEqual([
         fout,
@@ -683,7 +685,7 @@ describe('gedragsbaseline/AC-5 geen baseline: <reden>', () => {
   test.each(['Skill', 'Padregel', 'AGENTS.md'])(
     'gedragsbaseline/AC-5: trede %s met een testpad is altijd fout (OV-1)',
     (trede) => {
-      const fout = `#9: bij trede ${trede} is het bewijs "baseline: …" of "geen baseline: <reden>", geen testpad`;
+      const fout = `#9: at step ${trede} the evidence is "baseline: …" or "geen baseline: <reden>", not a test path`;
       const uitslag = baselinePlan({ trede, bewijs: 'test/a.test.ts', diff: ['test/a.test.ts'] });
       expect(uitslag.fouten).toEqual([fout]);
       expect(uitslag.runs).toEqual([]);

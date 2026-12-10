@@ -63,7 +63,7 @@ export const SPEC_MAPPEN = /** @type {const} */ (['docs/specs', 'docs/template/s
 
 /** @typedef {(root: string, args: string[]) => string | null} GitText */
 
-const ONLEESBAAR = 'ADR-geschiedenis niet leesbaar; haal de Git-geschiedenis op';
+const ONLEESBAAR = 'ADR history not readable; fetch the Git history';
 
 /** Output of git, or an error when git gives none. @param {GitText} gitText @param {string} root @param {string[]} args */
 function gitOfFout(gitText, root, args) {
@@ -277,7 +277,7 @@ async function permissies() {
     rollen:
       permissions.roles.names
         .filter((role) => permissions.can({ role, sessionStrength: 'mfa' }, permission))
-        .join(', ') || '(geen)',
+        .join(', ') || '(none)',
   }));
 }
 
@@ -343,7 +343,7 @@ export const codeSecties = {
     const lijst = componenten();
     return {
       json: { catalogus: CATALOGUS, lijst },
-      kop: `catalogus ${CATALOGUS}; publiek = export uit src/web/ui, intern = alleen binnen de kit`,
+      kop: `catalogus ${CATALOGUS}; publiek = exported from src/web/ui, intern = only inside the kit`,
       inhoud: componentenTekst(lijst),
     };
   },
@@ -351,7 +351,7 @@ export const codeSecties = {
     const groepen = tokens();
     return {
       json: groepen,
-      kop: `klasse · standaard (licht) · donker · app (${THEME}) · bron; onbekend = niet in semantic.css`,
+      kop: `klasse · standaard (licht) · donker · app (${THEME}) · bron; onbekend = not in semantic.css`,
       inhoud: tokensTekst(groepen),
     };
   },

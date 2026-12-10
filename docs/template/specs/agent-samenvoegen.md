@@ -144,9 +144,9 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   `scripts/kit/merge-door.mjs`; the merge script still exports it). Everything comes from the path table in the worktree
   (merged with the app file): with `onderhoud` the template (the repository from `onderhoud`), without it an app. If
   `merge` there is not `niet-kritiek` (also when missing), it is always `, merge eigenaar (modus)`. For a spec path that the
-  main session would otherwise merge, ` (statusregel van een spec: eigenaar)` follows. Examples with mode `niet-kritiek`,
+  main session would otherwise merge, ` (status line of a spec: eigenaar)` follows. Examples with mode `niet-kritiek`,
   template: `src/web/x.tsx` (example) `merge hoofdsessie`, `src/shared/permissions.ts` `merge eigenaar`; app:
-  `docs/specs/x.md` (example) `merge hoofdsessie (statusregel van een spec: eigenaar)`, `src/api/app.ts` and
+  `docs/specs/x.md` (example) `merge hoofdsessie (status line of a spec: eigenaar)`, `src/api/app.ts` and
   `payments/x.ts` (example) `merge hoofdsessie`, `src/core/x.ts` (example) and `db/migrations/1_x.sql` (example)
   `merge eigenaar`. The level reads nothing from GitHub; the merge script on `main` stays leading. Test:
   `test/scripts/feiten-pad-merge.test.ts`

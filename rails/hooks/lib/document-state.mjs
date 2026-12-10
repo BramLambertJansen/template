@@ -135,7 +135,7 @@ const VOORSTEL = new Set(['voorstel', 'voorgesteld']);
 
 /** The message of the role gate for A4 (ADR 0046 point 2). */
 export const A4_MELDING =
-  'een geaccepteerd ADR herschrijven of een ADR met een eigenaarstatus verwijderen mag alleen door architect of hoofdsessie (in de template in elke PR, in een app alleen in een besluit-PR), en een herschreven ADR krijgt een herzieningsregel (`Herzien: JJJJ-MM-DD: wat`); een vervallen of vervangen ADR wijzigt in een app niet (in de template verdwijnt het, R-CI-06) en een ADR gaat nooit terug naar voorgesteld; anders schrijf je een nieuw ADR dat het vervangt (`vervangen door NNNN`) (A4, ADR 0046 punt 2, R-CI-05)';
+  'only the architect or the main session may rewrite an accepted ADR or delete an ADR with an owner status (in the template in every PR, in an app only in a decision PR), and a rewritten ADR gets a revision line (`Herzien: JJJJ-MM-DD: wat`); a superseded or replaced ADR does not change in an app (in the template it is removed, R-CI-06) and an ADR never goes back to proposed; otherwise you write a new ADR that replaces it (`vervangen door NNNN`) (A4, ADR 0046 point 2, R-CI-05)';
 
 // The label is read in Dutch and English and compared as its Dutch word; the rest of the line is compared byte for byte
 // (spec english-conversion-expand/AC-11).

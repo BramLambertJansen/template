@@ -141,7 +141,7 @@ describe('app-agentregels/AC-5 de soort app: 60 regels, alleen een melding', { t
     expect(r.status, r.stderr).toBe(0);
     expect(r.stdout.split('\n').filter((regel) => regel.startsWith('let op: app'))).toStrictEqual([]);
     // The metric itself is there: the kind exists, with its target value.
-    expect(r.stdout.split('\n')).toContain('app: 1, streefwaarde 60 regels');
+    expect(r.stdout.split('\n')).toContain('app: 1, target value 60 regels');
   });
 
   test('app-agentregels/AC-5: --json geeft de soort app met streefwaarde 60 regels en het aantal erboven', () => {

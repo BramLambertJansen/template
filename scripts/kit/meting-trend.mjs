@@ -4,7 +4,7 @@
 // CI red (`gh run list` per head branch, conclusion failure) and review rounds (local metrics data; without data
 // "onbekend", never 0). A gh error gives "onbekend" for that PR. The PR list comes via REST
 // (`gh api .../pulls?state=closed`), so it also works in cloud sessions.
-// Fewer than twenty PRs: "te weinig data". Never measures more than twenty PRs; no exit code.
+// Fewer than twenty PRs: "too little data". Never measures more than twenty PRs; no exit code.
 import { execFileSync } from 'node:child_process';
 import { veld } from './veld.mjs';
 
@@ -62,7 +62,7 @@ export function trend(prs) {
   );
   const meldingen = MATEN.filter(({ sleutel }) => maten[sleutel]?.steeg === true).map(
     ({ sleutel, naam }) =>
-      `let op: ${naam} steeg: gemiddeld ${getal(maten[sleutel]?.laatste ?? 'onbekend')} over de laatste tien gemergde PR's, ${getal(maten[sleutel]?.vorige ?? 'onbekend')} over de tien daarvoor`,
+      `let op: ${naam} rose: on average ${getal(maten[sleutel]?.laatste ?? 'onbekend')} over the last ten merged PRs, ${getal(maten[sleutel]?.vorige ?? 'onbekend')} over the ten before`,
   );
   return { aantal: lijst.length, teWeinigData, maten, meldingen };
 }
@@ -123,12 +123,11 @@ export function prsUitGh(opties, reviewrondes) {
 
 /** @param {ReturnType<typeof trend> | null} t */
 export function trendTekst(t) {
-  if (t === null) return 'meting --trend: de PR-lijst via gh api gaf geen bruikbare uitvoer; trend onbekend\n';
-  if (t.teWeinigData)
-    return `te weinig data: ${String(t.aantal)} gemergde PR's, de trend vraagt er ${String(AANTAL)}\n`;
+  if (t === null) return 'meting --trend: the PR list via gh api gave no usable output; trend unknown\n';
+  if (t.teWeinigData) return `too little data: ${String(t.aantal)} merged PRs, the trend needs ${String(AANTAL)}\n`;
   const regels = MATEN.map(({ sleutel, naam }) => {
     const m = t.maten[sleutel];
-    return `${naam}: laatste tien ${getal(m?.laatste ?? 'onbekend')}, tien daarvoor ${getal(m?.vorige ?? 'onbekend')}`;
+    return `${naam}: last ten ${getal(m?.laatste ?? 'onbekend')}, ten before ${getal(m?.vorige ?? 'onbekend')}`;
   });
-  return `${[`Trend over ${String(AANTAL)} gemergde PR's (gemiddelde per PR):`, ...regels, ...t.meldingen].join('\n')}\n`;
+  return `${[`Trend over ${String(AANTAL)} merged PRs (average per PR):`, ...regels, ...t.meldingen].join('\n')}\n`;
 }
