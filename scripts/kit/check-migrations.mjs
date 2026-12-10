@@ -52,7 +52,7 @@ export function migratieRegels(wijzigingen, bestanden) {
 }
 
 // The form of a migration (spec migratiepoorten, deel B): literal messages, in the form
-// `db/migrations/<bestand>:<regel>: <wat>; toegestaan: <vorm> (<R-id>)`.
+// `db/migrations/<bestand>:<regel>: <wat>; allowed: <vorm> (<R-id>)`.
 const DOWN_SQL =
   'SQL after -- migrate:down; allowed: only comments and whitespace, because a migration has no down (R-DB-07)';
 const RLS_UIT =
