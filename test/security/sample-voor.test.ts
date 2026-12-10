@@ -107,7 +107,7 @@ describe('suitecontract/AC-12: sampleVoor with a samples map', () => {
     const kandidaat = onafleidbaar();
     const label = 'GET /samples';
 
-    const regel: RouteSample = { params: {}, invoer: { bron: 'https://example.test' } };
+    const regel: RouteSample = { params: {}, invoer: { bron: 'https://voorbeeld.test' } };
     // An error of sampleFor is a failed assertion here (the entry was ignored), not a thrown error.
     let sample: RouteSample | undefined;
     let fout: unknown;

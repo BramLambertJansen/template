@@ -122,10 +122,10 @@ describe('suitecontract/AC-9: updaterechtUit is fail-closed (onbekend, never gee
     ['the text "t" (the raw pg text)', { ok: 't' }],
     ['the number 1', { ok: 1 }],
     ['the number 0', { ok: 0 }],
-    ['a row without the column', { other: true }],
+    ['a row without the column', { anders: true }],
     ['an empty row', {}],
     ['undefined', { ok: undefined }],
-    ['an object', { ok: { value: true } }],
+    ['an object', { ok: { waarde: true } }],
   ])('suitecontract/AC-9: an answer that is not a boolean (%s) gives onbekend with a non-empty reason', (_, rij) => {
     const uitkomst = lees(antwoord(rij));
 

@@ -70,7 +70,7 @@ async function seeded(label: string): Promise<Seeded> {
   expect(second.cookies.size).toBeGreaterThan(0);
   const sessions = await t.sessionsOf(account.userId);
   expect(sessions.length).toBeGreaterThanOrEqual(2);
-  const userAgents = [`UA-${label}-active/1.0`, `UA-${label}-expired/0.9`];
+  const userAgents = [`UA-${label}-actief/1.0`, `UA-${label}-verlopen/0.9`];
   const [actief, verlopen] = sessions;
   await t.authDb.query('update session set "userAgent" = $2 where token = $1', [actief?.token, userAgents[0]]);
   await t.authDb.query(
