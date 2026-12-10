@@ -64,7 +64,7 @@ afterAll(() => {
 });
 
 describe('werkstraat run: a process that did start but was aborted', () => {
-  test('timeout: reports "aborted after <ms> ms: <commando>" and keeps the partial stdout and stderr', async () => {
+  test('timeout: reports "aborted after <ms> ms: <command>" and keeps the partial stdout and stderr', async () => {
     const run = await laadRunCommand();
     const script =
       'process.stdout.write("partial-stdout\\n"); process.stderr.write("partial-stderr\\n"); setTimeout(() => {}, 60000);';
@@ -88,7 +88,7 @@ describe('werkstraat run: a process that did start but was aborted', () => {
     expect(result.output).not.toContain('aborted after 1500 ms');
   });
 
-  test('maxBuffer (ENOBUFS): reports "output too large: <commando>" and keeps the output up to the limit', async () => {
+  test('maxBuffer (ENOBUFS): reports "output too large: <command>" and keeps the output up to the limit', async () => {
     const run = await laadRunCommand();
     // More than the 32 MiB maxBuffer of run; the head is at the front and so survives in the partial output.
     const script = 'process.stdout.write("begin-output\\n"); process.stdout.write("x".repeat(40 * 1024 * 1024));';
@@ -132,7 +132,7 @@ describe('werkstraat run: a process that did start but was aborted', () => {
 });
 
 describe('werkstraat run: a process that did not start keeps "could not start"', () => {
-  test('ENOENT: a command that does not exist reports "could not start: <commando> (ENOENT)" with code 1', async () => {
+  test('ENOENT: a command that does not exist reports "could not start: <command> (ENOENT)" with code 1', async () => {
     const run = await laadRunCommand();
 
     const result = run('werkstraat-does-not-exist-xyz', ['--version']);
@@ -143,7 +143,7 @@ describe('werkstraat run: a process that did not start keeps "could not start"',
     expect(result.output).not.toContain('output too large');
   });
 
-  test('EACCES: a file without execute permission reports "could not start: <commando> (EACCES)" with code 1', async () => {
+  test('EACCES: a file without execute permission reports "could not start: <command> (EACCES)" with code 1', async () => {
     const run = await laadRunCommand();
     const script = path.join(tijdelijkeMap('werkstraat-afgebroken-eacces-'), 'no-permission.sh');
     writeFileSync(script, '#!/bin/sh\nexit 0\n');

@@ -82,7 +82,7 @@ function kopieerOud(): string | null {
 
 async function laadOud(): Promise<OudResultaat> {
   const map = kopieerOud();
-  if (map === null) return { lezers: null, oorzaak: 'draai git fetch origin' };
+  if (map === null) return { lezers: null, oorzaak: 'run git fetch origin' };
   try {
     const rolhek: unknown = await import(/* @vite-ignore */ pathToFileURL(path.join(map, 'rolhek.mjs')).href);
     const shell: unknown = await import(/* @vite-ignore */ pathToFileURL(path.join(map, 'shell.mjs')).href);

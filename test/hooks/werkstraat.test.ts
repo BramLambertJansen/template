@@ -214,11 +214,14 @@ describe('subagent-stop', () => {
   test('reviewer: without the report heading block, with the heading done', () => {
     const { deps } = fakeDeps();
 
-    expect(blocked(subagentStop({ agent_type: 'reviewer', last_assistant_message: 'Looks good.' }, deps))).toContain(
-      '## Findings',
-    );
     expect(
-      subagentStop({ agent_type: 'reviewer', last_assistant_message: '## Findings\nNo blocking findings.' }, deps),
+      blocked(subagentStop({ agent_type: 'reviewer', last_assistant_message: 'Ziet er goed uit.' }, deps)),
+    ).toContain('## Findings');
+    expect(
+      subagentStop(
+        { agent_type: 'reviewer', last_assistant_message: '## Bevindingen\nGeen blokkerende bevindingen.' },
+        deps,
+      ),
     ).toStrictEqual({});
   });
 

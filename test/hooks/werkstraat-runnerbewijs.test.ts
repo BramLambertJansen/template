@@ -37,7 +37,7 @@ function stop(report: string, changed: readonly string[], head: string | null = 
   return { calls, result: subagentStop({ agent_type: 'reviewer', last_assistant_message: report }, deps) };
 }
 
-const KLAAR = '## Findings\nNo blocking findings.';
+const KLAAR = '## Bevindingen\nGeen blokkerende bevindingen.';
 const FENCE = '```';
 
 describe('ci-bewijs/AC-1: block without runner evidence or caveat', () => {
@@ -62,45 +62,45 @@ describe('ci-bewijs/AC-1: block without runner evidence or caveat', () => {
 
 describe('ci-bewijs/AC-2: runner evidence on the sha of HEAD', () => {
   test('ci-bewijs/AC-2: an evidence line with a prefix of HEAD lets through, after git rev-parse HEAD', () => {
-    const { result, calls } = stop(`${KLAAR}\nRunner evidence: pnpm test:db green on abcdef1`, ['db/migrations/x.sql']);
+    const { result, calls } = stop(`${KLAAR}\nRunnerbewijs: pnpm test:db groen op abcdef1`, ['db/migrations/x.sql']);
 
     expect(calls).toContain('git rev-parse HEAD');
     expect(result).toStrictEqual({});
   });
 
   test('ci-bewijs/AC-2: the evidence line as a bullet point counts', () => {
-    const rapport = `${KLAAR}\n- Runner evidence: pnpm test:db green on ${HEAD}`;
+    const rapport = `${KLAAR}\n- Runnerbewijs: pnpm test:db groen op ${HEAD}`;
 
     expect(stop(rapport, ['db/migrations/x.sql']).calls).toContain('git rev-parse HEAD');
     expect(stop(rapport, ['db/migrations/x.sql']).result).toStrictEqual({});
   });
 
   test('ci-bewijs/AC-2: another sha blocks', () => {
-    const rapport = `${KLAAR}\nRunner evidence: pnpm test:db green on 1234567`;
+    const rapport = `${KLAAR}\nRunnerbewijs: pnpm test:db groen op 1234567`;
 
     expect(blocked(stop(rapport, ['db/migrations/x.sql']).result)).toBe(reden('pnpm test:db'));
   });
 
   test('ci-bewijs/AC-2: a sha of 6 characters blocks', () => {
-    const rapport = `${KLAAR}\nRunner evidence: pnpm test:db green on abcdef`;
+    const rapport = `${KLAAR}\nRunnerbewijs: pnpm test:db groen op abcdef`;
 
     expect(blocked(stop(rapport, ['db/migrations/x.sql']).result)).toBe(reden('pnpm test:db'));
   });
 
   test('ci-bewijs/AC-2: a failing git rev-parse blocks', () => {
-    const rapport = `${KLAAR}\nRunner evidence: pnpm test:db green on abcdef1`;
+    const rapport = `${KLAAR}\nRunnerbewijs: pnpm test:db groen op abcdef1`;
 
     expect(blocked(stop(rapport, ['db/migrations/x.sql'], null).result)).toBe(reden('pnpm test:db'));
   });
 
   test('ci-bewijs/AC-2: uppercase letters in the sha do not count', () => {
-    const rapport = `${KLAAR}\nRunner evidence: pnpm test:db green on ABCDEF1`;
+    const rapport = `${KLAAR}\nRunnerbewijs: pnpm test:db groen op ABCDEF1`;
 
     expect(blocked(stop(rapport, ['db/migrations/x.sql']).result)).toBe(reden('pnpm test:db'));
   });
 
   test('ci-bewijs/AC-2: with db/ and e2e/ and only an evidence line for test:db it also blocks', () => {
-    const rapport = `${KLAAR}\nRunner evidence: pnpm test:db green on abcdef1`;
+    const rapport = `${KLAAR}\nRunnerbewijs: pnpm test:db groen op abcdef1`;
 
     expect(blocked(stop(rapport, ['db/migrations/x.sql', 'e2e/a.spec.ts']).result)).toBe(
       reden('pnpm test:db, pnpm ui:check'),
@@ -108,7 +108,7 @@ describe('ci-bewijs/AC-2: runner evidence on the sha of HEAD', () => {
   });
 
   test('ci-bewijs/AC-2: evidence lines for both checks let through', () => {
-    const rapport = `${KLAAR}\nRunner evidence: pnpm test:db green on abcdef1\n* Runner evidence: pnpm ui:check green on abcdef1`;
+    const rapport = `${KLAAR}\nRunnerbewijs: pnpm test:db groen op abcdef1\n* Runnerbewijs: pnpm ui:check groen op abcdef1`;
 
     const { result, calls } = stop(rapport, ['db/migrations/x.sql', 'e2e/a.spec.ts']);
 
@@ -117,7 +117,7 @@ describe('ci-bewijs/AC-2: runner evidence on the sha of HEAD', () => {
   });
 
   test('ci-bewijs/AC-2: an evidence line in the middle of a sentence does not count', () => {
-    const rapport = `${KLAAR}\nI saw that Runner evidence: pnpm test:db green on abcdef1 is in the PR.`;
+    const rapport = `${KLAAR}\nIk zag dat Runnerbewijs: pnpm test:db groen op abcdef1 in de PR staat.`;
 
     expect(blocked(stop(rapport, ['db/migrations/x.sql']).result)).toBe(reden('pnpm test:db'));
   });
@@ -125,7 +125,7 @@ describe('ci-bewijs/AC-2: runner evidence on the sha of HEAD', () => {
 
 describe('ci-bewijs/AC-3: caveat and no runner path', () => {
   const voorbehoud = (blok: string, buiten = ''): string =>
-    `${KLAAR}\napproved subject to runner checks.\n${buiten}\n${FENCE}\n${blok}\n${FENCE}`;
+    `${KLAAR}\ngoedgekeurd onder voorbehoud van runnerchecks.\n${buiten}\n${FENCE}\n${blok}\n${FENCE}`;
 
   test('ci-bewijs/AC-3: caveat with both checks in a code block lets through', () => {
     const changed = ['db/migrations/x.sql', 'e2e/a.spec.ts'];
@@ -135,13 +135,13 @@ describe('ci-bewijs/AC-3: caveat and no runner path', () => {
 
   test('ci-bewijs/AC-3: a check outside the code block does not count', () => {
     const changed = ['db/migrations/x.sql', 'e2e/a.spec.ts'];
-    const rapport = voorbehoud('pnpm test:db', 'Also run pnpm ui:check.');
+    const rapport = voorbehoud('pnpm test:db', 'Draai ook pnpm ui:check.');
 
     expect(blocked(stop(rapport, changed).result)).toBe(reden('pnpm test:db, pnpm ui:check'));
   });
 
   test('ci-bewijs/AC-3: caveat without a code block blocks', () => {
-    const rapport = `${KLAAR}\napproved subject to runner checks: pnpm test:db`;
+    const rapport = `${KLAAR}\ngoedgekeurd onder voorbehoud van runnerchecks: pnpm test:db`;
 
     expect(blocked(stop(rapport, ['db/migrations/x.sql']).result)).toBe(reden('pnpm test:db'));
   });

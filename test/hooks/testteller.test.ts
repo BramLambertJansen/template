@@ -12,7 +12,7 @@ const LOS_A = "test('a', () => { expect(1).toBe(1); });";
 const LOS_B = "test('b', () => { expect(2).toBe(2); });";
 
 describe('testteller: test.each tables', () => {
-  test('testteller: an added table row with a comment with ) is no removal (#423)', () => {
+  test('testteller: an added table row with a comment with ) is not a removal (#423)', () => {
     const before = lines(
       'test.each([',
       "  ['maintenance', true],",
@@ -28,7 +28,7 @@ describe('testteller: test.each tables', () => {
     expect(testChangeRisk(before, after, FILE)).toBeNull();
   });
 
-  test('testteller: an added table row with ) in a string is no removal', () => {
+  test('testteller: an added table row with ) in a string is not a removal', () => {
     const before = lines("test.each([['a', 1]])('value %s', (s, n) => { expect(s).toBeTruthy(); });");
     const after = lines("test.each([['a', 1], ['b)', 2]])('value %s', (s, n) => { expect(s).toBeTruthy(); });");
     expect(testChangeRisk(before, after, FILE)).toBeNull();
@@ -82,11 +82,11 @@ describe('testteller: comments and strings do not count', () => {
     expect(testChangeRisk(lines(LOS_A, LOS_B), after, FILE)).toBe('removed');
   });
 
-  test('testteller: an added .skip( in a comment is no skip', () => {
+  test('testteller: an added .skip( in a comment is not a skip', () => {
     expect(testChangeRisk(lines(LOS_A), lines('// never use test.skip( or xit( here', LOS_A), FILE)).toBeNull();
   });
 
-  test('testteller: an added .skip( and skip( in a string is no skip', () => {
+  test('testteller: an added .skip( and skip( in a string is not a skip', () => {
     const after = lines("const hint = 'never write .skip( or skip(';", 'void hint;', LOS_A);
     expect(testChangeRisk(lines(LOS_A), after, FILE)).toBeNull();
   });
@@ -167,7 +167,7 @@ describe('testteller: no double counting of factory calls', () => {
     expect(testChangeRisk(lines(LOS_A, LOS_B), lines('test.each([[1]]);', 'test.each([[2]]);'), FILE)).toBe('removed');
   });
 
-  test('testteller: test.each(table)(name, fn) to test(name, fn) is no removal', () => {
+  test('testteller: test.each(table)(name, fn) to test(name, fn) is not a removal', () => {
     const before = lines("test.each([[1]])('a', (n) => { expect(n).toBe(1); });");
     const after = lines("test('a', () => { expect(1).toBe(1); });");
     expect(testChangeRisk(before, after, FILE)).toBeNull();
@@ -182,7 +182,7 @@ describe('testteller: no double counting of factory calls', () => {
 describe('testteller: lexer edge cases', () => {
   const LOS_C = "test('c', () => { expect(3).toBe(3); });";
 
-  test('testteller: an added regex literal with ) and an apostrophe is no risk and does not derail the counter', () => {
+  test('testteller: an added regex literal with ) and an apostrophe is not a risk and does not derail the counter', () => {
     const regex = "expect('x').toMatch(/a)'b/);";
     expect(testChangeRisk(lines(LOS_A, LOS_C), lines(LOS_A, regex, LOS_C), FILE)).toBeNull();
     expect(testChangeRisk(lines(LOS_A, regex, LOS_C), lines(LOS_A, regex), FILE)).toBe('removed');
@@ -249,7 +249,7 @@ describe('testteller: parser and other files', () => {
     expect(testChangeRisk(before, after, 'db/tests/x.sql')).toBe('skip');
   });
 
-  test('testteller: an equal number of cases with changed content is no risk', () => {
+  test('testteller: an equal number of cases with changed content is not a risk', () => {
     const after = lines(
       "test('a renamed', () => { expect(3).toBe(3); });",
       "it('b', () => { expect([2]).toEqual([2]); });",
