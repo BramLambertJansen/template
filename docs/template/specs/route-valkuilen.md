@@ -23,7 +23,7 @@ No change for users: no route, permission, role or screen changes. It concerns d
 
 ### Later
 
-1. **Duplicate routes.** `checkConfig` normalises every contract path by replacing every path parameter (`:naam`, also with a pattern) with `:`. An optional parameter at the end (`/x/:id?`) counts as two paths, with and without that segment (`/x/:` and `/x`), because with `/x/:id?` Hono also catches `/x`. Two routes with the same method and the same normalised path: `createApp` throws at startup
+1. **Duplicate routes.** `checkConfig` normalizes every contract path by replacing every path parameter (`:naam`, also with a pattern) with `:`. An optional parameter at the end (`/x/:id?`) counts as two paths, with and without that segment (`/x/:` and `/x`), because with `/x/:id?` Hono also catches `/x`. Two routes with the same method and the same normalized path: `createApp` throws at startup
    `createApp: duplicate route <METHOD> <path> (same method and path as <METHOD> <path of the first>)`.
    The same method on another path, or another method on the same path, stays allowed.
 2. **Reserved paths.** The first path segment of an app route may not be `health`, `ready`, `auth` or `dev`, and may not be a parameter or `*` (that also catches the core paths). The comparison is per segment: `/healthz`, `/devices` and `/authors` are allowed. The list always applies, also when `ready`, `devLogin` or `files.devRoute` is not passed, so that a route does not depend on the environment. Message:

@@ -33,7 +33,7 @@ path, so the owner merges every part):
 | Part | Content |
 |---|---|
 | deel A | `APP_LANGUAGE`, the core sets and `UiLanguageProvider`, language-aware `format`, `<html lang>`, key-equality tests |
-| deel B | app copy, error texts and validation messages as language sets; the dev role switcher, sample theme labels and the literals outside copy (`list-toolbar.tsx:164`, `:169`, `:188`) into the sets; `pnpm new:resource` writes both sets; the design-system catalogue in English |
+| deel B | app copy, error texts and validation messages as language sets; the dev role switcher, sample theme labels and the literals outside copy (`list-toolbar.tsx:164`, `:169`, `:188`) into the sets; `pnpm new:resource` writes both sets; the design-system catalog in English |
 | deel C | mail texts (core and app) as language sets, `runServer({ language })`, `lang` in the mail layout |
 | deel D | the template switches to `APP_LANGUAGE = 'en'`: text selectors in unit and e2e tests move to English, the Dutch smoke test, the word list per language, the `check:language` exceptions for the Dutch set files |
 
@@ -112,7 +112,7 @@ No new component and no visual change. Design of the sets:
 8. **Tests do not pin a language.** A test of the template that checks visible text takes it from the set of
    `APP_LANGUAGE` (or selects by role or structure); no literal UI text in either language, in e2e and in unit tests of
    the template (lesson #983), so an app that picks `'nl'` keeps a green `ui:check`.
-9. **Design-system catalogue** (`src/web/features/design-system/`, about 206 attribute literals and 60 text lines): a
+9. **Design-system catalog** (`src/web/features/design-system/`, about 206 attribute literals and 60 text lines): a
    developer page, not app UI; it becomes English in deel B and is not part of a language set (OV-1).
 10. **Not translated by this spec:** Better Auth error messages and server log text (not shown to a user, R-SEC-02),
    the stop messages of `src/core/api/env.ts` (operator text), internal messages such as `ongeldige cursor`
@@ -156,7 +156,7 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
 - **ui-language/AC-8** — The English word-list test reports a label from the avoid list of "Hergebruik en UX" (for
   example `Login`, `E-mail`) in any English set, and passes on the template's sets; the Dutch word-list test keeps its
   rules and runs on the Dutch sets only. Toets: `src/web/copy/word-list-en.test.ts` (nieuw)
-- **ui-language/AC-9** — Outside the language files, the design-system catalogue and test files, no production file in
+- **ui-language/AC-9** — Outside the language files, the design-system catalog and test files, no production file in
   `src/core/web` or `src/web` has a JSX text node or an `aria-label`, `placeholder`, `title` or `alt` value that is a
   string literal or a template literal with a letter in its fixed part, except the names on an allow-list in the test
   (brand names, `APP_NAME`); `src/core/web/ui/list-toolbar.tsx:164`, `:169` and `:188`,
@@ -176,7 +176,7 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
 |---|---|---|
 | A Dutch key is missing or extra | `pnpm typecheck` red (point 3); AC-2 red | — |
 | An app removes or rewords texts of a set | allowed: tests check structure and compare with the sets, never a template literal (lesson #983) | — |
-| A core component is rendered without a provider (unit test, catalogue) | English | — |
+| A core component is rendered without a provider (unit test, catalog) | English | — |
 | An app picks `APP_LANGUAGE = 'nl'` | the template's unit and e2e tests stay green: they read the set of `APP_LANGUAGE` (point 8, AC-1, AC-10) | — |
 | A user's browser is set to another language | ignored: the app has one language | — |
 | An app wants a third language | out of scope; `UiLanguage` and the sets are closed to `en` and `nl` (OV-2) | — |
@@ -201,10 +201,10 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
   `check:new-resource`.
 - Providerless core unit tests change in deel A with the reason in the PR (R-TEST-02): they take the expected text
   from the core set they render with instead of a Dutch literal, e.g. `src/core/web/ui/copy-button.test.tsx:23` and
-  `:34`; the behaviour they assert stays the same.
+  `:34`; the behavior they assert stays the same.
 - The shell contract suite that apps run, `src/core/web/ui/testing.tsx:142-189`, compares with `uiTexts`; in deel A it
   reads the texts of the provider it renders in.
-- `pnpm check:catalogus` (the catalogue stays reachable) and the bundle budget (`src/web/bundle-budget.ts`): `sets[APP_LANGUAGE]`
+- `pnpm check:catalogus` (the catalog stays reachable) and the bundle budget (`src/web/bundle-budget.ts`): `sets[APP_LANGUAGE]`
   is an indexed lookup, so both sets always ship; deel B measures the growth against the budget.
 - `check:language` baseline: goes down in deel B to D.
 - Plan `docs/english-conversion.md`, section "UI language".
@@ -228,7 +228,7 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
 
 ## Open vragen
 
-- **OV-1** — Design-system catalogue. Aanbeveling: English only, outside the language sets (a developer page; two sets
+- **OV-1** — Design-system catalog. Aanbeveling: English only, outside the language sets (a developer page; two sets
   would double about 270 literals that no end user reads).
 - **OV-2** — Third language later. Aanbeveling: not now; `UiLanguage` is a closed union, and adding a language is a new
   set per module plus one union member, which the type check then demands everywhere.

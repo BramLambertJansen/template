@@ -1,6 +1,6 @@
 # Collections and searchable select fields
 
-Import from `src/web/ui/index.ts`. The admin catalogue shows Combobox, FormComboboxField, Accordion, List/ListItem and
+Import from `src/web/ui/index.ts`. The admin catalog shows Combobox, FormComboboxField, Accordion, List/ListItem and
 DescriptionList. Every row in the component index has an example button; internal popup and accordion parts can only be
 used through their parent component.
 
@@ -21,7 +21,7 @@ Option values are unique and not empty; programming errors are refused explicitl
 For real forms you use FormComboboxField with form, name, label and options. The field accepts only string paths
 and requires a string default. The adapter uses the same Field/RHF structure for help text, touched, error focus and
 server field errors. It passes a resetKey to Combobox, so form.reset also clears a search when the value stays
-the same. The native input stays mounted. In the catalogue example Annuleren is above the fields, so an open listbox
+the same. The native input stays mounted. In the catalog example Annuleren is above the fields, so an open listbox
 does not cover the reset control. A standalone parent can use the same optional resetKey for such a reset.
 No network search, free input or multiselect in this version.
 

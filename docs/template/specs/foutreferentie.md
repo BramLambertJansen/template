@@ -47,7 +47,7 @@ n/a — no external service; everything stays within the own API and the browser
   (`src/core/web/ui/form.tsx`), `useErrorText` (`src/core/web/ui/error-texts.tsx`), `ApiError` (`src/core/web/lib/api-client.ts`).
   New is one small public component `ErrorReference` (`src/core/web/ui/error-reference.tsx`, prop `error: unknown`) that
   renders "Referentie: <id>" plus `CopyButton`, or nothing. RouteError, AsyncView and Form use it; an app can use it in its
-  own error display via `src/web/ui/index.ts`. No new dependency, token, variant or colour; classes only
+  own error display via `src/web/ui/index.ts`. No new dependency, token, variant or color; classes only
   existing tokens (`text-sm`, `text-muted-foreground`, `font-mono`, layout classes).
 - Shape of the requestId (validation): a new module `src/core/shared/request-id.ts` exports `safeRequestId(value: unknown):
   string | null`. It returns the value only if it is a string of 1 up to and including `MAX_REQUEST_ID_LENGTH` (= 64, new
@@ -73,7 +73,7 @@ n/a — no external service; everything stays within the own API and the browser
   - error ≥ 500 with a valid requestId: error sentence, below it "Referentie: <id>" and the button "Referentie kopiëren".
   - error < 500, error without a (valid) requestId, or an error that is not an `ApiError`: exactly the current display, no extra
     element, no empty line, no empty copy button.
-  - busy (copying): the button of `CopyButton` shows "Bezig…" (existing behaviour).
+  - busy (copying): the button of `CopyButton` shows "Bezig…" (existing behavior).
   - success (copying): status line "Referentie gekopieerd."; the clipboard contains exactly `<id>` (without "Referentie: ").
   - copying fails: "Kopiëren is niet gelukt. Selecteer en kopieer de tekst zelf." (existing default text); the id is shown as
     plain, selectable text on the screen.
@@ -138,7 +138,7 @@ n/a — no external service; everything stays within the own API and the browser
   and `detail` with the text "geheim" does not find "geheim" in the DOM. Test: `src/core/web/ui/error-reference.test.tsx`
 - **foutreferentie/AC-16** — An error from the real `createApp` (route that throws, unknown route) has a `requestId` for which
   `safeRequestId(requestId) === requestId` holds; that way the test fails if the server ever chooses a shape the web client refuses. Test: `src/core/api/http/request-id-shape.test.ts`
-- **foutreferentie/AC-17** — `ErrorReference` is in `src/web/ui/index.ts` and the catalogue on `/design-system` shows an example
+- **foutreferentie/AC-17** — `ErrorReference` is in `src/web/ui/index.ts` and the catalog on `/design-system` shows an example
   with a fictitious server error (reference and copy button). Test: `src/web/features/design-system/error-reference-example.test.tsx`
 
 ## Edge cases
@@ -153,8 +153,8 @@ n/a — no external service; everything stays within the own API and the browser
 | Error that is not an `ApiError` but has `requestId` | No reference (`instanceof ApiError` required) | n/a |
 | App itself builds `new ApiError(code, 500, '<script>')` | Constructor validates: `requestId` `null` | n/a |
 | `navigator.clipboard` missing or refuses | Existing `copyFailed` text; id stays selectable | n/a |
-| Fast double click on "Referentie kopiëren" | One copy action (existing `pending` behaviour of `CopyButton`) | n/a |
-| AsyncView stale with an error < 500 | Existing behaviour: data not retained, error branch without reference | n/a |
+| Fast double click on "Referentie kopiëren" | One copy action (existing `pending` behavior of `CopyButton`) | n/a |
+| AsyncView stale with an error < 500 | Existing behavior: data not retained, error branch without reference | n/a |
 | Narrow viewport (375 px) | Id does not break out of the container (`break-all` on the id) | n/a |
 
 ## Also affects
@@ -178,7 +178,7 @@ Files the build touches (all in the template; in the template core changes with 
   - `src/core/api/http/request-id-shape.test.ts` (AC-16)
   - `src/web/features/design-system/error-reference-example.test.tsx` (AC-17)
 - Barrel: `src/web/ui/index.ts` (export `ErrorReference`).
-- Catalogue: `src/web/features/design-system/additional-examples.tsx` (example `ErrorReference` and RouteError with a
+- Catalog: `src/web/features/design-system/additional-examples.tsx` (example `ErrorReference` and RouteError with a
   fictitious `ApiError('INTERNAL_ERROR', 500, '<voorbeeld-id>')`; example data only, R-WEB-08).
 - User doc: `docs/design-system-catalogue.md` (line at "RouteError en NotFound" and a line for `ErrorReference`).
 - Checks: `pnpm check:catalogus`, `pnpm gate:fast`, `pnpm ui:check`. Not touched: `check:migrations`, `check:secdef`,
@@ -203,7 +203,7 @@ Files the build touches (all in the template; in the template core changes with 
   compares the number of child elements of the container with and without a valid reference condition.
 - Unit (API): AC-16 following the example of `src/core/api/http/hardening.test.ts` (route that throws and unknown route via
   `appWith`/`request`).
-- Catalogue and accessibility: AC-17 has a unit test; in addition `pnpm check:catalogus` and `pnpm ui:check` (axe at 375 and 1280 px on `/design-system`) run as process evidence in CI.
+- Catalog and accessibility: AC-17 has a unit test; in addition `pnpm check:catalogus` and `pnpm ui:check` (axe at 375 and 1280 px on `/design-system`) run as process evidence in CI.
 - Regression (process evidence, no AC): `pnpm gate:fast` and `git diff --name-status origin/main` without `M` on an existing `*.test.ts(x)`.
 
 ## Open questions

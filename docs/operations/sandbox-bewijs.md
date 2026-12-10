@@ -2,7 +2,7 @@
 
 Manual trial of the Claude Code sandbox from `.claude/settings.json:132` (roadmap phase 1, part 5). The main session ran the
 probes itself, with the owner's permission, and recorded only whether an action succeeded; no content. A test in CI cannot do
-this: the sandbox exists only in the agent session (`test/rails/sandbox-settings.test.ts` covers the mirror, not the behaviour).
+this: the sandbox exists only in the agent session (`test/rails/sandbox-settings.test.ts` covers the mirror, not the behavior).
 
 **Environment:** Ubuntu on WSL2, kernel 6.18.54.1-microsoft-standard-WSL2; `bwrap` and `socat` in `/usr/bin`. Date 2026-10-21,
 template commit `bfa24b3`.

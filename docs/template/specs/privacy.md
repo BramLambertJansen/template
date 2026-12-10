@@ -7,7 +7,7 @@ modelreden: new security definer functions that read and delete in better_auth, 
 
 # Privacy: access, export and deletion
 
-Elaboration of [ADR 0051](../adr/0051-audit-log-en-avg.md) (leading) point 10 to 15; roadmap ST-05. The retention catalogue
+Elaboration of [ADR 0051](../adr/0051-audit-log-en-avg.md) (leading) point 10 to 15; roadmap ST-05. The retention catalog
 (`app.retention`, point 14) and the cleanup job are already built (spec [achtergrondtaken](achtergrondtaken.md)); this spec delivers the rest:
 the invariant on references (point 12), the export (point 10), the deletion (point 11) and the template for the register (point 15).
 Mechanism in core, content per app. Retention and deletion are technique, not a claim of GDPR compliance.
@@ -273,7 +273,7 @@ n/a — no external service.
   (no new table).
 - Rulebook: the build PR of part B puts the access requirement back as R-PRIV-04 (R-PRIV-01 is deleted and not reused), that of part C the grants of `app_definer` back in
   R-DB-14 (R-DOC-10; now in the roadmap under ST-05). R-PRIV-02 already exists and matches part C.
-- Core: `src/core/api/privacy/`, `createApp` and the route kit (`ctx.privacy`); kit component `DownloadJsonButton` with catalogue.
+- Core: `src/core/api/privacy/`, `createApp` and the route kit (`ctx.privacy`); kit component `DownloadJsonButton` with catalog.
 - Docs: usage doc in `docs/gouden-pad.md` (registering an exporter and eraser), runbook line in
   `docs/operations/privacyregister.md`, changelog fragment (an app gets `privacy` in `createApp`).
 - File storage: `files/AC-28` names `app.delete_account`; with part C that AC is also proven via this route.
@@ -296,7 +296,7 @@ n/a — no external service.
 ## Test plan
 
 - Part A: pgTAP with negative fixtures in a transaction (probe table with `restrict` and with `set null` on `not null`), like the
-  retention catalogue in `db/tests/invarianten.sql:329`; rail test for the register template.
+  retention catalog in `db/tests/invarianten.sql:329`; rail test for the register template.
 - Part B: pgTAP for `app.export_me` (masking, grants), integration tests against the real stack with two users, unit for the
   registration, e2e with axe and a checked download.
 - Part C: risk work (definer function, `better_auth`, last-admin lock): a separate tester writes the tests before the build.

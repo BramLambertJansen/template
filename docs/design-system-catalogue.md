@@ -14,7 +14,7 @@ opens Basis.
 Every example has a title, one sentence on its use and a framed example area
 ([Section](../src/web/ui/section.tsx) with `description` and `framed`).
 
-The Basis tab shows the tokens: the section "Tokens" (colour, typography, density, layers, motion) and the section
+The Basis tab shows the tokens: the section "Tokens" (color, typography, density, layers, motion) and the section
 "Componenttokens" with, per token, the component, the default and the computed value in the current theme
 ([component tokens](ui-kit-basics.md#component-tokens), `src/web/features/design-system/component-tokens.ts`).
 

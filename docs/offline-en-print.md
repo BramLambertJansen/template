@@ -16,7 +16,7 @@ events `online` and `offline` of `window`; no request goes to the server. After 
 - recovered: success notice "Weer online.", gone after 5000 ms (the same as a success toast). If the network drops
   again within that time, the warning is back at once.
 
-The notice has `role="status"` (read out politely), is not a Tab stop and does not move the focus. The colours come
+The notice has `role="status"` (read out politely), is not a Tab stop and does not move the focus. The colors come
 from the recipe of Notice (`noticeVariants` in `src/core/web/ui/notice.tsx`, tones `warning` and `success`); the texts
 are in `uiTexts` (`src/core/web/copy/ui.ts`).
 

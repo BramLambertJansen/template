@@ -123,9 +123,9 @@ n/a — no external service.
 
 ## Acceptance criteria
 
-Each criterion separates **new behaviour** and **regression**:
+Each criterion separates **new behavior** and **regression**:
 
-- New behaviour is red on `main` on an `expect`, not on an import or a throw. A new export is loaded as a
+- New behavior is red on `main` on an `expect`, not on an import or a throw. A new export is loaded as a
   namespace with `await import(…)`, and every test that uses it starts with `expect(typeof ns.<export>).toBe('function')`.
 - Regression is already green on `main` (measured). No red requirement applies to it; the PR names those rows as regression.
 
@@ -164,7 +164,7 @@ PR 1, tightening (#955, #736):
   stay two `cd`, and two readings that coincide give no false red. The maximum over the readings does not catch
   a loss on one entry point as long as another reading still sees the word. AC-1 covers that through the wrappers. Test:
   `test/hooks/shell-lezer-differentieel.test.ts`
-- **rolhek-leerpunten/AC-3** — New behaviour, the red evidence for #955. `rails/hooks/lib/shell.mjs` exports two
+- **rolhek-leerpunten/AC-3** — New behavior, the red evidence for #955. `rails/hooks/lib/shell.mjs` exports two
   comparers:
   - `vergelijkUitslagen(oud, nieuw)`. `oud` and `nieuw` are `Map<string, 'deny' | 'ask' | 'context' | 'allow'>`, with as
     key row, wrapper and role, separated by `␟`. The caller puts "no outcome" as `allow` in the Map. The
@@ -195,7 +195,7 @@ PR 1, tightening (#955, #736):
   They do not go into `test/hooks/shell-commentaar-rijen.ts`, because `test/hooks/shell-woorden-bash.test.ts` pins the
   length there. Test: `test/hooks/shell-commentaar.test.ts`
 - **rolhek-leerpunten/AC-5** — Ctx: the fixed ctx from the measurement table, with `netwerkvormen`.
-  - New behaviour: `gh pr create --head chore/iets-uit-merge --title "fix: x" --body-file f.md` stays refused for the
+  - New behavior: `gh pr create --head chore/iets-uit-merge --title "fix: x" --body-file f.md` stays refused for the
     main session, now with the #736 text.
   - Regression, for the main session:
     - `git add test/scripts/pr-merge.test.ts`, `git add scripts/kit/pr-merge.mjs`,
@@ -211,7 +211,7 @@ PR 2, messages without widening (#962, #960, #958):
 - **rolhek-leerpunten/AC-6** — `rails/hooks/lib/rolhek-context.mjs` fills `ctx.lokaleNetwerkvormen` with the local list
   from Goal. That list is the union of both files. A missing or unreadable file contributes nothing, and
   a pattern is missing only if it is in neither.
-  - New behaviour: on a refused network form the role gate compares the affected group of patterns from the anchor with the
+  - New behavior: on a refused network form the role gate compares the affected group of patterns from the anchor with the
     local list. If one is missing, the refusal ends with the #962 text, which names the missing patterns.
   - Ticket row: the anchor has `git commit *`, and the settings in `CLAUDE_PROJECT_DIR` miss it. Then
     `printf 'x' > msg.txt && git commit -F msg.txt` gives the #962 text with `git commit *`.
@@ -223,7 +223,7 @@ PR 2, messages without widening (#962, #960, #958):
     - the outcome stays a refusal in all cases.
   Test: `test/hooks/rolhek-netwerkvorm-context.test.ts`
 - **rolhek-leerpunten/AC-7**
-  - New behaviour: `sessionStart(deps)` in `rails/hooks/lib/werkstraat.mjs` gets a new dep
+  - New behavior: `sessionStart(deps)` in `rails/hooks/lib/werkstraat.mjs` gets a new dep
     `deps.netwerkvormen = { anker, lokaal }`. `anker` is the list from the anchor, `lokaal` the local list from AC-6 or
     `undefined` without `CLAUDE_PROJECT_DIR`. If a pattern is missing locally, the output holds the session start text
     with the missing patterns. On `main` the test fails on `toContain`.
@@ -232,13 +232,13 @@ PR 2, messages without widening (#962, #960, #958):
   - Regression: with a complete local list, or without `CLAUDE_PROJECT_DIR`, there is no message.
   Test: `test/hooks/werkstraat-netwerkvorm-drift.test.ts`
 - **rolhek-leerpunten/AC-8**
-  - New behaviour: if a network form is refused in a command with more than one segment (such as
+  - New behavior: if a network form is refused in a command with more than one segment (such as
     `printf 'x' > msg.txt && git add a.ts && git commit -F msg.txt`), the refusal holds "niets van dit commando
     is uitgevoerd".
   - Regression: a bare `MISE_STATE_DIR=… git commit -F msg.txt` stays refused, without that text.
   Test: `test/hooks/rolhek-netwerkvorm.test.ts`
 - **rolhek-leerpunten/AC-9**
-  - New behaviour: every refusal of `git cherry-pick`, `git apply`, `git format-patch` or `git merge` for the
+  - New behavior: every refusal of `git cherry-pick`, `git apply`, `git format-patch` or `git merge` for the
     developer ends with the #960 takeover text, whatever the reason. That also applies to the own refusal of merge
     (`git merge doet de hoofdsessie`). Measured rows: `git cherry-pick abc1234`, `git apply p.patch` and `git merge feat/y`.
   - Regression:
@@ -251,17 +251,17 @@ PR 2, messages without widening (#962, #960, #958):
     - `git format-patch -1 abc1234` passes.
   Test: `test/hooks/rolhek-developer.test.ts`
 - **rolhek-leerpunten/AC-10**
-  - New behaviour: if `bestaand` gives `'zonder-origin'`, the refusal of an Edit by the developer on
+  - New behavior: if `bestaand` gives `'zonder-origin'`, the refusal of an Edit by the developer on
     `test/x/nieuw.test.ts` (example) stays, with the #960 fetch text after it.
   - Regression:
     - with `bestaand` `false` (the file is on disk, is untracked and is not on the tip of the anchor or of
       `origin/main`) there is no "is een bestaande test";
     - with `bestaand` `true` the refusal stays, without the fetch text.
   Test: `test/hooks/rolhek-nieuwe-test.test.ts`
-- **rolhek-leerpunten/AC-11** — New behaviour. `.claude/agents/developer.md` says that tests and implementation go together in one
+- **rolhek-leerpunten/AC-11** — New behavior. `.claude/agents/developer.md` says that tests and implementation go together in one
   commit: writing tests first is an order of work, not an order of commits. The file names
   `rolhek-leerpunten/AC-11` with it. Test: `test/hooks/agent-teksten.test.ts`
-- **rolhek-leerpunten/AC-12** — New behaviour. `.claude/agents/tester.md` and `.claude/agents/developer.md` both name
+- **rolhek-leerpunten/AC-12** — New behavior. `.claude/agents/tester.md` and `.claude/agents/developer.md` both name
   `R-TOOL-03` and `inKooi`, in the line that says that a corpus row runs only through a test file in the repo and `inKooi`,
   never through an own script outside the repo. This is a structure test on the R-id and the function name, not on the
   sentence (R-TEST-02). Test: `test/hooks/agent-teksten.test.ts`
@@ -340,7 +340,7 @@ changes to the role gate in PR 2, also on the network form path, because the fix
 - PR 1 (tightening): AC-1 to AC-5. Locally `pnpm test:unit`, `pnpm lint`, `pnpm typecheck` and `pnpm ratchet`. In CI:
   `gate:fast`.
 - PR 2 (messages): AC-6 to AC-12, with the same checks. The PR holds the step for the owner from Also affects.
-- New behaviour: the tester first runs the new assertion against `main` and names the failing `expect` in the PR. An
+- New behavior: the tester first runs the new assertion against `main` and names the failing `expect` in the PR. An
   import error or throw does not count as red.
 - Regression: the PR names the regression rows per AC, without a red requirement.
 - Corpus rows run only in the process through `decide`, or through `inKooi` (R-TOOL-03). Never with `bash <bestand>`.

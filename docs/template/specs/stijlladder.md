@@ -54,7 +54,7 @@ Try the lowest rung first; go up only when it demonstrably does not suffice.
 | 5 | own component or own shell/layout, built from kit parts and tokens | `src/web/ui/` | owner | style register, with approval |
 | 6 | exception: a part that cannot be built from kit parts | `src/web/ui/` | owner | style register, with approval and the reason why 1 to 5 do not suffice |
 
-On every rung the rails apply in full: no colour, typography or arbitrary values in `features/` and `routes/`; the kit rail
+On every rung the rails apply in full: no color, typography or arbitrary values in `features/` and `routes/`; the kit rail
 from the spec app-thema in `src/web/ui/`; contrast, 44 px, the focus ring and axe. Rung 6 is an exception to "from kit parts",
 never to accessibility or to the rails. Core stays closed in an app (R-ARCH-07): no rung changes `src/core`.
 

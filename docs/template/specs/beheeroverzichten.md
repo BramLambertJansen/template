@@ -88,7 +88,7 @@ One migration per part, never change a committed one (R-DB-07); then `pnpm db:ge
   `ended_at, outcome, processed, batches_run, batches_skipped, error_class, retry_requested_at, retry_taken_at`. Policies
   `job_runs_definer_select`, `job_runs_definer_insert`, `job_runs_definer_update` (`using (true) with check (true)`) and
   `job_runs_definer_delete` with `using (started_at < (select app.retention_cutoff('app.job_runs')))` (ADR 0051 point 14).
-- **Retention catalogue:** `insert into app.retention values ('app.job_runs', 'started_at', interval '30 days', 'app', 'Taakrondes voor het beheeroverzicht (ADR 0115)')`
+- **Retention catalog:** `insert into app.retention values ('app.job_runs', 'started_at', interval '30 days', 'app', 'Taakrondes voor het beheeroverzicht (ADR 0115)')`
   (decision OV-2). `app.purge_expired` then cleans it up without a code change.
 - **Functions of class `job`** (security definer, `set search_path = ''`, owner `app_definer`, `execute` only to `app_jobs`; R-DB-09):
   - `app.start_job_run(p_job_name text, p_started_at timestamptz, p_stuck_after_seconds integer, p_requested boolean) returns bigint`.

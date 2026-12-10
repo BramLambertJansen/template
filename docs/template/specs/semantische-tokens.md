@@ -7,7 +7,7 @@ namespace: semantische-tokens
 
 ## Goal
 
-Extend the three token layers in `src/core/web/styles` with typography, density, status colours, z-index layers and
+Extend the three token layers in `src/core/web/styles` with typography, density, status colors, z-index layers and
 motion, so that every app gets its own look only via `src/web/styles/theme.css` and component variants, and
 make the tokens discoverable via `node scripts/kit/feiten.mjs tokens` and `/design-system`.
 
@@ -15,7 +15,7 @@ Trigger: step 3 of the approved plan to strengthen UI work around a token-based 
 (step 1: `docs/template/specs/typografie-en-layout.md`, step 2: `docs/template/specs/klassenrail.md`). The owner (Bram) decided on
 2026-10-28 in the project thread:
 
-- the tokens are broad: colour, typography, density, status, z-index and motion;
+- the tokens are broad: color, typography, density, status, z-index and motion;
 - fonts live in the app itself (woff2 with `@font-face` in the app theme). CSP stays `'self'` and there is no
   Google Fonts CDN. A licence check belongs with it;
 - every app gets its own look, but only via theme tokens in `src/web/styles/theme.css` and component variants.
@@ -23,12 +23,12 @@ Trigger: step 3 of the approved plan to strengthen UI work around a token-based 
 
 Current state, checked in the code when this spec was written:
 
-- `@theme` in `src/core/web/styles/index.css` resets only colour, radius and shadow. Font family, text size and weight
+- `@theme` in `src/core/web/styles/index.css` resets only color, radius and shadow. Font family, text size and weight
   are Tailwind defaults (`text-sm` … `text-2xl`, `font-medium`, `font-semibold`); `font-bold`, `text-xs` and `text-3xl`
   and larger do exist, but nobody uses them.
 - `--control-h` (44 px) is in the component layer (`components.css`) and an app cannot adjust it via the semantic
   layer. The spacing base is the Tailwind default `--spacing`.
-- There are no status colours for success or warning. `StatusBadge` has the tones `neutral`, `accent` and
+- There are no status colors for success or warning. `StatusBadge` has the tones `neutral`, `accent` and
   `destructive`, and `Notice` has `info` and `error`.
 - There are fixed z-index values in `combobox.tsx` (`z-50`), `dropdown-menu.tsx` (`z-50`), `toast.tsx` (`z-50`) and
   `app-shell.tsx` (`focus:z-50`, the skip link), and in `src/web/dev/role-switcher.tsx` (`z-40`, `z-50`).
@@ -44,7 +44,7 @@ Current state, checked in the code when this spec was written:
 ## Workflow, lane and mandate
 
 **Route: full** (framework §8). The work adds tokens, component variants (a component API), a facts section and a
-catalogue part. That falls outside the light boundary.
+catalog part. That falls outside the light boundary.
 
 **No mini spec with `scope: functionele-ui`.** That exception covers only `src/core/web/ui` and `src/core/web/copy`
 (`isCoreUiSource` in `rails/hooks/lib/functional-ui.mjs`) plus app UI in `src/web/{ui,copy,features,routes}`. The
@@ -56,7 +56,7 @@ following paths fall outside it:
 | `src/core/web/ui/*.tsx` | core UI (gate) | allowed under the same mandate |
 | `src/web/styles/theme.css`, `src/web/dev/role-switcher.tsx` | app code, no gate, no UI source in the sense of ADR 0056 | free in a build PR, not in the functional UI lane |
 | `scripts/kit/feiten.mjs`, `docs/framework.md`, `.claude/rules/web.md` | safeguards and agent instruction (`voorReview`) | **not** under a mandate: `verifyScopedFile` in `scripts/kit/check-document-status.mjs` refuses every gate path that is not a `protectedSource` ("bewaking blijft beschermd") |
-| `test/ui/contrast.test.ts` (existing) | test path (gate) | changing it is allowed, because this spec changes the tested behaviour. The tester does it and the PR names it; the diff guard asks for owner review |
+| `test/ui/contrast.test.ts` (existing) | test path (gate) | changing it is allowed, because this spec changes the tested behavior. The tester does it and the PR names it; the diff guard asks for owner review |
 
 No ADR is needed. The three layers and the zone division (ADR 0040) stay, and nothing is weakened (framework §1).
 
@@ -181,7 +181,7 @@ New are `--p-green-300` `oklch(0.871 0.15 154.449)`, `--p-green-700` `oklch(0.52
 
 ### Discoverability (3c)
 
-- `node scripts/kit/feiten.mjs tokens`, next to `componenten`. The section shows per group (colour, typography, density,
+- `node scripts/kit/feiten.mjs tokens`, next to `componenten`. The section shows per group (color, typography, density,
   layers, motion) every token with:
   - the Tailwind class(es);
   - the default (light/dark);
@@ -206,9 +206,9 @@ New are `--p-green-300` `oklch(0.871 0.15 154.449)`, `--p-green-700` `oklch(0.52
 
 - `src/core/web/styles/index.css` — the existing `@theme inline` reset (`--color-*: initial`) and the assignment
   `--color-x: var(--x)`, now also for text, weight, layers and motion.
-- `src/core/web/styles/semantic.css` — `:root` plus `[data-theme='dark']` per colour token; default via `var(--p-…)`.
+- `src/core/web/styles/semantic.css` — `:root` plus `[data-theme='dark']` per color token; default via `var(--p-…)`.
 - `test/ui/contrast.test.ts` — reading pairs from the CSS and from the recipe text. That way a new tone without enough
-  contrast fails, and a proof that a known wrong colour fails.
+  contrast fails, and a proof that a known wrong color fails.
 - `test/ui/typografie-en-layout.test.ts` — source test for requirements the DOM cannot prove (classes in source files).
 - `test/ui/bundle.test.ts` — production build in memory (for CSS output and assets).
 - `src/core/web/ui/status-badge.tsx` — CVA recipe with `tone` and `defaultVariants`.
@@ -225,8 +225,8 @@ New are `--p-green-300` `oklch(0.871 0.15 154.449)`, `--p-green-700` `oklch(0.52
 
 - Existing components: `StatusBadge` and `Notice` get variants. No new status component is added next to them. Further
   `Section`, `Heading`, `Stack`, `Inline`, `Text`, `Card` and `DescriptionList` for the token overviews. Only
-  `TokenSwatch` and `TypeSample` are new, because colour swatches and text sizes are not allowed in features (`rails/klassen`).
-- States per screen: n/a. This is presentation without loading, empty, error or busy. The behaviour of the existing screens
+  `TokenSwatch` and `TypeSample` are new, because color swatches and text sizes are not allowed in features (`rails/klassen`).
+- States per screen: n/a. This is presentation without loading, empty, error or busy. The behavior of the existing screens
   does not change. The visual default stays the same, because the default values are equal to the current
   Tailwind values.
 - Visible text, verbatim:
@@ -377,7 +377,7 @@ Every AC id is in the test name.
   a separate PR).
 - Tokens for `leading-*`/`tracking-*`, breakpoints, container widths, shadows (already reset) and animations
   (`animate-*`).
-- New `Text` variants (`success`/`warning` tone, larger sizes, mono). `TypeSample` is only for the catalogue.
+- New `Text` variants (`success`/`warning` tone, larger sizes, mono). `TypeSample` is only for the catalog.
 - A font file shipped in the template (OV-1) and changes to `vite.config.ts` or the CSP.
 - Changes to `AGENTS.md` and `CLAUDE.md`.
 
@@ -404,7 +404,7 @@ the recommendation.
   shipped OFL font (for example Inter and JetBrains Mono as woff2 in `src/web/styles/fonts/`).
   Recommendation: (a). That gives no binary files, no licence management in the template and no growth of the
   CSS budget; every app chooses its own font, as decided.
-- **OV-2** — Concrete status colours. Recommendation: `--success` green-700 (light) / green-300 (dark) and `--warning`
+- **OV-2** — Concrete status colors. Recommendation: `--success` green-700 (light) / green-300 (dark) and `--warning`
   amber-700 / amber-300, with white (light) / zinc-950 (dark) as foreground. Computed from sRGB: approx. 5,0:1 as text on white
   and as white on the surface; in dark well above 10:1. That way the same token works as text (Notice) and as surface (StatusBadge).
 - **OV-3** — Text scale and weights. Recommendation: only what is used now (`sm`, `base`, `lg`, `xl`, `2xl`;

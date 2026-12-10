@@ -44,10 +44,10 @@ One new migration (expand, touches no existing rows):
   (`22023`), so that both limits stay in step.
 - `revoke all … from public`; `grant usage on schema app to auth_service`; `grant execute on function app.claim_one_time_use(text,
   integer) to auth_service`. No other API role (`app_authenticated`, `api_user`) gets execute.
-- Retention catalogue (R-DB-17): the same migration sets `app.retention` to `no force`, inserts only
+- Retention catalog (R-DB-17): the same migration sets `app.retention` to `no force`, inserts only
   `('app.one_time_use', 'expires_at', interval '0 seconds', 'app', 'eenmalig gebruik: de geldigheid zit al in expires_at (ADR 0075)')`
   and sets `app.retention` back to `force`.
-- Function catalogue (`db/tests/functies.sql`): new class `auth` = executable for `auth_service` and for no other API role;
+- Function catalog (`db/tests/functies.sql`): new class `auth` = executable for `auth_service` and for no other API role;
   `app.claim_one_time_use(text, integer)` is the only function in that class. This is a gate change (ADR 0075 point 1).
 - Keys (in `src/core/api/auth`), never the code or the token itself:
   - TOTP: `totp:` + sha256 hex of `<userId>:<code>`.
@@ -59,7 +59,7 @@ One new migration (expand, touches no existing rows):
 
 ## Routes and error codes
 
-n/a — no new route and no new error code. Behaviour that changes on existing paths:
+n/a — no new route and no new error code. Behavior that changes on existing paths:
 
 | Method | Path | Permission | Error codes |
 |---|---|---|---|
@@ -194,9 +194,9 @@ n/a — no new external service; the spec only changes the check of existing TOT
     accounts, or waits explicitly for the next time step with a wider timeout, with the reason in the build PR.
 - Dev login (`src/core/api/dev/login-as.ts`): unchanged; falls under the internal call without a claim (OV-3, AC-14).
 - Docs in the build PR: R-AUTH-06 without "Known gap" and with the new rule (one-time, no token in JSON) in `docs/framework.md`;
-  R-LAYER-05 (`auth_service` also execute on the functions of class `auth`) and the function catalogue in framework §6; ST-02 in
+  R-LAYER-05 (`auth_service` also execute on the functions of class `auth`) and the function catalog in framework §6; ST-02 in
   `docs/roadmap.md` with this part and evidence.
-- Spec `eigen-account` (built) still describes the old behaviour: link 1 again sends mail 2 again, and the token leak at
+- Spec `eigen-account` (built) still describes the old behavior: link 1 again sends mail 2 again, and the token leak at
   login as a separate core task. Where they differ, this spec takes precedence. Changing the content of a built spec is only possible with
   `gebouwd # #<PR>` and code in the same PR (`check-document-status`, ADR 0062). That is why that text goes along in the build PR, or, if
   `check-document-status` refuses that next to critical paths, in its own PR directly after (like #464).

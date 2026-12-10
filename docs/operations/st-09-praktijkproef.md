@@ -11,7 +11,7 @@ only in the separate app repo. A working setup is the first checkpoint, not the 
    [agent loop](agent-doorloop.md), [ADR 0040](../template/adr/0040-template-app-en-grens-core-app.md) and
    [ADR 0046](../template/adr/0046-werkstraat-en-beslisroute.md). Check facts, code and open PRs; described is not proven.
 2. Ask only for a missing app name and short description. The chosen app must be able to prove a small vertical flow with an
-   owner-scoped resource and an admin action. Discuss concrete fields, permissions and behaviour only at the
+   owner-scoped resource and an admin action. Discuss concrete fields, permissions and behavior only at the
    feature spec in the app repo; this protocol is no approved app feature spec or provider decision.
 3. Before the first setup step, start a progress and intervention log in the setup directory. Record the source SHA, environment, start time,
    metric definitions and missing prerequisites, without secrets. After the repo is created, put the lasting reporting in the app.

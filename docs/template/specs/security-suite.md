@@ -9,7 +9,7 @@ Omit no heading; "n/a — reason" is allowed. If an answer is missing, the agent
 
 ## Goal
 
-Every route in the registry (`routes` in `src/api/app.ts`) and every table in the database catalogue automatically gets security tests for session,
+Every route in the registry (`routes` in `src/api/app.ts`) and every table in the database catalog automatically gets security tests for session,
 permissions, MFA, input, error shape and ownership, so that an app built from this template cannot add a new resource without those
 tests running along (preparation for ST-09, `docs/roadmap.md`).
 
@@ -20,17 +20,17 @@ Reference point: `main` at `0b348e2`. Only read, not run (see "Test plan").
 | Threat | Status | What exists (file:line) | What is missing |
 |---|---|---|---|
 | **H1** A reads, lists, changes or deletes data of B, via the API | **not covered** for a resource | Only the own account: session of another account → 404 (`test/api/eigen-account-deel2.int.test.ts:151`, `:163`); rate limit per user (`test/api/rate-limit.int.test.ts:118`). | The template has no owner resource, so there is nothing to test against; an app gets no A-against-B test via `new:resource` (ADR 0047 point 1). |
-| **H2** A reads, changes or deletes data of B, directly on the database under the app role | **partly** | Structure only: `db/tests/invarianten.sql:89-131` (`eigenaartabellen`: no column privilege on `id`/`owner_id`/`created_at`, four policies, index); behaviour only for `user_roles` (`db/tests/user_roles.sql:25-32`). | Behaviour of the policies of an owner table (B sees 0 rows). The structure check reads no predicate and looks only at `public.*` with a column named exactly `owner_id`; a table in `app` or with `user_id` falls outside it. |
-| **H3** A spoofs the owner on insert or update | **partly** | Column privileges exclude `owner_id` (same invariant, `invarianten.sql:94-103`); the `with check` of the template (`scripts/kit/templates/migratie.sql.tmpl`). | No behaviour test: an insert/update with `owner_id = B` is tried nowhere. |
+| **H2** A reads, changes or deletes data of B, directly on the database under the app role | **partly** | Structure only: `db/tests/invarianten.sql:89-131` (`eigenaartabellen`: no column privilege on `id`/`owner_id`/`created_at`, four policies, index); behavior only for `user_roles` (`db/tests/user_roles.sql:25-32`). | Behavior of the policies of an owner table (B sees 0 rows). The structure check reads no predicate and looks only at `public.*` with a column named exactly `owner_id`; a table in `app` or with `user_id` falls outside it. |
+| **H3** A spoofs the owner on insert or update | **partly** | Column privileges exclude `owner_id` (same invariant, `invarianten.sql:94-103`); the `with check` of the template (`scripts/kit/templates/migratie.sql.tmpl`). | No behavior test: an insert/update with `owner_id = B` is tried nowhere. |
 | **V** Role without permission calls a route | **partly** | `src/shared/permissions.test.ts:7-44`: every permission × role × strength via `check()`, automatically for new permissions (unit). HTTP: a handwritten route list in `test/api/accounts.int.test.ts:57-64`, `me.int.test.ts:52-56`, `eigen-account.int.test.ts`. | A new route is not in those lists; no test that every route in the registry enforces its permission. |
 | **S** No session / expired session on a route | **partly** | No session: only `/api/me` (`me.int.test.ts:46`) and `/api/me` PATCH (`eigen-account.int.test.ts:22`). Expired: at Better Auth level (`test/auth/session-policy.int.test.ts:59`, `:70`) and for the session list (`test/api/review-transactions.int.test.ts:83`). | No test per route in the registry, no expired session (absolute and idle) on a `defineRoute` route. |
 | **M** Admin without MFA on routes that require MFA | **partly** | `can()` generic (`permissions.test.ts:33-44`); HTTP for `accounts*` (`accounts.int.test.ts:57-64`), `/api/me` (`me.int.test.ts:59`), own account (`eigen-account.int.test.ts:28`); RLS helper for `user_roles` (`user_roles.sql:31-32`). | Per-route coverage is manual work; a new admin route is not in it automatically. |
 | **I** Unknown fields and invalid payloads; error shape `{ code, requestId }` | **partly** | `defineContract` refuses a non-strict schema at startup (`src/core/shared/contract.ts:40`); `createApp` error shape with a fake module (`src/core/api/http/hardening.test.ts:12`); `VALIDATION` for `accounts*` (`accounts.int.test.ts:104`, `:143`) and one own-account route (`eigen-account.int.test.ts:42`, `:116`). | No test across all routes for an unknown field, wrong type, broken JSON or array body; no check that every error response is exactly `{ code, requestId }`, with a `requestId` equal to `X-Request-Id`. |
 | **D1** RLS enabled and forced on every table in `public` and `app` | **covered** | `db/tests/invarianten.sql:245` (`zonder_rls`), with a probe that proves the invariant (`:298`). | `better_auth` deliberately has no RLS (only `auth_service`, `:247`). |
 | **D2** No broad grants | **partly** | PUBLIC, TRUNCATE/REFERENCES/TRIGGER, `better_auth` closed, column privileges of owner tables (`invarianten.sql:246-249`). | A table-wide `insert`/`update`/`delete` grant to `app_authenticated` or `api_user` on a non-owner table is not seen; no allowlist of grants per table. |
-| **D3** Every policy has a pgTAP test | **partly** | `test/datapad/policies.int.test.ts:12-20` + `scripts/kit/check-policies.mjs:11-13`: the policy name occurs as `'<naam>: '` in a `db/tests/*.sql`. | The check proves the name, not that the assert tests behaviour. Nothing checks the predicate: `(select app.current_user_id())` instead of bare or `auth.uid()` (AGENTS.md, now only prose), and no permissive `using (true)` for an API role. |
+| **D3** Every policy has a pgTAP test | **partly** | `test/datapad/policies.int.test.ts:12-20` + `scripts/kit/check-policies.mjs:11-13`: the policy name occurs as `'<naam>: '` in a `db/tests/*.sql`. | The check proves the name, not that the assert tests behavior. Nothing checks the predicate: `(select app.current_user_id())` instead of bare or `auth.uid()` (AGENTS.md, now only prose), and no permissive `using (true)` for an API role. |
 
-In short: structure and `can()` are well covered; the missing part is **behaviour across the whole registry and the whole catalogue**,
+In short: structure and `can()` are well covered; the missing part is **behavior across the whole registry and the whole catalog**,
 and the ownership of A against B.
 
 ## Roles and who sees what
@@ -73,7 +73,7 @@ with real Better Auth sessions. If an app has its own `eigenaar` routes in `rout
 from `test/api/account-harness.ts`. Database and RLS are mocked nowhere; the probe routes are test fixtures, not app code.
 
 New pgTAP file `db/tests/security.sql` (no change in `invarianten.sql`, so that no existing test changes) with extra
-catalogue invariants, each with a probe that proves it catches (like `invarianten.sql:295-391`):
+catalog invariants, each with a probe that proves it catches (like `invarianten.sql:295-391`):
 
 - **C1 owner table detected more broadly.** A table in `public` or `app` is a candidate owner table if it has a column that refers to
   `better_auth."user"(id)`, or an owner-shaped column (`owner_id`, `user_id`, or a name ending in `_user_id`), also without a foreign key.
@@ -164,7 +164,7 @@ n/a — no screen, no component and no text for users. Reuse elsewhere:
 - All visible text verbatim: n/a. The suite shows only test output; error messages of the suite (e.g. `voeg sample toe aan test/security/resources.ts`) are Dutch like the rest of the test code.
 - Focus order and keyboard: n/a.
 - Technique we reuse: `test/api/account-harness.ts` (fixtures, `ageSession`, `enableTotp`), `test/auth/harness.ts` (`Browser`, CSRF headers),
-  `src/core/api/db/testing.ts` (`beginTestDb`, `asUser`), the catalogue functions from `db/tests/invarianten.sql` (pattern: `pg_temp` function that returns violations, plus probe), `roles` from `src/shared/roles.ts`.
+  `src/core/api/db/testing.ts` (`beginTestDb`, `asUser`), the catalog functions from `db/tests/invarianten.sql` (pattern: `pg_temp` function that returns violations, plus probe), `roles` from `src/shared/roles.ts`.
 
 ## Acceptance criteria
 
@@ -177,11 +177,11 @@ Files: `test/security/*.int.test.ts` (run in `pnpm test:db`, so in `gate:slow`; 
 - **security/AC-5** — Given every route whose permission is granted to an admin role (a role from `MFA_ROLLEN`, in the template `admin`), when `<rol>ZonderMfa` calls it, then the response is `403 MFA_REQUIRED`; with `<rol>Mfa` the response on such a route with `GET` is `200` or `404 NOT_FOUND`, and otherwise red with status and code (`ac5Gevallen`; spec `suite-volgt-contract`, AC-11 and design 7). Test: `test/security/routes.int.test.ts`
 - **security/AC-6** — Given every route with input, when an unknown field, a missing required field, a wrong type per field, broken JSON or an array body is sent, then the response is `400 VALIDATION` and the handler has not run; a body above `MAX_BODY_BYTES` gives `413 PAYLOAD_TOO_LARGE`. Test: `test/security/routes.int.test.ts`
 - **security/AC-7** — Given every error response from AC-2 to AC-6 and every database error path from the probe app (23505, 23503, 42501 and an unexpected exception), then the body is exactly `{ code, requestId }`, `requestId` is equal to the `X-Request-Id` header, `code` is a public code, and the response contains no stack trace, SQL, table or constraint name. Test: `test/security/routes.int.test.ts`
-- **security/AC-8** — Given every owner table in the catalogue (C1), when `A` creates a row and `B` tries `select`, `update` and `delete` under the same app role, then `B` touches 0 rows, and the row of `A` is unchanged. The column for the update probe comes from `sample.updateRij`, otherwise from `sample.update`. If the app role has UPDATE privilege on no column at all, the update probe is dropped with a notice and an update by `A` and `B` gives `42501`; a privilege that cannot be determined is red (spec `suite-volgt-contract`, AC-7 to AC-9). Test: `test/security/ownership.int.test.ts`
+- **security/AC-8** — Given every owner table in the catalog (C1), when `A` creates a row and `B` tries `select`, `update` and `delete` under the same app role, then `B` touches 0 rows, and the row of `A` is unchanged. The column for the update probe comes from `sample.updateRij`, otherwise from `sample.update`. If the app role has UPDATE privilege on no column at all, the update probe is dropped with a notice and an update by `A` and `B` gives `42501`; a privilege that cannot be determined is red (spec `suite-volgt-contract`, AC-7 to AC-9). Test: `test/security/ownership.int.test.ts`
 - **security/AC-9** — Given every route with `scope: 'eigenaar'`, when `B` uses the id of `A` for reading, changing and deleting, then the response is `404 NOT_FOUND` (same response as for an unknown id, no enumeration), the list of `B` contains nothing of `A` (also with cursor pagination, `limit: 1`, if the list contract has `limit`, and with `q` if the contract has `q`; without `limit` the suite is red with a notice, spec `suite-volgt-contract`), and the row of `A` is unchanged. Test: `test/security/ownership.int.test.ts`
 - **security/AC-10** — Given an insert or update with the `owner_id` of `B` by `A` (directly on the database and via the API input), when that is attempted, then it fails (`42501` directly; `400 VALIDATION` via the API because the input is `.strict()`) and nothing changes; `id` and `created_at` cannot be chosen by `A` either. Test: `test/security/ownership.int.test.ts`
 - **security/AC-11** — Given a route that is not in `routeClassificatie`, an `eigenaar` route without a `resources` line or an owner table without a `resources` line, when the suite runs, then it is red with the name of the missing item (fail-closed, never skip). Test: `test/security/ownership.int.test.ts`
-- **security/AC-12** — Given `db/tests/security.sql`, when the catalogue contains a violation of C1, C2 or C3, then the test fails with the name of the table or policy; for every invariant a probe proves that it catches a deliberate error and lets the correct variant through. Test: `db/tests/security.sql`
+- **security/AC-12** — Given `db/tests/security.sql`, when the catalog contains a violation of C1, C2 or C3, then the test fails with the name of the table or policy; for every invariant a probe proves that it catches a deliberate error and lets the correct variant through. Test: `db/tests/security.sql`
 - **security/AC-13** — Given the probe resource from the generator template, when it goes through the full suite, then it is green; with a deliberately broken variant (policy removed, column privilege on `owner_id`, `using (true)`, route without strict input) the suite is red on the matching AC. Test: `test/security/self.int.test.ts`
 - **security/AC-14** — The suite in `test/security/` runs against the real local stack (Postgres, Better Auth, Mailpit), without a mocked API or database, without `skip` or `todo`; the only deviation is the session of the probe app via the test gateway of `asUser` (see "Data changes"). Process part withdrawn by ADR 0103. Was: "Given `pnpm gate:slow`, when the suite runs, then …, and it fits within the existing runner (ADR 0044)." Test: `test/rails/security-suite-echt.test.ts`
 - **security/AC-15** — Withdrawn by ADR 0103 (process evidence is not an acceptance criterion). Was: Given the PR, when it is done, then the relevant docs in it are updated with `bestand:regel` (framework §4 Tests and §8, `docs/gouden-pad.md`, `docs/dod.md` Security, one line in `AGENTS.md`, `CHANGELOG.md`).
@@ -220,9 +220,9 @@ Files: `test/security/*.int.test.ts` (run in `pnpm test:db`, so in `gate:slow`; 
 
 ## Out of scope
 
-- Better Auth routes (`/api/auth/*`), CSRF matrix (ADR 0041), rate limit behaviour itself (spec `rate-limit`), e2e and UI accessibility.
-- Whether the **chosen** permission for a route is the right one (spec intent, review), and the positive behaviour of a resource (acceptance tests of the tester per spec).
-- Tightening `check-policies` so that the assert must test behaviour instead of only naming the name: desirable, but it changes an existing check; to be put forward separately.
+- Better Auth routes (`/api/auth/*`), CSRF matrix (ADR 0041), rate limit behavior itself (spec `rate-limit`), e2e and UI accessibility.
+- Whether the **chosen** permission for a route is the right one (spec intent, review), and the positive behavior of a resource (acceptance tests of the tester per spec).
+- Tightening `check-policies` so that the assert must test behavior instead of only naming the name: desirable, but it changes an existing check; to be put forward separately.
 - The mutation check as a repeatable job (step 3 of the assignment): only after approval.
 - Dynamic scans (ZAP, fuzzing), external pentest, dependency scanning (already exists: osv-scanner, CodeQL).
 
@@ -250,7 +250,7 @@ declaration lines for `test/security/resources.ts` and writes no test file.
 | **(a) The tester, plus a declaration line printed by `new:resource`** (chosen) | Keeps independence: the builder does not write the tests against their own work (framework §8). `resources.ts` is in a test path, so the developer cannot put an exception in it (role gate, diff guard). No change to ADR 0047. The generic tests cover the standard layer; the tester writes only what comes from the spec (domain rules, ACs, fields). If the tester forgets the line, the suite is red (AC-11). | One manual step per resource (copying the line and filling in `sample`); covered by a red suite, not by discipline. |
 | (b) `new:resource` writes the tests | No manual work; the build agent need not think of anything. | The generator does not know the fields and rules (OV-5: no fields), so it writes either empty or generic tests; the tester is no longer independent; a test file written by a script is invisible to the role gate (ADR 0047 Context, only the diff guard catches it); ADR 0047 point 1 has to be changed. |
 
-The "automatic" lies in the suite itself (registry and catalogue), not in writing test files: a new route
+The "automatic" lies in the suite itself (registry and catalog), not in writing test files: a new route
 or table takes part without anyone doing anything, and what cannot be derived turns the suite **red** instead of skipping silently.
 
 ## Protected paths, dependencies and PR split

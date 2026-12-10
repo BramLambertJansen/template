@@ -52,7 +52,7 @@ is measured by the test like `test/api/eigen-account-deel2.int.test.ts` (`mailCo
   a too long address, then the server answers 400 with code `VALIDATION`, no mail goes out (not to the old and not to
   the new address) and their email address stays unchanged. Test: `test/api/e-maillengte.int.test.ts`
 - **e-maillengte/AC-2** — Given the same user, when the new address, built the same way, counts exactly 254 characters, then
-  the behaviour is the same as now: 200 and the confirmation mail to the old address (eigen-account).
+  the behavior is the same as now: 200 and the confirmation mail to the old address (eigen-account).
   Test: `test/api/e-maillengte.int.test.ts`
 - **e-maillengte/AC-3** — A too long address that already belongs to another account gives 400 `VALIDATION` and no neutral mail
   (OV-9 of eigen-account): the length goes before the taken-address answer. Test: `test/api/e-maillengte.int.test.ts`

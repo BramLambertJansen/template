@@ -26,7 +26,7 @@ tester (R-WORK-04).
 ## Goal
 
 An app chooses a shell per part of the app (sidebar, top bar or an own layout) and keeps, without its own code,
-the same accessibility and the same behaviour as the existing shell.
+the same accessibility and the same behavior as the existing shell.
 
 ## Roles and who sees what
 
@@ -81,7 +81,7 @@ n/a — no external service.
   `src/core/web/ui/app-shell-print.test.tsx` and five tests in `src/web/features/design-system/`. The toast example on
   `/design-system` stays. Consequence: `/login` and `/uitnodiging` now also show notifications. Notifications always follow
   the theme of the document, also inside a part with its own `ThemeScope` (owner, 2026-11-24).
-- **`SidebarShell`**: the current `AppShell`, built on the frame, same props and same behaviour. `AppShell` stays as an
+- **`SidebarShell`**: the current `AppShell`, built on the frame, same props and same behavior. `AppShell` stays as an
   export and points to it, so existing apps need not change anything.
 - **`TopbarShell`** (new): no sidebar. From `md`, once the bar is at least 48rem wide, the navigation sits
   horizontally in the top bar, the items on the left, `topbarActions` and the profile menu on the right. If the number of
@@ -108,16 +108,16 @@ n/a — no external service.
   to the default. On `/design-system` with `schil=topbalk`, `AppLayout` renders the `TopbarShell` instead of
   `SidebarShell`, only if the actor has `design-system:read`; elsewhere, or without that permission, it ignores the parameter.
   The example navigation is in `src/web/features/layout/schil-voorbeeld.ts` (not in `features/design-system`, so the
-  catalogue stays lazy), with texts in `src/web/copy/ui.ts`. Every item points to a section and keeps the choice
+  catalog stays lazy), with texts in `src/web/copy/ui.ts`. Every item points to a section and keeps the choice
   (`/design-system?schil=topbalk&items=9&vak=formulieren`); the section ids are written out literally, and a test compares
-  them with `src/web/features/design-system/vakken.ts`, so the layout does not import from the catalogue. In `topbarActions`
+  them with `src/web/features/design-system/vakken.ts`, so the layout does not import from the catalog. In `topbarActions`
   is the link "Gewone navigatie" (to `/design-system` without `schil`), not as a navigation item. This is example data
   (R-WEB-08) and not a second shell of the app: a consequence of the decision "real switching". `SidebarShell` and `ShellFrame`
   are thus also reachable via `AppLayout` (R-UI-07). `TopbarShell` and `SidebarShell` are rendered literally in
-  `src/web/features/layout/app-layout.tsx`, because the catalogue coverage follows that file; `schil-voorbeeld.ts`
+  `src/web/features/layout/app-layout.tsx`, because the catalog coverage follows that file; `schil-voorbeeld.ts`
   holds only data.
 - **`NavLink` with search parameters**: if `href` has a query, the link is active when the path is equal and every parameter
-  from `href` has the same value in the URL; without a query the behaviour stays as now (path or subpath). This way exactly
+  from `href` has the same value in the URL; without a query the behavior stays as now (path or subpath). This way exactly
   the chosen section is active in the example navigation, even if it is in "Meer".
 - **States**: a shell has no loading, empty or error state of its own; without `nav` items it shows no empty bar or sheet
   but leaves out the navigation.
@@ -130,7 +130,7 @@ n/a — no external service.
   `<map>/testing.ts`. The first argument is the shell component as an identifier, so `check:schillen` sees statically which
   shell a suite tests; `opties` gives the props and whether a `ShellSessionProvider` with a previously rendered document
   surrounds it. The file imports Vitest and Testing Library and exports no components (fixtures are in
-  `*.test.tsx`), so the catalogue asks nothing for it. It is not in the barrel; the rule `testing-alleen-in-tests` in
+  `*.test.tsx`), so the catalog asks nothing for it. It is not in the barrel; the rule `testing-alleen-in-tests` in
   `.dependency-cruiser.mjs` and the matching list in `eslint.config.js` get this path added, so only test files
   import it. It requires: one `main`; the skip link is the first Tab stop and moves the focus to `main`; after a change
   of `routeKey`, and on a mount after the document has already been rendered, the focus is on the `h1`; at the first render
@@ -160,7 +160,7 @@ n/a — no external service.
   Every message names the file and points to the section "Een tweede schil" in the golden path. Failing fixtures: a shell
   without a suite, a suite on another shell, a layout route with a raw `main`, a feature that renders `ShellFrame`.
   Green fixture: the existing child routes under `/_app` do not make the check fail.
-- **`ShellFrame` in the catalogue** (owner, 2026-11-24): like every UI component the frame is in `src/web/ui/index.ts` and
+- **`ShellFrame` in the catalog** (owner, 2026-11-24): like every UI component the frame is in `src/web/ui/index.ts` and
   is reachable via `AppLayout` (R-UI-07, no exception). That a feature does not use the frame as a shell is guarded by
   point 3 of the check, not by the import boundary.
 - **Several shells in one app**: every shell belongs to its own layout route (`src/web/routes/_app.tsx` is the existing one; a
@@ -172,7 +172,7 @@ n/a — no external service.
 - **Fixture "two shells"**: `src/web/features/layout/twee-schillen.test.tsx` (new), in the app layer so that it uses the same
   building blocks as the recipe (`guard`, `visibleNavItems`, `navItems` from `#web/lib/nav` for the first shell). The navigation
   list of the second shell is in the test itself. It builds two layout routes in code with `createRootRoute` and `createRoute` in a
-  memory router (shape: `src/web/features/design-system/account-links.test.tsx`), so `routeTree`, the catalogue and
+  memory router (shape: `src/web/features/design-system/account-links.test.tsx`), so `routeTree`, the catalog and
   `check:schillen` do not see it. The second route uses an existing permission (`accounts:read`), and the themes are
   two fixture themes from the test itself, not the example themes of the app (an app may remove those, lesson #983).
 - **Recipe "Een tweede schil"** (new section in `docs/gouden-pad.md`): an app that starts from the template can connect
@@ -210,7 +210,7 @@ n/a — no external service.
 
 **Part A**
 
-- **schillen/AC-1** — Given the existing tests of `AppShell`, then they pass without a change in behaviour (only the
+- **schillen/AC-1** — Given the existing tests of `AppShell`, then they pass without a change in behavior (only the
   comment that the shell renders the `Toaster` goes along), and the export `AppShell` is the same component as
   `SidebarShell`. Test: `src/core/web/ui/app-shell.test.tsx`
 - **schillen/AC-2** — Given `TopbarShell` at 1280 px with three items, then all three are in a `nav` named
@@ -233,10 +233,10 @@ n/a — no external service.
   example items, exactly one `main` and one skip link, and axe finds nothing; given `?schil=sidebar&items=3`, then in
   `SidebarShell` with three; on another route `schil` changes nothing; after a
   click on an example item `schil` and `items` stay and exactly that item has `aria-current="page"`. Test: `e2e/schillen.spec.ts`
-- **schillen/AC-17** — Given the production build, then the entry chunk does not contain the catalogue of `/design-system` and
+- **schillen/AC-17** — Given the production build, then the entry chunk does not contain the catalog of `/design-system` and
   the bundle fits within `src/web/bundle-budget.ts`. Test: `test/ui/bundle.test.ts`
 - **schillen/AC-18** — Given a `NavLink` with `href` `/design-system?vak=formulieren`, then it is active at
-  `/design-system?vak=formulieren&schil=topbalk` and not at `/design-system?vak=basis`; without a query in `href` the behaviour
+  `/design-system?vak=formulieren&schil=topbalk` and not at `/design-system?vak=basis`; without a query in `href` the behavior
   is the same as now. Test: `src/core/web/ui/nav-link.test.tsx`
 - **schillen/AC-19** — Given the section ids in `src/web/features/layout/schil-voorbeeld.ts`, then each exists as a section in
   `src/web/features/design-system/vakken.ts`. Test: `src/web/features/layout/schil-voorbeeld.test.ts`
@@ -288,7 +288,7 @@ n/a — no external service.
 - `docs/framework.md` §7 (shells and frame at R-UI-02), R-WEB-01 (every layout route a guard); `docs/gouden-pad.md`;
   `docs/ui-ux-patterns.md`; `docs/offline-en-print.md` (the notice sits in the frame, no longer in `AppShell`).
 - `scripts/kit/gates.mjs` (new check in `gate:fast`: gate path, owner approval), `pnpm check:catalogus`, `pnpm ui:check`.
-- `src/web/bundle-budget.ts`: `TopbarShell` is in the start bundle, because `AppLayout` can render it for the catalogue
+- `src/web/bundle-budget.ts`: `TopbarShell` is in the start bundle, because `AppLayout` can render it for the catalog
   example (owner's choice: real switching); the increase must fit within the existing budget.
 - `src/web/features/layout/app-layout.tsx` (choice of the shell on `/design-system`), `src/web/routes/_app/design-system.tsx`
   (search parameters `schil` and `items`), `src/web/features/design-system/vakken.ts` (section "Schillen"),
