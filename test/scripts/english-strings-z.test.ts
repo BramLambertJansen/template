@@ -220,7 +220,7 @@ function lessonForms(template: string): { heading: string; forms: string[] } {
     if (/^## /.test(line)) current = line.trim();
     else if (/^- #<[^>]+>:/.test(line) && (heading === '' || heading === current)) {
       heading = current;
-      forms.push(line.replace(/\s*-->\s*$/, ''));
+      forms.push(line.replace(/\s*--!?>\s*$/, ''));
     }
   }
   return { heading, forms };
