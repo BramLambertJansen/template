@@ -27,19 +27,19 @@ test('release-versie/AC-1: een andere nieuwste releasekop is een verschil', () =
 });
 
 test.each([
-  ['een releasekop zonder datum', '# Lijst\n\n## [Unreleased]\n\n## [0.1.0]\n', /releasekop zonder de vorm/],
+  ['een releasekop zonder datum', '# Lijst\n\n## [Unreleased]\n\n## [0.1.0]\n', /release heading without the form/],
   [
     'een oudere releasekop zonder datum',
     '# Lijst\n\n## [Unreleased]\n\n## [0.2.0] - 2026-12-01\n\n## [0.1.0]\n',
-    /releasekop zonder de vorm/,
+    /release heading without the form/,
   ],
-  ['geen "## [Unreleased]"', '# Lijst\n\n## [0.1.0] - 2026-11-15\n', /eerste kop is niet/],
+  ['geen "## [Unreleased]"', '# Lijst\n\n## [0.1.0] - 2026-11-15\n', /first heading is not/],
   [
     '"## [Unreleased]" niet als eerste kop',
     '# Lijst\n\n## [0.1.0] - 2026-11-15\n\n## [Unreleased]\n',
-    /eerste kop is niet/,
+    /first heading is not/,
   ],
-  ['alleen "## [Unreleased]"', '# Lijst\n\n## [Unreleased]\n', /geen releasekop/],
+  ['alleen "## [Unreleased]"', '# Lijst\n\n## [Unreleased]\n', /no release heading/],
 ])('release-versie/AC-1: %s faalt', (_case, changelog, melding) => {
   expect(() => latestRelease(changelog)).toThrow(melding);
 });

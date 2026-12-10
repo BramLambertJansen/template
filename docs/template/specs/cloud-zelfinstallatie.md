@@ -225,7 +225,7 @@ installation is equal to `main` ([ADR 0112](../adr/0112-cloud-toolchain-herstel-
 | Repo without `scripts/cloud-setup.sh` in the same environment | exit 1 with the text "nothing found"; on 19 November the session started anyway (F2), the documentation says it does not (D3) |
 | Script by hand in the session, `.bashrc` read-only | AC-1 |
 | `~/.local/bin` not on `PATH` (M3 turns out otherwise) | route 2 or 3; fails only if those are not there either (AC-4) |
-| Pin in `mise.toml` or `package.json` changes | the next run switches the links (AC-2); until then `feiten.mjs` reports `✗ toolchain ontbreekt` |
+| Pin in `mise.toml` or `package.json` changes | the next run switches the links (AC-2); until then `feiten.mjs` reports `✗ toolchain missing` |
 | Session starts from the cache without `node_modules` (M6) | `feiten.mjs` reports it; the repair is `bash scripts/cloud-setup.sh`, 18 s for `pnpm install` (F7) |
 | Environment with a cache of another repo (M6) | not measured; see Design, point 1 |
 | Local (WSL) | no change: `scripts/bootstrap.sh` stays the way and does not call this script |

@@ -27,17 +27,17 @@ export function checkProgress(checks, required) {
   const names = requiredProofChecks(checks, required);
   if (checkedCommit(checks, required)) return { state: 'success', lines: names.map((name) => `${name}: success`) };
   if (required.names.length === 0 || !/^[0-9a-f]{40}$/.test(required.sha))
-    throw new Error('Geen vertrouwde verplichte checks of geldige commit');
+    throw new Error('No trusted required checks or valid commit');
   const entries = names.map((name) => {
     const matching = checks.filter((check) => check.name === name && check.headSha === required.sha);
     if (matching.some((check) => check.appId !== expectedCheckAppId(name)))
-      return { failed: true, line: `${name}: ongeldige check-identiteit` };
+      return { failed: true, line: `${name}: invalid check identity` };
     const latest = matching.toSorted((left, right) => right.id - left.id)[0];
     const waitingForAnalysis =
       name === 'CodeQL' && latest?.conclusion === 'neutral' && codeqlAnalysisPending(checks, required);
     return {
       failed: !waitingForAnalysis && latest?.status === 'completed' && latest.conclusion !== 'success',
-      line: `${name}: ${latest === undefined ? 'ontbreekt' : (latest.conclusion ?? latest.status)}`,
+      line: `${name}: ${latest === undefined ? 'missing' : (latest.conclusion ?? latest.status)}`,
     };
   });
   return {
@@ -73,10 +73,10 @@ export function argumentsFor(args, cloud) {
     flags.some((flag) => !VLAGGEN.includes(flag)) ||
     new Set(flags).size !== flags.length
   )
-    throw new Error('Gebruik: pnpm pr:verify <nummer> [--watch] [--zonder-werkmap]');
+    throw new Error('Usage: pnpm pr:verify <nummer> [--watch] [--zonder-werkmap]');
   const zonderWerkmap = flags.includes('--zonder-werkmap');
   if (zonderWerkmap && !cloud)
-    throw new Error('--zonder-werkmap werkt alleen in een cloudsessie (CLAUDE_CODE_REMOTE=true)');
+    throw new Error('--zonder-werkmap works only in a cloud session (CLAUDE_CODE_REMOTE=true)');
   return { number: Number(number), watch: flags.includes('--watch'), zonderWerkmap };
 }
 
@@ -146,12 +146,12 @@ function isPlaatshouderRegel(root, regel) {
 export function verifyWorktree({ root, base }) {
   const status = gitText(root, ['status', '--porcelain', '--untracked-files=all', '--', '.', ':!node_modules']);
   if (status === null)
-    throw new Error('Werkmapstatus is niet leesbaar; controleer Git-toegang en haal het bewijs opnieuw op');
+    throw new Error('Working tree status cannot be read; check Git access and fetch the evidence again');
   const regels = status.split('\n').filter((regel) => regel !== '' && !isPlaatshouderRegel(root, regel));
   const blocked = onbekendeWerkmapBestanden(regels.join('\n'), werkmapNegeer(root, base));
   if (blocked.length > 0)
     throw new Error(
-      `Werkmap bevat blokkerende wijzigingen:\n${blocked.map((file) => `- ${file}`).join('\n')}\nControleer werkmap en index; haal het bewijs opnieuw op`,
+      `Working tree holds blocking changes:\n${blocked.map((file) => `- ${file}`).join('\n')}\nCheck the working tree and index; fetch the evidence again`,
     );
 }
 
@@ -176,7 +176,7 @@ function verifyHead(context) {
     pr.state !== 'open' ||
     !unchangedHead(context.root, { head: context.head, branch: context.authority.branch, base: context.base })
   )
-    throw new Error('PR, branch of werkmap wijkt af van de gecontroleerde commit; bewijs opnieuw ophalen');
+    throw new Error('PR, branch or working tree differs from the checked commit; fetch the evidence again');
   verifyWorktree(context);
 }
 
@@ -185,7 +185,7 @@ function verifyHead(context) {
  * @param {number} nummer
  */
 export function roodMelding(nummer) {
-  return `CI is rood; herstel de oorzaak en controleer de nieuwe commit (fouten per rode job: pnpm pr:log ${String(nummer)})`;
+  return `CI is red; fix the cause and check the new commit (errors per red job: pnpm pr:log ${String(nummer)})`;
 }
 
 const GATE_FAST_PART = /^gate:fast \(.+\)$/;
@@ -261,7 +261,7 @@ async function volgChecks({ repository, nummer, required, kop, watch, bewaak }) 
       return;
     }
     if (progress.state === 'failure') throw new Error(roodMelding(nummer));
-    if (!watch || Date.now() >= deadline) throw new Error('CI ontbreekt of loopt nog; geen geslaagde oplevering');
+    if (!watch || Date.now() >= deadline) throw new Error('CI is missing or still running; no successful delivery');
     await setTimeout(10000);
   }
 }
@@ -273,18 +273,18 @@ async function volgChecks({ repository, nummer, required, kop, watch, bewaak }) 
  */
 async function verifyZonderWerkmap({ authority, number, watch }) {
   const verwacht = { branch: authority.branch, head: pullRequest(authority.repository, number).headSha };
-  if (!/^[0-9a-f]{40}$/.test(verwacht.head)) throw new Error('Geen vertrouwde verplichte checks of geldige commit');
+  if (!/^[0-9a-f]{40}$/.test(verwacht.head)) throw new Error('No trusted required checks or valid commit');
   const bewaak = () => {
     const pr = pullRequest(authority.repository, number);
     stopIfMerged(pr, number);
     if (!prHeadKlopt(pr, verwacht))
-      throw new Error('PR, branch of head wijkt af van de gecontroleerde commit; bewijs opnieuw ophalen');
+      throw new Error('PR, branch or head differs from the checked commit; fetch the evidence again');
   };
   await volgChecks({
     repository: authority.repository,
     nummer: number,
     required: { names: authority.registry.requiredChecks, sha: verwacht.head },
-    kop: `PR #${String(number)} · ${verwacht.head} (alleen CI-bewijs op de PR-head; werkmap niet getoetst)`,
+    kop: `PR #${String(number)} · ${verwacht.head} (only CI evidence on the PR head; working tree not checked)`,
     watch,
     bewaak,
   });
@@ -296,13 +296,13 @@ async function main() {
   const base = gitText(root, ['rev-parse', 'refs/remotes/origin/main'])?.trim();
   const authority = base === undefined ? null : readAuthority({ root, base });
   if (target.zonderWerkmap) {
-    if (authority === null) throw new Error('Geen leesbare vertrouwde basis of HEAD');
+    if (authority === null) throw new Error('No readable trusted base or HEAD');
     await verifyZonderWerkmap({ authority, number: target.number, watch: target.watch });
     return;
   }
   const head = gitText(root, ['rev-parse', 'HEAD'])?.trim();
   if (authority === null || head === undefined || base === undefined)
-    throw new Error('Geen leesbare vertrouwde basis of HEAD');
+    throw new Error('No readable trusted base or HEAD');
   const context = { root, head, base, authority, number: target.number };
   await volgChecks({
     repository: authority.repository,

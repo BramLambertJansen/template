@@ -3,7 +3,7 @@ import { sessionStart } from '../../rails/hooks/lib/werkstraat.mjs';
 
 // SessionStart lean (roadmap: Follow-up compact knowledge base): no spec list, the doctor as one line, e2e only on a
 // result that did not pass. The deps are simulated; the spec list and the doctor output are the current, full forms.
-const SPECS = Array.from({ length: 24 }, (_, i) => `docs/specs/spec-nummer-${String(i)}.md gebouwd`).join('\n');
+const SPECS = Array.from({ length: 24 }, (_, i) => `docs/specs/spec-number-${String(i)}.md built`).join('\n');
 const STACK_UIT = [
   ['Postgres', '54322'],
   ['Mailpit', '54324'],
@@ -49,43 +49,43 @@ function maak(opties: Opties = {}) {
 
 const tekst = (opties?: Opties) => sessionStart(maak(opties).deps).stdout ?? '';
 
-describe('sessionstart-slank AC-1: geen specslijst', () => {
-  test('sessionstart-slank AC-1: de specslijst staat niet in de context', () => {
-    expect(tekst()).not.toContain('spec-nummer-');
+describe('sessionstart-slank AC-1: no spec list', () => {
+  test('sessionstart-slank AC-1: the spec list is not in the context', () => {
+    expect(tekst()).not.toContain('spec-number-');
   });
 
-  test('sessionstart-slank AC-1: feiten.mjs specs wordt niet meer aangeroepen', () => {
+  test('sessionstart-slank AC-1: feiten.mjs specs is no longer called', () => {
     const { deps, calls } = maak();
     sessionStart(deps);
 
     expect(calls.filter((call) => call.includes('feiten.mjs'))).toStrictEqual([]);
   });
 
-  test('sessionstart-slank AC-1: de slotregel verwijst naar feiten.mjs gates specs fase', () => {
+  test('sessionstart-slank AC-1: the closing line points to feiten.mjs gates specs fase', () => {
     expect(tekst().split('\n').at(-1)).toContain(FEITEN);
   });
 });
 
-describe('sessionstart-slank AC-2: de doctor in één regel', () => {
-  test('sessionstart-slank AC-2: vier niet-bereikbare diensten worden één stack-uit-regel', () => {
+describe('sessionstart-slank AC-2: the doctor in one line', () => {
+  test('sessionstart-slank AC-2: four unreachable services become one stack-down line', () => {
     const regels = tekst().split('\n');
 
     expect(regels).toContain('stack down: Postgres, Mailpit, API, Web — the owner starts it with pnpm dev');
     expect(regels.filter((regel) => regel.includes('✗') || regel.includes('→'))).toStrictEqual([]);
   });
 
-  test('sessionstart-slank AC-2: lege doctor-uitvoer geeft niets', () => {
+  test('sessionstart-slank AC-2: empty doctor output gives nothing', () => {
     expect(tekst({ doctor: '' })).not.toContain('stack down');
   });
 
-  test('sessionstart-slank AC-2: ✓-regels (alles werkt) zijn geen waarschuwing en vallen weg, zonder stack-uit-regel', () => {
+  test('sessionstart-slank AC-2: ✓ lines (everything works) are no warning and drop out, without a stack-down line', () => {
     const text = tekst({ doctor: '✓ Postgres luistert op 127.0.0.1:54322' });
 
     expect(text).not.toContain('stack down');
     expect(text).not.toContain('✓');
   });
 
-  test('sessionstart-slank AC-2: een deels draaiende stack noemt alleen de uitgevallen diensten', () => {
+  test('sessionstart-slank AC-2: a partly running stack names only the services that are down', () => {
     const doctor =
       '✓ Postgres luistert op 127.0.0.1:54322\n✗ Web niet bereikbaar op 127.0.0.1:5173\n  → de eigenaar start de stack met `pnpm dev`';
     const text = tekst({ doctor });
@@ -94,52 +94,52 @@ describe('sessionstart-slank AC-2: de doctor in één regel', () => {
     expect(text).not.toContain('Postgres');
   });
 
-  test('sessionstart-slank AC-2: een mix van stack-✗ en een andere ✗ blijft volledig ongewijzigd, ook de →-regels', () => {
-    const doctor = `${STACK_UIT}\n✗ Node-versie 20 in plaats van 26\n  → installeer Node 26`;
+  test('sessionstart-slank AC-2: a mix of stack ✗ and another ✗ stays fully unchanged, the → lines too', () => {
+    const doctor = `${STACK_UIT}\n✗ Node version 20 instead of 26\n  → install Node 26`;
     const text = tekst({ doctor });
 
     expect(text).toContain(doctor);
     expect(text).not.toContain('stack down:');
   });
 
-  test('sessionstart-slank AC-3: een onleesbare uitslag meldt laatste e2e: onbekend', () => {
-    expect(tekst({ lastRun: 'geen json' })).toContain('last e2e run: unknown');
+  test('sessionstart-slank AC-3: an unreadable result reports last e2e run: unknown', () => {
+    expect(tekst({ lastRun: 'no json' })).toContain('last e2e run: unknown');
   });
 
-  test('sessionstart-slank AC-2: een ✗ die niet "niet bereikbaar" is, blijft ongewijzigd staan', () => {
-    const doctor = '✗ Node-versie 20 in plaats van 26\n  → installeer Node 26';
+  test('sessionstart-slank AC-2: a ✗ that is not "niet bereikbaar" stays unchanged', () => {
+    const doctor = '✗ Node version 20 instead of 26\n  → install Node 26';
     const text = tekst({ doctor });
 
     expect(text).toContain(doctor);
     expect(text).not.toContain('stack down');
   });
 
-  test('sessionstart-slank AC-2: een waarschuwing naast de stack-uit-regel blijft staan', () => {
-    const text = tekst({ doctor: `${STACK_UIT}\n⚠ .env.local ontbreekt` });
+  test('sessionstart-slank AC-2: a warning next to the stack-down line stays', () => {
+    const text = tekst({ doctor: `${STACK_UIT}\n⚠ .env.local missing` });
 
     expect(text).toContain('stack down: Postgres, Mailpit, API, Web');
-    expect(text.split('\n')).toContain('⚠ .env.local ontbreekt');
+    expect(text.split('\n')).toContain('⚠ .env.local missing');
   });
 });
 
-describe('sessionstart-slank AC-3: e2e alleen bij een niet-geslaagde uitslag', () => {
-  test('sessionstart-slank AC-3: zonder uitslag geen e2e-regel', () => {
+describe('sessionstart-slank AC-3: e2e only on a result that did not pass', () => {
+  test('sessionstart-slank AC-3: without a result no e2e line', () => {
     expect(tekst({ lastRun: null })).not.toContain('e2e');
   });
 
-  test('sessionstart-slank AC-3: een geslaagde uitslag blijft weg', () => {
+  test('sessionstart-slank AC-3: a passed result stays out', () => {
     expect(tekst({ lastRun: '{"status": "passed", "failedTests": []}' })).not.toContain('e2e');
   });
 
-  test('sessionstart-slank AC-3: een gefaalde uitslag wordt gemeld', () => {
+  test('sessionstart-slank AC-3: a failed result is reported', () => {
     expect(tekst({ lastRun: '{"status": "failed", "failedTests": ["a"]}' }).split('\n')).toContain(
       'last e2e run: failed',
     );
   });
 });
 
-describe('sessionstart-slank AC-4: achterstand en PR-status blijven', () => {
-  test('sessionstart-slank AC-4: een achterstand eindigt met de hint git merge origin/main', () => {
+describe('sessionstart-slank AC-4: lag and PR status stay', () => {
+  test('sessionstart-slank AC-4: a lag ends with the hint git merge origin/main', () => {
     const regel = tekst({ counts: '7\t1' })
       .split('\n')
       .find((r) => r.includes('behind origin/main'));
@@ -148,7 +148,7 @@ describe('sessionstart-slank AC-4: achterstand en PR-status blijven', () => {
     expect(regel).toContain('git merge origin/main');
   });
 
-  test('sessionstart-slank AC-4: een gemerged PR meldt de verse origin/main', () => {
+  test('sessionstart-slank AC-4: a merged PR reports the fresh origin/main', () => {
     const gh = JSON.stringify({
       number: 9,
       state: 'MERGED',
@@ -160,7 +160,7 @@ describe('sessionstart-slank AC-4: achterstand en PR-status blijven', () => {
     expect(tekst({ gh })).toContain('fresh origin/main');
   });
 
-  test('sessionstart-slank AC-4: een PR met een rode check blijft zichtbaar', () => {
+  test('sessionstart-slank AC-4: a PR with a red check stays visible', () => {
     const gh = JSON.stringify({
       number: 9,
       state: 'OPEN',
@@ -173,8 +173,8 @@ describe('sessionstart-slank AC-4: achterstand en PR-status blijven', () => {
   });
 });
 
-describe('sessionstart-slank AC-5: korte uitvoer', () => {
-  test('sessionstart-slank AC-5: schone branch zonder PR en wijzigingen met stack uit is korter dan 700 bytes', () => {
+describe('sessionstart-slank AC-5: short output', () => {
+  test('sessionstart-slank AC-5: a clean branch without a PR and changes with the stack down is shorter than 700 bytes', () => {
     const bytes = Buffer.byteLength(tekst(), 'utf8');
 
     expect(bytes).toBeLessThan(700);

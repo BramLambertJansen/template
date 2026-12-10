@@ -29,14 +29,14 @@ function stdout(opties: Opties = {}): string {
 const regels = (tekst: string): string[] => tekst.split('\n');
 const cloudRegels = (tekst: string): string[] => regels(tekst).filter((regel) => regel.startsWith('Cloud:'));
 
-describe('cloud-netwerkvorm/AC-10 startmelding in de cloud', () => {
-  test('cloud-netwerkvorm/AC-10 met CLAUDE_CODE_REMOTE=true in deps.env staat de Cloud-regel er letterlijk, één keer', () => {
+describe('cloud-netwerkvorm/AC-10 start message in the cloud', () => {
+  test('cloud-netwerkvorm/AC-10 with CLAUDE_CODE_REMOTE=true in deps.env the Cloud line is there verbatim, once', () => {
     const tekst = stdout({ env: { CLAUDE_CODE_REMOTE: 'true' } });
 
     expect(cloudRegels(tekst)).toStrictEqual([CLOUD_REGEL]);
   });
 
-  test('cloud-netwerkvorm/AC-10 de Cloud-regel komt naast de gewone feiten, die blijven staan', () => {
+  test('cloud-netwerkvorm/AC-10 the Cloud line comes next to the usual facts, which stay', () => {
     const tekst = stdout({ env: { CLAUDE_CODE_REMOTE: 'true', CLAUDE_CODE_REMOTE_ENVIRONMENT_TYPE: 'cloud_default' } });
 
     expect(regels(tekst)).toContain('Branch: claude/x');
@@ -44,13 +44,13 @@ describe('cloud-netwerkvorm/AC-10 startmelding in de cloud', () => {
   });
 
   test.each([
-    { naam: 'zonder deps.env', env: undefined },
-    { naam: 'een omgeving zonder de variabele', env: { HOME: '/root' } },
+    { naam: 'without deps.env', env: undefined },
+    { naam: 'an environment without the variable', env: { HOME: '/root' } },
     { naam: 'CLAUDE_CODE_REMOTE=false', env: { CLAUDE_CODE_REMOTE: 'false' } },
-    { naam: 'CLAUDE_CODE_REMOTE leeg', env: { CLAUDE_CODE_REMOTE: '' } },
+    { naam: 'CLAUDE_CODE_REMOTE empty', env: { CLAUDE_CODE_REMOTE: '' } },
     { naam: 'CLAUDE_CODE_REMOTE=1', env: { CLAUDE_CODE_REMOTE: '1' } },
-    { naam: 'CLAUDE_CODE_REMOTE niet gezet (undefined)', env: { CLAUDE_CODE_REMOTE: undefined } },
-  ])('cloud-netwerkvorm/AC-10 geen regel die met Cloud: begint: $naam', ({ env }) => {
+    { naam: 'CLAUDE_CODE_REMOTE not set (undefined)', env: { CLAUDE_CODE_REMOTE: undefined } },
+  ])('cloud-netwerkvorm/AC-10 no line that starts with Cloud: $naam', ({ env }) => {
     const tekst = env === undefined ? stdout() : stdout({ env });
 
     expect(cloudRegels(tekst)).toStrictEqual([]);

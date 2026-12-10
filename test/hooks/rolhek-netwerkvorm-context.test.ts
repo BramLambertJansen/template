@@ -46,7 +46,7 @@ function repoMet(files: Record<string, string>): { dir: string; sha: string } {
   git(dir, 'init', '-q', '-b', 'main');
   write(dir, files);
   git(dir, 'add', '-A');
-  git(dir, 'commit', '-q', '-m', 'anker');
+  git(dir, 'commit', '-q', '-m', 'anchor');
   git(dir, 'switch', '-q', '-c', 'feat/x');
   return { dir, sha: git(dir, 'rev-parse', 'HEAD') };
 }
@@ -69,8 +69,8 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-describe('cloud-netwerkvorm/AC-7 rolhekContext leest sandbox.excludedCommands uit de vertrouwde basis', () => {
-  test('cloud-netwerkvorm/AC-7 in een hook (anker): de lijst uit het settingsbestand in het anker', () => {
+describe('cloud-netwerkvorm/AC-7 rolhekContext reads sandbox.excludedCommands from the trusted base', () => {
+  test('cloud-netwerkvorm/AC-7 in a hook (anchor): the list from the settings file in the anchor', () => {
     const { dir, sha } = repoMet({
       '.claude/gates.json': GATES_TEKST,
       [SETTINGS]: settings({ excludedCommands: LIJST, filesystem: { denyRead: ['~/.ssh'] } }),
@@ -80,7 +80,7 @@ describe('cloud-netwerkvorm/AC-7 rolhekContext leest sandbox.excludedCommands ui
     expect(netwerkvormen(dir)).toStrictEqual(LIJST);
   });
 
-  test('cloud-netwerkvorm/AC-7 in een hook wint het anker van een gewijzigde werkmap', () => {
+  test('cloud-netwerkvorm/AC-7 in a hook the anchor wins over a changed worktree', () => {
     const { dir, sha } = repoMet({
       '.claude/gates.json': GATES_TEKST,
       [SETTINGS]: settings({ excludedCommands: LIJST }),
@@ -93,7 +93,7 @@ describe('cloud-netwerkvorm/AC-7 rolhekContext leest sandbox.excludedCommands ui
 
   // cloud-netwerkvorm OV-8 (R-TEST-02): was "gooit rolhekContext"; a missing settings file in the anchor now gives
   // an empty list.
-  test('cloud-netwerkvorm/AC-7 in een hook zonder .claude/settings.json in het anker geeft rolhekContext een lege lijst, zonder fout', () => {
+  test('cloud-netwerkvorm/AC-7 in a hook without .claude/settings.json in the anchor rolhekContext gives an empty list, without an error', () => {
     const { dir, sha } = repoMet({ '.claude/gates.json': GATES_TEKST, 'README.md': 'x\n' });
     // The worktree does have one, but the hook reads only the anchor: that has none, so empty.
     write(dir, { [SETTINGS]: settings({ excludedCommands: LIJST }) });
@@ -102,14 +102,14 @@ describe('cloud-netwerkvorm/AC-7 rolhekContext leest sandbox.excludedCommands ui
     expect(netwerkvormen(dir)).toStrictEqual([]);
   });
 
-  test('cloud-netwerkvorm/AC-7 in een hook met een settingsbestand dat geen geldige JSON is gooit rolhekContext', () => {
-    const { dir, sha } = repoMet({ '.claude/gates.json': GATES_TEKST, [SETTINGS]: '{ dit is geen json\n' });
+  test('cloud-netwerkvorm/AC-7 in a hook with a settings file that is not valid JSON rolhekContext throws', () => {
+    const { dir, sha } = repoMet({ '.claude/gates.json': GATES_TEKST, [SETTINGS]: '{ this is not json\n' });
     vi.stubEnv('RAILS_ANKER', sha);
 
     expect(() => rolhekContext(dir, dir)).toThrow(SyntaxError);
   });
 
-  test('cloud-netwerkvorm/AC-7 een geldig settingsbestand zonder excludedCommands geeft een lege lijst, zonder fout', () => {
+  test('cloud-netwerkvorm/AC-7 a valid settings file without excludedCommands gives an empty list, without an error', () => {
     const zonderSandbox = repoMet({ '.claude/gates.json': GATES_TEKST, [SETTINGS]: settings() });
     vi.stubEnv('RAILS_ANKER', zonderSandbox.sha);
     expect(netwerkvormen(zonderSandbox.dir)).toStrictEqual([]);
@@ -122,7 +122,7 @@ describe('cloud-netwerkvorm/AC-7 rolhekContext leest sandbox.excludedCommands ui
     expect(netwerkvormen(zonderLijst.dir)).toStrictEqual([]);
   });
 
-  test('cloud-netwerkvorm/AC-7 buiten een hook zonder remote en basis: terugval op de werkmap', () => {
+  test('cloud-netwerkvorm/AC-7 outside a hook without remote and base: fallback to the worktree', () => {
     const { dir } = repoMet({ '.claude/gates.json': GATES_TEKST, README: 'x\n' });
     write(dir, { [SETTINGS]: settings({ excludedCommands: LIJST }) });
 
@@ -176,19 +176,19 @@ function beslisHoofdsessie(command: string, lokaleLijst?: readonly string[]) {
   return { deny: besluit.deny.join('\n') };
 }
 
-describe('rolhek-leerpunten/AC-6 rolhekContext leest de lokale lijst uit CLAUDE_PROJECT_DIR', () => {
+describe('rolhek-leerpunten/AC-6 rolhekContext reads the local list from CLAUDE_PROJECT_DIR', () => {
   beforeEach(() => {
     Reflect.deleteProperty(process.env, 'CLAUDE_PROJECT_DIR');
   });
 
-  test('rolhek-leerpunten/AC-6 zonder CLAUDE_PROJECT_DIR (of leeg) is lokaleNetwerkvormen undefined', () => {
+  test('rolhek-leerpunten/AC-6 without CLAUDE_PROJECT_DIR (or empty) lokaleNetwerkvormen is undefined', () => {
     const { dir } = repoMet({ '.claude/gates.json': GATES_TEKST, [SETTINGS]: settings({ excludedCommands: LIJST }) });
     expect(lokaal(dir)).toBeUndefined();
     vi.stubEnv('CLAUDE_PROJECT_DIR', '');
     expect(lokaal(dir)).toBeUndefined();
   });
 
-  test('rolhek-leerpunten/AC-6 met CLAUDE_PROJECT_DIR: de vereniging van settings.json en settings.local.json, zonder dubbelen', () => {
+  test('rolhek-leerpunten/AC-6 with CLAUDE_PROJECT_DIR: the union of settings.json and settings.local.json, without duplicates', () => {
     const { dir } = repoMet({
       '.claude/gates.json': GATES_TEKST,
       [SETTINGS]: settings({ excludedCommands: ['curl *'] }),
@@ -205,51 +205,51 @@ describe('rolhek-leerpunten/AC-6 rolhekContext leest de lokale lijst uit CLAUDE_
     expect(lijst).toEqual(expect.arrayContaining(['gh api *', 'git commit *', 'git push origin HEAD']));
   });
 
-  test('rolhek-leerpunten/AC-6 een ontbrekend settings.local.json of ongeldige JSON draagt niets bij en gooit niet', () => {
+  test('rolhek-leerpunten/AC-6 a missing settings.local.json or invalid JSON adds nothing and does not throw', () => {
     const { dir } = repoMet({ '.claude/gates.json': GATES_TEKST, [SETTINGS]: settings({ excludedCommands: LIJST }) });
     vi.stubEnv('CLAUDE_PROJECT_DIR', projectMet({ [SETTINGS]: settings({ excludedCommands: ['git commit *'] }) }));
     expect(lokaal(dir)).toStrictEqual(['git commit *']);
 
     vi.stubEnv(
       'CLAUDE_PROJECT_DIR',
-      projectMet({ [SETTINGS]: settings({ excludedCommands: ['git commit *'] }), [LOKAAL]: '{ dit is geen json\n' }),
+      projectMet({ [SETTINGS]: settings({ excludedCommands: ['git commit *'] }), [LOKAAL]: '{ this is not json\n' }),
     );
     expect(lokaal(dir)).toStrictEqual(['git commit *']);
 
-    vi.stubEnv('CLAUDE_PROJECT_DIR', projectMet({ [SETTINGS]: '{ kapot\n', [LOKAAL]: '[[' }));
+    vi.stubEnv('CLAUDE_PROJECT_DIR', projectMet({ [SETTINGS]: '{ broken\n', [LOKAAL]: '[[' }));
     expect(lokaal(dir)).toStrictEqual([]);
   });
 
-  test('rolhek-leerpunten/AC-6 de lokale lijst is los van het anker en de werkmap', () => {
+  test('rolhek-leerpunten/AC-6 the local list is separate from the anchor and the worktree', () => {
     const { dir, sha } = repoMet({
       '.claude/gates.json': GATES_TEKST,
       [SETTINGS]: settings({ excludedCommands: LIJST }),
     });
     vi.stubEnv('RAILS_ANKER', sha);
-    vi.stubEnv('CLAUDE_PROJECT_DIR', projectMet({ [SETTINGS]: settings({ excludedCommands: ['alleen lokaal *'] }) }));
+    vi.stubEnv('CLAUDE_PROJECT_DIR', projectMet({ [SETTINGS]: settings({ excludedCommands: ['local only *'] }) }));
 
-    expect(lokaal(dir)).toStrictEqual(['alleen lokaal *']);
+    expect(lokaal(dir)).toStrictEqual(['local only *']);
     expect(netwerkvormen(dir)).toStrictEqual(LIJST);
   });
 });
 
-describe('rolhek-leerpunten/AC-6 decide noemt de ontbrekende patronen van de geraakte groep', () => {
+describe('rolhek-leerpunten/AC-6 decide names the missing patterns of the group hit', () => {
   beforeEach(() => {
     Reflect.deleteProperty(process.env, 'CLAUDE_PROJECT_DIR');
   });
 
-  test('rolhek-leerpunten/AC-6 ticketrij: lokaal mist git commit *, dan staat de tekst met git commit * achter de weigering', () => {
+  test('rolhek-leerpunten/AC-6 ticket row: local lacks git commit *, then the text with git commit * follows the refusal', () => {
     const uitslag = beslisHoofdsessie(COMMIT_COMMANDO, ['git push origin HEAD']);
     expect(uitslag.deny).toContain('Network form:');
     expect(uitslag.deny).toContain(aanhangsel6('git commit *'));
   });
 
-  test('rolhek-leerpunten/AC-6 een lege lokale lijst noemt alleen de patronen van de geraakte groep (git commit *)', () => {
+  test('rolhek-leerpunten/AC-6 an empty local list names only the patterns of the group hit (git commit *)', () => {
     const uitslag = beslisHoofdsessie(COMMIT_COMMANDO, []);
     expect(uitslag.deny).toContain(aanhangsel6('git commit *'));
   });
 
-  test('rolhek-leerpunten/AC-6 end-to-end: ctx uit rolhekContext met een projectmap zonder git commit *', () => {
+  test('rolhek-leerpunten/AC-6 end-to-end: ctx from rolhekContext with a project directory without git commit *', () => {
     const { dir } = repoMet({
       '.claude/gates.json': GATES_TEKST,
       [SETTINGS]: settings({ excludedCommands: ANKER_LIJST }),
@@ -264,19 +264,19 @@ describe('rolhek-leerpunten/AC-6 decide noemt de ontbrekende patronen van de ger
     expect(besluit.deny.join('\n')).toContain(aanhangsel6('git commit *'));
   });
 
-  test('rolhek-leerpunten/AC-6 regressie: staat de groep in de lokale lijst, dan geen tekst en nog steeds een weigering', () => {
+  test('rolhek-leerpunten/AC-6 regression: if the group is in the local list, then no text and still a refusal', () => {
     const uitslag = beslisHoofdsessie(COMMIT_COMMANDO, ['git commit *', 'git push origin HEAD']);
     expect(uitslag.deny).toContain('Network form:');
     expect(uitslag.deny).not.toContain(TEKST6);
   });
 
-  test('rolhek-leerpunten/AC-6 regressie: zonder lokaleNetwerkvormen geen tekst en nog steeds een weigering', () => {
+  test('rolhek-leerpunten/AC-6 regression: without lokaleNetwerkvormen no text and still a refusal', () => {
     const uitslag = beslisHoofdsessie(COMMIT_COMMANDO);
     expect(uitslag.deny).toContain('Network form:');
     expect(uitslag.deny).not.toContain(TEKST6);
   });
 
-  test('rolhek-leerpunten/AC-6 regressie: settings.json heeft het patroon en settings.local.json ontbreekt, dan geen tekst', () => {
+  test('rolhek-leerpunten/AC-6 regression: settings.json has the pattern and settings.local.json is missing, then no text', () => {
     const { dir } = repoMet({
       '.claude/gates.json': GATES_TEKST,
       [SETTINGS]: settings({ excludedCommands: ANKER_LIJST }),

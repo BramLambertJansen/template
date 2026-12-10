@@ -55,12 +55,12 @@ export function receptRijen(tekst) {
  * @param {string | null} tekst @param {{ cloud: boolean, alle: boolean }} opties @returns {Sectie}
  */
 export function receptenSectie(tekst, { cloud, alle }) {
-  const kop = `runtime ${cloud ? 'cloud' : 'lokaal'} (CLAUDE_CODE_REMOTE); bron ${KAART}; --alle toont beide kolommen`;
+  const kop = `runtime ${cloud ? 'cloud' : 'local'} (CLAUDE_CODE_REMOTE); source ${KAART}; --alle shows both columns`;
   const rijen = tekst === null ? [] : receptRijen(tekst);
   /** @type {unknown[]} */
   let inhoud;
-  if (tekst === null) inhoud = [`${KAART} ontbreekt`];
-  else if (rijen.length === 0) inhoud = [`${KAART}: geen tabel met | Taak | Lokaal | Cloud |`];
+  if (tekst === null) inhoud = [`${KAART} is missing`];
+  else if (rijen.length === 0) inhoud = [`${KAART}: no table with | Taak | Lokaal | Cloud |`];
   else inhoud = alle ? rijen : rijen.map((rij) => ({ taak: rij.taak, commando: cloud ? rij.cloud : rij.lokaal }));
   return { json: inhoud, kop, inhoud };
 }

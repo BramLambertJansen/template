@@ -46,7 +46,7 @@ function blocked(result: { stdout?: string }): string | null {
 describe('post-edit', () => {
   const edit = (file: string) => ({ tool_name: 'Edit', tool_input: { file_path: file } });
 
-  test('ts-bestand: Prettier schrijft, ESLint controleert; schoon → niets', () => {
+  test('ts file: Prettier writes, ESLint checks; clean → nothing', () => {
     const { deps, calls } = fakeDeps();
 
     expect(postEdit(edit(`${ROOT}/src/a.ts`), { root: ROOT, deps })).toStrictEqual({});
@@ -56,7 +56,7 @@ describe('post-edit', () => {
     ]);
   });
 
-  test('ESLint-fout: exit 2 met de melding voor Claude', () => {
+  test('ESLint error: exit 2 with the message for Claude', () => {
     const { deps } = fakeDeps({ failing: ['eslint'] });
 
     const result = postEdit(edit(`${ROOT}/src/a.ts`), { root: ROOT, deps });
@@ -66,10 +66,10 @@ describe('post-edit', () => {
   });
 
   test.each([
-    { name: 'markdown: alleen Prettier', file: `${ROOT}/docs/a.md`, calls: 1 },
-    { name: 'buiten de repo: niets', file: '/tmp/a.ts', calls: 0 },
-    { name: 'node_modules: niets', file: `${ROOT}/node_modules/x/a.ts`, calls: 0 },
-    { name: 'afbeelding: niets', file: `${ROOT}/src/a.png`, calls: 0 },
+    { name: 'markdown: only Prettier', file: `${ROOT}/docs/a.md`, calls: 1 },
+    { name: 'outside the repo: nothing', file: '/tmp/a.ts', calls: 0 },
+    { name: 'node_modules: nothing', file: `${ROOT}/node_modules/x/a.ts`, calls: 0 },
+    { name: 'image: nothing', file: `${ROOT}/src/a.png`, calls: 0 },
   ])('$name', ({ file, calls }) => {
     const fake = fakeDeps();
     postEdit(edit(file), { root: ROOT, deps: fake.deps });
@@ -79,7 +79,7 @@ describe('post-edit', () => {
 });
 
 describe('stop', () => {
-  test('groen: niets; draait typecheck, lint en de bijbehorende unit-tests (geen int, geen e2e)', () => {
+  test('green: nothing; runs typecheck, lint and the related unit tests (no int, no e2e)', () => {
     const { deps, calls } = fakeDeps({ changed: ['src/a.ts', 'docs/b.md'] });
 
     expect(stop({ stop_hook_active: false }, deps)).toStrictEqual({});
@@ -90,17 +90,17 @@ describe('stop', () => {
     ]);
   });
 
-  test('rood: blokkeert met de laatste regels', () => {
+  test('red: blocks with the last lines', () => {
     const { deps } = fakeDeps({ changed: ['src/a.ts'], failing: ['tsc'] });
 
     expect(blocked(stop({}, deps))).toContain('✗ typecheck');
   });
 
   test.each([
-    { name: 'stop_hook_active: direct stoppen (geen lus)', payload: { stop_hook_active: true }, changed: ['src/a.ts'] },
+    { name: 'stop_hook_active: stop right away (no loop)', payload: { stop_hook_active: true }, changed: ['src/a.ts'] },
     { name: 'plan mode', payload: { permission_mode: 'plan' }, changed: ['src/a.ts'] },
-    { name: 'geen gewijzigde code', payload: {}, changed: ['docs/a.md'] },
-  ])('$name: niets draaien', ({ payload, changed }) => {
+    { name: 'no changed code', payload: {}, changed: ['docs/a.md'] },
+  ])('$name: run nothing', ({ payload, changed }) => {
     const { deps, calls } = fakeDeps({ changed, failing: ['tsc'] });
 
     expect([stop(payload, deps), calls]).toStrictEqual([{}, []]);
@@ -108,7 +108,7 @@ describe('stop', () => {
 });
 
 describe('subagent-stop', () => {
-  test('developer: gerichte feedback vóór klaar; volledige eindgate blijft bij pre-push', () => {
+  test('developer: targeted feedback before done; the full final gate stays with pre-push', () => {
     const green = fakeDeps({ changed: ['src/a.ts'] });
     const red = fakeDeps({ changed: ['src/a.ts'], failing: ['vitest'] });
 
@@ -123,13 +123,13 @@ describe('subagent-stop', () => {
     expect(blocked(subagentStop({ agent_type: 'developer' }, red.deps))).toContain('✗ unit');
   });
 
-  test('tester: rode lint of typecheck blokkeert', () => {
+  test('tester: red lint or typecheck blocks', () => {
     const { deps } = fakeDeps({ changed: ['src/a.test.ts'], failing: ['eslint'] });
 
     expect(blocked(subagentStop({ agent_type: 'tester' }, deps))).toContain('lint and typecheck');
   });
 
-  test('tester: een test die op een import faalt blokkeert; een rode assertie niet', () => {
+  test('tester: a test that fails on an import blocks; a red assertion does not', () => {
     const report = (message: string) =>
       JSON.stringify({
         testResults: [
@@ -148,7 +148,7 @@ describe('subagent-stop', () => {
   });
 
   // Vitest 5 writes the JSON report to a file and reports only where on stdout; the hook reads that file.
-  describe('tester: het JSON-rapport van vitest staat in een bestand', () => {
+  describe('tester: the JSON report of vitest is in a file', () => {
     const REPORT = '.vitest/json/tester-run.json';
     const written = `JSON report written to ${ROOT}/${REPORT}\n`;
     const report = (message: string) =>
@@ -162,13 +162,13 @@ describe('subagent-stop', () => {
       return { ...fake, result: subagentStop({ agent_type: 'tester' }, fake.deps) };
     };
 
-    test('vitest krijgt een vast uitvoerbestand voor het json-rapport', () => {
+    test('vitest gets a fixed output file for the json report', () => {
       const { calls } = tester({ output: written, files: { [REPORT]: report('AssertionError: expected 1 to be 2') } });
 
       expect(calls.find((call) => call.includes('vitest'))).toContain(`--outputFile.json=${REPORT}`);
     });
 
-    test('een test die op een import faalt, in het bestand, blokkeert', () => {
+    test('a test that fails on an import, in the file, blocks', () => {
       const { result } = tester({
         output: written,
         failing: ['vitest'],
@@ -178,7 +178,7 @@ describe('subagent-stop', () => {
       expect(blocked(result)).toContain('TypeError: x is not a function');
     });
 
-    test('een rode assertie, in het bestand, blokkeert niet', () => {
+    test('a red assertion, in the file, does not block', () => {
       const { result } = tester({
         output: written,
         failing: ['vitest'],
@@ -188,9 +188,9 @@ describe('subagent-stop', () => {
       expect(result).toStrictEqual({});
     });
 
-    test('een oud bestand telt niet als vitest niet meldt dat hij het schreef: geen uitvoer blokkeert', () => {
+    test('an old file does not count when vitest does not report that it wrote it: no output blocks', () => {
       const { result } = tester({
-        output: 'vitest crashte vóór het rapport',
+        output: 'vitest crashed before the report',
         failing: ['vitest'],
         files: { [REPORT]: report('AssertionError: expected 1 to be 2') },
       });
@@ -198,20 +198,20 @@ describe('subagent-stop', () => {
       expect(blocked(result)).toContain('no output from vitest');
     });
 
-    test('vitest noemt het bestand maar het ontbreekt: geen uitvoer blokkeert', () => {
+    test('vitest names the file but it is missing: no output blocks', () => {
       const { result } = tester({ output: written, failing: ['vitest'] });
 
       expect(blocked(result)).toContain('no output from vitest');
     });
 
-    test('nog steeds bruikbaar als vitest het rapport op stdout zet', () => {
+    test('still usable when vitest puts the report on stdout', () => {
       const { result } = tester({ output: report('TypeError: x is not a function'), failing: ['vitest'] });
 
       expect(blocked(result)).toContain('TypeError: x is not a function');
     });
   });
 
-  test('reviewer: zonder rapport-kop blokkeren, met kop klaar', () => {
+  test('reviewer: without the report heading block, with the heading done', () => {
     const { deps } = fakeDeps();
 
     expect(
@@ -225,24 +225,24 @@ describe('subagent-stop', () => {
     ).toStrictEqual({});
   });
 
-  test('andere agents: niets', () => {
+  test('other agents: nothing', () => {
     const { deps, calls } = fakeDeps();
 
     expect([subagentStop({ agent_type: 'Explore' }, deps), calls]).toStrictEqual([{}, []]);
   });
 });
 
-test('session-start: branch, wijzigingen en de verwijzing naar de feiten als context (slank: geen e2e-regel zonder uitslag)', () => {
+test('session-start: branch, changes and the pointer to the facts as context (lean: no e2e line without a result)', () => {
   const { deps } = fakeDeps({ changed: ['src/a.ts'] });
   const text = sessionStart(deps).stdout ?? '';
 
   expect(text).toContain('Branch: feat/x');
   expect(text).toContain('Changed files: src/a.ts');
-  expect(text).not.toContain('geen e2e-uitslag');
+  expect(text).not.toContain('no e2e result');
   expect(text).toContain('node scripts/kit/feiten.mjs');
 });
 
-test('rolhek-vooraf/AC-6: session-start op main: noemt de startvorm voor een nieuwe branch vanaf een verse origin/main', () => {
+test('rolhek-vooraf/AC-6: session-start on main: names the start form for a new branch from a fresh origin/main', () => {
   const { deps } = fakeDeps({ output: 'main' });
   const text = sessionStart(deps).stdout ?? '';
 
@@ -251,7 +251,7 @@ test('rolhek-vooraf/AC-6: session-start op main: noemt de startvorm voor een nie
   expect(text).not.toContain('EnterWorktree');
 });
 
-test('session-start op een featurebranch: geen startvorm en geen EnterWorktree', () => {
+test('session-start on a feature branch: no start form and no EnterWorktree', () => {
   const { deps } = fakeDeps({ output: 'feat/x' });
   const text = sessionStart(deps).stdout ?? '';
 
@@ -260,11 +260,11 @@ test('session-start op een featurebranch: geen startvorm en geen EnterWorktree',
   expect(text).not.toContain('EnterWorktree');
 });
 
-test('hulpjes: git status en de laatste regels', () => {
-  expect(changedFromStatus(' M src/a.ts\n?? b.ts\n D weg.ts\nR  oud.ts -> nieuw.ts\n')).toStrictEqual([
+test('helpers: git status and the last lines', () => {
+  expect(changedFromStatus(' M src/a.ts\n?? b.ts\n D gone.ts\nR  old.ts -> new.ts\n')).toStrictEqual([
     'src/a.ts',
     'b.ts',
-    'nieuw.ts',
+    'new.ts',
   ]);
   expect(lastLines(Array.from({ length: 50 }, (_, i) => String(i)).join('\n')).split('\n')).toHaveLength(40);
   expect(
@@ -307,7 +307,7 @@ function lagDeps(options: { fetchCode?: number; counts?: string; countsCode?: nu
   };
 }
 
-test('session-start: haalt origin/main op en meldt hoeveel commits de branch achterloopt', () => {
+test('session-start: fetches origin/main and reports how many commits the branch is behind', () => {
   const { deps, calls } = lagDeps({ counts: '34\t1' });
   const text = sessionStart(deps).stdout ?? '';
 
@@ -315,7 +315,7 @@ test('session-start: haalt origin/main op en meldt hoeveel commits de branch ach
   expect(text).toContain('34 commits behind origin/main');
 });
 
-test('session-start: de fetch krijgt een harde timeout en vraagt niet om een wachtwoord en laat het SSH-commando van de gebruiker met rust', () => {
+test('session-start: the fetch gets a hard timeout, does not ask for a password and leaves the SSH command of the user alone', () => {
   const { deps, fetchOptions } = lagDeps({});
   sessionStart(deps);
 
@@ -325,25 +325,25 @@ test('session-start: de fetch krijgt een harde timeout en vraagt niet om een wac
   expect(fetchOptions[0]?.env?.['GIT_SSH_COMMAND']).toBeUndefined();
 });
 
-test('session-start: geen achterstand, geen melding', () => {
+test('session-start: no lag, no message', () => {
   expect(sessionStart(lagDeps({ counts: '0\t3' }).deps).stdout ?? '').not.toContain('behind origin/main');
 });
 
-test('session-start: een mislukte fetch meldt dat, en de hook gaat door', () => {
+test('session-start: a failed fetch reports that, and the hook continues', () => {
   const text = sessionStart(lagDeps({ fetchCode: 1 }).deps).stdout ?? '';
 
   expect(text).toContain('fetching origin/main failed');
   expect(text).toContain('Branch: feat/x');
 });
 
-test('session-start: een mislukte fetch én een achterstand geven beide meldingen', () => {
+test('session-start: a failed fetch and a lag give both messages', () => {
   const text = sessionStart(lagDeps({ fetchCode: 1, counts: '5\t0' }).deps).stdout ?? '';
 
   expect(text).toContain('fetching origin/main failed');
   expect(text).toContain('5 commits behind origin/main');
 });
 
-test('session-start: zonder bekende origin/main geen melding (een app zonder remote)', () => {
+test('session-start: without a known origin/main no message (an app without a remote)', () => {
   const text = sessionStart(lagDeps({ fetchCode: 1, countsCode: 128, counts: 'fatal' }).deps).stdout ?? '';
 
   expect(text).not.toContain('origin/main');

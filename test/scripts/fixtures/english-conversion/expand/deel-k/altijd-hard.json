@@ -11,5 +11,5 @@
   "single": { "old": "R-WERK-09", "new": "R-WORK-09", "notHardOld": "R-WERK-01", "notHardNew": "R-WORK-01" },
   "prefix": { "old": "R-ROL-08", "new": "R-ROLE-08" },
   "unmapped": { "old": "R-PRINC-04", "new": "R-PRIN-04" },
-  "register": { "ids": ["R-WORK-09", "R-ROLE-08"], "message": "{{id}} moet altijd meteen hard zijn" }
+  "register": { "ids": ["R-WORK-09", "R-ROLE-08"], "message": "{{id}} must always be hard at once" }
 }

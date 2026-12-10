@@ -11,10 +11,10 @@
       "Voeg eerst in eigen PR SLEUTEL-0.3.0 toe aan .claude/gates.json."
     ]
   },
-  "headings": { "before": "Vóór de merge (eigen PR):", "after": "Na de merge:" },
+  "headings": { "before": "Before the merge (own PR):", "after": "After the merge:" },
   "fragment": "---\nsoort: {{kind}}\n---\n\n- Wijziging.\n{{update}}",
   "update": "\n{{heading}}\n\n- Doe iets.\n",
   "updateHeadings": { "dutch": "### Bij een update", "english": "### When updating" },
   "nearMissUpdateHeadings": ["### When Updating", "### While updating", "## When updating"],
-  "countLine": "Wachtend op een release: {{total}} fragmenten, waarvan {{withNote}} met \"Bij een update\"."
+  "countLine": "Waiting for a release: {{total}} fragments, of which {{withNote}} with \"When updating\"."
 }

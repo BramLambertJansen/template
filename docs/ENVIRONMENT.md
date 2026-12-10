@@ -121,7 +121,7 @@ A session checks this first and stops on an error, before it explores anything:
 
 | Requirement | Check | On an error |
 |---|---|---|
-| Node, exact pnpm pin and installation files present | `node scripts/kit/feiten.mjs` gives no `✗ toolchain ontbreekt` (`scripts/kit/toolchain.mjs`) | setup script not run or failed; see Problemen |
+| Node, exact pnpm pin and installation files present | `node scripts/kit/feiten.mjs` gives no `✗ toolchain missing` (`scripts/kit/toolchain.mjs`) | setup script not run or failed; see Problemen |
 | Network from the Bash tool | `pnpm install --frozen-lockfile` succeeds | see Problemen, proxy |
 | Branch | `git branch --show-current` | see Branch name |
 | Project hooks and Bash sandbox active | `node scripts/kit/feiten.mjs` gives no `⚠ safeguards inactive in this session` | no stop: keep working without leaning on the role gate or sandbox, see the paragraph about #462 above |
@@ -278,7 +278,7 @@ or moving `main` via `gh api` is forbidden for every role, also with percent esc
 (`rails/hooks/lib/werkstraat.mjs:420`).
 
 When starting the session, choose the environment from Opzetten. The environment Default has no toolchain:
-`node scripts/kit/feiten.mjs` then reports `✗ toolchain ontbreekt` and lefthook does not run. Network access is called **Trusted** in the
+`node scripts/kit/feiten.mjs` then reports `✗ toolchain missing` and lefthook does not run. Network access is called **Trusted** in the
 documentation of Claude Code; the app probably shows the same level as **Limited** (not measured).
 
 Measured on 20 November 2026 in a cloud session on this route, with toolchain (spec `cloud-pr-route`, step 0): a
@@ -290,9 +290,9 @@ established. Whether `gh api` gives a prompt locally is not measured.
 
 ## Problemen
 
-- **`✗ toolchain ontbreekt`** (for example `Node v22…, verwacht 26…` or `node_modules ontbreekt of is onvolledig`): the setup script did not
+- **`✗ toolchain missing`** (for example `Node v22…, expected 26…` or `node_modules is missing or incomplete`): the setup script did not
   run, failed, or the environment is cached from before the script or from before a pin-bump. In the cloud: see the heading
-  "`✗ toolchain ontbreekt` in the cloud" below. Every problem in the message names its own repair. In a
+  "`✗ toolchain missing` in the cloud" below. Every problem in the message names its own repair. In a
   linked worktree (`.git` is a file) without `node_modules` that is `node scripts/kit/worktree-install.mjs`: frozen
   install with `--package-import-method=copy` and store, cache, state and `XDG_RUNTIME_DIR` under `os.tmpdir()`, inside the
   sandbox (pnpm 12 otherwise puts its store lock hard in `/tmp`, which the sandbox may not write; an
@@ -310,7 +310,7 @@ established. Whether `gh api` gives a prompt locally is not measured.
   `node scripts/kit/worktree-install.mjs`, because the owner has no terminal there (spec cloud-werkmap-herstel). Node and pnpm stay with `scripts/bootstrap.sh`; a missing or invalid
   `packageManager` pin also points there. `feiten.mjs hoofdstuk <n>` and `feiten.mjs pad <pad>` skip the precheck
   (`scripts/kit/feiten.mjs:83`), so the rulebook and path table stay readable.
-- **`✗ toolchain ontbreekt: pnpm reageert niet binnen 20 s`**, or intermittently failing tests that start `feiten.mjs`: the
+- **`✗ toolchain missing: pnpm does not respond within 20 s`**, or intermittently failing tests that start `feiten.mjs`: the
   precheck waits at most `PNPM_TIMEOUT_MS` for `pnpm --version` (`scripts/kit/toolchain.mjs`). That becomes slow
   mainly if the pnpm on `PATH` is not the pin: then pnpm first switches version on every call, and parallel switches
   wait for each other. Check with `pnpm --version` in the repo; a message `Cannot use the pnpm version this project
@@ -327,18 +327,18 @@ established. Whether `gh api` gives a prompt locally is not measured.
   there. Set up the field of the environment (Opzetten) and start a new session.
 - **`✗ mise ophalen van github.com mislukt`** (or a download of the fallback): no network. Check that network access
   is set to Trusted. If curl reports `Failed to connect to localhost port 3128`, the proxy from `HTTPS_PROXY` does not answer.
-- **`✗ pnpm install mislukt (exit <n>): waarschijnlijk geen netwerk`**: the output of pnpm names `ERR_PNPM_FETCH_`,
+- **`✗ pnpm install failed (exit <n>): probably no network`**: the output of pnpm names `ERR_PNPM_FETCH_`,
   `ECONNREFUSED`, `ETIMEDOUT`, `ENOTFOUND` or `EAI_AGAIN` (`scripts/kit/pnpm-installeer.mjs:12`). In the cloud a
   line about Trusted and the proxy follows; check it as above. Locally: check the connection and run again.
-- **`✗ pnpm install mislukt (exit <n>): zie de pnpm-fout hierboven`**: no network error; read the `ERR_PNPM_…` line above it.
+- **`✗ pnpm install failed (exit <n>): see the pnpm error above`**: no network error; read the `ERR_PNPM_…` line above it.
   `ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK` means that pnpm wants to lock outside the worktree (ADR 0110); the cage test
   in `test/scripts/pnpm-installeer.test.ts` is meant to catch that already in `gate:fast`. Report it as a lesson. In a
   terminal pnpm inherits stdout and stderr (progress bar and color); the module then does not see the output and always reports this line
   (`scripts/kit/pnpm-installeer.mjs:180`).
-- **`✗ pnpm install gestopt door <SIGNAAL>`**: the installation got SIGINT, SIGTERM or SIGHUP (for example Ctrl+C); the
+- **`✗ pnpm install stopped by <SIGNAAL>`**: the installation got SIGINT, SIGTERM or SIGHUP (for example Ctrl+C); the
   module passed it on to pnpm, waited until pnpm stopped, cleaned up the setup base directory and stops with exit 128 plus the
   signal number (130 for SIGINT, 143 for SIGTERM; `scripts/kit/pnpm-installeer.mjs:331`). Run the installation again.
-- **`✗ pnpm-installeer: <map> niet aan te maken (<reden>); controleer TMPDIR`**: the base directory under `os.tmpdir()` cannot be
+- **`✗ pnpm-installeer: <map> cannot be created (<reden>); check TMPDIR`**: the base directory under `os.tmpdir()` cannot be
   created, or it exists but is not an own directory with mode 0700; pnpm has not started. Set `TMPDIR` to a writable directory.
 - **Proxy in the Bash tool**: the setup script runs in a different process than the sandboxed Bash tool of the session. That the
   script succeeds does not prove that the Bash tool reaches the network; check both (see Check first).
@@ -353,7 +353,7 @@ established. Whether `gh api` gives a prompt locally is not measured.
   either. Check `echo "$PATH"` and `ls -l ~/.local/bin/node`; `mise exec -- <commando>` does work in the meantime.
 - **`! ~/.local/bin staat niet vóór de systeem-node: hooks en git-hooks blijven op <versie>`**: the Bash tool gets the
   pinned Node via `CLAUDE_ENV_FILE` or `~/.bashrc`, but hooks and git hooks do not. The pre-push already starts gate:fast via
-  `mise exec --` (`lefthook.yml`, job `gate-fast`); a command from the Bash tool that reports `✗ toolchain ontbreekt`, you run
+  `mise exec --` (`lefthook.yml`, job `gate-fast`); a command from the Bash tool that reports `✗ toolchain missing`, you run
   as `mise exec -- <commando>`. A Claude Code hook (`.claude/settings.json`) stays on the old Node; you do not repair that
   from the session, but with the field "Setup script" or a new session.
 - **`! bubblewrap en socat niet geïnstalleerd (apt-get exit <code>); de kooi kan niet starten`**: the session works, but
@@ -376,7 +376,7 @@ established. Whether `gh api` gives a prompt locally is not measured.
 - **Turning off the sandbox** is deliberately not a default: `.claude/settings.json` keeps `sandbox` on. Whoever wants it anyway does so per
   environment outside the repo and with owner approval (owner path, `docs/framework.md` R-REPO-03).
 
-### `✗ toolchain ontbreekt` in the cloud
+### `✗ toolchain missing` in the cloud
 
 Cause, probably: an environment cache from before a pin-bump. The field "Setup script" ran once, on the state
 of that time; a higher pin of Node or pnpm does not make the cache expire (Opzetten). In the cloud `feiten.mjs` names that

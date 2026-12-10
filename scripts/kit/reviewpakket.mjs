@@ -18,7 +18,7 @@ const VAST_GEGENEREERD = ['db/schema.snapshot.sql', 'pnpm-lock.yaml', '.github/C
 const SPEC_PAD = /^docs\/(template\/)?specs\/(?!_)[^/]+\.md$/;
 const GELDIGE_REF = /^[A-Za-z0-9_][A-Za-z0-9._/~^@{}-]*$/;
 const OPTIES = ['--basis', '--sinds', '--spec'];
-const WERKMAP_MELDING = 'de werkmap heeft niet-gecommitte wijzigingen; die staan niet in het pakket';
+const WERKMAP_MELDING = 'the working tree has uncommitted changes; they are not in the package';
 
 class Stop extends Error {}
 
@@ -55,11 +55,11 @@ function leesOpties(ruw) {
 
 /** Full sha of a valid ref, otherwise a Stop. @param {string} cwd @param {string} ref */
 function commitVan(cwd, ref) {
-  if (!GELDIGE_REF.test(ref)) throw new Stop(`ongeldige ref ${ref}`);
+  if (!GELDIGE_REF.test(ref)) throw new Stop(`invalid ref ${ref}`);
   try {
     return git(cwd, ['rev-parse', '--verify', '--quiet', '--end-of-options', `${ref}^{commit}`]).trim();
   } catch {
-    throw new Stop(`ongeldige ref ${ref}`);
+    throw new Stop(`invalid ref ${ref}`);
   }
 }
 
@@ -93,7 +93,7 @@ function bereik(root, opties) {
   if (sindsRef === undefined) return { head, basis, van: basis, sinds: null };
   const sinds = commitVan(root, sindsRef);
   if (!gitLukt(root, ['merge-base', '--is-ancestor', sinds, head])) {
-    throw new Stop(`${sindsRef} is geen voorouder van HEAD; geef de laatst gereviewde commit`);
+    throw new Stop(`${sindsRef} is no ancestor of HEAD; give the last reviewed commit`);
   }
   return { head, basis, van: sinds, sinds };
 }
@@ -115,7 +115,7 @@ function blok(tekst, taal) {
 function specRegels(gewijzigd, spec) {
   if (spec !== undefined) return [spec];
   const specs = gewijzigd.filter((pad) => SPEC_PAD.test(pad));
-  return specs.length > 0 ? specs : ['geen spec in de diff'];
+  return specs.length > 0 ? specs : ['no spec in the diff'];
 }
 
 /** @param {string} root @param {string} range @param {readonly string[]} gewijzigd */
@@ -125,7 +125,7 @@ function diffRegels(root, range, gewijzigd) {
   const uitsluiting = weg.map((pad) => `:(exclude,literal)${pad}`);
   const diff = git(root, ['diff', range, '--', '.', ...uitsluiting]);
   const regels = diff.trim() === '' ? [] : blok(diff, 'diff');
-  return weg.length > 0 ? [...regels, '', `Weggelaten (gegenereerd, staat in Stat): ${weg.join(', ')}`] : regels;
+  return weg.length > 0 ? [...regels, '', `Left out (generated, listed in Stat): ${weg.join(', ')}`] : regels;
 }
 
 /**
@@ -136,11 +136,11 @@ function diffRegels(root, range, gewijzigd) {
 function pakket(root, b, opties) {
   const range = `${b.van}..${b.head}`;
   const log = git(root, ['log', '--oneline', range]);
-  if (log.trim() === '') throw new Stop(`geen commits in ${b.van.slice(0, 7)}..HEAD`);
+  if (log.trim() === '') throw new Stop(`no commits in ${b.van.slice(0, 7)}..HEAD`);
   const gewijzigd = git(root, ['diff', '--name-only', range]).split('\n').filter(Boolean);
-  const kop = [`# Reviewpakket ${branchVan(root)} @ ${b.head.slice(0, 7)}`];
-  if (b.sinds !== null) kop.push(`Fixdiff sinds: ${b.sinds.slice(0, 7)}`);
-  kop.push(`Basis: ${b.basis.slice(0, 7)}`);
+  const kop = [`# Review package ${branchVan(root)} @ ${b.head.slice(0, 7)}`];
+  if (b.sinds !== null) kop.push(`Fixdiff since: ${b.sinds.slice(0, 7)}`);
+  kop.push(`Base: ${b.basis.slice(0, 7)}`);
   return [
     ...kop,
     '',

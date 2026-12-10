@@ -106,11 +106,11 @@ the result of a facts section. The section `recepten` is in the section list of 
 `--alle`) and last in `VOLGORDE`; it reads
 `docs/operations/recepten.md` from the worktree, and `cloud` is `process.env.CLAUDE_CODE_REMOTE === 'true'`.
 
-- Header: `runtime <lokaal|cloud> (CLAUDE_CODE_REMOTE); bron docs/operations/recepten.md; --alle toont beide kolommen`.
+- Header: `runtime <local|cloud> (CLAUDE_CODE_REMOTE); source docs/operations/recepten.md; --alle shows both columns`.
 - Content without `--alle`: per row `{ taak, commando }`, with the cell of its own runtime. With `--alle`: `{ taak, lokaal, cloud }`.
 - `--json` gives the same list. If the card is missing, the content is
-  `["docs/operations/recepten.md ontbreekt"]`; a card without the header `| Taak | Lokaal | Cloud |` gives
-  `["docs/operations/recepten.md: geen tabel met | Taak | Lokaal | Cloud |"]`.
+  `["docs/operations/recepten.md is missing"]`; a card without the header `| Taak | Lokaal | Cloud |` gives
+  `["docs/operations/recepten.md: no table with | Taak | Lokaal | Cloud |"]`.
 
 ### 3. The check: `docs:recept-rolhek`
 
@@ -143,12 +143,12 @@ New file `scripts/kit/recept-rolhek.mjs` with one export `receptRolhekViolations
 
 Messages verbatim, key `docs:recept-rolhek:<bestand>:<commando>` (the command after the replacement of `\|`, before filling in placeholders):
 
-- `<bestand>:<regel>: \`<commando>\` weigert het rolhek: <eerste deny-reden>`
-- `<bestand>:<regel>: \`<commando>\` staat in permissions.deny van .claude/settings.json`
-- `<bestand>:<regel>: \`<commando>\`: zet een endpoint met {owner} of {repo} tussen aanhalingstekens, anders draait gh api in de sandbox en geeft het 401`
+- `<bestand>:<regel>: \`<commando>\` the role gate refuses it: <eerste deny-reden>`
+- `<bestand>:<regel>: \`<commando>\` is in permissions.deny of .claude/settings.json`
+- `<bestand>:<regel>: \`<commando>\`: put an endpoint with {owner} or {repo} in quotes, otherwise gh api runs in the sandbox and returns 401`
 
 Without a tracked `.claude/gates.json` or `.claude/settings.json` the check gives nothing. Unreadable JSON in either gives
-one message with key `docs:recept-rolhek:config` and text `<bestand>: geen geldige JSON`. If `loadConfig` throws on valid
+one message with key `docs:recept-rolhek:config` and text `<bestand>: no valid JSON`. If `loadConfig` throws on valid
 JSON (a missing or wrong key), this check gives nothing and does not crash: other sub-checks (`docs:paden`) guard the shape
 of `.claude/gates.json`, and the role gate then fails closed itself. This keeps the existing fixtures of
 `check-docs` with a minimal `gates.json` unchanged.
@@ -176,7 +176,7 @@ of `.claude/gates.json`, and the role gate then fails closed itself. This keeps 
   "Open PRs" contain `--paginate`. Test: `test/rails/check-docs-recept-rolhek.test.ts`
 - **agent-recepten/AC-2** — Given `.claude/skills/x/SKILL.md` (example) with the sentence "Push met `git push -u origin HEAD`." and
   `.claude/agents/y.md` (example) with a code block with the line `git push -u origin HEAD`, when `check-docs` runs, then two messages
-  with key `docs:recept-rolhek:<bestand>:git push -u origin HEAD` and "weigert het rolhek: Network form"; with
+  with key `docs:recept-rolhek:<bestand>:git push -u origin HEAD` and "the role gate refuses it: Network form"; with
   `git push origin HEAD` none. Test: `test/rails/check-docs-recept-rolhek.test.ts`
 - **agent-recepten/AC-3** — Given each of these texts in a SKILL.md, when `check-docs` runs, then no message:
   "Nooit `gh pr merge 1`."; "`git push -u origin HEAD` weigert het rolhek."; "Regel `gh api *`."; "Zie `gh pr …`."; "Mergen
@@ -186,9 +186,9 @@ of `.claude/gates.json`, and the role gate then fails closed itself. This keeps 
 - **agent-recepten/AC-4** — Given a card with a row whose cell Cloud contains "nooit `git push -u origin HEAD`", when
   `check-docs` runs, then a message (the card has no exception); a cell with
   `gh api "repos/{owner}/{repo}/commits/<sha>/check-runs" --jq .total_count` and `Bash(gh api */check-runs*)` in
-  `permissions.deny` gives "staat in permissions.deny van .claude/settings.json". Test: `test/rails/check-docs-recept-rolhek.test.ts`
+  `permissions.deny` gives "is in permissions.deny of .claude/settings.json". Test: `test/rails/check-docs-recept-rolhek.test.ts`
 - **agent-recepten/AC-5** — Given a card with `gh api repos/{owner}/{repo}/pulls/<nr>/comments --jq '.[].id'`, when
-  `check-docs` runs, then the message "zet een endpoint met {owner} of {repo} tussen aanhalingstekens"; with the endpoint in
+  `check-docs` runs, then the message "put an endpoint with {owner} or {repo} in quotes"; with the endpoint in
   double or single quotes none; the same form without quotes in a SKILL.md gives the same message.
   Test: `test/rails/check-docs-recept-rolhek.test.ts`
 - **agent-recepten/AC-6** — Given `pnpm pr:merge <nr>` in a SKILL.md, when `check-docs` runs, then no message

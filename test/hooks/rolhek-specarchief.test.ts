@@ -14,10 +14,10 @@ const MELDING =
   'the archive is immutable; via Bash only `git mv docs/adr/<naam> docs/adr/archief/` or `git mv docs/specs/<naam> docs/specs/archief/` with the same name (framework §10, R-CI-06)';
 
 const spec = (status: string): string =>
-  `---\nstatus: ${status}\nnamespace: demo\n---\n\n# Demo\n\n## Hergebruik en UX\n\nKit.\n`;
+  `---\nstatus: ${status}\nnamespace: demo\n---\n\n# Demo\n\n## Reuse and UX\n\nKit.\n`;
 const ARCHIEF = 'docs/specs/archief/a.md';
 const VERVALLEN = 'docs/specs/b.md';
-const FILES: Record<string, string> = { [ARCHIEF]: spec('vervallen'), [VERVALLEN]: spec('vervallen') };
+const FILES: Record<string, string> = { [ARCHIEF]: spec('withdrawn'), [VERVALLEN]: spec('withdrawn') };
 const DIRS = new Set(['docs', 'docs/specs', 'docs/specs/archief']);
 
 const ctx: Ctx = {
@@ -40,7 +40,7 @@ const ctx: Ctx = {
 };
 
 const ROLLEN: readonly (string | undefined)[] = [undefined, 'architect', 'developer', 'tester', 'reviewer', 'docs'];
-const naam = (rol: string | undefined): string => rol ?? 'hoofdsessie';
+const naam = (rol: string | undefined): string => rol ?? 'main session';
 const als = (rol: string | undefined) => (rol === undefined ? {} : { agent_type: rol });
 
 function deny(payload: { tool_name: string; tool_input: Record<string, string> }, rol: string | undefined): string[] {
@@ -49,7 +49,7 @@ function deny(payload: { tool_name: string; tool_input: Record<string, string> }
 
 const bash = (command: string, rol?: string): string[] => deny({ tool_name: 'Bash', tool_input: { command } }, rol);
 
-describe('specarchief-en-bouwvorm/AC-3: elke Bash-schrijfactie in docs/specs/archief/ is deny met de melding', () => {
+describe('specarchief-en-bouwvorm/AC-3: every Bash write action in docs/specs/archief/ is deny with the message', () => {
   const SCHRIJVEN = [
     `echo x > ${ARCHIEF}`,
     `cp a ${ARCHIEF}`,
@@ -66,16 +66,16 @@ describe('specarchief-en-bouwvorm/AC-3: elke Bash-schrijfactie in docs/specs/arc
 
   const WEG = [`rm ${ARCHIEF}`, `git rm -q ${ARCHIEF}`, `mv ${ARCHIEF} /tmp/x`, `unlink ${ARCHIEF}`];
   test.each(ROLLEN.flatMap((rol) => WEG.map((command) => ({ rol: naam(rol), agent: rol, command }))))(
-    'specarchief-en-bouwvorm/AC-3 $rol verwijdert: $command is deny',
+    'specarchief-en-bouwvorm/AC-3 $rol deletes: $command is deny',
     ({ agent, command }) => {
       expect(bash(command, agent)).not.toStrictEqual([]);
     },
   );
 });
 
-describe('specarchief-en-bouwvorm/AC-3: git mv naar docs/specs/archief/ met dezelfde naam', () => {
+describe('specarchief-en-bouwvorm/AC-3: git mv to docs/specs/archief/ with the same name', () => {
   test.each([`git mv ${VERVALLEN} docs/specs/archief/`, `git mv ${VERVALLEN} docs/specs/archief/b.md`])(
-    'specarchief-en-bouwvorm/AC-3 hoofdsessie: %s is geen deny',
+    'specarchief-en-bouwvorm/AC-3 main session: %s is not deny',
     (command) => {
       expect(bash(command)).toStrictEqual([]);
     },
@@ -85,23 +85,23 @@ describe('specarchief-en-bouwvorm/AC-3: git mv naar docs/specs/archief/ met deze
     `git mv ${VERVALLEN} docs/specs/archief/ander.md`,
     `git mv -f docs/specs/a.md ${ARCHIEF}`,
     `git mv ${VERVALLEN} docs/specs/archief/b.md 2>${ARCHIEF}`,
-  ])('specarchief-en-bouwvorm/AC-3 hoofdsessie: %s is deny met de melding', (command) => {
+  ])('specarchief-en-bouwvorm/AC-3 main session: %s is deny with the message', (command) => {
     expect(bash(command).join('\n')).toContain(MELDING);
   });
 });
 
-describe('specarchief-en-bouwvorm/AC-3: Write en Edit in docs/specs/archief/ zijn voor elke rol deny', () => {
+describe('specarchief-en-bouwvorm/AC-3: Write and Edit in docs/specs/archief/ are deny for every role', () => {
   test.each(ROLLEN.map((rol) => [naam(rol), rol] as const))(
-    'specarchief-en-bouwvorm/AC-3 %s: Write met andere inhoud en een nieuw bestand',
+    'specarchief-en-bouwvorm/AC-3 %s: Write with other content and a new file',
     (_naam, rol) => {
       const write = (file: string) =>
-        deny({ tool_name: 'Write', tool_input: { file_path: `${ROOT}/${file}`, content: spec('voorstel') } }, rol);
+        deny({ tool_name: 'Write', tool_input: { file_path: `${ROOT}/${file}`, content: spec('proposed') } }, rol);
       expect([write(ARCHIEF).length > 0, write('docs/specs/archief/nieuw.md').length > 0]).toStrictEqual([true, true]);
     },
   );
 
   test.each(ROLLEN.map((rol) => [naam(rol), rol] as const))('specarchief-en-bouwvorm/AC-3 %s: Edit', (_naam, rol) => {
-    const input = { file_path: `${ROOT}/${ARCHIEF}`, old_string: 'Kit.', new_string: 'Andere kit.' };
+    const input = { file_path: `${ROOT}/${ARCHIEF}`, old_string: 'Kit.', new_string: 'Other kit.' };
     expect(deny({ tool_name: 'Edit', tool_input: input }, rol)).not.toStrictEqual([]);
   });
 });

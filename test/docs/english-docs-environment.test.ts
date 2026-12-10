@@ -39,21 +39,21 @@ const EXPECTED_HEADINGS = [
   '## Branch name',
   CLOUD_ROUTE,
   PROBLEMS,
-  '### `✗ toolchain ontbreekt` in the cloud',
+  '### `✗ toolchain missing` in the cloud',
 ];
 
 /** Script messages and refusal quotes that stay byte-equal (D13). Code spans keep their backticks. */
 const QUOTES = [
   '`✗ scripts/cloud-setup.sh niet gevonden onder <map>`',
   '`⚠ safeguards inactive in this session:`',
-  '`✗ toolchain ontbreekt`',
+  '`✗ toolchain missing`',
   '`! mise install onvolledig`',
   '`✓ <tool> <versie> via terugval`',
   '`✗ tools uit mise.toml ontbreken, ook na de terugval`',
   '`✗ mise ophalen van github.com mislukt`',
-  '`✗ pnpm install mislukt (exit <n>): waarschijnlijk geen netwerk`',
-  '`✗ pnpm install mislukt (exit <n>): zie de pnpm-fout hierboven`',
-  '`✗ pnpm install gestopt door <SIGNAAL>`',
+  '`✗ pnpm install failed (exit <n>): probably no network`',
+  '`✗ pnpm install failed (exit <n>): see the pnpm error above`',
+  '`✗ pnpm install stopped by <SIGNAAL>`',
   '`✗ node op PATH is <versie>, verwacht <pin>`',
   '`✓ toolchain repaired in <s> s: …`',
   '`! toolchain-herstel not started (ADR 0045)`',
@@ -139,6 +139,6 @@ describe('docs/ENVIRONMENT.md in English', () => {
   test(`${ID}: the quote assertion rejects a translated message`, () => {
     const toolchainMessage = QUOTES.slice(2, 3);
     expect(toolchainMessage).toHaveLength(1);
-    expect(missingQuotes('`✗ toolchain missing`', toolchainMessage)).toEqual(toolchainMessage);
+    expect(missingQuotes('`✗ toolchain ontbreekt`', toolchainMessage)).toEqual(toolchainMessage);
   });
 });

@@ -1,0 +1,29 @@
+// Part N of phase 6 of the English conversion (spec english-conversion-strings, AC-20, Check rule 7, D5, D6): the strings
+// and test names of `test/hooks` after the D6 boundary in byte order, judged against the fixture
+// `test/scripts/fixtures/english-conversion/strings/n.json`. The boundary is read from the phase 5 fixture
+// `comments/m.json` (field `boundary`), not stored again, so parts M and N cannot drift apart.
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { expect, test } from 'vitest';
+import { ROOT, STRINGS_FIXTURES, parseFixture, registerStringsPart } from './helpers/english-part.ts';
+
+const COMMENTS_M = path.join(ROOT, 'test/scripts/fixtures/english-conversion/comments/m.json');
+const BOUNDARY: unknown = Reflect.get(Object(JSON.parse(readFileSync(COMMENTS_M, 'utf8'))), 'boundary');
+const boundary = typeof BOUNDARY === 'string' ? BOUNDARY : '';
+const afterBoundary = (file: string): boolean => Buffer.compare(Buffer.from(file), Buffer.from(boundary)) > 0;
+
+registerStringsPart({
+  letter: 'n',
+  ac: 'english-conversion-strings/AC-20',
+  kinds: ['string', 'testName'],
+  inArea: afterBoundary,
+  // The conversion and its base commit exist only in the template; in an app (inTemplate false) the checks report nothing.
+  templateGate: true,
+});
+
+test('english-conversion-strings/AC-20: every listed file sorts strictly after the boundary of comments/m.json (D6)', () => {
+  expect(typeof BOUNDARY === 'string' && boundary.length > 0, 'the boundary is a non-empty string').toBe(true);
+  const fixture = parseFixture(JSON.parse(readFileSync(path.join(STRINGS_FIXTURES, 'n.json'), 'utf8')));
+  expect(fixture.files.length).toBeGreaterThan(0);
+  expect(fixture.files.filter((file) => !afterBoundary(file))).toEqual([]);
+});

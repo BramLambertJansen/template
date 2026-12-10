@@ -38,7 +38,7 @@ n/a — no external service of the app: the script reads and resolves review con
 - `scripts/kit/pr-merge.mjs` — pure functions that return reasons, the API as a parameter, every call caught, write
   actions only at the end, reasons on stderr and closing lines on stdout. Reuse `leesModus`, `padRedenen`,
   `bestandOp`, `gh` and `ZONDER_BIN` (now from `github-evidence.mjs`; exporting is allowed; `beschermdPad` uses `padRedenen` itself). `nummerUit(args, script =
-  'pr:merge')` gets a second parameter for the usage line (`Gebruik: pnpm <script> <nummer>`); without that parameter
+  'pr:merge')` gets a second parameter for the usage line (`Usage: pnpm <script> <nummer>`); without that parameter
   the message stays the same.
 - `test/scripts/pr-merge-samenvoegen.test.ts` — unit tests with a fake API; per reason no write action.
 - `test/hooks/rolhek-pr-merge.test.ts` — table test of the role gate rule, per role and per form.
@@ -59,8 +59,8 @@ exports: `gesprekRedenen(gesprek)` and `sluitGesprekken({ rest, graphql }, { rep
 number, after }` (`owner` and `name` from `repo`, `number` as a number (the result of `nummerUit`), `after` `null` on page 1, then the
 `endCursor`), the PR at
 `data.repository.pullRequest`. Resolving: variables `{ threadId }`, the answer at `data.resolveReviewThread.thread`. A
-body with `errors` (also next to `data`) and a `graphql` that throws both count as unreadable (AC-4) or `sluiten
-mislukt` (AC-5). The real wrapper calls `gh api graphql` via `execFileSync` with `env: ZONDER_BIN`: `-f query=<tekst>`
+body with `errors` (also next to `data`) and a `graphql` that throws both count as unreadable (AC-4) or `resolving
+failed` (AC-5). The real wrapper calls `gh api graphql` via `execFileSync` with `env: ZONDER_BIN`: `-f query=<tekst>`
 with the fixed query or mutation as literal text in the script (never built from input), `-f` for the text variables
 (`owner`, `name`, `after`, `threadId`), `-F number=<nr>` for the number; on page 1 `after` is absent (the variable
 `$after: String` is then `null`). An exit code other than 0 or no JSON on stdout: the wrapper throws.
@@ -76,39 +76,39 @@ commit. Reading via GraphQL, one query per page, of `repository(owner:, name:).p
 Output verbatim (`<nr>`, `<pad>`, `<url>` filled in; `<url>` is that of the first comment; an unreadable `<pad>`,
 `<url>` or `headRefOid` becomes `?`). On stderr, like the reasons of the merge script:
 
-- Wrong usage: `Gebruik: pnpm pr:resolve <nummer>`, exit 1. No anchor to read: `Geen leesbare vertrouwde basis`, exit 1,
+- Wrong usage: `Usage: pnpm pr:resolve <nummer>`, exit 1. No anchor to read: `No readable trusted base`, exit 1,
   without a GitHub call (like `main()` of the merge script). In a cloud session (`CLAUDE_CODE_REMOTE=true`), right after
-  the usage check and before the anchor: `Geen gesprek gesloten (ADR 0098):` and `- pr:resolve werkt niet in een cloudsessie (GitHub
-  GraphQL is daar geblokkeerd): de eigenaar sluit het gesprek op GitHub`, exit 1, without a git or GitHub call (AC-13).
-- Stop, exit 1, no mutation: `Geen gesprek gesloten (ADR 0098):` and per reason `- <reden>`, in three tiers:
-  1. Each alone, the first that fails: `geen geldige lokale HEAD`; `de kop van main is niet leesbaar`; `de modus op main is
-     niet "niet-kritiek": de eigenaar sluit de gesprekken`.
-  2. Each alone: `de PR of de gesprekken zijn niet te lezen`; `meer dan 1000 gesprekken: de eigenaar sluit ze`.
-  3. Together, in this order: `de PR is niet open`; `de basis is niet main`; `de head staat niet in deze repository (fork)`;
-     `de head van de PR (<7 tekens>) is niet de lokale HEAD (<7 tekens>)`; and the reason from `padRedenen` verbatim: `raakt
-     een beschermd pad (<paden>): de eigenaar voegt samen` or `de bestanden van de PR of de padtabel op main zijn niet te
-     lezen: de eigenaar voegt samen`.
+  the usage check and before the anchor: `No thread resolved (ADR 0098):` and `- pr:resolve does not work in a cloud session
+  (GitHub GraphQL is blocked there): the owner resolves the thread on GitHub`, exit 1, without a git or GitHub call (AC-13).
+- Stop, exit 1, no mutation: `No thread resolved (ADR 0098):` and per reason `- <reden>`, in three tiers:
+  1. Each alone, the first that fails: `no valid local HEAD`; `the tip of main cannot be read`; `the mode on main
+     is not "niet-kritiek": the owner resolves the threads`.
+  2. Each alone: `the PR or the threads cannot be read`; `more than 1000 threads: the owner resolves them`.
+  3. Together, in this order: `the PR is not open`; `the base is not main`; `the head is not in this repository (fork)`;
+     `the head of the PR (<7 tekens>) is not the local HEAD (<7 tekens>)`; and the reason from `padRedenen` verbatim: `touches
+     a protected path (<paden>): the owner lands it` or `the files of the PR or the path table on main cannot
+     be read: the owner lands it`.
 
 On stdout, after the checks:
 
-- Per conversation with `isResolved` not `true`, in read order: `- gesloten: <pad> (<url>)` or `- open: <pad> (<url>): <reden>`, with reason `niet te
-  lezen`, `niet geopend door een bot; de eigenaar sluit het`, `geen antwoord na de laatste opmerking van een bot`, `niet
-  verouderd: de regel is niet gewijzigd`, `GitHub staat sluiten niet toe` or `sluiten mislukt`. An already resolved
+- Per conversation with `isResolved` not `true`, in read order: `- resolved: <pad> (<url>)` or `- open: <pad> (<url>): <reden>`, with reason `cannot
+  be read`, `not opened by a bot; the owner resolves it`, `no answer after the last comment of a bot`, `not
+  outdated: the line did not change`, `GitHub does not allow resolving` or `resolving failed`. An already resolved
   conversation gets no line.
-- Closing line: `PR #<nr>: <g> gesloten, <o> open, <a> waren al gesloten.` Exit 0 if `<o>` is 0, otherwise exit 1.
+- Closing line: `PR #<nr>: <g> resolved, <o> open, <a> were already resolved.` Exit 0 if `<o>` is 0, otherwise exit 1.
 
 ## Acceptance criteria
 
 - **botgesprekken-sluiten/AC-1** — `gesprekRedenen(gesprek)` gives at most one reason: the first that fails in the order
-  `niet te lezen` (AC-2), `niet geopend door een bot; de eigenaar sluit het`, `geen antwoord na de laatste opmerking van een
-  bot`, `niet verouderd: de regel is niet gewijzigd`, `GitHub staat sluiten niet toe`. Empty only if: the first comment
+  `cannot be read` (AC-2), `not opened by a bot; the owner resolves it`, `no answer after the last comment of
+  a bot`, `not outdated: the line did not change`, `GitHub does not allow resolving`. Empty only if: the first comment
   in `comments.nodes` has `author.__typename` `Bot`; later in `nodes` than the last comment with `__typename` `Bot` there is
   a comment with `__typename` `User` and `authorAssociation` `OWNER`, `MEMBER` or `COLLABORATOR` (OV-1); `isOutdated`
   is `true`; and `viewerCanResolve` is `true`. A comment from another bot counts as a bot comment, not as a reply. A
   comment with `author` `null`, with a `__typename` other than `Bot` or `User`, or from a `User` with a different
   `authorAssociation` counts as neither; if such a comment is the first, the conversation was not opened by a bot.
   The caller checks `isResolved` `true` before `gesprekRedenen` (AC-5). Test: `test/scripts/gesprekken-sluiten.test.ts`
-- **botgesprekken-sluiten/AC-2** — `niet te lezen` applies to a conversation with: `id` not a non-empty string; `isResolved`,
+- **botgesprekken-sluiten/AC-2** — `cannot be read` applies to a conversation with: `id` not a non-empty string; `isResolved`,
   `isOutdated` or `viewerCanResolve` not a boolean, or `isResolved` not `false`; `path` not a string; `comments.nodes` not
   a list or empty; `comments.totalCount` unequal to the number of `nodes`; `comments.pageInfo.hasNextPage` not `false`; a
   comment with `url` or `authorAssociation` not a string, `createdAt` not a valid ISO time, `author` not `null` and without
@@ -116,15 +116,15 @@ On stdout, after the checks:
   a conversation is not resolved; the other conversations are checked as usual. Test: `test/scripts/gesprekken-sluiten.test.ts`
 - **botgesprekken-sluiten/AC-3** — Before any mutation `sluitGesprekken` checks the three tiers from "Reuse and UX": tier 1
   stops at the first reason (local HEAD 40 hex characters; `rest` on `repos/<repo>/branches/main` does not throw and gives
-  40 hex characters in `commit.sha`, otherwise `de kop van main is niet leesbaar`; mode `merge` in `gates.json` at that SHA
+  40 hex characters in `commit.sha`, otherwise `the tip of main cannot be read`; mode `merge` in `gates.json` at that SHA
   `niet-kritiek`, unreadable counts as `eigenaar` via `leesModus`); tier 2 follows AC-4; tier 3 gives all reasons together
   (`state` `OPEN`, `baseRefName` `main`, `isCrossRepository` `false`, `headRefOid` equal to the local HEAD, and no reason
-  from `padRedenen` on the head of main, OV-2). Every reason gives `Geen gesprek gesloten (ADR 0098):` with the reasons, exit 1,
+  from `padRedenen` on the head of main, OV-2). Every reason gives `No thread resolved (ADR 0098):` with the reasons, exit 1,
   no line per conversation, no closing line and zero calls of the mutation. Test: `test/scripts/gesprekken-sluiten.test.ts`
 - **botgesprekken-sluiten/AC-4** — Pagination: as long as `hasNextPage` is `true`, the script reads the next page with the
   variables `{ owner, name, number, after }` and `after` equal to `endCursor` (page 1: `after` `null`). After ten
-  pages still `hasNextPage` `true`: `meer dan 1000 gesprekken: de eigenaar sluit ze`. `de PR of de gesprekken zijn niet te
-  lezen` on: a throwing `graphql`; a body with `errors` or without an object at `data.repository.pullRequest`;
+  pages still `hasNextPage` `true`: `more than 1000 threads: the owner resolves them`. `the PR or the threads cannot
+  be read` on: a throwing `graphql`; a body with `errors` or without an object at `data.repository.pullRequest`;
   `reviewThreads.nodes` not a list; `hasNextPage` not a boolean, or `true` without a non-empty `endCursor`; a later page with
   a different `state`, `baseRefName`, `isCrossRepository`, `headRefOid` or `totalCount` than the first (the PR fields come
   from the first page); or a total number of read conversations unequal to `reviewThreads.totalCount`. In all those cases
@@ -133,11 +133,11 @@ On stdout, after the checks:
   once per conversation with an empty `gesprekRedenen`, with the variables `{ threadId }` equal to the `id` of that
   conversation, and no other. A conversation with `isResolved` `true` gets no call and no line, and counts towards `<a>`.
   If the mutation throws, the body has `errors`, or `data.resolveReviewThread.thread` has no `isResolved` `true` with `id`
-  equal to the requested `id`, then that conversation becomes `- open: <pad> (<url>): sluiten mislukt`, the others continue and the exit code is 1. Test: `test/scripts/gesprekken-sluiten.test.ts`
+  equal to the requested `id`, then that conversation becomes `- open: <pad> (<url>): resolving failed`, the others continue and the exit code is 1. Test: `test/scripts/gesprekken-sluiten.test.ts`
 - **botgesprekken-sluiten/AC-6** — Output, channel and exit code as in "Reuse and UX", verbatim: usage, base and
   stop on stderr; lines per conversation and closing line on stdout. Exit 0 only if no open conversation remains after the
-  run (also for a PR without conversations: `PR #<nr>: 0 gesloten, 0 open, 0 waren al gesloten.`). `nummerUit(args, 'pr:resolve')`
-  refuses `0`, `012`, `12a`, no argument and more than one argument with `Gebruik: pnpm pr:resolve <nummer>`;
+  run (also for a PR without conversations: `PR #<nr>: 0 resolved, 0 open, 0 were already resolved.`). `nummerUit(args, 'pr:resolve')`
+  refuses `0`, `012`, `12a`, no argument and more than one argument with `Usage: pnpm pr:resolve <nummer>`;
   `test/scripts/pr-merge.test.ts` passes unchanged. Test: `test/scripts/gesprekken-sluiten.test.ts`
 - **botgesprekken-sluiten/AC-7** — Role gate: `pnpm pr:resolve <nr>` (spaces normalized as for the merge script) from the
   main session, from the repo root, with `mergeTrusted` true and without an earlier deny or ask, gives allow. Not trusted or
@@ -199,11 +199,11 @@ On stdout, after the checks:
   `"scripts/kit/pr-resolve.mjs": { "besluit": "besluit-pr" }` and `.github/CODEOWNERS` equals the output of
   `scripts/kit/codeowners.mjs` (`check-docs`). Test: `test/hooks/rolhek-gesprekken-sluiten.test.ts`
 - **botgesprekken-sluiten/AC-12** — Withdrawn by ADR 0100 (process evidence is not an acceptance criterion). Was: Evidence, not a test; the output is in the thread. (a) In the build PR, after the push:
-  `pnpm pr:resolve <nr>` from the main session on the build PR stops with exit 1, `Geen gesprek gesloten (ADR 0098):` and as the only
-  reason `raakt een beschermd pad (…)` (the PR touches `scripts/` and `rails/`), without a mutation. The role gate then runs from the
+  `pnpm pr:resolve <nr>` from the main session on the build PR stops with exit 1, `No thread resolved (ADR 0098):` and as the only
+  reason `touches a protected path (…)` (the PR touches `scripts/` and `rails/`), without a mutation. The role gate then runs from the
   anchor on `main` and does not know the new rule yet: if the session has loaded the changed `.claude/settings.json`, then
   the `ask` rule gives a prompt; otherwise the command runs in the sandbox. In both cases the stop reason of the script is the
-  evidence, next to the unit and role gate tests. If it gives a different stop reason (for example `de kop van main is niet leesbaar`
+  evidence, next to the unit and role gate tests. If it gives a different stop reason (for example `the tip of main cannot be read`
   because the sandbox does not reach GitHub), then the path check is not proven: report that and show it after the merge on a PR with
   a protected path. (b) After the merge, in a session whose anchor contains the merge: `pnpm run pr:resolve <nr>` gives the
   deny of AC-8. (c) On the first PR without a protected path with a processed and answered bot conversation: `pnpm pr:resolve <nr>`
@@ -218,19 +218,19 @@ On stdout, after the checks:
 
 | Situation | Behaviour | Error code |
 |---|---|---|
-| Conversation opened by a human (also the shared account) | open: `niet geopend door een bot; de eigenaar sluit het` (AC-1) | n/a |
-| Bot without a reply | open: `geen antwoord na de laatste opmerking van een bot` (AC-1) | n/a |
-| Bot with a reply, not outdated (finding rejected without a code change) | open: `niet verouderd: de regel is niet gewijzigd` (AC-1) | n/a |
-| Bot responds again after the reply, before the run | open: `geen antwoord na de laatste opmerking van een bot` (AC-1) | n/a |
+| Conversation opened by a human (also the shared account) | open: `not opened by a bot; the owner resolves it` (AC-1) | n/a |
+| Bot without a reply | open: `no answer after the last comment of a bot` (AC-1) | n/a |
+| Bot with a reply, not outdated (finding rejected without a code change) | open: `not outdated: the line did not change` (AC-1) | n/a |
+| Bot responds again after the reply, before the run | open: `no answer after the last comment of a bot` (AC-1) | n/a |
 | Bot responds between reading and resolving | the conversation is still resolved; accepted risk (ADR 0098), the comment stays readable | n/a |
 | Reply from another bot or from a `User` without write access | does not count as a reply (AC-1, OV-1) | n/a |
 | Objection from the owner themselves in a bot conversation | counts as a reply: owner and agent share one account; accepted risk (ADR 0098) | n/a |
-| Draft comment (`state` not `SUBMITTED`) or decreasing `createdAt` | open: `niet te lezen` (AC-2) | n/a |
+| Draft comment (`state` not `SUBMITTED`) or decreasing `createdAt` | open: `cannot be read` (AC-2) | n/a |
 | Already resolved conversation | no call and no line, counts towards `<a>` (AC-5) | n/a |
 | More than 100 conversations | next pages, at most ten (AC-4) | n/a |
-| More than 100 comments in one conversation | open: `niet te lezen` (AC-2) | n/a |
+| More than 100 comments in one conversation | open: `cannot be read` (AC-2) | n/a |
 | PR without conversations | exit 0 with the closing line (AC-6) | n/a |
-| Closed or merged PR | stop: `de PR is niet open` (AC-3) | n/a |
+| Closed or merged PR | stop: `the PR is not open` (AC-3) | n/a |
 | PR touches a protected path, or files or path table unreadable | stop with the reason from `padRedenen`, zero mutations; the owner resolves and merges (AC-3, OV-2) | n/a |
 | Push after reading | no effect: every conversation is checked on what was read; a new bot conversation needs a new run | n/a |
 | Agent deletes, changes or hides a comment with a direct `gh` form | role gate refuses, for every role (AC-9, AC-10) | n/a |
@@ -290,7 +290,7 @@ On stdout, after the checks:
 Tests first, by the tester (risk work, R-WORK-04). The main session measured the read query on #803 (2026-11-18); the
 fake API fixtures follow that shape (bot `NONE`, reply `OWNER`, `state` `SUBMITTED`). Not measured: the answer of
 `resolveReviewThread` and `state` `PENDING`; the fixtures follow the GraphQL schema, and if the real answer differs, then
-AC-5 gives `sluiten mislukt` and exit 1 and AC-12 shows that. AC-1 and AC-2 as unit tests on `gesprekRedenen` with
+AC-5 gives `resolving failed` and exit 1 and AC-12 shows that. AC-1 and AC-2 as unit tests on `gesprekRedenen` with
 `expectNegativeTable`, with a resolvable conversation as the base and one row per condition. AC-3 to AC-6 in
 `test/scripts/gesprekken-sluiten.test.ts` with:
 

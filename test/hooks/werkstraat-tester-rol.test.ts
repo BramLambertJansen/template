@@ -12,7 +12,7 @@ function readTestpaden(): string[] {
     typeof raw === 'object' && raw !== null
       ? Object.entries(raw).find(([naam]) => naam === 'testpaden')?.[1]
       : undefined;
-  if (!Array.isArray(lijst)) throw new Error('testpaden ontbreekt in .claude/gates.json');
+  if (!Array.isArray(lijst)) throw new Error('testpaden is missing in .claude/gates.json');
   return lijst.map(String);
 }
 
@@ -34,7 +34,7 @@ function opzet(opties: Opties) {
       if (args.includes('eslint')) {
         const rood = (opties.eslintRood ?? []).filter((bestand) => args.includes(bestand));
         return rood.length > 0
-          ? { code: 1, output: rood.map((bestand) => `${bestand}\n  1:1  error  Onverwacht  no-x`).join('\n') }
+          ? { code: 1, output: rood.map((bestand) => `${bestand}\n  1:1  error  Unexpected  no-x`).join('\n') }
           : { code: 0, output: '' };
       }
       return { code: 0, output: '{"testResults":[]}' };
@@ -69,8 +69,8 @@ function stopTester(opties: Opties, payload: Record<string, unknown> = {}): Uitk
 const TS_FOUT = "error TS2322: Type 'string' is not assignable to type 'number'.";
 const tscFout = (bestand: string) => ({ code: 2, output: `${bestand}(3,5): ${TS_FOUT}` });
 
-describe('rolhek-weigerroute/AC-5 fouten buiten de rol blokkeren niet', () => {
-  test('rolhek-weigerroute/AC-5: tsc-fout alleen in src/a.ts en eslint rood op gewijzigd src-bestand: geen block, wel melding', () => {
+describe('rolhek-weigerroute/AC-5 errors outside the role do not block', () => {
+  test('rolhek-weigerroute/AC-5: tsc error only in src/a.ts and eslint red on a changed src file: no block, but a message', () => {
     const uitkomst = stopTester({
       changed: ['src/a.ts', 'test/a.test.ts'],
       tsc: tscFout('src/a.ts'),
@@ -82,21 +82,21 @@ describe('rolhek-weigerroute/AC-5 fouten buiten de rol blokkeren niet', () => {
     expect(uitkomst.systemMessage).toContain('src/a.ts');
   });
 
-  test('rolhek-weigerroute/AC-5: een absoluut tsc-pad wordt eerst relatief gemaakt (buiten de rol, geen block)', () => {
+  test('rolhek-weigerroute/AC-5: an absolute tsc path is made relative first (outside the role, no block)', () => {
     const uitkomst = stopTester({ changed: ['src/a.ts'], tsc: tscFout(`${ROOT}/src/a.ts`) });
 
     expect(uitkomst.decision).toBeUndefined();
     expect(uitkomst.systemMessage).toContain('outside your role');
   });
 
-  test('rolhek-weigerroute/AC-5: een absoluut tsc-pad onder testpaden blokkeert wel', () => {
+  test('rolhek-weigerroute/AC-5: an absolute tsc path under testpaden does block', () => {
     const uitkomst = stopTester({ changed: ['src/a.ts'], tsc: tscFout(`${ROOT}/test/b.test.ts`) });
 
     expect(uitkomst.decision).toBe('block');
     expect(uitkomst.reason).toContain('test/b.test.ts');
   });
 
-  test('rolhek-weigerroute/AC-5: de tsc-vorm met dubbele punten (pad:r:k - error) telt ook als eigen', () => {
+  test('rolhek-weigerroute/AC-5: the tsc form with colons (path:l:c - error) also counts as own', () => {
     const uitkomst = stopTester({
       changed: ['src/a.ts'],
       tsc: { code: 2, output: `test/x.test.ts:3:5 - ${TS_FOUT}` },
@@ -108,15 +108,15 @@ describe('rolhek-weigerroute/AC-5 fouten buiten de rol blokkeren niet', () => {
   });
 });
 
-describe('rolhek-weigerroute/AC-6 eigen fouten blokkeren', () => {
-  test('rolhek-weigerroute/AC-6: een absoluut pad buiten de root is niet herkenbaar en blokkeert', () => {
+describe('rolhek-weigerroute/AC-6 own errors block', () => {
+  test('rolhek-weigerroute/AC-6: an absolute path outside the root is not recognizable and blocks', () => {
     const uitkomst = stopTester({ changed: ['test/a.test.ts'], tsc: tscFout('/elders/test/a.test.ts') });
 
     expect(uitkomst.decision).toBe('block');
     expect(uitkomst.reason).toContain('/elders/test/a.test.ts');
   });
 
-  test('rolhek-weigerroute/AC-6: tsc-fout in een ongewijzigd testbestand blokkeert', () => {
+  test('rolhek-weigerroute/AC-6: a tsc error in an unchanged test file blocks', () => {
     const uitkomst = stopTester({ changed: ['src/a.ts'], tsc: tscFout('test/b.test.ts') });
 
     expect(uitkomst.decision).toBe('block');
@@ -124,7 +124,7 @@ describe('rolhek-weigerroute/AC-6 eigen fouten blokkeren', () => {
     expect(uitkomst.reason).toContain('test/b.test.ts');
   });
 
-  test('rolhek-weigerroute/AC-6: eslint rood op een gewijzigd testbestand blokkeert', () => {
+  test('rolhek-weigerroute/AC-6: eslint red on a changed test file blocks', () => {
     const uitkomst = stopTester({ changed: ['src/a.ts', 'test/c.test.ts'], eslintRood: ['test/c.test.ts'] });
 
     expect(uitkomst.decision).toBe('block');
@@ -132,14 +132,14 @@ describe('rolhek-weigerroute/AC-6 eigen fouten blokkeren', () => {
     expect(uitkomst.reason).toContain('test/c.test.ts');
   });
 
-  test('rolhek-weigerroute/AC-6: ook met stop_hook_active: true blokkeert een tsc-fout in een testbestand', () => {
+  test('rolhek-weigerroute/AC-6: also with stop_hook_active: true a tsc error in a test file blocks', () => {
     const uitkomst = stopTester({ changed: [], tsc: tscFout('test/b.test.ts') }, { stop_hook_active: true });
 
     expect(uitkomst.decision).toBe('block');
     expect(uitkomst.reason).toContain('test/b.test.ts');
   });
 
-  test('rolhek-weigerroute/AC-6: ook met stop_hook_active: true blokkeert eslint op een testbestand', () => {
+  test('rolhek-weigerroute/AC-6: also with stop_hook_active: true eslint on a test file blocks', () => {
     const uitkomst = stopTester(
       { changed: ['test/c.test.ts'], eslintRood: ['test/c.test.ts'] },
       { stop_hook_active: true },
@@ -149,7 +149,7 @@ describe('rolhek-weigerroute/AC-6 eigen fouten blokkeren', () => {
     expect(uitkomst.reason).toContain('in your own test files');
   });
 
-  test('rolhek-weigerroute/AC-6: error TS zonder pad naast een src-fout blokkeert', () => {
+  test('rolhek-weigerroute/AC-6: error TS without a path next to a src error blocks', () => {
     const uitkomst = stopTester({
       changed: ['src/a.ts'],
       tsc: {
@@ -162,23 +162,23 @@ describe('rolhek-weigerroute/AC-6 eigen fouten blokkeren', () => {
     expect(uitkomst.reason).toContain('TS5083');
   });
 
-  test('rolhek-weigerroute/AC-6: een rode tsc zonder error TS-regel blokkeert', () => {
-    const uitkomst = stopTester({ changed: ['src/a.ts'], tsc: { code: 1, output: 'tsc crashte onverwacht' } });
+  test('rolhek-weigerroute/AC-6: a red tsc without an error TS line blocks', () => {
+    const uitkomst = stopTester({ changed: ['src/a.ts'], tsc: { code: 1, output: 'tsc crashed unexpectedly' } });
 
     expect(uitkomst.decision).toBe('block');
-    expect(uitkomst.reason).toContain('tsc crashte onverwacht');
+    expect(uitkomst.reason).toContain('tsc crashed unexpectedly');
   });
 });
 
-describe('rolhek-weigerroute/AC-7 testpaden onleesbaar', () => {
-  test('rolhek-weigerroute/AC-7: zonder testpaden blokkeert een tsc-fout in src/a.ts (oud gedrag)', () => {
+describe('rolhek-weigerroute/AC-7 testpaden unreadable', () => {
+  test('rolhek-weigerroute/AC-7: without testpaden a tsc error in src/a.ts blocks (old behavior)', () => {
     const uitkomst = stopTester({ changed: ['src/a.ts'], tsc: tscFout('src/a.ts'), testpaden: undefined });
 
     expect(uitkomst.decision).toBe('block');
     expect(uitkomst.reason).toContain('src/a.ts');
   });
 
-  test('rolhek-weigerroute/AC-7: zonder testpaden blokkeert ook rood eslint op een src-bestand', () => {
+  test('rolhek-weigerroute/AC-7: without testpaden red eslint on a src file also blocks', () => {
     const uitkomst = stopTester({ changed: ['src/a.ts'], eslintRood: ['src/a.ts'], testpaden: undefined });
 
     expect(uitkomst.decision).toBe('block');

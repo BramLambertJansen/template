@@ -47,9 +47,9 @@ function vooraf(rij: Rij): Uitkomst {
   return d.context.length > 0 ? 'melding' : 'door';
 }
 
-const naam = (rij: Rij) => `${rij.rol || 'hoofdsessie'}: ${rij.commando.slice(0, 100)} (${rij.bron})`;
+const naam = (rij: Rij) => `${rij.rol || 'main session'}:${rij.commando.slice(0, 100)} (${rij.bron})`;
 
-describe('rolhek-vooraf/AC-1: het corpus geeft vooraf de vastgelegde uitkomst', () => {
+describe('rolhek-vooraf/AC-1: the corpus gives the recorded outcome beforehand', () => {
   test.each(PADCORPUS.map((rij) => [naam(rij), rij] as const))('%s', (_naam, rij) => {
     expect(vooraf(rij)).toBe(rij.uitkomst);
   });

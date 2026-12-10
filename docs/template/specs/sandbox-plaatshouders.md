@@ -47,7 +47,7 @@ No UI. The error message of `verifyWorktree` stays as it is now and does not nam
   device, major or minor, or rdev 1,3 without a character device is false. Proof now:
   `test/hooks/sandbox-plaatshouders.test.ts:140`. Test: `test/hooks/sandbox-plaatshouders.test.ts`
 - **sandbox-plaatshouders/AC-3** — `pnpm pr:verify` accepts no set of shielded paths from outside: an extra CLI flag
-  (`--afgeschermd=.env`) gives exit 1 with `Gebruik: pnpm pr:verify`. Proof now: `test/hooks/sandbox-plaatshouders.test.ts:164`. Test: `test/hooks/sandbox-plaatshouders.test.ts`
+  (`--afgeschermd=.env`) gives exit 1 with `Usage: pnpm pr:verify`. Proof now: `test/hooks/sandbox-plaatshouders.test.ts:164`. Test: `test/hooks/sandbox-plaatshouders.test.ts`
 - **sandbox-plaatshouders/AC-4** — `verifyWorktree` does not block on an untracked status line for a path from
   `SANDBOX_LEEG` that is not in HEAD and not in the index and is an empty regular file without an executable bit (the empty blob, sha1 or
   sha256) or a character device 1,3. It does block on content, an executable bit, a symlink, a staged or tracked path

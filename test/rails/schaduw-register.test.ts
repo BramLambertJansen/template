@@ -8,13 +8,13 @@ afterEach(() => {
   ruimOp();
 });
 
-const vorm = (veld: string) => `veld ${veld} ontbreekt of heeft niet de vorm uit de spec schaduwmodus`;
-const TE_LANG = 'meer dan 14 dagen na de start';
-const ALTIJD = 'moet altijd meteen hard zijn (ADR 0106 punt 2); deze controle kan niet in schaduw';
-const AL_AANGEPAST = 'al een keer aangepast; het besluit is nu hard of verwijderd (ADR 0106 punt 6)';
-const ZONDER_DREMPEL = 'aangepast zonder andere drempel; een aanpassing wijzigt de drempel (ADR 0106 punt 6)';
+const vorm = (veld: string) => `field ${veld} is missing or lacks the shape from the spec schaduwmodus`;
+const TE_LANG = 'more than 14 days after the start';
+const ALTIJD = 'must always be hard at once (ADR 0106 point 2); this check cannot be in shadow';
+const AL_AANGEPAST = 'already adjusted once; the decision is now hard or removed (ADR 0106 point 6)';
+const ZONDER_DREMPEL = 'adjusted without another threshold; an adjustment changes the threshold (ADR 0106 point 6)';
 const VERLENGD =
-  'einddatum later dan op de merge-base zonder dat aangepast is opgehoogd; verlengen met dezelfde controle en drempel kan niet (ADR 0106 punt 5)';
+  'end date later than on the merge-base without raising aangepast; extending with the same check and threshold is not possible (ADR 0106 point 5)';
 
 async function register(opzet: Parameters<typeof maakRepo>[0]) {
   const { registerViolations } = await laad();
@@ -36,13 +36,11 @@ describe('schaduw-register: het schema', { timeout: 60_000 }, () => {
 
   test('schaduwmodus/AC-1: een geldige regel, een onbekend veld, een dubbele naam en een ontbrekende spec', async () => {
     expect(await register({ register: [controle()] })).toEqual([]);
-    expect(tekst(await register({ register: [controle({ extra: 1 })] }))).toContain('proef: onbekend veld extra');
-    expect(tekst(await register({ register: [controle(), controle()] }))).toContain(
-      'proef: staat twee keer in het register',
-    );
+    expect(tekst(await register({ register: [controle({ extra: 1 })] }))).toContain('proef: unknown field extra');
+    expect(tekst(await register({ register: [controle(), controle()] }))).toContain('proef: is in the registry twice');
     const geenSpec = controle({ spec: 'docs/template/specs/bestaat-niet.md' });
     expect(tekst(await register({ register: [geenSpec] }))).toContain(
-      'proef: spec docs/template/specs/bestaat-niet.md bestaat niet',
+      'proef: spec docs/template/specs/bestaat-niet.md does not exist',
     );
     expect(tekst(await register({ register: [controle({ spec: 'docs/specs/x.md' })] }))).toContain(
       'proef: spec docs/specs/x.md',
@@ -52,15 +50,15 @@ describe('schaduw-register: het schema', { timeout: 60_000 }, () => {
   test('schaduwmodus/AC-1: een ongeldige naam heet #<index>; een eind vóór de start is rood', async () => {
     expect((await register({ register: [controle({ naam: 'Fout Naam' })] })).map((v) => v.key)[0]).toMatch(/^#0:/);
     const violations = await register({ register: [controle({ start: '2026-11-10', eind: '2026-11-09' })] });
-    expect(tekst(violations)).toContain('proef: einddatum 2026-11-09 ligt vóór de start 2026-11-10');
+    expect(tekst(violations)).toContain('proef: end date 2026-11-09 lies before the start 2026-11-10');
   });
 
   test('schaduwmodus/AC-1: een ontbrekend of geen-lijst register is rood, een ongeldige gates.json laat de check gooien', async () => {
     const { registerViolations } = await laad();
     const ontbreekt = registerViolations(maakRepo({ register: null }));
-    expect(tekst(await ontbreekt)).toContain('.kit/schaduw.json ontbreekt; een leeg register is []');
+    expect(tekst(await ontbreekt)).toContain('.kit/schaduw.json is missing; an empty registry is []');
     const geenLijst = registerViolations(maakRepo({ register: '{}' }));
-    expect(tekst(await geenLijst)).toContain('.kit/schaduw.json is geen JSON-lijst');
+    expect(tekst(await geenLijst)).toContain('.kit/schaduw.json is no JSON list');
     const kapot = maakRepo({ gates: '{ geen json' });
     await expect((async () => registerViolations(kapot))()).rejects.toThrow();
   });
@@ -69,7 +67,7 @@ describe('schaduw-register: het schema', { timeout: 60_000 }, () => {
 describe('schaduw-register: de termijn van 14 dagen', { timeout: 60_000 }, () => {
   test('schaduwmodus/AC-2: eind 2026-11-16 bij start 2026-11-01 is te lang; eind 2026-11-15 niet', async () => {
     const lang = await register({ register: [controle({ start: '2026-11-01', eind: '2026-11-16' })] });
-    expect(tekst(lang)).toContain(`proef: einddatum 2026-11-16 ligt ${TE_LANG} 2026-11-01 (ADR 0106 punt 3)`);
+    expect(tekst(lang)).toContain(`proef: end date 2026-11-16 lies ${TE_LANG} 2026-11-01 (ADR 0106 point 3)`);
     const precies = await register({ register: [controle({ start: '2026-11-01', eind: '2026-11-15' })] });
     expect(tekst(precies)).not.toContain(TE_LANG);
     expect(precies).toEqual([]);
@@ -114,7 +112,7 @@ describe('schaduw-register: ALTIJD_HARD', { timeout: 60_000 }, () => {
     'schaduwmodus/AC-3: %s mag wel in schaduw',
     async (rid) => {
       const violations = await register({ register: [controle({ rids: [rid] })] });
-      expect(tekst(violations)).not.toContain('moet altijd meteen hard zijn');
+      expect(tekst(violations)).not.toContain('must always be hard at once');
       expect(violations).toEqual([]);
     },
   );
@@ -201,7 +199,7 @@ describe('schaduw-register: aangepast en verlengen', { timeout: 60_000 }, () => 
     });
     expect(violations).toHaveLength(1);
     expect(tekst(violations)).toContain(AL_AANGEPAST);
-    expect(tekst(violations)).not.toContain('einddatum later dan op de merge-base');
+    expect(tekst(violations)).not.toContain('end date later than on the merge-base');
     expect(tekst(violations)).not.toContain(ZONDER_DREMPEL);
   });
 
@@ -213,7 +211,7 @@ describe('schaduw-register: aangepast en verlengen', { timeout: 60_000 }, () => 
 
 describe('schaduw-register: een andere drempel zonder aangepast (B-7)', { timeout: 60_000 }, () => {
   const ANDERE_DREMPEL =
-    'drempel anders dan op de merge-base zonder dat aangepast is opgehoogd; een aanpassing hoogt aangepast op (ADR 0106 punt 6)';
+    'threshold differs from the merge-base without raising aangepast; an adjustment raises aangepast (ADR 0106 point 6)';
   const anders = { ...DREMPEL, aanpassen: 'minder dan 3 treffers' };
 
   test('schaduwmodus/AC-16: een andere drempel met aangepast 0 geeft precies één overtreding', async () => {
@@ -229,7 +227,7 @@ describe('schaduw-register: een andere drempel zonder aangepast (B-7)', { timeou
     });
     expect(violations).toHaveLength(1);
     expect(violations[0]?.message).toContain(ANDERE_DREMPEL);
-    expect(tekst(violations)).not.toContain('einddatum later dan op de merge-base');
+    expect(tekst(violations)).not.toContain('end date later than on the merge-base');
   });
 
   test('schaduwmodus/AC-16: dezelfde drempel en hetzelfde eind met aangepast 0 geeft niets', async () => {
@@ -250,7 +248,7 @@ describe('schaduw-register: de spec moet genormaliseerd zijn (B-8)', { timeout: 
     'docs/template/specs/sub',
   ])('schaduwmodus/AC-17: spec %s meldt dat het bestand niet bestaat', async (spec) => {
     const violations = await register({ ...extra, register: [controle({ spec })] });
-    expect(tekst(violations)).toContain(`proef: spec ${spec} bestaat niet`);
+    expect(tekst(violations)).toContain(`proef: spec ${spec} does not exist`);
   });
 
   test('schaduwmodus/AC-17: de genormaliseerde spec docs/template/specs/x.md is groen', async () => {
