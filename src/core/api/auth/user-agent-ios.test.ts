@@ -8,6 +8,6 @@ test.each([
   ['CriOS/131.0.6778.31 Mobile/15E148 Safari/604.1', 'Chrome op iOS'],
   ['EdgiOS/131.0 Mobile/15E148 Safari/605.1.15', 'Edge op iOS'],
   ['Version/18.0 Mobile/15E148 Safari/604.1', 'Safari op iOS'],
-])('herkent de browser in een iOS-user-agent: %s', (browser, expected) => {
+])('recognises the browser in an iOS user agent: %s', (browser, expected) => {
   expect(describeDevice(`${IOS} ${browser}`)).toBe(expected);
 });

@@ -30,15 +30,15 @@ const entries = Object.entries(expected).flatMap(([permission, allowed]) =>
   ),
 );
 
-describe('permissietabel (src/shared/permissions.ts)', () => {
-  test('de tabel bevat precies de verwachte permissies', () => {
+describe('permission table (src/shared/permissions.ts)', () => {
+  test('the table holds exactly the expected permissions', () => {
     expect([...permissions.names].sort()).toStrictEqual(Object.keys(expected).sort());
   });
 
-  test.each(entries)('$permission voor $role ($sessionStrength)', ({ permission, role, sessionStrength, allowed }) => {
+  test.each(entries)('$permission for $role ($sessionStrength)', ({ permission, role, sessionStrength, allowed }) => {
     const actor: CanActor = { role, sessionStrength };
     const name = permissions.names.find((candidate) => candidate === permission);
-    expect(name, `onbekende permissie ${permission}`).toBeDefined();
+    expect(name, `unknown permission ${permission}`).toBeDefined();
     if (name === undefined) return;
 
     const expectedDecision = !allowed
@@ -49,7 +49,7 @@ describe('permissietabel (src/shared/permissions.ts)', () => {
     expect(check(actor, name)).toStrictEqual(expectedDecision);
   });
 
-  test('zonder actor is elke permissie UNAUTHENTICATED', () => {
+  test('without an actor every permission is UNAUTHENTICATED', () => {
     for (const name of permissions.names)
       expect(check(null, name)).toStrictEqual({ ok: false, code: 'UNAUTHENTICATED' });
   });
@@ -58,16 +58,16 @@ describe('permissietabel (src/shared/permissions.ts)', () => {
 // Spec bestandsopslag (files/AC-18): files:read and files:write are for user and admin; without a session
 // UNAUTHENTICATED and an admin without MFA MFA_REQUIRED, also for both file permissions separately (the row per role
 // and strength above covers the rest).
-describe('bestandspermissies (files/AC-18)', () => {
-  test.each(['files:read', 'files:write'])('files/AC-18: %s bestaat in de tabel', (permission) => {
+describe('file permissions (files/AC-18)', () => {
+  test.each(['files:read', 'files:write'])('files/AC-18: %s exists in the table', (permission) => {
     expect([...permissions.names]).toContain(permission);
   });
 
   test.each(['files:read', 'files:write'])(
-    'files/AC-18: %s: anoniem UNAUTHENTICATED, admin zonder MFA MFA_REQUIRED, user en admin met MFA ok',
+    'files/AC-18: %s: anonymous UNAUTHENTICATED, admin without MFA MFA_REQUIRED, user and admin with MFA ok',
     (permission) => {
       const name = permissions.names.find((candidate) => candidate === permission);
-      expect(name, `onbekende permissie ${permission}`).toBeDefined();
+      expect(name, `unknown permission ${permission}`).toBeDefined();
       if (name === undefined) return;
 
       expect(check(null, name)).toStrictEqual({ ok: false, code: 'UNAUTHENTICATED' });

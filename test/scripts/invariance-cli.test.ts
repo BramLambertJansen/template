@@ -3,7 +3,7 @@
 // temporary git repo and spawns the CLI in it. The API and the exact output lines are pinned in
 // test/scripts/invariance-kit.ts (header). A missing CLI fails on the assertion in `runCli`.
 import { spawnSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
@@ -372,6 +372,120 @@ describe('english-conversion-tools/AC-31: merge commits and the first-parent lin
     const run = runCli(dir, range, '--require-trailer');
     expect(run.status, run.output).toBe(1);
     expect(run.output).toContain(`${mergeSha}: merge commit changes files beyond its parents`);
+  });
+});
+
+describe('english-conversion-tools/AC-31: merge commits judged against git merge-tree', () => {
+  const file = 'docs/x.md';
+  const lines = Array.from({ length: 20 }, (_, i) => `line ${String(i + 1)}`);
+  const edit = (edits: Record<number, string>) => text(lines.map((l, i) => edits[i] ?? l));
+
+  function gitRaw(dir: string, ...args: string[]) {
+    return spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd: dir, encoding: 'utf8' });
+  }
+
+  /** Branches `upstream` and `feature` fork from the base, each with one edit commit; HEAD is `feature`. */
+  function forked(upstream: Record<number, string>, feature: Record<number, string>) {
+    const dir = makeRepo({ [file]: text(lines) }, f.map);
+    const base = rev(dir);
+    git(dir, undefined, 'switch', '-q', '-c', 'upstream');
+    commit(dir, { write: { [file]: edit(upstream) } }, 'Invariance: none: upstream change');
+    git(dir, undefined, 'switch', '-q', '--detach', base);
+    git(dir, undefined, 'switch', '-q', '-c', 'feature');
+    commit(dir, { write: { [file]: edit(feature) } }, 'Invariance: none: feature change');
+    return { dir, base };
+  }
+
+  function finish(dir: string, base: string): { run: CliResult; mergeSha: string } {
+    git(dir, undefined, 'add', '-A');
+    git(dir, undefined, 'commit', '-q', '-m', 'merge upstream');
+    return { run: runCli(dir, `${base}..${rev(dir)}`, '--require-trailer'), mergeSha: rev(dir).slice(0, 7) };
+  }
+
+  test('english-conversion-tools/AC-31: a clean merge of edits to lines with one line between them exits 0', () => {
+    const { dir, base } = forked({ 4: 'upstream edit' }, { 6: 'feature edit' });
+    const merge = gitRaw(dir, 'merge', '--no-commit', '--no-ff', 'upstream');
+    expect(merge.status, merge.stdout).toBe(0);
+    const { run } = finish(dir, base);
+    expect(run.status, run.output).toBe(0);
+    expect(run.output).not.toContain('merge commit changes files beyond its parents');
+  });
+
+  test('english-conversion-tools/AC-31: a conflict resolved by taking our side whole exits 1 as a merge beyond its parents', () => {
+    const { dir, base } = forked({ 5: 'upstream edit' }, { 5: 'feature edit' });
+    const merge = gitRaw(dir, 'merge', '--no-commit', '--no-ff', 'upstream');
+    expect(merge.status, 'the merge must conflict').toBe(1);
+    git(dir, undefined, 'checkout', '--ours', file);
+    const { run, mergeSha } = finish(dir, base);
+    expect(run.status, run.output).toBe(1);
+    expect(run.output).toContain(`${mergeSha}: merge commit changes files beyond its parents`);
+    expect(run.output).not.toContain('cannot read the merge');
+  });
+
+  test('english-conversion-tools/AC-31: a conflict resolved by taking their side whole exits 1 as a merge beyond its parents', () => {
+    const { dir, base } = forked({ 5: 'upstream edit' }, { 5: 'feature edit' });
+    const merge = gitRaw(dir, 'merge', '--no-commit', '--no-ff', 'upstream');
+    expect(merge.status, 'the merge must conflict').toBe(1);
+    git(dir, undefined, 'checkout', '--theirs', file);
+    const { run, mergeSha } = finish(dir, base);
+    expect(run.status, run.output).toBe(1);
+    expect(run.output).toContain(`${mergeSha}: merge commit changes files beyond its parents`);
+  });
+
+  test('english-conversion-tools/AC-31: a real conflict resolution exits 1 as a merge beyond its parents', () => {
+    const { dir, base } = forked({ 5: 'upstream edit' }, { 5: 'feature edit' });
+    const merge = gitRaw(dir, 'merge', '--no-commit', '--no-ff', 'upstream');
+    expect(merge.status, 'the merge must conflict').toBe(1);
+    writeFileSync(path.join(dir, file), edit({ 5: 'both edits resolved by hand' }));
+    const { run, mergeSha } = finish(dir, base);
+    expect(run.status, run.output).toBe(1);
+    expect(run.output).toContain(`${mergeSha}: merge commit changes files beyond its parents`);
+    expect(run.output).not.toContain('cannot read the merge');
+  });
+
+  test('english-conversion-tools/AC-31: a clean merge that drops one side of a file (tree differs from merge-tree) exits 1', () => {
+    const { dir, base } = forked({ 18: 'upstream bottom edit' }, { 1: 'feature top edit' });
+    const merge = gitRaw(dir, 'merge', '--no-commit', '--no-ff', 'upstream');
+    expect(merge.status, merge.stdout).toBe(0);
+    git(dir, undefined, 'checkout', 'upstream', '--', file);
+    const { run, mergeSha } = finish(dir, base);
+    expect(run.status, run.output).toBe(1);
+    expect(run.output).toContain(`${mergeSha}: merge commit changes files beyond its parents`);
+  });
+
+  test('english-conversion-tools/AC-31: an octopus merge exits 2 with `check:invariance: cannot read the merge <sha>`', () => {
+    const dir = makeRepo({ [file]: text(lines) }, f.map);
+    const base = rev(dir);
+    for (const name of ['one', 'two']) {
+      git(dir, undefined, 'switch', '-q', '--detach', base);
+      git(dir, undefined, 'switch', '-q', '-c', name);
+      commit(dir, { write: { [`docs/${name}.md`]: `${name}\n` } }, 'Invariance: none: side branch');
+    }
+    git(dir, undefined, 'switch', '-q', '--detach', base);
+    git(dir, undefined, 'switch', '-q', '-c', 'feature');
+    commit(dir, { write: { 'docs/feature.md': 'feature\n' } }, 'Invariance: none: feature change');
+    git(dir, undefined, 'merge', '-q', '--no-edit', 'one', 'two');
+    const parents = spawnSync('git', ['rev-list', '--parents', '-n', '1', 'HEAD'], { cwd: dir, encoding: 'utf8' });
+    expect(parents.stdout.trim().split(/\s+/), 'the merge has three parents').toHaveLength(4);
+    const run = runCli(dir, `${base}..${rev(dir)}`);
+    expect(run.status, run.output).toBe(2);
+    expect(run.output).toContain(`check:invariance: cannot read the merge ${rev(dir).slice(0, 7)}`);
+  });
+
+  test('english-conversion-tools/AC-31: a two-parent merge that merge-tree cannot read exits 2 with `check:invariance: cannot read the merge <sha>`', () => {
+    const { dir, base } = forked({ 18: 'upstream bottom edit' }, { 1: 'feature top edit' });
+    const merge = gitRaw(dir, 'merge', '--no-commit', '--no-ff', 'upstream');
+    expect(merge.status, merge.stdout).toBe(0);
+    const { mergeSha } = finish(dir, base);
+    // Remove the loose blob only the second parent holds: merge-tree fails, the first-parent line stays readable.
+    const blob = gitRaw(dir, 'rev-parse', `upstream:${file}`).stdout.trim();
+    rmSync(path.join(dir, '.git', 'objects', blob.slice(0, 2), blob.slice(2)));
+    const mergeTree = gitRaw(dir, 'merge-tree', '--write-tree', 'HEAD^1', 'HEAD^2');
+    expect(mergeTree.status, 'merge-tree must fail with a status other than 0 or 1').not.toBeOneOf([0, 1]);
+    const run = runCli(dir, `${base}..${rev(dir)}`);
+    expect(run.status, run.output).toBe(2);
+    expect(run.output).toContain(`check:invariance: cannot read the merge ${mergeSha}`);
+    expect(run.output).not.toContain('merge commit changes files beyond its parents');
   });
 });
 

@@ -23,11 +23,11 @@ function fakeAuth(blockedAt: Date | null) {
   return { auth, deleteUserSessions };
 }
 
-describe('authGateway.getSession bij een geblokkeerd account', () => {
-  test('geeft geen sessie en trekt alle sessies van de gebruiker in', async () => {
+describe('authGateway.getSession for a blocked account', () => {
+  test('gives no session and revokes all sessions of the user', async () => {
     const { auth, deleteUserSessions } = fakeAuth(new Date(NOW - 5000));
     const gateway = authGateway(
-      unsafeCast<Auth>(auth, 'fake met alleen de methoden die authGateway gebruikt'),
+      unsafeCast<Auth>(auth, 'a fake with only the methods that authGateway uses'),
       () => NOW,
     );
 
@@ -37,10 +37,10 @@ describe('authGateway.getSession bij een geblokkeerd account', () => {
     expect(deleteUserSessions).toHaveBeenCalledExactlyOnceWith(USER_ID);
   });
 
-  test('laat een niet-geblokkeerde gebruiker door, zonder sessies in te trekken', async () => {
+  test('lets a user who is not blocked through, without revoking sessions', async () => {
     const { auth, deleteUserSessions } = fakeAuth(null);
     const gateway = authGateway(
-      unsafeCast<Auth>(auth, 'fake met alleen de methoden die authGateway gebruikt'),
+      unsafeCast<Auth>(auth, 'a fake with only the methods that authGateway uses'),
       () => NOW,
     );
 
@@ -54,14 +54,14 @@ describe('authGateway.getSession bij een geblokkeerd account', () => {
 describe('session.create.before (refuseBlockedUser)', () => {
   const options = createAuthOptions(
     { origin: 'http://localhost:5173', secret: 'x'.repeat(40), sendInvitation: () => Promise.resolve() },
-    unsafeCast<Pool>({}, 'createAuthOptions opent zelf geen verbinding'),
+    unsafeCast<Pool>({}, 'createAuthOptions opens no connection itself'),
   );
   const before = options.databaseHooks.session.create.before;
   const contextFor = (user: object | null) => ({
     context: { internalAdapter: { findUserById: () => Promise.resolve(user) } },
   });
 
-  test('weigert een geblokkeerde gebruiker met APIError ACCOUNT_BLOCKED', async () => {
+  test('refuses a blocked user with APIError ACCOUNT_BLOCKED', async () => {
     const blocked = contextFor({ id: USER_ID, blockedAt: new Date(NOW) });
 
     const result = await before({ userId: USER_ID }, blocked).catch((error: unknown) => error);
@@ -70,11 +70,11 @@ describe('session.create.before (refuseBlockedUser)', () => {
     expect(result).toMatchObject({ body: { code: 'ACCOUNT_BLOCKED' } });
   });
 
-  test('laat door zonder context (scripts)', async () => {
+  test('lets through without a context (scripts)', async () => {
     await expect(before({ userId: USER_ID }, null)).resolves.toBeUndefined();
   });
 
-  test('laat een niet-geblokkeerde gebruiker door', async () => {
+  test('lets a user who is not blocked through', async () => {
     await expect(before({ userId: USER_ID }, contextFor({ id: USER_ID, blockedAt: null }))).resolves.toBeUndefined();
   });
 });

@@ -55,7 +55,7 @@ Nobody can change or delete a row: `update`, `delete` and `truncate` fail for ev
   de audit log" (OV-A1).
 - **`withUser()`** (`src/core/api/db/with-user.ts`): `enterActor` sets `app.request_id` in the same `set_config` call as `app.user_id`
   and `app.session_strength`, with `is_local = true`. Applies to the rate-limit transaction and the route transaction.
-- **Type**: `WithUserOptions.requestId: string`, mandatory (OV-A2). An empty string → `Error('withUser: lege requestId')`, just like an
+- **Type**: `WithUserOptions.requestId: string`, mandatory (OV-A2). An empty string → `Error('withUser: empty requestId')`, just like an
   empty `userId` (`checkActor`). `createApp` passes `c.get('requestId')` (`src/core/api/http/create-app.ts:99`).
 - **Test kit** (`src/core/api/db/test-transaction.ts`): `asUser`/`withUser` gets an optional `requestId`; without the option a
   `crypto.randomUUID()` per call.

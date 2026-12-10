@@ -12,20 +12,20 @@ const STRENGTHS: ReadonlySet<string> = new Set(['password', 'mfa']);
 
 // The types already cover this; the check stays because an actor ultimately comes from a session in the database.
 export function checkActor(actor: { readonly userId: string; readonly sessionStrength: string }): void {
-  if (actor.userId === '') throw new Error('withUser: lege userId');
+  if (actor.userId === '') throw new Error('withUser: empty userId');
   if (!STRENGTHS.has(actor.sessionStrength)) {
-    throw new Error(`withUser: ongeldige sessiesterkte '${actor.sessionStrength}' (alleen password of mfa)`);
+    throw new Error(`withUser: invalid session strength '${actor.sessionStrength}' (only password or mfa)`);
   }
 }
 
 // Without a requestId an audit row cannot be linked to the request log (ADR 0051): refuse before a connection.
 export function checkRequestId(requestId: string): void {
-  if (requestId === '') throw new Error('withUser: lege requestId');
+  if (requestId === '') throw new Error('withUser: empty requestId');
 }
 
 class LeakedConnectionError extends Error {
   constructor() {
-    super('withUser: verbinding begon niet als session_user; weggegooid');
+    super('withUser: connection did not start as session_user; discarded');
   }
 }
 

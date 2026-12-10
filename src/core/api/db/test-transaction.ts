@@ -126,7 +126,7 @@ export async function beginTestDb(pool: Pool): Promise<TestDb> {
   await client.query('begin');
   const asUser: TestDb['asUser'] = async (role, options = {}) => {
     const id = UserId.parse(`test-${randomUUID()}`);
-    const name = options.name ?? 'Test Gebruiker';
+    const name = options.name ?? 'Test User';
     const email = `${id}@test.local`;
     await client.query('insert into better_auth."user" (id, name, email, "emailVerified") values ($1, $2, $3, true)', [
       id,
@@ -136,7 +136,7 @@ export async function beginTestDb(pool: Pool): Promise<TestDb> {
     if (role !== null) await client.query('select app.assign_role($1, $2)', [id, role]);
     const sessionStrength = options.sessionStrength ?? ((await isBeheer(client, role)) ? 'mfa' : 'password');
     const actor = { userId: id, sessionStrength };
-    return { actor, name, email, auth: gatewayFor({ ...actor, sessionId: `sessie-${id}`, name, email }) };
+    return { actor, name, email, auth: gatewayFor({ ...actor, sessionId: `session-${id}`, name, email }) };
   };
   return {
     withUser: testWithUser(client),

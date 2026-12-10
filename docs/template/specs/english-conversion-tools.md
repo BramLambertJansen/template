@@ -46,7 +46,7 @@ Parts in short:
   AC-24, AC-25). Hard form after the shadow (owner, 2026-12-03): a merge-base comparison per directory like
   `scripts/kit/onderdrukkingen.mjs`, without a baseline file; `.kit/baseline.json` compares sets of keys
   (`scripts/kit/ratchet.mjs:73`), so counts would need encoded keys.
-- Deel C: the range CLI `check:invariance` with A2, A4, A5, B1, B2 (AC-9 to AC-14, AC-21, AC-22, AC-29 to AC-34).
+- Deel C: the range CLI `check:invariance` with A2, A4, A5, B1, B2 (AC-9 to AC-14, AC-21, AC-22, AC-29 to AC-34, AC-36).
 - Deel D: `.git-blame-ignore-revs` and its strict channel (AC-15, AC-26, AC-38).
 - Deel E: the glossary strict channel (AC-16, AC-17, AC-27).
 - Deel F: the strict channel `parser-keywords`, which scans the parsers and checks that `.kit/parser-keywords.json`
@@ -179,7 +179,8 @@ n/a — no external service; all tools read the local git repository only.
     type`; `<sha> <file> paths: not a pure mapped rename`; `one invariance kind per PR: <kind>, <kind>`;
     `<sha>: merge commit changes files beyond its parents`; `check:invariance: unknown option <option>`;
     `check:invariance: cannot read the parent of <sha>`; `<sha> <file> A2: renamed out of test discovery (<old>)`;
-    `<sha> <file> A2 note: <metric>: <old> -> <new>` for a grown metric (a note, never red; AC-34).
+    `<sha> <file> A2 note: <metric>: <old> -> <new>` for a grown metric (a note, never red; AC-34);
+    `check:invariance: cannot read the merge <sha>` (AC-31).
   - glossary: `<file>:<line>: "<term>" is not the frozen translation of "<dutch>"; use "<english>"`.
   - rename map: `rename map: <reason> (<kind> <old>)` for an entry; `rename map: .kit/rename-map.json <reason>` for the
     file itself (`missing`, `not valid JSON`, `not version 1`, `entry is not an object`, `entry without kind, old, new or
@@ -294,9 +295,15 @@ Deel C — invariance CLI (A2, A4, A5, B1, B2)
 - **english-conversion-tools/AC-31** — Given a temporary repo whose branch brings in its base with a merge commit, when
   the CLI runs on `<base>..<head>`, then it follows only the first-parent line, so no commit of the base is checked; a
   merge commit needs no trailer, also with `--require-trailer`; a merge that only combines its parents exits 0, also when
-  both sides changed one file in different hunks; and a merge with a hunk that matches no parent (a conflict
-  resolution: its `git diff-tree --cc` patch is not empty) exits 1 with
-  `<sha>: merge commit changes files beyond its parents` (owner, 2026-12-03). Test: `test/scripts/invariance-cli.test.ts`
+  both sides changed one file in different hunks, and also when they changed nearby lines that git merges without a
+  conflict, although `git diff-tree --cc` prints a combined hunk for them (lesson #1183); a merge is
+  green exactly when git merges its two parents without conflict and the merge commit's tree equals the tree
+  `git merge-tree --write-tree <p1> <p2>` gives; every other merge exits 1 with
+  `<sha>: merge commit changes files beyond its parents`, also a conflict resolved by taking one side of a file whole
+  (`git checkout --ours`), whose `git diff-tree --cc` patch is empty (owner, 2026-12-03; stricter on 2026-12-08). A merge
+  with more than two parents, or a git that cannot run `merge-tree --write-tree` (before 2.38), exits 2 with
+  `check:invariance: cannot read the merge <sha>`; a conflict that `merge-tree` reports (its exit 1) stays exit 1, red.
+  Test: `test/scripts/invariance-cli.test.ts`
 - **english-conversion-tools/AC-32** — Given a temporary repo, when the CLI runs, then a test file with a non-ASCII path
   that loses an `it` under `Invariance: none` exits 1 naming A2; an unknown option (`--require-trailers`), a second
   positional word, or a commit in the range whose parent cannot be read exits 2. Test:
@@ -312,6 +319,16 @@ Deel C — invariance CLI (A2, A4, A5, B1, B2)
   `<sha> <file> A2 note: <metric>: <old> -> <new>`; a commit that adds an `it` to one test file and removes one from
   another exits 1 naming A2 for the second file; and a test file renamed out of test discovery still exits 1 (owner,
   2026-12-06). Test: `test/scripts/invariance-cli.test.ts`
+- **english-conversion-tools/AC-36** — Given a Markdown file with a paragraph that holds an odd number of backtick runs
+  (`` `Start with \`pnpm new:resource <name>\` ``: a backslash does not escape inside a code span), followed by
+  paragraphs, headings and a later code span, when B1 runs on a translation of the prose between them, then fenced code
+  blocks are taken out first as items of their own (each fenced block one code-span item, as today; a ```` ``` ```` or
+  `~~~` fence, and a fence that never closes runs to the end of the file), and in the rest an
+  unmatched backtick run ends at its paragraph end (a blank line, a heading, a table row or a list item), as CommonMark
+  does, so no code span crosses a paragraph and B1 reports no difference; a real changed code span in the same file is
+  still red, and changed text inside a fenced block that holds a blank line is still red under B1 (lesson #1251). The A4
+  comment-reference buckets reuse the B1 buckets, so the same paragraph rule holds over comment text. Test:
+  `test/scripts/invariance-docs.test.ts`
 
 Deel D — `.git-blame-ignore-revs`
 
@@ -381,7 +398,7 @@ Deel F — parser keyword scan
 | No merge-base (shallow clone) | Shadow runner and strict channels report a hit, never a skip (`schaduw.mjs` turns a skip red) | n/a |
 | Cleanup in one file hides new Dutch in another of the same directory | Accepted by D1; the shadow threshold notes it | n/a |
 | Dutch identifiers until phase 7 | Masked; file name segments are counted as kind `path` (C3) | n/a |
-| Squash merge by `pr:merge` (`scripts/kit/pr-merge.mjs:280`) drops per-commit trailers and SHAs (owner, 2026-12-03) | Squash stays. A mechanical conversion PR has one invariance kind; the invariance CLI checks each commit of the PR range before the merge; the squash SHA is added to `.git-blame-ignore-revs` in a follow-up PR. A PR merged with a merge commit instead keeps its branch commits on main, and `git blame` follows them, not the merge commit: then the follow-up PR lists the mechanical branch commits (`docs`, `comments`), not the merge SHA or a `none` commit (#1186) | n/a |
+| Squash merge by `pr:merge` (`scripts/kit/pr-merge.mjs:280`) drops per-commit trailers and SHAs (owner, 2026-12-03) | Squash stays. A mechanical conversion PR has one invariance kind; the invariance CLI checks each commit of the PR range before the merge (a run of consecutive commits of one kind counts as one change, spec `english-conversion-strings`, Check rule 4); the squash SHA is added to `.git-blame-ignore-revs` in a follow-up PR. A PR merged with a merge commit instead keeps its branch commits on main, and `git blame` follows them, not the merge commit: then the follow-up PR lists the mechanical branch commits (`docs`, `comments`), not the merge SHA or a `none` commit (#1186) | n/a |
 | Blame-ignore scope (owner, 2026-12-03) | List R-id and identifier rename commits and A4 comment-only commits; not pure file renames, which `git blame -M` follows | n/a |
 | Alias line `- <old id> → <new id>` while `<new id>` is not yet defined | Refused by `doelProbleem` (`scripts/kit/normen.mjs:161`), so the lines land in the R-id rename PR, generated by AC-2 | n/a |
 | A rename of `R-ROL-*` would leave `ALTIJD_HARD` (`scripts/kit/schaduw.mjs:36`) blind | Out of phase 1; phase 2 makes it alias-aware before the rename PR | n/a |
