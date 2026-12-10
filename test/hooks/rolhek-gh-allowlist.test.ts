@@ -126,7 +126,7 @@ describe('pnpm format via options and broad formatters', () => {
   });
 });
 
-describe('review bypasses: option clusters, flags, wrappers, tokens, broad formatters', () => {
+describe('review-omzeilingen: optieclusters, vlaggen, wrappers, tokens, brede formatters', () => {
   const ALL = [
     'gh api -iX PUT repos/o/r/pulls/1/merge',
     'gh api -XPUT repos/o/r/pulls/1/merge',
