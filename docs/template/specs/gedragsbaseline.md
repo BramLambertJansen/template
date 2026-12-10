@@ -47,15 +47,15 @@ n/a — no external service.
   No new workflow, new secret, new dependency or API key (ADR 0107 point 6).
 - `ZONDER_TEST` becomes `TEKSTTREDEN` (`['Skill', 'Padregel', 'AGENTS.md']`). `TEKSTPADEN` is `['.claude/agents/',
   '.claude/skills/', '.claude/rules/']` plus the exact paths `AGENTS.md` and `CLAUDE.md`.
-- Line shape in `## Leerpunt`, verbatim (`<a>` is the number of yes results without the change, 0–2):
+- Line shape in `## Lesson`, verbatim (`<a>` is the number of yes results without the change, 0–2):
   ```text
-  - #<nr>: trede <Skill|Padregel|AGENTS.md>; bewijs baseline: zonder <a>/3, met 3/3 (<model>)
-  - #<nr>: trede <Skill|Padregel|AGENTS.md>; bewijs geen baseline: <reden>
+  - #<nr>: step <Skill|Path rule|AGENTS.md>; evidence baseline: without <a>/3, with 3/3 (<model>)
+  - #<nr>: step <Skill|Path rule|AGENTS.md>; evidence no baseline: <reason>
   ```
   After `REGEL` and removing backticks: `^baseline:\s*(.*)$` → `baseline`, `^geen baseline:\s*(.*)$` → `geenBaseline`
   (both `string | null` in `Regel`; `pad` is then null). Shape of `baseline`:
   `BASELINE = /^zonder\s+([0-3])\/3,\s*met\s+([0-3])\/3\s*\(\s*(\S[^()]*?)\s*\)$/`.
-- Scenario block, inside `## Leerpunt` below the lines. The heading is `^###\s+Scenario\s+#(\d+)\s*$`; the block runs to the
+- Scenario block, inside `## Lesson` below the lines. The heading is `^###\s+Scenario\s+#(\d+)\s*$`; the block runs to the
   next line that matches `^#{1,3}\s`. For each line the prefixes `- `, `* ` and a numbered `\d+\. ` and the `**` are removed
   first, as `onderbouwingFouten` does.
   - Label lines `Prompt:`, `Beginstand:` and `Criterium:`. The value is the rest of the line plus the following lines up to
@@ -117,7 +117,7 @@ n/a — no external service.
 - **gedragsbaseline/AC-4** — Given otherwise the case of AC-2, when the block `### Scenario #<nr>` is missing or has a different number, a label is missing or empty, a run line is missing or appears twice, or the yes results do not match the evidence line, then `fouten` contains the matching message; a `###` block inside the section does not end the lines of `## Leerpunt` (that part already holds on the base: regression). Test: `test/scripts/leerpunt-bewijs.test.ts`
 - **gedragsbaseline/AC-5** — Given `bewijs geen baseline: <reden>`, when the step is Skill, Padregel or AGENTS.md and the reason is not empty, then the line is correct without a requirement on the diff or the scenario, and nothing runs; with step Type, Check, Gouden pad of generator or Schrappen of vereenvoudigen, or with an empty reason, the line is wrong. For a text step `geen test: <reden>` and a test path are always wrong, with the message from "Reuse and UX" (OV-1). Test: `test/scripts/leerpunt-bewijs.test.ts`
 - **gedragsbaseline/AC-6** — Given a merged PR with for number n a line `bewijs baseline: …` or `bewijs geen baseline: …`, when `sluitOordeel(n, …)` runs, then the outcome is `bewijs` (regression test). Test: `test/scripts/leerpunt-check.test.ts`
-- **gedragsbaseline/AC-7** — Given the built text, when the structure is read, then both line shapes from "Reuse and UX" and the heading `### Scenario #<nr>` are in `.github/pull_request_template.md` and in step 8 of `opleveren`, step 8 refers to `docs/operations/gedragsbaseline.md`, that recipe contains the task text with `<<<` and `>>>`, and R-WORK-13 names `baseline:` and `0107`; in the template and in step 8 `geen test` no longer appears with Skill, Padregel or AGENTS.md, and the line with `bewijs <testpad>` names only Type, Check and Gouden pad of generator. Test: `test/rails/gedragsbaseline.test.ts`
+- **gedragsbaseline/AC-7** — Given the built text, when the structure is read, then both line shapes from "Reuse and UX" and the heading `### Scenario #<nr>` are in `.github/pull_request_template.md` and in step 8 of `opleveren`, step 8 refers to `docs/operations/gedragsbaseline.md`, that recipe contains the task text with `<<<` and `>>>`, and R-WORK-13 names `baseline:` and `0107`; in the template and in step 8 `no test` no longer appears with Skill, Path rule or AGENTS.md, and the line with `evidence <test path>` names only Type, Check and Golden path or generator. Test: `test/rails/gedragsbaseline.test.ts`
 
 ## Edge cases
 
@@ -143,8 +143,8 @@ n/a — no external service.
 - Tests (gate): `test/scripts/leerpunt-bewijs.test.ts`. Three rows of leerlus-bewijs/AC-4 (`geen test` with Skill, Padregel and
   AGENTS.md is correct) become wrong according to ADR 0107, Consequences. That is a change under R-TEST-02, with the reason in the PR and
   a `GEWIJZIGD` comment. Further `test/scripts/leerpunt-check.test.ts` and `test/rails/gedragsbaseline.test.ts` (new).
-  `test/rails/leerlus-herzien.test.ts` (leerlus-herzien/AC-6) now requires the line `bewijs <testpad>` with the step
-  `<Type|Check|Gouden pad of generator|Skill|Padregel|AGENTS.md>`; the step becomes `<Type|Check|Gouden pad of generator>`,
+  `test/rails/leerlus-herzien.test.ts` (leerlus-herzien/AC-6) now requires the line `evidence <test path>` with the step
+  `<Type|Check|Golden path or generator|Skill|Path rule|AGENTS.md>`; the step becomes `<Type|Check|Golden path or generator>`,
   also a change under R-TEST-02 with the reason in the PR.
 - Text that the build makes untrue and that changes along: the Leerpunt section of `.github/pull_request_template.md` and step 8
   of `opleveren` ("Bij Skill, Padregel, AGENTS.md …: `bewijs geen test: <reden>`"); in spec `leerlus-bewijs` the line shape

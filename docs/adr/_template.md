@@ -1,13 +1,13 @@
-# NNNN — <Titel>
+# NNNN — <Title>
 
-Status: geaccepteerd # geaccepteerd | voorgesteld (bewust geparkeerd) | vervangen door NNNN | vervallen; de merge door de eigenaar is het besluit (ADR 0038); haal dit commentaar weg
+Status: accepted # accepted | proposed (deliberately parked) | superseded by NNNN | withdrawn; the owner's merge is the decision (ADR 0038); remove this comment
 
-Eén pagina: context, besluit, alternatieven, gevolgen. Geen regelnummers en geen werkinstructie; die horen in `docs/` (ADR 0038 punt 3).
+One page: context, decision, alternatives, consequences. No line numbers and no work instructions; those belong in `docs/` (ADR 0038 point 3).
 
 ## Context
 
-## Besluit
+## Decision
 
-## Alternatieven
+## Alternatives
 
-## Gevolgen
+## Consequences

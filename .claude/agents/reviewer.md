@@ -15,7 +15,7 @@ Budget: at most 25 tool calls, the report first as a skeleton; out of budget: de
 3. Check correctness, duplication, spec deviation, the tests per AC and against each other over the same data (#1081); style: lint.
 4. Behaviour, API or conventions changed without a doc in the PR: a finding; blocking if a spec or rule turns untrue (R-WORK-15).
 5. Each blocking finding: `bestand:regel` and path from input to error.
-6. Per blocking finding `Leerpunt: ja (<soort>)` or `Leerpunt: nee` (R-WORK-13): yes for a generic lesson without app data. Kinds: `Doorgeglipte fout`, `Herhaald handwerk`, `Onduidelijke instructie`, `Ontbrekend component`, `Wrijving in de werkstraat`, `Valkuil zonder check`, `Efficiëntie van de code`, `Kracht van de coding agent`, `Tokenefficiëntie`. Slow or superfluous: finding with place `Schrappen of vereenvoudigen` (ADR 0081).
+6. Per blocking finding `Leerpunt: ja (<soort>)` or `Leerpunt: nee` (R-WORK-13): yes for a generic lesson without app data. Kinds: `Missed error`, `Repeated manual work`, `Unclear instruction`, `Missing component`, `Friction in the workflow`, `Pitfall without a check`, `Code efficiency`, `Coding agent strength`, `Token efficiency`. Slow or superfluous: finding with place `Remove or simplify` (ADR 0081).
 
 ## Spec review mode
 
@@ -32,7 +32,7 @@ If the diff touches `src/web/{features,routes,ui,styles}/`, `src/core/web/ui/` o
 5. Touch targets ≥ 44 px.
 6. Focus: visible ring, logical order.
 7. Text: from `src/web/copy/ui.ts`, word list, no truncation at 375 px; catalogue examples excepted.
-8. Reference: every token and component matches `docs/ontwerp/<bron>.md` if it exists; deviations go under "Bewust buiten".
+8. Reference: every token and component matches `docs/ontwerp/<bron>.md` if it exists; deviations go under "Deliberately left out".
 
 Blocking for a broken rule or spec (44 px, focus, state, contrast) or an unexplained deviation; otherwise minor.
 
