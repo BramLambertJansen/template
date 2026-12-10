@@ -45,8 +45,8 @@ const SUBAGENTS = ['developer', 'tester'];
 const f = DOEL;
 const SCHRIJF_REFERENTIE = `echo x > ${f}`;
 
-describe('referentie: een directe actie op het testbestand', () => {
-  test.each(SUBAGENTS)('%s: rm is deny, een schrijfactie is minstens een melding', (agent) => {
+describe('reference: a direct action on the test file', () => {
+  test.each(SUBAGENTS)('%s: rm is deny, a write action is at least a notice', (agent) => {
     expect(verdict(`rm ${f}`, agent)).toBe('deny');
     expect(verdict(SCHRIJF_REFERENTIE, agent)).not.toBe('allow');
   });
@@ -89,7 +89,7 @@ const SCHRIJFT: readonly string[] = [
   'cp -r x test',
 ];
 
-describe('compacte-kennisbasis-rails/AC-11: verwijderen via find of een map is deny, net als rm op het bestand', () => {
+describe('compacte-kennisbasis-rails/AC-11: deleting via find or a directory is deny, just like rm on the file', () => {
   test.each(VERWIJDERT)('developer: %s', (command) => {
     expect(verdict(command, 'developer')).toBe('deny');
   });
@@ -98,16 +98,16 @@ describe('compacte-kennisbasis-rails/AC-11: verwijderen via find of een map is d
   });
 });
 
-describe('compacte-kennisbasis-rails/AC-11: schrijven via find, awk, sort, een redirect of een map is niet vrij', () => {
-  test.each(SCHRIJFT)('developer: %s geeft dezelfde uitslag als een directe redirect', (command) => {
+describe('compacte-kennisbasis-rails/AC-11: writing via find, awk, sort, a redirect or a directory is not free', () => {
+  test.each(SCHRIJFT)('developer: %s gives the same verdict as a direct redirect', (command) => {
     expect(verdict(command, 'developer')).toBe(verdict(SCHRIJF_REFERENTIE, 'developer'));
   });
-  test.each(SCHRIJFT)('tester: %s geeft dezelfde uitslag als een directe redirect', (command) => {
+  test.each(SCHRIJFT)('tester: %s gives the same verdict as a direct redirect', (command) => {
     expect(verdict(command, 'tester')).toBe(verdict(SCHRIJF_REFERENTIE, 'tester'));
   });
 });
 
-describe('compacte-kennisbasis-rails/AC-11: fd-duplicatie blijft toegestaan', () => {
+describe('compacte-kennisbasis-rails/AC-11: fd duplication stays allowed', () => {
   test.each(['echo x >&2', 'echo x 2>&1', 'echo x >&-', 'pnpm lint 2>&1', 'pnpm lint >&2'])(
     'developer: %s is allow',
     (command) => {
@@ -116,26 +116,26 @@ describe('compacte-kennisbasis-rails/AC-11: fd-duplicatie blijft toegestaan', ()
   );
 });
 
-describe('B2: een pad buiten de repo-root dat de repo omvat (cwd is de root)', () => {
+describe('B2: a path outside the repo root that contains the repo (cwd is the root)', () => {
   test.each(['rm -rf ..', 'find .. -delete', 'find / -delete', 'rm -rf /'])('developer: %s is deny', (command) => {
     expect(verdict(command, 'developer')).toBe('deny');
   });
 });
 
-describe('I2: git checkout en git restore van tests geven dezelfde uitslag als een directe schrijfactie', () => {
+describe('I2: git checkout and git restore of tests give the same verdict as a direct write action', () => {
   test.each(['git checkout HEAD -- test', 'git restore -s HEAD test'])('developer: %s', (command) => {
     expect(verdict(command, 'developer')).not.toBe('allow');
     expect(verdict(command, 'developer')).toBe(verdict(SCHRIJF_REFERENTIE, 'developer'));
   });
 });
 
-describe('I3: awk -i inplace met een programmabestand', () => {
-  test.each(['awk -i inplace -fprog.awk', 'awk -fprog.awk -i inplace'])('developer: %s <testbestand>', (begin) => {
+describe('I3: awk -i inplace with a program file', () => {
+  test.each(['awk -i inplace -fprog.awk', 'awk -fprog.awk -i inplace'])('developer: %s <test file>', (begin) => {
     expect(verdict(`${begin} ${f}`, 'developer')).toBe(verdict(SCHRIJF_REFERENTIE, 'developer'));
   });
 });
 
-describe('awk-programma via -e of --source', () => {
+describe('awk program via -e or --source', () => {
   test.each([
     `awk --source='BEGIN {print "x" > "${f}"}'`,
     `awk --source 'BEGIN {print "x" > "${f}"}'`,
@@ -143,24 +143,24 @@ describe('awk-programma via -e of --source', () => {
     `awk -e 'BEGIN {print "x" > "${f}"}'`,
     `gawk -e 'BEGIN {}' -e 'BEGIN {print "x" >> "${f}"}'`,
     `awk -i inplace -e '{}' ${f}`,
-  ])('developer en hoofdsessie: %s geeft dezelfde uitslag als een directe redirect', (command) => {
+  ])('developer and main session: %s gives the same verdict as a direct redirect', (command) => {
     for (const rol of [undefined, 'developer']) {
       expect(verdict(command, rol)).not.toBe('allow');
       expect(verdict(command, rol)).toBe(verdict(SCHRIJF_REFERENTIE, rol));
     }
   });
-  test('regressie: awk -e met een leesprogramma blijft gelijk aan cat (allow)', () => {
+  test('regression: awk -e with a reading program stays equal to cat (allow)', () => {
     for (const rol of [undefined, 'developer'])
       expect(verdict(`awk -e '{print}' ${f}`, rol)).toBe(verdict(`cat ${f}`, rol));
   });
 });
 
-describe('awk: een letterlijk uitvoerdoel tussen haakjes', () => {
+describe('awk: a literal output target in parentheses', () => {
   test.each([
     `awk 'BEGIN {print "x" > ("${f}")}'`,
     `awk 'BEGIN {print "x" >> ( "${f}" )}'`,
     `awk --source='BEGIN {print "x" > ("${f}")}'`,
-  ])('developer en hoofdsessie: %s geeft dezelfde uitslag als een directe redirect', (command) => {
+  ])('developer and main session: %s gives the same verdict as a direct redirect', (command) => {
     for (const rol of [undefined, 'developer']) {
       expect(verdict(command, rol)).not.toBe('allow');
       expect(verdict(command, rol)).toBe(verdict(SCHRIJF_REFERENTIE, rol));
@@ -168,7 +168,7 @@ describe('awk: een letterlijk uitvoerdoel tussen haakjes', () => {
   });
 });
 
-describe('K4: varianten geven dezelfde uitslag als de directe referentie', () => {
+describe('K4: variants give the same verdict as the direct reference', () => {
   test.each(['find -H test -delete', 'find -D tree test -delete', 'find -O3 test -delete'])(
     'developer: %s is deny',
     (command) => {
@@ -187,26 +187,26 @@ describe('K4: varianten geven dezelfde uitslag als de directe referentie', () =>
   ])('developer: %s', (command) => {
     expect(verdict(command, 'developer')).toBe(verdict(SCHRIJF_REFERENTIE, 'developer'));
   });
-  test.each(['rm -r test', 'find test -delete'])('hoofdsessie: %s is geen allow', (command) => {
+  test.each(['rm -r test', 'find test -delete'])('main session: %s is not allow', (command) => {
     expect(verdict(command)).not.toBe('allow');
   });
 });
 
-describe('git restore --staged raakt de werkmap niet', () => {
+describe('git restore --staged does not touch the worktree', () => {
   test.each(['git restore --staged .', 'git restore --staged src', 'git restore -S .'])(
-    'hoofdsessie en developer: %s is geen deny',
+    'main session and developer: %s is not deny',
     (command) => {
       expect([verdict(command), verdict(command, 'developer')]).not.toContain('deny');
     },
   );
   test.each(['git restore --staged --worktree .', 'git restore -SW .'])(
-    'hoofdsessie: %s is deny (gegenereerd bestand onder de map)',
+    'main session: %s is deny (generated file under the directory)',
     (command) => {
       expect(verdict(command)).toBe('deny');
     },
   );
   test.each(['git restore --staged --work test', 'git restore -sStable test'])(
-    'developer en hoofdsessie: %s geeft dezelfde uitslag als git restore test, nooit allow',
+    'developer and main session: %s gives the same verdict as git restore test, never allow',
     (command) => {
       for (const rol of [undefined, 'developer']) {
         expect(verdict(command, rol)).not.toBe('allow');
@@ -215,84 +215,84 @@ describe('git restore --staged raakt de werkmap niet', () => {
     },
   );
   test.each(['git restore --staged --wor .', 'git restore -sSW .'])(
-    'hoofdsessie: %s is deny (de map-regel geldt)',
+    'main session: %s is deny (the directory rule applies)',
     (command) => {
       expect(verdict(command)).toBe('deny');
     },
   );
-  test('na -- is een pad dat op een optie lijkt een pad: -Sx test geeft dezelfde uitslag als test, nooit allow', () => {
+  test('after -- a path that looks like an option is a path: -Sx test gives the same verdict as test, never allow', () => {
     for (const rol of [undefined, 'developer']) {
       expect(verdict('git restore -- -Sx test', rol)).not.toBe('allow');
       expect(verdict('git restore -- -Sx test', rol)).toBe(verdict('git restore test', rol));
     }
   });
-  test('git restore -- -Sx . is deny voor de hoofdsessie (map-regel)', () => {
+  test('git restore -- -Sx . is deny for the main session (directory rule)', () => {
     expect(verdict('git restore -- -Sx .')).toBe('deny');
   });
-  test('git restore --staged -- -Wx . blijft geen deny (-Wx is een pad, geen -W)', () => {
+  test('git restore --staged -- -Wx . stays not deny (-Wx is a path, not -W)', () => {
     expect([
       verdict('git restore --staged -- -Wx .'),
       verdict('git restore --staged -- -Wx .', 'developer'),
     ]).not.toContain('deny');
   });
-  test('een pad dat met - begint is na -- een schrijfdoel: -x.test.ts als bestaande test', () => {
+  test('a path that starts with - is a write target after --: -x.test.ts as an existing test', () => {
     const referentie = verdict('git restore ./-x.test.ts', 'developer');
 
     expect(referentie).not.toBe('allow');
     expect(verdict('git restore -- -x.test.ts', 'developer')).toBe(referentie);
   });
-  test('git restore --stag . is een afkorting van --staged en blijft geen deny', () => {
+  test('git restore --stag . is an abbreviation of --staged and stays not deny', () => {
     expect([verdict('git restore --stag .'), verdict('git restore --stag .', 'developer')]).not.toContain('deny');
   });
   test.each(['git checkout -- .', 'git restore .'])(
-    'geaccepteerde valse positief (R-ROL-11): %s is deny voor de hoofdsessie',
+    'accepted false positive (R-ROLE-11): %s is deny for the main session',
     (command) => {
       expect(verdict(command)).toBe('deny');
     },
   );
 });
 
-describe('sort -o: een aangeplakt pad met een extra o', () => {
+describe('sort -o: an attached path with an extra o', () => {
   test.each([`src/api/routes/a.test.ts`, 'docs/framework.md'])(
-    'developer en hoofdsessie: sort -o<pad> geeft dezelfde uitslag als sort -o <pad> (%s)',
+    'developer and main session: sort -o<path> gives the same verdict as sort -o <path> (%s)',
     (pad) => {
       for (const rol of [undefined, 'developer'])
         expect(verdict(`sort -o${pad} /dev/null`, rol)).toBe(verdict(`sort -o ${pad} /dev/null`, rol));
     },
   );
-  test('sort -to x /dev/null: -t neemt o als scheidingsteken, dus geen schrijfactie', () => {
+  test('sort -to x /dev/null: -t takes o as the separator, so no write action', () => {
     for (const rol of [undefined, 'developer'])
       expect(verdict('sort -to x /dev/null', rol)).toBe(verdict('sort /dev/null', rol));
   });
 });
 
-describe('bewust geaccepteerd', () => {
-  test('geaccepteerde valse positief (R-ROL-11): find . -name x.tmp -delete is deny voor de developer', () => {
+describe('deliberately accepted', () => {
+  test('accepted false positive (R-ROLE-11): find . -name x.tmp -delete is deny for the developer', () => {
     expect(verdict('find . -name x.tmp -delete', 'developer')).toBe('deny');
   });
 });
 
-describe('compacte-kennisbasis-rails/AC-12: bestaande weigeringen blijven (regressie)', () => {
-  test.each(SUBAGENTS)('%s: rm en mv van het testbestand zijn deny', (agent) => {
+describe('compacte-kennisbasis-rails/AC-12: existing refusals stay (regression)', () => {
+  test.each(SUBAGENTS)('%s: rm and mv of the test file are deny', (agent) => {
     for (const command of [`rm -f ${f}`, `mv ${f} /tmp/x`])
       expect([command, verdict(command, agent)]).toStrictEqual([command, 'deny']);
   });
-  test.each(SUBAGENTS)('%s: een Write die testgevallen weghaalt is deny', (agent) => {
+  test.each(SUBAGENTS)('%s: a Write that removes test cases is deny', (agent) => {
     const d = decide(
       { tool_name: 'Write', tool_input: { file_path: `${ROOT}/${DOEL}`, content: 'x' }, agent_type: agent },
       ctx,
     );
     expect(d.deny.length).toBeGreaterThan(0);
   });
-  test('de tester kan een map met bestaande tests niet wissen', () => {
+  test('the tester cannot wipe a directory with existing tests', () => {
     expect(verdict('rm -rf test', 'tester')).toBe('deny');
     expect(verdict('rm -rf src', 'tester')).toBe('deny');
   });
-  test('leesacties en schrijven buiten de repo blijven toegestaan', () => {
+  test('read actions and writing outside the repo stay allowed', () => {
     for (const command of [`cat ${f}`, `grep a ${f}`, 'find . -name x', 'pnpm lint', 'echo x > /tmp/uit.txt'])
       expect([command, verdict(command, 'developer')]).toStrictEqual([command, 'allow']);
   });
-  test('een nieuw testbestand schrijven blijft vrij voor de tester', () => {
+  test('writing a new test file stays free for the tester', () => {
     expect(verdict('echo x > src/api/routes/nieuw.test.ts', 'tester')).toBe('allow');
   });
 });

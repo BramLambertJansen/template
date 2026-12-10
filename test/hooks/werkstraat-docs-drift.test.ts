@@ -15,7 +15,7 @@ function fakeDeps(options: { failing?: readonly string[]; changed?: readonly str
         const line = [command, ...args].join(' ');
         calls.push(line);
         const failed = (options.failing ?? []).some((part) => line.includes(part));
-        return { code: failed ? 1 : 0, output: failed ? `fout in ${line}` : '' };
+        return { code: failed ? 1 : 0, output: failed ? `error in ${line}` : '' };
       },
       changed: () => [...(options.changed ?? [])],
       read: () => null,
@@ -49,7 +49,7 @@ const GEVALLEN: readonly (readonly string[])[] = [
 ];
 
 describe('docsDrift', () => {
-  test('src/ zonder docs: tekst noemt docs-drift en docs/ of CHANGELOG.md', () => {
+  test('src/ without docs: text names docs-drift and docs/ or CHANGELOG.md', () => {
     const tekst = docsDrift(['src/a.ts']);
 
     expect(tekst).toContain('docs-drift');
@@ -67,17 +67,17 @@ describe('docsDrift', () => {
       ['scripts/x.mjs'],
       [],
     ].map((files) => ({ files })),
-  )('geen drift: $files', ({ files }) => {
+  )('no drift: $files', ({ files }) => {
     expect(docsDrift(files)).toBeNull();
   });
 
-  test.each(GEVALLEN.map((files) => [files]))('zelfde regel als check:docs-drift: %j', (files) => {
+  test.each(GEVALLEN.map((files) => [files]))('same rule as check:docs-drift: %j', (files) => {
     expect(docsDrift(files) === null).toBe(driftWaarschuwing(files) === null);
   });
 });
 
 describe('stop: docs-drift', () => {
-  test('checks groen en drift: blokkeert met de herinnering, opnieuw stoppen mag', () => {
+  test('checks green and drift: blocks with the reminder, stopping again is allowed', () => {
     const { deps } = fakeDeps({ changed: ['src/a.ts'] });
     const reason = blocked(stop({ stop_hook_active: false }, deps));
 
@@ -86,7 +86,7 @@ describe('stop: docs-drift', () => {
     expect(reason).not.toContain('✗');
   });
 
-  test('checks rood en drift: één rapport met de rode check én docs-drift', () => {
+  test('checks red and drift: one report with the red check and docs-drift', () => {
     const { deps } = fakeDeps({ changed: ['src/a.ts'], failing: ['tsc'] });
     const reason = blocked(stop({}, deps));
 
@@ -94,30 +94,30 @@ describe('stop: docs-drift', () => {
     expect(reason).toContain('docs-drift');
   });
 
-  test('geen drift (docs meegewijzigd): groen blijft niets', () => {
+  test('no drift (docs changed along): green stays nothing', () => {
     const { deps, calls } = fakeDeps({ changed: ['src/a.ts', 'docs/b.md'] });
 
     expect(stop({}, deps)).toStrictEqual({});
     expect(calls).toHaveLength(3);
   });
 
-  test('stop_hook_active: geen tweede herinnering en niets draaien', () => {
+  test('stop_hook_active: no second reminder and nothing runs', () => {
     const { deps, calls } = fakeDeps({ changed: ['src/a.ts'] });
 
     expect([stop({ stop_hook_active: true }, deps), calls]).toStrictEqual([{}, []]);
   });
 
-  test('alleen niet-code onder src/: gedrag zoals nu (niets)', () => {
+  test('only non-code under src/: behavior as now (nothing)', () => {
     const { deps, calls } = fakeDeps({ changed: ['src/a.css'] });
 
     expect([stop({}, deps), calls]).toStrictEqual([{}, []]);
   });
 });
 
-describe('post-edit: migratie', () => {
+describe('post-edit: migration', () => {
   const edit = (file: string) => ({ tool_name: 'Write', tool_input: { file_path: file } });
 
-  test('nieuwe migratie: context met pnpm db:generate en het snapshot, zonder commando of exit 2', () => {
+  test('new migration: context with pnpm db:generate and the snapshot, without a command or exit 2', () => {
     const { deps, calls } = fakeDeps();
     const result = postEdit(edit(`${ROOT}/db/migrations/20261028120000_tabel.sql`), { root: ROOT, deps });
 
@@ -134,7 +134,7 @@ describe('post-edit: migratie', () => {
   });
 
   test.each([`${ROOT}/db/tests/x.sql`, `${ROOT}/db/migrations/sub/x.sql`, '/elders/db/migrations/x.sql'])(
-    'andere sql (%s): niets',
+    'other sql (%s): nothing',
     (file) => {
       const { deps, calls } = fakeDeps();
 

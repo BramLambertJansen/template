@@ -243,7 +243,7 @@ function bashGroep(map: string, patronen: string[], namenLijst: string[]): Set<n
     encoding: 'utf8',
     maxBuffer: 256 * 1024 * 1024,
   });
-  if (uit.status !== 0) throw new Error(`bash faalde: ${uit.stderr}`);
+  if (uit.status !== 0) throw new Error(`bash failed: ${uit.stderr}`);
   return uit.stdout
     .split('\n')
     .slice(0, patronen.length)
@@ -301,7 +301,7 @@ function codeRegex(patroon: string): RegExp {
 }
 
 describe.skipIf(!bashAanwezig)(
-  'globTekstRegex (het echte pad) en globKlasseRegex tegen bash: de code is nooit nauwer dan bash',
+  'globTekstRegex (the real path) and globKlasseRegex against bash: the code is never narrower than bash',
   () => {
     beforeAll(() => {
       expect(bashVersieregel).toMatch(/^GNU bash, version \d+\.\d+\.\d+\b/);
@@ -312,7 +312,7 @@ describe.skipIf(!bashAanwezig)(
     const pats = patronen();
     const nms = namen();
 
-    test('elke bash-treffer is ook een treffer van de code', () => {
+    test('every bash match is also a match of the code', () => {
       const treffers = bashTreffers(pats, nms);
       const mis: string[] = [];
       let bashJa = 0;
@@ -322,18 +322,18 @@ describe.skipIf(!bashAanwezig)(
           bashJa += 1;
           const naam = nms[Number(naamIndex)]?.naam ?? '';
           if (!regex.test(naam))
-            mis.push(`patroon ${JSON.stringify(item.patroon)} naam ${JSON.stringify(naam)}: bash ja, code nee`);
+            mis.push(`pattern ${JSON.stringify(item.patroon)} name ${JSON.stringify(naam)}: bash yes, code no`);
         }
       });
       expect(bashJa).toBeGreaterThan(1000);
       const paren = pats.reduce((som, item) => som + nms.filter((naam) => naam.groep === item.groep).length, 0);
       expect(paren).toBeGreaterThan(300_000);
-      const patronenMis = [...new Set(mis.map((regel) => regel.split(' naam ')[0]))];
+      const patronenMis = [...new Set(mis.map((regel) => regel.split(' name ')[0]))];
       expect(patronenMis).toEqual([]);
       expect(mis).toEqual([]);
     }, 120_000);
 
-    test('de bash-uitkomst voor de sluiproutes van de reviews is zoals verwacht (controle op het corpus zelf)', () => {
+    test('the bash outcome for the bypass routes from the reviews is as expected (check on the corpus itself)', () => {
       const eigen = [
         { groep: 0, patroon: '.gi[a-[.z.]]' },
         { groep: 0, patroon: '.gi[[.a.]-z]' },
@@ -361,7 +361,7 @@ describe.skipIf(!bashAanwezig)(
     test.each([
       ['.gi[![=a=]]^]', '.git'],
       ['.gi[[=a=]]]', '.gi]'],
-    ])('de code zegt ja voor %s met %s (CI-faallijst)', (patroon, naam) => {
+    ])('the code says yes for %s with %s (CI failure list)', (patroon, naam) => {
       expect(codeRegex(patroon).test(naam)).toBe(true);
     });
 
@@ -371,12 +371,12 @@ describe.skipIf(!bashAanwezig)(
       ['.gi[t[=][x=]', '.git'],
       ['.gi[t[:][x:]', '.git'],
       ['.gi[t[.][x.]', '.git'],
-    ])('de code zegt ja voor %s met %s (misvormd deel slokt een ] op)', (patroon, naam) => {
+    ])('the code says yes for %s with %s (malformed part swallows a ])', (patroon, naam) => {
       expect(codeRegex(patroon).test(naam)).toBe(true);
     });
 
     // `globKlasseRegex` itself: the class covers at least the bash 5.3 reading (`[[=a=]]` plus the rest as literal).
-    test('globKlasseRegex geeft voor `.gi[[=a=]]]` en `.gi[![=a=]]x]` een klasse die minstens de bash-5.3-lezing dekt', () => {
+    test('globKlasseRegex gives for `.gi[[=a=]]]` and `.gi[![=a=]]x]` a class that covers at least the bash 5.3 reading', () => {
       const een = globKlasseRegex('.gi[[=a=]]]', 3);
       const twee = globKlasseRegex('.gi[![=a=]]x]', 3);
       // 5.3: class `[[=a=]]` (end 8) and negation `[![=a=]]` (end 9); a class that reaches further covers that too.
@@ -389,7 +389,7 @@ describe.skipIf(!bashAanwezig)(
     // At command level (review B3): the tokenizer removes escapes and quotes before the conversion, bash reads them as
     // class characters. Raw words with escapes and quotes in a class, against `[[ naam == <ruw woord> ]]` in bash. Fails
     // only when bash matches a self-loading name and `decide` gives no deny for the developer. Falls under the skip above.
-    describe('rolhek (decide): een klasse met escape of aanhaling die bash op een zelfladende naam laat passen', () => {
+    describe('role gate (decide): a class with an escape or quote that bash lets match a self-loading name', () => {
       const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
       const ctx = {
         root: '/repo',
@@ -404,7 +404,7 @@ describe.skipIf(!bashAanwezig)(
         decide({ tool_name: 'Bash', tool_input: { command }, agent_type: 'developer' }, ctx).deny.length > 0;
 
       test.each(RUWE_STAMMEN)(
-        '$naam: elk ruw woord waarop bash past is deny voor de developer',
+        '$naam: every raw word that bash matches is deny for the developer',
         ({ stam, naam, commando }) => {
           const woorden = ruweKlassen().map((klasse) => stam + klasse);
           const treffers = bashRuwTreffers(naam, woorden);
@@ -412,13 +412,13 @@ describe.skipIf(!bashAanwezig)(
           const mis = [...treffers]
             .map((index) => woorden[index] ?? '')
             .filter((woord) => !deny(commando(woord)))
-            .map((woord) => `${commando(woord)}: bash past op ${naam}, geen deny`);
+            .map((woord) => `${commando(woord)}: bash matches ${naam}, no deny`);
           expect(mis).toEqual([]);
         },
         60_000,
       );
 
-      test('de bash-uitkomst voor de B3-routes is zoals verwacht (controle op het corpus zelf)', () => {
+      test('the bash outcome for the B3 routes is as expected (check on the corpus itself)', () => {
         const woorden = [".gi[a'\\'-u]", '.gi[a\\]t]', '.gi[\\!t]'];
         expect([...bashRuwTreffers('.git', woorden)]).toEqual([0, 1, 2]);
       });
@@ -475,7 +475,7 @@ function bashRuwTreffers(naam: string, woorden: string[]): Set<number> {
       encoding: 'utf8',
       maxBuffer: 64 * 1024 * 1024,
     });
-    if (uit.status !== 0) throw new Error(`bash faalde: ${uit.stderr}`);
+    if (uit.status !== 0) throw new Error(`bash failed: ${uit.stderr}`);
     return new Set(
       uit.stdout
         .split('\n')

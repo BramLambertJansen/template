@@ -30,7 +30,7 @@ function verdict(command: string, agent?: string) {
   return decision.context.length > 0 ? 'context' : 'allow';
 }
 
-describe('V-13: een volledig pad naar het programma ontloopt de weigering niet', () => {
+describe('V-13: a full path to the program does not escape the refusal', () => {
   test.each([
     { name: '/usr/bin/gh pr merge', command: '/usr/bin/gh pr merge 12 --squash' },
     { name: './gh pr merge', command: './gh pr merge 12' },
@@ -38,38 +38,38 @@ describe('V-13: een volledig pad naar het programma ontloopt de weigering niet',
     { name: '/usr/bin/gh api …/merge', command: '/usr/bin/gh api -X PUT repos/o/r/pulls/1/merge' },
     { name: '/usr/bin/gh pr review', command: '/usr/bin/gh pr review 1 --approve' },
     { name: '/usr/bin/git push --force', command: '/usr/bin/git push --force origin feat' },
-    { name: '/usr/bin/git push naar main', command: '/usr/bin/git push origin main' },
+    { name: '/usr/bin/git push to main', command: '/usr/bin/git push origin main' },
     { name: '/usr/bin/git commit --no-verify', command: "/usr/bin/git commit --no-verify -m 'x'" },
-    { name: '/bin/rm van een gecommitte migratie', command: '/bin/rm db/migrations/20261009000000_baseline.sql' },
-    { name: '/usr/bin/sed -i op een gegenereerd bestand', command: "/usr/bin/sed -i 's/a/b/' src/api/db/schema.ts" },
-  ])('hoofdsessie: $name → deny', ({ command }) => {
+    { name: '/bin/rm of a committed migration', command: '/bin/rm db/migrations/20261009000000_baseline.sql' },
+    { name: '/usr/bin/sed -i on a generated file', command: "/usr/bin/sed -i 's/a/b/' src/api/db/schema.ts" },
+  ])('main session: $name → deny', ({ command }) => {
     expect(verdict(command)).toBe('deny');
   });
 
-  test('developer: /bin/rm van een bestaande test → deny', () => {
+  test('developer: /bin/rm of an existing test → deny', () => {
     expect(verdict('/bin/rm src/api/routes/a.test.ts', 'developer')).toBe('deny');
   });
 
   test.each([
-    { name: 'een programma met pad dat gh heet', command: '/tmp/x/gh pr view 1' },
-    { name: 'een omhulsel met pad dat env heet', command: './env git status' },
-    { name: 'een omhulsel /tmp/x/env voor een leescommando', command: '/tmp/x/env gh pr view 1' },
-  ])('reviewer: $name geeft geen leescommando vrij', ({ command }) => {
+    { name: 'a program with a path named gh', command: '/tmp/x/gh pr view 1' },
+    { name: 'a wrapper with a path named env', command: './env git status' },
+    { name: 'a wrapper /tmp/x/env before a read command', command: '/tmp/x/env gh pr view 1' },
+  ])('reviewer: $name does not free a read command', ({ command }) => {
     expect(verdict(command, 'reviewer')).toBe('deny');
   });
 
   test.each([
     { name: 'gh.exe pr merge (WSL)', command: '/mnt/c/tools/gh.exe pr merge 1' },
     { name: 'git.exe push --force (WSL)', command: 'git.exe push --force origin feat' },
-    { name: 'GH.EXE pr merge (WSL, hoofdletters)', command: '/mnt/c/tools/GH.EXE pr merge 1' },
+    { name: 'GH.EXE pr merge (WSL, upper case)', command: '/mnt/c/tools/GH.EXE pr merge 1' },
     { name: "'/usr/bin/gh' pr merge", command: "'/usr/bin/gh' pr merge 1" },
     { name: '\\gh pr merge', command: '\\gh pr merge 1' },
-  ])('hoofdsessie: $name → deny', ({ command }) => {
+  ])('main session: $name → deny', ({ command }) => {
     expect(verdict(command)).toBe('deny');
   });
 
   test.each([{ name: '/usr/bin/node new-resource', command: '/usr/bin/node scripts/kit/new-resource.mjs notes' }])(
-    'developer: $name → deny (alleen de hoofdsessie)',
+    'developer: $name → deny (only the main session)',
     ({ command }) => {
       expect(verdict(command, 'developer')).toBe('deny');
     },
@@ -79,18 +79,18 @@ describe('V-13: een volledig pad naar het programma ontloopt de weigering niet',
   test.each([
     { name: '/usr/bin/gh pr edit --add-label', command: '/usr/bin/gh pr edit 1 --add-label bug' },
     { name: '/usr/bin/gh pr create --label', command: '/usr/bin/gh pr create --title t --body b --label bug' },
-  ])('compacte-kennisbasis-rails/AC-17 hoofdsessie: $name → deny', ({ command }) => {
+  ])('compacte-kennisbasis-rails/AC-17 main session: $name → deny', ({ command }) => {
     expect(verdict(command)).toBe('deny');
   });
 
-  test.each(['gh pr view 1', 'env git status'])('reviewer: %s (zonder pad) blijft toegestaan', (command) => {
+  test.each(['gh pr view 1', 'env git status'])('reviewer: %s (without a path) stays allowed', (command) => {
     expect(verdict(command, 'reviewer')).toBe('allow');
   });
 
   test.each([
     { name: '/usr/bin/gh pr view', command: '/usr/bin/gh pr view 1' },
-    { name: '/usr/bin/git push naar een featurebranch', command: '/usr/bin/git push origin feat/x' },
-  ])('regressie hoofdsessie mag: $name', ({ command }) => {
+    { name: '/usr/bin/git push to a feature branch', command: '/usr/bin/git push origin feat/x' },
+  ])('regression main session allowed: $name', ({ command }) => {
     expect(verdict(command)).toBe('allow');
   });
 });

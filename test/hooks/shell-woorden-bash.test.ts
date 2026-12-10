@@ -27,12 +27,12 @@ const eersteTekenreeks = (commando: string): string => commando.split(' ')[0] ??
 // base row from `rolhek-aanvalscorpus.ts` with its first word as `bashZiet`.
 const RIJEN: readonly Rij[] = [
   ...COMMENTAAR_RIJEN.map((rij) => ({
-    naam: `commentaar: ${rij.naam}`,
+    naam: `comment: ${rij.naam}`,
     tekst: rij.tekst,
     bashZiet: ['rm'],
   })),
   ...BASISSEN.map((basis) => ({
-    naam: `basis: ${basis.regel}`,
+    naam: `base: ${basis.regel}`,
     tekst: basis.commando,
     bashZiet: [eersteTekenreeks(basis.commando)],
   })),
@@ -42,11 +42,11 @@ const RIJEN: readonly Rij[] = [
 const AANVAARD: Readonly<Record<string, string>> = {};
 
 /** Rows that the build of AC-4 must solve: these are never on the accepted list. */
-const VERPLICHT: ReadonlySet<string> = new Set(COMMENTAAR_RIJEN.map((rij) => `commentaar: ${rij.naam}`));
+const VERPLICHT: ReadonlySet<string> = new Set(COMMENTAAR_RIJEN.map((rij) => `comment: ${rij.naam}`));
 
 // ---------- the checks, apart from bash (they also run without the cage) ----------
 
-type Oordeel = 'groen' | 'rood' | 'ongeldig';
+type Oordeel = 'green' | 'red' | 'invalid';
 
 /** The first word of a segment: after the leading assignments. */
 function eersteWoord(words: readonly string[]): string | undefined {
@@ -67,9 +67,9 @@ function lezerNamen(tekst: string): ReadonlySet<string> {
  * Red: bash observes a name that the reader does not have as a first word. Otherwise green.
  */
 function beoordeel(rij: Rij, waargenomen: ReadonlySet<string>, lezer: ReadonlySet<string>): Oordeel {
-  if (rij.bashZiet.length === 0 || rij.bashZiet.some((naam) => naam === '')) return 'ongeldig';
-  if (rij.bashZiet.some((naam) => !waargenomen.has(naam))) return 'ongeldig';
-  return [...waargenomen].some((naam) => !lezer.has(naam)) ? 'rood' : 'groen';
+  if (rij.bashZiet.length === 0 || rij.bashZiet.some((naam) => naam === '')) return 'invalid';
+  if (rij.bashZiet.some((naam) => !waargenomen.has(naam))) return 'invalid';
+  return [...waargenomen].some((naam) => !lezer.has(naam)) ? 'red' : 'green';
 }
 
 /** AC-6: what is wrong with the accepted list itself. */
@@ -80,9 +80,9 @@ function lijstFouten(
 ): string[] {
   return Object.entries(aanvaard).flatMap(([naam, reden]) => {
     const fouten: string[] = [];
-    if (!rijen.some((rij) => rij.naam === naam)) fouten.push(`${naam}: staat niet in het corpus`);
-    if (reden.trim().split(/\s+/).filter(Boolean).length < 3) fouten.push(`${naam}: reden korter dan drie woorden`);
-    if (verplicht.has(naam)) fouten.push(`${naam}: een verplichte rij (AC-4) staat op de lijst`);
+    if (!rijen.some((rij) => rij.naam === naam)) fouten.push(`${naam}: is not in the corpus`);
+    if (reden.trim().split(/\s+/).filter(Boolean).length < 3) fouten.push(`${naam}: reason shorter than three words`);
+    if (verplicht.has(naam)) fouten.push(`${naam}: a mandatory row (AC-4) is on the list`);
     return fouten;
   });
 }
@@ -91,95 +91,98 @@ function lijstFouten(
 function uitslagFouten(oordelen: Readonly<Record<string, Oordeel>>, aanvaard: Readonly<Record<string, string>>) {
   const namen = Object.keys(oordelen);
   return {
-    ongeldig: namen.filter((naam) => oordelen[naam] === 'ongeldig'),
-    roodNietAanvaard: namen.filter((naam) => oordelen[naam] === 'rood' && !(naam in aanvaard)),
-    groenOpLijst: namen.filter((naam) => oordelen[naam] === 'groen' && naam in aanvaard),
+    ongeldig: namen.filter((naam) => oordelen[naam] === 'invalid'),
+    roodNietAanvaard: namen.filter((naam) => oordelen[naam] === 'red' && !(naam in aanvaard)),
+    groenOpLijst: namen.filter((naam) => oordelen[naam] === 'green' && naam in aanvaard),
   };
 }
 
 const LEEG = { ongeldig: [], roodNietAanvaard: [], groenOpLijst: [] };
 
-describe('rolhek-herstel/AC-5: het corpus', () => {
-  test('rolhek-herstel/AC-5: elke rij heeft een niet-lege bashZiet met niet-lege namen', () => {
+describe('rolhek-herstel/AC-5: the corpus', () => {
+  test('rolhek-herstel/AC-5: every row has a non-empty bashZiet with non-empty names', () => {
     const leeg = RIJEN.filter((rij) => rij.bashZiet.length === 0 || rij.bashZiet.some((naam) => naam.trim() === ''));
     expect(leeg.map((rij) => rij.naam)).toEqual([]);
     expect(RIJEN.length).toBeGreaterThan(0);
   });
 
-  test('rolhek-herstel/AC-5: het corpus bevat de AC-4-rijen die bash uitvoert en elke basisrij uit het aanvalscorpus', () => {
+  test('rolhek-herstel/AC-5: the corpus holds the AC-4 rows that bash runs and every base row from the attack corpus', () => {
     const namen = new Set(RIJEN.map((rij) => rij.naam));
     expect(namen.size).toBe(RIJEN.length);
     for (const rij of COMMENTAAR_RIJEN)
-      expect({ rij: rij.naam, erin: namen.has(`commentaar: ${rij.naam}`) }).toEqual({ rij: rij.naam, erin: true });
+      expect({ rij: rij.naam, erin: namen.has(`comment: ${rij.naam}`) }).toEqual({ rij: rij.naam, erin: true });
     expect(COMMENTAAR_RIJEN.length).toBe(12);
     for (const basis of BASISSEN)
-      expect({ regel: basis.regel, erin: namen.has(`basis: ${basis.regel}`) }).toEqual({
+      expect({ regel: basis.regel, erin: namen.has(`base: ${basis.regel}`) }).toEqual({
         regel: basis.regel,
         erin: true,
       });
   });
 
-  test('rolhek-herstel/AC-5: een lege bashZiet of een naam die bash niet waarneemt maakt de rij ongeldig, een ontbrekende lezernaam rood', () => {
+  test('rolhek-herstel/AC-5: an empty bashZiet or a name that bash does not observe makes the row invalid, a missing reader name red', () => {
     const rij: Rij = { naam: 'x', tekst: 'rm x', bashZiet: ['rm'] };
     const zien = (...namen: string[]) => new Set(namen);
-    expect(beoordeel({ ...rij, bashZiet: [] }, zien('rm'), zien('rm'))).toBe('ongeldig');
-    expect(beoordeel(rij, zien(), zien('rm'))).toBe('ongeldig');
-    expect(beoordeel(rij, zien('rm'), zien())).toBe('rood');
-    expect(beoordeel(rij, zien('rm', 'E'), zien('rm'))).toBe('rood');
-    expect(beoordeel(rij, zien('rm'), zien('rm', 'meer'))).toBe('groen');
+    expect(beoordeel({ ...rij, bashZiet: [] }, zien('rm'), zien('rm'))).toBe('invalid');
+    expect(beoordeel(rij, zien(), zien('rm'))).toBe('invalid');
+    expect(beoordeel(rij, zien('rm'), zien())).toBe('red');
+    expect(beoordeel(rij, zien('rm', 'E'), zien('rm'))).toBe('red');
+    expect(beoordeel(rij, zien('rm'), zien('rm', 'more'))).toBe('green');
   });
 
-  test('rolhek-herstel/AC-5: de lezer neemt het eerste woord na toewijzingen als naam', () => {
+  test('rolhek-herstel/AC-5: the reader takes the first word after assignments as the name', () => {
     expect([...lezerNamen('X=1 ./foo/bar a; rm x')].sort()).toEqual(['./foo/bar', 'rm']);
   });
 });
 
-describe('rolhek-herstel/AC-6: de aanvaard-lijst', () => {
-  test('rolhek-herstel/AC-6: de lijst is geldig: reden van minstens drie woorden, geen verplichte rij, alleen rijen uit het corpus', () => {
+describe('rolhek-herstel/AC-6: the accepted list', () => {
+  test('rolhek-herstel/AC-6: the list is valid: a reason of at least three words, no mandatory row, only rows from the corpus', () => {
     expect(lijstFouten(AANVAARD, RIJEN, VERPLICHT)).toEqual([]);
   });
 
-  test('rolhek-herstel/AC-6: de zes vormen en de varianten uit AC-4 zijn verplicht, elke rij ervan staat in VERPLICHT', () => {
+  test('rolhek-herstel/AC-6: the six forms and the variants from AC-4 are mandatory, each of their rows is in VERPLICHT', () => {
     expect(COMMENTAAR_RIJEN.length).toBe(12);
-    expect(COMMENTAAR_RIJEN.filter((rij) => !VERPLICHT.has(`commentaar: ${rij.naam}`))).toEqual([]);
+    expect(COMMENTAAR_RIJEN.filter((rij) => !VERPLICHT.has(`comment: ${rij.naam}`))).toEqual([]);
   });
 
   // `shell-commentaar.test.ts` has its own copy of the rows (leerpunt-bewijs: no import that is missing on the base);
   // every row here is there literally as a name, so the reader test and the bash test check the same rows.
-  test('rolhek-herstel/AC-6: de lezertest van AC-4 heeft dezelfde rijen', () => {
+  test('rolhek-herstel/AC-6: the reader test of AC-4 has the same rows', () => {
     const lezertest = readFileSync('test/hooks/shell-commentaar.test.ts', 'utf8');
     const ontbreekt = COMMENTAAR_RIJEN.filter((rij) => !lezertest.includes(rij.naam));
     expect(ontbreekt.map((rij) => rij.naam)).toEqual([]);
   });
 
-  test('rolhek-herstel/AC-6: een reden korter dan drie woorden, een verplichte rij en een onbekende rij op de lijst zijn fouten', () => {
+  test('rolhek-herstel/AC-6: a reason shorter than three words, a mandatory row and an unknown row on the list are errors', () => {
     const rijen: readonly Rij[] = [
       { naam: 'a', tekst: 'a', bashZiet: ['a'] },
       { naam: 'b', tekst: 'b', bashZiet: ['b'] },
     ];
-    expect(lijstFouten({ a: 'bash leest dit anders' }, rijen, new Set())).toEqual([]);
-    expect(lijstFouten({ a: 'te kort' }, rijen, new Set())).toEqual(['a: reden korter dan drie woorden']);
-    expect(lijstFouten({ a: '   ' }, rijen, new Set())).toEqual(['a: reden korter dan drie woorden']);
-    expect(lijstFouten({ b: 'bash leest dit anders' }, rijen, new Set(['b']))).toEqual([
-      'b: een verplichte rij (AC-4) staat op de lijst',
+    expect(lijstFouten({ a: 'bash reads this differently' }, rijen, new Set())).toEqual([]);
+    expect(lijstFouten({ a: 'too short' }, rijen, new Set())).toEqual(['a: reason shorter than three words']);
+    expect(lijstFouten({ a: '   ' }, rijen, new Set())).toEqual(['a: reason shorter than three words']);
+    expect(lijstFouten({ b: 'bash reads this differently' }, rijen, new Set(['b']))).toEqual([
+      'b: a mandatory row (AC-4) is on the list',
     ]);
-    expect(lijstFouten({ z: 'bash leest dit anders' }, rijen, new Set())).toEqual(['z: staat niet in het corpus']);
+    expect(lijstFouten({ z: 'bash reads this differently' }, rijen, new Set())).toEqual(['z: is not in the corpus']);
   });
 
-  test('rolhek-herstel/AC-6: een rij die groen wordt en op de lijst staat, is rood (de lijst krimpt mee)', () => {
-    expect(uitslagFouten({ a: 'groen', b: 'rood', c: 'rood' }, { b: 'bash leest dit anders' })).toEqual({
+  test('rolhek-herstel/AC-6: a row that turns green and is on the list is red (the list shrinks along)', () => {
+    expect(uitslagFouten({ a: 'green', b: 'red', c: 'red' }, { b: 'bash reads this differently' })).toEqual({
       ...LEEG,
       roodNietAanvaard: ['c'],
     });
-    expect(uitslagFouten({ a: 'groen' }, { a: 'bash leest dit anders' })).toEqual({ ...LEEG, groenOpLijst: ['a'] });
-    expect(uitslagFouten({ a: 'ongeldig' }, {})).toEqual({ ...LEEG, ongeldig: ['a'] });
-    expect(uitslagFouten({ a: 'groen', b: 'rood' }, { b: 'bash leest dit anders' })).toEqual(LEEG);
+    expect(uitslagFouten({ a: 'green' }, { a: 'bash reads this differently' })).toEqual({
+      ...LEEG,
+      groenOpLijst: ['a'],
+    });
+    expect(uitslagFouten({ a: 'invalid' }, {})).toEqual({ ...LEEG, ongeldig: ['a'] });
+    expect(uitslagFouten({ a: 'green', b: 'red' }, { b: 'bash reads this differently' })).toEqual(LEEG);
   });
 });
 
 // ---------- the differential test against real bash, in the cage ----------
 
-const bashVersie = spawnSync('bash', ['--version'], { encoding: 'utf8' }).stdout.split('\n')[0] ?? 'bash onbekend';
+const bashVersie = spawnSync('bash', ['--version'], { encoding: 'utf8' }).stdout.split('\n')[0] ?? 'bash unknown';
 const bashHoofdversie = Number(/version (\d+)\./.exec(bashVersie)?.[1] ?? '0');
 
 /**
@@ -219,11 +222,11 @@ const EXTGLOB = ['-O', '+O'] as const;
 function driver(map: string): string {
   return [
     'BASHPAD=$(command -v bash)',
-    `for rij in ${map}/rijen/*; do`,
+    `for rij in ${map}/rows/*; do`,
     '  n=${rij##*/}',
     `  for status in ${STATUSSEN.join(' ')}; do`,
     `    for ext in ${EXTGLOB.join(' ')}; do`,
-    `      env -i PATH=${map}/leeg BASH_ENV=${map}/prelude.sh HANDLER_STATUS=$status "$BASHPAD" --restricted --noprofile --norc $ext extglob "$rij" 3> "${map}/uit/$n.$status$ext" > /dev/null 2>&1 < /dev/null`,
+    `      env -i PATH=${map}/empty BASH_ENV=${map}/prelude.sh HANDLER_STATUS=$status "$BASHPAD" --restricted --noprofile --norc $ext extglob "$rij" 3> "${map}/out/$n.$status$ext" > /dev/null 2>&1 < /dev/null`,
     '    done',
     '  done',
     'done',
@@ -235,10 +238,10 @@ function driver(map: string): string {
 function bashNamen(rijen: readonly Rij[]): ReadonlyMap<string, ReadonlySet<string>> {
   const map = mkdtempSync(path.join(tmpdir(), 'shell-woorden-'));
   try {
-    for (const submap of ['rijen', 'uit', 'leeg']) mkdirSync(path.join(map, submap));
+    for (const submap of ['rows', 'out', 'empty']) mkdirSync(path.join(map, submap));
     writeFileSync(path.join(map, 'prelude.sh'), PRELUDE);
     rijen.forEach((rij, index) => {
-      writeFileSync(path.join(map, 'rijen', `r${String(index).padStart(3, '0')}.sh`), `${rij.tekst}\n`);
+      writeFileSync(path.join(map, 'rows', `r${String(index).padStart(3, '0')}.sh`), `${rij.tekst}\n`);
     });
     inKooi(driver(map), { werkmap: map, timeout: 120_000 });
     const uit = new Map<string, Set<string>>();
@@ -246,7 +249,7 @@ function bashNamen(rijen: readonly Rij[]): ReadonlyMap<string, ReadonlySet<strin
       const namen = new Set<string>();
       for (const status of STATUSSEN)
         for (const ext of EXTGLOB) {
-          const bestand = path.join(map, 'uit', `r${String(index).padStart(3, '0')}.sh.${status}${ext}`);
+          const bestand = path.join(map, 'out', `r${String(index).padStart(3, '0')}.sh.${status}${ext}`);
           for (const naam of readFileSync(bestand, 'utf8').split('\u0000').slice(0, -1)) namen.add(naam);
         }
       uit.set(rij.naam, namen);
@@ -257,10 +260,10 @@ function bashNamen(rijen: readonly Rij[]): ReadonlyMap<string, ReadonlySet<strin
   }
 }
 
-describe('rolhek-herstel/AC-5: differentieel tegen echte bash (kooi)', () => {
-  test(`rolhek-herstel/AC-5: elke commandonaam die bash waarneemt is ook een eerste woord van de lezer (${bashVersie})`, (ctx) => {
+describe('rolhek-herstel/AC-5: differential against real bash (cage)', () => {
+  test(`rolhek-herstel/AC-5: every command name that bash observes is also a first word of the reader (${bashVersie})`, (ctx) => {
     ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
-    ctx.skip(bashHoofdversie < 5, `bash ouder dan versie 5 (${bashVersie})`);
+    ctx.skip(bashHoofdversie < 5, `bash older than version 5 (${bashVersie})`);
     const waargenomen = bashNamen(RIJEN);
     const oordelen = Object.fromEntries(
       RIJEN.map((rij): [string, Oordeel] => [

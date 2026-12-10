@@ -16,13 +16,13 @@ function opPad(naam: string): string {
       // next directory
     }
   }
-  throw new Error(`${naam} niet op PATH`);
+  throw new Error(`${naam} not on PATH`);
 }
 
 // Developer convenience 7: the Claude Code status line shows branch, lag, changes, the local stack and the model.
 
 describe('poorten', () => {
-  test('zonder .env.local: de standaardpoorten van scripts/doctor.sh', () => {
+  test('without .env.local: the default ports of scripts/doctor.sh', () => {
     expect(poorten(null)).toStrictEqual([
       { naam: 'Postgres', poort: 54322 },
       { naam: 'Mailpit', poort: 54324 },
@@ -31,7 +31,7 @@ describe('poorten', () => {
     ]);
   });
 
-  test('uit .env.local: laatste regel wint, ongeldige of ingesprongen regels tellen niet', () => {
+  test('from .env.local: the last line wins, invalid or indented lines do not count', () => {
     const envLocal = [
       'PG_PORT=6000',
       'API_PORT=9000',
@@ -54,17 +54,17 @@ describe('poorten', () => {
 });
 
 describe('statusregel', () => {
-  test('alle delen, in volgorde', () => {
+  test('all parts, in order', () => {
     expect(statusregel({ branch: 'feat/x', achter: 3, gewijzigd: 2, uit: ['API', 'Web'], model: 'Opus' })).toBe(
       'feat/x · 3 behind main · 2 changed · stack ✗ (API, Web) · Opus',
     );
   });
 
-  test('niets achter, niets gewijzigd, stack draait, geen model', () => {
+  test('nothing behind, nothing changed, stack running, no model', () => {
     expect(statusregel({ branch: 'main', achter: 0, gewijzigd: 0, uit: [] })).toBe('main · stack ✓');
   });
 
-  test('onbekende achterstand valt weg', () => {
+  test('an unknown lag drops out', () => {
     expect(statusregel({ branch: 'feat/y', achter: null, gewijzigd: 1, uit: ['Postgres'], model: 'Sonnet' })).toBe(
       'feat/y · 1 changed · stack ✗ (Postgres) · Sonnet',
     );
@@ -94,7 +94,7 @@ function fixture() {
   writeFileSync(path.join(repo, 'a.txt'), 'a\n');
   git(repo, 'add', '.');
   git(repo, 'commit', '-qm', 'a');
-  writeFileSync(path.join(repo, 'nieuw.txt'), 'n\n');
+  writeFileSync(path.join(repo, 'new.txt'), 'n\n');
   const bin = path.join(basis, 'bin');
   mkdirSync(bin);
   const log = path.join(basis, 'git.log');
@@ -117,7 +117,7 @@ function entry(input: string, cwd: string, bin: string) {
 }
 
 describe('entry rails/hooks/statusregel.mjs', () => {
-  test('één regel met branch, wijzigingen, stackstatus en model; geen fetch', () => {
+  test('one line with branch, changes, stack status and model; no fetch', () => {
     const { repo, bin, log } = fixture();
     const result = entry(JSON.stringify({ cwd: repo, model: { display_name: 'Opus' } }), repo, bin);
 
@@ -133,7 +133,7 @@ describe('entry rails/hooks/statusregel.mjs', () => {
     expect(readFileSync(log, 'utf8')).not.toMatch(/(^|\s)fetch(\s|$)/m);
   });
 
-  test.each(['', 'kapot{'])('kapotte payload (%j): exit 0', (input) => {
+  test.each(['', 'broken{'])('broken payload (%j): exit 0', (input) => {
     const { repo, bin } = fixture();
 
     expect(entry(input, repo, bin).status).toBe(0);

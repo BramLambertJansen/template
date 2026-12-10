@@ -35,17 +35,17 @@ function isRunResult(value: unknown): value is RunResult {
 
 /** Loads `createRun` and makes the `run` for `root`; if it is missing, the test fails on an assertion with the reason. */
 async function laadRunCommand(): Promise<(command: string, args: readonly string[], timeout?: number) => RunResult> {
-  expect(existsSync(RUN_MODULE), 'rails/hooks/lib/run.mjs bestaat nog niet (export createRun)').toBe(true);
+  expect(existsSync(RUN_MODULE), 'rails/hooks/lib/run.mjs does not exist yet (export createRun)').toBe(true);
   const module: unknown = await import(pathToFileURL(RUN_MODULE).href);
   const createRun =
     typeof module === 'object' && module !== null && 'createRun' in module ? module.createRun : undefined;
-  expect(typeof createRun, 'rails/hooks/lib/run.mjs exporteert createRun niet').toBe('function');
-  if (typeof createRun !== 'function') throw new Error('createRun ontbreekt');
+  expect(typeof createRun, 'rails/hooks/lib/run.mjs does not export createRun').toBe('function');
+  if (typeof createRun !== 'function') throw new Error('createRun is missing');
   const run: unknown = Reflect.apply(createRun, undefined, [root]);
-  if (typeof run !== 'function') throw new Error('createRun geeft geen functie');
+  if (typeof run !== 'function') throw new Error('createRun does not return a function');
   return (command, args, timeout) => {
     const result: unknown = Reflect.apply(run, undefined, [command, args, timeout === undefined ? {} : { timeout }]);
-    if (!isRunResult(result)) throw new Error('run geeft geen { code, output }');
+    if (!isRunResult(result)) throw new Error('run does not return { code, output }');
     return result;
   };
 }
@@ -63,22 +63,22 @@ afterAll(() => {
   for (const dir of tmpDirs) rmSync(dir, { recursive: true, force: true });
 });
 
-describe('werkstraat run: een proces dat wel startte maar is afgebroken', () => {
-  test('timeout: meldt "afgebroken na <ms> ms: <commando>" en houdt de gedeeltelijke stdout en stderr', async () => {
+describe('werkstraat run: a process that did start but was aborted', () => {
+  test('timeout: reports "aborted after <ms> ms: <commando>" and keeps the partial stdout and stderr', async () => {
     const run = await laadRunCommand();
     const script =
-      'process.stdout.write("deel-stdout\\n"); process.stderr.write("deel-stderr\\n"); setTimeout(() => {}, 60000);';
+      'process.stdout.write("partial-stdout\\n"); process.stderr.write("partial-stderr\\n"); setTimeout(() => {}, 60000);';
 
     const result = run(process.execPath, ['-e', script], 1500);
 
     expect(result.code).toBe(1);
     expect(result.output).toContain(`aborted after 1500 ms: ${process.execPath}`);
-    expect(result.output).toContain('deel-stdout');
-    expect(result.output).toContain('deel-stderr');
+    expect(result.output).toContain('partial-stdout');
+    expect(result.output).toContain('partial-stderr');
     expect(result.output).not.toContain('could not start');
   });
 
-  test('timeout: noemt de timeout die is meegegeven, niet een vaste waarde', async () => {
+  test('timeout: names the timeout that was passed, not a fixed value', async () => {
     const run = await laadRunCommand();
 
     const result = run(process.execPath, ['-e', 'setTimeout(() => {}, 60000);'], 700);
@@ -88,16 +88,16 @@ describe('werkstraat run: een proces dat wel startte maar is afgebroken', () => 
     expect(result.output).not.toContain('aborted after 1500 ms');
   });
 
-  test('maxBuffer (ENOBUFS): meldt "uitvoer te groot: <commando>" en houdt de uitvoer tot de grens', async () => {
+  test('maxBuffer (ENOBUFS): reports "output too large: <commando>" and keeps the output up to the limit', async () => {
     const run = await laadRunCommand();
     // More than the 32 MiB maxBuffer of run; the head is at the front and so survives in the partial output.
-    const script = 'process.stdout.write("begin-uitvoer\\n"); process.stdout.write("x".repeat(40 * 1024 * 1024));';
+    const script = 'process.stdout.write("begin-output\\n"); process.stdout.write("x".repeat(40 * 1024 * 1024));';
 
     const result = run(process.execPath, ['-e', script]);
 
     expect(result.code).toBe(1);
     expect(result.output).toContain(`output too large: ${process.execPath}`);
-    expect(result.output).toContain('begin-uitvoer');
+    expect(result.output).toContain('begin-output');
     expect(result.output).not.toContain('could not start');
     expect(result.output).not.toContain('aborted after');
   });
@@ -106,43 +106,46 @@ describe('werkstraat run: een proces dat wel startte maar is afgebroken', () => 
   // is at the end: at the front it would drop out of the message with a lot of output (review point on #798).
   test.each([
     {
-      naam: 'een timeout',
-      script: 'for (let i = 0; i < 200; i += 1) console.log("regel " + i); setTimeout(() => {}, 60_000);',
+      naam: 'a timeout',
+      script: 'for (let i = 0; i < 200; i += 1) console.log("line " + i); setTimeout(() => {}, 60_000);',
       timeout: 1500,
       melding: 'aborted after 1500 ms',
     },
     {
-      naam: 'te veel uitvoer',
-      script: 'process.stdout.write(("regel\\n").repeat(8 * 1024 * 1024));',
+      naam: 'too much output',
+      script: 'process.stdout.write(("line\\n").repeat(8 * 1024 * 1024));',
       timeout: undefined,
       melding: 'output too large',
     },
-  ])('$naam met veel regels: de foutregel overleeft de inkorting van de hook', async ({ script, timeout, melding }) => {
-    const run = await laadRunCommand();
+  ])(
+    '$naam with many lines: the error line survives the truncation by the hook',
+    async ({ script, timeout, melding }) => {
+      const run = await laadRunCommand();
 
-    const result = run(process.execPath, ['-e', script], timeout);
+      const result = run(process.execPath, ['-e', script], timeout);
 
-    expect(result.code).toBe(1);
-    expect(result.output.split('\n').length).toBeGreaterThan(50);
-    expect(lastLines(result.output, 5)).toContain(melding);
-  });
+      expect(result.code).toBe(1);
+      expect(result.output.split('\n').length).toBeGreaterThan(50);
+      expect(lastLines(result.output, 5)).toContain(melding);
+    },
+  );
 });
 
-describe('werkstraat run: een proces dat niet startte houdt "kon niet starten"', () => {
-  test('ENOENT: een commando dat niet bestaat meldt "kon niet starten: <commando> (ENOENT)" met code 1', async () => {
+describe('werkstraat run: a process that did not start keeps "could not start"', () => {
+  test('ENOENT: a command that does not exist reports "could not start: <commando> (ENOENT)" with code 1', async () => {
     const run = await laadRunCommand();
 
-    const result = run('werkstraat-bestaat-niet-xyz', ['--versie']);
+    const result = run('werkstraat-does-not-exist-xyz', ['--version']);
 
     expect(result.code).toBe(1);
-    expect(result.output).toContain('could not start: werkstraat-bestaat-niet-xyz (ENOENT)');
+    expect(result.output).toContain('could not start: werkstraat-does-not-exist-xyz (ENOENT)');
     expect(result.output).not.toContain('aborted after');
     expect(result.output).not.toContain('output too large');
   });
 
-  test('EACCES: een bestand zonder uitvoerrechten meldt "kon niet starten: <commando> (EACCES)" met code 1', async () => {
+  test('EACCES: a file without execute permission reports "could not start: <commando> (EACCES)" with code 1', async () => {
     const run = await laadRunCommand();
-    const script = path.join(tijdelijkeMap('werkstraat-afgebroken-eacces-'), 'geen-rechten.sh');
+    const script = path.join(tijdelijkeMap('werkstraat-afgebroken-eacces-'), 'no-permission.sh');
     writeFileSync(script, '#!/bin/sh\nexit 0\n');
     chmodSync(script, 0o644);
 
@@ -153,16 +156,16 @@ describe('werkstraat run: een proces dat niet startte houdt "kon niet starten"',
     expect(result.output).not.toContain('aborted after');
   });
 
-  test('een gewoon rood proces houdt zijn eigen exitcode en uitvoer, zonder foutmelding van run', async () => {
+  test('a plain red process keeps its own exit code and output, without an error message from run', async () => {
     const run = await laadRunCommand();
 
     const result = run(
       process.execPath,
-      ['-e', 'process.stdout.write("uit\\n"); process.stderr.write("err\\n"); process.exit(3);'],
+      ['-e', 'process.stdout.write("out\\n"); process.stderr.write("err\\n"); process.exit(3);'],
       5000,
     );
 
     expect(result.code).toBe(3);
-    expect(result.output).toBe('uit\nerr\n');
+    expect(result.output).toBe('out\nerr\n');
   });
 });

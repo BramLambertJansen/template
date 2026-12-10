@@ -26,46 +26,46 @@ function vormfouten(result: { exitCode: number | null; stdout: string }): string
   try {
     parsed = JSON.parse(result.stdout);
   } catch {
-    return [...fouten, `stdout is geen JSON: ${result.stdout}`];
+    return [...fouten, `stdout is not JSON: ${result.stdout}`];
   }
   const buiten = keysOf(parsed);
-  if (buiten.length === 0) fouten.push('stdout is geen niet-leeg JSON-object');
-  fouten.push(...buiten.filter((key) => !BUITEN.includes(key)).map((key) => `onbekende sleutel ${key}`));
+  if (buiten.length === 0) fouten.push('stdout is not a non-empty JSON object');
+  fouten.push(...buiten.filter((key) => !BUITEN.includes(key)).map((key) => `unknown key ${key}`));
   const binnen = child(parsed, 'hookSpecificOutput');
   fouten.push(
     ...keysOf(binnen)
       .filter((key) => !BINNEN.includes(key))
-      .map((key) => `onbekende binnensleutel ${key}`),
+      .map((key) => `unknown inner key ${key}`),
   );
-  if (child(binnen, 'hookEventName') !== 'PreToolUse') fouten.push('hookEventName is niet PreToolUse');
+  if (child(binnen, 'hookEventName') !== 'PreToolUse') fouten.push('hookEventName is not PreToolUse');
   return fouten;
 }
 
-describe('rolhek-dicht/AC-4: uitvoer(decision) per vorm', () => {
+describe('rolhek-dicht/AC-4: uitvoer(decision) per form', () => {
   const VORMEN = [
-    { vorm: 'deny', decision: { deny: ['push naar main is verboden', 'tweede reden'], ask: [], context: [] } },
+    { vorm: 'deny', decision: { deny: ['push to main is forbidden', 'second reason'], ask: [], context: [] } },
     { vorm: 'ask', decision: { deny: [], ask: ['a', 'b'], context: [] } },
     { vorm: 'allow', decision: { deny: [], ask: [], context: [], allow: true } },
-    { vorm: 'alleen context', decision: { deny: [], ask: [], context: ['c1', 'c2'] } },
+    { vorm: 'context only', decision: { deny: [], ask: [], context: ['c1', 'c2'] } },
     { vorm: 'ask+context', decision: { deny: [], ask: ['a'], context: ['c'] } },
-    { vorm: 'leeg', decision: { deny: [], ask: [], context: [] } },
+    { vorm: 'empty', decision: { deny: [], ask: [], context: [] } },
   ];
 
-  test.each(VORMEN)('rolhek-dicht/AC-4: $vorm voldoet aan de vormregels', ({ decision }) => {
+  test.each(VORMEN)('rolhek-dicht/AC-4: $vorm meets the form rules', ({ decision }) => {
     expect(vormfouten(uitvoer(decision))).toStrictEqual([]);
   });
 
-  test('rolhek-dicht/AC-4: deny geeft exit 2, lege stdout en per reden een stderr-regel', () => {
-    expect(uitvoer({ deny: ['push naar main is verboden', 'tweede reden'], ask: ['a'], context: ['c'] })).toStrictEqual(
+  test('rolhek-dicht/AC-4: deny gives exit 2, empty stdout and one stderr line per reason', () => {
+    expect(uitvoer({ deny: ['push to main is forbidden', 'second reason'], ask: ['a'], context: ['c'] })).toStrictEqual(
       {
         exitCode: 2,
         stdout: '',
-        stderr: 'rolhek: push naar main is verboden\nrolhek: tweede reden\n',
+        stderr: 'rolhek: push to main is forbidden\nrolhek: second reason\n',
       },
     );
   });
 
-  test('rolhek-dicht/AC-4: ask geeft permissionDecision ask met de redenen samengevoegd met "; "', () => {
+  test('rolhek-dicht/AC-4: ask gives permissionDecision ask with the reasons joined with "; "', () => {
     const result = uitvoer({ deny: [], ask: ['a', 'b'], context: [] });
 
     expect(result.exitCode).toBe(0);
@@ -75,7 +75,7 @@ describe('rolhek-dicht/AC-4: uitvoer(decision) per vorm', () => {
     });
   });
 
-  test('rolhek-dicht/AC-4: allow geeft permissionDecision allow zonder reden', () => {
+  test('rolhek-dicht/AC-4: allow gives permissionDecision allow without a reason', () => {
     const result = uitvoer({ deny: [], ask: [], context: [], allow: true });
 
     expect(result.exitCode).toBe(0);
@@ -84,7 +84,7 @@ describe('rolhek-dicht/AC-4: uitvoer(decision) per vorm', () => {
     });
   });
 
-  test('rolhek-dicht/AC-4: alleen context geeft additionalContext samengevoegd met een regeleinde', () => {
+  test('rolhek-dicht/AC-4: context only gives additionalContext joined with a line break', () => {
     const result = uitvoer({ deny: [], ask: [], context: ['c1', 'c2'] });
 
     expect(result.exitCode).toBe(0);
@@ -93,7 +93,7 @@ describe('rolhek-dicht/AC-4: uitvoer(decision) per vorm', () => {
     });
   });
 
-  test('rolhek-dicht/AC-4: ask+context geeft beide, en ask wint van allow', () => {
+  test('rolhek-dicht/AC-4: ask+context gives both, and ask wins over allow', () => {
     const result = uitvoer({ deny: [], ask: ['a'], context: ['c'], allow: true });
 
     expect(JSON.parse(result.stdout)).toStrictEqual({
@@ -106,7 +106,7 @@ describe('rolhek-dicht/AC-4: uitvoer(decision) per vorm', () => {
     });
   });
 
-  test('rolhek-dicht/AC-4: leeg geeft exit 0 zonder uitvoer', () => {
+  test('rolhek-dicht/AC-4: empty gives exit 0 without output', () => {
     expect(uitvoer({ deny: [], ask: [], context: [] })).toStrictEqual({ exitCode: 0, stdout: '', stderr: '' });
   });
 });
@@ -132,7 +132,7 @@ const bash = (command: string) => JSON.stringify({ tool_name: 'Bash', tool_input
 // Edit by the main session (no agent_type) on an existing test file: only context ("is een bestaande test").
 const editBestaandeTest = JSON.stringify({
   tool_name: 'Edit',
-  tool_input: { file_path: `${root}/test/hooks/rolhek.test.ts`, old_string: 'Rolhek', new_string: 'Het rolhek' },
+  tool_input: { file_path: `${root}/test/hooks/rolhek.test.ts`, old_string: 'Role gate', new_string: 'The role gate' },
   cwd: root,
 });
 
@@ -149,7 +149,7 @@ function soort(result: { exitCode: number | null; stdout: string }) {
 
 // Allow (automatic runner or "Status uit main") needs a trusted base from main (runnerIsTrusted, authority from
 // the anchor); as a process that cannot be set up without a trusted runner setup, so allow is only under uitvoer().
-describe('rolhek-dicht/AC-4: het rolhek als proces', () => {
+describe('rolhek-dicht/AC-4: the role gate as a process', () => {
   test.each([
     {
       vorm: 'deny',
@@ -162,17 +162,17 @@ describe('rolhek-dicht/AC-4: het rolhek als proces', () => {
       verwacht: { exitCode: 0, stdoutLeeg: false, permissionDecision: 'ask' },
     },
     {
-      vorm: 'alleen context',
+      vorm: 'context only',
       input: editBestaandeTest,
       verwacht: { exitCode: 0, stdoutLeeg: false, permissionDecision: undefined, context: true },
     },
     {
-      vorm: 'leeg',
+      vorm: 'empty',
       input: bash('ls'),
       verwacht: { exitCode: 0, stdoutLeeg: true, permissionDecision: undefined, context: false },
     },
   ])(
-    'rolhek-dicht/AC-4: $vorm als proces voldoet aan de vormregels en geeft het juiste soort uitvoer',
+    'rolhek-dicht/AC-4: $vorm as a process meets the form rules and gives the right kind of output',
     ({ input, verwacht }) => {
       const result = run(input);
 
@@ -181,7 +181,7 @@ describe('rolhek-dicht/AC-4: het rolhek als proces', () => {
     },
   );
 
-  test('rolhek-dicht/AC-4: deny als proces zet de reden op stderr', () => {
+  test('rolhek-dicht/AC-4: deny as a process puts the reason on stderr', () => {
     // cloud-netwerkvorm/AC-16 (R-TEST-02): `git push origin main` gives only the main reason; the network-form notice
     // dropped off (follow-up to the review of #890, N-5).
     expect(run(bash('git push origin main')).stderr).toBe(
@@ -189,7 +189,7 @@ describe('rolhek-dicht/AC-4: het rolhek als proces', () => {
     );
   });
 
-  test('rolhek-dicht/AC-4: alleen context als proces heeft precies hookEventName en additionalContext', () => {
+  test('rolhek-dicht/AC-4: context only as a process has exactly hookEventName and additionalContext', () => {
     const result = run(editBestaandeTest);
 
     expect(keysOf(child(JSON.parse(result.stdout), 'hookSpecificOutput')).sort()).toStrictEqual([

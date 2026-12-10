@@ -82,9 +82,9 @@ const IN_VOOR_REVIEW = [
   'db/init/x.sql',
 ];
 
-describe('gate-pad buiten voorReview: toegestaan met melding (hoofdsessie en developer)', () => {
+describe('gate path outside voorReview: allowed with a notice (main session and developer)', () => {
   test.each(BUITEN_VOOR_REVIEW.flatMap((file) => [[file, undefined] as const, [file, 'developer'] as const]))(
-    '%s (%s): geen ask of deny, wel de melding',
+    '%s (%s): no ask or deny, but the notice',
     (file, agent) => {
       const decision = run(write(file, 'x', agent));
 
@@ -95,7 +95,7 @@ describe('gate-pad buiten voorReview: toegestaan met melding (hoofdsessie en dev
     },
   );
 
-  test('Edit op een bestaand pad buiten voorReview (docs/adr) volgt dezelfde regel', () => {
+  test('Edit on an existing path outside voorReview (docs/adr) follows the same rule', () => {
     const decision = run(edit('docs/adr/0001-x.md', ['# x', '# y']));
 
     expect([decision.deny, decision.ask]).toStrictEqual([[], []]);
@@ -107,20 +107,20 @@ describe('gate-pad buiten voorReview: toegestaan met melding (hoofdsessie en dev
     { command: 'echo x > deploy/a.ts', agent: 'developer' },
     { command: 'echo {} > renovate.json', agent: undefined },
     { command: "sed -i 's/a/b/' docs/roadmap.md", agent: undefined },
-  ])('Bash $command ($agent): geen ask of deny', ({ command, agent }) => {
+  ])('Bash $command ($agent): no ask or deny', ({ command, agent }) => {
     expect(['context', 'allow']).toContain(verdict(bash(command, agent)));
     expect(run(bash(command, agent)).context.join('\n')).toContain('gate path');
   });
 });
 
 // ADR 0046 point 32: no gate any more, so no gate notice either.
-describe('src/api/app.ts en src/shared/permissions.ts: geen gate meer', () => {
+describe('src/api/app.ts and src/shared/permissions.ts: no gate any more', () => {
   test.each(
     ['src/api/app.ts', 'src/shared/permissions.ts'].flatMap((f) => [
       [f, undefined] as const,
       [f, 'developer'] as const,
     ]),
-  )('%s (%s): geen ask, deny of melding', (file, agent) => {
+  )('%s (%s): no ask, deny or notice', (file, agent) => {
     const decision = run(write(file, 'x', agent));
 
     expect([decision.deny, decision.ask]).toStrictEqual([[], []]);
@@ -128,18 +128,18 @@ describe('src/api/app.ts en src/shared/permissions.ts: geen gate meer', () => {
   });
 });
 
-describe('gate-pad in voorReview: ongewijzigd (hoofdsessie ask, developer deny)', () => {
+describe('gate path in voorReview: unchanged (main session ask, developer deny)', () => {
   test.each(IN_VOOR_REVIEW)('%s', (file) => {
     expect([verdict(write(file, 'x')), verdict(write(file, 'x', 'developer'))]).toStrictEqual(['ask', 'deny']);
   });
 
-  test('package.json: de scripts-sleutel wijzigen blijft een gate', () => {
+  test('package.json: changing the scripts key stays a gate', () => {
     const payload = (agent?: string) => edit('package.json', ['"lint": "eslint ."', '"lint": "true"'], agent);
 
     expect([verdict(payload()), verdict(payload('developer'))]).toStrictEqual(['ask', 'deny']);
   });
 
-  test('package.json: een dependency wijzigen is geen gate', () => {
+  test('package.json: changing a dependency is not a gate', () => {
     expect(verdict(edit('package.json', ['"a": "1"', '"a": "2"']))).toBe('allow');
   });
 
@@ -151,23 +151,23 @@ describe('gate-pad in voorReview: ongewijzigd (hoofdsessie ask, developer deny)'
   });
 });
 
-describe('ongewijzigd: migraties, gegenereerde bestanden, bestaande tests, fixtures', () => {
+describe('unchanged: migrations, generated files, existing tests, fixtures', () => {
   test.each([
-    { name: 'gecommitte migratie wijzigen', payload: edit('db/migrations/20261009000000_baseline.sql', ['a', 'b']) },
-    { name: 'gegenereerd bestand schrijven', payload: write('src/api/db/schema.ts', 'x') },
-    { name: 'bestaande test verwijderen', payload: bash('rm src/api/routes/a.test.ts') },
+    { name: 'change a committed migration', payload: edit('db/migrations/20261009000000_baseline.sql', ['a', 'b']) },
+    { name: 'write a generated file', payload: write('src/api/db/schema.ts', 'x') },
+    { name: 'delete an existing test', payload: bash('rm src/api/routes/a.test.ts') },
     {
-      name: 'testgevallen weghalen',
+      name: 'remove test cases',
       payload: write('src/api/routes/a.test.ts', "test('a', () => {});\n"),
     },
-    { name: 'fixture wijzigen', payload: edit('test/rails/fixtures/secdef/goed.sql', ['void', 'int']) },
-  ])('$name: hoofdsessie vraagt of weigert nog steeds, developer weigert', ({ payload }) => {
+    { name: 'change a fixture', payload: edit('test/rails/fixtures/secdef/goed.sql', ['void', 'int']) },
+  ])('$name: main session still asks or refuses, developer refuses', ({ payload }) => {
     expect(['ask', 'deny']).toContain(verdict(payload));
     expect(verdict({ ...payload, agent_type: 'developer' })).toBe('deny');
   });
 });
 
-describe('andere rollen: schrijfrecht ongewijzigd', () => {
+describe('other roles: write access unchanged', () => {
   test.each([
     { agent: 'architect', file: 'docs/adr/0099-x.md', expected: 'allow' },
     { agent: 'architect', file: 'docs/specs/y.md', expected: 'allow' },
@@ -180,13 +180,13 @@ describe('andere rollen: schrijfrecht ongewijzigd', () => {
     { agent: 'docs', file: 'docs/adr/0099-x.md', expected: 'deny' },
     { agent: 'docs', file: 'docs/roadmap.md', expected: 'deny' },
     { agent: 'docs', file: 'docs/reviews/x.md', expected: 'allow' },
-  ])('$agent schrijft $file → $expected', ({ agent, file, expected }) => {
+  ])('$agent writes $file → $expected', ({ agent, file, expected }) => {
     expect(verdict(write(file, 'x', agent))).toBe(expected);
   });
 });
 
 // Review N1: without the key `voorReview` every gate counts as voorReview (fails closed); a non-list is a config error.
-describe('voorReview ontbreekt of is ongeldig', () => {
+describe('voorReview missing or invalid', () => {
   // Only the old form (30cc352) knows a missing voorReview; in the path table an empty list is empty (ADR 0079).
   const raw: unknown = JSON.parse(OUDE_GATES_TEKST);
   const zonder = Object.fromEntries(
@@ -208,7 +208,7 @@ describe('voorReview ontbreekt of is ongeldig', () => {
   };
 
   test.each(['docs/adr/0099-x.md', 'src/core/web/ui/x.tsx'])(
-    'zonder voorReview: %s is ask (hoofdsessie) en deny (developer)',
+    'without voorReview: %s is ask (main session) and deny (developer)',
     (file) => {
       expect([verdictKaal(write(file, 'x')), verdictKaal(write(file, 'x', 'developer'))]).toStrictEqual([
         'ask',
@@ -217,7 +217,7 @@ describe('voorReview ontbreekt of is ongeldig', () => {
     },
   );
 
-  test('voorReview geen lijst: loadConfig gooit', () => {
+  test('voorReview not a list: loadConfig throws', () => {
     expect(() => loadConfig(JSON.stringify({ ...zonder, voorReview: 'x' }))).toThrow(/voorReview/);
   });
 });

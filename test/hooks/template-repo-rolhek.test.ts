@@ -5,8 +5,8 @@ import { appGates, gatesMet } from '../rails/template-repo-kit';
 // Spec template-repo (docs/template/specs/template-repo.md) AC-3 to AC-5: the role gate and `approvedBefore` read the
 // template's repo from `template.repository` in the config, no longer from a constant. Shape as test/hooks/rolhek-leerpunt.test.ts
 // and test/rails/functional-ui-akkoord.test.ts. The repos here are made up (no value from the real gates.json).
-const TEMPLATE = 'acme/sjabloon';
-const ANDER = 'iemand/anders';
+const TEMPLATE = 'acme/template';
+const ANDER = 'someone/else';
 const ROOT = '/repo';
 
 type Config = ReturnType<typeof loadConfig>;
@@ -30,7 +30,7 @@ const bash = (command: string, agent?: string) => ({
   ...(agent === undefined ? {} : { agent_type: agent }),
 });
 
-const BODY = '--title "Leerpunt: Herhaald handwerk: x" --body "### Soort"';
+const BODY = '--title "Lesson: Repeated manual work: x" --body "### Kind"';
 const leerpunt = (repo: string, label = 'leerpunt') => `gh issue create --repo ${repo} --label ${label} ${BODY}`;
 
 // AC-3 ---------------------------------------------------------------------------------------------------------------
@@ -38,62 +38,62 @@ const leerpunt = (repo: string, label = 'leerpunt') => `gh issue create --repo $
 const GEEN_TEMPLATE =
   'gh issue create outside the lesson form: template.repository is missing from .claude/gates.json (ADR 0059)';
 
-describe('template-repo/AC-3: het leerpuntdoel is template.repository', () => {
+describe('template-repo/AC-3: the lesson target is template.repository', () => {
   const app = loadConfig(appGates(TEMPLATE));
 
-  test('template-repo/AC-3: een app (template.repository = x, zonder onderhoud) → leerpunt voor x is geen ask en geen deny', () => {
+  test('template-repo/AC-3: an app (template.repository = x, without maintenance) → a lesson for x is no ask and no deny', () => {
     expect(decide(bash(leerpunt(TEMPLATE)), ctxMet(app))).toMatchObject({ deny: [], ask: [] });
   });
 
   test.each([
-    { naam: '-R in plaats van --repo', command: `gh issue create -R ${TEMPLATE} --label leerpunt ${BODY}` },
-    { naam: 'repo in hoofdletters (hoofdletterongevoelig)', command: leerpunt(TEMPLATE.toUpperCase()) },
-    { naam: 'label vóór repo', command: `gh issue create --label leerpunt --repo ${TEMPLATE} ${BODY}` },
-  ])('template-repo/AC-3: een app, $naam → geen ask en geen deny', ({ command }) => {
+    { naam: '-R instead of --repo', command: `gh issue create -R ${TEMPLATE} --label leerpunt ${BODY}` },
+    { naam: 'repo in upper case (case-insensitive)', command: leerpunt(TEMPLATE.toUpperCase()) },
+    { naam: 'label before repo', command: `gh issue create --label leerpunt --repo ${TEMPLATE} ${BODY}` },
+  ])('template-repo/AC-3: an app, $naam → no ask and no deny', ({ command }) => {
     expect(decide(bash(command), ctxMet(app))).toMatchObject({ deny: [], ask: [] });
   });
 
-  test('template-repo/AC-3: een app, een andere repo → ask met de repo in de reden', () => {
+  test('template-repo/AC-3: an app, another repo → ask with the repo in the reason', () => {
     const decision = decide(bash(leerpunt(ANDER)), ctxMet(app));
 
     expect(decision.deny).toStrictEqual([]);
     expect(decision.ask.join('\n')).toContain(`--repo must be ${TEMPLATE} exactly once`);
   });
 
-  test('template-repo/AC-3: een app, een ander label dan leerpunt → ask', () => {
+  test('template-repo/AC-3: an app, a label other than leerpunt → ask', () => {
     expect(decide(bash(leerpunt(TEMPLATE, 'bug')), ctxMet(app)).ask.length).toBeGreaterThan(0);
   });
 
-  test('template-repo/AC-3: een fork: het doel volgt template.repository van de fork', () => {
-    const fork = loadConfig(appGates('acme/vork'));
+  test('template-repo/AC-3: a fork: the target follows template.repository of the fork', () => {
+    const fork = loadConfig(appGates('acme/fork'));
 
-    expect(decide(bash(leerpunt('acme/vork')), ctxMet(fork))).toMatchObject({ deny: [], ask: [] });
+    expect(decide(bash(leerpunt('acme/fork')), ctxMet(fork))).toMatchObject({ deny: [], ask: [] });
     expect(decide(bash(leerpunt(TEMPLATE)), ctxMet(fork)).ask.length).toBeGreaterThan(0);
   });
 
-  test('template-repo/AC-3: de template zelf (onderhoud en template gelijk) → leerpunt voor x is geen ask', () => {
+  test('template-repo/AC-3: the template itself (maintenance and template equal) → a lesson for x is no ask', () => {
     const template = loadConfig(gatesMet({ template: { repository: TEMPLATE }, onderhoud: { repository: TEMPLATE } }));
 
     expect(decide(bash(leerpunt(TEMPLATE)), ctxMet(template))).toMatchObject({ deny: [], ask: [] });
   });
 
-  test('template-repo/AC-3: template.repository leidt, ook als onderhoud een andere waarde heeft', () => {
+  test('template-repo/AC-3: template.repository leads, also when maintenance has another value', () => {
     const config = loadConfig(
-      gatesMet({ template: { repository: TEMPLATE }, onderhoud: { repository: 'acme/onderhoud' } }),
+      gatesMet({ template: { repository: TEMPLATE }, onderhoud: { repository: 'acme/maintenance' } }),
     );
 
     expect(decide(bash(leerpunt(TEMPLATE)), ctxMet(config))).toMatchObject({ deny: [], ask: [] });
-    expect(decide(bash(leerpunt('acme/onderhoud')), ctxMet(config)).ask.length).toBeGreaterThan(0);
+    expect(decide(bash(leerpunt('acme/maintenance')), ctxMet(config)).ask.length).toBeGreaterThan(0);
   });
 
-  test('template-repo/AC-3: zonder template is elk gh issue create van de hoofdsessie ask, met de reden uit de spec', () => {
+  test('template-repo/AC-3: without a template every gh issue create of the main session is ask, with the reason from the spec', () => {
     const zonder = loadConfig(appGates(undefined));
 
     expect(decide(bash(leerpunt(TEMPLATE)), ctxMet(zonder)).ask).toStrictEqual([GEEN_TEMPLATE]);
     expect(decide(bash(leerpunt(ANDER)), ctxMet(zonder)).ask).toStrictEqual([GEEN_TEMPLATE]);
   });
 
-  test('template-repo/AC-3: zonder template valt het rolhek niet terug op onderhoud.repository', () => {
+  test('template-repo/AC-3: without a template the role gate does not fall back on onderhoud.repository', () => {
     const zonder = loadConfig(gatesMet({ template: undefined, onderhoud: { repository: TEMPLATE } }));
     const decision = decide(bash(leerpunt(TEMPLATE)), ctxMet(zonder));
 
@@ -101,7 +101,7 @@ describe('template-repo/AC-3: het leerpuntdoel is template.repository', () => {
     expect(decision.ask).toStrictEqual([GEEN_TEMPLATE]);
   });
 
-  test('template-repo/AC-3: zonder template blijft een subagent deny op gh issue create', () => {
+  test('template-repo/AC-3: without a template a subagent stays deny on gh issue create', () => {
     const zonder = loadConfig(appGates(undefined));
 
     for (const agent of ['developer', 'tester', 'reviewer', 'architect', 'docs']) {
@@ -134,8 +134,8 @@ function schrijf(config: Config, origin: string) {
   );
 }
 
-describe('template-repo/AC-4: de core-UI-melding vergelijkt origin met template.repository', () => {
-  test('template-repo/AC-4: origin gelijk aan template.repository (een app of fork) → de melding, zonder ask of deny', () => {
+describe('template-repo/AC-4: the core UI notice compares origin with template.repository', () => {
+  test('template-repo/AC-4: origin equal to template.repository (an app or fork) → the notice, without ask or deny', () => {
     const result = schrijf(loadConfig(appGates(TEMPLATE)), TEMPLATE);
 
     expect(result.ask).toStrictEqual([]);
@@ -144,13 +144,13 @@ describe('template-repo/AC-4: de core-UI-melding vergelijkt origin met template.
     expect(result.context.join('\n')).toContain('scope are judged in CI');
   });
 
-  test('template-repo/AC-4: de template zelf (onderhoud en template gelijk) geeft dezelfde uitkomst', () => {
+  test('template-repo/AC-4: the template itself (maintenance and template equal) gives the same outcome', () => {
     const config = loadConfig(gatesMet({ template: { repository: TEMPLATE }, onderhoud: { repository: TEMPLATE } }));
 
     expect(schrijf(config, TEMPLATE).context.join('\n')).toContain(MELDING);
   });
 
-  test('template-repo/AC-4: een andere origin → de melding niet, maar wel de gewone beschermd-pad-melding', () => {
+  test('template-repo/AC-4: another origin → not the notice, but the ordinary protected-path notice', () => {
     const result = schrijf(loadConfig(appGates(TEMPLATE)), ANDER);
 
     expect(result.context.join('\n')).not.toContain(MELDING);
@@ -159,19 +159,19 @@ describe('template-repo/AC-4: de core-UI-melding vergelijkt origin met template.
     expect(result.deny).toStrictEqual([]);
   });
 
-  test('template-repo/AC-4: een ontbrekende sleutel → de melding niet (ontbrekend telt als ongelijk)', () => {
+  test('template-repo/AC-4: a missing key → not the notice (missing counts as unequal)', () => {
     const result = schrijf(loadConfig(appGates(undefined)), TEMPLATE);
 
     expect(result.context.join('\n')).not.toContain(MELDING);
   });
 
-  test('template-repo/AC-4: hoofdletters tellen (de vergelijking is exact)', () => {
+  test('template-repo/AC-4: case counts (the comparison is exact)', () => {
     const result = schrijf(loadConfig(appGates(TEMPLATE)), TEMPLATE.toUpperCase());
 
     expect(result.context.join('\n')).not.toContain(MELDING);
   });
 
-  test('template-repo/AC-4: zonder authority geen melding', () => {
+  test('template-repo/AC-4: without authority no notice', () => {
     const zonder = decide(
       {
         agent_type: 'developer',

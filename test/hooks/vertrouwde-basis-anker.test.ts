@@ -67,7 +67,7 @@ function commit(dir: string, files: Record<string, string>, message = 'c'): stri
 }
 
 function newRepo(): string {
-  const dir = tmp('anker-repo-');
+  const dir = tmp('anchor-repo-');
   git(dir, 'init', '-q', '-b', 'main');
   return dir;
 }
@@ -99,7 +99,7 @@ function forgeLoose(dir: string, oid: string, object: { type: string; body: Buff
   // rmSync without force throws if the object is not loose; so the real object stays loose, never packed.
   expect(() => {
     rmSync(file);
-  }, `${oid} moet een los object zijn`).not.toThrow();
+  }, `${oid} must be a loose object`).not.toThrow();
   writeFileSync(file, deflateSync(Buffer.concat([Buffer.from(`${type} ${String(body.length)}\0`), body])));
 }
 
@@ -112,7 +112,7 @@ function mktree(dir: string, entries: Entry[]): string {
 }
 
 function hashObject(dir: string, text: string): string {
-  const file = path.join(tmp('anker-blob-'), 'blob');
+  const file = path.join(tmp('anchor-blob-'), 'blob');
   writeFileSync(file, text);
   return git(dir, 'hash-object', '-w', file);
 }
@@ -121,7 +121,7 @@ function hashObject(dir: string, text: string): string {
 
 type Lezer = (root: string, sha: string, pad: string) => string | null;
 const isLezer = (value: unknown): value is Lezer => typeof value === 'function';
-const ONTBREEKT = '<rails/hooks/lib/objecten.mjs ontbreekt of exporteert geen vertrouwdeTekst>';
+const ONTBREEKT = '<rails/hooks/lib/objecten.mjs is missing or does not export vertrouwdeTekst>';
 
 /** Loads vertrouwdeTekst dynamically, so a missing module shows as a failing assertion and not as an import error. */
 async function vertrouwdeTekst(root: string, sha: string, pad: string): Promise<string | null> {
@@ -144,12 +144,12 @@ function a1Repo() {
   symlinkSync('.claude/gates.json', path.join(dir, 'link'));
   git(dir, 'add', 'link');
   git(dir, 'update-index', '--add', '--cacheinfo', `160000,${sha},submodule`);
-  git(dir, 'commit', '-q', '-m', 'speciale modi');
+  git(dir, 'commit', '-q', '-m', 'special modes');
   return { dir, sha: git(dir, 'rev-parse', 'HEAD') };
 }
 
 describe('A1: vertrouwdeTekst(root, sha, pad)', () => {
-  test('A1: geeft de utf8-inhoud van een gewoon bestand, ook diep in een boom en uitvoerbaar', async () => {
+  test('A1: returns the utf8 content of a regular file, also deep in a tree and executable', async () => {
     const { dir, sha } = a1Repo();
 
     expect([
@@ -160,19 +160,19 @@ describe('A1: vertrouwdeTekst(root, sha, pad)', () => {
   });
 
   test.each([
-    { naam: 'een ontbrekend pad', pad: 'bestaat/niet.txt' },
-    { naam: 'een ontbrekend bestand in een bestaande map', pad: '.claude/bestaat-niet.json' },
-    { naam: 'een tree', pad: 'diep/in' },
-    { naam: 'een symlink (120000)', pad: 'link' },
-    { naam: 'een submodule (160000)', pad: 'submodule' },
-    { naam: 'een pad door een bestand heen', pad: 'script.sh/binnen' },
-  ])('A1: $naam geeft null', async ({ pad }) => {
+    { naam: 'a missing path', pad: 'bestaat/niet.txt' },
+    { naam: 'a missing file in an existing directory', pad: '.claude/bestaat-niet.json' },
+    { naam: 'a tree', pad: 'diep/in' },
+    { naam: 'a symlink (120000)', pad: 'link' },
+    { naam: 'a submodule (160000)', pad: 'submodule' },
+    { naam: 'a path through a file', pad: 'script.sh/inside' },
+  ])('A1: $naam returns null', async ({ pad }) => {
     const { dir, sha } = a1Repo();
 
     expect(await vertrouwdeTekst(dir, sha, pad)).toBeNull();
   });
 
-  test('A1: een onbekende commit (goede vorm, bestaat niet) en een tree-oid als commit geven null', async () => {
+  test('A1: an unknown commit (valid form, does not exist) and a tree oid as commit return null', async () => {
     const { dir, sha } = a1Repo();
     const tree = git(dir, 'rev-parse', `${sha}^{tree}`);
 
@@ -182,7 +182,7 @@ describe('A1: vertrouwdeTekst(root, sha, pad)', () => {
     ]).toStrictEqual([null, null]);
   });
 
-  test('A1: een los vervalst blob-object geeft null (git zelf geeft de vervalste inhoud)', async () => {
+  test('A1: a loose forged blob object returns null (git itself returns the forged content)', async () => {
     const { dir, sha } = a1Repo();
     const blob = git(dir, 'rev-parse', `${sha}:.claude/gates.json`);
     forgeLoose(dir, blob, { type: 'blob', body: Buffer.from('{"vervalst":true}\n') });
@@ -192,7 +192,7 @@ describe('A1: vertrouwdeTekst(root, sha, pad)', () => {
     expect(await vertrouwdeTekst(dir, sha, 'diep/in/map/bestand.txt')).toBe('diep ë\n');
   });
 
-  test('A1: een los vervalst tree-object op het pad geeft null', async () => {
+  test('A1: a loose forged tree object on the path returns null', async () => {
     const { dir, sha } = a1Repo();
     const evil = hashObject(dir, '{"vervalst":true}\n');
     const claude = git(dir, 'rev-parse', `${sha}:.claude`);
@@ -202,7 +202,7 @@ describe('A1: vertrouwdeTekst(root, sha, pad)', () => {
     expect(await vertrouwdeTekst(dir, sha, '.claude/gates.json')).toBeNull();
   });
 
-  test('A1: een los vervalst commit-object geeft null', async () => {
+  test('A1: a loose forged commit object returns null', async () => {
     const { dir, sha } = a1Repo();
     const evil = hashObject(dir, '{"vervalst":true}\n');
     const claude = mktree(dir, [['100644', 'gates.json', evil]]);
@@ -237,7 +237,7 @@ function stubRepo() {
   write(dir, { '.gitignore': '.claude/hooks/.cache/\n' });
   for (const naam of NAMES) write(dir, { [`rails/hooks/${naam}.mjs`]: ECHO_SCRIPT });
   commit(dir, { 'README.md': 'x\n' });
-  const bare = tmp('anker-bare-');
+  const bare = tmp('anchor-bare-');
   git(bare, 'init', '-q', '--bare', '-b', 'main');
   git(dir, 'remote', 'add', 'origin', bare);
   git(dir, 'push', '-q', 'origin', 'main');
@@ -255,8 +255,8 @@ function runStub(dir: string, naam: string, extra: { args?: string[]; env?: Reco
   return { status: result.status, stdout: result.stdout };
 }
 
-describe('A2: de stub-lader zet RAILS_ANKER op de anker-SHA', () => {
-  test.each(NAMES)('A2: %s krijgt de SHA uit .claude/hooks/.cache/main als RAILS_ANKER', (naam) => {
+describe('A2: the stub loader sets RAILS_ANKER to the anchor SHA', () => {
+  test.each(NAMES)('A2: %s gets the SHA from .claude/hooks/.cache/main as RAILS_ANKER', (naam) => {
     const dir = stubRepo();
     runStub(dir, 'werkstraat', { args: ['session-start'] });
     const anker = readFileSync(path.join(dir, '.claude/hooks/.cache/main'), 'utf8').trim();
@@ -267,7 +267,7 @@ describe('A2: de stub-lader zet RAILS_ANKER op de anker-SHA', () => {
     expect(result.stdout).toBe(JSON.stringify({ anker }));
   });
 
-  test('A2: een RAILS_ANKER uit de omgeving van de aanroeper wordt overschreven door het anker', () => {
+  test('A2: a RAILS_ANKER from the environment of the caller is overwritten by the anchor', () => {
     const dir = stubRepo();
     runStub(dir, 'werkstraat', { args: ['session-start'] });
     const anker = readFileSync(path.join(dir, '.claude/hooks/.cache/main'), 'utf8').trim();
@@ -288,8 +288,8 @@ function twoBases() {
   const dir = newRepo();
   const a = commit(
     dir,
-    { '.claude/gates.json': 'anker-gates\n', '.claude/decisions.json': REGISTRY('anker-check') },
-    'anker',
+    { '.claude/gates.json': 'anchor-gates\n', '.claude/decisions.json': REGISTRY('anchor-check') },
+    'anchor',
   );
   const b = commit(
     dir,
@@ -302,28 +302,28 @@ function twoBases() {
 
 const lokaal = { repository: 'acme/app', branch: 'feat/x' };
 
-describe('A3: readAuthority zonder base met RAILS_ANKER', () => {
-  test('A3: een geldig anker is de vertrouwde basis: trusted en het register komen uit dat anker, niet uit origin/main', () => {
+describe('A3: readAuthority without base with RAILS_ANKER', () => {
+  test('A3: a valid anchor is the trusted base: trusted and the registry come from that anchor, not from origin/main', () => {
     const { dir, a } = twoBases();
     vi.stubEnv('RAILS_ANKER', a);
 
     const authority = readAuthority({ root: dir, ...lokaal });
 
-    expect(authority?.trusted('.claude/gates.json')).toBe('anker-gates\n');
-    expect(authority?.registry.requiredChecks).toStrictEqual(['anker-check']);
+    expect(authority?.trusted('.claude/gates.json')).toBe('anchor-gates\n');
+    expect(authority?.registry.requiredChecks).toStrictEqual(['anchor-check']);
   });
 
-  test('A3: een omgebogen lokale origin/main telt niet', () => {
+  test('A3: a redirected local origin/main does not count', () => {
     const { dir, a } = twoBases();
     git(dir, 'update-ref', 'refs/remotes/origin/main', a);
     const evil = commit(dir, { '.claude/gates.json': 'omgebogen\n' }, 'omgebogen');
     git(dir, 'update-ref', 'refs/remotes/origin/main', evil);
     vi.stubEnv('RAILS_ANKER', a);
 
-    expect(readAuthority({ root: dir, ...lokaal })?.trusted('.claude/gates.json')).toBe('anker-gates\n');
+    expect(readAuthority({ root: dir, ...lokaal })?.trusted('.claude/gates.json')).toBe('anchor-gates\n');
   });
 
-  test('A3: een vervalst blob-object onder het anker geeft null voor dat bestand, de rest blijft leesbaar', () => {
+  test('A3: a forged blob object under the anchor returns null for that file, the rest stays readable', () => {
     const { dir, a } = twoBases();
     forgeLoose(dir, git(dir, 'rev-parse', `${a}:.claude/gates.json`), {
       type: 'blob',
@@ -334,10 +334,10 @@ describe('A3: readAuthority zonder base met RAILS_ANKER', () => {
     const authority = readAuthority({ root: dir, ...lokaal });
 
     expect(authority?.trusted('.claude/gates.json')).toBeNull();
-    expect(authority?.registry.requiredChecks).toStrictEqual(['anker-check']);
+    expect(authority?.registry.requiredChecks).toStrictEqual(['anchor-check']);
   });
 
-  test('A3: een vervalst register-object onder het anker geeft geen register uit het anker (leeg register)', () => {
+  test('A3: a forged registry object under the anchor gives no registry from the anchor (empty registry)', () => {
     const { dir, a } = twoBases();
     forgeLoose(dir, git(dir, 'rev-parse', `${a}:.claude/decisions.json`), {
       type: 'blob',
@@ -349,27 +349,24 @@ describe('A3: readAuthority zonder base met RAILS_ANKER', () => {
   });
 
   test.each([
-    { naam: 'geen oid', waarde: 'geen-oid' },
-    { naam: 'te kort', waarde: 'abc123' },
-    { naam: 'goede vorm maar onbekend object', waarde: 'a'.repeat(40) },
-  ])(
-    'A3: een gezet maar ongeldig of onleesbaar anker ($naam) geeft null, geen terugval op origin/main',
-    ({ waarde }) => {
-      const { dir } = twoBases();
-      vi.stubEnv('RAILS_ANKER', waarde);
+    { naam: 'no oid', waarde: 'no-oid' },
+    { naam: 'too short', waarde: 'abc123' },
+    { naam: 'valid form but unknown object', waarde: 'a'.repeat(40) },
+  ])('A3: a set but invalid or unreadable anchor ($naam) returns null, no fallback to origin/main', ({ waarde }) => {
+    const { dir } = twoBases();
+    vi.stubEnv('RAILS_ANKER', waarde);
 
-      expect(readAuthority({ root: dir, ...lokaal })).toBeNull();
-    },
-  );
+    expect(readAuthority({ root: dir, ...lokaal })).toBeNull();
+  });
 
-  test('A3: een anker dat een tree-oid is (geen commit) geeft null', () => {
+  test('A3: an anchor that is a tree oid (not a commit) returns null', () => {
     const { dir, a } = twoBases();
     vi.stubEnv('RAILS_ANKER', git(dir, 'rev-parse', `${a}^{tree}`));
 
     expect(readAuthority({ root: dir, ...lokaal })).toBeNull();
   });
 
-  test('A3: zonder RAILS_ANKER ongewijzigd: origin/main is de basis', () => {
+  test('A3: without RAILS_ANKER unchanged: origin/main is the base', () => {
     const { dir } = twoBases();
 
     const authority = readAuthority({ root: dir, ...lokaal });
@@ -378,7 +375,7 @@ describe('A3: readAuthority zonder base met RAILS_ANKER', () => {
     expect(authority?.registry.requiredChecks).toStrictEqual(['origin-check']);
   });
 
-  test('A3: met een expliciete base ongewijzigd: base wint, ook als RAILS_ANKER gezet is', () => {
+  test('A3: with an explicit base unchanged: base wins, even when RAILS_ANKER is set', () => {
     const { dir, a, b } = twoBases();
     vi.stubEnv('RAILS_ANKER', a);
 
@@ -407,22 +404,22 @@ function runnerRepo(config: { anker: boolean; origin: boolean }) {
   return { dir, c1, c2 };
 }
 
-describe('A4: trustedRunner(root) met RAILS_ANKER', () => {
-  test('A4: autoRunner true op het anker, false op een omgebogen origin/main: true', () => {
+describe('A4: trustedRunner(root) with RAILS_ANKER', () => {
+  test('A4: autoRunner true on the anchor, false on a redirected origin/main: true', () => {
     const { dir, c1 } = runnerRepo({ anker: true, origin: false });
     vi.stubEnv('RAILS_ANKER', c1);
 
     expect(trustedRunner(dir)).toBe(true);
   });
 
-  test('A4: autoRunner false op het anker, true op een omgebogen origin/main: false', () => {
+  test('A4: autoRunner false on the anchor, true on a redirected origin/main: false', () => {
     const { dir, c1 } = runnerRepo({ anker: false, origin: true });
     vi.stubEnv('RAILS_ANKER', c1);
 
     expect(trustedRunner(dir)).toBe(false);
   });
 
-  test('A4: de hostcode-vergelijking gebruikt de merge-base met het anker, niet die met origin/main', () => {
+  test('A4: the host code comparison uses the merge base with the anchor, not the one with origin/main', () => {
     const dir = newRepo();
     const c1 = commit(dir, { '.claude/gates.json': GATES_RUNNER(true), 'package.json': '{"v":1}\n' }, 'c1');
     const c2 = commit(dir, { 'package.json': '{"v":2}\n' }, 'c2');
@@ -434,7 +431,7 @@ describe('A4: trustedRunner(root) met RAILS_ANKER', () => {
     expect(trustedRunner(dir)).toBe(true);
   });
 
-  test('A4: een vervalst gates.json-object onder het anker geeft false (gecontroleerd gelezen)', () => {
+  test('A4: a forged gates.json object under the anchor returns false (verified read)', () => {
     const { dir, c1 } = runnerRepo({ anker: false, origin: false });
     forgeLoose(dir, git(dir, 'rev-parse', `${c1}:.claude/gates.json`), {
       type: 'blob',
@@ -446,14 +443,14 @@ describe('A4: trustedRunner(root) met RAILS_ANKER', () => {
     expect(trustedRunner(dir)).toBe(false);
   });
 
-  test('A4: een gezet maar onleesbaar anker geeft false, ook als origin/main autoRunner true heeft', () => {
+  test('A4: a set but unreadable anchor returns false, even when origin/main has autoRunner true', () => {
     const { dir } = runnerRepo({ anker: true, origin: true });
     vi.stubEnv('RAILS_ANKER', 'a'.repeat(40));
 
     expect(trustedRunner(dir)).toBe(false);
   });
 
-  test('A4: zonder RAILS_ANKER ongewijzigd: origin/main bepaalt', () => {
+  test('A4: without RAILS_ANKER unchanged: origin/main decides', () => {
     const aan = runnerRepo({ anker: false, origin: true });
     const uit = runnerRepo({ anker: true, origin: false });
 
@@ -484,7 +481,7 @@ interface Opzet {
 function scriptRepo(opzet: Opzet) {
   const dir = newRepo();
   commit(dir, { '.claude/gates.json': opzet.origin, 'README.md': 'x\n' }, 'origin');
-  const bare = tmp('anker-bare-');
+  const bare = tmp('anchor-bare-');
   git(bare, 'init', '-q', '--bare', '-b', 'main');
   git(dir, 'remote', 'add', 'origin', bare);
   git(dir, 'push', '-q', 'origin', 'main');
@@ -493,8 +490,8 @@ function scriptRepo(opzet: Opzet) {
   git(dir, 'switch', '-q', '-c', 'feat/x');
   if (opzet.anker === null) {
     git(dir, 'rm', '-q', '.claude/gates.json');
-    git(dir, 'commit', '-q', '--allow-empty', '-m', 'anker zonder gates');
-  } else commit(dir, { '.claude/gates.json': opzet.anker }, 'anker');
+    git(dir, 'commit', '-q', '--allow-empty', '-m', 'anchor without gates');
+  } else commit(dir, { '.claude/gates.json': opzet.anker }, 'anchor');
   const anker = git(dir, 'rev-parse', 'HEAD');
   if (opzet.werk !== undefined) write(dir, { '.claude/gates.json': opzet.werk });
   return { dir, anker };
@@ -514,8 +511,8 @@ function runRolhek(dir: string, env: Record<string, string>) {
 
 const asks = (stdout: string) => stdout.includes('"permissionDecision":"ask"');
 
-describe('A5: rolhek-script met RAILS_ANKER: configuratie uit het anker, nooit uit de werkmap', () => {
-  test('A5: gates.json van het anker bepaalt voorReview: scripts/** in het anker maar niet in origin/main of werkmap: ask', () => {
+describe('A5: role gate script with RAILS_ANKER: configuration from the anchor, never from the worktree', () => {
+  test('A5: gates.json of the anchor decides voorReview: scripts/** in the anchor but not in origin/main or worktree: ask', () => {
     const { dir, anker } = scriptRepo({
       origin: VOOR(['AGENTS.md']),
       anker: VOOR(['scripts/**']),
@@ -527,7 +524,7 @@ describe('A5: rolhek-script met RAILS_ANKER: configuratie uit het anker, nooit u
     expect([result.status, asks(result.stdout)]).toStrictEqual([0, true]);
   });
 
-  test('A5: andersom: scripts/** in origin/main en werkmap maar niet in het anker: geen ask', () => {
+  test('A5: the other way around: scripts/** in origin/main and worktree but not in the anchor: no ask', () => {
     const { dir, anker } = scriptRepo({
       origin: VOOR(['scripts/**']),
       anker: VOOR(['AGENTS.md']),
@@ -541,9 +538,9 @@ describe('A5: rolhek-script met RAILS_ANKER: configuratie uit het anker, nooit u
   });
 
   test.each([
-    { naam: 'een ontbrekend object', waarde: (): string => 'a'.repeat(40) },
-    { naam: 'geen oid', waarde: (): string => 'geen-oid' },
-  ])('A5: een gezet maar $naam anker: exit 2 en geen terugval op de geldige gates.json in de werkmap', ({ waarde }) => {
+    { naam: 'a missing object', waarde: (): string => 'a'.repeat(40) },
+    { naam: 'no oid', waarde: (): string => 'no-oid' },
+  ])('A5: a set but $naam anchor: exit 2 and no fallback to the valid gates.json in the worktree', ({ waarde }) => {
     const { dir } = scriptRepo({
       origin: VOOR(['scripts/**']),
       anker: VOOR(['scripts/**']),
@@ -556,13 +553,13 @@ describe('A5: rolhek-script met RAILS_ANKER: configuratie uit het anker, nooit u
     expect(result.stderr.trim()).not.toBe('');
   });
 
-  test('A5: een anker zonder .claude/gates.json: exit 2, geen terugval op werkmap of origin/main', () => {
+  test('A5: an anchor without .claude/gates.json: exit 2, no fallback to worktree or origin/main', () => {
     const { dir, anker } = scriptRepo({ origin: VOOR(['scripts/**']), anker: null, werk: VOOR(['scripts/**']) });
 
     expect(runRolhek(dir, { RAILS_ANKER: anker }).status).toBe(2);
   });
 
-  test('A5: een vervalst gates.json-object onder het anker: exit 2', () => {
+  test('A5: a forged gates.json object under the anchor: exit 2', () => {
     const { dir, anker } = scriptRepo({ origin: VOOR(['scripts/**']), anker: VOOR(['scripts/**']) });
     forgeLoose(dir, git(dir, 'rev-parse', `${anker}:.claude/gates.json`), {
       type: 'blob',
@@ -572,7 +569,7 @@ describe('A5: rolhek-script met RAILS_ANKER: configuratie uit het anker, nooit u
     expect(runRolhek(dir, { RAILS_ANKER: anker }).status).toBe(2);
   });
 
-  test('A5: zonder RAILS_ANKER ongewijzigd: de configuratie komt uit origin/main, niet uit de werkmap', () => {
+  test('A5: without RAILS_ANKER unchanged: the configuration comes from origin/main, not from the worktree', () => {
     const { dir } = scriptRepo({ origin: VOOR(['scripts/**']), anker: VOOR(['AGENTS.md']), werk: VOOR(['AGENTS.md']) });
 
     const result = runRolhek(dir, {});
@@ -580,7 +577,7 @@ describe('A5: rolhek-script met RAILS_ANKER: configuratie uit het anker, nooit u
     expect([result.status, asks(result.stdout)]).toStrictEqual([0, true]);
   });
 
-  test('A5: zonder RAILS_ANKER en zonder bruikbare origin/main ongewijzigd: de werkmap-gates.json telt', () => {
+  test('A5: without RAILS_ANKER and without a usable origin/main unchanged: the worktree gates.json counts', () => {
     const dir = newRepo();
     write(dir, { '.claude/gates.json': VOOR(['scripts/**']) });
 
