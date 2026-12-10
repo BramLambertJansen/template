@@ -74,8 +74,8 @@ const gevallenSchema = z.custom<Gevallen>(isFunctie);
 
 function nodig<S extends z.ZodType>(naam: string, schema: S): z.output<S> {
   const gelezen = schema.safeParse(uitvoer[naam]);
-  expect(gelezen.success, `test/security/fixtures.ts exporteert ${naam}`).toBe(true);
-  if (!gelezen.success) throw new Error(`test/security/fixtures.ts exporteert ${naam} niet`);
+  expect(gelezen.success, `test/security/fixtures.ts exports ${naam}`).toBe(true);
+  if (!gelezen.success) throw new Error(`test/security/fixtures.ts does not export ${naam}`);
   return gelezen.data;
 }
 
@@ -91,7 +91,7 @@ const uitkomst = (soort: string, permissie: string, bron?: Bron): Uitkomst => {
   try {
     return bron === undefined ? functie(soort, permissie) : functie(soort, permissie, bron);
   } catch (fout) {
-    return expect.fail(`verwachteUitkomst('${soort}', '${permissie}') gooide: ${String(fout)}`);
+    return expect.fail(`verwachteUitkomst('${soort}', '${permissie}') threw: ${String(fout)}`);
   }
 };
 const beheerrollenMet = (permissie: string, bron?: Bron): string[] => {
@@ -124,7 +124,7 @@ const label = (route: NepRoute): string => `${route.contract.method} ${route.con
 // MFA_ROLLEN is a failed assertion, not a ZodError.
 function echteBron(): Bron {
   const mfaRollen = z.array(z.string()).safeParse(uitvoer.MFA_ROLLEN);
-  expect(mfaRollen.success, 'test/security/fixtures.ts exporteert MFA_ROLLEN').toBe(true);
+  expect(mfaRollen.success, 'test/security/fixtures.ts exports MFA_ROLLEN').toBe(true);
   return {
     register: roles,
     oracle: z.record(z.string(), z.array(z.string())).parse(uitvoer.PERMISSIE_ORACLE),
@@ -207,21 +207,21 @@ const TOEGESTAAN: Uitkomst = { toegestaan: true };
 // ---------------------------------------------------------------------------------------------------------------------
 // AC-13: actorSoorten
 // ---------------------------------------------------------------------------------------------------------------------
-describe('suitecontract/AC-13: actorSoorten leest de soorten uit het rollenregister', () => {
-  test('suitecontract/AC-13: het nep-register met mfaRollen [admin, eigenaar] geeft precies deze soorten, in deze volgorde', () => {
+describe('suitecontract/AC-13: actorSoorten reads the kinds from the role registry', () => {
+  test('suitecontract/AC-13: the fake registry with mfaRollen [admin, eigenaar] gives exactly these kinds, in this order', () => {
     expect(soortenVan(nepBron())).toStrictEqual(NEP_SOORTEN);
   });
 
-  test('suitecontract/AC-13: de bevroren template-bron geeft precies geenSessie, zonderRol, user, adminMfa, adminZonderMfa', () => {
+  test('suitecontract/AC-13: the frozen template source gives exactly geenSessie, zonderRol, user, adminMfa, adminZonderMfa', () => {
     expect(soortenVan(BEVROREN_BRON)).toStrictEqual(ECHTE_SOORTEN);
   });
 
-  test('suitecontract/AC-13: de bevroren template-bron laat alleen admin MFA vragen (met de hand, niet uit het register)', () => {
+  test('suitecontract/AC-13: the frozen template source makes only admin require MFA (by hand, not from the registry)', () => {
     expect(BEVROREN_BRON.mfaRollen).toStrictEqual(['admin']);
     expect(BEVROREN_BRON.register.names).toStrictEqual(['user', 'admin']);
   });
 
-  test('suitecontract/AC-13: in de template is de bevroren bron gelijk aan de live bron (oracle, mfaRollen, register)', () => {
+  test('suitecontract/AC-13: in the template the frozen source equals the live source (oracle, mfaRollen, registry)', () => {
     if (!IN_TEMPLATE) return;
     const live = echteBron();
 
@@ -230,14 +230,14 @@ describe('suitecontract/AC-13: actorSoorten leest de soorten uit het rollenregis
     expect(roles.names).toStrictEqual(['user', 'admin']);
   });
 
-  test('suitecontract/AC-13: met de live bron (zonder argument) heeft elke rol uit roles.names minstens één soort', () => {
+  test('suitecontract/AC-13: with the live source (no argument) every role from roles.names has at least one kind', () => {
     const rollen = soortenVan().flatMap((soort) => (soort.rol === null ? [] : [soort.rol]));
 
     expect(roles.names.length).toBeGreaterThanOrEqual(2);
     expect(roles.names.filter((rol) => !rollen.includes(rol))).toStrictEqual([]);
   });
 
-  test('suitecontract/AC-13: de MFA-eis volgt mfaRollen, niet de beheervlag: een beheerrol buiten mfaRollen is één gewone soort', () => {
+  test('suitecontract/AC-13: the MFA requirement follows mfaRollen, not the admin flag: an admin role outside mfaRollen is one plain kind', () => {
     const soorten = soortenVan(nepBron({ mfaRollen: ['admin'] }));
 
     expect(soorten.filter((soort) => soort.rol === 'eigenaar')).toStrictEqual([
@@ -246,7 +246,7 @@ describe('suitecontract/AC-13: actorSoorten leest de soorten uit het rollenregis
     expect(soorten.map((soort) => soort.soort)).not.toContain('eigenaarMfa');
   });
 
-  test('suitecontract/AC-13: een rol zonder beheervlag in mfaRollen krijgt toch <rol>Mfa en <rol>ZonderMfa', () => {
+  test('suitecontract/AC-13: a role without the admin flag in mfaRollen still gets <rol>Mfa and <rol>ZonderMfa', () => {
     const soorten = soortenVan(nepBron({ mfaRollen: ['admin', 'planner'] }));
 
     expect(soorten.filter((soort) => soort.rol === 'planner')).toStrictEqual([
@@ -255,7 +255,7 @@ describe('suitecontract/AC-13: actorSoorten leest de soorten uit het rollenregis
     ]);
   });
 
-  test('suitecontract/AC-13: zonder mfaRollen heeft elke rol één soort met de rolnaam; geenSessie en zonderRol blijven vooraan', () => {
+  test('suitecontract/AC-13: without mfaRollen every role has one kind with the role name; geenSessie and zonderRol stay in front', () => {
     expect(soortenVan(nepBron({ mfaRollen: [] })).map((soort) => soort.soort)).toStrictEqual([
       'geenSessie',
       'zonderRol',
@@ -266,7 +266,7 @@ describe('suitecontract/AC-13: actorSoorten leest de soorten uit het rollenregis
     ]);
   });
 
-  test('suitecontract/AC-13: de volgorde volgt register.names, niet de volgorde van mfaRollen; soortnamen zijn uniek', () => {
+  test('suitecontract/AC-13: the order follows register.names, not the order of mfaRollen; kind names are unique', () => {
     const soorten = soortenVan(nepBron({ mfaRollen: ['eigenaar', 'admin'] })).map((soort) => soort.soort);
 
     expect(soorten).toStrictEqual(NEP_SOORTEN.map((soort) => soort.soort));
@@ -277,7 +277,7 @@ describe('suitecontract/AC-13: actorSoorten leest de soorten uit het rollenregis
 // ---------------------------------------------------------------------------------------------------------------------
 // AC-14: verwachteUitkomst
 // ---------------------------------------------------------------------------------------------------------------------
-describe('suitecontract/AC-14: verwachteUitkomst volgt can() met de bron', () => {
+describe('suitecontract/AC-14: verwachteUitkomst follows can() with the source', () => {
   const bron = nepBron();
 
   test.each([
@@ -291,40 +291,40 @@ describe('suitecontract/AC-14: verwachteUitkomst volgt can() met de bron', () =>
     { soort: 'planner', permissie: 'eigen:beheer', verwacht: FORBIDDEN },
     { soort: 'zonderRol', permissie: 'plan:read', verwacht: FORBIDDEN },
     { soort: 'geenSessie', permissie: 'plan:read', verwacht: ONGEAUTHENTICEERD },
-  ])('suitecontract/AC-14: $soort op $permissie geeft $verwacht', ({ soort, permissie, verwacht }) => {
+  ])('suitecontract/AC-14: $soort on $permissie gives $verwacht', ({ soort, permissie, verwacht }) => {
     expect(uitkomst(soort, permissie, bron)).toStrictEqual(verwacht);
   });
 
-  test('suitecontract/AC-14: een soort buiten actorSoorten gooit met de melding uit ontwerp 7', () => {
+  test('suitecontract/AC-14: a kind outside actorSoorten throws with the message from design 7', () => {
     const functie = nodig('verwachteUitkomst', uitkomstSchema);
 
-    expect(() => functie('baasMfa', 'plan:read', bron)).toThrow(
-      "onbekende actorsoort 'baasMfa' (niet in actorSoorten van het rollenregister)",
+    expect(() => functie('bossMfa', 'plan:read', bron)).toThrow(
+      "unknown actor kind 'bossMfa' (not in actorSoorten of the role registry)",
     );
   });
 
-  test('suitecontract/AC-14: een soort van een rol die buiten mfaRollen valt (plannerMfa) gooit ook', () => {
+  test('suitecontract/AC-14: a kind of a role outside mfaRollen (plannerMfa) throws too', () => {
     const functie = nodig('verwachteUitkomst', uitkomstSchema);
 
-    expect(() => functie('plannerMfa', 'plan:read', bron)).toThrow("onbekende actorsoort 'plannerMfa'");
+    expect(() => functie('plannerMfa', 'plan:read', bron)).toThrow("unknown actor kind 'plannerMfa'");
   });
 
-  test('suitecontract/AC-14: een permissie buiten de oracle gooit met de bestaande melding', () => {
+  test('suitecontract/AC-14: a permission outside the oracle throws with the existing message', () => {
     const functie = nodig('verwachteUitkomst', uitkomstSchema);
 
-    expect(() => functie('user', 'bestaat:niet', bron)).toThrow(
-      "permissie 'bestaat:niet' staat niet in PERMISSIE_ORACLE (test/security/fixtures.ts)",
+    expect(() => functie('user', 'missing:perm', bron)).toThrow(
+      "permission 'missing:perm' is not in PERMISSIE_ORACLE (test/security/fixtures.ts)",
     );
   });
 
-  test('suitecontract/AC-14: de MFA-eis komt uit mfaRollen: eigenaar zonder mfaRollen-regel is op eigen:beheer gewoon toegestaan', () => {
+  test('suitecontract/AC-14: the MFA requirement comes from mfaRollen: eigenaar without a mfaRollen entry is simply allowed on eigen:beheer', () => {
     const zonderEigenaar = nepBron({ mfaRollen: ['admin'] });
 
     expect(uitkomst('eigenaar', 'eigen:beheer', zonderEigenaar)).toStrictEqual(TOEGESTAAN);
   });
 });
 
-describe('suitecontract/AC-14: verwachteUitkomst met de bevroren template-bron gelijk aan een tabel met de hand', () => {
+describe('suitecontract/AC-14: verwachteUitkomst with the frozen template source equal to a table by hand', () => {
   // `user` may have only these permissions (the file permissions from spec bestandsopslag, part B are among them);
   // otherwise every permission is for admin (with MFA) and refuses `user`.
   const USER_MAG = ['app.use', 'me:read', 'me:update', 'files:read', 'files:write'];
@@ -335,17 +335,17 @@ describe('suitecontract/AC-14: verwachteUitkomst met de bevroren template-bron g
     if (soort === 'user') return USER_MAG.includes(permissie) ? TOEGESTAAN : FORBIDDEN;
     if (soort === 'adminMfa') return TOEGESTAAN;
     if (soort === 'adminZonderMfa') return MFA_REQUIRED;
-    throw new Error(`onverwachte soort '${soort}'`);
+    throw new Error(`unexpected kind '${soort}'`);
   }
 
-  test('suitecontract/AC-14: de bevroren oracle noemt de permissies waar de tabel op rekent', () => {
+  test('suitecontract/AC-14: the frozen oracle names the permissions the table counts on', () => {
     const permissies = Object.keys(BEVROREN_BRON.oracle);
 
     expect(permissies).toEqual(expect.arrayContaining(USER_MAG));
     expect(permissies.length).toBeGreaterThan(USER_MAG.length);
   });
 
-  test('suitecontract/AC-14: voor elke permissie en elk van de vijf soorten is de uitkomst gelijk aan de tabel', () => {
+  test('suitecontract/AC-14: for every permission and each of the five kinds the outcome equals the table', () => {
     const permissies = Object.keys(BEVROREN_BRON.oracle);
     const verschillen = ECHTE_SOORTEN.flatMap(({ soort }) =>
       permissies.flatMap((permissie) => {
@@ -353,7 +353,7 @@ describe('suitecontract/AC-14: verwachteUitkomst met de bevroren template-bron g
         const gekregen = uitkomst(soort, permissie, BEVROREN_BRON);
         return JSON.stringify(gekregen) === JSON.stringify(verwacht)
           ? []
-          : [`${soort} op ${permissie}: verwacht ${JSON.stringify(verwacht)}, kreeg ${JSON.stringify(gekregen)}`];
+          : [`${soort} on ${permissie}: expected ${JSON.stringify(verwacht)}, got ${JSON.stringify(gekregen)}`];
       }),
     );
 
@@ -366,7 +366,7 @@ describe('suitecontract/AC-14: verwachteUitkomst met de bevroren template-bron g
 // AC-15: beheerrollenMet, ac4Gevallen and ac5Gevallen
 // ---------------------------------------------------------------------------------------------------------------------
 describe('suitecontract/AC-15: beheerrollenMet', () => {
-  test('suitecontract/AC-15: plan:read heeft geen beheerrol, app.use heeft admin en eigenaar', () => {
+  test('suitecontract/AC-15: plan:read has no admin role, app.use has admin and eigenaar', () => {
     const bron = nepBron();
 
     expect(beheerrollenMet('plan:read', bron)).toStrictEqual([]);
@@ -374,7 +374,7 @@ describe('suitecontract/AC-15: beheerrollenMet', () => {
     expect(beheerrollenMet('eigen:beheer', bron)).toStrictEqual(['eigenaar']);
   });
 
-  test('suitecontract/AC-15: de volgorde is die van register.names, niet van de oracle of mfaRollen', () => {
+  test('suitecontract/AC-15: the order is that of register.names, not of the oracle or mfaRollen', () => {
     const bron = nepBron({
       oracle: { ...NEP_ORACLE, 'app.use': ['eigenaar', 'planner', 'admin', 'user'] },
       mfaRollen: ['eigenaar', 'admin'],
@@ -383,23 +383,23 @@ describe('suitecontract/AC-15: beheerrollenMet', () => {
     expect(beheerrollenMet('app.use', bron)).toStrictEqual(['admin', 'eigenaar']);
   });
 
-  test('suitecontract/AC-15: een rol in de oracle maar niet in mfaRollen telt niet; een beheerrol zonder oracle-regel ook niet', () => {
+  test('suitecontract/AC-15: a role in the oracle but not in mfaRollen does not count; an admin role without an oracle entry does not either', () => {
     const bron = nepBron({ mfaRollen: ['admin'] });
 
     expect(beheerrollenMet('app.use', bron)).toStrictEqual(['admin']);
     expect(beheerrollenMet('eigen:beheer', bron)).toStrictEqual([]);
   });
 
-  test('suitecontract/AC-15: met de bevroren template-bron heeft app.use precies admin als beheerrol', () => {
+  test('suitecontract/AC-15: with the frozen template source app.use has exactly admin as admin role', () => {
     expect(beheerrollenMet('app.use', BEVROREN_BRON)).toStrictEqual(['admin']);
   });
 });
 
 const nepRoutes = {
-  gebruik: { contract: { method: 'POST', path: '/gebruik', permission: 'app.use' } },
+  gebruik: { contract: { method: 'POST', path: '/use', permission: 'app.use' } },
   plan: { contract: { method: 'GET', path: '/plan', permission: 'plan:read' } },
-  eigenLezen: { contract: { method: 'GET', path: '/eigen', permission: 'eigen:beheer' } },
-  eigenSchrijven: { contract: { method: 'POST', path: '/eigen', permission: 'eigen:beheer' } },
+  eigenLezen: { contract: { method: 'GET', path: '/own', permission: 'eigen:beheer' } },
+  eigenSchrijven: { contract: { method: 'POST', path: '/own', permission: 'eigen:beheer' } },
 } as const satisfies Record<string, NepRoute>;
 const NEP_ROUTES: NepRoute[] = Object.values(nepRoutes);
 
@@ -407,12 +407,12 @@ const sleutel = (soort: string, route: NepRoute): string => `${soort} ${label(ro
 const sleutels = (lijst: readonly Paar[]): string[] =>
   lijst.map(({ soort, route }) => {
     const gevonden = NEP_ROUTES.find((kandidaat) => kandidaat === route);
-    expect(gevonden, `het geval '${soort}' geeft de route terug die erin ging`).toBeDefined();
+    expect(gevonden, `the case '${soort}' returns the route that went in`).toBeDefined();
     return gevonden === undefined ? soort : sleutel(soort, gevonden);
   });
 
-describe('suitecontract/AC-15: ac4Gevallen en ac5Gevallen met nep-routes', () => {
-  test('suitecontract/AC-15: ac4Gevallen bevat precies de paren die FORBIDDEN moeten geven, als gesorteerde verzameling', () => {
+describe('suitecontract/AC-15: ac4Gevallen and ac5Gevallen with fake routes', () => {
+  test('suitecontract/AC-15: ac4Gevallen holds exactly the pairs that must give FORBIDDEN, as a sorted set', () => {
     const verwacht = [
       ...['zonderRol'].map((soort) => sleutel(soort, nepRoutes.gebruik)),
       ...['zonderRol', 'user', 'adminMfa', 'adminZonderMfa', 'eigenaarMfa', 'eigenaarZonderMfa'].map((soort) =>
@@ -427,7 +427,7 @@ describe('suitecontract/AC-15: ac4Gevallen en ac5Gevallen met nep-routes', () =>
     expect(sleutels(gevallen('ac4Gevallen', NEP_ROUTES, nepBron())).sort()).toStrictEqual(verwacht);
   });
 
-  test('suitecontract/AC-15: elk paar van ac4Gevallen geeft volgens verwachteUitkomst 403 FORBIDDEN, en geenSessie komt er niet in', () => {
+  test('suitecontract/AC-15: every pair of ac4Gevallen gives 403 FORBIDDEN according to verwachteUitkomst, and geenSessie is not in it', () => {
     const bron = nepBron();
     const lijst = gevallen('ac4Gevallen', NEP_ROUTES, bron);
 
@@ -440,7 +440,7 @@ describe('suitecontract/AC-15: ac4Gevallen en ac5Gevallen met nep-routes', () =>
     }
   });
 
-  test('suitecontract/AC-15: ac5Gevallen bevat precies de MFA_REQUIRED-paren en de MFA-doorgang van de GET-route, als gesorteerde verzameling', () => {
+  test('suitecontract/AC-15: ac5Gevallen holds exactly the MFA_REQUIRED pairs and the MFA pass-through of the GET route, as a sorted set', () => {
     const verwacht = [
       sleutel('adminZonderMfa', nepRoutes.gebruik),
       sleutel('eigenaarZonderMfa', nepRoutes.gebruik),
@@ -452,7 +452,7 @@ describe('suitecontract/AC-15: ac4Gevallen en ac5Gevallen met nep-routes', () =>
     expect(sleutels(gevallen('ac5Gevallen', NEP_ROUTES, nepBron())).sort()).toStrictEqual(verwacht);
   });
 
-  test('suitecontract/AC-15: elk ZonderMfa-paar van ac5Gevallen geeft 403 MFA_REQUIRED en elk Mfa-paar is toegestaan (en dus een GET)', () => {
+  test('suitecontract/AC-15: every ZonderMfa pair of ac5Gevallen gives 403 MFA_REQUIRED and every Mfa pair is allowed (and so a GET)', () => {
     const bron = nepBron();
     const lijst = gevallen('ac5Gevallen', NEP_ROUTES, bron);
 
@@ -464,12 +464,12 @@ describe('suitecontract/AC-15: ac4Gevallen en ac5Gevallen met nep-routes', () =>
       if (soort.endsWith('ZonderMfa')) expect(uitkomst(soort, permissie, bron), soort).toStrictEqual(MFA_REQUIRED);
       else {
         expect(uitkomst(soort, permissie, bron), soort).toStrictEqual(TOEGESTAAN);
-        expect(nep?.contract.method, `${soort} alleen op een GET (geen bijwerking)`).toBe('GET');
+        expect(nep?.contract.method, `${soort} only on a GET (no side effect)`).toBe('GET');
       }
     }
   });
 
-  test('suitecontract/AC-15: zonder beheerrol in mfaRollen heeft ac5Gevallen niets en ac4Gevallen geen MFA-uitzondering', () => {
+  test('suitecontract/AC-15: without an admin role in mfaRollen ac5Gevallen has nothing and ac4Gevallen no MFA exception', () => {
     const bron = nepBron({ mfaRollen: [] });
 
     expect(gevallen('ac5Gevallen', NEP_ROUTES, bron)).toStrictEqual([]);
@@ -479,17 +479,17 @@ describe('suitecontract/AC-15: ac4Gevallen en ac5Gevallen met nep-routes', () =>
     );
   });
 
-  test('suitecontract/AC-15: een lege routelijst geeft geen gevallen', () => {
+  test('suitecontract/AC-15: an empty route list gives no cases', () => {
     expect(gevallen('ac4Gevallen', [], nepBron())).toStrictEqual([]);
     expect(gevallen('ac5Gevallen', [], nepBron())).toStrictEqual([]);
   });
 });
 
-describe('suitecontract/AC-15: ac4Gevallen en ac5Gevallen met de bevroren template-bron en routes uit src/api/app.ts (gelijk aan 1113a2a5)', () => {
+describe('suitecontract/AC-15: ac4Gevallen and ac5Gevallen with the frozen template source and routes from src/api/app.ts (equal to 1113a2a5)', () => {
   const routeLabel = (route: NepRoute): string => label(route);
   const oracleRollen = (route: NepRoute): readonly string[] => {
     const rollen = BEVROREN_BRON.oracle[route.contract.permission];
-    if (rollen === undefined) throw new Error(`permissie '${route.contract.permission}' staat niet in de oracle`);
+    if (rollen === undefined) throw new Error(`permission '${route.contract.permission}' is not in the oracle`);
     return rollen;
   };
 
@@ -511,16 +511,16 @@ describe('suitecontract/AC-15: ac4Gevallen en ac5Gevallen met de bevroren templa
   const alsSleutels = (lijst: readonly Paar[]): string[] =>
     lijst.map(({ soort, route }) => {
       const gevonden = echteRoutes.find((kandidaat) => kandidaat === route);
-      expect(gevonden, `het geval '${soort}' geeft de route terug die erin ging`).toBeDefined();
+      expect(gevonden, `the case '${soort}' returns the route that went in`).toBeDefined();
       return gevonden === undefined ? soort : `${soort} ${routeLabel(gevonden)}`;
     });
 
-  test('suitecontract/AC-15: ac4Gevallen is voor de bevroren bron gelijk aan (user, routes zonder user in de oracle) en (zonderRol, elke route)', () => {
+  test('suitecontract/AC-15: for the frozen source ac4Gevallen equals (user, routes without user in the oracle) and (zonderRol, every route)', () => {
     expect(echteRoutes.length).toBeGreaterThan(0);
     expect(alsSleutels(gevallen('ac4Gevallen', echteRoutes, BEVROREN_BRON)).sort()).toStrictEqual(oud().ac4);
   });
 
-  test('suitecontract/AC-15: de standaardbron (zonder argument) heeft zonderRol op elke route en nooit geenSessie', () => {
+  test('suitecontract/AC-15: the default source (no argument) has zonderRol on every route and never geenSessie', () => {
     const lijst = gevallen('ac4Gevallen', echteRoutes);
     const zonderRol = lijst.filter(({ soort }) => soort === 'zonderRol').map(({ route }) => route);
 
@@ -529,7 +529,7 @@ describe('suitecontract/AC-15: ac4Gevallen en ac5Gevallen met de bevroren templa
     expect(lijst.filter(({ soort }) => soort === 'geenSessie')).toStrictEqual([]);
   });
 
-  test('suitecontract/AC-15: ac5Gevallen is voor de bevroren bron gelijk aan adminZonderMfa op elke admin-route en adminMfa op de GET-routes daarvan', () => {
+  test('suitecontract/AC-15: for the frozen source ac5Gevallen equals adminZonderMfa on every admin route and adminMfa on its GET routes', () => {
     expect(oud().ac5.length).toBeGreaterThan(0);
     expect(alsSleutels(gevallen('ac5Gevallen', echteRoutes, BEVROREN_BRON)).sort()).toStrictEqual(oud().ac5);
   });
@@ -539,53 +539,53 @@ describe('suitecontract/AC-15: ac4Gevallen en ac5Gevallen met de bevroren templa
 // AC-16: appUseVerschil, beheerVerschil and the shape of routes.int.test.ts
 // ---------------------------------------------------------------------------------------------------------------------
 describe('suitecontract/AC-16: appUseVerschil', () => {
-  test('suitecontract/AC-16: een oracle waarin app.use planner mist geeft [planner]', () => {
+  test('suitecontract/AC-16: an oracle in which app.use misses planner gives [planner]', () => {
     const oracle = { ...NEP_ORACLE, 'app.use': ['user', 'admin', 'eigenaar'] };
 
     expect(appUseVerschil(nepBron({ oracle }))).toStrictEqual(['planner']);
   });
 
-  test('suitecontract/AC-16: met planner en eigenaar in app.use is het verschil leeg', () => {
+  test('suitecontract/AC-16: with planner and eigenaar in app.use the difference is empty', () => {
     expect(appUseVerschil(nepBron())).toStrictEqual([]);
   });
 
-  test('suitecontract/AC-16: meerdere ontbrekende rollen komen in de volgorde van register.names', () => {
+  test('suitecontract/AC-16: several missing roles come in the order of register.names', () => {
     const oracle = { ...NEP_ORACLE, 'app.use': ['eigenaar', 'user'] };
 
     expect(appUseVerschil(nepBron({ oracle }))).toStrictEqual(['admin', 'planner']);
   });
 
-  test('suitecontract/AC-16: met de echte bron is het verschil leeg', () => {
+  test('suitecontract/AC-16: with the real source the difference is empty', () => {
     expect(appUseVerschil()).toStrictEqual([]);
     expect(appUseVerschil(echteBron())).toStrictEqual([]);
   });
 });
 
 describe('suitecontract/AC-16: beheerVerschil', () => {
-  test('suitecontract/AC-16: eigenaar is beheer in het register maar niet in mfaRollen: [eigenaar]', () => {
+  test('suitecontract/AC-16: eigenaar counts as admin in the registry but is not in mfaRollen: [eigenaar]', () => {
     expect(beheerVerschil(nepBron({ mfaRollen: ['admin'] }))).toStrictEqual(['eigenaar']);
   });
 
-  test('suitecontract/AC-16: planner staat in mfaRollen maar heeft geen beheer: [planner]', () => {
+  test('suitecontract/AC-16: planner is in mfaRollen but does not count as admin: [planner]', () => {
     expect(beheerVerschil(nepBron({ mfaRollen: ['admin', 'eigenaar', 'planner'] }))).toStrictEqual(['planner']);
   });
 
-  test('suitecontract/AC-16: mfaRollen gelijk aan de beheerrollen van het register: []', () => {
+  test('suitecontract/AC-16: mfaRollen equal to the admin roles of the registry: []', () => {
     expect(beheerVerschil(nepBron({ mfaRollen: ['admin', 'eigenaar'] }))).toStrictEqual([]);
   });
 
-  test('suitecontract/AC-16: zonder mfaRollen zijn alle beheerrollen een verschil, in de volgorde van register.names', () => {
+  test('suitecontract/AC-16: without mfaRollen all admin roles are a difference, in the order of register.names', () => {
     expect(beheerVerschil(nepBron({ mfaRollen: [] }))).toStrictEqual(['admin', 'eigenaar']);
   });
 
-  test('suitecontract/AC-16: met de echte bron is het verschil leeg', () => {
+  test('suitecontract/AC-16: with the real source the difference is empty', () => {
     expect(beheerVerschil()).toStrictEqual([]);
     expect(beheerVerschil(echteBron())).toStrictEqual([]);
   });
 });
 
 // The shape test: routes.int.test.ts runs only in the runner (pnpm test:db); here the source is readable without a DB.
-describe('suitecontract/AC-16: routes.int.test.ts itereert over de soorten uit het register', () => {
+describe('suitecontract/AC-16: routes.int.test.ts iterates over the kinds from the registry', () => {
   const pad = path.join(import.meta.dirname, 'routes.int.test.ts');
   const bron = ts.createSourceFile(pad, readFileSync(pad, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
 
@@ -610,38 +610,38 @@ describe('suitecontract/AC-16: routes.int.test.ts itereert over de soorten uit h
   const isLijst = (lijst: readonly string[], ...namen: string[]): boolean =>
     lijst.length === namen.length && namen.every((naam) => lijst.includes(naam));
 
-  test("suitecontract/AC-16: de bron bevat de lijsten ['admin', 'user'] en ['user', 'zonderRol'] niet meer", () => {
+  test("suitecontract/AC-16: the source no longer holds the lists ['admin', 'user'] and ['user', 'zonderRol']", () => {
     const lijsten = stringLijsten();
 
     expect(lijsten.filter((lijst) => isLijst(lijst, 'admin', 'user'))).toStrictEqual([]);
     expect(lijsten.filter((lijst) => isLijst(lijst, 'user', 'zonderRol'))).toStrictEqual([]);
   });
 
-  test('suitecontract/AC-16: AC-4 en AC-5 itereren over ac4Gevallen en ac5Gevallen, uit ./fixtures.ts', () => {
+  test('suitecontract/AC-16: AC-4 and AC-5 iterate over ac4Gevallen and ac5Gevallen, from ./fixtures.ts', () => {
     expect(geimporteerd()).toEqual(expect.arrayContaining(['ac4Gevallen', 'ac5Gevallen']));
     expect(aanroepen('ac4Gevallen')).toBeGreaterThanOrEqual(1);
     expect(aanroepen('ac5Gevallen')).toBeGreaterThanOrEqual(1);
   });
 
-  test('suitecontract/AC-16: de rollentests draaien appUseVerschil en beheerVerschil, met de melding uit ontwerp 7', () => {
+  test('suitecontract/AC-16: the role tests run appUseVerschil and beheerVerschil, with the message from design 7', () => {
     const tekst = bron.getFullText();
 
     expect(aanroepen('appUseVerschil')).toBeGreaterThanOrEqual(1);
     expect(aanroepen('beheerVerschil')).toBeGreaterThanOrEqual(1);
     expect(tekst).toContain(
-      "toe aan PERMISSIE_ORACLE['app.use'] en aan elke permissie die de rol krijgt (test/security/fixtures.ts)",
+      "to PERMISSIE_ORACLE['app.use'] and to every permission the role gets (test/security/fixtures.ts)",
     );
-    expect(tekst).toContain('in MFA_ROLLEN als hij beheer heeft, anders niet (test/security/fixtures.ts)');
+    expect(tekst).toContain('in MFA_ROLLEN if it counts as admin, otherwise not (test/security/fixtures.ts)');
   });
 
-  test('suitecontract/AC-16: adminHeeftPermissie is vervangen door beheerrollenMet (AC-1 en AC-7 tellen daarmee)', () => {
+  test('suitecontract/AC-16: adminHeeftPermissie is replaced by beheerrollenMet (AC-1 and AC-7 count with it)', () => {
     expect(geimporteerd()).not.toContain('adminHeeftPermissie');
     expect(aanroepen('adminHeeftPermissie')).toBe(0);
     expect(geimporteerd()).toContain('beheerrollenMet');
     expect(aanroepen('beheerrollenMet')).toBeGreaterThanOrEqual(1);
   });
 
-  test('suitecontract/AC-16: de rol- en soortlijsten komen niet meer vast in de bron: roles.names wordt niet tegen een vaste lijst gelegd', () => {
+  test('suitecontract/AC-16: the role and kind lists are no longer fixed in the source: roles.names is not compared with a fixed list', () => {
     const tekst = bron.getFullText();
 
     expect(tekst).not.toContain("toStrictEqual(['admin', 'user'])");

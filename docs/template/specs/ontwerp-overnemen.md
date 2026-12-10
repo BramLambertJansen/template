@@ -59,7 +59,7 @@ instructions and safeguards. That is outside the light boundary.
 
 So there is no record in `.claude/decisions.json`. Without a mandate `verifyScope` skips the task scope and the work falls
 under the ordinary owner review of the diff guard: rail work in maintenance mode. On the `voorReview` paths the role gate
-reports "noem het in de PR"; no `altijdVragen` path is touched. The label `gate-wijziging` falls outside `gateMarker`
+reports "name it in the PR"; no `altijdVragen` path is touched. The label `gate-wijziging` falls outside `gateMarker`
 `docs` (`labelScope` in `scripts/kit/pr-gate-label.mjs` covers only documentation), so **the owner** sets the label and
 approves on the head SHA. No ADR is needed: the role model (the reviewer writes nothing) and the token layers stay the
 same.

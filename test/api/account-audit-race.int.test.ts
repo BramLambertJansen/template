@@ -19,11 +19,11 @@ async function waitForBothLocks() {
     if (rows[0]?.count === 2) return;
     await new Promise((resolve) => setTimeout(resolve, 10));
   }
-  throw new Error('de twee concurrerende requests wachten niet op de testlock');
+  throw new Error('the two concurrent requests are not waiting on the test lock');
 }
 
 test.each([true, false])(
-  'twee gelijktijdige statuswijzigingen (%s) op hetzelfde account schrijven samen één auditregel',
+  'two simultaneous status changes (%s) on the same account together write one audit row',
   async (blocked) => {
     const admin = await t.account('admin');
     const victim = await t.account('user');

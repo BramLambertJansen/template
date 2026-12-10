@@ -98,7 +98,7 @@ const INVITE = 'POST /api/accounts/invite';
 const reinviteOf = (id: string) => `POST /api/accounts/${id}/reinvite`;
 
 async function mfaAdmin() {
-  const admin = await t.account('admin', 'Beheerder');
+  const admin = await t.account('admin', 'Admin');
   await t.enableTotp(admin.browser);
   return admin;
 }
@@ -118,7 +118,7 @@ async function singleRow(userId: string) {
   const rows = await outboxRows(t.migrator, userId);
   expect(rows).toHaveLength(1);
   const [row] = rows;
-  if (row === undefined) throw new Error('geen rij');
+  if (row === undefined) throw new Error('no row');
   return row;
 }
 
@@ -155,8 +155,8 @@ async function outboxCount(): Promise<number> {
 const usePassword = (token: string) =>
   new Browser(t.app).post('/api/auth/reset-password', { token, newPassword: NEW_PASSWORD });
 
-describe('uitnodigen via de outbox (outbox/AC-15)', () => {
-  test('outbox/AC-15: de route geeft 200 zonder mail; er staat één core.invitation-rij en de auditregel uit dezelfde commit', async () => {
+describe('inviting via the outbox (outbox/AC-15)', () => {
+  test('outbox/AC-15: the route gives 200 without a mail; there is one core.invitation row and the audit row from the same commit', async () => {
     const admin = await mfaAdmin();
     const email = uniqueEmail('outbox-invite');
 
@@ -174,7 +174,7 @@ describe('uitnodigen via de outbox (outbox/AC-15)', () => {
     expect(await auditActions(response.headers.get('x-request-id'), id)).toContain('core.account.invite');
   });
 
-  test('outbox/AC-15: na één ronde van core.mail staat er één uitnodiging in Mailpit en de link is geldig', async () => {
+  test('outbox/AC-15: after one round of core.mail there is one invitation in Mailpit and the link is valid', async () => {
     const admin = await mfaAdmin();
     const email = uniqueEmail('outbox-delivered');
     const { id } = await invite(admin, email);
@@ -191,8 +191,8 @@ describe('uitnodigen via de outbox (outbox/AC-15)', () => {
   });
 });
 
-describe('SMTP-uitval en herstel (outbox/AC-16, outbox/AC-17)', () => {
-  test('outbox/AC-16: met SMTP onbereikbaar slaagt uitnodigen; na een ronde SMTP_ERROR, geen sent_at en send_after 60 s later; na herstel wordt hij verstuurd', async () => {
+describe('SMTP outage and recovery (outbox/AC-16, outbox/AC-17)', () => {
+  test('outbox/AC-16: with SMTP unreachable inviting succeeds; after a round SMTP_ERROR, no sent_at and send_after 60 s later; after recovery it is sent', async () => {
     const admin = await mfaAdmin();
     const email = uniqueEmail('outbox-smtp-down');
     const { id } = await invite(admin, email);
@@ -213,7 +213,7 @@ describe('SMTP-uitval en herstel (outbox/AC-16, outbox/AC-17)', () => {
     expect(await mailCountNow(email)).toBe(1);
   });
 
-  test('outbox/AC-17: na MAIL_MAX_ATTEMPTS mislukte pogingen staat failed_at, is recipient leeg en toont app.accounts failed; opnieuw uitnodigen zet een nieuwe rij die wel verstuurd wordt', async () => {
+  test('outbox/AC-17: after MAIL_MAX_ATTEMPTS failed attempts failed_at is set, recipient is empty and app.accounts shows failed; inviting again puts a new row that does get sent', async () => {
     const admin = await mfaAdmin();
     const email = uniqueEmail('outbox-five');
     const { id } = await invite(admin, email);
@@ -251,7 +251,7 @@ describe('SMTP-uitval en herstel (outbox/AC-16, outbox/AC-17)', () => {
 // arrived; only the last link works.
 async function deliverTwice(userId: string, email: string): Promise<void> {
   const markFails: WithJob = (job, work, options) =>
-    options?.wait === true ? Promise.reject(new Error('database even weg')) : withJob(job, work, options);
+    options?.wait === true ? Promise.reject(new Error('database briefly gone')) : withJob(job, work, options);
   await runMailRound(t.auth, { withJob: markFails, log });
   expect(await mailCountNow(email)).toBe(1);
   const crashed = await singleRow(userId);
@@ -262,8 +262,8 @@ async function deliverTwice(userId: string, email: string): Promise<void> {
   expect(await mailCountNow(email)).toBe(2);
 }
 
-describe('crash na claimen en dubbele verzending (outbox/AC-18, outbox/AC-19)', () => {
-  test('outbox/AC-18: een worker die tussen claim en markeren stopt (versturen lukt, markeren niet): na het verlopen van de lease claimt een volgende ronde de rij opnieuw (twee mails, nooit nul)', async () => {
+describe('crash after claiming and double sending (outbox/AC-18, outbox/AC-19)', () => {
+  test('outbox/AC-18: a worker that stops between claim and marking (sending succeeds, marking does not): after the lease expires a next round claims the row again (two mails, never zero)', async () => {
     const admin = await mfaAdmin();
     const email = uniqueEmail('outbox-crash');
     const { id } = await invite(admin, email);
@@ -275,7 +275,7 @@ describe('crash na claimen en dubbele verzending (outbox/AC-18, outbox/AC-19)', 
     expect(row.attempts).toBe(2);
   });
 
-  test('outbox/AC-19: bij een dubbele verzending werkt alleen de link uit de nieuwste mail; de oudere geeft een 400', async () => {
+  test('outbox/AC-19: on a double sending only the link from the newest mail works; the older one gives a 400', async () => {
     const admin = await mfaAdmin();
     const email = uniqueEmail('outbox-double');
     const { id } = await invite(admin, email);
@@ -291,8 +291,8 @@ describe('crash na claimen en dubbele verzending (outbox/AC-18, outbox/AC-19)', 
   });
 });
 
-describe('twee runners tegelijk (outbox/AC-20)', () => {
-  test('outbox/AC-20: twee startJobs op dezelfde database: elke rij wordt één keer geclaimd en gemarkeerd, en er gaat per rij één mail', async () => {
+describe('two runners at the same time (outbox/AC-20)', () => {
+  test('outbox/AC-20: two startJobs on the same database: each row is claimed and marked once, and one mail goes per row', async () => {
     await quiesceOutbox();
     const users = await Promise.all(
       [1, 2, 3, 4, 5, 6].map(async (n) => {
@@ -332,8 +332,8 @@ describe('twee runners tegelijk (outbox/AC-20)', () => {
   }, 40_000);
 });
 
-describe('opnieuw uitnodigen (outbox/AC-21, outbox/AC-22, outbox/AC-34)', () => {
-  test('outbox/AC-21: de vorige link is direct ongeldig en er komt een nieuwe rij; de mail volgt na de worker', async () => {
+describe('inviting again (outbox/AC-21, outbox/AC-22, outbox/AC-34)', () => {
+  test('outbox/AC-21: the previous link is invalid at once and a new row comes; the mail follows after the worker', async () => {
     const admin = await mfaAdmin();
     const email = uniqueEmail('outbox-reinvite');
     const { id } = await invite(admin, email);
@@ -352,7 +352,7 @@ describe('opnieuw uitnodigen (outbox/AC-21, outbox/AC-22, outbox/AC-34)', () => 
     expect((await usePassword(tokenFrom((await latestMailTo(email)).text))).status).toBe(200);
   });
 
-  test('outbox/AC-21: opnieuw uitnodigen terwijl de eerste rij wacht hergebruikt die rij (outbox/AC-7): één rij, één mail', async () => {
+  test('outbox/AC-21: inviting again while the first row waits reuses that row (outbox/AC-7): one row, one mail', async () => {
     const admin = await mfaAdmin();
     const email = uniqueEmail('outbox-reinvite-waiting');
     const { id } = await invite(admin, email);
@@ -365,23 +365,23 @@ describe('opnieuw uitnodigen (outbox/AC-21, outbox/AC-22, outbox/AC-34)', () => 
     expect(await mailCountNow(email)).toBe(1);
   });
 
-  test('outbox/AC-21: NOT_FOUND en ALREADY_ACTIVE laten geen rij en geen auditregel achter', async () => {
+  test('outbox/AC-21: NOT_FOUND and ALREADY_ACTIVE leave no row and no audit row behind', async () => {
     const admin = await mfaAdmin();
     const active = await t.account('user');
     const before = await outboxCount();
 
-    const unknown = await t.call(admin.browser, reinviteOf('bestaat-niet'), {});
+    const unknown = await t.call(admin.browser, reinviteOf('does-not-exist'), {});
     const alreadyActive = await t.call(admin.browser, reinviteOf(active.userId), {});
 
     expect([unknown.status, await json(unknown)]).toMatchObject([404, { code: 'NOT_FOUND' }]);
     expect([alreadyActive.status, await json(alreadyActive)]).toMatchObject([409, { code: 'ALREADY_ACTIVE' }]);
     expect(await outboxCount()).toBe(before);
     expect(await outboxRows(t.migrator, active.userId)).toHaveLength(0);
-    expect(await auditActions(unknown.headers.get('x-request-id'), 'bestaat-niet')).toStrictEqual([]);
+    expect(await auditActions(unknown.headers.get('x-request-id'), 'does-not-exist')).toStrictEqual([]);
     expect(await auditActions(alreadyActive.headers.get('x-request-id'), active.userId)).toStrictEqual([]);
   });
 
-  test('outbox/AC-22: opnieuw uitnodigen tijdens verzenden: R wordt sent, R2 wordt daarna verstuurd, de lijst toont wachtrij en daarna verstuurd, en de link uit de mail van R2 werkt', async () => {
+  test('outbox/AC-22: inviting again during sending: R becomes sent, R2 is sent afterwards, the list shows queued and then sent, and the link from the mail of R2 works', async () => {
     const admin = await mfaAdmin();
     const email = uniqueEmail('outbox-during-send');
     const { id } = await invite(admin, email);
@@ -424,7 +424,7 @@ describe('opnieuw uitnodigen (outbox/AC-21, outbox/AC-22, outbox/AC-34)', () => 
     expect((await usePassword(lastToken)).status).toBe(200);
   }, 30_000);
 
-  test('outbox/AC-34: opnieuw uitnodigen tijdens backoff: geen tweede rij, de rij wordt bij de eerstvolgende ronde verstuurd (niet pas na de backoff) en de link werkt', async () => {
+  test('outbox/AC-34: inviting again during backoff: no second row, the row is sent in the very next round (not only after the backoff) and the link works', async () => {
     const admin = await mfaAdmin();
     const email = uniqueEmail('outbox-backoff-reinvite');
     const { id } = await invite(admin, email);
@@ -445,8 +445,8 @@ describe('opnieuw uitnodigen (outbox/AC-21, outbox/AC-22, outbox/AC-34)', () => 
   });
 });
 
-describe('transactie van de route faalt (outbox/AC-23)', () => {
-  test('outbox/AC-23: faalt de route na het aanmaken van het account (auditregel), dan is er geen rij, geen mail en geen account', async () => {
+describe('transaction of the route fails (outbox/AC-23)', () => {
+  test('outbox/AC-23: if the route fails after creating the account (audit row), there is no row, no mail and no account', async () => {
     const admin = await mfaAdmin();
     const email = uniqueEmail('outbox-rollback');
     const before = await outboxCount();
@@ -470,8 +470,8 @@ describe('transactie van de route faalt (outbox/AC-23)', () => {
   }, 30_000);
 });
 
-describe('rij voor een account dat intussen actief of weg is (outbox/AC-24)', () => {
-  test('outbox/AC-24: een rij voor een actief account: geen mail, failed_at met ALREADY_ACTIVE, geen nieuwe poging', async () => {
+describe('row for an account that is active or gone in the meantime (outbox/AC-24)', () => {
+  test('outbox/AC-24: a row for an active account: no mail, failed_at with ALREADY_ACTIVE, no new attempt', async () => {
     const active = await t.account('user');
     const rowId = await seedRow(t.migrator, active.userId);
     const before = await mailCountNow(active.email);
@@ -486,13 +486,13 @@ describe('rij voor een account dat intussen actief of weg is (outbox/AC-24)', ()
     expect(await mailCountNow(active.email)).toBe(before);
   });
 
-  test('outbox/AC-24: een account dat niet (meer) bestaat: sendCoreMail geeft AccountNotFoundError en verstuurt niets', async () => {
-    const error = await rejection(sendCoreMail(t.auth, { kind: 'core.invitation', userId: 'bestaat-niet' }));
+  test('outbox/AC-24: an account that does not exist (any more): sendCoreMail gives AccountNotFoundError and sends nothing', async () => {
+    const error = await rejection(sendCoreMail(t.auth, { kind: 'core.invitation', userId: 'does-not-exist' }));
 
     expect(error).toBeInstanceOf(AccountNotFoundError);
   });
 
-  test('outbox/AC-24: een account dat tijdens het verzenden verdwijnt: geen mail, de cascade neemt de rij mee en markeren doet niets (lease_lost)', async () => {
+  test('outbox/AC-24: an account that disappears during sending: no mail, the cascade takes the row along and marking does nothing (lease_lost)', async () => {
     const admin = await mfaAdmin();
     const email = uniqueEmail('outbox-vanishes');
     const { id } = await invite(admin, email);
@@ -509,8 +509,8 @@ describe('rij voor een account dat intussen actief of weg is (outbox/AC-24)', ()
   });
 });
 
-describe('geen persoonsgegevens in rij of log (outbox/AC-25, outbox/AC-38)', () => {
-  test('outbox/AC-25: na uitnodigen, een SMTP-fout en een geslaagde verzending staan adres, link en token niet in de rij of de log', async () => {
+describe('no personal data in row or log (outbox/AC-25, outbox/AC-38)', () => {
+  test('outbox/AC-25: after inviting, an SMTP error and a successful sending, address, link and token are not in the row or the log', async () => {
     const admin = await mfaAdmin();
     const email = uniqueEmail('outbox-pii');
     const { id } = await invite(admin, email);
@@ -530,7 +530,7 @@ describe('geen persoonsgegevens in rij of log (outbox/AC-25, outbox/AC-38)', () 
     }
   });
 
-  test('outbox/AC-38: een SMTP-afwijzing met het adres in de tekst geeft SMTP_ERROR; geen log bevat adres, link, token of servertekst en Better Auth logt geen "Failed to run background task"', async () => {
+  test('outbox/AC-38: an SMTP rejection with the address in the text gives SMTP_ERROR; no log holds address, link, token or server text and Better Auth logs no "Failed to run background task"', async () => {
     const admin = await mfaAdmin();
     const email = uniqueEmail('outbox-reject');
     const { id } = await invite(admin, email);
@@ -559,8 +559,8 @@ describe('geen persoonsgegevens in rij of log (outbox/AC-25, outbox/AC-38)', () 
   });
 });
 
-describe('verboden rollen (outbox/AC-26)', () => {
-  test('outbox/AC-26: user op invite en reinvite: FORBIDDEN, geen rij', async () => {
+describe('forbidden roles (outbox/AC-26)', () => {
+  test('outbox/AC-26: user on invite and reinvite: FORBIDDEN, no row', async () => {
     const user = await t.account('user');
     const admin = await mfaAdmin();
     const { id } = await invite(admin, uniqueEmail('outbox-forbidden'));
@@ -574,7 +574,7 @@ describe('verboden rollen (outbox/AC-26)', () => {
     expect(await outboxCount()).toBe(before);
   });
 
-  test('outbox/AC-26: admin zonder MFA op invite en reinvite: MFA_REQUIRED, geen rij', async () => {
+  test('outbox/AC-26: admin without MFA on invite and reinvite: MFA_REQUIRED, no row', async () => {
     const withoutMfa = await t.account('admin');
     const admin = await mfaAdmin();
     const { id } = await invite(admin, uniqueEmail('outbox-no-mfa'));

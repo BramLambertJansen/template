@@ -97,7 +97,7 @@ not (F14), and in auto mode the classifier refuses it first (F13).
    nothing.
 3. **No detour.** `mcp__github__push_files`, `mcp__github__create_or_update_file` and `mcp__github__delete_file` give an `ask` for the
    main session, and a `deny` for a subagent, also if the name is in `mcpLezen`. The reason is
-   `Push met \`git push origin HEAD\` als los commando; deze route slaat lefthook over`.
+   `Push with \`git push origin HEAD\` as a separate command; this route skips lefthook`.
    `mcp__github__create_pull_request` does not fall under this rule (ADR 0078 point 4); `decideMcp` keeps applying to that tool.
 4. **Push with upstream.** `git push -u origin HEAD` does not go into `excludedCommands` (OV-1). Point 2 refuses that form with
    `git push origin HEAD` in the reason.

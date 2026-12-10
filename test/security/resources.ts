@@ -113,9 +113,10 @@ async function bestandAfronden({ id, antwoord, zend, fetch }: AfrondContext): Pr
       body: new Uint8Array(BESTAND_BYTES).fill(1),
     }),
   );
-  if (!put.ok) throw new Error(`files: het uploaden naar de signed URL gaf ${String(put.status)}`);
+  if (!put.ok) throw new Error(`files: uploading to the signed URL gave ${String(put.status)}`);
   const klaar = await zend({ method: 'POST', pad: '/files/:id/complete', params: { id }, invoer: {} });
-  if (klaar.status !== 200) throw new Error(`files: complete gaf ${String(klaar.status)} ${klaar.tekst.slice(0, 160)}`);
+  if (klaar.status !== 200)
+    throw new Error(`files: complete gave ${String(klaar.status)} ${klaar.tekst.slice(0, 160)}`);
 }
 
 // The probe resource of the suite itself (public.security_probes, built from scripts/kit/templates/migratie.sql.tmpl plus
@@ -124,9 +125,9 @@ export const resources: Readonly<Record<string, ResourceRegel>> = {
   files: {
     tabel: 'public.files',
     sample: {
-      create: bestand('beveiligingstest-a.pdf'),
-      createTweede: bestand('beveiligingstest-b%_.pdf'),
-      spoof: bestand('beveiligingstest-spoof.pdf'),
+      create: bestand('securitytest-a.pdf'),
+      createTweede: bestand('securitytest-b%_.pdf'),
+      spoof: bestand('securitytest-spoof.pdf'),
       // complete has no body: the API input is empty (the id is in the path).
       update: {},
       // The direct update trial on the database: a text column with UPDATE privilege (the suite appends '-door-b' to it; B
@@ -135,7 +136,7 @@ export const resources: Readonly<Record<string, ResourceRegel>> = {
       // The direct insert as the user themselves: only the columns with insert privilege (status and completed_at have
       // none), so a pending row with an expiry in the future.
       rij: {
-        filename: 'beveiligingstest-rij.pdf',
+        filename: 'securitytest-row.pdf',
         content_type: 'application/pdf',
         size_bytes: BESTAND_BYTES,
         upload_expires_at: '2999-01-01T00:00:00.000Z',
@@ -147,10 +148,10 @@ export const resources: Readonly<Record<string, ResourceRegel>> = {
   security_probes: {
     tabel: 'public.security_probes',
     sample: {
-      create: { label: 'beveiligingstest-a' },
-      createTweede: { label: 'beveiligingstest-b%_' },
-      spoof: { label: 'beveiligingstest-spoof' },
-      update: { label: 'beveiligingstest-gewijzigd' },
+      create: { label: 'securitytest-a' },
+      createTweede: { label: 'securitytest-b%_' },
+      spoof: { label: 'securitytest-spoof' },
+      update: { label: 'securitytest-changed' },
     },
     lijst: 'GET /probes',
   },
@@ -180,9 +181,9 @@ export const generatorProbeResources: Readonly<Record<string, ResourceRegel>> = 
   security_probes_gen: {
     tabel: 'public.security_probes_gen',
     sample: {
-      create: { label: 'beveiligingstest-gen-a' },
-      createTweede: { label: 'beveiligingstest-gen-b%_' },
-      spoof: { label: 'beveiligingstest-gen-spoof' },
+      create: { label: 'securitytest-gen-a' },
+      createTweede: { label: 'securitytest-gen-b%_' },
+      spoof: { label: 'securitytest-gen-spoof' },
     },
     lijst: 'GET /probes-gen',
   },
@@ -199,7 +200,7 @@ export const generatorProbeRouteClassificatie: Readonly<Record<string, RouteKlas
 // via sampleVoor (also routes.int.test.ts, AC-2 to AC-7), so an entry here holds for the whole suite.
 // POST /files: sizeBytes is a positive integer; the derivation from the schema can make 0 of it.
 export const routeSamples: Readonly<Record<string, RouteSample>> = {
-  'POST /files': { params: {}, invoer: bestand('beveiligingstest.pdf') },
+  'POST /files': { params: {}, invoer: bestand('securitytest.pdf') },
 };
 
 // The declared sample for the route, otherwise the derived one (sampleFor). The samples map is only for tests of this

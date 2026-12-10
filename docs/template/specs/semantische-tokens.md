@@ -81,7 +81,7 @@ No ADR is needed. The three layers and the zone division (ADR 0040) stay, and no
 3. **3b — status, layers and motion** (`claude/tokens-status-layers-motion`, mandate above): AC-9 to AC-17.
 4. **3c — discoverability** (`claude/tokens-discoverability`, **without** a mandate): AC-18 to AC-22. This PR contains
    `scripts/kit/feiten.mjs` (and if needed `scripts/kit/feiten-tekst.mjs`), `docs/framework.md` §7 and
-   `.claude/rules/web.md`. It is rail work in maintenance mode: the role gate reports "noem het in de PR", and the diff guard
+   `.claude/rules/web.md`. It is rail work in maintenance mode: the role gate reports "name it in the PR", and the diff guard
    asks for the label `gate-wijziging` with owner review. There is no `src/core/**` in this PR. In this PR, while it is
    still open, the main session sets the spec to `gebouwd` (`pnpm docs:status`, with build evidence).
 

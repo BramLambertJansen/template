@@ -80,7 +80,7 @@ const RESET_SUBJECT = `Nieuw wachtwoord instellen voor ${new URL(APP_ORIGIN).hos
 const RESET_KIND = 'core.password_reset';
 
 async function mfaAdmin() {
-  const admin = await t.account('admin', 'Beheerder');
+  const admin = await t.account('admin', 'Admin');
   await t.enableTotp(admin.browser);
   return admin;
 }
@@ -100,7 +100,7 @@ async function resetMails(email: string) {
 // The reset link has `&soort=reset`; tokenFrom from the harness would take that along.
 function resetTokenFrom(text: string): string {
   const match = /\/uitnodiging\?token=([^&\s]+)&soort=reset/.exec(text);
-  if (match?.[1] === undefined) throw new Error('geen resetlink (soort=reset) in de mail');
+  if (match?.[1] === undefined) throw new Error('no reset link (soort=reset) in the mail');
   return decodeURIComponent(match[1]);
 }
 
@@ -108,7 +108,7 @@ async function singleRow(userId: string) {
   const rows = await outboxRows(t.migrator, userId);
   expect(rows).toHaveLength(1);
   const [row] = rows;
-  if (row === undefined) throw new Error('geen rij');
+  if (row === undefined) throw new Error('no row');
   return row;
 }
 
@@ -158,12 +158,12 @@ async function emailOf(userId: string): Promise<string> {
     userId,
   ]);
   const email = rows[0]?.email;
-  if (email === undefined) throw new Error('geen account');
+  if (email === undefined) throw new Error('no account');
   return email;
 }
 
-describe('resetlink via de outbox (outbox/AC-39)', () => {
-  test('outbox/AC-39: de route geeft 200 zonder mail; er staat één core.password_reset-rij, de auditregel uit dezelfde commit en er is nog geen token', async () => {
+describe('reset link via the outbox (outbox/AC-39)', () => {
+  test('outbox/AC-39: the route gives 200 without a mail; there is one core.password_reset row, the audit row from the same commit and no token yet', async () => {
     const admin = await mfaAdmin();
     const user = await t.account('user', 'Rita Reset');
     const before = await mailCountNow(user.email, RESET_SUBJECT);
@@ -183,7 +183,7 @@ describe('resetlink via de outbox (outbox/AC-39)', () => {
     expect(await tokenCount(user.userId)).toBe(0);
   });
 
-  test('outbox/AC-39: na één ronde van core.mail staat de resetmail (soort reset) in Mailpit en de link werkt', async () => {
+  test('outbox/AC-39: after one round of core.mail the reset mail (kind reset) is in Mailpit and the link works', async () => {
     const admin = await mfaAdmin();
     const user = await t.account('user', 'Rita Reset');
     expect((await requestReset(admin, user.userId)).status).toBe(200);
@@ -198,7 +198,7 @@ describe('resetlink via de outbox (outbox/AC-39)', () => {
     expect((await applyReset(resetTokenFrom(mails[0]?.text ?? ''))).status).toBe(200);
   });
 
-  test('outbox/AC-39: een eerdere resetlink is direct ongeldig (vóór elke worker-ronde) en alleen de nieuwe werkt', async () => {
+  test('outbox/AC-39: an earlier reset link is invalid at once (before any worker round) and only the new one works', async () => {
     const admin = await mfaAdmin();
     const user = await t.account('user', 'Rita Reset');
     expect((await requestReset(admin, user.userId)).status).toBe(200);
@@ -218,7 +218,7 @@ describe('resetlink via de outbox (outbox/AC-39)', () => {
   });
 });
 
-describe('weigeringen laten niets achter (outbox/AC-40)', () => {
+describe('refusals leave nothing behind (outbox/AC-40)', () => {
   // Every refusal: no outbox row, no audit row and a planted reset token stays.
   async function expectUntouched(response: Response, targetId: string, planted: boolean): Promise<void> {
     expect(await outboxRows(t.migrator, targetId)).toHaveLength(0);
@@ -226,19 +226,19 @@ describe('weigeringen laten niets achter (outbox/AC-40)', () => {
     if (planted) expect(await tokenCount(targetId)).toBe(1);
   }
 
-  test('outbox/AC-40: NOT_FOUND voor een onbekend id', async () => {
+  test('outbox/AC-40: NOT_FOUND for an unknown id', async () => {
     const admin = await mfaAdmin();
 
-    const response = await requestReset(admin, 'bestaat-niet');
+    const response = await requestReset(admin, 'does-not-exist');
 
     expect([response.status, await json(response)]).toMatchObject([404, { code: 'NOT_FOUND' }]);
-    await expectUntouched(response, 'bestaat-niet', false);
+    await expectUntouched(response, 'does-not-exist', false);
   });
 
-  test('outbox/AC-40: ACCOUNT_INVITED voor een uitgenodigd account', async () => {
+  test('outbox/AC-40: ACCOUNT_INVITED for an invited account', async () => {
     const admin = await mfaAdmin();
     const invited = await t.call(admin.browser, INVITE, {
-      naam: 'Nog Niet Actief',
+      naam: 'Not Yet Active',
       email: uniqueEmail('reset-outbox-invited'),
       rol: 'user',
     });
@@ -256,9 +256,9 @@ describe('weigeringen laten niets achter (outbox/AC-40)', () => {
     expect(await tokenCount(id)).toBe(1);
   });
 
-  test('outbox/AC-40: ACCOUNT_BLOCKED voor een geblokkeerd account', async () => {
+  test('outbox/AC-40: ACCOUNT_BLOCKED for a blocked account', async () => {
     const admin = await mfaAdmin();
-    const user = await t.account('user', 'Geblokkeerd');
+    const user = await t.account('user', 'Blocked');
     expect((await t.call(admin.browser, BLOCK(user.userId), {})).status).toBe(200);
     await plantToken(user.userId);
 
@@ -268,9 +268,9 @@ describe('weigeringen laten niets achter (outbox/AC-40)', () => {
     await expectUntouched(response, user.userId, true);
   });
 
-  test('outbox/AC-40: ACCOUNT_DEACTIVATED voor een gedeactiveerd account', async () => {
+  test('outbox/AC-40: ACCOUNT_DEACTIVATED for a deactivated account', async () => {
     const admin = await mfaAdmin();
-    const user = await t.account('user', 'Gedeactiveerd');
+    const user = await t.account('user', 'Deactivated');
     expect((await t.call(admin.browser, DEACTIVATE(user.userId), {})).status).toBe(200);
     await plantToken(user.userId);
 
@@ -280,9 +280,9 @@ describe('weigeringen laten niets achter (outbox/AC-40)', () => {
     await expectUntouched(response, user.userId, true);
   });
 
-  test('outbox/AC-40: FORBIDDEN voor een user (ook met TOTP)', async () => {
-    const target = await t.account('user', 'Doelwit');
-    const user = await t.account('user', 'Gewone Gebruiker');
+  test('outbox/AC-40: FORBIDDEN for a user (also with TOTP)', async () => {
+    const target = await t.account('user', 'Target');
+    const user = await t.account('user', 'Ordinary User');
     await t.enableTotp(user.browser);
     await plantToken(target.userId);
 
@@ -292,9 +292,9 @@ describe('weigeringen laten niets achter (outbox/AC-40)', () => {
     await expectUntouched(response, target.userId, true);
   });
 
-  test('outbox/AC-40: MFA_REQUIRED voor een admin zonder MFA', async () => {
-    const target = await t.account('user', 'Doelwit');
-    const withoutMfa = await t.account('admin', 'Zonder MFA');
+  test('outbox/AC-40: MFA_REQUIRED for an admin without MFA', async () => {
+    const target = await t.account('user', 'Target');
+    const withoutMfa = await t.account('admin', 'Without MFA');
     await plantToken(target.userId);
 
     const response = await requestReset(withoutMfa, target.userId);
@@ -304,11 +304,11 @@ describe('weigeringen laten niets achter (outbox/AC-40)', () => {
   });
 
   test.each([
-    ['een extra veld in de body', (id: string) => ({ route: RESET(id), body: { rol: 'admin' } })],
-    ['een id van meer dan 200 tekens', () => ({ route: RESET('x'.repeat(201)), body: {} })],
-  ])('outbox/AC-40: VALIDATION bij %s', async (_case, build) => {
+    ['an extra field in the body', (id: string) => ({ route: RESET(id), body: { rol: 'admin' } })],
+    ['an id of more than 200 characters', () => ({ route: RESET('x'.repeat(201)), body: {} })],
+  ])('outbox/AC-40: VALIDATION for %s', async (_case, build) => {
     const admin = await mfaAdmin();
-    const target = await t.account('user', 'Doelwit');
+    const target = await t.account('user', 'Target');
     await plantToken(target.userId);
     const { route, body } = build(target.userId);
 
@@ -319,7 +319,7 @@ describe('weigeringen laten niets achter (outbox/AC-40)', () => {
   });
 });
 
-describe('account niet meer actief bij het verzenden (outbox/AC-41)', () => {
+describe('account no longer active at sending (outbox/AC-41)', () => {
   async function expectDefinitiveFailure(userId: string, email: string, mailsBefore: number): Promise<void> {
     const row = await singleRow(userId);
     // OV-15 (recommendation): NOT_FOUND also for an existing but not active account.
@@ -333,10 +333,10 @@ describe('account niet meer actief bij het verzenden (outbox/AC-41)', () => {
   }
 
   test.each([
-    ['geblokkeerd', BLOCK],
-    ['gedeactiveerd', DEACTIVATE],
+    ['blocked', BLOCK],
+    ['deactivated', DEACTIVATE],
   ])(
-    'outbox/AC-41: een account dat tussen aanvraag en verzending %s wordt: geen mail, geen token, failed_at met NOT_FOUND',
+    'outbox/AC-41: an account that becomes %s between request and sending: no mail, no token, failed_at with NOT_FOUND',
     async (_state, makeRoute) => {
       const admin = await mfaAdmin();
       const user = await t.account('user', 'Rita Reset');
@@ -350,13 +350,13 @@ describe('account niet meer actief bij het verzenden (outbox/AC-41)', () => {
     },
   );
 
-  test('outbox/AC-41: een account dat niet (meer) bestaat: sendCoreMail geeft AccountNotFoundError en verstuurt niets', async () => {
-    const error = await rejection(sendCoreMail(t.auth, { kind: RESET_KIND, userId: 'bestaat-niet' }));
+  test('outbox/AC-41: an account that does not exist (any more): sendCoreMail gives AccountNotFoundError and sends nothing', async () => {
+    const error = await rejection(sendCoreMail(t.auth, { kind: RESET_KIND, userId: 'does-not-exist' }));
 
     expect(error).toBeInstanceOf(AccountNotFoundError);
   });
 
-  test('outbox/AC-41: een account dat tijdens het verzenden verdwijnt: geen mail en geen tokenrij', async () => {
+  test('outbox/AC-41: an account that disappears during sending: no mail and no token row', async () => {
     const admin = await mfaAdmin();
     const user = await t.account('user', 'Rita Reset');
     expect((await requestReset(admin, user.userId)).status).toBe(200);
@@ -372,7 +372,7 @@ describe('account niet meer actief bij het verzenden (outbox/AC-41)', () => {
     expect(await tokenCount(user.userId)).toBe(0);
   });
 
-  test('outbox/AC-41: een core.password_reset-rij voor een uitgenodigd account verstuurt nooit een uitnodiging', async () => {
+  test('outbox/AC-41: a core.password_reset row for an invited account never sends an invitation', async () => {
     const userId = await seedAccount(t.migrator, 'reset-outbox-invited'); // without credential
     const email = await emailOf(userId);
     await seedRow(t.migrator, userId, { kind: RESET_KIND });
@@ -384,8 +384,8 @@ describe('account niet meer actief bij het verzenden (outbox/AC-41)', () => {
   });
 });
 
-describe('TTL en dubbele aanvraag (outbox/AC-42)', () => {
-  test('outbox/AC-42: de tokenrij verloopt uiterlijk RESET_LINK_TTL_SECONDS na het verzenden', async () => {
+describe('TTL and a double request (outbox/AC-42)', () => {
+  test('outbox/AC-42: the token row expires at the latest RESET_LINK_TTL_SECONDS after sending', async () => {
     // The TTL is in limits.ts; the value itself is 1 hour (accounts/AC-16).
     const ttl: unknown = Reflect.get(limits, 'RESET_LINK_TTL_SECONDS');
     expect(ttl).toBe(3600);
@@ -399,7 +399,7 @@ describe('TTL en dubbele aanvraag (outbox/AC-42)', () => {
     expect(await expiresWithin(token, Number(ttl))).toBe(true);
   });
 
-  test('outbox/AC-42: twee resetlinks terwijl de eerste rij wacht geven één rij en één mail', async () => {
+  test('outbox/AC-42: two reset links while the first row waits give one row and one mail', async () => {
     const admin = await mfaAdmin();
     const user = await t.account('user', 'Rita Reset');
 
@@ -412,8 +412,8 @@ describe('TTL en dubbele aanvraag (outbox/AC-42)', () => {
   });
 });
 
-describe('SMTP-uitval en herstel (outbox/AC-43)', () => {
-  test('outbox/AC-43: met SMTP onbereikbaar slaagt de route; SMTP_ERROR met backoff, zonder adres, link of servertekst in rij of log; na herstel wordt de mail verstuurd', async () => {
+describe('SMTP outage and recovery (outbox/AC-43)', () => {
+  test('outbox/AC-43: with SMTP unreachable the route succeeds; SMTP_ERROR with backoff, without address, link or server text in row or log; after recovery the mail is sent', async () => {
     const admin = await mfaAdmin();
     const user = await t.account('user', 'Rita Reset');
     const response = await requestReset(admin, user.userId);

@@ -64,8 +64,8 @@ beforeAll(async () => {
   await migrator.query('select app.register_role($1, false)', [PLANNER]);
   await migrator.query('select app.register_role($1, true)', [BEHEER]);
   const gelezen = fixturesModule.safeParse(await import('./fixtures.ts'));
-  expect(gelezen.success, 'test/security/fixtures.ts exporteert createSecurityFixtures').toBe(true);
-  if (!gelezen.success) throw new Error('test/security/fixtures.ts exporteert createSecurityFixtures niet');
+  expect(gelezen.success, 'test/security/fixtures.ts exports createSecurityFixtures').toBe(true);
+  if (!gelezen.success) throw new Error('test/security/fixtures.ts does not export createSecurityFixtures');
   t = gelezen.data.createSecurityFixtures(bron);
   sluitFixtures = t.close;
 }, LANG);
@@ -89,8 +89,8 @@ async function sterktes(userId: string): Promise<string[]> {
   return (await t.sessionsOf(userId)).map((sessie) => sessie.session_strength);
 }
 
-describe('suitecontract/AC-17: een echte derde rol uit het register', { timeout: LANG }, () => {
-  test('suitecontract/AC-17: actor(suitetest_planner) heeft een account met rol suitetest_planner en een password-sessie', async () => {
+describe('suitecontract/AC-17: a real third role from the registry', { timeout: LANG }, () => {
+  test('suitecontract/AC-17: actor(suitetest_planner) has an account with role suitetest_planner and a password session', async () => {
     const planner = await t.actor(PLANNER, 'lezen');
 
     expect(planner.soort).toBe(PLANNER);
@@ -99,11 +99,11 @@ describe('suitecontract/AC-17: een echte derde rol uit het register', { timeout:
     expect(sterkte.length).toBeGreaterThan(0);
     expect(
       sterkte.every((waarde) => waarde === 'password'),
-      `sessies: ${sterkte.join(', ')}`,
+      `sessions: ${sterkte.join(', ')}`,
     ).toBe(true);
   });
 
-  test('suitecontract/AC-17: A(suitetest_beheer) en B(suitetest_beheer) zijn twee verschillende accounts met rol suitetest_beheer en een mfa-sessie', async () => {
+  test('suitecontract/AC-17: A(suitetest_beheer) and B(suitetest_beheer) are two different accounts with role suitetest_beheer and an mfa session', async () => {
     const a = await t.A(BEHEER);
     const b = await t.B(BEHEER);
 
@@ -113,18 +113,18 @@ describe('suitecontract/AC-17: een echte derde rol uit het register', { timeout:
       expect(await sterktes(actor.userId), actor.soort).toContain('mfa');
     }
     expect(a.soort).toBe(`${BEHEER}Mfa`);
-    expect((await t.A(BEHEER)).userId, 'A blijft hetzelfde account').toBe(a.userId);
-    expect((await t.B(BEHEER)).userId, 'B blijft hetzelfde account').toBe(b.userId);
+    expect((await t.A(BEHEER)).userId, 'A stays the same account').toBe(a.userId);
+    expect((await t.B(BEHEER)).userId, 'B stays the same account').toBe(b.userId);
   });
 
-  test('suitecontract/AC-17: A(suitetest_planner) is een gewone password-actor met rol suitetest_planner, niet de user-soort', async () => {
+  test('suitecontract/AC-17: A(suitetest_planner) is a plain password actor with role suitetest_planner, not the user kind', async () => {
     const a = await t.A(PLANNER);
 
     expect(await rolenVan(a.userId)).toStrictEqual([PLANNER]);
     expect(await sterktes(a.userId)).not.toContain('mfa');
   });
 
-  test('suitecontract/AC-17: actor(suitetest_beheerZonderMfa) heeft rol suitetest_beheer en alleen een password-sessie', async () => {
+  test('suitecontract/AC-17: actor(suitetest_beheerZonderMfa) has role suitetest_beheer and only a password session', async () => {
     const zonderMfa = await t.actor(`${BEHEER}ZonderMfa`, 'lezen');
 
     expect(await rolenVan(zonderMfa.userId)).toStrictEqual([BEHEER]);
@@ -132,28 +132,28 @@ describe('suitecontract/AC-17: een echte derde rol uit het register', { timeout:
     expect(sterkte.length).toBeGreaterThan(0);
     expect(
       sterkte.every((waarde) => waarde === 'password'),
-      `sessies: ${sterkte.join(', ')}`,
+      `sessions: ${sterkte.join(', ')}`,
     ).toBe(true);
   });
 
-  test('suitecontract/AC-17: A(baas) en B(baas), een rol buiten het register, gooien met de rolnaam', async () => {
-    await expect((async () => t.A('baas'))()).rejects.toThrow('baas');
-    await expect((async () => t.B('baas'))()).rejects.toThrow('baas');
+  test('suitecontract/AC-17: A(boss) and B(boss), a role outside the registry, throw with the role name', async () => {
+    await expect((async () => t.A('boss'))()).rejects.toThrow('boss');
+    await expect((async () => t.B('boss'))()).rejects.toThrow('boss');
   });
 
-  test('suitecontract/AC-17: een soort buiten actorSoorten (baasMfa) gooit in actor en stuurAls met de melding uit ontwerp 7', async () => {
-    const melding = "onbekende actorsoort 'baasMfa' (niet in actorSoorten van het rollenregister)";
+  test('suitecontract/AC-17: a kind outside actorSoorten (bossMfa) throws in actor and stuurAls with the message from design 7', async () => {
+    const melding = "unknown actor kind 'bossMfa' (not in actorSoorten of the role registry)";
     const route = routes.at(0);
-    expect(route, 'het routeregister heeft een route').toBeDefined();
-    if (route === undefined) throw new Error('het routeregister is leeg');
+    expect(route, 'the route registry has a route').toBeDefined();
+    if (route === undefined) throw new Error('the route registry is empty');
 
-    await expect((async () => t.actor('baasMfa', 'lezen'))()).rejects.toThrow(melding);
-    await expect((async () => t.stuurAls('baasMfa', route, { sample: { params: {}, invoer: {} } }))()).rejects.toThrow(
+    await expect((async () => t.actor('bossMfa', 'lezen'))()).rejects.toThrow(melding);
+    await expect((async () => t.stuurAls('bossMfa', route, { sample: { params: {}, invoer: {} } }))()).rejects.toThrow(
       melding,
     );
   });
 
-  test('suitecontract/AC-17: na cleanupTestRoles staan de testrollen niet meer in app.roles en heeft geen account ze nog', async () => {
+  test('suitecontract/AC-17: after cleanupTestRoles the test roles are no longer in app.roles and no account still has them', async () => {
     const planner = await t.actor(PLANNER, 'lezen');
     expect(await rolenVan(planner.userId)).toStrictEqual([PLANNER]);
 

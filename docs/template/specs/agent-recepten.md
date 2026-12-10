@@ -176,7 +176,7 @@ of `.claude/gates.json`, and the role gate then fails closed itself. This keeps 
   "Open PRs" contain `--paginate`. Test: `test/rails/check-docs-recept-rolhek.test.ts`
 - **agent-recepten/AC-2** — Given `.claude/skills/x/SKILL.md` (example) with the sentence "Push met `git push -u origin HEAD`." and
   `.claude/agents/y.md` (example) with a code block with the line `git push -u origin HEAD`, when `check-docs` runs, then two messages
-  with key `docs:recept-rolhek:<bestand>:git push -u origin HEAD` and "the role gate refuses it: Netwerkvorm"; with
+  with key `docs:recept-rolhek:<bestand>:git push -u origin HEAD` and "the role gate refuses it: Network form"; with
   `git push origin HEAD` none. Test: `test/rails/check-docs-recept-rolhek.test.ts`
 - **agent-recepten/AC-3** — Given each of these texts in a SKILL.md, when `check-docs` runs, then no message:
   "Nooit `gh pr merge 1`."; "`git push -u origin HEAD` weigert het rolhek."; "Regel `gh api *`."; "Zie `gh pr …`."; "Mergen

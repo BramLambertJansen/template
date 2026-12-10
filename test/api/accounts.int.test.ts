@@ -60,14 +60,14 @@ async function json(response: Response): Promise<unknown> {
 const page = (value: unknown) => accountsListContract.output.parse(value);
 const invited = (value: unknown) => inviteContract.output.parse(value);
 
-describe('elke accountroute: verboden rollen (spec accounts/AC-7) en admin zonder MFA', () => {
+describe('every account route: forbidden roles (spec accounts/AC-7) and admin without MFA', () => {
   const routes: [string, string, unknown][] = [
     ['GET /api/accounts', '/accounts', undefined],
     ['POST /api/accounts/invite', '/accounts/invite', { naam: 'X', email: 'x@example.test', rol: 'user' }],
-    ['POST /api/accounts/:id/reinvite', '/accounts/onbekend/reinvite', {}],
+    ['POST /api/accounts/:id/reinvite', '/accounts/unknown/reinvite', {}],
   ];
 
-  test.each(routes)('%s: user → 403 FORBIDDEN, admin zonder MFA → 403 MFA_REQUIRED', async (_, path, body) => {
+  test.each(routes)('%s: user → 403 FORBIDDEN, admin without MFA → 403 MFA_REQUIRED', async (_, path, body) => {
     const user = await db.asUser('user');
     const admin = await db.asUser('admin', { sessionStrength: 'password' });
 
@@ -79,11 +79,10 @@ describe('elke accountroute: verboden rollen (spec accounts/AC-7) en admin zonde
 });
 
 describe('GET /api/accounts', () => {
-  test('een admin met MFA ziet alle accounts, nieuwste eerst, per pagina met een cursor', async () => {
+  test('an admin with MFA sees all accounts, newest first, per page with a cursor', async () => {
     const admin = await db.asUser('admin', { name: 'Test Admin' });
     const mine = new Set([admin.actor.userId]);
-    for (let i = 0; i < 30; i += 1)
-      mine.add((await db.asUser('user', { name: `Gebruiker ${String(i)}` })).actor.userId);
+    for (let i = 0; i < 30; i += 1) mine.add((await db.asUser('user', { name: `User ${String(i)}` })).actor.userId);
 
     const seen: { id: string; aangemaakt: string }[] = [];
     let cursor: string | null = null;
@@ -105,7 +104,7 @@ describe('GET /api/accounts', () => {
     expect(order).toStrictEqual([...order].sort((a, b) => Date.parse(b) - Date.parse(a)));
   });
 
-  test('rol en status: uitgenodigd zonder wachtwoord, ISO-tijd', async () => {
+  test('role and status: invited without a password, ISO time', async () => {
     const admin = await db.asUser('admin', { name: 'Test Admin' });
     const result = page(await json(await call(admin, '/accounts')));
     const own = result.items.find((item) => item.id === admin.actor.userId);
@@ -114,10 +113,10 @@ describe('GET /api/accounts', () => {
     expect(Number.isNaN(Date.parse(own?.aangemaakt ?? ''))).toBe(false);
   });
 
-  test('een gemanipuleerde cursor: 400 VALIDATION, geen SQL-fout', async () => {
+  test('a tampered cursor: 400 VALIDATION, no SQL error', async () => {
     const admin = await db.asUser('admin');
 
-    for (const cursor of ['kapot', 'WyJ4Il0', 'eyJhIjoxfQ']) {
+    for (const cursor of ['broken', 'WyJ4Il0', 'eyJhIjoxfQ']) {
       const response = await call(admin, `/accounts?cursor=${cursor}`);
       expect([response.status, await json(response)]).toMatchObject([400, { code: 'VALIDATION' }]);
     }
@@ -125,9 +124,9 @@ describe('GET /api/accounts', () => {
 });
 
 describe('POST /api/accounts/invite (spec accounts/AC-5)', () => {
-  test('een admin nodigt uit: account met rol, status uitgenodigd, mail met naam en link', async () => {
+  test('an admin invites: account with role, status invited, mail with name and link', async () => {
     const admin = await db.asUser('admin');
-    const email = uniqueEmail('uitgenodigd');
+    const email = uniqueEmail('invited');
     const response = await call(admin, '/accounts/invite', { naam: 'Nieuwe Collega', email, rol: 'admin' });
 
     expect(response.status).toBe(200);
@@ -141,20 +140,20 @@ describe('POST /api/accounts/invite (spec accounts/AC-5)', () => {
     expect(tokenFrom(mail.text)).not.toBe('');
   });
 
-  test('een bestaand e-mailadres (ook in andere hoofdletters): 409 ALREADY_EXISTS', async () => {
+  test('an existing email address (also in different case): 409 ALREADY_EXISTS', async () => {
     const admin = await db.asUser('admin');
-    const email = uniqueEmail('dubbel');
-    expect((await call(admin, '/accounts/invite', { naam: 'Eerste', email, rol: 'user' })).status).toBe(200);
+    const email = uniqueEmail('duplicate');
+    expect((await call(admin, '/accounts/invite', { naam: 'First', email, rol: 'user' })).status).toBe(200);
 
-    const again = await call(admin, '/accounts/invite', { naam: 'Tweede', email: email.toUpperCase(), rol: 'user' });
+    const again = await call(admin, '/accounts/invite', { naam: 'Second', email: email.toUpperCase(), rol: 'user' });
     expect([again.status, await json(again)]).toMatchObject([409, { code: 'ALREADY_EXISTS' }]);
   });
 
   test.each([
-    ['ongeldig e-mailadres', { naam: 'X', email: 'geen-adres', rol: 'user' }],
-    ['lege naam', { naam: '  ', email: 'leeg@example.test', rol: 'user' }],
-    ['onbekende rol', { naam: 'X', email: 'rol@example.test', rol: 'baas' }],
-    ['extra veld', { naam: 'X', email: 'extra@example.test', rol: 'user', wachtwoord: 'x' }],
+    ['invalid email address', { naam: 'X', email: 'not-an-address', rol: 'user' }],
+    ['empty name', { naam: '  ', email: 'empty@example.test', rol: 'user' }],
+    ['unknown role', { naam: 'X', email: 'role@example.test', rol: 'boss' }],
+    ['extra field', { naam: 'X', email: 'extra@example.test', rol: 'user', wachtwoord: 'x' }],
   ])('%s: 400 VALIDATION', async (_, body) => {
     const admin = await db.asUser('admin');
     const response = await call(admin, '/accounts/invite', body);
@@ -164,10 +163,10 @@ describe('POST /api/accounts/invite (spec accounts/AC-5)', () => {
 });
 
 describe('POST /api/accounts/:id/reinvite (spec accounts/AC-6)', () => {
-  test('een uitgenodigd account krijgt een nieuwe mail; de oude link werkt niet meer', async () => {
+  test('an invited account gets a new mail; the old link no longer works', async () => {
     const admin = await db.asUser('admin');
-    const email = uniqueEmail('opnieuw');
-    const { id } = invited(await json(await call(admin, '/accounts/invite', { naam: 'Opnieuw', email, rol: 'user' })));
+    const email = uniqueEmail('again');
+    const { id } = invited(await json(await call(admin, '/accounts/invite', { naam: 'Again', email, rol: 'user' })));
     await deliverInvitation(auth, id);
     const oldToken = tokenFrom((await latestMailTo(email)).text);
 
@@ -181,16 +180,16 @@ describe('POST /api/accounts/:id/reinvite (spec accounts/AC-6)', () => {
     expect(reset.status).toBe(400);
   });
 
-  test('onbekend account: 404 NOT_FOUND; actief account: 409 ALREADY_ACTIVE', async () => {
+  test('unknown account: 404 NOT_FOUND; active account: 409 ALREADY_ACTIVE', async () => {
     const admin = await db.asUser('admin');
-    const email = uniqueEmail('actief');
-    const { userId } = await inviteAndSend(auth, { name: 'Actief', email });
+    const email = uniqueEmail('active');
+    const { userId } = await inviteAndSend(auth, { name: 'Active', email });
     await new Browser(realApp).post('/api/auth/reset-password', {
       token: tokenFrom((await latestMailTo(email)).text),
       newPassword: 'ab-'.repeat(6),
     });
 
-    const unknown = await call(admin, '/accounts/bestaat-niet/reinvite', {});
+    const unknown = await call(admin, '/accounts/does-not-exist/reinvite', {});
     const active = await call(admin, `/accounts/${userId}/reinvite`, {});
     expect([unknown.status, await json(unknown)]).toMatchObject([404, { code: 'NOT_FOUND' }]);
     expect([active.status, await json(active)]).toMatchObject([409, { code: 'ALREADY_ACTIVE' }]);
@@ -201,7 +200,7 @@ describe('POST /api/accounts/:id/reinvite (spec accounts/AC-6)', () => {
 // real stack with real sessions and committed rows (the test transaction above cannot update the outbox). The route
 // puts a row in the outbox (state "wachtrij"); `verstuurd` and `mislukt` the test sets the way the worker does
 // (sent_at, failed_at with a code from the fixed list).
-describe('accountlijst: uitnodiging (outbox/AC-29, outbox/AC-32)', () => {
+describe('account list: invitation (outbox/AC-29, outbox/AC-32)', () => {
   const t = createAccountTestApp();
   afterAll(async () => {
     await t.close();
@@ -212,7 +211,7 @@ describe('accountlijst: uitnodiging (outbox/AC-29, outbox/AC-32)', () => {
   const search = `ac29-${tag}`;
 
   async function mfaAdmin() {
-    const admin = await t.account('admin', 'Beheerder');
+    const admin = await t.account('admin', 'Admin');
     await t.enableTotp(admin.browser);
     return admin;
   }
@@ -241,22 +240,22 @@ describe('accountlijst: uitnodiging (outbox/AC-29, outbox/AC-32)', () => {
       [userId],
     );
 
-  test('uitgenodigd: wachtrij, verstuurd of mislukt volgens de outbox; actief en geblokkeerd: null (zonder rij: db/tests/accounts.sql, outbox/AC-13)', async () => {
+  test('invited: queued, sent or failed according to the outbox; active and blocked: null (without a row: db/tests/accounts.sql, outbox/AC-13)', async () => {
     const admin = await mfaAdmin();
-    const queued = await inviteAs(admin, 'wachtrij');
-    const sent = await inviteAs(admin, 'verstuurd');
-    const failed = await inviteAs(admin, 'mislukt');
+    const queued = await inviteAs(admin, 'queued');
+    const sent = await inviteAs(admin, 'sent');
+    const failed = await inviteAs(admin, 'failed');
     await t.migrator.query('update app.mail_outbox set sent_at = now(), recipient = null where user_id = $1', [sent]);
     await markFailed(failed);
-    const active = await t.account('user', 'Ac29 actief');
+    const active = await t.account('user', 'Ac29 active');
     await t.migrator.query('update better_auth."user" set email = $2 where id = $1', [
       active.userId,
-      emailOf('actief'),
+      emailOf('active'),
     ]);
     // Blocking works only on an active account (ACCOUNT_INVITED on an invited account).
-    const blockedAccount = await t.account('user', 'Ac29 geblokkeerd');
+    const blockedAccount = await t.account('user', 'Ac29 blocked');
     const blocked = blockedAccount.userId;
-    await t.migrator.query('update better_auth."user" set email = $2 where id = $1', [blocked, emailOf('geblokkeerd')]);
+    await t.migrator.query('update better_auth."user" set email = $2 where id = $1', [blocked, emailOf('blocked')]);
     await t.withUser(actorOf(admin.userId, 'mfa'), (tx) =>
       tx.execute(sql`select app.set_account_blocked(${blocked}, true)`),
     );
@@ -270,9 +269,9 @@ describe('accountlijst: uitnodiging (outbox/AC-29, outbox/AC-32)', () => {
     expect(byId.get(blocked)).toMatchObject({ status: 'geblokkeerd', uitnodiging: null });
   });
 
-  test('de nieuwste rij beslist: na opnieuw uitnodigen van een mislukte uitnodiging staat de lijst weer op wachtrij', async () => {
+  test('the newest row decides: after inviting again after a failed invitation the list shows queued again', async () => {
     const admin = await mfaAdmin();
-    const id = await inviteAs(admin, 'opnieuw');
+    const id = await inviteAs(admin, 'again');
     await markFailed(id);
     expect((await listed(admin)).find((item) => item.id === id)?.uitnodiging).toBe('mislukt');
 
@@ -281,11 +280,11 @@ describe('accountlijst: uitnodiging (outbox/AC-29, outbox/AC-32)', () => {
     expect((await listed(admin)).find((item) => item.id === id)?.uitnodiging).toBe('wachtrij');
   });
 
-  test('outbox/AC-32: een user en een admin zonder MFA krijgen de lijst niet, en de weigering noemt de uitnodiging niet', async () => {
+  test('outbox/AC-32: a user and an admin without MFA do not get the list, and the refusal does not name the invitation', async () => {
     const admin = await mfaAdmin();
-    const id = await inviteAs(admin, 'lek');
+    const id = await inviteAs(admin, 'leak');
     const user = await t.account('user', 'Ac29 user');
-    const noMfa = await t.account('admin', 'Ac29 zonder MFA');
+    const noMfa = await t.account('admin', 'Ac29 without MFA');
     const path = `GET /api/accounts?q=${encodeURIComponent(search)}`;
 
     const forUser = await t.call(user.browser, path);

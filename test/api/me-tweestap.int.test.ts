@@ -22,7 +22,7 @@ afterAll(async () => {
 
 async function signedIn(role: 'user' | 'admin'): Promise<Browser> {
   const email = uniqueEmail(role);
-  const { userId } = await inviteAndSend(auth, { name: 'Iemand', email });
+  const { userId } = await inviteAndSend(auth, { name: 'Someone', email });
   await migrator.query('select app.assign_role($1, $2)', [userId, role]);
   const token = tokenFrom((await latestMailTo(email)).text);
   const browser = new Browser(app);
@@ -49,19 +49,19 @@ async function tweestap(browser: Browser): Promise<unknown> {
   return typeof payload === 'object' && payload !== null && 'twoFactor' in payload ? payload.twoFactor : undefined;
 }
 
-describe('GET /api/me: tweestap', () => {
-  test('accounts/AC-27: een user zonder TOTP krijgt tweestap false', async () => {
+describe('GET /api/me: twoFactor', () => {
+  test('accounts/AC-27: a user without TOTP gets twoFactor false', async () => {
     expect(await tweestap(await signedIn('user'))).toBe(false);
   });
 
-  test('accounts/AC-27: een user met TOTP krijgt tweestap true, ook zonder beheerrol', async () => {
+  test('accounts/AC-27: a user with TOTP gets twoFactor true, also without an admin role', async () => {
     const browser = await signedIn('user');
     await enableTotp(browser);
 
     expect(await tweestap(browser)).toBe(true);
   });
 
-  test('accounts/AC-27: een admin met TOTP krijgt tweestap true', async () => {
+  test('accounts/AC-27: an admin with TOTP gets twoFactor true', async () => {
     const browser = await signedIn('admin');
     await enableTotp(browser);
 
