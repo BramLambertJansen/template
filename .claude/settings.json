@@ -192,5 +192,11 @@
     "SessionStart": [{ "matcher": "startup|resume|clear|compact|fork", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/werkstraat.mjs\" session-start", "timeout": 30 }] }, { "matcher": "startup", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/werkstraat.mjs\" toolchain-herstel", "timeout": 600 }] }],
     "Notification": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/melding.mjs\"", "timeout": 10 }] }]
   },
-  "statusLine": { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/statusregel.mjs\"" }
+  "statusLine": { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/statusregel.mjs\"" },
+  "enabledPlugins": {
+    "superpowers@synced": false,
+    "product-management@synced": false,
+    "data@synced": false,
+    "explanatory-output-style@synced": false
+  }
 }
