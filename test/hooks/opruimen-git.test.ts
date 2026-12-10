@@ -29,7 +29,7 @@ function exitCode(command: string, agent?: string): 0 | 2 {
   return decision.deny.length > 0 ? 2 : 0;
 }
 
-describe('opruimen na de merge: hoofdsessie', () => {
+describe('cleanup after the merge: main session', () => {
   test.each([
     // cloud-netwerkvorm (OV-7): the cleanup step for a remote branch is `gh api -X DELETE …`, no longer
     // `git push origin --delete`.
@@ -39,13 +39,13 @@ describe('opruimen na de merge: hoofdsessie', () => {
     'git switch --detach origin/main',
     'git fetch origin',
     'git worktree remove ../wt',
-  ])('toegestaan: %s', (command) => {
+  ])('allowed: %s', (command) => {
     expect(exitCode(command)).toBe(0);
   });
 
   // cloud-netwerkvorm (OV-5, OV-7): `git push origin --delete feat/x` was allowed; it is not `git push origin HEAD`.
   test.each(['git push origin --delete feat/x', 'git push origin --delete main', 'git push --force origin feat/x'])(
-    'geweigerd: %s',
+    'refused: %s',
     (command) => {
       expect(exitCode(command)).toBe(2);
     },
@@ -63,7 +63,7 @@ describe('opruimen na de merge: hoofdsessie', () => {
     'git branch --del main',
     'git branch --d main',
     'git branch --dele main',
-  ])('geweigerd, main verwijderen: %s', (command) => {
+  ])('refused, deleting main: %s', (command) => {
     expect(exitCode(command)).toBe(2);
   });
 
@@ -74,13 +74,13 @@ describe('opruimen na de merge: hoofdsessie', () => {
     'git branch -m main x',
     'git branch -u origin/main',
     'git branch -D feat/x',
-  ])('toegestaan, geen valse positief: %s', (command) => {
+  ])('allowed, no false positive: %s', (command) => {
     expect(exitCode(command)).toBe(0);
   });
 });
 
-describe('opruimen na de merge: subagents', () => {
-  test.each(['developer', 'tester', 'reviewer'])('%s: push en merge blijven geweigerd', (agent) => {
+describe('cleanup after the merge: subagents', () => {
+  test.each(['developer', 'tester', 'reviewer'])('%s: push and merge stay refused', (agent) => {
     const codes = ['git push origin --delete feat/x', 'git push origin feat/x', 'git merge --ff-only origin/main'].map(
       (command) => exitCode(command, agent),
     );

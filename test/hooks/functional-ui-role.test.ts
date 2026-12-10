@@ -37,7 +37,7 @@ function write(repository: string) {
   );
 }
 
-test('ADR 0056: de bekende developer krijgt in de template de UI-scope als reviewmelding, zonder mandaatrecord', () => {
+test('ADR 0056: the known developer gets the UI scope in the template as a review notice, without a mandate record', () => {
   const result = write(echteTemplateRepository());
 
   expect(result.ask).toEqual([]);
@@ -46,6 +46,6 @@ test('ADR 0056: de bekende developer krijgt in de template de UI-scope als revie
   expect(result.context.join('\n')).toContain('scope are judged in CI');
 });
 
-test('ADR 0056: dezelfde bronactie geeft in een app geen UI-uitzondering; check-core en de lane blijven verantwoordelijk', () => {
+test('ADR 0056: the same source action gives no UI exception in an app; check-core and the lane stay responsible', () => {
   expect(write('owner/app').context.join('\n')).not.toContain('functional UI (ADR 0056)');
 });

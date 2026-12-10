@@ -44,8 +44,8 @@ function beslis(command: string, opties: Opties = {}) {
   return decide({ tool_name: 'Bash', tool_input: { command }, agent_type: opties.agent ?? '' }, ctx);
 }
 
-describe('anker-verouderd: de melding van het rolhek', () => {
-  test('pr:resolve, niet vertrouwd, anker verouderd: deny met de hint, nooit allow', () => {
+describe('anker-verouderd: the message of the role gate', () => {
+  test('pr:resolve, not trusted, anchor stale: deny with the hint, never allow', () => {
     const decision = beslis(RESOLVE, { kitTrusted: false, mergeTrusted: false, ankerVerouderd: true });
     const tekst = decision.deny.join('; ');
     expect(tekst).toContain(HINT);
@@ -54,21 +54,21 @@ describe('anker-verouderd: de melding van het rolhek', () => {
     expect(decision.allow).not.toBe(true);
   });
 
-  test('pr:resolve, niet vertrouwd, ankerVerouderd false: deny zonder hint', () => {
+  test('pr:resolve, not trusted, ankerVerouderd false: deny without the hint', () => {
     const decision = beslis(RESOLVE, { kitTrusted: false, mergeTrusted: false, ankerVerouderd: false });
     expect(decision.deny.length).toBeGreaterThan(0);
     expect(decision.deny.join('; ')).not.toContain(HINT);
     expect(decision.allow).not.toBe(true);
   });
 
-  test('pr:resolve, niet vertrouwd, zonder het veld: deny zonder hint', () => {
+  test('pr:resolve, not trusted, without the field: deny without the hint', () => {
     const decision = beslis(RESOLVE, { kitTrusted: false, mergeTrusted: false });
     expect(decision.deny.length).toBeGreaterThan(0);
     expect(decision.deny.join('; ')).not.toContain(HINT);
     expect(decision.allow).not.toBe(true);
   });
 
-  test('pr:merge, niet vertrouwd, anker verouderd: dezelfde hint', () => {
+  test('pr:merge, not trusted, anchor stale: the same hint', () => {
     const decision = beslis(MERGE, { mergeTrusted: false, ankerVerouderd: true });
     const tekst = decision.deny.join('; ');
     expect(tekst).toContain(HINT);
@@ -77,13 +77,13 @@ describe('anker-verouderd: de melding van het rolhek', () => {
     expect(decision.allow).not.toBe(true);
   });
 
-  test('ankerVerouderd als functie die true geeft: ook de hint', () => {
+  test('ankerVerouderd as a function that returns true: the hint too', () => {
     const decision = beslis(RESOLVE, { kitTrusted: false, mergeTrusted: false, ankerVerouderd: () => true });
     expect(decision.deny.join('; ')).toContain(HINT);
     expect(decision.allow).not.toBe(true);
   });
 
-  test('een developer krijgt geen hint: dat blijft de subagent-weigering', () => {
+  test('a developer gets no hint: that stays the subagent refusal', () => {
     const decision = beslis(RESOLVE, {
       agent: 'developer',
       kitTrusted: false,
@@ -94,7 +94,7 @@ describe('anker-verouderd: de melding van het rolhek', () => {
     expect(decision.deny.join('; ')).not.toContain(HINT);
   });
 
-  test('review K1: buiten de repo-root geen hint, want dan is de cwd de reden', () => {
+  test('review K1: outside the repo root no hint, because then the cwd is the reason', () => {
     const decision = beslis(RESOLVE, {
       kitTrusted: false,
       mergeTrusted: false,
@@ -106,7 +106,7 @@ describe('anker-verouderd: de melding van het rolhek', () => {
   });
 });
 
-describe('anker-verouderd: ankerVerouderd(root, basis) tegen echte git', () => {
+describe('anker-verouderd: ankerVerouderd(root, basis) against real git', () => {
   const GIT_ENV = {
     GIT_AUTHOR_NAME: 't',
     GIT_AUTHOR_EMAIL: 't@example.com',
@@ -158,7 +158,7 @@ describe('anker-verouderd: ankerVerouderd(root, basis) tegen echte git', () => {
   function verouderd(root: string, basis: Basis | null, modus?: 'merge' | 'kit'): unknown {
     expect(authority).toHaveProperty('ankerVerouderd');
     const functie: unknown = Reflect.get(authority, 'ankerVerouderd');
-    expect(typeof functie, 'ankerVerouderd is een functie').toBe('function');
+    expect(typeof functie, 'ankerVerouderd is a function').toBe('function');
     const args = modus === undefined ? [root, basis] : [root, basis, modus];
     return typeof functie === 'function' ? Reflect.apply(functie, authority, args) : null;
   }
@@ -170,13 +170,13 @@ describe('anker-verouderd: ankerVerouderd(root, basis) tegen echte git', () => {
     return { root, a };
   }
 
-  test('review K2: een eigen git in node_modules/.bin: false (een nieuw anker helpt dan niet)', () => {
+  test('review K2: an own git in node_modules/.bin: false (a new anchor does not help then)', () => {
     const { root, a } = achterlopend();
     schrijf(root, 'node_modules/.bin/git', '#!/bin/sh\n');
     expect(verouderd(root, { sha: a })).toBe(false);
   });
 
-  test('review K3: merge zonder modus niet-kritiek in het anker: false; met de modus: true', () => {
+  test('review K3: merge without mode niet-kritiek in the anchor: false; with the mode: true', () => {
     const { root, a } = achterlopend();
     const zonder = { sha: a, read: () => JSON.stringify({ merge: 'uit' }) };
     const met = { sha: a, read: () => JSON.stringify({ merge: 'niet-kritiek' }) };
@@ -184,38 +184,38 @@ describe('anker-verouderd: ankerVerouderd(root, basis) tegen echte git', () => {
     expect(verouderd(root, met, 'merge')).toBe(true);
   });
 
-  test('anker A, origin/main B (wijzigt scripts), HEAD B, schone werkmap: true', () => {
+  test('anchor A, origin/main B (changes scripts), HEAD B, clean worktree: true', () => {
     const { root, a } = repoMetA();
     const b = commit(root, 'scripts/x.mjs', { tekst: 'b\n', bericht: 'B' });
     origin(root, b);
     expect(verouderd(root, { sha: a })).toBe(true);
   });
 
-  test('anker A, origin/main A: false (het anker loopt niet achter)', () => {
+  test('anchor A, origin/main A: false (the anchor is not behind)', () => {
     const { root, a } = repoMetA();
     commit(root, 'scripts/x.mjs', { tekst: 'b\n', bericht: 'B' });
     origin(root, a);
     expect(verouderd(root, { sha: a })).toBe(false);
   });
 
-  test('anker A, origin/main B, HEAD B met lokale ongecommitte wijziging in scripts: false', () => {
+  test('anchor A, origin/main B, HEAD B with a local uncommitted change in scripts: false', () => {
     const { root, a } = repoMetA();
     const b = commit(root, 'scripts/x.mjs', { tekst: 'b\n', bericht: 'B' });
     origin(root, b);
-    schrijf(root, 'scripts/x.mjs', 'lokaal\n');
+    schrijf(root, 'scripts/x.mjs', 'local\n');
     expect(verouderd(root, { sha: a })).toBe(false);
   });
 
-  test('anker A, origin/main B, HEAD een branch op B met een eigen commit in rails: false', () => {
+  test('anchor A, origin/main B, HEAD a branch on B with an own commit in rails: false', () => {
     const { root, a } = repoMetA();
     const b = commit(root, 'scripts/x.mjs', { tekst: 'b\n', bericht: 'B' });
     origin(root, b);
-    git(root, 'checkout', '-q', '-b', 'feat/eigen');
-    commit(root, 'rails/y.mjs', { tekst: 'y\n', bericht: 'eigen' });
+    git(root, 'checkout', '-q', '-b', 'feat/own');
+    commit(root, 'rails/y.mjs', { tekst: 'y\n', bericht: 'own' });
     expect(verouderd(root, { sha: a })).toBe(false);
   });
 
-  test('basis null: false', () => {
+  test('base null: false', () => {
     const { root } = repoMetA();
     const b = commit(root, 'scripts/x.mjs', { tekst: 'b\n', bericht: 'B' });
     origin(root, b);

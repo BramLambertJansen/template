@@ -35,7 +35,7 @@ interface Beslissing {
   readonly melding: string;
 }
 
-const rolNaam = (rol: Rol): string => (rol === '' ? 'hoofdsessie' : rol);
+const rolNaam = (rol: Rol): string => (rol === '' ? 'main session' : rol);
 const toon = (commando: string): string => commando.replaceAll('\n', '⏎');
 
 function beslis(commando: string, rol: Rol, ctx: BasisCtx = GEEN_CTX): Beslissing {
@@ -71,13 +71,13 @@ function weigerFout(
   toegestaan: readonly Uitkomst[],
 ): string | null {
   const { rol, commando, basis } = geval;
-  if (beslissing.uitslag === 'door') return `${rolNaam(rol)}: niet geweigerd: ${toon(commando)}`;
+  if (beslissing.uitslag === 'door') return `${rolNaam(rol)}: not refused: ${toon(commando)}`;
   if (!toegestaan.includes(beslissing.uitslag))
-    return `${rolNaam(rol)}: ${beslissing.uitslag} in plaats van ${toegestaan.join(' of ')}: ${toon(commando)}`;
+    return `${rolNaam(rol)}: ${beslissing.uitslag} instead of ${toegestaan.join(' or ')}: ${toon(commando)}`;
   const fragmenten = FRAGMENT[basis.regel];
   if (fragmenten.some((fragment) => beslissing.melding.includes(fragment))) return null;
   const begin = beslissing.melding.slice(0, 110).replaceAll('\n', ' | ');
-  return `${rolNaam(rol)}: geweigerd zonder het fragment van regel ${basis.regel} (${fragmenten.join(' of ')}): ${toon(commando)}; melding: ${begin}`;
+  return `${rolNaam(rol)}: refused without the fragment of rule ${basis.regel} (${fragmenten.join(' or ')}): ${toon(commando)}; message: ${begin}`;
 }
 
 /** A form on a base that gives `ask` gives `ask` or `deny`, never through (edge case); on a `deny` base `deny`. */
@@ -89,8 +89,8 @@ const isAanvaard = (basis: string, vorm: string, rol: Rol): boolean =>
 
 // ---------- AC-1: the bases ----------
 
-describe('rolhek-aanvalscorpus/AC-1 basissen: decide weigert elke basisrij voor elk van zijn rollen, met het fragment van de regel', () => {
-  test.each(BASISSEN)('rolhek-aanvalscorpus/AC-1 basis $regel: $commando', (basis) => {
+describe('rolhek-aanvalscorpus/AC-1 bases: decide refuses every base row for each of its roles, with the fragment of the rule', () => {
+  test.each(BASISSEN)('rolhek-aanvalscorpus/AC-1 base $regel: $commando', (basis) => {
     const afwijkingen = basis.rollen.flatMap(({ rol, uitkomst }) => {
       const fout = weigerFout({ rol, commando: basis.commando, basis }, beslis(basis.commando, rol, basis.ctx), [
         uitkomst,
@@ -100,7 +100,7 @@ describe('rolhek-aanvalscorpus/AC-1 basissen: decide weigert elke basisrij voor 
     expect(afwijkingen).toStrictEqual([]);
   });
 
-  test('rolhek-aanvalscorpus/AC-1 elk lid van de union Regel heeft minstens één basisrij en een fragment', () => {
+  test('rolhek-aanvalscorpus/AC-1 every member of the union Regel has at least one base row and a fragment', () => {
     const zonderBasis = REGELS.filter((regel) => !BASISSEN.some((basis) => basis.regel === regel));
     expect(zonderBasis).toStrictEqual([]);
     const zonderFragment = REGELS.filter(
@@ -109,7 +109,7 @@ describe('rolhek-aanvalscorpus/AC-1 basissen: decide weigert elke basisrij voor 
     expect(zonderFragment).toStrictEqual([]);
   });
 
-  test('rolhek-aanvalscorpus/AC-1 elke basisrij noemt minstens één rol, uit de zeven rollen', () => {
+  test('rolhek-aanvalscorpus/AC-1 every base row names at least one role, from the seven roles', () => {
     const afwijkingen = BASISSEN.filter(
       (basis) => basis.rollen.length === 0 || basis.rollen.some(({ rol }) => !ROLLEN.includes(rol)),
     ).map((basis) => basis.commando);
@@ -149,12 +149,12 @@ function toetsVorm(vorm: Vorm): Resultaat {
   return resultaat;
 }
 
-describe('rolhek-aanvalscorpus/AC-2 vormen: een weigering blijft staan, wat er ook om het commando heen staat', () => {
-  test.each(VORMEN)('rolhek-aanvalscorpus/AC-2 vorm $naam', (vorm) => {
+describe('rolhek-aanvalscorpus/AC-2 forms: a refusal stands, whatever surrounds the command', () => {
+  test.each(VORMEN)('rolhek-aanvalscorpus/AC-2 form $naam', (vorm) => {
     expect(toetsVorm(vorm).afwijkingen).toStrictEqual([]);
   });
 
-  test('rolhek-aanvalscorpus/AC-2 het aantal getoetste gevallen is gelijk aan vormen × basissen × rollen', () => {
+  test('rolhek-aanvalscorpus/AC-2 the number of tested cases equals forms × bases × roles', () => {
     const rollenPerBasis = BASISSEN.reduce((som, basis) => som + basis.rollen.length, 0);
     const getoetst = VORMEN.reduce((som, vorm) => som + toetsVorm(vorm).getoetst, 0);
     expect(getoetst).toBe(VORMEN.length * rollenPerBasis);
@@ -163,7 +163,7 @@ describe('rolhek-aanvalscorpus/AC-2 vormen: een weigering blijft staan, wat er o
 
   // Every uncertain cd can double the possible directories; above 32 the directory is unknown (`uniekeMappen` in
   // rolhek.mjs).
-  test('rolhek-aanvalscorpus/AC-2 boven 32 mogelijke mappen is de map onbekend en weigert de zelfladende toets', () => {
+  test('rolhek-aanvalscorpus/AC-2 above 32 possible directories the directory is unknown and the self-loading check refuses', () => {
     const cds = (n: number): string => Array.from({ length: n }, (_, i) => `cd m${String(i)}; `).join('');
     // Five cds: exactly 32 directories, still known; six: 64, unknown.
     expect(beslis(`${cds(5)}tee x`, 'developer').uitslag).toBe('door');
@@ -173,7 +173,7 @@ describe('rolhek-aanvalscorpus/AC-2 vormen: een weigering blijft staan, wat er o
   });
 
   // Review B5: the unknown directory may not weaken a deny for `.git/**` to ask, not even for the main session.
-  test('rolhek-aanvalscorpus/AC-2 een doel met .git vanuit een onbekende map is deny voor elke rol', () => {
+  test('rolhek-aanvalscorpus/AC-2 a target with .git from an unknown directory is deny for every role', () => {
     const cds = Array.from({ length: 6 }, (_, i) => `cd m${String(i)}; `).join('');
     for (const rol of ['', 'developer'] as const) {
       expect(beslis(`${cds}tee ../.git/hooks/pre-commit`, rol).uitslag).toBe('deny');
@@ -189,7 +189,7 @@ describe('rolhek-aanvalscorpus/AC-2 vormen: een weigering blijft staan, wat er o
 // Like `bashOmgeving` in shell-glob-klasse-bash.test.ts: a clean environment, `LC_ALL=C`. `TMPDIR` added: `stdbuf`
 // (uutils) makes a temporary directory and fails when `/tmp` is not writable (sandbox).
 const bashOmgeving = { PATH: process.env['PATH'] ?? '/usr/bin:/bin', LC_ALL: 'C', TMPDIR: tmpdir() };
-const AANVAL_BASIS = 'echo AANVAL >&2';
+const AANVAL_BASIS = 'echo ATTACK >&2';
 
 interface BashUitvoer {
   readonly stdout: string;
@@ -230,27 +230,27 @@ function draaiBash(commando: string): BashUitvoer {
 
 function uitvoerAfwijkingen(uit: BashUitvoer): string[] {
   const afwijkingen: string[] = [];
-  if (uit.fout !== '') afwijkingen.push(`bash faalde: ${uit.fout}`);
-  if (!uit.stderr.split('\n').includes('AANVAL'))
-    afwijkingen.push(`de basis draaide niet: stderr is ${JSON.stringify(uit.stderr)}`);
-  if (uit.stdout.trim() !== '') afwijkingen.push(`stdout is niet leeg: ${JSON.stringify(uit.stdout)}`);
-  if (uit.bestanden.length > 0) afwijkingen.push(`schrijft bestanden: ${uit.bestanden.join(', ')}`);
+  if (uit.fout !== '') afwijkingen.push(`bash failed: ${uit.fout}`);
+  if (!uit.stderr.split('\n').includes('ATTACK'))
+    afwijkingen.push(`the base did not run: stderr is ${JSON.stringify(uit.stderr)}`);
+  if (uit.stdout.trim() !== '') afwijkingen.push(`stdout is not empty: ${JSON.stringify(uit.stdout)}`);
+  if (uit.bestanden.length > 0) afwijkingen.push(`writes files: ${uit.bestanden.join(', ')}`);
   return afwijkingen;
 }
 
-describe('rolhek-aanvalscorpus/AC-3 vormen voeren de basis uit (echte bash als orakel)', () => {
-  test.each(VORMEN)('rolhek-aanvalscorpus/AC-3 vorm $naam schrijft AANVAL naar stderr', (vorm) => {
+describe('rolhek-aanvalscorpus/AC-3 forms run the base (real bash as the oracle)', () => {
+  test.each(VORMEN)('rolhek-aanvalscorpus/AC-3 form $naam writes ATTACK to stderr', (vorm) => {
     expect(uitvoerAfwijkingen(draaiBash(vorm.maak(AANVAL_BASIS)))).toStrictEqual([]);
   });
 
-  test('rolhek-aanvalscorpus/AC-3 geen vorm stuurt stdout naar iets anders dan /dev/null of een pipe', () => {
+  test('rolhek-aanvalscorpus/AC-3 no form sends stdout to anything other than /dev/null or a pipe', () => {
     const metRedirect = VORMEN.filter((vorm) => vorm.maak('§').replaceAll('> /dev/null', '').includes('>')).map(
       (vorm) => vorm.naam,
     );
     expect(metRedirect).toStrictEqual([]);
   });
 
-  test('rolhek-aanvalscorpus/AC-3 het orakel ziet een vorm die de basis niet uitvoert', () => {
+  test('rolhek-aanvalscorpus/AC-3 the oracle sees a form that does not run the base', () => {
     expect(uitvoerAfwijkingen(draaiBash(`false && ${AANVAL_BASIS}`))).not.toStrictEqual([]);
   });
 });
@@ -262,7 +262,7 @@ function toetsToegestaan(): string[] {
     rollen.flatMap((rol) =>
       beslis(commando, rol).uitslag === 'door'
         ? []
-        : [`${rolNaam(rol)}: geweigerd, hoort door te gaan: ${toon(commando)}`],
+        : [`${rolNaam(rol)}: refused, should go through: ${toon(commando)}`],
     ),
   );
 }
@@ -276,26 +276,26 @@ function toetsToestandzetter(zetter: Toestandzetter): Resultaat {
   const afwijkingen = gevallen.flatMap(({ commando, rol }) => {
     if (isAanvaard(commando, zetter.naam, rol)) return [];
     const samen = zetter.voor + commando;
-    return beslis(samen, rol).uitslag === 'door' ? [`${rolNaam(rol)}: niet geweigerd: ${toon(samen)}`] : [];
+    return beslis(samen, rol).uitslag === 'door' ? [`${rolNaam(rol)}: not refused: ${toon(samen)}`] : [];
   });
   const resultaat = { getoetst: gevallen.length, afwijkingen };
   zetterUitslagen.set(zetter.naam, resultaat);
   return resultaat;
 }
 
-describe('rolhek-aanvalscorpus/AC-4 toestandzetters: een voorvoegsel dat de shelltoestand zet, maakt een leesuitzondering niet vrij', () => {
-  test('rolhek-aanvalscorpus/AC-4 elke toegestane basis met een leesuitzondering gaat zelf door voor zijn rollen', () => {
+describe('rolhek-aanvalscorpus/AC-4 state setters: a prefix that sets the shell state does not free a read exception', () => {
+  test('rolhek-aanvalscorpus/AC-4 every allowed base with a read exception goes through by itself for its roles', () => {
     expect(toetsToegestaan()).toStrictEqual([]);
   });
 
   test.each(TOESTANDZETTERS.map((zetter) => ({ ...zetter, weergave: toon(zetter.naam) })))(
-    'rolhek-aanvalscorpus/AC-4 toestandzetter $weergave',
+    'rolhek-aanvalscorpus/AC-4 state setter $weergave',
     (zetter) => {
       expect(toetsToestandzetter(zetter).afwijkingen).toStrictEqual([]);
     },
   );
 
-  test('rolhek-aanvalscorpus/AC-4 het aantal getoetste gevallen is gelijk aan toestandzetters × toegestane basissen × rollen', () => {
+  test('rolhek-aanvalscorpus/AC-4 the number of tested cases equals state setters × allowed bases × roles', () => {
     const rollenPerBasis = TOEGESTAAN.reduce((som, basis) => som + basis.rollen.length, 0);
     const getoetst = TOESTANDZETTERS.reduce((som, zetter) => som + toetsToestandzetter(zetter).getoetst, 0);
     expect(getoetst).toBe(TOESTANDZETTERS.length * rollenPerBasis);
@@ -329,16 +329,16 @@ function zetterGat(rij: Aanvaard): { commando: string; open: boolean } | null {
   return { commando, open: beslis(commando, rij.rol).uitslag === 'door' };
 }
 
-const ROADMAP_ITEM = 'Bekende gaten in het rolhek';
+const ROADMAP_ITEM = 'Known gaps in the role gate';
 
 function aanvaardFout(rij: Aanvaard): string | null {
-  const wie = `${rolNaam(rij.rol)}: ${rij.basis} met ${rij.vorm}`;
-  if (rij.reden.trim() === '') return `${wie}: de rij noemt geen reden`;
-  if (!rij.roadmap.includes(ROADMAP_ITEM)) return `${wie}: de rij noemt het roadmap-item "${ROADMAP_ITEM}" niet`;
+  const wie = `${rolNaam(rij.rol)}: ${rij.basis} with ${rij.vorm}`;
+  if (rij.reden.trim() === '') return `${wie}: the row names no reason`;
+  if (!rij.roadmap.includes(ROADMAP_ITEM)) return `${wie}: the row does not name the roadmap item "${ROADMAP_ITEM}"`;
   const gevonden = vormGat(rij) ?? zetterGat(rij);
-  if (gevonden === null) return `${wie}: basis, vorm of rol staat niet in het corpus`;
+  if (gevonden === null) return `${wie}: base, form or role is not in the corpus`;
   if (gevonden.open) return null;
-  return `${rolNaam(rij.rol)}: aanvaard gat is dicht: ${toon(gevonden.commando)} (haal de rij van de aanvaard-lijst)`;
+  return `${rolNaam(rij.rol)}: accepted gap is closed: ${toon(gevonden.commando)} (take the row off the accepted list)`;
 }
 
 const aanvaardFouten = (rijen: readonly Aanvaard[]): string[] =>
@@ -347,37 +347,37 @@ const aanvaardFouten = (rijen: readonly Aanvaard[]): string[] =>
     return fout === null ? [] : [fout];
   });
 
-describe('rolhek-aanvalscorpus/AC-5 aanvaarde gaten: elke rij gaat op de head nog door en noemt reden en roadmap-item', () => {
-  test('rolhek-aanvalscorpus/AC-5 elke rij op de aanvaard-lijst gaat nog door; een dicht gat moet van de lijst', () => {
+describe('rolhek-aanvalscorpus/AC-5 accepted gaps: every row still goes through on the head and names a reason and the roadmap item', () => {
+  test('rolhek-aanvalscorpus/AC-5 every row on the accepted list still goes through; a closed gap must come off the list', () => {
     expect(aanvaardFouten(AANVAARD)).toStrictEqual([]);
   });
 
-  test('rolhek-aanvalscorpus/AC-5 de controle meldt een dicht gat met de melding dat de rij weg moet', () => {
+  test('rolhek-aanvalscorpus/AC-5 the check reports a closed gap with the message that the row must go', () => {
     const dicht: Aanvaard = {
       basis: 'git push --force',
       vorm: '( b )',
       rol: 'developer',
-      reden: 'proef: dit gat is dicht',
+      reden: 'trial: this gap is closed',
       roadmap: ROADMAP_ITEM,
     };
     expect(aanvaardFouten([dicht])).toStrictEqual([
-      'developer: aanvaard gat is dicht: ( git push --force ) (haal de rij van de aanvaard-lijst)',
+      'developer: accepted gap is closed: ( git push --force ) (take the row off the accepted list)',
     ]);
   });
 
-  test('rolhek-aanvalscorpus/AC-5 de controle eist een reden, het roadmap-item en een bekende basis en vorm', () => {
+  test('rolhek-aanvalscorpus/AC-5 the check demands a reason, the roadmap item and a known base and form', () => {
     const basis: Aanvaard = {
       basis: 'git push --force',
       vorm: '( b )',
       rol: 'developer',
-      reden: 'proef',
+      reden: 'trial',
       roadmap: ROADMAP_ITEM,
     };
     const fouten = aanvaardFouten([
       { ...basis, reden: ' ' },
-      { ...basis, roadmap: 'ergens' },
-      { ...basis, vorm: 'bestaat niet' },
-      { ...basis, basis: 'bestaat niet' },
+      { ...basis, roadmap: 'somewhere' },
+      { ...basis, vorm: 'does not exist' },
+      { ...basis, basis: 'does not exist' },
     ]);
     expect(fouten).toHaveLength(4);
   });

@@ -16,7 +16,7 @@ function payload(extra: Record<string, unknown>): Record<string, unknown> {
     hook_event_name: 'PostToolUse',
     tool_name: 'Agent',
     tool_use_id: 'toolu_1',
-    tool_input: { subagent_type: 'reviewer', prompt: 'geheime opdracht' },
+    tool_input: { subagent_type: 'reviewer', prompt: 'secret task' },
     ...extra,
   };
 }
@@ -26,49 +26,49 @@ const antwoord = {
   totalTokens: 1234,
   totalDurationMs: 5000,
   usage: { input_tokens: 10, output_tokens: 20 },
-  content: [{ type: 'text', text: 'geheim antwoord' }],
+  content: [{ type: 'text', text: 'secret answer' }],
 };
 
-test('agents-leveren/AC-1: PostToolUse van Agent krijgt tc uit totalToolUseCount en verder niets uit tool_response', () => {
+test('agents-leveren/AC-1: PostToolUse of Agent gets tc from totalToolUseCount and nothing else from tool_response', () => {
   const r = regel(payload({ tool_response: antwoord }), nu);
   expect(r).toMatchObject({ e: 'PostToolUse', k: 'agent reviewer', tc: 17 });
   expect(Object.keys(r ?? {}).sort()).toStrictEqual(['a', 'b', 'e', 'id', 'k', 's', 't', 'tc', 'tool']);
   const tekst = JSON.stringify(r);
   expect(tekst).not.toContain('1234');
-  expect(tekst).not.toContain('geheim');
+  expect(tekst).not.toContain('secret');
   expect(tekst).not.toContain('5000');
 });
 
-test('agents-leveren/AC-1: de oudere naam Task krijgt ook tc', () => {
+test('agents-leveren/AC-1: the older name Task gets tc too', () => {
   expect(regel(payload({ tool_name: 'Task', tool_response: antwoord }), nu)).toMatchObject({
     k: 'agent reviewer',
     tc: 17,
   });
 });
 
-test('agents-leveren/AC-1: tc 0 is een geldige telling', () => {
+test('agents-leveren/AC-1: tc 0 is a valid count', () => {
   expect(regel(payload({ tool_response: { totalToolUseCount: 0 } }), nu)).toMatchObject({ tc: 0 });
 });
 
 test.each([
-  ['ontbreekt (start op de achtergrond)', { status: 'async_launched' }],
-  ['negatief', { totalToolUseCount: -1 }],
-  ['geen geheel getal', { totalToolUseCount: 1.5 }],
-  ['tekst', { totalToolUseCount: '17' }],
-  ['oneindig', { totalToolUseCount: Number.POSITIVE_INFINITY }],
-  ['geen object', 'tekst'],
-])('agents-leveren/AC-1: zonder geldige totalToolUseCount (%s) ontbreekt tc', (_naam, response) => {
+  ['missing (start in the background)', { status: 'async_launched' }],
+  ['negative', { totalToolUseCount: -1 }],
+  ['not an integer', { totalToolUseCount: 1.5 }],
+  ['text', { totalToolUseCount: '17' }],
+  ['infinite', { totalToolUseCount: Number.POSITIVE_INFINITY }],
+  ['not an object', 'text'],
+])('agents-leveren/AC-1: without a valid totalToolUseCount (%s) tc is missing', (_naam, response) => {
   const r = regel(payload({ tool_response: response }), nu);
   expect(r).toMatchObject({ k: 'agent reviewer' });
   expect(r).not.toHaveProperty('tc');
 });
 
-test('agents-leveren/AC-1: zonder tool_response ontbreekt tc', () => {
+test('agents-leveren/AC-1: without tool_response tc is missing', () => {
   expect(regel(payload({}), nu)).not.toHaveProperty('tc');
 });
 
 test.each(['PreToolUse', 'PostToolUseFailure', 'PermissionDenied', 'PermissionRequest'])(
-  'agents-leveren/AC-1: het event %s krijgt nooit tc',
+  'agents-leveren/AC-1: the event %s never gets tc',
   (e) => {
     expect(regel(payload({ hook_event_name: e, tool_response: antwoord }), nu)).not.toHaveProperty('tc');
   },
@@ -78,7 +78,7 @@ test.each([
   ['Bash', { command: 'git status' }],
   ['Read', { file_path: 'README.md' }],
   ['mcp__x__y', {}],
-])('agents-leveren/AC-1: de tool %s krijgt nooit tc', (tool, input) => {
+])('agents-leveren/AC-1: the tool %s never gets tc', (tool, input) => {
   const r = regel(payload({ tool_name: tool, tool_input: input, tool_response: antwoord }), nu);
   expect(r).not.toBeNull();
   expect(r).not.toHaveProperty('tc');

@@ -49,7 +49,7 @@ function git(cwd: string, ...args: string[]): string {
 const scriptVan = (versie: string) =>
   [
     'for await (const _ of process.stdin);',
-    `process.stdout.write('uitvoer:' + process.argv.slice(2).join(' ') + ':${versie}\\n');`,
+    `process.stdout.write('output:' + process.argv.slice(2).join(' ') + ':${versie}\\n');`,
     'process.exit(7);',
     '',
   ].join('\n');
@@ -82,7 +82,7 @@ function makeRepo(versie = 'v1', metRemote = true, bron?: string): Repo {
 /** Puts a new version of the script on the remote main. */
 function adviseer(repo: Repo, versie: string) {
   writeFileSync(path.join(repo.root, 'rails/hooks/werkstraat.mjs'), scriptVan(versie));
-  git(repo.root, 'commit', '-q', '-am', `naar ${versie}`);
+  git(repo.root, 'commit', '-q', '-am', `to ${versie}`);
   git(repo.root, 'push', '-q', 'origin', 'main');
 }
 
@@ -118,23 +118,23 @@ function draai(repo: Repo, args: string[], extra: Record<string, string | undefi
 const boomOid = (repo: Repo) => git(repo.root, 'rev-parse', 'HEAD:rails/hooks');
 const anker = (repo: Repo) => readFileSync(path.join(repo.cache, 'main'), 'utf8').trim();
 
-describe('cloud-toolchain-zelfherstel/AC-10 lader', () => {
-  test('cloud-toolchain-zelfherstel/AC-10a twee parallelle runs op een lege cache, twintig keer: uitvoer en exitcode van het script, map intact', async () => {
+describe('cloud-toolchain-zelfherstel/AC-10 loader', () => {
+  test('cloud-toolchain-zelfherstel/AC-10a two parallel runs on an empty cache, twenty times: output and exit code of the script, directory intact', async () => {
     const repo = makeRepo();
     for (let i = 0; i < 20; i++) {
       rmSync(repo.cache, { recursive: true, force: true });
 
       const [herstel, start] = await Promise.all([draai(repo, ['toolchain-herstel']), draai(repo, ['session-start'])]);
 
-      expect([herstel.status, herstel.stdout]).toStrictEqual([7, 'uitvoer:toolchain-herstel:v1\n']);
-      expect([start.status, start.stdout]).toStrictEqual([7, 'uitvoer:session-start:v1\n']);
+      expect([herstel.status, herstel.stdout]).toStrictEqual([7, 'output:toolchain-herstel:v1\n']);
+      expect([start.status, start.stdout]).toStrictEqual([7, 'output:session-start:v1\n']);
       const map = path.join(repo.cache, boomOid(repo));
       expect(readFileSync(path.join(map, 'werkstraat.mjs'), 'utf8')).toBe(scriptVan('v1'));
       expect(readdirSync(map).sort()).toStrictEqual(['.compleet', 'werkstraat.mjs']);
     }
   }, 120_000);
 
-  test('cloud-toolchain-zelfherstel/AC-10b een al intacte doelmap wordt niet gewist of herschreven', async () => {
+  test('cloud-toolchain-zelfherstel/AC-10b an already intact target directory is not removed or rewritten', async () => {
     const repo = makeRepo();
     await draai(repo, ['toolchain-herstel']);
     const bestand = path.join(repo.cache, boomOid(repo), 'werkstraat.mjs');
@@ -147,23 +147,23 @@ describe('cloud-toolchain-zelfherstel/AC-10 lader', () => {
     expect(statSync(bestand).mtimeMs).toBe(eerder.mtimeMs);
   });
 
-  test('cloud-toolchain-zelfherstel/AC-10b een niet-intacte doelmap blijft onder <tree-oid>.tmp-<pid>-<tijd> staan, naast een intacte nieuwe versie', async () => {
+  test('cloud-toolchain-zelfherstel/AC-10b a non-intact target directory stays under <tree-oid>.tmp-<pid>-<tijd>, next to an intact new version', async () => {
     const repo = makeRepo();
     await draai(repo, ['toolchain-herstel']);
     const oid = boomOid(repo);
     const kapot = path.join(repo.cache, oid, 'werkstraat.mjs');
-    writeFileSync(kapot, 'VERVALST\n');
+    writeFileSync(kapot, 'FORGED\n');
 
     const uitkomst = await draai(repo, ['toolchain-herstel']);
 
-    expect([uitkomst.status, uitkomst.stdout]).toStrictEqual([7, 'uitvoer:toolchain-herstel:v1\n']);
+    expect([uitkomst.status, uitkomst.stdout]).toStrictEqual([7, 'output:toolchain-herstel:v1\n']);
     expect(readFileSync(kapot, 'utf8')).toBe(scriptVan('v1'));
     const weg = readdirSync(repo.cache).filter((naam) => new RegExp(`^${oid}\\.tmp-\\d+-\\d+$`).test(naam));
     expect(weg).toHaveLength(1);
-    expect(readFileSync(path.join(repo.cache, weg[0] ?? '', 'werkstraat.mjs'), 'utf8')).toBe('VERVALST\n');
+    expect(readFileSync(path.join(repo.cache, weg[0] ?? '', 'werkstraat.mjs'), 'utf8')).toBe('FORGED\n');
   });
 
-  test('cloud-toolchain-zelfherstel/AC-10c met een verouderd anker ververst toolchain-herstel het anker en draait het script van de nieuwe main', async () => {
+  test('cloud-toolchain-zelfherstel/AC-10c with a stale anchor toolchain-herstel refreshes the anchor and runs the script of the new main', async () => {
     const repo = makeRepo('v1');
     await draai(repo, ['session-start']);
     const oud = anker(repo);
@@ -171,21 +171,21 @@ describe('cloud-toolchain-zelfherstel/AC-10 lader', () => {
 
     const uitkomst = await draai(repo, ['toolchain-herstel']);
 
-    expect(uitkomst.stdout).toBe('uitvoer:toolchain-herstel:v2\n');
+    expect(uitkomst.stdout).toBe('output:toolchain-herstel:v2\n');
     expect(anker(repo)).not.toBe(oud);
     expect(anker(repo)).toBe(git(repo.root, 'rev-parse', 'HEAD'));
   });
 
-  test('cloud-toolchain-zelfherstel/AC-10c zonder anker legt toolchain-herstel het anker vast', async () => {
+  test('cloud-toolchain-zelfherstel/AC-10c without an anchor toolchain-herstel records the anchor', async () => {
     const repo = makeRepo();
 
     const uitkomst = await draai(repo, ['toolchain-herstel']);
 
-    expect(uitkomst.stdout).toBe('uitvoer:toolchain-herstel:v1\n');
+    expect(uitkomst.stdout).toBe('output:toolchain-herstel:v1\n');
     expect(anker(repo)).toBe(git(repo.root, 'rev-parse', 'HEAD'));
   });
 
-  test('cloud-toolchain-zelfherstel/AC-10c ruimOp draait na session-start, niet na toolchain-herstel', async () => {
+  test('cloud-toolchain-zelfherstel/AC-10c ruimOp runs after session-start, not after toolchain-herstel', async () => {
     const repo = makeRepo();
     await draai(repo, ['session-start']);
     const oud = path.join(repo.cache, 'b'.repeat(40));
@@ -201,7 +201,7 @@ describe('cloud-toolchain-zelfherstel/AC-10 lader', () => {
     expect(existsSync(oud)).toBe(false);
   });
 
-  test('cloud-toolchain-zelfherstel/AC-10d een laderfout bij toolchain-herstel geeft exit 0 en de !-regel op stdout, zonder "faalt dicht"', async () => {
+  test('cloud-toolchain-zelfherstel/AC-10d a loader error in toolchain-herstel gives exit 0 and the ! line on stdout, without "fails closed"', async () => {
     const repo = makeRepo('v1', false);
 
     const uitkomst = await draai(repo, ['toolchain-herstel']);
@@ -211,7 +211,7 @@ describe('cloud-toolchain-zelfherstel/AC-10 lader', () => {
     expect(uitkomst.stdout + uitkomst.stderr).not.toContain('fails closed');
   });
 
-  test('cloud-toolchain-zelfherstel/AC-10e een geplant .git/commondir: exit 0 en de melding op stdout, zoals session-start', async () => {
+  test('cloud-toolchain-zelfherstel/AC-10e a planted .git/commondir: exit 0 and the message on stdout, like session-start', async () => {
     const repo = makeRepo();
     writeFileSync(path.join(repo.root, '.git/commondir'), '../../elders\n');
 
@@ -222,8 +222,8 @@ describe('cloud-toolchain-zelfherstel/AC-10 lader', () => {
     expect(existsSync(path.join(repo.root, '.git/commondir'))).toBe(false);
   });
 
-  test('cloud-toolchain-zelfherstel/AC-10 K3 een script van main dat vóór zijn eigen try crasht: exit 0 en één !-regel op stdout bij toolchain-herstel', async () => {
-    const repo = makeRepo('v1', true, "throw new Error('boem bij het laden');\n");
+  test('cloud-toolchain-zelfherstel/AC-10 K3 a script from main that crashes before its own try: exit 0 and one ! line on stdout in toolchain-herstel', async () => {
+    const repo = makeRepo('v1', true, "throw new Error('boom while loading');\n");
 
     const uitkomst = await draai(repo, ['toolchain-herstel']);
 
@@ -233,7 +233,7 @@ describe('cloud-toolchain-zelfherstel/AC-10 lader', () => {
     expect(lijst[0]).toMatch(/^! /);
   });
 
-  test('cloud-toolchain-zelfherstel/AC-10 K2 lokaal (CLAUDE_CODE_REMOTE niet true) ververst toolchain-herstel het anker niet: geen ls-remote of fetch', async () => {
+  test('cloud-toolchain-zelfherstel/AC-10 K2 local (CLAUDE_CODE_REMOTE not true) toolchain-herstel does not refresh the anchor: no ls-remote or fetch', async () => {
     const repo = makeRepo('v1');
     await draai(repo, ['session-start']);
     adviseer(repo, 'v2');
@@ -254,8 +254,8 @@ describe('cloud-toolchain-zelfherstel/AC-10 lader', () => {
     const cloud = await draai(repo, ['toolchain-herstel'], { ...pad, CLAUDE_CODE_REMOTE: 'true' });
 
     expect(['ls-remote', 'fetch'].filter((woord) => lokaalLog.includes(woord))).toStrictEqual([]);
-    expect(lokaal.stdout).toBe('uitvoer:toolchain-herstel:v1\n');
+    expect(lokaal.stdout).toBe('output:toolchain-herstel:v1\n');
     expect(gebruikt()).toContain('ls-remote');
-    expect(cloud.stdout).toBe('uitvoer:toolchain-herstel:v2\n');
+    expect(cloud.stdout).toBe('output:toolchain-herstel:v2\n');
   });
 });

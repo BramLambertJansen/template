@@ -248,8 +248,8 @@ export interface Aanvaard {
 }
 
 const REDEN_PER_PROGRAMMA =
-  'omhulsel of interpreter die de toets per segment niet kent; een regel per programma (R-ROL-10, OV-3)';
-const ROADMAP_GATEN = 'Bekende gaten in het rolhek';
+  'wrapper or interpreter that the per-segment check does not know; a rule per program (R-ROL-10, OV-3)';
+const ROADMAP_GATEN = 'Known gaps in the role gate';
 
 /** The rows for one base: every form in `vormen`, for every role in `rollen` where the gap is open now. */
 const gaten = (basis: string, vormen: readonly string[], rollen: readonly Rol[]): readonly Aanvaard[] =>

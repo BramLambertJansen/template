@@ -58,22 +58,22 @@ type Geval = { naam: string; payload: (cwd: string) => Record<string, unknown>; 
 
 const sleutels: Geval[] = [
   {
-    naam: 'Edit: pad relatief aan cwd',
+    naam: 'Edit: path relative to cwd',
     payload: (cwd) =>
       event(cwd, {
         tool_name: 'Edit',
         tool_use_id: 'tu1',
-        tool_input: { file_path: `${cwd}/src/a.ts`, old_string: 'GEHEIM', new_string: 'x' },
+        tool_input: { file_path: `${cwd}/src/a.ts`, old_string: 'SECRET', new_string: 'x' },
       }),
-    verwacht: { e: 'PreToolUse', tool: 'Edit', id: 'tu1', k: 'src/a.ts', b: 'stap-3', a: 'hoofdsessie' },
+    verwacht: { e: 'PreToolUse', tool: 'Edit', id: 'tu1', k: 'src/a.ts', b: 'step-3', a: 'hoofdsessie' },
   },
   {
-    naam: 'Write: pad buiten de repo wordt buiten-repo',
-    payload: (cwd) => event(cwd, { tool_name: 'Write', tool_input: { file_path: '/etc/passwd', content: 'GEHEIM' } }),
+    naam: 'Write: a path outside the repo becomes buiten-repo',
+    payload: (cwd) => event(cwd, { tool_name: 'Write', tool_input: { file_path: '/etc/passwd', content: 'SECRET' } }),
     verwacht: { tool: 'Write', k: 'buiten-repo' },
   },
   {
-    naam: 'MultiEdit: relatief pad',
+    naam: 'MultiEdit: relative path',
     payload: (cwd) => event(cwd, { tool_name: 'MultiEdit', tool_input: { file_path: `${cwd}/docs/x.md`, edits: [] } }),
     verwacht: { tool: 'MultiEdit', k: 'docs/x.md' },
   },
@@ -83,47 +83,47 @@ const sleutels: Geval[] = [
     verwacht: { tool: 'NotebookEdit', k: 'n.ipynb' },
   },
   {
-    naam: 'Read: relatief pad',
+    naam: 'Read: relative path',
     payload: (cwd) => event(cwd, { tool_name: 'Read', tool_input: { file_path: `${cwd}/package.json` } }),
     verwacht: { tool: 'Read', k: 'package.json' },
   },
   {
-    naam: 'Bash: eerste twee woorden',
-    payload: (cwd) => event(cwd, { tool_name: 'Bash', tool_input: { command: 'pnpm test:db --filter geheim' } }),
+    naam: 'Bash: first two words',
+    payload: (cwd) => event(cwd, { tool_name: 'Bash', tool_input: { command: 'pnpm test:db --filter secret' } }),
     verwacht: { tool: 'Bash', k: 'pnpm test:db' },
   },
   {
-    naam: 'Bash: git push zonder rest',
+    naam: 'Bash: git push without the rest',
     payload: (cwd) => event(cwd, { tool_name: 'Bash', tool_input: { command: 'git push origin main' } }),
     verwacht: { k: 'git push' },
   },
   {
-    naam: 'Bash: tweede woord met streepje wordt weggelaten',
+    naam: 'Bash: a second word with a dash is left out',
     payload: (cwd) => event(cwd, { tool_name: 'Bash', tool_input: { command: 'rm -rf /tmp/x' } }),
     verwacht: { k: 'rm' },
   },
   {
-    naam: 'Bash: tweede woord met andere tekens wordt weggelaten',
+    naam: 'Bash: a second word with other characters is left out',
     payload: (cwd) => event(cwd, { tool_name: 'Bash', tool_input: { command: 'curl "https://x?token=abc"' } }),
     verwacht: { k: 'curl' },
   },
   {
-    naam: 'Bash: env-toewijzing vooraf',
+    naam: 'Bash: env assignment in front',
     payload: (cwd) => event(cwd, { tool_name: 'Bash', tool_input: { command: 'FOO=bar pnpm test' } }),
     verwacht: { k: 'env-toewijzing' },
   },
   {
-    naam: 'mcp__: de toolnaam',
-    payload: (cwd) => event(cwd, { tool_name: 'mcp__github__get_me', tool_input: { q: 'GEHEIM' } }),
+    naam: 'mcp__: the tool name',
+    payload: (cwd) => event(cwd, { tool_name: 'mcp__github__get_me', tool_input: { q: 'SECRET' } }),
     verwacht: { tool: 'mcp__github__get_me', k: 'mcp__github__get_me' },
   },
   {
-    naam: 'overige tool: lege sleutel',
-    payload: (cwd) => event(cwd, { tool_name: 'Grep', tool_input: { pattern: 'GEHEIM' } }),
+    naam: 'other tool: empty key',
+    payload: (cwd) => event(cwd, { tool_name: 'Grep', tool_input: { pattern: 'SECRET' } }),
     verwacht: { tool: 'Grep', k: '' },
   },
   {
-    naam: 'agent_type wordt a',
+    naam: 'agent_type becomes a',
     payload: (cwd) => event(cwd, { tool_name: 'Grep', agent_type: 'tester', tool_input: {} }),
     verwacht: { a: 'tester' },
   },
@@ -133,13 +133,13 @@ const bashGeheimen: [string, string, string[]][] = [
   ['echo hunter2 | sudo -S true', 'echo', ['hunter2']],
   ['printf secretpass', 'printf', ['secretpass']],
   ['htpasswd admin x', 'htpasswd', ['admin']],
-  ['cd klantnaam-project', 'cd', ['klantnaam']],
+  ['cd clientname-project', 'cd', ['clientname']],
   ['git push', 'git push', []],
   ['pnpm test:db', 'pnpm test:db', []],
   ['gh pr view 5', 'gh pr', []],
 ];
 
-test.each(bashGeheimen)('Bash %j geeft sleutel %j zonder geheimen', (command, sleutel, geheimen) => {
+test.each(bashGeheimen)('Bash %j gives key %j without secrets', (command, sleutel, geheimen) => {
   const dir = tmp('meting-dir-');
 
   run(JSON.stringify(event(repo(null), { tool_name: 'Bash', tool_input: { command } })), { METING_DIR: dir });
@@ -150,17 +150,17 @@ test.each(bashGeheimen)('Bash %j geeft sleutel %j zonder geheimen', (command, sl
 
 test.each(sleutels)('$naam', ({ payload, verwacht }) => {
   const dir = tmp('meting-dir-');
-  const cwd = repo('ref: refs/heads/stap-3\n');
+  const cwd = repo('ref: refs/heads/step-3\n');
 
   const result = run(JSON.stringify(payload(cwd)), { METING_DIR: dir });
 
   expect({ status: result.status, stdout: result.stdout }).toStrictEqual({ status: 0, stdout: '' });
   expect(regels(dir)).toHaveLength(1);
   expect(regels(dir)[0]).toMatchObject(verwacht);
-  expect(readFileSync(path.join(dir, `${SESSIE}.jsonl`), 'utf8')).not.toMatch(/GEHEIM|token=abc|FOO=bar|bar/);
+  expect(readFileSync(path.join(dir, `${SESSIE}.jsonl`), 'utf8')).not.toMatch(/SECRET|token=abc|FOO=bar|bar/);
 });
 
-test('regel heeft ISO-tijd, event en sessie', () => {
+test('line has ISO time, event and session', () => {
   const dir = tmp('meting-dir-');
   run(JSON.stringify(event(repo(null), { tool_name: 'Grep' })), { METING_DIR: dir });
 
@@ -175,7 +175,7 @@ test.each([
   ['PermissionDenied', 'Bash'],
   ['PostToolUse', 'Bash'],
   ['PostToolUseFailure', 'Bash'],
-])('%s wordt gelogd met sleutel', (naam, tool) => {
+])('%s is logged with a key', (naam, tool) => {
   const dir = tmp('meting-dir-');
   const cwd = repo(null);
 
@@ -186,12 +186,12 @@ test.each([
   expect(regels(dir)).toMatchObject([{ e: naam, k: 'pnpm lint' }]);
 });
 
-test.each(['UserPromptSubmit', 'Stop', 'SessionEnd'])('%s: geen k en geen prompttekst of antwoord', (naam) => {
+test.each(['UserPromptSubmit', 'Stop', 'SessionEnd'])('%s: no k and no prompt text or answer', (naam) => {
   const dir = tmp('meting-dir-');
   const payload = event(repo(null), {
     hook_event_name: naam,
-    prompt: 'MIJN-GEHEIME-PROMPT',
-    last_assistant_message: 'MIJN-GEHEIME-ANTWOORD',
+    prompt: 'MY-SECRET-PROMPT',
+    last_assistant_message: 'MY-SECRET-ANSWER',
   });
 
   const result = run(JSON.stringify(payload), { METING_DIR: dir });
@@ -203,10 +203,10 @@ test.each(['UserPromptSubmit', 'Stop', 'SessionEnd'])('%s: geen k en geen prompt
   expect(regels(dir)).toHaveLength(1);
   expect(regels(dir)[0]).toMatchObject({ e: naam });
   expect(regels(dir)[0]).not.toHaveProperty('k');
-  expect(tekst).not.toMatch(/GEHEIME|"prompt"|last_assistant_message/);
+  expect(tekst).not.toMatch(/MY-SECRET|"prompt"|last_assistant_message/);
 });
 
-test('andere events: niets schrijven, exit 0', () => {
+test('other events: write nothing, exit 0', () => {
   const dir = tmp('meting-dir-');
 
   const result = run(JSON.stringify(event(repo(null), { hook_event_name: 'SessionStart' })), { METING_DIR: dir });
@@ -218,7 +218,7 @@ test('andere events: niets schrijven, exit 0', () => {
   });
 });
 
-test('meerdere events: één regel per event, appended', () => {
+test('several events: one line per event, appended', () => {
   const dir = tmp('meting-dir-');
   const cwd = repo(null);
 
@@ -232,7 +232,7 @@ test.each([
   ['ref: refs/heads/feat/x-y\n', 'feat/x-y'],
   ['0123456789abcdef0123456789abcdef01234567\n', 'detached'],
   [null, 'onbekend'],
-])('branch uit .git/HEAD %j geeft %s', (head, branch) => {
+])('branch from .git/HEAD %j gives %s', (head, branch) => {
   const dir = tmp('meting-dir-');
 
   run(JSON.stringify(event(repo(head), { tool_name: 'Grep' })), { METING_DIR: dir });
@@ -240,7 +240,7 @@ test.each([
   expect(regels(dir)).toMatchObject([{ b: branch }]);
 });
 
-test('session_id met vreemde tekens: bestand onbekend.jsonl', () => {
+test('session_id with odd characters: file onbekend.jsonl', () => {
   const dir = tmp('meting-dir-');
 
   const result = run(JSON.stringify({ session_id: '../../evil', cwd: repo(null), hook_event_name: 'Stop' }), {
@@ -257,17 +257,17 @@ function zonderDir(cwd: string) {
   return run(JSON.stringify(event(cwd, { hook_event_name: 'Stop' })), { METING_DIR: '' });
 }
 
-test('zonder METING_DIR, gewone repo: <cwd>/.git/agent-meting/<sessie>.jsonl', () => {
-  const cwd = repo('ref: refs/heads/stap-3\n');
+test('without METING_DIR, plain repo: <cwd>/.git/agent-meting/<sessie>.jsonl', () => {
+  const cwd = repo('ref: refs/heads/step-3\n');
 
   const result = zonderDir(cwd);
 
   expect(result).toStrictEqual({ status: 0, stdout: '' });
-  expect(regels(path.join(cwd, '.git', 'agent-meting'))).toMatchObject([{ e: 'Stop', b: 'stap-3' }]);
+  expect(regels(path.join(cwd, '.git', 'agent-meting'))).toMatchObject([{ e: 'Stop', b: 'step-3' }]);
 });
 
-test('zonder METING_DIR, worktree met gitdir en commondir: in de common dir', () => {
-  const hoofd = tmp('meting-hoofd-');
+test('without METING_DIR, worktree with gitdir and commondir: in the common dir', () => {
+  const hoofd = tmp('meting-main-');
   const gitdir = path.join(hoofd, '.git', 'worktrees', 'wt');
   mkdirSync(gitdir, { recursive: true });
   writeFileSync(path.join(gitdir, 'commondir'), '../..\n');
@@ -281,8 +281,8 @@ test('zonder METING_DIR, worktree met gitdir en commondir: in de common dir', ()
   expect(regels(path.join(hoofd, '.git', 'agent-meting'))).toMatchObject([{ e: 'Stop', b: 'wt-branch' }]);
 });
 
-test('zonder METING_DIR en zonder .git: niets geschreven, exit 0', () => {
-  const cwd = tmp('meting-geengit-');
+test('without METING_DIR and without .git: nothing written, exit 0', () => {
+  const cwd = tmp('meting-nogit-');
 
   const result = zonderDir(cwd);
 
@@ -290,22 +290,22 @@ test('zonder METING_DIR en zonder .git: niets geschreven, exit 0', () => {
 });
 
 test.each([
-  ['lege stdin', ''],
-  ['ongeldige json', 'geen json'],
-  ['json maar geen object', '[1,2]'],
-  ['lege payload', '{}'],
-  ['onbekend event', JSON.stringify({ session_id: SESSIE, hook_event_name: 'Bestaatniet' })],
-  ['ontbrekende velden', JSON.stringify({ hook_event_name: 'PreToolUse' })],
-  ['tool_input van verkeerd type', JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'Edit', tool_input: 5 })],
-])('fail-open: %s geeft exit 0 zonder stdout', (_naam, input) => {
+  ['empty stdin', ''],
+  ['invalid json', 'not json'],
+  ['json but not an object', '[1,2]'],
+  ['empty payload', '{}'],
+  ['unknown event', JSON.stringify({ session_id: SESSIE, hook_event_name: 'Doesnotexist' })],
+  ['missing fields', JSON.stringify({ hook_event_name: 'PreToolUse' })],
+  ['tool_input of the wrong type', JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'Edit', tool_input: 5 })],
+])('fail-open: %s gives exit 0 without stdout', (_naam, input) => {
   const dir = tmp('meting-dir-');
 
   expect(run(input, { METING_DIR: dir })).toStrictEqual({ status: 0, stdout: '' });
 });
 
-test('fail-open: onschrijfbare map geeft exit 0 zonder stdout', () => {
-  const blok = path.join(tmp('meting-blok-'), 'bestand');
-  writeFileSync(blok, 'geen map');
+test('fail-open: an unwritable directory gives exit 0 without stdout', () => {
+  const blok = path.join(tmp('meting-blok-'), 'file');
+  writeFileSync(blok, 'not a directory');
 
   const result = run(JSON.stringify(event(repo(null), { hook_event_name: 'Stop' })), {
     METING_DIR: path.join(blok, 'sub'),
@@ -316,27 +316,27 @@ test('fail-open: onschrijfbare map geeft exit 0 zonder stdout', () => {
 });
 
 function subRepo(): { root: string; sub: string } {
-  const root = repo('ref: refs/heads/stap-3\n');
+  const root = repo('ref: refs/heads/step-3\n');
   const sub = path.join(root, 'sub');
   mkdirSync(sub);
   return { root, sub };
 }
 
 test.each([
-  ['README.md in de repo-root', (r: string) => `${r}/README.md`, 'README.md'],
-  ['bestand in de submap', (r: string) => `${r}/sub/x.ts`, 'sub/x.ts'],
-  ['pad buiten de repo', () => '/etc/passwd', 'buiten-repo'],
-])('cwd in submap: %s relatief aan de repo-root', (_naam, pad, sleutel) => {
+  ['README.md in the repo root', (r: string) => `${r}/README.md`, 'README.md'],
+  ['file in the subdirectory', (r: string) => `${r}/sub/x.ts`, 'sub/x.ts'],
+  ['path outside the repo', () => '/etc/passwd', 'buiten-repo'],
+])('cwd in a subdirectory: %s relative to the repo root', (_naam, pad, sleutel) => {
   const dir = tmp('meting-dir-');
   const { root: repoRoot, sub } = subRepo();
 
   run(JSON.stringify(event(sub, { tool_name: 'Edit', tool_input: { file_path: pad(repoRoot) } })), { METING_DIR: dir });
 
-  expect(regels(dir)).toMatchObject([{ k: sleutel, b: 'stap-3' }]);
+  expect(regels(dir)).toMatchObject([{ k: sleutel, b: 'step-3' }]);
 });
 
 test.each(['git push --dry-run', 'git push -n', 'git push origin main --dry-run'])(
-  'Bash %j: vast label git push --dry-run, geen andere argumenten',
+  'Bash %j: fixed label git push --dry-run, no other arguments',
   (command) => {
     const dir = tmp('meting-dir-');
 
@@ -347,7 +347,7 @@ test.each(['git push --dry-run', 'git push -n', 'git push origin main --dry-run'
   },
 );
 
-test.each(['__proto__', 'constructor'])('branchnaam %s in .git/HEAD: gewoon gelogd, exit 0', (naam) => {
+test.each(['__proto__', 'constructor'])('branch name %s in .git/HEAD: logged as usual, exit 0', (naam) => {
   const dir = tmp('meting-dir-');
 
   const result = run(JSON.stringify(event(repo(`ref: refs/heads/${naam}\n`), { tool_name: 'Grep' })), {
@@ -359,7 +359,7 @@ test.each(['__proto__', 'constructor'])('branchnaam %s in .git/HEAD: gewoon gelo
 });
 
 // Metrics per mode: `m` = permission_mode from the payload, letters only; otherwise left out.
-test.each(['default', 'auto', 'acceptEdits', 'plan', 'bypassPermissions'])('permission_mode %s wordt m', (modus) => {
+test.each(['default', 'auto', 'acceptEdits', 'plan', 'bypassPermissions'])('permission_mode %s becomes m', (modus) => {
   const dir = tmp('meting-dir-');
 
   run(JSON.stringify(event(repo(null), { tool_name: 'Grep', permission_mode: modus })), { METING_DIR: dir });
@@ -368,14 +368,14 @@ test.each(['default', 'auto', 'acceptEdits', 'plan', 'bypassPermissions'])('perm
 });
 
 test.each([
-  ['met streepje', 'accept-edits'],
-  ['met spatie', 'auto mode'],
-  ['met cijfer', 'auto2'],
-  ['met pad', '../../etc'],
-  ['leeg', ''],
-  ['geen string', 5],
+  ['with a dash', 'accept-edits'],
+  ['with a space', 'auto mode'],
+  ['with a digit', 'auto2'],
+  ['with a path', '../../etc'],
+  ['empty', ''],
+  ['not a string', 5],
   ['null', null],
-])('permission_mode %s: m ontbreekt', (_naam, modus) => {
+])('permission_mode %s: m is missing', (_naam, modus) => {
   const dir = tmp('meting-dir-');
 
   run(JSON.stringify(event(repo(null), { tool_name: 'Grep', permission_mode: modus })), { METING_DIR: dir });
@@ -384,7 +384,7 @@ test.each([
   expect(regels(dir)[0]).not.toHaveProperty('m');
 });
 
-test('zonder permission_mode: geen m', () => {
+test('without permission_mode: no m', () => {
   const dir = tmp('meting-dir-');
 
   run(JSON.stringify(event(repo(null), { tool_name: 'Grep' })), { METING_DIR: dir });
@@ -393,7 +393,7 @@ test('zonder permission_mode: geen m', () => {
   expect(regels(dir)[0]).not.toHaveProperty('m');
 });
 
-test('m wordt ook gelogd bij een PermissionRequest en bij UserPromptSubmit', () => {
+test('m is logged for a PermissionRequest and for UserPromptSubmit too', () => {
   const dir = tmp('meting-dir-');
   const cwd = repo(null);
 
@@ -412,20 +412,20 @@ type SchaduwRegel = (payload: unknown, controle: unknown, nu: Date) => Record<st
 async function laadSchaduwRegel(): Promise<SchaduwRegel> {
   const mod: unknown = await import(pathToFileURL(path.join(root, 'rails/hooks/lib/meting.mjs')).href);
   const fn: unknown = typeof mod === 'object' && mod !== null ? Reflect.get(mod, 'schaduwRegel') : undefined;
-  expect(typeof fn, 'rails/hooks/lib/meting.mjs exporteert schaduwRegel niet (spec schaduwmodus)').toBe('function');
+  expect(typeof fn, 'rails/hooks/lib/meting.mjs does not export schaduwRegel (spec schaduwmodus)').toBe('function');
   return (payload, controle, nu) => {
-    const uit: unknown = Reflect.apply(
-      unsafeCast<(...args: unknown[]) => unknown>(fn, 'gecontroleerd hierboven'),
-      undefined,
-      [payload, controle, nu],
-    );
+    const uit: unknown = Reflect.apply(unsafeCast<(...args: unknown[]) => unknown>(fn, 'checked above'), undefined, [
+      payload,
+      controle,
+      nu,
+    ]);
     return isRecord(uit) ? uit : null;
   };
 }
 
 const NU = new Date('2026-11-22T10:00:00.000Z');
 
-test('schaduwmodus/AC-11: schaduwRegel geeft e Schaduw, c en alleen het commandoprefix als k', async () => {
+test('schaduwmodus/AC-11: schaduwRegel gives e Schaduw, c and only the command prefix as k', async () => {
   const schaduwRegel = await laadSchaduwRegel();
   const cwd = repo('ref: refs/heads/feat-x\n');
   const payload = {
@@ -433,10 +433,10 @@ test('schaduwmodus/AC-11: schaduwRegel geeft e Schaduw, c en alleen het commando
     session_id: SESSIE,
     cwd,
     tool_name: 'Bash',
-    tool_input: { command: 'git push --force origin geheim-token-123' },
+    tool_input: { command: 'git push --force origin secret-token-123' },
   };
 
-  const uit = schaduwRegel(payload, 'proef', NU);
+  const uit = schaduwRegel(payload, 'trial', NU);
 
   expect(uit).toEqual({
     t: NU.toISOString(),
@@ -444,14 +444,14 @@ test('schaduwmodus/AC-11: schaduwRegel geeft e Schaduw, c en alleen het commando
     s: SESSIE,
     b: 'feat-x',
     a: 'hoofdsessie',
-    c: 'proef',
+    c: 'trial',
     k: 'git push',
   });
-  expect(JSON.stringify(uit)).not.toContain('geheim');
+  expect(JSON.stringify(uit)).not.toContain('secret');
 });
 
-test.each(['', 'Hoofdletter', '1begint-met-cijfer', 'spatie erin', 'a'.repeat(65), 42, null, undefined])(
-  'schaduwmodus/AC-11: een ongeldige controle %j geeft null',
+test.each(['', 'Capital', '1starts-with-digit', 'has space', 'a'.repeat(65), 42, null, undefined])(
+  'schaduwmodus/AC-11: an invalid check %j gives null',
   async (controle) => {
     const schaduwRegel = await laadSchaduwRegel();
     const payload = {
@@ -465,7 +465,7 @@ test.each(['', 'Hoofdletter', '1begint-met-cijfer', 'spatie erin', 'a'.repeat(65
   },
 );
 
-test('schaduwmodus/AC-11: een payload met hook_event_name Schaduw geeft null, ook bij regel()', async () => {
+test('schaduwmodus/AC-11: a payload with hook_event_name Schaduw gives null, also in regel()', async () => {
   const schaduwRegel = await laadSchaduwRegel();
   const payload = {
     hook_event_name: 'Schaduw',
@@ -474,10 +474,10 @@ test('schaduwmodus/AC-11: een payload met hook_event_name Schaduw geeft null, oo
     tool_name: 'Bash',
     tool_input: { command: 'ls' },
   };
-  expect(schaduwRegel(payload, 'proef', NU)).toBeNull();
+  expect(schaduwRegel(payload, 'trial', NU)).toBeNull();
   const lib = unsafeCast<{ regel: (p: unknown, n: Date) => unknown }>(
     await import(pathToFileURL(path.join(root, 'rails/hooks/lib/meting.mjs')).href),
-    'dynamische import van de bestaande export regel',
+    'dynamic import of the existing export regel',
   );
   expect(lib.regel(payload, NU)).toBeNull();
 });
