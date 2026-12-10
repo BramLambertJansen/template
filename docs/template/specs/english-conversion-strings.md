@@ -190,7 +190,8 @@ confirms D1 to D18 with the merge of this spec):
   `test/scripts/fixtures/english-conversion/`, never inline in a test file.
 - D15 glossary and spelling: the translator uses the frozen rows of `docs/glossary.md`; a term without a row goes into
   "Proposed terms" in the part's PR and the owner confirms it with the merge; no part uses a term that is still proposed
-  (B4). Spelling is British (behaviour, colour, catalogue, -ise), as phase 5 wrote it (PR #1289, "Kleine bevindingen").
+  (B4). Spelling is American (behavior, color, catalog, -ize), owner decision of 2026-12-08, recorded in the intro of
+  `docs/glossary.md`; text that phase 5 wrote in British spelling is swept separately (issue #1349).
 - D16 templates (owner approval per the plan, OV-1): part Y switches `docs/specs/_template.md`, `docs/specs/_mini.md`
   and `scripts/kit/templates/spec.md.tmpl` to the English names of the concept `specHeading` and English guidance text,
   with the tests that pin their headings, in one PR; part Z switches `docs/adr/_template.md`,
@@ -573,5 +574,5 @@ Parts Y and Z — templates
   spec headings, English guidance text, readers that keep reading both languages, and a changelog fragment for apps.
 - **OV-2** — Order against spec `ui-language`. Recommendation: parts B, C and U start after its deel D (its OV-3); the
   other parts do not wait, and their `ui-text` entries are released when deel D moves the texts (D10).
-- **OV-3** — Spelling. Recommendation: British (D15), as phase 5 wrote it; the glossary gets no row for spelling, the
-  reviewer checks it.
+- **OV-3** — Spelling. Decided by the owner on 2026-12-08: American (D15); the glossary intro records it, the reviewer
+  checks it.
