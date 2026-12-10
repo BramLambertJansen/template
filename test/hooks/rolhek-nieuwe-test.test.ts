@@ -54,41 +54,41 @@ const rm = (agent?: string) => ({
   ...(agent === undefined ? {} : { agent_type: agent }),
 });
 
-describe('nieuw testbestand (niet op origin/main): developer mag bewerken en verwijderen', () => {
-  test('developer Edit op nieuw testbestand: geen "bestaande test"', () => {
+describe('new test file (not on origin/main): developer may edit and delete', () => {
+  test('developer Edit on a new test file: no "existing test"', () => {
     expect(bestaandeTest(beslis(edit('developer'), false))).toEqual([]);
     expect(beslis(edit('developer'), false).deny).toEqual([]);
   });
 
-  test('developer Write op nieuw testbestand: geen "bestaande test"', () => {
+  test('developer Write on a new test file: no "existing test"', () => {
     expect(bestaandeTest(beslis(write('developer'), false))).toEqual([]);
     expect(beslis(write('developer'), false).deny).toEqual([]);
   });
 
-  test('developer rm op nieuw testbestand: geen deny of ask over een bestaande test', () => {
+  test('developer rm on a new test file: no deny or ask about an existing test', () => {
     const d = beslis(rm('developer'), false);
     expect(bestaandeTest(d)).toEqual([]);
     expect(d.deny).toEqual([]);
     expect(d.ask).toEqual([]);
   });
 
-  test('hoofdsessie Edit op nieuw testbestand: geen context "is een bestaande test"', () => {
+  test('main session Edit on a new test file: no context "is an existing test"', () => {
     expect(bestaandeTest(beslis(edit(), false))).toEqual([]);
   });
 });
 
 const BESTAAND: { naam: string; committed: Committed }[] = [
-  { naam: 'op origin/main (true)', committed: true },
-  { naam: 'zonder origin (faalt dicht)', committed: 'zonder-origin' },
+  { naam: 'on origin/main (true)', committed: true },
+  { naam: 'without origin (fails closed)', committed: 'zonder-origin' },
 ];
 
-describe.each(BESTAAND)('bestaand testbestand $naam: developer blijft vergrendeld', ({ committed }) => {
-  test('developer Edit blijft een deny met "is een bestaande test"', () => {
+describe.each(BESTAAND)('existing test file $naam: developer stays locked', ({ committed }) => {
+  test('developer Edit stays a deny with "is an existing test"', () => {
     const d = beslis(edit('developer'), committed);
     expect(d.deny.some((m) => m.includes('is an existing test'))).toBe(true);
   });
 
-  test('developer rm blijft een gate (verwijderen alleen met akkoord van de eigenaar)', () => {
+  test('developer rm stays a gate (delete only with approval of the owner)', () => {
     const d = beslis(rm('developer'), committed);
     const gates = [...d.deny, ...d.ask];
     expect(gates.some((m) => m.includes('delete it only with approval of the owner'))).toBe(true);
@@ -96,7 +96,7 @@ describe.each(BESTAAND)('bestaand testbestand $naam: developer blijft vergrendel
 });
 
 // Spec rolhek-leerpunten/AC-10 (#960): with `bestaand` 'zonder-origin' the refusal points to `git fetch origin`.
-describe('rolhek-leerpunten/AC-10 de weigering zonder origin noemt git fetch origin', () => {
+describe('rolhek-leerpunten/AC-10 the refusal without origin names git fetch origin', () => {
   const FETCHTEKST =
     '; (origin/main and the anchor unreadable, so every test file counts as existing: run git fetch origin) (spec rolhek-leerpunten/AC-10)';
   const NIEUW_PAD = `${ROOT}/test/x/nieuw.test.ts`;
@@ -117,25 +117,25 @@ describe('rolhek-leerpunten/AC-10 de weigering zonder origin noemt git fetch ori
       branch: 'feat/x',
     });
 
-  test('rolhek-leerpunten/AC-10 zonder-origin: deny met "is een bestaande test" en de fetchtekst erachter', () => {
+  test('rolhek-leerpunten/AC-10 zonder-origin: deny with "is an existing test" and the fetch text after it', () => {
     const deny = beslisNieuw('zonder-origin').deny.join('\n');
     expect(deny).toContain('is an existing test');
     expect(deny).toContain(FETCHTEKST);
   });
 
-  test('rolhek-leerpunten/AC-10 regressie: bestaand false geeft geen "is een bestaande test"', () => {
+  test('rolhek-leerpunten/AC-10 regression: bestaand false gives no "is an existing test"', () => {
     expect(bestaandeTest(beslisNieuw(false))).toEqual([]);
   });
 
-  test('rolhek-leerpunten/AC-10 regressie: bestaand true blijft een deny, zonder de fetchtekst', () => {
+  test('rolhek-leerpunten/AC-10 regression: bestaand true stays a deny, without the fetch text', () => {
     const deny = beslisNieuw(true).deny.join('\n');
     expect(deny).toContain('is an existing test');
     expect(deny).not.toContain('git fetch origin');
   });
 });
 
-describe('ctx zonder bestaand en fixtures', () => {
-  test('een ctx zonder `bestaand` houdt elk testbestand op schijf vergrendeld (faalt dicht)', () => {
+describe('ctx without bestaand, and fixtures', () => {
+  test('a ctx without `bestaand` keeps every test file on disk locked (fails closed)', () => {
     const d = decide(edit('developer'), {
       root: ROOT,
       cwd: ROOT,
@@ -167,14 +167,14 @@ describe('ctx zonder bestaand en fixtures', () => {
   const vergrendeld = (d: ReturnType<typeof decide>) =>
     [...d.deny, ...d.ask].some((m) => m.includes('is a fixture or setup'));
 
-  test('een fixture van main blijft vergrendeld; een nieuwe fixture op de branch niet', () => {
+  test('a fixture of main stays locked; a new fixture on the branch does not', () => {
     expect(vergrendeld(decide(fixtureWrite, fixtureCtx(true)))).toBe(true);
     expect(vergrendeld(decide(fixtureWrite, fixtureCtx(false)))).toBe(false);
   });
 });
 
 // The real path: opMain looks in the tip of origin/main or the anchor, never in HEAD (review #887, B1).
-describe('opMain tegen echte git', () => {
+describe('opMain against real git', () => {
   const GIT_ENV = {
     GIT_AUTHOR_NAME: 't',
     GIT_AUTHOR_EMAIL: 't@example.com',
@@ -205,9 +205,9 @@ describe('opMain tegen echte git', () => {
   function opMain(root: string, basis: string | null): (rel: string) => unknown {
     expect(context).toHaveProperty('opMain');
     const functie: unknown = Reflect.get(context, 'opMain');
-    if (typeof functie !== 'function') throw new Error('opMain is geen functie');
+    if (typeof functie !== 'function') throw new Error('opMain is not a function');
     const toets: unknown = Reflect.apply(functie, undefined, [root, basis]);
-    if (typeof toets !== 'function') throw new Error('opMain geeft geen functie');
+    if (typeof toets !== 'function') throw new Error('opMain does not return a function');
     return (rel) => {
       const uitkomst: unknown = Reflect.apply(toets, undefined, [rel]);
       return uitkomst;
@@ -227,20 +227,20 @@ describe('opMain tegen echte git', () => {
     return { root, main };
   }
 
-  test('een test van origin/main is bestaand, een test die alleen op de branch is gecommit niet', () => {
+  test('a test of origin/main is existing, a test that is committed only on the branch is not', () => {
     const { root } = repo(true);
     const bestaand = opMain(root, null);
     expect(bestaand('test/a.test.ts')).toBe(true);
     expect(bestaand('test/b.test.ts')).toBe(false);
   });
 
-  test('HEAD verzetten (checkout --orphan) maakt een test van main niet nieuw', () => {
+  test('moving HEAD (checkout --orphan) does not make a test of main new', () => {
     const { root } = repo(true);
     git(root, 'checkout', '-q', '--orphan', 'tmp');
     expect(opMain(root, null)('test/a.test.ts')).toBe(true);
   });
 
-  test('zonder origin telt het anker; zonder beide is het zonder-origin, ook voor een nieuw bestand', () => {
+  test('without origin the anchor counts; without both it is zonder-origin, also for a new file', () => {
     const { root, main } = repo(false);
     expect(opMain(root, main)('test/a.test.ts')).toBe(true);
     expect(opMain(root, main)('test/b.test.ts')).toBe(false);

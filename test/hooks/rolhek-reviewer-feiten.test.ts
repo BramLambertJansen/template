@@ -33,12 +33,12 @@ describe('reviewer: node scripts/kit/feiten.mjs', () => {
   );
 
   test.each([
-    { name: 'een ander script', command: 'node scripts/kit/new-resource.mjs x' },
+    { name: 'another script', command: 'node scripts/kit/new-resource.mjs x' },
     { name: 'node -e', command: 'node -e 1' },
-    { name: 'een omleiding naar een bestand', command: 'node scripts/kit/feiten.mjs fase > docs/x.md' },
-    { name: 'een tweede commando', command: 'node scripts/kit/feiten.mjs fase && touch a' },
-    { name: 'een node met pad', command: '/tmp/x/node scripts/kit/feiten.mjs fase' },
-    { name: 'een ander pad met dezelfde naam', command: 'node /tmp/scripts/kit/feiten.mjs' },
+    { name: 'a redirect to a file', command: 'node scripts/kit/feiten.mjs fase > docs/x.md' },
+    { name: 'a second command', command: 'node scripts/kit/feiten.mjs fase && touch a' },
+    { name: 'a node with a path', command: '/tmp/x/node scripts/kit/feiten.mjs fase' },
+    { name: 'another path with the same name', command: 'node /tmp/scripts/kit/feiten.mjs' },
   ])('$name → deny', ({ command }) => {
     expect(verdict(command)).toBe('deny');
   });

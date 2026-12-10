@@ -5,12 +5,12 @@ import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 // Spec rolhek-weigerroute AC-1 to AC-4: every refusal points the route.
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 
-type Rol = 'hoofdsessie' | 'developer' | 'tester' | 'reviewer';
+type Rol = 'main session' | 'developer' | 'tester' | 'reviewer';
 const WERKMAPPEN = ['/repo', '/repo/.claude/worktrees/x'];
 
-function verdict(command: string, rol: Rol = 'hoofdsessie') {
+function verdict(command: string, rol: Rol = 'main session') {
   const decision = decide(
-    { tool_name: 'Bash', tool_input: { command }, agent_type: rol === 'hoofdsessie' ? '' : rol },
+    { tool_name: 'Bash', tool_input: { command }, agent_type: rol === 'main session' ? '' : rol },
     {
       root: '/repo',
       cwd: '/repo',
@@ -29,13 +29,13 @@ function verdict(command: string, rol: Rol = 'hoofdsessie') {
   return { uitslag: decision.allow === true ? 'allow' : 'context', reden: '' };
 }
 
-const ROLLEN: Rol[] = ['hoofdsessie', 'developer', 'tester', 'reviewer'];
+const ROLLEN: Rol[] = ['main session', 'developer', 'tester', 'reviewer'];
 
-describe('rolhek-weigerroute/AC-1 kale glob', () => {
+describe('rolhek-weigerroute/AC-1 bare glob', () => {
   const globs = ['ls docs/*', 'rm -r dist/*', 'cat g?'];
 
   test.each(ROLLEN.flatMap((rol) => globs.map((command) => ({ rol, command }))))(
-    'rolhek-weigerroute/AC-1: $rol, `$command` blijft geweigerd en noemt de route',
+    'rolhek-weigerroute/AC-1: $rol, `$command` stays refused and names the route',
     ({ rol, command }) => {
       const { uitslag, reden } = verdict(command, rol);
 
@@ -47,16 +47,16 @@ describe('rolhek-weigerroute/AC-1 kale glob', () => {
     },
   );
 
-  test.each(['ls docs/*.md', "git ls-files 'docs/*'"])('rolhek-weigerroute/AC-1: `%s` blijft door', (command) => {
+  test.each(['ls docs/*.md', "git ls-files 'docs/*'"])('rolhek-weigerroute/AC-1: `%s` still passes', (command) => {
     expect(verdict(command, 'developer').uitslag).not.toBe('deny');
   });
 });
 
-describe('rolhek-weigerroute/AC-2 reviewer en feiten', () => {
+describe('rolhek-weigerroute/AC-2 reviewer and facts', () => {
   test.each([
     'node /repo/scripts/kit/feiten.mjs hoofdstuk 8',
     'node /repo/.claude/worktrees/x/scripts/kit/feiten.mjs hoofdstuk 8',
-  ])('rolhek-weigerroute/AC-2: reviewer mag `%s`', (command) => {
+  ])('rolhek-weigerroute/AC-2: reviewer may run `%s`', (command) => {
     expect(verdict(command, 'reviewer').uitslag).not.toBe('deny');
   });
 
@@ -64,13 +64,13 @@ describe('rolhek-weigerroute/AC-2 reviewer en feiten', () => {
     'node /tmp/scripts/kit/feiten.mjs',
     'node /repo/../repo/scripts/kit/feiten.mjs',
     'node $HOME/scripts/kit/feiten.mjs',
-    'node /repo/scripts/kit/feiten.mjs --onbekend',
-    'node /repo/.claude/worktrees/x/scripts/kit/feiten.mjs --onbekend',
-  ])('rolhek-weigerroute/AC-2: reviewer krijgt `%s` geweigerd', (command) => {
+    'node /repo/scripts/kit/feiten.mjs --unknown',
+    'node /repo/.claude/worktrees/x/scripts/kit/feiten.mjs --unknown',
+  ])('rolhek-weigerroute/AC-2: reviewer gets `%s` refused', (command) => {
     expect(verdict(command, 'reviewer').uitslag).toBe('deny');
   });
 
-  test('rolhek-weigerroute/AC-2: de weigering voor een pad dat op feiten.mjs eindigt noemt de relatieve vorm', () => {
+  test('rolhek-weigerroute/AC-2: the refusal for a path that ends in feiten.mjs names the relative form', () => {
     const { uitslag, reden } = verdict('node /tmp/scripts/kit/feiten.mjs', 'reviewer');
 
     expect(uitslag).toBe('deny');
@@ -78,17 +78,17 @@ describe('rolhek-weigerroute/AC-2 reviewer en feiten', () => {
     expect(reden).toContain('git worktree list');
   });
 
-  test('rolhek-weigerroute/AC-2: de relatieve vorm blijft werken', () => {
+  test('rolhek-weigerroute/AC-2: the relative form keeps working', () => {
     expect(verdict('node scripts/kit/feiten.mjs hoofdstuk 8', 'reviewer').uitslag).not.toBe('deny');
   });
 });
 
-describe('rolhek-weigerroute/AC-3 kitscriptnaam als pad', () => {
+describe('rolhek-weigerroute/AC-3 kit script name as a path', () => {
   test.each([
     'pnpm exec vitest run test/scripts/pr-merge.test.ts',
     'pnpm exec eslint scripts/kit/pr-resolve.mjs',
     'pnpm exec vitest run test/scripts/pr-*',
-  ])('rolhek-weigerroute/AC-3: `%s` blijft geweigerd, met de maproute', (command) => {
+  ])('rolhek-weigerroute/AC-3: `%s` stays refused, with the directory route', (command) => {
     const { uitslag, reden } = verdict(command, 'developer');
 
     expect(uitslag).toBe('deny');
@@ -97,7 +97,7 @@ describe('rolhek-weigerroute/AC-3 kitscriptnaam als pad', () => {
   });
 
   test.each(['node scripts/kit/pr-log.mjs 12', 'pnpm pr:log 12 --x'])(
-    'rolhek-weigerroute/AC-3: `%s` blijft geweigerd zonder de maproute',
+    'rolhek-weigerroute/AC-3: `%s` stays refused without the directory route',
     (command) => {
       const { uitslag, reden } = verdict(command, 'developer');
 
@@ -108,7 +108,7 @@ describe('rolhek-weigerroute/AC-3 kitscriptnaam als pad', () => {
   );
 
   test.each(['pnpm exec vitest run test/scripts', 'pnpm exec eslint scripts/kit'])(
-    'rolhek-weigerroute/AC-3: `%s` wordt niet om de naam geweigerd',
+    'rolhek-weigerroute/AC-3: `%s` is not refused for the name',
     (command) => {
       expect(verdict(command, 'developer').uitslag).not.toBe('deny');
     },
@@ -137,7 +137,7 @@ const ROUTES: { commando: string; rol: Rol; fragment: string }[] = [
   },
   {
     commando: 'pnpm exec eslint scripts/kit/pr-resolve.mjs',
-    rol: 'hoofdsessie',
+    rol: 'main session',
     fragment: 'pnpm exec eslint scripts/kit',
   },
   {
@@ -147,11 +147,14 @@ const ROUTES: { commando: string; rol: Rol; fragment: string }[] = [
   },
 ];
 
-describe('rolhek-weigerroute/AC-4 elke weigering bevat een route', () => {
-  test.each(ROUTES)('rolhek-weigerroute/AC-4: $rol, `$commando` bevat "$fragment"', ({ commando, rol, fragment }) => {
-    const { uitslag, reden } = verdict(commando, rol);
+describe('rolhek-weigerroute/AC-4 every refusal contains a route', () => {
+  test.each(ROUTES)(
+    'rolhek-weigerroute/AC-4: $rol, `$commando` contains "$fragment"',
+    ({ commando, rol, fragment }) => {
+      const { uitslag, reden } = verdict(commando, rol);
 
-    expect(uitslag).toBe('deny');
-    expect(reden).toContain(fragment);
-  });
+      expect(uitslag).toBe('deny');
+      expect(reden).toContain(fragment);
+    },
+  );
 });

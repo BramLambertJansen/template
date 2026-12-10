@@ -45,23 +45,23 @@ function verdict(command: string, opties: { agent?: string; vertrouwd?: boolean;
   return { uitslag: decision.allow === true ? 'allow' : 'context', reden: '' };
 }
 
-describe('agent-samenvoegen/AC-9 rolhek op pnpm pr:merge', () => {
-  test.each(['pnpm pr:merge 12', '  pnpm  pr:merge 7 '])('hoofdsessie, vertrouwd: allow (%s)', (command) => {
+describe('agent-samenvoegen/AC-9 role gate on pnpm pr:merge', () => {
+  test.each(['pnpm pr:merge 12', '  pnpm  pr:merge 7 '])('main session, trusted: allow (%s)', (command) => {
     expect(verdict(command).uitslag).toBe('allow');
   });
 
-  test('hoofdsessie, niet vertrouwd (modus of bestanden wijken af): deny met de reden', () => {
+  test('main session, not trusted (mode or files differ): deny with the reason', () => {
     const uitslag = verdict('pnpm pr:merge 12', { vertrouwd: false });
     expect(uitslag.uitslag).toBe('deny');
     expect(uitslag.reden).toMatch(/host files \(package\.json, \.npmrc/);
   });
 
-  test('buiten de repo-root: deny', () => {
+  test('outside the repo root: deny', () => {
     expect(verdict('pnpm pr:merge 12', { cwd: '/repo/src' }).uitslag).toBe('deny');
   });
 
-  test.each(['developer', 'tester', 'architect', 'reviewer', 'docs', 'onbekend'])(
-    'subagent %s: altijd deny',
+  test.each(['developer', 'tester', 'architect', 'reviewer', 'docs', 'unknown'])(
+    'subagent %s: always deny',
     (agent) => {
       const uitslag = verdict('pnpm pr:merge 12', { agent });
       expect(uitslag.uitslag).toBe('deny');
@@ -71,7 +71,7 @@ describe('agent-samenvoegen/AC-9 rolhek op pnpm pr:merge', () => {
 
   test.each([
     'node scripts/kit/pr-merge.mjs 12',
-    'pnpm pr:merge 12 && echo klaar',
+    'pnpm pr:merge 12 && echo done',
     'pnpm pr:merge 12 --force',
     'npm run pr:merge 12',
     'pnpm run pr:merge 12',
@@ -91,12 +91,12 @@ describe('agent-samenvoegen/AC-9 rolhek op pnpm pr:merge', () => {
     'node scripts/kit/pr-mer[g]e.mjs 12',
     'cd scripts/kit && node pr-*.mjs 12',
     'pnpm pr:*e 12',
-  ])('andere vorm: deny (%s)', (command) => {
+  ])('other form: deny (%s)', (command) => {
     expect(verdict(command).uitslag).toBe('deny');
   });
 
   test.each(['gh pr merge 12 --squash', 'gh api -X PUT repos/o/r/pulls/12/merge', 'gh pr merge 12 --auto'])(
-    'andere merge-routes blijven voor de hoofdsessie dicht (%s)',
+    'other merge routes stay closed for the main session (%s)',
     (command) => {
       expect(verdict(command).uitslag).toBe('deny');
     },
@@ -106,27 +106,27 @@ describe('agent-samenvoegen/AC-9 rolhek op pnpm pr:merge', () => {
     'cat scripts/kit/pr-merge.mjs',
     'git log -- scripts/kit/pr-merge.mjs',
     'grep -n x scripts/kit/pr-merge.mjs',
-  ])('lezen blijft vrij (%s)', (command) => {
+  ])('reading stays free (%s)', (command) => {
     expect(verdict(command).uitslag).not.toBe('deny');
   });
 
   // rolhek-lezen/AC-8: quoted globs with git ls-files and git grep (path under scripts/kit) stay free for every role.
   describe.each([
-    { agent: undefined, naam: 'hoofdsessie' },
+    { agent: undefined, naam: 'main session' },
     ...['developer', 'tester', 'architect', 'docs', 'reviewer'].map((agent) => ({ agent, naam: agent })),
-  ])('lezen met een aangehaalde glob: $naam', ({ agent }) => {
-    test.each(["git ls-files -- 'docs/**'", "git grep -n -e x -- 'scripts/kit/*'"])('%s → niet deny', (command) => {
+  ])('reading with a quoted glob: $naam', ({ agent }) => {
+    test.each(["git ls-files -- 'docs/**'", "git grep -n -e x -- 'scripts/kit/*'"])('%s → not deny', (command) => {
       expect(verdict(command, agent === undefined ? {} : { agent }).uitslag).not.toBe('deny');
     });
 
-    test("git -c x=y ls-files -- 'docs/**' → deny (basis zonder -c slaagt)", () => {
+    test("git -c x=y ls-files -- 'docs/**' → deny (base without -c passes)", () => {
       const opties = agent === undefined ? {} : { agent };
       expect(verdict("git ls-files -- 'docs/**'", opties).uitslag).not.toBe('deny');
       expect(verdict("git -c x=y ls-files -- 'docs/**'", opties).uitslag).toBe('deny');
     });
   });
 
-  test('settings.json: deny voor gh pr merge, ask en sandbox-uitzondering voor pnpm pr:merge, niet in allow', () => {
+  test('settings.json: deny for gh pr merge, ask and sandbox exception for pnpm pr:merge, not in allow', () => {
     const tekst = readFileSync('.claude/settings.json', 'utf8');
     const settings = { permissions: lijsten(tekst, 'permissions'), sandbox: lijsten(tekst, 'sandbox') };
     // GEWIJZIGD (agent-samenvoegen/AC-9): the deny names the merge endpoint instead of the bare word (agent-recepten/AC-9).
@@ -176,7 +176,7 @@ function fixture(modus = 'niet-kritiek') {
   write(root, '.claude/gates.json', gates);
   write(root, 'package.json', '{"scripts":{"pr:merge":"node scripts/kit/pr-merge.mjs"}}\n');
   write(root, '.npmrc', '# fixture\n');
-  write(root, 'scripts/kit/pr-merge.mjs', '// fixture; nooit uitvoeren\n');
+  write(root, 'scripts/kit/pr-merge.mjs', '// fixture; never run\n');
   write(root, 'rails/hooks/lib/x.mjs', '// fixture\n');
   write(root, 'src/web/x.ts', 'export {};\n');
   git(root, ['add', '.']);
@@ -187,26 +187,26 @@ function fixture(modus = 'niet-kritiek') {
 }
 
 describe('agent-samenvoegen/AC-9 trustedMerge', () => {
-  test('MERGE_FILES dekt de hostbestanden, scripts en rails', () => {
+  test('MERGE_FILES covers the host files, scripts and rails', () => {
     expect(MERGE_FILES).toEqual(
       expect.arrayContaining(['package.json', '.npmrc', '.pnpmfile.cjs', 'mise.toml', 'scripts', 'rails']),
     );
   });
 
-  test('ongewijzigd en modus niet-kritiek: vertrouwd; app-code wijzigen mag', () => {
+  test('unchanged and mode niet-kritiek: trusted; changing app code is allowed', () => {
     const { root, basis } = fixture();
     write(root, 'src/web/x.ts', 'export const a = 1;\n');
     git(root, ['commit', '-qam', 'feat: app']);
     expect(trustedMerge(root, basis)).toBe(true);
   });
 
-  test.each(['gh', 'git', 'node'])('een geplante node_modules/.bin/%s: niet vertrouwd', (naam) => {
+  test.each(['gh', 'git', 'node'])('a planted node_modules/.bin/%s: not trusted', (naam) => {
     const { root, basis } = fixture();
     write(root, `node_modules/.bin/${naam}`, '#!/bin/sh\n');
     expect(trustedMerge(root, basis)).toBe(false);
   });
 
-  test('modus eigenaar of zonder basis: niet vertrouwd', () => {
+  test('mode eigenaar or without a base: not trusted', () => {
     const { root, basis } = fixture('eigenaar');
     expect(trustedMerge(root, basis)).toBe(false);
     expect(trustedMerge(root, null)).toBe(false);
@@ -215,17 +215,17 @@ describe('agent-samenvoegen/AC-9 trustedMerge', () => {
   test.each([
     ['package.json', '{"scripts":{"pr:merge":"node x.mjs"}}\n'],
     ['.npmrc', 'node-options=--require ./x.cjs\n'],
-    ['scripts/kit/pr-merge.mjs', '// gewijzigd\n'],
-    ['rails/hooks/lib/x.mjs', '// gewijzigd\n'],
+    ['scripts/kit/pr-merge.mjs', '// changed\n'],
+    ['rails/hooks/lib/x.mjs', '// changed\n'],
     ['.pnpmfile.cjs', 'module.exports = {};\n'],
-  ])('%s gewijzigd (lokaal of gecommit): niet vertrouwd', (bestand, inhoud) => {
+  ])('%s changed (local or committed): not trusted', (bestand, inhoud) => {
     const lokaal = fixture();
     write(lokaal.root, bestand, inhoud);
     expect(trustedMerge(lokaal.root, lokaal.basis)).toBe(false);
     const gecommit = fixture();
     write(gecommit.root, bestand, inhoud);
     git(gecommit.root, ['add', '.']);
-    git(gecommit.root, ['commit', '-q', '-m', 'test: gewijzigd']);
+    git(gecommit.root, ['commit', '-q', '-m', 'test: changed']);
     expect(trustedMerge(gecommit.root, gecommit.basis)).toBe(false);
   });
 });
@@ -241,7 +241,7 @@ interface Rol17 {
 }
 
 const ROLLEN_17: readonly Rol17[] = [
-  { naam: 'hoofdsessie', agent: undefined },
+  { naam: 'main session', agent: undefined },
   ...['architect', 'developer', 'tester', 'docs', 'reviewer'].map((agent) => ({ naam: agent, agent })),
 ];
 // CHANGED (spec ci-log, ADR 0102, R-TEST-02): the log script falls under the same name rule.
@@ -317,15 +317,15 @@ const TOEGESTAAN_17: readonly Toegestaan17[] = [
 function toegestaanAfwijking({ command, geheel }: Toegestaan17) {
   return (rol: Rol17, script: string): string | null => {
     const gevuld = vul(command, script);
-    if (weigertOpNaam(gevuld, rol.agent)) return `geweigerd op de kitscriptnaam: ${gevuld}`;
+    if (weigertOpNaam(gevuld, rol.agent)) return `refused on the kit script name: ${gevuld}`;
     const geldt = geheel === 'allen' || (geheel === 'zonder-reviewer' && rol.agent !== 'reviewer');
-    return geldt && verdict(gevuld, metRol(rol.agent)).uitslag === 'deny' ? `geweigerd: ${gevuld}` : null;
+    return geldt && verdict(gevuld, metRol(rol.agent)).uitslag === 'deny' ? `refused: ${gevuld}` : null;
   };
 }
 
-describe('rolhek-lezen/AC-17 een lezer of git add|commit|rm|mv|restore|branch|tag met de naam als pad, patroon of tekst start niets', () => {
+describe('rolhek-lezen/AC-17 a reader or git add|commit|rm|mv|restore|branch|tag with the name as path, pattern or text starts nothing', () => {
   test.each(TOEGESTAAN_17.map((geval) => [geval.command, geval] as const))(
-    'rolhek-lezen/AC-17 toegestaan voor elke rol, voor merge en resolve: %s',
+    'rolhek-lezen/AC-17 allowed for every role, for merge and resolve: %s',
     (_command, geval) => {
       expect(afwijkingen(toegestaanAfwijking(geval))).toStrictEqual([]);
     },
@@ -432,35 +432,35 @@ const GEWEIGERD_17: readonly Geweigerd17[] = [
 function geweigerdAfwijking({ command, basis, soort = 'kit' }: Geweigerd17) {
   return (rol: Rol17, script: string): string | null => {
     const basisTekst = vul(basis, script);
-    if (weigertOpNaam(basisTekst, rol.agent)) return `de basis weigert op de kitscriptnaam: ${basisTekst}`;
+    if (weigertOpNaam(basisTekst, rol.agent)) return `the base refuses on the kit script name: ${basisTekst}`;
     if (rol.agent !== 'reviewer' && verdict(basisTekst, metRol(rol.agent)).uitslag === 'deny')
-      return `de basis is geweigerd: ${basisTekst}`;
+      return `the base is refused: ${basisTekst}`;
     const tekst = vul(command, script);
     const geweigerd =
       soort === 'kit' ? weigertOpNaam(tekst, rol.agent) : verdict(tekst, metRol(rol.agent)).uitslag === 'deny';
-    return geweigerd ? null : `niet geweigerd: ${tekst}`;
+    return geweigerd ? null : `not refused: ${tekst}`;
   };
 }
 
-describe('rolhek-lezen/AC-17 een segment dat iets kan starten met de naam van een kitscript blijft geweigerd, voor elke rol', () => {
+describe('rolhek-lezen/AC-17 a segment that can start something with the name of a kit script stays refused, for every role', () => {
   test.each(GEWEIGERD_17.map((geval) => [geval.command, geval] as const))(
-    'rolhek-lezen/AC-17 geweigerd tegen een basis die slaagt, voor merge en resolve: %s',
+    'rolhek-lezen/AC-17 refused against a base that passes, for merge and resolve: %s',
     (_command, geval) => {
       expect(afwijkingen(geweigerdAfwijking(geval))).toStrictEqual([]);
     },
   );
 
-  test('rolhek-lezen/AC-17 de exacte vorm pnpm pr:<script> <nr> blijft alleen voor de hoofdsessie toegestaan', () => {
+  test('rolhek-lezen/AC-17 the exact form pnpm pr:<script> <nr> stays allowed only for the main session', () => {
     expect(
       afwijkingen((rol, script) => {
         const uitslag = verdict(`pnpm pr:${script} 12`, metRol(rol.agent)).uitslag;
-        return uitslag === (rol.agent === undefined ? 'allow' : 'deny') ? null : `uitslag ${uitslag}`;
+        return uitslag === (rol.agent === undefined ? 'allow' : 'deny') ? null : `verdict ${uitslag}`;
       }),
     ).toStrictEqual([]);
   });
 
   test.each(SCRIPTS_17)(
-    'rolhek-lezen/AC-17 de reviewer houdt zijn eigen lijst: een redirect blijft geweigerd (%s)',
+    'rolhek-lezen/AC-17 the reviewer keeps its own list: a redirect stays refused (%s)',
     (script) => {
       const basis = vul(LOG, script);
       expect(verdict(basis, { agent: 'reviewer' }).uitslag).not.toBe('deny');
@@ -470,7 +470,7 @@ describe('rolhek-lezen/AC-17 een segment dat iets kan starten met de naam van ee
 
   // AC-18 in the AC-17 list of the Test plan: a gh path as `-C` or `--work-tree` stays refused for every subagent role.
   test.each(['git -C /home/x/.config/gh diff config.yml hosts.yml', 'git --work-tree=/home/x/.config/gh diff a b'])(
-    'rolhek-lezen/AC-17 en rolhek-lezen/AC-18 een subagent leest niet buiten de repo (basis git diff a b): %s',
+    'rolhek-lezen/AC-17 and rolhek-lezen/AC-18 a subagent does not read outside the repo (base git diff a b): %s',
     (command) => {
       const subagents = ROLLEN_17.filter((rol) => rol.agent !== undefined);
       expect(subagents.filter((rol) => verdict('git diff a b', metRol(rol.agent)).uitslag === 'deny')).toStrictEqual(

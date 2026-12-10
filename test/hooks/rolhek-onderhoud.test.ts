@@ -36,14 +36,14 @@ const withKeys = (extra: Record<string, unknown>) => JSON.stringify({ ...kaal(),
 
 // ---------- B1: loadConfig ----------
 
-describe('B1: loadConfig leest onderhoud en altijdVragen', () => {
-  test('B1: een geldige onderhoud en altijdVragen komen in de configuratie', () => {
+describe('B1: loadConfig reads onderhoud and altijdVragen', () => {
+  test('B1: a valid onderhoud and altijdVragen end up in the configuration', () => {
     const config = loadConfig(withKeys({ onderhoud: { repository: REPOSITORY }, altijdVragen: ALTIJD_VRAGEN }));
 
     expect(config).toMatchObject({ onderhoud: { repository: REPOSITORY }, altijdVragen: ALTIJD_VRAGEN });
   });
 
-  test('B1: beide sleutels zijn optioneel: zonder ze geeft loadConfig geen fout en geen onderhoud', () => {
+  test('B1: both keys are optional: without them loadConfig gives no error and no onderhoud', () => {
     const config = loadConfig(JSON.stringify(kaal()));
 
     expect([Reflect.get(config, 'onderhoud'), Reflect.get(config, 'altijdVragen')]).toStrictEqual([
@@ -53,23 +53,23 @@ describe('B1: loadConfig leest onderhoud en altijdVragen', () => {
   });
 
   test.each([
-    { naam: 'een tekst', onderhoud: 'BramLambertJansen/template' },
-    { naam: 'een lijst', onderhoud: [REPOSITORY] },
+    { naam: 'a string', onderhoud: 'BramLambertJansen/template' },
+    { naam: 'a list', onderhoud: [REPOSITORY] },
     { naam: 'null', onderhoud: null },
-    { naam: 'een getal', onderhoud: 1 },
-    { naam: 'repository geen tekst', onderhoud: { repository: 1 } },
-    { naam: 'repository ontbreekt', onderhoud: {} },
-    { naam: 'extra sleutels', onderhoud: { repository: REPOSITORY, extra: true } },
-  ])('B1: onderhoud als $naam: loadConfig gooit', ({ onderhoud }) => {
+    { naam: 'a number', onderhoud: 1 },
+    { naam: 'repository not a string', onderhoud: { repository: 1 } },
+    { naam: 'repository missing', onderhoud: {} },
+    { naam: 'extra keys', onderhoud: { repository: REPOSITORY, extra: true } },
+  ])('B1: onderhoud as $naam: loadConfig throws', ({ onderhoud }) => {
     expect(() => loadConfig(withKeys({ onderhoud }))).toThrow(/onderhoud/);
   });
 
   test.each([
-    { naam: 'een tekst', altijdVragen: '.github/**' },
-    { naam: 'een lijst met een getal', altijdVragen: ['.github/**', 1] },
-    { naam: 'een object', altijdVragen: { pad: '.github/**' } },
+    { naam: 'a string', altijdVragen: '.github/**' },
+    { naam: 'a list with a number', altijdVragen: ['.github/**', 1] },
+    { naam: 'an object', altijdVragen: { pad: '.github/**' } },
     { naam: 'null', altijdVragen: null },
-  ])('B1: altijdVragen als $naam: loadConfig gooit', ({ altijdVragen }) => {
+  ])('B1: altijdVragen as $naam: loadConfig throws', ({ altijdVragen }) => {
     expect(() => loadConfig(withKeys({ altijdVragen }))).toThrow(/altijdVragen/);
   });
 });
@@ -146,7 +146,7 @@ const ALTIJD = [
 ];
 const ROLLEN = [undefined, 'developer'] as const;
 
-describe('B3: onderhoud aan, voorReview buiten altijdVragen: geen ask en geen deny, wel een melding', () => {
+describe('B3: onderhoud on, voorReview outside altijdVragen: no ask and no deny, but a notice', () => {
   test.each(IN_VOOR_REVIEW_NIET_ALTIJD.flatMap((file) => ROLLEN.map((agent) => [file, agent] as const)))(
     'B3: Write %s (%s)',
     (file, agent) => {
@@ -157,15 +157,15 @@ describe('B3: onderhoud aan, voorReview buiten altijdVragen: geen ask en geen de
     },
   );
 
-  test.each(ROLLEN)('B3: Edit op een bestaand bestand (docs/framework.md, %s)', (agent) => {
-    const decision = run(edit('docs/framework.md', ['# Framework', '# Kader'], agent), true);
+  test.each(ROLLEN)('B3: Edit on an existing file (docs/framework.md, %s)', (agent) => {
+    const decision = run(edit('docs/framework.md', ['# Framework', '# Outline'], agent), true);
 
     expect([decision.deny, decision.ask]).toStrictEqual([[], []]);
     expect(decision.context.join('\n')).toMatch(/maintenance/i);
   });
 });
 
-describe('B3: onderhoud aan, pad in altijdVragen: zoals nu (hoofdsessie ask, developer deny)', () => {
+describe('B3: onderhoud on, path in altijdVragen: as now (main session ask, developer deny)', () => {
   test.each(ALTIJD)('B3: %s', (file) => {
     expect([verdict(write(file, 'x'), true), verdict(write(file, 'x', 'developer'), true)]).toStrictEqual([
       'ask',
@@ -173,22 +173,22 @@ describe('B3: onderhoud aan, pad in altijdVragen: zoals nu (hoofdsessie ask, dev
     ]);
   });
 
-  test('B3: package.json: een wijziging van scripts blijft een gate (jsonGates), ook in onderhoud', () => {
+  test('B3: package.json: a change to scripts stays a gate (jsonGates), also in onderhoud', () => {
     const payload = (agent?: string) => edit('package.json', ['"lint": "eslint ."', '"lint": "true"'], agent);
 
     expect([verdict(payload(), true), verdict(payload('developer'), true)]).toStrictEqual(['ask', 'deny']);
   });
 
-  test('B3: package.json: een wijziging van een dependency blijft toegestaan zoals nu (jsonGates handelt af)', () => {
+  test('B3: package.json: a change to a dependency stays allowed as now (jsonGates handles it)', () => {
     const payload = edit('package.json', ['"a": "1"', '"a": "2"']);
 
     expect(verdict(payload, true)).toBe(verdict(payload, false));
   });
 });
 
-describe('B3: altijdVragen ontbreekt of de modus staat uit: elke voorReview-gate blijft zoals nu', () => {
+describe('B3: altijdVragen is missing or the mode is off: every voorReview gate stays as now', () => {
   test.each(IN_VOOR_REVIEW_NIET_ALTIJD)(
-    'B3: zonder altijdVragen faalt %s dicht (hoofdsessie ask, developer deny)',
+    'B3: without altijdVragen %s fails closed (main session ask, developer deny)',
     (file) => {
       expect([
         verdict(write(file, 'x'), true, zonderAltijd),
@@ -197,7 +197,7 @@ describe('B3: altijdVragen ontbreekt of de modus staat uit: elke voorReview-gate
     },
   );
 
-  test.each(ALTIJD)('B3: zonder altijdVragen ook %s (hoofdsessie ask, developer deny)', (file) => {
+  test.each(ALTIJD)('B3: without altijdVragen also %s (main session ask, developer deny)', (file) => {
     expect([
       verdict(write(file, 'x'), true, zonderAltijd),
       verdict(write(file, 'x', 'developer'), true, zonderAltijd),
@@ -205,26 +205,26 @@ describe('B3: altijdVragen ontbreekt of de modus staat uit: elke voorReview-gate
   });
 
   test.each([false, undefined] as const)(
-    'B3: onderhoud %s: voorReview-pad buiten altijdVragen is ask/deny, ook mét altijdVragen',
+    'B3: onderhoud %s: voorReview path outside altijdVragen is ask/deny, also with altijdVragen',
     (modus) => {
       for (const file of [...IN_VOOR_REVIEW_NIET_ALTIJD, ...ALTIJD])
         expect(
           [verdict(write(file, 'x'), modus), verdict(write(file, 'x', 'developer'), modus)],
-          `${file} (modus ${String(modus)})`,
+          `${file} (mode ${String(modus)})`,
         ).toStrictEqual(['ask', 'deny']);
     },
   );
 
-  test.each([false, undefined] as const)('B3: onderhoud %s: geen melding over onderhoud', (modus) => {
+  test.each([false, undefined] as const)('B3: onderhoud %s: no notice about onderhoud', (modus) => {
     const decision = run(write('docs/framework.md', 'x'), modus);
 
     expect(decision.context.join('\n')).not.toMatch(/maintenance/i);
   });
 });
 
-describe('B3: ongewijzigd, ook in onderhoud', () => {
-  test.each(['onbekend', 'iets-anders'])(
-    'B3: een onbekende subagent (%s) krijgt deny op een voorReview-pad buiten altijdVragen',
+describe('B3: unchanged, also in onderhoud', () => {
+  test.each(['unknown', 'something-else'])(
+    'B3: an unknown subagent (%s) gets deny on a voorReview path outside altijdVragen',
     (agent) => {
       expect(verdict(write('scripts/kit/x.mjs', 'x', agent), true)).toBe('deny');
     },
@@ -242,14 +242,14 @@ describe('B3: ongewijzigd, ook in onderhoud', () => {
     { agent: 'docs', file: 'scripts/kit/x.mjs', expected: 'deny' },
     { agent: 'docs', file: 'docs/framework.md', expected: 'deny' },
     { agent: 'docs', file: 'docs/reviews/x.md', expected: 'allow' },
-  ])('B3: $agent schrijft $file: $expected (schrijfrecht)', ({ agent, file, expected }) => {
+  ])('B3: $agent writes $file: $expected (write access)', ({ agent, file, expected }) => {
     expect(verdict(write(file, 'x', agent), true)).toBe(expected);
   });
 
   test.each([
-    { name: 'gecommitte migratie wijzigen', payload: edit('db/migrations/20261009000000_baseline.sql', ['a', 'b']) },
-    { name: 'gegenereerd bestand schrijven', payload: write('src/api/db/schema.ts', 'x') },
-  ])('B3: $name: deny voor hoofdsessie en developer', ({ payload }) => {
+    { name: 'change a committed migration', payload: edit('db/migrations/20261009000000_baseline.sql', ['a', 'b']) },
+    { name: 'write a generated file', payload: write('src/api/db/schema.ts', 'x') },
+  ])('B3: $name: deny for main session and developer', ({ payload }) => {
     expect([verdict(payload, true), verdict({ ...payload, agent_type: 'developer' }, true)]).toStrictEqual([
       'deny',
       'deny',
@@ -257,10 +257,10 @@ describe('B3: ongewijzigd, ook in onderhoud', () => {
   });
 
   test.each([
-    { name: 'bestaande test verwijderen', payload: bash('rm src/api/routes/a.test.ts') },
-    { name: 'testgevallen weghalen', payload: write('src/api/routes/a.test.ts', "test('a', () => {});\n") },
-    { name: 'fixture wijzigen', payload: edit('test/rails/fixtures/secdef/goed.sql', ['void', 'int']) },
-  ])('B3: $name: hoofdsessie vraagt, developer weigert', ({ payload }) => {
+    { name: 'delete an existing test', payload: bash('rm src/api/routes/a.test.ts') },
+    { name: 'remove test cases', payload: write('src/api/routes/a.test.ts', "test('a', () => {});\n") },
+    { name: 'change a fixture', payload: edit('test/rails/fixtures/secdef/goed.sql', ['void', 'int']) },
+  ])('B3: $name: main session asks, developer refuses', ({ payload }) => {
     expect([verdict(payload, true), verdict({ ...payload, agent_type: 'developer' }, true)]).toStrictEqual([
       'ask',
       'deny',
@@ -274,7 +274,7 @@ describe('B3: ongewijzigd, ook in onderhoud', () => {
     'git commit --no-verify -m x',
     'gh pr merge 12',
     'gh pr edit 12 --add-label gate-wijziging',
-  ])('B3: Bash %s: deny voor hoofdsessie en developer (rolhek ghForbidden en git-regels)', (command) => {
+  ])('B3: Bash %s: deny for main session and developer (rolhek ghForbidden and git rules)', (command) => {
     expect([verdict(bash(command), true), verdict(bash(command, 'developer'), true)]).toStrictEqual(['deny', 'deny']);
   });
 });
@@ -329,13 +329,13 @@ interface Opzet {
 
 /** Repo with a local bare remote; the url the role gate sees is set afterwards, so no network is needed. */
 function scriptRepo(opzet: Opzet) {
-  const dir = tmp('onderhoud-repo-');
+  const dir = tmp('maintenance-repo-');
   git(dir, 'init', '-q', '-b', 'main');
   write2(dir, '.claude/gates.json', opzet.origin);
   write2(dir, 'README.md', 'x\n');
   git(dir, 'add', '-A');
   git(dir, 'commit', '-q', '-m', 'origin');
-  const bare = tmp('onderhoud-bare-');
+  const bare = tmp('maintenance-bare-');
   git(bare, 'init', '-q', '--bare', '-b', 'main');
   git(dir, 'remote', 'add', 'origin', bare);
   git(dir, 'push', '-q', 'origin', 'main');
@@ -344,7 +344,7 @@ function scriptRepo(opzet: Opzet) {
   git(dir, 'switch', '-q', '-c', 'feat/x');
   if (opzet.anker !== undefined) {
     write2(dir, '.claude/gates.json', opzet.anker);
-    git(dir, 'commit', '-q', '--allow-empty', '-am', 'anker');
+    git(dir, 'commit', '-q', '--allow-empty', '-am', 'anchor');
   }
   const anker = git(dir, 'rev-parse', 'HEAD');
   if (opzet.werk !== undefined) write2(dir, '.claude/gates.json', opzet.werk);
@@ -360,74 +360,74 @@ function runRolhek(dir: string, file: string, ankerSha?: string) {
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 
-type Uitkomst = 'onderhoud' | 'ask' | 'anders';
+type Uitkomst = 'maintenance' | 'ask' | 'other';
 /** The script on a voorReview path outside altijdVragen: onderhoud gives a notice, otherwise the main session asks. */
 function uitkomst(result: ReturnType<typeof runRolhek>): Uitkomst {
-  if (result.status !== 0) return 'anders';
+  if (result.status !== 0) return 'other';
   if (result.stdout.includes('"permissionDecision":"ask"')) return 'ask';
-  return /maintenance/i.test(result.stdout) ? 'onderhoud' : 'anders';
+  return /maintenance/i.test(result.stdout) ? 'maintenance' : 'other';
 }
 
 const VRIJ_PAD = 'scripts/kit/x.mjs';
 const HTTPS = `https://github.com/${REPOSITORY}.git`;
 
-describe('B2: het script zet onderhoud aan bij een vertrouwde sleutel en een gelijke origin', () => {
+describe('B2: the script turns onderhoud on with a trusted key and a matching origin', () => {
   test.each([
     { naam: 'https-url', url: HTTPS },
-    { naam: 'https-url zonder .git', url: `https://github.com/${REPOSITORY}` },
-    { naam: 'ssh-url (scp-vorm)', url: `git@github.com:${REPOSITORY}.git` },
+    { naam: 'https-url without .git', url: `https://github.com/${REPOSITORY}` },
+    { naam: 'ssh-url (scp form)', url: `git@github.com:${REPOSITORY}.git` },
     { naam: 'ssh-url (ssh://)', url: `ssh://git@github.com/${REPOSITORY}.git` },
-    { naam: 'andere hoofdletters', url: `https://github.com/${REPOSITORY.toUpperCase()}.git` },
-    { naam: 'kleine letters', url: `https://github.com/${REPOSITORY.toLowerCase()}.git` },
+    { naam: 'different case', url: `https://github.com/${REPOSITORY.toUpperCase()}.git` },
+    { naam: 'lower case', url: `https://github.com/${REPOSITORY.toLowerCase()}.git` },
   ])(
-    'B2: aan bij gelijke repository ($naam): voorReview-pad buiten altijdVragen geeft een melding, geen ask',
+    'B2: on with a matching repository ($naam): voorReview path outside altijdVragen gives a notice, no ask',
     ({ url }) => {
       const { dir } = scriptRepo({ origin: MET_ONDERHOUD, url });
 
-      expect(uitkomst(runRolhek(dir, VRIJ_PAD))).toBe('onderhoud');
+      expect(uitkomst(runRolhek(dir, VRIJ_PAD))).toBe('maintenance');
     },
   );
 
-  test('B2: aan: een pad in altijdVragen blijft een ask', () => {
+  test('B2: on: a path in altijdVragen stays an ask', () => {
     const { dir } = scriptRepo({ origin: MET_ONDERHOUD, url: HTTPS });
 
     expect(uitkomst(runRolhek(dir, '.github/workflows/x.yml'))).toBe('ask');
   });
 
-  test('B2: aan in de config van origin/main én hoofdletterongevoelig tegen de sleutel (sleutel met andere hoofdletters)', () => {
+  test('B2: on in the config of origin/main and case-insensitive against the key (key with different case)', () => {
     const origin = GATES({ onderhoud: { repository: REPOSITORY.toLowerCase() }, altijdVragen: ALTIJD_VRAGEN });
     const { dir } = scriptRepo({ origin, url: HTTPS });
 
-    expect(uitkomst(runRolhek(dir, VRIJ_PAD))).toBe('onderhoud');
+    expect(uitkomst(runRolhek(dir, VRIJ_PAD))).toBe('maintenance');
   });
 
-  test('B2: uit bij een andere origin (een app uit de template)', () => {
+  test('B2: off with another origin (an app from the template)', () => {
     const { dir } = scriptRepo({ origin: MET_ONDERHOUD, url: 'https://github.com/acme/app.git' });
 
     expect(uitkomst(runRolhek(dir, VRIJ_PAD))).toBe('ask');
   });
 
-  test('B2: uit als de sleutel alleen in de werkmap-gates.json staat (origin/main heeft hem niet)', () => {
+  test('B2: off when the key is only in the worktree gates.json (origin/main does not have it)', () => {
     const { dir } = scriptRepo({ origin: ZONDER_ONDERHOUD, url: HTTPS, werk: MET_ONDERHOUD });
 
     expect(uitkomst(runRolhek(dir, VRIJ_PAD))).toBe('ask');
   });
 
-  test('B2: uit zonder sleutel', () => {
+  test('B2: off without a key', () => {
     const { dir } = scriptRepo({ origin: ZONDER_ONDERHOUD, url: HTTPS });
 
     expect(uitkomst(runRolhek(dir, VRIJ_PAD))).toBe('ask');
   });
 
-  test('B2: aan blijft aan als de werkmap-gates.json de sleutel weghaalt (de werkmap telt niet)', () => {
+  test('B2: on stays on when the worktree gates.json removes the key (the worktree does not count)', () => {
     const { dir } = scriptRepo({ origin: MET_ONDERHOUD, url: HTTPS, werk: ZONDER_ONDERHOUD });
 
-    expect(uitkomst(runRolhek(dir, VRIJ_PAD))).toBe('onderhoud');
+    expect(uitkomst(runRolhek(dir, VRIJ_PAD))).toBe('maintenance');
   });
 });
 
-describe('B2: met RAILS_ANKER komt de sleutel uit het anker, niet uit origin/main of de werkmap', () => {
-  test('B2: sleutel in het anker, niet in origin/main of werkmap: aan', () => {
+describe('B2: with RAILS_ANKER the key comes from the anchor, not from origin/main or the worktree', () => {
+  test('B2: key in the anchor, not in origin/main or worktree: on', () => {
     const { dir, anker } = scriptRepo({
       origin: ZONDER_ONDERHOUD,
       url: HTTPS,
@@ -435,10 +435,10 @@ describe('B2: met RAILS_ANKER komt de sleutel uit het anker, niet uit origin/mai
       werk: ZONDER_ONDERHOUD,
     });
 
-    expect(uitkomst(runRolhek(dir, VRIJ_PAD, anker))).toBe('onderhoud');
+    expect(uitkomst(runRolhek(dir, VRIJ_PAD, anker))).toBe('maintenance');
   });
 
-  test('B2: sleutel in origin/main en werkmap, niet in het anker: uit', () => {
+  test('B2: key in origin/main and worktree, not in the anchor: off', () => {
     const { dir, anker } = scriptRepo({
       origin: MET_ONDERHOUD,
       url: HTTPS,
@@ -449,7 +449,7 @@ describe('B2: met RAILS_ANKER komt de sleutel uit het anker, niet uit origin/mai
     expect(uitkomst(runRolhek(dir, VRIJ_PAD, anker))).toBe('ask');
   });
 
-  test('B2: sleutel in het anker maar een andere origin (een app): uit', () => {
+  test('B2: key in the anchor but another origin (an app): off', () => {
     const { dir, anker } = scriptRepo({
       origin: MET_ONDERHOUD,
       url: 'https://github.com/acme/app.git',
@@ -459,7 +459,7 @@ describe('B2: met RAILS_ANKER komt de sleutel uit het anker, niet uit origin/mai
     expect(uitkomst(runRolhek(dir, VRIJ_PAD, anker))).toBe('ask');
   });
 
-  test('B2: met anker blijft een pad in altijdVragen een ask', () => {
+  test('B2: with an anchor a path in altijdVragen stays an ask', () => {
     const { dir, anker } = scriptRepo({ origin: ZONDER_ONDERHOUD, url: HTTPS, anker: MET_ONDERHOUD });
 
     expect(uitkomst(runRolhek(dir, '.claude/hooks/rolhek.mjs', anker))).toBe('ask');

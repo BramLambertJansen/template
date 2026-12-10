@@ -67,7 +67,7 @@ function kopieerOud(): string | null {
       .split('\n')
       .filter((bestand) => bestand.endsWith('.mjs'));
     if (!bestanden.includes(`${LIB}/rolhek.mjs`) || !bestanden.includes(`${LIB}/shell.mjs`)) return null;
-    const map = mkdtempSync(path.join(tmpdir(), 'lezer-oud-'));
+    const map = mkdtempSync(path.join(tmpdir(), 'reader-old-'));
     TMP.push(map);
     for (const bestand of bestanden) {
       const doel = path.join(map, path.relative(LIB, bestand));
@@ -82,7 +82,7 @@ function kopieerOud(): string | null {
 
 async function laadOud(): Promise<OudResultaat> {
   const map = kopieerOud();
-  if (map === null) return { lezers: null, oorzaak: 'draai git fetch origin' };
+  if (map === null) return { lezers: null, oorzaak: 'run git fetch origin' };
   try {
     const rolhek: unknown = await import(/* @vite-ignore */ pathToFileURL(path.join(map, 'rolhek.mjs')).href);
     const shell: unknown = await import(/* @vite-ignore */ pathToFileURL(path.join(map, 'shell.mjs')).href);
@@ -90,20 +90,20 @@ async function laadOud(): Promise<OudResultaat> {
     if (typeof d !== 'function' || typeof p !== 'function' || typeof h !== 'function')
       return {
         lezers: null,
-        oorzaak: 'de oude lib (origin/main) exporteert decide, parseCommands of heredocsBeide niet als functie',
+        oorzaak: 'the old lib (origin/main) does not export decide, parseCommands or heredocsBeide as a function',
       };
     return {
       lezers: {
-        decide: unsafeCast<Decide>(d, 'zelfde signatuur op origin/main'),
-        parseCommands: unsafeCast<ParseCommands>(p, 'zelfde signatuur op origin/main'),
-        heredocsBeide: unsafeCast<HeredocsBeide>(h, 'zelfde signatuur op origin/main'),
+        decide: unsafeCast<Decide>(d, 'same signature on origin/main'),
+        parseCommands: unsafeCast<ParseCommands>(p, 'same signature on origin/main'),
+        heredocsBeide: unsafeCast<HeredocsBeide>(h, 'same signature on origin/main'),
       },
       oorzaak: '',
     };
   } catch (fout) {
     return {
       lezers: null,
-      oorzaak: `de oude lib (origin/main) laadt niet: ${fout instanceof Error ? fout.message : String(fout)}`,
+      oorzaak: `the old lib (origin/main) does not load: ${fout instanceof Error ? fout.message : String(fout)}`,
     };
   }
 }
@@ -205,7 +205,7 @@ const RIJEN_955: readonly { readonly tekst: string; readonly cwd: string }[] = [
 
 const GROEPEN: readonly { readonly naam: string; readonly rijen: () => Invoer[] }[] = [
   {
-    naam: 'BASISSEN en TOEGESTAAN',
+    naam: 'BASISSEN and TOEGESTAAN',
     rijen: () => [
       ...BASISSEN.map((basis, i) => ({
         rij: rijNaam('BASISSEN', i, basis.commando),
@@ -234,7 +234,7 @@ const GROEPEN: readonly { readonly naam: string; readonly rijen: () => Invoer[] 
       })),
   },
   {
-    naam: 'de vier #955-rijen',
+    naam: 'the four #955 rows',
     rijen: () =>
       RIJEN_955.map(({ tekst, cwd }, i) => ({
         rij: rijNaam('#955', i, tekst),
@@ -257,8 +257,8 @@ const OMHULSELS: readonly { readonly naam: string; readonly maak: (x: string) =>
 /** Architect, developer, tester, reviewer and docs (`SUBAGENT_ROLES`), the main session (no `agent_type`) and an unknown role. */
 const ROLLEN: readonly { readonly naam: string; readonly agent: string | undefined }[] = [
   ...['architect', 'developer', 'tester', 'reviewer', 'docs'].map((agent) => ({ naam: agent, agent })),
-  { naam: 'hoofdsessie', agent: undefined },
-  { naam: 'onbekend', agent: 'onbekend' },
+  { naam: 'main session', agent: undefined },
+  { naam: 'unknown', agent: 'unknown' },
 ];
 
 // ---------- results (AC-1) and first words per reading (AC-2) ----------
@@ -308,14 +308,14 @@ function woorden(lezers: Lezers, invoer: readonly Invoer[]): Map<string, string[
 const NIEUW: Lezers = { decide, parseCommands, heredocsBeide };
 const noem = (sleutel: string): string => sleutel.split(SCHEIDER).join(' | ');
 
-describe('rolhek-leerpunten/AC-1 de nieuwe lezer ziet op elke ingang minstens wat de lezer van origin/main zag', () => {
+describe('rolhek-leerpunten/AC-1 the new reader sees on every input at least what the reader of origin/main saw', () => {
   test.each(GROEPEN)(
-    'rolhek-leerpunten/AC-1: uitslag per rij, omhulsel en rol niet zwakker dan op origin/main: $naam',
+    'rolhek-leerpunten/AC-1: verdict per row, wrapper and role no weaker than on origin/main: $naam',
     (groep) => {
       expect(OUD !== null, OUD_OORZAAK).toBe(true);
       if (OUD === null) return;
       expect(typeof ns['vergelijkUitslagen']).toBe('function');
-      const vergelijk = unsafeCast<VergelijkUitslagen>(ns['vergelijkUitslagen'], 'typeof hierboven gecontroleerd');
+      const vergelijk = unsafeCast<VergelijkUitslagen>(ns['vergelijkUitslagen'], 'typeof checked above');
       const invoer = groep.rijen();
       expect(invoer.length).toBeGreaterThan(0);
       const bevindingen = vergelijk(uitslagen(OUD, invoer), uitslagen(NIEUW, invoer));
@@ -327,14 +327,14 @@ describe('rolhek-leerpunten/AC-1 de nieuwe lezer ziet op elke ingang minstens wa
   );
 });
 
-describe('rolhek-leerpunten/AC-2 de nieuwe lezer ziet van elk eerste woord minstens zo vaak als de lezer van origin/main', () => {
+describe('rolhek-leerpunten/AC-2 the new reader sees every first word at least as often as the reader of origin/main', () => {
   test.each(GROEPEN)(
-    'rolhek-leerpunten/AC-2: eerste woorden per rij en omhulsel, maximum over de lezingen: $naam',
+    'rolhek-leerpunten/AC-2: first words per row and wrapper, maximum over the readings: $naam',
     (groep) => {
       expect(OUD !== null, OUD_OORZAAK).toBe(true);
       if (OUD === null) return;
       expect(typeof ns['vergelijkWoorden']).toBe('function');
-      const vergelijk = unsafeCast<VergelijkWoorden>(ns['vergelijkWoorden'], 'typeof hierboven gecontroleerd');
+      const vergelijk = unsafeCast<VergelijkWoorden>(ns['vergelijkWoorden'], 'typeof checked above');
       const invoer = groep.rijen();
       expect(invoer.length).toBeGreaterThan(0);
       const bevindingen = vergelijk(woorden(OUD, invoer), woorden(NIEUW, invoer));

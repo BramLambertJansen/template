@@ -91,7 +91,7 @@ function schrijf(root: string, rel: string, text: string): void {
 function commit(root: string, bestanden: Record<string, string>): void {
   for (const [rel, text] of Object.entries(bestanden)) schrijf(root, rel, text);
   git(root, 'add', '-A');
-  git(root, 'commit', '-qm', 'zonder hook');
+  git(root, 'commit', '-qm', 'without hook');
 }
 
 /** One repository (worktree, branch main) with a local bare `origin`; `.env` is ignored. */
@@ -102,7 +102,7 @@ function wereld(objectFormat: 'sha1' | 'sha256' = 'sha1'): string {
   git(a, 'init', '-q', `--object-format=${objectFormat}`, '-b', 'main');
   schrijf(a, 'src/a.ts', 'a\nb\n');
   schrijf(a, 'rails/x.mjs', 'x\n');
-  schrijf(a, 'test/a.test.ts', "test('een', () => {});\n");
+  schrijf(a, 'test/a.test.ts', "test('one', () => {});\n");
   schrijf(a, '.gitignore', 'node_modules/\n.env\n');
   schrijf(a, '.claude/gates.json', GATES);
   git(a, 'add', '-A');
@@ -131,44 +131,44 @@ const controle = (a: string): void => {
 
 // ---- the list and the character device ------------------------------------------------------------------------------------
 
-describe('sandbox-plaatshouders/AC-1: de vaste lijst SANDBOX_LEEG', () => {
-  test('SANDBOX_LEEG staat letterlijk in sandbox-plaatshouders.mjs en bevat precies de 19 paden uit de spec', () => {
+describe('sandbox-plaatshouders/AC-1: the fixed list SANDBOX_LEEG', () => {
+  test('SANDBOX_LEEG is literally in sandbox-plaatshouders.mjs and holds exactly the 19 paths from the spec', () => {
     expect([...SANDBOX_LEEG].toSorted()).toStrictEqual(LIJST.toSorted());
   });
 });
 
-describe('sandbox-plaatshouders/AC-2: isNulApparaat herkent alleen een tekenapparaat met major 1 en minor 3', () => {
+describe('sandbox-plaatshouders/AC-2: isNulApparaat recognizes only a character device with major 1 and minor 3', () => {
   type Apparaat = { tekenapparaat: boolean; major: number; minor: number };
   const BASIS: Apparaat = { tekenapparaat: true, major: 1, minor: 3 };
   /** The fields of `lstatSync` that `isNulApparaat` uses; `rdev` has the Linux encoding major*256+minor. */
   const nulApparaat = (a: Apparaat): boolean =>
     isNulApparaat({ rdev: a.major * 256 + a.minor, isCharacterDevice: () => a.tekenapparaat });
 
-  test('tekenapparaat 1,3 (/dev/null) is een nul-apparaat', () => {
+  test('character device 1,3 (/dev/null) is a null device', () => {
     expect(nulApparaat(BASIS)).toBe(true);
   });
 
-  test('elke afwijking van tekenapparaat 1,3 is geen nul-apparaat', () => {
+  test('every deviation from character device 1,3 is no null device', () => {
     expectNegativeTable<Apparaat>({
       base: BASIS,
       check: nulApparaat,
       cases: [
-        { name: 'een ander apparaat, tekenapparaat 1,5', change: (b) => ({ ...b, minor: 5 }) },
-        { name: 'een tekenapparaat met major 5, minor 3', change: (b) => ({ ...b, major: 5 }) },
-        { name: 'rdev 1,3 maar geen tekenapparaat', change: (b) => ({ ...b, tekenapparaat: false }) },
+        { name: 'another device, character device 1,5', change: (b) => ({ ...b, minor: 5 }) },
+        { name: 'a character device with major 5, minor 3', change: (b) => ({ ...b, major: 5 }) },
+        { name: 'rdev 1,3 but no character device', change: (b) => ({ ...b, tekenapparaat: false }) },
       ],
     });
   });
 });
 
-describe('sandbox-plaatshouders/AC-3: pr:verify neemt geen set afgeschermde paden aan uit een CLI-vlag', () => {
+describe('sandbox-plaatshouders/AC-3: pr:verify accepts no set of shielded paths from a CLI flag', () => {
   test(
-    'een extra CLI-vlag is een gebruiksfout (argumentsFor kent alleen <nummer> [--watch])',
+    'an extra CLI flag is a usage error (argumentsFor knows only <nummer> [--watch])',
     () => {
       const a = wereld();
       const result = spawnSync(
         process.execPath,
-        [path.resolve(import.meta.dirname, '../../scripts/kit/pr-verify.mjs'), '1', '--afgeschermd=.env'],
+        [path.resolve(import.meta.dirname, '../../scripts/kit/pr-verify.mjs'), '1', '--shielded=.env'],
         { cwd: a, encoding: 'utf8', env: procEnv(), timeout: 30_000 },
       );
       expect(result.status).toBe(1);
@@ -180,16 +180,20 @@ describe('sandbox-plaatshouders/AC-3: pr:verify neemt geen set afgeschermde pade
 
 // ---- sandbox-plaatshouders/AC-4: verifyWorktree ---------------------------------------------------------------------------------------------
 
-describe('sandbox-plaatshouders/AC-4: verifyWorktree blokkeert niet op een ongetrackt leeg SANDBOX_LEEG-pad', () => {
+describe('sandbox-plaatshouders/AC-4: verifyWorktree does not block on an untracked empty SANDBOX_LEEG path', () => {
   test.each([
     ['.bashrc (100644)', '.bashrc', 0o644],
     ['.bashrc (100664)', '.bashrc', 0o664],
     ['.mcp.json', '.mcp.json', 0o644],
-    ['.gitmodules (ongetrackt)', '.gitmodules', 0o644],
+    ['.gitmodules (untracked)', '.gitmodules', 0o644],
     ['.claude/commands', '.claude/commands', 0o644],
-    ['.claude/output-styles als leeg bestand (de map staat al in werkmapNegeer)', '.claude/output-styles', 0o644],
+    [
+      '.claude/output-styles as an empty file (the directory is already in werkmapNegeer)',
+      '.claude/output-styles',
+      0o644,
+    ],
   ])(
-    'een ongetrackt leeg %s blokkeert niet',
+    'an untracked empty %s does not block',
     (_naam, rel, mode) => {
       const a = wereld();
       leeg(a, rel, mode);
@@ -201,7 +205,7 @@ describe('sandbox-plaatshouders/AC-4: verifyWorktree blokkeert niet op een onget
   );
 
   test(
-    'alle paden uit de voorbeeldlijst tegelijk, leeg, blokkeren niet',
+    'all paths from the example list at once, empty, do not block',
     () => {
       const a = wereld();
       for (const rel of LEEG_VAN_STAT) leeg(a, rel);
@@ -213,7 +217,7 @@ describe('sandbox-plaatshouders/AC-4: verifyWorktree blokkeert niet op een onget
   );
 
   test(
-    'in een repository met objectformaat sha256 blokkeert een ongetrackt leeg .bashrc ook niet',
+    'in a repository with object format sha256 an untracked empty .bashrc does not block either',
     () => {
       const a = wereld('sha256');
       leeg(a, '.bashrc');
@@ -226,35 +230,35 @@ describe('sandbox-plaatshouders/AC-4: verifyWorktree blokkeert niet op een onget
 
   const blokkades: [string, string, (a: string) => void][] = [
     [
-      '.bashrc met inhoud',
+      '.bashrc with content',
       '.bashrc',
       (a) => {
         schrijf(a, '.bashrc', 'export X=1\n');
       },
     ],
     [
-      'een leeg rails/leeg.mjs (buiten de lijst)',
+      'an empty rails/leeg.mjs (outside the list)',
       'rails/leeg.mjs',
       (a) => {
         leeg(a, 'rails/leeg.mjs');
       },
     ],
     [
-      'een leeg bestand .claude/output-styles met uitvoerbit',
+      'an empty file .claude/output-styles with the executable bit',
       '.claude/output-styles',
       (a) => {
         leeg(a, '.claude/output-styles', 0o755);
       },
     ],
     [
-      'een leeg .bashrc met uitvoerbit',
+      'an empty .bashrc with the executable bit',
       '.bashrc',
       (a) => {
         leeg(a, '.bashrc', 0o755);
       },
     ],
     [
-      'een gestagede wijziging: een leeg .bashrc dat met git add is gestaged',
+      'a staged change: an empty .bashrc staged with git add',
       '.bashrc',
       (a) => {
         leeg(a, '.bashrc');
@@ -262,7 +266,7 @@ describe('sandbox-plaatshouders/AC-4: verifyWorktree blokkeert niet op een onget
       },
     ],
     [
-      'een getrackt .gitmodules dat leeg wordt',
+      'a tracked .gitmodules that becomes empty',
       '.gitmodules',
       (a) => {
         commit(a, { '.gitmodules': '[submodule "x"]\n' });
@@ -270,16 +274,16 @@ describe('sandbox-plaatshouders/AC-4: verifyWorktree blokkeert niet op een onget
       },
     ],
     [
-      'een symlink op de plaats van .bashrc',
+      'a symlink in place of .bashrc',
       '.bashrc',
       (a) => {
-        symlinkSync('doel', path.join(a, '.bashrc'));
+        symlinkSync('target', path.join(a, '.bashrc'));
       },
     ],
   ];
 
   test.each(blokkades)(
-    '%s: blokkeert wel',
+    '%s: does block',
     (_naam, rel, maak) => {
       const a = wereld();
       maak(a);
@@ -291,7 +295,7 @@ describe('sandbox-plaatshouders/AC-4: verifyWorktree blokkeert niet op een onget
   );
 
   test(
-    'een leeg .bashrc naast een echte wijziging: de fout noemt de wijziging en niet het .bashrc',
+    'an empty .bashrc next to a real change: the error names the change and not the .bashrc',
     () => {
       const a = wereld();
       leeg(a, '.bashrc');
@@ -311,7 +315,7 @@ describe('sandbox-plaatshouders/AC-4: verifyWorktree blokkeert niet op een onget
 
 // ---- sandbox-plaatshouders/AC-5: .env and .env.local --------------------------------------------------------------------------------------------
 
-describe('sandbox-plaatshouders/AC-5: werkmapcontrole (verifyWorktree)', () => {
+describe('sandbox-plaatshouders/AC-5: worktree check (verifyWorktree)', () => {
   /** A repository that does not ignore `.env`. */
   function zonderEnvRegels(): string {
     const a = wereld();
@@ -321,7 +325,7 @@ describe('sandbox-plaatshouders/AC-5: werkmapcontrole (verifyWorktree)', () => {
   }
 
   test.each(['.env', '.env.local'])(
-    'zonder .env-regels in .gitignore: een ongetrackt leeg %s blokkeert niet',
+    'without .env rules in .gitignore: an untracked empty %s does not block',
     (rel) => {
       const a = zonderEnvRegels();
       leeg(a, rel);
@@ -333,7 +337,7 @@ describe('sandbox-plaatshouders/AC-5: werkmapcontrole (verifyWorktree)', () => {
   );
 
   test(
-    'zonder .env-regels in .gitignore: een .env met inhoud blokkeert wel',
+    'without .env rules in .gitignore: a .env with content does block',
     () => {
       const a = zonderEnvRegels();
       schrijf(a, '.env', 'A=1\n');
@@ -345,7 +349,7 @@ describe('sandbox-plaatshouders/AC-5: werkmapcontrole (verifyWorktree)', () => {
   );
 
   test(
-    'met de regels van de template ziet verifyWorktree een leeg of gevuld .env en .env.local niet',
+    'with the rules of the template verifyWorktree does not see an empty or filled .env and .env.local',
     () => {
       const a = templateWereld();
       leeg(a, '.env');
