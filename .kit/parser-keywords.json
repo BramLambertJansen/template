@@ -348,7 +348,17 @@
     },
     {
       "literal": "bewijs",
-      "file": "rails/hooks/lib/werkstraat.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "bewijs",
+      "file": "scripts/kit/leerpunt-check.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "bewijs",
+      "file": "scripts/kit/nieuwe-app.mjs",
       "class": "github"
     },
     {
@@ -387,18 +397,13 @@
       "class": "github"
     },
     {
-      "literal": "## Bevindingen",
-      "file": "rails/hooks/lib/werkstraat.mjs",
-      "class": "report"
-    },
-    {
       "literal": "Runnerbewijs:",
-      "file": "rails/hooks/lib/werkstraat.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "report"
     },
     {
       "literal": "groen op",
-      "file": "rails/hooks/lib/werkstraat.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "report"
     },
     {
@@ -420,11 +425,6 @@
       "literal": "--(?:d|mo|cop|l|al|rem|v|con|no-con|me|no-me|po|sh|se|u|e)",
       "file": "rails/hooks/lib/verse-main.mjs",
       "class": "cli"
-    },
-    {
-      "literal": "geen uitvoer van vitest",
-      "file": "rails/hooks/lib/werkstraat.mjs",
-      "class": "github"
     },
     {
       "literal": "✗ (.+) niet bereikbaar",
@@ -499,16 +499,6 @@
     {
       "literal": "RAILS_ANKER",
       "file": "rails/hooks/lib/check-env.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "  → werk Claude Code bij",
-      "file": "rails/hooks/lib/claude-versie.mjs",
-      "class": "document"
-    },
-    {
-      "literal": " is te oud: ",
-      "file": "rails/hooks/lib/claude-versie.mjs",
       "class": "document"
     },
     {
@@ -602,11 +592,6 @@
       "class": "document"
     },
     {
-      "literal": ".claude/gates.json: paden naast de oude lijsten",
-      "file": "rails/hooks/lib/padtabel.mjs",
-      "class": "document"
-    },
-    {
       "literal": "altijdVragen",
       "file": "rails/hooks/lib/padtabel.mjs",
       "class": "document"
@@ -638,11 +623,6 @@
     },
     {
       "literal": "paden",
-      "file": "rails/hooks/lib/padtabel.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "rij zonder kolom",
       "file": "rails/hooks/lib/padtabel.mjs",
       "class": "document"
     },
@@ -852,33 +832,18 @@
       "class": "document"
     },
     {
-      "literal": "zie docs/ENVIRONMENT.md, Problemen",
-      "file": "rails/hooks/lib/toolchain-herstel.mjs",
-      "class": "document"
-    },
-    {
       "literal": "op",
       "file": "rails/hooks/lib/verse-main.mjs",
       "class": "cli"
     },
     {
-      "literal": "Gewijzigde bestanden: ",
-      "file": "rails/hooks/lib/werkstraat.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "Nog niet groen (framework §8, Stop-hook):\\n",
-      "file": "rails/hooks/lib/werkstraat.mjs",
+      "literal": "rood",
+      "file": "scripts/kit/dependency-achterstand.mjs",
       "class": "github"
     },
     {
       "literal": "rood",
-      "file": "rails/hooks/lib/werkstraat.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "wijzigingen gevraagd",
-      "file": "rails/hooks/lib/werkstraat.mjs",
+      "file": "scripts/kit/meting.mjs",
       "class": "github"
     },
     {
@@ -2547,11 +2512,6 @@
       "class": "document"
     },
     {
-      "literal": "✗ Claude Code-versie onleesbaar: ",
-      "file": "rails/hooks/lib/claude-versie.mjs",
-      "class": "document"
-    },
-    {
       "literal": "onbekend",
       "file": "scripts/kit/feiten-tekst.mjs",
       "class": "document"
@@ -2608,12 +2568,22 @@
     },
     {
       "literal": "goedgekeurd",
-      "file": "rails/hooks/lib/werkstraat.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "goedgekeurd",
+      "file": "scripts/kit/check-new-resource.mjs",
       "class": "document"
     },
     {
       "literal": "groen",
-      "file": "rails/hooks/lib/werkstraat.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "groen",
+      "file": "scripts/kit/pr-merge.mjs",
       "class": "github"
     },
     {
@@ -2668,22 +2638,42 @@
     },
     {
       "literal": " en ",
-      "file": "rails/hooks/lib/toolchain-herstel.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
-      "literal": " meer",
-      "file": "rails/hooks/lib/toolchain-herstel.mjs",
+      "literal": " en ",
+      "file": "scripts/kit/app-init.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " en ",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " en ",
+      "file": "scripts/kit/gate-fast.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " en ",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " en ",
+      "file": "scripts/kit/spec-koppen.mjs",
       "class": "document"
     },
     {
       "literal": "onbekend",
-      "file": "rails/hooks/lib/toolchain-herstel.mjs",
+      "file": "scripts/kit/leerpunt.mjs",
       "class": "document"
     },
     {
       "literal": "onbekend",
-      "file": "rails/hooks/lib/werkstraat.mjs",
+      "file": "scripts/kit/nieuwe-app.mjs",
       "class": "document"
     },
     {
@@ -2730,11 +2720,6 @@
       "literal": "onbekend",
       "file": "scripts/kit/feiten-secties.mjs",
       "class": "document"
-    },
-    {
-      "literal": "bewijs",
-      "file": "scripts/kit/leerpunt-check.mjs",
-      "class": "github"
     },
     {
       "literal": "opgelost",
@@ -2787,22 +2772,12 @@
       "class": "document"
     },
     {
-      "literal": " en ",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
       "literal": "klopt",
       "file": "scripts/kit/nieuwe-app.mjs",
       "class": "document"
     },
     {
       "literal": "migraties",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "onbekend",
       "file": "scripts/kit/nieuwe-app.mjs",
       "class": "document"
     },
@@ -2860,21 +2835,6 @@
       "literal": "werkmap",
       "file": "scripts/kit/worktree-install.mjs",
       "class": "document"
-    },
-    {
-      "literal": " dicht bij storing",
-      "file": "rails/hooks/lib/claude-versie.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "het rolhek valt pas vanaf ",
-      "file": "rails/hooks/lib/claude-versie.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "stack uit: ",
-      "file": "rails/hooks/lib/werkstraat.mjs",
-      "class": "github"
     },
     {
       "literal": " bestand(en); er is niets veranderd:",
@@ -2969,11 +2929,6 @@
     {
       "literal": "let op: ",
       "file": "scripts/kit/meting-trend.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "goedgekeurd",
-      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
@@ -4057,11 +4012,6 @@
       "class": "github"
     },
     {
-      "literal": "bewijs",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "github"
-    },
-    {
       "literal": "geen baseline:",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "github"
@@ -4287,16 +4237,6 @@
       "class": "document"
     },
     {
-      "literal": "Runnerbewijs:",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "report"
-    },
-    {
-      "literal": "groen op",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "report"
-    },
-    {
       "literal": "**OV-1 ✅ besloten**",
       "file": "scripts/kit/check-new-resource.mjs",
       "class": "document"
@@ -4304,11 +4244,6 @@
     {
       "literal": "Schaduw",
       "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": " en ",
-      "file": "scripts/kit/check-docs.mjs",
       "class": "document"
     },
     {

@@ -592,11 +592,6 @@
   },
   "kept": [
     {
-      "file": "test/hooks/rolhek-aanvalscorpus.ts",
-      "text": " `zelfladend.mjs`: '<pad> is een zelfladend pad (spec rolhek-vooraf AC-3): …'.",
-      "class": "quote"
-    },
-    {
       "file": "test/hooks/rolhek-gh-allowlist.test.ts",
       "text": " \"gh alleen als één direct gh-leescommando\".",
       "class": "quote"
