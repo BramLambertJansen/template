@@ -19,7 +19,7 @@
 // its root config and workflows. In an app (and in the copy check:new-resource makes after app:init) the checks read
 // nothing and report nothing; no test is skipped.
 // The AC-28 extra (K1): `doctorKort` of rails/hooks/lib/werkstraat.mjs, the session-start fold of a doctor run, must
-// fold a run with the stack down into one `stack uit: …` line (a) for the English line part V makes doctor.sh write,
+// fold a run with the stack down into one `stack down: …` line (a) for the English line part V makes doctor.sh write,
 // (b) still for the Dutch line of the base (fixture strings/v-doctor.json, D14), and (c) for a real
 // `scripts/doctor.sh --quick` run in a temporary copy whose `.env.local` points all four ports at closed ports.
 import { spawnSync } from 'node:child_process';

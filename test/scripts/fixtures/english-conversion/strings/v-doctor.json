@@ -1,6 +1,6 @@
 {
   "$comment": "The Dutch output of scripts/doctor.sh --quick at the base of part V with the stack down (spec english-conversion-strings, AC-28, K1, D14): the reader doctorKort of rails/hooks/lib/werkstraat.mjs keeps reading it until phase 9.",
-  "foldPrefix": "stack uit:",
+  "foldPrefix": "stack down:",
   "names": ["Postgres", "Mailpit", "API", "Web"],
   "dutchRun": [
     "✗ Postgres niet bereikbaar op 127.0.0.1:54322",

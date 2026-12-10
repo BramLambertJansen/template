@@ -442,11 +442,6 @@
       "class": "cli"
     },
     {
-      "literal": "✗ (.+) niet bereikbaar",
-      "file": "rails/hooks/lib/werkstraat.mjs",
-      "class": "github"
-    },
-    {
       "literal": "--alle",
       "file": "scripts/kit/feiten.mjs",
       "class": "cli"
@@ -4179,6 +4174,11 @@
     {
       "literal": "nieuw",
       "file": "scripts/kit/ac-toets.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "✗ (.+) (?:not reachable|niet bereikbaar)",
+      "file": "rails/hooks/lib/werkstraat.mjs",
       "class": "document"
     }
   ]
