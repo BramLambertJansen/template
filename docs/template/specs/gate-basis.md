@@ -50,10 +50,10 @@ one line of explanation). Texts:
   error with status null, the error message comes first, joined with `; `).
 - A check that turns red on `fout` puts `<wat>: ` in front of it (`<wat>` per check, see AC-5) and may put a reference
   in parentheses after it, as it does now with `(ac-toets/AC-5)`; the tests check that the message starts with `<wat>: <fout>`.
-- `check:roadmap` and `check:migrations` keep their existing text (`origin/main is niet te lezen; …`); it already names
+- `check:roadmap` and `check:migrations` keep their existing text (`origin/main cannot be read; …`); it already names
   `git fetch origin main`.
 - A path in the index that is not on disk, key `docs:index-zonder-bestand:<pad>`, strict:
-  `<pad> staat in de index maar niet op schijf; git rm <pad> (verwijderen) of git restore <pad> (terugzetten)`.
+  `<path> is in the index but not on disk; git rm <path> (delete) or git restore <path> (restore)`.
 
 ## Ontwerp
 

@@ -11,12 +11,12 @@ import { coreFouten } from '../../scripts/kit/check-core.mjs';
 const REFS = { base: 'main', head: 'werk', template: 'tmpl' };
 const ZONES = [
   ['src/core', 'src/core/a.ts', 'core'],
-  ['docs/template', 'docs/template/a.md', 'templatedocumentatie'],
+  ['docs/template', 'docs/template/a.md', 'template documentation'],
 ] as const;
 
 function oudereMelding(zone: string, naam: string): RegExp {
   return new RegExp(
-    `^[0-9a-f]{12}: de merge kiest een oudere ${naam} \\(${zone}/\\) dan een reeds geïmporteerde templateversie$`,
+    `^[0-9a-f]{12}: the merge picks an older ${naam} \\(${zone}/\\) than an already imported template version$`,
   );
 }
 

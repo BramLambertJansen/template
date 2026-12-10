@@ -5,9 +5,9 @@
 useDefault = true
 
 [[allowlists]]
-description = """Lokale demo-wachtwoorden (gelijk aan de rolnaam) uit db/init/01-roles.sql, .env.example, compose.yaml
-en db/test.env. Ze werken alleen tegen de lokale of test-database; buiten APP_ENV=local/test weigert het env-schema
-ze (framework §6, Secrets)."""
+description = """Local demo passwords (equal to the role name) from db/init/01-roles.sql, .env.example, compose.yaml
+and db/test.env. They work only against the local or test database; outside APP_ENV=local/test the env schema refuses
+them (framework §6, Secrets)."""
 regexTarget = "match"
 regexes = [
   '''^postgres://(app_migrator:app_migrator|api_user:api_user|auth_service:auth_service|app_jobs:app_jobs|postgres:postgres)@''',

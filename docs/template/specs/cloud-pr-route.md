@@ -210,7 +210,7 @@ with the environment from `docs/ENVIRONMENT.md` and with toolchain:
 3. M2: `gh api repos/{owner}/{repo}/pulls` as a separate line, with and without `--jq`; note the result.
 4. M4 and M5: `node --version` and `ls node_modules/.modules.yaml`; note the chosen environment.
 5. M1, locally: `gh api "repos/{owner}/{repo}" --jq .full_name` in a session on the laptop; note whether a prompt comes.
-6. Role gate in the cloud: `node scripts/kit/feiten.mjs fase`; note whether `⚠ bewaking niet actief` appears. ADR 0078
+6. Role gate in the cloud: `node scripts/kit/feiten.mjs fase`; note whether `⚠ safeguards inactive` (before part H of spec english-conversion-strings: `⚠ bewaking niet actief`) appears. ADR 0078
    point 4 says that no role gate runs in the cloud; design point 1 assumes that it does apply there.
 
 The result is in the PR before the merge. If step 1 (commit with lefthook) or step 2 (narrow push) fails, the

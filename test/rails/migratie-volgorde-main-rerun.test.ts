@@ -90,7 +90,7 @@ test('leerpunt #809: migratieFouten geeft bij een rerun (HEAD ouder dan base) de
   git(referentieRoot, 'update-ref', 'refs/heads/basis-gelijk', 'HEAD');
   const verwacht = migratieFouten(referentieRoot, 'basis-gelijk', TEMPLATE_REF);
   expect(verwacht).toHaveLength(1);
-  expect(verwacht[0]).toContain('hernoemen kan op main niet meer');
+  expect(verwacht[0]).toContain('renaming is no longer possible on main');
 
   const rerunRoot = mainMetOudereMigratie();
   naarTweedeCommit(rerunRoot);
@@ -121,8 +121,8 @@ test('leerpunt #809: een PR-branch met een eigen oudere migratie, terwijl main v
   const fouten = migratieFouten(root, 'main', TEMPLATE_REF);
 
   expect(fouten).toHaveLength(1);
-  expect(fouten[0]).toContain('hernoem het bestand');
-  expect(fouten[0]).not.toContain('hernoemen kan op main niet meer');
+  expect(fouten[0]).toContain('rename the file');
+  expect(fouten[0]).not.toContain('renaming is no longer possible on main');
   expect(volgordeHernoemingen(root, 'main')).toHaveLength(1);
 });
 

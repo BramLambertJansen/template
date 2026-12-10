@@ -67,7 +67,7 @@ describe('templateregime/AC-8 docs/template als zone', () => {
     const fouten = coreFouten(root, REFS);
     expect(fouten).toHaveLength(1);
     expect(fouten[0]).toContain('docs/template/');
-    expect(fouten[0]).toContain('buiten een template-merge');
+    expect(fouten[0]).toContain('outside a template merge');
   });
 
   test('templateregime/AC-8 een nieuw bestand in docs/template faalt ook', () => {
@@ -107,7 +107,7 @@ describe('templateregime/AC-8 docs/template als zone', () => {
 
     const fouten = coreFouten(root, REFS);
     expect(fouten).toHaveLength(1);
-    expect(fouten[0]).toContain('de merge wijzigt docs/template/ zelf');
+    expect(fouten[0]).toContain('the merge changes docs/template/ itself');
   });
 
   test('templateregime/AC-8 een template-merge plus een losse commit in docs/template faalt op die commit', () => {
@@ -120,7 +120,7 @@ describe('templateregime/AC-8 docs/template als zone', () => {
     const fouten = coreFouten(root, REFS);
     expect(fouten).toHaveLength(1);
     expect(fouten[0]).toContain('docs/template/');
-    expect(fouten[0]).toContain('buiten een template-merge');
+    expect(fouten[0]).toContain('outside a template merge');
   });
 
   test('templateregime/AC-8 een merge van een andere branch die docs/template wijzigt faalt', () => {
@@ -135,7 +135,7 @@ describe('templateregime/AC-8 docs/template als zone', () => {
 
     const fouten = coreFouten(root, REFS);
     expect(
-      fouten.some((fout) => fout.includes('niet in template/main of main staat') && fout.includes('docs/template/')),
+      fouten.some((fout) => fout.includes('not in template/main or main') && fout.includes('docs/template/')),
     ).toBe(true);
   });
 
@@ -164,7 +164,7 @@ describe('templateregime/AC-8 docs/template als zone', () => {
     git(root, 'merge', '-q', '--no-edit', 'tmpl', 'derde');
 
     const fouten = coreFouten(root, REFS);
-    expect(fouten.some((fout) => fout.includes('buiten een template-merge') && fout.includes('docs/template/'))).toBe(
+    expect(fouten.some((fout) => fout.includes('outside a template merge') && fout.includes('docs/template/'))).toBe(
       true,
     );
   });
@@ -204,7 +204,7 @@ describe('templateregime/AC-8 beide zones naast elkaar', () => {
 
     const fouten = coreFouten(root, REFS);
     expect(fouten).toHaveLength(1);
-    expect(fouten[0]).toContain('de merge wijzigt docs/template/ zelf');
+    expect(fouten[0]).toContain('the merge changes docs/template/ itself');
     expect(fouten[0]).not.toContain('src/core');
   });
 });
