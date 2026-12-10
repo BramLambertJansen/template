@@ -172,7 +172,7 @@ describe('sandbox-plaatshouders/AC-3: pr:verify neemt geen set afgeschermde pade
         { cwd: a, encoding: 'utf8', env: procEnv(), timeout: 30_000 },
       );
       expect(result.status).toBe(1);
-      expect(result.stderr).toContain('Gebruik: pnpm pr:verify');
+      expect(result.stderr).toContain('Usage: pnpm pr:verify');
     },
     MIN,
   );

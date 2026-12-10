@@ -253,7 +253,7 @@
     },
     {
       "literal": "n.v.t.",
-      "file": "scripts/kit/spec-koppen.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
@@ -484,11 +484,6 @@
     {
       "literal": "door",
       "file": "scripts/kit/parser-keywords.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "GitHub is niet leesbaar",
-      "file": "scripts/kit/pr-log.mjs",
       "class": "document"
     },
     {
@@ -1797,11 +1792,6 @@
       "class": "document"
     },
     {
-      "literal": "  gewijzigd src/web/routeTree.gen.ts",
-      "file": "scripts/kit/new-resource.mjs",
-      "class": "document"
-    },
-    {
       "literal": "\\n    rol: '",
       "file": "scripts/kit/new-resource.mjs",
       "class": "document"
@@ -1837,16 +1827,6 @@
       "class": "document"
     },
     {
-      "literal": "de route-generator gebruikt de plugin-context niet",
-      "file": "scripts/kit/new-resource.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "door:",
-      "file": "scripts/kit/new-resource.mjs",
-      "class": "document"
-    },
-    {
       "literal": "migratie.sql.tmpl",
       "file": "scripts/kit/new-resource.mjs",
       "class": "document"
@@ -1857,22 +1837,7 @@
       "class": "document"
     },
     {
-      "literal": " is een template-repo",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
       "literal": "GEEN_RULESET",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Gebruik: node scripts/kit/nieuwe-app.mjs <preflight|koppel|poorten|repo-instellingen|db-bewijs> [opties] [--dry-run]",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "HEAD is de enige commit",
       "file": "scripts/kit/nieuwe-app.mjs",
       "class": "document"
     },
@@ -1922,11 +1887,6 @@
       "class": "document"
     },
     {
-      "literal": "al gekoppeld aan template/main",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
       "literal": "beschrijving",
       "file": "scripts/kit/nieuwe-app.mjs",
       "class": "cli"
@@ -1942,52 +1902,12 @@
       "class": "cli"
     },
     {
-      "literal": "de eigenaar draait scripts/github-ruleset.sh ",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "de vijf standaardpoorten zijn vrij",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
       "literal": "fout",
       "file": "scripts/kit/nieuwe-app.mjs",
       "class": "document"
     },
     {
-      "literal": "geen --slug opgegeven",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "geen WSL: PID 1 niet gecontroleerd",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "geen ruleset main op ",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
       "literal": "gegevens",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "gekoppeld aan template/main (",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "gh ingelogd met scope workflow",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "hervatting: controleer SETUP-PROGRESS.md",
       "file": "scripts/kit/nieuwe-app.mjs",
       "class": "document"
     },
@@ -2022,34 +1942,9 @@
       "class": "cli"
     },
     {
-      "literal": "regels van ruleset main wijken af: ",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "remote template bestaat met push-URL DISABLED",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
       "literal": "repo-instellingen",
       "file": "scripts/kit/nieuwe-app.mjs",
       "class": "cli"
-    },
-    {
-      "literal": "repo-instellingen niet te lezen: ",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "ruleset main heeft een bypass: ",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "ruleset main niet te lezen: ",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
     },
     {
       "literal": "uitslag",
@@ -2062,19 +1957,9 @@
       "class": "document"
     },
     {
-      "literal": "werkmap schoon",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
       "literal": "zichtbaarheid",
       "file": "scripts/kit/nieuwe-app.mjs",
       "class": "cli"
-    },
-    {
-      "literal": "zichtbaarheid public: het plan telt niet",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
     },
     {
       "literal": "docs/normen-vervallen.md",
@@ -2084,16 +1969,6 @@
     {
       "literal": "geschrapt:",
       "file": "scripts/kit/normen.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "geen geldige JSON",
-      "file": "scripts/kit/onderdrukkingen.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "geen object",
-      "file": "scripts/kit/onderdrukkingen.mjs",
       "class": "document"
     },
     {
@@ -2107,16 +1982,6 @@
       "class": "document"
     },
     {
-      "literal": " niet aan te maken (",
-      "file": "scripts/kit/pnpm-installeer.mjs",
-      "class": "document"
-    },
-    {
-      "literal": " waarschijnlijk geen netwerk → docs/ENVIRONMENT.md, Problemen.",
-      "file": "scripts/kit/pnpm-installeer.mjs",
-      "class": "document"
-    },
-    {
       "literal": "--modus",
       "file": "scripts/kit/pnpm-installeer.mjs",
       "class": "cli"
@@ -2127,53 +1992,13 @@
       "class": "document"
     },
     {
-      "literal": "gebruik: node scripts/kit/pnpm-installeer.mjs --modus werkmap|setup [--cloud]",
-      "file": "scripts/kit/pnpm-installeer.mjs",
-      "class": "document"
-    },
-    {
       "literal": "werkmap",
       "file": "scripts/kit/pnpm-installeer.mjs",
       "class": "document"
     },
     {
-      "literal": " regels weggelaten)",
-      "file": "scripts/kit/pr-log.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "geen geldige lokale HEAD",
-      "file": "scripts/kit/pr-merge.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "main is niet groen: ",
-      "file": "scripts/kit/pr-merge.mjs",
-      "class": "document"
-    },
-    {
       "literal": "niet-kritiek",
       "file": "scripts/kit/pr-merge.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "verplichte checks niet groen: ",
-      "file": "scripts/kit/pr-merge.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Geen gesprek gesloten (ADR 0098):",
-      "file": "scripts/kit/pr-resolve.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "GitHub staat sluiten niet toe",
-      "file": "scripts/kit/pr-resolve.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "niet te lezen",
-      "file": "scripts/kit/pr-resolve.mjs",
       "class": "document"
     },
     {
@@ -2222,17 +2047,7 @@
       "class": "cli"
     },
     {
-      "literal": "Weggelaten (gegenereerd, staat in Stat): ",
-      "file": "scripts/kit/reviewpakket.mjs",
-      "class": "document"
-    },
-    {
       "literal": "basis",
-      "file": "scripts/kit/reviewpakket.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "geen spec in de diff",
       "file": "scripts/kit/reviewpakket.mjs",
       "class": "document"
     },
@@ -2358,7 +2173,32 @@
     },
     {
       "literal": " en ",
-      "file": "scripts/kit/snapshot-van-ci.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " en ",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " en ",
+      "file": "scripts/kit/app-init.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " en ",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " en ",
+      "file": "scripts/kit/gate-fast.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " en ",
+      "file": "scripts/kit/spec-koppen.mjs",
       "class": "document"
     },
     {
@@ -2437,36 +2277,6 @@
       "class": "document"
     },
     {
-      "literal": "### Bij een update",
-      "file": "scripts/kit/template-release.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "### Documentatie",
-      "file": "scripts/kit/template-release.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "### Gewijzigd",
-      "file": "scripts/kit/template-release.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "### Opgelost",
-      "file": "scripts/kit/template-release.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "### Toegevoegd",
-      "file": "scripts/kit/template-release.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "### Verwijderd",
-      "file": "scripts/kit/template-release.mjs",
-      "class": "document"
-    },
-    {
       "literal": "--datum",
       "file": "scripts/kit/template-release.mjs",
       "class": "cli"
@@ -2509,31 +2319,6 @@
     {
       "literal": "verwijderd",
       "file": "scripts/kit/template-release.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Bij een update naar ",
-      "file": "scripts/kit/template-status.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Bijgewerkt: geen openstaande releases.",
-      "file": "scripts/kit/template-status.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Na de merge:",
-      "file": "scripts/kit/template-status.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Nieuwste release: ",
-      "file": "scripts/kit/template-status.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Templateversie van deze app: ",
-      "file": "scripts/kit/template-status.mjs",
       "class": "document"
     },
     {
@@ -2598,16 +2383,6 @@
     },
     {
       "literal": "WORKFLOW_RECHTEN",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "sha_pinning_required onbekend",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "workflow-rechten wijken af: ",
       "file": "scripts/kit/nieuwe-app.mjs",
       "class": "document"
     },
@@ -2798,12 +2573,7 @@
     },
     {
       "literal": "gewijzigd",
-      "file": "scripts/kit/new-resource.mjs",
-      "class": "document"
-    },
-    {
-      "literal": " en ",
-      "file": "scripts/kit/nieuwe-app.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
@@ -2823,17 +2593,12 @@
     },
     {
       "literal": " meer",
-      "file": "scripts/kit/pr-merge.mjs",
+      "file": "rails/hooks/lib/rolhek.mjs",
       "class": "document"
     },
     {
       "literal": "eigenaar",
       "file": "scripts/kit/pr-merge.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "geen geldige lokale HEAD",
-      "file": "scripts/kit/pr-resolve.mjs",
       "class": "document"
     },
     {
@@ -2868,7 +2633,12 @@
     },
     {
       "literal": "onbekend",
-      "file": "scripts/kit/toolchain.mjs",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onbekend",
+      "file": "scripts/kit/leerpunt.mjs",
       "class": "document"
     },
     {
@@ -2947,48 +2717,8 @@
       "class": "document"
     },
     {
-      "literal": "koppeling aan template/main (",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "; doel per lintregel in docs/roadmap.md",
-      "file": "scripts/kit/onderdrukkingen.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "let op: ",
-      "file": "scripts/kit/onderdrukkingen.mjs",
-      "class": "document"
-    },
-    {
-      "literal": " gemerged op ",
-      "file": "scripts/kit/pr-merge.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "raakt een beschermd pad (",
-      "file": "scripts/kit/pr-merge.mjs",
-      "class": "document"
-    },
-    {
       "literal": " (nog ",
-      "file": "scripts/kit/schaduw.mjs",
-      "class": "document"
-    },
-    {
-      "literal": " loopt af op ",
-      "file": "scripts/kit/schaduw.mjs",
-      "class": "document"
-    },
-    {
-      "literal": " fragmenten, waarvan ",
-      "file": "scripts/kit/template-status.mjs",
-      "class": "document"
-    },
-    {
-      "literal": " met \"Bij een update\".",
-      "file": "scripts/kit/template-status.mjs",
+      "file": "rails/hooks/lib/document-state.mjs",
       "class": "document"
     },
     {
@@ -3178,11 +2908,6 @@
     },
     {
       "literal": "(vervallen)",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "n.v.t.",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
@@ -3732,11 +3457,6 @@
       "class": "document"
     },
     {
-      "literal": "# Reviewpakket ",
-      "file": "scripts/kit/reviewpakket.mjs",
-      "class": "cli"
-    },
-    {
       "literal": ".reviewpakket",
       "file": "scripts/kit/reviewpakket.mjs",
       "class": "cli"
@@ -4237,11 +3957,6 @@
       "class": "document"
     },
     {
-      "literal": "Vóór de merge (eigen PR):",
-      "file": "scripts/kit/template-status.mjs",
-      "class": "document"
-    },
-    {
       "literal": "en",
       "file": "scripts/kit/zonder-prompt.mjs",
       "class": "document"
@@ -4259,11 +3974,6 @@
     {
       "literal": "of",
       "file": "scripts/kit/zonder-prompt.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "gewijzigd",
-      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
@@ -4339,11 +4049,6 @@
     {
       "literal": "Schaduw",
       "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": " en ",
-      "file": "scripts/kit/check-docs.mjs",
       "class": "document"
     },
     {
@@ -4424,6 +4129,21 @@
     {
       "literal": "rolhek:",
       "file": "scripts/kit/invariance-strings.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "pnpm-installeer.mjs",
+      "file": "scripts/kit/pnpm-installeer.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "usage: node scripts/kit/pnpm-installeer.mjs --modus werkmap|setup [--cloud]",
+      "file": "scripts/kit/pnpm-installeer.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": " en ",
+      "file": "scripts/kit/snapshot-van-ci.mjs",
       "class": "document"
     }
   ]

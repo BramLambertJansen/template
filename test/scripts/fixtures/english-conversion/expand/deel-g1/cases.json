@@ -105,7 +105,7 @@
   ],
   "recept": {
     "file": "AGENTS.md",
-    "refusedPrefix": "weigert het rolhek: ",
+    "refusedPrefix": "the role gate refuses it: ",
     "dutch": "pnpm test:db --sta-wijzigingen-toe",
     "allowedOther": ["pnpm meting --schaduw", "pnpm leespad --basis origin/main", "node scripts/kit/feiten.mjs --alle"]
   },

@@ -29,7 +29,7 @@ function toets(nu: { boek?: string | null; lijst?: string | null; oudeLijst?: st
 describe('krimp-op-normen/AC-1: elke verdwenen R-id staat op de lijst', () => {
   test('krimp-op-normen/AC-1 een geschrapte R-id zonder regel is rood, ook als het boek groeit', () => {
     const uit = toets({ boek: `${zonder('R-DOC-02')}\n${'x'.repeat(5000)}\n` });
-    expect(uit.join('\n')).toContain('R-DOC-02 verdween');
+    expect(uit.join('\n')).toContain('R-DOC-02 disappeared');
   });
 
   test.each([
@@ -40,7 +40,7 @@ describe('krimp-op-normen/AC-1: elke verdwenen R-id staat op de lijst', () => {
   });
 
   test('krimp-op-normen/AC-1 een letter-R-id telt als definitie', () => {
-    expect(toets({ boek: zonder('R-DOC-03a') }).join('\n')).toContain('R-DOC-03a verdween');
+    expect(toets({ boek: zonder('R-DOC-03a') }).join('\n')).toContain('R-DOC-03a disappeared');
   });
 
   test.each([
@@ -50,7 +50,7 @@ describe('krimp-op-normen/AC-1: elke verdwenen R-id staat op de lijst', () => {
   ])('krimp-op-normen/AC-1 een definitie %s telt niet', (_naam, blok) => {
     expect([...definities(`${BOEK}${blok}`).ids.keys()]).not.toContain('R-DOC-09');
     expect(toets({ boek: `${zonder('R-DOC-02')}${blok.replace('R-DOC-09', 'R-DOC-02')}` }).join('\n')).toContain(
-      'R-DOC-02 verdween',
+      'R-DOC-02 disappeared',
     );
   });
 
@@ -62,12 +62,12 @@ describe('krimp-op-normen/AC-1: elke verdwenen R-id staat op de lijst', () => {
     ['zonder opsommingsteken', '**R-DOC-07** X\n'],
     ['genummerd', '1. **R-DOC-07** X\n'],
   ])('krimp-op-normen/AC-1 een regel die op een definitie lijkt (%s): rood', (_naam, regel) => {
-    expect(toets({ boek: `${BOEK}${regel}` }).join('\n')).toContain('lijkt op een definitie');
+    expect(toets({ boek: `${BOEK}${regel}` }).join('\n')).toContain('looks like a definition');
   });
 
   test('krimp-op-normen/AC-1 een dubbele definitie en een vervolgregel: rood', () => {
-    expect(toets({ boek: `${BOEK}- **R-DOC-01** Weer.\n` }).join('\n')).toContain('meer dan één keer');
-    expect(toets({ boek: `${BOEK}- **R-DOC-04** X\n  vervolg\n` }).join('\n')).toContain('vervolgregel');
+    expect(toets({ boek: `${BOEK}- **R-DOC-01** Weer.\n` }).join('\n')).toContain('more than once');
+    expect(toets({ boek: `${BOEK}- **R-DOC-04** X\n  vervolg\n` }).join('\n')).toContain('continuation line');
   });
 
   test('krimp-op-normen/AC-1 commentaar binnen de regel laat de definitie staan', () => {
@@ -91,11 +91,11 @@ describe('krimp-op-normen/AC-1: elke verdwenen R-id staat op de lijst', () => {
   });
 
   test('krimp-op-normen/AC-1 een ingesprongen codeblok direct onder een definitie is een vervolgregel', () => {
-    expect(definities('- **R-DOC-04** X\n    ```\n    y\n    ```\n').fouten.join('\n')).toContain('vervolgregel');
+    expect(definities('- **R-DOC-04** X\n    ```\n    y\n    ```\n').fouten.join('\n')).toContain('continuation line');
   });
 
   test('krimp-op-normen/AC-1 regelboek verwijderd: elke R-id verdween', () => {
-    expect(toets({ boek: null }).filter((m) => m.includes('verdween'))).toHaveLength(3);
+    expect(toets({ boek: null }).filter((m) => m.includes('disappeared'))).toHaveLength(3);
   });
 
   test('krimp-op-normen/AC-1 een R-id die elders in het boek terugkomt, is niet verdwenen', () => {
@@ -106,21 +106,21 @@ describe('krimp-op-normen/AC-1: elke verdwenen R-id staat op de lijst', () => {
 
 describe('krimp-op-normen/AC-2: doelen op de lijst', () => {
   test.each([
-    ['een reden van één woord', '- R-DOC-02 → geschrapt: weg\n', 'drie woorden'],
-    ['alles → geschrapt: .', '- alles → geschrapt: .\n', 'drie woorden'],
-    ['een reden van alleen leestekens', '- R-DOC-02 → geschrapt: . . .\n', 'drie woorden'],
+    ['een reden van één woord', '- R-DOC-02 → geschrapt: weg\n', 'three words'],
+    ['alles → geschrapt: .', '- alles → geschrapt: .\n', 'three words'],
+    ['een reden van alleen leestekens', '- R-DOC-02 → geschrapt: . . .\n', 'three words'],
     ['een onbekend doel', '- R-DOC-02 → R-DOC-99\n', 'R-DOC-99'],
-    ['geen R-id en geen geschrapt', '- R-DOC-02 → elders\n', 'geen R-id'],
+    ['geen R-id en geen geschrapt', '- R-DOC-02 → elders\n', 'no R-id'],
   ])('krimp-op-normen/AC-2 %s: rood', (_naam, regel, genoemd) => {
     expect(toets({ boek: zonder('R-DOC-02'), lijst: lijst(regel) }).join('\n')).toContain(genoemd);
   });
 
   test('krimp-op-normen/AC-2 een R-id die nog bestaat, of twee keer links staat: rood', () => {
     expect(toets({ lijst: lijst('- R-DOC-01 → geschrapt: echt niet meer nodig\n') }).join('\n')).toContain(
-      'nog gedefinieerd',
+      'still defined',
     );
     const dubbel = lijst('- R-DOC-02 → R-DOC-01\n- R-DOC-02 → geschrapt: toch maar weg ermee\n');
-    expect(toets({ boek: zonder('R-DOC-02'), lijst: dubbel }).join('\n')).toContain('twee keer');
+    expect(toets({ boek: zonder('R-DOC-02'), lijst: dubbel }).join('\n')).toContain('twice');
   });
 
   test('krimp-op-normen/AC-2 een keten van hernummeringen blijft geldig; een kring niet', () => {
@@ -130,7 +130,7 @@ describe('krimp-op-normen/AC-2: doelen op de lijst', () => {
     const naarGeschrapt = lijst('- R-DOC-02 → R-DOC-05\n- R-DOC-05 → geschrapt: later toch overbodig gebleken\n');
     expect(toets({ boek: zonder('R-DOC-02'), lijst: naarGeschrapt })).toStrictEqual([]);
     const kring = lijst('- R-DOC-02 → R-DOC-05\n- R-DOC-05 → R-DOC-02\n');
-    expect(toets({ boek: zonder('R-DOC-02'), lijst: kring }).join('\n')).toContain('kringverwijzing');
+    expect(toets({ boek: zonder('R-DOC-02'), lijst: kring }).join('\n')).toContain('circular reference');
   });
 });
 
@@ -168,9 +168,9 @@ describe('krimp-op-normen/AC-4: de vorm van de lijst, en hij krimpt nooit', () =
 
   test('krimp-op-normen/AC-4 een verdwenen of veranderde regel of kop: rood', () => {
     const oud = lijst('- R-DOC-02 → geschrapt: dubbel met de lint\n');
-    expect(toets({ boek: zonder('R-DOC-02'), oudeLijst: oud, lijst: KOP }).join('\n')).toContain('verdween');
+    expect(toets({ boek: zonder('R-DOC-02'), oudeLijst: oud, lijst: KOP }).join('\n')).toContain('disappeared');
     const anders = lijst('- R-DOC-02 → geschrapt: dubbel met de typecheck\n');
-    expect(toets({ boek: zonder('R-DOC-02'), oudeLijst: oud, lijst: anders }).join('\n')).toContain('veranderde');
+    expect(toets({ boek: zonder('R-DOC-02'), oudeLijst: oud, lijst: anders }).join('\n')).toContain('changed');
   });
 
   test('krimp-op-normen/AC-4 docs/normen-vervallen.md bestaat, is geldig en beschermd', () => {
@@ -240,8 +240,8 @@ describe('krimp-op-normen/AC-5: zonder basis rood, lokaal en in CI', { timeout: 
       'docs/normen-vervallen.md': `${KOP}<!-- x -->\n`,
     });
     const uit = (await docsKrimp(dir)).map(({ message }) => message).join('\n');
-    expect(uit).toContain('meer dan één keer');
-    expect(uit).toContain('HTML-commentaar');
+    expect(uit).toContain('more than once');
+    expect(uit).toContain('HTML comment');
   });
 
   test('krimp-op-normen/AC-5 een verdwenen R-id blijft rood na ratchet --update (nooit in de baseline)', () => {
@@ -271,7 +271,7 @@ describe('krimp-op-normen/AC-5: zonder basis rood, lokaal en in CI', { timeout: 
     git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
     writeFileSync(path.join(dir, 'docs/framework.md'), zonder('R-DOC-02'));
     git(dir, 'commit', '-qam', 'schrap');
-    expect((await docsKrimp(dir)).map(({ message }) => message).join('\n')).toContain('R-DOC-02 verdween');
+    expect((await docsKrimp(dir)).map(({ message }) => message).join('\n')).toContain('R-DOC-02 disappeared');
   });
 });
 

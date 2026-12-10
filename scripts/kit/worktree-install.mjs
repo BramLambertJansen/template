@@ -26,7 +26,7 @@ const BEHEERD = ['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.npmr
  * @returns {InstallBesluit}
  */
 function weiger(reden) {
-  return { actie: 'weigeren', melding: `✗ worktree-install geweigerd: ${reden}` };
+  return { actie: 'weigeren', melding: `✗ worktree-install refused: ${reden}` };
 }
 
 /**
@@ -36,12 +36,12 @@ function weiger(reden) {
  */
 export function worktreeInstallBesluit({ worktree, nodeModules, gewijzigd, cloud = false }) {
   if (!worktree && !cloud)
-    return weiger('dit is de hoofdcheckout; die richt de eigenaar in met scripts/bootstrap.sh (docs/ENVIRONMENT.md)');
+    return weiger('this is the main checkout; the owner sets it up with scripts/bootstrap.sh (docs/ENVIRONMENT.md)');
   if (nodeModules === 'symlink')
-    return weiger('node_modules is een symlink; verwijder de symlink en draai het script opnieuw');
+    return weiger('node_modules is a symlink; remove the symlink and run the script again');
   if (gewijzigd.length > 0)
     return weiger(
-      `${gewijzigd.join(', ')} wijkt af van HEAD (gewijzigd, verwijderd of untracked); commit of herstel dit eerst, of vraag de eigenaar, want er wordt alleen volgens de gecommitte bestanden geïnstalleerd`,
+      `${gewijzigd.join(', ')} differs from HEAD (changed, deleted or untracked); commit or restore this first, or ask the owner, because the installation follows only the committed files`,
     );
   return { actie: 'installeren' };
 }
@@ -77,7 +77,7 @@ function git(root, args, toegestaan = []) {
   const r = spawnSync('git', args, { cwd: root, encoding: 'utf8', env: omgevingZonder(/^GIT_/i) });
   if (r.error !== undefined || r.status === null || (r.status !== 0 && !toegestaan.includes(r.status))) {
     const reden = (r.error?.message ?? r.stderr).trim().replace(/\s+/g, ' ');
-    throw new Error(`git ${args[0] ?? ''} faalt: ${reden}`);
+    throw new Error(`git ${args[0] ?? ''} fails: ${reden}`);
   }
   return { status: r.status, stdout: r.stdout.trim() };
 }
@@ -157,7 +157,7 @@ export function worktreeInstallFeiten(root, cloud = false) {
 async function uitvoeren() {
   // The check runs on the worktree root: in a subdirectory there is no `.git`, and then "hoofdcheckout" is a misleading notice.
   if (lstatOfNull(path.join(process.cwd(), '.git')) === null) {
-    console.error('✗ worktree-install geweigerd: hier staat geen .git; draai het vanuit de worktree-root');
+    console.error('✗ worktree-install refused: there is no .git here; run it from the worktree root');
     return 1;
   }
   const cloud = process.env['CLAUDE_CODE_REMOTE'] === 'true';

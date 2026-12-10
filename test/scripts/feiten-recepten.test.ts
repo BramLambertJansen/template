@@ -47,7 +47,7 @@ describe('agent-recepten/AC-7: receptenSectie', () => {
       { taak: 'Runs', commando: RUNS },
       { taak: 'PR openen', commando: '`gh pr create --head <branch> --body-file <bestand>`' },
     ]);
-    expect(lokaal.kop).toContain('runtime lokaal');
+    expect(lokaal.kop).toContain('runtime local');
   });
 
   test('agent-recepten/AC-7: alle geeft beide kolommen', () => {
@@ -63,10 +63,10 @@ describe('agent-recepten/AC-7: receptenSectie', () => {
 
   test('agent-recepten/AC-7: zonder kaart of zonder tabel één regel', () => {
     expect(receptenSectie(null, { cloud: false, alle: false }).inhoud).toStrictEqual([
-      'docs/operations/recepten.md ontbreekt',
+      'docs/operations/recepten.md is missing',
     ]);
     expect(receptenSectie('# Leeg\n', { cloud: false, alle: false }).inhoud).toStrictEqual([
-      'docs/operations/recepten.md: geen tabel met | Taak | Lokaal | Cloud |',
+      'docs/operations/recepten.md: no table with | Taak | Lokaal | Cloud |',
     ]);
   });
 });

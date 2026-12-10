@@ -75,11 +75,11 @@ describe('padtabel/AC-5 pr:merge leest de modus uit main in beide vormen', () =>
 
   test('(b) oude vorm van 30cc352: de padtabel is niet te lezen, beoordeelMerge merget niet (padtabel/AC-5)', () => {
     expect(redenen(wereld(OUD.ruw))).toEqual([
-      'de bestanden van de PR of de padtabel op main zijn niet te lezen: de eigenaar voegt samen',
+      'the files of the PR or the path table on main cannot be read: the owner lands it',
     ]);
   });
 
   test.each(VORMEN)('%s: zonder modus niet-kritiek merget beoordeelMerge niet (padtabel/AC-5)', (_n, ruw) => {
-    expect(redenen(wereld({ ...ruw, merge: 'eigenaar' })).join('\n')).toMatch(/modus/);
+    expect(redenen(wereld({ ...ruw, merge: 'eigenaar' })).join('\n')).toMatch(/mode/);
   });
 });

@@ -121,8 +121,8 @@ describe('reviewpakket', () => {
     const tekst = readFileSync(path.join(repo, uit.stdout.trim()), 'utf8');
     const regels = tekst.split('\n');
 
-    expect(regels[0]).toBe(`# Reviewpakket feat/x @ ${kort(c2)}`);
-    expect(regels[1]).toBe(`Basis: ${kort(basis)}`);
+    expect(regels[0]).toBe(`# Review package feat/x @ ${kort(c2)}`);
+    expect(regels[1]).toBe(`Base: ${kort(basis)}`);
     const koppen = regels.filter((regel) => regel.startsWith('## '));
     expect(koppen).toStrictEqual(['## Spec', '## Log', '## Stat', '## Diff']);
     expect(sectie(tekst, 'Spec')).toContain('docs/template/specs/a.md');
@@ -131,7 +131,7 @@ describe('reviewpakket', () => {
     const diff = sectie(tekst, 'Diff');
     expect(diff).toContain('+export const a = 2;');
     expect(diff).not.toContain('LOCKREGEL');
-    expect(diff).toContain('Weggelaten (gegenereerd, staat in Stat): pnpm-lock.yaml');
+    expect(diff).toContain('Left out (generated, listed in Stat): pnpm-lock.yaml');
     expect(sectie(tekst, 'Stat')).toContain('pnpm-lock.yaml');
   });
 
@@ -139,7 +139,7 @@ describe('reviewpakket', () => {
     const { repo } = maakRepo();
     const zonder = draai(repo, '--sinds', git(repo, 'rev-parse', 'HEAD~1'));
     expect(sectie(readFileSync(path.join(repo, zonder.stdout.trim()), 'utf8'), 'Spec').trim()).toBe(
-      'geen spec in de diff',
+      'no spec in the diff',
     );
 
     const met = draai(repo, '--spec', 'docs/template/specs/b.md');
@@ -162,7 +162,7 @@ describe('reviewpakket', () => {
     expect(diff).not.toContain('SNAPSHOTREGEL');
     expect(diff).not.toContain('CODEOWNERSREGEL');
     expect(diff).toContain(
-      'Weggelaten (gegenereerd, staat in Stat): .github/CODEOWNERS, db/schema.snapshot.sql, pnpm-lock.yaml',
+      'Left out (generated, listed in Stat): .github/CODEOWNERS, db/schema.snapshot.sql, pnpm-lock.yaml',
     );
     expect(sectie(tekst, 'Stat')).toContain('db/schema.snapshot.sql');
   });
@@ -176,8 +176,8 @@ describe('reviewpakket', () => {
     expect(uit.stdout).toBe(`.reviewpakket/feat-x-${kort(c3)}-fix-${kort(c2)}.md\n`);
     const tekst = readFileSync(path.join(repo, uit.stdout.trim()), 'utf8');
     const regels = tekst.split('\n');
-    expect(regels[0]).toBe(`# Reviewpakket feat/x @ ${kort(c3)}`);
-    expect(regels[1]).toBe(`Fixdiff sinds: ${kort(c2)}`);
+    expect(regels[0]).toBe(`# Review package feat/x @ ${kort(c3)}`);
+    expect(regels[1]).toBe(`Fixdiff since: ${kort(c2)}`);
     const log = sectie(tekst, 'Log');
     expect(log).toContain(git(repo, 'log', '--oneline', `${c2}..HEAD`));
     expect(log).not.toContain('feat: change a');
@@ -187,7 +187,7 @@ describe('reviewpakket', () => {
     const diff = sectie(tekst, 'Diff');
     expect(diff).toContain('+export const a = 3;');
     expect(diff).not.toContain('+export const a = 2;');
-    expect(diff).not.toContain('Weggelaten');
+    expect(diff).not.toContain('Left out');
   });
 
   test.each([
@@ -200,7 +200,7 @@ describe('reviewpakket', () => {
     const uit = draai(repo, optie, waarde);
 
     expect(uit.code).toBe(1);
-    expect(uit.stderr).toBe(`reviewpakket: ongeldige ref ${waarde}\n`);
+    expect(uit.stderr).toBe(`reviewpakket: invalid ref ${waarde}\n`);
     expect(uit.stdout).toBe('');
     expect(pakketten(repo)).toStrictEqual([]);
     expect(readdirSync(repo)).not.toContain('x');
@@ -214,7 +214,7 @@ describe('reviewpakket', () => {
     const uit = draai(repo, '--sinds', vreemd);
 
     expect(uit.code).toBe(1);
-    expect(uit.stderr).toBe(`reviewpakket: ${vreemd} is geen voorouder van HEAD; geef de laatst gereviewde commit\n`);
+    expect(uit.stderr).toBe(`reviewpakket: ${vreemd} is no ancestor of HEAD; give the last reviewed commit\n`);
     expect(pakketten(repo)).toStrictEqual([]);
   });
 
@@ -224,7 +224,7 @@ describe('reviewpakket', () => {
     const uit = draai(repo);
 
     expect(uit.code).toBe(1);
-    expect(uit.stderr).toBe(`reviewpakket: geen commits in ${kort(basis)}..HEAD\n`);
+    expect(uit.stderr).toBe(`reviewpakket: no commits in ${kort(basis)}..HEAD\n`);
     expect(pakketten(repo)).toStrictEqual([]);
   });
 
@@ -234,9 +234,7 @@ describe('reviewpakket', () => {
     const uit = draai(repo);
 
     expect(uit.code).toBe(0);
-    expect(uit.stderr).toBe(
-      'reviewpakket: de werkmap heeft niet-gecommitte wijzigingen; die staan niet in het pakket\n',
-    );
+    expect(uit.stderr).toBe('reviewpakket: the working tree has uncommitted changes; they are not in the package\n');
     const tekst = readFileSync(path.join(repo, uit.stdout.trim()), 'utf8');
     expect(tekst).not.toContain('NIETGECOMMIT');
   });
@@ -249,7 +247,7 @@ describe('reviewpakket', () => {
     expect(uit.code).toBe(0);
     expect(uit.stdout).toBe(`.reviewpakket/detached-${kort(c2)}.md\n`);
     const tekst = readFileSync(path.join(repo, uit.stdout.trim()), 'utf8');
-    expect(tekst.split('\n')[0]).toBe(`# Reviewpakket detached @ ${kort(c2)}`);
+    expect(tekst.split('\n')[0]).toBe(`# Review package detached @ ${kort(c2)}`);
   });
 
   test('agents-leveren/AC-18: .gitignore negeert de map .reviewpakket/', () => {

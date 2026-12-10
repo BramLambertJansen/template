@@ -200,7 +200,7 @@ describe('template-release: English fragment words', () => {
       // The Dutch key keeps this negative independent of the `kind:` reader: only the heading is under test.
       const [dutchKind] = RELEASE.kinds[2] ?? ['', ''];
       const refused = fragmentFout(RELEASE.fragmentName, fragment(DUTCH_KEY, dutchKind, heading));
-      expect(refused).toContain('mag niet');
+      expect(refused).toContain('is not allowed');
       expect(refused).toContain(heading);
     },
   );
@@ -219,7 +219,7 @@ describe('template-release: English fragment words', () => {
     const dutch = fragmentFout(RELEASE.fragmentName, bare(DUTCH_KEY, 'opgelost', DUTCH_UPDATE));
     expect(dutch).not.toBeNull();
     const english = fragmentFout(RELEASE.fragmentName, bare(ENGLISH_KEY, englishKind, ENGLISH_UPDATE));
-    expect(english).toContain('zonder lijstitem');
+    expect(english).toContain('without a list item');
   });
 
   test.each([
@@ -348,7 +348,7 @@ describe('generators: output is byte-equal to before phase 2', () => {
       return { naam, fragment: leesFragment(tekst) };
     });
     const section = releaseSectie(GOLDEN_INPUTS.release, fragments);
-    expect(section).toContain('### Bij een update\n');
+    expect(section).toContain('### When updating\n');
     expect(sha256(section)).toBe(GOLDEN['releaseSection']);
   });
 

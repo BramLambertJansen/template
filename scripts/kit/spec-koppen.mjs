@@ -131,14 +131,14 @@ export function specKoppenViolations(spec) {
         return [
           {
             key: `docs:${file}:kop-ontbreekt:${kop}`,
-            message: `${file}: de kop "## ${kop}" ontbreekt; een kop die niet van toepassing is, blijft staan met "n.v.t. — reden" (spec spec-koppen)`,
+            message: `${file}: the heading "## ${kop}" is missing; a heading that does not apply stays with "n/a — reason" (spec spec-koppen)`,
           },
         ];
       return isLeeg(inhoud)
         ? [
             {
               key: `docs:${file}:kop-leeg:${kop}`,
-              message: `${file}: de kop "## ${kop}" is leeg of zegt alleen "n.v.t."; schrijf inhoud of "n.v.t. — reden" (spec spec-koppen)`,
+              message: `${file}: the heading "## ${kop}" is empty or says only "n/a"; write content or "n/a — reason" (spec spec-koppen)`,
             },
           ]
         : [];

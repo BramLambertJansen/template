@@ -297,7 +297,7 @@ describe('gate-basis/AC-5: zonder origin/main is pnpm ratchet rood, lokaal en in
   const KANALEN: readonly (readonly [string, string, string])[] = [
     ['check-docs (krimp)', 'docs:normen:geen-basis', KRIMP_WAT],
     ['ac-toets', 'docs:ac-toets:geen-basis', 'ac-toets'],
-    ['eslint-onderdrukkingen', 'onderdrukkingen:geen-basis', 'de ratchet op eslint-suppressions.json'],
+    ['eslint-onderdrukkingen', 'onderdrukkingen:geen-basis', 'the ratchet on eslint-suppressions.json'],
     ['schaduw-register', 'geen-basis', 'schaduw-register'],
   ];
 

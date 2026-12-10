@@ -39,7 +39,7 @@ describe('toolchainProbleem', () => {
 
     expect(regel).not.toBeNull();
     expect(regel).not.toContain('\n');
-    expect(regel).toMatch(/^✗ toolchain ontbreekt:/);
+    expect(regel).toMatch(/^✗ toolchain missing:/);
     expect(regel).toContain(node);
   });
 
@@ -50,14 +50,14 @@ describe('toolchainProbleem', () => {
       toml: MISE,
       nm: true,
       bevat: ['v22.22.0', '26.11.1'],
-      mist: ['node_modules ontbreekt'],
+      mist: ['node_modules is missing'],
     },
     {
       naam: 'geen node_modules',
       node: 'v26.11.1',
       toml: MISE,
       nm: false,
-      bevat: ['node_modules ontbreekt'],
+      bevat: ['node_modules is missing'],
       mist: ['v22.22.0'],
     },
     {
@@ -65,7 +65,7 @@ describe('toolchainProbleem', () => {
       node: 'v22.22.0',
       toml: MISE,
       nm: false,
-      bevat: ['v22.22.0', '26.11.1', 'node_modules ontbreekt'],
+      bevat: ['v22.22.0', '26.11.1', 'node_modules is missing'],
       mist: [],
     },
     {
@@ -82,7 +82,7 @@ describe('toolchainProbleem', () => {
       node: 'v22.22.0',
       toml: '[tools]\npnpm = "11"\n',
       nm: false,
-      bevat: ['node_modules ontbreekt'],
+      bevat: ['node_modules is missing'],
       mist: ['v22.22.0'],
     },
   ])('$naam', ({ node, toml, nm, bevat, mist, nul }) => {
@@ -94,7 +94,7 @@ describe('toolchainProbleem', () => {
     }
     expect(regel).not.toBeNull();
     expect(regel).not.toContain('\n');
-    expect(regel).toMatch(/^✗ toolchain ontbreekt:/);
+    expect(regel).toMatch(/^✗ toolchain missing:/);
     expect(regel).toContain('bash scripts/cloud-setup.sh');
     expect(regel).toContain('docs/ENVIRONMENT.md');
     for (const tekst of bevat) expect(regel).toContain(tekst);
@@ -118,7 +118,7 @@ describe('toolchainProbleem per probleem het herstel (AC-12)', () => {
 
     expect(regel).not.toBeNull();
     expect(regel).not.toContain('\n');
-    expect(regel).toMatch(/^✗ toolchain ontbreekt:/);
+    expect(regel).toMatch(/^✗ toolchain missing:/);
     expect(regel).toContain(WORKTREE_HERSTEL);
     expect(regel).not.toContain('bootstrap.sh');
     expect(regel).not.toContain('cloud-setup.sh');
@@ -135,7 +135,7 @@ describe('toolchainProbleem per probleem het herstel (AC-12)', () => {
     const regel = metWorktree({ node: 'v22.22.0', miseToml: MISE, nodeModules: false }, true);
     const delen = segmenten(regel);
     const nodeDeel = delen.find((d) => d.includes('v22.22.0'));
-    const modulesDeel = delen.find((d) => d.includes('node_modules ontbreekt'));
+    const modulesDeel = delen.find((d) => d.includes('node_modules is missing'));
 
     expect(regel).not.toContain('\n');
     expect(nodeDeel).toContain('scripts/bootstrap.sh');
@@ -184,7 +184,7 @@ describe('toolchainProbleem per probleem het herstel (AC-12)', () => {
     const regel = toolchainProbleemIn(root);
     const delen = segmenten(regel);
     const pnpmDeel = delen.find((d) => d.includes('11.28.5'));
-    const modulesDeel = delen.find((d) => d.includes('node_modules ontbreekt'));
+    const modulesDeel = delen.find((d) => d.includes('node_modules is missing'));
 
     expect(regel).not.toContain('\n');
     expect(pnpmDeel).toContain('scripts/bootstrap.sh');
@@ -210,7 +210,7 @@ describe('toolchainProbleem per probleem het herstel (AC-12)', () => {
     const regel = toolchainProbleemIn(root);
     const delen = segmenten(regel);
     const pinDeel = delen.find((d) => d.includes('packageManager'));
-    const modulesDeel = delen.find((d) => d.includes('node_modules ontbreekt'));
+    const modulesDeel = delen.find((d) => d.includes('node_modules is missing'));
 
     expect(regel).not.toContain('\n');
     expect(pinDeel).toContain('scripts/bootstrap.sh');
@@ -247,7 +247,7 @@ describe('scripts/kit/feiten.mjs voorcontrole', () => {
       env: { ...process.env, PATH: [path.join(root, 'bin'), process.env['PATH'] ?? ''].join(path.delimiter) },
     });
     const regel = r.stderr.split('\n').find((l) => l.startsWith('✗ toolchain')) ?? '';
-    const modulesDeel = segmenten(regel).find((d) => d.includes('node_modules ontbreekt'));
+    const modulesDeel = segmenten(regel).find((d) => d.includes('node_modules is missing'));
 
     expect(r.status).toBe(1);
     expect(modulesDeel).toBeDefined();
@@ -273,7 +273,7 @@ describe('scripts/kit/feiten.mjs voorcontrole', () => {
     const r = spawnSync('node', ['scripts/kit/feiten.mjs', 'specs'], { cwd: root, encoding: 'utf8' });
 
     expect(r.status).toBe(1);
-    expect(r.stderr).toContain('node_modules ontbreekt');
+    expect(r.stderr).toContain('node_modules is missing');
     expect(r.stdout + r.stderr).not.toContain('ERR_MODULE_NOT_FOUND');
     expect(r.stdout + r.stderr).not.toContain('    at ');
   });
@@ -301,7 +301,7 @@ describe('scripts/kit/feiten.mjs voorcontrole', () => {
     const r = spawnSync('node', ['scripts/kit/feiten.mjs', 'specs'], { cwd: root, encoding: 'utf8' });
 
     expect(r.status).toBe(1);
-    expect(r.stderr).toContain('node_modules ontbreekt of is onvolledig');
+    expect(r.stderr).toContain('node_modules is missing or incomplete');
     expect(r.stdout + r.stderr).not.toContain('ERR_MODULE_NOT_FOUND');
     expect(r.stdout + r.stderr).not.toContain('    at ');
   });

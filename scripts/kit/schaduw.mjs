@@ -168,11 +168,11 @@ function fout(naam, reden, message) {
 /** Fields that are missing, lack the shape or are unknown. @param {Regel} regel @param {string} naam */
 function veldFouten(regel, naam) {
   const vorm = VELDEN.filter((veld) => !(VORM[veld]?.(regel[veld]) ?? false)).map((veld) =>
-    fout(naam, `veld ${veld}`, `veld ${veld} ontbreekt of heeft niet de vorm uit de spec schaduwmodus`),
+    fout(naam, `veld ${veld}`, `field ${veld} is missing or lacks the shape from the spec schaduwmodus`),
   );
   const onbekend = Object.keys(regel)
     .filter((veld) => !VELDEN.includes(veld))
-    .map((veld) => fout(naam, `onbekend veld ${veld}`, `onbekend veld ${veld}`));
+    .map((veld) => fout(naam, `onbekend veld ${veld}`, `unknown field ${veld}`));
   return [...vorm, ...onbekend];
 }
 
@@ -180,11 +180,15 @@ function veldFouten(regel, naam) {
 function termijnFouten(regel, naam) {
   const [start, eind] = [dagnummer(regel['start']), dagnummer(regel['eind'])];
   if (start === null || eind === null) return [];
-  const tekst = `einddatum ${String(regel['eind'])}`;
-  if (eind < start) return [fout(naam, 'eind voor start', `${tekst} ligt vóór de start ${String(regel['start'])}`)];
+  const tekst = `end date ${String(regel['eind'])}`;
+  if (eind < start) return [fout(naam, 'eind voor start', `${tekst} lies before the start ${String(regel['start'])}`)];
   if (eind - start > MAX_DAGEN)
     return [
-      fout(naam, 'termijn', `${tekst} ligt meer dan 14 dagen na de start ${String(regel['start'])} (ADR 0106 punt 3)`),
+      fout(
+        naam,
+        'termijn',
+        `${tekst} lies more than 14 days after the start ${String(regel['start'])} (ADR 0106 point 3)`,
+      ),
     ];
   return [];
 }
@@ -204,7 +208,7 @@ function inhoudFouten(root, regel, naam) {
   const spec = regel['spec'];
   const specFout =
     typeof spec === 'string' && spec !== '' && !geldigeSpec(root, spec)
-      ? [fout(naam, 'spec', `spec ${spec} bestaat niet`)]
+      ? [fout(naam, 'spec', `spec ${spec} does not exist`)]
       : [];
   const rids = Array.isArray(regel['rids']) ? regel['rids'] : [];
   const aliases = prefixAliases(root);
@@ -214,7 +218,7 @@ function inhoudFouten(root, regel, naam) {
       fout(
         naam,
         `altijd hard ${String(rid)}`,
-        `${String(rid)} moet altijd meteen hard zijn (ADR 0106 punt 2); deze controle kan niet in schaduw`,
+        `${String(rid)} must always be hard at once (ADR 0106 point 2); this check cannot be in shadow`,
       ),
     );
   return [...specFout, ...termijnFouten(regel, naam), ...hard];
@@ -243,7 +247,7 @@ function schemaFouten(root, regels) {
       message: `${REGISTER}: row "${naam}": ${melding}`,
     }));
     const eigen = [...tweeNamen, ...veldFouten(regel, naam), ...inhoudFouten(root, regel, naam)];
-    if (gezien.has(naam)) eigen.push(fout(naam, 'dubbel', 'staat twee keer in het register'));
+    if (gezien.has(naam)) eigen.push(fout(naam, 'dubbel', 'is in the registry twice'));
     gezien.add(naam);
     fouten.push(...eigen);
     if (eigen.length === 0) geldig.set(naam, regel);
@@ -274,15 +278,15 @@ function basisReden(nu, toen) {
 }
 
 const BASIS_MELDING = new Map([
-  ['al aangepast', 'al een keer aangepast; het besluit is nu hard of verwijderd (ADR 0106 punt 6)'],
-  ['zelfde drempel', 'aangepast zonder andere drempel; een aanpassing wijzigt de drempel (ADR 0106 punt 6)'],
+  ['al aangepast', 'already adjusted once; the decision is now hard or removed (ADR 0106 point 6)'],
+  ['zelfde drempel', 'adjusted without another threshold; an adjustment changes the threshold (ADR 0106 point 6)'],
   [
     'drempel zonder aanpassing',
-    'drempel anders dan op de merge-base zonder dat aangepast is opgehoogd; een aanpassing hoogt aangepast op (ADR 0106 punt 6)',
+    'threshold differs from the merge-base without raising aangepast; an adjustment raises aangepast (ADR 0106 point 6)',
   ],
   [
     'verlengd',
-    'einddatum later dan op de merge-base zonder dat aangepast is opgehoogd; verlengen met dezelfde controle en drempel kan niet (ADR 0106 punt 5)',
+    'end date later than on the merge-base without raising aangepast; extending with the same check and threshold is not possible (ADR 0106 point 5)',
   ],
 ]);
 
@@ -319,8 +323,8 @@ export function registerViolations(root) {
   if (!inTemplate(root)) return [];
   const { fout: leesfout, regels } = leesRegister(root);
   if (leesfout === 'ontbreekt')
-    return [{ key: `${REGISTER}:ontbreekt`, message: `${REGISTER} ontbreekt; een leeg register is []` }];
-  if (leesfout !== null) return [{ key: `${REGISTER}:geen-lijst`, message: `${REGISTER} is geen JSON-lijst` }];
+    return [{ key: `${REGISTER}:ontbreekt`, message: `${REGISTER} is missing; an empty registry is []` }];
+  if (leesfout !== null) return [{ key: `${REGISTER}:geen-lijst`, message: `${REGISTER} is no JSON list` }];
   const { fouten, geldig } = schemaFouten(root, regels);
   return [...fouten, ...basisFouten(root, geldig)];
 }
@@ -386,14 +390,14 @@ async function uitvoerderFouten(uitvoerders, regel) {
   const naam = String(regel['naam']);
   if (!heeftUitvoerder(uitvoerders, naam))
     return regel['soort'] === 'check' || regel['soort'] === 'lintregel'
-      ? [fout(naam, 'geen uitvoerder', `geen uitvoerder ${naam} in de map schaduw van de ratchet`)]
+      ? [fout(naam, 'geen uitvoerder', `no executor ${naam} in the directory schaduw of the ratchet`)]
       : [];
   return (await draai(uitvoerders, naam)) === null
     ? [
         fout(
           naam,
           'niet volledig',
-          'draaide niet volledig; een controle in schaduw draait altijd, nooit als skip (ADR 0106 punt 4)',
+          'did not run completely; a check in shadow always runs, never as a skip (ADR 0106 point 4)',
         ),
       ]
     : [];
@@ -408,7 +412,7 @@ function verlopen(regels, head) {
     })
     .map((regel) => ({
       key: String(regel['naam']),
-      message: `de schaduwperiode liep af op ${String(regel['eind'])} (commitdatum HEAD ${head.datum}); leg het besluit voor: hard, aangepast of verwijderd (ADR 0106 punt 6)`,
+      message: `the shadow period expired on ${String(regel['eind'])} (commit date HEAD ${head.datum}); put the decision forward: hard, adjusted or removed (ADR 0106 point 6)`,
     }));
 }
 
@@ -423,12 +427,12 @@ export async function termijnViolations(root, uitvoerders) {
   const head = commitDag(root);
   const datumFout =
     head === null
-      ? [{ key: 'geen commitdatum van HEAD', message: 'git log -1 gaf geen datum; de termijn is niet te toetsen' }]
+      ? [{ key: 'geen commitdatum van HEAD', message: 'git log -1 gave no date; the term cannot be checked' }]
       : verlopen(regels, head);
   const namen = new Set(regels.map((regel) => String(regel['naam'])));
   const spoken = Object.keys(uitvoerders)
     .filter((naam) => !namen.has(naam))
-    .map((naam) => ({ key: `schaduw:${naam}`, message: `staat niet in ${REGISTER}` }));
+    .map((naam) => ({ key: `schaduw:${naam}`, message: `is not in ${REGISTER}` }));
   const perRegel = await Promise.all(regels.map((regel) => uitvoerderFouten(uitvoerders, regel)));
   return [...datumFout, ...perRegel.flat(), ...spoken];
 }
@@ -447,7 +451,7 @@ export function termijnMeldingen(root) {
     if (eind === null || head.dag > eind || eind - head.dag > WAARSCHUW_DAGEN) return [];
     const n = String(eind - head.dag);
     return [
-      `${String(regel['naam'])} loopt af op ${String(regel['eind'])} (nog ${n} dagen); leg vóór die datum het besluit voor`,
+      `${String(regel['naam'])} expires on ${String(regel['eind'])} (${n} days left); put the decision forward before that date`,
     ];
   });
   return Promise.resolve(regels);
@@ -468,6 +472,6 @@ export async function trefferMeldingen(root, uitvoerders) {
 
 // Run on its own this file would report nothing and end with 0; only the ratchet calls the checks (lesson #752).
 if (import.meta.main) {
-  console.error('✗ schaduw draait alleen via de ratchet (kanalen strikt en meldingen): gebruik `pnpm ratchet`.');
+  console.error('✗ schaduw runs only through the ratchet (channels strict and notices): use `pnpm ratchet`.');
   process.exitCode = 1;
 }

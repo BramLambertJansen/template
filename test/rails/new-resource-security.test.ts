@@ -350,7 +350,7 @@ describe('de uitvoer van pnpm new:resource --dry-run', () => {
   });
 
   test('de tester wordt genoemd als degene die de samples invult; resources.ts staat niet onder Geschreven', () => {
-    const geschreven = uitvoer.split('Bestaande tests')[0] ?? '';
+    const geschreven = uitvoer.split('Existing tests')[0] ?? '';
 
     expect(geschreven).not.toContain(RESOURCES);
     expect(uitvoer).toMatch(/tester[^\n]*sample|sample[^\n]*tester/i);

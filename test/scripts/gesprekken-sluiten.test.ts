@@ -178,12 +178,12 @@ const metOpmerking = (g: Obj, index: number, patch: Obj): Obj =>
 // ---------------------------------------------------------------------------------------------------------------------------
 // AC-1 and AC-2: gesprekRedenen.
 
-const NIET_TE_LEZEN = 'niet te lezen';
-const NIET_BOT = 'niet geopend door een bot; de eigenaar sluit het';
-const GEEN_ANTWOORD = 'geen antwoord na de laatste opmerking van een bot';
-const NIET_VEROUDERD = 'niet verouderd: de regel is niet gewijzigd';
-const KAN_NIET = 'GitHub staat sluiten niet toe';
-const MISLUKT = 'sluiten mislukt';
+const NIET_TE_LEZEN = 'cannot be read';
+const NIET_BOT = 'not opened by a bot; the owner resolves it';
+const GEEN_ANTWOORD = 'no answer after the last comment of a bot';
+const NIET_VEROUDERD = 'not outdated: the line did not change';
+const KAN_NIET = 'GitHub does not allow resolving';
+const MISLUKT = 'resolving failed';
 
 interface Rij {
   naam: string;
@@ -546,11 +546,11 @@ async function draai(opties: Opties = {}): Promise<Run> {
   return { ...nep, uitkomst, gelezen };
 }
 
-const KOP = 'Geen gesprek gesloten (ADR 0098):';
-const gesloten = (n: number) => `- gesloten: ${padVan(n)} (${urlVan(n)})`;
+const KOP = 'No thread resolved (ADR 0098):';
+const gesloten = (n: number) => `- resolved: ${padVan(n)} (${urlVan(n)})`;
 const open = (n: number, reden: string) => `- open: ${padVan(n)} (${urlVan(n)}): ${reden}`;
 const slot = (gesloten: number, open: number, was: number) =>
-  `PR #${String(NR)}: ${String(gesloten)} gesloten, ${String(open)} open, ${String(was)} waren al gesloten.`;
+  `PR #${String(NR)}: ${String(gesloten)} resolved, ${String(open)} open, ${String(was)} were already resolved.`;
 
 // A stop: the heading and per reason a line on stderr, nothing on stdout, exit 1 and zero mutations.
 function verwachtStop(run: Run, ...redenen: string[]): void {
@@ -563,17 +563,17 @@ function verwachtStop(run: Run, ...redenen: string[]): void {
 // ---------------------------------------------------------------------------------------------------------------------------
 // AC-3: the three stages before any mutation.
 
-const GEEN_HEAD = 'geen geldige lokale HEAD';
-const GEEN_MAIN = 'de kop van main is niet leesbaar';
-const MODUS = 'de modus op main is niet "niet-kritiek": de eigenaar sluit de gesprekken';
-const ONLEESBAAR_PR = 'de PR of de gesprekken zijn niet te lezen';
-const TE_VEEL = 'meer dan 1000 gesprekken: de eigenaar sluit ze';
-const NIET_OPEN = 'de PR is niet open';
-const BASIS = 'de basis is niet main';
-const FORK = 'de head staat niet in deze repository (fork)';
-const kopVan = (prHead: string) => `de head van de PR (${prHead}) is niet de lokale HEAD (${HEAD.slice(0, 7)})`;
-const beschermd = (paden: string) => `raakt een beschermd pad (${paden}): de eigenaar voegt samen`;
-const PAD_ONLEESBAAR = 'de bestanden van de PR of de padtabel op main zijn niet te lezen: de eigenaar voegt samen';
+const GEEN_HEAD = 'no valid local HEAD';
+const GEEN_MAIN = 'the tip of main cannot be read';
+const MODUS = 'the mode on main is not "niet-kritiek": the owner resolves the threads';
+const ONLEESBAAR_PR = 'the PR or the threads cannot be read';
+const TE_VEEL = 'more than 1000 threads: the owner resolves them';
+const NIET_OPEN = 'the PR is not open';
+const BASIS = 'the base is not main';
+const FORK = 'the head is not in this repository (fork)';
+const kopVan = (prHead: string) => `the head of the PR (${prHead}) is not the local HEAD (${HEAD.slice(0, 7)})`;
+const beschermd = (paden: string) => `touches a protected path (${paden}): the owner lands it`;
+const PAD_ONLEESBAAR = 'the files of the PR or the path table on main cannot be read: the owner lands it';
 
 describe('botgesprekken-sluiten/AC-3 trap 1: lokale HEAD, kop van main en modus', () => {
   test.each([
@@ -670,7 +670,7 @@ describe('botgesprekken-sluiten/AC-3 trap 3: de PR, de padtoets en de modus same
     const run = await draai(metPr({}, bestanden(...zeven)));
     verwachtStop(
       run,
-      beschermd('docs/roadmap.md, package.json, scripts/a.mjs, scripts/b.mjs, scripts/c.mjs, en 2 meer'),
+      beschermd('docs/roadmap.md, package.json, scripts/a.mjs, scripts/b.mjs, scripts/c.mjs, and 2 more'),
     );
   });
 
@@ -973,7 +973,7 @@ describe('botgesprekken-sluiten/AC-6 uitvoer, kanaal en exitcode', () => {
 });
 
 describe('botgesprekken-sluiten/AC-6 nummerUit(args, "pr:resolve")', () => {
-  const GEBRUIK = 'Gebruik: pnpm pr:resolve <nummer>';
+  const GEBRUIK = 'Usage: pnpm pr:resolve <nummer>';
 
   function nummerUit(args: string[], script?: string): unknown {
     const functie: unknown = Reflect.get(prMerge, 'nummerUit');
@@ -994,7 +994,7 @@ describe('botgesprekken-sluiten/AC-6 nummerUit(args, "pr:resolve")', () => {
   });
 
   test('botgesprekken-sluiten/AC-6: zonder tweede parameter blijft de melding van het mergescript gelijk', () => {
-    expect(() => nummerUit(['0'])).toThrow(new Error('Gebruik: pnpm pr:merge <nummer>'));
+    expect(() => nummerUit(['0'])).toThrow(new Error('Usage: pnpm pr:merge <nummer>'));
   });
 });
 
@@ -1021,7 +1021,7 @@ describe('botgesprekken-sluiten/AC-6 het script zelf: gebruik en basis op stderr
     'botgesprekken-sluiten/AC-6: fout gebruik %j: "Gebruik: pnpm pr:resolve <nummer>" op stderr, niets op stdout, exit 1',
     (args) => {
       const uit = draaiScript(args);
-      expect(uit.stderr.trim()).toBe('Gebruik: pnpm pr:resolve <nummer>');
+      expect(uit.stderr.trim()).toBe('Usage: pnpm pr:resolve <nummer>');
       expect(uit.stdout).toBe('');
       expect(uit.status).toBe(1);
     },
@@ -1029,7 +1029,7 @@ describe('botgesprekken-sluiten/AC-6 het script zelf: gebruik en basis op stderr
 
   test('botgesprekken-sluiten/AC-6: zonder leesbaar anker: "Geen leesbare vertrouwde basis" op stderr, niets op stdout, exit 1', () => {
     const uit = draaiScript(['12']);
-    expect(uit.stderr.trim()).toBe('Geen leesbare vertrouwde basis');
+    expect(uit.stderr.trim()).toBe('No readable trusted base');
     expect(uit.stdout).toBe('');
     expect(uit.status).toBe(1);
   });

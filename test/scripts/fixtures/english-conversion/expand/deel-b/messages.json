@@ -3,6 +3,6 @@
   "noDecision": "{file}: deze statusovergang heeft geen geldig besluit uit de vertrouwde basis",
   "gebouwdRefused": "{file}: status: gebouwd schrijft niemand meer; gebouwd volgt uit de AC-dekking op main (ADR 0104)",
   "checkDocs": "{file}: status: gebouwd schrijft niemand meer; gebouwd volgt uit de AC-dekking, de statusregel draagt alleen voorstel, goedgekeurd of vervallen (ADR 0104)",
-  "alwaysHard": "{id} moet altijd meteen hard zijn (ADR 0106 punt 2); deze controle kan niet in schaduw",
+  "alwaysHard": "{id} must always be hard at once (ADR 0106 point 2); this check cannot be in shadow",
   "invalidDecision": "Beslissing: ongeldig document of besluit"
 }

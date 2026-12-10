@@ -42,7 +42,7 @@ describe('CodeQL-resultaten tellen mee naast het slagen van de analysejob', () =
     expect(checkedCommit([ANALYSIS], REQUIRED)).toBe(false);
     expect(checkProgress([ANALYSIS], REQUIRED)).toEqual({
       state: 'pending',
-      lines: [`${JOB}: success`, 'CodeQL: ontbreekt'],
+      lines: [`${JOB}: success`, 'CodeQL: missing'],
     });
   });
 

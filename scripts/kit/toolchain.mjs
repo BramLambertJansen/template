@@ -28,7 +28,7 @@ const BOOTSTRAP = '`scripts/bootstrap.sh`';
 // new session does not help (the startup hook installs no pin that differs from main); `mise exec --` picks the pin
 // of the branch, like the pre-push in lefthook.yml.
 const CLOUD_OORZAAK =
-  '→ in de cloud waarschijnlijk een omgevingscache van vóór een pin-bump: start een nieuwe sessie (de startup-hook herstelt het), of de eigenaar wijzigt het veld "Setup script"; brengt deze branch zelf de hogere pin (pin-bump), dan helpt een nieuwe sessie niet: draai `mise exec -- <commando>` (de pre-push doet dat zelf), zie docs/ENVIRONMENT.md';
+  '→ in the cloud probably an environment cache from before a pin bump: start a new session (the startup hook repairs it), or the owner changes the field "Setup script"; if this branch itself brings the higher pin (pin bump), a new session does not help: run `mise exec -- <commando>` (the pre-push does that itself), see docs/ENVIRONMENT.md';
 const WORKTREE_INSTALL = '`node scripts/kit/worktree-install.mjs`';
 
 /**
@@ -42,13 +42,13 @@ const WORKTREE_INSTALL = '`node scripts/kit/worktree-install.mjs`';
  */
 function setupProbleem(problemen, { worktree, cloud: inCloud }) {
   if (inCloud && problemen.some((p) => p.versie === true))
-    return `✗ toolchain ontbreekt: ${problemen.map(({ reden }) => reden).join('; ')} ${CLOUD_OORZAAK}`;
+    return `✗ toolchain missing: ${problemen.map(({ reden }) => reden).join('; ')} ${CLOUD_OORZAAK}`;
   const delen = problemen.map(({ reden, nodeModules, herstel }) => {
     if (herstel !== undefined) return `${reden} → ${herstel}`;
-    return `${reden} → draai ${worktree && nodeModules === true ? WORKTREE_INSTALL : BOOTSTRAP}`;
+    return `${reden} → run ${worktree && nodeModules === true ? WORKTREE_INSTALL : BOOTSTRAP}`;
   });
-  const cloud = worktree ? '' : ', in de cloud `bash scripts/cloud-setup.sh`';
-  return `✗ toolchain ontbreekt: ${delen.join('; ')}${cloud}, zie docs/ENVIRONMENT.md`;
+  const cloud = worktree ? '' : ', in the cloud `bash scripts/cloud-setup.sh`';
+  return `✗ toolchain missing: ${delen.join('; ')}${cloud}, see docs/ENVIRONMENT.md`;
 }
 
 /** @typedef {{ reden: string, nodeModules?: boolean, herstel?: string, versie?: boolean }} Probleem */
@@ -63,10 +63,10 @@ function nodeProblemen({ node, miseToml, nodeModules }) {
   const problemen = [];
   if (verwacht !== undefined && !passend(node, verwacht))
     problemen.push({
-      reden: `Node ${node}, verwacht ${verwacht} of nieuwer binnen dezelfde major (mise.toml)`,
+      reden: `Node ${node}, expected ${verwacht} or newer within the same major (mise.toml)`,
       versie: true,
     });
-  if (!nodeModules) problemen.push({ reden: 'node_modules ontbreekt of is onvolledig', nodeModules: true });
+  if (!nodeModules) problemen.push({ reden: 'node_modules is missing or incomplete', nodeModules: true });
   return problemen;
 }
 
@@ -107,7 +107,7 @@ export const PNPM_TIMEOUT_MS = 20_000;
  */
 function pnpmProbleem(root, timeoutMs) {
   const verwacht = pnpmPin(root);
-  if (verwacht === null) return { reden: 'packageManager moet een exacte pnpm@x.y.z-versie bevatten' };
+  if (verwacht === null) return { reden: 'packageManager must hold an exact pnpm@x.y.z version' };
   const result = spawnSync('pnpm', ['--version'], {
     cwd: root,
     encoding: 'utf8',
@@ -117,15 +117,15 @@ function pnpmProbleem(root, timeoutMs) {
   });
   if (result.error !== undefined && 'code' in result.error && result.error.code === 'ETIMEDOUT')
     return {
-      reden: `pnpm reageert niet binnen ${timeoutMs / 1000} s (machine druk of pnpm hangt), verwacht ${verwacht}`,
-      herstel: 'controleer of `pnpm --version` de pin geeft (globale mise-pin) of probeer opnieuw',
+      reden: `pnpm does not respond within ${timeoutMs / 1000} s (machine busy or pnpm hangs), expected ${verwacht}`,
+      herstel: 'check whether `pnpm --version` gives the pin (global mise pin) or try again',
     };
   if (result.error !== undefined || result.status !== 0)
-    return { reden: `pnpm ontbreekt of start niet, verwacht ${verwacht}`, versie: true };
-  const werkelijk = result.stdout.trim().replace(/\s+/g, ' ').slice(0, 120) || 'onbekend';
+    return { reden: `pnpm is missing or does not start, expected ${verwacht}`, versie: true };
+  const werkelijk = result.stdout.trim().replace(/\s+/g, ' ').slice(0, 120) || 'unknown';
   return werkelijk === verwacht
     ? null
-    : { reden: `pnpm ${werkelijk}, verwacht exact ${verwacht} (packageManager)`, versie: true };
+    : { reden: `pnpm ${werkelijk}, expected exactly ${verwacht} (packageManager)`, versie: true };
 }
 
 // Quick presence check: these files prove no sync with the lockfile or workspace.

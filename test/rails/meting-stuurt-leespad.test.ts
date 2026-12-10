@@ -221,7 +221,7 @@ describe('meting-stuurt/AC-3: meldingen in de samenvatting van de CI-job', { tim
     });
     expect(r.status).toBe(1);
     const tekst = readFileSync(bestand, 'utf8');
-    expect(tekst).toContain('### ratchet: meldingen');
+    expect(tekst).toContain('### ratchet: notices');
     expect(tekst).toMatch(/check-docs: let op: .*AGENTS\.md/);
   });
 

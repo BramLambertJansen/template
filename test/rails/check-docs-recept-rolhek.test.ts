@@ -72,7 +72,7 @@ describe('agent-recepten: agentinstructies', () => {
       'docs:recept-rolhek:.claude/agents/y.md:git push -u origin HEAD',
       'docs:recept-rolhek:.claude/skills/x/SKILL.md:git push -u origin HEAD',
     ]);
-    expect(fout[0]?.message).toContain('weigert het rolhek: Netwerkvorm');
+    expect(fout[0]?.message).toContain('the role gate refuses it: Netwerkvorm');
     expect(fout.find((v) => v.key.includes('SKILL.md'))?.message).toContain('.claude/skills/x/SKILL.md:1:');
     expect(await found({ '.claude/skills/x/SKILL.md': 'Push met `git push origin HEAD`.\n' })).toStrictEqual([]);
   });
@@ -129,7 +129,7 @@ describe('agent-recepten: agentinstructies', () => {
     expect(await found({ ...skill, '.claude/gates.json': null })).toStrictEqual([]);
     const fout = await found({ ...skill, '.claude/settings.json': '{ kapot' });
     expect(fout.map((v) => v.key)).toStrictEqual(['docs:recept-rolhek:config']);
-    expect(fout[0]?.message).toBe('.claude/settings.json: geen geldige JSON');
+    expect(fout[0]?.message).toBe('.claude/settings.json: no valid JSON');
     const zonderTestpaden = GATES.replace('"testpaden":', '"testpadenWeg":');
     expect(await found({ ...skill, '.claude/gates.json': zonderTestpaden })).toStrictEqual([]);
   });
@@ -148,7 +148,7 @@ describe('agent-recepten: de kaart', () => {
     const cmd = 'gh api "repos/{owner}/{repo}/commits/<sha>/check-runs" --jq .total_count';
     const fout = await found({ 'docs/operations/recepten.md': kaart(`\`${cmd}\``) });
     expect(fout.map((v) => v.message)).toStrictEqual([
-      `docs/operations/recepten.md:5: \`${cmd}\` staat in permissions.deny van .claude/settings.json`,
+      `docs/operations/recepten.md:5: \`${cmd}\` is in permissions.deny of .claude/settings.json`,
     ]);
   });
 
@@ -156,7 +156,7 @@ describe('agent-recepten: de kaart', () => {
     const kaal = "gh api repos/{owner}/{repo}/pulls/<nr>/comments --jq '.[].id'";
     const fout = await found({ 'docs/operations/recepten.md': kaart(`\`${kaal}\``) });
     expect(fout.map((v) => v.message)).toStrictEqual([
-      `docs/operations/recepten.md:5: \`${kaal}\`: zet een endpoint met {owner} of {repo} tussen aanhalingstekens, anders draait gh api in de sandbox en geeft het 401`,
+      `docs/operations/recepten.md:5: \`${kaal}\`: put an endpoint with {owner} or {repo} in quotes, otherwise gh api runs in the sandbox and returns 401`,
     ]);
     for (const aangehaald of [
       'gh api "repos/{owner}/{repo}/pulls/<nr>/comments" --jq \'.[].id\'',
@@ -164,7 +164,7 @@ describe('agent-recepten: de kaart', () => {
     ])
       expect(await found({ 'docs/operations/recepten.md': kaart(`\`${aangehaald}\``) })).toStrictEqual([]);
     expect((await found({ '.claude/skills/x/SKILL.md': `Lees \`${kaal}\`.\n` })).map((v) => v.message)).toStrictEqual([
-      `.claude/skills/x/SKILL.md:1: \`${kaal}\`: zet een endpoint met {owner} of {repo} tussen aanhalingstekens, anders draait gh api in de sandbox en geeft het 401`,
+      `.claude/skills/x/SKILL.md:1: \`${kaal}\`: put an endpoint with {owner} or {repo} in quotes, otherwise gh api runs in the sandbox and returns 401`,
     ]);
   });
 });

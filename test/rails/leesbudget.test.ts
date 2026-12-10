@@ -531,7 +531,7 @@ describe('leesbudget/AC-6: krimp van een bindend document vraagt een regel in do
       `${LIJST_KOP}\n## docs/dod.md\n\n- regel X → R-DOC-99\n`,
       'R-DOC-99',
     ],
-    ['met "geschrapt:" zonder reden', `${LIJST_KOP}\n## docs/dod.md\n\n- regel X → geschrapt:\n`, 'drie woorden'],
+    ['met "geschrapt:" zonder reden', `${LIJST_KOP}\n## docs/dod.md\n\n- regel X → geschrapt:\n`, 'three words'],
   ])('leesbudget/AC-6 inventaris %s: rood', async (_naam, lijst, genoemd) => {
     const k = { oud: { 'docs/dod.md': 50_000 }, nieuw: { 'docs/dod.md': 30_000 } };
     const v = await krimp({ ...k, lijst });

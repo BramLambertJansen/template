@@ -97,8 +97,8 @@ function eisRegels(stdout: string, melding: string, herstel: string): void {
   expect(regels[i + 1]).toBe(`  → ${herstel}`);
 }
 
-const VORM_MELDING = 'main op GitHub heeft nog niet de hernoem-commit boven de koppel-merge';
-const VORM_HERSTEL = 'eerst de push door de eigenaar (docs/nieuwe-app.md, 6.1)';
+const VORM_MELDING = 'main on GitHub does not have the rename commit above the koppel merge yet';
+const VORM_HERSTEL = 'first the push by the owner (docs/nieuwe-app.md, 6.1)';
 
 describe('nieuwe-app-script/AC-9: repo-instellingen weigert zonder schrijven', () => {
   test.each([
@@ -111,7 +111,7 @@ describe('nieuwe-app-script/AC-9: repo-instellingen weigert zonder schrijven', (
       const r = draai(fx, ['repo-instellingen', '--repo', REPO, ...extra]);
 
       expect(r.status, r.uit).toBe(1);
-      eisRegels(r.stdout, `--repo ${REPO} is niet de origin van deze werkmap`, 'draai vanuit ~/code/b');
+      eisRegels(r.stdout, `--repo ${REPO} is not the origin of this working tree`, 'run from ~/code/b');
       expect(schrijvendeGhAanroepen(fx), 'geen schrijvende gh-aanroep').toStrictEqual([]);
     },
   );
@@ -159,13 +159,13 @@ describe('nieuwe-app-script/AC-9: repo-instellingen weigert zonder schrijven', (
     // `--description x`.
     expect(edit, 'repo edit heeft --description=x als één argument').toContain('--description=x');
     expect(edit).not.toContain('--description');
-    expect(r.stdout).toContain(`✓ --repo ${REPO} is de origin van deze werkmap`);
-    expect(r.stdout).toContain('✓ main op GitHub heeft de hernoem-commit boven de koppel-merge');
+    expect(r.stdout).toContain(`✓ --repo ${REPO} is the origin of this working tree`);
+    expect(r.stdout).toContain('✓ main on GitHub has the rename commit above the koppel merge');
     expect(r.stdout).toContain(
-      '✓ merge-instellingen gezet: merge-commit en squash aan, rebase en auto-merge uit, branch weg na de merge; beschrijving gezet',
+      '✓ merge settings set: merge commit and squash on, rebase and auto-merge off, branch deleted after the merge; description set',
     );
-    expect(r.stdout).toContain('✓ workflow-rechten gezet: alleen lezen, geen PR-goedkeuring');
-    expect(r.stdout).toContain('✓ Actions-instellingen gezet: aan, alle acties, op volledige SHA');
+    expect(r.stdout).toContain('✓ workflow permissions set: read only, no PR approval');
+    expect(r.stdout).toContain('✓ Actions settings set: on, all actions, on full SHA');
     expect(
       ghLog(fx).filter((args) => args.some((arg) => arg.includes('main~1'))),
       'geen aanroep met main~1',
@@ -202,12 +202,12 @@ describe('nieuwe-app-script/AC-9: repo-instellingen weigert zonder schrijven', (
     expect(edits).toHaveLength(1);
     expect(edits[0]?.some((arg) => arg.startsWith('--description'))).toBe(false);
     expect(r.stdout).toContain(
-      '✓ merge-instellingen gezet: merge-commit en squash aan, rebase en auto-merge uit, branch weg na de merge',
+      '✓ merge settings set: merge commit and squash on, rebase and auto-merge off, branch deleted after the merge',
     );
-    expect(r.stdout).not.toContain('beschrijving gezet');
+    expect(r.stdout).not.toContain('description set');
   });
 
-  const NIET_GEZET_HERSTEL = 'controleer gh auth status en het netwerk; draai repo-instellingen opnieuw';
+  const NIET_GEZET_HERSTEL = 'check gh auth status and the network; run repo-instellingen again';
   const SHA_HERSTEL = 'Settings → Actions → General → Require actions to be pinned to a full-length commit SHA';
   const FOUT_MELDING = 'gh: Resource not accessible by integration (HTTP 403)';
 
@@ -216,21 +216,21 @@ describe('nieuwe-app-script/AC-9: repo-instellingen weigert zonder schrijven', (
       naam: 'repo edit faalt',
       sleutel: `repo edit ${REPO}`,
       stap: 'merge-instellingen',
-      melding: 'merge-instellingen niet gezet',
+      melding: 'merge settings not set',
       schrijvend: 1,
     },
     {
       naam: 'de PUT op actions/permissions/workflow faalt',
       sleutel: `PUT repos/${REPO}/actions/permissions/workflow`,
       stap: 'workflow-rechten',
-      melding: 'workflow-rechten niet gezet',
+      melding: 'workflow permissions not set',
       schrijvend: 2,
     },
     {
       naam: 'de PUT op actions/permissions faalt',
       sleutel: `PUT ${ACTIONS_PAD}`,
       stap: 'actions',
-      melding: 'Actions-instellingen niet gezet',
+      melding: 'Actions settings not set',
       schrijvend: 3,
     },
   ])(
@@ -258,7 +258,7 @@ describe('nieuwe-app-script/AC-9: repo-instellingen weigert zonder schrijven', (
     const r = draai(fx, ['repo-instellingen', '--repo', REPO]);
 
     expect(r.status, r.uit).toBe(1);
-    eisRegels(r.stdout, 'sha_pinning_required onbekend', SHA_HERSTEL);
+    eisRegels(r.stdout, 'sha_pinning_required unknown', SHA_HERSTEL);
     expect(schrijvendeGhAanroepen(fx)).toHaveLength(3);
   });
 
@@ -276,7 +276,7 @@ describe('nieuwe-app-script/AC-9: repo-instellingen weigert zonder schrijven', (
     const r = draai(fx, ['repo-instellingen', '--repo', REPO]);
 
     expect(r.status, r.uit).toBe(1);
-    eisRegels(r.stdout, 'main op GitHub niet te lezen: gh: Server Error (HTTP 500)', NIET_GEZET_HERSTEL);
+    eisRegels(r.stdout, 'main on GitHub cannot be read: gh: Server Error (HTTP 500)', NIET_GEZET_HERSTEL);
     expect(r.uit).not.toContain('meer tekst');
     expect(schrijvendeGhAanroepen(fx)).toStrictEqual([]);
   });
@@ -286,7 +286,7 @@ describe('nieuwe-app-script/AC-9: repo-instellingen weigert zonder schrijven', (
     const r = draai(fx, ['repo-instellingen', '--repo', REPO]);
 
     expect(r.status, r.uit).toBe(1);
-    eisRegels(r.stdout, 'main op GitHub niet te lezen: gh: Server Error (HTTP 500)', NIET_GEZET_HERSTEL);
+    eisRegels(r.stdout, 'main on GitHub cannot be read: gh: Server Error (HTTP 500)', NIET_GEZET_HERSTEL);
     expect(schrijvendeGhAanroepen(fx)).toStrictEqual([]);
   });
 
@@ -295,8 +295,8 @@ describe('nieuwe-app-script/AC-9: repo-instellingen weigert zonder schrijven', (
     const r = draai(fx, ['repo-instellingen', '--repo', REPO, '--beschrijving', 'x'.repeat(351)]);
 
     expect(r.status, r.uit).toBe(2);
-    expect(r.uit).toContain('✗ nieuwe-app: --beschrijving is langer dan 350 tekens (351)');
-    expect(r.uit).toContain('Gebruik: node scripts/kit/nieuwe-app.mjs');
+    expect(r.uit).toContain('✗ nieuwe-app: --beschrijving is longer than 350 characters (351)');
+    expect(r.uit).toContain('Usage: node scripts/kit/nieuwe-app.mjs');
     expect(ghLog(fx)).toStrictEqual([]);
   });
 
@@ -322,8 +322,8 @@ describe('nieuwe-app-script/AC-9: repo-instellingen weigert zonder schrijven', (
     const r = draai(fx, args);
 
     expect(r.status, r.uit).toBe(2);
-    expect(r.uit).toContain(`✗ nieuwe-app: --repo <owner>/<slug> ontbreekt of is ongeldig${erachter}`);
-    expect(r.uit).toContain('Gebruik: node scripts/kit/nieuwe-app.mjs');
+    expect(r.uit).toContain(`✗ nieuwe-app: --repo <owner>/<slug> is missing or invalid${erachter}`);
+    expect(r.uit).toContain('Usage: node scripts/kit/nieuwe-app.mjs');
     expect(ghLog(fx)).toStrictEqual([]);
   });
 
@@ -385,9 +385,9 @@ interface Code {
   opzet: Opzet;
 }
 
-const RULESET_HERSTEL = `de eigenaar draait scripts/github-ruleset.sh ${REPO} opnieuw (docs/nieuwe-app.md, 6.2)`;
+const RULESET_HERSTEL = `the owner runs scripts/github-ruleset.sh ${REPO} again (docs/nieuwe-app.md, 6.2)`;
 const INSTELLINGEN_HERSTEL = `node scripts/kit/nieuwe-app.mjs repo-instellingen --repo ${REPO}`;
-const LEES_HERSTEL = 'controleer gh auth status en draai opnieuw; blijft het, vraag de eigenaar';
+const LEES_HERSTEL = 'check gh auth status and run again; if it persists, ask the owner';
 
 const CODES: { naam: string; c: Code }[] = [
   {
@@ -395,8 +395,8 @@ const CODES: { naam: string; c: Code }[] = [
     c: {
       code: 'RULESETS_NIET_BESCHIKBAAR',
       id: 'rulesets-niet-beschikbaar',
-      melding: `GitHub geeft geen rulesets op ${REPO}: een private repo vraagt GitHub Pro of Team`,
-      herstel: `de eigenaar kiest Pro, een organisatie met Team, of public; daarna draait hij scripts/github-ruleset.sh ${REPO} (docs/nieuwe-app.md, 6.2)`,
+      melding: `GitHub gives no rulesets on ${REPO}: a private repo needs GitHub Pro or Team`,
+      herstel: `the owner chooses Pro, an organisation with Team, or public; then they run scripts/github-ruleset.sh ${REPO} (docs/nieuwe-app.md, 6.2)`,
       anderId: 'instellingen',
       opzet: { extra: { [LIJST_PAD]: faal(UPGRADE) } },
     },
@@ -406,8 +406,8 @@ const CODES: { naam: string; c: Code }[] = [
     c: {
       code: 'GEEN_RULESET',
       id: 'geen-ruleset',
-      melding: `geen ruleset main op ${REPO}`,
-      herstel: `de eigenaar draait scripts/github-ruleset.sh ${REPO} (docs/nieuwe-app.md, 6.2)`,
+      melding: `no ruleset main on ${REPO}`,
+      herstel: `the owner runs scripts/github-ruleset.sh ${REPO} (docs/nieuwe-app.md, 6.2)`,
       anderId: 'instellingen',
       opzet: {
         wijzig: (a) => {
@@ -421,7 +421,7 @@ const CODES: { naam: string; c: Code }[] = [
     c: {
       code: 'RULESET_NIET_ACTIEF',
       id: 'ruleset-niet-actief',
-      melding: 'ruleset main is niet actief op de standaardbranch: enforcement',
+      melding: 'ruleset main is not active on the default branch: enforcement',
       herstel: RULESET_HERSTEL,
       anderId: 'instellingen',
       opzet: {
@@ -436,7 +436,7 @@ const CODES: { naam: string; c: Code }[] = [
     c: {
       code: 'BYPASS',
       id: 'bypass',
-      melding: 'ruleset main heeft een bypass: bypass_actors',
+      melding: 'ruleset main has a bypass: bypass_actors',
       herstel: RULESET_HERSTEL,
       anderId: 'instellingen',
       opzet: {
@@ -451,7 +451,7 @@ const CODES: { naam: string; c: Code }[] = [
     c: {
       code: 'BYPASS',
       id: 'bypass',
-      melding: 'ruleset main heeft een bypass: current_user_can_bypass',
+      melding: 'ruleset main has a bypass: current_user_can_bypass',
       herstel: RULESET_HERSTEL,
       anderId: 'instellingen',
       opzet: {
@@ -466,7 +466,7 @@ const CODES: { naam: string; c: Code }[] = [
     c: {
       code: 'REGELS',
       id: 'regels',
-      melding: 'regels van ruleset main wijken af: pull_request.require_code_owner_review',
+      melding: 'rules of ruleset main differ: pull_request.require_code_owner_review',
       herstel: RULESET_HERSTEL,
       anderId: 'instellingen',
       opzet: {
@@ -481,7 +481,7 @@ const CODES: { naam: string; c: Code }[] = [
     c: {
       code: 'CHECKS',
       id: 'checks',
-      melding: 'verplichte checks op main wijken af van requiredChecks: osv-scanner',
+      melding: 'required checks on main differ from requiredChecks: osv-scanner',
       herstel: RULESET_HERSTEL,
       anderId: 'instellingen',
       opzet: {
@@ -498,7 +498,7 @@ const CODES: { naam: string; c: Code }[] = [
     c: {
       code: 'CHECKS',
       id: 'checks',
-      melding: 'verplichte checks op main wijken af van requiredChecks: extra-check',
+      melding: 'required checks on main differ from requiredChecks: extra-check',
       herstel: RULESET_HERSTEL,
       anderId: 'instellingen',
       opzet: {
@@ -516,7 +516,7 @@ const CODES: { naam: string; c: Code }[] = [
     c: {
       code: 'RULESET_ONLEESBAAR',
       id: 'ruleset-onleesbaar',
-      melding: `ruleset main niet te lezen: ${DETAIL_PAD}`,
+      melding: `ruleset main cannot be read: ${DETAIL_PAD}`,
       herstel: LEES_HERSTEL,
       anderId: 'instellingen',
       opzet: { extra: { [DETAIL_PAD]: faal('gh: Not Found (HTTP 404)') } },
@@ -527,7 +527,7 @@ const CODES: { naam: string; c: Code }[] = [
     c: {
       code: 'MERGE_METHODEN',
       id: 'merge-methoden',
-      melding: 'merge-instellingen wijken af: allow_rebase_merge',
+      melding: 'merge settings differ: allow_rebase_merge',
       herstel: INSTELLINGEN_HERSTEL,
       anderId: 'ruleset',
       opzet: {
@@ -542,7 +542,7 @@ const CODES: { naam: string; c: Code }[] = [
     c: {
       code: 'WORKFLOW_RECHTEN',
       id: 'workflow-rechten',
-      melding: 'workflow-rechten wijken af: default_workflow_permissions',
+      melding: 'workflow permissions differ: default_workflow_permissions',
       herstel: INSTELLINGEN_HERSTEL,
       anderId: 'ruleset',
       opzet: {
@@ -557,7 +557,7 @@ const CODES: { naam: string; c: Code }[] = [
     c: {
       code: 'ACTIONS',
       id: 'actions',
-      melding: 'Actions-instellingen wijken af: allowed_actions',
+      melding: 'Actions settings differ: allowed_actions',
       herstel: INSTELLINGEN_HERSTEL,
       anderId: 'ruleset',
       opzet: {
@@ -572,7 +572,7 @@ const CODES: { naam: string; c: Code }[] = [
     c: {
       code: 'SHA_PINNING_ONBEKEND',
       id: 'sha-pinning-onbekend',
-      melding: 'sha_pinning_required onbekend',
+      melding: 'sha_pinning_required unknown',
       herstel: 'Settings → Actions → General → Require actions to be pinned to a full-length commit SHA',
       anderId: 'ruleset',
       opzet: {
@@ -587,7 +587,7 @@ const CODES: { naam: string; c: Code }[] = [
     c: {
       code: 'INSTELLINGEN_ONLEESBAAR',
       id: 'instellingen-onleesbaar',
-      melding: `repo-instellingen niet te lezen: ${ACTIONS_PAD}`,
+      melding: `repo settings cannot be read: ${ACTIONS_PAD}`,
       herstel: LEES_HERSTEL,
       anderId: 'ruleset',
       opzet: { extra: { [ACTIONS_PAD]: faal('gh: boom (HTTP 500)') } },
@@ -603,9 +603,9 @@ describe('nieuwe-app-script/AC-10: repo-instellingen --controleer', () => {
     expect(r.status, r.uit).toBe(1);
     eisRegels(r.stdout, c.melding, c.herstel);
     expect(r.stdout).toMatch(
-      /^✗ nieuwe-app repo-instellingen: 1 fout\(en\) → \.template\/nieuwe-app-repo-instellingen\.json$/m,
+      /^✗ nieuwe-app repo-instellingen: 1 error\(s\) → \.template\/nieuwe-app-repo-instellingen\.json$/m,
     );
-    expect(r.uit).not.toContain('de eigenaar merget');
+    expect(r.uit).not.toContain('the owner lands it');
     expect(r.uit).not.toContain('--bypass-beheerder');
     expect(schrijvendeGhAanroepen(fx), 'geen schrijvende gh-aanroep bij --controleer').toStrictEqual([]);
     expect(ghLog(fx).filter((args) => args[0] === 'repo' && args[1] === 'edit')).toHaveLength(0);
@@ -630,10 +630,10 @@ describe('nieuwe-app-script/AC-10: repo-instellingen --controleer', () => {
     const r = draai(fx, ['repo-instellingen', '--repo', REPO, '--controleer']);
 
     expect(r.status, r.uit).toBe(0);
-    expect(r.stdout).toContain('✓ ruleset main gelijk aan scripts/github-ruleset.sh');
-    expect(r.stdout).toContain('✓ repo-instellingen gelijk aan docs/nieuwe-app.md 6.2');
+    expect(r.stdout).toContain('✓ ruleset main equal to scripts/github-ruleset.sh');
+    expect(r.stdout).toContain('✓ repo settings equal to docs/nieuwe-app.md 6.2');
     expect(r.stdout).toMatch(
-      /^nieuwe-app repo-instellingen: ok \(\d+ stappen\) → \.template\/nieuwe-app-repo-instellingen\.json$/m,
+      /^nieuwe-app repo-instellingen: ok \(\d+ steps\) → \.template\/nieuwe-app-repo-instellingen\.json$/m,
     );
     const resultaat = leesResultaat(fx.repo, 'repo-instellingen');
     expect(resultaat.uitslag).toBe('ok');
@@ -675,7 +675,7 @@ describe('nieuwe-app-script/AC-10: repo-instellingen --controleer', () => {
     });
     const r = draai(fx, ['repo-instellingen', '--repo', REPO, '--controleer']);
     expect(r.status, r.uit).toBe(1);
-    expect(r.stdout).toMatch(/^✗ nieuwe-app repo-instellingen: 2 fout\(en\) → /m);
+    expect(r.stdout).toMatch(/^✗ nieuwe-app repo-instellingen: 2 error\(s\) → /m);
     const resultaat = leesResultaat(fx.repo, 'repo-instellingen');
     expect(
       resultaat.stappen
@@ -699,14 +699,14 @@ describe('nieuwe-app-script/AC-10: repo-instellingen --controleer', () => {
     const fx = opzet({ extra: { [LIJST_PAD]: { stdout: UPGRADE, stderr: '', exit: 1 } } });
     const r = draai(fx, ['repo-instellingen', '--repo', REPO, '--controleer']);
     expect(r.status, r.uit).toBe(1);
-    expect(r.stdout).toContain(`✗ GitHub geeft geen rulesets op ${REPO}: een private repo vraagt GitHub Pro of Team`);
+    expect(r.stdout).toContain(`✗ GitHub gives no rulesets on ${REPO}: a private repo needs GitHub Pro or Team`);
   });
 
   test('nieuwe-app-script/AC-10 een rulesetlijst die geen JSON geeft is RULESET_ONLEESBAAR met de lijst als endpoint', () => {
     const fx = opzet({ extra: { [LIJST_PAD]: tekst('geen json') } });
     const r = draai(fx, ['repo-instellingen', '--repo', REPO, '--controleer']);
     expect(r.status, r.uit).toBe(1);
-    eisRegels(r.stdout, `ruleset main niet te lezen: ${LIJST_PAD}`, LEES_HERSTEL);
+    eisRegels(r.stdout, `ruleset main cannot be read: ${LIJST_PAD}`, LEES_HERSTEL);
     expect(leesResultaat(fx.repo, 'repo-instellingen').uitslag).toBe('fout');
   });
 });

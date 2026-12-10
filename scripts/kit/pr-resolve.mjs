@@ -15,19 +15,19 @@ const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})
 const MAX_PAGINAS = 10;
 const SCHRIJFRECHT = new Set(['OWNER', 'MEMBER', 'COLLABORATOR']);
 
-const KOP = 'Geen gesprek gesloten (ADR 0098):';
-const NIET_TE_LEZEN = 'niet te lezen';
-const NIET_BOT = 'niet geopend door een bot; de eigenaar sluit het';
-const GEEN_ANTWOORD = 'geen antwoord na de laatste opmerking van een bot';
-const NIET_VEROUDERD = 'niet verouderd: de regel is niet gewijzigd';
-const KAN_NIET = 'GitHub staat sluiten niet toe';
-const MISLUKT = 'sluiten mislukt';
-const ONLEESBAAR_PR = 'de PR of de gesprekken zijn niet te lezen';
-const TE_VEEL = 'meer dan 1000 gesprekken: de eigenaar sluit ze';
+const KOP = 'No thread resolved (ADR 0098):';
+const NIET_TE_LEZEN = 'cannot be read';
+const NIET_BOT = 'not opened by a bot; the owner resolves it';
+const GEEN_ANTWOORD = 'no answer after the last comment of a bot';
+const NIET_VEROUDERD = 'not outdated: the line did not change';
+const KAN_NIET = 'GitHub does not allow resolving';
+const MISLUKT = 'resolving failed';
+const ONLEESBAAR_PR = 'the PR or the threads cannot be read';
+const TE_VEEL = 'more than 1000 threads: the owner resolves them';
 // The cloud proxy refuses GitHub GraphQL (docs/ENVIRONMENT.md, "Cloud: commit, push, PR en bewijs"); this script reads and resolves
 // threads only via GraphQL. Without this stop the general reason ONLEESBAAR_PR would come, which points to a wrong cause.
 export const CLOUD_NIET =
-  'pr:resolve werkt niet in een cloudsessie (GitHub GraphQL is daar geblokkeerd): de eigenaar sluit het gesprek op GitHub';
+  'pr:resolve does not work in a cloud session (GitHub GraphQL is blocked there): the owner resolves the thread on GitHub';
 
 /** The stop before every GitHub call in a cloud session, or `null`. @param {Record<string, string | undefined>} env */
 export function cloudStop(env) {
@@ -227,12 +227,12 @@ function kopVanMain(rest, repo) {
  * @returns {{ mainSha: string, gates: unknown } | { reden: string }}
  */
 function trapEen(rest, { repo, head }) {
-  if (!SHA.test(head)) return { reden: 'geen geldige lokale HEAD' };
+  if (!SHA.test(head)) return { reden: 'no valid local HEAD' };
   const mainSha = kopVanMain(rest, repo);
-  if (!SHA.test(mainSha)) return { reden: 'de kop van main is niet leesbaar' };
+  if (!SHA.test(mainSha)) return { reden: 'the tip of main cannot be read' };
   const gates = bestandOp(rest, { repo, sha: mainSha, bestand: '.claude/gates.json' });
   if (leesModus(gates) !== 'niet-kritiek')
-    return { reden: 'de modus op main is niet "niet-kritiek": de eigenaar sluit de gesprekken' };
+    return { reden: 'the mode on main is not "niet-kritiek": the owner resolves the threads' };
   return { mainSha, gates };
 }
 
@@ -242,13 +242,13 @@ function trapEen(rest, { repo, head }) {
  */
 function trapDrie(pr, { head, paden }) {
   const redenen = [];
-  if (veld(pr, 'state') !== 'OPEN') redenen.push('de PR is niet open');
-  if (veld(pr, 'baseRefName') !== 'main') redenen.push('de basis is niet main');
-  if (veld(pr, 'isCrossRepository') !== false) redenen.push('de head staat niet in deze repository (fork)');
+  if (veld(pr, 'state') !== 'OPEN') redenen.push('the PR is not open');
+  if (veld(pr, 'baseRefName') !== 'main') redenen.push('the base is not main');
+  if (veld(pr, 'isCrossRepository') !== false) redenen.push('the head is not in this repository (fork)');
   const prHead = tekst(veld(pr, 'headRefOid'));
   if (prHead !== head) {
     const kort = prHead === '' ? '?' : prHead.slice(0, 7);
-    redenen.push(`de head van de PR (${kort}) is niet de lokale HEAD (${head.slice(0, 7)})`);
+    redenen.push(`the head of the PR (${kort}) is not the local HEAD (${head.slice(0, 7)})`);
   }
   return [...redenen, ...paden];
 }
@@ -283,11 +283,11 @@ function schrijf(graphql, { nummer, gesprekken }) {
   const al = gesprekken.length - teSluiten.length;
   const uit = teSluiten.map(({ gesprek, reden }) => {
     const gelukt = reden === undefined && sluit(graphql, tekst(veld(gesprek, 'id')));
-    return gelukt ? `- gesloten: ${plek(gesprek)}` : `- open: ${plek(gesprek)}: ${reden ?? MISLUKT}`;
+    return gelukt ? `- resolved: ${plek(gesprek)}` : `- open: ${plek(gesprek)}: ${reden ?? MISLUKT}`;
   });
-  const gesloten = uit.filter((regel) => regel.startsWith('- gesloten: ')).length;
+  const gesloten = uit.filter((regel) => regel.startsWith('- resolved: ')).length;
   const open = uit.length - gesloten;
-  const slot = `PR #${String(nummer)}: ${String(gesloten)} gesloten, ${String(open)} open, ${String(al)} waren al gesloten.`;
+  const slot = `PR #${String(nummer)}: ${String(gesloten)} resolved, ${String(open)} open, ${String(al)} were already resolved.`;
   return { uit: [...uit, slot], fout: [], code: open === 0 ? 0 : 1 };
 }
 
@@ -335,7 +335,7 @@ function main() {
   const base = gitText(root, ['rev-parse', 'refs/remotes/origin/main'])?.trim();
   const authority = base === undefined ? null : readAuthority({ root, base });
   const head = gitText(root, ['rev-parse', 'HEAD'])?.trim() ?? '';
-  if (authority === null) throw new Error('Geen leesbare vertrouwde basis');
+  if (authority === null) throw new Error('No readable trusted base');
   const { uit, fout, code } = sluitGesprekken({ rest: gh, graphql }, { repo: authority.repository, nummer, head });
   if (fout.length > 0) console.error(fout.join('\n'));
   if (uit.length > 0) console.log(uit.join('\n'));

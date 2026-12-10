@@ -99,13 +99,13 @@ export function definities(tekst) {
     const id = DEFINITIE.exec(regel)?.[1];
     // The raw next line: an indented code block or comment directly under a definition also counts as a continuation.
     if (id !== undefined && /^\s+\S/.test(ruw[nr] ?? ''))
-      fouten.push(`regel ${String(nr + 1)}: vervolgregel onder een definitie; een definitie beslaat één regel`);
+      fouten.push(`line ${String(nr + 1)}: continuation line under a definition; a definition spans one line`);
     if (id === undefined) {
       if (LIJKT_OP_DEFINITIE.test(regel))
-        fouten.push(`regel ${String(nr)}: lijkt op een definitie maar voldoet niet aan \`- **R-<GROEP>-<n>**\``);
+        fouten.push(`line ${String(nr)}: looks like a definition but does not match \`- **R-<GROEP>-<n>**\``);
       continue;
     }
-    if (ids.has(id)) fouten.push(`${id} is meer dan één keer gedefinieerd`);
+    if (ids.has(id)) fouten.push(`${id} is defined more than once`);
     ids.set(id, regel);
   }
   return { ids, fouten };
@@ -119,7 +119,7 @@ export function leesLijst(tekst) {
   /** @type {Lijst} */
   const lijst = { intro: [], secties: new Map(), fouten: [] };
   const { regels: zichtbaar, verborgen } = zichtbareRegels(tekst);
-  if (verborgen) lijst.fouten.push('bevat een codeblok of HTML-commentaar');
+  if (verborgen) lijst.fouten.push('holds a code block or HTML comment');
   /** @type {Regel[] | null} */
   let sectie = null;
   for (const { regel, nr } of zichtbaar) {
@@ -129,7 +129,7 @@ export function leesLijst(tekst) {
     else sectieRegel(regel, { sectie, nr, fouten: lijst.fouten });
   }
   if (lijst.intro.some((regel) => /^\s*[-*]\s/.test(regel)))
-    lijst.fouten.push('de uitleg vóór de eerste kop bevat lijstregels');
+    lijst.fouten.push('the explanation before the first heading holds list lines');
   return lijst;
 }
 
@@ -139,12 +139,12 @@ function sectieRegel(regel, { sectie, nr, fouten }) {
   const inhoud = /^- (.+)$/.exec(regel)?.[1];
   const pijl = inhoud?.indexOf(PIJL) ?? -1;
   if (inhoud === undefined || pijl <= 0) {
-    fouten.push(`regel ${String(nr)}: alleen \`## <pad>\` en \`- <oud> → <doel>\` horen na de uitleg`);
+    fouten.push(`line ${String(nr)}: only \`## <pad>\` and \`- <oud> → <doel>\` belong after the explanation`);
     return;
   }
   const oud = inhoud.slice(0, pijl).trim();
   if (oud === '') {
-    fouten.push(`regel ${String(nr)}: de oude norm vóór \`${PIJL}\` is leeg`);
+    fouten.push(`line ${String(nr)}: the old norm before \`${PIJL}\` is empty`);
     return;
   }
   sectie.push({ oud, doel: canoniekDoel(inhoud.slice(pijl + PIJL.length).trim()) });
@@ -168,18 +168,18 @@ export function doelProbleem(doel, { gedefinieerd, keten }) {
   let huidig = doel;
   while (R_ID.test(huidig)) {
     if (gedefinieerd.has(huidig)) return null;
-    if (gezien.has(huidig)) return `kringverwijzing via ${huidig}`;
+    if (gezien.has(huidig)) return `circular reference via ${huidig}`;
     gezien.add(huidig);
     const volgend = keten.get(huidig);
-    if (volgend === undefined) return `${huidig} is niet gedefinieerd en staat niet op de lijst`;
+    if (volgend === undefined) return `${huidig} is not defined and is not on the list`;
     huidig = volgend;
   }
   const geschrapt = GESCHRAPT.exec(huidig);
   if (geschrapt !== null)
     return (geschrapt[1] ?? '').split(/\s+/).filter((woord) => /\p{L}/u.test(woord)).length >= 3
       ? null
-      : 'de reden van schrappen heeft minder dan drie woorden';
-  return `"${huidig}" is geen R-id en geen "geschrapt: <reden>"`;
+      : 'the reason for dropping has fewer than three words';
+  return `"${huidig}" is no R-id and no "geschrapt: <reden>"`;
 }
 
 /** @param {string} detail @param {string} message @returns {Violation} */
@@ -201,11 +201,11 @@ export function lijstViolations({ lijst, basis, gedefinieerd }) {
   return [
     ...lijst.fouten.map((tekst) => fout(`vorm:${tekst}`, `${LIJST}: ${tekst}`)),
     ...[...new Set(links.filter((id, i) => links.indexOf(id) !== i))].map((id) =>
-      fout(`dubbel:${id}`, `${LIJST}: ${id} staat er twee keer`),
+      fout(`dubbel:${id}`, `${LIJST}: ${id} is there twice`),
     ),
     ...links
       .filter((id) => gedefinieerd.has(id))
-      .map((id) => fout(`bestaat:${id}`, `${LIJST}: ${id} is nog gedefinieerd in ${REGELBOEK}`)),
+      .map((id) => fout(`bestaat:${id}`, `${LIJST}: ${id} is still defined in ${REGELBOEK}`)),
     ...[...lijst.secties].flatMap(([pad, regels]) =>
       regels.flatMap(({ oud, doel }) => {
         const probleem = doelProbleem(doel, { gedefinieerd, keten });
@@ -221,12 +221,13 @@ function krimpVanLijst(lijst, basis) {
   if (basis === null) return [];
   return [...basis.secties].flatMap(([pad, regels]) => {
     const nu = lijst.secties.get(pad);
-    if (nu === undefined) return [fout(`weg:${pad}`, `${LIJST}: de kop "## ${pad}" verdween; de lijst krimpt nooit`)];
+    if (nu === undefined)
+      return [fout(`weg:${pad}`, `${LIJST}: the heading "## ${pad}" disappeared; the list never shrinks`)];
     // What the base had and is missing now (as a multiset): gone or changed.
     return nieuweRegels(nu, regels).map((r) =>
       fout(
         `weg:${pad}:${r.oud}`,
-        `${LIJST}: de regel "${r.oud} → ${r.doel}" verdween of veranderde; de lijst krimpt nooit`,
+        `${LIJST}: the line "${r.oud} → ${r.doel}" disappeared or changed; the list never shrinks`,
       ),
     );
   });
@@ -267,7 +268,7 @@ export function byteViolations({ oud, nieuw }, { lijst, basis }) {
     .map(([file, voor]) =>
       fout(
         `krimp:${file}`,
-        `${file}: krimpt van ${String(voor)} naar ${String(nieuw[file] ?? 0)} bytes (meer dan 20 % en 1 KB) zonder nieuwe regel onder "## ${file}" in ${LIJST}`,
+        `${file}: shrinks from ${String(voor)} to ${String(nieuw[file] ?? 0)} bytes (more than 20 % and 1 KB) without a new line under "## ${file}" in ${LIJST}`,
       ),
     );
 }
@@ -291,7 +292,7 @@ export function normViolations({ boek, lijst, bytes }) {
       .map((id) =>
         fout(
           `vervallen:${id}`,
-          `${REGELBOEK}: ${id} verdween zonder regel "${id} → <R-id>" of "${id} → geschrapt: <reden>" onder "## ${REGELBOEK}" in ${LIJST}`,
+          `${REGELBOEK}: ${id} disappeared without a line "${id} → <R-id>" or "${id} → geschrapt: <reden>" under "## ${REGELBOEK}" in ${LIJST}`,
         ),
       ),
     ...lijstViolations({ lijst: lijstNu, basis, gedefinieerd }),
@@ -310,6 +311,6 @@ export function normMeldingen(boek) {
     .filter(([id, regel]) => nu.has(id) && nu.get(id) !== regel)
     .map(
       ([id]) =>
-        `let op: de tekst van ${id} veranderde; de reviewer toetst of de norm niet is uitgehold (krimp-op-normen/AC-6)`,
+        `note: the text of ${id} changed; the reviewer checks that the norm was not hollowed out (krimp-op-normen/AC-6)`,
     );
 }
