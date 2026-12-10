@@ -19,31 +19,31 @@ select is(
   (select count(*)::integer from pg_catalog.pg_roles
     where rolname in ('app_migrator', 'app_authenticated', 'api_user', 'auth_service', 'app_definer', 'app_jobs')),
   6,
-  'rolattributen: de zes rollen uit db/init bestaan'
+  'role attributes: the six roles from db/init exist'
 );
 select results_eq(
   $$select rolname::text collate "default", rolcanlogin from pg_catalog.pg_roles
     where rolname in ('app_migrator', 'app_authenticated', 'api_user', 'auth_service', 'app_definer', 'app_jobs')
     order by rolname::text collate "C"$$,
   $$values ('api_user', true), ('app_authenticated', false), ('app_definer', false), ('app_jobs', true), ('app_migrator', true), ('auth_service', true)$$,
-  'rolattributen: alleen app_migrator, api_user, auth_service en app_jobs mogen inloggen; app_authenticated en app_definer zijn NOLOGIN'
+  'role attributes: only app_migrator, api_user, auth_service and app_jobs may log in; app_authenticated and app_definer are NOLOGIN'
 );
 select results_eq(
   $$select rolname::text collate "default", rolinherit from pg_catalog.pg_roles
     where rolname in ('app_authenticated', 'api_user', 'app_jobs') order by rolname::text collate "C"$$,
   $$values ('api_user', false), ('app_authenticated', false), ('app_jobs', false)$$,
-  'rolattributen: api_user, app_authenticated en app_jobs zijn NOINHERIT'
+  'role attributes: api_user, app_authenticated and app_jobs are NOINHERIT'
 );
 select is(
   (select count(*)::integer from pg_catalog.pg_roles
     where rolname in ('app_migrator', 'app_authenticated', 'api_user', 'auth_service', 'app_definer', 'app_jobs') and (rolsuper or rolbypassrls)),
   0,
-  'rolattributen: geen van de zes rollen is superuser of heeft BYPASSRLS (FORCE RLS geldt voor allemaal)'
+  'role attributes: none of the six roles is superuser or has BYPASSRLS (FORCE RLS applies to all)'
 );
 select results_eq(
   $$select rolsuper, rolbypassrls from pg_catalog.pg_roles where rolname = 'app_migrator'$$,
   $$values (false, false)$$,
-  'rolattributen: app_migrator is geen superuser en heeft geen BYPASSRLS'
+  'role attributes: app_migrator is no superuser and has no BYPASSRLS'
 );
 
 -- ===== Memberships (R-DB-01) =====
@@ -54,7 +54,7 @@ select results_eq(
     join pg_catalog.pg_roles u on u.oid = m.member
     where g.rolname = 'app_authenticated' and u.rolname = 'api_user'$$,
   $$values (false, true)$$,
-  'rolattributen: api_user is lid van app_authenticated zonder inherit, alleen met SET (SET LOCAL ROLE in withUser)'
+  'role attributes: api_user is a member of app_authenticated without inherit, only with SET (SET LOCAL ROLE in withUser)'
 );
 select is(
   (select count(*)::integer
@@ -62,7 +62,7 @@ select is(
     join pg_catalog.pg_roles u on u.oid = m.member
     where u.rolname = 'api_user'),
   1,
-  'rolattributen: api_user is van geen enkele andere rol lid dan app_authenticated'
+  'role attributes: api_user is a member of no role other than app_authenticated'
 );
 select is(
   (select count(*)::integer
@@ -71,22 +71,22 @@ select is(
     join pg_catalog.pg_roles u on u.oid = m.member
     where g.rolname = 'app_definer' and u.rolname = 'app_migrator'),
   1,
-  'rolattributen: app_migrator is lid van app_definer (migraties maken functies die app_definer toebehoren)'
+  'role attributes: app_migrator is a member of app_definer (migrations create functions that belong to app_definer)'
 );
 
 -- ===== Timeouts per role (R-DB-02) =====
-select is(pg_temp.role_setting('api_user', 'statement_timeout'), '5s', 'rolattributen: api_user heeft statement_timeout 5s');
-select is(pg_temp.role_setting('api_user', 'idle_in_transaction_session_timeout'), '10s', 'rolattributen: api_user heeft idle_in_transaction_session_timeout 10s');
-select is(pg_temp.role_setting('auth_service', 'statement_timeout'), '5s', 'rolattributen: auth_service heeft statement_timeout 5s');
-select is(pg_temp.role_setting('auth_service', 'idle_in_transaction_session_timeout'), '10s', 'rolattributen: auth_service heeft idle_in_transaction_session_timeout 10s');
-select is(pg_temp.role_setting('app_migrator', 'lock_timeout'), '5s', 'rolattributen: app_migrator heeft lock_timeout 5s');
-select is(pg_temp.role_setting('auth_service', 'search_path'), 'better_auth', 'rolattributen: auth_service heeft search_path better_auth');
+select is(pg_temp.role_setting('api_user', 'statement_timeout'), '5s', 'role attributes: api_user has statement_timeout 5s');
+select is(pg_temp.role_setting('api_user', 'idle_in_transaction_session_timeout'), '10s', 'role attributes: api_user has idle_in_transaction_session_timeout 10s');
+select is(pg_temp.role_setting('auth_service', 'statement_timeout'), '5s', 'role attributes: auth_service has statement_timeout 5s');
+select is(pg_temp.role_setting('auth_service', 'idle_in_transaction_session_timeout'), '10s', 'role attributes: auth_service has idle_in_transaction_session_timeout 10s');
+select is(pg_temp.role_setting('app_migrator', 'lock_timeout'), '5s', 'role attributes: app_migrator has lock_timeout 5s');
+select is(pg_temp.role_setting('auth_service', 'search_path'), 'better_auth', 'role attributes: auth_service has search_path better_auth');
 select is(
   (select count(*)::integer from pg_catalog.pg_db_role_setting d
     join pg_catalog.pg_roles r on r.oid = d.setrole
     where r.rolname in ('app_migrator', 'app_authenticated', 'api_user', 'auth_service', 'app_definer', 'app_jobs') and d.setdatabase <> 0),
   0,
-  'rolattributen: geen rolinstelling per database die de rolinstellingen zou overschrijven'
+  'role attributes: no role setting per database that would override the role settings'
 );
 
 select * from finish();

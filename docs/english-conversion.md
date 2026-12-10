@@ -363,7 +363,7 @@ the other templates and the issue form, and the last translation part ticks the 
 - [ ] Part T: the other `test/` directories.
 - [ ] Part U: `e2e`.
 - [ ] Part V: config, CI and shell scripts.
-- [ ] Part W: `db/tests`.
+- [x] Part W: `db/tests` (`test/scripts/english-strings-w.test.ts`).
 - [ ] Part X: `test/rails/fixtures/`.
 - [x] Part Y: the spec templates (owner approval), 3 files (`test/scripts/english-strings-y.test.ts`).
 - [ ] Part Z: the ADR, design and PR templates and the lesson issue form (owner approval).

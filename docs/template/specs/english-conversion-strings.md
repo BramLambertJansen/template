@@ -454,7 +454,7 @@ Parts B to X — translations
   English "not reachable" line, and still when it writes the Dutch one (K1: `rails/hooks/lib/werkstraat.mjs` reads
   both). Test: `test/scripts/english-strings-v.test.ts` (new)
 - **english-conversion-strings/AC-29** — The same as AC-8 for part W, with the `.sql` units of `db/tests`. Test:
-  `test/scripts/english-strings-w.test.ts` (new)
+  `test/scripts/english-strings-w.test.ts`
 - **english-conversion-strings/AC-30** — The same as AC-8 for part X, for `string` and `comment` units of
   `test/rails/fixtures/`, and every test that reads a changed fixture keeps its verdict. Test:
   `test/scripts/english-strings-x.test.ts` (new)

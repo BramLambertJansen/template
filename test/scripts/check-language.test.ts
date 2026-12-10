@@ -692,3 +692,65 @@ describe('english-conversion-strings/AC-6: string units for the `#` files and te
     expect(await mod.checkLanguage(repo)).toEqual({ treffers: [] });
   });
 });
+
+// Check rule 6 of docs/template/specs/english-conversion-strings.md for `.sql`: the `string` units are exactly the '…'
+// literals outside comments (`''` decoded to `'`), also inside dollar-quoted bodies, where comments are skipped too.
+describe('english-conversion-strings/AC-6: string units of a .sql file skip comments', () => {
+  /** The `string` units of a `.sql` file as text and line. */
+  async function sqlStrings(source: string): Promise<{ text: string; line: number }[]> {
+    const mod = await loadCheckLanguage();
+    return mod
+      .extractUnits('db/tests/a.sql', source)
+      .flatMap((unit) => (unit.kind === 'string' ? [{ text: unit.text, line: unit.line }] : []));
+  }
+
+  test('english-conversion-strings/AC-6: an apostrophe in a top-level `--` comment does not shift the .sql string units', async () => {
+    const source = lines("-- a code owner's review", "select 'a',", "  'b';");
+    expect(await sqlStrings(source)).toEqual([
+      { text: 'a', line: 2 },
+      { text: 'b', line: 3 },
+    ]);
+  });
+
+  test('english-conversion-strings/AC-6: an apostrophe in a `/* */` block comment does not shift the .sql string units', async () => {
+    const source = lines("/* it's */", "select 'a', 'b';");
+    expect(await sqlStrings(source)).toEqual([
+      { text: 'a', line: 2 },
+      { text: 'b', line: 2 },
+    ]);
+  });
+
+  test('english-conversion-strings/AC-6: a comment inside a dollar-quoted body is skipped, its literals stay units', async () => {
+    const dollar = lines(
+      'create function f() returns text language plpgsql as $$',
+      'begin',
+      "  -- don't",
+      "  return 'x';",
+      'end',
+      '$$;',
+      "select 'y';",
+    );
+    expect(await sqlStrings(dollar)).toEqual([
+      { text: 'x', line: 4 },
+      { text: 'y', line: 7 },
+    ]);
+    const tagged = lines(
+      'create function g() returns text language plpgsql as $body$',
+      "  /* it's */",
+      "  begin return 'x'; end",
+      '$body$;',
+      "select 'y';",
+    );
+    expect(await sqlStrings(tagged)).toEqual([
+      { text: 'x', line: 3 },
+      { text: 'y', line: 5 },
+    ]);
+  });
+
+  test('english-conversion-strings/AC-6: a doubled quote in a .sql literal decodes and an empty literal is a unit', async () => {
+    expect(await sqlStrings(lines("select 'it''s', '';"))).toEqual([
+      { text: "it's", line: 1 },
+      { text: '', line: 1 },
+    ]);
+  });
+});
