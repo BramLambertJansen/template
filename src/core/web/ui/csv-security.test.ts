@@ -314,7 +314,7 @@ test.each([
   ['\u061c\u{E0041}\u034f=1', "'\u061c\u{E0041}\u034f=1"],
   ['\u061c\uff1d1', "'\u061c\uff1d1"],
   [' \u180e\u{E0041}\ufe6b1', "' \u180e\u{E0041}\ufe6b1"],
-])('csv-export/AC-13: cell %j with a look-alike invisible run gets exactly one apostrophe (%j)', (value, expected) => {
+])('csv-export/AC-13: cell %j with a leading invisible run gets exactly one apostrophe (%j)', (value, expected) => {
   expect(cellOf(value)).toBe(expected);
 });
 
