@@ -177,13 +177,15 @@ describe('vereiste-checks/AC-2: feiten.mjs gates', () => {
   test('vereiste-checks/AC-2 een regel met lokaal commando zegt niet alleen CI, een regel zonder wel, met pr:verify', () => {
     const vereisteRegels = feiten()
       .split('\n')
-      .filter((r) => r.startsWith('- required '));
-    const gateSlow = vereisteRegels.find((r) => r.startsWith('- required gate:slow · '));
-    const secrets = vereisteRegels.find((r) => r.startsWith('- required secrets · '));
-    expect(gateSlow).toContain('local: pnpm gate:slow');
-    expect(gateSlow).not.toContain('CI only');
-    expect(gateSlow).not.toContain('pnpm pr:verify');
-    expect(secrets).toBe(`- required secrets · CI only · evidence: ${BEWIJS}`);
+      .filter((r) => r.startsWith('- vereist '));
+    const gateSlow = vereisteRegels.find((r) => r.startsWith('- vereist gate:slow · '));
+    const secrets = vereisteRegels.find((r) => r.startsWith('- vereist secrets · '));
+    expect(gateSlow).toContain('lokaal: pnpm gate:slow');
+    expect(gateSlow).not.toContain('alleen CI');
+    // CHANGED (spec vereiste-checks, gate:slow row; #1352): the local command now notes pr:verify as the evidence without a
+    // runner, so the line holds no `bewijs:` field, not the absence of pr:verify altogether.
+    expect(gateSlow).not.toContain(`bewijs: ${BEWIJS}`);
+    expect(secrets).toBe(`- vereist secrets · alleen CI · bewijs: ${BEWIJS}`);
   });
 
   test('vereiste-checks/AC-2 de regel van gate:fast noemt pnpm build en eindigt op het bewijs via pr:verify', () => {

@@ -385,7 +385,7 @@ describe('AC-26: zonder merge-base met origin/main toetsen alleen de boomregels'
       ).toStrictEqual(['docs:normen:geen-basis']);
       expect(
         meldingen[0]?.message.startsWith(
-          'the shrink check, the fragment and changelog retention, the AC coverage and the AC text against main: geen basis: ',
+          'de krimpcontrole, het fragment- en changelogbehoud, de AC-dekking en de AC-tekst tegenover main: no base: ',
         ),
       ).toBe(true);
       expect(meldingen[0]?.message).toContain('git fetch origin main');
