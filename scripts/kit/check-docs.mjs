@@ -170,7 +170,7 @@ function indexZonderBestand(root) {
     .filter((file) => !existsSync(path.join(root, file)))
     .map((file) => ({
       key: `docs:index-zonder-bestand:${file}`,
-      message: `${file} staat in de index maar niet op schijf; git rm ${file} (verwijderen) of git restore ${file} (terugzetten)`,
+      message: `${file} is in the index but not on disk; git rm ${file} (delete) or git restore ${file} (restore)`,
     }));
 }
 
@@ -279,7 +279,7 @@ function dekkingKrimp(root) {
 function basisOnleesbaar(sha) {
   return {
     key: 'docs:ac:basis-onleesbaar',
-    message: `ac-dekking: de boom op de merge-base ${sha} is niet te lezen (git ls-tree of git cat-file faalt); de AC-dekking tegenover main toetst niets, haal origin/main opnieuw op (ADR 0104)`,
+    message: `ac-dekking: the tree at the merge-base ${sha} cannot be read (git ls-tree or git cat-file fails); the AC coverage against main checks nothing, fetch origin/main again (ADR 0104)`,
   };
 }
 
@@ -294,7 +294,7 @@ function statusGebouwdViolations({ file, text, oud }) {
   return [
     {
       key: `docs:${file}:status-gebouwd`,
-      message: `${file}: status: gebouwd schrijft niemand meer; gebouwd volgt uit de AC-dekking, de statusregel draagt alleen voorstel, goedgekeurd of vervallen (ADR 0104)`,
+      message: `${file}: nobody writes status: built any more; built follows from the AC coverage, the status line carries only proposed, approved or withdrawn (ADR 0104)`,
     },
   ];
 }
@@ -311,7 +311,7 @@ function merktekenViolations({ file, text, oud }) {
     .map((id) => id.replace(/^.*\//, ''))
     .map((ac) => ({
       key: `docs:${file}:merkteken:${ac}`,
-      message: `${file}: ${ac} krijgt "(nog niet gebouwd)"; dat merkteken vervalt, een AC zonder test is vanzelf niet gebouwd (ADR 0104)`,
+      message: `${file}: ${ac} gets "(not yet built)"; that marker is withdrawn, an AC without a test is not built anyway (ADR 0104)`,
     }));
 }
 
@@ -334,7 +334,7 @@ function acVerlies({ basis, nu, hernoemd }, nuBoom) {
       .filter((ac) => !nieuw.gebouwd.includes(ac) && !nieuw.vervallen.includes(ac))
       .map((ac) => ({
         key: `docs:ac:${naam}:${ac}`,
-        message: `${file}: ${ac} was gebouwd op main, maar geen testbestand noemt ${namespace ?? naam}/${ac} meer; herstel de test of laat de AC vervallen (Vervallen door ADR <nummer>; ADR 0104)`,
+        message: `${file}: ${ac} was built on main, but no test file names ${namespace ?? naam}/${ac} any more; restore the test or withdraw the AC (Withdrawn by ADR <number>; ADR 0104)`,
       }));
   });
 }
@@ -450,7 +450,7 @@ function fragmentBehoud(root) {
     if (status !== 'M' || naam === 'README.md') continue;
     violations.push({
       key: `docs:fragment-behoud:${naam}`,
-      message: `${pad} staat al op main en is nog niet uitgebracht; zet het terug en voeg een nieuw fragment toe (bv. met achtervoegsel -2)`,
+      message: `${pad} is already on main and not released yet; restore it and add a new fragment (e.g. with suffix -2)`,
     });
   }
   return violations;
@@ -502,7 +502,7 @@ function paragraafViolations(files, read) {
       const fout = [...text.matchAll(/\bframework(?:\.md)?`?\s?§(\d+[a-z]?)/g)].filter(([, n = '']) => !geldig(n));
       return fout.map((match) => ({
         key: `docs:${file}:paragraaf:§${match[1] ?? ''}`,
-        message: `${file}:${String(regelVan(text, match.index))}: framework §${match[1] ?? ''} bestaat niet; het regelboek kent §1–§12, §11a en zijn eigen \`## <n>.\`-koppen (framework §9)`,
+        message: `${file}:${String(regelVan(text, match.index))}: framework §${match[1] ?? ''} does not exist; the rulebook has §1–§12, §11a and its own \`## <n>.\` headings (framework §9)`,
       }));
     });
 }
@@ -574,13 +574,13 @@ function regelboekPadViolations(root, text, files) {
       ? [
           {
             key: `docs:${REGELBOEK}:markering:${id}`,
-            message: `${plek}: \`${id}\` bestaat, haal "(nog niet gebouwd)" weg (framework §9)`,
+            message: `${plek}: \`${id}\` exists, remove "(not yet built)" (framework §9)`,
           },
         ]
       : [
           {
             key: `docs:${REGELBOEK}:pad:${id}`,
-            message: `${plek}: \`${id}\` bestaat niet; zet er "(nog niet gebouwd)" direct achter (framework §9)`,
+            message: `${plek}: \`${id}\` does not exist; put "(not yet built)" directly after it (framework §9)`,
           },
         ];
   });
@@ -606,7 +606,7 @@ function rIdViolations(files, read, prefixes) {
     .flatMap((file) =>
       [...new Set([...read(file).matchAll(R_ID)].map(([id]) => id))]
         .filter((id) => !gevonden(id))
-        .map((id) => ({ key: `docs:${file}:r-id:${id}`, message: `${file}: ${id} staat niet in ${REGELBOEK}` })),
+        .map((id) => ({ key: `docs:${file}:r-id:${id}`, message: `${file}: ${id} is not in ${REGELBOEK}` })),
     );
   /** @type {Map<string, string[]>} */
   const definities = new Map();
@@ -622,7 +622,7 @@ function rIdViolations(files, read, prefixes) {
         const namen = [...new Set(vormen)];
         return {
           key: `docs:${REGELBOEK}:r-id-dubbel:${id}`,
-          message: `${REGELBOEK}: ${id} staat er meer dan één keer${namen.length > 1 ? ` (als ${namen.join(' en ')})` : ''}`,
+          message: `${REGELBOEK}: ${id} is in it more than once${namen.length > 1 ? ` (as ${namen.join(' and ')})` : ''}`,
         };
       }),
   ];
@@ -677,7 +677,7 @@ function hoeNormViolations(files, read) {
         const tekst = regels.join('\n').replace(CODESPAN, (span) => span.replace(/[^\n]/g, ' '));
         return [...tekst.matchAll(NORMWOORD)].map(({ 0: woord, index }) => ({
           key: `docs:${file}:hoe-norm:${woord.toLowerCase().replace(/\s+/g, '-')}`,
-          message: `${file}:${String(start + 1 + tekst.slice(0, index).split('\n').length - 1)}: "${woord.replace(/\s+/g, ' ')}" onder "Hoe (geen norm)" is een norm zonder R-id; zet hem als regel met R-id in ${REGELBOEK} en boven "Hoe" (R-DOC-03), of beschrijf zonder normwoord`,
+          message: `${file}:${String(start + 1 + tekst.slice(0, index).split('\n').length - 1)}: "${woord.replace(/\s+/g, ' ')}" under "How (not a norm)" is a norm without an R-id; put it as a rule with an R-id in ${REGELBOEK} and above "How" (R-DOC-03), or describe it without a normative word`,
         }));
       }),
     );
@@ -696,8 +696,8 @@ function inTemplate(files, read) {
 
 const APP_MD = 'docs/app.md';
 const APP_MD_STUB =
-  'wijkt af van de stub; de template wijzigt dit bestand niet (een app herschrijft het, spec app-agentregels)';
-const APP_MD_ONTBREEKT = 'ontbreekt; CLAUDE.md importeert het';
+  'differs from the stub; the template does not change this file (an app rewrites it, spec app-agentregels)';
+const APP_MD_ONTBREEKT = 'is missing; CLAUDE.md imports it';
 
 /** Does the text outside a code block have a line that is only `@docs/app.md` (an import of Claude Code)? @param {string} text */
 function importeertAppMd(text) {
@@ -752,11 +752,11 @@ function identifierViolations(files, read) {
           return [
             {
               key: `docs:${file}:script:${script}`,
-              message: `${file}: \`pnpm ${script}\` bestaat niet in package.json`,
+              message: `${file}: \`pnpm ${script}\` does not exist in package.json`,
             },
           ];
         if (!paden || !looksLikePath(id) || pathExists(id, files)) return [];
-        return [{ key: `docs:${file}:pad:${id}`, message: `${file}: \`${id}\` bestaat niet in de repo` }];
+        return [{ key: `docs:${file}:pad:${id}`, message: `${file}: \`${id}\` does not exist in the repo` }];
       }),
     );
 }
@@ -819,7 +819,7 @@ function linkViolations(root, files, read) {
         if (/^(https?:|mailto:|#)/.test(link)) return [];
         const doel = decodeURIComponent(link.split('#')[0] ?? '');
         if (linkDoelen(file, doel).some((target) => existsSync(path.join(root, target)))) return [];
-        return [{ key: `docs:${file}:link:${link}`, message: `${file}: link naar ${link} wijst naar niets` }];
+        return [{ key: `docs:${file}:link:${link}`, message: `${file}: link to ${link} points to nothing` }];
       }),
     );
 }
@@ -877,7 +877,7 @@ function statusvormViolations(files, read) {
       : [
           {
             key: `docs:${file}:gevalideerd`,
-            message: `${file}: statusregel met gevalideerd: ${sha[2] ?? ''}; schrijf status: gebouwd # #${sha[1] ?? ''} (ADR 0080)`,
+            message: `${file}: status line with gevalideerd: ${sha[2] ?? ''}; write status: built # #${sha[1] ?? ''} (ADR 0080)`,
           },
         ];
   });
@@ -904,7 +904,7 @@ function vervallenInTemplateViolations(files, read) {
   const vervallenSpec = specs.filter((file) => eigenaarStatus(read(file)) === 'vervallen');
   return [...vervallenAdr, ...vervallenSpec].map((file) => ({
     key: `docs:${file}:vervallen-in-template`,
-    message: `${file}: een vervallen of vervangen document staat niet in docs/template/ (R-CI-06); verhuis levende AC's naar een levende spec en verwijder het, git is de historie`,
+    message: `${file}: a withdrawn or superseded document does not belong in docs/template/ (R-CI-06); move living ACs to a living spec and delete it, git is the history`,
   }));
 }
 
@@ -925,7 +925,7 @@ function statusViolations(files, read, dekking) {
       .filter((file) => !ADR_STATUS.test(read(file)))
       .map((file) => ({
         key: `docs:${file}:status`,
-        message: `${file}: status niet uit voorgesteld | geaccepteerd | vervangen door NNNN | vervallen`,
+        message: `${file}: status not one of proposed | accepted | superseded by NNNN | withdrawn`,
       })),
     ...specs.flatMap((file) => specViolations({ file, text: read(file) }, files, dekking.get(file))),
   ];
@@ -946,7 +946,7 @@ function specViolations({ file, text }, files, dekking) {
       ...dubbel,
       {
         key: `docs:${file}:status`,
-        message: `${file}: status niet uit voorstel | goedgekeurd | gebouwd | vervallen`,
+        message: `${file}: status not one of proposed | approved | built | withdrawn`,
       },
     ];
   const stand = dekking?.stand ?? 'niet';
@@ -971,7 +971,7 @@ function specVormViolations(file, text, status) {
     return [
       {
         key: `docs:${file}:hergebruik`,
-        message: `${file}: ${status}, maar de sectie "Hergebruik en UX" ontbreekt of is leeg`,
+        message: `${file}: ${status}, but the section "Reuse and UX" is missing or empty`,
       },
     ];
   return sjabloonViolations(file, text);
@@ -1007,13 +1007,13 @@ function disciplineViolations({ file, text, status, vormGeldt }, files) {
   return [
     // Also `⚠️` (with U+FE0F), capitals and a line without a bullet count as an open question.
     ...(status === 'goedgekeurd' && /⚠️?\s*open\b/i.test(open)
-      ? [{ key: `docs:${file}:open-vraag`, message: `${file}: ${status}, maar "Open vragen" bevat nog "⚠ open"` }]
+      ? [{ key: `docs:${file}:open-vraag`, message: `${file}: ${status}, but "Open questions" still holds "⚠ open"` }]
       : []),
     ...(vormGeldt && ontbrekend.length > 0
       ? [
           {
             key: `docs:${file}:vorm`,
-            message: `${file}: "Kopieer de vorm van" noemt niet-bestaande paden: ${ontbrekend.join(', ')}`,
+            message: `${file}: "Copy the shape of" names paths that do not exist: ${ontbrekend.join(', ')}`,
           },
         ]
       : []),
@@ -1068,7 +1068,7 @@ function doodPadViolations({ file, text, vormGeldt }, files, gebouwd) {
     .filter((pad) => REPOPAD.test(pad) && pad !== APP_BESTAND && !bestaand.has(pad));
   return [...new Set(dood)].map((pad) => ({
     key: `docs:${file}:dood-pad:${pad}`,
-    message: `${file}: gebouwde spec noemt \`${pad}\`, dat niet bestaat; zet er "(vervallen)", "(nieuw)" of "(voorbeeld)" direct achter (leerpunt #738)`,
+    message: `${file}: built spec names \`${pad}\`, which does not exist; put "(withdrawn)", "(new)" or "(example)" directly after it (lesson #738)`,
   }));
 }
 
@@ -1091,13 +1091,13 @@ function sjabloonViolations(file, text) {
   const waarde = SJABLOON.exec(text.split(/^---\s*$/m)[1] ?? '')?.[1];
   if (waarde === undefined) return [];
   const key = `docs:${file}:sjabloon`;
-  if (waarde !== 'mini') return [{ key, message: `${file}: sjabloon is "${waarde}"; alleen "mini" bestaat` }];
+  if (waarde !== 'mini') return [{ key, message: `${file}: template is "${waarde}"; only "mini" exists` }];
   const ontbreekt = MINI_KOPPEN.filter(
     (kop) => !new RegExp(`^## ${eitherName('specHeading', kop)}\\s*$`, 'm').test(text),
   );
   return ontbreekt.length === 0
     ? []
-    : [{ key, message: `${file}: mini-spec mist de koppen ${ontbreekt.map((kop) => `"${kop}"`).join(', ')}` }];
+    : [{ key, message: `${file}: mini spec lacks the headings ${ontbreekt.map((kop) => `"${kop}"`).join(', ')}` }];
 }
 
 /**
@@ -1164,7 +1164,7 @@ const object = (waarde) => (isObject(waarde) ? waarde : {});
 
 const APP_MELDING = `${APP_BESTAND}: `;
 const APP_TEMPLATE =
-  'bestaat in de template zelf (onderhoud.repository staat in .claude/gates.json); app-rijen horen in een app';
+  'exists in the template itself (onderhoud.repository is in .claude/gates.json); app rows belong in an app';
 
 /**
  * The app file (spec app-padtabel, Design "check-docs, new rules"): only `$comment` and `paden`, `paden` an object, the
@@ -1184,7 +1184,7 @@ function appViolations(gatesTekst, appTekst) {
   try {
     app = JSON.parse(appTekst);
   } catch (error) {
-    return [...inTemplate, fout(`geen geldige JSON (${error instanceof Error ? error.message : String(error)})`)];
+    return [...inTemplate, fout(`no valid JSON (${error instanceof Error ? error.message : String(error)})`)];
   }
   try {
     app = nederlandseGates(app, APP_BESTAND);
@@ -1194,14 +1194,14 @@ function appViolations(gatesTekst, appTekst) {
   }
   const vorm = isObject(app) ? Object.keys(app).filter((sleutel) => sleutel !== '$comment' && sleutel !== 'paden') : [];
   const paden = veld(app, 'paden');
-  const kop = [...inTemplate, ...vorm.map((sleutel) => fout(`onbekende sleutel ${sleutel}`))];
-  if (!isObject(paden)) return [...kop, fout('paden is geen object')];
+  const kop = [...inTemplate, ...vorm.map((sleutel) => fout(`unexpected key name ${sleutel}`))];
+  if (!isObject(paden)) return [...kop, fout('paden is no object')];
   const template = Object.keys(templatePaden(gates));
   const sleutels = padenSleutels(appTekst);
   const dubbel = [...new Set(sleutels.filter((sleutel, index) => sleutels.indexOf(sleutel) !== index))];
   return [
     ...kop,
-    ...dubbel.map((glob) => fout(`paden.${glob}: dubbele sleutel`)),
+    ...dubbel.map((glob) => fout(`paden.${glob}: duplicate key`)),
     ...Object.entries(paden).flatMap(([glob, rij]) =>
       appRijMeldingen(glob, rij, template.includes(glob)).map((melding) => fout(`paden.${glob}: ${melding}`)),
     ),
@@ -1224,13 +1224,13 @@ function templatePaden(gates) {
 function appRijMeldingen(glob, rij, inTemplate) {
   const leesbaar = rijFouten(rij).length === 0;
   return [
-    ...(glob.startsWith('!') ? ['een glob begint niet met !'] : []),
+    ...(glob.startsWith('!') ? ['a glob does not start with !'] : []),
     ...rijFouten(rij),
     ...(leesbaar && veld(rij, 'schrijven') === 'altijdVragen'
-      ? ['altijdVragen kan alleen in de template (vloer en ask-spiegel); gebruik voorReview met besluit-pr']
+      ? ['altijdVragen is possible only in the template (floor and ask mirror); use voorReview with besluit-pr']
       : []),
-    ...(leesbaar && veld(rij, 'besluit') === 'agent' ? ['besluit agent kan alleen in de template'] : []),
-    ...(inTemplate ? ['staat al in .claude/gates.json; scherp aan met een eigen glob'] : []),
+    ...(leesbaar && veld(rij, 'besluit') === 'agent' ? ['besluit agent is possible only in the template'] : []),
+    ...(inTemplate ? ['is already in .claude/gates.json; narrow it with an own glob'] : []),
   ];
 }
 
@@ -1256,11 +1256,11 @@ function padenViolations(tekst) {
   const sleutels = padenSleutels(tekst);
   const dubbel = [...new Set(sleutels.filter((sleutel, index) => sleutels.indexOf(sleutel) !== index))];
   const meldingen = [
-    ...dubbel.map((glob) => ({ glob, melding: 'dubbele sleutel' })),
+    ...dubbel.map((glob) => ({ glob, melding: 'duplicate key' })),
     ...Object.entries(paden).flatMap(([glob, rij]) => rijMeldingen(glob, rij).map((melding) => ({ glob, melding }))),
     ...VLOER.filter((glob) => !opVloer(paden[glob])).map((glob) => ({
       glob,
-      melding: 'vloer: verwacht altijdVragen en besluit-pr',
+      melding: 'floor: needs altijdVragen and besluit-pr',
     })),
   ];
   return meldingen.map(({ glob, melding }) => ({
@@ -1279,15 +1279,15 @@ function opVloer(rij) {
  * @param {string} glob @param {unknown} rij @returns {string[]}
  */
 function rijMeldingen(glob, rij) {
-  const fouten = [...(glob.startsWith('!') ? ['een glob begint niet met !'] : []), ...rijFouten(rij)];
+  const fouten = [...(glob.startsWith('!') ? ['a glob does not start with !'] : []), ...rijFouten(rij)];
   if (rijFouten(rij).length > 0) return fouten;
   const schrijven = String(veld(rij, 'schrijven') ?? 'vrij');
   const besluit = String(veld(rij, 'besluit') ?? 'eigenaar');
   return [
     ...fouten,
-    ...(schrijven === 'altijdVragen' && besluit !== 'besluit-pr' ? ['altijdVragen vraagt besluit besluit-pr'] : []),
+    ...(schrijven === 'altijdVragen' && besluit !== 'besluit-pr' ? ['altijdVragen requires besluit besluit-pr'] : []),
     ...(SCHRIJVEN.findIndex((niveau) => niveau === schrijven) >= 1 && besluit === 'agent'
-      ? [`schrijven ${schrijven} met besluit agent`]
+      ? [`schrijven ${schrijven} with besluit agent`]
       : []),
   ];
 }
@@ -1355,13 +1355,13 @@ function askViolations(bron, naam, ask) {
       .filter((path) => !ask.has(path))
       .map((path) => ({
         key: `docs:spiegel:ask:${path}`,
-        message: `${naam} noemt ${path}, \`ask\` in .claude/settings.json niet`,
+        message: `${naam} names ${path}, \`ask\` in .claude/settings.json does not`,
       })),
     ...[...ask]
       .filter((path) => !bron.has(path))
       .map((path) => ({
         key: `docs:spiegel:voorreview:${path}`,
-        message: `\`ask\` noemt ${path}, ${naam} in .claude/gates.json niet`,
+        message: `\`ask\` names ${path}, ${naam} in .claude/gates.json does not`,
       })),
   ];
 }
@@ -1382,7 +1382,7 @@ function onderhoudViolations(value) {
  * @param {unknown} value @param {unknown} onderhoud @returns {Violation[]}
  */
 function templateViolations(value, onderhoud) {
-  if (value === undefined) return [{ key: 'docs:gates:template', message: '.claude/gates.json: template ontbreekt' }];
+  if (value === undefined) return [{ key: 'docs:gates:template', message: '.claude/gates.json: template is missing' }];
   let template;
   try {
     template = templateVan(value);
@@ -1400,7 +1400,7 @@ function templateViolations(value, onderhoud) {
   return [
     {
       key: 'docs:gates:template-onderhoud',
-      message: `.claude/gates.json: onderhoud.repository (${onderhoudRepo}) verschilt van template.repository (${template.repository})`,
+      message: `.claude/gates.json: onderhoud.repository (${onderhoudRepo}) differs from template.repository (${template.repository})`,
     },
   ];
 }
@@ -1418,7 +1418,7 @@ function leerpuntAccountsViolations(tekst) {
     {
       key: 'docs:gates:leerpunt-accounts',
       message:
-        '.claude/gates.json: leerpunt.accounts is geen niet-lege lijst van { "id": <positief geheel getal>, "login": "<naam>" } (spec leerlus-bewijs AC-22)',
+        '.claude/gates.json: leerpunt.accounts is no non-empty list of { "id": <positive integer>, "login": "<name>" } (spec leerlus-bewijs AC-22)',
     },
   ];
 }
@@ -1451,28 +1451,28 @@ function codeownersViolations(ruw, tekst, appGlobs) {
   const eigenaar = eersteGoedkeurder(ruw);
   if (eigenaar === null)
     return [
-      { key, message: `.claude/gates.json: goedkeurders is leeg; ${CODEOWNERS} is niet af te leiden uit de padtabel` },
+      { key, message: `.claude/gates.json: approvers is empty; ${CODEOWNERS} cannot be derived from the path table` },
     ];
   if (tekst === null)
-    return [{ key, message: `${CODEOWNERS} ontbreekt; genereer het uit de padtabel met \`${HERSTEL}\`` }];
+    return [{ key, message: `${CODEOWNERS} is missing; generate it from the path table with \`${HERSTEL}\`` }];
   /** @type {string[]} */
   let verwacht;
   try {
     verwacht = codeownersRegels(codeownersTekst(ruw, eigenaar, appGlobs));
   } catch (error) {
     return [
-      { key, message: `${CODEOWNERS} is niet af te leiden: ${error instanceof Error ? error.message : String(error)}` },
+      { key, message: `${CODEOWNERS} cannot be derived: ${error instanceof Error ? error.message : String(error)}` },
     ];
   }
   const staat = codeownersRegels(tekst);
   const index = verwacht.findIndex((regel, nummer) => regel !== staat[nummer]);
   const eerste = index === -1 && staat.length > verwacht.length ? verwacht.length : index;
   if (eerste === -1) return [];
-  const verschil = `verwacht "${verwacht[eerste] ?? '(geen regel)'}", er staat "${staat[eerste] ?? '(geen regel)'}"`;
+  const verschil = `expected "${verwacht[eerste] ?? '(no line)'}", found "${staat[eerste] ?? '(no line)'}"`;
   return [
     {
       key,
-      message: `${CODEOWNERS} is niet gelijk aan de afleiding uit de padtabel voor @${eigenaar} (eerste verschil: ${verschil}); herstel met \`${HERSTEL}\``,
+      message: `${CODEOWNERS} does not equal the derivation from the path table for @${eigenaar} (first difference: ${verschil}); fix it with \`${HERSTEL}\``,
     },
   ];
 }
@@ -1491,7 +1491,7 @@ export function mergeModusViolations(text) {
     : [
         {
           key: 'docs:merge',
-          message: `.claude/gates.json: merge is ${JSON.stringify(modus)}, niet "eigenaar" of "niet-kritiek"`,
+          message: `.claude/gates.json: merge is ${JSON.stringify(modus)}, not "eigenaar" or "niet-kritiek"`,
         },
       ];
 }
@@ -1511,12 +1511,12 @@ function werkmapNegeerViolations(files, text) {
   if (lijst === undefined) return [];
   const key = 'docs:werkmapNegeer';
   if (!Array.isArray(lijst) || !lijst.every((pad) => typeof pad === 'string'))
-    return [{ key, message: '.claude/gates.json: werkmapNegeer moet een lijst met tekst zijn' }];
+    return [{ key, message: '.claude/gates.json: werkmapNegeer must be a list of strings' }];
   return lijst.flatMap((pad) => {
     const buiten = !pad.startsWith('.claude/') || pad === '.claude/' || pad.split('/').includes('..');
-    if (buiten) return [{ key: `${key}:${pad}`, message: `werkmapNegeer: ${pad} valt niet onder .claude/` }];
+    if (buiten) return [{ key: `${key}:${pad}`, message: `werkmapNegeer: ${pad} is not under .claude/` }];
     const getrackt = files.some((file) => (pad.endsWith('/') ? file.startsWith(pad) : file === pad));
-    return getrackt ? [{ key: `${key}:${pad}`, message: `werkmapNegeer: ${pad} is getrackt` }] : [];
+    return getrackt ? [{ key: `${key}:${pad}`, message: `werkmapNegeer: ${pad} is tracked` }] : [];
   });
 }
 
@@ -1578,7 +1578,7 @@ function schrijfrechtViolations(text, app) {
     })
     .map(({ rol, glob, gate }) => ({
       key: `docs:schrijfrecht:${rol}:${glob}:${gate}`,
-      message: `.claude/gates.json: schrijfrecht van ${rol} (${glob}) overlapt met gate ${gate}`,
+      message: `.claude/gates.json: schrijfrecht of ${rol} (${glob}) overlaps with gate ${gate}`,
     }));
 }
 
@@ -1663,7 +1663,7 @@ export function globsOverlap(left, right) {
 // (lesson #693). So no silent green: point to the gate.
 if (import.meta.main) {
   console.error(
-    '✗ check-docs draait alleen via de ratchet (vergelijking met .kit/baseline.json): gebruik `pnpm ratchet`.',
+    '✗ check-docs runs only through the ratchet (the comparison with .kit/baseline.json): use `pnpm ratchet` instead.',
   );
   process.exitCode = 1;
 }

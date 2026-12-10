@@ -64,38 +64,38 @@ message. Below, `<tool>` is always `Node`, `pnpm` or
 **Messages**
 
 - Backlog:
-  `achterstand: <tool> <gepind>, toegestaan <nieuwste>, achter sinds <JJJJ-MM-DD> (<n> dagen)`. "Achter sinds" is the
+  `backlog: <tool> <gepind>, allowed <nieuwste>, behind since <JJJJ-MM-DD> (<n> days)`. "Behind since" is the
   release date of the first allowed successor plus 7 days; `<n>` is the number of days since then.
-- Next major: `volgende major klaar: <tool> <major> (<reden>)`. The reason per tool:
+- Next major: `next major ready: <tool> <major> (<reden>)`. The reason per tool:
   - Node: `LTS <codenaam>`
   - pnpm: `latest is <versie>`
-  - TypeScript: `typescript-eslint <versie> staat typescript <bereik> toe`
+  - TypeScript: `typescript-eslint <versie> allows typescript <bereik>`
 
 **Closing lines**
 
-- Backlog: `Toolchain loopt achter: <n> melding(en). Werk de pin bij of zoek uit waarom Renovate vastzit.`
+- Backlog: `Toolchain is behind: <n> message(s). Update the pin or find out why Renovate is stuck.`
 - Only a next major:
-  `Toolchain bij, volgende major klaar: <n> melding(en). Start de major met de majorchecklist (R-PROV-04).`
-- Green: `Toolchain bij: Node <versie>, pnpm <versie>, TypeScript <versie>.`
+  `Toolchain up to date, next major ready: <n> message(s). Start the major with the major checklist (R-PROV-04).`
+- Green: `Toolchain ok: Node <versie>, pnpm <versie>, TypeScript <versie>.`
 - After the issue (with `--issue`): the closing line from above, followed below by one of:
-  - `Issue #<nr> aangemaakt.`
-  - `Issue #<nr> bijgewerkt.`
-  - `Issue #<nr> ongewijzigd.`
-  - `Issue #<nr> gesloten.`
-  - `Geen issue nodig.`
+  - `Issue #<nr> created.`
+  - `Issue #<nr> updated.`
+  - `Issue #<nr> unchanged.`
+  - `Issue #<nr> closed.`
+  - `No issue needed.`
 
 **Errors**
 
 On an error one of these lines follows:
 
-- `Bron: <url>: HTTP <status>`
-- `Bron: <url>: <foutmelding>`
-- `Bron: <url>: <veld> ontbreekt`
+- `Source: <url>: HTTP <status>`
+- `Source: <url>: <error message>`
+- `Source: <url>: missing <field>`
 - `<bestand>: <reden>`
-- `onbekende waarde: <waarde>`
+- `unknown value: <value>`
 - `GitHub-API: <pad>: HTTP <status>`
 - `GitHub-API: <pad>: <foutmelding>`
-- `<NAAM> ontbreekt` (only with `--issue`, for `GITHUB_TOKEN` or `GITHUB_REPOSITORY`)
+- `<NAME> is missing` (only with `--issue`, for `GITHUB_TOKEN` or `GITHUB_REPOSITORY`)
 
 **JSON**
 
@@ -105,9 +105,9 @@ On an error one of these lines follows:
 **Issue**
 
 - Title: `Toolchain: achterstand of volgende major`.
-- Body: the messages as a list, with as its last line `Bijgewerkt door de workflow toolchain op <JJJJ-MM-DD>.`
-- Comment on changed messages: `De meldingen zijn veranderd op <JJJJ-MM-DD>; zie de beschrijving.`
-- Closing comment: `Geen melding meer op <JJJJ-MM-DD>: de toolchain volgt het beleid.`
+- Body: the messages as a list, with as its last line `Updated by the toolchain workflow on <JJJJ-MM-DD>.`
+- Comment on changed messages: `The messages changed on <JJJJ-MM-DD>; see the description.`
+- Closing comment: `No message any more on <JJJJ-MM-DD>: the toolchain follows the policy.`
 
 ## Acceptance criteria
 
@@ -147,7 +147,7 @@ On an error one of these lines follows:
 - **Ranges:**
   - Allowed are `||`, a space as "and", the operators `>=`, `>`, `<=`, `<` and `=` directly followed by a version,
     a bare version, and `^` and `~` with the semver meaning.
-  - Every other form gives `onbekende waarde: <bereik>`, also a space between the operator and the version.
+  - Every other form gives `unknown value: <bereik>`, also a space between the operator and the version.
 - **Values in the output and the issue:**
   - Allowed are only stable versions, code names matching `^[A-Za-z]+$` and ranges in the form above.
   - Every other value is an error.
@@ -159,7 +159,7 @@ On an error one of these lines follows:
     - a pin on Node 26.11.1;
     - the releases 26.12.0 (14-10), 26.12.1 (21-10), 26.13.0 (28-10) and 26.13.1 (10-11);
     - `nu` = 2026-11-25.
-  - **Then:** the check reports `achterstand: Node 26.11.1, toegestaan 26.13.1, achter sinds 2026-10-21 (35 dagen)` and
+  - **Then:** the check reports `backlog: Node 26.11.1, allowed 26.13.1, behind since 2026-10-21 (35 days)` and
     ends with exit code 1.
   - **Boundary case:** with a pin on 26.13.0 and `nu` = 2026-11-25 there is no message (8 days). With `nu` = 2026-12-02
     there is one (15 days).
@@ -169,7 +169,7 @@ On an error one of these lines follows:
     - a pin on pnpm 12.21.0;
     - the releases 12.22.0 (01-11), 12.23.0 (08-11), 12.24.0 (15-11), 12.25.0 (17-11) and 13.0.0 (01-11);
     - `nu` = 2026-11-25.
-  - **Then:** the check reports `achterstand: pnpm 12.21.0, toegestaan 12.25.0, achter sinds 2026-11-08 (17 dagen)`. So the
+  - **Then:** the check reports `backlog: pnpm 12.21.0, allowed 12.25.0, behind since 2026-11-08 (17 days)`. So the
     clock does not go back through newer releases, and 13.0.0 never counts as a successor.
   - Test: `test/scripts/check-toolchain.test.ts`
 - **toolchain-bewaking/AC-3**
@@ -183,12 +183,12 @@ On an error one of these lines follows:
   - **Given:**
     - a pin on Node 26;
     - the releases 27.2.0 (`lts: false`), 28.0.0 (`lts: false`) and 28.1.0 (`lts: "Neon"`).
-  - **Then:** the check reports `volgende major klaar: Node 28 (LTS Neon)`.
+  - **Then:** the check reports `next major ready: Node 28 (LTS Neon)`.
   - **No message:** if only 27.x and 28.0.0 exist, all without LTS.
   - Test: `test/scripts/check-toolchain.test.ts`
 - **toolchain-bewaking/AC-5**
   - **Given:** pnpm `dist-tags.latest` 13.0.0 and a pin on 12.
-  - **Then:** the check reports `volgende major klaar: pnpm 13 (latest is 13.0.0)`.
+  - **Then:** the check reports `next major ready: pnpm 13 (latest is 13.0.0)`.
   - **No message:** if `latest` is on 12.x.
   - Test: `test/scripts/check-toolchain.test.ts`
 - **toolchain-bewaking/AC-6**
@@ -197,7 +197,7 @@ On an error one of these lines follows:
     - the newest typescript-eslint, 8.80.0, with peer `>=4.8.4 <7.1.0`;
     - a stable typescript 7.0.2.
   - **Then:** the check reports
-    `volgende major klaar: TypeScript 7 (typescript-eslint 8.80.0 staat typescript >=4.8.4 <7.1.0 toe)`.
+    `next major ready: TypeScript 7 (typescript-eslint 8.80.0 allows typescript >=4.8.4 <7.1.0)`.
   - **No message:** if the peer is `<6.1.0`, or if there is no stable 7.x.
   - Test: `test/scripts/check-toolchain.test.ts`
 - **toolchain-bewaking/AC-7**
@@ -209,8 +209,8 @@ On an error one of these lines follows:
     - an answer that is not 2xx;
     - a `fetch` that throws;
     - a source in which a field from the table is missing;
-    - an empty Node list (`Bron: https://nodejs.org/dist/index.json: empty list`);
-    - an npm `time` without a stable version (`Bron: <url>: no stable version in time`);
+    - an empty Node list (`Source: https://nodejs.org/dist/index.json: empty list`);
+    - an npm `time` without a stable version (`Source: <url>: no stable version in time`);
     - an unknown range or an invalid code name;
     - a missing or invalid pin in `mise.toml`, `package.json` or `pnpm-lock.yaml`.
   - **Then:** the check ends with exit code 2 and the error line, also with `--issue`. With `--issue` it then writes nothing.
@@ -234,7 +234,7 @@ On an error one of these lines follows:
   - **Exit codes with `--issue`:**
     - 0 if the issue succeeded, also on a backlog;
     - 2 if a `GET`, `POST` or `PATCH` is not 2xx;
-    - without `GITHUB_TOKEN` or `GITHUB_REPOSITORY` `<NAAM> ontbreekt` follows.
+    - without `GITHUB_TOKEN` or `GITHUB_REPOSITORY` `<NAME> is missing` follows.
   - Without `--issue` the check only does `GET` on the sources and does not touch the GitHub API.
   - Test: `test/scripts/check-toolchain.test.ts`
 - **toolchain-bewaking/AC-10** — The workflow `.github/workflows/toolchain.yml`:
@@ -292,7 +292,7 @@ On an error one of these lines follows:
   - there is no network.
 - **Rails:** the workflow text, in the same way as `test/rails/dependency-achterstand-workflow.test.ts`.
 - **Locally:** `pnpm check:toolchain` once against the real sources; the result goes into the PR.
-- **After the merge:** the owner starts the workflow once with `workflow_dispatch` and sees the issue or `Geen issue nodig.`
+- **After the merge:** the owner starts the workflow once with `workflow_dispatch` and sees the issue or `No issue needed.`
 
 ## Open questions
 

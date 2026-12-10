@@ -35,10 +35,10 @@ The only value in configuration, `onderhoud.repository`, is removed by `app:init
   - Role gate, the notice for core UI (`rolhek.mjs` at `isCoreUiSource`): `ctx.authority?.repository` equal to `ctx.config.template?.repository`; missing counts as unequal.
   - *(withdrawn by ADR 0095)* `built-evidence.mjs` `approvedBefore`: the value from `authority.trusted('.claude/gates.json')` (anchor or `origin/main`, never the worktree, because it decides on an approval); missing or unreadable counts as "not the template".
   - `functional-ui.mjs` `functionalUiReason` has no caller (no code, no test); the function and its helpers `invalidUiPath` and `isUiSource`, used only there, are dropped, instead of extending a dead function.
-  - `check-core.mjs`: first `isTemplateRepo` (onderhoud equal to `REPO`: the check is off, also without a valid `template` key); then the URL from the pure function `templateUrl(gatesJson)` → `https://github.com/<template.repository>.git`, on the `gates.json` the script already reads (in `guard.yml` the checkout of `BASE_SHA`). If the key is missing or wrong, the check is red with `✗ check-core: template.repository ontbreekt of is ongeldig in .claude/gates.json` and the annotation `::error title=check-core::template.repository ontbreekt of is ongeldig`. `isTemplateRepo` stays on `onderhoud`.
+  - `check-core.mjs`: first `isTemplateRepo` (onderhoud equal to `REPO`: the check is off, also without a valid `template` key); then the URL from the pure function `templateUrl(gatesJson)` → `https://github.com/<template.repository>.git`, on the `gates.json` the script already reads (in `guard.yml` the checkout of `BASE_SHA`). If the key is missing or wrong, the check is red with `✗ check-core: template.repository is missing or invalid in .claude/gates.json` and the annotation `::error title=check-core::template.repository is missing or invalid`. `isTemplateRepo` stays on `onderhoud`.
   - One parser: `check-core.mjs`, `check-migrations.mjs`, `check-docs.mjs` and `app-init.mjs` use `templateVan` from `padtabel.mjs` (directly or through `rolhek.mjs`).
   - `check-migrations.mjs`: only when the template is really needed (an older added migration in an app, without a local `template/main`), it reads the URL from `git show origin/main:.claude/gates.json`, not from the worktree: the worktree comes from the PR. If the key is missing there, the check is red with the reason.
-  - `app-init.mjs`: reads `template.repository` from the `gates.json` of the fresh copy. It removes the onderhoud line if it is exactly `"onderhoud": { "repository": "<template.repository>" },` (otherwise the existing error), and writes the provenance line of the README with that value. If the key is missing, `app:init` stops with `.claude/gates.json: template.repository ontbreekt`.
+  - `app-init.mjs`: reads `template.repository` from the `gates.json` of the fresh copy. It removes the onderhoud line if it is exactly `"onderhoud": { "repository": "<template.repository>" },` (otherwise the existing error), and writes the provenance line of the README with that value. If the key is missing, `app:init` stops with `.claude/gates.json: template.repository is missing`.
 - **Gone:** `TEMPLATE_REPOSITORY` (`task-authority.mjs`) and the fixed `TEMPLATE_URL` (`check-core.mjs`). No literal template repo remains in `rails/` or `scripts/kit/`.
 - **Stays literal:** the allow rule `Bash(gh issue create --repo <repo> --label leerpunt *)` in `.claude/settings.json` (settings read no configuration); `test/rails/leerpunt-settings.test.ts` binds it to `template.repository`. The startup commands in `docs/nieuwe-app.md` and `START-NIEUWE-APP.md` run before there is a repo and stay literal.
 - **No network added, no node_modules added:** all readers use only `node:` imports and `JSON.parse`.
@@ -64,16 +64,16 @@ n/a — no external service.
 
 No screens. Messages verbatim:
 
-- check-docs: `.claude/gates.json: template is geen { "repository": "<owner>/<repo>" }`; `.claude/gates.json: template ontbreekt`; `.claude/gates.json: onderhoud.repository (<a>) verschilt van template.repository (<b>)`.
+- check-docs: `.claude/gates.json: template is geen { "repository": "<owner>/<repo>" }`; `.claude/gates.json: template is missing`; `.claude/gates.json: onderhoud.repository (<a>) differs from template.repository (<b>)`.
 - role gate: `gh issue create outside the lesson form: template.repository is missing from .claude/gates.json (ADR 0059)`.
-- check-core: `✗ check-core: template.repository ontbreekt of is ongeldig in .claude/gates.json`.
-- check-migrations: `template.repository ontbreekt of is ongeldig in origin/main:.claude/gates.json`.
-- app-init: `.claude/gates.json: template.repository ontbreekt`.
+- check-core: `✗ check-core: template.repository is missing or invalid in .claude/gates.json`.
+- check-migrations: `template.repository is missing or invalid in origin/main:.claude/gates.json`.
+- app-init: `.claude/gates.json: template.repository is missing`.
 
 ## Acceptance criteria
 
 - **template-repo/AC-1** — `templateVan`: missing returns `undefined`; `{ "repository": "a/b" }` returns `{ repository: 'a/b' }`; any other form (extra key, no text, no `owner/repo`) throws. `loadConfig` sets `config.template`. Test: `test/rails/template-repo.test.ts`
-- **template-repo/AC-2** — check-docs on `.claude/gates.json`: without `template` red (`ontbreekt`); wrong form red; `onderhoud.repository` different from `template.repository` red; the real `gates.json` green. Test: `test/rails/template-repo.test.ts`
+- **template-repo/AC-2** — check-docs on `.claude/gates.json`: without `template` red (`is missing`); wrong form red; `onderhoud.repository` different from `template.repository` red; the real `gates.json` green. Test: `test/rails/template-repo.test.ts`
 - **template-repo/AC-3** — Role gate, main session, `gh issue create --repo <x> --label leerpunt …`: with `template.repository` = x and without `onderhoud` (an app) no ask; with another repo ask; without `template` ask with the reason from Reuse and UX. Test: `test/hooks/template-repo-rolhek.test.ts`
 - **template-repo/AC-4** — Role gate, core-UI notice: equal to the existing outcome if origin equals `template.repository`; another origin or a missing key does not give the notice. Test: `test/hooks/template-repo-rolhek.test.ts`
 - **template-repo/AC-5** — Withdrawn by ADR 0095 (`approvedBefore` disappeared with `docs:status`). Was: `approvedBefore` with UI approval: approval only if `authority.repository` equals `template.repository` from `authority.trusted('.claude/gates.json')`; if the key is only in the worktree (not in the trusted source), no approval.

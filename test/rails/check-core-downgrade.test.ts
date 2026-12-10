@@ -59,7 +59,7 @@ test('een oudere vertrouwde template-merge mag de geïnstalleerde core niet teru
   commit(root, 'merge old template with downgraded core');
 
   expect(readFileSync(path.join(root, 'src/web/app.ts'), 'utf8')).toContain('42');
-  expect(coreFouten(root, REFS).some((error) => error.includes('oudere core'))).toBe(true);
+  expect(coreFouten(root, REFS).some((error) => error.includes('older core'))).toBe(true);
 });
 
 test('omgedraaide merge-ouders mogen een nieuwere core niet overschrijven', () => {
@@ -68,7 +68,7 @@ test('omgedraaide merge-ouders mogen een nieuwere core niet overschrijven', () =
   git(root, 'merge', '-q', '--no-edit', '--no-ff', '-s', 'ours', 'main');
   git(root, 'branch', '-f', 'work', 'HEAD');
 
-  expect(coreFouten(root, REFS).some((error) => error.includes('oudere core'))).toBe(true);
+  expect(coreFouten(root, REFS).some((error) => error.includes('older core'))).toBe(true);
 });
 
 test('een oude template-merge die de nieuwere core behoudt blijft toegestaan', () => {
@@ -111,5 +111,5 @@ test('ook een downgrade van de branch terug naar oudere app-main wordt geweigerd
   const merge = git(root, 'commit-tree', oldTree, '-p', newer, '-p', 'main', '-m', 'synthetic main downgrade');
   git(root, 'branch', '-f', 'candidate', merge);
 
-  expect(coreFouten(root, { ...REFS, head: 'candidate' }).some((error) => error.includes('oudere core'))).toBe(true);
+  expect(coreFouten(root, { ...REFS, head: 'candidate' }).some((error) => error.includes('older core'))).toBe(true);
 });

@@ -34,7 +34,7 @@ import { composeServer, type ServerAppDeps } from './compose.ts';
 // - { app } from the result is used only without WEB_DIR; with WEB_DIR AC-7 tests the app that start() passes on.
 
 interface Services {
-  readonly tag: 'services-van-de-test';
+  readonly tag: 'services-of-the-test';
 }
 interface Fetchable {
   readonly fetch: (request: Request) => Response | Promise<Response>;
@@ -42,8 +42,8 @@ interface Fetchable {
 
 const roles = defineRoles({ planner: { beheer: false } });
 const seedAccounts = {
-  user: { email: 'gebruiker@compose.test', name: 'Gebruiker' },
-  admin: { email: 'beheer@compose.test', name: 'Beheerder' },
+  user: { email: 'user@compose.test', name: 'User' },
+  admin: { email: 'admin@compose.test', name: 'Admin' },
   planner: { email: 'planner@compose.test', name: 'Planner' },
 } satisfies SeedAccounts<RoleOf<typeof roles>>;
 
@@ -59,20 +59,20 @@ const ENV: Env = {
   authDatabaseUrl: 'postgres://auth@db.example.test/app',
   jobsDatabaseUrl: 'postgres://jobs@db.example.test/app',
   authBaseUrl: 'https://auth.example.test',
-  authSecret: 'auth-geheim-voor-de-test-0123456789',
+  authSecret: 'auth-secret-for-the-test-0123456789',
   smtpUrl: 'smtp://mail.example.test:2525',
-  clientIpHeader: 'x-client-ip-van-de-test',
+  clientIpHeader: 'x-client-ip-of-the-test',
   webDir: undefined,
 };
 const envWith = (overrides: Partial<Env>): Env => ({ ...ENV, ...overrides });
 
 const ACTOR = { userId: UserId.parse('u-compose'), sessionStrength: 'password' } as const;
 const INVITATION: Invitation = {
-  email: 'nieuw@compose.test',
-  name: 'Nieuw',
+  email: 'new@compose.test',
+  name: 'New',
   url: 'https://app.example.test/uitnodiging?token=t',
 };
-const INVITATION_MAIL: Mail = { to: INVITATION.email, subject: 'Uitnodiging van de test', text: INVITATION.url };
+const INVITATION_MAIL: Mail = { to: INVITATION.email, subject: 'Invitation of the test', text: INVITATION.url };
 const LOGIN = {
   method: 'POST',
   headers: { 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' },
@@ -82,7 +82,7 @@ const LOGIN = {
 function only<T>(items: readonly T[]): T {
   expect(items).toHaveLength(1);
   const [item] = items;
-  if (item === undefined) throw new Error('only: lege lijst');
+  if (item === undefined) throw new Error('only: empty list');
   return item;
 }
 
@@ -93,7 +93,7 @@ async function call(app: Fetchable, requestPath: string, init?: RequestInit): Pr
 // A faked Better Auth with only what the wiring calls: session (gateway), sign-in (dev login) and close.
 function fakeAuth() {
   const signInEmail = vi.fn<(options: unknown) => Promise<{ headers: Headers }>>(() =>
-    Promise.resolve({ headers: new Headers([['set-cookie', 'sessie=planner; Path=/']]) }),
+    Promise.resolve({ headers: new Headers([['set-cookie', 'session=planner; Path=/']]) }),
   );
   const getSession = vi.fn<(options: unknown) => Promise<{ headers: Headers; response: null }>>(() =>
     Promise.resolve({ headers: new Headers(), response: null }),
@@ -104,14 +104,14 @@ function fakeAuth() {
   );
   const auth = unsafeCast<Auth>(
     { api: { signInEmail, getSession }, handler, closePool, purgeExpired: () => Promise.resolve() },
-    'test: alleen de onderdelen die de koppeling aanroept, geen echte Better Auth en geen pool',
+    'test: only the parts the integration calls, no real Better Auth and no pool',
   );
   return { auth, signInEmail, getSession, closePool };
 }
 
 function fakeParts(fake: ReturnType<typeof fakeAuth>) {
   const mailer = vi.fn<SendMail>(() => Promise.resolve());
-  const fakeTx = unsafeCast<Tx>({}, 'test: de nagebootste withUser gebruikt de transactie niet');
+  const fakeTx = unsafeCast<Tx>({}, 'test: the faked withUser does not use the transaction');
   const parts = {
     withUser: vi.fn<WithUser>(async (_actor, work) => work(fakeTx, { role: null })),
     pingDatabase: vi.fn<() => Promise<void>>(() => Promise.resolve()),
@@ -134,7 +134,7 @@ function harness(env: Env = ENV) {
   const fake = fakeAuth();
   const { parts, mailer } = fakeParts(fake);
   const received: ServerAppDeps<Services>[] = [];
-  const services: Services = { tag: 'services-van-de-test' };
+  const services: Services = { tag: 'services-of-the-test' };
   const policy = vi.fn<(userId: string) => Promise<boolean>>(() => Promise.resolve(true));
   const config = {
     appName: 'Testapp',
@@ -155,19 +155,19 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('create-server/AC-2: de dev-login bestaat alleen met APP_ENV=local', () => {
-  test('create-server/AC-2: local geeft buildApp een devLogin en POST /api/dev/login-as is geen 404', async () => {
+describe('create-server/AC-2: the dev login exists only with APP_ENV=local', () => {
+  test('create-server/AC-2: local gives buildApp a devLogin and POST /api/dev/login-as is not 404', async () => {
     const h = harness(envWith({ appEnv: 'local' }));
 
     expect(Object.hasOwn(only(h.received), 'devLogin')).toBe(true);
     const response = await call(h.server.app, '/api/dev/login-as', LOGIN);
 
     expect(response.status).toBe(204);
-    expect(response.headers.getSetCookie()).toStrictEqual(['sessie=planner; Path=/']);
+    expect(response.headers.getSetCookie()).toStrictEqual(['session=planner; Path=/']);
   });
 
   test.each(['test', 'staging', 'production'] as const)(
-    'create-server/AC-2: %s laat de sleutel devLogin weg uit deps en de route geeft 404',
+    'create-server/AC-2: %s leaves the key devLogin out of deps and the route gives 404',
     async (appEnv) => {
       const h = harness(envWith({ appEnv }));
 
@@ -182,8 +182,8 @@ describe('create-server/AC-2: de dev-login bestaat alleen met APP_ENV=local', ()
   );
 });
 
-describe('create-server/AC-3: wat buildApp krijgt', () => {
-  test('create-server/AC-3: appOrigin = APP_ORIGIN, log = writeJsonLine, services van createServices, ready is er', () => {
+describe('create-server/AC-3: what buildApp gets', () => {
+  test('create-server/AC-3: appOrigin = APP_ORIGIN, log = writeJsonLine, services from createServices, ready is there', () => {
     const h = harness();
     const deps = only(h.received);
 
@@ -193,7 +193,7 @@ describe('create-server/AC-3: wat buildApp krijgt', () => {
     expect(typeof deps.ready).toBe('function');
   });
 
-  test('create-server/AC-3: withUser weigert een uitgaande aanroep binnen de transactie en geeft de aanroep door aan parts.withUser', async () => {
+  test('create-server/AC-3: withUser refuses an outbound call inside the transaction and passes the call on to parts.withUser', async () => {
     const h = harness();
     const { withUser } = only(h.received);
     const options = { requestId: 'r-compose' };
@@ -207,7 +207,7 @@ describe('create-server/AC-3: wat buildApp krijgt', () => {
     expect(h.parts.withUser).toHaveBeenCalledWith(ACTOR, expect.any(Function), options);
   });
 
-  test('create-server/AC-3: GET /api/ready geeft 200 als parts.pingDatabase slaagt', async () => {
+  test('create-server/AC-3: GET /api/ready gives 200 when parts.pingDatabase succeeds', async () => {
     const h = harness();
 
     const response = await call(h.server.app, '/api/ready');
@@ -216,16 +216,16 @@ describe('create-server/AC-3: wat buildApp krijgt', () => {
     expect(h.parts.pingDatabase).toHaveBeenCalledTimes(1);
   });
 
-  test('create-server/AC-3: GET /api/ready geeft 503 als parts.pingDatabase faalt', async () => {
+  test('create-server/AC-3: GET /api/ready gives 503 when parts.pingDatabase fails', async () => {
     const h = harness();
-    h.parts.pingDatabase.mockRejectedValue(new Error('database onbereikbaar'));
+    h.parts.pingDatabase.mockRejectedValue(new Error('database unreachable'));
 
     const response = await call(h.server.app, '/api/ready');
 
     expect([response.status, await response.json()]).toStrictEqual([503, { ok: false }]);
   });
 
-  test('create-server/AC-3: de vaste waarden van readiness blijven: een uitkomst 1 s bewaard, een probe hooguit 2 s', async () => {
+  test('create-server/AC-3: the fixed values of readiness stay: an outcome kept 1 s, a probe at most 2 s', async () => {
     const cached = harness();
     await call(cached.server.app, '/api/ready');
     await call(cached.server.app, '/api/ready');
@@ -245,8 +245,8 @@ describe('create-server/AC-3: wat buildApp krijgt', () => {
   });
 });
 
-describe('create-server/AC-4: wat createAuth krijgt', () => {
-  test('create-server/AC-4: precies origin, secret, databaseUrl, clientIpHeader, appName, loginRequiresMfa, sendMail en sendInvitation', () => {
+describe('create-server/AC-4: what createAuth gets', () => {
+  test('create-server/AC-4: exactly origin, secret, databaseUrl, clientIpHeader, appName, loginRequiresMfa, sendMail and sendInvitation', () => {
     const h = harness();
 
     const [authConfig] = only(h.parts.createAuth.mock.calls);
@@ -274,7 +274,7 @@ describe('create-server/AC-4: wat createAuth krijgt', () => {
     expect(Object.hasOwn(authConfig, 'passwordHashing')).toBe(false);
   });
 
-  test('create-server/AC-4: loginRequiresMfa van de app krijgt de bewaakte withUser', async () => {
+  test('create-server/AC-4: loginRequiresMfa of the app gets the guarded withUser', async () => {
     const h = harness();
 
     const [guardedWithUser] = only(h.config.loginRequiresMfa.mock.calls);
@@ -286,7 +286,7 @@ describe('create-server/AC-4: wat createAuth krijgt', () => {
     expect(h.parts.withUser).toHaveBeenCalledTimes(1);
   });
 
-  test('create-server/AC-4: sendInvitation stuurt invitationMail(invitation) naar dezelfde mailer', async () => {
+  test('create-server/AC-4: sendInvitation sends invitationMail(invitation) to the same mailer', async () => {
     const h = harness();
     const [{ sendInvitation }] = only(h.parts.createAuth.mock.calls);
 
@@ -297,19 +297,19 @@ describe('create-server/AC-4: wat createAuth krijgt', () => {
   });
 });
 
-describe('create-server/AC-5: de mailer', () => {
+describe('create-server/AC-5: the mailer', () => {
   test.each([
     ['https://app.example.test:8443', 'no-reply@app.example.test'],
     ['http://localhost:5173', 'no-reply@localhost'],
-  ])('create-server/AC-5: createMailer krijgt SMTP_URL en het afzenderadres bij APP_ORIGIN %s', (appOrigin, from) => {
+  ])('create-server/AC-5: createMailer gets SMTP_URL and the sender address for APP_ORIGIN %s', (appOrigin, from) => {
     const h = harness(envWith({ appOrigin }));
 
     expect(h.parts.createMailer).toHaveBeenCalledExactlyOnceWith(ENV.smtpUrl, from);
   });
 });
 
-describe('create-server/AC-6: één auth-instantie', () => {
-  test('create-server/AC-6: createServices, de gateway, de dev-login en het sluiten gebruiken de auth die createAuth gaf', async () => {
+describe('create-server/AC-6: one auth instance', () => {
+  test('create-server/AC-6: createServices, the gateway, the dev login and closing use the auth that createAuth gave', async () => {
     const h = harness();
     const deps = only(h.received);
     expect(h.parts.createAuth).toHaveBeenCalledTimes(1);
@@ -330,7 +330,7 @@ describe('create-server/AC-6: één auth-instantie', () => {
   });
 });
 
-describe('create-server/AC-7: de SPA via WEB_DIR', () => {
+describe('create-server/AC-7: the SPA through WEB_DIR', () => {
   const webDir = mkdtempSync(path.join(tmpdir(), 'compose-web-'));
   writeFileSync(path.join(webDir, 'index.html'), '<!doctype html><title>compose</title>');
   writeFileSync(path.join(webDir, 'robots.txt'), 'User-agent: compose-test');
@@ -345,7 +345,7 @@ describe('create-server/AC-7: de SPA via WEB_DIR', () => {
     return app;
   }
 
-  test('create-server/AC-7: zonder WEB_DIR is de app die start() doorgeeft de API', async () => {
+  test('create-server/AC-7: without WEB_DIR the app that start() passes on is the API', async () => {
     const app = await startedApp(envWith({ webDir: undefined }));
 
     expect([(await call(app, '/api/health')).status, await (await call(app, '/api/health')).json()]).toStrictEqual([
@@ -355,20 +355,20 @@ describe('create-server/AC-7: de SPA via WEB_DIR', () => {
     expect((await call(app, '/robots.txt')).status).toBe(404);
   });
 
-  test('create-server/AC-7: met WEB_DIR serveert hij een bestand uit de map en blijft /api/health de API', async () => {
+  test('create-server/AC-7: with WEB_DIR it serves a file from the directory and /api/health stays the API', async () => {
     const app = await startedApp(envWith({ webDir }));
 
     const file = await call(app, '/robots.txt');
     expect([file.status, await file.text()]).toStrictEqual([200, 'User-agent: compose-test']);
     const health = await call(app, '/api/health');
     expect([health.status, await health.json()]).toStrictEqual([200, { ok: true, version: TEMPLATE_VERSION }]);
-    const unknown = await call(app, '/api/bestaat-niet');
+    const unknown = await call(app, '/api/does-not-exist');
     expect([unknown.status, parseErrorBody(await unknown.json()).code]).toStrictEqual([404, 'NOT_FOUND']);
   });
 });
 
-describe('create-server/AC-8: starten en stoppen', () => {
-  test('create-server/AC-8: composeServer luistert niet; start() roept parts.startServer aan met API_HOST, API_PORT en SHUTDOWN_TIMEOUT_MS', async () => {
+describe('create-server/AC-8: starting and stopping', () => {
+  test('create-server/AC-8: composeServer does not listen; start() calls parts.startServer with API_HOST, API_PORT and SHUTDOWN_TIMEOUT_MS', async () => {
     const h = harness();
     expect(h.parts.startServer).not.toHaveBeenCalled();
 
@@ -379,7 +379,7 @@ describe('create-server/AC-8: starten en stoppen', () => {
     expect(typeof options.onStopped).toBe('function');
   });
 
-  test('create-server/AC-8: onStopped() sluit parts.closeDatabase en auth.closePool, en niets eerder', async () => {
+  test('create-server/AC-8: onStopped() closes parts.closeDatabase and auth.closePool, and nothing earlier', async () => {
     const h = harness();
     await h.server.start();
     const [, options] = only(h.parts.startServer.mock.calls);
@@ -392,13 +392,13 @@ describe('create-server/AC-8: starten en stoppen', () => {
     expect(h.fake.closePool).toHaveBeenCalledTimes(1);
   });
 
-  test('create-server/AC-8: faalt closeDatabase, dan wordt auth.closePool toch aangeroepen en de fout niet ingeslikt', async () => {
+  test('create-server/AC-8: if closeDatabase fails, auth.closePool is still called and the error is not swallowed', async () => {
     const h = harness();
-    h.parts.closeDatabase.mockRejectedValue(new Error('pool sluiten mislukt'));
+    h.parts.closeDatabase.mockRejectedValue(new Error('closing pool failed'));
     await h.server.start();
     const [, options] = only(h.parts.startServer.mock.calls);
 
-    await expect(options.onStopped()).rejects.toThrow('pool sluiten mislukt');
+    await expect(options.onStopped()).rejects.toThrow('closing pool failed');
 
     expect(h.fake.closePool).toHaveBeenCalledTimes(1);
   });

@@ -495,7 +495,7 @@ describe('english-conversion-expand/AC-22: the toolchain issue title', () => {
         { title, login: TOOLCHAIN.botLogin, body: issueBody(TOOLCHAIN.messages, TOOLCHAIN.day) },
       ]);
       const line = await schrijfIssue(TOOLCHAIN.messages, TOOLCHAIN.day, github);
-      expect(line).toBe(`Issue #${String(TOOLCHAIN.issueNumber)} ongewijzigd.`);
+      expect(line).toBe(`Issue #${String(TOOLCHAIN.issueNumber)} unchanged.`);
       expect(writes(calls)).toEqual([]);
     },
   );
@@ -508,7 +508,7 @@ describe('english-conversion-expand/AC-22: the toolchain issue title', () => {
     async (_name, title) => {
       const { github, calls } = toolchainGithub([{ title, login: TOOLCHAIN.botLogin, body: 'old' }]);
       const line = await schrijfIssue([], TOOLCHAIN.day, github);
-      expect(line).toBe(`Issue #${String(TOOLCHAIN.issueNumber)} gesloten.`);
+      expect(line).toBe(`Issue #${String(TOOLCHAIN.issueNumber)} closed.`);
       expect(writes(calls).map((call) => call.body['state'])).toContain('closed');
     },
   );
@@ -516,7 +516,7 @@ describe('english-conversion-expand/AC-22: the toolchain issue title', () => {
   test('english-conversion-expand/AC-22: an issue with the English title of another author is not the workflow issue', async () => {
     const { github } = toolchainGithub([{ title: TOOLCHAIN.en, login: TOOLCHAIN.otherLogin, body: 'old' }]);
     const line = await schrijfIssue(TOOLCHAIN.messages, TOOLCHAIN.day, github);
-    expect(line).toBe('Issue #42 aangemaakt.');
+    expect(line).toBe('Issue #42 created.');
   });
 
   test('english-conversion-expand/AC-22: a new issue is still written with the Dutch title', async () => {

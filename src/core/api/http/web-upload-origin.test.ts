@@ -29,19 +29,19 @@ async function connectSrc(web: App, requestPath = '/'): Promise<string[]> {
     .split(';')
     .map((part) => part.trim())
     .find((part) => part.startsWith('connect-src '));
-  if (found === undefined) throw new Error(`connect-src ontbreekt in: ${policy}`);
+  if (found === undefined) throw new Error(`connect-src missing in: ${policy}`);
   return found.split(/\s+/).slice(1);
 }
 
-describe('files/AC-5: createWebApp en connect-src', () => {
-  test("files/AC-5: met uploadOrigin O bevat connect-src precies 'self' en O, op de SPA en op een schermroute", async () => {
+describe('files/AC-5: createWebApp and connect-src', () => {
+  test("files/AC-5: with uploadOrigin O connect-src contains exactly 'self' and O, on the SPA and on a screen route", async () => {
     const web = createWebApp(api, dir, { uploadOrigin: ORIGIN });
 
     expect(await connectSrc(web, '/')).toStrictEqual(["'self'", ORIGIN]);
     expect(await connectSrc(web, '/bestanden')).toStrictEqual(["'self'", ORIGIN]);
   });
 
-  test('files/AC-5: ook een geweigerd pad (404) draagt dezelfde CSP met O', async () => {
+  test('files/AC-5: a refused path (404) also carries the same CSP with O', async () => {
     const web = createWebApp(api, dir, { uploadOrigin: ORIGIN });
 
     const response = await request(web, '/.env');
@@ -52,13 +52,13 @@ describe('files/AC-5: createWebApp en connect-src', () => {
 
   test.each([
     ['uploadOrigin null', () => createWebApp(api, dir, { uploadOrigin: null })],
-    ['opties zonder uploadOrigin', () => createWebApp(api, dir, {})],
-    ['zonder opties (zonder adapter)', () => createWebApp(api, dir)],
-  ])("files/AC-5: %s geeft connect-src precies 'self'", async (_, build) => {
+    ['options without uploadOrigin', () => createWebApp(api, dir, {})],
+    ['without options (without an adapter)', () => createWebApp(api, dir)],
+  ])("files/AC-5: %s gives connect-src exactly 'self'", async (_, build) => {
     expect(await connectSrc(build())).toStrictEqual(["'self'"]);
   });
 
-  test('files/AC-5: de CSP van de API-response blijft die van de API, ook met uploadOrigin', async () => {
+  test('files/AC-5: the CSP of the API response stays that of the API, also with uploadOrigin', async () => {
     const web = createWebApp(api, dir, { uploadOrigin: ORIGIN });
 
     const response = await request(web, '/api/health');

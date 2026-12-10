@@ -3,42 +3,42 @@ import { TEMPLATE_VERSION } from '../../shared/template-version.ts';
 import { createApp } from './create-app.ts';
 import { request } from './request.test-helper.ts';
 
-test('GET /api/health geeft { ok: true } en de templateversie', async () => {
+test('GET /api/health returns { ok: true } and the template version', async () => {
   const response = await request(createApp(), '/api/health');
 
   expect(response.status).toBe(200);
   expect(await response.json()).toStrictEqual({ ok: true, version: TEMPLATE_VERSION });
 });
 
-test('onbekende route geeft 404', async () => {
-  const response = await request(createApp(), '/api/onbekend');
+test('unknown route returns 404', async () => {
+  const response = await request(createApp(), '/api/unknown');
 
   expect(response.status).toBe(404);
 });
 
 describe('GET /api/ready (readiness, framework §3)', () => {
-  test('database bereikbaar: 200 met alleen { ok: true }', async () => {
+  test('database reachable: 200 with only { ok: true }', async () => {
     const response = await request(createApp({ ready: () => Promise.resolve(true) }), '/api/ready');
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ ok: true });
   });
 
-  test('database onbereikbaar: 503 met alleen { ok: false }', async () => {
+  test('database unreachable: 503 with only { ok: false }', async () => {
     const response = await request(createApp({ ready: () => Promise.resolve(false) }), '/api/ready');
     expect(response.status).toBe(503);
     expect(await response.json()).toEqual({ ok: false });
   });
 
-  test('zonder ready bestaat de route niet', async () => {
+  test('without ready the route does not exist', async () => {
     const response = await request(createApp(), '/api/ready');
     expect(response.status).toBe(404);
   });
 });
 
 describe('requestId (ADR 0051)', () => {
-  test('de server maakt hem zelf: een X-Request-Id van de client wordt genegeerd', async () => {
-    const response = await request(createApp(), '/api/bestaat-niet', {
-      headers: { 'X-Request-Id': 'door-de-client-gekozen' },
+  test('the server creates it itself: an X-Request-Id from the client is ignored', async () => {
+    const response = await request(createApp(), '/api/does-not-exist', {
+      headers: { 'X-Request-Id': 'chosen-by-the-client' },
     });
     const body: unknown = await response.json();
     const id = response.headers.get('x-request-id');

@@ -16,8 +16,8 @@ async function codeOf(response: Response): Promise<string> {
   return parseErrorBody(await response.json()).code;
 }
 
-describe('defineRoute en createApp', () => {
-  test('ingelogd met de juiste rol: output volgens het contract, read-only voor GET, cookie doorgegeven', async () => {
+describe('defineRoute and createApp', () => {
+  test('signed in with the right role: output per the contract, read-only for GET, cookie passed on', async () => {
     const { app, deps } = appWith(user, [notes]);
     const response = await request(app, '/api/notes/n1?q=x');
 
@@ -25,14 +25,14 @@ describe('defineRoute en createApp', () => {
     expect(await response.json()).toStrictEqual({ id: 'n1', by: 'Test' });
     expect(deps.calls).toStrictEqual([{ readOnly: true }]);
     expect(response.headers.getSetCookie()).toStrictEqual([
-      '__Host-auth.session_token=vernieuwd; Path=/; Secure; HttpOnly',
+      '__Host-auth.session_token=renewed; Path=/; Secure; HttpOnly',
     ]);
   });
 
   test.each([
-    ['niet ingelogd', null, 401, 'UNAUTHENTICATED'],
-    ['geen rol in user_roles', { role: null, sessionStrength: 'password' }, 403, 'FORBIDDEN'],
-    ['admin zonder MFA', { role: 'admin', sessionStrength: 'password' }, 403, 'MFA_REQUIRED'],
+    ['not signed in', null, 401, 'UNAUTHENTICATED'],
+    ['no role in user_roles', { role: null, sessionStrength: 'password' }, 403, 'FORBIDDEN'],
+    ['admin without MFA', { role: 'admin', sessionStrength: 'password' }, 403, 'MFA_REQUIRED'],
   ] as const)('%s: %i %s', async (_, actor, status, code) => {
     const response = await request(appWith(actor, [notes]).app, '/api/notes/n1');
 
@@ -40,7 +40,7 @@ describe('defineRoute en createApp', () => {
     expect(await codeOf(response)).toBe(code);
   });
 
-  test('een rol zonder de permissie: FORBIDDEN', async () => {
+  test('a role without the permission: FORBIDDEN', async () => {
     const adminOnly = defineRoute(
       defineContract({
         method: 'GET',
@@ -56,13 +56,13 @@ describe('defineRoute en createApp', () => {
     expect([response.status, await codeOf(response)]).toStrictEqual([403, 'FORBIDDEN']);
   });
 
-  test('een onbekend veld in de input: 400 VALIDATION', async () => {
+  test('an unknown field in the input: 400 VALIDATION', async () => {
     const response = await request(appWith(user, [notes]).app, '/api/notes/n1?extra=1');
 
     expect([response.status, await codeOf(response)]).toStrictEqual([400, 'VALIDATION']);
   });
 
-  test('ongeldige JSON in een POST: 400 VALIDATION', async () => {
+  test('invalid JSON in a POST: 400 VALIDATION', async () => {
     const create = defineRoute(
       defineContract({
         method: 'POST',
@@ -76,17 +76,17 @@ describe('defineRoute en createApp', () => {
     const response = await request(appWith(user, [create]).app, '/api/notes', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' },
-      body: '{kapot',
+      body: '{broken',
     });
 
     expect([response.status, await codeOf(response)]).toStrictEqual([400, 'VALIDATION']);
   });
 
-  test('een output die niet bij het contract past, lekt niet: 500 INTERNAL_ERROR', async () => {
+  test('an output that does not fit the contract does not leak: 500 INTERNAL_ERROR', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const leaky = defineRoute(notesContract, () => {
       // A handler that passes an extra field by accident (e.g. a hash from the database).
-      const row = { id: 'n1', by: 'x', wachtwoordhash: 'geheim' };
+      const row = { id: 'n1', by: 'x', wachtwoordhash: 'secret' };
       return row;
     });
     const response = await request(appWith(user, [leaky]).app, '/api/notes/n1');
@@ -95,7 +95,7 @@ describe('defineRoute en createApp', () => {
     error.mockRestore();
   });
 
-  test('een geregistreerde AppError gaat naar buiten (409), een onbekende code wordt INTERNAL_ERROR', async () => {
+  test('a registered AppError goes to the outside (409), an unknown code becomes INTERNAL_ERROR', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const locked = defineRoute(notesContract, () => {
       throw new AppError('NOTE_LOCKED');
@@ -122,7 +122,7 @@ describe('defineRoute en createApp', () => {
   });
 
   // ADR 0047 (OV-1): a generated handler throws NOT_IMPLEMENTED; only after session, input, role and permission.
-  test('een handler met NOT_IMPLEMENTED geeft 501 aan wie het recht heeft, 403 aan wie het niet heeft', async () => {
+  test('a handler with NOT_IMPLEMENTED gives 501 to whoever has the right, 403 to whoever does not', async () => {
     const todo = defineRoute(notesContract, () => {
       throw new AppError('NOT_IMPLEMENTED');
     });
@@ -133,15 +133,15 @@ describe('defineRoute en createApp', () => {
     expect([denied.status, await codeOf(denied)]).toStrictEqual([403, 'FORBIDDEN']);
   });
 
-  test('createApp weigert een route die niet uit defineRoute komt', () => {
+  test('createApp refuses a route that does not come from defineRoute', () => {
     const fake = unsafeCast<RouteDef>(
       { contract: notesContract, check: () => ({ ok: true }), handler: () => ({}) },
-      'test: bewust een route buiten defineRoute om',
+      'test: deliberately a route outside defineRoute',
     );
-    expect(() => createApp({ routes: [fake] })).toThrow('alleen routes uit defineRoute');
+    expect(() => createApp({ routes: [fake] })).toThrow('only routes from defineRoute');
   });
 
-  test('defineContract eist .strict() input, een pad zonder /api en een bestaande permissie', () => {
+  test('defineContract demands .strict() input, a path without /api and an existing permission', () => {
     const base = { method: 'GET', output: z.null() } as const;
     expect(() => defineContract({ ...base, path: '/a', input: z.object({}), permission: 'notes:read' })).toThrow(
       '.strict()',

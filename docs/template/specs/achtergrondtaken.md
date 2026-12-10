@@ -178,7 +178,7 @@ above), C builds on B and D on C, and each part keeps its own acceptance criteri
   remaining time until the deadline (`closeWithin(max(0, rest))`). At the deadline running connections are cut; with that the drain has
   finished. Closing counts as successful if `onStopped` has finished within the remaining time; with remaining time 0 that is only an
   `onStopped` that finishes immediately (without I/O), so with real pools a request that hangs until the deadline ends in the deadline error.
-  That error is `bronnen niet gesloten binnen <n> ms`, with `<n>` = `shutdownTimeoutMs` (the whole deadline, not the remaining time); a
+  That error is `resources not closed within <n> ms`, with `<n>` = `shutdownTimeoutMs` (the whole deadline, not the remaining time); a
   hanging batch rolls back when the process ends. Error precedence: if `onStopping` fails, `stop()` returns that error (after `onStopped`);
   otherwise, if the deadline has passed, the deadline error; otherwise the error of `onStopped`. `stop()` is idempotent: a second signal starts no second
   deadline and does not call `onStopping` and `onStopped` again. `onStopping` is optional in `ServeOptions`; without it the
@@ -332,7 +332,7 @@ n/a — parts A to D are built; the shape is in the files that "Also affects" an
 - **jobs/AC-45** — Withdrawn by ADR 0049 (point 3, owner decision 2026-11-11: readiness does not depend on the jobs connection). Was:
   `pingAll` and a second readiness ping as `app_jobs`.
 - **jobs/AC-46** — One deadline (`shutdownTimeoutMs` T, in the test at least 200 ms): if a request is held until after the deadline and
-  closing the resources hangs, `stop()` fails with `bronnen niet gesloten binnen T ms` within T + 100 ms after `stop()`, not
+  closing the resources hangs, `stop()` fails with `resources not closed within T ms` within T + 100 ms after `stop()`, not
   after 2T. If the request is released at T/2 and closing hangs, `stop()` also fails within T + 100 ms, not after 1.5T. A request that
   runs until after the deadline while closing succeeds: `onStopped` is called once and `stop()` succeeds.
   Test: `src/core/api/http/serve-deadline.test.ts`

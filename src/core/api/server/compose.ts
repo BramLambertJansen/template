@@ -122,7 +122,7 @@ export interface ComposedServer {
 // host, port or role name; the top-level await in src/api/server.ts prints it.
 function jobsStartupError(error: unknown): Error {
   return new Error(
-    `opstartcontrole: geen verbinding als app_jobs (${errorClass(error)}); controleer JOBS_DATABASE_URL en de rol (docs/operations/rollen.md)`,
+    `startup check: no connection as app_jobs (${errorClass(error)}); check JOBS_DATABASE_URL and the role (docs/operations/rollen.md)`,
   );
 }
 
@@ -187,8 +187,8 @@ function createStart({ parts, env, auth }: StartDeps, webApp: App, jobs: JobsCon
       });
     } catch (error) {
       await Promise.all([
-        closeAfterFailedStart(() => parts.closeDatabase(), 'opstart: sluiten databasepools mislukt'),
-        closeAfterFailedStart(() => auth.closePool(), 'opstart: sluiten auth-pool mislukt'),
+        closeAfterFailedStart(() => parts.closeDatabase(), 'startup: closing database pools failed'),
+        closeAfterFailedStart(() => auth.closePool(), 'startup: closing auth pool failed'),
       ]);
       throw error;
     }
@@ -206,12 +206,12 @@ export function composeServer<Services, Name extends string>(
   const withUser = guardWithUser(
     unsafeCast<WithUser>(
       parts.withUser,
-      'withUser geeft terug wat work teruggeeft; het type van parts mist alleen de generieke T',
+      'withUser returns what work returns; the type of parts only lacks the generic T',
     ),
   );
   const withJob = unsafeCast<WithJob>(
     parts.withJob,
-    'withJob geeft terug wat work teruggeeft; het type van parts mist alleen de generieke T',
+    'withJob returns what work returns; the type of parts only lacks the generic T',
   );
   const sendMail = parts.createMailer(env.smtpUrl, `no-reply@${new URL(env.appOrigin).hostname}`);
   // One instance for services, gateway, dev login and closing the pool.

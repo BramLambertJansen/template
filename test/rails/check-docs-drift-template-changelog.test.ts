@@ -8,5 +8,5 @@ test('release-versie/AC-10: docs/template-changelog.md bij een wijziging in src/
 });
 
 test('release-versie/AC-10: dezelfde codewijziging zonder de wijzigingenlijst geeft de waarschuwing wel', () => {
-  expect(driftWaarschuwing(['src/api/routes/notes.ts'])).toContain('src/ wijzigt (1 bestand)');
+  expect(driftWaarschuwing(['src/api/routes/notes.ts'])).toContain('src/ changes (1 file)');
 });

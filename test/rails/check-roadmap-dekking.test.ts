@@ -88,7 +88,7 @@ const specSleutels = (lijst: readonly Melding[]) =>
   lijst.map(({ key }) => key).filter((key) => key.startsWith('spec:'));
 const ROOD = [`spec:roadmap:${SPEC}`];
 const melding = (id: string) =>
-  `${SPEC}: wordt in deze PR volledig gebouwd en noemt ${id}, maar docs/roadmap.md wijzigt niet in deze PR`;
+  `${SPEC}: is fully built in this PR and names ${id}, but docs/roadmap.md does not change in this PR`;
 
 describe('AC-24: een spec die in deze PR volledig gebouwd wordt, wijzigt docs/roadmap.md mee', () => {
   test('gebouwd-zonder-nummer/AC-24: van deels naar gebouwd met roadmap-id en zonder roadmapwijziging: rood met de tekst uit de spec', async () => {

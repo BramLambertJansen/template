@@ -102,14 +102,14 @@ a ✗ and exit 1 for an older or unreadable version, also if `claude --version` 
 message in the context (`rails/hooks/lib/claude-versie.mjs`), but stays silent if `claude --version` fails or is missing. Without
 `claude` on the path, as in CI, the doctor skips the check. Both look at the `claude` on the path; with several
 installations that can be a different one than the one the session runs. In a cloud session without project hooks the role gate does
-not run (#462); `node scripts/kit/feiten.mjs` then reports that on stderr with `⚠ bewaking niet actief in deze sessie:`
+not run (#462); `node scripts/kit/feiten.mjs` then reports that on stderr with `⚠ safeguards inactive in this session:`
 (`scripts/kit/bewaking.mjs`, spec bewaking-zichtbaar): no recent metrics record of the metrics hook in `.git/agent-meting/` (or
 `METING_DIR` or `METRICS_DIR`; both set reports that error), or the directory above the repository is writable, so the Bash sandbox does not shield. The message blocks nothing;
 the session then claims no role gate or sandbox (R-WORK-23), runs destructive or adopted commands only
 in the cage (R-TOOL-03) and names it in the PR text.
 
 The metrics store recognizes a checkout or worktree by a readable Git `HEAD`. An empty `.git` directory that a sandbox creates as a
-placeholder is skipped. Without a real parent checkout or `METING_DIR`, `geen opslagmap` appears.
+placeholder is skipped. Without a real parent checkout or `METING_DIR`, `no storage directory` appears.
 
 ## Check first in a session
 
@@ -120,7 +120,7 @@ A session checks this first and stops on an error, before it explores anything:
 | Node, exact pnpm pin and installation files present | `node scripts/kit/feiten.mjs` gives no `✗ toolchain ontbreekt` (`scripts/kit/toolchain.mjs`) | setup script not run or failed; see Problemen |
 | Network from the Bash tool | `pnpm install --frozen-lockfile` succeeds | see Problemen, proxy |
 | Branch | `git branch --show-current` | see Branch name |
-| Project hooks and Bash sandbox active | `node scripts/kit/feiten.mjs` gives no `⚠ bewaking niet actief in deze sessie` | no stop: keep working without leaning on the role gate or sandbox, see the paragraph about #462 above |
+| Project hooks and Bash sandbox active | `node scripts/kit/feiten.mjs` gives no `⚠ safeguards inactive in this session` | no stop: keep working without leaning on the role gate or sandbox, see the paragraph about #462 above |
 
 Without the Node from `mise.toml` and dependencies, no check that provides evidence runs (`pnpm gate:fast`, `pnpm pr:verify`, `pnpm meting`).
 A handover to a cloud session therefore begins with a block **Requirements** with these three points.

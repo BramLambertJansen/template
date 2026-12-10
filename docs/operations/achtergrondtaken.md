@@ -41,7 +41,7 @@ log errors of the runner and the jobs and does not wait for the log writer (`src
 - **SIGTERM during a batch.** The runner stops together with the drain of running requests: it starts no new round or
   batch and waits for the running one. Then the pools close. All of it falls within one `SHUTDOWN_TIMEOUT_MS`
   (`src/core/api/http/serve.ts`, `stopOnce`); if the batch hangs until the deadline, the pools close anyway, stopping fails
-  with `bronnen niet gesloten binnen <n> ms` and the batch rolls back when the process ends (see above).
+  with `resources not closed within <n> ms` and the batch rolls back when the process ends (see above).
 - **The server does not start: the startup check fails.** Before starting, the server connects once as `app_jobs` (ADR 0049
   point 3). Check that the role exists, has `connect` and that `JOBS_DATABASE_URL` holds the credentials of `app_jobs` (not of
   another role). Readiness (`GET /api/ready`) does not depend on this. If this check or opening the listening port fails,

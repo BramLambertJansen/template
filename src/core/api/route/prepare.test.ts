@@ -16,7 +16,7 @@ import { defineRoute, errors, fakeDeps, notesContract } from './fixture.test-hel
 // app.consume_rate_limit; the test sets the role from user_roles.
 
 // Personal data in an error message: never in the response and never in the log.
-const GEHEIM = 'geheim alice@example.com select * from users';
+const GEHEIM = 'secret alice@example.com select * from users';
 
 interface PoolState {
   readonly outstanding: number;
@@ -49,7 +49,7 @@ function instrumentedPool(role: string | null, retryAfter: number) {
   };
   const pool = unsafeCast<Parameters<typeof createWithUser>[0]>(
     { connect },
-    'test: pg-drivergrens die connect en release telt',
+    'test: pg driver boundary that counts connect and release',
   );
   return { pool, state: (): PoolState => ({ ...counters }) };
 }
@@ -66,7 +66,7 @@ interface Options {
   readonly sessionStrength?: SessionStrength;
   readonly retryAfter?: number;
   // What prepare does: succeed with a value or fail with STORAGE_UNAVAILABLE.
-  readonly prepare?: 'slaagt' | 'faalt' | 'gewone-fout';
+  readonly prepare?: 'succeeds' | 'fails' | 'plain-error';
   // Whether the handler calls ctx.prepared().
   readonly usesPrepared?: boolean;
 }
@@ -75,7 +75,7 @@ function scenario({
   role,
   sessionStrength = 'password',
   retryAfter = 0,
-  prepare = 'slaagt',
+  prepare = 'succeeds',
   usesPrepared = true,
 }: Options) {
   const db = instrumentedPool(role, retryAfter);
@@ -84,18 +84,18 @@ function scenario({
     notesContract,
     async (ctx) => {
       seen.handlerCalls += 1;
-      const prepared: unknown = usesPrepared ? await ctx.prepared() : 'niet gevraagd';
-      return { id: ctx.input.id, by: typeof prepared === 'string' ? prepared : 'onbekend' };
+      const prepared: unknown = usesPrepared ? await ctx.prepared() : 'not asked';
+      return { id: ctx.input.id, by: typeof prepared === 'string' ? prepared : 'unknown' };
     },
     {
       prepare: (ctx) => {
         seen.prepareCalls += 1;
         seen.atPrepare = db.state();
         seen.prepareCtx = ctx;
-        if (prepare === 'gewone-fout') return Promise.reject(new Error(GEHEIM));
-        return prepare === 'faalt'
+        if (prepare === 'plain-error') return Promise.reject(new Error(GEHEIM));
+        return prepare === 'fails'
           ? Promise.reject(new AppError('STORAGE_UNAVAILABLE'))
-          : Promise.resolve('uit-prepare');
+          : Promise.resolve('from-prepare');
       },
     },
   );
@@ -115,20 +115,20 @@ async function outcome(response: Response): Promise<[number, string]> {
   return [response.status, response.ok ? 'ok' : parseErrorBody(body).code];
 }
 
-describe('files/AC-30: een route met prepare', () => {
-  test('files/AC-30: tijdens prepare is er geen open transactie en houdt het request geen verbinding uit de pool vast', async () => {
+describe('files/AC-30: a route with prepare', () => {
+  test('files/AC-30: during prepare there is no open transaction and the request holds no connection from the pool', async () => {
     const t = scenario({ role: 'user' });
 
     const response = await request(t.app, '/api/notes/n1');
 
-    expect(await response.json()).toStrictEqual({ id: 'n1', by: 'uit-prepare' });
+    expect(await response.json()).toStrictEqual({ id: 'n1', by: 'from-prepare' });
     expect(t.seen.prepareCalls).toBe(1);
     expect(t.seen.atPrepare).toMatchObject({ outstanding: 0, transactionOpen: false });
     // The first withUser (only the rate limit) is done and the second has not started yet.
     expect(t.seen.atPrepare?.connects).toBe(1);
   });
 
-  test('files/AC-30: na het request zijn alle verbindingen vrijgegeven na precies twee withUser-aanroepen', async () => {
+  test('files/AC-30: after the request all connections are released after exactly two withUser calls', async () => {
     const t = scenario({ role: 'user' });
 
     await request(t.app, '/api/notes/n1');
@@ -136,10 +136,10 @@ describe('files/AC-30: een route met prepare', () => {
     expect(t.db.state()).toStrictEqual({ outstanding: 0, transactionOpen: false, connects: 2, rateLimitCalls: 1 });
   });
 
-  test('files/AC-30: de rate limit telt precies één keer per request, ook als prepare faalt of de rol ontbreekt', async () => {
+  test('files/AC-30: the rate limit counts exactly once per request, also when prepare fails or the role is missing', async () => {
     const lopend = scenario({ role: 'user' });
-    const falend = scenario({ role: 'user', prepare: 'faalt' });
-    const zonderRol = scenario({ role: null, prepare: 'faalt' });
+    const falend = scenario({ role: 'user', prepare: 'fails' });
+    const zonderRol = scenario({ role: null, prepare: 'fails' });
 
     for (const t of [lopend, falend, zonderRol]) await request(t.app, '/api/notes/n1');
 
@@ -148,7 +148,7 @@ describe('files/AC-30: een route met prepare', () => {
     expect(zonderRol.db.state().rateLimitCalls).toBe(1);
   });
 
-  test('files/AC-30: een geblokkeerde rate limit geeft RATE_LIMITED vóór prepare en zonder tweede verbinding', async () => {
+  test('files/AC-30: a blocked rate limit gives RATE_LIMITED before prepare and without a second connection', async () => {
     const t = scenario({ role: 'user', retryAfter: 7 });
 
     const response = await request(t.app, '/api/notes/n1');
@@ -159,7 +159,7 @@ describe('files/AC-30: een route met prepare', () => {
     expect(t.db.state().connects).toBe(1);
   });
 
-  test('files/AC-30: ongeldige input geeft VALIDATION vóór prepare', async () => {
+  test('files/AC-30: invalid input gives VALIDATION before prepare', async () => {
     const t = scenario({ role: 'user' });
 
     const response = await request(t.app, '/api/notes/n1?extra=1');
@@ -171,7 +171,7 @@ describe('files/AC-30: een route met prepare', () => {
     expect(t.db.state().rateLimitCalls).toBe(1);
   });
 
-  test('files/AC-30: prepare krijgt input, actor zonder rol en services, en niets van de transactie', async () => {
+  test('files/AC-30: prepare gets input, actor without role and services, and nothing of the transaction', async () => {
     const t = scenario({ role: 'user' });
 
     await request(t.app, '/api/notes/n1');
@@ -185,8 +185,8 @@ describe('files/AC-30: een route met prepare', () => {
     expect(t.seen.prepareCtx).not.toHaveProperty('actor.role');
   });
 
-  test('files/AC-30: een gebruiker zonder rol krijgt FORBIDDEN en niet STORAGE_UNAVAILABLE, ook als prepare faalt', async () => {
-    const t = scenario({ role: null, prepare: 'faalt' });
+  test('files/AC-30: a user without a role gets FORBIDDEN and not STORAGE_UNAVAILABLE, also when prepare fails', async () => {
+    const t = scenario({ role: null, prepare: 'fails' });
 
     const response = await request(t.app, '/api/notes/n1');
 
@@ -195,8 +195,8 @@ describe('files/AC-30: een route met prepare', () => {
     expect(t.seen.handlerCalls).toBe(0);
   });
 
-  test('files/AC-30: een admin zonder MFA krijgt MFA_REQUIRED en niet STORAGE_UNAVAILABLE, ook als prepare faalt', async () => {
-    const t = scenario({ role: 'admin', sessionStrength: 'password', prepare: 'faalt' });
+  test('files/AC-30: an admin without MFA gets MFA_REQUIRED and not STORAGE_UNAVAILABLE, also when prepare fails', async () => {
+    const t = scenario({ role: 'admin', sessionStrength: 'password', prepare: 'fails' });
 
     const response = await request(t.app, '/api/notes/n1');
 
@@ -205,8 +205,8 @@ describe('files/AC-30: een route met prepare', () => {
     expect(t.seen.handlerCalls).toBe(0);
   });
 
-  test('files/AC-30: een admin met MFA en een falende prepare krijgt pas STORAGE_UNAVAILABLE als de handler ctx.prepared() aanroept', async () => {
-    const t = scenario({ role: 'admin', sessionStrength: 'mfa', prepare: 'faalt' });
+  test('files/AC-30: an admin with MFA and a failing prepare only gets STORAGE_UNAVAILABLE when the handler calls ctx.prepared()', async () => {
+    const t = scenario({ role: 'admin', sessionStrength: 'mfa', prepare: 'fails' });
 
     const response = await request(t.app, '/api/notes/n1');
 
@@ -214,18 +214,18 @@ describe('files/AC-30: een route met prepare', () => {
     expect(t.seen.handlerCalls).toBe(1);
   });
 
-  test('files/AC-30: een fout uit prepare komt niet in het antwoord als de handler ctx.prepared() niet aanroept', async () => {
-    const t = scenario({ role: 'user', prepare: 'faalt', usesPrepared: false });
+  test('files/AC-30: an error from prepare does not reach the response when the handler does not call ctx.prepared()', async () => {
+    const t = scenario({ role: 'user', prepare: 'fails', usesPrepared: false });
 
     const response = await request(t.app, '/api/notes/n1');
 
     expect(response.status).toBe(200);
-    expect(await response.json()).toStrictEqual({ id: 'n1', by: 'niet gevraagd' });
+    expect(await response.json()).toStrictEqual({ id: 'n1', by: 'not asked' });
     expect(t.seen.prepareCalls).toBe(1);
   });
 
-  test('files/AC-30: de foutbody van een falende prepare is alleen { code, requestId }', async () => {
-    const t = scenario({ role: 'user', prepare: 'faalt' });
+  test('files/AC-30: the error body of a failing prepare is only { code, requestId }', async () => {
+    const t = scenario({ role: 'user', prepare: 'fails' });
 
     const response = await request(t.app, '/api/notes/n1');
 
@@ -236,7 +236,7 @@ describe('files/AC-30: een route met prepare', () => {
   });
 });
 
-describe('files/AC-30: een fout uit prepare die de handler niet ophaalt', () => {
+describe('files/AC-30: an error from prepare the handler does not pick up', () => {
   const spy = vi.spyOn(console, 'error');
   beforeEach(() => {
     spy.mockImplementation(() => undefined);
@@ -245,8 +245,8 @@ describe('files/AC-30: een fout uit prepare die de handler niet ophaalt', () => 
     spy.mockReset();
   });
 
-  test('files/AC-30: een gewone Error geeft één logregel via logUnexpectedError (alleen de allowlist) en lekt niets in het antwoord', async () => {
-    const t = scenario({ role: 'user', prepare: 'gewone-fout', usesPrepared: false });
+  test('files/AC-30: an ordinary Error gives one log line through logUnexpectedError (only the allowlist) and leaks nothing into the response', async () => {
+    const t = scenario({ role: 'user', prepare: 'plain-error', usesPrepared: false });
 
     const response = await request(t.app, '/api/notes/n1');
 
@@ -264,8 +264,8 @@ describe('files/AC-30: een fout uit prepare die de handler niet ophaalt', () => 
     expect(JSON.stringify(spy.mock.calls)).not.toContain('.ts:');
   });
 
-  test('files/AC-30: een niet opgehaalde AppError logt niets', async () => {
-    const t = scenario({ role: 'user', prepare: 'faalt', usesPrepared: false });
+  test('files/AC-30: an AppError not picked up logs nothing', async () => {
+    const t = scenario({ role: 'user', prepare: 'fails', usesPrepared: false });
 
     const response = await request(t.app, '/api/notes/n1');
 
@@ -273,8 +273,8 @@ describe('files/AC-30: een fout uit prepare die de handler niet ophaalt', () => 
     expect(spy).not.toHaveBeenCalled();
   });
 
-  test('files/AC-30: een gewone Error die de handler wel ophaalt geeft INTERNAL_ERROR met alleen { code, requestId }', async () => {
-    const t = scenario({ role: 'user', prepare: 'gewone-fout' });
+  test('files/AC-30: an ordinary Error the handler does pick up gives INTERNAL_ERROR with only { code, requestId }', async () => {
+    const t = scenario({ role: 'user', prepare: 'plain-error' });
 
     const response = await request(t.app, '/api/notes/n1');
 
@@ -286,8 +286,8 @@ describe('files/AC-30: een fout uit prepare die de handler niet ophaalt', () => 
   });
 });
 
-describe('files/AC-30: een route zonder prepare gedraagt zich als voorheen', () => {
-  test('files/AC-30: één withUser-aanroep met de rate limit erin, en ctx.prepared bestaat niet', async () => {
+describe('files/AC-30: a route without prepare behaves as before', () => {
+  test('files/AC-30: one withUser call with the rate limit in it, and ctx.prepared does not exist', async () => {
     const db = instrumentedPool('user', 0);
     let keys: string[] = [];
     const route = defineRoute(notesContract, (ctx) => {

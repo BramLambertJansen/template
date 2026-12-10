@@ -222,7 +222,7 @@ describe('de kopie na init', () => {
     });
     expect(result.code).not.toBe(0);
     expect(result.alles).toContain('✗ check:new-resource: app:init faalde in de kopie');
-    expect(result.alles).toContain('✗ app:init: README.md: begint niet met');
+    expect(result.alles).toContain('✗ app:init: README.md: does not start with');
     expect(existsSync(marker)).toBe(false);
     expect(overgebleven(werkmap, PREFIX)).toEqual([]);
   });

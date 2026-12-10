@@ -62,8 +62,8 @@ const rows: Row[] = [
   { nr: 0, site: undefined, origin: `${APP_ORIGIN}/`, type: json, allowed: false },
 ];
 
-describe('CSRF-middleware (ADR 0041)', () => {
-  test.each(rows)('rij $nr: $method site=$site origin=$origin type=$type → toegestaan: $allowed', async (row) => {
+describe('CSRF middleware (ADR 0041)', () => {
+  test.each(rows)('row $nr: $method site=$site origin=$origin type=$type → allowed: $allowed', async (row) => {
     const response = await app.fetch(request(row));
 
     if (row.allowed) {
@@ -74,7 +74,7 @@ describe('CSRF-middleware (ADR 0041)', () => {
     }
   });
 
-  test('zonder appOrigin weigert de app elke Origin-header (veilige standaard)', async () => {
+  test('without appOrigin the app refuses every Origin header (safe default)', async () => {
     const response = await createApp().fetch(
       request({ nr: 2, site: undefined, origin: APP_ORIGIN, type: json, allowed: false }),
     );

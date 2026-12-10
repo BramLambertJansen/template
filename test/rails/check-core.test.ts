@@ -61,7 +61,7 @@ test('een commit die src/core wijzigt faalt', () => {
 
   const fouten = coreFouten(root, REFS);
   expect(fouten).toHaveLength(1);
-  expect(fouten[0]).toContain('wijzigt src/core/ buiten een template-merge');
+  expect(fouten[0]).toContain('changes src/core/ outside a template merge');
 });
 
 test('een nieuw bestand in src/core faalt ook', () => {
@@ -90,7 +90,7 @@ test('een template-merge met een eigen core-wijziging in de merge zelf faalt', (
 
   const fouten = coreFouten(root, REFS);
   expect(fouten).toHaveLength(1);
-  expect(fouten[0]).toContain('de merge wijzigt src/core/ zelf');
+  expect(fouten[0]).toContain('the merge changes src/core/ itself');
 });
 
 test('een template-merge plus een losse core-commit faalt op die commit', () => {
@@ -102,7 +102,7 @@ test('een template-merge plus een losse core-commit faalt op die commit', () => 
 
   const fouten = coreFouten(root, REFS);
   expect(fouten).toHaveLength(1);
-  expect(fouten[0]).toContain('buiten een template-merge');
+  expect(fouten[0]).toContain('outside a template merge');
 });
 
 test('een merge van een andere branch die src/core wijzigt faalt', () => {
@@ -116,7 +116,7 @@ test('een merge van een andere branch die src/core wijzigt faalt', () => {
   git(root, 'merge', '-q', '--no-edit', 'ander');
 
   const fouten = coreFouten(root, REFS);
-  expect(fouten.some((fout) => fout.includes('niet in template/main of main staat'))).toBe(true);
+  expect(fouten.some((fout) => fout.includes('not in template/main or main'))).toBe(true);
 });
 
 test('een merge van main die een eerdere template-merge meebrengt is groen', () => {
@@ -137,7 +137,7 @@ test('een onleesbare template/main faalt dicht', () => {
 
   const fouten = coreFouten(root, { ...REFS, template: 'refs/guard/template' });
   expect(fouten).toHaveLength(1);
-  expect(fouten[0]).toContain('niet te lezen');
+  expect(fouten[0]).toContain('cannot be read');
 });
 
 test.each([
@@ -168,7 +168,7 @@ test('een orphan-commit met eigen src/core, daarna gemerged met main, faalt', ()
   git(root, 'branch', '-q', '-f', 'werk', 'HEAD');
 
   const fouten = coreFouten(root, REFS);
-  expect(fouten.some((fout) => fout.includes('zonder ouder'))).toBe(true);
+  expect(fouten.some((fout) => fout.includes('without a parent'))).toBe(true);
 });
 
 test('een octopus-merge die src/core wijzigt faalt', () => {
@@ -183,7 +183,7 @@ test('een octopus-merge die src/core wijzigt faalt', () => {
   git(root, 'merge', '-q', '--no-edit', 'tmpl', 'derde');
 
   const fouten = coreFouten(root, REFS);
-  expect(fouten.some((fout) => fout.includes('buiten een template-merge'))).toBe(true);
+  expect(fouten.some((fout) => fout.includes('outside a template merge'))).toBe(true);
 });
 
 test('src/core verwijderen faalt', () => {

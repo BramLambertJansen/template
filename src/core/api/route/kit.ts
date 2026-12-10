@@ -38,12 +38,12 @@ export interface RouteDef<C extends Contract = Contract, Services = unknown> {
 
 // The handler of a route with prepare runs through route.prepare; createApp never calls this one.
 function prepareOnly(): never {
-  throw new Error('defineRoute: de handler van een route met prepare loopt alleen via prepare (createApp)');
+  throw new Error('defineRoute: the handler of a route with prepare runs only through prepare (createApp)');
 }
 
 // The handler of a partner route runs through route.partner; createApp never calls this one.
 function partnerOnly(): never {
-  throw new Error('definePartnerRoute: de handler loopt alleen via de partnerstap (createApp)');
+  throw new Error('definePartnerRoute: the handler runs only through the partner step (createApp)');
 }
 
 // ctx.prepared(): the value from prepare, or only here the kept error (role, permission, MFA and own-row check come

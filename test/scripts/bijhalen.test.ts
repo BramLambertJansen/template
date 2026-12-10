@@ -32,25 +32,25 @@ const MODULE = '../../scripts/kit/bijhalen.mjs';
 // A missing module becomes null, so every test fails on an assertion and not on loading.
 const mod: unknown = await import(MODULE).catch((): unknown => null);
 
-const GEBRUIK = 'Gebruik: node scripts/kit/bijhalen.mjs main | volg <ref> | terug';
+const GEBRUIK = 'Usage: node scripts/kit/bijhalen.mjs main | volg <ref> | terug';
 const SKILL = '.claude/skills/s/SKILL.md';
 const MELDING = {
-  vuil: '✗ bijhalen geweigerd: werkmap of index heeft wijzigingen; commit of herstel die eerst',
+  vuil: '✗ bijhalen refused: worktree or index has changes; commit or restore them first',
   lopendeMerge:
-    '✗ bijhalen geweigerd: er loopt al een merge (MERGE_HEAD); rond die af met git commit -F <bestand> of breek af met bijhalen.mjs terug',
-  losseHead: '✗ bijhalen geweigerd: HEAD staat niet op een branch',
-  geenCommit: (ref: string) => `✗ bijhalen geweigerd: ${ref} is geen commit`,
-  geenOpvolger: (ref: string) => `✗ bijhalen geweigerd: ${ref} is geen opvolger van HEAD; gebruik bijhalen.mjs main`,
-  achterloop: '✗ bijhalen geweigerd: HEAD loopt alleen achter op origin/main; gebruik bijhalen.mjs volg origin/main',
-  ongetrackt: '✗ bijhalen geweigerd: ongetrackte bestanden zouden overschreven worden:',
-  geenMerge: '✗ bijhalen geweigerd: er loopt geen merge; niets terug te zetten',
-  gewijzigd: '✗ bijhalen geweigerd: deze bestanden zijn na bijhalen gewijzigd; commit, herstel of bewaar ze eerst:',
-  symlink: '✗ bijhalen geweigerd: symlink of submodule op een gewijzigd pad:',
-  conflict: '✗ bijhalen: conflict in 1 bestand(en); er is niets veranderd:',
-  mergeTreeFaalt: '✗ bijhalen: git merge-tree faalt:',
-  nietsBij: '✓ niets bij te halen',
-  afgebroken: '✓ merge afgebroken; index en schrijfbare bestanden staan weer op HEAD',
-  blokKop: 'Beschermd, bijwerken met Edit (eigenaarakkoord)',
+    '✗ bijhalen refused: a merge is already in progress (MERGE_HEAD); finish it with git commit -F <file> or abort with bijhalen.mjs terug',
+  losseHead: '✗ bijhalen refused: HEAD is not on a branch',
+  geenCommit: (ref: string) => `✗ bijhalen refused: ${ref} is no commit`,
+  geenOpvolger: (ref: string) => `✗ bijhalen refused: ${ref} is no descendant of HEAD; use bijhalen.mjs main`,
+  achterloop: '✗ bijhalen refused: HEAD is only behind origin/main; use bijhalen.mjs volg origin/main',
+  ongetrackt: '✗ bijhalen refused: untracked files would be overwritten:',
+  geenMerge: '✗ bijhalen refused: no merge in progress; nothing to restore',
+  gewijzigd: '✗ bijhalen refused: these files changed after bijhalen; commit, restore or keep them first:',
+  symlink: '✗ bijhalen refused: symlink or submodule on a changed path:',
+  conflict: '✗ bijhalen: conflict in 1 file(s); nothing has changed:',
+  mergeTreeFaalt: '✗ bijhalen: git merge-tree fails:',
+  nietsBij: '✓ nothing to sync',
+  afgebroken: '✓ merge aborted; index and writable files are back at HEAD',
+  blokKop: 'Protected, update with Edit (owner approval)',
 };
 
 type Uitkomst<T> = { ok: true; waarde: T } | { ok: false; fout: string };
@@ -422,7 +422,7 @@ function blok(uit: string): BlokRegel[] {
   return uit.split('\n').flatMap((regel): BlokRegel[] => {
     const nieuw = /^(.+?) ← (.+)$/.exec(regel.trim());
     if (nieuw !== null) return [{ pad: String(nieuw[1]), tmp: String(nieuw[2]) }];
-    const weg = /^(.+) verwijderen \(eigenaar\)$/.exec(regel.trim());
+    const weg = /^(.+) delete \(owner\)$/.exec(regel.trim());
     return weg === null ? [] : [{ pad: String(weg[1]), tmp: null }];
   });
 }
@@ -472,7 +472,7 @@ describe('bijhalen: main (git-fixture)', () => {
   test('bijhalen/AC-4: main meldt de merge met de sha van origin/main en schrijft MERGE_MSG dat met Merge begint', () => {
     const { fix, uit } = naMain();
 
-    const sha = /✓ merge staat in de index \(MERGE_HEAD ([0-9a-f]{7,40})\)/.exec(uit)?.[1] ?? '';
+    const sha = /✓ merge is in the index \(MERGE_HEAD ([0-9a-f]{7,40})\)/.exec(uit)?.[1] ?? '';
     expect(sha).not.toBe('');
     expect(fix.origin.startsWith(sha)).toBe(true);
     expect(leesTekst(path.join(fix.dir, '.git/MERGE_MSG'))?.startsWith('Merge ')).toBe(true);
@@ -521,7 +521,7 @@ describe('bijhalen: conflict en merge-tree-fout (git-fixture)', () => {
 
     expect(r.status, r.uit).toBe(1);
     expect(r.uit).toContain(MELDING.mergeTreeFaalt);
-    expect(r.uit).toContain('er is niets veranderd');
+    expect(r.uit).toContain('nothing has changed');
     expect(r.uit).not.toContain('conflict in');
     expect(opname(fix)).toStrictEqual(voor);
     expect(existsSync(path.join(fix.dir, '.git/MERGE_HEAD'))).toBe(false);
@@ -687,7 +687,7 @@ describe('bijhalen: volg (git-fixture)', () => {
     expect(leesTekst(path.join(d, 'docs/nieuw/c.md'))).toBe('c nieuw\n');
     expect(leesTekst(path.join(d, SKILL))).toBe('skill oud\n');
     expect(existsSync(path.join(d, '.git/MERGE_HEAD'))).toBe(false);
-    expect(r.uit).toMatch(/✓ feat staat op [0-9a-f]{7,40}/);
+    expect(r.uit).toMatch(/✓ feat is at [0-9a-f]{7,40}/);
     expect(blok(r.uit)).toStrictEqual([{ pad: SKILL, tmp: tmpPad(fix, fix.origin, SKILL) }]);
     expect(leesTekst(tmpPad(fix, fix.origin, SKILL))).toBe('skill nieuw\n');
   });
@@ -828,8 +828,8 @@ describe('bijhalen: modus, symlinks en tmp-submap (git-fixture)', () => {
 });
 
 describe('bijhalen: extra dekking uit de bouwreview (git-fixture)', () => {
-  const SYMLINK_MELDING = '✗ bijhalen geweigerd: een map op het pad is een symlink:';
-  const TERUGGEZET = /✗ bijhalen: .+; alles is teruggezet/;
+  const SYMLINK_MELDING = '✗ bijhalen refused: a directory on the path is a symlink:';
+  const TERUGGEZET = /✗ bijhalen: .+; everything is restored/;
 
   test('bijhalen/AC-11: een na main gestagede eigen wijziging: terug weigert met dat pad en verandert niets', () => {
     const { fix } = naMain();
@@ -907,7 +907,7 @@ describe('bijhalen: extra dekking uit de bouwreview (git-fixture)', () => {
 
     const uit = teruggezet(fix, ['main']);
 
-    expect(uit).toContain('schrijven faalt');
+    expect(uit).toContain('writing fails');
     expect(leesTekst(path.join(fix.dir, 'docs/nieuw'))).toBe('geen map\n');
     expect(leesTekst(path.join(fix.dir, 'docs/a.md'))).toBe('a oud\n');
   });

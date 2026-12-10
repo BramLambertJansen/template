@@ -206,7 +206,7 @@ describe('roadmapMeldingen: meldteksten (letterlijk uit de spec)', () => {
       {
         key: 'roadmap:bewijs:5',
         message:
-          'docs/roadmap.md:5: vinkje zonder bewijs; zet er een testpad, checknaam (pnpm …) of PR-nummer (#…) achter',
+          'docs/roadmap.md:5: checkmark without evidence; put a test path, check name (pnpm …) or PR number (#…) after it',
       },
     ]);
   });
@@ -215,7 +215,7 @@ describe('roadmapMeldingen: meldteksten (letterlijk uit de spec)', () => {
     expect(await meldingenVoor('vinkje-pad-bestaat-niet')).toStrictEqual([
       {
         key: 'roadmap:pad:5:src/api/weg.ts',
-        message: 'docs/roadmap.md:5: vinkje noemt `src/api/weg.ts`, dat niet bestaat',
+        message: 'docs/roadmap.md:5: checkmark names `src/api/weg.ts`, which does not exist',
       },
     ]);
   });
@@ -231,7 +231,7 @@ describe('roadmapMeldingen: meldteksten (letterlijk uit de spec)', () => {
   test('spec noemt een roadmap-item maar de roadmap wijzigt niet', async () => {
     const [melding] = await meldingenVoor('spec-roadmapverwijzing-roadmap-ongewijzigd');
     expect(melding?.message).toMatch(
-      /^docs\/specs\/a\.md: wordt in deze PR volledig gebouwd en noemt .+, maar docs\/roadmap\.md wijzigt niet in deze PR$/,
+      /^docs\/specs\/a\.md: is fully built in this PR and names .+, but docs\/roadmap\.md does not change in this PR$/,
     );
   });
 });
@@ -298,7 +298,7 @@ describe('roadmapVanRepo (git-laag)', () => {
   test('een onleesbare basis faalt met "niet te lezen"', async () => {
     const meldingen = await vanRepo(REPO, 'bestaat-niet-ref');
     expect(meldingen.length).toBeGreaterThan(0);
-    expect(meldingen.map((melding) => melding.message).join('\n')).toContain('niet te lezen');
+    expect(meldingen.map((melding) => melding.message).join('\n')).toContain('cannot be read');
   });
 
   test('[ ] naar [x] in een commit op de branch zonder bewijs geeft roadmap:bewijs, met bewijs niets', async () => {
@@ -332,8 +332,8 @@ describe('roadmapVanRepo (git-laag)', () => {
 
 // --- CLI (roadmap/AC-15): node scripts/kit/check-roadmap.mjs in a temporary repo -------------------------------------
 
-const ZONDER_BEWIJS = 'vinkje zonder bewijs; ';
-const GROEN = '✓ check:roadmap: elk nieuw vinkje en elke gebouwde spec verwijst naar bewijs';
+const ZONDER_BEWIJS = 'checkmark without evidence; ';
+const GROEN = '✓ check:roadmap: every new checkmark and every built spec points to evidence';
 
 function cli(root: string, ci: boolean): { status: number | null; stdout: string; stderr: string } {
   const env = Object.fromEntries(Object.entries(process.env).filter(([naam]) => naam !== 'GITHUB_ACTIONS'));
@@ -386,13 +386,13 @@ describe('CLI node scripts/kit/check-roadmap.mjs', () => {
   test('geen origin/main, lokaal: exit 1 en "niet te lezen" met ✗', () => {
     const resultaat = cli(repoZonderOrigin(), false);
     expect(resultaat.status).toBe(1);
-    expect(resultaat.stderr).toContain('✗ check:roadmap: origin/main is niet te lezen; ');
+    expect(resultaat.stderr).toContain('✗ check:roadmap: origin/main cannot be read; ');
   });
 
   test('geen origin/main, in CI: exit 1 en "niet te lezen" met ::error::', () => {
     const resultaat = cli(repoZonderOrigin(), true);
     expect(resultaat.status).toBe(1);
-    expect(resultaat.stderr).toContain('::error::origin/main is niet te lezen; ');
+    expect(resultaat.stderr).toContain('::error::origin/main cannot be read; ');
     expect(resultaat.stderr).not.toContain('✗');
   });
 });

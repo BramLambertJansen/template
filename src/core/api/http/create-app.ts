@@ -131,7 +131,7 @@ async function readSession(c: Context, auth: AuthGateway): Promise<SessionInfo> 
 function servicesOf<Services>(config: { readonly services?: Services }): Services {
   return unsafeCast<Services>(
     config.services,
-    'AppConfig eist services zodra Services geen undefined toelaat; anders is undefined een geldige waarde',
+    'AppConfig requires services as soon as Services does not allow undefined; otherwise undefined is a valid value',
   );
 }
 
@@ -145,7 +145,7 @@ function routeHandler<Services>(
   const rateLimit = { bucket: category, windowSeconds: RATE_LIMIT_WINDOW_SECONDS, max: rateLimits[category] };
   return async (c: Context) => {
     const { auth, withUser } = config;
-    if (auth === undefined || withUser === undefined) throw new Error('createApp: routes vragen auth en withUser');
+    if (auth === undefined || withUser === undefined) throw new Error('createApp: routes need auth and withUser');
     const session = await readSession(c, auth);
     const raw = await readRawInput(c, contract.method);
     const services = servicesOf(config);
@@ -204,7 +204,7 @@ function routeHandler<Services>(
 // POST /api/dev/login-as (ADR 0043): the role is validated against the registry of the app; without a registry
 // createApp refuses at startup.
 function devLoginHandler(devLogin: DevLogin, roles: Roles | undefined) {
-  if (roles === undefined) throw new Error('createApp: devLogin vraagt roles (het rollenregister van de app)');
+  if (roles === undefined) throw new Error('createApp: devLogin needs roles (the role registry of the app)');
   const input = z.object({ rol: z.enum(roles.names) }).strict();
   return async (c: Context) => {
     const parsed = input.safeParse(await c.req.json().catch(() => null));
@@ -225,7 +225,7 @@ function assertNotReserved(label: string, path: string): void {
   const first = path.split('/')[1] ?? '';
   if (RESERVED_FIRST_SEGMENTS.includes(first) || first.startsWith(':')) {
     throw new Error(
-      `createApp: route ${label} botst met een corepad; het eerste segment mag geen health, ready, auth, dev, parameter of * zijn`,
+      `createApp: route ${label} clashes with a core path; the first segment may not be health, ready, auth, dev, a parameter or *`,
     );
   }
 }
@@ -247,7 +247,7 @@ function assertRoutePaths(routes: readonly { readonly contract: Pick<Contract, '
     for (const key of routeKeys(contract.method, contract.path)) {
       const first = seen.get(key);
       if (first !== undefined)
-        throw new Error(`createApp: dubbele route ${label} (zelfde methode en pad als ${first})`);
+        throw new Error(`createApp: duplicate route ${label} (same method and path as ${first})`);
       seen.set(key, label);
     }
   }
@@ -259,12 +259,11 @@ function checkConfig<Services>(config: BaseConfig<Services>): void {
   const invalid = invalidRateLimits(config.rateLimits ?? RATE_LIMIT_MAX);
   if (invalid.length > 0) {
     throw new Error(
-      `createApp: rate limit ${invalid.join(', ')} moet een geheel getal zijn van 1 t/m de harde grens uit core`,
+      `createApp: rate limit ${invalid.join(', ')} must be an integer from 1 up to and including the hard limit from core`,
     );
   }
   for (const route of config.routes ?? []) {
-    if (!isRouteDef(route))
-      throw new Error('createApp: alleen routes uit defineRoute of definePartnerRoute (ADR 0040)');
+    if (!isRouteDef(route)) throw new Error('createApp: only routes from defineRoute or definePartnerRoute (ADR 0040)');
     assertPartnerRoute(route, config.integrations);
   }
   assertRoutePaths(config.routes ?? []);
@@ -274,10 +273,10 @@ function checkConfig<Services>(config: BaseConfig<Services>): void {
   const keys = invalidFileLimits(files.limits, { hasStorage: files.service.available });
   if (keys.length > 0) {
     const pending = keys.includes('pendingTtlSeconds')
-      ? ' (pendingTtlSeconds moet groter zijn dan uploadUrlTtlSeconds)'
+      ? ' (pendingTtlSeconds must be greater than uploadUrlTtlSeconds)'
       : '';
     throw new Error(
-      `createApp: FILE_LIMITS ${keys.join(', ')} ongeldig: een positief geheel getal tot de harde grens uit core, allowedTypes niet leeg bij een adapter${pending}`,
+      `createApp: FILE_LIMITS ${keys.join(', ')} invalid: a positive integer up to the hard limit from core, allowedTypes not empty with an adapter${pending}`,
     );
   }
 }
