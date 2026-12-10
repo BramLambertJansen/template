@@ -358,7 +358,8 @@ the other templates and the issue form, and the last translation part ticks the 
 - [x] Part K: the role gate in `rails/hooks/lib` (A6) (`test/scripts/english-strings-k.test.ts`).
 - [x] Part L: the other `rails/hooks`, `rails/eslint`, `.claude/hooks`; 30 files at base eb57d97, 552 `string` and 0
       `testName` units (`test/scripts/english-strings-l.test.ts`).
-- [ ] Part M: `test/hooks` up to and including `test/hooks/rolhek-logscript.test.ts`.
+- [x] Part M: `test/hooks` up to and including `test/hooks/rolhek-logscript.test.ts`; 56 files at base 14804fb, 1272
+      `string` and 890 `testName` units (`test/scripts/english-strings-m.test.ts`).
 - [x] Part N: `test/hooks` after `test/hooks/rolhek-logscript.test.ts`; 62 files at base 624552a, 637 `string` and
       872 `testName` units (`test/scripts/english-strings-n.test.ts`).
 - [ ] Part O: `test/rails` up to and including `test/rails/eslint.test.ts`.
