@@ -29,7 +29,7 @@ review; an ADR adds nothing to that (owner decision 25-11-2026).
    | TypeScript | Newest version within the `peerDependencies` of the pinned typescript-eslint. |
 
 2. **A major goes via the major checklist** in the PR description. The checklist is in one place:
-   `.github/pull_request_template.md`, section "Majorchecklist".
+   `.github/pull_request_template.md`, section "Major checklist".
 3. **No ADR for a toolchain major**, not even if code or configuration changes along with it; the checklist and the
    review cover that. The general ADR rules of the framework still apply.
 4. **The source of the version** is `mise.toml` (Node) and `package.json` (pnpm in `packageManager`, TypeScript). Rules

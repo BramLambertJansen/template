@@ -1,82 +1,85 @@
 ---
-status: voorstel # voorstel | goedgekeurd | vervallen — architect of hoofdsessie zet de status in het voorstel, de merge door de eigenaar is het besluit (ADR 0046); gebouwd volgt uit de AC-dekking (ADR 0104)
+status: proposed # proposed | approved | withdrawn — the architect or the main session sets the status in the proposal, the owner's merge is the decision (ADR 0046); built follows from the AC coverage (ADR 0104)
 namespace: <resource>
 ---
 
 # <Feature>
 
-Elke kop hieronder blijft staan en heeft inhoud. Is een kop niet van toepassing, schrijf dan "n.v.t. — reden", bijvoorbeeld
-"n.v.t. — geen database." Een nieuwe of gewijzigde spec met een ontbrekende of lege kop maakt `pnpm ratchet` rood (spec
-spec-koppen). Inhoudelijk verplicht zodra het werk het raakt: Datawijzigingen (met grants) bij een migratie, Routes en
-foutcodes bij een route of permissie, Koppeling bij een externe dienst, Raakt ook bij risicowerk (R-WORK-04); de
-spec-review toetst of er niets ontbreekt. Ontbreekt een antwoord, dan vraagt de agent het.
+Every heading below stays and has content. If a heading does not apply, write "n/a — reason", for example
+"n/a — no database." A new or changed spec with a missing or empty heading turns `pnpm ratchet` red (spec
+spec-koppen). Mandatory in substance as soon as the work touches it: Data changes (with grants) for a migration, Routes
+and error codes for a route or permission, Integration for an external service, Also affects for risk work
+(R-WORK-04); the spec review checks that nothing is missing. If an answer is missing, the agent asks for it.
 
-## Doel
+## Goal
 
-<één zin>
+<one sentence>
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-## Routes en foutcodes
+## Routes and error codes
 
-| Methode | Pad | Permissie | Foutcodes |
+| Method | Path | Permission | Error codes |
 |---|---|---|---|
 
-Bij routes: beschrijf per padparameter de vorm, het contractschema, de foutcode en validatie vóór een externe aanroep.
-Leg de foutvolgorde en eventuele voor-stappen vast, met gecombineerde foutgevallen als acceptatiecriteria;
-zie "Padparameters en foutvolgorde" in `docs/gouden-pad.md`. Zonder routes: "n.v.t. — reden".
-Een nieuwe foutcode staat in een tabel `| Code | Plek | HTTP |`; een app-code krijgt altijd 409 van `statusFor`
-(`src/core/api/errors.ts`), en `pnpm ratchet` toetst de kolom HTTP daartegen.
+For routes: describe per path parameter the shape, the contract schema, the error code and validation before an external
+call. Fix the error order and any preceding steps, with combined error cases as acceptance criteria;
+see "Padparameters en foutvolgorde" in `docs/gouden-pad.md`. Without routes: "n/a — reason".
+A new error code goes in a table `| Code | Place | HTTP |`; an app code always gets 409 from `statusFor`
+(`src/core/api/errors.ts`), and `pnpm ratchet` checks the HTTP column against it.
 
-## Koppeling
+## Integration
 
-Zonder externe dienst: "n.v.t. — reden". Anders volgens de skill `nieuwe-koppeling` en het app-ADR dat de partner noemt.
-Indeling: machtiging, richting, ritme, gevoeligheid, kosten en quota, bron van waarheid; elke waarde gebouwd volgens
-`node scripts/kit/feiten.mjs koppelingen`. Per aanroep:
+Without an external service: "n/a — reason". Otherwise following the skill `nieuwe-koppeling` and the app ADR that names
+the partner. Classification: authorization, direction, cadence, sensitivity, cost and quotas, source of truth; every
+value built according to `node scripts/kit/feiten.mjs koppelingen`. Per call:
 
-| Methode | Padsjabloon | Time-out | Herhaalbaar | Schema | Foutcode |
+| Method | Path template | Timeout | Retryable | Schema | Error code |
 |---|---|---|---|---|---|
 
-## Kopieer de vorm van
+## Copy the shape of
 
-Per regel een bestaand pad uit `docs/gouden-pad.md` (accountbeheer) en wat je overneemt; `check-docs` controleert het pad.
+Per line an existing path from `docs/gouden-pad.md` (account management) and what you take over; `check-docs` checks the
+path.
 
-- `src/api/routes/accounts.ts` — <wat je overneemt>
+- `src/api/routes/accounts.ts` — <what you take over>
 
-## Hergebruik en UX
+## Reuse and UX
 
-- Bestaande componenten:
-- Staten per scherm: laden, leeg, fout, bezig, gelukt, verouderd
-- Alle zichtbare tekst letterlijk:
-- Focusvolgorde en toetsenbord:
+- Existing components:
+- States per screen: loading, empty, error, busy, success, stale
+- All visible text verbatim:
+- Focus order and keyboard:
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-Elk criterium eindigt met `Toets:` en het testbestand dat `<namespace>/AC-n` noemt, met `(nieuw)` erachter zolang het niet
-bestaat. Een nieuwe of gewijzigde AC zonder geldige `Toets:` maakt `pnpm ratchet` meteen rood. Noemt een test het id, dan
-is de AC gebouwd; in de PR die haar bouwt of wijzigt, moet het `Toets:`-pad dan bestaan, zonder `(nieuw)`, en het id
-noemen, anders is `pnpm ratchet` rood (spec ac-toets, AC-7). Is het bewijs alleen een CI-uitslag of een stap in de PR, dan is het geen
-criterium maar een regel in het Testplan.
+Every criterion ends with `Test:` and the test file that names `<namespace>/AC-n`, with `(new)` after it as long as it
+does not exist. A new or changed AC without a valid `Test:` turns `pnpm ratchet` red at once. When a test names the id,
+the AC is built; in the PR that builds or changes it, the `Test:` path must then exist, without `(new)`, and name the id,
+otherwise `pnpm ratchet` is red (spec ac-toets, AC-7). If the proof is only a CI result or a step in the PR, it is no
+criterion but a line in the Test plan.
 
-- **<namespace>/AC-1** — Gegeven … wanneer … dan … Toets: `test/<pad>.test.ts` (nieuw)
+- **<namespace>/AC-1** — Given … when … then … Test: `test/<path>.test.ts` (new)
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 |---|---|---|
 
-## Raakt ook
+## Also affects
 
-## Buiten scope
+## Out of scope
 
-## Testplan
+## Test plan
 
-## Open vragen
+## Open questions
 
-Een vraag zonder aanbeveling (de eigenaar kiest) blokkeert `goedgekeurd`; een vraag met aanbeveling mag blijven staan. `check-docs` telt elke regel in deze sectie met het waarschuwingsteken en "open" (ook met U+FE0F of hoofdletter, ook zonder opsommingsteken).
+A question without a recommendation (the owner chooses) blocks `approved`; a question with a recommendation may stay.
+`check-docs` counts every line in this section with the warning sign and "open" (also with U+FE0F or a capital, also
+without a bullet).
 
-- **OV-1 ⚠ open** — <vraag>; <opties> (geen aanbeveling: de eigenaar kiest)
-- **OV-2** — <vraag>; <opties>. Aanbeveling: <keuze en reden>
-- **OV-3 ✅ besloten** — <besluit en reden>
+- **OV-1 ⚠ open** — <question>; <options> (no recommendation: the owner chooses)
+- **OV-2** — <question>; <options>. Recommendation: <choice and reason>
+- **OV-3 ✅ decided** — <decision and reason>

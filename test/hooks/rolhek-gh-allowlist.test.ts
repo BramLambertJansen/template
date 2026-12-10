@@ -775,7 +775,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     (command) => {
       for (const role of SUBAGENTS) {
         expect(
-          run(command, role).deny.filter((melding) => melding.includes('variabel woord naast een gh-subcommando')),
+          run(command, role).deny.filter((melding) => melding.includes('variable word next to a gh subcommand')),
         ).toEqual([]);
       }
     },
@@ -1294,7 +1294,7 @@ describe('rolhek-vooraf/AC-2 (c) (B3): escape in een glob-klasse kan naar gh wij
 // Lesson #619, rolhek-vooraf/AC-4 (ADR 0086): the body of a heredoc with a quoted delimiter is literal for the
 // substitution finder; everything bash does run stays closed. The bash version is in the test name (#626).
 const BASH_VERSIE = spawnSync('bash', ['--version'], { encoding: 'utf8' }).stdout.split('\n')[0] ?? 'bash onbekend';
-const NIET_LETTERLIJK = 'een commandowoord dat niet letterlijk is';
+const NIET_LETTERLIJK = 'a command word that is not literal';
 
 function geweigerd(command: string, role?: string): boolean {
   return run(command, role).deny.some((melding) => melding.includes(NIET_LETTERLIJK));
@@ -1376,7 +1376,7 @@ describe('rolhek-vooraf/AC-4: aangehaalde heredoc is geen substitutie', () => {
 // and the CodeQL result (AC-5).
 describe('codeql-bewaking: brede github-match in subagentTokens', () => {
   const MELDING =
-    'subagent: GitHub-API met een token via curl/wget omzeilt de gh-allowlist; gebruik een lezende gh-opdracht';
+    'subagent: the GitHub API with a token via curl/wget bypasses the gh allowlist; use a reading gh command';
 
   test.each([
     'curl -H "Authorization: token x" https://raw.githubusercontent.com/o/r/main/f',

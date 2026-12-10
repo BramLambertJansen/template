@@ -9,11 +9,11 @@ import { totpCode } from './totp.ts';
 // Against the real Better Auth: test/auth/dev-login.int.test.ts.
 const roles = defineRoles({ planner: { beheer: false }, eigenaar: { beheer: true }, toezicht: { beheer: true } });
 const seedAccounts = {
-  user: { email: 'gebruiker@template.test', name: 'Lokale Gebruiker' },
-  admin: { email: 'admin@template.test', name: 'Lokale Beheerder' },
-  planner: { email: 'planner@template.test', name: 'Lokale Planner' },
-  eigenaar: { email: 'eigenaar@template.test', name: 'Lokale Eigenaar' },
-  toezicht: { email: 'toezicht@template.test', name: 'Lokaal Toezicht' },
+  user: { email: 'user@template.test', name: 'Local User' },
+  admin: { email: 'admin@template.test', name: 'Local Administrator' },
+  planner: { email: 'planner@template.test', name: 'Local Planner' },
+  eigenaar: { email: 'owner@template.test', name: 'Local Owner' },
+  toezicht: { email: 'supervision@template.test', name: 'Local Supervision' },
 };
 
 function fakeSteps(fail = false) {
@@ -21,7 +21,7 @@ function fakeSteps(fail = false) {
   const steps: DevAuthSteps = {
     signIn: (email, password, headers) => {
       calls.push({ step: 'signIn', body: { email, password }, cookie: headers.get('cookie') });
-      if (fail) return Promise.reject(new Error('dev-login: /sign-in/email mislukte (draait de seed?)'));
+      if (fail) return Promise.reject(new Error('dev-login: /sign-in/email failed (is the seed running?)'));
       return Promise.resolve(['__Host-auth.two_factor=tf1; Path=/; Secure; HttpOnly']);
     },
     verifyTotp: (code, headers) => {
@@ -32,10 +32,10 @@ function fakeSteps(fail = false) {
   return { steps, calls };
 }
 
-describe('createDevLogin met een rollenregister', () => {
-  test('rollenregister/AC-15: planner (geen beheer): alleen het wachtwoord van het seed-account van die rol, geen TOTP-stap', async () => {
+describe('createDevLogin with a role registry', () => {
+  test('rollenregister/AC-15: planner (not an admin role): only the password of the seed account of that role, no TOTP step', async () => {
     const { steps, calls } = fakeSteps();
-    const cookies = await createDevLogin(steps, { roles, seedAccounts })('planner', new Headers({ cookie: 'oud=1' }));
+    const cookies = await createDevLogin(steps, { roles, seedAccounts })('planner', new Headers({ cookie: 'old=1' }));
 
     expect(calls).toStrictEqual([
       { step: 'signIn', body: { email: 'planner@template.test', password: SEED_DEMO_WACHTWOORD }, cookie: null },
@@ -44,7 +44,7 @@ describe('createDevLogin met een rollenregister', () => {
   });
 
   test.each(['admin', 'eigenaar', 'toezicht'] as const)(
-    'rollenregister/AC-15: beheerrol %s: daarna de TOTP-stap met de ene sleutel voor elke beheerrol, de cookies naar de browser',
+    'rollenregister/AC-15: admin role %s: then the TOTP step with the one key for every admin role, the cookies to the browser',
     async (role) => {
       const { steps, calls } = fakeSteps();
       const cookies = await createDevLogin(steps, { roles, seedAccounts })(role, new Headers());
@@ -57,22 +57,22 @@ describe('createDevLogin met een rollenregister', () => {
     },
   );
 
-  test('rollenregister/AC-15: user: alleen het wachtwoord, ook al staat de rol in een register met beheerrollen', async () => {
+  test('rollenregister/AC-15: user: only the password, even though the role is in a registry with admin roles', async () => {
     const { steps, calls } = fakeSteps();
     await createDevLogin(steps, { roles, seedAccounts })('user', new Headers());
 
     expect(calls.map((call) => call.step)).toStrictEqual(['signIn']);
   });
 
-  test('rollenregister/AC-15: een rol waarvan het seed-account niet bestaat (seed niet gedraaid) faalt hard', async () => {
+  test('rollenregister/AC-15: a role whose seed account does not exist (seed not run) fails hard', async () => {
     const { steps } = fakeSteps(true);
 
     await expect(createDevLogin(steps, { roles, seedAccounts })('planner', new Headers())).rejects.toThrow(
-      'draait de seed?',
+      'is the seed running?',
     );
   });
 
-  test('rollenregister/AC-15: een beheerrol die al bij het wachtwoord faalt, vraagt geen TOTP-code', async () => {
+  test('rollenregister/AC-15: an admin role that already fails at the password does not ask for a TOTP code', async () => {
     const { steps, calls } = fakeSteps(true);
 
     await expect(createDevLogin(steps, { roles, seedAccounts })('eigenaar', new Headers())).rejects.toThrow();

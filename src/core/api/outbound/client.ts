@@ -131,7 +131,7 @@ export async function runCall<S extends z.ZodType, E extends number>(
   request: OutboundRequest<S, E>,
 ): Promise<OutboundResult<S, E>> {
   if (outboundForbidden()) {
-    throw new OutboundForbiddenError('client.call: geen partneraanroep binnen withUser of afterCommit (R-CODE-12)');
+    throw new OutboundForbiddenError('client.call: no partner call inside withUser or afterCommit (R-CODE-12)');
   }
   const call: Call<S, E> = { target, request, prepared: prepareCall(target, request) };
   const deadline = performance.now() + target.budgetMs;

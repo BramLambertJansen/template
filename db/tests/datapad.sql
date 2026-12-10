@@ -8,7 +8,7 @@ select plan(10);
 select is(
   (select rolsuper or rolbypassrls from pg_catalog.pg_roles where rolname = current_user),
   false,
-  'app_migrator is geen superuser en heeft geen BYPASSRLS'
+  'app_migrator is no superuser and has no BYPASSRLS'
 );
 
 create table app.datapad_probe (id integer primary key, owner text not null);
@@ -19,15 +19,15 @@ grant select on app.datapad_probe to app_authenticated, app_definer;
 select throws_ok(
   $$insert into app.datapad_probe values (1, 'a')$$,
   '42501', null,
-  'FORCE RLS: de eigenaar kan zonder policy niet invoegen'
+  'FORCE RLS: the owner cannot insert without a policy'
 );
 
 create policy datapad_probe_migrator_insert on app.datapad_probe for insert to app_migrator with check (true);
 select lives_ok(
   $$insert into app.datapad_probe values (1, 'a'), (2, 'b')$$,
-  'met een insert-policy kan de eigenaar invoegen'
+  'with an insert policy the owner can insert'
 );
-select is((select count(*)::integer from app.datapad_probe), 0, 'FORCE RLS: de eigenaar ziet zonder select-policy geen rijen');
+select is((select count(*)::integer from app.datapad_probe), 0, 'FORCE RLS: the owner sees no rows without a select policy');
 
 -- The pattern for data migrations (framework §6): a security definer function of app_definer.
 create function app.datapad_probe_count() returns integer
@@ -35,17 +35,17 @@ create function app.datapad_probe_count() returns integer
   as $$ select count(*)::integer from app.datapad_probe $$;
 alter function app.datapad_probe_count() owner to app_definer;
 
-select is(app.datapad_probe_count(), 0, 'app_definer ziet zonder eigen policy geen rijen');
+select is(app.datapad_probe_count(), 0, 'app_definer sees no rows without its own policy');
 create policy datapad_probe_definer_select on app.datapad_probe for select to app_definer using (owner = 'a');
-select is(app.datapad_probe_count(), 1, 'app_definer ziet alleen de rijen van zijn eigen policy');
+select is(app.datapad_probe_count(), 1, 'app_definer sees only the rows of its own policy');
 
-select is(has_schema_privilege('api_user', 'app', 'usage'), false, 'api_user (NOINHERIT) heeft zonder withUser() geen toegang tot schema app');
-select is(has_table_privilege('api_user', 'app.datapad_probe', 'select'), false, 'api_user kan de tabel niet lezen');
-select is(has_table_privilege('app_authenticated', 'app.datapad_probe', 'select'), true, 'app_authenticated wel (na SET LOCAL ROLE in withUser)');
+select is(has_schema_privilege('api_user', 'app', 'usage'), false, 'api_user (NOINHERIT) has no access to schema app without withUser()');
+select is(has_table_privilege('api_user', 'app.datapad_probe', 'select'), false, 'api_user cannot read the table');
+select is(has_table_privilege('app_authenticated', 'app.datapad_probe', 'select'), true, 'app_authenticated can (after SET LOCAL ROLE in withUser)');
 select is(
   (select count(*)::integer from information_schema.role_table_grants where grantee in ('api_user', 'PUBLIC') and table_schema in ('app', 'public')),
   0,
-  'api_user en PUBLIC hebben geen enkele tabelgrant'
+  'api_user and PUBLIC have no table grant at all'
 );
 
 select * from finish();

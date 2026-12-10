@@ -311,6 +311,9 @@ const hashOf = (files: { pad: string; inhoud: string }[]): string =>
 
 describe('generators: output is byte-equal to before phase 2', () => {
   test('english-conversion-expand/AC-27: new-resource writes the same spec skeleton', async () => {
+    // CHANGED (english-conversion-expand/AC-27, english-conversion-strings/AC-31): golden `newResourceSkeleton` follows the
+    // English spec skeleton scripts/kit/templates/spec.md.tmpl of phase 6 part Y (K5, D4 exception); was 5b34f8b8…2a65.
+    // AC text holds: the AC keeps the generator output byte-equal until phase 6, and part Y is that phase-6 change.
     const skeleton = await plan(resourceRoot(null), 'golden-items');
     expect(sha256(skeleton.bestanden[0]?.inhoud ?? '')).toBe(GOLDEN['newResourceSkeleton']);
   });
@@ -331,6 +334,9 @@ describe('generators: output is byte-equal to before phase 2', () => {
       ruleId('R-WERK-04'),
       'R-WERK-04',
     );
+    // CHANGED (english-conversion-expand/AC-27, english-conversion-strings/AC-31): goldens `specTemplate` (was
+    // 9d94b44f…252f) and `specSkeletonTemplate` (was 071b46ad…a21a) follow the English templates of phase 6 part Y (K5,
+    // D4 exception). AC text holds: the templates stay byte-equal until phase 6, and part Y is that phase-6 change.
     expect(sha256(specTemplate)).toBe(GOLDEN['specTemplate']);
     expect(sha256(readFileSync(path.join(ROOT, 'scripts/kit/templates/spec.md.tmpl'), 'utf8'))).toBe(
       GOLDEN['specSkeletonTemplate'],
@@ -338,6 +344,9 @@ describe('generators: output is byte-equal to before phase 2', () => {
   });
 
   test('english-conversion-expand/AC-27: the mini spec template is unchanged', () => {
+    // CHANGED (english-conversion-expand/AC-27, english-conversion-strings/AC-31): golden `specMini` follows the English
+    // docs/specs/_mini.md of phase 6 part Y (K5, D4 exception); was 872c5def…6bde. AC text holds: the template stays
+    // byte-equal until phase 6, and part Y is that phase-6 change.
     expect(sha256(readFileSync(path.join(ROOT, 'docs/specs/_mini.md'), 'utf8'))).toBe(GOLDEN['specMini']);
   });
 

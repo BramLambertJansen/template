@@ -75,9 +75,7 @@ describe('app-padtabel/AC-8 een basisobject zonder readOptional', () => {
     const { dir, sha } = repoMetApp();
     vi.stubEnv('RAILS_ANKER', sha);
 
-    expect(() => rolhekContext(dir, dir)).toThrow(
-      /geen gecontroleerde \.claude\/gates\.app\.json in het anker \(ADR 0045\)/,
-    );
+    expect(() => rolhekContext(dir, dir)).toThrow(/no checked \.claude\/gates\.app\.json in the anchor \(ADR 0045\)/);
   });
 
   test('app-padtabel/AC-8: buiten een hook telt het app-bestand als afwezig (geen gooi, geen app-rijen)', () => {

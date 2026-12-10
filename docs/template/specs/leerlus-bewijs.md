@@ -21,7 +21,7 @@ once this one is on main.
 
 | Role | Does | May not |
 |---|---|---|
-| main session | writes the section `## Leerpunt` in a PR that closes a lesson; files lessons via `gh` or, in the cloud, via the MCP tool for issues | write anything via MCP other than a lesson issue in the template repo |
+| main session | writes the section `## Lesson` in a PR that closes a lesson; files lessons via `gh` or, in the cloud, via the MCP tool for issues | write anything via MCP other than a lesson issue in the template repo |
 | reviewer | checks for `geen test: <reden>` whether the reason holds, and reports that as a finding | file or close anything (unchanged) |
 | CI job `leerpunt-bewijs` (own workflow `leerpunt-bewijs.yml`, `pull_request`) | runs the evidence file against base and head, without a token for the PR code | write anything; run code from the PR with a token or secrets |
 | workflow `leerpunt-check` | sets or removes the labels `leerpunt-onvolledig` and `leerpunt-zonder-bewijs`, with one comment | close, reopen, edit the body |
@@ -60,12 +60,12 @@ n/a for `docs/gouden-pad.md` (no resource); rail work follows existing shapes:
 - Section in the PR description, verbatim, one block per closed lesson:
 
   ```text
-  ## Leerpunt
+  ## Lesson
 
-  - #<nr>: trede <Type|Check|Gouden pad of generator>; bewijs <testpad>
-  - #<nr>: trede <Type|Check|Gouden pad of generator>; bewijs geen test: <reden met een integratie- of e2e-test>
-  - #<nr>: trede <Skill|Padregel|AGENTS.md>; bewijs baseline: zonder <a>/3, met 3/3 (<model>)
-  - #<nr>: trede <Skill|Padregel|AGENTS.md>; bewijs geen baseline: <reden>
+  - #<nr>: step <Type|Check|Golden path or generator>; evidence <test path>
+  - #<nr>: step <Type|Check|Golden path or generator>; evidence no test: <reason with an integration or e2e test>
+  - #<nr>: step <Skill|Path rule|AGENTS.md>; evidence baseline: without <a>/3, with 3/3 (<model>)
+  - #<nr>: step <Skill|Path rule|AGENTS.md>; evidence no baseline: <reason>
   ```
 
   The last two forms and the block `### Scenario #<nr>` are in spec [gedragsbaseline](gedragsbaseline.md) (ADR 0107).
@@ -112,7 +112,7 @@ n/a for `docs/gouden-pad.md` (no resource); rail work follows existing shapes:
   agreed; the job stays as above. Test: `test/scripts/leerpunt-bewijs.test.ts`
 - **leerlus-bewijs/AC-5** — The workflow `leerpunt-check` on `issues` (opened, edited, labeled, reopened) checks an issue with label
   `leerpunt` against `leerpunt.yml`: every heading present and in order, mandatory fields not empty (`_No response_` counts as empty),
-  `Soort` and `Voorstel voor de plek` exactly one option. On errors: label `leerpunt-onvolledig` and the comment from "Reuse and UX";
+  `Kind` and `Proposed place` exactly one option. On errors: label `leerpunt-onvolledig` and the comment from "Reuse and UX";
   without errors: label removed. Table test per error with real bodies, also #424, #487, #500 and #504 as shape.
   Test: `test/scripts/leerpunt-check.test.ts`
 - **leerlus-bewijs/AC-6** — On `closed` of a lesson: without a merged PR that closes the issue (GraphQL
@@ -128,8 +128,8 @@ n/a for `docs/gouden-pad.md` (no resource); rail work follows existing shapes:
   PR description only via `env` or a file). Test: `test/rails/leerpunt-workflow.test.ts`
 - **leerlus-bewijs/AC-8** — The skill `opleveren` step 8 names the MCP write path for the cloud (creating with label
   `leerpunt` and the same body, template repo only; since ADR 0101 also updating, closing as duplicate and labels according to
-  AC-14; was "creating only") and the section `## Leerpunt`; `.github/pull_request_template.md` has the
-  section `## Leerpunt` with the line form. `docs/framework.md` R-SEC-09, R-ROLE-12 and R-WORK-13, `AGENTS.md` (rule on external
+  AC-14; was "creating only") and the section `## Lesson`; `.github/pull_request_template.md` has the
+  section `## Lesson` with the line form. `docs/framework.md` R-SEC-09, R-ROLE-12 and R-WORK-13, `AGENTS.md` (rule on external
   services) and `CLAUDE.md` ("MCP alleen read-only") name the exception with ADR 0078. The role gate keeps asking on the MCP issue tool
   (ask); `mcpLezen` in `.claude/gates.json` does not change. Test: `test/rails/opleveren-skill.test.ts`
 - **leerlus-bewijs/AC-9** — The pre-sorting is a prompt in `docs/operations/leerpunten-voorsorteren.md`, without
@@ -171,12 +171,12 @@ n/a for `docs/gouden-pad.md` (no resource); rail work follows existing shapes:
   `test/scripts/leerpunt-duplicaat.test.ts`, `test/scripts/leerpunt-doel-ontbreekt.test.ts`
 - **leerlus-bewijs/AC-14** — The skill `opleveren` step 8 names, before filing, the search for affected open lessons
   (`gh issue list … --label leerpunt --state open --search`) and per affected lesson the three outcomes `opgelost` (via
-  `Closes #<nr>` and `## Leerpunt`, already in the PR), `deels` and `zelfde les opnieuw`, with the closing line "no open lesson touched"; the
+  `Closes #<nr>` and `## Lesson`, already in the PR), `deels` and `zelfde les opnieuw`, with the closing line "no open lesson touched"; the
   target check before every write action (`gh issue view <nr> … --json labels`); the three gh forms in the form from AC-12; for a
   duplicate first `gh issue comment` with `duplicaat van #<nr>` and then `gh issue close --duplicate-of`; and in the cloud the
   MCP issue tool for the same actions plus labels, never `leerpunt`, `leerpunt-onvolledig` or `leerpunt-zonder-bewijs`. Because
   step 8 runs after the merge, CI loop until green step 1 also names the search before opening the PR, with `Closes #<nr>` and
-  `## Leerpunt` for a resolved lesson, only in the template: in an app never a closing keyword (`#<nr>` points there
+  `## Lesson` for a resolved lesson, only in the template: in an app never a closing keyword (`#<nr>` points there
   to an app issue), the outcome is `deels` or a comment (ADR 0101 point 6, Revised). Test: `test/rails/leerpunt-bijwerken-docs.test.ts`
 - **leerlus-bewijs/AC-15** — Changed by ADR 0109 (AC-21): `AGENTS.md` says "sluiten" instead of "sluiten als
   duplicaat"; the reference to 0101 stays. Otherwise unchanged: `docs/framework.md` R-WORK-13, R-ROLE-07, R-ROLE-12 and R-SEC-09 and `AGENTS.md` (rule on external

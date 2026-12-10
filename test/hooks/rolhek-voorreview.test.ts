@@ -90,8 +90,8 @@ describe('gate-pad buiten voorReview: toegestaan met melding (hoofdsessie en dev
 
       expect([decision.deny, decision.ask]).toStrictEqual([[], []]);
       const melding = decision.context.join('\n');
-      expect(melding).toContain('beschermd pad');
-      expect(melding).toContain('noem het in de PR');
+      expect(melding).toContain('gate path');
+      expect(melding).toContain('name it in the PR');
     },
   );
 
@@ -99,7 +99,7 @@ describe('gate-pad buiten voorReview: toegestaan met melding (hoofdsessie en dev
     const decision = run(edit('docs/adr/0001-x.md', ['# x', '# y']));
 
     expect([decision.deny, decision.ask]).toStrictEqual([[], []]);
-    expect(decision.context.join('\n')).toContain('noem het in de PR');
+    expect(decision.context.join('\n')).toContain('name it in the PR');
   });
 
   test.each([
@@ -109,7 +109,7 @@ describe('gate-pad buiten voorReview: toegestaan met melding (hoofdsessie en dev
     { command: "sed -i 's/a/b/' docs/roadmap.md", agent: undefined },
   ])('Bash $command ($agent): geen ask of deny', ({ command, agent }) => {
     expect(['context', 'allow']).toContain(verdict(bash(command, agent)));
-    expect(run(bash(command, agent)).context.join('\n')).toContain('beschermd pad');
+    expect(run(bash(command, agent)).context.join('\n')).toContain('gate path');
   });
 });
 
@@ -124,7 +124,7 @@ describe('src/api/app.ts en src/shared/permissions.ts: geen gate meer', () => {
     const decision = run(write(file, 'x', agent));
 
     expect([decision.deny, decision.ask]).toStrictEqual([[], []]);
-    expect(decision.context.join('\n')).not.toContain('beschermd pad');
+    expect(decision.context.join('\n')).not.toContain('gate path');
   });
 });
 

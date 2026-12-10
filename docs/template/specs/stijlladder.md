@@ -137,7 +137,7 @@ never to accessibility or to the rails. Core stays closed in an app (R-ARCH-07):
 |---|---|
 | A variant (rung 4) later turns out to be needed in two apps | lesson to the template; the app keeps its variant until the template update supplies it, after that the row is dropped |
 | An own component is deleted | the row disappears in the same PR, otherwise the check fails |
-| The design uses a typeface without a licence for self-hosting | do not adopt; in "Bewust buiten" with the reason (spec semantische-tokens) |
+| The design uses a typeface without a licence for self-hosting | do not adopt; in "Deliberately left out" with the reason (spec semantische-tokens) |
 | The owner supplies a new design in the middle of a project | mode "bestaande stijl plus referentie" of the skill; the register stays, rows change only when the part changes |
 | An agent without the skill (other runtime) | the check and the rails apply in CI; the invitation is only an instruction (R-WORK-23) |
 | A part fits on rung 3 but the agent builds rung 4 | the check does not see that; the reviewer checks it (checklist) |

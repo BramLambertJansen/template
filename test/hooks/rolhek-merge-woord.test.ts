@@ -31,9 +31,9 @@ function verdict(command: string) {
 }
 
 // The refusal of a `--head` with merge is the safety net on the raw text (`rawForbidden`); the hint comes after it.
-const WS04 = 'mergen of goedkeuren via gh of …/pulls/ is voor elke rol verboden (vangnet op de ruwe tekst, WS-04)';
+const WS04 = 'merging or approving via gh or …/pulls/ is forbidden for every role (safety net on the raw text, WS-04)';
 // CHANGED (english-conversion-expand/AC-30): the id in the hook message is resolved through ruleId
-const AANWIJZING = `het woord merge in een branchnaam telt hier mee (${ruleId('R-ROL-11')}): kies een branchnaam zonder dat woord (spec rolhek-leerpunten/AC-5)`;
+const AANWIJZING = `the word merge in a branch name counts here (${ruleId('R-ROLE-11')}): choose a branch name without that word (spec rolhek-leerpunten/AC-5)`;
 
 describe('rolhek-leerpunten/AC-5 nieuw gedrag: de weigering van --head met merge krijgt een aanwijzing', () => {
   const HEAD = 'gh pr create --head chore/iets-uit-merge --title "fix: x" --body-file f.md';

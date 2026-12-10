@@ -144,10 +144,10 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
   violation `docs:normen:geen-basis` with the text from spec gate-basis (revised by gate-basis, previously a "let op"
   locally).
 - Role gate, every role:
-  `<pad>: status: gebouwd schrijft niemand meer; gebouwd volgt uit de AC-dekking op main (ADR 0104)`.
+  `<pad>: no one writes status built any more; built follows from the AC coverage on main (ADR 0104)`.
 - The two existing role gate refusals lose their tail `; status: gebouwd zetten hoofdsessie en architect in de bouw-PR (ADR 0095)`:
-  `<pad>: deze statusovergang heeft geen geldig besluit uit de vertrouwde basis` and
-  `<pad>: een eigenaarstatus of de inhoud van een goedgekeurde spec schrijven alleen architect en hoofdsessie (ADR 0046 punt 6)`.
+  `<pad>: this status transition has no valid decision from the trusted base` and
+  `<pad>: only the architect and the main session write an owner status or the content of an approved spec (ADR 0046 point 6)`.
 - `feiten specs`: the status column shows `gebouwd`, `deels <n>/<m>` or the owner status; `--json` gives per spec
   `{ spec, status, stand, gebouwd, levend }` with `gebouwd` and `levend` as counts. The count line counts per state.
 - The header line of `docs/specs/_template.md` becomes:
@@ -196,7 +196,7 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
 - **gebouwd-zonder-nummer/AC-14** — The section
   `## Spec review mode` in `.claude/agents/reviewer.md` applies to every spec in the PR (not only for a migration, route or
   permission) and asks for a judgement on "critical"; the first two headings of `.github/pull_request_template.md` are
-  `## In gewone taal` (lay explanation: what, why, gain) and `## Spec`. Test: `test/rails/spec-en-bouw.test.ts`
+  `## In plain words` (lay explanation: what, why, gain) and `## Spec`. Test: `test/rails/spec-en-bouw.test.ts`
 - **gebouwd-zonder-nummer/AC-15** — Withdrawn by ADR 0104 point 6 (there is nothing left to forget). Was: the message
   `vergeten-gebouwd` when a PR adds a test for a spec that is still `goedgekeurd` or an AC with a marker.
 - **gebouwd-zonder-nummer/AC-16** — Given a tree with specs and test files, when `acDekking` runs, then per spec:
@@ -234,7 +234,7 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
   `status: gebouwd` (with any comment) to `status: goedgekeurd` with otherwise equal content, and a change elsewhere in
   a spec with an unchanged old `gebouwd` line according to the rules for `goedgekeurd`. The developer gets
   `status: gebouwd` to `status: goedgekeurd` refused by `recordedStatus` with the shortened text
-  `<pad>: deze statusovergang heeft geen geldig besluit uit de vertrouwde basis`, because `canRecordStatus` gives `false`
+  `<pad>: this status transition has no valid decision from the trusted base`, because `canRecordStatus` gives `false`
   for it. `beslisOvergang` never again gives the outcome `gebouwd`.
   Test: `test/hooks/rolhek-gebouwd-afgeleid.test.ts`
 - **gebouwd-zonder-nummer/AC-21** — Given an AC line `- **<ns>/AC-n** (nog niet gebouwd)` that was not like that on the merge-base

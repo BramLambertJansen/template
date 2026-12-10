@@ -28,7 +28,7 @@ describe('schrijven in .git is verboden voor elke rol', () => {
     (agent) => {
       const decision = decide(write(`${ROOT}/.git/config`, agent), basis);
 
-      expect(decision.deny.join('\n')).toMatch(/\.git is verboden/);
+      expect(decision.deny.join('\n')).toMatch(/\.git is forbidden/);
     },
   );
 
@@ -46,14 +46,14 @@ describe('schrijven in .git is verboden voor elke rol', () => {
   test.each([`${ROOT}/.github/CODEOWNERS`, `${ROOT}/.gitignore`, `${ROOT}/docs/.gitkeep`, `${ROOT}/src/x.git.ts`])(
     '%s is geen .git-map en geeft geen .git-deny',
     (file) => {
-      expect(decide(write(file), basis).deny.join('\n')).not.toMatch(/\.git is verboden/);
+      expect(decide(write(file), basis).deny.join('\n')).not.toMatch(/\.git is forbidden/);
     },
   );
 
   test('met de onderhoudsmodus aan blijft de deny staan', () => {
     const decision = decide(write(`${ROOT}/.git/config`), { ...basis, onderhoud: true });
 
-    expect(decision.deny.join('\n')).toMatch(/\.git is verboden/);
+    expect(decision.deny.join('\n')).toMatch(/\.git is forbidden/);
   });
 });
 
@@ -98,14 +98,14 @@ describe('schrijven in .git via Bash is verboden voor elke rol', () => {
     'rm -f .git/refs/remotes/origin/main',
   ])('%s geeft een deny', (command) => {
     for (const agent of [undefined, 'developer']) {
-      expect(decide(bash(command, agent), { ...basis, onderhoud: true }).deny.join('\n')).toMatch(/\.git is verboden/);
+      expect(decide(bash(command, agent), { ...basis, onderhoud: true }).deny.join('\n')).toMatch(/\.git is forbidden/);
     }
   });
 
   test.each(['echo x >> .gitignore', 'cp a.txt .github/x.txt', 'ls .git', 'git status'])(
     '%s geeft geen .git-deny',
     (command) => {
-      expect(decide(bash(command), { ...basis, onderhoud: true }).deny.join('\n')).not.toMatch(/\.git is verboden/);
+      expect(decide(bash(command), { ...basis, onderhoud: true }).deny.join('\n')).not.toMatch(/\.git is forbidden/);
     },
   );
 });

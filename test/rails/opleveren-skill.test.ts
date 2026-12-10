@@ -204,7 +204,7 @@ describe('leerlus: framework en ST-09-protocol', () => {
 
 describe('leerlus-bewijs/AC-8 MCP in de cloud en de sectie Leerpunt', () => {
   // CHANGED (spec agent-recepten AC-8, lesson #807): the MCP write route goes to template.repository.
-  test('leerlus-bewijs/AC-8: de slotstap noemt de MCP-schrijfweg en de sectie ## Leerpunt', () => {
+  test('leerlus-bewijs/AC-8: de slotstap noemt de MCP-schrijfweg en de sectie ## Lesson', () => {
     // GEWIJZIGD (english-conversion-rulebook/AC-18): step 8 slice and the English sentence on the MCP route.
     const stap = flat(stap8(skill));
     // CHANGED (ADR 0101, leerlus-bewijs/AC-14): the MCP tool may also update a lesson and close it as a duplicate;
@@ -212,17 +212,21 @@ describe('leerlus-bewijs/AC-8 MCP in de cloud en de sectie Leerpunt', () => {
     expect(stap).toMatch(
       /MCP tool for issues \(create, comment, update\), only to template\.repository: create with label leerpunt/,
     );
-    expect(stap).toContain('## Leerpunt');
+    // CHANGED (leerlus-bewijs/AC-8): the section and line forms are English (spec english-conversion-strings, part Z); was '## Leerpunt',
+    // '- #<nr>: trede <Type|Check|Gouden pad of generator>; bewijs <testpad>' and 'bewijs geen test: <reden>'.
+    expect(stap).toContain('## Lesson');
     // CHANGED (spec gedragsbaseline AC-7, ADR 0107): the line with a test path names only the steps with a test.
-    expect(stap).toContain('- #<nr>: trede <Type|Check|Gouden pad of generator>; bewijs <testpad>');
-    expect(stap).toContain('bewijs geen test: <reden>');
+    expect(stap).toContain('- #<nr>: step <Type|Check|Golden path or generator>; evidence <test path>');
+    expect(stap).toContain('evidence no test: <reason>');
   });
 
-  test('leerlus-bewijs/AC-8: het PR-sjabloon heeft de sectie ## Leerpunt met de regelvorm', () => {
+  test('leerlus-bewijs/AC-8: het PR-sjabloon heeft de sectie ## Lesson met de regelvorm', () => {
     const sjabloon = readFileSync('.github/pull_request_template.md', 'utf8');
-    expect(sjabloon).toMatch(/^## Leerpunt$/m);
+    // CHANGED (leerlus-bewijs/AC-8): the section and line form are English (spec english-conversion-strings, part Z); was /^## Leerpunt$/m and
+    // '- #<nr>: trede <Type|Check|Gouden pad of generator>; bewijs <testpad>'.
+    expect(sjabloon).toMatch(/^## Lesson$/m);
     // CHANGED (spec gedragsbaseline AC-7, ADR 0107): Skill, Padregel and AGENTS.md prove with a baseline.
-    expect(sjabloon).toContain('- #<nr>: trede <Type|Check|Gouden pad of generator>; bewijs <testpad>');
+    expect(sjabloon).toContain('- #<nr>: step <Type|Check|Golden path or generator>; evidence <test path>');
   });
 });
 

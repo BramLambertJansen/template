@@ -38,15 +38,15 @@ async function upstreamCode(promise: Promise<unknown>): Promise<string> {
     () => null,
     (reason: unknown) => reason,
   );
-  if (!(error instanceof AppError)) throw new Error(`verwacht een AppError, kreeg ${String(error)}`);
+  if (!(error instanceof AppError)) throw new Error(`expected an AppError, got ${String(error)}`);
   expect(error.cause).toBeUndefined();
   return error.code;
 }
 
 const cancelSpy = () => vi.spyOn(ReadableStream.prototype, 'cancel');
 
-describe('uitgaande-client/AC-3: POST zonder sleutel wordt niet herhaald', () => {
-  test('uitgaande-client/AC-3: een 503 geeft na 1 aanroep UPSTREAM_UNAVAILABLE', async () => {
+describe('uitgaande-client/AC-3: POST without a key is not retried', () => {
+  test('uitgaande-client/AC-3: a 503 gives UPSTREAM_UNAVAILABLE after 1 call', async () => {
     const partner = await partnerWith({ 'POST /orders': [{ status: 503 }, { status: 201, json: { id: 'o-1' } }] });
     const client = createOutboundClient(configFor(partner));
 
@@ -58,7 +58,7 @@ describe('uitgaande-client/AC-3: POST zonder sleutel wordt niet herhaald', () =>
     expect(partner.calls('POST /orders')).toBe(1);
   });
 
-  test('uitgaande-client/AC-3: een verbroken verbinding geeft na 1 aanroep UPSTREAM_UNAVAILABLE', async () => {
+  test('uitgaande-client/AC-3: a broken connection gives UPSTREAM_UNAVAILABLE after 1 call', async () => {
     const partner = await partnerWith({ 'POST /orders': [{ destroy: true }, { status: 201, json: { id: 'o-1' } }] });
     const client = createOutboundClient(configFor(partner));
 
@@ -71,8 +71,8 @@ describe('uitgaande-client/AC-3: POST zonder sleutel wordt niet herhaald', () =>
   });
 });
 
-describe('uitgaande-client/AC-4: POST met sleutel wordt herhaald met dezelfde Idempotency-Key', () => {
-  test('uitgaande-client/AC-4: eerst 503, dan 201: slaagt na 2 aanroepen met dezelfde sleutel', async () => {
+describe('uitgaande-client/AC-4: POST with a key is retried with the same Idempotency-Key', () => {
+  test('uitgaande-client/AC-4: first 503, then 201: succeeds after 2 calls with the same key', async () => {
     const partner = await partnerWith({ 'POST /orders': [{ status: 503 }, { status: 201, json: { id: 'o-1' } }] });
     const client = createOutboundClient(configFor(partner));
 
@@ -94,10 +94,10 @@ describe('uitgaande-client/AC-4: POST met sleutel wordt herhaald met dezelfde Id
   });
 });
 
-describe('uitgaande-client/AC-6: Retry-After die niet in het budget past', () => {
-  test('uitgaande-client/AC-6: 429 met Retry-After 30 geeft binnen 500 ms UPSTREAM_UNAVAILABLE na 1 aanroep, body afgebroken', async () => {
+describe('uitgaande-client/AC-6: Retry-After that does not fit in the budget', () => {
+  test('uitgaande-client/AC-6: 429 with Retry-After 30 gives UPSTREAM_UNAVAILABLE within 500 ms after 1 call, body cancelled', async () => {
     const partner = await partnerWith({
-      'GET /items': { status: 429, headers: { 'retry-after': '30' }, json: { fout: 'te snel' } },
+      'GET /items': { status: 429, headers: { 'retry-after': '30' }, json: { fout: 'too fast' } },
     });
     const client = createOutboundClient(configFor(partner, { budgetMs: 8000 }));
     const cancel = cancelSpy();
@@ -112,12 +112,12 @@ describe('uitgaande-client/AC-6: Retry-After die niet in het budget past', () =>
   });
 });
 
-describe('uitgaande-client/AC-7: welke GET-uitkomsten herhaald worden', () => {
+describe('uitgaande-client/AC-7: which GET outcomes are retried', () => {
   test.each([
     [400, 'UPSTREAM_INVALID'],
     [404, 'UPSTREAM_INVALID'],
     [500, 'UPSTREAM_UNAVAILABLE'],
-  ])('uitgaande-client/AC-7: een GET met %i geeft na 1 aanroep %s', async (status, expected) => {
+  ])('uitgaande-client/AC-7: a GET with %i gives %s after 1 call', async (status, expected) => {
     const partner = await partnerWith({ 'GET /items': { status, json: { fout: 'x' } } });
     const client = createOutboundClient(configFor(partner));
 
@@ -127,8 +127,8 @@ describe('uitgaande-client/AC-7: welke GET-uitkomsten herhaald worden', () => {
     expect(partner.calls('GET /items')).toBe(1);
   });
 
-  test('uitgaande-client/AC-7: altijd 503 met maxAttempts 3 geeft 3 aanroepen en elke ongelezen body afgebroken', async () => {
-    const partner = await partnerWith({ 'GET /items': { status: 503, json: { fout: 'weg' } } });
+  test('uitgaande-client/AC-7: always 503 with maxAttempts 3 gives 3 calls and every unread body cancelled', async () => {
+    const partner = await partnerWith({ 'GET /items': { status: 503, json: { fout: 'gone' } } });
     const client = createOutboundClient(configFor(partner, { maxAttempts: 3 }));
     const cancel = cancelSpy();
 
@@ -139,7 +139,7 @@ describe('uitgaande-client/AC-7: welke GET-uitkomsten herhaald worden', () => {
     expect(cancel).toHaveBeenCalledTimes(3);
   });
 
-  test('uitgaande-client/AC-7: eerst een verbroken verbinding, dan 200: slaagt na 2 aanroepen', async () => {
+  test('uitgaande-client/AC-7: first a broken connection, then 200: succeeds after 2 calls', async () => {
     const partner = await partnerWith({ 'GET /items': [{ destroy: true }, { status: 200, json: { id: 'i-1' } }] });
     const client = createOutboundClient(configFor(partner));
 
@@ -150,9 +150,9 @@ describe('uitgaande-client/AC-7: welke GET-uitkomsten herhaald worden', () => {
   });
 });
 
-describe('uitgaande-client/AC-9: redirects worden nooit gevolgd', () => {
-  test('uitgaande-client/AC-9: een 302 naar een tweede nep-partner geeft UPSTREAM_INVALID; de tweede telt 0', async () => {
-    const second = await partnerWith({ 'GET /items': { status: 200, json: { id: 'elders' } } });
+describe('uitgaande-client/AC-9: redirects are never followed', () => {
+  test('uitgaande-client/AC-9: a 302 to a second fake partner gives UPSTREAM_INVALID; the second counts 0', async () => {
+    const second = await partnerWith({ 'GET /items': { status: 200, json: { id: 'elsewhere' } } });
     const first = await partnerWith({ 'GET /items': { status: 302, headers: { location: `${second.url}/items` } } });
     const client = createOutboundClient(configFor(first));
 
@@ -164,11 +164,11 @@ describe('uitgaande-client/AC-9: redirects worden nooit gevolgd', () => {
   });
 });
 
-describe('uitgaande-client/AC-11: het antwoord moet bij het schema passen', () => {
+describe('uitgaande-client/AC-11: the response must match the schema', () => {
   test.each([
-    ['een 200 die niet bij het schema past', { status: 200, json: { geheim: 'partner-geheim' } }],
-    ['een 200 die geen JSON is', { status: 200, body: 'partner-geheim, geen json' }],
-  ])('uitgaande-client/AC-11: %s geeft UPSTREAM_INVALID zonder partnertekst', async (_label, answer) => {
+    ['a 200 that does not match the schema', { status: 200, json: { geheim: 'partner-secret' } }],
+    ['a 200 that is not JSON', { status: 200, body: 'partner-secret, no json' }],
+  ])('uitgaande-client/AC-11: %s gives UPSTREAM_INVALID without partner text', async (_label, answer) => {
     const partner = await partnerWith({ 'GET /items': answer });
     const client = createOutboundClient(configFor(partner));
 
@@ -179,13 +179,13 @@ describe('uitgaande-client/AC-11: het antwoord moet bij het schema passen', () =
 
     expect(error).toBeInstanceOf(AppError);
     expect(error).toMatchObject({ code: 'UPSTREAM_INVALID', cause: undefined });
-    expect(JSON.stringify(error, Object.getOwnPropertyNames(error))).not.toContain('partner-geheim');
+    expect(JSON.stringify(error, Object.getOwnPropertyNames(error))).not.toContain('partner-secret');
   });
 
   test.each([
-    ['een 204', { status: 204 }, 204],
-    ['een lege 200', { status: 200, body: '' }, 200],
-  ])('uitgaande-client/AC-11: %s geeft het schema undefined', async (_label, answer, status) => {
+    ['a 204', { status: 204 }, 204],
+    ['an empty 200', { status: 200, body: '' }, 200],
+  ])('uitgaande-client/AC-11: %s gives the schema undefined', async (_label, answer, status) => {
     const partner = await partnerWith({ 'GET /items': answer });
     const client = createOutboundClient(configFor(partner));
     const seen: unknown[] = [];
@@ -201,9 +201,9 @@ describe('uitgaande-client/AC-11: het antwoord moet bij het schema passen', () =
   });
 });
 
-describe('uitgaande-client/AC-12: verwachte status via expect', () => {
-  test('uitgaande-client/AC-12: een 404 zonder expect geeft UPSTREAM_INVALID', async () => {
-    const partner = await partnerWith({ 'GET /items': { status: 404, json: { fout: 'weg' } } });
+describe('uitgaande-client/AC-12: expected status via expect', () => {
+  test('uitgaande-client/AC-12: a 404 without expect gives UPSTREAM_INVALID', async () => {
+    const partner = await partnerWith({ 'GET /items': { status: 404, json: { fout: 'gone' } } });
     const client = createOutboundClient(configFor(partner));
 
     const code = await upstreamCode(client.call({ requestId: 'r-1', method: 'GET', path: '/items', schema: item }));
@@ -211,8 +211,8 @@ describe('uitgaande-client/AC-12: verwachte status via expect', () => {
     expect(code).toBe('UPSTREAM_INVALID');
   });
 
-  test('uitgaande-client/AC-12: met expect [404] { ok: false, status: 404 } en de body afgebroken', async () => {
-    const partner = await partnerWith({ 'GET /items': { status: 404, json: { fout: 'weg' } } });
+  test('uitgaande-client/AC-12: with expect [404] { ok: false, status: 404 } and the body cancelled', async () => {
+    const partner = await partnerWith({ 'GET /items': { status: 404, json: { fout: 'gone' } } });
     const client = createOutboundClient(configFor(partner));
     const cancel = cancelSpy();
 
@@ -224,7 +224,7 @@ describe('uitgaande-client/AC-12: verwachte status via expect', () => {
   });
 
   test.each([[429], [500]])(
-    'uitgaande-client/AC-12: expect [%i] geeft een OutboundUsageError zonder aanroep',
+    'uitgaande-client/AC-12: expect [%i] gives an OutboundUsageError without a call',
     async (status) => {
       const partner = await partnerWith({ 'GET /items': { status, json: {} } });
       const client = createOutboundClient(configFor(partner));
@@ -237,13 +237,13 @@ describe('uitgaande-client/AC-12: verwachte status via expect', () => {
   );
 });
 
-describe('uitgaande-client/AC-13: antwoord boven maxResponseBytes', () => {
+describe('uitgaande-client/AC-13: response above maxResponseBytes', () => {
   const big = JSON.stringify({ id: 'x'.repeat(2000) });
 
   test.each([
-    ['met Content-Length', { 'content-type': 'application/json', 'content-length': String(Buffer.byteLength(big)) }],
-    ['zonder Content-Length', { 'content-type': 'application/json', 'transfer-encoding': 'chunked' }],
-  ])('uitgaande-client/AC-13: %s geeft UPSTREAM_INVALID', async (_label, headers) => {
+    ['with Content-Length', { 'content-type': 'application/json', 'content-length': String(Buffer.byteLength(big)) }],
+    ['without Content-Length', { 'content-type': 'application/json', 'transfer-encoding': 'chunked' }],
+  ])('uitgaande-client/AC-13: %s gives UPSTREAM_INVALID', async (_label, headers) => {
     const partner = await partnerWith({ 'GET /items': { status: 200, headers, body: big } });
     const client = createOutboundClient(configFor(partner, { maxResponseBytes: 100 }));
 
@@ -254,7 +254,7 @@ describe('uitgaande-client/AC-13: antwoord boven maxResponseBytes', () => {
     expect(code).toBe('UPSTREAM_INVALID');
   });
 
-  test('uitgaande-client/AC-13: een gzip-body onder de grens die gedecodeerd erboven uitkomt geeft UPSTREAM_INVALID', async () => {
+  test('uitgaande-client/AC-13: a gzip body below the limit that ends up above it when decoded gives UPSTREAM_INVALID', async () => {
     const decoded = JSON.stringify({ id: 'x'.repeat(5000) });
     const compressed = gzipSync(Buffer.from(decoded));
     const partner = await partnerWith({
@@ -278,7 +278,7 @@ describe('uitgaande-client/AC-13: antwoord boven maxResponseBytes', () => {
     expect(code).toBe('UPSTREAM_INVALID');
   });
 
-  test('uitgaande-client/AC-13: een HEAD met Content-Length 5000000 en geen body geeft het schema undefined', async () => {
+  test('uitgaande-client/AC-13: a HEAD with Content-Length 5000000 and no body gives the schema undefined', async () => {
     const partner = await partnerWith({
       'HEAD /items': { status: 200, headers: { 'content-type': 'application/json', 'content-length': '5000000' } },
     });
@@ -297,11 +297,11 @@ describe('uitgaande-client/AC-13: antwoord boven maxResponseBytes', () => {
   });
 });
 
-describe('Retry-After-parser en backoff (spec uitgaande-client, Herhalen; randgevallen)', () => {
+describe('Retry-After parser and backoff (spec uitgaande-client, Retrying; edge cases)', () => {
   test.each([
     ['Retry-After 0', '0'],
-    ['een HTTP-datum in het verleden', new Date(Date.now() - 60_000).toUTCString()],
-  ])('%s: wachttijd 0, de tweede poging volgt meteen', async (_label, retryAfter) => {
+    ['an HTTP date in the past', new Date(Date.now() - 60_000).toUTCString()],
+  ])('%s: wait time 0, the second attempt follows immediately', async (_label, retryAfter) => {
     const partner = await partnerWith({
       'GET /items': [
         { status: 429, headers: { 'retry-after': retryAfter } },
@@ -318,7 +318,7 @@ describe('Retry-After-parser en backoff (spec uitgaande-client, Herhalen; randge
     expect(performance.now() - started).toBeLessThan(500);
   });
 
-  test('jitter: drie pogingen op 503 wachten samen hooguit 200 + 400 ms (backoff 200 × 2^(n−1))', async () => {
+  test('jitter: three attempts on 503 wait at most 200 + 400 ms together (backoff 200 × 2^(n−1))', async () => {
     const partner = await partnerWith({ 'GET /items': { status: 503 } });
     const client = createOutboundClient(configFor(partner, { maxAttempts: 3 }));
     const started = performance.now();
@@ -330,7 +330,7 @@ describe('Retry-After-parser en backoff (spec uitgaande-client, Herhalen; randge
     expect(performance.now() - started).toBeLessThan(1200);
   });
 
-  test('randgeval: een 504 van de partner zelf is UPSTREAM_UNAVAILABLE, geen eigen time-out', async () => {
+  test('edge case: a 504 from the partner itself is UPSTREAM_UNAVAILABLE, not an own time-out', async () => {
     const partner = await partnerWith({ 'GET /items': { status: 504 } });
     const client = createOutboundClient(configFor(partner, { maxAttempts: 1 }));
 

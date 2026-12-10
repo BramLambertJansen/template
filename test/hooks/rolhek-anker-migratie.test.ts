@@ -76,5 +76,5 @@ test('met een anker waarin de migratie staat is hij gecommit, ook al is origin/m
   const result = editMigration(dir, { RAILS_ANKER: anker });
 
   expect(result.status).toBe(2);
-  expect(result.output).toContain('gecommitte migratie');
+  expect(result.output).toContain('committed migration');
 });

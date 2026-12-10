@@ -66,19 +66,19 @@ n/a for `docs/gouden-pad.md` (no resource); rails work follows the existing shap
 - Existing components: n/a — no app UI. Reused: GitHub issue forms, `gh issue create`, `pnpm meting`
   (counts), the closing question of `opleveren`, `template.repository` (since spec `agent-recepten`). No new dependency.
 - States per screen: n/a — GitHub shows the form; the CLI outcome is created (issue URL), asked or refused.
-- All visible text verbatim, for `.github/ISSUE_TEMPLATE/leerpunt.yml` (issue form, `labels: [leerpunt]`, title `Leerpunt: `):
-  - Name: `Leerpunt`. Description: `Een les uit het bouwen van een app die de template kan verbeteren. Alleen in de template-repo; geen appcode, appdata of geheimen.`
-  - `soort` (dropdown, mandatory), label `Soort`, options in this order: `Doorgeglipte fout`, `Herhaald handwerk`,
-    `Onduidelijke instructie`, `Ontbrekend component`, `Wrijving in de werkstraat`, `Valkuil zonder check`,
-    `Efficiëntie van de code`, `Kracht van de coding agent`, `Tokenefficiëntie`.
-  - `bron` (text, mandatory), label `Bron`, explanation: `App-PR-nummer, checknaam of signaalmoment (slotvraag, derde CI-ronde, eigenaarcorrectie, reviewbevinding, tweede correctiepoging). Geen appdata, logs of schermafbeeldingen.`
-  - `kosten` (text, mandatory), label `Kosten`, explanation: `Alleen tellingen uit pnpm meting of de PR: CI-rondes, beurten, prompts, minuten. Onbekend is onbekend.`
-  - `reproductie` (text, mandatory), label `Generieke reproductie`, explanation: `Stappen op een verse kopie van de template, zonder appcode of appdata. Zonder reproductie geen leerpunt.`
-  - `ladder` (dropdown, mandatory), label `Voorstel voor de plek`, options: `Type`, `Check`, `Gouden pad of generator`, `Skill`, `Padregel`, `AGENTS.md`.
-  - `template_sha` (line, mandatory), label `Template-SHA van de app`, explanation: `Uitvoer van git merge-base HEAD template/main (40 tekens); in de template zelf: HEAD.`
-  - `eerder` (line, optional), label `Eerder`, explanation: `Bij een terugkerende fout: eerder: #nnn. Anders leeg.`
+- All visible text verbatim, for `.github/ISSUE_TEMPLATE/leerpunt.yml` (issue form, `labels: [leerpunt]`, title `Lesson: `):
+  - Name: `Lesson`. Description: `A lesson from building an app that can improve the template. Only in the template repo; no app code, app data or secrets.`
+  - `soort` (dropdown, mandatory), label `Kind`, options in this order: `Missed error`, `Repeated manual work`,
+    `Unclear instruction`, `Missing component`, `Friction in the workflow`, `Pitfall without a check`,
+    `Code efficiency`, `Coding agent strength`, `Token efficiency`.
+  - `bron` (text, mandatory), label `Source`, explanation: `App PR number, check name or signal moment (closing question, third CI round, owner correction, review finding, second correction attempt). No app data, logs or screenshots.`
+  - `kosten` (text, mandatory), label `Cost`, explanation: `Only counts from pnpm meting or the PR: CI rounds, turns, prompts, minutes. Unknown is unknown.`
+  - `reproductie` (text, mandatory), label `Generic reproduction`, explanation: `Steps on a fresh copy of the template, without app code or app data. No reproduction, no lesson.`
+  - `ladder` (dropdown, mandatory), label `Proposed place`, options: `Type`, `Check`, `Golden path or generator`, `Skill`, `Path rule`, `AGENTS.md`.
+  - `template_sha` (line, mandatory), label `Template SHA of the app`, explanation: `Output of git merge-base HEAD template/main (40 characters); in the template itself: HEAD.`
+  - `eerder` (line, optional), label `Earlier`, explanation: `For a recurring error: earlier: #nnn. Otherwise empty.`
 - Via the CLI the agent uses the same layout in which GitHub renders a filled-in form: per field `### <label>` with the
-  value below it, in the order above. Title: `Leerpunt: <soort>: <één zin>`.
+  value below it, in the order above. Title: `Lesson: <kind>: <one sentence>`.
 - Closing step in `opleveren` (after the existing closing line), verbatim: `Walk through the signal moments of this session: closing question, third CI round, owner correction (pnpm meting), blocking review finding (Leerpunt: ja), second failed correction attempt. For each lesson learned: Lesson? Generic: file it following the issue template leerpunt (gh issue create to template.repository with --label leerpunt) and report only the issue number (#<nr>), not the text. Only for this app: a path rule, spec or ADR (`docs/specs/`, `docs/adr/`) in the app, no issue. Nothing: say "no lesson".`
 - Last line of `opleveren` (end of step 8), verbatim: `Workflow clean; start a new session for new work.` (owner decision 26-11-2026, lesson #560).
 - Reviewer, per blocking finding the line: `Leerpunt: ja (<soort>)` or `Leerpunt: nee`.

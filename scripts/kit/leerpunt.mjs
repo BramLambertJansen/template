@@ -42,7 +42,8 @@ function ontquote(waarde) {
 
 /**
  * The fields of `.github/ISSUE_TEMPLATE/leerpunt.yml` in the fixed layout that `leerpunt-sjabloon.test.ts` guards: per
- * field the label, whether it is mandatory and the options of a choice list.
+ * field the label, whether it is mandatory and the options of a choice list. An English label or option is returned in its
+ * Dutch form (D2; spec english-conversion-strings, part Z), so a form in either language checks bodies in both.
  * @param {string} tekst @returns {Veld[]}
  */
 export function leesSjabloon(tekst) {
@@ -62,7 +63,11 @@ export function leesSjabloon(tekst) {
       if (/^ {6}required: true\s*$/.test(regel)) huidig.verplicht = true;
     }
   }
-  return velden;
+  return velden.map(({ label, verplicht, opties }) => {
+    const dutch = nl('issueFormHeading', label);
+    const keuze = KEUZEWOORDEN.get(dutch);
+    return { label: dutch, verplicht, opties: keuze === undefined ? opties : opties.map((optie) => nl(keuze, optie)) };
+  });
 }
 
 /**

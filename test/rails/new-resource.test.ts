@@ -112,7 +112,9 @@ describe('--rollen (OV-5)', () => {
 });
 
 describe('plan', () => {
-  test('fase 1 maakt alleen het spec-skelet, met status voorstel en de afgeleide namen', async () => {
+  // CHANGED (english-conversion-strings/AC-32): the spec skeleton is English since part Y (K2, K5); the status is
+  // `proposed` and the admin question is the translated form of the same sentence.
+  test('phase 1 makes only the spec skeleton, with status proposed and the derived names', async () => {
     const root = kopie(null);
     const p = await plan(root, 'invoices');
 
@@ -120,10 +122,10 @@ describe('plan', () => {
     expect(p.gates).toStrictEqual([]);
     expect(p.bestanden.map(({ pad }) => pad)).toStrictEqual(['docs/specs/invoices.md']);
     const spec = p.bestanden[0]?.inhoud ?? '';
-    expect(spec).toMatch(/^status: voorstel\b/m);
+    expect(spec).toMatch(/^status: proposed\b/m);
     expect(spec).toContain('| GET | /api/invoices | invoices:read |');
     expect(spec).toContain('invoices_select_own');
-    expect(spec).toContain('ziet een admin rijen van anderen?');
+    expect(spec).toContain('does an admin see rows of others?');
     expect(spec).not.toContain('__');
     expect(existsSync(path.join(root, 'docs/specs/invoices.md'))).toBe(false);
   });

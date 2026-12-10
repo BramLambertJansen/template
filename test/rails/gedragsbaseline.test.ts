@@ -22,12 +22,19 @@ function stap8(tekst: string): string {
 }
 
 const stap = stap8(skill);
-const REGEL_BASELINE = '- #<nr>: trede <Skill|Padregel|AGENTS.md>; bewijs baseline: zonder <a>/3, met 3/3 (<model>)';
-const REGEL_GEEN = '- #<nr>: trede <Skill|Padregel|AGENTS.md>; bewijs geen baseline: <reden>';
+// CHANGED (gedragsbaseline/AC-7): the PR template and step 8 are English (spec english-conversion-strings, part Z); was the
+// same line form with the Dutch words trede, bewijs, zonder, met and Padregel, as at the base eb57d97.
+const REGEL_BASELINE =
+  '- #<nr>: step <Skill|Path rule|AGENTS.md>; evidence baseline: without <a>/3, with 3/3 (<model>)';
+// CHANGED (gedragsbaseline/AC-7): the line form is English (part Z); was the same form with the Dutch words trede, bewijs,
+// geen baseline, reden and Padregel, as at the base eb57d97.
+const REGEL_GEEN = '- #<nr>: step <Skill|Path rule|AGENTS.md>; evidence no baseline: <reason>';
 const KOP_SCENARIO = '### Scenario #<nr>';
 // A text step, at most 80 characters without a backtick, then `bewijs geen test`: the old sentence from template and
 // skill.
-const GEEN_TEST_BIJ_TEKST = /(?:Skill|Padregel|AGENTS\.md)[^`]{0,80}`?bewijs geen test/;
+// CHANGED (gedragsbaseline/AC-7): the pattern reads the English form of the same span too (part Z); was the same pattern
+// with only Padregel and only the Dutch evidence words (bewijs geen test).
+const GEEN_TEST_BIJ_TEKST = /(?:Skill|Padregel|Path rule|AGENTS\.md)[^`]{0,80}`?(?:bewijs geen test|evidence no test)/;
 const TEKSTEN: [string, string][] = [
   ['PR-sjabloon', prSjabloon],
   ['stap 8 van opleveren', stap],
@@ -56,21 +63,28 @@ describe('gedragsbaseline/AC-7 regelvormen en scenarioblok in sjabloon en skill'
           // CHANGED (english-conversion-rulebook/AC-18): English samples beside the Dutch ones.
           'For Skill, Padregel, AGENTS.md or an integration or e2e test (name it in the reason):\n`bewijs geen test: <reden>`',
           'Only for Skill, Padregel, AGENTS.md or an integration or e2e test: `bewijs geen test: <reden>`',
+          // CHANGED (gedragsbaseline/AC-7): the English line form of part Z as a sample too.
+          'Only for Skill, Path rule, AGENTS.md or an integration or e2e test: `evidence no test: <reason>`',
         ],
         allows: [
           'Bij een integratie- of e2e-test (noem die in de reden): `bewijs geen test: <reden>`',
           'For an integration or e2e test (name it in the reason): `bewijs geen test: <reden>`',
           'Skill, Padregel of AGENTS.md: `bewijs baseline: zonder 1/3, met 3/3 (opus)`; integratie: `bewijs geen test: x`',
+          // CHANGED (gedragsbaseline/AC-7): the English allowed forms of part Z as samples too.
+          'For an integration or e2e test (name it in the reason): `evidence no test: <reason>`',
+          'Skill, Path rule or AGENTS.md: `evidence baseline: without 1/3, with 3/3 (opus)`; integration: `evidence no test: x`',
         ],
       });
     },
   );
 
   test('gedragsbaseline/AC-7: de regel met bewijs <testpad> noemt alleen Type, Check en Gouden pad of generator', () => {
-    const regels = (tekst: string) => tekst.split('\n').filter((regel) => regel.includes('bewijs <testpad>'));
-    const treden = (tekst: string) => regels(tekst).flatMap((regel) => /trede (<[^>]+>)/.exec(regel)?.[1] ?? []);
-    expect(treden(prSjabloon)).toEqual(['<Type|Check|Gouden pad of generator>']);
-    for (const trede of treden(stap)) expect(trede).toBe('<Type|Check|Gouden pad of generator>');
+    // CHANGED (gedragsbaseline/AC-7): the line form is English (part Z); was 'bewijs <testpad>', /trede (<[^>]+>)/ and
+    // '<Type|Check|Gouden pad of generator>'.
+    const regels = (tekst: string) => tekst.split('\n').filter((regel) => regel.includes('evidence <test path>'));
+    const treden = (tekst: string) => regels(tekst).flatMap((regel) => /step (<[^>]+>)/.exec(regel)?.[1] ?? []);
+    expect(treden(prSjabloon)).toEqual(['<Type|Check|Golden path or generator>']);
+    for (const trede of treden(stap)) expect(trede).toBe('<Type|Check|Golden path or generator>');
   });
 });
 

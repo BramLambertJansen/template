@@ -20,7 +20,7 @@ export async function readLimited(response: Response, maxBytes: number): Promise
   // Stopping at the limit: leaving the loop aborts the stream.
   for await (const chunk of response.body) {
     const value: unknown = chunk;
-    if (!(value instanceof Uint8Array)) throw new TypeError('uitgaande client: onverwacht stuk in de body');
+    if (!(value instanceof Uint8Array)) throw new TypeError('outbound client: unexpected chunk in the body');
     total += value.byteLength;
     if (total > maxBytes) return null;
     chunks.push(value);

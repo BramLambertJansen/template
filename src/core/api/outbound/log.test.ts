@@ -19,11 +19,11 @@ async function partnerWith(routes: FakeRoutes): Promise<FakePartner> {
 }
 
 const configFor = (partner: FakePartner, log: OutboundConfig['log']): OutboundConfig => ({
-  name: 'betaal-partner',
+  name: 'payment-partner',
   baseUrl: partner.url,
   hosts: ['127.0.0.1'],
   appEnv: 'test',
-  headers: { Authorization: 'Bearer h-geheim' },
+  headers: { Authorization: 'Bearer h-secret' },
   ...(log === undefined ? {} : { log }),
 });
 
@@ -44,17 +44,17 @@ const secretCall = {
   requestId: 'r-log',
   method: 'POST',
   path: '/items/:id',
-  params: { id: 'p-geheim' },
-  query: { token: 'q-geheim' },
-  body: { waarde: 'b-geheim' },
+  params: { id: 'p-secret' },
+  query: { token: 'q-secret' },
+  body: { waarde: 'b-secret' },
   schema: item,
-  idempotencyKey: 'sleutel-1',
+  idempotencyKey: 'key-1',
 } as const;
 
-describe('uitgaande-client/AC-14: de log noemt nooit geheimen', () => {
-  test('uitgaande-client/AC-14: elke logregel heeft precies de velden uit de spec, path /items/:id en nergens geheim', async () => {
+describe('uitgaande-client/AC-14: the log never names secrets', () => {
+  test('uitgaande-client/AC-14: every log line has exactly the fields from the spec, path /items/:id and no secret anywhere', async () => {
     const partner = await partnerWith({
-      'POST /items/p-geheim': [{ status: 503 }, { status: 200, json: { id: 'i-1' } }],
+      'POST /items/p-secret': [{ status: 503 }, { status: 200, json: { id: 'i-1' } }],
     });
     const entries: OutboundLogEntry[] = [];
     const client = createOutboundClient(configFor(partner, (entry) => entries.push(entry)));
@@ -64,17 +64,17 @@ describe('uitgaande-client/AC-14: de log noemt nooit geheimen', () => {
     expect(result).toStrictEqual({ ok: true, status: 200, data: { id: 'i-1' } });
     // The partner did receive the secrets: the log leaves them out, not the request.
     expect(partner.requests[0]).toMatchObject({
-      path: '/items/p-geheim?token=q-geheim',
-      headers: { authorization: 'Bearer h-geheim' },
-      body: JSON.stringify({ waarde: 'b-geheim' }),
+      path: '/items/p-secret?token=q-secret',
+      headers: { authorization: 'Bearer h-secret' },
+      body: JSON.stringify({ waarde: 'b-secret' }),
     });
     expect(entries).toHaveLength(2);
     for (const entry of entries) expect(Object.keys(entry).toSorted()).toStrictEqual(FIELDS);
-    expect(JSON.stringify(entries)).not.toContain('geheim');
+    expect(JSON.stringify(entries)).not.toContain('secret');
     expect(entries).toMatchObject([
       {
         requestId: 'r-log',
-        outbound: 'betaal-partner',
+        outbound: 'payment-partner',
         method: 'POST',
         path: '/items/:id',
         status: 503,
@@ -84,7 +84,7 @@ describe('uitgaande-client/AC-14: de log noemt nooit geheimen', () => {
       },
       {
         requestId: 'r-log',
-        outbound: 'betaal-partner',
+        outbound: 'payment-partner',
         method: 'POST',
         path: '/items/:id',
         status: 200,
@@ -99,8 +99,8 @@ describe('uitgaande-client/AC-14: de log noemt nooit geheimen', () => {
     }
   });
 
-  test('uitgaande-client/AC-14: zonder antwoord is status null', async () => {
-    const partner = await partnerWith({ 'GET /items/p-geheim': { destroy: true } });
+  test('uitgaande-client/AC-14: without a response status is null', async () => {
+    const partner = await partnerWith({ 'GET /items/p-secret': { destroy: true } });
     const entries: OutboundLogEntry[] = [];
     const client = createOutboundClient({
       ...configFor(partner, (entry) => entries.push(entry)),
@@ -108,20 +108,20 @@ describe('uitgaande-client/AC-14: de log noemt nooit geheimen', () => {
     });
 
     await client
-      .call({ requestId: 'r-log', method: 'GET', path: '/items/:id', params: { id: 'p-geheim' }, schema: item })
+      .call({ requestId: 'r-log', method: 'GET', path: '/items/:id', params: { id: 'p-secret' }, schema: item })
       .catch(() => undefined);
 
     expect(entries).toMatchObject([{ status: null, attempt: 1, outcome: 'UPSTREAM_UNAVAILABLE', retry: false }]);
-    expect(JSON.stringify(entries)).not.toContain('geheim');
+    expect(JSON.stringify(entries)).not.toContain('secret');
   });
 
-  test('uitgaande-client/AC-14: een gooiende logschrijver laat de aanroep slagen', async () => {
-    const partner = await partnerWith({ 'POST /items/p-geheim': { status: 200, json: { id: 'i-1' } } });
+  test('uitgaande-client/AC-14: a throwing log writer lets the call succeed', async () => {
+    const partner = await partnerWith({ 'POST /items/p-secret': { status: 200, json: { id: 'i-1' } } });
     let written = 0;
     const client = createOutboundClient(
       configFor(partner, () => {
         written += 1;
-        throw new Error('logschrijver kapot');
+        throw new Error('log writer broken');
       }),
     );
 

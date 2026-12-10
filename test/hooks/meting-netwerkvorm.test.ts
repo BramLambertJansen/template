@@ -32,7 +32,7 @@ describe('meting-netwerkvorm leerpunt #899', () => {
     'meting-netwerkvorm: los commando geeft geen netwerkvorm-deny (%s)',
     (command) => {
       const uitslag = beslis(command);
-      expect(`${uitslag.deny}\n${uitslag.ask}`).not.toContain('Netwerkvorm');
+      expect(`${uitslag.deny}\n${uitslag.ask}`).not.toContain('Network form');
     },
   );
 
@@ -40,7 +40,7 @@ describe('meting-netwerkvorm leerpunt #899', () => {
     'meting-netwerkvorm: samengesteld commando geeft een netwerkvorm-deny met pnpm meting … (%s)',
     (command) => {
       const { deny } = beslis(command);
-      expect(deny).toContain('Netwerkvorm');
+      expect(deny).toContain('Network form');
       expect(deny).toContain('pnpm meting …');
     },
   );

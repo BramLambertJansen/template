@@ -42,10 +42,10 @@ test('ADR 0056: de bekende developer krijgt in de template de UI-scope als revie
 
   expect(result.ask).toEqual([]);
   expect(result.deny).toEqual([]);
-  expect(result.context.join('\n')).toContain('functionele UI (ADR 0056)');
-  expect(result.context.join('\n')).toContain('scope worden in CI');
+  expect(result.context.join('\n')).toContain('functional UI (ADR 0056)');
+  expect(result.context.join('\n')).toContain('scope are judged in CI');
 });
 
 test('ADR 0056: dezelfde bronactie geeft in een app geen UI-uitzondering; check-core en de lane blijven verantwoordelijk', () => {
-  expect(write('owner/app').context.join('\n')).not.toContain('functionele UI (ADR 0056)');
+  expect(write('owner/app').context.join('\n')).not.toContain('functional UI (ADR 0056)');
 });

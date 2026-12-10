@@ -1,0 +1,45 @@
+# Minimal English lesson form in the layout of .github/ISSUE_TEMPLATE/leerpunt.yml (spec english-conversion-strings, part Z, G1)
+name: Lesson
+description: Minimal form for the reader test.
+title: "Lesson: "
+labels: [leerpunt]
+body:
+  - type: dropdown
+    id: soort
+    attributes:
+      label: Kind
+      options:
+        - Missed error
+        - Token efficiency
+    validations:
+      required: true
+  - type: textarea
+    id: bron
+    attributes:
+      label: Source
+    validations:
+      required: true
+  - type: dropdown
+    id: ladder
+    attributes:
+      label: Proposed place
+      options:
+        - Remove or simplify
+        - Check
+        - Golden path or generator
+        - Path rule
+    validations:
+      required: true
+  - type: textarea
+    id: onderbouwing
+    attributes:
+      label: Rationale
+      description: "Three lines - Metrics: now and expected. Takeover: what it covers. Fallback: how to go back."
+    validations:
+      required: false
+  - type: input
+    id: template_sha
+    attributes:
+      label: Template SHA of the app
+    validations:
+      required: true
