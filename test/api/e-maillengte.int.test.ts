@@ -17,7 +17,7 @@ const SUBJECT_TAKEN = 'Je e-mailadres is niet gewijzigd';
 let counter = 0;
 function emailOfLength(length: number): string {
   counter += 1;
-  const local = `lang-${String(Date.now())}-${String(counter)}-`.padEnd(64, 'a');
+  const local = `long-${String(Date.now())}-${String(counter)}-`.padEnd(64, 'a');
   const prefix = `${local}@${'b'.repeat(63)}.${'c'.repeat(63)}.`;
   const suffix = '.test';
   return `${prefix}${'d'.repeat(length - prefix.length - suffix.length)}${suffix}`;
@@ -27,13 +27,13 @@ async function requestChange(browser: Browser, newEmail: string): Promise<Respon
   return t.call(browser, 'POST /api/auth/change-email', { newEmail });
 }
 
-describe('POST /api/auth/change-email: maximale lengte van het nieuwe adres', () => {
-  test('de testadressen hebben precies de bedoelde lengte', () => {
+describe('POST /api/auth/change-email: maximum length of the new address', () => {
+  test('the test addresses have exactly the intended length', () => {
     expect(emailOfLength(MAX_EMAIL_LENGTH)).toHaveLength(254);
     expect(emailOfLength(MAX_EMAIL_LENGTH + 1)).toHaveLength(255);
   });
 
-  test('e-maillengte/AC-1: 255 tekens: 400 VALIDATION, geen mail en het adres blijft gelijk', async () => {
+  test('e-maillengte/AC-1: 255 characters: 400 VALIDATION, no mail and the address stays the same', async () => {
     const { browser, email } = await t.account('user');
     const tooLong = emailOfLength(MAX_EMAIL_LENGTH + 1);
     const before = await mailCountNow(email);
@@ -46,7 +46,7 @@ describe('POST /api/auth/change-email: maximale lengte van het nieuwe adres', ()
     expect(await json(await browser.get('/api/me'))).toMatchObject({ email });
   });
 
-  test('e-maillengte/AC-2: precies 254 tekens: 200 en de bevestigingsmail naar het oude adres', async () => {
+  test('e-maillengte/AC-2: exactly 254 characters: 200 and the confirmation mail to the old address', async () => {
     const { browser, email } = await t.account('user');
     const longest = emailOfLength(MAX_EMAIL_LENGTH);
 
@@ -56,13 +56,13 @@ describe('POST /api/auth/change-email: maximale lengte van het nieuwe adres', ()
     expect((await waitForMail(email, SUBJECT_OLD)).text).toContain(longest);
   });
 
-  test('e-maillengte/AC-3: een te lang adres dat al bezet is: 400 VALIDATION en geen neutrale mail', async () => {
+  test('e-maillengte/AC-3: a too long address that is already taken: 400 VALIDATION and no neutral mail', async () => {
     const { browser, email } = await t.account('user');
     const taken = emailOfLength(MAX_EMAIL_LENGTH + 1);
     // Create directly, without an invitation mail: that would go to an address above the SMTP path limit.
     await (
       await t.auth.$context
-    ).internalAdapter.createUser({ name: 'Ander', email: taken, emailVerified: false }, { method: 'admin' });
+    ).internalAdapter.createUser({ name: 'Other', email: taken, emailVerified: false }, { method: 'admin' });
     const before = await mailCountNow(email);
 
     const response = await requestChange(browser, taken);
@@ -72,7 +72,7 @@ describe('POST /api/auth/change-email: maximale lengte van het nieuwe adres', ()
     expect(await mailCountNow(email)).toBe(before);
   });
 
-  test('e-maillengte/AC-4: een sessie die niet vers is gaat voor de lengte: 403 SESSION_NOT_FRESH', async () => {
+  test('e-maillengte/AC-4: a session that is not fresh goes before the length: 403 SESSION_NOT_FRESH', async () => {
     const { browser, userId } = await t.account('user');
     const [session] = await t.sessionsOf(userId);
     await t.ageSession(session?.token ?? '', 11 * 60);
@@ -82,7 +82,7 @@ describe('POST /api/auth/change-email: maximale lengte van het nieuwe adres', ()
     expect([response.status, await json(response)]).toMatchObject([403, { code: 'SESSION_NOT_FRESH' }]);
   });
 
-  test('e-maillengte/AC-4: TOTP met een password-sessie gaat voor de lengte: 403 MFA_REQUIRED', async () => {
+  test('e-maillengte/AC-4: TOTP with a password session goes before the length: 403 MFA_REQUIRED', async () => {
     const { browser, userId } = await t.account('user');
     await t.enableTotp(browser);
     await t.authDb.query(`update session set session_strength = 'password' where "userId" = $1`, [userId]);
@@ -92,7 +92,7 @@ describe('POST /api/auth/change-email: maximale lengte van het nieuwe adres', ()
     expect([response.status, await json(response)]).toMatchObject([403, { code: 'MFA_REQUIRED' }]);
   });
 
-  test('e-maillengte/AC-4: zonder sessie gaat 401 voor de lengte', async () => {
+  test('e-maillengte/AC-4: without a session 401 goes before the length', async () => {
     const response = await requestChange(new Browser(t.app), emailOfLength(MAX_EMAIL_LENGTH + 1));
 
     expect(response.status).toBe(401);

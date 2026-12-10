@@ -59,7 +59,7 @@ const QUOTES = [
   '`! toolchain-herstel not started (ADR 0045)`',
   '`✗ toolchain-herstel failed: …`',
   'no valid anchor',
-  'het anker loopt achter op origin/main',
+  'the anchor is behind origin/main',
 ];
 
 /** The heading lines of a Markdown text (lines starting with `#`), outside fenced blocks, in order. */

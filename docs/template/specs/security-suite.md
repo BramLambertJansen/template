@@ -114,7 +114,7 @@ No new route, no new permission, no new error code. The suite uses `UNAUTHENTICA
   cannot be proven without a handler (`VALIDATION` comes before it); only `200` or `404 NOT_FOUND` is correct (spec
   `suite-volgt-contract`).
 - **Valid sample input** (needed, because `VALIDATION` comes before `FORBIDDEN`): derived from the zod schema (string with `min`, enum first value,
-  uuid, number within bounds, optional fields left out). If that fails, the test is red with the message `voeg sample toe aan test/security/resources.ts` (never skip silently).
+  uuid, number within bounds, optional fields left out). If that fails, the test is red with the message `add a sample to test/security/resources.ts` (never skip silently).
 
 ### Wat niet generiek kan, en hoe een resource het declareert
 
@@ -161,7 +161,7 @@ n/a — no screen, no component and no text for users. Reuse elsewhere:
 
 - Existing components: none.
 - States per screen: n/a.
-- All visible text verbatim: n/a. The suite shows only test output; error messages of the suite (e.g. `voeg sample toe aan test/security/resources.ts`) are Dutch like the rest of the test code.
+- All visible text verbatim: n/a. The suite shows only test output; error messages of the suite (e.g. `add a sample to test/security/resources.ts`) are English like the rest of the test code.
 - Focus order and keyboard: n/a.
 - Technique we reuse: `test/api/account-harness.ts` (fixtures, `ageSession`, `enableTotp`), `test/auth/harness.ts` (`Browser`, CSRF headers),
   `src/core/api/db/testing.ts` (`beginTestDb`, `asUser`), the catalogue functions from `db/tests/invarianten.sql` (pattern: `pg_temp` function that returns violations, plus probe), `roles` from `src/shared/roles.ts`.

@@ -58,14 +58,14 @@ export function createAccountTestApp(options: TestAppOptions = {}) {
   async function signIn(app: App, email: string, password = PASSWORD): Promise<Browser> {
     const browser = new Browser(app);
     const response = await browser.post('/api/auth/sign-in/email', { email, password });
-    if (response.status !== 200) throw new Error(`inloggen mislukt: ${String(response.status)}`);
+    if (response.status !== 200) throw new Error(`sign-in failed: ${String(response.status)}`);
     return browser;
   }
 
   // An active account with a role (invite, set password) and a first session. Any role name: the database refuses a
   // role that is not in app.roles with 23503 (spec suite-volgt-contract, design 7).
-  async function account(role: string, name = 'Iemand') {
-    const email = uniqueEmail(`eigen-${role}`);
+  async function account(role: string, name = 'Someone') {
+    const email = uniqueEmail(`own-${role}`);
     const { userId } = await inviteAndSend(setup.auth, { name, email });
     await migrator.query('select app.assign_role($1, $2)', [userId, role]);
     const token = tokenFrom((await latestMailTo(email)).text);
@@ -78,7 +78,7 @@ export function createAccountTestApp(options: TestAppOptions = {}) {
     const enable = await browser.post('/api/auth/two-factor/enable', { password: PASSWORD });
     const { totpURI } = z.object({ totpURI: z.string() }).parse(await enable.json());
     const verify = await browser.post('/api/auth/two-factor/verify-totp', { code: freshTotp(totpURI) });
-    if (verify.status !== 200) throw new Error(`TOTP bevestigen mislukt: ${String(verify.status)}`);
+    if (verify.status !== 200) throw new Error(`confirming TOTP failed: ${String(verify.status)}`);
     return totpURI;
   }
 
@@ -141,7 +141,7 @@ export async function waitForMail(email: string, subject: string): Promise<MailS
     if (found !== undefined) return found;
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
-  throw new Error(`geen mail "${subject}" aan ${email}`);
+  throw new Error(`no mail "${subject}" to ${email}`);
 }
 
 // The number of mails now, without a pause: for the baseline count before the action, as long as the mails of the setup
@@ -162,7 +162,7 @@ export async function countMails(email: string, subject?: string): Promise<numbe
 // The link from a confirmation mail: `${APP_ORIGIN}/email-bevestigen?token=…` (spec eigen-account).
 export function confirmTokenFrom(text: string): string {
   const match = /\/email-bevestigen\?token=([^\s]+)/.exec(text);
-  if (match?.[1] === undefined) throw new Error('geen bevestigingslink in de mail');
+  if (match?.[1] === undefined) throw new Error('no confirmation link in the mail');
   return decodeURIComponent(match[1]);
 }
 

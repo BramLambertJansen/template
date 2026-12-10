@@ -42,8 +42,8 @@ const SELECT_POLICY = 'security_probes_select_own';
 const DELETE_POLICY = 'security_probes_delete_own';
 const LIJST = 'GET /probes';
 const LIJST_PAD = '/probes';
-const GEEN_LIMIT = `security_probes: het lijstcontract '${LIJST}' kent geen limit; geef defineListSearch een pageSize (spec suite-volgt-contract)`;
-const AFGEBROKEN = 'controle afgebroken';
+const GEEN_LIMIT = `security_probes: the list contract '${LIJST}' has no limit; give defineListSearch a pageSize (spec suite-volgt-contract)`;
+const AFGEBROKEN = 'check aborted';
 const GEEN_UPDATERECHT = 'revoke update (label) on public.security_probes from app_authenticated';
 const ALLES_ZICHTBAAR = [
   `drop policy ${SELECT_POLICY} on public.security_probes`,
@@ -69,7 +69,7 @@ async function metProbe<T>(voorbereiding: readonly string[], werk: (ep: Eigenaar
 
 function basisRegel(): ResourceRegel {
   const regel = resources.security_probes;
-  if (regel === undefined) throw new Error('resources.security_probes ontbreekt');
+  if (regel === undefined) throw new Error('resources.security_probes is missing');
   return regel;
 }
 
@@ -86,8 +86,8 @@ function sampleZonderUpdate(): ResourceRegel['sample'] {
 // An API field name that is not a column, with the column in updateRij (same pattern as sample.rij beside
 // sample.create).
 function sampleMetUpdateRij(): ResourceRegel['sample'] {
-  const extra = { updateRij: { label: 'beveiligingstest-gewijzigd' } };
-  return { ...sampleZonderUpdate(), update: { titel: 'beveiligingstest-api' }, ...extra };
+  const extra = { updateRij: { label: 'securitytest-changed' } };
+  return { ...sampleZonderUpdate(), update: { titel: 'securitytest-api' }, ...extra };
 }
 
 const isFunctie = (waarde: unknown): boolean => typeof waarde === 'function';
@@ -106,19 +106,19 @@ const controlesModule = z.object({
 
 async function verslagVan(spelers: Spelers, lijst: Resources): Promise<Verslag> {
   const gelezen = controlesModule.safeParse(await import('./controles.ts'));
-  expect(gelezen.success, 'test/security/controles.ts exporteert tabelEigenaarVerslag(spelers, resources)').toBe(true);
-  if (!gelezen.success) throw new Error('test/security/controles.ts exporteert tabelEigenaarVerslag niet');
+  expect(gelezen.success, 'test/security/controles.ts exports tabelEigenaarVerslag(spelers, resources)').toBe(true);
+  if (!gelezen.success) throw new Error('test/security/controles.ts does not export tabelEigenaarVerslag');
   const ruw = await gelezen.data.tabelEigenaarVerslag(spelers, lijst);
   const verslag = verslagSchema.safeParse(ruw);
-  expect(verslag.success, `tabelEigenaarVerslag gaf een onverwachte vorm: ${JSON.stringify(ruw)}`).toBe(true);
-  if (!verslag.success) throw new Error('tabelEigenaarVerslag gaf een onverwachte vorm');
+  expect(verslag.success, `tabelEigenaarVerslag gave an unexpected shape: ${JSON.stringify(ruw)}`).toBe(true);
+  if (!verslag.success) throw new Error('tabelEigenaarVerslag gave an unexpected shape');
   return verslag.data;
 }
 
 // The notice that the update trial for this table was skipped (the spec does not give the sentence literally: table name
 // and "overgeslagen").
 const isOvergeslagen = (tabel: string) => (melding: string) =>
-  melding.includes(tabel) && melding.toLowerCase().includes('overgeslagen');
+  melding.includes(tabel) && melding.toLowerCase().includes('skipped');
 
 // ---------------------------------------------------------------------------------------------------------------------
 // List variants of the probe app: the same create, read, update and delete as the first probe, with its own list.
@@ -163,13 +163,13 @@ const lijstZonderLimit = defineRoute(
 );
 // Same with another mandatory field: the suite does not know that field, and still may not get confused by it.
 const lijstZonderLimitMetVerplichtVeld = defineRoute(
-  lijstContract(z.object({ q: zoekterm, cursor: cursorVeld, status: z.enum(['open', 'dicht']) }).strict()),
+  lijstContract(z.object({ q: zoekterm, cursor: cursorVeld, status: z.enum(['open', 'closed']) }).strict()),
   ({ tx, input }) => leesPagina(tx, input),
 );
 // A list with limit, and another mandatory field: only the field limit counts for the decision.
 const lijstMetLimitEnVerplichtVeld = defineRoute(
   lijstContract(
-    z.object({ q: zoekterm, cursor: cursorVeld, limit: limietVeld, status: z.enum(['open', 'dicht']) }).strict(),
+    z.object({ q: zoekterm, cursor: cursorVeld, limit: limietVeld, status: z.enum(['open', 'closed']) }).strict(),
   ),
   ({ tx, input }) => leesPagina(tx, input),
 );
@@ -237,8 +237,8 @@ const stuurtGeen = (verzoeken: readonly Record<string, unknown>[], veld: string)
 // ---------------------------------------------------------------------------------------------------------------------
 // AC-5: the list contract decides whether the suite sends limit.
 // ---------------------------------------------------------------------------------------------------------------------
-describe('suitecontract/AC-5: de lijstcontrole leest het contract van de lijstroute', { timeout: LANG }, () => {
-  test('suitecontract/AC-5: een lijst die limit accepteert krijgt limit 1 en een cursor, zonder problemen', async () => {
+describe('suitecontract/AC-5: the list check reads the contract of the list route', { timeout: LANG }, () => {
+  test('suitecontract/AC-5: a list that accepts limit gets limit 1 and a cursor, without problems', async () => {
     const uitkomst = await lijstUitkomst(metLijst(EIGENAAR_ROUTES[1]));
 
     expect(uitkomst.problemen).toStrictEqual([]);
@@ -247,14 +247,14 @@ describe('suitecontract/AC-5: de lijstcontrole leest het contract van de lijstro
     expect(uitkomst.verzoeken.some((invoer) => typeof invoer.cursor === 'string')).toBe(true);
   });
 
-  test('suitecontract/AC-5: een lijst die limit accepteert maar negeert (twee rijen van B op één pagina) is een probleem', async () => {
+  test('suitecontract/AC-5: a list that accepts limit but ignores it (two rows of B on one page) is a problem', async () => {
     const uitkomst = await lijstUitkomst(metLijst(lijstNegeertLimit));
 
-    expect(uitkomst.problemen.some((probleem) => probleem.includes('tweede pagina'))).toBe(true);
+    expect(uitkomst.problemen.some((probleem) => probleem.includes('second page'))).toBe(true);
     expect(uitkomst.verzoeken.every((invoer) => invoer.limit === 1)).toBe(true);
   });
 
-  test('suitecontract/AC-5: een lijstcontract zonder limit geeft het probleem uit de spec, stuurt geen limit en breekt niet af', async () => {
+  test('suitecontract/AC-5: a list contract without limit gives the problem from the spec, sends no limit and does not abort', async () => {
     const uitkomst = await lijstUitkomst(metLijst(lijstZonderLimit));
 
     expect(uitkomst.problemen.filter((probleem) => probleem === GEEN_LIMIT)).toStrictEqual([GEEN_LIMIT]);
@@ -262,7 +262,7 @@ describe('suitecontract/AC-5: de lijstcontrole leest het contract van de lijstro
     expect(stuurtGeen(uitkomst.verzoeken, 'limit')).toBe(true);
   });
 
-  test('suitecontract/AC-5: een lijstcontract zonder limit mét een ander verplicht veld geeft hetzelfde probleem en geen "controle afgebroken"', async () => {
+  test('suitecontract/AC-5: a list contract without limit but with another mandatory field gives the same problem and no "check aborted"', async () => {
     const uitkomst = await lijstUitkomst(metLijst(lijstZonderLimitMetVerplichtVeld));
 
     expect(uitkomst.problemen).toContain(GEEN_LIMIT);
@@ -270,7 +270,7 @@ describe('suitecontract/AC-5: de lijstcontrole leest het contract van de lijstro
     expect(stuurtGeen(uitkomst.verzoeken, 'limit')).toBe(true);
   });
 
-  test('suitecontract/AC-5: een limit-veld dat de waarde 1 weigert telt als "kent geen limit"', async () => {
+  test('suitecontract/AC-5: a limit field that refuses the value 1 counts as "has no limit"', async () => {
     const uitkomst = await lijstUitkomst(metLijst(lijstLimitWeigertEen));
 
     expect(uitkomst.problemen).toContain(GEEN_LIMIT);
@@ -278,14 +278,14 @@ describe('suitecontract/AC-5: de lijstcontrole leest het contract van de lijstro
     expect(stuurtGeen(uitkomst.verzoeken, 'limit')).toBe(true);
   });
 
-  test('suitecontract/AC-5: een ander verplicht veld bepaalt de uitkomst niet: met een limit-veld is er geen "kent geen limit" en gaat limit 1 mee', async () => {
+  test('suitecontract/AC-5: another mandatory field does not decide the outcome: with a limit field there is no "has no limit" and limit 1 goes along', async () => {
     const uitkomst = await lijstUitkomst(metLijst(lijstMetLimitEnVerplichtVeld));
 
-    expect(uitkomst.problemen.some((probleem) => probleem.includes('kent geen limit'))).toBe(false);
+    expect(uitkomst.problemen.some((probleem) => probleem.includes('has no limit'))).toBe(false);
     expect(uitkomst.verzoeken.every((invoer) => invoer.limit === 1)).toBe(true);
   });
 
-  test('suitecontract/AC-5: een opzet zonder contract voor de lijstroute is een probleem met het label van de route', async () => {
+  test('suitecontract/AC-5: a setup without a contract for the list route is a problem with the label of the route', async () => {
     const geen: Routes = [];
     const problemen = await metProbe([], (ep) => eigenaarApiProblemen(metRoutes(ep.opzet(), geen)));
 
@@ -296,8 +296,8 @@ describe('suitecontract/AC-5: de lijstcontrole leest het contract van de lijstro
 // ---------------------------------------------------------------------------------------------------------------------
 // AC-6: the q variant follows the contract.
 // ---------------------------------------------------------------------------------------------------------------------
-describe('suitecontract/AC-6: de q-variant draait alleen als het lijstcontract q heeft', { timeout: LANG }, () => {
-  test('suitecontract/AC-6: een lijst met q krijgt de q-variant met de zoekterm uit de sample, zonder problemen', async () => {
+describe('suitecontract/AC-6: the q variant runs only when the list contract has q', { timeout: LANG }, () => {
+  test('suitecontract/AC-6: a list with q gets the q variant with the search term from the sample, without problems', async () => {
     const zoek = basisRegel().sample.create.label;
     const uitkomst = await lijstUitkomst(metLijst(EIGENAAR_ROUTES[1]));
 
@@ -306,7 +306,7 @@ describe('suitecontract/AC-6: de q-variant draait alleen als het lijstcontract q
     expect(uitkomst.verzoeken.some((invoer) => invoer.q === zoek)).toBe(true);
   });
 
-  test('suitecontract/AC-6: weigert q de zoekterm uit de sample, dan is dat een probleem met de naam van de resource (geen afgebroken controle)', async () => {
+  test('suitecontract/AC-6: if q refuses the search term from the sample, that is a problem with the name of the resource (no aborted check)', async () => {
     const uitkomst = await lijstUitkomst(metLijst(lijstQWeigertSample));
     const eigen = uitkomst.problemen.filter(
       (probleem) =>
@@ -316,7 +316,7 @@ describe('suitecontract/AC-6: de q-variant draait alleen als het lijstcontract q
     expect(eigen.length).toBeGreaterThan(0);
   });
 
-  test('suitecontract/AC-6: een lijst zonder q krijgt geen q, geen probleem en geen afgebroken controle', async () => {
+  test('suitecontract/AC-6: a list without q gets no q, no problem and no aborted check', async () => {
     const uitkomst = await lijstUitkomst(metLijst(lijstZonderQ));
 
     expect(uitkomst.problemen).toStrictEqual([]);
@@ -329,7 +329,7 @@ describe('suitecontract/AC-6: de q-variant draait alleen als het lijstcontract q
 // AC-18 (#813): the search term is the first text value of sample.create and must find the row of A.
 // ---------------------------------------------------------------------------------------------------------------------
 const NAAM = 'security_probes';
-const ZOEKTERM = 'beveiligingstest-a';
+const ZOEKTERM = 'securitytest-a';
 
 interface WieVerzoek {
   readonly wie: 'A' | 'B';
@@ -373,7 +373,7 @@ const createZonderTekst = defineRoute(
     permission: 'app.use',
   }),
   async ({ tx, input }) => {
-    const label = `rij-${String(input.aantal)}`;
+    const label = `row-${String(input.aantal)}`;
     const rijen = await rijenVan(
       tx,
       sql`insert into public.security_probes (label) values (${label}) returning id::text as id, label`,
@@ -398,10 +398,10 @@ const lijstQZoektOpId = defineRoute(
 );
 
 const isGeenTekstwaarde = (probleem: string): boolean =>
-  probleem.startsWith(`${NAAM}: `) && probleem.includes('sample.create') && probleem.includes('geen tekstwaarde');
+  probleem.startsWith(`${NAAM}: `) && probleem.includes('sample.create') && probleem.includes('no text value');
 
-describe('suitecontract/AC-18: de zoekterm vindt de rij van A (#813)', { timeout: LANG }, () => {
-  test('suitecontract/AC-18: een lijst met q en een sample.create zonder tekstwaarde geeft een probleem over sample.create, geen afgebroken controle', async () => {
+describe('suitecontract/AC-18: the search term finds the row of A (#813)', { timeout: LANG }, () => {
+  test('suitecontract/AC-18: a list with q and a sample.create without a text value gives a problem about sample.create, no aborted check', async () => {
     const sample = sampleMetCreate({ aantal: 1 }, { aantal: 2 });
     const routes: Routes = [createZonderTekst, EIGENAAR_ROUTES[1], lees, wijzig, verwijder];
     const uitkomst = await lijstUitkomstMetWie(routes, sample);
@@ -416,7 +416,7 @@ describe('suitecontract/AC-18: de zoekterm vindt de rij van A (#813)', { timeout
     ).toBe(true);
   });
 
-  test('suitecontract/AC-18: een sample.create waarvan de enige tekst alleen witruimte is geeft hetzelfde probleem', async () => {
+  test('suitecontract/AC-18: a sample.create whose only text is whitespace only gives the same problem', async () => {
     const sample = sampleMetCreate({ label: '   ' }, { label: '  ' });
     const uitkomst = await lijstUitkomstMetWie(metLijst(EIGENAAR_ROUTES[1]), sample);
 
@@ -430,7 +430,7 @@ describe('suitecontract/AC-18: de zoekterm vindt de rij van A (#813)', { timeout
     ).toBe(true);
   });
 
-  test('suitecontract/AC-18: een lijst die de term accepteert maar de rij van A niet vindt geeft een probleem met sample.create en de term tussen enkele aanhalingstekens', async () => {
+  test('suitecontract/AC-18: a list that accepts the term but does not find the row of A gives a problem with sample.create and the term between single quotes', async () => {
     const uitkomst = await lijstUitkomstMetWie(metLijst(lijstQZoektOpId), basisRegel().sample);
     const eigen = uitkomst.problemen.filter(
       (probleem) =>
@@ -444,7 +444,7 @@ describe('suitecontract/AC-18: de zoekterm vindt de rij van A (#813)', { timeout
     expect(uitkomst.verzoeken.some(({ wie, invoer }) => wie === 'B' && invoer.q === ZOEKTERM)).toBe(true);
   });
 
-  test('suitecontract/AC-18: een lijst die de rij van A met de term vindt: A vraagt de lijst met q op en er is geen probleem', async () => {
+  test('suitecontract/AC-18: a list that finds the row of A with the term: A requests the list with q and there is no problem', async () => {
     const uitkomst = await lijstUitkomstMetWie(metLijst(EIGENAAR_ROUTES[1]), basisRegel().sample);
 
     expect(uitkomst.problemen).toStrictEqual([]);
@@ -455,22 +455,22 @@ describe('suitecontract/AC-18: de zoekterm vindt de rij van A (#813)', { timeout
 // ---------------------------------------------------------------------------------------------------------------------
 // AC-7: the table has UPDATE privilege (the first probe): column from sample.updateRij or sample.update.
 // ---------------------------------------------------------------------------------------------------------------------
-describe('suitecontract/AC-7: een owner-tabel met UPDATE-recht', { timeout: LANG }, () => {
-  test('suitecontract/AC-7: met sample.update is er geen probleem en geen melding over een overgeslagen update-proef', async () => {
+describe('suitecontract/AC-7: an owner table with UPDATE privilege', { timeout: LANG }, () => {
+  test('suitecontract/AC-7: with sample.update there is no problem and no notice about a skipped update trial', async () => {
     const verslag = await metProbe([], (ep) => verslagVan(ep.spelers, resources));
 
     expect(verslag.problemen).toStrictEqual([]);
     expect(verslag.meldingen.some(isOvergeslagen(TABEL))).toBe(false);
   });
 
-  test('suitecontract/AC-7: de kolom komt uit sample.updateRij als die er is, ook als sample.update een API-veldnaam is', async () => {
+  test('suitecontract/AC-7: the column comes from sample.updateRij when it is there, also when sample.update is an API field name', async () => {
     const verslag = await metProbe([], (ep) => verslagVan(ep.spelers, metSample(sampleMetUpdateRij())));
 
     expect(verslag.problemen).toStrictEqual([]);
   });
 
-  test('suitecontract/AC-7: sample.updateRij alleen (zonder sample.update) is genoeg', async () => {
-    const extra = { updateRij: { label: 'beveiligingstest-gewijzigd' } };
+  test('suitecontract/AC-7: sample.updateRij alone (without sample.update) is enough', async () => {
+    const extra = { updateRij: { label: 'securitytest-changed' } };
     const verslag = await metProbe([], (ep) =>
       verslagVan(ep.spelers, metSample({ ...sampleZonderUpdate(), ...extra })),
     );
@@ -478,14 +478,14 @@ describe('suitecontract/AC-7: een owner-tabel met UPDATE-recht', { timeout: LANG
     expect(verslag.problemen).toStrictEqual([]);
   });
 
-  test('suitecontract/AC-7: zonder updateRij blijft sample.update de kolom: een API-veldnaam die geen kolom is geeft een probleem', async () => {
-    const zonderRij = { ...sampleZonderUpdate(), update: { titel: 'beveiligingstest-api' } };
+  test('suitecontract/AC-7: without updateRij sample.update stays the column: an API field name that is not a column gives a problem', async () => {
+    const zonderRij = { ...sampleZonderUpdate(), update: { titel: 'securitytest-api' } };
     const verslag = await metProbe([], (ep) => verslagVan(ep.spelers, metSample(zonderRij)));
 
     expect(verslag.problemen.some((probleem) => probleem.includes('titel'))).toBe(true);
   });
 
-  test('suitecontract/AC-7: een updateRij met een kolom zonder update-recht geeft een probleem met de kolomnaam', async () => {
+  test('suitecontract/AC-7: an updateRij with a column without update privilege gives a problem with the column name', async () => {
     const extra = { updateRij: { created_at: '2020-01-01T00:00:00Z' } };
     const verslag = await metProbe([], (ep) =>
       verslagVan(ep.spelers, metSample({ ...sampleZonderUpdate(), ...extra })),
@@ -494,19 +494,19 @@ describe('suitecontract/AC-7: een owner-tabel met UPDATE-recht', { timeout: LANG
     expect(verslag.problemen.some((probleem) => probleem.includes('created_at'))).toBe(true);
   });
 
-  test('suitecontract/AC-7: ontbreken sample.update en sample.updateRij, dan is dat een probleem en lopen select, delete en de vergelijking van de rij van A toch', async () => {
+  test('suitecontract/AC-7: if sample.update and sample.updateRij are missing, that is a problem and select, delete and the comparison of the row of A still run', async () => {
     const voorbereiding = [...ALLES_ZICHTBAAR, ...ALLES_WISBAAR];
     const verslag = await metProbe(voorbereiding, (ep) => verslagVan(ep.spelers, metSample(sampleZonderUpdate())));
 
     expect(verslag.problemen.some((probleem) => probleem.startsWith(TABEL) && probleem.includes('sample.update'))).toBe(
       true,
     );
-    expect(verslag.problemen).toContain(`${TABEL}: B raakt via select 1 rij(en) van A`);
-    expect(verslag.problemen).toContain(`${TABEL}: B raakt via delete 1 rij(en) van A`);
-    expect(verslag.problemen).toContain(`${TABEL}: de rij van A is veranderd door B`);
+    expect(verslag.problemen).toContain(`${TABEL}: B touches via select 1 row(s) of A`);
+    expect(verslag.problemen).toContain(`${TABEL}: B touches via delete 1 row(s) of A`);
+    expect(verslag.problemen).toContain(`${TABEL}: the row of A was changed by B`);
   });
 
-  test('suitecontract/AC-7: ontbreken beide samples bij een goede tabel, dan is dat het enige probleem', async () => {
+  test('suitecontract/AC-7: if both samples are missing on a good table, that is the only problem', async () => {
     const verslag = await metProbe([], (ep) => verslagVan(ep.spelers, metSample(sampleZonderUpdate())));
 
     expect(verslag.problemen).toHaveLength(1);
@@ -517,38 +517,38 @@ describe('suitecontract/AC-7: een owner-tabel met UPDATE-recht', { timeout: LANG
 // ---------------------------------------------------------------------------------------------------------------------
 // AC-8: the table has no UPDATE privilege (the first probe without update grant).
 // ---------------------------------------------------------------------------------------------------------------------
-describe('suitecontract/AC-8: een owner-tabel zonder UPDATE-recht', { timeout: LANG }, () => {
-  test('suitecontract/AC-8: geen probleem, en een melding met de tabelnaam dat de update-proef is overgeslagen', async () => {
+describe('suitecontract/AC-8: an owner table without UPDATE privilege', { timeout: LANG }, () => {
+  test('suitecontract/AC-8: no problem, and a notice with the table name that the update trial was skipped', async () => {
     const verslag = await metProbe([GEEN_UPDATERECHT], (ep) => verslagVan(ep.spelers, resources));
 
     expect(verslag.problemen).toStrictEqual([]);
     expect(verslag.meldingen.some(isOvergeslagen(TABEL))).toBe(true);
   });
 
-  test('suitecontract/AC-8: sample.update is niet nodig (geen probleem over updaterecht of over sample.update)', async () => {
+  test('suitecontract/AC-8: sample.update is not needed (no problem about update privilege or about sample.update)', async () => {
     const verslag = await metProbe([GEEN_UPDATERECHT], (ep) => verslagVan(ep.spelers, metSample(sampleZonderUpdate())));
 
     expect(verslag.problemen).toStrictEqual([]);
     expect(verslag.meldingen.some(isOvergeslagen(TABEL))).toBe(true);
   });
 
-  test('suitecontract/AC-8: een sample.update met een kolom die B niet mag wijzigen is zonder UPDATE-recht ook geen probleem', async () => {
+  test('suitecontract/AC-8: a sample.update with a column that B may not change is no problem either without UPDATE privilege', async () => {
     const regels = metSample({ ...sampleZonderUpdate(), update: { created_at: '2020-01-01T00:00:00Z' } });
     const verslag = await metProbe([GEEN_UPDATERECHT], (ep) => verslagVan(ep.spelers, regels));
 
     expect(verslag.problemen).toStrictEqual([]);
   });
 
-  test('suitecontract/AC-8: select en delete door B blijven: een te ruime select- en delete-policy is nog steeds rood', async () => {
+  test('suitecontract/AC-8: select and delete by B stay: a too broad select and delete policy is still red', async () => {
     const voorbereiding = [GEEN_UPDATERECHT, ...ALLES_ZICHTBAAR, ...ALLES_WISBAAR];
     const verslag = await metProbe(voorbereiding, (ep) => verslagVan(ep.spelers, resources));
 
-    expect(verslag.problemen).toContain(`${TABEL}: B raakt via select 1 rij(en) van A`);
-    expect(verslag.problemen).toContain(`${TABEL}: B raakt via delete 1 rij(en) van A`);
-    expect(verslag.problemen).toContain(`${TABEL}: de rij van A is veranderd door B`);
+    expect(verslag.problemen).toContain(`${TABEL}: B touches via select 1 row(s) of A`);
+    expect(verslag.problemen).toContain(`${TABEL}: B touches via delete 1 row(s) of A`);
+    expect(verslag.problemen).toContain(`${TABEL}: the row of A was changed by B`);
   });
 
-  test('suitecontract/AC-8: de aanname van de proef klopt: zonder UPDATE-recht faalt "update <tabel> set id = id" als A en als B met 42501', async () => {
+  test('suitecontract/AC-8: the assumption of the trial holds: without UPDATE privilege "update <tabel> set id = id" fails as A and as B with 42501', async () => {
     const fouten = await metProbe([GEEN_UPDATERECHT], async (ep) => {
       const uitkomsten: Record<string, string | undefined> = {};
       for (const wie of ['A', 'B'] as const) {
@@ -566,7 +566,7 @@ describe('suitecontract/AC-8: een owner-tabel zonder UPDATE-recht', { timeout: L
     expect(fouten).toStrictEqual({ A: '42501', B: '42501' });
   });
 
-  test('suitecontract/AC-8: tabelEigenaarProblemen geeft dezelfde problemen als het verslag (te ruime select- en delete-policy, sample.update ontbreekt)', async () => {
+  test('suitecontract/AC-8: tabelEigenaarProblemen gives the same problems as the report (too broad select and delete policy, sample.update missing)', async () => {
     const voorbereiding = [...ALLES_ZICHTBAAR, ...ALLES_WISBAAR];
     const lijst = metSample(sampleZonderUpdate());
     // Every call gets its own transaction: they all create rows with the same sample (unique index owner_id, label).
@@ -580,7 +580,7 @@ describe('suitecontract/AC-8: een owner-tabel zonder UPDATE-recht', { timeout: L
     expect(problemen).toStrictEqual(verslag.problemen);
   });
 
-  test('suitecontract/AC-8: tabelEigenaarProblemen geeft dezelfde (lege) problemen als het verslag zonder UPDATE-recht', async () => {
+  test('suitecontract/AC-8: tabelEigenaarProblemen gives the same (empty) problems as the report without UPDATE privilege', async () => {
     const verslag = await metProbe([GEEN_UPDATERECHT], (ep) => verslagVan(ep.spelers, resources));
     const problemen = await metProbe([GEEN_UPDATERECHT], async (ep) => {
       const { tabelEigenaarProblemen } = await import('./controles.ts');
@@ -606,8 +606,8 @@ const GEN_TABEL = 'public.security_probes_gen';
 
 async function metGeneratorProbe<T>(werk: (gp: GeneratorProbe) => Promise<T>): Promise<T> {
   const gelezen = probeModule.safeParse(await import('./probe-eigenaar.ts'));
-  expect(gelezen.success, 'test/security/probe-eigenaar.ts exporteert openGeneratorProbe()').toBe(true);
-  if (!gelezen.success) throw new Error('test/security/probe-eigenaar.ts exporteert openGeneratorProbe niet');
+  expect(gelezen.success, 'test/security/probe-eigenaar.ts exports openGeneratorProbe()').toBe(true);
+  if (!gelezen.success) throw new Error('test/security/probe-eigenaar.ts does not export openGeneratorProbe');
   const gp = await gelezen.data.openGeneratorProbe();
   try {
     return await werk(gp);
@@ -625,8 +625,8 @@ function heeftLimit(opzet: GeneratorOpzet): boolean {
   return veld instanceof z.ZodType && z.safeParse(veld, 1).success;
 }
 
-describe('suitecontract/AC-10: de probe in generatorvorm haalt alle controles', { timeout: LANG }, () => {
-  test('suitecontract/AC-10: de probe heeft de sjabloontabel met alleen insert op label (geen update-grant) en een lijst met limit, zonder PATCH en GET /:id', async () => {
+describe('suitecontract/AC-10: the probe in generator shape passes all checks', { timeout: LANG }, () => {
+  test('suitecontract/AC-10: the probe has the template table with only insert on label (no update grant) and a list with limit, without PATCH and GET /:id', async () => {
     const uitkomst = await metGeneratorProbe(async (gp) => {
       const opzet = gp.opzet();
       const tabellen = await eigenaarTabellen(gp.spelers);
@@ -651,32 +651,32 @@ describe('suitecontract/AC-10: de probe in generatorvorm haalt alle controles', 
     expect(uitkomst.limit).toBe(true);
   });
 
-  test('suitecontract/AC-10: tabelEigenaarVerslag geeft geen problemen en meldt de overgeslagen update-proef met de tabelnaam', async () => {
+  test('suitecontract/AC-10: tabelEigenaarVerslag gives no problems and reports the skipped update trial with the table name', async () => {
     const verslag = await metGeneratorProbe((gp) => verslagVan(gp.spelers, gp.opzet().resources));
 
     expect(verslag.problemen).toStrictEqual([]);
     expect(verslag.meldingen.some(isOvergeslagen(GEN_TABEL))).toBe(true);
   });
 
-  test('suitecontract/AC-10: spoofDbProblemen geeft geen problemen', async () => {
+  test('suitecontract/AC-10: spoofDbProblemen gives no problems', async () => {
     const problemen = await metGeneratorProbe((gp) => spoofDbProblemen(gp.spelers, gp.opzet().resources));
 
     expect(problemen).toStrictEqual([]);
   });
 
-  test('suitecontract/AC-10: eigenaarApiProblemen geeft geen problemen', async () => {
+  test('suitecontract/AC-10: eigenaarApiProblemen gives no problems', async () => {
     const problemen = await metGeneratorProbe((gp) => eigenaarApiProblemen(gp.opzet()));
 
     expect(problemen).toStrictEqual([]);
   });
 
-  test('suitecontract/AC-10: spoofApiProblemen geeft geen problemen', async () => {
+  test('suitecontract/AC-10: spoofApiProblemen gives no problems', async () => {
     const problemen = await metGeneratorProbe((gp) => spoofApiProblemen(gp.opzet()));
 
     expect(problemen).toStrictEqual([]);
   });
 
-  test('suitecontract/AC-10: de classificatiecontrole geeft geen problemen (elke route geclassificeerd, elke owner-tabel een regel)', async () => {
+  test('suitecontract/AC-10: the classification check gives no problems (every route classified, every owner table an entry)', async () => {
     const problemen = await metGeneratorProbe(async (gp) => {
       const opzet = gp.opzet();
       const classificatie: Classificatie = opzet.classificatie;

@@ -16,7 +16,7 @@ async function admin() {
   return account;
 }
 
-test('mislukte rol/audit-transactie ruimt de nieuwe auth-user pas na rollback op', async () => {
+test('a failed role/audit transaction cleans up the new auth user only after rollback', async () => {
   const owner = await admin();
   const email = uniqueEmail('rollback-invitation');
   const lock = await t.migrator.connect();
@@ -37,7 +37,7 @@ test('mislukte rol/audit-transactie ruimt de nieuwe auth-user pas na rollback op
 
 // Changed by spec mail-outbox (part B): inviting no longer writes a token in the route; the route only puts a row in
 // the outbox. A locked better_auth.verification therefore lets inviting succeed, and the account stays re-invitable.
-test('outbox/AC-15: uitnodigen raakt better_auth.verification niet meer: met die tabel op slot slaagt de route en blijft het account opnieuw uitnodigbaar', async () => {
+test('outbox/AC-15: inviting no longer touches better_auth.verification: with that table locked the route succeeds and the account stays re-invitable', async () => {
   const owner = await admin();
   const email = uniqueEmail('committed-invitation');
   const lock = await t.migrator.connect();
@@ -71,7 +71,7 @@ test('outbox/AC-15: uitnodigen raakt better_auth.verification niet meer: met die
   expect((await t.call(owner.browser, `POST /api/accounts/${id}/reinvite`, {})).status).toBe(200);
 }, 20000);
 
-test('een fout bij het verwijderen van sessies draait de gecommitteerde blokkade niet terug', async () => {
+test('an error while deleting sessions does not roll back the committed block', async () => {
   const owner = await admin();
   const victim = await t.account('user');
   const lock = await t.migrator.connect();
@@ -91,7 +91,7 @@ test('een fout bij het verwijderen van sessies draait de gecommitteerde blokkade
   expect((await victim.browser.get('/api/me')).status).toBe(401);
 }, 20000);
 
-test('een door de idle-termijn verlopen sessie staat niet meer bij actieve apparaten', async () => {
+test('a session expired by the idle period is no longer among the active devices', async () => {
   const account = await t.account('user');
   const oldSessions = await t.sessionsOf(account.userId);
   const current = await t.signIn(account.email);
@@ -108,10 +108,10 @@ test('een door de idle-termijn verlopen sessie staat niet meer bij actieve appar
 // Changed by spec mail-outbox (part B): the old tokens are removed before the commit, and the mail goes via the
 // outbox. If the removal fails, the route fails (500) and the transaction rolls back: no audit row, no row, old link
 // still works.
-test('outbox/AC-21: mislukt verwijderen van tokens vóór de commit: 500, geen nieuwe rij en geen auditregel, de oude link werkt nog', async () => {
+test('outbox/AC-21: a failed deletion of tokens before the commit: 500, no new row and no audit row, the old link still works', async () => {
   const owner = await admin();
   const email = uniqueEmail('reinvite-failure');
-  const invite = await t.call(owner.browser, 'POST /api/accounts/invite', { naam: 'Opnieuw', email, rol: 'user' });
+  const invite = await t.call(owner.browser, 'POST /api/accounts/invite', { naam: 'Again', email, rol: 'user' });
   expect(invite.status).toBe(200);
   const id = (await t.migrator.query<{ id: string }>('select id from better_auth."user" where email = $1', [email]))
     .rows[0]?.id;
@@ -159,10 +159,10 @@ test('outbox/AC-21: mislukt verwijderen van tokens vóór de commit: 500, geen n
 
 // New (edge case "Re-inviting: tokens deleted, then the route's transaction fails"): if the enqueue fails after the
 // wiping, the old link is deliberately already invalid and there is no new row; the admin invites again.
-test('outbox/AC-21: faalt de enqueue na het wissen van de tokens: 500, oude link ongeldig, geen nieuwe rij, opnieuw uitnodigen herstelt', async () => {
+test('outbox/AC-21: if the enqueue fails after wiping the tokens: 500, old link invalid, no new row, inviting again recovers', async () => {
   const owner = await admin();
   const email = uniqueEmail('reinvite-enqueue-failure');
-  const invite = await t.call(owner.browser, 'POST /api/accounts/invite', { naam: 'Opnieuw', email, rol: 'user' });
+  const invite = await t.call(owner.browser, 'POST /api/accounts/invite', { naam: 'Again', email, rol: 'user' });
   expect(invite.status).toBe(200);
   const id = (await t.migrator.query<{ id: string }>('select id from better_auth."user" where email = $1', [email]))
     .rows[0]?.id;

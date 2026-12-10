@@ -1,0 +1,1812 @@
+{
+  "part": "s",
+  "area": ["test/api", "test/security"],
+  "base": "648049a0172cbbc076fcb49f94ead1a28c0ceb98",
+  "files": [
+    "test/api/account-audit-race.int.test.ts",
+    "test/api/account-blocking.int.test.ts",
+    "test/api/account-delete.int.test.ts",
+    "test/api/account-harness.ts",
+    "test/api/account-lifecycle.int.test.ts",
+    "test/api/account-reset-link.int.test.ts",
+    "test/api/account-revoke.int.test.ts",
+    "test/api/accounts-audit.int.test.ts",
+    "test/api/accounts-cursor-validation.int.test.ts",
+    "test/api/accounts-english-sorts.int.test.ts",
+    "test/api/accounts-search-escape.int.test.ts",
+    "test/api/accounts-sort.int.test.ts",
+    "test/api/accounts-uitnodiging-contract.test.ts",
+    "test/api/accounts.int.test.ts",
+    "test/api/e-maillengte.int.test.ts",
+    "test/api/eigen-account-deel2.int.test.ts",
+    "test/api/eigen-account.int.test.ts",
+    "test/api/files.int.test.ts",
+    "test/api/mail-outbox-reset.int.test.ts",
+    "test/api/mail-outbox.int.test.ts",
+    "test/api/me-english-fields.int.test.ts",
+    "test/api/me-export.int.test.ts",
+    "test/api/me-tweestap.int.test.ts",
+    "test/api/me.int.test.ts",
+    "test/api/rate-limit.int.test.ts",
+    "test/api/review-transactions.int.test.ts",
+    "test/security/actorsoorten.int.test.ts",
+    "test/security/actorsoorten.test.ts",
+    "test/security/controles.ts",
+    "test/security/fixtures.ts",
+    "test/security/mfa-doorgang.test.ts",
+    "test/security/owner-actors.int.test.ts",
+    "test/security/owner-pagination-samples.int.test.ts",
+    "test/security/ownership.int.test.ts",
+    "test/security/probe-eigenaar.ts",
+    "test/security/resource-samples.test.ts",
+    "test/security/resources.ts",
+    "test/security/routes.int.test.ts",
+    "test/security/sample-for.test.ts",
+    "test/security/sample-voor.test.ts",
+    "test/security/search-literals.int.test.ts",
+    "test/security/self.int.test.ts",
+    "test/security/suite-contract.int.test.ts",
+    "test/security/updaterecht.test.ts"
+  ],
+  "acIds": {
+    "test/api/account-blocking.int.test.ts": [
+      {
+        "ns": "accounts",
+        "ac": 11
+      },
+      {
+        "ns": "accounts",
+        "ac": 12
+      },
+      {
+        "ns": "accounts",
+        "ac": 14
+      },
+      {
+        "ns": "accounts",
+        "ac": 19
+      },
+      {
+        "ns": "accounts",
+        "ac": 22
+      },
+      {
+        "ns": "accounts",
+        "ac": 23
+      }
+    ],
+    "test/api/account-delete.int.test.ts": [
+      {
+        "ns": "AC-15",
+        "ac": 20
+      },
+      {
+        "ns": "files",
+        "ac": 28
+      },
+      {
+        "ns": "privacy",
+        "ac": 8
+      },
+      {
+        "ns": "privacy",
+        "ac": 11
+      },
+      {
+        "ns": "privacy",
+        "ac": 12
+      },
+      {
+        "ns": "privacy",
+        "ac": 13
+      },
+      {
+        "ns": "privacy",
+        "ac": 14
+      },
+      {
+        "ns": "privacy",
+        "ac": 15
+      },
+      {
+        "ns": "privacy",
+        "ac": 16
+      },
+      {
+        "ns": "privacy",
+        "ac": 19
+      },
+      {
+        "ns": "privacy",
+        "ac": 20
+      }
+    ],
+    "test/api/account-lifecycle.int.test.ts": [
+      {
+        "ns": "account-lifecycle",
+        "ac": 3
+      },
+      {
+        "ns": "account-lifecycle",
+        "ac": 4
+      },
+      {
+        "ns": "account-lifecycle",
+        "ac": 5
+      },
+      {
+        "ns": "account-lifecycle",
+        "ac": 6
+      },
+      {
+        "ns": "account-lifecycle",
+        "ac": 7
+      },
+      {
+        "ns": "account-lifecycle",
+        "ac": 8
+      },
+      {
+        "ns": "account-lifecycle",
+        "ac": 9
+      }
+    ],
+    "test/api/account-reset-link.int.test.ts": [
+      {
+        "ns": "accounts",
+        "ac": 16
+      },
+      {
+        "ns": "accounts",
+        "ac": 19
+      },
+      {
+        "ns": "outbox",
+        "ac": 42
+      }
+    ],
+    "test/api/account-revoke.int.test.ts": [
+      {
+        "ns": "accounts",
+        "ac": 15
+      },
+      {
+        "ns": "accounts",
+        "ac": 19
+      }
+    ],
+    "test/api/accounts-audit.int.test.ts": [
+      {
+        "ns": "audit",
+        "ac": 22
+      },
+      {
+        "ns": "audit",
+        "ac": 23
+      },
+      {
+        "ns": "audit",
+        "ac": 24
+      },
+      {
+        "ns": "audit",
+        "ac": 25
+      },
+      {
+        "ns": "audit",
+        "ac": 26
+      },
+      {
+        "ns": "audit",
+        "ac": 27
+      }
+    ],
+    "test/api/accounts-english-sorts.int.test.ts": [
+      {
+        "ns": "lijstpagina",
+        "ac": 7
+      },
+      {
+        "ns": "lijstpagina",
+        "ac": 24
+      }
+    ],
+    "test/api/accounts-search-escape.int.test.ts": [
+      {
+        "ns": "lijstpagina",
+        "ac": 18
+      }
+    ],
+    "test/api/accounts-sort.int.test.ts": [
+      {
+        "ns": "lijstpagina",
+        "ac": 3
+      }
+    ],
+    "test/api/accounts-uitnodiging-contract.test.ts": [
+      {
+        "ns": "outbox",
+        "ac": 29
+      }
+    ],
+    "test/api/accounts.int.test.ts": [
+      {
+        "ns": "accounts",
+        "ac": 5
+      },
+      {
+        "ns": "accounts",
+        "ac": 6
+      },
+      {
+        "ns": "accounts",
+        "ac": 7
+      },
+      {
+        "ns": "outbox",
+        "ac": 13
+      },
+      {
+        "ns": "outbox",
+        "ac": 29
+      },
+      {
+        "ns": "outbox",
+        "ac": 32
+      }
+    ],
+    "test/api/e-maillengte.int.test.ts": [
+      {
+        "ns": "e-maillengte",
+        "ac": 1
+      },
+      {
+        "ns": "e-maillengte",
+        "ac": 2
+      },
+      {
+        "ns": "e-maillengte",
+        "ac": 3
+      },
+      {
+        "ns": "e-maillengte",
+        "ac": 4
+      }
+    ],
+    "test/api/eigen-account-deel2.int.test.ts": [
+      {
+        "ns": "eigen-account",
+        "ac": 13
+      },
+      {
+        "ns": "eigen-account",
+        "ac": 14
+      },
+      {
+        "ns": "inloggat-dichten",
+        "ac": 6
+      }
+    ],
+    "test/api/eigen-account.int.test.ts": [
+      {
+        "ns": "eigen-account",
+        "ac": 12
+      },
+      {
+        "ns": "eigen-account",
+        "ac": 13
+      },
+      {
+        "ns": "eigen-account",
+        "ac": 14
+      }
+    ],
+    "test/api/files.int.test.ts": [
+      {
+        "ns": "files",
+        "ac": 7
+      },
+      {
+        "ns": "files",
+        "ac": 8
+      },
+      {
+        "ns": "files",
+        "ac": 9
+      },
+      {
+        "ns": "files",
+        "ac": 10
+      },
+      {
+        "ns": "files",
+        "ac": 11
+      },
+      {
+        "ns": "files",
+        "ac": 12
+      },
+      {
+        "ns": "files",
+        "ac": 13
+      },
+      {
+        "ns": "files",
+        "ac": 14
+      },
+      {
+        "ns": "files",
+        "ac": 15
+      },
+      {
+        "ns": "files",
+        "ac": 16
+      },
+      {
+        "ns": "files",
+        "ac": 17
+      },
+      {
+        "ns": "files",
+        "ac": 18
+      },
+      {
+        "ns": "files",
+        "ac": 19
+      },
+      {
+        "ns": "files",
+        "ac": 20
+      },
+      {
+        "ns": "files",
+        "ac": 21
+      },
+      {
+        "ns": "files",
+        "ac": 23
+      },
+      {
+        "ns": "files",
+        "ac": 30
+      },
+      {
+        "ns": "files",
+        "ac": 31
+      }
+    ],
+    "test/api/mail-outbox-reset.int.test.ts": [
+      {
+        "ns": "accounts",
+        "ac": 16
+      },
+      {
+        "ns": "outbox",
+        "ac": 39
+      },
+      {
+        "ns": "outbox",
+        "ac": 40
+      },
+      {
+        "ns": "outbox",
+        "ac": 41
+      },
+      {
+        "ns": "outbox",
+        "ac": 42
+      },
+      {
+        "ns": "outbox",
+        "ac": 43
+      },
+      {
+        "ns": "outbox",
+        "ac": 44
+      }
+    ],
+    "test/api/mail-outbox.int.test.ts": [
+      {
+        "ns": "outbox",
+        "ac": 7
+      },
+      {
+        "ns": "outbox",
+        "ac": 15
+      },
+      {
+        "ns": "outbox",
+        "ac": 16
+      },
+      {
+        "ns": "outbox",
+        "ac": 17
+      },
+      {
+        "ns": "outbox",
+        "ac": 18
+      },
+      {
+        "ns": "outbox",
+        "ac": 19
+      },
+      {
+        "ns": "outbox",
+        "ac": 20
+      },
+      {
+        "ns": "outbox",
+        "ac": 21
+      },
+      {
+        "ns": "outbox",
+        "ac": 22
+      },
+      {
+        "ns": "outbox",
+        "ac": 23
+      },
+      {
+        "ns": "outbox",
+        "ac": 24
+      },
+      {
+        "ns": "outbox",
+        "ac": 25
+      },
+      {
+        "ns": "outbox",
+        "ac": 26
+      },
+      {
+        "ns": "outbox",
+        "ac": 34
+      },
+      {
+        "ns": "outbox",
+        "ac": 38
+      }
+    ],
+    "test/api/me-english-fields.int.test.ts": [
+      {
+        "ns": "eigen-account",
+        "ac": 15
+      }
+    ],
+    "test/api/me-export.int.test.ts": [
+      {
+        "ns": "privacy",
+        "ac": 3
+      },
+      {
+        "ns": "privacy",
+        "ac": 4
+      },
+      {
+        "ns": "privacy",
+        "ac": 5
+      },
+      {
+        "ns": "privacy",
+        "ac": 8
+      }
+    ],
+    "test/api/me-tweestap.int.test.ts": [
+      {
+        "ns": "accounts",
+        "ac": 27
+      }
+    ],
+    "test/api/me.int.test.ts": [
+      {
+        "ns": "accounts",
+        "ac": 4
+      }
+    ],
+    "test/api/rate-limit.int.test.ts": [
+      {
+        "ns": "rate-limit",
+        "ac": 2
+      },
+      {
+        "ns": "rate-limit",
+        "ac": 3
+      },
+      {
+        "ns": "rate-limit",
+        "ac": 5
+      }
+    ],
+    "test/api/review-transactions.int.test.ts": [
+      {
+        "ns": "outbox",
+        "ac": 15
+      },
+      {
+        "ns": "outbox",
+        "ac": 21
+      }
+    ],
+    "test/security/actorsoorten.int.test.ts": [
+      {
+        "ns": "suitecontract",
+        "ac": 17
+      }
+    ],
+    "test/security/actorsoorten.test.ts": [
+      {
+        "ns": "suitecontract",
+        "ac": 13
+      },
+      {
+        "ns": "suitecontract",
+        "ac": 14
+      },
+      {
+        "ns": "suitecontract",
+        "ac": 15
+      },
+      {
+        "ns": "suitecontract",
+        "ac": 16
+      }
+    ],
+    "test/security/fixtures.ts": [
+      {
+        "ns": "security",
+        "ac": 4
+      },
+      {
+        "ns": "security",
+        "ac": 5
+      }
+    ],
+    "test/security/mfa-doorgang.test.ts": [
+      {
+        "ns": "suitecontract",
+        "ac": 11
+      }
+    ],
+    "test/security/owner-actors.int.test.ts": [
+      {
+        "ns": "security",
+        "ac": 9
+      }
+    ],
+    "test/security/owner-pagination-samples.int.test.ts": [
+      {
+        "ns": "security",
+        "ac": 13
+      }
+    ],
+    "test/security/ownership.int.test.ts": [
+      {
+        "ns": "security",
+        "ac": 8
+      },
+      {
+        "ns": "security",
+        "ac": 9
+      },
+      {
+        "ns": "security",
+        "ac": 10
+      },
+      {
+        "ns": "security",
+        "ac": 11
+      }
+    ],
+    "test/security/probe-eigenaar.ts": [
+      {
+        "ns": "AC-9",
+        "ac": 10
+      }
+    ],
+    "test/security/resources.ts": [
+      {
+        "ns": "security",
+        "ac": 16
+      }
+    ],
+    "test/security/routes.int.test.ts": [
+      {
+        "ns": "security",
+        "ac": 1
+      },
+      {
+        "ns": "security",
+        "ac": 2
+      },
+      {
+        "ns": "security",
+        "ac": 3
+      },
+      {
+        "ns": "security",
+        "ac": 4
+      },
+      {
+        "ns": "security",
+        "ac": 5
+      },
+      {
+        "ns": "security",
+        "ac": 6
+      },
+      {
+        "ns": "security",
+        "ac": 7
+      }
+    ],
+    "test/security/sample-voor.test.ts": [
+      {
+        "ns": "security",
+        "ac": 11
+      },
+      {
+        "ns": "suitecontract",
+        "ac": 12
+      }
+    ],
+    "test/security/search-literals.int.test.ts": [
+      {
+        "ns": "security",
+        "ac": 16
+      }
+    ],
+    "test/security/self.int.test.ts": [
+      {
+        "ns": "security",
+        "ac": 13
+      }
+    ],
+    "test/security/suite-contract.int.test.ts": [
+      {
+        "ns": "suitecontract",
+        "ac": 5
+      },
+      {
+        "ns": "suitecontract",
+        "ac": 6
+      },
+      {
+        "ns": "suitecontract",
+        "ac": 7
+      },
+      {
+        "ns": "suitecontract",
+        "ac": 8
+      },
+      {
+        "ns": "suitecontract",
+        "ac": 10
+      },
+      {
+        "ns": "suitecontract",
+        "ac": 18
+      }
+    ],
+    "test/security/updaterecht.test.ts": [
+      {
+        "ns": "suitecontract",
+        "ac": 9
+      }
+    ]
+  },
+  "kept": [
+    {
+      "file": "test/api/account-delete.int.test.ts",
+      "text": "?rol=admin",
+      "class": "other-track",
+      "owner": "api-contracts"
+    },
+    {
+      "file": "test/api/account-reset-link.int.test.ts",
+      "text": "Nieuw wachtwoord instellen voor ",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "test/api/account-reset-link.int.test.ts",
+      "text": "Een beheerder heeft een link voor je aangevraagd om een nieuw wachtwoord in te stellen.",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "test/api/account-reset-link.int.test.ts",
+      "text": "De link is 1 uur geldig.",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "test/api/account-reset-link.int.test.ts",
+      "text": "&soort=reset",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/api/account-revoke.int.test.ts",
+      "text": "?rol=admin",
+      "class": "other-track",
+      "owner": "api-contracts"
+    },
+    {
+      "file": "test/api/accounts-english-sorts.int.test.ts",
+      "text": "nieuwste",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/api/accounts-english-sorts.int.test.ts",
+      "text": "oudste",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/api/accounts-english-sorts.int.test.ts",
+      "text": "naam-az",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/api/accounts-english-sorts.int.test.ts",
+      "text": "naam-za",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/api/accounts.int.test.ts",
+      "text": "Hallo Nieuwe Collega,",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "test/api/e-maillengte.int.test.ts",
+      "text": "Bevestig de wijziging van je e-mailadres",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "test/api/e-maillengte.int.test.ts",
+      "text": "Je e-mailadres is niet gewijzigd",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "test/api/eigen-account-deel2.int.test.ts",
+      "text": "Bevestig de wijziging van je e-mailadres",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "test/api/eigen-account-deel2.int.test.ts",
+      "text": "Bevestig je nieuwe e-mailadres",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "test/api/eigen-account-deel2.int.test.ts",
+      "text": "Je e-mailadres is niet gewijzigd",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "test/api/eigen-account-deel2.int.test.ts",
+      "text": "Je e-mailadres is gewijzigd",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "test/api/eigen-account-deel2.int.test.ts",
+      "text": "Firefox op Windows",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "test/api/eigen-account-deel2.int.test.ts",
+      "text": "Onbekend apparaat",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "test/api/eigen-account-deel2.int.test.ts",
+      "text": "Wijziging bevestigen",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "test/api/eigen-account-deel2.int.test.ts",
+      "text": "Je andere sessies zijn beëindigd",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "test/api/eigen-account-deel2.int.test.ts",
+      "text": "Er is niets gewijzigd",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "test/api/eigen-account-deel2.int.test.ts",
+      "text": "oud",
+      "class": "other-track",
+      "owner": "api-contracts"
+    },
+    {
+      "file": "test/api/eigen-account-deel2.int.test.ts",
+      "text": "nieuw",
+      "class": "other-track",
+      "owner": "api-contracts"
+    },
+    {
+      "file": "test/api/files.int.test.ts",
+      "text": "lezen",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/api/files.int.test.ts",
+      "text": "zonderRol",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/api/files.int.test.ts",
+      "text": "geenSessie",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/api/mail-outbox-reset.int.test.ts",
+      "text": "Nieuw wachtwoord instellen voor ",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "test/api/mail-outbox-reset.int.test.ts",
+      "text": "&soort=reset",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/api/mail-outbox-reset.int.test.ts",
+      "text": "soort=reset",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/api/mail-outbox.int.test.ts",
+      "text": "Hallo Nieuwe Collega,",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "test/api/me-english-fields.int.test.ts",
+      "text": "eigen-account: English field names",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/api/me-english-fields.int.test.ts",
+      "text": "eigen-account/AC-15: GET /api/me has exactly id, name, email, role and twoFactor",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/api/me-english-fields.int.test.ts",
+      "text": "eigen-account/AC-15: every item of GET /api/me/sessions has exactly id, device, createdAt, lastActiveAt and current",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/api/me-english-fields.int.test.ts",
+      "text": "eigen-account/AC-15: PATCH /api/me with { name } succeeds and /api/me shows the new name",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/api/me-english-fields.int.test.ts",
+      "text": "eigen-account/AC-15: PATCH /api/me with the old key { naam }: 400 VALIDATION and the name stays",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/api/me-export.int.test.ts",
+      "text": "bestanden",
+      "class": "other-track",
+      "owner": "api-contracts"
+    },
+    {
+      "file": "test/api/me-export.int.test.ts",
+      "text": "zelf",
+      "class": "other-track",
+      "owner": "database"
+    },
+    {
+      "file": "test/api/me-export.int.test.ts",
+      "text": "ander",
+      "class": "other-track",
+      "owner": "database"
+    },
+    {
+      "file": "test/api/rate-limit.int.test.ts",
+      "text": "schrijven:",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.int.test.ts",
+      "text": "lezen",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.int.test.ts",
+      "text": "ZonderMfa",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "beheerrollenMet",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "ac4Gevallen",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "ac5Gevallen",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "eigenaar",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "eigen:beheer",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "onderhoud",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "geenSessie",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "zonderRol",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "zonderRol ",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "adminZonderMfa",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "adminZonderMfa ",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "eigenaarMfa",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "eigenaarZonderMfa",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "plannerZonderMfa",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "ZonderMfa",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "(['user', 'zonderRol'] as const)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "suitecontract/AC-15: beheerrollenMet",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/controles.ts",
+      "text": "select format('%I.%I', n.nspname, c.relname) as tabel\n        from pg_catalog.pg_class c\n        join pg_catalog.pg_namespace n on n.oid = c.relnamespace\n        join pg_catalog.pg_attribute a on a.attrelid = c.oid and a.attname = 'owner_id' and not a.attisdropped\n        where c.relkind in ('r', 'p') and n.nspname = 'public'\n        order by 1",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/controles.ts",
+      "text": "geen-recht",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/controles.ts",
+      "text": "onbekend",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/controles.ts",
+      "text": "eigenaar",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/controles.ts",
+      "text": "createTweede",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/fixtures.ts",
+      "text": "ZonderMfa",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/fixtures.ts",
+      "text": "geenSessie",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/fixtures.ts",
+      "text": "zonderRol",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/fixtures.ts",
+      "text": "lezen",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/fixtures.ts",
+      "text": "__tabel__",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/fixtures.ts",
+      "text": "__naam__",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/owner-pagination-samples.int.test.ts",
+      "text": "./probe-eigenaar.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/security/owner-pagination-samples.int.test.ts",
+      "text": "createTweede",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/ownership.int.test.ts",
+      "text": "./probe-eigenaar.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/security/ownership.int.test.ts",
+      "text": "eigenaar",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/probe-eigenaar.ts",
+      "text": "classificatie",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/resource-samples.test.ts",
+      "text": "eigenaar",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/resource-samples.test.ts",
+      "text": "createTweede",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/resources.ts",
+      "text": "eigen-account",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/resources.ts",
+      "text": "eigenaar",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/routes.int.test.ts",
+      "text": "geenSessie",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/sample-for.test.ts",
+      "text": "eigenaarId",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/sample-voor.test.ts",
+      "text": "sampleVoor",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/search-literals.int.test.ts",
+      "text": "./probe-eigenaar.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/security/self.int.test.ts",
+      "text": "./probe-eigenaar.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/security/suite-contract.int.test.ts",
+      "text": "./probe-eigenaar.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/security/suite-contract.int.test.ts",
+      "text": "opzet",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/suite-contract.int.test.ts",
+      "text": "eigenaar",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/updaterecht.test.ts",
+      "text": "geen-recht",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/updaterecht.test.ts",
+      "text": "onbekend",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/api/accounts.int.test.ts",
+      "text": "Nieuwe Collega",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "test/api/mail-outbox.int.test.ts",
+      "text": "Nieuwe Collega",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "test/security/sample-voor.test.ts",
+      "text": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/suite-contract.int.test.ts",
+      "text": "open",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/api/account-reset-link.int.test.ts",
+      "text": "no reset link (soort=reset) in the mail",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/api/account-reset-link.int.test.ts",
+      "text": "accounts/AC-16: the reset mail is in Mailpit with a link to /uitnodiging?token=…&soort=reset",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/api/eigen-account-deel2.int.test.ts",
+      "text": "the device comes from the user-agent (\"Firefox op Windows\"); without a user-agent \"Onbekend apparaat\"",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "test/api/eigen-account-deel2.int.test.ts",
+      "text": "eigen-account/AC-14: user with TOTP and a password session: 403 MFA_REQUIRED, no mail",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/api/eigen-account-deel2.int.test.ts",
+      "text": "closed paths (eigen-account/AC-13), real method and with a session",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/api/eigen-account.int.test.ts",
+      "text": "eigen-account/AC-12: %s: 400 VALIDATION; password and other sessions unchanged",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/api/eigen-account.int.test.ts",
+      "text": "eigen-account/AC-14: user with TOTP and a password session: 403 MFA_REQUIRED and nothing changed",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/api/eigen-account.int.test.ts",
+      "text": "closed paths (eigen-account/AC-13)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/api/files.int.test.ts",
+      "text": "files/AC-18: $naam: all five routes give the fixed code, also when prepare fails",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/api/files.int.test.ts",
+      "text": "files/AC-18: $naam: also without an adapter every route gives the fixed code, never STORAGE_UNAVAILABLE",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/api/mail-outbox-reset.int.test.ts",
+      "text": "no reset link (soort=reset) in the mail",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/api/me-export.int.test.ts",
+      "text": "privacy/AC-4 and privacy/AC-5: the row of B about A has actor ander without the ID of B; the own action of A has actor zelf and its doelId",
+      "class": "other-track",
+      "owner": "database"
+    },
+    {
+      "file": "test/security/actorsoorten.int.test.ts",
+      "text": "suitecontract/AC-17: actor(suitetest_beheerZonderMfa) has role suitetest_beheer and only a password session",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.int.test.ts",
+      "text": "suitecontract/AC-17: a kind outside actorSoorten (bossMfa) throws in actor and stuurAls with the message from design 7",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "test/security/fixtures.ts exports MFA_ROLLEN",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "suitecontract/AC-13: the fake registry with mfaRollen [admin, eigenaar] gives exactly these kinds, in this order",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "suitecontract/AC-13: the frozen template source gives exactly geenSessie, zonderRol, user, adminMfa, adminZonderMfa",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "suitecontract/AC-13: in the template the frozen source equals the live source (oracle, mfaRollen, registry)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "suitecontract/AC-13: the MFA requirement follows mfaRollen, not the admin flag: an admin role outside mfaRollen is one plain kind",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "suitecontract/AC-13: a role without the admin flag in mfaRollen still gets <rol>Mfa and <rol>ZonderMfa",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "suitecontract/AC-13: without mfaRollen every role has one kind with the role name; geenSessie and zonderRol stay in front",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "suitecontract/AC-13: the order follows register.names, not the order of mfaRollen; kind names are unique",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "suitecontract/AC-14: $soort on $permissie gives $verwacht",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "suitecontract/AC-14: a kind of a role outside mfaRollen (plannerMfa) throws too",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "suitecontract/AC-14: the MFA requirement comes from mfaRollen: eigenaar without a mfaRollen entry is simply allowed on eigen:beheer",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "suitecontract/AC-15: plan:read has no admin role, app.use has admin and eigenaar",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "suitecontract/AC-15: the order is that of register.names, not of the oracle or mfaRollen",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "suitecontract/AC-15: a role in the oracle but not in mfaRollen does not count; an admin role without an oracle entry does not either",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "suitecontract/AC-15: every pair of ac4Gevallen gives 403 FORBIDDEN according to verwachteUitkomst, and geenSessie is not in it",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "suitecontract/AC-15: every ZonderMfa pair of ac5Gevallen gives 403 MFA_REQUIRED and every Mfa pair is allowed (and so a GET)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "suitecontract/AC-15: without an admin role in mfaRollen ac5Gevallen has nothing and ac4Gevallen no MFA exception",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "suitecontract/AC-15: for the frozen source ac4Gevallen equals (user, routes without user in the oracle) and (zonderRol, every route)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "suitecontract/AC-15: the default source (no argument) has zonderRol on every route and never geenSessie",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "suitecontract/AC-15: for the frozen source ac5Gevallen equals adminZonderMfa on every admin route and adminMfa on its GET routes",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "suitecontract/AC-16: with planner and eigenaar in app.use the difference is empty",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "suitecontract/AC-16: eigenaar counts as admin in the registry but is not in mfaRollen: [eigenaar]",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "suitecontract/AC-16: planner is in mfaRollen but does not count as admin: [planner]",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "suitecontract/AC-16: mfaRollen equal to the admin roles of the registry: []",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "suitecontract/AC-16: without mfaRollen all admin roles are a difference, in the order of register.names",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "suitecontract/AC-16: the source no longer holds the lists ['admin', 'user'] and ['user', 'zonderRol']",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "in MFA_ROLLEN if it counts as admin, otherwise not (test/security/fixtures.ts)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "suitecontract/AC-16: adminHeeftPermissie is replaced by beheerrollenMet (AC-1 and AC-7 count with it)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/controles.ts",
+      "text": "' is not in routeClassificatie (test/security/resources.ts)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/controles.ts",
+      "text": "routeClassificatie holds '",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/controles.ts",
+      "text": ": sample.createTweede is missing; two rows per owner are required for pagination",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/controles.ts",
+      "text": ": afronden needs EigenaarOpzet.fetch (the app of the fixtures)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/controles.ts",
+      "text": "' is missing from the routes of the setup (EigenaarOpzet.routes)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/controles.ts",
+      "text": ": sample.createTweede is missing",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/controles.ts",
+      "text": ": use no % or _ in the first text value of sample.create and both characters in that of sample.createTweede (test/security/resources.ts)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/controles.ts",
+      "text": " row(s); expected only the row from sample.createTweede, once",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/mfa-doorgang.test.ts",
+      "text": "suitecontract/AC-11: $naam gives a notice with \"$status\" and \"$code\"",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/ownership.int.test.ts",
+      "text": "security/AC-11: every route of the registry is in routeClassificatie and every owner table in resources",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/ownership.int.test.ts",
+      "text": "security/AC-11: a route that is not in routeClassificatie is red with the name of the route",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/ownership.int.test.ts",
+      "text": "route 'GET /new/:id' is not in routeClassificatie (test/security/resources.ts)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/ownership.int.test.ts",
+      "text": "security/AC-11: an outdated entry in routeClassificatie (route not in the registry) is red",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/ownership.int.test.ts",
+      "text": "routeClassificatie holds 'GET /gone', but that route is not in the registry",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/routes.int.test.ts",
+      "text": "security/AC-4: MFA_ROLLEN names exactly the admin roles of the registry",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/routes.int.test.ts",
+      "text": "' in MFA_ROLLEN if it counts as admin, otherwise not (test/security/fixtures.ts)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/routes.int.test.ts",
+      "text": "security/AC-7: database error path $pad of the probe app gives exactly { code, requestId }",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/sample-voor.test.ts",
+      "text": "test/security/resources.ts exports sampleVoor(route, samples)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/sample-voor.test.ts",
+      "text": "sampleVoor reads only route.contract; a test route does not have to be in the registry",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/sample-voor.test.ts",
+      "text": "suitecontract/AC-12: sampleVoor with a samples map",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/sample-voor.test.ts",
+      "text": "sampleVoor ignores the entry in the samples map and derives the sample",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/sample-voor.test.ts",
+      "text": "suitecontract/AC-12: routes.int.test.ts gets every sample via sampleVoor",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/sample-voor.test.ts",
+      "text": "suitecontract/AC-12: sampleVoor comes from ./resources.ts",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/sample-voor.test.ts",
+      "text": "suitecontract/AC-12: there is no call of sampleFor any more; every sample comes from sampleVoor",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/search-literals.int.test.ts",
+      "text": "security/AC-16: the $naam searches the list of A separately for % and _",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/search-literals.int.test.ts",
+      "text": "security/AC-16: a second row $omschrijving gives a problem about sample.createTweede",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/self.int.test.ts",
+      "text": "security/AC-13: a route outside routeClassificatie turns AC-11 red",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/self.int.test.ts",
+      "text": "route 'DELETE /new/:id' is not in routeClassificatie (test/security/resources.ts)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/suite-contract.int.test.ts",
+      "text": "test/security/controles.ts exports tabelEigenaarVerslag(spelers, resources)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/suite-contract.int.test.ts",
+      "text": "test/security/controles.ts does not export tabelEigenaarVerslag",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/suite-contract.int.test.ts",
+      "text": "tabelEigenaarVerslag gave an unexpected shape: ",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/suite-contract.int.test.ts",
+      "text": "tabelEigenaarVerslag gave an unexpected shape",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/suite-contract.int.test.ts",
+      "text": "suitecontract/AC-8: the assumption of the trial holds: without UPDATE privilege \"update <tabel> set id = id\" fails as A and as B with 42501",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/suite-contract.int.test.ts",
+      "text": "suitecontract/AC-8: tabelEigenaarProblemen gives the same problems as the report (too broad select and delete policy, sample.update missing)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/suite-contract.int.test.ts",
+      "text": "suitecontract/AC-8: tabelEigenaarProblemen gives the same (empty) problems as the report without UPDATE privilege",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/suite-contract.int.test.ts",
+      "text": "test/security/probe-eigenaar.ts exports openGeneratorProbe()",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/suite-contract.int.test.ts",
+      "text": "test/security/probe-eigenaar.ts does not export openGeneratorProbe",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/suite-contract.int.test.ts",
+      "text": "suitecontract/AC-10: tabelEigenaarVerslag gives no problems and reports the skipped update trial with the table name",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/suite-contract.int.test.ts",
+      "text": "suitecontract/AC-10: eigenaarApiProblemen gives no problems",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/updaterecht.test.ts",
+      "text": "test/security/controles.ts exports updaterechtUit(tabel, poging)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/updaterecht.test.ts",
+      "text": "updaterechtUit gave an unexpected shape: ",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/updaterecht.test.ts",
+      "text": "suitecontract/AC-9: updaterechtUit reads a valid catalogue answer",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/updaterecht.test.ts",
+      "text": "suitecontract/AC-9: false gives geen-recht",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/updaterecht.test.ts",
+      "text": "suitecontract/AC-9: updaterechtUit is fail-closed (onbekend, never geen-recht)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/updaterecht.test.ts",
+      "text": "suitecontract/AC-9: an error of the catalogue query gives onbekend with the problem and the reason of the error",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/updaterecht.test.ts",
+      "text": "suitecontract/AC-9: an error without SQLSTATE (only a message) gives onbekend",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/updaterecht.test.ts",
+      "text": "suitecontract/AC-9: no row gives onbekend with a non-empty reason",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/updaterecht.test.ts",
+      "text": "suitecontract/AC-9: a row with null (unknown table) gives onbekend with a non-empty reason",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/updaterecht.test.ts",
+      "text": "suitecontract/AC-9: an answer that is not a boolean (%s) gives onbekend with a non-empty reason",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/updaterecht.test.ts",
+      "text": "suitecontract/AC-9: the problem starts with the table name and has exactly the shape \"<tabel>: update privilege cannot be determined: <reden>\"",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/security/sample-voor.test.ts",
+      "text": "https://voorbeeld.test",
+      "class": "other-track",
+      "owner": "phase-7"
+    }
+  ],
+  "deferred": []
+}

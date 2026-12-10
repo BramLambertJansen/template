@@ -30,7 +30,7 @@ async function list(user: TestUser, q: string) {
   return accountsListContract.output.parse(await response.json());
 }
 
-const NAMES = ['Zoek a_b', 'Zoek axb', 'Zoek 5%', 'Zoek 5x', 'Zoek a\\b'] as const;
+const NAMES = ['Search a_b', 'Search axb', 'Search 5%', 'Search 5x', 'Search a\\b'] as const;
 
 // How often each of the five accounts is in `items`, per name.
 function countPerName(items: readonly { id: string }[], ids: ReadonlyMap<string, string>): Record<string, number> {
@@ -38,49 +38,49 @@ function countPerName(items: readonly { id: string }[], ids: ReadonlyMap<string,
 }
 
 async function setup() {
-  const admin = await db.asUser('admin', { name: 'Zoek Admin' });
+  const admin = await db.asUser('admin', { name: 'Search Admin' });
   const ids = new Map<string, string>();
   for (const name of NAMES) ids.set(name, (await db.asUser('user', { name })).actor.userId);
   return { admin, ids };
 }
 
-describe('lijstpagina/AC-18: %, _ en \\ in q zijn geen wildcard', () => {
-  test('q=a_b vindt alleen "Zoek a_b", precies één keer', async () => {
+describe('lijstpagina/AC-18: %, _ and \\ in q are no wildcard', () => {
+  test('q=a_b finds only "Search a_b", exactly once', async () => {
     const { admin, ids } = await setup();
     const result = await list(admin, 'a_b');
 
     expect(countPerName(result.items, ids)).toStrictEqual({
-      'Zoek a_b': 1,
-      'Zoek axb': 0,
-      'Zoek 5%': 0,
-      'Zoek 5x': 0,
-      'Zoek a\\b': 0,
+      'Search a_b': 1,
+      'Search axb': 0,
+      'Search 5%': 0,
+      'Search 5x': 0,
+      'Search a\\b': 0,
     });
   });
 
-  test('q=5% vindt alleen "Zoek 5%", precies één keer', async () => {
+  test('q=5% finds only "Search 5%", exactly once', async () => {
     const { admin, ids } = await setup();
     const result = await list(admin, '5%');
 
     expect(countPerName(result.items, ids)).toStrictEqual({
-      'Zoek a_b': 0,
-      'Zoek axb': 0,
-      'Zoek 5%': 1,
-      'Zoek 5x': 0,
-      'Zoek a\\b': 0,
+      'Search a_b': 0,
+      'Search axb': 0,
+      'Search 5%': 1,
+      'Search 5x': 0,
+      'Search a\\b': 0,
     });
   });
 
-  test('q=\\ vindt "Zoek a\\b" precies één keer en geen van de andere vier', async () => {
+  test('q=\\ finds "Search a\\b" exactly once and none of the other four', async () => {
     const { admin, ids } = await setup();
     const result = await list(admin, '\\');
 
     expect(countPerName(result.items, ids)).toStrictEqual({
-      'Zoek a_b': 0,
-      'Zoek axb': 0,
-      'Zoek 5%': 0,
-      'Zoek 5x': 0,
-      'Zoek a\\b': 1,
+      'Search a_b': 0,
+      'Search axb': 0,
+      'Search 5%': 0,
+      'Search 5x': 0,
+      'Search a\\b': 1,
     });
   });
 });

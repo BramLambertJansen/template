@@ -29,11 +29,11 @@ async function list(user: TestUser, query: string) {
   return accountsListContract.output.parse(await response.json());
 }
 
-describe('lijstpagina/AC-3 (API-deel): Naam A-Z met meer dan 25 accounts, cursorpagina voor cursorpagina', () => {
-  test("de pagina's volgen de sortering zonder dubbele of ontbrekende rijen", async () => {
+describe('lijstpagina/AC-3 (API part): name A-Z with more than 25 accounts, cursor page by cursor page', () => {
+  test('the pages follow the sort without duplicate or missing rows', async () => {
     const admin = await db.asUser('admin', { name: 'Test Admin' });
     // Insert order deliberately not alphabetical: the order comes from the sort, not from the creation time.
-    const names = Array.from({ length: 30 }, (_, i) => `Sorteer ${String((i * 7) % 30).padStart(2, '0')}`);
+    const names = Array.from({ length: 30 }, (_, i) => `Sorting ${String((i * 7) % 30).padStart(2, '0')}`);
     const mine = new Map<string, string>();
     for (const name of names) mine.set((await db.asUser('user', { name })).actor.userId, name);
 
@@ -53,7 +53,7 @@ describe('lijstpagina/AC-3 (API-deel): Naam A-Z met meer dan 25 accounts, cursor
     expect(new Set(seen.map((item) => item.id)).size).toBe(seen.length);
     const own = seen.filter((item) => mine.has(item.id)).map((item) => item.naam);
     expect(own).toStrictEqual([...names].sort());
-    const keys = seen.map((item) => item.naam.toLowerCase()).filter((key) => key.startsWith('sorteer '));
+    const keys = seen.map((item) => item.naam.toLowerCase()).filter((key) => key.startsWith('sorting '));
     expect(keys).toStrictEqual([...keys].sort());
   });
 });
