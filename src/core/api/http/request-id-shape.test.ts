@@ -6,8 +6,8 @@ import { parseErrorBody } from './error-body.test-helper.ts';
 import { request } from './request.test-helper.ts';
 
 // Spec foutreferentie: the web client shows only a requestId that safeRequestId accepts; the server must use that form.
-describe('createApp: vorm van de requestId', () => {
-  test('foutreferentie/AC-16: een route die gooit geeft een requestId die de web-client accepteert', async () => {
+describe('createApp: shape of the requestId', () => {
+  test('foutreferentie/AC-16: a route that throws returns a requestId that the web client accepts', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     try {
       const boom = defineRoute(notesContract, () => {
@@ -22,8 +22,8 @@ describe('createApp: vorm van de requestId', () => {
     }
   });
 
-  test('foutreferentie/AC-16: een onbekende route geeft een requestId die de web-client accepteert', async () => {
-    const { requestId } = parseErrorBody(await (await request(createApp(), '/api/onbekend')).json());
+  test('foutreferentie/AC-16: an unknown route returns a requestId that the web client accepts', async () => {
+    const { requestId } = parseErrorBody(await (await request(createApp(), '/api/unknown')).json());
 
     expect(safeRequestId(requestId)).toBe(requestId);
   });

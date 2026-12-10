@@ -11,7 +11,7 @@ describe('translateDatabaseError', () => {
     ['23505', 'ALREADY_EXISTS'],
     ['23503', 'NOT_FOUND'],
     ['42501', 'FORBIDDEN'],
-  ])('%s → %s, ook verpakt door Drizzle', (code, expected) => {
+  ])('%s → %s, also when wrapped by Drizzle', (code, expected) => {
     expect(translateDatabaseError(pg(code))).toMatchObject({ code: expected });
     expect(translateDatabaseError(wrapped(pg(code)))).toMatchObject({ code: expected });
   });
@@ -23,15 +23,15 @@ describe('translateDatabaseError', () => {
     expect(translated).toMatchObject({ code: 'LAST_ADMIN' });
   });
 
-  test('een P0001 met vrije tekst en een andere SQLSTATE blijven ongewijzigd', () => {
-    const free = pg('P0001', 'iets ging mis');
+  test('a P0001 with free text and another SQLSTATE stay unchanged', () => {
+    const free = pg('P0001', 'something went wrong');
     const other = pg('40001');
 
     expect(translateDatabaseError(free)).toBe(free);
     expect(translateDatabaseError(other)).toBe(other);
   });
 
-  test('statussen: core-codes volgens de tabel, app-codes 409', () => {
+  test('statuses: core codes per the table, app codes 409', () => {
     expect([
       statusFor('UNAUTHENTICATED'),
       statusFor('MFA_REQUIRED'),
@@ -41,12 +41,12 @@ describe('translateDatabaseError', () => {
   });
 
   // ADR 0047 (OV-1): the generator makes handlers that throw NOT_IMPLEMENTED until the developer builds them.
-  test('NOT_IMPLEMENTED is een basiscode met status 501', () => {
+  test('NOT_IMPLEMENTED is a base code with status 501', () => {
     expect(statusFor('NOT_IMPLEMENTED')).toBe(501);
   });
 
   // Spec uitgaande-client AC-16: partner errors get their own statuses; an app code stays 409.
-  test('uitgaande-client/AC-16: UPSTREAM_INVALID 502, UPSTREAM_UNAVAILABLE 503, UPSTREAM_TIMEOUT 504; LAST_ADMIN blijft 409', () => {
+  test('uitgaande-client/AC-16: UPSTREAM_INVALID 502, UPSTREAM_UNAVAILABLE 503, UPSTREAM_TIMEOUT 504; LAST_ADMIN stays 409', () => {
     expect([
       statusFor('UPSTREAM_INVALID'),
       statusFor('UPSTREAM_UNAVAILABLE'),
@@ -55,7 +55,7 @@ describe('translateDatabaseError', () => {
     ]).toStrictEqual([502, 503, 504, 409]);
   });
 
-  test('uitgaande-client/AC-16: de UPSTREAM_*-codes zijn basiscodes', () => {
+  test('uitgaande-client/AC-16: the UPSTREAM_* codes are base codes', () => {
     const core: readonly string[] = coreErrorCodes;
 
     expect(core).toEqual(expect.arrayContaining(['UPSTREAM_INVALID', 'UPSTREAM_UNAVAILABLE', 'UPSTREAM_TIMEOUT']));

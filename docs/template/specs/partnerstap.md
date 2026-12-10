@@ -54,9 +54,9 @@ change. `src/api/kit.ts` exports `definePartnerRoute` next to `defineRoute`.
 
 **Types back** (KAN-7): `RouteDef.partner` keeps `load`, `call` and the handler with `unknown` for `Loaded` and `Result`,
 so that `createApp` keeps one route type. `definePartnerRoute` in `src/core/api/route/partner.ts` wraps `call` and the
-handler and restores the value there with `unsafeCast`, exactly twice: `unsafeCast<Loaded>(loaded, 'komt uit load van dezelfde
-definePartnerRoute; RouteDef bewaart hem zonder type')` and `unsafeCast<Result>(partner, 'komt uit call van dezelfde
-definePartnerRoute; RouteDef bewaart hem zonder type')`. Nowhere else an `unsafeCast` for the step.
+handler and restores the value there with `unsafeCast`, exactly twice: `unsafeCast<Loaded>(loaded, 'comes from load of the same
+definePartnerRoute; RouteDef stores it without a type')` and `unsafeCast<Result>(partner, 'comes from call of the same
+definePartnerRoute; RouteDef stores it without a type')`. Nowhere else an `unsafeCast` for the step.
 
 **Resource in the input** (ZOU-5): if the input has a resource ID, `load` checks existence and ownership (through RLS or an
 explicit owner condition) and throws `NOT_FOUND`, so that a foreign or unknown resource does not reach the partner. The
@@ -87,7 +87,7 @@ for `route.partner`; functions ≤ 60 lines, R-CODE-02). `src/core/api/db` does 
 and `afterCommit` cannot call the partner (R-CODE-12).
 
 **Startup** (`createApp` throws, the message names method, path and rule):
-- a route with `partner` whose `rateLimitCategory(contract)` is not `'duur'` ("route met partnerstap vraagt `rateLimit: 'duur'`");
+- a route with `partner` whose `rateLimitCategory(contract)` is not `'duur'` ("route with partner step needs `rateLimit: 'duur'`");
 - `partner.integration` not in `config.integrations` (or no `integrations` passed).
 
 **Error order** (ADR 0077 point 7): `UNAUTHENTICATED`, `RATE_LIMITED`, `VALIDATION`, `FORBIDDEN`, `MFA_REQUIRED`, an error
@@ -214,7 +214,8 @@ on, unless stated otherwise.
   `definePartnerRoute`", and "`createRouteKit`/`defineRoute` in `src/core/api/route`" becomes
   "`createRouteKit`/`defineRoute`/`definePartnerRoute` in `src/core/api/route`".
 - Message in `createApp` (`src/core/api/http/create-app.ts`, the check with `isRouteDef`): "createApp: alleen routes uit
-  defineRoute (ADR 0040)" becomes "createApp: alleen routes uit defineRoute of definePartnerRoute (ADR 0040)".
+  defineRoute (ADR 0040)" becomes "createApp: alleen routes uit defineRoute of definePartnerRoute (ADR 0040)" (since
+  phase 6 of the English conversion: "createApp: only routes from defineRoute or definePartnerRoute (ADR 0040)").
 - `AGENTS.md`, section API (main session): "Route alleen via `defineRoute({ method, path, input, output, permission, handler })`"
   becomes "Route alleen via `defineRoute({ method, path, input, output, permission, handler })` of `definePartnerRoute`"; the
   rest stays (budget: now 8252 of 9216 bytes, this adds about 25 bytes).

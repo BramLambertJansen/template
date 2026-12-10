@@ -34,10 +34,10 @@ function gate(): Gate {
 function slowApp(slow: Gate) {
   return {
     fetch: async (request: Request): Promise<Response> => {
-      if (new URL(request.url).pathname !== '/slow') return new Response('snel');
+      if (new URL(request.url).pathname !== '/slow') return new Response('fast');
       slow.markStarted();
       await slow.released;
-      return new Response('klaar');
+      return new Response('done');
     },
   };
 }
@@ -87,11 +87,11 @@ async function start(overrides: StartOverrides = {}) {
           resolve(body);
         });
         response.on('error', () => {
-          resolve('afgebroken');
+          resolve('aborted');
         });
       });
       outgoing.on('error', () => {
-        resolve('afgebroken');
+        resolve('aborted');
       });
       outgoing.end();
     });
@@ -126,8 +126,8 @@ function quiet() {
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 }
 
-describe('jobs/AC-46: één deadline voor het hele stoppen', () => {
-  test('jobs/AC-46: hangend request en hangend sluiten: stop() faalt binnen T + 100 ms met de deadlinefout, niet na 2T', async () => {
+describe('jobs/AC-46: one deadline for the whole stop', () => {
+  test('jobs/AC-46: hanging request and hanging close: stop() fails within T + 100 ms with the deadline error, not after 2T', async () => {
     quiet();
     const { server, request } = await start({ onStopped: NEVER });
     await request();
@@ -135,12 +135,12 @@ describe('jobs/AC-46: één deadline voor het hele stoppen', () => {
 
     const { elapsed, error } = await timed(server.stop());
 
-    expect(message(error)).toBe(`bronnen niet gesloten binnen ${String(T)} ms`);
+    expect(message(error)).toBe(`resources not closed within ${String(T)} ms`);
     expect(elapsed).toBeGreaterThanOrEqual(T - 20);
     expect(elapsed).toBeLessThan(T + MARGE);
   });
 
-  test('jobs/AC-46: request los op T/2 en hangend sluiten: stop() faalt binnen T + 100 ms, niet na 1,5T', async () => {
+  test('jobs/AC-46: request released at T/2 and hanging close: stop() fails within T + 100 ms, not after 1,5T', async () => {
     quiet();
     const { server, slow, request } = await start({ onStopped: NEVER });
     const { pending } = await request();
@@ -151,11 +151,11 @@ describe('jobs/AC-46: één deadline voor het hele stoppen', () => {
     await pending;
     const { elapsed, error } = await stopped;
 
-    expect(message(error)).toBe(`bronnen niet gesloten binnen ${String(T)} ms`);
+    expect(message(error)).toBe(`resources not closed within ${String(T)} ms`);
     expect(elapsed).toBeLessThan(T + MARGE);
   });
 
-  test('jobs/AC-46: request tot na de deadline terwijl het sluiten slaagt: onStopped één keer en stop() slaagt', async () => {
+  test('jobs/AC-46: request until after the deadline while closing succeeds: onStopped once and stop() succeeds', async () => {
     quiet();
     const { server, onStopped, request } = await start();
     const { pending } = await request();
@@ -163,14 +163,14 @@ describe('jobs/AC-46: één deadline voor het hele stoppen', () => {
     const { elapsed, error } = await timed(server.stop());
 
     expect(error).toBeUndefined();
-    expect(await pending).toBe('afgebroken');
+    expect(await pending).toBe('aborted');
     expect(onStopped).toHaveBeenCalledOnce();
     expect(elapsed).toBeLessThan(T + MARGE);
   });
 });
 
-describe('jobs/AC-47: onStopping naast de drain', () => {
-  test('jobs/AC-47: onStopping start bij stop(), terwijl een request nog loopt en onStopped nog niet', async () => {
+describe('jobs/AC-47: onStopping next to the drain', () => {
+  test('jobs/AC-47: onStopping starts at stop(), while a request is still running and onStopped has not started yet', async () => {
     quiet();
     const { server, slow, onStopped, onStopping, request } = await start({
       shutdownTimeoutMs: 5000,
@@ -185,12 +185,12 @@ describe('jobs/AC-47: onStopping naast de drain', () => {
     expect(onStopped).not.toHaveBeenCalled();
 
     slow.release();
-    expect(await pending).toBe('klaar');
+    expect(await pending).toBe('done');
     await stopped;
     expect(onStopped).toHaveBeenCalledOnce();
   });
 
-  test('jobs/AC-47: onStopped wacht op onStopping als de drain eerder klaar is', async () => {
+  test('jobs/AC-47: onStopped waits for onStopping when the drain finishes first', async () => {
     quiet();
     const stopping = gate();
     const { server, slow, onStopped, request } = await start({
@@ -212,7 +212,7 @@ describe('jobs/AC-47: onStopping naast de drain', () => {
     expect(onStopped).toHaveBeenCalledOnce();
   });
 
-  test('jobs/AC-47: onStopped wacht op de drain als onStopping eerder klaar is', async () => {
+  test('jobs/AC-47: onStopped waits for the drain when onStopping finishes first', async () => {
     quiet();
     const { server, slow, onStopped, onStopping, request } = await start({
       shutdownTimeoutMs: 5000,
@@ -231,11 +231,11 @@ describe('jobs/AC-47: onStopping naast de drain', () => {
     expect(onStopped).toHaveBeenCalledOnce();
   });
 
-  test('jobs/AC-47: een onStopping die vroeg faalt laat onStopped toch op de drain wachten; stop() geeft de fout van onStopping', async () => {
+  test('jobs/AC-47: an onStopping that fails early still makes onStopped wait for the drain; stop() returns the error of onStopping', async () => {
     quiet();
     const { server, slow, onStopped, request } = await start({
       shutdownTimeoutMs: 5000,
-      onStopping: () => Promise.reject(new Error('onStopping kapot')),
+      onStopping: () => Promise.reject(new Error('onStopping broken')),
     });
     const { pending } = await request();
 
@@ -248,22 +248,22 @@ describe('jobs/AC-47: onStopping naast de drain', () => {
     const { error } = await stopped;
 
     expect(onStopped).toHaveBeenCalledOnce();
-    expect(message(error)).toBe('onStopping kapot');
+    expect(message(error)).toBe('onStopping broken');
   });
 
-  test('jobs/AC-47: een onStopping die nooit eindigt: stop() faalt binnen T + 100 ms met de deadlinefout en onStopped is één keer aangeroepen', async () => {
+  test('jobs/AC-47: an onStopping that never ends: stop() fails within T + 100 ms with the deadline error and onStopped is called once', async () => {
     quiet();
     const { server, onStopped, onStopping } = await start({ onStopping: NEVER });
 
     const { elapsed, error } = await timed(server.stop());
 
-    expect(message(error)).toBe(`bronnen niet gesloten binnen ${String(T)} ms`);
+    expect(message(error)).toBe(`resources not closed within ${String(T)} ms`);
     expect(elapsed).toBeLessThan(T + MARGE);
     expect(onStopping).toHaveBeenCalledOnce();
     expect(onStopped).toHaveBeenCalledOnce();
   });
 
-  test('jobs/AC-47: een tweede stop() roept onStopping en onStopped niet opnieuw aan en verschuift de deadline niet', async () => {
+  test('jobs/AC-47: a second stop() does not call onStopping and onStopped again and does not move the deadline', async () => {
     quiet();
     const { server, onStopped, onStopping } = await start({ onStopping: NEVER });
 
@@ -276,15 +276,15 @@ describe('jobs/AC-47: onStopping naast de drain', () => {
     );
     const [one, two] = await Promise.all([first, second]);
 
-    expect(message(one.error)).toBe(`bronnen niet gesloten binnen ${String(T)} ms`);
-    expect(message(two.error)).toBe(`bronnen niet gesloten binnen ${String(T)} ms`);
+    expect(message(one.error)).toBe(`resources not closed within ${String(T)} ms`);
+    expect(message(two.error)).toBe(`resources not closed within ${String(T)} ms`);
     expect(two.elapsed).toBeLessThan(T + MARGE);
     await server.stop().catch(() => undefined);
     expect(onStopping).toHaveBeenCalledOnce();
     expect(onStopped).toHaveBeenCalledOnce();
   });
 
-  test('jobs/AC-47: zonder onStopping start onStopped na de drain, zoals voorheen', async () => {
+  test('jobs/AC-47: without onStopping, onStopped starts after the drain, as before', async () => {
     quiet();
     const { server, slow, onStopped, request } = await start({ shutdownTimeoutMs: 5000 });
     const { pending } = await request();
@@ -294,7 +294,7 @@ describe('jobs/AC-47: onStopping naast de drain', () => {
     expect(onStopped).not.toHaveBeenCalled();
 
     slow.release();
-    expect(await pending).toBe('klaar');
+    expect(await pending).toBe('done');
     await stopped;
     expect(onStopped).toHaveBeenCalledOnce();
   });

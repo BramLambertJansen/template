@@ -31,8 +31,8 @@ const metAdapter = (limits: FileLimits) => () => createApp({ files: { service: c
 const zonderAdapter = (limits: FileLimits) => () =>
   createApp({ files: { service: createFileService(undefined), limits } });
 
-describe('files/AC-6: createApp weigert ongeldige FILE_LIMITS bij opstart', () => {
-  test('files/AC-6: de standaardwaarden uit de spec starten met en zonder adapter (controle op de test zelf)', () => {
+describe('files/AC-6: createApp refuses invalid FILE_LIMITS at startup', () => {
+  test('files/AC-6: the default values from the spec start with and without an adapter (check on the test itself)', () => {
     expect(metAdapter(GOED)).not.toThrow();
     expect(zonderAdapter(GOED)).not.toThrow();
   });
@@ -43,7 +43,7 @@ describe('files/AC-6: createApp weigert ongeldige FILE_LIMITS bij opstart', () =
     ['downloadUrlTtlSeconds', { ...GOED, downloadUrlTtlSeconds: MAX_FILE_URL_TTL_SECONDS + 1 }],
     ['pageSize', { ...GOED, pageSize: MAX_PAGE_SIZE + 1 }],
   ])(
-    'files/AC-6: %s boven de harde grens: createApp gooit met die sleutel, met en zonder adapter',
+    'files/AC-6: %s above the hard limit: createApp throws with that key, with and without an adapter',
     (sleutel, limits) => {
       expect(metAdapter(limits)).toThrow(sleutel);
       expect(zonderAdapter(limits)).toThrow(sleutel);
@@ -55,29 +55,29 @@ describe('files/AC-6: createApp weigert ongeldige FILE_LIMITS bij opstart', () =
     ['uploadUrlTtlSeconds', { ...GOED, uploadUrlTtlSeconds: MAX_FILE_URL_TTL_SECONDS, pendingTtlSeconds: 86_400 }],
     ['downloadUrlTtlSeconds', { ...GOED, downloadUrlTtlSeconds: MAX_FILE_URL_TTL_SECONDS }],
     ['pageSize', { ...GOED, pageSize: MAX_PAGE_SIZE }],
-  ])('files/AC-6: %s precies op de harde grens is toegestaan', (_, limits) => {
+  ])('files/AC-6: %s exactly at the hard limit is allowed', (_, limits) => {
     expect(metAdapter(limits)).not.toThrow();
   });
 
   test.each([
-    ['gelijk aan uploadUrlTtlSeconds', 300],
-    ['kleiner dan uploadUrlTtlSeconds', 299],
-  ])('files/AC-6: pendingTtlSeconds %s: createApp gooit met pendingTtlSeconds en uploadUrlTtlSeconds', (_, pending) => {
+    ['equal to uploadUrlTtlSeconds', 300],
+    ['less than uploadUrlTtlSeconds', 299],
+  ])('files/AC-6: pendingTtlSeconds %s: throws with pendingTtlSeconds and uploadUrlTtlSeconds', (_, pending) => {
     const start = metAdapter({ ...GOED, pendingTtlSeconds: pending });
 
     expect(start).toThrow('pendingTtlSeconds');
     expect(start).toThrow('uploadUrlTtlSeconds');
   });
 
-  test('files/AC-6: pendingTtlSeconds één seconde boven uploadUrlTtlSeconds is toegestaan', () => {
+  test('files/AC-6: pendingTtlSeconds one second above uploadUrlTtlSeconds is allowed', () => {
     expect(metAdapter({ ...GOED, pendingTtlSeconds: 301 })).not.toThrow();
   });
 
-  test('files/AC-6: een lege allowedTypes bij een adapter: createApp gooit met allowedTypes', () => {
+  test('files/AC-6: an empty allowedTypes with an adapter: createApp throws with allowedTypes', () => {
     expect(metAdapter({ ...GOED, allowedTypes: [] })).toThrow('allowedTypes');
   });
 
-  test('files/AC-6: een lege allowedTypes zonder adapter is toegestaan', () => {
+  test('files/AC-6: an empty allowedTypes without an adapter is allowed', () => {
     expect(zonderAdapter({ ...GOED, allowedTypes: [] })).not.toThrow();
   });
 });

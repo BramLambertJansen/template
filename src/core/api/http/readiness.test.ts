@@ -14,17 +14,17 @@ function clock(start = 0) {
 }
 
 describe('createReadiness', () => {
-  test('bereikbare database: klaar', async () => {
+  test('reachable database: ready', async () => {
     const ready = createReadiness(() => Promise.resolve(), { timeoutMs: 100, cacheMs: 0 });
     expect(await ready()).toBe(true);
   });
 
-  test('fout bij de controle: niet klaar', async () => {
+  test('error during the check: not ready', async () => {
     const ready = createReadiness(() => Promise.reject(new Error('ECONNREFUSED')), { timeoutMs: 100, cacheMs: 0 });
     expect(await ready()).toBe(false);
   });
 
-  test('bewaart de uitkomst binnen cacheMs en controleert daarna opnieuw', async () => {
+  test('keeps the outcome within cacheMs and checks again afterwards', async () => {
     const time = clock();
     const check = vi.fn(() => Promise.resolve());
     const ready = createReadiness(check, { timeoutMs: 100, cacheMs: 1000, now: time.now });
@@ -37,7 +37,7 @@ describe('createReadiness', () => {
     expect(check).toHaveBeenCalledTimes(2);
   });
 
-  test('gelijktijdige aanvragen delen één controle', async () => {
+  test('concurrent requests share one check', async () => {
     const check = vi.fn(() => Promise.resolve());
     const ready = createReadiness(check, { timeoutMs: 100, cacheMs: 0 });
     const results = await Promise.all([ready(), ready(), ready()]);
@@ -45,7 +45,7 @@ describe('createReadiness', () => {
     expect(check).toHaveBeenCalledTimes(1);
   });
 
-  test('hangende controle: niet klaar na de timeout, en geen tweede controle zolang de eerste hangt', async () => {
+  test('hanging check: not ready after the timeout, and no second check while the first one hangs', async () => {
     const hanging = Promise.withResolvers<undefined>();
     const check = vi.fn(() => hanging.promise);
     const ready = createReadiness(check, { timeoutMs: 20, cacheMs: 0 });
@@ -59,7 +59,7 @@ describe('createReadiness', () => {
     expect(check).toHaveBeenCalledTimes(2);
   });
 
-  test('hangende controle die later faalt: daarna start een nieuwe controle', async () => {
+  test('hanging check that fails later: then a new check starts', async () => {
     const hanging = Promise.withResolvers<undefined>();
     const check = vi.fn<() => Promise<void>>().mockReturnValueOnce(hanging.promise).mockResolvedValue(undefined);
     const ready = createReadiness(check, { timeoutMs: 20, cacheMs: 0 });
@@ -71,7 +71,7 @@ describe('createReadiness', () => {
     expect(check).toHaveBeenCalledTimes(2);
   });
 
-  test('een timeout wordt net als een gewone uitkomst bewaard binnen cacheMs', async () => {
+  test('a timeout is kept within cacheMs just like an ordinary outcome', async () => {
     const time = clock();
     const hanging = Promise.withResolvers<undefined>();
     const check = vi.fn(() => hanging.promise);

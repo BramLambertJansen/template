@@ -43,10 +43,10 @@ export interface WebAppOptions {
 export function createWebApp(api: App, webDir: string, options: WebAppOptions = {}): App {
   const root = realpathSync(path.resolve(webDir));
   if (!existsSync(path.join(root, 'index.html'))) {
-    throw new Error(`createWebApp: ${root}/index.html ontbreekt; draai eerst pnpm build`);
+    throw new Error(`createWebApp: ${root}/index.html is missing; run pnpm build first`);
   }
   if (!isServable(root, '/index.html')) {
-    throw new Error(`createWebApp: ${root}/index.html ligt buiten de build`);
+    throw new Error(`createWebApp: ${root}/index.html lies outside the build`);
   }
   const headers = securityHeaders(undefined, options.uploadOrigin);
   const app = new Hono();

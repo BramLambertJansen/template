@@ -29,15 +29,15 @@ export function parsePort(value: string | undefined, fallback: number): number {
   if (value === undefined || value === '') return fallback;
   const port = Number(value);
   if (!Number.isInteger(port) || port < 1 || port > 65_535) {
-    throw new Error(`Ongeldige poort: ${value}`);
+    throw new Error(`Invalid port: ${value}`);
   }
   return port;
 }
 
-const url = z.string().refine((value) => URL.canParse(value), 'geen geldige URL');
+const url = z.string().refine((value) => URL.canParse(value), 'not a valid URL');
 const origin = url.refine(
   (value) => new URL(value).origin === value,
-  'alleen schema, host en poort, zonder slash achteraan',
+  'only scheme, host and port, without a trailing slash',
 );
 // An empty value in a .env file counts as unset, just like for API_PORT.
 const unsetIfEmpty = (value: unknown): unknown => (value === '' ? undefined : value);
@@ -45,7 +45,7 @@ const unsetIfEmpty = (value: unknown): unknown => (value === '' ? undefined : va
 // instead of giving a message for the variable.
 const databaseUrl = url.refine(
   (value) => URL.canParse(value) && /^postgres(ql)?:$/.test(new URL(value).protocol),
-  'geen postgres-URL',
+  'not a postgres URL',
 );
 
 const baseSchema = z.object({
@@ -59,7 +59,7 @@ const baseSchema = z.object({
       try {
         return parsePort(value, DEFAULT_API_PORT);
       } catch {
-        ctx.addIssue({ code: 'custom', message: `ongeldige poort: ${String(value)}` });
+        ctx.addIssue({ code: 'custom', message: `invalid port: ${String(value)}` });
         return z.NEVER;
       }
     }),
@@ -82,7 +82,7 @@ const baseSchema = z.object({
   // limit.
   CLIENT_IP_HEADER: z
     .string()
-    .regex(/^[a-z0-9-]+$/, 'kleine letters, cijfers en streepjes')
+    .regex(/^[a-z0-9-]+$/, 'lowercase letters, digits and hyphens')
     .optional(),
   // The commit the image was built from (spec release-versie): the Dockerfile sets it from a build arg, GET /api/health
   // shows it. Empty locally and in tests.
@@ -90,7 +90,7 @@ const baseSchema = z.object({
     unsetIfEmpty,
     z
       .string()
-      .regex(/^[0-9a-f]{7,40}$/, '7 tot 40 kleine hexadecimale tekens')
+      .regex(/^[0-9a-f]{7,40}$/, '7 to 40 lowercase hexadecimal characters')
       .optional(),
   ),
 });
@@ -110,11 +110,11 @@ export interface SecretRules {
 export function secretIssues(value: string, appEnv: AppEnvName, rules: SecretRules): string[] {
   const issues: string[] = [];
   const strict = appEnv === 'staging' || appEnv === 'production';
-  if (strict && Buffer.byteLength(value) < rules.minBytes) issues.push(`korter dan ${String(rules.minBytes)} bytes`);
+  if (strict && Buffer.byteLength(value) < rules.minBytes) issues.push(`shorter than ${String(rules.minBytes)} bytes`);
   const lower = value.toLowerCase();
-  if (strict && DEMO_SECRET_PARTS.some((part) => lower.includes(part))) issues.push('bevat een demo-waarde');
-  if (appEnv !== 'production' && rules.livePattern?.test(value) === true) issues.push('live-sleutel buiten production');
-  if (appEnv === 'production' && rules.testPattern?.test(value) === true) issues.push('testsleutel in production');
+  if (strict && DEMO_SECRET_PARTS.some((part) => lower.includes(part))) issues.push('contains a demo value');
+  if (appEnv !== 'production' && rules.livePattern?.test(value) === true) issues.push('live key outside production');
+  if (appEnv === 'production' && rules.testPattern?.test(value) === true) issues.push('test key in production');
   return issues;
 }
 
@@ -128,14 +128,15 @@ function checkSecrets(raw: RawEnv, issue: Issue): void {
     const parsed = new URL(raw[key]);
     const password = decodeURIComponent(parsed.password);
     if (password === '' || password === decodeURIComponent(parsed.username) || DEMO_DB_PASSWORDS.includes(password)) {
-      issue(key, 'leeg of demo-wachtwoord');
+      issue(key, 'empty or demo password');
     }
   }
   for (const key of ['APP_ORIGIN', 'AUTH_BASE_URL'] as const) {
-    if (URL.canParse(raw[key]) && new URL(raw[key]).protocol !== 'https:') issue(key, 'moet https zijn');
+    if (URL.canParse(raw[key]) && new URL(raw[key]).protocol !== 'https:') issue(key, 'must be https');
   }
-  if (raw.AUTH_BASE_URL !== raw.APP_ORIGIN) issue('AUTH_BASE_URL', 'moet gelijk zijn aan APP_ORIGIN');
-  if (raw.CLIENT_IP_HEADER === undefined) issue('CLIENT_IP_HEADER', 'verplicht: anders werkt de rate limit niet');
+  if (raw.AUTH_BASE_URL !== raw.APP_ORIGIN) issue('AUTH_BASE_URL', 'must equal APP_ORIGIN');
+  if (raw.CLIENT_IP_HEADER === undefined)
+    issue('CLIENT_IP_HEADER', 'mandatory: otherwise the rate limit does not work');
 }
 
 // Outside local and test the secrets rules apply (framework §6); locally the demo values are exactly the intent.
@@ -170,7 +171,7 @@ function describe(error: z.ZodError): string {
 
 export function parseEnv(source: Readonly<Record<string, string | undefined>>): Env {
   const result = envSchema.safeParse(source);
-  if (!result.success) throw new Error(`Ongeldige omgeving (env):\n${describe(result.error)}`);
+  if (!result.success) throw new Error(`Invalid environment (env):\n${describe(result.error)}`);
   const raw = result.data;
   return {
     appEnv: raw.APP_ENV,
@@ -219,7 +220,7 @@ export function onProcessSignal(
         host.exit(0);
       },
       (error: unknown) => {
-        console.error(`${signal}: afhandeling mislukt`, error);
+        console.error(`${signal}: handling failed`, error);
         host.exit(1);
       },
     );
@@ -238,7 +239,7 @@ class EnvContext {
 }
 export type { EnvContext };
 
-const HIDDEN = '[geheim]';
+const HIDDEN = '[secret]';
 
 // Secret of an integration: the value lives only in the private field and comes out only through reveal().
 export class Secret {
@@ -269,11 +270,11 @@ export interface SecretOptions {
 function assertSecretOptions(options: SecretOptions): void {
   const { minBytes } = options;
   if (minBytes !== undefined && (!Number.isInteger(minBytes) || minBytes < MIN_SECRET_BYTES)) {
-    throw new Error(`secret(): minBytes lager dan ${String(MIN_SECRET_BYTES)}`);
+    throw new Error(`secret(): minBytes lower than ${String(MIN_SECRET_BYTES)}`);
   }
   for (const pattern of [options.livePattern, options.testPattern]) {
     if (pattern !== undefined && (pattern.global || pattern.sticky))
-      throw new Error('secret(): patroon met vlag g of y');
+      throw new Error('secret(): pattern with flag g or y');
   }
 }
 
@@ -287,8 +288,8 @@ export function secret(ctx: EnvContext, options: SecretOptions = {}): z.ZodType<
     testPattern: options.testPattern,
   };
   return z
-    .string({ error: 'verplicht' })
-    .min(1, { error: 'verplicht', abort: true })
+    .string({ error: 'mandatory' })
+    .min(1, { error: 'mandatory', abort: true })
     .superRefine((value, refine) => {
       for (const message of secretIssues(value, appEnv, rules)) refine.addIssue({ code: 'custom', message });
     })
@@ -309,10 +310,10 @@ function appEnvInput(): Record<string, string | undefined> {
 export function readEnv<T>(schema: z.ZodType<T> | ((ctx: EnvContext) => z.ZodType<T>)): T {
   if (typeof schema === 'function') {
     const context = appEnvSchema.safeParse(appEnvInput());
-    if (!context.success) throw new Error(`Ongeldige omgeving (app-env):\n${describe(context.error)}`);
+    if (!context.success) throw new Error(`Invalid environment (app-env):\n${describe(context.error)}`);
     return readEnv(schema(new EnvContext(context.data.APP_ENV)));
   }
   const result = schema.safeParse(appEnvInput());
-  if (!result.success) throw new Error(`Ongeldige omgeving (app-env):\n${describe(result.error)}`);
+  if (!result.success) throw new Error(`Invalid environment (app-env):\n${describe(result.error)}`);
   return result.data;
 }
