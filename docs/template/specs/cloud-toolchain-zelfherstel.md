@@ -245,7 +245,7 @@ Visible text, verbatim (one line, `<…>` filled in):
   `toolchain-herstel` gives exit 0 and the message on stdout, like `session-start`. Test: `test/hooks/laden-parallel.test.ts`
 - **cloud-toolchain-zelfherstel/AC-11** — `toolchainProbleem` without the parameter `cloud` gives for every input the same
   text as before this spec. With `cloud: true` and a deviating Node or pnpm version the message ends with
-  `→ in de cloud waarschijnlijk een omgevingscache van vóór een pin-bump: start een nieuwe sessie (de startup-hook herstelt het), of de eigenaar wijzigt het veld "Setup script"; brengt deze branch zelf de hogere pin (pin-bump), dan helpt een nieuwe sessie niet: draai `mise exec -- <commando>` (de pre-push doet dat zelf), zie docs/ENVIRONMENT.md`
+  `→ in the cloud probably an environment cache from before a pin bump: start a new session (the startup hook repairs it), or the owner changes the field "Setup script"; if this branch itself brings the higher pin (pin bump), a new session does not help: run `mise exec -- <commando>` (the pre-push does that itself), see docs/ENVIRONMENT.md`
   (lesson #1087), it contains no other repair route (no `scripts/bootstrap.sh`, no `bash scripts/cloud-setup.sh`), and if only
   `node_modules` is missing, the text is equal to that without `cloud`. `feiten.mjs` passes `cloud` only if
   `CLAUDE_CODE_REMOTE=true`. Test: `test/scripts/toolchain-cloudoorzaak.test.ts`
