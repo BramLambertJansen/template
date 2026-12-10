@@ -19,60 +19,60 @@ test('goed: search_path leeg, namen met schema, eigenaar app_definer (ook een SQ
 test.each([
   [
     'geen-search-path.sql',
-    ["db/migrations/geen-search-path.sql:2: app.is_owner is security definer zonder `set search_path = ''`"],
+    ["db/migrations/geen-search-path.sql:2: app.is_owner is security definer without `set search_path = ''`"],
   ],
   [
     'verkeerde-search-path.sql',
     [
-      "db/migrations/verkeerde-search-path.sql:2: app.a is security definer met search_path public; gebruik `set search_path = ''`",
-      "db/migrations/verkeerde-search-path.sql:5: app.b is security definer met search_path pg_catalog, public; gebruik `set search_path = ''`",
-      "db/migrations/verkeerde-search-path.sql:8: app.c is security definer met search_path from current; gebruik `set search_path = ''`",
-      "db/migrations/verkeerde-search-path.sql:12: app.d is security definer zonder `set search_path = ''`",
+      "db/migrations/verkeerde-search-path.sql:2: app.a is security definer with search_path public; use `set search_path = ''`",
+      "db/migrations/verkeerde-search-path.sql:5: app.b is security definer with search_path pg_catalog, public; use `set search_path = ''`",
+      "db/migrations/verkeerde-search-path.sql:8: app.c is security definer with search_path from current; use `set search_path = ''`",
+      "db/migrations/verkeerde-search-path.sql:12: app.d is security definer without `set search_path = ''`",
     ],
   ],
   [
     'ongekwalificeerde-naam.sql',
-    ['db/migrations/ongekwalificeerde-naam.sql:2: is_owner heeft geen schema; schrijf <schema>.is_owner'],
+    ['db/migrations/ongekwalificeerde-naam.sql:2: is_owner has no schema; write <schema>.is_owner'],
   ],
   [
     'ongekwalificeerde-tabel.sql',
     [
-      'db/migrations/ongekwalificeerde-tabel.sql:2: app.is_admin noemt user_roles zonder schema; schrijf <schema>.user_roles (bijv. public.user_roles)',
-      'db/migrations/ongekwalificeerde-tabel.sql:7: app.set_role noemt user_roles zonder schema; schrijf <schema>.user_roles (bijv. public.user_roles)',
-      'db/migrations/ongekwalificeerde-tabel.sql:7: app.set_role noemt "Roles" zonder schema; schrijf <schema>."Roles" (bijv. public.user_roles)',
+      'db/migrations/ongekwalificeerde-tabel.sql:2: app.is_admin names user_roles without a schema; write <schema>.user_roles (e.g. public.user_roles)',
+      'db/migrations/ongekwalificeerde-tabel.sql:7: app.set_role names user_roles without a schema; write <schema>.user_roles (e.g. public.user_roles)',
+      'db/migrations/ongekwalificeerde-tabel.sql:7: app.set_role names "Roles" without a schema; write <schema>."Roles" (e.g. public.user_roles)',
     ],
   ],
   [
     'ongekwalificeerde-functie.sql',
     [
-      'db/migrations/ongekwalificeerde-functie.sql:2: app.is_admin roept current_user_id() aan zonder schema; schrijf <schema>.current_user_id() (bijv. app.current_user_id() of pg_catalog.now())',
-      'db/migrations/ongekwalificeerde-functie.sql:2: app.is_admin roept now() aan zonder schema; schrijf <schema>.now() (bijv. app.current_user_id() of pg_catalog.now())',
-      'db/migrations/ongekwalificeerde-functie.sql:6: app.oud roept now() aan zonder schema; schrijf <schema>.now() (bijv. app.current_user_id() of pg_catalog.now())',
+      'db/migrations/ongekwalificeerde-functie.sql:2: app.is_admin calls current_user_id() without a schema; write <schema>.current_user_id() (e.g. app.current_user_id() or pg_catalog.now())',
+      'db/migrations/ongekwalificeerde-functie.sql:2: app.is_admin calls now() without a schema; write <schema>.now() (e.g. app.current_user_id() or pg_catalog.now())',
+      'db/migrations/ongekwalificeerde-functie.sql:6: app.oud calls now() without a schema; write <schema>.now() (e.g. app.current_user_id() or pg_catalog.now())',
     ],
   ],
   [
     'geen-eigenaar.sql',
     [
-      'db/migrations/geen-eigenaar.sql:2: app.is_owner is security definer zonder eigenaar app_definer; zet `alter function app.is_owner(…) owner to app_definer` in dezelfde migratie',
+      'db/migrations/geen-eigenaar.sql:2: app.is_owner is security definer without owner app_definer; put `alter function app.is_owner(…) owner to app_definer` in the same migration',
     ],
   ],
   [
     'verkeerde-eigenaar.sql',
     [
-      'db/migrations/verkeerde-eigenaar.sql:2: app.is_owner is security definer met eigenaar app_migrator; de eigenaar is app_definer',
+      'db/migrations/verkeerde-eigenaar.sql:2: app.is_owner is security definer with owner app_migrator; the owner is app_definer',
     ],
   ],
   [
     'overload.sql',
     [
-      'db/migrations/overload.sql:6: app.is_owner heeft een overload: (integer, boolean) naast (text); een security definer-functie mag geen overload hebben',
+      'db/migrations/overload.sql:6: app.is_owner has an overload: (integer, boolean) next to (text); a security definer function may not have an overload',
     ],
   ],
   [
     'do-blok.sql',
     [
-      'db/migrations/do-blok.sql:3: security definer buiten een create function of procedure die de check leest (bijv. in een do-blok of dynamische SQL); schrijf een eigen create function',
-      'db/migrations/do-blok.sql:10: security definer buiten een create function of procedure die de check leest (bijv. in een do-blok of dynamische SQL); schrijf een eigen create function',
+      'db/migrations/do-blok.sql:3: security definer outside a create function or procedure the check reads (e.g. in a do block or dynamic SQL); write an own create function',
+      'db/migrations/do-blok.sql:10: security definer outside a create function or procedure the check reads (e.g. in a do block or dynamic SQL); write an own create function',
     ],
   ],
 ])('%s faalt', (naam, fouten) => {
@@ -107,7 +107,7 @@ test('create or replace in een latere migratie houdt de eigenaar; een latere and
       { naam: '2.sql', sql: 'alter function app.f() owner to app_migrator;\n' },
     ]),
   ).toStrictEqual([
-    'db/migrations/2.sql:1: app.f is security definer met eigenaar app_migrator; de eigenaar is app_definer',
+    'db/migrations/2.sql:1: app.f is security definer with owner app_migrator; the owner is app_definer',
   ]);
 });
 
@@ -118,7 +118,7 @@ test('security definer zetten via alter function faalt', () => {
       { naam: '2.sql', sql: 'alter function app.f() security definer;\n' },
     ]),
   ).toStrictEqual([
-    'db/migrations/2.sql:1: app.f wordt security definer via alter; zet het in create function, met de search_path',
+    'db/migrations/2.sql:1: app.f is made security definer via alter; set it in create function with search_path',
   ]);
 });
 
@@ -131,7 +131,7 @@ test('een overload van een security definer-functie faalt, in beide volgordes en
 alter function app.f(text) owner to app_definer;
 `;
   const fout =
-    'db/migrations/2.sql:1: app.f heeft een overload: (integer) naast (text); een security definer-functie mag geen overload hebben';
+    'db/migrations/2.sql:1: app.f has an overload: (integer) next to (text); a security definer function may not have an overload';
 
   expect(
     secdefRegels([
@@ -145,7 +145,7 @@ alter function app.f(text) owner to app_definer;
       { naam: '2.sql', sql: secdef },
     ]),
   ).toStrictEqual([
-    'db/migrations/2.sql:1: app.f heeft een overload: (text) naast (integer); een security definer-functie mag geen overload hebben',
+    'db/migrations/2.sql:1: app.f has an overload: (text) next to (integer); a security definer function may not have an overload',
   ]);
   const drop = 'drop function app.f(integer);\n';
   expect(
@@ -235,93 +235,93 @@ test.each([
   [
     'view-zonder-barrier.sql',
     [
-      'db/migrations/view-zonder-barrier.sql:1: app.v leest met de rechten van zijn eigenaar zonder `security_barrier`; schrijf `with (security_barrier)`',
+      'db/migrations/view-zonder-barrier.sql:1: app.v reads with the rights of its owner without `security_barrier`; write `with (security_barrier)`',
     ],
   ],
   [
     'view-zonder-filter.sql',
     [
-      'db/migrations/view-zonder-filter.sql:1: app.v filtert niet op de actor: de where roept geen functie uit schema app aan (bijv. `(select app.is_mfa_admin())`)',
+      'db/migrations/view-zonder-filter.sql:1: app.v does not filter on the actor: the where calls no function from schema app (e.g. `(select app.is_mfa_admin())`)',
     ],
   ],
   [
     'view-ongekwalificeerd.sql',
     [
-      'db/migrations/view-ongekwalificeerd.sql:1: v heeft geen schema; schrijf <schema>.v',
-      'db/migrations/view-ongekwalificeerd.sql:1: v noemt user_roles zonder schema; schrijf <schema>.user_roles (bijv. public.user_roles)',
+      'db/migrations/view-ongekwalificeerd.sql:1: v has no schema; write <schema>.v',
+      'db/migrations/view-ongekwalificeerd.sql:1: v names user_roles without a schema; write <schema>.user_roles (e.g. public.user_roles)',
     ],
   ],
   [
     'view-zonder-eigenaar.sql',
     [
-      'db/migrations/view-zonder-eigenaar.sql:1: app.v leest met de rechten van zijn eigenaar, maar die is niet app_definer; zet `alter view app.v owner to app_definer` in dezelfde migratie',
+      'db/migrations/view-zonder-eigenaar.sql:1: app.v reads with the rights of its owner, but that is not app_definer; put `alter view app.v owner to app_definer` in the same migration',
     ],
   ],
   [
     'view-materialized.sql',
     [
-      'db/migrations/view-materialized.sql:1: app.v is een materialized view: geen RLS en geen actor; gebruik een gewone view of tabel',
+      'db/migrations/view-materialized.sql:1: app.v is a materialized view: no RLS and no actor; use a plain view or table',
     ],
   ],
   [
     'view-invoker-uit.sql',
     [
-      'db/migrations/view-invoker-uit.sql:3: app.v wijzigt view-opties via alter; doe het met create or replace view (security_invoker aan, of een definer-view met barrier, actorfilter en eigenaar app_definer)',
-      'db/migrations/view-invoker-uit.sql:4: app.v wijzigt view-opties via alter; doe het met create or replace view (security_invoker aan, of een definer-view met barrier, actorfilter en eigenaar app_definer)',
+      'db/migrations/view-invoker-uit.sql:3: app.v changes view options through alter; do it with create or replace view (security_invoker on, or a definer view with barrier, actor filter and owner app_definer)',
+      'db/migrations/view-invoker-uit.sql:4: app.v changes view options through alter; do it with create or replace view (security_invoker on, or a definer view with barrier, actor filter and owner app_definer)',
     ],
   ],
   [
     'view-alter-opties.sql',
     [
-      'db/migrations/view-alter-opties.sql:4: app.v wijzigt view-opties via alter; doe het met create or replace view (security_invoker aan, of een definer-view met barrier, actorfilter en eigenaar app_definer)',
-      'db/migrations/view-alter-opties.sql:5: app.v wijzigt view-opties via alter; doe het met create or replace view (security_invoker aan, of een definer-view met barrier, actorfilter en eigenaar app_definer)',
+      'db/migrations/view-alter-opties.sql:4: app.v changes view options through alter; do it with create or replace view (security_invoker on, or a definer view with barrier, actor filter and owner app_definer)',
+      'db/migrations/view-alter-opties.sql:5: app.v changes view options through alter; do it with create or replace view (security_invoker on, or a definer view with barrier, actor filter and owner app_definer)',
     ],
   ],
   [
     'view-opties-quotes.sql',
     [
-      'db/migrations/view-opties-quotes.sql:2: app.a leest met de rechten van zijn eigenaar zonder `security_barrier`; schrijf `with (security_barrier)`',
-      'db/migrations/view-opties-quotes.sql:5: app.b leest met de rechten van zijn eigenaar zonder `security_barrier`; schrijf `with (security_barrier)`',
+      'db/migrations/view-opties-quotes.sql:2: app.a reads with the rights of its owner without `security_barrier`; write `with (security_barrier)`',
+      'db/migrations/view-opties-quotes.sql:5: app.b reads with the rights of its owner without `security_barrier`; write `with (security_barrier)`',
     ],
   ],
   [
     'view-hernoemen.sql',
     [
-      'db/migrations/view-hernoemen.sql:4: app.v wordt hernoemd of verplaatst; drop de view en maak hem opnieuw onder de nieuwe naam',
-      'db/migrations/view-hernoemen.sql:5: app.v wordt hernoemd of verplaatst; drop de view en maak hem opnieuw onder de nieuwe naam',
+      'db/migrations/view-hernoemen.sql:4: app.v is renamed or moved; drop the view and create it again under the new name',
+      'db/migrations/view-hernoemen.sql:5: app.v is renamed or moved; drop the view and create it again under the new name',
     ],
   ],
   [
     'view-onbewaakt.sql',
     [1, 4, 5].map(
       (regel) =>
-        `db/migrations/view-onbewaakt.sql:${String(regel)}: maakt of wijzigt een view (of eigenaar en opties) op een plek die de check niet leest (bijv. in een do-blok of dynamische SQL); schrijf het als eigen statement`,
+        `db/migrations/view-onbewaakt.sql:${String(regel)}: creates or changes a view (or owner and options) in a place the check does not read (e.g. in a do block or dynamic SQL); write it as its own statement`,
     ),
   ],
   [
     'view-unlogged-materialized.sql',
     [
-      'db/migrations/view-unlogged-materialized.sql:1: app.m is een materialized view: geen RLS en geen actor; gebruik een gewone view of tabel',
+      'db/migrations/view-unlogged-materialized.sql:1: app.m is a materialized view: no RLS and no actor; use a plain view or table',
     ],
   ],
   [
     'view-drop-meerdere.sql',
     [
-      'db/migrations/view-drop-meerdere.sql:4: app.w leest met de rechten van zijn eigenaar, maar die is niet app_definer; zet `alter view app.w owner to app_definer` in dezelfde migratie',
+      'db/migrations/view-drop-meerdere.sql:4: app.w reads with the rights of its owner, but that is not app_definer; put `alter view app.w owner to app_definer` in the same migration',
     ],
   ],
   [
     'view-optie-in-string.sql',
     [
-      'db/migrations/view-optie-in-string.sql:2: app.v leest met de rechten van zijn eigenaar zonder `security_barrier`; schrijf `with (security_barrier)`',
-      'db/migrations/view-optie-in-string.sql:2: app.v filtert niet op de actor: de where roept geen functie uit schema app aan (bijv. `(select app.is_mfa_admin())`)',
-      'db/migrations/view-optie-in-string.sql:2: app.v leest met de rechten van zijn eigenaar, maar die is niet app_definer; zet `alter view app.v owner to app_definer` in dezelfde migratie',
+      'db/migrations/view-optie-in-string.sql:2: app.v reads with the rights of its owner without `security_barrier`; write `with (security_barrier)`',
+      'db/migrations/view-optie-in-string.sql:2: app.v does not filter on the actor: the where calls no function from schema app (e.g. `(select app.is_mfa_admin())`)',
+      'db/migrations/view-optie-in-string.sql:2: app.v reads with the rights of its owner, but that is not app_definer; put `alter view app.v owner to app_definer` in the same migration',
     ],
   ],
   [
     'view-union.sql',
     [
-      'db/migrations/view-union.sql:1: app.v combineert selects (union, except of intersect): de check ziet niet of elke tak een actorfilter heeft; splits de view of gebruik security_invoker',
+      'db/migrations/view-union.sql:1: app.v combines selects (union, except or intersect): the check cannot see whether every branch has an actor filter; split the view or use security_invoker',
     ],
   ],
 ])('view fout: %s', (naam, verwacht) => {
@@ -339,7 +339,7 @@ test('app.accounts in de echte migraties is groen, en zonder `owner to app_defin
     naam,
     sql: sql.replace(/^alter view .* owner to app_definer;$/gm, ''),
   }));
-  expect(viewRegels(zonderEigenaar).map((fout) => fout.split(' leest ')[0])).toStrictEqual([
+  expect(viewRegels(zonderEigenaar).map((fout) => fout.split(' reads ')[0])).toStrictEqual([
     'db/migrations/20261009214212_accounts_view.sql:12: app.accounts',
     'db/migrations/20261012200000_account_blocking.sql:90: app.accounts',
     'db/migrations/20261021120000_account_lifecycle.sql:148: app.accounts',

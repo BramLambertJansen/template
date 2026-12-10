@@ -14,7 +14,7 @@ const VAN_GIT = /^(Merge |Revert "|(fixup|squash|amend)! )/;
 export function commitFout(bericht) {
   const kop = bericht.split('\n').find((regel) => regel.trim() !== '' && !regel.startsWith('#')) ?? '';
   if (VAN_GIT.test(kop) || CONVENTIONAL.test(kop)) return null;
-  return `commitkop "${kop}" volgt geen conventional commits: <type>(<scope>)?: <onderwerp>, met type feat, fix, docs, chore, test, refactor, perf, build, ci, style of revert en een scope in kleine letters, bv. \`fix(hooks): start every new branch from origin/main\``;
+  return `commit header "${kop}" does not follow conventional commits: <type>(<scope>)?: <subject>, with type feat, fix, docs, chore, test, refactor, perf, build, ci, style or revert and a scope in lower case, e.g. \`fix(hooks): start every new branch from origin/main\``;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
@@ -23,10 +23,10 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   try {
     fout =
       bestand === undefined
-        ? 'gebruik: node scripts/kit/commit-msg.mjs <bestand>'
+        ? 'usage: node scripts/kit/commit-msg.mjs <file>'
         : commitFout(readFileSync(bestand, 'utf8'));
   } catch (error) {
-    fout = `commitbericht onleesbaar: ${error instanceof Error ? error.message : String(error)}`;
+    fout = `commit message unreadable: ${error instanceof Error ? error.message : String(error)}`;
   }
   if (fout !== null) {
     console.error(`✗ commit-msg: ${fout}`);

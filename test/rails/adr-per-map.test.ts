@@ -185,7 +185,7 @@ describe('templateregime/AC-9 statuswoorden', () => {
 // `vervallen-in-template` is missing: a `gebouwd` fixture without a test rightly gives a `docs:ac:` key (AC coverage).
 const VERVALLEN_IN_TEMPLATE = 'vervallen-in-template';
 const MELDING = (pad: string): string =>
-  `${pad}: een vervallen of vervangen document staat niet in docs/template/ (R-CI-06); verhuis levende AC's naar een levende spec en verwijder het, git is de historie`;
+  `${pad}: a withdrawn or superseded document does not belong in docs/template/ (R-CI-06); move living ACs to a living spec and delete it, git is the history`;
 
 async function vervallenSleutels(files: Record<string, string>): Promise<string[]> {
   return (await sleutels(files)).filter((key) => key.endsWith(`:${VERVALLEN_IN_TEMPLATE}`));

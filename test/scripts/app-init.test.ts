@@ -115,7 +115,7 @@ describe('planAppInit', () => {
     expect(readme).not.toContain('## Nieuwe app starten');
     expect(readme).toContain('## Lokaal draaien');
     expect(changed(plan, 'CHANGELOG.md')).toMatch(
-      /^# Changelog\n\n## \[Unreleased\]\n\n- Gestart vanaf template v\d+\.\d+\.\d+ \(abc1234\)\.\n$/,
+      /^# Changelog\n\n## \[Unreleased\]\n\n- Started from template v\d+\.\d+\.\d+ \(abc1234\)\.\n$/,
     );
     expect(changed(plan, 'src/shared/app.ts')).toContain("export const APP_NAME = 'Urenregistratie';");
     expect(changed(plan, 'src/web/index.html')).toContain('<title>Urenregistratie</title>');
@@ -136,7 +136,7 @@ describe('planAppInit', () => {
 
   test('weigert luid als de onderhoud-regel in .claude/gates.json niet meer te vinden is', () => {
     const dir = copy(TEMPLATE_GATES.replace('"onderhoud": {', '"onderhoud":{'));
-    expect(() => planAppInit(dir, options)).toThrow(/onderhoud-regel/);
+    expect(() => planAppInit(dir, options)).toThrow(/maintenance line/);
   });
 
   // CHANGED (templateregime, ADR 0089 point 3): the handle goes into `goedkeurders` in gates.json and CODEOWNERS is
@@ -151,7 +151,7 @@ describe('planAppInit', () => {
   test('een README die anders begint, weigert hij in plaats van blind te overschrijven', () => {
     const dir = copy();
     writeFileSync(path.join(dir, 'README.md'), '# App-template\n[![badge](x)](y)\nFundering\n');
-    expect(() => planAppInit(dir, options)).toThrow(/README\.md: begint niet met/);
+    expect(() => planAppInit(dir, options)).toThrow(/README\.md: does not start with/);
   });
 
   // CHANGED (templateregime, ADR 0089 point 3): CODEOWNERS is no longer an input; "fout in plaats van stil niets" now
@@ -159,19 +159,19 @@ describe('planAppInit', () => {
   // exists).
   test('--owner zonder goedkeurders in gates.json: fout in plaats van stil niets', () => {
     const dir = copyMetPaden(GATES_MET_PADEN.replace('"goedkeurders"', '"beslissers"'));
-    expect(() => planAppInit(dir, { ...options, owner: 'acme' })).toThrow(/goedkeurders niet gevonden/);
+    expect(() => planAppInit(dir, { ...options, owner: 'acme' })).toThrow(/no approvers key found/);
   });
 
   // New (templateregime, ADR 0089 point 3): the two other refusals of --owner.
   // CHANGED (spec template-repo, AC-9): without gates.json app:init now already stops when reading `template.repository`;
   // the message still names that the file is missing.
   test('--owner zonder .claude/gates.json: fout, geen CODEOWNERS uit niets', () => {
-    expect(() => planAppInit(copy(null), { ...options, owner: 'acme' })).toThrow(/gates\.json ontbreekt/);
+    expect(() => planAppInit(copy(null), { ...options, owner: 'acme' })).toThrow(/gates\.json is missing/);
   });
 
   test('--owner zonder padtabel in gates.json: fout, CODEOWNERS is niet af te leiden', () => {
     const oud = `{\n  "goedkeurders": ["bramlambertjansen"],\n  ${TEMPLATE_REGEL},\n  "altijdVragen": []\n}\n`;
-    expect(() => planAppInit(copyMetPaden(oud), { ...options, owner: 'acme' })).toThrow(/niet af te leiden/);
+    expect(() => planAppInit(copyMetPaden(oud), { ...options, owner: 'acme' })).toThrow(/cannot be derived/);
   });
 
   // CHANGED (templateregime, ADR 0089 point 3): formerly the handle was replaced in the existing CODEOWNERS line; now the
@@ -205,7 +205,7 @@ describe('planAppInit', () => {
   test('draait maar één keer: een hernoemde app weigert', () => {
     const dir = copy();
     writeFileSync(path.join(dir, 'package.json'), changed(planAppInit(dir, options), 'package.json'));
-    expect(() => planAppInit(dir, options)).toThrow(/maar één keer/);
+    expect(() => planAppInit(dir, options)).toThrow(/only once/);
   });
 });
 import { spawnSync } from 'node:child_process';

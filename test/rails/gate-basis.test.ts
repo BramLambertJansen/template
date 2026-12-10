@@ -425,8 +425,8 @@ describe(
       );
       const r = roadmap(dir);
       expect(r.status).toBe(1);
-      expect(r.stderr).toContain('✗ check:roadmap: docs/roadmap.md:5: vinkje zonder bewijs; ');
-      expect(roadmap(dir, true).stderr).toContain('::error::docs/roadmap.md:5: vinkje zonder bewijs; ');
+      expect(r.stderr).toContain('✗ check:roadmap: docs/roadmap.md:5: checkmark without evidence; ');
+      expect(roadmap(dir, true).stderr).toContain('::error::docs/roadmap.md:5: checkmark without evidence; ');
     });
 
     test("gate-basis/AC-6: check:roadmap is groen zonder zo'n wijziging in de laatste commit, of met bewijs erbij", () => {

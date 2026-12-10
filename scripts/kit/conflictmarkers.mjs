@@ -70,7 +70,7 @@ export function conflictMarkerViolations(root) {
     if (isBinair(inhoud)) return [];
     return markerRegels(inhoud.toString('utf8')).map((regel) => ({
       key: `${file}:${String(regel)}`,
-      message: 'conflictmarker uit een merge; los het conflict op en haal de marker weg (leerpunt #495)',
+      message: 'conflict marker from a merge; resolve the conflict and remove the marker (lesson #495)',
     }));
   });
 }
@@ -78,6 +78,6 @@ export function conflictMarkerViolations(root) {
 // Run on its own this file would report nothing and exit with 0; only the ratchet calls the check (lesson #752).
 // So no silent green: point to the gate, like check-docs.mjs.
 if (import.meta.main) {
-  console.error('✗ conflictmarkers draait alleen via de ratchet (kanaal strikt): gebruik `pnpm ratchet`.');
+  console.error('✗ conflictmarkers runs only through the ratchet (channel strict): use `pnpm ratchet`.');
   process.exitCode = 1;
 }

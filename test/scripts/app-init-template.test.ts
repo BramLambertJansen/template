@@ -33,7 +33,7 @@ function git(cwd: string, args: string[]) {
 
 function templateInputs(cwd: string): Record<string, string> {
   const local = Object.fromEntries(files.map((file) => [file, readFileSync(path.join(cwd, file), 'utf8')]));
-  if (!local['CHANGELOG.md']?.includes('- Gestart vanaf template ')) return local;
+  if (!local['CHANGELOG.md']?.includes('- Started from template ')) return local;
   // After app:init the real template input stays in the linked Git history, also in CI (fetch-depth: 0).
   // CHANGED (spec template-repo, R-TEST-02): every commit, not only those that changed package.json; otherwise the input
   // is the template from before a later change to gates.json (such as template.repository) and app:init fails on
@@ -73,7 +73,7 @@ test('app:init verwerkt alle actuele templatebestanden en bewaart de overige con
   );
   expect(readFileSync(path.join(dir, 'README.md'), 'utf8')).toContain('# Compatibiliteitsapp');
   expect(readFileSync(path.join(dir, 'CHANGELOG.md'), 'utf8')).toMatch(
-    /- Gestart vanaf template v\d+\.\d+\.\d+ \(abc1234\)\./,
+    /- Started from template v\d+\.\d+\.\d+ \(abc1234\)\./,
   );
   const owners = readFileSync(path.join(dir, '.github/CODEOWNERS'), 'utf8');
   expect(owners).not.toContain('@bramlambertjansen');

@@ -45,12 +45,12 @@ describe('padtabel: de fixture in de nieuwe vorm is schoon', () => {
 describe('padtabel/AC-3 samenhang tussen schrijven en besluit', () => {
   test('altijdVragen zonder besluit-pr is rood (padtabel/AC-3)', async () => {
     const paden = { ...nieuwePaden(), 'extra/**': { schrijven: 'altijdVragen', besluit: 'eigenaar' } };
-    expect(await meldingen(paden)).toContain(`${PREFIX}extra/**: altijdVragen vraagt besluit besluit-pr`);
+    expect(await meldingen(paden)).toContain(`${PREFIX}extra/**: altijdVragen requires besluit besluit-pr`);
   });
 
   test.each(['gate', 'voorReview'])('schrijven %s met besluit agent is rood (padtabel/AC-3)', async (schrijven) => {
     const paden = { ...nieuwePaden(), 'extra/**': { schrijven, besluit: 'agent' } };
-    expect(await meldingen(paden)).toContain(`${PREFIX}extra/**: schrijven ${schrijven} met besluit agent`);
+    expect(await meldingen(paden)).toContain(`${PREFIX}extra/**: schrijven ${schrijven} with besluit agent`);
   });
 });
 
@@ -98,7 +98,7 @@ describe('padtabel/AC-8 schrijfrecht van de rollen tegen de afgeleide gates', ()
     const config = nieuw();
     const schrijfrecht = { ...object(config['schrijfrecht']), docs: ['docs/**'] };
     expect(await meldingen(nieuwePaden(), { schrijfrecht })).toContain(
-      '.claude/gates.json: schrijfrecht van docs (docs/**) overlapt met gate docs/adr/**',
+      '.claude/gates.json: schrijfrecht of docs (docs/**) overlaps with gate docs/adr/**',
     );
   });
 
@@ -108,7 +108,7 @@ describe('padtabel/AC-8 schrijfrecht van de rollen tegen de afgeleide gates', ()
       const config = nieuw();
       const schrijfrecht = { ...object(config['schrijfrecht']), [rol]: ['src/core/**'] };
       expect(await meldingen(nieuwePaden(), { schrijfrecht })).toContain(
-        `.claude/gates.json: schrijfrecht van ${rol} (src/core/**) overlapt met gate src/core/**`,
+        `.claude/gates.json: schrijfrecht of ${rol} (src/core/**) overlaps with gate src/core/**`,
       );
     },
   );
@@ -127,19 +127,19 @@ describe('padtabel/AC-9 dubbele sleutels en !-globs', () => {
       '"src/**": {\n      "schrijven": "gate"\n    },\n    "src/**": {',
     );
     expect(tekst.match(/"src\/\*\*":/g)).toHaveLength(2);
-    expect((await uitslag(tekst)).map((v) => v.message)).toContain(`${PREFIX}src/**: dubbele sleutel`);
+    expect((await uitslag(tekst)).map((v) => v.message)).toContain(`${PREFIX}src/**: duplicate key`);
   });
 
   test('een sleutel !x/** is rood (padtabel/AC-9)', async () => {
     const paden = { ...nieuwePaden(), '!x/**': { schrijven: 'gate' } };
-    expect(await meldingen(paden)).toContain(`${PREFIX}!x/**: een glob begint niet met !`);
+    expect(await meldingen(paden)).toContain(`${PREFIX}!x/**: a glob does not start with !`);
   });
 });
 
 describe('padtabel/AC-10 de vloer', () => {
   test.each(VLOER)('rij %s ontbreekt: rood (padtabel/AC-10)', async (glob) => {
     const paden = Object.fromEntries(Object.entries(nieuwePaden()).filter(([sleutel]) => sleutel !== glob));
-    expect(await meldingen(paden)).toContain(`${PREFIX}${glob}: vloer: verwacht altijdVragen en besluit-pr`);
+    expect(await meldingen(paden)).toContain(`${PREFIX}${glob}: floor: needs altijdVragen and besluit-pr`);
   });
 
   test.each(
@@ -149,7 +149,7 @@ describe('padtabel/AC-10 de vloer', () => {
     ]),
   )('rij %s lager dan de vloer (%s, %s): rood (padtabel/AC-10)', async (glob = '', schrijven, besluit) => {
     const paden = { ...nieuwePaden(), [glob]: { schrijven, besluit } };
-    expect(await meldingen(paden)).toContain(`${PREFIX}${glob}: vloer: verwacht altijdVragen en besluit-pr`);
+    expect(await meldingen(paden)).toContain(`${PREFIX}${glob}: floor: needs altijdVragen and besluit-pr`);
   });
 
   test('de vloer telt alleen een eigen rij: .claude/** met altijdVragen dekt .claude/gates.json niet (padtabel/AC-10)', async () => {
@@ -157,7 +157,7 @@ describe('padtabel/AC-10 de vloer', () => {
       Object.entries(nieuwePaden()).filter(([sleutel]) => sleutel !== '.claude/gates.json'),
     );
     const paden = { ...rest, '.claude/**': { schrijven: 'altijdVragen', besluit: 'besluit-pr' } };
-    expect(await meldingen(paden)).toContain(`${PREFIX}.claude/gates.json: vloer: verwacht altijdVragen en besluit-pr`);
+    expect(await meldingen(paden)).toContain(`${PREFIX}.claude/gates.json: floor: needs altijdVragen and besluit-pr`);
   });
 });
 

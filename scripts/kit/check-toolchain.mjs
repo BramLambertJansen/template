@@ -90,7 +90,7 @@ function uitgeschreven(op, v) {
  * @param {string} bereik @returns {Vergelijking[][]}
  */
 export function leesBereik(bereik) {
-  const onbekend = new Fout(`onbekende waarde: ${bereik}`);
+  const onbekend = new Fout(`unknown value: ${bereik}`);
   return bereik.split('||').map((alternatief) => {
     const delen = alternatief.trim().split(' ');
     return delen.flatMap((deel) => {
@@ -147,14 +147,14 @@ function lezen(lees, bestand) {
   try {
     return lees(bestand);
   } catch (fout) {
-    throw new Fout(`${bestand}: niet te lezen (${bericht(fout)})`);
+    throw new Fout(`${bestand}: cannot be read (${bericht(fout)})`);
   }
 }
 
 /** @param {string} bestand @param {string} naam @param {unknown} waarde */
 function pin(bestand, naam, waarde) {
-  if (typeof waarde !== 'string' || waarde === '') throw new Fout(`${bestand}: ${naam} ontbreekt`);
-  if (stabiel(waarde) === null) throw new Fout(`${bestand}: ${naam} ${waarde} is geen versie x.y.z`);
+  if (typeof waarde !== 'string' || waarde === '') throw new Fout(`${bestand}: ${naam} is missing`);
+  if (stabiel(waarde) === null) throw new Fout(`${bestand}: ${naam} ${waarde} is no version x.y.z`);
   return waarde;
 }
 
@@ -199,7 +199,7 @@ export function leesPins(lees) {
   try {
     pakket = JSON.parse(lezen(lees, 'package.json'));
   } catch (fout) {
-    throw fout instanceof Fout ? fout : new Fout(`package.json: geen geldige JSON (${bericht(fout)})`);
+    throw fout instanceof Fout ? fout : new Fout(`package.json: no valid JSON (${bericht(fout)})`);
   }
   const manager = veld(pakket, 'packageManager');
   const pnpm = typeof manager === 'string' && manager.startsWith('pnpm@') ? manager.slice('pnpm@'.length) : undefined;
@@ -228,27 +228,27 @@ async function haalJson(url, fetch) {
   try {
     antwoord = await fetch(url, { method: 'GET', headers: { accept: 'application/json' } });
   } catch (fout) {
-    throw new Fout(`Bron: ${url}: ${bericht(fout)}`);
+    throw new Fout(`Source: ${url}: ${bericht(fout)}`);
   }
-  if (!antwoord.ok) throw new Fout(`Bron: ${url}: HTTP ${String(antwoord.status)}`);
+  if (!antwoord.ok) throw new Fout(`Source: ${url}: HTTP ${String(antwoord.status)}`);
   try {
     return await antwoord.json();
   } catch (fout) {
-    throw new Fout(`Bron: ${url}: ${bericht(fout)}`);
+    throw new Fout(`Source: ${url}: ${bericht(fout)}`);
   }
 }
 
 /** The Node releases from `index.json` (the `v` drops). @param {unknown} data @returns {NodeRelease[]} */
 export function leesNode(data) {
-  if (!Array.isArray(data)) throw new Fout(`Bron: ${NODE_URL}: antwoord is geen lijst`);
-  if (data.length === 0) throw new Fout(`Bron: ${NODE_URL}: empty list`);
+  if (!Array.isArray(data)) throw new Fout(`Source: ${NODE_URL}: answer is no list`);
+  if (data.length === 0) throw new Fout(`Source: ${NODE_URL}: empty list`);
   return data.map((release) => {
     const version = veld(release, 'version');
     const date = veld(release, 'date');
     const lts = veld(release, 'lts');
-    if (typeof version !== 'string' || !version.startsWith('v')) throw new Fout(`Bron: ${NODE_URL}: version ontbreekt`);
-    if (typeof date !== 'string' || !geldigeDag(date)) throw new Fout(`Bron: ${NODE_URL}: date ontbreekt`);
-    if (lts !== false && typeof lts !== 'string') throw new Fout(`Bron: ${NODE_URL}: lts ontbreekt`);
+    if (typeof version !== 'string' || !version.startsWith('v')) throw new Fout(`Source: ${NODE_URL}: missing version`);
+    if (typeof date !== 'string' || !geldigeDag(date)) throw new Fout(`Source: ${NODE_URL}: missing date`);
+    if (lts !== false && typeof lts !== 'string') throw new Fout(`Source: ${NODE_URL}: missing lts`);
     return { versie: version.slice(1), dag: date, lts };
   });
 }
@@ -257,16 +257,16 @@ export function leesNode(data) {
 export function leesNpm(data, url) {
   const time = veld(data, 'time');
   const latest = veld(veld(data, 'dist-tags'), 'latest');
-  if (typeof time !== 'object' || time === null || Array.isArray(time)) throw new Fout(`Bron: ${url}: time ontbreekt`);
-  if (typeof latest !== 'string' || latest === '') throw new Fout(`Bron: ${url}: dist-tags.latest ontbreekt`);
+  if (typeof time !== 'object' || time === null || Array.isArray(time)) throw new Fout(`Source: ${url}: missing time`);
+  if (typeof latest !== 'string' || latest === '') throw new Fout(`Source: ${url}: missing dist-tags.latest`);
   const releases = Object.entries(time)
     .filter(([versie]) => stabiel(versie) !== null)
     .map(([versie, tijd]) => {
       const dag = typeof tijd === 'string' ? tijd.slice(0, 10) : '';
-      if (!geldigeDag(dag)) throw new Fout(`Bron: ${url}: time.${versie} ontbreekt`);
+      if (!geldigeDag(dag)) throw new Fout(`Source: ${url}: missing time.${versie}`);
       return { versie, dag };
     });
-  if (releases.length === 0) throw new Fout(`Bron: ${url}: no stable version in time`);
+  if (releases.length === 0) throw new Fout(`Source: ${url}: no stable version in time`);
   return { releases, latest };
 }
 
@@ -274,7 +274,7 @@ export function leesNpm(data, url) {
 function peer(data, url, versie) {
   const bereik = veld(veld(veld(veld(data, 'versions'), versie), 'peerDependencies'), 'typescript');
   if (typeof bereik !== 'string' || bereik === '')
-    throw new Fout(`Bron: ${url}: versions.${versie}.peerDependencies.typescript ontbreekt`);
+    throw new Fout(`Source: ${url}: missing versions.${versie}.peerDependencies.typescript`);
   return bereik;
 }
 
@@ -294,7 +294,7 @@ export async function haalBronnen(fetch, pins) {
 
 /** A value in the output must be a stable version (spec, "Waarden in de uitvoer"). @param {string} versie */
 function uitvoerVersie(versie) {
-  if (stabiel(versie) === null) throw new Fout(`onbekende waarde: ${versie}`);
+  if (stabiel(versie) === null) throw new Fout(`unknown value: ${versie}`);
   return versie;
 }
 
@@ -322,7 +322,7 @@ function nodeMajor(gepind, releases) {
     .filter(({ versie, lts }) => lts !== false && stabiel(versie) !== null && major(versie) > major(gepind))
     .toSorted((a, b) => vergelijk(b.versie, a.versie))[0];
   if (top === undefined || top.lts === false) return [];
-  if (!CODENAAM.test(top.lts)) throw new Fout(`onbekende waarde: ${top.lts}`);
+  if (!CODENAAM.test(top.lts)) throw new Fout(`unknown value: ${top.lts}`);
   return [{ tool: 'Node', major: major(top.versie), reden: `LTS ${top.lts}` }];
 }
 
@@ -343,7 +343,7 @@ function typescriptMajor(gepind, { typescript, eslint }) {
     {
       tool: 'TypeScript',
       major: volgende,
-      reden: `typescript-eslint ${latest} staat typescript ${eslint.peerLatest} toe`,
+      reden: `typescript-eslint ${latest} allows typescript ${eslint.peerLatest}`,
     },
   ];
 }
@@ -380,9 +380,9 @@ export function meldingen({ achterstand, volgendeMajor }) {
   return [
     ...achterstand.map(
       (a) =>
-        `achterstand: ${a.tool} ${a.gepind}, toegestaan ${a.toegestaan}, achter sinds ${a.sinds} (${String(a.dagen)} dagen)`,
+        `backlog: ${a.tool} ${a.gepind}, allowed ${a.toegestaan}, behind since ${a.sinds} (${String(a.dagen)} days)`,
     ),
-    ...volgendeMajor.map((v) => `volgende major klaar: ${v.tool} ${String(v.major)} (${v.reden})`),
+    ...volgendeMajor.map((v) => `next major ready: ${v.tool} ${String(v.major)} (${v.reden})`),
   ];
 }
 
@@ -395,7 +395,7 @@ export function rapport(oordeel, pins) {
       code: 1,
       tekst: [
         ...regels,
-        `Toolchain loopt achter: ${n} melding(en). Werk de pin bij of zoek uit waarom Renovate vastzit.`,
+        `Toolchain is behind: ${n} message(s). Update the pin or find out why Renovate is stuck.`,
       ].join('\n'),
     };
   if (regels.length > 0)
@@ -403,17 +403,17 @@ export function rapport(oordeel, pins) {
       code: 0,
       tekst: [
         ...regels,
-        `Toolchain bij, volgende major klaar: ${n} melding(en). Start de major met de majorchecklist (R-PROV-04).`,
+        `Toolchain up to date, next major ready: ${n} message(s). Start the major with the major checklist (R-PROV-04).`,
       ].join('\n'),
     };
-  return { code: 0, tekst: `Toolchain bij: Node ${pins.node}, pnpm ${pins.pnpm}, TypeScript ${pins.typescript}.` };
+  return { code: 0, tekst: `Toolchain ok: Node ${pins.node}, pnpm ${pins.pnpm}, TypeScript ${pins.typescript}.` };
 }
 
 // --- issue ------------------------------------------------------------------------------------------------------------------
 
 /** @param {string[]} regels @param {string} dag */
 export function issueBody(regels, dag) {
-  return [...regels.map((regel) => `- ${regel}`), '', `Bijgewerkt door de workflow toolchain op ${dag}.`].join('\n');
+  return [...regels.map((regel) => `- ${regel}`), '', `Updated by the toolchain workflow on ${dag}.`].join('\n');
 }
 
 /** The messages in an issue body (the list lines). @param {string} body */
@@ -457,7 +457,7 @@ async function openIssue(github) {
   const alle = [];
   for (let pagina = 1; pagina <= MAX_PAGINAS; pagina++) {
     const deel = await api(`${pad}&per_page=${String(PER_PAGINA)}&page=${String(pagina)}`, github);
-    if (!Array.isArray(deel)) throw new Fout(`GitHub-API: ${pad}: antwoord is geen lijst`);
+    if (!Array.isArray(deel)) throw new Fout(`GitHub-API: ${pad}: answer is no list`);
     alle.push(...deel);
     if (deel.length < PER_PAGINA)
       return alle
@@ -466,7 +466,7 @@ async function openIssue(github) {
         .map((issue) => ({ nummer: Number(veld(issue, 'number')), body: String(veld(issue, 'body') ?? '') }))
         .toSorted((a, b) => a.nummer - b.nummer)[0];
   }
-  throw new Fout(`GitHub-API: ${pad}: meer dan ${String(MAX_PAGINAS)} pagina's`);
+  throw new Fout(`GitHub-API: ${pad}: more than ${String(MAX_PAGINAS)} pages`);
 }
 
 /**
@@ -476,25 +476,25 @@ async function openIssue(github) {
 export async function schrijfIssue(regels, dag, github) {
   const issues = `repos/${github.repo}/issues`;
   const open = await openIssue(github);
-  if (open === undefined && regels.length === 0) return 'Geen issue nodig.';
+  if (open === undefined && regels.length === 0) return 'No issue needed.';
   if (open === undefined) {
     const nieuw = await api(issues, github, { method: 'POST', body: { title: TITEL, body: issueBody(regels, dag) } });
     const nummer = veld(nieuw, 'number');
-    if (typeof nummer !== 'number') throw new Fout(`GitHub-API: ${issues}: number ontbreekt`);
-    return `Issue #${String(nummer)} aangemaakt.`;
+    if (typeof nummer !== 'number') throw new Fout(`GitHub-API: ${issues}: number is missing`);
+    return `Issue #${String(nummer)} created.`;
   }
   const issue = `${issues}/${String(open.nummer)}`;
   if (regels.length === 0) {
-    const sluit = `Geen melding meer op ${dag}: de toolchain volgt het beleid.`;
+    const sluit = `No message any more on ${dag}: the toolchain follows the policy.`;
     await api(`${issue}/comments`, github, { method: 'POST', body: { body: sluit } });
     await api(issue, github, { method: 'PATCH', body: { state: 'closed' } });
-    return `Issue #${String(open.nummer)} gesloten.`;
+    return `Issue #${String(open.nummer)} closed.`;
   }
-  if (meldingenIn(open.body).join('\n') === regels.join('\n')) return `Issue #${String(open.nummer)} ongewijzigd.`;
+  if (meldingenIn(open.body).join('\n') === regels.join('\n')) return `Issue #${String(open.nummer)} unchanged.`;
   await api(issue, github, { method: 'PATCH', body: { body: issueBody(regels, dag) } });
-  const comment = `De meldingen zijn veranderd op ${dag}; zie de beschrijving.`;
+  const comment = `The messages changed on ${dag}; see the description.`;
   await api(`${issue}/comments`, github, { method: 'POST', body: { body: comment } });
-  return `Issue #${String(open.nummer)} bijgewerkt.`;
+  return `Issue #${String(open.nummer)} updated.`;
 }
 
 // --- the whole check --------------------------------------------------------------------------------------------------------
@@ -502,14 +502,14 @@ export async function schrijfIssue(regels, dag, github) {
 /** @param {string[]} args */
 function leesOpties(args) {
   const onbekend = args.find((arg) => arg !== '--json' && arg !== '--issue');
-  if (onbekend !== undefined) throw new Fout(`onbekende waarde: ${onbekend}`);
+  if (onbekend !== undefined) throw new Fout(`unknown value: ${onbekend}`);
   return { json: args.includes('--json'), issue: args.includes('--issue') };
 }
 
 /** @param {Record<string, string | undefined>} env */
 function githubEnv(env) {
   for (const naam of ['GITHUB_TOKEN', 'GITHUB_REPOSITORY'])
-    if ((env[naam] ?? '') === '') throw new Fout(`${naam} ontbreekt`);
+    if ((env[naam] ?? '') === '') throw new Fout(`${naam} is missing`);
   return { token: env['GITHUB_TOKEN'] ?? '', repo: env['GITHUB_REPOSITORY'] ?? '' };
 }
 

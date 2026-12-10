@@ -435,7 +435,7 @@ describe('AC-6 (herschreven): de markeringen (vervallen), (nieuw) en (voorbeeld)
     const melding = violations.find(({ key }) => key === DOOD_KEY);
     expect(melding, 'een melding voor het dode pad').toBeDefined();
     expect(melding?.message).toContain(DOOD);
-    expect(melding?.message).toContain('(nieuw)');
+    expect(melding?.message).toContain('(new)');
   });
 });
 

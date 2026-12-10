@@ -113,8 +113,8 @@ n/a — no external service.
 
 - Existing components: the three scripts and their error lines `<bestand>:<regel>: <wat> ; <wat je doet>` (same shape as now).
 - Every new message names the file, the line, the violated norm and the allowed shape, so that an agent does not have to guess.
-  The tester records examples of the literal text; shape: `db/migrations/x.sql:7: na -- migrate:down staat SQL; een
-  migratie heeft geen down (R-DB-07)`.
+  The tester records examples of the literal text; shape: `db/migrations/x.sql:7: SQL after -- migrate:down; allowed:
+  only comments and whitespace, because a migration has no down (R-DB-07)`.
 - States: n/a (no screen).
 
 ## Acceptance criteria

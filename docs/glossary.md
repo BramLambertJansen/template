@@ -159,4 +159,5 @@ confirms them with the merge. A term that is still open when its phase starts go
 | `db-generate.sh` flag `--van-pr` | `--from-pr` |
 | `kooi.mjs` flags `--werkmap`, `--streng`, `--proef` | `--worktree`, `--strict`, `--trial` |
 | owner comments `duplicaat van`, `opgelost:` | `duplicate of`, `resolved:` |
+| app facts heading `Begrippen` | `Terms` |
 | opleveren (in prose) | ship |

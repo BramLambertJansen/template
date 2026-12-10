@@ -38,7 +38,7 @@ async function meldingen(files: Record<string, string>): Promise<string[]> {
 /** The link messages ("wijst naar niets") about `file`. */
 async function linkMeldingen(files: Record<string, string>, file: string): Promise<string[]> {
   return (await meldingen(files)).filter(
-    (message) => message.startsWith(`${file}:`) && message.includes('wijst naar niets'),
+    (message) => message.startsWith(`${file}:`) && message.includes('points to nothing'),
   );
 }
 
@@ -134,7 +134,7 @@ describe('specarchief-en-bouwvorm/AC-7: regel 6 telt alleen het verlies van een 
   test('specarchief-en-bouwvorm/AC-7 de gebouwde AC-1 verliest zijn test: rood, de ongebouwde AC-2 niet', async () => {
     const lijst = await verlies({ 'test/demo.test.ts': null });
     expect(lijst).toHaveLength(1);
-    expect(lijst[0]).toMatch(/^docs\/specs\/demo\.md: AC-1 was gebouwd op main/);
+    expect(lijst[0]).toMatch(/^docs\/specs\/demo\.md: AC-1 was built on main/);
   });
 });
 
@@ -142,10 +142,10 @@ describe('specarchief-en-bouwvorm/AC-11: check-docs weigert de oude vorm met SHA
   test('specarchief-en-bouwvorm/AC-11 gebouwd # #N; gevalideerd: <sha> in docs/specs/: rood met de melding', async () => {
     const lijst = await meldingen({ 'docs/specs/a.md': spec(`gebouwd # #130; gevalideerd: ${SHA}`) });
     expect(
-      lijst.filter((message) => message.startsWith('docs/specs/a.md: statusregel met gevalideerd: ')),
+      lijst.filter((message) => message.startsWith('docs/specs/a.md: status line with gevalideerd: ')),
     ).toHaveLength(1);
     expect(lijst.join('\n')).toMatch(
-      /^docs\/specs\/a\.md: statusregel met gevalideerd: .+; schrijf status: gebouwd # #.+ \(ADR 0080\)$/m,
+      /^docs\/specs\/a\.md: status line with gevalideerd: .+; write status: built # #.+ \(ADR 0080\)$/m,
     );
   });
 

@@ -24,13 +24,13 @@ export function catalogusFouten(root = '.', source = uiSource(root)) {
   const errors = source.components.flatMap((component) => {
     const missing = [];
     if (component.publiek && !exports.has(component.symbol))
-      missing.push(`${component.naam}: ontbreekt in src/web/ui/index.ts (${component.bron})`);
+      missing.push(`${component.naam}: missing from src/web/ui/index.ts (${component.bron})`);
     if (!shown.rendered.has(component.symbol))
-      missing.push(`${component.naam}: geen bereikbaar voorbeeld op /design-system (${component.bron})`);
+      missing.push(`${component.naam}: no reachable example on /design-system (${component.bron})`);
     for (const [property, values] of Object.entries(component.varianten)) {
       for (const value of values) {
         if (!shown.variants.get(component.symbol)?.get(property)?.has(value))
-          missing.push(`${component.naam}: voorbeeld voor ${property}="${value}" ontbreekt`);
+          missing.push(`${component.naam}: example for ${property}="${value}" missing`);
       }
     }
     return missing;
@@ -61,7 +61,7 @@ function hookErrors(source, shown) {
         );
         const callable = source.checker.getTypeOfSymbolAtLocation(method, node).getCallSignatures().length > 0;
         return own && callable && !shown.called.has(method)
-          ? [`${node.name?.text ?? ''}: bereikbaar voorbeeld voor .${method.name}() ontbreekt`]
+          ? [`${node.name?.text ?? ''}: reachable example for .${method.name}() missing`]
           : [];
       });
   });
@@ -75,6 +75,6 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     process.exit(1);
   }
   console.info(
-    `✓ check:catalogus: ${String(componenten('.', source).length)} UI-componenten met bereikbare voorbeelden en varianten`,
+    `✓ check:catalogus: ${String(componenten('.', source).length)} UI components with reachable examples and variants`,
   );
 }

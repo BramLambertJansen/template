@@ -160,7 +160,7 @@ describe('update-herstel/check-core: zones terugzetten bij een template-update',
     // Only src/core is red: docs/template had no own file and equals the template after the restore.
     expect(zoneGelijk(app, 'docs/template')).toBe(true);
     expect(fouten).toHaveLength(1);
-    expect(fouten[0]).toMatch(/^[0-9a-f]{12}: de merge wijzigt src\/core\/ zelf \(verschilt van [0-9a-f]{12}\)$/);
+    expect(fouten[0]).toMatch(/^[0-9a-f]{12}: the merge changes src\/core\/ itself \(differs from [0-9a-f]{12}\)$/);
   });
 
   test('update-herstel/AC-1: de eigen wijzigingen van de app buiten de zones blijven na het terugzetten staan', () => {
@@ -184,8 +184,8 @@ describe('update-herstel/check-core: zones terugzetten bij een template-update',
     const fouten = coreFouten(app, REFS).filter((fout) => fout.startsWith(kort));
 
     expect(fouten).toHaveLength(2);
-    expect(fouten.some((fout) => fout.includes('wijzigt src/core/ buiten een template-merge'))).toBe(true);
-    expect(fouten.some((fout) => fout.includes('wijzigt docs/template/ buiten een template-merge'))).toBe(true);
+    expect(fouten.some((fout) => fout.includes('changes src/core/ outside a template merge'))).toBe(true);
+    expect(fouten.some((fout) => fout.includes('changes docs/template/ outside a template merge'))).toBe(true);
   });
 
   test('update-herstel/AC-2: ook de merge-commit met eigen zones is zonder herstel rood (de reden voor de herstelstap)', () => {
@@ -199,8 +199,8 @@ describe('update-herstel/check-core: zones terugzetten bij een template-update',
     // leaves the zone equal to the first parent (the own version), so no "eigen wijziging in de merge"; check-core
     // reports it anyway, because the own version is older than the template version already imported
     // ("kiest een oudere templatedocumentatie").
-    expect(fouten.some((fout) => fout.includes('de merge wijzigt src/core/ zelf'))).toBe(true);
-    expect(fouten.some((fout) => fout.includes('kiest een oudere templatedocumentatie (docs/template/)'))).toBe(true);
+    expect(fouten.some((fout) => fout.includes('the merge changes src/core/ itself'))).toBe(true);
+    expect(fouten.some((fout) => fout.includes('picks an older template documentation (docs/template/)'))).toBe(true);
     expect(fouten).toHaveLength(2);
   });
 });

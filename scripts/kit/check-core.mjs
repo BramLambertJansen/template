@@ -18,9 +18,9 @@ import { nederlandseGates, templateUitGates } from '../../rails/hooks/lib/padtab
 /** @type {readonly Zone[]} */
 const ZONES = [
   { pad: 'src/core', naam: 'core' },
-  { pad: 'docs/template', naam: 'templatedocumentatie' },
+  { pad: 'docs/template', naam: 'template documentation' },
 ];
-const ZONE_PADEN = ZONES.map((zone) => `${zone.pad}/`).join(' en ');
+const ZONE_PADEN = ZONES.map((zone) => `${zone.pad}/`).join(' and ');
 const TEMPLATE_REF = 'refs/guard/template';
 
 /**
@@ -29,7 +29,7 @@ const TEMPLATE_REF = 'refs/guard/template';
  */
 export function templateUrl(gatesJson) {
   const template = templateUitGates(gatesJson);
-  if (template === undefined) throw new Error('.claude/gates.json: template ontbreekt');
+  if (template === undefined) throw new Error('.claude/gates.json: template is missing');
   return `https://github.com/${template.repository}.git`;
 }
 
@@ -84,7 +84,7 @@ function templateBases(root, parent, template) {
 function coreBron(root, base, zone) {
   const bron = git(root, ['rev-list', '--topo-order', '-1', base, '--', zone.pad]) || base;
   if (coreTree(root, bron, zone) !== coreTree(root, base, zone))
-    throw new Error(`Geen eenduidige versie van ${zone.pad}/ in templategeschiedenis`);
+    throw new Error(`No unambiguous version of ${zone.pad}/ in template history`);
   return bron;
 }
 
@@ -126,18 +126,18 @@ function zoneFout(root, refs, { commit, ouders, zone }) {
   const kort = commit.slice(0, 12);
   const map = `${zone.pad}/`;
   const verschilt = ouders.some((parent) => coreTree(root, parent, zone) !== eigen);
-  if (ouders.length > 2 && verschilt) return `${kort} wijzigt ${map} buiten een template-merge (octopus)`;
+  if (ouders.length > 2 && verschilt) return `${kort} changes ${map} outside a template merge (octopus)`;
   if (eigen !== coreTree(root, eerste, zone)) {
-    if (tweede === undefined || ouders.length > 2) return `${kort} wijzigt ${map} buiten een template-merge`;
+    if (tweede === undefined || ouders.length > 2) return `${kort} changes ${map} outside a template merge`;
     const vertrouwd = isVoorouder(root, tweede, refs.template) || isVoorouder(root, tweede, refs.base);
     if (!vertrouwd)
-      return `${kort}: merge van ${tweede.slice(0, 12)}, dat niet in template/main of main staat, wijzigt ${map}`;
+      return `${kort}: merge of ${tweede.slice(0, 12)}, which is not in template/main or main, changes ${map}`;
     if (eigen !== coreTree(root, tweede, zone))
-      return `${kort}: de merge wijzigt ${map} zelf (verschilt van ${tweede.slice(0, 12)})`;
+      return `${kort}: the merge changes ${map} itself (differs from ${tweede.slice(0, 12)})`;
   }
   const merge = { parents: ouders, template: refs.template, tree: eigen, zone };
   if (tweede !== undefined && verschilt && oudereCore(root, merge))
-    return `${kort}: de merge kiest een oudere ${zone.naam} (${map}) dan een reeds geïmporteerde templateversie`;
+    return `${kort}: the merge picks an older ${zone.naam} (${map}) than an already imported template version`;
   return undefined;
 }
 
@@ -152,7 +152,7 @@ function commitFout(root, refs, commit) {
   const ouders = git(root, ['rev-list', '--parents', '-n', '1', commit]).split(' ').slice(1);
   // A root commit (orphan) in the PR has no parent to compare with; it never belongs in an app PR.
   if (ouders.length === 0)
-    return [`${commit.slice(0, 12)} is een commit zonder ouder (orphan); die kan ${ZONE_PADEN} ongezien vervangen`];
+    return [`${commit.slice(0, 12)} is a commit without a parent (orphan); it can replace ${ZONE_PADEN} unseen`];
   return ZONES.map((zone) => zoneFout(root, refs, { commit, ouders, zone })).filter((fout) => fout !== undefined);
 }
 
@@ -165,7 +165,7 @@ export function coreFouten(root, refs) {
   try {
     for (const ref of [refs.base, refs.head, refs.template]) git(root, ['rev-parse', '--verify', `${ref}^{commit}`]);
   } catch {
-    return [`base, head of template/main (${refs.template}) is niet te lezen; haal de geschiedenis volledig op`];
+    return [`base, head or template/main (${refs.template}) cannot be read; fetch the full history`];
   }
   // Only what the app adds: not what is already on main (also with several merge-bases) and not the commits of the
   // template itself, which come along with a template merge.
@@ -178,7 +178,7 @@ export function coreFouten(root, refs) {
 /** @param {string} naam */
 function env(naam) {
   const waarde = process.env[naam];
-  if (waarde === undefined || waarde === '') throw new Error(`${naam} ontbreekt`);
+  if (waarde === undefined || waarde === '') throw new Error(`${naam} is missing`);
   return waarde;
 }
 
@@ -194,8 +194,8 @@ function urlOfFout(gates) {
   try {
     return templateUrl(gates);
   } catch {
-    meld('✗ check-core: template.repository ontbreekt of is ongeldig in .claude/gates.json');
-    console.log('::error title=check-core::template.repository ontbreekt of is ongeldig');
+    meld('✗ check-core: template.repository is missing or invalid in .claude/gates.json');
+    console.log('::error title=check-core::template.repository is missing or invalid');
     return null;
   }
 }
@@ -207,8 +207,8 @@ function haalTemplate(url) {
     return true;
   } catch {
     // Fails closed: without template/main no merge can be judged. The template must be fetchable without credentials.
-    meld(`✗ check-core: ${url} is niet op te halen (privé of onbereikbaar); zonder template/main faalt de check`);
-    console.log(`::error title=check-core::${url} is niet op te halen`);
+    meld(`✗ check-core: ${url} cannot be fetched (private or unreachable); without template/main the check fails`);
+    console.log(`::error title=check-core::${url} cannot be fetched`);
     return false;
   }
 }
@@ -216,7 +216,7 @@ function haalTemplate(url) {
 function main() {
   const gates = readFileSync(path.join(import.meta.dirname, '../../.claude/gates.json'), 'utf8');
   if (isTemplateRepo(gates, env('REPO'))) {
-    meld('check-core: uit in de template zelf (onderhoud.repository, ADR 0040)');
+    meld('check-core: off in the template itself (onderhoud.repository, ADR 0040)');
     return;
   }
   const url = urlOfFout(gates);
@@ -227,11 +227,11 @@ function main() {
   // The workflow fetches the PR and main as refs/guard/{head,base} and checks them (guard.yml).
   const fouten = coreFouten('.', { base: 'refs/guard/base', head: 'refs/guard/head', template: TEMPLATE_REF });
   if (fouten.length === 0) {
-    meld(`✓ check-core: ${ZONE_PADEN} alleen gewijzigd via template-merges`);
+    meld(`✓ check-core: ${ZONE_PADEN} changed only through template merges`);
     return;
   }
   meld(
-    `✗ check-core: een app wijzigt ${ZONE_PADEN} niet (ADR 0040, ADR 0089)\n${fouten.map((fout) => `  - ${fout}`).join('\n')}`,
+    `✗ check-core: an app does not change ${ZONE_PADEN} (ADR 0040, ADR 0089)\n${fouten.map((fout) => `  - ${fout}`).join('\n')}`,
   );
   console.log(`::error title=check-core::${fouten.join('; ')}`);
   process.exitCode = 1;
