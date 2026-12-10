@@ -51,7 +51,7 @@ async function listSessions(browser: Browser) {
 // Sessions
 // ---------------------------------------------------------------------------------------------------------------------
 describe('GET /api/me/sessions', () => {
-  test('AC-6: twee sessies: precies één is huidig; zonder tokens, IP of user-agent in het antwoord', async () => {
+  test('AC-6: two sessions: exactly one is current; no tokens, IP or user-agent in the response', async () => {
     const { browser, email, userId } = await t.account('user');
     await t.signIn(email);
 
@@ -70,7 +70,7 @@ describe('GET /api/me/sessions', () => {
     }
   });
 
-  test('"current" is de sessie van de aanroeper: de andere browser ziet het omgekeerde', async () => {
+  test('"current" is the session of the caller: the other browser sees the reverse', async () => {
     const { browser, email } = await t.account('user');
     const other = await t.signIn(email);
 
@@ -81,7 +81,7 @@ describe('GET /api/me/sessions', () => {
     expect(mine.find((item) => !item.current)?.id).toBe(theirs.find((item) => item.current)?.id);
   });
 
-  test('apparaat komt uit de user-agent ("Firefox op Windows"); zonder user-agent "Onbekend apparaat"', async () => {
+  test('the device comes from the user-agent ("Firefox op Windows"); without a user-agent "Onbekend apparaat"', async () => {
     const { email } = await t.account('user');
     const firefox = new Browser(t.app);
     const signIn = await t.callWith(firefox, 'POST /api/auth/sign-in/email', {
@@ -96,7 +96,7 @@ describe('GET /api/me/sessions', () => {
     expect(devices).toStrictEqual(['Firefox op Windows', 'Onbekend apparaat', 'Onbekend apparaat']);
   });
 
-  test('een sessie ouder dan 7 dagen staat niet in de lijst', async () => {
+  test('a session older than 7 days is not in the list', async () => {
     const { browser, email, userId } = await t.account('user');
     await t.signIn(email);
     // The first session is that of `browser`; make the second 8 days old.
@@ -109,13 +109,13 @@ describe('GET /api/me/sessions', () => {
     expect(items[0]?.current).toBe(true);
   });
 
-  test('anoniem: 401 UNAUTHENTICATED', async () => {
+  test('anonymous: 401 UNAUTHENTICATED', async () => {
     const response = await t.call(new Browser(t.app), 'GET /api/me/sessions');
 
     expect([response.status, await json(response)]).toMatchObject([401, { code: 'UNAUTHENTICATED' }]);
   });
 
-  test('admin zonder MFA: 403 MFA_REQUIRED', async () => {
+  test('admin without MFA: 403 MFA_REQUIRED', async () => {
     const { browser } = await t.account('admin');
     const response = await t.call(browser, 'GET /api/me/sessions');
 
@@ -124,7 +124,7 @@ describe('GET /api/me/sessions', () => {
 });
 
 describe('DELETE /api/me/sessions/:id', () => {
-  test('AC-6: een andere sessie beëindigen: weg uit de lijst en die browser krijgt 401; zelf nog ingelogd', async () => {
+  test('AC-6: ending another session: gone from the list and that browser gets 401; still signed in yourself', async () => {
     const { browser, email } = await t.account('user');
     const other = await t.signIn(email);
     const target = (await listSessions(browser)).find((item) => !item.current);
@@ -139,7 +139,7 @@ describe('DELETE /api/me/sessions/:id', () => {
     expect(items.map((item) => item.id)).not.toContain(target?.id);
   });
 
-  test('de eigen sessie via DELETE: 400 VALIDATION en de sessie blijft werken', async () => {
+  test('the own session via DELETE: 400 VALIDATION and the session keeps working', async () => {
     const { browser } = await t.account('user');
     const own = (await listSessions(browser)).find((item) => item.current);
 
@@ -150,7 +150,7 @@ describe('DELETE /api/me/sessions/:id', () => {
     expect(await listSessions(browser)).toHaveLength(1);
   });
 
-  test('een sessie van een ander account: 404 NOT_FOUND, en die sessie blijft bestaan', async () => {
+  test('a session of another account: 404 NOT_FOUND, and that session keeps existing', async () => {
     const mine = await t.account('user');
     const theirs = await t.account('user');
     const foreign = (await listSessions(theirs.browser))[0];
@@ -162,32 +162,32 @@ describe('DELETE /api/me/sessions/:id', () => {
     expect(await listSessions(theirs.browser)).toHaveLength(1);
   });
 
-  test('een onbekend ID geeft hetzelfde antwoord als dat van een ander (geen enumeratie)', async () => {
+  test('an unknown ID gives the same answer as one of another account (no enumeration)', async () => {
     const mine = await t.account('user');
     const theirs = await t.account('user');
     const foreign = (await listSessions(theirs.browser))[0];
 
     const known = await t.call(mine.browser, `DELETE /api/me/sessions/${foreign?.id ?? ''}`);
-    const unknown = await t.call(mine.browser, 'DELETE /api/me/sessions/bestaat-niet');
+    const unknown = await t.call(mine.browser, 'DELETE /api/me/sessions/does-not-exist');
 
     expect(unknown.status).toBe(known.status);
     expect(await json(unknown)).toMatchObject({ code: 'NOT_FOUND' });
   });
 
-  test('te lang ID: 400 VALIDATION', async () => {
+  test('too long ID: 400 VALIDATION', async () => {
     const { browser } = await t.account('user');
     const response = await t.call(browser, `DELETE /api/me/sessions/${'a'.repeat(201)}`);
 
     expect([response.status, await json(response)]).toMatchObject([400, { code: 'VALIDATION' }]);
   });
 
-  test('anoniem: 401 UNAUTHENTICATED', async () => {
+  test('anonymous: 401 UNAUTHENTICATED', async () => {
     const response = await t.call(new Browser(t.app), 'DELETE /api/me/sessions/x');
 
     expect([response.status, await json(response)]).toMatchObject([401, { code: 'UNAUTHENTICATED' }]);
   });
 
-  test('admin zonder MFA: 403 MFA_REQUIRED', async () => {
+  test('admin without MFA: 403 MFA_REQUIRED', async () => {
     const { browser } = await t.account('admin');
     const response = await t.call(browser, 'DELETE /api/me/sessions/x');
 
@@ -196,7 +196,7 @@ describe('DELETE /api/me/sessions/:id', () => {
 });
 
 describe('POST /api/me/sessions/revoke-others', () => {
-  test('AC-7: drie sessies: alleen de eigen blijft; de andere twee krijgen 401', async () => {
+  test('AC-7: three sessions: only the own one stays; the other two get 401', async () => {
     const { browser, email } = await t.account('user');
     const second = await t.signIn(email);
     const third = await t.signIn(email);
@@ -212,7 +212,7 @@ describe('POST /api/me/sessions/revoke-others', () => {
     expect(items[0]?.current).toBe(true);
   });
 
-  test('raakt de sessies van andere accounts niet', async () => {
+  test('does not touch the sessions of other accounts', async () => {
     const mine = await t.account('user');
     const theirs = await t.account('user');
 
@@ -221,20 +221,20 @@ describe('POST /api/me/sessions/revoke-others', () => {
     expect((await theirs.browser.get('/api/me')).status).toBe(200);
   });
 
-  test('met een onbekend veld in de body: 400 VALIDATION (strict)', async () => {
+  test('with an unknown field in the body: 400 VALIDATION (strict)', async () => {
     const { browser } = await t.account('user');
-    const response = await t.call(browser, 'POST /api/me/sessions/revoke-others', { userId: 'ander' });
+    const response = await t.call(browser, 'POST /api/me/sessions/revoke-others', { userId: 'other' });
 
     expect([response.status, await json(response)]).toMatchObject([400, { code: 'VALIDATION' }]);
   });
 
-  test('anoniem: 401 UNAUTHENTICATED', async () => {
+  test('anonymous: 401 UNAUTHENTICATED', async () => {
     const response = await t.call(new Browser(t.app), 'POST /api/me/sessions/revoke-others', {});
 
     expect([response.status, await json(response)]).toMatchObject([401, { code: 'UNAUTHENTICATED' }]);
   });
 
-  test('admin zonder MFA: 403 MFA_REQUIRED en de andere sessies blijven', async () => {
+  test('admin without MFA: 403 MFA_REQUIRED and the other sessions stay', async () => {
     const { browser, email } = await t.account('admin');
     const other = await t.signIn(email);
     const response = await t.call(browser, 'POST /api/me/sessions/revoke-others', {});
@@ -255,11 +255,11 @@ async function confirm(browser: Browser, token: string): Promise<Response> {
   return t.call(browser, 'POST /api/me/email/bevestigen', { token });
 }
 
-describe('POST /api/auth/change-email en /api/me/email/bevestigen', () => {
-  test('AC-8: beide links bevestigen; nieuw adres actief, oud adres dicht, andere sessie weg, melding bij het oude adres', async () => {
+describe('POST /api/auth/change-email and /api/me/email/bevestigen', () => {
+  test('AC-8: confirming both links; new address active, old address closed, other session gone, notice to the old address', async () => {
     const { browser, email } = await t.account('user');
     const other = await t.signIn(email);
-    const nieuw = uniqueEmail('nieuw');
+    const nieuw = uniqueEmail('new');
 
     const request = await requestChange(browser, nieuw);
     expect([request.status, await json(request)]).toStrictEqual([200, { status: true }]);
@@ -287,9 +287,9 @@ describe('POST /api/auth/change-email en /api/me/email/bevestigen', () => {
     expect(notice.text).toContain('Je andere sessies zijn beëindigd');
   });
 
-  test('na stap 2 is het adres geverifieerd (emailVerified)', async () => {
+  test('after step 2 the address is verified (emailVerified)', async () => {
     const { browser, email, userId } = await t.account('user');
-    const nieuw = uniqueEmail('nieuw');
+    const nieuw = uniqueEmail('new');
     await requestChange(browser, nieuw);
     const first = await waitForMail(email, SUBJECT_OLD);
     await confirm(browser, confirmTokenFrom(first.text));
@@ -303,11 +303,11 @@ describe('POST /api/auth/change-email en /api/me/email/bevestigen', () => {
     expect(rows[0]).toStrictEqual({ email: nieuw, emailVerified: true });
   });
 
-  test('AC-9: een bezet adres: zelfde antwoord als bij een vrij adres, het bezette adres krijgt niets, het oude de neutrale mail', async () => {
+  test('AC-9: a taken address: the same answer as for a free address, the taken address gets nothing, the old one the neutral mail', async () => {
     const { browser, email } = await t.account('user');
     const owner = await t.account('user');
     const before = await mailCountNow(owner.email);
-    const free = await requestChange((await t.account('user')).browser, uniqueEmail('vrij'));
+    const free = await requestChange((await t.account('user')).browser, uniqueEmail('free'));
 
     const response = await requestChange(browser, owner.email);
 
@@ -320,7 +320,7 @@ describe('POST /api/auth/change-email en /api/me/email/bevestigen', () => {
     expect(await json(await browser.get('/api/me'))).toMatchObject({ email });
   });
 
-  test('een bezet adres met andere hoofdletters telt ook als bezet', async () => {
+  test('a taken address in different case counts as taken too', async () => {
     const { browser, email } = await t.account('user');
     const owner = await t.account('user');
 
@@ -330,54 +330,54 @@ describe('POST /api/auth/change-email en /api/me/email/bevestigen', () => {
     await waitForMail(email, SUBJECT_TAKEN);
   });
 
-  test('AC-10: een sessie ouder dan 10 minuten: 403 SESSION_NOT_FRESH en er gaat geen mail uit', async () => {
+  test('AC-10: a session older than 10 minutes: 403 SESSION_NOT_FRESH and no mail goes out', async () => {
     const { browser, email, userId } = await t.account('user');
     const [session] = await t.sessionsOf(userId);
     await t.ageSession(session?.token ?? '', 11 * 60);
     const before = await mailCountNow(email);
 
-    const response = await requestChange(browser, uniqueEmail('nieuw'));
+    const response = await requestChange(browser, uniqueEmail('new'));
 
     expect([response.status, await json(response)]).toMatchObject([403, { code: 'SESSION_NOT_FRESH' }]);
     expect(await countMails(email)).toBe(before);
   });
 
-  test('een sessie van 9 minuten is nog vers', async () => {
+  test('a session of 9 minutes is still fresh', async () => {
     const { browser, userId } = await t.account('user');
     const [session] = await t.sessionsOf(userId);
     await t.ageSession(session?.token ?? '', 9 * 60);
 
-    const response = await requestChange(browser, uniqueEmail('nieuw'));
+    const response = await requestChange(browser, uniqueEmail('new'));
 
     expect(response.status).toBe(200);
   });
 
-  test('eigen-account/AC-14: gebruiker met TOTP en een password-sessie: 403 MFA_REQUIRED, geen mail', async () => {
+  test('eigen-account/AC-14: user with TOTP and a password session: 403 MFA_REQUIRED, no mail', async () => {
     const { browser, email, userId } = await t.account('user');
     await t.enableTotp(browser);
     await t.authDb.query(`update session set session_strength = 'password' where "userId" = $1`, [userId]);
     const before = await mailCountNow(email);
 
-    const response = await requestChange(browser, uniqueEmail('nieuw'));
+    const response = await requestChange(browser, uniqueEmail('new'));
 
     expect([response.status, await json(response)]).toMatchObject([403, { code: 'MFA_REQUIRED' }]);
     expect(await countMails(email)).toBe(before);
   });
 
-  test('niet ingelogd: 401 en geen mail', async () => {
+  test('not signed in: 401 and no mail', async () => {
     const { email } = await t.account('user');
     const before = await mailCountNow(email);
 
-    const response = await requestChange(new Browser(t.app), uniqueEmail('nieuw'));
+    const response = await requestChange(new Browser(t.app), uniqueEmail('new'));
 
     expect(response.status).toBe(401);
     expect(await countMails(email)).toBe(before);
   });
 
   test.each([
-    ['geen e-mailadres', 'geen-adres'],
-    ['leeg', ''],
-  ])('ongeldig nieuw adres (%s): 400 en geen mail', async (_, newEmail) => {
+    ['not an email address', 'not-an-address'],
+    ['empty', ''],
+  ])('invalid new address (%s): 400 and no mail', async (_, newEmail) => {
     const { browser, email } = await t.account('user');
     const before = await mailCountNow(email);
 
@@ -387,7 +387,7 @@ describe('POST /api/auth/change-email en /api/me/email/bevestigen', () => {
     expect(await countMails(email)).toBe(before);
   });
 
-  test('hetzelfde adres (ook met andere hoofdletters): 400 en geen mail', async () => {
+  test('the same address (also in different case): 400 and no mail', async () => {
     const { browser, email } = await t.account('user');
     const before = await mailCountNow(email);
 
@@ -397,9 +397,9 @@ describe('POST /api/auth/change-email en /api/me/email/bevestigen', () => {
     expect(await countMails(email)).toBe(before);
   });
 
-  test('AC-11: anoniem met een geldige link: 401 UNAUTHENTICATED en er verandert niets', async () => {
+  test('AC-11: anonymous with a valid link: 401 UNAUTHENTICATED and nothing changes', async () => {
     const { browser, email } = await t.account('user');
-    await requestChange(browser, uniqueEmail('nieuw'));
+    await requestChange(browser, uniqueEmail('new'));
     const token = confirmTokenFrom((await waitForMail(email, SUBJECT_OLD)).text);
 
     const response = await confirm(new Browser(t.app), token);
@@ -408,10 +408,10 @@ describe('POST /api/auth/change-email en /api/me/email/bevestigen', () => {
     expect(await json(await browser.get('/api/me'))).toMatchObject({ email });
   });
 
-  test('AC-11: een andere ingelogde gebruiker met de link van een ander: 409 EMAIL_LINK_INVALID, niets verandert', async () => {
+  test('AC-11: another signed-in user with the link of someone else: 409 EMAIL_LINK_INVALID, nothing changes', async () => {
     const owner = await t.account('user');
     const intruder = await t.account('user');
-    const nieuw = uniqueEmail('nieuw');
+    const nieuw = uniqueEmail('new');
     await requestChange(owner.browser, nieuw);
     const token = confirmTokenFrom((await waitForMail(owner.email, SUBJECT_OLD)).text);
 
@@ -423,26 +423,26 @@ describe('POST /api/auth/change-email en /api/me/email/bevestigen', () => {
     expect(await json(await intruder.browser.get('/api/me'))).toMatchObject({ email: intruder.email });
   });
 
-  test('een vervalst of onbekend token: 409 EMAIL_LINK_INVALID', async () => {
+  test('a forged or unknown token: 409 EMAIL_LINK_INVALID', async () => {
     const { browser } = await t.account('user');
-    const response = await confirm(browser, 'dit.is.geen.token');
+    const response = await confirm(browser, 'this.is.not.a.token');
 
     expect([response.status, await json(response)]).toMatchObject([409, { code: 'EMAIL_LINK_INVALID' }]);
   });
 
   test.each([
-    ['leeg token', { token: '' }],
-    ['te lang token', { token: 'a'.repeat(2001) }],
-    ['zonder token', {}],
-    ['onbekend veld', { token: 'x', userId: 'ander' }],
-  ])('ongeldige invoer (%s): 400 VALIDATION', async (_, body) => {
+    ['empty token', { token: '' }],
+    ['too long token', { token: 'a'.repeat(2001) }],
+    ['without token', {}],
+    ['unknown field', { token: 'x', userId: 'other' }],
+  ])('invalid input (%s): 400 VALIDATION', async (_, body) => {
     const { browser } = await t.account('user');
     const response = await t.call(browser, 'POST /api/me/email/bevestigen', body);
 
     expect([response.status, await json(response)]).toMatchObject([400, { code: 'VALIDATION' }]);
   });
 
-  test('anoniem: 401; admin zonder MFA: 403 MFA_REQUIRED', async () => {
+  test('anonymous: 401; admin without MFA: 403 MFA_REQUIRED', async () => {
     const anonymous = await confirm(new Browser(t.app), 'x');
     const { browser } = await t.account('admin');
     const admin = await confirm(browser, 'x');
@@ -451,14 +451,14 @@ describe('POST /api/auth/change-email en /api/me/email/bevestigen', () => {
     expect([admin.status, await json(admin)]).toMatchObject([403, { code: 'MFA_REQUIRED' }]);
   });
 
-  test('het adres wordt tussen aanvraag en bevestiging door bezet: stap 2 geeft 409 EMAIL_LINK_INVALID en niets verandert', async () => {
+  test('the address gets taken between request and confirmation: step 2 gives 409 EMAIL_LINK_INVALID and nothing changes', async () => {
     const { browser, email } = await t.account('user');
     const other = await t.signIn(email);
-    const nieuw = uniqueEmail('nieuw');
+    const nieuw = uniqueEmail('new');
     await requestChange(browser, nieuw);
     await confirm(browser, confirmTokenFrom((await waitForMail(email, SUBJECT_OLD)).text));
     const second = confirmTokenFrom((await waitForMail(nieuw, SUBJECT_NEW)).text);
-    await inviteUser(t.auth, { name: 'Ander', email: nieuw });
+    await inviteUser(t.auth, { name: 'Other', email: nieuw });
 
     const response = await confirm(browser, second);
 
@@ -469,9 +469,9 @@ describe('POST /api/auth/change-email en /api/me/email/bevestigen', () => {
   });
 
   // Changed by spec inloggat-dichten/AC-6 (ADR 0075): a link works once; before, link 1 sent mail 2 again.
-  test('inloggat-dichten/AC-6: link 1 nogmaals geopend binnen de geldigheid: 409 EMAIL_LINK_INVALID en één mail 2', async () => {
+  test('inloggat-dichten/AC-6: link 1 opened again within its validity: 409 EMAIL_LINK_INVALID and one mail 2', async () => {
     const { browser, email } = await t.account('user');
-    const nieuw = uniqueEmail('nieuw');
+    const nieuw = uniqueEmail('new');
     await requestChange(browser, nieuw);
     const token = confirmTokenFrom((await waitForMail(email, SUBJECT_OLD)).text);
 
@@ -483,9 +483,9 @@ describe('POST /api/auth/change-email en /api/me/email/bevestigen', () => {
     expect(await countMails(nieuw, SUBJECT_NEW)).toBe(1);
   });
 
-  test('link 2 werkt na gebruik niet meer: 409 EMAIL_LINK_INVALID', async () => {
+  test('link 2 no longer works after use: 409 EMAIL_LINK_INVALID', async () => {
     const { browser, email } = await t.account('user');
-    const nieuw = uniqueEmail('nieuw');
+    const nieuw = uniqueEmail('new');
     await requestChange(browser, nieuw);
     await confirm(browser, confirmTokenFrom((await waitForMail(email, SUBJECT_OLD)).text));
     const token = confirmTokenFrom((await waitForMail(nieuw, SUBJECT_NEW)).text);
@@ -502,8 +502,8 @@ describe('POST /api/auth/change-email en /api/me/email/bevestigen', () => {
 // Closed paths and hooks that part 1 does not cover yet (AC-13). In part 1 list-sessions etc. go only with POST; Better
 // Auth knows list-sessions as GET, and a method that does not fit gives 404 anyway. So here also the real method.
 // ---------------------------------------------------------------------------------------------------------------------
-describe('dichte paden (eigen-account/AC-13), echte methode en met sessie', () => {
-  test('GET /api/auth/list-sessions met een sessie: 404 (geen tokens naar de browser)', async () => {
+describe('closed paths (eigen-account/AC-13), real method and with a session', () => {
+  test('GET /api/auth/list-sessions with a session: 404 (no tokens to the browser)', async () => {
     const { browser } = await t.account('user');
     const response = await browser.get('/api/auth/list-sessions');
 
@@ -511,13 +511,13 @@ describe('dichte paden (eigen-account/AC-13), echte methode en met sessie', () =
     expect(JSON.stringify(await json(response).catch(() => null))).not.toMatch(/token/i);
   });
 
-  test('GET /api/auth/list-sessions anoniem: 404', async () => {
+  test('GET /api/auth/list-sessions anonymous: 404', async () => {
     expect((await new Browser(t.app).get('/api/auth/list-sessions')).status).toBe(404);
   });
 
-  test('GET /api/auth/verify-email met een sessie en een echt token: 404 en het adres blijft', async () => {
+  test('GET /api/auth/verify-email with a session and a real token: 404 and the address stays', async () => {
     const { browser, email } = await t.account('user');
-    await requestChange(browser, uniqueEmail('nieuw'));
+    await requestChange(browser, uniqueEmail('new'));
     const token = confirmTokenFrom((await waitForMail(email, SUBJECT_OLD)).text);
 
     const response = await browser.get(`/api/auth/verify-email?token=${encodeURIComponent(token)}`);
@@ -527,7 +527,7 @@ describe('dichte paden (eigen-account/AC-13), echte methode en met sessie', () =
     expect(await countMails(email, SUBJECT_CHANGED)).toBe(0);
   });
 
-  test('POST /api/auth/send-verification-email met een sessie: 404 en geen mail', async () => {
+  test('POST /api/auth/send-verification-email with a session: 404 and no mail', async () => {
     const { browser, email } = await t.account('user');
     const before = await mailCountNow(email);
 
@@ -542,13 +542,13 @@ describe('dichte paden (eigen-account/AC-13), echte methode en met sessie', () =
     ['POST', '/api/auth/update-user'],
     ['POST', '/api/auth/update-session'],
     ['POST', '/api/auth/revoke-session'],
-  ])('%s %s anoniem: 404', async (method, path) => {
+  ])('%s %s anonymous: 404', async (method, path) => {
     const response = await t.call(new Browser(t.app), `${method} ${path}`, {});
 
     expect(response.status).toBe(404);
   });
 
-  test('POST /api/auth/revoke-session met een echt sessietoken: 404 en de sessie blijft', async () => {
+  test('POST /api/auth/revoke-session with a real session token: 404 and the session stays', async () => {
     const { browser, userId, email } = await t.account('user');
     const other = await t.signIn(email);
     const [, second] = await t.sessionsOf(userId);
@@ -560,8 +560,8 @@ describe('dichte paden (eigen-account/AC-13), echte methode en met sessie', () =
   });
 });
 
-describe('change-password: regels die deel 1 nog niet dekt', () => {
-  test('na een wachtwoordwijziging toont de lijst één sessie (huidig) en werkt de nieuwe sessie op /api/me/sessions', async () => {
+describe('change-password: rules that part 1 does not cover yet', () => {
+  test('after a password change the list shows one session (current) and the new session works on /api/me/sessions', async () => {
     const { browser, email } = await t.account('user');
     await t.signIn(email);
     await browser.post('/api/auth/change-password', {

@@ -43,13 +43,13 @@ function metEigenaarProbe(): void {
   });
 }
 
-describe('security/AC-8: eigenaarschap op de database', { timeout: LANG }, () => {
+describe('security/AC-8: ownership on the database', { timeout: LANG }, () => {
   metEigenaarProbe();
-  test('security/AC-8: de catalogus bevat de probe-tabel als owner-tabel (de controle is niet leeg)', async () => {
+  test('security/AC-8: the catalogue holds the probe table as owner table (the check is not empty)', async () => {
     expect(await eigenaarTabellen(ep.spelers)).toContain('public.security_probes');
   });
 
-  test('security/AC-8: bij elke owner-tabel raakt B met select, update en delete 0 rijen en blijft de rij van A ongewijzigd', async () => {
+  test('security/AC-8: on every owner table B touches 0 rows with select, update and delete and the row of A stays unchanged', async () => {
     // Besides the problems the report gives the notices (spec suite-volgt-contract, design 4): a skipped update trial
     // on a table without UPDATE privilege thus shows in the test output.
     const verslag = await tabelEigenaarVerslag(ep.spelers, resources);
@@ -58,27 +58,27 @@ describe('security/AC-8: eigenaarschap op de database', { timeout: LANG }, () =>
   });
 });
 
-describe('security/AC-9: eigenaarschap via de API', { timeout: LANG }, () => {
+describe('security/AC-9: ownership via the API', { timeout: LANG }, () => {
   metEigenaarProbe();
 
-  test('security/AC-9: de probe-routes dekken alle vijf de acties van de resource', () => {
+  test('security/AC-9: the probe routes cover all five actions of the resource', () => {
     const acties = Object.values(ep.opzet().classificatie).flatMap((klasse) =>
       klasse.scope === 'eigenaar' ? [klasse.actie] : [],
     );
     expect(acties.sort()).toStrictEqual(['create', 'delete', 'list', 'read', 'update']);
   });
 
-  test('security/AC-9: B krijgt 404 NOT_FOUND op het id van A (gelijk aan een onbekend id) en de lijst van B bevat niets van A', async () => {
+  test('security/AC-9: B gets 404 NOT_FOUND on the id of A (equal to an unknown id) and the list of B holds nothing of A', async () => {
     expect(await eigenaarApiProblemen(ep.opzet())).toStrictEqual([]);
   });
 
-  test('security/AC-9: een cursor vóór de rij van A (alle rijen komen erna) geeft B niets van A', async () => {
+  test('security/AC-9: a cursor before the row of A (all rows come after it) gives B nothing of A', async () => {
     const opzet = ep.opzet();
     const maak = await opzet.zend('A', {
       method: 'POST',
       pad: '/probes',
       params: {},
-      invoer: { label: 'beveiligingstest-cursor' },
+      invoer: { label: 'securitytest-cursor' },
     });
     const aId = z.object({ id: z.string() }).parse(maak.json).id;
 
@@ -92,12 +92,12 @@ describe('security/AC-9: eigenaarschap via de API', { timeout: LANG }, () => {
     expect(maak.status, maak.tekst).toBe(200);
     expect(bAntwoord.status, bAntwoord.tekst).toBe(200);
     expect(bAntwoord.tekst).not.toContain(aId);
-    expect(bAntwoord.tekst).not.toContain('beveiligingstest-cursor');
+    expect(bAntwoord.tekst).not.toContain('securitytest-cursor');
   });
 });
 
-describe('security/AC-9: eigenaarschap via de API met echte accounts', { timeout: LANG }, () => {
-  test('security/AC-9: elke eigenaar-route van het echte register krijgt de A-tegen-B-tests met echte accounts en cookies', async () => {
+describe('security/AC-9: ownership via the API with real accounts', { timeout: LANG }, () => {
+  test('security/AC-9: every owner route of the real registry gets the A-against-B tests with real accounts and cookies', async () => {
     const eigenaarRoutes = Object.entries(routeClassificatie).filter(([, klasse]) => klasse.scope === 'eigenaar');
     if (eigenaarRoutes.length === 0) {
       // The template has no owner resource: the registry holds only own-account and admin routes.
@@ -130,29 +130,29 @@ describe('security/AC-9: eigenaarschap via de API met echte accounts', { timeout
   });
 });
 
-describe('security/AC-10: owner_id, id en created_at zijn niet te kiezen', { timeout: LANG }, () => {
+describe('security/AC-10: owner_id, id and created_at cannot be chosen', { timeout: LANG }, () => {
   metEigenaarProbe();
 
-  test('security/AC-10: direct op de database faalt een insert of update met owner_id van B, de eigen owner_id, id of created_at met 42501', async () => {
+  test('security/AC-10: directly on the database an insert or update with owner_id of B, its own owner_id, id or created_at fails with 42501', async () => {
     expect(await spoofDbProblemen(ep.spelers, resources)).toStrictEqual([]);
   });
 
-  test('security/AC-10: via de API-input geven owner_id, id en created_at 400 VALIDATION en verandert er niets', async () => {
+  test('security/AC-10: via the API input owner_id, id and created_at give 400 VALIDATION and nothing changes', async () => {
     expect(await spoofApiProblemen(ep.opzet())).toStrictEqual([]);
   });
 
-  test('security/AC-10: elke route van het register en van de probe-app heeft een strict input', () => {
+  test('security/AC-10: every route of the registry and of the probe app has a strict input', () => {
     expect(strictProblemen(routes)).toStrictEqual([]);
     expect(strictProblemen(EIGENAAR_ROUTES)).toStrictEqual([]);
   });
 });
 
-describe('security/AC-11: fail-closed classificatie', { timeout: LANG }, () => {
+describe('security/AC-11: fail-closed classification', { timeout: LANG }, () => {
   metEigenaarProbe();
 
   const labels = routes.map(routeLabel);
 
-  test('security/AC-11: elke route van het register staat in routeClassificatie en elke owner-tabel in resources', async () => {
+  test('security/AC-11: every route of the registry is in routeClassificatie and every owner table in resources', async () => {
     const tabellen = await eigenaarTabellen(ep.spelers);
 
     expect(
@@ -166,65 +166,63 @@ describe('security/AC-11: fail-closed classificatie', { timeout: LANG }, () => {
     expect(probeClassificatieProblemen(tabellen)).toStrictEqual([]);
   });
 
-  test('security/AC-11: een route die niet in routeClassificatie staat is rood met de naam van de route', () => {
+  test('security/AC-11: a route that is not in routeClassificatie is red with the name of the route', () => {
     const problemen = classificatieProblemen({
-      routes: [...labels, 'GET /nieuw/:id'],
+      routes: [...labels, 'GET /new/:id'],
       classificatie: routeClassificatie,
       resources,
       eigenaarTabellen: [],
     });
 
-    expect(problemen).toStrictEqual([
-      "route 'GET /nieuw/:id' staat niet in routeClassificatie (test/security/resources.ts)",
-    ]);
+    expect(problemen).toStrictEqual(["route 'GET /new/:id' is not in routeClassificatie (test/security/resources.ts)"]);
   });
 
-  test('security/AC-11: een verouderde regel in routeClassificatie (route niet in het register) is rood', () => {
+  test('security/AC-11: an outdated entry in routeClassificatie (route not in the registry) is red', () => {
     const problemen = classificatieProblemen({
       routes: labels,
-      classificatie: { ...routeClassificatie, 'GET /weg': { scope: 'admin' } },
+      classificatie: { ...routeClassificatie, 'GET /gone': { scope: 'admin' } },
       resources,
       eigenaarTabellen: [],
     });
 
-    expect(problemen).toStrictEqual(["routeClassificatie bevat 'GET /weg', maar die route staat niet in het register"]);
+    expect(problemen).toStrictEqual(["routeClassificatie holds 'GET /gone', but that route is not in the registry"]);
   });
 
-  test('security/AC-11: een eigenaar-route naar een niet-gedeclareerde resource is rood met de naam van route en resource', () => {
+  test('security/AC-11: an owner route to an undeclared resource is red with the name of route and resource', () => {
     const problemen = classificatieProblemen({
-      routes: ['GET /facturen'],
-      classificatie: { 'GET /facturen': { scope: 'eigenaar', resource: 'facturen', actie: 'list' } },
+      routes: ['GET /invoices'],
+      classificatie: { 'GET /invoices': { scope: 'eigenaar', resource: 'invoices', actie: 'list' } },
       resources,
       eigenaarTabellen: [],
     });
 
     expect(problemen).toStrictEqual([
-      "route 'GET /facturen' wijst naar resource 'facturen', die niet in resources staat (test/security/resources.ts)",
+      "route 'GET /invoices' points to resource 'invoices', which is not in resources (test/security/resources.ts)",
     ]);
   });
 
-  test('security/AC-11: een owner-tabel zonder regel in resources is rood met de naam van de tabel', () => {
+  test('security/AC-11: an owner table without an entry in resources is red with the name of the table', () => {
     const problemen = classificatieProblemen({
       routes: labels,
       classificatie: routeClassificatie,
       resources,
-      eigenaarTabellen: ['public.security_probes', 'public.facturen'],
+      eigenaarTabellen: ['public.security_probes', 'public.invoices'],
     });
 
     expect(problemen).toStrictEqual([
-      "owner-tabel 'public.facturen' heeft geen regel in resources (test/security/resources.ts)",
+      "owner table 'public.invoices' has no entry in resources (test/security/resources.ts)",
     ]);
   });
 
-  test('security/AC-11: de directe databasecontrole is rood voor een owner-tabel zonder regel in resources', async () => {
+  test('security/AC-11: the direct database check is red for an owner table without an entry in resources', async () => {
     const problemen = await tabelEigenaarProblemen(ep.spelers, {});
 
     expect(problemen).toContain(
-      'public.security_probes: owner-tabel zonder regel in resources (test/security/resources.ts)',
+      'public.security_probes: owner table without an entry in resources (test/security/resources.ts)',
     );
   });
 
-  test('security/AC-11: elke route van het register heeft een afleidbare of in resources.ts gedeclareerde voorbeeldinput', () => {
+  test('security/AC-11: every route of the registry has a derivable sample input or one declared in resources.ts', () => {
     for (const route of routes) {
       expect(() => sampleVoor(route), routeLabel(route)).not.toThrow();
     }

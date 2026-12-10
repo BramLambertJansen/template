@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { echteZender } from './controles.ts';
 import { createSecurityFixtures } from './fixtures.ts';
 
-test('security/AC-9: A en B krijgen per resource twee echte accounts met de toegestane rol en MFA', async () => {
+test('security/AC-9: A and B get two real accounts per resource with the allowed role and MFA', async () => {
   const fixtures = createSecurityFixtures();
   try {
     const adminA = await fixtures.A('admin');

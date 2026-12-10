@@ -18,7 +18,7 @@ const REVOKE = (id: string) => `DELETE /api/accounts/${id}/invitation`;
 const BLOCK = (id: string) => `POST /api/accounts/${id}/block`;
 const DEACTIVATE = (id: string) => `POST /api/accounts/${id}/deactivate`;
 
-async function mfaAdmin(name = 'Beheerder') {
+async function mfaAdmin(name = 'Admin') {
   const admin = await t.account('admin', name);
   await t.enableTotp(admin.browser);
   return admin;
@@ -26,8 +26,8 @@ async function mfaAdmin(name = 'Beheerder') {
 
 // An invitation via the route (role and outbox row as in production); the mail goes after a round of the worker (spec
 // mail-outbox, part B), with the token from the mail.
-async function invited(admin: Browser, email = uniqueEmail('intrekken')) {
-  const response = await t.call(admin, INVITE, { naam: 'Nog Niet Actief', email, rol: 'user' });
+async function invited(admin: Browser, email = uniqueEmail('revoke')) {
+  const response = await t.call(admin, INVITE, { naam: 'Not Yet Active', email, rol: 'user' });
   expect(response.status).toBe(200);
   const { id } = inviteContract.output.parse(await json(response));
   await deliverQueued(t.auth, id);
@@ -88,21 +88,21 @@ async function auditRowsFor(requestId: string) {
 
 function requestIdOf(response: Response): string {
   const id = response.headers.get('x-request-id');
-  if (id === null) throw new Error('geen X-Request-Id in de response');
+  if (id === null) throw new Error('no X-Request-Id in the response');
   return id;
 }
 
-describe('DELETE /api/accounts/:id/invitation: rechten en invoer (spec accounts/AC-19)', () => {
-  test('niet ingelogd: 401 UNAUTHENTICATED', async () => {
+describe('DELETE /api/accounts/:id/invitation: permissions and input (spec accounts/AC-19)', () => {
+  test('not signed in: 401 UNAUTHENTICATED', async () => {
     const response = await t.call(new Browser(t.app), REVOKE('x'), {});
 
     expect([response.status, await json(response)]).toMatchObject([401, { code: 'UNAUTHENTICATED' }]);
   });
 
-  test('accounts/AC-19: user: 403 FORBIDDEN, ook met TOTP; de uitnodiging blijft staan', async () => {
+  test('accounts/AC-19: user: 403 FORBIDDEN, also with TOTP; the invitation stays', async () => {
     const admin = await mfaAdmin();
     const target = await invited(admin.browser);
-    const user = await t.account('user', 'Gewone Gebruiker');
+    const user = await t.account('user', 'Ordinary User');
     await t.enableTotp(user.browser);
 
     const response = await t.call(user.browser, REVOKE(target.id), {});
@@ -112,10 +112,10 @@ describe('DELETE /api/accounts/:id/invitation: rechten en invoer (spec accounts/
     expect(await tokenRows(target.token)).toBe(1);
   });
 
-  test('accounts/AC-19: admin zonder MFA: 403 MFA_REQUIRED; de uitnodiging blijft staan', async () => {
+  test('accounts/AC-19: admin without MFA: 403 MFA_REQUIRED; the invitation stays', async () => {
     const admin = await mfaAdmin();
     const target = await invited(admin.browser);
-    const zonderMfa = await t.account('admin', 'Zonder MFA');
+    const zonderMfa = await t.account('admin', 'Without MFA');
 
     const response = await t.call(zonderMfa.browser, REVOKE(target.id), {});
 
@@ -126,9 +126,9 @@ describe('DELETE /api/accounts/:id/invitation: rechten en invoer (spec accounts/
 
   test.each([
     // DELETE ignores the body (create-app.ts), so the extra field goes along as a query; .strict() refuses it.
-    ['extra veld in de query', `${REVOKE('iets')}?rol=admin`],
-    ['een id van meer dan 200 tekens', REVOKE('x'.repeat(201))],
-  ])('accounts/AC-15: %s: 400 VALIDATION, vóór de handler', async (_case, request) => {
+    ['extra field in the query', `${REVOKE('something')}?rol=admin`],
+    ['an id of more than 200 characters', REVOKE('x'.repeat(201))],
+  ])('accounts/AC-15: %s: 400 VALIDATION, before the handler', async (_case, request) => {
     const admin = await mfaAdmin();
     const response = await t.call(admin.browser, request);
 
@@ -136,8 +136,8 @@ describe('DELETE /api/accounts/:id/invitation: rechten en invoer (spec accounts/
   });
 });
 
-describe('intrekken (accounts/AC-15)', () => {
-  test('het account verdwijnt uit de lijst, de link geeft een 400 (INVITATION_INVALID in de web), hetzelfde adres kan opnieuw', async () => {
+describe('revoking (accounts/AC-15)', () => {
+  test('the account disappears from the list, the link gives a 400 (INVITATION_INVALID in the web), the same address can be invited again', async () => {
     const admin = await mfaAdmin();
     const target = await invited(admin.browser);
     expect((await listed(admin.browser, target.email))?.status).toBe('uitgenodigd');
@@ -151,7 +151,7 @@ describe('intrekken (accounts/AC-15)', () => {
     expect((await accept(target.token)).status).toBe(400);
 
     const mailsBefore = await mailCountNow(target.email);
-    const again = await t.call(admin.browser, INVITE, { naam: 'Opnieuw', email: target.email, rol: 'user' });
+    const again = await t.call(admin.browser, INVITE, { naam: 'Again', email: target.email, rol: 'user' });
     expect(again.status).toBe(200);
     const againId = inviteContract.output.parse(await json(again)).id;
     expect(againId).not.toBe(target.id);
@@ -160,7 +160,7 @@ describe('intrekken (accounts/AC-15)', () => {
     expect((await listed(admin.browser, target.email))?.status).toBe('uitgenodigd');
   });
 
-  test('de rol-toewijzing van het account is mee verwijderd (cascade op user_roles)', async () => {
+  test('the role assignment of the account is deleted along with it (cascade on user_roles)', async () => {
     const admin = await mfaAdmin();
     const target = await invited(admin.browser);
     await t.call(admin.browser, REVOKE(target.id), {});
@@ -169,7 +169,7 @@ describe('intrekken (accounts/AC-15)', () => {
     expect(rows).toHaveLength(0);
   });
 
-  test('een tweede keer intrekken: 404 NOT_FOUND (onbekend of al verwijderd)', async () => {
+  test('revoking a second time: 404 NOT_FOUND (unknown or already deleted)', async () => {
     const admin = await mfaAdmin();
     const target = await invited(admin.browser);
     expect((await t.call(admin.browser, REVOKE(target.id), {})).status).toBe(200);
@@ -179,14 +179,14 @@ describe('intrekken (accounts/AC-15)', () => {
     expect([response.status, await json(response)]).toMatchObject([404, { code: 'NOT_FOUND' }]);
   });
 
-  test('een onbekend id: 404 NOT_FOUND', async () => {
+  test('an unknown id: 404 NOT_FOUND', async () => {
     const admin = await mfaAdmin();
-    const response = await t.call(admin.browser, REVOKE('bestaat-niet'), {});
+    const response = await t.call(admin.browser, REVOKE('does-not-exist'), {});
 
     expect([response.status, await json(response)]).toMatchObject([404, { code: 'NOT_FOUND' }]);
   });
 
-  test('de audit-regel core.account.revoke: doelaccount, actor en request_id; account en regel staan in dezelfde commit', async () => {
+  test('the audit row core.account.revoke: target account, actor and request_id; account and row are in the same commit', async () => {
     const admin = await mfaAdmin();
     const target = await invited(admin.browser);
 
@@ -205,10 +205,10 @@ describe('intrekken (accounts/AC-15)', () => {
   });
 });
 
-describe('intrekken van een account dat niet uitgenodigd is (RLS-vangnet, randgevallen)', () => {
-  test('actief: 409 ALREADY_ACTIVE, het account en zijn sessie blijven', async () => {
+describe('revoking an account that is not invited (RLS safety net, edge cases)', () => {
+  test('active: 409 ALREADY_ACTIVE, the account and its session stay', async () => {
     const admin = await mfaAdmin();
-    const user = await t.account('user', 'Actief Account');
+    const user = await t.account('user', 'Active Account');
 
     const response = await t.call(admin.browser, REVOKE(user.userId), {});
 
@@ -217,9 +217,9 @@ describe('intrekken van een account dat niet uitgenodigd is (RLS-vangnet, randge
     expect((await user.browser.get('/api/me')).status).toBe(200);
   });
 
-  test('geblokkeerd: 409 ALREADY_ACTIVE, het account blijft bestaan', async () => {
+  test('blocked: 409 ALREADY_ACTIVE, the account keeps existing', async () => {
     const admin = await mfaAdmin();
-    const user = await t.account('user', 'Geblokkeerd Account');
+    const user = await t.account('user', 'Blocked Account');
     expect((await t.call(admin.browser, BLOCK(user.userId), {})).status).toBe(200);
 
     const response = await t.call(admin.browser, REVOKE(user.userId), {});
@@ -229,9 +229,9 @@ describe('intrekken van een account dat niet uitgenodigd is (RLS-vangnet, randge
     expect((await listed(admin.browser, user.email))?.status).toBe('geblokkeerd');
   });
 
-  test('gedeactiveerd: 409 ALREADY_ACTIVE, het account blijft bestaan', async () => {
+  test('deactivated: 409 ALREADY_ACTIVE, the account keeps existing', async () => {
     const admin = await mfaAdmin();
-    const user = await t.account('user', 'Gedeactiveerd Account');
+    const user = await t.account('user', 'Deactivated Account');
     expect((await t.call(admin.browser, DEACTIVATE(user.userId), {})).status).toBe(200);
 
     const response = await t.call(admin.browser, REVOKE(user.userId), {});
@@ -240,9 +240,9 @@ describe('intrekken van een account dat niet uitgenodigd is (RLS-vangnet, randge
     expect(await userExists(user.userId)).toBe(true);
   });
 
-  test('een geweigerde intrekking (ALREADY_ACTIVE) schrijft geen auditregel', async () => {
+  test('a refused revocation (ALREADY_ACTIVE) writes no audit row', async () => {
     const admin = await mfaAdmin();
-    const user = await t.account('user', 'Geen Regel');
+    const user = await t.account('user', 'No Row');
 
     const response = await t.call(admin.browser, REVOKE(user.userId), {});
 
@@ -251,8 +251,8 @@ describe('intrekken van een account dat niet uitgenodigd is (RLS-vangnet, randge
   });
 });
 
-describe('intrekken tegen accepteren (races a t/m d, spec Testplan)', () => {
-  test('(a) credential eerst: 409 ALREADY_ACTIVE, het account blijft en kan inloggen', async () => {
+describe('revoking against accepting (races a to d, Test plan of the spec)', () => {
+  test('(a) credential first: 409 ALREADY_ACTIVE, the account stays and can sign in', async () => {
     const admin = await mfaAdmin();
     const target = await invited(admin.browser);
     expect((await accept(target.token)).status).toBe(200);
@@ -265,7 +265,7 @@ describe('intrekken tegen accepteren (races a t/m d, spec Testplan)', () => {
     expect((await back.get('/api/me')).status).toBe(200);
   });
 
-  test('(b) intrekken eerst: het token is weg en accepteren geeft 400, geen 500, geen account', async () => {
+  test('(b) revoking first: the token is gone and accepting gives 400, not 500, no account', async () => {
     const admin = await mfaAdmin();
     const target = await invited(admin.browser);
     expect((await t.call(admin.browser, REVOKE(target.id), {})).status).toBe(200);
@@ -277,7 +277,7 @@ describe('intrekken tegen accepteren (races a t/m d, spec Testplan)', () => {
     expect(await userExists(target.id)).toBe(false);
   });
 
-  test('(c) USER_NOT_FOUND: verification-rij blijft, user weg, dan reset-password: 400, geen 500', async () => {
+  test('(c) USER_NOT_FOUND: verification row stays, user gone, then reset-password: 400, not 500', async () => {
     const admin = await mfaAdmin();
     const target = await invited(admin.browser);
     await t.authDb.query('delete from "user" where id = $1', [target.id]);
@@ -289,7 +289,7 @@ describe('intrekken tegen accepteren (races a t/m d, spec Testplan)', () => {
     expect(await userExists(target.id)).toBe(false);
   });
 
-  test('(d) hook: een open intrekking houdt de user-rij vast; reset-password wacht, daarna 400 INVALID_TOKEN, geen 500', async () => {
+  test('(d) hook: an open revocation holds the user row; reset-password waits, then 400 INVALID_TOKEN, not 500', async () => {
     const admin = await mfaAdmin();
     const target = await invited(admin.browser);
     const revoking = await t.authDb.connect();
@@ -368,7 +368,7 @@ describe('intrekken tegen accepteren (races a t/m d, spec Testplan)', () => {
     expect(await tokenRows(target.token)).toBe(0);
   });
 
-  test('accepteren en intrekken tegelijk: óf accepteren 200 met intrekken 409, óf accepteren 400 met intrekken 200; accepteren 500 in het restvenster (23503), intrekken 200; dan is de user weg en is er geen half account', async () => {
+  test('accepting and revoking at the same time: either accepting 200 with revoking 409, or accepting 400 with revoking 200; accepting 500 in the remaining window (23503), revoking 200; then the user is gone and there is no half account', async () => {
     const admin = await mfaAdmin();
     const target = await invited(admin.browser);
 

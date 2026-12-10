@@ -62,7 +62,7 @@ const codeVan = (antwoord: Antwoord): string | undefined => {
 function weigering(soort: ActorSoort, route: AppRoute): { status: number; code: string } {
   const uitkomst = verwachteUitkomst(soort, route.contract.permission);
   if (uitkomst.toegestaan)
-    throw new Error(`${soort} mag ${routeLabel(route)} volgens de oracle: dat is geen weigering`);
+    throw new Error(`${soort} may ${routeLabel(route)} according to the oracle: that is no refusal`);
   return { status: uitkomst.status, code: uitkomst.code };
 }
 
@@ -77,12 +77,12 @@ function verwachtFout(
     { status: antwoord.status, code: codeVan(antwoord) },
     `${ac} ${label}: ${antwoord.tekst.slice(0, 200)}`,
   ).toStrictEqual(verwacht);
-  expect(foutvormProblemen(antwoord), `${ac} ${label}: foutvorm`).toStrictEqual([]);
+  expect(foutvormProblemen(antwoord), `${ac} ${label}: error shape`).toStrictEqual([]);
 }
 
-describe('security/AC-2: geen sessie', { timeout: LANG }, () => {
+describe('security/AC-2: no session', { timeout: LANG }, () => {
   test.each(perRoute)(
-    'security/AC-2: %s zonder cookie geeft 401 UNAUTHENTICATED { code, requestId }',
+    'security/AC-2: %s without a cookie gives 401 UNAUTHENTICATED { code, requestId }',
     async (label, route) => {
       const antwoord = await t.stuurAls('geenSessie', route, { sample: sampleVoor(route) });
 
@@ -91,7 +91,7 @@ describe('security/AC-2: geen sessie', { timeout: LANG }, () => {
   );
 });
 
-describe('security/AC-3: verlopen sessie', { timeout: LANG }, () => {
+describe('security/AC-3: expired session', { timeout: LANG }, () => {
   const gevallen = routes.flatMap((route) =>
     (['absoluut', 'idle'] as const).map((variant) => [variant, routeLabel(route), route] as const),
   );
@@ -101,7 +101,7 @@ describe('security/AC-3: verlopen sessie', { timeout: LANG }, () => {
   });
 
   test.each(gevallen)(
-    'security/AC-3: %s verlopen sessie op %s geeft 401 UNAUTHENTICATED en wijzigt niets',
+    'security/AC-3: %s expired session on %s gives 401 UNAUTHENTICATED and changes nothing',
     async (variant, label, route) => {
       const bron = await t.verlopenBron();
       const browser = await t.verlopenBrowser(variant);
@@ -117,12 +117,12 @@ describe('security/AC-3: verlopen sessie', { timeout: LANG }, () => {
   );
 });
 
-describe('security/AC-4: rechten per permissie en rol', { timeout: LANG }, () => {
-  test('security/AC-4: de permissie-oracle heeft precies de sleutels van permissions.names', () => {
+describe('security/AC-4: rights per permission and role', { timeout: LANG }, () => {
+  test('security/AC-4: the permission oracle has exactly the keys of permissions.names', () => {
     expect(oracleSleutelsVerschil()).toStrictEqual({ alleenInOracle: [], alleenInTabel: [] });
   });
 
-  test("security/AC-4: elke rol uit het register staat in PERMISSIE_ORACLE['app.use'] (core geeft app.use aan elke rol)", () => {
+  test("security/AC-4: every role from the registry is in PERMISSIE_ORACLE['app.use'] (core gives app.use to every role)", () => {
     const ontbreekt = appUseVerschil();
 
     expect(
@@ -130,19 +130,19 @@ describe('security/AC-4: rechten per permissie en rol', { timeout: LANG }, () =>
       ontbreekt
         .map(
           (rol) =>
-            `voeg '${rol}' toe aan PERMISSIE_ORACLE['app.use'] en aan elke permissie die de rol krijgt (test/security/fixtures.ts)`,
+            `add '${rol}' to PERMISSIE_ORACLE['app.use'] and to every permission the role gets (test/security/fixtures.ts)`,
         )
         .join('; '),
     ).toStrictEqual([]);
   });
 
-  test('security/AC-4: MFA_ROLLEN noemt precies de beheerrollen van het register', () => {
+  test('security/AC-4: MFA_ROLLEN names exactly the admin roles of the registry', () => {
     const verschil = beheerVerschil();
 
     expect(
       verschil,
       verschil
-        .map((rol) => `zet '${rol}' in MFA_ROLLEN als hij beheer heeft, anders niet (test/security/fixtures.ts)`)
+        .map((rol) => `put '${rol}' in MFA_ROLLEN if it counts as admin, otherwise not (test/security/fixtures.ts)`)
         .join('; '),
     ).toStrictEqual([]);
   });
@@ -152,7 +152,7 @@ describe('security/AC-4: rechten per permissie en rol', { timeout: LANG }, () =>
   const geweigerd = ac4Gevallen(routes).map(({ soort, route }) => [soort, routeLabel(route), route] as const);
 
   test.each(geweigerd)(
-    'security/AC-4: %s op %s geeft 403 FORBIDDEN en de handler is niet uitgevoerd',
+    'security/AC-4: %s on %s gives 403 FORBIDDEN and the handler did not run',
     async (soort, label, route) => {
       const voor = await t.bijwerkingen();
 
@@ -164,14 +164,14 @@ describe('security/AC-4: rechten per permissie en rol', { timeout: LANG }, () =>
   );
 });
 
-describe('security/AC-5: MFA voor beheerrollen', { timeout: LANG }, () => {
+describe('security/AC-5: MFA for admin roles', { timeout: LANG }, () => {
   const gevallen = ac5Gevallen(routes).map(({ soort, route }) => [soort, routeLabel(route), route] as const);
   const isDoorgang = (soort: string, route: AppRoute): boolean =>
     verwachteUitkomst(soort, route.contract.permission).toegestaan;
   const zonderMfa = gevallen.filter(([soort, , route]) => !isDoorgang(soort, route));
 
   test.each(zonderMfa)(
-    'security/AC-5: %s op %s geeft 403 MFA_REQUIRED en de handler is niet uitgevoerd',
+    'security/AC-5: %s on %s gives 403 MFA_REQUIRED and the handler did not run',
     async (soort, label, route) => {
       const voor = await t.bijwerkingen();
 
@@ -188,7 +188,7 @@ describe('security/AC-5: MFA voor beheerrollen', { timeout: LANG }, () => {
   const doorgang = gevallen.filter(([soort, , route]) => isDoorgang(soort, route));
 
   test.each(doorgang)(
-    'security/AC-5: %s op %s komt voorbij de MFA-controle (200 of 404 NOT_FOUND)',
+    'security/AC-5: %s on %s gets past the MFA check (200 or 404 NOT_FOUND)',
     async (soort, _, route) => {
       expect(route.contract.method).toBe('GET');
 
@@ -203,28 +203,28 @@ describe('security/AC-5: MFA voor beheerrollen', { timeout: LANG }, () => {
 function ongeldigeGevallen(route: AppRoute): { readonly omschrijving: string; readonly verzoek: Verzoek }[] {
   const sample = sampleVoor(route);
   const gevallen = [
-    { omschrijving: 'onbekend veld', verzoek: { sample: metVeld(sample, 'beveiligingstest_onbekend', 1) } },
+    { omschrijving: 'unknown field', verzoek: { sample: metVeld(sample, 'securitytest_unknown', 1) } },
     ...verplichteVelden(route).map((veld) => ({
-      omschrijving: `ontbrekend veld '${veld}'`,
+      omschrijving: `missing field '${veld}'`,
       verzoek: { sample: zonderVeld(sample, veld) },
     })),
     ...onjuisteVelden(route).map(({ veld, waarde }) => ({
-      omschrijving: `verkeerd type voor '${veld}'`,
+      omschrijving: `wrong type for '${veld}'`,
       verzoek: { sample: metVeld(sample, veld, waarde) },
     })),
   ];
   if (!heeftBody(route.contract.method)) return gevallen;
   return [
     ...gevallen,
-    { omschrijving: 'kapotte JSON', verzoek: { sample, ruw: '{"kapot":' } },
+    { omschrijving: 'broken JSON', verzoek: { sample, ruw: '{"broken":' } },
     { omschrijving: 'arraybody', verzoek: { sample, ruw: '[]' } },
   ];
 }
 
-describe('security/AC-6: ongeldige input', { timeout: LANG }, () => {
+describe('security/AC-6: invalid input', { timeout: LANG }, () => {
   // Validation comes before the role check (spec); a plain user therefore suffices for every route.
   test.each(perRoute)(
-    'security/AC-6: ongeldige input op %s geeft 400 VALIDATION en de handler is niet uitgevoerd',
+    'security/AC-6: invalid input on %s gives 400 VALIDATION and the handler did not run',
     async (label, route) => {
       const voor = await t.bijwerkingen();
       const afwijkingen: string[] = [];
@@ -234,7 +234,7 @@ describe('security/AC-6: ongeldige input', { timeout: LANG }, () => {
         grootboek.push({ ac: 'AC-6', label, antwoord });
         if (antwoord.status !== 400 || codeVan(antwoord) !== 'VALIDATION') {
           afwijkingen.push(
-            `${omschrijving}: verwacht 400 VALIDATION, kreeg ${String(antwoord.status)} ${antwoord.tekst.slice(0, 120)}`,
+            `${omschrijving}: expected 400 VALIDATION, got ${String(antwoord.status)} ${antwoord.tekst.slice(0, 120)}`,
           );
         }
         afwijkingen.push(...foutvormProblemen(antwoord).map((probleem) => `${omschrijving}: ${probleem}`));
@@ -249,7 +249,7 @@ describe('security/AC-6: ongeldige input', { timeout: LANG }, () => {
   const metBody = perRoute.filter(([, route]) => route.contract.method !== 'GET');
 
   test.each(metBody)(
-    'security/AC-6: een body boven MAX_BODY_BYTES op %s geeft 413 PAYLOAD_TOO_LARGE',
+    'security/AC-6: a body above MAX_BODY_BYTES on %s gives 413 PAYLOAD_TOO_LARGE',
     async (label, route) => {
       const antwoord = await t.stuurAls('user', route, { sample: sampleVoor(route), ruw: teGroteBody() });
 
@@ -263,7 +263,7 @@ describe('security/AC-6: ongeldige input', { timeout: LANG }, () => {
   );
 });
 
-describe('security/AC-7: foutvorm', { timeout: LANG }, () => {
+describe('security/AC-7: error shape', { timeout: LANG }, () => {
   let probe: Probe;
   beforeAll(async () => {
     probe = await openProbe();
@@ -274,42 +274,49 @@ describe('security/AC-7: foutvorm', { timeout: LANG }, () => {
 
   const databasepaden = [
     {
-      pad: '23505 (dubbele sleutel)',
+      pad: '23505 (duplicate key)',
       rol: 'user',
       method: 'POST',
-      url: '/probes/dubbel',
+      url: '/probes/duplicate',
       status: 409,
       code: 'ALREADY_EXISTS',
     },
     {
-      pad: '23503 (onbekend doel)',
+      pad: '23503 (unknown target)',
       rol: 'admin',
       method: 'POST',
-      url: '/probes/onbekend-doel',
+      url: '/probes/unknown-target',
       status: 404,
       code: 'NOT_FOUND',
     },
-    { pad: '42501 (geen recht)', rol: 'user', method: 'POST', url: '/probes/verboden', status: 403, code: 'FORBIDDEN' },
     {
-      pad: 'onverwachte databasefout',
+      pad: '42501 (no privilege)',
+      rol: 'user',
+      method: 'POST',
+      url: '/probes/forbidden',
+      status: 403,
+      code: 'FORBIDDEN',
+    },
+    {
+      pad: 'unexpected database error',
       rol: 'user',
       method: 'GET',
-      url: '/probes/deel-door-nul',
+      url: '/probes/divide-by-zero',
       status: 500,
       code: 'INTERNAL_ERROR',
     },
     {
-      pad: 'onverwachte uitzondering',
+      pad: 'unexpected exception',
       rol: 'user',
       method: 'GET',
-      url: '/probes/uitzondering',
+      url: '/probes/exception',
       status: 500,
       code: 'INTERNAL_ERROR',
     },
   ] as const;
 
   test.each(databasepaden)(
-    'security/AC-7: databasefoutpad $pad van de probe-app geeft precies { code, requestId }',
+    'security/AC-7: database error path $pad of the probe app gives exactly { code, requestId }',
     async ({ rol, method, url, status, code }) => {
       // onError logs unexpected errors to the console; only silence it here, the error itself stays real.
       const stil = vi.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -329,7 +336,7 @@ describe('security/AC-7: foutvorm', { timeout: LANG }, () => {
     },
   );
 
-  test('security/AC-7: elk foutantwoord uit AC-2 t/m AC-6 is precies { code, requestId } met requestId gelijk aan X-Request-Id', () => {
+  test('security/AC-7: every error response from AC-2 to AC-6 is exactly { code, requestId } with requestId equal to X-Request-Id', () => {
     const problemen = grootboek.flatMap(({ ac, label, antwoord }) =>
       foutvormProblemen(antwoord).map((probleem) => `${ac} ${label}: ${probleem}`),
     );
@@ -347,8 +354,8 @@ describe('security/AC-7: foutvorm', { timeout: LANG }, () => {
   });
 });
 
-describe('security/AC-1: het hele routeregister', () => {
-  test('security/AC-1: elke route uit routes is geïtereerd door AC-2 t/m AC-6; het aantal iteraties is routes.length', () => {
+describe('security/AC-1: the whole route registry', () => {
+  test('security/AC-1: every route from routes is iterated by AC-2 to AC-6; the number of iterations is routes.length', () => {
     const alle = perRoute.map(([label]) => label).sort();
     const beheer = routes
       .filter((route) => beheerrollenMet(route.contract.permission).length > 0)

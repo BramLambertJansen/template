@@ -216,10 +216,10 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   `MAX_SEARCH_LENGTH` times `\` → a text of `2 * MAX_SEARCH_LENGTH + 2` characters that begins and ends with `%`, with only `\\` pairs in between, and
   `MAX_SEARCH_LENGTH` times `a` → unchanged between two `%`. Test: `src/core/api/route/list-query.test.ts`
 - **lijstpagina/AC-18** — In the new `test/api/accounts-search-escape.int.test.ts` the test creates accounts with the names
-  "Zoek a_b", "Zoek axb", "Zoek 5%", "Zoek 5x" and "Zoek a\b". An admin with MFA calls `GET /api/accounts`:
-  - with `q=a_b` only "Zoek a_b" of these five is in `items`, exactly once;
-  - with `q=5%` only "Zoek 5%", exactly once;
-  - with `q=\` "Zoek a\b" is in `items` exactly once, and none of the other four.
+  "Search a_b", "Search axb", "Search 5%", "Search 5x" and "Search a\b". An admin with MFA calls `GET /api/accounts`:
+  - with `q=a_b` only "Search a_b" of these five is in `items`, exactly once;
+  - with `q=5%` only "Search 5%", exactly once;
+  - with `q=\` "Search a\b" is in `items` exactly once, and none of the other four.
   Test: `test/api/accounts-search-escape.int.test.ts`
 - **lijstpagina/AC-19** — Given `decodeListCursor` with a `defineListSearch` whose `cursorKeys.nieuwste` has two parts:
   without `cursor` → `null`; with `search.encodeCursor('nieuwste', [t, id])` → `[t, id]`; with a cursor of a different sorting, no base64url, no
@@ -316,7 +316,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 - `src/core/shared/cursor.ts`: the comment says "cursor in the URL"; that becomes "cursor only in the TanStack Query query" (OV-1).
 - List query helpers (#662), per path with the level from `feiten.mjs pad`:
   - `src/core/api/route/list-query.ts` (new) and `src/core/api/route/list-query.test.ts`: write `gate` (`src/core/**`), owner decides. The
-    developer writes the code with the message "noem het in de PR", the tester writes the test (R-WORK-10).
+    developer writes the code with the message "name it in the PR", the tester writes the test (R-WORK-10).
   - `eslint.config.js` (rail `lijstquery` in `ruleNames` and a `restrict(...)` block): write `voorReview`, owner decides. Only the
     main session writes this (R-ROLE-02). A new lint rule from the PR itself is a notice for `pnpm ratchet`, not an error (R-CI-02).
   - `scripts/kit/templates/route.ts.tmpl`, `scripts/kit/templates/spec.md.tmpl`: write `voorReview`, owner decides. Only the

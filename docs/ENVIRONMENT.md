@@ -14,6 +14,10 @@ One environment for all repos from the template, once per account:
 3. From now on, choose that environment for every session, for this repo and for every app from the template.
 4. Start every session with one repo, so that the hooks and permission rules from `.claude/settings.json` apply.
 
+The project turns off four synced plugins (`enabledPlugins` in `.claude/settings.json`): `superpowers`, `product-management`, `data` and
+`explanatory-output-style`. Their skills conflict with the template, which has its own skills for these four. The plugins stay available in
+your own account; all other plugins stay as they are.
+
 The field runs in the directory **above** the clone, as root, before Claude Code starts. That is why `scripts/cloud-omgeving.sh`
 looks for `scripts/cloud-setup.sh` under that directory (`<repo>/scripts/`, not in `node_modules`), runs every script it finds with a
 line `→ <pad>` before it and ends with the exit code of the first script that fails. If it finds nothing, it ends with
@@ -181,7 +185,7 @@ owner decision (owner path, `docs/framework.md` R-REPO-03).
 The sandbox reads `sandbox.excludedCommands` from the `.claude/settings.json` and `.claude/settings.local.json` of the directory in which
 the session started (`CLAUDE_PROJECT_DIR`), not from the worktree in which you work, unless the session started there. The role gate demands the commit and push form from the settings of
 `main` (the anchor). If that project directory lags behind `main` (a main checkout with old settings while you work in a worktree),
-then the demanded form also runs in the sandbox. Session-start reports that drift ("wijkt af van main in
+then the demanded form also runs in the sandbox. Session-start reports that drift ("differs from main in
 sandbox.excludedCommands"), and a network form refusal names the missing patterns (spec rolhek-leerpunten/AC-6, AC-7;
 `lokaleNetwerkvormen` in `rails/hooks/lib/rolhek-context.mjs`). The role gate does not read settings at user level (`~/.claude/settings.json`) or
 managed settings; if the pattern is only there, the message is false. Without `CLAUDE_PROJECT_DIR`
@@ -189,7 +193,7 @@ managed settings; if the pattern is only there, the message is false. Without `C
 
 1. Your own terminal, in the main checkout (the directory in which the session started, without pending changes): go to `main`
    and fetch it. Expected: `Switched to branch 'main'` and a fast-forward, or `Already up to date`.
-2. Then start a new session. Expected: session-start no longer reports "wijkt af van main".
+2. Then start a new session. Expected: session-start no longer reports "differs from main".
 
 ```bash
 git switch main
@@ -215,9 +219,9 @@ During a session it does not move along with `main`. You notice that with `pnpm 
 (ADR 0098; there the refusal ends with "(ADR 0098)"): the role gate lets them through only if `scripts/`, `rails/` and
 the host files (`package.json`, `.npmrc`, …) in the worktree are equal to the merge base with the anchor (`trustedMerge` in
 `rails/hooks/lib/runner-authority.mjs`). If after the session start a PR lands on `main` that changes one of those paths, and the
-worktree is at or beyond that new `main`, the role gate refuses with "scripts, rails en hostbestanden … gelijk aan het anker
+worktree is at or beyond that new `main`, the role gate refuses with "scripts, rails and host files … equal to the anchor
 (ADR 0069)", also from a clean copy of `main`. If the worktree is equal to `origin/main` and only the anchor lags behind,
-the refusal says so ("het anker loopt achter op origin/main", lesson #888); a new session, `/clear` or `/compact`
+the refusal says so ("the anchor is behind origin/main", lesson #888); a new session, `/clear` or `/compact`
 sets the anchor again. Trying again does not help. Compare the anchor with the remote:
 
 1. In the session or your own terminal, in the root of the worktree that gave the refusal (for a linked worktree that worktree itself, not

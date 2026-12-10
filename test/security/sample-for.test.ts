@@ -26,7 +26,7 @@ function routeMet(method: 'GET' | 'PATCH', path: `/${string}`, input: z.ZodObjec
   );
   return unsafeCast<AppRoute>(
     route,
-    'sampleFor leest alleen route.contract; een testroute hoeft niet in het register te staan',
+    'sampleFor reads only route.contract; a test route does not have to be in the registry',
   );
 }
 
@@ -40,36 +40,32 @@ function sampleVan(route: AppRoute): RouteSample {
 }
 
 const uuidRoute = (): AppRoute =>
-  routeMet('PATCH', '/voorbeelden/:id', z.object({ id: z.uuid(), eigenaarId: z.uuid() }).strict());
+  routeMet('PATCH', '/samples/:id', z.object({ id: z.uuid(), eigenaarId: z.uuid() }).strict());
 
-test('sampleFor gooit niet op een route met een verplicht z.uuid()-veld', () => {
+test('sampleFor does not throw on a route with a mandatory z.uuid() field', () => {
   expect(() => fixtures.sampleFor(uuidRoute())).not.toThrow();
 });
 
-test('sampleFor levert een geldige uuid voor de padparameter :id', () => {
+test('sampleFor supplies a valid uuid for the path parameter :id', () => {
   const sample = sampleVan(uuidRoute());
   expect(z.safeParse(z.uuid(), sample.params['id']).success).toBe(true);
 });
 
-test('sampleFor levert een geldige uuid voor een uuid-bodyveld, niet in params', () => {
+test('sampleFor supplies a valid uuid for a uuid body field, not in params', () => {
   const sample = sampleVan(uuidRoute());
   expect(z.safeParse(z.uuid(), sample.invoer['eigenaarId']).success).toBe(true);
   expect('eigenaarId' in sample.params).toBe(false);
   expect('id' in sample.invoer).toBe(false);
 });
 
-test('sampleFor levert een uuid voor een verplicht uuid-queryveld op een GET zonder body', () => {
-  const route = routeMet('GET', '/voorbeelden', z.object({ eigenaarId: z.uuid() }).strict());
+test('sampleFor supplies a uuid for a mandatory uuid query field on a GET without a body', () => {
+  const route = routeMet('GET', '/samples', z.object({ eigenaarId: z.uuid() }).strict());
   const sample = sampleVan(route);
   expect(z.safeParse(z.uuid(), sample.invoer['eigenaarId']).success).toBe(true);
 });
 
-test('een optioneel uuid-veld blijft weg uit het voorbeeld', () => {
-  const route = routeMet(
-    'PATCH',
-    '/voorbeelden/:id',
-    z.object({ id: z.uuid(), ouderId: z.uuid().optional() }).strict(),
-  );
+test('an optional uuid field stays out of the sample', () => {
+  const route = routeMet('PATCH', '/samples/:id', z.object({ id: z.uuid(), ouderId: z.uuid().optional() }).strict());
   const sample = sampleVan(route);
   expect(z.safeParse(z.uuid(), sample.params['id']).success).toBe(true);
   expect('ouderId' in sample.invoer).toBe(false);
@@ -78,9 +74,9 @@ test('een optioneel uuid-veld blijft weg uit het voorbeeld', () => {
 test.each([
   ['url', z.url()],
   ['ipv4', z.ipv4()],
-])('een onbekend stringformaat (%s) gooit nog steeds met de sample-boodschap', (format, schema) => {
-  const route = routeMet('GET', '/voorbeelden', z.object({ bron: schema }).strict());
+])('an unknown string format (%s) still throws with the sample message', (format, schema) => {
+  const route = routeMet('GET', '/samples', z.object({ bron: schema }).strict());
   expect(() => fixtures.sampleFor(route)).toThrow(
-    `voeg sample toe aan test/security/resources.ts (stringformaat '${format}')`,
+    `add a sample to test/security/resources.ts (string format '${format}')`,
   );
 });

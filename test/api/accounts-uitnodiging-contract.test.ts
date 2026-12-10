@@ -17,18 +17,18 @@ const base: Record<string, unknown> = {
   uitnodiging: 'wachtrij',
 };
 
-test('outbox/AC-29: ongeldige waarden en weglaten worden geweigerd; elke rij wijzigt één voorwaarde', () => {
+test('outbox/AC-29: invalid values and omitting the field are refused; each row changes one condition', () => {
   expectNegativeTable({
     base,
     check: (input) => accountItem.safeParse(input).success,
     cases: [
-      { name: 'Engelse waarde queued', change: (b) => ({ ...b, uitnodiging: 'queued' }) },
-      { name: 'Engelse waarde sent', change: (b) => ({ ...b, uitnodiging: 'sent' }) },
-      { name: 'Engelse waarde failed', change: (b) => ({ ...b, uitnodiging: 'failed' }) },
-      { name: 'lege tekst', change: (b) => ({ ...b, uitnodiging: '' }) },
-      { name: 'getal', change: (b) => ({ ...b, uitnodiging: 1 }) },
+      { name: 'English value queued', change: (b) => ({ ...b, uitnodiging: 'queued' }) },
+      { name: 'English value sent', change: (b) => ({ ...b, uitnodiging: 'sent' }) },
+      { name: 'English value failed', change: (b) => ({ ...b, uitnodiging: 'failed' }) },
+      { name: 'empty text', change: (b) => ({ ...b, uitnodiging: '' }) },
+      { name: 'number', change: (b) => ({ ...b, uitnodiging: 1 }) },
       {
-        name: 'veld weggelaten',
+        name: 'field omitted',
         change: (b) => Object.fromEntries(Object.entries(b).filter(([k]) => k !== 'uitnodiging')),
       },
     ],
