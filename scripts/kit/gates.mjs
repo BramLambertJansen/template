@@ -87,7 +87,11 @@ export const vereisteChecks = [
     lokaal: 'pnpm gate:fast',
     alleenCi: `pnpm build (tsc -b en vite build) in het deel checks en ${KOOI}`,
   },
-  { check: 'gate:slow', lokaal: 'pnpm gate:slow (in de runner, R-TOOL-02)', alleenCi: null },
+  {
+    check: 'gate:slow',
+    lokaal: 'pnpm gate:slow (in de runner, R-TOOL-02; zonder runner: bewijs via pnpm pr:verify <nr>)',
+    alleenCi: null,
+  },
   { check: 'secrets', lokaal: null, alleenCi: HELE_CHECK },
   { check: 'image', lokaal: null, alleenCi: HELE_CHECK },
   { check: 'check:new-resource', lokaal: 'pnpm check:new-resource', alleenCi: KOOI },
