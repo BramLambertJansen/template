@@ -1,0 +1,597 @@
+{
+  "part": "n",
+  "area": "test/hooks",
+  "base": "624552a664aec27e2c0c96ccaa5549aab0d28b4c",
+  "files": [
+    "test/hooks/rolhek-merge-woord.test.ts",
+    "test/hooks/rolhek-migratie-basis.test.ts",
+    "test/hooks/rolhek-migratie.test.ts",
+    "test/hooks/rolhek-netwerkvorm-context.test.ts",
+    "test/hooks/rolhek-netwerkvorm-vervolg.test.ts",
+    "test/hooks/rolhek-netwerkvorm.test.ts",
+    "test/hooks/rolhek-nieuwe-test.test.ts",
+    "test/hooks/rolhek-onbekende-rol.test.ts",
+    "test/hooks/rolhek-onderhoud.test.ts",
+    "test/hooks/rolhek-padcorpus-vooraf.test.ts",
+    "test/hooks/rolhek-padcorpus.ts",
+    "test/hooks/rolhek-pr-merge.test.ts",
+    "test/hooks/rolhek-railgaten.test.ts",
+    "test/hooks/rolhek-reviewer-feiten.test.ts",
+    "test/hooks/rolhek-reviewer-opties.test.ts",
+    "test/hooks/rolhek-sandbox-werkstraat.test.ts",
+    "test/hooks/rolhek-schrijfgaten.test.ts",
+    "test/hooks/rolhek-script.test.ts",
+    "test/hooks/rolhek-specarchief.test.ts",
+    "test/hooks/rolhek-template-specs.test.ts",
+    "test/hooks/rolhek-testakkoord-melding.test.ts",
+    "test/hooks/rolhek-uitvoer.test.ts",
+    "test/hooks/rolhek-verse-main.test.ts",
+    "test/hooks/rolhek-vertrouwde-basis-env.test.ts",
+    "test/hooks/rolhek-vertrouwde-basis.test.ts",
+    "test/hooks/rolhek-volledig-pad.test.ts",
+    "test/hooks/rolhek-voorreview.test.ts",
+    "test/hooks/rolhek-weigerroute.test.ts",
+    "test/hooks/rolhek-zelfladend.test.ts",
+    "test/hooks/rolhek-zoekwaarde.test.ts",
+    "test/hooks/rolhek.test.ts",
+    "test/hooks/runner-authority.test.ts",
+    "test/hooks/sandbox-plaatshouders.test.ts",
+    "test/hooks/sessionstart-matcher.test.ts",
+    "test/hooks/sessionstart-slank.test.ts",
+    "test/hooks/shell-commentaar.test.ts",
+    "test/hooks/shell-glob-klasse-bash.test.ts",
+    "test/hooks/shell-lezer-differentieel.test.ts",
+    "test/hooks/shell-lezer-vergelijker.test.ts",
+    "test/hooks/shell-tokenize.test.ts",
+    "test/hooks/shell-woorden-bash.test.ts",
+    "test/hooks/statusregel.test.ts",
+    "test/hooks/taakmandaat-weg.test.ts",
+    "test/hooks/template-repo-rolhek.test.ts",
+    "test/hooks/testteller.test.ts",
+    "test/hooks/toolchain-herstel.test.ts",
+    "test/hooks/vertrouwde-basis-anker.test.ts",
+    "test/hooks/volle-ref-origin.test.ts",
+    "test/hooks/werkstraat-afgebroken.test.ts",
+    "test/hooks/werkstraat-cloudregel.test.ts",
+    "test/hooks/werkstraat-diagnose.test.ts",
+    "test/hooks/werkstraat-docs-drift.test.ts",
+    "test/hooks/werkstraat-drift-eenmaal.test.ts",
+    "test/hooks/werkstraat-drift-events.test.ts",
+    "test/hooks/werkstraat-migratie-cloudroute.test.ts",
+    "test/hooks/werkstraat-netwerkvorm-drift.test.ts",
+    "test/hooks/werkstraat-pr-status.test.ts",
+    "test/hooks/werkstraat-runnerbewijs.test.ts",
+    "test/hooks/werkstraat-script.test.ts",
+    "test/hooks/werkstraat-startfout.test.ts",
+    "test/hooks/werkstraat-tester-rol.test.ts",
+    "test/hooks/werkstraat.test.ts"
+  ],
+  "acIds": {
+    "test/hooks/rolhek-merge-woord.test.ts": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 30
+      },
+      {
+        "ns": "rolhek-leerpunten",
+        "ac": 5
+      }
+    ],
+    "test/hooks/rolhek-migratie-basis.test.ts": [],
+    "test/hooks/rolhek-migratie.test.ts": [],
+    "test/hooks/rolhek-netwerkvorm-context.test.ts": [
+      {
+        "ns": "cloud-netwerkvorm",
+        "ac": 7
+      },
+      {
+        "ns": "rolhek-leerpunten",
+        "ac": 6
+      }
+    ],
+    "test/hooks/rolhek-netwerkvorm-vervolg.test.ts": [
+      {
+        "ns": "cloud-netwerkvorm",
+        "ac": 14
+      },
+      {
+        "ns": "cloud-netwerkvorm",
+        "ac": 15
+      },
+      {
+        "ns": "cloud-netwerkvorm",
+        "ac": 16
+      }
+    ],
+    "test/hooks/rolhek-netwerkvorm.test.ts": [
+      {
+        "ns": "cloud-netwerkvorm",
+        "ac": 1
+      },
+      {
+        "ns": "cloud-netwerkvorm",
+        "ac": 12
+      },
+      {
+        "ns": "cloud-netwerkvorm",
+        "ac": 13
+      },
+      {
+        "ns": "cloud-netwerkvorm",
+        "ac": 14
+      },
+      {
+        "ns": "cloud-netwerkvorm",
+        "ac": 15
+      },
+      {
+        "ns": "cloud-netwerkvorm",
+        "ac": 16
+      },
+      {
+        "ns": "cloud-netwerkvorm",
+        "ac": 2
+      },
+      {
+        "ns": "cloud-netwerkvorm",
+        "ac": 3
+      },
+      {
+        "ns": "cloud-netwerkvorm",
+        "ac": 4
+      },
+      {
+        "ns": "cloud-netwerkvorm",
+        "ac": 5
+      },
+      {
+        "ns": "cloud-netwerkvorm",
+        "ac": 6
+      },
+      {
+        "ns": "cloud-netwerkvorm",
+        "ac": 8
+      },
+      {
+        "ns": "cloud-netwerkvorm",
+        "ac": 9
+      },
+      {
+        "ns": "rolhek-leerpunten",
+        "ac": 8
+      }
+    ],
+    "test/hooks/rolhek-nieuwe-test.test.ts": [
+      {
+        "ns": "rolhek-leerpunten",
+        "ac": 10
+      }
+    ],
+    "test/hooks/rolhek-onbekende-rol.test.ts": [
+      {
+        "ns": "rolhek-lezen",
+        "ac": 18
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 20
+      }
+    ],
+    "test/hooks/rolhek-onderhoud.test.ts": [],
+    "test/hooks/rolhek-padcorpus-vooraf.test.ts": [
+      {
+        "ns": "rolhek-vooraf",
+        "ac": 1
+      }
+    ],
+    "test/hooks/rolhek-padcorpus.ts": [
+      {
+        "ns": "rolhek-lezen",
+        "ac": 11
+      },
+      {
+        "ns": "rolhek-vooraf",
+        "ac": 1
+      }
+    ],
+    "test/hooks/rolhek-pr-merge.test.ts": [
+      {
+        "ns": "agent-recepten",
+        "ac": 9
+      },
+      {
+        "ns": "agent-samenvoegen",
+        "ac": 9
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 17
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 18
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 8
+      }
+    ],
+    "test/hooks/rolhek-railgaten.test.ts": [],
+    "test/hooks/rolhek-reviewer-feiten.test.ts": [],
+    "test/hooks/rolhek-reviewer-opties.test.ts": [
+      {
+        "ns": "reviewer-opties",
+        "ac": 1
+      },
+      {
+        "ns": "reviewer-opties",
+        "ac": 2
+      },
+      {
+        "ns": "reviewer-opties",
+        "ac": 3
+      },
+      {
+        "ns": "reviewer-opties",
+        "ac": 4
+      },
+      {
+        "ns": "reviewer-opties",
+        "ac": 5
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 1
+      }
+    ],
+    "test/hooks/rolhek-sandbox-werkstraat.test.ts": [
+      {
+        "ns": "claude-sandbox-werkstraat",
+        "ac": 6
+      }
+    ],
+    "test/hooks/rolhek-schrijfgaten.test.ts": [
+      {
+        "ns": "compacte-kennisbasis-rails",
+        "ac": 11
+      },
+      {
+        "ns": "compacte-kennisbasis-rails",
+        "ac": 12
+      }
+    ],
+    "test/hooks/rolhek-script.test.ts": [
+      {
+        "ns": "cloud-netwerkvorm",
+        "ac": 16
+      }
+    ],
+    "test/hooks/rolhek-specarchief.test.ts": [
+      {
+        "ns": "specarchief-en-bouwvorm",
+        "ac": 3
+      }
+    ],
+    "test/hooks/rolhek-template-specs.test.ts": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 30
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 19
+      },
+      {
+        "ns": "templateregime",
+        "ac": 10
+      },
+      {
+        "ns": "templateregime",
+        "ac": 11
+      }
+    ],
+    "test/hooks/rolhek-testakkoord-melding.test.ts": [
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 14
+      },
+      {
+        "ns": "rolhek-herstel",
+        "ac": 3
+      }
+    ],
+    "test/hooks/rolhek-uitvoer.test.ts": [
+      {
+        "ns": "cloud-netwerkvorm",
+        "ac": 16
+      },
+      {
+        "ns": "rolhek-dicht",
+        "ac": 4
+      }
+    ],
+    "test/hooks/rolhek-verse-main.test.ts": [
+      {
+        "ns": "rolhek-vooraf",
+        "ac": 6
+      }
+    ],
+    "test/hooks/rolhek-vertrouwde-basis-env.test.ts": [],
+    "test/hooks/rolhek-vertrouwde-basis.test.ts": [],
+    "test/hooks/rolhek-volledig-pad.test.ts": [
+      {
+        "ns": "compacte-kennisbasis-rails",
+        "ac": 17
+      }
+    ],
+    "test/hooks/rolhek-voorreview.test.ts": [],
+    "test/hooks/rolhek-weigerroute.test.ts": [
+      {
+        "ns": "rolhek-weigerroute",
+        "ac": 1
+      },
+      {
+        "ns": "rolhek-weigerroute",
+        "ac": 2
+      },
+      {
+        "ns": "rolhek-weigerroute",
+        "ac": 3
+      },
+      {
+        "ns": "rolhek-weigerroute",
+        "ac": 4
+      }
+    ],
+    "test/hooks/rolhek-zelfladend.test.ts": [
+      {
+        "ns": "rolhek-vooraf",
+        "ac": 2
+      },
+      {
+        "ns": "rolhek-vooraf",
+        "ac": 3
+      }
+    ],
+    "test/hooks/rolhek-zoekwaarde.test.ts": [
+      {
+        "ns": "rolhek-herstel",
+        "ac": 1
+      },
+      {
+        "ns": "rolhek-herstel",
+        "ac": 2
+      }
+    ],
+    "test/hooks/rolhek.test.ts": [],
+    "test/hooks/runner-authority.test.ts": [],
+    "test/hooks/sandbox-plaatshouders.test.ts": [
+      {
+        "ns": "sandbox-plaatshouders",
+        "ac": 1
+      },
+      {
+        "ns": "sandbox-plaatshouders",
+        "ac": 2
+      },
+      {
+        "ns": "sandbox-plaatshouders",
+        "ac": 3
+      },
+      {
+        "ns": "sandbox-plaatshouders",
+        "ac": 4
+      },
+      {
+        "ns": "sandbox-plaatshouders",
+        "ac": 5
+      }
+    ],
+    "test/hooks/sessionstart-matcher.test.ts": [],
+    "test/hooks/sessionstart-slank.test.ts": [],
+    "test/hooks/shell-commentaar.test.ts": [
+      {
+        "ns": "rolhek-herstel",
+        "ac": 4
+      },
+      {
+        "ns": "rolhek-leerpunten",
+        "ac": 4
+      }
+    ],
+    "test/hooks/shell-glob-klasse-bash.test.ts": [
+      {
+        "ns": "rolhek-vooraf",
+        "ac": 2
+      },
+      {
+        "ns": "rolhek-vooraf",
+        "ac": 3
+      }
+    ],
+    "test/hooks/shell-lezer-differentieel.test.ts": [
+      {
+        "ns": "rolhek-leerpunten",
+        "ac": 1
+      },
+      {
+        "ns": "rolhek-leerpunten",
+        "ac": 2
+      }
+    ],
+    "test/hooks/shell-lezer-vergelijker.test.ts": [
+      {
+        "ns": "rolhek-leerpunten",
+        "ac": 3
+      }
+    ],
+    "test/hooks/shell-tokenize.test.ts": [],
+    "test/hooks/shell-woorden-bash.test.ts": [
+      {
+        "ns": "rolhek-herstel",
+        "ac": 5
+      },
+      {
+        "ns": "rolhek-herstel",
+        "ac": 6
+      }
+    ],
+    "test/hooks/statusregel.test.ts": [],
+    "test/hooks/taakmandaat-weg.test.ts": [
+      {
+        "ns": "compacte-kennisbasis-rails",
+        "ac": 14
+      },
+      {
+        "ns": "compacte-kennisbasis-rails",
+        "ac": 15
+      },
+      {
+        "ns": "compacte-kennisbasis-rails",
+        "ac": 18
+      }
+    ],
+    "test/hooks/template-repo-rolhek.test.ts": [
+      {
+        "ns": "template-repo",
+        "ac": 3
+      },
+      {
+        "ns": "template-repo",
+        "ac": 4
+      },
+      {
+        "ns": "template-repo",
+        "ac": 5
+      }
+    ],
+    "test/hooks/testteller.test.ts": [
+      {
+        "ns": "voorwaardelijke-tests",
+        "ac": 1
+      },
+      {
+        "ns": "voorwaardelijke-tests",
+        "ac": 2
+      },
+      {
+        "ns": "voorwaardelijke-tests",
+        "ac": 3
+      },
+      {
+        "ns": "voorwaardelijke-tests",
+        "ac": 4
+      },
+      {
+        "ns": "voorwaardelijke-tests",
+        "ac": 5
+      }
+    ],
+    "test/hooks/toolchain-herstel.test.ts": [
+      {
+        "ns": "cloud-toolchain-zelfherstel",
+        "ac": 1
+      },
+      {
+        "ns": "cloud-toolchain-zelfherstel",
+        "ac": 13
+      },
+      {
+        "ns": "cloud-toolchain-zelfherstel",
+        "ac": 2
+      },
+      {
+        "ns": "cloud-toolchain-zelfherstel",
+        "ac": 3
+      },
+      {
+        "ns": "cloud-toolchain-zelfherstel",
+        "ac": 4
+      },
+      {
+        "ns": "cloud-toolchain-zelfherstel",
+        "ac": 5
+      },
+      {
+        "ns": "cloud-toolchain-zelfherstel",
+        "ac": 6
+      },
+      {
+        "ns": "cloud-toolchain-zelfherstel",
+        "ac": 7
+      },
+      {
+        "ns": "cloud-toolchain-zelfherstel",
+        "ac": 8
+      },
+      {
+        "ns": "cloud-toolchain-zelfherstel",
+        "ac": 9
+      }
+    ],
+    "test/hooks/vertrouwde-basis-anker.test.ts": [],
+    "test/hooks/volle-ref-origin.test.ts": [],
+    "test/hooks/werkstraat-afgebroken.test.ts": [],
+    "test/hooks/werkstraat-cloudregel.test.ts": [
+      {
+        "ns": "cloud-netwerkvorm",
+        "ac": 10
+      }
+    ],
+    "test/hooks/werkstraat-diagnose.test.ts": [],
+    "test/hooks/werkstraat-docs-drift.test.ts": [],
+    "test/hooks/werkstraat-drift-eenmaal.test.ts": [],
+    "test/hooks/werkstraat-drift-events.test.ts": [
+      {
+        "ns": "compacte-kennisbasis-rails",
+        "ac": 13
+      }
+    ],
+    "test/hooks/werkstraat-migratie-cloudroute.test.ts": [],
+    "test/hooks/werkstraat-netwerkvorm-drift.test.ts": [
+      {
+        "ns": "rolhek-leerpunten",
+        "ac": 7
+      }
+    ],
+    "test/hooks/werkstraat-pr-status.test.ts": [],
+    "test/hooks/werkstraat-runnerbewijs.test.ts": [
+      {
+        "ns": "ci-bewijs",
+        "ac": 1
+      },
+      {
+        "ns": "ci-bewijs",
+        "ac": 2
+      },
+      {
+        "ns": "ci-bewijs",
+        "ac": 3
+      }
+    ],
+    "test/hooks/werkstraat-script.test.ts": [],
+    "test/hooks/werkstraat-startfout.test.ts": [],
+    "test/hooks/werkstraat-tester-rol.test.ts": [
+      {
+        "ns": "rolhek-weigerroute",
+        "ac": 5
+      },
+      {
+        "ns": "rolhek-weigerroute",
+        "ac": 6
+      },
+      {
+        "ns": "rolhek-weigerroute",
+        "ac": 7
+      }
+    ],
+    "test/hooks/werkstraat.test.ts": [
+      {
+        "ns": "rolhek-vooraf",
+        "ac": 6
+      }
+    ]
+  },
+  "kept": [],
+  "deferred": []
+}
