@@ -44,17 +44,17 @@ const EXPECTED_HEADINGS = [
 
 /** Script messages and refusal quotes that stay byte-equal (D13). Code spans keep their backticks. */
 const QUOTES = [
-  '`✗ scripts/cloud-setup.sh niet gevonden onder <map>`',
+  '`✗ scripts/cloud-setup.sh not found under <map>`',
   '`⚠ safeguards inactive in this session:`',
   '`✗ toolchain ontbreekt`',
-  '`! mise install onvolledig`',
-  '`✓ <tool> <versie> via terugval`',
-  '`✗ tools uit mise.toml ontbreken, ook na de terugval`',
-  '`✗ mise ophalen van github.com mislukt`',
+  '`! mise install incomplete`',
+  '`✓ <tool> <versie> via fallback`',
+  '`✗ tools from mise.toml are missing, also after the fallback`',
+  '`✗ fetching mise from github.com failed`',
   '`✗ pnpm install mislukt (exit <n>): waarschijnlijk geen netwerk`',
   '`✗ pnpm install mislukt (exit <n>): zie de pnpm-fout hierboven`',
   '`✗ pnpm install gestopt door <SIGNAAL>`',
-  '`✗ node op PATH is <versie>, verwacht <pin>`',
+  '`✗ node on PATH is <versie>, expected <pin>`',
   '`✓ toolchain hersteld in <s> s: …`',
   '`! toolchain-herstel niet gestart (ADR 0045)`',
   '`✗ toolchain-herstel faalde: …`',
