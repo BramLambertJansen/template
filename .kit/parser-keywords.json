@@ -2627,11 +2627,6 @@
       "class": "document"
     },
     {
-      "literal": " meer",
-      "file": "rails/hooks/lib/rolhek.mjs",
-      "class": "document"
-    },
-    {
       "literal": "voorReview",
       "file": "scripts/kit/check-docs.mjs",
       "class": "document"
