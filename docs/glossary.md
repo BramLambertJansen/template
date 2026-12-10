@@ -11,7 +11,7 @@ added against `main` uses an avoid term outside a code span.
 
 ## Frozen terms
 
-Decided by the owner (2026-12-02; the rulebook terms from `regelboek` on: 2026-12-05, spec `docs/template/specs/english-conversion-rulebook.md`, D2; the docs terms from marker `(vervallen)` after a path on: confirmed with the merge of spec `docs/template/specs/english-conversion-docs.md`, D9; `trede` in prose: 2026-12-07; `werkmap` as current directory and `uitvoerder`: 2026-12-08).
+Decided by the owner (2026-12-02; the rulebook terms from `regelboek` on: 2026-12-05, spec `docs/template/specs/english-conversion-rulebook.md`, D2; the docs terms from marker `(vervallen)` after a path on: confirmed with the merge of spec `docs/template/specs/english-conversion-docs.md`, D9; `trede` in prose: 2026-12-07; `werkmap` as current directory and `uitvoerder`: 2026-12-08; the lesson form, the PR section `## Leerpunt` with its scenario run lines and the template headings: confirmed with the merge of part Z of spec `docs/template/specs/english-conversion-strings.md`).
 
 | Dutch | English |
 |---|---|
@@ -93,6 +93,19 @@ Decided by the owner (2026-12-02; the rulebook terms from `regelboek` on: 2026-1
 | trede (of the lesson ladder, in prose) | step |
 | werkmap (the current directory after a change of directory, not a git worktree) | working directory |
 | uitvoerder (of a shadow check) | executor (not "runner": that is the runner of runner checks) |
+| PR section `## Leerpunt`, `trede`, `bewijs` | `## Lesson`, `step`, `evidence` |
+| `geen test:` / `meting:` / `baseline:` / `geen baseline:` | `no test:` / `metrics:` / `baseline:` / `no baseline:` |
+| `Prompt:` / `Beginstand:` / `Criterium:` | `Prompt:` / `Start state:` / `Criterion:` |
+| `Onderbouwing`, `achterhaald:` | `Rationale`, `outdated:` |
+| issue-form headings `Bron`, `Kosten`, `Generieke reproductie`, `Voorstel voor de plek`, `Template-SHA van de app`, `Eerder` | `Source`, `Cost`, `Generic reproduction`, `Proposed place`, `Template SHA of the app`, `Earlier` |
+| lesson kinds `Doorgeglipte fout`, `Herhaald handwerk`, `Onduidelijke instructie`, `Ontbrekend component`, `Wrijving in de werkstraat`, `Valkuil zonder check`, `Efficiëntie van de code`, `Kracht van de coding agent`, `Tokenefficiëntie` | `Missed error`, `Repeated manual work`, `Unclear instruction`, `Missing component`, `Friction in the workflow`, `Pitfall without a check`, `Code efficiency`, `Coding agent strength`, `Token efficiency` |
+| lesson places `Schrappen of vereenvoudigen`, `Gouden pad of generator` | `Remove or simplify`, `Golden path or generator` |
+| rationale parts `Overname:`, `Terugval:` | `Takeover:`, `Fallback:` |
+| PR template headings `In gewone taal`, `Wat en waarom`, `Gedrag`, `Bewijs`, `Majorchecklist` | `In plain words`, `What and why`, `Behaviour`, `Evidence`, `Major checklist` |
+| ADR template headings `Besluit`, `Alternatieven`, `Gevolgen` | `Decision`, `Alternatives`, `Consequences` |
+| design mapping headings `Componenten`, `Voorgestelde varianten`, `Lettertypen`, `Bewust buiten` | `Components`, `Proposed variants`, `Fonts`, `Deliberately left out` |
+| issue-form heading `Soort`, title prefix `Leerpunt: ` | `Kind`, `Lesson: ` |
+| scenario run lines `ja` / `nee` | `yes` / `no` |
 
 ## Proposed terms
 
@@ -101,10 +114,6 @@ confirms them with the merge. A term that is still open when its phase starts go
 
 | Dutch | English |
 |---|---|
-| PR section `## Leerpunt`, `trede`, `bewijs` | `## Lesson`, `step`, `evidence` |
-| `geen test:` / `meting:` / `baseline:` / `geen baseline:` | `no test:` / `metrics:` / `baseline:` / `no baseline:` |
-| `Prompt:` / `Beginstand:` / `Criterium:` | `Prompt:` / `Start state:` / `Criterion:` |
-| `Onderbouwing`, `achterhaald:` | `Rationale`, `outdated:` |
 | reviewer report `## Bevindingen`, `Runnerbewijs: … groen op …` | `## Findings`, `Runner evidence: … green on …` |
 | reviewer report `goedgekeurd onder voorbehoud van runnerchecks` | `approved subject to runner checks` |
 | environment `KIT_MELDING`, value `uit` | `KIT_NOTIFY`, value `off` |
@@ -149,11 +158,5 @@ confirms them with the merge. A term that is still open when its phase starts go
 | runner suite `gen-volgorde` | `gen-order` |
 | `db-generate.sh` flag `--van-pr` | `--from-pr` |
 | `kooi.mjs` flags `--werkmap`, `--streng`, `--proef` | `--worktree`, `--strict`, `--trial` |
-| scenario run lines `ja` / `nee` | `yes` / `no` |
 | owner comments `duplicaat van`, `opgelost:` | `duplicate of`, `resolved:` |
-| issue-form headings `Bron`, `Kosten`, `Generieke reproductie`, `Voorstel voor de plek`, `Template-SHA van de app`, `Eerder` | `Source`, `Cost`, `Generic reproduction`, `Proposed place`, `Template SHA of the app`, `Earlier` |
-| lesson kinds `Doorgeglipte fout`, `Herhaald handwerk`, `Onduidelijke instructie`, `Ontbrekend component`, `Wrijving in de werkstraat`, `Valkuil zonder check`, `Efficiëntie van de code`, `Kracht van de coding agent`, `Tokenefficiëntie` | `Missed error`, `Repeated manual work`, `Unclear instruction`, `Missing component`, `Friction in the workflow`, `Pitfall without a check`, `Code efficiency`, `Coding agent strength`, `Token efficiency` |
-| lesson places `Schrappen of vereenvoudigen`, `Gouden pad of generator` | `Remove or simplify`, `Golden path or generator` |
-| rationale parts `Overname:`, `Terugval:` | `Takeover:`, `Fallback:` |
-| app facts heading `Begrippen` | `Terms` |
 | opleveren (in prose) | ship |
