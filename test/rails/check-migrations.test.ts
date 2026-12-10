@@ -59,21 +59,21 @@ test.each([
     (root: string) => {
       migratie(root, EERSTE, 'create table a (id int);\n');
     },
-    `db/migrations/${EERSTE}: gewijzigd`,
+    `db/migrations/${EERSTE}: changed`,
   ],
   [
     'verwijderd',
     (root: string) => {
       rmSync(path.join(root, 'db/migrations', EERSTE));
     },
-    `db/migrations/${EERSTE}: verwijderd`,
+    `db/migrations/${EERSTE}: deleted`,
   ],
   [
     'hernoemd',
     (root: string) => {
       renameSync(path.join(root, 'db/migrations', EERSTE), path.join(root, 'db/migrations', TWEEDE));
     },
-    `db/migrations/${EERSTE}: verwijderd`,
+    `db/migrations/${EERSTE}: deleted`,
   ],
 ])('een gecommitte migratie %s (ook nog niet gecommit) faalt', (_, wijzig, fout) => {
   const root = repo();
@@ -84,13 +84,13 @@ test.each([
 
 test('zonder leesbare basis faalt de check', () => {
   expect(migratieFouten(repo(), 'origin/main')).toStrictEqual([
-    'origin/main is niet te lezen; haal hem op (git fetch origin main) of gebruik in CI fetch-depth: 0',
+    'origin/main cannot be read; fetch it (git fetch origin main) or use fetch-depth: 0 in CI',
   ]);
 });
 
 test('een verkeerde naam en een dubbel versienummer falen', () => {
   expect(migratieRegels([], [EERSTE, '20261009000000_dubbel.sql', 'notes.sql', 'README.md'])).toStrictEqual([
-    'db/migrations/notes.sql: naam is niet <14 cijfers>_<naam>.sql (dbmate new <naam>)',
-    'versie 20261009000000 komt meer dan één keer voor',
+    'db/migrations/notes.sql: name is not <14 digits>_<name>.sql (dbmate new <name>)',
+    'version 20261009000000 occurs more than once',
   ]);
 });

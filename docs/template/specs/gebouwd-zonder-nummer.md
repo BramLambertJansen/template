@@ -130,16 +130,16 @@ Users:
 Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`):
 
 - AC loss, key `docs:ac:<spec>:<AC-n>`:
-  `<specpad>: <AC-n> was gebouwd op main, maar geen testbestand noemt <id>/<AC-n> meer; herstel de test of laat de AC vervallen (Vervallen door ADR <nummer>; ADR 0104)`.
+  `<specpad>: <AC-n> was built on main, but no test file names <id>/<AC-n> any more; restore the test or withdraw the AC (Withdrawn by ADR <number>; ADR 0104)`.
 - New status line, key `docs:<specpad>:status-gebouwd`:
-  `<specpad>: status: gebouwd schrijft niemand meer; gebouwd volgt uit de AC-dekking, de statusregel draagt alleen voorstel, goedgekeurd of vervallen (ADR 0104)`.
+  `<specpad>: nobody writes status: built any more; built follows from the AC coverage, the status line carries only proposed, approved or withdrawn (ADR 0104)`.
 - New marker, key `docs:<specpad>:merkteken:<AC-n>`:
-  `<specpad>: <AC-n> krijgt "(nog niet gebouwd)"; dat merkteken vervalt, een AC zonder test is vanzelf niet gebouwd (ADR 0104)`.
+  `<specpad>: <AC-n> gets "(not yet built)"; that marker is withdrawn, an AC without a test is not built anyway (ADR 0104)`.
 - `check-roadmap`, key `spec:roadmap:<specpad>` (stays):
-  `<specpad>: wordt in deze PR volledig gebouwd en noemt <roadmap-id>, maar docs/roadmap.md wijzigt niet in deze PR`.
+  `<specpad>: is fully built in this PR and names <roadmap-id>, but docs/roadmap.md does not change in this PR`.
 - Merge-base found, but the tree there unreadable (`git ls-tree` or `git cat-file --batch` fails), key
   `docs:ac:basis-onleesbaar`, strict (AC-29):
-  `ac-dekking: de boom op de merge-base <sha> is niet te lezen (git ls-tree of git cat-file faalt); de AC-dekking tegenover main toetst niets, haal origin/main opnieuw op (ADR 0104)`.
+  `ac-dekking: the tree at the merge-base <sha> cannot be read (git ls-tree or git cat-file fails); the AC coverage against main checks nothing, fetch origin/main again (ADR 0104)`.
 - Without a merge-base: no new message. `zonderBasis` in `scripts/kit/leesbudget.mjs` gives, locally and in CI, the strict
   violation `docs:normen:geen-basis` with the text from spec gate-basis (revised by gate-basis, previously a "let op"
   locally).

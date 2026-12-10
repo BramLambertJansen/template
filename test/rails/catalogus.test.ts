@@ -28,7 +28,7 @@ test('een component zonder voorbeeld faalt, ook als hij wel geëxporteerd is', (
   );
   expect(componenten(root).map(({ naam }) => naam)).toStrictEqual(['Button', 'Badge']);
   expect(catalogusFouten(root)).toStrictEqual([
-    'Badge: geen bereikbaar voorbeeld op /design-system (src/web/ui/components.tsx)',
+    'Badge: no reachable example on /design-system (src/web/ui/components.tsx)',
   ]);
 });
 
@@ -38,6 +38,6 @@ test('historische uitzonderingen zijn vervallen: AsyncView vereist ook een berei
     'export function DesignSystemPage() { return <div />; }',
   );
   expect(catalogusFouten(root)).toStrictEqual([
-    'AsyncView: geen bereikbaar voorbeeld op /design-system (src/web/ui/components.tsx)',
+    'AsyncView: no reachable example on /design-system (src/web/ui/components.tsx)',
   ]);
 });

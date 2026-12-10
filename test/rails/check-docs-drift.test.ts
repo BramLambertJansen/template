@@ -4,7 +4,7 @@ import { driftVanRepo, driftWaarschuwing } from '../../scripts/kit/check-docs-dr
 // check:docs-drift (AGENTS.md "Docs in dezelfde PR"): warns on src/ without docs/ or CHANGELOG.md, never on tests or
 // generated files, and stays silent when the doc changes along.
 test('src/ zonder doc geeft een waarschuwing', () => {
-  expect(driftWaarschuwing(['src/api/routes/notes.ts'])).toContain('src/ wijzigt (1 bestand)');
+  expect(driftWaarschuwing(['src/api/routes/notes.ts'])).toContain('src/ changes (1 file)');
 });
 
 test.each([['docs/specs/notes.md'], ['CHANGELOG.md']])('%s bij een wijziging in src/ is stil', (doc) => {
@@ -18,5 +18,5 @@ test('alleen tests, gegenereerde bestanden of niet-src zijn stil', () => {
 });
 
 test('een onleesbare base is een waarschuwing, geen fout', () => {
-  expect(driftVanRepo('.', 'bestaat-niet-ref')).toContain('niet te lezen');
+  expect(driftVanRepo('.', 'bestaat-niet-ref')).toContain('cannot be read');
 });

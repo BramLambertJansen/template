@@ -63,7 +63,7 @@ describe('ongetrackt-melding', () => {
 
     expect(regels).toHaveLength(1);
     const melding = regels[0] ?? '';
-    expect(melding).toContain('ongetrackt');
+    expect(melding).toContain('untracked');
     expect(melding).toContain('git add');
     for (const pad of TELT) expect(melding).toContain(pad);
     for (const pad of TELT_NIET) expect(melding).not.toContain(pad);
@@ -85,14 +85,14 @@ describe('ongetrackt-melding', () => {
     const r = spawnSync('node', [FEITEN, 'specs'], { cwd: dir, encoding: 'utf8' });
 
     expect(r.status).toBe(0);
-    const regels = r.stderr.split('\n').filter((regel) => regel.includes('ongetrackt'));
+    const regels = r.stderr.split('\n').filter((regel) => regel.includes('untracked'));
     expect(regels).toHaveLength(1);
     const regel = regels[0] ?? '';
     expect(regel).toContain('git add');
     for (const pad of TELT) expect(regel).toContain(pad);
     for (const pad of TELT_NIET) expect(r.stderr + r.stdout).not.toContain(pad);
     // stdout stays the facts output itself (meting-stuurt/AC-4 measures it as feitenBytes).
-    expect(r.stdout).not.toContain('ongetrackt');
+    expect(r.stdout).not.toContain('untracked');
   });
 
   test('ratchet: genegeerde bestanden niet, paden met een spatie wel; na tien paden ingekort', async () => {
@@ -106,10 +106,10 @@ describe('ongetrackt-melding', () => {
 
     const melding = (await run?.())?.[0] ?? '';
 
-    expect(melding).toContain('12 bestand(en)');
+    expect(melding).toContain('12 file(s)');
     expect(melding).toContain('test/scripts/met spatie.test.ts');
     expect(melding).not.toContain('genegeerd/');
-    expect(melding).toContain('… en 2 meer');
+    expect(melding).toContain('… and 2 more');
   });
 
   test('feiten specs --json: stdout blijft JSON, de melding staat op stderr', () => {
@@ -121,7 +121,7 @@ describe('ongetrackt-melding', () => {
     expect(() => {
       JSON.parse(r.stdout);
     }).not.toThrow();
-    expect(r.stderr).toContain('ongetrackt');
+    expect(r.stderr).toContain('untracked');
   });
 
   test('feiten specs: zonder ongetrackte telbestanden geen regel met ongetrackt', () => {
@@ -130,6 +130,6 @@ describe('ongetrackt-melding', () => {
     const r = spawnSync('node', [FEITEN, 'specs'], { cwd: dir, encoding: 'utf8' });
 
     expect(r.status).toBe(0);
-    expect(r.stdout + r.stderr).not.toContain('ongetrackt');
+    expect(r.stdout + r.stderr).not.toContain('untracked');
   });
 });

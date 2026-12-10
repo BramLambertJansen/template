@@ -40,7 +40,7 @@ n/a — no external service.
 ## Reuse and UX
 
 No UI. New message of `check-docs`, verbatim, key `docs:<pad>:vervallen-in-template`:
-`<pad>: een vervallen of vervangen document staat niet in docs/template/ (R-CI-06); verhuis levende AC's naar een levende spec en verwijder het, git is de historie`.
+`<path>: a withdrawn or superseded document does not belong in docs/template/ (R-CI-06); move living ACs to a living spec and delete it, git is the history`.
 
 ## How it works
 

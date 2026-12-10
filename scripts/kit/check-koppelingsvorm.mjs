@@ -87,21 +87,21 @@ export function koppelingsmappen(root = '.') {
 /** @param {Item} item @returns {string[]} */
 function vormFouten(item) {
   const map = `${DIR}/${item.naam}`;
-  const fouten = item.symlinks.map((pad) => `${map}/${pad}: symlink; gebruik een gewoon bestand of een gewone map`);
+  const fouten = item.symlinks.map((pad) => `${map}/${pad}: symlink; use a plain file or a plain directory`);
   const symlinks = new Set(item.symlinks);
   for (const [deel, soort] of Object.entries(ONDERDELEN)) {
     const gevonden = item.onderdelen.find((o) => o.naam === deel);
-    if (gevonden === undefined) fouten.push(`${map}: ${deel} ontbreekt (vaste vorm: spec koppelingsvorm)`);
+    if (gevonden === undefined) fouten.push(`${map}: ${deel} is missing (fixed shape: spec koppelingsvorm)`);
     else if (gevonden.soort !== soort && !symlinks.has(deel)) {
-      fouten.push(`${map}: ${deel} moet een ${soort} zijn, niet een ${gevonden.soort}`);
+      fouten.push(`${map}: ${deel} must be a ${soort}, not a ${gevonden.soort}`);
     }
   }
   for (const onderdeel of item.onderdelen) {
     if (!(onderdeel.naam in ONDERDELEN) && !symlinks.has(onderdeel.naam))
-      fouten.push(`${map}: ${onderdeel.naam} hoort niet in de vaste vorm`);
+      fouten.push(`${map}: ${onderdeel.naam} does not belong in the fixed shape`);
   }
   const fixtures = item.onderdelen.find((o) => o.naam === 'fixtures');
-  if (fixtures?.soort === 'map' && item.fixtures === 0) fouten.push(`${map}: fixtures zonder bestand`);
+  if (fixtures?.soort === 'map' && item.fixtures === 0) fouten.push(`${map}: fixtures without a file`);
   return [...fouten, ...contractFouten(item, map)];
 }
 
@@ -110,9 +110,9 @@ function contractFouten(item, map) {
   if (item.contract === null) return [];
   const fouten = [];
   if (!item.contract.includes('describeContract('))
-    fouten.push(`${map}/contract.test.ts: roept describeContract( niet aan`);
+    fouten.push(`${map}/contract.test.ts: does not call describeContract(`);
   if (!item.contract.includes(`'${item.naam}'`) && !item.contract.includes(`"${item.naam}"`)) {
-    fouten.push(`${map}/contract.test.ts: noemt de mapnaam '${item.naam}' niet als letterlijke tekst`);
+    fouten.push(`${map}/contract.test.ts: does not name the directory name '${item.naam}' as literal text`);
   }
   return fouten;
 }
@@ -126,18 +126,18 @@ export function koppelingsvormFouten({ items, names }) {
   const fouten = [];
   for (const item of items) {
     const pad = `${DIR}/${item.naam}`;
-    if (item.soort === 'symlink') fouten.push(`${pad}: symlink; gebruik een gewone map`);
-    else if (item.soort === 'bestand') fouten.push(`${pad}: los bestand; alleen index.ts en een map per koppeling`);
+    if (item.soort === 'symlink') fouten.push(`${pad}: symlink; use a plain directory`);
+    else if (item.soort === 'bestand') fouten.push(`${pad}: loose file; only index.ts and a directory per integration`);
     else {
-      if (!NAAM.test(item.naam)) fouten.push(`${pad}: mapnaam buiten het patroon ${String(NAAM)}`);
-      if (!names.includes(item.naam)) fouten.push(`${pad}: niet geregistreerd in ${DIR}/index.ts`);
+      if (!NAAM.test(item.naam)) fouten.push(`${pad}: directory name outside the pattern ${String(NAAM)}`);
+      if (!names.includes(item.naam)) fouten.push(`${pad}: not registered in ${DIR}/index.ts`);
       fouten.push(...vormFouten(item));
     }
   }
   const mappen = new Set(items.filter((item) => item.soort === 'map').map((item) => item.naam));
   for (const name of names) {
     if (!mappen.has(name))
-      fouten.push(`${DIR}/${name}: geregistreerd maar zonder map (vaste vorm: spec koppelingsvorm)`);
+      fouten.push(`${DIR}/${name}: registered but without a directory (fixed shape: spec koppelingsvorm)`);
   }
   return fouten;
 }

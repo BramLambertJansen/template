@@ -136,15 +136,15 @@ describe('template-repo/AC-9: planAppInit volgt template.repository', () => {
     const dir = kopie(gatesTekst({ template: null, onderhoud: TEMPLATE }));
 
     expect(() => planAppInit(dir, options)).toThrow(AppInitError);
-    expect(() => planAppInit(dir, options)).toThrow('.claude/gates.json: template.repository ontbreekt');
+    expect(() => planAppInit(dir, options)).toThrow('.claude/gates.json: template.repository is missing');
   });
 
   test('template-repo/AC-9: zonder template én zonder onderhoud stopt het ook, met en zonder --owner', () => {
     const dir = kopie(gatesTekst({ template: null, onderhoud: null }));
 
-    expect(() => planAppInit(dir, options)).toThrow('.claude/gates.json: template.repository ontbreekt');
+    expect(() => planAppInit(dir, options)).toThrow('.claude/gates.json: template.repository is missing');
     expect(() => planAppInit(dir, { ...options, owner: 'acme/beheer' })).toThrow(
-      '.claude/gates.json: template.repository ontbreekt',
+      '.claude/gates.json: template.repository is missing',
     );
   });
 
@@ -160,7 +160,7 @@ describe('template-repo/AC-9: planAppInit volgt template.repository', () => {
   test('template-repo/AC-9: een onderhoud-regel voor een andere repo dan template.repository geeft de bestaande fout', () => {
     const dir = kopie(gatesTekst({ template: TEMPLATE, onderhoud: FORK }));
 
-    expect(() => planAppInit(dir, options)).toThrow(/onderhoud-regel/);
+    expect(() => planAppInit(dir, options)).toThrow(/maintenance line/);
   });
 
   test('template-repo/AC-9: stopt vóór er iets in het plan staat: er verandert niets op schijf', () => {
@@ -203,7 +203,7 @@ describe('template-repo/AC-9: de app:init-CLI', () => {
     const gates = gatesTekst({ template: null, onderhoud: TEMPLATE });
     const uitslag = cli(gates);
 
-    expect(uitslag.stderr).toContain('✗ app:init: .claude/gates.json: template.repository ontbreekt');
+    expect(uitslag.stderr).toContain('✗ app:init: .claude/gates.json: template.repository is missing');
     expect(uitslag.status).toBe(1);
     expect(readFileSync(path.join(uitslag.dir, '.claude/gates.json'), 'utf8')).toBe(gates);
     expect(readFileSync(path.join(uitslag.dir, 'package.json'), 'utf8')).toContain('"name": "app-template"');

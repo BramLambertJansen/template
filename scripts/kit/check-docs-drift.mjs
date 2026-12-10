@@ -22,7 +22,7 @@ function srcWaarschuwing(paden) {
   const code = paden.filter((pad) => pad.startsWith('src/') && !TEST.test(pad) && !GEGENEREERD.has(pad));
   const docs = paden.some((pad) => pad.startsWith('docs/') || pad === 'CHANGELOG.md');
   if (code.length === 0 || docs) return null;
-  return `src/ wijzigt (${code.length} bestand${code.length === 1 ? '' : 'en'}) zonder wijziging in docs/ of CHANGELOG.md; raakt dit gedrag, API of conventies, werk dan de doc in deze PR bij`;
+  return `src/ changes (${code.length} file${code.length === 1 ? '' : 's'}) without a change in docs/ or CHANGELOG.md; if this touches behaviour, API or conventions, update the doc in this PR`;
 }
 
 /**
@@ -34,7 +34,7 @@ function fragmentWaarschuwing(paden) {
     (pad) => !pad.startsWith('docs/') && !pad.startsWith('test/') && !TEST.test(pad) && !GEGENEREERD.has(pad),
   );
   if (!merkbaar || paden.some((pad) => pad.startsWith(`${FRAGMENT_MAP}/`))) return null;
-  return `geen changelogfragment in ${FRAGMENT_MAP}/; voeg er een toe als een app of gebruiker deze wijziging merkt`;
+  return `no changelog fragment in ${FRAGMENT_MAP}/; add one if an app or a user would notice this change`;
 }
 
 /**
@@ -75,13 +75,13 @@ export function driftVanRepo(root = '.', base = BASE) {
     const afsplitsing = git(['merge-base', base, 'HEAD']).trim();
     return driftWaarschuwing(git(['diff', '--name-only', '-z', afsplitsing]).split('\0').filter(Boolean), { template });
   } catch {
-    return `${base.replace(/^refs\/remotes\//, '')} is niet te lezen; docs-drift niet gecontroleerd (git fetch origin main of fetch-depth: 0)`;
+    return `${base.replace(/^refs\/remotes\//, '')} cannot be read; docs-drift not checked (git fetch origin main or fetch-depth: 0)`;
   }
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const waarschuwing = driftVanRepo();
-  if (waarschuwing === null) console.info('✓ check:docs-drift: docs sluiten aan op de wijziging in src/');
+  if (waarschuwing === null) console.info('✓ check:docs-drift: docs match the change in src/');
   else
     console.warn(
       process.env['GITHUB_ACTIONS'] === 'true' ? `::warning::${waarschuwing}` : `⚠ check:docs-drift: ${waarschuwing}`,

@@ -1236,7 +1236,7 @@ describe('opslagmap: METRICS_DIR beside METING_DIR', () => {
 describe('bewakingMeldingIn: the clash of METING_DIR and METRICS_DIR', () => {
   const dutch = pairOf('METING_DIR').dutch;
   const english = pairOf('METING_DIR').english;
-  const WARNING = 'projecthooks uit .claude/settings.json draaien niet';
+  const WARNING = 'project hooks from .claude/settings.json do not run';
   const session = { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'expand-kit-l' };
   const emptyStore = (): string => {
     const dir = mkdtempSync(path.join(tmpdir(), 'expand-kit-store-'));

@@ -156,14 +156,14 @@ function itemMeldingen(item, kader) {
   if (!heeftBewijs(item, kader))
     meldingen.push({
       key: `roadmap:bewijs:${item.regel}`,
-      message: `${ROADMAP}:${item.regel}: vinkje zonder bewijs; zet er een testpad, checknaam (pnpm …) of PR-nummer (#…) achter`,
+      message: `${ROADMAP}:${item.regel}: checkmark without evidence; put a test path, check name (pnpm …) or PR number (#…) after it`,
     });
   const genoemd = new Set(backtickTokens(zonderDoorgehaald(item.tekst)).filter((token) => looksLikePath(token)));
   for (const pad of genoemd)
     if (!bestaat(pad, kader.bestanden))
       meldingen.push({
         key: `roadmap:pad:${item.regel}:${pad}`,
-        message: `${ROADMAP}:${item.regel}: vinkje noemt \`${pad}\`, dat niet bestaat`,
+        message: `${ROADMAP}:${item.regel}: checkmark names \`${pad}\`, which does not exist`,
       });
   return meldingen;
 }
@@ -187,7 +187,7 @@ function specMeldingen({ basis, head, dekking }) {
       return [
         {
           key: `spec:roadmap:${bestand}`,
-          message: `${bestand}: wordt in deze PR volledig gebouwd en noemt ${verwijzing}, maar ${ROADMAP} wijzigt niet in deze PR`,
+          message: `${bestand}: is fully built in this PR and names ${verwijzing}, but ${ROADMAP} does not change in this PR`,
         },
       ];
     });
@@ -258,11 +258,11 @@ function sectieMeldingen({ items, secties }) {
   if (open.length > MAX_NU_OPEN)
     meldingen.push({
       key: 'roadmap:nu-open',
-      message: `${ROADMAP}: ${open.length} open items onder ## Nu, maximaal ${MAX_NU_OPEN}; rond eerst iets af of verplaats het naar ## Volgende`,
+      message: `${ROADMAP}: ${open.length} open items under ## Now, at most ${MAX_NU_OPEN}; finish something first or move it to ## Next`,
     });
   for (const item of items)
     if (secties[item.regel - 1] === 'Geparkeerd' && !/\S/.test(fieldValue('terug als:', item.delen) ?? ''))
-      meldingen.push(regelMelding(item.regel, 'geparkeerd', 'geparkeerd item zonder `terug als:` met een voorwaarde'));
+      meldingen.push(regelMelding(item.regel, 'geparkeerd', 'parked item without `terug als:` with a condition'));
   return meldingen;
 }
 
@@ -288,7 +288,7 @@ function aanleidingMeldingen({ items, regels, secties }, basisTekst, bestanden) 
       regelMelding(
         item.regel,
         'aanleiding',
-        'nieuw open item zonder `aanleiding:` met #nummer, bestaand pad of meting',
+        'new open item without `aanleiding:` with a #number, an existing path or metrics',
       ),
     );
 }
@@ -303,7 +303,7 @@ function structuurMeldingen({ basis, head }) {
   const basisTekst = basis.lees(ROADMAP);
   if (!heeftNu(tekst))
     return heeftNu(basisTekst ?? '')
-      ? [{ key: 'roadmap:structuur', message: `${ROADMAP}: structuur verwijderd; de kop ## Nu ontbreekt (ADR 0046)` }]
+      ? [{ key: 'roadmap:structuur', message: `${ROADMAP}: structure removed; no heading ## Now (ADR 0046)` }]
       : [];
   const regels = tekst.split('\n');
   const roadmap = { items: leesItems(tekst), regels, secties: sectiePerRegel(regels) };
@@ -311,13 +311,13 @@ function structuurMeldingen({ basis, head }) {
   return [
     ...VEREISTE_KOPPEN.filter((naam) => !koppen.has(naam)).map((naam) => ({
       key: `roadmap:kop:${naam}`,
-      message: `${ROADMAP}: vereiste kop ## ${naam} ontbreekt (ADR 0046)`,
+      message: `${ROADMAP}: required heading ## ${naam} is missing (ADR 0046)`,
     })),
     ...bothHeadings(ROADMAP, regels),
     ...sectieMeldingen(roadmap),
     ...regels.flatMap((regel, index) =>
       isDatedState(regel)
-        ? [regelMelding(index + 1, 'stand', 'gedateerd statusproza (Stand <datum>); status hoort in de PR')]
+        ? [regelMelding(index + 1, 'stand', 'dated status prose (State <date>); status belongs in the PR')]
         : [],
     ),
     ...aanleidingMeldingen(roadmap, basisTekst, head.bestanden),
@@ -386,7 +386,7 @@ export function roadmapVanRepo(root = '.', base = BASE) {
     return [
       {
         key: 'roadmap:basis',
-        message: `${base.replace(/^refs\/remotes\//, '')} is niet te lezen; roadmap-vinkjes niet gecontroleerd (git fetch origin main of fetch-depth: 0)`,
+        message: `${base.replace(/^refs\/remotes\//, '')} cannot be read; roadmap checkmarks not checked (git fetch origin main or fetch-depth: 0)`,
       },
     ];
   // A first commit without a parent: nothing to compare.
@@ -437,5 +437,5 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     for (const { message } of meldingen) console.error(`${voorvoegsel}${message}`);
     process.exit(1);
   }
-  console.info('✓ check:roadmap: elk nieuw vinkje en elke gebouwde spec verwijst naar bewijs');
+  console.info('✓ check:roadmap: every new checkmark and every built spec points to evidence');
 }

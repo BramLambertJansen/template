@@ -40,13 +40,13 @@ In an app `.claude/gates.json` belongs to the template: a template update overwr
   - `codeowners.mjs` (`main` and `codeownersTekst`) and `feiten.mjs pad`: read the app file from the worktree if it exists and use `samengevoegd`. The header of the generated CODEOWNERS (`KOP`) also names `.claude/gates.app.json`.
   - Not changed: `app-init.mjs` (runs once on a fresh template copy, and there an app file is red) and `document-status.mjs` (`loadConfig(tekst)` works with the default `null`).
 - **check-docs, new rules** (key `docs:gates-app:<…>`, text after `.claude/gates.app.json: `):
-  - `onbekende sleutel <x>` for a key next to `$comment` and `paden`; `paden is geen object`;
-  - the same row rules as `gates.json` (unknown column or value, `rij zonder kolom`, `een glob begint niet met !`, duplicate key in the raw text);
-  - `paden.<glob>: altijdVragen kan alleen in de template (vloer en ask-spiegel); gebruik voorReview met besluit-pr`;
-  - `paden.<glob>: besluit agent kan alleen in de template`;
-  - `paden.<glob>: staat al in .claude/gates.json; scherp aan met een eigen glob`;
-  - `bestaat in de template zelf (onderhoud.repository staat in .claude/gates.json); app-rijen horen in een app` (in the template every app file is red: maintenance mode would turn an app row with voorReview into a notice);
-  - the consistency rule `schrijven <niveau> met besluit agent` lapses here because of the rule about `agent`.
+  - `unexpected key name <x>` for a key next to `$comment` and `paden`; `paden is no object`;
+  - the same row rules as `gates.json` (unknown column or value, `rij zonder kolom`, `a glob does not start with !`, duplicate key in the raw text);
+  - `paden.<glob>: altijdVragen is possible only in the template (floor and ask mirror); use voorReview with besluit-pr`;
+  - `paden.<glob>: besluit agent is possible only in the template`;
+  - `paden.<glob>: is already in .claude/gates.json; narrow it with an own glob`;
+  - `exists in the template itself (onderhoud.repository is in .claude/gates.json); app rows belong in an app` (in the template every app file is red: maintenance mode would turn an app row with voorReview into a notice);
+  - the consistency rule `schrijven <niveau> with besluit agent` lapses here because of the rule about `agent`.
 - **Floor.** `.claude/gates.app.json` goes into `VLOER` (`padtabel.mjs`): an own row in `.claude/gates.json` with `altijdVragen` and `besluit-pr`, an Edit rule in the `ask` of `.claude/settings.json` and a line in `.github/CODEOWNERS` (generated). That way the file is protected in the template and in every app like `gates.json`, also before it exists.
 - **facts.** `feiten.mjs pad <pad>` names a source from the app file as `<glob> (app)`: the glob is in `appGlobs(app)`.
 - **CODEOWNERS.** `codeownersTekst` on the merged object; the order (first `*`, then `agent` rows, then the rest) still holds, so an app row with decision `eigenaar` or `besluit-pr` on a `src/**` path gets the owner back.
