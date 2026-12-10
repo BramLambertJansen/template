@@ -316,7 +316,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 - `src/core/shared/cursor.ts`: the comment says "cursor in the URL"; that becomes "cursor only in the TanStack Query query" (OV-1).
 - List query helpers (#662), per path with the level from `feiten.mjs pad`:
   - `src/core/api/route/list-query.ts` (new) and `src/core/api/route/list-query.test.ts`: write `gate` (`src/core/**`), owner decides. The
-    developer writes the code with the message "noem het in de PR", the tester writes the test (R-WORK-10).
+    developer writes the code with the message "name it in the PR", the tester writes the test (R-WORK-10).
   - `eslint.config.js` (rail `lijstquery` in `ruleNames` and a `restrict(...)` block): write `voorReview`, owner decides. Only the
     main session writes this (R-ROLE-02). A new lint rule from the PR itself is a notice for `pnpm ratchet`, not an error (R-CI-02).
   - `scripts/kit/templates/route.ts.tmpl`, `scripts/kit/templates/spec.md.tmpl`: write `voorReview`, owner decides. Only the

@@ -452,7 +452,7 @@ exist: the agent has the owner's login, so GitHub only stops a mistake (ruleset:
 ADR 0093, R-ROLE-10). Sandbox and CI stay necessary for unclassified programs.
 
 A `voorReview` path the developer does not write (in maintenance mode outside `altijdVragen` it does, with a notice); another
-gate path it does, with the notice "noem het in de PR" (R-WORK-10).
+gate path it does, with the notice "name it in the PR" (R-WORK-10).
 Core can be developed exclusively in the template itself. App extensions keep going through registration and app
 code. Tests and safeguards keep their existing protection.
 

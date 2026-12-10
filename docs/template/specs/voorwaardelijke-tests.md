@@ -40,7 +40,7 @@ n/a — no external service; the counter only reads test files in the repo.
 
 ## Reuse and UX
 
-n/a — no UI. Existing messages stay: the role gate gives `een test skippen alleen met akkoord van de eigenaar`,
+n/a — no UI. Existing messages stay: the role gate gives `skip a test only with approval of the owner`,
 `check-document-status` gives `tests skippen vraagt afzonderlijk eigenaarakkoord`.
 
 ## Acceptance criteria

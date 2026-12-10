@@ -118,7 +118,7 @@ n/a — no external service.
   - #960, only for the developer, after every refusal of `git cherry-pick`, `git apply`, `git format-patch` or
     `git merge`, whatever the reason: `taking over from a commit works with git checkout <sha> -- <paths> (explicit paths),
     otherwise the main session does it (spec rolhek-leerpunten/AC-9)`
-  - #960, after `is een bestaande test` if `bestaand` gives `'zonder-origin'`: `(origin/main and the anchor unreadable,
+  - #960, after `is an existing test` if `bestaand` gives `'zonder-origin'`: `(origin/main and the anchor unreadable,
     so every test file counts as existing: run git fetch origin) (spec rolhek-leerpunten/AC-10)`
 
 ## Acceptance criteria
@@ -233,19 +233,19 @@ PR 2, messages without widening (#962, #960, #958):
   Test: `test/hooks/werkstraat-netwerkvorm-drift.test.ts`
 - **rolhek-leerpunten/AC-8**
   - New behaviour: if a network form is refused in a command with more than one segment (such as
-    `printf 'x' > msg.txt && git add a.ts && git commit -F msg.txt`), the refusal holds "niets van dit commando
-    is uitgevoerd".
+    `printf 'x' > msg.txt && git add a.ts && git commit -F msg.txt`), the refusal holds "nothing of this command
+    ran".
   - Regression: a bare `MISE_STATE_DIR=… git commit -F msg.txt` stays refused, without that text.
   Test: `test/hooks/rolhek-netwerkvorm.test.ts`
 - **rolhek-leerpunten/AC-9**
   - New behaviour: every refusal of `git cherry-pick`, `git apply`, `git format-patch` or `git merge` for the
     developer ends with the #960 takeover text, whatever the reason. That also applies to the own refusal of merge
-    (`git merge doet de hoofdsessie`). Measured rows: `git cherry-pick abc1234`, `git apply p.patch` and `git merge feat/y`.
+    (`git merge is done by the main session`). Measured rows: `git cherry-pick abc1234`, `git apply p.patch` and `git merge feat/y`.
   - Regression:
     - tester, reviewer and the main session do not get the text for the same commands;
     - `git checkout abc1234 -- src/a.ts test/a.test.ts` passes, with `bestaand` `false` for `test/a.test.ts` (example);
-    - counter row: `git checkout abc1234 -- test/bestaand.test.ts` with `bestaand` `true` stays refused, with "is een
-      bestaande test";
+    - counter row: `git checkout abc1234 -- test/bestaand.test.ts` with `bestaand` `true` stays refused, with "is an
+      existing test";
     - `git checkout abc1234 -- .claude/settings.json` and `git checkout abc1234 -- lefthook.yml` (self-loading) stay
       refused;
     - `git format-patch -1 abc1234` passes.
@@ -255,7 +255,7 @@ PR 2, messages without widening (#962, #960, #958):
     `test/x/nieuw.test.ts` (example) stays, with the #960 fetch text after it.
   - Regression:
     - with `bestaand` `false` (the file is on disk, is untracked and is not on the tip of the anchor or of
-      `origin/main`) there is no "is een bestaande test";
+      `origin/main`) there is no "is an existing test";
     - with `bestaand` `true` the refusal stays, without the fetch text.
   Test: `test/hooks/rolhek-nieuwe-test.test.ts`
 - **rolhek-leerpunten/AC-11** — New behaviour. `.claude/agents/developer.md` says that tests and implementation go together in one

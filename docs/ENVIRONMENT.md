@@ -215,9 +215,9 @@ During a session it does not move along with `main`. You notice that with `pnpm 
 (ADR 0098; there the refusal ends with "(ADR 0098)"): the role gate lets them through only if `scripts/`, `rails/` and
 the host files (`package.json`, `.npmrc`, …) in the worktree are equal to the merge base with the anchor (`trustedMerge` in
 `rails/hooks/lib/runner-authority.mjs`). If after the session start a PR lands on `main` that changes one of those paths, and the
-worktree is at or beyond that new `main`, the role gate refuses with "scripts, rails en hostbestanden … gelijk aan het anker
+worktree is at or beyond that new `main`, the role gate refuses with "scripts, rails and host files … equal to the anchor
 (ADR 0069)", also from a clean copy of `main`. If the worktree is equal to `origin/main` and only the anchor lags behind,
-the refusal says so ("het anker loopt achter op origin/main", lesson #888); a new session, `/clear` or `/compact`
+the refusal says so ("the anchor is behind origin/main", lesson #888); a new session, `/clear` or `/compact`
 sets the anchor again. Trying again does not help. Compare the anchor with the remote:
 
 1. In the session or your own terminal, in the root of the worktree that gave the refusal (for a linked worktree that worktree itself, not
