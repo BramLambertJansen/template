@@ -46,7 +46,7 @@ function verdict(command: string, role?: string): Verdict {
 
 const REVIEWER = 'reviewer';
 
-describe('rolhek-lezen/AC-1: de leeslijst van de reviewer', () => {
+describe('rolhek-lezen/AC-1: the read list of the reviewer', () => {
   test.each([
     // git ls-files: flagless, paths after `--`
     'git ls-files',
@@ -93,11 +93,11 @@ describe('rolhek-lezen/AC-1: de leeslijst van de reviewer', () => {
     'pnpm meting --schaduw --json',
     'pnpm meting --schaduw --branch feat/x',
     'pnpm meting --json --branch claude/rolhek-lezen --sessie s_01:x',
-  ])('toegestaan: %s', (command) => {
+  ])('allowed: %s', (command) => {
     expect(verdict(command, REVIEWER)).toBe('allow');
   });
 
-  test('schaduwmodus/AC-20: de reviewer mag pnpm meting --schaduw draaien, ook met --json of --branch <naam>', () => {
+  test('schaduwmodus/AC-20: the reviewer may run pnpm meting --schaduw, also with --json or --branch <name>', () => {
     for (const command of [
       'pnpm meting --schaduw',
       'pnpm meting --schaduw --json',
@@ -134,20 +134,20 @@ describe('rolhek-lezen/AC-1: de leeslijst van de reviewer', () => {
     { name: 'issue view --web', command: 'gh issue view 5 --web', basis: 'gh issue view 5' },
     { name: 'issue view -w', command: 'gh issue view 5 -w', basis: 'gh issue view 5' },
     {
-      name: '--comments heeft geen waarde',
+      name: '--comments has no value',
       command: 'gh issue view 5 --comments --web',
       basis: 'gh issue view 5 --comments',
     },
-    { name: '--log heeft geen waarde', command: 'gh run view 1 --log --web', basis: 'gh run view 1 --log' },
+    { name: '--log has no value', command: 'gh run view 1 --log --web', basis: 'gh run view 1 --log' },
     { name: 'run view --web', command: 'gh run view 1 --web', basis: 'gh run view 1' },
     { name: 'issue list --web', command: 'gh issue list --web', basis: 'gh issue list' },
     { name: 'run list --web', command: 'gh run list --web', basis: 'gh run list' },
     { name: 'issue view -R', command: 'gh issue view 5 -R o/r', basis: 'gh issue view 5' },
     { name: 'issue view --repo', command: 'gh issue view 5 --repo o/r', basis: 'gh issue view 5' },
     { name: 'issue list --repo=', command: 'gh issue list --repo=o/r', basis: 'gh issue list' },
-    { name: 'run view -R vóór de actie', command: 'gh -R o/r run view 1', basis: 'gh run view 1' },
+    { name: 'run view -R before the action', command: 'gh -R o/r run view 1', basis: 'gh run view 1' },
     { name: 'run list --repo', command: 'gh run list --repo o/r', basis: 'gh run list' },
-    { name: 'gh api (lezen)', command: 'gh api repos/o/r/issues/5', basis: 'gh issue view 5' },
+    { name: 'gh api (read)', command: 'gh api repos/o/r/issues/5', basis: 'gh issue view 5' },
     { name: 'gh api (runs)', command: 'gh api repos/o/r/actions/runs/1', basis: 'gh run view 1' },
     // other actions of the same groups
     { name: 'issue create', command: 'gh issue create --title x', basis: 'gh issue list' },
@@ -159,29 +159,29 @@ describe('rolhek-lezen/AC-1: de leeslijst van de reviewer', () => {
     // --jq only with paths: no jq functions such as env (tokens from the environment)
     { name: '--jq env', command: 'gh issue view 5 --jq env', basis: 'gh issue view 5 --jq .title' },
     { name: '--jq .x,env', command: 'gh run view 1 --jq .x,env', basis: 'gh run view 1 --jq .x,.y' },
-    { name: '--jq zonder punt', command: 'gh issue list --jq length', basis: 'gh issue list --jq .title' },
+    { name: '--jq without a dot', command: 'gh issue list --jq length', basis: 'gh issue list --jq .title' },
     // attached values and clusters are not in the list
     { name: '--json=…', command: 'gh issue view 5 --json=title', basis: 'gh issue view 5 --json title' },
     { name: '--limit=…', command: 'gh issue list --limit=5', basis: 'gh issue list --limit 5' },
-    { name: 'korte -L5', command: 'gh issue list -L5', basis: 'gh issue list --limit 5' },
-    { name: 'korte -l', command: 'gh issue list -l bug', basis: 'gh issue list --label bug' },
-    { name: 'korte -s', command: 'gh issue list -s open', basis: 'gh issue list --state open' },
-    { name: 'korte -q', command: 'gh run view 1 -q .x', basis: 'gh run view 1 --jq .x' },
+    { name: 'short -L5', command: 'gh issue list -L5', basis: 'gh issue list --limit 5' },
+    { name: 'short -l', command: 'gh issue list -l bug', basis: 'gh issue list --label bug' },
+    { name: 'short -s', command: 'gh issue list -s open', basis: 'gh issue list --state open' },
+    { name: 'short -q', command: 'gh run view 1 -q .x', basis: 'gh run view 1 --jq .x' },
     { name: 'run view -v', command: 'gh run view 1 -v', basis: 'gh run view 1' },
     { name: 'run view --exit-status', command: 'gh run view 1 --exit-status', basis: 'gh run view 1' },
     { name: 'run view --attempt', command: 'gh run view 1 --attempt 2', basis: 'gh run view 1' },
     // `--search` is in the list since AC-16; an expanded value stays closed.
     {
-      name: 'issue list --search met geëxpandeerde waarde',
+      name: 'issue list --search with an expanded value',
       command: 'gh issue list --search "$X"',
       basis: 'gh issue list --search x',
     },
     { name: 'leespad --ref=…', command: 'pnpm leespad --ref=main', basis: 'pnpm leespad --ref main' },
-    { name: 'leespad onbekende vlag', command: 'pnpm leespad --write', basis: 'pnpm leespad' },
+    { name: 'leespad unknown flag', command: 'pnpm leespad --write', basis: 'pnpm leespad' },
     { name: 'meting --branch=…', command: 'pnpm meting --branch=x', basis: 'pnpm meting --branch x' },
-    { name: 'meting onbekende vlag', command: 'pnpm meting --write', basis: 'pnpm meting' },
+    { name: 'meting unknown flag', command: 'pnpm meting --write', basis: 'pnpm meting' },
     { name: 'meting cluster', command: 'pnpm meting -jh', basis: 'pnpm meting --json' },
-    { name: 'pnpm-optie vóór het script', command: 'pnpm -s meting --json', basis: 'pnpm meting --json' },
+    { name: 'pnpm option before the script', command: 'pnpm -s meting --json', basis: 'pnpm meting --json' },
     { name: 'pnpm run meting', command: 'pnpm run meting --json', basis: 'pnpm meting --json' },
     // git ls-files is flagless
     { name: 'ls-files -o', command: 'git ls-files -o', basis: 'git ls-files' },
@@ -191,24 +191,24 @@ describe('rolhek-lezen/AC-1: de leeslijst van de reviewer', () => {
     { name: 'ls-files -C3', command: 'git ls-files -C3', basis: 'git ls-files' },
     { name: 'ls-files -efoo', command: 'git ls-files -efoo', basis: 'git ls-files' },
     { name: 'ls-files -nOvim', command: 'git ls-files -nOvim', basis: 'git ls-files' },
-    { name: 'git-optie vóór ls-files', command: 'git -C /tmp ls-files', basis: 'git ls-files' },
+    { name: 'git option before ls-files', command: 'git -C /tmp ls-files', basis: 'git ls-files' },
     // values with characters with which the shell of pnpm can run something
-    { name: 'waarde met $', command: "pnpm meting --branch '$(touch x)'", basis: 'pnpm meting --branch x' },
-    { name: 'waarde met backtick', command: "pnpm meting --sessie '`id`'", basis: 'pnpm meting --sessie x' },
-    { name: 'waarde met ;', command: "pnpm meting --branch 'a;touch x'", basis: 'pnpm meting --branch x' },
-    { name: 'waarde met spatie', command: "pnpm leespad --ref 'a b'", basis: 'pnpm leespad --ref x' },
+    { name: 'value with $', command: "pnpm meting --branch '$(touch x)'", basis: 'pnpm meting --branch x' },
+    { name: 'value with backtick', command: "pnpm meting --sessie '`id`'", basis: 'pnpm meting --sessie x' },
+    { name: 'value with ;', command: "pnpm meting --branch 'a;touch x'", basis: 'pnpm meting --branch x' },
+    { name: 'value with space', command: "pnpm leespad --ref 'a b'", basis: 'pnpm leespad --ref x' },
     {
-      name: 'waarde met enkel aanhalingsteken',
+      name: 'value with single quote',
       command: `pnpm meting --sessie "a'b"`,
       basis: 'pnpm meting --sessie x',
     },
-    { name: 'waarde met dubbel aanhalingsteken', command: `pnpm leespad --ref 'a"b'`, basis: 'pnpm leespad --ref x' },
-    { name: 'gh-waarde met spatie', command: "gh issue list --label 'a b'", basis: 'gh issue list --label x' },
-    { name: 'gh-waarde met $', command: "gh run view 1 --jq '$x'", basis: 'gh run view 1 --jq .x' },
+    { name: 'value with double quote', command: `pnpm leespad --ref 'a"b'`, basis: 'pnpm leespad --ref x' },
+    { name: 'gh value with space', command: "gh issue list --label 'a b'", basis: 'gh issue list --label x' },
+    { name: 'gh value with $', command: "gh run view 1 --jq '$x'", basis: 'gh run view 1 --jq .x' },
     // a second command or a redirection
-    { name: 'tweede commando', command: 'gh issue view 5; touch a', basis: 'gh issue view 5' },
-    { name: 'omleiding', command: 'gh run view 1 --log > log.txt', basis: 'gh run view 1 --log' },
-    { name: 'pipe naar een niet-lezer', command: 'gh run view 1 --log | node', basis: 'gh run view 1 --log' },
+    { name: 'second command', command: 'gh issue view 5; touch a', basis: 'gh issue view 5' },
+    { name: 'redirection', command: 'gh run view 1 --log > log.txt', basis: 'gh run view 1 --log' },
+    { name: 'pipe to a non-reader', command: 'gh run view 1 --log | node', basis: 'gh run view 1 --log' },
   ])('$name → deny', ({ command, basis }) => {
     expect(verdict(basis, REVIEWER)).toBe('allow');
     expect(verdict(command, REVIEWER)).toBe('deny');
@@ -216,7 +216,7 @@ describe('rolhek-lezen/AC-1: de leeslijst van de reviewer', () => {
 
   // Edge cases: the refusal of git blame, wc and pipes points to a route that works (AC-10, at the bottom).
 
-  test('git show <ref>:<pad> blijft toegestaan', () => {
+  test('git show <ref>:<path> stays allowed', () => {
     expect(verdict('git show HEAD:src/api/server.ts', REVIEWER)).toBe('allow');
   });
 
@@ -225,7 +225,7 @@ describe('rolhek-lezen/AC-1: de leeslijst van de reviewer', () => {
     { command: './env git ls-files', basis: 'git ls-files' },
     { command: 'gh issue view $N', basis: 'gh issue view 5' },
     { command: 'pnpm meting --branch $B', basis: 'pnpm meting --branch x' },
-  ])('pad-wrapper of geëxpandeerd argument: $command → deny', ({ command, basis }) => {
+  ])('path wrapper or expanded argument: $command → deny', ({ command, basis }) => {
     expect(verdict(basis, REVIEWER)).toBe('allow');
     expect(verdict(command, REVIEWER)).toBe('deny');
   });
@@ -239,9 +239,9 @@ const ALLE_ROLLEN: readonly (string | undefined)[] = [
   'docs',
   'reviewer',
 ];
-const rolNaam = (role: string | undefined) => role ?? 'hoofdsessie';
+const rolNaam = (role: string | undefined) => role ?? 'main session';
 
-describe('rolhek-lezen/AC-2: git diff|log|show --output en git grep -O voor elke rol', () => {
+describe('rolhek-lezen/AC-2: git diff|log|show --output and git grep -O for every role', () => {
   const OUTPUT = [
     { command: 'git diff --output out.txt', basis: 'git diff' },
     { command: 'git diff --output=out.txt', basis: 'git diff' },
@@ -295,14 +295,14 @@ describe('rolhek-lezen/AC-2: git diff|log|show --output en git grep -O voor elke
       expect(verdict(command, role)).toBe('deny');
     });
     if (role !== REVIEWER)
-      test.each(GEEN_SCHRIJFOPTIE)('%s → niet geweigerd', (command) => {
+      test.each(GEEN_SCHRIJFOPTIE)('%s → not refused', (command) => {
         expect(verdict(command, role)).not.toBe('deny');
       });
-    test.each(GREP_PATROON)('%s → niet geweigerd', (command) => {
+    test.each(GREP_PATROON)('%s → not refused', (command) => {
       expect(verdict(command, role)).not.toBe('deny');
     });
     // `-eFOO` is no write option, but the reviewer allows no attached value (AC-6): own negative case.
-    test('git grep -eFOO → deny voor de reviewer, basis -e FOO slaagt', () => {
+    test('git grep -eFOO → deny for the reviewer, base -e FOO passes', () => {
       if (role === REVIEWER) {
         expect(verdict('git grep -e FOO', role)).toBe('allow');
         expect(verdict('git grep -eFOO', role)).toBe('deny');
@@ -321,7 +321,7 @@ describe('rolhek-lezen/AC-2: git diff|log|show --output en git grep -O voor elke
   });
 });
 
-describe('rolhek-lezen/AC-3: weigermelding en ongewijzigde leescommando’s', () => {
+describe('rolhek-lezen/AC-3: refusal message and unchanged read commands', () => {
   test.each([
     { command: 'gh issue view 5 --web', opties: ['--comments', '--json', '--jq'] },
     { command: 'gh issue list --web', opties: ['--label', '--state', '--limit', '--json', '--jq'] },
@@ -332,7 +332,7 @@ describe('rolhek-lezen/AC-3: weigermelding en ongewijzigde leescommando’s', ()
       command: 'pnpm meting --write',
       opties: ['--json', '--pr-tabel', '--trend', '--schaduw', '--help', '--branch', '--sessie'],
     },
-  ])('$command: de weigering noemt de toegestane opties', ({ command, opties }) => {
+  ])('$command: the refusal names the allowed options', ({ command, opties }) => {
     const melding = run(command, REVIEWER).deny.join('\n');
     for (const optie of opties) expect(melding).toContain(optie);
   });
@@ -351,12 +351,12 @@ describe('rolhek-lezen/AC-3: weigermelding en ongewijzigde leescommando’s', ()
     'node scripts/kit/feiten.mjs gates specs fase',
     // leesbudget/AC-9: reviewer.md prescribes `feiten.mjs hoofdstuk`, ADR 0064 point 2.
     'node scripts/kit/feiten.mjs hoofdstuk 9',
-  ])('blijft toegestaan voor de reviewer: %s', (command) => {
+  ])('stays allowed for the reviewer: %s', (command) => {
     expect(verdict(command, REVIEWER)).toBe('allow');
   });
 });
 
-describe('rolhek-lezen/AC-4: geen variabele vóór een commando van de reviewer', () => {
+describe('rolhek-lezen/AC-4: no variable before a command of the reviewer', () => {
   const BASIS = [
     'git ls-files',
     'git diff',
@@ -387,13 +387,13 @@ describe('rolhek-lezen/AC-4: geen variabele vóór een commando van de reviewer'
     expect(verdict(command, REVIEWER)).toBe('deny');
   });
 
-  test('LC_ALL=C git status → deny (basis git status slaagt)', () => {
+  test('LC_ALL=C git status → deny (base git status passes)', () => {
     expect(verdict('git status', REVIEWER)).toBe('allow');
     expect(verdict('LC_ALL=C git status', REVIEWER)).toBe('deny');
   });
 });
 
-describe('rolhek-lezen/AC-5: hoofdsessie, developer en tester ongewijzigd buiten AC-2', () => {
+describe('rolhek-lezen/AC-5: main session, developer and tester unchanged outside AC-2', () => {
   const LEZEN = [
     'git ls-files',
     'git ls-files -o',
@@ -410,7 +410,7 @@ describe('rolhek-lezen/AC-5: hoofdsessie, developer en tester ongewijzigd buiten
   describe.each([undefined, 'developer', 'tester'].map((role) => ({ role, naam: rolNaam(role) })))(
     '$naam',
     ({ role }) => {
-      test.each(LEZEN)('%s → allow zoals nu', (command) => {
+      test.each(LEZEN)('%s → allow as now', (command) => {
         expect(verdict(command, role)).toBe('allow');
       });
     },
@@ -429,7 +429,7 @@ function verdictIn(command: string, cwd: string): Verdict {
 }
 const melding = (command: string) => run(command, REVIEWER).deny.join('\n');
 
-describe('rolhek-lezen/AC-6 en rolhek-lezen/AC-7: git grep voor de reviewer', () => {
+describe('rolhek-lezen/AC-6 and rolhek-lezen/AC-7: git grep for the reviewer', () => {
   test.each([
     // every flag separately
     ...['-n', '-i', '-w', '-v', '-l', '-L', '-c', '--count', '-h', '-F', '-E', '-I'].map((v) => `git grep ${v} foo`),
@@ -449,8 +449,8 @@ describe('rolhek-lezen/AC-6 en rolhek-lezen/AC-7: git grep voor de reviewer', ()
     'git grep -n -e foo HEAD~1 -- src docs',
     'git grep -n foo -- src/api/server.ts',
     // AC-7: patterns
-    "git grep -n -F -e '7 dagen'",
-    "git grep -n '7 dagen'",
+    "git grep -n -F -e '7 days'",
+    "git grep -n '7 days'",
     'git grep -n -e "foo(bar)"',
     "git grep -n -e '^## '",
     "git grep -n -E -e 'a|b'",
@@ -461,7 +461,7 @@ describe('rolhek-lezen/AC-6 en rolhek-lezen/AC-7: git grep voor de reviewer', ()
     'git grep -e --no-index',
     'git grep -n -e -O -- docs',
     "git grep -n -F -e '.git/hooks'",
-  ])('toegestaan: %s', (command) => {
+  ])('allowed: %s', (command) => {
     expect(verdict(command, REVIEWER)).toBe('allow');
   });
 
@@ -473,35 +473,35 @@ describe('rolhek-lezen/AC-6 en rolhek-lezen/AC-7: git grep voor de reviewer', ()
     { name: '--untracked', command: 'git grep -n -e x --untracked' },
     { name: '--no-exclude-standard', command: 'git grep -n -e x --no-exclude-standard' },
     { name: '--recurse-submodules', command: 'git grep -n -e x --recurse-submodules' },
-    { name: '-f bestand', command: 'git grep -n -e x -f pat.txt' },
+    { name: '-f file', command: 'git grep -n -e x -f pat.txt' },
     { name: '-P', command: 'git grep -n -e x -P' },
     { name: '--threads 2', command: 'git grep -n -e x --threads 2' },
     { name: 'cluster -in', command: 'git grep -n -e x -in' },
-    { name: 'vastgeplakte waarde -C3', command: 'git grep -n -e x -C3' },
+    { name: 'attached value -C3', command: 'git grep -n -e x -C3' },
     { name: '--context=3', command: 'git grep -n -e x --context=3' },
     { name: '-C x', command: 'git grep -n -e x -C x' },
     { name: '-C 1000', command: 'git grep -n -e x -C 1000' },
     { name: '-A 1000', command: 'git grep -n -e x -A 1000' },
     { name: '-eFOO', command: 'git grep -n -eFOO' },
-    { name: 'pathspec-magie als los woord', command: "git grep -n -e x ':/docs'" },
-    { name: 'pathspec-magie met !', command: "git grep -n -e x ':!docs'" },
-    { name: 'patroon met newline', command: "git grep -n -e 'a\nb'" },
-    { name: 'patroon met tab', command: "git grep -n -e 'a\tb'" },
-    { name: 'geëxpandeerd patroon', command: 'git grep -n -e "$X"' },
-    { name: 'substitutie', command: 'git grep -n -e "$(cat f)"' },
+    { name: 'pathspec magic as a separate word', command: "git grep -n -e x ':/docs'" },
+    { name: 'pathspec magic with !', command: "git grep -n -e x ':!docs'" },
+    { name: 'pattern with newline', command: "git grep -n -e 'a\nb'" },
+    { name: 'pattern with tab', command: "git grep -n -e 'a\tb'" },
+    { name: 'expanded pattern', command: 'git grep -n -e "$X"' },
+    { name: 'substitution', command: 'git grep -n -e "$(cat f)"' },
     { name: 'backtick', command: 'git grep -n -e "`id`"' },
-    { name: 'globale -c vóór grep', command: 'git -c core.pager=less grep -n -e x' },
-    { name: 'globale --no-pager', command: 'git --no-pager grep -n -e x' },
-    { name: 'globale -C vóór grep', command: 'git -C /tmp grep -n -e x' },
-    { name: 'variabele vóór het commando', command: 'LC_ALL=C git grep -n -e x' },
-    { name: 'pipe naar een niet-lezer', command: 'git grep -n -e x | node' },
-    { name: 'omleiding', command: 'git grep -n -e x > out.txt' },
+    { name: 'global -c before grep', command: 'git -c core.pager=less grep -n -e x' },
+    { name: 'global --no-pager', command: 'git --no-pager grep -n -e x' },
+    { name: 'global -C before grep', command: 'git -C /tmp grep -n -e x' },
+    { name: 'variable before the command', command: 'LC_ALL=C git grep -n -e x' },
+    { name: 'pipe to a non-reader', command: 'git grep -n -e x | node' },
+    { name: 'redirection', command: 'git grep -n -e x > out.txt' },
   ])('$name → deny', ({ command }) => {
     expect(verdict('git grep -n -e x', REVIEWER)).toBe('allow');
     expect(verdict(command, REVIEWER)).toBe('deny');
   });
 
-  test('de weigering van een onbekende optie noemt de opties uit AC-6', () => {
+  test('the refusal of an unknown option names the options of AC-6', () => {
     expect(verdict('git grep -n -e x', REVIEWER)).toBe('allow');
     const tekst = melding('git grep -n -e x -P');
     for (const optie of ['-n', '-i', '-C <n>', '-e']) expect(tekst).toContain(optie);
@@ -516,7 +516,7 @@ describe('rolhek-lezen/AC-6 en rolhek-lezen/AC-7: git grep voor de reviewer', ()
   });
 
   // For the other roles git grep does not change.
-  test.each([undefined, 'developer', 'tester'])('%s: git grep blijft zoals nu', (role) => {
+  test.each([undefined, 'developer', 'tester'])('%s: git grep stays as now', (role) => {
     expect(verdict('git grep -n -e x', role)).not.toBe('deny');
     expect(verdict('git grep --no-index -e x', role)).not.toBe('deny');
   });
@@ -525,7 +525,7 @@ describe('rolhek-lezen/AC-6 en rolhek-lezen/AC-7: git grep voor de reviewer', ()
   // on, `git grep -e gh`, `-F -e 'api.github.com'` and `-F -e 'git credential'` go through (see the AC-18 block at the
   // bottom).
   test.each([{ command: "git grep -F -e 'gh pr merge'", basis: "git grep -F -e 'merge'" }])(
-    'vangnet: $command → deny',
+    'safety net: $command → deny',
     ({ command, basis }) => {
       expect(verdict(basis, REVIEWER)).toBe('allow');
       expect(verdict(command, REVIEWER)).toBe('deny');
@@ -533,7 +533,7 @@ describe('rolhek-lezen/AC-6 en rolhek-lezen/AC-7: git grep voor de reviewer', ()
   );
 });
 
-describe('rolhek-lezen/AC-8: globs bij git ls-files en git grep', () => {
+describe('rolhek-lezen/AC-8: globs with git ls-files and git grep', () => {
   test.each([
     "git ls-files -- '*.md'",
     "git ls-files -- 'docs/**'",
@@ -542,71 +542,74 @@ describe('rolhek-lezen/AC-8: globs bij git ls-files en git grep', () => {
     "git ls-files -- '.claude/**'",
     "git ls-files -- 'src/?.ts' 'docs/[ab].md'",
     "git grep -n -e x -- 'src/*.ts'",
-  ])('toegestaan: %s', (command) => {
+  ])('allowed: %s', (command) => {
     expect(verdict(command, REVIEWER)).toBe('allow');
   });
 
   test.each([
-    { name: 'onaangehaald *.md', command: 'git ls-files -- *.md', basis: 'git ls-files -- docs' },
+    { name: 'unquoted *.md', command: 'git ls-files -- *.md', basis: 'git ls-files -- docs' },
     { name: ':!docs', command: "git ls-files -- ':!docs'", basis: 'git ls-files -- docs' },
     { name: ':(attr:x)', command: "git ls-files -- ':(attr:x)'", basis: 'git ls-files -- docs' },
     { name: '/*', command: "git ls-files -- '/*'", basis: 'git ls-files -- docs' },
     { name: '~/*', command: "git ls-files -- '~/*'", basis: 'git ls-files -- docs' },
     { name: '../*', command: "git ls-files -- '../*'", basis: 'git ls-files -- docs' },
     { name: 'docs/../../*', command: "git ls-files -- 'docs/../../*'", basis: 'git ls-files -- docs' },
-    { name: ':!docs zonder --', command: "git ls-files ':!docs'", basis: 'git ls-files docs' },
-    { name: '/* zonder --', command: "git ls-files '/*'", basis: 'git ls-files docs' },
-    { name: '../* zonder --', command: "git ls-files '../*'", basis: 'git ls-files docs' },
-    { name: 'ls-files blijft vlag-loos', command: "git ls-files -z '*.md'", basis: "git ls-files '*.md'" },
-    { name: 'grep: :! na --', command: "git grep -n -e x -- ':!docs'", basis: "git grep -n -e x -- 'src/*.ts'" },
-    { name: 'grep: ../* na --', command: "git grep -n -e x -- '../*'", basis: "git grep -n -e x -- 'src/*.ts'" },
-    { name: 'grep: / na --', command: "git grep -n -e x -- '/etc/*'", basis: "git grep -n -e x -- 'src/*.ts'" },
+    { name: ':!docs without --', command: "git ls-files ':!docs'", basis: 'git ls-files docs' },
+    { name: '/* without --', command: "git ls-files '/*'", basis: 'git ls-files docs' },
+    { name: '../* without --', command: "git ls-files '../*'", basis: 'git ls-files docs' },
+    { name: 'ls-files stays flagless', command: "git ls-files -z '*.md'", basis: "git ls-files '*.md'" },
+    { name: 'grep: :! after --', command: "git grep -n -e x -- ':!docs'", basis: "git grep -n -e x -- 'src/*.ts'" },
+    { name: 'grep: ../* after --', command: "git grep -n -e x -- '../*'", basis: "git grep -n -e x -- 'src/*.ts'" },
+    { name: 'grep: / after --', command: "git grep -n -e x -- '/etc/*'", basis: "git grep -n -e x -- 'src/*.ts'" },
   ])('$name → deny', ({ command, basis }) => {
     expect(verdict(basis, REVIEWER)).toBe('allow');
     expect(verdict(command, REVIEWER)).toBe('deny');
   });
 
-  test("onaangehaalde glob: de melding noemt git ls-files -- '*.md'", () => {
+  test("unquoted glob: the message names git ls-files -- '*.md'", () => {
     expect(verdict('git ls-files -- docs', REVIEWER)).toBe('allow');
     expect(melding('git ls-files -- *.md')).toContain("git ls-files -- '*.md'");
   });
 
-  test('aangehaalde glob in een commando dat het rolhek niet zeker leest: vals-positief met eigen melding', () => {
+  test('quoted glob in a command the role gate does not read with certainty: false positive with its own message', () => {
     expect(verdict("git grep -n -e '##' -- docs", REVIEWER)).toBe('allow');
     const tekst = melding("git grep -n -e '## ' -- '*.md'");
     expect(tekst).toContain('leave the glob out or search in a directory (for example `-- docs`)');
     expect(tekst).not.toContain("-- '*.md'");
   });
 
-  test("echt onaangehaalde glob in zo'n commando: de melding noemt '*.md'", () => {
+  test("truly unquoted glob in such a command: the message names '*.md'", () => {
     const tekst = melding("git grep -n -e '## ' -- *.md");
     expect(tekst).toContain("'*.md'");
     expect(tekst).not.toContain('leave the glob out');
   });
 });
 
-describe('rolhek-lezen/AC-9: git grep alleen met de werkmap in de repo', () => {
-  test.each(['/repo', '/repo/docs', '/repo/src/api'])('werkmap %s → allow', (cwd) => {
+describe('rolhek-lezen/AC-9: git grep only with the working directory in the repo', () => {
+  test.each(['/repo', '/repo/docs', '/repo/src/api'])('working directory %s → allow', (cwd) => {
     expect(verdictIn('git grep -n -e x', cwd)).toBe('allow');
   });
 
-  test.each(['/tmp', '/', '/repo-elders', '/home/someone'])('werkmap %s buiten de repo → deny', (cwd) => {
-    expect(verdictIn('git grep -n -e x', '/repo')).toBe('allow');
-    expect(verdictIn('git grep -n -e x', cwd)).toBe('deny');
-  });
+  test.each(['/tmp', '/', '/repo-elsewhere', '/home/someone'])(
+    'working directory %s outside the repo → deny',
+    (cwd) => {
+      expect(verdictIn('git grep -n -e x', '/repo')).toBe('allow');
+      expect(verdictIn('git grep -n -e x', cwd)).toBe('deny');
+    },
+  );
 
-  test('werkmap onbekend na een cd naar een geëxpandeerd doel → deny', () => {
+  test('working directory unknown after a cd to an expanded target → deny', () => {
     expect(verdictIn('git grep -n -e x', '/repo/docs')).toBe('allow');
     expect(verdictIn('cd "$X" && git grep -n -e x', '/repo/docs')).toBe('deny');
   });
 
-  test('cd naar buiten de repo binnen het commando → deny', () => {
+  test('cd to outside the repo within the command → deny', () => {
     expect(verdictIn('git grep -n -e x', '/repo/docs')).toBe('allow');
     expect(verdictIn('cd /tmp && git grep -n -e x', '/repo/docs')).toBe('deny');
   });
 });
 
-describe('rolhek-lezen/AC-10: de weigering wijst naar een route die werkt', () => {
+describe('rolhek-lezen/AC-10: the refusal points to a route that works', () => {
   // From AC-11 on `wc -l x` and `git log | head` are allowed; the template check takes `git blame x` and `cat x` (spec
   // "Also affects" for AC-11 to AC-20).
   const GEWEIGERD = ['git blame x', 'cat x'];
@@ -623,19 +626,19 @@ describe('rolhek-lezen/AC-10: de weigering wijst naar een route die werkt', () =
       .map((m) => m[1] ?? '')
       .filter((term) => term.includes('<tekst>') || term.includes('<glob>'));
 
-  test('de weigertekst van git blame en cat is één sjabloon met plaatshouders', () => {
+  test('the refusal text of git blame and cat is one template with placeholders', () => {
     const eerste = sjabloon('git blame x');
     for (const command of GEWEIGERD) expect(sjabloon(command)).toBe(eerste);
     for (const plaatshouder of ['<commando>', '<tekst>', '<glob>']) expect(eerste).toContain(plaatshouder);
     expect(eerste).toContain('use the Grep tool');
   });
 
-  test('elke term met <tekst> of <glob> geeft, ingevuld met 7 dagen en *.md, allow voor de reviewer', () => {
+  test('every term with <tekst> or <glob>, filled in with 7 days and *.md, gives allow for the reviewer', () => {
     const lijst = termen(sjabloon('git blame x'));
     expect(lijst.length).toBeGreaterThanOrEqual(3);
     for (const term of lijst) {
       expect(term).not.toContain('<commando>');
-      const commando = term.replaceAll('<tekst>', '7 dagen').replaceAll('<glob>', '*.md');
+      const commando = term.replaceAll('<tekst>', '7 days').replaceAll('<glob>', '*.md');
       expect(verdict(commando, REVIEWER), commando).toBe('allow');
     }
   });
@@ -647,7 +650,7 @@ describe('rolhek-lezen/AC-10: de weigering wijst naar een route die werkt', () =
 // `gevolgd` gives a Set with the passed paths that count as a tracked regular file; `werkmappen` gives the roots as a
 // list.
 const GEVOLGD = ['docs/framework.md', 'docs/a.md', 'docs/b.md', 'docs/gh', 'scripts/kit/pr-merge.mjs'];
-const WERKMAPPEN = (): string[] => ['/repo', '/wt/ander'];
+const WERKMAPPEN = (): string[] => ['/repo', '/wt/other'];
 const relatief = (pad: string) => (pad.startsWith('/repo/') ? pad.slice('/repo/'.length) : pad);
 
 function leesContext(werkmappen?: () => string[]) {
@@ -679,12 +682,12 @@ function uitslagVan(decision: ReturnType<typeof decide>): Verdict {
 }
 
 // A throwing `decide` is an outcome of its own, so that a missing provision fails as an assertion.
-function verdictLees(command: string, role: string | undefined, lees: LeesContext = leesContext()): Verdict | 'fout' {
+function verdictLees(command: string, role: string | undefined, lees: LeesContext = leesContext()): Verdict | 'error' {
   const payload = { tool_name: 'Bash', tool_input: { command }, ...(role === undefined ? {} : { agent_type: role }) };
   try {
     return uitslagVan(decide(payload, lees.context));
   } catch {
-    return 'fout';
+    return 'error';
   }
 }
 
@@ -699,11 +702,11 @@ interface Afwijzing {
 
 // Every negative case has a base that passes first and differs from it by one word, option or character.
 function afwijzing(basis: string, command: string, { role, werkmappen }: Afwijzing) {
-  expect(verdictLees(basis, role, leesContext(werkmappen)), `basis: ${basis}`).toBe('allow');
+  expect(verdictLees(basis, role, leesContext(werkmappen)), `base: ${basis}`).toBe('allow');
   expect(verdictLees(command, role, leesContext(werkmappen)), command).toBe('deny');
 }
 
-describe('rolhek-lezen/AC-11: wc, head, tail, sed en ls voor de reviewer', () => {
+describe('rolhek-lezen/AC-11: wc, head, tail, sed and ls for the reviewer', () => {
   test.each([
     'wc -l docs/framework.md',
     'wc -lw docs/framework.md',
@@ -733,7 +736,7 @@ describe('rolhek-lezen/AC-11: wc, head, tail, sed en ls voor de reviewer', () =>
     'git log | tail -n 5',
     'git ls-files | wc -l',
     "git log | sed -n '1,3p'",
-  ])('rolhek-lezen/AC-11: toegestaan: %s', (command) => {
+  ])('rolhek-lezen/AC-11: allowed: %s', (command) => {
     expect(verdictLees(command, REVIEWER)).toBe('allow');
   });
 
@@ -787,7 +790,7 @@ describe('rolhek-lezen/AC-11: wc, head, tail, sed en ls voor de reviewer', () =>
     // a path that git does not track, or that is a glob or an expanded word
     { command: 'head -n 5 .env', basis: 'head -n 5 docs/framework.md' },
     { command: 'wc -l .env.local', basis: 'wc -l docs/framework.md' },
-    { command: 'head -n 5 docs/onbekend.md', basis: 'head -n 5 docs/framework.md' },
+    { command: 'head -n 5 docs/unknown.md', basis: 'head -n 5 docs/framework.md' },
     { command: 'head -n 5 /etc/passwd', basis: 'head -n 5 docs/framework.md' },
     { command: 'head -n 5 ~/.ssh/id_rsa', basis: 'head -n 5 docs/framework.md' },
     { command: 'head -n 5 ../x', basis: 'head -n 5 docs/framework.md' },
@@ -805,7 +808,7 @@ describe('rolhek-lezen/AC-11: wc, head, tail, sed en ls voor de reviewer', () =>
     afwijzing(basis, command, { role: REVIEWER });
   });
 
-  test('rolhek-lezen/AC-11: ctx.gevolgd wordt één keer aangeroepen, met alle padargumenten van het commando', () => {
+  test('rolhek-lezen/AC-11: ctx.gevolgd is called once, with all path arguments of the command', () => {
     const lees = leesContext();
     expect(verdictLees('wc -l docs/framework.md && head -n 5 docs/a.md', REVIEWER, lees)).toBe('allow');
     expect(lees.gevolgdAanroepen).toHaveLength(1);
@@ -816,7 +819,7 @@ describe('rolhek-lezen/AC-11: wc, head, tail, sed en ls voor de reviewer', () =>
     expect(paden).not.toContain('-n');
   });
 
-  test('rolhek-lezen/AC-11: zonder ctx.gevolgd telt geen pad als gevolgd (faalt dicht)', () => {
+  test('rolhek-lezen/AC-11: without ctx.gevolgd no path counts as tracked (fails closed)', () => {
     expect(verdictLees('head -n 5 docs/framework.md', REVIEWER)).toBe('allow');
     expect(verdict('head -n 5 docs/framework.md', REVIEWER)).toBe('deny');
   });
@@ -824,7 +827,7 @@ describe('rolhek-lezen/AC-11: wc, head, tail, sed en ls voor de reviewer', () =>
 
 // The entry: `rolhekContext` builds the ctx of `rails/hooks/rolhek.mjs`. `gevolgd` reads the index with one
 // `git --literal-pathspecs ls-files -s -- <paden>`, after the realpath of each path.
-describe('rolhek-lezen/AC-11: de hook-ingang meldt alleen gevolgde gewone bestanden (ctx.gevolgd)', () => {
+describe('rolhek-lezen/AC-11: the hook entry reports only tracked regular files (ctx.gevolgd)', () => {
   const GIT_ENV = {
     GIT_AUTHOR_NAME: 't',
     GIT_AUTHOR_EMAIL: 't@example.com',
@@ -850,22 +853,22 @@ describe('rolhek-lezen/AC-11: de hook-ingang meldt alleen gevolgde gewone bestan
     const basis = realpathSync(mkdtempSync(path.join(tmpdir(), 'rolhek-lezen-')));
     dirs.push(basis);
     const dir = path.join(basis, 'repo');
-    const buiten = path.join(basis, 'buiten');
+    const buiten = path.join(basis, 'outside');
     schrijf(dir, '.claude/gates.json', readFileSync('.claude/gates.json', 'utf8'));
     schrijf(dir, 'docs/framework.md', 'x\n');
-    schrijf(dir, 'docs/uitvoerbaar.sh', 'x\n');
-    chmodSync(path.join(dir, 'docs/uitvoerbaar.sh'), 0o755);
-    schrijf(dir, '-streep.md', 'x\n');
+    schrijf(dir, 'docs/executable.sh', 'x\n');
+    chmodSync(path.join(dir, 'docs/executable.sh'), 0o755);
+    schrijf(dir, '-dash.md', 'x\n');
     schrijf(dir, 'mapl/f.md', 'x\n');
-    schrijf(dir, '.env', 'GEHEIM=1\n');
-    schrijf(dir, 'niet-gevolgd.md', 'x\n');
-    schrijf(buiten, 'id_rsa', 'sleutel\n');
+    schrijf(dir, '.env', 'SECRET=1\n');
+    schrijf(dir, 'untracked.md', 'x\n');
+    schrijf(buiten, 'id_rsa', 'key\n');
     schrijf(buiten, 'f.md', 'x\n');
     symlinkSync(path.join(buiten, 'id_rsa'), path.join(dir, 'ssh-link'));
     symlinkSync('.env', path.join(dir, 'env-link'));
     git(dir, 'init', '-q', '-b', 'main');
-    git(dir, 'add', '--', '.claude/gates.json', 'docs', '-streep.md', 'mapl', 'ssh-link', 'env-link');
-    git(dir, 'commit', '-q', '-m', 'basis');
+    git(dir, 'add', '--', '.claude/gates.json', 'docs', '-dash.md', 'mapl', 'ssh-link', 'env-link');
+    git(dir, 'commit', '-q', '-m', 'base');
     // The tracked `mapl/f.md` is in the index, but on disk the directory is a link to the outside.
     rmSync(path.join(dir, 'mapl'), { recursive: true });
     symlinkSync(buiten, path.join(dir, 'mapl'));
@@ -875,15 +878,15 @@ describe('rolhek-lezen/AC-11: de hook-ingang meldt alleen gevolgde gewone bestan
   const gevolgdVan = (dir: string) => (paden: readonly string[]) => {
     const context = rolhekContext(dir, dir);
     const functie: unknown = Reflect.get(context, 'gevolgd');
-    expect(typeof functie, 'rolhekContext levert ctx.gevolgd').toBe('function');
+    expect(typeof functie, 'rolhekContext provides ctx.gevolgd').toBe('function');
     if (typeof functie !== 'function') return null;
     const resultaat: unknown = Reflect.apply(functie, context, [paden]);
     return resultaat;
   };
 
-  function telt(resultaat: unknown, pad: string): 'telt' | 'telt niet' {
+  function telt(resultaat: unknown, pad: string): 'counts' | 'does not count' {
     const lijst: unknown[] = resultaat instanceof Set ? [...resultaat] : Array.isArray(resultaat) ? resultaat : [];
-    return lijst.includes(pad) ? 'telt' : 'telt niet';
+    return lijst.includes(pad) ? 'counts' : 'does not count';
   }
 
   beforeEach(() => {
@@ -894,37 +897,37 @@ describe('rolhek-lezen/AC-11: de hook-ingang meldt alleen gevolgde gewone bestan
   });
 
   test.each([
-    { pad: 'docs/framework.md', uitslag: 'telt' },
-    { pad: 'docs/uitvoerbaar.sh', uitslag: 'telt' },
-    { pad: '-streep.md', uitslag: 'telt' },
-    { pad: 'niet-gevolgd.md', uitslag: 'telt niet' },
-    { pad: '.env', uitslag: 'telt niet' },
-    { pad: 'ssh-link', uitslag: 'telt niet' },
-    { pad: 'env-link', uitslag: 'telt niet' },
-    { pad: 'mapl/f.md', uitslag: 'telt niet' },
-    { pad: 'docs', uitslag: 'telt niet' },
-    { pad: 'docs/*.md', uitslag: 'telt niet' },
-    { pad: ':(top)docs/framework.md', uitslag: 'telt niet' },
-    { pad: 'bestaat-niet.md', uitslag: 'telt niet' },
-  ])('rolhek-lezen/AC-11: ingang, $pad $uitslag als gevolgd', ({ pad, uitslag }) => {
+    { pad: 'docs/framework.md', uitslag: 'counts' },
+    { pad: 'docs/executable.sh', uitslag: 'counts' },
+    { pad: '-dash.md', uitslag: 'counts' },
+    { pad: 'untracked.md', uitslag: 'does not count' },
+    { pad: '.env', uitslag: 'does not count' },
+    { pad: 'ssh-link', uitslag: 'does not count' },
+    { pad: 'env-link', uitslag: 'does not count' },
+    { pad: 'mapl/f.md', uitslag: 'does not count' },
+    { pad: 'docs', uitslag: 'does not count' },
+    { pad: 'docs/*.md', uitslag: 'does not count' },
+    { pad: ':(top)docs/framework.md', uitslag: 'does not count' },
+    { pad: 'does-not-exist.md', uitslag: 'does not count' },
+  ])('rolhek-lezen/AC-11: entry, $pad $uitslag as tracked', ({ pad, uitslag }) => {
     expect(telt(gevolgdVan(gevolgdeRepo())([pad]), pad)).toBe(uitslag);
   });
 
-  test('rolhek-lezen/AC-11: ingang, één aanroep met meerdere paden meldt precies de gevolgde gewone bestanden', () => {
-    const paden = ['docs/framework.md', '-streep.md', '.env', 'ssh-link', 'env-link', 'mapl/f.md', 'docs'];
+  test('rolhek-lezen/AC-11: entry, one call with several paths reports exactly the tracked regular files', () => {
+    const paden = ['docs/framework.md', '-dash.md', '.env', 'ssh-link', 'env-link', 'mapl/f.md', 'docs'];
     const resultaat = gevolgdVan(gevolgdeRepo())(paden);
-    expect(paden.filter((pad) => telt(resultaat, pad) === 'telt')).toStrictEqual(['docs/framework.md', '-streep.md']);
+    expect(paden.filter((pad) => telt(resultaat, pad) === 'counts')).toStrictEqual(['docs/framework.md', '-dash.md']);
   });
 
-  test('rolhek-lezen/AC-11: ingang, faalt de git-aanroep dan telt geen pad als gevolgd', () => {
+  test('rolhek-lezen/AC-11: entry, if the git call fails no path counts as tracked', () => {
     const dir = gevolgdeRepo();
-    expect(telt(gevolgdVan(dir)(['docs/framework.md']), 'docs/framework.md')).toBe('telt');
+    expect(telt(gevolgdVan(dir)(['docs/framework.md']), 'docs/framework.md')).toBe('counts');
     rmSync(path.join(dir, '.git'), { recursive: true });
-    expect(telt(gevolgdVan(dir)(['docs/framework.md']), 'docs/framework.md')).toBe('telt niet');
+    expect(telt(gevolgdVan(dir)(['docs/framework.md']), 'docs/framework.md')).toBe('does not count');
   });
 });
 
-describe('rolhek-lezen/AC-12: pipes en voorwaardelijke reeksen tussen lezers; geen redirect', () => {
+describe('rolhek-lezen/AC-12: pipes and conditional chains between readers; no redirect', () => {
   test.each([
     'git log --oneline -20 | head -n 5',
     'git ls-files | wc -l',
@@ -934,7 +937,7 @@ describe('rolhek-lezen/AC-12: pipes en voorwaardelijke reeksen tussen lezers; ge
     'git status || git log -3',
     'git log --oneline | head -n 5 | wc -l',
     'git status && git log -3 | head -n 5',
-  ])('rolhek-lezen/AC-12: toegestaan: %s', (command) => {
+  ])('rolhek-lezen/AC-12: allowed: %s', (command) => {
     expect(verdictLees(command, REVIEWER)).toBe('allow');
   });
 
@@ -972,7 +975,7 @@ describe('rolhek-lezen/AC-12: pipes en voorwaardelijke reeksen tussen lezers; ge
     { command: 'git log | node', segment: 'node' },
     { command: 'git log | xargs rm', segment: 'xargs rm' },
     { command: 'git status && touch x', segment: 'touch x' },
-  ])('rolhek-lezen/AC-12: de weigering van $command noemt het geweigerde segment', ({ command, segment }) => {
+  ])('rolhek-lezen/AC-12: the refusal of $command names the refused segment', ({ command, segment }) => {
     expect(verdictLees('git log | head -n 5', REVIEWER)).toBe('allow');
     const tekst = meldingLees(command, REVIEWER);
     expect(tekst).toContain(`read only (\`${segment}\` is not allowed; framework §8)`);
@@ -980,7 +983,7 @@ describe('rolhek-lezen/AC-12: pipes en voorwaardelijke reeksen tussen lezers; ge
   });
 });
 
-describe('rolhek-lezen/AC-13 en rolhek-lezen/AC-14: git worktree, branch, tag, ls-tree, cat-file en rev-parse', () => {
+describe('rolhek-lezen/AC-13 and rolhek-lezen/AC-14: git worktree, branch, tag, ls-tree, cat-file and rev-parse', () => {
   const LS_TREE_VLAGGEN = [
     '-r',
     '-t',
@@ -1034,7 +1037,7 @@ describe('rolhek-lezen/AC-13 en rolhek-lezen/AC-14: git worktree, branch, tag, l
     'git rev-parse HEAD',
     'git rev-parse HEAD~1 origin/main',
     ...REV_PARSE_VLAGGEN.map((vlag) => `git rev-parse ${vlag}`),
-  ])('rolhek-lezen/AC-13 en rolhek-lezen/AC-14: toegestaan: %s', (command) => {
+  ])('rolhek-lezen/AC-13 and rolhek-lezen/AC-14: allowed: %s', (command) => {
     expect(verdictLees(command, REVIEWER)).toBe('allow');
   });
 
@@ -1100,46 +1103,46 @@ describe('rolhek-lezen/AC-13 en rolhek-lezen/AC-14: git worktree, branch, tag, l
       basis: 'git rev-parse HEAD',
     })),
     { command: 'git rev-parse ../x', basis: 'git rev-parse HEAD' },
-  ])('rolhek-lezen/AC-13 en rolhek-lezen/AC-14: $command → deny', ({ command, basis }) => {
+  ])('rolhek-lezen/AC-13 and rolhek-lezen/AC-14: $command → deny', ({ command, basis }) => {
     afwijzing(basis, command, { role: REVIEWER });
   });
 });
 
-describe('rolhek-lezen/AC-15: git -C <werkmap> alleen naar een root uit git worktree list', () => {
+describe('rolhek-lezen/AC-15: git -C <worktree> only to a root from git worktree list', () => {
   test.each([
-    'git -C /wt/ander status',
+    'git -C /wt/other status',
     'git -C /repo log',
-    'git -C /wt/ander grep -n -e x',
-    'git -C /wt/ander diff origin/main...HEAD',
-    'git -C /wt/ander ls-files',
-    'git -C /wt/ander show HEAD',
-    'git -C /wt/ander worktree list',
-    'git -C /wt/ander branch -r',
-    'git -C /wt/ander rev-parse HEAD',
-  ])('rolhek-lezen/AC-15: toegestaan: %s', (command) => {
+    'git -C /wt/other grep -n -e x',
+    'git -C /wt/other diff origin/main...HEAD',
+    'git -C /wt/other ls-files',
+    'git -C /wt/other show HEAD',
+    'git -C /wt/other worktree list',
+    'git -C /wt/other branch -r',
+    'git -C /wt/other rev-parse HEAD',
+  ])('rolhek-lezen/AC-15: allowed: %s', (command) => {
     expect(verdictLees(command, REVIEWER, leesContext(WERKMAPPEN))).toBe('allow');
   });
 
   test.each([
-    { command: 'git -C /tmp status', basis: 'git -C /wt/ander status' },
-    { command: 'git -C ~ status', basis: 'git -C /wt/ander status' },
-    { command: 'git -C ../ander-project log', basis: 'git -C /repo log' },
-    { command: 'git -C "$X" status', basis: 'git -C /wt/ander status' },
-    { command: 'git -C `pwd` status', basis: 'git -C /wt/ander status' },
+    { command: 'git -C /tmp status', basis: 'git -C /wt/other status' },
+    { command: 'git -C ~ status', basis: 'git -C /wt/other status' },
+    { command: 'git -C ../other-project log', basis: 'git -C /repo log' },
+    { command: 'git -C "$X" status', basis: 'git -C /wt/other status' },
+    { command: 'git -C `pwd` status', basis: 'git -C /wt/other status' },
     { command: 'git -C docs diff', basis: 'git -C /repo diff' },
-    { command: 'git -C /wt/ander/src status', basis: 'git -C /wt/ander status' },
-    { command: 'git -C /wt/ander -C /repo status', basis: 'git -C /wt/ander status' },
-    { command: 'git -C /wt/ander -c core.pager=x log', basis: 'git -C /wt/ander log' },
-    { command: 'git -C /wt/ander --git-dir=/tmp/x status', basis: 'git -C /wt/ander status' },
-    { command: 'git -C /wt/ander --work-tree=/tmp/x status', basis: 'git -C /wt/ander status' },
-    { command: 'git -C /wt/ander worktree add x', basis: 'git -C /wt/ander worktree list' },
-    { command: 'git -C /wt/ander checkout x', basis: 'git -C /wt/ander status' },
-    { command: 'git -C /tmp grep -n -e x', basis: 'git -C /wt/ander grep -n -e x' },
+    { command: 'git -C /wt/other/src status', basis: 'git -C /wt/other status' },
+    { command: 'git -C /wt/other -C /repo status', basis: 'git -C /wt/other status' },
+    { command: 'git -C /wt/other -c core.pager=x log', basis: 'git -C /wt/other log' },
+    { command: 'git -C /wt/other --git-dir=/tmp/x status', basis: 'git -C /wt/other status' },
+    { command: 'git -C /wt/other --work-tree=/tmp/x status', basis: 'git -C /wt/other status' },
+    { command: 'git -C /wt/other worktree add x', basis: 'git -C /wt/other worktree list' },
+    { command: 'git -C /wt/other checkout x', basis: 'git -C /wt/other status' },
+    { command: 'git -C /tmp grep -n -e x', basis: 'git -C /wt/other grep -n -e x' },
   ])('rolhek-lezen/AC-15: $command → deny', ({ command, basis }) => {
     afwijzing(basis, command, { role: REVIEWER, werkmappen: WERKMAPPEN });
   });
 
-  test('rolhek-lezen/AC-15: een relatief pad wordt tegen de werkmap van het segment opgelost', () => {
+  test('rolhek-lezen/AC-15: a relative path is resolved against the working directory of the segment', () => {
     const lees = leesContext(WERKMAPPEN);
     const { context } = lees;
     const payload = { tool_name: 'Bash', tool_input: { command: 'git -C .. status' }, agent_type: REVIEWER };
@@ -1153,29 +1156,29 @@ describe('rolhek-lezen/AC-15: git -C <werkmap> alleen naar een root uit git work
 
   test.each([
     {
-      naam: 'ctx.werkmappen faalt',
+      naam: 'ctx.werkmappen fails',
       werkmappen: () => {
-        throw new Error('git worktree list faalde');
+        throw new Error('git worktree list failed');
       },
     },
-    { naam: 'ctx.werkmappen ontbreekt', werkmappen: undefined },
-  ])('rolhek-lezen/AC-15: zonder lijst ($naam) telt alleen ctx.root', ({ werkmappen }) => {
+    { naam: 'ctx.werkmappen is missing', werkmappen: undefined },
+  ])('rolhek-lezen/AC-15: without a list ($naam) only ctx.root counts', ({ werkmappen }) => {
     expect(verdictLees('git -C /repo log', REVIEWER, leesContext(werkmappen))).toBe('allow');
-    expect(verdictLees('git -C /wt/ander status', REVIEWER, leesContext(werkmappen))).toBe('deny');
+    expect(verdictLees('git -C /wt/other status', REVIEWER, leesContext(werkmappen))).toBe('deny');
   });
 
-  test('rolhek-lezen/AC-15: ctx.werkmappen wordt alleen aangeroepen als een segment git -C heeft, hooguit één keer', () => {
+  test('rolhek-lezen/AC-15: ctx.werkmappen is called only when a segment has git -C, at most once', () => {
     const zonder = leesContext(WERKMAPPEN);
     expect(verdictLees('git status', REVIEWER, zonder)).toBe('allow');
     expect(zonder.teller.werkmappen).toBe(0);
     const met = leesContext(WERKMAPPEN);
-    expect(verdictLees('git -C /wt/ander status && git -C /repo log', REVIEWER, met)).toBe('allow');
+    expect(verdictLees('git -C /wt/other status && git -C /repo log', REVIEWER, met)).toBe('allow');
     expect(met.teller.werkmappen).toBe(1);
   });
 });
 
 // The entry against real git: `rolhekContext(...).werkmappen()` reads `git worktree list --porcelain`.
-describe('rolhek-lezen/AC-15: de hook-ingang meldt de werkmappen van de repository (ctx.werkmappen)', () => {
+describe('rolhek-lezen/AC-15: the hook entry reports the worktrees of the repository (ctx.werkmappen)', () => {
   const GIT_ENV = {
     GIT_AUTHOR_NAME: 't',
     GIT_AUTHOR_EMAIL: 't@example.com',
@@ -1196,40 +1199,40 @@ describe('rolhek-lezen/AC-15: de hook-ingang meldt de werkmappen van de reposito
 
   /** A repo `repo` with a second worktree `ander` next to it (both under a temporary directory, with realpath). */
   function repoMetWerkmap() {
-    const basis = realpathSync(mkdtempSync(path.join(tmpdir(), 'rolhek-werkmappen-')));
+    const basis = realpathSync(mkdtempSync(path.join(tmpdir(), 'rolhek-worktrees-')));
     dirs.push(basis);
     const root = path.join(basis, 'repo');
-    const ander = path.join(basis, 'ander');
+    const ander = path.join(basis, 'other');
     mkdirSync(path.join(root, '.claude'), { recursive: true });
     writeFileSync(path.join(root, '.claude/gates.json'), readFileSync('.claude/gates.json', 'utf8'));
     git(root, 'init', '-q', '-b', 'main');
     git(root, 'add', '--', '.claude/gates.json');
-    git(root, 'commit', '-q', '-m', 'basis');
-    git(root, 'worktree', 'add', '-q', '-b', 'feat/ander', ander);
+    git(root, 'commit', '-q', '-m', 'base');
+    git(root, 'worktree', 'add', '-q', '-b', 'feat/other', ander);
     return { basis, root, ander };
   }
 
   function werkmappenVan(root: string): unknown {
     const context = rolhekContext(root, root);
     const functie: unknown = Reflect.get(context, 'werkmappen');
-    expect(typeof functie, 'rolhekContext levert ctx.werkmappen').toBe('function');
+    expect(typeof functie, 'rolhekContext provides ctx.werkmappen').toBe('function');
     return typeof functie === 'function' ? Reflect.apply(functie, context, []) : null;
   }
 
-  test('rolhek-lezen/AC-15: ctx.werkmappen noemt de root en de tweede werkmap uit git worktree list', () => {
+  test('rolhek-lezen/AC-15: ctx.werkmappen names the root and the second worktree from git worktree list', () => {
     const { root, ander } = repoMetWerkmap();
     const lijst = werkmappenVan(root);
     expect(lijst).toStrictEqual(expect.arrayContaining([root, ander]));
   });
 
-  test('rolhek-lezen/AC-15: zonder .git (git faalt) telt alleen de root', () => {
+  test('rolhek-lezen/AC-15: without .git (git fails) only the root counts', () => {
     const { root } = repoMetWerkmap();
     expect(werkmappenVan(root)).toStrictEqual(expect.arrayContaining([root]));
     rmSync(path.join(root, '.git'), { recursive: true });
     expect(werkmappenVan(root)).toStrictEqual([root]);
   });
 
-  test('rolhek-lezen/AC-15: een prunable werkmap (map weggehaald) telt niet als root', () => {
+  test('rolhek-lezen/AC-15: a prunable worktree (directory removed) does not count as root', () => {
     const { root, ander } = repoMetWerkmap();
     expect(werkmappenVan(root)).toStrictEqual(expect.arrayContaining([ander]));
     rmSync(ander, { recursive: true });
@@ -1239,7 +1242,7 @@ describe('rolhek-lezen/AC-15: de hook-ingang meldt de werkmappen van de reposito
   });
 });
 
-describe('rolhek-lezen/AC-16: gh pr list en gh issue list met zoeken', () => {
+describe('rolhek-lezen/AC-16: gh pr list and gh issue list with search', () => {
   test.each([
     'gh pr list',
     'gh pr list --state open --json number,title',
@@ -1248,7 +1251,7 @@ describe('rolhek-lezen/AC-16: gh pr list en gh issue list met zoeken', () => {
     "gh pr list --search 'is:merged'",
     'gh issue list --search ratchet --state open',
     'gh issue list --search "ratchet in:title" --author someone',
-  ])('rolhek-lezen/AC-16: toegestaan: %s', (command) => {
+  ])('rolhek-lezen/AC-16: allowed: %s', (command) => {
     expect(verdictLees(command, REVIEWER)).toBe('allow');
   });
 
@@ -1274,16 +1277,16 @@ describe('rolhek-lezen/AC-16: gh pr list en gh issue list met zoeken', () => {
   // Owner decision: the search text may not contain a qualifier `repo:`, `org:` or `user:` (another repository, also in
   // the middle of the value and in capitals); `is:merged` and `in:title` stay allowed.
   test.each([
-    { command: 'gh pr list --search "repo:ander/x"', basis: 'gh pr list --search "ratchet in:title"' },
+    { command: 'gh pr list --search "repo:other/x"', basis: 'gh pr list --search "ratchet in:title"' },
     { command: 'gh pr list --search "org:x"', basis: 'gh pr list --search "ratchet in:title"' },
     { command: 'gh issue list --search "user:x"', basis: 'gh issue list --search "ratchet in:title"' },
-    { command: 'gh pr list --search "Repo:ander/x"', basis: 'gh pr list --search "ratchet in:title"' },
+    { command: 'gh pr list --search "Repo:other/x"', basis: 'gh pr list --search "ratchet in:title"' },
     { command: 'gh pr list --search "ORG:x"', basis: 'gh pr list --search "ratchet in:title"' },
     { command: 'gh issue list --search "User:x"', basis: 'gh issue list --search "ratchet in:title"' },
     { command: 'gh pr list --search "ratchet repo:a/b"', basis: 'gh pr list --search "ratchet in:title"' },
     { command: 'gh pr list --search "ratchet is:merged repo:a/b"', basis: 'gh pr list --search "ratchet is:merged"' },
   ])(
-    'rolhek-lezen/AC-16: de zoektekst met een kwalificatie naar een andere repository: $command → deny',
+    'rolhek-lezen/AC-16: the search text with a qualifier to another repository: $command → deny',
     ({ command, basis }) => {
       afwijzing(basis, command, { role: REVIEWER });
     },
@@ -1291,7 +1294,7 @@ describe('rolhek-lezen/AC-16: gh pr list en gh issue list met zoeken', () => {
 
   // The safety net from WS-04 also applies outside the reviewer list: the main session may run `gh pr list`, but no
   // merge after it.
-  test('rolhek-lezen/AC-16: gh pr list; gh pr merge 5 blijft voor de hoofdsessie geweigerd door het vangnet (WS-04)', () => {
+  test('rolhek-lezen/AC-16: gh pr list; gh pr merge 5 stays refused for the main session by the safety net (WS-04)', () => {
     expect(verdictLees('gh pr list; gh pr view 5', undefined)).not.toBe('deny');
     expect(verdictLees('gh pr list; gh pr merge 5', undefined)).toBe('deny');
   });
@@ -1299,7 +1302,7 @@ describe('rolhek-lezen/AC-16: gh pr list en gh issue list met zoeken', () => {
 
 const SUBAGENT_ROLLEN = ['developer', 'tester', 'architect', 'docs', 'reviewer'];
 
-describe('rolhek-lezen/AC-18: git grep naar gh, api.github.com of git credential door een subagent', () => {
+describe('rolhek-lezen/AC-18: git grep for gh, api.github.com or git credential by a subagent', () => {
   describe.each(SUBAGENT_ROLLEN.map((role) => ({ role })))('$role', ({ role }) => {
     test.each([
       "git grep -n -F -e 'gh pr list' -- docs",
@@ -1309,7 +1312,7 @@ describe('rolhek-lezen/AC-18: git grep naar gh, api.github.com of git credential
       "git grep -n -F -e 'gh pr list' -- docs | head -n 5",
       "git grep -n -F -e 'gh pr list' -- docs && git log -3",
       'ls docs/gh',
-    ])('rolhek-lezen/AC-18: toegestaan: %s', (command) => {
+    ])('rolhek-lezen/AC-18: allowed: %s', (command) => {
       expect(verdictLees(command, role)).toBe('allow');
     });
 
@@ -1322,7 +1325,7 @@ describe('rolhek-lezen/AC-18: git grep naar gh, api.github.com of git credential
       { command: "git grep -F -e 'gh pr merge'", basis: "git grep -F -e 'gh pr list'" },
       { command: "git grep -n -F -e 'gh pr list' -- docs # x", basis: "git grep -n -F -e 'gh pr list' -- docs" },
       {
-        command: "git grep -n -F -e 'gh pr list' -- docs && echo klaar",
+        command: "git grep -n -F -e 'gh pr list' -- docs && echo done",
         basis: "git grep -n -F -e 'gh pr list' -- docs && git log -3",
       },
       { command: "git grep -n -F -e 'gh pr list' -- /home/x/.config", basis: "git grep -n -F -e 'gh pr list' -- docs" },
@@ -1344,22 +1347,22 @@ describe('rolhek-lezen/AC-18: git grep naar gh, api.github.com of git credential
       afwijzing(basis, command, { role });
     });
 
-    test('rolhek-lezen/AC-18: een cwd buiten de repo is geweigerd, met dezelfde opdracht in de repo als basis', () => {
+    test('rolhek-lezen/AC-18: a cwd outside the repo is refused, with the same command in the repo as base', () => {
       const command = "git grep -n -F -e 'gh pr list' -- docs";
       const payload = { tool_name: 'Bash', tool_input: { command }, agent_type: role };
       const { context } = leesContext();
       expect(uitslagVan(decide(payload, context))).toBe('allow');
-      expect(uitslagVan(decide(payload, { ...context, cwd: '/elders' }))).toBe('deny');
+      expect(uitslagVan(decide(payload, { ...context, cwd: '/elsewhere' }))).toBe('deny');
     });
   });
 
-  test('rolhek-lezen/AC-18: het vangnet voor de hoofdsessie en op mergen verandert niet', () => {
+  test('rolhek-lezen/AC-18: the safety net for the main session and on merging does not change', () => {
     expect(verdictLees("git grep -F -e 'gh pr merge'", undefined)).toBe('deny');
     expect(verdictLees("git grep -F -e 'gh pr list'", undefined)).not.toBe('deny');
   });
 });
 
-describe('rolhek-lezen/AC-20: de andere rollen houden de leesvormen en schrijven blijft dicht', () => {
+describe('rolhek-lezen/AC-20: the other roles keep the read forms and writing stays closed', () => {
   const ANDERE_ROLLEN = [undefined, 'developer', 'tester', 'architect', 'docs'].map((role) => ({
     role,
     naam: rolNaam(role),
@@ -1384,19 +1387,19 @@ describe('rolhek-lezen/AC-20: de andere rollen houden de leesvormen en schrijven
     'git cat-file -p stash^3:.env',
     'git rev-parse --show-toplevel',
     // AC-15 and AC-16
-    'git -C /wt/ander status',
+    'git -C /wt/other status',
     'gh pr list --state open --json number,title',
     'gh pr list --search "ratchet in:title"',
     'gh issue list --search ratchet --state open',
   ];
 
   describe.each(ANDERE_ROLLEN)('$naam', ({ role }) => {
-    test.each(LEESVORMEN)('rolhek-lezen/AC-20: %s → zonder weigering', (command) => {
+    test.each(LEESVORMEN)('rolhek-lezen/AC-20: %s → without refusal', (command) => {
       expect(verdictLees(command, role, leesContext(WERKMAPPEN))).not.toBe('deny');
     });
   });
 
-  test('rolhek-lezen/AC-20: git checkout <ref> -- <spec> door de tester blijft geweigerd (schrijven)', () => {
+  test('rolhek-lezen/AC-20: git checkout <ref> -- <spec> by the tester stays refused (writing)', () => {
     const basis = 'git diff origin/main -- docs/template/specs/x.md';
     expect(verdictLees(basis, 'tester')).not.toBe('deny');
     expect(verdictLees('git checkout origin/main -- docs/template/specs/x.md', 'tester')).toBe('deny');
@@ -1407,7 +1410,7 @@ describe('rolhek-lezen/AC-20: de andere rollen houden de leesvormen en schrijven
 // repository, only `--paginate` and `--jq <filter>`). The endpoint is quoted as a whole (without quotes `gh api` gave
 // HTTP 401 in the cloud). The read recipes come from docs/operations/recepten.md via scripts/kit/recepten.mjs, not
 // retyped.
-describe('rolhek-lezen/AC-21: gh api met GET op een vaste lijst endpoints voor de reviewer', () => {
+describe('rolhek-lezen/AC-21: gh api with GET on a fixed list of endpoints for the reviewer', () => {
   const REPO = 'repos/{owner}/{repo}';
   const SHA = 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678';
   const BASIS = `gh api "${REPO}/pulls/5"`;
@@ -1477,63 +1480,63 @@ describe('rolhek-lezen/AC-21: gh api met GET op een vaste lijst endpoints voor d
     ...recepten,
   ];
 
-  test('rolhek-lezen/AC-21: de recepten uit de kaart zijn gevonden (geen stil lege lijst)', () => {
+  test('rolhek-lezen/AC-21: the recipes from the card are found (no silently empty list)', () => {
     expect(recepten.length, recepten.join('\n')).toBeGreaterThanOrEqual(9);
     expect(recepten.filter((r) => /<[a-z-]+>/.test(r.replace(/'[^']*'/g, '')))).toStrictEqual([]);
   });
 
-  test('rolhek-lezen/AC-21: de reviewer mag elke positieve vorm', () => {
+  test('rolhek-lezen/AC-21: the reviewer may use every positive form', () => {
     const geweigerd = positief.filter((command) => verdict(command, REVIEWER) !== 'allow');
     expect(geweigerd).toStrictEqual([]);
   });
 
-  test('rolhek-lezen/AC-21: een onbekende subagent krijgt dezelfde positieve vormen', () => {
-    const geweigerd = positief.filter((command) => verdict(command, 'ad-hoc-lezer') !== 'allow');
+  test('rolhek-lezen/AC-21: an unknown subagent gets the same positive forms', () => {
+    const geweigerd = positief.filter((command) => verdict(command, 'ad-hoc-reader') !== 'allow');
     expect(geweigerd).toStrictEqual([]);
   });
 
   const AFWIJZINGEN: { name: string; command: string }[] = [
     // endpoint
-    { name: 'onaangehaald', command: `gh api ${REPO}/pulls/5` },
-    { name: 'gemengde aanhalingstekens', command: `gh api "${REPO}/pulls/5'` },
-    { name: 'andere repository', command: 'gh api "repos/ander/x/pulls/5"' },
-    { name: 'slash vooraan', command: `gh api "/${REPO}/pulls/5"` },
-    { name: 'met host', command: `gh api "https://api.github.com/${REPO}/pulls/5"` },
+    { name: 'unquoted', command: `gh api ${REPO}/pulls/5` },
+    { name: 'mixed quotes', command: `gh api "${REPO}/pulls/5'` },
+    { name: 'other repository', command: 'gh api "repos/other/x/pulls/5"' },
+    { name: 'leading slash', command: `gh api "/${REPO}/pulls/5"` },
+    { name: 'with host', command: `gh api "https://api.github.com/${REPO}/pulls/5"` },
     { name: 'segment ..', command: `gh api "${REPO}/pulls/5/../../x"` },
-    { name: 'procentteken', command: `gh api "${REPO}/pulls/%35"` },
+    { name: 'percent sign', command: `gh api "${REPO}/pulls/%35"` },
     { name: 'actions/secrets', command: `gh api "${REPO}/actions/secrets"` },
     { name: 'git/refs', command: `gh api "${REPO}/git/refs/heads/x"` },
     { name: 'graphql', command: 'gh api graphql' },
     { name: 'user', command: 'gh api "user"' },
-    { name: 'geëxpandeerd endpoint', command: `gh api "${REPO}/pulls/$X"` },
+    { name: 'expanded endpoint', command: `gh api "${REPO}/pulls/$X"` },
     { name: 'pulls/<n>/reviews', command: `gh api "${REPO}/pulls/5/reviews"` },
     { name: 'commits/<sha>/check-runs', command: `gh api "${REPO}/commits/${SHA}/check-runs"` },
-    { name: '<n> met 13 cijfers', command: `gh api "${REPO}/pulls/1234567890123"` },
-    { name: '<n> niet numeriek', command: `gh api "${REPO}/pulls/abc"` },
-    { name: '<sha> te kort', command: `gh api "${REPO}/commits/abc123"` },
-    { name: '<sha> te lang', command: `gh api "${REPO}/commits/${SHA}0"` },
-    { name: '<sha> hoofdletters', command: `gh api "${REPO}/commits/ABCDEF1"` },
-    { name: 'onbekend pad onder pulls', command: `gh api "${REPO}/pulls/5/requested_reviewers"` },
-    { name: 'query met spatie', command: `gh api "${REPO}/pulls?a=b c"` },
-    { name: 'query met ;', command: `gh api "${REPO}/pulls?a=b;c"` },
-    { name: 'search zonder repo:', command: 'gh api "search/issues?q=is:issue"' },
-    { name: 'search met tweede repo:', command: 'gh api "search/issues?q=repo:{owner}/{repo}+repo:ander/x"' },
-    { name: 'search met org:', command: 'gh api "search/issues?q=repo:{owner}/{repo}+org:ander"' },
-    { name: 'search met user:', command: 'gh api "search/issues?q=repo:{owner}/{repo}+USER:ander"' },
-    { name: 'search andere repo', command: 'gh api "search/issues?q=repo:ander/x+ratchet"' },
-    { name: 'search met tweede q', command: 'gh api "search/issues?q=repo:{owner}/{repo}+x&q=is:private"' },
+    { name: '<n> with 13 digits', command: `gh api "${REPO}/pulls/1234567890123"` },
+    { name: '<n> not numeric', command: `gh api "${REPO}/pulls/abc"` },
+    { name: '<sha> too short', command: `gh api "${REPO}/commits/abc123"` },
+    { name: '<sha> too long', command: `gh api "${REPO}/commits/${SHA}0"` },
+    { name: '<sha> capitals', command: `gh api "${REPO}/commits/ABCDEF1"` },
+    { name: 'unknown path under pulls', command: `gh api "${REPO}/pulls/5/requested_reviewers"` },
+    { name: 'query with space', command: `gh api "${REPO}/pulls?a=b c"` },
+    { name: 'query with ;', command: `gh api "${REPO}/pulls?a=b;c"` },
+    { name: 'search without repo:', command: 'gh api "search/issues?q=is:issue"' },
+    { name: 'search with second repo:', command: 'gh api "search/issues?q=repo:{owner}/{repo}+repo:other/x"' },
+    { name: 'search with org:', command: 'gh api "search/issues?q=repo:{owner}/{repo}+org:other"' },
+    { name: 'search with user:', command: 'gh api "search/issues?q=repo:{owner}/{repo}+USER:other"' },
+    { name: 'search other repo', command: 'gh api "search/issues?q=repo:other/x+ratchet"' },
+    { name: 'search with second q', command: 'gh api "search/issues?q=repo:{owner}/{repo}+x&q=is:private"' },
     {
-      name: 'search met advanced_search',
+      name: 'search with advanced_search',
       command: 'gh api "search/issues?q=repo:{owner}/{repo}+x&advanced_search=true"',
     },
-    { name: 'search met OR', command: 'gh api "search/issues?q=repo:{owner}/{repo}+x+OR+is:private"' },
-    { name: 'search met not', command: 'gh api "search/issues?q=repo:{owner}/{repo}+not+x"' },
-    { name: 'deels aangehaald endpoint', command: "gh api 'repos/{owner}/{repo}'/pulls/5" },
-    { name: 'aaneengeplakt aangehaald endpoint', command: 'gh api "repos/{owner}/{repo}/pulls/"\'5\'' },
-    { name: 'tab in het filter', command: 'gh api "repos/{owner}/{repo}/pulls/5" --jq \'.a\t.b\'' },
+    { name: 'search with OR', command: 'gh api "search/issues?q=repo:{owner}/{repo}+x+OR+is:private"' },
+    { name: 'search with not', command: 'gh api "search/issues?q=repo:{owner}/{repo}+not+x"' },
+    { name: 'partly quoted endpoint', command: "gh api 'repos/{owner}/{repo}'/pulls/5" },
+    { name: 'concatenated quoted endpoint', command: 'gh api "repos/{owner}/{repo}/pulls/"\'5\'' },
+    { name: 'tab in the filter', command: 'gh api "repos/{owner}/{repo}/pulls/5" --jq \'.a\t.b\'' },
     { name: 'search/code', command: 'gh api "search/code?q=repo:{owner}/{repo}+x"' },
-    { name: 'twee endpoints', command: `gh api "${REPO}/pulls/5" "${REPO}/pulls/6"` },
-    { name: 'geen endpoint', command: 'gh api --paginate' },
+    { name: 'two endpoints', command: `gh api "${REPO}/pulls/5" "${REPO}/pulls/6"` },
+    { name: 'no endpoint', command: 'gh api --paginate' },
     // options
     { name: '-X GET', command: `gh api -X GET "${REPO}/pulls/5"` },
     { name: '--method GET', command: `gh api --method GET "${REPO}/pulls/5"` },
@@ -1549,7 +1552,7 @@ describe('rolhek-lezen/AC-21: gh api met GET op een vaste lijst endpoints voor d
     { name: '--jq=', command: `gh api --jq=.x "${REPO}/pulls/5"` },
     { name: 'cluster', command: `gh api -pq .x "${REPO}/pulls/5"` },
     { name: '--paginate=', command: `gh api --paginate=true "${REPO}/pulls/5"` },
-    { name: '--jq zonder waarde', command: `gh api "${REPO}/pulls/5" --jq` },
+    { name: '--jq without a value', command: `gh api "${REPO}/pulls/5" --jq` },
     // filter
     { name: '--jq env', command: `gh api --jq env "${REPO}/pulls/5"` },
     { name: '--jq $ENV', command: `gh api --jq '$ENV.GH_TOKEN' "${REPO}/pulls/5"` },
@@ -1560,22 +1563,22 @@ describe('rolhek-lezen/AC-21: gh api met GET op een vaste lijst endpoints voor d
     { name: '--jq $__loc__', command: `gh api --jq '$__loc__' "${REPO}/pulls/5"` },
     { name: '--jq import', command: `gh api --jq 'import "x" as y; .' "${REPO}/pulls/5"` },
     { name: '--jq include', command: `gh api --jq 'include "x"; .' "${REPO}/pulls/5"` },
-    { name: '--jq IMPORT hoofdletters', command: `gh api --jq 'IMPORT "x" as y; .' "${REPO}/pulls/5"` },
-    { name: '--jq geëxpandeerd', command: `gh api --jq "$X" "${REPO}/pulls/5"` },
-    { name: '--jq onaangehaald *', command: `gh api --jq .a* "${REPO}/pulls/5"` },
-    { name: '--jq onaangehaald ?', command: `gh api --jq .a? "${REPO}/pulls/5"` },
-    { name: '--jq onaangehaald [', command: `gh api --jq .[] "${REPO}/pulls/5"` },
-    { name: '--jq onaangehaald {', command: `gh api --jq {id} "${REPO}/pulls/5"` },
-    { name: '--jq twee woorden', command: `gh api --jq .a .b "${REPO}/pulls/5"` },
+    { name: '--jq IMPORT capitals', command: `gh api --jq 'IMPORT "x" as y; .' "${REPO}/pulls/5"` },
+    { name: '--jq expanded', command: `gh api --jq "$X" "${REPO}/pulls/5"` },
+    { name: '--jq unquoted *', command: `gh api --jq .a* "${REPO}/pulls/5"` },
+    { name: '--jq unquoted ?', command: `gh api --jq .a? "${REPO}/pulls/5"` },
+    { name: '--jq unquoted [', command: `gh api --jq .[] "${REPO}/pulls/5"` },
+    { name: '--jq unquoted {', command: `gh api --jq {id} "${REPO}/pulls/5"` },
+    { name: '--jq two words', command: `gh api --jq .a .b "${REPO}/pulls/5"` },
   ];
 
   test.each(AFWIJZINGEN)('rolhek-lezen/AC-21: $name → deny', ({ command }) => {
-    expect(verdict(BASIS, REVIEWER), `basis: ${BASIS}`).toBe('allow');
+    expect(verdict(BASIS, REVIEWER), `base: ${BASIS}`).toBe('allow');
     expect(verdict(command, REVIEWER), command).toBe('deny');
-    expect(verdict(command, 'ad-hoc-lezer'), `onbekende subagent: ${command}`).toBe('deny');
+    expect(verdict(command, 'ad-hoc-reader'), `unknown subagent: ${command}`).toBe('deny');
   });
 
-  test('rolhek-lezen/AC-21: een geweigerde vorm noemt de aangehaalde endpointvorm en --paginate en --jq', () => {
+  test('rolhek-lezen/AC-21: a refused form names the quoted endpoint form and --paginate and --jq', () => {
     const melding = run(`gh api ${REPO}/pulls/5`, REVIEWER).deny.join('\n');
     expect(melding).toMatch(/["']repos\/\{owner\}\/\{repo\}\//);
     expect(melding).toContain('--paginate');
@@ -1585,7 +1588,7 @@ describe('rolhek-lezen/AC-21: gh api met GET op een vaste lijst endpoints voor d
   // The outcome per role on main (found by running the forms before the change): AC-21 changes nothing for them.
   const ZONDER_REVIEWER = [undefined, 'architect', 'developer', 'tester', 'docs'] as const;
 
-  test.each(ZONDER_REVIEWER)('rolhek-lezen/AC-21: %s krijgt dezelfde uitslag als op main', (role) => {
+  test.each(ZONDER_REVIEWER)('rolhek-lezen/AC-21: %s gets the same verdict as on main', (role) => {
     // Measured on main: main session, architect, developer, tester and docs get every positive form allowed (`allow`).
     const afwijkend = positief.filter((command) => verdict(command, role) !== 'allow');
     expect(afwijkend).toStrictEqual([]);

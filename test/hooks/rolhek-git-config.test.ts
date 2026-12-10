@@ -36,7 +36,7 @@ const SCHRIJVEN = [
   'git config -e',
   'git config edit',
   'git -C . config core.fsmonitor x',
-  'git config --onbekend core.fsmonitor',
+  'git config --unknown core.fsmonitor',
   // Options after the key are a value-pattern for git: this sets the key.
   "git config core.fsmonitor 'touch x' --get",
   "git config core.fsmonitor 'touch x' -l",
@@ -72,29 +72,29 @@ const LEZEN = [
   'git config --get core.fsmonitor --unset',
 ];
 
-describe('git: blijvend programma (config, alias, init-template)', () => {
-  test.each(SCHRIJVEN)('subagent geweigerd: %s', (command) => {
+describe('git: persistent program (config, alias, init template)', () => {
+  test.each(SCHRIJVEN)('subagent refused: %s', (command) => {
     expect(SUBAGENTS.map((rol) => verdict(command, rol))).toStrictEqual(SUBAGENTS.map(() => 'deny'));
   });
 
-  test.each(SCHRIJVEN)('hoofdsessie vraagt de eigenaar: %s', (command) => {
+  test.each(SCHRIJVEN)('main session asks the owner: %s', (command) => {
     expect(verdict(command)).toBe('ask');
   });
 });
 
-describe('git config: lezen', () => {
-  test('GIT_TEMPLATE_DIR is voor elke rol verboden', () => {
+describe('git config: reading', () => {
+  test('GIT_TEMPLATE_DIR is forbidden for every role', () => {
     const rollen = [undefined, ...SUBAGENTS];
     expect(rollen.map((rol) => verdict('GIT_TEMPLATE_DIR=/tmp/t git init', rol))).toStrictEqual(
       rollen.map(() => 'deny'),
     );
   });
 
-  test.each(['git init', 'git init /tmp/claude-0/nieuw'])('git init zonder template blijft mogen: %s', (command) => {
+  test.each(['git init', 'git init /tmp/claude-0/new'])('git init without a template stays allowed: %s', (command) => {
     expect([verdict(command), verdict(command, 'developer')]).toStrictEqual(['allow', 'allow']);
   });
 
-  test.each(LEZEN)('telt als lezen: %s', (command) => {
+  test.each(LEZEN)('counts as reading: %s', (command) => {
     const rest = command
       .replace(/^git config ?/, '')
       .split(' ')
@@ -102,7 +102,7 @@ describe('git config: lezen', () => {
     expect(configReadsOnly(rest)).toBe(true);
   });
 
-  test.each(LEZEN)('hoofdsessie en developer mogen: %s', (command) => {
+  test.each(LEZEN)('main session and developer may: %s', (command) => {
     expect([verdict(command), verdict(command, 'developer')]).toStrictEqual(['allow', 'allow']);
   });
 });

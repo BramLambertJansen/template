@@ -21,7 +21,7 @@ function action(command: string, role = '', trusted = true) {
 }
 
 test.each(['pnpm test:db', 'pnpm ui:check', 'pnpm gate:slow'])(
-  'vertrouwde runner %s krijgt expliciet allow',
+  'trusted runner %s gets an explicit allow',
   (command) => {
     expect(action(command).allow).toBe(true);
     expect(action(command, 'developer').allow).toBe(true);
@@ -34,26 +34,26 @@ test.each([
   'pnpm ui:check --sta-wijzigingen-toe',
   'CI=true pnpm test:db',
   'export CI=true',
-])('runneroverride %s wordt geweigerd', (command) => {
+])('runner override %s is refused', (command) => {
   expect(action(command).deny).not.toHaveLength(0);
   expect(action(command, 'developer').deny).not.toHaveLength(0);
 });
 
 // AC-17: the label helper no longer exists; no role sets a label, not even the main session via gh
 test.each(['', 'developer', 'architect', 'tester', 'docs', 'reviewer', 'Explore'])(
-  'compacte-kennisbasis-rails/AC-17 rol %j zet geen label bij gh pr edit of gh pr create',
+  'compacte-kennisbasis-rails/AC-17 role %j sets no label with gh pr edit or gh pr create',
   (role) => {
     expect(action('gh pr edit 123 --add-label bug', role).deny).not.toHaveLength(0);
     expect(action('gh pr create --title t --body b --label bug', role).deny).not.toHaveLength(0);
   },
 );
 
-test('compacte-kennisbasis-rails/AC-17 hoofdsessie: het oude label en zelfgoedkeuring blijven verboden', () => {
+test('compacte-kennisbasis-rails/AC-17 main session: the old label and self-approval stay forbidden', () => {
   expect(action('gh pr edit 123 --add-label gate-wijziging').deny).not.toHaveLength(0);
   expect(action('gh pr review 123 --approve').deny).not.toHaveLength(0);
 });
 
-test('een andere package in een submap krijgt geen automatische hosttoestemming', () => {
+test('another package in a subdirectory gets no automatic host permission', () => {
   const root = process.cwd();
   const result = decide(
     { tool_name: 'Bash', tool_input: { command: 'pnpm test:db' }, agent_type: 'developer' },

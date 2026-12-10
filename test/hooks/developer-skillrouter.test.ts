@@ -27,8 +27,10 @@ function routerFouten(tekst: string, skills: readonly string[]): string[] {
   const inRouter = routerSkills(tekst);
   const verwacht = skills.filter((skill) => !UITZONDERINGEN.includes(skill));
   return [
-    ...verwacht.filter((skill) => !inRouter.includes(skill)).map((skill) => `skill zonder rij in de router: ${skill}`),
-    ...inRouter.filter((naam) => !skills.includes(naam)).map((naam) => `rij zonder skillmap: ${naam}`),
+    ...verwacht
+      .filter((skill) => !inRouter.includes(skill))
+      .map((skill) => `skill without a row in the router: ${skill}`),
+    ...inRouter.filter((naam) => !skills.includes(naam)).map((naam) => `row without a skill directory: ${naam}`),
   ];
 }
 
@@ -37,32 +39,32 @@ const skillmappen = readdirSync('.claude/skills', { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name);
 
-describe('agents-leveren/AC-9 de skillrouter in de developer', () => {
-  test('agents-leveren/AC-9 elke bouwskill heeft een rij en elke rij een skillmap', () => {
+describe('agents-leveren/AC-9 the skill router in the developer', () => {
+  test('agents-leveren/AC-9 every build skill has a row and every row a skill directory', () => {
     expect(routerSkills(developer).length).toBeGreaterThan(0);
     expect(routerFouten(developer, skillmappen)).toStrictEqual([]);
   });
 
-  test('agents-leveren/AC-9 een nieuwe skillmap zonder rij maakt de toets rood', () => {
+  test('agents-leveren/AC-9 a new skill directory without a row turns the check red', () => {
     expect(routerFouten(developer, [...skillmappen, 'nieuwe-skill'])).toStrictEqual([
-      'skill zonder rij in de router: nieuwe-skill',
+      'skill without a row in the router: nieuwe-skill',
     ]);
   });
 
-  test('agents-leveren/AC-9 een rij zonder skillmap maakt de toets rood', () => {
+  test('agents-leveren/AC-9 a row without a skill directory turns the check red', () => {
     expect(
       routerFouten(
         developer,
         skillmappen.filter((skill) => skill !== 'migratie'),
       ),
-    ).toStrictEqual(['rij zonder skillmap: migratie']);
+    ).toStrictEqual(['row without a skill directory: migratie']);
   });
 });
 
-describe('agents-leveren/AC-10 geen kopie van AGENTS.md in de developer', () => {
+describe('agents-leveren/AC-10 no copy of AGENTS.md in the developer', () => {
   // GEWIJZIGD (english-conversion-rulebook/AC-14): English absence assertions beside the Dutch ones, and point 5 in
   // English key words.
-  test('agents-leveren/AC-10 english-conversion-rulebook/AC-14 de regels uit AGENTS.md staan er niet meer, punt 5 wel', () => {
+  test('agents-leveren/AC-10 english-conversion-rulebook/AC-14 the rules from AGENTS.md are no longer there, point 5 is', () => {
     for (const kopie of ['Regels uit AGENTS.md', 'geen casts', 'eslint-disable'])
       expect(developer).not.toContain(kopie);
     expectAbsent(developer, /Rules from AGENTS\.md/, { recognizes: ['Rules from AGENTS.md'] });

@@ -22,9 +22,9 @@ const write = (file: string, agent?: string) => ({
   ...(agent === undefined ? {} : { agent_type: agent }),
 });
 
-describe('schrijven in .git is verboden voor elke rol', () => {
-  test.each([undefined, 'developer', 'tester', 'architect', 'reviewer', 'docs', 'onbekend'])(
-    'rol %s: Write op .git/config geeft een deny',
+describe('writing in .git is forbidden for every role', () => {
+  test.each([undefined, 'developer', 'tester', 'architect', 'reviewer', 'docs', 'unknown'])(
+    'role %s: Write on .git/config gives a deny',
     (agent) => {
       const decision = decide(write(`${ROOT}/.git/config`, agent), basis);
 
@@ -39,18 +39,18 @@ describe('schrijven in .git is verboden voor elke rol', () => {
     `${ROOT}/.Git/config`,
     `${ROOT}/sub/.git/config`,
     `${ROOT}\\.git\\config`,
-  ])('%s geeft een deny', (file) => {
+  ])('%s gives a deny', (file) => {
     expect(decide(write(file), basis).deny).not.toStrictEqual([]);
   });
 
   test.each([`${ROOT}/.github/CODEOWNERS`, `${ROOT}/.gitignore`, `${ROOT}/docs/.gitkeep`, `${ROOT}/src/x.git.ts`])(
-    '%s is geen .git-map en geeft geen .git-deny',
+    '%s is not a .git directory and gives no .git deny',
     (file) => {
       expect(decide(write(file), basis).deny.join('\n')).not.toMatch(/\.git is forbidden/);
     },
   );
 
-  test('met de onderhoudsmodus aan blijft de deny staan', () => {
+  test('with maintenance mode on the deny stays', () => {
     const decision = decide(write(`${ROOT}/.git/config`), { ...basis, onderhoud: true });
 
     expect(decision.deny.join('\n')).toMatch(/\.git is forbidden/);
@@ -59,18 +59,18 @@ describe('schrijven in .git is verboden voor elke rol', () => {
 
 // Maintenance mode applies only in the template repo: there the agent may do framework work, in an app `.claude/**`
 // stays closed.
-describe('template tegenover app: .claude/settings.local.json', () => {
+describe('template versus app: .claude/settings.local.json', () => {
   const lokaal = (agent?: string) => write(`${ROOT}/.claude/settings.local.json`, agent);
 
-  test('in een app (modus uit) vraagt het rolhek de hoofdsessie', () => {
+  test('in an app (mode off) the role gate asks the main session', () => {
     expect(decide(lokaal(), { ...basis, onderhoud: false }).ask).not.toStrictEqual([]);
   });
 
-  test('in een app (modus uit) weigert het rolhek de developer', () => {
+  test('in an app (mode off) the role gate refuses the developer', () => {
     expect(decide(lokaal('developer'), { ...basis, onderhoud: false }).deny).not.toStrictEqual([]);
   });
 
-  test('in de template (modus aan) geeft het rolhek de hoofdsessie en de developer alleen een melding', () => {
+  test('in the template (mode on) the role gate gives the main session and the developer only a notice', () => {
     for (const agent of [undefined, 'developer']) {
       const decision = decide(lokaal(agent), { ...basis, onderhoud: true });
 
@@ -80,7 +80,7 @@ describe('template tegenover app: .claude/settings.local.json', () => {
 });
 
 // The same boundary via Bash: a command that writes in `.git` is a deny for every role, also the main session.
-describe('schrijven in .git via Bash is verboden voor elke rol', () => {
+describe('writing in .git via Bash is forbidden for every role', () => {
   const bash = (command: string, agent?: string) => ({
     tool_name: 'Bash',
     tool_input: { command },
@@ -96,14 +96,14 @@ describe('schrijven in .git via Bash is verboden voor elke rol', () => {
     'ln -s .git/config sneaky',
     'mv x .Git/config',
     'rm -f .git/refs/remotes/origin/main',
-  ])('%s geeft een deny', (command) => {
+  ])('%s gives a deny', (command) => {
     for (const agent of [undefined, 'developer']) {
       expect(decide(bash(command, agent), { ...basis, onderhoud: true }).deny.join('\n')).toMatch(/\.git is forbidden/);
     }
   });
 
   test.each(['echo x >> .gitignore', 'cp a.txt .github/x.txt', 'ls .git', 'git status'])(
-    '%s geeft geen .git-deny',
+    '%s gives no .git deny',
     (command) => {
       expect(decide(bash(command), { ...basis, onderhoud: true }).deny.join('\n')).not.toMatch(/\.git is forbidden/);
     },
