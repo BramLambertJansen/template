@@ -54,8 +54,8 @@ const escapeUnsafeJsLiteral = (str: string): string =>
 // CHANGED (spec een-proefkopie, build PR 2): name, prefix and messages are those of check:new-resource; the driver passes
 // a generator step that does nothing.
 const PREFIX = 'new-resource-';
-const SUCCES = 'check:new-resource: time-entries passes gate:fast after app:init';
-const NA = 'fails after app:init and new:resource (see lesson #334)';
+const SUCCES = 'check:new-resource: time-entries haalt gate:fast na app:init';
+const NA = 'faalt na app:init en new:resource (zie leerpunt #334)';
 const dirs: string[] = [];
 
 afterEach(() => {
@@ -221,8 +221,8 @@ describe('de kopie na init', () => {
       TMPDIR: werkmap.tmp,
     });
     expect(result.code).not.toBe(0);
-    expect(result.alles).toContain('✗ check:new-resource: app:init failed in the copy');
-    expect(result.alles).toContain('✗ app:init: README.md: begint niet met');
+    expect(result.alles).toContain('✗ check:new-resource: app:init faalde in de kopie');
+    expect(result.alles).toContain('✗ app:init: README.md: does not start with');
     expect(existsSync(marker)).toBe(false);
     expect(overgebleven(werkmap, PREFIX)).toEqual([]);
   });
@@ -313,7 +313,7 @@ describe('opruimen', () => {
       TMPDIR: werkmap.tmp,
     });
     expect(result.code, result.alles).toBe(1);
-    expect(result.alles).toContain('✗ check:new-resource: .claude/gates.json is missing');
+    expect(result.alles).toContain('✗ check:new-resource: .claude/gates.json ontbreekt');
     expect(overgebleven(werkmap, PREFIX)).toEqual([]);
   });
 });
@@ -427,7 +427,7 @@ describe('stoppen vóór het kopiëren', () => {
       TMPDIR: werkmap.tmp,
     });
     expect(result.code).not.toBe(0);
-    expect(result.alles).toContain('✗ check:new-resource: node_modules is missing; run pnpm install first');
+    expect(result.alles).toContain('✗ check:new-resource: node_modules ontbreekt; draai eerst pnpm install');
     expect(readdirSync(werkmap.tmp)).toEqual([]);
   });
 
