@@ -372,11 +372,11 @@ export function adapterFouten(root = '.') {
   for (const { file, ref } of adapters(ctx, bron)) {
     if (ref === null) {
       fouten.push(
-        `${file}: defineFileStorage buiten een benoemde top-level declaratie; geef de adapter een naam en draai fileStorageContract erop`,
+        `${file}: defineFileStorage outside a named top-level declaration; give the adapter a name and run fileStorageContract on it`,
       );
     } else if (!gedekt.has(key(ref))) {
       fouten.push(
-        `${file}: adapter ${ref.name} heeft geen testbestand dat fileStorageContract uit src/core/api/storage/testing.ts op deze adapter draait (ADR 0060 punt 2)`,
+        `${file}: adapter ${ref.name} has no test file that runs fileStorageContract from src/core/api/storage/testing.ts on this adapter (ADR 0060 point 2)`,
       );
     }
   }
@@ -387,5 +387,5 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const fouten = adapterFouten();
   for (const fout of fouten) console.error(fout);
   if (fouten.length > 0) process.exit(1);
-  console.log('check:storage-adapters: elke opslagadapter draait de contracttestsuite');
+  console.log('check:storage-adapters: every storage adapter runs the contract test suite');
 }

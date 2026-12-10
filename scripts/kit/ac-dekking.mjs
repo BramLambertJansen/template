@@ -58,8 +58,8 @@ const MAX_GENOEMD = 10;
 export function ongetracktMelding(root) {
   const nieuw = paden(root, ['ls-files', '-z', '--others', '--exclude-standard']).filter(telt).sort();
   if (nieuw.length === 0) return null;
-  const rest = nieuw.length > MAX_GENOEMD ? ` … en ${nieuw.length - MAX_GENOEMD} meer` : '';
-  return `${nieuw.length} bestand(en) ongetrackt; tellen niet mee voor de AC-dekking tot git add: ${nieuw.slice(0, MAX_GENOEMD).join(', ')}${rest}`;
+  const rest = nieuw.length > MAX_GENOEMD ? ` … and ${nieuw.length - MAX_GENOEMD} more` : '';
+  return `${nieuw.length} file(s) untracked; they do not count for the AC coverage until git add: ${nieuw.slice(0, MAX_GENOEMD).join(', ')}${rest}`;
 }
 
 const BATCH_KOP = /^[0-9a-f]+ [a-z]+ \d+$/;

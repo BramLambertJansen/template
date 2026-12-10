@@ -37,16 +37,16 @@ n/a — no external service; the check reads local files only.
 
 ## Reuse and UX
 
-n/a — no UI. The message is one line that starts with `⚠ bewaking niet actief in deze sessie:`.
+n/a — no UI. The message is one line that starts with `⚠ safeguards inactive in this session:`.
 
 ## Acceptance criteria
 
 - **bewaking-zichtbaar/AC-1** — `scripts/kit/bewaking.mjs` exports a pure `bewakingMelding({ inClaudeCode, recenteMeting,
   buitenWerkmapSchrijfbaar, map, ouder })`. Without `inClaudeCode` it returns `null` (CI, a terminal, a git hook). Otherwise
   it returns `null` if `recenteMeting` is true and `buitenWerkmapSchrijfbaar` false, and in every other case one line that
-  starts with `⚠ bewaking niet actief in deze sessie:`, names one part per problem found (`projecthooks uit
-  .claude/settings.json draaien niet (geen recente meting in <map>)` and/or `de Bash-sandbox schermt niet af
-  (<ouder> is schrijfbaar)`) and ends with the consequences: the role gate, the effect test and the workflow hooks stop nothing, do not claim
+  starts with `⚠ safeguards inactive in this session:`, names one part per problem found (`project hooks from
+  .claude/settings.json do not run (no recent metrics found in <map>)` and/or `the Bash sandbox does not shield
+  (<ouder> is writable)`) and ends with the consequences: the role gate, the effect test and the workflow hooks stop nothing, do not claim
   them (R-WORK-23), destructive or copied commands only in the cage (R-TOOL-03), see `docs/ENVIRONMENT.md`. Test: `test/scripts/bewaking.test.ts`
 - **bewaking-zichtbaar/AC-2** — `bewakingMeldingIn(root, env, nu)` gathers the facts: `inClaudeCode` is `env.CLAUDECODE ===
   '1'`; `map` is `opslagmap(root, env)` from `rails/hooks/lib/meting.mjs` (the same folder the metrics hook writes to on every

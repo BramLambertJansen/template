@@ -349,7 +349,8 @@ the other templates and the issue form, and the last translation part ticks the 
 - [ ] Part F: `src/core/api` root, `http`, `route`, `server`.
 - [x] Part G: the other `src/core/api` directories, 41 files, 361 `string` and 259 `testName` units at the base
       (`test/scripts/english-strings-g.test.ts`).
-- [ ] Part H: `scripts/kit` `ac-dekking.mjs` to `conflictmarkers.mjs`, with `.github/CODEOWNERS`.
+- [x] Part H: `scripts/kit` `ac-dekking.mjs` to `conflictmarkers.mjs`, with `.github/CODEOWNERS`, 28 files, 287
+      `string` units (`test/scripts/english-strings-h.test.ts`).
 - [ ] Part I: `scripts/kit` `depcruise.mjs` to `migratie-volgorde.mjs`.
 - [x] Part J: `scripts/kit` from `new-resource.mjs` to the end, with the generator templates; 33 files, 420 Dutch
       `string` units and 348 recall hits at base 59913c1 (`test/scripts/english-strings-j.test.ts`).

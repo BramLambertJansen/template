@@ -11,6 +11,6 @@
     "Een nieuwe layoutroute: volg `docs/gouden-pad.md`.\n"
   ],
   "withoutPath": "A new layout route: follow the golden path, section \"A second shell\".\n",
-  "sectionMessage": ".claude/skills/nieuw-scherm/SKILL.md: verwijst niet naar \"Een tweede schil\"",
-  "pathMessage": ".claude/skills/nieuw-scherm/SKILL.md: verwijst niet naar \"docs/gouden-pad.md\""
+  "sectionMessage": ".claude/skills/nieuw-scherm/SKILL.md: does not point to \"Een tweede schil\"",
+  "pathMessage": ".claude/skills/nieuw-scherm/SKILL.md: does not point to \"docs/gouden-pad.md\""
 }

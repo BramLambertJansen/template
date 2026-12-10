@@ -123,7 +123,7 @@ Waiting for a release: <n> fragments, of which <m> with "When updating".
 
 with `Tag: template-v<versie> is missing locally; the owner tags the squash commit of the release PR on main.` when the tag is missing.
 
-Warning of `check:docs-drift`: `geen changelogfragment in docs/template-changelog.d/; voeg er een toe als een app of gebruiker deze wijziging merkt`. Together with the existing warning: `<bestaande waarschuwing over src/>; geen changelogfragment in docs/template-changelog.d/; …`.
+Warning of `check:docs-drift`: `no changelog fragment in docs/template-changelog.d/; add one if an app or a user would notice this change`. Together with the existing warning: `<existing warning about src/>; no changelog fragment in docs/template-changelog.d/; …`.
 
 ## Acceptance criteria
 

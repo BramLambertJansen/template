@@ -21,7 +21,7 @@ const drift = unsafeCast<DriftModule>(
 const SCRIPT = path.join(import.meta.dirname, '../../scripts/kit/check-docs-drift.mjs');
 
 const FRAGMENT =
-  'geen changelogfragment in docs/template-changelog.d/; voeg er een toe als een app of gebruiker deze wijziging merkt';
+  'no changelog fragment in docs/template-changelog.d/; add one if an app or a user would notice this change';
 const SRC = ['src/api/routes/notes.ts'];
 const SRC_WAARSCHUWING = drift.driftWaarschuwing(SRC);
 const TEMPLATE = { template: true };
@@ -56,7 +56,7 @@ describe('template-release/AC-10: driftWaarschuwing met { template: true }', () 
   });
 
   test('template-release/AC-10: de waarschuwing over src/ zonder docs blijft zoals in release-versie/AC-10', () => {
-    expect(SRC_WAARSCHUWING).toContain('src/ wijzigt (1 bestand)');
+    expect(SRC_WAARSCHUWING).toContain('src/ changes (1 file)');
     expect(drift.driftWaarschuwing(SRC, { template: false })).toBe(SRC_WAARSCHUWING);
   });
 
@@ -166,7 +166,7 @@ describe('template-release/AC-10: driftVanRepo herkent de template aan onderhoud
   test('template-release/AC-10: een onleesbare origin/main blijft de bestaande waarschuwing, ook in de template', () => {
     const root = repo({ gates: GATES_TEMPLATE, wijzig: PACKAGE, zonderBasis: true });
 
-    expect(drift.driftVanRepo(root)).toContain('origin/main is niet te lezen');
+    expect(drift.driftVanRepo(root)).toContain('origin/main cannot be read');
   });
 });
 

@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
 import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';
 
-const RECEPT = 'zie docs/gouden-pad.md, sectie "Een tweede schil"';
+const RECEPT = 'see docs/gouden-pad.md, section "Een tweede schil"';
 const UI_DIRS = ['src/core/web/ui/', 'src/web/ui/'];
 const ROUTES = 'src/web/routes/';
 const VASTE_SCHILLEN = new Set(['SidebarShell', 'TopbarShell', 'AppShell']);
@@ -274,7 +274,7 @@ function schilFouten(/** @type {Ctx} */ ctx, /** @type {string[]} */ src) {
       ctx.register.namen.add(schil.name);
     } else
       fouten.push(
-        `${schil.file}: ${schil.name} rendert ShellFrame zonder test met shellContract(${schil.name}, …); ${RECEPT}`,
+        `${schil.file}: ${schil.name} renders ShellFrame without a test with shellContract(${schil.name}, …); ${RECEPT}`,
       );
   }
   return fouten;
@@ -292,7 +292,7 @@ function layoutrouteFouten(/** @type {Ctx} */ ctx, /** @type {string[]} */ src) 
     const ref = name === null ? null : (herkomst(ctx, { file, name }) ?? { file, name });
     if (ref === null || !rendertSchil(ctx, ref))
       fouten.push(
-        `${file}: layoutroute ${route.id} rendert geen geregistreerde schil (SidebarShell, TopbarShell of een eigen schil met shellContract); ${RECEPT}`,
+        `${file}: layout route ${route.id} renders no registered shell (SidebarShell, TopbarShell or an own shell with shellContract); ${RECEPT}`,
       );
   }
   return fouten;
@@ -306,7 +306,7 @@ function frameBuitenUiFouten(/** @type {Ctx} */ ctx, /** @type {string[]} */ src
       const sf = ctx.bron(file);
       return sf !== null && [...gerenderd(sf)].some((tag) => isFrame(ctx, file, tag));
     })
-    .map((file) => `${file}: rendert ShellFrame buiten een schil in src/core/web/ui/ of src/web/ui/; ${RECEPT}`);
+    .map((file) => `${file}: renders ShellFrame outside a shell in src/core/web/ui/ or src/web/ui/; ${RECEPT}`);
 }
 
 /** @param {string} [root] @returns {string[]} */
@@ -367,23 +367,23 @@ export function receptFouten(root = '.') {
   const tekst = sectie(lees('docs/gouden-pad.md'));
   /** @type {string[]} */
   const fouten = [];
-  if (tekst === null) fouten.push('docs/gouden-pad.md: sectie "## Een tweede schil" ontbreekt');
+  if (tekst === null) fouten.push('docs/gouden-pad.md: section "## Een tweede schil" is missing');
   else if (typeof tekst !== 'string')
     fouten.push(`docs/gouden-pad.md: heading "${SECTIEKOPPEN.join('" and "')}" both present`);
   else {
     for (const verwijzing of VERWIJZINGEN) {
       if (!tekst.includes(verwijzing))
-        fouten.push(`docs/gouden-pad.md, sectie "Een tweede schil": noemt \`${verwijzing}\` niet`);
+        fouten.push(`docs/gouden-pad.md, section "Een tweede schil": does not name \`${verwijzing}\``);
     }
     for (const [, inhoud] of tekst.matchAll(/`([^`]+)`/g)) {
       const pad = zonderRegel(inhoud ?? '');
       if (!PAD.test(pad) || pad.includes('<')) continue;
       if (!existsSync(path.join(root, pad)))
-        fouten.push(`docs/gouden-pad.md, sectie "Een tweede schil": pad \`${pad}\` bestaat niet`);
+        fouten.push(`docs/gouden-pad.md, section "Een tweede schil": path \`${pad}\` does not exist`);
     }
   }
   const skill = lees(SKILL);
-  if (!skill.includes('docs/gouden-pad.md')) fouten.push(`${SKILL}: verwijst niet naar "docs/gouden-pad.md"`);
+  if (!skill.includes('docs/gouden-pad.md')) fouten.push(`${SKILL}: does not point to "docs/gouden-pad.md"`);
   // The section name in Dutch or English, as the heading itself (spec english-conversion-expand, AC-43); a pointer that
   // names both passes, because it is no heading.
   if (
@@ -391,7 +391,7 @@ export function receptFouten(root = '.') {
       .pairs.flat()
       .some((naam) => skill.includes(naam))
   )
-    fouten.push(`${SKILL}: verwijst niet naar "Een tweede schil"`);
+    fouten.push(`${SKILL}: does not point to "Een tweede schil"`);
   return fouten;
 }
 
@@ -399,5 +399,5 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const fouten = [...schillenFouten(), ...receptFouten()];
   for (const fout of fouten) console.error(fout);
   if (fouten.length > 0) process.exit(1);
-  console.log('check:schillen: elke schil getoetst, elke layoutroute met een schil, recept compleet');
+  console.log('check:schillen: every shell tested, every layout route with a shell, recipe complete');
 }

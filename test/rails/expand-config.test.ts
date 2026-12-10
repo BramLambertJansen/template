@@ -772,7 +772,7 @@ describe('english-conversion-expand/AC-16: the remaining readers give the Dutch 
         ),
       );
     const control = errors(text(DUTCH));
-    expect(JSON.stringify(control), 'the Dutch template is red on the older version').toContain('niet later dan');
+    expect(JSON.stringify(control), 'the Dutch template is red on the older version').toContain('not later than');
     expect(errors(text(english(DUTCH, { keys: ['onderhoud'], rows: 'none' })))).toStrictEqual(control);
   });
 

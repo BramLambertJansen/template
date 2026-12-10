@@ -192,7 +192,7 @@ export function acTekstViolations({ basis, nu, hernoemd }) {
     return [
       {
         key: `docs:ac-tekst:${spec.naam}:${ac}`,
-        message: `${spec.file}: ${test} kreeg een nieuwe GEWIJZIGD-regel voor ${id}, maar de AC-tekst is gelijk aan die op main; is de tekst nog waar (de regel noemt het AC als reden, of alleen een testnaam veranderde), zet dan "${VRIJSTELLING}" in het commentaar, anders werk de AC bij (R-WORK-15, leerpunt #940)`,
+        message: `${spec.file}: ${test} got a new CHANGED line for ${id}, but the AC text equals the one on main; if the text still holds (the line names the AC as a reason, or only a test name changed), put "${VRIJSTELLING}" in the comment, otherwise update the AC (R-WORK-15, lesson #940)`,
       },
     ];
   });

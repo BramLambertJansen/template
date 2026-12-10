@@ -220,7 +220,7 @@ describe('koppelingsvorm/AC-4: verborgen namen, submappen en een app zonder kopp
     const errors = errorsFor(root, ['proefpartner']);
 
     expect(errors).toHaveLength(1);
-    expect(errors[0]).toContain('fixtures zonder bestand');
+    expect(errors[0]).toContain('fixtures without a file');
   });
 
   test('koppelingsvorm/AC-4: fixtures/ met alleen een bestand in een submap geeft []', () => {

@@ -144,7 +144,7 @@ no message follows (renaming or editing a built spec is no transition). Otherwis
 
 ### Output and exit code (decision OV-1: block)
 
-- No messages: exit 0, on stdout `✓ check:roadmap: elk nieuw vinkje en elke gebouwde spec verwijst naar bewijs`.
+- No messages: exit 0, on stdout `✓ check:roadmap: every new checkmark and every built spec points to evidence`.
 - Messages: exit 1; every message on its own line on stderr, locally prefixed with `✗ check:roadmap: `, in CI (`GITHUB_ACTIONS=true`) with
   `::error::`.
 - `origin/main` not readable: exit 1 with the text below, with the same prefixes (unreadable counts as an error, like `check:migrations`).
@@ -162,12 +162,12 @@ no message follows (renaming or editing a built spec is no transition). Otherwis
 
 | Key | Text |
 |---|---|
-| `roadmap:bewijs:<regel>` | `docs/roadmap.md:<regel>: vinkje zonder bewijs; zet er een testpad, checknaam (pnpm …) of PR-nummer (#…) achter` |
-| `roadmap:pad:<regel>:<pad>` | `` docs/roadmap.md:<regel>: vinkje noemt `<pad>`, dat niet bestaat `` |
+| `roadmap:bewijs:<regel>` | `docs/roadmap.md:<regel>: checkmark without evidence; put a test path, check name (pnpm …) or PR number (#…) after it` |
+| `roadmap:pad:<regel>:<pad>` | `` docs/roadmap.md:<regel>: checkmark names `<pad>`, which does not exist `` |
 | `spec:bewijs:<bestand>` | `<bestand>: naar gebouwd zonder bewijs; vink het roadmap-item af met bewijs, of zet bewijs achter de status (status: gebouwd # #<PR> of een testpad)` |
-| `spec:roadmap:<bestand>` | `<bestand>: naar gebouwd en noemt <verwijzing>, maar docs/roadmap.md wijzigt niet in deze PR` |
-| (base unreadable) | `origin/main is niet te lezen; roadmap-vinkjes niet gecontroleerd (git fetch origin main of fetch-depth: 0)` |
-| (nothing to report) | `✓ check:roadmap: elk nieuw vinkje en elke gebouwde spec verwijst naar bewijs` |
+| `spec:roadmap:<bestand>` | `<bestand>: is fully built in this PR and names <verwijzing>, but docs/roadmap.md does not change in this PR` |
+| (base unreadable) | `origin/main cannot be read; roadmap checkmarks not checked (git fetch origin main or fetch-depth: 0)` |
+| (nothing to report) | `✓ check:roadmap: every new checkmark and every built spec points to evidence` |
 
   For every message and for the text on an unreadable base: locally `✗ check:roadmap: `, in CI `::error::`.
 - **Focus order and keyboard:** n/a — no screen.
@@ -207,9 +207,9 @@ no message follows (renaming or editing a built spec is no transition). Otherwis
 - **roadmap/AC-14** — Given a branch that is behind `main` (on `main` an item was ticked after the fork), then the check does not report that
   item: it compares with the fork point, not with the head of `main`. Test: `test/rails/check-roadmap.test.ts`
 - **roadmap/AC-15** — Given the script as a command: without messages exit 0 and the ✓ text on stdout; with a message exit 1 and
-  `✗ check:roadmap: docs/roadmap.md:<regel>: vinkje zonder bewijs; …` on stderr, with `GITHUB_ACTIONS=true` instead
-  `::error::docs/roadmap.md:<regel>: …`; on an unreadable base exit 1 with `✗ check:roadmap: origin/main is niet te lezen; …`
-  (in CI `::error::origin/main is niet te lezen; …`). Test: `test/rails/check-roadmap.test.ts`
+  `✗ check:roadmap: docs/roadmap.md:<regel>: checkmark without evidence; …` on stderr, with `GITHUB_ACTIONS=true` instead
+  `::error::docs/roadmap.md:<regel>: …`; on an unreadable base exit 1 with `✗ check:roadmap: origin/main cannot be read; …`
+  (in CI `::error::origin/main cannot be read; …`). Test: `test/rails/check-roadmap.test.ts`
 - **roadmap/AC-16** — Given the real `docs/roadmap.md`, then the parser recognizes as many items as there are lines `- [ ]`/`- [x]`, and every
   ST item continues up to and including its `**Klaar als:**` line(s); and `pnpm check:roadmap` is green on `main` (no diff with the fork point). Test: `test/rails/check-roadmap.test.ts`
 - **roadmap/AC-17** — Given a newly ticked item whose only "evidence" is an anchor of a numbered heading (`(#4-rails-afronden)`),
@@ -241,7 +241,7 @@ no message follows (renaming or editing a built spec is no transition). Otherwis
 | spec to `vervallen` | no message | n/a |
 | worktree with uncommitted changes | head = the files that git tracks (`git ls-files`) with the content from disk, like `check-docs`; locally the worktree therefore counts, in CI it equals `HEAD` | n/a |
 | `package.json` is missing or is not valid JSON | `packageScripts` throws; the caller catches that and uses no check names; PR number and test path still work | n/a |
-| local pre-push (lefthook, `gate:fast`) without a readable `origin/main` | fails with the text "origin/main is niet te lezen; …" (like `check:migrations`); fix `git fetch origin main` | n/a |
+| local pre-push (lefthook, `gate:fast`) without a readable `origin/main` | fails with the text "origin/main cannot be read; …" (like `check:migrations`); fix `git fetch origin main` | n/a |
 
 ## Also affects
 
@@ -337,11 +337,11 @@ on the branch that gives `roadmap:bewijs`; `git mv` of a built spec gives no mes
 
 | Case | Environment | Exit | Output |
 |---|---|---|---|
-| no messages | local | 0 | stdout `✓ check:roadmap: elk nieuw vinkje en elke gebouwde spec verwijst naar bewijs` |
-| tick without evidence | local | 1 | stderr `✗ check:roadmap: docs/roadmap.md:<r>: vinkje zonder bewijs; …` |
-| tick without evidence | `GITHUB_ACTIONS=true` | 1 | stderr `::error::docs/roadmap.md:<r>: vinkje zonder bewijs; …` |
-| no `origin/main` | local | 1 | stderr `✗ check:roadmap: origin/main is niet te lezen; …` |
-| no `origin/main` | `GITHUB_ACTIONS=true` | 1 | stderr `::error::origin/main is niet te lezen; …` |
+| no messages | local | 0 | stdout `✓ check:roadmap: every new checkmark and every built spec points to evidence` |
+| tick without evidence | local | 1 | stderr `✗ check:roadmap: docs/roadmap.md:<r>: checkmark without evidence; …` |
+| tick without evidence | `GITHUB_ACTIONS=true` | 1 | stderr `::error::docs/roadmap.md:<r>: checkmark without evidence; …` |
+| no `origin/main` | local | 1 | stderr `✗ check:roadmap: origin/main cannot be read; …` |
+| no `origin/main` | `GITHUB_ACTIONS=true` | 1 | stderr `::error::origin/main cannot be read; …` |
 
 **Real repo** (AC-16, a separate test in the same file, no git diff needed): the parser on the real `docs/roadmap.md` gives as many items
 as there are lines that match `^\s*- \[[ xX]\] `, and the text of every item under `## Agenttaken uit de starter-beoordeling` contains

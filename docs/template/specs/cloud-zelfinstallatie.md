@@ -87,7 +87,7 @@ F4 and F14 contradict F5; see M2. F13 shows that `~/.bashrc` does not reach hook
 
 | # | Result | Measurement |
 |---|---|---|
-| M1 | The project hooks run. | `.git/agent-meting/` contains a measurement and `.claude/hooks/.cache/` contains `main` and an unpacked commit; `feiten.mjs` gives no `⚠ bewaking niet actief` |
+| M1 | The project hooks run. | `.git/agent-meting/` contains a measurement and `.claude/hooks/.cache/` contains `main` and an unpacked commit; `feiten.mjs` gives no `⚠ safeguards inactive` (Dutch before part H of spec english-conversion-strings: `⚠ bewaking niet actief`) |
 | M2 | The Bash sandbox is active: `~/.local` and the directory above the repo are read-only for the Bash tool. So F5 does not describe these sessions. | `command -v bwrap` gives `/usr/bin/bwrap`; `touch "$HOME/.local/proef"` and `touch ../proef` give `Read-only file system` |
 | M3 | For the Bash tool `/root/.local/bin` comes before `/opt/node22/bin`; `node` is v26.11.1 and `pnpm` 11.28.2 via the links, which point to `…/mise/installs/node/26.11.1/bin/node` and `…/mise/installs/pnpm/11.28.2/pnpm`. The shims directory is not on `PATH`. | `echo "$PATH"`, `type -a node`, `ls -l ~/.local/bin/node ~/.local/bin/pnpm` |
 | M6 | In the first session after the setup `node_modules` is there and `feiten.mjs` gives no `✗ toolchain ontbreekt`. | `ls node_modules/.modules.yaml`, `node scripts/kit/feiten.mjs fase` |

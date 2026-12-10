@@ -117,7 +117,7 @@ describe('ac-toets: tegen de merge-base', { timeout: 60_000 }, () => {
     const zonder = repo(basis, { [SPEC]: spec('- **x/AC-1** — Oud.\n- **x/AC-2** — Nieuw, Toets: `pnpm test:unit`.') });
     expect(sleutels(zonder)).toEqual([`docs:ac-toets:${SPEC}:11:AC-2`]);
     expect(acToetsUitGit(zonder)[0]?.message).toContain(`${SPEC}:11: AC-2`);
-    expect(acToetsUitGit(zonder)[0]?.message).toContain('Toets:');
+    expect(acToetsUitGit(zonder)[0]?.message).toContain('Test:');
     const met = repo(basis, { [SPEC]: spec(`- **x/AC-1** — Oud.\n- **x/AC-2** — Nieuw. ${GELDIG} (nieuw)`) });
     expect(sleutels(met)).toEqual([]);
   });

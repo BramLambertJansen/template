@@ -64,7 +64,7 @@ n/a — no external service.
 - Reused: `snelleGates()` from `scripts/kit/gate-fast.mjs` (on the registry in `scripts/kit/gates.mjs`), `draaiProef()` and `genereer()` of `check:new-resource`,
   `vitest --shard` and Playwright `--shard`.
 - All visible text verbatim:
-  - unknown part: `✗ gate:fast: onbekend deel <naam>; kies checks, test-1 of test-2`
+  - unknown part: `✗ gate:fast: unknown shard <name>; pick checks, test-1 or test-2`
   - final line per part of gate:fast: `✓ gate:fast (<deel>) groen` or `✗ gate:fast (<deel>) rood: <scripts>`
   - final line per part of check:new-resource: `check:new-resource (<deel>): time-entries haalt deel <deel> van gate:fast na app:init`
     (in an app without `na app:init`)

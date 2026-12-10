@@ -52,7 +52,7 @@ export function pgTapBronnen(root = '.') {
 // comment); a `plan(` or role in the middle of a line (format, execute) does not count. Strict in `pnpm ratchet`: never
 // goes into the baseline.
 const PGTAP_MELDING =
-  'pgTAP-vorm (R-TEST-05): na `begin;` eerst `set search_path = tap, public;`, en `select plan(<n>);` vóór de eerste `set local role`; geen no_plan().';
+  'pgTAP form (R-TEST-05): after `begin;` first `set search_path = tap, public;`, and `select plan(<n>);` before the first `set local role`; no no_plan().';
 const SEARCH_PATH = /^set\s+search_path\s*=\s*tap\s*,\s*public\s*;/i;
 const PLAN = /^select\s+plan\s*\(/i;
 const NO_PLAN = /^select\s+no_plan\s*\(/i;
