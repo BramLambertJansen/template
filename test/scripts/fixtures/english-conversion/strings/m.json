@@ -2237,6 +2237,11 @@
     },
     {
       "file": "test/hooks/meting.test.ts",
+      "text": "branch uit .git/HEAD %j geeft %s",
+      "class": "quote"
+    },
+    {
+      "file": "test/hooks/meting.test.ts",
       "text": "session_id with odd characters: file onbekend.jsonl",
       "class": "other-track",
       "owner": "phase-8"
@@ -2249,9 +2254,8 @@
     },
     {
       "file": "test/hooks/meting.test.ts",
-      "text": "without METING_DIR, plain repo: <cwd>/.git/agent-meting/<sessie>.jsonl",
-      "class": "other-track",
-      "owner": "phase-8"
+      "text": "zonder METING_DIR, gewone repo: <cwd>/.git/agent-meting/<sessie>.jsonl",
+      "class": "quote"
     },
     {
       "file": "test/hooks/meting.test.ts",
@@ -2261,9 +2265,8 @@
     },
     {
       "file": "test/hooks/meting.test.ts",
-      "text": "without METING_DIR, worktree with gitdir and commondir: in the common dir",
-      "class": "other-track",
-      "owner": "phase-7"
+      "text": "zonder METING_DIR, worktree met gitdir en commondir: in de common dir",
+      "class": "quote"
     },
     {
       "file": "test/hooks/meting.test.ts",
@@ -2567,12 +2570,6 @@
     {
       "file": "test/hooks/rolhek-aanvalscorpus.ts",
       "text": "! cd /geen-map && ",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/hooks/rolhek-aanvalscorpus.ts",
-      "text": "wrapper or interpreter that the per-segment check does not know; a rule per program (R-ROL-10, OV-3)",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3905,30 +3902,6 @@
     {
       "file": "test/hooks/rolhek-gh-allowlist.test.ts",
       "text": "vervallen-documenten-weg/AC-5: (a) main session: no deny, and an ask only with the AC-3 message: %s",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/hooks/rolhek-gh-allowlist.test.ts",
-      "text": "accepted false positive (R-ROL-11): a split word such as \"x g\"* is refused",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/hooks/rolhek-gh-allowlist.test.ts",
-      "text": "accepted false positive (R-ROL-11): quoted brace next to a substitution is refused for a subagent: %s",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/hooks/rolhek-gh-allowlist.test.ts",
-      "text": "accepted false positive (R-ROL-11): quoted brace next to an uncertain construct is refused for a subagent: %s",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/hooks/rolhek-gh-allowlist.test.ts",
-      "text": "accepted false positive (R-ROL-11): (( 1 )); echo '{a,b}' is refused for a subagent",
       "class": "other-track",
       "owner": "phase-8"
     },
