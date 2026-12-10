@@ -31,11 +31,11 @@ function oordeel(prs: unknown[], issues: unknown[] = []) {
 describe('dependency-achterstand: grenzen per soort', () => {
   test('dependency-achterstand/AC-1: niet-major na 15 dagen gemeld, op 14 niet, exitcode 1', () => {
     const uit = oordeel([pr(1, 15), pr(2, 14)]);
-    expect(uit.bevindingen).toStrictEqual(['#1 update 1: 15 dagen open, grens 14 (niet-major)']);
+    expect(uit.bevindingen).toStrictEqual(['#1 update 1: 15 days open, limit 14 (non-major)']);
     const r = rapport(uit);
     expect(r.code).toBe(1);
     expect(r.tekst).toContain(
-      'Achterstand in dependency-updates: 1 bevinding(en). Merge, repareer of sluit de PR met een reden.',
+      'Backlog in dependency updates: 1 finding(s). Merge, repair or close the PR with a reason.',
     );
   });
 
@@ -47,14 +47,14 @@ describe('dependency-achterstand: grenzen per soort', () => {
   test('dependency-achterstand/AC-2: beveiliging na 8 dagen, ook met label major', () => {
     const uit = oordeel([pr(4, 8, { labels: ['security'] }), pr(5, 8, { labels: ['security', 'major'] })]);
     expect(uit.bevindingen).toStrictEqual([
-      '#4 update 4: 8 dagen open, grens 7 (beveiliging)',
-      '#5 update 5: 8 dagen open, grens 7 (beveiliging)',
+      '#4 update 4: 8 days open, limit 7 (security)',
+      '#5 update 5: 8 days open, limit 7 (security)',
     ]);
   });
 
   test('dependency-achterstand/AC-3: major na 61 dagen gemeld, op 60 niet', () => {
     const uit = oordeel([pr(6, 61, { labels: ['major'] }), pr(7, 60, { labels: ['major'] })]);
-    expect(uit.bevindingen).toStrictEqual(['#6 update 6: 61 dagen open, grens 60 (major)']);
+    expect(uit.bevindingen).toStrictEqual(['#6 update 6: 61 days open, limit 60 (major)']);
   });
 });
 
@@ -97,10 +97,10 @@ describe('dependency-achterstand: Renovate-fouten', () => {
       [issue(710, 'Dependency Dashboard', { body }), issue(711, 'Dependency Dashboard', { body, login: 'x' })],
     );
     expect(uit.bevindingen).toStrictEqual([
-      'Dependency Dashboard (#710): sectie Repository Problems (1 regel(s))',
-      'Dependency Dashboard (#710): sectie Rate-Limited (2 regel(s))',
-      'Dependency Dashboard (#710): sectie pending approval (1 regel(s))',
-      'Dependency Dashboard (#710): sectie Errored (1 regel(s))',
+      'Dependency Dashboard (#710): section Repository Problems (1 line(s))',
+      'Dependency Dashboard (#710): section Rate-Limited (2 line(s))',
+      'Dependency Dashboard (#710): section pending approval (1 line(s))',
+      'Dependency Dashboard (#710): section Errored (1 line(s))',
     ]);
   });
 
@@ -116,7 +116,7 @@ describe('dependency-achterstand: Renovate-fouten', () => {
     );
     expect(rapport(uit)).toStrictEqual({
       code: 0,
-      tekst: 'Geen achterstand: 2 open update-PR(’s), alle binnen de grens.',
+      tekst: 'No backlog: 2 open update PR(s), all within the limit.',
     });
   });
 });
@@ -153,7 +153,7 @@ describe('dependency-achterstand: API-laag', () => {
       '/check-runs?': { status: 200, body: '{"total_count":0,"check_runs":[]}' },
     });
     const uit = await draai({ env: ENV, fetch, nu: NU });
-    expect(uit).toStrictEqual({ code: 0, tekst: 'Geen achterstand: 1 open update-PR(’s), alle binnen de grens.' });
+    expect(uit).toStrictEqual({ code: 0, tekst: 'No backlog: 1 open update PR(s), all within the limit.' });
     expect(log.map((r) => r.url)).toStrictEqual([
       `https://api.github.com/repos/${REPO}/pulls?state=open&per_page=100&page=1`,
       `https://api.github.com/repos/${REPO}/issues?state=open&per_page=100&page=1`,
@@ -192,10 +192,10 @@ describe('dependency-achterstand: API-laag', () => {
       const { fetch, log } = nepFetch({});
       expect(await draai({ env: { ...ENV, [naam]: '' }, fetch, nu: NU })).toStrictEqual({
         code: 2,
-        tekst: `${naam} ontbreekt`,
+        tekst: `${naam} is missing`,
       });
       const zonder = Object.fromEntries(Object.entries(ENV).filter(([k]) => k !== naam));
-      expect(await draai({ env: zonder, fetch, nu: NU })).toStrictEqual({ code: 2, tekst: `${naam} ontbreekt` });
+      expect(await draai({ env: zonder, fetch, nu: NU })).toStrictEqual({ code: 2, tekst: `${naam} is missing` });
       expect(log).toStrictEqual([]);
     },
   );
@@ -208,7 +208,7 @@ describe('dependency-achterstand: API-laag', () => {
     const tien = nepFetch({ '/pulls?': Array.from({ length: 10 }, () => vol), '/issues?': LEEG });
     expect(await draai({ env: ENV, fetch: tien.fetch, nu: NU })).toStrictEqual({
       code: 2,
-      tekst: `GitHub-API: repos/${REPO}/pulls?state=open: meer dan 10 pagina's`,
+      tekst: `GitHub-API: repos/${REPO}/pulls?state=open: more than 10 pages`,
     });
     const negen = nepFetch({ '/pulls?': [...Array.from({ length: 9 }, () => vol), LEEG], '/issues?': LEEG });
     expect((await draai({ env: ENV, fetch: negen.fetch, nu: NU })).code).toBe(0);
@@ -243,7 +243,7 @@ describe('dependency-achterstand: rode CI op een update-PR', () => {
         code: 1,
         tekst: [
           '#1 update 1: CI rood (test)',
-          'Achterstand in dependency-updates: 1 bevinding(en). Merge, repareer of sluit de PR met een reden.',
+          'Backlog in dependency updates: 1 finding(s). Merge, repair or close the PR with a reason.',
         ].join('\n'),
       });
     },
@@ -262,7 +262,7 @@ describe('dependency-achterstand: rode CI op een update-PR', () => {
     const uit = await draai({ env: ENV, fetch, nu: NU });
     expect(uit.code).toBe(1);
     expect(uit.tekst.split('\n').slice(0, 2)).toStrictEqual([
-      '#1 update 1: 15 dagen open, grens 14 (niet-major)',
+      '#1 update 1: 15 days open, limit 14 (non-major)',
       '#1 update 1: CI rood (gate:fast)',
     ]);
   });
@@ -281,7 +281,7 @@ describe('dependency-achterstand: rode CI op een update-PR', () => {
     });
     expect(await draai({ env: ENV, fetch, nu: NU })).toStrictEqual({
       code: 0,
-      tekst: 'Geen achterstand: 1 open update-PR(’s), alle binnen de grens.',
+      tekst: 'No backlog: 1 open update PR(s), all within the limit.',
     });
   });
 
@@ -310,14 +310,14 @@ describe('dependency-achterstand: rode CI op een update-PR', () => {
       checks: { 6: [{ naam: 'osv', conclusie: 'failure' }] },
     });
     expect(uit.bevindingen).toStrictEqual([
-      '#6 update 6: 61 dagen open, grens 60 (major)',
+      '#6 update 6: 61 days open, limit 60 (major)',
       '#6 update 6: CI rood (osv)',
     ]);
   });
 
   test.each([
     ['een niet-2xx antwoord', { status: 502, body: '' }, ': HTTP 502'],
-    ['geen check_runs-lijst', { status: 200, body: '{"total_count":0}' }, ': antwoord is geen lijst'],
+    ['geen check_runs-lijst', { status: 200, body: '{"total_count":0}' }, ': response is not a list'],
   ])('dependency-achterstand/AC-9: %s op de check-runs wordt exitcode 2', async (_naam, antwoord, staart) => {
     const { fetch } = nepFetch({
       '/pulls?': { status: 200, body: JSON.stringify([pr(1, 2)]) },
@@ -339,7 +339,7 @@ describe('dependency-achterstand: rode CI op een update-PR', () => {
     });
     expect(await draai({ env: ENV, fetch, nu: NU })).toStrictEqual({
       code: 2,
-      tekst: `GitHub-API: repos/${REPO}/commits/sha1/check-runs: meer dan 10 pagina's`,
+      tekst: `GitHub-API: repos/${REPO}/commits/sha1/check-runs: more than 10 pages`,
     });
   });
 });

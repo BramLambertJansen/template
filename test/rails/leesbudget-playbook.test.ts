@@ -80,7 +80,7 @@ describe(
       const r = leespad(repo({ 'docs/nieuwe-app.md': bytes(30 * KB) }));
       expect(r.status, r.stderr).toBe(0);
       const regels = r.stdout.split('\n');
-      expect(regels).toContain('playbook: 1, streefwaarde 35 KB');
+      expect(regels).toContain('playbook: 1, target value 35 KB');
       expect(regels.filter((regel) => regel.startsWith('let op: playbook'))).toStrictEqual([]);
     });
 

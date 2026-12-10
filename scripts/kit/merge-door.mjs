@@ -13,7 +13,7 @@ function migraties(tabel) {
   const lijst = veld(tabel, 'migraties');
   if (lijst === undefined) return [];
   if (!Array.isArray(lijst) || !lijst.every((glob) => typeof glob === 'string'))
-    throw new Error('.claude/gates.json: migraties is geen lijst');
+    throw new Error('.claude/gates.json: migraties is not a list');
   return lijst;
 }
 
@@ -76,5 +76,5 @@ export function mergeDoor(pad, ruw) {
   if (veld(tabel, 'merge') !== 'niet-kritiek') return 'eigenaar (modus)';
   const repo = onderhoudVan(veld(tabel, 'onderhoud'))?.repository ?? '';
   if (beschermdPad(pad, tabel, repo)) return 'eigenaar';
-  return isSpecPad(pad) ? 'hoofdsessie (statusregel van een spec: eigenaar)' : 'hoofdsessie';
+  return isSpecPad(pad) ? 'hoofdsessie (status line of a spec: eigenaar)' : 'hoofdsessie';
 }

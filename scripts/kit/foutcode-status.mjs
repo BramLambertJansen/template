@@ -93,8 +93,8 @@ export function foutcodeStatusViolations(files, read) {
         .map(({ code, http }) => ({
           key: `docs:${file}:foutcode-status:${code}`,
           message:
-            `${file}: \`${code}\` staat op HTTP ${http}, maar \`statusFor\` (src/core/api/errors.ts) geeft ` +
-            `${String(statusFor(code))}; een app-code is altijd 409, een andere status vraagt een core-code (leerpunt #1037)`,
+            `${file}: \`${code}\` is on HTTP ${http}, but \`statusFor\` (src/core/api/errors.ts) gives ` +
+            `${String(statusFor(code))}; an app code is always 409, another status needs a core code (lesson #1037)`,
         }));
     });
 }

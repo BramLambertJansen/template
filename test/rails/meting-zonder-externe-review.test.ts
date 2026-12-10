@@ -72,7 +72,7 @@ describe('meting zonder externe review: --pr-tabel', () => {
       [
         '| Kerncijfer | Waarde |',
         '|---|---|',
-        '| Leespad (bytes) | zie pnpm leespad |',
+        '| Leespad (bytes) | see pnpm leespad |',
         '| Doorlooptijd | 25:30 |',
         '| Reviewrondes | 2 |',
         '| CI-rood | 1 |',
@@ -87,7 +87,7 @@ describe('meting zonder externe review: --pr-tabel', () => {
   test('--json heeft onder prTabel precies de zeven overige velden', () => {
     const data: unknown = JSON.parse(prTabel(['--json']));
     expect(veld(data, 'prTabel')).toStrictEqual({
-      leespad: 'zie pnpm leespad',
+      leespad: 'see pnpm leespad',
       doorlooptijd: 1530,
       reviewrondes: 2,
       ciRood: 1,
@@ -101,7 +101,7 @@ describe('meting zonder externe review: --pr-tabel', () => {
     const result = cli(fixture(), ['--help']);
     expect(result.status).toBe(0);
     expectAbsent(result.stdout, WOORD, VORMEN);
-    for (const maat of ['doorlooptijd', 'reviewrondes', 'CI-rood', 'weigeringen', 'eigenaarberichten', '--trend'])
+    for (const maat of ['lead time', 'review rounds', 'CI red', 'refusals', 'owner messages', '--trend'])
       expect(result.stdout, maat).toContain(maat);
   });
 });
@@ -126,17 +126,17 @@ describe('meting zonder externe review: de trend als functie', () => {
       reviewrondes: { laatste: 3, vorige: 1, steeg: true },
     });
     expect(uit.meldingen).toHaveLength(2);
-    expect(uit.meldingen[0]).toMatch(/^let op: CI-rood steeg/);
-    expect(uit.meldingen[1]).toMatch(/^let op: reviewrondes steeg/);
+    expect(uit.meldingen[0]).toMatch(/^let op: CI-rood rose/);
+    expect(uit.meldingen[1]).toMatch(/^let op: reviewrondes rose/);
   });
 
   test('trendTekst() heeft een regel per overige maat en geen regel voor de externe reviewdienst', () => {
     const tekst = trendModule.trendTekst(trendModule.trend(prs));
     expectAbsent(tekst, WOORD, VORMEN);
     expect(tekst.split('\n').slice(0, 3)).toStrictEqual([
-      "Trend over 20 gemergde PR's (gemiddelde per PR):",
-      'CI-rood: laatste tien 2, tien daarvoor 0',
-      'reviewrondes: laatste tien 3, tien daarvoor 1',
+      'Trend over 20 merged PRs (average per PR):',
+      'CI-rood: last ten 2, ten before 0',
+      'reviewrondes: last ten 3, ten before 1',
     ]);
   });
 });
@@ -172,9 +172,9 @@ describe('meting zonder externe review: pnpm meting --trend als proces', { timeo
   test('de uitvoer noemt CI-rood en reviewrondes, niet de externe reviewdienst', () => {
     const { stdout } = trendCli([]);
     expectAbsent(stdout, WOORD, VORMEN);
-    expect(stdout).toMatch(/^CI-rood: laatste tien 2, tien daarvoor 0$/m);
-    expect(stdout).toMatch(/^reviewrondes: laatste tien onbekend, tien daarvoor onbekend$/m);
-    expect(stdout).toMatch(/^let op: CI-rood steeg/m);
+    expect(stdout).toMatch(/^CI-rood: last ten 2, ten before 0$/m);
+    expect(stdout).toMatch(/^reviewrondes: last ten onbekend, ten before onbekend$/m);
+    expect(stdout).toMatch(/^let op: CI-rood rose/m);
   });
 
   test('--json heeft onder trend.maten precies ciRood en reviewrondes', () => {

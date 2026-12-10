@@ -259,7 +259,7 @@ describe('english-conversion-expand/AC-8: feiten', () => {
   test('english-conversion-expand/AC-8: feiten-tekst filters the ADR list of English statuses as the Dutch one', () => {
     const [nl, en] = [adrOverzicht(adrList('dutch'), false), adrOverzicht(adrList('english'), false)];
     expect(nl.lijst.length, 'the Dutch overview lists ADRs').toBeGreaterThan(0);
-    expect(nl.overig, 'the Dutch overview counts the older accepted ones').toContain('3 oudere geaccepteerd');
+    expect(nl.overig, 'the Dutch overview counts the older accepted ones').toContain('3 older geaccepteerd');
     expect(en).toStrictEqual(nl);
     expect(adrOverzicht(adrList('english'), true)).toStrictEqual(adrOverzicht(adrList('dutch'), true));
     expect(en.lijst.map((adr) => adr.status)).not.toContain('accepted');

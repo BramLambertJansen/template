@@ -63,7 +63,7 @@ n/a — no UI. The message is one line that starts with `⚠ safeguards inactive
   toolchain check (a fresh cloud session without setup fails precisely there, #462) and before every section, also with `hoofdstuk` and
   `--json`. `bewaking.mjs` and what it loads use only built-in Node modules. Stdout and exit code do not change: the message
   blocks no work, `--json` stays valid JSON. An error in `bewaking.mjs` itself does not make `feiten.mjs` fail; it then reports
-  `⚠ bewaking niet te controleren: <fout>` on stderr. Test: `test/scripts/bewaking.test.ts`
+  `⚠ monitoring cannot be checked: <fout>` on stderr. Test: `test/scripts/bewaking.test.ts`
 - **bewaking-zichtbaar/AC-5** — `docs/ENVIRONMENT.md` states, at the cloud paragraph about #462 and in the table "Check first in a
   session", that `feiten.mjs` gives this message and what the session then does; `CHANGELOG.md` names the check.
   Test: `test/scripts/bewaking.test.ts`

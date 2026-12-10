@@ -51,7 +51,7 @@ describe('runOordeel: basis met laadfout (#814, #892)', () => {
       { basis: typeUitslag(null, ''), head: typeUitslag(0, '') },
     );
     expect(fout).not.toBeNull();
-    expect(fout).toContain('op laden');
+    expect(fout).toContain('on loading');
   });
 
   test('de laadfoutmelding behoudt het begin en wijst op wat op de basis staat', () => {
@@ -60,9 +60,9 @@ describe('runOordeel: basis met laadfout (#814, #892)', () => {
       { basis: LAADFOUT, head: { status: 'groen', assertieFouten: 0, laadFout: false } },
     );
     expect(fout).toMatch(
-      /^test\/a\.test\.ts: faalt op de basis op laden, niet op een assertie \(basis laadfout, head groen\)/,
+      /^test\/a\.test\.ts: fails on the base on loading, not on an assertion \(base laadfout, head groen\)/,
     );
-    expect(fout).toContain('op de basis staat');
+    expect(fout).toContain('is not on the base yet');
   });
 
   test('de hint noemt dat een nieuwe helper in het testbestand zelf hoort', () => {
@@ -70,6 +70,6 @@ describe('runOordeel: basis met laadfout (#814, #892)', () => {
       { pad: 'test/a.test.ts', soort: 'unit' },
       { basis: LAADFOUT, head: { status: 'groen', assertieFouten: 0, laadFout: false } },
     );
-    expect(fout).toContain('testbestand zelf');
+    expect(fout).toContain('test file itself');
   });
 });

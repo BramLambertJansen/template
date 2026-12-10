@@ -82,7 +82,7 @@ test('schaduwmodus/AC-12: --schaduw toont a met 2 treffers en b met 0', () => {
 test('schaduwmodus/AC-12: een controle in de opslag die niet in het register staat krijgt (niet in register)', () => {
   const uit = meting(opslag(true, [schaduw('s-1', 'z', 'git push')]), werkmap(), '--schaduw');
   const regel = uit.stdout.split('\n').find((r) => r.startsWith('schaduw z:'));
-  expect(regel).toBe('schaduw z: 1 treffers, 1 sleutels, 1 sessies (niet in register)');
+  expect(regel).toBe('schaduw z: 1 treffers, 1 sleutels, 1 sessies (not in register)');
 });
 
 test('schaduwmodus/AC-12: pnpm meting zonder vlag geeft dezelfde tellingen als zonder de Schaduw-regels', () => {

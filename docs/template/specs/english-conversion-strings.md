@@ -426,7 +426,6 @@ Parts B to X — translations
 - **english-conversion-strings/AC-14** — The same as AC-8 for part H, and `.github/CODEOWNERS` equals the output of
   `scripts/kit/codeowners.mjs` with its English header. Test: `test/scripts/english-strings-h.test.ts`
 - **english-conversion-strings/AC-15** — The same as AC-8 for part I. Test: `test/scripts/english-strings-i.test.ts`
-  (new)
 - **english-conversion-strings/AC-16** — The same as AC-8 for part J, and the generators write English: the skeleton of
   `pnpm new:resource` outside the UI keys, the fragment kinds and `soort:` words, app-init and the template-release
   section, each read back by its parser in a temporary copy; the golden hashes match the new output. Test:

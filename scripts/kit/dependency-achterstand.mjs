@@ -65,9 +65,9 @@ function labelNamen(labels) {
 
 /** Limit in days per kind; security goes before major (AC-2). @param {string[]} labels */
 export function grens(labels) {
-  if (labels.includes('security')) return { soort: 'beveiliging', dagen: 7 };
+  if (labels.includes('security')) return { soort: 'security', dagen: 7 };
   if (labels.includes('major')) return { soort: 'major', dagen: 60 };
-  return { soort: 'niet-major', dagen: 14 };
+  return { soort: 'non-major', dagen: 14 };
 }
 
 /** Whole days since `aangemaakt`, UTC. @param {string} aangemaakt @param {number} nu */
@@ -109,7 +109,7 @@ function issueBevindingen(issues) {
       if (issue.titel !== 'Dependency Dashboard') return [];
       return dashboardKoppen(issue.body).map(
         ({ kop, regels }) =>
-          `Dependency Dashboard (#${String(issue.nummer)}): sectie ${kop} (${String(regels)} regel(s))`,
+          `Dependency Dashboard (#${String(issue.nummer)}): section ${kop} (${String(regels)} line(s))`,
       );
     });
 }
@@ -124,7 +124,7 @@ function prBevindingen(pr, runs, nu) {
   const rood = rodeCheck(runs);
   return [
     ...(oud > dagen
-      ? [`#${String(pr.nummer)} ${pr.titel}: ${String(oud)} dagen open, grens ${String(dagen)} (${soort})`]
+      ? [`#${String(pr.nummer)} ${pr.titel}: ${String(oud)} days open, limit ${String(dagen)} (${soort})`]
       : []),
     ...(rood === undefined ? [] : [`#${String(pr.nummer)} ${pr.titel}: CI rood (${rood})`]),
   ];
@@ -143,8 +143,8 @@ export function beoordeel({ prs, issues, repo, nu, checks = {} }) {
 /** @param {{ bevindingen: string[], aantal: number }} oordeel @returns {Uitslag} */
 export function rapport({ bevindingen, aantal }) {
   if (bevindingen.length === 0)
-    return { code: 0, tekst: `Geen achterstand: ${String(aantal)} open update-PR(’s), alle binnen de grens.` };
-  const slot = `Achterstand in dependency-updates: ${String(bevindingen.length)} bevinding(en). Merge, repareer of sluit de PR met een reden.`;
+    return { code: 0, tekst: `No backlog: ${String(aantal)} open update PR(s), all within the limit.` };
+  const slot = `Backlog in dependency updates: ${String(bevindingen.length)} finding(s). Merge, repair or close the PR with a reason.`;
   return { code: 1, tekst: [...bevindingen, slot].join('\n') };
 }
 
@@ -166,7 +166,7 @@ export async function haalAlles(pad, bron, lijstVeld) {
     alle.push(...deel);
     if (deel.length < PER_PAGINA) return alle;
   }
-  throw new ApiFout(`GitHub-API: ${pad}: meer dan ${String(MAX_PAGINAS)} pagina's`);
+  throw new ApiFout(`GitHub-API: ${pad}: more than ${String(MAX_PAGINAS)} pages`);
 }
 
 /**
@@ -190,7 +190,7 @@ async function haalPagina(pad, { token, fetch }, lijstVeld) {
     throw new ApiFout(`GitHub-API: ${pad}: ${fout instanceof Error ? fout.message : String(fout)}`);
   }
   const lijst = lijstVeld === undefined ? data : veld(data, lijstVeld);
-  if (!Array.isArray(lijst)) throw new ApiFout(`GitHub-API: ${pad}: antwoord is geen lijst`);
+  if (!Array.isArray(lijst)) throw new ApiFout(`GitHub-API: ${pad}: response is not a list`);
   return lijst;
 }
 
@@ -201,7 +201,7 @@ async function haalPagina(pad, { token, fetch }, lijstVeld) {
  */
 export async function draai({ env, fetch, nu }) {
   for (const naam of ['GITHUB_TOKEN', 'GITHUB_REPOSITORY'])
-    if ((env[naam] ?? '') === '') return { code: 2, tekst: `${naam} ontbreekt` };
+    if ((env[naam] ?? '') === '') return { code: 2, tekst: `${naam} is missing` };
   const token = env['GITHUB_TOKEN'] ?? '';
   const repo = env['GITHUB_REPOSITORY'] ?? '';
   try {

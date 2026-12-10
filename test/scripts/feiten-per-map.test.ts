@@ -112,8 +112,8 @@ describe('templateregime/AC-11 feiten adr: twee lijsten met een kop per map, app
 
     const tekst = uitvoer(root, 'adr');
 
-    expect(tekst).toContain(`overig ${APP}: 0 oudere geaccepteerd, 1 vervangen/vervallen`);
-    expect(tekst).toContain(`overig ${TEMPLATE}: 0 oudere geaccepteerd, 1 vervangen/vervallen`);
+    expect(tekst).toContain(`overig ${APP}: 0 older geaccepteerd, 1 superseded/withdrawn`);
+    expect(tekst).toContain(`overig ${TEMPLATE}: 0 older geaccepteerd, 1 superseded/withdrawn`);
     expect(lijsten(tekst).get(APP)).toStrictEqual([]);
   });
 
@@ -174,9 +174,9 @@ describe('templateregime/AC-11 feiten specs: twee lijsten met een kop per map, a
 
     const tekst = uitvoer(root, 'specs');
 
-    expect(tekst).toContain(`overig ${APP_SPECS}: 1 gebouwd (feiten specs --alle of ${APP_SPECS})`);
+    expect(tekst).toContain(`overig ${APP_SPECS}: 1 gebouwd (feiten specs --alle or ${APP_SPECS})`);
     expect(tekst).toContain(
-      `overig ${TEMPLATE_SPECS}: 2 gebouwd, 1 vervallen (feiten specs --alle of ${TEMPLATE_SPECS})`,
+      `overig ${TEMPLATE_SPECS}: 2 gebouwd, 1 vervallen (feiten specs --alle or ${TEMPLATE_SPECS})`,
     );
   });
 
@@ -512,7 +512,7 @@ describe('templateregime/AC-11 feiten in de echte repo', () => {
       allows: ['- 0039 · Stack · geaccepteerd'],
     });
     expect(standaard).toMatch(
-      /^overig docs\/template\/adr\/: \d+ oudere geaccepteerd, \d+ vervangen\/vervallen \(feiten adr --alle/m,
+      /^overig docs\/template\/adr\/: \d+ older geaccepteerd, \d+ superseded\/withdrawn \(feiten adr --alle/m,
     );
     expect(alles).not.toContain('overig ');
     expect(telling(alles)).toBeGreaterThan(telling(standaard));
@@ -590,7 +590,7 @@ describe('templateregime/AC-11 feiten --json', () => {
 
     expect(json.adr[APP]).toStrictEqual([{ nummer: '0001', titel: 'App', status: 'geaccepteerd' }]);
     expect(json.adr[TEMPLATE]).toStrictEqual([]);
-    expect(json.adr[`overig ${TEMPLATE}`]).toContain('1 vervangen/vervallen');
+    expect(json.adr[`overig ${TEMPLATE}`]).toContain('1 superseded/withdrawn');
     expect(json.adr.volgende).toBe(`0002 (${APP}) · 0003 (${TEMPLATE})`);
   });
 
@@ -607,7 +607,7 @@ describe('templateregime/AC-11 feiten --json', () => {
       { spec: 'app.md', status: 'deels 1/2', stand: 'deels', gebouwd: 1, levend: 2 },
     ]);
     expect(json.specs[TEMPLATE_SPECS]).toStrictEqual([]);
-    expect(json.specs[`overig ${TEMPLATE_SPECS}`]).toBe(`1 gebouwd (feiten specs --alle of ${TEMPLATE_SPECS})`);
+    expect(json.specs[`overig ${TEMPLATE_SPECS}`]).toBe(`1 gebouwd (feiten specs --alle or ${TEMPLATE_SPECS})`);
   });
 
   test('templateregime/AC-11 specs --alle --json: alle specs per map, zonder telregels', () => {

@@ -10,7 +10,7 @@ import { specsTekst, toText } from '../../scripts/kit/feiten-tekst.mjs';
 const MAP = 'docs/template/specs';
 const PAD_A = `${MAP}/a.md`;
 const ROADMAPREGEL =
-  'roadmap: wordt een spec met een roadmap-id (ST-nn, roadmap stuk n) in je PR volledig gebouwd, dan moet docs/roadmap.md mee (beschermd: neem het op in het akkoordverzoek)';
+  'roadmap: if your PR fully builds a spec with a roadmap id (ST-nn, roadmap stuk n), docs/roadmap.md must change too (owner path: include it in the approval request)';
 
 function spec(namespace: string, acs: number, extra = ''): string {
   const regels = Array.from(

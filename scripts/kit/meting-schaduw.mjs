@@ -89,10 +89,10 @@ export function schaduwOverzicht(dir, root, branch) {
 
 /** `schaduw <naam>: <n> treffers, <m> sleutels, <s> sessies, eind <eind>` per row. @param {readonly Rij[]} rijen */
 export function schaduwTekst(rijen) {
-  if (rijen.length === 0) return 'Geen controles in schaduw (.kit/schaduw.json is leeg) en geen Schaduw-regels.\n';
+  if (rijen.length === 0) return 'No checks in shadow (.kit/schaduw.json is empty) and no Schaduw lines.\n';
   const regels = rijen.map((rij) => {
     const telling = `schaduw ${rij.naam}: ${String(rij.treffers)} treffers, ${String(rij.sleutels)} sleutels, ${String(rij.sessies)} sessies`;
-    if (!rij.inRegister) return `${telling} (niet in register)`;
+    if (!rij.inRegister) return `${telling} (not in register)`;
     return `${telling}, eind ${rij.eind ?? 'onbekend'}`;
   });
   return `${regels.join('\n')}\n`;

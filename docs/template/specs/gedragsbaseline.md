@@ -75,19 +75,19 @@ n/a — no external service.
   - met 3: ja — <één zin>
   ```
 - Error messages of the job, verbatim (`<nr>` is the issue number, `<t>` the step):
-  - `#<nr>: "baseline:" hoort alleen bij trede Skill, Padregel of AGENTS.md`
-  - `#<nr>: "geen baseline:" hoort alleen bij trede Skill, Padregel of AGENTS.md`
-  - `#<nr>: "geen baseline" zonder reden`
-  - `#<nr>: baseline "<tekst>" heeft niet de vorm zonder <a>/3, met 3/3 (<model>)`
-  - `#<nr>: met <b>/3: alle drie runs met de wijziging moeten ja geven`
-  - `#<nr>: zonder 3/3: het scenario reproduceert niet; wijzig de tekst niet, de eigenaar beslist over het leerpunt`
-  - `#<nr>: geen pad onder .claude/agents/, .claude/skills/, .claude/rules/, AGENTS.md of CLAUDE.md toegevoegd of gewijzigd in de diff`
-  - `#<nr>: geen blok "### Scenario #<nr>" in de sectie ## Leerpunt`
-  - `#<nr>: scenario zonder <Prompt|Beginstand|Criterium>` (one error per missing or empty label)
-  - `#<nr>: scenario heeft niet precies één runregel voor zonder 1-3 en met 1-3`
-  - `#<nr>: runregels geven zonder <x>/3, met <y>/3; de bewijsregel zegt zonder <a>/3, met <b>/3`
-  - `#<nr>: bij trede <t> is het bewijs "baseline: …" of "geen baseline: <reden>", geen testpad`
-  - `#<nr>: bij trede <t> is het bewijs "baseline: …" of "geen baseline: <reden>", geen "geen test:"` (owner decision
+  - `#<nr>: "baseline:" belongs only to step Skill, Padregel or AGENTS.md`
+  - `#<nr>: "geen baseline:" belongs only to step Skill, Padregel or AGENTS.md`
+  - `#<nr>: "geen baseline" without a reason`
+  - `#<nr>: baseline "<tekst>" does not have the form zonder <a>/3, met 3/3 (<model>)`
+  - `#<nr>: met <b>/3: all three runs with the change must answer ja`
+  - `#<nr>: zonder 3/3: the scenario does not reproduce; do not change the text, the owner decides on the lesson`
+  - `#<nr>: no path under .claude/agents/, .claude/skills/, .claude/rules/, AGENTS.md or CLAUDE.md added or changed in the diff`
+  - `#<nr>: no block "### Scenario #<nr>" in the section ## Leerpunt`
+  - `#<nr>: scenario without <Prompt|Beginstand|Criterium>` (one error per missing or empty label)
+  - `#<nr>: scenario does not have exactly one run line for zonder 1-3 and met 1-3`
+  - `#<nr>: run lines give zonder <x>/3, met <y>/3; the evidence line says zonder <a>/3, met <b>/3`
+  - `#<nr>: at step <t> the evidence is "baseline: …" or "geen baseline: <reden>", not a test path`
+  - `#<nr>: at step <t> the evidence is "baseline: …" or "geen baseline: <reden>", not "geen test:"` (owner decision
     2026-11-22, OV-1)
 - Order of the test, with at most one error per lesson: first an unknown step, then the step (`baseline:` or
   `geen baseline:` with another step), then the shape, then `met`, then `zonder`, then the diff (in `regelFout`). After that

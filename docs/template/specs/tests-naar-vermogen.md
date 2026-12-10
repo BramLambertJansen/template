@@ -49,7 +49,7 @@ n/a — no UI. Literal texts (`<…>` is filled in):
 - in CI on a missing cage, in the setup: `✗ kooi ontbreekt in CI (<reden>); in CI slaat geen test over (ADR 0088)`
 - skip note per test: `kooi ontbreekt hier; draait in CI`
 
-`<reden>` is the message from the probe of `scripts/kit/kooi.mjs` (`✗ kooi: bubblewrap start niet …` or `MELDING_GEEN_BWRAP`).
+`<reden>` is the message from the probe of `scripts/kit/kooi.mjs` (`✗ kooi: bubblewrap does not start …` or `MELDING_GEEN_BWRAP`).
 
 ## Acceptance criteria
 

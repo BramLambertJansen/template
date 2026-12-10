@@ -53,12 +53,12 @@ No resource from `docs/gouden-pad.md`. Rail work follows existing shapes:
 
 No screen. Output in the job log, in Dutch, one line per finding:
 
-- PR: `#<nr> <titel>: <d> dagen open, grens <g> (<soort>)` with kind `niet-major`, `beveiliging` or `major`.
+- PR: `#<nr> <titel>: <d> days open, limit <g> (<soort>)` with kind `non-major`, `security` or `major`.
 - Renovate error: `Renovate meldt een fout: <issuetitel> (#<nr>)`.
-- Dashboard: `Dependency Dashboard (#<nr>): sectie <kop> (<n> regel(s))`, with the heading as in the issue.
-- Red ends with: `Achterstand in dependency-updates: <n> bevinding(en). Merge, repareer of sluit de PR met een reden.`
-- Green: `Geen achterstand: <n> open update-PR(’s), alle binnen de grens.` (literally so for 0 and 1 too)
-- Error: `GitHub-API: <pad>: HTTP <status>`, `GitHub-API: <pad>: <foutmelding>` or `<NAAM> ontbreekt`.
+- Dashboard: `Dependency Dashboard (#<nr>): section <kop> (<n> line(s))`, with the heading as in the issue.
+- Red ends with: `Backlog in dependency updates: <n> finding(s). Merge, repair or close the PR with a reason.`
+- Green: `No backlog: <n> open update PR(s), all within the limit.` (literally so for 0 and 1 too)
+- Error: `GitHub-API: <pad>: HTTP <status>`, `GitHub-API: <pad>: <foutmelding>` or `<NAAM> is missing`.
 
 ## Acceptance criteria
 
@@ -71,10 +71,10 @@ author `renovate[bot]`. Age: `floor((nu − created_at) / 86 400 000)` in whole 
 Limit: 7 with label `security`, otherwise 60 with label `major`, otherwise 14. Exit codes: 0 green, 1 red (findings), 2 error.
 
 - **dependency-achterstand/AC-1** — Given an update PR without label `security` or `major` of 15 days and a second one of
-  14 days, when the check runs, then it reports only the first as `niet-major` with limit 14 and ends with
+  14 days, when the check runs, then it reports only the first as `non-major` with limit 14 and ends with
   exit code 1. Test: `test/scripts/dependency-achterstand.test.ts`
 - **dependency-achterstand/AC-2** — Given an update PR with label `security` of 8 days, when the check runs, then it
-  reports it as `beveiliging` with limit 7; also when the PR has label `major` as well. Test:
+  reports it as `security` with limit 7; also when the PR has label `major` as well. Test:
   `test/scripts/dependency-achterstand.test.ts`
 - **dependency-achterstand/AC-3** — Given an update PR with label `major` of 61 days and a second one of 60 days, when
   the check runs, then it reports only the first as `major` with limit 60. Test:
