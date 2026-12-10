@@ -302,3 +302,61 @@ test.each([
 test('csv-export/AC-13: header made only of invisible characters still passes the non-empty check by trim and is unchanged', () => {
   expect(headerOf('\u200b')).toBe('\u200b');
 });
+
+// AC-13 (OV-7, #1365): U+061C, U+180E, U+034F and the tag range U+E0000 to U+E007F belong to the leading run.
+test.each([
+  ['\u061c=1', "'\u061c=1"],
+  ['\u180e=1', "'\u180e=1"],
+  ['\u034f=1', "'\u034f=1"],
+  ['\u{E0000}=1', "'\u{E0000}=1"],
+  ['\u{E0041}+1', "'\u{E0041}+1"],
+  ['\u{E007F}@x', "'\u{E007F}@x"],
+  ['\u061c\u{E0041}\u034f=1', "'\u061c\u{E0041}\u034f=1"],
+  ['\u061c\uff1d1', "'\u061c\uff1d1"],
+  [' \u180e\u{E0041}\ufe6b1', "' \u180e\u{E0041}\ufe6b1"],
+])('csv-export/AC-13: cell %j with a look-alike invisible run gets exactly one apostrophe (%j)', (value, expected) => {
+  expect(cellOf(value)).toBe(expected);
+});
+
+// AC-13 (OV-7): a tag character is matched as one code point; tab as start after the run.
+test.each(['\u061c', '\u180e', '\u034f', '\u{E0000}', '\u{E0041}', '\u{E007F}'])(
+  'csv-export/AC-13: leading %j before a tab start gets an apostrophe',
+  (lead) => {
+    expect(cellOf(`${lead}\tx`)).toBe(`'${lead}\tx`);
+  },
+);
+
+// AC-13 (OV-7): unchanged cells, including lone surrogate halves (not a tag character).
+test.each([
+  ['\u061ca=1', '\u061ca=1'],
+  ['\u{E0080}=1', '\u{E0080}=1'],
+  ['\u061c', '\u061c'],
+  ['\u{E0041}', '\u{E0041}'],
+  ['\u180e', '\u180e'],
+  ['\u034f', '\u034f'],
+  ['\u061c\u{E0041}\u034f', '\u061c\u{E0041}\u034f'],
+  ['\u{E0041}a=1', '\u{E0041}a=1'],
+  ['\uDB40=1', '\uDB40=1'],
+  ['\uDC41=1', '\uDC41=1'],
+])('csv-export/AC-13: cell %j stays unchanged (%j) for the new run characters', (value, expected) => {
+  expect(cellOf(value)).toBe(expected);
+});
+
+// AC-13 (OV-7): headers follow the same rules as cells.
+test.each([
+  ['\u061c=Kop', "'\u061c=Kop"],
+  ['\u180e+Kop', "'\u180e+Kop"],
+  ['\u034f@Kop', "'\u034f@Kop"],
+  ['\u{E0000}=Kop', "'\u{E0000}=Kop"],
+  ['\u{E0041}+Kop', "'\u{E0041}+Kop"],
+  ['\u{E007F}@Kop', "'\u{E007F}@Kop"],
+  ['\u061c\u{E0041}\u034f=Kop', "'\u061c\u{E0041}\u034f=Kop"],
+  ['\u061cKop=1', '\u061cKop=1'],
+  ['\u{E0080}=Kop', '\u{E0080}=Kop'],
+  ['\u061c', '\u061c'],
+  ['\u{E0041}', '\u{E0041}'],
+  ['\uDB40=Kop', '\uDB40=Kop'],
+  ['\uDC41=Kop', '\uDC41=Kop'],
+])('csv-export/AC-13: header %j becomes %j for the new run characters', (header, expected) => {
+  expect(headerOf(header)).toBe(expected);
+});
