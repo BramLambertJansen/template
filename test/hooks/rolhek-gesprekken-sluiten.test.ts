@@ -104,7 +104,7 @@ describe('botgesprekken-sluiten/AC-7 role gate on pnpm pr:resolve', () => {
 describe('botgesprekken-sluiten/AC-8 role gate: other forms of the close script are closed', () => {
   test.each([
     'node scripts/kit/pr-resolve.mjs 12',
-    'pnpm pr:resolve 12 && echo done',
+    'pnpm pr:resolve 12 && echo klaar',
     'pnpm pr:resolve 12 --force',
     'npm run pr:resolve 12',
     'pnpm run pr:resolve 12',

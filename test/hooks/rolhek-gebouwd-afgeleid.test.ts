@@ -186,7 +186,7 @@ describe('AC-20: gebouwd to goedgekeurd and an unchanged old line', () => {
     (_regel, pad, oud) => {
       const beslissing = run(edit(pad, [oud, 'status: goedgekeurd'], 'developer'));
       expect(beslissing.deny).toContain(ingekort(pad));
-      expect(beslissing.deny.join('\n')).not.toContain('build PR');
+      expect(beslissing.deny.join('\n')).not.toContain('bouw-PR');
       expect(beslissing.deny.join('\n')).not.toContain('ADR 0095');
     },
   );
@@ -195,13 +195,13 @@ describe('AC-20: gebouwd to goedgekeurd and an unchanged old line', () => {
     const besluit = run(edit(SPEC_GOEDGEKEURD, ['status: goedgekeurd', 'status: voorstel'], 'developer'));
     const eigenaarstatus = run(write(SPEC_GOEDGEKEURD, spec('goedgekeurd', 'Other content.'), 'developer'));
     const alles = [...besluit.deny, ...eigenaarstatus.deny].join('\n');
-    expect(alles).not.toContain('main session and architect set status: gebouwd in the build PR (ADR 0095)');
+    expect(alles).not.toContain('status: gebouwd zetten hoofdsessie en architect in de bouw-PR (ADR 0095)');
     expect(eigenaarstatus.deny).toContain(
       `${SPEC_GOEDGEKEURD}: only the architect and the main session write an owner status or the content of an approved spec (ADR 0046 point 6)`,
     );
     const developerOud = run(edit(SPEC_OUD, ['status: gebouwd', 'status: goedgekeurd'], 'developer'));
     expect(developerOud.deny.join('\n')).not.toContain(
-      'main session and architect set status: gebouwd in the build PR (ADR 0095)',
+      'status: gebouwd zetten hoofdsessie en architect in de bouw-PR (ADR 0095)',
     );
   });
 

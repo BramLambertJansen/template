@@ -110,7 +110,7 @@ describe('main session: every other form → ask with a reason', () => {
     { naam: 'edit: --body-file - (stdin)', command: `${E} --body-file -` },
     { naam: 'edit: without --title or --body-file', command: E },
     { naam: 'edit: unknown option', command: `${E} -F f.md --milestone v1` },
-    { naam: 'close: without --duplicate-of', command: X },
+    { naam: 'close: zonder --duplicate-of', command: X },
     { naam: 'close: --reason', command: `${X} --reason "not planned"` },
     // CHANGED (leerlus-bewijs/AC-16, ADR 0109): the row `close: -r` (`-r completed`) was ask; `--reason completed` in
     // all spellings is now a valid form (see "sluiten als opgelost" below). Another value with -r stays ask.
@@ -316,7 +316,7 @@ describe('leerlus-bewijs/AC-17 cloud: MCP issue tool stays ask for the main sess
     ['mcp__github__issue_write', { method: 'update', issue_number: 5, state: 'closed', state_reason: 'duplicate' }],
     ['mcp__github__issue_write', { method: 'update', issue_number: 5, state: 'closed', state_reason: 'not_planned' }],
     ['mcp__github__issue_write', { method: 'update', issue_number: 5, state: 'open' }],
-    ['mcp__github__add_issue_comment', { issue_number: 5, body: 'resolved: #834' }],
+    ['mcp__github__add_issue_comment', { issue_number: 5, body: 'opgelost: #834' }],
   ];
 
   test.each(SCHRIJF)('leerlus-bewijs/AC-17: main session, %s → ask', (tool, input) => {

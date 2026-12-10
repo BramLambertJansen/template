@@ -170,7 +170,7 @@ describe('review bypasses: option clusters, flags, wrappers, tokens, broad forma
   test.each(SUB)('subagent: %s', (command) => {
     for (const role of SUBAGENTS) expect(run(command, role).deny.length).toBeGreaterThan(0);
   });
-  test('subagent may fetch a literal URL without token or config', () => {
+  test('subagent mag een letterlijke URL zonder token of config ophalen', () => {
     expect(run('curl https://example.com/x', 'developer').deny).toEqual([]);
   });
   test.each([
@@ -743,7 +743,7 @@ describe('bypasses round 4: empty word before the gh group', () => {
 
 // rolhek-vooraf/AC-2 (ADR 0083 point 3, lessons #583 and #587): safety nets per segment, only on words the shell really
 // expands. Every case let through below fails on the safety nets that test the whole command or quoted words.
-describe('rolhek-vooraf/AC-2: safety nets per segment', () => {
+describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
   const ROLES: (string | undefined)[] = [undefined, ...SUBAGENTS];
   const doorgelaten = (command: string, roles: readonly (string | undefined)[] = ROLES) => {
     for (const role of roles) {

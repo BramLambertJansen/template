@@ -449,8 +449,8 @@ describe('rolhek-lezen/AC-6 and rolhek-lezen/AC-7: git grep for the reviewer', (
     'git grep -n -e foo HEAD~1 -- src docs',
     'git grep -n foo -- src/api/server.ts',
     // AC-7: patterns
-    "git grep -n -F -e '7 days'",
-    "git grep -n '7 days'",
+    "git grep -n -F -e '7 dagen'",
+    "git grep -n '7 dagen'",
     'git grep -n -e "foo(bar)"',
     "git grep -n -e '^## '",
     "git grep -n -E -e 'a|b'",
@@ -633,12 +633,12 @@ describe('rolhek-lezen/AC-10: the refusal points to a route that works', () => {
     expect(eerste).toContain('use the Grep tool');
   });
 
-  test('every term with <tekst> or <glob>, filled in with 7 days and *.md, gives allow for the reviewer', () => {
+  test('every term with <tekst> or <glob>, filled in with 7 dagen and *.md, gives allow for the reviewer', () => {
     const lijst = termen(sjabloon('git blame x'));
     expect(lijst.length).toBeGreaterThanOrEqual(3);
     for (const term of lijst) {
       expect(term).not.toContain('<commando>');
-      const commando = term.replaceAll('<tekst>', '7 days').replaceAll('<glob>', '*.md');
+      const commando = term.replaceAll('<tekst>', '7 dagen').replaceAll('<glob>', '*.md');
       expect(verdict(commando, REVIEWER), commando).toBe('allow');
     }
   });
@@ -650,7 +650,7 @@ describe('rolhek-lezen/AC-10: the refusal points to a route that works', () => {
 // `gevolgd` gives a Set with the passed paths that count as a tracked regular file; `werkmappen` gives the roots as a
 // list.
 const GEVOLGD = ['docs/framework.md', 'docs/a.md', 'docs/b.md', 'docs/gh', 'scripts/kit/pr-merge.mjs'];
-const WERKMAPPEN = (): string[] => ['/repo', '/wt/other'];
+const WERKMAPPEN = (): string[] => ['/repo', '/wt/ander'];
 const relatief = (pad: string) => (pad.startsWith('/repo/') ? pad.slice('/repo/'.length) : pad);
 
 function leesContext(werkmappen?: () => string[]) {
@@ -1110,34 +1110,34 @@ describe('rolhek-lezen/AC-13 and rolhek-lezen/AC-14: git worktree, branch, tag, 
 
 describe('rolhek-lezen/AC-15: git -C <worktree> only to a root from git worktree list', () => {
   test.each([
-    'git -C /wt/other status',
+    'git -C /wt/ander status',
     'git -C /repo log',
-    'git -C /wt/other grep -n -e x',
-    'git -C /wt/other diff origin/main...HEAD',
-    'git -C /wt/other ls-files',
-    'git -C /wt/other show HEAD',
-    'git -C /wt/other worktree list',
-    'git -C /wt/other branch -r',
-    'git -C /wt/other rev-parse HEAD',
+    'git -C /wt/ander grep -n -e x',
+    'git -C /wt/ander diff origin/main...HEAD',
+    'git -C /wt/ander ls-files',
+    'git -C /wt/ander show HEAD',
+    'git -C /wt/ander worktree list',
+    'git -C /wt/ander branch -r',
+    'git -C /wt/ander rev-parse HEAD',
   ])('rolhek-lezen/AC-15: allowed: %s', (command) => {
     expect(verdictLees(command, REVIEWER, leesContext(WERKMAPPEN))).toBe('allow');
   });
 
   test.each([
-    { command: 'git -C /tmp status', basis: 'git -C /wt/other status' },
-    { command: 'git -C ~ status', basis: 'git -C /wt/other status' },
-    { command: 'git -C ../other-project log', basis: 'git -C /repo log' },
-    { command: 'git -C "$X" status', basis: 'git -C /wt/other status' },
-    { command: 'git -C `pwd` status', basis: 'git -C /wt/other status' },
+    { command: 'git -C /tmp status', basis: 'git -C /wt/ander status' },
+    { command: 'git -C ~ status', basis: 'git -C /wt/ander status' },
+    { command: 'git -C ../ander-project log', basis: 'git -C /repo log' },
+    { command: 'git -C "$X" status', basis: 'git -C /wt/ander status' },
+    { command: 'git -C `pwd` status', basis: 'git -C /wt/ander status' },
     { command: 'git -C docs diff', basis: 'git -C /repo diff' },
-    { command: 'git -C /wt/other/src status', basis: 'git -C /wt/other status' },
-    { command: 'git -C /wt/other -C /repo status', basis: 'git -C /wt/other status' },
-    { command: 'git -C /wt/other -c core.pager=x log', basis: 'git -C /wt/other log' },
-    { command: 'git -C /wt/other --git-dir=/tmp/x status', basis: 'git -C /wt/other status' },
-    { command: 'git -C /wt/other --work-tree=/tmp/x status', basis: 'git -C /wt/other status' },
-    { command: 'git -C /wt/other worktree add x', basis: 'git -C /wt/other worktree list' },
-    { command: 'git -C /wt/other checkout x', basis: 'git -C /wt/other status' },
-    { command: 'git -C /tmp grep -n -e x', basis: 'git -C /wt/other grep -n -e x' },
+    { command: 'git -C /wt/ander/src status', basis: 'git -C /wt/ander status' },
+    { command: 'git -C /wt/ander -C /repo status', basis: 'git -C /wt/ander status' },
+    { command: 'git -C /wt/ander -c core.pager=x log', basis: 'git -C /wt/ander log' },
+    { command: 'git -C /wt/ander --git-dir=/tmp/x status', basis: 'git -C /wt/ander status' },
+    { command: 'git -C /wt/ander --work-tree=/tmp/x status', basis: 'git -C /wt/ander status' },
+    { command: 'git -C /wt/ander worktree add x', basis: 'git -C /wt/ander worktree list' },
+    { command: 'git -C /wt/ander checkout x', basis: 'git -C /wt/ander status' },
+    { command: 'git -C /tmp grep -n -e x', basis: 'git -C /wt/ander grep -n -e x' },
   ])('rolhek-lezen/AC-15: $command → deny', ({ command, basis }) => {
     afwijzing(basis, command, { role: REVIEWER, werkmappen: WERKMAPPEN });
   });
@@ -1164,7 +1164,7 @@ describe('rolhek-lezen/AC-15: git -C <worktree> only to a root from git worktree
     { naam: 'ctx.werkmappen is missing', werkmappen: undefined },
   ])('rolhek-lezen/AC-15: without a list ($naam) only ctx.root counts', ({ werkmappen }) => {
     expect(verdictLees('git -C /repo log', REVIEWER, leesContext(werkmappen))).toBe('allow');
-    expect(verdictLees('git -C /wt/other status', REVIEWER, leesContext(werkmappen))).toBe('deny');
+    expect(verdictLees('git -C /wt/ander status', REVIEWER, leesContext(werkmappen))).toBe('deny');
   });
 
   test('rolhek-lezen/AC-15: ctx.werkmappen is called only when a segment has git -C, at most once', () => {
@@ -1172,7 +1172,7 @@ describe('rolhek-lezen/AC-15: git -C <worktree> only to a root from git worktree
     expect(verdictLees('git status', REVIEWER, zonder)).toBe('allow');
     expect(zonder.teller.werkmappen).toBe(0);
     const met = leesContext(WERKMAPPEN);
-    expect(verdictLees('git -C /wt/other status && git -C /repo log', REVIEWER, met)).toBe('allow');
+    expect(verdictLees('git -C /wt/ander status && git -C /repo log', REVIEWER, met)).toBe('allow');
     expect(met.teller.werkmappen).toBe(1);
   });
 });
@@ -1202,7 +1202,7 @@ describe('rolhek-lezen/AC-15: the hook entry reports the worktrees of the reposi
     const basis = realpathSync(mkdtempSync(path.join(tmpdir(), 'rolhek-worktrees-')));
     dirs.push(basis);
     const root = path.join(basis, 'repo');
-    const ander = path.join(basis, 'other');
+    const ander = path.join(basis, 'ander');
     mkdirSync(path.join(root, '.claude'), { recursive: true });
     writeFileSync(path.join(root, '.claude/gates.json'), readFileSync('.claude/gates.json', 'utf8'));
     git(root, 'init', '-q', '-b', 'main');
@@ -1277,10 +1277,10 @@ describe('rolhek-lezen/AC-16: gh pr list and gh issue list with search', () => {
   // Owner decision: the search text may not contain a qualifier `repo:`, `org:` or `user:` (another repository, also in
   // the middle of the value and in capitals); `is:merged` and `in:title` stay allowed.
   test.each([
-    { command: 'gh pr list --search "repo:other/x"', basis: 'gh pr list --search "ratchet in:title"' },
+    { command: 'gh pr list --search "repo:ander/x"', basis: 'gh pr list --search "ratchet in:title"' },
     { command: 'gh pr list --search "org:x"', basis: 'gh pr list --search "ratchet in:title"' },
     { command: 'gh issue list --search "user:x"', basis: 'gh issue list --search "ratchet in:title"' },
-    { command: 'gh pr list --search "Repo:other/x"', basis: 'gh pr list --search "ratchet in:title"' },
+    { command: 'gh pr list --search "Repo:ander/x"', basis: 'gh pr list --search "ratchet in:title"' },
     { command: 'gh pr list --search "ORG:x"', basis: 'gh pr list --search "ratchet in:title"' },
     { command: 'gh issue list --search "User:x"', basis: 'gh issue list --search "ratchet in:title"' },
     { command: 'gh pr list --search "ratchet repo:a/b"', basis: 'gh pr list --search "ratchet in:title"' },
@@ -1387,7 +1387,7 @@ describe('rolhek-lezen/AC-20: the other roles keep the read forms and writing st
     'git cat-file -p stash^3:.env',
     'git rev-parse --show-toplevel',
     // AC-15 and AC-16
-    'git -C /wt/other status',
+    'git -C /wt/ander status',
     'gh pr list --state open --json number,title',
     'gh pr list --search "ratchet in:title"',
     'gh issue list --search ratchet --state open',
@@ -1499,7 +1499,7 @@ describe('rolhek-lezen/AC-21: gh api with GET on a fixed list of endpoints for t
     // endpoint
     { name: 'unquoted', command: `gh api ${REPO}/pulls/5` },
     { name: 'mixed quotes', command: `gh api "${REPO}/pulls/5'` },
-    { name: 'other repository', command: 'gh api "repos/other/x/pulls/5"' },
+    { name: 'other repository', command: 'gh api "repos/ander/x/pulls/5"' },
     { name: 'leading slash', command: `gh api "/${REPO}/pulls/5"` },
     { name: 'with host', command: `gh api "https://api.github.com/${REPO}/pulls/5"` },
     { name: 'segment ..', command: `gh api "${REPO}/pulls/5/../../x"` },
@@ -1520,10 +1520,10 @@ describe('rolhek-lezen/AC-21: gh api with GET on a fixed list of endpoints for t
     { name: 'query with space', command: `gh api "${REPO}/pulls?a=b c"` },
     { name: 'query with ;', command: `gh api "${REPO}/pulls?a=b;c"` },
     { name: 'search without repo:', command: 'gh api "search/issues?q=is:issue"' },
-    { name: 'search with second repo:', command: 'gh api "search/issues?q=repo:{owner}/{repo}+repo:other/x"' },
-    { name: 'search with org:', command: 'gh api "search/issues?q=repo:{owner}/{repo}+org:other"' },
-    { name: 'search with user:', command: 'gh api "search/issues?q=repo:{owner}/{repo}+USER:other"' },
-    { name: 'search other repo', command: 'gh api "search/issues?q=repo:other/x+ratchet"' },
+    { name: 'search with second repo:', command: 'gh api "search/issues?q=repo:{owner}/{repo}+repo:ander/x"' },
+    { name: 'search with org:', command: 'gh api "search/issues?q=repo:{owner}/{repo}+org:ander"' },
+    { name: 'search with user:', command: 'gh api "search/issues?q=repo:{owner}/{repo}+USER:ander"' },
+    { name: 'search other repo', command: 'gh api "search/issues?q=repo:ander/x+ratchet"' },
     { name: 'search with second q', command: 'gh api "search/issues?q=repo:{owner}/{repo}+x&q=is:private"' },
     {
       name: 'search with advanced_search',
