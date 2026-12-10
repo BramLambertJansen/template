@@ -116,12 +116,12 @@ describe('gate-fast', () => {
 
     const uitvoer = tekst.indexOf(`FOUT-UIT ${rood}`);
     const lijst = tekst.indexOf(`✗ ${rood}`);
-    const samenvatting = tekst.lastIndexOf('✗ gate:fast rood');
+    const samenvatting = tekst.lastIndexOf('✗ gate:fast red');
     expect(uitvoer).toBeGreaterThanOrEqual(0);
     expect(uitvoer).toBeLessThan(tekst.indexOf(`✓ ${scripts[0] ?? ''}`));
     expect(uitvoer).toBeLessThan(lijst);
     expect(lijst).toBeLessThan(samenvatting);
-    expect(tekst.trimEnd().endsWith(`gate:fast rood: ${rood}`)).toBe(true);
+    expect(tekst.trimEnd().endsWith(`gate:fast red: ${rood}`)).toBe(true);
   });
 
   test('als entrypoint (pad met spatie): elke gate aangeroepen, exitcode 1, samenvatting noemt de rode gate', async () => {
@@ -149,9 +149,9 @@ describe('gate-fast', () => {
 
       expect([...aangeroepen].sort()).toStrictEqual([...scripts].sort());
       expect(uitslag.code).toBe(1);
-      expect(uitslag.stdout).toContain(`✗ gate:fast rood: ${rood}`);
+      expect(uitslag.stdout).toContain(`✗ gate:fast red: ${rood}`);
       expect(uitslag.stdout.indexOf('STUB-FOUT')).toBeLessThan(uitslag.stdout.indexOf(`✗ ${rood}`));
-      expect(uitslag.stdout.indexOf(`✗ ${rood}`)).toBeLessThan(uitslag.stdout.lastIndexOf('✗ gate:fast rood'));
+      expect(uitslag.stdout.indexOf(`✗ ${rood}`)).toBeLessThan(uitslag.stdout.lastIndexOf('✗ gate:fast red'));
     } finally {
       await rm(map, { recursive: true, force: true });
     }
@@ -187,7 +187,7 @@ describe('gate-fast kopblok', () => {
 
   test('de kop met de ✗-regel staat vóór de eerste ── -uitvoer en de samenvattingsregel blijft aan het slot staan', async () => {
     const { tekst, regels } = await rapport({ rood: ['lint'] });
-    const kop = '✗ gate:fast rood: lint';
+    const kop = '✗ gate:fast red: lint';
 
     expect(regels[0]).toBe(kop);
     expect(tekst.indexOf(kop)).toBeLessThan(tekst.indexOf('── '));
@@ -198,33 +198,33 @@ describe('gate-fast kopblok', () => {
   test('rode test:unit met FAIL-regels: kop met ✗-regel en Falende tests: vóór de eerste ── , slot ongewijzigd', async () => {
     const { tekst, regels } = await rapport({ rood: ['test:unit'], fails: 2 });
     const lijst = ['src/a0.test.ts > suite > test 0', 'src/a1.test.ts > suite > test 1'];
-    const blok = `Falende tests:\n${lijst.join('\n')}\n`;
+    const blok = `Failing tests:\n${lijst.join('\n')}\n`;
 
-    expect(regels[0]).toBe('✗ gate:fast rood: test:unit');
-    expect(regels[1]).toBe('Falende tests:');
-    expect(tekst.startsWith(`✗ gate:fast rood: test:unit\n${blok}── test:unit ──\n`)).toBe(true);
+    expect(regels[0]).toBe('✗ gate:fast red: test:unit');
+    expect(regels[1]).toBe('Failing tests:');
+    expect(tekst.startsWith(`✗ gate:fast red: test:unit\n${blok}── test:unit ──\n`)).toBe(true);
     expect(tekst.endsWith(blok)).toBe(true);
-    expect(tekst.split('Falende tests:')).toHaveLength(3);
+    expect(tekst.split('Failing tests:')).toHaveLength(3);
   });
 
   test('alleen lint rood (geen FAIL-regels): kop met alleen de ✗-regel, geen Falende tests: bovenaan', async () => {
     const { tekst, regels } = await rapport({ rood: ['lint'] });
 
-    expect(regels[0]).toBe('✗ gate:fast rood: lint');
+    expect(regels[0]).toBe('✗ gate:fast red: lint');
     expect(regels[1]).toBe('── lint ──');
-    expect(tekst.split('Falende tests:')).toHaveLength(1);
+    expect(tekst.split('Failing tests:')).toHaveLength(1);
   });
 
   test('rode test:unit zonder FAIL-regels: kop met alleen de ✗-regel', async () => {
     const { tekst, regels } = await rapport({ rood: ['test:unit'], fails: 0 });
 
-    expect(regels.slice(0, 2)).toStrictEqual(['✗ gate:fast rood: test:unit', '── test:unit ──']);
-    expect(tekst.split('Falende tests:')).toHaveLength(1);
+    expect(regels.slice(0, 2)).toStrictEqual(['✗ gate:fast red: test:unit', '── test:unit ──']);
+    expect(tekst.split('Failing tests:')).toHaveLength(1);
   });
 
   test('alles groen: geen kopblok, uitvoer is alleen de ✓-lijst en de groene samenvatting', async () => {
     const { code, tekst } = await rapport({ rood: [] });
-    const verwacht = `${scripts.map((script) => `✓ ${script} (0.0 s)\n`).join('')}✓ gate:fast groen\n`;
+    const verwacht = `${scripts.map((script) => `✓ ${script} (0.0 s)\n`).join('')}✓ gate:fast green\n`;
 
     expect(code).toBe(0);
     expect(tekst).toBe(verwacht);
@@ -233,10 +233,10 @@ describe('gate-fast kopblok', () => {
   test('een deelnaam komt letterlijk in de kop en in het slot', async () => {
     const naam = 'gate:fast (test-1)';
     const { tekst, regels } = await rapport({ rood: ['test:unit'], fails: 1, naam });
-    const kop = `✗ ${naam} rood: test:unit`;
+    const kop = `✗ ${naam} red: test:unit`;
 
     expect(regels[0]).toBe(kop);
-    expect(regels[1]).toBe('Falende tests:');
+    expect(regels[1]).toBe('Failing tests:');
     expect(tekst.split(kop)).toHaveLength(3);
   });
 
@@ -264,8 +264,6 @@ describe('gate-fast kopblok', () => {
       tekst += t;
     });
 
-    expect(tekst.startsWith('✗ gate:fast rood: test:unit\nFalende tests:\na.test.ts > t\n── test:unit ──\n')).toBe(
-      true,
-    );
+    expect(tekst.startsWith('✗ gate:fast red: test:unit\nFailing tests:\na.test.ts > t\n── test:unit ──\n')).toBe(true);
   });
 });

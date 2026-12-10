@@ -9,72 +9,77 @@
 
 /** @type {readonly Gate[]} */
 export const gates = [
-  { script: 'format:check', bewaakt: 'opmaak (Prettier) van alle bestanden in git', snel: true },
+  { script: 'format:check', bewaakt: 'formatting (Prettier) of all files in git', snel: true },
   {
     script: 'lint',
-    bewaakt: 'ESLint strictTypeChecked, geen casts, de rails (rails/*) en de ESLint-ratchet (eslint-suppressions.json)',
+    bewaakt:
+      'ESLint strictTypeChecked, no casts, the rails (rails/*) and the ESLint ratchet (eslint-suppressions.json)',
     snel: true,
   },
-  { script: 'typecheck', bewaakt: 'TypeScript streng (framework §4), ook scripts/', snel: true },
+  { script: 'typecheck', bewaakt: 'TypeScript strict (framework §4), scripts/ too', snel: true },
   {
     script: 'ratchet',
     bewaakt:
-      'lagen en zones (dependency-cruiser) en docs (check-docs: paden, links, statussen, spiegeling, claims "zonder prompt" tegen .claude/settings.json, voorgeschreven commando\'s in agentinstructies en docs/operations/recepten.md tegen het rolhek, pnpm-scripts in agentinstructies, framework, dod, gouden pad en docs/operations/ tegen package.json) tegen .kit/baseline.json; strikt: geen onderdrukking in eslint-suppressions.json stijgt tegenover de merge-base, geen conflictmarker in een getrackt tekstbestand, geen gewijzigd changelogfragment dat al op de merge-base staat, elk pgTAP-bestand in db/tests in de vorm van R-TEST-05, elke nieuwe of gewijzigde AC noemt zijn testbestand achter Toets:, en een AC die de PR bouwt of wijzigt heeft een bestaand Toets:-pad zonder (nieuw) dat het id noemt (ac-toets), een nieuwe of gewijzigde spec heeft elke kop van haar sjabloon met inhoud of "n.v.t. — reden" (spec-koppen) en .kit/schaduw.json heeft de vorm uit ADR 0106 zonder verlopen einddatum of skippende uitvoerder (schaduw-register, schaduw-termijn); English conversion (specs english-conversion-tools and english-conversion-expand, template only), strict: .kit/rename-map.json has a valid shape (rename-map), each SHA in .git-blame-ignore-revs is full, single, commented and on main (blame-ignore-revs), docs/glossary.md has one translation per Dutch entry, a row per rename-map token and no avoid term in an added line (glossary), every Dutch parser literal of scripts/kit and rails/hooks is in .kit/parser-keywords.json for each file that holds it, and every listed literal still occurs (parser-keywords), every pair of the shared word table in rails/hooks/lib/bilingual.mjs has a glossary row and, for a tied kind, a rename-map entry in state both (bilingual-table), and no added line cites an old R-id once its prefix is in state both or new-only (old-rids); in shadow: Dutch text units per directory do not rise against the merge-base (check-language); zonder basis (geen origin/main of merge-base, scripts/kit/basis.mjs) is elk strikt kanaal dat met main vergelijkt rood, lokaal en in CI; een pad in de index dat niet op schijf staat is strikt rood; meldingen (nooit rood): onder meer "loopt af" en treffers van controles in schaduw (schaduw-termijn, schaduw)',
+      'layers and zones (dependency-cruiser) and docs (check-docs: paths, links, statuses, mirroring, claims "without a prompt" against .claude/settings.json, prescribed commands in agent instructions and docs/operations/recepten.md against the role gate, pnpm scripts in agent instructions, framework, dod, golden path and docs/operations/ against package.json) against .kit/baseline.json; strict: no suppression in eslint-suppressions.json rises against the merge-base, no conflict marker in a tracked text file, no changed changelog fragment that is already on the merge-base, every pgTAP file in db/tests in the shape of R-TEST-05, every new or changed AC names its test file after Test:, and an AC the PR builds or changes has an existing Test: path without (new) that names the id (ac-toets), a new or changed spec has every heading of its template with content or "n/a — reason" (spec-koppen) and .kit/schaduw.json has the shape from ADR 0106 without an expired end date or skipping executor (schaduw-register, schaduw-termijn); English conversion (specs english-conversion-tools and english-conversion-expand, template only), strict: .kit/rename-map.json has a valid shape (rename-map), each SHA in .git-blame-ignore-revs is full, single, commented and on main (blame-ignore-revs), docs/glossary.md has one translation per Dutch entry, a row per rename-map token and no avoid term in an added line (glossary), every Dutch parser literal of scripts/kit and rails/hooks is in .kit/parser-keywords.json for each file that holds it, and every listed literal still occurs (parser-keywords), every pair of the shared word table in rails/hooks/lib/bilingual.mjs has a glossary row and, for a tied kind, a rename-map entry in state both (bilingual-table), and no added line cites an old R-id once its prefix is in state both or new-only (old-rids); in shadow: Dutch text units per directory do not rise against the merge-base (check-language); without a base (no origin/main or merge-base, scripts/kit/basis.mjs) every strict channel that compares with main is red, locally and in CI; a path in the index that is not on disk is strictly red; notices (never red): among others "loopt af" and hits of checks in shadow (schaduw-termijn, schaduw)',
     snel: true,
   },
   {
     script: 'check:catalogus',
     bewaakt:
-      'AST-index van alle UI-componenten, barrel-export en bereikbare catalogusvoorbeelden met alle eindige varianten; geen uitzonderingen (framework §7)',
+      'AST index of all UI components, barrel export and reachable catalogue examples with all finite variants; no exceptions (framework §7)',
     snel: true,
   },
   {
     script: 'check:schillen',
     bewaakt:
-      'elke schil op ShellFrame heeft een shellContract-suite, elke layoutroute rendert een geregistreerde schil en ShellFrame staat alleen in een schil in src/core/web/ui of src/web/ui (spec schillen, deel B)',
+      'every shell on ShellFrame has a shellContract suite, every layout route renders a registered shell and ShellFrame is only in a shell in src/core/web/ui or src/web/ui (spec schillen, part B)',
     snel: true,
   },
   {
     script: 'check:storage-adapters',
     bewaakt:
-      'elke opslagadapter uit defineFileStorage, ook onder een andere naam, heeft een testbestand dat fileStorageContract op die adapter draait (spec bestandsopslag, deel A; ADR 0060 punt 2)',
+      'every storage adapter from defineFileStorage, also under another name, has a test file that runs fileStorageContract on that adapter (spec bestandsopslag, part A; ADR 0060 point 2)',
     snel: true,
   },
   {
     script: 'check:migrations',
     bewaakt:
-      'geen gecommitte migratie gewijzigd of verwijderd t.o.v. origin/main, namen en versies uniek (framework §10); geen SQL na migrate:down, RLS nergens uit of ongeforceerd buiten de vorm van R-DB-17 (spec migratiepoorten)',
+      'no committed migration changed or removed against origin/main, names and versions unique (framework §10); no SQL after migrate:down, RLS nowhere off or unforced outside the shape of R-DB-17 (spec migratiepoorten)',
     snel: true,
   },
   {
     script: 'check:secdef',
     bewaakt:
-      "security definer in db/migrations: search_path '' (hele lijst, niet achteraf via alter), namen met schema (ook na komma en using), eigenaar app_definer; alleen de up-sectie (AGENTS.md, framework §6, spec migratiepoorten)",
+      "security definer in db/migrations: search_path '' (whole list, not afterwards via alter), names with a schema (also after a comma and using), owner app_definer; only the up section (AGENTS.md, framework §6, spec migratiepoorten)",
     snel: true,
   },
   {
     script: 'check:roadmap',
     bewaakt:
-      'een nieuw of gewijzigd [x] in docs/roadmap.md verwijst naar bewijs (testpad, checknaam of PR-nummer) en een spec die in de PR volledig gebouwd wordt (AC-dekking, ADR 0104) en een roadmap-id noemt wijzigt docs/roadmap.md in dezelfde PR, t.o.v. origin/main (framework §8); heeft docs/roadmap.md een kop ## Nu, dan gelden ook de structuurregels: vereiste koppen, hooguit 3 open items onder Nu, terug als: bij geparkeerd, geen gedateerd statusproza en aanleiding: bij een nieuw open item (ADR 0046)',
+      'a new or changed [x] in docs/roadmap.md points to evidence (test path, check name or PR number) and a spec that the PR builds fully (AC coverage, ADR 0104) and that names a roadmap id changes docs/roadmap.md in the same PR, against origin/main (framework §8); if docs/roadmap.md has a heading ## Nu, the structure rules apply too: required headings, at most 3 open items under Nu, terug als: for parked, no dated status prose and aanleiding: for a new open item (ADR 0046)',
     snel: true,
   },
-  { script: 'test:unit', bewaakt: 'unit-tests en de fixtures van de rails (test/rails)', snel: true },
+  { script: 'test:unit', bewaakt: 'unit tests and the fixtures of the rails (test/rails)', snel: true },
   {
     script: 'test:db',
     bewaakt:
-      'integratietests (ook de isolatietest en check-policies) en pgTAP tegen een verse database, in de runner (ADR 0044)',
+      'integration tests (also the isolation test and check-policies) and pgTAP against a fresh database, in the runner (ADR 0044)',
     snel: false,
   },
-  { script: 'ui:check', bewaakt: 'e2e met CSP aan tegen API en Vite, in de Playwright-runner (ADR 0044)', snel: false },
+  {
+    script: 'ui:check',
+    bewaakt: 'e2e with CSP on against API and Vite, in the Playwright runner (ADR 0044)',
+    snel: false,
+  },
   {
     script: 'check:snapshot',
-    bewaakt: 'db/schema.snapshot.sql en src/api/db/schema.ts gelijk aan wat de migraties opleveren (framework §6)',
+    bewaakt: 'db/schema.snapshot.sql and src/api/db/schema.ts equal to what the migrations produce (framework §6)',
     snel: false,
   },
 ];
 
-const KOOI = 'de kooi-proef (node scripts/kit/kooi.mjs --proef met bubblewrap)';
-const HELE_CHECK = 'de hele check (een CI-job zonder lokaal commando)';
+const KOOI = 'the cage trial (node scripts/kit/kooi.mjs --proef with bubblewrap)';
+const HELE_CHECK = 'the whole check (a CI job without a local command)';
 
 /**
  * The required checks (spec vereiste-checks, decision B5: `pnpm build` stays only in CI). An agent runs `lokaal` itself;
@@ -85,11 +90,11 @@ export const vereisteChecks = [
   {
     check: 'gate:fast',
     lokaal: 'pnpm gate:fast',
-    alleenCi: `pnpm build (tsc -b en vite build) in het deel checks en ${KOOI}`,
+    alleenCi: `pnpm build (tsc -b and vite build) in the part checks and ${KOOI}`,
   },
   {
     check: 'gate:slow',
-    lokaal: 'pnpm gate:slow (in de runner, R-TOOL-02; zonder runner: bewijs via pnpm pr:verify <nr>)',
+    lokaal: 'pnpm gate:slow (in the runner, R-TOOL-02; without a runner: evidence via pnpm pr:verify <nr>)',
     alleenCi: null,
   },
   { check: 'secrets', lokaal: null, alleenCi: HELE_CHECK },
@@ -102,11 +107,11 @@ export const vereisteChecks = [
   { check: 'leerpunt-bewijs', lokaal: null, alleenCi: HELE_CHECK },
 ];
 
-export const BEWIJS = 'pnpm pr:verify <nr> op de head-SHA (R-CI-08)';
+export const BEWIJS = 'pnpm pr:verify <nr> on the head SHA (R-CI-08)';
 
 /** The text line of a required check in `feiten.mjs gates` (spec vereiste-checks, Hergebruik en UX). @param {VereisteCheck} rij */
 export function vereisteRegel({ check, lokaal, alleenCi }) {
-  if (lokaal === null) return `vereist ${check} · alleen CI · bewijs: ${BEWIJS}`;
-  if (alleenCi === null) return `vereist ${check} · lokaal: ${lokaal}`;
-  return `vereist ${check} · lokaal: ${lokaal} · alleen in CI: ${alleenCi}; bewijs: ${BEWIJS}`;
+  if (lokaal === null) return `required ${check} · CI only · evidence: ${BEWIJS}`;
+  if (alleenCi === null) return `required ${check} · local: ${lokaal}`;
+  return `required ${check} · local: ${lokaal} · only in CI: ${alleenCi}; evidence: ${BEWIJS}`;
 }

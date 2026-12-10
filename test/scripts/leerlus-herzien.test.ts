@@ -48,22 +48,22 @@ describe('leerlus-herzien/AC-2 onderbouwing in het issue', () => {
     ],
     ['CRLF', met({}).replaceAll('\n', '\r\n'), []],
     ['genummerde lijst', met({ Onderbouwing: '1. Meting: 3 → 1 (regels)\n2. Overname: x\n3. Terugval: y' }), []],
-    ['Meting weg', met({ Onderbouwing: 'Overname: x\nTerugval: y' }), ['onderbouwing ontbreekt: Meting']],
+    ['Meting weg', met({ Onderbouwing: 'Overname: x\nTerugval: y' }), ['rationale missing: Meting']],
     [
       'Overname leeg',
       met({ Onderbouwing: 'Meting: 1 → 0 (x)\nOvername:\nTerugval: y' }),
-      ['onderbouwing ontbreekt: Overname'],
+      ['rationale missing: Overname'],
     ],
-    ['Terugval weg', met({ Onderbouwing: 'Meting: 1 → 0 (x)\nOvername: x' }), ['onderbouwing ontbreekt: Terugval']],
+    ['Terugval weg', met({ Onderbouwing: 'Meting: 1 → 0 (x)\nOvername: x' }), ['rationale missing: Terugval']],
     [
       'veld leeg',
       met({ Onderbouwing: '_No response_' }),
-      ['onderbouwing ontbreekt: Meting', 'onderbouwing ontbreekt: Overname', 'onderbouwing ontbreekt: Terugval'],
+      ['rationale missing: Meting', 'rationale missing: Overname', 'rationale missing: Terugval'],
     ],
     [
       'vrije tekst zonder labels',
       met({ Onderbouwing: 'Deze check is traag en kan weg.' }),
-      ['onderbouwing ontbreekt: Meting', 'onderbouwing ontbreekt: Overname', 'onderbouwing ontbreekt: Terugval'],
+      ['rationale missing: Meting', 'rationale missing: Overname', 'rationale missing: Terugval'],
     ],
     ['andere plek met leeg veld', met({ 'Voorstel voor de plek': 'Check', Onderbouwing: '_No response_' }), []],
   ])('leerlus-herzien/AC-2: %s', (_naam, tekst, fouten) => {
@@ -75,7 +75,7 @@ describe('leerlus-herzien/AC-2 onderbouwing in het issue', () => {
     expect(toetsBody(body({ ...zonder, 'Voorstel voor de plek': 'Check' }), velden)).toEqual([]);
     const verschoven =
       met({}).replace(`### Onderbouwing\n\n${ONDERBOUWING}\n\n`, '') + `\n\n### Onderbouwing\n\n${ONDERBOUWING}`;
-    expect(toetsBody(verschoven, velden)).toEqual(['volgorde: Template-SHA van de app', 'volgorde: Eerder']);
+    expect(toetsBody(verschoven, velden)).toEqual(['order: Template-SHA van de app', 'order: Eerder']);
   });
 });
 
@@ -104,14 +104,14 @@ describe('leerlus-herzien/AC-3 meting als sluitbewijs', () => {
   test.each([
     ['geldige meting', SCHRAP, null],
     ['met ->', `- #9: trede ${PLEK_SCHRAPPEN}; bewijs meting: 412 -> 120 regels (wc -l)`, null],
-    ['onbekend', `- #9: trede ${PLEK_SCHRAPPEN}; bewijs meting: onbekend → 30 s (CI)`, /niet de vorm/],
-    ['zonder bron', `- #9: trede ${PLEK_SCHRAPPEN}; bewijs meting: 90 s → 30 s`, /niet de vorm/],
-    ['lege bron', `- #9: trede ${PLEK_SCHRAPPEN}; bewijs meting: 90 → 30 ( )`, /niet de vorm/],
-    ['twee pijlen', `- #9: trede ${PLEK_SCHRAPPEN}; bewijs meting: 5 → onbekend → 3 (b)`, /niet de vorm/],
-    ['zonder pijl', `- #9: trede ${PLEK_SCHRAPPEN}; bewijs meting: 90 s (CI)`, /niet de vorm/],
-    ['testpad bij deze trede', `- #9: trede ${PLEK_SCHRAPPEN}; bewijs test/a.test.ts`, /is het bewijs "meting:/],
-    ['geen test bij deze trede', `- #9: trede ${PLEK_SCHRAPPEN}; bewijs geen test: x`, /is het bewijs "meting:/],
-    ['meting bij een andere trede', '- #9: trede Check; bewijs meting: 1 → 0 (x)', /hoort alleen bij trede/],
+    ['onbekend', `- #9: trede ${PLEK_SCHRAPPEN}; bewijs meting: onbekend → 30 s (CI)`, /not have the form/],
+    ['zonder bron', `- #9: trede ${PLEK_SCHRAPPEN}; bewijs meting: 90 s → 30 s`, /not have the form/],
+    ['lege bron', `- #9: trede ${PLEK_SCHRAPPEN}; bewijs meting: 90 → 30 ( )`, /not have the form/],
+    ['twee pijlen', `- #9: trede ${PLEK_SCHRAPPEN}; bewijs meting: 5 → onbekend → 3 (b)`, /not have the form/],
+    ['zonder pijl', `- #9: trede ${PLEK_SCHRAPPEN}; bewijs meting: 90 s (CI)`, /not have the form/],
+    ['testpad bij deze trede', `- #9: trede ${PLEK_SCHRAPPEN}; bewijs test/a.test.ts`, /the evidence is "meting:/],
+    ['geen test bij deze trede', `- #9: trede ${PLEK_SCHRAPPEN}; bewijs geen test: x`, /the evidence is "meting:/],
+    ['meting bij een andere trede', '- #9: trede Check; bewijs meting: 1 → 0 (x)', /belongs only to step/],
   ])('leerlus-herzien/AC-3: %s', (_naam, regel, fout) => {
     const uitslag = plan(regel);
     if (fout === null) {
@@ -121,10 +121,10 @@ describe('leerlus-herzien/AC-3 meting als sluitbewijs', () => {
   });
 
   test('leerlus-herzien/AC-3: een issue met een andere plek kan niet via deze trede sluiten', () => {
-    expect(plan(SCHRAP, 'Check').fouten).toEqual([`#9: het issue heeft een andere plek dan ${PLEK_SCHRAPPEN}`]);
+    expect(plan(SCHRAP, 'Check').fouten).toEqual([`#9: the issue has another place than ${PLEK_SCHRAPPEN}`]);
     expect(
       bewijsPlan({ gesloten: [{ nummer: 9, labels: ['leerpunt'] }], body: sectie(SCHRAP), diff: [] }).fouten,
-    ).toEqual([`#9: het issue heeft een andere plek dan ${PLEK_SCHRAPPEN}`]);
+    ).toEqual([`#9: the issue has another place than ${PLEK_SCHRAPPEN}`]);
   });
 
   test('leerlus-herzien/AC-3: de voorbereidende stap neemt de issuebody mee', () => {

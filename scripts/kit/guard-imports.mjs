@@ -37,7 +37,7 @@ export function guardEntries(baseDir) {
     const text = readFileSync(yml, 'utf8');
     const other = text.split('\n').find((line) => otherNodeRun.test(line));
     if (other !== undefined)
-      throw new Error(`${workflow}: onbekende node-aanroep, breid guard-imports.mjs uit: ${other.trim()}`);
+      throw new Error(`${workflow}: unknown node call, extend guard-imports.mjs: ${other.trim()}`);
     for (const match of text.matchAll(nodeRun)) entries.add(path.posix.normalize(match[1] ?? ''));
   }
   for (const dir of hookDirs) {
@@ -57,9 +57,9 @@ export function guardEntries(baseDir) {
  */
 export async function guardImportViolations(baseDir) {
   const entries = guardEntries(baseDir);
-  if (entries.length === 0) throw new Error(`geen ingangen gevonden onder ${baseDir}`);
+  if (entries.length === 0) throw new Error(`no entry points found under ${baseDir}`);
   const { output } = await cruise(entries, { baseDir, doNotFollow: { path: 'node_modules' } });
-  if (typeof output === 'string') throw new Error('dependency-cruiser gaf geen resultaatobject');
+  if (typeof output === 'string') throw new Error('dependency-cruiser returned no result object');
   const modules = new Map(output.modules.map((module) => [module.source, module]));
   /** @type {Map<string, Violation>} */
   const violations = new Map();

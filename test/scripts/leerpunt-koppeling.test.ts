@@ -15,7 +15,7 @@ describe('leerpunt-koppeling: een regel zonder sluitende koppeling', () => {
     expect(uitslag.fouten).toHaveLength(1);
     const fout = uitslag.fouten[0] ?? '';
     expect(fout).toContain('#693');
-    expect(fout).toContain('sluit');
+    expect(fout).toContain('close');
     expect(fout).toContain('Closes #693');
   });
 

@@ -351,7 +351,7 @@ function gitBesluit(argv, { ctx, omgelegd, role }, besluit) {
   if (programName(argv[0] ?? '') !== 'git') return;
   const { subcommand } = gitSubcommand(argv.slice(1));
   if (omgelegd && !GIT_LEZEN.has(subcommand)) {
-    weiger(`git ${subcommand} met --work-tree/--git-dir: het rolhek ziet niet welke werkmap wordt geschreven`, role, besluit);
+    weiger(`git ${subcommand} with --work-tree/--git-dir: the role gate does not see which worktree is written`, role, besluit);
     return;
   }
   const { rest } = gitSubcommand(argv.slice(1));
@@ -359,15 +359,15 @@ function gitBesluit(argv, { ctx, omgelegd, role }, besluit) {
   // `git sparse-checkout` takes whole directories out of the worktree.
   const wist = (subcommand === 'rm' && !rest.some((arg) => /^--cac/.test(arg))) || subcommand === 'mv';
   if (subcommand === 'sparse-checkout' || (wist && rest.some((woord) => !woord.startsWith('-') && kanZelfladendRaken(woord, ctx)))) {
-    weiger(`git ${subcommand} kan zelfladende paden uit de werkmap halen (spec rolhek-vooraf AC-3)`, role, besluit);
+    weiger(`git ${subcommand} can take self-loading paths out of the worktree (spec rolhek-vooraf AC-3)`, role, besluit);
     return;
   }
   const git = gitWerkmapZonderPaden(argv, ctx);
   if (git === null) return;
   if (role !== 'hoofdsessie')
-    besluit.deny.push(`subagent: git ${git} schrijft de werkmap, ook zelfladende paden; alleen met expliciete paden buiten de zelfladende lijst (spec rolhek-vooraf AC-3)`);
+    besluit.deny.push(`subagent: git ${git} writes the worktree, self-loading paths too; only with explicit paths outside the self-loading list (spec rolhek-vooraf AC-3)`);
   else if (argv.slice(2).some((woord) => !woord.startsWith('-') && kanZelfladendRaken(woord, ctx)))
-    besluit.ask.push(`git ${git} met een map boven zelfladende paden of een glob schrijft ze mogelijk terug (spec rolhek-vooraf AC-3)`);
+    besluit.ask.push(`git ${git} with a directory above self-loading paths or a glob may write them back (spec rolhek-vooraf AC-3)`);
 }
 
 /**
@@ -383,23 +383,23 @@ export function zelfladend({ argv: ruw, redirects, role, ruim = false }, basisCt
   const { argv } = kaal;
   const { ctx, omgelegd } = gitWerkmap(argv, kaal.ctx);
   if (ctx.cwdOnbekend === true && (redirects.length > 0 || schrijfWoorden(argv).length > 0 || gitWerkmapZonderPaden(argv, ctx) !== null)) {
-    const melding = 'na een `cd` naar een map die pas bij het uitvoeren bekend is ($, backtick, of meer dan 32 mogelijke mappen), ziet het rolhek niet waar paden landen (spec rolhek-vooraf AC-3)';
+    const melding = 'after a `cd` to a directory known only at run time ($, backtick, or more than 32 possible directories), the role gate does not see where paths land (spec rolhek-vooraf AC-3)';
     // A target with a `.git` part can hit `.git/**` from an unknown directory: deny for every role, as in a known
     // directory (R-ROLE-03; spec rolhek-aanvalscorpus, review B5).
     // The same split as `doelen` (`--target-directory=.git/hooks`), then per path part.
     const gitDoel = [...redirects, ...schrijfWoorden(argv)]
       .flatMap((woord) => [woord, ...woord.split(SCHEIDING)])
       .some((deel) => deel.split('/').some((stuk) => stukRegex(stuk, ruim).test('.git')));
-    if (gitDoel) besluit.deny.push(`${melding}; een doel met .git is verboden, voor elke rol (R-ROLE-03)`);
+    if (gitDoel) besluit.deny.push(`${melding}; a target with .git is forbidden, for every role (R-ROLE-03)`);
     else weiger(melding, role, besluit);
   }
   for (const rel of doelen([...redirects, ...schrijfWoorden(argv)], ctx)) {
-    const melding = `${rel} is een zelfladend pad (spec rolhek-vooraf AC-3): Claude Code, git of pnpm laadt het zelf, buiten het rolhek om`;
+    const melding = `${rel} is a self-loading path (spec rolhek-vooraf AC-3): Claude Code, git or pnpm loads it itself, bypassing the role gate`;
     // A glob that bash makes match `.git` (`.gi[t]`, `.gi[[:alpha:]]`) also falls under `.git/**` (AC-3, #618).
-    if (stukRegex(rel.split('/')[0] ?? '', ruim).test('.git')) besluit.deny.push(`${melding}; verboden, voor elke rol (R-ROLE-03)`);
+    if (stukRegex(rel.split('/')[0] ?? '', ruim).test('.git')) besluit.deny.push(`${melding}; forbidden, for every role (R-ROLE-03)`);
     else weiger(melding, role, besluit);
   }
   for (const doel of mapDoelen(argv).filter((kandidaat) => bovenZelfladend(kandidaat, ctx)))
-    weiger(`\`${doel}\` is een map boven zelfladende paden; kopiëren, verplaatsen, uitpakken of wissen daar kan ze vervangen (spec rolhek-vooraf AC-3)`, role, besluit);
+    weiger(`\`${doel}\` is a directory above self-loading paths; copying, moving, unpacking or deleting there can replace them (spec rolhek-vooraf AC-3)`, role, besluit);
   gitBesluit(argv, { ctx, omgelegd, role }, besluit);
 }

@@ -56,8 +56,8 @@ export const VLOER = [
   '.claude/gates.app.json',
 ];
 export const APP_BESTAND = '.claude/gates.app.json';
-export const OUDE_VORM_ZONDER_PADEN = '.claude/gates.json: oude vorm zonder paden; zet de lijsten om naar paden (ADR 0079)';
-export const PADEN_NAAST_OUD = '.claude/gates.json: paden naast de oude lijsten';
+export const OUDE_VORM_ZONDER_PADEN = '.claude/gates.json: old form without paden; convert the lists to paden (ADR 0079)';
+export const PADEN_NAAST_OUD = '.claude/gates.json: paden next to the old lists';
 
 /**
  * Glob language of the path table and the role gate: `**\/` zero or more directories, `**` everything, `*` within one
@@ -256,12 +256,12 @@ export function nederlandseSchaduwRegel(regel) {
 }
 
 /**
- * Why a row is not readable (the text after `paden.<glob>: `); `rij zonder kolom` for `{}`, which is readable. Reads the
+ * Why a row is not readable (the text after `paden.<glob>: `); `row without a column` for `{}`, which is readable. Reads the
  * English columns and values; both names of one column is an error that names both (D8).
  * @param {unknown} rij @returns {string[]}
  */
 export function rijFouten(rij) {
-  if (!isObject(rij)) return [`onbekende waarde ${weergave(rij)}`];
+  if (!isObject(rij)) return [`unknown value ${weergave(rij)}`];
   /** @type {string[]} */
   const dubbel = [];
   const nederlands = nederlandseRij(rij, (melding) => {
@@ -272,13 +272,13 @@ export function rijFouten(rij) {
 
 /** `rijFouten` on a row in the Dutch form. @param {unknown} rij @returns {string[]} */
 function rijFoutenNederlands(rij) {
-  if (!isObject(rij)) return [`onbekende waarde ${weergave(rij)}`];
+  if (!isObject(rij)) return [`unknown value ${weergave(rij)}`];
   const fouten = Object.entries(rij).flatMap(([sleutel, waarde]) => {
-    if (sleutel === 'schrijven') return isSchrijven(waarde) ? [] : [`onbekende waarde ${weergave(waarde)}`];
-    if (sleutel === 'besluit') return isBesluit(waarde) ? [] : [`onbekende waarde ${weergave(waarde)}`];
-    return [`onbekende sleutel ${sleutel}`];
+    if (sleutel === 'schrijven') return isSchrijven(waarde) ? [] : [`unknown value ${weergave(waarde)}`];
+    if (sleutel === 'besluit') return isBesluit(waarde) ? [] : [`unknown value ${weergave(waarde)}`];
+    return [`unknown key ${sleutel}`];
   });
-  return Object.keys(rij).length === 0 ? ['rij zonder kolom'] : fouten;
+  return Object.keys(rij).length === 0 ? ['row without a column'] : fouten;
 }
 
 /**
@@ -287,7 +287,7 @@ function rijFoutenNederlands(rij) {
  * @param {unknown} rij @returns {Niveau & { eigen: { schrijven: boolean, besluit: boolean } }}
  */
 export function rijNiveau(rij) {
-  const leesbaar = isObject(rij) && rijFouten(rij).every((fout) => fout === 'rij zonder kolom');
+  const leesbaar = isObject(rij) && rijFouten(rij).every((fout) => fout === 'row without a column');
   if (!leesbaar) return { ...STRENGST, eigen: { schrijven: true, besluit: true } };
   const nederlands = nederlandseRij(rij, () => undefined);
   const schrijven = veld(nederlands, 'schrijven');
@@ -307,7 +307,7 @@ export function padenVan(ruw) {
   const nederlands = nederlandseGates(ruw);
   if (!heeft(nederlands, 'paden')) return null;
   const paden = veld(nederlands, 'paden');
-  if (!isObject(paden)) throw new Error('.claude/gates.json: paden is geen object');
+  if (!isObject(paden)) throw new Error('.claude/gates.json: paden is not an object');
   const blok = veld(nederlands, 'agentMerge');
   if (OUDE_LIJSTEN.some((sleutel) => heeft(nederlands, sleutel)) || heeft(blok, 'toegestaan') || heeft(blok, 'kritiek'))
     throw new Error(PADEN_NAAST_OUD);
@@ -344,9 +344,9 @@ export function padNiveau(pad, ruw) {
  * @param {unknown} app @returns {Record<string, unknown>}
  */
 function appPaden(app) {
-  if (!isObject(app)) throw new Error(`${APP_BESTAND}: geen object`);
+  if (!isObject(app)) throw new Error(`${APP_BESTAND}: not an object`);
   const paden = veld(nederlandseGates(app, APP_BESTAND), 'paden');
-  if (!isObject(paden)) throw new Error(`${APP_BESTAND}: paden is geen object`);
+  if (!isObject(paden)) throw new Error(`${APP_BESTAND}: paden is not an object`);
   return paden;
 }
 
@@ -369,7 +369,7 @@ const alsRij = ({ schrijven, besluit }) => (schrijven === 'vrij' ? { besluit } :
  * @param {unknown} rij
  */
 function appRij(rij) {
-  if (!isObject(rij) || rijFouten(rij).some((fout) => fout !== 'rij zonder kolom')) return { ...STRENGST };
+  if (!isObject(rij) || rijFouten(rij).some((fout) => fout !== 'row without a column')) return { ...STRENGST };
   return veld(rij, 'besluit') === 'agent' ? { ...rij, besluit: 'eigenaar' } : rij;
 }
 
@@ -384,7 +384,7 @@ export function samengevoegd(ruw, app) {
   if (app === null) return ruw;
   const extra = appPaden(app);
   const paden = padenVan(ruw);
-  if (paden === null) throw new Error(`${OUDE_VORM_ZONDER_PADEN}; ${APP_BESTAND} vraagt paden`);
+  if (paden === null) throw new Error(`${OUDE_VORM_ZONDER_PADEN}; ${APP_BESTAND} needs paden`);
   /** @type {Record<string, unknown>} */
   const samen = { ...paden };
   for (const [glob, rij] of Object.entries(extra)) {
@@ -421,12 +421,12 @@ export function appGlobs(app, ruw = null) {
  */
 function oudeVorm(ruw) {
   const gates = veld(ruw, 'gates');
-  if (!tekstLijst(gates)) throw new Error('.claude/gates.json: gates is geen lijst');
+  if (!tekstLijst(gates)) throw new Error('.claude/gates.json: gates is not a list');
   /** @param {string} sleutel */
   const optioneel = (sleutel) => {
     const waarde = veld(ruw, sleutel);
     if (waarde === undefined) return undefined;
-    if (!tekstLijst(waarde)) throw new Error(`.claude/gates.json: ${sleutel} is geen lijst`);
+    if (!tekstLijst(waarde)) throw new Error(`.claude/gates.json: ${sleutel} is not a list`);
     return waarde;
   };
   const voorReview = optioneel('voorReview');
@@ -490,6 +490,6 @@ function repositorySleutel(found, naam) {
   const entries = typeof found === 'object' && found !== null && !Array.isArray(found) ? Object.entries(found) : [];
   const repository = entries.length === 1 && entries[0]?.[0] === 'repository' ? entries[0][1] : undefined;
   if (typeof repository !== 'string' || !/^[\w-]+\/[\w.-]+$/.test(repository))
-    throw new Error(`.claude/gates.json: ${naam} is geen { "repository": "<owner>/<repo>" }`);
+    throw new Error(`.claude/gates.json: ${naam} is not { "repository": "<owner>/<repo>" }`);
   return { repository };
 }

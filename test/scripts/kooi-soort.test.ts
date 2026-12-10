@@ -54,7 +54,7 @@ describe('kooi: soort van de proefuitslag (tests-naar-vermogen/AC-1)', () => {
     if (oordeel === undefined) return;
     const r = oordeel({ error: Object.assign(new Error('x'), { code: 'EACCES' }), stdout: '', stderr: '' }, false);
     expect(r.soort).toBe('start-niet');
-    expect(r.melding).toContain('start niet');
+    expect(r.melding).toContain('does not start');
   });
 
   test('AC-1: bubblewrap draait maar de werkmap kreeg niets (namespace geweigerd) is start-niet', async () => {
@@ -63,7 +63,7 @@ describe('kooi: soort van de proefuitslag (tests-naar-vermogen/AC-1)', () => {
     if (oordeel === undefined) return;
     const r = oordeel({ stdout: '', stderr: 'bwrap: No permissions to create new namespace' }, false);
     expect(r.soort).toBe('start-niet');
-    expect(r.melding).toContain('bubblewrap start niet');
+    expect(r.melding).toContain('bubblewrap does not start');
   });
 
   test('AC-1: de proef schreef buiten de werkmap is schermt-niet-af met MELDING_PROEF', async () => {

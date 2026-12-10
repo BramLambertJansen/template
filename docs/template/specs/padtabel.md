@@ -62,9 +62,9 @@ n/a — no external service.
     that supply the winning value, comma-separated; if the value comes from the default, `standaard`. Free is called `vrij`.
   - without an argument: `Gebruik: node scripts/kit/feiten.mjs pad <pad>` and exit 1.
   - check-docs, each time after `.claude/gates.json: paden.<glob>: `: `altijdVragen requires besluit besluit-pr`,
-    `schrijven <niveau> with besluit agent`, `onbekende <sleutel of waarde> <x>`, `rij zonder kolom`, `duplicate key`,
-    `a glob does not start with !`, `floor: needs altijdVragen and besluit-pr`; further `.claude/gates.json: paden naast de
-    oude lijsten` and `.claude/gates.json: oude vorm zonder paden; zet de lijsten om naar paden (ADR 0079)`.
+    `schrijven <niveau> with besluit agent`, `unknown <key or value> <x>`, `row without a column`, `duplicate key`,
+    `a glob does not start with !`, `floor: needs altijdVragen and besluit-pr`; further `.claude/gates.json: paden next to
+    the old lists` and `.claude/gates.json: old form without paden; convert the lists to paden (ADR 0079)`.
 
 ### How it works (binding)
 
@@ -119,7 +119,7 @@ n/a — no external service.
 - **padtabel/AC-3** — A row with `altijdVragen` without `besluit-pr`, or schrijven ≥ gate with `agent`, gives the message from
   Reuse and UX. Test: `test/rails/check-docs-padtabel.test.ts`
 - **padtabel/AC-4** — An unknown column or value: check-docs red and `padNiveau` altijdVragen/besluit-pr for that glob.
-  `{}`: check-docs red (`rij zonder kolom`) and `padNiveau` vrij/eigenaar for that glob. Test: `test/rails/padtabel.test.ts`
+  `{}`: check-docs red (`row without a column`) and `padNiveau` vrij/eigenaar for that glob. Test: `test/rails/padtabel.test.ts`
 - **padtabel/AC-5** — Since ADR 0093 `beoordeelMerge` refuses in (b), the old shape: the path table is then unreadable (spec
   agent-samenvoegen AC-3). Was: Given as the `gates.json` of main (a) the new shape or (b) the old shape of 30cc352: `leesAgentMerge`
   and `agentMergeFouten` give no "ontbreekt of is onleesbaar", and `beoordeelMerge` uses `codex`, `maxRegels` and

@@ -344,14 +344,14 @@ describe('english-conversion-expand/AC-16: padtabel reads the English path table
   );
 
   // Randgevallen "vrij as a written value": vrij is the default write level and never written in a row; `free` is refused
-  // the same way, with the raw word it read (an English input that a reader refuses gets the Dutch message).
+  // the same way, with the raw word it read (an English input that a reader refuses gets the same message as the Dutch input).
   test.each([
     ['free', { write: 'free' }, 'free'],
     ['vrij under the English key', { write: 'vrij' }, 'vrij'],
   ])('english-conversion-expand/AC-16: a row with write value %s is an unknown value', (_name, row, raw) => {
-    expect(rijFouten({ schrijven: raw }), 'the Dutch control').toStrictEqual([`onbekende waarde ${raw}`]);
-    expect(settle(() => rijFouten(row))).toStrictEqual({ value: [`onbekende waarde ${raw}`] });
-    expect(rijFouten({ schrijven: 'free' })).toStrictEqual(['onbekende waarde free']);
+    expect(rijFouten({ schrijven: raw }), 'the Dutch control').toStrictEqual([`unknown value ${raw}`]);
+    expect(settle(() => rijFouten(row))).toStrictEqual({ value: [`unknown value ${raw}`] });
+    expect(rijFouten({ schrijven: 'free' })).toStrictEqual(['unknown value free']);
   });
 
   // The old list keys stay refused by check-docs; alwaysAsk and beforeReview are values only (no English list key exists).

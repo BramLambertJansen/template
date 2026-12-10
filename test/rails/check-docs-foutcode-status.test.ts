@@ -21,7 +21,7 @@ describe('foutcode-status (leerpunt #1037)', () => {
   test('een app-code met een andere status dan 409 is rood, met code, status en statusFor in de melding', () => {
     const gevonden = overtredingen({ [APP_SPEC]: spec('voorstel', APP_422) });
     expect(gevonden.map((v) => v.key)).toEqual([`docs:${APP_SPEC}:foutcode-status:FILE_TOO_LARGE`]);
-    expect(gevonden[0]?.message).toMatch(/`FILE_TOO_LARGE` staat op HTTP 422, maar `statusFor`.* geeft 409/);
+    expect(gevonden[0]?.message).toMatch(/`FILE_TOO_LARGE` is on HTTP 422, but `statusFor`.* gives 409/);
   });
 
   test('een app-code op 409 en een core-code op zijn eigen status zijn groen', () => {

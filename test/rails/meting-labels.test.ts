@@ -79,7 +79,7 @@ test('#365: help zegt dat een Read- of Edit-weigering door een deny-regel geen h
   expect(uit.status).toBe(0);
   const regel = uit.stdout
     .split('\n')
-    .find((r) => [/\bRead\b/, /\bEdit\b/, /deny/i, /\b(?:geen|niet)\b/i, /event/i].every((p) => p.test(r)));
+    .find((r) => [/\bRead\b/, /\bEdit\b/, /deny/i, /\b(?:no|not)\b/i, /event/i].every((p) => p.test(r)));
   expect(regel, 'één helpregel over Read/Edit-deny zonder event').toBeDefined();
   expect(uit.stdout).not.toContain('Een geregistreerde Read-weigering telt');
 });

@@ -41,7 +41,7 @@ In an app `.claude/gates.json` belongs to the template: a template update overwr
   - Not changed: `app-init.mjs` (runs once on a fresh template copy, and there an app file is red) and `document-status.mjs` (`loadConfig(tekst)` works with the default `null`).
 - **check-docs, new rules** (key `docs:gates-app:<…>`, text after `.claude/gates.app.json: `):
   - `unexpected key name <x>` for a key next to `$comment` and `paden`; `paden is no object`;
-  - the same row rules as `gates.json` (unknown column or value, `rij zonder kolom`, `a glob does not start with !`, duplicate key in the raw text);
+  - the same row rules as `gates.json` (unknown column or value, `row without a column`, `a glob does not start with !`, duplicate key in the raw text);
   - `paden.<glob>: altijdVragen is possible only in the template (floor and ask mirror); use voorReview with besluit-pr`;
   - `paden.<glob>: besluit agent is possible only in the template`;
   - `paden.<glob>: is already in .claude/gates.json; narrow it with an own glob`;

@@ -71,10 +71,10 @@ n/a for `docs/gouden-pad.md` (no resource); rail work follows existing shapes:
   The last two forms and the block `### Scenario #<nr>` are in spec [gedragsbaseline](gedragsbaseline.md) (ADR 0107).
 
 - Comment from the workflow with `leerpunt-onvolledig`, verbatim the first line: `Dit leerpunt volgt het sjabloon niet:`,
-  then one line per error (`ontbreekt: <kop>`, `leeg: <kop>`, `onbekende waarde bij <kop>: <waarde>`, `volgorde: <kop>`),
-  and per choice field with an unknown value one line `Kies bij <kop> precies één van: <opties>; zet toelichting onder Bron
-  of Onderbouwing, niet achter de waarde.` (lesson #759).
-- Comment with `leerpunt-zonder-bewijs`, verbatim: `Gesloten zonder sluitbewijs (ADR 0078): geen gemergde PR met een sectie Leerpunt voor dit issue en geen comment "achterhaald: <reden>".`
+  then one line per error (`missing: <kop>`, `empty: <kop>`, `unknown value for <kop>: <waarde>`, `order: <kop>`),
+  and per choice field with an unknown value one line `For <kop> choose exactly one of: <opties>; put an explanation under
+  Bron or Onderbouwing, not after the value.` (lesson #759).
+- Comment with `leerpunt-zonder-bewijs`, verbatim: `Closed without closing evidence (ADR 0078): no merged PR with a section Leerpunt for this issue and no comment "achterhaald: <reden>".`
 - The workflow writes at most one comment per kind per issue; on a later error it updates that comment.
 - Focus order and keyboard: n/a — no own UI.
 
@@ -262,7 +262,7 @@ n/a for `docs/gouden-pad.md` (no resource); rail work follows existing shapes:
 | Issue in an app repo (via template merge) | Workflow only runs if `github.repository` equals `onderhoud.repository` | n/a |
 | Body filled in by the GitHub form | Same headings; `_No response_` for `eerder` is fine | n/a |
 | Lesson closed before the build | Not reassessed (ADR 0078, Consequences) | n/a |
-| Fork PR or missing token | Job red with "geen toegang tot issuelabels"; the owner assesses | n/a |
+| Fork PR or missing token | Job red with "no access to issue labels"; the owner assesses | n/a |
 | `gh issue edit <nr>` with a number that is a PR | The role gate does not see the difference; the target check (ADR 0101 point 4) is the brake; labels stay deny | n/a |
 | Duplicate refers to a closed lesson | Counts; the target must be a lesson, open or closed | n/a |
 | Duplicate comment placed before closing | Counts; the check reads all comments on `closed` | n/a |

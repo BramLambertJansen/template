@@ -39,7 +39,7 @@ import { toolchainProbleemIn } from '../../scripts/kit/toolchain.mjs';
 //   - stdout is one line (ending in \n) or absent/empty; exit is always 0.
 //   - log file: `<env.HOME>/.cache/werkstraat/toolchain-herstel.log` (stdout+stderr of the script).
 //   rails/hooks/werkstraat.mjs: subcommand `toolchain-herstel` (runs toolchainHerstel with deps.root = project root,
-//   deps.env = process.env); on an unexpected error it writes `✗ toolchain-herstel faalde: <melding> (meld dit; de sessie start gewoon)`
+//   deps.env = process.env); on an unexpected error it writes `✗ toolchain-herstel failed: <melding> (report this; the session starts as usual)`
 //   to stdout and ends with exit 0.
 const REPO = path.join(import.meta.dirname, '../..');
 const LEEG_RESULTAAT = { stdout: undefined, exit: 0 };
@@ -344,7 +344,7 @@ describe('cloud-toolchain-zelfherstel/AC-3 detectie gelijk aan toolchainProbleem
     const uitslag = await draai(w, { node: `v${PIN.node}`, extra: { pnpmTimeoutMs: 300 } });
 
     expect(regels(uitslag.stdout)).toHaveLength(1);
-    expect(uitslag.stdout).toMatch(/^! toolchain niet hersteld: pnpm --version gaf binnen /);
+    expect(uitslag.stdout).toMatch(/^! toolchain not repaired: pnpm --version gave no answer within /);
     expect(scriptGestart(w)).toBe(false);
     expect(uitslag.exit ?? 0).toBe(0);
   }, 30_000);
@@ -356,7 +356,7 @@ describe('cloud-toolchain-zelfherstel/AC-3 detectie gelijk aan toolchainProbleem
       const uitslag = await draai(w);
 
       expect(regels(uitslag.stdout)).toStrictEqual([
-        '! toolchain niet hersteld: packageManager moet een exacte pnpm@x.y.z-versie bevatten',
+        '! toolchain not repaired: packageManager must hold an exact pnpm@x.y.z version',
       ]);
       expect(scriptGestart(w)).toBe(false);
     }
@@ -574,10 +574,10 @@ describe('cloud-toolchain-zelfherstel/AC-6 invoer wijkt af van het anker', () =>
       const goed =
         !scriptGestart(w) &&
         lijst.length === 1 &&
-        regel.startsWith('! toolchain niet hersteld: ') &&
+        regel.startsWith('! toolchain not repaired: ') &&
         regel.includes(afwijkendPad) &&
         regel.includes(w.anker.slice(0, 12)) &&
-        regel.includes('wijzig het veld "Setup script" van de omgeving') &&
+        regel.includes('change the "Setup script" field of the environment') &&
         !/`|\bbash\b|\bpnpm(?![\w.-])|\bsudo\b/.test(regel) &&
         (uitslag.exit ?? 0) === 0;
       if (!goed) fouten.push(`${naam}: ${regel}`);
@@ -596,7 +596,7 @@ describe('cloud-toolchain-zelfherstel/AC-6 invoer wijkt af van het anker', () =>
     const lijst = regels(uitslag.stdout);
     expect(lijst).toHaveLength(1);
     expect(lijst[0]?.match(/scripts\/kit\/f\d\.mjs/g)).toHaveLength(3);
-    expect(lijst[0]).toContain('en 2 meer');
+    expect(lijst[0]).toContain('and 2 more');
     expect(scriptGestart(w)).toBe(false);
   });
 
@@ -607,7 +607,7 @@ describe('cloud-toolchain-zelfherstel/AC-6 invoer wijkt af van het anker', () =>
     const uitslag = await draai(w);
 
     expect(scriptGestart(w)).toBe(true);
-    expect(uitslag.stdout).toMatch(/^✓ toolchain hersteld in /);
+    expect(uitslag.stdout).toMatch(/^✓ toolchain repaired in /);
   });
 
   test('cloud-toolchain-zelfherstel/AC-6 elke git-aanroep sluit fsmonitor en externe diff uit; een fsmonitor uit de werkmap draait niet mee', async () => {
@@ -647,7 +647,7 @@ describe('cloud-toolchain-zelfherstel/AC-6 vergelijking op inhoud (B1) en genest
     const lijst = regels(uitslag.stdout);
     if (scriptGestart(w)) return 'het script is toch gestart';
     if (lijst.length !== 1) return `${String(lijst.length)} regels`;
-    if (!(lijst[0] ?? '').startsWith('! toolchain niet hersteld: ')) return `geen !-regel: ${lijst[0] ?? ''}`;
+    if (!(lijst[0] ?? '').startsWith('! toolchain not repaired: ')) return `geen !-regel: ${lijst[0] ?? ''}`;
     if (!(lijst[0] ?? '').includes(pad)) return `pad ontbreekt: ${lijst[0] ?? ''}`;
     return null;
   }
@@ -800,7 +800,7 @@ describe('cloud-toolchain-zelfherstel/AC-7 herstel', () => {
     expect(start).toStrictEqual([{ naam: 'bash', args: ['scripts/cloud-setup.sh'], cwd: w.root }]);
     const lijst = regels(uitslag.stdout);
     expect(lijst).toHaveLength(1);
-    expect(lijst[0]).toMatch(/^✓ toolchain hersteld in /);
+    expect(lijst[0]).toMatch(/^✓ toolchain repaired in /);
     expect(lijst[0]).toContain('Node v26.11.1 → 26.13.0');
     expect(lijst[0]).toContain('pnpm 11.28.2 → 12.21.0');
     expect(uitslag.stdout).not.toContain('SCRIPT-');
@@ -826,7 +826,7 @@ describe('cloud-toolchain-zelfherstel/AC-7 herstel', () => {
     const uitslag = await draai(w, { node: `v${PIN.node}` });
 
     expect(regels(uitslag.stdout)).toHaveLength(1);
-    expect(uitslag.stdout).toContain('node_modules → geïnstalleerd');
+    expect(uitslag.stdout).toContain('node_modules → installed');
   });
 
   test('cloud-toolchain-zelfherstel/AC-7 exit 3 van het script: één ✗-regel met exitcode en logpad, exit 0 van de hook', async () => {
@@ -837,7 +837,7 @@ describe('cloud-toolchain-zelfherstel/AC-7 herstel', () => {
 
     const lijst = regels(uitslag.stdout);
     expect(lijst).toHaveLength(1);
-    expect(lijst[0]).toMatch(/^✗ toolchain niet hersteld \(scripts\/cloud-setup\.sh exit 3,/);
+    expect(lijst[0]).toMatch(/^✗ toolchain not repaired \(scripts\/cloud-setup\.sh exit 3,/);
     expect(lijst[0]).toContain(w.logbestand);
     expect(uitslag.exit ?? 0).toBe(0);
   });
@@ -879,7 +879,7 @@ describe('cloud-toolchain-zelfherstel/AC-8 deadline stopt de hele procesgroep', 
 
       const lijst = regels(uitslag.stdout);
       expect(lijst).toHaveLength(1);
-      expect(lijst[0]).toMatch(/^✗ toolchain niet hersteld: na /);
+      expect(lijst[0]).toMatch(/^✗ toolchain not repaired: aborted after /);
       expect(uitslag.exit ?? 0).toBe(0);
       const gestart = ['script', 'kind', 'kleinkind'].map((naam) =>
         Number(readFileSync(path.join(pids, naam), 'utf8').trim()),
@@ -958,7 +958,7 @@ describe('cloud-toolchain-zelfherstel/AC-13 onverwachte fout in de hook', () => 
 
     expect(r.status).toBe(0);
     expect(regels(r.stdout)).toHaveLength(1);
-    expect(r.stdout).toMatch(/^✗ toolchain-herstel faalde: /);
+    expect(r.stdout).toMatch(/^✗ toolchain-herstel failed: /);
   });
 
   test('cloud-toolchain-zelfherstel/AC-1 K1 buiten de cloud geeft ook een ongeldige payload geen uitvoer en exit 0', () => {

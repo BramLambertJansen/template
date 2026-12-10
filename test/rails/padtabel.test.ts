@@ -24,8 +24,8 @@ describe('padtabel/AC-1 strengste wint, per kolom, in elke volgorde', () => {
 
 describe('padtabel/AC-4 onleesbare rij telt streng, een lege rij als vrij/eigenaar', () => {
   test.each([
-    ['onbekende kolom', { schrijven: 'gate', kleur: 'rood' }, 'onbekende sleutel kleur'],
-    ['onbekende waarde', { schrijven: 'streng' }, 'onbekende waarde streng'],
+    ['onbekende kolom', { schrijven: 'gate', kleur: 'rood' }, 'unknown key kleur'],
+    ['onbekende waarde', { schrijven: 'streng' }, 'unknown value streng'],
   ])('%s: padNiveau altijdVragen/besluit-pr en check-docs rood (padtabel/AC-4)', async (_naam, rij, tekst) => {
     const paden = { ...nieuwePaden(), 'extra/**': rij };
     expect(padNiveau('extra/x.ts', { paden })).toMatchObject({ schrijven: 'altijdVragen', besluit: 'besluit-pr' });
@@ -42,7 +42,7 @@ describe('padtabel/AC-4 onleesbare rij telt streng, een lege rij als vrij/eigena
   test('{}: padNiveau vrij/eigenaar en check-docs rood met "rij zonder kolom" (padtabel/AC-4)', async () => {
     const paden = { ...nieuwePaden(), 'extra/**': {} };
     expect(padNiveau('extra/x.ts', { paden })).toMatchObject({ schrijven: 'vrij', besluit: 'eigenaar' });
-    expect(await meldingen(paden)).toContain('.claude/gates.json: paden.extra/**: rij zonder kolom');
+    expect(await meldingen(paden)).toContain('.claude/gates.json: paden.extra/**: row without a column');
   });
 
   test('paden geen object: de lezer gooit (padtabel/AC-4)', () => {

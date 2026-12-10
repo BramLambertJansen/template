@@ -69,21 +69,19 @@ describe('meting-stuurt/AC-1: "let op" alleen tegenover de basis', { timeout: 60
     const gelijk = leespad(repo(basis));
     expect(gelijk.status).toBe(0);
     expect(gelijk.stdout).toMatch(/^basis: [0-9a-f]{40}$/m);
-    expect(regel(gelijk.stdout, 'nieuwe-feature')).toContain('gelijk aan de basis');
+    expect(regel(gelijk.stdout, 'nieuwe-feature')).toContain('equal to the base');
     const net = leespad(repo(basis, { 'docs/gouden-pad.md': x(2000 + 1023) }));
     expect(regel(net.stdout, 'nieuwe-feature')).toContain('was 2000');
     expect(regel(net.stdout, 'nieuwe-feature')).not.toContain('let op');
     const groei = leespad(repo(basis, { 'docs/gouden-pad.md': x(2000 + KB) }));
-    expect(regel(groei.stdout, 'nieuwe-feature')).toContain(
-      'let op: 1024 bytes gegroeid tegenover de basis (was 2000)',
-    );
+    expect(regel(groei.stdout, 'nieuwe-feature')).toContain('let op: 1024 bytes grown against the base (was 2000)');
     expect(regel(groei.stdout, 'review')).not.toContain('let op');
   });
 
   test('meting-stuurt/AC-1 boven de drempel en gelijk: drempel erbij, zonder "let op"', () => {
     const r = leespad(repo({ 'docs/gouden-pad.md': x(89 * KB) }));
-    expect(regel(r.stdout, 'nieuwe-feature')).toContain('drempel 88 KB');
-    expect(regel(r.stdout, 'nieuwe-feature')).toContain('boven de drempel, gelijk aan de basis');
+    expect(regel(r.stdout, 'nieuwe-feature')).toContain('threshold 88 KB');
+    expect(regel(r.stdout, 'nieuwe-feature')).toContain('above the threshold, equal to the base');
     expect(r.stdout).not.toContain('let op');
   });
 
@@ -140,7 +138,7 @@ describe('meting-stuurt/AC-1: "let op" alleen tegenover de basis', { timeout: 60
     const r = leespad(dir);
     expect(r.status).toBe(0);
     expect(r.stdout.split('\n')[0]).toBe(
-      'basis niet te meten (geen origin/main of merge-base); meting zonder vergelijking',
+      'base cannot be measured (no origin/main or merge-base); measurement without comparison',
     );
     expect(r.stdout).not.toContain('let op');
   });
@@ -203,8 +201,8 @@ describe('meting-stuurt/AC-3: meldingen in de samenvatting van de CI-job', { tim
     });
     expect(r.status).toBe(0);
     const tekst = readFileSync(bestand, 'utf8');
-    expect(tekst).toContain('### pnpm leespad (tegenover de basis)');
-    expect(tekst).toMatch(/nieuwe-feature: .*let op: 2000 bytes gegroeid/);
+    expect(tekst).toContain('### pnpm leespad (against the base)');
+    expect(tekst).toMatch(/nieuwe-feature: .*let op: 2000 bytes grown/);
   });
 
   test('meting-stuurt/AC-3 ratchet schrijft zijn meldingen naar $GITHUB_STEP_SUMMARY, ook als hij rood is', () => {
@@ -298,7 +296,7 @@ describe('meting-stuurt/AC-4: feiten-aanroepen uit de scenariobestanden', { time
     expect(Array.isArray(secties) ? secties : []).toEqual(expect.arrayContaining(['adr', 'routes']));
     expect(r.stdout).not.toContain('"bytes": null');
     const tekst = leespad(root);
-    expect(regel(tekst.stdout, 'nieuwe-feature')).toMatch(/\(bestanden \d+, feiten \d+, padregels \d+;/);
+    expect(regel(tekst.stdout, 'nieuwe-feature')).toMatch(/\(files \d+, facts \d+, path rules \d+;/);
   });
 
   test('meting-stuurt/AC-4 feitenBytes is gelijk aan de uitvoer van feiten.mjs', async () => {

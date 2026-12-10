@@ -168,11 +168,11 @@ describe('padtabel/AC-11 de oude vorm in check-docs', () => {
     const lijst = (await uitslag(OUDE_GATES_TEKST, { codeowners, ask: tekstLijst(ruw['altijdVragen']) })).map(
       (v) => v.message,
     );
-    expect(lijst).toContain('.claude/gates.json: oude vorm zonder paden; zet de lijsten om naar paden (ADR 0079)');
+    expect(lijst).toContain('.claude/gates.json: old form without paden; convert the lists to paden (ADR 0079)');
   });
 
   test('paden naast de oude lijsten is rood (padtabel/AC-11)', async () => {
     const lijst = await meldingen(nieuwePaden(), { gates: ['src/core/**'] });
-    expect(lijst).toContain('.claude/gates.json: paden naast de oude lijsten');
+    expect(lijst).toContain('.claude/gates.json: paden next to the old lists');
   });
 });

@@ -78,14 +78,14 @@ describe('tester-SubagentStop zonder rapport (leerpunt #817)', () => {
   test('leerpunt #817: "geen uitvoer van vitest" noemt ook de procesuitvoer', () => {
     const reden = tester('vitest afgebroken na 120000 ms');
 
-    expect(reden).toContain('geen uitvoer van vitest');
+    expect(reden).toContain('no output from vitest');
     expect(reden).toContain('afgebroken na 120000 ms');
   });
 
   test('leerpunt #817: "onleesbare uitvoer van vitest" noemt ook de procesuitvoer', () => {
     const reden = tester('{ kapot json, proces gestopt: ENOSPC');
 
-    expect(reden).toContain('onleesbare uitvoer van vitest');
+    expect(reden).toContain('unreadable output from vitest');
     expect(reden).toContain('proces gestopt: ENOSPC');
   });
 
@@ -99,7 +99,7 @@ describe('tester-SubagentStop zonder rapport (leerpunt #817)', () => {
 
     expect(tester(rapport('AssertionError: expected 1 to be 2'))).toBe('');
     const reden = tester(rapport('TypeError: x is not a function'));
-    expect(reden).toContain('niet op een assertie');
+    expect(reden).toContain('not fail on an assertion');
     expect(reden).toContain('TypeError: x is not a function');
   });
 });

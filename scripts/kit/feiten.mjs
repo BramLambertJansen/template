@@ -21,7 +21,7 @@ if (process.env['CLAUDECODE'] === '1')
     const melding = bewakingMeldingIn(fileURLToPath(new URL('../..', import.meta.url)), process.env, Date.now());
     if (melding !== null) console.error(melding);
   } catch (fout) {
-    console.error(`⚠ bewaking niet te controleren: ${fout instanceof Error ? fout.message : String(fout)}`);
+    console.error(`⚠ monitoring cannot be checked: ${fout instanceof Error ? fout.message : String(fout)}`);
   }
 
 /**
@@ -62,7 +62,7 @@ async function hoofdstuk(n) {
   const tekst = boek === null || n === undefined ? null : hoofdstukTekst(boek, n);
   if (tekst === null) {
     console.error(
-      `Onbekend hoofdstuk: ${n ?? '(geen)'}. Gebruik: node scripts/kit/feiten.mjs hoofdstuk <n>, met <n> een \`## <n>.\`-kop van docs/framework.md`,
+      `Unknown chapter: ${n ?? '(none)'}. Usage: node scripts/kit/feiten.mjs hoofdstuk <n>, with <n> a \`## <n>.\` heading of docs/framework.md`,
     );
     process.exit(1);
   }
@@ -84,7 +84,7 @@ function leesApp(pad) {
 /** Prints the level of one path from the path table (ADR 0079 point 7, spec padtabel AC-13) and stops. @param {string | undefined} rel */
 async function padRegel(rel) {
   if (rel === undefined || rel === '') {
-    console.error('Gebruik: node scripts/kit/feiten.mjs pad <pad>');
+    console.error('Usage: node scripts/kit/feiten.mjs pad <pad>');
     process.exit(1);
   }
   const { APP_BESTAND, appGlobs, padNiveau, samengevoegd } = await import('../../rails/hooks/lib/padtabel.mjs');
@@ -160,7 +160,7 @@ const sections = {
 const wanted = args.filter((arg) => !arg.startsWith('--'));
 const unknown = wanted.filter((name) => !(name in sections));
 if (unknown.length > 0) {
-  console.error(`Onbekende sectie: ${unknown.join(', ')}. Kies uit: ${VOLGORDE.join(', ')}`);
+  console.error(`Unknown section: ${unknown.join(', ')}. Choose from: ${VOLGORDE.join(', ')}`);
   process.exit(2);
 }
 const names = wanted.length > 0 ? wanted : VOLGORDE;

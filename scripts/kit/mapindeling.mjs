@@ -76,7 +76,7 @@ export function mapindelingViolations(files, read, inTemplate) {
     return [
       {
         key: 'docs:mapindeling:regel',
-        message: `${REGELBOEK}: R-ARCH-10 ontbreekt; de mapindeling is niet te toetsen`,
+        message: `${REGELBOEK}: R-ARCH-10 is missing; the directory layout cannot be checked`,
       },
     ];
   }
@@ -87,7 +87,7 @@ export function mapindelingViolations(files, read, inTemplate) {
     if (genoemd === undefined) {
       fouten.push({
         key: `docs:mapindeling:${laag.laag}`,
-        message: `${REGELBOEK}: R-ARCH-10 noemt \`${laag.laag}/\` niet als eigen laag met een lijst`,
+        message: `${REGELBOEK}: R-ARCH-10 does not name \`${laag.laag}/\` as a layer of its own with a list`,
       });
       continue;
     }
@@ -96,14 +96,14 @@ export function mapindelingViolations(files, read, inTemplate) {
       if (!genoemd.has(naam))
         fouten.push({
           key: `docs:mapindeling:${laag.laag}:${naam}`,
-          message: `${laag.laag}/${naam} staat niet in R-ARCH-10 (${REGELBOEK}); noem het daar of verplaats het (R-ARCH-08)`,
+          message: `${laag.laag}/${naam} is not in R-ARCH-10 (${REGELBOEK}); name it there or move it (R-ARCH-08)`,
         });
     }
     for (const naam of [...genoemd].sort()) {
       if (!opSchijf.has(naam))
         fouten.push({
           key: `docs:mapindeling:${laag.laag}:${naam}`,
-          message: `R-ARCH-10 (${REGELBOEK}) noemt ${laag.laag}/${naam}, maar dat bestaat niet; haal het uit de lijst`,
+          message: `R-ARCH-10 (${REGELBOEK}) names ${laag.laag}/${naam}, but it does not exist; remove it from the list`,
         });
     }
   }

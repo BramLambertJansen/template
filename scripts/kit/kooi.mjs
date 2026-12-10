@@ -12,8 +12,8 @@ const PROEF_PAD = '/usr/.kooi-proef';
 const STANDAARD_TIMEOUT = 30_000;
 const PROC_ALLEEN_LEZEN = ['/proc/sys', '/proc/sysrq-trigger', '/proc/irq', '/proc/bus'];
 export const MELDING_GEEN_BWRAP =
-  '✗ kooi: bubblewrap ontbreekt; het commando is niet uitgevoerd → installeer het (scripts/bootstrap.sh lokaal, scripts/cloud-setup.sh in de cloud), zie docs/ENVIRONMENT.md';
-export const MELDING_PROEF = '✗ kooi: de proef schreef buiten de werkmap; het commando is niet uitgevoerd';
+  '✗ kooi: bubblewrap is missing; the command was not run → install it (scripts/bootstrap.sh locally, scripts/cloud-setup.sh in the cloud), see docs/ENVIRONMENT.md';
+export const MELDING_PROEF = '✗ kooi: the trial wrote outside the worktree; the command was not run';
 
 /** @type {'goed' | string | null} */
 let proefUitslag = null;
@@ -39,11 +39,11 @@ export function controleerWerkmap(werkmap) {
   const map = echt(werkmap);
   const tmp = echt(tmpdir());
   if (tmp === '/')
-    throw new Error('✗ kooi: de tijdelijke map van het systeem is /; zet TMPDIR op een echte tijdelijke map');
-  if (!binnenIn(map, tmp)) throw new Error(`✗ kooi: werkmap ${map} is geen submap van ${tmp}`);
+    throw new Error('✗ kooi: the temporary directory of the system is /; set TMPDIR to a real temporary directory');
+  if (!binnenIn(map, tmp)) throw new Error(`✗ kooi: worktree ${map} is not a subdirectory of ${tmp}`);
   for (const verboden of ['/', homedir(), ROOT]) {
     const v = existsSync(verboden) ? echt(verboden) : verboden;
-    if (map === v || binnenIn(v, map)) throw new Error(`✗ kooi: werkmap ${map} is of bevat ${v}`);
+    if (map === v || binnenIn(v, map)) throw new Error(`✗ kooi: worktree ${map} is or contains ${v}`);
   }
   return map;
 }
@@ -133,13 +133,13 @@ export function oordeelProef(r, binnenGeschreven) {
     const melding =
       code === 'ENOENT'
         ? MELDING_GEEN_BWRAP
-        : `✗ kooi: bubblewrap start niet (${String(code)}); het commando is niet uitgevoerd`;
+        : `✗ kooi: bubblewrap does not start (${String(code)}); the command was not run`;
     return { soort: 'start-niet', melding };
   }
   if (!binnenGeschreven)
     return {
       soort: 'start-niet',
-      melding: `✗ kooi: bubblewrap start niet; het commando is niet uitgevoerd (${r.stderr.trim()})`,
+      melding: `✗ kooi: bubblewrap does not start; the command was not run (${r.stderr.trim()})`,
     };
   return r.stdout.includes('Read-only file system')
     ? { soort: 'goed', melding: 'goed' }
@@ -226,14 +226,14 @@ async function main(ruw) {
     // a boolean flag under both names (D23), before the proof can start.
     refuseBothNames('kooi.mjs', ruw, ['sandboxCageFlags']);
     const argv = dutchFlags('kooi.mjs', ruw, ['sandboxCageFlags']);
-    const gebruik = 'gebruik: node scripts/kit/kooi.mjs --proef | [--streng] --werkmap <map> -- <commando>';
+    const gebruik = 'usage: node scripts/kit/kooi.mjs --proef | [--streng] --werkmap <map> -- <commando>';
     if (argv[0] === '--proef') {
       if (argv.length !== 1) {
         console.error(gebruik);
         return 2;
       }
       eisKooi();
-      console.log('✓ kooi: de proef schermt af');
+      console.log('✓ kooi: the trial confines writes');
       return 0;
     }
     const streng = argv[0] === '--streng';

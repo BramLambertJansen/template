@@ -41,9 +41,9 @@ describe('cloud-toolchain-zelfherstel/AC-12 docs', () => {
 
     // CHANGED (english-conversion-docs/AC-23): ENVIRONMENT.md is English; the cause reads as English key words
     expect(tekst).toMatch(/environment cache from before a pin-bump/);
-    expect(tekst).toContain('✓ toolchain hersteld');
-    expect(tekst).toContain('! toolchain niet hersteld');
-    expect(tekst).toContain('✗ toolchain niet hersteld');
+    expect(tekst).toContain('✓ toolchain repaired');
+    expect(tekst).toContain('! toolchain not repaired');
+    expect(tekst).toContain('✗ toolchain not repaired');
     // CHANGED (english-conversion-docs/AC-23): "nieuwe sessie" became "new session"
     expect(tekst).toMatch(/new session/);
     expect(tekst).toContain('Setup script');

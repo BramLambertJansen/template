@@ -5,7 +5,7 @@ import { sessionStart } from '../../rails/hooks/lib/werkstraat.mjs';
 // (CLAUDE_PROJECT_DIR) differs from the anchor in `sandbox.excludedCommands`. This file imports only modules that exist on
 // the base, so that there it fails on `toContain` and not on loading.
 const ANKER = ['git commit *', 'git push origin HEAD'];
-const MELDING = 'De lokale .claude/settings.json wijkt af van main in sandbox.excludedCommands';
+const MELDING = 'The local .claude/settings.json differs from main in sandbox.excludedCommands';
 
 interface NetwerkDeps {
   readonly anker: readonly string[];
@@ -29,16 +29,16 @@ describe('rolhek-leerpunten/AC-7 sessionStart meldt drift tussen de lokale setti
     const tekst = uitvoer({ anker: ANKER, lokaal: ['git push origin HEAD'] });
 
     expect(tekst).toContain(MELDING);
-    expect(tekst).toContain('(ontbreekt: git commit *)');
+    expect(tekst).toContain('(missing: git commit *)');
     expect(tekst).toContain(
-      'commit en push in de vorm die het rolhek eist draaien dan in de sandbox. Eigenaar: werk de hoofdcheckout bij naar main (spec rolhek-leerpunten/AC-7).',
+      'commit and push in the form the role gate requires then run in the sandbox. Owner: update the main checkout to main (spec rolhek-leerpunten/AC-7).',
     );
   });
 
   test('rolhek-leerpunten/AC-7 meerdere ontbrekende patronen: in ankervolgorde, gescheiden door een komma en spatie', () => {
     const tekst = uitvoer({ anker: ANKER, lokaal: [] });
 
-    expect(tekst).toContain('(ontbreekt: git commit *, git push origin HEAD)');
+    expect(tekst).toContain('(missing: git commit *, git push origin HEAD)');
   });
 
   test('rolhek-leerpunten/AC-7 de melding is een eigen regel in de uitvoer', () => {
@@ -48,17 +48,17 @@ describe('rolhek-leerpunten/AC-7 sessionStart meldt drift tussen de lokale setti
   });
 
   test('rolhek-leerpunten/AC-7 regressie: een volledige lokale lijst geeft geen melding', () => {
-    expect(uitvoer({ anker: ANKER, lokaal: [...ANKER, 'gh api *'] })).not.toContain('wijkt af van main');
+    expect(uitvoer({ anker: ANKER, lokaal: [...ANKER, 'gh api *'] })).not.toContain('differs from main');
   });
 
   test('rolhek-leerpunten/AC-7 regressie: lokaal undefined (geen CLAUDE_PROJECT_DIR) geeft geen melding', () => {
-    expect(uitvoer({ anker: ANKER, lokaal: undefined })).not.toContain('wijkt af van main');
+    expect(uitvoer({ anker: ANKER, lokaal: undefined })).not.toContain('differs from main');
   });
 
   test('rolhek-leerpunten/AC-7 regressie: zonder netwerkvormen in de deps geen melding', () => {
     const tekst = uitvoer();
 
     expect(tekst).toContain('Branch: feat/x');
-    expect(tekst).not.toContain('wijkt af van main');
+    expect(tekst).not.toContain('differs from main');
   });
 });

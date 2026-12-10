@@ -118,6 +118,6 @@ test('gedeelde worktree-opslag houdt voor/na en hergebruikte tool-ID’s geschei
   const ontbreekt: unknown = JSON.parse(overzicht(f.primary, ['--json', '--sessie', 'ontbreekt']));
   expect(ontbreekt).toEqual({ sessies: {} });
   const tekst = overzicht(f.primary, ['--sessie', 'ontbreekt']);
-  expect(tekst).toContain('Geen metingen');
+  expect(tekst).toContain('No measurements');
   expect(tekst).not.toMatch(/prompts 0|pushes 0|ci-rondes 0/);
 });

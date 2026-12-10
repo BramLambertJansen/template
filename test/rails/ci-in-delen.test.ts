@@ -92,7 +92,7 @@ describe('ci-in-delen/AC-3 en AC-4: lokaal en bij een onbekend deel', () => {
       },
     );
     expect(code).toBe(0);
-    expect(tekst).toContain('✓ gate:fast (checks) groen\n');
+    expect(tekst).toContain('✓ gate:fast (checks) green\n');
   });
 
   test.each([
@@ -258,14 +258,16 @@ describe('ci-in-delen/AC-6: een deel in de kopie van check:new-resource', () => 
     const r = draaiDeel('test-1', { lint: 'node probe/rood.mjs', 'test:unit': 'node probe/args.mjs' });
     expect(r.code, r.alles).toBe(0);
     expect(r.stdout).toContain('argumenten: --shard=1/2');
-    expect(r.stdout).toContain('check:new-resource (test-1): time-entries haalt deel test-1 van gate:fast na app:init');
+    expect(r.stdout).toContain(
+      'check:new-resource (test-1): time-entries passes part test-1 of gate:fast after app:init',
+    );
   });
 
   test('ci-in-delen/AC-6 een gate die alleen in deel checks rood is, maakt alleen dat deel rood', () => {
     const scripts = { lint: 'node probe/rood.mjs', 'test:unit': 'node probe/args.mjs' };
     const checks = draaiDeel('checks', scripts);
     expect(checks.code).not.toBe(0);
-    expect(checks.stderr).toContain('✗ check:new-resource (checks): lint faalt na');
+    expect(checks.stderr).toContain('✗ check:new-resource (checks): lint fails after');
     expect(draaiDeel('test-2', scripts).code).toBe(0);
   });
 });

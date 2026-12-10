@@ -30,7 +30,7 @@ function blocked(result: { stdout?: string }): string | null {
 }
 
 const reden = (checks: string): string =>
-  `Reviewer: de diff raakt db/, test/security/ of e2e/ en het rapport heeft geen runnerbewijs (leerpunt #683). Zet per check een regel "Runnerbewijs: <check> groen op <sha van HEAD>" (uitvoer of CI-bewijs van de hoofdsessie), of schrijf "goedgekeurd onder voorbehoud van runnerchecks" met de checks in een codeblok: het terminalblok voor de eigenaar. Gevraagd: ${checks}.`;
+  `Reviewer: the diff touches db/, test/security/ or e2e/ and the report has no runner evidence (lesson #683). Put per check a line "Runner evidence: <check> green on <sha of HEAD>" (output or CI evidence from the main session), or write "approved subject to runner checks" with the checks in a code block: the terminal block for the owner. Asked: ${checks}.`;
 
 function stop(report: string, changed: readonly string[], head: string | null = HEAD) {
   const { deps, calls } = fakeDeps(changed, head);

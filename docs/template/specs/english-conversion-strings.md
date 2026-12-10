@@ -190,7 +190,8 @@ confirms D1 to D18 with the merge of this spec):
   `test/scripts/fixtures/english-conversion/`, never inline in a test file.
 - D15 glossary and spelling: the translator uses the frozen rows of `docs/glossary.md`; a term without a row goes into
   "Proposed terms" in the part's PR and the owner confirms it with the merge; no part uses a term that is still proposed
-  (B4). Spelling is British (behaviour, colour, catalogue, -ise), as phase 5 wrote it (PR #1289, "Kleine bevindingen").
+  (B4). Spelling is American (behavior, color, catalog, -ize), owner decision of 2026-12-08, recorded in the intro of
+  `docs/glossary.md`; text that phase 5 wrote in British spelling is swept separately (issue #1349).
 - D16 templates (owner approval per the plan, OV-1): part Y switches `docs/specs/_template.md`, `docs/specs/_mini.md`
   and `scripts/kit/templates/spec.md.tmpl` to the English names of the concept `specHeading` and English guidance text,
   with the tests that pin their headings, in one PR; part Z switches `docs/adr/_template.md`,
@@ -425,7 +426,6 @@ Parts B to X — translations
 - **english-conversion-strings/AC-14** — The same as AC-8 for part H, and `.github/CODEOWNERS` equals the output of
   `scripts/kit/codeowners.mjs` with its English header. Test: `test/scripts/english-strings-h.test.ts`
 - **english-conversion-strings/AC-15** — The same as AC-8 for part I. Test: `test/scripts/english-strings-i.test.ts`
-  (new)
 - **english-conversion-strings/AC-16** — The same as AC-8 for part J, and the generators write English: the skeleton of
   `pnpm new:resource` outside the UI keys, the fragment kinds and `soort:` words, app-init and the template-release
   section, each read back by its parser in a temporary copy; the golden hashes match the new output. Test:
@@ -434,7 +434,6 @@ Parts B to X — translations
   (`test/hooks/rolhek-aanvalscorpus.ts`) is refused at the head by the same rule as at the base, the number of cases is
   not lower, and every `FRAGMENT` occurs in the refusal of its rule. Test: `test/scripts/english-strings-k.test.ts`
 - **english-conversion-strings/AC-18** — The same as AC-8 for part L. Test: `test/scripts/english-strings-l.test.ts`
-  (new)
 - **english-conversion-strings/AC-19** — The same as AC-8 for part M, and every listed file sorts at or before the
   `boundary` of fixture `comments/m.json` (D6). Test: `test/scripts/english-strings-m.test.ts` (new)
 - **english-conversion-strings/AC-20** — The same as AC-8 for part N, and every listed file sorts after that boundary.
@@ -573,5 +572,5 @@ Parts Y and Z — templates
   spec headings, English guidance text, readers that keep reading both languages, and a changelog fragment for apps.
 - **OV-2** — Order against spec `ui-language`. Recommendation: parts B, C and U start after its deel D (its OV-3); the
   other parts do not wait, and their `ui-text` entries are released when deel D moves the texts (D10).
-- **OV-3** — Spelling. Recommendation: British (D15), as phase 5 wrote it; the glossary gets no row for spelling, the
-  reviewer checks it.
+- **OV-3** — Spelling. Decided by the owner on 2026-12-08: American (D15); the glossary intro records it, the reviewer
+  checks it.

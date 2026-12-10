@@ -70,18 +70,18 @@ describe('sessionstart-slank AC-2: de doctor in één regel', () => {
   test('sessionstart-slank AC-2: vier niet-bereikbare diensten worden één stack-uit-regel', () => {
     const regels = tekst().split('\n');
 
-    expect(regels).toContain('stack uit: Postgres, Mailpit, API, Web — de eigenaar start hem met pnpm dev');
+    expect(regels).toContain('stack down: Postgres, Mailpit, API, Web — the owner starts it with pnpm dev');
     expect(regels.filter((regel) => regel.includes('✗') || regel.includes('→'))).toStrictEqual([]);
   });
 
   test('sessionstart-slank AC-2: lege doctor-uitvoer geeft niets', () => {
-    expect(tekst({ doctor: '' })).not.toContain('stack uit');
+    expect(tekst({ doctor: '' })).not.toContain('stack down');
   });
 
   test('sessionstart-slank AC-2: ✓-regels (alles werkt) zijn geen waarschuwing en vallen weg, zonder stack-uit-regel', () => {
     const text = tekst({ doctor: '✓ Postgres listening on 127.0.0.1:54322' });
 
-    expect(text).not.toContain('stack uit');
+    expect(text).not.toContain('stack down');
     expect(text).not.toContain('✓');
   });
 
@@ -90,7 +90,7 @@ describe('sessionstart-slank AC-2: de doctor in één regel', () => {
       '✓ Postgres listening on 127.0.0.1:54322\n✗ Web not reachable on 127.0.0.1:5173\n  → the owner starts the stack with `pnpm dev`';
     const text = tekst({ doctor });
 
-    expect(text).toContain('stack uit: Web — de eigenaar start hem met pnpm dev');
+    expect(text).toContain('stack down: Web — the owner starts it with pnpm dev');
     expect(text).not.toContain('Postgres');
   });
 
@@ -99,11 +99,11 @@ describe('sessionstart-slank AC-2: de doctor in één regel', () => {
     const text = tekst({ doctor });
 
     expect(text).toContain(doctor);
-    expect(text).not.toContain('stack uit:');
+    expect(text).not.toContain('stack down:');
   });
 
   test('sessionstart-slank AC-3: een onleesbare uitslag meldt laatste e2e: onbekend', () => {
-    expect(tekst({ lastRun: 'geen json' })).toContain('laatste e2e: onbekend');
+    expect(tekst({ lastRun: 'geen json' })).toContain('last e2e run: unknown');
   });
 
   test('sessionstart-slank AC-2: een ✗ die niet "niet bereikbaar" is, blijft ongewijzigd staan', () => {
@@ -111,13 +111,13 @@ describe('sessionstart-slank AC-2: de doctor in één regel', () => {
     const text = tekst({ doctor });
 
     expect(text).toContain(doctor);
-    expect(text).not.toContain('stack uit');
+    expect(text).not.toContain('stack down');
   });
 
   test('sessionstart-slank AC-2: een waarschuwing naast de stack-uit-regel blijft staan', () => {
     const text = tekst({ doctor: `${STACK_UIT}\n⚠ .env.local ontbreekt` });
 
-    expect(text).toContain('stack uit: Postgres, Mailpit, API, Web');
+    expect(text).toContain('stack down: Postgres, Mailpit, API, Web');
     expect(text.split('\n')).toContain('⚠ .env.local ontbreekt');
   });
 });
@@ -133,7 +133,7 @@ describe('sessionstart-slank AC-3: e2e alleen bij een niet-geslaagde uitslag', (
 
   test('sessionstart-slank AC-3: een gefaalde uitslag wordt gemeld', () => {
     expect(tekst({ lastRun: '{"status": "failed", "failedTests": ["a"]}' }).split('\n')).toContain(
-      'laatste e2e: failed',
+      'last e2e run: failed',
     );
   });
 });
@@ -142,9 +142,9 @@ describe('sessionstart-slank AC-4: achterstand en PR-status blijven', () => {
   test('sessionstart-slank AC-4: een achterstand eindigt met de hint git merge origin/main', () => {
     const regel = tekst({ counts: '7\t1' })
       .split('\n')
-      .find((r) => r.includes('achter op origin/main'));
+      .find((r) => r.includes('behind origin/main'));
 
-    expect(regel).toContain('7 commits achter op origin/main');
+    expect(regel).toContain('7 commits behind origin/main');
     expect(regel).toContain('git merge origin/main');
   });
 
@@ -157,7 +157,7 @@ describe('sessionstart-slank AC-4: achterstand en PR-status blijven', () => {
       statusCheckRollup: [],
     });
 
-    expect(tekst({ gh })).toContain('verse origin/main');
+    expect(tekst({ gh })).toContain('fresh origin/main');
   });
 
   test('sessionstart-slank AC-4: een PR met een rode check blijft zichtbaar', () => {
@@ -169,7 +169,7 @@ describe('sessionstart-slank AC-4: achterstand en PR-status blijven', () => {
       statusCheckRollup: [{ name: 'lint', status: 'COMPLETED', conclusion: 'FAILURE' }],
     });
 
-    expect(tekst({ gh })).toContain('PR #9 (open): checks 0 groen, 1 rood (lint), 0 bezig');
+    expect(tekst({ gh })).toContain('PR #9 (open): checks 0 green, 1 red (lint), 0 running');
   });
 });
 

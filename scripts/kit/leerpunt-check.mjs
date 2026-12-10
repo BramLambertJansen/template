@@ -254,7 +254,7 @@ async function alleComments(issue) {
     alle.push(...deel);
     if (deel.length < 100) return alle;
   }
-  throw new Error(`${issue}: meer dan 3000 comments`);
+  throw new Error(`${issue}: more than 3000 comments`);
 }
 
 const SLUIT_QUERY = `query($owner: String!, $name: String!, $nummer: Int!) {

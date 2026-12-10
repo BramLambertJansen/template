@@ -42,7 +42,7 @@ test.each(['gates', 'adr', 'specs', 'migraties', 'routes', 'permissies', 'foutco
 test('een onbekende sectie geeft de gebruiksfout zonder de catalogus te laden', () => {
   const result = run('unknown');
   expect(result.status).toBe(2);
-  expect(result.stderr).toContain('Onbekende sectie');
+  expect(result.stderr).toContain('Unknown section');
   expect(result.stderr).not.toContain('CATALOGUE_IMPORT');
 });
 

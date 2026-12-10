@@ -10,9 +10,9 @@ import { documentInfo, documentKind, validStatus } from './document-state.mjs';
 
 /** @param {unknown} value @param {string[]} keys */
 function objectWithKeys(value, keys) {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new Error('Beslissing is geen object');
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new Error('Decision is not an object');
   if (Object.keys(value).length !== keys.length || keys.some((key) => !(key in value)))
-    throw new Error('Beslissing heeft ontbrekende of onbekende velden');
+    throw new Error('Decision has missing or unknown fields');
   return value;
 }
 
@@ -24,13 +24,13 @@ function field(value, key) {
 /** @param {object} value @param {string} key */
 function stringField(value, key) {
   const found = field(value, key);
-  if (typeof found !== 'string') throw new Error(`Beslissing: ${key} is geen tekst`);
+  if (typeof found !== 'string') throw new Error(`Decision: ${key} is not a string`);
   return found;
 }
 
 /** @param {unknown} value */
 function stringList(value) {
-  if (!Array.isArray(value) || !value.every((item) => typeof item === 'string')) throw new Error('Beslissing: ongeldige lijst');
+  if (!Array.isArray(value) || !value.every((item) => typeof item === 'string')) throw new Error('Decision: invalid list');
   return value.map(String);
 }
 
@@ -50,12 +50,12 @@ function readDecision(value) {
   const status = stringField(raw, 'status');
   const paths = stringList(field(raw, 'paths'));
   const kind = documentKind(file);
-  if (kind === null || !validStatus(kind, status) || status === 'gebouwd') throw new Error('Beslissing: ongeldig document of besluit');
-  if (!/^[0-9a-f]{64}$/.test(digest) || !/^[\w-]+\/[\w.-]+$/.test(repository)) throw new Error('Beslissing: ongeldige digest of repository');
+  if (kind === null || !validStatus(kind, status) || status === 'gebouwd') throw new Error('Decision: invalid document or decision');
+  if (!/^[0-9a-f]{64}$/.test(digest) || !/^[\w-]+\/[\w.-]+$/.test(repository)) throw new Error('Decision: invalid digest or repository');
   if (!/^[a-z][a-z0-9-]*\/[a-z0-9]+(?:[/-][a-z0-9]+)*$/.test(branch) || branch.endsWith('/main'))
-    throw new Error('Beslissing: verwacht een exacte featurebranch');
+    throw new Error('Decision: expected an exact feature branch');
   if (paths.some((item) => !canonicalPath(item)) || new Set(paths).size !== paths.length)
-    throw new Error('Beslissing: alleen unieke, exacte relatieve bestandspaden');
+    throw new Error('Decision: only unique, exact relative file paths');
   return { file, digest, repository, branch, status, paths };
 }
 
@@ -66,15 +66,15 @@ export function readRegistry(text) {
   // Spec padtabel, How it works 8: the registry without `decisions` (ADR 0079 point 8) and the old form with records.
   const zonderRecords = typeof parsed === 'object' && parsed !== null && !('decisions' in parsed);
   const raw = objectWithKeys(parsed, zonderRecords ? ['version', 'requiredChecks'] : ['version', 'requiredChecks', 'decisions']);
-  if (field(raw, 'version') !== 1) throw new Error('Beslissingen: onbekende versie');
+  if (field(raw, 'version') !== 1) throw new Error('Decisions: unknown version');
   const requiredChecks = stringList(field(raw, 'requiredChecks'));
   if (requiredChecks.length === 0 || requiredChecks.some((name) => name.trim() !== name || name === '') ||
-    new Set(requiredChecks).size !== requiredChecks.length) throw new Error('Beslissingen: verplichte checks ontbreken of zijn ongeldig');
+    new Set(requiredChecks).size !== requiredChecks.length) throw new Error('Decisions: required checks missing or invalid');
   const values = zonderRecords ? [] : field(raw, 'decisions');
-  if (!Array.isArray(values)) throw new Error('Beslissingen: decisions is geen lijst');
+  if (!Array.isArray(values)) throw new Error('Decisions: decisions is not a list');
   const decisions = values.map((value) => readDecision(value));
   const identifiers = decisions.map((entry) => `${entry.repository}\0${entry.branch}\0${entry.file}`);
-  if (new Set(identifiers).size !== identifiers.length) throw new Error('Beslissingen: dubbel besluit voor dezelfde taak');
+  if (new Set(identifiers).size !== identifiers.length) throw new Error('Decisions: duplicate decision for the same task');
   return { version: 1, requiredChecks, decisions };
 }
 
