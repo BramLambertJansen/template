@@ -18,7 +18,8 @@ export const FRAGMENT_MAP = 'docs/template-changelog.d';
 export const VERSIE_BESTAND = 'src/core/shared/template-version.ts';
 export const UPDATE_KOP = '### When updating';
 // The readers accept the update heading, the front-matter key and the kind in Dutch or English from the shared word table
-// (spec english-conversion-expand, deel J); the release keeps writing the Dutch forms until phase 6 (AC-27).
+// (spec english-conversion-expand, deel J); the release wrote the Dutch forms until phase 6 (AC-27) and writes the
+// English forms since then.
 const UPDATE_KOPPEN = new Set(readWords('updateHeading').map((woord) => `### ${woord}`));
 /** Whether the line is the heading `### Bij een update`, in Dutch or English. @param {string} regel */
 export const isUpdateKop = (regel) => UPDATE_KOPPEN.has(regel);

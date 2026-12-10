@@ -125,7 +125,7 @@ const MAX_GENOEMD = 5;
 // `beschermdPad` (the owner path, framework R-REPO-03) is in merge-door.mjs, shared with `feiten.mjs pad` (AC-13).
 export { beschermdPad };
 
-/** At most five paths, with `, en <n> meer`. @param {string[]} paden */
+/** At most five paths, with `, and <n> more`. @param {string[]} paden */
 function genoemd(paden) {
   const meer = paden.length - MAX_GENOEMD;
   return paden.slice(0, MAX_GENOEMD).join(', ') + (meer > 0 ? `, and ${String(meer)} more` : '');
