@@ -318,7 +318,7 @@ n/a — no new screen; for options B and D only an error text on `/uitnodiging` 
   back (the token survives). During those 10 s every other auth request on that pool (login, `getSession`) waits too.
 - Condition: starvation needs enough acceptances inside the transaction phase at the same time. The first CI run (below)
   showed it at K = P + 1 = 4 and not at K = P = 3, so the exact threshold depends on timing; it is not proven to be K ≥ P.
-- Evidence (CI, job `gate:slow (test:db)`, head 57aa30a, one run): `src/core/api/auth/invitee-guard-pool.int.test.ts`
+- Evidence (CI, job `gate:slow (test:db)`, head 57aa30a, one run): `test/auth/invitee-guard-pool.int.test.ts`
   (new), pool 3. `control` (2 at once) green in 146 ms; `invitee-guard-pool/AC-1` (3 at once) green in 107 ms, so
   pool size alone did NOT starve in that run; `invitee-guard-pool/AC-2` (4 at once = pool + 1) red after 10112 ms:
   Better Auth logged `timeout exceeded when trying to connect` (pg-pool, from `password.mjs:161`), and Postgres ended
@@ -386,7 +386,7 @@ is the owner's (OV-8).
 - **accounts/AC-28** — Given an `auth_service` pool of 3 connections and four invitees with valid links, when all four
   set their password at the same time, then every request ends within the guard's bound (account created, or the
   refusal of OV-9 with the token still valid); with three at the same time on that pool, all three accounts are created.
-  Test: `src/core/api/auth/invitee-guard-pool.int.test.ts` (new)
+  Test: `test/auth/invitee-guard-pool.int.test.ts` (new)
 
 ### Edge cases
 
@@ -410,7 +410,7 @@ insert (already accepted under Routes).
 
 ### Test plan
 
-- Run `src/core/api/auth/invitee-guard-pool.int.test.ts` (new) red on `main` first (red evidence exists at concurrency 4 on
+- Run `test/auth/invitee-guard-pool.int.test.ts` (new) red on `main` first (red evidence exists at concurrency 4 on
   pool 3; 3 and 2 were green in the first CI run).
   Its test names use `invitee-guard-pool/AC-n` (not `accounts/AC-28`, because AC-28 is only proposed); the build renames
   them to `accounts/AC-28`.
