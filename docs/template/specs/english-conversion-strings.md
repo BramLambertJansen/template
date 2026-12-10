@@ -437,7 +437,7 @@ Parts B to X — translations
 - **english-conversion-strings/AC-19** — The same as AC-8 for part M, and every listed file sorts at or before the
   `boundary` of fixture `comments/m.json` (D6). Test: `test/scripts/english-strings-m.test.ts` (new)
 - **english-conversion-strings/AC-20** — The same as AC-8 for part N, and every listed file sorts after that boundary.
-  Test: `test/scripts/english-strings-n.test.ts` (new)
+  Test: `test/scripts/english-strings-n.test.ts`
 - **english-conversion-strings/AC-21** — The same as AC-19 for part O and the boundary of `comments/o.json`. Test:
   `test/scripts/english-strings-o.test.ts` (new)
 - **english-conversion-strings/AC-22** — The same as AC-20 for part P and the boundary of `comments/o.json`. Test:

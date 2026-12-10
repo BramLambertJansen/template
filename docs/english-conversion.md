@@ -358,7 +358,8 @@ the other templates and the issue form, and the last translation part ticks the 
 - [x] Part L: the other `rails/hooks`, `rails/eslint`, `.claude/hooks`; 30 files at base eb57d97, 552 `string` and 0
       `testName` units (`test/scripts/english-strings-l.test.ts`).
 - [ ] Part M: `test/hooks` up to and including `test/hooks/rolhek-logscript.test.ts`.
-- [ ] Part N: `test/hooks` after `test/hooks/rolhek-logscript.test.ts`.
+- [x] Part N: `test/hooks` after `test/hooks/rolhek-logscript.test.ts`; 62 files at base 624552a, 637 `string` and
+      872 `testName` units (`test/scripts/english-strings-n.test.ts`).
 - [ ] Part O: `test/rails` up to and including `test/rails/eslint.test.ts`.
 - [ ] Part P: `test/rails` after `test/rails/eslint.test.ts`.
 - [ ] Part Q: `test/scripts` up to and including `test/scripts/nieuwe-app-kit.ts`.
