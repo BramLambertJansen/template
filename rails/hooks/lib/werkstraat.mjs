@@ -519,7 +519,7 @@ function prRegel(deps, branch) {
 export function doctorKort(uitvoer) {
   const regels = uitvoer.split('\n');
   const fouten = regels.filter((regel) => regel.startsWith('✗'));
-  const namen = fouten.map((regel) => /^✗ (.+) niet bereikbaar/.exec(regel)?.[1]);
+  const namen = fouten.map((regel) => /^✗ (.+) (?:not reachable|niet bereikbaar)/.exec(regel)?.[1]);
   if (namen.some((naam) => naam === undefined)) return uitvoer;
   // ✓ (everything works) is no warning; a → drops out only if it directly follows an omitted ✗.
   const rest = regels.filter((regel, i) => !regel.startsWith('✓') && !regel.startsWith('✗') && !(/^\s*→/.test(regel) && regels[i - 1]?.startsWith('✗') === true));
