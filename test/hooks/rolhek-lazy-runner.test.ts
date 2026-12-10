@@ -60,7 +60,7 @@ test('pnpm test:db with a function that returns false is not allow', () => {
 
 test('--sta-wijzigingen-toe without an automaticRunner match stays deny and does not call the function', () => {
   const trusted = vi.fn(() => true);
-  const result = bash('node scripts/kit/something.mjs --sta-wijzigingen-toe', trusted);
+  const result = bash('node scripts/kit/iets.mjs --sta-wijzigingen-toe', trusted);
   expect(result.deny).not.toHaveLength(0);
   expect(result.allow).toBeUndefined();
   expect(trusted).not.toHaveBeenCalled();

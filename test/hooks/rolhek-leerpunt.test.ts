@@ -199,7 +199,7 @@ describe('lesson form: flags before the subcommand and substitution', () => {
     { name: '--label Leerpunt', command: leerpunt(`--repo ${REPO}`, '--label Leerpunt') },
     {
       name: '--body-file',
-      command: `gh issue create --repo ${REPO} --label leerpunt --title x --body-file /tmp/lesson.md`,
+      command: `gh issue create --repo ${REPO} --label leerpunt --title x --body-file /tmp/leerpunt.md`,
     },
   ])('leerlus/AC-5: $name → no deny and no ask', ({ command }) => {
     expect(decide(bash(command), ctx())).toMatchObject({ deny: [], ask: [] });

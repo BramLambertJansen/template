@@ -790,7 +790,7 @@ describe('rolhek-lezen/AC-11: wc, head, tail, sed and ls for the reviewer', () =
     // a path that git does not track, or that is a glob or an expanded word
     { command: 'head -n 5 .env', basis: 'head -n 5 docs/framework.md' },
     { command: 'wc -l .env.local', basis: 'wc -l docs/framework.md' },
-    { command: 'head -n 5 docs/unknown.md', basis: 'head -n 5 docs/framework.md' },
+    { command: 'head -n 5 docs/onbekend.md', basis: 'head -n 5 docs/framework.md' },
     { command: 'head -n 5 /etc/passwd', basis: 'head -n 5 docs/framework.md' },
     { command: 'head -n 5 ~/.ssh/id_rsa', basis: 'head -n 5 docs/framework.md' },
     { command: 'head -n 5 ../x', basis: 'head -n 5 docs/framework.md' },
@@ -856,8 +856,8 @@ describe('rolhek-lezen/AC-11: the hook entry reports only tracked regular files 
     const buiten = path.join(basis, 'outside');
     schrijf(dir, '.claude/gates.json', readFileSync('.claude/gates.json', 'utf8'));
     schrijf(dir, 'docs/framework.md', 'x\n');
-    schrijf(dir, 'docs/executable.sh', 'x\n');
-    chmodSync(path.join(dir, 'docs/executable.sh'), 0o755);
+    schrijf(dir, 'docs/uitvoerbaar.sh', 'x\n');
+    chmodSync(path.join(dir, 'docs/uitvoerbaar.sh'), 0o755);
     schrijf(dir, '-dash.md', 'x\n');
     schrijf(dir, 'mapl/f.md', 'x\n');
     schrijf(dir, '.env', 'SECRET=1\n');
@@ -898,7 +898,7 @@ describe('rolhek-lezen/AC-11: the hook entry reports only tracked regular files 
 
   test.each([
     { pad: 'docs/framework.md', uitslag: 'counts' },
-    { pad: 'docs/executable.sh', uitslag: 'counts' },
+    { pad: 'docs/uitvoerbaar.sh', uitslag: 'counts' },
     { pad: '-dash.md', uitslag: 'counts' },
     { pad: 'untracked.md', uitslag: 'does not count' },
     { pad: '.env', uitslag: 'does not count' },

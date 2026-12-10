@@ -117,21 +117,24 @@ describe('main session: every other form → ask with a reason', () => {
     { naam: 'close: -r with another value', command: `${X} -r wontfix` },
     { naam: 'close: --comment', command: `${X} --comment x --duplicate-of 3` },
     { naam: 'close: -c', command: `${X} -c x --duplicate-of 3` },
-    { naam: 'close: --duplicate-of with URL', command: `${X} --duplicate-of https://github.com/someone/else/issues/3` },
+    {
+      naam: 'close: --duplicate-of with URL',
+      command: `${X} --duplicate-of https://github.com/iemand/anders/issues/3`,
+    },
     { naam: 'close: --duplicate-of with a non-number', command: `${X} --duplicate-of abc` },
     { naam: 'close: --duplicate-of with #number', command: `${X} --duplicate-of '#3'` },
     { naam: 'close: --duplicate-of without a value', command: `${X} --duplicate-of` },
     {
       naam: 'number as URL (comment)',
-      command: `gh issue comment --repo ${REPO} https://github.com/someone/else/issues/5 -F f.md`,
+      command: `gh issue comment --repo ${REPO} https://github.com/iemand/anders/issues/5 -F f.md`,
     },
     {
       naam: 'number as URL (edit)',
-      command: `gh issue edit --repo ${REPO} https://github.com/someone/else/issues/5 -F f.md`,
+      command: `gh issue edit --repo ${REPO} https://github.com/iemand/anders/issues/5 -F f.md`,
     },
     {
       naam: 'number as URL (close)',
-      command: `gh issue close --repo ${REPO} https://github.com/someone/else/issues/5 --duplicate-of 3`,
+      command: `gh issue close --repo ${REPO} https://github.com/iemand/anders/issues/5 --duplicate-of 3`,
     },
     { naam: '-- (end of the options)', command: `${C} -F f.md -- 6` },
     { naam: 'no number (comment)', command: `gh issue comment --repo ${REPO} -F f.md` },
@@ -253,7 +256,7 @@ describe('leerlus-bewijs/AC-16 close as resolved: every deviation → ask with a
     { naam: '-c next to --reason completed', command: `${X} --reason completed -c done` },
     {
       naam: 'URL as number',
-      command: `gh issue close --repo ${REPO} https://github.com/someone/else/issues/5 --reason completed`,
+      command: `gh issue close --repo ${REPO} https://github.com/iemand/anders/issues/5 --reason completed`,
     },
     { naam: 'second number', command: `${X} 6 --reason completed` },
     { naam: 'no number', command: `gh issue close --repo ${REPO} --reason completed` },
