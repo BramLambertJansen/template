@@ -40,9 +40,9 @@ describe('rolhek-weigerroute/AC-1 kale glob', () => {
       const { uitslag, reden } = verdict(command, rol);
 
       expect(uitslag).toBe('deny');
-      expect(reden).toContain('enkele aanhalingstekens');
-      expect(reden).toContain('extensie');
-      expect(reden).toContain('Glob- of Grep-tool');
+      expect(reden).toContain('single quotes');
+      expect(reden).toContain('extension');
+      expect(reden).toContain('Glob or Grep tool');
       expect(reden).toContain("git ls-files '<glob>'");
     },
   );
@@ -118,10 +118,10 @@ describe('rolhek-weigerroute/AC-3 kitscriptnaam als pad', () => {
 // AC-4: per row the command, the role and the fragment the refusal must contain.
 const ROUTES: { commando: string; rol: Rol; fragment: string }[] = [
   ...ROLLEN.flatMap((rol) => [
-    { commando: 'ls docs/*', rol, fragment: 'enkele aanhalingstekens' },
-    { commando: 'ls docs/*', rol, fragment: 'Glob- of Grep-tool' },
+    { commando: 'ls docs/*', rol, fragment: 'single quotes' },
+    { commando: 'ls docs/*', rol, fragment: 'Glob or Grep tool' },
   ]),
-  { commando: 'cat g?', rol: 'tester', fragment: 'extensie' },
+  { commando: 'cat g?', rol: 'tester', fragment: 'extension' },
   { commando: 'rm -r dist/*', rol: 'developer', fragment: "git ls-files '<glob>'" },
   { commando: 'node /tmp/scripts/kit/feiten.mjs', rol: 'reviewer', fragment: 'node scripts/kit/feiten.mjs' },
   { commando: 'node /repo/../repo/scripts/kit/feiten.mjs', rol: 'reviewer', fragment: 'node scripts/kit/feiten.mjs' },
@@ -133,7 +133,7 @@ const ROUTES: { commando: string; rol: Rol; fragment: string }[] = [
   {
     commando: 'pnpm exec vitest run test/scripts/pr-merge.test.ts',
     rol: 'tester',
-    fragment: 'Read-, Grep- of Glob-tool',
+    fragment: 'Read, Grep or Glob tool',
   },
   {
     commando: 'pnpm exec eslint scripts/kit/pr-resolve.mjs',

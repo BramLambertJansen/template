@@ -135,8 +135,8 @@ describe('cloud-netwerkvorm/AC-7 rolhekContext leest sandbox.excludedCommands ui
 // the group hit.
 const LOKAAL = '.claude/settings.local.json';
 const ANKER_LIJST = ['git commit *', 'git push origin HEAD'];
-const TEKST6 = 'je lokale .claude/settings.json en settings.local.json missen in sandbox.excludedCommands:';
-const STAART6 = 'dus ook deze vorm draait in de sandbox; de eigenaar werkt de hoofdcheckout bij naar main';
+const TEKST6 = 'sandbox.excludedCommands of your local .claude/settings.json and settings.local.json lacks:';
+const STAART6 = 'so this form runs in the sandbox too; the owner updates the main checkout to main';
 const VERWIJZING6 = '(docs/ENVIRONMENT.md, "Grens van de sandbox") (spec rolhek-leerpunten/AC-6)';
 const aanhangsel6 = (patronen: string): string => `; ${TEKST6} ${patronen}, ${STAART6} ${VERWIJZING6}`;
 const COMMIT_COMMANDO = "printf 'x' > msg.txt && git commit -F msg.txt";
@@ -240,7 +240,7 @@ describe('rolhek-leerpunten/AC-6 decide noemt de ontbrekende patronen van de ger
 
   test('rolhek-leerpunten/AC-6 ticketrij: lokaal mist git commit *, dan staat de tekst met git commit * achter de weigering', () => {
     const uitslag = beslisHoofdsessie(COMMIT_COMMANDO, ['git push origin HEAD']);
-    expect(uitslag.deny).toContain('Netwerkvorm:');
+    expect(uitslag.deny).toContain('Network form:');
     expect(uitslag.deny).toContain(aanhangsel6('git commit *'));
   });
 
@@ -266,13 +266,13 @@ describe('rolhek-leerpunten/AC-6 decide noemt de ontbrekende patronen van de ger
 
   test('rolhek-leerpunten/AC-6 regressie: staat de groep in de lokale lijst, dan geen tekst en nog steeds een weigering', () => {
     const uitslag = beslisHoofdsessie(COMMIT_COMMANDO, ['git commit *', 'git push origin HEAD']);
-    expect(uitslag.deny).toContain('Netwerkvorm:');
+    expect(uitslag.deny).toContain('Network form:');
     expect(uitslag.deny).not.toContain(TEKST6);
   });
 
   test('rolhek-leerpunten/AC-6 regressie: zonder lokaleNetwerkvormen geen tekst en nog steeds een weigering', () => {
     const uitslag = beslisHoofdsessie(COMMIT_COMMANDO);
-    expect(uitslag.deny).toContain('Netwerkvorm:');
+    expect(uitslag.deny).toContain('Network form:');
     expect(uitslag.deny).not.toContain(TEKST6);
   });
 
@@ -285,7 +285,7 @@ describe('rolhek-leerpunten/AC-6 decide noemt de ontbrekende patronen van de ger
 
     const ctx = { ...rolhekContext(dir, dir), mergeTrusted: true, kitTrusted: true };
     const besluit = decide({ tool_name: 'Bash', tool_input: { command: COMMIT_COMMANDO } }, ctx);
-    expect(besluit.deny.join('\n')).toContain('Netwerkvorm:');
+    expect(besluit.deny.join('\n')).toContain('Network form:');
     expect(besluit.deny.join('\n')).not.toContain(TEKST6);
   });
 });

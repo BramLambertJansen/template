@@ -38,7 +38,7 @@ test('verboden: exit 2 met de reden op stderr', () => {
   // dropped off (follow-up to the review of #890, N-5).
   expect([result.status, result.stderr.trim()]).toStrictEqual([
     2,
-    ['rolhek: push naar main is verboden; open een PR'].join('\n'),
+    ['rolhek: push to main is forbidden; open a PR'].join('\n'),
   ]);
 });
 
@@ -74,7 +74,7 @@ test('beschermd pad in voorReview in de template-repo (onderhoudsmodus): alleen 
 
     expect(result.status, result.stdout + result.stderr).toBe(0);
     expect(result.stdout).not.toContain('"permissionDecision":"ask"');
-    expect(result.stdout).toContain('noem het in de PR');
+    expect(result.stdout).toContain('name it in the PR');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -90,7 +90,7 @@ test('bestaande test wijzigen: door, met context voor de PR', () => {
 
   expect(result.status).toBe(0);
   expect(JSON.parse(result.stdout)).toMatchObject({ hookSpecificOutput: { hookEventName: 'PreToolUse' } });
-  expect(result.stdout).toContain('is een bestaande test: noem de wijziging met reden in de PR');
+  expect(result.stdout).toContain('is an existing test: name the change with the reason in the PR');
 });
 
 test('gewoon commando: door, zonder uitvoer', () => {

@@ -83,8 +83,8 @@ const ROLLEN: [string, string | undefined][] = [
 const BASIS: Basis[] = ['authority', 'zonder'];
 
 const weigering = (pad: string) =>
-  `${pad}: status: gebouwd schrijft niemand meer; gebouwd volgt uit de AC-dekking op main (ADR 0104)`;
-const ingekort = (pad: string) => `${pad}: deze statusovergang heeft geen geldig besluit uit de vertrouwde basis`;
+  `${pad}: no one writes status built any more; built follows from the AC coverage on main (ADR 0104)`;
+const ingekort = (pad: string) => `${pad}: this status transition has no valid decision from the trusted base`;
 
 /** Every write action that sets a new `status: gebouwd` line, with the path the refusal names. */
 const GEBOUWD_SCHRIJVEN: [string, string, (agent?: string) => unknown][] = [
@@ -201,7 +201,7 @@ describe('AC-20: gebouwd naar goedgekeurd en een ongewijzigde oude regel', () =>
     const alles = [...besluit.deny, ...eigenaarstatus.deny].join('\n');
     expect(alles).not.toContain('status: gebouwd zetten hoofdsessie en architect in de bouw-PR (ADR 0095)');
     expect(eigenaarstatus.deny).toContain(
-      `${SPEC_GOEDGEKEURD}: een eigenaarstatus of de inhoud van een goedgekeurde spec schrijven alleen architect en hoofdsessie (ADR 0046 punt 6)`,
+      `${SPEC_GOEDGEKEURD}: only the architect and the main session write an owner status or the content of an approved spec (ADR 0046 point 6)`,
     );
     const developerOud = run(edit(SPEC_OUD, ['status: gebouwd', 'status: goedgekeurd'], 'developer'));
     expect(developerOud.deny.join('\n')).not.toContain(

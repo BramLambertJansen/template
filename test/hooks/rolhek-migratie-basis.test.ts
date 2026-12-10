@@ -129,6 +129,6 @@ describe('decide met de echte ctx van rolhekContext', () => {
       },
       rolhekContext(root, root),
     );
-    expect(d.deny.some((m) => m.includes('is een gecommitte migratie'))).toBe(true);
+    expect(d.deny.some((m) => m.includes('is a committed migration'))).toBe(true);
   });
 });

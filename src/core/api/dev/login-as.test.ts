@@ -8,8 +8,8 @@ import { baseRoles } from '../../shared/roles.ts';
 const config = {
   roles: baseRoles,
   seedAccounts: {
-    user: { email: 'gebruiker@template.test', name: 'Lokale Gebruiker' },
-    admin: { email: 'admin@template.test', name: 'Lokale Beheerder' },
+    user: { email: 'user@template.test', name: 'Local User' },
+    admin: { email: 'admin@template.test', name: 'Local Administrator' },
   },
 };
 
@@ -20,7 +20,7 @@ function fakeSteps(fail = false) {
   const steps: DevAuthSteps = {
     signIn: (email, password, headers) => {
       calls.push({ step: 'signIn', body: { email, password }, cookie: headers.get('cookie') });
-      if (fail) return Promise.reject(new Error('dev-login: /sign-in/email mislukte (draait de seed?)'));
+      if (fail) return Promise.reject(new Error('dev-login: /sign-in/email failed (is the seed running?)'));
       return Promise.resolve(['__Host-auth.two_factor=tf1; Path=/; Secure; HttpOnly']);
     },
     verifyTotp: (code, headers) => {
@@ -32,21 +32,21 @@ function fakeSteps(fail = false) {
 }
 
 describe('createDevLogin', () => {
-  test('user: inloggen met het seed-account en het demo-wachtwoord, zonder de oude cookies; de cookies gaan naar de browser', async () => {
+  test('user: sign in with the seed account and the demo password, without the old cookies; the cookies go to the browser', async () => {
     const { steps, calls } = fakeSteps();
-    const cookies = await createDevLogin(steps, config)('user', new Headers({ cookie: 'oud=1' }));
+    const cookies = await createDevLogin(steps, config)('user', new Headers({ cookie: 'old=1' }));
 
     expect(calls).toStrictEqual([
       {
         step: 'signIn',
-        body: { email: 'gebruiker@template.test', password: SEED_DEMO_WACHTWOORD },
+        body: { email: 'user@template.test', password: SEED_DEMO_WACHTWOORD },
         cookie: null,
       },
     ]);
     expect(cookies).toStrictEqual(['__Host-auth.two_factor=tf1; Path=/; Secure; HttpOnly']);
   });
 
-  test('admin: daarna de TOTP-stap met de code uit het vaste lokale geheim en het cookie van stap één', async () => {
+  test('admin: then the TOTP step with the code from the fixed local secret and the cookie of step one', async () => {
     const { steps, calls } = fakeSteps();
     const cookies = await createDevLogin(steps, config)('admin', new Headers());
 
@@ -56,15 +56,15 @@ describe('createDevLogin', () => {
     expect(cookies).toHaveLength(2);
   });
 
-  test('een geweigerde stap faalt hard (bijv. zonder seed)', async () => {
+  test('a refused step fails hard (e.g. without a seed)', async () => {
     const { steps } = fakeSteps(true);
 
-    await expect(createDevLogin(steps, config)('user', new Headers())).rejects.toThrow('draait de seed?');
+    await expect(createDevLogin(steps, config)('user', new Headers())).rejects.toThrow('is the seed running?');
   });
 });
 
 describe('totpCode', () => {
-  test('RFC 6238-testvector (SHA-1): T=59 s geeft 287082', () => {
+  test('RFC 6238 test vector (SHA-1): T=59 s gives 287082', () => {
     expect(totpCode('12345678901234567890', 59_000)).toBe('287082');
   });
 });

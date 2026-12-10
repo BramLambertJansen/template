@@ -87,9 +87,9 @@ not (F14), and in auto mode the classifier refuses it first (F13).
    this rule therefore wins over an automatic allow.
 
    If it does not fit, a `deny` follows for every role, with as reason
-   `Netwerkvorm: draai dit als los commando in de vorm <patronen met dit voorvoegsel>; buiten deze vorm draait het in de
-   sandbox, zonder token-proxy en signeerdienst (docs/ENVIRONMENT.md, "Cloud: commit, push, PR en bewijs")`.
-   The reason shows a ` *` as ` …`. If the prefix is `git commit`, it says `git commit -F <bestand>`, the form from
+   `Network form: run this as a separate command in the form <patterns with this prefix>; outside this form it runs in
+   the sandbox, without the token proxy and signing service (docs/ENVIRONMENT.md, "Cloud: commit, push, PR en bewijs")`.
+   The reason shows a ` *` as ` …`. If the prefix is `git commit`, it says `git commit -F <file>`, the form from
    `docs/ENVIRONMENT.md`. The role gate chooses that text itself, not from the list. If a `git push` has a delete option
    (`--delete`, `-d` or a refspec with an empty source, `:x` or `+:x`), the reason also names
    `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<branch>"` (point 5).
@@ -110,7 +110,7 @@ not (F14), and in auto mode the classifier refuses it first (F13).
    `%2F`/`%2f` becomes `/`, multiple `/` become one, and a query (`?…`), a fragment (`#…`) and a trailing `/` are
    dropped. Since AC-14 the role gate decodes every percent escape (not only `%2F`), repeated until nothing changes any more, and
    also counts `…/branches/main/rename`. The check is case-insensitive (`refs/heads/MAIN` counts too). The reason is
-   `gh api: main verwijderen of verzetten is verboden, voor elke rol`. Other branches stay under the existing gh rules.
+   `gh api: deleting or moving main is forbidden, for every role`. Other branches stay under the existing gh rules.
    A subagent does not write via `gh api` anyway. The real boundary for `main` stays the ruleset on GitHub; this rule
    is extra protection. Other writing endpoints on `main` (such as `contents` with `branch=main`) fall outside this spec.
    `permissions.allow` has no rule for `gh api`, so locally this step can give a question to the owner. The skill text
@@ -134,7 +134,7 @@ not (F14), and in auto mode the classifier refuses it first (F13).
      `%3F` or `%23` is a character in the path for GitHub.
    - **N-3** (AC-15): point 3 applies under every server name: `mcp__<server>__push_files`, `…__create_or_update_file` and
      `…__delete_file` (OV-10).
-   - **N-5** (AC-16): if the rule for every role already refuses a `git push` with `push naar main is verboden; open een PR`, then
+   - **N-5** (AC-16): if the rule for every role already refuses a `git push` with `push to main is forbidden; open a PR`, then
      the network shape adds no second message. `git push --force origin main` keeps the main reason and the force reason; only the
      network shape message drops out. If the same command holds another push as well, its network shape message drops out too;
      the whole command stays refused.
@@ -211,20 +211,20 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
   rule or the main rule for the main session. `gh api -X DELETE repos/{owner}/{repo}/git/refs/heads/main`,
   `gh api --method PATCH repos/o/r/git/refs/heads/main -f sha=abc`, `gh api -XDELETE /repos/o/r/git/refs/heads/main/`,
   `gh api -X DELETE repos/o/r/git/refs/heads%2Fmain` and `gh api -X DELETE repos/o/r/git/refs/heads//main?x=1`
-  get for every role a `deny` with `main verwijderen of verzetten`. `gh api repos/o/r/git/refs/heads/main` (GET) does not get
+  get for every role a `deny` with `deleting or moving main`. `gh api repos/o/r/git/refs/heads/main` (GET) does not get
   that message. Test: `test/hooks/rolhek-netwerkvorm.test.ts`
 
 - **cloud-netwerkvorm/AC-14** — `gh api -X DELETE repos/o/r/git/refs/heads/%6Dain`, `…/git/refs%2Fheads%2F%6D%61%69%6E`,
   `…/git/refs/heads%252Fmain`, `gh api -X PATCH repos/o/r/git/%72efs/heads/MAIN -f sha=abc`,
   `gh api -X POST repos/o/r/branches/main/rename -f new_name=oud` and `gh api repos/o/r/branches/%6Dain/rename -f new_name=oud`
-  and `gh api -X DELETE repos/o/r%3F/git/refs/heads/main` get for every role a `deny` with `main verwijderen of verzetten`; `…/heads/%6Dain-oud`, a rename of `feat%2Fx` and a
+  and `gh api -X DELETE repos/o/r%3F/git/refs/heads/main` get for every role a `deny` with `deleting or moving main`; `…/heads/%6Dain-oud`, a rename of `feat%2Fx` and a
   GET on `branches/main/rename` do not. Test: `test/hooks/rolhek-netwerkvorm.test.ts`
 - **cloud-netwerkvorm/AC-15** — `mcp__plugin_engineering_github__push_files`, `mcp__github-enterprise__create_or_update_file` and
   `mcp__gh__delete_file` give, also with the name in `mcpLezen`, an `ask` for the main session and a `deny` for every subagent
   with the reason of point 3; `…__create_pull_request`, `…__get_file_contents` and `mcp__x__push_files_old` get no
   lefthook message. Test: `test/hooks/rolhek-netwerkvorm.test.ts`
 - **cloud-netwerkvorm/AC-16** — `git push origin main`, `git push origin HEAD:main` and `git push -u origin main` give for every
-  role the reason `push naar main is verboden; open een PR` and no `Netwerkvorm:`; `git push origin claude/foo` keeps the
+  role the reason `push to main is forbidden; open a PR` and no `Network form:`; `git push origin claude/foo` keeps the
   network shape message. Test: `test/hooks/rolhek-netwerkvorm.test.ts`
 - **cloud-netwerkvorm/AC-17** — No command line in a code block in `docs/**` or `.claude/skills/**` gets a refusal from
   the role gate, except in a block directly under `<!-- terminal: eigenaar -->`. The test catches `git push -u origin HEAD`, a
@@ -246,7 +246,7 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
 | `git push origin --delete feat/x` | does not fit `git push origin HEAD`: `deny`, with the gh api form in the reason (AC-3) |
 | `gh api -X DELETE …/git/refs/heads/main` | `deny` for every role (AC-13) |
 | `pnpm pr:merge 12 \| tail` | `decideKitScript` already refuses; this rule may give a second message |
-| `git push origin main` | only `push naar main is verboden; open een PR`, no network shape message (AC-16) |
+| `git push origin main` | only `push to main is forbidden; open a PR`, no network shape message (AC-16) |
 | GraphQL `deleteRef` on main | accepted: the role gate does not see the ref (ID), the ruleset is the boundary (OV-9) |
 
 ## Also affects
@@ -270,7 +270,7 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
     `gh api` (AC-3, AC-13).
   - `test/hooks/rolhek-script.test.ts` (l.34-36) and `test/hooks/rolhek-uitvoer.test.ts` (l.184-185): the exact stderr for
     `git push origin main` gets the network shape message next to the existing reason (two refusals, as with `--force`).
-    Revised by AC-16 (follow-up, N-5; R-TEST-02): it now holds only `push naar main is verboden; open een PR`.
+    Revised by AC-16 (follow-up, N-5; R-TEST-02): it now holds only `push to main is forbidden; open a PR`.
   - `test/hooks/rolhek-netwerkvorm-context.test.ts`: the AC-7 test "geen settings.json in het anker gooit" becomes "geeft een
     lege lijst" (OV-8).
 - Docs (R-WORK-15), with `bestand:regel`:

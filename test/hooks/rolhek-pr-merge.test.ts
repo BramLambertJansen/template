@@ -53,7 +53,7 @@ describe('agent-samenvoegen/AC-9 rolhek op pnpm pr:merge', () => {
   test('hoofdsessie, niet vertrouwd (modus of bestanden wijken af): deny met de reden', () => {
     const uitslag = verdict('pnpm pr:merge 12', { vertrouwd: false });
     expect(uitslag.uitslag).toBe('deny');
-    expect(uitslag.reden).toMatch(/hostbestanden \(package\.json, \.npmrc/);
+    expect(uitslag.reden).toMatch(/host files \(package\.json, \.npmrc/);
   });
 
   test('buiten de repo-root: deny', () => {
@@ -65,7 +65,7 @@ describe('agent-samenvoegen/AC-9 rolhek op pnpm pr:merge', () => {
     (agent) => {
       const uitslag = verdict('pnpm pr:merge 12', { agent });
       expect(uitslag.uitslag).toBe('deny');
-      expect(uitslag.reden).toMatch(/hoofdsessie|lezen|niet/);
+      expect(uitslag.reden).toMatch(/main session|read|not/);
     },
   );
 
@@ -247,12 +247,12 @@ const ROLLEN_17: readonly Rol17[] = [
 // CHANGED (spec ci-log, ADR 0102, R-TEST-02): the log script falls under the same name rule.
 const SCRIPTS_17 = ['merge', 'resolve', 'log'] as const;
 const KIT_REDENEN = [
-  'Mergen via pnpm pr:merge doet alleen de hoofdsessie',
-  'Het mergescript draait alleen als precies',
-  'Gesprekken sluiten via pnpm pr:resolve doet alleen de hoofdsessie',
-  'Het sluitscript draait alleen als precies',
-  'De CI-log via pnpm pr:log leest alleen de hoofdsessie',
-  'Het logscript draait alleen als precies',
+  'Only the main session merges via pnpm pr:merge',
+  'The merge script runs only as exactly',
+  'Only the main session resolves conversations via pnpm pr:resolve',
+  'The resolve script runs only as exactly',
+  'Only the main session reads the CI log via pnpm pr:log',
+  'The log script runs only as exactly',
 ];
 
 const vul = (tekst: string, script: string): string =>

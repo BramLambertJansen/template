@@ -61,9 +61,9 @@ function rolFouten(rollen: readonly Rol[], toets: (rol: Rol) => string | null): 
   });
 }
 
-const MAIN_REDEN = 'gh api: main verwijderen of verzetten is verboden, voor elke rol';
-const MCP_REDEN = 'Push met `git push origin HEAD` als los commando; deze route slaat lefthook over';
-const MAIN_PUSH = 'push naar main is verboden; open een PR';
+const MAIN_REDEN = 'gh api: deleting or moving main is forbidden, for every role';
+const MCP_REDEN = 'Push with `git push origin HEAD` as a separate command; this route skips lefthook';
+const MAIN_PUSH = 'push to main is forbidden; open a PR';
 
 const geweigerdAlsMain = (command: string): string[] =>
   rolFouten(ROLLEN, (rol) => {
@@ -209,8 +209,8 @@ describe('cloud-netwerkvorm/AC-16 (vervolg) git push naar main geeft één meldi
     const fouten = rolFouten(ROLLEN, (rol) => {
       const { deny } = beslis(command, rol);
       if (!deny.includes(MAIN_PUSH)) return `geen main-reden (deny: ${deny || 'geen'})`;
-      if (!deny.includes('force-push is verboden')) return `geen force-reden (deny: ${deny})`;
-      return deny.includes('Netwerkvorm:') ? `tweede melding: ${deny}` : null;
+      if (!deny.includes('force-push is forbidden')) return `geen force-reden (deny: ${deny})`;
+      return deny.includes('Network form:') ? `tweede melding: ${deny}` : null;
     });
     expect(fouten).toStrictEqual([]);
   });
@@ -226,7 +226,7 @@ describe('cloud-netwerkvorm/AC-16 (vervolg) git push naar main geeft één meldi
       const fouten = rolFouten(ROLLEN, (rol) => {
         const { deny } = beslis(command, rol);
         if (!deny.includes(MAIN_PUSH)) return `geen main-reden (deny: ${deny || 'geen'})`;
-        return deny.includes('Netwerkvorm:') ? `netwerkvorm-melding: ${deny}` : null;
+        return deny.includes('Network form:') ? `netwerkvorm-melding: ${deny}` : null;
       });
       expect(fouten).toStrictEqual([]);
     },
@@ -241,7 +241,7 @@ describe('cloud-netwerkvorm/AC-16 (vervolg) git push naar main geeft één meldi
     const fouten = rolFouten(HOOFDSESSIE_EN_DEVELOPER, (rol) => {
       const { deny } = beslis(command, rol);
       if (deny.includes(MAIN_PUSH)) return 'onterechte main-reden';
-      return deny.includes('Netwerkvorm:') ? null : 'netwerkvorm-melding ontbreekt';
+      return deny.includes('Network form:') ? null : 'netwerkvorm-melding ontbreekt';
     });
     expect(fouten).toStrictEqual([]);
   });

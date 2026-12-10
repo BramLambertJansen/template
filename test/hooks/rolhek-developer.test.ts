@@ -61,7 +61,7 @@ describe('samenhang-checks-rollen/AC-4: de developer schrijft geen spec', () => 
     ['een nieuwe spec', () => write(SPEC_NIEUW, spec('voorstel'), 'developer')],
     ['inhoud van een voorstel', () => edit(SPEC, ['Bestaande kit.', 'Andere kit.'], 'developer')],
   ])('samenhang-checks-rollen/AC-4 %s: geweigerd, met verwijzing naar de architect', (_naam, maak) => {
-    expect(maak().deny.join('\n')).toContain('dat doet de architect');
+    expect(maak().deny.join('\n')).toContain('the architect does that');
   });
 
   test('samenhang-checks-rollen/AC-4 status terug naar voorstel, ook zonder vastgelegde basis: geweigerd', () => {
@@ -103,8 +103,8 @@ describe('samenhang-checks-rollen/AC-4: de developer schrijft geen spec', () => 
 describe('samenhang-checks-rollen/AC-4: de developer wijzigt geen bestaande test', () => {
   test('samenhang-checks-rollen/AC-4 developer wijzigt een bestaande test: geweigerd, met verwijzing naar hoofdsessie of tester', () => {
     const tekst = edit(TEST, ['toBe(1)', 'toBe(2)'], 'developer').deny.join('\n');
-    expect(tekst).toContain('de hoofdsessie doet dat');
-    expect(tekst).toContain('de tester');
+    expect(tekst).toContain('the main session does that');
+    expect(tekst).toContain('the tester');
   });
 
   test('samenhang-checks-rollen/AC-4 developer voegt een nieuwe test toe: toegestaan', () => {
@@ -124,7 +124,7 @@ describe('samenhang-checks-rollen/AC-4: de developer wijzigt geen bestaande test
 // points the developer to the route `git checkout <sha> -- <paden>`. The ctx is a wider type than `Ctx` (no new fields
 // needed).
 const OVERNAME =
-  'overnemen uit een commit kan met git checkout <sha> -- <paden> (expliciete paden), anders doet de hoofdsessie het (spec rolhek-leerpunten/AC-9)';
+  'taking over from a commit works with git checkout <sha> -- <paths> (explicit paths), otherwise the main session does it (spec rolhek-leerpunten/AC-9)';
 const OVERNAME_AANHANGSEL = `; ${OVERNAME}`;
 
 function bash(command: string, agent: string | undefined, bestaand: boolean = false) {
@@ -170,7 +170,7 @@ describe('rolhek-leerpunten/AC-9 de developer krijgt de overnameroute bij elke w
     'rolhek-leerpunten/AC-9 regressie: de overnametekst staat nergens voor tester, reviewer en hoofdsessie: %s',
     (command) => {
       for (const agent of ['tester', 'reviewer', undefined]) {
-        expect(alles(bash(command, agent))).not.toContain('overnemen uit een commit kan');
+        expect(alles(bash(command, agent))).not.toContain('taking over from a commit works');
       }
     },
   );
@@ -179,7 +179,7 @@ describe('rolhek-leerpunten/AC-9 de developer krijgt de overnameroute bij elke w
     expect(bash('git cherry-pick abc1234', 'developer').deny.join('\n')).toContain(
       'git cherry-pick writes the worktree',
     );
-    expect(bash('git merge feat/y', 'developer').deny.join('\n')).toContain('git merge doet de hoofdsessie');
+    expect(bash('git merge feat/y', 'developer').deny.join('\n')).toContain('git merge is done by the main session');
   });
 
   test('rolhek-leerpunten/AC-9 regressie: git format-patch -1 abc1234 gaat door voor de developer', () => {
@@ -194,8 +194,8 @@ describe('rolhek-leerpunten/AC-9 de developer krijgt de overnameroute bij elke w
 
   test('rolhek-leerpunten/AC-9 regressie: tegenrij, een bestaande test blijft geweigerd bij git checkout <sha> --', () => {
     const uitslag = bash('git checkout abc1234 -- test/bestaand.test.ts', 'developer', true);
-    expect(uitslag.deny.join('\n')).toContain('is een bestaande test');
-    expect(uitslag.deny.join('\n')).not.toContain('overnemen uit een commit kan');
+    expect(uitslag.deny.join('\n')).toContain('is an existing test');
+    expect(uitslag.deny.join('\n')).not.toContain('taking over from a commit works');
   });
 
   test.each(['.claude/settings.json', 'lefthook.yml'])(

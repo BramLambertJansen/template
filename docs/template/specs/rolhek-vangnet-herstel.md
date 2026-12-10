@@ -56,11 +56,11 @@ n/a — no external service.
   `zoekwaarde`, `apiEndpointToegestaan` and `existingTest` from `rails/hooks/lib/rolhek.mjs`, `inKooi` from
   `scripts/kit/kooi.mjs` and the corpus rows from `test/hooks/rolhek-aanvalscorpus.ts`.
 - All visible text verbatim (refusal messages):
-  - search rule (addition to the existing message of `--search` and `API_MELDING`): `zonder losse OR, AND of NOT en zonder
-    repo:, org: of user: (spec rolhek-herstel/AC-1)`
+  - search rule (addition to the existing message of `--search` and `API_MELDING`): `without a separate OR, AND or NOT and
+    without repo:, org: or user: (spec rolhek-herstel/AC-1)`
   - test approval (after the existing message for deleting, skipping or removing cases, only for a subagent):
-    `; noemt een gemergede spec het akkoord (Raakt ook), dan doet de hoofdsessie deze wijziging: zij krijgt de vraag aan de
-    eigenaar (spec rolhek-herstel/AC-3)`
+    `; if a merged spec names the approval (Also affects), the main session makes this change: it gets the question to
+    the owner (spec rolhek-herstel/AC-3)`
 
 ## Acceptance criteria
 

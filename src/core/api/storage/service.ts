@@ -32,7 +32,7 @@ export interface FileServiceOptions {
 }
 
 function checkKey(key: string): void {
-  if (!isFileKey(key)) throw new Error('createFileService: sleutel past niet op files/<uuid> (fout in de code)');
+  if (!isFileKey(key)) throw new Error('createFileService: key does not match files/<uuid> (error in the code)');
 }
 
 const unavailable = () => new AppError('STORAGE_UNAVAILABLE');
@@ -75,7 +75,7 @@ function withTimeout<T>(work: Promise<T>, timeoutMs: number): Promise<T> {
 
 export function createFileService(storage: FileStorage | undefined, options: FileServiceOptions = {}): FileService {
   if (storage !== undefined && !isFileStorage(storage)) {
-    throw new Error('createFileService: alleen een adapter uit defineFileStorage (ADR 0060)');
+    throw new Error('createFileService: only an adapter from defineFileStorage (ADR 0060)');
   }
   const timeoutMs = options.timeoutMs ?? STORAGE_CALL_TIMEOUT_MS;
   return {

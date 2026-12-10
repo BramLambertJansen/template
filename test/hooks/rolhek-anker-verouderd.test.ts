@@ -11,7 +11,7 @@ import * as authority from '../../rails/hooks/lib/runner-authority.mjs';
 // Tests before the fix: `ankerVerouderd(root, basis)` in runner-authority.mjs and the ctx field `ankerVerouderd` in
 // rolhek.mjs.
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
-const HINT = 'het anker loopt achter op origin/main';
+const HINT = 'the anchor is behind origin/main';
 const RESOLVE = 'pnpm pr:resolve 860';
 const MERGE = 'pnpm pr:merge 860';
 
@@ -49,7 +49,7 @@ describe('anker-verouderd: de melding van het rolhek', () => {
     const decision = beslis(RESOLVE, { kitTrusted: false, mergeTrusted: false, ankerVerouderd: true });
     const tekst = decision.deny.join('; ');
     expect(tekst).toContain(HINT);
-    expect(tekst).toContain('nieuwe sessie');
+    expect(tekst).toContain('new session');
     expect(tekst).toContain('/clear');
     expect(decision.allow).not.toBe(true);
   });
@@ -72,7 +72,7 @@ describe('anker-verouderd: de melding van het rolhek', () => {
     const decision = beslis(MERGE, { mergeTrusted: false, ankerVerouderd: true });
     const tekst = decision.deny.join('; ');
     expect(tekst).toContain(HINT);
-    expect(tekst).toContain('nieuwe sessie');
+    expect(tekst).toContain('new session');
     expect(tekst).toContain('/clear');
     expect(decision.allow).not.toBe(true);
   });
@@ -90,7 +90,7 @@ describe('anker-verouderd: de melding van het rolhek', () => {
       mergeTrusted: false,
       ankerVerouderd: true,
     });
-    expect(decision.deny.join('; ')).toContain('Gesprekken sluiten via pnpm pr:resolve doet alleen de hoofdsessie');
+    expect(decision.deny.join('; ')).toContain('Only the main session resolves conversations via pnpm pr:resolve');
     expect(decision.deny.join('; ')).not.toContain(HINT);
   });
 

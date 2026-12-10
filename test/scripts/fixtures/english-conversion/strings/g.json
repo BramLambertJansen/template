@@ -1,0 +1,508 @@
+{
+  "part": "g",
+  "area": [
+    "src/core/api/dev",
+    "src/core/api/integrations",
+    "src/core/api/jobs",
+    "src/core/api/mail",
+    "src/core/api/obs",
+    "src/core/api/outbound",
+    "src/core/api/privacy",
+    "src/core/api/storage"
+  ],
+  "base": "59913c1894074e9516a6bff064c7720c76b40905",
+  "files": [
+    "src/core/api/dev/login-as-roles.test.ts",
+    "src/core/api/dev/login-as.test.ts",
+    "src/core/api/dev/login-as.ts",
+    "src/core/api/dev/seed-accounts.ts",
+    "src/core/api/integrations/client.test.ts",
+    "src/core/api/integrations/client.ts",
+    "src/core/api/integrations/reading.ts",
+    "src/core/api/integrations/register.test.ts",
+    "src/core/api/integrations/register.ts",
+    "src/core/api/integrations/testing.test.ts",
+    "src/core/api/integrations/testing.ts",
+    "src/core/api/jobs/drain.test.ts",
+    "src/core/api/jobs/mail-job.test.ts",
+    "src/core/api/jobs/mail-job.ts",
+    "src/core/api/jobs/runner.test.ts",
+    "src/core/api/jobs/runner.ts",
+    "src/core/api/mail/email-change.ts",
+    "src/core/api/mail/layout.test.ts",
+    "src/core/api/mail/layout.ts",
+    "src/core/api/mail/password-reset.ts",
+    "src/core/api/mail/smtp.test.ts",
+    "src/core/api/obs/request-log.test.ts",
+    "src/core/api/outbound/client.ts",
+    "src/core/api/outbound/config.test.ts",
+    "src/core/api/outbound/config.ts",
+    "src/core/api/outbound/index.test.ts",
+    "src/core/api/outbound/log.test.ts",
+    "src/core/api/outbound/marker.test.ts",
+    "src/core/api/outbound/request.ts",
+    "src/core/api/outbound/response.ts",
+    "src/core/api/outbound/testing.ts",
+    "src/core/api/outbound/url.ts",
+    "src/core/api/outbound/usage.test.ts",
+    "src/core/api/privacy/delete-account.test.ts",
+    "src/core/api/privacy/index.ts",
+    "src/core/api/privacy/privacy.test.ts",
+    "src/core/api/storage/local.test.ts",
+    "src/core/api/storage/local.ts",
+    "src/core/api/storage/service.test.ts",
+    "src/core/api/storage/service.ts",
+    "src/core/api/storage/testing.ts"
+  ],
+  "acIds": {
+    "src/core/api/dev/login-as-roles.test.ts": [
+      {
+        "ns": "rollenregister",
+        "ac": 15
+      }
+    ],
+    "src/core/api/integrations/client.test.ts": [
+      {
+        "ns": "koppelingsregister",
+        "ac": 2
+      },
+      {
+        "ns": "koppelingsregister",
+        "ac": 5
+      }
+    ],
+    "src/core/api/integrations/register.test.ts": [
+      {
+        "ns": "koppeling-agentlaag",
+        "ac": 3
+      },
+      {
+        "ns": "koppeling-agentlaag",
+        "ac": 4
+      },
+      {
+        "ns": "koppelingsregister",
+        "ac": 1
+      }
+    ],
+    "src/core/api/integrations/testing.test.ts": [
+      {
+        "ns": "koppelingsvorm",
+        "ac": 5
+      },
+      {
+        "ns": "koppelingsvorm",
+        "ac": 6
+      },
+      {
+        "ns": "koppelingsvorm",
+        "ac": 7
+      },
+      {
+        "ns": "koppelingsvorm",
+        "ac": 8
+      },
+      {
+        "ns": "koppelingsvorm",
+        "ac": 9
+      },
+      {
+        "ns": "koppelingsvorm",
+        "ac": 10
+      },
+      {
+        "ns": "koppelingsvorm",
+        "ac": 11
+      }
+    ],
+    "src/core/api/jobs/drain.test.ts": [
+      {
+        "ns": "jobs",
+        "ac": 37
+      }
+    ],
+    "src/core/api/jobs/mail-job.test.ts": [
+      {
+        "ns": "outbox",
+        "ac": 25
+      },
+      {
+        "ns": "outbox",
+        "ac": 37
+      },
+      {
+        "ns": "outbox",
+        "ac": 47
+      }
+    ],
+    "src/core/api/jobs/runner.test.ts": [
+      {
+        "ns": "jobs",
+        "ac": 24
+      },
+      {
+        "ns": "jobs",
+        "ac": 25
+      },
+      {
+        "ns": "jobs",
+        "ac": 26
+      },
+      {
+        "ns": "jobs",
+        "ac": 27
+      },
+      {
+        "ns": "jobs",
+        "ac": 28
+      }
+    ],
+    "src/core/api/outbound/config.test.ts": [
+      {
+        "ns": "uitgaande-client",
+        "ac": 8
+      }
+    ],
+    "src/core/api/outbound/index.test.ts": [
+      {
+        "ns": "uitgaande-client",
+        "ac": 3
+      },
+      {
+        "ns": "uitgaande-client",
+        "ac": 4
+      },
+      {
+        "ns": "uitgaande-client",
+        "ac": 6
+      },
+      {
+        "ns": "uitgaande-client",
+        "ac": 7
+      },
+      {
+        "ns": "uitgaande-client",
+        "ac": 9
+      },
+      {
+        "ns": "uitgaande-client",
+        "ac": 11
+      },
+      {
+        "ns": "uitgaande-client",
+        "ac": 12
+      },
+      {
+        "ns": "uitgaande-client",
+        "ac": 13
+      }
+    ],
+    "src/core/api/outbound/log.test.ts": [
+      {
+        "ns": "uitgaande-client",
+        "ac": 14
+      }
+    ],
+    "src/core/api/outbound/marker.test.ts": [
+      {
+        "ns": "uitgaande-client",
+        "ac": 15
+      }
+    ],
+    "src/core/api/outbound/usage.test.ts": [
+      {
+        "ns": "uitgaande-client",
+        "ac": 10
+      }
+    ],
+    "src/core/api/privacy/delete-account.test.ts": [
+      {
+        "ns": "privacy",
+        "ac": 16
+      }
+    ],
+    "src/core/api/privacy/privacy.test.ts": [
+      {
+        "ns": "privacy",
+        "ac": 6
+      },
+      {
+        "ns": "privacy",
+        "ac": 7
+      }
+    ],
+    "src/core/api/storage/local.test.ts": [
+      {
+        "ns": "files",
+        "ac": 1
+      },
+      {
+        "ns": "files",
+        "ac": 3
+      },
+      {
+        "ns": "files",
+        "ac": 4
+      },
+      {
+        "ns": "files",
+        "ac": 33
+      }
+    ],
+    "src/core/api/storage/local.ts": [
+      {
+        "ns": "files",
+        "ac": 33
+      }
+    ],
+    "src/core/api/storage/service.test.ts": [
+      {
+        "ns": "files",
+        "ac": 31
+      }
+    ]
+  },
+  "kept": [
+    {
+      "file": "src/core/api/mail/email-change.ts",
+      "text": "Bevestig de wijziging van je e-mailadres",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "src/core/api/mail/email-change.ts",
+      "text": "Iemand wil het e-mailadres van je account bij ",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "src/core/api/mail/email-change.ts",
+      "text": ". Was jij dat? Bevestig dan met de knop. Was jij het niet? Wijzig direct je wachtwoord.",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "src/core/api/mail/email-change.ts",
+      "text": "Wijziging bevestigen",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "src/core/api/mail/email-change.ts",
+      "text": "Bevestig je nieuwe e-mailadres",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "src/core/api/mail/email-change.ts",
+      "text": "Bevestig dat dit je nieuwe e-mailadres is voor ",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "src/core/api/mail/email-change.ts",
+      "text": "Je e-mailadres is niet gewijzigd",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "src/core/api/mail/email-change.ts",
+      "text": "Iemand wilde het e-mailadres van je account bij ",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "src/core/api/mail/email-change.ts",
+      "text": ", maar dat adres hoort al bij een ander account. Er is niets gewijzigd. Was jij het niet? Wijzig direct je wachtwoord.",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "src/core/api/mail/email-change.ts",
+      "text": "Je e-mailadres is gewijzigd",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "src/core/api/mail/email-change.ts",
+      "text": "Het e-mailadres van je account bij ",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "src/core/api/mail/email-change.ts",
+      "text": " is nu ",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "src/core/api/mail/email-change.ts",
+      "text": ". Je andere sessies zijn beëindigd. Was jij het niet? Neem direct contact op met een beheerder.",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "src/core/api/mail/layout.test.ts",
+      "text": "Je bent uitgenodigd.",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "src/core/api/mail/layout.test.ts",
+      "text": "De link werkt 7 dagen.",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "src/core/api/mail/layout.test.ts",
+      "text": "de opmaak ligt vast (tekst en HTML)",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "src/core/api/mail/layout.test.ts",
+      "text": "tekst",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "src/core/api/mail/layout.test.ts",
+      "text": "Klik \"hier\"",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "src/core/api/mail/layout.test.ts",
+      "text": "Klik &quot;hier&quot;",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "src/core/api/mail/layout.test.ts",
+      "text": "Alleen tekst.",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "src/core/api/mail/layout.test.ts",
+      "text": "Werkt de knop niet? Open dan deze link:",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "src/core/api/mail/layout.ts",
+      "text": "\">Werkt de knop niet? Open dan deze link:<br>",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "src/core/api/mail/password-reset.ts",
+      "text": "Nieuw wachtwoord instellen voor ",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "src/core/api/mail/password-reset.ts",
+      "text": "Een beheerder heeft een link voor je aangevraagd om een nieuw wachtwoord in te stellen. De link is ",
+      "class": "ui-text",
+      "owner": "ui-language"
+    },
+    {
+      "file": "src/core/api/dev/login-as-roles.test.ts",
+      "text": "eigenaar",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "src/core/api/dev/seed-accounts.ts",
+      "text": "lokaal-demo-wachtwoord",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "src/core/api/dev/seed-accounts.ts",
+      "text": "lokaal-demo-totp-sleutel-0000000",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "src/core/api/outbound/config.ts",
+      "text": "te",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "src/core/api/privacy/privacy.test.ts",
+      "text": "bestanden",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "src/core/api/integrations/register.test.ts",
+      "text": "koppeling-agentlaag/AC-3: the catalogue follows the check of registerIntegrations",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "src/core/api/integrations/register.test.ts",
+      "text": "koppeling-agentlaag/AC-3: exactly the six keys in the order auth up to and including source; direction and cadence are lists",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "src/core/api/integrations/register.test.ts",
+      "text": "koppeling-agentlaag/AC-3: the catalogue is deeply frozen and an attempt to change it does not change it",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "src/core/api/integrations/register.test.ts",
+      "text": "koppeling-agentlaag/AC-3: $trait $value (built: true) is accepted",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "src/core/api/integrations/register.test.ts",
+      "text": "koppeling-agentlaag/AC-3: $trait $value (built: false) throws IntegrationConfigError with \"no building block yet\"",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "src/core/api/integrations/register.test.ts",
+      "text": "koppeling-agentlaag/AC-3: the catalogue has values with and without a building block",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "src/core/api/integrations/register.test.ts",
+      "text": "koppeling-agentlaag/AC-4: integrations.defs is a frozen copy in registry order",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "src/core/api/integrations/register.test.ts",
+      "text": "koppeling-agentlaag/AC-4: defs gives name, hosts and traits in registry order",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "src/core/api/integrations/register.test.ts",
+      "text": "koppeling-agentlaag/AC-4: defs, every definition, hosts, traits, direction and cadence are frozen",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "src/core/api/integrations/register.test.ts",
+      "text": "koppeling-agentlaag/AC-4: a change through defs (also traits.direction) does not change defs, names or client",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "src/core/api/integrations/register.test.ts",
+      "text": "koppeling-agentlaag/AC-4: a change to the input object (also traits and lists) does not change defs, names or client",
+      "class": "other-track",
+      "owner": "phase-8"
+    }
+  ],
+  "deferred": []
+}

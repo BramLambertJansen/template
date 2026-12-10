@@ -46,7 +46,9 @@ describe('leerlus-bewijs/AC-14 opleveren stap 8: afstemmen, bijwerken en sluiten
     expect(stap.slice(Math.max(0, zoek - 300), zoek)).toMatch(/before filing/i);
   });
 
-  test.each(['opgelost', 'deels', 'zelfde les opnieuw', 'Closes #', '## Leerpunt'])(
+  // CHANGED (leerlus-bewijs/AC-14): the PR section heading is English (spec english-conversion-strings, part Z); was
+  // '## Leerpunt'.
+  test.each(['opgelost', 'deels', 'zelfde les opnieuw', 'Closes #', '## Lesson'])(
     'leerlus-bewijs/AC-14: noemt de uitkomst per geraakt leerpunt (%s)',
     (fragment) => {
       expect(stap).toContain(fragment);
@@ -54,7 +56,7 @@ describe('leerlus-bewijs/AC-14 opleveren stap 8: afstemmen, bijwerken en sluiten
   );
 
   // Step 8 runs after the merge; a fixed lesson must therefore already be in the PR (ADR 0101 point 6, Revised).
-  test('leerlus-bewijs/AC-14: CI-lus stap 1 noemt de zoektocht vóór het openen van de PR met Closes en ## Leerpunt', () => {
+  test('leerlus-bewijs/AC-14: CI-lus stap 1 noemt de zoektocht vóór het openen van de PR met Closes en ## Lesson', () => {
     // CHANGED (english-conversion-rulebook/AC-18): the heading, step 2 and the key words are English; was /^## CI-lus tot groen/m, /^2\. Wacht met/m and
     // /vóór het openen van de PR/i.
     const start = SKILL.search(/^## CI loop until green/m);
@@ -64,7 +66,8 @@ describe('leerlus-bewijs/AC-14 opleveren stap 8: afstemmen, bijwerken en sluiten
     const stap1 = SKILL.slice(start, eind);
     expect(stap1).toMatch(/before opening the PR/i);
     expect(stap1).toContain('Closes #<nr>');
-    expect(stap1).toContain('## Leerpunt');
+    // CHANGED (leerlus-bewijs/AC-14): the PR section heading is English (part Z); was '## Leerpunt'.
+    expect(stap1).toContain('## Lesson');
   });
 
   // CHANGED (english-conversion-rulebook/AC-18): the closing line is English; was 'geen open leerpunt geraakt'.

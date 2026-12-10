@@ -141,23 +141,23 @@ On stdout, after the checks:
   `test/scripts/pr-merge.test.ts` passes unchanged. Test: `test/scripts/gesprekken-sluiten.test.ts`
 - **botgesprekken-sluiten/AC-7** — Role gate: `pnpm pr:resolve <nr>` (spaces normalized as for the merge script) from the
   main session, from the repo root, with `mergeTrusted` true and without an earlier deny or ask, gives allow. Not trusted or
-  outside the root: deny with `pnpm pr:resolve alleen vanuit de repo-root, met modus "niet-kritiek" in het anker en scripts,
-  rails en hostbestanden (package.json, .npmrc, …) gelijk aan het anker (ADR 0098)`. Every subagent (developer, tester,
-  architect, reviewer, docs, unknown): deny with `Gesprekken sluiten via pnpm pr:resolve doet alleen de hoofdsessie (ADR
+  outside the root: deny with `pnpm pr:resolve only from the repo root, with mode "niet-kritiek" in the anchor and scripts,
+  rails and host files (package.json, .npmrc, …) equal to the anchor (ADR 0098)`. Every subagent (developer, tester,
+  architect, reviewer, docs, unknown): deny with `Only the main session resolves conversations via pnpm pr:resolve (ADR
   0098)`. Test: `test/hooks/rolhek-gesprekken-sluiten.test.ts`
-- **botgesprekken-sluiten/AC-8** — Role gate, other forms: deny with ``Het sluitscript draait alleen als precies `pnpm
+- **botgesprekken-sluiten/AC-8** — Role gate, other forms: deny with ``The resolve script runs only as exactly `pnpm
   pr:resolve <nummer>` (ADR 0098)`` for the same table as for the merge script with `pr-resolve` and `pr:resolve` instead
   of the merge names (among others `node scripts/kit/pr-resolve.mjs 12`, `pnpm pr:resolve 12 && echo klaar`, `pnpm run
   pr:resolve 12`, `sh -c "pnpm pr:resolve 12"`, `pnpm pr:resolve $(echo 12)`, `node scripts/kit/pr-res*.mjs 12`, `pnpm
   pr:*ve 12`). Reading stays free: `cat`, `grep` and `git log` on `scripts/kit/pr-resolve.mjs` give no deny. Test: `test/hooks/rolhek-gesprekken-sluiten.test.ts`
 - **botgesprekken-sluiten/AC-9** — Bare mutations closed, for the main session and every subagent, with the existing reason `gh api:
-  labels, reviews en statussen zet alleen de eigenaar`: `gh api graphql -f query='mutation { resolveReviewThread(input:
+  only the owner sets labels, reviews and statuses`: `gh api graphql -f query='mutation { resolveReviewThread(input:
   {threadId: "x"}) { thread { id } } }'` and the same with `unresolveReviewThread`, `deletePullRequestReviewComment`,
   `updatePullRequestReviewComment`, `minimizeComment` and `unminimizeComment`. The GraphQL pattern of
   `apiWritesSelfReview` gets `minimizeComment` (case-insensitive, so `unminimizeComment` comes along; decided
   2026-11-18). The existing tests in `test/hooks/rolhek-pr-merge.test.ts` pass unchanged. Test: `test/hooks/rolhek-gesprekken-sluiten.test.ts`
-- **botgesprekken-sluiten/AC-10** — Delete route closed: `ghForbidden` refuses for every role, including the main session, with `gh api: een
-  reviewopmerking wijzigen of wissen doet alleen de eigenaar, voor elke rol (ADR 0098)` every writing call
+- **botgesprekken-sluiten/AC-10** — Delete route closed: `ghForbidden` refuses for every role, including the main session, with `gh api: only
+  the owner changes or deletes a review comment, for every role (ADR 0098)` every writing call
   (`apiMutates`: a method other than `GET`, or a field or `--input`) whose endpoint from `apiCall` (without host,
   leading slashes and `api/v3/`) matches `/(?:^|\/)pulls\/+comments\/+[^/?#]+\/*(?:[?#]|$)/i`. Test: `test/hooks/rolhek-gesprekken-sluiten.test.ts`. Table (o/r stands for a
   repo; "deny" means: this reason is in the deny):

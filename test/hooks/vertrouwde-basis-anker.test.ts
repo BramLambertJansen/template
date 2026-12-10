@@ -537,7 +537,7 @@ describe('A5: rolhek-script met RAILS_ANKER: configuratie uit het anker, nooit u
     const result = runRolhek(dir, { RAILS_ANKER: anker });
 
     expect([result.status, asks(result.stdout)]).toStrictEqual([0, false]);
-    expect(result.stdout).toContain('beschermd pad');
+    expect(result.stdout).toContain('gate path');
   });
 
   test.each([

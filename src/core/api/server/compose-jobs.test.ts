@@ -419,7 +419,7 @@ describe('files/AC-29: ServerConfig.jobs als functie', () => {
   test('files/AC-29: de functie wordt bij het opbouwen aangeroepen: een dubbel taaknummer faalt bij opstart, vóór de server', () => {
     expect(() =>
       harness(() => [appJob(() => Promise.resolve()), { ...appJob(() => Promise.resolve()), name: 'app.tweede' }]),
-    ).toThrow(/nummer 100 is al in gebruik/);
+    ).toThrow(/number 100 is already in use/);
   });
 
   test('files/AC-29: een lijst blijft werken naast files in de config (zoals voorheen)', async () => {

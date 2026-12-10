@@ -72,7 +72,8 @@ describe('/api/dev/login-as met een rollenregister', () => {
 
   test('rollenregister/AC-15: een dev-login die faalt (rol zonder seed-account) geeft 500 INTERNAL_ERROR zonder details', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    const devLogin: DevLogin = () => Promise.reject(new Error('dev-login: /sign-in/email mislukte (draait de seed?)'));
+    const devLogin: DevLogin = () =>
+      Promise.reject(new Error('dev-login: /sign-in/email failed (is the seed running?)'));
     const app = createApp({ appOrigin: ORIGIN, roles, devLogin });
 
     const response = await request(app, '/api/dev/login-as', post('{"rol":"planner"}'));

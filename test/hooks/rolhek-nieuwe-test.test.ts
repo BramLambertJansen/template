@@ -29,7 +29,7 @@ function beslis(payload: unknown, committed: Committed) {
 }
 
 const alleMeldingen = (d: ReturnType<typeof decide>) => [...d.deny, ...d.ask, ...d.context];
-const bestaandeTest = (d: ReturnType<typeof decide>) => alleMeldingen(d).filter((m) => m.includes('bestaande test'));
+const bestaandeTest = (d: ReturnType<typeof decide>) => alleMeldingen(d).filter((m) => m.includes('existing test'));
 
 const edit = (agent?: string) => ({
   tool_name: 'Edit',
@@ -85,20 +85,20 @@ const BESTAAND: { naam: string; committed: Committed }[] = [
 describe.each(BESTAAND)('bestaand testbestand $naam: developer blijft vergrendeld', ({ committed }) => {
   test('developer Edit blijft een deny met "is een bestaande test"', () => {
     const d = beslis(edit('developer'), committed);
-    expect(d.deny.some((m) => m.includes('is een bestaande test'))).toBe(true);
+    expect(d.deny.some((m) => m.includes('is an existing test'))).toBe(true);
   });
 
   test('developer rm blijft een gate (verwijderen alleen met akkoord van de eigenaar)', () => {
     const d = beslis(rm('developer'), committed);
     const gates = [...d.deny, ...d.ask];
-    expect(gates.some((m) => m.includes('verwijderen alleen met akkoord van de eigenaar'))).toBe(true);
+    expect(gates.some((m) => m.includes('delete it only with approval of the owner'))).toBe(true);
   });
 });
 
 // Spec rolhek-leerpunten/AC-10 (#960): with `bestaand` 'zonder-origin' the refusal points to `git fetch origin`.
 describe('rolhek-leerpunten/AC-10 de weigering zonder origin noemt git fetch origin', () => {
   const FETCHTEKST =
-    '; (origin/main en het anker onleesbaar, daarom telt elk testbestand als bestaand: draai git fetch origin) (spec rolhek-leerpunten/AC-10)';
+    '; (origin/main and the anchor unreadable, so every test file counts as existing: run git fetch origin) (spec rolhek-leerpunten/AC-10)';
   const NIEUW_PAD = `${ROOT}/test/x/nieuw.test.ts`;
   const editNieuw = {
     tool_name: 'Edit',
@@ -119,7 +119,7 @@ describe('rolhek-leerpunten/AC-10 de weigering zonder origin noemt git fetch ori
 
   test('rolhek-leerpunten/AC-10 zonder-origin: deny met "is een bestaande test" en de fetchtekst erachter', () => {
     const deny = beslisNieuw('zonder-origin').deny.join('\n');
-    expect(deny).toContain('is een bestaande test');
+    expect(deny).toContain('is an existing test');
     expect(deny).toContain(FETCHTEKST);
   });
 
@@ -129,7 +129,7 @@ describe('rolhek-leerpunten/AC-10 de weigering zonder origin noemt git fetch ori
 
   test('rolhek-leerpunten/AC-10 regressie: bestaand true blijft een deny, zonder de fetchtekst', () => {
     const deny = beslisNieuw(true).deny.join('\n');
-    expect(deny).toContain('is een bestaande test');
+    expect(deny).toContain('is an existing test');
     expect(deny).not.toContain('git fetch origin');
   });
 });
@@ -145,7 +145,7 @@ describe('ctx zonder bestaand en fixtures', () => {
       isDir: () => false,
       branch: 'feat/x',
     });
-    expect(d.deny.some((m) => m.includes('is een bestaande test'))).toBe(true);
+    expect(d.deny.some((m) => m.includes('is an existing test'))).toBe(true);
   });
 
   const FIXTURE = 'test/rails/fixtures/x/a.json';
@@ -165,7 +165,7 @@ describe('ctx zonder bestaand en fixtures', () => {
     branch: 'feat/x',
   });
   const vergrendeld = (d: ReturnType<typeof decide>) =>
-    [...d.deny, ...d.ask].some((m) => m.includes('is een fixture of setup'));
+    [...d.deny, ...d.ask].some((m) => m.includes('is a fixture or setup'));
 
   test('een fixture van main blijft vergrendeld; een nieuwe fixture op de branch niet', () => {
     expect(vergrendeld(decide(fixtureWrite, fixtureCtx(true)))).toBe(true);

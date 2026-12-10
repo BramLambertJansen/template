@@ -94,7 +94,9 @@ confirms D1 to D18 with the merge of this spec):
   exactly the pins of that template, and nothing else: its golden hash (K5), the tests that pin its headings (part Y)
   and the reader tests that read it (part Z). Its proof is the part test (AC-16, AC-31 to AC-34), those pins and
   `check:new-resource`; the reviewer reads the base and the head side by side. The issue form
-  `.github/ISSUE_TEMPLATE/leerpunt.yml` is a `#` file and goes in a `strings` commit (rule 1).
+  `.github/ISSUE_TEMPLATE/leerpunt.yml` is a `#` file and goes in a `strings` commit (rule 1), unless its K2 pins
+  include Markdown (the CLI block of the skill `opleveren`, the kind list of the reviewer): then it goes in the template
+  group with those pins, as part Z did.
 - D5 parts and fixtures: one PR per part (table below), one area each. Each part fixes its file list at its own base:
   its fixture `test/scripts/fixtures/english-conversion/strings/<part>.json` holds `part`, `area`, `base` (the
   merge-base SHA), `files` (`git ls-files` of the area at the base, filtered to the files with a Dutch `string` or
@@ -328,7 +330,10 @@ Check rules, part A:
 1. Kind `strings`: A4 compares the token stream of a code file (`.ts .tsx .mts .cts .js .jsx .mjs .cjs`) where the text
    of each string literal, no-substitution template, template head, middle and tail, test name and regex body may
    change; every other token, the `${…}` boundaries and their expressions, the regex flags and JSX text stay
-   byte-equal. A `.json` file: values may change, keys and structure stay. A `.sql` file: quoted literals may change,
+   byte-equal. Two Prettier side effects of a literal's new length or content are no change: a trailing comma
+   directly before `)`, `]` or `}` counts as absent on both sides (a comma that ends an array hole, `[a,,]` or `[,]`,
+   stays), and the delimiter of a plain string literal (`'…'` or `"…"`) is free; a switch to or from a template
+   literal stays red (`scripts/kit/invariance-tokens.mjs`, `withoutTrailingCommas`). A `.json` file: values may change, keys and structure stay. A `.sql` file: quoted literals may change,
    dollar-quoted bodies are compared as text with their comments removed by the scanner of phase 5. The `#` files of
    phase 5 rule 2: quoted values and the argument text of `echo` and `printf` may change, commands, keys and options
    stay; a here-document body and an empty gap beside a shell expansion stay code, and a YAML value (quoted, plain
@@ -418,7 +423,6 @@ Parts B to X — translations
 - **english-conversion-strings/AC-12** — The same as AC-8 for part F. Test: `test/scripts/english-strings-f.test.ts`
   (new)
 - **english-conversion-strings/AC-13** — The same as AC-8 for part G. Test: `test/scripts/english-strings-g.test.ts`
-  (new)
 - **english-conversion-strings/AC-14** — The same as AC-8 for part H, and `.github/CODEOWNERS` equals the output of
   `scripts/kit/codeowners.mjs` with its English header. Test: `test/scripts/english-strings-h.test.ts` (new)
 - **english-conversion-strings/AC-15** — The same as AC-8 for part I. Test: `test/scripts/english-strings-i.test.ts`
@@ -430,7 +434,6 @@ Parts B to X — translations
 - **english-conversion-strings/AC-17** — The same as AC-8 for part K, and A6: every case of the attack corpus
   (`test/hooks/rolhek-aanvalscorpus.ts`) is refused at the head by the same rule as at the base, the number of cases is
   not lower, and every `FRAGMENT` occurs in the refusal of its rule. Test: `test/scripts/english-strings-k.test.ts`
-  (new)
 - **english-conversion-strings/AC-18** — The same as AC-8 for part L. Test: `test/scripts/english-strings-l.test.ts`
 - **english-conversion-strings/AC-19** — The same as AC-8 for part M, and every listed file sorts at or before the
   `boundary` of fixture `comments/m.json` (D6). Test: `test/scripts/english-strings-m.test.ts` (new)
@@ -455,7 +458,7 @@ Parts B to X — translations
   English "not reachable" line, and still when it writes the Dutch one (K1: `rails/hooks/lib/werkstraat.mjs` reads
   both). Test: `test/scripts/english-strings-v.test.ts` (new)
 - **english-conversion-strings/AC-29** — The same as AC-8 for part W, with the `.sql` units of `db/tests`. Test:
-  `test/scripts/english-strings-w.test.ts` (new)
+  `test/scripts/english-strings-w.test.ts`
 - **english-conversion-strings/AC-30** — The same as AC-8 for part X, for `string` and `comment` units of
   `test/rails/fixtures/`, and every test that reads a changed fixture keeps its verdict. Test:
   `test/scripts/english-strings-x.test.ts` (new)
@@ -466,22 +469,20 @@ Parts Y and Z — templates
   `scripts/kit/templates/spec.md.tmpl`, when the part Y test reads them, then their `## ` headings are the English
   names of the concept `specHeading` in the order of `KOPPEN_VOL` and `KOPPEN_MINI`, they hold no Dutch prose unit, the
   front matter words are English, and a new spec with the English headings and one with the Dutch headings both pass
-  `spec-koppen`; a spec missing one English heading is red. Test: `test/scripts/english-strings-y.test.ts` (new)
+  `spec-koppen`; a spec missing one English heading is red. Test: `test/scripts/english-strings-y.test.ts`
 - **english-conversion-strings/AC-32** — Given `pnpm new:resource <name>` in a temporary copy after part Y, when it
   writes `docs/specs/<name>.md`, then the spec has the English headings and `AC-n` lines with `Test:`, and
   `pnpm ratchet` (`spec-koppen`, `ac-toets`) reads it as a complete spec. Test: `test/scripts/english-strings-y.test.ts`
-  (new)
 - **english-conversion-strings/AC-33** — Given `docs/adr/_template.md`, `docs/ontwerp/_template.md` and
   `.github/pull_request_template.md`, when the part Z test reads them, then they hold no Dutch prose unit, and a PR body
   filled from the English PR template with a lesson section is read by `scripts/kit/leerpunt.mjs` and
   `scripts/kit/leerpunt-bewijs.mjs` with the same result as the Dutch body of the base. Test:
-  `test/scripts/english-strings-z.test.ts` (new)
+  `test/scripts/english-strings-z.test.ts`
 - **english-conversion-strings/AC-34** — Given `.github/ISSUE_TEMPLATE/leerpunt.yml` at the head, when the part Z test
   renders a submission from it (each field label as a `### ` heading with a sample answer, the first option of each
   dropdown), then `scripts/kit/leerpunt-check.mjs` accepts it as a complete lesson with the same kind and place as the
   Dutch submission of the base; the form name, title prefix, descriptions, labels and options hold no Dutch unit; the
   file name and the applied label are unchanged (`leerpunt`, phase 8). Test: `test/scripts/english-strings-z.test.ts`
-  (new)
 
 ## Edge cases
 
@@ -500,7 +501,7 @@ Parts Y and Z — templates
 | Number with a decimal comma in a message | Byte-equal; a separator change is its own `none` commit (D11) | n/a |
 | Dutch input of a test about Dutch (detector, bilingual readers) | Kept as `dutch-on-purpose`; new Dutch samples go in a fixture (D14) | n/a |
 | Generator output pinned by a golden hash | Hash updated in the generator's commit with the R-TEST-02 reason (K5) | n/a |
-| Translation of a `.tmpl` or Markdown template | Own `Invariance: none` commit with the template and exactly its pins (golden hash, heading pins, reader tests), proven by the part test and `check:new-resource` (D4 exception); the `.yml` issue form goes in a `strings` commit | n/a |
+| Translation of a `.tmpl` or Markdown template | Own `Invariance: none` commit with the template and exactly its pins (golden hash, heading pins, reader tests), proven by the part test and `check:new-resource` (D4 exception); the `.yml` issue form goes in a `strings` commit, or in the template group when its pins include Markdown (D4) | n/a |
 | Toolchain issue open with a Dutch title | Still found: the title reader reads both (K4) | n/a |
 | Label `leerpunt` or issue-form file name | Unchanged until phase 8 | n/a |
 | A slip in a `strings` commit after push | Fixed forward in a following `strings` commit (rule 4) | n/a |

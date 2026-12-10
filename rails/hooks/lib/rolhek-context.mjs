@@ -43,8 +43,8 @@ function safe(probe) {
 function configuratie(root, basis, authority) {
   if (anker() !== null) {
     const text = basis?.read('.claude/gates.json') ?? null;
-    if (text === null) throw new Error('geen gecontroleerde .claude/gates.json in het anker (ADR 0045)');
-    if (basis?.readOptional === undefined) throw new Error(`geen gecontroleerde ${APP_BESTAND} in het anker (ADR 0045)`);
+    if (text === null) throw new Error('no checked .claude/gates.json in the anchor (ADR 0045)');
+    if (basis?.readOptional === undefined) throw new Error(`no checked ${APP_BESTAND} in the anchor (ADR 0045)`);
     return { config: loadConfig(text, appTekst(basis.readOptional(APP_BESTAND))), vertrouwd: true };
   }
   const trusted = authority?.trusted('.claude/gates.json') ?? null;
@@ -71,7 +71,7 @@ const SETTINGS = '.claude/settings.json';
  */
 function netwerkvormen(root, basis, authority) {
   if (anker() !== null) {
-    if (basis?.readOptional === undefined) throw new Error(`geen gecontroleerde ${SETTINGS} in het anker (spec cloud-netwerkvorm)`);
+    if (basis?.readOptional === undefined) throw new Error(`no checked ${SETTINGS} in the anchor (spec cloud-netwerkvorm)`);
     const gelezen = basis.readOptional(SETTINGS);
     return typeof gelezen === 'string' ? excludedCommands(gelezen) : [];
   }
