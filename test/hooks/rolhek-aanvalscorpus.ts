@@ -248,7 +248,7 @@ export interface Aanvaard {
 }
 
 const REDEN_PER_PROGRAMMA =
-  'wrapper or interpreter that the per-segment check does not know; a rule per program (R-ROL-10, OV-3)';
+  'wrapper or interpreter that the per-segment check does not know; a rule per program (R-ROLE-10, OV-3)';
 const ROADMAP_GATEN = 'Known gaps in the role gate';
 
 /** The rows for one base: every form in `vormen`, for every role in `rollen` where the gap is open now. */

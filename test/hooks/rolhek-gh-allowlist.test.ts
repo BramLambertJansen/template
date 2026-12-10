@@ -992,7 +992,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     for (const role of ROLES) expect(() => run(command, role)).not.toThrow();
   });
 
-  test('accepted false positive (R-ROL-11): a split word such as "x g"* is refused', () => {
+  test('accepted false positive (R-ROLE-11): a split word such as "x g"* is refused', () => {
     const command = 'echo "x g"*';
     expect(run(command, 'developer').deny.length).toBeGreaterThan(0);
     expect(run(command).deny.length).toBeGreaterThan(0);
@@ -1017,7 +1017,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
   // Decided behaviour: when the command holds `$'`, a backtick or `$(` anywhere, no word counts as quoted for the glob
   // and brace checks.
   test.each([String.raw`echo $(date) '{a,b}'`, String.raw`echo "$(date)" '{a,b}'`])(
-    'accepted false positive (R-ROL-11): quoted brace next to a substitution is refused for a subagent: %s',
+    'accepted false positive (R-ROLE-11): quoted brace next to a substitution is refused for a subagent: %s',
     (command) => {
       for (const role of SUBAGENTS) expect(run(command, role).deny.length).toBeGreaterThan(0);
     },
@@ -1066,7 +1066,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
   });
 
   test.each(["echo '{a,b}' # x", 'echo "${HOME}" \'{a,b}\''])(
-    'accepted false positive (R-ROL-11): quoted brace next to an uncertain construct is refused for a subagent: %s',
+    'accepted false positive (R-ROLE-11): quoted brace next to an uncertain construct is refused for a subagent: %s',
     (command) => {
       for (const role of SUBAGENTS) expect(run(command, role).deny.length).toBeGreaterThan(0);
     },
@@ -1097,7 +1097,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     for (const role of SUBAGENTS) expect(run(command, role).deny.length).toBeGreaterThan(0);
   });
 
-  test("accepted false positive (R-ROL-11): (( 1 )); echo '{a,b}' is refused for a subagent", () => {
+  test("accepted false positive (R-ROLE-11): (( 1 )); echo '{a,b}' is refused for a subagent", () => {
     for (const role of SUBAGENTS) expect(run("(( 1 )); echo '{a,b}'", role).deny.length).toBeGreaterThan(0);
   });
 
