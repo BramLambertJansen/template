@@ -5,11 +5,11 @@ import { sessionStart } from '../../rails/hooks/lib/werkstraat.mjs';
 // Spec rolhek-dicht AC-3: `onFailure` exists only from Claude Code 2.1.295 on. session-start reports an older or
 // unreadable version in the context, with the same lines as the doctor. Without `claude` (CI) no notice.
 const TE_OUD = (versie: string) => [
-  `✗ Claude Code ${versie} is too old: the role gate fails closed on a fault only from 2.1.295 onwards`,
+  `✗ Claude Code ${versie} is too old: the role gate fails closed on a fault from 2.1.295 on`,
   '  → update Claude Code',
 ];
 const ONLEESBAAR = [
-  '✗ Claude Code version unreadable: the role gate fails closed on a fault only from 2.1.295 onwards',
+  '✗ Claude Code version unreadable: the role gate fails closed on a fault from 2.1.295 on',
   '  → update Claude Code',
 ];
 
@@ -71,9 +71,7 @@ describe('rolhek-dicht/AC-3: session-start zet de melding in de context', () => 
   test('rolhek-dicht/AC-3: een te oude versie geeft de ✗- en →-regel in stdout', () => {
     const uit = regels({ code: 0, output: '2.1.200 (Claude Code)\n' });
 
-    expect(uit).toContain(
-      '✗ Claude Code 2.1.200 is too old: the role gate fails closed on a fault only from 2.1.295 onwards',
-    );
+    expect(uit).toContain('✗ Claude Code 2.1.200 is too old: the role gate fails closed on a fault from 2.1.295 on');
     expect(uit).toContain('  → update Claude Code');
   });
 

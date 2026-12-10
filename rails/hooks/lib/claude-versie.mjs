@@ -2,7 +2,7 @@
 // which the role gate fails closed on a crash, timeout or invalid output. The same limit is in `scripts/doctor.sh` (a test guards that).
 export const MIN_CLAUDE_VERSIE = '2.1.295';
 
-const DICHT = `the role gate fails closed on a fault only from ${MIN_CLAUDE_VERSIE} onwards`;
+const DICHT = `the role gate fails closed on a fault from ${MIN_CLAUDE_VERSIE} on`;
 const OPLOSSING = '  → update Claude Code';
 
 /** @param {string} versie @returns {number[]} */
