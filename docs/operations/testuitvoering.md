@@ -21,7 +21,7 @@ shards together cover exactly the whole, without overlap. You replay a red shard
 ## test:db: all red services in one round
 
 `pnpm test:db` runs in the runner first pgTAP (`test-pgtap`) and then the integration tests (`runner`). If a service is red,
-`scripts/runner.sh` shows its logs and runs the next one anyway; at the end follows status 1 with `✗ rood: <diensten>`
+`scripts/runner.sh` shows its logs and runs the next one anyway; at the end follows status 1 with `✗ red: <diensten>`
 (`scripts/runner.sh:277`, lesson #1080). That is possible because pgTAP rolls back each test. `gen`, `gen-volgorde` and `ui` still
 stop at the first red service. Within the services nothing stops early: `pg_prove --failures` runs all files
 (`compose.yaml:198`) and the project `int` has no `bail`. Only an SQL error within one pgTAP file aborts the rest of

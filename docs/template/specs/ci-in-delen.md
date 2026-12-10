@@ -68,7 +68,7 @@ n/a — no external service.
   - final line per part of gate:fast: `✓ gate:fast (<deel>) groen` or `✗ gate:fast (<deel>) rood: <scripts>`
   - final line per part of check:new-resource: `check:new-resource (<deel>): time-entries haalt deel <deel> van gate:fast na app:init`
     (in an app without `na app:init`)
-  - summary red: `::error title=<check>::een deel van <check> is <uitslag>`
+  - summary red: `::error title=<check>::a part of <check> is <uitslag>`
 - Focus order and keyboard: n/a, no UI.
 
 ### Werking (bindend)

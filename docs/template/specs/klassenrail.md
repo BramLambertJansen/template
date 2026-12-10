@@ -64,10 +64,10 @@ New rail in `eslint.config.js`, with the existing `restrict()` pattern; `'klasse
      An empty string `className=""` does not match and so fails too. In the esquery regex `/` is written as `\/`
      (tested with esquery 1.7.0).
   3. **No inline style** — `JSXAttribute[name.name='style']`.
-- **Message** (verbatim): "In features/ en routes/ alleen layout-klassen als gewone string (flex, grid, gap, padding,
-  breedte); kleur, typografie, rand, schaduw, arbitrary values, `!`, `dark:` en `style` komen uit componenten. Gebruik
-  `Text`, `Heading`, `Stack` of `Inline` uit '#web/ui/…' (lijst: `node scripts/kit/feiten.mjs componenten`). Past er
-  geen, stel dan een variant voor (framework §7)."
+- **Message** (verbatim): "In features/ and routes/ only layout classes as a plain string (flex, grid, gap, padding,
+  width); colour, typography, border, shadow, arbitrary values, `!`, `dark:` and `style` come from components. Use
+  `Text`, `Heading`, `Stack` or `Inline` from '#web/ui/…' (list: `node scripts/kit/feiten.mjs componenten`). If
+  none fits, propose a variant (framework §7)."
 
 Known limit (deliberately not covered): classes that reach a component through an own prop with another name (e.g.
 `cls="text-sm"`). Such a component lives in `src/web/ui` and falls under the review of that recipe.

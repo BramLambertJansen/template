@@ -651,7 +651,7 @@
     },
     {
       "file": "scripts/check-image.sh",
-      "text": "opstartcontrole: geen verbinding als app_jobs",
+      "text": "opstartcontrole: geen verbinding als app_jobs\\|startup check: no connection as app_jobs",
       "class": "parsed-dutch"
     },
     {

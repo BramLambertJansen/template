@@ -40,8 +40,8 @@ n/a — no routes.
   2 seconds, the build stops and a new decision PR comes first. Test: `test/docs/rolhek-dicht-docs.test.ts`
 - **rolhek-dicht/AC-3** — Version check on Claude Code 2.1.295 or newer (the version in which `onFailure` arrived):
   `scripts/doctor.sh` in full and with `--machine` gives exit 1 for an older or unreadable version, with
-  `✗ Claude Code <versie> is te oud: het rolhek valt pas vanaf 2.1.295 dicht bij storing` and below it
-  `  → werk Claude Code bij`. Without `claude` on the path (CI) the doctor skips the check with a line that says so.
+  `✗ Claude Code <versie> is too old: the role gate fails closed on a fault only from 2.1.295 onwards` and below it
+  `  → update Claude Code`. Without `claude` on the path (CI) the doctor skips the check with a line that says so.
   `werkstraat session-start` puts the same message in the context for a version that is too old or unreadable. A table test covers
   older, equal, newer, unreadable and absent. The build PR records in the description what a version below 2.1.295 does with
   the unknown key; if it rejects the hook or the whole file, the build stops and a decision PR comes first. Test: `test/hooks/claude-versie.test.ts`

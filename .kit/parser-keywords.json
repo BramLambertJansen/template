@@ -427,11 +427,6 @@
       "class": "github"
     },
     {
-      "literal": "✗ (.+) niet bereikbaar",
-      "file": "rails/hooks/lib/werkstraat.mjs",
-      "class": "github"
-    },
-    {
       "literal": "--alle",
       "file": "scripts/kit/feiten.mjs",
       "class": "cli"
@@ -499,16 +494,6 @@
     {
       "literal": "RAILS_ANKER",
       "file": "rails/hooks/lib/check-env.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "  → werk Claude Code bij",
-      "file": "rails/hooks/lib/claude-versie.mjs",
-      "class": "document"
-    },
-    {
-      "literal": " is te oud: ",
-      "file": "rails/hooks/lib/claude-versie.mjs",
       "class": "document"
     },
     {
@@ -2547,11 +2532,6 @@
       "class": "document"
     },
     {
-      "literal": "✗ Claude Code-versie onleesbaar: ",
-      "file": "rails/hooks/lib/claude-versie.mjs",
-      "class": "document"
-    },
-    {
       "literal": "onbekend",
       "file": "scripts/kit/feiten-tekst.mjs",
       "class": "document"
@@ -2859,16 +2839,6 @@
     {
       "literal": "werkmap",
       "file": "scripts/kit/worktree-install.mjs",
-      "class": "document"
-    },
-    {
-      "literal": " dicht bij storing",
-      "file": "rails/hooks/lib/claude-versie.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "het rolhek valt pas vanaf ",
-      "file": "rails/hooks/lib/claude-versie.mjs",
       "class": "document"
     },
     {
@@ -4390,6 +4360,11 @@
       "literal": "rolhek:",
       "file": "scripts/kit/invariance-strings.mjs",
       "class": "document"
+    },
+    {
+      "literal": "✗ (.+) (?:not reachable|niet bereikbaar)",
+      "file": "rails/hooks/lib/werkstraat.mjs",
+      "class": "github"
     }
   ]
 }

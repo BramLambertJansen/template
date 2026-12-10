@@ -122,12 +122,12 @@ n/a — no external service of the app; the setup fetches tools from fixed hosts
 
 No UI. Visible text, verbatim:
 
-- Route skipped: `! ~/.bashrc niet te schrijven; PATH loopt via <route>` (with `~/.local/bin` or `CLAUDE_ENV_FILE`).
-- No route: `✗ node op PATH is <versie>, verwacht <pin>: ~/.local/bin staat niet vóór de systeem-node en CLAUDE_ENV_FILE
-  en ~/.bashrc zijn niet te schrijven → zie docs/ENVIRONMENT.md, Problemen`.
-- Only route 2 or 3: `! ~/.local/bin staat niet vóór de systeem-node: hooks en git-hooks blijven op <versie>`.
-- System packages: `! bubblewrap en socat niet geïnstalleerd (apt-get exit <code>); de kooi kan niet starten`.
-- Environment file, nothing found: `✗ scripts/cloud-setup.sh niet gevonden onder <map>`.
+- Route skipped: `! ~/.bashrc not writable; PATH goes through <route>` (with `~/.local/bin` or `CLAUDE_ENV_FILE`).
+- No route: `✗ node on PATH is <versie>, expected <pin>: ~/.local/bin is not before the system node and CLAUDE_ENV_FILE
+  and ~/.bashrc are not writable → see docs/ENVIRONMENT.md, Problemen`.
+- Only route 2 or 3: `! ~/.local/bin is not before the system node: hooks and git hooks stay on <versie>`.
+- System packages: `! bubblewrap and socat not installed (apt-get exit <code>); the cage cannot start`.
+- Environment file, nothing found: `✗ scripts/cloud-setup.sh not found under <map>`.
 - Environment file, per repo: `→ <map>/scripts/cloud-setup.sh`, then the output of that script.
 
 ## Design
@@ -181,7 +181,7 @@ installation is equal to `main` ([ADR 0112](../adr/0112-cloud-toolchain-herstel-
 
 - **cloud-zelfinstallatie/AC-1** — Given a `$HOME` in which `.bashrc` is a link to a path in a directory that does not
   exist, and a start `PATH` on which `$HOME/.local/bin` comes before every other `node`, when `scripts/cloud-setup.sh`
-  runs, then it ends with exit 0 and the output contains `! ~/.bashrc niet te schrijven; PATH loopt via ~/.local/bin`. The line
+  runs, then it ends with exit 0 and the output contains `! ~/.bashrc not writable; PATH goes through ~/.local/bin`. The line
   names the first route, in the order of the design, that does work.
   Fails on the current code (F3). Test: `test/scripts/cloud-zelfinstallatie.test.ts`
 - **cloud-zelfinstallatie/AC-2** — After a successful run `$HOME/.local/bin/node` and `$HOME/.local/bin/pnpm` are symbolic
@@ -196,18 +196,18 @@ installation is equal to `main` ([ADR 0112](../adr/0112-cloud-toolchain-herstel-
   order. Test: `test/scripts/cloud-zelfinstallatie.test.ts`
 - **cloud-zelfinstallatie/AC-4** — Given a start `PATH` without `$HOME/.local/bin`, no `CLAUDE_ENV_FILE` and a
   `.bashrc` as in AC-1, when the script has finished installing, then it ends with exit 1 and the text
-  `✗ node op PATH is` with the version found and the version of `mise current node`. With the same setup and a writable `.bashrc` it
-  ends with exit 0 and the line `! ~/.local/bin staat niet vóór de systeem-node: hooks en git-hooks blijven op <versie>`
+  `✗ node on PATH is` with the version found and the version of `mise current node`. With the same setup and a writable `.bashrc` it
+  ends with exit 0 and the line `! ~/.local/bin is not before the system node: hooks and git hooks stay on <versie>`
   (F13). Test: `test/scripts/cloud-zelfinstallatie.test.ts`
 - **cloud-zelfinstallatie/AC-5** — Given `apt-get update` or `apt-get install` ends with an error, when the script runs, then the
-  output contains `! bubblewrap en socat niet geïnstalleerd (apt-get exit`, the later steps run and they determine the exit code.
+  output contains `! bubblewrap and socat not installed (apt-get exit`, the later steps run and they determine the exit code.
   Fails on the current code. Test: `test/scripts/cloud-zelfinstallatie.test.ts`
 - **cloud-zelfinstallatie/AC-6** — Given a directory with `<a>/scripts/cloud-setup.sh` and `<b>/scripts/cloud-setup.sh`, when
   `scripts/cloud-omgeving.sh` starts in that directory, then it runs both, sorted with `LC_ALL=C`, each with a line
   `→ <pad>` before it, and the exit code is that of the first script that fails, otherwise 0; a script in `node_modules` or deeper
   than `<naam>/scripts/` does not count. If it starts in the root of a repo, it runs `./scripts/cloud-setup.sh` of that
   repo. If it finds nothing, it ends with exit 1 and
-  `✗ scripts/cloud-setup.sh niet gevonden onder <map>`. The file names no repo name and is smaller than 64 KB.
+  `✗ scripts/cloud-setup.sh not found under <map>`. The file names no repo name and is smaller than 64 KB.
   Fails on the current setup (F1). Test: `test/scripts/cloud-omgeving.test.ts`
 - **cloud-zelfinstallatie/AC-7** — `docs/ENVIRONMENT.md` names under "Opzetten" the file `scripts/cloud-omgeving.sh` as
   the content of the field, one environment for all repos from the template, and nowhere any more `bash scripts/cloud-setup.sh` as

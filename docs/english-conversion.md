@@ -363,7 +363,7 @@ the other templates and the issue form, and the last translation part ticks the 
 - [ ] Part S: `test/security`, `test/api`.
 - [ ] Part T: the other `test/` directories.
 - [ ] Part U: `e2e`.
-- [ ] Part V: config, CI and shell scripts.
+- [x] Part V: config, CI and shell scripts (35 files at base eb57d97, `test/scripts/english-strings-v.test.ts`).
 - [x] Part W: `db/tests` (`test/scripts/english-strings-w.test.ts`).
 - [ ] Part X: `test/rails/fixtures/`.
 - [x] Part Y: the spec templates (owner approval), 3 files (`test/scripts/english-strings-y.test.ts`).
