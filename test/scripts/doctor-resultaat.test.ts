@@ -110,9 +110,9 @@ describe('nieuwe-app-script/AC-13: doctor controleert de poortsamenhang en schri
       expect(MET_VERSCHIL, 'de fixture wijkt echt af').not.toBe(envLocalVoor(PLUS_TIEN));
       const r = draai(root, args, opties);
       expect(r.status, r.stdout).toBe(1);
-      expect(r.stdout).toContain('✗ .env.local: poort in DATABASE_URL past niet bij PG_PORT');
+      expect(r.stdout).toContain('✗ .env.local: port in DATABASE_URL does not match PG_PORT');
       expect(r.stdout).toContain(
-        '→ node scripts/kit/nieuwe-app.mjs poorten; .env.local alleen met akkoord van de eigenaar aanpassen',
+        "→ node scripts/kit/nieuwe-app.mjs poorten; change .env.local only with the owner's approval",
       );
       expect(leesUitslag(root, naam).uitslag).toBe('fout');
       for (const geheim of ['api_user:api_user', 'local-demo-secret'])
@@ -150,7 +150,7 @@ describe('nieuwe-app-script/AC-13: doctor controleert de poortsamenhang en schri
     schrijfEnvLocal(root, envLocalVoor(PLUS_TIEN).replace(/^APP_ORIGIN=.*$/m, 'APP_ORIGIN=http://localhost:5173'));
     const r = draai(root, ['--machine']);
     expect(r.status).toBe(1);
-    expect(r.stdout).toContain('✗ .env.local: poort in APP_ORIGIN past niet bij WEB_PORT');
+    expect(r.stdout).toContain('✗ .env.local: port in APP_ORIGIN does not match WEB_PORT');
   });
 
   test('nieuwe-app-script/AC-13 --quick schrijft geen bestand en laat een bestaand bestand staan', () => {
@@ -182,7 +182,7 @@ describe('nieuwe-app-script/AC-13: doctor controleert de poortsamenhang en schri
     );
     const r = draai(root, [], { stack: true, watches: 'abc' });
     expect(r.status, 'de doctor brak af').not.toBe(0);
-    expect(r.stdout, 'de doctor brak af vóór de telling').not.toContain('probleem/problemen');
+    expect(r.stdout, 'de doctor brak af vóór de telling').not.toContain('problem(s)');
     const uitslag = leesUitslag(root, 'doctor-full.json');
     expect(uitslag.uitslag).toBe('fout');
     expect(Date.parse(uitslag.tijd)).toBeGreaterThan(Date.parse(oudeTijd));

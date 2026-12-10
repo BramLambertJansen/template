@@ -228,8 +228,8 @@ describe('scripts/github-ruleset.sh', () => {
     expect(status).toBe(0);
     expect(ontbrekend(payload, checksUitWorkflows())).toStrictEqual(CODEQL);
     expect(checks(payload)).toHaveLength(checksUitWorkflows().length - CODEQL.length);
-    expect(stderr).toContain('niet codeql.yml of de verplichte checks van pr:verify');
-    expect(stderr).toContain('rond de setup niet af');
+    expect(stderr).toContain('not codeql.yml or the required checks of pr:verify');
+    expect(stderr).toContain('do not finish the setup');
   });
 
   test('private repo zonder Pro/Team: duidelijke melding, geen zichtbaarheid gewijzigd', () => {
@@ -237,7 +237,7 @@ describe('scripts/github-ruleset.sh', () => {
 
     expect(status).not.toBe(0);
     expect(stderr).toContain('GitHub Pro');
-    expect(stderr).toContain('zichtbaarheid');
+    expect(stderr).toContain('visibility');
     expect(aanroepen.some((regel) => /visibility|repo edit/.test(regel))).toBe(false);
   });
 
@@ -245,7 +245,7 @@ describe('scripts/github-ruleset.sh', () => {
     for (const args of [[], ['geen-slash'], ['eigenaar/app', '--onbekend']]) {
       const { status, stderr, aanroepen } = run(args);
 
-      expect([status, stderr.includes('Gebruik:'), aanroepen]).toStrictEqual([2, true, []]);
+      expect([status, stderr.includes('Usage:'), aanroepen]).toStrictEqual([2, true, []]);
     }
   });
 });

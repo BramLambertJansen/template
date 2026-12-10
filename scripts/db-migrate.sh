@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 
 env_file="${1:-.env.local}"
 command="${2:-up}"
-[[ -f "$env_file" ]] || { echo "✗ $env_file ontbreekt (pnpm dev maakt hem uit .env.example)" >&2; exit 1; }
+[[ -f "$env_file" ]] || { echo "✗ $env_file is missing (pnpm dev creates it from .env.example)" >&2; exit 1; }
 
 exec mise exec -- dbmate --env-file "$env_file" --env MIGRATOR_DATABASE_URL --migrations-dir db/migrations \
   --no-dump-schema --wait "$command"

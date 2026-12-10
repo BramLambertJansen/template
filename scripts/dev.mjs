@@ -36,7 +36,7 @@ async function eisVrijePoorten() {
     const nummer = poort(tekst, sleutel, terugval);
     if (await isVrij(nummer, testBind())) continue;
     console.error(
-      `✗ poort ${String(nummer)} (${sleutel}) is bezet\n  → stop de andere pnpm dev, of kies poorten met node scripts/kit/nieuwe-app.mjs poorten`,
+      `✗ port ${String(nummer)} (${sleutel}) is in use\n  → stop the other pnpm dev, or choose ports with node scripts/kit/nieuwe-app.mjs poorten`,
     );
     process.exit(1);
   }
@@ -55,7 +55,7 @@ async function eisVrijeStackPoorten() {
   ])) {
     if (await isVrij(nummer, testBind())) continue;
     console.error(
-      `✗ poort ${String(nummer)} (${sleutel}) is bezet en .env.local ontbreekt\n  → kies een vrije set met node scripts/kit/nieuwe-app.mjs poorten --env`,
+      `✗ port ${String(nummer)} (${sleutel}) is in use and .env.local is missing\n  → choose a free set with node scripts/kit/nieuwe-app.mjs poorten --env`,
     );
     process.exit(1);
   }
@@ -69,14 +69,14 @@ async function eisVrijeStackPoorten() {
 function step(command, args, hint) {
   const { status } = spawnSync(command, args, { stdio: 'inherit' });
   if (status !== 0) {
-    console.error(`\n✗ ${[command, ...args].join(' ')} faalde.\n  → ${hint}`);
+    console.error(`\n✗ ${[command, ...args].join(' ')} failed.\n  → ${hint}`);
     process.exit(1);
   }
 }
 
 if (spawnSync('docker', ['info'], { stdio: 'ignore' }).status !== 0) {
   console.error(
-    '✗ Docker draait niet (of je zit niet in de groep docker).\n  → sudo systemctl start docker; daarna scripts/doctor.sh',
+    '✗ Docker is not running (or you are not in the docker group).\n  → sudo systemctl start docker; then scripts/doctor.sh',
   );
   process.exit(1);
 }
@@ -86,20 +86,16 @@ await eisVrijePoorten();
 if (!existsSync(ENV_FILE)) {
   await eisVrijeStackPoorten();
   copyFileSync('.env.example', ENV_FILE);
-  console.info(`${ENV_FILE} gemaakt uit .env.example (lokale demo-waarden).`);
+  console.info(`${ENV_FILE} created from .env.example (local demo values).`);
 }
 
 step(
   'docker',
   ['compose', '--env-file', ENV_FILE, 'up', '-d', '--build', '--wait'],
-  'docker compose --env-file .env.local logs postgres; zie docs/nieuwe-app.md, probleemtabel',
+  'docker compose --env-file .env.local logs postgres; see docs/nieuwe-app.md, problem table',
 );
-step('scripts/db-migrate.sh', [ENV_FILE, 'up'], 'lees de dbmate-fout hierboven; wijzig nooit een gecommitte migratie');
-step(
-  process.execPath,
-  [`--env-file=${ENV_FILE}`, 'scripts/seed.mjs'],
-  'lees de seed-fout hierboven (scripts/seed.mjs)',
-);
+step('scripts/db-migrate.sh', [ENV_FILE, 'up'], 'read the dbmate error above; never change a committed migration');
+step(process.execPath, [`--env-file=${ENV_FILE}`, 'scripts/seed.mjs'], 'read the seed error above (scripts/seed.mjs)');
 
 const children = [
   spawn(process.execPath, [`--env-file-if-exists=${ENV_FILE}`, '--watch', 'src/api/server.ts'], { stdio: 'inherit' }),

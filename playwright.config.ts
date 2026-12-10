@@ -12,7 +12,7 @@ const outputDir = process.env['RUNNER_OUTPUT_DIR'];
 // A shard of the e2e suite in CI (ADR 0076 point 4): `UI_DEEL=1/2` or `2/2`; empty or absent runs everything.
 const uiDeel = process.env['UI_DEEL'] ?? '';
 const shard = /^([12])\/2$/.exec(uiDeel)?.[1];
-if (uiDeel !== '' && shard === undefined) throw new Error(`UI_DEEL moet 1/2 of 2/2 zijn, niet ${uiDeel}`);
+if (uiDeel !== '' && shard === undefined) throw new Error(`UI_DEEL must be 1/2 or 2/2, not ${uiDeel}`);
 
 export default defineConfig({
   testDir: 'e2e',

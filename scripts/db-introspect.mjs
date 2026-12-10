@@ -10,7 +10,7 @@ const TARGET = 'src/api/db/schema.ts';
 const url = process.env['MIGRATOR_DATABASE_URL'];
 const outputDir = process.env['RUNNER_OUTPUT_DIR'];
 if (url === undefined || outputDir === undefined) {
-  console.error('db-introspect: alleen in de runner (MIGRATOR_DATABASE_URL en RUNNER_OUTPUT_DIR ontbreken)');
+  console.error('db-introspect: only in the runner (MIGRATOR_DATABASE_URL and RUNNER_OUTPUT_DIR are missing)');
   process.exit(1);
 }
 
@@ -63,7 +63,7 @@ try {
   const formatted = await prettier.format(source, { ...options, filepath: TARGET });
   await mkdir(path.join(outputDir, 'gen'), { recursive: true });
   await writeFile(path.join(outputDir, 'gen', 'schema.ts'), formatted);
-  console.log(`✓ ${TARGET}: ${String(new Set(columns.map((c) => `${c.schema}.${c.table}`)).size)} tabel(len)`);
+  console.log(`✓ ${TARGET}: ${String(new Set(columns.map((c) => `${c.schema}.${c.table}`)).size)} table(s)`);
 } finally {
   await client.end();
 }

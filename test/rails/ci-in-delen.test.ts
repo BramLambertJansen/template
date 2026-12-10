@@ -209,7 +209,7 @@ describe('ci-in-delen/AC-7: de twee helften van ui:check', () => {
       env: { ...process.env, ...LIJST_ENV, UI_DEEL: '3/2', RUNNER: '' },
     });
     expect(r.status).not.toBe(0);
-    expect(r.stdout + r.stderr).toContain('UI_DEEL moet 1/2 of 2/2 zijn');
+    expect(r.stdout + r.stderr).toContain('UI_DEEL must be 1/2 or 2/2');
   });
 
   test('ci-in-delen/AC-7 compose geeft UI_DEEL door aan de runner', () => {

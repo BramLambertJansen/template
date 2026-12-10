@@ -217,7 +217,7 @@ describe('scripts/cloud-setup.sh', () => {
     const { status, stderr, aanroepen } = runMetStderr(omgeving, { MISE_INSTALL_FAIL: '1' });
 
     expect(status).toBe(0);
-    expect(stderr).toContain('terugval');
+    expect(stderr).toContain('fallback');
     expect(aanroepen).toStrictEqual(STAPPEN);
   });
 
@@ -278,7 +278,7 @@ describe('scripts/cloud-setup.sh', () => {
     });
 
     expect(status).not.toBe(0);
-    expect(stderr).toContain('checksum van betterleaks_9.9.9');
+    expect(stderr).toContain('checksum of betterleaks_9.9.9');
     expect(
       aanroepen.filter((regel) => regel.startsWith('mise link') || regel.includes('pnpm-installeer')),
     ).toStrictEqual([]);
