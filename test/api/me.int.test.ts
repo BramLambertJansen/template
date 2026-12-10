@@ -26,9 +26,9 @@ afterAll(async () => {
 
 async function signedIn(
   role: 'user' | 'admin' | null,
-  name = 'Iemand',
+  name = 'Someone',
 ): Promise<{ browser: Browser; userId: UserId; email: string }> {
-  const email = uniqueEmail(role ?? 'zonder-rol');
+  const email = uniqueEmail(role ?? 'without-role');
   const { userId } = await inviteAndSend(auth, { name, email });
   if (role !== null) await migrator.query('select app.assign_role($1, $2)', [userId, role]);
   const token = tokenFrom((await latestMailTo(email)).text);
@@ -43,34 +43,34 @@ async function body(response: Response): Promise<unknown> {
 }
 
 describe('GET /api/me', () => {
-  test('een user krijgt id, naam, e-mail en rol', async () => {
-    const { browser, userId, email } = await signedIn('user', 'Gewone Gebruiker');
+  test('a user gets id, name, email and role', async () => {
+    const { browser, userId, email } = await signedIn('user', 'Ordinary User');
     const response = await browser.get('/api/me');
 
     expect(response.status).toBe(200);
     expect(await body(response)).toStrictEqual({
       id: userId,
-      name: 'Gewone Gebruiker',
+      name: 'Ordinary User',
       email,
       role: 'user',
       twoFactor: false,
     });
   });
 
-  test('niet ingelogd: 401 UNAUTHENTICATED', async () => {
+  test('not signed in: 401 UNAUTHENTICATED', async () => {
     const response = await new Browser(app).get('/api/me');
 
     expect([response.status, await body(response)]).toMatchObject([401, { code: 'UNAUTHENTICATED' }]);
   });
 
-  test('ingelogd zonder rol: 403 FORBIDDEN', async () => {
+  test('signed in without a role: 403 FORBIDDEN', async () => {
     const { browser } = await signedIn(null);
     const response = await browser.get('/api/me');
 
     expect([response.status, await body(response)]).toMatchObject([403, { code: 'FORBIDDEN' }]);
   });
 
-  test('een admin zonder MFA: 403 MFA_REQUIRED; na TOTP: 200 met rol admin (spec accounts/AC-4)', async () => {
+  test('an admin without MFA: 403 MFA_REQUIRED; after TOTP: 200 with role admin (spec accounts/AC-4)', async () => {
     const { browser } = await signedIn('admin');
     const blocked = await browser.get('/api/me');
     expect([blocked.status, await body(blocked)]).toMatchObject([403, { code: 'MFA_REQUIRED' }]);
@@ -86,7 +86,7 @@ describe('GET /api/me', () => {
     expect(await body(allowed)).toMatchObject({ role: 'admin' });
   });
 
-  test('een sessie ouder dan 7 dagen: 401 en de sessie is ingetrokken (ADR 0041)', async () => {
+  test('a session older than 7 days: 401 and the session is revoked (ADR 0041)', async () => {
     const { browser, userId } = await signedIn('user');
     await authDb.query(`update session set "createdAt" = now() - interval '8 days' where "userId" = $1`, [userId]);
 
@@ -96,8 +96,8 @@ describe('GET /api/me', () => {
   });
 });
 
-describe('foutvertaling in withUser', () => {
-  test('LAST_ADMIN uit de trigger wordt AppError LAST_ADMIN', async () => {
+describe('error translation in withUser', () => {
+  test('LAST_ADMIN from the trigger becomes AppError LAST_ADMIN', async () => {
     const { userId } = await signedIn('admin');
     const others = await withUser({ userId, sessionStrength: 'mfa' }, async (tx) => {
       const { rows } = await tx.execute<{ user_id: string }>(
@@ -114,7 +114,7 @@ describe('foutvertaling in withUser', () => {
     await expect(attempt).rejects.toMatchObject({ code: 'LAST_ADMIN' });
   });
 
-  test('een rol die geen admin met MFA is, kan geen rol toekennen: FORBIDDEN (42501)', async () => {
+  test('a role that is not an admin with MFA cannot assign a role: FORBIDDEN (42501)', async () => {
     const { userId } = await signedIn('user');
     const attempt = withUser({ userId, sessionStrength: 'password' }, async (tx) => {
       await tx.execute(sql`select app.assign_role(${userId}, 'admin')`);

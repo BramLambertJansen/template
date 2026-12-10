@@ -16,10 +16,10 @@ async function zoekUitkomst(opzet: EigenaarOpzet, pad: string) {
 }
 
 test.each([
-  { naam: 'eigenaarprobe', open: openEigenaarProbe, pad: '/probes' },
-  { naam: 'generatorprobe', open: openGeneratorProbe, pad: '/probes-gen' },
+  { naam: 'owner probe', open: openEigenaarProbe, pad: '/probes' },
+  { naam: 'generator probe', open: openGeneratorProbe, pad: '/probes-gen' },
 ])(
-  'security/AC-16: de $naam doorzoekt de lijst van A afzonderlijk op % en _',
+  'security/AC-16: the $naam searches the list of A separately for % and _',
   async ({ open, pad }) => {
     const probe = await open();
     try {
@@ -36,7 +36,7 @@ test.each([
 );
 
 test(
-  'security/AC-16: een geweigerde gewone zoekterm laat beide letterlijke zoekopdrachten doorgaan',
+  'security/AC-16: a refused plain search term lets both literal searches go ahead',
   async () => {
     const [create, lijst, ...overigeRoutes] = EIGENAAR_ROUTES;
     const { contract } = lijst;
@@ -47,7 +47,7 @@ test(
       const opzet = probe.opzet([create, korteZoeklijst, ...overigeRoutes]);
       const { problemen, zoektermen } = await zoekUitkomst(opzet, contract.path);
 
-      expect(problemen).toEqual([expect.stringMatching(/^security_probes: .*weigert in q .*sample\.create\b/)]);
+      expect(problemen).toEqual([expect.stringMatching(/^security_probes: .*refuses in q .*sample\.create\b/)]);
       expect(zoektermen).toContain('%');
       expect(zoektermen).toContain('_');
     } finally {
@@ -58,7 +58,7 @@ test(
 );
 
 test(
-  'security/AC-16: weigering van % wordt gemeld en _ en de gewone zoekterm worden aangevraagd',
+  'security/AC-16: a refusal of % is reported and _ and the plain search term are requested',
   async () => {
     const [create, lijst, ...overigeRoutes] = EIGENAAR_ROUTES;
     const { contract } = lijst;
@@ -69,11 +69,11 @@ test(
     try {
       const opzet = probe.opzet([create, lijstZonderProcentzoekterm, ...overigeRoutes]);
       const gewoneZoekterm = opzet.resources['security_probes']?.sample.create['label'];
-      if (typeof gewoneZoekterm !== 'string') throw new Error('Probe-zoekterm ontbreekt');
+      if (typeof gewoneZoekterm !== 'string') throw new Error('Probe search term is missing');
       const { problemen, zoektermen } = await zoekUitkomst(opzet, contract.path);
 
       expect(problemen).toStrictEqual([
-        `security_probes: zoekterm '%' wordt geweigerd door het lijstcontract '${contract.method} ${contract.path}'`,
+        `security_probes: search term '%' is refused by the list contract '${contract.method} ${contract.path}'`,
       ]);
       expect(zoektermen).not.toContain('%');
       expect(zoektermen).toContain('_');
@@ -86,16 +86,16 @@ test(
 );
 
 test.each([
-  { omschrijving: 'zonder % en _', label: 'beveiligingstest-andere-rij' },
-  { omschrijving: 'met alleen witruimte', label: '   ' },
+  { omschrijving: 'without % and _', label: 'securitytest-other-row' },
+  { omschrijving: 'with whitespace only', label: '   ' },
 ])(
-  'security/AC-16: een tweede rij $omschrijving geeft een probleem over sample.createTweede',
+  'security/AC-16: a second row $omschrijving gives a problem about sample.createTweede',
   async ({ label }) => {
     const probe = await openEigenaarProbe();
     try {
       const opzet = probe.opzet();
       const regel = opzet.resources['security_probes'];
-      if (regel === undefined) throw new Error('Probe-resource ontbreekt');
+      if (regel === undefined) throw new Error('Probe resource is missing');
       const createTweede = { label };
       const problemen = await eigenaarApiProblemen({
         ...opzet,

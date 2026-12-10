@@ -17,7 +17,7 @@ const activate = (id: string) => `POST /api/accounts/${id}/activate`;
 const block = (id: string) => `POST /api/accounts/${id}/block`;
 const unblock = (id: string) => `POST /api/accounts/${id}/unblock`;
 
-async function mfaAdmin(name = 'Lifecycle Beheerder') {
+async function mfaAdmin(name = 'Lifecycle Admin') {
   const admin = await setup.account('admin', name);
   await setup.enableTotp(admin.browser);
   return admin;
@@ -52,11 +52,11 @@ describe.each([
   ['deactivate', deactivate],
   ['activate', activate],
 ])('account-lifecycle/AC-7: %s', (_, route) => {
-  test('anoniem, gewone gebruiker en beheerder zonder MFA krijgen geen toegang', async () => {
-    const target = await setup.account('user', 'Lifecycle Doel');
-    const user = await setup.account('user', 'Lifecycle Gewoon');
+  test('anonymous, an ordinary user and an admin without MFA get no access', async () => {
+    const target = await setup.account('user', 'Lifecycle Target');
+    const user = await setup.account('user', 'Lifecycle Ordinary');
     await setup.enableTotp(user.browser);
-    const admin = await setup.account('admin', 'Lifecycle Zonder MFA');
+    const admin = await setup.account('admin', 'Lifecycle Without MFA');
     const attempts = await Promise.all([
       setup.call(new Browser(setup.app), route(target.userId), {}),
       setup.call(user.browser, route(target.userId), {}),
@@ -72,9 +72,9 @@ describe.each([
     expect((await target.browser.get('/api/me')).status).toBe(200);
   });
 
-  test('een onbekend account en extra invoervelden worden geweigerd', async () => {
+  test('an unknown account and extra input fields are refused', async () => {
     const admin = await mfaAdmin();
-    const missing = await setup.call(admin.browser, route('ontbrekend-lifecycle-account'), {});
+    const missing = await setup.call(admin.browser, route('missing-lifecycle-account'), {});
     const invalid = await setup.call(admin.browser, route(admin.userId), { unexpected: true });
 
     expect([missing.status, await json(missing)]).toMatchObject([404, { code: 'NOT_FOUND' }]);
@@ -82,10 +82,10 @@ describe.each([
   });
 });
 
-describe('account-lifecycle: onafhankelijk beheer', () => {
-  test('account-lifecycle/AC-4 account-lifecycle/AC-5: deactiveren weigert login en bestaande auth-sessie; activeren vraagt een nieuwe login', async () => {
+describe('account-lifecycle: independent administration', () => {
+  test('account-lifecycle/AC-4 account-lifecycle/AC-5: deactivating refuses login and an existing auth session; activating asks for a new login', async () => {
     const admin = await mfaAdmin();
-    const target = await setup.account('user', 'Lifecycle Herstel');
+    const target = await setup.account('user', 'Lifecycle Restore');
     const cookies = [...target.browser.cookies];
     expect((await setup.call(admin.browser, deactivate(target.userId), {})).status).toBe(200);
 
@@ -105,9 +105,9 @@ describe('account-lifecycle: onafhankelijk beheer', () => {
     expect((await signedIn.get('/api/me')).status).toBe(200);
   });
 
-  test('account-lifecycle/AC-5: een oude cookie wordt ook zonder tussentijdse aanvraag niet opnieuw geldig', async () => {
+  test('account-lifecycle/AC-5: an old cookie does not become valid again, even without a request in between', async () => {
     const admin = await mfaAdmin();
-    const target = await setup.account('user', 'Lifecycle Oude Cookie');
+    const target = await setup.account('user', 'Lifecycle Old Cookie');
     await setup.call(admin.browser, deactivate(target.userId), {});
     await setup.call(admin.browser, activate(target.userId), {});
 
@@ -116,13 +116,13 @@ describe('account-lifecycle: onafhankelijk beheer', () => {
     expect((await target.browser.get('/api/me')).status).toBe(401);
   });
 
-  test('account-lifecycle/AC-4 account-lifecycle/AC-5: gevoelige auth-routes weigeren een bestaande cookie tijdens en na de deactivatie', async () => {
+  test('account-lifecycle/AC-4 account-lifecycle/AC-5: sensitive auth routes refuse an existing cookie during and after the deactivation', async () => {
     const admin = await mfaAdmin();
-    const target = await setup.account('user', 'Lifecycle Auth Bewaking');
+    const target = await setup.account('user', 'Lifecycle Auth Guard');
     const cookies = [...target.browser.cookies];
     const changePassword = {
       currentPassword: PASSWORD,
-      newPassword: 'anders-'.repeat(3),
+      newPassword: 'other-'.repeat(3),
       revokeOtherSessions: true,
     };
     await setup.call(admin.browser, deactivate(target.userId), {});
@@ -134,9 +134,9 @@ describe('account-lifecycle: onafhankelijk beheer', () => {
     expect((await (await setup.signIn(target.email)).get('/api/me')).status).toBe(200);
   });
 
-  test('account-lifecycle/AC-3 account-lifecycle/AC-6: alle combinaties blijven zichtbaar en beide filters vinden de gezamenlijke toestand', async () => {
+  test('account-lifecycle/AC-3 account-lifecycle/AC-6: every combination stays visible and both filters find the combined state', async () => {
     const admin = await mfaAdmin();
-    const target = await setup.account('user', 'Lifecycle Combinaties');
+    const target = await setup.account('user', 'Lifecycle Combinations');
     const original = await accountFromList(admin.browser, target.email);
     expect(original).toMatchObject({ status: 'actief', gedeactiveerd: false, geblokkeerd: false });
     expect(original?.laatstIngelogd).toEqual(expect.any(String));
@@ -172,9 +172,9 @@ describe('account-lifecycle: onafhankelijk beheer', () => {
     expect((await (await setup.signIn(target.email)).get('/api/me')).status).toBe(200);
   });
 
-  test('account-lifecycle/AC-7: eigen deactivatie en een uitgenodigd account worden geweigerd', async () => {
+  test('account-lifecycle/AC-7: own deactivation and an invited account are refused', async () => {
     const admin = await mfaAdmin();
-    const invitation = await inviteUser(setup.auth, { name: 'Lifecycle Uitnodiging', email: uniqueEmail('lifecycle') });
+    const invitation = await inviteUser(setup.auth, { name: 'Lifecycle Invitation', email: uniqueEmail('lifecycle') });
     const own = await setup.call(admin.browser, deactivate(admin.userId), {});
     expect([own.status, await json(own)]).toMatchObject([409, { code: 'OWN_ACCOUNT' }]);
     for (const route of [deactivate, activate]) {
@@ -184,7 +184,7 @@ describe('account-lifecycle: onafhankelijk beheer', () => {
     expect((await admin.browser.get('/api/me')).status).toBe(200);
   });
 
-  test('account-lifecycle/AC-9: herhaalde acties behouden tijdstip en sessieversie en schrijven één auditregel per overgang', async () => {
+  test('account-lifecycle/AC-9: repeated actions keep the timestamp and session version and write one audit row per transition', async () => {
     const admin = await mfaAdmin();
     const target = await setup.account('user', 'Lifecycle Idempotent');
     const first = await setup.call(admin.browser, deactivate(target.userId), {});
@@ -207,8 +207,8 @@ describe('account-lifecycle: onafhankelijk beheer', () => {
   });
 });
 
-describe('account-lifecycle/AC-8: gemengde laatste-admin-race', () => {
-  test('deactiveren en blokkeren delen de lock en laten precies één bruikbare beheerder over', async () => {
+describe('account-lifecycle/AC-8: mixed last-admin race', () => {
+  test('deactivating and blocking share the lock and leave exactly one usable admin', async () => {
     const first = await mfaAdmin('Lifecycle Race A');
     const second = await mfaAdmin('Lifecycle Race B');
     await onlyAdmins(first.userId, second.userId);
@@ -231,34 +231,31 @@ describe('account-lifecycle/AC-8: gemengde laatste-admin-race', () => {
     expect(usable.rows).toHaveLength(1);
   });
 
-  test.each(['deactivate', 'block'])(
-    '%s en degraderen laten samen precies één bruikbare beheerder over',
-    async (action) => {
-      const first = await mfaAdmin('Lifecycle Degrade Race A');
-      const second = await mfaAdmin('Lifecycle Degrade Race B');
-      await onlyAdmins(first.userId, second.userId);
-      const results = await Promise.allSettled([
-        setup.withUser({ userId: UserId.parse(first.userId), sessionStrength: 'mfa' }, async (tx) => {
-          const operation =
-            action === 'deactivate'
-              ? sql`select app.set_account_deactivated(${second.userId}, true)`
-              : sql`select app.set_account_blocked(${second.userId}, true)`;
-          await tx.execute(operation);
-        }),
-        setup.withUser({ userId: UserId.parse(second.userId), sessionStrength: 'mfa' }, async (tx) => {
-          await tx.execute(sql`select app.assign_role(${first.userId}, 'user')`);
-        }),
-      ]);
+  test.each(['deactivate', 'block'])('%s and demoting together leave exactly one usable admin', async (action) => {
+    const first = await mfaAdmin('Lifecycle Degrade Race A');
+    const second = await mfaAdmin('Lifecycle Degrade Race B');
+    await onlyAdmins(first.userId, second.userId);
+    const results = await Promise.allSettled([
+      setup.withUser({ userId: UserId.parse(first.userId), sessionStrength: 'mfa' }, async (tx) => {
+        const operation =
+          action === 'deactivate'
+            ? sql`select app.set_account_deactivated(${second.userId}, true)`
+            : sql`select app.set_account_blocked(${second.userId}, true)`;
+        await tx.execute(operation);
+      }),
+      setup.withUser({ userId: UserId.parse(second.userId), sessionStrength: 'mfa' }, async (tx) => {
+        await tx.execute(sql`select app.assign_role(${first.userId}, 'user')`);
+      }),
+    ]);
 
-      expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
-      const rejected = results.find((result): result is PromiseRejectedResult => result.status === 'rejected');
-      expect(rejected?.reason).toMatchObject({ code: 'LAST_ADMIN' });
-      const usable = await setup.migrator.query<{ id: string }>(
-        `select u.id from better_auth."user" u join public.user_roles r on r.user_id = u.id
+    expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
+    const rejected = results.find((result): result is PromiseRejectedResult => result.status === 'rejected');
+    expect(rejected?.reason).toMatchObject({ code: 'LAST_ADMIN' });
+    const usable = await setup.migrator.query<{ id: string }>(
+      `select u.id from better_auth."user" u join public.user_roles r on r.user_id = u.id
        where u.id = any($1) and r.role = 'admin' and u.blocked_at is null and u.deactivated_at is null`,
-        [[first.userId, second.userId]],
-      );
-      expect(usable.rows).toHaveLength(1);
-    },
-  );
+      [[first.userId, second.userId]],
+    );
+    expect(usable.rows).toHaveLength(1);
+  });
 });

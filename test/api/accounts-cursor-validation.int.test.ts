@@ -7,7 +7,7 @@ import { createAccountTestApp } from './account-harness.ts';
 const t = createAccountTestApp();
 afterAll(() => t.close());
 
-test('datumcursors met ongeldige datumwaarden geven 400, geen databasefout', async () => {
+test('date cursors with invalid date values give 400, not a database error', async () => {
   const admin = await t.account('admin');
   await t.enableTotp(admin.browser);
   for (const sort of ['newest', 'oldest']) {
@@ -20,7 +20,7 @@ test('datumcursors met ongeldige datumwaarden geven 400, geen databasefout', asy
   }
 });
 
-test.each(['newest', 'oldest'])('paginering met %s bewaart microseconden zonder rijen te verliezen', async (sort) => {
+test.each(['newest', 'oldest'])('pagination with %s keeps microseconds without losing rows', async (sort) => {
   const admin = await t.account('admin');
   await t.enableTotp(admin.browser);
   const prefix = `micro-${randomUUID()}`;

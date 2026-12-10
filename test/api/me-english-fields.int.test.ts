@@ -44,20 +44,20 @@ describe('eigen-account: English field names', () => {
   });
 
   test('eigen-account/AC-15: PATCH /api/me with { name } succeeds and /api/me shows the new name', async () => {
-    const { browser } = await t.account('user', 'Oude Naam');
-    const response = await t.call(browser, 'PATCH /api/me', { name: 'Nieuwe Naam' });
+    const { browser } = await t.account('user', 'Old Name');
+    const response = await t.call(browser, 'PATCH /api/me', { name: 'New Name' });
 
     expect([response.status, await json(response)]).toStrictEqual([200, null]);
-    expect(await json(await browser.get('/api/me'))).toMatchObject({ name: 'Nieuwe Naam' });
+    expect(await json(await browser.get('/api/me'))).toMatchObject({ name: 'New Name' });
   });
 
   test('eigen-account/AC-15: PATCH /api/me with the old key { naam }: 400 VALIDATION and the name stays', async () => {
-    const { browser, userId } = await t.account('user', 'Blijft Staan');
-    const response = await t.call(browser, 'PATCH /api/me', { naam: 'Oude Sleutel' });
+    const { browser, userId } = await t.account('user', 'Stays Put');
+    const response = await t.call(browser, 'PATCH /api/me', { naam: 'Old Key' });
 
     expect([response.status, await json(response)]).toMatchObject([400, { code: 'VALIDATION' }]);
     const { rows } = await t.authDb.query<{ name: string }>('select name from "user" where id = $1', [userId]);
-    expect(rows[0]?.name).toBe('Blijft Staan');
-    expect(await json(await browser.get('/api/me'))).toMatchObject({ name: 'Blijft Staan' });
+    expect(rows[0]?.name).toBe('Stays Put');
+    expect(await json(await browser.get('/api/me'))).toMatchObject({ name: 'Stays Put' });
   });
 });

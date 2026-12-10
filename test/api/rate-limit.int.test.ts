@@ -38,7 +38,7 @@ const writeRoute = defineRoute(
     permission: 'me:read',
   }),
   ({ input }) => {
-    if (input.fout === true) throw new Error('rate-limit-test: fout in de handler');
+    if (input.fout === true) throw new Error('rate-limit-test: error in the handler');
     return null;
   },
 );
@@ -76,7 +76,7 @@ afterAll(async () => {
 
 async function signedIn(role: 'user' | 'admin'): Promise<{ browser: Browser; userId: UserId }> {
   const email = uniqueEmail(`rate-limit-${role}`);
-  const { userId } = await inviteAndSend(auth, { name: 'Teller', email });
+  const { userId } = await inviteAndSend(auth, { name: 'Counter', email });
   await migrator.query('select app.assign_role($1, $2)', [userId, role]);
   const token = tokenFrom((await latestMailTo(email)).text);
   const browser = new Browser(app);
@@ -110,7 +110,7 @@ async function hits(key: string): Promise<number | undefined> {
 }
 
 describe('rate limit (spec rate-limit)', () => {
-  test('AC-1: na het maximum van schrijven geeft de volgende POST 429 met { code, requestId } en Retry-After 1–60', async () => {
+  test('AC-1: after the write maximum the next POST gives 429 with { code, requestId } and Retry-After 1–60', async () => {
     const { browser } = await signedIn('user');
     for (let i = 0; i < LIMITS.schrijven; i += 1) {
       expect(await outcome(await browser.post('/api/test/rate-limit'))).toStrictEqual([200, 'ok']);
@@ -124,7 +124,7 @@ describe('rate limit (spec rate-limit)', () => {
     expect(Number(retryAfter)).toBeLessThanOrEqual(60);
   });
 
-  test('rate-limit/AC-2: een geblokkeerde gebruiker blokkeert een andere gebruiker niet', async () => {
+  test('rate-limit/AC-2: a blocked user does not block another user', async () => {
     const [first, second] = await Promise.all([signedIn('user'), signedIn('user')]);
     for (let i = 0; i <= LIMITS.schrijven; i += 1) await first.browser.post('/api/test/rate-limit');
     expect(await outcome(await first.browser.post('/api/test/rate-limit'))).toStrictEqual([429, 'RATE_LIMITED']);
@@ -132,7 +132,7 @@ describe('rate limit (spec rate-limit)', () => {
     expect(await outcome(await second.browser.post('/api/test/rate-limit'))).toStrictEqual([200, 'ok']);
   });
 
-  test('rate-limit/AC-3: na het venster slaagt een verzoek weer en begint de telling op 1', async () => {
+  test('rate-limit/AC-3: after the window a request succeeds again and the count starts at 1', async () => {
     const { browser, userId } = await signedIn('user');
     for (let i = 0; i <= LIMITS.schrijven; i += 1) await browser.post('/api/test/rate-limit');
     expect(await outcome(await browser.post('/api/test/rate-limit'))).toStrictEqual([429, 'RATE_LIMITED']);
@@ -147,10 +147,10 @@ describe('rate limit (spec rate-limit)', () => {
   });
 
   test.each([
-    ['VALIDATION door zod', { onbekend: 1 }, [400, 'VALIDATION']],
-    ['VALIDATION door ongeldige JSON', '{kapot', [400, 'VALIDATION']],
-    ['een fout in de handler', { fout: true }, [500, 'INTERNAL_ERROR']],
-  ] as const)('AC-4: %s telt mee', async (_, body, expected) => {
+    ['VALIDATION by zod', { onbekend: 1 }, [400, 'VALIDATION']],
+    ['VALIDATION by invalid JSON', '{broken', [400, 'VALIDATION']],
+    ['an error in the handler', { fout: true }, [500, 'INTERNAL_ERROR']],
+  ] as const)('AC-4: %s counts', async (_, body, expected) => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const { browser, userId } = await signedIn('user');
     const send = () =>
@@ -164,7 +164,7 @@ describe('rate limit (spec rate-limit)', () => {
     error.mockRestore();
   });
 
-  test('AC-4 en verboden rol: een user op /api/accounts krijgt FORBIDDEN, daarna RATE_LIMITED (lezen)', async () => {
+  test('AC-4 and forbidden role: a user on /api/accounts gets FORBIDDEN, then RATE_LIMITED (read)', async () => {
     const { browser } = await signedIn('user');
     for (let i = 0; i < LIMITS.lezen; i += 1) {
       expect(await outcome(await browser.get('/api/accounts'))).toStrictEqual([403, 'FORBIDDEN']);
@@ -172,16 +172,16 @@ describe('rate limit (spec rate-limit)', () => {
     expect(await outcome(await browser.get('/api/accounts'))).toStrictEqual([429, 'RATE_LIMITED']);
   });
 
-  test('verboden rol op een dure route: een user op uitnodigen krijgt FORBIDDEN, daarna RATE_LIMITED (duur)', async () => {
+  test('forbidden role on an expensive route: a user on inviting gets FORBIDDEN, then RATE_LIMITED (expensive)', async () => {
     const { browser } = await signedIn('user');
-    const invite = () => browser.post('/api/accounts/invite', { naam: 'X', email: uniqueEmail('nooit'), rol: 'user' });
+    const invite = () => browser.post('/api/accounts/invite', { naam: 'X', email: uniqueEmail('never'), rol: 'user' });
     for (let i = 0; i < LIMITS.duur; i += 1) expect(await outcome(await invite())).toStrictEqual([403, 'FORBIDDEN']);
     expect(await outcome(await invite())).toStrictEqual([429, 'RATE_LIMITED']);
     // Another category has its own counter.
     expect(await outcome(await browser.post('/api/test/rate-limit'))).toStrictEqual([200, 'ok']);
   });
 
-  test('rate-limit/AC-5: een GET draait read only en krijgt RATE_LIMITED na de grens van lezen', async () => {
+  test('rate-limit/AC-5: a GET runs read only and gets RATE_LIMITED after the read limit', async () => {
     const { browser } = await signedIn('user');
     for (let i = 0; i < LIMITS.lezen; i += 1) {
       const response = await browser.get('/api/test/read-only');
@@ -193,7 +193,7 @@ describe('rate limit (spec rate-limit)', () => {
     expect(await outcome(await browser.get('/api/me'))).toStrictEqual([429, 'RATE_LIMITED']);
   });
 
-  test('racetest: van twee gelijktijdige verzoeken op de laatste vrije plek slaagt er precies één', async () => {
+  test('race test: of two simultaneous requests for the last free slot exactly one succeeds', async () => {
     const { browser } = await signedIn('user');
     for (let i = 0; i < LIMITS.schrijven - 1; i += 1) await browser.post('/api/test/rate-limit');
 
@@ -206,7 +206,7 @@ describe('rate limit (spec rate-limit)', () => {
   });
 });
 
-test('database onbereikbaar tijdens de telling: INTERNAL_ERROR, nooit doorlaten zonder telling (fail closed)', async () => {
+test('database unreachable during the count: INTERNAL_ERROR, never let through without a count (fail closed)', async () => {
   const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
   // The real URL with a port where nothing listens: connecting fails right away.
   const unreachable = new URL(required('DATABASE_URL'));
@@ -228,7 +228,7 @@ test('database onbereikbaar tijdens de telling: INTERNAL_ERROR, nooit doorlaten 
   );
   const session = {
     userId: UserId.parse('u-fail-closed'),
-    sessionId: 'sessie-x',
+    sessionId: 'session-x',
     sessionStrength: 'password',
     name: 'X',
     email: 'x@test.local',

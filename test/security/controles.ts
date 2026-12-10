@@ -130,12 +130,12 @@ async function kolomProblemen(spelers: Spelers, tabel: string, doel: UpdateDoel)
   const mag = okSchema.safeParse(recht.rijen[0]);
   if (!bestaatKolom.success || !bestaatKolom.data.ok) {
     return [
-      `${tabel}: kolom ${doel.kolom} uit ${doel.bron} bestaat niet in ${tabel}; gebruik de kolomnaam (test/security/resources.ts)`,
+      `${tabel}: column ${doel.kolom} from ${doel.bron} does not exist in ${tabel}; use the column name (test/security/resources.ts)`,
     ];
   }
   if (!mag.success || !mag.data.ok) {
     return [
-      `${tabel}: B heeft geen UPDATE-recht op '${doel.kolom}': kies een updatebare kolom in ${doel.bron} (test/security/resources.ts)`,
+      `${tabel}: B has no UPDATE privilege on '${doel.kolom}': choose an updatable column in ${doel.bron} (test/security/resources.ts)`,
     ];
   }
   return [];
@@ -152,16 +152,16 @@ async function bRaaktNiets(spelers: Spelers, tabel: string, doel: UpdateDoel | u
   const problemen = doel === undefined ? [] : await kolomProblemen(spelers, tabel, doel);
   const pogingen: [string, SQL][] = [['select', sql`select id from ${sql.raw(tabel)}`]];
   if (doel !== undefined && problemen.length === 0) {
-    const nieuw = typeof doel.waarde === 'string' ? `${doel.waarde}-door-b` : doel.waarde;
+    const nieuw = typeof doel.waarde === 'string' ? `${doel.waarde}-by-b` : doel.waarde;
     pogingen.push(['update', sql`update ${sql.raw(tabel)} set ${sql.identifier(doel.kolom)} = ${nieuw}`]);
   }
   pogingen.push(['delete', sql`delete from ${sql.raw(tabel)}`]);
   for (const [actie, statement] of pogingen) {
     const poging = await probeer(spelers.db, spelers.B, statement);
     if (poging.aantal > 0) {
-      problemen.push(`${tabel}: B raakt via ${actie} ${String(poging.aantal)} rij(en) van A`);
+      problemen.push(`${tabel}: B touches via ${actie} ${String(poging.aantal)} row(s) of A`);
     } else if (poging.bericht !== undefined && (poging.pg !== '42501' || actie === 'update')) {
-      problemen.push(`${tabel}: B ${actie} gaf een onverwachte fout: ${poging.bericht}`);
+      problemen.push(`${tabel}: B ${actie} gave an unexpected error: ${poging.bericht}`);
     }
   }
   return problemen;
@@ -178,18 +178,18 @@ export type Updaterecht =
 export function updaterechtUit(tabel: string, poging: Poging): Updaterecht {
   const onbekend = (reden: string): Updaterecht => ({
     uitkomst: 'onbekend',
-    probleem: `${tabel}: updaterecht niet vast te stellen: ${reden}`,
+    probleem: `${tabel}: update privilege cannot be determined: ${reden}`,
   });
   if (poging.bericht !== undefined || poging.pg !== undefined) {
-    return onbekend(poging.bericht ?? `de catalogusvraag gaf fout ${String(poging.pg)}`);
+    return onbekend(poging.bericht ?? `the catalogue query gave error ${String(poging.pg)}`);
   }
   const [rij] = poging.rijen;
   if (rij === undefined || poging.rijen.length !== 1) {
-    return onbekend(`de catalogusvraag gaf ${String(poging.rijen.length)} rijen, verwacht 1`);
+    return onbekend(`the catalogue query gave ${String(poging.rijen.length)} rows, expected 1`);
   }
   const ok = new Map(Object.entries(rij)).get('ok');
   if (typeof ok !== 'boolean') {
-    return onbekend(`de catalogusvraag gaf geen boolean (${ok === null ? 'null' : typeof ok})`);
+    return onbekend(`the catalogue query gave no boolean (${ok === null ? 'null' : typeof ok})`);
   }
   return { uitkomst: ok ? 'recht' : 'geen-recht' };
 }
@@ -211,7 +211,7 @@ async function updateDeel(spelers: Spelers, tabel: string, regel: ResourceRegel)
   if (recht.uitkomst === 'onbekend') return { problemen: [recht.probleem], meldingen: [], doel: undefined };
   if (recht.uitkomst === 'recht') {
     const doel = updateDoel(regel);
-    const ontbreekt = `${tabel}: sample.update ontbreekt of is leeg: de app-rol heeft UPDATE-recht, kies een updatebare kolom in sample.update of sample.updateRij (test/security/resources.ts)`;
+    const ontbreekt = `${tabel}: sample.update is missing or empty: the app role has UPDATE privilege, choose an updatable column in sample.update or sample.updateRij (test/security/resources.ts)`;
     return { problemen: doel === undefined ? [ontbreekt] : [], meldingen: [], doel };
   }
   // No privilege: sample.update is not needed. Stricter than just skipping: an update without where must fail for A and
@@ -219,9 +219,9 @@ async function updateDeel(spelers: Spelers, tabel: string, regel: ResourceRegel)
   const problemen: string[] = [];
   for (const wie of ['A', 'B'] as const) {
     const poging = await probeer(spelers.db, spelers[wie], sql`update ${sql.raw(tabel)} set id = id`);
-    problemen.push(...verwachtGeenRecht(`${tabel}: ${wie} update zonder UPDATE-recht`, poging));
+    problemen.push(...verwachtGeenRecht(`${tabel}: ${wie} update without UPDATE privilege`, poging));
   }
-  const melding = `${tabel}: de app-rol heeft geen UPDATE-recht; de update-proef is overgeslagen (select en delete door B lopen wel)`;
+  const melding = `${tabel}: the app role has no UPDATE privilege; the update trial was skipped (select and delete by B do run)`;
   return { problemen, meldingen: [melding], doel: undefined };
 }
 
@@ -231,17 +231,17 @@ async function eigenTabelVerslag(spelers: Spelers, tabel: string, regel: Resourc
   const gemaakt = await probeer(spelers.db, spelers.A, insertSql(tabel, rij));
   const id = idUit(gemaakt);
   if (id === undefined) {
-    problemen.push(`${tabel}: A kan geen eigen rij maken (${gemaakt.bericht ?? 'geen rij teruggekregen'})`);
+    problemen.push(`${tabel}: A cannot create its own row (${gemaakt.bericht ?? 'no row returned'})`);
     return { problemen, meldingen };
   }
   const voor = await probeer(spelers.db, spelers.A, rijSql(tabel, id));
   if (voor.rijen.length !== 1) {
-    problemen.push(`${tabel}: A ziet de eigen rij niet terug (select-policy ontbreekt of is te streng)`);
+    problemen.push(`${tabel}: A does not see its own row back (select policy missing or too strict)`);
     return { problemen, meldingen };
   }
   problemen.push(...(await bRaaktNiets(spelers, tabel, doel)));
   const na = await probeer(spelers.db, spelers.A, rijSql(tabel, id));
-  if (!isDeepStrictEqual(voor.rijen, na.rijen)) problemen.push(`${tabel}: de rij van A is veranderd door B`);
+  if (!isDeepStrictEqual(voor.rijen, na.rijen)) problemen.push(`${tabel}: the row of A was changed by B`);
   return { problemen, meldingen };
 }
 
@@ -255,7 +255,7 @@ export async function tabelEigenaarVerslag(spelers: Spelers, resources: Resource
   for (const tabel of await eigenaarTabellen(spelers)) {
     const regel = regelVoor(resources, tabel);
     if (regel === undefined) {
-      problemen.push(`${tabel}: owner-tabel zonder regel in resources (test/security/resources.ts)`);
+      problemen.push(`${tabel}: owner table without an entry in resources (test/security/resources.ts)`);
       continue;
     }
     const verslag = await eigenTabelVerslag(spelers, tabel, regel);
@@ -272,44 +272,44 @@ export async function tabelEigenaarProblemen(spelers: Spelers, resources: Resour
 
 function spoofKolommen(spelers: Spelers): [string, Record<string, unknown>][] {
   return [
-    ['owner_id van B', { owner_id: spelers.B.actor.userId }],
-    ['de eigen owner_id', { owner_id: spelers.A.actor.userId }],
-    ['een zelfgekozen id', { id: randomUUID() }],
-    ['een zelfgekozen created_at', { created_at: new Date().toISOString() }],
+    ['owner_id of B', { owner_id: spelers.B.actor.userId }],
+    ['its own owner_id', { owner_id: spelers.A.actor.userId }],
+    ['a self-chosen id', { id: randomUUID() }],
+    ['a self-chosen created_at', { created_at: new Date().toISOString() }],
   ];
 }
 
 // An attempt that must fail with 42501 (no privilege, or the with check of the policy).
 function verwachtGeenRecht(omschrijving: string, poging: Poging): string[] {
   if (poging.pg === '42501') return [];
-  const uitkomst = poging.bericht === undefined ? 'het lukte' : `fout ${poging.pg ?? '?'}: ${poging.bericht}`;
-  return [`${omschrijving}: ${uitkomst}, verwacht 42501`];
+  const uitkomst = poging.bericht === undefined ? 'it succeeded' : `error ${poging.pg ?? '?'}: ${poging.bericht}`;
+  return [`${omschrijving}: ${uitkomst}, expected 42501`];
 }
 
 async function spoofTabelProblemen(spelers: Spelers, tabel: string, regel: ResourceRegel): Promise<string[]> {
   const rij = regel.sample.rij ?? regel.sample.create;
   // First the own row: an attempt that wrongly succeeds then hits the unique index and still stays visible as a problem.
   const id = idUit(await probeer(spelers.db, spelers.A, insertSql(tabel, rij)));
-  if (id === undefined) return [`${tabel}: A kan geen eigen rij maken om te wijzigen`];
+  if (id === undefined) return [`${tabel}: A cannot create its own row to change`];
   const voor = await probeer(spelers.db, spelers.A, rijSql(tabel, id));
   const problemen: string[] = [];
   for (const [naam, extra] of spoofKolommen(spelers)) {
     const poging = await probeer(spelers.db, spelers.A, insertSql(tabel, { ...rij, ...extra }));
-    problemen.push(...verwachtGeenRecht(`${tabel}: A insert met ${naam}`, poging));
+    problemen.push(...verwachtGeenRecht(`${tabel}: A insert with ${naam}`, poging));
   }
   for (const [naam, extra] of spoofKolommen(spelers)) {
     const [kolom, waarde] = Object.entries(extra)[0] ?? [];
     if (kolom === undefined) continue;
     const wijzig = sql`update ${sql.raw(tabel)} set ${sql.identifier(kolom)} = ${waarde} where id = ${id} returning id`;
     problemen.push(
-      ...verwachtGeenRecht(`${tabel}: A update met ${naam}`, await probeer(spelers.db, spelers.A, wijzig)),
+      ...verwachtGeenRecht(`${tabel}: A update with ${naam}`, await probeer(spelers.db, spelers.A, wijzig)),
     );
   }
   const na = await probeer(spelers.db, spelers.A, rijSql(tabel, id));
   if (!isDeepStrictEqual(voor.rijen, na.rijen))
-    problemen.push(`${tabel}: de rij van A is veranderd door een mislukte poging`);
+    problemen.push(`${tabel}: the row of A was changed by a failed attempt`);
   const bZiet = await probeer(spelers.db, spelers.B, sql`select id from ${sql.raw(tabel)}`);
-  if (bZiet.rijen.length > 0) problemen.push(`${tabel}: B ziet een rij na de pogingen van A`);
+  if (bZiet.rijen.length > 0) problemen.push(`${tabel}: B sees a row after the attempts of A`);
   return problemen;
 }
 
@@ -320,7 +320,7 @@ export async function spoofDbProblemen(spelers: Spelers, resources: Resources): 
   for (const tabel of await eigenaarTabellen(spelers)) {
     const regel = regelVoor(resources, tabel);
     if (regel === undefined) {
-      problemen.push(`${tabel}: owner-tabel zonder regel in resources (test/security/resources.ts)`);
+      problemen.push(`${tabel}: owner table without an entry in resources (test/security/resources.ts)`);
     } else {
       problemen.push(...(await spoofTabelProblemen(spelers, tabel, regel)));
     }
@@ -345,23 +345,23 @@ export function classificatieProblemen(inventaris: Inventaris): string[] {
   const geclassificeerd = new Set(Object.keys(classificatie));
   const ontbreekt = inventaris.routes
     .filter((label) => !geclassificeerd.has(label))
-    .map((label) => `route '${label}' staat niet in routeClassificatie (test/security/resources.ts)`);
+    .map((label) => `route '${label}' is not in routeClassificatie (test/security/resources.ts)`);
   const zonderResource = Object.entries(classificatie).flatMap(([label, klasse]) =>
     klasse.scope === 'eigenaar' && !Object.hasOwn(resources, klasse.resource)
       ? [
-          `route '${label}' wijst naar resource '${klasse.resource}', die niet in resources staat (test/security/resources.ts)`,
+          `route '${label}' points to resource '${klasse.resource}', which is not in resources (test/security/resources.ts)`,
         ]
       : [],
   );
   const zonderRegel = inventaris.eigenaarTabellen
     .filter((tabel) => regelVoor(resources, tabel) === undefined)
-    .map((tabel) => `owner-tabel '${tabel}' heeft geen regel in resources (test/security/resources.ts)`);
+    .map((tabel) => `owner table '${tabel}' has no entry in resources (test/security/resources.ts)`);
   const verouderd = Object.keys(classificatie)
     .filter((label) => !inventaris.routes.includes(label))
-    .map((label) => `routeClassificatie bevat '${label}', maar die route staat niet in het register`);
+    .map((label) => `routeClassificatie holds '${label}', but that route is not in the registry`);
   const zonderTweede = Object.entries(resources)
     .filter(([, regel]) => !tweedeSample.safeParse(regel.sample).success)
-    .map(([naam]) => `${naam}: sample.createTweede ontbreekt; twee rijen per eigenaar zijn vereist voor paginering`);
+    .map(([naam]) => `${naam}: sample.createTweede is missing; two rows per owner are required for pagination`);
   return [...ontbreekt, ...verouderd, ...zonderResource, ...zonderRegel, ...zonderTweede];
 }
 
@@ -375,7 +375,7 @@ export interface ContractRoute {
 export function strictProblemen(lijst: readonly ContractRoute[]): string[] {
   return lijst
     .filter(({ contract }) => contract.input.def.catchall?._zod.def.type !== 'never')
-    .map(({ contract }) => `route '${contract.method} ${contract.path}': input is niet strict`);
+    .map(({ contract }) => `route '${contract.method} ${contract.path}': input is not strict`);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -410,7 +410,7 @@ export function echteZender(t: SecurityFixtures, rol: Role = 'user'): Zender {
   return async (wie, aanroep) => {
     const label = `${aanroep.method} ${aanroep.pad}`;
     const route = routes.find((kandidaat) => routeLabel(kandidaat) === label);
-    if (route === undefined) throw new Error(`route '${label}' staat niet in het register`);
+    if (route === undefined) throw new Error(`route '${label}' is not in the registry`);
     const actor = await (wie === 'A' ? t.A(rol) : t.B(rol));
     return t.stuurMetBrowser(actor.browser, route, { sample: { params: aanroep.params, invoer: aanroep.invoer } });
   };
@@ -432,7 +432,7 @@ const pagina = z.object({ items: z.array(z.unknown()), nextCursor: z.string().nu
 
 function labelVan(ctx: Context, actie: Actie): string {
   const label = ctx.kaart.get(actie);
-  if (label === undefined) throw new Error(`${ctx.naam}: geen route met actie '${actie}' in de classificatie`);
+  if (label === undefined) throw new Error(`${ctx.naam}: no route with action '${actie}' in the classification`);
   return label;
 }
 
@@ -440,7 +440,7 @@ function idParameter(label: string): string {
   const namen = padParameters(splitsLabel(label).pad);
   const [naam] = namen;
   if (namen.length !== 1 || naam === undefined)
-    throw new Error(`${label}: verwacht precies één padparameter voor het id`);
+    throw new Error(`${label}: expected exactly one path parameter for the id`);
   return naam;
 }
 
@@ -459,10 +459,10 @@ async function maakRij(ctx: Context, wie: Wie, sample: 'create' | 'createTweede'
   const gelezen = idSchema.safeParse(antwoord.json);
   if (antwoord.status !== 200 || !gelezen.success) {
     throw new Error(
-      `${ctx.naam}: ${wie} kon geen rij maken met sample.${sample} (${String(antwoord.status)} ${antwoord.tekst.slice(0, 160)})`,
+      `${ctx.naam}: ${wie} could not create a row with sample.${sample} (${String(antwoord.status)} ${antwoord.tekst.slice(0, 160)})`,
     );
   }
-  if (ctx.ids[wie].includes(gelezen.data.id)) throw new Error(`${ctx.naam}: create gaf tweemaal hetzelfde id`);
+  if (ctx.ids[wie].includes(gelezen.data.id)) throw new Error(`${ctx.naam}: create gave the same id twice`);
   ctx.ids[wie].push(gelezen.data.id);
   await rondAf(ctx, { wie, id: gelezen.data.id, antwoord: antwoord.json });
 }
@@ -475,7 +475,7 @@ async function rondAf(
   const { afronden } = ctx.regel;
   if (afronden === undefined) return;
   const { fetch } = ctx.o;
-  if (fetch === undefined) throw new Error(`${ctx.naam}: afronden vraagt EigenaarOpzet.fetch (de app van de fixtures)`);
+  if (fetch === undefined) throw new Error(`${ctx.naam}: afronden needs EigenaarOpzet.fetch (the app of the fixtures)`);
   await afronden({ id, antwoord, fetch, zend: (aanroep) => ctx.o.zend(wie, { ...aanroep }) });
 }
 
@@ -492,14 +492,14 @@ function lijstQVan(o: EigenaarOpzet, naam: string, label: string): z.core.$ZodTy
   const route = o.routes.find(({ contract }) => `${contract.method} ${contract.path}` === label);
   if (route === undefined) {
     throw new ContractProbleem(
-      `${naam}: het contract van de lijstroute '${label}' ontbreekt in de routes van de opzet (EigenaarOpzet.routes)`,
+      `${naam}: the contract of the list route '${label}' is missing from the routes of the setup (EigenaarOpzet.routes)`,
     );
   }
   const velden = new Map<string, unknown>(Object.entries(route.contract.input.shape));
   const limit = velden.get('limit');
   if (!isZodType(limit) || !z.safeParse(limit, 1).success) {
     throw new ContractProbleem(
-      `${naam}: het lijstcontract '${label}' kent geen limit; geef defineListSearch een pageSize (spec suite-volgt-contract)`,
+      `${naam}: the list contract '${label}' has no limit; give defineListSearch a pageSize (spec suite-volgt-contract)`,
     );
   }
   const q = velden.get('q');
@@ -509,17 +509,17 @@ function lijstQVan(o: EigenaarOpzet, naam: string, label: string): z.core.$ZodTy
 // Preparing a resource: the routes per action, and always two different rows for A and for B.
 async function bereid(o: EigenaarOpzet, naam: string): Promise<Context> {
   const regel = Object.entries(o.resources).find(([sleutel]) => sleutel === naam)?.[1];
-  if (regel === undefined) throw new Error(`resource '${naam}' staat niet in resources (test/security/resources.ts)`);
-  if (!tweedeSample.safeParse(regel.sample).success) throw new Error(`${naam}: sample.createTweede ontbreekt`);
+  if (regel === undefined) throw new Error(`resource '${naam}' is not in resources (test/security/resources.ts)`);
+  if (!tweedeSample.safeParse(regel.sample).success) throw new Error(`${naam}: sample.createTweede is missing`);
   const kaart = new Map<Actie, string>();
   for (const [label, klasse] of Object.entries(o.classificatie)) {
     if (klasse.scope !== 'eigenaar' || klasse.resource !== naam) continue;
-    if (kaart.has(klasse.actie)) throw new Error(`${naam}: twee routes met actie '${klasse.actie}' (${label})`);
+    if (kaart.has(klasse.actie)) throw new Error(`${naam}: two routes with action '${klasse.actie}' (${label})`);
     kaart.set(klasse.actie, label);
   }
   const lijstLabel = kaart.get('list');
-  if (lijstLabel === undefined) throw new Error(`${naam}: geen route met actie 'list' in de classificatie`);
-  if (lijstLabel !== regel.lijst) throw new Error(`${naam}: lijst '${regel.lijst}' is niet de list-route`);
+  if (lijstLabel === undefined) throw new Error(`${naam}: no route with action 'list' in the classification`);
+  if (lijstLabel !== regel.lijst) throw new Error(`${naam}: list '${regel.lijst}' is not the list route`);
   const ctx: Context = { o, naam, regel, kaart, lijstQ: lijstQVan(o, naam, lijstLabel), ids: { A: [], B: [] } };
   for (const wie of ['A', 'B'] as const) {
     await maakRij(ctx, wie, 'create');
@@ -539,15 +539,15 @@ async function lijstItems(ctx: Context, wie: Wie, extra: Readonly<Record<string,
     const antwoord = await stuur(ctx, wie, { actie: 'list', invoer });
     const gelezen = pagina.safeParse(antwoord.json);
     if (antwoord.status !== 200 || !gelezen.success) {
-      throw new Error(`${ctx.naam}: lijst als ${wie} gaf ${String(antwoord.status)} ${antwoord.tekst.slice(0, 160)}`);
+      throw new Error(`${ctx.naam}: list as ${wie} gave ${String(antwoord.status)} ${antwoord.tekst.slice(0, 160)}`);
     }
     paginas.push(gelezen.data.items);
     cursor = gelezen.data.nextCursor ?? undefined;
     if (cursor !== undefined && gezien.has(cursor))
-      throw new Error(`${ctx.naam}: de lijst herhaalt een cursor (niet-terminerende paginering)`);
+      throw new Error(`${ctx.naam}: the list repeats a cursor (non-terminating pagination)`);
     if (cursor !== undefined) gezien.add(cursor);
   } while (cursor !== undefined && paginas.length < MAX_PAGINAS);
-  if (cursor !== undefined) throw new Error(`${ctx.naam}: de lijst eindigt niet na ${String(MAX_PAGINAS)} pagina's`);
+  if (cursor !== undefined) throw new Error(`${ctx.naam}: the list does not end after ${String(MAX_PAGINAS)} pages`);
   return paginas;
 }
 
@@ -568,14 +568,14 @@ function zoekVariant(ctx: Context): { readonly q?: string; readonly problemen: s
   if (q === undefined) {
     return {
       problemen: [
-        `${ctx.naam}: het lijstcontract '${ctx.regel.lijst}' kent q, maar sample.create heeft geen tekstwaarde; de zoekvariant is niet geprobeerd (test/security/resources.ts)`,
+        `${ctx.naam}: the list contract '${ctx.regel.lijst}' has q, but sample.create has no text value; the search variant was not tried (test/security/resources.ts)`,
       ],
     };
   }
   if (z.safeParse(ctx.lijstQ, q).success) return { q, problemen: [] };
   return {
     problemen: [
-      `${ctx.naam}: het lijstcontract '${ctx.regel.lijst}' weigert in q de zoekterm uit sample.create; de zoekvariant is niet geprobeerd (test/security/resources.ts)`,
+      `${ctx.naam}: the list contract '${ctx.regel.lijst}' refuses in q the search term from sample.create; the search variant was not tried (test/security/resources.ts)`,
     ],
   };
 }
@@ -584,10 +584,10 @@ function zoekVariant(ctx: Context): { readonly q?: string; readonly problemen: s
 // (#813).
 async function zoektermProblemen(ctx: Context, q: string): Promise<string[]> {
   const [eigen] = ctx.ids.A;
-  if (eigen === undefined) throw new Error(`${ctx.naam}: A heeft geen rij`);
+  if (eigen === undefined) throw new Error(`${ctx.naam}: A has no row`);
   if (idsUit(await lijstItems(ctx, 'A', { q })).includes(eigen)) return [];
   return [
-    `${ctx.naam}: de lijst van A met q '${q}' vindt de rij uit sample.create niet, dus de zoekvariant bewijst niets; zet het doorzochte veld als eerste tekstwaarde in sample.create (test/security/resources.ts)`,
+    `${ctx.naam}: the list of A with q '${q}' does not find the row from sample.create, so the search variant proves nothing; put the searched field as the first text value in sample.create (test/security/resources.ts)`,
   ];
 }
 
@@ -604,16 +604,16 @@ async function zoekEscapeProblemen(ctx: Context): Promise<string[]> {
     tekens.some((teken) => eerste.includes(teken) || !tweede.includes(teken))
   ) {
     return [
-      `${ctx.naam}: gebruik in de eerste tekstwaarde van sample.create geen % of _ en in die van sample.createTweede beide tekens (test/security/resources.ts)`,
+      `${ctx.naam}: use no % or _ in the first text value of sample.create and both characters in that of sample.createTweede (test/security/resources.ts)`,
     ];
   }
 
   const verwacht = [ctx.ids.A[1]];
   const problemen: string[] = [];
   for (const q of tekens) {
-    const omschrijving = `${ctx.naam}: zoekterm '${q}'`;
+    const omschrijving = `${ctx.naam}: search term '${q}'`;
     if (!z.safeParse(lijstQ, q).success) {
-      problemen.push(`${omschrijving} wordt geweigerd door het lijstcontract '${ctx.regel.lijst}'`);
+      problemen.push(`${omschrijving} is refused by the list contract '${ctx.regel.lijst}'`);
       continue;
     }
     problemen.push(
@@ -621,9 +621,7 @@ async function zoekEscapeProblemen(ctx: Context): Promise<string[]> {
         const ids = idsUit(await lijstItems(ctx, 'A', { q }));
         return isDeepStrictEqual(ids, verwacht)
           ? []
-          : [
-              `${omschrijving} gaf ${String(ids.length)} rij(en); verwacht alleen de rij uit sample.createTweede, één keer`,
-            ];
+          : [`${omschrijving} gave ${String(ids.length)} row(s); expected only the row from sample.createTweede, once`];
       })),
     );
   }
@@ -633,10 +631,10 @@ async function zoekEscapeProblemen(ctx: Context): Promise<string[]> {
 // The list of B holds nothing of A: plain, with q equal to a value of A, and across several pages.
 async function lijstProblemen(ctx: Context): Promise<string[]> {
   const { q, problemen } = zoekVariant(ctx);
-  const varianten: [string, Record<string, unknown>][] = [['zonder zoekterm', {}]];
+  const varianten: [string, Record<string, unknown>][] = [['without a search term', {}]];
   if (q !== undefined) {
     problemen.push(...(await zoektermProblemen(ctx, q)));
-    varianten.push(['met q gelijk aan een waarde van A', { q }]);
+    varianten.push(['with q equal to a value of A', { q }]);
   }
   for (const [omschrijving, extra] of varianten) {
     const paginas = await lijstItems(ctx, 'B', extra);
@@ -644,12 +642,12 @@ async function lijstProblemen(ctx: Context): Promise<string[]> {
     const vreemd = ids.filter((id) => !ctx.ids.B.includes(id));
     if (vreemd.length > 0)
       problemen.push(
-        `${ctx.naam}: de lijst van B ${omschrijving} bevat ${String(vreemd.length)} rij(en) die niet van B zijn`,
+        `${ctx.naam}: the list of B ${omschrijving} holds ${String(vreemd.length)} row(s) that are not B's`,
       );
     if (ctx.ids.A.some((id) => ids.includes(id)))
-      problemen.push(`${ctx.naam}: de lijst van B ${omschrijving} bevat een rij van A`);
+      problemen.push(`${ctx.naam}: the list of B ${omschrijving} holds a row of A`);
     if (extra.q === undefined && ctx.ids.B.length > 1 && paginas.length < 2) {
-      problemen.push(`${ctx.naam}: de lijst met limit 1 gaf geen tweede pagina; de cursor is niet geprobeerd`);
+      problemen.push(`${ctx.naam}: the list with limit 1 gave no second page; the cursor was not tried`);
     }
   }
   return problemen;
@@ -660,11 +658,11 @@ function nietGevonden(naam: string, actie: Actie, antwoorden: { echt: Antwoord; 
   const problemen: string[] = [];
   if (echt.status !== 404 || codeVan(echt) !== 'NOT_FOUND') {
     problemen.push(
-      `${naam}: B ${actie} op een rij van A gaf ${String(echt.status)} ${codeVan(echt) ?? '?'}, verwacht 404 NOT_FOUND`,
+      `${naam}: B ${actie} on a row of A gave ${String(echt.status)} ${codeVan(echt) ?? '?'}, expected 404 NOT_FOUND`,
     );
   }
   if (echt.status !== onbekend.status || !isDeepStrictEqual(zonderRequestId(echt), zonderRequestId(onbekend))) {
-    problemen.push(`${naam}: B ${actie} op een rij van A geeft een ander antwoord dan op een onbekend id (enumeratie)`);
+    problemen.push(`${naam}: B ${actie} on a row of A gives a different response than on an unknown id (enumeration)`);
   }
   return problemen;
 }
@@ -672,12 +670,12 @@ function nietGevonden(naam: string, actie: Actie, antwoorden: { echt: Antwoord; 
 // B uses the id of A for read, update and delete: 404, equal to the response to an unknown id.
 async function idProblemen(ctx: Context): Promise<string[]> {
   const [aId] = ctx.ids.A;
-  if (aId === undefined) throw new Error(`${ctx.naam}: A heeft geen rij`);
+  if (aId === undefined) throw new Error(`${ctx.naam}: A has no row`);
   const problemen: string[] = [];
   for (const actie of ['read', 'update', 'delete'] as const) {
     if (!ctx.kaart.has(actie)) continue;
     const invoer = actie === 'update' ? ctx.regel.sample.update : {};
-    if (invoer === undefined) throw new Error(`${ctx.naam}: sample.update ontbreekt (test/security/resources.ts)`);
+    if (invoer === undefined) throw new Error(`${ctx.naam}: sample.update is missing (test/security/resources.ts)`);
     const echt = await stuur(ctx, 'B', { actie, id: aId, invoer });
     const onbekend = await stuur(ctx, 'B', { actie, id: randomUUID(), invoer });
     problemen.push(...nietGevonden(ctx.naam, actie, { echt, onbekend }));
@@ -698,12 +696,10 @@ async function resourceProblemen(o: EigenaarOpzet, naam: string): Promise<string
     const voor = await rijenVanA(ctx);
     const problemen: string[] = [];
     if (voor.length !== ctx.ids.A.length) {
-      problemen.push(
-        `${naam}: A ziet ${String(voor.length)} rijen in de lijst maar maakte er ${String(ctx.ids.A.length)}`,
-      );
+      problemen.push(`${naam}: A sees ${String(voor.length)} rows in the list but created ${String(ctx.ids.A.length)}`);
     }
     problemen.push(...(await idProblemen(ctx)), ...(await lijstProblemen(ctx)));
-    if (!isDeepStrictEqual(voor, await rijenVanA(ctx))) problemen.push(`${naam}: de rijen van A zijn veranderd door B`);
+    if (!isDeepStrictEqual(voor, await rijenVanA(ctx))) problemen.push(`${naam}: the rows of A were changed by B`);
     return problemen;
   });
   return [...zoekproblemen, ...eigenaarschap];
@@ -719,7 +715,7 @@ async function bewaakt(naam: string, werk: () => Promise<string[]>): Promise<str
     return await werk();
   } catch (error) {
     if (error instanceof ContractProbleem) return [error.message];
-    return [`${naam}: controle afgebroken: ${foutTekst(error)}`];
+    return [`${naam}: check aborted: ${foutTekst(error)}`];
   }
 }
 
@@ -738,7 +734,7 @@ async function verwachtValidatie(ctx: Context, wie: Wie, poging: Parameters<type
   if (antwoord.status === 400 && codeVan(antwoord) === 'VALIDATION') return [];
   const velden = Object.keys(poging.invoer ?? {}).join(', ');
   return [
-    `${ctx.naam}: ${poging.actie} met velden (${velden}) gaf ${String(antwoord.status)} ${codeVan(antwoord) ?? '?'}, verwacht 400 VALIDATION`,
+    `${ctx.naam}: ${poging.actie} with fields (${velden}) gave ${String(antwoord.status)} ${codeVan(antwoord) ?? '?'}, expected 400 VALIDATION`,
   ];
 }
 
@@ -748,7 +744,7 @@ async function geldigeBasis(ctx: Context, doel: Parameters<typeof stuur>[2]): Pr
   const antwoord = await stuur(ctx, 'A', doel);
   if (antwoord.status === 200) return [];
   return [
-    `${ctx.naam}: ${doel.actie} zonder spoof-veld gaf ${String(antwoord.status)} ${codeVan(antwoord) ?? '?'}; sample.spoof/sample.update moet een geldige input zijn (test/security/resources.ts)`,
+    `${ctx.naam}: ${doel.actie} without a spoof field gave ${String(antwoord.status)} ${codeVan(antwoord) ?? '?'}; sample.spoof/sample.update must be a valid input (test/security/resources.ts)`,
   ];
 }
 
@@ -757,7 +753,7 @@ async function spoofResourceProblemen(o: EigenaarOpzet, naam: string): Promise<s
   const { spoof } = ctx.regel.sample;
   const update = ctx.regel.sample.update ?? {};
   if (spoof === undefined)
-    throw new Error(`${naam}: sample.spoof ontbreekt, een geldige en unieke create-input (test/security/resources.ts)`);
+    throw new Error(`${naam}: sample.spoof is missing, a valid and unique create input (test/security/resources.ts)`);
   const [aId] = ctx.ids.A;
   const metUpdate = aId !== undefined && ctx.kaart.has('update');
   const problemen = await geldigeBasis(ctx, { actie: 'create', invoer: spoof });
@@ -772,7 +768,7 @@ async function spoofResourceProblemen(o: EigenaarOpzet, naam: string): Promise<s
     );
   }
   if (!isDeepStrictEqual(voor, await rijenVanA(ctx)))
-    problemen.push(`${naam}: een spoof via de input heeft een rij van A gewijzigd of toegevoegd`);
+    problemen.push(`${naam}: a spoof via the input changed or added a row of A`);
   return problemen;
 }
 
