@@ -117,6 +117,12 @@ describe('vereiste-checks/AC-1: het register volgt requiredChecks', () => {
     }
   });
 
+  test('vereiste-checks/AC-1 gate:slow names pr:verify as the evidence without a runner', () => {
+    const gateSlow = vereist.find((kandidaat) => kandidaat.check === 'gate:slow');
+    expect(gateSlow?.lokaal).toContain('in de runner, R-TOOL-02');
+    expect(gateSlow?.lokaal).toContain('zonder runner: bewijs via pnpm pr:verify <nr>');
+  });
+
   test('vereiste-checks/AC-1 gate:fast noemt pnpm build en kooi.mjs --proef als alleen CI, check:new-resource de kooi-proef', () => {
     const fast = vereist.find((rij) => rij.check === 'gate:fast')?.alleenCi ?? '';
     const resource = vereist.find((rij) => rij.check === 'check:new-resource')?.alleenCi ?? '';

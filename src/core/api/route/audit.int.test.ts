@@ -15,24 +15,24 @@ const audit = defineAuditActions({
 const permissions = definePermissions(baseRoles, { 'notes:write': { roles: ['user', 'admin'] } });
 const { defineContract } = createContracts(permissions);
 
-describe('createRouteKit met de auditacties van een app', () => {
-  test('ctx.audit is getypt op de acties die de app registreerde', () => {
+describe('createRouteKit with the audit actions of an app', () => {
+  test('ctx.audit is typed on the actions the app registered', () => {
     expectTypeOf<AuditAction<typeof audit>>().toEqualTypeOf<'note.archive'>();
     expectTypeOf<RouteContext<object, unknown, typeof audit>['audit']>().parameter(0).toEqualTypeOf<'note.archive'>();
   });
 
-  test('de details van ctx.audit volgen de z.input van het schema van de registratie', () => {
+  test('the details of ctx.audit follow the z.input of the schema of the registration', () => {
     expectTypeOf<AuditDetails<typeof audit, 'note.archive'>>().toEqualTypeOf<{ reason: string }>();
   });
 
-  test('een kit zonder app-acties kent geen enkele sleutel', () => {
+  test('a kit without app actions knows no key at all', () => {
     const none = defineAuditActions({});
 
     expect(Object.keys(none)).toStrictEqual([]);
     expectTypeOf<AuditAction<typeof none>>().toEqualTypeOf<never>();
   });
 
-  test('een route met de auditacties van de app is een gewone route uit defineRoute', () => {
+  test('a route with the audit actions of the app is an ordinary route from defineRoute', () => {
     const { defineRoute } = createRouteKit({ permissions, audit });
     const route = defineRoute(
       defineContract({
@@ -48,8 +48,8 @@ describe('createRouteKit met de auditacties van een app', () => {
     expect(isRouteDef(route)).toBe(true);
   });
 
-  test('het schema van de registratie is te gebruiken door de app zelf (strict)', () => {
-    expect(audit['note.archive'].details.safeParse({ reason: 'dubbel' }).success).toBe(true);
-    expect(audit['note.archive'].details.safeParse({ reason: 'dubbel', extra: 1 }).success).toBe(false);
+  test('the schema of the registration can be used by the app itself (strict)', () => {
+    expect(audit['note.archive'].details.safeParse({ reason: 'duplicate' }).success).toBe(true);
+    expect(audit['note.archive'].details.safeParse({ reason: 'duplicate', extra: 1 }).success).toBe(false);
   });
 });

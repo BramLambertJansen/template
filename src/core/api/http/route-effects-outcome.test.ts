@@ -3,7 +3,7 @@ import { createRouteEffects } from './route-effects.ts';
 
 afterEach(() => vi.restoreAllMocks());
 
-test('zonder bevestigde uitkomst voert een fout geen destructieve cleanup uit', async () => {
+test('without a confirmed outcome an error runs no destructive cleanup', async () => {
   const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
   const effects = createRouteEffects({ requestId: 'unknown-request', route: 'POST /api/accounts/invite' });
   const cleanup = vi.fn(() => Promise.resolve());
@@ -19,7 +19,7 @@ test('zonder bevestigde uitkomst voert een fout geen destructieve cleanup uit', 
   expect(JSON.stringify(log.mock.calls)).not.toMatch(/private@example|sensitive|detail|stack/);
 });
 
-test('een bevestigde commit gevolgd door een fout wordt niet gecompenseerd', async () => {
+test('a confirmed commit followed by an error is not compensated', async () => {
   const effects = createRouteEffects();
   const cleanup = vi.fn(() => Promise.resolve());
   effects.afterRollback(cleanup);

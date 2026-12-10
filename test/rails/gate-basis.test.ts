@@ -111,10 +111,10 @@ function ondiepeKloon(): string {
   return kloon;
 }
 
-const FETCH = 'haal hem op met git fetch origin main (in CI: fetch-depth: 0)';
-const ZONDER_ORIGIN = `geen basis: origin/main ontbreekt of heeft geen merge-base met HEAD; ${FETCH}`;
+const FETCH = 'fetch it with git fetch origin main (in CI: fetch-depth: 0)';
+const ZONDER_ORIGIN = `no base: origin/main is missing or has no merge-base with HEAD; ${FETCH}`;
 const ONDIEP =
-  'geen basis: de kloon is ondiep en HEAD^1 ontbreekt; haal de geschiedenis op met git fetch --unshallow origin (in CI: fetch-depth: 0)';
+  'no base: the clone is shallow and HEAD^1 is missing; fetch the history with git fetch --unshallow origin (in CI: fetch-depth: 0)';
 
 describe('gate-basis/AC-1: een branch met eigen commits vergelijkt met de merge-base', { timeout: 60_000 }, () => {
   function branchMetEigenCommit(): { dir: string; mergeBase: string; head: string } {
@@ -282,7 +282,7 @@ describe('gate-basis/AC-4: zonder bruikbare origin/main is het rood met de hint'
     const { dir } = opMain(2);
     const uit = await vergelijk(dir, 'refs/remotes/upstream/bestaat-niet');
     expect(uit.basis).toBeNull();
-    expect(uit.fout).toBe(`geen basis: upstream/bestaat-niet ontbreekt of heeft geen merge-base met HEAD; ${FETCH}`);
+    expect(uit.fout).toBe(`no base: upstream/bestaat-niet is missing or has no merge-base with HEAD; ${FETCH}`);
   });
 
   test('gate-basis/AC-4: een leesbare origin/main is geen fout (controle op de rode gevallen hierboven)', async () => {
@@ -340,7 +340,7 @@ describe('gate-basis/AC-5: zonder origin/main is pnpm ratchet rood, lokaal en in
     const dir = maakRepo({ register: [] });
     const r = draai(dir, false);
     expect(r.stderr).not.toContain('geen-basis');
-    expect(r.stderr).not.toContain('geen basis:');
+    expect(r.stderr).not.toContain('no base:');
   });
 
   test('gate-basis/AC-5: acToetsMeldingen bestaat niet meer in ac-toets.mjs', async () => {

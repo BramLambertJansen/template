@@ -98,7 +98,7 @@ if startup_out="$(timeout --kill-after=10s 60 docker run --rm --name "${name}-zo
   fail "de image start zonder werkende jobs-verbinding (opstartcontrole ontbreekt)"
 fi
 # Stopped for the right reason: the message of the startup check, without the address of the database (R-SEC-02).
-grep -q 'opstartcontrole: geen verbinding als app_jobs' <<<"$startup_out" \
+grep -q 'opstartcontrole: geen verbinding als app_jobs\|startup check: no connection as app_jobs' <<<"$startup_out" \
   || fail "de image stopte zonder jobs-verbinding, maar niet met de melding van de opstartcontrole"
 ! grep -q 'db.invalid' <<<"$startup_out" || fail "de stopmelding van de opstartcontrole noemt het adres van de database"
 echo "✓ zonder jobs-verbinding stopt de image bij opstart"

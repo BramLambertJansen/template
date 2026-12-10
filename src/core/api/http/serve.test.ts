@@ -29,10 +29,10 @@ function gate(): Gate {
 function slowApp(slow: Gate) {
   return {
     fetch: async (request: Request): Promise<Response> => {
-      if (new URL(request.url).pathname !== '/slow') return new Response('snel');
+      if (new URL(request.url).pathname !== '/slow') return new Response('fast');
       slow.markStarted();
       await slow.released;
-      return new Response('klaar');
+      return new Response('done');
     },
   };
 }
@@ -58,15 +58,15 @@ afterEach(async () => {
 });
 
 describe('startServer', () => {
-  test('luistert op de opgegeven host en een vrije poort', async () => {
+  test('listens on the given host and a free port', async () => {
     vi.spyOn(console, 'info').mockImplementation(() => undefined);
     const { server, url } = await start(slowApp(gate()));
 
     expect(server.port).toBeGreaterThan(0);
-    expect(await (await fetch(url('/'))).text()).toBe('snel');
+    expect(await (await fetch(url('/'))).text()).toBe('fast');
   });
 
-  test('een lopend request maakt af; daarna pas onStopped, en nieuwe verbindingen worden geweigerd', async () => {
+  test('a running request finishes; only then onStopped, and new connections are refused', async () => {
     vi.spyOn(console, 'info').mockImplementation(() => undefined);
     const slow = gate();
     const { server, onStopped, url } = await start(slowApp(slow));
@@ -83,12 +83,12 @@ describe('startServer', () => {
     slow.release();
     const response = await pending;
     expect(response.status).toBe(200);
-    expect(await response.text()).toBe('klaar');
+    expect(await response.text()).toBe('done');
     await stopped;
     expect(onStopped).toHaveBeenCalledOnce();
   });
 
-  test('na de timeout wordt een hangend request afgebroken en stopt de server toch', async () => {
+  test('after the timeout a hanging request is aborted and the server still stops', async () => {
     vi.spyOn(console, 'info').mockImplementation(() => undefined);
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const hanging = gate();
@@ -100,11 +100,11 @@ describe('startServer', () => {
 
     await expect(pending).rejects.toThrow();
     expect(onStopped).toHaveBeenCalledOnce();
-    expect(warn).toHaveBeenCalledWith('API: lopende requests na 50 ms afgebroken');
+    expect(warn).toHaveBeenCalledWith('API: running requests aborted after 50 ms');
     hanging.release();
   });
 
-  test('een bron die niet sluit, houdt het stoppen hooguit de timeout op', async () => {
+  test('a resource that does not close holds up the stop for at most the timeout', async () => {
     vi.spyOn(console, 'info').mockImplementation(() => undefined);
     const server = await startServer(slowApp(gate()), {
       host: '127.0.0.1',
@@ -114,10 +114,10 @@ describe('startServer', () => {
       signals: [],
     });
 
-    await expect(server.stop()).rejects.toThrow('bronnen niet gesloten binnen 50 ms');
+    await expect(server.stop()).rejects.toThrow('resources not closed within 50 ms');
   });
 
-  test('stop() twee keer (tweede signaal) sluit de bronnen één keer', async () => {
+  test('stop() twice (second signal) closes the resources once', async () => {
     vi.spyOn(console, 'info').mockImplementation(() => undefined);
     const { server, onStopped } = await start(slowApp(gate()));
 
@@ -126,7 +126,7 @@ describe('startServer', () => {
     expect(onStopped).toHaveBeenCalledOnce();
   });
 
-  test('faalt als de poort al bezet is', async () => {
+  test('fails when the port is already in use', async () => {
     vi.spyOn(console, 'info').mockImplementation(() => undefined);
     const { server } = await start(slowApp(gate()));
 

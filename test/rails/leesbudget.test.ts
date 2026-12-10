@@ -605,7 +605,7 @@ describe(
       const r = node(dir, ['scripts/kit/ratchet.mjs'], LOKAAL);
       expect(r.status).toBe(1);
       expect(r.uit).toContain('docs:normen:geen-basis');
-      expect(r.uit).toContain('geen basis: ');
+      expect(r.uit).toContain('no base: ');
       expect(r.uit).not.toContain('let op: geen merge-base');
     });
   },
