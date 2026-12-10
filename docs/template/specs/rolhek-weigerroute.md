@@ -80,14 +80,14 @@ n/a — change to existing hooks; no new build pattern.
 - Existing helpers: `werkmappen` facts and `werkmapRoot` (role gate), `globMatch` (`rails/hooks/lib/padtabel.mjs:66`),
   `block` and `lastLines` (workflow).
 - Texts verbatim:
-  - glob: `` `<woord>` kan naar gh wijzen (glob, brace-expansie of POSIX-klasse); verboden, voor elke rol. Route: zet een
-    patroon dat tekst is tussen enkele aanhalingstekens ('dir/*'), beperk het met een extensie (dir/*.ts), of gebruik de
-    Glob- of Grep-tool; zonder die tools: git ls-files '<glob>' `` (spec rolhek-weigerroute/AC-1);
-  - facts: `reviewer: feiten.mjs alleen als node scripts/kit/feiten.mjs … vanuit de werkmaproot, of met het absolute pad
-    naar een werkmap uit git worktree list (<root>/scripts/kit/feiten.mjs) (spec rolhek-weigerroute/AC-2)`;
-  - kit script: `Noemt het commando de bestandsnaam als pad (een test, lint of formattering), dan telt dat als starten (spec
-    rolhek-lezen/AC-17). Route: test of lint de map (pnpm exec vitest run test/scripts, pnpm exec eslint scripts/kit), of
-    lees met de Read-, Grep- of Glob-tool (spec rolhek-weigerroute/AC-3)`;
+  - glob: `` `<word>` can point to gh (glob, brace expansion or POSIX class); forbidden, for every role. Route: put a
+    pattern that is text between single quotes ('dir/*'), narrow it with an extension (dir/*.ts), or use the Glob or
+    Grep tool; without those tools: git ls-files '<glob>' `` (spec rolhek-weigerroute/AC-1);
+  - facts: `reviewer: feiten.mjs only as node scripts/kit/feiten.mjs … from the worktree root, or with the absolute path
+    to a worktree from git worktree list (<root>/scripts/kit/feiten.mjs) (spec rolhek-weigerroute/AC-2)`;
+  - kit script: `If the command names the file name as a path (a test, lint or formatting), that counts as starting it
+    (spec rolhek-lezen/AC-17). Route: test or lint the directory (pnpm exec vitest run test/scripts, pnpm exec eslint
+    scripts/kit), or read with the Read, Grep or Glob tool (spec rolhek-weigerroute/AC-3)`;
   - tester: `Tester: lint en typecheck moeten groen zijn in je eigen testbestanden.` and `Tester: buiten je rol (niet
     blokkerend; meld dit aan de hoofdsessie): <bestanden>`.
 

@@ -9,14 +9,14 @@ beforeEach(() => {
   createTransport.mockClear();
 });
 
-test('de SMTP-timeouts zijn positieve, eindige getallen', () => {
+test('the SMTP timeouts are positive, finite numbers', () => {
   expect(SMTP_TIMEOUTS).toBeDefined();
   const timeouts: Readonly<Record<string, number>> = SMTP_TIMEOUTS;
   expect(Object.keys(timeouts).toSorted()).toStrictEqual(['connectionTimeout', 'greetingTimeout', 'socketTimeout']);
   for (const value of Object.values(timeouts)) expect(Number.isFinite(value) && value > 0).toBe(true);
 });
 
-test('createSmtpMailer geeft url en timeouts als één transportoptie-object door aan nodemailer', () => {
+test('createSmtpMailer passes url and timeouts as one transport options object to nodemailer', () => {
   createSmtpMailer('smtp://localhost:1025', 'app@example.test');
   expect(createTransport).toHaveBeenCalledTimes(1);
   expect(createTransport.mock.calls[0]).toHaveLength(1);

@@ -22,10 +22,10 @@ Facts now:
    `node scripts/kit/bijhalen.mjs main`, update the named paths that the sandbox cannot write with Edit (owner approval), `git diff --quiet -- <paden>`
    and only then `git commit -F <bestand>`; no `add -u`/`-A`/`.`/`commit -a` before that (spec bijhalen, lesson #789; `docs/operations/recepten.md`).
    Before opening the PR (ADR 0101 point 6): search the open lessons the work touches (see step 8 of Cleanup); if
-   the PR resolves one, the description gets `Closes #<nr>` and the section `## Leerpunt` with evidence, so that GitHub closes it at the
+   the PR resolves one, the description gets `Closes #<nr>` and the section `## Lesson` with evidence, so that GitHub closes it at the
    merge. Only in the template itself: in an app `#<nr>` points to an issue of the app, so never a closing
    keyword there; an app PR does not resolve a template lesson, the outcome is `deels` or a comment (step 8).
-   The PR description opens with `## In gewone taal`: three to six sentences without jargon about what was done, why and
+   The PR description opens with `## In plain words`: three to six sentences without jargon about what was done, why and
    what it delivers; the shipping message to the owner also starts with it.
    The existing pre-push hook runs the full `pnpm gate:fast`; do not start it again only for the handover.
    Targeted feedback is not a full green gate. Every PR keeps all CI checks; do not reuse an old result.
@@ -120,7 +120,7 @@ temporary). Steps 1, 2, 6, 7 and 8 do apply.
    list. In the cloud `gh issue` does not work (GraphQL): in the template you use the recipe rows "Search lessons" and
    "View an issue" there (`gh api`, also for the target check below); in an app cloud session `{owner}/{repo}` points to the app,
    so you report that the reconciliation was not possible, leave it to the owner and write nothing to a lesson. The same search already belongs before opening the PR (CI loop step 1). Per touched lesson one outcome: `opgelost`
-   (already handled in the PR with `Closes #<nr>` and `## Leerpunt`; GitHub closed it at the merge; without evidence only a
+   (already handled in the PR with `Closes #<nr>` and `## Lesson`; GitHub closed it at the merge; without evidence only a
    comment; only in the template, in an app a workaround is `deels`), `deels` (comment `deels: <wat gedaan is>; open: <wat nog moet>` with the PR, if needed the body
    shortened to what remains) or `zelfde les opnieuw` (comment with the new reproduction, no new issue). Closing line per
    lesson: the outcome, or "no open lesson touched".
@@ -136,28 +136,28 @@ temporary). Steps 1, 2, 6, 7 and 8 do apply.
    No labels via gh (R-ROLE-08). Closing as not planned, declaring outdated and reopening are done by the owner.
    Also ask (ADR 0081): did a step, check, hook or instruction in this session cost noticeable time, rounds or tokens without catching
    anything, or did you read code that could be much shorter or faster with equal behaviour? Then a lesson with place
-   `Schrappen of vereenvoudigen` and an `Onderbouwing` with the lines `Meting:`, `Overname:` and `Terugval:`.
+   `Remove or simplify` and a `Rationale` with the lines `Metrics:`, `Takeover:` and `Fallback:`.
    The repo is `template.repository` from `.claude/gates.json`, in the template and in an app, just as in the role gate (spec
    template-repo); exactly one `--label leerpunt`, no other form (otherwise the role gate asks).
-   Title `Leerpunt: <soort>: <één zin>`; body in the order of `.github/ISSUE_TEMPLATE/leerpunt.yml`, without app code, app data or secrets:
+   Title `Lesson: <kind>: <one sentence>`; body in the order of `.github/ISSUE_TEMPLATE/leerpunt.yml`, without app code, app data or secrets:
 
    ```text
-   ### Soort
-   <een soort uit het sjabloon>
-   ### Bron
-   <app-PR-nummer, checknaam of signaalmoment>
-   ### Kosten
-   <tellingen uit pnpm meting of de PR; onbekend is onbekend>
-   ### Generieke reproductie
-   <stappen op een verse kopie van de template>
-   ### Voorstel voor de plek
-   <Schrappen of vereenvoudigen, Type, Check, Gouden pad of generator, Skill, Padregel of AGENTS.md>
-   ### Onderbouwing
-   <alleen bij Schrappen of vereenvoudigen: Meting:, Overname: en Terugval:, elk op een eigen regel; anders leeg>
-   ### Template-SHA van de app
-   <git merge-base HEAD template/main; in de template zelf HEAD>
-   ### Eerder
-   <eerder: #nnn bij een terugkerende fout, anders leeg>
+   ### Kind
+   <a kind from the template>
+   ### Source
+   <app PR number, check name or signal moment>
+   ### Cost
+   <counts from pnpm meting or the PR; unknown is unknown>
+   ### Generic reproduction
+   <steps on a fresh copy of the template>
+   ### Proposed place
+   <Remove or simplify, Type, Check, Golden path or generator, Skill, Path rule or AGENTS.md>
+   ### Rationale
+   <only with Remove or simplify: Metrics:, Takeover: and Fallback:, each on its own line; otherwise empty>
+   ### Template SHA of the app
+   <git merge-base HEAD template/main; in the template itself HEAD>
+   ### Earlier
+   <earlier: #nnn for a recurring error, otherwise empty>
    ```
 
    Put the body in a temporary file and pass it with `--body-file`: backticks or `$(` in the command itself raise a question.
@@ -168,12 +168,12 @@ temporary). Steps 1, 2, 6, 7 and 8 do apply.
    plus setting or removing labels, never `leerpunt`, `leerpunt-onvolledig` or `leerpunt-zonder-bewijs`; never `not_planned`
    and never reopen. No other MCP write action. Every MCP write action is a permission prompt for the owner:
    without someone watching, this route stands still.
-   If a PR closes a lesson (closing keyword or link), the description gets the section `## Leerpunt` with per issue
-   `- #<nr>: trede <Type|Check|Gouden pad of generator>; bewijs <testpad>`; the job `leerpunt-bewijs` runs that test red on
-   the base and green on the head. For an integration or e2e test: `bewijs geen test: <reden>`, and then the owner merges.
-   For a text rung (`trede Skill`, `Padregel` or `AGENTS.md`; ADR 0107; recipe `docs/operations/gedragsbaseline.md`):
-   `- #<nr>: trede <Skill|Padregel|AGENTS.md>; bewijs baseline: zonder <a>/3, met 3/3 (<model>)` with a block
-   `### Scenario #<nr>`, or `- #<nr>: trede <Skill|Padregel|AGENTS.md>; bewijs geen baseline: <reden>`; the owner merges.
-   For `trede Schrappen of vereenvoudigen`: `bewijs meting: <voor> → <na> (<bron>)` with numbers, the issue has that place,
+   If a PR closes a lesson (closing keyword or link), the description gets the section `## Lesson` with per issue
+   `- #<nr>: step <Type|Check|Golden path or generator>; evidence <test path>`; the job `leerpunt-bewijs` runs that test red on
+   the base and green on the head. For an integration or e2e test: `evidence no test: <reason>`, and then the owner merges.
+   For a text step (`step Skill`, `Path rule` or `AGENTS.md`; ADR 0107; recipe `docs/operations/gedragsbaseline.md`):
+   `- #<nr>: step <Skill|Path rule|AGENTS.md>; evidence baseline: without <a>/3, with 3/3 (<model>)` with a block
+   `### Scenario #<nr>`, or `- #<nr>: step <Skill|Path rule|AGENTS.md>; evidence no baseline: <reason>`; the owner merges.
+   For `step Remove or simplify`: `evidence metrics: <before> → <after> (<source>)` with numbers, the issue has that place,
    the existing tests stay green and the owner merges.
    Close the session with the fixed sentence "Workflow clean; start a new session for new work." (owner decision 26-11-2026, lesson #560)

@@ -108,7 +108,7 @@ describe('taakmandaat tegen echte git-objecten', () => {
         input: JSON.stringify(payload),
         stdio: ['pipe', 'pipe', 'pipe'],
       }),
-    ).toThrow(/beschermd pad/);
+    ).toThrow(/gate path/);
   });
 
   // CHANGED (spec gebouwd-zonder-nummer, ADR 0095): the case "de statushelper weigert goedgekeurd" is gone with

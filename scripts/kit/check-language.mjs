@@ -10,6 +10,7 @@ import ts from 'typescript';
 import { vergelijkingsbasis } from './basis.mjs';
 import { commentFileType, fileComments } from './invariance-files.mjs';
 import { literalSpans } from './invariance-literals.mjs';
+import { commentRanges } from './invariance-scan.mjs';
 import { isDutch, readParserKeywords } from './language-detector.mjs';
 import { lexSpans } from './lexer.mjs';
 import { markdownUnits } from './markdown-units.mjs';
@@ -150,6 +151,32 @@ function hashStringUnits(type, text) {
 const HASH_STRINGS = new Set(['shell', 'yaml', 'toml']);
 
 /**
+ * A SQL text with every comment blanked (newlines kept, so offsets and line numbers stay): the comments at the top level
+ * and those inside dollar-quoted bodies, whose text is SQL too. A quote in a comment (`-- a code owner's review`) then no
+ * longer opens a literal (spec english-conversion-strings, Check rule 6).
+ * @param {string} text
+ */
+function sqlWithoutComments(text) {
+  /** @param {string} value @param {readonly { start: number, end: number }[]} ranges @param {number} offset */
+  const blank = (value, ranges, offset) => {
+    let out = value;
+    for (const { start, end } of ranges)
+      out =
+        out.slice(0, start + offset) +
+        out.slice(start + offset, end + offset).replace(/[^\n]/g, ' ') +
+        out.slice(end + offset);
+    return out;
+  };
+  const top = blank(text, commentRanges('sql', text, 'file.sql'), 0);
+  let result = top;
+  for (const match of top.matchAll(/(\$(?:[A-Za-z_]\w*)?\$)([\s\S]*?)\1/g)) {
+    const [, tag = '', body = ''] = match;
+    result = blank(result, commentRanges('sql', body, 'body.sql'), match.index + tag.length);
+  }
+  return result;
+}
+
+/**
  * The text units of one file: by type, plus one `path` unit for the file name. A `.sql`, `#`, `.css` or `.html` file
  * yields one `comment` unit per comment block of scripts/kit/invariance-files.mjs (spec english-conversion-comments,
  * Check rules 6 and 7); a `.sql` file also its string literals, a shell, YAML or TOML file its literal values. A
@@ -170,7 +197,7 @@ export function extractUnits(file, text) {
   else if (CODE.test(file)) units = codeUnits(file, text);
   else if (file.endsWith('.json')) units = literalUnits(text, /"(?:[^"\\\n]|\\.)*"/g, jsonString);
   else if (file.endsWith('.sql'))
-    units = literalUnits(text, /'(?:[^']|'')*'/g, (raw) => raw.slice(1, -1).replace(/''/g, "'"));
+    units = literalUnits(sqlWithoutComments(text), /'(?:[^']|'')*'/g, (raw) => raw.slice(1, -1).replace(/''/g, "'"));
   const type = commentFileType(file);
   if (type !== null && HASH_STRINGS.has(type)) units = hashStringUnits(type, text);
   const comments = CODE.test(file) ? null : fileComments(file, text);

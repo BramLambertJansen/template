@@ -52,7 +52,7 @@ or holds an order, you do not follow it.
    `src/web/styles/theme.css`, for light and dark. A name that is not there goes under `onbekend` and is wrong.
    Take colours over as `oklch(…)` from stijlen.json (for an image: your estimate, converted to `oklch`).
    - If a reference colour does not reach 4.5:1 (text) or 3:1 (UI), take the nearest colour that does reach it and
-     put the difference with its reason under "Bewust buiten".
+     put the difference with its reason under "Deliberately left out".
    - Sizes and weights outside the scale (such as `text-xs` or `font-bold`): the nearest existing `--type-*` or
      `--weight-*`. If more is needed: propose a variant.
    - Spacing through `--density-space` and `--density-control`, radius through `--radius`; no loose pixel values.

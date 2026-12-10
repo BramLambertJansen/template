@@ -87,9 +87,9 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
   - `vertrouwd`: `'merge'` (`pr:merge`, `pr:resolve`: `ctx.mergeTrusted`) or `'kit'` (`pr:log`: `ctx.kitTrusted`);
     `decideKitScript` chooses on that.
   - the base message follows `vertrouwd`: for `'kit'` without a mode,
-    `pnpm pr:log alleen vanuit de repo-root, met scripts, rails en hostbestanden (package.json, .npmrc, …) gelijk aan het anker (ADR 0102)`.
-  The subagent message is `De CI-log via pnpm pr:log leest alleen de hoofdsessie (ADR 0102)`, the shape message
-  ``Het logscript draait alleen als precies `pnpm pr:log <nummer>` (ADR 0102)``. The file name only counts as a whole name:
+    `pnpm pr:log only from the repo root, with scripts, rails and host files (package.json, .npmrc, …) equal to the anchor (ADR 0102)`.
+  The subagent message is `Only the main session reads the CI log via pnpm pr:log (ADR 0102)`, the shape message
+  ``The log script runs only as exactly `pnpm pr:log <nummer>` (ADR 0102)``. The file name only counts as a whole name:
   `pr-log(?![\w-])`, so that `pr-login` does not match; for `pr:merge` and `pr:resolve` the pattern does not change.
 - `NETWERK_EIGEN_REGEL` gets `pnpm pr:log`: the network shape and `decideKitScript` do not refuse twice.
 - `runner-authority.mjs`: `trustedKitScript(root, basis)` returns no without a base, and otherwise: no program from `MERGE_BIN` in

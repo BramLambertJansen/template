@@ -92,8 +92,8 @@ end $$;
 create procedure pg_temp.seed_claimed(p_user text, p_recipient text default null) language plpgsql as $$
 begin
   call pg_temp.seed(p_user, p_recipient);
-  -- Direct de geseede rij claimen (lease 300 s, attempts + 1): claim_mail(1, ...) pakt de eerste wachtende rij op
-  -- (send_after, id) en dat kan een andere rij uit een eerdere case zijn, waardoor de geseede rij onbeslagen bleef.
+  -- Claim the seeded row directly (lease 300 s, attempts + 1): claim_mail(1, ...) picks up the first waiting row
+  -- (send_after, id) and that can be another row from an earlier case, which left the seeded row unclaimed.
   update app.mail_outbox set locked_until = pg_catalog.now() + interval '300 seconds', attempts = attempts + 1
     where id = pg_temp.id_of(p_user);
 end $$;
@@ -121,14 +121,14 @@ end $$;
 select ok(
   pg_catalog.pg_has_role('app_migrator', 'app_jobs', 'set') and pg_catalog.pg_has_role('app_migrator', 'app_definer', 'set')
     and pg_catalog.pg_has_role('app_migrator', 'app_authenticated', 'set'),
-  'testomgeving: app_migrator mag SET ROLE app_jobs, app_definer en app_authenticated (db/init/02-test-tools.sql)'
+  'test environment: app_migrator may SET ROLE app_jobs, app_definer and app_authenticated (db/init/02-test-tools.sql)'
 );
 
 -- ===== outbox/AC-1: the table =====
 select results_eq(
   $$select c.relrowsecurity, c.relforcerowsecurity from pg_catalog.pg_class c where c.oid = to_regclass('app.mail_outbox')$$,
   $$values (true, true)$$,
-  'app.mail_outbox: RLS aan en geforceerd (outbox/AC-1)'
+  'app.mail_outbox: RLS on and forced (outbox/AC-1)'
 );
 select results_eq(
   $$select a.attname::text collate "default", pg_catalog.format_type(a.atttypid, a.atttypmod), a.attnotnull,
@@ -140,7 +140,7 @@ select results_eq(
            ('locked_until', 'timestamp with time zone', false, ''), ('sent_at', 'timestamp with time zone', false, ''),
            ('failed_at', 'timestamp with time zone', false, ''), ('last_error', 'text', false, ''),
            ('created_at', 'timestamp with time zone', true, '')$$,
-  'app.mail_outbox: kolommen en types uit de spec (id generated always as identity, user_id not null) (outbox/AC-1)'
+  'app.mail_outbox: columns and types from the spec (id generated always as identity, user_id not null) (outbox/AC-1)'
 );
 select results_eq(
   $$select a.attname::text collate "default"
@@ -148,7 +148,7 @@ select results_eq(
     join pg_catalog.pg_attribute a on a.attrelid = k.conrelid and a.attnum = any (k.conkey)
     where k.conrelid = to_regclass('app.mail_outbox') and k.contype = 'p'$$,
   $$values ('id')$$,
-  'app.mail_outbox: id is de primaire sleutel (outbox/AC-1)'
+  'app.mail_outbox: id is the primary key (outbox/AC-1)'
 );
 select results_eq(
   $$select a.attname::text collate "default",
@@ -169,37 +169,37 @@ select results_eq(
     join pg_catalog.pg_attribute a on a.attrelid = k.conrelid and a.attnum = any (k.conkey)
     where k.conrelid = to_regclass('app.mail_outbox') and k.contype = 'f'$$,
   $$values ('user_id', 'c', 'better_auth."user"')$$,
-  'app.mail_outbox: user_id verwijst naar better_auth."user"(id) met on delete cascade (outbox/AC-1, outbox/AC-12)'
+  'app.mail_outbox: user_id references better_auth."user"(id) with on delete cascade (outbox/AC-1, outbox/AC-12)'
 );
 select results_eq(
   $$select r.rowtype, left(pg_temp.try_as('app_migrator', r.stmt), 5)
     from (values
-      ('kind met hoofdletter', $s$insert into app.mail_outbox (kind, user_id) values ('Core.invitation', 'mo-chk')$s$),
-      ('kind zonder punt', $s$insert into app.mail_outbox (kind, user_id) values ('core', 'mo-chk')$s$),
-      ('kind eindigt op punt', $s$insert into app.mail_outbox (kind, user_id) values ('core.', 'mo-chk')$s$),
-      ('attempts negatief', $s$insert into app.mail_outbox (kind, user_id, attempts) values ('core.invitation', 'mo-chk', -1)$s$),
-      ('sent en failed beide', $s$insert into app.mail_outbox (kind, user_id, sent_at, failed_at) values ('core.invitation', 'mo-chk', pg_catalog.now(), pg_catalog.now())$s$),
-      ('last_error buiten de lijst', $s$insert into app.mail_outbox (kind, user_id, last_error) values ('core.invitation', 'mo-chk', 'FOUT')$s$),
-      ('recipient na verzenden', $s$insert into app.mail_outbox (kind, user_id, recipient, sent_at) values ('app.note', 'mo-chk', 'a@test.local', pg_catalog.now())$s$),
-      ('recipient na falen', $s$insert into app.mail_outbox (kind, user_id, recipient, failed_at) values ('app.note', 'mo-chk', 'a@test.local', pg_catalog.now())$s$)
+      ('kind with capital', $s$insert into app.mail_outbox (kind, user_id) values ('Core.invitation', 'mo-chk')$s$),
+      ('kind without dot', $s$insert into app.mail_outbox (kind, user_id) values ('core', 'mo-chk')$s$),
+      ('kind ends with dot', $s$insert into app.mail_outbox (kind, user_id) values ('core.', 'mo-chk')$s$),
+      ('attempts negative', $s$insert into app.mail_outbox (kind, user_id, attempts) values ('core.invitation', 'mo-chk', -1)$s$),
+      ('sent and failed both', $s$insert into app.mail_outbox (kind, user_id, sent_at, failed_at) values ('core.invitation', 'mo-chk', pg_catalog.now(), pg_catalog.now())$s$),
+      ('last_error outside the list', $s$insert into app.mail_outbox (kind, user_id, last_error) values ('core.invitation', 'mo-chk', 'BOGUS')$s$),
+      ('recipient after sending', $s$insert into app.mail_outbox (kind, user_id, recipient, sent_at) values ('app.note', 'mo-chk', 'a@test.local', pg_catalog.now())$s$),
+      ('recipient after failure', $s$insert into app.mail_outbox (kind, user_id, recipient, failed_at) values ('app.note', 'mo-chk', 'a@test.local', pg_catalog.now())$s$)
     ) r (rowtype, stmt) order by r.rowtype collate "C"$$,
-  $$values ('attempts negatief', '23514'), ('kind eindigt op punt', '23514'), ('kind met hoofdletter', '23514'),
-           ('kind zonder punt', '23514'), ('last_error buiten de lijst', '23514'), ('recipient na falen', '23514'),
-           ('recipient na verzenden', '23514'), ('sent en failed beide', '23514')$$,
-  'app.mail_outbox: de CHECKs op kind, attempts, sent_at/failed_at, last_error en recipient weigeren met 23514 (outbox/AC-1)'
+  $$values ('attempts negative', '23514'), ('kind ends with dot', '23514'), ('kind with capital', '23514'),
+           ('kind without dot', '23514'), ('last_error outside the list', '23514'), ('recipient after failure', '23514'),
+           ('recipient after sending', '23514'), ('sent and failed both', '23514')$$,
+  'app.mail_outbox: the CHECKs on kind, attempts, sent_at/failed_at, last_error and recipient refuse with 23514 (outbox/AC-1)'
 );
 select results_eq(
   $$select r.rowtype, pg_temp.try_as('app_migrator', r.stmt)
     from (values
       ('kind core.password_reset', $s$insert into app.mail_outbox (kind, user_id) values ('core.password_reset', 'mo-chk')$s$),
-      ('kind met onderstreep en drie delen', $s$insert into app.mail_outbox (kind, user_id) values ('app.note_x.y', 'mo-chk')$s$),
-      ('app-soort met adres', $s$insert into app.mail_outbox (kind, user_id, recipient) values ('app.note', 'mo-chk', 'a@test.local')$s$),
-      ('verzonden zonder adres', $s$insert into app.mail_outbox (kind, user_id, sent_at, last_error) values ('core.invitation', 'mo-chk', pg_catalog.now(), 'SMTP_ERROR')$s$),
-      ('mislukt zonder adres', $s$insert into app.mail_outbox (kind, user_id, failed_at, last_error, attempts) values ('core.invitation', 'mo-chk', pg_catalog.now(), 'INTERNAL_ERROR', 5)$s$)
+      ('kind with underscore and three parts', $s$insert into app.mail_outbox (kind, user_id) values ('app.note_x.y', 'mo-chk')$s$),
+      ('app-kind with address', $s$insert into app.mail_outbox (kind, user_id, recipient) values ('app.note', 'mo-chk', 'a@test.local')$s$),
+      ('sent without address', $s$insert into app.mail_outbox (kind, user_id, sent_at, last_error) values ('core.invitation', 'mo-chk', pg_catalog.now(), 'SMTP_ERROR')$s$),
+      ('failed without address', $s$insert into app.mail_outbox (kind, user_id, failed_at, last_error, attempts) values ('core.invitation', 'mo-chk', pg_catalog.now(), 'INTERNAL_ERROR', 5)$s$)
     ) r (rowtype, stmt) order by r.rowtype collate "C"$$,
-  $$values ('app-soort met adres', '00000'), ('kind core.password_reset', '00000'), ('kind met onderstreep en drie delen', '00000'),
-           ('mislukt zonder adres', '00000'), ('verzonden zonder adres', '00000')$$,
-  'app.mail_outbox: geldige combinaties worden niet geweigerd (controle op de CHECKs, outbox/AC-1)'
+  $$values ('app-kind with address', '00000'), ('failed without address', '00000'), ('kind core.password_reset', '00000'),
+           ('kind with underscore and three parts', '00000'), ('sent without address', '00000')$$,
+  'app.mail_outbox: valid combinations are not refused (control on the CHECKs, outbox/AC-1)'
 );
 select is(
   (select count(*)::integer from pg_catalog.pg_indexes
@@ -212,12 +212,12 @@ select is(
   (select count(*)::integer from pg_catalog.pg_indexes
    where schemaname = 'app' and tablename = 'mail_outbox' and indexdef ~ '\(user_id, kind, created_at\)'),
   1,
-  'app.mail_outbox: index (user_id, kind, created_at) (status, dubbelcontrole, export) (outbox/AC-1)'
+  'app.mail_outbox: index (user_id, kind, created_at) (status, duplicate check, export) (outbox/AC-1)'
 );
 select is(
   (select count(*)::integer from pg_catalog.pg_index i where i.indrelid = to_regclass('app.mail_outbox') and i.indisunique),
   1,
-  'app.mail_outbox: geen unieke index behalve de primaire sleutel (besluit OV-6, outbox/AC-1)'
+  'app.mail_outbox: no unique index besides the primary key (decision OV-6, outbox/AC-1)'
 );
 select results_eq(
   $$select coalesce(g.rolname, 'PUBLIC')::text collate "default", a.privilege_type::text collate "default"
@@ -226,7 +226,7 @@ select results_eq(
     left join pg_catalog.pg_roles g on g.oid = a.grantee
     where c.oid = to_regclass('app.mail_outbox') and a.grantee <> c.relowner order by 1, 2$$,
   $$values ('app_definer', 'DELETE'), ('app_definer', 'SELECT')$$,
-  'app.mail_outbox: tabelgrants zijn alleen select en delete voor app_definer (outbox/AC-1)'
+  'app.mail_outbox: the table grants are only select and delete for app_definer (outbox/AC-1)'
 );
 select results_eq(
   $$select coalesce(g.rolname, 'PUBLIC')::text collate "default", a.privilege_type::text collate "default", att.attname::text collate "default"
@@ -239,7 +239,7 @@ select results_eq(
            ('app_definer', 'UPDATE', 'attempts'), ('app_definer', 'UPDATE', 'failed_at'), ('app_definer', 'UPDATE', 'last_error'),
            ('app_definer', 'UPDATE', 'locked_until'), ('app_definer', 'UPDATE', 'recipient'), ('app_definer', 'UPDATE', 'send_after'),
            ('app_definer', 'UPDATE', 'sent_at')$$,
-  'app.mail_outbox: kolomgrants zijn insert (kind, user_id, recipient) en update (attempts, locked_until, send_after, sent_at, failed_at, last_error, recipient) voor app_definer (outbox/AC-1)'
+  'app.mail_outbox: the column grants are insert (kind, user_id, recipient) and update (attempts, locked_until, send_after, sent_at, failed_at, last_error, recipient) for app_definer (outbox/AC-1)'
 );
 select is(
   (select count(*)::integer
@@ -250,7 +250,7 @@ select is(
               then coalesce(pg_catalog.has_any_column_privilege(r.rolname, to_regclass('app.mail_outbox'), p.recht), true)
               else false end),
   0,
-  'app.mail_outbox: app_authenticated, api_user, auth_service, app_jobs en PUBLIC hebben geen enkel recht (outbox/AC-1)'
+  'app.mail_outbox: app_authenticated, api_user, auth_service, app_jobs and PUBLIC have no privilege at all (outbox/AC-1)'
 );
 select results_eq(
   $$select p.policyname::text collate "default", p.cmd::text collate "default", p.roles::text collate "default",
@@ -264,39 +264,39 @@ select results_eq(
            ('mail_outbox_definer_insert', 'INSERT', '{app_definer}', 'PERMISSIVE', true),
            ('mail_outbox_definer_select', 'SELECT', '{app_definer}', 'PERMISSIVE', true),
            ('mail_outbox_definer_update', 'UPDATE', '{app_definer}', 'PERMISSIVE', true)$$,
-  'app.mail_outbox: precies vier policies to app_definer, één per commando, delete met app.retention_cutoff (outbox/AC-1)'
+  'app.mail_outbox: exactly four policies to app_definer, one per command, delete with app.retention_cutoff (outbox/AC-1)'
 );
 
 -- ===== outbox/AC-2: the policies by name =====
 select is(
   pg_temp.try_as('app_definer', $$insert into app.mail_outbox (kind, user_id, recipient) values ('app.note', 'mo-pol', 'pol@test.local')$$),
   '00000',
-  'mail_outbox_definer_insert: als app_definer slaagt een insert van kind, user_id en recipient (outbox/AC-2)'
+  'mail_outbox_definer_insert: as app_definer an insert of kind, user_id and recipient succeeds (outbox/AC-2)'
 );
 select is(
   left(pg_temp.try_as('app_authenticated', $$insert into app.mail_outbox (kind, user_id, recipient) values ('app.note', 'mo-pol', 'pol2@test.local')$$), 5),
   '42501',
-  'mail_outbox_definer_insert: als app_authenticated faalt insert met 42501 (outbox/AC-2)'
+  'mail_outbox_definer_insert: as app_authenticated insert fails with 42501 (outbox/AC-2)'
 );
 select is(
   pg_temp.query_as('app_definer', $$select count(*)::text from app.mail_outbox where user_id = 'mo-pol'$$),
   '1',
-  'mail_outbox_definer_select: als app_definer is de rij zichtbaar (outbox/AC-2)'
+  'mail_outbox_definer_select: as app_definer the row is visible (outbox/AC-2)'
 );
 select is(
   left(pg_temp.try_as('app_authenticated', $$select count(*) from app.mail_outbox$$), 5),
   '42501',
-  'mail_outbox_definer_select: als app_authenticated faalt select met 42501 (outbox/AC-2)'
+  'mail_outbox_definer_select: as app_authenticated select fails with 42501 (outbox/AC-2)'
 );
 select is(
   pg_temp.query_as('app_definer', $$with u as (update app.mail_outbox set attempts = attempts where user_id = 'mo-pol' returning 1) select count(*)::text from u$$),
   '1',
-  'mail_outbox_definer_update: als app_definer slaagt een update van een toegestane kolom op de rij (outbox/AC-2)'
+  'mail_outbox_definer_update: as app_definer an update of an allowed column on the row succeeds (outbox/AC-2)'
 );
 select is(
   left(pg_temp.try_as('app_authenticated', $$update app.mail_outbox set attempts = 1 where user_id = 'mo-pol'$$), 5),
   '42501',
-  'mail_outbox_definer_update: als app_authenticated faalt update met 42501 (outbox/AC-2)'
+  'mail_outbox_definer_update: as app_authenticated update fails with 42501 (outbox/AC-2)'
 );
 select is(
   (select string_agg(left(pg_temp.try_as('app_definer', t.stmt), 5), ',' order by t.nr)
@@ -307,7 +307,7 @@ select is(
      (4, $s$update app.mail_outbox set created_at = pg_catalog.now() where user_id = 'mo-pol'$s$)
    ) t (nr, stmt)),
   '42501,42501,42501,42501',
-  'app.mail_outbox: app_definer mag attempts niet inserten en kind, user_id en created_at niet updaten (kolomgrants, outbox/AC-1, outbox/AC-2)'
+  'app.mail_outbox: app_definer may not insert attempts and not update kind, user_id and created_at (column grants, outbox/AC-1, outbox/AC-2)'
 );
 
 -- ===== outbox/AC-3: the delete policy and cleanup through the retention catalogue =====
@@ -317,17 +317,17 @@ call pg_temp.prep($$insert into app.mail_outbox (kind, user_id, created_at) valu
 select is(
   pg_temp.query_as('app_definer', $$with d as (delete from app.mail_outbox where user_id = 'mo-del' returning 1) select count(*)::text from d$$),
   '1',
-  'mail_outbox_definer_delete: als app_definer verwijdert delete alleen de rij van 31 dagen (outbox/AC-3)'
+  'mail_outbox_definer_delete: as app_definer delete removes only the row of 31 days (outbox/AC-3)'
 );
 select is(
   (select string_agg(kind, ',' order by kind) from app.mail_outbox where user_id = 'mo-del'),
   'core.password_reset',
-  'mail_outbox_definer_delete: de rij van 29 dagen blijft staan (outbox/AC-3)'
+  'mail_outbox_definer_delete: the row of 29 days stays (outbox/AC-3)'
 );
 select is(
   left(pg_temp.try_as('app_authenticated', $$delete from app.mail_outbox where user_id = 'mo-del'$$), 5),
   '42501',
-  'mail_outbox_definer_delete: als app_authenticated faalt delete met 42501 (outbox/AC-3)'
+  'mail_outbox_definer_delete: as app_authenticated delete fails with 42501 (outbox/AC-3)'
 );
 call pg_temp.prep($$insert into app.mail_outbox (kind, user_id, created_at) values
   ('core.invitation', 'mo-purge', pg_catalog.now() - interval '31 days'),
@@ -335,17 +335,17 @@ call pg_temp.prep($$insert into app.mail_outbox (kind, user_id, created_at) valu
 select is(
   pg_temp.query_as('app_jobs', $$select app.purge_expired('app.mail_outbox', 1000)::text$$),
   '1',
-  'app.purge_expired: als app_jobs verwijdert app.mail_outbox de rij van 31 dagen en geeft 1 (outbox/AC-3)'
+  'app.purge_expired: as app_jobs it deletes the row of 31 days from app.mail_outbox and gives 1 (outbox/AC-3)'
 );
 select is(
   (select string_agg(kind, ',' order by kind) from app.mail_outbox where user_id = 'mo-purge'),
   'core.password_reset',
-  'app.purge_expired: de rij van 29 dagen in app.mail_outbox blijft staan (outbox/AC-3)'
+  'app.purge_expired: the row of 29 days in app.mail_outbox stays (outbox/AC-3)'
 );
 select is(
   pg_temp.query_as('app_jobs', $$select exists (select 1 from app.retention_targets() t where t::text = 'app.mail_outbox')::text$$),
   'true',
-  'app.retention_targets: bevat app.mail_outbox voor app_jobs (outbox/AC-3)'
+  'app.retention_targets: holds app.mail_outbox for app_jobs (outbox/AC-3)'
 );
 
 -- ===== outbox/AC-11 (database side): the functions =====
@@ -362,7 +362,7 @@ select results_eq(
            ('app.enqueue_mail(text, text)', 'app_definer', true, true, 1),
            ('app.mark_mail_failed(bigint, integer, text, integer, integer)', 'app_definer', true, true, 1),
            ('app.mark_mail_sent(bigint, integer)', 'app_definer', true, true, 1)$$,
-  'app.enqueue_mail, app.claim_mail, app.mark_mail_sent en app.mark_mail_failed: security definer van app_definer, search_path leeg, geen overload (outbox/AC-1)'
+  'app.enqueue_mail, app.claim_mail, app.mark_mail_sent and app.mark_mail_failed: security definer of app_definer, search_path empty, no overload (outbox/AC-1)'
 );
 select results_eq(
   $$select f.sig, pg_catalog.pg_get_function_arguments(to_regprocedure(f.sig)), pg_catalog.pg_get_function_result(to_regprocedure(f.sig))
@@ -375,47 +375,47 @@ select results_eq(
            ('app.mark_mail_failed(bigint, integer, text, integer, integer)',
             'p_id bigint, p_attempt integer, p_error text, p_max_attempts integer, p_backoff_seconds integer', 'boolean'),
            ('app.mark_mail_sent(bigint, integer)', 'p_id bigint, p_attempt integer', 'boolean')$$,
-  'app.enqueue_mail, app.claim_mail, app.mark_mail_sent en app.mark_mail_failed: parameters en resultaat uit de spec (outbox/AC-4, outbox/AC-8, outbox/AC-9, outbox/AC-10)'
+  'app.enqueue_mail, app.claim_mail, app.mark_mail_sent and app.mark_mail_failed: parameters and result from the spec (outbox/AC-4, outbox/AC-8, outbox/AC-9, outbox/AC-10)'
 );
 select is(
   (select count(*)::integer from pg_catalog.pg_proc p
    where p.oid = to_regprocedure('app.enqueue_mail(text, text)')
      and p.prosrc ~ 'pg_advisory_xact_lock\(\s*(1835100524|0x6d61696c)\s*,\s*pg_catalog\.hashtext\(p_user_id\)\s*\)'),
   1,
-  'app.enqueue_mail: neemt pg_advisory_xact_lock(1835100524, hashtext(p_user_id)), de vorm met twee sleutels (outbox/AC-7)'
+  'app.enqueue_mail: takes pg_advisory_xact_lock(1835100524, hashtext(p_user_id)), the form with two keys (outbox/AC-7)'
 );
 
 -- ===== outbox/AC-4: an enqueue by an admin with MFA =====
 call pg_temp.act('mo-admin', 'mfa');
-select is(pg_temp.enq('mo-t1'), '00000', 'app.enqueue_mail: een admin met MFA zet een uitnodiging in de rij (outbox/AC-4)');
+select is(pg_temp.enq('mo-t1'), '00000', 'app.enqueue_mail: an admin with MFA puts an invitation in the queue (outbox/AC-4)');
 select results_eq(
   $$select count(*)::integer, bool_and(recipient is null), bool_and(attempts = 0),
            bool_and(abs(extract(epoch from send_after - pg_catalog.now())) < 5),
            bool_and(locked_until is null and sent_at is null and failed_at is null)
     from app.mail_outbox where user_id = 'mo-t1' and kind = 'core.invitation'$$,
   $$values (1, true, true, true, true)$$,
-  'app.enqueue_mail: één rij met recipient null, attempts 0 en send_after rond nu (outbox/AC-4)'
+  'app.enqueue_mail: one row with recipient null, attempts 0 and send_after around now (outbox/AC-4)'
 );
 
 -- ===== outbox/AC-5: the refusals =====
 call pg_temp.act('', '');
-select is(left(pg_temp.enq('mo-t2'), 5), '42501', 'app.enqueue_mail: zonder actor faalt met 42501 (outbox/AC-5)');
+select is(left(pg_temp.enq('mo-t2'), 5), '42501', 'app.enqueue_mail: without an actor fails with 42501 (outbox/AC-5)');
 call pg_temp.act('mo-user', 'mfa');
-select is(left(pg_temp.enq('mo-t2'), 5), '42501', 'app.enqueue_mail: een user faalt bij een core-soort met 42501, ook met MFA (outbox/AC-5)');
+select is(left(pg_temp.enq('mo-t2'), 5), '42501', 'app.enqueue_mail: a user fails on a core kind with 42501, even with MFA (outbox/AC-5)');
 call pg_temp.act('mo-admin', 'password');
-select is(left(pg_temp.enq('mo-t2'), 5), '42501', 'app.enqueue_mail: een admin zonder MFA faalt met 42501 (outbox/AC-5)');
+select is(left(pg_temp.enq('mo-t2'), 5), '42501', 'app.enqueue_mail: an admin without MFA fails with 42501 (outbox/AC-5)');
 call pg_temp.act('mo-admin', 'mfa');
-select is(left(pg_temp.enq('mo-t2', 'app.onbekend'), 5), '22023', 'app.enqueue_mail: soort app.onbekend faalt met 22023 (outbox/AC-5)');
-select is(left(pg_temp.enq('mo-t2', 'core.anders'), 5), '22023', 'app.enqueue_mail: een core-soort buiten de allowlist faalt met 22023 (outbox/AC-5)');
-select is(left(pg_temp.enq('bestaat-niet'), 5), '23503', 'app.enqueue_mail: een onbekende gebruiker faalt met 23503 (outbox/AC-5)');
+select is(left(pg_temp.enq('mo-t2', 'app.unknown'), 5), '22023', 'app.enqueue_mail: kind app.unknown fails with 22023 (outbox/AC-5)');
+select is(left(pg_temp.enq('mo-t2', 'core.other'), 5), '22023', 'app.enqueue_mail: a core kind outside the allowlist fails with 22023 (outbox/AC-5)');
+select is(left(pg_temp.enq('does-not-exist'), 5), '23503', 'app.enqueue_mail: an unknown user fails with 23503 (outbox/AC-5)');
 call pg_temp.act('mo-user', 'mfa');
-select is(left(pg_temp.enq('mo-t2', 'app.onbekend'), 5), '22023', 'app.enqueue_mail: de soort wordt gecontroleerd vóór de rol: een user met app.onbekend krijgt 22023 (outbox/AC-5)');
+select is(left(pg_temp.enq('mo-t2', 'app.unknown'), 5), '22023', 'app.enqueue_mail: the kind is checked before the role: a user with app.unknown gets 22023 (outbox/AC-5)');
 call pg_temp.act('', '');
-select is(left(pg_temp.enq('mo-t2', 'app.onbekend'), 5), '42501', 'app.enqueue_mail: de actor wordt eerst gecontroleerd: zonder actor met app.onbekend krijgt 42501 (outbox/AC-5)');
+select is(left(pg_temp.enq('mo-t2', 'app.unknown'), 5), '42501', 'app.enqueue_mail: the actor is checked first: without an actor with app.unknown gets 42501 (outbox/AC-5)');
 select is(
-  (select count(*)::integer from app.mail_outbox where user_id in ('mo-t2', 'bestaat-niet')),
+  (select count(*)::integer from app.mail_outbox where user_id in ('mo-t2', 'does-not-exist')),
   0,
-  'app.enqueue_mail: een geweigerde enqueue laat geen rij achter (outbox/AC-5)'
+  'app.enqueue_mail: a refused enqueue leaves no row (outbox/AC-5)'
 );
 
 -- ===== outbox/AC-6: a rolled-back transaction leaves no row =====
@@ -424,77 +424,77 @@ begin
   begin
     set local role app_authenticated;
     perform app.enqueue_mail('core.invitation', p_user);
-    raise exception 'na de enqueue';
+    raise exception 'after the enqueue';
   exception when others then
     reset role;
     return sqlerrm;
   end;
 end $$;
 call pg_temp.act('mo-admin', 'mfa');
-select is(pg_temp.enqueue_then_fail('mo-t3'), 'na de enqueue', 'app.enqueue_mail: de enqueue slaagt en daarna faalt de transactie (outbox/AC-6)');
+select is(pg_temp.enqueue_then_fail('mo-t3'), 'after the enqueue', 'app.enqueue_mail: the enqueue succeeds and then the transaction fails (outbox/AC-6)');
 select is(
   (select count(*)::integer from app.mail_outbox where user_id = 'mo-t3'),
   0,
-  'app.enqueue_mail: na een fout in dezelfde transactie is er geen rij achtergebleven (outbox/AC-6)'
+  'app.enqueue_mail: after an error in the same transaction no row is left (outbox/AC-6)'
 );
 
 -- ===== outbox/AC-7: duplicate =====
-select is(pg_temp.enq('mo-d'), '00000', 'app.enqueue_mail: de eerste enqueue voor mo-d slaagt (outbox/AC-7)');
-select is(pg_temp.enq('mo-d'), '00000', 'app.enqueue_mail: de tweede enqueue terwijl de eerste rij wacht slaagt (outbox/AC-7)');
+select is(pg_temp.enq('mo-d'), '00000', 'app.enqueue_mail: the first enqueue for mo-d succeeds (outbox/AC-7)');
+select is(pg_temp.enq('mo-d'), '00000', 'app.enqueue_mail: the second enqueue while the first row waits succeeds (outbox/AC-7)');
 select is(
   (select count(*)::integer from app.mail_outbox where user_id = 'mo-d' and kind = 'core.invitation'),
   1,
-  'app.enqueue_mail: een tweede enqueue voor dezelfde gebruiker en soort terwijl de eerste rij wacht voegt geen rij toe (outbox/AC-7)'
+  'app.enqueue_mail: a second enqueue for the same user and kind while the first row waits adds no row (outbox/AC-7)'
 );
 call pg_temp.prep($$update app.mail_outbox set send_after = pg_catalog.now() + interval '60 minutes', attempts = 2 where user_id = 'mo-d'$$);
-select is(pg_temp.enq('mo-d'), '00000', 'app.enqueue_mail: een enqueue voor een rij in backoff slaagt (outbox/AC-7)');
+select is(pg_temp.enq('mo-d'), '00000', 'app.enqueue_mail: an enqueue for a row in backoff succeeds (outbox/AC-7)');
 select results_eq(
   $$select count(*)::integer, bool_and(send_after = pg_catalog.now()), bool_and(attempts = 2), bool_and(locked_until is null)
     from app.mail_outbox where user_id = 'mo-d' and kind = 'core.invitation'$$,
   $$values (1, true, true, true)$$,
-  'app.enqueue_mail: een rij in backoff krijgt send_after now, er komt geen rij bij en attempts blijft (outbox/AC-7)'
+  'app.enqueue_mail: a row in backoff gets send_after now, no row is added and attempts stays (outbox/AC-7)'
 );
 call pg_temp.prep($$update app.mail_outbox set locked_until = pg_catalog.now() + interval '300 seconds' where user_id = 'mo-d'$$);
-select is(pg_temp.enq('mo-d'), '00000', 'app.enqueue_mail: een enqueue voor een geclaimde rij (locked_until in de toekomst) slaagt (outbox/AC-7)');
+select is(pg_temp.enq('mo-d'), '00000', 'app.enqueue_mail: an enqueue for a claimed row (locked_until in the future) succeeds (outbox/AC-7)');
 select is(
   (select count(*)::integer from app.mail_outbox where user_id = 'mo-d' and kind = 'core.invitation'),
   2,
-  'app.enqueue_mail: een geclaimde rij telt niet als wachtend: er komt een tweede rij (outbox/AC-7)'
+  'app.enqueue_mail: a claimed row does not count as waiting: a second row is added (outbox/AC-7)'
 );
 call pg_temp.prep($$update app.mail_outbox set locked_until = pg_catalog.now() - interval '1 second' where id = (select min(id) from app.mail_outbox where user_id = 'mo-d' and kind = 'core.invitation')$$);
-select is(pg_temp.enq('mo-d'), '00000', 'app.enqueue_mail: een enqueue met twee wachtende rijen (eerste lease verlopen) slaagt zonder too_many_rows (outbox/AC-7)');
+select is(pg_temp.enq('mo-d'), '00000', 'app.enqueue_mail: an enqueue with two waiting rows (first lease expired) succeeds without too_many_rows (outbox/AC-7)');
 select results_eq(
   $$select count(*)::integer, bool_and(send_after = pg_catalog.now())
     from app.mail_outbox where user_id = 'mo-d' and kind = 'core.invitation'$$,
   $$values (2, true)$$,
-  'app.enqueue_mail: met twee wachtende rijen komt er geen rij bij en krijgen beide send_after now (outbox/AC-7)'
+  'app.enqueue_mail: with two waiting rows no row is added and both get send_after now (outbox/AC-7)'
 );
 call pg_temp.seed('mo-e');
 call pg_temp.prep($$update app.mail_outbox set locked_until = pg_catalog.now() - interval '1 second', attempts = 1 where user_id = 'mo-e'$$);
-select is(pg_temp.enq('mo-e'), '00000', 'app.enqueue_mail: een enqueue voor een rij met een verstreken lease slaagt (outbox/AC-7)');
+select is(pg_temp.enq('mo-e'), '00000', 'app.enqueue_mail: an enqueue for a row with an expired lease succeeds (outbox/AC-7)');
 select results_eq(
   $$select count(*)::integer, bool_and(send_after = pg_catalog.now()), bool_and(attempts = 1)
     from app.mail_outbox where user_id = 'mo-e'$$,
   $$values (1, true, true)$$,
-  'app.enqueue_mail: een verstreken lease telt als wachtend: geen nieuwe rij, send_after now, attempts blijft (outbox/AC-7)'
+  'app.enqueue_mail: an expired lease counts as waiting: no new row, send_after now, attempts stays (outbox/AC-7)'
 );
-select is(pg_temp.enq('mo-d', 'core.password_reset'), '00000', 'app.enqueue_mail: de eerste enqueue van een andere soort voor mo-d slaagt (outbox/AC-7)');
-select is(pg_temp.enq('mo-d', 'core.password_reset'), '00000', 'app.enqueue_mail: de tweede enqueue van die soort slaagt (outbox/AC-7)');
+select is(pg_temp.enq('mo-d', 'core.password_reset'), '00000', 'app.enqueue_mail: the first enqueue of another kind for mo-d succeeds (outbox/AC-7)');
+select is(pg_temp.enq('mo-d', 'core.password_reset'), '00000', 'app.enqueue_mail: the second enqueue of that kind succeeds (outbox/AC-7)');
 select is(
   (select count(*)::integer from app.mail_outbox where user_id = 'mo-d' and kind = 'core.password_reset'),
   1,
-  'app.enqueue_mail: dubbel geldt per gebruiker en soort (outbox/AC-7)'
+  'app.enqueue_mail: a duplicate counts per user and kind (outbox/AC-7)'
 );
 call pg_temp.seed('mo-f');
 call pg_temp.seed('mo-f');
 call pg_temp.prep($$update app.mail_outbox set sent_at = pg_catalog.now() where id = (select min(id) from app.mail_outbox where user_id = 'mo-f')$$);
 call pg_temp.prep($$update app.mail_outbox set failed_at = pg_catalog.now() where id = (select max(id) from app.mail_outbox where user_id = 'mo-f')$$);
-select is(pg_temp.enq('mo-f'), '00000', 'app.enqueue_mail: een enqueue voor een gebruiker met alleen een verzonden en een mislukte rij slaagt (outbox/AC-7)');
+select is(pg_temp.enq('mo-f'), '00000', 'app.enqueue_mail: an enqueue for a user with only a sent and a failed row succeeds (outbox/AC-7)');
 select results_eq(
   $$select count(*)::integer, (count(*) filter (where sent_at is null and failed_at is null))::integer
     from app.mail_outbox where user_id = 'mo-f'$$,
   $$values (3, 1)$$,
-  'app.enqueue_mail: een verzonden of mislukte rij telt niet als wachtend: er komt een nieuwe rij (outbox/AC-7)'
+  'app.enqueue_mail: a sent or failed row does not count as waiting: a new row is added (outbox/AC-7)'
 );
 
 -- ===== outbox/AC-12: cascade on deleting the user =====
@@ -503,23 +503,23 @@ call pg_temp.seed('mo-cas');
 select is(
   (select count(*)::integer from app.mail_outbox where user_id = 'mo-cas'),
   2,
-  'voorbereiding: twee outbox-rijen voor mo-cas'
+  'setup: two outbox rows for mo-cas'
 );
 call pg_temp.prep($$delete from better_auth."user" where id = 'mo-cas'$$);
 select is(
   (select count(*)::integer from app.mail_outbox where user_id = 'mo-cas'),
   0,
-  'app.mail_outbox: het verwijderen van better_auth."user" neemt de outbox-rijen van die gebruiker mee (outbox/AC-12)'
+  'app.mail_outbox: deleting better_auth."user" takes the outbox rows of that user with it (outbox/AC-12)'
 );
 select is(
   (select count(*)::integer from app.mail_outbox where user_id = 'mo-t1'),
   1,
-  'app.mail_outbox: de cascade laat de rijen van andere gebruikers staan (outbox/AC-12)'
+  'app.mail_outbox: the cascade leaves the rows of other users alone (outbox/AC-12)'
 );
 select is(
-  left(pg_temp.try_as('app_migrator', $$insert into app.mail_outbox (kind, user_id) values ('core.invitation', 'bestaat-niet')$$), 5),
+  left(pg_temp.try_as('app_migrator', $$insert into app.mail_outbox (kind, user_id) values ('core.invitation', 'does-not-exist')$$), 5),
   '23503',
-  'app.mail_outbox: een rij voor een onbekende gebruiker faalt met 23503 (outbox/AC-1, outbox/AC-12)'
+  'app.mail_outbox: a row for an unknown user fails with 23503 (outbox/AC-1, outbox/AC-12)'
 );
 
 -- ===== From here app.claim_mail claims: start with an empty table (FORCE RLS off only in this transaction) =====
@@ -539,30 +539,30 @@ call pg_temp.prep($$update app.mail_outbox set failed_at = pg_catalog.now() wher
 select is(
   pg_temp.claim(10, 300, 5),
   'mo-c1:1,mo-c2:1',
-  'app.claim_mail: claimt de wachtende rijen op send_after en id, niet de toekomstige, verzonden of mislukte rij; attempts is 1 (outbox/AC-8)'
+  'app.claim_mail: claims the waiting rows by send_after and id, not the future, sent or failed row; attempts is 1 (outbox/AC-8)'
 );
 select results_eq(
   $$select user_id, attempts, locked_until = pg_catalog.now() + interval '300 seconds'
     from app.mail_outbox where user_id in ('mo-c1', 'mo-c2') order by user_id$$,
   $$values ('mo-c1', 1, true), ('mo-c2', 1, true)$$,
-  'app.claim_mail: zet attempts op 1 en locked_until op now + lease (outbox/AC-8)'
+  'app.claim_mail: sets attempts to 1 and locked_until to now + lease (outbox/AC-8)'
 );
 select is(
   pg_temp.claim(10, 300, 5),
   '-',
-  'app.claim_mail: een geclaimde rij wordt niet opnieuw geclaimd zolang de lease loopt (outbox/AC-8)'
+  'app.claim_mail: a claimed row is not claimed again while the lease runs (outbox/AC-8)'
 );
 call pg_temp.prep($$update app.mail_outbox set locked_until = pg_catalog.now() - interval '1 second' where user_id = 'mo-c1'$$);
 select is(
   pg_temp.claim(10, 300, 5),
   'mo-c1:2',
-  'app.claim_mail: na locked_until wordt de rij opnieuw geclaimd en stijgt attempts naar 2 (outbox/AC-8)'
+  'app.claim_mail: after locked_until the row is claimed again and attempts rises to 2 (outbox/AC-8)'
 );
 call pg_temp.prep($$update app.mail_outbox set send_after = pg_catalog.now() where user_id = 'mo-c3'$$);
 select is(
   pg_temp.claim(10, 300, 5),
   'mo-c3:1',
-  'app.claim_mail: een rij met send_after in de toekomst wordt pas geclaimd als send_after is bereikt (outbox/AC-8)'
+  'app.claim_mail: a row with send_after in the future is claimed only once send_after is reached (outbox/AC-8)'
 );
 call pg_temp.seed('mo-c4');
 call pg_temp.seed('mo-c5');
@@ -570,12 +570,12 @@ call pg_temp.prep($$update app.mail_outbox set send_after = pg_catalog.now() - i
 select is(
   pg_temp.claim(1, 300, 5),
   'mo-c5:1',
-  'app.claim_mail: met p_limit 1 claimt hij één rij, de oudste send_after eerst (outbox/AC-8)'
+  'app.claim_mail: with p_limit 1 it claims one row, the oldest send_after first (outbox/AC-8)'
 );
 select is(
   pg_temp.claim(1, 300, 5),
   'mo-c4:1',
-  'app.claim_mail: de volgende aanroep met p_limit 1 claimt de volgende rij (outbox/AC-8)'
+  'app.claim_mail: the next call with p_limit 1 claims the next row (outbox/AC-8)'
 );
 select is(
   (select string_agg(left(pg_temp.try_as('app_jobs', t.stmt), 5), ',' order by t.nr)
@@ -585,12 +585,12 @@ select is(
      (3, 'select * from app.claim_mail(1, 300, 0)')
    ) t (nr, stmt)),
   '22023,22023,22023',
-  'app.claim_mail: p_limit 0, p_lease_seconds 0 en p_max_attempts 0 falen met 22023 (outbox/AC-8, outbox/AC-45)'
+  'app.claim_mail: p_limit 0, p_lease_seconds 0 and p_max_attempts 0 fail with 22023 (outbox/AC-8, outbox/AC-45)'
 );
 select is(
   left(pg_temp.try_as('app_authenticated', $$select * from app.claim_mail(1, 300, 5)$$), 5),
   '42501',
-  'app.claim_mail: als app_authenticated faalt met 42501 (outbox/AC-8, outbox/AC-11)'
+  'app.claim_mail: as app_authenticated fails with 42501 (outbox/AC-8, outbox/AC-11)'
 );
 
 -- ===== outbox/AC-9: marking as sent =====
@@ -598,34 +598,34 @@ call pg_temp.seed_claimed('mo-s2', 's2@test.local');
 select is(
   pg_temp.query_as('app_jobs', pg_temp.sent_sql('mo-s2', 1)),
   'true',
-  'app.mark_mail_sent: met een geldige claim geeft hij true (outbox/AC-9)'
+  'app.mark_mail_sent: with a valid claim it gives true (outbox/AC-9)'
 );
 select results_eq(
   $$select sent_at = pg_catalog.now(), recipient is null, locked_until is null, failed_at is null, attempts
     from app.mail_outbox where user_id = 'mo-s2'$$,
   $$values (true, true, true, true, 1)$$,
-  'app.mark_mail_sent: zet sent_at, maakt recipient en locked_until leeg en laat attempts staan (outbox/AC-9)'
+  'app.mark_mail_sent: sets sent_at, empties recipient and locked_until and leaves attempts (outbox/AC-9)'
 );
-call pg_temp.keep('s2-verzonden', 'mo-s2');
+call pg_temp.keep('s2-sent', 'mo-s2');
 select is(
   pg_temp.query_as('app_jobs', pg_temp.sent_sql('mo-s2', 1)),
   'false',
-  'app.mark_mail_sent: een tweede aanroep geeft false (outbox/AC-9, outbox/AC-36)'
+  'app.mark_mail_sent: a second call gives false (outbox/AC-9, outbox/AC-36)'
 );
 select is(
   pg_temp.snap('mo-s2'),
-  (select v from snaps where k = 's2-verzonden'),
-  'app.mark_mail_sent: een tweede aanroep verandert de rij niet meer (outbox/AC-9)'
+  (select v from snaps where k = 's2-sent'),
+  'app.mark_mail_sent: a second call no longer changes the row (outbox/AC-9)'
 );
 select is(
   pg_temp.query_as('app_jobs', 'select app.mark_mail_sent(-1, 1)::text'),
   'false',
-  'app.mark_mail_sent: een onbekende rij geeft false zonder fout (outbox/AC-9)'
+  'app.mark_mail_sent: an unknown row gives false without an error (outbox/AC-9)'
 );
 select is(
   left(pg_temp.try_as('app_authenticated', 'select app.mark_mail_sent(1, 1)'), 5),
   '42501',
-  'app.mark_mail_sent: als app_authenticated faalt met 42501 (outbox/AC-11)'
+  'app.mark_mail_sent: as app_authenticated fails with 42501 (outbox/AC-11)'
 );
 
 -- ===== outbox/AC-10: marking as failed =====
@@ -633,66 +633,66 @@ call pg_temp.seed_claimed('mo-f1');
 select is(
   pg_temp.query_as('app_jobs', pg_temp.failed_sql('mo-f1', 1, 'SMTP_ERROR', 5, 60)),
   'true',
-  'app.mark_mail_failed: SMTP_ERROR onder p_max_attempts met een geldige claim geeft true (outbox/AC-10)'
+  'app.mark_mail_failed: SMTP_ERROR below p_max_attempts with a valid claim gives true (outbox/AC-10)'
 );
 select results_eq(
   $$select send_after = pg_catalog.now() + interval '60 seconds', locked_until is null, failed_at is null, sent_at is null,
            last_error, attempts
     from app.mail_outbox where user_id = 'mo-f1'$$,
   $$values (true, true, true, true, 'SMTP_ERROR', 1)$$,
-  'app.mark_mail_failed: zet send_after vooruit met p_backoff_seconds, maakt de lease leeg en zet last_error (outbox/AC-10)'
+  'app.mark_mail_failed: moves send_after forward by p_backoff_seconds, empties the lease and sets last_error (outbox/AC-10)'
 );
 call pg_temp.seed_claimed('mo-f2', 'f2@test.local');
 select is(
   pg_temp.query_as('app_jobs', pg_temp.failed_sql('mo-f2', 1, 'SMTP_ERROR', 1, 60)),
   'true',
-  'app.mark_mail_failed: op p_max_attempts geeft hij true (outbox/AC-10)'
+  'app.mark_mail_failed: at p_max_attempts it gives true (outbox/AC-10)'
 );
 select results_eq(
   $$select failed_at = pg_catalog.now(), recipient is null, last_error, sent_at is null
     from app.mail_outbox where user_id = 'mo-f2'$$,
   $$values (true, true, 'SMTP_ERROR', true)$$,
-  'app.mark_mail_failed: op p_max_attempts zet hij failed_at en maakt recipient leeg (outbox/AC-10)'
+  'app.mark_mail_failed: at p_max_attempts it sets failed_at and empties recipient (outbox/AC-10)'
 );
 call pg_temp.seed_claimed('mo-f3', 'f3@test.local');
 select is(
   pg_temp.query_as('app_jobs', pg_temp.failed_sql('mo-f3', 1, 'ALREADY_ACTIVE', 5, 60)),
   'true',
-  'app.mark_mail_failed: ALREADY_ACTIVE geeft true (outbox/AC-10)'
+  'app.mark_mail_failed: ALREADY_ACTIVE gives true (outbox/AC-10)'
 );
 select results_eq(
   $$select failed_at = pg_catalog.now(), recipient is null, last_error from app.mail_outbox where user_id = 'mo-f3'$$,
   $$values (true, true, 'ALREADY_ACTIVE')$$,
-  'app.mark_mail_failed: ALREADY_ACTIVE is definitief ook onder p_max_attempts: failed_at gezet, recipient leeg (outbox/AC-10)'
+  'app.mark_mail_failed: ALREADY_ACTIVE is final even below p_max_attempts: failed_at set, recipient empty (outbox/AC-10)'
 );
 call pg_temp.seed_claimed('mo-f4', 'f4@test.local');
 select is(
   pg_temp.query_as('app_jobs', pg_temp.failed_sql('mo-f4', 1, 'NOT_FOUND', 5, 60)),
   'true',
-  'app.mark_mail_failed: NOT_FOUND geeft true (outbox/AC-10)'
+  'app.mark_mail_failed: NOT_FOUND gives true (outbox/AC-10)'
 );
 select results_eq(
   $$select failed_at = pg_catalog.now(), recipient is null, last_error from app.mail_outbox where user_id = 'mo-f4'$$,
   $$values (true, true, 'NOT_FOUND')$$,
-  'app.mark_mail_failed: NOT_FOUND is definitief ook onder p_max_attempts: failed_at gezet, recipient leeg (outbox/AC-10)'
+  'app.mark_mail_failed: NOT_FOUND is final even below p_max_attempts: failed_at set, recipient empty (outbox/AC-10)'
 );
 call pg_temp.seed_claimed('mo-f5');
-call pg_temp.keep('f5-geclaimd', 'mo-f5');
+call pg_temp.keep('f5-claimed', 'mo-f5');
 select is(
   left(pg_temp.try_as('app_jobs', pg_temp.failed_sql('mo-f5', 1, 'EXPLODED', 5, 60)), 5),
   '23514',
-  'app.mark_mail_failed: p_error buiten de lijst faalt met 23514 bij een geldige claim (outbox/AC-10)'
+  'app.mark_mail_failed: p_error outside the list fails with 23514 on a valid claim (outbox/AC-10)'
 );
 select is(
   pg_temp.snap('mo-f5'),
-  (select v from snaps where k = 'f5-geclaimd'),
-  'app.mark_mail_failed: een p_error buiten de lijst laat de rij ongewijzigd (outbox/AC-10)'
+  (select v from snaps where k = 'f5-claimed'),
+  'app.mark_mail_failed: a p_error outside the list leaves the row unchanged (outbox/AC-10)'
 );
 call pg_temp.prep($$update app.mail_outbox set locked_until = pg_catalog.now() - interval '1 second' where user_id = 'mo-f5'$$);
 select is(
   left(pg_temp.try_as('app_jobs', pg_temp.failed_sql('mo-f5', 1, 'EXPLODED', 5, 60)), 5),
   '23514',
-  'app.mark_mail_failed: p_error buiten de lijst faalt ook met een verlopen claim (de parametercontrole gaat vóór de claimcontrole) (outbox/AC-10)'
+  'app.mark_mail_failed: p_error outside the list fails with an expired claim too (the parameter check goes before the claim check) (outbox/AC-10)'
 );
 call pg_temp.seed_claimed('mo-f6');
 select is(
@@ -704,91 +704,91 @@ select is(
      (4, pg_temp.failed_sql('mo-f5', 1, 'SMTP_ERROR', 5, -1))
    ) t (nr, stmt)),
   '22023,22023,22023,22023',
-  'app.mark_mail_failed: p_max_attempts 0 en p_backoff_seconds -1 falen met 22023, met en zonder geldige claim (outbox/AC-10)'
+  'app.mark_mail_failed: p_max_attempts 0 and p_backoff_seconds -1 fail with 22023, with and without a valid claim (outbox/AC-10)'
 );
 -- mo-f5 has an expired lease and would come along again in the next claims: now failed for good.
 call pg_temp.prep($$update app.mail_outbox set failed_at = pg_catalog.now() where user_id = 'mo-f5'$$);
 select is(
   pg_temp.query_as('app_jobs', 'select app.mark_mail_failed(-1, 1, ''SMTP_ERROR'', 5, 60)::text'),
   'false',
-  'app.mark_mail_failed: een onbekende rij geeft false zonder fout (outbox/AC-10)'
+  'app.mark_mail_failed: an unknown row gives false without an error (outbox/AC-10)'
 );
 select is(
   pg_temp.query_as('app_jobs', pg_temp.failed_sql('mo-f6', 1, 'INTERNAL_ERROR', 5, 60)),
   'true',
-  'app.mark_mail_failed: INTERNAL_ERROR staat in de lijst van last_error en wordt geaccepteerd (outbox/AC-10)'
+  'app.mark_mail_failed: INTERNAL_ERROR is in the list of last_error and is accepted (outbox/AC-10)'
 );
 select is(
   left(pg_temp.try_as('app_authenticated', $$select app.mark_mail_failed(1, 1, 'SMTP_ERROR', 5, 60)$$), 5),
   '42501',
-  'app.mark_mail_failed: als app_authenticated faalt met 42501 (outbox/AC-11)'
+  'app.mark_mail_failed: as app_authenticated fails with 42501 (outbox/AC-11)'
 );
 
 -- ===== outbox/AC-35: a replaced claim =====
 call pg_temp.seed_claimed('mo-v1', 'v1@test.local');
 call pg_temp.prep($$update app.mail_outbox set locked_until = pg_catalog.now() - interval '1 second' where user_id = 'mo-v1'$$);
-select is(pg_temp.claim(10, 300, 5), 'mo-v1:2', 'voorbereiding: de verlopen rij wordt opnieuw geclaimd met attempts 2 (outbox/AC-35)');
+select is(pg_temp.claim(10, 300, 5), 'mo-v1:2', 'setup: the expired row is claimed again with attempts 2 (outbox/AC-35)');
 call pg_temp.keep('v1-attempts-2', 'mo-v1');
 select is(
   pg_temp.query_as('app_jobs', pg_temp.sent_sql('mo-v1', 1)),
   'false',
-  'app.mark_mail_sent: met de vervangen claim (attempts 1) geeft false (outbox/AC-35)'
+  'app.mark_mail_sent: with the replaced claim (attempts 1) gives false (outbox/AC-35)'
 );
 select is(
   pg_temp.query_as('app_jobs', pg_temp.failed_sql('mo-v1', 1, 'SMTP_ERROR', 5, 60)),
   'false',
-  'app.mark_mail_failed: met de vervangen claim (attempts 1) geeft false (outbox/AC-35)'
+  'app.mark_mail_failed: with the replaced claim (attempts 1) gives false (outbox/AC-35)'
 );
 select is(
   pg_temp.query_as('app_jobs', pg_temp.failed_sql('mo-v1', 1, 'SMTP_ERROR', 1, 60)),
   'false',
-  'app.mark_mail_failed: ook met p_max_attempts 1 zet de oude poging geen failed_at (outbox/AC-35)'
+  'app.mark_mail_failed: even with p_max_attempts 1 the old attempt sets no failed_at (outbox/AC-35)'
 );
 select is(
   pg_temp.snap('mo-v1'),
   (select v from snaps where k = 'v1-attempts-2'),
-  'de rij blijft exact gelijk (sent_at, failed_at, last_error, send_after, locked_until, recipient) na de oude markeringen (outbox/AC-35)'
+  'the row stays exactly equal (sent_at, failed_at, last_error, send_after, locked_until, recipient) after the old marks (outbox/AC-35)'
 );
 select is(
   pg_temp.query_as('app_jobs', pg_temp.sent_sql('mo-v1', 2)),
   'true',
-  'app.mark_mail_sent: met de nieuwe claim (attempts 2) geeft true (outbox/AC-35)'
+  'app.mark_mail_sent: with the new claim (attempts 2) gives true (outbox/AC-35)'
 );
 select results_eq(
   $$select sent_at = pg_catalog.now(), recipient is null, attempts from app.mail_outbox where user_id = 'mo-v1'$$,
   $$values (true, true, 2)$$,
-  'app.mark_mail_sent: de nieuwe claim zet sent_at en maakt recipient leeg (outbox/AC-35)'
+  'app.mark_mail_sent: the new claim sets sent_at and empties recipient (outbox/AC-35)'
 );
 
 -- ===== outbox/AC-36: an expired claim without a new claim =====
 call pg_temp.seed_claimed('mo-x1');
 call pg_temp.prep($$update app.mail_outbox set locked_until = pg_catalog.now() - interval '1 second' where user_id = 'mo-x1'$$);
-call pg_temp.keep('x1-verlopen', 'mo-x1');
+call pg_temp.keep('x1-expired', 'mo-x1');
 select is(
   pg_temp.query_as('app_jobs', pg_temp.sent_sql('mo-x1', 1)),
   'false',
-  'app.mark_mail_sent: na het verlopen van locked_until geeft de oude attempts false (outbox/AC-36)'
+  'app.mark_mail_sent: after locked_until expired the old attempts gives false (outbox/AC-36)'
 );
 select is(
   pg_temp.query_as('app_jobs', pg_temp.failed_sql('mo-x1', 1, 'SMTP_ERROR', 5, 60)),
   'false',
-  'app.mark_mail_failed: na het verlopen van locked_until geeft de oude attempts false (outbox/AC-36)'
+  'app.mark_mail_failed: after locked_until expired the old attempts gives false (outbox/AC-36)'
 );
 select is(
   pg_temp.snap('mo-x1'),
-  (select v from snaps where k = 'x1-verlopen'),
-  'beide markeer-functies wijzigen niets bij een verlopen claim (outbox/AC-36)'
+  (select v from snaps where k = 'x1-expired'),
+  'both mark functions change nothing on an expired claim (outbox/AC-36)'
 );
-select is(pg_temp.claim(10, 300, 5), 'mo-x1:2', 'app.claim_mail: de volgende claim neemt de rij met de verlopen lease opnieuw (outbox/AC-36)');
+select is(pg_temp.claim(10, 300, 5), 'mo-x1:2', 'app.claim_mail: the next claim takes the row with the expired lease again (outbox/AC-36)');
 select is(
   pg_temp.query_as('app_jobs', pg_temp.sent_sql('mo-x1', 2)),
   'true',
-  'app.mark_mail_sent: met een geldige claim geeft hij true (outbox/AC-36)'
+  'app.mark_mail_sent: with a valid claim it gives true (outbox/AC-36)'
 );
 select is(
   pg_temp.query_as('app_jobs', pg_temp.sent_sql('mo-x1', 2)),
   'false',
-  'app.mark_mail_sent: een tweede aanroep geeft false (outbox/AC-36)'
+  'app.mark_mail_sent: a second call gives false (outbox/AC-36)'
 );
 
 -- ===== outbox/AC-45: bounded attempts =====
@@ -801,54 +801,54 @@ call pg_temp.prep($$update app.mail_outbox set attempts = 5, locked_until = pg_c
 select is(
   pg_temp.claim(10, 300, 5),
   '-',
-  'app.claim_mail: een rij met attempts 5 (verlopen lease of in backoff) wordt niet geclaimd (outbox/AC-45)'
+  'app.claim_mail: a row with attempts 5 (expired lease or in backoff) is not claimed (outbox/AC-45)'
 );
 select results_eq(
   $$select user_id, failed_at = pg_catalog.now(), last_error, recipient is null, locked_until is null, attempts, sent_at is null
     from app.mail_outbox where user_id in ('mo-m1', 'mo-m2') order by user_id$$,
   $$values ('mo-m1', true, 'INTERNAL_ERROR', true, true, 5, true), ('mo-m2', true, 'INTERNAL_ERROR', true, true, 5, true)$$,
-  'app.claim_mail: zet die rijen op failed_at met INTERNAL_ERROR, recipient en locked_until leeg, ook de rij in backoff (outbox/AC-45)'
+  'app.claim_mail: sets those rows to failed_at with INTERNAL_ERROR, recipient and locked_until empty, the row in backoff too (outbox/AC-45)'
 );
 select results_eq(
   $$select failed_at is null, locked_until > pg_catalog.now() from app.mail_outbox where user_id = 'mo-m4'$$,
   $$values (true, true)$$,
-  'app.claim_mail: een rij op de grens met een geldige lease (poging loopt nog) blijft ongemoeid (outbox/AC-45)'
+  'app.claim_mail: a row at the bound with a valid lease (attempt still running) is left alone (outbox/AC-45)'
 );
 call pg_temp.seed('mo-m3');
 call pg_temp.prep($$update app.mail_outbox set attempts = 4, locked_until = pg_catalog.now() - interval '1 second' where user_id = 'mo-m3'$$);
 select is(
   pg_temp.claim(10, 300, 5),
   'mo-m3:5',
-  'app.claim_mail: dezelfde rij met attempts 4 wordt wel geclaimd, attempts wordt 5 (outbox/AC-45)'
+  'app.claim_mail: the same row with attempts 4 is claimed, attempts becomes 5 (outbox/AC-45)'
 );
 call pg_temp.seed('mo-m5');
 call pg_temp.prep($$update app.mail_outbox set attempts = 3, locked_until = pg_catalog.now() - interval '1 second' where user_id = 'mo-m5'$$);
 select is(
   pg_temp.claim(10, 300, 3),
   '-',
-  'app.claim_mail: met een lagere p_max_attempts (3) claimt hij een rij met attempts 3 niet (outbox/AC-45)'
+  'app.claim_mail: with a lower p_max_attempts (3) it does not claim a row with attempts 3 (outbox/AC-45)'
 );
 select results_eq(
   $$select failed_at = pg_catalog.now(), last_error, locked_until is null from app.mail_outbox where user_id = 'mo-m5'$$,
   $$values (true, 'INTERNAL_ERROR', true)$$,
-  'app.claim_mail: een lagere p_max_attempts laat geen rij hangen: failed_at met INTERNAL_ERROR (outbox/AC-45)'
+  'app.claim_mail: a lower p_max_attempts leaves no row hanging: failed_at with INTERNAL_ERROR (outbox/AC-45)'
 );
 call pg_temp.seed('mo-m6');
 call pg_temp.prep($$update app.mail_outbox set attempts = 5, locked_until = pg_catalog.now() - interval '1 second' where user_id = 'mo-m6'$$);
 call pg_temp.seed('mo-m7');
 call pg_temp.prep($$update app.mail_outbox set attempts = 4, locked_until = pg_catalog.now() - interval '1 second' where user_id = 'mo-m7'$$);
 call pg_temp.act('mo-admin', 'mfa');
-select is(pg_temp.enq('mo-m6'), '00000', 'app.enqueue_mail: een enqueue voor een rij met attempts 5 en een verlopen lease slaagt (outbox/AC-45)');
+select is(pg_temp.enq('mo-m6'), '00000', 'app.enqueue_mail: an enqueue for a row with attempts 5 and an expired lease succeeds (outbox/AC-45)');
 select is(
   (select count(*)::integer from app.mail_outbox where user_id = 'mo-m6'),
   2,
-  'app.enqueue_mail: een rij met attempts 5 telt niet als wachtend: er komt een nieuwe rij (outbox/AC-45)'
+  'app.enqueue_mail: a row with attempts 5 does not count as waiting: a new row is added (outbox/AC-45)'
 );
-select is(pg_temp.enq('mo-m7'), '00000', 'app.enqueue_mail: een enqueue voor een rij met attempts 4 en een verlopen lease slaagt (outbox/AC-45)');
+select is(pg_temp.enq('mo-m7'), '00000', 'app.enqueue_mail: an enqueue for a row with attempts 4 and an expired lease succeeds (outbox/AC-45)');
 select is(
   (select count(*)::integer from app.mail_outbox where user_id = 'mo-m7'),
   1,
-  'app.enqueue_mail: een rij met attempts 4 telt wel als wachtend: geen nieuwe rij (grens van stap 5, outbox/AC-45)'
+  'app.enqueue_mail: a row with attempts 4 does count as waiting: no new row (bound of step 5, outbox/AC-45)'
 );
 
 select * from finish();

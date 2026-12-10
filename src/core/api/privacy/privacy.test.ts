@@ -25,8 +25,8 @@ const { defineRoute } = createRouteKit({ permissions, audit: defineAuditActions(
 
 const ACTOR = 'u-actor';
 const TX = unsafeCast<Tx>(
-  { herkenbaar: 'de tx van het request' },
-  'test: een herkenbare nep-tx, nooit gebruikt als database',
+  { herkenbaar: 'the tx of the request' },
+  'test: a recognisable fake tx, never used as a database',
 );
 
 const auth: AuthGateway = {
@@ -78,13 +78,13 @@ function appWith(exporters: readonly Exporter<unknown>[]) {
 const get = (app: ReturnType<typeof appWith>, headers: Record<string, string> = {}) =>
   app.fetch(new Request('http://localhost/api/export-test', { method: 'GET', headers }));
 
-describe('privacy/AC-6: exporters krijgen de tx van het request en het ID van ctx.actor', () => {
-  test('privacy/AC-6: elke run krijgt precies (tx, ID van ctx.actor), ook als de client een ander ID probeert mee te sturen', async () => {
-    const eerste = exporter('eerste');
-    const tweede = exporter('tweede');
+describe('privacy/AC-6: exporters get the tx of the request and the ID of ctx.actor', () => {
+  test('privacy/AC-6: every run gets exactly (tx, ID of ctx.actor), even if the client tries to send another ID', async () => {
+    const eerste = exporter('first');
+    const tweede = exporter('second');
     const app = appWith([eerste, tweede]);
 
-    const response = await get(app, { 'x-user-id': 'iemand-anders', 'x-actor': 'iemand-anders' });
+    const response = await get(app, { 'x-user-id': 'someone-else', 'x-actor': 'someone-else' });
 
     expect(response.status).toBe(200);
     expect(eerste.run).toHaveBeenCalledTimes(1);
@@ -93,27 +93,27 @@ describe('privacy/AC-6: exporters krijgen de tx van het request en het ID van ct
     expect(tweede.run).toHaveBeenCalledWith(TX, ACTOR);
   });
 
-  test('privacy/AC-6: de uitvoer van elke exporter staat onder zijn naam in app', async () => {
-    const app = appWith([exporter('bestanden', [{ naam: 'a.pdf' }]), exporter('notities-2', { aantal: 3 })]);
+  test('privacy/AC-6: the output of every exporter is under its name in app', async () => {
+    const app = appWith([exporter('bestanden', [{ naam: 'a.pdf' }]), exporter('notes-2', { aantal: 3 })]);
 
     const response = await get(app);
 
     expect(response.status).toBe(200);
-    expect(await response.json()).toStrictEqual({ bestanden: [{ naam: 'a.pdf' }], 'notities-2': { aantal: 3 } });
+    expect(await response.json()).toStrictEqual({ bestanden: [{ naam: 'a.pdf' }], 'notes-2': { aantal: 3 } });
   });
 
-  test('privacy/AC-6: zonder exporters is app een leeg object', async () => {
+  test('privacy/AC-6: without exporters app is an empty object', async () => {
     const response = await get(appWith([]));
 
     expect(response.status).toBe(200);
     expect(await response.json()).toStrictEqual({});
   });
 
-  test('privacy/AC-6: een exporter die gooit geeft INTERNAL_ERROR met alleen code en requestId; de fout lekt niet', async () => {
+  test('privacy/AC-6: an exporter that throws gives INTERNAL_ERROR with only code and requestId; the error does not leak', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    const geheim = 'geheim alice@example.com select * from users';
-    const goed = exporter('goed');
-    const stuk = exporter('stuk');
+    const geheim = 'secret alice@example.com select * from users';
+    const goed = exporter('good');
+    const stuk = exporter('broken');
     stuk.run.mockRejectedValue(new Error(geheim));
     const app = appWith([goed, stuk]);
 
@@ -124,40 +124,40 @@ describe('privacy/AC-6: exporters krijgen de tx van het request en het ID van ct
     expect(response.status).toBe(500);
     expect(parseErrorBody(JSON.parse(text)).code).toBe('INTERNAL_ERROR');
     expect(text).not.toContain('alice');
-    expect(text).not.toContain('goed');
+    expect(text).not.toContain('good');
   });
 });
 
-describe('privacy/AC-7: createApp weigert ongeldige exporternamen bij opstart', () => {
+describe('privacy/AC-7: createApp refuses invalid exporter names at startup', () => {
   const start =
     (...namen: string[]) =>
     () =>
       appWith(namen.map((naam) => exporter(naam)));
 
-  test('privacy/AC-7: controle op de test zelf: geldige en verschillende namen starten', () => {
-    expect(start('bestanden', 'notities-2', 'a', 'z9-9')).not.toThrow();
+  test('privacy/AC-7: check on the test itself: valid and distinct names start', () => {
+    expect(start('files', 'notes-2', 'a', 'z9-9')).not.toThrow();
     expect(start()).not.toThrow();
   });
 
-  test('privacy/AC-7: twee exporters met dezelfde naam: createApp gooit, met de naam in de melding', () => {
-    expect(start('bestanden', 'bestanden')).toThrow('bestanden');
+  test('privacy/AC-7: two exporters with the same name: createApp throws, with the name in the message', () => {
+    expect(start('files', 'files')).toThrow('files');
     expect(start('a', 'b', 'a')).toThrow('a');
   });
 
   test.each([
-    ['hoofdletter', 'Bestanden'],
-    ['begint met een cijfer', '1bestanden'],
-    ['begint met een streep', '-bestanden'],
-    ['underscore', 'mijn_bestanden'],
-    ['spatie', 'mijn bestanden'],
-    ['punt', 'mijn.bestanden'],
-    ['leeg', ''],
-    ['padscheiding', 'a/b'],
-  ])('privacy/AC-7: een naam buiten [a-z][a-z0-9-]* (%s): createApp gooit', (_geval, naam) => {
+    ['capital letter', 'Files'],
+    ['starts with a digit', '1files'],
+    ['starts with a hyphen', '-files'],
+    ['underscore', 'my_files'],
+    ['space', 'my files'],
+    ['dot', 'my.files'],
+    ['empty', ''],
+    ['path separator', 'a/b'],
+  ])('privacy/AC-7: a name outside [a-z][a-z0-9-]* (%s): createApp throws', (_geval, naam) => {
     expect(start(naam)).toThrow();
   });
 
-  test('privacy/AC-7: een geldige naam naast een ongeldige weigert nog steeds', () => {
-    expect(start('bestanden', 'Fout')).toThrow();
+  test('privacy/AC-7: a valid name next to an invalid one is still refused', () => {
+    expect(start('files', 'Wrong')).toThrow();
   });
 });

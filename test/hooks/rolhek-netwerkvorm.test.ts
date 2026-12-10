@@ -75,16 +75,17 @@ function rolFouten(rollen: readonly Rol[], toets: (rol: Rol) => string | null): 
 
 // The refusal text from Design point 2, verbatim; `<vorm>` is the pattern or the patterns with this prefix.
 const SANDBOX_TEKST =
-  'buiten deze vorm draait het in de sandbox, zonder token-proxy en signeerdienst (docs/ENVIRONMENT.md, "Cloud: commit, push, PR en bewijs")';
-const reden = (vorm: string): string => `Netwerkvorm: draai dit als los commando in de vorm ${vorm}; ${SANDBOX_TEKST}`;
+  'outside this form it runs in the sandbox, without the token proxy and signing service (docs/ENVIRONMENT.md, "Cloud: commit, push, PR en bewijs")';
+const reden = (vorm: string): string =>
+  `Network form: run this as a separate command in the form ${vorm}; ${SANDBOX_TEKST}`;
 // Changed expectation (R-TEST-02): cloud-netwerkvorm/AC-3 puts the endpoint in quotes, otherwise gh api gives
 // HTTP 401 in the cloud.
 const GH_DELETE = 'gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<branch>"';
-const MAIN_REDEN = 'gh api: main verwijderen of verzetten is verboden, voor elke rol';
+const MAIN_REDEN = 'gh api: deleting or moving main is forbidden, for every role';
 
 /** No refusal or question from the rule netwerkvorm. */
 const zonderNetwerkvorm = (uitslag: Uitslag): string | null =>
-  `${uitslag.deny}\n${uitslag.ask}`.includes('Netwerkvorm:') ? `onterecht geweigerd: ${uitslag.deny}` : null;
+  `${uitslag.deny}\n${uitslag.ask}`.includes('Network form:') ? `onterecht geweigerd: ${uitslag.deny}` : null;
 
 /** A deny with exactly the refusal text for `vorm`. */
 const metReden =
@@ -112,7 +113,7 @@ describe('cloud-netwerkvorm/AC-1 de vormen die buiten de sandbox draaien krijgen
 
   test('cloud-netwerkvorm/AC-1 controle: de echte lijst heeft de patronen en de regel is actief (anders is AC-1 leeg)', () => {
     expect(NETWERKVORMEN).toEqual(expect.arrayContaining(['git commit *', 'git push origin HEAD', 'pnpm test:db *']));
-    expect(beslis('git push -u origin claude/foo', '').deny).toContain('Netwerkvorm:');
+    expect(beslis('git push -u origin claude/foo', '').deny).toContain('Network form:');
   });
 });
 
@@ -127,7 +128,7 @@ describe('cloud-netwerkvorm/AC-2 een commit in een andere vorm krijgt voor elke 
     'git commit -F - <m',
     'git commit -F "$(cat m)"',
   ])('cloud-netwerkvorm/AC-2 deny met git commit -F <bestand> en de sandboxreden: %s', (command) => {
-    expect(rolFouten(ROLLEN, metReden(command, 'git commit -F <bestand>'))).toStrictEqual([]);
+    expect(rolFouten(ROLLEN, metReden(command, 'git commit -F <file>'))).toStrictEqual([]);
   });
 });
 
@@ -154,7 +155,7 @@ describe('cloud-netwerkvorm/AC-3 een push in een andere vorm krijgt voor elke ro
   ])('cloud-netwerkvorm/AC-3 een verwijderpush noemt ook de gh api-vorm: %s', (command) => {
     const fouten = rolFouten(ROLLEN, (rol) => {
       const { deny } = beslis(command, rol);
-      if (!deny.includes('Netwerkvorm: draai dit als los commando in de vorm git push origin HEAD'))
+      if (!deny.includes('Network form: run this as a separate command in the form git push origin HEAD'))
         return `geen deny met de vorm git push origin HEAD (deny: ${deny || 'geen'})`;
       return deny.includes(GH_DELETE) ? null : `de reden noemt ${GH_DELETE} niet`;
     });
@@ -189,8 +190,8 @@ describe('cloud-netwerkvorm/AC-5 wat het voorvoegsel niet raakt, krijgt geen mel
   );
 
   test('cloud-netwerkvorm/AC-5 controle: een commando dat het voorvoegsel wel raakt, krijgt de melding', () => {
-    expect(beslis('git log --oneline; git push', '').deny).toContain('Netwerkvorm:');
-    expect(beslis('echo "git push" > notes.txt; git push', '').deny).toContain('Netwerkvorm:');
+    expect(beslis('git log --oneline; git push', '').deny).toContain('Network form:');
+    expect(beslis('echo "git push" > notes.txt; git push', '').deny).toContain('Network form:');
   });
 });
 
@@ -205,7 +206,7 @@ describe('cloud-netwerkvorm/AC-6 de regel haalt zijn patronen uit de ctx', () =>
   test('cloud-netwerkvorm/AC-6 zonder dat patroon komt er geen melding', () => {
     expect(rolFouten(ROLLEN, (rol) => zonderNetwerkvorm(beslis('foo bar x | cat', rol)))).toStrictEqual([]);
     // The ctx pattern does not win over the real list and vice versa: an empty list does not hit git push either.
-    expect(beslis('git push -u origin claude/foo', '', { vormen: [] }).deny).not.toContain('Netwerkvorm:');
+    expect(beslis('git push -u origin claude/foo', '', { vormen: [] }).deny).not.toContain('Network form:');
   });
 });
 
@@ -216,7 +217,7 @@ const MCP_SCHRIJVEN = [
   'mcp__github__create_or_update_file',
   'mcp__github__delete_file',
 ] as const;
-const MCP_REDEN = 'Push met `git push origin HEAD` als los commando; deze route slaat lefthook over';
+const MCP_REDEN = 'Push with `git push origin HEAD` as a separate command; this route skips lefthook';
 const mcp = (tool: string, rol: Rol, opties?: Opties): Uitslag =>
   beslisPayload({ tool_name: tool, tool_input: {}, ...metRol(rol) }, opties);
 
@@ -257,7 +258,7 @@ describe('cloud-netwerkvorm/AC-9 mcp__github__create_pull_request valt niet onde
       const tekst = `${uitslag.deny}\n${uitslag.ask}`;
       if (tekst.includes('lefthook')) return `onterecht de lefthook-melding: ${tekst}`;
       const verwacht = rol === '' ? uitslag.ask : uitslag.deny;
-      return verwacht.includes(`${PR} staat niet in mcpLezen`) ? null : `de uitkomst van decideMcp ontbreekt: ${tekst}`;
+      return verwacht.includes(`${PR} is not in mcpLezen`) ? null : `de uitkomst van decideMcp ontbreekt: ${tekst}`;
     });
     expect(fouten).toStrictEqual([]);
   });
@@ -307,15 +308,15 @@ describe('cloud-netwerkvorm/AC-12 pnpm test:db in een andere vorm wint van de au
 describe('cloud-netwerkvorm/AC-13 gh api: main verwijderen of verzetten is verboden, voor elke rol', () => {
   test('cloud-netwerkvorm/AC-13 een andere branch krijgt geen weigering van de regel of de main-regel (hoofdsessie)', () => {
     const uitslag = beslis('gh api -X DELETE repos/{owner}/{repo}/git/refs/heads/feat/x', '');
-    expect(uitslag.deny).not.toContain('Netwerkvorm:');
-    expect(uitslag.deny).not.toContain('main verwijderen of verzetten');
+    expect(uitslag.deny).not.toContain('Network form:');
+    expect(uitslag.deny).not.toContain('deleting or moving main');
   });
 
   test.each([
     'gh api -X DELETE repos/o/r/git/refs/heads/main-old',
     'gh api -X DELETE repos/o/r/git/refs/heads/feat/main',
   ])('cloud-netwerkvorm/AC-13 een branch die met main begint of eindigt is geen main: %s', (command) => {
-    expect(beslis(command, '').deny).not.toContain('main verwijderen of verzetten');
+    expect(beslis(command, '').deny).not.toContain('deleting or moving main');
   });
 
   test.each([
@@ -338,7 +339,7 @@ describe('cloud-netwerkvorm/AC-13 gh api: main verwijderen of verzetten is verbo
     (command) => {
       expect(
         rolFouten(HOOFDSESSIE_EN_DEVELOPER, (rol) =>
-          beslis(command, rol).deny.includes('main verwijderen of verzetten') ? 'onterecht geweigerd' : null,
+          beslis(command, rol).deny.includes('deleting or moving main') ? 'onterecht geweigerd' : null,
         ),
       ).toStrictEqual([]);
     },
@@ -348,7 +349,7 @@ describe('cloud-netwerkvorm/AC-13 gh api: main verwijderen of verzetten is verbo
 // ---------- rolhek-leerpunten/AC-8 ----------
 
 const NIETS_UITGEVOERD =
-  '; niets van dit commando is uitgevoerd, ook de andere delen niet: draai elk deel als eigen aanroep (spec rolhek-leerpunten/AC-8)';
+  '; nothing of this command ran, the other parts neither: run each part as its own call (spec rolhek-leerpunten/AC-8)';
 
 describe('rolhek-leerpunten/AC-8 een geweigerde netwerkvorm in een commando met meer segmenten meldt dat niets is uitgevoerd', () => {
   test.each([
@@ -357,20 +358,20 @@ describe('rolhek-leerpunten/AC-8 een geweigerde netwerkvorm in een commando met 
     'echo ok && git push -u origin claude/foo',
   ])('rolhek-leerpunten/AC-8 de weigering bevat de tekst voor de hoofdsessie: %s', (command) => {
     const uitslag = beslis(command, '');
-    expect(uitslag.deny).toContain('Netwerkvorm:');
+    expect(uitslag.deny).toContain('Network form:');
     expect(uitslag.deny).toContain(NIETS_UITGEVOERD);
   });
 
   test('rolhek-leerpunten/AC-8 regressie: een los MISE_STATE_DIR=… git commit -F msg.txt blijft geweigerd, zonder die tekst', () => {
     const uitslag = beslis('MISE_STATE_DIR=/tmp/x git commit -F msg.txt', '');
-    expect(uitslag.deny).toContain('Netwerkvorm:');
-    expect(uitslag.deny).not.toContain('niets van dit commando is uitgevoerd');
+    expect(uitslag.deny).toContain('Network form:');
+    expect(uitslag.deny).not.toContain('nothing of this command ran');
   });
 
   test('rolhek-leerpunten/AC-8 regressie: een commando met één segment geeft de tekst niet', () => {
     const uitslag = beslis('git push -u origin claude/foo', '');
-    expect(uitslag.deny).toContain('Netwerkvorm:');
-    expect(uitslag.deny).not.toContain('niets van dit commando is uitgevoerd');
+    expect(uitslag.deny).toContain('Network form:');
+    expect(uitslag.deny).not.toContain('nothing of this command ran');
   });
 });
 
@@ -411,7 +412,7 @@ describe('cloud-netwerkvorm/AC-14 de main-regel decodeert elke procent-escape en
     'gh api -X POST repos/o/r/branches/feat%2Fx/rename -f new_name=y',
     'gh api repos/o/r/branches/main/rename',
   ])('cloud-netwerkvorm/AC-14 geen main-melding voor een andere branch of een GET: %s', (command) => {
-    expect(beslis(command, '').deny).not.toContain('main verwijderen of verzetten');
+    expect(beslis(command, '').deny).not.toContain('deleting or moving main');
   });
 });
 
@@ -448,9 +449,8 @@ describe('cloud-netwerkvorm/AC-16 git push naar main geeft één melding', () =>
     (command) => {
       const fouten = rolFouten(ROLLEN, (rol) => {
         const { deny } = beslis(command, rol);
-        if (!deny.includes('push naar main is verboden; open een PR'))
-          return `geen main-reden (deny: ${deny || 'geen'})`;
-        return deny.includes('Netwerkvorm:') ? `tweede melding: ${deny}` : null;
+        if (!deny.includes('push to main is forbidden; open a PR')) return `geen main-reden (deny: ${deny || 'geen'})`;
+        return deny.includes('Network form:') ? `tweede melding: ${deny}` : null;
       });
       expect(fouten).toStrictEqual([]);
     },

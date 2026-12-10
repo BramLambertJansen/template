@@ -30,7 +30,7 @@ const SPEC_GOEDGEKEURD = 'docs/specs/goedgekeurd.md';
 const SPEC_NIEUW = 'docs/specs/nieuw.md';
 
 const NIEMAND = (rel: string): string =>
-  `${rel}: status: gebouwd schrijft niemand meer; gebouwd volgt uit de AC-dekking op main (ADR 0104)`;
+  `${rel}: no one writes status built any more; built follows from the AC coverage on main (ADR 0104)`;
 // gebouwd-zonder-nummer/AC-8: built specs on main with a new AC `(nog niet gebouwd)` (follow-up build).
 const SPEC_GEBOUWD_MET_NUMMER = 'docs/specs/gebouwd-met-nummer.md';
 const SPEC_GEBOUWD_ZONDER_NUMMER = 'docs/specs/gebouwd-zonder.md';
@@ -158,7 +158,7 @@ describe('developer, tester en docs: dezelfde schrijfacties blijven geweigerd (p
   // proposal; the architect does.
   test('developer: een voorstel wijzigen is geweigerd, de architect mag het', () => {
     const decision = run(edit(SPEC_VOORSTEL, ['Bestaande kit.', 'Meer tekst.'], 'developer'));
-    expect(decision.deny.join('\n')).toContain('de developer schrijft geen spec');
+    expect(decision.deny.join('\n')).toContain('the developer writes no spec');
     const architect = run(edit(SPEC_VOORSTEL, ['Bestaande kit.', 'Meer tekst.'], 'architect'));
     expect([architect.deny, architect.ask]).toStrictEqual([[], []]);
   });

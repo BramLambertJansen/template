@@ -44,9 +44,9 @@ function verdict(command: string, opties: Opties = {}) {
 }
 
 const REDEN_BASIS =
-  'pnpm pr:log alleen vanuit de repo-root, met scripts, rails en hostbestanden (package.json, .npmrc, …) gelijk aan het anker (ADR 0102)';
-const REDEN_SUBAGENT = 'De CI-log via pnpm pr:log leest alleen de hoofdsessie (ADR 0102)';
-const REDEN_VORM = 'Het logscript draait alleen als precies `pnpm pr:log <nummer>` (ADR 0102)';
+  'pnpm pr:log only from the repo root, with scripts, rails and host files (package.json, .npmrc, …) equal to the anchor (ADR 0102)';
+const REDEN_SUBAGENT = 'Only the main session reads the CI log via pnpm pr:log (ADR 0102)';
+const REDEN_VORM = 'The log script runs only as exactly `pnpm pr:log <nummer>` (ADR 0102)';
 
 describe('ci-log/AC-7 rolhek op pnpm pr:log', () => {
   test.each(['pnpm pr:log 12', '  pnpm  pr:log 7 '])(

@@ -67,11 +67,12 @@ describe('gebouwd-zonder-nummer/AC-14: reviewer en PR-sjabloon', () => {
     expect(sectie(reviewer, '## Spec review mode')).toMatch(/critical/i);
   });
 
-  test('gebouwd-zonder-nummer/AC-14 .github/pull_request_template.md opent met "## In gewone taal", dan "## Spec"', () => {
+  test('gebouwd-zonder-nummer/AC-14 .github/pull_request_template.md opent met "## In plain words", dan "## Spec"', () => {
     const sjabloon = readFileSync('.github/pull_request_template.md', 'utf8');
     const eerste = sjabloon.split('\n').find((regel) => regel.trim() !== '');
-    expect(eerste).toBe('## In gewone taal');
+    // CHANGED (gebouwd-zonder-nummer/AC-14): the first heading is English (spec english-conversion-strings, part Z); was '## In gewone taal'.
+    expect(eerste).toBe('## In plain words');
     const koppen = sjabloon.split('\n').filter((regel) => regel.startsWith('## '));
-    expect(koppen.slice(0, 2)).toStrictEqual(['## In gewone taal', '## Spec']);
+    expect(koppen.slice(0, 2)).toStrictEqual(['## In plain words', '## Spec']);
   });
 });

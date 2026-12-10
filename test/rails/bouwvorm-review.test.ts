@@ -58,7 +58,7 @@ describe('specarchief-en-bouwvorm/AC-7: de markering valt alleen bij een spec ui
 
 describe('specarchief-en-bouwvorm/AC-3: het rolhek kijkt naar elk pad onder docs/specs/archief/', () => {
   const ROOT = '/repo';
-  const MELDING = 'het archief is onwijzigbaar; via Bash alleen';
+  const MELDING = 'the archive is immutable; via Bash only';
   const ctx: Parameters<typeof decide>[1] = {
     root: ROOT,
     cwd: ROOT,

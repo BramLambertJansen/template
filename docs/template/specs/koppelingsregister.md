@@ -100,7 +100,7 @@ n/a — no screen; the text of `UPSTREAM_UNAVAILABLE` exists.
 Against the fake partner; "no call" = counter 0.
 
 - **koppelingsregister/AC-1** — Given a registry with a duplicate name, an invalid or too long name, a host with `*`, a missing
-  trait, `direction: ['write']` or `sensitivity: 'personal-data'`, then `IntegrationConfigError`; `client('onbekend', …)` too.
+  trait, `direction: ['write']` or `sensitivity: 'personal-data'`, then `IntegrationConfigError`; `client('unknown', …)` too.
   Test: `src/core/api/integrations/register.test.ts`
 - **koppelingsregister/AC-2** — Given state off, `call` gives `UPSTREAM_UNAVAILABLE` without a call, with one log line
   `DISABLED`; with an invalid path template (e.g. `?token=…`) the usage error and no log line; a test route of `createApp`

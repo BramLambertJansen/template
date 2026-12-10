@@ -427,11 +427,6 @@
       "class": "cli"
     },
     {
-      "literal": "Status uit main:",
-      "file": "rails/hooks/lib/rolhek.mjs",
-      "class": "document"
-    },
-    {
       "literal": "node scripts\\/kit\\/feiten\\.mjs$",
       "file": "rails/hooks/lib/rolhek.mjs",
       "class": "document"
@@ -697,11 +692,6 @@
       "class": "document"
     },
     {
-      "literal": " meldingen meer onder ",
-      "file": "rails/hooks/lib/rolhek.mjs",
-      "class": "document"
-    },
-    {
       "literal": "--alle",
       "file": "rails/hooks/lib/rolhek.mjs",
       "class": "cli"
@@ -803,7 +793,7 @@
     },
     {
       "literal": "… en ",
-      "file": "rails/hooks/lib/rolhek.mjs",
+      "file": "scripts/kit/gate-fast.mjs",
       "class": "document"
     },
     {
@@ -1433,11 +1423,6 @@
     },
     {
       "literal": "schaduw: ",
-      "file": "scripts/kit/gate-fast.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "… en ",
       "file": "scripts/kit/gate-fast.mjs",
       "class": "document"
     },
@@ -2819,26 +2804,6 @@
     {
       "literal": "het rolhek valt pas vanaf ",
       "file": "rails/hooks/lib/claude-versie.mjs",
-      "class": "document"
-    },
-    {
-      "literal": ", -e <patroon> (mag vaker), ",
-      "file": "rails/hooks/lib/rolhek.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "gh issue binnen ",
-      "file": "rails/hooks/lib/rolhek.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "reviewer: \\`git grep\\` alleen met: ",
-      "file": "rails/hooks/lib/rolhek.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "subagent: alleen lezende gh-opdrachten (\\`gh ",
-      "file": "rails/hooks/lib/rolhek.mjs",
       "class": "document"
     },
     {

@@ -593,52 +593,7 @@
   "kept": [
     {
       "file": "test/hooks/rolhek-aanvalscorpus.ts",
-      "text": " `KIT_SCRIPTS`: 'Mergen via pnpm pr:merge doet alleen de hoofdsessie (ADR 0069)' (subagent) and",
-      "class": "quote"
-    },
-    {
-      "file": "test/hooks/rolhek-aanvalscorpus.ts",
-      "text": " 'Het mergescript draait alleen als precies `pnpm pr:merge <nummer>` (ADR 0069)' (main session).",
-      "class": "quote"
-    },
-    {
-      "file": "test/hooks/rolhek-aanvalscorpus.ts",
-      "text": " `ghForbidden`: 'mergen (ook auto-merge) doet alleen de eigenaar, voor elke rol (WS-04)'. The text rule",
-      "class": "quote"
-    },
-    {
-      "file": "test/hooks/rolhek-aanvalscorpus.ts",
-      "text": " `rawForbidden`: '… zonder shell-trucs, of als tekst in een lezer … (spec rolhek-lezen/AC-18)'.",
-      "class": "quote"
-    },
-    {
-      "file": "test/hooks/rolhek-aanvalscorpus.ts",
-      "text": " (`reviewerBash`: 'reviewer: alleen lezen (`<commando>` mag niet; …') or the operator rule",
-      "class": "quote"
-    },
-    {
-      "file": "test/hooks/rolhek-aanvalscorpus.ts",
-      "text": " (`VORM_MELDING`: 'reviewer: geen redirect …, achtergrond (&), |& of groepering met ( ) (spec rolhek-lezen/AC-12)').",
-      "class": "quote"
-    },
-    {
-      "file": "test/hooks/rolhek-aanvalscorpus.ts",
-      "text": " `gate()` in `decideByRole`: '<pad> is een beschermd pad (framework §10): wijzigen vraagt akkoord van de eigenaar'.",
-      "class": "quote"
-    },
-    {
-      "file": "test/hooks/rolhek-aanvalscorpus.ts",
       "text": " `zelfladend.mjs`: '<pad> is een zelfladend pad (spec rolhek-vooraf AC-3): …'.",
-      "class": "quote"
-    },
-    {
-      "file": "test/hooks/rolhek-aanvalscorpus.ts",
-      "text": " Netwerkvorm (spec cloud-netwerkvorm, Design point 2): 'Netwerkvorm: draai dit als los commando in de vorm <vorm>;",
-      "class": "quote"
-    },
-    {
-      "file": "test/hooks/rolhek-aanvalscorpus.ts",
-      "text": " buiten deze vorm draait het in de sandbox, zonder token-proxy en signeerdienst (…)'.",
       "class": "quote"
     },
     {

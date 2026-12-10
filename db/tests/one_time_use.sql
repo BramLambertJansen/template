@@ -9,23 +9,23 @@ select plan(26);
 select is(
   (select relrowsecurity and relforcerowsecurity from pg_catalog.pg_class where oid = 'app.one_time_use'::regclass),
   true,
-  'app.one_time_use: RLS aan en geforceerd'
+  'app.one_time_use: RLS on and forced'
 );
 select is(
   (select relpersistence::text from pg_catalog.pg_class where oid = 'app.one_time_use'::regclass),
   'p',
-  'app.one_time_use is niet unlogged (een claim overleeft een crash)'
+  'app.one_time_use is not unlogged (a claim survives a crash)'
 );
 select policies_are(
   'app', 'one_time_use',
   array['one_time_use_definer_all', 'one_time_use_definer_delete_expired'],
-  'app.one_time_use heeft precies deze policies'
+  'app.one_time_use has exactly these policies'
 );
 select is(
   (select not polpermissive and polcmd = 'd' from pg_catalog.pg_policy
    where polrelid = 'app.one_time_use'::regclass and polname = 'one_time_use_definer_delete_expired'),
   true,
-  'one_time_use_definer_delete_expired is restrictief en alleen voor delete'
+  'one_time_use_definer_delete_expired is restrictive and only for delete'
 );
 
 -- Grants per role (AC-10).
@@ -38,7 +38,7 @@ select is(
     order by 1
   ),
   '{}'::text[],
-  'app_authenticated, api_user en auth_service hebben geen recht op de tabel'
+  'app_authenticated, api_user and auth_service have no privilege on the table'
 );
 select is(
   array(
@@ -47,27 +47,27 @@ select is(
     order by 1
   ),
   array['delete', 'insert', 'select', 'update'],
-  'app_definer heeft select, insert, update en delete op de tabel'
+  'app_definer has select, insert, update and delete on the table'
 );
 select is(
   pg_catalog.has_function_privilege('auth_service', 'app.claim_one_time_use(text, integer)', 'execute'),
   true,
-  'auth_service mag app.claim_one_time_use uitvoeren'
+  'auth_service may run app.claim_one_time_use'
 );
 select is(
   pg_catalog.has_function_privilege('app_authenticated', 'app.claim_one_time_use(text, integer)', 'execute'),
   false,
-  'app_authenticated mag app.claim_one_time_use niet uitvoeren'
+  'app_authenticated may not run app.claim_one_time_use'
 );
 select is(
   pg_catalog.has_function_privilege('api_user', 'app.claim_one_time_use(text, integer)', 'execute'),
   false,
-  'api_user mag app.claim_one_time_use niet uitvoeren'
+  'api_user may not run app.claim_one_time_use'
 );
 select is(
   pg_catalog.has_function_privilege('public', 'app.claim_one_time_use(text, integer)', 'execute'),
   false,
-  'PUBLIC mag app.claim_one_time_use niet uitvoeren'
+  'PUBLIC may not run app.claim_one_time_use'
 );
 select is(
   array(
@@ -75,49 +75,49 @@ select is(
     where pg_catalog.has_table_privilege('public', 'app.one_time_use', p.privilege)
   ),
   '{}'::text[],
-  'PUBLIC heeft geen recht op de tabel'
+  'PUBLIC has no privilege on the table'
 );
 select is(
   (select pg_catalog.pg_get_userbyid(proowner)::text from pg_catalog.pg_proc
    where oid = 'app.claim_one_time_use(text, integer)'::regprocedure),
   'app_definer',
-  'app_definer is eigenaar van de functie'
+  'app_definer is owner of the function'
 );
-select is(pg_catalog.has_schema_privilege('auth_service', 'app', 'usage'), true, 'auth_service heeft usage op schema app');
+select is(pg_catalog.has_schema_privilege('auth_service', 'app', 'usage'), true, 'auth_service has usage on schema app');
 
 -- Claiming (AC-11): first true, then false; another key is independent.
-select is(app.claim_one_time_use('test:een', 60), true, 'one_time_use_definer_all: de eerste claim is nieuw');
-select is(app.claim_one_time_use('test:een', 60), false, 'dezelfde sleutel nog eens: al in gebruik');
-select is(app.claim_one_time_use('test:twee', 60), true, 'een andere sleutel is los');
+select is(app.claim_one_time_use('test:one', 60), true, 'one_time_use_definer_all: the first claim is new');
+select is(app.claim_one_time_use('test:one', 60), false, 'the same key once more: already in use');
+select is(app.claim_one_time_use('test:two', 60), true, 'another key is independent');
 
 -- Expired: the key may be claimed again, and gets a new expiry time.
-update app.one_time_use set expires_at = pg_catalog.now() - interval '1 second' where key = 'test:een';
-select is(app.claim_one_time_use('test:een', 60), true, 'een verlopen sleutel mag opnieuw geclaimd worden');
+update app.one_time_use set expires_at = pg_catalog.now() - interval '1 second' where key = 'test:one';
+select is(app.claim_one_time_use('test:one', 60), true, 'an expired key may be claimed again');
 select is(
-  (select expires_at from app.one_time_use where key = 'test:een'),
+  (select expires_at from app.one_time_use where key = 'test:one'),
   pg_catalog.now() + interval '60 seconds',
-  'de nieuwe claim krijgt een nieuwe vervaltijd'
+  'the new claim gets a new expiry time'
 );
 
 -- Cleanup: only expired rows (one_time_use_definer_delete_expired).
-update app.one_time_use set expires_at = pg_catalog.now() - interval '1 second' where key = 'test:twee';
+update app.one_time_use set expires_at = pg_catalog.now() - interval '1 second' where key = 'test:two';
 set local role app_definer;
-delete from app.one_time_use where key in ('test:een', 'test:twee');
+delete from app.one_time_use where key in ('test:one', 'test:two');
 reset role;
 select results_eq(
   $$select key from app.one_time_use where key like 'test:%' order by key$$,
-  $$values ('test:een')$$,
-  'one_time_use_definer_delete_expired: app_definer verwijdert alleen een verlopen sleutel'
+  $$values ('test:one')$$,
+  'one_time_use_definer_delete_expired: app_definer deletes only an expired key'
 );
 
 -- Invalid input: 22023.
-select throws_ok($$select app.claim_one_time_use('zonderprefix', 60)$$, '22023', null, 'sleutel zonder prefix: 22023');
-select throws_ok($$select app.claim_one_time_use('test:' || repeat('x', 200), 60)$$, '22023', null, 'sleutel langer dan 200 tekens: 22023');
-select throws_ok($$select app.claim_one_time_use('', 60)$$, '22023', null, 'lege sleutel: 22023');
-select throws_ok($$select app.claim_one_time_use(null, 60)$$, '22023', null, 'sleutel null: 22023');
-select throws_ok($$select app.claim_one_time_use('test:x', null)$$, '22023', null, 'geldigheid null: 22023');
-select throws_ok($$select app.claim_one_time_use('test:x', 0)$$, '22023', null, 'geldigheid 0: 22023');
-select throws_ok($$select app.claim_one_time_use('test:x', 3601)$$, '22023', null, 'geldigheid boven 3600: 22023');
+select throws_ok($$select app.claim_one_time_use('zonderprefix', 60)$$, '22023', null, 'key without a prefix: 22023');
+select throws_ok($$select app.claim_one_time_use('test:' || repeat('x', 200), 60)$$, '22023', null, 'key longer than 200 characters: 22023');
+select throws_ok($$select app.claim_one_time_use('', 60)$$, '22023', null, 'empty key: 22023');
+select throws_ok($$select app.claim_one_time_use(null, 60)$$, '22023', null, 'key null: 22023');
+select throws_ok($$select app.claim_one_time_use('test:x', null)$$, '22023', null, 'validity null: 22023');
+select throws_ok($$select app.claim_one_time_use('test:x', 0)$$, '22023', null, 'validity 0: 22023');
+select throws_ok($$select app.claim_one_time_use('test:x', 3601)$$, '22023', null, 'validity above 3600: 22023');
 
 select * from finish();
 rollback;

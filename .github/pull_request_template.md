@@ -1,61 +1,61 @@
-## In gewone taal
+## In plain words
 
-<!-- Drie tot zes zinnen voor iemand zonder technische kennis, zonder jargon, R-id's of bestandsnamen: wat hebben we gedaan,
-waarom was dat nodig, en wat levert het op (de winst voor gebruiker, eigenaar of werkstraat). -->
+<!-- Three to six sentences for someone without technical knowledge, without jargon, R-ids or file names: what did we do,
+why was it needed, and what does it bring (the gain for the user, the owner or the workflow). -->
 
 ## Spec
 
-<!-- Welke spec(s) krijgen in deze PR een status of nieuwe inhoud, wat wordt er besloten (drie regels), en de uitslag van de spec-review. Geen spec: "n.v.t." met reden; kritiek werk in een app (ADR 0062): de besluit-PR. -->
+<!-- Which spec(s) get a status or new content in this PR, what is decided (three lines), and the outcome of the spec review. No spec: "n/a" with a reason; critical work in an app (ADR 0062): the decision PR. -->
 
-## Wat en waarom
+## What and why
 
-<!-- Eén onderwerp per PR. Link naar de spec in docs/specs/ als die er is. -->
+<!-- One topic per PR. Link to the spec in docs/specs/ if there is one. -->
 
-## Gedrag
+## Behaviour
 
-<!-- Per acceptatiecriterium: de test en de uitslag. Alleen docs of geen gedragsverandering: "n.v.t." met reden. -->
+<!-- Per acceptance criterion: the test and the result. Docs only or no change of behaviour: "n/a" with a reason. -->
 
-| Acceptatiecriterium | Test | Uitslag |
+| Acceptance criterion | Test | Result |
 |---|---|---|
 |  |  |  |
 
-## Bewijs
+## Evidence
 
-- Fase(s) uit `docs/roadmap.md` en waarom:
-- Acceptatiecriteria die deze PR afdekt (bijv. `notes/AC-1`) en de tests die ze bewijzen:
-- Checkuitslag per exact commando (`gate:fast`, `gate:slow`, osv-scanner, CodeQL; wat nog niet bestaat: "niet beschikbaar"):
-- Bij schermwerk: `ui:check` gedaan voor:
-- Gewijzigde bestaande tests, met reden:
-- R-id's die vervielen of waarvan de tekst veranderde (`docs/normen-vervallen.md`), of "geen":
+- Phase(s) from `docs/roadmap.md` and why:
+- Acceptance criteria this PR covers (e.g. `notes/AC-1`) and the tests that prove them:
+- Check result per exact command (`gate:fast`, `gate:slow`, osv-scanner, CodeQL; what does not exist yet: "not available"):
+- For screen work: `ui:check` done for:
+- Changed existing tests, with the reason:
+- R-ids that were withdrawn or whose text changed (`docs/normen-vervallen.md`), or "none":
 
-## Majorchecklist
+## Major checklist
 
-<!-- Alleen bij een major van Node, pnpm of TypeScript (R-PROV-04, ADR 0111); anders weglaten. Geen ADR nodig. -->
+<!-- Only for a major of Node, pnpm or TypeScript (R-PROV-04, ADR 0111); otherwise leave it out. No ADR needed. -->
 
-1. Changelog gelezen; per breaking change één regel wat die voor ons betekent:
-2. CI groen plus `gate:slow` (bewijs):
-3. `scripts/cloud-setup.sh` in een verse cloudsessie en `pnpm app:init` in een proefkopie:
-4. Versie overal gelijk (`mise.toml`, `package.json`, Dockerfile, compose):
-5. Terugdraaien in één zin:
+1. Changelog read; per breaking change one line on what it means for us:
+2. CI green plus `gate:slow` (evidence):
+3. `scripts/cloud-setup.sh` in a fresh cloud session and `pnpm app:init` in a trial copy:
+4. Version equal everywhere (`mise.toml`, `package.json`, Dockerfile, compose):
+5. Rolling back in one sentence:
 
-## Leerpunt
+## Lesson
 
-<!-- Alleen als deze PR een issue met label `leerpunt` sluit (ADR 0078); anders weglaten. Per issue één regel:
-- #<nr>: trede <Type|Check|Gouden pad of generator>; bewijs <testpad>
-Het testpad is een `*.test.ts(x)` (bij Type een `*.test-d.ts`) die deze PR toevoegt of wijzigt; hij faalt op de basis op een
-assertie en slaagt op de head. Bij een integratie- of e2e-test (noem die in de reden): `bewijs geen test: <reden>`; dan
-merget de eigenaar. Bij een teksttrede (ADR 0107; recept: docs/operations/gedragsbaseline.md):
-- #<nr>: trede <Skill|Padregel|AGENTS.md>; bewijs baseline: zonder <a>/3, met 3/3 (<model>)
-- #<nr>: trede <Skill|Padregel|AGENTS.md>; bewijs geen baseline: <reden>
-Bij baseline een blok `### Scenario #<nr>` met Prompt:, Beginstand:, Criterium: en zes runregels; de eigenaar merget.
-Schrappen of vereenvoudigen (ADR 0081; het issue heeft die plek):
-- #<nr>: trede Schrappen of vereenvoudigen; bewijs meting: <voor> → <na> (<bron>)
-Voor en na zijn getallen; de bestaande tests blijven groen; de eigenaar merget. -->
+<!-- Only when this PR closes an issue with label `leerpunt` (ADR 0078); otherwise leave it out. One line per issue:
+- #<nr>: step <Type|Check|Golden path or generator>; evidence <test path>
+The test path is a `*.test.ts(x)` (for Type a `*.test-d.ts`) that this PR adds or changes; it fails on the base on an
+assertion and passes on the head. For an integration or e2e test (name it in the reason): `evidence no test: <reason>`; then
+the owner merges. For a text step (ADR 0107; recipe: docs/operations/gedragsbaseline.md):
+- #<nr>: step <Skill|Path rule|AGENTS.md>; evidence baseline: without <a>/3, with 3/3 (<model>)
+- #<nr>: step <Skill|Path rule|AGENTS.md>; evidence no baseline: <reason>
+With a baseline a block `### Scenario #<nr>` with Prompt:, Start state:, Criterion: and six run lines; the owner merges.
+Remove or simplify (ADR 0081; the issue has that place):
+- #<nr>: step Remove or simplify; evidence metrics: <before> → <after> (<source>)
+Before and after are numbers; the existing tests stay green; the owner merges. -->
 
 ## Checklist
 
-- [ ] `docs/dod.md` doorlopen
-- [ ] Raakt dit gedrag, API, configuratie of conventies? Dan zit de doc-wijziging in deze PR (of: n.v.t., reden)
-- [ ] Geen bestaande migratie gewijzigd; geen test verwijderd of geskipt zonder akkoord
-- [ ] Runnerchecks geïsoleerd uitgevoerd of werkelijke CI-uitslagen verzameld op de juiste SHA; geen agentoverride van hostcontroles (ADR 0044)
-- [ ] Nieuwe `unsafeCast` heeft een reden
+- [ ] Went through `docs/dod.md`
+- [ ] Does this touch behaviour, API, configuration or conventions? Then the doc change is in this PR (or: n/a, reason)
+- [ ] No existing migration changed; no test removed or skipped without approval
+- [ ] Runner checks run in isolation or actual CI results collected on the right SHA; no agent override of host checks (ADR 0044)
+- [ ] A new `unsafeCast` has a reason
