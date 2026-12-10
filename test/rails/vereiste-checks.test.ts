@@ -189,7 +189,7 @@ describe('vereiste-checks/AC-2: feiten.mjs gates', () => {
     expect(gateSlow).toContain('local: pnpm gate:slow');
     expect(gateSlow).not.toContain('CI only');
     // CHANGED (spec vereiste-checks, gate:slow row; #1352): the local command now notes pr:verify as the evidence without a
-    // runner, so the line holds no `bewijs:` field, not the absence of pr:verify altogether.
+    // runner, so the line holds no `evidence:` field, not the absence of pr:verify altogether.
     expect(gateSlow).not.toContain(`evidence: ${BEWIJS}`);
     expect(secrets).toBe(`- required secrets · CI only · evidence: ${BEWIJS}`);
   });
