@@ -198,13 +198,13 @@ describe('gate-fast kopblok', () => {
   test('rode test:unit met FAIL-regels: kop met ✗-regel en Falende tests: vóór de eerste ── , slot ongewijzigd', async () => {
     const { tekst, regels } = await rapport({ rood: ['test:unit'], fails: 2 });
     const lijst = ['src/a0.test.ts > suite > test 0', 'src/a1.test.ts > suite > test 1'];
-    const blok = `Falende tests:\n${lijst.join('\n')}\n`;
+    const blok = `Failing tests:\n${lijst.join('\n')}\n`;
 
     expect(regels[0]).toBe('✗ gate:fast red: test:unit');
-    expect(regels[1]).toBe('Falende tests:');
+    expect(regels[1]).toBe('Failing tests:');
     expect(tekst.startsWith(`✗ gate:fast red: test:unit\n${blok}── test:unit ──\n`)).toBe(true);
     expect(tekst.endsWith(blok)).toBe(true);
-    expect(tekst.split('Falende tests:')).toHaveLength(3);
+    expect(tekst.split('Failing tests:')).toHaveLength(3);
   });
 
   test('alleen lint rood (geen FAIL-regels): kop met alleen de ✗-regel, geen Falende tests: bovenaan', async () => {
@@ -212,14 +212,14 @@ describe('gate-fast kopblok', () => {
 
     expect(regels[0]).toBe('✗ gate:fast red: lint');
     expect(regels[1]).toBe('── lint ──');
-    expect(tekst.split('Falende tests:')).toHaveLength(1);
+    expect(tekst.split('Failing tests:')).toHaveLength(1);
   });
 
   test('rode test:unit zonder FAIL-regels: kop met alleen de ✗-regel', async () => {
     const { tekst, regels } = await rapport({ rood: ['test:unit'], fails: 0 });
 
     expect(regels.slice(0, 2)).toStrictEqual(['✗ gate:fast red: test:unit', '── test:unit ──']);
-    expect(tekst.split('Falende tests:')).toHaveLength(1);
+    expect(tekst.split('Failing tests:')).toHaveLength(1);
   });
 
   test('alles groen: geen kopblok, uitvoer is alleen de ✓-lijst en de groene samenvatting', async () => {
@@ -236,7 +236,7 @@ describe('gate-fast kopblok', () => {
     const kop = `✗ ${naam} red: test:unit`;
 
     expect(regels[0]).toBe(kop);
-    expect(regels[1]).toBe('Falende tests:');
+    expect(regels[1]).toBe('Failing tests:');
     expect(tekst.split(kop)).toHaveLength(3);
   });
 
@@ -264,6 +264,6 @@ describe('gate-fast kopblok', () => {
       tekst += t;
     });
 
-    expect(tekst.startsWith('✗ gate:fast red: test:unit\nFalende tests:\na.test.ts > t\n── test:unit ──\n')).toBe(true);
+    expect(tekst.startsWith('✗ gate:fast red: test:unit\nFailing tests:\na.test.ts > t\n── test:unit ──\n')).toBe(true);
   });
 });

@@ -168,9 +168,9 @@ test('agents-leveren/AC-4: zonder weigeringen of runs is de waarde van beide rij
 test('agents-leveren/AC-2 en AC-3: --help noemt beide teldefinities letterlijk', () => {
   const uit = meting(map({}), '--help');
   expect(uit).toContain(
-    'refusals per role: the same refusals, by the role (a) of the refused event; without a role: unknown.',
+    'weigeringen per rol: the same refusals, by the role (a) of the refused event; without a role: onbekend.',
   );
   expect(uit).toContain(
-    'subagents per role: PostToolUse and PostToolUseFailure of Agent (or Task), by subagent type; tool calls from totalToolUseCount of the tool_response; if that is missing (a run in the background, an error), then without a count, no zero.',
+    'subagents per rol: PostToolUse and PostToolUseFailure of Agent (or Task), by subagent type; tool calls from totalToolUseCount of the tool_response; if that is missing (a run in the background, an error), then without a count, no zero.',
   );
 });

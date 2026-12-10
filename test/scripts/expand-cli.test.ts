@@ -1636,14 +1636,14 @@ describe('english-conversion-expand/AC-19: kooi.mjs --werkmap, --streng and --pr
     const result = cage([trialDutch, trialDutch]);
     expect(result.status).toBe(2);
     expect(result.stderr).toContain('usage: node scripts/kit/kooi.mjs --proef | ');
-    expect(result.stdout).not.toContain('the trial shields');
+    expect(result.stdout).not.toContain('the trial confines writes');
   });
 
   test('english-conversion-expand/AC-19: --proef stands alone, anything after it is refused with exit 2 before the proof', () => {
     const result = cage([trialDutch, '--unknown-flag']);
     expect(result.status).toBe(2);
     expect(result.stderr).toContain('usage: node scripts/kit/kooi.mjs --proef | ');
-    expect(result.stdout).not.toContain('the trial shields');
+    expect(result.stdout).not.toContain('the trial confines writes');
   });
 
   // `--proef` runs the bubblewrap self-test, so the English name is pinned in the source instead of run (as for --bewaar).

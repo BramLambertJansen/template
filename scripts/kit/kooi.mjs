@@ -233,7 +233,7 @@ async function main(ruw) {
         return 2;
       }
       eisKooi();
-      console.log('✓ kooi: the trial shields');
+      console.log('✓ kooi: the trial confines writes');
       return 0;
     }
     const streng = argv[0] === '--streng';

@@ -52,24 +52,24 @@ const HELP = `Usage: pnpm meting [--json] [--sessie <id>] [--branch <naam>] [--p
   --help           This explanation, without reading measurement files or calling gh.
 
 Count definitions (only received and stored Claude Code events):
-  prompts (in text: permission requests): PermissionRequest events, no UserPromptSubmit or owner messages.
-  permission requests per mode: only permission requests, by their permission_mode; missing = unknown.
+  prompts (in text: permissievragen, permission requests): PermissionRequest events, no UserPromptSubmit or owner messages.
+  permissievragen per modus: only permission requests, by their permission_mode; missing = unknown.
   An empty mode distribution is no evidence of a permission mode, not even at prompts 0.
   In auto mode a classifier decision is no evidence of a click by the owner.
-  owner messages: UserPromptSubmit after the first message of the session (the task).
-  refusals: PermissionDenied or PreToolUse with an ID without PostToolUse/PostToolUseFailure.
+  eigenaarberichten (owner messages): UserPromptSubmit after the first message of the session (the task).
+  weigeringen (refusals): PermissionDenied or PreToolUse with an ID without PostToolUse/PostToolUseFailure.
   PreToolUse and PermissionDenied with the same ID count once together.
   A PreToolUse of a subagent (key 'agent <type>') does not count as a refusal: it runs until it is done.
-  review rounds (--pr-tabel): PreToolUse calls of 'agent reviewer', deduplicated on ID. CI red: gh runs with conclusion failure.
+  reviewrondes (--pr-tabel, review rounds): PreToolUse calls of 'agent reviewer', deduplicated on ID. CI red: gh runs with conclusion failure.
   This is an upper bound: running, aborted or incompletely registered calls count too.
   During pnpm meting the measuring call itself can count; after completion the counter can drop.
   Compare the same session/branch at the same completed measuring moment; keep the time and the snapshot.
   A Read or Edit refusal by a deny rule gives no hook event and so does not count (Claude Code 2.1.312).
   A Bash refusal by a deny rule does count: PreToolUse without PostToolUse.
   The hook is fail-open: missing registrations prove no zero; other runtimes do not deliver events by themselves.
-  refusals per role: the same refusals, by the role (a) of the refused event; without a role: unknown.
-  subagents per role: PostToolUse and PostToolUseFailure of Agent (or Task), by subagent type; tool calls from totalToolUseCount of the tool_response; if that is missing (a run in the background, an error), then without a count, no zero.
-  turns: Stop events (an upper bound).
+  weigeringen per rol: the same refusals, by the role (a) of the refused event; without a role: onbekend.
+  subagents per rol: PostToolUse and PostToolUseFailure of Agent (or Task), by subagent type; tool calls from totalToolUseCount of the tool_response; if that is missing (a run in the background, an error), then without a count, no zero.
+  beurten (turns): Stop events (an upper bound).
   pushes: PostToolUse for git push; a trial push does not count.
   ci-rondes: gh run list per branch, from the first event time to the last event time + 60 minutes.
   A gh error, timeout or missing time window gives unknown, no zero.

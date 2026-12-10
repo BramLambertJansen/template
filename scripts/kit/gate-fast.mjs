@@ -130,7 +130,7 @@ function rapporteer(uitslagen, naam, write) {
   const groen = uitslagen.filter((uitslag) => uitslag.code === 0);
   const samenvatting = `✗ ${naam} red: ${rood.map(({ script }) => script).join(', ')}\n`;
   const tests = falendeTests(rood.find(({ script }) => script === 'test:unit')?.output ?? '');
-  const testblok = tests.length > 0 ? `Falende tests:\n${tests.join('\n')}\n` : '';
+  const testblok = tests.length > 0 ? `Failing tests:\n${tests.join('\n')}\n` : '';
   // Header on red (lesson #1000): an output that is cut off halfway (pre-push in the cloud) still shows which gates and
   // tests are red. The closing part below stays for whoever reads only the tail.
   if (rood.length > 0) write(`${samenvatting}${testblok}`);

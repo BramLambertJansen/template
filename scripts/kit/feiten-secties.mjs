@@ -351,7 +351,7 @@ export const codeSecties = {
     const groepen = tokens();
     return {
       json: groepen,
-      kop: `class · default (light) · dark · app (${THEME}) · source; onbekend = not in semantic.css`,
+      kop: `klasse · standaard (licht) · donker · app (${THEME}) · bron; onbekend = not in semantic.css`,
       inhoud: tokensTekst(groepen),
     };
   },
