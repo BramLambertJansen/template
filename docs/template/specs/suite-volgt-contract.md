@@ -20,7 +20,7 @@ the permission oracle and the list of management roles (`MFA_ROLLEN`) stay by ha
 
 | Ticket | What happens now | File:line |
 |---|---|---|
-| #656 | The suite always sends `limit: 1` and, with two rows per user, demands a second page. A generated list comes from `defineListSearch`, strict without `limit`: 400 `VALIDATION`, "controle afgebroken", and with that AC-9 and AC-10 drop out for the whole resource. Without `limit` it does not fit either: the fixed page size is 25, two rows give one page. The self-test notices nothing, because the probe list has its own `limit`. | `test/security/controles.ts:400`, `:438`; `src/core/shared/list-search.ts:113-127`; `scripts/kit/new-resource.mjs:26`; `test/security/probe-eigenaar.ts:88` |
+| #656 | The suite always sends `limit: 1` and, with two rows per user, demands a second page. A generated list comes from `defineListSearch`, strict without `limit`: 400 `VALIDATION`, "check aborted", and with that AC-9 and AC-10 drop out for the whole resource. Without `limit` it does not fit either: the fixed page size is 25, two rows give one page. The self-test notices nothing, because the probe list has its own `limit`. | `test/security/controles.ts:400`, `:438`; `src/core/shared/list-search.ts:113-127`; `scripts/kit/new-resource.mjs:26`; `test/security/probe-eigenaar.ts:88` |
 | #657 | AC-8 on the database demands for every owner table a non-empty `sample.update` with a column on which B has UPDATE privilege, even if the resource is not editable. The migration template gives no update grant on purpose. If `sample.update` is missing, the check stops before the select and delete trial. The API side already skips update without an update route. | `controles.ts:153-160`, `:116-134`, `:465`, `:544`; `scripts/kit/templates/migratie.sql.tmpl:15-18` |
 | #681 | AC-5 calls the handler of every admin GET with `adminMfa` and demands 200, while the spec only promises refusals and for `adminMfa` only "not `MFA_REQUIRED`". An unknown id (404) or a route not yet built (501) makes AC-5 red. A generated resource with `--rollen user,admin` hits this right away. `routeSamples` does not help: `routes.int.test.ts` calls `sampleFor`, not `sampleVoor`. | `test/security/routes.int.test.ts:160-171`, `:30`; `docs/template/specs/security-suite.md:110-111`, `:162`, `:182`; `test/security/resources.ts:83-87` |
 | (no ticket) | `new:resource` adds `<naam>:read`/`<naam>:write` to `permissions.ts`, but prints no line for `PERMISSIE_ORACLE`: security/AC-4 ("the oracle has exactly the keys of `permissions.names`") turns red. | `scripts/kit/new-resource.mjs:269-295`; `test/security/fixtures.ts:33-41`; `test/security/routes.int.test.ts:114-116` |
@@ -101,15 +101,15 @@ outcome):
 - **The list schema accepts `limit`** (`Object.hasOwn(input.shape, 'limit')` and `input.shape.limit.safeParse(1)` succeeds): the
   suite sends `limit: 1` and, with more than one row of B, demands at least two pages, as now.
 - **It does not accept `limit`**: the suite sends no `limit` and reports one problem with the name of resource and route:
-  `<naam>: het lijstcontract '<GET /pad>' kent geen limit; geef defineListSearch een pageSize (spec suite-volgt-contract)`.
-  Fail-closed: the resource is red with this reason, not with "controle afgebroken" because of a 400.
+  `<naam>: the list contract '<GET /pad>' has no limit; give defineListSearch a pageSize (spec suite-volgt-contract)`.
+  Fail-closed: the resource is red with this reason, not with "check aborted" because of a 400.
 - **Search:** the q variant only runs if the list schema has a field `q`. If it has `q`, but `input.shape.q` refuses
   the search term from the sample (e.g. longer than `MAX_SEARCH_LENGTH`), that is a problem with the name of the resource. Without
   `q` there is no search path to leak through; the variant is dropped.
 - **Search term finds the fixture (#813):** a q variant only proves something if the term actually finds the row of A. The search term
   is the first text value of `sample.create` in declaration order; an empty or whitespace-only text does not count as a
   text value. If the list schema has `q` but `sample.create` has no text value, that is a problem that names `sample.create` and
-  "geen tekstwaarde", not a silent skip. With a valid term the suite first requests the list of A with the same `q`
+  "no text value", not a silent skip. With a valid term the suite first requests the list of A with the same `q`
   (all pages); if the row that A made from `sample.create` is missing from it, that is a problem with resource, the term
   in quotes and `sample.create`, and the hint that the searched field must be the first text value. The
   check of B with `q` stays unchanged alongside it.
@@ -126,12 +126,12 @@ Per owner table the suite establishes, under the same app role as B, whether the
   test output (a notice, not a problem). Stricter than now: as A and as B, `update <tabel> set id = id` (without where) fails
   with `42501`; any other outcome is a problem. Select and delete by B remain.
 - **Cannot be established** (the catalogue query gives an error or an unreadable answer): a problem
-  `<tabel>: updaterecht niet vast te stellen: <reden>`; never read as "no privilege".
+  `<tabel>: update privilege cannot be determined: <reden>`; never read as "no privilege".
 
 Shape:
 
 - Reading the catalogue answer is a separate, exported function `updaterechtUit(tabel, poging)` in `controles.ts`, with
-  as outcome `recht`, `geen-recht` or `onbekend` with the problem `<tabel>: updaterecht niet vast te stellen: <reden>`. An
+  as outcome `recht`, `geen-recht` or `onbekend` with the problem `<tabel>: update privilege cannot be determined: <reden>`. An
   error, an empty row, `null` or an answer that is not a boolean gives `onbekend`. The report takes that problem over
   verbatim; this way the whole path can be proven with a unit test, without making a catalogue query fail.
 - A new, exported `tabelEigenaarVerslag(spelers, resources)` returns `{ problemen, meldingen }`. The existing
@@ -172,7 +172,7 @@ is written by hand in the suite (no derivation from `permissions.ts`, `check()` 
   `satisfies readonly Role[]`) names the management roles; `actorSoorten`, `verwachteUitkomst`, `beheerrollenMet` and `A`/`B` read the MFA requirement from it.
   `beheerVerschil(bron)` returns the roles where `register.isBeheer` and `MFA_ROLLEN` differ (in the order of
   `register.names`); a test next to the `appUseVerschil` test demands `[]`, with in the message
-  `zet '<rol>' in MFA_ROLLEN als hij beheer heeft, anders niet (test/security/fixtures.ts)`.
+  `put '<rol>' in MFA_ROLLEN if it counts as admin, otherwise not (test/security/fixtures.ts)`.
 - **Source.** `bron` is `{ register: Roles, oracle: Readonly<Record<string, readonly string[]>>, mfaRollen: readonly string[] }`,
   by default `{ register: roles, oracle: PERMISSIE_ORACLE, mfaRollen: MFA_ROLLEN }`; every function below takes it as an
   optional last argument.
@@ -184,7 +184,7 @@ is written by hand in the suite (no derivation from `permissions.ts`, `check()` 
   capital letter (`geenSessie`, `zonderRol`, `…Mfa`, `…ZonderMfa`) can collide with a role name. `geenSessie` has no account.
 - **Type.** `ActorSoort` becomes `string` (the registry is broadly typed). A kind that is not in `actorSoorten(bron)`
   makes `verwachteUitkomst`, `stuurAls` and `actor` throw with
-  `onbekende actorsoort '<soort>' (niet in actorSoorten van het rollenregister)`. The line `export type ActorSoort` stays directly after
+  `unknown actor kind '<soort>' (not in actorSoorten of the role registry)`. The line `export type ActorSoort` stays directly after
   `PERMISSIE_ORACLE`: `new:resource` uses it as an anchor (`scripts/kit/new-resource.mjs`, `oracleInhoud`).
 - **Verdict.** `verwachteUitkomst(soort, permissie, bron)` follows `can()`:
   an unknown permission throws (as now); `geenSessie` → `401 UNAUTHENTICATED`; `zonderRol` → `403 FORBIDDEN`; role not in
@@ -212,7 +212,7 @@ is written by hand in the suite (no derivation from `permissions.ts`, `check()` 
 - **Oracle complete for `app.use`.** Core gives `app.use` to every role (`src/core/shared/can.ts`). A new, exported
   `appUseVerschil(bron)` returns the roles from `register.names` that are not in `oracle['app.use']`; the replacing test of
   `routes.int.test.ts:121-123` demands an empty list, with in the message
-  `voeg '<rol>' toe aan PERMISSIE_ORACLE['app.use'] en aan elke permissie die de rol krijgt (test/security/fixtures.ts)`. That way
+  `add '<rol>' to PERMISSIE_ORACLE['app.use'] and to every permission the role gets (test/security/fixtures.ts)`. That way
   a forgotten oracle line fails before AC-4 reaches the handler of an `app.use` route.
 - **What an app still does by hand.** The role in the oracle at `app.use` and at every permission it gets, and a management role
   in `MFA_ROLLEN`. The golden path (`docs/gouden-pad.md`, "Adding or removing a role", step 5) says that instead of "een
@@ -251,8 +251,8 @@ is written by hand in the suite (no derivation from `permissions.ts`, `check()` 
   then it sends `limit: 1` and it is a problem if B with more than one row gets no second page. Given a
   list contract without `limit` (also if it has another mandatory field), then the suite sends no `limit` and the report contains
   the problem
-  `<naam>: het lijstcontract '<GET /pad>' kent geen limit; geef defineListSearch een pageSize (spec suite-volgt-contract)` and
-  no "controle afgebroken". Given a setup without a contract for the list route, then that is a problem with the label. Test: `test/security/suite-contract.int.test.ts`
+  `<naam>: the list contract '<GET /pad>' has no limit; give defineListSearch a pageSize (spec suite-volgt-contract)` and
+  no "check aborted". Given a setup without a contract for the list route, then that is a problem with the label. Test: `test/security/suite-contract.int.test.ts`
 - **suitecontract/AC-6** — Given a list contract with `q`, when the suite checks the list of B, then the
   q variant runs; if `input.shape.q` refuses the search term from the sample, that is a problem with the name of the resource. Given a
   list contract without `q`, then the suite sends no `q`. Test: `test/security/suite-contract.int.test.ts`
@@ -265,7 +265,7 @@ is written by hand in the suite (no derivation from `permissions.ts`, `check()` 
   0 rows. `tabelEigenaarProblemen` gives the same problems as the report. Test: `test/security/suite-contract.int.test.ts`
 - **suitecontract/AC-9** — Given a catalogue answer about update privilege that is an error, has no row, is `null` or is not a
   boolean, when `updaterechtUit(tabel, poging)` reads it, then the outcome is `onbekend` with the problem
-  `<tabel>: updaterecht niet vast te stellen: <reden>`; `true` gives `recht` and `false` `geen-recht`. Test: `test/security/updaterecht.test.ts`
+  `<tabel>: update privilege cannot be determined: <reden>`; `true` gives `recht` and `false` `geen-recht`. Test: `test/security/updaterecht.test.ts`
 - **suitecontract/AC-10** — Given the probe in generator form (`openGeneratorProbe`: template table with only
   `grant insert (label)`, list from `defineListSearch` with `pageSize`, create and delete, no `PATCH` and no `GET /:id`), when
   `tabelEigenaarVerslag`, `spoofDbProblemen`, `eigenaarApiProblemen`, `spoofApiProblemen` and the classification check run on it,
@@ -289,7 +289,7 @@ is written by hand in the suite (no derivation from `permissions.ts`, `check()` 
   `{ 'app.use': ['user', 'admin', 'planner', 'eigenaar'], 'plan:read': ['planner'], 'eigen:beheer': ['eigenaar'] }`, when
   `verwachteUitkomst` judges, then `planner` on `plan:read` is allowed, `user` on `plan:read` `403 FORBIDDEN`,
   `eigenaarZonderMfa` on `eigen:beheer` `403 MFA_REQUIRED`, `eigenaarZonderMfa` on `plan:read` `403 FORBIDDEN` (not
-  `MFA_REQUIRED`), `eigenaarMfa` on `eigen:beheer` allowed and `planner` on `app.use` allowed; the kind `baasMfa` and a
+  `MFA_REQUIRED`), `eigenaarMfa` on `eigen:beheer` allowed and `planner` on `app.use` allowed; the kind `bossMfa` and a
   permission outside the oracle throw with the message from Ontwerp 7 and the existing message respectively. Given the frozen template source
   (AC-13), then the outcome for every permission and each of the five kinds equals a table that the test contains by
   hand: `geenSessie` everywhere `401 UNAUTHENTICATED`, `zonderRol` everywhere `403 FORBIDDEN`, `user` allowed on `app.use`,
@@ -317,11 +317,11 @@ is written by hand in the suite (no derivation from `permissions.ts`, `check()` 
   'suitetest_beheer']`, when `createSecurityFixtures(bron)` makes actors, then `actor('suitetest_planner', 'lezen')` has an account with role `suitetest_planner` in `public.user_roles` and
   a session with `session_strength = 'password'`, `A('suitetest_beheer')` and `B('suitetest_beheer')` two different accounts
   with role `suitetest_beheer` and `session_strength = 'mfa'`, and `actor('suitetest_beheerZonderMfa', 'lezen')` role
-  `suitetest_beheer` with `password`. `A('baas')` throws with the role name. Afterwards (`cleanupTestRoles` in `finally`) the test roles are no longer in
+  `suitetest_beheer` with `password`. `A('boss')` throws with the role name. Afterwards (`cleanupTestRoles` in `finally`) the test roles are no longer in
   `app.roles`. Test: `test/security/actorsoorten.int.test.ts`
 - **suitecontract/AC-18** — Given a list contract with `q` and a `sample.create` without a text value,
   when the suite checks the list, then the report contains a problem that starts with `<naam>: `, names `sample.create` and
-  "geen tekstwaarde", and no "controle afgebroken"; a `sample.create` whose only text is whitespace only gives
+  "no text value", and no "check aborted"; a `sample.create` whose only text is whitespace only gives
   the same problem. Given a list with `q` that accepts the search term from the sample but does not find the row of A with it,
   then the report contains a problem that starts with `<naam>: `, names `sample.create` and contains the search term in single
   quotes, while B still requests the list with that `q`. Given a list that finds the row of A with the term,
@@ -350,7 +350,7 @@ is written by hand in the suite (no derivation from `permissions.ts`, `check()` 
 | `resources.ts` with `rol: '<beheerrol>'` | `A`/`B` with MFA, as now for `admin` | n/a |
 | `resources.ts` with a role outside the registry | `A`/`B` throw with the role name (was: silently a `user` account) | n/a |
 | Role in the registry, not in `app.roles` | `account()` fails with `23503`; `test/auth/roles-register.int.test.ts` already guards that | n/a |
-| List with `q`, `sample.create` without a (non-empty) text value | Problem with `sample.create` and "geen tekstwaarde"; the q variant does not run (#813) | n/a |
+| List with `q`, `sample.create` without a (non-empty) text value | Problem with `sample.create` and "no text value"; the q variant does not run (#813) | n/a |
 | List with `q`, first text value lies outside the searched field | A does not find its row: problem with term and `sample.create`; put the searched field first in `sample.create` (#813) | n/a |
 
 ## Also affects
@@ -391,7 +391,7 @@ Ontwerp 7 (#719, C-2), also risk work (security suite): tester first, developer,
 - Existing tests the main session converts, with the reason in the PR (R-TEST-02):
   - `test/security/routes.int.test.ts`: the test on `['admin', 'user']` (`:121-123`) becomes the `appUseVerschil` and
     `beheerVerschil` test; AC-4 and AC-5
-    iterate over `ac4Gevallen`/`ac5Gevallen`; the AC-5 test names name the kind (`%s op %s`) instead of a fixed `adminZonderMfa`
+    iterate over `ac4Gevallen`/`ac5Gevallen`; the AC-5 test names name the kind (`%s on %s`) instead of a fixed `adminZonderMfa`
     and `adminMfa`; AC-1 and AC-7 count with `beheerrollenMet`. The expectations for `user` and `admin` stay the same
     (suitecontract/AC-15).
   - `test/rails/new-resource-oracle.test.ts` (suitecontract/AC-4) stays green unchanged; only if the anchor shifts, with

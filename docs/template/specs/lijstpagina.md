@@ -216,10 +216,10 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   `MAX_SEARCH_LENGTH` times `\` → a text of `2 * MAX_SEARCH_LENGTH + 2` characters that begins and ends with `%`, with only `\\` pairs in between, and
   `MAX_SEARCH_LENGTH` times `a` → unchanged between two `%`. Test: `src/core/api/route/list-query.test.ts`
 - **lijstpagina/AC-18** — In the new `test/api/accounts-search-escape.int.test.ts` the test creates accounts with the names
-  "Zoek a_b", "Zoek axb", "Zoek 5%", "Zoek 5x" and "Zoek a\b". An admin with MFA calls `GET /api/accounts`:
-  - with `q=a_b` only "Zoek a_b" of these five is in `items`, exactly once;
-  - with `q=5%` only "Zoek 5%", exactly once;
-  - with `q=\` "Zoek a\b" is in `items` exactly once, and none of the other four.
+  "Search a_b", "Search axb", "Search 5%", "Search 5x" and "Search a\b". An admin with MFA calls `GET /api/accounts`:
+  - with `q=a_b` only "Search a_b" of these five is in `items`, exactly once;
+  - with `q=5%` only "Search 5%", exactly once;
+  - with `q=\` "Search a\b" is in `items` exactly once, and none of the other four.
   Test: `test/api/accounts-search-escape.int.test.ts`
 - **lijstpagina/AC-19** — Given `decodeListCursor` with a `defineListSearch` whose `cursorKeys.nieuwste` has two parts:
   without `cursor` → `null`; with `search.encodeCursor('nieuwste', [t, id])` → `[t, id]`; with a cursor of a different sorting, no base64url, no
