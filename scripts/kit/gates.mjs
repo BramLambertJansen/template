@@ -90,11 +90,11 @@ export const vereisteChecks = [
   {
     check: 'gate:fast',
     lokaal: 'pnpm gate:fast',
-    alleenCi: `pnpm build (tsc -b en vite build) in het deel checks en ${KOOI}`,
+    alleenCi: `pnpm build (tsc -b and vite build) in the part checks and ${KOOI}`,
   },
   {
     check: 'gate:slow',
-    lokaal: 'pnpm gate:slow (in de runner, R-TOOL-02; zonder runner: bewijs via pnpm pr:verify <nr>)',
+    lokaal: 'pnpm gate:slow (in the runner, R-TOOL-02; without a runner: evidence via pnpm pr:verify <nr>)',
     alleenCi: null,
   },
   { check: 'secrets', lokaal: null, alleenCi: HELE_CHECK },
