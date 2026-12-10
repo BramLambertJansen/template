@@ -77,7 +77,7 @@ test('a failed jobs database check closes both pools and keeps the scrubbed erro
   parts.checkJobsDatabase.mockRejectedValueOnce(connectionError);
 
   const failure = server.start();
-  await expect(failure).rejects.toThrow(/^opstartcontrole: geen verbinding als app_jobs \(Error\)/);
+  await expect(failure).rejects.toThrow(/^startup check: no connection as app_jobs \(Error\)/);
   await expect(failure).rejects.not.toThrow(connectionError.message);
   await vi.advanceTimersByTimeAsync(0);
 
@@ -110,7 +110,7 @@ test.each([
   {
     failing: 'closeDatabase',
     pending: 'closePool',
-    label: 'opstart: sluiten databasepools mislukt',
+    label: 'startup: closing database pools failed',
     fail: () => {
       throw new Error('application pool cleanup threw');
     },
@@ -118,7 +118,7 @@ test.each([
   {
     failing: 'closePool',
     pending: 'closeDatabase',
-    label: 'opstart: sluiten auth-pool mislukt',
+    label: 'startup: closing auth pool failed',
     fail: () => Promise.reject(new Error('auth pool cleanup rejected')),
   },
 ] as const)(

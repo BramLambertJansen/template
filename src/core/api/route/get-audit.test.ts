@@ -41,10 +41,10 @@ function contractFor<const M extends Method>(method: M, path: `/${string}`) {
   return defineContract({ method, path, input, output, permission: 'notes:read', rateLimit: 'duur' });
 }
 
-const partnerStep = { integration: INTEGRATION, call: () => Promise.resolve('uit-call') };
+const partnerStep = { integration: INTEGRATION, call: () => Promise.resolve('from-call') };
 
-describe('route-valkuilen/AC-8: ctx.audit in het type', () => {
-  test('route-valkuilen/AC-8: defineRoute zonder prepare: GET geeft een typefout, POST en DELETE niet', () => {
+describe('route-valkuilen/AC-8: ctx.audit in the type', () => {
+  test('route-valkuilen/AC-8: defineRoute without prepare: GET gives a type error, POST and DELETE do not', () => {
     const get = defineRoute(contractFor('GET', '/a8/get'), (ctx) => ({
       // @ts-expect-error -- route-valkuilen/AC-8: a GET handler has no ctx.audit
       ok: typeof ctx.audit === 'function',
@@ -55,8 +55,8 @@ describe('route-valkuilen/AC-8: ctx.audit in het type', () => {
     expect([get, post, del]).toHaveLength(3);
   });
 
-  test('route-valkuilen/AC-8: defineRoute met prepare: GET geeft een typefout, POST en DELETE niet', () => {
-    const options = { prepare: () => Promise.resolve('voorbereid') };
+  test('route-valkuilen/AC-8: defineRoute with prepare: GET gives a type error, POST and DELETE do not', () => {
+    const options = { prepare: () => Promise.resolve('prepared') };
     const get = defineRoute(
       contractFor('GET', '/a8/prep-get'),
       (ctx) => ({
@@ -79,7 +79,7 @@ describe('route-valkuilen/AC-8: ctx.audit in het type', () => {
     expect([get, post, del]).toHaveLength(3);
   });
 
-  test('route-valkuilen/AC-8: definePartnerRoute: GET geeft een typefout, POST en DELETE niet', () => {
+  test('route-valkuilen/AC-8: definePartnerRoute: GET gives a type error, POST and DELETE do not', () => {
     const get = definePartnerRoute(contractFor('GET', '/a8/partner-get'), partnerStep, (ctx) => ({
       // @ts-expect-error -- route-valkuilen/AC-8: a GET handler of definePartnerRoute has no ctx.audit
       ok: typeof ctx.audit === 'function',
@@ -95,7 +95,7 @@ describe('route-valkuilen/AC-8: ctx.audit in het type', () => {
   });
 });
 
-type Path = 'gewoon' | 'prepare' | 'partner';
+type Path = 'plain' | 'prepare' | 'partner';
 
 // Builds a route of the requested path with the requested method; the handler keeps the keys of its context.
 function build(path: Path, method: 'GET' | 'POST', seen: { keys: string[] }) {
@@ -104,8 +104,8 @@ function build(path: Path, method: 'GET' | 'POST', seen: { keys: string[] }) {
     seen.keys = Object.keys(ctx);
     return { ok: true };
   };
-  if (path === 'gewoon') return defineRoute(contract, record);
-  if (path === 'prepare') return defineRoute(contract, record, { prepare: () => Promise.resolve('voorbereid') });
+  if (path === 'plain') return defineRoute(contract, record);
+  if (path === 'prepare') return defineRoute(contract, record, { prepare: () => Promise.resolve('prepared') });
   return definePartnerRoute(contract, partnerStep, record);
 }
 
@@ -134,9 +134,9 @@ async function run(path: Path, method: 'GET' | 'POST'): Promise<{ status: number
   return { status: response.status, keys: seen.keys };
 }
 
-describe('route-valkuilen/AC-9: ctx.audit bij het uitvoeren', () => {
-  test.each<Path>(['gewoon', 'prepare', 'partner'])(
-    'route-valkuilen/AC-9: een GET-route (%s): de handler draait en zijn context heeft geen sleutel audit',
+describe('route-valkuilen/AC-9: ctx.audit when running', () => {
+  test.each<Path>(['plain', 'prepare', 'partner'])(
+    'route-valkuilen/AC-9: a GET route (%s): the handler runs and its context has no key audit',
     async (path) => {
       const { status, keys } = await run(path, 'GET');
 
@@ -146,8 +146,8 @@ describe('route-valkuilen/AC-9: ctx.audit bij het uitvoeren', () => {
     },
   );
 
-  test.each<Path>(['gewoon', 'prepare', 'partner'])(
-    'route-valkuilen/AC-9: een POST-route (%s): de context heeft wel een sleutel audit',
+  test.each<Path>(['plain', 'prepare', 'partner'])(
+    'route-valkuilen/AC-9: a POST route (%s): the context does have a key audit',
     async (path) => {
       const { status, keys } = await run(path, 'POST');
 

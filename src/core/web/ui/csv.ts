@@ -7,12 +7,24 @@ export interface CsvColumn<Row> {
 }
 
 const BOM = '﻿';
-const FORMULA_START = new Set(['=', '+', '-', '@', '\t', '\r']);
+// The first character that ends the leading run: tab or CR, or anything that is not whitespace (JavaScript `\s`), a soft
+// hyphen, a zero-width or bidi mark (U+200B-U+200F, U+202A-U+202E, U+2066-U+2069) or a word joiner (U+2060).
+const RUN_END = /[\t\r]|[^\s\u00ad\u200b-\u200f\u202a-\u202e\u2060\u2066-\u2069]/;
+// = + - @ tab CR, plus the fullwidth (U+FF1D U+FF0B U+FF0D U+FF20) and small-form look-alikes
+// (U+FE66 U+FE62 U+FE63 U+FE6B).
+const FORMULA_START = /[=+\-@\t\r\uff1d\uff0b\uff0d\uff20\ufe66\ufe62\ufe63\ufe6b]/;
 const NEEDS_QUOTES = /[;"\r\n]/;
 
-// A cell that Excel would read as a formula first gets an apostrophe; then quote it if needed.
+// Spec csv-export AC-3 and AC-13: a cell that Excel could read as a formula, also behind a leading run of whitespace or
+// invisible characters, gets an apostrophe in front of the original value; then quote it if needed (AC-2). The run is
+// found with one unanchored search instead of a quantifier, so a very long run stays linear and needs no backtrack stack.
+// A first character of AC-3 is never part of the run, so it ends the search at index 0. charAt(-1) is '' (no start).
+function isFormula(value: string): boolean {
+  return FORMULA_START.test(value.charAt(value.search(RUN_END)));
+}
+
 function cell(value: string): string {
-  const safe = FORMULA_START.has(value.charAt(0)) ? `'${value}` : value;
+  const safe = isFormula(value) ? `'${value}` : value;
   return NEEDS_QUOTES.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
 }
 

@@ -41,10 +41,10 @@ export function fakeDeps(user: FakeUser | null) {
                 name: 'Test',
                 email: 't@test.local',
               },
-        setCookie: ['__Host-auth.session_token=vernieuwd; Path=/; Secure; HttpOnly'],
+        setCookie: ['__Host-auth.session_token=renewed; Path=/; Secure; HttpOnly'],
       }),
   };
-  const tx = unsafeCast<Tx>({}, 'test: de routes in deze tests gebruiken tx niet');
+  const tx = unsafeCast<Tx>({}, 'test: the routes in these tests do not use tx');
   const withUser: WithUser = async (_actor, work, options) => {
     calls.push({ readOnly: options.readOnly ?? false });
     return work(tx, { role: user?.role ?? null });

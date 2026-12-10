@@ -18,39 +18,39 @@ const local = {
 const SEVEN = 'abc1234';
 const FORTY = '0123456789abcdef'.repeat(2) + '01234567';
 
-test('release-versie/AC-7: zonder BUILD_SHA is de omgeving geldig en buildSha undefined', () => {
+test('release-versie/AC-7: without BUILD_SHA the environment is valid and buildSha undefined', () => {
   expect(parseEnv(local).buildSha).toBeUndefined();
 });
 
-test('release-versie/AC-7: een lege BUILD_SHA telt als niet gezet', () => {
+test('release-versie/AC-7: an empty BUILD_SHA counts as not set', () => {
   expect(parseEnv({ ...local, BUILD_SHA: '' }).buildSha).toBeUndefined();
 });
 
 test.each([
-  ['zeven tekens', SEVEN],
-  ['veertig tekens', FORTY],
-])('release-versie/AC-7: %s: geldig', (_case, value) => {
-  expect(value).toHaveLength(_case === 'zeven tekens' ? 7 : 40);
+  ['seven characters', SEVEN],
+  ['forty characters', FORTY],
+])('release-versie/AC-7: %s: valid', (_case, value) => {
+  expect(value).toHaveLength(_case === 'seven characters' ? 7 : 40);
   expect(parseEnv({ ...local, BUILD_SHA: value }).buildSha).toBe(value);
 });
 
 test.each([
-  ['zes tekens', 'abc123'],
-  ['41 tekens', `${FORTY}a`],
-  ['een hoofdletter', 'ABC1234'],
-  ['één hoofdletter tussen kleine letters', 'abC1234'],
-  ['een teken buiten hexadecimaal', 'abc123g'],
-  ['een streepje', 'abc-1234'],
-  ['een spatie achteraan', 'abc1234 '],
-  ['een regeleinde achteraan', 'abc1234\n'],
-])('release-versie/AC-7: %s: geweigerd met de naam BUILD_SHA en zonder de waarde', (_case, value) => {
+  ['six characters', 'abc123'],
+  ['41 characters', `${FORTY}a`],
+  ['a capital letter', 'ABC1234'],
+  ['one capital letter among lowercase letters', 'abC1234'],
+  ['a character outside hexadecimal', 'abc123g'],
+  ['a hyphen', 'abc-1234'],
+  ['a trailing space', 'abc1234 '],
+  ['a trailing line break', 'abc1234\n'],
+])('release-versie/AC-7: %s: refused with the name BUILD_SHA and without the value', (_case, value) => {
   let message = '';
   try {
     parseEnv({ ...local, BUILD_SHA: value });
   } catch (error) {
     message = error instanceof Error ? error.message : String(error);
   }
-  expect(message).toContain('Ongeldige omgeving (env)');
+  expect(message).toContain('Invalid environment (env)');
   expect(message).toContain('BUILD_SHA');
   expect(message).not.toContain(value);
 });

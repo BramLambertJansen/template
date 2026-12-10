@@ -46,7 +46,7 @@ const post = (body: string): RequestInit => ({
 function recording(blocked?: number) {
   const seen: WithUserOptions[] = [];
   const base = fakeDeps(user);
-  const tx = unsafeCast<Tx>({}, 'test: de routes in deze tests gebruiken tx niet');
+  const tx = unsafeCast<Tx>({}, 'test: the routes in these tests do not use tx');
   const withUser: WithUser = async (_actor, work, options) => {
     seen.push(options);
     if (blocked !== undefined) throw new AppError('RATE_LIMITED', { retryAfter: blocked });
@@ -66,8 +66,8 @@ function appWith(deps: ReturnType<typeof recording>, limits?: Parameters<typeof 
   });
 }
 
-describe('rate limit: categorie per contract', () => {
-  test('zonder veld: GET → lezen, elke andere methode → schrijven; een gekozen categorie wint', () => {
+describe('rate limit: category per contract', () => {
+  test('without the field: GET → lezen, every other method → schrijven; a chosen category wins', () => {
     expect(rateLimitCategory({ method: 'GET' })).toBe('lezen');
     for (const method of ['POST', 'PUT', 'PATCH', 'DELETE'] as const) {
       expect(rateLimitCategory({ method })).toBe('schrijven');
@@ -76,7 +76,7 @@ describe('rate limit: categorie per contract', () => {
     expect(rateLimitCategory({ method: 'GET', rateLimit: 'schrijven' })).toBe('schrijven');
   });
 
-  test('createApp geeft per route bucket, venster en maximum aan withUser; standaard de harde grens uit core', async () => {
+  test('createApp passes bucket, window and maximum per route to withUser; by default the hard limit from core', async () => {
     const deps = recording();
     const app = appWith(deps);
     await request(app, '/api/notes/n1');
@@ -92,7 +92,7 @@ describe('rate limit: categorie per contract', () => {
     expect(deps.seen.map((options) => options.readOnly)).toStrictEqual([true, false, false]);
   });
 
-  test('een lagere grens van de app gaat door; een hogere, 0 of een breuk weigert createApp bij opstart', async () => {
+  test('a lower limit from the app passes through; createApp refuses a higher one, 0 or a fraction at startup', async () => {
     const deps = recording();
     await request(appWith(deps, { lezen: 3, schrijven: 2, duur: 1 }), '/api/notes/n1');
     expect(deps.seen[0]?.rateLimit?.max).toBe(3);
@@ -104,12 +104,12 @@ describe('rate limit: categorie per contract', () => {
   });
 });
 
-describe('rate limit: telling vóór de validatie (spec rate-limit/AC-4)', () => {
+describe('rate limit: counting before validation (spec rate-limit/AC-4)', () => {
   test.each([
-    ['ongeldige JSON', '{kapot'],
-    ['een onbekend veld', '{"t":"x","extra":1}'],
-    ['een array als body', '[]'],
-  ])('%s: 400 VALIDATION, maar withUser (en dus de telling) liep wel', async (_, body) => {
+    ['invalid JSON', '{broken'],
+    ['an unknown field', '{"t":"x","extra":1}'],
+    ['an array as body', '[]'],
+  ])('%s: 400 VALIDATION, but withUser (and so the counting) did run', async (_, body) => {
     const deps = recording();
     const response = await request(appWith(deps), '/api/notes', post(body));
 
@@ -117,7 +117,7 @@ describe('rate limit: telling vóór de validatie (spec rate-limit/AC-4)', () =>
     expect(deps.seen).toHaveLength(1);
   });
 
-  test('een ongeldige query in een GET telt ook', async () => {
+  test('an invalid query in a GET counts too', async () => {
     const deps = recording();
     const response = await request(appWith(deps), '/api/notes/n1?extra=1');
 
@@ -125,7 +125,7 @@ describe('rate limit: telling vóór de validatie (spec rate-limit/AC-4)', () =>
     expect(deps.seen).toHaveLength(1);
   });
 
-  test('zonder sessie: 401 vóór de telling', async () => {
+  test('without a session: 401 before the counting', async () => {
     const deps = { ...recording(), auth: fakeDeps(null).auth };
     const response = await request(appWith(deps), '/api/notes', post('{"t":"x"}'));
 
@@ -134,8 +134,8 @@ describe('rate limit: telling vóór de validatie (spec rate-limit/AC-4)', () =>
   });
 });
 
-describe('rate limit: RATE_LIMITED naar buiten (spec rate-limit/AC-1)', () => {
-  test('429 met alleen { code, requestId } en Retry-After in seconden', async () => {
+describe('rate limit: RATE_LIMITED to the outside (spec rate-limit/AC-1)', () => {
+  test('429 with only { code, requestId } and Retry-After in seconds', async () => {
     const response = await request(appWith(recording(17)), '/api/notes', post('{"t":"x"}'));
 
     expect(response.status).toBe(429);
@@ -143,8 +143,8 @@ describe('rate limit: RATE_LIMITED naar buiten (spec rate-limit/AC-1)', () => {
     expect(parseErrorBody(await response.json()).code).toBe('RATE_LIMITED');
   });
 
-  test('andere fouten krijgen geen Retry-After', async () => {
-    const response = await request(appWith(recording()), '/api/notes', post('{kapot'));
+  test('other errors get no Retry-After', async () => {
+    const response = await request(appWith(recording()), '/api/notes', post('{broken'));
 
     expect(response.status).toBe(400);
     expect(response.headers.get('retry-after')).toBeNull();

@@ -22,14 +22,14 @@ const TRAITS = {
   source: 'partner',
 } as const;
 
-const INTEGRATION = 'partner-opstart';
+const INTEGRATION = 'partner-startup';
 const integrations: Integrations = registerIntegrations([{ name: INTEGRATION, hosts: ['127.0.0.1'], traits: TRAITS }]);
 
 const permissions = definePermissions(baseRoles, { 'partner:read': { roles: ['admin'] } });
 const { defineContract } = createContracts(permissions);
 const { defineRoute, definePartnerRoute } = createRouteKit({ permissions, audit: defineAuditActions({}) });
 
-const PATH = '/partnerstap/opstart';
+const PATH = '/partner-step/startup';
 const output = z.object({ id: z.string() }).strict();
 
 function contractWith(rateLimit: RateLimitCategory | null) {
@@ -54,13 +54,13 @@ function partnerRoute(rateLimit: RateLimitCategory | null, integration = INTEGRA
   );
 }
 
-describe('partnerstap/AC-5: opstartcontroles van createApp', () => {
+describe('partnerstap/AC-5: startup checks of createApp', () => {
   test.each([
-    ['zonder rateLimit (POST, dus schrijven)', null],
-    ["met rateLimit: 'lezen'", 'lezen'],
-    ["met rateLimit: 'schrijven'", 'schrijven'],
+    ['without rateLimit (POST, so schrijven)', null],
+    ["with rateLimit: 'lezen'", 'lezen'],
+    ["with rateLimit: 'schrijven'", 'schrijven'],
   ] as const)(
-    "partnerstap/AC-5: een route met partnerstap %s: createApp gooit met methode, pad en rateLimit: 'duur'",
+    "partnerstap/AC-5: a route with a partner step %s: createApp throws with method, path and rateLimit: 'duur'",
     (_, rateLimit) => {
       const start = () => createApp({ routes: [partnerRoute(rateLimit)], integrations });
 
@@ -70,26 +70,26 @@ describe('partnerstap/AC-5: opstartcontroles van createApp', () => {
     },
   );
 
-  test("partnerstap/AC-5: met rateLimit: 'duur' en een geregistreerde koppeling start createApp", () => {
+  test("partnerstap/AC-5: with rateLimit: 'duur' and a registered integration createApp starts", () => {
     expect(() => createApp({ routes: [partnerRoute('duur')], integrations })).not.toThrow();
   });
 
-  test('partnerstap/AC-5: een koppeling die niet in het register staat geeft een opstartfout met methode en pad', () => {
-    const start = () => createApp({ routes: [partnerRoute('duur', 'partner-onbekend')], integrations });
+  test('partnerstap/AC-5: an integration that is not in the registry gives a startup error with method and path', () => {
+    const start = () => createApp({ routes: [partnerRoute('duur', 'partner-unknown')], integrations });
 
     expect(start).toThrow(PATH);
     expect(start).toThrow('POST');
   });
 
-  test('partnerstap/AC-5: zonder integrations geeft een route met partnerstap een opstartfout met methode en pad', () => {
+  test('partnerstap/AC-5: without integrations a route with a partner step gives a startup error with method and path', () => {
     const start = () => createApp({ routes: [partnerRoute('duur')] });
 
     expect(start).toThrow(PATH);
     expect(start).toThrow('POST');
   });
 
-  test('partnerstap/AC-5: een gewone route uit defineRoute zonder rateLimit start zoals nu, ook zonder integrations', () => {
-    const plain = defineRoute(contractWith(null), () => ({ id: 'gewoon' }));
+  test('partnerstap/AC-5: a plain route from defineRoute without rateLimit starts as now, also without integrations', () => {
+    const plain = defineRoute(contractWith(null), () => ({ id: 'plain' }));
 
     expect(() => createApp({ routes: [plain] })).not.toThrow();
   });

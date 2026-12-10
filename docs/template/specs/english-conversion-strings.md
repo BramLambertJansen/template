@@ -421,7 +421,6 @@ Parts B to X — translations
 - **english-conversion-strings/AC-10** — The same as AC-8 for part D. Test: `test/scripts/english-strings-d.test.ts`
 - **english-conversion-strings/AC-11** — The same as AC-8 for part E. Test: `test/scripts/english-strings-e.test.ts`
 - **english-conversion-strings/AC-12** — The same as AC-8 for part F. Test: `test/scripts/english-strings-f.test.ts`
-  (new)
 - **english-conversion-strings/AC-13** — The same as AC-8 for part G. Test: `test/scripts/english-strings-g.test.ts`
 - **english-conversion-strings/AC-14** — The same as AC-8 for part H, and `.github/CODEOWNERS` equals the output of
   `scripts/kit/codeowners.mjs` with its English header. Test: `test/scripts/english-strings-h.test.ts` (new)

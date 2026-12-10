@@ -10,32 +10,32 @@ import { containsPattern, decodeListCursor } from './list-query.ts';
 // (decodeListCursor).
 
 describe('containsPattern (lijstpagina/AC-17)', () => {
-  test('gewone tekst komt tussen twee procenttekens', () => {
+  test('ordinary text goes between two percent signs', () => {
     expect(containsPattern('abc')).toBe('%abc%');
   });
 
-  test('%, _ en \\ krijgen een \\ ervoor en zoeken dus letterlijk', () => {
+  test('%, _ and \\ get a \\ in front and so search literally', () => {
     expect(containsPattern('50%_a\\b')).toBe('%50\\%\\_a\\\\b%');
   });
 
-  test('lege invoer geeft %%', () => {
+  test('empty input gives %%', () => {
     expect(containsPattern('')).toBe('%%');
   });
 
-  test('MAX_SEARCH_LENGTH keer \\ wordt 2 * MAX_SEARCH_LENGTH + 2 tekens: % en % om alleen \\\\-paren', () => {
+  test('MAX_SEARCH_LENGTH times \\ becomes 2 * MAX_SEARCH_LENGTH + 2 characters: % and % around only \\\\ pairs', () => {
     const pattern = containsPattern('\\'.repeat(MAX_SEARCH_LENGTH));
 
     expect(pattern).toHaveLength(2 * MAX_SEARCH_LENGTH + 2);
     expect(pattern).toBe(`%${'\\\\'.repeat(MAX_SEARCH_LENGTH)}%`);
   });
 
-  test('MAX_SEARCH_LENGTH keer a blijft ongewijzigd tussen twee procenttekens', () => {
+  test('MAX_SEARCH_LENGTH times a stays unchanged between two percent signs', () => {
     const q = 'a'.repeat(MAX_SEARCH_LENGTH);
 
     expect(containsPattern(q)).toBe(`%${q}%`);
   });
 
-  test('de lengte is 2 + q.length + het aantal ge-escapete tekens', () => {
+  test('the length is 2 + q.length + the number of escaped characters', () => {
     const q = '%_\\x_%';
 
     expect(containsPattern(q)).toHaveLength(2 + q.length + 5);
@@ -77,34 +77,34 @@ function expectValidation(error: unknown): void {
   expect(error.cause).toBeUndefined();
 }
 
-describe('decodeListCursor: geldige invoer (lijstpagina/AC-19)', () => {
-  test('zonder cursor is de uitkomst null', () => {
+describe('decodeListCursor: valid input (lijstpagina/AC-19)', () => {
+  test('without a cursor the outcome is null', () => {
     expect(decodeListCursor(search, inputFor('nieuwste'), parts)).toBeNull();
   });
 
-  test('een cursor uit search.encodeCursor geeft precies de sleuteldelen, zonder de sorteernaam', () => {
+  test('a cursor from search.encodeCursor gives exactly the key parts, without the sort name', () => {
     const cursor = search.encodeCursor('nieuwste', [TIME, ID]);
 
     expect(decodeListCursor(search, inputFor('nieuwste', cursor), parts)).toStrictEqual([TIME, ID]);
   });
 
-  test('werkt ook voor een andere sortering met eigen delen', () => {
+  test('also works for another sort with its own parts', () => {
     const cursor = search.encodeCursor('naam-az', ['zoë', ID]);
 
     expect(decodeListCursor(search, inputFor('naam-az', cursor), [z.string(), z.string()])).toStrictEqual(['zoë', ID]);
   });
 });
 
-describe('decodeListCursor: ongeldige cursor is VALIDATION zonder cause (lijstpagina/AC-19)', () => {
+describe('decodeListCursor: invalid cursor is VALIDATION without cause (lijstpagina/AC-19)', () => {
   const invalid: [string, string][] = [
-    ['een cursor van een andere sortering', search.encodeCursor('naam-az', ['abc', ID])],
-    ['geen base64url', '***niet base64url***'],
-    ['geen JSON', Buffer.from('dit is geen json').toString('base64url')],
-    ['een sleuteldeel van het verkeerde type', search.encodeCursor('nieuwste', ['geen-datum', ID])],
-    ['een sleuteldeel dat geen string is', Buffer.from(JSON.stringify(['nieuwste', TIME, 5])).toString('base64url')],
-    ['te weinig delen', Buffer.from(JSON.stringify(['nieuwste', TIME])).toString('base64url')],
-    ['te veel delen', Buffer.from(JSON.stringify(['nieuwste', TIME, ID, 'extra'])).toString('base64url')],
-    ['een cursor zonder sorteernaam', Buffer.from(JSON.stringify([TIME, ID])).toString('base64url')],
+    ['a cursor of another sort', search.encodeCursor('naam-az', ['abc', ID])],
+    ['not base64url', '***not base64url***'],
+    ['not JSON', Buffer.from('this is not json').toString('base64url')],
+    ['a key part of the wrong type', search.encodeCursor('nieuwste', ['not-a-date', ID])],
+    ['a key part that is not a string', Buffer.from(JSON.stringify(['nieuwste', TIME, 5])).toString('base64url')],
+    ['too few parts', Buffer.from(JSON.stringify(['nieuwste', TIME])).toString('base64url')],
+    ['too many parts', Buffer.from(JSON.stringify(['nieuwste', TIME, ID, 'extra'])).toString('base64url')],
+    ['a cursor without a sort name', Buffer.from(JSON.stringify([TIME, ID])).toString('base64url')],
   ];
 
   test.each(invalid)('%s', (_, cursor) => {
@@ -112,8 +112,8 @@ describe('decodeListCursor: ongeldige cursor is VALIDATION zonder cause (lijstpa
   });
 });
 
-describe('decodeListCursor: bugs komen zichtbaar naar buiten (lijstpagina/AC-20)', () => {
-  test('parts met een andere lengte dan cursorKeys[sort] geeft een AssertionError, geen AppError', () => {
+describe('decodeListCursor: bugs come out visibly (lijstpagina/AC-20)', () => {
+  test('parts with a different length than cursorKeys[sort] gives an AssertionError, not an AppError', () => {
     const cursor = search.encodeCursor('nieuwste', [TIME, ID]);
     const error = thrownBy(() => decodeListCursor(search, inputFor('nieuwste', cursor), [z.string()] as const));
 
@@ -121,7 +121,7 @@ describe('decodeListCursor: bugs komen zichtbaar naar buiten (lijstpagina/AC-20)
     expect(error).not.toBeInstanceOf(AppError);
   });
 
-  test('te veel parts geeft ook een AssertionError', () => {
+  test('too many parts also gives an AssertionError', () => {
     const cursor = search.encodeCursor('nieuwste', [TIME, ID]);
     const error = thrownBy(() =>
       decodeListCursor(search, inputFor('nieuwste', cursor), [z.string(), z.string(), z.string()] as const),
@@ -131,15 +131,15 @@ describe('decodeListCursor: bugs komen zichtbaar naar buiten (lijstpagina/AC-20)
     expect(error).not.toBeInstanceOf(AppError);
   });
 
-  test('de assert gaat vóór het decoderen: ook een ongeldige cursor geeft dan een AssertionError', () => {
+  test('the assert comes before decoding: an invalid cursor then also gives an AssertionError', () => {
     const error = thrownBy(() => decodeListCursor(search, inputFor('nieuwste', '***'), [z.string()] as const));
 
     expect(error).toBeInstanceOf(AssertionError);
     expect(error).not.toBeInstanceOf(AppError);
   });
 
-  test('een sleutelschema dat een gewone Error gooit, geeft diezelfde Error terug en geen VALIDATION', () => {
-    const bug = new Error('bug in het sleutelschema');
+  test('a key schema that throws an ordinary Error gives that same Error back and not VALIDATION', () => {
+    const bug = new Error('bug in the key schema');
     const broken = z.string().transform((): string => {
       throw bug;
     });
