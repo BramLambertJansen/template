@@ -108,8 +108,8 @@ Visible text, verbatim (one line, `<…>` filled in):
      `<tree-oid>.tmp-<pid>-<tijd>`, a name that matches `OPRUIMBAAR`, so that `ruimOp` cleans it up later; then the
      new version takes its place atomically. If the rename fails because another run already put down an intact directory,
      it uses that one;
-   - a loader error on `toolchain-herstel` gives exit 0 and the `!` line from Reuse and UX, not "de hook faalt
-     dicht": SessionStart cannot block anything, and the text then misleads;
+   - a loader error on `toolchain-herstel` gives exit 0 and the `!` line from Reuse and UX, not "the hook fails
+     closed": SessionStart cannot block anything, and the text then misleads;
    - `uitkomstBijGeplant` returns "meldt" for `werkstraat toolchain-herstel`, as for `session-start`: a planted
      `.git/commondir` then gives a line in the context and exit 0, no block.
 3. **When.** Only if `CLAUDE_CODE_REMOTE=true` (D6) and `source` in the input is `startup` (the matcher plus a check of
