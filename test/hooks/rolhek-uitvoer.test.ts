@@ -185,7 +185,7 @@ describe('rolhek-dicht/AC-4: het rolhek als proces', () => {
     // cloud-netwerkvorm/AC-16 (R-TEST-02): `git push origin main` gives only the main reason; the network-form notice
     // dropped off (follow-up to the review of #890, N-5).
     expect(run(bash('git push origin main')).stderr).toBe(
-      ['rolhek: push naar main is verboden; open een PR', ''].join('\n'),
+      ['rolhek: push to main is forbidden; open a PR', ''].join('\n'),
     );
   });
 
@@ -196,6 +196,6 @@ describe('rolhek-dicht/AC-4: het rolhek als proces', () => {
       'additionalContext',
       'hookEventName',
     ]);
-    expect(result.stdout).toContain('is een bestaande test');
+    expect(result.stdout).toContain('is an existing test');
   });
 });

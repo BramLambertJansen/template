@@ -16,7 +16,7 @@ const FILES: Record<string, string> = {
 
 // The verbatim test approval text from the spec ("Reuse and UX").
 const TESTAKKOORD =
-  '; noemt een gemergede spec het akkoord (Raakt ook), dan doet de hoofdsessie deze wijziging: zij krijgt de vraag aan de eigenaar (spec rolhek-herstel/AC-3)';
+  '; if a merged spec names the approval (Also affects), the main session makes this change: it gets the question to the owner (spec rolhek-herstel/AC-3)';
 
 function run(payload: unknown) {
   return decide(payload, {
@@ -72,7 +72,10 @@ describe('rolhek-herstel/AC-3: testakkoordmelding in existingTest', () => {
         deny: 0,
         ask: true,
       });
-      expect({ naam, metTekst: decision.ask.some((reden) => reden.includes('hoofdsessie deze wijziging')) }).toEqual({
+      expect({
+        naam,
+        metTekst: decision.ask.some((reden) => reden.includes('main session makes this change')),
+      }).toEqual({
         naam,
         metTekst: false,
       });
@@ -82,21 +85,21 @@ describe('rolhek-herstel/AC-3: testakkoordmelding in existingTest', () => {
   test('rolhek-herstel/AC-3: de aanvulling is de testakkoordroute en vervangt de bestaande melding niet', () => {
     const decision = run(edit(TEST, ["test('a'", "test.skip('a'"], 'developer'));
     const reden = decision.deny.find((tekst) => tekst.endsWith(TESTAKKOORD)) ?? '';
-    expect(reden).toContain(`${TEST}: een test skippen alleen met akkoord van de eigenaar (AGENTS.md)`);
+    expect(reden).toContain(`${TEST}: skip a test only with approval of the owner (AGENTS.md)`);
   });
 
   test.each(['tester', 'developer'])(
     'rolhek-herstel/AC-3: een fixture (LOCKED_HELPERS) houdt de bestaande melding voor %s, zonder testakkoordtekst',
     (agent) => {
       const decision = run(edit(FIXTURE, ['void', 'int'], agent));
-      expect(decision.deny.some((reden) => reden.includes('is een fixture of setup'))).toBe(true);
+      expect(decision.deny.some((reden) => reden.includes('is a fixture or setup'))).toBe(true);
       expect(decision.deny.filter((reden) => reden.includes(TESTAKKOORD))).toEqual([]);
     },
   );
 
   test('rolhek-herstel/AC-3: een fixture houdt voor de hoofdsessie de vraag zonder testakkoordtekst', () => {
     const decision = run(edit(FIXTURE, ['void', 'int']));
-    expect(decision.ask.some((reden) => reden.includes('is een fixture of setup'))).toBe(true);
+    expect(decision.ask.some((reden) => reden.includes('is a fixture or setup'))).toBe(true);
     expect(decision.ask.filter((reden) => reden.includes(TESTAKKOORD))).toEqual([]);
   });
 });

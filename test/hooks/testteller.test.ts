@@ -520,12 +520,12 @@ describe('rolhek: een bestaande test voorwaardelijk maken vraagt akkoord (voorwa
   test('if eromheen: hoofdsessie vraagt, tester wordt geweigerd', () => {
     const na = lines('if (process.env.X) {', bestaand, '}');
     const hoofd = beslis(na);
-    expect([...hoofd.ask, ...hoofd.deny].join('\n')).toContain('een test skippen alleen met akkoord van de eigenaar');
-    expect(beslis(na, 'tester').deny.join('\n')).toContain('een test skippen alleen met akkoord van de eigenaar');
+    expect([...hoofd.ask, ...hoofd.deny].join('\n')).toContain('skip a test only with approval of the owner');
+    expect(beslis(na, 'tester').deny.join('\n')).toContain('skip a test only with approval of the owner');
   });
 
   test('een gewone test erbij: geen skip-gate', () => {
     const decision = beslis(lines(bestaand, "test('c', () => {});"));
-    expect([...decision.ask, ...decision.deny].join('\n')).not.toContain('skippen');
+    expect([...decision.ask, ...decision.deny].join('\n')).not.toContain('skip');
   });
 });

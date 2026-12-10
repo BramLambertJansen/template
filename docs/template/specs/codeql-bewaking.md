@@ -35,7 +35,7 @@ n/a — no routes.
 
 - **codeql-bewaking/AC-1** — Given a subagent that runs curl or wget, when the arguments contain "github" anywhere
   (case-insensitive, no host parsing: every form counts) and a token form, then the role gate refuses with the existing
-  message `subagent: GitHub-API met een token via curl/wget omzeilt de gh-allowlist; gebruik een lezende gh-opdracht`. The
+  message `subagent: the GitHub API with a token via curl/wget bypasses the gh allowlist; use a reading gh command`. The
   substring test on `github.com` disappears. Token forms: the existing words (`authorization`, `bearer`, `token`, `--user`,
   `-u`), plus `-u` in a cluster of short options (`-su`, `-uuser:x`) and the wget forms `--http-user`, `--http-password`
   and `--password` (owner decision 2026-11-06, after the spec review). Tests in `test/hooks/rolhek-gh-allowlist.test.ts`,

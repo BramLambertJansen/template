@@ -429,7 +429,6 @@ Parts B to X — translations
 - **english-conversion-strings/AC-17** — The same as AC-8 for part K, and A6: every case of the attack corpus
   (`test/hooks/rolhek-aanvalscorpus.ts`) is refused at the head by the same rule as at the base, the number of cases is
   not lower, and every `FRAGMENT` occurs in the refusal of its rule. Test: `test/scripts/english-strings-k.test.ts`
-  (new)
 - **english-conversion-strings/AC-18** — The same as AC-8 for part L. Test: `test/scripts/english-strings-l.test.ts`
   (new)
 - **english-conversion-strings/AC-19** — The same as AC-8 for part M, and every listed file sorts at or before the

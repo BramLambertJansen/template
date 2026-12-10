@@ -58,13 +58,12 @@ const alsRol = (rol: string): Opties => (rol === 'hoofdsessie' ? {} : { agent: r
 const weigertMet = (command: string, reden: string, rol: string) =>
   beslis(command, alsRol(rol)).deny.join('; ').includes(reden);
 
-const REDEN_SUBAGENT = 'Gesprekken sluiten via pnpm pr:resolve doet alleen de hoofdsessie (ADR 0098)';
+const REDEN_SUBAGENT = 'Only the main session resolves conversations via pnpm pr:resolve (ADR 0098)';
 const REDEN_BUITEN_ROOT =
-  'pnpm pr:resolve alleen vanuit de repo-root, met modus "niet-kritiek" in het anker en scripts, rails en hostbestanden (package.json, .npmrc, …) gelijk aan het anker (ADR 0098)';
-const REDEN_VORM = 'Het sluitscript draait alleen als precies `pnpm pr:resolve <nummer>` (ADR 0098)';
-const REDEN_MUTATIE = 'gh api: labels, reviews en statussen zet alleen de eigenaar';
-const REDEN_WISROUTE =
-  'gh api: een reviewopmerking wijzigen of wissen doet alleen de eigenaar, voor elke rol (ADR 0098)';
+  'pnpm pr:resolve only from the repo root, with mode "niet-kritiek" in the anchor and scripts, rails and host files (package.json, .npmrc, …) equal to the anchor (ADR 0098)';
+const REDEN_VORM = 'The resolve script runs only as exactly `pnpm pr:resolve <nummer>` (ADR 0098)';
+const REDEN_MUTATIE = 'gh api: only the owner sets labels, reviews and statuses';
+const REDEN_WISROUTE = 'gh api: only the owner changes or deletes a review comment, for every role (ADR 0098)';
 
 describe('botgesprekken-sluiten/AC-7 rolhek op pnpm pr:resolve', () => {
   test.each(['pnpm pr:resolve 12', '  pnpm  pr:resolve 7 '])(

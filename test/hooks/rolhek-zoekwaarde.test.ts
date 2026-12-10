@@ -28,7 +28,7 @@ function verdict(command: string) {
 }
 
 // The verbatim addition to the refusal message (spec, "Reuse and UX").
-const ZOEKREGEL = 'zonder losse OR, AND of NOT en zonder repo:, org: of user: (spec rolhek-herstel/AC-1)';
+const ZOEKREGEL = 'without a separate OR, AND or NOT and without repo:, org: or user: (spec rolhek-herstel/AC-1)';
 
 function isGeweigerdMetZoekregel(command: string): { geweigerd: boolean; metZoekregel: boolean; command: string } {
   const { uitslag, reden } = verdict(command);
