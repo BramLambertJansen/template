@@ -270,7 +270,171 @@ showing the number of remaining recovery codes (`/view-backup-codes` is server-s
 - **E2E (`pnpm ui:check`, real stack, CSP on):** AC-11 to AC-18, mails from Mailpit; axe at 375 and 1280 px for accounts (with the menu open and every
   `ConfirmDialog`), showing recovery codes, `/account` section Herstelcodes, `/uitnodiging?soort=reset` and the recovery code screen at login.
 
+## Invitee guard and auth pool starvation (issue #1348)
+
+Status of this section: proposed, with the owner's answers of 2026-12-11 recorded (OV-8: option D with B's error; OV-9:
+`AUTH_BUSY`, 503; both below). The rest of this spec stays approved; the owner's merge of this PR confirms the choice.
+Nothing here is built. The build follows in a later PR (risk work: auth, separate tester).
+
+### Goal
+
+Accepting an invitation must not starve the `auth_service` pool, whatever the number of simultaneous acceptances, while
+the AC-15 behaviour (revoke against accept: `ALREADY_ACTIVE` or `INVITATION_INVALID`, no deadlock) stays.
+
+### Roles and who sees what
+
+n/a — no role or visibility change; it concerns the invitee on `/uitnodiging` and every auth request that shares the pool.
+
+### Data changes (with grants)
+
+n/a — no migration; the guard keeps reading `better_auth."user"` as `auth_service`.
+
+### Routes and error codes
+
+No new route. `/api/auth/reset-password` (Better Auth) gets, for options B and D, one new outcome: the guard cannot get a
+connection within its bound and refuses, fail-closed. The code and its web text are OV-9.
+
+### Integration
+
+n/a — no external service.
+
+### Copy the shape of
+
+n/a — core auth internals; there is no shape in `docs/gouden-pad.md` for a database hook.
+
+### Reuse and UX
+
+n/a — no new screen; for options B and D only an error text on `/uitnodiging` (OV-9).
+
+### The mechanism (read from code, not proven by a run)
+
+- `resetCredentialPassword` (better-auth 1.7.27, `node_modules/better-auth/dist/utils/password.mjs:31-45`) runs
+  `consumeResetToken`, the session delete, `findCredentialAccount` and `createAccount` in one `runWithTransaction`, so the
+  transaction holds connection 1 of the auth pool. `createAccount` calls `databaseHooks.account.create.before`
+  (`src/core/api/auth/options.ts:236`), and `createInviteeGuard` (`src/core/api/auth/revoke-invitation.ts:55`) calls
+  `database.query(…)` on the same pool (`options.ts:208`): connection 2, while 1 is held.
+- With `AUTH_POOL_SIZE = 3` (`src/core/api/auth/auth.ts:18`, `:25-26`): three acceptances inside the transaction at the same time hold
+  all three connections and each waits in JS for a fourth. Postgres sees no cycle. After `connectionTimeoutMillis`
+  (10 s) every waiting guard gets a plain `Error` from `pg`, which a database hook turns into a 500; the transactions roll
+  back (the token survives). During those 10 s every other auth request on that pool (login, `getSession`) waits too.
+- Condition: starvation needs enough acceptances inside the transaction phase at the same time. The first CI run (below)
+  showed it at K = P + 1 = 4 and not at K = P = 3, so the exact threshold depends on timing; it is not proven to be K ≥ P.
+- Evidence (CI, job `gate:slow (test:db)`, head 57aa30a, one run): `test/auth/invitee-guard-pool.int.test.ts`
+  (new), pool 3. `control` (2 at once) green in 146 ms; `invitee-guard-pool/AC-1` (3 at once) green in 107 ms, so
+  pool size alone did NOT starve in that run; `invitee-guard-pool/AC-2` (4 at once = pool + 1) red after 10112 ms:
+  Better Auth logged `timeout exceeded when trying to connect` (pg-pool, from `password.mjs:161`), and Postgres ended
+  other transactions with `terminating connection due to idle-in-transaction timeout`, so stuck transactions are also
+  cut off mid-flight. One run is not a measurement of how often it happens. The test could not be run in the sandbox it was written in (no docker).
+- Second run (CI, head 741b3e5, invitations over real SMTP): all three tests green, including 4 at once. So that version
+  of the reproduction is timing-dependent: red once, green once. The test was therefore rewritten with a barrier that
+  holds every guard call until `min(N, pool size)` guards are waiting (so that many transactions each hold a connection)
+  and then releases them. Its `invitee-guard-pool/AC-1` and `AC-2` are marked `test.fails` (owner approved
+  expected-to-fail); the build flips them. CI run on head 20dc7a2 (one run): `AC-1` (3 at once) and `AC-2` (4 at once)
+  both failed as expected after about 10.1 s (the pool acquire timeout), so both starve with the barrier; Postgres then
+  ended the stuck transactions (`idle-in-transaction timeout`, 25P03) about a minute later, which the test pool did not
+  handle and vitest reported as uncaught exceptions; the next push registers the error listeners on the test pool.
+
+### Options
+
+**A. The guard reads in Better Auth's own transaction.** What better-auth 1.7.27 offers: the hook gets only
+`(account, endpointContext)` (`node_modules/better-auth/dist/db/with-hooks.mjs:17`), but
+`getCurrentAdapter(ctx.context.adapter)` from `@better-auth/core/context` returns the transaction adapter from an
+`AsyncLocalStorage` (`@better-auth/core` 1.7.27 `dist/context/transaction.mjs:22-28`, `:77-83`); `with-hooks.mjs:26` itself
+uses that for the insert. That adapter only offers CRUD (`findOne`, `count`, `update`, …): no row-lock clause and no raw
+SQL. The Kysely `Transaction` sits in a closure (`createCustomAdapter(trx, true)`, `@better-auth/kysely-adapter`
+`dist/index.mjs:771-777`); the adapter exposes only its config (`options: config`, `:755`). So the `for key share` read cannot run on the
+transaction connection without reaching into internals.
+- A1, plain `findOne` on the transaction adapter: no second connection, so no starvation at any pool size. Loses the
+  lock: a revoke that holds the user row uncommitted is invisible to the read, the insert's FK check then waits for it and
+  fails with 23503 (500), which the guard was built to prevent (Test plan (d) goes red as written). Whether the real
+  revoke can still reach that state depends on whether Better Auth's `consumeResetToken` blocks on the verification row
+  that the revoke deletes first; if it does, the revoke is committed before the read and the read sees the user gone.
+  Not verified.
+- A2, `update` of the user row with an unchanged value as a lock: waits like `for key share` (stronger, for no key
+  update), same lock order as the revoke (verification row, then user row). A write used as a lock; fragile.
+- Cost: an import from `@better-auth/core/context`, which is not a direct dependency today (new dependency: owner
+  approval, R-SEC-06) and an API the upgrade policy must follow. Remaining race window: A1 wider (the whole revoke, not
+  only read to insert), A2 the same as now.
+
+**B. A bounded wait that fails closed.** `lock_timeout` or `statement_timeout` do not help: the wait is in the pool,
+not in Postgres. A per-call acquire timeout does not exist on one `pg` pool (`connectionTimeoutMillis` is per pool and is
+already 10 s); a `Promise.race` around `connect()` leaves a queued acquire behind that must be released when it arrives.
+What B can be: keep the pool, catch the acquire timeout in the guard and throw an `APIError` with a clear code (OV-9).
+- Cost: small. Wrong: the starvation stays, only the 500 becomes a clear refusal after 10 s, and all auth traffic still
+  waits those 10 s. Lock order and race window: unchanged.
+
+**C. Accept and document a minimum pool size.** Each acceptance holds 1 connection and needs 1 more briefly. With a cap K
+on simultaneous acceptances, P ≥ K + 1 is free of starvation (one connection is always left for a guard, and a guard
+releases it without waiting on the pool); P ≥ 2K means acceptances never queue on each other. Today P = 3 is safe for
+K ≤ 2. But `/reset-password` is public and nothing caps K per process (the rate limit is per IP and window), so no P
+is safe; C only lowers the chance.
+- Cost: none in code, more connections. Wrong: a burst of K ≥ P (several invitees, or one attacker with valid tokens
+  from different IPs) stalls all auth for 10 s. Lock order and race window: unchanged.
+
+**D. A separate small pool for the guard (new).** The guard gets its own `pg` pool (same `auth_service` URL, for example
+`max: 2`, a short `connectionTimeoutMillis`, built in the closure of `createAuth` like the auth pool). Transaction
+connections never wait on the guard pool for each other, and a guard connection waits only on Postgres locks (the
+revoke runs on one connection without waiting in JS), so no cycle exists at any K. Under load, guards queue on their own
+pool and fail closed at its bound (B's error, OV-9), never blocking login or `getSession`.
+- Cost: one more pool and up to 2 more Postgres connections per process; the sentence "The same pool, not a second
+  one." under Routes changes; R-ARCH-06 ("a small pool") still holds. Wrong: a revoke that holds the user row for long
+  occupies a guard connection for that time; then other acceptances get the refusal instead of waiting. Lock order:
+  unchanged (the same query, the same order: verification row, then user row). Race window: unchanged.
+
+**E. A per-process limiter on acceptance (new).** A semaphore of P − 1 around the transaction phase of `/reset-password`
+(before hook takes, after hook releases). Cost: a release on every error path, which Better Auth hooks do not guarantee
+(a leak blocks acceptance for good); it also throttles reset links, which take the same route but create no account.
+Lock order and race window: unchanged. Not recommended.
+
+Recommendation: D, with B's clear error at the guard pool's bound; A1 only if the build shows that `consumeResetToken`
+already serializes behind the revoke, because then the lock and the second connection are both unnecessary. The choice
+is the owner's (OV-8).
+
+### Acceptance criteria
+
+- **accounts/AC-28** — Given an `auth_service` pool of 3 connections and four invitees with valid links, when all four
+  set their password at the same time, then every request ends within the guard's bound (account created, or the
+  refusal of OV-9 with the token still valid); with three at the same time on that pool, all three accounts are created.
+  Test: `test/auth/invitee-guard-pool.int.test.ts` (new)
+
+### Edge cases
+
+| Situation | Behaviour | Error code |
+|---|---|---|
+| More simultaneous acceptances than the guard can serve (B, D) | refused, transaction rolled back, the link stays valid | OV-9 |
+| Revoke holds the user row while acceptances wait (D) | guard waits on the lock, then `INVALID_TOKEN`; others may get the refusal | `INVITATION_INVALID` / OV-9 |
+| Revoke and accept at the same time | as AC-15 and Test plan (d), (e); unchanged for B, C, D, A2 | `ALREADY_ACTIVE` or `INVITATION_INVALID` |
+
+### Also affects
+
+`src/core/api/auth/revoke-invitation.ts` (guard, comments on lock order), `src/core/api/auth/auth.ts` and `options.ts`
+(pool wiring, `createDatabaseHooks`), the "Routes" text of this spec ("The same pool, not a second one."), for OV-9 the
+error mapping in `src/core/web/lib/auth.ts` (`setPassword`, `resetPassword`) and possibly an error code with text;
+for A a new dependency. Owner path: `src/core/**` (risk work: auth).
+
+### Out of scope
+
+Raising `AUTH_POOL_SIZE` as a fix on its own (option C), and the remaining 23503 window between the guard read and the
+insert (already accepted under Routes).
+
+### Test plan
+
+- Run `test/auth/invitee-guard-pool.int.test.ts` (new) on `main` first: with the barrier, `AC-1` (3 at once) and `AC-2`
+  (4 at once) must fail as `test.fails` and `control` (2 at once) must pass; the build flips `test.fails` to `test`.
+  Its test names use `invitee-guard-pool/AC-n` (not `accounts/AC-28`, because AC-28 is only proposed); the build renames
+  them to `accounts/AC-28`.
+- Keep Test plan (d) and (e) above green for the chosen option (for A1: (d) shows whether the lock can go).
+- For B and D: a test where the guard pool is exhausted gives the OV-9 refusal, and the token works afterwards.
+
 ## Open questions
+
+- **OV-8** — Which option for the invitee guard and pool starvation (section above): A1, A2, B, C, D or E?
+  Recommendation: D with B's error; the choice is the owner's. **Decided (owner, 2026-12-11, in the session): D with B's
+  error**, chosen as best for the future of the framework.
+- **OV-9** — Which code and web text for the fail-closed refusal of B and D? Options: a 503 with a new code such as
+  `AUTH_BUSY` and a text "Het lukt nu even niet. Probeer het over een minuut opnieuw.", or the existing
+  `INVITATION_INVALID` (misleading: the link is still valid). Recommendation: the new retryable code, because the link
+  stays valid. **Decided (owner, 2026-12-11, in the session): the new code `AUTH_BUSY`, HTTP 503.**
 
 All seven decided according to the recommendation (owner, 23 November 2026); OV-1, OV-5, OV-6, OV-7 and the blocking part of OV-2 (`accounts:manage`) are already built.
 
