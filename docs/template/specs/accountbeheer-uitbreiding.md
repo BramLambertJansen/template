@@ -272,8 +272,9 @@ showing the number of remaining recovery codes (`/view-backup-codes` is server-s
 
 ## Invitee guard and auth pool starvation (issue #1348)
 
-Status of this section: proposed. The rest of this spec stays approved; nothing here is built or decided until the owner
-merges a choice of option (OV-8). The build follows in a later PR (risk work: auth, separate tester).
+Status of this section: proposed, with the owner's answers of 2026-12-11 recorded (OV-8: option D with B's error; OV-9:
+`AUTH_BUSY`, 503; both below). The rest of this spec stays approved; the owner's merge of this PR confirms the choice.
+Nothing here is built. The build follows in a later PR (risk work: auth, separate tester).
 
 ### Goal
 
@@ -324,6 +325,11 @@ n/a — no new screen; for options B and D only an error text on `/uitnodiging` 
   Better Auth logged `timeout exceeded when trying to connect` (pg-pool, from `password.mjs:161`), and Postgres ended
   other transactions with `terminating connection due to idle-in-transaction timeout`, so stuck transactions are also
   cut off mid-flight. One run is not a measurement of how often it happens. The test could not be run in the sandbox it was written in (no docker).
+- Second run (CI, head 741b3e5, invitations over real SMTP): all three tests green, including 4 at once. So that version
+  of the reproduction is timing-dependent: red once, green once. The test was therefore rewritten with a barrier that
+  holds every guard call until `min(N, pool size)` guards are waiting (so that many transactions each hold a connection)
+  and then releases them; the barrier version has NOT been run yet, so it is not evidence until CI has run it. Its
+  `invitee-guard-pool/AC-1` and `AC-2` are marked `test.fails` (owner approved expected-to-fail); the build flips them.
 
 ### Options
 
@@ -410,8 +416,8 @@ insert (already accepted under Routes).
 
 ### Test plan
 
-- Run `test/auth/invitee-guard-pool.int.test.ts` (new) red on `main` first (red evidence exists at concurrency 4 on
-  pool 3; 3 and 2 were green in the first CI run).
+- Run `test/auth/invitee-guard-pool.int.test.ts` (new) on `main` first: with the barrier, `AC-1` (3 at once) and `AC-2`
+  (4 at once) must fail as `test.fails` and `control` (2 at once) must pass; the build flips `test.fails` to `test`.
   Its test names use `invitee-guard-pool/AC-n` (not `accounts/AC-28`, because AC-28 is only proposed); the build renames
   them to `accounts/AC-28`.
 - Keep Test plan (d) and (e) above green for the chosen option (for A1: (d) shows whether the lock can go).
@@ -420,11 +426,12 @@ insert (already accepted under Routes).
 ## Open questions
 
 - **OV-8** — Which option for the invitee guard and pool starvation (section above): A1, A2, B, C, D or E?
-  Recommendation: D with B's error; the choice is the owner's.
+  Recommendation: D with B's error; the choice is the owner's. **Decided (owner, 2026-12-11, in the session): D with B's
+  error**, chosen as best for the future of the framework.
 - **OV-9** — Which code and web text for the fail-closed refusal of B and D? Options: a 503 with a new code such as
   `AUTH_BUSY` and a text "Het lukt nu even niet. Probeer het over een minuut opnieuw.", or the existing
   `INVITATION_INVALID` (misleading: the link is still valid). Recommendation: the new retryable code, because the link
-  stays valid.
+  stays valid. **Decided (owner, 2026-12-11, in the session): the new code `AUTH_BUSY`, HTTP 503.**
 
 All seven decided according to the recommendation (owner, 23 November 2026); OV-1, OV-5, OV-6, OV-7 and the blocking part of OV-2 (`accounts:manage`) are already built.
 
