@@ -54,9 +54,9 @@ jobs:
           # allowed, a rewritten main is not. The scripts come from BASE_SHA, a real commit of main.
           git merge-base --is-ancestor "$BASE_SHA" refs/guard/base || { echo "::error::BASE_SHA zit niet in de geschiedenis van main"; exit 1; }
           git cat-file -e "${BASE_SHA}^{commit}"
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
-          version: 2026.11.12
+          version: 2026.12.3
           install_args: node
       - name: check-core
         # check-core (ADR 0040): a PR in an app does not change src/core/, except via a template merge. Off in the template
