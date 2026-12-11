@@ -39,22 +39,22 @@ const EXPECTED_HEADINGS = [
   '## Branch name',
   CLOUD_ROUTE,
   PROBLEMS,
-  '### `✗ toolchain ontbreekt` in the cloud',
+  '### `✗ toolchain missing` in the cloud',
 ];
 
 /** Script messages and refusal quotes that stay byte-equal (D13). Code spans keep their backticks. */
 const QUOTES = [
-  '`✗ scripts/cloud-setup.sh not found under <map>`',
+  '`✗ scripts/cloud-setup.sh niet gevonden onder <map>`',
   '`⚠ safeguards inactive in this session:`',
-  '`✗ toolchain ontbreekt`',
-  '`! mise install incomplete`',
-  '`✓ <tool> <versie> via fallback`',
-  '`✗ tools from mise.toml are missing, also after the fallback`',
-  '`✗ fetching mise from github.com failed`',
-  '`✗ pnpm install mislukt (exit <n>): waarschijnlijk geen netwerk`',
-  '`✗ pnpm install mislukt (exit <n>): zie de pnpm-fout hierboven`',
-  '`✗ pnpm install gestopt door <SIGNAAL>`',
-  '`✗ node on PATH is <versie>, expected <pin>`',
+  '`✗ toolchain missing`',
+  '`! mise install onvolledig`',
+  '`✓ <tool> <versie> via terugval`',
+  '`✗ tools uit mise.toml ontbreken, ook na de terugval`',
+  '`✗ mise ophalen van github.com mislukt`',
+  '`✗ pnpm install failed (exit <n>): probably no network`',
+  '`✗ pnpm install failed (exit <n>): see the pnpm error above`',
+  '`✗ pnpm install stopped by <SIGNAAL>`',
+  '`✗ node op PATH is <versie>, verwacht <pin>`',
   '`✓ toolchain repaired in <s> s: …`',
   '`! toolchain-herstel not started (ADR 0045)`',
   '`✗ toolchain-herstel failed: …`',
@@ -139,6 +139,6 @@ describe('docs/ENVIRONMENT.md in English', () => {
   test(`${ID}: the quote assertion rejects a translated message`, () => {
     const toolchainMessage = QUOTES.slice(2, 3);
     expect(toolchainMessage).toHaveLength(1);
-    expect(missingQuotes('`✗ toolchain missing`', toolchainMessage)).toEqual(toolchainMessage);
+    expect(missingQuotes('`✗ toolchain ontbreekt`', toolchainMessage)).toEqual(toolchainMessage);
   });
 });
