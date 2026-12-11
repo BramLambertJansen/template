@@ -33,9 +33,9 @@ jobs:
           # The ratchet's base-comparing strict checks and check:migrations compare with the merge-base with origin/main
           # (scripts/kit/basis.mjs); a shallow checkout has no base, and each of those checks is then red.
           fetch-depth: 0
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
-          version: 2026.11.12
+          version: 2026.12.3
           install_args: node pnpm
       # The cage for adopted commands (ADR 0072, spec kooi AC-7): bubblewrap, and only /usr/bin/bwrap gets a
       # user namespace (Ubuntu 24.04 restricts it via AppArmor); the trial turns this job red when the cage does not shield.
@@ -109,9 +109,9 @@ jobs:
         with:
           fetch-depth: ${{ matrix.script == 'check:snapshot' && '0' || '1' }}
           persist-credentials: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
-          version: 2026.11.12
+          version: 2026.12.3
           install_args: node pnpm
       # Only the pnpm store (downloaded packages) comes from the GitHub cache; pnpm checks every package against the
       # integrity hash in pnpm-lock.yaml. node_modules, build output and results never go into a cache (R-CI-08, ADR 0096).
@@ -165,9 +165,9 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
-          version: 2026.11.12
+          version: 2026.12.3
           install_args: betterleaks
       # On a PR only the commits of that PR, otherwise only the history of HEAD (so on main: main): a finding on
       # another branch would otherwise turn every open PR or main red (framework §6, #758). A secret in a PR commit stays
@@ -193,9 +193,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
-          version: 2026.11.12
+          version: 2026.12.3
           install_args: node pnpm
       # Only the pnpm store (downloaded packages) comes from the GitHub cache; pnpm checks every package against the
       # integrity hash in pnpm-lock.yaml. node_modules, build output and results never go into a cache (R-CI-08, ADR 0096).
@@ -236,9 +236,9 @@ jobs:
           # The copy builds on the history of the checkout; in an app app-init-template.test.ts looks in it for the
           # template state (lesson #363). A shallow checkout does not have it.
           fetch-depth: 0
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
-          version: 2026.11.12
+          version: 2026.12.3
           install_args: node pnpm
       # The cage for adopted commands (ADR 0072, spec kooi AC-7): bubblewrap, and only /usr/bin/bwrap gets a
       # user namespace (Ubuntu 24.04 restricts it via AppArmor); the trial turns this job red when the cage does not shield.
