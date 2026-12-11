@@ -442,11 +442,6 @@
       "class": "cli"
     },
     {
-      "literal": "✗ (.+) niet bereikbaar",
-      "file": "rails/hooks/lib/werkstraat.mjs",
-      "class": "github"
-    },
-    {
       "literal": "--alle",
       "file": "scripts/kit/feiten.mjs",
       "class": "cli"
@@ -3850,6 +3845,11 @@
       "literal": "usage: node scripts/kit/pnpm-installeer.mjs --modus werkmap|setup [--cloud]",
       "file": "scripts/kit/pnpm-installeer.mjs",
       "class": "cli"
+    },
+    {
+      "literal": "✗ (.+) (?:not reachable|niet bereikbaar)",
+      "file": "rails/hooks/lib/werkstraat.mjs",
+      "class": "document"
     }
   ]
 }
