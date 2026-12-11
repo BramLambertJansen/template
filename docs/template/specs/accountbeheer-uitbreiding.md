@@ -328,8 +328,11 @@ n/a — no new screen; for options B and D only an error text on `/uitnodiging` 
 - Second run (CI, head 741b3e5, invitations over real SMTP): all three tests green, including 4 at once. So that version
   of the reproduction is timing-dependent: red once, green once. The test was therefore rewritten with a barrier that
   holds every guard call until `min(N, pool size)` guards are waiting (so that many transactions each hold a connection)
-  and then releases them; the barrier version has NOT been run yet, so it is not evidence until CI has run it. Its
-  `invitee-guard-pool/AC-1` and `AC-2` are marked `test.fails` (owner approved expected-to-fail); the build flips them.
+  and then releases them. Its `invitee-guard-pool/AC-1` and `AC-2` are marked `test.fails` (owner approved
+  expected-to-fail); the build flips them. CI run on head 20dc7a2 (one run): `AC-1` (3 at once) and `AC-2` (4 at once)
+  both failed as expected after about 10.1 s (the pool acquire timeout), so both starve with the barrier; Postgres then
+  ended the stuck transactions (`idle-in-transaction timeout`, 25P03) about a minute later, which the test pool did not
+  handle and vitest reported as uncaught exceptions; the next push registers the error listeners on the test pool.
 
 ### Options
 

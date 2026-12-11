@@ -80,6 +80,12 @@ const barrier = {
   },
 };
 
+// Connections that Postgres ended while a starved transaction was idle; kept only so a failure can be diagnosed.
+const killedConnections: Error[] = [];
+function swallowKilledConnection(error: Error): void {
+  killedConnections.push(error);
+}
+
 // Same pool options as createAuth (src/core/api/auth/auth.ts); only query() is wrapped, the query itself is the real one.
 function createInstrumentedPool(): pg.Pool {
   const pool = new pg.Pool({
@@ -89,6 +95,14 @@ function createInstrumentedPool(): pg.Pool {
     keepAlive: true,
     keepAliveInitialDelayMillis: 10_000,
     application_name: 'auth-guard-pool-test',
+  });
+  // The starved transactions sit idle in a transaction until Postgres ends them (idle-in-transaction timeout, 25P03), which
+  // is part of the damage this test reproduces. A connection killed that way emits 'error' on its client (checked out) or on
+  // the pool (idle); without a listener pg raises an uncaught exception that fails the whole run. createAuth registers the
+  // pool listener too (auth.ts); the per-client one is needed because the killed connections are checked out.
+  pool.on('error', swallowKilledConnection);
+  pool.on('connect', (client) => {
+    client.on('error', swallowKilledConnection);
   });
   const original = unsafeCast<(...args: unknown[]) => Promise<unknown>>(
     Reflect.get(pool, 'query'),
