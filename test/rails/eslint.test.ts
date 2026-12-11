@@ -481,7 +481,50 @@ const fixtures: Fixture[] = [
     file,
     code: 'declare const x: string; expect(x).not.toMatch(/mandat/i);',
     rule: null,
-  })), // negative table (lesson #401): a table that demands `false` per row only proves something when the base
+  })),
+  // AC names (lesson #1285): the AC coverage (rails/hooks/lib/ac-dekking.mjs) reads `<ns>/AC-n` as a literal in the
+  // source of a test file; a test or describe name built with a template literal stays green at run time but no longer counts.
+  ...[
+    'test(`ns/AC-${n}: works`, () => {});',
+    'it(`${ns}/AC-${n} works`, () => {});',
+    'describe(`${ns}/AC-${n}`, () => {});',
+    'test.skip(`ns/AC-${n}`, () => {});',
+    'test.only(`ns/AC-${n}`, () => {});',
+    'it.concurrent(`ns/AC-${n}`, () => {});',
+    'test.skip.each(rows)(`ns/AC-${n}`, () => {});',
+    'test(`prefix ${ns}/AC-${n}b: works`, () => {});',
+  ].map((code) => ({
+    name: `ac-sjabloon/#1285: ${code}`,
+    file: 'test/x.test.ts',
+    code: `declare const n: number; declare const ns: string; declare const rows: number[]; ${code}`,
+    rule: 'rails/ac-sjabloon',
+  })),
+  ...['src/web/x.test.tsx', 'src/core/api/x.test.ts', 'e2e/x.spec.ts', 'test/helpers/names.ts'].map((file) => ({
+    name: 'ac-sjabloon/#1285: elk testbestand valt eronder',
+    file,
+    code: 'declare const n: number; test(`ns/AC-${n}`, () => {});',
+    rule: 'rails/ac-sjabloon',
+  })),
+  ...[
+    "test('ns/AC-1: works', () => {});",
+    "test('ns/AC-1: ' + 'works', () => {});",
+    'test(`ns/AC-1: works`, () => {});',
+    'test(`works for ${n}`, () => {});',
+    'const ids = [1, 2].map((i) => `AC-${i}`); export { ids };',
+    'const msg = `${ns}/AC-${n} lost`; export { msg };',
+    'expect(`ns/AC-${n}`).toBe(`ns/AC-${n}`);',
+  ].map((code) => ({
+    name: `ac-sjabloon/#1285: mag: ${code}`,
+    file: 'test/x.test.ts',
+    code: `declare const n: number; declare const ns: string; ${code}`,
+    rule: null,
+  })),
+  {
+    name: 'ac-sjabloon/#1285: buiten het bereik mag',
+    file: 'src/api/x.ts',
+    code: 'declare const n: number; test(`ns/AC-${n}`, () => {});',
+    rule: null,
+  }, // negative table (lesson #401): a table that demands `false` per row only proves something when the base
   // is true first; that proof comes from expectNegativeTable in test/support/negative-table.ts.
   ...[
     "test.each([1, 2])('rij %s', (n) => { expect(ok(n)).toBe(false); });",

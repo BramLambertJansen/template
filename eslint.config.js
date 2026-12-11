@@ -28,6 +28,7 @@ const ruleNames = [
   'bestandskiezer',
   'klassen',
   'afwezigheid',
+  'ac-sjabloon',
   'negatieve-tabel',
   'kooi',
   'korte-ref',
@@ -56,6 +57,7 @@ const TESTS = ['**/*.test.{ts,tsx}', '**/*.spec.ts', 'test/**/*.ts', 'e2e/**/*.t
 const WEB = ['src/web/**/*.{ts,tsx}', 'src/core/web/**/*.{ts,tsx}'];
 const AXE_UITZONDERING = '/^(disableRules|exclude|include|options|withRules|setLegacyMode|disableFrameSandbox)$/';
 const NEGATIEF_REGEX = '/^(toMatch|stringMatching)$/';
+const TESTFUNCTIE = '/^(test|it|describe)$/';
 const REGEX_METHODE = '/^(test|exec)$/';
 const TEKST_METHODE = '/^(match|search)$/';
 // expect(…) followed by a comparison with a fixed value; assert(…) or assert.ok(…) with a negation.
@@ -471,6 +473,20 @@ const railConfigs = [
       `${VERGELIJK} > CallExpression.arguments[callee.property.name=${REGEX_METHODE}][callee.object.regex]`,
       `${VERGELIJK} > CallExpression.arguments[callee.property.name=${TEKST_METHODE}][arguments.0.regex]`,
       `${ASSERT} > UnaryExpression.arguments[operator='!'] > CallExpression[callee.property.name=${REGEX_METHODE}][callee.object.regex]`,
+    ],
+  ),
+  // AC names (lesson #1285): the AC coverage reads `<ns>/AC-n` as a literal in the source of a test file. A test or
+  // describe name built as `<ns>/AC-${n}` stays green at run time but the AC silently stops counting as covered.
+  // Not covered: a name built elsewhere and passed as a variable, or with `+`; there the review stays the boundary.
+  restrict(
+    'ac-sjabloon',
+    TESTS,
+    [],
+    'The AC coverage (rails/hooks/lib/ac-dekking.mjs) reads `<namespace>/AC-n` as a literal in the source (lesson #1285): ' +
+      'write the full id in every test name instead of building it with a template literal, or the AC counts as not covered.',
+    [
+      `CallExpression:matches([callee.name=${TESTFUNCTIE}], [callee.object.name=${TESTFUNCTIE}], [callee.object.object.name=${TESTFUNCTIE}]) > TemplateLiteral.arguments > TemplateElement[tail=false][value.raw=/[/]AC-$/]`,
+      `CallExpression[callee.type='CallExpression']:matches([callee.callee.object.name=${TESTFUNCTIE}], [callee.callee.object.object.name=${TESTFUNCTIE}]) > TemplateLiteral.arguments > TemplateElement[tail=false][value.raw=/[/]AC-$/]`,
     ],
   ),
   // Negative table (lesson #401): all rows gave `false`, but the shared base was already false itself, so that
