@@ -492,6 +492,11 @@ const fixtures: Fixture[] = [
     'test.only(`ns/AC-${n}`, () => {});',
     'it.concurrent(`ns/AC-${n}`, () => {});',
     'test.skip.each(rows)(`ns/AC-${n}`, () => {});',
+    'test.each(rows)(`ns/AC-${n}`, () => {});',
+    'describe.each(rows)(`${ns}/AC-${n}`, () => {});',
+    'test.for(rows)(`ns/AC-${n}`, () => {});',
+    'test.concurrent.skip(`ns/AC-${n}`, () => {});',
+    'test.describe.parallel(`ns/AC-${n}`, () => {});',
     'test(`prefix ${ns}/AC-${n}b: works`, () => {});',
   ].map((code) => ({
     name: `ac-sjabloon/#1285: ${code}`,

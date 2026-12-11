@@ -20,6 +20,7 @@ The reviewer walks only the lists of the classes in the diff. Each line is a pat
 
 - A negative table runs via `expectNegativeTable` (`rails/negatieve-tabel`, #401); a loop (`for … of`, `forEach`), an expectation column (`toBe(want)`), `null`, `[]`, `!x` or `assert` falls outside it: test it yourself on a true base, and run it against the old code.
 - `testChangeRisk` (#424, #410, `rails/hooks/lib/testvoorwaarde.mjs`): skip modifiers and more conditional tests count as a skip. Spot as a skip yourself: `test.extend` alias, loop, net equal count, `${…}`/JSX, conditionally called helper, `describe.each(ok ? rows : [])`.
+- A test name never builds its AC id with a template literal (`rails/ac-sjabloon`, #1285: the AC coverage reads the id as a source literal); spot yourself what the rail misses: a name from a variable or with `+`, `${ns}/AC-1`, `'ns/AC-%s'` in `.each`, a tagged-template `.each`.
 - Tests clean up their tmp directories (#396); no absolute ms, but a ratio or a wide margin.
 - A test on code reads the AST (`test/rails/kooi-voorwaarde.test.ts`), no regex over the source (R-CODE-01, #835).
 

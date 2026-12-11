@@ -477,7 +477,9 @@ const railConfigs = [
   ),
   // AC names (lesson #1285): the AC coverage reads `<ns>/AC-n` as a literal in the source of a test file. A test or
   // describe name built as `<ns>/AC-${n}` stays green at run time but the AC silently stops counting as covered.
-  // Not covered: a name built elsewhere and passed as a variable, or with `+`; there the review stays the boundary.
+  // Not covered: a name built elsewhere and passed as a variable, or with `+`; a literal number behind a variable
+  // namespace (`${ns}/AC-1`); printf or `$` placeholders in an `.each` name (`'ns/AC-%s'`); a tagged-template `.each`;
+  // there the review stays the boundary.
   restrict(
     'ac-sjabloon',
     TESTS,
