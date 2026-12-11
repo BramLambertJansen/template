@@ -38,7 +38,13 @@ export default defineConfig({
     ? {
         webServer: [
           { command: 'node src/api/server.ts', url: 'http://127.0.0.1:8787/api/health' },
-          { command: 'node node_modules/vite/bin/vite.js --configLoader native', url: baseURL },
+          // Without TurboFan fast API calls: V8 in the runner image aborted the dev server ("Lazy deopt after a fast API
+          // call with return value is unsupported", in Buffer.byteLength on a 5.6 MB module), and every later test failed
+          // with ERR_CONNECTION_REFUSED (lesson #1119).
+          {
+            command: 'node --no-turbo-fast-api-calls node_modules/vite/bin/vite.js --configLoader native',
+            url: baseURL,
+          },
         ],
       }
     : {}),
