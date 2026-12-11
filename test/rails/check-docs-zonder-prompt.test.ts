@@ -57,7 +57,7 @@ test('zonder-prompt/AC-1: claim buiten de sandbox zonder allow faalt; met allow 
   const fout = await found(doc, GH);
 
   expect(fout.map((v) => v.key)).toStrictEqual(['docs:zonder-prompt:docs/framework.md:gh api *']);
-  expect(fout[0]?.message).toContain('staat niet in permissions.allow');
+  expect(fout[0]?.message).toContain('is not in permissions.allow');
   expect(fout[0]?.message).toContain('docs/framework.md:1:');
   expect(await found(doc, { ...GH, allow: ['Bash(gh api *)'] })).toStrictEqual([]);
 });
@@ -75,13 +75,13 @@ test('zonder-prompt/AC-2: gedekte opsomming is groen; een ask-treffer faalt', as
   const fout = await found(doc, { ...basis, ask: ['Bash(pnpm pr:verify *)'] });
 
   expect(fout.map((v) => v.key)).toStrictEqual(['docs:zonder-prompt:docs/framework.md:pnpm pr:verify *']);
-  expect(fout[0]?.message).toContain('staat in permissions.ask');
+  expect(fout[0]?.message).toContain('is in permissions.ask');
 });
 
 test('zonder-prompt/AC-2: een deny-treffer faalt, ook binnen de sandbox', async () => {
   const fout = await found({ 'AGENTS.md': '`docker compose up` zonder prompt.\n' }, { deny: ['Bash(docker *)'] });
 
-  expect(fout[0]?.message).toContain('staat in permissions.deny');
+  expect(fout[0]?.message).toContain('is in permissions.deny');
 });
 
 test('zonder-prompt/AC-3: binnen de sandbox geen melding, behalve zonder autoAllowBashIfSandboxed', async () => {

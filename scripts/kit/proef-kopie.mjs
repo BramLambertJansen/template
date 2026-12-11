@@ -113,12 +113,11 @@ export async function script(root, naam, args = []) {
   /** @type {{ scripts: Record<string, string> }} */
   const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
   const regel = pkg.scripts[naam];
-  if (regel === undefined) throw new Error(`package.json: geen script ${naam}`);
+  if (regel === undefined) throw new Error(`package.json: no script ${naam}`);
   const bin = path.join(root, 'node_modules/.bin');
   const env = { ...schoneEnv(), PATH: `${bin}${path.delimiter}${process.env['PATH'] ?? ''}` };
   const stappen = regel.split(' && ');
-  if (args.length > 0 && stappen.length > 1)
-    throw new Error(`${naam}: extra argumenten alleen bij een script van één stap`);
+  if (args.length > 0 && stappen.length > 1) throw new Error(`${naam}: extra arguments only with a script of one step`);
   for (const stap of stappen) {
     if (stap.startsWith('pnpm ')) await script(root, stap.slice('pnpm '.length), args);
     else if ((await startMetEnv(root, ['sh', '-c', `${stap} "$@"`, 'sh', ...args], env)) !== 0)
@@ -211,7 +210,7 @@ export function ruimOp(pad, prefix) {
   const eigen = echt(path.dirname(absoluut)) === echt(tmpdir()) && path.basename(absoluut).startsWith(prefix);
   if (!eigen) {
     console.error(
-      `✗ ${CHECKNAMEN.get(prefix) ?? 'check:new-resource'}: weigert ${pad} te verwijderen: niet de eigen tijdelijke map`,
+      `✗ ${CHECKNAMEN.get(prefix) ?? 'check:new-resource'}: refuses to remove ${pad}: not its own temporary directory`,
     );
     return false;
   }

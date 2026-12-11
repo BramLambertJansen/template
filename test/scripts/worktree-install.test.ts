@@ -276,7 +276,7 @@ describe('worktreeInstallBesluit', () => {
     const besluit = worktreeInstallBesluit({ ...schoon, worktree: false });
 
     expect(besluit.actie).toBe('weigeren');
-    expect('melding' in besluit ? besluit.melding : '').toMatch(/hoofdcheckout/i);
+    expect('melding' in besluit ? besluit.melding : '').toMatch(/main checkout/i);
   });
 
   test('node_modules is een symlink: weigeren met melding', () => {
@@ -500,7 +500,7 @@ describe('node scripts/kit/worktree-install.mjs (nep-pnpm)', () => {
     const r = draai(main, bin);
 
     expect(r.status).toBe(1);
-    expect(r.stderr).toMatch(/hoofdcheckout/i);
+    expect(r.stderr).toMatch(/main checkout/i);
     expect([aangeroepen(log)]).not.toContain(true);
   });
 
@@ -577,7 +577,7 @@ describe('node scripts/kit/worktree-install.mjs (nep-pnpm)', () => {
     expect(r.stderr.trim()).not.toBe('');
     expectAbsent(r.stderr, /\n\s+at\s/, {
       recognizes: ['Error: x\n    at foo (a.mjs:1:1)'],
-      allows: ['git diff faalt'],
+      allows: ['git diff fails'],
     });
     expect([aangeroepen(log)]).not.toContain(true);
   });
@@ -591,10 +591,10 @@ describe('node scripts/kit/worktree-install.mjs (nep-pnpm)', () => {
     const r = draai(path.join(wt, 'src'), bin, { script: path.join(wt, SCRIPT) });
 
     expect(r.status).toBe(1);
-    expect(r.stderr).toMatch(/worktree-root/i);
-    expectAbsent(r.stderr, /hoofdcheckout/i, {
-      recognizes: ['dit is de hoofdcheckout', 'Hoofdcheckout'],
-      allows: ['draai het vanuit de worktree-root'],
+    expect(r.stderr).toMatch(/worktree root/i);
+    expectAbsent(r.stderr, /main checkout/i, {
+      recognizes: ['this is the main checkout', 'Main checkout'],
+      allows: ['run it from the worktree root'],
     });
     expect([aangeroepen(log)]).not.toContain(true);
   });
@@ -811,10 +811,10 @@ describe('node scripts/kit/worktree-install.mjs: basismap, omgeving en foutpaden
     const r = draai(main, bin);
 
     expect(r.status).toBe(1);
-    expect(r.stderr).toMatch(/hoofdcheckout/i);
-    expectAbsent(r.stderr, /git (diff|ls-files) faalt/, {
-      recognizes: ['git diff faalt: index', 'git ls-files faalt: x'],
-      allows: ['dit is de hoofdcheckout'],
+    expect(r.stderr).toMatch(/main checkout/i);
+    expectAbsent(r.stderr, /git (diff|ls-files) fails/, {
+      recognizes: ['git diff fails: index', 'git ls-files fails: x'],
+      allows: ['this is the main checkout'],
     });
     expect([aangeroepen(log)]).not.toContain(true);
   });
@@ -828,10 +828,10 @@ describe('node scripts/kit/worktree-install.mjs: basismap, omgeving en foutpaden
     const r = draai(leeg, bin);
 
     expect(r.status).toBe(1);
-    expect(r.stderr).toMatch(/hoofdcheckout/i);
-    expectAbsent(r.stderr, /git (diff|ls-files|rev-parse) faalt/, {
-      recognizes: ['git diff faalt: x', 'git rev-parse faalt: y'],
-      allows: ['dit is de hoofdcheckout'],
+    expect(r.stderr).toMatch(/main checkout/i);
+    expectAbsent(r.stderr, /git (diff|ls-files|rev-parse) fails/, {
+      recognizes: ['git diff fails: x', 'git rev-parse fails: y'],
+      allows: ['this is the main checkout'],
     });
     expect([aangeroepen(log)]).not.toContain(true);
   });

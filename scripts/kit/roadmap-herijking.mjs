@@ -73,6 +73,6 @@ export function herijkingMeldingen({ basisRoadmap, roadmap, basisArchief, archie
     })
     .map((n) => ({
       key: `roadmap:herijking:${String(n)}`,
-      message: `deze PR sluit fase ${String(n)} (geen open item meer onder ## Nu of ## Volgende); zet onder ### Fase ${String(n)} in ${ARCHIEF} een nieuwe regel "Herijking fase ${String(n)}: <datum JJJJ-MM-DD>, leespad <n> KB, trend <uitslag>" (R-DOC-08, ADR 0070)`,
+      message: `this PR closes phase ${String(n)} (no open item left under ## Nu or ## Volgende); put under ### Fase ${String(n)} in ${ARCHIEF} a new line "Herijking fase ${String(n)}: <datum JJJJ-MM-DD>, leespad <n> KB, trend <uitslag>" (R-DOC-08, ADR 0070)`,
     }));
 }

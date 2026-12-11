@@ -27,12 +27,12 @@ type VergelijkWoorden = (oud: Map<string, string[][]>, nieuw: Map<string, string
 
 function vergelijkUitslagen(oud: Map<string, Uitslag>, nieuw: Map<string, Uitslag>): UitslagBevinding[] {
   expect(typeof ns['vergelijkUitslagen']).toBe('function');
-  return unsafeCast<VergelijkUitslagen>(ns['vergelijkUitslagen'], 'typeof hierboven gecontroleerd')(oud, nieuw);
+  return unsafeCast<VergelijkUitslagen>(ns['vergelijkUitslagen'], 'typeof checked above')(oud, nieuw);
 }
 
 function vergelijkWoorden(oud: Map<string, string[][]>, nieuw: Map<string, string[][]>): WoordBevinding[] {
   expect(typeof ns['vergelijkWoorden']).toBe('function');
-  return unsafeCast<VergelijkWoorden>(ns['vergelijkWoorden'], 'typeof hierboven gecontroleerd')(oud, nieuw);
+  return unsafeCast<VergelijkWoorden>(ns['vergelijkWoorden'], 'typeof checked above')(oud, nieuw);
 }
 
 const SCHEIDER = '␟';
@@ -66,7 +66,7 @@ const OMHULSELS: readonly { readonly naam: string; readonly maak: (x: string) =>
   { naam: '(X)', maak: (x) => `(${x})` },
 ];
 const ROLLEN: readonly { readonly naam: string; readonly agent: string | undefined }[] = [
-  { naam: 'hoofdsessie', agent: undefined },
+  { naam: 'main session', agent: undefined },
   { naam: 'developer', agent: 'developer' },
   { naam: 'tester', agent: 'tester' },
 ];
@@ -94,7 +94,7 @@ function woorden(lezer: Lezer, rijen: readonly string[]): Map<string, string[][]
 }
 
 describe('rolhek-leerpunten/AC-3 vergelijkUitslagen', () => {
-  test('rolhek-leerpunten/AC-3: een decide-wrapper die voor één rol deny in ask omzet geeft een bevinding met rij, omhulsel en rol', () => {
+  test('rolhek-leerpunten/AC-3: a decide wrapper that turns deny into ask for one role gives a finding with row, wrapper and role', () => {
     expect(typeof ns['vergelijkUitslagen']).toBe('function');
     const zwakker: Decide = (payload, c) => {
       const d = decide(payload, c);
@@ -113,14 +113,14 @@ describe('rolhek-leerpunten/AC-3 vergelijkUitslagen', () => {
     expect(bevindingen.filter(({ sleutel }) => !sleutel.endsWith(`${SCHEIDER}developer`))).toStrictEqual([]);
   });
 
-  test('rolhek-leerpunten/AC-3: een sleutel die in nieuw ontbreekt geeft een bevinding met nieuw undefined', () => {
+  test('rolhek-leerpunten/AC-3: a key missing in new gives a finding with new undefined', () => {
     expect(typeof ns['vergelijkUitslagen']).toBe('function');
     const sleutel = ['rm -rf .claude/hooks', 'X', 'developer'].join(SCHEIDER);
     const bevindingen = vergelijkUitslagen(new Map<string, Uitslag>([[sleutel, 'deny']]), new Map<string, Uitslag>());
     expect(bevindingen).toStrictEqual([{ sleutel, oud: 'deny', nieuw: undefined }]);
   });
 
-  test('rolhek-leerpunten/AC-3: een sterkere of gelijke nieuwe uitslag is geen bevinding, een zwakkere stap wel (deny > ask > context > allow)', () => {
+  test('rolhek-leerpunten/AC-3: a stronger or equal new verdict is no finding, a weaker step is (deny > ask > context > allow)', () => {
     expect(typeof ns['vergelijkUitslagen']).toBe('function');
     const oud = new Map<string, Uitslag>([
       ['a', 'ask'],
@@ -142,7 +142,7 @@ describe('rolhek-leerpunten/AC-3 vergelijkUitslagen', () => {
     ]);
   });
 
-  test('rolhek-leerpunten/AC-3: de huidige decide als oud en als nieuw geeft geen bevinding', () => {
+  test('rolhek-leerpunten/AC-3: the current decide as old and as new gives no finding', () => {
     expect(typeof ns['vergelijkUitslagen']).toBe('function');
     const kaart = uitslagen(decide);
     expect(kaart.size).toBe(RIJEN.length * OMHULSELS.length * ROLLEN.length);
@@ -151,7 +151,7 @@ describe('rolhek-leerpunten/AC-3 vergelijkUitslagen', () => {
 });
 
 describe('rolhek-leerpunten/AC-3 vergelijkWoorden', () => {
-  test('rolhek-leerpunten/AC-3: een lezer die een tweede gelijk segment weglaat geeft een bevinding', () => {
+  test('rolhek-leerpunten/AC-3: a reader that drops a second equal segment gives a finding', () => {
     expect(typeof ns['vergelijkWoorden']).toBe('function');
     const rijen = ['cd .. && cd .. && printf x > lefthook.yml'];
     const zonderHerhaling: Lezer = (tekst) => [...new Set(eersteWoorden(tekst))];
@@ -162,7 +162,7 @@ describe('rolhek-leerpunten/AC-3 vergelijkWoorden', () => {
     ]);
   });
 
-  test('rolhek-leerpunten/AC-3: een lezer die niets na # ziet geeft een bevinding', () => {
+  test('rolhek-leerpunten/AC-3: a reader that sees nothing after # gives a finding', () => {
     expect(typeof ns['vergelijkWoorden']).toBe('function');
     const rijen = ['echo ${x/ #/}; rm -rf .claude/hooks'];
     const nietsNaHekje: Lezer = (tekst) => eersteWoorden(tekst.split('#')[0] ?? '');
@@ -171,7 +171,7 @@ describe('rolhek-leerpunten/AC-3 vergelijkWoorden', () => {
     expect(bevindingen).toContainEqual({ sleutel: [rijen[0], 'X'].join(SCHEIDER), woord: 'rm', oud: 1, nieuw: 0 });
   });
 
-  test('rolhek-leerpunten/AC-3: een lezer die een segment met alleen een redirect weglaat geeft een bevinding met woord ""', () => {
+  test('rolhek-leerpunten/AC-3: a reader that drops a segment with only a redirect gives a finding with word ""', () => {
     expect(typeof ns['vergelijkWoorden']).toBe('function');
     const rijen = ['> lefthook.yml'];
     const zonderRedirect: Lezer = (tekst) =>
@@ -185,7 +185,7 @@ describe('rolhek-leerpunten/AC-3 vergelijkWoorden', () => {
     ]);
   });
 
-  test('rolhek-leerpunten/AC-3: een sleutel die in nieuw ontbreekt geeft per woord een bevinding met nieuw undefined', () => {
+  test('rolhek-leerpunten/AC-3: a key missing in new gives a finding per word with new undefined', () => {
     expect(typeof ns['vergelijkWoorden']).toBe('function');
     const sleutel = ['cd .. && rm x', 'X'].join(SCHEIDER);
     const oud = new Map<string, string[][]>([[sleutel, [['cd', 'rm'], ['cd']]]]);
@@ -195,7 +195,7 @@ describe('rolhek-leerpunten/AC-3 vergelijkWoorden', () => {
     expect(bevindingen).toContainEqual({ sleutel, woord: 'rm', oud: 1, nieuw: undefined });
   });
 
-  test('rolhek-leerpunten/AC-3: het maximum over de lezingen telt: een andere lezing die het woord nog ziet, geeft geen bevinding', () => {
+  test('rolhek-leerpunten/AC-3: the maximum over the readings counts: another reading that still sees the word gives no finding', () => {
     expect(typeof ns['vergelijkWoorden']).toBe('function');
     const sleutel = ['cd .. && cd ..', 'X'].join(SCHEIDER);
     const oud = new Map<string, string[][]>([[sleutel, [['cd', 'cd'], ['cd']]]]);
@@ -203,7 +203,7 @@ describe('rolhek-leerpunten/AC-3 vergelijkWoorden', () => {
     expect(vergelijkWoorden(oud, nieuw)).toStrictEqual([]);
   });
 
-  test('rolhek-leerpunten/AC-3: de huidige lezer als oud en als nieuw geeft geen bevinding', () => {
+  test('rolhek-leerpunten/AC-3: the current reader as old and as new gives no finding', () => {
     expect(typeof ns['vergelijkWoorden']).toBe('function');
     const rijen = [
       'cd .. && cd .. && printf x > lefthook.yml # c',

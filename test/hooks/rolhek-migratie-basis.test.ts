@@ -59,17 +59,17 @@ function repo(origin: boolean) {
 function migratieGecommit(root: string, basis: string | null): (rel: string) => unknown {
   expect(context).toHaveProperty('migratieGecommit');
   const functie: unknown = Reflect.get(context, 'migratieGecommit');
-  if (typeof functie !== 'function') throw new Error('migratieGecommit is geen functie');
+  if (typeof functie !== 'function') throw new Error('migratieGecommit is not a function');
   const toets: unknown = Reflect.apply(functie, undefined, [root, basis]);
-  if (typeof toets !== 'function') throw new Error('migratieGecommit geeft geen functie');
+  if (typeof toets !== 'function') throw new Error('migratieGecommit does not return a function');
   return (rel) => {
     const uitkomst: unknown = Reflect.apply(toets, undefined, [rel]);
     return uitkomst;
   };
 }
 
-describe('migratieGecommit tegen echte git: tip van anker en origin/main, nooit HEAD', () => {
-  test('een migratie van origin/main is gecommit, een migratie die alleen op de branch staat niet', () => {
+describe('migratieGecommit against real git: tip of the anchor and origin/main, never HEAD', () => {
+  test('a migration of origin/main is committed, a migration that is only on the branch is not', () => {
     const { root } = repo(true);
     git(root, 'switch', '-q', '-c', 'feat');
     commitBestand(root, BRANCH_MIGRATIE, 'create table b();\n');
@@ -78,26 +78,26 @@ describe('migratieGecommit tegen echte git: tip van anker en origin/main, nooit 
     expect(gecommit(BRANCH_MIGRATIE)).toBe(false);
   });
 
-  test('HEAD verzetten (checkout --orphan) maakt de migratie van main niet schrijfbaar', () => {
+  test('moving HEAD (checkout --orphan) does not make the migration of main writable', () => {
     const { root } = repo(true);
     git(root, 'checkout', '-q', '--orphan', 'tmp');
     expect(migratieGecommit(root, null)(MAIN_MIGRATIE)).toBe(true);
   });
 
-  test('HEAD terugzetten (reset --soft naar vóór de migratie) maakt de migratie van main niet schrijfbaar', () => {
+  test('resetting HEAD (reset --soft to before the migration) does not make the migration of main writable', () => {
     const { root, voor } = repo(true);
     git(root, 'switch', '-q', '-c', 'feat');
     git(root, 'reset', '-q', '--soft', voor);
     expect(migratieGecommit(root, null)(MAIN_MIGRATIE)).toBe(true);
   });
 
-  test('review #927: een lokale branch origin/main schaduwt de remote-tracking ref niet', () => {
+  test('review #927: a local branch origin/main does not shadow the remote-tracking ref', () => {
     const { root, voor } = repo(true);
     git(root, 'update-ref', 'refs/heads/origin/main', voor);
     expect(migratieGecommit(root, null)(MAIN_MIGRATIE)).toBe(true);
   });
 
-  test('zonder origin telt het anker: de migratie van main is gecommit, een branch-migratie niet', () => {
+  test('without origin the anchor counts: the migration of main is committed, a branch migration is not', () => {
     const { root, main } = repo(false);
     git(root, 'switch', '-q', '-c', 'feat');
     commitBestand(root, BRANCH_MIGRATIE, 'create table b();\n');
@@ -106,7 +106,7 @@ describe('migratieGecommit tegen echte git: tip van anker en origin/main, nooit 
     expect(gecommit(BRANCH_MIGRATIE)).toBe(false);
   });
 
-  test('zonder origin en zonder anker: zonder-origin voor een migratie in HEAD of op schijf, false voor een onbekend pad', () => {
+  test('without origin and without an anchor: zonder-origin for a migration in HEAD or on disk, false for an unknown path', () => {
     const { root } = repo(false);
     const OP_SCHIJF = 'db/migrations/20260103000000_z.sql';
     writeFileSync(path.join(root, OP_SCHIJF), 'create table c();\n');
@@ -117,8 +117,8 @@ describe('migratieGecommit tegen echte git: tip van anker en origin/main, nooit 
   });
 });
 
-describe('decide met de echte ctx van rolhekContext', () => {
-  test('developer Edit op een migratie van main na checkout --orphan: deny voor een gecommitte migratie', () => {
+describe('decide with the real ctx of rolhekContext', () => {
+  test('developer Edit on a migration of main after checkout --orphan: deny for a committed migration', () => {
     const { root } = repo(true);
     git(root, 'checkout', '-q', '--orphan', 'tmp');
     const d = decide(

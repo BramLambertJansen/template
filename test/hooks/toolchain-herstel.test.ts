@@ -83,7 +83,7 @@ async function laad(): Promise<HerstelModule> {
   const mod: unknown = await import(/* @vite-ignore */ MODULE_PAD);
   if (!isModule(mod))
     throw new Error(
-      'rails/hooks/lib/toolchain-herstel.mjs exporteert niet INVOER, DEADLINE_MS, KILL_GRACE_MS en toolchainHerstel',
+      'rails/hooks/lib/toolchain-herstel.mjs does not export INVOER, DEADLINE_MS, KILL_GRACE_MS and toolchainHerstel',
     );
   return mod;
 }
@@ -181,7 +181,7 @@ function maakWerkmap(o: Opties = {}): Werkmap {
   }
   chmodSync(path.join(root, 'scripts/cloud-setup.sh'), 0o755);
   git(root, 'add', '-A');
-  git(root, 'commit', '-q', '-m', 'anker');
+  git(root, 'commit', '-q', '-m', 'anchor');
   const anker = git(root, 'rev-parse', 'HEAD');
   mkdirSync(path.join(root, 'node_modules'), { recursive: true });
   writeFileSync(path.join(root, 'node_modules/.modules.yaml'), '{}');
@@ -239,19 +239,19 @@ async function draai(
   }
 }
 
-describe('cloud-toolchain-zelfherstel/AC-1 alleen cloud en startup', () => {
+describe('cloud-toolchain-zelfherstel/AC-1 only cloud and startup', () => {
   const NIET: { naam: string; remote: string | undefined; payload: unknown }[] = [
-    { naam: 'geen cloud (variabele ontbreekt)', remote: undefined, payload: { source: 'startup' } },
+    { naam: 'no cloud (variable missing)', remote: undefined, payload: { source: 'startup' } },
     { naam: 'CLAUDE_CODE_REMOTE=false', remote: 'false', payload: { source: 'startup' } },
-    { naam: 'CLAUDE_CODE_REMOTE leeg', remote: '', payload: { source: 'startup' } },
+    { naam: 'CLAUDE_CODE_REMOTE empty', remote: '', payload: { source: 'startup' } },
     { naam: 'resume', remote: 'true', payload: { source: 'resume' } },
     { naam: 'clear', remote: 'true', payload: { source: 'clear' } },
     { naam: 'compact', remote: 'true', payload: { source: 'compact' } },
     { naam: 'fork', remote: 'true', payload: { source: 'fork' } },
-    { naam: 'geen source', remote: 'true', payload: {} },
+    { naam: 'no source', remote: 'true', payload: {} },
   ];
 
-  test('cloud-toolchain-zelfherstel/AC-1 basis: cloud en startup met afwijkende pins starten het script', async () => {
+  test('cloud-toolchain-zelfherstel/AC-1 basics: cloud and startup with deviating pins start the script', async () => {
     const w = maakWerkmap();
 
     await draai(w);
@@ -259,7 +259,7 @@ describe('cloud-toolchain-zelfherstel/AC-1 alleen cloud en startup', () => {
     expect(scriptGestart(w)).toBe(true);
   });
 
-  test('cloud-toolchain-zelfherstel/AC-1 geen cloud of een andere source: geen proces, geen uitvoer, exit 0, ook bij afwijkende pins', async () => {
+  test('cloud-toolchain-zelfherstel/AC-1 no cloud or another source: no process, no output, exit 0, even with deviating pins', async () => {
     const overtredingen: string[] = [];
     for (const { naam, remote, payload } of NIET) {
       const w = maakWerkmap();
@@ -278,8 +278,8 @@ describe('cloud-toolchain-zelfherstel/AC-1 alleen cloud en startup', () => {
   }, 60_000);
 });
 
-describe('cloud-toolchain-zelfherstel/AC-2 klopt alles: alleen pnpm --version', () => {
-  test('cloud-toolchain-zelfherstel/AC-2 enige opdracht is pnpm --version met cwd $HOME; geen uitvoer, geen logbestand', async () => {
+describe('cloud-toolchain-zelfherstel/AC-2 everything matches: only pnpm --version', () => {
+  test('cloud-toolchain-zelfherstel/AC-2 the only command is pnpm --version with cwd $HOME; no output, no log file', async () => {
     const w = maakWerkmap({ pnpmVersie: PIN.pnpm });
 
     const uitslag = await draai(w, { node: `v${PIN.node}` });
@@ -291,7 +291,7 @@ describe('cloud-toolchain-zelfherstel/AC-2 klopt alles: alleen pnpm --version', 
   });
 });
 
-describe('cloud-toolchain-zelfherstel/AC-3 detectie gelijk aan toolchainProbleemIn', () => {
+describe('cloud-toolchain-zelfherstel/AC-3 detection equal to toolchainProbleemIn', () => {
   const NODES = ['v26.13.0', 'v26.14.0', 'v26.11.1', 'v27.0.0'];
   const NODE_PINS: (string | null)[] = [PIN.node, null];
   const PMS: (string | null)[] = [`pnpm@${PIN.pnpm}`, 'pnpm@12.22.0', null, 'pnpm@12'];
@@ -319,7 +319,7 @@ describe('cloud-toolchain-zelfherstel/AC-3 detectie gelijk aan toolchainProbleem
     }
   }
 
-  test('cloud-toolchain-zelfherstel/AC-3 voor elke combinatie geeft de hook "klopt" precies als toolchainProbleemIn null geeft', async () => {
+  test('cloud-toolchain-zelfherstel/AC-3 for every combination the hook reports "matches" exactly when toolchainProbleemIn returns null', async () => {
     const afwijkingen: string[] = [];
     let klopt = 0;
     for (const { node, nodePin, packageManager, markeringen } of COMBOS) {
@@ -337,7 +337,7 @@ describe('cloud-toolchain-zelfherstel/AC-3 detectie gelijk aan toolchainProbleem
     expect(klopt).toBeLessThan(COMBOS.length);
   }, 180_000);
 
-  test('cloud-toolchain-zelfherstel/AC-3 een pnpm die niet antwoordt binnen de timeout: !-regel en geen installatie', async () => {
+  test('cloud-toolchain-zelfherstel/AC-3 a pnpm that does not answer within the timeout: !-line and no install', async () => {
     const w = maakWerkmap({ pnpmVersie: PIN.pnpm });
     w.env['PNPM_HANG'] = '1';
 
@@ -349,7 +349,7 @@ describe('cloud-toolchain-zelfherstel/AC-3 detectie gelijk aan toolchainProbleem
     expect(uitslag.exit ?? 0).toBe(0);
   }, 30_000);
 
-  test('cloud-toolchain-zelfherstel/AC-3 ontbrekende of ongeldige packageManager: !-regel, geen installatie', async () => {
+  test('cloud-toolchain-zelfherstel/AC-3 missing or invalid packageManager: !-line, no install', async () => {
     for (const packageManager of [null, 'pnpm@12']) {
       const w = maakWerkmap({ packageManager });
 
@@ -373,8 +373,8 @@ function specifiers(bron: string): string[] {
   return gevonden;
 }
 
-describe('cloud-toolchain-zelfherstel/AC-4 importboom van rails/hooks/werkstraat.mjs', () => {
-  test('cloud-toolchain-zelfherstel/AC-4 elke module importeert alleen node:-modules en modules onder rails/hooks/', () => {
+describe('cloud-toolchain-zelfherstel/AC-4 import tree of rails/hooks/werkstraat.mjs', () => {
+  test('cloud-toolchain-zelfherstel/AC-4 every module imports only node: modules and modules under rails/hooks/', () => {
     const hooks = path.join(REPO, 'rails/hooks');
     const bezocht = new Set<string>();
     const overtredingen: string[] = [];
@@ -386,7 +386,7 @@ describe('cloud-toolchain-zelfherstel/AC-4 importboom van rails/hooks/werkstraat
         if (spec.startsWith('node:')) continue;
         const doel = spec.startsWith('.') ? path.resolve(path.dirname(bestand), spec) : null;
         if (doel === null || !doel.startsWith(`${hooks}${path.sep}`)) {
-          overtredingen.push(`${path.relative(REPO, bestand)} importeert ${spec}`);
+          overtredingen.push(`${path.relative(REPO, bestand)} imports ${spec}`);
           continue;
         }
         wacht.push(doel);
@@ -401,9 +401,9 @@ describe('cloud-toolchain-zelfherstel/AC-4 importboom van rails/hooks/werkstraat
 
 /** The source of the table: the file names with the source that names them (spec AC-5). */
 const LEFTHOOK =
-  'lefthook.dev, Configuration, "Config file", en de README van het npm-pakket (versie uit package.json)';
-const MISE = 'mise.jdx.dev, Configuration, "mise.toml" en "Idiomatic version files" (v2026.9.18)';
-const PNPM = 'pnpm-documentatie van de gepinde versie, en wat scripts/cloud-setup.sh aanroept';
+  'lefthook.dev, Configuration, "Config file", and the README of the npm package (version from package.json)';
+const MISE = 'mise.jdx.dev, Configuration, "mise.toml" and "Idiomatic version files" (v2026.9.18)';
+const PNPM = 'pnpm documentation of the pinned version, and what scripts/cloud-setup.sh calls';
 const EXTENSIES = ['yml', 'yaml', 'json', 'jsonc', 'toml'];
 const LEFTHOOK_NAMEN = EXTENSIES.flatMap((ext) =>
   ['lefthook', 'lefthook-local'].flatMap((basis) => [`${basis}.${ext}`, `.${basis}.${ext}`, `.config/${basis}.${ext}`]),
@@ -444,8 +444,8 @@ const TABEL: { naam: string; pad: string; bron: string }[] = [
     }),
   ),
   { naam: 'patches/', pad: 'patches/pakket@1.0.0.patch', bron: PNPM },
-  { naam: 'scripts/cloud-setup.sh', pad: 'scripts/cloud-setup.sh', bron: 'het script zelf' },
-  { naam: 'scripts/kit/', pad: 'scripts/kit/pnpm-installeer.mjs', bron: 'cloud-setup.sh draait dit' },
+  { naam: 'scripts/cloud-setup.sh', pad: 'scripts/cloud-setup.sh', bron: 'the script itself' },
+  { naam: 'scripts/kit/', pad: 'scripts/kit/pnpm-installeer.mjs', bron: 'cloud-setup.sh runs this' },
 ];
 
 /** Which of `paden` matches a pathspec from `invoer`? Real git, in a temporary repo with those paths as untracked files. */
@@ -473,27 +473,27 @@ function importboomPaden(start: string): string[] {
   return [...bezocht].map((b) => path.relative(REPO, b));
 }
 
-describe('cloud-toolchain-zelfherstel/AC-5 INVOER dekt wat het script leest of uitvoert', () => {
-  test('cloud-toolchain-zelfherstel/AC-5 elke pathspec staat in :(glob)-vorm', async () => {
+describe('cloud-toolchain-zelfherstel/AC-5 INVOER covers what the script reads or runs', () => {
+  test('cloud-toolchain-zelfherstel/AC-5 every pathspec is in :(glob) form', async () => {
     const { INVOER } = await laad();
 
     expect(INVOER.length).toBeGreaterThan(0);
     for (const spec of INVOER) expect(spec.startsWith(':(glob)')).toBe(true);
   });
 
-  test('cloud-toolchain-zelfherstel/AC-5 elke naam uit de tabel (per naam met bron) wordt door een pathspec gematcht', async () => {
+  test('cloud-toolchain-zelfherstel/AC-5 every name from the table (per name with source) is matched by a pathspec', async () => {
     const { INVOER } = await laad();
 
     const gevonden = gematcht(
       INVOER,
       TABEL.map((r) => r.pad),
     );
-    const mist = TABEL.filter((r) => !gevonden.has(r.pad)).map((r) => `${r.naam} (bron: ${r.bron})`);
+    const mist = TABEL.filter((r) => !gevonden.has(r.pad)).map((r) => `${r.naam} (source: ${r.bron})`);
 
     expect(mist).toStrictEqual([]);
   });
 
-  test('cloud-toolchain-zelfherstel/AC-5 de importboom van pnpm-installeer.mjs en toolchain.mjs, en elk script- of kitpad in cloud-setup.sh, valt onder INVOER', async () => {
+  test('cloud-toolchain-zelfherstel/AC-5 the import tree of pnpm-installeer.mjs and toolchain.mjs, and every script or kit path in cloud-setup.sh, falls under INVOER', async () => {
     const { INVOER } = await laad();
     const script = readFileSync(path.join(REPO, 'scripts/cloud-setup.sh'), 'utf8');
     const code = script
@@ -520,7 +520,7 @@ describe('cloud-toolchain-zelfherstel/AC-5 INVOER dekt wat het script leest of u
     expect(nodig.filter((rel) => !gevonden.has(rel))).toStrictEqual([]);
   });
 
-  test('cloud-toolchain-zelfherstel/AC-5 een bestand buiten de invoer (src/, docs/) valt er niet onder', async () => {
+  test('cloud-toolchain-zelfherstel/AC-5 a file outside the input (src/, docs/) does not fall under it', async () => {
     const { INVOER } = await laad();
 
     const gevonden = gematcht(INVOER, ['src/x.ts', 'docs/ENVIRONMENT.md', 'README.md']);
@@ -529,31 +529,31 @@ describe('cloud-toolchain-zelfherstel/AC-5 INVOER dekt wat het script leest of u
   });
 });
 
-describe('cloud-toolchain-zelfherstel/AC-6 invoer wijkt af van het anker', () => {
+describe('cloud-toolchain-zelfherstel/AC-6 input deviates from the anchor', () => {
   const AFWIJKINGEN: { naam: string; pad: string; maak: (root: string) => void }[] = [
     {
-      naam: 'gewijzigd pnpm-workspace.yaml',
+      naam: 'changed pnpm-workspace.yaml',
       pad: 'pnpm-workspace.yaml',
       maak: (root) => {
-        writeFileSync(path.join(root, 'pnpm-workspace.yaml'), 'packages: []\n# gewijzigd\n');
+        writeFileSync(path.join(root, 'pnpm-workspace.yaml'), 'packages: []\n# changed\n');
       },
     },
     {
-      naam: 'gewijzigd bestand onder scripts/kit/',
+      naam: 'changed file under scripts/kit/',
       pad: 'scripts/kit/toolchain.mjs',
       maak: (root) => {
-        writeFileSync(path.join(root, 'scripts/kit/toolchain.mjs'), '// gewijzigd\n');
+        writeFileSync(path.join(root, 'scripts/kit/toolchain.mjs'), '// changed\n');
       },
     },
     {
-      naam: 'ongetrackte .npmrc',
+      naam: 'untracked .npmrc',
       pad: '.npmrc',
       maak: (root) => {
         writeFileSync(path.join(root, '.npmrc'), 'registry=https://elders.example\n');
       },
     },
     {
-      naam: 'genegeerde mise.local.toml',
+      naam: 'ignored mise.local.toml',
       pad: 'mise.local.toml',
       maak: (root) => {
         writeFileSync(path.join(root, 'mise.local.toml'), '[tools]\nnode = "1"\n');
@@ -561,7 +561,7 @@ describe('cloud-toolchain-zelfherstel/AC-6 invoer wijkt af van het anker', () =>
     },
   ];
 
-  test('cloud-toolchain-zelfherstel/AC-6 elke afwijking: geen installatie en één !-regel met het pad', async () => {
+  test('cloud-toolchain-zelfherstel/AC-6 every deviation: no install and one !-line with the path', async () => {
     const fouten: string[] = [];
     for (const { naam, pad: afwijkendPad, maak } of AFWIJKINGEN) {
       const w = maakWerkmap({ bestanden: { 'pnpm-workspace.yaml': 'packages: []\n' } });
@@ -586,10 +586,10 @@ describe('cloud-toolchain-zelfherstel/AC-6 invoer wijkt af van het anker', () =>
     expect(fouten).toStrictEqual([]);
   }, 60_000);
 
-  test('cloud-toolchain-zelfherstel/AC-6 meer dan drie afwijkende paden: hooguit drie genoemd, daarna "en <n> meer"', async () => {
+  test('cloud-toolchain-zelfherstel/AC-6 more than three deviating paths: at most three named, then "and <n> more"', async () => {
     const kit = Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`scripts/kit/f${String(n)}.mjs`, `// ${String(n)}\n`]));
     const w = maakWerkmap({ bestanden: kit });
-    for (const rel of Object.keys(kit)) writeFileSync(path.join(w.root, rel), '// gewijzigd\n');
+    for (const rel of Object.keys(kit)) writeFileSync(path.join(w.root, rel), '// changed\n');
 
     const uitslag = await draai(w);
 
@@ -600,7 +600,7 @@ describe('cloud-toolchain-zelfherstel/AC-6 invoer wijkt af van het anker', () =>
     expect(scriptGestart(w)).toBe(false);
   });
 
-  test('cloud-toolchain-zelfherstel/AC-6 een gewijzigd bestand buiten INVOER (src/) houdt het herstel niet tegen', async () => {
+  test('cloud-toolchain-zelfherstel/AC-6 a changed file outside INVOER (src/) does not stop the repair', async () => {
     const w = maakWerkmap();
     writeFileSync(path.join(w.root, 'src/x.ts'), 'export const x = 2;\n');
 
@@ -610,14 +610,14 @@ describe('cloud-toolchain-zelfherstel/AC-6 invoer wijkt af van het anker', () =>
     expect(uitslag.stdout).toMatch(/^✓ toolchain repaired in /);
   });
 
-  test('cloud-toolchain-zelfherstel/AC-6 elke git-aanroep sluit fsmonitor en externe diff uit; een fsmonitor uit de werkmap draait niet mee', async () => {
+  test('cloud-toolchain-zelfherstel/AC-6 every git call excludes fsmonitor and external diff; an fsmonitor from the worktree does not run', async () => {
     const w = maakWerkmap();
-    const marker = path.join(tmp('th-fsm-'), 'gedraaid');
+    const marker = path.join(tmp('th-fsm-'), 'ran');
     const hook = path.join(w.root, 'fsmonitor.sh');
     writeFileSync(hook, `#!/bin/sh\ntouch "${marker}"\n`);
     chmodSync(hook, 0o755);
     git(w.root, 'config', 'core.fsmonitor', hook);
-    writeFileSync(path.join(w.root, 'scripts/kit/toolchain.mjs'), '// gewijzigd\n');
+    writeFileSync(path.join(w.root, 'scripts/kit/toolchain.mjs'), '// changed\n');
     writeFileSync(path.join(w.root, '.npmrc'), 'x=1\n');
 
     await draai(w);
@@ -633,7 +633,7 @@ describe('cloud-toolchain-zelfherstel/AC-6 invoer wijkt af van het anker', () =>
   });
 });
 
-describe('cloud-toolchain-zelfherstel/AC-6 vergelijking op inhoud (B1) en geneste repo (K5)', () => {
+describe('cloud-toolchain-zelfherstel/AC-6 comparison by content (B1) and nested repo (K5)', () => {
   /** An executable script that writes a marker file and passes stdin through unchanged (a clean filter). */
   function markeerFilter(markering: string): string {
     const bestand = path.join(tmp('th-filter-'), 'filter.sh');
@@ -645,18 +645,18 @@ describe('cloud-toolchain-zelfherstel/AC-6 vergelijking op inhoud (B1) en genest
   /** One `!` line with the path and without an install, or the reason why not. */
   function stopFout(w: Werkmap, uitslag: Uitslag, pad: string): string | null {
     const lijst = regels(uitslag.stdout);
-    if (scriptGestart(w)) return 'het script is toch gestart';
-    if (lijst.length !== 1) return `${String(lijst.length)} regels`;
-    if (!(lijst[0] ?? '').startsWith('! toolchain not repaired: ')) return `geen !-regel: ${lijst[0] ?? ''}`;
-    if (!(lijst[0] ?? '').includes(pad)) return `pad ontbreekt: ${lijst[0] ?? ''}`;
+    if (scriptGestart(w)) return 'the script started anyway';
+    if (lijst.length !== 1) return `${String(lijst.length)} lines`;
+    if (!(lijst[0] ?? '').startsWith('! toolchain not repaired: ')) return `no !-line: ${lijst[0] ?? ''}`;
+    if (!(lijst[0] ?? '').includes(pad)) return `path missing: ${lijst[0] ?? ''}`;
     return null;
   }
 
-  test('cloud-toolchain-zelfherstel/AC-6 B1a een clean-filter uit .git/config draait niet mee bij alleen een stat-wijziging; gelijke inhoud telt als gelijk', async () => {
+  test('cloud-toolchain-zelfherstel/AC-6 B1a a clean filter from .git/config does not run on a stat-only change; equal content counts as equal', async () => {
     const fouten: string[] = [];
     for (const soort of ['clean', 'process']) {
       const w = maakWerkmap();
-      const markering = path.join(tmp('th-markering-'), 'gedraaid');
+      const markering = path.join(tmp('th-marker-'), 'ran');
       git(w.root, 'config', `filter.x.${soort}`, markeerFilter(markering));
       writeFileSync(path.join(w.root, '.git/info/attributes'), '* filter=x\n');
       const nu = new Date(Date.now() + 5000);
@@ -664,20 +664,19 @@ describe('cloud-toolchain-zelfherstel/AC-6 vergelijking op inhoud (B1) en genest
 
       const uitslag = await draai(w);
 
-      if (existsSync(markering)) fouten.push(`${soort}: het filter draaide mee`);
-      if (!scriptGestart(w))
-        fouten.push(`${soort}: gelijke inhoud werd niet als gelijk gezien (${uitslag.stdout ?? ''})`);
+      if (existsSync(markering)) fouten.push(`${soort}: the filter ran`);
+      if (!scriptGestart(w)) fouten.push(`${soort}: equal content was not seen as equal (${uitslag.stdout ?? ''})`);
     }
 
     expect(fouten).toStrictEqual([]);
   });
 
-  test('cloud-toolchain-zelfherstel/AC-6 B1b een assume-unchanged of skip-worktree bestand dat inhoudelijk wijzigde: !-regel met het pad, geen installatie', async () => {
+  test('cloud-toolchain-zelfherstel/AC-6 B1b an assume-unchanged or skip-worktree file whose content changed: !-line with the path, no install', async () => {
     const fouten: string[] = [];
     for (const vlag of ['--assume-unchanged', '--skip-worktree']) {
       const w = maakWerkmap();
       git(w.root, 'update-index', vlag, 'scripts/kit/toolchain.mjs');
-      writeFileSync(path.join(w.root, 'scripts/kit/toolchain.mjs'), '// inhoudelijk gewijzigd\n');
+      writeFileSync(path.join(w.root, 'scripts/kit/toolchain.mjs'), '// content changed\n');
 
       const fout = stopFout(w, await draai(w), 'scripts/kit/toolchain.mjs');
 
@@ -687,7 +686,7 @@ describe('cloud-toolchain-zelfherstel/AC-6 vergelijking op inhoud (B1) en genest
     expect(fouten).toStrictEqual([]);
   });
 
-  test('cloud-toolchain-zelfherstel/AC-6 B1c een INVOER-pad dat een symlink is, ook naar een bestand met dezelfde inhoud: afwijking', async () => {
+  test('cloud-toolchain-zelfherstel/AC-6 B1c an INVOER path that is a symlink, even to a file with the same content: deviation', async () => {
     const w = maakWerkmap();
     writeFileSync(path.join(w.root, 'src/doel.txt'), '// kit\n');
     rmSync(path.join(w.root, 'scripts/kit/toolchain.mjs'));
@@ -698,11 +697,11 @@ describe('cloud-toolchain-zelfherstel/AC-6 vergelijking op inhoud (B1) en genest
     expect(stopFout(w, uitslag, 'scripts/kit/toolchain.mjs')).toBeNull();
   });
 
-  test('cloud-toolchain-zelfherstel/AC-6 K5 een geneste git-repo onder .mise/ of .lefthook/: afwijking, geen installatie', async () => {
+  test('cloud-toolchain-zelfherstel/AC-6 K5 a nested git repo under .mise/ or .lefthook/: deviation, no install', async () => {
     const fouten: string[] = [];
     for (const map of ['.mise', '.lefthook']) {
       const w = maakWerkmap();
-      const geneste = path.join(w.root, map, 'geneste');
+      const geneste = path.join(w.root, map, 'nested');
       mkdirSync(geneste, { recursive: true });
       git(geneste, 'init', '-q', '-b', 'main');
       writeFileSync(path.join(geneste, 'config.toml'), 'x = 1\n');
@@ -718,7 +717,7 @@ describe('cloud-toolchain-zelfherstel/AC-6 vergelijking op inhoud (B1) en genest
   /** Makes the deviation in the worktree and commits it (the anchor stays the old commit). */
   const symlinkGevallen: { naam: string; pad: string; maak: (root: string) => void }[] = [
     {
-      naam: '.config -> docs/x met mise/config.toml',
+      naam: '.config -> docs/x with mise/config.toml',
       pad: '.config',
       maak: (root) => {
         mkdirSync(path.join(root, 'docs/x/mise'), { recursive: true });
@@ -754,7 +753,7 @@ describe('cloud-toolchain-zelfherstel/AC-6 vergelijking op inhoud (B1) en genest
       },
     },
     {
-      naam: 'scripts/kit vervangen door een symlink naar een kopie met dezelfde inhoud',
+      naam: 'scripts/kit replaced by a symlink to a copy with the same content',
       pad: 'scripts/kit',
       maak: (root) => {
         cpSync(path.join(root, 'scripts/kit'), path.join(root, 'docs/kitkopie'), { recursive: true });
@@ -763,7 +762,7 @@ describe('cloud-toolchain-zelfherstel/AC-6 vergelijking op inhoud (B1) en genest
       },
     },
     {
-      naam: 'scripts zelf is een symlink naar een kopie (voorloopcomponent)',
+      naam: 'scripts itself is a symlink to a copy (leading component)',
       pad: 'scripts',
       maak: (root) => {
         cpSync(path.join(root, 'scripts'), path.join(root, 'kopie-scripts'), { recursive: true });
@@ -773,7 +772,7 @@ describe('cloud-toolchain-zelfherstel/AC-6 vergelijking op inhoud (B1) en genest
     },
   ];
 
-  test('cloud-toolchain-zelfherstel/AC-6 B2 een symlink op de plek van een INVOER-map of voorloopcomponent: afwijking, !-regel met het pad, geen installatie', async () => {
+  test('cloud-toolchain-zelfherstel/AC-6 B2 a symlink in place of an INVOER directory or leading component: deviation, !-line with the path, no install', async () => {
     const fouten: string[] = [];
     for (const { naam, pad, maak } of symlinkGevallen) {
       const w = maakWerkmap();
@@ -790,8 +789,8 @@ describe('cloud-toolchain-zelfherstel/AC-6 vergelijking op inhoud (B1) en genest
   }, 60_000);
 });
 
-describe('cloud-toolchain-zelfherstel/AC-7 herstel', () => {
-  test('cloud-toolchain-zelfherstel/AC-7 exit 0 van het script: bash scripts/cloud-setup.sh in de projectroot, uitvoer in het log, één ✓-regel', async () => {
+describe('cloud-toolchain-zelfherstel/AC-7 repair', () => {
+  test('cloud-toolchain-zelfherstel/AC-7 exit 0 of the script: bash scripts/cloud-setup.sh in the project root, output in the log, one ✓ line', async () => {
     const w = maakWerkmap();
 
     const uitslag = await draai(w);
@@ -810,7 +809,7 @@ describe('cloud-toolchain-zelfherstel/AC-7 herstel', () => {
     expect(uitslag.exit ?? 0).toBe(0);
   });
 
-  test('cloud-toolchain-zelfherstel/AC-7 een tool die al klopte staat niet in de opsomming', async () => {
+  test('cloud-toolchain-zelfherstel/AC-7 a tool that already matched is not in the list', async () => {
     const w = maakWerkmap({ pnpmVersie: PIN.pnpm });
 
     const uitslag = await draai(w);
@@ -819,7 +818,7 @@ describe('cloud-toolchain-zelfherstel/AC-7 herstel', () => {
     expect(uitslag.stdout).not.toContain('pnpm ');
   });
 
-  test('cloud-toolchain-zelfherstel/AC-7 ontbrekende node_modules: "node_modules → geïnstalleerd" in de opsomming', async () => {
+  test('cloud-toolchain-zelfherstel/AC-7 missing node_modules: "node_modules → installed" in the list', async () => {
     const w = maakWerkmap({ pnpmVersie: PIN.pnpm });
     rmSync(path.join(w.root, 'node_modules'), { recursive: true });
 
@@ -829,7 +828,7 @@ describe('cloud-toolchain-zelfherstel/AC-7 herstel', () => {
     expect(uitslag.stdout).toContain('node_modules → installed');
   });
 
-  test('cloud-toolchain-zelfherstel/AC-7 exit 3 van het script: één ✗-regel met exitcode en logpad, exit 0 van de hook', async () => {
+  test('cloud-toolchain-zelfherstel/AC-7 exit 3 of the script: one ✗ line with exit code and log path, exit 0 of the hook', async () => {
     const w = maakWerkmap();
     w.env['SCRIPT_EXIT'] = '3';
 
@@ -853,7 +852,7 @@ function leeft(pid: number): boolean {
   }
 }
 
-describe('cloud-toolchain-zelfherstel/AC-8 deadline stopt de hele procesgroep', () => {
+describe('cloud-toolchain-zelfherstel/AC-8 deadline stops the whole process group', () => {
   const HANGEND = [
     '#!/bin/bash',
     '[ -z "$NEGEER_TERM" ] || trap "" TERM',
@@ -865,10 +864,10 @@ describe('cloud-toolchain-zelfherstel/AC-8 deadline stopt de hele procesgroep', 
   ].join('\n');
 
   test.each([
-    { naam: 'SIGTERM volstaat', negeerTerm: '' },
-    { naam: 'het script negeert SIGTERM: SIGKILL na de gunsttermijn', negeerTerm: '1' },
+    { naam: 'SIGTERM suffices', negeerTerm: '' },
+    { naam: 'the script ignores SIGTERM: SIGKILL after the grace period', negeerTerm: '1' },
   ])(
-    'cloud-toolchain-zelfherstel/AC-8 $naam: geen proces uit de groep blijft leven, één ✗-regel',
+    'cloud-toolchain-zelfherstel/AC-8 $naam: no process from the group stays alive, one ✗ line',
     async ({ negeerTerm }) => {
       const w = maakWerkmap({ script: HANGEND });
       const pids = tmp('th-pids-');
@@ -896,7 +895,7 @@ describe('cloud-toolchain-zelfherstel/AC-8 deadline stopt de hele procesgroep', 
   );
 });
 
-describe('cloud-toolchain-zelfherstel/AC-9 settings en deadline', () => {
+describe('cloud-toolchain-zelfherstel/AC-9 settings and deadline', () => {
   function sessionStart(): { matcher: unknown; command: unknown; timeout: unknown }[] {
     const settings: unknown = JSON.parse(readFileSync(path.join(REPO, '.claude/settings.json'), 'utf8'));
     const lees = (waarde: unknown, sleutel: string): unknown =>
@@ -916,7 +915,7 @@ describe('cloud-toolchain-zelfherstel/AC-9 settings en deadline', () => {
     });
   }
 
-  test('cloud-toolchain-zelfherstel/AC-9 een entry met matcher startup, timeout 600 en het toolchain-herstel-commando', () => {
+  test('cloud-toolchain-zelfherstel/AC-9 an entry with matcher startup, timeout 600 and the toolchain-herstel command', () => {
     expect(sessionStart()).toContainEqual({
       matcher: 'startup',
       command: 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/werkstraat.mjs" toolchain-herstel',
@@ -924,7 +923,7 @@ describe('cloud-toolchain-zelfherstel/AC-9 settings en deadline', () => {
     });
   });
 
-  test('cloud-toolchain-zelfherstel/AC-9 de entry voor session-start is ongewijzigd', () => {
+  test('cloud-toolchain-zelfherstel/AC-9 the entry for session-start is unchanged', () => {
     expect(sessionStart()).toContainEqual({
       matcher: 'startup|resume|clear|compact|fork',
       command: 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/werkstraat.mjs" session-start',
@@ -932,7 +931,7 @@ describe('cloud-toolchain-zelfherstel/AC-9 settings en deadline', () => {
     });
   });
 
-  test('cloud-toolchain-zelfherstel/AC-9 de deadline in de hookcode (met gunsttermijn) is kleiner dan 600 s', async () => {
+  test('cloud-toolchain-zelfherstel/AC-9 the deadline in the hook code (with grace period) is less than 600 s', async () => {
     const { DEADLINE_MS, KILL_GRACE_MS } = await laad();
 
     expect(DEADLINE_MS).toBeGreaterThan(0);
@@ -940,7 +939,7 @@ describe('cloud-toolchain-zelfherstel/AC-9 settings en deadline', () => {
   });
 });
 
-describe('cloud-toolchain-zelfherstel/AC-13 onverwachte fout in de hook', () => {
+describe('cloud-toolchain-zelfherstel/AC-13 unexpected error in the hook', () => {
   function entry(invoer: string, env: Record<string, string>) {
     const cwd = tmp('th-entry-');
     const omgeving: Record<string, string | undefined> = { ...process.env, ...env, HOME: cwd };
@@ -953,18 +952,18 @@ describe('cloud-toolchain-zelfherstel/AC-13 onverwachte fout in de hook', () => 
     });
   }
 
-  test('cloud-toolchain-zelfherstel/AC-13 een ongeldige payload: één ✗ toolchain-herstel faalde-regel op stdout, exit 0', () => {
-    const r = entry('dit is geen json{', { CLAUDE_CODE_REMOTE: 'true' });
+  test('cloud-toolchain-zelfherstel/AC-13 an invalid payload: one ✗ toolchain-herstel failed line on stdout, exit 0', () => {
+    const r = entry('this is not json{', { CLAUDE_CODE_REMOTE: 'true' });
 
     expect(r.status).toBe(0);
     expect(regels(r.stdout)).toHaveLength(1);
     expect(r.stdout).toMatch(/^✗ toolchain-herstel failed: /);
   });
 
-  test('cloud-toolchain-zelfherstel/AC-1 K1 buiten de cloud geeft ook een ongeldige payload geen uitvoer en exit 0', () => {
+  test('cloud-toolchain-zelfherstel/AC-1 K1 outside the cloud an invalid payload also gives no output and exit 0', () => {
     const fouten: string[] = [];
     for (const remote of ['false', '', undefined]) {
-      const r = entry('{niet-json', remote === undefined ? {} : { CLAUDE_CODE_REMOTE: remote });
+      const r = entry('{not-json', remote === undefined ? {} : { CLAUDE_CODE_REMOTE: remote });
       if (r.status !== 0 || r.stdout !== '')
         fouten.push(`${String(remote)}: exit ${String(r.status)}, stdout ${r.stdout}`);
     }
@@ -972,7 +971,7 @@ describe('cloud-toolchain-zelfherstel/AC-13 onverwachte fout in de hook', () => 
     expect(fouten).toStrictEqual([]);
   });
 
-  test('cloud-toolchain-zelfherstel/AC-13 een geldige payload buiten de cloud: geen uitvoer, exit 0', () => {
+  test('cloud-toolchain-zelfherstel/AC-13 a valid payload outside the cloud: no output, exit 0', () => {
     const r = entry(JSON.stringify({ source: 'startup' }), { CLAUDE_CODE_REMOTE: 'false' });
 
     expect(r.status).toBe(0);

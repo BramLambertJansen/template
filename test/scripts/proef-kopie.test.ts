@@ -275,7 +275,7 @@ describe('script', () => {
   test('een onbekend script is een duidelijke fout', () => {
     const result = loopt(root({}), 'bestaat-niet');
     expect(result.code).toBe(1);
-    expect(result.stderr).toMatch(/geen script bestaat-niet/);
+    expect(result.stderr).toMatch(/no script bestaat-niet/);
   });
 
   test('PATH begint met <root>/node_modules/.bin en de repovariabelen van git zijn weg (git-hook)', () => {
@@ -323,7 +323,7 @@ describe('ruimOp', () => {
     const geweigerd = draaiNode([driver, pad, 'new-resource-'], werkmap.base, { TMPDIR: werkmap.tmp });
     expect(geweigerd.stdout).toContain('RESULTAAT:false');
     // The message names the check at the prefix.
-    expect(geweigerd.alles).toContain('✗ check:new-resource: weigert');
+    expect(geweigerd.alles).toContain('✗ check:new-resource: refuses');
     expect(existsSync(path.join(pad, 'bestand'))).toBe(true);
     // With its own prefix the same directory is removed.
     const toegestaan = draaiNode([driver, pad, 'app-init-proef-'], werkmap.base, { TMPDIR: werkmap.tmp });

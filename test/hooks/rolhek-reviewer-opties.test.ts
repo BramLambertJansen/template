@@ -21,7 +21,7 @@ function verdict(command: string): 'allow' | 'ask' | 'deny' {
   return decision.ask.length > 0 ? 'ask' : 'allow';
 }
 
-describe('reviewer-opties/AC-1 t/m AC-3: vaste opties', () => {
+describe('reviewer-opties/AC-1 to AC-3: fixed options', () => {
   test.each([
     'pnpm test:unit --reporter=json --outputFile=src/core/api/env.ts',
     'pnpm test:unit --outputFile src/x.ts',
@@ -53,12 +53,12 @@ describe('reviewer-opties/AC-1 t/m AC-3: vaste opties', () => {
     'pnpm test:unit -- --outputFile x',
     'pnpm test:unit -- -u',
     'pnpm check:new-resource -- --bewaar',
-  ])('geweigerd: %s', (command) => {
+  ])('refused: %s', (command) => {
     expect(verdict(command)).toBe('deny');
   });
 });
 
-describe('reviewer-opties/AC-4: de gewone review blijft mogen', () => {
+describe('reviewer-opties/AC-4: the ordinary review stays allowed', () => {
   test.each([
     'pnpm test:unit',
     'pnpm test:unit test/hooks/rolhek-git-config.test.ts',
@@ -85,12 +85,12 @@ describe('reviewer-opties/AC-4: de gewone review blijft mogen', () => {
     'node scripts/kit/feiten.mjs gates specs fase',
     'node scripts/kit/feiten.mjs hoofdstuk 8',
     'node scripts/kit/feiten.mjs adr --alle',
-  ])('mag: %s', (command) => {
+  ])('allowed: %s', (command) => {
     expect(verdict(command)).toBe('allow');
   });
 });
 
-describe('reviewer-opties/AC-5: de weigering noemt de toegestane opties', () => {
+describe('reviewer-opties/AC-5: the refusal names the allowed options', () => {
   test.each([
     { command: 'git status --ignored=matching', opties: ['--short', '--porcelain', '--branch'] },
     { command: 'gh pr view 1 --web', opties: ['--comments', '--json <value>', '--jq <value>'] },

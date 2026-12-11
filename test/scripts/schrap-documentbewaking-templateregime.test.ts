@@ -286,7 +286,7 @@ describe('templateregime/AC-7 pnpm pr:merge zonder inhoudstoets', () => {
 
   test('templateregime/AC-7: pr:merge weigert nog steeds een andere head dan de lokale HEAD', () => {
     expect(redenen(zet('pulls/7', { ...PR, head: { sha: 'c'.repeat(40), repo: { full_name: REPO } } }))).toMatch(
-      /lokale HEAD/,
+      /local HEAD/,
     );
   });
 
@@ -298,14 +298,14 @@ describe('templateregime/AC-7 pnpm pr:merge zonder inhoudstoets', () => {
     const rood = zet(`commits/${HEAD}/check-runs`, {
       check_runs: [check('gate:fast', HEAD, { conclusion: 'failure' }), check('leerpunt-bewijs', HEAD)],
     });
-    expect(redenen(rood)).toMatch(/verplichte checks niet groen/);
+    expect(redenen(rood)).toMatch(/required checks not green/);
   });
 
   test('templateregime/AC-7: pr:merge weigert nog steeds als main niet groen is', () => {
     const rood = zet(`commits/${MAIN}/check-runs?filter=all`, {
       check_runs: [check('gate:fast', MAIN, { conclusion: 'failure' })],
     });
-    expect(redenen(rood)).toMatch(/main is niet groen/);
+    expect(redenen(rood)).toMatch(/main is not green/);
   });
 
   test.each([
@@ -313,7 +313,7 @@ describe('templateregime/AC-7 pnpm pr:merge zonder inhoudstoets', () => {
     ['modus ontbreekt', { content: b64({}) }],
     ['gates.json onleesbaar', { content: 'kapot' }],
   ])('templateregime/AC-7: pr:merge houdt de modus merge uit gates.json: %s weigert', (_naam, gates) => {
-    expect(redenen(zet(`contents/.claude/gates.json?ref=${MAIN}`, gates))).toMatch(/modus/);
+    expect(redenen(zet(`contents/.claude/gates.json?ref=${MAIN}`, gates))).toMatch(/mode/);
   });
 
   // CHANGED (ADR 0091): the test "pr:merge doet de effecttoets vóór de merge-aanroep" is gone with the effect check;

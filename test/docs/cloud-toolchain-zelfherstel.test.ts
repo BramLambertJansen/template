@@ -18,8 +18,8 @@ function sectie(tekst: string, kop: string): string {
 /** The heading (###) or list item (- **...**) in Problemen that covers `✗ toolchain ontbreekt` in the cloud, with its text. */
 function cloudProbleem(problemen: string): string {
   const koppen = problemen.split(/^(?=### )/m).filter((deel) => deel.startsWith('### '));
-  const kop = koppen.find((deel) => /^### .*✗ toolchain ontbreekt/.test(deel) && /cloud/i.test(deel.split('\n')[0] ?? ''));
-  if (kop === undefined) throw new Error('Problemen heeft geen kop (###) voor `✗ toolchain ontbreekt` in de cloud');
+  const kop = koppen.find((deel) => /^### .*✗ toolchain missing/.test(deel) && /cloud/i.test(deel.split('\n')[0] ?? ''));
+  if (kop === undefined) throw new Error('Problemen heeft geen kop (###) voor `✗ toolchain missing` in de cloud');
   return kop;
 }
 

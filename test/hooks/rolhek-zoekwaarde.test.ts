@@ -35,13 +35,13 @@ function isGeweigerdMetZoekregel(command: string): { geweigerd: boolean; metZoek
   return { command, geweigerd: uitslag === 'deny', metZoekregel: reden.includes(ZOEKREGEL) };
 }
 
-describe('rolhek-herstel/AC-1: zoekopdracht van de reviewer', () => {
+describe('rolhek-herstel/AC-1: search query of the reviewer', () => {
   test.each([
     'gh pr list --search "x OR is:private"',
     'gh pr list --search "x OR(is:private)"',
     'gh issue list --search "a and b"',
     'gh issue list --search "NOT x"',
-  ])('rolhek-herstel/AC-1: reviewer wordt geweigerd met de zoekregel: %s', (command) => {
+  ])('rolhek-herstel/AC-1: reviewer is refused with the search rule: %s', (command) => {
     expect(isGeweigerdMetZoekregel(command)).toEqual({ command, geweigerd: true, metZoekregel: true });
   });
 
@@ -50,21 +50,24 @@ describe('rolhek-herstel/AC-1: zoekopdracht van de reviewer', () => {
     'gh api "search/issues?q=repo:{owner}/{repo}+x+OR(is:private)"',
     'gh api "search/issues?q=repo:{owner}/{repo}+(x)AND(y)"',
     'gh api "search/issues?q=repo:{owner}/{repo}+not+x"',
-  ])('rolhek-herstel/AC-1: gh api search/issues met losse operator: geweigerd met de zoekregel: %s', (command) => {
-    expect(isGeweigerdMetZoekregel(command)).toEqual({ command, geweigerd: true, metZoekregel: true });
-  });
+  ])(
+    'rolhek-herstel/AC-1: gh api search/issues with a separate operator: refused with the search rule: %s',
+    (command) => {
+      expect(isGeweigerdMetZoekregel(command)).toEqual({ command, geweigerd: true, metZoekregel: true });
+    },
+  );
 
   test.each([
-    'gh issue list --search "leerpunt rolhek"',
-    'gh pr list --search "fix ordening"',
+    'gh issue list --search "lesson role gate"',
+    'gh pr list --search "fix ordering"',
     'gh issue list --search "operator"',
-    'gh issue list --search "Notitie"',
+    'gh issue list --search "Notice"',
     'gh pr list --search "-label:x"',
-  ])('rolhek-herstel/AC-1: alleen het hele woord telt, dit gaat door: %s', (command) => {
+  ])('rolhek-herstel/AC-1: only the whole word counts, this passes: %s', (command) => {
     expect(verdict(command).uitslag).not.toBe('deny');
   });
 
-  test('rolhek-herstel/AC-1: zoekScopeFout is een gedeelde toets op woorden', () => {
+  test('rolhek-herstel/AC-1: zoekScopeFout is a shared check on words', () => {
     const toets: unknown = Reflect.get(rolhek, 'zoekScopeFout');
     expect(typeof toets).toBe('function');
     if (typeof toets !== 'function') return;
@@ -73,7 +76,7 @@ describe('rolhek-herstel/AC-1: zoekopdracht van de reviewer', () => {
     for (const woorden of [['x', 'OR', 'y'], ['and'], ['Not', 'x'], ['repo:a/b'], ['x', 'ORG:foo'], ['user:me']])
       expect({ woorden, fout: Boolean(fout(woorden)) }).toEqual({ woorden, fout: true });
     // Passes: words that only look like them, and an exclusion.
-    for (const woorden of [['orde'], ['Notitie'], ['operator'], ['-label:x'], ['fix', 'ordening'], []])
+    for (const woorden of [['order'], ['Notice'], ['operator'], ['-label:x'], ['fix', 'ordering'], []])
       expect({ woorden, fout: Boolean(fout(woorden)) }).toEqual({ woorden, fout: false });
   });
 });
@@ -131,35 +134,35 @@ interface Aanval {
 const AANVALLEN: readonly Aanval[] = [
   ...OPERATOREN.flatMap((operator) =>
     hoofdlettervormen(operator).flatMap((vorm): Aanval[] => [
-      { naam: `los ${vorm} tussen woorden`, delen: ['x', vorm, 'is:private'] },
-      { naam: `${vorm} vooraan`, delen: [vorm, 'x'] },
-      { naam: `${vorm} achteraan`, delen: ['x', vorm] },
-      { naam: `${vorm} direct voor een haakje`, delen: ['x', `${vorm}(is:private)`] },
-      { naam: `${vorm} direct na een haakje`, delen: ['(x)', `${vorm}(y)`] },
-      { naam: `${vorm} tussen haakjes zonder spaties`, delen: [`(x)${vorm}(y)`] },
+      { naam: `separate ${vorm} between words`, delen: ['x', vorm, 'is:private'] },
+      { naam: `${vorm} at the start`, delen: [vorm, 'x'] },
+      { naam: `${vorm} at the end`, delen: ['x', vorm] },
+      { naam: `${vorm} right before a parenthesis`, delen: ['x', `${vorm}(is:private)`] },
+      { naam: `${vorm} right after a parenthesis`, delen: ['(x)', `${vorm}(y)`] },
+      { naam: `${vorm} between parentheses without spaces`, delen: [`(x)${vorm}(y)`] },
     ]),
   ),
-  { naam: 'tweede repo:', delen: ['x', 'repo:other/x'] },
-  { naam: 'tweede REPO: hoofdletters', delen: ['x', 'REPO:other/x'] },
+  { naam: 'second repo:', delen: ['x', 'repo:other/x'] },
+  { naam: 'second REPO: upper case', delen: ['x', 'REPO:other/x'] },
   { naam: 'org:', delen: ['x', 'org:foo'] },
-  { naam: 'ORG: hoofdletters', delen: ['x', 'ORG:foo'] },
+  { naam: 'ORG: upper case', delen: ['x', 'ORG:foo'] },
   { naam: 'user:', delen: ['x', 'user:bar'] },
-  { naam: 'User: gemengd', delen: ['x', 'User:bar'] },
-  { naam: 'user: direct na een haakje', delen: ['(user:bar)'] },
-  { naam: 'org: vooraan', delen: ['org:foo', 'x'] },
+  { naam: 'User: mixed', delen: ['x', 'User:bar'] },
+  { naam: 'user: right after a parenthesis', delen: ['(user:bar)'] },
+  { naam: 'org: at the start', delen: ['org:foo', 'x'] },
   {
-    naam: 'tweede q via &',
+    naam: 'second q via &',
     delen: [],
     alleenApi: true,
     apiRuw: 'search/issues?q=repo:{owner}/{repo}+x&q=org:foo',
   },
   {
-    naam: 'tweede q via & zonder operator',
+    naam: 'second q via & without an operator',
     delen: [],
     alleenApi: true,
     apiRuw: 'search/issues?q=repo:{owner}/{repo}+x&q=y',
   },
-  { naam: 'tweede q via =', delen: [], alleenApi: true, apiRuw: 'search/issues?q=repo:{owner}/{repo}+x=y' },
+  { naam: 'second q via =', delen: [], alleenApi: true, apiRuw: 'search/issues?q=repo:{owner}/{repo}+x=y' },
   {
     naam: 'advanced_search via &',
     delen: [],
@@ -168,8 +171,8 @@ const AANVALLEN: readonly Aanval[] = [
   },
 ];
 
-describe('rolhek-herstel/AC-2: ZOEKVORMEN en de aanvallentabel', () => {
-  test('rolhek-herstel/AC-2: ZOEKVORMEN is een lijst met de lezers met --search en de gh api-vorm, elk met een rij in de tabel', () => {
+describe('rolhek-herstel/AC-2: ZOEKVORMEN and the attack table', () => {
+  test('rolhek-herstel/AC-2: ZOEKVORMEN is a list with the readers with --search and the gh api form, each with a row in the table', () => {
     const vormen = zoekvormen();
     expect(vormen.length).toBeGreaterThanOrEqual(3);
     const namen = vormen.map(vormNaam);
@@ -181,7 +184,7 @@ describe('rolhek-herstel/AC-2: ZOEKVORMEN en de aanvallentabel', () => {
     expect(onbedekt).toBe(0);
   });
 
-  test('rolhek-herstel/AC-2: elke aanval wordt in elke vorm uit ZOEKVORMEN geweigerd', () => {
+  test('rolhek-herstel/AC-2: every attack is refused in every form from ZOEKVORMEN', () => {
     const vormen = zoekvormen();
     expect(vormen.length).toBeGreaterThanOrEqual(3);
     const doorgelaten: string[] = [];
@@ -198,13 +201,13 @@ describe('rolhek-herstel/AC-2: ZOEKVORMEN en de aanvallentabel', () => {
     expect(doorgelaten).toEqual([]);
   });
 
-  test('rolhek-herstel/AC-2: een goede zoekopdracht gaat in elke vorm uit ZOEKVORMEN door (de tabel is geen vrijbrief)', () => {
+  test('rolhek-herstel/AC-2: a good search query passes in every form from ZOEKVORMEN (the table is no free pass)', () => {
     const vormen = zoekvormen();
     expect(vormen.length).toBeGreaterThanOrEqual(3);
     for (const vorm of vormen) {
       const bouw = BOUW.find((kandidaat) => kandidaat.herken(vormNaam(vorm)));
       if (bouw === undefined) continue;
-      for (const delen of [['fix', 'ordening'], ['Notitie'], ['-label:x']]) {
+      for (const delen of [['fix', 'ordering'], ['Notice'], ['-label:x']]) {
         const command = bouw.maak(delen);
         expect({ command, uitslag: verdict(command).uitslag }).not.toEqual({ command, uitslag: 'deny' });
       }

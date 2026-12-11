@@ -52,7 +52,7 @@ matching `SPEC_BESTAND` that is tracked, as it stands in the worktree.
 
 - **spec-koppen/AC-1** — Given a spec that does not exist at the merge base with origin/main and misses a heading of its
   template, when `pnpm ratchet` runs, then the result is red with key `docs:<spec>:kop-ontbreekt:<kop>` and a message
-  that names the spec and the heading and says that a heading that does not apply stays in place with "n.v.t. — reden";
+  that names the spec and the heading and says that a heading that does not apply stays in place with "n/a — reason";
   a mini spec is checked against the mini headings, and a heading that is only in the full template may be missing in a
   mini spec.
   Test: `test/rails/spec-koppen.test.ts`

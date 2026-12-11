@@ -357,7 +357,7 @@ describe('de opruimguard', () => {
     const result = ruim(werkmap, pad, PREFIX);
     expect(result.code, result.alles).toBe(0);
     expect(result.stdout).toContain('RESULTAAT:false');
-    expect(result.alles).toContain(`✗ check:new-resource: weigert ${pad} te verwijderen: niet de eigen tijdelijke map`);
+    expect(result.alles).toContain(`✗ check:new-resource: refuses to remove ${pad}: not its own temporary directory`);
     expect(existsSync(path.join(doel, 'bestand'))).toBe(true);
   });
 

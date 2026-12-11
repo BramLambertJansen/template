@@ -6,19 +6,19 @@ import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 // Force/hook bypass/merge/self-review: rolhek.test.ts; gh/API bypasses and local merges: rolhek-gh-allowlist.test.ts.
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 
-function result(command: string, branch = 'claude/sandbox-runtime', role = 'hoofdsessie') {
+function result(command: string, branch = 'claude/sandbox-runtime', role = 'main-session') {
   return decide(
-    { tool_name: 'Bash', tool_input: { command }, ...(role === 'hoofdsessie' ? {} : { agent_type: role }) },
+    { tool_name: 'Bash', tool_input: { command }, ...(role === 'main-session' ? {} : { agent_type: role }) },
     { root: '/repo', cwd: '/repo', config, branch, read: () => null, committed: () => false, isDir: () => false },
   );
 }
 
-test('exacte dagelijkse HEAD-push blijft geweigerd vanaf main', () => {
+test('the exact daily HEAD push stays refused from main', () => {
   expect(result('git push origin HEAD', 'main').deny.length).toBeGreaterThan(0);
 });
 
-test.each(['feat/x', 'fix/x', 'docs/x', 'chore/x', 'test/x', 'refactor/x', 'claude/x', 'feature/x', 'taak'])(
-  'HEAD-push vanaf %s vraagt geen nieuw branchnaamformaat',
+test.each(['feat/x', 'fix/x', 'docs/x', 'chore/x', 'test/x', 'refactor/x', 'claude/x', 'feature/x', 'task'])(
+  'HEAD push from %s asks for no new branch name format',
   (branch) => {
     const decision = result('git push origin HEAD', branch);
     expect(decision.deny).toEqual([]);
@@ -27,14 +27,14 @@ test.each(['feat/x', 'fix/x', 'docs/x', 'chore/x', 'test/x', 'refactor/x', 'clau
 );
 
 test.each(['git push origin --delete main', 'git push origin :main', 'git push --all origin', 'git branch -D main'])(
-  'bestaande main- en bulkverboden blijven gelden: %s',
+  'existing main and bulk bans still apply: %s',
   (command) => {
     expect(result(command).deny.length).toBeGreaterThan(0);
   },
 );
 
 test.each(['developer', 'tester', 'architect', 'docs', 'reviewer'])(
-  '%s krijgt geen HEAD-push of PR-aanmaak door de nieuwe Bash-toestemming',
+  '%s gets no HEAD push or PR creation from the new Bash permission',
   (role) => {
     expect(result('git push origin HEAD', 'claude/sandbox-runtime', role).deny.length).toBeGreaterThan(0);
     expect(
@@ -44,7 +44,7 @@ test.each(['developer', 'tester', 'architect', 'docs', 'reviewer'])(
   },
 );
 
-test('veilige taakbranchopruiming blijft toegestaan', () => {
+test('safe task branch cleanup stays allowed', () => {
   const decision = result('git branch -d claude/afgerond');
   expect(decision.deny).toEqual([]);
   expect(decision.ask).toEqual([]);

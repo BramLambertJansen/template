@@ -68,8 +68,8 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-describe('rolhek: gecommitte migratie = staat op de tip van origin/main', () => {
-  test('alleen op de branch gecommit: Edit door de developer is toegestaan', () => {
+describe('rolhek: committed migration = is on the tip of origin/main', () => {
+  test('committed only on the branch: Edit by the developer is allowed', () => {
     const dir = makeRepo(true);
     git(dir, 'checkout', '-q', '-b', 'feat/x');
     commitMigration(dir);
@@ -80,7 +80,7 @@ describe('rolhek: gecommitte migratie = staat op de tip van origin/main', () => 
   });
 
   // Regression: passes on the old code too.
-  test('regressie: migratie die op origin/main staat: deny', () => {
+  test('regression: migration that is on origin/main: deny', () => {
     const dir = makeRepo(true);
     commitMigration(dir);
     git(dir, 'push', '-q', 'origin', 'main');
@@ -93,7 +93,7 @@ describe('rolhek: gecommitte migratie = staat op de tip van origin/main', () => 
     expect(result.output).toContain('committed migration');
   });
 
-  test('zonder origin/main en anker: een bestaande migratie wordt geweigerd met de melding git fetch origin', () => {
+  test('without origin/main and anchor: an existing migration is refused with the notice git fetch origin', () => {
     const dir = makeRepo(false);
     commitMigration(dir);
 

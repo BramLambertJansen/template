@@ -30,7 +30,7 @@ interface Uitslag {
   readonly ask: string;
 }
 
-const rolNaam = (rol: Rol): string => (rol === '' ? 'hoofdsessie' : rol);
+const rolNaam = (rol: Rol): string => (rol === '' ? 'main session' : rol);
 const metRol = (rol: Rol) => (rol === '' ? {} : { agent_type: rol });
 
 function beslisPayload(payload: unknown, opties: Opties = {}): Uitslag {
@@ -68,21 +68,21 @@ const MAIN_PUSH = 'push to main is forbidden; open a PR';
 const geweigerdAlsMain = (command: string): string[] =>
   rolFouten(ROLLEN, (rol) => {
     const { deny } = beslis(command, rol);
-    return deny.includes(MAIN_REDEN) ? null : `geen deny met de main-reden (deny: ${deny || 'geen'})`;
+    return deny.includes(MAIN_REDEN) ? null : `no deny with the main reason (deny: ${deny || 'none'})`;
   });
 
 const nietGeweigerdAlsMain = (command: string): string[] =>
-  rolFouten(ROLLEN, (rol) => (beslis(command, rol).deny.includes(MAIN_REDEN) ? 'onterecht main-melding' : null));
+  rolFouten(ROLLEN, (rol) => (beslis(command, rol).deny.includes(MAIN_REDEN) ? 'unjustified main notice' : null));
 
 // ---------- AC-14 ----------
 
-describe('cloud-netwerkvorm/AC-14 (vervolg) de main-regel: omzeilingen', () => {
+describe('cloud-netwerkvorm/AC-14 (follow-up) the main rule: bypasses', () => {
   test.each([
     'gh api -X DELETE repos/o/r/git/refs/heads/%6dain',
     'gh api -X DELETE repos/o/r/git/refs/heads/%6Dain',
     'gh api -X DELETE repos/o/r/git/refs%2fheads%2f%6d%61in',
-    'gh api -X POST repos/o/r/branches/%6dain/rename -f new_name=oud',
-    'gh api -X POST repos/o/r/branches%2Fmain%2Frename -f new_name=oud',
+    'gh api -X POST repos/o/r/branches/%6dain/rename -f new_name=old',
+    'gh api -X POST repos/o/r/branches%2Fmain%2Frename -f new_name=old',
     'gh api -XPATCH repos/o/r/git/refs/heads/main -f sha=abc',
     'gh api --method=DELETE repos/o/r/git/refs/heads/main',
     'gh api --method=PATCH repos/o/r/git/refs/heads/main -f sha=abc',
@@ -93,12 +93,12 @@ describe('cloud-netwerkvorm/AC-14 (vervolg) de main-regel: omzeilingen', () => {
     'gh api -X DELETE repos/o/r/git/refs/heads/main#frag',
     'gh api -X DELETE repos/o/r/git/refs/heads/main?force=true',
     'gh api -X DELETE repos/o/r/git/refs/heads/%4DAIN',
-    'gh api -X POST repos/o/r/branches/MAIN/rename -f new_name=oud',
-    'gh api -X POST repos/o/r/branches/main/rename/ -f new_name=oud',
-    'gh api -X POST repos/o/r/branches//main/rename -f new_name=oud',
+    'gh api -X POST repos/o/r/branches/MAIN/rename -f new_name=old',
+    'gh api -X POST repos/o/r/branches/main/rename/ -f new_name=old',
+    'gh api -X POST repos/o/r/branches//main/rename -f new_name=old',
     'gh api -X DELETE repos/o/r/git/refs/heads/%256Dain',
     'gh api -X DELETE repos/o/r/git/refs/heads/%25256Dain',
-  ])('cloud-netwerkvorm/AC-14 deny met de main-reden voor elke rol: %s', (command) => {
+  ])('cloud-netwerkvorm/AC-14 deny with the main reason for every role: %s', (command) => {
     expect(geweigerdAlsMain(command)).toStrictEqual([]);
   });
 
@@ -109,13 +109,13 @@ describe('cloud-netwerkvorm/AC-14 (vervolg) de main-regel: omzeilingen', () => {
     'gh api -X GET repos/o/r/branches/main/rename',
     'gh api https://api.github.com/repos/o/r/git/refs/heads/main',
     'gh api repos/o/r/branches/%6Dain/rename',
-  ])('cloud-netwerkvorm/AC-14 een GET op main krijgt de main-melding niet: %s', (command) => {
+  ])('cloud-netwerkvorm/AC-14 a GET on main does not get the main notice: %s', (command) => {
     expect(nietGeweigerdAlsMain(command)).toStrictEqual([]);
   });
 
   test.each([
     'gh api -X DELETE repos/o/r/git/refs/heads/feat/x',
-    'gh api -X DELETE repos/o/r/git/refs/heads/%6Dain-oud',
+    'gh api -X DELETE repos/o/r/git/refs/heads/%6Dain-old',
     'gh api -X DELETE repos/o/r/git/refs/heads/%6Dainx',
     'gh api -X DELETE repos/o/r/git/refs/heads/xmain',
     'gh api -X DELETE repos/o/r/git/refs/heads/feat%2Fmain',
@@ -124,7 +124,7 @@ describe('cloud-netwerkvorm/AC-14 (vervolg) de main-regel: omzeilingen', () => {
     'gh api -X POST repos/o/r/branches/main-old/rename -f new_name=y',
     'gh api -X POST repos/o/r/branches/%6Dain-old/rename -f new_name=y',
     'gh api -X PATCH repos/o/r/git/refs/heads/release/%6Dain -f sha=abc',
-  ])('cloud-netwerkvorm/AC-14 een andere branch krijgt de main-melding niet: %s', (command) => {
+  ])('cloud-netwerkvorm/AC-14 another branch does not get the main notice: %s', (command) => {
     expect(nietGeweigerdAlsMain(command)).toStrictEqual([]);
   });
 
@@ -132,38 +132,38 @@ describe('cloud-netwerkvorm/AC-14 (vervolg) de main-regel: omzeilingen', () => {
     // Query and fragment drop off before decoding: to GitHub %3F and %23 are a character in the path.
     'gh api -X DELETE repos/o/r/git/refs/heads/feat%3F/main',
     'gh api -X DELETE repos/o/r/git/refs/heads/x%23/main',
-  ])('cloud-netwerkvorm/AC-14 een %%3F of %%23 in het pad is geen query: %s', (command) => {
+  ])('cloud-netwerkvorm/AC-14 a %%3F or %%23 in the path is not a query: %s', (command) => {
     expect(beslis(command, '').deny).not.toContain(MAIN_REDEN);
   });
 
   test.each(['gh api -X DELETE repos/o/r/git/refs/heads/main%', 'gh api -X DELETE repos/o/r/git/refs/heads/%zz'])(
-    'cloud-netwerkvorm/AC-14 een kapotte escape laat het rolhek niet crashen: %s',
+    'cloud-netwerkvorm/AC-14 a broken escape does not crash the role gate: %s',
     (command) => {
       expect(() => beslis(command, '')).not.toThrow();
     },
   );
 
-  test('cloud-netwerkvorm/AC-14 een kapotte escape elders in het pad hindert de herkenning van main niet', () => {
+  test('cloud-netwerkvorm/AC-14 a broken escape elsewhere in the path does not hinder recognizing main', () => {
     expect(beslis('gh api -X DELETE repos/o/r%zz/git/refs/heads/main', '').deny).toContain(MAIN_REDEN);
   });
 });
 
 // ---------- AC-15 ----------
 
-describe('cloud-netwerkvorm/AC-15 (vervolg) de MCP-bestandsschrijftools onder elke servernaam', () => {
+describe('cloud-netwerkvorm/AC-15 (follow-up) the MCP file-write tools under every server name', () => {
   test.each([
     'mcp__a__push_files',
     'mcp__a-b_c.d__create_or_update_file',
     'mcp__srv__delete_file',
     'mcp__claude_ai_GitHub__push_files',
-  ])('cloud-netwerkvorm/AC-15 %s: elke rol krijgt de reden, hoofdsessie als ask', (tool) => {
+  ])('cloud-netwerkvorm/AC-15 %s: every role gets the reason, main session as ask', (tool) => {
     const fouten = rolFouten(ROLLEN, (rol) => {
       const uitslag = mcp(tool, rol);
       if (rol === '') {
-        if (uitslag.deny.includes(MCP_REDEN)) return 'deny in plaats van ask';
-        return uitslag.ask.includes(MCP_REDEN) ? null : `geen ask met de reden (ask: ${uitslag.ask || 'geen'})`;
+        if (uitslag.deny.includes(MCP_REDEN)) return 'deny instead of ask';
+        return uitslag.ask.includes(MCP_REDEN) ? null : `no ask with the reason (ask: ${uitslag.ask || 'none'})`;
       }
-      return uitslag.deny.includes(MCP_REDEN) ? null : `geen deny met de reden (deny: ${uitslag.deny || 'geen'})`;
+      return uitslag.deny.includes(MCP_REDEN) ? null : `no deny with the reason (deny: ${uitslag.deny || 'none'})`;
     });
     expect(fouten).toStrictEqual([]);
   });
@@ -178,39 +178,39 @@ describe('cloud-netwerkvorm/AC-15 (vervolg) de MCP-bestandsschrijftools onder el
     'mcp__x__PUSH_FILES',
     'mcp__x__get_file_contents',
     'mcp__x__create_pull_request',
-  ])('cloud-netwerkvorm/AC-15 %s lijkt op het patroon maar krijgt geen lefthook-melding', (tool) => {
+  ])('cloud-netwerkvorm/AC-15 %s resembles the pattern but gets no lefthook notice', (tool) => {
     const fouten = rolFouten(ROLLEN, (rol) => {
       const uitslag = mcp(tool, rol, { config: { ...config, mcpLezen: [tool] } });
-      return `${uitslag.deny}${uitslag.ask}`.includes('lefthook') ? 'onterechte lefthook-melding' : null;
+      return `${uitslag.deny}${uitslag.ask}`.includes('lefthook') ? 'unjustified lefthook notice' : null;
     });
     expect(fouten).toStrictEqual([]);
   });
 
-  test('cloud-netwerkvorm/AC-15 een andere servernaam geeft dezelfde lefthook-reden als mcp__github__', () => {
+  test('cloud-netwerkvorm/AC-15 another server name gives the same lefthook reason as mcp__github__', () => {
     const reden = (tool: string): string =>
       mcp(tool, '')
         .ask.split('\n')
         .filter((regel) => regel.includes('lefthook'))
         .join('');
-    expect(reden('mcp__willekeurig__push_files')).toBe(reden('mcp__github__push_files'));
-    expect(reden('mcp__willekeurig__push_files')).toContain(MCP_REDEN);
+    expect(reden('mcp__arbitrary__push_files')).toBe(reden('mcp__github__push_files'));
+    expect(reden('mcp__arbitrary__push_files')).toContain(MCP_REDEN);
   });
 });
 
 // ---------- AC-16 ----------
 
-describe('cloud-netwerkvorm/AC-16 (vervolg) git push naar main geeft één melding', () => {
+describe('cloud-netwerkvorm/AC-16 (follow-up) git push to main gives one notice', () => {
   test.each([
     'git push --force origin main',
     'git push -f origin main',
     'git push origin +main',
     'git push origin main --force',
-  ])('cloud-netwerkvorm/AC-16 %s: main-reden en force-reden blijven, geen netwerkvorm, voor elke rol', (command) => {
+  ])('cloud-netwerkvorm/AC-16 %s: main reason and force reason stay, no network form, for every role', (command) => {
     const fouten = rolFouten(ROLLEN, (rol) => {
       const { deny } = beslis(command, rol);
-      if (!deny.includes(MAIN_PUSH)) return `geen main-reden (deny: ${deny || 'geen'})`;
-      if (!deny.includes('force-push is forbidden')) return `geen force-reden (deny: ${deny})`;
-      return deny.includes('Network form:') ? `tweede melding: ${deny}` : null;
+      if (!deny.includes(MAIN_PUSH)) return `no main reason (deny: ${deny || 'none'})`;
+      if (!deny.includes('force-push is forbidden')) return `no force reason (deny: ${deny})`;
+      return deny.includes('Network form:') ? `second notice: ${deny}` : null;
     });
     expect(fouten).toStrictEqual([]);
   });
@@ -221,12 +221,12 @@ describe('cloud-netwerkvorm/AC-16 (vervolg) git push naar main geeft één meldi
     'git push origin main; git push -u origin claude/foo',
     'git push -u origin claude/foo && git push origin HEAD:main',
   ])(
-    'cloud-netwerkvorm/AC-16 een samengesteld commando met een main-push blijft geweigerd, zonder netwerkvorm: %s',
+    'cloud-netwerkvorm/AC-16 a compound command with a main push stays refused, without network form: %s',
     (command) => {
       const fouten = rolFouten(ROLLEN, (rol) => {
         const { deny } = beslis(command, rol);
-        if (!deny.includes(MAIN_PUSH)) return `geen main-reden (deny: ${deny || 'geen'})`;
-        return deny.includes('Network form:') ? `netwerkvorm-melding: ${deny}` : null;
+        if (!deny.includes(MAIN_PUSH)) return `no main reason (deny: ${deny || 'none'})`;
+        return deny.includes('Network form:') ? `network-form notice: ${deny}` : null;
       });
       expect(fouten).toStrictEqual([]);
     },
@@ -237,16 +237,16 @@ describe('cloud-netwerkvorm/AC-16 (vervolg) git push naar main geeft één meldi
     'git push -u origin claude/foo',
     'git push origin main-old',
     'git push origin feat/main',
-  ])('cloud-netwerkvorm/AC-16 %s is geen main: netwerkvorm-melding blijft, main-reden niet', (command) => {
+  ])('cloud-netwerkvorm/AC-16 %s is not main: network-form notice stays, main reason does not', (command) => {
     const fouten = rolFouten(HOOFDSESSIE_EN_DEVELOPER, (rol) => {
       const { deny } = beslis(command, rol);
-      if (deny.includes(MAIN_PUSH)) return 'onterechte main-reden';
-      return deny.includes('Network form:') ? null : 'netwerkvorm-melding ontbreekt';
+      if (deny.includes(MAIN_PUSH)) return 'unjustified main reason';
+      return deny.includes('Network form:') ? null : 'network-form notice missing';
     });
     expect(fouten).toStrictEqual([]);
   });
 
-  test('cloud-netwerkvorm/AC-16 de main-reden staat precies één keer in de weigering', () => {
+  test('cloud-netwerkvorm/AC-16 the main reason is in the refusal exactly once', () => {
     const { deny } = beslis('git push origin main', '');
     expect(deny.split(MAIN_PUSH).length - 1).toBe(1);
   });

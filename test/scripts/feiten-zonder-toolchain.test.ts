@@ -25,14 +25,14 @@ describe('feiten.mjs zonder werkende toolchain', () => {
   test('een gewone sectie stopt met de toolchainmelding', () => {
     const uit = feiten('specs');
     expect(uit.status).toBe(1);
-    expect(uit.stderr).toContain('✗ toolchain ontbreekt');
+    expect(uit.stderr).toContain('✗ toolchain missing');
   });
 
   test('hoofdstuk drukt het hoofdstuk af', () => {
     const uit = feiten('hoofdstuk', '10');
     expect(uit.status).toBe(0);
     expect(uit.stdout).toContain('## 10.');
-    expect(uit.stderr).not.toContain('toolchain ontbreekt');
+    expect(uit.stderr).not.toContain('toolchain missing');
   });
 
   test('pad drukt het niveau af', () => {

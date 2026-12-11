@@ -15,14 +15,14 @@ import { parseArgs as nodeParseArgs } from 'node:util';
 import { dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
 
 export const GEBRUIK =
-  'Gebruik: node scripts/kit/ontwerp-meten.mjs <bron.html|https-url> --naam <bron> [--js] [--uit <map>]';
-export const ONGELDIGE_NAAM = "Ongeldige --naam: alleen kleine letters, cijfers en '-'.";
-export const ALLEEN_HTML = 'Alleen een lokaal .html-bestand of een https-URL.';
+  'Usage: node scripts/kit/ontwerp-meten.mjs <bron.html|https-url> --naam <bron> [--js] [--uit <map>]';
+export const ONGELDIGE_NAAM = "Invalid --naam: only lower case letters, digits and '-'.";
+export const ALLEEN_HTML = 'Only a local .html file or an https URL.';
 export const GEEN_CHROMIUM =
-  'Geen Chromium beschikbaar: lees de bron statisch (skill ontwerp-overnemen) of draai op een apparaat met Playwright-browsers.';
+  'No Chromium available: read the source statically (skill ontwerp-overnemen) or run on a device with Playwright browsers.';
 /** @param {string} map */
 export const nietGenegeerd = (map) =>
-  `Uitvoermap ${map} is niet door git genegeerd; screenshots horen niet in de repo.`;
+  `Output directory ${map} is not ignored by git; screenshots do not belong in the repo.`;
 
 const NAAM = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const BREEDTES = [375, 1280];
@@ -323,7 +323,7 @@ export async function volgRedirects(bron, url, haal) {
 export async function startUrl(bron, haal) {
   const uitkomst = await volgRedirects(bron, bron, haal);
   if (uitkomst.toegestaan && uitkomst.url !== undefined) return uitkomst.url;
-  throw new Error(`Bron verwijst buiten de origin: ${uitkomst.geblokkeerd.join(', ')}`);
+  throw new Error(`Source points outside the origin: ${uitkomst.geblokkeerd.join(', ')}`);
 }
 
 /**
@@ -492,12 +492,12 @@ export async function voerUit(argv, { launcher, isGenegeerd, meld }) {
   try {
     await meetEnSchrijf(browser, opties);
   } catch (fout) {
-    meld(`Meten mislukt: ${(fout instanceof Error ? fout.message : String(fout)).split('\n')[0] ?? ''}`);
+    meld(`Measuring failed: ${(fout instanceof Error ? fout.message : String(fout)).split('\n')[0] ?? ''}`);
     return 1;
   } finally {
     await browser.close();
   }
-  meld(`✓ ${path.join(opties.uit, '375.png')}, 1280.png en stijlen.json`);
+  meld(`✓ ${path.join(opties.uit, '375.png')}, 1280.png and stijlen.json`);
   return 0;
 }
 

@@ -55,14 +55,14 @@ describe('checkProgress: werkelijk bewijs voor de huidige PR-commit', () => {
   test('een ontbrekende verplichte check blijft pending', () => {
     expect(checkProgress([check()], REQUIRED)).toStrictEqual({
       state: 'pending',
-      lines: ['gate:fast: success', 'gate:slow: ontbreekt'],
+      lines: ['gate:fast: success', 'gate:slow: missing'],
     });
   });
 
   test('zonder checks blijft de PR pending', () => {
     expect(checkProgress([], REQUIRED)).toStrictEqual({
       state: 'pending',
-      lines: ['gate:fast: ontbreekt', 'gate:slow: ontbreekt'],
+      lines: ['gate:fast: missing', 'gate:slow: missing'],
     });
   });
 
@@ -90,7 +90,7 @@ describe('checkProgress: werkelijk bewijs voor de huidige PR-commit', () => {
   test('een rode verplichte check blijft failure wanneer een andere check nog ontbreekt', () => {
     expect(checkProgress([check({ conclusion: 'failure' })], REQUIRED)).toStrictEqual({
       state: 'failure',
-      lines: ['gate:fast: failure', 'gate:slow: ontbreekt'],
+      lines: ['gate:fast: failure', 'gate:slow: missing'],
     });
   });
 
@@ -99,7 +99,7 @@ describe('checkProgress: werkelijk bewijs voor de huidige PR-commit', () => {
 
     expect(checkProgress(checks, REQUIRED)).toStrictEqual({
       state: 'pending',
-      lines: ['gate:fast: ontbreekt', 'gate:slow: ontbreekt'],
+      lines: ['gate:fast: missing', 'gate:slow: missing'],
     });
   });
 
@@ -114,7 +114,7 @@ describe('checkProgress: werkelijk bewijs voor de huidige PR-commit', () => {
 
     expect(checkProgress(checks, REQUIRED)).toStrictEqual({
       state: 'pending',
-      lines: ['gate:fast: ontbreekt', 'gate:slow: success'],
+      lines: ['gate:fast: missing', 'gate:slow: success'],
     });
   });
 
@@ -123,7 +123,7 @@ describe('checkProgress: werkelijk bewijs voor de huidige PR-commit', () => {
 
     expect(checkProgress(checks, REQUIRED)).toStrictEqual({
       state: 'failure',
-      lines: ['gate:fast: ongeldige check-identiteit', 'gate:slow: success'],
+      lines: ['gate:fast: invalid check identity', 'gate:slow: success'],
     });
   });
 

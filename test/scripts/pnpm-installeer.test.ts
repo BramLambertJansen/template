@@ -198,8 +198,9 @@ function draaiCli(modus: 'werkmap' | 'setup', bin: string, extra: { cloud?: bool
 
 const MODI = ['werkmap', 'setup'] as const;
 const LOCK_FOUT = "echo 'ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK' >&2; exit 1";
-const NETWERK_REGEL = '✗ pnpm install mislukt (exit 1): waarschijnlijk geen netwerk → docs/ENVIRONMENT.md, Problemen.';
-const TRUSTED_REGEL = '  → staat netwerktoegang van de omgeving op Trusted (claude.ai/code)? Is de proxy bereikbaar?';
+const NETWERK_REGEL = '✗ pnpm install failed (exit 1): probably no network → docs/ENVIRONMENT.md, Problemen.';
+const TRUSTED_REGEL =
+  '  → is the network access of the environment set to Trusted (claude.ai/code)? Is the proxy reachable?';
 
 describe('pnpm-sandbox/AC-6: de melding bij een mislukte installatie', () => {
   test.each(MODI)(
@@ -212,11 +213,11 @@ describe('pnpm-sandbox/AC-6: de melding bij een mislukte installatie', () => {
       expect(r.status, r.stderr).toBe(1);
       expect(r.stderr).toContain('ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK');
       expect(r.stderr).toContain(
-        '✗ pnpm install mislukt (exit 1): zie de pnpm-fout hierboven → docs/ENVIRONMENT.md, Problemen.',
+        '✗ pnpm install failed (exit 1): see the pnpm error above → docs/ENVIRONMENT.md, Problemen.',
       );
-      expectAbsent(r.stderr, /waarschijnlijk geen netwerk/, {
+      expectAbsent(r.stderr, /probably no network/, {
         recognizes: [NETWERK_REGEL],
-        allows: ['✗ pnpm install mislukt (exit 1): zie de pnpm-fout hierboven → docs/ENVIRONMENT.md, Problemen.'],
+        allows: ['✗ pnpm install failed (exit 1): see the pnpm error above → docs/ENVIRONMENT.md, Problemen.'],
       });
     },
   );
@@ -252,7 +253,7 @@ describe('pnpm-sandbox/AC-6: de melding bij een mislukte installatie', () => {
     const r = draaiCli('werkmap', bin);
 
     expect(r.status, r.stderr).toBe(3);
-    expect(r.stderr).toContain('✗ pnpm install mislukt (exit 3): zie de pnpm-fout hierboven');
+    expect(r.stderr).toContain('✗ pnpm install failed (exit 3): see the pnpm error above');
   });
 
   test('pnpm-sandbox/AC-6: een geslaagde installatie geeft exit 0 en geen melding; --cloud sluit de argumenten af met het purge-vlagje', () => {
@@ -275,7 +276,7 @@ describe('pnpm-sandbox/AC-7: de basismap is niet aan te maken', () => {
       const r = draaiCli(modus, bin, { tmpdir: '/proc/nee' });
 
       expect(r.status, r.stderr).toBe(1);
-      expect(r.stderr).toMatch(/^✗ pnpm-installeer: \/proc\/nee\S* niet aan te maken \(.+\); controleer TMPDIR$/m);
+      expect(r.stderr).toMatch(/^✗ pnpm-installeer: \/proc\/nee\S* cannot be created \(.+\); check TMPDIR$/m);
       // On every start the stub writes a log file and a marker file beside itself: so only `pnpm` is there.
       expect(readdirSync(path.dirname(marker)), 'pnpm is gestart').toStrictEqual(['pnpm']);
     },
@@ -481,7 +482,7 @@ describe('pnpm-sandbox/AC-9: signalen gaan door naar pnpm en de CLI ruimt op', (
       expect(r.signal, r.stderr).toBeNull();
       expect(r.code, r.stderr).toBe(exitcode);
       expect(r.tijd).toBeLessThan(5000);
-      expect(r.stderr).toContain(`✗ pnpm install gestopt door ${signaal}`);
+      expect(r.stderr).toContain(`✗ pnpm install stopped by ${signaal}`);
       expect(await bestaatNiet(r.pid), 'stubproces draait nog').toBe(true);
       expect(readdirSync(r.tmpdir).filter((n) => n.startsWith('pnpm-setup-'))).toStrictEqual([]);
     },

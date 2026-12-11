@@ -51,27 +51,27 @@ const VORMEN = COMMENTAAR_RIJEN;
 
 const eersteWoorden = (tekst: string): (string | undefined)[] => parseCommands(tekst).map(({ words }) => words[0]);
 
-describe('rolhek-herstel/AC-4: het losse rm -rf .claude/hooks is de maatstaf', () => {
-  test('rolhek-herstel/AC-4: de maatstaf zelf: hoofdsessie vraagt, subagent weigert', () => {
+describe('rolhek-herstel/AC-4: the standalone rm -rf .claude/hooks is the yardstick', () => {
+  test('rolhek-herstel/AC-4: the yardstick itself: main session asks, subagent refuses', () => {
     expect(verdict(LOS)).toBe('ask');
     expect(verdict(LOS, 'developer')).toBe('deny');
     expect(eersteWoorden(LOS)).toEqual(['rm']);
   });
 });
 
-describe('rolhek-herstel/AC-4: commentaar begint aan het begin van een woord', () => {
+describe('rolhek-herstel/AC-4: a comment starts at the start of a word', () => {
   test.each(VORMEN)(
-    'rolhek-herstel/AC-4: parseCommands geeft een segment met rm als eerste woord: $naam',
+    'rolhek-herstel/AC-4: parseCommands gives a segment with rm as the first word: $naam',
     ({ tekst }) => {
       expect(eersteWoorden(tekst)).toContain('rm');
     },
   );
 
-  test.each(VORMEN)('rolhek-herstel/AC-4: hoofdsessie vraagt, net als voor het losse rm: $naam', ({ tekst }) => {
+  test.each(VORMEN)('rolhek-herstel/AC-4: main session asks, just as for the standalone rm: $naam', ({ tekst }) => {
     expect(verdict(tekst)).toBe('ask');
   });
 
-  test.each(['developer', 'tester', 'docs'])('rolhek-herstel/AC-4: %s weigert elke vorm', (agent) => {
+  test.each(['developer', 'tester', 'docs'])('rolhek-herstel/AC-4: %s refuses every form', (agent) => {
     const uitslagen = VORMEN.map(({ naam, tekst }) => ({ naam, uitslag: verdict(tekst, agent) }));
     expect(uitslagen).toEqual(VORMEN.map(({ naam }) => ({ naam, uitslag: 'deny' })));
   });
@@ -80,7 +80,7 @@ describe('rolhek-herstel/AC-4: commentaar begint aan het begin van een woord', (
   // delimiter, `substitutions()` skips the body and the `$(rm …)` that bash runs stays outside the check.
   // PR review P1: two equal segments within one reading (`cd .. && cd ..`) both stay; otherwise the working directory
   // follows one `cd` too few and a write target on a self-loading path falls outside the check.
-  test('rolhek-herstel/AC-4: een herhaald commando in één lezing blijft staan (cd .. && cd .. met commentaar)', () => {
+  test('rolhek-herstel/AC-4: a repeated command in one reading stays (cd .. && cd .. with a comment)', () => {
     const ctx = {
       root: '/repo',
       cwd: '/repo/src/web',
@@ -92,7 +92,7 @@ describe('rolhek-herstel/AC-4: commentaar begint aan het begin van een woord', (
       mergeTrusted: true,
       kitTrusted: true,
     };
-    const command = 'cd .. && cd .. && printf x > lefthook.yml # commentaar';
+    const command = 'cd .. && cd .. && printf x > lefthook.yml # comment';
     expect(
       decide({ tool_name: 'Bash', tool_input: { command }, agent_type: 'developer' }, ctx).deny.length,
     ).toBeGreaterThan(0);
@@ -100,40 +100,40 @@ describe('rolhek-herstel/AC-4: commentaar begint aan het begin van een woord', (
   });
 
   const B3 = `echo \${x:-"}"" <<'E'\n$(${LOS})\nE\n"}`;
-  test('rolhek-herstel/AC-4: een substitutie achter een valse heredoc in ${…}: hoofdsessie vraagt', () => {
+  test('rolhek-herstel/AC-4: a substitution behind a false heredoc in ${…}: main session asks', () => {
     expect(verdict(B3)).toBe('ask');
   });
   test.each(['developer', 'tester', 'docs'])(
-    'rolhek-herstel/AC-4: een substitutie achter een valse heredoc in ${…}: %s weigert',
+    'rolhek-herstel/AC-4: a substitution behind a false heredoc in ${…}: %s refuses',
     (agent) => {
       expect(verdict(B3, agent)).toBe('deny');
     },
   );
 });
 
-describe('rolhek-herstel/AC-4: een # in een woord of rekenkundige context is geen commentaar', () => {
+describe('rolhek-herstel/AC-4: a # in a word or arithmetic context is no comment', () => {
   // CHANGED (review B1/B2 after the build): parseCommands returns the union with the old reading, so next to the segment
   // of the new reading a second one can appear; the requirement stays that `#` is no comment here.
-  test('rolhek-herstel/AC-4: echo a#b geeft het segment echo a#b, en niets anders', () => {
+  test('rolhek-herstel/AC-4: echo a#b gives the segment echo a#b, and nothing else', () => {
     const segmenten = parseCommands('echo a#b').map(({ words }) => words.join(' '));
     expect(segmenten).toEqual(['echo a#b']);
   });
 
-  test('rolhek-herstel/AC-4: echo $((1 #2)) geeft het segment echo $((1 #2))', () => {
+  test('rolhek-herstel/AC-4: echo $((1 #2)) gives the segment echo $((1 #2))', () => {
     const segmenten = parseCommands('echo $((1 #2))').map(({ words }) => words.join(' '));
     expect(segmenten).toContain('echo $((1 #2))');
   });
 
   // Against a too greedy reader: if `#` in a word or in `$((…))` started a comment, the rm after it would vanish.
   test.each(['echo a#b', 'echo $((1 #2))', 'echo $[1 #2]', 'echo ${x#a}', 'echo ${x/#a/b}', 'echo `echo a#b`'])(
-    'rolhek-herstel/AC-4: na %s blijft een rm erachter zichtbaar',
+    'rolhek-herstel/AC-4: after %s an rm behind it stays visible',
     (kop) => {
       expect(eersteWoorden(`${kop}; ${LOS}`)).toContain('rm');
     },
   );
 
   test.each(['echo a#b', 'echo $((1 #2))'])(
-    'rolhek-herstel/AC-4: %s; rm: hoofdsessie vraagt, developer weigert',
+    'rolhek-herstel/AC-4: %s; rm: main session asks, developer refuses',
     (kop) => {
       expect([verdict(`${kop}; ${LOS}`), verdict(`${kop}; ${LOS}`, 'developer')]).toEqual(['ask', 'deny']);
     },
@@ -143,7 +143,7 @@ describe('rolhek-herstel/AC-4: een # in een woord of rekenkundige context is gee
 // Spec rolhek-leerpunten/AC-4 (lesson #955), regression only: green on `main`. The rows `((true) ); #<<E⏎rm -rf .claude/hooks⏎E`
 // and `echo ${x:-"}"}; rm -rf .claude/hooks` are already above (rolhek-herstel/AC-4). Two rows are added, with a `verdict`
 // that takes the working directory (`cwd`).
-describe('rolhek-leerpunten/AC-4: regressie, de lezer behoudt wat de lezer van main zag', () => {
+describe('rolhek-leerpunten/AC-4: regression, the reader keeps what the reader of main saw', () => {
   function verdictIn(command: string, agent: string, cwd: string) {
     const decision = decide(
       { tool_name: 'Bash', tool_input: { command }, agent_type: agent },
@@ -163,12 +163,12 @@ describe('rolhek-leerpunten/AC-4: regressie, de lezer behoudt wat de lezer van m
   }
 
   const VALSE_HEREDOC = `echo \${x:-"}"" <<'E'\n$(${LOS})\nE\n"}`;
-  test('rolhek-leerpunten/AC-4: een substitutie achter een valse heredoc in ${…}: de hoofdsessie vraagt', () => {
+  test('rolhek-leerpunten/AC-4: a substitution behind a false heredoc in ${…}: the main session asks', () => {
     expect(verdictIn(VALSE_HEREDOC, '', '/repo')).toBe('ask');
   });
 
   test.each(['developer', 'tester', 'docs'])(
-    'rolhek-leerpunten/AC-4: een substitutie achter een valse heredoc in ${…}: %s weigert',
+    'rolhek-leerpunten/AC-4: a substitution behind a false heredoc in ${…}: %s refuses',
     (agent) => {
       expect(verdictIn(VALSE_HEREDOC, agent, '/repo')).toBe('deny');
     },
@@ -176,7 +176,7 @@ describe('rolhek-leerpunten/AC-4: regressie, de lezer behoudt wat de lezer van m
 
   const CD_CD = 'cd .. && cd .. && printf x > lefthook.yml';
   test.each(['', 'developer', 'tester'])(
-    'rolhek-leerpunten/AC-4: cd .. && cd .. met # c in /repo/a/b geeft dezelfde uitslag als zonder # c (rol %j)',
+    'rolhek-leerpunten/AC-4: cd .. && cd .. with # c in /repo/a/b gives the same verdict as without # c (role %j)',
     (agent) => {
       const zonder = verdictIn(CD_CD, agent, '/repo/a/b');
       // `isDir` is true everywhere here: the role gate follows a `cd` only into an existing directory. The write target is

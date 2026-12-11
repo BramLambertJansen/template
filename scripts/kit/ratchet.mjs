@@ -111,12 +111,12 @@ export function compare(baseline, current) {
 function readBaseline() {
   /** @type {unknown} */
   const parsed = JSON.parse(readFileSync(BASELINE, 'utf8'));
-  if (typeof parsed !== 'object' || parsed === null) throw new Error(`${BASELINE} is geen object`);
+  if (typeof parsed !== 'object' || parsed === null) throw new Error(`${BASELINE} is no object`);
   return Object.fromEntries(
     Object.keys(checks).map((name) => {
       const keys = Object.entries(parsed).find(([key]) => key === name)?.[1] ?? [];
       if (!Array.isArray(keys) || !keys.every((key) => typeof key === 'string'))
-        throw new Error(`${BASELINE}: ${name} is geen lijst`);
+        throw new Error(`${BASELINE}: ${name} is no list`);
       return [name, keys];
     }),
   );
@@ -130,7 +130,7 @@ async function update() {
   // Via Prettier: otherwise format:check rejects the baseline as soon as it holds a long list.
   const options = (await resolveConfig(BASELINE)) ?? {};
   writeFileSync(BASELINE, await format(JSON.stringify(baseline), { ...options, filepath: BASELINE }));
-  console.info(`${BASELINE} bijgewerkt. Groeit hij, dan is dit een gate-wijziging (akkoord eigenaar).`);
+  console.info(`${BASELINE} updated. If it grows, this is a gate change (owner approval).`);
 }
 
 /** Prints the notices on stdout and in the summary of the CI job (meting-stuurt/AC-3); the exit code stays. */
@@ -140,7 +140,7 @@ async function meld() {
   for (const [name, run] of Object.entries(meldingen))
     for (const melding of await run()) regels.push(`${name}: ${melding}`);
   for (const regel of regels) console.info(regel);
-  naarSamenvatting('ratchet: meldingen', regels);
+  naarSamenvatting('ratchet: notices', regels);
 }
 
 /** Strict violations; true when there is one. */
@@ -148,7 +148,7 @@ async function striktRood() {
   let rood = false;
   for (const [name, run] of Object.entries(strikt))
     for (const violation of await run()) {
-      console.error(`✗ ${name}: ${violation.key}\n  ${violation.message}\n  Komt nooit in ${BASELINE}.`);
+      console.error(`✗ ${name}: ${violation.key}\n  ${violation.message}\n  Never goes into ${BASELINE}.`);
       rood = true;
     }
   return rood;
@@ -161,14 +161,14 @@ async function check() {
   for (const [name, run] of Object.entries(checks)) {
     const { nieuw, opgelost } = compare(baseline[name] ?? [], await run());
     for (const violation of nieuw) console.error(`✗ ${name}: ${violation.key}\n  ${violation.message}`);
-    for (const key of opgelost) console.error(`✗ ${name}: opgelost maar nog in ${BASELINE}: ${key}`);
-    if (opgelost.length > 0) console.error('  Haal opgeloste overtredingen weg met `pnpm ratchet:update`.');
+    for (const key of opgelost) console.error(`✗ ${name}: fixed but still in ${BASELINE}: ${key}`);
+    if (opgelost.length > 0) console.error('  Remove fixed violations with `pnpm ratchet:update`.');
     failed ||= nieuw.length > 0 || opgelost.length > 0;
   }
   if (failed) process.exitCode = 1;
   else
     console.info(
-      `✓ ratchet: geen nieuwe of opgeloste overtredingen (${Object.keys(checks).join(', ')}); strikt: ${Object.keys(strikt).join(', ')}`,
+      `✓ ratchet: no new or fixed violations (${Object.keys(checks).join(', ')}); strict: ${Object.keys(strikt).join(', ')}`,
     );
 }
 

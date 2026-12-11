@@ -216,8 +216,8 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
 
 - **cloud-netwerkvorm/AC-14** — `gh api -X DELETE repos/o/r/git/refs/heads/%6Dain`, `…/git/refs%2Fheads%2F%6D%61%69%6E`,
   `…/git/refs/heads%252Fmain`, `gh api -X PATCH repos/o/r/git/%72efs/heads/MAIN -f sha=abc`,
-  `gh api -X POST repos/o/r/branches/main/rename -f new_name=oud` and `gh api repos/o/r/branches/%6Dain/rename -f new_name=oud`
-  and `gh api -X DELETE repos/o/r%3F/git/refs/heads/main` get for every role a `deny` with `deleting or moving main`; `…/heads/%6Dain-oud`, a rename of `feat%2Fx` and a
+  `gh api -X POST repos/o/r/branches/main/rename -f new_name=old` and `gh api repos/o/r/branches/%6Dain/rename -f new_name=old`
+  and `gh api -X DELETE repos/o/r%3F/git/refs/heads/main` get for every role a `deny` with `deleting or moving main`; `…/heads/%6Dain-old`, a rename of `feat%2Fx` and a
   GET on `branches/main/rename` do not. Test: `test/hooks/rolhek-netwerkvorm.test.ts`
 - **cloud-netwerkvorm/AC-15** — `mcp__plugin_engineering_github__push_files`, `mcp__github-enterprise__create_or_update_file` and
   `mcp__gh__delete_file` give, also with the name in `mcpLezen`, an `ask` for the main session and a `deny` for every subagent

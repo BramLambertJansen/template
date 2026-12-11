@@ -65,7 +65,7 @@ function fixture(config: string | null = JSON.stringify({ autoRunner: true })) {
   const root = temporaryRoot();
   git(root, ['init', '-q', '-b', 'main']);
   if (config !== null) write(root, '.claude/gates.json', config);
-  for (const file of HOST_FILES) write(root, file, '# Vertrouwde fixture; nooit uitvoeren.\n');
+  for (const file of HOST_FILES) write(root, file, '# Trusted fixture; never run.\n');
   write(root, 'test/example.test.ts', 'export const version = 1;\n');
   const base = commit(root);
   git(root, ['update-ref', 'refs/remotes/origin/main', base]);
@@ -74,7 +74,7 @@ function fixture(config: string | null = JSON.stringify({ autoRunner: true })) {
 }
 
 function change(root: string, options: { file: string; state: string; text?: string }): void {
-  write(root, options.file, options.text ?? '# Gewijzigde fixture; nooit uitvoeren.\n');
+  write(root, options.file, options.text ?? '# Changed fixture; never run.\n');
   if (options.state !== 'unstaged') git(root, ['add', '--', options.file]);
   if (options.state === 'committed') git(root, ['commit', '-q', '-m', 'test: changed fixture']);
 }
@@ -83,7 +83,7 @@ afterEach(() => {
   for (const root of ROOTS.splice(0)) rmSync(root, { recursive: true, force: true });
 });
 
-describe('automaticRunner: uitsluitend zelfstandige vaste runnercommando’s', () => {
+describe('automaticRunner: exclusively standalone fixed runner commands', () => {
   test.each([
     'pnpm test:db',
     'pnpm ui:check',
@@ -94,7 +94,7 @@ describe('automaticRunner: uitsluitend zelfstandige vaste runnercommando’s', (
     '  pnpm   test:db  ',
     ' pnpm  run   ui:check ',
     '\t pnpm run gate:slow \r\n',
-  ])('%j mag automatisch', (command) => {
+  ])('%j may run automatically', (command) => {
     expect(automaticRunner(command)).toBe(true);
   });
 
@@ -114,39 +114,39 @@ describe('automaticRunner: uitsluitend zelfstandige vaste runnercommando’s', (
     'CI=true pnpm test:db',
     'env pnpm test:db',
     'command pnpm test:db',
-    'pnpm test:db; echo klaar',
+    'pnpm test:db; echo done',
     'pnpm test:db;',
     'pnpm test:db && pnpm ui:check',
     'pnpm test:db || true',
     'pnpm test:db &',
     'pnpm test:db | cat',
-    'pnpm test:db > resultaat.txt',
+    'pnpm test:db > result.txt',
     'pnpm test:db 2>/dev/null',
-    'pnpm test:db < invoer.txt',
+    'pnpm test:db < input.txt',
     'pnpm test:db\npnpm ui:check',
     'pnpm\ttest:db',
     'pnpm "test:db"',
     "pnpm 'test:db'",
     '"pnpm test:db"',
     'pnpm test:db ""',
-    'pnpm test:db # commentaar',
+    'pnpm test:db # comment',
     'pnpm test:db$(echo extra)',
     'pnpm test:db`echo extra`',
     '(pnpm test:db)',
     'bash -c "pnpm test:db"',
-  ])('%j geeft geen automatische toestemming', (command) => {
+  ])('%j gives no automatic permission', (command) => {
     expect(automaticRunner(command)).toBe(false);
   });
 });
 
-describe('trustedRunner: toestemming en hostcode uit de echte vertrouwde Git-basis', () => {
-  test('een schone featurebranch met autoRunner true op origin/main is vertrouwd', () => {
+describe('trustedRunner: permission and host code from the real trusted Git base', () => {
+  test('a clean feature branch with autoRunner true on origin/main is trusted', () => {
     const { root } = fixture();
 
     expect(trustedRunner(root)).toBe(true);
   });
 
-  test('een tracked hostsymlink op origin/main blijft geweigerd bij een schone tree zonder hostdiff', () => {
+  test('a tracked host symlink on origin/main stays refused with a clean tree without a host diff', () => {
     const { root } = fixture();
     git(root, ['switch', '-q', 'main']);
     rmSync(path.join(root, '.npmrc'));
@@ -161,21 +161,21 @@ describe('trustedRunner: toestemming en hostcode uit de echte vertrouwde Git-bas
     expect(trustedRunner(root)).toBe(false);
   });
 
-  test.each(CHANGES)('een lokale autoRunner-vervalsing (%s) geeft geen recht als main false is', (state) => {
+  test.each(CHANGES)('a local autoRunner forgery (%s) gives no permission when main is false', (state) => {
     const { root } = fixture(JSON.stringify({ autoRunner: false }));
     change(root, { file: '.claude/gates.json', text: JSON.stringify({ autoRunner: true }), state });
 
     expect(trustedRunner(root)).toBe(false);
   });
 
-  test('een lokale gates-config bepaalt het recht niet wanneer de vertrouwde basis true is', () => {
+  test('a local gates config does not decide the permission when the trusted base is true', () => {
     const { root } = fixture();
     write(root, '.claude/gates.json', JSON.stringify({ autoRunner: false }));
 
     expect(trustedRunner(root)).toBe(true);
   });
 
-  test('intrekking op actuele origin/main geldt ook voor een branch op de oude toegestane basis', () => {
+  test('a withdrawal on the current origin/main also applies to a branch on the old allowed base', () => {
     const { root, base } = fixture();
     expect(trustedRunner(root)).toBe(true);
     git(root, ['switch', '-q', 'main']);
@@ -189,23 +189,23 @@ describe('trustedRunner: toestemming en hostcode uit de echte vertrouwde Git-bas
   });
 
   test.each([
-    { name: 'geen flag', config: '{}' },
+    { name: 'no flag', config: '{}' },
     { name: 'false', config: '{"autoRunner":false}' },
-    { name: 'true als tekst', config: '{"autoRunner":"true"}' },
-    { name: 'true als getal', config: '{"autoRunner":1}' },
-    { name: 'null als flag', config: '{"autoRunner":null}' },
-    { name: 'kapotte JSON', config: '{"autoRunner":true' },
+    { name: 'true as text', config: '{"autoRunner":"true"}' },
+    { name: 'true as a number', config: '{"autoRunner":1}' },
+    { name: 'null as flag', config: '{"autoRunner":null}' },
+    { name: 'broken JSON', config: '{"autoRunner":true' },
     { name: 'array', config: '[{"autoRunner":true}]' },
-    { name: 'nullconfig', config: 'null' },
-    { name: 'ontbrekende config', config: null },
-  ])('$name op de vertrouwde basis wordt geweigerd', ({ config }) => {
+    { name: 'null config', config: 'null' },
+    { name: 'missing config', config: null },
+  ])('$name on the trusted base is refused', ({ config }) => {
     const { root } = fixture(config);
 
     expect(trustedRunner(root)).toBe(false);
   });
 
   test.each(HOST_FILES.flatMap((file) => CHANGES.map((state) => ({ file, state }))))(
-    '$state wijziging aan $file trekt het recht in',
+    '$state change to $file withdraws the permission',
     ({ file, state }) => {
       const { root } = fixture();
       change(root, { file, state });
@@ -221,37 +221,37 @@ describe('trustedRunner: toestemming en hostcode uit de echte vertrouwde Git-bas
     'compose.override.yaml',
     'compose.local.yaml',
     'db/docker/new-host-file',
-  ])('untracked hostbestand %s wordt geweigerd', (file) => {
+  ])('untracked host file %s is refused', (file) => {
     const { root } = fixture();
-    write(root, file, '# Ongelezen bestand; nooit uitvoeren.\n');
+    write(root, file, '# Unread file; never run.\n');
 
     expect(trustedRunner(root)).toBe(false);
   });
 
-  test('een genegeerd ongetrackt hostbestand kan de vertrouwde runner niet aanvullen', () => {
+  test('an ignored untracked host file cannot supplement the trusted runner', () => {
     const { root } = fixture();
     write(root, '.git/info/exclude', 'compose.override.yaml\n');
-    write(root, 'compose.override.yaml', '# Genegeerde host-overlay; nooit uitvoeren.\n');
+    write(root, 'compose.override.yaml', '# Ignored host overlay; never run.\n');
 
     expect(git(root, ['status', '--porcelain', '--untracked-files=all', '--', 'compose.override.yaml'])).toBe('');
     expect(trustedRunner(root)).toBe(false);
   });
 
-  test.each(CHANGES)('een gewone testwijziging (%s) blokkeert de geïsoleerde runner niet', (state) => {
+  test.each(CHANGES)('an ordinary test change (%s) does not block the isolated runner', (state) => {
     const { root } = fixture();
     change(root, { file: 'test/example.test.ts', state });
 
     expect(trustedRunner(root)).toBe(true);
   });
 
-  test('een nieuw untracked testbestand blokkeert de geïsoleerde runner niet', () => {
+  test('a new untracked test file does not block the isolated runner', () => {
     const { root } = fixture();
     write(root, 'test/new.test.ts', 'export {};\n');
 
     expect(trustedRunner(root)).toBe(true);
   });
 
-  test.each(['unstaged', 'staged'])('verwijderen van hostcode (%s) trekt het recht in', (state) => {
+  test.each(['unstaged', 'staged'])('deleting host code (%s) withdraws the permission', (state) => {
     const { root } = fixture();
     rmSync(path.join(root, 'scripts/runner.sh'));
     if (state === 'staged') git(root, ['add', '--', 'scripts/runner.sh']);
@@ -259,7 +259,7 @@ describe('trustedRunner: toestemming en hostcode uit de echte vertrouwde Git-bas
     expect(trustedRunner(root)).toBe(false);
   });
 
-  test('hernoemen van hostcode buiten scripts trekt het recht in', () => {
+  test('renaming host code outside scripts withdraws the permission', () => {
     const { root } = fixture();
     git(root, ['mv', 'scripts/runner.sh', 'test/renamed-runner.sh']);
     commit(root);
@@ -267,21 +267,21 @@ describe('trustedRunner: toestemming en hostcode uit de echte vertrouwde Git-bas
     expect(trustedRunner(root)).toBe(false);
   });
 
-  test('zonder origin/main ontstaat geen runnerrecht', () => {
+  test('without origin/main no runner permission arises', () => {
     const { root } = fixture();
     git(root, ['update-ref', '-d', 'refs/remotes/origin/main']);
 
     expect(trustedRunner(root)).toBe(false);
   });
 
-  test('een map zonder Git-repository geeft geen runnerrecht', () => {
+  test('a directory without a Git repository gives no runner permission', () => {
     const root = temporaryRoot();
     write(root, '.claude/gates.json', JSON.stringify({ autoRunner: true }));
 
     expect(trustedRunner(root)).toBe(false);
   });
 
-  test('een context waarin git niet beschikbaar is geeft geen runnerrecht', () => {
+  test('a context in which git is not available gives no runner permission', () => {
     const { root } = fixture();
     const moduleUrl = pathToFileURL(path.resolve('rails/hooks/lib/runner-authority.mjs')).href;
     const source = `import { trustedRunner } from ${JSON.stringify(moduleUrl)}; process.stdout.write(String(trustedRunner(${JSON.stringify(root)})));`;
@@ -294,7 +294,7 @@ describe('trustedRunner: toestemming en hostcode uit de echte vertrouwde Git-bas
     expect(result).toBe('false');
   });
 
-  test('een schone gekoppelde worktree gebruikt dezelfde vertrouwde basis', () => {
+  test('a clean linked worktree uses the same trusted base', () => {
     const { root, base } = fixture();
     const worktree = temporaryRoot();
     git(root, ['worktree', 'add', '-q', '-b', 'feat/runner-worktree', worktree, base]);

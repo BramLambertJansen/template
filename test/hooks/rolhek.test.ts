@@ -66,64 +66,68 @@ const edit = (file: string, [from, to]: [string, string], agent?: string) => ({
   ...(agent === undefined ? {} : { agent_type: agent }),
 });
 
-describe('bestanden: hoofdsessie', () => {
+describe('files: main session', () => {
   test.each([
-    { name: 'gewone code', payload: write('src/web/features/a/page.tsx', 'x'), expected: 'allow' },
+    { name: 'ordinary code', payload: write('src/web/features/a/page.tsx', 'x'), expected: 'allow' },
     {
-      name: 'beschermd pad buiten voorReview → door, met melding',
+      name: 'protected path outside voorReview → passes, with a notice',
       payload: write('src/core/web/ui/x.tsx', 'x'),
       expected: 'context',
     },
     {
-      name: 'beschermd pad in voorReview → de eigenaar kiest',
+      name: 'protected path in voorReview → the owner chooses',
       payload: write('scripts/kit/x.mjs', 'x'),
       expected: 'ask',
     },
     {
-      name: 'nieuwe test is vrij',
+      name: 'a new test is free',
       payload: write('src/api/routes/b.test.ts', "test('x', () => {});"),
       expected: 'allow',
     },
-    { name: 'spec schrijven is vrij', payload: write('docs/specs/y.md', 'status: voorstel\n'), expected: 'allow' },
-    { name: 'gegenereerd bestand', payload: write('src/api/db/schema.ts', 'x'), expected: 'deny' },
-    { name: 'gecommitte migratie', payload: write('db/migrations/20261009000000_baseline.sql', 'x'), expected: 'deny' },
-    { name: 'nieuwe migratie', payload: write('db/migrations/20261011000000_x.sql', 'x'), expected: 'allow' },
+    { name: 'writing a spec is free', payload: write('docs/specs/y.md', 'status: voorstel\n'), expected: 'allow' },
+    { name: 'generated file', payload: write('src/api/db/schema.ts', 'x'), expected: 'deny' },
+    { name: 'committed migration', payload: write('db/migrations/20261009000000_baseline.sql', 'x'), expected: 'deny' },
+    { name: 'new migration', payload: write('db/migrations/20261011000000_x.sql', 'x'), expected: 'allow' },
     // CHANGED (ADR 0046 point 6): the main session may write an owner status; the owner's merge is the acceptance.
-    { name: 'spec zelf goedkeuren', payload: edit('docs/specs/x.md', ['voorstel', 'goedgekeurd']), expected: 'allow' },
-    { name: 'buiten de repo', payload: write('../elders.txt', 'x'), expected: 'allow' },
+    {
+      name: 'approving a spec yourself',
+      payload: edit('docs/specs/x.md', ['voorstel', 'goedgekeurd']),
+      expected: 'allow',
+    },
+    { name: 'outside the repo', payload: write('../elders.txt', 'x'), expected: 'allow' },
   ])('$name', ({ payload, expected }) => {
     expect(verdict(payload)).toBe(expected);
   });
 });
 
-describe('bestanden: package.json alleen op scripts', () => {
-  test('een dependency wijzigen is geen gate (dat bewaakt `ask` op pnpm add)', () => {
+describe('files: package.json only on scripts', () => {
+  test('changing a dependency is no gate (`ask` on pnpm add guards that)', () => {
     expect(verdict(edit('package.json', ['"a": "1"', '"a": "2"']))).toBe('allow');
   });
-  test('scripts wijzigen: hoofdsessie ask, developer deny', () => {
+  test('changing scripts: main session ask, developer deny', () => {
     const payload = edit('package.json', ['"lint": "eslint ."', '"lint": "true"']);
     expect([verdict(payload), verdict({ ...payload, agent_type: 'developer' })]).toStrictEqual(['ask', 'deny']);
   });
 });
 
-describe('bestaande tests', () => {
+describe('existing tests', () => {
   const file = 'src/api/routes/a.test.ts';
   test.each([
-    { name: 'wijzigen → melden', payload: edit(file, ["test('a'", "test('aa'"]), expected: 'context' },
-    { name: 'skippen', payload: edit(file, ["test('a'", "test.skip('a'"]), expected: 'ask' },
-    { name: 'een geval weghalen', payload: edit(file, ["test('b', () => {});\n", '']), expected: 'ask' },
-    { name: 'verwijderen via rm', payload: bash(`rm ${file}`), expected: 'ask' },
-    { name: 'omzeiling: git rm', payload: bash(`git rm -q ${file}`), expected: 'ask' },
-    { name: 'omzeiling: mv weg', payload: bash(`mv ${file} /tmp/a.ts`), expected: 'ask' },
-    { name: 'developer skipt', payload: edit(file, ["test('a'", "test.skip('a'"], 'developer'), expected: 'deny' },
+    { name: 'changing → notice', payload: edit(file, ["test('a'", "test('aa'"]), expected: 'context' },
+    { name: 'skipping', payload: edit(file, ["test('a'", "test.skip('a'"]), expected: 'ask' },
+    { name: 'removing a case', payload: edit(file, ["test('b', () => {});\n", '']), expected: 'ask' },
+    { name: 'deleting via rm', payload: bash(`rm ${file}`), expected: 'ask' },
+    { name: 'bypass: git rm', payload: bash(`git rm -q ${file}`), expected: 'ask' },
+    { name: 'bypass: mv away', payload: bash(`mv ${file} /tmp/a.ts`), expected: 'ask' },
+    { name: 'developer skips', payload: edit(file, ["test('a'", "test.skip('a'"], 'developer'), expected: 'deny' },
   ])('$name', ({ payload, expected }) => {
     expect(verdict(payload)).toBe(expected);
   });
 });
 
-describe('rollen', () => {
+describe('roles', () => {
   test.each([
-    { name: 'tester in testpad', payload: write('test/x.test.ts', 'x', 'tester'), expected: 'allow' },
+    { name: 'tester in a test path', payload: write('test/x.test.ts', 'x', 'tester'), expected: 'allow' },
     { name: 'tester in code', payload: write('src/api/x.ts', 'x', 'tester'), expected: 'deny' },
     {
       name: 'architect in spec',
@@ -131,94 +135,94 @@ describe('rollen', () => {
       expected: 'allow',
     },
     {
-      name: 'architect keurt een spec goed (ADR 0046 punt 6)',
+      name: 'architect approves a spec (ADR 0046 point 6)',
       payload: edit('docs/specs/x.md', ['voorstel', 'goedgekeurd'], 'architect'),
       expected: 'allow',
     },
     {
-      name: 'developer keurt een spec niet goed',
+      name: 'developer does not approve a spec',
       payload: edit('docs/specs/x.md', ['voorstel', 'goedgekeurd'], 'developer'),
       expected: 'deny',
     },
     {
-      name: 'tester keurt een spec niet goed',
+      name: 'tester does not approve a spec',
       payload: edit('docs/specs/x.md', ['voorstel', 'goedgekeurd'], 'tester'),
       expected: 'deny',
     },
     { name: 'architect in code', payload: write('src/api/x.ts', 'x', 'architect'), expected: 'deny' },
     { name: 'docs in docs/', payload: write('docs/gouden-pad.md', 'x', 'docs'), expected: 'allow' },
-    { name: 'reviewer schrijft niets', payload: write('docs/x.md', 'x', 'reviewer'), expected: 'deny' },
+    { name: 'reviewer writes nothing', payload: write('docs/x.md', 'x', 'reviewer'), expected: 'deny' },
     {
-      name: 'developer op beschermd pad buiten voorReview',
+      name: 'developer on a protected path outside voorReview',
       payload: write('src/core/x.ts', 'x', 'developer'),
       expected: 'context',
     },
     {
-      name: 'developer op beschermd pad in voorReview',
+      name: 'developer on a protected path in voorReview',
       payload: write('scripts/kit/x.mjs', 'x', 'developer'),
       expected: 'deny',
     },
     {
-      name: 'onbekende subagent telt als developer',
+      name: 'unknown subagent counts as developer',
       payload: write('scripts/kit/x.mjs', 'x', 'Explore'),
       expected: 'deny',
     },
-    { name: 'reviewer leest', payload: bash('git diff main...HEAD', 'reviewer'), expected: 'allow' },
-    { name: 'reviewer draait checks', payload: bash('pnpm gate:fast', 'reviewer'), expected: 'allow' },
+    { name: 'reviewer reads', payload: bash('git diff main...HEAD', 'reviewer'), expected: 'allow' },
+    { name: 'reviewer runs checks', payload: bash('pnpm gate:fast', 'reviewer'), expected: 'allow' },
     { name: 'reviewer: gh pr view', payload: bash('gh pr view 12', 'reviewer'), expected: 'allow' },
-    { name: 'reviewer: iets anders', payload: bash('node -e 1', 'reviewer'), expected: 'deny' },
-    { name: 'reviewer: tweede commando', payload: bash('git status && touch a', 'reviewer'), expected: 'deny' },
+    { name: 'reviewer: something else', payload: bash('node -e 1', 'reviewer'), expected: 'deny' },
+    { name: 'reviewer: second command', payload: bash('git status && touch a', 'reviewer'), expected: 'deny' },
   ])('$name', ({ payload, expected }) => {
     expect(verdict(payload)).toBe(expected);
   });
 });
 
-describe('Bash: schrijfdoelen', () => {
+describe('Bash: write targets', () => {
   test.each([
-    { name: 'redirect naar beschermd pad in voorReview', command: 'echo x > scripts/x.ts', expected: 'ask' },
-    { name: 'redirect naar beschermd pad buiten voorReview', command: 'echo x > src/core/x.ts', expected: 'context' },
-    { name: 'redirect met aanhalingstekens', command: 'echo x > "scripts/x.ts"', expected: 'ask' },
+    { name: 'redirect to a protected path in voorReview', command: 'echo x > scripts/x.ts', expected: 'ask' },
+    { name: 'redirect to a protected path outside voorReview', command: 'echo x > src/core/x.ts', expected: 'context' },
+    { name: 'redirect with quotes', command: 'echo x > "scripts/x.ts"', expected: 'ask' },
     { name: 'append via tee', command: 'echo x | tee -a scripts/a.sh', expected: 'ask' },
     { name: 'sed -i', command: "sed -i 's/a/b/' AGENTS.md", expected: 'ask' },
-    { name: 'cp naar een beschermde map in voorReview', command: 'cp x.ts scripts/', expected: 'ask' },
-    { name: 'cp naar een beschermde map buiten voorReview', command: 'cp x.ts src/core/', expected: 'context' },
-    { name: 'git checkout -- pad', command: 'git checkout -- eslint.config.js', expected: 'ask' },
+    { name: 'cp to a protected directory in voorReview', command: 'cp x.ts scripts/', expected: 'ask' },
+    { name: 'cp to a protected directory outside voorReview', command: 'cp x.ts src/core/', expected: 'context' },
+    { name: 'git checkout -- path', command: 'git checkout -- eslint.config.js', expected: 'ask' },
     {
-      name: 'heredoc naar gegenereerd bestand',
+      name: 'heredoc to a generated file',
       command: "cat > src/api/db/schema.ts <<'EOF'\nx\nEOF",
       expected: 'deny',
     },
     {
-      name: 'heredoc-tekst is geen commando',
+      name: 'heredoc text is not a command',
       command: "cat > notes.md <<'EOF'\nrm src/core/x.ts > AGENTS.md\nEOF",
       expected: 'allow',
     },
-    { name: 'tweede commando na een leesvorm', command: 'cat AGENTS.md; echo x > AGENTS.md', expected: 'ask' },
-    { name: 'naar /dev/null en stderr', command: 'pnpm lint > /dev/null 2>&1', expected: 'allow' },
-    { name: 'gewoon lezen', command: 'cat src/core/web/ui/button.tsx | head', expected: 'allow' },
+    { name: 'second command after a read form', command: 'cat AGENTS.md; echo x > AGENTS.md', expected: 'ask' },
+    { name: 'to /dev/null and stderr', command: 'pnpm lint > /dev/null 2>&1', expected: 'allow' },
+    { name: 'plain reading', command: 'cat src/core/web/ui/button.tsx | head', expected: 'allow' },
   ])('$name', ({ command, expected }) => {
     expect(verdict(bash(command))).toBe(expected);
   });
 });
 
-describe('Bash: altijd verboden', () => {
+describe('Bash: always forbidden', () => {
   test.each([
-    { name: 'push naar main', command: 'git push origin main' },
+    { name: 'push to main', command: 'git push origin main' },
     { name: 'push HEAD:main', command: 'git push origin HEAD:main' },
     { name: 'push refs/heads/main', command: 'git push origin +refs/heads/main' },
     { name: 'push --mirror', command: 'git push --mirror' },
     { name: '--no-verify', command: 'git commit --no-verify -m x' },
-    { name: 'commit -n in een cluster', command: 'git commit -anm x' },
+    { name: 'commit -n in a cluster', command: 'git commit -anm x' },
     { name: 'LEFTHOOK=0', command: 'LEFTHOOK=0 git commit -m x' },
     { name: 'export LEFTHOOK', command: 'export LEFTHOOK=0 && git commit -m x' },
-    { name: 'core.hooksPath zetten', command: 'git config core.hooksPath /tmp' },
+    { name: 'setting core.hooksPath', command: 'git config core.hooksPath /tmp' },
     { name: 'git -c core.hooksPath', command: 'git -c core.hooksPath=/dev/null commit -m x' },
     { name: 'gh pr review', command: 'gh pr review 12 --approve' },
     { name: 'label gate-wijziging', command: 'gh pr edit 12 --add-label gate-wijziging' },
-    { name: 'gh api status zetten', command: 'gh api repos/o/r/statuses/abc -f state=success' },
+    { name: 'gh api setting a status', command: 'gh api repos/o/r/statuses/abc -f state=success' },
     { name: 'gh api review', command: 'gh api -X POST repos/o/r/pulls/1/reviews' },
     {
-      name: 'graphql-mutatie',
+      name: 'graphql mutation',
       command: "gh api graphql -f query='mutation { addPullRequestReview(input: {}) { clientMutationId } }'",
     },
   ])('$name', ({ command }) => {
@@ -226,7 +230,7 @@ describe('Bash: altijd verboden', () => {
   });
 
   // cloud-netwerkvorm (OV-5): `git push` without a refspec is not the form `git push origin HEAD`; was ['deny', 'allow'].
-  test('push zonder refspec: verboden op main, en op een feature-branch (netwerkvorm)', () => {
+  test('push without a refspec: forbidden on main, and on a feature branch (network form)', () => {
     expect([
       verdictMetNetwerkvormen(bash('git push'), 'main'),
       verdictMetNetwerkvormen(bash('git push'), 'feat/x'),
@@ -234,21 +238,21 @@ describe('Bash: altijd verboden', () => {
   });
 
   test.each([
-    { name: 'commit -m met "-n" in de tekst', command: 'git commit -m "fix -n bug"' },
-    { name: 'core.hooksPath lezen', command: 'git config --get core.hooksPath' },
-    { name: 'gh api lezen', command: 'gh api repos/o/r/pulls/1/reviews' },
+    { name: 'commit -m with "-n" in the text', command: 'git commit -m "fix -n bug"' },
+    { name: 'reading core.hooksPath', command: 'git config --get core.hooksPath' },
+    { name: 'gh api reading', command: 'gh api repos/o/r/pulls/1/reviews' },
     { name: 'gh pr view', command: 'gh pr view 12 --json labels' },
-  ])('mag: $name', ({ command }) => {
+  ])('allowed: $name', ({ command }) => {
     expect(verdict(bash(command))).toBe('allow');
   });
 
   // cloud-netwerkvorm (OV-5): was 'mag: push naar een feature-branch'; `git push -u origin …` is not `git push origin HEAD`.
-  test('push naar een feature-branch met upstream: deny (netwerkvorm)', () => {
+  test('push to a feature branch with upstream: deny (network form)', () => {
     expect(verdictMetNetwerkvormen(bash('git push -u origin feat/main-menu'))).toBe('deny');
   });
 });
 
-describe('Bash: alleen de hoofdsessie', () => {
+describe('Bash: only the main session', () => {
   test.each<{ name: string; command: string; expected?: string[] }>([
     { name: 'push', command: 'git push -u origin feat/x' },
     { name: 'merge', command: 'git merge origin/main' },
@@ -260,12 +264,12 @@ describe('Bash: alleen de hoofdsessie', () => {
     { name: 'new:resource', command: 'pnpm new:resource invoices --rollen user' },
     { name: 'new:resource via run', command: 'pnpm run new:resource invoices' },
     { name: 'new:resource via node', command: 'node scripts/kit/new-resource.mjs invoices' },
-  ])('subagent: $name verboden', ({ command, expected }) => {
+  ])('subagent: $name forbidden', ({ command, expected }) => {
     expect([verdict(bash(command)), verdict(bash(command, 'developer'))]).toStrictEqual(expected ?? ['allow', 'deny']);
   });
 });
 
-test('globMatch: * binnen één map, ** over mappen heen', () => {
+test('globMatch: * within one directory, ** across directories', () => {
   expect([
     globMatch('src/core/**', 'src/core/web/ui/a.tsx'),
     globMatch('**/*.test.*', 'a.test.ts'),
@@ -276,12 +280,12 @@ test('globMatch: * binnen één map, ** over mappen heen', () => {
   ]).toStrictEqual([true, true, true, true, false, true]);
 });
 
-test('loadConfig: een ontbrekende sleutel is een fout (de hook faalt dan dicht)', () => {
+test('loadConfig: a missing key is an error (the hook then fails closed)', () => {
   expect(() => loadConfig('{"gates": []}')).toThrow('testpaden');
 });
 
 // WS-06: MCP tools under the role gate. Assumption: the read list is `config.mcpLezen` (from .claude/gates.json via loadConfig).
-describe('MCP-tools (WS-06)', () => {
+describe('MCP tools (WS-06)', () => {
   const READ_ONLY = 'mcp__claude_ai_Vercel__list_projects';
   const mcp = (tool: string, agent?: string) => ({
     tool_name: tool,
@@ -295,7 +299,7 @@ describe('MCP-tools (WS-06)', () => {
     return decision.ask.length > 0 ? 'ask' : 'allow';
   };
 
-  test('gates.json: mcpLezen is standaard een lege lijst', () => {
+  test('gates.json: mcpLezen is an empty list by default', () => {
     expect(Object.entries(config).find(([key]) => key === 'mcpLezen')?.[1]).toStrictEqual([]);
   });
 
@@ -303,54 +307,54 @@ describe('MCP-tools (WS-06)', () => {
     { name: 'developer', payload: mcp('mcp__Supabase__execute_sql', 'developer'), expected: 'deny' },
     { name: 'tester', payload: mcp('mcp__Supabase__execute_sql', 'tester'), expected: 'deny' },
     { name: 'reviewer', payload: mcp('mcp__Supabase__execute_sql', 'reviewer'), expected: 'deny' },
-    { name: 'onbekende subagent', payload: mcp('mcp__Supabase__execute_sql', 'Explore'), expected: 'deny' },
-    { name: 'hoofdsessie → de eigenaar kiest', payload: mcp('mcp__Supabase__execute_sql'), expected: 'ask' },
+    { name: 'unknown subagent', payload: mcp('mcp__Supabase__execute_sql', 'Explore'), expected: 'deny' },
+    { name: 'main session → the owner chooses', payload: mcp('mcp__Supabase__execute_sql'), expected: 'ask' },
     {
-      name: 'claude.ai-connector, subagent',
+      name: 'claude.ai connector, subagent',
       payload: mcp('mcp__claude_ai_Supabase__apply_migration', 'developer'),
       expected: 'deny',
     },
     {
-      name: 'plugin-server, hoofdsessie',
+      name: 'plugin server, main session',
       payload: mcp('mcp__plugin_design_figma__get_screenshot'),
       expected: 'ask',
     },
-  ])('niet in mcpLezen: $name', ({ payload, expected }) => {
+  ])('not in mcpLezen: $name', ({ payload, expected }) => {
     expect(verdict(payload)).toBe(expected);
     expect(withReadList(payload)).toBe(expected);
   });
 
   test.each([
-    { name: 'hoofdsessie', payload: mcp(READ_ONLY) },
+    { name: 'main session', payload: mcp(READ_ONLY) },
     { name: 'developer', payload: mcp(READ_ONLY, 'developer') },
     { name: 'tester', payload: mcp(READ_ONLY, 'tester') },
-  ])('in mcpLezen: $name mag door', ({ payload }) => {
+  ])('in mcpLezen: $name passes', ({ payload }) => {
     expect(withReadList(payload)).toBe('allow');
   });
 
   test.each([
-    { name: 'langere naam', tool: `${READ_ONLY}_and_delete` },
-    { name: 'korter', tool: 'mcp__claude_ai_Vercel__list_project' },
-    { name: 'andere tool, zelfde server', tool: 'mcp__claude_ai_Vercel__delete_project' },
-  ])('exacte match: $tool ($name) is niet vrijgegeven', ({ tool }) => {
+    { name: 'longer name', tool: `${READ_ONLY}_and_delete` },
+    { name: 'shorter', tool: 'mcp__claude_ai_Vercel__list_project' },
+    { name: 'other tool, same server', tool: 'mcp__claude_ai_Vercel__delete_project' },
+  ])('exact match: $tool ($name) is not released', ({ tool }) => {
     expect([withReadList(mcp(tool)), withReadList(mcp(tool, 'developer'))]).toStrictEqual(['ask', 'deny']);
   });
 
-  test('een gewone tool of een naam zonder mcp__-prefix wordt niet geraakt', () => {
+  test('an ordinary tool or a name without the mcp__ prefix is not affected', () => {
     expect([verdict(mcp('Read', 'tester')), verdict(mcp('xmcp__a__b', 'tester'))]).toStrictEqual(['allow', 'allow']);
   });
 });
 
 // WS-04 point 3: merging and force-push are closed for every role, the main session included (no agent_type). The old
 // rule stopped only a subagent; for the main session a permission rule was the only boundary.
-describe('WS-04: merge en force-push voor elke rol verboden', () => {
+describe('WS-04: merge and force-push forbidden for every role', () => {
   const merges = [
     { name: 'gh pr merge', command: 'gh pr merge 12' },
     { name: 'gh pr merge --auto --squash', command: 'gh pr merge --auto --squash' },
-    { name: 'gh pr merge met -R', command: 'gh pr merge 12 -R o/r --squash' },
-    { name: 'gh api …/merge met -X PUT', command: 'gh api -X PUT repos/o/r/pulls/1/merge' },
+    { name: 'gh pr merge with -R', command: 'gh pr merge 12 -R o/r --squash' },
+    { name: 'gh api …/merge with -X PUT', command: 'gh api -X PUT repos/o/r/pulls/1/merge' },
     {
-      name: 'gh api …/merge met --method PUT',
+      name: 'gh api …/merge with --method PUT',
       command: 'gh api --method PUT repos/o/r/pulls/1/merge -f merge_method=squash',
     },
     { name: 'gh api …/auto-merge', command: 'gh api -X PUT repos/o/r/pulls/1/auto-merge' },
@@ -371,12 +375,12 @@ describe('WS-04: merge en force-push voor elke rol verboden', () => {
     { name: '--force-with-lease', command: 'git push --force-with-lease origin feat/x' },
     { name: '--force-with-lease=ref:sha', command: 'git push --force-with-lease=main:abc origin feat/x' },
     { name: '--force-if-includes', command: 'git push --force-with-lease --force-if-includes origin feat/x' },
-    { name: 'refspec met +', command: 'git push origin +HEAD:feat' },
+    { name: 'refspec with +', command: 'git push origin +HEAD:feat' },
     { name: 'cluster -fu', command: 'git push -fu origin feat' },
     { name: 'cluster -uf', command: 'git push -uf origin feat' },
   ];
 
-  test.each([...merges, ...forcePushes])('hoofdsessie: $name → deny', ({ command }) => {
+  test.each([...merges, ...forcePushes])('main session: $name → deny', ({ command }) => {
     expect(verdict(bash(command))).toBe('deny');
   });
 
@@ -386,13 +390,13 @@ describe('WS-04: merge en force-push voor elke rol verboden', () => {
 
   // Git accepts abbreviated long options (--forc, --force-w, ...) as force-push.
   const abbreviated = [
-    { name: 'afgekort --forc', command: 'git push --forc origin feat' },
-    { name: 'afgekort --force-w', command: 'git push --force-w origin feat' },
-    { name: 'afgekort --force-wi=ref:sha', command: 'git push --force-wi=main:abc origin feat' },
-    { name: 'afgekort --force-i', command: 'git push --force-i origin feat' },
+    { name: 'abbreviated --forc', command: 'git push --forc origin feat' },
+    { name: 'abbreviated --force-w', command: 'git push --force-w origin feat' },
+    { name: 'abbreviated --force-wi=ref:sha', command: 'git push --force-wi=main:abc origin feat' },
+    { name: 'abbreviated --force-i', command: 'git push --force-i origin feat' },
   ];
 
-  test.each(abbreviated)('hoofdsessie: $name → deny', ({ command }) => {
+  test.each(abbreviated)('main session: $name → deny', ({ command }) => {
     expect(verdict(bash(command))).toBe('deny');
   });
 
@@ -402,7 +406,7 @@ describe('WS-04: merge en force-push voor elke rol verboden', () => {
 
   // cloud-netwerkvorm (OV-5): --follow-tags is still no force (the force rule does not refuse), but the form is not
   // `git push origin HEAD`; was 'allow'.
-  test('regressie hoofdsessie: --follow-tags is geen force, maar buiten de netwerkvorm: deny', () => {
+  test('regression main session: --follow-tags is no force, but outside the network form: deny', () => {
     expect(verdictMetNetwerkvormen(bash('git push --follow-tags origin feat'))).toBe('deny');
   });
 
@@ -413,7 +417,7 @@ describe('WS-04: merge en force-push voor elke rol verboden', () => {
     { name: 'env X=1 git push --force', command: 'env X=1 git push --force origin feat' },
     { name: 'git -C sub push --force', command: 'git -C sub push --force origin feat' },
     { name: 'command gh pr merge', command: 'command gh pr merge 1' },
-  ])('regressie hoofdsessie: $name → deny', ({ command }) => {
+  ])('regression main session: $name → deny', ({ command }) => {
     expect(verdict(bash(command))).toBe('deny');
   });
 
@@ -422,8 +426,8 @@ describe('WS-04: merge en force-push voor elke rol verboden', () => {
     { name: 'gh pr create', command: 'gh pr create --title x --body y' },
     { name: 'gh pr view', command: 'gh pr view 1' },
     { name: 'gh pr checks', command: 'gh pr checks 1' },
-    { name: 'gh api GET op een pull', command: 'gh api repos/o/r/pulls/1' },
-  ])('regressie hoofdsessie mag: $name', ({ command }) => {
+    { name: 'gh api GET on a pull', command: 'gh api repos/o/r/pulls/1' },
+  ])('regression main session allowed: $name', ({ command }) => {
     expect(verdict(bash(command))).toBe('allow');
   });
 
@@ -431,7 +435,7 @@ describe('WS-04: merge en force-push voor elke rol verboden', () => {
   test.each([
     { name: 'git push origin HEAD:feat', command: 'git push origin HEAD:feat' },
     { name: 'git push -u origin feat', command: 'git push -u origin feat' },
-  ])('regressie hoofdsessie: $name → deny (netwerkvorm)', ({ command }) => {
+  ])('regression main session: $name → deny (network form)', ({ command }) => {
     expect(verdictMetNetwerkvormen(bash(command))).toBe('deny');
   });
 });

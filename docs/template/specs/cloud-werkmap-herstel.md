@@ -70,11 +70,11 @@ The scripts read `cloud` as `process.env['CLAUDE_CODE_REMOTE'] === 'true'`.
 Texts verbatim:
 
 - The existing message in the main checkout outside the cloud stays:
-  `✗ worktree-install geweigerd: dit is de hoofdcheckout; die richt de eigenaar in met scripts/bootstrap.sh (docs/ENVIRONMENT.md)`.
-- Usage message: `Gebruik: pnpm pr:verify <nummer> [--watch] [--zonder-werkmap]`.
-- `--zonder-werkmap` outside the cloud: `--zonder-werkmap werkt alleen in een cloudsessie (CLAUDE_CODE_REMOTE=true)`.
-- First output line with `--zonder-werkmap`: `PR #<nr> · <sha> (alleen CI-bewijs op de PR-head; werkmap niet getoetst)`.
-- Deviating PR with `--zonder-werkmap`: `PR, branch of head wijkt af van de gecontroleerde commit; bewijs opnieuw ophalen`.
+  `✗ worktree-install refused: this is the main checkout; the owner sets it up with scripts/bootstrap.sh (docs/ENVIRONMENT.md)`.
+- Usage message: `Usage: pnpm pr:verify <nummer> [--watch] [--zonder-werkmap]`.
+- `--zonder-werkmap` outside the cloud: `--zonder-werkmap works only in a cloud session (CLAUDE_CODE_REMOTE=true)`.
+- First output line with `--zonder-werkmap`: `PR #<nr> · <sha> (only CI evidence on the PR head; working tree not checked)`.
+- Deviating PR with `--zonder-werkmap`: `PR, branch or head differs from the checked commit; fetch the evidence again`.
 
 ## Acceptance criteria
 
@@ -104,9 +104,9 @@ Texts verbatim:
 - **cloud-werkmap-herstel/AC-8**: Given `pr:verify` as a subprocess with a `gh` stub on `PATH`, in the shape of
   `test/scripts/pr-verify-diagnostics.test.ts`. (a) With `CLAUDE_CODE_REMOTE=true` and `--zonder-werkmap`: if the stub gives
   another head SHA on a later read of the PR, the script ends with the deviation message and exit 1, never with
-  green. (b) With `--zonder-werkmap` and a dirty worktree the output starts with the header line "werkmap niet getoetst". (c)
+  green. (b) With `--zonder-werkmap` and a dirty worktree the output starts with the header line "working tree not checked". (c)
   Without `CLAUDE_CODE_REMOTE`, `--zonder-werkmap` gives the cloud message and exit 1. (d) If the PR gives a head SHA without
-  a valid shape, the script ends with `Geen vertrouwde verplichte checks of geldige commit` and exit 1.
+  a valid shape, the script ends with `No trusted required checks or valid commit` and exit 1.
   Test: `test/scripts/cloud-werkmap-herstel-cli.test.ts`
 - **cloud-werkmap-herstel/AC-9**: Given a git fixture as the main checkout with a merge in progress (`MERGE_HEAD` exists), in which
   `package.json` and `pnpm-lock.yaml` in the worktree are equal to the version in `MERGE_HEAD` but differ from HEAD. When
@@ -123,7 +123,7 @@ Texts verbatim:
 | Cloud, existing `node_modules` from another store | install removes and fills the directory without a TTY prompt (AC-3) |
 | Cloud, linked worktree | unchanged, plus the flag from AC-3 |
 | `--zonder-werkmap`: the head SHA is fixed at the start | before and after every check round (also with `--watch`) `prHeadKlopt`; on `false` the deviation message |
-| `--zonder-werkmap` with a head SHA without a valid shape | `verifyZonderWerkmap` checks the shape before the first check round: existing error `Geen vertrouwde verplichte checks of geldige commit` (AC-8) |
+| `--zonder-werkmap` with a head SHA without a valid shape | `verifyZonderWerkmap` checks the shape before the first check round: existing error `No trusted required checks or valid commit` (AC-8) |
 | Cloud, merge in progress: a managed file is missing in the worktree and in `MERGE_HEAD`, but is in HEAD | does not count as changed: the worktree is equal to the deletion from the merge (AC-9) |
 | Merge in progress outside the cloud (also in a linked worktree) | `MERGE_HEAD` does not count; only HEAD, as before (AC-9) |
 | `CLAUDE_CODE_REMOTE=true` set locally | the script behaves as in the cloud. This is a process boundary that no check enforces (R-ROLE-05, owner decision 24 November 2026); a role gate refusal of that assignment is a roadmap item |

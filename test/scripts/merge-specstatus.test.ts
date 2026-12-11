@@ -12,7 +12,7 @@ const MAIN = 'b'.repeat(40);
 const ACTIONS = 15368;
 const VEREIST = ['gate:fast', 'check-core'];
 const FILES = `repos/${REPO}/pulls/7/files`;
-const NIET_TE_LEZEN = 'de bestanden van de PR of de padtabel op main zijn niet te lezen: de eigenaar voegt samen';
+const NIET_TE_LEZEN = 'the files of the PR or the path table on main cannot be read: the owner lands it';
 const b64 = (waarde: unknown) => Buffer.from(JSON.stringify(waarde)).toString('base64');
 
 const PATCH_STATUS = '@@ -1,4 +1,4 @@\n ---\n-status: voorstel\n+status: goedgekeurd # #796\n namespace: x';
@@ -264,7 +264,7 @@ const spec = (filename: string, patch: string | null = '+status: goedgekeurd') =
   ...(patch === null ? {} : { patch }),
 });
 
-const SPEC_REDEN = (paden: string) => `wijzigt de statusregel van een spec (${paden}): de eigenaar voegt samen`;
+const SPEC_REDEN = (paden: string) => `changes the status line of a spec (${paden}): the owner lands it`;
 
 describe('agent-samenvoegen/AC-12 beoordeelMerge', () => {
   test('agent-samenvoegen/AC-12: app, alleen een spec met +status: goedgekeurd geeft precies de specreden', () => {
@@ -313,7 +313,7 @@ describe('agent-samenvoegen/AC-12 beoordeelMerge', () => {
       ),
     );
 
-    expect(uit).toEqual([SPEC_REDEN(`${namen.slice(0, 5).join(', ')}, en 2 meer`)]);
+    expect(uit).toEqual([SPEC_REDEN(`${namen.slice(0, 5).join(', ')}, and 2 more`)]);
   });
 
   test('agent-samenvoegen/AC-12: precies vijf specs noemt ze allemaal zonder , en meer', () => {
@@ -357,14 +357,14 @@ describe('agent-samenvoegen/AC-12 beoordeelMerge', () => {
 
   test('agent-samenvoegen/AC-12: template, een spec-PR geeft beide redenen: eerst de padtoets, dan de specstatus', () => {
     expect(redenen(wereld(TEMPLATE, [spec('docs/specs/x.md')]))).toEqual([
-      'raakt een beschermd pad (docs/specs/x.md): de eigenaar voegt samen',
+      'touches a protected path (docs/specs/x.md): the owner lands it',
       SPEC_REDEN('docs/specs/x.md'),
     ]);
   });
 
   test('agent-samenvoegen/AC-12: template, een spec zonder statusregel geeft alleen de padtoets', () => {
     expect(redenen(wereld(TEMPLATE, [spec('docs/specs/x.md', PATCH_TEKST)]))).toEqual([
-      'raakt een beschermd pad (docs/specs/x.md): de eigenaar voegt samen',
+      'touches a protected path (docs/specs/x.md): the owner lands it',
     ]);
   });
 

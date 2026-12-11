@@ -30,14 +30,14 @@ export function leesOnderdrukkingen(tekst) {
   try {
     data = JSON.parse(tekst);
   } catch {
-    return { onderdrukkingen, fouten: ['geen geldige JSON'] };
+    return { onderdrukkingen, fouten: ['no valid JSON'] };
   }
-  if (!isObject(data)) return { onderdrukkingen, fouten: ['geen object'] };
+  if (!isObject(data)) return { onderdrukkingen, fouten: ['no object'] };
   /** @type {string[]} */
   const fouten = [];
   for (const [bestand, regels] of Object.entries(data)) {
     if (!isObject(regels)) {
-      fouten.push(`${bestand}: geen object`);
+      fouten.push(`${bestand}: no object`);
       continue;
     }
     /** @type {Map<string, number>} */
@@ -45,7 +45,7 @@ export function leesOnderdrukkingen(tekst) {
     for (const [regel, waarde] of Object.entries(regels)) {
       const count = isObject(waarde) ? waarde['count'] : undefined;
       if (typeof count === 'number' && Number.isInteger(count) && count >= 0) perRegel.set(regel, count);
-      else fouten.push(`${bestand} → ${regel}: count is geen geheel getal ≥ 0`);
+      else fouten.push(`${bestand} → ${regel}: count is no whole number ≥ 0`);
     }
     onderdrukkingen.set(bestand, perRegel);
   }
@@ -110,7 +110,7 @@ export function onderdrukkingViolations({ basis, nu, hernoemd = new Map(), confi
       .map(([regel, aantal]) =>
         fout(
           `groei:${regel}:${bestand}`,
-          `${BESTAND}: ${bestand} → ${regel} van ${String(toegestaan(bestand, regel))} naar ${String(aantal)}; los de nieuwe overtreding op in plaats van haar te onderdrukken. Komt nooit in .kit/baseline.json`,
+          `${BESTAND}: ${bestand} → ${regel} from ${String(toegestaan(bestand, regel))} to ${String(aantal)}; fix the new violation instead of suppressing it. Never goes into .kit/baseline.json`,
         ),
       ),
   );
@@ -130,11 +130,11 @@ export function onderdrukkingMeldingen({ basis, nu, gewijzigd, config = { basis:
     .filter(([regel, aantal]) => aantal > (toen.get(regel) ?? 0) && ingevoerd(regel, config))
     .map(
       ([regel, aantal]) =>
-        `let op: ${BESTAND}: deze PR voert lintregel ${regel} in met ${String(aantal)} onderdrukkingen; noem ze per bestand in de PR (onderdrukkingen-ratchet/AC-2)`,
+        `note: ${BESTAND}: this PR introduces lint rule ${regel} with ${String(aantal)} suppressions; name them per file in the PR (onderdrukkingen-ratchet/AC-2)`,
     );
   const stand = [...new Set([...som.keys(), ...toen.keys()])]
     .sort((a, b) => a.localeCompare(b))
-    .map((regel) => `${regel} ${String(som.get(regel) ?? 0)} (basis ${String(toen.get(regel) ?? 0)})`);
+    .map((regel) => `${regel} ${String(som.get(regel) ?? 0)} (base ${String(toen.get(regel) ?? 0)})`);
   const opruimbaar = gewijzigd.flatMap((bestand) =>
     [...(huidig.get(bestand) ?? new Map())]
       .filter(([, aantal]) => aantal > 0)
@@ -142,9 +142,9 @@ export function onderdrukkingMeldingen({ basis, nu, gewijzigd, config = { basis:
   );
   return [
     ...nieuw,
-    ...(stand.length > 0 ? [`${BESTAND}: ${stand.join(', ')}; doel per lintregel in docs/roadmap.md`] : []),
+    ...(stand.length > 0 ? [`${BESTAND}: ${stand.join(', ')}; target per lint rule in docs/roadmap.md`] : []),
     ...(opruimbaar.length > 0
-      ? [`${BESTAND}: deze PR raakt bestanden met onderdrukkingen, ruim ze op als het kan: ${opruimbaar.join('; ')}`]
+      ? [`${BESTAND}: this PR touches files with suppressions, clean them up if possible: ${opruimbaar.join('; ')}`]
       : []),
   ];
 }
@@ -201,9 +201,9 @@ function uitGit(root) {
 export function onderdrukkingenUitGit(root, inCi) {
   const stand = uitGit(root);
   // Without a base red locally and in CI (spec gate-basis); an invalid file on the base only in CI (AC-3).
-  const geenBasis = stand.fout === null ? [] : [fout('geen-basis', `de ratchet op ${BESTAND}: ${stand.fout}`)];
+  const geenBasis = stand.fout === null ? [] : [fout('geen-basis', `the ratchet on ${BESTAND}: ${stand.fout}`)];
   const ongeldig = basisOngeldig(stand.basis)
-    ? [fout('ongeldige-basis', `${BESTAND} op de merge-base is ongeldig; de ratchet toetst niets`)]
+    ? [fout('ongeldige-basis', `${BESTAND} on the merge-base is invalid; the ratchet checks nothing`)]
     : [];
   return [...geenBasis, ...(inCi ? ongeldig : []), ...onderdrukkingViolations(stand)];
 }
@@ -214,7 +214,7 @@ export function onderdrukkingMeldingenUitGit(root) {
   if (stand.basis === undefined) return [];
   return [
     ...(basisOngeldig(stand.basis)
-      ? [`let op: ${BESTAND} op de merge-base is ongeldig; de ratchet toetst niets (onderdrukkingen-ratchet/AC-3)`]
+      ? [`note: ${BESTAND} on the merge-base is invalid; the ratchet checks nothing (onderdrukkingen-ratchet/AC-3)`]
       : []),
     ...onderdrukkingMeldingen(stand),
   ];
@@ -223,6 +223,6 @@ export function onderdrukkingMeldingenUitGit(root) {
 // Run on its own this file would report nothing and end with 0; only the ratchet calls the check (lesson #752).
 // So no silent green: point to the gate, like check-docs.mjs.
 if (import.meta.main) {
-  console.error('✗ onderdrukkingen draait alleen via de ratchet: gebruik `pnpm ratchet`.');
+  console.error('✗ onderdrukkingen runs only through the ratchet: use `pnpm ratchet`.');
   process.exitCode = 1;
 }

@@ -25,7 +25,7 @@ const MAX_MARKERINGEN = 20;
 /** The PR number, or an error with the usage line. @param {readonly string[]} args */
 export function argumenten(args) {
   const [nummer] = args;
-  if (args.length !== 1 || !/^[1-9]\d*$/.test(nummer ?? '')) throw new Error('Gebruik: pnpm pr:log <nummer>');
+  if (args.length !== 1 || !/^[1-9]\d*$/.test(nummer ?? '')) throw new Error('Usage: pnpm pr:log <nummer>');
   return Number(nummer);
 }
 
@@ -37,7 +37,7 @@ export function ghArgs(endpoint) {
 /** The red jobs (failure, timed_out) from a jobs response. @param {unknown} antwoord @returns {Job[]} */
 export function rodeJobs(antwoord) {
   const jobs = veld(antwoord, 'jobs');
-  if (!Array.isArray(jobs)) throw new Error('GitHub-jobs zijn niet leesbaar');
+  if (!Array.isArray(jobs)) throw new Error('GitHub jobs cannot be read');
   return jobs.flatMap((job) => {
     const [id, name, conclusion] = [veld(job, 'id'), veld(job, 'name'), veld(job, 'conclusion')];
     return typeof id === 'number' && typeof name === 'string' && typeof conclusion === 'string' && ROOD.has(conclusion)
@@ -52,7 +52,7 @@ export function rodeJobs(antwoord) {
  */
 export function rodeRuns(antwoord) {
   const lijst = veld(antwoord, 'workflow_runs');
-  if (!Array.isArray(lijst)) throw new Error('GitHub-runs zijn niet leesbaar');
+  if (!Array.isArray(lijst)) throw new Error('GitHub runs cannot be read');
   const bezig = lijst.filter((run) => veld(run, 'status') !== 'completed');
   const runs = lijst.flatMap((run) => {
     const [id, name] = [veld(run, 'id'), veld(run, 'name')];
@@ -108,15 +108,15 @@ export function foutUittreksel(log) {
   const volledig = voor.length === 0 ? uittreksel : [...voor, '…', ...uittreksel];
   return volledig.length <= MAX
     ? volledig
-    : [...volledig.slice(0, MAX), `… (${String(volledig.length - MAX)} regels weggelaten)`];
+    : [...volledig.slice(0, MAX), `… (${String(volledig.length - MAX)} lines left out)`];
 }
 
 /** The output. @param {{ nummer: number, sha: string, jobs: RodeJob[], bezig: number }} uitslag */
 export function verslag({ nummer, sha, jobs, bezig }) {
   const regels = [`PR #${String(nummer)} · ${sha}`];
-  if (jobs.length === 0) regels.push(`Geen rode jobs op ${sha}.`);
+  if (jobs.length === 0) regels.push(`No red jobs on ${sha}.`);
   for (const job of jobs) regels.push('', `## ${job.run} / ${job.job} (${job.conclusion})`, ...job.regels);
-  if (bezig > 0) regels.push(`Nog bezig: ${String(bezig)} run(s)`);
+  if (bezig > 0) regels.push(`Still running: ${String(bezig)} run(s)`);
   return regels.join('\n');
 }
 
@@ -127,7 +127,7 @@ export function verslag({ nummer, sha, jobs, bezig }) {
 export function leesPr(api, { repository, nummer }) {
   const basis = `repos/${repository}`;
   const sha = parsePullRequest(api.json(`${basis}/pulls/${String(nummer)}`)).headSha;
-  if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error(`GitHub is niet leesbaar: ${basis}/pulls/${String(nummer)}`);
+  if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error(`GitHub cannot be read: ${basis}/pulls/${String(nummer)}`);
   const runsEndpoint = `${basis}/actions/runs?head_sha=${sha}&per_page=100`;
   const { runs, bezig } = metEndpoint(runsEndpoint, () => rodeRuns(api.json(runsEndpoint)));
   /** @type {RodeJob[]} */
@@ -151,7 +151,7 @@ function metEndpoint(endpoint, lees) {
     return lees();
   } catch (fout) {
     const tekst = fout instanceof Error ? fout.message : String(fout);
-    throw new Error(tekst.startsWith('GitHub is niet leesbaar') ? tekst : `GitHub is niet leesbaar: ${endpoint}`, {
+    throw new Error(tekst.startsWith('GitHub cannot be read') ? tekst : `GitHub cannot be read: ${endpoint}`, {
       cause: fout,
     });
   }
@@ -193,7 +193,7 @@ function main() {
   const nummer = argumenten(process.argv.slice(2));
   const base = gitText(root, ['rev-parse', 'refs/remotes/origin/main'])?.trim();
   const authority = base === undefined ? null : readAuthority({ root, base });
-  if (authority === null) throw new Error('Geen leesbare vertrouwde basis');
+  if (authority === null) throw new Error('No readable trusted base');
   console.log(leesPr(maakApi(ghExec), { repository: authority.repository, nummer }));
 }
 

@@ -25,8 +25,8 @@ afterEach(ruimOp);
 
 const EIND = '2026-12-01';
 const REGEL = controle({ start: '2026-11-20', eind: EIND });
-const AFGELOPEN = `de schaduwperiode liep af op ${EIND} (commitdatum HEAD 2026-12-02); leg het besluit voor: hard, aangepast of verwijderd (ADR 0106 punt 6)`;
-const NIET_VOLLEDIG = 'draaide niet volledig; een controle in schaduw draait altijd, nooit als skip (ADR 0106 punt 4)';
+const AFGELOPEN = `the shadow period expired on ${EIND} (commit date HEAD 2026-12-02); put the decision forward: hard, adjusted or removed (ADR 0106 point 6)`;
+const NIET_VOLLEDIG = 'did not run completely; a check in shadow always runs, never as a skip (ADR 0106 point 4)';
 
 describe('schaduw-termijn: na de einddatum', { timeout: 60_000 }, () => {
   test('schaduwmodus/AC-5: pnpm ratchet is rood met exitcode 1 als de commitdatum na eind ligt', () => {
@@ -82,7 +82,7 @@ describe('schaduw-termijn: de waarschuwing drie dagen voor eind', { timeout: 60_
       }),
     );
     expect(r.stdout).toContain(
-      `schaduw-termijn: proef loopt af op ${EIND} (nog 3 dagen); leg vóór die datum het besluit voor`,
+      `schaduw-termijn: proef expires on ${EIND} (3 days left); put the decision forward before that date`,
     );
     expect(r.status, r.stderr).toBe(0);
   });
@@ -92,7 +92,7 @@ describe('schaduw-termijn: de waarschuwing drie dagen voor eind', { timeout: 60_
     expect(await termijnMeldingen(maakRepo({ register: [REGEL], datum: '2026-11-27T12:00:00Z' }), {})).toEqual([]);
     const opEind = maakRepo({ register: [REGEL], datum: '2026-12-01T12:00:00Z' });
     expect(await termijnMeldingen(opEind, {})).toEqual([
-      `proef loopt af op ${EIND} (nog 0 dagen); leg vóór die datum het besluit voor`,
+      `proef expires on ${EIND} (0 days left); put the decision forward before that date`,
     ]);
     expect(await termijnViolations(opEind, {})).toEqual([]);
   });
@@ -101,7 +101,7 @@ describe('schaduw-termijn: de waarschuwing drie dagen voor eind', { timeout: 60_
     const { termijnMeldingen } = await laad();
     const dir = maakRepo({ register: [REGEL], datum: '2026-11-29T12:00:00Z' });
     expect(await termijnMeldingen(dir, {})).toEqual([
-      `proef loopt af op ${EIND} (nog 2 dagen); leg vóór die datum het besluit voor`,
+      `proef expires on ${EIND} (2 days left); put the decision forward before that date`,
     ]);
   });
 });
@@ -114,7 +114,7 @@ describe('schaduw-termijn: uitvoerders', { timeout: 60_000 }, () => {
     const dir = maakRepo({ register: [controle({ soort })], datum: '2026-11-05T12:00:00Z' });
     const violations = await termijnViolations(dir, {});
     expect(violations).toHaveLength(1);
-    expect(tekst(violations)).toContain('proef: geen uitvoerder proef in de map schaduw van de ratchet');
+    expect(tekst(violations)).toContain('proef: no executor proef in the directory schaduw of the ratchet');
   });
 
   test.each([
@@ -143,7 +143,7 @@ describe('schaduw-termijn: uitvoerders', { timeout: 60_000 }, () => {
     const { termijnViolations } = await laad();
     const dir = maakRepo({ register: [] });
     const violations = await termijnViolations(dir, { spook: uitvoerder({ treffers: [] }) });
-    expect(violations).toEqual([{ key: 'schaduw:spook', message: 'staat niet in .kit/schaduw.json' }]);
+    expect(violations).toEqual([{ key: 'schaduw:spook', message: 'is not in .kit/schaduw.json' }]);
   });
 
   test('schaduwmodus/AC-7: een hook zonder uitvoerder en een check zonder treffers zijn niet rood', async () => {
@@ -246,8 +246,8 @@ describe('schaduw-termijn: de repo na de bouw', { timeout: 60_000 }, () => {
     const r = ratchet(maakRepo({ register: echteRegisterRijen(), extraBestanden: echteRegisterSpecs() }));
     expect(r.status, r.stderr).toBe(0);
     const laatste = r.stdout.trim().split('\n').at(-1) ?? '';
-    expect(laatste).toMatch(/^✓ ratchet: geen nieuwe of opgeloste overtredingen \(.+\); strikt: .+$/);
-    expect(laatste.split('; strikt: ')[1]?.split(', ')).toEqual(
+    expect(laatste).toMatch(/^✓ ratchet: no new or fixed violations \(.+\); strict: .+$/);
+    expect(laatste.split('; strict: ')[1]?.split(', ')).toEqual(
       expect.arrayContaining(['schaduw-termijn', 'schaduw-register']),
     );
   });
@@ -262,10 +262,10 @@ describe('schaduw-termijn: een dubbele naam in het register (B-10)', { timeout: 
     const uitvoerders: Uitvoerders = { a: uitvoerder({ treffers: ['x'] }) };
 
     expect(await termijnMeldingen(dir, uitvoerders)).toEqual([
-      'a loopt af op 2026-11-07 (nog 2 dagen); leg vóór die datum het besluit voor',
+      'a expires on 2026-11-07 (2 days left); put the decision forward before that date',
     ]);
     expect(await trefferMeldingen(dir, uitvoerders)).toEqual(['a: x']);
     expect(await termijnViolations(dir, uitvoerders)).toEqual([]);
-    expect(tekst(await registerViolations(dir))).toContain('a: staat twee keer in het register');
+    expect(tekst(await registerViolations(dir))).toContain('a: is in the registry twice');
   });
 });

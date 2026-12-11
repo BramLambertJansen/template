@@ -85,7 +85,7 @@ n/a — no external service of the app; the trial runs in a temporary copy and t
    no Docker, no write action in the source.
 9. **Cleanup and isolation.** In `finally` and on `SIGINT`/`SIGTERM` (exit 130/143, through `bijSignaal()`) `ruimOp()`
    removes the copy, but only if the path lies directly under `os.tmpdir()` and starts with its own prefix; otherwise
-   it refuses with `✗ check:new-resource: weigert <pad> te verwijderen: niet de eigen tijdelijke map`. `rmSync` does not follow the
+   it refuses with `✗ check:new-resource: refuses to remove <pad>: not its own temporary directory`. `rmSync` does not follow the
    `node_modules` link. `--bewaar` skips the cleanup and reports the path. Every child process gets the environment without
    git's repo variables (`git rev-parse --local-env-vars`, among others `GIT_DIR` and `GIT_INDEX_FILE`), so that a git hook
    does not make the copy point to the source.

@@ -27,9 +27,9 @@ const verifyMod: unknown = await import(VERIFY_MODULE);
 
 const PURGE_VLAG = '--config.confirm-modules-purge=false';
 const HOOFDCHECKOUT_MELDING =
-  '✗ worktree-install geweigerd: dit is de hoofdcheckout; die richt de eigenaar in met scripts/bootstrap.sh (docs/ENVIRONMENT.md)';
-const GEBRUIK = 'Gebruik: pnpm pr:verify <nummer> [--watch] [--zonder-werkmap]';
-const CLOUD_MELDING = '--zonder-werkmap werkt alleen in een cloudsessie (CLAUDE_CODE_REMOTE=true)';
+  '✗ worktree-install refused: this is the main checkout; the owner sets it up with scripts/bootstrap.sh (docs/ENVIRONMENT.md)';
+const GEBRUIK = 'Usage: pnpm pr:verify <nummer> [--watch] [--zonder-werkmap]';
+const CLOUD_MELDING = '--zonder-werkmap works only in a cloud session (CLAUDE_CODE_REMOTE=true)';
 
 type Besluit = { actie: 'installeren' } | { actie: 'weigeren'; melding: string };
 type Commando = { command: string; args: string[]; env: Record<string, string> };
@@ -226,9 +226,9 @@ describe('cloud-werkmap-herstel: worktreeInstallBesluit', () => {
     expect(inCloud.actie).toBe('weigeren');
     expect(melding(inCloud)).toMatch(/symlink/i);
     expect(melding(inCloud)).toBe(melding(inWorktree));
-    expectAbsent(melding(inCloud), /hoofdcheckout/i, {
-      recognizes: [HOOFDCHECKOUT_MELDING, 'Hoofdcheckout'],
-      allows: ['node_modules is een symlink'],
+    expectAbsent(melding(inCloud), /main checkout/i, {
+      recognizes: [HOOFDCHECKOUT_MELDING, 'Main checkout'],
+      allows: ['node_modules is a symlink'],
     });
   });
 
@@ -240,9 +240,9 @@ describe('cloud-werkmap-herstel: worktreeInstallBesluit', () => {
     expect(inCloud.actie).toBe('weigeren');
     expect(melding(inCloud)).toContain('package.json');
     expect(melding(inCloud)).toBe(melding(inWorktree));
-    expectAbsent(melding(inCloud), /hoofdcheckout/i, {
-      recognizes: [HOOFDCHECKOUT_MELDING, 'Hoofdcheckout'],
-      allows: ['node_modules is een symlink'],
+    expectAbsent(melding(inCloud), /main checkout/i, {
+      recognizes: [HOOFDCHECKOUT_MELDING, 'Main checkout'],
+      allows: ['node_modules is a symlink'],
     });
   });
 });

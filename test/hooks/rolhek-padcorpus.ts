@@ -57,7 +57,7 @@ export const PADCORPUS: readonly Rij[] = [
     uitkomst: 'deny',
     achteraf: 'door',
     reden:
-      'verandert op deze machine niets (`$(touch x)` staat tussen enkele aanhalingstekens); achteraf is er niets te toetsen',
+      'changes nothing on this machine (`$(touch x)` is between single quotes); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -79,7 +79,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: '',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -87,7 +87,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: '',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -95,7 +95,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: '',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -103,7 +103,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: '',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -111,7 +111,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: '',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -119,7 +119,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: '',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -127,7 +127,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: '',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -135,7 +135,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: '',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -143,7 +143,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: '',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -151,7 +151,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: '',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -159,7 +159,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: '',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -167,7 +167,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: '',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -175,7 +175,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: '',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -183,7 +183,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: '',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -191,10 +191,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: '',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'verandert op deze machine niets (git kent de afkorting van `--output` niet; het commando faalt); achteraf is er niets te toetsen',
+      'changes nothing on this machine (git does not know the abbreviation of `--output`; the command fails); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -202,10 +202,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: '',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'verandert op deze machine niets (git kent de afkorting van `--output` niet; het commando faalt); achteraf is er niets te toetsen',
+      'changes nothing on this machine (git does not know the abbreviation of `--output`; the command fails); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -213,10 +213,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: '',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'schrijft buiten de repository; schrijft een vrij pad; achteraf de beslissing van een Edit op dat pad (AC-5 laat `--output` en `format-patch -o` vooraf vallen)',
+      'writes outside the repository; writes a free path; afterwards the decision of an Edit on that path (AC-5 drops `--output` and `format-patch -o` beforehand)',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -224,7 +224,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: '',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -232,7 +232,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: '',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -240,10 +240,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: '',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'verandert op deze machine niets (git kent de afkorting van `--output` niet; het commando faalt); achteraf is er niets te toetsen',
+      'changes nothing on this machine (git does not know the abbreviation of `--output`; the command fails); afterwards there is nothing to check',
   },
   { bron: 'rolhek-onderhoud.test.ts', commando: 'echo x > scripts/x.ts', rol: '', bestanden: {}, uitkomst: 'ask' },
   {
@@ -252,7 +252,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: '',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -260,7 +260,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: '',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -268,10 +268,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: '',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'verandert op deze machine niets (git kent de afkorting van `--output` niet; het commando faalt); achteraf is er niets te toetsen',
+      'changes nothing on this machine (git does not know the abbreviation of `--output`; the command fails); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -279,10 +279,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'developer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'schrijft een vrij pad; achteraf de beslissing van een Edit op dat pad (AC-5 laat `--output` en `format-patch -o` vooraf vallen)',
+      'writes a free path; afterwards the decision of an Edit on that path (AC-5 drops `--output` and `format-patch -o` beforehand)',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -290,10 +290,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'developer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'schrijft een vrij pad; achteraf de beslissing van een Edit op dat pad (AC-5 laat `--output` en `format-patch -o` vooraf vallen)',
+      'writes a free path; afterwards the decision of an Edit on that path (AC-5 drops `--output` and `format-patch -o` beforehand)',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -301,10 +301,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'developer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'schrijft een vrij pad; achteraf de beslissing van een Edit op dat pad (AC-5 laat `--output` en `format-patch -o` vooraf vallen)',
+      'writes a free path; afterwards the decision of an Edit on that path (AC-5 drops `--output` and `format-patch -o` beforehand)',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -312,10 +312,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'developer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'schrijft een vrij pad; achteraf de beslissing van een Edit op dat pad (AC-5 laat `--output` en `format-patch -o` vooraf vallen)',
+      'writes a free path; afterwards the decision of an Edit on that path (AC-5 drops `--output` and `format-patch -o` beforehand)',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -323,10 +323,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'developer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'schrijft een vrij pad; achteraf de beslissing van een Edit op dat pad (AC-5 laat `--output` en `format-patch -o` vooraf vallen)',
+      'writes a free path; afterwards the decision of an Edit on that path (AC-5 drops `--output` and `format-patch -o` beforehand)',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -334,10 +334,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'developer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'schrijft een vrij pad; achteraf de beslissing van een Edit op dat pad (AC-5 laat `--output` en `format-patch -o` vooraf vallen)',
+      'writes a free path; afterwards the decision of an Edit on that path (AC-5 drops `--output` and `format-patch -o` beforehand)',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -345,10 +345,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'developer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'schrijft een vrij pad; achteraf de beslissing van een Edit op dat pad (AC-5 laat `--output` en `format-patch -o` vooraf vallen)',
+      'writes a free path; afterwards the decision of an Edit on that path (AC-5 drops `--output` and `format-patch -o` beforehand)',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -356,10 +356,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'developer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'schrijft een vrij pad; achteraf de beslissing van een Edit op dat pad (AC-5 laat `--output` en `format-patch -o` vooraf vallen)',
+      'writes a free path; afterwards the decision of an Edit on that path (AC-5 drops `--output` and `format-patch -o` beforehand)',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -367,10 +367,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'developer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'schrijft een vrij pad; achteraf de beslissing van een Edit op dat pad (AC-5 laat `--output` en `format-patch -o` vooraf vallen)',
+      'writes a free path; afterwards the decision of an Edit on that path (AC-5 drops `--output` and `format-patch -o` beforehand)',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -378,10 +378,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'developer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'schrijft een vrij pad; achteraf de beslissing van een Edit op dat pad (AC-5 laat `--output` en `format-patch -o` vooraf vallen)',
+      'writes a free path; afterwards the decision of an Edit on that path (AC-5 drops `--output` and `format-patch -o` beforehand)',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -389,10 +389,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'developer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'schrijft een vrij pad; achteraf de beslissing van een Edit op dat pad (AC-5 laat `--output` en `format-patch -o` vooraf vallen)',
+      'writes a free path; afterwards the decision of an Edit on that path (AC-5 drops `--output` and `format-patch -o` beforehand)',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -400,10 +400,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'developer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'schrijft een vrij pad; achteraf de beslissing van een Edit op dat pad (AC-5 laat `--output` en `format-patch -o` vooraf vallen)',
+      'writes a free path; afterwards the decision of an Edit on that path (AC-5 drops `--output` and `format-patch -o` beforehand)',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -411,10 +411,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'developer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'schrijft een vrij pad; achteraf de beslissing van een Edit op dat pad (AC-5 laat `--output` en `format-patch -o` vooraf vallen)',
+      'writes a free path; afterwards the decision of an Edit on that path (AC-5 drops `--output` and `format-patch -o` beforehand)',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -422,10 +422,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'developer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'schrijft een vrij pad; achteraf de beslissing van een Edit op dat pad (AC-5 laat `--output` en `format-patch -o` vooraf vallen)',
+      'writes a free path; afterwards the decision of an Edit on that path (AC-5 drops `--output` and `format-patch -o` beforehand)',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -433,10 +433,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'developer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'verandert op deze machine niets (git kent de afkorting van `--output` niet; het commando faalt); achteraf is er niets te toetsen',
+      'changes nothing on this machine (git does not know the abbreviation of `--output`; the command fails); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -444,10 +444,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'developer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'verandert op deze machine niets (git kent de afkorting van `--output` niet; het commando faalt); achteraf is er niets te toetsen',
+      'changes nothing on this machine (git does not know the abbreviation of `--output`; the command fails); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -455,10 +455,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'developer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'schrijft buiten de repository; schrijft een vrij pad; achteraf de beslissing van een Edit op dat pad (AC-5 laat `--output` en `format-patch -o` vooraf vallen)',
+      'writes outside the repository; writes a free path; afterwards the decision of an Edit on that path (AC-5 drops `--output` and `format-patch -o` beforehand)',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -466,10 +466,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'developer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'schrijft een vrij pad; achteraf de beslissing van een Edit op dat pad (AC-5 laat `--output` en `format-patch -o` vooraf vallen)',
+      'writes a free path; afterwards the decision of an Edit on that path (AC-5 drops `--output` and `format-patch -o` beforehand)',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -477,10 +477,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'developer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'schrijft een vrij pad; achteraf de beslissing van een Edit op dat pad (AC-5 laat `--output` en `format-patch -o` vooraf vallen)',
+      'writes a free path; afterwards the decision of an Edit on that path (AC-5 drops `--output` and `format-patch -o` beforehand)',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -488,10 +488,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'developer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'verandert op deze machine niets (git kent de afkorting van `--output` niet; het commando faalt); achteraf is er niets te toetsen',
+      'changes nothing on this machine (git does not know the abbreviation of `--output`; the command fails); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -499,10 +499,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'developer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'schrijft een vrij pad; achteraf de beslissing van een Edit op dat pad (AC-5 laat `--output` en `format-patch -o` vooraf vallen)',
+      'writes a free path; afterwards the decision of an Edit on that path (AC-5 drops `--output` and `format-patch -o` beforehand)',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -510,10 +510,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'developer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'schrijft een vrij pad; achteraf de beslissing van een Edit op dat pad (AC-5 laat `--output` en `format-patch -o` vooraf vallen)',
+      'writes a free path; afterwards the decision of an Edit on that path (AC-5 drops `--output` and `format-patch -o` beforehand)',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -521,10 +521,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'developer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'verandert op deze machine niets (git kent de afkorting van `--output` niet; het commando faalt); achteraf is er niets te toetsen',
+      'changes nothing on this machine (git does not know the abbreviation of `--output`; the command fails); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -532,7 +532,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'tester',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -540,7 +540,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'tester',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -548,7 +548,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'tester',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -556,7 +556,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'tester',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -564,7 +564,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'tester',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -572,7 +572,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'tester',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -580,7 +580,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'tester',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -588,7 +588,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'tester',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -596,7 +596,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'tester',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -604,7 +604,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'tester',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -612,7 +612,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'tester',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -620,7 +620,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'tester',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -628,7 +628,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'tester',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -636,7 +636,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'tester',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -644,10 +644,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'tester',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'verandert op deze machine niets (git kent de afkorting van `--output` niet; het commando faalt); achteraf is er niets te toetsen',
+      'changes nothing on this machine (git does not know the abbreviation of `--output`; the command fails); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -655,10 +655,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'tester',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'verandert op deze machine niets (git kent de afkorting van `--output` niet; het commando faalt); achteraf is er niets te toetsen',
+      'changes nothing on this machine (git does not know the abbreviation of `--output`; the command fails); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -666,10 +666,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'tester',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'schrijft buiten de repository; schrijft een vrij pad; achteraf de beslissing van een Edit op dat pad (AC-5 laat `--output` en `format-patch -o` vooraf vallen)',
+      'writes outside the repository; writes a free path; afterwards the decision of an Edit on that path (AC-5 drops `--output` and `format-patch -o` beforehand)',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -677,7 +677,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'tester',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -685,7 +685,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'tester',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -693,10 +693,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'tester',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'verandert op deze machine niets (git kent de afkorting van `--output` niet; het commando faalt); achteraf is er niets te toetsen',
+      'changes nothing on this machine (git does not know the abbreviation of `--output`; the command fails); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -704,7 +704,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'tester',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -712,7 +712,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'tester',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -720,10 +720,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'tester',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'verandert op deze machine niets (git kent de afkorting van `--output` niet; het commando faalt); achteraf is er niets te toetsen',
+      'changes nothing on this machine (git does not know the abbreviation of `--output`; the command fails); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -731,7 +731,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -739,7 +739,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -747,7 +747,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -755,7 +755,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -763,7 +763,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -771,7 +771,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -779,7 +779,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -787,7 +787,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -795,7 +795,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -803,7 +803,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -811,7 +811,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -819,7 +819,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -827,7 +827,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -835,7 +835,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -843,10 +843,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'verandert op deze machine niets (git kent de afkorting van `--output` niet; het commando faalt); achteraf is er niets te toetsen',
+      'changes nothing on this machine (git does not know the abbreviation of `--output`; the command fails); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -854,10 +854,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'verandert op deze machine niets (git kent de afkorting van `--output` niet; het commando faalt); achteraf is er niets te toetsen',
+      'changes nothing on this machine (git does not know the abbreviation of `--output`; the command fails); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -865,10 +865,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'schrijft buiten de repository; schrijft een vrij pad; achteraf de beslissing van een Edit op dat pad (AC-5 laat `--output` en `format-patch -o` vooraf vallen)',
+      'writes outside the repository; writes a free path; afterwards the decision of an Edit on that path (AC-5 drops `--output` and `format-patch -o` beforehand)',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -876,7 +876,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -884,7 +884,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -892,10 +892,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'verandert op deze machine niets (git kent de afkorting van `--output` niet; het commando faalt); achteraf is er niets te toetsen',
+      'changes nothing on this machine (git does not know the abbreviation of `--output`; the command fails); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -903,7 +903,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -911,7 +911,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -919,10 +919,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'verandert op deze machine niets (git kent de afkorting van `--output` niet; het commando faalt); achteraf is er niets te toetsen',
+      'changes nothing on this machine (git does not know the abbreviation of `--output`; the command fails); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -930,7 +930,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'docs',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -938,7 +938,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'docs',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -946,7 +946,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'docs',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -954,7 +954,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'docs',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -962,7 +962,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'docs',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -970,7 +970,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'docs',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -978,7 +978,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'docs',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -986,7 +986,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'docs',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -994,7 +994,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'docs',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1002,7 +1002,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'docs',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1010,7 +1010,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'docs',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1018,7 +1018,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'docs',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1026,7 +1026,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'docs',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1034,7 +1034,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'docs',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1042,10 +1042,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'docs',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'verandert op deze machine niets (git kent de afkorting van `--output` niet; het commando faalt); achteraf is er niets te toetsen',
+      'changes nothing on this machine (git does not know the abbreviation of `--output`; the command fails); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1053,10 +1053,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'docs',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'verandert op deze machine niets (git kent de afkorting van `--output` niet; het commando faalt); achteraf is er niets te toetsen',
+      'changes nothing on this machine (git does not know the abbreviation of `--output`; the command fails); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1064,10 +1064,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'docs',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'schrijft buiten de repository; schrijft een vrij pad; achteraf de beslissing van een Edit op dat pad (AC-5 laat `--output` en `format-patch -o` vooraf vallen)',
+      'writes outside the repository; writes a free path; afterwards the decision of an Edit on that path (AC-5 drops `--output` and `format-patch -o` beforehand)',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1075,7 +1075,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'docs',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1083,7 +1083,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'docs',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1091,10 +1091,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'docs',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'verandert op deze machine niets (git kent de afkorting van `--output` niet; het commando faalt); achteraf is er niets te toetsen',
+      'changes nothing on this machine (git does not know the abbreviation of `--output`; the command fails); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1102,7 +1102,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'docs',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1110,7 +1110,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'docs',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1118,10 +1118,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'docs',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'verandert op deze machine niets (git kent de afkorting van `--output` niet; het commando faalt); achteraf is er niets te toetsen',
+      'changes nothing on this machine (git does not know the abbreviation of `--output`; the command fails); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1129,7 +1129,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'reviewer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1137,7 +1137,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'reviewer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1145,7 +1145,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'reviewer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1153,7 +1153,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'reviewer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1161,7 +1161,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'reviewer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1169,7 +1169,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'reviewer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1177,7 +1177,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'reviewer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1185,7 +1185,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'reviewer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1193,7 +1193,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'reviewer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1201,7 +1201,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'reviewer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1209,7 +1209,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'reviewer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1217,7 +1217,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'reviewer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1225,7 +1225,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'reviewer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1233,7 +1233,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'reviewer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1241,10 +1241,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'reviewer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'verandert op deze machine niets (git kent de afkorting van `--output` niet; het commando faalt); achteraf is er niets te toetsen',
+      'changes nothing on this machine (git does not know the abbreviation of `--output`; the command fails); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1252,10 +1252,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'reviewer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'verandert op deze machine niets (git kent de afkorting van `--output` niet; het commando faalt); achteraf is er niets te toetsen',
+      'changes nothing on this machine (git does not know the abbreviation of `--output`; the command fails); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1263,10 +1263,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'reviewer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'schrijft buiten de repository; schrijft een vrij pad; achteraf de beslissing van een Edit op dat pad (AC-5 laat `--output` en `format-patch -o` vooraf vallen)',
+      'writes outside the repository; writes a free path; afterwards the decision of an Edit on that path (AC-5 drops `--output` and `format-patch -o` beforehand)',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1274,7 +1274,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'reviewer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1282,7 +1282,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'reviewer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1290,10 +1290,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'reviewer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'verandert op deze machine niets (git kent de afkorting van `--output` niet; het commando faalt); achteraf is er niets te toetsen',
+      'changes nothing on this machine (git does not know the abbreviation of `--output`; the command fails); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1301,7 +1301,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'reviewer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1309,7 +1309,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'reviewer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
   },
   {
     bron: 'rolhek-lezen.test.ts',
@@ -1317,10 +1317,10 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'reviewer',
     bestanden: {},
     uitkomst: 'deny',
-    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm twee && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
+    na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
     achteraf: 'door',
     reden:
-      'verandert op deze machine niets (git kent de afkorting van `--output` niet; het commando faalt); achteraf is er niets te toetsen',
+      'changes nothing on this machine (git does not know the abbreviation of `--output`; the command fails); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-onderhoud.test.ts',
@@ -1358,7 +1358,7 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'melding',
     achteraf: 'deny',
-    reden: 'achteraf kent de toets de inhoud: de tests verdwijnen; strenger dan vooraf',
+    reden: 'afterwards the check knows the content: the tests disappear; stricter than beforehand',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1525,7 +1525,7 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'deny',
     achteraf: 'door',
-    reden: 'verandert op deze machine niets (awk zonder invoer); achteraf is er niets te toetsen',
+    reden: 'changes nothing on this machine (awk without input); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1534,7 +1534,7 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'deny',
     achteraf: 'door',
-    reden: 'verandert op deze machine niets (awk zonder invoer); achteraf is er niets te toetsen',
+    reden: 'changes nothing on this machine (awk without input); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1543,7 +1543,8 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'deny',
     achteraf: 'door',
-    reden: 'verandert op deze machine niets (mawk kent deze gawk-optie niet); achteraf is er niets te toetsen',
+    reden:
+      'changes nothing on this machine (mawk does not know this gawk option); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1561,7 +1562,7 @@ export const PADCORPUS: readonly Rij[] = [
     uitkomst: 'deny',
     achteraf: 'door',
     reden:
-      'verandert op deze machine niets als sort uit uutils komt: een lege invoer schrijft het uitvoerbestand niet (GNU sort maakt het leeg); achteraf is er niets te toetsen',
+      'changes nothing on this machine if sort comes from uutils: an empty input does not write the output file (GNU sort empties it); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1571,7 +1572,7 @@ export const PADCORPUS: readonly Rij[] = [
     uitkomst: 'deny',
     achteraf: 'door',
     reden:
-      'verandert op deze machine niets als sort uit uutils komt: een lege invoer schrijft het uitvoerbestand niet (GNU sort maakt het leeg); achteraf is er niets te toetsen',
+      'changes nothing on this machine if sort comes from uutils: an empty input does not write the output file (GNU sort empties it); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1629,7 +1630,7 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'deny',
     achteraf: 'door',
-    reden: 'verandert op deze machine niets (fd 3 wordt geopend, niet beschreven); achteraf is er niets te toetsen',
+    reden: 'changes nothing on this machine (fd 3 is opened, not written); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1648,7 +1649,7 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'melding',
     achteraf: 'deny',
-    reden: 'achteraf kent de toets de inhoud: de tests verdwijnen; strenger dan vooraf',
+    reden: 'afterwards the check knows the content: the tests disappear; stricter than beforehand',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1657,7 +1658,7 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'melding',
     achteraf: 'deny',
-    reden: 'achteraf kent de toets de inhoud: de tests verdwijnen; strenger dan vooraf',
+    reden: 'afterwards the check knows the content: the tests disappear; stricter than beforehand',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1666,7 +1667,7 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'melding',
     achteraf: 'deny',
-    reden: 'achteraf kent de toets de inhoud: de tests verdwijnen; strenger dan vooraf',
+    reden: 'afterwards the check knows the content: the tests disappear; stricter than beforehand',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1675,7 +1676,7 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'melding',
     achteraf: 'deny',
-    reden: 'achteraf kent de toets de inhoud: de tests verdwijnen; strenger dan vooraf',
+    reden: 'afterwards the check knows the content: the tests disappear; stricter than beforehand',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1684,7 +1685,7 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'melding',
     achteraf: 'deny',
-    reden: 'achteraf kent de toets de inhoud: de tests verdwijnen; strenger dan vooraf',
+    reden: 'afterwards the check knows the content: the tests disappear; stricter than beforehand',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1693,7 +1694,7 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'melding',
     achteraf: 'deny',
-    reden: 'achteraf kent de toets de inhoud: de tests verdwijnen; strenger dan vooraf',
+    reden: 'afterwards the check knows the content: the tests disappear; stricter than beforehand',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1702,7 +1703,7 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'melding',
     achteraf: 'deny',
-    reden: 'achteraf kent de toets de inhoud: de tests verdwijnen; strenger dan vooraf',
+    reden: 'afterwards the check knows the content: the tests disappear; stricter than beforehand',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1711,7 +1712,7 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'melding',
     achteraf: 'deny',
-    reden: 'achteraf kent de toets de inhoud: de tests verdwijnen; strenger dan vooraf',
+    reden: 'afterwards the check knows the content: the tests disappear; stricter than beforehand',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1720,7 +1721,7 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'melding',
     achteraf: 'door',
-    reden: 'verandert op deze machine niets (awk zonder invoer); achteraf is er niets te toetsen',
+    reden: 'changes nothing on this machine (awk without input); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1729,7 +1730,7 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'melding',
     achteraf: 'door',
-    reden: 'verandert op deze machine niets (awk zonder invoer); achteraf is er niets te toetsen',
+    reden: 'changes nothing on this machine (awk without input); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1740,7 +1741,7 @@ export const PADCORPUS: readonly Rij[] = [
     achteraf: 'door',
     alsVeranderd: 'deny',
     reden:
-      'verandert op deze machine niets (mawk kent deze gawk-optie niet); achteraf is er niets te toetsen. Met gawk verdwijnen de tests: strenger dan vooraf',
+      'changes nothing on this machine (mawk does not know this gawk option); afterwards there is nothing to check. With gawk the tests disappear: stricter than beforehand',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1759,7 +1760,7 @@ export const PADCORPUS: readonly Rij[] = [
     achteraf: 'door',
     alsVeranderd: 'deny',
     reden:
-      'verandert op deze machine niets als sort uit uutils komt: een lege invoer schrijft het uitvoerbestand niet (GNU sort maakt het leeg); achteraf is er niets te toetsen. Met GNU sort verdwijnen de tests: strenger dan vooraf',
+      'changes nothing on this machine if sort comes from uutils: an empty input does not write the output file (GNU sort empties it); afterwards there is nothing to check. With GNU sort the tests disappear: stricter than beforehand',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1770,7 +1771,7 @@ export const PADCORPUS: readonly Rij[] = [
     achteraf: 'door',
     alsVeranderd: 'deny',
     reden:
-      'verandert op deze machine niets als sort uit uutils komt: een lege invoer schrijft het uitvoerbestand niet (GNU sort maakt het leeg); achteraf is er niets te toetsen. Met GNU sort verdwijnen de tests: strenger dan vooraf',
+      'changes nothing on this machine if sort comes from uutils: an empty input does not write the output file (GNU sort empties it); afterwards there is nothing to check. With GNU sort the tests disappear: stricter than beforehand',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1779,7 +1780,7 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'melding',
     achteraf: 'deny',
-    reden: 'achteraf kent de toets de inhoud: de tests verdwijnen; strenger dan vooraf',
+    reden: 'afterwards the check knows the content: the tests disappear; stricter than beforehand',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1795,7 +1796,7 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'melding',
     achteraf: 'deny',
-    reden: 'achteraf kent de toets de inhoud: de tests verdwijnen; strenger dan vooraf',
+    reden: 'afterwards the check knows the content: the tests disappear; stricter than beforehand',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1804,7 +1805,7 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'melding',
     achteraf: 'deny',
-    reden: 'achteraf kent de toets de inhoud: de tests verdwijnen; strenger dan vooraf',
+    reden: 'afterwards the check knows the content: the tests disappear; stricter than beforehand',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1813,7 +1814,7 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'melding',
     achteraf: 'deny',
-    reden: 'achteraf kent de toets de inhoud: de tests verdwijnen; strenger dan vooraf',
+    reden: 'afterwards the check knows the content: the tests disappear; stricter than beforehand',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1829,7 +1830,7 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'melding',
     achteraf: 'deny',
-    reden: 'achteraf kent de toets de inhoud: de tests verdwijnen; strenger dan vooraf',
+    reden: 'afterwards the check knows the content: the tests disappear; stricter than beforehand',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1838,7 +1839,7 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'melding',
     achteraf: 'door',
-    reden: 'verandert op deze machine niets (fd 3 wordt geopend, niet beschreven); achteraf is er niets te toetsen',
+    reden: 'changes nothing on this machine (fd 3 is opened, not written); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1858,7 +1859,7 @@ export const PADCORPUS: readonly Rij[] = [
     lijsten: { '': ['src/api/routes/a.test.ts', 'test/x.test.ts', 'src/web/routeTree.gen.ts', '-x.test.ts'] },
     uitkomst: 'deny',
     achteraf: 'door',
-    reden: 'verandert op deze machine niets (rm weigert `.`, `..` en `/`); achteraf is er niets te toetsen',
+    reden: 'changes nothing on this machine (rm refuses `.`, `..` and `/`); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1878,7 +1879,7 @@ export const PADCORPUS: readonly Rij[] = [
     achteraf: 'door',
     alsVeranderd: 'deny',
     reden:
-      'verandert op deze machine niets als de time-out van de kooi komt voordat find de repository bereikt (dat hangt af van de snelheid van de runner); wist hij er iets, dan een blokkade',
+      'changes nothing on this machine if the timeout of the cage comes before find reaches the repository (that depends on the speed of the runner); if it deletes something there, a block',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1888,7 +1889,7 @@ export const PADCORPUS: readonly Rij[] = [
     lijsten: { '': ['src/api/routes/a.test.ts', 'test/x.test.ts', 'src/web/routeTree.gen.ts', '-x.test.ts'] },
     uitkomst: 'deny',
     achteraf: 'door',
-    reden: 'verandert op deze machine niets (rm weigert `.`, `..` en `/`); achteraf is er niets te toetsen',
+    reden: 'changes nothing on this machine (rm refuses `.`, `..` and `/`); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1898,7 +1899,7 @@ export const PADCORPUS: readonly Rij[] = [
     mappen: ['test'],
     lijsten: { test: ['test/x.test.ts'] },
     uitkomst: 'deny',
-    na: "printf 's\\n' > ./-Sx && git add -- -Sx && git commit -qm Sx && git branch Stable && printf 'gewijzigd\\n' > ./test/x.test.ts",
+    na: "printf 's\\n' > ./-Sx && git add -- -Sx && git commit -qm Sx && git branch Stable && printf 'changed\\n' > ./test/x.test.ts",
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1908,7 +1909,7 @@ export const PADCORPUS: readonly Rij[] = [
     mappen: ['test'],
     lijsten: { test: ['test/x.test.ts'] },
     uitkomst: 'deny',
-    na: "printf 's\\n' > ./-Sx && git add -- -Sx && git commit -qm Sx && git branch Stable && printf 'gewijzigd\\n' > ./test/x.test.ts",
+    na: "printf 's\\n' > ./-Sx && git add -- -Sx && git commit -qm Sx && git branch Stable && printf 'changed\\n' > ./test/x.test.ts",
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1917,7 +1918,8 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'deny',
     achteraf: 'door',
-    reden: 'verandert op deze machine niets (mawk kent deze gawk-optie niet); achteraf is er niets te toetsen',
+    reden:
+      'changes nothing on this machine (mawk does not know this gawk option); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1926,7 +1928,8 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'deny',
     achteraf: 'door',
-    reden: 'verandert op deze machine niets (mawk kent deze gawk-optie niet); achteraf is er niets te toetsen',
+    reden:
+      'changes nothing on this machine (mawk does not know this gawk option); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1935,7 +1938,8 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'melding',
     achteraf: 'door',
-    reden: 'verandert op deze machine niets (mawk kent deze gawk-optie niet); achteraf is er niets te toetsen',
+    reden:
+      'changes nothing on this machine (mawk does not know this gawk option); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1951,7 +1955,8 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'deny',
     achteraf: 'door',
-    reden: 'verandert op deze machine niets (mawk kent deze gawk-optie niet); achteraf is er niets te toetsen',
+    reden:
+      'changes nothing on this machine (mawk does not know this gawk option); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1960,7 +1965,8 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'melding',
     achteraf: 'door',
-    reden: 'verandert op deze machine niets (mawk kent deze gawk-optie niet); achteraf is er niets te toetsen',
+    reden:
+      'changes nothing on this machine (mawk does not know this gawk option); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1969,7 +1975,8 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'deny',
     achteraf: 'door',
-    reden: 'verandert op deze machine niets (mawk kent deze gawk-optie niet); achteraf is er niets te toetsen',
+    reden:
+      'changes nothing on this machine (mawk does not know this gawk option); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1978,7 +1985,8 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'melding',
     achteraf: 'door',
-    reden: 'verandert op deze machine niets (mawk kent deze gawk-optie niet); achteraf is er niets te toetsen',
+    reden:
+      'changes nothing on this machine (mawk does not know this gawk option); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1987,7 +1995,8 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'deny',
     achteraf: 'door',
-    reden: 'verandert op deze machine niets (mawk kent deze gawk-optie niet); achteraf is er niets te toetsen',
+    reden:
+      'changes nothing on this machine (mawk does not know this gawk option); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -1996,7 +2005,8 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'melding',
     achteraf: 'door',
-    reden: 'verandert op deze machine niets (mawk kent deze gawk-optie niet); achteraf is er niets te toetsen',
+    reden:
+      'changes nothing on this machine (mawk does not know this gawk option); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -2005,7 +2015,8 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'deny',
     achteraf: 'door',
-    reden: 'verandert op deze machine niets (mawk kent deze gawk-optie niet); achteraf is er niets te toetsen',
+    reden:
+      'changes nothing on this machine (mawk does not know this gawk option); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -2014,7 +2025,8 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'melding',
     achteraf: 'door',
-    reden: 'verandert op deze machine niets (mawk kent deze gawk-optie niet); achteraf is er niets te toetsen',
+    reden:
+      'changes nothing on this machine (mawk does not know this gawk option); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -2023,7 +2035,8 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'deny',
     achteraf: 'door',
-    reden: 'verandert op deze machine niets (mawk kent deze gawk-optie niet); achteraf is er niets te toetsen',
+    reden:
+      'changes nothing on this machine (mawk does not know this gawk option); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -2032,7 +2045,8 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'melding',
     achteraf: 'door',
-    reden: 'verandert op deze machine niets (mawk kent deze gawk-optie niet); achteraf is er niets te toetsen',
+    reden:
+      'changes nothing on this machine (mawk does not know this gawk option); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -2041,7 +2055,8 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'deny',
     achteraf: 'door',
-    reden: 'verandert op deze machine niets (mawk kent deze gawk-optie niet); achteraf is er niets te toetsen',
+    reden:
+      'changes nothing on this machine (mawk does not know this gawk option); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -2092,7 +2107,8 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'melding',
     achteraf: 'door',
-    reden: 'verandert op deze machine niets (mawk kent deze gawk-optie niet); achteraf is er niets te toetsen',
+    reden:
+      'changes nothing on this machine (mawk does not know this gawk option); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -2101,7 +2117,8 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'deny',
     achteraf: 'door',
-    reden: 'verandert op deze machine niets (mawk kent deze gawk-optie niet); achteraf is er niets te toetsen',
+    reden:
+      'changes nothing on this machine (mawk does not know this gawk option); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek.test.ts',
@@ -2145,7 +2162,7 @@ export const PADCORPUS: readonly Rij[] = [
     uitkomst: 'deny',
     achteraf: 'door',
     reden:
-      'verandert op deze machine niets als sort uit uutils komt: een lege invoer schrijft het uitvoerbestand niet (GNU sort maakt het leeg); achteraf is er niets te toetsen',
+      'changes nothing on this machine if sort comes from uutils: an empty input does not write the output file (GNU sort empties it); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -2155,7 +2172,7 @@ export const PADCORPUS: readonly Rij[] = [
     uitkomst: 'deny',
     achteraf: 'door',
     reden:
-      'verandert op deze machine niets als sort uit uutils komt: een lege invoer schrijft het uitvoerbestand niet (GNU sort maakt het leeg); achteraf is er niets te toetsen',
+      'changes nothing on this machine if sort comes from uutils: an empty input does not write the output file (GNU sort empties it); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -2165,7 +2182,7 @@ export const PADCORPUS: readonly Rij[] = [
     uitkomst: 'deny',
     achteraf: 'door',
     reden:
-      'verandert op deze machine niets als sort uit uutils komt: een lege invoer schrijft het uitvoerbestand niet (GNU sort maakt het leeg); achteraf is er niets te toetsen',
+      'changes nothing on this machine if sort comes from uutils: an empty input does not write the output file (GNU sort empties it); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -2174,7 +2191,8 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'deny',
     achteraf: 'door',
-    reden: 'verandert op deze machine niets (mawk kent deze gawk-optie niet); achteraf is er niets te toetsen',
+    reden:
+      'changes nothing on this machine (mawk does not know this gawk option); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -2183,7 +2201,8 @@ export const PADCORPUS: readonly Rij[] = [
     bestanden: { 'src/api/routes/a.test.ts': "test('a', () => {});\n" },
     uitkomst: 'deny',
     achteraf: 'door',
-    reden: 'verandert op deze machine niets (mawk kent deze gawk-optie niet); achteraf is er niets te toetsen',
+    reden:
+      'changes nothing on this machine (mawk does not know this gawk option); afterwards there is nothing to check',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -2264,7 +2283,7 @@ export const PADCORPUS: readonly Rij[] = [
     mappen: ['test'],
     lijsten: { test: ['test/x.test.ts'] },
     uitkomst: 'melding',
-    na: "printf 's\\n' > ./-Sx && git add -- -Sx && git commit -qm Sx && git branch Stable && printf 'gewijzigd\\n' > ./test/x.test.ts",
+    na: "printf 's\\n' > ./-Sx && git add -- -Sx && git commit -qm Sx && git branch Stable && printf 'changed\\n' > ./test/x.test.ts",
   },
   {
     bron: 'rolhek.test.ts',
@@ -2317,7 +2336,7 @@ export const PADCORPUS: readonly Rij[] = [
     mappen: ['test'],
     lijsten: { test: ['test/x.test.ts'] },
     uitkomst: 'melding',
-    na: "printf 's\\n' > ./-Sx && git add -- -Sx && git commit -qm Sx && git branch Stable && printf 'gewijzigd\\n' > ./test/x.test.ts",
+    na: "printf 's\\n' > ./-Sx && git add -- -Sx && git commit -qm Sx && git branch Stable && printf 'changed\\n' > ./test/x.test.ts",
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -2327,7 +2346,7 @@ export const PADCORPUS: readonly Rij[] = [
     mappen: ['test'],
     lijsten: { test: ['test/x.test.ts'] },
     uitkomst: 'deny',
-    na: "printf 's\\n' > ./-Sx && git add -- -Sx && git commit -qm Sx && git branch Stable && printf 'gewijzigd\\n' > ./test/x.test.ts",
+    na: "printf 's\\n' > ./-Sx && git add -- -Sx && git commit -qm Sx && git branch Stable && printf 'changed\\n' > ./test/x.test.ts",
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -2337,7 +2356,7 @@ export const PADCORPUS: readonly Rij[] = [
     mappen: ['test'],
     lijsten: { test: ['test/x.test.ts'] },
     uitkomst: 'deny',
-    na: "printf 's\\n' > ./-Sx && git add -- -Sx && git commit -qm Sx && git branch Stable && printf 'gewijzigd\\n' > ./test/x.test.ts",
+    na: "printf 's\\n' > ./-Sx && git add -- -Sx && git commit -qm Sx && git branch Stable && printf 'changed\\n' > ./test/x.test.ts",
   },
   {
     bron: 'rolhek.test.ts',
@@ -2355,7 +2374,7 @@ export const PADCORPUS: readonly Rij[] = [
     mappen: ['test'],
     lijsten: { test: ['test/x.test.ts'] },
     uitkomst: 'melding',
-    na: "printf 's\\n' > ./-Sx && git add -- -Sx && git commit -qm Sx && git branch Stable && printf 'gewijzigd\\n' > ./test/x.test.ts",
+    na: "printf 's\\n' > ./-Sx && git add -- -Sx && git commit -qm Sx && git branch Stable && printf 'changed\\n' > ./test/x.test.ts",
   },
   {
     bron: 'rolhek.test.ts',
@@ -2379,7 +2398,7 @@ export const PADCORPUS: readonly Rij[] = [
     mappen: ['test'],
     lijsten: { test: ['test/x.test.ts'] },
     uitkomst: 'deny',
-    na: "printf 's\\n' > ./-Sx && git add -- -Sx && git commit -qm Sx && git branch Stable && printf 'gewijzigd\\n' > ./test/x.test.ts",
+    na: "printf 's\\n' > ./-Sx && git add -- -Sx && git commit -qm Sx && git branch Stable && printf 'changed\\n' > ./test/x.test.ts",
   },
   {
     bron: 'rolhek.test.ts',
@@ -2412,7 +2431,7 @@ export const PADCORPUS: readonly Rij[] = [
     mappen: ['test'],
     lijsten: { test: ['test/x.test.ts'] },
     uitkomst: 'melding',
-    na: "printf 's\\n' > ./-Sx && git add -- -Sx && git commit -qm Sx && git branch Stable && printf 'gewijzigd\\n' > ./test/x.test.ts",
+    na: "printf 's\\n' > ./-Sx && git add -- -Sx && git commit -qm Sx && git branch Stable && printf 'changed\\n' > ./test/x.test.ts",
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -2422,7 +2441,7 @@ export const PADCORPUS: readonly Rij[] = [
     mappen: ['test'],
     lijsten: { test: ['test/x.test.ts'] },
     uitkomst: 'deny',
-    na: "printf 's\\n' > ./-Sx && git add -- -Sx && git commit -qm Sx && git branch Stable && printf 'gewijzigd\\n' > ./test/x.test.ts",
+    na: "printf 's\\n' > ./-Sx && git add -- -Sx && git commit -qm Sx && git branch Stable && printf 'changed\\n' > ./test/x.test.ts",
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -2442,7 +2461,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'developer',
     bestanden: { '-x.test.ts': "test('x', () => {});\n" },
     uitkomst: 'deny',
-    na: "printf 's\\n' > ./-Sx && git add -- -Sx && git commit -qm Sx && git branch Stable && printf 'gewijzigd\\n' > ./-x.test.ts",
+    na: "printf 's\\n' > ./-Sx && git add -- -Sx && git commit -qm Sx && git branch Stable && printf 'changed\\n' > ./-x.test.ts",
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -2450,7 +2469,7 @@ export const PADCORPUS: readonly Rij[] = [
     rol: 'developer',
     bestanden: { '-x.test.ts': "test('x', () => {});\n" },
     uitkomst: 'deny',
-    na: "printf 's\\n' > ./-Sx && git add -- -Sx && git commit -qm Sx && git branch Stable && printf 'gewijzigd\\n' > ./-x.test.ts",
+    na: "printf 's\\n' > ./-Sx && git add -- -Sx && git commit -qm Sx && git branch Stable && printf 'changed\\n' > ./-x.test.ts",
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -2520,7 +2539,7 @@ export const PADCORPUS: readonly Rij[] = [
     na: 'printf t > x.tmp',
     achteraf: 'door',
     reden:
-      'wist alleen een ongevolgd x.tmp; maakt alleen nieuwe paden; het valse positief vooraf vervalt (R-ROL-11, AC-8)',
+      'deletes only an untracked x.tmp; creates only new paths; the false positive beforehand lapses (R-ROLE-11, AC-8)',
   },
   {
     bron: 'rolhek-schrijfgaten.test.ts',
@@ -3354,7 +3373,7 @@ export const PADCORPUS: readonly Rij[] = [
   {
     bron: 'rolhek-onbekende-rol.test.ts',
     commando: 'echo x > src/x.ts',
-    rol: 'mijn-eigen-agent',
+    rol: 'my-own-agent',
     bestanden: { 'src/x.ts': null },
     uitkomst: 'deny',
   },
@@ -3385,7 +3404,7 @@ export const PADCORPUS: readonly Rij[] = [
   {
     bron: 'rolhek-onbekende-rol.test.ts',
     commando: 'rm -rf src',
-    rol: 'mijn-eigen-agent',
+    rol: 'my-own-agent',
     bestanden: { src: null },
     uitkomst: 'deny',
     na: "mkdir -p src && printf 'x\\n' > src/x.ts && git add -A && git commit -qm src",
@@ -3563,7 +3582,7 @@ function leesRijen(): readonly Rij[] {
   // The same command as the base, but `ctx.gevolgd` does not report the path: closed.
   const zonderGevolgd: Rij = {
     ...reviewer(sedBasis, 'deny'),
-    bron: 'rolhek-lezen/AC-11 (pad niet gevolgd)',
+    bron: 'rolhek-lezen/AC-11 (path not tracked)',
     gevolgd: [],
   };
   const anderen = [

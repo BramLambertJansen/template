@@ -201,8 +201,8 @@ function beoordeelMet(maak: () => Wereld, repo: string, ...aanpassingen: ((w: We
 const template = (...aanpassingen: ((w: Wereld) => void)[]) => beoordeelMet(templateWereld, REPO, ...aanpassingen);
 const app = (...aanpassingen: ((w: Wereld) => void)[]) => beoordeelMet(appWereld, APP, ...aanpassingen);
 
-const ONLEESBAAR = 'de bestanden van de PR of de padtabel op main zijn niet te lezen: de eigenaar voegt samen';
-const beschermd = (paden: string) => `raakt een beschermd pad (${paden}): de eigenaar voegt samen`;
+const ONLEESBAAR = 'the files of the PR or the path table on main cannot be read: the owner lands it';
+const beschermd = (paden: string) => `touches a protected path (${paden}): the owner lands it`;
 
 describe('agent-samenvoegen/AC-3 de padtoets op de bestanden van de PR', () => {
   test('agent-samenvoegen/AC-3: een PR met alleen vrije bestanden geeft geen reden', () => {
@@ -226,7 +226,7 @@ describe('agent-samenvoegen/AC-3 de padtoets op de bestanden van de PR', () => {
     const hernoemd = [{ filename: 'docs/x.md', previous_filename: 'docs/roadmap.md', status: 'renamed' }];
     const redenen = template(zetBestanden(REPO, hernoemd));
     expect(redenen).toHaveLength(1);
-    expect(redenen[0]).toMatch(/^raakt een beschermd pad \(.*docs\/roadmap\.md.*\): de eigenaar voegt samen$/);
+    expect(redenen[0]).toMatch(/^touches a protected path \(.*docs\/roadmap\.md.*\): the owner lands it$/);
   });
 
   test('agent-samenvoegen/AC-3: hernoemen van een vrij pad naar een beschermd pad is beschermd (filename)', () => {
@@ -255,7 +255,7 @@ describe('agent-samenvoegen/AC-3 de padtoets op de bestanden van de PR', () => {
       'scripts/e.mjs',
     ];
     expect(template(zetBestanden(REPO, bestanden(...zeven)))).toEqual([
-      beschermd('docs/roadmap.md, package.json, scripts/a.mjs, scripts/b.mjs, scripts/c.mjs, en 2 meer'),
+      beschermd('docs/roadmap.md, package.json, scripts/a.mjs, scripts/b.mjs, scripts/c.mjs, and 2 more'),
     ]);
   });
 
@@ -263,7 +263,7 @@ describe('agent-samenvoegen/AC-3 de padtoets op de bestanden van de PR', () => {
     const zes = ['docs/roadmap.md', 'package.json', 'scripts/a.mjs', 'scripts/b.mjs', 'scripts/c.mjs', 'scripts/d.mjs'];
     const gemengd = bestanden('src/web/x.tsx', ...zes.slice(0, 3), 'docs/x.md', ...zes.slice(3), 'src/web/y.tsx');
     expect(template(zetBestanden(REPO, gemengd))).toEqual([
-      beschermd('docs/roadmap.md, package.json, scripts/a.mjs, scripts/b.mjs, scripts/c.mjs, en 1 meer'),
+      beschermd('docs/roadmap.md, package.json, scripts/a.mjs, scripts/b.mjs, scripts/c.mjs, and 1 more'),
     ]);
   });
 
@@ -379,7 +379,7 @@ describe('agent-samenvoegen/AC-4 samenvoegen', () => {
     zetBestanden(REPO, bestanden('docs/roadmap.md'))(wereld);
     const redenen = beoordeel(wereld, REPO, gelezen);
     expect(redenen).toHaveLength(1);
-    expect(redenen[0]).toMatch(/modus/);
+    expect(redenen[0]).toMatch(/mode/);
     expect(gelezen).not.toContain(`repos/${REPO}/pulls/7/files`);
   });
 
@@ -390,7 +390,7 @@ describe('agent-samenvoegen/AC-4 samenvoegen', () => {
     const redenen = template(zetBestanden(REPO, bestanden('docs/roadmap.md')), rood);
     expect(redenen).toHaveLength(2);
     expect(redenen[0]).toBe(beschermd('docs/roadmap.md'));
-    expect(redenen[1]).toMatch(/verplichte checks niet groen/);
+    expect(redenen[1]).toMatch(/required checks not green/);
   });
 
   test('agent-samenvoegen/AC-4: de volgorde is PR, padtoets, checks van de head, main; geen vroege return', () => {
@@ -408,10 +408,10 @@ describe('agent-samenvoegen/AC-4 samenvoegen', () => {
     });
     const redenen = template(zetBestanden(REPO, bestanden('package.json')), gesloten, headRood, mainRood);
     expect(redenen).toHaveLength(4);
-    expect(redenen[0]).toMatch(/niet open/);
+    expect(redenen[0]).toMatch(/not open/);
     expect(redenen[1]).toBe(beschermd('package.json'));
-    expect(redenen[2]).toMatch(/verplichte checks niet groen/);
-    expect(redenen[3]).toMatch(/main is niet groen/);
+    expect(redenen[2]).toMatch(/required checks not green/);
+    expect(redenen[3]).toMatch(/main is not green/);
   });
 
   test('agent-samenvoegen/AC-4: een PR met een beschermd pad en groene checks geeft alleen de padreden', () => {
@@ -420,7 +420,7 @@ describe('agent-samenvoegen/AC-4 samenvoegen', () => {
 
   test('agent-samenvoegen/AC-4: de bestaande slotregels blijven: de melding en de steekproefregel', () => {
     expect(prMerge.slotRegels(7, HEAD)).toEqual([
-      `PR #7 gemerged op ${HEAD}. Meld PR en SHA in de thread en volg de CI op main (ADR 0069 punt 5).`,
+      `PR #7 merged at ${HEAD}. Report PR and SHA in the thread and follow the CI on main (ADR 0069 point 5).`,
       prMerge.STEEKPROEF,
     ]);
   });

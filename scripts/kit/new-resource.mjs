@@ -49,9 +49,9 @@ export function namen(naam) {
 export function controleerNaam(naam) {
   if (!NAAM.test(naam) || naam.length > MAX_NAAM)
     throw new NewResourceError(
-      `'${naam}' is geen geldige naam: meervoud, kebab-case, Engels, hooguit ${String(MAX_NAAM)} tekens (bijv. invoices)`,
+      `'${naam}' is not a valid name: plural, kebab-case, English, at most ${String(MAX_NAAM)} characters (e.g. invoices)`,
     );
-  if (GERESERVEERD.has(naam)) throw new NewResourceError(`'${naam}' is gereserveerd (/api/${naam} bestaat in core)`);
+  if (GERESERVEERD.has(naam)) throw new NewResourceError(`'${naam}' is reserved (/api/${naam} exists in core)`);
 }
 
 /**
@@ -68,10 +68,10 @@ export function fase(spec, naam) {
   if (woord === 'goedgekeurd') return 'bouw';
   if (woord === 'voorstel')
     throw new NewResourceError(
-      `docs/specs/${naam}.md staat op voorstel: bouwen pas als hij op goedgekeurd staat (de architect zet de status, de merge door de eigenaar is het besluit (R-WORK-08))`,
+      `docs/specs/${naam}.md is proposed: build only once it is approved (the architect sets the status, the merge by the owner is the decision (R-WORK-08))`,
     );
   throw new NewResourceError(
-    `docs/specs/${naam}.md heeft status '${woord ?? status ?? '(geen)'}'; de generator bouwt alleen bij goedgekeurd`,
+    `docs/specs/${naam}.md has status '${woord ?? status ?? '(none)'}'; the generator builds only when approved`,
   );
 }
 
@@ -81,12 +81,12 @@ export function fase(spec, naam) {
  */
 export function parseRollen(rollen) {
   if (rollen === undefined || rollen.trim() === '')
-    throw new NewResourceError(`--rollen is verplicht (bijv. --rollen ${roles.names.join(',')}); er is geen standaard`);
+    throw new NewResourceError(`--rollen is required (e.g. --rollen ${roles.names.join(',')}); there is no default`);
   const lijst = rollen.split(',').map((rol) => rol.trim());
   const onbekend = lijst.filter((rol) => roles.parse(rol) === null);
   if (onbekend.length > 0)
-    throw new NewResourceError(`onbekende rol: ${onbekend.join(', ')} (rollen: ${roles.names.join(', ')})`);
-  if (new Set(lijst).size !== lijst.length) throw new NewResourceError(`--rollen noemt een rol twee keer`);
+    throw new NewResourceError(`unknown role: ${onbekend.join(', ')} (roles: ${roles.names.join(', ')})`);
+  if (new Set(lijst).size !== lijst.length) throw new NewResourceError(`--rollen names a role twice`);
   // Order of the registry (src/shared/roles.ts), so that the permission table does not depend on the order on the command line.
   return roles.names.filter((rol) => lijst.includes(rol));
 }
@@ -164,18 +164,18 @@ function voegIn(bestand, plek, invoeging) {
   if (plek.vanaf !== undefined) {
     const begin = bestand.tekst.indexOf(plek.vanaf);
     if (begin < 0)
-      throw new NewResourceError(`${bestand.pad}: '${plek.vanaf}' niet gevonden; voeg de resource daar zelf toe`);
+      throw new NewResourceError(`${bestand.pad}: '${plek.vanaf}' not found; add the resource there yourself`);
     const eind = bestand.tekst.indexOf(plek.anker, begin);
     if (eind < 0)
       throw new NewResourceError(
-        `${bestand.pad}: '${plek.anker.trim()}' na '${plek.vanaf}' niet gevonden; voeg de resource daar zelf toe`,
+        `${bestand.pad}: '${plek.anker.trim()}' after '${plek.vanaf}' not found; add the resource there yourself`,
       );
     return bestand.tekst.slice(0, eind) + invoeging + bestand.tekst.slice(eind);
   }
   const grens = plek.tot === undefined ? bestand.tekst.length : bestand.tekst.indexOf(plek.tot);
   const index = grens < 0 ? -1 : bestand.tekst.lastIndexOf(plek.anker, grens);
   if (index < 0)
-    throw new NewResourceError(`${bestand.pad}: '${plek.anker.trim()}' niet gevonden; voeg de resource daar zelf toe`);
+    throw new NewResourceError(`${bestand.pad}: '${plek.anker.trim()}' not found; add the resource there yourself`);
   return bestand.tekst.slice(0, index) + invoeging + bestand.tekst.slice(index);
 }
 
@@ -188,7 +188,7 @@ function voegIn(bestand, plek, invoeging) {
 function breidLijstUit(bestand, lijst, extra) {
   const match = lijst.exec(bestand.tekst);
   if (match?.[1] === undefined)
-    throw new NewResourceError(`${bestand.pad}: ${String(lijst)} niet gevonden; voeg de resource daar zelf toe`);
+    throw new NewResourceError(`${bestand.pad}: ${String(lijst)} not found; add the resource there yourself`);
   const inhoud = match[1].trim().replace(/,$/, '');
   const nieuw = match[0].replace(match[1], inhoud === '' ? extra : `${inhoud}, ${extra}`);
   return bestand.tekst.replace(match[0], () => nieuw);
@@ -225,7 +225,7 @@ function ids(root, n) {
     "import type { z } from 'zod';",
     "import { brandedId } from '#core/shared/ids.ts';",
     '',
-    '// Branded IDs van de app (framework §4, src/core/shared/ids.ts); de kolommen staan in db/ids.json.',
+    '// Branded IDs of the app (framework §4, src/core/shared/ids.ts); the columns are in db/ids.json.',
     regels,
   ].join('\n');
 }
@@ -235,7 +235,7 @@ function idsJson(root, n) {
   /** @type {{ brands: Record<string, string> }} */
   const json = JSON.parse(lees(root, 'db/ids.json'));
   const kolom = `public.${n.tabel}.id`;
-  if (kolom in json.brands) throw new NewResourceError(`db/ids.json: ${kolom} staat er al`);
+  if (kolom in json.brands) throw new NewResourceError(`db/ids.json: ${kolom} is already there`);
   return `${JSON.stringify({ ...json, brands: { ...json.brands, [kolom]: `${n.Naam}Id` } }, null, 2)}\n`;
 }
 
@@ -246,7 +246,7 @@ function limits(root, n) {
   const metConstante = voegIn(
     bestand(lees(root, pad), pad),
     { anker: 'export const APP_LIMITS' },
-    `// ${n.naam} (pnpm new:resource): vaste paginagrootte van de lijst (review tabelpatroon, B4).\nexport const ${constante} = ${String(PAGE_SIZE)};\n`,
+    `// ${n.naam} (pnpm new:resource): fixed page size of the list (review table pattern, B4).\nexport const ${constante} = ${String(PAGE_SIZE)};\n`,
   );
   return breidLijstUit(bestand(metConstante, pad), /export const APP_LIMITS = \{([^}]*)\} as const;/, constante);
 }
@@ -257,7 +257,7 @@ function copyUi(root, n) {
   return voegIn(
     bestand(lees(root, pad), pad),
     { vanaf: 'export const copy = {', anker: '\n} as const;' },
-    `\n  // ${n.naam} (pnpm new:resource): vervang door de teksten uit de spec, letterlijk.\n  ${n.naamCamel}: {\n    title: '${n.naam}',\n    empty: 'Nog niets.',\n    created: 'Aangemaakt',\n    more: 'Meer laden',\n    loadingMore: 'Meer laden…',\n    loading: 'Bezig met laden…',\n    refreshing: 'Lijst bijwerken…',\n    stale: 'De lijst is mogelijk niet bijgewerkt.',\n    shown: (count: number, more: boolean) => \`\${String(count)} ${n.naam} getoond.\${more ? ' Er zijn er meer.' : ''}\`,\n    search: 'Zoeken',\n    sort: 'Sorteren',\n    sorts: { nieuwste: 'Nieuwste eerst', oudste: 'Oudste eerst' },\n    emptyFiltered: 'Niets gevonden. Pas je zoekopdracht aan.',\n  },`,
+    `\n  // ${n.naam} (pnpm new:resource): replace with the texts from the spec, verbatim.\n  ${n.naamCamel}: {\n    title: '${n.naam}',\n    empty: 'Nog niets.',\n    created: 'Aangemaakt',\n    more: 'Meer laden',\n    loadingMore: 'Meer laden…',\n    loading: 'Bezig met laden…',\n    refreshing: 'Lijst bijwerken…',\n    stale: 'De lijst is mogelijk niet bijgewerkt.',\n    shown: (count: number, more: boolean) => \`\${String(count)} ${n.naam} getoond.\${more ? ' Er zijn er meer.' : ''}\`,\n    search: 'Zoeken',\n    sort: 'Sorteren',\n    sorts: { nieuwste: 'Nieuwste eerst', oudste: 'Oudste eerst' },\n    emptyFiltered: 'Niets gevonden. Pas je zoekopdracht aan.',\n  },`,
   );
 }
 
@@ -274,7 +274,7 @@ function privacyregister(root, n) {
   const inhoud = voegIn(
     bestand(tekst, pad),
     { anker: '| `<app-tabel>` |' },
-    `| \`public.${n.tabel}\` | — | met het account | app | ${n.naam} (pnpm new:resource; vul de reden uit de spec in) |\n`,
+    `| \`public.${n.tabel}\` | — | with the account | app | ${n.naam} (pnpm new:resource; fill in the reason from the spec) |\n`,
   );
   return { [pad]: { inhoud, nieuw: false } };
 }
@@ -382,22 +382,22 @@ function declaratieInhoud(root, n, rollen) {
   const tekst = leesAls(root, RESOURCES);
   if (tekst === null) return [];
   const rol = rollen.includes('user') ? 'user' : rollen[0];
-  if (rol === undefined) throw new NewResourceError('Geen testrol voor de securitysuite');
+  if (rol === undefined) throw new NewResourceError('No test role for the security suite');
   const routes = ACTIES.map(
     ({ methode, achter, actie }) =>
       `\n  '${methode} /${n.naam}${achter}': { scope: 'eigenaar', resource: '${n.tabel}', actie: '${actie}' },`,
   ).join('');
   const regel = [
-    `\n  // ${n.naam} (pnpm new:resource): de tester vult de samples in (INVULLEN), de suite is rood tot dan.`,
+    `\n  // ${n.naam} (pnpm new:resource): the tester fills in the samples (INVULLEN), the suite is red until then.`,
     `\n  ${n.tabel}: {`,
     `\n    tabel: 'public.${n.tabel}',`,
     `\n    rol: '${rol}',`,
     '\n    sample: {',
-    '\n      create: {\n        // INVULLEN: geldige velden voor de create-route; het doorzochte veld (q) als eerste tekstwaarde\n      },',
-    '\n      createTweede: {\n        // INVULLEN: een tweede, unieke geldige create-input voor paginering\n        // Met q: zet het zoekveld vooraan, zonder % en _ in create en met beide tekens in createTweede.\n      },',
-    '\n      spoof: {\n        // INVULLEN: een andere, unieke geldige create-input\n      },',
-    '\n      // update: alleen nodig bij een update-route of een update-grant op de tabel; anders mag hij weg.',
-    '\n      update: {\n        // INVULLEN: geldige velden voor de update-route\n      },',
+    '\n      create: {\n        // INVULLEN: valid fields for the create route; the searched field (q) as the first text value\n      },',
+    '\n      createTweede: {\n        // INVULLEN: a second, unique valid create input for pagination\n        // With q: put the search field first, without % and _ in create and with both characters in createTweede.\n      },',
+    '\n      spoof: {\n        // INVULLEN: another, unique valid create input\n      },',
+    '\n      // update: only needed with an update route or an update grant on the table; otherwise it may go.',
+    '\n      update: {\n        // INVULLEN: valid fields for the update route\n      },',
     '\n    },',
     `\n    lijst: 'GET /${n.naam}',`,
     '\n  },',
@@ -458,7 +458,7 @@ export function hunk(pad, oud, nieuw) {
  */
 export function pasToe(tekst, wijziging) {
   if (tekst.split(wijziging.zoek).length !== 2)
-    throw new NewResourceError(`${wijziging.pad}: de te vervangen tekst staat er niet precies één keer in`);
+    throw new NewResourceError(`${wijziging.pad}: the text to replace does not occur exactly once`);
   return tekst.replace(wijziging.zoek, () => wijziging.vervang);
 }
 
@@ -542,10 +542,10 @@ export async function plan(root, naam, opties = {}) {
   const n = namen(naam);
   const huidig = fase(leesAls(root, `docs/specs/${naam}.md`), naam);
   const bezet = botsingen(root, n);
-  if (bezet.length > 0) throw new NewResourceError(`bestaat al, er is niets geschreven:\n  ${bezet.join('\n  ')}`);
+  if (bezet.length > 0) throw new NewResourceError(`already exists, nothing was written:\n  ${bezet.join('\n  ')}`);
   if (huidig === 'skelet') {
     if (opties.rollen !== undefined)
-      throw new NewResourceError('--rollen hoort bij fase 2; eerst het spec-skelet en een goedgekeurde spec');
+      throw new NewResourceError('--rollen belongs to phase 2; first the spec skeleton and an approved spec');
     return {
       fase: huidig,
       bestanden: [{ pad: `docs/specs/${naam}.md`, inhoud: vul('spec.md.tmpl', n), nieuw: true }],
@@ -598,10 +598,10 @@ export async function routeTree(root, uit = path.join(root, 'src/web/routeTree.g
     );
     const hook = (Array.isArray(plugins) ? plugins[0] : plugins)?.vite?.configResolved;
     const configResolved = typeof hook === 'function' ? hook : hook?.handler;
-    if (configResolved === undefined) throw new Error('@tanstack/router-plugin: geen vite.configResolved meer');
+    if (configResolved === undefined) throw new Error('@tanstack/router-plugin: no vite.configResolved any more');
     /** @type {Parameters<typeof configResolved>[0]} */
-    const config = unsafeCast({ root }, 'de route-generator leest uit de Vite-config alleen root');
-    await configResolved.call(unsafeCast({}, 'de route-generator gebruikt de plugin-context niet'), config);
+    const config = unsafeCast({ root }, 'the route generator reads only root from the Vite config');
+    await configResolved.call(unsafeCast({}, 'the route generator does not use the plugin context'), config);
   } finally {
     rmSync(tmpDir, { recursive: true, force: true });
   }
@@ -622,41 +622,41 @@ export async function schrijf(root, p) {
   const boom = lees(root, 'src/web/routeTree.gen.ts');
   const ontbreekt = routes.filter((id) => !boom.includes(`'/${id}'`));
   if (ontbreekt.length > 0)
-    throw new Error(`src/web/routeTree.gen.ts mist ${ontbreekt.join(', ')}; zie de fout hierboven`);
+    throw new Error(`src/web/routeTree.gen.ts misses ${ontbreekt.join(', ')}; see the error above`);
 }
 
 /** @param {Plan} p @param {boolean} proef */
 function verslag(p, proef) {
-  const kop = proef ? 'Plan (--dry-run, er is niets geschreven):' : 'Geschreven:';
-  const regels = [kop, ...p.bestanden.map(({ pad, nieuw }) => `  ${nieuw ? 'nieuw   ' : 'gewijzigd'} ${pad}`)];
+  const kop = proef ? 'Plan (--dry-run, nothing was written):' : 'Written:';
+  const regels = [kop, ...p.bestanden.map(({ pad, nieuw }) => `  ${nieuw ? 'new    ' : 'changed'} ${pad}`)];
   if (p.fase === 'skelet')
     return [
       ...regels,
       '',
-      'Vul de spec in; bouwen pas als hij op goedgekeurd staat (de architect zet de status, de merge door de eigenaar is het besluit (R-WORK-08)). Draai daarna opnieuw met --rollen.',
+      'Fill in the spec; build only once it is approved (the architect sets the status, the merge by the owner is the decision (R-WORK-08)). Then run again with --rollen.',
     ];
   /** @param {GateWijziging} w */
-  const blok = ({ pad, zoek, vervang }) => ['', `--- ${pad}`, 'vervang:', zoek, 'door:', vervang];
+  const blok = ({ pad, zoek, vervang }) => ['', `--- ${pad}`, 'replace:', zoek, 'with:', vervang];
   const gates = p.gates.flatMap(blok);
   const declaratie =
     p.declaratie.length === 0
       ? []
       : [
           '',
-          'Securitysuite: de tester zet deze declaratie met Edit en vult de samples in (INVULLEN); de regels voor PERMISSIE_ORACLE (test/security/fixtures.ts) gaan ongewijzigd mee:',
+          'Security suite: the tester sets this declaration with Edit and fills in the samples (INVULLEN); the lines for PERMISSIE_ORACLE (test/security/fixtures.ts) go along unchanged:',
           ...p.declaratie.flatMap(blok),
         ];
   return [
     ...regels,
     ...(!proef && p.bestanden.some(({ pad }) => pad.startsWith('src/web/routes/'))
-      ? ['  gewijzigd src/web/routeTree.gen.ts']
+      ? ['  changed src/web/routeTree.gen.ts']
       : []),
     '',
-    'Bestaande tests: zet deze wijzigingen met Edit en noem ze met reden in de PR:',
+    'Existing tests: make these changes with Edit and name them with a reason in the PR:',
     ...gates,
     ...declaratie,
     '',
-    'Daarna: pnpm db:generate (runner) en pnpm gate:fast. De tester schrijft de tests (framework §8); de handlers geven 501 tot dan.',
+    'Then: pnpm db:generate (runner) and pnpm gate:fast. The tester writes the tests (framework §8); the handlers return 501 until then.',
   ];
 }
 
@@ -683,7 +683,7 @@ async function main(argv) {
   });
   const [naam, ...rest] = positionals;
   if (naam === undefined || rest.length > 0)
-    throw new NewResourceError('gebruik: pnpm new:resource <naam> [--rollen user,admin] [--dry-run]');
+    throw new NewResourceError('usage: pnpm new:resource <name> [--rollen user,admin] [--dry-run]');
   const p = await plan('.', naam, values.rollen === undefined ? {} : { rollen: values.rollen.split(',') });
   if (!values['dry-run']) await schrijf('.', p);
   console.log(verslag(p, values['dry-run']).join('\n'));

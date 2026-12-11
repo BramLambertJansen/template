@@ -52,31 +52,31 @@ const edit = (file: string, [from, to]: [string, string], agent?: string) => ({
   ...as(agent),
 });
 
-describe('WS-02: fixtures en setup zijn een gate (hoofdsessie ask, subagent deny)', () => {
+describe('WS-02: fixtures and setup are a gate (main session ask, subagent deny)', () => {
   const fixture = 'test/rails/fixtures/secdef/goed.sql';
   test.each([
-    { name: 'fixture wijzigen, developer', payload: edit(fixture, ['void', 'int'], 'developer'), expected: 'deny' },
-    { name: 'fixture wijzigen, tester', payload: edit(fixture, ['void', 'int'], 'tester'), expected: 'deny' },
-    { name: 'fixture wijzigen, hoofdsessie', payload: edit(fixture, ['void', 'int']), expected: 'ask' },
-    { name: 'fixture verwijderen, tester', payload: bash(`rm ${fixture}`, 'tester'), expected: 'deny' },
-    { name: 'fixture verwijderen, hoofdsessie', payload: bash(`rm ${fixture}`), expected: 'ask' },
+    { name: 'change fixture, developer', payload: edit(fixture, ['void', 'int'], 'developer'), expected: 'deny' },
+    { name: 'change fixture, tester', payload: edit(fixture, ['void', 'int'], 'tester'), expected: 'deny' },
+    { name: 'change fixture, main session', payload: edit(fixture, ['void', 'int']), expected: 'ask' },
+    { name: 'delete fixture, tester', payload: bash(`rm ${fixture}`, 'tester'), expected: 'deny' },
+    { name: 'delete fixture, main session', payload: bash(`rm ${fixture}`), expected: 'ask' },
     {
-      name: 'setup wijzigen, tester',
+      name: 'change setup, tester',
       payload: edit('test/setup/git-env.ts', ['{}', '{ a: 1 }'], 'tester'),
       expected: 'deny',
     },
     {
-      name: 'setup wijzigen, hoofdsessie',
+      name: 'change setup, main session',
       payload: edit('test/setup/git-env.ts', ['{}', '{ a: 1 }']),
       expected: 'ask',
     },
     {
-      name: 'Bash sed -i op setup, developer',
+      name: 'Bash sed -i on setup, developer',
       payload: bash("sed -i 's/env/other/' test/setup/git-env.ts", 'developer'),
       expected: 'deny',
     },
     {
-      name: 'Bash redirect naar fixture, developer',
+      name: 'Bash redirect to fixture, developer',
       payload: bash(`echo x > ${fixture}`, 'developer'),
       expected: 'deny',
     },
@@ -84,22 +84,22 @@ describe('WS-02: fixtures en setup zijn een gate (hoofdsessie ask, subagent deny
     expect(verdict(payload)).toBe(expected);
   });
 
-  test('een nieuwe fixture toevoegen blijft vrij (regressiebewaker)', () => {
+  test('adding a new fixture stays free (regression guard)', () => {
     expect(verdict(write('test/rails/fixtures/secdef/nieuw.sql', 'x', 'tester'))).toBe('allow');
   });
 });
 
-describe('WS-02: overige hulpbestanden', () => {
+describe('WS-02: other helper files', () => {
   const harness = 'test/api/account-harness.ts';
-  test('verwijderen via rm: tester deny, hoofdsessie ask', () => {
+  test('delete via rm: tester deny, main session ask', () => {
     expect([verdict(bash(`rm ${harness}`, 'tester')), verdict(bash(`rm ${harness}`))]).toStrictEqual(['deny', 'ask']);
   });
 
-  test('e2e/support verwijderen is ook een gate', () => {
+  test('deleting e2e/support is also a gate', () => {
     expect(verdict(bash('rm e2e/support/login.ts', 'tester'))).toBe('deny');
   });
 
-  test('wijzigen mag, met de melding "hulpbestand gewijzigd"', () => {
+  test('changing is allowed, with the notice "helper file changed"', () => {
     const decision = run(edit(harness, ['harness = 1', 'harness = 2'], 'tester'));
 
     expect(decision.deny).toStrictEqual([]);
@@ -107,20 +107,20 @@ describe('WS-02: overige hulpbestanden', () => {
     expect(decision.context.join('\n')).toContain('helper file changed');
   });
 
-  test('e2e/support wijzigen mag, met dezelfde melding', () => {
+  test('changing e2e/support is allowed, with the same notice', () => {
     const decision = run(edit('e2e/support/login.ts', ['login = 1', 'login = 2'], 'tester'));
 
     expect(decision.deny).toStrictEqual([]);
     expect(decision.context.join('\n')).toContain('helper file changed');
   });
 
-  test('een nieuw hulpbestand toevoegen is vrij, zonder melding', () => {
+  test('adding a new helper file is free, without a notice', () => {
     const decision = run(write('test/api/nieuw-harness.ts', 'export {};\n', 'tester'));
 
     expect([decision.deny, decision.ask, decision.context]).toStrictEqual([[], [], []]);
   });
 
-  test('regressie: een gewoon bestaand testbestand buiten fixtures/setup wijzigen blijft een melding, geen deny', () => {
+  test('regression: changing an ordinary existing test file outside fixtures/setup stays a notice, not a deny', () => {
     const decision = run(edit('test/rails/check-docs-schrijfrecht.test.ts', ["test('a'", "test('aa'"], 'tester'));
 
     expect(decision.deny).toStrictEqual([]);
@@ -130,22 +130,22 @@ describe('WS-02: overige hulpbestanden', () => {
   });
 });
 
-describe('WS-02 follow-up: een fixture met een testbestandnaam is ook vergrendeld', () => {
+describe('WS-02 follow-up: a fixture with a test file name is also locked', () => {
   const locked = 'test/rails/fixtures/depcruise/src/api/testing.int.test.ts';
   const change: [string, string] = ["test('x'", "test('y'"];
   test.each([
-    { name: 'Edit door developer', payload: edit(locked, change, 'developer'), expected: 'deny' },
-    { name: 'Edit door tester', payload: edit(locked, change, 'tester'), expected: 'deny' },
-    { name: 'Edit door hoofdsessie', payload: edit(locked, change), expected: 'ask' },
-    { name: 'rm via Bash door tester', payload: bash(`rm ${locked}`, 'tester'), expected: 'deny' },
-    { name: 'rm via Bash door hoofdsessie', payload: bash(`rm ${locked}`), expected: 'ask' },
+    { name: 'Edit by developer', payload: edit(locked, change, 'developer'), expected: 'deny' },
+    { name: 'Edit by tester', payload: edit(locked, change, 'tester'), expected: 'deny' },
+    { name: 'Edit by main session', payload: edit(locked, change), expected: 'ask' },
+    { name: 'rm via Bash by tester', payload: bash(`rm ${locked}`, 'tester'), expected: 'deny' },
+    { name: 'rm via Bash by main session', payload: bash(`rm ${locked}`), expected: 'ask' },
     {
-      name: 'Edit op setup/git-env.test.ts door tester (setup is vergrendeld)',
+      name: 'Edit on setup/git-env.test.ts by tester (setup is locked)',
       payload: edit('test/setup/git-env.test.ts', ["test('a'", "test('aa'"], 'tester'),
       expected: 'deny',
     },
     {
-      name: 'Write van een nieuw testbestand in fixtures is vrij',
+      name: 'Write of a new test file in fixtures is free',
       payload: write('test/rails/fixtures/x/nieuw.test.ts', "test('n', () => {});\n", 'tester'),
       expected: 'allow',
     },
@@ -154,7 +154,7 @@ describe('WS-02 follow-up: een fixture met een testbestandnaam is ook vergrendel
   });
 });
 
-describe('WS-02: configs zijn een gate', () => {
+describe('WS-02: configs are a gate', () => {
   test.each([
     'vitest.config.ts',
     'playwright.config.ts',
@@ -164,16 +164,16 @@ describe('WS-02: configs zijn een gate', () => {
     'Dockerfile',
     '.dockerignore',
     'db/test.env',
-  ])('%s: developer deny, hoofdsessie ask', (file) => {
+  ])('%s: developer deny, main session ask', (file) => {
     expect([verdict(write(file, 'x', 'developer')), verdict(write(file, 'x'))]).toStrictEqual(['deny', 'ask']);
   });
 
-  test('Edit door developer op vitest.config.ts → deny', () => {
+  test('Edit by developer on vitest.config.ts → deny', () => {
     expect(verdict(edit('vitest.config.ts', ['{}', '{ a: 1 }'], 'developer'))).toBe('deny');
   });
 });
 
-describe('WS-02: de docs-rol schrijft geen gate-paden', () => {
+describe('WS-02: the docs role writes no gate paths', () => {
   test.each([
     { file: 'docs/framework.md', expected: 'deny' },
     { file: 'docs/dod.md', expected: 'deny' },
@@ -187,7 +187,7 @@ describe('WS-02: de docs-rol schrijft geen gate-paden', () => {
     { file: 'docs/gouden-pad.md', expected: 'allow' },
     { file: 'README.md', expected: 'allow' },
     { file: 'CHANGELOG.md', expected: 'allow' },
-  ])('docs schrijft $file → $expected', ({ file, expected }) => {
+  ])('docs writes $file → $expected', ({ file, expected }) => {
     const payload =
       file === 'docs/framework.md' ? edit(file, ['# Framework', '# F'], 'docs') : write(file, 'x', 'docs');
     expect(verdict(payload)).toBe(expected);

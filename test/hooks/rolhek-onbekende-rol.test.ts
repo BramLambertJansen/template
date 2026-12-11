@@ -6,7 +6,7 @@ import { decide, loadConfig, roleOf } from '../../rails/hooks/lib/rolhek.mjs';
 // with write access on `**`; now the reviewer: read only, and write work goes through a named role from .claude/agents.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
-const ONBEKEND = ['general-purpose', 'Explore', 'Plan', 'mijn-eigen-agent'];
+const ONBEKEND = ['general-purpose', 'Explore', 'Plan', 'my-own-agent'];
 
 function verdict(payload: Record<string, unknown>): 'allow' | 'ask' | 'deny' {
   const decision = decide(payload, {
@@ -22,30 +22,27 @@ function verdict(payload: Record<string, unknown>): 'allow' | 'ask' | 'deny' {
   return decision.ask.length > 0 ? 'ask' : 'allow';
 }
 
-describe('onbekende subagent: strengste rol', () => {
-  test.each(ONBEKEND)('%s telt als reviewer', (agent) => {
+describe('unknown subagent: strictest role', () => {
+  test.each(ONBEKEND)('%s counts as reviewer', (agent) => {
     expect(roleOf(agent)).toBe('reviewer');
   });
 
-  test.each(ONBEKEND)('%s schrijft niet in src/', (agent) => {
+  test.each(ONBEKEND)('%s does not write in src/', (agent) => {
     const edit = { tool_name: 'Write', tool_input: { file_path: `${ROOT}/src/x.ts`, content: 'x' }, agent_type: agent };
     expect(verdict(edit)).toBe('deny');
   });
 
-  test.each(['echo x > src/x.ts', 'git commit -m x', 'rm -rf src'])(
-    'Bash die schrijft wordt geweigerd: %s',
-    (command) => {
-      expect(
-        ONBEKEND.map((agent) => verdict({ tool_name: 'Bash', tool_input: { command }, agent_type: agent })),
-      ).toStrictEqual(ONBEKEND.map(() => 'deny'));
-    },
-  );
+  test.each(['echo x > src/x.ts', 'git commit -m x', 'rm -rf src'])('Bash that writes is refused: %s', (command) => {
+    expect(
+      ONBEKEND.map((agent) => verdict({ tool_name: 'Bash', tool_input: { command }, agent_type: agent })),
+    ).toStrictEqual(ONBEKEND.map(() => 'deny'));
+  });
 
-  test.each(['git diff', 'git log', 'pnpm test:unit'])('lezen zoals de reviewer mag: %s', (command) => {
+  test.each(['git diff', 'git log', 'pnpm test:unit'])('reading as the reviewer may: %s', (command) => {
     expect(verdict({ tool_name: 'Bash', tool_input: { command }, agent_type: 'general-purpose' })).toBe('allow');
   });
 
-  test('de benoemde developer schrijft nog wel in src/', () => {
+  test('the named developer still writes in src/', () => {
     const edit = {
       tool_name: 'Write',
       tool_input: { file_path: `${ROOT}/src/x.ts`, content: 'x' },
@@ -62,8 +59,8 @@ function bash(command: string, agent: string) {
   return { tool_name: 'Bash', tool_input: { command }, agent_type: agent };
 }
 
-describe('rolhek-lezen/AC-20: een onbekende subagent krijgt de ruimere leeslijst, schrijven blijft dicht', () => {
-  test.each(ONBEKEND)('rolhek-lezen/AC-20: %s leest met de nieuwe vormen', (agent) => {
+describe('rolhek-lezen/AC-20: an unknown subagent gets the wider read list, writing stays closed', () => {
+  test.each(ONBEKEND)('rolhek-lezen/AC-20: %s reads with the new forms', (agent) => {
     const toegestaan = [
       'ls -la docs',
       'git log --oneline | head -n 5',
@@ -87,14 +84,14 @@ describe('rolhek-lezen/AC-20: een onbekende subagent krijgt de ruimere leeslijst
     { command: 'git log | head -n 5 | sh', basis: 'git log | head -n 5' },
     { command: 'git log > x', basis: 'git log' },
     { command: 'gh pr list --state open --web', basis: 'gh pr list --state open' },
-  ])('rolhek-lezen/AC-20: $command → deny voor elke onbekende subagent', ({ command, basis }) => {
+  ])('rolhek-lezen/AC-20: $command → deny for every unknown subagent', ({ command, basis }) => {
     expect(ONBEKEND.map((agent) => verdict(bash(basis, agent)))).toStrictEqual(ONBEKEND.map(() => 'allow'));
     expect(ONBEKEND.map((agent) => verdict(bash(command, agent)))).toStrictEqual(ONBEKEND.map(() => 'deny'));
   });
 });
 
-describe('rolhek-lezen/AC-18: een onbekende subagent zoekt naar gh-tekst, maar leest geen gh-configuratie', () => {
-  test.each(ONBEKEND)("rolhek-lezen/AC-18: %s mag git grep -F -e 'gh pr list' -- docs", (agent) => {
+describe('rolhek-lezen/AC-18: an unknown subagent searches for gh text, but reads no gh configuration', () => {
+  test.each(ONBEKEND)("rolhek-lezen/AC-18: %s may run git grep -F -e 'gh pr list' -- docs", (agent) => {
     expect(verdict(bash("git grep -n -F -e 'gh pr list' -- docs", agent))).toBe('allow');
     expect(verdict(bash("git grep -c -F -e 'api.github.com'", agent))).toBe('allow');
   });
@@ -106,7 +103,7 @@ describe('rolhek-lezen/AC-18: een onbekende subagent zoekt naar gh-tekst, maar l
     { command: "git grep -F -e 'gh pr merge'", basis: "git grep -F -e 'gh pr list'" },
     { command: "git grep -n -F -e 'gh pr list' -- docs # x", basis: "git grep -n -F -e 'gh pr list' -- docs" },
     { command: 'git grep -e gh | sh', basis: 'git grep -e gh | head -n 5' },
-  ])('rolhek-lezen/AC-18: $command → deny voor elke onbekende subagent', ({ command, basis }) => {
+  ])('rolhek-lezen/AC-18: $command → deny for every unknown subagent', ({ command, basis }) => {
     expect(ONBEKEND.map((agent) => verdict(bash(basis, agent)))).toStrictEqual(ONBEKEND.map(() => 'allow'));
     expect(ONBEKEND.map((agent) => verdict(bash(command, agent)))).toStrictEqual(ONBEKEND.map(() => 'deny'));
   });

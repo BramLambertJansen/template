@@ -142,9 +142,9 @@ describe('nieuwe-app-script/AC-6: poortkeuze', () => {
     const fx = maakFixture();
     const r = draai(fx, ['poorten']);
     expect(r.status, r.uit).toBe(1);
-    expect(r.stdout).toContain('✗ geen vrije poortenset tussen +0 en +90');
+    expect(r.stdout).toContain('✗ no free port set between +0 and +90');
     expect(r.stdout).toContain(
-      '→ stop een oude stack van deze slug of vraag de eigenaar (docs/nieuwe-app.md, Fout → oorzaak)',
+      '→ stop an old stack of this slug or ask the owner (docs/nieuwe-app.md, Fout → oorzaak)',
     );
     expect(leesResultaat(fx.repo, 'poorten').uitslag).toBe('fout');
   });
@@ -258,7 +258,7 @@ describe('nieuwe-app-script/AC-8: een bestaande .env.local wordt nooit overschre
       expect(gegeven(resultaat, 'pg')).toBe(54332);
       expect(gegeven(resultaat, 'web')).toBe(5183);
       expect(stapStatus(resultaat, 'env-bestaand')).toBe('ok');
-      expect(r.stdout).toContain('✓ .env.local bestaat; poorten overgenomen (pg 54332, web 5183)');
+      expect(r.stdout).toContain('✓ .env.local exists; ports taken over (pg 54332, web 5183)');
     },
   );
 
@@ -290,8 +290,8 @@ describe('nieuwe-app-script/AC-8: een bestaande .env.local wordt nooit overschre
       const vooraf = readFileSync(bestand);
       const r = draai(fx, ['poorten', '--env']);
       expect(r.status, r.uit).toBe(1);
-      expect(r.stdout).toContain(`✗ .env.local bestaat met poorten die niet kloppen: ${sleutel}`);
-      expect(r.stdout).toContain('→ niet overschreven; vraag de eigenaar om de poortaanpassing');
+      expect(r.stdout).toContain(`✗ .env.local exists with ports that do not match: ${sleutel}`);
+      expect(r.stdout).toContain('→ not overwritten; ask the owner for the port change');
       expect(readFileSync(bestand).equals(vooraf), '.env.local is byte-gelijk').toBe(true);
       const resultaat = leesResultaat(fx.repo, 'poorten');
       expect(stapStatus(resultaat, 'env-bestaand')).toBe('fout');
@@ -313,7 +313,7 @@ describe('nieuwe-app-script/AC-18: een gemaskeerde, lege of onvolledige .env.loc
   function eisFout({ fx, bestand, inhoud }: Geval, args: string[]): string {
     const r = draai(fx, args);
     expect(r.status, r.uit).toBe(1);
-    expect(r.stdout).toContain('✗ .env.local niet leesbaar of zonder ');
+    expect(r.stdout).toContain('✗ .env.local not readable or without ');
     const resultaat = leesResultaat(fx.repo, 'poorten');
     expect(resultaat.uitslag).toBe('fout');
     expect(gegeven(resultaat, 'pg'), 'geen gegevens.pg').toBeUndefined();
@@ -322,7 +322,7 @@ describe('nieuwe-app-script/AC-18: een gemaskeerde, lege of onvolledige .env.loc
     if (inhoud !== null) expect(readFileSync(bestand, 'utf8'), '.env.local is onaangeroerd').toBe(inhoud);
     const bewijs = draai(fx, ['db-bewijs']);
     expect(bewijs.status).toBe(1);
-    expect(bewijs.stdout).toContain('✗ PG-poort onbekend');
+    expect(bewijs.stdout).toContain('✗ PG port unknown');
     expect(psqlLog(fx), 'db-bewijs start geen psql zonder poort').toStrictEqual([]);
     return r.stdout;
   }

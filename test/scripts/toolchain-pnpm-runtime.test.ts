@@ -37,7 +37,7 @@ function cli(root: string, body: string) {
 function expectDiagnosis(root: string, versions: string[]) {
   const result = toolchainProbleemIn(root);
   expect(result).not.toBeNull();
-  expect(result).toMatch(/^✗ toolchain ontbreekt:/);
+  expect(result).toMatch(/^✗ toolchain missing:/);
   expect(result).not.toContain('\n');
   expect(result).toContain('pnpm');
   expect(result).toContain('scripts/cloud-setup.sh');
@@ -101,13 +101,13 @@ test('pnpm trager dan de limiet: eigen timeoutdiagnose met verwachte versie, nie
   cli(root, 'exec /bin/sleep 3');
   const result = toolchainProbleemIn(root, { pnpmTimeoutMs: 1000 });
   expect(result).not.toBeNull();
-  expect(result).toMatch(/^✗ toolchain ontbreekt:/);
+  expect(result).toMatch(/^✗ toolchain missing:/);
   expect(result).not.toContain('\n');
-  expect(result).toContain('reageert niet binnen 1 s');
+  expect(result).toContain('does not respond within 1 s');
   expect(result).toContain('11.28.2');
   expect(result).toContain('scripts/cloud-setup.sh');
   expect(result).toContain('docs/ENVIRONMENT.md');
-  expect(result).not.toContain('ontbreekt of start niet');
+  expect(result).not.toContain('is missing or does not start');
   // The bootstrap does not help against a slow pnpm; the fix points to the pnpm on PATH.
   expect(result).toContain('pnpm --version');
   expect(result).not.toContain('scripts/bootstrap.sh');
@@ -123,9 +123,9 @@ test('CLI ontbreekt met korte limiet: nog steeds "ontbreekt of start niet", geen
   const root = fixture();
   const result = toolchainProbleemIn(root, { pnpmTimeoutMs: 1000 });
   expect(result).not.toBeNull();
-  expect(result).toContain('ontbreekt of start niet');
+  expect(result).toContain('is missing or does not start');
   expect(result).toContain('11.28.2');
-  expect(result).not.toContain('reageert niet binnen');
+  expect(result).not.toContain('does not respond within');
 });
 
 test('CLI faalt direct met exit 7 en korte limiet: geen timeoutmelding', () => {
@@ -133,6 +133,6 @@ test('CLI faalt direct met exit 7 en korte limiet: geen timeoutmelding', () => {
   cli(root, 'exit 7');
   // Generous limit: the test is about the exit code, not the limit, and may not itself time out under a full suite.
   const result = toolchainProbleemIn(root, { pnpmTimeoutMs: 10_000 });
-  expect(result).toContain('ontbreekt of start niet');
-  expect(result).not.toContain('reageert niet binnen');
+  expect(result).toContain('is missing or does not start');
+  expect(result).not.toContain('does not respond within');
 });

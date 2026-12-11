@@ -62,7 +62,7 @@ describe('nieuwe-app-script/AC-3: koppel op een verse fixture', () => {
     const waarden = Object.values(resultaat.gegevens ?? {}).map(String);
     expect(waarden, 'gegevens bevat de volledige template-sha').toContain(git(fx.template, 'rev-parse', 'HEAD'));
     expect(waarden, 'gegevens bevat de tree-ID').toContain(git(fx.template, 'rev-parse', 'HEAD^{tree}'));
-    expect(r.stdout).toMatch(/^nieuwe-app koppel: ok \(\d+ stappen\) → \.template\/nieuwe-app-koppel\.json$/m);
+    expect(r.stdout).toMatch(/^nieuwe-app koppel: ok \(\d+ steps\) → \.template\/nieuwe-app-koppel\.json$/m);
   });
 
   test('nieuwe-app-script/AC-3 een tweede run is overgeslagen met exitcode 0 en laat HEAD staan', () => {
@@ -71,7 +71,7 @@ describe('nieuwe-app-script/AC-3: koppel op een verse fixture', () => {
     const vooraf = git(fx.repo, 'rev-parse', 'HEAD');
     const r = draai(fx, ['koppel']);
     expect(r.status, r.uit).toBe(0);
-    expect(r.stdout).toContain('· al gekoppeld aan template/main (overgeslagen)');
+    expect(r.stdout).toContain('· already linked to template/main (skipped)');
     expect(git(fx.repo, 'rev-parse', 'HEAD')).toBe(vooraf);
   });
 
@@ -82,7 +82,7 @@ describe('nieuwe-app-script/AC-3: koppel op een verse fixture', () => {
     const vooraf = git(fx.repo, 'rev-parse', 'HEAD');
     const r = draai(fx, ['koppel']);
     expect(r.status, r.uit).toBe(0);
-    expect(r.stdout).toContain('· al gekoppeld aan template/main (overgeslagen)');
+    expect(r.stdout).toContain('· already linked to template/main (skipped)');
     expect(git(fx.repo, 'rev-parse', 'HEAD')).toBe(vooraf);
   });
 
@@ -104,8 +104,8 @@ describe('nieuwe-app-script/AC-3: koppel op een verse fixture', () => {
     const vooraf = git(fx.repo, 'rev-parse', 'HEAD');
     const r = draai(fx, ['koppel']);
     expect(r.status, r.uit).toBe(1);
-    expect(r.stdout).toContain(`✗ remote template wijst naar ${andere}, verwacht ${TEMPLATE_URL_FIXTURE}`);
-    expect(r.stdout).toContain('→ stop en leg het de eigenaar voor (docs/nieuwe-app.md, 5.1)');
+    expect(r.stdout).toContain(`✗ remote template points to ${andere}, expected ${TEMPLATE_URL_FIXTURE}`);
+    expect(r.stdout).toContain('→ stop and put it to the owner (docs/nieuwe-app.md, 5.1)');
     expect(git(fx.repo, 'rev-parse', 'HEAD')).toBe(vooraf);
   });
 });
@@ -116,8 +116,8 @@ describe('nieuwe-app-script/AC-4: koppel weigert een afwijkende of vuile fixture
     const vooraf = git(fx.repo, 'rev-parse', 'HEAD');
     const r = draai(fx, ['koppel']);
     expect(r.status, r.uit).toBe(1);
-    expect(r.stdout).toContain('✗ tree van HEAD wijkt af van template/main; niet gekoppeld');
-    expect(r.stdout).toContain('→ stop en leg de eigenaar een herstelkeuze voor (docs/nieuwe-app.md, 5.1)');
+    expect(r.stdout).toContain('✗ tree of HEAD differs from template/main; not linked');
+    expect(r.stdout).toContain('→ stop and put a recovery choice to the owner (docs/nieuwe-app.md, 5.1)');
     expect(git(fx.repo, 'rev-parse', 'HEAD')).toBe(vooraf);
     expect(ouders(fx)).toHaveLength(0);
     expect(leesResultaat(fx.repo, 'koppel').uitslag).toBe('fout');
@@ -132,8 +132,8 @@ describe('nieuwe-app-script/AC-4: koppel weigert een afwijkende of vuile fixture
     const vooraf = git(fx.repo, 'rev-parse', 'HEAD');
     const r = draai(fx, ['koppel']);
     expect(r.status, r.uit).toBe(1);
-    expect(r.stdout).toContain('✗ werkmap niet schoon');
-    expect(r.stdout).toContain('→ commit of herstel eerst; koppel draait alleen op een verse kopie');
+    expect(r.stdout).toContain('✗ working tree not clean');
+    expect(r.stdout).toContain('→ commit or restore first; koppel runs only on a fresh copy');
     expect(git(fx.repo, 'rev-parse', 'HEAD')).toBe(vooraf);
   });
 
@@ -178,7 +178,7 @@ describe('nieuwe-app-script/AC-5: koppel --dry-run wijzigt niets', () => {
     const vooraf = toestand(fx);
     const r = draai(fx, ['koppel', '--dry-run']);
     expect(r.status, r.uit).toBe(1);
-    expect(r.stdout).toContain('✗ tree van HEAD wijkt af van template/main; niet gekoppeld');
+    expect(r.stdout).toContain('✗ tree of HEAD differs from template/main; not linked');
     expect(toestand(fx)).toStrictEqual(vooraf);
   });
 });

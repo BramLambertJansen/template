@@ -59,19 +59,19 @@ const schoon = (tekst: string): string => tekst.replace(/^-\s+/, '').replace(/\s
 
 describe('release-versie/AC-1 via releasesUit: de meldingen bij een ongeldige lijst', () => {
   test.each([
-    ['een releasekop zonder datum', '# Lijst\n\n## [Unreleased]\n\n## [0.1.0]\n', /releasekop zonder de vorm/],
+    ['een releasekop zonder datum', '# Lijst\n\n## [Unreleased]\n\n## [0.1.0]\n', /release heading without the form/],
     [
       'een oudere releasekop zonder datum',
       '# Lijst\n\n## [Unreleased]\n\n## [0.2.0] - 2026-12-01\n\n## [0.1.0]\n',
-      /releasekop zonder de vorm/,
+      /release heading without the form/,
     ],
-    ['geen "## [Unreleased]"', '# Lijst\n\n## [0.1.0] - 2026-11-15\n', /eerste kop is niet/],
+    ['geen "## [Unreleased]"', '# Lijst\n\n## [0.1.0] - 2026-11-15\n', /first heading is not/],
     [
       '"## [Unreleased]" niet als eerste kop',
       '# Lijst\n\n## [0.1.0] - 2026-11-15\n\n## [Unreleased]\n',
-      /eerste kop is niet/,
+      /first heading is not/,
     ],
-    ['alleen "## [Unreleased]"', '# Lijst\n\n## [Unreleased]\n', /geen releasekop/],
+    ['alleen "## [Unreleased]"', '# Lijst\n\n## [Unreleased]\n', /no release heading/],
   ])('release-versie/AC-1: %s gooit', (_geval, changelog, melding) => {
     expect(() => releasesUit(changelog)).toThrow(melding);
   });
@@ -227,12 +227,12 @@ describe('template-release/AC-2: pnpm template:release voegt de fragmenten samen
     expect(uit.status, uit.uit).toBe(0);
     expect(nieuweSectie(ORIGINEEL, lees(root, CHANGELOG))).toStrictEqual([
       '## [0.3.0] - 2026-12-01',
-      '### Toegevoegd',
+      '### Added',
       '- Nieuw B.',
       '- Nieuw C.',
-      '### Opgelost',
+      '### Fixed',
       '- Fix A.',
-      '### Bij een update',
+      '### When updating',
       '- Voer A uit.',
     ]);
   });
@@ -269,7 +269,7 @@ describe('template-release/AC-2: pnpm template:release voegt de fragmenten samen
 
     expect(nieuweSectie(ORIGINEEL, lees(root, CHANGELOG))).toStrictEqual([
       '## [0.2.1] - 2026-12-01',
-      '### Toegevoegd',
+      '### Added',
       '- A.',
       '- Z.',
     ]);
@@ -292,15 +292,15 @@ describe('template-release/AC-2: pnpm template:release voegt de fragmenten samen
     const sectie = nieuweSectie(ORIGINEEL, lees(root, CHANGELOG));
     expect(vandaag().map((datum) => `## [0.2.1] - ${datum}`)).toContain(sectie[0]);
     expect(sectie.slice(1)).toStrictEqual([
-      '### Toegevoegd',
+      '### Added',
       '- Erbij.',
-      '### Gewijzigd',
+      '### Changed',
       '- Anders.',
-      '### Opgelost',
+      '### Fixed',
       '- Los.',
-      '### Verwijderd',
+      '### Removed',
       '- Weg.',
-      '### Documentatie',
+      '### Documentation',
       '- Doc.',
     ]);
   });
@@ -371,16 +371,16 @@ interface Geval {
 
 describe('template-release/AC-3: weigeren met exit 1 en geen enkel bestand gewijzigd', () => {
   test.each<Geval>([
-    { naam: 'geen semver', versie: 'abc', opzet: {}, melding: /versie/i },
-    { naam: 'een versie met maar twee delen', versie: '0.3', opzet: {}, melding: /versie/i },
-    { naam: 'een versie met een voorvoegsel', versie: 'v0.3.0', opzet: {}, melding: /versie/i },
-    { naam: 'een versie gelijk aan TEMPLATE_VERSION', versie: '0.2.0', opzet: {}, melding: /versie/i },
-    { naam: 'een lagere versie', versie: '0.1.9', opzet: {}, melding: /versie/i },
+    { naam: 'geen semver', versie: 'abc', opzet: {}, melding: /version/i },
+    { naam: 'een versie met maar twee delen', versie: '0.3', opzet: {}, melding: /version/i },
+    { naam: 'een versie met een voorvoegsel', versie: 'v0.3.0', opzet: {}, melding: /version/i },
+    { naam: 'een versie gelijk aan TEMPLATE_VERSION', versie: '0.2.0', opzet: {}, melding: /version/i },
+    { naam: 'een lagere versie', versie: '0.1.9', opzet: {}, melding: /version/i },
     {
       naam: 'alleen het patchnummer verhoogd bij een fragment met "Bij een update"',
       versie: '0.2.1',
       opzet: { fragmenten: ALLEEN_NOTITIE },
-      melding: /Bij een update/,
+      melding: /When updating/,
     },
     { naam: 'geen fragmenten', versie: '0.3.0', opzet: { fragmenten: {} }, melding: /fragment/i },
     {
@@ -460,7 +460,7 @@ describe('schaduwmodus/AC-10: template:release weigert een gevuld schaduwregiste
     const geweigerd = draai(RELEASE_SCRIPT, ['0.3.0', '--datum', '2026-12-01'], { cwd: root });
 
     expect(geweigerd.uit).toContain(
-      '✗ template:release: .kit/schaduw.json bevat 2 controle(s) (proef, tweede); een app krijgt geen controle in schaduw, neem eerst het besluit (ADR 0106 punt 8)',
+      '✗ template:release: .kit/schaduw.json holds 2 check(s) (proef, tweede); an app gets no check in shadow, take the decision first (ADR 0106 point 8)',
     );
     expect(geweigerd.status, geweigerd.uit).toBe(1);
     expect(mapInhoud(root)).toStrictEqual(voor);
@@ -488,7 +488,7 @@ describe('schaduwmodus/AC-18: template:release weigert een register dat geen JSO
     const geweigerd = draai(RELEASE_SCRIPT, ['0.3.0', '--datum', '2026-12-01'], { cwd: root });
 
     expect(geweigerd.uit).toContain(
-      '✗ template:release: .kit/schaduw.json is geen JSON-lijst; herstel het register vóór de release (ADR 0106 punt 8)',
+      '✗ template:release: .kit/schaduw.json is no JSON list; fix the registry before the release (ADR 0106 point 8)',
     );
     expect(geweigerd.status, geweigerd.uit).toBe(1);
     expect(mapInhoud(root)).toStrictEqual(voor);

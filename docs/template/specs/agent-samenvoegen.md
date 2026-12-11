@@ -43,7 +43,7 @@ n/a — no external service; `gh api` is an existing tool of the agent.
 ## Reuse and UX
 
 No UI. Output in Dutch, as now: on success the existing closing lines (`slotRegels`: the message and the
-sample line), on a reason exit 1 with `Geen merge (ADR 0069):` and one line per reason. Reuse: `padNiveau`,
+sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per reason. Reuse: `padNiveau`,
 `samengevoegd`, `afgeleid` and `globMatch` from `rails/hooks/lib/padtabel.mjs`; `prRedenen`, `checkRedenen`, `mainRedenen`,
 `alle` and `bestandOp` in the merge script stay.
 
@@ -66,10 +66,10 @@ sample line), on a reason exit 1 with `Geen merge (ADR 0069):` and one line per 
 - **agent-samenvoegen/AC-3** — The merge script reads the files of the PR via `repos/<repo>/pulls/<nr>/files` (all
   pages) and checks, for each file, `filename` and, if present, `previous_filename` against the path table at the head of
   `main` (`.claude/gates.json`, in an app merged with `.claude/gates.app.json`). If one of them touches a protected path, the
-  reason is `raakt een beschermd pad (<hoogstens vijf paden>[, en <n> meer]): de eigenaar voegt samen` and no
+  reason is `touches a protected path (<hoogstens vijf paden>[, and <n> more]): the owner lands it` and no
   write action follows. An unreadable list, more than ten pages, a file without `filename`, or an unreadable path table on
   `main` (also a `gates.app.json` that exists but is not valid JSON) gives the reason
-  `de bestanden van de PR of de padtabel op main zijn niet te lezen: de eigenaar voegt samen`. A `gates.app.json` that does not
+  `the files of the PR or the path table on main cannot be read: the owner lands it`. A `gates.app.json` that does not
   exist (404) counts as empty. Test: `test/scripts/pr-merge-samenvoegen.test.ts`
 - **agent-samenvoegen/AC-4** — Merging: without a reason from the mode (`merge` is `niet-kritiek`; another mode still
   stops first), `prRedenen`, the path check, `checkRedenen` and `mainRedenen`, the script merges with squash and the
@@ -96,7 +96,7 @@ sample line), on a reason exit 1 with `Geen merge (ADR 0069):` and one line per 
   exit 1 without a write action: mode not `niet-kritiek`; PR closed, draft, base not `main`, a fork, head not equal to the
   local HEAD; a required check on the head is missing, is not `success` or comes from another app; the last result at
   the head of `main` is not `success`, is still running or is missing. An invalid argument (empty, `0`, two numbers, `7;x`, `abc`)
-  gives `Gebruik: pnpm pr:merge <nummer>`. Merging only via `PUT /repos/{repo}/pulls/{nr}/merge` with
+  gives `Usage: pnpm pr:merge <nummer>`. Merging only via `PUT /repos/{repo}/pulls/{nr}/merge` with
   `merge_method=squash` and `sha=<head-SHA>`; REST only. Evidence now: `test/scripts/pr-merge.test.ts:73`. Test: `test/scripts/pr-merge.test.ts`
 - **agent-samenvoegen/AC-9** — The role gate refuses, for every
   role, `gh pr merge`, `gh api …/merge` and auto-merge, and gives only the main session in the repo root `allow` for exactly
@@ -112,7 +112,7 @@ sample line), on a reason exit 1 with `Geen merge (ADR 0069):` and one line per 
 - **agent-samenvoegen/AC-10** — An external
   review service is not a condition: `beoordeelMerge` reads no reactions, check suites, reviews, inline comments or
   branch PRs, and a 👀 or a summary (also with open points) from a review bot gives no reason. `slotRegels(nummer,
-  head)` gives exactly two lines: the closing line and `Meld deze merge als steekproef (ADR 0069 punt 5).` (`STEEKPROEF`). Evidence
+  head)` gives exactly two lines: the closing line and `Report this merge as a sample (ADR 0069 point 5).` (`STEEKPROEF`). Evidence
   now: `test/scripts/pr-merge-omvang-steekproef.test.ts:93`. Test: `test/scripts/pr-merge-omvang-steekproef.test.ts`
 - **agent-samenvoegen/AC-11** — No external
   review service in the active workflow: `git grep --untracked -I -i -n <naam van de dienst>` over `scripts`, `.claude`,
@@ -132,7 +132,7 @@ sample line), on a reason exit 1 with `Geen merge (ADR 0069):` and one line per 
   or leaves it, also with `changes` 0 and `status` `renamed` or `copied`).
   A renamed spec within the spec folders without a change (`changes` 0, no `patch`) does not touch it. Every status counts
   equally, also back to `voorstel` and `gebouwd` to `goedgekeurd` (R-WORK-08). If one of them touches the status line, the
-  reason is `wijzigt de statusregel van een spec (<hoogstens vijf paden>[, en <n> meer]): de eigenaar voegt samen`, with per
+  reason is `changes the status line of a spec (<hoogstens vijf paden>[, and <n> more]): the owner lands it`, with per
   file `filename`, deduplicated in the order of the list, and no write action follows. The check applies in the template
   and in an app, next to the path check of AC-3 and from the same file list (read once); in the template a spec is
   already an owner path, so there only a second reason is added. An unreadable list gives only the reason of AC-3.

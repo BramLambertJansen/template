@@ -22,28 +22,28 @@ function reden(result: { stdout?: string }): string {
   return typeof parsed === 'object' && parsed !== null && 'reason' in parsed ? String(parsed.reason) : '';
 }
 
-describe('stop: docs-drift één keer per sessie', () => {
-  test('eerste stop herinnert, de volgende stop in dezelfde sessie niet', () => {
+describe('stop: docs-drift once per session', () => {
+  test('the first stop reminds, the next stop in the same session does not', () => {
     const geheugen = new Set<string>();
 
     expect(reden(stop({ session_id: 's1' }, deps(geheugen)))).toContain('docs-drift');
     expect(stop({ session_id: 's1' }, deps(geheugen))).toStrictEqual({});
   });
 
-  test('een nieuwe sessie herinnert opnieuw', () => {
+  test('a new session reminds again', () => {
     const geheugen = new Set<string>(['docs-drift-s1']);
 
     expect(reden(stop({ session_id: 's2' }, deps(geheugen)))).toContain('docs-drift');
   });
 
-  test('zonder sessie-id telt het als nieuw', () => {
+  test('without a session id it counts as new', () => {
     const geheugen = new Set<string>();
     stop({}, deps(geheugen));
 
     expect(reden(stop({}, deps(geheugen)))).toContain('docs-drift');
   });
 
-  test('een stop zonder drift verbruikt de herinnering niet', () => {
+  test('a stop without drift does not use up the reminder', () => {
     const geheugen = new Set<string>();
 
     expect(stop({ session_id: 's1' }, deps(geheugen, ['scripts/x.mjs']))).toStrictEqual({});

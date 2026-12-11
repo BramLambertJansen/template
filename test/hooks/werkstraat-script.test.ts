@@ -17,26 +17,26 @@ function run(event: string, input: string, projectDir: string = root) {
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 
-test('stop met stop_hook_active: direct door (geen lus)', () => {
+test('stop with stop_hook_active: passes straight through (no loop)', () => {
   expect(run('stop', JSON.stringify({ stop_hook_active: true }))).toStrictEqual({ status: 0, stdout: '', stderr: '' });
 });
 
-test('reviewer zonder rapport: blokkeert via decision block', () => {
+test('reviewer without a report: blocks via decision block', () => {
   const result = run('subagent-stop', JSON.stringify({ agent_type: 'reviewer', last_assistant_message: 'ok' }));
 
   expect(result.status).toBe(0);
   expect(JSON.parse(result.stdout)).toMatchObject({ decision: 'block' });
 });
 
-test('stop met kapotte invoer: blokkeert met de fout van de hook zelf', () => {
-  const result = run('stop', 'geen json');
+test('stop with broken input: blocks with the error of the hook itself', () => {
+  const result = run('stop', 'not json');
 
   expect(result.stdout).toContain('werkstraat-hook stop');
   expect(JSON.parse(result.stdout)).toMatchObject({ decision: 'block' });
 });
 
 // sessionstart-slank AC-1: the spec list is no longer in the context (an agent asks `feiten.mjs specs` itself).
-test('session-start: de feiten als tekst', () => {
+test('session-start: the facts as text', () => {
   const result = run('session-start', '{}');
 
   expect([result.status, result.stdout.includes('Branch: '), result.stdout.includes('## specs')]).toStrictEqual([
@@ -46,7 +46,7 @@ test('session-start: de feiten als tekst', () => {
   ]);
 });
 
-test('.claude/settings.json registreert de vier werkstraat-hooks', () => {
+test('.claude/settings.json registers the four werkstraat hooks', () => {
   const settings = readFileSync('.claude/settings.json', 'utf8');
 
   for (const event of ['post-edit', 'stop', 'subagent-stop', 'session-start'])
@@ -79,9 +79,9 @@ function withTypecheck(dir: string): string {
   return dir;
 }
 
-test('subagent-stop developer: controleert gewijzigde code in payload.cwd, niet in CLAUDE_PROJECT_DIR', () => {
+test('subagent-stop developer: checks changed code in payload.cwd, not in CLAUDE_PROJECT_DIR', () => {
   const worktree = withTypecheck(tempRepo('worktree-branch', PASSES));
-  writeFileSync(path.join(worktree, 'nieuw.ts'), 'export const x: number = "geen getal";\n');
+  writeFileSync(path.join(worktree, 'new.ts'), 'export const x: number = "not a number";\n');
   const projectDir = tempRepo('project-branch', PASSES);
 
   const result = run('subagent-stop', JSON.stringify({ agent_type: 'developer', cwd: worktree }), projectDir);
@@ -90,9 +90,9 @@ test('subagent-stop developer: controleert gewijzigde code in payload.cwd, niet 
   expect(result.stdout).toContain('TS2322');
 });
 
-test('stop: kijkt naar de gewijzigde bestanden van payload.cwd, niet van CLAUDE_PROJECT_DIR', () => {
+test('stop: looks at the changed files of payload.cwd, not of CLAUDE_PROJECT_DIR', () => {
   const worktree = tempRepo('worktree-branch', PASSES);
-  writeFileSync(path.join(worktree, 'nieuw.ts'), 'export const x: number = "geen getal";\n');
+  writeFileSync(path.join(worktree, 'new.ts'), 'export const x: number = "not a number";\n');
   const projectDir = tempRepo('project-branch', PASSES);
 
   const result = run('stop', JSON.stringify({ cwd: worktree }), projectDir);
@@ -100,7 +100,7 @@ test('stop: kijkt naar de gewijzigde bestanden van payload.cwd, niet van CLAUDE_
   expect(result.stdout).toContain('"decision":"block"');
 });
 
-test('session-start: leest stdin en toont de branch van payload.cwd', () => {
+test('session-start: reads stdin and shows the branch of payload.cwd', () => {
   const worktree = tempRepo('worktree-branch', PASSES);
   const projectDir = tempRepo('project-branch', PASSES);
 
@@ -109,8 +109,8 @@ test('session-start: leest stdin en toont de branch van payload.cwd', () => {
   expect(result.stdout).toContain('Branch: worktree-branch');
 });
 
-test('session-start: zonder git-repo in payload.cwd geldt CLAUDE_PROJECT_DIR', () => {
-  const notRepo = mkdtempSync(path.join(tmpdir(), 'werkstraat-geen-repo-'));
+test('session-start: without a git repo in payload.cwd CLAUDE_PROJECT_DIR applies', () => {
+  const notRepo = mkdtempSync(path.join(tmpdir(), 'werkstraat-no-repo-'));
   const projectDir = tempRepo('project-branch', PASSES);
 
   const result = run('session-start', JSON.stringify({ cwd: notRepo }), projectDir);

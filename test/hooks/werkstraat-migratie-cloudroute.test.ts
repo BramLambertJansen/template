@@ -21,7 +21,7 @@ function context(stdout: string | undefined): string {
   return typeof tekst === 'string' ? tekst : '';
 }
 
-test('leerpunt #1079/#1047: de migratiehint noemt de cloudroute zonder docker', () => {
+test('lesson #1079/#1047: the migration hint names the cloud route without docker', () => {
   const result = postEdit(
     { tool_name: 'Write', tool_input: { file_path: `${ROOT}/db/migrations/20261202120000_tabel.sql` } },
     { root: ROOT, deps },
@@ -32,6 +32,6 @@ test('leerpunt #1079/#1047: de migratiehint noemt de cloudroute zonder docker', 
   expect(tekst).toContain(SECTIE);
 });
 
-test('leerpunt #1079/#1047: de sectie waar de hint naar verwijst bestaat', () => {
+test('lesson #1079/#1047: the section the hint points to exists', () => {
   expect(readFileSync('docs/operations/agent-doorloop.md', 'utf8')).toContain(`### ${SECTIE}\n`);
 });

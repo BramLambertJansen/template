@@ -6,18 +6,18 @@ import { __Naam__Id } from '../ids.ts';
 import { __NAAM___PAGE_SIZE } from '../limits.ts';
 import { defineContract } from './kit.ts';
 
-// Resource __naam__ (spec docs/specs/__naam__.md), gemaakt door pnpm new:resource.
-// Lijst met zoeken, sorteren en cursor (spec lijstpagina), aanmaken, wijzigen en verwijderen. De velden komen uit de spec: in het item en in de invoer van
-// aanmaken en wijzigen, met grenzen uit limits.ts.
-// Rate limit (spec rate-limit): zonder `rateLimit` geldt de standaard per methode (GET → 'lezen', anders 'schrijven');
-// een route die mail verstuurt of iets anders duurs doet, krijgt `rateLimit: 'duur'`.
-// Zoeken en sorteren in de search params: één schema voor de API (strict) en de webroute (validateSearch). Filters per
-// resource komen uit de spec: voeg ze toe aan `filters`, met de kolommen in de handler.
-// cursorKeys (spec lijstpagina, sleutelbudget): per sortering de maximale lengte van elk sleuteldeel na de sortering, hier
-// (aangemaakt, id). Een nieuwe sortering op een tekstveld noemt de grens uit limits.ts; past de cursor niet in MAX_CURSOR_LENGTH,
-// dan gooit defineListSearch al bij het laden.
-// pageSize (spec suite-volgt-contract): de API accepteert `limit` van 1 t/m __NAAM___PAGE_SIZE, standaard die grens; de
-// securitysuite stuurt `limit: 1` om de cursor te proberen. De webroute kent geen `limit`.
+// Resource __naam__ (spec docs/specs/__naam__.md), made by pnpm new:resource.
+// List with search, sort and cursor (spec lijstpagina), create, update and delete. The fields come from the spec: in the item and in the input of
+// create and update, with limits from limits.ts.
+// Rate limit (spec rate-limit): without `rateLimit` the default per method applies (GET → 'lezen', otherwise 'schrijven');
+// a route that sends mail or does something else expensive gets `rateLimit: 'duur'`.
+// Search and sort in the search params: one schema for the API (strict) and the web route (validateSearch). Filters per
+// resource come from the spec: add them to `filters`, with the columns in the handler.
+// cursorKeys (spec lijstpagina, key budget): per sort the maximum length of each key part after the sort, here
+// (aangemaakt, id). A new sort on a text field names the limit from limits.ts; if the cursor does not fit in MAX_CURSOR_LENGTH,
+// defineListSearch already throws on load.
+// pageSize (spec suite-volgt-contract): the API accepts `limit` from 1 to __NAAM___PAGE_SIZE inclusive, by default that limit; the
+// security suite sends `limit: 1` to probe the cursor. The web route has no `limit`.
 export const __naamCamel__Search = defineListSearch({
   sorts: ['nieuwste', 'oudste'],
   filters: {},
@@ -28,7 +28,7 @@ export const __naamCamel__Search = defineListSearch({
 export const __naamCamel__Item = z
   .object({
     id: __Naam__Id,
-    // ISO 8601 met tijdzone; tonen via format.dateTime.
+    // ISO 8601 with time zone; display via format.dateTime.
     aangemaakt: z.string(),
   })
   .strict();
@@ -41,9 +41,9 @@ export const __naamCamel__ListContract = defineContract({
   permission: '__naam__:read',
 });
 
-// Padparameter `:id` (spec resource-generator, AC-1): de kolom is een uuid. `z.uuid()` toetst de vorm, zodat `abc` of
-// `..%2F..%2Fx` VALIDATION geeft vóór de handler en nooit als 500 uit Postgres terugkomt; de pipe naar __Naam__Id houdt de
-// brand in het type. `brandedId` alleen toetst geen vorm, alleen lengte.
+// Path parameter `:id` (spec resource-generator, AC-1): the column is a uuid. `z.uuid()` checks the shape, so that `abc` or
+// `..%2F..%2Fx` gives VALIDATION before the handler and never comes back as 500 from Postgres; the pipe to __Naam__Id keeps the
+// brand in the type. `brandedId` alone checks no shape, only length.
 export const __naamCamel__IdParam = z.uuid().pipe(__Naam__Id);
 
 export const __naamCamel__CreateInput = z.object({}).strict();

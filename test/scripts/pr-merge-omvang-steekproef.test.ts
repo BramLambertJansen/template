@@ -92,7 +92,7 @@ describe('templateregime/AC-7 pr:merge doet geen inhoudstoets', () => {
 });
 
 describe('agent-samenvoegen/AC-10 geen externe-reviewvoorwaarde, steekproefregel na de merge', () => {
-  const EERSTE = `PR #7 gemerged op ${HEAD}. Meld PR en SHA in de thread en volg de CI op main (ADR 0069 punt 5).`;
+  const EERSTE = `PR #7 merged at ${HEAD}. Report PR and SHA in the thread and follow the CI on main (ADR 0069 point 5).`;
   const samenvatting = (stand: Record<string, unknown>) => ({
     user: { login: BOT },
     body: `${MARKER} ${JSON.stringify({ code_review: stand }).replaceAll('{', '&#123;').replaceAll('}', '&#125;')} -->`,
@@ -127,7 +127,7 @@ describe('agent-samenvoegen/AC-10 geen externe-reviewvoorwaarde, steekproefregel
   });
 
   test('de steekproefregel is letterlijk die uit de spec', () => {
-    expect(STEEKPROEF).toBe('Meld deze merge als steekproef (ADR 0069 punt 5).');
+    expect(STEEKPROEF).toBe('Report this merge as a sample (ADR 0069 point 5).');
   });
 
   test('de steekproefregel komt ook bij een wereld zonder enig spoor van de bot', () => {

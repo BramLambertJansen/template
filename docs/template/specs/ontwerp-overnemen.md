@@ -217,12 +217,12 @@ n/a — no external service; a URL as design source is only read.
   A variant goes through `nieuw-component`.
 - States per screen: n/a. No screen is added. The UX checklist checks empty, loading and error on the screens of other
   PRs.
-- Visible text, literally (messages of the script, in Dutch like the other kit scripts):
-  - `Gebruik: node scripts/kit/ontwerp-meten.mjs <bron.html|https-url> --naam <bron> [--js] [--uit <map>]`
-  - `Ongeldige --naam: alleen kleine letters, cijfers en '-'.`
-  - `Alleen een lokaal .html-bestand of een https-URL.`
-  - `Uitvoermap <map> is niet door git genegeerd; screenshots horen niet in de repo.`
-  - `Geen Chromium beschikbaar: lees de bron statisch (skill ontwerp-overnemen) of draai op een apparaat met Playwright-browsers.`
+- Visible text, literally (messages of the script, in English like the other kit scripts):
+  - `Usage: node scripts/kit/ontwerp-meten.mjs <bron.html|https-url> --naam <bron> [--js] [--uit <map>]`
+  - `Invalid --naam: only lower case letters, digits and '-'.`
+  - `Only a local .html file or an https URL.`
+  - `Output directory <map> is not ignored by git; screenshots do not belong in the repo.`
+  - `No Chromium available: read the source statically (skill ontwerp-overnemen) or run on a device with Playwright browsers.`
   - the review report without screenshots: `UX zonder screenshots: alleen op code getoetst`.
 - Focus order and keyboard: n/a — no UI. The checklist checks focus on other screens.
 
@@ -256,7 +256,7 @@ Every AC id is in the test name. "Text test" means: the test reads the file and 
   - gives spacing and radii without duplicate values;
   - gives the same output for input in a different order. Test: `test/scripts/ontwerp-meten.test.ts`
 - **ontwerp-overnemen/AC-9** — `uitvoerToegestaan` with an injected `isGenegeerd` refuses a folder that is not ignored,
-  with the literal message. The CLI with a launcher that fails ends with exit code 3 and the message "Geen Chromium …",
+  with the literal message. The CLI with a launcher that fails ends with exit code 3 and the message "No Chromium …",
   and writes no file. Test: `test/scripts/ontwerp-meten.test.ts`
 - **ontwerp-overnemen/AC-10** — e2e in `pnpm ui:check` (`e2e/ontwerp-meten.spec.ts`, fixture
   `e2e/fixtures/ontwerp-voorbeeld.html` with a known colour, family, radius, a `<script>` that changes the background and

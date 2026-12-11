@@ -21,7 +21,7 @@ export const JOB = 'gate:slow (check:snapshot)';
 const WORKFLOW = '.github/workflows/ci.yml';
 const BEGIN = /^>>> snapshot-van-ci begin (\S+) sha256=([0-9a-f]{64})$/;
 const EIND = '<<< snapshot-van-ci eind ';
-const LOG_ZIEN = 'lees de oorzaak in de joblog (hoofdsessie: pnpm pr:log <nr>)';
+const LOG_ZIEN = 'read the cause in the job log (main session: pnpm pr:log <nr>)';
 
 /** @typedef {import('./pr-log.mjs').Api} Api */
 /** @typedef {Record<string, string>} Bestanden */
@@ -30,7 +30,7 @@ const LOG_ZIEN = 'lees de oorzaak in de joblog (hoofdsessie: pnpm pr:log <nr>)';
 export function argumenten(args) {
   const [nummer] = args;
   if (args.length !== 1 || !/^[1-9]\d*$/.test(nummer ?? ''))
-    throw new Error('Gebruik: pnpm db:generate --van-pr <nummer>');
+    throw new Error('Usage: pnpm db:generate --van-pr <nummer>');
   return Number(nummer);
 }
 
@@ -44,11 +44,11 @@ const sha256 = (tekst) => createHash('sha256').update(tekst).digest('hex');
  */
 function blokVanaf(regels, begin, kop) {
   const eind = regels.indexOf(`${EIND}${kop.pad}`, begin + 1);
-  if (eind === -1) throw new Error(`Geen eindmarker voor ${kop.pad} in de joblog; ${LOG_ZIEN}`);
+  if (eind === -1) throw new Error(`No end marker for ${kop.pad} in the job log; ${LOG_ZIEN}`);
   const kaal = regels.slice(begin + 1, eind).join('\n');
   const inhoud = [`${kaal}\n`, kaal].find((kandidaat) => sha256(kandidaat) === kop.hash);
   if (inhoud === undefined)
-    throw new Error(`De sha256 van ${kop.pad} klopt niet met de joblog: niets geschreven; ${LOG_ZIEN}`);
+    throw new Error(`The sha256 of ${kop.pad} does not match the job log: nothing written; ${LOG_ZIEN}`);
   return { inhoud, eind };
 }
 
@@ -65,7 +65,7 @@ export function snapshotBlokken(log) {
     if (match === null) continue;
     const [, pad = '', hash = ''] = match;
     if (!GEGENEREERD.some((toegestaan) => toegestaan === pad))
-      throw new Error(`De joblog noemt ${pad}; alleen ${GEGENEREERD.join(' en ')} worden geschreven`);
+      throw new Error(`The job log names ${pad}; only ${GEGENEREERD.join(' and ')} are written`);
     const blok = blokVanaf(regels, index, { pad, hash });
     bestanden[pad] = blok.inhoud;
     index = blok.eind;
@@ -90,16 +90,15 @@ function snapshotJob(api, basis, sha) {
     if (typeof jobId === 'number')
       return { id: jobId, status: veld(job, 'status'), conclusion: veld(job, 'conclusion') };
   }
-  throw new Error(`Geen job ${JOB} in ${WORKFLOW} op ${sha}: push eerst de migratie en wacht op CI`);
+  throw new Error(`No job ${JOB} in ${WORKFLOW} on ${sha}: push the migration first and wait for CI`);
 }
 
 /** @param {{ status: unknown, conclusion: unknown }} job @param {string} sha */
 function eisRood(job, sha) {
-  if (job.status !== 'completed') throw new Error(`${JOB} is nog bezig op ${sha}: wacht tot hij klaar is`);
+  if (job.status !== 'completed') throw new Error(`${JOB} is still running on ${sha}: wait until it is done`);
   if (job.conclusion === 'success')
-    throw new Error(`${JOB} is groen op ${sha}: de gegenereerde bestanden kloppen al, er is niets te halen`);
-  if (job.conclusion !== 'failure')
-    throw new Error(`${JOB} eindigde als ${String(job.conclusion)} op ${sha}; ${LOG_ZIEN}`);
+    throw new Error(`${JOB} is green on ${sha}: the generated files already match, there is nothing to fetch`);
+  if (job.conclusion !== 'failure') throw new Error(`${JOB} ended as ${String(job.conclusion)} on ${sha}; ${LOG_ZIEN}`);
 }
 
 /**
@@ -112,17 +111,17 @@ export function haalSnapshot(api, { repository, nummer, head }) {
   const sha = parsePullRequest(api.json(`${basis}/pulls/${String(nummer)}`)).headSha;
   if (sha !== head)
     throw new Error(
-      `De head van PR #${String(nummer)} (${sha}) is niet je HEAD (${head}): push eerst, of haal de branch op`,
+      `The head of PR #${String(nummer)} (${sha}) is not your HEAD (${head}): push first, or fetch the branch`,
     );
   const job = snapshotJob(api, basis, sha);
   eisRood(job, sha);
   const bestanden = snapshotBlokken(api.tekst(`${basis}/actions/jobs/${String(job.id)}/logs`));
   if (Object.keys(bestanden).length === 0)
     throw new Error(
-      `${JOB} is rood maar de log bevat geen snapshotblokken: de oorzaak is geen verouderd snapshot; ${LOG_ZIEN}`,
+      `${JOB} is red but the log holds no snapshot blocks: the cause is not an outdated snapshot; ${LOG_ZIEN}`,
     );
   const mist = GEGENEREERD.filter((pad) => !(pad in bestanden));
-  if (mist.length > 0) throw new Error(`De joblog mist ${mist.join(' en ')}: niets geschreven; ${LOG_ZIEN}`);
+  if (mist.length > 0) throw new Error(`The job log misses ${mist.join(' and ')}: nothing written; ${LOG_ZIEN}`);
   return bestanden;
 }
 
@@ -152,13 +151,13 @@ function main() {
   const repository = repositoryName(gitText(root, ['config', '--get', 'remote.origin.url'])?.trim() ?? '');
   const head = gitText(root, ['rev-parse', 'HEAD'])?.trim();
   if (repository === null || head === undefined)
-    throw new Error('Geen GitHub-remote origin of geen HEAD in deze werkmap');
+    throw new Error('No GitHub remote origin or no HEAD in this working tree');
   if ((gitText(root, ['status', '--porcelain', '--', 'db/migrations'])?.trim() ?? '') !== '')
-    throw new Error('db/migrations heeft niet-gecommitte wijzigingen: commit en push ze eerst, dan wacht je op CI');
+    throw new Error('db/migrations has uncommitted changes: commit and push them first, then wait for CI');
   schrijfSnapshot(root, haalSnapshot(maakApi(ghExec), { repository, nummer, head }));
   console.log(
-    `✓ db/schema.snapshot.sql en src/api/db/schema.ts bijgewerkt uit CI (PR #${String(nummer)}); commit en push ze: ` +
-      'check:snapshot in de volgende CI-ronde is het bewijs.',
+    `✓ db/schema.snapshot.sql and src/api/db/schema.ts updated from CI (PR #${String(nummer)}); commit and push them: ` +
+      'check:snapshot in the next CI round is the evidence.',
   );
 }
 

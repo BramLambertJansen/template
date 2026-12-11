@@ -45,15 +45,15 @@ const bash = (command: string, agent?: string) => ({ tool_name: 'Bash', tool_inp
 
 /** Every change that `existingTest` counts as a skip, a removal or a deletion, as a payload for a role. */
 const WIJZIGINGEN: readonly { naam: string; payload: (agent?: string) => unknown }[] = [
-  { naam: 'testgevallen weghalen (Write)', payload: (a) => write(TEST, "test('a', () => {});\n", a) },
-  { naam: 'testgevallen weghalen (Edit)', payload: (a) => edit(TEST, ["test('b', () => {});\n", ''], a) },
-  { naam: 'een test skippen (Edit)', payload: (a) => edit(TEST, ["test('a'", "test.skip('a'"], a) },
-  { naam: 'het bestand verwijderen (Bash)', payload: (a) => bash(`rm ${TEST}`, a) },
+  { naam: 'remove test cases (Write)', payload: (a) => write(TEST, "test('a', () => {});\n", a) },
+  { naam: 'remove test cases (Edit)', payload: (a) => edit(TEST, ["test('b', () => {});\n", ''], a) },
+  { naam: 'skip a test (Edit)', payload: (a) => edit(TEST, ["test('a'", "test.skip('a'"], a) },
+  { naam: 'delete the file (Bash)', payload: (a) => bash(`rm ${TEST}`, a) },
 ];
 
-describe('rolhek-herstel/AC-3: testakkoordmelding in existingTest', () => {
+describe('rolhek-herstel/AC-3: test approval notice in existingTest', () => {
   test.each(['tester', 'developer'])(
-    'rolhek-herstel/AC-3: %s krijgt een weigering die eindigt met de testakkoordtekst',
+    'rolhek-herstel/AC-3: %s gets a refusal that ends with the test approval text',
     (agent) => {
       for (const { naam, payload } of WIJZIGINGEN) {
         const decision = run(payload(agent));
@@ -63,7 +63,7 @@ describe('rolhek-herstel/AC-3: testakkoordmelding in existingTest', () => {
     },
   );
 
-  test('rolhek-herstel/AC-3: de hoofdsessie krijgt de vraag zonder de testakkoordtekst', () => {
+  test('rolhek-herstel/AC-3: the main session gets the question without the test approval text', () => {
     for (const { naam, payload } of WIJZIGINGEN) {
       const decision = run(payload());
       // The question stays: the owner decides (ask), no refusal and no addition.
@@ -82,14 +82,14 @@ describe('rolhek-herstel/AC-3: testakkoordmelding in existingTest', () => {
     }
   });
 
-  test('rolhek-herstel/AC-3: de aanvulling is de testakkoordroute en vervangt de bestaande melding niet', () => {
+  test('rolhek-herstel/AC-3: the addition is the test approval route and does not replace the existing message', () => {
     const decision = run(edit(TEST, ["test('a'", "test.skip('a'"], 'developer'));
     const reden = decision.deny.find((tekst) => tekst.endsWith(TESTAKKOORD)) ?? '';
     expect(reden).toContain(`${TEST}: skip a test only with approval of the owner (AGENTS.md)`);
   });
 
   test.each(['tester', 'developer'])(
-    'rolhek-herstel/AC-3: een fixture (LOCKED_HELPERS) houdt de bestaande melding voor %s, zonder testakkoordtekst',
+    'rolhek-herstel/AC-3: a fixture (LOCKED_HELPERS) keeps the existing message for %s, without the test approval text',
     (agent) => {
       const decision = run(edit(FIXTURE, ['void', 'int'], agent));
       expect(decision.deny.some((reden) => reden.includes('is a fixture or setup'))).toBe(true);
@@ -97,7 +97,7 @@ describe('rolhek-herstel/AC-3: testakkoordmelding in existingTest', () => {
     },
   );
 
-  test('rolhek-herstel/AC-3: een fixture houdt voor de hoofdsessie de vraag zonder testakkoordtekst', () => {
+  test('rolhek-herstel/AC-3: a fixture keeps the question for the main session without the test approval text', () => {
     const decision = run(edit(FIXTURE, ['void', 'int']));
     expect(decision.ask.some((reden) => reden.includes('is a fixture or setup'))).toBe(true);
     expect(decision.ask.filter((reden) => reden.includes(TESTAKKOORD))).toEqual([]);
@@ -106,7 +106,7 @@ describe('rolhek-herstel/AC-3: testakkoordmelding in existingTest', () => {
 
 describe('rolhek-herstel/AC-3: .claude/agents/tester.md', () => {
   // CHANGED (english-conversion-rulebook/AC-14): the tester instruction is English; key words instead of the sentence.
-  test('rolhek-herstel/AC-3 english-conversion-rulebook/AC-14: punt 5 noemt de route via de hoofdsessie en de gemergede spec', () => {
+  test('rolhek-herstel/AC-3 english-conversion-rulebook/AC-14: point 5 names the route via the main session and the merged spec', () => {
     const regels = readFileSync('.claude/agents/tester.md', 'utf8').split('\n');
     const punt = regels.find((regel) => regel.startsWith('5. ')) ?? '';
     expect(punt).toContain('You do not change or delete existing tests without');

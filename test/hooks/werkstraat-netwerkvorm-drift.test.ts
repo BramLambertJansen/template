@@ -24,8 +24,8 @@ function uitvoer(netwerkvormen?: NetwerkDeps): string {
   return sessionStart(deps).stdout ?? '';
 }
 
-describe('rolhek-leerpunten/AC-7 sessionStart meldt drift tussen de lokale settings en het anker', () => {
-  test('rolhek-leerpunten/AC-7 ticketrij: de lokale lijst mist git commit *, dan staat het patroon in de melding', () => {
+describe('rolhek-leerpunten/AC-7 sessionStart reports drift between the local settings and the anchor', () => {
+  test('rolhek-leerpunten/AC-7 ticket row: the local list lacks git commit *, then the pattern is in the message', () => {
     const tekst = uitvoer({ anker: ANKER, lokaal: ['git push origin HEAD'] });
 
     expect(tekst).toContain(MELDING);
@@ -35,27 +35,27 @@ describe('rolhek-leerpunten/AC-7 sessionStart meldt drift tussen de lokale setti
     );
   });
 
-  test('rolhek-leerpunten/AC-7 meerdere ontbrekende patronen: in ankervolgorde, gescheiden door een komma en spatie', () => {
+  test('rolhek-leerpunten/AC-7 several missing patterns: in anchor order, separated by a comma and space', () => {
     const tekst = uitvoer({ anker: ANKER, lokaal: [] });
 
     expect(tekst).toContain('(missing: git commit *, git push origin HEAD)');
   });
 
-  test('rolhek-leerpunten/AC-7 de melding is een eigen regel in de uitvoer', () => {
+  test('rolhek-leerpunten/AC-7 the message is a line of its own in the output', () => {
     const regels = uitvoer({ anker: ANKER, lokaal: ['git push origin HEAD'] }).split('\n');
 
     expect(regels.some((regel) => regel.startsWith(MELDING))).toBe(true);
   });
 
-  test('rolhek-leerpunten/AC-7 regressie: een volledige lokale lijst geeft geen melding', () => {
+  test('rolhek-leerpunten/AC-7 regression: a complete local list gives no message', () => {
     expect(uitvoer({ anker: ANKER, lokaal: [...ANKER, 'gh api *'] })).not.toContain('differs from main');
   });
 
-  test('rolhek-leerpunten/AC-7 regressie: lokaal undefined (geen CLAUDE_PROJECT_DIR) geeft geen melding', () => {
+  test('rolhek-leerpunten/AC-7 regression: lokaal undefined (no CLAUDE_PROJECT_DIR) gives no message', () => {
     expect(uitvoer({ anker: ANKER, lokaal: undefined })).not.toContain('differs from main');
   });
 
-  test('rolhek-leerpunten/AC-7 regressie: zonder netwerkvormen in de deps geen melding', () => {
+  test('rolhek-leerpunten/AC-7 regression: without netwerkvormen in the deps no message', () => {
     const tekst = uitvoer();
 
     expect(tekst).toContain('Branch: feat/x');

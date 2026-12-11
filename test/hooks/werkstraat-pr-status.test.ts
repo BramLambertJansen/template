@@ -15,28 +15,28 @@ const context = (naam: string, state: string) => ({ context: naam, state });
 
 describe('prStatus', () => {
   test.each([
-    'kapot',
+    'broken',
     '',
     'null',
     '[]',
     '"PR"',
     JSON.stringify({ number: '12', state: 'OPEN' }),
     JSON.stringify({ state: 'OPEN' }),
-  ])('onleesbaar of zonder numeriek nummer: lege tekst (%s)', (uitvoer) => {
+  ])('unreadable or without a numeric number: empty text (%s)', (uitvoer) => {
     expect(prStatus(uitvoer)).toBe('');
   });
 
-  test('open PR zonder checks en zonder reviewbesluit', () => {
+  test('open PR without checks and without a review decision', () => {
     expect(prStatus(pr({ statusCheckRollup: [] }))).toBe('PR #12 (open): no checks');
   });
 
-  test('ontbrekende checklijst telt als geen checks', () => {
+  test('a missing check list counts as no checks', () => {
     expect(prStatus(JSON.stringify({ number: 5, state: 'OPEN', isDraft: false, reviewDecision: null }))).toBe(
       'PR #5 (open): no checks',
     );
   });
 
-  test('concept met groene, rode en lopende checks (CheckRun en StatusContext) en gevraagde wijzigingen', () => {
+  test('draft with green, red and running checks (CheckRun and StatusContext) and requested changes', () => {
     const uitvoer = pr({
       number: 7,
       isDraft: true,
@@ -46,20 +46,20 @@ describe('prStatus', () => {
         run('lint', 'COMPLETED', 'FAILURE'),
         run('e2e', 'IN_PROGRESS', null),
         run('docs', 'COMPLETED', 'NEUTRAL'),
-        run('optioneel', 'COMPLETED', 'SKIPPED'),
-        context('ci/extern', 'ERROR'),
-        context('ci/wacht', 'PENDING'),
+        run('optional', 'COMPLETED', 'SKIPPED'),
+        context('ci/external', 'ERROR'),
+        context('ci/waiting', 'PENDING'),
         context('ci/ok', 'SUCCESS'),
       ],
     });
 
     expect(prStatus(uitvoer)).toBe(
-      'PR #7 (open, draft): checks 4 green, 2 red (lint, ci/extern), 2 running; review: changes requested',
+      'PR #7 (open, draft): checks 4 green, 2 red (lint, ci/external), 2 running; review: changes requested',
     );
   });
 
   test.each(['FAILURE', 'TIMED_OUT', 'CANCELLED', 'ACTION_REQUIRED', 'STARTUP_FAILURE'])(
-    'conclusie %s telt als rood',
+    'conclusion %s counts as red',
     (conclusion) => {
       expect(prStatus(pr({ statusCheckRollup: [run('x', 'COMPLETED', conclusion)] }))).toBe(
         'PR #12 (open): checks 0 green, 1 red (x), 0 running',
@@ -67,13 +67,13 @@ describe('prStatus', () => {
     },
   );
 
-  test.each(['FAILURE', 'ERROR'])('status-context %s telt als rood', (state) => {
+  test.each(['FAILURE', 'ERROR'])('status context %s counts as red', (state) => {
     expect(prStatus(pr({ statusCheckRollup: [context('ci/y', state)] }))).toBe(
       'PR #12 (open): checks 0 green, 1 red (ci/y), 0 running',
     );
   });
 
-  test('wachtrij, lopend en EXPECTED tellen als bezig; zonder rode staat er 0 rood', () => {
+  test('queued, in progress and EXPECTED count as running; without red ones it shows 0 red', () => {
     const uitvoer = pr({
       statusCheckRollup: [
         run('a', 'QUEUED', null),
@@ -86,7 +86,7 @@ describe('prStatus', () => {
     expect(prStatus(uitvoer)).toBe('PR #12 (open): checks 1 green, 0 red, 3 running');
   });
 
-  test('gemerged en goedgekeurd: met de aanwijzing voor nieuw werk vanaf een verse origin/main', () => {
+  test('merged and approved: with the hint to start new work from a fresh origin/main', () => {
     const uitvoer = pr({
       number: 3,
       state: 'MERGED',
@@ -99,7 +99,7 @@ describe('prStatus', () => {
     );
   });
 
-  test('gesloten met review nodig', () => {
+  test('closed with review required', () => {
     expect(prStatus(pr({ number: 4, state: 'CLOSED', reviewDecision: 'REVIEW_REQUIRED', statusCheckRollup: [] }))).toBe(
       'PR #4 (closed): no checks; review: review required',
     );
@@ -136,7 +136,7 @@ function prDeps(opties: { branch: string; ghCode?: number; ghOutput?: string }) 
 }
 
 describe('session-start: open PR', () => {
-  test('feature-branch: vraagt gh zonder prompt en met harde timeout, en toont de PR-regel', () => {
+  test('feature branch: asks gh without a prompt and with a hard timeout, and shows the PR line', () => {
     const fake = prDeps({ branch: 'feat/x', ghOutput: pr({ statusCheckRollup: [] }) });
     const text = sessionStart(fake.deps).stdout ?? '';
 
@@ -148,7 +148,7 @@ describe('session-start: open PR', () => {
     expect(text).toContain('Branch: feat/x');
   });
 
-  test('gh faalt (geen PR, geen netwerk): geen PR-regel, de hook gaat door', () => {
+  test('gh fails (no PR, no network): no PR line, the hook continues', () => {
     const fake = prDeps({ branch: 'feat/x', ghCode: 1, ghOutput: 'no pull requests found for branch "feat/x"' });
     const text = sessionStart(fake.deps).stdout ?? '';
 
@@ -158,14 +158,14 @@ describe('session-start: open PR', () => {
     expect(text).toContain('Branch: feat/x');
   });
 
-  test('onleesbare gh-uitvoer: geen lege regel in de context', () => {
-    const text = sessionStart(prDeps({ branch: 'feat/x', ghOutput: 'kapot' }).deps).stdout ?? '';
+  test('unreadable gh output: no empty line in the context', () => {
+    const text = sessionStart(prDeps({ branch: 'feat/x', ghOutput: 'broken' }).deps).stdout ?? '';
 
     expect(text).not.toContain('PR #');
     expect(text.split('\n')).not.toContain('');
   });
 
-  test.each(['main', 'HEAD'])('op %s draait gh niet', (branch) => {
+  test.each(['main', 'HEAD'])('on %s gh does not run', (branch) => {
     const fake = prDeps({ branch, ghOutput: pr({ statusCheckRollup: [] }) });
     const text = sessionStart(fake.deps).stdout ?? '';
 

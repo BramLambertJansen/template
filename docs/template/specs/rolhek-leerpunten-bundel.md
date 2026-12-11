@@ -18,7 +18,7 @@ namespace: rolhek-leerpunten
   `git checkout <sha> -- <paden>` (AC-9) (owner, 24 November 2026).
 - **OV-6 ✅ decided** — #962: the `MISE_` prefix form stays refused, because the prefix cannot be checked. Instead
   there is a drift message (AC-6, AC-7) and the owner updates the main checkout (owner, 24 November 2026).
-- **OV-7 ✅ decided** — AC-1 is red with `draai git fetch origin` if `origin/main` is unreadable, and does not
+- **OV-7 ✅ decided** — AC-1 is red with `run git fetch origin` if `origin/main` is unreadable, and does not
   skip, because skipping is falsely green (owner, 24 November 2026).
 
 ## Goal
@@ -153,7 +153,7 @@ PR 1, tightening (#955, #736):
   - Mapping of an outcome: refusal (`deny`) > question (`ask`) > message (`context`) > pass (`allow` or no outcome).
   Per row, wrapper and role `vergelijkUitslagen` (AC-3) compares the old and the new outcome. Every finding makes the
   test red and names the row, the wrapper and the role. If `origin/main` is unreadable, an `expect` fails with the
-  message `draai git fetch origin`, not a throw (OV-7).
+  message `run git fetch origin`, not a throw (OV-7).
   The entry point `substitutions` (internal in `rolhek.mjs`) covers AC-1 through `decide`. The wrappers `echo $(X)` and
   `cat <<E⏎$(X)⏎E` put X only inside a substitution, so a missed segment shows as a weaker outcome. An
   export of it would be missing on `main`, and then there would be nothing to compare on that entry point. Test:

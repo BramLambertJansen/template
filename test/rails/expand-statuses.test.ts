@@ -295,7 +295,7 @@ describe('english-conversion-expand/AC-8: new-resource, foutcode-status and zond
     expect(fase(specText('goedgekeurd'), 'demo')).toBe('bouw');
     expect(fase(specText('approved'), 'demo')).toBe('bouw');
     expect(message(() => fase(specText('proposed'), 'demo'))).toBe(message(() => fase(specText('voorstel'), 'demo')));
-    expect(message(() => fase(specText('proposed'), 'demo'))).toContain('staat op voorstel');
+    expect(message(() => fase(specText('proposed'), 'demo'))).toContain('is proposed');
     expect(message(() => fase(specText('withdrawn'), 'demo'))).toBe(message(() => fase(specText('vervallen'), 'demo')));
   });
 

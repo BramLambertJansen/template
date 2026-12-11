@@ -35,28 +35,28 @@ const WS04 = 'merging or approving via gh or …/pulls/ is forbidden for every r
 // CHANGED (english-conversion-expand/AC-30): the id in the hook message is resolved through ruleId
 const AANWIJZING = `the word merge in a branch name counts here (${ruleId('R-ROLE-11')}): choose a branch name without that word (spec rolhek-leerpunten/AC-5)`;
 
-describe('rolhek-leerpunten/AC-5 nieuw gedrag: de weigering van --head met merge krijgt een aanwijzing', () => {
+describe('rolhek-leerpunten/AC-5 new behavior: the refusal of --head with merge gets a hint', () => {
   const HEAD = 'gh pr create --head chore/iets-uit-merge --title "fix: x" --body-file f.md';
 
-  test('rolhek-leerpunten/AC-5: de hoofdsessie blijft geweigerd (WS-04)', () => {
+  test('rolhek-leerpunten/AC-5: the main session stays refused (WS-04)', () => {
     const uitslag = verdict(HEAD);
     expect(uitslag.uitslag).toBe('deny');
     expect(uitslag.reden).toContain(WS04);
   });
 
-  test('rolhek-leerpunten/AC-5: de weigering eindigt met de #736-tekst, achter de WS-04-weigering en een puntkomma met spatie', () => {
+  test('rolhek-leerpunten/AC-5: the refusal ends with the #736 text, after the WS-04 refusal and a semicolon with a space', () => {
     expect(verdict(HEAD).reden).toContain(`${WS04}; ${AANWIJZING}`);
   });
 });
 
-describe('rolhek-leerpunten/AC-5 regressie: wat nu groen is, blijft groen', () => {
+describe('rolhek-leerpunten/AC-5 regression: what is green now stays green', () => {
   test.each([
     'git add test/scripts/pr-merge.test.ts',
     'git add scripts/kit/pr-merge.mjs',
     'git grep -n "pr:merge" -- docs/template/specs/templateregime.md',
     "git branch --list 'chore/*'",
     'gh pr create --title "fix(merge): x" --body-file f.md',
-  ])('rolhek-leerpunten/AC-5: de hoofdsessie mag %s', (command) => {
+  ])('rolhek-leerpunten/AC-5: the main session may run %s', (command) => {
     const uitslag = verdict(command);
     expect(uitslag.uitslag).not.toBe('deny');
     expect(uitslag.uitslag).not.toBe('ask');
@@ -65,7 +65,7 @@ describe('rolhek-leerpunten/AC-5 regressie: wat nu groen is, blijft groen', () =
 
   // `git merge main` is a notice (`context`) for the main session, not a refusal (spec): hence no row here.
   test.each(['gh pr merge 1', 'gh api -X PUT repos/o/r/pulls/1/merge'])(
-    'rolhek-leerpunten/AC-5: de hoofdsessie blijft geweigerd voor %s, zonder de #736-tekst',
+    'rolhek-leerpunten/AC-5: the main session stays refused for %s, without the #736 text',
     (command) => {
       const uitslag = verdict(command);
       expect(uitslag.uitslag).toBe('deny');
@@ -73,7 +73,7 @@ describe('rolhek-leerpunten/AC-5 regressie: wat nu groen is, blijft groen', () =
     },
   );
 
-  test('rolhek-leerpunten/AC-5: gh pr create zonder merge in --head krijgt de #736-tekst niet', () => {
+  test('rolhek-leerpunten/AC-5: gh pr create without merge in --head does not get the #736 text', () => {
     const uitslag = verdict('gh pr create --head chore/iets --title "fix(merge): x" --body-file f.md');
     expect(uitslag.reden).not.toContain(AANWIJZING);
   });
@@ -83,21 +83,21 @@ describe('rolhek-leerpunten/AC-5 regressie: wat nu groen is, blijft groen', () =
     'gh pr create --head chore/x --title x --body "please merge"',
     'gh pr create --head merge-x && gh pr merge 1',
     'gh pr create --head feat/merge-x --title "merge it"',
-  ])('rolhek-leerpunten/AC-5: geweigerd zonder de #736-tekst: %s', (command) => {
+  ])('rolhek-leerpunten/AC-5: refused without the #736 text: %s', (command) => {
     const uitslag = verdict(command);
     expect(uitslag.uitslag).toBe('deny');
     expect(uitslag.reden).not.toContain(AANWIJZING);
   });
 });
 
-describe('rolhek-leerpunten/AC-5 nieuw gedrag: ook de andere vormen van --head en gh pr create', () => {
+describe('rolhek-leerpunten/AC-5 new behavior: also the other forms of --head and gh pr create', () => {
   test.each([
     'gh pr create -H chore/iets-uit-merge --title "fix: x" --body-file f.md',
     'gh pr create -Hchore/iets-uit-merge --title "fix: x" --body-file f.md',
     'gh pr create --head=chore/iets-uit-merge --title "fix: x" --body-file f.md',
     'gh pr new --head chore/iets-uit-merge --title "fix: x" --body-file f.md',
     'gh pr --repo o/r create --head chore/iets-uit-merge --title "fix: x" --body-file f.md',
-  ])('rolhek-leerpunten/AC-5: de weigering krijgt de #736-tekst: %s', (command) => {
+  ])('rolhek-leerpunten/AC-5: the refusal gets the #736 text: %s', (command) => {
     const uitslag = verdict(command);
     expect(uitslag.uitslag).toBe('deny');
     expect(uitslag.reden).toContain(`${WS04}; ${AANWIJZING}`);

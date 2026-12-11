@@ -25,8 +25,8 @@ describe('pr:merge: main loopt nog of is rood', () => {
       VEREIST,
     );
     expect(redenen).toHaveLength(1);
-    expect(redenen[0]).toMatch(/loopt nog/);
-    expect(redenen[0]).toMatch(/geen rode main/);
+    expect(redenen[0]).toMatch(/still running/);
+    expect(redenen[0]).toMatch(/no red main/);
     expect(redenen[0]).toMatch(/gate:fast in_progress, check-core queued/);
   });
 
@@ -35,7 +35,7 @@ describe('pr:merge: main loopt nog of is rood', () => {
       [check('gate:fast', { conclusion: 'failure' }), check('check-core', { status: 'in_progress', conclusion: null })],
       VEREIST,
     );
-    expect(redenen).toStrictEqual(['main is niet groen: gate:fast failure, check-core in_progress']);
+    expect(redenen).toStrictEqual(['main is not green: gate:fast failure, check-core in_progress']);
   });
 
   test('herstart na een rode run op dezelfde SHA: blijft rode main, geen wachtadvies', () => {
@@ -47,7 +47,7 @@ describe('pr:merge: main loopt nog of is rood', () => {
       ],
       VEREIST,
     );
-    expect(redenen).toStrictEqual(['main is niet groen: gate:fast in_progress']);
+    expect(redenen).toStrictEqual(['main is not green: gate:fast in_progress']);
   });
 
   test('herstart van een andere check na rood is groen, een check loopt nog: blijft rode main', () => {
@@ -59,11 +59,11 @@ describe('pr:merge: main loopt nog of is rood', () => {
       ],
       VEREIST,
     );
-    expect(redenen).toStrictEqual(['main is niet groen: check-core in_progress']);
+    expect(redenen).toStrictEqual(['main is not green: check-core in_progress']);
   });
 
   test('afgerond zonder succes (geannuleerd): rode main', () => {
     const redenen = mainRedenen([check('gate:fast', { conclusion: 'cancelled' })], VEREIST);
-    expect(redenen).toStrictEqual(['main is niet groen: gate:fast cancelled']);
+    expect(redenen).toStrictEqual(['main is not green: gate:fast cancelled']);
   });
 });

@@ -17,20 +17,20 @@ function uitvoer(result: { stdout?: string; stderr?: string }): string {
   return `${result.stdout ?? ''}${result.stderr ?? ''}`;
 }
 
-describe('docs-drift: alleen bij Stop (compacte-kennisbasis-rails/AC-13)', () => {
-  test('referentie: het Stop-event herinnert aan docs-drift', () => {
+describe('docs-drift: only on Stop (compacte-kennisbasis-rails/AC-13)', () => {
+  test('reference: the Stop event reminds of docs-drift', () => {
     expect(uitvoer(stop({ session_id: 's1', hook_event_name: 'Stop' }, deps()))).toContain('docs-drift');
   });
 
   test.each(['SubagentStop', 'PostToolUse', 'SessionStart', 'UserPromptSubmit', 'PreToolUse', 'SessionEnd'])(
-    'stop() met payload van event %s geeft geen herinnering',
+    'stop() with a payload of event %s gives no reminder',
     (naam) => {
       expect(uitvoer(stop({ session_id: 's1', hook_event_name: naam }, deps()))).not.toContain('docs-drift');
     },
   );
 
   test.each(['developer', 'tester', 'reviewer', 'architect', undefined])(
-    'SubagentStop (%s) geeft geen herinnering',
+    'SubagentStop (%s) gives no reminder',
     (rol) => {
       const payload = {
         session_id: 's1',
@@ -42,13 +42,13 @@ describe('docs-drift: alleen bij Stop (compacte-kennisbasis-rails/AC-13)', () =>
     },
   );
 
-  test('PostToolUse (post-edit) geeft geen herinnering', () => {
+  test('PostToolUse (post-edit) gives no reminder', () => {
     const payload = { hook_event_name: 'PostToolUse', tool_input: { file_path: '/repo/src/a.ts' } };
 
     expect(uitvoer(postEdit(payload, { root: '/repo', deps: deps() }))).not.toContain('docs-drift');
   });
 
-  test('SessionStart geeft geen herinnering', () => {
+  test('SessionStart gives no reminder', () => {
     expect(uitvoer(sessionStart(deps()))).not.toContain('docs-drift');
   });
 });

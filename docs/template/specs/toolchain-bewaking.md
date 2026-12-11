@@ -248,7 +248,7 @@ On an error one of these lines follows:
   - Test: `test/rails/toolchain-workflow.test.ts`
 - **toolchain-bewaking/AC-11**
   - **Given:** the template, **when** `pnpm template:status` runs.
-  - **Then:** the output contains the line `Toolchain: pnpm check:toolchain (wekelijks in de workflow toolchain)`, and the
+  - **Then:** the output contains the line `Toolchain: pnpm check:toolchain (weekly in the workflow toolchain)`, and the
     script fetches nothing itself.
   - Test: `test/scripts/template-status.test.ts`
 

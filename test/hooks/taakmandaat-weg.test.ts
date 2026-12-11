@@ -53,7 +53,7 @@ function maakRepo(opties: { status: string; metRecord: boolean; recordStatus?: s
   git(root, ['init', '-q', '-b', 'main']);
   git(root, ['remote', 'add', 'origin', `https://github.com/${REPOSITORY}.git`]);
   write(root, S1, specBody('s1', opties.status));
-  write(root, 'README.md', 'Voorbeeld.\n');
+  write(root, 'README.md', 'Example.\n');
   write(root, '.claude/gates.json', GATES);
   const decisions = opties.metRecord
     ? [
@@ -74,23 +74,23 @@ function maakRepo(opties: { status: string; metRecord: boolean; recordStatus?: s
   return { root, base };
 }
 
-describe('compacte-kennisbasis-rails/AC-14: de mandaatonderdelen bestaan niet meer', () => {
-  test('scripts/kit/document-decision.mjs bestaat niet meer', () => {
+describe('compacte-kennisbasis-rails/AC-14: the mandate parts no longer exist', () => {
+  test('scripts/kit/document-decision.mjs no longer exists', () => {
     expect(existsSync(path.join(ROOT, 'scripts/kit/document-decision.mjs'))).toBe(false);
   });
 
-  test('package.json heeft geen script docs:decision', () => {
+  test('package.json has no script docs:decision', () => {
     const pkg: unknown = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
     const scripts: unknown = typeof pkg === 'object' && pkg !== null ? Reflect.get(pkg, 'scripts') : null;
     expect(typeof scripts === 'object' && scripts !== null ? Object.keys(scripts) : []).not.toContain('docs:decision');
   });
 
-  test('task-authority exporteert canWriteProtected niet meer, readRegistry en canRecordStatus wel', () => {
+  test('task-authority no longer exports canWriteProtected, but does export readRegistry and canRecordStatus', () => {
     expect(Object.keys(taskAuthority)).not.toContain('canWriteProtected');
     expect(Object.keys(taskAuthority)).toEqual(expect.arrayContaining(['readRegistry', 'canRecordStatus']));
   });
 
-  test('rolhek.mjs en task-authority.mjs kennen geen Taakmandaat-melding of canWriteProtected meer', () => {
+  test('rolhek.mjs and task-authority.mjs no longer know a Taakmandaat notice or canWriteProtected', () => {
     const rolhek = readFileSync(path.join(ROOT, 'rails/hooks/lib/rolhek.mjs'), 'utf8');
     const authority = readFileSync(path.join(ROOT, 'rails/hooks/lib/task-authority.mjs'), 'utf8');
     expect(rolhek).not.toContain('Taakmandaat');
@@ -99,11 +99,11 @@ describe('compacte-kennisbasis-rails/AC-14: de mandaatonderdelen bestaan niet me
   });
 
   // CHANGED (templateregime AC-13, ADR 0089 point 5): the row for the removed check-document-status.mjs is gone.
-  test.each(['.github/workflows/guard.yml'])('%s noemt geen mandaat of taakscope', (bestand) => {
+  test.each(['.github/workflows/guard.yml'])('%s names no mandate or task scope', (bestand) => {
     expect(readFileSync(path.join(ROOT, bestand), 'utf8')).not.toMatch(NIET_NEUTRAAL);
   });
 
-  test('readAuthority leest een oud register met een record nog (tolerant), zonder er rechten aan te hangen', () => {
+  test('readAuthority still reads an old registry with a record (tolerant), without attaching rights to it', () => {
     const { root } = maakRepo({ status: 'goedgekeurd', metRecord: true });
     const authority = readAuthority({ root });
     expect(authority).not.toBeNull();
@@ -112,7 +112,7 @@ describe('compacte-kennisbasis-rails/AC-14: de mandaatonderdelen bestaan niet me
   });
 });
 
-describe('compacte-kennisbasis-rails/AC-15: een record geeft de developer geen schrijfrecht meer', () => {
+describe('compacte-kennisbasis-rails/AC-15: a record no longer gives the developer write access', () => {
   function ctxVan(root: string, onderhoud: boolean) {
     return {
       root,
@@ -139,7 +139,7 @@ describe('compacte-kennisbasis-rails/AC-15: een record geeft de developer geen s
   );
 
   test.each(gevallen)(
-    'rol "$rol", $pad, onderhoud=$onderhoud: met record dezelfde uitslag als zonder, nooit een allow of Taakmandaat',
+    'role "$rol", $pad, maintenance=$onderhoud: with a record the same verdict as without, never an allow or Taakmandaat',
     ({ rol, pad, onderhoud }) => {
       const metRecord = maakRepo({ status: 'goedgekeurd', metRecord: true });
       const zonder = maakRepo({ status: 'goedgekeurd', metRecord: false });
@@ -158,7 +158,7 @@ describe('compacte-kennisbasis-rails/AC-15: een record geeft de developer geen s
     },
   );
 
-  test('een developer die een corebron schrijft krijgt de gewone melding, geen allow (template-repo)', () => {
+  test('a developer who writes a core source gets the ordinary notice, no allow (template-repo)', () => {
     const { root } = maakRepo({ status: 'goedgekeurd', metRecord: true });
     const uitslag = decide(
       {
@@ -173,7 +173,7 @@ describe('compacte-kennisbasis-rails/AC-15: een record geeft de developer geen s
     expect(uitslag.context).toHaveLength(1);
   });
 
-  test('een developer buiten onderhoud die een voorReview-pad schrijft: deny, ook met record', () => {
+  test('a developer outside maintenance who writes a voorReview path: deny, also with a record', () => {
     const { root } = maakRepo({ status: 'goedgekeurd', metRecord: true });
     const uitslag = decide(
       {
@@ -187,7 +187,7 @@ describe('compacte-kennisbasis-rails/AC-15: een record geeft de developer geen s
     expect(uitslag.allow).toBeUndefined();
   });
 
-  test('een niet-gate pad (permissions.ts, app.ts) blijft zonder uitslag voor de developer, ook met record', () => {
+  test('a non-gate path (permissions.ts, app.ts) stays without a verdict for the developer, also with a record', () => {
     const { root } = maakRepo({ status: 'goedgekeurd', metRecord: true });
     for (const pad of ['src/shared/permissions.ts', 'src/api/app.ts']) {
       const uitslag = decide(
@@ -202,19 +202,19 @@ describe('compacte-kennisbasis-rails/AC-15: een record geeft de developer geen s
     }
   });
 
-  test('canRecordStatus: een passend record geeft geen statusrecht meer', () => {
+  test('canRecordStatus: a matching record no longer gives a status right', () => {
     const { root } = maakRepo({ status: 'voorstel', metRecord: true });
     const authority = readAuthority({ root });
-    if (authority === null) throw new Error('Fixture heeft geen authority');
+    if (authority === null) throw new Error('Fixture has no authority');
     const goedgekeurd = specBody('s1', 'goedgekeurd');
     const werkmap = { ...authority, working: () => goedgekeurd };
     expect(taskAuthority.canRecordStatus({ file: S1, text: goedgekeurd }, werkmap)).toBe(false);
   });
 
-  test('canRecordStatus: dezelfde status met dezelfde digest als main blijft geldig', () => {
+  test('canRecordStatus: the same status with the same digest as main stays valid', () => {
     const { root } = maakRepo({ status: 'goedgekeurd', metRecord: false });
     const authority = readAuthority({ root });
-    if (authority === null) throw new Error('Fixture heeft geen authority');
+    if (authority === null) throw new Error('Fixture has no authority');
     expect(taskAuthority.canRecordStatus({ file: S1, text: specBody('s1', 'goedgekeurd') }, authority)).toBe(true);
     expect(taskAuthority.canRecordStatus({ file: S1, text: specBody('s1', 'vervallen') }, authority)).toBe(false);
   });
@@ -222,7 +222,7 @@ describe('compacte-kennisbasis-rails/AC-15: een record geeft de developer geen s
 
 // CHANGED (spec gebouwd-zonder-nummer, ADR 0095): the cases "docs:status schrijft alleen nog gebouwd" are gone with the script.
 
-describe('compacte-kennisbasis-rails/AC-18: een gewijzigde of verwijderde mandaattest vraagt de eigenaar', () => {
+describe('compacte-kennisbasis-rails/AC-18: a changed or deleted mandate test asks the owner', () => {
   // Process, not a test of the spec; this regression test pins that the role gate keeps refusing every subagent.
   const TESTS = ['test/hooks/authority.test.ts', 'test/hooks/authority-git.test.ts'];
   const SUBAGENTS = ['developer', 'tester', 'reviewer', 'architect', 'docs', 'Explore'];
@@ -245,7 +245,7 @@ describe('compacte-kennisbasis-rails/AC-18: een gewijzigde of verwijderde mandaa
   });
 
   test.each(TESTS.flatMap((bestand) => SUBAGENTS.map((rol) => ({ bestand, rol }))))(
-    '$rol: een gewijzigde $bestand zonder testgevallen is geweigerd',
+    '$rol: a changed $bestand without test cases is refused',
     ({ bestand, rol }) => {
       const uitslag = decide(
         {
@@ -259,7 +259,7 @@ describe('compacte-kennisbasis-rails/AC-18: een gewijzigde of verwijderde mandaa
     },
   );
 
-  test.each(TESTS)('de hoofdsessie moet de eigenaar vragen bij een gewijzigde %s zonder testgevallen', (bestand) => {
+  test.each(TESTS)('the main session must ask the owner on a changed %s without test cases', (bestand) => {
     const uitslag = decide(
       {
         tool_name: 'Write',
@@ -270,7 +270,7 @@ describe('compacte-kennisbasis-rails/AC-18: een gewijzigde of verwijderde mandaa
     expect(uitslag.ask).not.toHaveLength(0);
   });
 
-  test('de rolhek-hook zelf (echt proces) weigert een developer die een mandaattest leegmaakt', () => {
+  test('the role gate hook itself (real process) refuses a developer who empties a mandate test', () => {
     const payload = {
       cwd: ROOT,
       tool_name: 'Write',

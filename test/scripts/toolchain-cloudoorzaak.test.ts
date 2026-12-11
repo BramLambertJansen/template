@@ -12,11 +12,11 @@ const REPO = path.join(import.meta.dirname, '../..');
 const MISE = '[tools]\nnode = "26.11.1"\npnpm = "11"\n';
 // Lesson #1087: the tail also names the route for a pin bump on the branch itself (`mise exec --`).
 const CLOUD_STAART =
-  '→ in de cloud waarschijnlijk een omgevingscache van vóór een pin-bump: start een nieuwe sessie (de startup-hook herstelt het), of de eigenaar wijzigt het veld "Setup script"; brengt deze branch zelf de hogere pin (pin-bump), dan helpt een nieuwe sessie niet: draai `mise exec -- <commando>` (de pre-push doet dat zelf), zie docs/ENVIRONMENT.md';
-const NODE_REDEN = 'Node v22.22.0, verwacht 26.11.1 of nieuwer binnen dezelfde major (mise.toml)';
-const MODULES_REDEN = 'node_modules ontbreekt of is onvolledig';
+  '→ in the cloud probably an environment cache from before a pin bump: start a new session (the startup hook repairs it), or the owner changes the field "Setup script"; if this branch itself brings the higher pin (pin bump), a new session does not help: run `mise exec -- <commando>` (the pre-push does that itself), see docs/ENVIRONMENT.md';
+const NODE_REDEN = 'Node v22.22.0, expected 26.11.1 or newer within the same major (mise.toml)';
+const MODULES_REDEN = 'node_modules is missing or incomplete';
 const OUD = (...redenen: string[]) =>
-  `✗ toolchain ontbreekt: ${redenen.map((reden) => `${reden} → draai \`scripts/bootstrap.sh\``).join('; ')}, in de cloud \`bash scripts/cloud-setup.sh\`, zie docs/ENVIRONMENT.md`;
+  `✗ toolchain missing: ${redenen.map((reden) => `${reden} → run \`scripts/bootstrap.sh\``).join('; ')}, in the cloud \`bash scripts/cloud-setup.sh\`, see docs/ENVIRONMENT.md`;
 const dirs: string[] = [];
 
 afterEach(() => {
@@ -68,7 +68,7 @@ describe('cloud-toolchain-zelfherstel/AC-11 toolchainProbleem', () => {
   test('cloud-toolchain-zelfherstel/AC-11 cloud: true met afwijkende Node eindigt op de cloudoorzaak, zonder andere herstelroute', () => {
     const regel = toolchainProbleem(feiten('v22.22.0', true, true));
 
-    expect(regel).toBe(`✗ toolchain ontbreekt: ${NODE_REDEN} ${CLOUD_STAART}`);
+    expect(regel).toBe(`✗ toolchain missing: ${NODE_REDEN} ${CLOUD_STAART}`);
     expect(regel).not.toContain('scripts/bootstrap.sh');
     expect(regel).not.toContain('bash scripts/cloud-setup.sh');
   });
@@ -76,7 +76,7 @@ describe('cloud-toolchain-zelfherstel/AC-11 toolchainProbleem', () => {
   test('cloud-toolchain-zelfherstel/AC-11 cloud: true met Node én node_modules: beide redenen, één herstelroute', () => {
     const regel = toolchainProbleem(feiten('v22.22.0', false, true)) ?? '';
 
-    expect(regel).toBe(`✗ toolchain ontbreekt: ${NODE_REDEN}; ${MODULES_REDEN} ${CLOUD_STAART}`);
+    expect(regel).toBe(`✗ toolchain missing: ${NODE_REDEN}; ${MODULES_REDEN} ${CLOUD_STAART}`);
     expect(regel.split('→')).toHaveLength(2);
   });
 
@@ -96,8 +96,8 @@ describe('leerpunt #1087: cloudmelding noemt de route voor een pin-bump op de br
   ])('leerpunt #1087 een te oude $naam in de cloud noemt mise exec naast de nieuwe sessie', ({ regel }) => {
     const tekst = regel() ?? '';
 
-    expect(tekst).toContain('pin-bump), dan helpt een nieuwe sessie niet: draai `mise exec -- <commando>`');
-    expect(tekst).toContain('start een nieuwe sessie');
+    expect(tekst).toContain('pin bump), a new session does not help: run `mise exec -- <commando>`');
+    expect(tekst).toContain('start a new session');
   });
 
   test('leerpunt #1087 buiten de cloud geen mise-exec-route', () => {
@@ -112,7 +112,7 @@ describe('cloud-toolchain-zelfherstel/AC-11 toolchainProbleemIn', () => {
 
     const regel = toolchainProbleemIn(root, opties);
 
-    expect(regel).toBe(`✗ toolchain ontbreekt: pnpm 11.28.5, verwacht exact 11.28.2 (packageManager) ${CLOUD_STAART}`);
+    expect(regel).toBe(`✗ toolchain missing: pnpm 11.28.5, expected exactly 11.28.2 (packageManager) ${CLOUD_STAART}`);
   });
 
   test('cloud-toolchain-zelfherstel/AC-11 zonder de optie blijft de oude herstelroute staan', () => {
@@ -122,7 +122,7 @@ describe('cloud-toolchain-zelfherstel/AC-11 toolchainProbleemIn', () => {
 
     expect(regel).toContain('scripts/bootstrap.sh');
     expect(regel).toContain('bash scripts/cloud-setup.sh');
-    expect(regel).not.toContain('pin-bump');
+    expect(regel).not.toContain('pin bump');
   });
 
   test('cloud-toolchain-zelfherstel/AC-11 cloud: true en alleen node_modules ontbreekt: gelijk aan de tekst zonder cloud', () => {
@@ -174,7 +174,7 @@ describe('cloud-toolchain-zelfherstel/AC-11 feiten.mjs geeft cloud mee uit CLAUD
       const regel = feitenRegel(remote);
 
       expect(regel).toContain('bash scripts/cloud-setup.sh');
-      expect(regel).not.toContain('pin-bump');
+      expect(regel).not.toContain('pin bump');
     },
   );
 });

@@ -574,9 +574,9 @@ describe('english-conversion-expand/AC-16: the script readers give the Dutch res
       return run.status === 0 ? readFileSync(path.join(dir, run.stdout.trim()), 'utf8') : `exit ${String(run.status)}`;
     };
     const dutch = pakket({ ...DUTCH, gegenereerd: [generated] });
-    expect(dutch).toContain(`Weggelaten (gegenereerd, staat in Stat): ${generated}`);
+    expect(dutch).toContain(`Left out (generated, listed in Stat): ${generated}`);
     expect(pakket(english({ ...DUTCH, gegenereerd: [generated] }))).toContain(
-      `Weggelaten (gegenereerd, staat in Stat): ${generated}`,
+      `Left out (generated, listed in Stat): ${generated}`,
     );
   });
 
@@ -718,7 +718,7 @@ describe('english-conversion-expand/AC-16: the remaining readers give the Dutch 
       const reasons = (gates: Json) =>
         settle(() => padRedenen(api(CASES.merge), { repo, nummer: 1, mainSha: 'a'.repeat(40), gates }));
       const dutch = reasons(DUTCH);
-      expect(JSON.stringify(dutch), 'the Dutch control names a protected path').toContain('raakt een beschermd pad');
+      expect(JSON.stringify(dutch), 'the Dutch control names a protected path').toContain('touches a protected path');
       expect(reasons(englishGates)).toStrictEqual(dutch);
     },
   );
@@ -1105,7 +1105,7 @@ describe('english-conversion-expand/AC-40: meting-schaduw and the release refusa
       return error instanceof Error ? error.message : String(error);
     }
   };
-  const refusal = '.kit/schaduw.json bevat 1 controle(s) (proef); een app krijgt geen controle in schaduw';
+  const refusal = '.kit/schaduw.json holds 1 check(s) (proef); an app gets no check in shadow';
 
   test('english-conversion-expand/AC-40: a filled English register refuses a release as the Dutch one does', () => {
     expect(release(text(DUTCH), [SHADOW.row]), 'the Dutch control refuses').toContain(refusal);

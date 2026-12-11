@@ -39,7 +39,7 @@ afterEach(async () => {
 });
 
 const GEBRUIK =
-  'Gebruik: node scripts/kit/nieuwe-app.mjs <preflight|koppel|poorten|repo-instellingen|db-bewijs> [opties] [--dry-run]';
+  'Usage: node scripts/kit/nieuwe-app.mjs <preflight|koppel|poorten|repo-instellingen|db-bewijs> [opties] [--dry-run]';
 
 function bron(): string {
   eisScript();
@@ -162,10 +162,10 @@ describe('nieuwe-app-script/AC-2: resultaatbestand, exitcode en gebruik', () => 
   test('nieuwe-app-script/AC-2 de slotregel van een geslaagde en een mislukte run', () => {
     const ok = draai(maakFixture(), ['db-bewijs', '--pg', '54332']);
     expect(ok.status, ok.uit).toBe(0);
-    expect(ok.stdout).toMatch(/^nieuwe-app db-bewijs: ok \(6 stappen\) → \.template\/nieuwe-app-db-bewijs\.json$/m);
+    expect(ok.stdout).toMatch(/^nieuwe-app db-bewijs: ok \(6 steps\) → \.template\/nieuwe-app-db-bewijs\.json$/m);
     const fout = draai(maakFixture(), ['db-bewijs']);
     expect(fout.status).toBe(1);
-    expect(fout.stdout).toMatch(/^✗ nieuwe-app db-bewijs: 1 fout\(en\) → \.template\/nieuwe-app-db-bewijs\.json$/m);
+    expect(fout.stdout).toMatch(/^✗ nieuwe-app db-bewijs: 1 error\(s\) → \.template\/nieuwe-app-db-bewijs\.json$/m);
   });
 
   test('nieuwe-app-script/AC-2 .template/ staat in .gitignore van de template', () => {
@@ -228,7 +228,7 @@ describe('nieuwe-app-script/AC-12: preflight', () => {
   test('nieuwe-app-script/AC-12 een geldige fixture geeft exitcode 0 en de slotregel', () => {
     const { r, resultaat } = preflight(fixture(), {}, ['--slug', 'mijn-app', '--zichtbaarheid', 'public']);
     expect(r.status, r.uit).toBe(0);
-    expect(r.stdout).toMatch(/^nieuwe-app preflight: ok \(\d+ stappen\) → \.template\/nieuwe-app-preflight\.json$/m);
+    expect(r.stdout).toMatch(/^nieuwe-app preflight: ok \(\d+ steps\) → \.template\/nieuwe-app-preflight\.json$/m);
     for (const id of ['os', 'pad', 'tools', 'inotify', 'gh-login', 'template', 'slug'])
       expect(stapStatus(resultaat, id), id).toBe('ok');
   });
@@ -244,9 +244,9 @@ describe('nieuwe-app-script/AC-12: preflight', () => {
     const { r, resultaat } = preflight(fx, env);
     expect(r.status).toBe(1);
     expect(stapStatus(resultaat, 'os')).toBe('fout');
-    expect(r.stdout).toContain('✗ besturingssysteem niet ondersteund: ');
+    expect(r.stdout).toContain('✗ operating system not supported: ');
     expect(r.stdout).toContain(bevat);
-    expect(r.stdout).toContain('→ deze setup ondersteunt Ubuntu 24.04 en 26.04 (START-NIEUWE-APP.md)');
+    expect(r.stdout).toContain('→ this setup supports Ubuntu 24.04 and 26.04 (START-NIEUWE-APP.md)');
   });
 
   test.each(['24.04', '26.04'])('nieuwe-app-script/AC-12 os is ok bij Ubuntu %s', (versie) => {
@@ -386,7 +386,7 @@ describe('nieuwe-app-script/AC-12: preflight', () => {
     const { r, resultaat } = preflight(fx, {}, ['--slug', 'mijn-app']);
     expect(r.status, r.uit).toBe(0);
     expect(stapStatus(resultaat, 'slug')).toBe('overgeslagen');
-    expect(r.stdout).toContain('· hervatting: controleer SETUP-PROGRESS.md (overgeslagen)');
+    expect(r.stdout).toContain('· resuming: check SETUP-PROGRESS.md (skipped)');
   });
 
   test('nieuwe-app-script/AC-12 slug is fout als <login>/<slug> al bestaat op GitHub en ~/code/<slug> niet bestaat', () => {

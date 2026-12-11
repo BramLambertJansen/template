@@ -52,7 +52,7 @@ soort: toegevoegd
   it can be understood without that item. With a note the next release is a minor, otherwise a patch.
 - If a note must happen before the template merge (in its own PR on `main` of the app), it literally contains the
   marker `eerst in een eigen PR` (for example "Voeg eerst in een eigen PR … toe"). `pnpm template:status` puts such a
-  note at the top under "Vóór de merge (eigen PR):" and the rest under "Na de merge:"
+  note at the top under "Before the merge (own PR):" and the rest under "After the merge:"
   (`scripts/kit/template-status.mjs`, `VOORAF`, lesson #808). Without the marker an app carries out the note only
   after the merge.
 

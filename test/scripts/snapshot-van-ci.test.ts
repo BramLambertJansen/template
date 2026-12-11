@@ -130,7 +130,7 @@ function nepApi({
 
 describe('leerpunt #1079/#1047: argumenten', () => {
   test.each([[[]], [['0']], [['12', 'x']], [['abc']]])('%j geeft de gebruiksregel', (args) => {
-    expect(() => argumenten(args)).toThrow('Gebruik: pnpm db:generate --van-pr <nummer>');
+    expect(() => argumenten(args)).toThrow('Usage: pnpm db:generate --van-pr <nummer>');
   });
 
   test('één positief nummer', () => {
@@ -154,7 +154,7 @@ describe('leerpunt #1079/#1047: snapshotBlokken uit een joblog met tijdstempels'
 
   test('een blok zonder eindmarker wordt geweigerd', () => {
     const log = joblog([blok(GEGENEREERD[0], SNAPSHOT).slice(0, -1)]);
-    expect(() => snapshotBlokken(log)).toThrow(/eindmarker/);
+    expect(() => snapshotBlokken(log)).toThrow(/end marker/);
   });
 
   test('een blok voor een ander pad dan de twee gegenereerde bestanden wordt geweigerd', () => {
@@ -180,8 +180,8 @@ describe('leerpunt #1079/#1047: haalSnapshot', () => {
   });
 
   test.each([
-    { geval: 'groen', opties: { conclusie: 'success' }, reden: /groen/ },
-    { geval: 'nog bezig', opties: { conclusie: null, status: 'in_progress' }, reden: /bezig/ },
+    { geval: 'groen', opties: { conclusie: 'success' }, reden: /green/ },
+    { geval: 'nog bezig', opties: { conclusie: null, status: 'in_progress' }, reden: /running/ },
     { geval: 'afwezig', opties: { zonderJob: true }, reden: /gate:slow \(check:snapshot\)/ },
   ])('een check:snapshot-job die $geval is wordt geweigerd', ({ opties, reden }) => {
     const { api } = nepApi(opties);
@@ -190,7 +190,7 @@ describe('leerpunt #1079/#1047: haalSnapshot', () => {
 
   test('een rode job zonder blokken (bijv. de tweede bouw) wordt geweigerd met een verwijzing naar de log', () => {
     const { api } = nepApi({ log: joblog([]) });
-    expect(() => haalSnapshot(api, { repository: REPO, nummer: 42, head: SHA })).toThrow(/geen snapshotblokken/);
+    expect(() => haalSnapshot(api, { repository: REPO, nummer: 42, head: SHA })).toThrow(/no snapshot blocks/);
   });
 
   test('een log met maar één van de twee bestanden wordt geweigerd', () => {

@@ -12,7 +12,7 @@ function child(value: unknown, key: string): unknown {
   return Object.entries(value).find(([name]) => name === key)?.[1];
 }
 
-test('SessionStart-matcher van werkstraat dekt elke sessiebron van Claude Code', () => {
+test('the SessionStart matcher of the workflow covers every session source of Claude Code', () => {
   const settings: unknown = JSON.parse(readFileSync('.claude/settings.json', 'utf8'));
   const entries = child(child(settings, 'hooks'), 'SessionStart');
   const lijst: unknown[] = Array.isArray(entries) ? entries : [];

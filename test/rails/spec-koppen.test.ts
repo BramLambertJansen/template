@@ -137,7 +137,7 @@ describe('spec-koppen: AC-1 een ontbrekende kop', { timeout: 60_000 }, () => {
     const melding = (await docsKrimp(dir)).find((violation) => violation.key === ontbreekt('Koppeling'))?.message ?? '';
     expect(melding).toContain(SPEC);
     expect(melding).toContain('Koppeling');
-    expect(melding).toContain('n.v.t. — reden');
+    expect(melding).toContain('n/a — reason');
   });
 
   test('spec-koppen/AC-1: elke ontbrekende kop krijgt een eigen overtreding en een volledige spec is groen', async () => {

@@ -76,16 +76,12 @@ describe('agent-samenvoegen/AC-8 pr:merge', () => {
   });
 
   test.each([
-    [
-      'modus eigenaar',
-      zet(`contents/.claude/gates.json?ref=${MAIN}`, { content: b64({ merge: 'eigenaar' }) }),
-      /modus/,
-    ],
-    ['modus ontbreekt', zet(`contents/.claude/gates.json?ref=${MAIN}`, { content: b64({}) }), /modus/],
-    ['gates.json onleesbaar', zet(`contents/.claude/gates.json?ref=${MAIN}`, { content: 'kapot' }), /modus/],
-    ['PR dicht', zet('pulls/7', { ...PR, state: 'closed' }), /niet open/],
+    ['modus eigenaar', zet(`contents/.claude/gates.json?ref=${MAIN}`, { content: b64({ merge: 'eigenaar' }) }), /mode/],
+    ['modus ontbreekt', zet(`contents/.claude/gates.json?ref=${MAIN}`, { content: b64({}) }), /mode/],
+    ['gates.json onleesbaar', zet(`contents/.claude/gates.json?ref=${MAIN}`, { content: 'kapot' }), /mode/],
+    ['PR dicht', zet('pulls/7', { ...PR, state: 'closed' }), /not open/],
     ['draft', zet('pulls/7', { ...PR, draft: true }), /draft/],
-    ['basis niet main', zet('pulls/7', { ...PR, base: { ref: 'dev' } }), /basis/],
+    ['basis niet main', zet('pulls/7', { ...PR, base: { ref: 'dev' } }), /base/],
     [
       'fork',
       zet('pulls/7', {
@@ -100,52 +96,52 @@ describe('agent-samenvoegen/AC-8 pr:merge', () => {
         ...PR,
         head: { sha: 'c'.repeat(40), repo: { full_name: REPO } },
       }),
-      /lokale HEAD/,
+      /local HEAD/,
     ],
     [
       'verplichte check rood',
       zet(`commits/${HEAD}/check-runs`, {
         check_runs: [check('gate:fast', HEAD, { conclusion: 'failure' }), check('check-core', HEAD)],
       }),
-      /verplichte checks niet groen/,
+      /required checks not green/,
     ],
     [
       'verplichte check ontbreekt op de head',
       zet(`commits/${HEAD}/check-runs`, { check_runs: [check('gate:fast', HEAD)] }),
-      /verplichte checks niet groen/,
+      /required checks not green/,
     ],
     [
       'verplichte check van een andere app',
       zet(`commits/${HEAD}/check-runs`, {
         check_runs: [check('gate:fast', HEAD), check('check-core', HEAD, { app: { id: 1 } })],
       }),
-      /verplichte checks niet groen/,
+      /required checks not green/,
     ],
     [
       'main rood',
       zet(`commits/${MAIN}/check-runs?filter=all`, {
         check_runs: [check('gate:fast', MAIN, { conclusion: 'failure' })],
       }),
-      /main is niet groen/,
+      /main is not green/,
     ],
     [
       'main loopt nog',
       zet(`commits/${MAIN}/check-runs?filter=all`, {
         check_runs: [check('gate:fast', MAIN, { status: 'in_progress', conclusion: null })],
       }),
-      /main is niet groen/,
+      /main is not green/,
     ],
     [
       'main zonder checks',
       zet(`commits/${MAIN}/check-runs?filter=all`, { check_runs: [] }),
-      /geen verplichte check op de kop van main/,
+      /no required check on the tip of main/,
     ],
   ])('%s', (_naam, aanpassing, reden) => {
     expect(redenen(aanpassing)).toMatch(reden);
   });
 
   test.each([[[]], [['0']], [['7', '8']], [['7;x']], [['abc']]])('ongeldig argument %j', (args) => {
-    expect(() => nummerUit(args)).toThrow(/Gebruik: pnpm pr:merge <nummer>/);
+    expect(() => nummerUit(args)).toThrow(/Usage: pnpm pr:merge <nummer>/);
   });
 });
 

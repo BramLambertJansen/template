@@ -25,7 +25,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 const GEBRUIK =
-  'Gebruik: node scripts/kit/nieuwe-app.mjs <preflight|koppel|poorten|repo-instellingen|db-bewijs> [opties] [--dry-run]';
+  'Usage: node scripts/kit/nieuwe-app.mjs <preflight|koppel|poorten|repo-instellingen|db-bewijs> [opties] [--dry-run]';
 // Equal to scripts/kit/app-init.mjs (copied, not imported: this file works on its own; a test keeps them equal).
 const SLUG = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 const MAX_SLUG = 50;
@@ -165,7 +165,7 @@ class Verloop {
   meld(stap, schrijvend) {
     const voor = this.dryRun && schrijvend ? '(dry-run) ' : '';
     const teken = stap.status === 'ok' ? '✓' : stap.status === 'fout' ? '✗' : '·';
-    const staart = stap.status === 'overgeslagen' ? ' (overgeslagen)' : '';
+    const staart = stap.status === 'overgeslagen' ? ' (skipped)' : '';
     process.stdout.write(`${voor}${teken} ${stap.melding}${staart}\n`);
     if (stap.herstel !== null) process.stdout.write(`${voor}  → ${stap.herstel}\n`);
     this.stappen.push(stap);
@@ -208,8 +208,8 @@ class Verloop {
     const waar = gitRoot === null ? `~/setup/.template/${naam}` : `.template/${naam}`;
     const slot =
       fouten === 0
-        ? `nieuwe-app ${this.commando}: ok (${String(this.stappen.length)} stappen)`
-        : `✗ nieuwe-app ${this.commando}: ${String(fouten)} fout(en)`;
+        ? `nieuwe-app ${this.commando}: ok (${String(this.stappen.length)} steps)`
+        : `✗ nieuwe-app ${this.commando}: ${String(fouten)} error(s)`;
     process.stdout.write(`${slot} → ${waar}\n`);
     return fouten === 0 ? 0 : 1;
   }
@@ -391,22 +391,22 @@ function neemOver(v, bestand) {
   if (!('set' in gelezen)) {
     v.fout(
       'env-bestaand',
-      `.env.local niet leesbaar of zonder ${gelezen.ontbreekt.join(', ')}`,
-      'draai poorten buiten de sandbox, of geef db-bewijs --pg <poort> uit de overdracht van de eigenaar',
+      `.env.local not readable or without ${gelezen.ontbreekt.join(', ')}`,
+      'run poorten outside the sandbox, or pass db-bewijs --pg <port> from the handover of the owner',
     );
     return;
   }
   if (gelezen.kloptNiet.length > 0) {
     v.fout(
       'env-bestaand',
-      `.env.local bestaat met poorten die niet kloppen: ${gelezen.kloptNiet.join(', ')}`,
-      'niet overschreven; vraag de eigenaar om de poortaanpassing',
+      `.env.local exists with ports that do not match: ${gelezen.kloptNiet.join(', ')}`,
+      'not overwritten; ask the owner for the port change',
     );
     return;
   }
   const { set } = gelezen;
   v.gegevens = { ...set };
-  v.ok('env-bestaand', `.env.local bestaat; poorten overgenomen (pg ${String(set.pg)}, web ${String(set.web)})`);
+  v.ok('env-bestaand', `.env.local exists; ports taken over (pg ${String(set.pg)}, web ${String(set.web)})`);
 }
 
 /**
@@ -434,29 +434,29 @@ async function poorten(v, ctx) {
   if (set === null) {
     v.fout(
       'keuze',
-      'geen vrije poortenset tussen +0 en +90',
-      'stop een oude stack van deze slug of vraag de eigenaar (docs/nieuwe-app.md, Fout → oorzaak)',
+      'no free port set between +0 and +90',
+      'stop an old stack of this slug or ask the owner (docs/nieuwe-app.md, Fout → oorzaak)',
     );
     return;
   }
   v.gegevens = { ...set };
   const plus = set.pg - STANDAARD_POORTEN.pg;
   const [pg, mailUi, smtp, api, web] = vijf(set).map(String);
-  v.ok('keuze', `poorten vrij (+${String(plus)}): pg ${pg}, mail-UI ${mailUi}, smtp ${smtp}, api ${api}, web ${web}`);
+  v.ok('keuze', `ports free (+${String(plus)}): pg ${pg}, mail-UI ${mailUi}, smtp ${smtp}, api ${api}, web ${web}`);
   if (ctx.waarden['env'] !== true) return;
   const voorbeeld = leesTekst(path.join(ctx.root, '.env.example'));
   if (voorbeeld === null) {
-    v.fout('env', '.env.example niet gevonden', 'draai vanuit de app-map (~/code/<slug>)');
+    v.fout('env', '.env.example not found', 'run from the app directory (~/code/<slug>)');
     return;
   }
   // `wx`: never overwrite an existing file, not even when it appeared between the check and here.
   if (!v.dryRun) writeFileSync(bestand, maakEnvLocal(voorbeeld, set), { flag: 'wx' });
-  v.ok('env', '.env.local uit .env.example met de gekozen poorten', true);
+  v.ok('env', '.env.local from .env.example with the chosen ports', true);
 }
 
 // --- koppel (playbook 5.1) -------------------------------------------------------------------------------------------
 
-const HERSTEL_EIGENAAR = 'stop en leg het de eigenaar voor (docs/nieuwe-app.md, 5.1)';
+const HERSTEL_EIGENAAR = 'stop and put it to the owner (docs/nieuwe-app.md, 5.1)';
 
 /** The parents of a commit; empty when the commit does not exist. @param {Programma} git @param {string} rev */
 function ouders(git, rev) {
@@ -485,7 +485,7 @@ function alGekoppeld(v, git) {
       appTree: revParse(git, `${rev}^{tree}`),
       templateTree: revParse(git, `${tweede}^{tree}`),
     };
-    v.sla('merge', 'al gekoppeld aan template/main');
+    v.sla('merge', 'already linked to template/main');
     return true;
   }
   return false;
@@ -496,9 +496,9 @@ function remoteKlaar(v, git, url) {
   const bestaand = git('config', '--get', 'remote.template.url');
   const huidig = bestaand.ok ? bestaand.stdout.trim() : null;
   if (huidig !== null && huidig !== url)
-    return v.fout('remote', `remote template wijst naar ${huidig}, verwacht ${url}`, HERSTEL_EIGENAAR);
+    return v.fout('remote', `remote template points to ${huidig}, expected ${url}`, HERSTEL_EIGENAAR);
   if (huidig !== null && git('config', '--get', 'remote.template.pushurl').stdout.trim() === 'DISABLED')
-    return v.ok('remote', 'remote template bestaat met push-URL DISABLED');
+    return v.ok('remote', 'remote template exists with push URL DISABLED');
   if (!v.dryRun) {
     const stappen = [
       ...(huidig === null ? [['remote', 'add', 'template', url]] : []),
@@ -507,14 +507,10 @@ function remoteKlaar(v, git, url) {
     for (const args of stappen) {
       const r = git(...args);
       if (!r.ok)
-        return v.fout(
-          'remote',
-          `git ${args.slice(0, 2).join(' ')} mislukt: ${eersteRegel(r.stderr)}`,
-          HERSTEL_EIGENAAR,
-        );
+        return v.fout('remote', `git ${args.slice(0, 2).join(' ')} failed: ${eersteRegel(r.stderr)}`, HERSTEL_EIGENAAR);
     }
   }
-  return v.ok('remote', `remote template (${url}) met push-URL DISABLED`, true);
+  return v.ok('remote', `remote template (${url}) with push URL DISABLED`, true);
 }
 
 /**
@@ -527,12 +523,12 @@ function haalOp(v, git, url) {
   if (!r.ok || revParse(git, `${ref}^{commit}`) === '') {
     v.fout(
       'fetch',
-      `template/main niet opgehaald: ${eersteRegel(r.stderr) || 'geen branch main'}`,
-      'controleer het netwerk en gh auth status; draai koppel opnieuw',
+      `template/main not fetched: ${eersteRegel(r.stderr) || 'no branch main'}`,
+      'check the network and gh auth status; run koppel again',
     );
     return null;
   }
-  v.ok('fetch', 'template/main opgehaald');
+  v.ok('fetch', 'template/main fetched');
   return ref;
 }
 
@@ -544,47 +540,47 @@ function treeGelijk(v, git, ref) {
   if (appTree === '' || appTree !== templateTree)
     return v.fout(
       'tree',
-      'tree van HEAD wijkt af van template/main; niet gekoppeld',
-      'stop en leg de eigenaar een herstelkeuze voor (docs/nieuwe-app.md, 5.1)',
+      'tree of HEAD differs from template/main; not linked',
+      'stop and put a recovery choice to the owner (docs/nieuwe-app.md, 5.1)',
     );
-  return v.ok('tree', `tree van HEAD gelijk aan die van template/main (${appTree.slice(0, 12)})`);
+  return v.ok('tree', `tree of HEAD equal to that of template/main (${appTree.slice(0, 12)})`);
 }
 
 /** @param {Verloop} v @param {Programma} git @param {string} ref */
 function koppelMerge(v, git, ref) {
   const kort = git('rev-parse', '--short', ref).stdout.trim();
-  if (v.dryRun) return v.ok('merge', `koppeling aan template/main (${kort}) niet uitgevoerd`, true);
+  if (v.dryRun) return v.ok('merge', `link to template/main (${kort}) not carried out`, true);
   const bericht = `chore: link to template (${kort})`;
   const r = git('merge', '--allow-unrelated-histories', '-s', 'ours', 'template/main', '-m', bericht);
-  if (!r.ok) return v.fout('merge', `git merge mislukt: ${eersteRegel(r.stderr)}`, HERSTEL_EIGENAAR);
+  if (!r.ok) return v.fout('merge', `git merge failed: ${eersteRegel(r.stderr)}`, HERSTEL_EIGENAAR);
   const diff = git('diff', 'HEAD~1', '--stat');
   if (ouders(git, 'HEAD').length !== 2 || !diff.ok || diff.stdout.trim() !== '')
     return v.fout(
       'merge',
-      'controle na de merge mislukt: verwacht twee ouders en een lege diff met HEAD~1',
+      'check after the merge failed: expected two parents and an empty diff with HEAD~1',
       HERSTEL_EIGENAAR,
     );
-  return v.ok('merge', `gekoppeld aan template/main (${kort})`, true);
+  return v.ok('merge', `linked to template/main (${kort})`, true);
 }
 
 /** @param {Verloop} v @param {Context} ctx */
 function koppel(v, ctx) {
   const root = ctx.gitRoot;
-  if (root === null) return v.fout('werkmap', 'geen git-repo', 'draai vanuit ~/code/<slug>');
+  if (root === null) return v.fout('werkmap', 'no git repo', 'run from ~/code/<slug>');
   /** @type {Programma} */
   const git = (...args) => voer('git', args, root);
   const status = git('status', '--porcelain');
   if (!status.ok || status.stdout.trim() !== '')
-    return v.fout('werkmap', 'werkmap niet schoon', 'commit of herstel eerst; koppel draait alleen op een verse kopie');
-  v.ok('werkmap', 'werkmap schoon');
+    return v.fout('werkmap', 'working tree not clean', 'commit or restore first; koppel runs only on a fresh copy');
+  v.ok('werkmap', 'working tree clean');
   const repo = templateRepo(root);
   if (repo === undefined)
-    return v.fout('template-url', '.claude/gates.json: template.repository ontbreekt', HERSTEL_EIGENAAR);
+    return v.fout('template-url', '.claude/gates.json: template.repository is missing', HERSTEL_EIGENAAR);
   const url = `https://github.com/${repo}.git`;
   if (alGekoppeld(v, git)) return true;
   if (git('rev-list', '--count', 'HEAD').stdout.trim() !== '1')
-    return v.fout('geschiedenis', 'HEAD is niet de enige, ouderloze commit; niet gekoppeld', HERSTEL_EIGENAAR);
-  v.ok('geschiedenis', 'HEAD is de enige commit');
+    return v.fout('geschiedenis', 'HEAD is not the only, parentless commit; not linked', HERSTEL_EIGENAAR);
+  v.ok('geschiedenis', 'HEAD is the only commit');
   if (!remoteKlaar(v, git, url)) return false;
   const ref = haalOp(v, git, url);
   if (ref === null || !treeGelijk(v, git, ref)) return false;
@@ -594,7 +590,7 @@ function koppel(v, ctx) {
 // --- db-bewijs (playbook 8) ------------------------------------------------------------------------------------------
 
 const HERSTEL_BEVINDING =
-  'een afwijking is een bevinding over de template: niet repareren, noteren voor de overdracht (docs/nieuwe-app.md, Fase 8)';
+  'a deviation is a finding about the template: do not repair, note it for the handover (docs/nieuwe-app.md, Fase 8)';
 const ROL = 'set local role app_authenticated';
 const COMMANDOTAGS = new Set(['BEGIN', 'SET', 'COMMIT', 'ROLLBACK']);
 
@@ -612,7 +608,7 @@ function beweringen(migraties, apiGebruiker) {
       id: 'migraties',
       wie: 'migrator',
       sql: ['select count(*) from schema_migrations'],
-      melding: `alle ${n} migraties uit db/migrations toegepast`,
+      melding: `all ${n} migrations from db/migrations applied`,
       klopt: gelijk(n),
     },
     {
@@ -621,35 +617,35 @@ function beweringen(migraties, apiGebruiker) {
       sql: [
         "select string_agg(nspname, ',' order by nspname) from pg_namespace where nspname in ('app','better_auth','tap')",
       ],
-      melding: "de schema's app, better_auth en tap bestaan",
+      melding: 'the schemas app, better_auth and tap exist',
       klopt: gelijk('app,better_auth,tap'),
     },
     {
       id: 'geen-superuser',
       wie: 'migrator',
       sql: ['select rolsuper from pg_roles where rolname = current_user'],
-      melding: 'de migrator is geen superuser (RLS geldt ook voor hem)',
+      melding: 'the migrator is no superuser (RLS applies to it too)',
       klopt: gelijk('f'),
     },
     {
       id: 'api-zonder-rol',
       wie: 'api',
       sql: ['select app.current_user_id()'],
-      melding: `${apiGebruiker} ziet zonder rolwissel niets (permission denied for schema app)`,
+      melding: `${apiGebruiker} sees nothing without a role switch (permission denied for schema app)`,
       klopt: (_waarde, r) => !r.ok && r.stderr.includes('permission denied for schema app'),
     },
     {
       id: 'rol-zonder-gebruiker',
       wie: 'api',
       sql: ['begin', ROL, "select coalesce(app.current_user_id(), '<null>')", 'rollback'],
-      melding: 'met SET LOCAL ROLE werkt het schema, zonder gebruiker (<null>)',
+      melding: 'with SET LOCAL ROLE the schema works, without a user (<null>)',
       klopt: gelijk('<null>'),
     },
     {
       id: 'rolwissel-lokaal',
       wie: 'api',
       sql: ['begin', ROL, 'commit', 'select current_user'],
-      melding: `de rolwissel blijft niet hangen (current_user is ${apiGebruiker})`,
+      melding: `the role switch does not persist (current_user is ${apiGebruiker})`,
       klopt: gelijk(apiGebruiker),
     },
   ];
@@ -683,13 +679,13 @@ function databaseUrls(root, pg) {
 /** @param {Verloop} v @param {Context} ctx */
 function dbBewijs(v, ctx) {
   const pg = pgPoort(ctx);
-  if (pg === undefined) return v.fout('pg-poort', 'PG-poort onbekend', 'eerst poorten, of geef --pg <poort>');
+  if (pg === undefined) return v.fout('pg-poort', 'PG port unknown', 'first poorten, or pass --pg <port>');
   const urls = databaseUrls(ctx.root, pg);
   if (urls === null)
     return v.fout(
       'env-example',
-      '.env.example zonder MIGRATOR_DATABASE_URL of DATABASE_URL',
-      'draai vanuit de app-map (~/code/<slug>)',
+      '.env.example without MIGRATOR_DATABASE_URL or DATABASE_URL',
+      'run from the app directory (~/code/<slug>)',
     );
   let migraties = 0;
   try {
@@ -705,8 +701,8 @@ function dbBewijs(v, ctx) {
     const waarde = regels.filter((regel) => regel !== '' && !COMMANDOTAGS.has(regel)).at(-1) ?? '';
     if (bewering.klopt(waarde, r)) v.ok(bewering.id, bewering.melding);
     else {
-      const kreeg = r.ok ? `uitvoer "${waarde}"` : eersteRegel(r.stderr);
-      v.fout(bewering.id, `niet bewezen op poort ${String(pg)}: ${bewering.melding}; ${kreeg}`, HERSTEL_BEVINDING);
+      const kreeg = r.ok ? `output "${waarde}"` : eersteRegel(r.stderr);
+      v.fout(bewering.id, `not proven on port ${String(pg)}: ${bewering.melding}; ${kreeg}`, HERSTEL_BEVINDING);
     }
   }
   return true;
@@ -744,11 +740,11 @@ function stapOs(v) {
   const naam =
     tekst === null
       ? `${type()} ${release()}`
-      : `${osVeld(tekst, 'NAME') ?? osVeld(tekst, 'ID') ?? 'onbekend'} ${versie ?? 'onbekend'}`;
+      : `${osVeld(tekst, 'NAME') ?? osVeld(tekst, 'ID') ?? 'unknown'} ${versie ?? 'unknown'}`;
   return v.fout(
     'os',
-    `besturingssysteem niet ondersteund: ${naam}`,
-    'deze setup ondersteunt Ubuntu 24.04 en 26.04 (START-NIEUWE-APP.md)',
+    `operating system not supported: ${naam}`,
+    'this setup supports Ubuntu 24.04 and 26.04 (START-NIEUWE-APP.md)',
   );
 }
 
@@ -758,30 +754,26 @@ function stapMachine(v, ctx) {
   if (/^\/mnt\/[a-zA-Z](?:\/|$)/.test(werkmap))
     v.fout(
       'pad',
-      `de werkmap staat op een Windows-schijf (${werkmap})`,
-      'werk op ext4: ~/setup of ~/code/<slug> (docs/nieuwe-app.md, Harde regels)',
+      `the working directory is on a Windows drive (${werkmap})`,
+      'work on ext4: ~/setup or ~/code/<slug> (docs/nieuwe-app.md, Harde regels)',
     );
-  else v.ok('pad', 'de werkmap staat niet op een Windows-schijf');
+  else v.ok('pad', 'the working directory is not on a Windows drive');
 
   const pid1 = (leesTekst(process.env['NIEUWE_APP_PID1_COMM'] ?? '/proc/1/comm') ?? '').trim();
-  if (process.env['WSL_DISTRO_NAME'] === undefined) v.sla('systemd', 'geen WSL: PID 1 niet gecontroleerd');
+  if (process.env['WSL_DISTRO_NAME'] === undefined) v.sla('systemd', 'no WSL: PID 1 not checked');
   else if (pid1 === 'systemd') v.ok('systemd', 'systemd is PID 1');
   else
     v.fout(
       'systemd',
-      `systemd is niet PID 1 (${pid1 || 'onbekend'})`,
-      'zet systemd aan in /etc/wsl.conf en herstart WSL (docs/nieuwe-app.md, Fase 3)',
+      `systemd is not PID 1 (${pid1 || 'unknown'})`,
+      'turn systemd on in /etc/wsl.conf and restart WSL (docs/nieuwe-app.md, Fase 3)',
     );
 
   const mist = ['git', 'gh', 'jq', 'bwrap', 'socat', 'psql'].filter((naam) => !opPad(naam));
   if (!uitvoerbaar(path.join(homedir(), '.local/bin/mise'))) mist.push('mise (~/.local/bin/mise)');
   if (mist.length > 0)
-    v.fout(
-      'tools',
-      `gereedschap ontbreekt: ${mist.join(', ')}`,
-      'de eigenaar installeert het (docs/nieuwe-app.md, Fase 3)',
-    );
-  else v.ok('tools', 'git, gh, jq, bwrap, socat, psql en mise aanwezig');
+    v.fout('tools', `tools missing: ${mist.join(', ')}`, 'the owner installs them (docs/nieuwe-app.md, Fase 3)');
+  else v.ok('tools', 'git, gh, jq, bwrap, socat, psql and mise present');
 
   const bestand = process.env['NIEUWE_APP_INOTIFY_WATCHES'] ?? '/proc/sys/fs/inotify/max_user_watches';
   const watches = Number((leesTekst(bestand) ?? '').trim() || '0');
@@ -789,7 +781,7 @@ function stapMachine(v, ctx) {
   else
     v.fout(
       'inotify',
-      `inotify max_user_watches ${String(watches)}, verwacht minstens ${String(MIN_INOTIFY)}`,
+      `inotify max_user_watches ${String(watches)}, expected at least ${String(MIN_INOTIFY)}`,
       'fs.inotify.max_user_watches=524288 (docs/nieuwe-app.md, Fase 3)',
     );
 }
@@ -812,21 +804,21 @@ function stapTemplate(v, gh, repo) {
   if (repo === undefined)
     return v.fout(
       'template',
-      'template-repo onbekend: geen .claude/gates.json en geen START-NIEUWE-APP.md naast het script',
-      'draai preflight vanuit ~/setup (START-NIEUWE-APP.md, stap 6) of vanuit de app-repo',
+      'template repo unknown: no .claude/gates.json and no START-NIEUWE-APP.md next to the script',
+      'run preflight from ~/setup (START-NIEUWE-APP.md, step 6) or from the app repo',
     );
   const template = gh('api', `repos/${repo}`, '--jq', '.is_template');
-  if (template.ok && template.stdout.trim() === 'true') return v.ok('template', `${repo} is een template-repo`);
+  if (template.ok && template.stdout.trim() === 'true') return v.ok('template', `${repo} is a template repo`);
   if (template.ok)
     return v.fout(
       'template',
-      `${repo} is geen template-repo`,
-      'overdracht: Settings → Template repository aanzetten (docs/nieuwe-app.md, 4.2)',
+      `${repo} is not a template repo`,
+      'handover: turn on Settings → Template repository (docs/nieuwe-app.md, 4.2)',
     );
   return v.fout(
     'template',
-    `${repo} niet te lezen: ${eersteRegel(template.stderr)}`,
-    'controleer gh auth status en het netwerk; draai preflight opnieuw',
+    `${repo} cannot be read: ${eersteRegel(template.stderr)}`,
+    'check gh auth status and the network; run preflight again',
   );
 }
 
@@ -834,16 +826,16 @@ function stapTemplate(v, gh, repo) {
 function stapGithub(v, gh, ctx) {
   const status = gh('auth', 'status');
   const inlog =
-    'overdracht: gh auth login --hostname github.com --git-protocol https --web --scopes workflow (docs/nieuwe-app.md, 4.1)';
-  if (!status.ok) v.fout('gh-login', 'gh is niet ingelogd', inlog);
+    'handover: gh auth login --hostname github.com --git-protocol https --web --scopes workflow (docs/nieuwe-app.md, 4.1)';
+  if (!status.ok) v.fout('gh-login', 'gh is not logged in', inlog);
   else if (!/Token scopes:.*\bworkflow\b/.test(`${status.stdout}\n${status.stderr}`))
-    v.fout('gh-login', 'de gh-login mist de scope workflow', inlog);
-  else v.ok('gh-login', 'gh ingelogd met scope workflow');
+    v.fout('gh-login', 'the gh login lacks the scope workflow', inlog);
+  else v.ok('gh-login', 'gh logged in with scope workflow');
 
   stapTemplate(v, gh, templateRepo(ctx.gitRoot) ?? templateUitStart());
 
   if (tekstOptie(ctx.waarden, 'zichtbaarheid') !== 'private') {
-    v.sla('plan', 'zichtbaarheid public: het plan telt niet');
+    v.sla('plan', 'visibility public: the plan does not count');
     return;
   }
   const plan = gh('api', 'user', '--jq', '.plan.name');
@@ -851,12 +843,12 @@ function stapGithub(v, gh, ctx) {
   if (naam === '' || naam === 'null')
     v.fout(
       'plan',
-      'plan onbekend',
-      'de eigenaar leest het plan af op https://github.com/settings/billing (docs/nieuwe-app.md, 4.1)',
+      'plan unknown',
+      'the owner reads the plan at https://github.com/settings/billing (docs/nieuwe-app.md, 4.1)',
     );
   else {
     v.gegevens['plan'] = naam;
-    v.ok('plan', `plan ${naam} (free: geen ruleset op een private repo; docs/nieuwe-app.md, 4.1)`);
+    v.ok('plan', `plan ${naam} (free: no ruleset on a private repo; docs/nieuwe-app.md, 4.1)`);
   }
 }
 
@@ -868,34 +860,33 @@ function githubRepo(url) {
 /** @param {Verloop} v @param {Programma} gh @param {string | undefined} slug */
 function stapSlug(v, gh, slug) {
   const overschrijf =
-    'stop en vraag de eigenaar; nooit een map of repo overschrijven (docs/nieuwe-app.md, Standaardwaarden)';
-  if (slug === undefined) return v.sla('slug', 'geen --slug opgegeven');
+    'stop and ask the owner; never overwrite a directory or repo (docs/nieuwe-app.md, Standaardwaarden)';
+  if (slug === undefined) return v.sla('slug', 'no --slug given');
   if (!SLUG.test(slug) || slug.length > MAX_SLUG)
     return v.fout(
       'slug',
-      `slug "${slug}" ongeldig: kleine letters, cijfers en streepjes, begint met een letter, hooguit ${String(MAX_SLUG)} tekens`,
-      'kies een geldige slug (docs/nieuwe-app.md, Standaardwaarden)',
+      `slug "${slug}" invalid: lower case letters, digits and hyphens, starts with a letter, at most ${String(MAX_SLUG)} characters`,
+      'choose a valid slug (docs/nieuwe-app.md, Standaardwaarden)',
     );
   const gebruiker = gh('api', 'user', '--jq', '.login');
   const login = gebruiker.ok ? gebruiker.stdout.trim() : '';
-  if (login === '')
-    return v.fout('slug', 'de gh-login is niet te lezen', 'controleer gh auth status; draai preflight opnieuw');
+  if (login === '') return v.fout('slug', 'the gh login cannot be read', 'check gh auth status; run preflight again');
   v.gegevens['login'] = login;
   const map = path.join(homedir(), 'code', slug);
   if (existsSync(map)) {
     const origin = githubRepo(voer('git', ['config', '--get', 'remote.origin.url'], map).stdout);
-    if (origin === `${login}/${slug}`.toLowerCase()) return v.sla('slug', 'hervatting: controleer SETUP-PROGRESS.md');
-    return v.fout('slug', `~/code/${slug} bestaat met een andere origin`, overschrijf);
+    if (origin === `${login}/${slug}`.toLowerCase()) return v.sla('slug', 'resuming: check SETUP-PROGRESS.md');
+    return v.fout('slug', `~/code/${slug} exists with another origin`, overschrijf);
   }
   const repo = gh('api', `repos/${login}/${slug}`, '--jq', '.full_name');
-  if (repo.ok) return v.fout('slug', `${login}/${slug} bestaat al op GitHub`, overschrijf);
+  if (repo.ok) return v.fout('slug', `${login}/${slug} already exists on GitHub`, overschrijf);
   if (!repo.stderr.includes('404'))
     return v.fout(
       'slug',
-      `${login}/${slug} niet te controleren: ${eersteRegel(repo.stderr)}`,
-      'controleer gh auth status en het netwerk; draai preflight opnieuw',
+      `${login}/${slug} cannot be checked: ${eersteRegel(repo.stderr)}`,
+      'check gh auth status and the network; run preflight again',
     );
-  return v.ok('slug', `slug ${slug} is vrij: ~/code/${slug} en ${login}/${slug} bestaan niet`);
+  return v.ok('slug', `slug ${slug} is free: ~/code/${slug} and ${login}/${slug} do not exist`);
 }
 
 /** @param {Verloop} v @param {Context} ctx */
@@ -907,8 +898,8 @@ async function preflight(v, ctx) {
   stapGithub(v, gh, ctx);
   stapSlug(v, gh, tekstOptie(ctx.waarden, 'slug'));
   const bezet = await bezette(poortenset(0), {});
-  if (bezet.length === 0) v.ok('poorten', 'de vijf standaardpoorten zijn vrij');
-  else v.sla('poorten', `standaardpoort bezet (${bezet.join(', ')}): poorten verschuift naar een vrije set`);
+  if (bezet.length === 0) v.ok('poorten', 'the five default ports are free');
+  else v.sla('poorten', `default port taken (${bezet.join(', ')}): poorten moves to a free set`);
 }
 
 // --- repo-instellingen (playbook 6.1 check and 6.2) ------------------------------------------------------------------
@@ -916,16 +907,16 @@ async function preflight(v, ctx) {
 const REPO = /^[\w.-]+\/[\w.-]+$/;
 /** GitHub's limit for the description of a repo (spec behaviour 7). */
 const MAX_BESCHRIJVING = 350;
-const HERSTEL_GH = 'controleer gh auth status en het netwerk; draai repo-instellingen opnieuw';
-const HERSTEL_LEZEN = 'controleer gh auth status en draai opnieuw; blijft het, vraag de eigenaar';
+const HERSTEL_GH = 'check gh auth status and the network; run repo-instellingen again';
+const HERSTEL_LEZEN = 'check gh auth status and run again; if it persists, ask the owner';
 const SHA_PINNING = /** @type {const} */ ([
-  'sha_pinning_required onbekend',
+  'sha_pinning_required unknown',
   'Settings → Actions → General → Require actions to be pinned to a full-length commit SHA',
 ]);
 
 /** @param {string} repo */
 function rulesetHerstel(repo) {
-  return `de eigenaar draait scripts/github-ruleset.sh ${repo} opnieuw (docs/nieuwe-app.md, 6.2)`;
+  return `the owner runs scripts/github-ruleset.sh ${repo} again (docs/nieuwe-app.md, 6.2)`;
 }
 
 /** @param {string} repo */
@@ -943,27 +934,24 @@ const BEVINDING_TEKST = new Map(
     [
       'RULESETS_NIET_BESCHIKBAAR',
       (r) => [
-        `GitHub geeft geen rulesets op ${r}: een private repo vraagt GitHub Pro of Team`,
-        `de eigenaar kiest Pro, een organisatie met Team, of public; daarna draait hij scripts/github-ruleset.sh ${r} (docs/nieuwe-app.md, 6.2)`,
+        `GitHub gives no rulesets on ${r}: a private repo needs GitHub Pro or Team`,
+        `the owner chooses Pro, an organisation with Team, or public; then they run scripts/github-ruleset.sh ${r} (docs/nieuwe-app.md, 6.2)`,
       ],
     ],
     [
       'GEEN_RULESET',
-      (r) => [
-        `geen ruleset main op ${r}`,
-        `de eigenaar draait scripts/github-ruleset.sh ${r} (docs/nieuwe-app.md, 6.2)`,
-      ],
+      (r) => [`no ruleset main on ${r}`, `the owner runs scripts/github-ruleset.sh ${r} (docs/nieuwe-app.md, 6.2)`],
     ],
-    ['RULESET_NIET_ACTIEF', (r, d) => [`ruleset main is niet actief op de standaardbranch: ${d}`, rulesetHerstel(r)]],
-    ['BYPASS', (r, d) => [`ruleset main heeft een bypass: ${d}`, rulesetHerstel(r)]],
-    ['REGELS', (r, d) => [`regels van ruleset main wijken af: ${d}`, rulesetHerstel(r)]],
-    ['CHECKS', (r, d) => [`verplichte checks op main wijken af van requiredChecks: ${d}`, rulesetHerstel(r)]],
-    ['RULESET_ONLEESBAAR', (_r, d) => [`ruleset main niet te lezen: ${d}`, HERSTEL_LEZEN]],
-    ['MERGE_METHODEN', (r, d) => [`merge-instellingen wijken af: ${d}`, instellingenHerstel(r)]],
-    ['WORKFLOW_RECHTEN', (r, d) => [`workflow-rechten wijken af: ${d}`, instellingenHerstel(r)]],
-    ['ACTIONS', (r, d) => [`Actions-instellingen wijken af: ${d}`, instellingenHerstel(r)]],
+    ['RULESET_NIET_ACTIEF', (r, d) => [`ruleset main is not active on the default branch: ${d}`, rulesetHerstel(r)]],
+    ['BYPASS', (r, d) => [`ruleset main has a bypass: ${d}`, rulesetHerstel(r)]],
+    ['REGELS', (r, d) => [`rules of ruleset main differ: ${d}`, rulesetHerstel(r)]],
+    ['CHECKS', (r, d) => [`required checks on main differ from requiredChecks: ${d}`, rulesetHerstel(r)]],
+    ['RULESET_ONLEESBAAR', (_r, d) => [`ruleset main cannot be read: ${d}`, HERSTEL_LEZEN]],
+    ['MERGE_METHODEN', (r, d) => [`merge settings differ: ${d}`, instellingenHerstel(r)]],
+    ['WORKFLOW_RECHTEN', (r, d) => [`workflow permissions differ: ${d}`, instellingenHerstel(r)]],
+    ['ACTIONS', (r, d) => [`Actions settings differ: ${d}`, instellingenHerstel(r)]],
     ['SHA_PINNING_ONBEKEND', () => SHA_PINNING],
-    ['INSTELLINGEN_ONLEESBAAR', (_r, d) => [`repo-instellingen niet te lezen: ${d}`, HERSTEL_LEZEN]],
+    ['INSTELLINGEN_ONLEESBAAR', (_r, d) => [`repo settings cannot be read: ${d}`, HERSTEL_LEZEN]],
   ]),
 );
 
@@ -999,8 +987,8 @@ async function controleer(v, root, repo) {
   if (requiredChecks === undefined)
     return v.fout(
       'required-checks',
-      '.claude/decisions.json: requiredChecks ontbreekt of is leeg',
-      'draai vanuit ~/code/<slug>; blijft het, vraag de eigenaar',
+      '.claude/decisions.json: requiredChecks is missing or empty',
+      'run from ~/code/<slug>; if it persists, ask the owner',
     );
   const { controleerRuleset, controleerInstellingen } = await import('./ruleset-controle.mjs');
   /** @type {(args: string[]) => Uitvoer} */
@@ -1008,12 +996,12 @@ async function controleer(v, root, repo) {
   meldBevindingen(v, controleerRuleset(gh, { repo, requiredChecks }), {
     repo,
     id: 'ruleset',
-    ok: 'ruleset main gelijk aan scripts/github-ruleset.sh',
+    ok: 'ruleset main equal to scripts/github-ruleset.sh',
   });
   meldBevindingen(v, controleerInstellingen(gh, { repo }), {
     repo,
     id: 'instellingen',
-    ok: 'repo-instellingen gelijk aan docs/nieuwe-app.md 6.2',
+    ok: 'repo settings equal to docs/nieuwe-app.md 6.2',
   });
   return true;
 }
@@ -1031,11 +1019,11 @@ function commitOuders(gh, repo, ref) {
   try {
     ouders = veld(JSON.parse(r.stdout), 'parents');
   } catch {
-    return { fout: 'geen JSON' };
+    return { fout: 'no JSON' };
   }
-  if (!Array.isArray(ouders)) return { fout: 'geen parents in het antwoord' };
+  if (!Array.isArray(ouders)) return { fout: 'no parents in the answer' };
   const shas = ouders.map((ouder) => veld(ouder, 'sha'));
-  if (!shas.every((sha) => typeof sha === 'string' && /^[\w-]+$/.test(sha))) return { fout: 'geen sha in parents' };
+  if (!shas.every((sha) => typeof sha === 'string' && /^[\w-]+$/.test(sha))) return { fout: 'no sha in parents' };
   return { ouders: shas.map(String) };
 }
 
@@ -1051,15 +1039,15 @@ function mainVorm(v, gh, repo) {
   const vorige = eerste === undefined ? { ouders: [] } : commitOuders(gh, repo, eerste);
   // A 404 on `main` itself falls through to the shape error; on the first parent every error is unreadable.
   const stuk = 'fout' in main && main.ontbreekt !== true ? main : 'fout' in vorige ? vorige : undefined;
-  if (stuk !== undefined) return v.fout('main-vorm', `main op GitHub niet te lezen: ${stuk.fout}`, HERSTEL_GH);
+  if (stuk !== undefined) return v.fout('main-vorm', `main on GitHub cannot be read: ${stuk.fout}`, HERSTEL_GH);
   const aantal = (/** @type {typeof main} */ r) => ('ouders' in r ? r.ouders.length : undefined);
   if (aantal(main) !== 1 || aantal(vorige) !== 2)
     return v.fout(
       'main-vorm',
-      'main op GitHub heeft nog niet de hernoem-commit boven de koppel-merge',
-      'eerst de push door de eigenaar (docs/nieuwe-app.md, 6.1)',
+      'main on GitHub does not have the rename commit above the koppel merge yet',
+      'first the push by the owner (docs/nieuwe-app.md, 6.1)',
     );
-  return v.ok('main-vorm', 'main op GitHub heeft de hernoem-commit boven de koppel-merge');
+  return v.ok('main-vorm', 'main on GitHub has the rename commit above the koppel merge');
 }
 
 /**
@@ -1071,9 +1059,9 @@ function schrijf(v, gh, stap) {
     const r = gh(...stap.args);
     if (!r.ok && `${r.stdout}\n${r.stderr}`.includes('sha_pinning_required'))
       return v.fout('sha-pinning-onbekend', SHA_PINNING[0], SHA_PINNING[1]);
-    if (!r.ok) return v.fout(stap.id, `${stap.naam} niet gezet: ${eersteRegel(r.stderr)}`, HERSTEL_GH);
+    if (!r.ok) return v.fout(stap.id, `${stap.naam} not set: ${eersteRegel(r.stderr)}`, HERSTEL_GH);
   }
-  return v.ok(stap.id, `${stap.naam} gezet: ${stap.wat}`, true);
+  return v.ok(stap.id, `${stap.naam} set: ${stap.wat}`, true);
 }
 
 /**
@@ -1087,8 +1075,8 @@ function schrijfInstellingen(v, gh, doel) {
   const stappen = [
     {
       id: 'merge-instellingen',
-      naam: 'merge-instellingen',
-      wat: `merge-commit en squash aan, rebase en auto-merge uit, branch weg na de merge${beschrijving === undefined ? '' : '; beschrijving gezet'}`,
+      naam: 'merge settings',
+      wat: `merge commit and squash on, rebase and auto-merge off, branch deleted after the merge${beschrijving === undefined ? '' : '; description set'}`,
       args: [
         'repo',
         'edit',
@@ -1101,8 +1089,8 @@ function schrijfInstellingen(v, gh, doel) {
     },
     {
       id: 'workflow-rechten',
-      naam: 'workflow-rechten',
-      wat: 'alleen lezen, geen PR-goedkeuring',
+      naam: 'workflow permissions',
+      wat: 'read only, no PR approval',
       args: [
         ...['api', '-X', 'PUT', `repos/${repo}/actions/permissions/workflow`],
         ...['-f', 'default_workflow_permissions=read', '-F', 'can_approve_pull_request_reviews=false'],
@@ -1110,8 +1098,8 @@ function schrijfInstellingen(v, gh, doel) {
     },
     {
       id: 'actions',
-      naam: 'Actions-instellingen',
-      wat: 'aan, alle acties, op volledige SHA',
+      naam: 'Actions settings',
+      wat: 'on, all actions, on full SHA',
       args: [
         ...['api', '-X', 'PUT', `repos/${repo}/actions/permissions`],
         ...['-F', 'enabled=true', '-f', 'allowed_actions=all', '-F', 'sha_pinning_required=true'],
@@ -1125,16 +1113,16 @@ function schrijfInstellingen(v, gh, doel) {
 /** @param {Verloop} v @param {Context} ctx */
 async function repoInstellingen(v, ctx) {
   const root = ctx.gitRoot;
-  if (root === null) return v.fout('werkmap', 'geen git-repo', 'draai vanuit ~/code/<slug>');
+  if (root === null) return v.fout('werkmap', 'no git repo', 'run from ~/code/<slug>');
   const repo = tekstOptie(ctx.waarden, 'repo') ?? '';
   const origin = githubRepo(voer('git', ['config', '--get', 'remote.origin.url'], root).stdout);
   if (origin !== repo.toLowerCase())
     return v.fout(
       'origin',
-      `--repo ${repo} is niet de origin van deze werkmap`,
-      `draai vanuit ~/code/${repo.split('/')[1] ?? '<slug>'}`,
+      `--repo ${repo} is not the origin of this working tree`,
+      `run from ~/code/${repo.split('/')[1] ?? '<slug>'}`,
     );
-  v.ok('origin', `--repo ${repo} is de origin van deze werkmap`);
+  v.ok('origin', `--repo ${repo} is the origin of this working tree`);
   if (ctx.waarden['controleer'] === true) return controleer(v, root, repo);
   /** @type {Programma} */
   const gh = (...args) => voer('gh', args, root);
@@ -1223,10 +1211,10 @@ function leesOpties(deelcommando, ruweArgs) {
   }
   const pg = tekstOptie(waarden, 'pg');
   if (pg !== undefined && !(/^[0-9]{1,5}$/.test(pg) && Number(pg) >= 1 && Number(pg) <= 65535))
-    return `--pg ${pg}: geen poort (1 tot en met 65535)`;
+    return `--pg ${pg}: no port (1 to 65535 inclusive)`;
   const zichtbaarheid = tekstOptie(waarden, 'zichtbaarheid');
   if (zichtbaarheid !== undefined && zichtbaarheid !== 'public' && zichtbaarheid !== 'private')
-    return `--zichtbaarheid ${zichtbaarheid}: kies public of private`;
+    return `--zichtbaarheid ${zichtbaarheid}: choose public or private`;
   if ('repo' in deelcommando.opties) return repoOptiesFout(waarden) ?? waarden;
   return waarden;
 }
@@ -1238,10 +1226,10 @@ function leesOpties(deelcommando, ruweArgs) {
 function repoOptiesFout(waarden) {
   const repo = tekstOptie(waarden, 'repo');
   if (repo === undefined || !REPO.test(repo))
-    return `--repo <owner>/<slug> ontbreekt of is ongeldig${repo === undefined ? '' : ` (${repo})`}`;
+    return `--repo <owner>/<slug> is missing or invalid${repo === undefined ? '' : ` (${repo})`}`;
   const tekens = [...(tekstOptie(waarden, 'beschrijving') ?? '')].length;
   if (tekens > MAX_BESCHRIJVING)
-    return `--beschrijving is langer dan ${String(MAX_BESCHRIJVING)} tekens (${String(tekens)})`;
+    return `--beschrijving is longer than ${String(MAX_BESCHRIJVING)} characters (${String(tekens)})`;
   return undefined;
 }
 
@@ -1265,7 +1253,7 @@ async function main(argv) {
     await deelcommando.voer(v, { cwd, gitRoot, root: gitRoot ?? cwd, map, waarden });
   } catch (fout) {
     const melding = fout instanceof Error ? fout.message : String(fout);
-    v.fout('onverwacht', `onverwachte fout: ${melding}`, 'lees de melding; blijft het, stop en vraag de eigenaar');
+    v.fout('onverwacht', `unexpected error: ${melding}`, 'read the notice; if it persists, stop and ask the owner');
   }
   return v.sluit(bestand, gitRoot);
 }

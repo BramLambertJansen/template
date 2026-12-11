@@ -56,8 +56,8 @@ function repoMetA() {
   return { root, a: git(root, 'rev-parse', 'HEAD') };
 }
 
-describe('volle-ref-origin: trustedBase zonder anker', () => {
-  test('een lokale branch origin/main op A schaduwt refs/remotes/origin/main op B niet', () => {
+describe('volle-ref-origin: trustedBase without anchor', () => {
+  test('a local branch origin/main on A does not shadow refs/remotes/origin/main on B', () => {
     const { root, a } = repoMetA();
     const b = commit(root, 'scripts/x.mjs', 'b\n');
     git(root, 'update-ref', VOL, b);
@@ -67,7 +67,7 @@ describe('volle-ref-origin: trustedBase zonder anker', () => {
 });
 
 describe('volle-ref-origin: ankerVerouderd', () => {
-  test('anker A, remote-ref B, lokale branch origin/main op A: toch true', () => {
+  test('anchor A, remote ref B, local branch origin/main on A: still true', () => {
     const { root, a } = repoMetA();
     const b = commit(root, 'scripts/x.mjs', 'b\n');
     git(root, 'update-ref', VOL, b);
@@ -77,7 +77,7 @@ describe('volle-ref-origin: ankerVerouderd', () => {
 });
 
 describe('volle-ref-origin: changedFiles', () => {
-  test('merge-base krijgt de volle ref refs/remotes/origin/main', () => {
+  test('merge-base gets the full ref refs/remotes/origin/main', () => {
     const calls: string[][] = [];
     const run = (_command: string, args: readonly string[]) => {
       calls.push([...args]);
@@ -89,7 +89,7 @@ describe('volle-ref-origin: changedFiles', () => {
 });
 
 describe('volle-ref-origin: mainLag (via sessionStart)', () => {
-  test('rev-list krijgt refs/remotes/origin/main...HEAD', () => {
+  test('rev-list gets refs/remotes/origin/main...HEAD', () => {
     const calls: string[][] = [];
     const deps = {
       run: (_command: string, args: readonly string[]) => {

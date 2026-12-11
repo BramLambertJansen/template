@@ -24,9 +24,9 @@ function blocked(result: { stdout?: string }): string {
   return typeof parsed === 'object' && parsed !== null && 'reason' in parsed ? String(parsed.reason) : '';
 }
 
-describe('post-edit Prettier (leerpunt #817)', () => {
-  test('leerpunt #817: Prettier-fout op een lintbaar bestand geeft exit 2 met "Prettier in <rel>:" en de uitvoer', () => {
-    const deps = fakeDeps({ failing: ['prettier'], output: 'regel 1\n[error] a.ts: SyntaxError (3:1)' });
+describe('post-edit Prettier (lesson #817)', () => {
+  test('lesson #817: a Prettier error on a lintable file gives exit 2 with "Prettier in <rel>:" and the output', () => {
+    const deps = fakeDeps({ failing: ['prettier'], output: 'line 1\n[error] a.ts: SyntaxError (3:1)' });
 
     const result = postEdit(edit(`${ROOT}/src/a.ts`), { root: ROOT, deps });
 
@@ -35,18 +35,18 @@ describe('post-edit Prettier (leerpunt #817)', () => {
     expect(result.stderr).toContain('SyntaxError (3:1)');
   });
 
-  test('leerpunt #817: Prettier-fout op een niet-lintbaar bestand (Markdown) geeft ook exit 2', () => {
-    const deps = fakeDeps({ failing: ['prettier'], output: '[error] a.md: kapot' });
+  test('lesson #817: a Prettier error on a non-lintable file (Markdown) also gives exit 2', () => {
+    const deps = fakeDeps({ failing: ['prettier'], output: '[error] a.md: broken' });
 
     const result = postEdit(edit(`${ROOT}/docs/a.md`), { root: ROOT, deps });
 
     expect(result.exit).toBe(2);
     expect(result.stderr).toMatch(/^Prettier in docs\/a\.md:\n/);
-    expect(result.stderr).toContain('kapot');
+    expect(result.stderr).toContain('broken');
   });
 
-  test('leerpunt #817: de uitvoer wordt tot de laatste regels beperkt', () => {
-    const output = Array.from({ length: 200 }, (_, i) => `regel ${String(i)}`).join('\n');
+  test('lesson #817: the output is limited to the last lines', () => {
+    const output = Array.from({ length: 200 }, (_, i) => `line ${String(i)}`).join('\n');
 
     const result = postEdit(edit(`${ROOT}/docs/a.md`), {
       root: ROOT,
@@ -54,42 +54,42 @@ describe('post-edit Prettier (leerpunt #817)', () => {
     });
 
     expect(result.exit).toBe(2);
-    expect(result.stderr).toContain('regel 199');
-    expect(result.stderr).not.toContain('regel 0\n');
+    expect(result.stderr).toContain('line 199');
+    expect(result.stderr).not.toContain('line 0\n');
   });
 
-  test('leerpunt #817: geslaagde Prettier blijft ongewijzigd (schoon: niets; ESLint-fout: ESLint-melding)', () => {
+  test('lesson #817: a passing Prettier stays unchanged (clean: nothing; ESLint error: ESLint message)', () => {
     expect(postEdit(edit(`${ROOT}/src/a.ts`), { root: ROOT, deps: fakeDeps({}) })).toStrictEqual({});
     expect(postEdit(edit(`${ROOT}/docs/a.md`), { root: ROOT, deps: fakeDeps({}) })).toStrictEqual({});
 
     const lint = postEdit(edit(`${ROOT}/src/a.ts`), {
       root: ROOT,
-      deps: fakeDeps({ failing: ['eslint'], output: 'lintfout' }),
+      deps: fakeDeps({ failing: ['eslint'], output: 'lint error' }),
     });
     expect(lint.exit).toBe(2);
     expect(lint.stderr).toMatch(/^ESLint in src\/a\.ts:/);
   });
 });
 
-describe('tester-SubagentStop zonder rapport (leerpunt #817)', () => {
+describe('tester SubagentStop without a report (lesson #817)', () => {
   const tester = (output: string, failing: readonly string[] = ['vitest']) =>
     blocked(subagentStop({ agent_type: 'tester' }, fakeDeps({ changed: ['src/a.test.ts'], failing, output })));
 
-  test('leerpunt #817: "geen uitvoer van vitest" noemt ook de procesuitvoer', () => {
-    const reden = tester('vitest afgebroken na 120000 ms');
+  test('lesson #817: "no output from vitest" also names the process output', () => {
+    const reden = tester('vitest aborted after 120000 ms');
 
     expect(reden).toContain('no output from vitest');
-    expect(reden).toContain('afgebroken na 120000 ms');
+    expect(reden).toContain('aborted after 120000 ms');
   });
 
-  test('leerpunt #817: "onleesbare uitvoer van vitest" noemt ook de procesuitvoer', () => {
-    const reden = tester('{ kapot json, proces gestopt: ENOSPC');
+  test('lesson #817: "unreadable output from vitest" also names the process output', () => {
+    const reden = tester('{ broken json, process stopped: ENOSPC');
 
     expect(reden).toContain('unreadable output from vitest');
-    expect(reden).toContain('proces gestopt: ENOSPC');
+    expect(reden).toContain('process stopped: ENOSPC');
   });
 
-  test('leerpunt #817: een geldig rapport geeft hetzelfde als nu', () => {
+  test('lesson #817: a valid report gives the same as now', () => {
     const rapport = (bericht: string) =>
       JSON.stringify({
         testResults: [

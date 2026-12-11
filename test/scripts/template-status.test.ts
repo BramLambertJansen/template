@@ -93,23 +93,23 @@ const zonderLeeg = (uit: Uitkomst): string[] => zonderLegeRegels(regels(uit));
 const datum = (versie: string): string => TEMPLATE_RELEASES.find((release) => release.versie === versie)?.datum ?? '';
 
 const AC4 = [
-  'Templateversie van deze app: 0.3.0',
-  `Nieuwste release: 0.3.0 (template-v0.3.0, ${datum('0.3.0')})`,
-  'Bijgewerkt: geen openstaande releases.',
+  'Template version of this app: 0.3.0',
+  `Latest release: 0.3.0 (template-v0.3.0, ${datum('0.3.0')})`,
+  'Up to date: no pending releases.',
 ];
 const AC6 = [
-  'Templateversie van deze app: 0.2.0',
-  `Nieuwste release: 0.4.0 (template-v0.4.0, ${datum('0.4.0')})`,
-  'Openstaande releases: 0.3.0, 0.4.0',
+  'Template version of this app: 0.2.0',
+  `Latest release: 0.4.0 (template-v0.4.0, ${datum('0.4.0')})`,
+  'Pending releases: 0.3.0, 0.4.0',
   '',
-  'Bij een update naar 0.3.0:',
+  'When updating to 0.3.0:',
   '- Voer NOTITIE-0.3.0 uit.',
-  'Bij een update naar 0.4.0: geen notities.',
+  'When updating to 0.4.0: no notes.',
 ];
 const tagOntbreekt = (versie: string): string =>
-  `Let op: release ${versie} staat in de wijzigingenlijst van template/main, maar de tag template-v${versie} ontbreekt lokaal; haal de tags op (stap 1 van "Een template-update binnenhalen") of wacht op de tag van de eigenaar.`;
+  `Note: release ${versie} is in the changelog of template/main, but the tag template-v${versie} is missing locally; fetch the tags (step 1 of "Een template-update binnenhalen") or wait for the owner's tag.`;
 const commitsNaTag = (versie: string): string =>
-  `Let op: deze app bevat templatecommits na template-v${versie} die in geen release zitten; hun notities staan nog niet in een release.`;
+  `Note: this app holds template commits after template-v${versie} that are in no release; their notes are not in a release yet.`;
 
 describe('template-release/AC-8: de fixture-app lijkt op een echte app', () => {
   test('template-release/AC-8: refs/remotes/template/main, geannoteerde tags, een onbereikbare remote en de templatecommit in HEAD', () => {
@@ -183,10 +183,10 @@ describe('template-release/AC-6: openstaande releases en hun notities', () => {
 
     expect(uit.status, uit.uit).toBe(0);
     expect(zonderLeeg(uit)).toStrictEqual([
-      'Templateversie van deze app: 0.3.0',
-      `Nieuwste release: 0.4.0 (template-v0.4.0, ${datum('0.4.0')})`,
-      'Openstaande releases: 0.4.0',
-      'Bij een update naar 0.4.0: geen notities.',
+      'Template version of this app: 0.3.0',
+      `Latest release: 0.4.0 (template-v0.4.0, ${datum('0.4.0')})`,
+      'Pending releases: 0.4.0',
+      'When updating to 0.4.0: no notes.',
     ]);
   });
 
@@ -197,12 +197,12 @@ describe('template-release/AC-6: openstaande releases en hun notities', () => {
 
     expect(uit.status, uit.uit).toBe(0);
     expect(zonderLeeg(uit).slice(2)).toStrictEqual([
-      'Openstaande releases: 0.2.0, 0.3.0, 0.4.0',
-      'Bij een update naar 0.2.0:',
+      'Pending releases: 0.2.0, 0.3.0, 0.4.0',
+      'When updating to 0.2.0:',
       '- OUDE-NOTITIE van 0.2.0.',
-      'Bij een update naar 0.3.0:',
+      'When updating to 0.3.0:',
       '- Voer NOTITIE-0.3.0 uit.',
-      'Bij een update naar 0.4.0: geen notities.',
+      'When updating to 0.4.0: no notes.',
     ]);
   });
 });
@@ -285,7 +285,7 @@ describe('template-release/AC-8: een onleesbare template of gates.json is exit 1
 
     expect(uit.status, uit.uit).toBe(1);
     expect(regels(uit)).toContain(
-      '✗ template:status: refs/remotes/template/main is niet te lezen; haal de template op met git fetch --no-tags template main',
+      '✗ template:status: refs/remotes/template/main cannot be read; fetch the template with git fetch --no-tags template main',
     );
   });
 
@@ -296,7 +296,7 @@ describe('template-release/AC-8: een onleesbare template of gates.json is exit 1
     const uit = status(app);
 
     expect(uit.status, uit.uit).toBe(1);
-    expect(uit.uit).toContain('✗ template:status: refs/remotes/template/main is niet te lezen');
+    expect(uit.uit).toContain('✗ template:status: refs/remotes/template/main cannot be read');
   });
 
   test('template-release/AC-8: met "onderhoud": "kapot" de foutregel met de melding van onderhoudVan', () => {
@@ -373,7 +373,7 @@ function templateRepo(fragmenten: Record<string, string>): string {
 }
 
 const TWEE = { 'een.md': fragment('toegevoegd', true), 'twee.md': fragment('opgelost', false) };
-const TOOLCHAIN = 'Toolchain: pnpm check:toolchain (wekelijks in de workflow toolchain)';
+const TOOLCHAIN = 'Toolchain: pnpm check:toolchain (weekly in the workflow toolchain)';
 
 describe('toolchain-bewaking/AC-11: template:status verwijst naar de toolchaincheck', () => {
   test('toolchain-bewaking/AC-11: in de template de verwijsregel als laatste regel, exit 0, zonder iets op te halen', () => {
@@ -399,9 +399,9 @@ describe('template-release/AC-9: template:status in de template', () => {
 
     expect(uit.status, uit.uit).toBe(0);
     expect(regels(uit)).toStrictEqual([
-      'Templateversie: 0.3.0',
-      'Tag: template-v0.3.0 (lokaal aanwezig)',
-      'Wachtend op een release: 2 fragmenten, waarvan 1 met "Bij een update".',
+      'Template version: 0.3.0',
+      'Tag: template-v0.3.0 (present locally)',
+      'Waiting for a release: 2 fragments, of which 1 with "When updating".',
       // CHANGED (spec toolchain-bewaking AC-11): the pointer line to the toolchain check follows in the template.
       TOOLCHAIN,
     ]);
@@ -416,9 +416,9 @@ describe('template-release/AC-9: template:status in de template', () => {
 
     expect(uit.status, uit.uit).toBe(0);
     expect(regels(uit)).toStrictEqual([
-      'Templateversie: 0.3.0',
-      'Tag: template-v0.3.0 ontbreekt lokaal; de eigenaar tagt de squash-commit van de release-PR op main.',
-      'Wachtend op een release: 2 fragmenten, waarvan 1 met "Bij een update".',
+      'Template version: 0.3.0',
+      'Tag: template-v0.3.0 is missing locally; the owner tags the squash commit of the release PR on main.',
+      'Waiting for a release: 2 fragments, of which 1 with "When updating".',
       // CHANGED (spec toolchain-bewaking AC-11): the pointer line to the toolchain check follows in the template.
       TOOLCHAIN,
     ]);
@@ -430,6 +430,6 @@ describe('template-release/AC-9: template:status in de template', () => {
     const uit = status(root);
 
     expect(uit.status, uit.uit).toBe(0);
-    expect(regels(uit)).toContain('Wachtend op een release: 3 fragmenten, waarvan 2 met "Bij een update".');
+    expect(regels(uit)).toContain('Waiting for a release: 3 fragments, of which 2 with "When updating".');
   });
 });

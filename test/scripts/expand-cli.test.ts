@@ -1558,8 +1558,8 @@ describe('english-conversion-expand/AC-19: template-release.mjs --datum', () => 
 
   test('english-conversion-expand/AC-19: --datum and --date with a valid date get past the argument check alike', () => {
     const control = release([VERSION, dateDutch, '2026-01-02']);
-    expect(control.stderr).not.toContain('onbekend argument');
-    expect(control.stderr).not.toContain('heeft niet de vorm');
+    expect(control.stderr).not.toContain('unknown argument');
+    expect(control.stderr).not.toContain('does not have the form');
     expect(release([VERSION, dateEnglish, '2026-01-02'])).toStrictEqual(control);
   });
 
@@ -1572,7 +1572,7 @@ describe('english-conversion-expand/AC-19: template-release.mjs --datum', () => 
   test('english-conversion-expand/AC-19: an unknown flag is refused as before in both forms', () => {
     const result = release([VERSION, '--unknown-flag', '2026-01-02']);
     expect(result.status).toBe(1);
-    expect(result.stderr).toContain('onbekend argument "--unknown-flag"');
+    expect(result.stderr).toContain('unknown argument "--unknown-flag"');
     expect(result.stderr).not.toContain('both given');
   });
 });

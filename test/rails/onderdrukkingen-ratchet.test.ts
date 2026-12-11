@@ -74,7 +74,7 @@ describe('onderdrukkingen-ratchet/AC-1: geen paar (bestand, lintregel) stijgt', 
       basis: json(BASIS),
       nu: json({ ...BASIS, 'b.ts': { complexity: 4 } }),
     });
-    expect(violation?.message).toContain('b.ts → complexity van 1 naar 4');
+    expect(violation?.message).toContain('b.ts → complexity from 1 to 4');
     expect(violation?.message).toContain('spec onderdrukkingen-ratchet');
   });
 
@@ -129,7 +129,7 @@ describe('onderdrukkingen-ratchet/AC-2: een lintregel zonder onderdrukking op de
       'onderdrukkingen:groei:@typescript-eslint/no-explicit-any:c.ts',
     ]);
     const meldingen = onderdrukkingMeldingen({ basis: json(BASIS), nu, gewijzigd: [], config: config('nieuw') });
-    expect(meldingen.filter((m) => m.includes('voert lintregel rails/nieuw in met 4'))).toHaveLength(1);
+    expect(meldingen.filter((m) => m.includes('introduces lint rule rails/nieuw with 4'))).toHaveLength(1);
   });
 
   test.each([
@@ -163,24 +163,24 @@ describe('onderdrukkingen-ratchet/AC-2: een lintregel zonder onderdrukking op de
 
 describe('onderdrukkingen-ratchet/AC-3: ongeldig bestand en ontbrekende basis', () => {
   test.each([
-    ['kapotte JSON', '{', 'onderdrukkingen:vorm:geen geldige JSON'],
-    ['een lijst', '[]', 'onderdrukkingen:vorm:geen object'],
+    ['kapotte JSON', '{', 'onderdrukkingen:vorm:no valid JSON'],
+    ['een lijst', '[]', 'onderdrukkingen:vorm:no object'],
     [
       'count 1.5',
       '{"a.ts":{"complexity":{"count":1.5}}}',
-      'onderdrukkingen:vorm:a.ts → complexity: count is geen geheel getal ≥ 0',
+      'onderdrukkingen:vorm:a.ts → complexity: count is no whole number ≥ 0',
     ],
     [
       'count -1',
       '{"a.ts":{"complexity":{"count":-1}}}',
-      'onderdrukkingen:vorm:a.ts → complexity: count is geen geheel getal ≥ 0',
+      'onderdrukkingen:vorm:a.ts → complexity: count is no whole number ≥ 0',
     ],
     [
       'count als tekst',
       '{"a.ts":{"complexity":{"count":"2"}}}',
-      'onderdrukkingen:vorm:a.ts → complexity: count is geen geheel getal ≥ 0',
+      'onderdrukkingen:vorm:a.ts → complexity: count is no whole number ≥ 0',
     ],
-    ['bestand zonder object', '{"a.ts":3}', 'onderdrukkingen:vorm:a.ts: geen object'],
+    ['bestand zonder object', '{"a.ts":3}', 'onderdrukkingen:vorm:a.ts: no object'],
   ])('onderdrukkingen-ratchet/AC-3 %s in de werkmap is rood, ook zonder basis', (_, nu, key) => {
     expect(keys(json(BASIS), nu)).toStrictEqual([key]);
     expect(keys(undefined, nu)).toStrictEqual([key]);
@@ -207,16 +207,16 @@ describe('onderdrukkingen-ratchet/AC-4: stand en opruimbare onderdrukkingen', ()
       gewijzigd: [],
     });
     expect(meldingen).toStrictEqual([
-      'eslint-suppressions.json: complexity 1 (basis 3), rails/x 1 (basis 1); doel per lintregel in docs/roadmap.md',
+      'eslint-suppressions.json: complexity 1 (base 3), rails/x 1 (base 1); target per lint rule in docs/roadmap.md',
     ]);
     expect(onderdrukkingMeldingen({ basis: json(BASIS), nu: json({}), gewijzigd: [] })).toStrictEqual([
-      'eslint-suppressions.json: complexity 0 (basis 3), rails/x 0 (basis 1); doel per lintregel in docs/roadmap.md',
+      'eslint-suppressions.json: complexity 0 (base 3), rails/x 0 (base 1); target per lint rule in docs/roadmap.md',
     ]);
   });
 
   test('onderdrukkingen-ratchet/AC-4 een gewijzigd bestand met onderdrukkingen wordt genoemd, een ander niet', () => {
     const meldingen = onderdrukkingMeldingen({ basis: json(BASIS), nu: json(BASIS), gewijzigd: ['a.ts', 'z.ts'] });
-    const opruimen = meldingen.filter((m) => m.includes('ruim ze op'));
+    const opruimen = meldingen.filter((m) => m.includes('clean them up'));
     expect(opruimen).toHaveLength(1);
     expect(opruimen[0]).toContain('a.ts: 2× complexity; a.ts: 1× rails/x');
     expect(opruimen[0]).not.toContain('b.ts');
@@ -277,7 +277,7 @@ describe('onderdrukkingen-ratchet: koppeling met git', () => {
     run(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
     writeFileSync(path.join(root, 'eslint-suppressions.json'), json({}));
     expect(onderdrukkingenUitGit(root, true).map(({ key }) => key)).toStrictEqual(['onderdrukkingen:ongeldige-basis']);
-    expect(onderdrukkingMeldingenUitGit(root)[0]).toContain('op de merge-base is ongeldig');
+    expect(onderdrukkingMeldingenUitGit(root)[0]).toContain('on the merge-base is invalid');
   });
 
   test('onderdrukkingen-ratchet/AC-4 een gewijzigd bestand komt uit git diff tegenover de basis', () => {
@@ -294,7 +294,7 @@ describe('onderdrukkingen-ratchet: koppeling met git', () => {
     for (const inCi of [true, false]) {
       const violations = onderdrukkingenUitGit(root, inCi);
       expect(violations.map(({ key }) => key)).toStrictEqual(['onderdrukkingen:geen-basis']);
-      expect(violations[0]?.message.startsWith('de ratchet op eslint-suppressions.json: no base: ')).toBe(true);
+      expect(violations[0]?.message.startsWith('the ratchet on eslint-suppressions.json: no base: ')).toBe(true);
       expect(violations[0]?.message).toContain('git fetch origin main');
     }
     expect(onderdrukkingMeldingenUitGit(root)).toStrictEqual([]);

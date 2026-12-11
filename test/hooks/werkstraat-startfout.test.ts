@@ -12,7 +12,7 @@ const root = process.cwd();
 function findOnPath(name: string): string {
   const dirs = (process.env['PATH'] ?? '').split(path.delimiter);
   const found = dirs.map((dir) => path.join(dir, name)).find((file) => existsSync(file));
-  if (found === undefined) throw new Error(`${name} staat niet op het PATH van de test`);
+  if (found === undefined) throw new Error(`${name} is not on the PATH of the test`);
   return found;
 }
 
@@ -36,7 +36,7 @@ function repoMetWijziging(): string {
   git('init', '-b', 'startfout');
   git('add', '.');
   git('commit', '-m', 'init');
-  writeFileSync(path.join(dir, 'nieuw.ts'), 'export const x = 1;\n');
+  writeFileSync(path.join(dir, 'new.ts'), 'export const x = 1;\n');
   return dir;
 }
 
@@ -50,38 +50,38 @@ function runHook(event: string, payload: object, bin: string) {
   return { status: result.status, stdout: result.stdout };
 }
 
-describe('werkstraat-hook: een check die niet kan starten', () => {
-  test('stop: ontbrekende pnpm blokkeert en meldt "kon niet starten: pnpm (ENOENT)"', () => {
+describe('werkstraat-hook: a check that cannot start', () => {
+  test('stop: a missing pnpm blocks and reports "could not start: pnpm (ENOENT)"', () => {
     const result = runHook('stop', { cwd: repoMetWijziging() }, binDir());
 
     expect(result.stdout).toContain('"decision":"block"');
     expect(result.stdout).toMatch(/could not start: pnpm[^"]*\(ENOENT\)/);
   });
 
-  test('stop: de startfout staat bij elke check die niet start (typecheck, lint en unit)', () => {
+  test('stop: the start error is shown with every check that does not start (typecheck, lint and unit)', () => {
     const result = runHook('stop', { cwd: repoMetWijziging() }, binDir());
 
     expect((result.stdout.match(/could not start: pnpm/g) ?? []).length).toBe(3);
   });
 
-  test('subagent-stop tester: ontbrekende pnpm blokkeert en meldt de startfout', () => {
+  test('subagent-stop tester: a missing pnpm blocks and reports the start error', () => {
     const result = runHook('subagent-stop', { agent_type: 'tester', cwd: repoMetWijziging() }, binDir());
 
     expect(result.stdout).toContain('"decision":"block"');
     expect(result.stdout).toMatch(/could not start: pnpm[^"]*\(ENOENT\)/);
   });
 
-  test('stop: een check die wel start maar rood is, houdt zijn eigen uitvoer en krijgt geen startfout', () => {
-    const bin = binDir('echo "typecheck kapot: TS2322"; exit 1');
+  test('stop: a check that does start but is red keeps its own output and gets no start error', () => {
+    const bin = binDir('echo "typecheck broken: TS2322"; exit 1');
 
     const result = runHook('stop', { cwd: repoMetWijziging() }, bin);
 
     expect(result.stdout).toContain('"decision":"block"');
-    expect(result.stdout).toContain('typecheck kapot: TS2322');
+    expect(result.stdout).toContain('typecheck broken: TS2322');
     expect(result.stdout).not.toContain('could not start');
   });
 
-  test('stop: een groene check meldt geen startfout en blokkeert niet', () => {
+  test('stop: a green check reports no start error and does not block', () => {
     const bin = binDir('exit 0');
 
     const result = runHook('stop', { cwd: repoMetWijziging() }, bin);

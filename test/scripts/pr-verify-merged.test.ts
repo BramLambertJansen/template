@@ -12,8 +12,8 @@ const CLI = path.resolve(import.meta.dirname, '../../scripts/kit/pr-verify.mjs')
 const BRANCH = 'claude/merged-pr';
 const REPOSITORY = 'example/template';
 const MERGE_SHA = 'c0ffee'.repeat(6) + 'c0ff';
-const MISMATCH = 'PR, branch of werkmap wijkt af van de gecontroleerde commit';
-const MISMATCH_NO_WORKTREE = 'PR, branch of head wijkt af van de gecontroleerde commit';
+const MISMATCH = 'PR, branch or working tree differs from the checked commit';
+const MISMATCH_NO_WORKTREE = 'PR, branch or head differs from the checked commit';
 const ROOTS: string[] = [];
 const GIT_ENV = {
   GIT_AUTHOR_NAME: 'Test',
@@ -134,7 +134,7 @@ describe.each(PATHS)('pr:verify, $name', ({ args, mismatch }) => {
     expect(result.stderr).toMatch(/merged/i);
     expect(result.stderr).toContain(MERGE_SHA);
     expect(result.stderr).toContain('origin/main');
-    expect(result.stderr).not.toContain('wijkt af');
+    expect(result.stderr).not.toContain('differs');
     expect(result.stdout).not.toContain('gate:fast: success');
   });
 
@@ -159,7 +159,7 @@ describe('pr:verify, normal path: order of the checks', () => {
 
     expect(result.status).toBe(1);
     expect(result.stderr).toContain(MERGE_SHA);
-    expect(result.stderr).not.toContain('wijkt af');
+    expect(result.stderr).not.toContain('differs');
   });
 
   test('ci-bewijs/AC-8: an open PR with a different head keeps the existing mismatch message', () => {

@@ -103,12 +103,12 @@ describe('template-release/AC-1: een geldig fragment is groen', () => {
 
 describe('template-release/AC-1: een ongeldig fragment is rood met docs:changelog-fragment:<bestand> en de reden', () => {
   test.each([
-    { naam: 'zonder soort (geen front matter)', bestand: 'kaal.md', tekst: '- Een wijziging.\n', reden: /soort/ },
+    { naam: 'zonder soort (geen front matter)', bestand: 'kaal.md', tekst: '- Een wijziging.\n', reden: /kind/ },
     {
       naam: 'met een onbekende soort',
       bestand: 'onbekend.md',
       tekst: fragment('nieuw', '- Een wijziging.\n'),
-      reden: /soort/,
+      reden: /kind/,
     },
     {
       naam: 'met een lege soort',
@@ -120,13 +120,13 @@ describe('template-release/AC-1: een ongeldig fragment is rood met docs:changelo
       naam: 'zonder lijstitem',
       bestand: 'zonder-lijst.md',
       tekst: fragment('opgelost', 'Alleen een alinea.\n'),
-      reden: /lijstitem/,
+      reden: /list item/,
     },
     {
       naam: 'helemaal zonder inhoud',
       bestand: 'zonder-inhoud.md',
       tekst: '---\nsoort: opgelost\n---\n',
-      reden: /lijstitem/,
+      reden: /list item/,
     },
     {
       naam: 'met een andere ###-kop dan "Bij een update"',
@@ -152,10 +152,10 @@ describe('template-release/AC-1: een ongeldig fragment is rood met docs:changelo
       tekst: fragment('toegevoegd', '- Een wijziging.\n\n### Bij een update\n'),
       reden: /Bij een update/,
     },
-    { naam: 'met hoofdletters in de bestandsnaam', bestand: 'Hoofdletter.md', tekst: GELDIG, reden: /naam/i },
-    { naam: 'met een underscore in de bestandsnaam', bestand: 'met_underscore.md', tekst: GELDIG, reden: /naam/i },
-    { naam: 'met een bestandsnaam die met een streep begint', bestand: '-streep.md', tekst: GELDIG, reden: /naam/i },
-    { naam: 'met een punt in de bestandsnaam', bestand: 'a.b.md', tekst: GELDIG, reden: /naam/i },
+    { naam: 'met hoofdletters in de bestandsnaam', bestand: 'Hoofdletter.md', tekst: GELDIG, reden: /name/i },
+    { naam: 'met een underscore in de bestandsnaam', bestand: 'met_underscore.md', tekst: GELDIG, reden: /name/i },
+    { naam: 'met een bestandsnaam die met een streep begint', bestand: '-streep.md', tekst: GELDIG, reden: /name/i },
+    { naam: 'met een punt in de bestandsnaam', bestand: 'a.b.md', tekst: GELDIG, reden: /name/i },
   ])('template-release/AC-1: $naam', async ({ bestand, tekst, reden }) => {
     const meldingen = await fragmentMeldingen({ template: false, fragmenten: { [bestand]: tekst } });
 

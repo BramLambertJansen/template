@@ -25,7 +25,7 @@ import {
 const TEMPLATE_REF = 'refs/remotes/template/main';
 const TAG = 'template-v';
 /** Reference line (spec toolchain-bewaking AC-11): the current state is in the issue of the workflow `toolchain`. */
-const TOOLCHAIN = 'Toolchain: pnpm check:toolchain (wekelijks in de workflow toolchain)';
+const TOOLCHAIN = 'Toolchain: pnpm check:toolchain (weekly in the workflow toolchain)';
 /**
  * The mark of a note that must land on main in its own PR before the merge (docs/template-changelog.d/README.md,
  * lesson #808); capitals and a wrapped line count. Dutch or English from the shared word table (spec
@@ -37,9 +37,9 @@ const VOORAF = new RegExp(
     .join('|'),
   'i',
 );
-const VOORAF_KOP = 'Vóór de merge (eigen PR):';
-const NA_KOP = 'Na de merge:';
-const REF_ONLEESBAAR = `${TEMPLATE_REF} is niet te lezen; haal de template op met git fetch --no-tags template main`;
+const VOORAF_KOP = 'Before the merge (own PR):';
+const NA_KOP = 'After the merge:';
+const REF_ONLEESBAAR = `${TEMPLATE_REF} cannot be read; fetch the template with git fetch --no-tags template main`;
 
 /** @typedef {import('./template-release.mjs').Release} Release */
 
@@ -97,13 +97,13 @@ function waarschuwingen(root, versie, releases) {
     .filter((release) => !tags.has(release.versie))
     .map(
       (release) =>
-        `Let op: release ${release.versie} staat in de wijzigingenlijst van template/main, maar de tag ${TAG}${release.versie} ontbreekt lokaal; haal de tags op (stap 1 van "Een template-update binnenhalen") of wacht op de tag van de eigenaar.`,
+        `Note: release ${release.versie} is in the changelog of template/main, but the tag ${TAG}${release.versie} is missing locally; fetch the tags (step 1 of "Een template-update binnenhalen") or wait for the owner's tag.`,
     );
   // Without the tag of the app's own version, what is "after its release" cannot be computed.
   if (!tags.has(versie) || !commitsBuitenRelease(root, tags)) return zonderTag;
   return [
     ...zonderTag,
-    `Let op: deze app bevat templatecommits na ${TAG}${versie} die in geen release zitten; hun notities staan nog niet in een release.`,
+    `Note: this app holds template commits after ${TAG}${versie} that are in no release; their notes are not in a release yet.`,
   ];
 }
 
@@ -115,8 +115,8 @@ function waarschuwingen(root, versie, releases) {
 function notitieBlokken(releases) {
   return releases.flatMap(({ versie, notities }) =>
     notities.length === 0
-      ? [`Bij een update naar ${versie}: geen notities.`]
-      : [`Bij een update naar ${versie}:`, ...notities.map((notitie) => `- ${notitie}`)],
+      ? [`When updating to ${versie}: no notes.`]
+      : [`When updating to ${versie}:`, ...notities.map((notitie) => `- ${notitie}`)],
   );
 }
 
@@ -125,8 +125,8 @@ function notitieBlokken(releases) {
  * @returns {string[]}
  */
 function openstaand(open) {
-  if (open.length === 0) return ['Bijgewerkt: geen openstaande releases.'];
-  const kop = [`Openstaande releases: ${open.map((release) => release.versie).join(', ')}`, ''];
+  if (open.length === 0) return ['Up to date: no pending releases.'];
+  const kop = [`Pending releases: ${open.map((release) => release.versie).join(', ')}`, ''];
   const vooraf = open
     .map((release) => ({ ...release, notities: release.notities.filter((notitie) => VOORAF.test(notitie)) }))
     .filter((release) => release.notities.length > 0);
@@ -150,10 +150,10 @@ function appStatus(root, versie) {
   const vanafEigen = oplopend.filter((release) => vergelijkVersies(release.versie, versie) >= 0);
   const letOp = waarschuwingen(root, versie, vanafEigen);
   return [
-    `Templateversie van deze app: ${versie}`,
+    `Template version of this app: ${versie}`,
     ...(nieuwste === undefined
       ? []
-      : [`Nieuwste release: ${nieuwste.versie} (${TAG}${nieuwste.versie}, ${nieuwste.datum})`]),
+      : [`Latest release: ${nieuwste.versie} (${TAG}${nieuwste.versie}, ${nieuwste.datum})`]),
     ...openstaand(open),
     ...(letOp.length === 0 ? [] : ['', ...letOp]),
   ];
@@ -170,11 +170,11 @@ function templateStatus(root, versie) {
   const fragmenten = fragmentNamen(root).map((naam) => readFileSync(path.join(root, FRAGMENT_MAP, naam), 'utf8'));
   const metNotitie = fragmenten.filter((tekst) => tekst.split('\n').some(isUpdateKop)).length;
   return [
-    `Templateversie: ${versie}`,
+    `Template version: ${versie}`,
     aanwezig
-      ? `Tag: ${tag} (lokaal aanwezig)`
-      : `Tag: ${tag} ontbreekt lokaal; de eigenaar tagt de squash-commit van de release-PR op main.`,
-    `Wachtend op een release: ${String(fragmenten.length)} fragmenten, waarvan ${String(metNotitie)} met "Bij een update".`,
+      ? `Tag: ${tag} (present locally)`
+      : `Tag: ${tag} is missing locally; the owner tags the squash commit of the release PR on main.`,
+    `Waiting for a release: ${String(fragmenten.length)} fragments, of which ${String(metNotitie)} with "When updating".`,
     TOOLCHAIN,
   ];
 }
