@@ -53,7 +53,7 @@ function repoMetApp(): { dir: string; sha: string } {
     writeFileSync(path.join(dir, rel), inhoud);
   }
   git(dir, 'add', '-A');
-  git(dir, 'commit', '-q', '-m', 'basis');
+  git(dir, 'commit', '-q', '-m', 'base');
   const sha = git(dir, 'rev-parse', 'HEAD');
   git(dir, 'update-ref', 'refs/remotes/origin/main', sha);
   git(dir, 'remote', 'add', 'origin', 'https://github.com/acme/app.git');
@@ -70,15 +70,15 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-describe('app-padtabel/AC-8 een basisobject zonder readOptional', () => {
-  test('app-padtabel/AC-8: in een hook valt het rolhek dicht met de melding over het anker', () => {
+describe('app-padtabel/AC-8 a base object without readOptional', () => {
+  test('app-padtabel/AC-8: in a hook the role gate fails closed with the message about the anchor', () => {
     const { dir, sha } = repoMetApp();
     vi.stubEnv('RAILS_ANKER', sha);
 
     expect(() => rolhekContext(dir, dir)).toThrow(/no checked \.claude\/gates\.app\.json in the anchor \(ADR 0045\)/);
   });
 
-  test('app-padtabel/AC-8: buiten een hook telt het app-bestand als afwezig (geen gooi, geen app-rijen)', () => {
+  test('app-padtabel/AC-8: outside a hook the app file counts as absent (no throw, no app rows)', () => {
     const { dir } = repoMetApp();
 
     const lijst = rolhekContext(dir, dir).config.voorReview ?? [];

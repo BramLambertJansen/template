@@ -20,8 +20,8 @@ function run(command: string, role?: string) {
   );
 }
 
-describe('indirecte schrijvers volgen de rolgrens', () => {
-  test('brede formattering is niet automatisch toegestaan door de gedeelde settings', () => {
+describe('indirect writers follow the role boundary', () => {
+  test('broad formatting is not allowed automatically by the shared settings', () => {
     const settings = z
       .object({ permissions: z.object({ allow: z.array(z.string()), ask: z.array(z.string()) }) })
       .parse(JSON.parse(readFileSync('.claude/settings.json', 'utf8')));
@@ -29,7 +29,7 @@ describe('indirecte schrijvers volgen de rolgrens', () => {
     expect(settings.permissions.ask).toContain('Bash(pnpm format)');
   });
   test.each(['developer', 'tester', 'architect', 'docs', 'unknown'])(
-    '%s kan geen PR openen of brede formatter uitvoeren',
+    '%s cannot open a PR or run the broad formatter',
     (role) => {
       for (const command of ['gh pr create --title example --body example', 'pnpm format', 'pnpm run format']) {
         expect(run(command, role).deny.length).toBeGreaterThan(0);
@@ -37,11 +37,11 @@ describe('indirecte schrijvers volgen de rolgrens', () => {
     },
   );
 
-  test.each(['pnpm format', 'pnpm run format'])('hoofdsessie vraagt expliciet akkoord voor %s', (command) => {
+  test.each(['pnpm format', 'pnpm run format'])('main session asks explicit approval for %s', (command) => {
     expect(run(command).ask.length).toBeGreaterThan(0);
   });
 
-  test('de hoofdsessie behoudt PR-creatie en read-only formattercontrole', () => {
+  test('the main session keeps PR creation and the read-only formatter check', () => {
     expect(run('gh pr create --title example --body example').deny).toEqual([]);
     expect(run('pnpm format:check').ask).toEqual([]);
     expect(run('pnpm format:check', 'developer').deny).toEqual([]);
@@ -55,24 +55,21 @@ describe('indirecte schrijvers volgen de rolgrens', () => {
     'gh api graphql --input /tmp/query.json',
     'gh api graphql -F query=@/tmp/operation.graphql',
     'gh api graphql -Fquery=@/tmp/operation.graphql',
-  ])('een subagent kan PR-creatie niet via de API omleiden: %s', (command) => {
+  ])('a subagent cannot reroute PR creation via the API: %s', (command) => {
     expect(run(command, 'developer').deny.length).toBeGreaterThan(0);
   });
 
-  test.each(['gh pr view 42', 'gh api repos/acme/example/pulls/42'])(
-    'read-only gh blijft beschikbaar: %s',
-    (command) => {
-      expect(run(command, 'developer').deny).toEqual([]);
-    },
-  );
+  test.each(['gh pr view 42', 'gh api repos/acme/example/pulls/42'])('read-only gh stays available: %s', (command) => {
+    expect(run(command, 'developer').deny).toEqual([]);
+  });
 
   // Owner choice (gh-allowlist): subagents only read via REST; GraphQL is closed to them, even a read query.
-  test('graphql is voor een subagent dicht, ook een leesquery', () => {
+  test('graphql is closed to a subagent, even a read query', () => {
     expect(run('gh api graphql -f "query=query { viewer { login } }"', 'developer').deny.length).toBeGreaterThan(0);
   });
 });
 
-describe('vertrouwde Git-basis via stdin en target-directory', () => {
+describe('trusted Git base via stdin and target directory', () => {
   test.each([
     "printf 'update refs/remotes/origin/main HEAD\\n' | git update-ref --stdin",
     'git update-ref --stdin < /tmp/refs',
@@ -84,11 +81,11 @@ describe('vertrouwde Git-basis via stdin en target-directory', () => {
     'mv -t .git/refs/remotes/origin /tmp/main',
     'mv -t /tmp/destination /tmp/ordinary .git/config',
     '/usr/bin/ln -sf --target-directory=.git/refs/remotes/origin /tmp/main',
-  ])('%s wordt ook voor de hoofdsessie geweigerd', (command) => {
+  ])('%s is refused for the main session too', (command) => {
     expect(run(command).deny.length).toBeGreaterThan(0);
   });
 
-  test('een expliciete update van een eigen ref en een gewone kopie blijven beschikbaar', () => {
+  test('an explicit update of an own ref and an ordinary copy stay available', () => {
     expect(run('git update-ref refs/heads/feat/example HEAD').deny).toEqual([]);
     expect(run('cp --target-directory=src/web /tmp/example.ts').deny).toEqual([]);
   });

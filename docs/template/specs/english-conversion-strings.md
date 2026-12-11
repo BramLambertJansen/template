@@ -435,7 +435,7 @@ Parts B to X — translations
   not lower, and every `FRAGMENT` occurs in the refusal of its rule. Test: `test/scripts/english-strings-k.test.ts`
 - **english-conversion-strings/AC-18** — The same as AC-8 for part L. Test: `test/scripts/english-strings-l.test.ts`
 - **english-conversion-strings/AC-19** — The same as AC-8 for part M, and every listed file sorts at or before the
-  `boundary` of fixture `comments/m.json` (D6). Test: `test/scripts/english-strings-m.test.ts` (new)
+  `boundary` of fixture `comments/m.json` (D6). Test: `test/scripts/english-strings-m.test.ts`
 - **english-conversion-strings/AC-20** — The same as AC-8 for part N, and every listed file sorts after that boundary.
   Test: `test/scripts/english-strings-n.test.ts`
 - **english-conversion-strings/AC-21** — The same as AC-19 for part O and the boundary of `comments/o.json`. Test:

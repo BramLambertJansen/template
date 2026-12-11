@@ -81,7 +81,7 @@ interface Uitkomst {
 }
 
 function draai(root: string, naam: string, args: string[] = []): Uitkomst {
-  const marker = path.join(tmp('laden-cd-marker-'), 'git-aangeroepen');
+  const marker = path.join(tmp('laden-cd-marker-'), 'git-called');
   const result = spawnSync(process.execPath, [path.join(root, '.claude/hooks', `${naam}.mjs`), ...args], {
     cwd: root,
     input: '',
@@ -124,7 +124,7 @@ afterEach(() => {
 type Soort = 'blokkeert' | 'meldt' | 'zwijgt';
 const EVENTS: { naam: string; args: string[]; soort: Soort }[] = [
   { naam: 'rolhek', args: [], soort: 'blokkeert' },
-  { naam: 'rolhek', args: ['willekeurig'], soort: 'blokkeert' },
+  { naam: 'rolhek', args: ['arbitrary'], soort: 'blokkeert' },
   { naam: 'effect', args: ['pre'], soort: 'blokkeert' },
   { naam: 'effect', args: ['post'], soort: 'blokkeert' },
   { naam: 'effect', args: ['edit-post'], soort: 'blokkeert' },
@@ -160,25 +160,25 @@ function verwachtHernoemd(root: string, uitkomst: Uitkomst, soort: Soort): void 
   }
 }
 
-describe('rolhek-vooraf/AC-5: laden: een geplant .git/commondir wordt hernoemd, zonder git-aanroep', () => {
-  test.each(EVENTS)('gewoon bestand: $naam $args -> $soort', ({ naam, args, soort }) => {
+describe('rolhek-vooraf/AC-5: laden: a planted .git/commondir is renamed, without a git call', () => {
+  test.each(EVENTS)('plain file: $naam $args -> $soort', ({ naam, args, soort }) => {
     const root = nieuweRepo();
     plant(root);
 
     verwachtHernoemd(root, draai(root, naam, args), soort);
   });
 
-  test('symlink als .git/commondir valt dicht (rolhek en session-start)', () => {
+  test('symlink as .git/commondir fails closed (rolhek and session-start)', () => {
     for (const { naam, args, soort } of EVENTS.filter((e) => e.naam === 'rolhek' || e.args[0] === 'session-start')) {
       const root = nieuweRepo();
-      writeFileSync(path.join(root, 'doel'), 'x\n');
-      symlinkSync(path.join(root, 'doel'), path.join(gitDir(root), 'commondir'));
+      writeFileSync(path.join(root, 'target'), 'x\n');
+      symlinkSync(path.join(root, 'target'), path.join(gitDir(root), 'commondir'));
 
       verwachtHernoemd(root, draai(root, naam, args), soort);
     }
   });
 
-  test('map als .git/commondir valt dicht (rolhek en session-start)', () => {
+  test('directory as .git/commondir fails closed (rolhek and session-start)', () => {
     for (const { naam, args, soort } of EVENTS.filter((e) => e.naam === 'rolhek' || e.args[0] === 'session-start')) {
       const root = nieuweRepo();
       mkdirSync(path.join(gitDir(root), 'commondir'));
@@ -187,7 +187,7 @@ describe('rolhek-vooraf/AC-5: laden: een geplant .git/commondir wordt hernoemd, 
     }
   });
 
-  test.skipIf(IS_ROOT)('onleesbaar bestand (chmod 000) valt dicht (rolhek en session-start)', () => {
+  test.skipIf(IS_ROOT)('unreadable file (chmod 000) fails closed (rolhek and session-start)', () => {
     for (const { naam, args, soort } of EVENTS.filter((e) => e.naam === 'rolhek' || e.args[0] === 'session-start')) {
       const root = nieuweRepo();
       plant(root);
@@ -197,7 +197,7 @@ describe('rolhek-vooraf/AC-5: laden: een geplant .git/commondir wordt hernoemd, 
     }
   });
 
-  test.skipIf(IS_ROOT)('hernoemen mislukt (.git alleen-lezen): rolhek blokkeert en noemt buiten Claude Code', () => {
+  test.skipIf(IS_ROOT)('rename fails (.git read-only): rolhek blocks and names outside Claude Code', () => {
     const root = nieuweRepo();
     plant(root);
     hersteld.push(gitDir(root));
@@ -213,7 +213,7 @@ describe('rolhek-vooraf/AC-5: laden: een geplant .git/commondir wordt hernoemd, 
     expect(geplant(root)).toStrictEqual([]);
   });
 
-  test.skipIf(IS_ROOT)('hernoemen mislukt: session-start meldt nog steeds en noemt buiten Claude Code', () => {
+  test.skipIf(IS_ROOT)('rename fails: session-start still reports and names outside Claude Code', () => {
     const root = nieuweRepo();
     plant(root);
     hersteld.push(gitDir(root));
@@ -226,7 +226,7 @@ describe('rolhek-vooraf/AC-5: laden: een geplant .git/commondir wordt hernoemd, 
     expect(uitkomst.stdout).toContain('outside Claude Code');
   });
 
-  test.skipIf(IS_ROOT)('lstat geeft EACCES (.git niet doorzoekbaar): geen git-aanroep, rolhek blokkeert', () => {
+  test.skipIf(IS_ROOT)('lstat gives EACCES (.git not searchable): no git call, rolhek blocks', () => {
     const root = nieuweRepo();
     plant(root);
     hersteld.push(gitDir(root));
@@ -240,8 +240,8 @@ describe('rolhek-vooraf/AC-5: laden: een geplant .git/commondir wordt hernoemd, 
     expect(existsSync(uitkomst.marker)).toBe(false);
   });
 
-  test('zonder .git: de lader roept git aan en hernoemt niets', () => {
-    const root = tmp('laden-cd-zondergit-');
+  test('without .git: the loader calls git and renames nothing', () => {
+    const root = tmp('laden-cd-nogit-');
     kopieerStubs(root);
     zetAnker(root);
 
@@ -252,7 +252,7 @@ describe('rolhek-vooraf/AC-5: laden: een geplant .git/commondir wordt hernoemd, 
     expect(readdirSync(root).filter((naam) => GEPLANT.test(naam))).toStrictEqual([]);
   });
 
-  test('gekoppelde worktree: .git is een bestand, de lader roept git aan en hernoemt niets', () => {
+  test('linked worktree: .git is a file, the loader calls git and renames nothing', () => {
     const hoofd = nieuweRepo();
     writeFileSync(path.join(hoofd, 'README.md'), 'x\n');
     git(hoofd, 'add', 'README.md');
@@ -273,7 +273,7 @@ describe('rolhek-vooraf/AC-5: laden: een geplant .git/commondir wordt hernoemd, 
     expect(bestaat(path.join(gitDir(hoofd), 'worktrees', 'wt', 'commondir'))).toBe(true);
   });
 
-  test.each(EVENTS)('zonder .git/commondir: $naam $args roept git aan en hernoemt niets', ({ naam, args }) => {
+  test.each(EVENTS)('without .git/commondir: $naam $args calls git and renames nothing', ({ naam, args }) => {
     const root = nieuweRepo();
 
     const uitkomst = draai(root, naam, args);

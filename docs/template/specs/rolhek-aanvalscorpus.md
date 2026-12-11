@@ -43,8 +43,8 @@ n/a — no external service.
 
 ## Reuse and UX
 
-No UI. A failing test names base, form and role. It shows `<rol>: niet geweigerd: <commando>` or
-`<rol>: aanvaard gat is dicht: <commando>`.
+No UI. A failing test names base, form and role. It shows `<rol>: not refused: <commando>` or
+`<rol>: accepted gap is closed: <commando>`.
 
 ## How it works
 
