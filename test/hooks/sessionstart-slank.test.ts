@@ -12,7 +12,7 @@ const STACK_UIT = [
 ]
   .map(
     ([naam, poort]) =>
-      `✗ ${String(naam)} niet bereikbaar op 127.0.0.1:${String(poort)}\n  → de eigenaar start de stack met \`pnpm dev\``,
+      `✗ ${String(naam)} not reachable on 127.0.0.1:${String(poort)}\n  → the owner starts the stack with \`pnpm dev\``,
   )
   .join('\n');
 const FEITEN = 'node scripts/kit/feiten.mjs gates specs fase';
