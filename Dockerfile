@@ -2,7 +2,7 @@
 # that provides a port and env variables can run it. Migrations do not run here, but separately with dbmate as app_migrator
 # (framework §6). Build: `docker build -t <app> .`; check: scripts/check-image.sh <image> (also in CI).
 # Base image on digest, equal to the runner in compose.yaml; Renovate updates both.
-ARG NODE_IMAGE=node:26.13.1-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9
+ARG NODE_IMAGE=node:26.14.0-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c
 
 FROM ${NODE_IMAGE} AS pnpm
 WORKDIR /app
