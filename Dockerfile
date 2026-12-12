@@ -7,7 +7,7 @@ ARG NODE_IMAGE=node:26.13.1-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900f
 FROM ${NODE_IMAGE} AS pnpm
 WORKDIR /app
 # The same pnpm as packageManager in package.json (test/scripts/dockerfile.test.ts guards that, as it does Node and the digest).
-RUN npm install --global --no-fund --no-audit pnpm@12.23.0
+RUN npm install --global --no-fund --no-audit pnpm@12.27.0
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
 FROM pnpm AS build
