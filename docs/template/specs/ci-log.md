@@ -51,7 +51,7 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
 
 1. **Arguments** (`argumenten(args)`): exactly one, a positive integer (`^[1-9]\d*$`). Otherwise stderr
    `Usage: pnpm pr:log <nummer>` and exit code 1.
-2. **GitHub:** every call is `gh api <endpoint>` (`ghArgs(endpoint)` returns exactly `['api', endpoint]`: no `-X`, `-f`,
+2. **GitHub:** the initial call is `gh api <endpoint>` (`ghArgs(endpoint)` returns exactly `['api', endpoint]`: no `-X`, `-f`,
    `-F`, `--method` or `--input`), with `env: ZONDER_BIN`. JSON responses and the log (text) go through an `Api` object
    (`{ json, tekst }`), so that the flow can be tested without a network. `maakApi(exec)` builds that object on an `exec`
    (by default `gh` through `execFileSync`): every error and unreadable JSON becomes `GitHub cannot be read: <endpoint>`.
@@ -65,7 +65,12 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
 5. **Red jobs** (`rodeJobs(antwoord)`, pure): from `repos/<repo>/actions/runs/<id>/jobs?per_page=100` the jobs with `conclusion`
    `failure` or `timed_out`.
 6. **Log:** per red job `repos/<repo>/actions/jobs/<id>/logs` as text (GitHub redirects to blob storage; measured in a cloud
-   session on 21 November 2026 with `gh api`: works).
+   session on 21 November 2026 with `gh api`: works). Both this reader and the shadow report in `pnpm pr:verify`
+   use the same read-only job log transport (AC-10, #1287). Only when `gh` explicitly refuses terminal escape
+   sequences and names `--allow-escape-sequences` do they retry once with that output flag on the same job log.
+   Capture the response in memory. Keep numeric ANSI color codes (ci-bewijs/AC-5), tabs and line endings.
+   Neutralize other terminal controls before displaying log text. Never retry a JSON request or turn a failed
+   read into an empty log.
 7. **Excerpt** (`foutUittreksel(log)`, pure, per job): `logLines` (`scripts/kit/github-evidence.mjs`) drops a leading BOM,
    a trailing `\r` and the GitHub timestamp at the start of each line. For each line with `##[error]` a window from
    the 15 lines before it up to and including that line; windows that overlap or directly adjoin become one block; blocks separated by a line `…`. At most 120 lines per job, the `…` lines
@@ -149,6 +154,11 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
   `excludedCommands`;
   `package.json` has the script; `.claude/gates.json` gives `scripts/kit/pr-log.mjs` decision `besluit-pr`. Test:
   `test/hooks/rolhek-logscript.test.ts`
+
+- **ci-log/AC-10** — Given a job log refused for terminal escapes, both the red job reader and the shadow report
+  retry that log once with `--allow-escape-sequences`, preserve ANSI colors and prevent other terminal commands
+  from reaching the terminal. Plain logs need one read. JSON calls and unrelated failures never use the flag.
+  A failed retry keeps the existing unreadable-log outcome. Test: `test/scripts/ci-job-log.test.ts`
 
 ## Edge cases
 
