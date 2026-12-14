@@ -4,7 +4,7 @@
 // Imports only from `node:`, `scripts/` and `rails/`: those are covered by the anchor check (MERGE_FILES).
 import { execFileSync } from 'node:child_process';
 import { readAuthority, gitText } from '../../rails/hooks/lib/authority-context.mjs';
-import { logLines, parsePullRequest, ZONDER_BIN } from './github-evidence.mjs';
+import { jobLog, logLines, parsePullRequest, ZONDER_BIN } from './github-evidence.mjs';
 import { veld } from './veld.mjs';
 
 const VOOR = 15;
@@ -180,6 +180,11 @@ export function maakApi(exec) {
 
 /** @param {string} endpoint @returns {string} */
 function ghExec(endpoint) {
+  if (endpoint.endsWith('/logs')) {
+    const log = /^repos\/([\w-]+\/[\w.-]+)\/actions\/jobs\/([1-9]\d*)\/logs$/.exec(endpoint);
+    if (!log?.[1]) throw new Error('Invalid job log endpoint');
+    return jobLog(log[1], Number(log[2]));
+  }
   return execFileSync('gh', ghArgs(endpoint), {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'ignore'],
