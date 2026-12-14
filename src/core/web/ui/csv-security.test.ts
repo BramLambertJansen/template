@@ -329,7 +329,8 @@ test.each(['\u061c', '\u180e', '\u034f', '\u{E0000}', '\u{E0041}', '\u{E007F}'])
 // AC-13 (OV-7): unchanged cells, including lone surrogate halves (not a tag character).
 test.each([
   ['\u061ca=1', '\u061ca=1'],
-  ['\u{E0080}=1', '\u{E0080}=1'],
+  // CHANGED (spec csv-export, AC-13, OV-8): '\u{E0080}=1' is no longer unchanged; U+E0080 is default-ignorable (block
+  // U+E0000 to U+E0FFF), so it joins the run and gets an apostrophe. Moved to the OV-8 tests below.
   ['\u061c', '\u061c'],
   ['\u{E0041}', '\u{E0041}'],
   ['\u180e', '\u180e'],
@@ -352,7 +353,8 @@ test.each([
   ['\u{E007F}@Kop', "'\u{E007F}@Kop"],
   ['\u061c\u{E0041}\u034f=Kop', "'\u061c\u{E0041}\u034f=Kop"],
   ['\u061cKop=1', '\u061cKop=1'],
-  ['\u{E0080}=Kop', '\u{E0080}=Kop'],
+  // CHANGED (spec csv-export, AC-13, OV-8): header '\u{E0080}=Kop' now gets an apostrophe (U+E0080 is default-ignorable);
+  // moved to the OV-8 header tests below.
   ['\u061c', '\u061c'],
   ['\u{E0041}', '\u{E0041}'],
   ['\uDB40=Kop', '\uDB40=Kop'],
@@ -360,3 +362,92 @@ test.each([
 ])('csv-export/AC-13: header %j becomes %j for the new run characters', (header, expected) => {
   expect(headerOf(header)).toBe(expected);
 });
+
+// AC-13 (OV-8, #1397): every character with Default_Ignorable_Code_Point belongs to the leading run. The invisible
+// characters are built from numeric code points (never literal characters in the source, lesson #1367): lead code
+// points, then the tail that follows.
+const cp = (...points: number[]): string => String.fromCodePoint(...points);
+const OV8_RUNS: readonly (readonly [number[], string])[] = [
+  [[0x2061], '=1'],
+  [[0x2064], '+1'],
+  [[0x206a], '-1'],
+  [[0x206f], '@x'],
+  [[0xfe00], '=1'],
+  [[0xfe0f], '=1'],
+  [[0xe0100], '=1'],
+  [[0xe01ef], '+1'],
+  [[0xe0080], '=1'],
+  [[0xe0fff], '@x'],
+  [[0x180b], '=1'],
+  [[0x180d], '=1'],
+  [[0x180f], '=1'],
+  [[0x17b4], '=1'],
+  [[0x17b5], '=1'],
+  [[0x115f], '=1'],
+  [[0x1160], '=1'],
+  [[0x3164], '=1'],
+  [[0xffa0], '=1'],
+  [[0xfff0], '=1'],
+  [[0xfff8], '=1'],
+  [[0x1bca0], '=1'],
+  [[0x1bca3], '=1'],
+  [[0x1d173], '=1'],
+  [[0x1d17a], '=1'],
+  [[0xfe0f, 0x2061, 0x3164], '=1'],
+];
+const OV8_CELLS = OV8_RUNS.map(([lead, tail]) => [cp(...lead) + tail, `'${cp(...lead)}${tail}`] as const);
+const OV8_HEADERS = OV8_RUNS.map(([lead, tail]) => {
+  const kop = `${tail.charAt(0)}Kop`;
+  return [cp(...lead) + kop, `'${cp(...lead)}${kop}`] as const;
+});
+
+test.each(OV8_CELLS)(
+  'csv-export/AC-13: cell %j with a default-ignorable run gets exactly one apostrophe (%j)',
+  (value, expected) => {
+    expect(cellOf(value)).toBe(expected);
+  },
+);
+
+// AC-13 (OV-8): headers follow the same rules (the former unchanged U+E0080 header is included).
+test.each(OV8_HEADERS)('csv-export/AC-13: header %j becomes %j for the default-ignorable run', (header, expected) => {
+  expect(headerOf(header)).toBe(expected);
+});
+
+// AC-13 (OV-8): tab as the start after a default-ignorable run.
+test.each([0x2061, 0x206f, 0xfe00, 0xe0100, 0xe0080, 0x180b, 0x17b4, 0x3164, 0xfff8, 0x1bca0, 0x1d173])(
+  'csv-export/AC-13: leading code point %i before a tab start gets an apostrophe (default-ignorable)',
+  (point) => {
+    const lead = cp(point);
+    expect(cellOf(`${lead}\tx`)).toBe(`'${lead}\tx`);
+    expect(headerOf(`${lead}\tx`)).toBe(`'${lead}\tx`);
+  },
+);
+
+// AC-13 (OV-8): unchanged. U+E1000 and U+FFF9 are the first code points after the two ranges; U+2014 is a dash, not
+// ignorable; a run without a start stays unchanged; U+2212 and U+2013 stay unchanged (lone surrogates: tests above).
+const OV8_UNCHANGED: readonly (readonly number[])[] = [
+  [0xe1000, 0x3d, 0x31],
+  [0xfff9, 0x3d, 0x31],
+  [0x2014, 0x3d, 0x31],
+  [0xfe00, 0x61, 0x3d, 0x31],
+  [0xfe00],
+  [0x2061],
+  [0x2065],
+  [0xe0100],
+  [0x2212, 0x31],
+  [0x2013, 0x31],
+  [0x2061, 0x2065],
+];
+test.each(OV8_UNCHANGED.map((points) => cp(...points)))(
+  'csv-export/AC-13: cell %j stays unchanged for the default-ignorable boundary',
+  (value) => {
+    expect(cellOf(value)).toBe(value);
+  },
+);
+
+test.each(OV8_UNCHANGED.map((points) => cp(...points)))(
+  'csv-export/AC-13: header %j stays unchanged for the default-ignorable boundary',
+  (value) => {
+    expect(headerOf(value)).toBe(value);
+  },
+);

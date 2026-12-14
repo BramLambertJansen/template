@@ -17,8 +17,8 @@ const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 type Ctx = Parameters<typeof decide>[1];
 type Authority = NonNullable<Ctx['authority']>;
 
-const spec = (status: string, tekst = 'Bestaande kit.'): string =>
-  `---\nstatus: ${status}\nnamespace: demo\n---\n\n# Demo\n\n## Hergebruik en UX\n\n${tekst}\n\n## Acceptatiecriteria\n\n- **demo/AC-1** — Gegeven iets, dan iets.\n`;
+const spec = (status: string, tekst = 'Existing kit.'): string =>
+  `---\nstatus: ${status}\nnamespace: demo\n---\n\n# Demo\n\n## Hergebruik en UX\n\n${tekst}\n\n## Acceptatiecriteria\n\n- **demo/AC-1** — Given something, then something.\n`;
 
 const SPEC_VOORSTEL = 'docs/template/specs/voorstel.md';
 const SPEC_GOEDGEKEURD = 'docs/template/specs/goedgekeurd.md';
@@ -89,59 +89,55 @@ const ingekort = (pad: string) => `${pad}: this status transition has no valid d
 /** Every write action that sets a new `status: gebouwd` line, with the path the refusal names. */
 const GEBOUWD_SCHRIJVEN: [string, string, (agent?: string) => unknown][] = [
   [
-    'goedgekeurd naar gebouwd (Edit)',
+    'goedgekeurd to gebouwd (Edit)',
     SPEC_GOEDGEKEURD,
     (a) => edit(SPEC_GOEDGEKEURD, ['status: goedgekeurd', 'status: gebouwd'], a),
   ],
   [
-    'goedgekeurd naar gebouwd # #<n> (Edit)',
+    'goedgekeurd to gebouwd # #<n> (Edit)',
     SPEC_GOEDGEKEURD,
     (a) => edit(SPEC_GOEDGEKEURD, ['status: goedgekeurd', 'status: gebouwd # #5'], a),
   ],
+  ['voorstel to gebouwd (Edit)', SPEC_VOORSTEL, (a) => edit(SPEC_VOORSTEL, ['status: voorstel', 'status: gebouwd'], a)],
+  ['a new file with gebouwd (Write)', SPEC_NIEUW, (a) => write(SPEC_NIEUW, spec('gebouwd'), a)],
   [
-    'voorstel naar gebouwd (Edit)',
-    SPEC_VOORSTEL,
-    (a) => edit(SPEC_VOORSTEL, ['status: voorstel', 'status: gebouwd'], a),
-  ],
-  ['een nieuw bestand met gebouwd (Write)', SPEC_NIEUW, (a) => write(SPEC_NIEUW, spec('gebouwd'), a)],
-  [
-    'alleen de statusregel verschilt, hele bestand geschreven (status uit main)',
+    'only the status line differs, whole file written (status from main)',
     SPEC_GOEDGEKEURD,
     (a) => write(SPEC_GOEDGEKEURD, spec('gebouwd'), a),
   ],
   [
-    'gebouwd naar gebouwd # #<n> (de regel is niet letterlijk die van main)',
+    'gebouwd to gebouwd # #<n> (the line is not literally the one on main)',
     SPEC_OUD,
     (a) => edit(SPEC_OUD, ['status: gebouwd', 'status: gebouwd # #9'], a),
   ],
   [
-    'een nieuwe gevalideerd-sha achter een oude regel',
+    'a new gevalideerd sha after an old line',
     SPEC_OUD_NUMMER,
     (a) => edit(SPEC_OUD_NUMMER, ['status: gebouwd # #5', `status: gebouwd # #5; gevalideerd: ${'a'.repeat(40)}`], a),
   ],
   [
-    'inhoud en gebouwd tegelijk',
+    'content and gebouwd at once',
     SPEC_GOEDGEKEURD,
-    (a) => write(SPEC_GOEDGEKEURD, spec('gebouwd', 'Andere inhoud.'), a),
+    (a) => write(SPEC_GOEDGEKEURD, spec('gebouwd', 'Other content.'), a),
   ],
   [
-    'een app-spec in docs/specs/',
+    'an app spec in docs/specs/',
     APP_GOEDGEKEURD,
     (a) => edit(APP_GOEDGEKEURD, ['status: goedgekeurd', 'status: gebouwd'], a),
   ],
 ];
 
-describe('AC-20: het rolhek weigert een nieuwe status: gebouwd elke rol', () => {
+describe('AC-20: the role gate refuses a new status: gebouwd to every role', () => {
   describe.each(ROLLEN)('%s', (_rol, agent) => {
     test.each(GEBOUWD_SCHRIJVEN)(
-      'gebouwd-zonder-nummer/AC-20: %s: geweigerd met de rolhektekst, met en zonder vertrouwde basis',
+      'gebouwd-zonder-nummer/AC-20: %s: refused with the role gate text, with and without a trusted base',
       (_naam, pad, maak) => {
         for (const basis of BASIS) expect(run(maak(agent), basis).deny, basis).toContain(weigering(pad));
       },
     );
   });
 
-  test('gebouwd-zonder-nummer/AC-20: de weigering komt ook als de vertrouwde basis al een besluit voor de spec heeft', () => {
+  test('gebouwd-zonder-nummer/AC-20: the refusal also comes when the trusted base already has a decision for the spec', () => {
     // An approved spec in the trusted base, with a record in the registry: the built status line opens nothing there.
     const metRecord = authority();
     metRecord.registry.decisions.push({
@@ -168,14 +164,14 @@ describe('AC-20: het rolhek weigert een nieuwe status: gebouwd elke rol', () => 
   });
 });
 
-describe('AC-20: gebouwd naar goedgekeurd en een ongewijzigde oude regel', () => {
+describe('AC-20: gebouwd to goedgekeurd and an unchanged old line', () => {
   const NAAR_GOEDGEKEURD: [string, string, string][] = [
     ['status: gebouwd', SPEC_OUD, 'status: gebouwd'],
     ['status: gebouwd # #5', SPEC_OUD_NUMMER, 'status: gebouwd # #5'],
   ];
 
   test.each(NAAR_GOEDGEKEURD)(
-    'gebouwd-zonder-nummer/AC-20: hoofdsessie en architect mogen "%s" naar goedgekeurd zetten bij verder gelijke inhoud',
+    'gebouwd-zonder-nummer/AC-20: main session and architect may set "%s" to goedgekeurd with otherwise equal content',
     (_regel, pad, oud) => {
       for (const basis of BASIS)
         for (const agent of [undefined, 'architect']) {
@@ -186,7 +182,7 @@ describe('AC-20: gebouwd naar goedgekeurd en een ongewijzigde oude regel', () =>
   );
 
   test.each(NAAR_GOEDGEKEURD)(
-    'gebouwd-zonder-nummer/AC-20: de developer krijgt "%s" naar goedgekeurd geweigerd door recordedStatus, met de ingekorte tekst',
+    'gebouwd-zonder-nummer/AC-20: the developer gets "%s" to goedgekeurd refused by recordedStatus, with the shortened text',
     (_regel, pad, oud) => {
       const beslissing = run(edit(pad, [oud, 'status: goedgekeurd'], 'developer'));
       expect(beslissing.deny).toContain(ingekort(pad));
@@ -195,9 +191,9 @@ describe('AC-20: gebouwd naar goedgekeurd en een ongewijzigde oude regel', () =>
     },
   );
 
-  test('gebouwd-zonder-nummer/AC-20: de twee bestaande weigeringen verliezen hun staart over de bouw-PR', () => {
+  test('gebouwd-zonder-nummer/AC-20: the two existing refusals lose their tail about the build PR', () => {
     const besluit = run(edit(SPEC_GOEDGEKEURD, ['status: goedgekeurd', 'status: voorstel'], 'developer'));
-    const eigenaarstatus = run(write(SPEC_GOEDGEKEURD, spec('goedgekeurd', 'Andere inhoud.'), 'developer'));
+    const eigenaarstatus = run(write(SPEC_GOEDGEKEURD, spec('goedgekeurd', 'Other content.'), 'developer'));
     const alles = [...besluit.deny, ...eigenaarstatus.deny].join('\n');
     expect(alles).not.toContain('status: gebouwd zetten hoofdsessie en architect in de bouw-PR (ADR 0095)');
     expect(eigenaarstatus.deny).toContain(
@@ -209,38 +205,38 @@ describe('AC-20: gebouwd naar goedgekeurd en een ongewijzigde oude regel', () =>
     );
   });
 
-  test('gebouwd-zonder-nummer/AC-20: een wijziging elders in een spec met een ongewijzigde oude gebouwd-regel mag voor hoofdsessie en architect, de regel zelf aanraken niet', () => {
+  test('gebouwd-zonder-nummer/AC-20: a change elsewhere in a spec with an unchanged old gebouwd line is allowed for main session and architect, touching the line itself is not', () => {
     for (const [, pad] of [
-      ['zonder nummer', SPEC_OUD],
-      ['met nummer', SPEC_OUD_NUMMER],
+      ['without number', SPEC_OUD],
+      ['with number', SPEC_OUD_NUMMER],
     ] as const)
       for (const agent of [undefined, 'architect']) {
-        const elders = run(edit(pad, ['Bestaande kit.', 'Nieuw gedrag.'], agent));
+        const elders = run(edit(pad, ['Existing kit.', 'New behavior.'], agent));
         expect([elders.deny, elders.ask], `${pad} ${String(agent)}`).toStrictEqual([[], []]);
         // Check: the same Write with a different built line is refused.
-        const regel = run(write(pad, spec('gebouwd # #77', 'Nieuw gedrag.'), agent));
-        expect(regel.deny, `${pad} ${String(agent)} andere regel`).toContain(weigering(pad));
+        const regel = run(write(pad, spec('gebouwd # #77', 'New behavior.'), agent));
+        expect(regel.deny, `${pad} ${String(agent)} other line`).toContain(weigering(pad));
       }
   });
 });
 
-describe('AC-20: beslisOvergang en canRecordStatus kennen gebouwd niet meer', () => {
+describe('AC-20: beslisOvergang and canRecordStatus no longer know gebouwd', () => {
   const OVERGANGEN: [string, string | null, string][] = [
-    ['goedgekeurd naar gebouwd', spec('goedgekeurd'), spec('gebouwd')],
-    ['voorstel naar gebouwd', spec('voorstel'), spec('gebouwd')],
-    ['een nieuwe spec met gebouwd', null, spec('gebouwd')],
-    ['gebouwd naar gebouwd # #5', spec('gebouwd'), spec('gebouwd # #5')],
-    ['gebouwd blijft, inhoud wijzigt', spec('gebouwd'), spec('gebouwd', 'Andere inhoud.')],
+    ['goedgekeurd to gebouwd', spec('goedgekeurd'), spec('gebouwd')],
+    ['voorstel to gebouwd', spec('voorstel'), spec('gebouwd')],
+    ['a new spec with gebouwd', null, spec('gebouwd')],
+    ['gebouwd to gebouwd # #5', spec('gebouwd'), spec('gebouwd # #5')],
+    ['gebouwd stays, content changes', spec('gebouwd'), spec('gebouwd', 'Other content.')],
     [
-      'gebouwd blijft, de markering gaat weg',
+      'gebouwd stays, the marker goes away',
       spec('gebouwd').replace('AC-1** —', 'AC-1** (nog niet gebouwd) —'),
       spec('gebouwd'),
     ],
-    ['gebouwd naar goedgekeurd', spec('gebouwd'), spec('goedgekeurd')],
-    ['gebouwd naar vervallen', spec('gebouwd'), spec('vervallen')],
+    ['gebouwd to goedgekeurd', spec('gebouwd'), spec('goedgekeurd')],
+    ['gebouwd to vervallen', spec('gebouwd'), spec('vervallen')],
   ];
 
-  test('gebouwd-zonder-nummer/AC-20: beslisOvergang geeft bij geen enkele overgang nog de uitslag gebouwd', () => {
+  test('gebouwd-zonder-nummer/AC-20: beslisOvergang gives the outcome gebouwd for no transition any more', () => {
     const gebouwd = OVERGANGEN.flatMap(([naam, voor, na]) =>
       [SPEC_GOEDGEKEURD, APP_GOEDGEKEURD]
         .filter((bestand) => beslisOvergang(bestand, voor, na).uitslag === 'gebouwd')
@@ -249,11 +245,11 @@ describe('AC-20: beslisOvergang en canRecordStatus kennen gebouwd niet meer', ()
     expect(gebouwd).toStrictEqual([]);
   });
 
-  test('gebouwd-zonder-nummer/AC-20: gebouwd naar goedgekeurd met gelijke inhoud is geen geweigerde overgang meer voor de hoofdsessie', () => {
+  test('gebouwd-zonder-nummer/AC-20: gebouwd to goedgekeurd with equal content is no longer a refused transition for the main session', () => {
     expect(beslisOvergang(SPEC_OUD, spec('gebouwd'), spec('goedgekeurd')).uitslag).not.toBe('geweigerd');
   });
 
-  test('gebouwd-zonder-nummer/AC-20: canRecordStatus is false als de gebouwd-regel afwijkt van de vertrouwde basis, en blijft vastlegbaar als hij gelijk is', () => {
+  test('gebouwd-zonder-nummer/AC-20: canRecordStatus is false when the gebouwd line differs from the trusted base, and stays recordable when it is equal', () => {
     const maak = (trusted: string) => ({
       registry: { version: 1, requiredChecks: ['gate:fast'], decisions: [] },
       repository: 'BramLambertJansen/template',

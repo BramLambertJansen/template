@@ -51,7 +51,7 @@ export function driftWaarschuwing(paden, { template = false } = {}) {
 
 /**
  * Advisory: a missing, unreadable or invalid `.claude/gates.json` counts as an app. Separate from reading the base, so a
- * broken gates.json never gives the message "origin/main is niet te lezen".
+ * broken gates.json never gives the message "origin/main cannot be read".
  * @param {string} root
  */
 function templateOfApp(root) {

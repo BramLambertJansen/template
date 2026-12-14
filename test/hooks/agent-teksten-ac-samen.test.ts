@@ -14,22 +14,22 @@ function punt(tekst: string, n: number): string {
 const heeftRegel = (tekst: string, delen: readonly string[]): boolean =>
   tekst.split('\n').some((regel) => delen.every((deel) => regel.includes(deel)));
 
-describe("leerpunt #1081: AC's die samen gelden over dezelfde uitvoer", () => {
+describe('lesson #1081: ACs that apply together over the same output', () => {
   // GEWIJZIGD (english-conversion-rulebook/AC-16): the spec skill is English; the same key words in English.
-  test('leerpunt #1081 english-conversion-rulebook/AC-16 de afsluitcheck van de skill spec eist dat een verbod de uitzondering met AC-id noemt', () => {
+  test('lesson #1081 english-conversion-rulebook/AC-16 the closing check of the skill spec requires that a ban names the exception with its AC id', () => {
     const spec = lees('.claude/skills/spec/SKILL.md');
     const regels = spec.split('\n').filter((regel) => regel.startsWith('   - '));
     expect(heeftRegel(regels.join('\n'), ['#1081', 'exception', 'id of that AC'])).toBe(true);
   });
 
   // GEWIJZIGD (english-conversion-rulebook/AC-14): the tester instruction is English; the same key words in English.
-  test('leerpunt #1081 english-conversion-rulebook/AC-14 tester punt 2 beperkt een verbod tot het object van de AC en legt afwezigheidsasserties naast elkaar', () => {
+  test('lesson #1081 english-conversion-rulebook/AC-14 tester point 2 limits a ban to the object of the AC and lays absence assertions side by side', () => {
     const twee = punt(lees('.claude/agents/tester.md'), 2);
     expect(heeftRegel(twee, ['#1081', 'object of that AC', 'absence assertion', 'contradiction'])).toBe(true);
   });
 
   // GEWIJZIGD (english-conversion-rulebook/AC-14): the reviewer instruction is English; the same key words in English.
-  test('leerpunt #1081 english-conversion-rulebook/AC-14 reviewer punt 3 toetst de tests per AC en onderling', () => {
+  test('lesson #1081 english-conversion-rulebook/AC-14 reviewer point 3 checks the tests per AC and against each other', () => {
     const drie = punt(lees('.claude/agents/reviewer.md'), 3);
     expect(heeftRegel(drie, ['#1081', 'against each other', 'same data'])).toBe(true);
   });

@@ -27,8 +27,8 @@ function result(overrides: Partial<CheckRun> = {}): CheckRun {
   };
 }
 
-describe('CodeQL-resultaten tellen mee naast het slagen van de analysejob', () => {
-  test('een bevinding blokkeert zowel opleveren als bouwbewijs, ook als de analysejob groen is', () => {
+describe('CodeQL results count beside the success of the analysis job', () => {
+  test('a finding blocks both shipping and build evidence, also when the analysis job is green', () => {
     const checks = [ANALYSIS, result({ conclusion: 'failure' })];
 
     expect(checkedCommit(checks, REQUIRED)).toBe(false);
@@ -38,7 +38,7 @@ describe('CodeQL-resultaten tellen mee naast het slagen van de analysejob', () =
     });
   });
 
-  test('een nog niet gepubliceerde resultaatcheck voorkomt een voortijdige groene uitslag', () => {
+  test('a result check not yet published prevents a premature green outcome', () => {
     expect(checkedCommit([ANALYSIS], REQUIRED)).toBe(false);
     expect(checkProgress([ANALYSIS], REQUIRED)).toEqual({
       state: 'pending',
@@ -46,7 +46,7 @@ describe('CodeQL-resultaten tellen mee naast het slagen van de analysejob', () =
     });
   });
 
-  test('de analysejob en een schoon resultaat op dezelfde commit leveren samen bewijs', () => {
+  test('the analysis job and a clean result on the same commit together yield evidence', () => {
     const checks = [ANALYSIS, result()];
 
     expect(checkedCommit(checks, REQUIRED)).toBe(true);
@@ -56,14 +56,14 @@ describe('CodeQL-resultaten tellen mee naast het slagen van de analysejob', () =
     });
   });
 
-  test('een tussentijds neutraal resultaat blijft wachten zolang de analyse nog loopt', () => {
+  test('an interim neutral result keeps waiting as long as the analysis still runs', () => {
     const checks = [{ ...ANALYSIS, status: 'in_progress', conclusion: null }, result({ conclusion: 'neutral' })];
 
     expect(checkedCommit(checks, REQUIRED)).toBe(false);
     expect(checkProgress(checks, REQUIRED).state).toBe('pending');
   });
 
-  test('een neutraal eindresultaat geeft ook na een geslaagde analyse geen groen bewijs', () => {
+  test('a neutral final result gives no green evidence, also after a successful analysis', () => {
     const checks = [ANALYSIS, result({ conclusion: 'neutral' })];
 
     expect(checkedCommit(checks, REQUIRED)).toBe(false);
@@ -71,33 +71,33 @@ describe('CodeQL-resultaten tellen mee naast het slagen van de analysejob', () =
   });
 
   test.each([
-    { name: 'lopend resultaat', change: { status: 'in_progress', conclusion: null } },
-    { name: 'overgeslagen resultaat', change: { conclusion: 'skipped' } },
-    { name: 'geannuleerd resultaat', change: { conclusion: 'cancelled' } },
-    { name: 'andere commit', change: { headSha: 'b'.repeat(40) } },
-    { name: 'verkeerde app', change: { appId: 1 } },
-  ])('$name geeft geen bouwbewijs', ({ change }) => {
+    { name: 'running result', change: { status: 'in_progress', conclusion: null } },
+    { name: 'skipped result', change: { conclusion: 'skipped' } },
+    { name: 'cancelled result', change: { conclusion: 'cancelled' } },
+    { name: 'another commit', change: { headSha: 'b'.repeat(40) } },
+    { name: 'wrong app', change: { appId: 1 } },
+  ])('$name gives no build evidence', ({ change }) => {
     const checks = [ANALYSIS, result(change)];
 
     expect(checkedCommit(checks, REQUIRED)).toBe(false);
     expect(checkProgress(checks, REQUIRED).state).not.toBe('success');
   });
 
-  test('de nieuwste resultaatrun beslist; een oude groene uitslag verbergt geen nieuwe fout', () => {
+  test('the newest result run decides; an old green outcome hides no new error', () => {
     const checks = [ANALYSIS, result(), result({ id: 3, conclusion: 'failure' })];
 
     expect(checkedCommit(checks, REQUIRED)).toBe(false);
     expect(checkProgress(checks, REQUIRED).state).toBe('failure');
   });
 
-  test('een nieuw schoon resultaat herstelt een oude bevinding', () => {
+  test('a new clean result repairs an old finding', () => {
     const checks = [ANALYSIS, result({ conclusion: 'failure' }), result({ id: 3 })];
 
     expect(checkedCommit(checks, REQUIRED)).toBe(true);
     expect(checkProgress(checks, REQUIRED).state).toBe('success');
   });
 
-  test('een aanwezige CodeQL-bevinding wordt ook zonder vermelding in het register geweigerd', () => {
+  test('a present CodeQL finding is refused also without a mention in the registry', () => {
     const required = { names: ['gate:fast'], sha: SHA };
     const checks = [{ ...ANALYSIS, name: 'gate:fast' }, result({ conclusion: 'failure' })];
 

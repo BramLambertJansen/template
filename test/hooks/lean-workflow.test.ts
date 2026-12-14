@@ -27,7 +27,7 @@ function developer(changed: string[], failure = '') {
   return { calls, result };
 }
 
-test('developer krijgt gerichte feedback zonder een volledige eindgate te herhalen', () => {
+test('developer gets targeted feedback without repeating a full end gate', () => {
   const { result, calls } = developer(['src/a.ts', 'docs/example.md']);
   expect(result).toStrictEqual({});
   expect(calls).toStrictEqual([
@@ -37,12 +37,12 @@ test('developer krijgt gerichte feedback zonder een volledige eindgate te herhal
   ]);
 });
 
-test.each(['tsc', 'eslint', 'vitest'])('developer kan met een rode gerichte %s-controle niet afronden', (failure) => {
+test.each(['tsc', 'eslint', 'vitest'])('developer cannot finish with a red targeted %s check', (failure) => {
   expect(developer(['src/a.ts'], failure).result.stdout).toContain('"decision":"block"');
 });
 
 test.each([{ changed: [] }, { changed: ['docs/example.md'] }])(
-  'geen codefeedback starten zonder gewijzigde code: $changed',
+  'start no code feedback without changed code: $changed',
   ({ changed }) => {
     expect(developer(changed)).toStrictEqual({ calls: [], result: {} });
   },
@@ -60,7 +60,7 @@ function gitRun(committed: string[], opties: { mergeBase?: number; diff?: number
   };
 }
 
-test('gecommitte rode code met een schone werkmap: developer krijgt toch feedback', () => {
+test('committed red code with a clean worktree: developer still gets feedback', () => {
   const run = gitRun(['src/a.ts', 'docs/b.md']);
   const result = subagentStop(
     { agent_type: 'developer' },
@@ -71,14 +71,14 @@ test('gecommitte rode code met een schone werkmap: developer krijgt toch feedbac
   expect(result.stdout).toContain('TS2322');
 });
 
-test('changedFiles: werkmap en branchdiff ontdubbeld, verwijderde bestanden eruit, zonder origin/main alleen de werkmap', () => {
+test('changedFiles: worktree and branch diff deduplicated, deleted files left out, without origin/main only the worktree', () => {
   const both = gitRun(['src/a.ts', 'src/weg.ts', 'src/b.ts'], { status: '?? src/a.ts\n' });
 
   expect(changedFiles(both, (file) => file !== 'src/weg.ts')).toStrictEqual(['src/a.ts', 'src/b.ts']);
   expect(changedFiles(gitRun(['src/b.ts'], { mergeBase: 128 }), () => true)).toStrictEqual([]);
 });
 
-test('changedFiles: faalt git diff, dan blijft de werkmap staan', () => {
+test('changedFiles: if git diff fails, the worktree stays', () => {
   const run = gitRun(['src/b.ts'], { diff: 128, status: ' M src/a.ts\n' });
 
   expect(changedFiles(run, () => true)).toStrictEqual(['src/a.ts']);
@@ -92,8 +92,8 @@ function realRun(dir: string) {
   };
 }
 
-test('changedFiles: paden met spatie en niet-ASCII-tekens uit echte git', () => {
-  const dir = mkdtempSync(path.join(tmpdir(), 'lean-paden-'));
+test('changedFiles: paths with a space and non-ASCII characters from real git', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'lean-paths-'));
   dirs.push(dir);
   const git = (...args: string[]) => {
     const result = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.test', ...args], { cwd: dir });
@@ -102,7 +102,7 @@ test('changedFiles: paden met spatie en niet-ASCII-tekens uit echte git', () => 
   git('init', '-q', '-b', 'main');
   writeFileSync(path.join(dir, 'basis.md'), 'x\n');
   git('add', '.');
-  git('commit', '-qm', 'basis');
+  git('commit', '-qm', 'base');
   git('update-ref', 'refs/remotes/origin/main', 'HEAD');
   writeFileSync(path.join(dir, 'gecommit met spatie é.ts'), 'export {};\n');
   git('add', '.');
@@ -114,7 +114,7 @@ test('changedFiles: paden met spatie en niet-ASCII-tekens uit echte git', () => 
   expect(files.toSorted()).toStrictEqual(['gecommit met spatie é.ts', 'nieuw ü.ts']);
 });
 
-test('developer met stop_hook_active: geen tweede ronde (de payload telt)', () => {
+test('developer with stop_hook_active: no second round (the payload counts)', () => {
   const run = gitRun(['src/a.ts']);
   const deps = { run, read: () => null, changed: () => changedFiles(run, () => true) };
 
@@ -162,6 +162,6 @@ function prePush(status: number) {
   return { status: result.status, calls: readFileSync(calls, 'utf8').trim().split('\n') };
 }
 
-test.each([0, 1])('de echte pre-push-config voert gate:fast eenmaal uit en behoudt uitslag %i', (status) => {
+test.each([0, 1])('the real pre-push config runs gate:fast once and keeps result %i', (status) => {
   expect(prePush(status)).toStrictEqual({ status, calls: ['gate:fast'] });
 });

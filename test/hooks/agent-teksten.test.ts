@@ -11,8 +11,8 @@ function punt(tekst: string, n: number): string {
   return tekst.split('\n').find((regel) => regel.startsWith(`${String(n)}. `)) ?? '';
 }
 
-describe('agents-leveren/AC-7 tester punt 4 zegt wat de SubagentStop-hook draait', () => {
-  test('agents-leveren/AC-7 de hook draait Vitest alleen op gewijzigde unittests, niet op *.int.test.ts of e2e', () => {
+describe('agents-leveren/AC-7 tester point 4 says what the SubagentStop hook runs', () => {
+  test('agents-leveren/AC-7 the hook runs Vitest only on changed unit tests, not on *.int.test.ts or e2e', () => {
     const calls: string[] = [];
     const deps = {
       run: (command: string, args: readonly string[]) => {
@@ -32,7 +32,7 @@ describe('agents-leveren/AC-7 tester punt 4 zegt wat de SubagentStop-hook draait
   });
 
   // GEWIJZIGD (english-conversion-rulebook/AC-14): the tester instruction is English; key words instead of the sentence.
-  test('agents-leveren/AC-7 english-conversion-rulebook/AC-14 punt 4 van tester.md noemt *.int.test.ts en e2e als niet gedraaid', () => {
+  test('agents-leveren/AC-7 english-conversion-rulebook/AC-14 point 4 of tester.md names *.int.test.ts and e2e as not run', () => {
     const vier = punt(lees('tester'), 4);
     expect(vier).toContain('`*.int.test.ts`');
     expect(heeftRegel(vier, ['runs no integration', 'pgTAP', 'e2e'])).toBe(true);
@@ -44,27 +44,27 @@ describe('agents-leveren/AC-7 tester punt 4 zegt wat de SubagentStop-hook draait
 const heeftRegel = (tekst: string, delen: readonly string[]): boolean =>
   tekst.split('\n').some((regel) => delen.every((deel) => regel.includes(deel)));
 
-describe('rolhek-leerpunten/AC-11 developer.md: tests en implementatie gaan samen in één commit', () => {
+describe('rolhek-leerpunten/AC-11 developer.md: tests and implementation go together in one commit', () => {
   // GEWIJZIGD (english-conversion-rulebook/AC-14): the developer instruction is English.
-  test('rolhek-leerpunten/AC-11 english-conversion-rulebook/AC-14 een regel noemt rolhek-leerpunten/AC-11 en one commit', () => {
+  test('rolhek-leerpunten/AC-11 english-conversion-rulebook/AC-14 a line names rolhek-leerpunten/AC-11 and one commit', () => {
     expect(heeftRegel(lees('developer'), ['rolhek-leerpunten/AC-11', 'one commit'])).toBe(true);
   });
 });
 
-describe('rolhek-leerpunten/AC-12 developer.md en tester.md: een corpusrij draait alleen via inKooi', () => {
-  test.each(['developer', 'tester'])('rolhek-leerpunten/AC-12 %s.md heeft een regel met R-TOOL-03 en inKooi', (rol) => {
+describe('rolhek-leerpunten/AC-12 developer.md and tester.md: a corpus row runs only via inKooi', () => {
+  test.each(['developer', 'tester'])('rolhek-leerpunten/AC-12 %s.md has a line with R-TOOL-03 and inKooi', (rol) => {
     expect(heeftRegel(lees(rol), ['R-TOOL-03', 'inKooi'])).toBe(true);
   });
 });
 
-describe('agents-leveren/AC-8 architect en docs verwijzen naar één bron', () => {
-  test('agents-leveren/AC-8 punt 6 van de architect verwijst naar de afsluitcheck van de skill spec, zonder eigen lijst', () => {
+describe('agents-leveren/AC-8 architect and docs refer to one source', () => {
+  test('agents-leveren/AC-8 point 6 of the architect refers to the closing check of the skill spec, without its own list', () => {
     const architect = lees('architect');
     expect(punt(architect, 6)).toContain('.claude/skills/spec/SKILL.md');
     expect(architect).not.toContain('check:migrations');
   });
 
-  test('agents-leveren/AC-8 de docs-agent noemt schrijfrecht.docs en geen padlijst', () => {
+  test('agents-leveren/AC-8 the docs agent names schrijfrecht.docs and no path list', () => {
     const docs = lees('docs');
     expect(docs).toContain('schrijfrecht.docs');
     for (const pad of ['docs/reviews/', 'docs/operations/', 'CHANGELOG.md']) expect(docs).not.toContain(pad);

@@ -54,12 +54,12 @@ function losseObject(dir: string, oid: string): string {
 function verwijder(dir: string, oid: string) {
   expect(() => {
     rmSync(losseObject(dir, oid));
-  }, `${oid} moet een los object zijn`).not.toThrow();
+  }, `${oid} must be a loose object`).not.toThrow();
 }
 
 function beschadig(dir: string, oid: string) {
   verwijder(dir, oid);
-  writeFileSync(losseObject(dir, oid), Buffer.from('dit is geen zlib-stroom'));
+  writeFileSync(losseObject(dir, oid), Buffer.from('this is not a zlib stream'));
 }
 
 /** `readOptional` outside a hook (no anchor), on the commit `sha`. */
@@ -67,7 +67,7 @@ function lezer(dir: string, sha: string): (pad: string) => Optioneel {
   const basis = trustedBase(dir, sha);
   const functie: unknown =
     basis === null ? undefined : Object.entries(basis).find(([sleutel]) => sleutel === 'readOptional')?.[1];
-  if (typeof functie !== 'function') return expect.fail('het basisobject van trustedBase heeft geen readOptional');
+  if (typeof functie !== 'function') return expect.fail('the base object of trustedBase has no readOptional');
   return (pad) => {
     const uit: unknown = Reflect.apply(functie, undefined, [pad]);
     return optioneel(uit);
@@ -83,8 +83,8 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-describe('app-padtabel/AC-7 readOptional van de vertrouwde basis buiten een hook', () => {
-  test('app-padtabel/AC-7: een bestand dat niet in de boom van de commit staat geeft { afwezig: true }', () => {
+describe('app-padtabel/AC-7 readOptional of the trusted base outside a hook', () => {
+  test('app-padtabel/AC-7: a file that is not in the tree of the commit gives { afwezig: true }', () => {
     const { dir, sha } = repoMet({ '.claude/gates.json': GATES_TEKST, 'README.md': 'x\n' });
 
     expect(lezer(dir, sha)(APP)).toStrictEqual({ afwezig: true });
@@ -93,33 +93,33 @@ describe('app-padtabel/AC-7 readOptional van de vertrouwde basis buiten een hook
     expect(lezer(zonderClaude.dir, zonderClaude.sha)(APP)).toStrictEqual({ afwezig: true });
   });
 
-  test('app-padtabel/AC-7: een gewoon bestand geeft zijn tekst', () => {
+  test('app-padtabel/AC-7: a regular file gives its text', () => {
     const { dir, sha } = metApp();
 
     expect(lezer(dir, sha)(APP)).toBe(APP_TEKST);
   });
 
-  test('app-padtabel/AC-7: een bestaand maar leeg bestand geeft een lege tekst, geen afwezig', () => {
+  test('app-padtabel/AC-7: an existing but empty file gives an empty text, not absent', () => {
     const { dir, sha } = repoMet({ '.claude/gates.json': GATES_TEKST, [APP]: '' });
 
     expect(lezer(dir, sha)(APP)).toBe('');
   });
 
-  test('app-padtabel/AC-7: een verwijderd blob-object van het app-bestand gooit en geeft nooit { afwezig: true }', () => {
+  test('app-padtabel/AC-7: a deleted blob object of the app file throws and never gives { afwezig: true }', () => {
     const { dir, sha } = metApp();
     verwijder(dir, git(dir, 'rev-parse', `${sha}:${APP}`));
 
     expect(() => lezer(dir, sha)(APP)).toThrow();
   });
 
-  test('app-padtabel/AC-7: een beschadigd blob-object van het app-bestand gooit', () => {
+  test('app-padtabel/AC-7: a damaged blob object of the app file throws', () => {
     const { dir, sha } = metApp();
     beschadig(dir, git(dir, 'rev-parse', `${sha}:${APP}`));
 
     expect(() => lezer(dir, sha)(APP)).toThrow();
   });
 
-  test('app-padtabel/AC-7: een gitlink (160000) op het pad gooit', () => {
+  test('app-padtabel/AC-7: a gitlink (160000) on the path throws', () => {
     const { dir } = repoMet({ '.claude/gates.json': GATES_TEKST });
     // A submodule commit that is not in this repo, as with a real submodule.
     git(dir, 'update-index', '--add', '--cacheinfo', `160000,${'a'.repeat(40)},${APP}`);
@@ -132,7 +132,7 @@ describe('app-padtabel/AC-7 readOptional van de vertrouwde basis buiten een hook
     expect(lezer(dir, gitlink)('.claude/gates.json')).toBe(GATES_TEKST);
   });
 
-  test('app-padtabel/AC-7: een symlink (120000) op het pad gooit, in plaats van de doeltekst te geven', () => {
+  test('app-padtabel/AC-7: a symlink (120000) on the path throws, instead of giving the target text', () => {
     const dir = repoMet({ '.claude/gates.json': GATES_TEKST }).dir;
     symlinkSync('gates.json', path.join(dir, APP));
     git(dir, 'add', '-A');
@@ -143,27 +143,27 @@ describe('app-padtabel/AC-7 readOptional van de vertrouwde basis buiten een hook
     expect(() => lezer(dir, sha)(APP)).toThrow();
   });
 
-  test('app-padtabel/AC-7: een tree op het pad (het app-bestand is een map) gooit', () => {
+  test('app-padtabel/AC-7: a tree on the path (the app file is a directory) throws', () => {
     const { dir, sha } = repoMet({ '.claude/gates.json': GATES_TEKST, [`${APP}/x`]: 'x\n' });
 
     expect(() => lezer(dir, sha)(APP)).toThrow();
   });
 
-  test('app-padtabel/AC-7: een verwijderd tree-object van .claude gooit, en geeft niet { afwezig: true }', () => {
+  test('app-padtabel/AC-7: a deleted tree object of .claude throws, and does not give { afwezig: true }', () => {
     const { dir, sha } = metApp();
     verwijder(dir, git(dir, 'rev-parse', `${sha}:.claude`));
 
     expect(() => lezer(dir, sha)(APP)).toThrow();
   });
 
-  test('app-padtabel/AC-7: een beschadigd tree-object van .claude gooit', () => {
+  test('app-padtabel/AC-7: a damaged tree object of .claude throws', () => {
     const { dir, sha } = metApp();
     beschadig(dir, git(dir, 'rev-parse', `${sha}:.claude`));
 
     expect(() => lezer(dir, sha)(APP)).toThrow();
   });
 
-  test('app-padtabel/AC-7: een verwijderd root-tree-object gooit', () => {
+  test('app-padtabel/AC-7: a deleted root tree object throws', () => {
     const { dir, sha } = metApp();
     verwijder(dir, git(dir, 'rev-parse', `${sha}^{tree}`));
 

@@ -64,13 +64,13 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-test('zonder anker telt alleen de lokale origin/main: de migratie is niet gecommit, Edit is toegestaan', () => {
+test('without an anchor only the local origin/main counts: the migration is not committed, Edit is allowed', () => {
   const { dir } = makeRepo();
 
   expect(editMigration(dir, { RAILS_ANKER: '' }).status).toBe(0);
 });
 
-test('met een anker waarin de migratie staat is hij gecommit, ook al is origin/main teruggezet: deny', () => {
+test('with an anchor that holds the migration it is committed, even when origin/main was reset: deny', () => {
   const { dir, anker } = makeRepo();
 
   const result = editMigration(dir, { RAILS_ANKER: anker });

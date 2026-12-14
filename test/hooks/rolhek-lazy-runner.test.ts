@@ -28,7 +28,7 @@ function bash(command: string, trusted: Trusted, options: { agentType?: string; 
   return run({ tool_name: 'Bash', tool_input: { command }, agent_type: agentType }, trusted, rest);
 }
 
-test.each(['ls', 'git status'])('gewone Bash %s roept de runner-vertrouwensfunctie nooit aan', (command) => {
+test.each(['ls', 'git status'])('ordinary Bash %s never calls the runner trust function', (command) => {
   const trusted = vi.fn(() => true);
   bash(command, trusted);
   expect(trusted).not.toHaveBeenCalled();
@@ -38,27 +38,27 @@ test.each([
   ['Edit', { file_path: 'src/web/a.ts', old_string: 'a', new_string: 'b' }],
   ['Write', { file_path: 'src/web/a.ts', content: 'x' }],
   ['mcp__github__get_issue', {}],
-])('%s roept de runner-vertrouwensfunctie nooit aan', (tool, input) => {
+])('%s never calls the runner trust function', (tool, input) => {
   const trusted = vi.fn(() => true);
   run({ tool_name: tool, tool_input: input, agent_type: '' }, trusted);
   expect(trusted).not.toHaveBeenCalled();
 });
 
-test('pnpm test:db roept de functie precies een keer aan en wordt dan toegelaten', () => {
+test('pnpm test:db calls the function exactly once and is then allowed', () => {
   const trusted = vi.fn(() => true);
   const result = bash('pnpm test:db', trusted);
   expect(trusted).toHaveBeenCalledTimes(1);
   expect(result.allow).toBe(true);
 });
 
-test('pnpm test:db met een functie die false geeft is niet allow', () => {
+test('pnpm test:db with a function that returns false is not allow', () => {
   const trusted = vi.fn(() => false);
   const result = bash('pnpm test:db', trusted);
   expect(trusted).toHaveBeenCalledTimes(1);
   expect(result.allow).toBeUndefined();
 });
 
-test('--sta-wijzigingen-toe zonder automaticRunner-match blijft deny en roept de functie niet aan', () => {
+test('--sta-wijzigingen-toe without an automaticRunner match stays deny and does not call the function', () => {
   const trusted = vi.fn(() => true);
   const result = bash('node scripts/kit/iets.mjs --sta-wijzigingen-toe', trusted);
   expect(result.deny).not.toHaveLength(0);
@@ -66,7 +66,7 @@ test('--sta-wijzigingen-toe zonder automaticRunner-match blijft deny en roept de
   expect(trusted).not.toHaveBeenCalled();
 });
 
-test('pnpm test:db buiten de root roept de functie niet aan en is niet allow', () => {
+test('pnpm test:db outside the root does not call the function and is not allow', () => {
   const trusted = vi.fn(() => true);
   const result = bash('pnpm test:db', trusted, { agentType: 'developer', cwdSub: true });
   expect(trusted).not.toHaveBeenCalled();
@@ -74,7 +74,7 @@ test('pnpm test:db buiten de root roept de functie niet aan en is niet allow', (
 });
 
 test.each(['pnpm test:db', 'pnpm run gate:slow', 'pnpm ui:check', 'pnpm gate:fast', 'ls'])(
-  'functievariant geeft dezelfde beslissing als de boolean voor %s',
+  'function variant gives the same decision as the boolean for %s',
   (command) => {
     for (const value of [true, false]) {
       for (const role of ['', 'developer']) {
@@ -85,14 +85,14 @@ test.each(['pnpm test:db', 'pnpm run gate:slow', 'pnpm ui:check', 'pnpm gate:fas
 );
 
 // The real entry script, with a runner-authority whose trustedRunner throws (via a resolve hook): fails closed.
-test('CLI: gooit de runnerfunctie, dan weigert het rolhek met exit 2', () => {
-  const dir = mkdtempSync(path.join(tmpdir(), 'rolhek-runner-gooit-'));
+test('CLI: if the runner function throws, the role gate refuses with exit 2', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'rolhek-runner-throws-'));
   try {
     const real = pathToFileURL(path.resolve('rails/hooks/lib/runner-authority.mjs')).href;
     const stub = path.join(dir, 'runner-stub.mjs');
     writeFileSync(
       stub,
-      `export * from ${JSON.stringify(real)};\nexport function trustedRunner() { throw new Error('runner kapot'); }\n`,
+      `export * from ${JSON.stringify(real)};\nexport function trustedRunner() { throw new Error('runner broken'); }\n`,
     );
     const hook = path.join(dir, 'hook.mjs');
     writeFileSync(
@@ -113,14 +113,14 @@ registerHooks({
       env: { ...process.env, CLAUDE_PROJECT_DIR: root },
     });
     expect([result.status, result.stdout]).toStrictEqual([2, '']);
-    expect(result.stderr).toContain('rolhek: internal error, so refused: runner kapot');
+    expect(result.stderr).toContain('rolhek: internal error, so refused: runner broken');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test('een onbekende subagent roept de functie niet aan voor een gewone Bash', () => {
+test('an unknown subagent does not call the function for an ordinary Bash', () => {
   const trusted = vi.fn(() => true);
-  bash('ls', trusted, { agentType: 'onbekende-rol' });
+  bash('ls', trusted, { agentType: 'unknown-role' });
   expect(trusted).not.toHaveBeenCalled();
 });

@@ -9,8 +9,8 @@ const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 type Ctx = Parameters<typeof decide>[1];
 
-const adr = (nr: string, status: string, besluit = 'Iets.'): string =>
-  `# ${nr} — Oud\n\nStatus: ${status}\n\n## Besluit\n\n${besluit}\n`;
+const adr = (nr: string, status: string, besluit = 'Something.'): string =>
+  `# ${nr} — Old\n\nStatus: ${status}\n\n## Besluit\n\n${besluit}\n`;
 
 const VERVALLEN = 'docs/adr/archief/0096-vervallen.md';
 const VERVANGEN = 'docs/adr/archief/0095-vervangen.md';
@@ -56,7 +56,7 @@ const bash = (command: string, agent?: string) => ({ tool_name: 'Bash', tool_inp
 
 // main session and architect (no agent_type or `architect`) write an owner status, but no one changes an archived ADR.
 const ROLLEN = [
-  ['hoofdsessie', undefined],
+  ['main session', undefined],
   ['architect', 'architect'],
   ['developer', 'developer'],
   ['tester', 'tester'],
@@ -64,26 +64,26 @@ const ROLLEN = [
   ['docs', 'docs'],
 ] as const;
 
-describe.each(ROLLEN)('compacte-kennisbasis-rails/AC-2: %s wijzigt een gearchiveerd ADR', (rol, agent) => {
+describe.each(ROLLEN)('compacte-kennisbasis-rails/AC-2: %s changes an archived ADR', (rol, agent) => {
   test.each([
     ['vervallen', VERVALLEN, 'Status: vervallen'],
     ['vervangen door NNNN', VERVANGEN, 'Status: vervangen door 0098'],
-  ])('compacte-kennisbasis-rails/AC-2 Write met andere inhoud (%s): geweigerd met A4_MELDING', (_naam, pad, regel) => {
+  ])('compacte-kennisbasis-rails/AC-2 Write with other content (%s): refused with A4_MELDING', (_naam, pad, regel) => {
     const nummer = pad.slice('docs/adr/archief/'.length, 'docs/adr/archief/'.length + 4);
-    const tekst = `# ${nummer} — Oud\n\n${regel}\n\n## Besluit\n\nIets anders.\n`;
+    const tekst = `# ${nummer} — Old\n\n${regel}\n\n## Besluit\n\nSomething else.\n`;
     const melding = run(write(pad, tekst, agent)).deny.join('\n');
     // tester, reviewer and docs are already refused by their role rule (docs/adr is not their path), no A4 message.
     if (!['tester', 'reviewer', 'docs'].includes(rol)) expect(melding).toContain(A4_MELDING);
     else expect(melding).not.toBe('');
   });
 
-  test('compacte-kennisbasis-rails/AC-2 Edit van de inhoud: geweigerd met A4_MELDING', () => {
-    const melding = run(edit(VERVALLEN, ['Iets.', 'Iets anders.'], agent)).deny.join('\n');
+  test('compacte-kennisbasis-rails/AC-2 Edit of the content: refused with A4_MELDING', () => {
+    const melding = run(edit(VERVALLEN, ['Something.', 'Something else.'], agent)).deny.join('\n');
     if (!['tester', 'reviewer', 'docs'].includes(rol)) expect(melding).toContain(A4_MELDING);
     else expect(melding).not.toBe('');
   });
 
-  test('compacte-kennisbasis-rails/AC-2 Edit van de status terug naar voorgesteld: geweigerd met A4_MELDING', () => {
+  test('compacte-kennisbasis-rails/AC-2 Edit of the status back to voorgesteld: refused with A4_MELDING', () => {
     const melding = run(edit(VERVALLEN, ['vervallen', 'voorgesteld'], agent)).deny.join('\n');
     if (!['tester', 'reviewer', 'docs'].includes(rol)) expect(melding).toContain(A4_MELDING);
     else expect(melding).not.toBe('');
@@ -91,19 +91,19 @@ describe.each(ROLLEN)('compacte-kennisbasis-rails/AC-2: %s wijzigt een gearchive
 });
 
 // Owner decision (ADR 0053): deleting from archief/ is refused absolutely, also for main session and architect.
-describe.each(ROLLEN.filter(([rol]) => ['hoofdsessie', 'architect', 'developer'].includes(rol)))(
-  'compacte-kennisbasis-rails/AC-2: %s verwijdert een gearchiveerd ADR',
+describe.each(ROLLEN.filter(([rol]) => ['main session', 'architect', 'developer'].includes(rol)))(
+  'compacte-kennisbasis-rails/AC-2: %s deletes an archived ADR',
   (_rol, agent) => {
     test.each([
       ['rm', (pad: string) => `rm ${pad}`],
       ['git rm', (pad: string) => `git rm -q ${pad}`],
       ['unlink', (pad: string) => `unlink ${pad}`],
-    ])('compacte-kennisbasis-rails/AC-2 %s: geweigerd met A4_MELDING', (_actie, commando) => {
+    ])('compacte-kennisbasis-rails/AC-2 %s: refused with A4_MELDING', (_actie, commando) => {
       for (const pad of [VERVALLEN, VERVANGEN])
         expect(run(bash(commando(pad), agent)).deny.join('\n')).toContain(A4_MELDING);
     });
 
-    test('compacte-kennisbasis-rails/AC-2 Write met lege inhoud: geweigerd', () => {
+    test('compacte-kennisbasis-rails/AC-2 Write with empty content: refused', () => {
       for (const pad of [VERVALLEN, VERVANGEN]) expect(run(write(pad, '', agent)).deny).not.toHaveLength(0);
     });
   },

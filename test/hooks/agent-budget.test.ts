@@ -27,12 +27,12 @@ function gereedschapFouten(rol: string, tekst: string): string[] {
     const verboden = lijst(meta['tools']).filter(
       (tool) => tool === 'Agent' || tool === 'Task' || tool.startsWith('mcp__'),
     );
-    return verboden.map((tool) => `${rol}: tools bevat ${tool}`);
+    return verboden.map((tool) => `${rol}: tools contains ${tool}`);
   }
   const uit = lijst(meta['disallowedTools']);
   return ['Agent', 'mcp__*']
     .filter((tool) => !uit.includes(tool))
-    .map((tool) => `${rol}: disallowedTools mist ${tool}`);
+    .map((tool) => `${rol}: disallowedTools lacks ${tool}`);
 }
 
 /** The text before the first numbered step. */
@@ -47,22 +47,22 @@ const rollen = readdirSync('.claude/agents')
   .map((bestand) => bestand.replace(/\.md$/, ''));
 const lees = (rol: string): string => readFileSync(`.claude/agents/${rol}.md`, 'utf8');
 
-describe('agents-leveren/AC-11 geen geneste Agent-tool en geen MCP voor de rollen', () => {
+describe('agents-leveren/AC-11 no nested Agent tool and no MCP for the roles', () => {
   test.each(rollen)('agents-leveren/AC-11 %s', (rol) => {
     expect(gereedschapFouten(rol, lees(rol))).toStrictEqual([]);
   });
 
-  test('agents-leveren/AC-11 de toets is rood op een rol zonder lijst en op tools met Agent of mcp__', () => {
+  test('agents-leveren/AC-11 the check is red on a role without a list and on tools with Agent or mcp__', () => {
     expect(gereedschapFouten('x', '---\nname: x\n---\n')).toStrictEqual([
-      'x: disallowedTools mist Agent',
-      'x: disallowedTools mist mcp__*',
+      'x: disallowedTools lacks Agent',
+      'x: disallowedTools lacks mcp__*',
     ]);
     expect(gereedschapFouten('x', '---\nname: x\ndisallowedTools: mcp__*\n---\n')).toStrictEqual([
-      'x: disallowedTools mist Agent',
+      'x: disallowedTools lacks Agent',
     ]);
     expect(gereedschapFouten('x', '---\nname: x\ntools: Read, Agent, mcp__x\n---\n')).toStrictEqual([
-      'x: tools bevat Agent',
-      'x: tools bevat mcp__x',
+      'x: tools contains Agent',
+      'x: tools contains mcp__x',
     ]);
   });
 });
@@ -78,10 +78,10 @@ function budgetAlinea(tekst: string): string {
   );
 }
 
-describe('agents-leveren/AC-12 en AC-13 budget en skelet eerst', () => {
+describe('agents-leveren/AC-12 and AC-13 budget and skeleton first', () => {
   // GEWIJZIGD (english-conversion-rulebook/AC-14): the reviewer instruction is English; the same structure in
   // English key words and the heading `## Report`.
-  test('agents-leveren/AC-12 english-conversion-rulebook/AC-14 de reviewer rapporteert na hooguit 25 toolcalls, met het skelet eerst', () => {
+  test('agents-leveren/AC-12 english-conversion-rulebook/AC-14 the reviewer reports after at most 25 tool calls, with the skeleton first', () => {
     const reviewer = lees('reviewer');
     const budget = budgetAlinea(reviewer);
     expect(budget).toMatch(/\b25 tool calls\b/);
@@ -95,7 +95,7 @@ describe('agents-leveren/AC-12 en AC-13 budget en skelet eerst', () => {
   });
 
   // GEWIJZIGD (english-conversion-rulebook/AC-14): the architect instruction is English.
-  test('agents-leveren/AC-13 english-conversion-rulebook/AC-14 de architect schrijft na hooguit 15 toolcalls, eerst als skelet', () => {
+  test('agents-leveren/AC-13 english-conversion-rulebook/AC-14 the architect writes after at most 15 tool calls, first as a skeleton', () => {
     const budget = budgetAlinea(lees('architect'));
     expect(budget).toMatch(/\b15 tool calls\b/);
     expect(budget).toMatch(/\bskeleton\b/);
@@ -104,7 +104,7 @@ describe('agents-leveren/AC-12 en AC-13 budget en skelet eerst', () => {
   });
 
   // GEWIJZIGD (english-conversion-rulebook/AC-14): the sample follows the English wording.
-  test('agents-leveren/AC-12 de toets is rood zonder budgetalinea vóór stap 1', () => {
-    expect(budgetAlinea('---\nname: x\n---\n\nTekst.\n\n1. Stap.\n\nBudget: 25 tool calls, skeleton.\n')).toBe('');
+  test('agents-leveren/AC-12 the check is red without a budget paragraph before step 1', () => {
+    expect(budgetAlinea('---\nname: x\n---\n\nText.\n\n1. Step.\n\nBudget: 25 tool calls, skeleton.\n')).toBe('');
   });
 });

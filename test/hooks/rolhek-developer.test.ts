@@ -13,7 +13,7 @@ const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 type Ctx = Parameters<typeof decide>[1];
 type Authority = NonNullable<Ctx['authority']>;
 
-const spec = (status: string, tekst = 'Bestaande kit.'): string =>
+const spec = (status: string, tekst = 'Existing kit.'): string =>
   `---\nstatus: ${status}\nnamespace: demo\n---\n\n# Demo\n\n## Hergebruik en UX\n\n${tekst}\n`;
 const SPEC = 'docs/specs/demo.md';
 const SPEC_NIEUW = 'docs/specs/nieuw.md';
@@ -56,15 +56,15 @@ const edit = (file: string, [from, to]: [string, string], agent?: string) =>
     ctx(),
   );
 
-describe('samenhang-checks-rollen/AC-4: de developer schrijft geen spec', () => {
+describe('samenhang-checks-rollen/AC-4: the developer writes no spec', () => {
   test.each([
-    ['een nieuwe spec', () => write(SPEC_NIEUW, spec('voorstel'), 'developer')],
-    ['inhoud van een voorstel', () => edit(SPEC, ['Bestaande kit.', 'Andere kit.'], 'developer')],
-  ])('samenhang-checks-rollen/AC-4 %s: geweigerd, met verwijzing naar de architect', (_naam, maak) => {
+    ['a new spec', () => write(SPEC_NIEUW, spec('voorstel'), 'developer')],
+    ['content of a proposal', () => edit(SPEC, ['Existing kit.', 'Other kit.'], 'developer')],
+  ])('samenhang-checks-rollen/AC-4 %s: refused, with a pointer to the architect', (_naam, maak) => {
     expect(maak().deny.join('\n')).toContain('the architect does that');
   });
 
-  test('samenhang-checks-rollen/AC-4 status terug naar voorstel, ook zonder vastgelegde basis: geweigerd', () => {
+  test('samenhang-checks-rollen/AC-4 status back to voorstel, also without a recorded base: refused', () => {
     const werkmap = { [SPEC]: spec('goedgekeurd') };
     const zonderBasis: Ctx = { ...ctx(werkmap), authority: null };
     const besluit = decide(
@@ -78,8 +78,8 @@ describe('samenhang-checks-rollen/AC-4: de developer schrijft geen spec', () => 
     expect(besluit.deny).not.toHaveLength(0);
   });
 
-  test('samenhang-checks-rollen/AC-4 terugzetten naar precies de tekst op main: toegestaan', () => {
-    const gewijzigd = { ...FILES, [SPEC]: spec('voorstel', 'Lokaal gewijzigd.') };
+  test('samenhang-checks-rollen/AC-4 restoring exactly the text on main: allowed', () => {
+    const gewijzigd = { ...FILES, [SPEC]: spec('voorstel', 'Changed locally.') };
     const besluit = decide(
       {
         tool_name: 'Write',
@@ -94,27 +94,27 @@ describe('samenhang-checks-rollen/AC-4: de developer schrijft geen spec', () => 
   test.each([
     ['architect', 'architect'],
     ['hoofdsessie', undefined],
-  ])('samenhang-checks-rollen/AC-4 %s: een spec schrijven blijft toegestaan', (_rol, agent) => {
+  ])('samenhang-checks-rollen/AC-4 %s: writing a spec stays allowed', (_rol, agent) => {
     expect(write(SPEC_NIEUW, spec('voorstel'), agent).deny).toStrictEqual([]);
-    expect(edit(SPEC, ['Bestaande kit.', 'Andere kit.'], agent).deny).toStrictEqual([]);
+    expect(edit(SPEC, ['Existing kit.', 'Other kit.'], agent).deny).toStrictEqual([]);
   });
 });
 
-describe('samenhang-checks-rollen/AC-4: de developer wijzigt geen bestaande test', () => {
-  test('samenhang-checks-rollen/AC-4 developer wijzigt een bestaande test: geweigerd, met verwijzing naar hoofdsessie of tester', () => {
+describe('samenhang-checks-rollen/AC-4: the developer changes no existing test', () => {
+  test('samenhang-checks-rollen/AC-4 developer changes an existing test: refused, with a pointer to main session or tester', () => {
     const tekst = edit(TEST, ['toBe(1)', 'toBe(2)'], 'developer').deny.join('\n');
     expect(tekst).toContain('the main session does that');
     expect(tekst).toContain('the tester');
   });
 
-  test('samenhang-checks-rollen/AC-4 developer voegt een nieuwe test toe: toegestaan', () => {
+  test('samenhang-checks-rollen/AC-4 developer adds a new test: allowed', () => {
     expect(write(TEST_NIEUW, TEST_TEKST, 'developer').deny).toStrictEqual([]);
   });
 
   test.each([
     ['hoofdsessie', undefined],
     ['tester', 'tester'],
-  ])('samenhang-checks-rollen/AC-4 %s wijzigt een bestaande test: geen weigering', (_rol, agent) => {
+  ])('samenhang-checks-rollen/AC-4 %s changes an existing test: no refusal', (_rol, agent) => {
     const besluit = edit(TEST, ['toBe(1)', 'toBe(2)'], agent);
     expect(besluit.deny).toStrictEqual([]);
   });
@@ -155,9 +155,9 @@ const OVERNAME_COMMANDOS = [
   'git format-patch -o x -1 abc1234',
 ];
 
-describe('rolhek-leerpunten/AC-9 de developer krijgt de overnameroute bij elke weigering van cherry-pick, apply, format-patch en merge', () => {
+describe('rolhek-leerpunten/AC-9 the developer gets the take-over route with every refusal of cherry-pick, apply, format-patch and merge', () => {
   test.each(OVERNAME_COMMANDOS)(
-    'rolhek-leerpunten/AC-9 developer: %s eindigt een weigering met de overnametekst, één keer',
+    'rolhek-leerpunten/AC-9 developer: %s ends a refusal with the take-over text, once',
     (command) => {
       const uitslag = bash(command, 'developer');
       expect(uitslag.deny.length).toBeGreaterThan(0);
@@ -167,7 +167,7 @@ describe('rolhek-leerpunten/AC-9 de developer krijgt de overnameroute bij elke w
   );
 
   test.each(OVERNAME_COMMANDOS)(
-    'rolhek-leerpunten/AC-9 regressie: de overnametekst staat nergens voor tester, reviewer en hoofdsessie: %s',
+    'rolhek-leerpunten/AC-9 regression: the take-over text appears nowhere for tester, reviewer and main session: %s',
     (command) => {
       for (const agent of ['tester', 'reviewer', undefined]) {
         expect(alles(bash(command, agent))).not.toContain('taking over from a commit works');
@@ -175,31 +175,31 @@ describe('rolhek-leerpunten/AC-9 de developer krijgt de overnameroute bij elke w
     },
   );
 
-  test('rolhek-leerpunten/AC-9 regressie: de weigeringen van de developer blijven (cherry-pick en merge)', () => {
+  test('rolhek-leerpunten/AC-9 regression: the refusals of the developer stay (cherry-pick and merge)', () => {
     expect(bash('git cherry-pick abc1234', 'developer').deny.join('\n')).toContain(
       'git cherry-pick writes the worktree',
     );
     expect(bash('git merge feat/y', 'developer').deny.join('\n')).toContain('git merge is done by the main session');
   });
 
-  test('rolhek-leerpunten/AC-9 regressie: git format-patch -1 abc1234 gaat door voor de developer', () => {
+  test('rolhek-leerpunten/AC-9 regression: git format-patch -1 abc1234 goes through for the developer', () => {
     const uitslag = bash('git format-patch -1 abc1234', 'developer');
     expect([uitslag.deny, uitslag.ask]).toStrictEqual([[], []]);
   });
 
-  test('rolhek-leerpunten/AC-9 regressie: git checkout <sha> -- expliciete paden gaat door voor de developer', () => {
+  test('rolhek-leerpunten/AC-9 regression: git checkout <sha> -- explicit paths goes through for the developer', () => {
     const uitslag = bash('git checkout abc1234 -- src/a.ts test/a.test.ts', 'developer');
     expect([uitslag.deny, uitslag.ask]).toStrictEqual([[], []]);
   });
 
-  test('rolhek-leerpunten/AC-9 regressie: tegenrij, een bestaande test blijft geweigerd bij git checkout <sha> --', () => {
+  test('rolhek-leerpunten/AC-9 regression: counter row, an existing test stays refused with git checkout <sha> --', () => {
     const uitslag = bash('git checkout abc1234 -- test/bestaand.test.ts', 'developer', true);
     expect(uitslag.deny.join('\n')).toContain('is an existing test');
     expect(uitslag.deny.join('\n')).not.toContain('taking over from a commit works');
   });
 
   test.each(['.claude/settings.json', 'lefthook.yml'])(
-    'rolhek-leerpunten/AC-9 regressie: git checkout <sha> -- %s (zelfladend) blijft geweigerd',
+    'rolhek-leerpunten/AC-9 regression: git checkout <sha> -- %s (self-loading) stays refused',
     (pad) => {
       const uitslag = bash(`git checkout abc1234 -- ${pad}`, 'developer');
       expect(uitslag.deny.length).toBeGreaterThan(0);

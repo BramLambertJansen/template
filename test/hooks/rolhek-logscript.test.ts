@@ -48,32 +48,32 @@ const REDEN_BASIS =
 const REDEN_SUBAGENT = 'Only the main session reads the CI log via pnpm pr:log (ADR 0102)';
 const REDEN_VORM = 'The log script runs only as exactly `pnpm pr:log <nummer>` (ADR 0102)';
 
-describe('ci-log/AC-7 rolhek op pnpm pr:log', () => {
+describe('ci-log/AC-7 role gate on pnpm pr:log', () => {
   test.each(['pnpm pr:log 12', '  pnpm  pr:log 7 '])(
-    'ci-log/AC-7: hoofdsessie, kitTrusted waar, vanuit de repo-root: allow (%s)',
+    'ci-log/AC-7: main session, kitTrusted true, from the repo root: allow (%s)',
     (command) => {
       expect(verdict(command).uitslag).toBe('allow');
     },
   );
 
-  test('ci-log/AC-7: kitTrusted waar en mergeTrusted onwaar (modus eigenaar): nog steeds allow', () => {
+  test('ci-log/AC-7: kitTrusted true and mergeTrusted false (mode eigenaar): still allow', () => {
     expect(verdict('pnpm pr:log 12', { kitTrusted: true, mergeTrusted: false }).uitslag).toBe('allow');
   });
 
-  test('ci-log/AC-7: hoofdsessie, kitTrusted onwaar: deny met de basismelding', () => {
+  test('ci-log/AC-7: main session, kitTrusted false: deny with the base message', () => {
     const uitslag = verdict('pnpm pr:log 12', { kitTrusted: false });
     expect(uitslag.uitslag).toBe('deny');
     expect(uitslag.reden).toContain(REDEN_BASIS);
   });
 
-  test('ci-log/AC-7: buiten de repo-root: deny met de basismelding', () => {
+  test('ci-log/AC-7: outside the repo root: deny with the base message', () => {
     const uitslag = verdict('pnpm pr:log 12', { cwd: '/repo/src' });
     expect(uitslag.uitslag).toBe('deny');
     expect(uitslag.reden).toContain(REDEN_BASIS);
   });
 
-  test.each(['developer', 'tester', 'architect', 'reviewer', 'docs', 'onbekend'])(
-    'ci-log/AC-7: subagent %s: deny met de subagentmelding',
+  test.each(['developer', 'tester', 'architect', 'reviewer', 'docs', 'unknown'])(
+    'ci-log/AC-7: subagent %s: deny with the subagent message',
     (agent) => {
       const uitslag = verdict('pnpm pr:log 12', { agent });
       expect(uitslag.uitslag).toBe('deny');
@@ -88,20 +88,20 @@ describe('ci-log/AC-7 rolhek op pnpm pr:log', () => {
     'pnpm pr:log 12; ls',
     'node scripts/kit/pr-log.mjs 12',
     'pnpm run pr:log 12',
-  ])('ci-log/AC-7: andere vorm: deny met de vormmelding (%s)', (command) => {
+  ])('ci-log/AC-7: other form: deny with the form message (%s)', (command) => {
     const uitslag = verdict(command);
     expect(uitslag.uitslag).toBe('deny');
     expect(uitslag.reden).toContain(REDEN_VORM);
   });
 
   test.each(['cat scripts/kit/pr-log.mjs', 'git add test/scripts/pr-login.ts'])(
-    'ci-log/AC-7: lezen en een andere bestandsnaam blijven vrij (%s)',
+    'ci-log/AC-7: reading and another file name stay free (%s)',
     (command) => {
       expect(verdict(command).uitslag).not.toBe('deny');
     },
   );
 
-  test('ci-log/AC-7: met de netwerkvorm pnpm pr:log * weigert alleen de eigen regel, één keer', () => {
+  test('ci-log/AC-7: with the network form pnpm pr:log * only the own rule refuses, once', () => {
     const decision = decide(
       { tool_name: 'Bash', tool_input: { command: 'pnpm pr:log 12 --x' }, agent_type: '' },
       {
@@ -120,18 +120,18 @@ describe('ci-log/AC-7 rolhek op pnpm pr:log', () => {
     expect(decision.deny).toStrictEqual([REDEN_VORM]);
   });
 
-  test('ci-log/AC-7: het samenvoegscript met mergeTrusted onwaar en kitTrusted waar blijft deny', () => {
+  test('ci-log/AC-7: the merge script with mergeTrusted false and kitTrusted true stays deny', () => {
     const uitslag = verdict(['pnpm', 'pr:merge', '12'].join(' '), { mergeTrusted: false, kitTrusted: true });
     expect(uitslag.uitslag).toBe('deny');
   });
 });
 
-describe('ci-log/AC-8 ankertoets in runner-authority.mjs', () => {
-  test('ci-log/AC-8: trustedKitScript bestaat', () => {
+describe('ci-log/AC-8 anchor check in runner-authority.mjs', () => {
+  test('ci-log/AC-8: trustedKitScript exists', () => {
     expect(typeof runner.trustedKitScript).toBe('function');
   });
 
-  test('ci-log/AC-8: trustedKitScript is nee zonder basis', () => {
+  test('ci-log/AC-8: trustedKitScript is no without a base', () => {
     const kitScript: unknown = Reflect.get(runner, 'trustedKitScript');
     expect(typeof kitScript).toBe('function');
     expect(typeof kitScript === 'function' ? Reflect.apply(kitScript, undefined, ['/repo', null]) : undefined).toBe(
@@ -139,7 +139,7 @@ describe('ci-log/AC-8 ankertoets in runner-authority.mjs', () => {
     );
   });
 
-  test('ci-log/AC-8: trustedMerge is nee bij een andere modus (eigenaar), los van de bestanden', () => {
+  test('ci-log/AC-8: trustedMerge is no with another mode (eigenaar), regardless of the files', () => {
     const basis = {
       sha: 'a'.repeat(40),
       read: (bestand: string) => (bestand === '.claude/gates.json' ? JSON.stringify({ merge: 'eigenaar' }) : null),
@@ -147,7 +147,7 @@ describe('ci-log/AC-8 ankertoets in runner-authority.mjs', () => {
     expect(runner.trustedMerge('/repo', basis)).toBe(false);
   });
 
-  test('ci-log/AC-8: trustedMerge is nee zonder basis', () => {
+  test('ci-log/AC-8: trustedMerge is no without a base', () => {
     expect(runner.trustedMerge('/repo', null)).toBe(false);
   });
 });
@@ -163,26 +163,26 @@ function teksten(waarde: unknown): string[] {
   return Array.isArray(waarde) ? waarde.filter((item): item is string => typeof item === 'string') : [];
 }
 
-describe('ci-log/AC-9 configuratie', () => {
+describe('ci-log/AC-9 configuration', () => {
   const settings = sectie(JSON.parse(readFileSync('.claude/settings.json', 'utf8')));
 
   // Spec re-check B-1: in ask, like pr:merge and pr:resolve; the role gate releases it when the anchor check holds.
-  test('ci-log/AC-9: .claude/settings.json heeft Bash(pnpm pr:log *) in permissions.ask en niet in allow', () => {
+  test('ci-log/AC-9: .claude/settings.json has Bash(pnpm pr:log *) in permissions.ask and not in allow', () => {
     const permissies = sectie(settings['permissions']);
     expect(teksten(permissies['ask'])).toContain('Bash(pnpm pr:log *)');
     expect(teksten(permissies['allow'])).not.toContain('Bash(pnpm pr:log *)');
   });
 
-  test('ci-log/AC-9: .claude/settings.json heeft pnpm pr:log * in sandbox.excludedCommands', () => {
+  test('ci-log/AC-9: .claude/settings.json has pnpm pr:log * in sandbox.excludedCommands', () => {
     expect(teksten(sectie(settings['sandbox'])['excludedCommands'])).toContain('pnpm pr:log *');
   });
 
-  test('ci-log/AC-9: package.json heeft de scriptregel voor het logscript', () => {
+  test('ci-log/AC-9: package.json has the script line for the log script', () => {
     const scripts = sectie(sectie(JSON.parse(readFileSync('package.json', 'utf8')))['scripts']);
     expect(scripts['pr:log']).toBe('node scripts/kit/pr-log.mjs');
   });
 
-  test('ci-log/AC-9: .claude/gates.json geeft scripts/kit/pr-log.mjs besluit besluit-pr', () => {
+  test('ci-log/AC-9: .claude/gates.json gives scripts/kit/pr-log.mjs besluit besluit-pr', () => {
     const gates: unknown = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));
     expect(padNiveau('scripts/kit/pr-log.mjs', samengevoegd(gates, null)).besluit).toBe('besluit-pr');
     expect(sectie(sectie(gates)['paden'])['scripts/kit/pr-log.mjs']).toStrictEqual({ besluit: 'besluit-pr' });
@@ -222,7 +222,7 @@ function fixture(modus: string) {
   const gates = JSON.stringify({ merge: modus });
   schrijf(root, '.claude/gates.json', gates);
   schrijf(root, 'package.json', '{"scripts":{"pr:log":"node scripts/kit/pr-log.mjs"}}\n');
-  schrijf(root, 'scripts/kit/pr-log.mjs', '// fixture; nooit uitvoeren\n');
+  schrijf(root, 'scripts/kit/pr-log.mjs', '// fixture; never run\n');
   schrijf(root, 'rails/hooks/lib/x.mjs', '// fixture\n');
   git(root, ['add', '.']);
   git(root, ['commit', '-q', '-m', 'test: fixture']);
@@ -231,16 +231,16 @@ function fixture(modus: string) {
   return { root, basis: { sha, read: (rel: string) => (rel === '.claude/gates.json' ? gates : null) } };
 }
 
-describe('ci-log/AC-8 ankertoets op een echte git-fixture', () => {
-  test('ci-log/AC-8: modus eigenaar en ongewijzigd: trustedKitScript ja, trustedMerge nee', () => {
+describe('ci-log/AC-8 anchor check on a real git fixture', () => {
+  test('ci-log/AC-8: mode eigenaar and unchanged: trustedKitScript yes, trustedMerge no', () => {
     const { root, basis } = fixture('eigenaar');
     expect(runner.trustedKitScript(root, basis)).toBe(true);
     expect(runner.trustedMerge(root, basis)).toBe(false);
   });
 
-  test('ci-log/AC-8: een gewijzigd script of een geplante node_modules/.bin/gh: trustedKitScript nee', () => {
+  test('ci-log/AC-8: a changed script or a planted node_modules/.bin/gh: trustedKitScript no', () => {
     const gewijzigd = fixture('eigenaar');
-    schrijf(gewijzigd.root, 'scripts/kit/pr-log.mjs', '// gewijzigd\n');
+    schrijf(gewijzigd.root, 'scripts/kit/pr-log.mjs', '// changed\n');
     expect(runner.trustedKitScript(gewijzigd.root, gewijzigd.basis)).toBe(false);
     const geplant = fixture('eigenaar');
     schrijf(geplant.root, 'node_modules/.bin/gh', '#!/bin/sh\n');

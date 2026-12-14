@@ -45,6 +45,8 @@ for (const width of [375, 1280]) {
 
     // Spec designsystem-toolbox/AC-6: axe per tab, in light and dark; also design-system/AC-5.
     test('axe in licht en donker, zonder CSP-schendingen of horizontaal scrollen', async ({ page }) => {
+      // axe on every tab in light and dark runs close to the 30 s default on a slow CI runner (lesson #1119).
+      test.setTimeout(90_000);
       const csp = collectCspViolations(page);
       await signInAsAdmin(page);
       await page.goto('/design-system');

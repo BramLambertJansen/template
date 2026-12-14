@@ -105,8 +105,8 @@ function repoMetOrigin(): string {
 
 // ---- 1. the files ---------------------------------------------------------------------------------------------------
 
-describe('effecttoets-weg: de bestanden', () => {
-  test('effecttoets-weg: de modules van de toets achteraf, het overnamescript en de huls rails/hooks/effect.mjs bestaan niet meer', () => {
+describe('effecttoets-weg: the files', () => {
+  test('effecttoets-weg: the modules of the check afterwards, the takeover script and the shell rails/hooks/effect.mjs no longer exist', () => {
     // Check that the test sees existing files: what stays, exists.
     expect(BLIJFT.filter((rel) => existsSync(path.join(ROOT, rel)))).toStrictEqual([...BLIJFT]);
     expect(VERWIJDERD.filter((rel) => existsSync(path.join(ROOT, rel)))).toStrictEqual([]);
@@ -145,8 +145,8 @@ function hulsRepo(): string {
   return root;
 }
 
-describe('effecttoets-weg: de effect-hook in settings.json', () => {
-  test('effecttoets-weg: settings.json roept de effect-hook nergens meer aan', () => {
+describe('effecttoets-weg: the effect hook in settings.json', () => {
+  test('effecttoets-weg: settings.json no longer calls the effect hook anywhere', () => {
     expect(effectEvents()).toStrictEqual([]);
   });
 });
@@ -172,15 +172,15 @@ function nergensIn(
   }
 }
 
-describe('effecttoets-weg: niets importeert of start een verwijderde module', () => {
-  test('effecttoets-weg: de scan ziet bestanden uit rails/, scripts/ en .claude/hooks/', () => {
+describe('effecttoets-weg: nothing imports or starts a removed module', () => {
+  test('effecttoets-weg: the scan sees files from rails/, scripts/ and .claude/hooks/', () => {
     expect(TEKSTBESTANDEN).toEqual(
       expect.arrayContaining(['rails/hooks/lib/rolhek.mjs', 'rails/hooks/werkstraat.mjs', 'scripts/kit/pr-verify.mjs']),
     );
     expect(TEKSTBESTANDEN.filter((rel) => rel.startsWith('.claude/hooks/.cache'))).toStrictEqual([]);
   });
 
-  test('effecttoets-weg: geen bestand noemt effect-hooks, effect-compare, effect-meting of effect-snapshot', () => {
+  test('effecttoets-weg: no file names effect-hooks, effect-compare, effect-meting or effect-snapshot', () => {
     nergensIn(/effect-(?:hooks|compare|meting|snapshot)/, {
       recognizes: [
         "import { nacontrole } from './lib/effect-hooks.mjs';",
@@ -193,14 +193,14 @@ describe('effecttoets-weg: niets importeert of start een verwijderde module', ()
   });
 
   // CHANGED (lesson #760): rolhek.mjs no longer names the withdrawn script either; the refusal is gone.
-  test('effecttoets-weg: geen bestand noemt rolhek-overnemen of rolhek:overnemen', () => {
+  test('effecttoets-weg: no file names rolhek-overnemen or rolhek:overnemen', () => {
     nergensIn(/rolhek-overnemen|rolhek:overnemen/, {
       recognizes: ['node scripts/kit/rolhek-overnemen.mjs', 'pnpm rolhek:overnemen'],
       allows: ["draai('effect', true);", 'rails/hooks/effect.mjs', 'rolhek-vooraf'],
     });
   });
 
-  test('effecttoets-weg: geen bestand importeert nog lib/effect.mjs (de opslag en het venster van de toets achteraf)', () => {
+  test('effecttoets-weg: no file imports lib/effect.mjs any more (the store and the window of the check afterwards)', () => {
     nergensIn(/lib\/effect\.mjs|from\s+['"]\.\/effect\.mjs['"]/, {
       recognizes: [
         "import { legVensterVast } from './lib/effect.mjs';",
@@ -211,7 +211,7 @@ describe('effecttoets-weg: niets importeert of start een verwijderde module', ()
     });
   });
 
-  test('effecttoets-weg: de namen van de toets achteraf komen niet meer voor (verifyEffect, hookVenster, decideChange, overnemenVrij, schaduw)', () => {
+  test('effecttoets-weg: the names of the check afterwards no longer occur (verifyEffect, hookVenster, decideChange, overnemenVrij, schaduw)', () => {
     nergensIn(
       /\b(?:verifyEffect|afgeschermdNu|afgeschermdePaden|legVensterVast|hookVenster|decideChange|overnemenVrij|PNPM_SCHADUW|zonderOmhulselOfSchaduw|rolhekEffectHoofdsessie|effectModus|generatoren|EffectBlokkade|schaduwAnders)\b/,
       {
@@ -236,7 +236,7 @@ describe('effecttoets-weg: niets importeert of start een verwijderde module', ()
     );
   });
 
-  test('effecttoets-weg: package.json heeft geen script rolhek:overnemen', () => {
+  test('effecttoets-weg: package.json has no script rolhek:overnemen', () => {
     const pakket: unknown = JSON.parse(lees('package.json'));
     const scripts =
       typeof pakket === 'object' && pakket !== null && 'scripts' in pakket && typeof pakket.scripts === 'object'
@@ -246,7 +246,7 @@ describe('effecttoets-weg: niets importeert of start een verwijderde module', ()
     expect(scripts).not.toContain('rolhek:overnemen');
   });
 
-  test('effecttoets-weg: gates.json heeft generatoren en rolhekEffectHoofdsessie niet meer en loadConfig leest het bestand', () => {
+  test('effecttoets-weg: gates.json no longer has generatoren and rolhekEffectHoofdsessie and loadConfig reads the file', () => {
     const gates: unknown = JSON.parse(lees('.claude/gates.json'));
     const sleutels = typeof gates === 'object' && gates !== null ? Object.keys(gates) : [];
     expect(sleutels).toContain('testpaden');
@@ -259,7 +259,7 @@ describe('effecttoets-weg: niets importeert of start een verwijderde module', ()
     expect(Object.keys(config)).not.toContain('effectModus');
   });
 
-  test('effecttoets-weg: rolhek.mjs exporteert decideChange niet meer; decide blijft', () => {
+  test('effecttoets-weg: rolhek.mjs no longer exports decideChange; decide stays', () => {
     const namen = Object.keys(rolhek);
     expect(namen).toEqual(expect.arrayContaining(['decide', 'loadConfig', 'globMatch']));
     expect(namen).not.toContain('decideChange');
@@ -268,8 +268,8 @@ describe('effecttoets-weg: niets importeert of start een verwijderde module', ()
 
 // ---- 4. pr:verify and pr:merge --------------------------------------------------------------------------------------
 
-describe('effecttoets-weg: pr:verify en pr:merge', () => {
-  test('effecttoets-weg: geen van beide exporteert nog verifyEffect of afgeschermdNu; verifyWorktree blijft', () => {
+describe('effecttoets-weg: pr:verify and pr:merge', () => {
+  test('effecttoets-weg: neither exports verifyEffect or afgeschermdNu any more; verifyWorktree stays', () => {
     expect(Object.keys(prVerify)).toEqual(expect.arrayContaining(['verifyWorktree', 'checkProgress', 'werkmapNegeer']));
     expect(Object.keys(prVerify)).not.toContain('verifyEffect');
     expect(Object.keys(prVerify)).not.toContain('afgeschermdNu');
@@ -277,7 +277,7 @@ describe('effecttoets-weg: pr:verify en pr:merge', () => {
     expect(Object.keys(prSamenvoegen)).not.toContain('afgeschermdNu');
   });
 
-  test('effecttoets-weg: de broncode van beide roept verifyEffect niet aan en leest de opslag van de toets achteraf niet', () => {
+  test('effecttoets-weg: the source of both does not call verifyEffect and does not read the store of the check afterwards', () => {
     nergensIn(
       /verifyEffect|afgeschermdNu|rolhek-effect|overtredingen\.json|nacontrole|lijstTekst/,
       {
@@ -301,7 +301,7 @@ describe('effecttoets-weg: pr:verify en pr:merge', () => {
     chmodSync(path.join(a, rel), 0o644);
   };
 
-  test('effecttoets-weg: verifyWorktree laat een ongetrackt leeg .bashrc (sandbox-plaatshouder) door en blokkeert op een .bashrc met inhoud', () => {
+  test('effecttoets-weg: verifyWorktree lets an untracked empty .bashrc (sandbox placeholder) through and blocks on a .bashrc with content', () => {
     const a = repoMetOrigin();
     leeg(a, '.bashrc');
     leeg(a, '.mcp.json');
@@ -314,7 +314,7 @@ describe('effecttoets-weg: pr:verify en pr:merge', () => {
     }).toThrow('.bashrc');
   });
 
-  test('effecttoets-weg: verifyWorktree noemt een echte wijziging en niet de plaatshouder naast haar', () => {
+  test('effecttoets-weg: verifyWorktree names a real change and not the placeholder beside it', () => {
     const a = repoMetOrigin();
     leeg(a, '.bashrc');
     schrijf(a, 'src/nieuw.ts', 'x\n');
@@ -328,16 +328,16 @@ describe('effecttoets-weg: pr:verify en pr:merge', () => {
     expect(melding).not.toContain('.bashrc');
   });
 
-  test('effecttoets-weg: een oude map <git-dir>/rolhek-effect met een open overtreding blokkeert pr:verify niet meer', () => {
+  test('effecttoets-weg: an old directory <git-dir>/rolhek-effect with an open violation no longer blocks pr:verify', () => {
     const a = repoMetOrigin();
     const map = path.join(a, '.git', 'rolhek-effect');
     mkdirSync(map, { recursive: true });
     const open = {
       rel: 'src/a.ts',
-      actor: 'agent-oud',
+      actor: 'agent-old',
       rol: 'reviewer',
       commando: 'echo x > src/a.ts',
-      reden: 'buiten je rol',
+      reden: 'outside your role',
       voor: { wt: 'weg', idx: '' },
     };
     writeFileSync(path.join(map, 'overtredingen.json'), `${JSON.stringify([open])}\n`);
@@ -361,8 +361,8 @@ function werkstraat(event: string, input: string, projectDir: string) {
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 
-describe('effecttoets-weg: de werkstraat laadt en toetst nog', () => {
-  test('effecttoets-weg: werkstraat.mjs laadt zonder importfout (stop met stop_hook_active is direct door)', () => {
+describe('effecttoets-weg: the workflow still loads and checks', () => {
+  test('effecttoets-weg: werkstraat.mjs loads without an import error (stop with stop_hook_active passes at once)', () => {
     expect(werkstraat('stop', JSON.stringify({ stop_hook_active: true }), ROOT)).toStrictEqual({
       status: 0,
       stdout: '',
@@ -370,7 +370,7 @@ describe('effecttoets-weg: de werkstraat laadt en toetst nog', () => {
     });
   });
 
-  test('effecttoets-weg: de Stop-checks van de werkstraat blokkeren nog (reviewer zonder rapport, kapotte invoer)', () => {
+  test('effecttoets-weg: the Stop checks of the workflow still block (reviewer without a report, broken input)', () => {
     // The same case as `werkstraat-script.test.ts` (TS2322 in a temporary repo); that needs `pnpm`, so here the
     // checks that block without pnpm: a reviewer without a report and a Stop with broken input.
     const reviewer = werkstraat(
@@ -380,12 +380,12 @@ describe('effecttoets-weg: de werkstraat laadt en toetst nog', () => {
     );
     expect(reviewer.status).toBe(0);
     expect(JSON.parse(reviewer.stdout)).toMatchObject({ decision: 'block' });
-    const kapot = werkstraat('stop', 'geen json', ROOT);
+    const kapot = werkstraat('stop', 'no json', ROOT);
     expect(JSON.parse(kapot.stdout)).toMatchObject({ decision: 'block' });
     expect(kapot.stdout).toContain('werkstraat-hook stop');
   });
 
-  test('effecttoets-weg: session-start legt geen venster van de hook meer vast (geen rolhek-effect in de git-map)', () => {
+  test('effecttoets-weg: session-start no longer records a window of the hook (no rolhek-effect in the git directory)', () => {
     const dir = hulsRepo();
     schrijf(dir, '.claude/hooks/.cache/main', 'a'.repeat(40));
     const result = werkstraat('session-start', JSON.stringify({ cwd: dir }), dir);
@@ -422,7 +422,7 @@ const uitslag = (payload: unknown): 'deny' | 'ask' | 'allow' => {
   return besluit.ask.length > 0 ? 'ask' : 'allow';
 };
 
-describe('effecttoets-weg: het rolhek vooraf (decide) is voor de kern ongewijzigd', () => {
+describe('effecttoets-weg: the role gate beforehand (decide) is unchanged at its core', () => {
   const write = (rel: string, content: string, agent?: string) => ({
     tool_name: 'Write',
     tool_input: { file_path: `/repo/${rel}`, content },
@@ -430,14 +430,14 @@ describe('effecttoets-weg: het rolhek vooraf (decide) is voor de kern ongewijzig
   });
 
   test.each([
-    ['developer schrijft met een redirect naar een beschermd pad', bash('echo x > scripts/x.ts', 'developer'), 'deny'],
-    ['developer schrijft met Write naar een beschermd pad', write('scripts/kit/x.mjs', 'x', 'developer'), 'deny'],
-    ['reviewer schrijft een bestand met Write', write('src/web/features/a/page.tsx', 'x', 'reviewer'), 'deny'],
-    ['reviewer draait een willekeurig commando', bash('node -e 1', 'reviewer'), 'deny'],
-    ['reviewer ketent een schrijfcommando aan een leescommando', bash('git status && touch a', 'reviewer'), 'deny'],
-    ['reviewer leest met git diff (toegestaan)', bash('git diff main...HEAD', 'reviewer'), 'allow'],
-    ['developer draait een gewone check (toegestaan)', bash('pnpm lint', 'developer'), 'allow'],
-    ['hoofdsessie schrijft gewone code (toegestaan)', write('src/web/features/a/page.tsx', 'x'), 'allow'],
+    ['developer writes with a redirect to a protected path', bash('echo x > scripts/x.ts', 'developer'), 'deny'],
+    ['developer writes with Write to a protected path', write('scripts/kit/x.mjs', 'x', 'developer'), 'deny'],
+    ['reviewer writes a file with Write', write('src/web/features/a/page.tsx', 'x', 'reviewer'), 'deny'],
+    ['reviewer runs an arbitrary command', bash('node -e 1', 'reviewer'), 'deny'],
+    ['reviewer chains a write command to a read command', bash('git status && touch a', 'reviewer'), 'deny'],
+    ['reviewer reads with git diff (allowed)', bash('git diff main...HEAD', 'reviewer'), 'allow'],
+    ['developer runs an ordinary check (allowed)', bash('pnpm lint', 'developer'), 'allow'],
+    ['main session writes ordinary code (allowed)', write('src/web/features/a/page.tsx', 'x'), 'allow'],
   ] as const)('effecttoets-weg: %s -> %s', (_naam, payload, verwacht) => {
     expect(uitslag(payload)).toBe(verwacht);
   });
@@ -446,7 +446,7 @@ describe('effecttoets-weg: het rolhek vooraf (decide) is voor de kern ongewijzig
 // ---- 7. checks per role ---------------------------------------------------------------------------------------------
 
 const ROLLEN = [
-  { naam: 'hoofdsessie', agent: undefined },
+  { naam: 'main session', agent: undefined },
   { naam: 'developer', agent: 'developer' },
   { naam: 'tester', agent: 'tester' },
   { naam: 'reviewer', agent: 'reviewer' },
@@ -458,8 +458,8 @@ const ROLLEN = [
 // list (framework §8), with one notice.
 const CHECKS = ['pnpm pr:verify 1', 'pnpm ratchet'] as const;
 
-describe.each(ROLLEN)('effecttoets-weg: een gewone check voor $naam', ({ naam, agent }) => {
-  test.each(CHECKS)('%s: alleen de reviewer krijgt een deny, niemand een ask', (command) => {
+describe.each(ROLLEN)('effecttoets-weg: an ordinary check for $naam', ({ naam, agent }) => {
+  test.each(CHECKS)('%s: only the reviewer gets a deny, nobody an ask', (command) => {
     const besluit = decide(bash(command, agent), ctx);
     expect({ deny: besluit.deny.length, ask: besluit.ask.length }).toStrictEqual({
       deny: naam === 'reviewer' ? 1 : 0,

@@ -74,6 +74,13 @@ describe('docsDrift', () => {
   test.each(GEVALLEN.map((files) => [files]))('same rule as check:docs-drift: %j', (files) => {
     expect(docsDrift(files) === null).toBe(driftWaarschuwing(files) === null);
   });
+
+  test.each([[['src/a.ts']], [['src/a.ts', 'src/b.ts']]])(
+    'same line as check:docs-drift, not only the same rule: %j',
+    (files) => {
+      expect(docsDrift(files)).toBe(`docs-drift: ${driftWaarschuwing(files) ?? ''}`);
+    },
+  );
 });
 
 describe('stop: docs-drift', () => {

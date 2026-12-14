@@ -24,8 +24,8 @@ function successfulChecks(): CheckRun[] {
   return [check(), check({ id: 101, name: 'gate:slow' })];
 }
 
-describe('checkProgress: werkelijk bewijs voor de huidige PR-commit', () => {
-  test('alle verplichte checks moeten op exact deze SHA afgerond en groen zijn', () => {
+describe('checkProgress: real evidence for the current PR commit', () => {
+  test('all required checks must be completed and green on exactly this SHA', () => {
     expect(checkProgress(successfulChecks(), REQUIRED)).toStrictEqual({
       state: 'success',
       lines: ['gate:fast: success', 'gate:slow: success'],
@@ -37,8 +37,8 @@ describe('checkProgress: werkelijk bewijs voor de huidige PR-commit', () => {
     { name: 'cancelled', latest: { id: 200, conclusion: 'cancelled' }, line: 'gate:fast: cancelled' },
     { name: 'timed_out', latest: { id: 200, conclusion: 'timed_out' }, line: 'gate:fast: timed_out' },
     { name: 'skipped', latest: { id: 200, conclusion: 'skipped' }, line: 'gate:fast: skipped' },
-    { name: 'afgerond zonder conclusie', latest: { id: 200, conclusion: null }, line: 'gate:fast: completed' },
-  ])('de nieuwste $name-run verslaat eerder groen, ongeacht invoervolgorde', ({ latest, line }) => {
+    { name: 'completed without a conclusion', latest: { id: 200, conclusion: null }, line: 'gate:fast: completed' },
+  ])('the newest $name run beats earlier green, whatever the input order', ({ latest, line }) => {
     const newest = check(latest);
     const expected = { state: 'failure', lines: [line, 'gate:slow: success'] };
 
@@ -46,20 +46,20 @@ describe('checkProgress: werkelijk bewijs voor de huidige PR-commit', () => {
     expect(checkProgress([newest, ...successfulChecks()], REQUIRED)).toStrictEqual(expected);
   });
 
-  test('een latere succesvolle rerun vervangt eerder rood op dezelfde SHA', () => {
+  test('a later successful rerun replaces earlier red on the same SHA', () => {
     const oldFailure = check({ id: 99, conclusion: 'failure' });
 
     expect(checkProgress([oldFailure, ...successfulChecks()], REQUIRED).state).toBe('success');
   });
 
-  test('een ontbrekende verplichte check blijft pending', () => {
+  test('a missing required check stays pending', () => {
     expect(checkProgress([check()], REQUIRED)).toStrictEqual({
       state: 'pending',
       lines: ['gate:fast: success', 'gate:slow: missing'],
     });
   });
 
-  test('zonder checks blijft de PR pending', () => {
+  test('without checks the PR stays pending', () => {
     expect(checkProgress([], REQUIRED)).toStrictEqual({
       state: 'pending',
       lines: ['gate:fast: missing', 'gate:slow: missing'],
@@ -67,7 +67,7 @@ describe('checkProgress: werkelijk bewijs voor de huidige PR-commit', () => {
   });
 
   test.each(['queued', 'in_progress', 'waiting', 'requested', 'pending'])(
-    'een nog niet afgeronde %s-check blijft pending',
+    'a %s check that has not completed yet stays pending',
     (status) => {
       const checks = [check({ status, conclusion: null }), check({ name: 'gate:slow' })];
 
@@ -78,7 +78,7 @@ describe('checkProgress: werkelijk bewijs voor de huidige PR-commit', () => {
     },
   );
 
-  test('een nieuwe lopende run maakt een eerder groene run opnieuw pending', () => {
+  test('a new running run makes an earlier green run pending again', () => {
     const newer = check({ id: 200, status: 'in_progress', conclusion: null });
 
     expect(checkProgress([...successfulChecks(), newer], REQUIRED)).toStrictEqual({
@@ -87,14 +87,14 @@ describe('checkProgress: werkelijk bewijs voor de huidige PR-commit', () => {
     });
   });
 
-  test('een rode verplichte check blijft failure wanneer een andere check nog ontbreekt', () => {
+  test('a red required check stays failure while another check is still missing', () => {
     expect(checkProgress([check({ conclusion: 'failure' })], REQUIRED)).toStrictEqual({
       state: 'failure',
       lines: ['gate:fast: failure', 'gate:slow: missing'],
     });
   });
 
-  test('groene checks op een vorige commit voldoen niet voor de huidige PR-head', () => {
+  test('green checks on a previous commit do not count for the current PR head', () => {
     const checks = successfulChecks().map((item) => ({ ...item, headSha: OTHER_SHA }));
 
     expect(checkProgress(checks, REQUIRED)).toStrictEqual({
@@ -103,13 +103,13 @@ describe('checkProgress: werkelijk bewijs voor de huidige PR-commit', () => {
     });
   });
 
-  test('een latere run op een andere SHA verandert het bewijs voor deze SHA niet', () => {
+  test('a later run on another SHA does not change the evidence for this SHA', () => {
     const otherHead = check({ id: 500, headSha: OTHER_SHA, conclusion: 'failure' });
 
     expect(checkProgress([...successfulChecks(), otherHead], REQUIRED).state).toBe('success');
   });
 
-  test('gelijkende checknamen vervangen geen exacte verplichte check', () => {
+  test('similar check names do not replace an exact required check', () => {
     const checks = [check({ name: 'gate:fast-extra' }), check({ name: 'gate:slow' })];
 
     expect(checkProgress(checks, REQUIRED)).toStrictEqual({
@@ -118,7 +118,7 @@ describe('checkProgress: werkelijk bewijs voor de huidige PR-commit', () => {
     });
   });
 
-  test.each([1, 15367, 15369])('gelijknamige app-id %s is een failure', (appId) => {
+  test.each([1, 15367, 15369])('same-name app id %s is a failure', (appId) => {
     const checks = [check({ appId }), check({ name: 'gate:slow' })];
 
     expect(checkProgress(checks, REQUIRED)).toStrictEqual({
@@ -127,13 +127,13 @@ describe('checkProgress: werkelijk bewijs voor de huidige PR-commit', () => {
     });
   });
 
-  test('een vervalste gelijknamige check wordt ook naast een echte groene check geweigerd', () => {
+  test('a forged same-name check is refused even next to a real green check', () => {
     const forged = check({ id: 50, appId: 1 });
 
     expect(checkProgress([forged, ...successfulChecks()], REQUIRED).state).toBe('failure');
   });
 
-  test('een niet-verplichte rode check blokkeert de vereiste groene checks niet', () => {
+  test('a red check that is not required does not block the required green checks', () => {
     const optional = check({ name: 'optional', conclusion: 'failure', appId: 1 });
 
     expect(checkProgress([...successfulChecks(), optional], REQUIRED).state).toBe('success');
@@ -145,7 +145,7 @@ describe('checkProgress: werkelijk bewijs voor de huidige PR-commit', () => {
     { names: REQUIRED.names, sha: 'a'.repeat(39) },
     { names: REQUIRED.names, sha: 'a'.repeat(41) },
     { names: REQUIRED.names, sha: 'g'.repeat(40) },
-  ])('ongeldige verplichte checks of SHA leveren geen voortgangsbewijs', (required) => {
+  ])('invalid required checks or SHA give no progress evidence', (required) => {
     expect(() => checkProgress(successfulChecks(), required)).toThrow();
   });
 });

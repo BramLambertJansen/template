@@ -51,21 +51,21 @@ function rolhekEntry(): unknown {
   );
 }
 
-test('rolhek-dicht/AC-1: de PreToolUse-entry van het rolhek heeft onFailure "block" op hooks[0]', () => {
+test('rolhek-dicht/AC-1: the PreToolUse entry of the role gate has onFailure "block" on hooks[0]', () => {
   const eerste = lijst(child(rolhekEntry(), 'hooks'))[0];
 
   expect(commandOf(eerste)).toContain(ROLHEK);
   expect(child(eerste, 'onFailure')).toBe('block');
 });
 
-test('rolhek-dicht/AC-1: de test ziet hook-objecten onder elk event, ook buiten PreToolUse', () => {
+test('rolhek-dicht/AC-1: the test sees hook objects under every event, also outside PreToolUse', () => {
   const events = new Set(alleHooks().map((plek) => plek.event));
 
   for (const event of ['PreToolUse', 'PostToolUse', 'Stop', 'SubagentStop', 'SessionStart', 'Notification'])
     expect(events).toContain(event);
 });
 
-test('rolhek-dicht/AC-1: geen ander hook-object, onder welk event ook, heeft de sleutel onFailure', () => {
+test('rolhek-dicht/AC-1: no other hook object, under any event, has the key onFailure', () => {
   const plekken = alleHooks();
   const rolhek = plekken.filter((plek) => plek.event === 'PreToolUse' && plek.command.includes(ROLHEK));
   const anderMet = plekken
@@ -77,6 +77,6 @@ test('rolhek-dicht/AC-1: geen ander hook-object, onder welk event ook, heeft de 
   expect(anderMet).toStrictEqual([]);
 });
 
-test('rolhek-dicht/AC-1: de entry zelf (naast hooks) draagt geen onFailure', () => {
+test('rolhek-dicht/AC-1: the entry itself (beside hooks) carries no onFailure', () => {
   expect(hasKey(rolhekEntry(), 'onFailure')).toBe(false);
 });
