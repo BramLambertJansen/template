@@ -136,12 +136,15 @@ export function bucketCompare(oldText, newText, prefixes = []) {
         );
   const before = canonical(buckets(oldText));
   const after = canonical(buckets(newText));
-  return BUCKETS.flatMap(([name]) => {
-    const removed = surplus(before.get(name) ?? [], after.get(name) ?? []);
-    const added = surplus(after.get(name) ?? [], before.get(name) ?? []);
-    if (removed.length === 0 && added.length === 0) return [];
-    return [[`${name}:`, ...removed.map((item) => `-${item}`), ...added.map((item) => `+${item}`)].join(' ')];
-  });
+  return BUCKETS.flatMap(([name]) => bucketDifference(name, before.get(name) ?? [], after.get(name) ?? []));
+}
+
+/** @param {string} name @param {readonly string[]} before @param {readonly string[]} after */
+export function bucketDifference(name, before, after) {
+  const removed = surplus(before, after);
+  const added = surplus(after, before);
+  if (removed.length === 0 && added.length === 0) return [];
+  return [[`${name}:`, ...removed.map((item) => `-${item}`), ...added.map((item) => `+${item}`)].join(' ')];
 }
 
 // --- B2 -----------------------------------------------------------------------------------------------------------------

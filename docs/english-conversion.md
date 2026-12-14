@@ -278,6 +278,10 @@ translation part; part B is the pilot on Sonnet, and the other translation parts
 
 - [ ] Comments per area (A4).
 
+Keep measurements in comments verbatim (D10). The comment reference check compares the spelling and count of each
+number with `s`, `ms`, `px`, `%`, `rem` or `em` per file, including decimal punctuation and spacing. For example, changing
+`0,5 s` to `0.5 s` fails even though the Markdown check treats those numbers as equal.
+
 Each PR ticks its own line with the test file that proves it; the last part also ticks the phase box.
 
 - [x] Part A: A4 for `.sql`, `#`, `.css` and `.html` files, more directives, comment references and change markers; comment units in
