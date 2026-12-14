@@ -158,7 +158,7 @@ function emailAndPasswordOptions(config: AuthConfig, database: Pool, mailing: Ma
 }
 
 // database: a pg pool as auth_service (search_path better_auth, only DML on that schema, ADR 0041).
-export function createAuthOptions(config: AuthConfig, database: Pool) {
+export function createAuthOptions(config: AuthConfig, database: Pool, guardPool: Pool) {
   const mailing = createMailing(config);
   const lifecycle = createAccountLifecycle(database, config.loginRequiresMfa);
   return {
@@ -205,7 +205,7 @@ export function createAuthOptions(config: AuthConfig, database: Pool) {
       claimOnce: createClaimOnce(database),
       resetSessionBump: createResetSessionBump(database),
     }),
-    databaseHooks: createDatabaseHooks(lifecycle, createInviteeGuard(database)),
+    databaseHooks: createDatabaseHooks(lifecycle, createInviteeGuard(guardPool)),
     plugins: [twoFactor({ issuer: new URL(config.origin).hostname })],
     telemetry: { enabled: false },
   } satisfies BetterAuthOptions;

@@ -27,7 +27,7 @@ type Step =
 // email address and a wrong password); an invitation link gives one message for expired, used or unknown.
 export function authErrorCode(step: Step, failure: AuthFailure): string {
   if (failure.status === 429) return 'RATE_LIMITED';
-  if (failure.status >= 500) return 'INTERNAL_ERROR';
+  if (failure.status >= 500) return serverErrorCode(step, failure);
   // Refused before Better Auth (other origin, ADR 0041): never disguise it as "wachtwoord klopt niet".
   if (failure.code === 'CSRF_REJECTED') return 'CSRF_REJECTED';
   if (step === 'verifyTotp') return failure.code === 'INVALID_TWO_FACTOR_COOKIE' ? 'UNAUTHENTICATED' : 'INVALID_TOTP';
@@ -155,3 +155,9 @@ export function createAuthApi(baseURL: string) {
 }
 
 export type AuthApi = ReturnType<typeof createAuthApi>;
+
+function serverErrorCode(step: Step, failure: AuthFailure): string {
+  if (failure.status === 503 && failure.code === 'AUTH_BUSY' && (step === 'setPassword' || step === 'resetPassword'))
+    return 'AUTH_BUSY';
+  return 'INTERNAL_ERROR';
+}

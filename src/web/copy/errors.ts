@@ -10,6 +10,7 @@ export const errorTexts = {
   ...coreErrorTexts,
   INVALID_CREDENTIALS: 'E-mailadres of wachtwoord klopt niet.',
   INVALID_TOTP: 'Deze code klopt niet. Probeer het opnieuw.',
+  AUTH_BUSY: 'Het lukt nu even niet. Probeer het over een minuut opnieuw.',
   INVITATION_INVALID: 'Deze uitnodiging is verlopen of al gebruikt. Vraag een nieuwe aan.',
   ALREADY_ACTIVE: 'Dit account is al actief. Een nieuwe uitnodiging is niet nodig.',
   LAST_ADMIN: 'Er moet minstens één beheerder overblijven.',

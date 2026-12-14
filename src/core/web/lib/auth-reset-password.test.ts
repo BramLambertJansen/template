@@ -30,3 +30,11 @@ describe('authErrorCode: nieuw wachtwoord via een resetlink (stap resetPassword)
     expect(authErrorCode('setPassword', { status: 400, code: 'PASSWORD_TOO_SHORT' })).toBe('VALIDATION');
   });
 });
+
+test('accounts/AC-28: only a busy password link gets the retry message', () => {
+  const busy = { status: 503, code: 'AUTH_BUSY' };
+  expect(authErrorCode('setPassword', busy)).toBe('AUTH_BUSY');
+  expect(authErrorCode('resetPassword', busy)).toBe('AUTH_BUSY');
+  expect(authErrorCode('signIn', busy)).toBe('INTERNAL_ERROR');
+  expect(authErrorCode('setPassword', { status: 503 })).toBe('INTERNAL_ERROR');
+});

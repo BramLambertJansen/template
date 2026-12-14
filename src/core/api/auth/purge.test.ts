@@ -46,6 +46,7 @@ describe('rate limit of Better Auth', () => {
         appName: 'Example',
       },
       pool,
+      pool,
     );
 
     expect(options.rateLimit).toMatchObject({

@@ -5,6 +5,7 @@ test('the app codes from spec accountbeheer are in the register', () => {
   for (const code of [
     'INVALID_CREDENTIALS',
     'INVALID_TOTP',
+    'AUTH_BUSY',
     'INVITATION_INVALID',
     'ALREADY_ACTIVE',
     'LAST_ADMIN',

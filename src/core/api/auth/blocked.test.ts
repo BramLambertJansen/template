@@ -55,6 +55,7 @@ describe('session.create.before (refuseBlockedUser)', () => {
   const options = createAuthOptions(
     { origin: 'http://localhost:5173', secret: 'x'.repeat(40), sendInvitation: () => Promise.resolve() },
     unsafeCast<Pool>({}, 'createAuthOptions opens no connection itself'),
+    unsafeCast<Pool>({}, 'createAuthOptions opens no connection itself'),
   );
   const before = options.databaseHooks.session.create.before;
   const contextFor = (user: object | null) => ({
