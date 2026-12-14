@@ -55,12 +55,12 @@ export function createInviteeGuard(database: Pool) {
     const found = await database
       .query('select 1 from better_auth."user" where id = $1 for key share', [account.userId])
       .catch((error: unknown) => {
-        // pg-pool queue timeouts have no SQLSTATE. Postgres uses 57014 for statement_timeout.
+        // pg-pool queue timeouts have no SQLSTATE. Postgres reports statement_timeout (57014) or an earlier lock_timeout (55P03).
         if (
           error instanceof Error &&
           (error.message === 'timeout exceeded when trying to connect' ||
             error.message === 'Connection terminated due to connection timeout' ||
-            ('code' in error && error.code === '57014'))
+            ('code' in error && (error.code === '57014' || error.code === '55P03')))
         ) {
           throw new APIError('SERVICE_UNAVAILABLE', { code: 'AUTH_BUSY', message: 'Please retry in a minute.' });
         }

@@ -21,8 +21,11 @@ const AUTH_CONNECT_TIMEOUT_MS = 10_000;
 
 // accounts/AC-28: the transaction already holds an auth connection when it calls the guard.
 export function createInviteePool(databaseUrl: string) {
+  // pg gives URL parameters precedence over pool settings. Keep the guard bound local to this pool.
+  const guardUrl = new URL(databaseUrl);
+  guardUrl.searchParams.delete('statement_timeout');
   const pool = new pg.Pool({
-    connectionString: databaseUrl,
+    connectionString: guardUrl.href,
     max: 2,
     connectionTimeoutMillis: 1000,
     statement_timeout: 2000,

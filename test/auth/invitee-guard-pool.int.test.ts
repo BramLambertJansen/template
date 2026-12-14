@@ -197,22 +197,32 @@ describe('invitee guard and the auth pool (issue 1348)', () => {
     TEST_TIMEOUT_MS,
   );
 
-  test(
-    'accounts/AC-28: waiting for a locked user returns AUTH_BUSY and the invitation can be retried',
-    async () => {
+  test.each([
+    ['statement_timeout', '12000'],
+    ['lock_timeout', '500'],
+  ] as const)(
+    'accounts/AC-28: waiting for a locked user with %s=%s returns AUTH_BUSY and the invitation can be retried',
+    async (key, value) => {
       const { token, userId } = await invite();
-      const lock = await acceptPool.connect();
+      const url = new URL(required('AUTH_DATABASE_URL'));
+      url.searchParams.set(key, value);
+      const server = createAuth({ ...authConfig, databaseUrl: url.href });
       try {
-        await lock.query('begin');
-        const result = await lock.query('select id from better_auth."user" where id = $1 for update', [userId]);
-        expect(result.rowCount).toBe(1);
-        const busy = await accept(token, 5, auth);
-        expect(busy).toMatchObject({ status: 503, body: { code: 'AUTH_BUSY' } });
-        expect(busy.ms).toBeLessThan(BOUND_MS);
+        const lock = await acceptPool.connect();
+        try {
+          await lock.query('begin');
+          const result = await lock.query('select id from better_auth."user" where id = $1 for update', [userId]);
+          expect(result.rowCount).toBe(1);
+          const busy = await accept(token, 5, server);
+          expect(busy).toMatchObject({ status: 503, body: { code: 'AUTH_BUSY' } });
+          expect(busy.ms).toBeLessThan(BOUND_MS);
+        } finally {
+          lock.release(true);
+        }
+        expect((await accept(token, 6, server)).status).toBe(200);
       } finally {
-        lock.release(true);
+        await server.closePool();
       }
-      expect((await accept(token, 6, auth)).status).toBe(200);
     },
     TEST_TIMEOUT_MS,
   );
