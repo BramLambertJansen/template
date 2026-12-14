@@ -87,6 +87,11 @@ The code blocks in `docs/**` and `.claude/skills/**` also go through the role ga
   one side whole included, while a clean merge of nearby lines from both sides is not (english-conversion-tools AC-31,
   spec english-conversion-strings, Check rule 5; `scripts/kit/invariance.mjs`). A conflict also stops
   `bijhalen.mjs main`, so the same first step comes before it.
+  After restoring the lines, run `pnpm check:invariance origin/main..HEAD`. For files taken whole in the commit
+  immediately before the merge, inspect each `review merge recovery` note against the old commit and hunk it names
+  (lesson #1406). Restore missing edits and rerun. The check compares added and removed text lines per file, including
+  repeated lines. A rewrite can trigger a note and an identical line elsewhere can mask a loss, so review the diff
+  even on exit 0.
   `git checkout --theirs` is no substitute: it does nothing for a file that git merged without a conflict.
 - The sandbox cannot write `.claude/skills`, `.claude/agents`, `.claude/hooks`, `.claude/settings.json` and `.claude/settings.local.json`
   (`docs/ENVIRONMENT.md`, "Grens van de sandbox"; `.claude/agents` in the cloud, lessons #789 and #895). If `main` changes something there,
