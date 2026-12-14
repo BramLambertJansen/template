@@ -3,11 +3,11 @@
 **Future proposal v0.6 · 14 December 2026 · Awaiting triage**
 
 This plan records a proposed direction. It grants no permissions, changes no priorities and approves no implementation.
-The [framework](../framework.md), accepted decisions and [roadmap](../roadmap.md) remain authoritative.
+The [framework](../../framework.md), accepted decisions and [roadmap](../../roadmap.md) remain authoritative.
 
 **Decision requested.** After the English conversion, should we ship a small, reversible workflow improvement before
 building the ST-09 trial app? The current roadmap puts the trial first. Resolve D7 through the existing decision process
-before changing that order. Respect the freeze through phase 9 of [ADR 0116](../template/adr/0116-english-as-repository-language.md).
+before changing that order. Respect the freeze through phase 9 of [ADR 0116](../../template/adr/0116-english-as-repository-language.md).
 
 **First release.** A user can start with a short request. A fresh session can continue the task without asking the
 user to repeat decisions. It can find one previously verified solution, show the checks that still apply and stop
@@ -26,7 +26,7 @@ Repeat the measurements on one post-conversion commit before comparing variants.
 
 - The template already has light and full routes, living specifications, acceptance criteria (ACs), tests,
   review, CI and a bounded correction loop. R-WORK-14 already defines handover content. Start there.
-- The [reading path](../../scripts/kit/leespad.mjs) measured 116,295 bytes for a feature, 28,044 for a light fix
+- The [reading path](../../../scripts/kit/leespad.mjs) measured 116,295 bytes for a feature, 28,044 for a light fix
   and 37,347 for review. The warning thresholds were 88, 22 and 34 KiB respectively. AGENTS.md used 8,834 of
   9,216 bytes. These figures include Claude-specific inputs. Measure actual tokens separately for each runtime.
   A packet must eventually replace redundant reading to earn its upkeep.
@@ -37,7 +37,7 @@ Repeat the measurements on one post-conversion commit before comparing variants.
   These observations do not establish which workflow improves outcomes.
 - The inspected GitHub configuration required ten checks and zero approvals. New Codex and shared skill paths had
   weaker write restrictions than Claude settings. Verify current protections before loading new instructions.
-  Review [earlier adoption research](../reviews/2026-11-18-overnameplan-agentic.md) and [the review of assumptions](../reviews/2026-12-01-solidificeren.md).
+  Review [earlier adoption research](../../reviews/2026-11-18-overnameplan-agentic.md) and [the review of assumptions](../../reviews/2026-12-01-solidificeren.md).
 
 ## From a short request to working software
 
@@ -82,11 +82,11 @@ current relationship on the server. A generic workflow engine would need a separ
 
 For changes to permissions, sensitive data, integrations or trust boundaries, record the asset, possible misuse,
 control and positive and negative tests alongside the ACs. Use [OWASP threat modeling](https://owasp.org/www-community/Threat_Modeling)
-and relevant [ASVS](https://github.com/OWASP/ASVS) requirements. Reuse the [security review](../../.claude/skills/security-review/SKILL.md)
+and relevant [ASVS](https://github.com/OWASP/ASVS) requirements. Reuse the [security review](../../../.claude/skills/security-review/SKILL.md)
 and existing checks for ownership, database isolation, authentication, sessions, secrets, audit and rate limits.
 
 Agree on the primary task and visual direction per app. Show two variants for consequential choices. Use the
-[existing catalogue](../design-system-catalogue.md) and [screen workflow](../../.claude/skills/nieuw-scherm/SKILL.md).
+[existing catalogue](../../design-system-catalogue.md) and [screen workflow](../../../.claude/skills/nieuw-scherm/SKILL.md).
 Propose a missing variant before adding a second component family. Compare the same task and content across designs.
 Observe wrong turns, completion time, explanations needed and user preference. Check hierarchy, copy, keyboard,
 focus, contrast and loading, empty, error and success states. Keep axe and screenshots at 375 and 1280 px.
@@ -112,13 +112,13 @@ packet on a clean commit. Compare it with R-WORK-14 before automating anything.
 | Sources | Exact critical excerpts, relevant symbols, one working example, verified lessons, omissions and paths to more detail |
 | Return | Changed files, checks actually run, failures, open risks, missing facts and the next concrete action |
 
-Use Git, TypeScript definitions, references and imports plus the [facts command](../../scripts/kit/feiten.mjs)
+Use Git, TypeScript definitions, references and imports plus the [facts command](../../../scripts/kit/feiten.mjs)
 to locate the contract, implementation and tests. Give testers requirements and fixtures, developers interfaces and
 examples, reviewers the original criteria and actual diff. Deduplicate logs and search results while retaining errors,
 counts, exit codes and originals. Keep security rules, evidence and exact requirements intact. Reserve space for
 tools and verification. Split the task if mandatory context does not fit.
 
-The [review packet](../../scripts/kit/reviewpakket.mjs) covers committed changes and warns about a dirty tree.
+The [review packet](../../../scripts/kit/reviewpakket.mjs) covers committed changes and warns about a dirty tree.
 Block claims of complete handover on a mismatch. Test changed and untracked files separately before supporting them,
 including safe transfer of actual changes between machines. Regenerate stale material after a changed commit,
 policy, spec or integration. The same inputs should produce the same packet.
