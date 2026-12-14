@@ -1,5 +1,5 @@
 // Reads GitHub read-only, through gh. The outcome comes from GitHub, not from a PR body or a local evidence file.
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import path from 'node:path';
 
 // Only absolute PATH entries without `node_modules/.bin` are kept, so a planted `gh` cannot supply the GitHub responses:
@@ -95,16 +95,37 @@ export function parsePullRequest(raw) {
 export function jobLog(repository, jobId) {
   if (!Number.isSafeInteger(jobId) || jobId <= 0) throw new Error('Invalid job id');
   const endpoint = `${repoPath(repository)}/actions/jobs/${String(jobId)}/logs`;
-  try {
-    return execFileSync('gh', ['api', endpoint], {
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-      maxBuffer: 64 * 1024 * 1024,
-      env: ZONDER_BIN,
-    });
-  } catch {
-    throw new Error(`GitHub log is not readable: ${endpoint}`);
+  const args = ['api', endpoint];
+  let result = readLog(args);
+  if (!result.error && result.status === 1 && result.stderr.replace(/\r?\n$/, '') === ESCAPE_REFUSAL) {
+    result = readLog([...args, '--allow-escape-sequences']);
   }
+  if (result.error || result.status !== 0) throw new Error('GitHub log is not readable: ' + endpoint);
+  return safeLog(result.stdout);
+}
+
+const ESCAPE_REFUSAL =
+  'the response contains terminal escape sequences; pass --allow-escape-sequences to output it anyway';
+
+/** @param {string[]} args */
+function readLog(args) {
+  return spawnSync('gh', args, {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+    maxBuffer: 64 * 1024 * 1024,
+    env: ZONDER_BIN,
+  });
+}
+
+// Keep only numeric SGR sequences and normal log whitespace, including on older gh versions (#1287).
+const LOG_CONTROLS = new RegExp(String.fromCharCode(27) + '\\[[0-9;]*m|\\r\\n|\\p{Cc}', 'gu');
+
+/** @param {string} text */
+function safeLog(text) {
+  return text.replace(LOG_CONTROLS, (part) => {
+    if (part.length > 1 || part === '\n' || part === '\t') return part;
+    return '\\x' + part.charCodeAt(0).toString(16).padStart(2, '0');
+  });
 }
 
 /** @param {string} repository @param {number} number */
