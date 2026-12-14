@@ -2,29 +2,16 @@ import { betterAuth } from 'better-auth';
 import pg from 'pg';
 import { afterAll, afterEach, describe, expect, test } from 'vitest';
 import { invitationMail } from '../../src/api/mail/invitation.ts';
+import { createInviteePool } from '../../src/core/api/auth/auth.ts';
 import { createAuth } from '../../src/core/api/auth/index.ts';
 import { type AuthConfig, createAuthOptions } from '../../src/core/api/auth/options.ts';
 import { createSmtpMailer } from '../../src/core/api/mail/smtp.ts';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { APP_ORIGIN, inviteAndSend, latestMailTo, required, tokenFrom } from './harness.ts';
 
-// Reproduction of issue #1348 (red test, no fix): createInviteeGuard (revoke-invitation.ts) runs database.query on the same
-// pool while Better Auth's transaction already holds one connection (databaseHooks.account.create.before, options.ts).
-// With N simultaneous acceptances on a pool of N connections every request holds one connection and waits for a second.
-// Postgres sees no cycle; the requests only fail when the acquire timeout (10 s, auth.ts) expires.
-//
-// Faithful to production: createAuth with the real pool (AUTH_POOL_SIZE = 3, connectionTimeoutMillis 10_000), real Better
-// Auth, real auth_service role, real Postgres (R-TEST-01, `pnpm test:db`). Accepting an invitation = setting the password
-// through the reset-password link (ADR 0043). The invitation is delivered over real SMTP to Mailpit and the token is read
-// from the delivered mail, like the other auth integration tests (test/auth/harness.ts).
-//
-// Deterministic: the invitations are made with createAuth (own pool). The acceptances go through a second Better Auth
-// instance built from the same createAuthOptions on an instrumented pool (same options as createAuth) whose query() makes
-// every guard call (`for key share`) wait at a barrier until min(N, POOL_SIZE) guard calls have arrived. A guard only runs
-// inside Better Auth's transaction, so at that moment that many transactions each hold a pool connection; releasing the
-// barrier makes every guard ask for a second connection while the pool is exhausted (N = 3 and N = 4 starve, N = 2 keeps one
-// connection free). For N = 4 only 3 transactions can ever hold a connection, so the barrier is sized at the pool size and
-// the 4th guard (which arrives later, if at all) finds the barrier already open.
+// CHANGED (accounts/AC-28): hold the real guard queries until all three auth connections are in use.
+// A fourth request can join only once one transaction completes. The independent pool must make progress
+// while every auth connection is occupied. The locked-row case exercises createAuth's production wiring.
 const POOL_SIZE = 3;
 const POOL_CONNECT_TIMEOUT_MS = 10_000;
 // Safety net, shorter than the test timeout: a wrong barrier size fails the test instead of hanging it.
@@ -80,30 +67,17 @@ const barrier = {
   },
 };
 
-// Connections that Postgres ended while a starved transaction was idle; kept only so a failure can be diagnosed.
-const killedConnections: Error[] = [];
-function swallowKilledConnection(error: Error): void {
-  killedConnections.push(error);
-}
+const acceptPool = new pg.Pool({
+  connectionString: required('AUTH_DATABASE_URL'),
+  max: POOL_SIZE,
+  connectionTimeoutMillis: POOL_CONNECT_TIMEOUT_MS,
+  keepAlive: true,
+  keepAliveInitialDelayMillis: 10_000,
+  application_name: 'auth-guard-pool-test',
+});
 
-// Same pool options as createAuth (src/core/api/auth/auth.ts); only query() is wrapped, the query itself is the real one.
 function createInstrumentedPool(): pg.Pool {
-  const pool = new pg.Pool({
-    connectionString: required('AUTH_DATABASE_URL'),
-    max: POOL_SIZE,
-    connectionTimeoutMillis: POOL_CONNECT_TIMEOUT_MS,
-    keepAlive: true,
-    keepAliveInitialDelayMillis: 10_000,
-    application_name: 'auth-guard-pool-test',
-  });
-  // The starved transactions sit idle in a transaction until Postgres ends them (idle-in-transaction timeout, 25P03), which
-  // is part of the damage this test reproduces. A connection killed that way emits 'error' on its client (checked out) or on
-  // the pool (idle); without a listener pg raises an uncaught exception that fails the whole run. createAuth registers the
-  // pool listener too (auth.ts); the per-client one is needed because the killed connections are checked out.
-  pool.on('error', swallowKilledConnection);
-  pool.on('connect', (client) => {
-    client.on('error', swallowKilledConnection);
-  });
+  const pool = createInviteePool(required('AUTH_DATABASE_URL'));
   const original = unsafeCast<(...args: unknown[]) => Promise<unknown>>(
     Reflect.get(pool, 'query'),
     'pg.Pool.query is overloaded; the wrapper forwards its arguments untouched',
@@ -117,14 +91,14 @@ function createInstrumentedPool(): pg.Pool {
   return pool;
 }
 
-const acceptPool = createInstrumentedPool();
-const acceptAuth = betterAuth(createAuthOptions(authConfig, acceptPool));
+const guardPool = createInstrumentedPool();
+const acceptAuth = betterAuth(createAuthOptions(authConfig, acceptPool, guardPool));
 
 afterAll(async () => {
   barrier.disarm();
   const context = await auth.$context;
   await Promise.allSettled(createdUserIds.map((userId) => context.internalAdapter.deleteUser(userId)));
-  await acceptPool.end();
+  await Promise.all([acceptPool.end(), guardPool.end()]);
   await auth.closePool();
 }, TEST_TIMEOUT_MS);
 
@@ -140,21 +114,22 @@ async function invite(): Promise<{ userId: string; token: string }> {
 interface Outcome {
   readonly status: number | 'error';
   readonly ms: number;
+  readonly body?: unknown;
 }
 
-async function accept(token: string, ipSuffix: number): Promise<Outcome> {
+async function accept(token: string, ipSuffix: number, server = acceptAuth): Promise<Outcome> {
   const started = Date.now();
   const headers = new Headers({ 'content-type': 'application/json', origin, 'sec-fetch-site': 'same-origin' });
   headers.set(clientIpHeader, `10.77.${String(Date.now() % 250)}.${String(ipSuffix)}`);
   try {
-    const response = await acceptAuth.handler(
+    const response = await server.handler(
       new Request(`${origin}/api/auth/reset-password`, {
         method: 'POST',
         headers,
         body: JSON.stringify({ token, newPassword: PASSWORD }),
       }),
     );
-    return { status: response.status, ms: Date.now() - started };
+    return { status: response.status, body: await response.json(), ms: Date.now() - started };
   } catch {
     return { status: 'error', ms: Date.now() - started };
   }
@@ -190,6 +165,7 @@ afterEach(async () => {
 
 async function expectAllAccepted(count: number): Promise<void> {
   const outcomes = await acceptSimultaneously(count);
+  expect(barrier.open).toBe(true);
   expect(outcomes.map((outcome) => outcome.status)).toStrictEqual(Array.from({ length: count }, () => 200));
   expect(Math.max(...outcomes.map((outcome) => outcome.ms))).toBeLessThan(BOUND_MS);
 }
@@ -203,19 +179,72 @@ describe('invitee guard and the auth pool (issue 1348)', () => {
     TEST_TIMEOUT_MS,
   );
 
-  // AC-1 and AC-2 are expected to fail until the fix for issue 1348 lands; the build PR turns test.fails back into test.
-  test.fails(
-    'invitee-guard-pool/AC-1: pool size simultaneous acceptances all finish within the bound (no starvation)',
+  // CHANGED (accounts/AC-28): the former starvation reproduction must now pass.
+  test(
+    'accounts/AC-28: pool size simultaneous acceptances all finish within the bound (no starvation)',
     async () => {
       await expectAllAccepted(POOL_SIZE);
     },
     TEST_TIMEOUT_MS,
   );
 
-  test.fails(
-    'invitee-guard-pool/AC-2: pool size + 1 simultaneous acceptances all finish within the bound (no starvation)',
+  // CHANGED (accounts/AC-28): the former starvation reproduction must now pass.
+  test(
+    'accounts/AC-28: pool size + 1 simultaneous acceptances all finish within the bound (no starvation)',
     async () => {
       await expectAllAccepted(POOL_SIZE + 1);
+    },
+    TEST_TIMEOUT_MS,
+  );
+
+  test.each([
+    ['statement_timeout', '12000'],
+    ['lock_timeout', '500'],
+  ] as const)(
+    'accounts/AC-28: waiting for a locked user with %s=%s returns AUTH_BUSY and the invitation can be retried',
+    async (key, value) => {
+      const { token, userId } = await invite();
+      const url = new URL(required('AUTH_DATABASE_URL'));
+      url.searchParams.set(key, value);
+      const server = createAuth({ ...authConfig, databaseUrl: url.href });
+      try {
+        const lock = await acceptPool.connect();
+        try {
+          await lock.query('begin');
+          const result = await lock.query('select id from better_auth."user" where id = $1 for update', [userId]);
+          expect(result.rowCount).toBe(1);
+          const busy = await accept(token, 5, server);
+          expect(busy).toMatchObject({ status: 503, body: { code: 'AUTH_BUSY' } });
+          expect(busy.ms).toBeLessThan(BOUND_MS);
+        } finally {
+          lock.release(true);
+        }
+        expect((await accept(token, 6, server)).status).toBe(200);
+      } finally {
+        await server.closePool();
+      }
+    },
+    TEST_TIMEOUT_MS,
+  );
+
+  test(
+    'accounts/AC-28: an exhausted guard pool returns AUTH_BUSY and the invitation can be retried',
+    async () => {
+      const { token } = await invite();
+      const first = await guardPool.connect();
+      try {
+        const second = await guardPool.connect();
+        try {
+          const busy = await accept(token, 7);
+          expect(busy).toMatchObject({ status: 503, body: { code: 'AUTH_BUSY' } });
+          expect(busy.ms).toBeLessThan(BOUND_MS);
+        } finally {
+          second.release();
+        }
+      } finally {
+        first.release();
+      }
+      expect((await accept(token, 8)).status).toBe(200);
     },
     TEST_TIMEOUT_MS,
   );

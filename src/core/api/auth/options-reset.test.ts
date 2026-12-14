@@ -60,7 +60,7 @@ function fixture(options: { credential?: boolean; updated?: boolean; mail?: bool
     appName: 'Voorbeeld',
     ...(mail ? { sendMail } : {}),
   };
-  const sendResetPassword = createAuthOptions(config, pool).emailAndPassword.sendResetPassword;
+  const sendResetPassword = createAuthOptions(config, pool, pool).emailAndPassword.sendResetPassword;
   type Arg = Parameters<typeof sendResetPassword>[0];
   const send = (token: string) =>
     sendResetPassword(unsafeCast<Arg>({ user: USER, url: '', token }, 'test: only user and token are read'));

@@ -70,8 +70,9 @@ According to the recommendation of OV-1 (one new migration; protected-path chang
   that read waits for an open revocation and then does not find the user → `APIError` `BAD_REQUEST` `INVALID_TOKEN`, also when the revoking began
   during the hashing). Only a revocation that locks and commits between the end of that read and the insert still gives a 23503 (500); accepted.
   Build: the pool is in the closure of `createAuth`; `createAuth` hangs `revokeInvitation` on `Auth`, like `claimOnce`
-  (`src/core/api/auth/auth.ts`); `invitations.ts` and `src/api/services.ts` call it. The hook read builds `createAuthOptions` from its
-  `database` parameter in the database hooks, like `createClaimOnce(database)`. The same pool, not a second one.
+  (`src/core/api/auth/auth.ts`); `invitations.ts` and `src/api/services.ts` call it. The guard uses a dedicated pool of two connections per process
+  with a 1 s acquisition timeout and 2 s statement timeout. Either timeout rolls back acceptance and returns
+  HTTP 503 `AUTH_BUSY`. The user can retry with the same link.
   `:id` via `accountIdInput` (contract, min 1, max `MAX_ID_LENGTH`), validated by `defineRoute` before the handler; invalid → `VALIDATION`.
   Order in the route, like `reinviteRoute`: first the audit row `core.account.revoke` in the route transaction, then the service. If the
   route commit fails after the service, the account is gone without an audit row (known gap, as with inviting; ADR 0051, R-DB-15).
@@ -272,9 +273,8 @@ showing the number of remaining recovery codes (`/view-backup-codes` is server-s
 
 ## Invitee guard and auth pool starvation (issue #1348)
 
-Status of this section: proposed, with the owner's answers of 2026-12-11 recorded (OV-8: option D with B's error; OV-9:
-`AUTH_BUSY`, 503; both below). The rest of this spec stays approved; the owner's merge of this PR confirms the choice.
-Nothing here is built. The build follows in a later PR (risk work: auth, separate tester).
+Implemented option D with B’s error (OV-8 and OV-9, 2026-12-11). The reproduction and alternatives below describe
+the original implementation and the decision behind the change.
 
 ### Goal
 
@@ -395,7 +395,7 @@ is the owner's (OV-8).
 - **accounts/AC-28** — Given an `auth_service` pool of 3 connections and four invitees with valid links, when all four
   set their password at the same time, then every request ends within the guard's bound (account created, or the
   refusal of OV-9 with the token still valid); with three at the same time on that pool, all three accounts are created.
-  Test: `test/auth/invitee-guard-pool.int.test.ts` (new)
+  Test: `test/auth/invitee-guard-pool.int.test.ts`
 
 ### Edge cases
 
@@ -419,10 +419,7 @@ insert (already accepted under Routes).
 
 ### Test plan
 
-- Run `test/auth/invitee-guard-pool.int.test.ts` (new) on `main` first: with the barrier, `AC-1` (3 at once) and `AC-2`
-  (4 at once) must fail as `test.fails` and `control` (2 at once) must pass; the build flips `test.fails` to `test`.
-  Its test names use `invitee-guard-pool/AC-n` (not `accounts/AC-28`, because AC-28 is only proposed); the build renames
-  them to `accounts/AC-28`.
+- Run `test/auth/invitee-guard-pool.int.test.ts` with two, three and four concurrent acceptances.
 - Keep Test plan (d) and (e) above green for the chosen option (for A1: (d) shows whether the lock can go).
 - For B and D: a test where the guard pool is exhausted gives the OV-9 refusal, and the token works afterwards.
 
