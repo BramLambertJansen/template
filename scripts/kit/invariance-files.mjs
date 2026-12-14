@@ -5,7 +5,7 @@
 //                       and the references in the comment text (bucketCompare, B1) equal
 //   fileComments        one entry per comment block (a run of line comments on consecutive lines, or one block comment)
 //   directiveChanges    the shared difference lines of a directive list, also used by A4 for code
-import { bucketCompare } from './invariance-markdown.mjs';
+import { bucketCompare, bucketDifference } from './invariance-markdown.mjs';
 import { commentFileType, commentRanges } from './invariance-scan.mjs';
 
 export { commentFileType };
@@ -102,6 +102,12 @@ export function directiveChanges(before, after) {
   ];
 }
 
+// D10 keeps measurements verbatim even where B1 normalizes decimal separators (lesson #1273).
+/** @param {string} text */
+function measurements(text) {
+  return text.match(/(?<!\d)(?<!\d[.,])\d+(?:[.,]\d+)*[ \t]*(?:%|(?:ms|s|px|rem|em)\b)/g) ?? [];
+}
+
 /**
  * The comment references check (Check rule 4): the B1 buckets over all comment text.
  * @param {readonly string[]} before
@@ -109,7 +115,12 @@ export function directiveChanges(before, after) {
  * @param {readonly Entry[]} prefixes
  */
 export function referenceChanges(before, after, prefixes) {
-  return bucketCompare(before.join('\n'), after.join('\n'), prefixes).map((line) => `comment references: ${line}`);
+  const oldText = before.join('\n');
+  const newText = after.join('\n');
+  return [
+    ...bucketCompare(oldText, newText, prefixes),
+    ...bucketDifference('measurements', measurements(oldText), measurements(newText)),
+  ].map((line) => `comment references: ${line}`);
 }
 
 /** @param {readonly { text: string, line: number }[]} before @param {readonly { text: string, line: number }[]} after */
