@@ -9,7 +9,7 @@ const KAART = [
   '| Taak | Lokaal | Cloud |',
   '|---|---|---|',
   '| Runs | `gh api "repos/{owner}/{repo}/actions/runs" --jq \'.workflow_runs[] \\| {id}\'` | idem |',
-  '| Open a PR | `gh pr create --head <branch> --body-file <file>` | MCP `mcp__github__create_pull_request` |',
+  '| Open a PR | `gh pr create --head <branch> --body-file <bestand>` | MCP `mcp__github__create_pull_request` |',
   '',
   'Text below the table.',
 ].join('\n');
@@ -22,7 +22,7 @@ describe('agent-recepten/AC-7: receptRijen', () => {
       { taak: 'Runs', lokaal: RUNS, cloud: RUNS },
       {
         taak: 'Open a PR',
-        lokaal: '`gh pr create --head <branch> --body-file <file>`',
+        lokaal: '`gh pr create --head <branch> --body-file <bestand>`',
         cloud: 'MCP `mcp__github__create_pull_request`',
       },
     ]);
@@ -45,7 +45,7 @@ describe('agent-recepten/AC-7: receptenSectie', () => {
     const lokaal = receptenSectie(KAART, { cloud: false, alle: false });
     expect(lokaal.inhoud).toStrictEqual([
       { taak: 'Runs', commando: RUNS },
-      { taak: 'Open a PR', commando: '`gh pr create --head <branch> --body-file <file>`' },
+      { taak: 'Open a PR', commando: '`gh pr create --head <branch> --body-file <bestand>`' },
     ]);
     expect(lokaal.kop).toContain('runtime local');
   });
@@ -55,7 +55,7 @@ describe('agent-recepten/AC-7: receptenSectie', () => {
       { taak: 'Runs', lokaal: RUNS, cloud: RUNS },
       {
         taak: 'Open a PR',
-        lokaal: '`gh pr create --head <branch> --body-file <file>`',
+        lokaal: '`gh pr create --head <branch> --body-file <bestand>`',
         cloud: 'MCP `mcp__github__create_pull_request`',
       },
     ]);

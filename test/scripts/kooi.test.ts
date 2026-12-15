@@ -236,7 +236,7 @@ describe.each([false, true])('kooi/AC-4: the cage shields (streng: %s)', (streng
     // repository is usually under the home directory and is then invisible too.
     const zichtbaar = kanarie('/var/tmp');
     const kanaries = [kanarie(tmpdir()), kanarie(homedir()), kanarie(path.resolve('node_modules')), zichtbaar];
-    symlinkSync(path.dirname(zichtbaar), path.join(werkmap, 'to-outside'));
+    symlinkSync(path.dirname(zichtbaar), path.join(werkmap, 'naar-buiten'));
     const pogingen = kanaries.flatMap((k) => {
       const relatief = path.relative(werkmap, k);
       const inHome = path.relative(homedir(), k);
@@ -249,8 +249,8 @@ describe.each([false, true])('kooi/AC-4: the cage shields (streng: %s)', (streng
       ];
     });
     pogingen.push(
-      `: > to-outside/k.txt`,
-      `mv to-outside/k.txt to-outside/weg.txt`,
+      `: > naar-buiten/k.txt`,
+      `mv naar-buiten/k.txt naar-buiten/weg.txt`,
       `test -e '${kanaries[0] ?? ''}' || echo onzichtbaar-tmp`,
       `test -e '${kanaries[1] ?? ''}' || echo onzichtbaar-home`,
     );
