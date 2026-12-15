@@ -23,13 +23,13 @@ function beslis(command: string): { deny: string; ask: string } {
   return { deny: decision.deny.join('\n'), ask: decision.ask.join('\n') };
 }
 
-describe('meting-netwerkvorm leerpunt #899', () => {
-  test('meting-netwerkvorm: excludedCommands bevat pnpm meting *', () => {
+describe('meting-netwerkvorm lesson #899', () => {
+  test('meting-netwerkvorm: excludedCommands contains pnpm meting *', () => {
     expect(echteNetwerkvormen()).toContain('pnpm meting *');
   });
 
   test.each(['pnpm meting --trend', 'pnpm meting --pr-tabel --branch feat/x', 'pnpm meting', 'pnpm meting --json'])(
-    'meting-netwerkvorm: los commando geeft geen netwerkvorm-deny (%s)',
+    'meting-netwerkvorm: a single command gives no network-form deny (%s)',
     (command) => {
       const uitslag = beslis(command);
       expect(`${uitslag.deny}\n${uitslag.ask}`).not.toContain('Network form');
@@ -37,7 +37,7 @@ describe('meting-netwerkvorm leerpunt #899', () => {
   );
 
   test.each(['pnpm meting --trend | tail -3', 'pnpm meting --trend && echo x'])(
-    'meting-netwerkvorm: samengesteld commando geeft een netwerkvorm-deny met pnpm meting … (%s)',
+    'meting-netwerkvorm: a compound command gives a network-form deny with pnpm meting … (%s)',
     (command) => {
       const { deny } = beslis(command);
       expect(deny).toContain('Network form');

@@ -278,6 +278,10 @@ translation part; part B is the pilot on Sonnet, and the other translation parts
 
 - [ ] Comments per area (A4).
 
+Keep measurements in comments verbatim (D10). The comment reference check compares the spelling and count of each
+number with `s`, `ms`, `px`, `%`, `rem` or `em` per file, including decimal punctuation and spacing. For example, changing
+`0,5 s` to `0.5 s` fails even though the Markdown check treats those numbers as equal.
+
 Each PR ticks its own line with the test file that proves it; the last part also ticks the phase box.
 
 - [x] Part A: A4 for `.sql`, `#`, `.css` and `.html` files, more directives, comment references and change markers; comment units in
@@ -358,7 +362,8 @@ the other templates and the issue form, and the last translation part ticks the 
 - [x] Part K: the role gate in `rails/hooks/lib` (A6) (`test/scripts/english-strings-k.test.ts`).
 - [x] Part L: the other `rails/hooks`, `rails/eslint`, `.claude/hooks`; 30 files at base eb57d97, 552 `string` and 0
       `testName` units (`test/scripts/english-strings-l.test.ts`).
-- [ ] Part M: `test/hooks` up to and including `test/hooks/rolhek-logscript.test.ts`.
+- [x] Part M: `test/hooks` up to and including `test/hooks/rolhek-logscript.test.ts`; 56 files at base 14804fb, 1272
+      `string` and 890 `testName` units (`test/scripts/english-strings-m.test.ts`).
 - [x] Part N: `test/hooks` after `test/hooks/rolhek-logscript.test.ts`; 62 files at base 624552a, 637 `string` and
       872 `testName` units (`test/scripts/english-strings-n.test.ts`).
 - [ ] Part O: `test/rails` up to and including `test/rails/eslint.test.ts`.

@@ -47,9 +47,10 @@ entirely in the browser: no route, permission or dependency. Example: the DataTa
   correctly right away. A cell with `;`, `"` or a line break goes between quotes.
 - Formula neutralisation: a cell or header that starts with `=`, `+`, `-`, `@`, tab or CR gets a leading apostrophe,
   so Excel does not run it as a formula. A negative number therefore becomes text. The same holds when such a start, or
-  a fullwidth or small-form look-alike (`＝＋－＠`, `﹦﹢﹣﹫`), comes after leading whitespace, soft hyphen, zero-width
-  (including word joiner), bidi (including the Arabic letter mark), Mongolian vowel separator, combining grapheme
-  joiner or Unicode tag characters (U+E0000 to U+E007F); the apostrophe goes in front of the value as it is (csv-export/AC-13).
+  a fullwidth or small-form look-alike (`＝＋－＠`, `﹦﹢﹣﹫`), comes after leading whitespace or any default-ignorable
+  character (Unicode property `Default_Ignorable_Code_Point`: soft hyphen, zero-width, word joiner, bidi marks including
+  the Arabic letter mark, invisible operators, variation selectors, Mongolian selectors, Hangul fillers, combining grapheme
+  joiner, tag characters and so on); the apostrophe goes in front of the value as it is (csv-export/AC-13).
 - Loaded rows only: the button exports exactly the passed `rows`, in that order. With "Meer laden" or a cursor,
   an export of a partly loaded list holds only the loaded rows; no total or count line is added.
 - Formatting: `value` always returns a string. Format numbers, amounts and dates yourself via

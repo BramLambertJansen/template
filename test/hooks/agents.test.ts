@@ -18,7 +18,7 @@ function frontmatter(file: string): Record<string, string> {
 const ROLES = { architect: 'opus', developer: 'inherit', tester: 'sonnet', reviewer: 'opus', docs: 'sonnet' } as const;
 
 describe('subagents', () => {
-  test('precies de vijf rollen uit framework §8', () => {
+  test('exactly the five roles from framework §8', () => {
     expect(
       readdirSync('.claude/agents')
         .filter((file) => file.endsWith('.md'))
@@ -32,7 +32,7 @@ describe('subagents', () => {
 
   // GEWIJZIGD (english-conversion-rulebook/AC-14): the agent instructions are English; step 1 starts with the facts.
   test.each(Object.entries(ROLES))(
-    'english-conversion-rulebook/AC-14 %s: name, model %s, maxTurns en "start with the facts"',
+    'english-conversion-rulebook/AC-14 %s: name, model %s, maxTurns and "start with the facts"',
     (role, model) => {
       const meta = frontmatter(`.claude/agents/${role}.md`);
 
@@ -41,15 +41,15 @@ describe('subagents', () => {
     },
   );
 
-  test('reviewer: alleen lezen (Read, Grep, Glob, Bash) en het rapport onder "## Bevindingen" (SubagentStop-hook)', () => {
+  test('reviewer: read only (Read, Grep, Glob, Bash) and the report under "## Bevindingen" (SubagentStop hook)', () => {
     expect(frontmatter('.claude/agents/reviewer.md')['tools']).toBe('Read, Grep, Glob, Bash');
     expect(readFileSync('.claude/agents/reviewer.md', 'utf8')).toContain('## Bevindingen');
   });
 });
 
 // WS-06: MCP tools are removed from the toolset for these roles (besides the role gate, which refuses subagent MCP).
-describe('subagents: geen MCP (WS-06)', () => {
-  test.each(['tester', 'docs', 'architect'])('%s: disallowedTools bevat mcp__*', (role) => {
+describe('subagents: no MCP (WS-06)', () => {
+  test.each(['tester', 'docs', 'architect'])('%s: disallowedTools contains mcp__*', (role) => {
     const list = (frontmatter(`.claude/agents/${role}.md`)['disallowedTools'] ?? '')
       .split(',')
       .map((tool) => tool.trim());
@@ -63,7 +63,7 @@ describe('skills', () => {
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name);
 
-  test('de skills uit de roadmap (zonder release: fase 3)', () => {
+  test('the skills from the roadmap (without release: phase 3)', () => {
     expect(skills.sort()).toStrictEqual(
       [
         'migratie',
@@ -79,7 +79,7 @@ describe('skills', () => {
     );
   });
 
-  test.each(skills)('%s: naam, beschrijving en de live feiten via !-injectie', (skill) => {
+  test.each(skills)('%s: name, description and the live facts via !-injection', (skill) => {
     const meta = frontmatter(`.claude/skills/${skill}/SKILL.md`);
 
     expect([meta['name'], (meta['description'] ?? '').length > 20]).toStrictEqual([skill, true]);
@@ -94,22 +94,22 @@ const INDICATOR = /^[-?:,[\]{}#&*!|>%@`]/;
 
 function yamlFouten(file: string, text: string): string[] {
   const block = /^---\n([\s\S]*?)\n---\n/.exec(text)?.[1];
-  if (block === undefined) return [`${file}: geen frontmatter`];
+  if (block === undefined) return [`${file}: no frontmatter`];
   return block.split('\n').flatMap((line, index) => {
     const where = `${file}:${String(index + 2)}`;
     const match = /^([\w-]+):(?: (.*))?$/.exec(line);
-    if (match === null) return [`${where}: geen "sleutel: waarde"`];
+    if (match === null) return [`${where}: no "key: value"`];
     const value = match[2] ?? '';
     if (/^".*"$/.test(value) || /^'.*'$/.test(value)) return [];
-    if (value.startsWith('"') || value.startsWith("'")) return [`${where}: quote niet gesloten`];
+    if (value.startsWith('"') || value.startsWith("'")) return [`${where}: quote not closed`];
     if (value.includes(': ') || value.includes(' #') || value.endsWith(':'))
-      return [`${where}: plain scalar met ': ' of ' #', quote de waarde`];
-    return INDICATOR.test(value) ? [`${where}: begint met een YAML-indicator, quote de waarde`] : [];
+      return [`${where}: plain scalar with ': ' or ' #', quote the value`];
+    return INDICATOR.test(value) ? [`${where}: starts with a YAML indicator, quote the value`] : [];
   });
 }
 
 // CHANGED (spec agents-leveren, PR-3): only the test names got their AC id (AC-5, AC-6), for the AC coverage.
-describe('frontmatter is strikte YAML (overnameplan 1a)', () => {
+describe('frontmatter is strict YAML (takeover plan 1a)', () => {
   const files = [
     ...readdirSync('.claude/agents')
       .filter((file) => file.endsWith('.md'))
@@ -123,21 +123,21 @@ describe('frontmatter is strikte YAML (overnameplan 1a)', () => {
     expect(yamlFouten(file, readFileSync(file, 'utf8'))).toStrictEqual([]);
   });
 
-  test('agents-leveren/AC-5 de check is rood op een niet-gequote description met ": "', () => {
-    expect(yamlFouten('x.md', '---\nname: x\ndescription: Doet iets: en meer\n---\n')).toStrictEqual([
-      "x.md:3: plain scalar met ': ' of ' #', quote de waarde",
+  test('agents-leveren/AC-5 the check is red on an unquoted description with ": "', () => {
+    expect(yamlFouten('x.md', '---\nname: x\ndescription: Does something: and more\n---\n')).toStrictEqual([
+      "x.md:3: plain scalar with ': ' or ' #', quote the value",
     ]);
   });
 
-  test('agents-leveren/AC-5 de check is groen op dezelfde description tussen dubbele quotes', () => {
-    expect(yamlFouten('x.md', '---\nname: x\ndescription: "Doet iets: en meer"\n---\n')).toStrictEqual([]);
+  test('agents-leveren/AC-5 the check is green on the same description between double quotes', () => {
+    expect(yamlFouten('x.md', '---\nname: x\ndescription: "Does something: and more"\n---\n')).toStrictEqual([]);
   });
 
-  test('agents-leveren/AC-5 de check is rood op een ongesloten quote, een indicator en " #"', () => {
-    expect(yamlFouten('x.md', '---\na: "open\nb: *alias\nc: tekst #commentaar\n---\n')).toStrictEqual([
-      'x.md:2: quote niet gesloten',
-      'x.md:3: begint met een YAML-indicator, quote de waarde',
-      "x.md:4: plain scalar met ': ' of ' #', quote de waarde",
+  test('agents-leveren/AC-5 the check is red on an unclosed quote, an indicator and " #"', () => {
+    expect(yamlFouten('x.md', '---\na: "open\nb: *alias\nc: text #comment\n---\n')).toStrictEqual([
+      'x.md:2: quote not closed',
+      'x.md:3: starts with a YAML indicator, quote the value',
+      "x.md:4: plain scalar with ': ' or ' #', quote the value",
     ]);
   });
 });

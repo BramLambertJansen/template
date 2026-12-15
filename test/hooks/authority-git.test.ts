@@ -10,7 +10,7 @@ import { unchangedHead } from '../../scripts/kit/status-git.mjs';
 
 const SPEC = 'docs/specs/example.md';
 const SOURCE = 'src/core/web/ui/example.tsx';
-const BODY = '---\nstatus: voorstel\nnamespace: example\n---\n\n# Voorbeeld\n\n## Hergebruik en UX\n\nBestaande kit.\n';
+const BODY = '---\nstatus: voorstel\nnamespace: example\n---\n\n# Example\n\n## Hergebruik en UX\n\nExisting kit.\n';
 const HOOK = path.resolve('rails/hooks/rolhek.mjs');
 const CONFIG = readFileSync('.claude/gates.json', 'utf8');
 const directories: string[] = [];
@@ -68,8 +68,8 @@ afterEach(() => {
   for (const root of directories.splice(0)) rmSync(root, { recursive: true, force: true });
 });
 
-describe('taakmandaat tegen echte git-objecten', () => {
-  test('branchwissel op dezelfde commit maakt lopende bewijscontrole ongeldig', () => {
+describe('task mandate against real git objects', () => {
+  test('a branch switch on the same commit invalidates a running evidence check', () => {
     const { root, base } = fixture();
     const expected = { head: base, base, branch: 'feat/example' };
     expect(unchangedHead(root, expected)).toBe(true);
@@ -78,9 +78,9 @@ describe('taakmandaat tegen echte git-objecten', () => {
     expect(unchangedHead(root, expected)).toBe(false);
   });
 
-  test('een nieuwe vertrouwde basis vraagt hercontrole zonder gewijzigde HEAD', () => {
+  test('a new trusted base asks for a recheck without a changed HEAD', () => {
     const { root, base } = fixture();
-    write(root, 'README.md', 'Nieuwe basis.');
+    write(root, 'README.md', 'New base.');
     const head = commit(root);
     const expected = { head, base, branch: 'feat/example' };
     expect(unchangedHead(root, expected)).toBe(true);
@@ -88,7 +88,7 @@ describe('taakmandaat tegen echte git-objecten', () => {
     expect(unchangedHead(root, expected)).toBe(false);
   });
 
-  test('het echte rolhek gebruikt de gates uit main bij een lokaal weggehaalde core-bescherming', () => {
+  test('the real role gate uses the gates from main when a core protection is removed locally', () => {
     const { root } = fixture();
     // A path from altijdVragen: in the template repo maintenance mode is on (ADR 0045), in which scripts/** is only a
     // notice. The path table (ADR 0079): remove the row `.github/**` from `paden`; the line itself has the form
@@ -115,7 +115,7 @@ describe('taakmandaat tegen echte git-objecten', () => {
   // `pnpm docs:status`.
   // AC-15: a record grants nothing any more; the developer gets no allow and no Taakmandaat notice, an unknown subagent
   // stays deny.
-  test('het rolhek geeft de developer geen allow voor een pad uit het record en weigert een onbekende subagent', () => {
+  test('the role gate gives the developer no allow for a path from the record and refuses an unknown subagent', () => {
     const { root } = fixture();
     const ctx = {
       root,
@@ -149,7 +149,7 @@ describe('taakmandaat tegen echte git-objecten', () => {
     };
     expect(decide(compound, ctx).context).not.toContainEqual(expect.stringContaining('Taakmandaat:'));
     expect(decide(compound, ctx).allow).toBeUndefined();
-    write(root, 'private/example.tsx', 'Ongewijzigde fixture.');
+    write(root, 'private/example.tsx', 'Unchanged fixture.');
     mkdirSync(path.join(root, 'private/directory'));
     const link = path.join(root, 'src/core/web/ui/link');
     symlinkSync(path.join(root, 'private/directory'), link);
@@ -163,7 +163,7 @@ describe('taakmandaat tegen echte git-objecten', () => {
     expect(decide(alias, ctx).allow).toBeUndefined();
   });
 
-  test('zonder leesbare basis ontstaan geen rechten', () => {
+  test('without a readable base no rights arise', () => {
     const { root } = fixture();
     const base = git(root, ['rev-parse', 'refs/remotes/origin/main']);
     expect(readAuthority({ root })).not.toBeNull();
@@ -180,6 +180,6 @@ test.each([
   ['https://github.com/BramLambertJansen/template.git', 'BramLambertJansen/template'],
   ['https://example.test/BramLambertJansen/template.git', null],
   ['/tmp/template', null],
-])('repository-identiteit uit %s', (remote, expected) => {
+])('repository identity from %s', (remote, expected) => {
   expect(repositoryName(remote)).toBe(expected);
 });

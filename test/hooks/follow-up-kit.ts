@@ -55,24 +55,24 @@ export function commit(root: string, message = 'test: fixture'): string {
 }
 
 export function specBody(name: string, status = 'goedgekeurd'): string {
-  return `---\nstatus: ${status}\nnamespace: ${name}\n---\n\n# Spec ${name}\n\n## Hergebruik en UX\n\nBestaande kit.\n`;
+  return `---\nstatus: ${status}\nnamespace: ${name}\n---\n\n# Spec ${name}\n\n## Hergebruik en UX\n\nExisting kit.\n`;
 }
 
 export function roadmapTekst(regels: string[]): string {
   return `${KOP}${regels.join('\n')}\n`;
 }
 
-export function openItem(spec: string, tekst = 'Taak voor'): string {
+export function openItem(spec: string, tekst = 'Task for'): string {
   return `- [ ] ${tekst} \`${spec}\``;
 }
 
-export function doneItem(spec: string, bewijs = ` (#${String(PR)})`, tekst = 'Taak voor'): string {
+export function doneItem(spec: string, bewijs = ` (#${String(PR)})`, tekst = 'Task for'): string {
   return `- [x] ${tekst} \`${spec}\`${bewijs}`;
 }
 
 /** The default roadmap: items of S1 and S2 (lines 5 and 6), an old checked item and an explanation. */
 export function basisRoadmap(): string[] {
-  return [openItem(S1), openItem(S2), '- [x] Oud werk (#5)', '', 'Toelichting.'];
+  return [openItem(S1), openItem(S2), '- [x] Old work (#5)', '', 'Explanation.'];
 }
 
 /** The file `.claude/decisions.json` for the given specs (mandates); `branch` is the branch of the decision. */
@@ -113,10 +113,10 @@ export function maakRepo(opties: Opties): Fixture {
   git(root, ['init', '-q', '-b', 'main']);
   git(root, ['remote', 'add', 'origin', `https://github.com/${REPOSITORY}.git`]);
   for (const spec of opties.specs) write(root, spec, specBody(path.basename(spec, '.md')));
-  write(root, ADR, '# 0001 — Voorbeeld\n\nStatus: voorgesteld\n');
+  write(root, ADR, '# 0001 — Example\n\nStatus: voorgesteld\n');
   write(root, ROADMAP, roadmapTekst(opties.roadmap));
   write(root, SOURCE, 'export const version = 1;\n');
-  write(root, 'README.md', 'Voorbeeld.\n');
+  write(root, 'README.md', 'Example.\n');
   write(root, 'package.json', '{\n  "scripts": { "test:unit": "vitest" }\n}\n');
   write(root, '.claude/gates.json', GATES);
   if (opties.zonderRegister !== true)
@@ -134,15 +134,15 @@ export function maakRepo(opties: Opties): Fixture {
 
 export async function exportVan(module: string, naam: string): Promise<unknown> {
   const geladen: unknown = await import(/* @vite-ignore */ module);
-  if (typeof geladen !== 'object' || geladen === null) throw new Error(`${module} levert geen module`);
-  if (!(naam in geladen)) throw new Error(`${module} exporteert ${naam} niet`);
+  if (typeof geladen !== 'object' || geladen === null) throw new Error(`${module} yields no module`);
+  if (!(naam in geladen)) throw new Error(`${module} does not export ${naam}`);
   const waarde: unknown = Reflect.get(geladen, naam);
   return waarde;
 }
 
 export async function roep(module: string, naam: string, ...args: unknown[]): Promise<unknown> {
   const functie = await exportVan(module, naam);
-  if (typeof functie !== 'function') throw new Error(`${module} exporteert ${naam} niet als functie`);
+  if (typeof functie !== 'function') throw new Error(`${module} does not export ${naam} as a function`);
   const resultaat: unknown = await Reflect.apply(functie, undefined, args);
   return resultaat;
 }
@@ -152,7 +152,7 @@ export const CHECK_ROADMAP = ['../../scripts/kit', 'check-roadmap.mjs'].join('/'
 export function testpaden(): string[] {
   const json: unknown = JSON.parse(GATES);
   if (typeof json !== 'object' || json === null || !('testpaden' in json) || !Array.isArray(json.testpaden))
-    throw new Error('gates.json zonder testpaden');
+    throw new Error('gates.json without testpaden');
   const lijst: unknown[] = json.testpaden;
   return lijst.map(String);
 }
@@ -160,11 +160,11 @@ export function testpaden(): string[] {
 /** The keys of `roadmapVanRepo(root, 'origin/main')`. */
 export async function roadmapSleutels(root: string): Promise<string[]> {
   const resultaat = await roep(CHECK_ROADMAP, 'roadmapVanRepo', root, 'origin/main');
-  if (!Array.isArray(resultaat)) throw new Error('geen lijst van meldingen');
+  if (!Array.isArray(resultaat)) throw new Error('no list of messages');
   const lijst: unknown[] = resultaat;
   return lijst.map((melding) => {
     if (typeof melding === 'object' && melding !== null && 'key' in melding && typeof melding.key === 'string')
       return melding.key;
-    throw new Error('geen melding met key');
+    throw new Error('no message with key');
   });
 }

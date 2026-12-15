@@ -59,6 +59,7 @@ describe('schema', () => {
     const options = createAuthOptions(
       { origin: APP_ORIGIN, secret: required('AUTH_SECRET'), sendInvitation: async () => {} },
       db,
+      db,
     );
     const { toBeCreated, toBeAdded } = await getMigrations(options);
 

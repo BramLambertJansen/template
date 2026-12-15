@@ -14,23 +14,23 @@ const ONLEESBAAR = [
 ];
 
 describe('rolhek-dicht/AC-3: claudeVersieMelding', () => {
-  test('rolhek-dicht/AC-3: de minimale versie is 2.1.295', () => {
+  test('rolhek-dicht/AC-3: the minimum version is 2.1.295', () => {
     expect(MIN_CLAUDE_VERSIE).toBe('2.1.295');
   });
 
   test.each([
-    { geval: 'ouder', uitvoer: '2.1.294 (Claude Code)', verwacht: TE_OUD('2.1.294') },
-    { geval: 'ouder (minor lager, patch hoger)', uitvoer: '2.0.999 (Claude Code)', verwacht: TE_OUD('2.0.999') },
-    { geval: 'ouder (numeriek, niet lexicaal)', uitvoer: '2.1.30 (Claude Code)', verwacht: TE_OUD('2.1.30') },
-    { geval: 'ouder (zonder suffix)', uitvoer: '1.9.0\n', verwacht: TE_OUD('1.9.0') },
-    { geval: 'gelijk', uitvoer: '2.1.295 (Claude Code)', verwacht: [] },
-    { geval: 'nieuwer (patch)', uitvoer: '2.1.317 (Claude Code)\n', verwacht: [] },
-    { geval: 'nieuwer (minor)', uitvoer: '2.2.0 (Claude Code)', verwacht: [] },
-    { geval: 'nieuwer (major)', uitvoer: '3.0.0 (Claude Code)', verwacht: [] },
-    { geval: 'nieuwer (numeriek, niet lexicaal)', uitvoer: '2.1.1000 (Claude Code)', verwacht: [] },
-    { geval: 'onleesbaar', uitvoer: 'banaan', verwacht: ONLEESBAAR },
-    { geval: 'afwezig (null)', uitvoer: null, verwacht: [] },
-    { geval: 'afwezig (lege string)', uitvoer: '', verwacht: [] },
+    { geval: 'older', uitvoer: '2.1.294 (Claude Code)', verwacht: TE_OUD('2.1.294') },
+    { geval: 'older (minor lower, patch higher)', uitvoer: '2.0.999 (Claude Code)', verwacht: TE_OUD('2.0.999') },
+    { geval: 'older (numeric, not lexical)', uitvoer: '2.1.30 (Claude Code)', verwacht: TE_OUD('2.1.30') },
+    { geval: 'older (without suffix)', uitvoer: '1.9.0\n', verwacht: TE_OUD('1.9.0') },
+    { geval: 'equal', uitvoer: '2.1.295 (Claude Code)', verwacht: [] },
+    { geval: 'newer (patch)', uitvoer: '2.1.317 (Claude Code)\n', verwacht: [] },
+    { geval: 'newer (minor)', uitvoer: '2.2.0 (Claude Code)', verwacht: [] },
+    { geval: 'newer (major)', uitvoer: '3.0.0 (Claude Code)', verwacht: [] },
+    { geval: 'newer (numeric, not lexical)', uitvoer: '2.1.1000 (Claude Code)', verwacht: [] },
+    { geval: 'unreadable', uitvoer: 'banana', verwacht: ONLEESBAAR },
+    { geval: 'absent (null)', uitvoer: null, verwacht: [] },
+    { geval: 'absent (empty string)', uitvoer: '', verwacht: [] },
   ])('rolhek-dicht/AC-3: $geval ($uitvoer)', ({ uitvoer, verwacht }) => {
     expect(claudeVersieMelding(uitvoer)).toStrictEqual(verwacht);
   });
@@ -60,30 +60,30 @@ function maak(claude: { code: number; output: string }) {
 
 const regels = (claude: { code: number; output: string }) => (sessionStart(maak(claude).deps).stdout ?? '').split('\n');
 
-describe('rolhek-dicht/AC-3: session-start zet de melding in de context', () => {
-  test('rolhek-dicht/AC-3: session-start vraagt claude --version', () => {
+describe('rolhek-dicht/AC-3: session-start puts the notice in the context', () => {
+  test('rolhek-dicht/AC-3: session-start asks claude --version', () => {
     const { deps, calls } = maak({ code: 0, output: '2.1.317 (Claude Code)\n' });
     sessionStart(deps);
 
     expect(calls).toContain('claude --version');
   });
 
-  test('rolhek-dicht/AC-3: een te oude versie geeft de ✗- en →-regel in stdout', () => {
+  test('rolhek-dicht/AC-3: a too old version gives the ✗ and → line in stdout', () => {
     const uit = regels({ code: 0, output: '2.1.200 (Claude Code)\n' });
 
     expect(uit).toContain('✗ Claude Code 2.1.200 is too old: the role gate fails closed on a fault from 2.1.295 on');
     expect(uit).toContain('  → update Claude Code');
   });
 
-  test('rolhek-dicht/AC-3: een onleesbare versie geeft de onleesbaar-melding in stdout', () => {
-    expect(regels({ code: 0, output: 'banaan\n' })).toContain(ONLEESBAAR[0]);
+  test('rolhek-dicht/AC-3: an unreadable version gives the unreadable notice in stdout', () => {
+    expect(regels({ code: 0, output: 'banana\n' })).toContain(ONLEESBAAR[0]);
   });
 
   test.each([
-    { geval: 'claude ontbreekt (exit 1, geen uitvoer)', claude: { code: 1, output: '' } },
-    { geval: 'nieuwe versie', claude: { code: 0, output: '2.1.317 (Claude Code)\n' } },
-    { geval: 'gelijke versie', claude: { code: 0, output: '2.1.295 (Claude Code)\n' } },
-  ])('rolhek-dicht/AC-3: geen melding bij $geval', ({ claude }) => {
+    { geval: 'claude is missing (exit 1, no output)', claude: { code: 1, output: '' } },
+    { geval: 'new version', claude: { code: 0, output: '2.1.317 (Claude Code)\n' } },
+    { geval: 'equal version', claude: { code: 0, output: '2.1.295 (Claude Code)\n' } },
+  ])('rolhek-dicht/AC-3: no notice with $geval', ({ claude }) => {
     const uit = regels(claude);
 
     expect(uit.filter((regel) => regel.includes('Claude Code'))).toStrictEqual([]);

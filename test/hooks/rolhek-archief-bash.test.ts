@@ -7,7 +7,8 @@ import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 // same file name.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
-const adr = (nr: string, status: string): string => `# ${nr} — Titel\n\nStatus: ${status}\n\n## Besluit\n\nIets.\n`;
+const adr = (nr: string, status: string): string =>
+  `# ${nr} — Title\n\nStatus: ${status}\n\n## Besluit\n\nSomething.\n`;
 const ARCHIEF = 'docs/adr/archief/0001-x.md';
 const GEWOON = 'docs/adr/0002-y.md';
 const FILES: Record<string, string> = {
@@ -42,9 +43,9 @@ function verdict(command: string, agent?: string): Verdict {
 }
 
 const ROLLEN: readonly (string | undefined)[] = [undefined, 'developer', 'architect'];
-const naam = (rol: string | undefined): string => rol ?? 'hoofdsessie';
+const naam = (rol: string | undefined): string => rol ?? 'main session';
 
-describe('archief: elke Bash-schrijf- of verwijderactie is deny', () => {
+describe('archive: every Bash write or delete action is deny', () => {
   const COMMANDOS = [
     `echo x > ${ARCHIEF}`,
     `cp a ${ARCHIEF}`,
@@ -62,32 +63,32 @@ describe('archief: elke Bash-schrijf- of verwijderactie is deny', () => {
   );
 });
 
-describe('archief: git mv naar archief/', () => {
+describe('archive: git mv to archief/', () => {
   test.each([`git mv ${GEWOON} docs/adr/archief/0002-y.md`, `git mv ${GEWOON} docs/adr/archief/`])(
-    'hoofdsessie: %s is geen deny (dezelfde bestandsnaam)',
+    'main session: %s is not deny (the same file name)',
     (command) => {
       expect(verdict(command)).not.toBe('deny');
     },
   );
 
-  test('hoofdsessie: een andere doelnaam is deny', () => {
+  test('main session: another target name is deny', () => {
     expect(verdict(`git mv ${GEWOON} docs/adr/archief/0009-ander.md`)).toBe('deny');
   });
 });
 
-describe('B1: de uitzondering geldt alleen voor een doel dat nog niet bestaat en zonder andere schrijfdoelen', () => {
+describe('B1: the exception holds only for a target that does not exist yet and without other write targets', () => {
   test.each([
     'git mv -f docs/adr/0001-x.md docs/adr/archief/',
     'git mv -f docs/adr/0001-x.md docs/adr/archief/0001-x.md',
     'git mv docs/adr/0001-x.md docs/adr/archief/0001-x.md',
     'git mv docs/adr/0001-x.md docs/adr/archief/',
     `git mv ${GEWOON} docs/adr/archief/0002-y.md 2>${ARCHIEF}`,
-  ])('hoofdsessie: %s is deny', (command) => {
+  ])('main session: %s is deny', (command) => {
     expect(verdict(command)).toBe('deny');
   });
 
   test.each([`git mv ${GEWOON} docs/adr/archief/`, `git mv ${GEWOON} docs/adr/archief/0002-y.md`])(
-    'hoofdsessie: %s blijft geen deny (doel bestaat niet)',
+    'main session: %s stays not deny (target does not exist)',
     (command) => {
       expect(verdict(command)).not.toBe('deny');
     },
@@ -97,27 +98,27 @@ describe('B1: de uitzondering geldt alleen voor een doel dat nog niet bestaat en
     'cp --target-directory=docs/adr/archief /tmp/0001-x.md',
     'cp -tdocs/adr/archief /tmp/0001-x.md',
     'mv -t docs/adr/archief /tmp/0001-x.md',
-  ])('hoofdsessie en developer: %s is deny', (command) => {
+  ])('main session and developer: %s is deny', (command) => {
     expect([verdict(command), verdict(command, 'developer')]).toStrictEqual(['deny', 'deny']);
   });
 });
 
-describe('git restore van een archiefbestand: alleen de index is geen schrijfactie', () => {
-  test(`hoofdsessie: git restore --staged ${ARCHIEF} is geen deny`, () => {
+describe('git restore of an archive file: only the index is not a write action', () => {
+  test(`main session: git restore --staged ${ARCHIEF} is not deny`, () => {
     expect(verdict(`git restore --staged ${ARCHIEF}`)).not.toBe('deny');
   });
   test.each([
     `git restore ${ARCHIEF}`,
     `git restore --staged --worktree ${ARCHIEF}`,
     `git restore --staged x 2>${ARCHIEF}`,
-  ])('hoofdsessie: %s is deny', (command) => {
+  ])('main session: %s is deny', (command) => {
     expect(verdict(command)).toBe('deny');
   });
 });
 
-describe('I2: checkout en restore van het archief', () => {
+describe('I2: checkout and restore of the archive', () => {
   test.each(['git checkout HEAD -- docs/adr/archief', 'git restore docs/adr/archief'])(
-    'hoofdsessie: %s is deny',
+    'main session: %s is deny',
     (command) => {
       expect(verdict(command)).toBe('deny');
     },

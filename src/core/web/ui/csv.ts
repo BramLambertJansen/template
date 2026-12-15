@@ -7,11 +7,13 @@ export interface CsvColumn<Row> {
 }
 
 const BOM = '﻿';
-// The first character that ends the leading run: tab or CR, or anything that is not whitespace (JavaScript `\s`), a soft
-// hyphen, a combining grapheme joiner (U+034F), an Arabic letter mark (U+061C), the Mongolian vowel separator (U+180E), a
-// zero-width or bidi mark (U+200B-U+200F, U+202A-U+202E, U+2066-U+2069), a word joiner (U+2060) or a tag character
-// (U+E0000-U+E007F, astral: the `u` flag matches it as one code point; it changes none of the other ranges).
-const RUN_END = /[\t\r]|[^\s\u034f\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060\u2066-\u2069\u{e0000}-\u{e007f}]/u;
+// The first character that ends the leading run: tab or CR, or anything that is not whitespace (JavaScript `\s`) and not
+// default-ignorable (Unicode property Default_Ignorable_Code_Point: zero-width and bidi marks, invisible operators,
+// variation selectors, fillers, the tag block U+E0000-U+E0FFF and so on; astral: the `u` flag matches one code point).
+// The explicit list stays as documentation and as a guard against an older Unicode table: soft hyphen, U+034F, U+061C,
+// U+180E, U+200B-U+200F, U+202A-U+202E, U+2060, U+2066-U+2069 and the tag characters U+E0000-U+E007F.
+const RUN_END =
+  /[\t\r]|[^\s\p{Default_Ignorable_Code_Point}\u034f\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060\u2066-\u2069\u{e0000}-\u{e007f}]/u;
 // = + - @ tab CR, plus the fullwidth (U+FF1D U+FF0B U+FF0D U+FF20) and small-form look-alikes
 // (U+FE66 U+FE62 U+FE63 U+FE6B).
 const FORMULA_START = /[=+\-@\t\r\uff1d\uff0b\uff0d\uff20\ufe66\ufe62\ufe63\ufe6b]/;

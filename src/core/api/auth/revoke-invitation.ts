@@ -52,9 +52,20 @@ export function createRevokeInvitation(database: Pool): (userId: string) => Prom
 export function createInviteeGuard(database: Pool) {
   return async (account: { readonly providerId: string; readonly userId: string }): Promise<void> => {
     if (account.providerId !== 'credential') return;
-    const found = await database.query('select 1 from better_auth."user" where id = $1 for key share', [
-      account.userId,
-    ]);
+    const found = await database
+      .query('select 1 from better_auth."user" where id = $1 for key share', [account.userId])
+      .catch((error: unknown) => {
+        // pg-pool queue timeouts have no SQLSTATE. Postgres reports statement_timeout (57014) or an earlier lock_timeout (55P03).
+        if (
+          error instanceof Error &&
+          (error.message === 'timeout exceeded when trying to connect' ||
+            error.message === 'Connection terminated due to connection timeout' ||
+            ('code' in error && (error.code === '57014' || error.code === '55P03')))
+        ) {
+          throw new APIError('SERVICE_UNAVAILABLE', { code: 'AUTH_BUSY', message: 'Please retry in a minute.' });
+        }
+        throw error;
+      });
     if (found.rowCount === 0) {
       throw new APIError('BAD_REQUEST', { code: 'INVALID_TOKEN', message: 'Invalid token' });
     }

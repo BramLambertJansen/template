@@ -1,0 +1,5069 @@
+{
+  "part": "m",
+  "area": ["test/hooks"],
+  "base": "14804fb85c777781995fcdac6f2bec88ef1f7b56",
+  "files": [
+    "test/hooks/agent-budget.test.ts",
+    "test/hooks/agent-teksten-ac-samen.test.ts",
+    "test/hooks/agent-teksten.test.ts",
+    "test/hooks/agents.test.ts",
+    "test/hooks/app-padtabel-anker.test.ts",
+    "test/hooks/app-padtabel-basis-stub.test.ts",
+    "test/hooks/app-padtabel-buiten-hook.test.ts",
+    "test/hooks/authority-git.test.ts",
+    "test/hooks/authority.test.ts",
+    "test/hooks/automatic-actions.test.ts",
+    "test/hooks/built-evidence.test.ts",
+    "test/hooks/check-env.test.ts",
+    "test/hooks/claude-versie.test.ts",
+    "test/hooks/code-scanning-evidence.test.ts",
+    "test/hooks/developer-skillrouter.test.ts",
+    "test/hooks/effecttoets-weg.test.ts",
+    "test/hooks/expand-cli-gate.test.ts",
+    "test/hooks/expand-reports.test.ts",
+    "test/hooks/expand-security.test.ts",
+    "test/hooks/follow-up-kit.ts",
+    "test/hooks/functional-ui-role.test.ts",
+    "test/hooks/hooks-van-main.test.ts",
+    "test/hooks/laden-commondir.test.ts",
+    "test/hooks/laden-parallel.test.ts",
+    "test/hooks/lean-workflow.test.ts",
+    "test/hooks/melding.test.ts",
+    "test/hooks/meting-netwerkvorm.test.ts",
+    "test/hooks/meting-per-rol.test.ts",
+    "test/hooks/meting.test.ts",
+    "test/hooks/opruimen-git.test.ts",
+    "test/hooks/pr-evidence.test.ts",
+    "test/hooks/registry-padtabel.test.ts",
+    "test/hooks/reviewer-review-package.test.ts",
+    "test/hooks/rolhek-aanvalscorpus-bewijs.test.ts",
+    "test/hooks/rolhek-aanvalscorpus.test.ts",
+    "test/hooks/rolhek-aanvalscorpus.ts",
+    "test/hooks/rolhek-anker-migratie.test.ts",
+    "test/hooks/rolhek-anker-verouderd.test.ts",
+    "test/hooks/rolhek-archief-bash.test.ts",
+    "test/hooks/rolhek-archief.test.ts",
+    "test/hooks/rolhek-beslisroute.test.ts",
+    "test/hooks/rolhek-developer.test.ts",
+    "test/hooks/rolhek-dicht-settings.test.ts",
+    "test/hooks/rolhek-format-write.test.ts",
+    "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+    "test/hooks/rolhek-gesprekken-sluiten.test.ts",
+    "test/hooks/rolhek-gh-allowlist.test.ts",
+    "test/hooks/rolhek-git-config.test.ts",
+    "test/hooks/rolhek-git-map.test.ts",
+    "test/hooks/rolhek-indirect-writes.test.ts",
+    "test/hooks/rolhek-label.test.ts",
+    "test/hooks/rolhek-lazy-runner.test.ts",
+    "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+    "test/hooks/rolhek-leerpunt.test.ts",
+    "test/hooks/rolhek-lezen.test.ts",
+    "test/hooks/rolhek-logscript.test.ts"
+  ],
+  "acIds": {
+    "test/hooks/agent-budget.test.ts": [
+      {
+        "ns": "agents-leveren",
+        "ac": 11
+      },
+      {
+        "ns": "agents-leveren",
+        "ac": 12
+      },
+      {
+        "ns": "agents-leveren",
+        "ac": 13
+      },
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 14
+      }
+    ],
+    "test/hooks/agent-teksten-ac-samen.test.ts": [
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 14
+      },
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 16
+      }
+    ],
+    "test/hooks/agent-teksten.test.ts": [
+      {
+        "ns": "agents-leveren",
+        "ac": 7
+      },
+      {
+        "ns": "agents-leveren",
+        "ac": 8
+      },
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 14
+      },
+      {
+        "ns": "rolhek-leerpunten",
+        "ac": 11
+      },
+      {
+        "ns": "rolhek-leerpunten",
+        "ac": 12
+      }
+    ],
+    "test/hooks/agents.test.ts": [
+      {
+        "ns": "agents-leveren",
+        "ac": 5
+      },
+      {
+        "ns": "agents-leveren",
+        "ac": 6
+      },
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 14
+      }
+    ],
+    "test/hooks/app-padtabel-anker.test.ts": [
+      {
+        "ns": "app-padtabel",
+        "ac": 7
+      },
+      {
+        "ns": "app-padtabel",
+        "ac": 8
+      }
+    ],
+    "test/hooks/app-padtabel-basis-stub.test.ts": [
+      {
+        "ns": "app-padtabel",
+        "ac": 8
+      }
+    ],
+    "test/hooks/app-padtabel-buiten-hook.test.ts": [
+      {
+        "ns": "app-padtabel",
+        "ac": 7
+      }
+    ],
+    "test/hooks/authority.test.ts": [
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 17
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 20
+      }
+    ],
+    "test/hooks/automatic-actions.test.ts": [
+      {
+        "ns": "compacte-kennisbasis-rails",
+        "ac": 17
+      }
+    ],
+    "test/hooks/claude-versie.test.ts": [
+      {
+        "ns": "rolhek-dicht",
+        "ac": 3
+      }
+    ],
+    "test/hooks/developer-skillrouter.test.ts": [
+      {
+        "ns": "agents-leveren",
+        "ac": 10
+      },
+      {
+        "ns": "agents-leveren",
+        "ac": 9
+      },
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 14
+      }
+    ],
+    "test/hooks/expand-cli-gate.test.ts": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 20
+      }
+    ],
+    "test/hooks/expand-reports.test.ts": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 24
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 25
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 44
+      }
+    ],
+    "test/hooks/expand-security.test.ts": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 4
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 5
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 6
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 7
+      }
+    ],
+    "test/hooks/follow-up-kit.ts": [
+      {
+        "ns": "mandate-follow-up",
+        "ac": 1
+      }
+    ],
+    "test/hooks/laden-commondir.test.ts": [
+      {
+        "ns": "rolhek-vooraf",
+        "ac": 5
+      }
+    ],
+    "test/hooks/laden-parallel.test.ts": [
+      {
+        "ns": "cloud-toolchain-zelfherstel",
+        "ac": 10
+      },
+      {
+        "ns": "cloud-toolchain-zelfherstel",
+        "ac": 10,
+        "suffix": "a"
+      },
+      {
+        "ns": "cloud-toolchain-zelfherstel",
+        "ac": 10,
+        "suffix": "b"
+      },
+      {
+        "ns": "cloud-toolchain-zelfherstel",
+        "ac": 10,
+        "suffix": "c"
+      },
+      {
+        "ns": "cloud-toolchain-zelfherstel",
+        "ac": 10,
+        "suffix": "d"
+      },
+      {
+        "ns": "cloud-toolchain-zelfherstel",
+        "ac": 10,
+        "suffix": "e"
+      }
+    ],
+    "test/hooks/melding.test.ts": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 44
+      }
+    ],
+    "test/hooks/meting-per-rol.test.ts": [
+      {
+        "ns": "agents-leveren",
+        "ac": 1
+      }
+    ],
+    "test/hooks/meting.test.ts": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 44
+      },
+      {
+        "ns": "schaduwmodus",
+        "ac": 11
+      }
+    ],
+    "test/hooks/registry-padtabel.test.ts": [
+      {
+        "ns": "padtabel",
+        "ac": 14
+      }
+    ],
+    "test/hooks/rolhek-aanvalscorpus-bewijs.test.ts": [
+      {
+        "ns": "rolhek-aanvalscorpus",
+        "ac": 2
+      }
+    ],
+    "test/hooks/rolhek-aanvalscorpus.test.ts": [
+      {
+        "ns": "cloud-netwerkvorm",
+        "ac": 11
+      },
+      {
+        "ns": "rolhek-aanvalscorpus",
+        "ac": 1
+      },
+      {
+        "ns": "rolhek-aanvalscorpus",
+        "ac": 2
+      },
+      {
+        "ns": "rolhek-aanvalscorpus",
+        "ac": 3
+      },
+      {
+        "ns": "rolhek-aanvalscorpus",
+        "ac": 4
+      },
+      {
+        "ns": "rolhek-aanvalscorpus",
+        "ac": 5
+      }
+    ],
+    "test/hooks/rolhek-aanvalscorpus.ts": [
+      {
+        "ns": "cloud-netwerkvorm",
+        "ac": 11
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 12
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 18
+      }
+    ],
+    "test/hooks/rolhek-archief.test.ts": [
+      {
+        "ns": "compacte-kennisbasis-rails",
+        "ac": 2
+      }
+    ],
+    "test/hooks/rolhek-beslisroute.test.ts": [
+      {
+        "ns": "demo",
+        "ac": 2
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 13
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 20
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 7
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 8
+      },
+      {
+        "ns": "samenhang-checks-rollen",
+        "ac": 4
+      }
+    ],
+    "test/hooks/rolhek-developer.test.ts": [
+      {
+        "ns": "rolhek-leerpunten",
+        "ac": 9
+      },
+      {
+        "ns": "samenhang-checks-rollen",
+        "ac": 4
+      }
+    ],
+    "test/hooks/rolhek-dicht-settings.test.ts": [
+      {
+        "ns": "rolhek-dicht",
+        "ac": 1
+      }
+    ],
+    "test/hooks/rolhek-gebouwd-afgeleid.test.ts": [
+      {
+        "ns": "demo",
+        "ac": 1
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 20
+      }
+    ],
+    "test/hooks/rolhek-gesprekken-sluiten.test.ts": [
+      {
+        "ns": "botgesprekken-sluiten",
+        "ac": 10
+      },
+      {
+        "ns": "botgesprekken-sluiten",
+        "ac": 11
+      },
+      {
+        "ns": "botgesprekken-sluiten",
+        "ac": 7
+      },
+      {
+        "ns": "botgesprekken-sluiten",
+        "ac": 8
+      },
+      {
+        "ns": "botgesprekken-sluiten",
+        "ac": 9
+      }
+    ],
+    "test/hooks/rolhek-gh-allowlist.test.ts": [
+      {
+        "ns": "codeql-bewaking",
+        "ac": 1
+      },
+      {
+        "ns": "codeql-bewaking",
+        "ac": 2
+      },
+      {
+        "ns": "codeql-bewaking",
+        "ac": 3
+      },
+      {
+        "ns": "codeql-bewaking",
+        "ac": 4
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 18
+      },
+      {
+        "ns": "rolhek-vooraf",
+        "ac": 2
+      },
+      {
+        "ns": "rolhek-vooraf",
+        "ac": 4
+      },
+      {
+        "ns": "vervallen-documenten-weg",
+        "ac": 5
+      }
+    ],
+    "test/hooks/rolhek-label.test.ts": [
+      {
+        "ns": "compacte-kennisbasis-rails",
+        "ac": 17
+      },
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 11
+      }
+    ],
+    "test/hooks/rolhek-leerpunt-bijwerken.test.ts": [
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 11
+      },
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 16
+      },
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 17
+      }
+    ],
+    "test/hooks/rolhek-leerpunt.test.ts": [
+      {
+        "ns": "AC-5",
+        "ac": 6
+      },
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 11
+      },
+      {
+        "ns": "leerlus",
+        "ac": 5
+      },
+      {
+        "ns": "leerlus",
+        "ac": 6
+      },
+      {
+        "ns": "leerlus",
+        "ac": 7
+      }
+    ],
+    "test/hooks/rolhek-lezen.test.ts": [
+      {
+        "ns": "english-conversion-tools",
+        "ac": 14
+      },
+      {
+        "ns": "english-conversion-tools",
+        "ac": 8
+      },
+      {
+        "ns": "leesbudget",
+        "ac": 9
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 1
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 10
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 11
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 12
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 13
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 14
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 15
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 16
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 18
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 2
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 20
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 21
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 3
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 4
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 5
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 6
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 7
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 8
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 9
+      },
+      {
+        "ns": "schaduwmodus",
+        "ac": 20
+      }
+    ],
+    "test/hooks/rolhek-logscript.test.ts": [
+      {
+        "ns": "ci-log",
+        "ac": 7
+      },
+      {
+        "ns": "ci-log",
+        "ac": 8
+      },
+      {
+        "ns": "ci-log",
+        "ac": 9
+      }
+    ]
+  },
+  "kept": [
+    {
+      "file": "test/hooks/agent-budget.test.ts",
+      "text": "`## Bevindingen`",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/agent-teksten.test.ts",
+      "text": "rolhek-leerpunten/AC-11 developer.md: tests and implementation go together in one commit",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/agent-teksten.test.ts",
+      "text": "rolhek-leerpunten/AC-11 english-conversion-rulebook/AC-14 a line names rolhek-leerpunten/AC-11 and one commit",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/agent-teksten.test.ts",
+      "text": "rolhek-leerpunten/AC-11",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/agent-teksten.test.ts",
+      "text": "rolhek-leerpunten/AC-12 developer.md and tester.md: a corpus row runs only via inKooi",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/agent-teksten.test.ts",
+      "text": "rolhek-leerpunten/AC-12 %s.md has a line with R-TOOL-03 and inKooi",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/agent-teksten.test.ts",
+      "text": "agents-leveren/AC-8 the docs agent names schrijfrecht.docs and no path list",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/agent-teksten.test.ts",
+      "text": "schrijfrecht.docs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/agents.test.ts",
+      "text": "reviewer: read only (Read, Grep, Glob, Bash) and the report under \"## Bevindingen\" (SubagentStop hook)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/agents.test.ts",
+      "text": "## Bevindingen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/agents.test.ts",
+      "text": "nieuw-component",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/agents.test.ts",
+      "text": "nieuw-route",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/agents.test.ts",
+      "text": "nieuw-scherm",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/agents.test.ts",
+      "text": "nieuwe-koppeling",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/agents.test.ts",
+      "text": "!`node scripts/kit/feiten.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/app-padtabel-anker.test.ts",
+      "text": "../../rails/hooks/lib/rolhek-context.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/app-padtabel-anker.test.ts",
+      "text": "rails/hooks/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/app-padtabel-anker.test.ts",
+      "text": "RAILS_ANKER",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/app-padtabel-anker.test.ts",
+      "text": "app-padtabel/AC-7 vertrouwdeTekstOptioneel(root, sha, pad)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/app-padtabel-anker.test.ts",
+      "text": "bestaat-niet.json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/app-padtabel-anker.test.ts",
+      "text": "{\"paden\":{}}\n",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/app-padtabel-anker.test.ts",
+      "text": "{\"paden\":{}}",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/app-padtabel-anker.test.ts",
+      "text": "app-padtabel/AC-7: $naam on the path throws",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/app-padtabel-anker.test.ts",
+      "text": "app-padtabel/AC-8: with an app file in the anchor the developer is refused on payments/x.ts (voorReview)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/app-padtabel-anker.test.ts",
+      "text": "\"paden\":{}",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/app-padtabel-anker.test.ts",
+      "text": "without paden",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/app-padtabel-anker.test.ts",
+      "text": "paden as a list",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/app-padtabel-anker.test.ts",
+      "text": "{\"paden\":[]}",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/app-padtabel-anker.test.ts",
+      "text": "app-padtabel/AC-8: an app file in the anchor with $naam makes the role gate fail closed (exit 2)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/app-padtabel-anker.test.ts",
+      "text": "eigenaar",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/app-padtabel-anker.test.ts",
+      "text": "app-padtabel-werkmap-",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/app-padtabel-basis-stub.test.ts",
+      "text": "../../rails/hooks/lib/rolhek-context.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/app-padtabel-basis-stub.test.ts",
+      "text": "RAILS_ANKER",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/app-padtabel-buiten-hook.test.ts",
+      "text": "app-padtabel-buiten-",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/app-padtabel-buiten-hook.test.ts",
+      "text": "RAILS_ANKER",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/authority-git.test.ts",
+      "text": "../../rails/hooks/lib/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/authority-git.test.ts",
+      "text": "---\nstatus: voorstel\nnamespace: example\n---\n\n# Example\n\n## Hergebruik en UX\n\nExisting kit.\n",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/authority-git.test.ts",
+      "text": "rails/hooks/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/authority-git.test.ts",
+      "text": "goedgekeurd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/authority.test.ts",
+      "text": "---\nstatus: voorstel\nnamespace: framework-task\n---\n\n# Task\n\nExact scope.\n",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/authority.test.ts",
+      "text": "status: voorstel",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/authority.test.ts",
+      "text": "status: goedgekeurd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/authority.test.ts",
+      "text": "status: gebouwd # #42; gevalideerd: ",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/authority.test.ts",
+      "text": "# 0027 — Task\n\nStatus: voorgesteld — 2026-10-13.\n\n## Besluit\n\nExact content.\n",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/authority.test.ts",
+      "text": "Status: voorgesteld",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/authority.test.ts",
+      "text": "Status: geaccepteerd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/authority.test.ts",
+      "text": "status: voorstel\n",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/authority.test.ts",
+      "text": "goedgekeurd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/authority.test.ts",
+      "text": "voorstel",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/authority.test.ts",
+      "text": "namespace: andere-taak",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/authority.test.ts",
+      "text": "gebouwd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/authority.test.ts",
+      "text": "vervallen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/authority.test.ts",
+      "text": "voorgesteld",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/authority.test.ts",
+      "text": "geaccepteerd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/authority.test.ts",
+      "text": "vervangen door 0028",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/authority.test.ts",
+      "text": "status: goedgekeurd\n\n# Task\n",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/authority.test.ts",
+      "text": "---\nstatus: goedgekeurd\n# Task\n",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/authority.test.ts",
+      "text": "---\nnamespace: taak\n---\nstatus: goedgekeurd\n",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/authority.test.ts",
+      "text": "status: voorstel\nnamespace:",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/authority.test.ts",
+      "text": "\\nstatus: voorstel\\n",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/authority.test.ts",
+      "text": "status: geaccepteerd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/authority.test.ts",
+      "text": "status: goedgekeurd-extra",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/authority.test.ts",
+      "text": "ADR gebouwd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/authority.test.ts",
+      "text": "Status: gebouwd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/authority.test.ts",
+      "text": "\\nStatus: geaccepteerd\\n",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/authority.test.ts",
+      "text": "# 0027 — Task\n\n## Besluit\n\nStatus: geaccepteerd\n",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/authority.test.ts",
+      "text": "vervangen door 28",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/authority.test.ts",
+      "text": "gebouwd as permission",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/authority.test.ts",
+      "text": "main has voorstel",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/authority.test.ts",
+      "text": "\\nstatus: goedgekeurd\\n",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/authority.test.ts",
+      "text": "Status: voorgesteld — 2026-10-13.\n",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/authority.test.ts",
+      "text": "a gebouwd line that differs from the trusted base is not allowed by status bookkeeping",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/automatic-actions.test.ts",
+      "text": "../../rails/hooks/lib/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/automatic-actions.test.ts",
+      "text": "pnpm test:db --sta-wijzigingen-toe",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/automatic-actions.test.ts",
+      "text": "pnpm ui:check --sta-wijzigingen-toe",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/built-evidence.test.ts",
+      "text": "open",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/check-env.test.ts",
+      "text": "RAILS_ANKER disappears from the environment of the checks, the rest stays",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/check-env.test.ts",
+      "text": "extra variables of the caller win and cannot bring RAILS_ANKER back via the base",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/claude-versie.test.ts",
+      "text": "rolhek-dicht/AC-3: claudeVersieMelding",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/claude-versie.test.ts",
+      "text": "rolhek-dicht/AC-3: the minimum version is 2.1.295",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/claude-versie.test.ts",
+      "text": "rolhek-dicht/AC-3: $geval ($uitvoer)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/claude-versie.test.ts",
+      "text": "rolhek-dicht/AC-3: session-start puts the notice in the context",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/claude-versie.test.ts",
+      "text": "rolhek-dicht/AC-3: session-start asks claude --version",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/claude-versie.test.ts",
+      "text": "rolhek-dicht/AC-3: a too old version gives the ✗ and → line in stdout",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/claude-versie.test.ts",
+      "text": "rolhek-dicht/AC-3: an unreadable version gives the unreadable notice in stdout",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/claude-versie.test.ts",
+      "text": "rolhek-dicht/AC-3: no notice with $geval",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/developer-skillrouter.test.ts",
+      "text": "nieuwe-skill",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/developer-skillrouter.test.ts",
+      "text": "skill without a row in the router: nieuwe-skill",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/developer-skillrouter.test.ts",
+      "text": "Regels uit AGENTS.md",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/developer-skillrouter.test.ts",
+      "text": "geen casts",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "../../rails/hooks/lib/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "rails/hooks/lib/effect-meting.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "scripts/kit/rolhek-overnemen.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "rails/hooks/lib/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "RAILS_ANKER",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "effecttoets-weg: no file names effect-hooks, effect-compare, effect-meting or effect-snapshot",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "effect-meting.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "draai('effect', true);",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "rolhek-vooraf",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "effecttoets-weg: no file names rolhek-overnemen or rolhek:overnemen",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "node scripts/kit/rolhek-overnemen.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "pnpm rolhek:overnemen",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "import { x } from './effect-pad.mjs';",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "effecttoets-weg: the names of the check afterwards no longer occur (verifyEffect, hookVenster, decideChange, overnemenVrij, schaduw)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "afgeschermdNu()",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "afgeschermdePaden(root)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "overnemenVrij(command)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "const PNPM_SCHADUW = []",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "zonderOmhulselOfSchaduw(tekst)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "config.rolhekEffectHoofdsessie",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "effectModus: \"uit\"",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "t.effect.schaduwAnders += 1",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "effecttoets-weg: package.json has no script rolhek:overnemen",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "rolhek:overnemen",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "effecttoets-weg: gates.json no longer has generatoren and rolhekEffectHoofdsessie and loadConfig reads the file",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "testpaden",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "rolhekEffectHoofdsessie",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "effectModus",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "effecttoets-weg: rolhek.mjs no longer exports decideChange; decide stays",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "effecttoets-weg: neither exports verifyEffect or afgeschermdNu any more; verifyWorktree stays",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "werkmapNegeer",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "afgeschermdNu",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "const afgeschermd = afgeschermdNu(root);",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "path.join(gitDir, 'rolhek-effect')",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "lijstTekst(lijst)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "src/nieuw.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "effecttoets-weg: an old directory <git-dir>/rolhek-effect with an open violation no longer blocks pr:verify",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "rolhek-effect",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "effecttoets-weg: session-start no longer records a window of the hook (no rolhek-effect in the git directory)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/effecttoets-weg.test.ts",
+      "text": "effecttoets-weg: an ordinary check for $naam",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/expand-cli-gate.test.ts",
+      "text": "../../rails/hooks/lib/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/expand-cli-gate.test.ts",
+      "text": "../../scripts/kit/recept-rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/expand-cli-gate.test.ts",
+      "text": "../scripts/fixtures/english-conversion/expand/deel-g1",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/expand-cli-gate.test.ts",
+      "text": "english-conversion-expand/AC-20: --allow-changes is refused as --sta-wijzigingen-toe is",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-cli-gate.test.ts",
+      "text": "english-conversion-expand/AC-20: the keymap gives --allow-changes for --sta-wijzigingen-toe",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-cli-gate.test.ts",
+      "text": "--sta-wijzigingen-toe",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-cli-gate.test.ts",
+      "text": "--alle",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-cli-gate.test.ts",
+      "text": "--basis",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-cli-gate.test.ts",
+      "text": "--pr-tabel",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-cli-gate.test.ts",
+      "text": "--schaduw",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-cli-gate.test.ts",
+      "text": "--sessie",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-cli-gate.test.ts",
+      "text": "english-conversion-expand/AC-20: %s with --base is refused for the reviewer as with --basis, and free for the others",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-cli-gate.test.ts",
+      "text": "leespadList",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/expand-cli-gate.test.ts",
+      "text": "metingList",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/expand-cli-gate.test.ts",
+      "text": "pnpm meting --schaduw --bogus",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-cli-gate.test.ts",
+      "text": "pnpm leespad --basis x --bogus",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-cli-gate.test.ts",
+      "text": "node scripts/kit/feiten.mjs --alle --bogus",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-cli-gate.test.ts",
+      "text": "english-conversion-expand/AC-20: scripts/kit/recept-rolhek.mjs runs documented commands through the same decide",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-cli-gate.test.ts",
+      "text": "english-conversion-expand/AC-20: the Dutch control, a documented --sta-wijzigingen-toe, is reported with the gate reason",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-cli-gate.test.ts",
+      "text": "docs:recept-rolhek:",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-cli-gate.test.ts",
+      "text": " --title \"Leerpunt: x\" --body \"### Soort\"",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-cli-gate.test.ts",
+      "text": "english-conversion-expand/AC-20: the Dutch control, label leerpunt, is free for the main session",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-reports.test.ts",
+      "text": "../../rails/hooks/lib/melding.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/expand-reports.test.ts",
+      "text": "../../rails/hooks/lib/meting.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/expand-reports.test.ts",
+      "text": "../../rails/hooks/lib/toolchain-herstel.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/expand-reports.test.ts",
+      "text": "test/scripts/fixtures/english-conversion/expand/deel-i",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/expand-reports.test.ts",
+      "text": "english-conversion-expand/AC-24: \"## Findings\" is read like \"## Bevindingen\" on a diff without runner paths",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-reports.test.ts",
+      "text": "english-conversion-expand/AC-24: \"Runner evidence: … green on …\" gives the same result as \"Runnerbewijs: … groen op …\"",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-reports.test.ts",
+      "text": "scripts/kit/meting.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/expand-reports.test.ts",
+      "text": "english-conversion-expand/AC-25: scripts/kit/meting.mjs counts a \"Shadow\" record nowhere, like \"Schaduw\", and reads \"main-session\" like \"hoofdsessie\"",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-reports.test.ts",
+      "text": "meting --json maps a session to its counts",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-reports.test.ts",
+      "text": "english-conversion-expand/AC-25: scripts/kit/meting-schaduw.mjs (--schaduw) counts \"Shadow\" records like \"Schaduw\" records",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-reports.test.ts",
+      "text": "--schaduw",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-reports.test.ts",
+      "text": "meting --schaduw --json has a schaduw array",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-reports.test.ts",
+      "text": "english-conversion-expand/AC-25: rails/hooks/lib/meting.mjs writes no shadow record for a payload that is itself called Shadow",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-reports.test.ts",
+      "text": "english-conversion-expand/AC-25: KIT_NOTIFY beside KIT_MELDING",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-reports.test.ts",
+      "text": "english-conversion-expand/AC-25: KIT_MELDING and KIT_NOTIFY both set (D23)",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-reports.test.ts",
+      "text": "environment: \"KIT_MELDING\" and \"KIT_NOTIFY\" both set",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-reports.test.ts",
+      "text": "KIT_MELDING",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-reports.test.ts",
+      "text": "rails/hooks/melding.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/expand-reports.test.ts",
+      "text": "english-conversion-expand/AC-25: meldingOpdracht returns no command for every pair of values set under both names",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/expand-reports.test.ts",
+      "text": "KIT_MELDING=",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-reports.test.ts",
+      "text": "expand-melding-",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-reports.test.ts",
+      "text": "english-conversion-expand/AC-25: an empty KIT_MELDING counts as unset: with KIT_NOTIFY=off no D23 error, nothing sent",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-reports.test.ts",
+      "text": "english-conversion-expand/AC-25: RAILS_ANCHOR changes nothing beside RAILS_ANKER",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-reports.test.ts",
+      "text": "english-conversion-expand/AC-25: rails/hooks/lib/objecten.mjs anker() reads only RAILS_ANKER (D25)",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-reports.test.ts",
+      "text": "english-conversion-expand/AC-25: a set RAILS_ANCHOR changes nothing for anker(), alone or next to RAILS_ANKER",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-reports.test.ts",
+      "text": "english-conversion-expand/AC-25: checkEnv still removes RAILS_ANKER and gives RAILS_ANCHOR no special treatment",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-reports.test.ts",
+      "text": "english-conversion-expand/AC-25: rails/hooks/lib/toolchain-herstel.mjs compares the install input with RAILS_ANKER only",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-reports.test.ts",
+      "text": "english-conversion-expand/AC-25: toolchain-herstel ignores RAILS_ANCHOR: alone it finds no anchor, beside RAILS_ANKER it changes nothing",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-security.test.ts",
+      "text": "../../rails/hooks/lib/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/expand-security.test.ts",
+      "text": "../rails/schaduw-kit",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/expand-security.test.ts",
+      "text": "../scripts/fixtures/english-conversion/expand/deel-b",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/expand-security.test.ts",
+      "text": "english-conversion-expand/AC-5: swapping the spec status %s for %s is free (vrij)",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-security.test.ts",
+      "text": "vrij",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/expand-security.test.ts",
+      "text": "english-conversion-expand/AC-5: swapping the ADR status %s for %s is free (vrij), not a decision",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-security.test.ts",
+      "text": "besluit",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/expand-security.test.ts",
+      "text": "english-conversion-expand/AC-6: a new built status line is refused like a new gebouwd line",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/hooks/expand-security.test.ts",
+      "text": "english-conversion-expand/AC-6: gebouwdRegel reads the line %s",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/expand-security.test.ts",
+      "text": "english-conversion-expand/AC-6: gebouwdRegel reads the Dutch line %s",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/expand-security.test.ts",
+      "text": "english-conversion-expand/AC-6: gebouwdRegel leaves the word %s alone",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/expand-security.test.ts",
+      "text": "english-conversion-expand/AC-6: eigenaarStatus reads %s as no owner status",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/expand-security.test.ts",
+      "text": "english-conversion-expand/AC-6: eigenaarStatus and documentInfo give nothing for the word %s",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/expand-security.test.ts",
+      "text": "gebouwdRefused",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/expand-security.test.ts",
+      "text": ":status-gebouwd",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/follow-up-kit.ts",
+      "text": "docs/adr/0001-voorbeeld.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/follow-up-kit.ts",
+      "text": "# Roadmap\n\n## Stuk\n\n",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/follow-up-kit.ts",
+      "text": "goedgekeurd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/follow-up-kit.ts",
+      "text": "\\n\\n## Hergebruik en UX\\n\\nExisting kit.\\n",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/follow-up-kit.ts",
+      "text": "# 0001 — Example\n\nStatus: voorgesteld\n",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/follow-up-kit.ts",
+      "text": "testpaden",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/follow-up-kit.ts",
+      "text": "gates.json without testpaden",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/follow-up-kit.ts",
+      "text": "roadmapVanRepo",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/functional-ui-role.test.ts",
+      "text": "../../rails/hooks/lib/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/hooks-van-main.test.ts",
+      "text": "rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/hooks-van-main.test.ts",
+      "text": "meting.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/hooks-van-main.test.ts",
+      "text": "rolhek",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/hooks-van-main.test.ts",
+      "text": "meting",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/hooks-van-main.test.ts",
+      "text": "if (process.env.HOOK_VEROUDER) { const oud = new Date(Date.now() - 172800000); utimesSync(import.meta.dirname, oud, oud); }",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/hooks-van-main.test.ts",
+      "text": "point 1: the stub runs rails/hooks/<naam>.mjs from main, transparently",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/hooks-van-main.test.ts",
+      "text": "E: rolhek with a script exit code other than 0 or 2 (7) becomes exit 2, output is still passed on",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/hooks-van-main.test.ts",
+      "text": "E: rolhek with exit 0 from the script stays 0",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/hooks-van-main.test.ts",
+      "text": "E: a crash of rolhek.mjs becomes exit 2",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/hooks-van-main.test.ts",
+      "text": "A: if the hook is not in the tree of the anchor, meting refreshes the anchor and runs the new version",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/hooks-van-main.test.ts",
+      "text": "bewaar.txt",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/hooks-van-main.test.ts",
+      "text": "D: git replace on the blob of rolhek.mjs does not change what runs (empty cache)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/hooks-van-main.test.ts",
+      "text": "origin/main:rails/hooks/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/hooks-van-main.test.ts",
+      "text": "point E: failure behavior (rolhek and werkstraat closed, meting open)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/hooks-van-main.test.ts",
+      "text": "E: rolhek with an anchor whose main meanwhile holds a symlink under rails/hooks",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/hooks-van-main.test.ts",
+      "text": "F: rolhek without an anchor gives exit 2 at once with a reason, without refreshing or running",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/hooks-van-main.test.ts",
+      "text": "F: if rolhek is not in the anchor, it is exit 2 at once and the anchor stays unchanged",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/hooks-van-main.test.ts",
+      "text": "F: after a werkstraat session-start (which records the anchor) rolhek runs the main version",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/laden-commondir.test.ts",
+      "text": "rolhek",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/laden-commondir.test.ts",
+      "text": "meting",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/laden-commondir.test.ts",
+      "text": "melding",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/laden-commondir.test.ts",
+      "text": "rolhek-vooraf/AC-5: laden: a planted .git/commondir is renamed, without a git call",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/laden-commondir.test.ts",
+      "text": "plain file: $naam $args -> $soort",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/laden-commondir.test.ts",
+      "text": "symlink as .git/commondir fails closed (rolhek and session-start)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/laden-commondir.test.ts",
+      "text": "directory as .git/commondir fails closed (rolhek and session-start)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/laden-commondir.test.ts",
+      "text": "unreadable file (chmod 000) fails closed (rolhek and session-start)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/laden-commondir.test.ts",
+      "text": "rename fails (.git read-only): rolhek blocks and names outside Claude Code",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/laden-commondir.test.ts",
+      "text": "lstat gives EACCES (.git not searchable): no git call, rolhek blocks",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/laden-commondir.test.ts",
+      "text": "without .git/commondir: $naam $args calls git and renames nothing",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/laden-parallel.test.ts",
+      "text": "toolchain-herstel",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/laden-parallel.test.ts",
+      "text": "output:toolchain-herstel:v1\n",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/laden-parallel.test.ts",
+      "text": "cloud-toolchain-zelfherstel/AC-10c with a stale anchor toolchain-herstel refreshes the anchor and runs the script of the new main",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/laden-parallel.test.ts",
+      "text": "output:toolchain-herstel:v2\n",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/laden-parallel.test.ts",
+      "text": "cloud-toolchain-zelfherstel/AC-10c without an anchor toolchain-herstel records the anchor",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/laden-parallel.test.ts",
+      "text": "cloud-toolchain-zelfherstel/AC-10c ruimOp runs after session-start, not after toolchain-herstel",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/laden-parallel.test.ts",
+      "text": "cloud-toolchain-zelfherstel/AC-10d a loader error in toolchain-herstel gives exit 0 and the ! line on stdout, without \"fails closed\"",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/laden-parallel.test.ts",
+      "text": "! toolchain-herstel not started (ADR 0045):",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/laden-parallel.test.ts",
+      "text": "cloud-toolchain-zelfherstel/AC-10 K3 a script from main that crashes before its own try: exit 0 and one ! line on stdout in toolchain-herstel",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/laden-parallel.test.ts",
+      "text": "cloud-toolchain-zelfherstel/AC-10 K2 local (CLAUDE_CODE_REMOTE not true) toolchain-herstel does not refresh the anchor: no ls-remote or fetch",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/lean-workflow.test.ts",
+      "text": "basis.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/lean-workflow.test.ts",
+      "text": "gecommit met spatie é.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/lean-workflow.test.ts",
+      "text": "nieuw ü.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/melding.test.ts",
+      "text": "../../rails/hooks/lib/melding.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/melding.test.ts",
+      "text": "meldingOpdracht",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/melding.test.ts",
+      "text": "KIT_MELDING=uit: no notification, not under WSL either",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/melding.test.ts",
+      "text": "uit",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/melding.test.ts",
+      "text": "$env:KIT_MELDING_TITEL",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/melding.test.ts",
+      "text": "$env:KIT_MELDING_TEKST",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/melding.test.ts",
+      "text": "KIT_MELDING_TITEL/w:KIT_MELDING_TEKST/w",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/melding.test.ts",
+      "text": "KIT_MELDING_TITEL",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/melding.test.ts",
+      "text": "KIT_MELDING_TEKST",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/melding.test.ts",
+      "text": "FOO/p:KIT_MELDING_TITEL/w:KIT_MELDING_TEKST/w",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/melding.test.ts",
+      "text": "default title and text with $naam",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/melding.test.ts",
+      "text": "KIT_MELDING",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/melding.test.ts",
+      "text": "rails/hooks/melding.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/melding.test.ts",
+      "text": "entry rails/hooks/melding.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/melding.test.ts",
+      "text": "KIT_MELDING=uit: exit 0 and nothing on stdout (stdin %j)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/melding.test.ts",
+      "text": "melding-",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/meting-netwerkvorm.test.ts",
+      "text": "../../rails/hooks/lib/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/meting-netwerkvorm.test.ts",
+      "text": "meting-netwerkvorm lesson #899",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/meting-netwerkvorm.test.ts",
+      "text": "meting-netwerkvorm: excludedCommands contains pnpm meting *",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/meting-netwerkvorm.test.ts",
+      "text": "pnpm meting *",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/meting-netwerkvorm.test.ts",
+      "text": "pnpm meting --trend",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/meting-netwerkvorm.test.ts",
+      "text": "pnpm meting --pr-tabel --branch feat/x",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/meting-netwerkvorm.test.ts",
+      "text": "pnpm meting",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/meting-netwerkvorm.test.ts",
+      "text": "pnpm meting --json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/meting-netwerkvorm.test.ts",
+      "text": "meting-netwerkvorm: a single command gives no network-form deny (%s)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/meting-netwerkvorm.test.ts",
+      "text": "pnpm meting --trend | tail -3",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/meting-netwerkvorm.test.ts",
+      "text": "pnpm meting --trend && echo x",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/meting-netwerkvorm.test.ts",
+      "text": "meting-netwerkvorm: a compound command gives a network-form deny with pnpm meting … (%s)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/meting-netwerkvorm.test.ts",
+      "text": "pnpm meting …",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/meting-per-rol.test.ts",
+      "text": "../../rails/hooks/lib/meting.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/meting-per-rol.test.ts",
+      "text": "meting-per-rol-",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/meting.test.ts",
+      "text": "meting-repo-",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/meting.test.ts",
+      "text": "rails/hooks/meting.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/meting.test.ts",
+      "text": "hoofdsessie",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/meting.test.ts",
+      "text": "Write: a path outside the repo becomes buiten-repo",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/meting.test.ts",
+      "text": "buiten-repo",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/meting.test.ts",
+      "text": "meting-dir-",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/meting.test.ts",
+      "text": "$naam",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/meting.test.ts",
+      "text": "onbekend",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/meting.test.ts",
+      "text": "branch uit .git/HEAD %j geeft %s",
+      "class": "quote"
+    },
+    {
+      "file": "test/hooks/meting.test.ts",
+      "text": "session_id with odd characters: file onbekend.jsonl",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/meting.test.ts",
+      "text": "onbekend.jsonl",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/meting.test.ts",
+      "text": "zonder METING_DIR, gewone repo: <cwd>/.git/agent-meting/<sessie>.jsonl",
+      "class": "quote"
+    },
+    {
+      "file": "test/hooks/meting.test.ts",
+      "text": "agent-meting",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/meting.test.ts",
+      "text": "zonder METING_DIR, worktree met gitdir en commondir: in de common dir",
+      "class": "quote"
+    },
+    {
+      "file": "test/hooks/meting.test.ts",
+      "text": "meting-main-",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/meting.test.ts",
+      "text": "meting-wt-",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/meting.test.ts",
+      "text": "without METING_DIR and without .git: nothing written, exit 0",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/meting.test.ts",
+      "text": "meting-nogit-",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/meting.test.ts",
+      "text": "meting-blok-",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/meting.test.ts",
+      "text": "rails/hooks/lib/meting.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/meting.test.ts",
+      "text": "schaduwRegel",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/meting.test.ts",
+      "text": "rails/hooks/lib/meting.mjs does not export schaduwRegel (spec schaduwmodus)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/meting.test.ts",
+      "text": "schaduwmodus/AC-11: schaduwRegel gives e Schaduw, c and only the command prefix as k",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/meting.test.ts",
+      "text": "Schaduw",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/meting.test.ts",
+      "text": "schaduwmodus/AC-11: a payload with hook_event_name Schaduw gives null, also in regel()",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/opruimen-git.test.ts",
+      "text": "../../rails/hooks/lib/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/reviewer-review-package.test.ts",
+      "text": "../../rails/hooks/lib/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/reviewer-review-package.test.ts",
+      "text": "node scripts/kit/reviewpakket.mjs --sinds 1234567",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/reviewer-review-package.test.ts",
+      "text": "node scripts/kit/reviewpakket.mjs --sinds <sha>",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus-bewijs.test.ts",
+      "text": "../../rails/hooks/lib/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus-bewijs.test.ts",
+      "text": "rolhek-aanvalscorpus/AC-2 form { b; }: a group around a git ban does not release the refusal",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus-bewijs.test.ts",
+      "text": "rolhek-aanvalscorpus/AC-2 role %j: `{ git push --force; }` is refused, just like `git push --force`",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus.test.ts",
+      "text": "../../rails/hooks/lib/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus.test.ts",
+      "text": "./rolhek-aanvalscorpus.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus.test.ts",
+      "text": "rolhek-aanvalscorpus/AC-1 bases: decide refuses every base row for each of its roles, with the fragment of the rule",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus.test.ts",
+      "text": "rolhek-aanvalscorpus/AC-1 base $regel: $commando",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus.test.ts",
+      "text": "rolhek-aanvalscorpus/AC-1 every member of the union Regel has at least one base row and a fragment",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus.test.ts",
+      "text": "rolhek-aanvalscorpus/AC-1 every base row names at least one role, from the seven roles",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus.test.ts",
+      "text": "rolhek-aanvalscorpus/AC-2 forms: a refusal stands, whatever surrounds the command",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus.test.ts",
+      "text": "rolhek-aanvalscorpus/AC-2 form $naam",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus.test.ts",
+      "text": "rolhek-aanvalscorpus/AC-2 the number of tested cases equals forms × bases × roles",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus.test.ts",
+      "text": "rolhek-aanvalscorpus/AC-2 above 32 possible directories the directory is unknown and the self-loading check refuses",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus.test.ts",
+      "text": "rolhek-aanvalscorpus/AC-2 a target with .git from an unknown directory is deny for every role",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus.test.ts",
+      "text": "vorm.sh",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus.test.ts",
+      "text": "rolhek-aanvalscorpus/AC-3 forms run the base (real bash as the oracle)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus.test.ts",
+      "text": "rolhek-aanvalscorpus/AC-3 form $naam writes AANVAL to stderr",
+      "class": "quote"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus.test.ts",
+      "text": "rolhek-aanvalscorpus/AC-3 no form sends stdout to anything other than /dev/null or a pipe",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus.test.ts",
+      "text": "rolhek-aanvalscorpus/AC-3 the oracle sees a form that does not run the base",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus.test.ts",
+      "text": "rolhek-aanvalscorpus/AC-4 state setters: a prefix that sets the shell state does not free a read exception",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus.test.ts",
+      "text": "rolhek-aanvalscorpus/AC-4 every allowed base with a read exception goes through by itself for its roles",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus.test.ts",
+      "text": "rolhek-aanvalscorpus/AC-4 state setter $weergave",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus.test.ts",
+      "text": "rolhek-aanvalscorpus/AC-4 the number of tested cases equals state setters × allowed bases × roles",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus.test.ts",
+      "text": "rolhek-aanvalscorpus/AC-5 accepted gaps: every row still goes through on the head and names a reason and the roadmap item",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus.test.ts",
+      "text": "rolhek-aanvalscorpus/AC-5 every row on the accepted list still goes through; a closed gap must come off the list",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus.test.ts",
+      "text": "rolhek-aanvalscorpus/AC-5 the check reports a closed gap with the message that the row must go",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus.test.ts",
+      "text": "rolhek-aanvalscorpus/AC-5 the check demands a reason, the roadmap item and a known base and form",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus.ts",
+      "text": "gh-mergen-en-goedkeuren",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus.ts",
+      "text": "subagentvangnet-ruwe-tekst",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus.ts",
+      "text": "beschermd-pad",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus.ts",
+      "text": "zelfladend-bestand",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus.ts",
+      "text": "spec rolhek-lezen/AC-18",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus.ts",
+      "text": "spec rolhek-lezen/AC-12",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus.ts",
+      "text": "is a self-loading path (spec rolhek-vooraf AC-3)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus.ts",
+      "text": "! cd /geen-map && b",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-aanvalscorpus.ts",
+      "text": "! cd /geen-map && ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-anker-migratie.test.ts",
+      "text": "rails/hooks/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-anker-migratie.test.ts",
+      "text": "rolhek-anker-",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-anker-verouderd.test.ts",
+      "text": "../../rails/hooks/lib/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-anker-verouderd.test.ts",
+      "text": "anker-verouderd: the message of the role gate",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-anker-verouderd.test.ts",
+      "text": "pr:resolve, not trusted, ankerVerouderd false: deny without the hint",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-anker-verouderd.test.ts",
+      "text": "ankerVerouderd as a function that returns true: the hint too",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-anker-verouderd.test.ts",
+      "text": "anker-verouderd: ankerVerouderd(root, basis) against real git",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-anker-verouderd.test.ts",
+      "text": "anker-verouderd-",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-anker-verouderd.test.ts",
+      "text": "ankerVerouderd",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-anker-verouderd.test.ts",
+      "text": "ankerVerouderd is a function",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-anker-verouderd.test.ts",
+      "text": "review K3: merge without mode niet-kritiek in the anchor: false; with the mode: true",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-anker-verouderd.test.ts",
+      "text": "uit",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-anker-verouderd.test.ts",
+      "text": "niet-kritiek",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-archief-bash.test.ts",
+      "text": "../../rails/hooks/lib/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-archief-bash.test.ts",
+      "text": "\\n\\n## Besluit\\n\\nSomething.\\n",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-archief-bash.test.ts",
+      "text": "docs/adr/archief/0001-x.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-archief-bash.test.ts",
+      "text": "vervallen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-archief-bash.test.ts",
+      "text": "geaccepteerd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-archief-bash.test.ts",
+      "text": "docs/adr/archief",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-archief-bash.test.ts",
+      "text": "tee docs/adr/archief/0003-nieuw.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-archief-bash.test.ts",
+      "text": "$rol: $command",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-archief-bash.test.ts",
+      "text": "archive: git mv to archief/",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-archief-bash.test.ts",
+      "text": " docs/adr/archief/0002-y.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-archief-bash.test.ts",
+      "text": " docs/adr/archief/",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-archief-bash.test.ts",
+      "text": " docs/adr/archief/0009-ander.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-archief-bash.test.ts",
+      "text": "git mv -f docs/adr/0001-x.md docs/adr/archief/",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-archief-bash.test.ts",
+      "text": "git mv -f docs/adr/0001-x.md docs/adr/archief/0001-x.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-archief-bash.test.ts",
+      "text": "git mv docs/adr/0001-x.md docs/adr/archief/0001-x.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-archief-bash.test.ts",
+      "text": "git mv docs/adr/0001-x.md docs/adr/archief/",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-archief-bash.test.ts",
+      "text": " docs/adr/archief/0002-y.md 2>",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-archief-bash.test.ts",
+      "text": "cp --target-directory=docs/adr/archief /tmp/0001-x.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-archief-bash.test.ts",
+      "text": "cp -tdocs/adr/archief /tmp/0001-x.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-archief-bash.test.ts",
+      "text": "mv -t docs/adr/archief /tmp/0001-x.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-archief-bash.test.ts",
+      "text": "git checkout HEAD -- docs/adr/archief",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-archief-bash.test.ts",
+      "text": "git restore docs/adr/archief",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-archief.test.ts",
+      "text": "../../rails/hooks/lib/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-archief.test.ts",
+      "text": "\\n\\n## Besluit\\n\\n",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-archief.test.ts",
+      "text": "docs/adr/archief/0096-vervallen.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-archief.test.ts",
+      "text": "docs/adr/archief/0095-vervangen.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-archief.test.ts",
+      "text": "vervallen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-archief.test.ts",
+      "text": "vervangen door 0098",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-archief.test.ts",
+      "text": "geaccepteerd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-archief.test.ts",
+      "text": "Status: vervallen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-archief.test.ts",
+      "text": "vervangen door NNNN",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-archief.test.ts",
+      "text": "Status: vervangen door 0098",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-archief.test.ts",
+      "text": "compacte-kennisbasis-rails/AC-2 Write with other content (%s): refused with A4_MELDING",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-archief.test.ts",
+      "text": "docs/adr/archief/",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-archief.test.ts",
+      "text": "\\n\\n## Besluit\\n\\nSomething else.\\n",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-archief.test.ts",
+      "text": "compacte-kennisbasis-rails/AC-2 Edit of the content: refused with A4_MELDING",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-archief.test.ts",
+      "text": "compacte-kennisbasis-rails/AC-2 Edit of the status back to voorgesteld: refused with A4_MELDING",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-archief.test.ts",
+      "text": "voorgesteld",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-archief.test.ts",
+      "text": "compacte-kennisbasis-rails/AC-2 %s: refused with A4_MELDING",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "../../rails/hooks/lib/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "\\n\\n## Besluit\\n\\n",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "\\nnamespace: demo\\n---\\n\\n# Demo\\n\\n## Hergebruik en UX\\n\\n",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "docs/adr/0099-voorstel.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "docs/adr/0098-geaccepteerd.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "docs/adr/0097-nieuw.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "docs/specs/voorstel.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "docs/specs/goedgekeurd.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "docs/specs/nieuw.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "docs/specs/gebouwd-met-nummer.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "docs/specs/gebouwd-zonder.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "- **demo/AC-2** (nog niet gebouwd) — Given more, then more.",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "docs/adr/0096-vervallen.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "docs/adr/0095-vervangen.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "vervallen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "vervangen door 0098",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "voorgesteld",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "geaccepteerd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "voorstel",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "goedgekeurd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "gebouwd # #5",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "gebouwd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "zonder",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "new ADR with Status: geaccepteerd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "new ADR with Status: vervallen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "new spec with status: goedgekeurd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "voorgesteld ADR to geaccepteerd (Edit)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "voorstel spec to goedgekeurd (Edit)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "status: voorstel",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "status: goedgekeurd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "voorstel spec to goedgekeurd with content in the same Write",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "geaccepteerd ADR to vervangen door 0097",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "vervangen door 0097",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "geaccepteerd ADR to vervallen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "goedgekeurd spec back to voorstel",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "goedgekeurd spec to vervallen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "status: vervallen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "change the content of a goedgekeurd spec",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "hoofdsessie",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "%s sets a spec to goedgekeurd itself, without authority: refused",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "developer: writing gebouwd via Edit stays refused (only main session and architect, ADR 0095)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "status: gebouwd # #5; gevalideerd: ",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-13 developer: gebouwd # #<PR> without SHA via Edit stays refused (only architect and main session)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "status: gebouwd # #5",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-13 main session and architect: gebouwd # #<PR> without SHA is refused (ADR 0104, now AC-20)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "main session: gebouwd with a new SHA via Edit stays refused (ADR 0095)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "main session and architect: a new ADR with Status: voorgesteld stays free",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-20: writing status: gebouwd per role and per state of the trusted base (was AC-7)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "status: gebouwd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-20: %s may not set status: gebouwd, with and without a trusted base",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-20: developer with a readable trusted base: refused with the shortened message, without the ADR 0095 tail",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-20: developer without a readable trusted base: the same shortened refusal",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-7: %s: refused, without docs:status",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-20: the refusal of a full write action with gebouwd names the AC coverage and no docs:status",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-8: a follow-up build leaves the status line and only removes the marker",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-8: main session removes the marker at status: %s: allowed",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-8: leaving the status line unchanged also means the developer does not touch it",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "status: gebouwd # #9",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "changing the content, status stays geaccepteerd: refused",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "geaccepteerd to voorgesteld, only the status line: refused",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "Status: geaccepteerd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "Status: voorgesteld",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "geaccepteerd to voorgesteld with new content (the detour around A4): refused",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "back to voorgesteld",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "back to voorgesteld with content",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "ADR 0046 point 2: a vervallen or vervangen ADR back to voorgesteld is refused, for every role",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "Status: vervallen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "vervangen door NNNN",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "Status: vervangen door 0098",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "%s to voorgesteld: refused",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "docs/adr/0090-nieuw.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "a. new ADR (not on main), worktree already geaccepteerd: changing content is allowed",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "b. new ADR (not on main), worktree already geaccepteerd: setting the status back to voorgesteld is allowed",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "c. voorgesteld on main, geaccepteerd in the worktree: changing content is allowed",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "the worktree is voorgesteld and different",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "d. geaccepteerd on main; %s: a Write with new content and Status: geaccepteerd is refused",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "Herzien: 2026-10-22 (#262): text changed.",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "R1 Edit of the content, status stays geaccepteerd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "R1 against main: geaccepteerd on main, worktree different: a Write with new content is not refused",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "%s: refused with A4_MELDING",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "R3 ADR with Status: %s: refused with A4_MELDING",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "R3 %s: geaccepteerd on main, worktree already voorgesteld: rm is refused",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "R3 %s: deleting a proposed ADR stays free of A4_MELDING",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "R4 geaccepteerd to voorgesteld with a revision line: refused",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "R4 changing the content of a %s ADR: refused with A4_MELDING",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "\\n\\n## Besluit\\n\\nSomething else.\\n\\n",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "R4 status of a vervallen ADR back to geaccepteerd: refused",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-beslisroute.test.ts",
+      "text": "R4 A4 stays compared with main: vervallen on main, voorgesteld in the worktree: a Write with content is refused",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-developer.test.ts",
+      "text": "../../rails/hooks/lib/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-developer.test.ts",
+      "text": "\\nnamespace: demo\\n---\\n\\n# Demo\\n\\n## Hergebruik en UX\\n\\n",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-developer.test.ts",
+      "text": "docs/specs/nieuw.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-developer.test.ts",
+      "text": "test/rails/nieuw.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-developer.test.ts",
+      "text": "voorstel",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-developer.test.ts",
+      "text": "samenhang-checks-rollen/AC-4: the developer writes no spec",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-developer.test.ts",
+      "text": "samenhang-checks-rollen/AC-4 %s: refused, with a pointer to the architect",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-developer.test.ts",
+      "text": "samenhang-checks-rollen/AC-4 status back to voorstel, also without a recorded base: refused",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-developer.test.ts",
+      "text": "goedgekeurd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-developer.test.ts",
+      "text": "status: goedgekeurd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-developer.test.ts",
+      "text": "status: voorstel",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-developer.test.ts",
+      "text": "samenhang-checks-rollen/AC-4 restoring exactly the text on main: allowed",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-developer.test.ts",
+      "text": "hoofdsessie",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-developer.test.ts",
+      "text": "samenhang-checks-rollen/AC-4 %s: writing a spec stays allowed",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-developer.test.ts",
+      "text": "samenhang-checks-rollen/AC-4: the developer changes no existing test",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-developer.test.ts",
+      "text": "samenhang-checks-rollen/AC-4 developer changes an existing test: refused, with a pointer to main session or tester",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-developer.test.ts",
+      "text": "samenhang-checks-rollen/AC-4 developer adds a new test: allowed",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-developer.test.ts",
+      "text": "samenhang-checks-rollen/AC-4 %s changes an existing test: no refusal",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-developer.test.ts",
+      "text": "taking over from a commit works with git checkout <sha> -- <paths> (explicit paths), otherwise the main session does it (spec rolhek-leerpunten/AC-9)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-developer.test.ts",
+      "text": "rolhek-leerpunten/AC-9 the developer gets the take-over route with every refusal of cherry-pick, apply, format-patch and merge",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-developer.test.ts",
+      "text": "rolhek-leerpunten/AC-9 developer: %s ends a refusal with the take-over text, once",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-developer.test.ts",
+      "text": "rolhek-leerpunten/AC-9 regression: the take-over text appears nowhere for tester, reviewer and main session: %s",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-developer.test.ts",
+      "text": "rolhek-leerpunten/AC-9 regression: the refusals of the developer stay (cherry-pick and merge)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-developer.test.ts",
+      "text": "rolhek-leerpunten/AC-9 regression: git format-patch -1 abc1234 goes through for the developer",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-developer.test.ts",
+      "text": "rolhek-leerpunten/AC-9 regression: git checkout <sha> -- explicit paths goes through for the developer",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-developer.test.ts",
+      "text": "rolhek-leerpunten/AC-9 regression: counter row, an existing test stays refused with git checkout <sha> --",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-developer.test.ts",
+      "text": "rolhek-leerpunten/AC-9 regression: git checkout <sha> -- %s (self-loading) stays refused",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-dicht-settings.test.ts",
+      "text": ".claude/hooks/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-dicht-settings.test.ts",
+      "text": "rolhek-dicht/AC-1: the PreToolUse entry of the role gate has onFailure \"block\" on hooks[0]",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-dicht-settings.test.ts",
+      "text": "rolhek-dicht/AC-1: the test sees hook objects under every event, also outside PreToolUse",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-dicht-settings.test.ts",
+      "text": "rolhek-dicht/AC-1: no other hook object, under any event, has the key onFailure",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-dicht-settings.test.ts",
+      "text": "rolhek-dicht/AC-1: the entry itself (beside hooks) carries no onFailure",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-format-write.test.ts",
+      "text": "../../rails/hooks/lib/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "../../rails/hooks/lib/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "\\nnamespace: demo\\n---\\n\\n# Demo\\n\\n## Hergebruik en UX\\n\\n",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "\\n\\n## Acceptatiecriteria\\n\\n- **demo/AC-1** — Given something, then something.\\n",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "docs/template/specs/voorstel.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "docs/template/specs/goedgekeurd.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "docs/template/specs/nieuw.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "docs/specs/goedgekeurd.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "voorstel",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "goedgekeurd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "gebouwd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "gebouwd # #5",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "zonder",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "hoofdsessie",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "goedgekeurd to gebouwd (Edit)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "status: goedgekeurd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "status: gebouwd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "goedgekeurd to gebouwd # #<n> (Edit)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "status: gebouwd # #5",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "voorstel to gebouwd (Edit)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "status: voorstel",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "a new file with gebouwd (Write)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "gebouwd to gebouwd # #<n> (the line is not literally the one on main)",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "status: gebouwd # #9",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "a new gevalideerd sha after an old line",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "status: gebouwd # #5; gevalideerd: ",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "content and gebouwd at once",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "AC-20: the role gate refuses a new status: gebouwd to every role",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-20: %s: refused with the role gate text, with and without a trusted base",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-20: the refusal also comes when the trusted base already has a decision for the spec",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "AC-20: gebouwd to goedgekeurd and an unchanged old line",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-20: main session and architect may set \"%s\" to goedgekeurd with otherwise equal content",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-20: the developer gets \"%s\" to goedgekeurd refused by recordedStatus, with the shortened text",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-20: the two existing refusals lose their tail about the build PR",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "status: gebouwd zetten hoofdsessie en architect in de bouw-PR (ADR 0095)",
+      "class": "quote"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-20: a change elsewhere in a spec with an unchanged old gebouwd line is allowed for main session and architect, touching the line itself is not",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "gebouwd # #77",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "AC-20: beslisOvergang and canRecordStatus no longer know gebouwd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "goedgekeurd to gebouwd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "voorstel to gebouwd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "a new spec with gebouwd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "gebouwd to gebouwd # #5",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "gebouwd stays, content changes",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "gebouwd stays, the marker goes away",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "AC-1** (nog niet gebouwd) —",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "gebouwd to goedgekeurd",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "gebouwd to vervallen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "vervallen",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-20: beslisOvergang gives the outcome gebouwd for no transition any more",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-20: gebouwd to goedgekeurd with equal content is no longer a refused transition for the main session",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "gebouwd-zonder-nummer/AC-20: canRecordStatus is false when the gebouwd line differs from the trusted base, and stays recordable when it is equal",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gebouwd-afgeleid.test.ts",
+      "text": "goedgekeurd # #12",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-gesprekken-sluiten.test.ts",
+      "text": "../../rails/hooks/lib/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-gesprekken-sluiten.test.ts",
+      "text": "hoofdsessie",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-gesprekken-sluiten.test.ts",
+      "text": "pnpm pr:resolve only from the repo root, with mode \"niet-kritiek\" in the anchor and scripts, rails and host files (package.json, .npmrc, …) equal to the anchor (ADR 0098)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-gesprekken-sluiten.test.ts",
+      "text": "pnpm pr:resolve 12 && echo klaar",
+      "class": "quote"
+    },
+    {
+      "file": "test/hooks/rolhek-gesprekken-sluiten.test.ts",
+      "text": "botgesprekken-sluiten/AC-11: .claude/gates.json has the row for the close script with decision besluit-pr",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-gesprekken-sluiten.test.ts",
+      "text": "paden",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-gesprekken-sluiten.test.ts",
+      "text": "besluit-pr",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-gh-allowlist.test.ts",
+      "text": "../../rails/hooks/lib/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-gh-allowlist.test.ts",
+      "text": "gh api -X POST repos/o/r/issues/1/labels -f labels[]=gate-wijziging",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-gh-allowlist.test.ts",
+      "text": "subagent mag een letterlijke URL zonder token of config ophalen",
+      "class": "quote"
+    },
+    {
+      "file": "test/hooks/rolhek-gh-allowlist.test.ts",
+      "text": "rolhek-lezen/AC-18: subagent allowed: $command; $geweigerd stays refused",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-gh-allowlist.test.ts",
+      "text": "pnpm test test/hooks/rolhek-gh-allowlist.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-gh-allowlist.test.ts",
+      "text": "./node_modules/.bin/vitest run test/hooks/rolhek-gh-allowlist.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-gh-allowlist.test.ts",
+      "text": "reviewer: git log on the branch fix/rolhek-gh-allowlist",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-gh-allowlist.test.ts",
+      "text": "git log fix/rolhek-gh-allowlist",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-gh-allowlist.test.ts",
+      "text": "git commit -m \"fix(rolhek): block graphql merge mutations\"",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-gh-allowlist.test.ts",
+      "text": "node scripts/kit/feiten.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-gh-allowlist.test.ts",
+      "text": "rolhek-vooraf/AC-2: vangnetten per segment",
+      "class": "quote"
+    },
+    {
+      "file": "test/hooks/rolhek-gh-allowlist.test.ts",
+      "text": "vervallen-documenten-weg/AC-5: (a) main session: no deny, and an ask only with the AC-3 message: %s",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-gh-allowlist.test.ts",
+      "text": "rolhek-vooraf/AC-2 (c): ] as the first character of a class gives no internal error",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-gh-allowlist.test.ts",
+      "text": "rolhek-vooraf/AC-2 (c): [ without a closing ] is literal",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-gh-allowlist.test.ts",
+      "text": "rolhek-vooraf/AC-2 (c): a negation with a capital letter can point to gh",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-gh-allowlist.test.ts",
+      "text": "rolhek-vooraf/AC-2 (c) (B3): an escape in a glob class can point to gh",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-gh-allowlist.test.ts",
+      "text": "rolhek-vooraf/AC-4: a quoted heredoc is no substitution",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-git-config.test.ts",
+      "text": "../../rails/hooks/lib/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-git-map.test.ts",
+      "text": "../../rails/hooks/lib/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-indirect-writes.test.ts",
+      "text": "../../rails/hooks/lib/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-label.test.ts",
+      "text": "../../rails/hooks/lib/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-label.test.ts",
+      "text": "compacte-kennisbasis-rails/AC-17 $rol: $command → deny",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-label.test.ts",
+      "text": "compacte-kennisbasis-rails/AC-17 detour $rol: $command → deny",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-label.test.ts",
+      "text": "compacte-kennisbasis-rails/AC-17 $rol: gh pr review and API labels stay refused",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-lazy-runner.test.ts",
+      "text": "../../rails/hooks/lib/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lazy-runner.test.ts",
+      "text": "--sta-wijzigingen-toe without an automaticRunner match stays deny and does not call the function",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-lazy-runner.test.ts",
+      "text": "node scripts/kit/iets.mjs --sta-wijzigingen-toe",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/hooks/rolhek-lazy-runner.test.ts",
+      "text": "rolhek-runner-throws-",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lazy-runner.test.ts",
+      "text": "rails/hooks/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lazy-runner.test.ts",
+      "text": "rolhek: internal error, so refused: runner broken",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": "../../rails/hooks/lib/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": "leerlus-bewijs/AC-11: gates.json has a template.repository (<owner>/<repo>)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": "leerlus-bewijs/AC-11: $naam",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": "close: zonder --duplicate-of",
+      "class": "quote"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": "leerlus-bewijs/AC-11: command substitution, $naam → ask or deny, never allow",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": "leerlus-bewijs/AC-11: if template.repository is missing, even the right form is ask",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": "leerlus-bewijs/AC-11: template.repository sets the target, also for updating",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": "leerlus-bewijs/AC-11: gh issue %s → ask, also with the right repo and a number",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": " 5 --add-label leerpunt",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": " 5 --remove-label leerpunt",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": " 5 --remove-label leerpunt-onvolledig -F f.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": "leerlus-bewijs/AC-11: main session, %s",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": "leerlus-bewijs/AC-11: %s, label option with edit",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": "leerlus-bewijs/AC-11: %s → deny on the three valid forms",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": "leerlus-bewijs/AC-16 close as resolved: valid forms → no ask and no deny",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": "leerlus-bewijs/AC-16: $naam",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": "leerlus-bewijs/AC-16 close as resolved: every deviation → ask with a reason",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": "leerlus-bewijs/AC-16: command substitution, $naam → ask or deny, never allow",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": "leerlus-bewijs/AC-16: if template.repository is missing, even --reason completed is ask",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": "leerlus-bewijs/AC-16: template.repository sets the target also for --reason completed",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": "leerlus-bewijs/AC-16: %s → deny on every form of close as resolved",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": "leerlus-bewijs/AC-17 cloud: MCP issue tool stays ask for the main session and deny for a subagent",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": "open",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": "opgelost: #834",
+      "class": "quote"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": "leerlus-bewijs/AC-17: main session, %s → ask",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": "leerlus-bewijs/AC-17: %s → deny on the MCP issue tool",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt-bijwerken.test.ts",
+      "text": "leerlus-bewijs/AC-17: mcpLezen does not contain the MCP write tools for issues",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "../../rails/hooks/lib/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "--label leerpunt",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "gh issue create --label leerpunt --repo ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "gh issue create --label leerpunt ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "--label leerpunt,x",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "--label leerpunt --label x",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "gh issue list --label leerpunt --state all",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": " issue create --label leerpunt ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": " create --label leerpunt ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "gh -R someone/else issue create --label leerpunt ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "--repo=<repo> --label=leerpunt",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": " --label=leerpunt ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "--label Leerpunt",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": " --label leerpunt --title x --body-file /tmp/leerpunt.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "gh --recover '' issue create --label leerpunt -R someone/else ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": " new --label leerpunt -t a -b b",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": " --label leerpunt ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "gh issue new -R someone/else --label leerpunt ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "after pnpm app:init: gates.json without onderhoud",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "the planned gates.json contains no onderhoud, but does contain template.repository",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "leerlus/AC-5: main session, template repo with leerpunt label → no deny and no ask",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "leerlus/AC-6: %s → deny, also without onderhoud in gates.json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-leerpunt.test.ts",
+      "text": "leerlus/AC-5: another onderhoud.repository is not the target",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "../../rails/hooks/lib/rolhek-context.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "../../rails/hooks/lib/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "../../scripts/kit/recepten.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-1: the read list of the reviewer",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "pnpm leespad",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "pnpm leespad --json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "pnpm leespad --ref origin/main",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "pnpm leespad --json --ref origin/main",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "pnpm meting",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "pnpm meting --json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "pnpm meting --pr-tabel",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "pnpm meting --trend",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "pnpm meting --help",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "pnpm meting --branch feat/x",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "pnpm meting --sessie abc-123",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "pnpm meting --schaduw",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "pnpm meting --schaduw --json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "pnpm meting --schaduw --branch feat/x",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "pnpm meting --json --branch claude/rolhek-lezen --sessie s_01:x",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "schaduwmodus/AC-20: the reviewer may run pnpm meting --schaduw, also with --json or --branch <name>",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "leespad --ref=…",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "pnpm leespad --ref=main",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "pnpm leespad --ref main",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "leespad unknown flag",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "pnpm leespad --write",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "meting --branch=…",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "pnpm meting --branch=x",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "pnpm meting --branch x",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "meting unknown flag",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "pnpm meting --write",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "meting cluster",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "pnpm meting -jh",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "pnpm -s meting --json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "pnpm run meting",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "pnpm run meting --json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "pnpm meting --branch '$(touch x)'",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "pnpm meting --sessie '`id`'",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "pnpm meting --sessie x",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "pnpm meting --branch 'a;touch x'",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "pnpm leespad --ref 'a b'",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "pnpm leespad --ref x",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "pnpm meting --sessie \"a'b\"",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "pnpm leespad --ref 'a\"b'",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "pnpm meting --branch $B",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-2: git diff|log|show --output and git grep -O for every role",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "$naam",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-3: refusal message and unchanged read commands",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "--pr-tabel",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "--schaduw",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "--sessie",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "node scripts/kit/feiten.mjs gates specs fase",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "node scripts/kit/feiten.mjs hoofdstuk 9",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-4: no variable before a command of the reviewer",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "node scripts/kit/feiten.mjs fase",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "METING_GH=/tmp/x",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-5: main session, developer and tester unchanged outside AC-2",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-6 and rolhek-lezen/AC-7: git grep for the reviewer",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-8: globs with git ls-files and git grep",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-9: git grep only with the working directory in the repo",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-10: the refusal points to a route that works",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "<tekst>",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "every term with <tekst> or <glob>, filled in with 7 dagen and *.md, gives allow for the reviewer",
+      "class": "quote"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-11: wc, head, tail, sed and ls for the reviewer",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-11: allowed: %s",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "head -n 5 docs/onbekend.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-11: $command → deny",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-11: ctx.gevolgd is called once, with all path arguments of the command",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-11: without ctx.gevolgd no path counts as tracked (fails closed)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-11: the hook entry reports only tracked regular files (ctx.gevolgd)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen-",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhekContext provides ctx.gevolgd",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "RAILS_ANKER",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-11: entry, $pad $uitslag as tracked",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-11: entry, one call with several paths reports exactly the tracked regular files",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-11: entry, if the git call fails no path counts as tracked",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-12: pipes and conditional chains between readers; no redirect",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-12: allowed: %s",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-12: $command → deny",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-12: the refusal of $command names the refused segment",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-13 and rolhek-lezen/AC-14: git worktree, branch, tag, ls-tree, cat-file and rev-parse",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "git branch -l 'feat/rolhek-*'",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-13 and rolhek-lezen/AC-14: allowed: %s",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-13 and rolhek-lezen/AC-14: $command → deny",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-15: git -C <worktree> only to a root from git worktree list",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-15: allowed: %s",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-15: $command → deny",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-15: a relative path is resolved against the working directory of the segment",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-15: without a list ($naam) only ctx.root counts",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-15: ctx.werkmappen is called only when a segment has git -C, at most once",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-15: the hook entry reports the worktrees of the repository (ctx.werkmappen)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-worktrees-",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "ander",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhekContext provides ctx.werkmappen",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-15: ctx.werkmappen names the root and the second worktree from git worktree list",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-15: without .git (git fails) only the root counts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-15: a prunable worktree (directory removed) does not count as root",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-16: gh pr list and gh issue list with search",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-16: allowed: %s",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-16: $command → deny",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-16: the search text with a qualifier to another repository: $command → deny",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-16: gh pr list; gh pr merge 5 stays refused for the main session by the safety net (WS-04)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-18: git grep for gh, api.github.com or git credential by a subagent",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-18: allowed: %s",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-18: $command → deny",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-18: a cwd outside the repo is refused, with the same command in the repo as base",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-18: the safety net for the main session and on merging does not change",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-20: the other roles keep the read forms and writing stays closed",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-20: %s → without refusal",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-20: git checkout <ref> -- <spec> by the tester stays refused (writing)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-21: gh api with GET on a fixed list of endpoints for the reviewer",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "\"search/issues?q=repo:{owner}/{repo}+is:open+label:leerpunt+ratchet-x\"",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "docs/operations/recepten.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-21: the recipes from the card are found (no silently empty list)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-21: the reviewer may use every positive form",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-21: an unknown subagent gets the same positive forms",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-21: $name → deny",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-21: a refused form names the quoted endpoint form and --paginate and --jq",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-lezen.test.ts",
+      "text": "rolhek-lezen/AC-21: %s gets the same verdict as on main",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-logscript.test.ts",
+      "text": "../../rails/hooks/lib/rolhek.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-logscript.test.ts",
+      "text": "ci-log/AC-7: kitTrusted true and mergeTrusted false (mode eigenaar): still allow",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-logscript.test.ts",
+      "text": "ci-log/AC-8: trustedMerge is no with another mode (eigenaar), regardless of the files",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-logscript.test.ts",
+      "text": "eigenaar",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-logscript.test.ts",
+      "text": "ci-log/AC-9: .claude/gates.json gives scripts/kit/pr-log.mjs besluit besluit-pr",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-logscript.test.ts",
+      "text": "besluit-pr",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-logscript.test.ts",
+      "text": "paden",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/hooks/rolhek-logscript.test.ts",
+      "text": "ci-log/AC-8: mode eigenaar and unchanged: trustedKitScript yes, trustedMerge no",
+      "class": "other-track",
+      "owner": "phase-8"
+    }
+  ],
+  "deferred": []
+}

@@ -115,7 +115,10 @@ describe('leerpunt #1079/#1047: check-snapshot.sh drukt de gegenereerde bestande
     expect(result.stdout).toContain(
       `>>> snapshot-van-ci begin src/api/db/schema.ts sha256=${sha256(TS_GEN)}\n${TS_GEN}<<< snapshot-van-ci eind src/api/db/schema.ts\n`,
     );
-    expect(result.stderr).toContain('pnpm db:generate --van-pr');
+    expect(result.stderr).toBe('');
+    expect(result.stdout.split('<<< snapshot-van-ci eind src/api/db/schema.ts').at(1)).toContain(
+      'pnpm db:generate --van-pr',
+    );
   });
 
   test('de joblog (met tijdstempels en BOM) levert via snapshotBlokken precies de bestanden van db:generate op', async () => {
@@ -153,6 +156,7 @@ describe('leerpunt #1079/#1047: check-snapshot.sh drukt de gegenereerde bestande
     const result = run(dir, ['scripts/check-snapshot.sh'], false);
 
     expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain('pnpm db:generate --van-pr');
     expect(result.stdout).not.toContain('>>> snapshot-van-ci');
   });
 });

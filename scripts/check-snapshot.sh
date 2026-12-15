@@ -38,7 +38,11 @@ fail=0
 diff -u .runner-output/gen/schema.snapshot.repo.sql .runner-output/gen/schema.snapshot.stabiel.sql || fail=1
 diff -u src/api/db/schema.ts .runner-output/gen/schema.ts || fail=1
 if [[ "$fail" -ne 0 ]]; then
-  [[ "${GITHUB_ACTIONS:-}" == "true" ]] && print_generated
+  if [[ "${GITHUB_ACTIONS:-}" == "true" ]]; then
+    print_generated
+    # Keep the diagnostic on the same stream so Actions cannot insert it inside a snapshot block (#1395).
+    exec 2>&1
+  fi
   echo "✗ check:snapshot: gegenereerde bestanden wijken af van de migraties → draai pnpm db:generate en commit het resultaat (zonder docker, in een cloudsessie: pnpm db:generate --van-pr <nr>)." >&2
   exit 1
 fi
