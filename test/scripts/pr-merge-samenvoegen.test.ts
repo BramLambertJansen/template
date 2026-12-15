@@ -110,13 +110,13 @@ describe('agent-samenvoegen/AC-2 padtoets, app', () => {
     const MET_APP_RIJEN = samengevoegd(APP_TABEL, {
       paden: {
         'src/billing/**': { besluit: 'besluit-pr' },
-        'src/web/settings/**': { schrijven: 'voorReview' },
-        'src/web/owner/**': { besluit: 'eigenaar' },
+        'src/web/instellingen/**': { schrijven: 'voorReview' },
+        'src/web/eigenaar/**': { besluit: 'eigenaar' },
         'src/web/gate/**': { schrijven: 'gate' },
       },
     });
 
-    test.each(['src/billing/x.ts', 'src/web/settings/x.tsx'])(
+    test.each(['src/billing/x.ts', 'src/web/instellingen/x.tsx'])(
       'agent-samenvoegen/AC-2: %s is made protected by a row with besluit-pr or schrijven voorReview',
       (pad) => {
         expect(beschermdPad(pad, MET_APP_RIJEN, REPO)).toBe(true);
@@ -124,7 +124,7 @@ describe('agent-samenvoegen/AC-2 padtoets, app', () => {
     );
 
     test('agent-samenvoegen/AC-2: a row with only eigenaar or gate does not make a path protected', () => {
-      const paden = ['src/web/owner/x.tsx', 'src/web/gate/x.tsx', 'src/web/x.tsx'];
+      const paden = ['src/web/eigenaar/x.tsx', 'src/web/gate/x.tsx', 'src/web/x.tsx'];
       expect(nietVrij(paden, MET_APP_RIJEN, REPO)).toEqual([]);
     });
   });
@@ -352,9 +352,9 @@ describe('agent-samenvoegen/AC-3 rows from .claude/gates.app.json on main', () =
   });
 
   test('agent-samenvoegen/AC-3: a row with schrijven voorReview makes the path protected', () => {
-    const wijziging = zetBestanden(APP, bestanden('src/web/settings/x.tsx'));
-    expect(app(wijziging, zetApp(APP, rij('src/web/settings/**', { schrijven: 'voorReview' })))).toEqual([
-      beschermd('src/web/settings/x.tsx'),
+    const wijziging = zetBestanden(APP, bestanden('src/web/instellingen/x.tsx'));
+    expect(app(wijziging, zetApp(APP, rij('src/web/instellingen/**', { schrijven: 'voorReview' })))).toEqual([
+      beschermd('src/web/instellingen/x.tsx'),
     ]);
   });
 
@@ -362,8 +362,8 @@ describe('agent-samenvoegen/AC-3 rows from .claude/gates.app.json on main', () =
     ['eigenaar', { besluit: 'eigenaar' }],
     ['gate', { schrijven: 'gate' }],
   ])('agent-samenvoegen/AC-3: a row with only %s does not make the path protected', (_naam, waarde) => {
-    const wijziging = zetBestanden(APP, bestanden('src/web/own/x.tsx'));
-    expect(app(wijziging, zetApp(APP, rij('src/web/own/**', waarde)))).toEqual([]);
+    const wijziging = zetBestanden(APP, bestanden('src/web/eigen/x.tsx'));
+    expect(app(wijziging, zetApp(APP, rij('src/web/eigen/**', waarde)))).toEqual([]);
   });
 });
 

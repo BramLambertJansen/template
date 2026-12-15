@@ -64,8 +64,8 @@ describe('ontwerp-overnemen/AC-6: parseArgs', () => {
     { geval: '--naam ../x', argv: ['example.html', '--naam', '../x'], melding: ONGELDIGE_NAAM },
     { geval: '--naam Bron', argv: ['example.html', '--naam', 'Bron'], melding: ONGELDIGE_NAAM },
     { geval: 'an http source', argv: ['http://example.com', '--naam', 'ex'], melding: ALLEEN_HTML },
-    { geval: 'a file source', argv: ['file:///tmp/example.html', '--naam', 'ex'], melding: ALLEEN_HTML },
-    { geval: 'an ftp source', argv: ['ftp://example.com/example.html', '--naam', 'ex'], melding: ALLEEN_HTML },
+    { geval: 'a file source', argv: ['file:///tmp/voorbeeld.html', '--naam', 'ex'], melding: ALLEEN_HTML },
+    { geval: 'an ftp source', argv: ['ftp://example.com/voorbeeld.html', '--naam', 'ex'], melding: ALLEEN_HTML },
   ])('ontwerp-overnemen/AC-6: refuses $geval with exit code 2 and the literal message', async ({ argv, melding }) => {
     const resultaat = await roep('parseArgs', argv);
 
@@ -379,9 +379,9 @@ describe('ontwerp-overnemen/AC-10: verzoekToegestaan and symlinks', () => {
   const bron = path.join(map, 'index.html');
   mkdirSync(map, { recursive: true });
   writeFileSync(bron, '<!doctype html><title>Source</title>');
-  writeFileSync(path.join(basis, 'outside.css'), 'body { color: red; }');
+  writeFileSync(path.join(basis, 'buiten.css'), 'body { color: red; }');
   writeFileSync(path.join(map, 'real.css'), 'body { color: blue; }');
-  symlinkSync('../outside.css', path.join(map, 'inside.css'));
+  symlinkSync('../buiten.css', path.join(map, 'inside.css'));
   symlinkSync('source', path.join(basis, 'via'));
   const url = (pad: string) => pathToFileURL(pad).href;
 
@@ -403,7 +403,7 @@ describe('ontwerp-overnemen/AC-10: verzoekToegestaan and symlinks', () => {
   });
 
   test('ontwerp-overnemen/AC-10: a file: URL with a host is refused without an error', async () => {
-    expect(await roep('verzoekToegestaan', bron, 'file://design-host/elsewhere.png')).toBe(false);
+    expect(await roep('verzoekToegestaan', bron, 'file://ontwerp-host/elders.png')).toBe(false);
   });
 });
 

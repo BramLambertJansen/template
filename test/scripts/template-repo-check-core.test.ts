@@ -30,11 +30,11 @@ describe('template-repo/AC-7: templateUrl(gatesJson)', () => {
 
   test('template-repo/AC-7: a fork gets its own URL, also next to an onderhoud line', () => {
     const gates = JSON.stringify({
-      onderhoud: { repository: 'acme/blueprint' },
-      template: { repository: 'acme/blueprint' },
+      onderhoud: { repository: 'acme/sjabloon' },
+      template: { repository: 'acme/sjabloon' },
     });
 
-    expect(templateUrl(gates)).toStrictEqual({ waarde: 'https://github.com/acme/blueprint.git' });
+    expect(templateUrl(gates)).toStrictEqual({ waarde: 'https://github.com/acme/sjabloon.git' });
   });
 
   test('template-repo/AC-7: onderhoud alone is no source for the URL', () => {

@@ -98,7 +98,7 @@ describe('scripts/runner.sh: trusted base is the real remote main', () => {
     const omgeving = maakRepo();
     const ander = tmp('runner-tb-clone-');
     git(ander, 'clone', '-q', omgeving.bare, '.');
-    commitFile(ander, 'src/new.ts', 'export {};\n');
+    commitFile(ander, 'src/nieuw.ts', 'export {};\n');
     git(ander, 'push', '-q', 'origin', 'main');
 
     const resultaat = run(omgeving);

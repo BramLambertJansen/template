@@ -15,8 +15,8 @@ import { coreFouten } from '../../scripts/kit/check-core.mjs';
 // branch the PR.
 const REFS = { base: 'main', head: 'chore/template-update', template: 'template/main' };
 const CORE = 'src/core/a.ts';
-const EIGEN = 'src/core/own.ts'; // exists only in the app, not in the template
-const DOCS = 'docs/template/adr/0001-example.md';
+const EIGEN = 'src/core/eigen.ts'; // exists only in the app, not in the template
+const DOCS = 'docs/template/adr/0001-voorbeeld.md';
 const ZONES = 'src/core docs/template'.split(' ');
 
 const dirs: string[] = [];

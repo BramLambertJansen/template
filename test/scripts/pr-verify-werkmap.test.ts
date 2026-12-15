@@ -14,9 +14,9 @@ describe('onbekendeWerkmapBestanden: untracked under the list does not count', (
   test.each([
     '?? .claude/launch.json',
     '?? .claude/loop.md',
-    '?? .claude/routines/daily.md',
-    '?? .claude/routines/deep/x.md',
-    '?? .claude/output-styles/short.md',
+    '?? .claude/routines/dagelijks.md',
+    '?? .claude/routines/diep/x.md',
+    '?? .claude/output-styles/kort.md',
     '?? .claude/routines/',
   ])('%s: passes', (regel) => {
     expect(onbekendeWerkmapBestanden(`${regel}\n`, NEGEER)).toStrictEqual([]);
@@ -37,7 +37,7 @@ describe('onbekendeWerkmapBestanden: everything else refuses', () => {
   test.each([
     ['.mcp.json', '?? .mcp.json'],
     ['.claude/commands/deploy.md', '?? .claude/commands/deploy.md'],
-    ['src/new.ts', '?? src/new.ts'],
+    ['src/nieuw.ts', '?? src/nieuw.ts'],
     ['.vitest/results.json', '?? .vitest/results.json'],
   ])('untracked elsewhere: %s', (pad, regel) => {
     expect(onbekendeWerkmapBestanden(`${regel}\n`, NEGEER)).toStrictEqual([pad]);
@@ -49,7 +49,7 @@ describe('onbekendeWerkmapBestanden: everything else refuses', () => {
     ['A ', '.claude/routines/x.md'],
     ['AM', '.claude/routines/x.md'],
     [' D', '.claude/loop.md'],
-    ['D ', '.claude/output-styles/short.md'],
+    ['D ', '.claude/output-styles/kort.md'],
     ['MM', '.claude/routines/x.md'],
   ])('tracked changed (%j) under an ignored path: %s', (code, pad) => {
     expect(onbekendeWerkmapBestanden(`${code} ${pad}\n`, NEGEER)).toStrictEqual([pad]);
@@ -69,7 +69,7 @@ describe('onbekendeWerkmapBestanden: everything else refuses', () => {
   );
 
   test.each([
-    '../outside.md',
+    '../buiten.md',
     '.claude/routines/../../src/x.ts',
     '.claude/routines/../launch.json.x',
     '../.claude/routines/x.md',
@@ -83,7 +83,7 @@ describe('onbekendeWerkmapBestanden: a directory prefix matches at the directory
     expect(onbekendeWerkmapBestanden('?? .claude/routines/x\n', NEGEER)).toStrictEqual([]);
   });
 
-  test.each(['.claude/routinesX', '.claude/routines-old/x.md', '.claude/output-stylesheet.css', '.claude/routines'])(
+  test.each(['.claude/routinesX', '.claude/routines-oud/x.md', '.claude/output-stylesheet.css', '.claude/routines'])(
     '%s falls outside the directory: refuse',
     (pad) => {
       expect(onbekendeWerkmapBestanden(`?? ${pad}\n`, NEGEER)).toStrictEqual([pad]);
