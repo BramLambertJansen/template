@@ -48,11 +48,11 @@ function blob(sha, file) {
 
 /**
  * The kind of a commit: `null` without a trailer, `{ error }` for a trailer that is not one known kind.
- * @param {string} message
+ * @param {string} message Git trailer block only, with continuation lines unfolded.
  * @returns {string | null | { error: string }}
  */
 export function trailerKind(message) {
-  const trailers = [...message.matchAll(/^Invariance:\s*(.*)$/gm)].map((match) => match[1] ?? '');
+  const trailers = [...message.matchAll(/^Invariance:[ \t]*(.*)$/gm)].map((match) => match[1] ?? '');
   if (trailers.length === 0) return null;
   if (trailers.length > 1) return { error: 'one invariance kind per commit' };
   const kind = (trailers[0] ?? '').split(':')[0]?.trim() ?? '';
@@ -206,7 +206,7 @@ function runReport(shas, { kind, entries, scripts }, notes) {
  */
 function classify(sha) {
   if (parentCount(sha) > 1) return { merge: true };
-  const kind = trailerKind(git(['log', '-1', '--format=%B', sha]).out);
+  const kind = trailerKind(git(['log', '-1', '--format=%(trailers:only,unfold)', sha]).out);
   return kind !== null && typeof kind === 'object' ? kind : { kind };
 }
 

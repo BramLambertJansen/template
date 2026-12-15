@@ -71,6 +71,8 @@ The code blocks in `docs/**` and `.claude/skills/**` also go through the role ga
   own read list (`rails/hooks/lib/rolhek.mjs`), in the cloud with the `gh api` read recipes of this card: endpoint in
   quotes, only `--paginate` and `--jq <filter>` (spec rolhek-lezen/AC-21). Not `pulls/<nr>/reviews` and
   `check-runs`: `permissions.deny` refuses those.
+- Put `Invariance:` in the final Git trailer block after a blank line. The invariance check reads that block only,
+  so a mention in an earlier paragraph neither supplies a missing trailer nor duplicates a real one.
 - Bringing in `main`: a bare `git merge origin/main` makes the commit inside the sandbox, and in the cloud the signing then
   fails ("failed to write commit object"; measured on 22 November 2026). With `--no-commit` the merge stays in the index
   (with `MERGE_HEAD`) and `git commit -F <bestand>` makes the commit outside the sandbox; the message starts with `Merge ` or follows
