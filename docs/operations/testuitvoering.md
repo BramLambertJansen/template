@@ -49,8 +49,8 @@ the probe once per run (`test/setup/vermogen.ts:24`); `vermogen('kooi')` gives `
 (`test/setup/vermogen.ts:44`). No variable switches skipping on: the probe measures the environment. A cage that starts but does not
 shield is no reason to skip: that test fails. A project without this setup makes `vermogen()` throw.
 
-- **Message locally:** exactly one line after the run, `⚠ overgeslagen: <n> tests, want de kooi kan hier niet starten (<reden>);
-  ze draaien in CI, waar overslaan rood is (ADR 0088)` (`test/setup/skip-reporter.ts:44`). `gate:fast` shows lines that start with
+- **Message locally:** exactly one line after the run, `⚠ skipped: <n> tests, because the cage cannot start here (<reden>);
+  they run in CI, where skipping is red (ADR 0088)` (`test/setup/skip-reporter.ts:44`). `gate:fast` shows lines that start with
   `⚠ ` also under a green gate (`scripts/kit/gate-fast.mjs:85`). If `test:unit` is red, the output ends
   with `Failing tests:` and one line per failing test, at most 20 (`scripts/kit/gate-fast.mjs:142`, lesson #957). With a
   red gate the line `✗ gate:fast red: …` and that block are also at the top, so that a truncated output (the pre-push in the
@@ -59,7 +59,7 @@ shield is no reason to skip: that test fails. A project without this setup makes
   schaduwmodus, AC-21).
 - **Red in CI** (`GITHUB_ACTIONS` or `CI` with a non-empty value other than `false` or `0`, `test/setup/vermogen.ts:17`):
   if the cage cannot start, the setup fails and no test runs (`test/setup/vermogen.ts:29`); each skipped or
-  todo test in `unit` and `web` gives `✗ overgeslagen in CI: <bestand> > <naam>; in CI slaat geen test over (ADR 0088)` and an
+  todo test in `unit` and `web` gives `✗ skipped in CI: <bestand> > <naam>; in CI no test is skipped (ADR 0088)` and an
   exit code that is not 0 (`test/setup/skip-reporter.ts:36`). The project `int` does not count.
 - **New cage test:** put the condition visibly in the test file itself, with values only from `vermogen('kooi')`:
   `ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding)` in the test or a `beforeEach`

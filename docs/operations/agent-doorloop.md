@@ -271,7 +271,7 @@ The build mode follows the project references and so also checks `rails/`. On a 
 and a non-zero exit code. Restore pnpm for the full pre-push check.
 
 Pre-push starts the full `pnpm gate:fast` via `mise exec --` (`lefthook.yml`, lesson #1087), so that a pin bump on the branch also gets the pinned Node in the cloud. In the Claude Code sandbox the cage cannot start:
-the tests that need it are skipped there, the pre-push hook is green and shows one line `⚠ overgeslagen: …`
+the tests that need it are skipped there, the pre-push hook is green and shows one line `⚠ skipped: …`
 (ADR 0088, `docs/operations/testuitvoering.md`; before that change the hook refused every push of an agent there, lesson #607).
 Locally green with that line is no evidence for the cage and role gate tests; only CI is, where skipping is red
 (`pnpm pr:verify`). All CI workflows and required checks stay
