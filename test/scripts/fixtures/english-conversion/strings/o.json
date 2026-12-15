@@ -2512,16 +2512,6 @@
     },
     {
       "file": "test/rails/ac-tekst.test.ts",
-      "text": "english-conversion-comments/AC-6: GEWIJZIGD kept with the English reason is no new marker",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/rails/ac-tekst.test.ts",
-      "text": "english-conversion-comments/AC-6: GEWIJZIGD with a Dutch reason rewritten as CHANGED with an English reason is no new marker",
-      "class": "parsed-dutch"
-    },
-    {
-      "file": "test/rails/ac-tekst.test.ts",
       "text": "status: goedgekeurd",
       "class": "parsed-dutch"
     },
