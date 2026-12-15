@@ -93,8 +93,11 @@ D17 with the merge of this spec):
   derived entry (D3): that local gets the same new name, or the codemod refuses; if the owning part's shard lists that
   entry too, it is the same entry (rule 2; a different new name is red). The reverse order is refused: when a part's
   entry would also rename an import binding of the same name from another area whose part has not run, the codemod
-  refuses before writing (rule 9c) and the part waits for that producer part. An import binding that is a rename
-  location of the entry's own declaration is never refused: that is the derived entry of D3.
+  refuses before writing (rule 9c) and the part waits for that producer part. When the producer part keeps that name
+  (D10) or defers it (D16), the wait never ends: the consumer part then leaves its entry for that file out of its shard
+  and defers the file (D16) with a reason that names the producer's kept or deferred entry; the file is renamed in the
+  phase that renames the producer's name. An import binding that is a rename location of the entry's own declaration is
+  never refused: that is the derived entry of D3.
 - D7 who runs the codemod, by what the role gate allows (`feiten.mjs pad`, Path facts), as phase 6 D7: the main session
   first writes the derived entries (`--entries`, rule 9e); then each role runs the codemod with `--paths` limited to the
   paths it may write, and a run that leaves locations for another role exits 3 with the pending list (rule 9d); the main
@@ -336,7 +339,7 @@ Check rules, part A:
       not acknowledge with `literals: true` or a listed `textRead` reason; an app-facing name (D9) whose entry is not in
       state `both`; an entry whose file also holds an import binding of the same name that is not a rename location of
       the entry's own declaration (D6; the importers of the declaration itself are the derived entries of D3), with
-      `rename-identifiers: "<old>" in <file> is also imported from <area>; wait for its part`;
+      `rename-identifiers: "<old>" in <file> is also imported from <area>; wait for its part or defer the file (D16)`;
    d. writes only inside `--paths`: a location outside it goes to a pending list printed on stdout, and the run exits 3,
       so the next role runs on its own paths (D7); writes edits by offset, never by `String.prototype.replace` with a
       string pattern (lesson #1423); writes a shorthand in the forms of rule 2 (TypeScript's
@@ -483,6 +486,7 @@ Parts B to V — renames
 | Field of a type an app registers (`ResourceRegel.pad`) | Unchanged in phase 7, `external` (D9, OV-3) | n/a |
 | Shorthand `{ naam }` | Green as `{ name }` with both entries, `{ naam: name }` with only an `identifier` entry, `{ name: naam }` with only a `property` entry (rule 2) | n/a |
 | A part's file imports a same-named name from a producer part that has not run | Codemod refuses; the part waits for the producer (D6, rule 9c) | n/a |
+| The producer part keeps (D10) or defers (D16) that same-named name | The consumer part defers the file (D16) with a reason naming the producer's entry (D6) | n/a |
 | Dutch name inside a test's code sample string | `literals: true` on the entry, or kept `dutch-on-purpose` when the subject is Dutch (D8, D10) | n/a |
 | Literal listed in `.kit/parser-keywords.json` | Never changed by a rename (rule 4) | n/a |
 | Comment that names a renamed identifier | Changed in the rename commit by whole word; any other comment change is red (rule 4) | n/a |
