@@ -276,7 +276,7 @@ const BASIS: Record<string, string> = {
   'docs/a.md': 'a old\n',
   'docs/b.md': 'b old\n',
   'docs/d.md': 'd\n',
-  'docs/modus.sh': 'echo modus\n',
+  'docs/modus.sh': 'echo mode\n',
   'docs/run.sh': 'echo run\n',
   [SKILL]: 'skill old\n',
 };

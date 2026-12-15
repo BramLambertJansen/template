@@ -86,9 +86,9 @@ function fixture(): Fixture {
   git(root, ['config', 'remote.origin.url', `https://github.com/${REPOSITORY}.git`]);
   write(root, '.claude/gates.json', JSON.stringify({ werkmapNegeer: ['.claude/launch.json'] }));
   write(root, '.claude/decisions.json', JSON.stringify({ version: 1, requiredChecks: ['gate:fast'], decisions: [] }));
-  write(root, 'README.md', '# basis\n');
+  write(root, 'README.md', '# base\n');
   git(root, ['add', '.']);
-  git(root, ['commit', '-q', '-m', 'test: basis']);
+  git(root, ['commit', '-q', '-m', 'test: base']);
   const head = git(root, ['rev-parse', 'HEAD']);
   git(root, ['update-ref', 'refs/remotes/origin/main', head]);
   git(root, ['switch', '-q', '-c', BRANCH]);

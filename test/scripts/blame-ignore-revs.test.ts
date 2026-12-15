@@ -43,7 +43,7 @@ interface BlameIgnoreModule {
 async function load(): Promise<BlameIgnoreModule> {
   expect(
     existsSync(MODULE),
-    'scripts/kit/blame-ignore-revs.mjs does not exist yet (spec english-conversion-tools deel D)',
+    'scripts/kit/blame-ignore-revs.mjs does not exist yet (spec english-conversion-tools part D)',
   ).toBe(true);
   const mod = unsafeCast<Record<string, unknown>>(await import(pathToFileURL(MODULE).href), 'dynamic import');
   expect(typeof mod['blameIgnoreViolations'], 'blame-ignore-revs.mjs does not export blameIgnoreViolations').toBe(

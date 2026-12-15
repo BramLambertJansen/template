@@ -214,7 +214,7 @@ test.each([
 ])(
   'template-update/AC-7: if the first dump differs from db/schema.snapshot.sql, the check is red $geval',
   ({ hernoemingen }) => {
-    const afwijkend = dump({ kleur: 'groen' });
+    const afwijkend = dump({ kleur: 'green' });
     const dir = fixture({ hernoemingen, gen: afwijkend, volgorde: afwijkend });
 
     const result = run(dir);

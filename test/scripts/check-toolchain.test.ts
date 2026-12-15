@@ -6,7 +6,7 @@ import { binnen, draai, leesBereik } from '../../scripts/kit/check-toolchain.mjs
 const NU = Date.parse('2026-11-25T06:41:00Z');
 const NODE_URL = 'https://nodejs.org/dist/index.json';
 const NPM = 'https://registry.npmjs.org/';
-const REPO = 'eigenaar/template';
+const REPO = 'owner/template';
 const GH = `https://api.github.com/repos/${REPO}/issues`;
 const LIJST = `${GH}?state=open&creator=github-actions%5Bbot%5D&per_page=100&page=1`;
 const TITEL = 'Toolchain: achterstand of volgende major';
