@@ -2308,11 +2308,6 @@
     },
     {
       "literal": "onbekend",
-      "file": "scripts/kit/leerpunt.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "onbekend",
       "file": "scripts/kit/nieuwe-app.mjs",
       "class": "document"
     },
@@ -3697,23 +3692,8 @@
       "class": "document"
     },
     {
-      "literal": "en",
-      "file": "rails/hooks/lib/werkstraat.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "en",
-      "file": "scripts/kit/check-docs-drift.mjs",
-      "class": "document"
-    },
-    {
       "literal": "Een tweede schil",
       "file": "scripts/kit/check-schillen.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "en",
-      "file": "scripts/kit/template-release.mjs",
       "class": "document"
     },
     {

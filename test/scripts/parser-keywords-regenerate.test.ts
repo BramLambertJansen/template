@@ -60,6 +60,23 @@ function repo(files: Record<string, string>, entries: Entry[] | null): string {
 const sorted = (entries: readonly Entry[]): Entry[] =>
   entries.toSorted((a, b) => `${a.file}\n${a.literal}`.localeCompare(`${b.file}\n${b.literal}`));
 
+test('a keyword inside a longer word is stale and cannot attract a moved entry', async () => {
+  const file = 'scripts/kit/cart.mjs';
+  const target = 'scripts/kit/parser.mjs';
+  const entry = { file, literal: 'art', class: 'document' };
+  const dir = repo(
+    {
+      [file]: "if (s === 'cart') run();",
+      [target]: "if (s === 'art') run();",
+      'scripts/kit/phrase.mjs': "if (s === 'modern art:') run();",
+    },
+    [entry],
+  );
+  const mod = await load();
+  expect(mod.parserKeywordsViolations(dir).map(({ key }) => key)).toContain(`parser-keywords:stale:${file}:art`);
+  expect(mod.regeneratedEntries(dir).filter(({ literal }) => literal === 'art')).toEqual([{ ...entry, file: target }]);
+});
+
 describe('english-conversion-tools/AC-18: isDutchLiteral', () => {
   test('english-conversion-tools/AC-18: json, pnpm@, --json and [A-Za-z]+$ are not Dutch', async () => {
     const mod = await load();
@@ -104,6 +121,26 @@ describe('english-conversion-tools/AC-18: the covered-by-words rule', () => {
 describe('english-conversion-tools/AC-18: regeneratedEntries', () => {
   const parser = 'scripts/kit/parser.mjs';
   const other = 'scripts/kit/other.mjs';
+
+  test('regex escapes before keywords preserve their entries and classes', async () => {
+    const entries = [
+      { literal: 'Check:', file: parser, class: 'github' },
+      { literal: 'art', file: parser, class: 'report' },
+    ];
+    const dir = repo({ [parser]: 'export const tokens = [/^\\sCheck:/, /\\bart\\b/];' }, entries);
+    const mod = await load();
+    expect(mod.parserKeywordsViolations(dir)).toEqual([]);
+    expect(mod.regeneratedEntries(dir)).toEqual(entries);
+  });
+
+  test('an escaped backslash leaves the following letter in the word', async () => {
+    const dir = repo({ [parser]: 'export const token = /\\\\bart/;' }, [
+      { literal: 'art', file: parser, class: 'report' },
+    ]);
+    expect((await load()).parserKeywordsViolations(dir).map(({ key }) => key)).toContain(
+      `parser-keywords:stale:${parser}:art`,
+    );
+  });
 
   test('english-conversion-tools/AC-18: a listed entry that still occurs in its file stays, with its class', async () => {
     const dir = repo({ [parser]: 'export const T = /^Toets:/;\n' }, [

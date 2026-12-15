@@ -346,6 +346,25 @@ function readEntries(root) {
   return { entries, invalid };
 }
 
+/** Match whole words while allowing punctuation and regex fragments. @param {readonly string[]} texts @param {string} literal */
+function containsKeyword(texts, literal) {
+  const left = /^\p{L}/u.test(literal) ? '(?<!\\p{L})' : '';
+  const right = /\p{L}$/u.test(literal) ? '(?!\\p{L})' : '';
+  const pattern = new RegExp(left + literal.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&') + right, 'u');
+  return texts.some((text) => pattern.test(text));
+}
+
+/**
+ * Keep the original source for registered regex fragments. Also expose word boundaries after escape tokens,
+ * consuming paired backslashes first so a literal backslash followed by a letter stays intact.
+ * @param {import('./lexer.mjs').Span} span
+ */
+function keywordTexts(span) {
+  if (span.kind !== 'regex') return [span.text];
+  const separated = span.text.replaceAll(/\\\\|\\[bBdDsSwWfnrtv]/g, (token) => (token === '\\\\' ? token : '\0'));
+  return separated === span.text ? [span.text] : [span.text, ...separated.split('\0')];
+}
+
 /**
  * Whether a listed literal still occurs in its file: inside a string, template or regex of that file, never only in a
  * comment. A file that is gone has no literals.
@@ -360,11 +379,11 @@ function occurs(root, entry, cache) {
     texts = existsSync(file)
       ? lexSpans(readFileSync(file, 'utf8'), { file: entry.file })
           .filter((span) => span.kind !== 'comment')
-          .map((span) => span.text)
+          .flatMap(keywordTexts)
       : [];
     cache.set(entry.file, texts);
   }
-  return texts.some((text) => text.includes(entry.literal));
+  return containsKeyword(texts, entry.literal);
 }
 
 /**
@@ -437,7 +456,7 @@ function candidateFiles(root) {
 /**
  * A listed entry that still occurs in its file stays; one that no longer does moves to every candidate file that has it
  * inside a parser literal (a literal listed under the wrong file keeps masking it; a message that only mentions it does
- * not count), or goes.
+ * not count), or goes. Move a standalone word only to an exact parser literal to avoid spreading it to unrelated phrases.
  * @param {string} root
  * @param {readonly Entry[]} entries
  * @returns {Entry[]}
@@ -454,7 +473,13 @@ function keptEntries(root, entries) {
   for (const entry of entries) {
     const homes = occurs(root, entry, cache)
       ? [entry.file]
-      : parsers.filter(({ literals }) => literals.some((text) => text.includes(entry.literal))).map(({ file }) => file);
+      : parsers
+          .filter(({ literals }) =>
+            /^\p{L}+$/u.test(entry.literal)
+              ? literals.includes(entry.literal)
+              : containsKeyword(literals, entry.literal),
+          )
+          .map(({ file }) => file);
     for (const file of homes) kept.set(`${file}\n${entry.literal}`, { ...entry, file });
   }
   return [...kept.values()];
