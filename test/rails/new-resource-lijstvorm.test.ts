@@ -23,7 +23,7 @@ const NODIG = [
 ];
 
 const tijdelijk: string[] = [];
-const goedgekeurd = '---\nstatus: goedgekeurd\nnamespace: notes\n---\n\n# notes\n';
+const goedgekeurd = '---\nstatus: goedgekeurd\nnamespace: notities\n---\n\n# notities\n';
 
 afterAll(() => {
   for (const map of tijdelijk) rmSync(map, { recursive: true, force: true });
@@ -34,7 +34,7 @@ function werkmap(spec: boolean): string {
   tijdelijk.push(root);
   for (const pad of NODIG) cpSync(pad, path.join(root, pad), { recursive: true });
   mkdirSync(path.join(root, 'docs/specs'), { recursive: true });
-  if (spec) writeFileSync(path.join(root, 'docs/specs/notes.md'), goedgekeurd);
+  if (spec) writeFileSync(path.join(root, 'docs/specs/notities.md'), goedgekeurd);
   return root;
 }
 
@@ -46,13 +46,13 @@ function inhoud(pad: string): string {
 }
 
 beforeAll(async () => {
-  const p = await plan(werkmap(true), 'notes', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
+  const p = await plan(werkmap(true), 'notities', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
   uitvoer = Object.fromEntries(p.bestanden.map(({ pad, inhoud: tekst }) => [pad, tekst]));
-  const s = await plan(werkmap(false), 'notes');
-  skelet = s.bestanden.find(({ pad }) => pad === 'docs/specs/notes.md')?.inhoud ?? '';
+  const s = await plan(werkmap(false), 'notities');
+  skelet = s.bestanden.find(({ pad }) => pad === 'docs/specs/notities.md')?.inhoud ?? '';
 });
 
-const PAGINA = 'src/web/features/notes/notes-page.tsx';
+const PAGINA = 'src/web/features/notities/notities-page.tsx';
 
 function sectie(tekst: string, kop: string): string {
   const delen = tekst.split(/^## /m);
@@ -107,12 +107,12 @@ describe('the generated list page (resource-generator/AC-5)', () => {
     const pagina = inhoud(PAGINA);
 
     expect(pagina).toContain('refresh={{');
-    expect(pagina).toContain('refreshingLabel: copy.notes.refreshing');
-    expect(pagina).toContain('staleLabel: copy.notes.stale');
+    expect(pagina).toContain('refreshingLabel: copy.notities.refreshing');
+    expect(pagina).toContain('staleLabel: copy.notities.stale');
   });
 
   test('resource-generator/AC-5: the copy block has loadingMore, refreshing and stale', () => {
-    const blok = inhoud('src/web/copy/ui.ts').split(/^\s*notes:\s*\{/m)[1] ?? '';
+    const blok = inhoud('src/web/copy/ui.ts').split(/^\s*notities:\s*\{/m)[1] ?? '';
 
     expect(blok).toMatch(/\bloadingMore:/);
     expect(blok).toMatch(/\brefreshing:/);
@@ -148,6 +148,6 @@ describe('spec and route point to the example (resource-generator/AC-7)', () => 
   });
 
   test('resource-generator/AC-7: the generated route names src/api/routes/files.ts', () => {
-    expect(inhoud('src/api/routes/notes.ts')).toContain('src/api/routes/files.ts');
+    expect(inhoud('src/api/routes/notities.ts')).toContain('src/api/routes/files.ts');
   });
 });

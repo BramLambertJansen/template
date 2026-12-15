@@ -201,12 +201,12 @@ describe('koppelingsvorm/AC-3: name, kind and symlinks', () => {
     const dir = goodMap(root, 'samplepartner');
     const elsewhere = path.join(root, 'elsewhere.json');
     writeFileSync(elsewhere, '{}\n');
-    symlinkSync(elsewhere, path.join(dir, 'fixtures/linked.json'));
+    symlinkSync(elsewhere, path.join(dir, 'fixtures/gelinkt.json'));
 
     const errors = errorsFor(root, ['samplepartner']);
 
     expect(errors).toHaveLength(1);
-    expect(errors.some((error) => error.includes('linked.json'))).toBe(true);
+    expect(errors.some((error) => error.includes('gelinkt.json'))).toBe(true);
   });
 });
 

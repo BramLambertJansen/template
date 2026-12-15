@@ -25,7 +25,7 @@ const NODIG = [
 
 const NAV = 'src/web/lib/nav.ts';
 const UI = 'src/web/copy/ui.ts';
-const goedgekeurd = '---\nstatus: goedgekeurd\nnamespace: notes\n---\n\n# notes\n';
+const goedgekeurd = '---\nstatus: goedgekeurd\nnamespace: notities\n---\n\n# notities\n';
 const tijdelijk: string[] = [];
 
 afterAll(() => {
@@ -49,7 +49,7 @@ function werkmap(nav: string, ui: string): string {
   tijdelijk.push(root);
   for (const pad of NODIG) cpSync(pad, path.join(root, pad), { recursive: true });
   mkdirSync(path.join(root, 'docs/specs'), { recursive: true });
-  writeFileSync(path.join(root, 'docs/specs/notes.md'), goedgekeurd);
+  writeFileSync(path.join(root, 'docs/specs/notities.md'), goedgekeurd);
   writeFileSync(path.join(root, NAV), nav);
   writeFileSync(path.join(root, UI), ui);
   return root;
@@ -60,7 +60,7 @@ function opties() {
 }
 
 async function uitvoer(root: string, pad: string): Promise<string> {
-  const p = await plan(root, 'notes', opties());
+  const p = await plan(root, 'notities', opties());
   return p.bestanden.find((b) => b.pad === pad)?.inhoud ?? '';
 }
 
@@ -90,10 +90,10 @@ describe('menu anchor (resource-generator/AC-2)', () => {
     const nav = await uitvoer(root, NAV);
 
     const navItems = blok(nav, 'export const navItems', '\n];');
-    expect(navItems).toContain("href: '/notes'");
+    expect(navItems).toContain("href: '/notities'");
     expect(nav).toContain(portalBlok);
-    expect(blok(nav, 'export const portalItems', '\n];')).not.toContain('/notes');
-    expect(nav.split("href: '/notes'")).toHaveLength(2);
+    expect(blok(nav, 'export const portalItems', '\n];')).not.toContain('/notities');
+    expect(nav.split("href: '/notities'")).toHaveLength(2);
   });
 });
 
@@ -103,10 +103,10 @@ describe('text anchor (resource-generator/AC-3)', () => {
     const ui = await uitvoer(root, UI);
 
     const copyBlok = blok(ui, 'export const copy = {', '\n} as const;');
-    expect(copyBlok).toContain('notes: {');
+    expect(copyBlok).toContain('notities: {');
     expect(ui).toContain(anderObject);
-    expect(blok(ui, 'export const other = {', '\n} as const;')).not.toContain('notes');
-    expect(ui.split('notes: {')).toHaveLength(2);
+    expect(blok(ui, 'export const other = {', '\n} as const;')).not.toContain('notities');
+    expect(ui.split('notities: {')).toHaveLength(2);
   });
 });
 
@@ -115,7 +115,7 @@ describe('missing anchor (resource-generator/AC-4)', () => {
     const root = werkmap(echtNav.replace('export const navItems', 'export const menu'), echtUi);
     const voor = momentopname(root);
 
-    const fout: unknown = await plan(root, 'notes', opties()).catch((e: unknown) => e);
+    const fout: unknown = await plan(root, 'notities', opties()).catch((e: unknown) => e);
 
     expect(fout).toBeInstanceOf(NewResourceError);
     const melding = fout instanceof Error ? fout.message : '';
@@ -128,7 +128,7 @@ describe('missing anchor (resource-generator/AC-4)', () => {
     const root = werkmap(echtNav, echtUi.replace('export const copy = {', 'export const texts = {'));
     const voor = momentopname(root);
 
-    const fout: unknown = await plan(root, 'notes', opties()).catch((e: unknown) => e);
+    const fout: unknown = await plan(root, 'notities', opties()).catch((e: unknown) => e);
 
     expect(fout).toBeInstanceOf(NewResourceError);
     const melding = fout instanceof Error ? fout.message : '';
