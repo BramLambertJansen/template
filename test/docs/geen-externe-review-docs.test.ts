@@ -1,4 +1,7 @@
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 
 // agent-samenvoegen/AC-11: no external review service in the active workflow. The command from the spec (without the
@@ -51,11 +54,59 @@ type Treffer = { bestand: string; regel: number; tekst: string };
 // file of any other source stays a hit.
 const VERBATIM_HISTORY = /^test\/scripts\/fixtures\/english-conversion\/rulebook\/verbatim\/docs__template__[^/]+\.json$/;
 
+// CHANGED (agent-samenvoegen/AC-11, owner approval 2026-12-15, R-TEST-02): a phase 6 strings fixture keeps, as an
+// entry of class `quote`, the exact text of a unit of a frozen snapshot under test/rails/fixtures/ (excluded from the
+// command). Only the `"text"` line of such a kept quote entry is free; every other line of that file (another class,
+// a `file` line, a quote of a file outside test/rails/fixtures/) and every other fixture stays a hit.
+const STRINGS_FIXTURE = /^test\/scripts\/fixtures\/english-conversion\/strings\/[a-z]\.json$/;
+const BEVROREN_MAP = 'test/rails/fixtures/';
+type Citaten = (bestand: string) => ReadonlySet<string>;
+
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null;
+}
+
+/** The texts of the kept `quote` entries of a frozen snapshot in a parsed strings fixture. */
+function bevrorenCitaten(fixture: unknown): Set<string> {
+  const kept: unknown[] = isRecord(fixture) && Array.isArray(fixture.kept) ? fixture.kept : [];
+  const teksten = kept
+    .filter(isRecord)
+    .filter((k) => k.class === 'quote' && typeof k.file === 'string' && k.file.startsWith(BEVROREN_MAP))
+    .map((k) => k.text)
+    .filter((t): t is string => typeof t === 'string');
+  return new Set(teksten);
+}
+
+const REPO = fileURLToPath(new URL('../../', import.meta.url));
+const leesCitaten: Citaten = (bestand) => {
+  const json: unknown = JSON.parse(readFileSync(join(REPO, bestand), 'utf8'));
+  return bevrorenCitaten(json);
+};
+
+/** The decoded string of a line `"text": <string>` (trailing comma allowed), otherwise undefined. */
+function tekstRegel(regel: string): string | undefined {
+  const romp = regel.trim().replace(/,$/, '');
+  if (!romp.startsWith('"text":')) return undefined;
+  try {
+    const waarde: unknown = JSON.parse(`{${romp}}`);
+    return isRecord(waarde) && typeof waarde.text === 'string' ? waarde.text : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function isBevrorenCitaat(t: Treffer, citaten: Citaten): boolean {
+  if (!STRINGS_FIXTURE.test(t.bestand)) return false;
+  const tekst = tekstRegel(t.tekst);
+  return tekst !== undefined && citaten(t.bestand).has(tekst);
+}
+
 /** All hits outside the exceptions. */
-function buitenUitzonderingen(treffers: Treffer[]): Treffer[] {
+function buitenUitzonderingen(treffers: Treffer[], citaten: Citaten = leesCitaten): Treffer[] {
   return treffers.filter((t) => {
     if (t.bestand === ZICHZELF) return false;
     if (VERBATIM_HISTORY.test(t.bestand)) return false; // CHANGED (english-conversion-docs/AC-5)
+    if (isBevrorenCitaat(t, citaten)) return false; // CHANGED (agent-samenvoegen/AC-11, owner approval 2026-12-15)
     if (UITZ5_TESTS.has(t.bestand)) return !BOT_REGEL.test(t.tekst);
     return true;
   });
@@ -111,6 +162,55 @@ describe('agent-samenvoegen/AC-11 de uitzonderingen per regel', () => {
     const nested = T(`${dir}/docs__template__adr__x/y.json`, 3, WOORD);
     const elsewhere = T('test/scripts/fixtures/english-conversion/docs/deel-d/base.json', 3, WOORD);
     expect(buitenUitzonderingen([adr, spec, operations, nested, elsewhere])).toEqual([operations, nested, elsewhere]);
+  });
+
+  // CHANGED (agent-samenvoegen/AC-11, owner approval 2026-12-15): only the text line of a kept quote of a frozen snapshot.
+  describe('agent-samenvoegen/AC-11 quote entries of frozen snapshots in a strings fixture', () => {
+    const fixture = 'test/scripts/fixtures/english-conversion/strings/x.json';
+    const citaat = `de ${WOORD}-review van de snapshot`;
+    const parsed = {
+      kept: [
+        { file: 'test/rails/fixtures/padtabel/gates-30cc352.json', text: citaat, class: 'quote' },
+        { file: 'test/rails/fixtures/padtabel/gates-30cc352.json', text: `${WOORD} als ui`, class: 'ui-text' },
+        { file: 'test/rails/fixtures/a.json', text: `${WOORD} ander spoor`, class: 'other-track', owner: 'phase-8' },
+        { file: 'docs/operations/agent-doorloop.md', text: `${WOORD} buiten`, class: 'quote' },
+      ],
+    };
+    const citaten = (): ReadonlySet<string> => bevrorenCitaten(parsed);
+    const tekst = (s: string): string => `      "text": ${JSON.stringify(s)},`;
+
+    test('agent-samenvoegen/AC-11: a quote entry of a file under test/rails/fixtures in a strings fixture is free', () => {
+      expect(buitenUitzonderingen([T(fixture, 194, tekst(citaat))], citaten)).toEqual([]);
+    });
+
+    test('agent-samenvoegen/AC-11: the same text as an other-track or ui-text entry is a hit', () => {
+      const anders = { kept: parsed.kept.map((k) => ({ ...k, class: k.class === 'quote' ? 'other-track' : k.class })) };
+      const zonder = (): ReadonlySet<string> => bevrorenCitaten(anders);
+      const hit = T(fixture, 194, tekst(citaat));
+      const ui = T(fixture, 199, tekst(`${WOORD} als ui`));
+      const spoor = T(fixture, 204, tekst(`${WOORD} ander spoor`));
+      expect(buitenUitzonderingen([hit, ui, spoor], zonder)).toEqual([hit, ui, spoor]);
+    });
+
+    test('agent-samenvoegen/AC-11: a quote entry of a file outside test/rails/fixtures is a hit', () => {
+      const buiten = T(fixture, 209, tekst(`${WOORD} buiten`));
+      expect(buitenUitzonderingen([buiten], citaten)).toEqual([buiten]);
+    });
+
+    test('agent-samenvoegen/AC-11: a non-text line of the strings fixture is a hit, also with the quoted text', () => {
+      const bestandRegel = T(fixture, 193, `      "file": ${JSON.stringify(citaat)},`);
+      const rauw = T(fixture, 195, citaat);
+      expect(buitenUitzonderingen([bestandRegel, rauw], citaten)).toEqual([bestandRegel, rauw]);
+    });
+
+    test('agent-samenvoegen/AC-11: the same quote line in a fixture outside strings/ is a hit', () => {
+      const elders = [
+        T('test/scripts/fixtures/english-conversion/docs/x.json', 194, tekst(citaat)),
+        T('test/scripts/fixtures/english-conversion/strings/sub/x.json', 194, tekst(citaat)),
+        T('test/scripts/fixtures/english-conversion/strings/xy.json', 194, tekst(citaat)),
+      ];
+      expect(buitenUitzonderingen(elders, citaten)).toEqual(elders);
+    });
   });
 
   test('uitzondering 4: dit bestand sluit zichzelf uit', () => {
