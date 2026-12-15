@@ -54,7 +54,7 @@ type Treffer = { bestand: string; regel: number; tekst: string };
 // file of any other source stays a hit.
 const VERBATIM_HISTORY = /^test\/scripts\/fixtures\/english-conversion\/rulebook\/verbatim\/docs__template__[^/]+\.json$/;
 
-// CHANGED (agent-samenvoegen/AC-11, owner approval 2026-12-15, R-TEST-02): a phase 6 strings fixture keeps, as an
+// CHANGED (agent-samenvoegen/AC-11, owner approval 2026-12-15, R-TEST-02; AC-tekst klopt): a phase 6 strings fixture keeps, as an
 // entry of class `quote`, the exact text of a unit of a frozen snapshot (excluded from the command). The exception is
 // as narrow as possible: only the one fixture STRINGS_FIXTURE, and only the `"text"` line of a kept quote entry whose
 // `file` is exactly BEVROREN_SNAPSHOT. Every other line of that file (another class, a `file` line, a quote of any
@@ -107,7 +107,7 @@ function buitenUitzonderingen(treffers: Treffer[], citaten: Citaten = leesCitate
   return treffers.filter((t) => {
     if (t.bestand === ZICHZELF) return false;
     if (VERBATIM_HISTORY.test(t.bestand)) return false; // CHANGED (english-conversion-docs/AC-5)
-    if (isBevrorenCitaat(t, citaten)) return false; // CHANGED (agent-samenvoegen/AC-11, owner approval 2026-12-15)
+    if (isBevrorenCitaat(t, citaten)) return false; // CHANGED (agent-samenvoegen/AC-11, owner approval 2026-12-15; AC-tekst klopt)
     if (UITZ5_TESTS.has(t.bestand)) return !BOT_REGEL.test(t.tekst);
     return true;
   });
@@ -165,18 +165,18 @@ describe('agent-samenvoegen/AC-11 de uitzonderingen per regel', () => {
     expect(buitenUitzonderingen([adr, spec, operations, nested, elsewhere])).toEqual([operations, nested, elsewhere]);
   });
 
-  // CHANGED (agent-samenvoegen/AC-11, owner approval 2026-12-15): only the text line of a kept quote of the one frozen
+  // CHANGED (agent-samenvoegen/AC-11, owner approval 2026-12-15; AC-tekst klopt): only the text line of a kept quote of the one frozen
   // snapshot gates-30cc352.json in the one strings fixture x.json.
   describe('agent-samenvoegen/AC-11 quote entries of padtabel/gates-30cc352.json in strings fixture x.json only', () => {
     const fixture = 'test/scripts/fixtures/english-conversion/strings/x.json';
-    const citaat = `de ${WOORD}-review van de snapshot`;
+    const citaat = `the ${WOORD} review of the snapshot`;
     const parsed = {
       kept: [
         { file: 'test/rails/fixtures/padtabel/gates-30cc352.json', text: citaat, class: 'quote' },
-        { file: 'test/rails/fixtures/padtabel/gates-30cc352.json', text: `${WOORD} als ui`, class: 'ui-text' },
-        { file: 'test/rails/fixtures/a.json', text: `${WOORD} ander spoor`, class: 'other-track', owner: 'phase-8' },
-        { file: 'docs/operations/agent-doorloop.md', text: `${WOORD} buiten`, class: 'quote' },
-        { file: 'test/rails/fixtures/padtabel/decisions-30cc352.json', text: `${WOORD} andere snapshot`, class: 'quote' },
+        { file: 'test/rails/fixtures/padtabel/gates-30cc352.json', text: `${WOORD} as ui`, class: 'ui-text' },
+        { file: 'test/rails/fixtures/a.json', text: `${WOORD} other track`, class: 'other-track', owner: 'phase-8' },
+        { file: 'docs/operations/agent-doorloop.md', text: `${WOORD} outside`, class: 'quote' },
+        { file: 'test/rails/fixtures/padtabel/decisions-30cc352.json', text: `${WOORD} other snapshot`, class: 'quote' },
         { file: 'test/rails/fixtures/padtabel/gates-30cc352.json.bak', text: `${WOORD} prefix`, class: 'quote' },
       ],
     };
@@ -191,14 +191,14 @@ describe('agent-samenvoegen/AC-11 de uitzonderingen per regel', () => {
       const anders = { kept: parsed.kept.map((k) => ({ ...k, class: k.class === 'quote' ? 'other-track' : k.class })) };
       const zonder = (): ReadonlySet<string> => bevrorenCitaten(anders);
       const hit = T(fixture, 194, tekst(citaat));
-      const ui = T(fixture, 199, tekst(`${WOORD} als ui`));
-      const spoor = T(fixture, 204, tekst(`${WOORD} ander spoor`));
+      const ui = T(fixture, 199, tekst(`${WOORD} as ui`));
+      const spoor = T(fixture, 204, tekst(`${WOORD} other track`));
       expect(buitenUitzonderingen([hit, ui, spoor], zonder)).toEqual([hit, ui, spoor]);
     });
 
     test('agent-samenvoegen/AC-11: a quote entry of any other file, also under test/rails/fixtures, is a hit', () => {
-      const buiten = T(fixture, 209, tekst(`${WOORD} buiten`));
-      const andereSnapshot = T(fixture, 214, tekst(`${WOORD} andere snapshot`));
+      const buiten = T(fixture, 209, tekst(`${WOORD} outside`));
+      const andereSnapshot = T(fixture, 214, tekst(`${WOORD} other snapshot`));
       const prefix = T(fixture, 219, tekst(`${WOORD} prefix`));
       expect(buitenUitzonderingen([buiten, andereSnapshot, prefix], citaten)).toEqual([buiten, andereSnapshot, prefix]);
     });
