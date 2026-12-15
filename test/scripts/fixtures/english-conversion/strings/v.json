@@ -543,6 +543,12 @@
     },
     {
       "file": "eslint.config.js",
+      "text": "ac-sjabloon",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "eslint.config.js",
       "text": "'#web/ui/…' (list: `node scripts/kit/feiten.mjs componenten`). If none fits, propose a variant (framework §7).",
       "class": "other-track",
       "owner": "phase-8"
