@@ -22,7 +22,7 @@ test('meting-kerncijfers/AC-2: --pr-tabel without --branch gives an error messag
   }
 });
 
-test('meting-kerncijfers/AC-2: only an Agent or Task call is no refusal, a Bash or Read key agent is', () => {
+test('meting-kerncijfers/AC-2: an Agent or Task call alone is no refusal; a Bash or Read with key agent is', () => {
   const f = fixture();
   branch(f, BRANCH);
   schrijf(f, [

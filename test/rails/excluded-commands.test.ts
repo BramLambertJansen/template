@@ -97,7 +97,7 @@ describe('excludedCommands: the checker itself (fixture)', () => {
   const dir = path.resolve('test/rails/fixtures/excluded-commands');
   const config = load(path.join(dir, 'settings.json'), path.join(dir, 'package.json'));
 
-  test('reports a runner script and a missing existing-script gap', () => {
+  test('reports a missing runner script and a pattern for a script that does not exist', () => {
     expect(problems(config, dir)).toStrictEqual([
       'excludedCommands "pnpm db:reset *": script does not exist in package.json',
       'gate:slow: starts Docker but is missing from excludedCommands',

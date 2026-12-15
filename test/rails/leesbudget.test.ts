@@ -214,7 +214,7 @@ describe('leesbudget/AC-1: only AGENTS.md and CLAUDE.md have a hard limit', { ti
     expect(groei.stderr).toContain('AGENTS.md');
   });
 
-  test('leesbudget/AC-1 ratchet --update does not put a too large rulebook in the baseline', () => {
+  test('leesbudget/AC-1 ratchet --update does not put an oversized rulebook in the baseline', () => {
     const dir = repo({ 'docs/framework.md': tekst(45 * KB) });
     expect(node(dir, ['scripts/kit/ratchet.mjs', '--update']).status).toBe(0);
     expect(readFileSync(path.join(dir, '.kit/baseline.json'), 'utf8')).not.toContain('framework.md:budget');
@@ -273,7 +273,7 @@ describe('leesbudget/AC-3: leespad counts §8 and shows measurements', { timeout
     expect(fn(FRAMEWORK, '99')).toBeNull();
   });
 
-  test('leesbudget/AC-3 leespad() counts of docs/framework.md only the preamble and §8 with 8a and 8b', async () => {
+  test('leesbudget/AC-3 leespad() counts only the preamble and §8 with 8a and 8b of docs/framework.md', async () => {
     const fn = await functie('scripts/kit/leespad.mjs', 'leespad');
     const inhoud: Record<string, string> = { 'docs/framework.md': FRAMEWORK, 'AGENTS.md': FRAMEWORK };
     const uit = fn((p: string) => inhoud[p] ?? null, { fw: ['docs/framework.md'], ander: ['AGENTS.md'] });
@@ -588,7 +588,7 @@ describe(
 
     test('leesbudget/AC-6 ratchet: a norm inventory in another file no longer counts', () => {
       const dir = gekrompen();
-      schrijf(dir, { 'docs/notities.md': '# PR\n\n## Norm inventory\n\n- rule about X → R-DOC-01\n' });
+      schrijf(dir, { 'docs/notities.md': '# PR\n\n## Normeninventaris\n\n- rule about X → R-DOC-01\n' });
       git(dir, 'add', '-A');
       git(dir, 'commit', '-qm', 'inventory in the old place');
       expect(node(dir, ['scripts/kit/ratchet.mjs']).status).toBe(1);
@@ -603,7 +603,7 @@ describe(
       expect(r.status).toBe(1);
       expect(r.uit).toContain('docs:normen:geen-basis');
       expect(r.uit).toContain('no base: ');
-      expect(r.uit).not.toContain('let op: no merge-base');
+      expect(r.uit).not.toContain('let op: geen merge-base');
     });
   },
 );

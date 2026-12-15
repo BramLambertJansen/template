@@ -10,7 +10,7 @@ function isRecord(x: unknown): x is Record<string, unknown> {
 
 function settings(): Record<string, unknown> {
   const parsed: unknown = JSON.parse(readFileSync('.claude/settings.json', 'utf8'));
-  if (!isRecord(parsed)) throw new Error('.claude/settings.json is no object');
+  if (!isRecord(parsed)) throw new Error('.claude/settings.json is not an object');
   return parsed;
 }
 

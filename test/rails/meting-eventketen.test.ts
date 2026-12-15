@@ -53,7 +53,7 @@ test.each(['PostToolUse', 'PostToolUseFailure'])(
   },
 );
 
-test('owner messages after the first prompt are no permission requests and no evidence of a mode', () => {
+test('owner messages after the first prompt are not permission requests or evidence of a mode', () => {
   const f = fixture();
   for (const permission_mode of ['auto', 'plan', 'default'])
     stuur(f, { hook_event_name: 'UserPromptSubmit', permission_mode, prompt: 'SECRET_OWNER_TEXT' });

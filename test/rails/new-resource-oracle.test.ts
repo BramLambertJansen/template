@@ -238,7 +238,7 @@ describe('suitecontract/AC-4: the keys of the oracle equal those of the permissi
 });
 
 describe('suitecontract/AC-4: the script does not write fixtures.ts', () => {
-  test('suitecontract/AC-4: fixtures.ts is no written file and no gate change; the copy is unchanged', async () => {
+  test('suitecontract/AC-4: fixtures.ts is not a written file or a gate change; the copy is unchanged', async () => {
     const uit = await bereken('invoices', ['user']);
 
     expect(uit.bestanden).not.toContain(FIXTURES);

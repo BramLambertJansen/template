@@ -65,7 +65,7 @@ describe('ontwerp-overnemen/AC-1: frontmatter and length of the skill', () => {
     expect(skillMeldingen(GELDIGE_FIXTURE)).toStrictEqual([]);
   });
 
-  test('ontwerp-overnemen/AC-1: a fixture without name fails', () => {
+  test('ontwerp-overnemen/AC-1: a fixture without a name fails', () => {
     const zonderName = GELDIGE_FIXTURE.replace('name: ontwerp-overnemen\n', '');
     expect(skillMeldingen(zonderName)).toContain('name is not ontwerp-overnemen');
   });

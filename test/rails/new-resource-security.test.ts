@@ -148,7 +148,7 @@ describe('the print list (security-suite PR 4, option a)', () => {
     expect(invoices.hunks.map(({ pad }) => pad)).toStrictEqual([RESOURCES, RESOURCES]);
   });
 
-  test('resources.ts is no written file and no gate change of the existing tests', () => {
+  test('resources.ts is not a written file and no gate change of the existing tests', () => {
     expect(invoices.bestanden).not.toContain(RESOURCES);
     expect(invoices.gates).toStrictEqual(['src/shared/permissions.test.ts', 'src/web/routes.test.tsx']);
     expect(readFileSync(path.join(invoices.root, RESOURCES), 'utf8')).toBe(invoices.origineel);

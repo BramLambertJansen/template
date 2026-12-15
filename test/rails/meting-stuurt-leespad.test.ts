@@ -123,7 +123,7 @@ describe('meting-stuurt/AC-1: "let op" only against the base', { timeout: 60_000
     );
   });
 
-  test('meting-stuurt/AC-1 eenheidMeldingen compares by name; a new name above the target value notifies', () => {
+  test('meting-stuurt/AC-1 eenheidMeldingen compares by name; a new name above the target value is reported', () => {
     const nu = { specs: [{ naam: 'b.md', waarde: 11 * KB }], adrs: [{ naam: 'oud.md', waarde: 3 * KB }] };
     const basis = { specs: [{ naam: 'a.md', waarde: 11 * KB }], adrs: [{ naam: 'oud.md', waarde: 9 * KB }] };
     expect(eenheidMeldingen(nu, basis)).toStrictEqual(['let op: specs: b.md 11 KB, nieuw boven de streefwaarde 10 KB']);

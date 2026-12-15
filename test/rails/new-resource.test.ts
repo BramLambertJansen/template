@@ -260,7 +260,7 @@ describe('hunk', () => {
     ['repeated lines', 'x\n};\ny\n};\n', 'x\n};\ny\n  z,\n};\n'],
     ['two places', 'import a;\n\nconst l = [a];\n', 'import a;\nimport b;\n\nconst l = [a, b];\n'],
     ['at the end', 'a\n', 'a\nb\n'],
-  ])('%s: found exactly once and can be set back', (_, oud, nieuw) => {
+  ])('%s: found exactly once and can be restored', (_, oud, nieuw) => {
     const wijziging = hunk('f.ts', oud, nieuw);
 
     expect(oud.split(wijziging.zoek)).toHaveLength(2);

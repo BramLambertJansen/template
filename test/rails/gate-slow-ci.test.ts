@@ -10,7 +10,7 @@ const CI = readFileSync(path.join(import.meta.dirname, '../../.github/workflows/
 // The block of one job at job level (two spaces of indentation) up to the next job.
 function job(id: string): string {
   const start = CI.search(new RegExp(`^ {2}${id}:\\s*$`, 'm'));
-  expect(start, `job ${id} missing in ci.yml`).toBeGreaterThanOrEqual(0);
+  expect(start, `job ${id} missing from ci.yml`).toBeGreaterThanOrEqual(0);
   const rest = CI.slice(start).split('\n').slice(1).join('\n');
   const next = rest.search(/^ {2}[\w-]+:\s*$/m);
   return next === -1 ? rest : rest.slice(0, next);

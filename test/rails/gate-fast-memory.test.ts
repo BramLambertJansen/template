@@ -75,7 +75,7 @@ test('enough memory: the existing parallel heavy lanes stay available', () => {
   expect(result.overlap).toBe(true);
 }, 30_000);
 
-test('with low memory too a failed test stays red and the other checks run', () => {
+test('with low memory too, a failed test stays red and the other checks run', () => {
   const result = run(1, 'test:unit');
   expect(result.status).toBe(1);
   expect(result.overlap).toBe(false);

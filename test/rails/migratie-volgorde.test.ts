@@ -53,7 +53,7 @@ function alsHernoeming(item: unknown): Hernoeming {
     typeof item.naar === 'string'
   )
     return { van: item.van, naar: item.naar };
-  throw new Error(`not a { van, naar }:${JSON.stringify(item)}`);
+  throw new Error(`not a { van, naar }: ${JSON.stringify(item)}`);
 }
 
 async function hernoemingen(root: string, base: string, templateRef: string = TEMPLATE_REF): Promise<Hernoeming[]> {

@@ -209,7 +209,7 @@ describe('compacte-kennisbasis-rails/AC-9: the ratchet is strict in two directio
     expect(ratchet(root).status).toBe(1);
   });
 
-  test('compacte-kennisbasis-rails/AC-9 a too loose value in the baseline (the size of AGENTS.md raised): red', () => {
+  test('compacte-kennisbasis-rails/AC-9 an overly loose value in the baseline (the size of AGENTS.md raised): red', () => {
     const root = metBaseline('AGENTS.md', AGENTS_OVER);
     const bestand = path.join(root, BASELINE);
     const ruim = readFileSync(bestand, 'utf8').replaceAll(String(9 * KB + 500), String(9 * KB + 5000));

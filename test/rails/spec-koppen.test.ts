@@ -261,7 +261,7 @@ describe('spec-koppen: AC-3 new or changed', { timeout: 60_000 }, () => {
   const ZONDER = VOL.filter((kop) => kop !== 'Koppeling' && kop !== 'Testplan');
   const OUD = tekst({ koppen: ZONDER, inhoud: { Doel: 'See [the explanation](docs/a.md).' } });
 
-  test('spec-koppen/AC-3: an existing spec that misses headings unchanged gives no message', async () => {
+  test('spec-koppen/AC-3: an unchanged existing spec that misses headings gives no message', async () => {
     expect(await sleutels(repo({ [SPEC]: OUD }))).toEqual([]);
     expect(pure(OUD, OUD)).toEqual([]);
   });

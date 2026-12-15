@@ -147,14 +147,14 @@ describe('koppelingsvorm/AC-2: deviations in registry and content', () => {
 });
 
 describe('koppelingsvorm/AC-3: name, kind and symlinks', () => {
-  test('koppelingsvorm/AC-3: a directory Sample_Partner (outside the pattern)', () => {
+  test('koppelingsvorm/AC-3: a directory Proef_Partner (outside the pattern)', () => {
     const root = appRoot();
-    goodMap(root, 'Sample_Partner');
+    goodMap(root, 'Proef_Partner');
 
-    const errors = errorsFor(root, ['Sample_Partner']);
+    const errors = errorsFor(root, ['Proef_Partner']);
 
     expect(errors).toHaveLength(1);
-    expect(errors[0]).toContain('Sample_Partner');
+    expect(errors[0]).toContain('Proef_Partner');
   });
 
   test('koppelingsvorm/AC-3: a directory port.ts instead of a file', () => {

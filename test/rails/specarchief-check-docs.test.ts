@@ -131,7 +131,7 @@ describe('specarchief-en-bouwvorm/AC-7: rule 6 counts only the loss of a built A
     expect(await verlies({})).toStrictEqual([]);
   });
 
-  test('specarchief-en-bouwvorm/AC-7 the built AC-1 loses its test: red, the unbuilt AC-2 not', async () => {
+  test('specarchief-en-bouwvorm/AC-7 the built AC-1 loses its test: red, the unbuilt AC-2 is not', async () => {
     const lijst = await verlies({ 'test/demo.test.ts': null });
     expect(lijst).toHaveLength(1);
     expect(lijst[0]).toMatch(/^docs\/specs\/demo\.md: AC-1 was built on main/);

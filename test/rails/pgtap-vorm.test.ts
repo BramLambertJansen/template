@@ -41,7 +41,7 @@ function alsOvertreding(item: unknown): Overtreding {
     typeof item.message === 'string'
   )
     return { key: item.key, message: item.message };
-  throw new Error(`not a { key, message }:${JSON.stringify(item)}`);
+  throw new Error(`not a { key, message }: ${JSON.stringify(item)}`);
 }
 
 async function overtredingen(root: string): Promise<Overtreding[]> {
@@ -109,7 +109,7 @@ test.each(Object.entries(VERWACHT))('proza-checks/AC-10 %s gives exactly the rea
   expect(gevonden.map(({ key }) => key)).toStrictEqual(sleutels(naam, reden));
 });
 
-test('proza-checks/AC-10 the message is verbatim the one of the spec', async () => {
+test("proza-checks/AC-10 the message is verbatim the spec's", async () => {
   const gevonden = await overtredingen(rootMet(['search-path-anders.sql']));
 
   expect(gevonden.map(({ message }) => message)).toStrictEqual([MELDING]);

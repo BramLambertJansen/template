@@ -453,7 +453,7 @@ describe('gebouwd-zonder-nummer/AC-27: the notice vergeten-gebouwd, rule 18 and 
     const kop = kopcommentaar('scripts/kit/check-docs.mjs');
     expect(kop.length, 'the header comment was read').toBeGreaterThan(500);
     expectAbsent(kop, /^\/\/\s+18\.\s/m, {
-      recognizes: ['//  18. A notice, never a violation', '// 18. A notice'],
+      recognizes: ['//  18. Een melding, nooit een overtreding', '// 18. Een melding'],
     });
     expect(kop).not.toContain('vergeten-gebouwd');
   });

@@ -71,7 +71,7 @@ function naarTweedeCommit(root: string): void {
   git(root, 'checkout', '-q', '--detach', 'main~1');
 }
 
-test('lesson #809: volgordeHernoemingen gives on a rerun (HEAD older than base) the same rename as with base == HEAD', () => {
+test('lesson #809: volgordeHernoemingen gives the same rename on a rerun (HEAD older than base) as with base == HEAD', () => {
   const referentieRoot = mainMetOudereMigratie();
   naarTweedeCommit(referentieRoot);
   git(referentieRoot, 'update-ref', 'refs/heads/base-equal', 'HEAD');
@@ -84,7 +84,7 @@ test('lesson #809: volgordeHernoemingen gives on a rerun (HEAD older than base) 
   expect(volgordeHernoemingen(rerunRoot, 'main')).toStrictEqual(verwacht);
 });
 
-test('lesson #809: migratieFouten gives on a rerun (HEAD older than base) the same order error as with base == HEAD', () => {
+test('lesson #809: migratieFouten gives the same order error on a rerun (HEAD older than base) as with base == HEAD', () => {
   const referentieRoot = mainMetOudereMigratie();
   naarTweedeCommit(referentieRoot);
   git(referentieRoot, 'update-ref', 'refs/heads/base-equal', 'HEAD');
@@ -98,7 +98,7 @@ test('lesson #809: migratieFouten gives on a rerun (HEAD older than base) the sa
   expect(migratieFouten(rerunRoot, 'main', TEMPLATE_REF)).toStrictEqual(verwacht);
 });
 
-test('lesson #809: a PR branch with a later migration, while main is further, gives no rename and no error', () => {
+test('lesson #809: a PR branch with a later migration, while main has moved ahead, gives no rename and no error', () => {
   const root = repo();
   git(root, 'switch', '-q', '-c', 'work');
   commitMigratie(root, LATER);
@@ -110,7 +110,7 @@ test('lesson #809: a PR branch with a later migration, while main is further, gi
   expect(migratieFouten(root, 'main', TEMPLATE_REF)).toStrictEqual([]);
 });
 
-test('lesson #809: a PR branch with its own older migration, while main is further, gives the PR message, not the main message', () => {
+test('lesson #809: a PR branch with its own older migration, while main has moved ahead, gives the PR message, not the main message', () => {
   const root = repo();
   git(root, 'switch', '-q', '-c', 'work');
   commitMigratie(root, TUSSEN);
@@ -142,7 +142,7 @@ test('template-update/AC-8: lesson #809: a branch without its own commits behind
   expect(volgordeHernoemingen(root, 'main')).toHaveLength(1);
 });
 
-test('template-update/AC-8: lesson #809: a first commit without a parent stays green when the base is further', () => {
+test('template-update/AC-8: lesson #809: a first commit without a parent stays green when the base is ahead', () => {
   const root = repo();
   leegeCommit(root);
   git(root, 'checkout', '-q', '--detach', 'main~1');

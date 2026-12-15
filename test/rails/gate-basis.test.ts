@@ -316,7 +316,7 @@ describe('gate-basis/AC-5: without origin/main pnpm ratchet is red, locally and 
   test.each([
     ['locally', false],
     ['in CI (GITHUB_ACTIONS=true)', true],
-  ])('gate-basis/AC-5: %s gives each channel its strict geen-basis violation with <what>: <fout>', (_naam, inCi) => {
+  ])('gate-basis/AC-5: %s gives each channel its strict geen-basis violation with <wat>: <fout>', (_naam, inCi) => {
     const dir = maakRepo({ register: [], zonderOrigin: true });
     const r = draai(dir, inCi);
     expect(r.status).toBe(1);
