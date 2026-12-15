@@ -3803,7 +3803,7 @@
     },
     {
       "literal": "\\bspec\\s+([a-z0-9]+(?:-[a-z0-9]+)*)(,?\\s+(?:deel|part)\\s+[A-Z]\\b)?",
-      "file": "scripts/kit/invariance-strings.mjs",
+      "file": "scripts/kit/invariance-files.mjs",
       "class": "document"
     },
     {
