@@ -93,7 +93,8 @@ D17 with the merge of this spec):
   derived entry (D3): that local gets the same new name, or the codemod refuses; if the owning part's shard lists that
   entry too, it is the same entry (rule 2; a different new name is red). The reverse order is refused: when a part's
   entry would also rename an import binding of the same name from another area whose part has not run, the codemod
-  refuses before writing (rule 9c) and the part waits for that producer part.
+  refuses before writing (rule 9c) and the part waits for that producer part. An import binding that is a rename
+  location of the entry's own declaration is never refused: that is the derived entry of D3.
 - D7 who runs the codemod, by what the role gate allows (`feiten.mjs pad`, Path facts), as phase 6 D7: the main session
   first writes the derived entries (`--entries`, rule 9e); then each role runs the codemod with `--paths` limited to the
   paths it may write, and a run that leaves locations for another role exits 3 with the pending list (rule 9d); the main
@@ -122,7 +123,8 @@ D17 with the merge of this spec):
   the same JSDoc on `export type <Old><T extends C = D> = <New><T>;` (the alias copies the type parameters with their
   constraints and defaults; the right side passes only their names), and its shard entry gets state `both`; phase 9
   removes the alias and sets `new-only`. The alias declaration is defined once: a declaration with `@deprecated` whose
-  name is the old name and whose initializer or type is exactly the new name of an entry in state `both` in that file.
+  name is the old name and whose initializer or type is the new name of an entry in state `both` in that file, with only
+  the alias's own type parameter names as arguments.
   Every check that reads the old token skips it: A5's token map and rule 6, the codemod (rules 9a and 9f, so a re-run and
   `--check` stay idempotent), checks a to g and check h of rule 10; `check:language` may count it (shadow mode). The
   part adds a changelog fragment under `docs/template-changelog.d/` that names the renamed app-facing names, says that
@@ -332,7 +334,8 @@ Check rules, part A:
    c. refuses, before writing anything: a new name that already occurs as an identifier or property in any file it would
       touch (D13); an old name read as text (D8: equal string literal or `.json`/`.yml`/`.yaml` key) that the entry does
       not acknowledge with `literals: true` or a listed `textRead` reason; an app-facing name (D9) whose entry is not in
-      state `both`; an entry whose file also holds an import binding of the same name from another area (D6), with
+      state `both`; an entry whose file also holds an import binding of the same name that is not a rename location of
+      the entry's own declaration (D6; the importers of the declaration itself are the derived entries of D3), with
       `rename-identifiers: "<old>" in <file> is also imported from <area>; wait for its part`;
    d. writes only inside `--paths`: a location outside it goes to a pending list printed on stdout, and the run exits 3,
       so the next role runs on its own paths (D7); writes edits by offset, never by `String.prototype.replace` with a
@@ -396,7 +399,7 @@ Part A — tools
 - **english-conversion-identifiers/AC-7** — Given the same repository, when the new name already exists in a touched
   file, when two declarations of one name in one file need different new names, when the old name equals a string
   literal in a reader or a `.json` key, when an app-facing entry is not in state `both`, when the file also imports the
-  same name from another area, or when the declaration is absent, then the codemod exits 1 with the matching text of
+  same name from another declaration than the entry's own, or when the declaration is absent, then the codemod exits 1 with the matching text of
   Reuse and UX and writes no file; when a location is outside `--paths`, it writes the locations inside, prints the
   others as pending and exits 3; after the D9 alias commit, a run and `--check` change nothing and exit 0. Test: `test/scripts/rename-identifiers.test.ts` (new)
 - **english-conversion-identifiers/AC-8** — Given a file with Dutch declared names, when `extractUnits` reads it, then
@@ -408,7 +411,7 @@ Part A — tools
   outside `kept`, for a shard entry not applied, for an old exported name left in a doc code span or a comment, for a
   phase 6 `phase-7` entry neither resolved nor kept, for a lost parser-keyword entry and for an app-facing entry without
   its alias; it is green when all hold, also with an English prose word equal to an old name in a comment, a `kept`
-  occurrence in a doc, and a D9 alias declaration, which is no Dutch unit outside `kept`. Test:
+  occurrence in a doc, and a D9 alias declaration, plain or generic, which is no Dutch unit outside `kept`. Test:
   `test/scripts/english-part.test.ts`
 - **english-conversion-identifiers/AC-10** — Given a branch whose own `rename` commit SHA is listed in
   `.git-blame-ignore-revs`, when the channel runs on the branch, then it is green; a listed SHA that is neither on
