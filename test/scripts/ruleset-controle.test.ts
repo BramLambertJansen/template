@@ -30,7 +30,7 @@ import {
 // missing, the tests fail on an assertion with a clear message instead of on an import error.
 const MODULE = path.join(ROOT, 'scripts/kit/ruleset-controle.mjs');
 const MIST =
-  'scripts/kit/ruleset-controle.mjs bestaat niet: de developer bouwt het (spec nieuwe-app-script, bouwstap 2)';
+  'scripts/kit/ruleset-controle.mjs does not exist: the developer builds it (spec nieuwe-app-script, build step 2)';
 const REPO = 'a/b';
 const ID = String(RULESET_ID);
 const LIJST_PAD = `repos/${REPO}/rulesets`;
@@ -50,10 +50,7 @@ interface Module {
 async function laad(): Promise<Module> {
   expect(existsSync(MODULE), MIST).toBe(true);
   const mod: unknown = await import(pathToFileURL(MODULE).href);
-  return unsafeCast<Module>(
-    mod,
-    'dynamische import; de vorm staat in Module en wordt per aanroep met zod gecontroleerd',
-  );
+  return unsafeCast<Module>(mod, 'dynamic import; the shape is in Module and is checked with zod per call');
 }
 
 interface Run {
@@ -103,23 +100,23 @@ interface Geval {
 function eisGeval(run: Run, geval: Geval): void {
   expect(
     run.bevindingen.map((bevinding) => bevinding.code),
-    `precies de code ${geval.code}, één keer`,
+    `exactly the code ${geval.code}, once`,
   ).toStrictEqual([geval.code]);
   const details = run.bevindingen[0]?.details ?? [];
   if (geval.details !== undefined) expect(details.toSorted()).toStrictEqual(geval.details.toSorted());
   if (geval.bevat !== undefined) {
-    expect(details, `details bevat één naam met ${geval.bevat}`).toHaveLength(1);
+    expect(details, `details contains one name with ${geval.bevat}`).toHaveLength(1);
     expect(details[0]).toContain(geval.bevat);
   }
 }
 
 describe('nieuwe-app-script/AC-19: controleerRuleset', () => {
-  test('nieuwe-app-script/AC-19 een ruleset gelijk aan de payload van scripts/github-ruleset.sh geeft een lege lijst', async () => {
+  test('nieuwe-app-script/AC-19 a ruleset equal to the payload of scripts/github-ruleset.sh gives an empty list', async () => {
     const { bevindingen } = await ruleset(met(() => undefined));
     expect(bevindingen).toStrictEqual([]);
   });
 
-  test('nieuwe-app-script/AC-19 de gezonde ruleset bevat echt de checks uit requiredChecks (de verwachting is de echte payload)', () => {
+  test('nieuwe-app-script/AC-19 the healthy ruleset really contains the checks from requiredChecks (the expectation is the real payload)', () => {
     const a = goedeAntwoorden();
     const namen = checkLijst(a).map((check) => check['context']);
     expect(namen).toStrictEqual(requiredChecks());
@@ -128,19 +125,19 @@ describe('nieuwe-app-script/AC-19: controleerRuleset', () => {
 
   const SCHRAAL: Geval[] = [
     {
-      naam: 'rulesetlijst faalt met "Upgrade to GitHub Pro" in stderr',
+      naam: 'ruleset list fails with "Upgrade to GitHub Pro" in stderr',
       code: 'RULESETS_NIET_BESCHIKBAAR',
       details: [],
       bouw: () => met(() => undefined, { [LIJST_PAD]: faal(UPGRADE) }),
     },
     {
-      naam: 'rulesetlijst faalt met "Upgrade to GitHub Pro" in stdout',
+      naam: 'ruleset list fails with "Upgrade to GitHub Pro" in stdout',
       code: 'RULESETS_NIET_BESCHIKBAAR',
       details: [],
       bouw: () => met(() => undefined, { [LIJST_PAD]: { stdout: UPGRADE, stderr: '', exit: 1 } }),
     },
     {
-      naam: 'geen enkele ruleset',
+      naam: 'no ruleset at all',
       code: 'GEEN_RULESET',
       details: [],
       bouw: () =>
@@ -149,7 +146,7 @@ describe('nieuwe-app-script/AC-19: controleerRuleset', () => {
         }),
     },
     {
-      naam: 'alleen een ruleset met een andere naam',
+      naam: 'only a ruleset with another name',
       code: 'GEEN_RULESET',
       details: [],
       bouw: () =>
@@ -158,7 +155,7 @@ describe('nieuwe-app-script/AC-19: controleerRuleset', () => {
         }),
     },
     {
-      naam: 'alleen een org-ruleset main (source_type Organization)',
+      naam: 'only an org ruleset main (source_type Organization)',
       code: 'GEEN_RULESET',
       details: [],
       bouw: () =>
@@ -188,7 +185,7 @@ describe('nieuwe-app-script/AC-19: controleerRuleset', () => {
         }),
     },
     {
-      naam: 'conditions.ref_name include wijkt af',
+      naam: 'conditions.ref_name include differs',
       code: 'RULESET_NIET_ACTIEF',
       bevat: 'ref_name',
       bouw: () =>
@@ -197,7 +194,7 @@ describe('nieuwe-app-script/AC-19: controleerRuleset', () => {
         }),
     },
     {
-      naam: 'conditions.ref_name exclude is niet leeg',
+      naam: 'conditions.ref_name exclude is not empty',
       code: 'RULESET_NIET_ACTIEF',
       bevat: 'ref_name',
       bouw: () =>
@@ -209,7 +206,7 @@ describe('nieuwe-app-script/AC-19: controleerRuleset', () => {
 
   const BYPASS: Geval[] = [
     {
-      naam: 'bypass_actors is niet leeg',
+      naam: 'bypass_actors is not empty',
       code: 'BYPASS',
       details: ['bypass_actors'],
       bouw: () =>
@@ -239,7 +236,7 @@ describe('nieuwe-app-script/AC-19: controleerRuleset', () => {
 
   const REGELS: Geval[] = [
     ...['deletion', 'non_fast_forward', 'pull_request'].map((type): Geval => ({
-      naam: `de regel ${type} ontbreekt`,
+      naam: `the rule ${type} is missing`,
       code: 'REGELS',
       details: [type],
       bouw: () =>
@@ -248,7 +245,7 @@ describe('nieuwe-app-script/AC-19: controleerRuleset', () => {
         }),
     })),
     {
-      naam: 'een regeltype naast de vier',
+      naam: 'a rule type besides the four',
       code: 'REGELS',
       details: ['required_linear_history'],
       bouw: () =>
@@ -265,7 +262,7 @@ describe('nieuwe-app-script/AC-19: controleerRuleset', () => {
       ['allowed_merge_methods', ['merge', 'squash', 'rebase']],
       ['allowed_merge_methods', ['merge']],
     ].map(([naam = '', waarde]): Geval => ({
-      naam: `pull_request.${String(naam)} wijkt af`,
+      naam: `pull_request.${String(naam)} differs`,
       code: 'REGELS',
       details: [`pull_request.${String(naam)}`],
       bouw: () =>
@@ -277,7 +274,7 @@ describe('nieuwe-app-script/AC-19: controleerRuleset', () => {
 
   const CHECKS: Geval[] = [
     {
-      naam: 'een verplichte check minder dan requiredChecks',
+      naam: 'one required check fewer than requiredChecks',
       code: 'CHECKS',
       details: ['osv-scanner'],
       bouw: () =>
@@ -288,7 +285,7 @@ describe('nieuwe-app-script/AC-19: controleerRuleset', () => {
         }),
     },
     {
-      naam: 'een verplichte check meer dan requiredChecks',
+      naam: 'one required check more than requiredChecks',
       code: 'CHECKS',
       details: ['extra-check'],
       bouw: () =>
@@ -300,18 +297,18 @@ describe('nieuwe-app-script/AC-19: controleerRuleset', () => {
         }),
     },
     {
-      naam: 'een check met een ander integration_id',
+      naam: 'a check with a different integration_id',
       code: 'CHECKS',
       details: ['gate:fast'],
       bouw: () =>
         met((a) => {
           const eerste = checkLijst(a).find((check) => check['context'] === 'gate:fast');
-          if (eerste === undefined) throw new Error('gate:fast ontbreekt in de payload');
+          if (eerste === undefined) throw new Error('gate:fast is missing in the payload');
           eerste['integration_id'] = 1;
         }),
     },
     {
-      naam: 'strict_required_status_checks_policy waar',
+      naam: 'strict_required_status_checks_policy true',
       code: 'CHECKS',
       details: ['strict_required_status_checks_policy'],
       bouw: () =>
@@ -320,7 +317,7 @@ describe('nieuwe-app-script/AC-19: controleerRuleset', () => {
         }),
     },
     {
-      naam: 'de regel required_status_checks ontbreekt',
+      naam: 'the rule required_status_checks is missing',
       code: 'CHECKS',
       details: ['required_status_checks'],
       bouw: () =>
@@ -332,31 +329,31 @@ describe('nieuwe-app-script/AC-19: controleerRuleset', () => {
 
   const ONLEESBAAR: Geval[] = [
     {
-      naam: 'de rulesetlijst faalt met een andere gh-fout',
+      naam: 'the ruleset list fails with another gh error',
       code: 'RULESET_ONLEESBAAR',
       details: [LIJST_PAD],
       bouw: () => met(() => undefined, { [LIJST_PAD]: faal('gh: Bad credentials (HTTP 401)') }),
     },
     {
-      naam: 'de rulesetlijst is geen JSON',
+      naam: 'the ruleset list is not JSON',
       code: 'RULESET_ONLEESBAAR',
       details: [LIJST_PAD],
-      bouw: () => met(() => undefined, { [LIJST_PAD]: tekst('<html>geen json</html>') }),
+      bouw: () => met(() => undefined, { [LIJST_PAD]: tekst('<html>not json</html>') }),
     },
     {
-      naam: 'de rules-API van de ruleset faalt',
+      naam: 'the rules API of the ruleset fails',
       code: 'RULESET_ONLEESBAAR',
       details: [DETAIL_PAD],
       bouw: () => met(() => undefined, { [DETAIL_PAD]: faal('gh: Not Found (HTTP 404)') }),
     },
     {
-      naam: 'de rules-API van de ruleset geeft geen JSON',
+      naam: 'the rules API of the ruleset gives no JSON',
       code: 'RULESET_ONLEESBAAR',
       details: [DETAIL_PAD],
-      bouw: () => met(() => undefined, { [DETAIL_PAD]: tekst('geen json') }),
+      bouw: () => met(() => undefined, { [DETAIL_PAD]: tekst('not json') }),
     },
     {
-      naam: 'een lijstitem zonder source_type',
+      naam: 'a list item without source_type',
       code: 'RULESET_ONLEESBAAR',
       bevat: '',
       bouw: () =>
@@ -366,7 +363,7 @@ describe('nieuwe-app-script/AC-19: controleerRuleset', () => {
     },
     ...['enforcement', 'target', 'conditions', 'bypass_actors', 'current_user_can_bypass', 'rules'].map(
       (veld): Geval => ({
-        naam: `het top-level veld ${veld} ontbreekt`,
+        naam: `the top-level field ${veld} is missing`,
         code: 'RULESET_ONLEESBAAR',
         bevat: veld,
         bouw: () =>
@@ -383,7 +380,7 @@ describe('nieuwe-app-script/AC-19: controleerRuleset', () => {
       'required_review_thread_resolution',
       'allowed_merge_methods',
     ].map((veld): Geval => ({
-      naam: `pull_request.${veld} ontbreekt in een aanwezige regel (geen REGELS)`,
+      naam: `pull_request.${veld} is missing in a present rule (no REGELS)`,
       code: 'RULESET_ONLEESBAAR',
       details: [`pull_request.${veld}`],
       bouw: () =>
@@ -392,7 +389,7 @@ describe('nieuwe-app-script/AC-19: controleerRuleset', () => {
         }),
     })),
     ...['strict_required_status_checks_policy', 'required_status_checks'].map((veld): Geval => ({
-      naam: `${veld} ontbreekt in de aanwezige regel required_status_checks (geen CHECKS)`,
+      naam: `${veld} is missing in the present rule required_status_checks (no CHECKS)`,
       code: 'RULESET_ONLEESBAAR',
       details: [`required_status_checks.${veld}`],
       bouw: () =>
@@ -401,32 +398,32 @@ describe('nieuwe-app-script/AC-19: controleerRuleset', () => {
         }),
     })),
     {
-      naam: 'een check zonder integration_id (geen CHECKS)',
+      naam: 'a check without integration_id (no CHECKS)',
       code: 'RULESET_ONLEESBAAR',
       details: ['required_status_checks.integration_id'],
       bouw: () =>
         met((a) => {
           const eerste = checkLijst(a).find((check) => check['context'] === 'gate:fast');
-          if (eerste === undefined) throw new Error('gate:fast ontbreekt in de payload');
+          if (eerste === undefined) throw new Error('gate:fast is missing in the payload');
           Reflect.deleteProperty(eerste, 'integration_id');
         }),
     },
   ];
 
   describe.each([
-    { groep: 'RULESETS_NIET_BESCHIKBAAR en GEEN_RULESET', gevallen: SCHRAAL },
+    { groep: 'RULESETS_NIET_BESCHIKBAAR and GEEN_RULESET', gevallen: SCHRAAL },
     { groep: 'RULESET_NIET_ACTIEF', gevallen: NIET_ACTIEF },
     { groep: 'BYPASS', gevallen: BYPASS },
     { groep: 'REGELS', gevallen: REGELS },
     { groep: 'CHECKS', gevallen: CHECKS },
-    { groep: 'RULESET_ONLEESBAAR en de voorrangsregel', gevallen: ONLEESBAAR },
+    { groep: 'RULESET_ONLEESBAAR and the precedence rule', gevallen: ONLEESBAAR },
   ])('$groep', ({ gevallen }) => {
-    test.each(gevallen)('nieuwe-app-script/AC-19 $naam geeft precies $code', async (geval) => {
+    test.each(gevallen)('nieuwe-app-script/AC-19 $naam gives exactly $code', async (geval) => {
       eisGeval(await ruleset(geval.bouw()), geval);
     });
   });
 
-  test('nieuwe-app-script/AC-19 een extra ruleset main van een organisatie en extra velden veranderen de uitkomst niet', async () => {
+  test('nieuwe-app-script/AC-19 an extra ruleset main of an organization and extra fields do not change the outcome', async () => {
     const endpoints = met((a) => {
       a.lijst = [{ id: 7, name: 'main', source_type: 'Organization' }, ...a.lijst];
       parameters(a, 'required_status_checks')['do_not_enforce_on_create'] = true;
@@ -436,7 +433,7 @@ describe('nieuwe-app-script/AC-19: controleerRuleset', () => {
     expect(bevindingen).toStrictEqual([]);
   });
 
-  test('nieuwe-app-script/AC-19 een org-ruleset main waarvan het detail ontbreekt wordt niet eens opgehaald', async () => {
+  test('nieuwe-app-script/AC-19 an org ruleset main whose detail is missing is not even fetched', async () => {
     const endpoints = met((a) => {
       a.lijst = [{ id: 7, name: 'main', source_type: 'Organization' }, ...a.lijst];
     });
@@ -444,11 +441,11 @@ describe('nieuwe-app-script/AC-19: controleerRuleset', () => {
     expect(bevindingen).toStrictEqual([]);
     expect(
       log.map((args) => args[1]),
-      'alleen de lijst en de repo-ruleset',
+      'only the list and the repo ruleset',
     ).toStrictEqual([LIJST_PAD, DETAIL_PAD]);
   });
 
-  test('nieuwe-app-script/AC-19 twee afwijkingen in verschillende codes geven beide codes, elk één keer', async () => {
+  test('nieuwe-app-script/AC-19 two deviations in different codes give both codes, each once', async () => {
     const endpoints = met((a) => {
       a.detail['enforcement'] = 'disabled';
       a.detail['bypass_actors'] = [{ actor_id: 5 }];
@@ -457,16 +454,16 @@ describe('nieuwe-app-script/AC-19: controleerRuleset', () => {
     expect(bevindingen.map((bevinding) => bevinding.code).toSorted()).toStrictEqual(['BYPASS', 'RULESET_NIET_ACTIEF']);
   });
 
-  test('nieuwe-app-script/AC-19 een andere lijst requiredChecks geeft CHECKS met de ontbrekende naam', async () => {
+  test('nieuwe-app-script/AC-19 another list requiredChecks gives CHECKS with the missing name', async () => {
     const { bevindingen } = await ruleset(
       met(() => undefined),
-      [...requiredChecks(), 'nieuwe-check'],
+      [...requiredChecks(), 'new-check'],
     );
-    expect(bevindingen).toStrictEqual([{ code: 'CHECKS', details: ['nieuwe-check'] }]);
+    expect(bevindingen).toStrictEqual([{ code: 'CHECKS', details: ['new-check'] }]);
   });
 
-  test('nieuwe-app-script/AC-19 geen details bevat een waarde uit een antwoord', async () => {
-    const MERK = 'GEHEIME-WAARDE-98765';
+  test('nieuwe-app-script/AC-19 no details contain a value from an answer', async () => {
+    const MERK = 'SECRET-VALUE-98765';
     const endpoints = met((a) => {
       a.detail['enforcement'] = MERK;
       a.detail['target'] = MERK;
@@ -478,14 +475,14 @@ describe('nieuwe-app-script/AC-19: controleerRuleset', () => {
       if (eerste !== undefined) eerste['integration_id'] = 98765;
     });
     const { bevindingen } = await ruleset(endpoints);
-    expect(bevindingen.length, 'er zijn bevindingen').toBeGreaterThan(0);
+    expect(bevindingen.length, 'there are findings').toBeGreaterThan(0);
     expect(JSON.stringify(bevindingen)).not.toContain('98765');
     expect(JSON.stringify(bevindingen)).not.toContain(MERK);
   });
 });
 
 describe('nieuwe-app-script/AC-19: controleerInstellingen', () => {
-  test('nieuwe-app-script/AC-19 instellingen gelijk aan playbook 6.2 geven een lege lijst', async () => {
+  test('nieuwe-app-script/AC-19 settings equal to playbook 6.2 give an empty list', async () => {
     const { bevindingen } = await instellingen(met(() => undefined));
     expect(bevindingen).toStrictEqual([]);
   });
@@ -504,19 +501,19 @@ describe('nieuwe-app-script/AC-19: controleerInstellingen', () => {
   };
 
   const INSTELLINGEN: Geval[] = [
-    geval('allow_merge_commit onwaar', 'MERGE_METHODEN', repoVeld('allow_merge_commit', false), {
+    geval('allow_merge_commit false', 'MERGE_METHODEN', repoVeld('allow_merge_commit', false), {
       details: ['allow_merge_commit'],
     }),
-    geval('allow_squash_merge onwaar', 'MERGE_METHODEN', repoVeld('allow_squash_merge', false), {
+    geval('allow_squash_merge false', 'MERGE_METHODEN', repoVeld('allow_squash_merge', false), {
       details: ['allow_squash_merge'],
     }),
-    geval('allow_rebase_merge waar', 'MERGE_METHODEN', repoVeld('allow_rebase_merge', true), {
+    geval('allow_rebase_merge true', 'MERGE_METHODEN', repoVeld('allow_rebase_merge', true), {
       details: ['allow_rebase_merge'],
     }),
-    geval('allow_auto_merge waar', 'MERGE_METHODEN', repoVeld('allow_auto_merge', true), {
+    geval('allow_auto_merge true', 'MERGE_METHODEN', repoVeld('allow_auto_merge', true), {
       details: ['allow_auto_merge'],
     }),
-    geval('delete_branch_on_merge onwaar', 'MERGE_METHODEN', repoVeld('delete_branch_on_merge', false), {
+    geval('delete_branch_on_merge false', 'MERGE_METHODEN', repoVeld('delete_branch_on_merge', false), {
       details: ['delete_branch_on_merge'],
     }),
     geval(
@@ -529,7 +526,7 @@ describe('nieuwe-app-script/AC-19: controleerInstellingen', () => {
       { details: ['default_workflow_permissions'] },
     ),
     geval(
-      'can_approve_pull_request_reviews waar',
+      'can_approve_pull_request_reviews true',
       'WORKFLOW_RECHTEN',
       () =>
         met((a) => {
@@ -538,7 +535,7 @@ describe('nieuwe-app-script/AC-19: controleerInstellingen', () => {
       { details: ['can_approve_pull_request_reviews'] },
     ),
     geval(
-      'enabled onwaar',
+      'enabled false',
       'ACTIONS',
       () =>
         met((a) => {
@@ -556,7 +553,7 @@ describe('nieuwe-app-script/AC-19: controleerInstellingen', () => {
       { details: ['allowed_actions'] },
     ),
     geval(
-      'sha_pinning_required onwaar',
+      'sha_pinning_required false',
       'ACTIONS',
       () =>
         met((a) => {
@@ -565,7 +562,7 @@ describe('nieuwe-app-script/AC-19: controleerInstellingen', () => {
       { details: ['sha_pinning_required'] },
     ),
     geval(
-      'sha_pinning_required ontbreekt: alleen SHA_PINNING_ONBEKEND',
+      'sha_pinning_required missing: only SHA_PINNING_ONBEKEND',
       'SHA_PINNING_ONBEKEND',
       () =>
         met((a) => {
@@ -574,7 +571,7 @@ describe('nieuwe-app-script/AC-19: controleerInstellingen', () => {
       { details: [] },
     ),
     geval(
-      'repos/<repo> faalt',
+      'repos/<repo> fails',
       'INSTELLINGEN_ONLEESBAAR',
       () => met(() => undefined, { [REPO_PAD]: faal('gh: Not Found (HTTP 404)') }),
       {
@@ -582,13 +579,13 @@ describe('nieuwe-app-script/AC-19: controleerInstellingen', () => {
       },
     ),
     geval(
-      'de workflow-permissies geven geen JSON',
+      'the workflow permissions give no JSON',
       'INSTELLINGEN_ONLEESBAAR',
-      () => met(() => undefined, { [WORKFLOW_PAD]: tekst('geen json') }),
+      () => met(() => undefined, { [WORKFLOW_PAD]: tekst('not json') }),
       { details: [WORKFLOW_PAD] },
     ),
     geval(
-      'actions/permissions faalt',
+      'actions/permissions fails',
       'INSTELLINGEN_ONLEESBAAR',
       () => met(() => undefined, { [ACTIONS_PAD]: faal('gh: boom (HTTP 500)') }),
       {
@@ -597,7 +594,7 @@ describe('nieuwe-app-script/AC-19: controleerInstellingen', () => {
     ),
     ...['allow_merge_commit', 'allow_rebase_merge', 'delete_branch_on_merge'].map((veld) =>
       geval(
-        `${veld} ontbreekt: INSTELLINGEN_ONLEESBAAR, geen MERGE_METHODEN`,
+        `${veld} missing: INSTELLINGEN_ONLEESBAAR, no MERGE_METHODEN`,
         'INSTELLINGEN_ONLEESBAAR',
         () =>
           met((a) => {
@@ -607,7 +604,7 @@ describe('nieuwe-app-script/AC-19: controleerInstellingen', () => {
       ),
     ),
     geval(
-      'default_workflow_permissions ontbreekt',
+      'default_workflow_permissions missing',
       'INSTELLINGEN_ONLEESBAAR',
       () =>
         met((a) => {
@@ -616,7 +613,7 @@ describe('nieuwe-app-script/AC-19: controleerInstellingen', () => {
       { bevat: 'default_workflow_permissions' },
     ),
     geval(
-      'allowed_actions ontbreekt',
+      'allowed_actions missing',
       'INSTELLINGEN_ONLEESBAAR',
       () =>
         met((a) => {
@@ -626,11 +623,11 @@ describe('nieuwe-app-script/AC-19: controleerInstellingen', () => {
     ),
   ];
 
-  test.each(INSTELLINGEN)('nieuwe-app-script/AC-19 $naam geeft precies $code', async (g) => {
+  test.each(INSTELLINGEN)('nieuwe-app-script/AC-19 $naam gives exactly $code', async (g) => {
     eisGeval(await instellingen(g.bouw()), g);
   });
 
-  test('nieuwe-app-script/AC-19 afwijkingen in verschillende codes geven elk hun code, één keer', async () => {
+  test('nieuwe-app-script/AC-19 deviations in different codes each give their code, once', async () => {
     const endpoints = met((a) => {
       a.repo['allow_rebase_merge'] = true;
       a.workflow['default_workflow_permissions'] = 'write';
@@ -644,34 +641,34 @@ describe('nieuwe-app-script/AC-19: controleerInstellingen', () => {
     ]);
   });
 
-  test('nieuwe-app-script/AC-19 geen details bevat een waarde uit een antwoord', async () => {
-    const MERK = 'GEHEIME-WAARDE-54321';
+  test('nieuwe-app-script/AC-19 no details contain a value from an answer', async () => {
+    const MERK = 'SECRET-VALUE-54321';
     const endpoints = met((a) => {
       a.repo['allow_rebase_merge'] = MERK;
       a.workflow['default_workflow_permissions'] = MERK;
       a.actions['allowed_actions'] = MERK;
     });
     const { bevindingen } = await instellingen(endpoints);
-    expect(bevindingen.length, 'er zijn bevindingen').toBeGreaterThan(0);
+    expect(bevindingen.length, 'there are findings').toBeGreaterThan(0);
     expect(JSON.stringify(bevindingen)).not.toContain(MERK);
   });
 });
 
-describe('nieuwe-app-script/AC-19: alleen lezen, zonder exceptie, alleen node:-imports', () => {
+describe('nieuwe-app-script/AC-19: read only, without exception, only node: imports', () => {
   const ONGELDIG_VLAG = new Set(['-X', '--method', '--input', '-f', '-F', '--field']);
 
   function eisAlleenLezen(log: string[][]): void {
-    expect(log.length, 'er is minstens één gh-aanroep').toBeGreaterThan(0);
+    expect(log.length, 'there is at least one gh call').toBeGreaterThan(0);
     for (const args of log) {
-      expect(args[0], `gh ${args.join(' ')} begint met api`).toBe('api');
+      expect(args[0], `gh ${args.join(' ')} starts with api`).toBe('api');
       expect(
         args.filter((arg) => ONGELDIG_VLAG.has(arg) || arg.startsWith('--method=') || arg.startsWith('--field=')),
-        `gh ${args.join(' ')} bevat een schrijvende vlag`,
+        `gh ${args.join(' ')} contains a writing flag`,
       ).toStrictEqual([]);
     }
   }
 
-  test('nieuwe-app-script/AC-19 elke gh-aanroep begint met api en bevat geen -X, --method, --input, -f, -F of --field', async () => {
+  test('nieuwe-app-script/AC-19 every gh call starts with api and contains no -X, --method, --input, -f, -F or --field', async () => {
     const gezond = met(() => undefined);
     const stuk = met((a) => {
       a.detail['enforcement'] = 'disabled';
@@ -683,10 +680,10 @@ describe('nieuwe-app-script/AC-19: alleen lezen, zonder exceptie, alleen node:-i
     }
   });
 
-  test('nieuwe-app-script/AC-19 een gh die faalt of geen JSON geeft levert een ONLEESBAAR-code en geen exceptie', async () => {
+  test('nieuwe-app-script/AC-19 a gh that fails or gives no JSON yields an ONLEESBAAR code and no exception', async () => {
     const mod = await laad();
-    const geenJson = (): ReturnType<GhFunctie> => ({ ok: true, stdout: 'geen json', stderr: '' });
-    const faalt = (): ReturnType<GhFunctie> => ({ ok: false, stdout: '', stderr: 'netwerk weg' });
+    const geenJson = (): ReturnType<GhFunctie> => ({ ok: true, stdout: 'not json', stderr: '' });
+    const faalt = (): ReturnType<GhFunctie> => ({ ok: false, stdout: '', stderr: 'network gone' });
     for (const gh of [geenJson, faalt]) {
       const r = Bevindingen.parse(await mod.controleerRuleset(gh, { repo: REPO, requiredChecks: requiredChecks() }));
       expect(r.map((bevinding) => bevinding.code)).toStrictEqual(['RULESET_ONLEESBAAR']);
@@ -697,7 +694,7 @@ describe('nieuwe-app-script/AC-19: alleen lezen, zonder exceptie, alleen node:-i
     }
   });
 
-  test('nieuwe-app-script/AC-19 de module heeft alleen statische imports met voorvoegsel node: en geen dynamische import()', () => {
+  test('nieuwe-app-script/AC-19 the module has only static imports with prefix node: and no dynamic import()', () => {
     expect(existsSync(MODULE), MIST).toBe(true);
     const bron = readFileSync(MODULE, 'utf8');
     const imports = [
@@ -708,7 +705,7 @@ describe('nieuwe-app-script/AC-19: alleen lezen, zonder exceptie, alleen node:-i
     expect([...bron.matchAll(/\bimport\s*\(/g)]).toHaveLength(0);
   });
 
-  test('nieuwe-app-script/AC-19 de module exporteert controleerRuleset en controleerInstellingen', async () => {
+  test('nieuwe-app-script/AC-19 the module exports controleerRuleset and controleerInstellingen', async () => {
     const mod = await laad();
     expect(typeof mod.controleerRuleset).toBe('function');
     expect(typeof mod.controleerInstellingen).toBe('function');
@@ -716,7 +713,7 @@ describe('nieuwe-app-script/AC-19: alleen lezen, zonder exceptie, alleen node:-i
 });
 
 // The helper itself: json() delivers an answer that the module can read as JSON.
-test('nieuwe-app-script/AC-19 de helper bouwt een ruleset-antwoord met id en current_user_can_bypass never', () => {
+test('nieuwe-app-script/AC-19 the helper builds a ruleset answer with id and current_user_can_bypass never', () => {
   const a = goedeAntwoorden();
   expect(a.detail['id']).toBe(RULESET_ID);
   expect(a.detail['current_user_can_bypass']).toBe('never');

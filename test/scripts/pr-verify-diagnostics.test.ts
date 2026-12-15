@@ -88,7 +88,7 @@ function fixture(): Fixture {
   write(root, '.claude/decisions.json', JSON.stringify({ version: 1, requiredChecks: ['gate:fast'], decisions: [] }));
   write(root, SKILL, '# Skill\n');
   git(root, ['add', '.']);
-  git(root, ['commit', '-q', '-m', 'test: basis']);
+  git(root, ['commit', '-q', '-m', 'test: base']);
   const head = git(root, ['rev-parse', 'HEAD']);
   git(root, ['update-ref', 'refs/remotes/origin/main', head]);
   git(root, ['switch', '-q', '-c', BRANCH]);
@@ -128,11 +128,11 @@ afterEach(() => {
   for (const root of ROOTS.splice(0)) rmSync(root, { recursive: true, force: true });
 });
 
-describe('pr:verify CLI: concrete diagnose vóór CI-bewijs', () => {
+describe('pr:verify CLI: concrete diagnosis before CI evidence', () => {
   test.each([
-    { name: 'gewijzigde getrackte skill', file: SKILL },
-    { name: 'onbekende ongetrackte MCP-configuratie', file: '.mcp.json' },
-  ])('$name noemt het blokkerende pad zonder bestandsinhoud te tonen', ({ file }) => {
+    { name: 'changed tracked skill', file: SKILL },
+    { name: 'unknown untracked MCP configuration', file: '.mcp.json' },
+  ])('$name names the blocking path without showing file content', ({ file }) => {
     const setup = fixture();
     write(setup.root, file, CONTENT);
 
@@ -144,7 +144,7 @@ describe('pr:verify CLI: concrete diagnose vóór CI-bewijs', () => {
     expect(result.output).toContain(file);
   });
 
-  test('onleesbare git status meldt expliciet dat de werkmapstatus niet leesbaar is', () => {
+  test('unreadable git status reports explicitly that the worktree status is not readable', () => {
     const setup = fixture();
     unreadableStatus(setup);
 
@@ -157,9 +157,9 @@ describe('pr:verify CLI: concrete diagnose vóór CI-bewijs', () => {
   });
 
   test.each([
-    { name: 'een schone werkmap', launch: false },
-    { name: 'toegestaan ongetrackt launch.json uit vertrouwde gates', launch: true },
-  ])('$name leest groene checks voor de huidige HEAD', ({ launch }) => {
+    { name: 'a clean worktree', launch: false },
+    { name: 'allowed untracked launch.json from trusted gates', launch: true },
+  ])('$name reads green checks for the current HEAD', ({ launch }) => {
     const setup = fixture();
     if (launch) write(setup.root, '.claude/launch.json', CONTENT);
 
@@ -172,7 +172,7 @@ describe('pr:verify CLI: concrete diagnose vóór CI-bewijs', () => {
     expect(result.requests).toContain(`repos/${REPOSITORY}/commits/${setup.head}/check-runs?per_page=100&page=1`);
   });
 
-  test('een afwijkende PR-head blijft geweigerd zonder checks op te halen', () => {
+  test('a deviating PR head stays refused without fetching checks', () => {
     const setup = fixture();
     stubGh(setup, 'f'.repeat(40));
 

@@ -26,15 +26,15 @@ afterEach(() => {
 });
 
 describe('toolchainProbleem', () => {
-  test('juiste versie en node_modules aanwezig: null', () => {
+  test('right version and node_modules present: null', () => {
     expect(toolchainProbleem({ node: 'v26.11.1', miseToml: MISE, nodeModules: true })).toBeNull();
   });
 
-  test.each(['v26.12.0', 'v26.11.2'])('%s valt binnen de engines-range met node_modules: null', (node) => {
+  test.each(['v26.12.0', 'v26.11.2'])('%s falls within the engines range with node_modules: null', (node) => {
     expect(toolchainProbleem({ node, miseToml: MISE, nodeModules: true })).toBeNull();
   });
 
-  test.each(['v26.10.9', 'v27.0.0'])('%s valt buiten de engines-range: één regel die de versie noemt', (node) => {
+  test.each(['v26.10.9', 'v27.0.0'])('%s falls outside the engines range: one line that names the version', (node) => {
     const regel = toolchainProbleem({ node, miseToml: MISE, nodeModules: true });
 
     expect(regel).not.toBeNull();
@@ -45,7 +45,7 @@ describe('toolchainProbleem', () => {
 
   test.each([
     {
-      naam: 'andere versie',
+      naam: 'other version',
       node: 'v22.22.0',
       toml: MISE,
       nm: true,
@@ -53,7 +53,7 @@ describe('toolchainProbleem', () => {
       mist: ['node_modules is missing'],
     },
     {
-      naam: 'geen node_modules',
+      naam: 'no node_modules',
       node: 'v26.11.1',
       toml: MISE,
       nm: false,
@@ -61,7 +61,7 @@ describe('toolchainProbleem', () => {
       mist: ['v22.22.0'],
     },
     {
-      naam: 'beide',
+      naam: 'both',
       node: 'v22.22.0',
       toml: MISE,
       nm: false,
@@ -69,7 +69,7 @@ describe('toolchainProbleem', () => {
       mist: [],
     },
     {
-      naam: 'geen node-regel, wel node_modules',
+      naam: 'no node line, but node_modules',
       node: 'v22.22.0',
       toml: '[tools]\npnpm = "11"\n',
       nm: true,
@@ -78,7 +78,7 @@ describe('toolchainProbleem', () => {
       nul: true,
     },
     {
-      naam: 'geen node-regel, geen node_modules',
+      naam: 'no node line, no node_modules',
       node: 'v22.22.0',
       toml: '[tools]\npnpm = "11"\n',
       nm: false,
@@ -105,7 +105,7 @@ describe('toolchainProbleem', () => {
 // claude-sandbox-werkstraat/AC-12: a separate fix per problem. New optional fact `worktree` (boolean, default
 // false = main checkout), so that the existing assertions above still hold unchanged. Segments are separated
 // by '; ' and each segment is "<probleem> → <herstel>".
-describe('toolchainProbleem per probleem het herstel (AC-12)', () => {
+describe('toolchainProbleem the repair per problem (AC-12)', () => {
   const WORKTREE_HERSTEL = 'node scripts/kit/worktree-install.mjs';
   // The fact goes via a variable, so that the typecheck also fails on the assertion before the implementation.
   const metWorktree = (basis: { node: string; miseToml: string; nodeModules: boolean }, worktree: boolean) => {
@@ -113,7 +113,7 @@ describe('toolchainProbleem per probleem het herstel (AC-12)', () => {
     return toolchainProbleem(feiten);
   };
 
-  test('worktree zonder node_modules: herstel is letterlijk het worktree-script, niet bootstrap', () => {
+  test('worktree without node_modules: the repair is literally the worktree script, not bootstrap', () => {
     const regel = metWorktree({ node: 'v26.11.1', miseToml: MISE, nodeModules: false }, true);
 
     expect(regel).not.toBeNull();
@@ -124,14 +124,14 @@ describe('toolchainProbleem per probleem het herstel (AC-12)', () => {
     expect(regel).not.toContain('cloud-setup.sh');
   });
 
-  test('worktree met afwijkende Node en node_modules aanwezig: nog steeds bootstrap, geen worktree-script', () => {
+  test('worktree with a different Node and node_modules present: still bootstrap, no worktree script', () => {
     const regel = metWorktree({ node: 'v22.22.0', miseToml: MISE, nodeModules: true }, true);
 
     expect(regel).toContain('scripts/bootstrap.sh');
     expect(regel).not.toContain(WORKTREE_HERSTEL);
   });
 
-  test('worktree met afwijkende Node en ontbrekende node_modules: beide, elk met eigen herstel', () => {
+  test('worktree with a different Node and missing node_modules: both, each with its own repair', () => {
     const regel = metWorktree({ node: 'v22.22.0', miseToml: MISE, nodeModules: false }, true);
     const delen = segmenten(regel);
     const nodeDeel = delen.find((d) => d.includes('v22.22.0'));
@@ -145,10 +145,10 @@ describe('toolchainProbleem per probleem het herstel (AC-12)', () => {
   });
 
   test.each([
-    { naam: 'alleen node_modules weg', node: 'v26.11.1', nm: false },
-    { naam: 'afwijkende Node en node_modules weg', node: 'v22.22.0', nm: false },
-    { naam: 'afwijkende Node', node: 'v22.22.0', nm: true },
-  ])('hoofdcheckout ($naam): elk herstel blijft bootstrap/cloud-setup, nooit het worktree-script', ({ node, nm }) => {
+    { naam: 'only node_modules gone', node: 'v26.11.1', nm: false },
+    { naam: 'different Node and node_modules gone', node: 'v22.22.0', nm: false },
+    { naam: 'different Node', node: 'v22.22.0', nm: true },
+  ])('main checkout ($naam): every repair stays bootstrap/cloud-setup, never the worktree script', ({ node, nm }) => {
     const regel = metWorktree({ node, miseToml: MISE, nodeModules: nm }, false);
 
     expect(regel).toContain('scripts/bootstrap.sh');
@@ -157,24 +157,24 @@ describe('toolchainProbleem per probleem het herstel (AC-12)', () => {
     for (const deel of segmenten(regel)) expect(deel).toContain('scripts/bootstrap.sh');
   });
 
-  test('geen worktree-feit opgegeven telt als hoofdcheckout', () => {
+  test('no worktree fact given counts as the main checkout', () => {
     const regel = toolchainProbleem({ node: 'v26.11.1', miseToml: MISE, nodeModules: false });
 
     expect(regel).not.toContain(WORKTREE_HERSTEL);
     expect(regel).toContain('scripts/bootstrap.sh');
   });
 
-  test('worktree met alles in orde: null', () => {
+  test('worktree with everything in order: null', () => {
     expect(metWorktree({ node: 'v26.11.1', miseToml: MISE, nodeModules: true }, true)).toBeNull();
   });
 
   // Review: the pnpm version also belongs among the messages; toolchainProbleemIn reports it together with a missing
   // node_modules, each with its own fix (pnpm → bootstrap, node_modules → worktree script in a worktree).
-  test('worktree met pnpm-mismatch en zonder node_modules: beide, elk met eigen herstel', () => {
+  test('worktree with a pnpm mismatch and without node_modules: both, each with its own repair', () => {
     const root = mkdtempSync(path.join(tmpdir(), 'toolchain-wt-'));
     dirs.push(root);
     mkdirSync(path.join(root, 'bin'));
-    writeFileSync(path.join(root, '.git'), 'gitdir: /nergens/.git/worktrees/wt\n');
+    writeFileSync(path.join(root, '.git'), 'gitdir: /nowhere/.git/worktrees/wt\n');
     writeFileSync(path.join(root, 'package.json'), JSON.stringify({ packageManager: 'pnpm@11.28.2' }));
     writeFileSync(path.join(root, 'mise.toml'), MISE.replace('26.11.1', process.version.replace(/^v/, '')));
     writeFileSync(path.join(root, 'bin/pnpm'), "#!/bin/sh\nprintf '%s\\n' '11.28.5'\n");
@@ -196,12 +196,12 @@ describe('toolchainProbleem per probleem het herstel (AC-12)', () => {
   // I4: a missing or invalid packageManager pin is always reported, also next to another problem,
   // with the fix scripts/bootstrap.sh (the owner manages pnpm, not the worktree script).
   test.each([
-    { naam: 'gekoppelde worktree', git: 'bestand' },
-    { naam: 'hoofdcheckout', git: 'map' },
-  ])('pin ontbreekt naast ontbrekende node_modules ($naam): beide gemeld, pin met bootstrap', ({ git }) => {
+    { naam: 'linked worktree', git: 'file' },
+    { naam: 'main checkout', git: 'directory' },
+  ])('pin missing next to missing node_modules ($naam): both reported, pin with bootstrap', ({ git }) => {
     const root = mkdtempSync(path.join(tmpdir(), 'toolchain-pin-'));
     dirs.push(root);
-    if (git === 'bestand') writeFileSync(path.join(root, '.git'), 'gitdir: /nergens/.git/worktrees/wt\n');
+    if (git === 'file') writeFileSync(path.join(root, '.git'), 'gitdir: /nowhere/.git/worktrees/wt\n');
     else mkdirSync(path.join(root, '.git'));
     writeFileSync(path.join(root, 'package.json'), JSON.stringify({ name: 'x' }));
     writeFileSync(path.join(root, 'mise.toml'), MISE.replace('26.11.1', process.version.replace(/^v/, '')));
@@ -216,15 +216,15 @@ describe('toolchainProbleem per probleem het herstel (AC-12)', () => {
     expect(pinDeel).toContain('scripts/bootstrap.sh');
     expect(pinDeel).not.toContain(WORKTREE_HERSTEL);
     expect(modulesDeel).toBeDefined();
-    expect(modulesDeel).toContain(git === 'bestand' ? WORKTREE_HERSTEL : 'scripts/bootstrap.sh');
+    expect(modulesDeel).toContain(git === 'file' ? WORKTREE_HERSTEL : 'scripts/bootstrap.sh');
   });
 });
 
-describe('scripts/kit/feiten.mjs voorcontrole', () => {
+describe('scripts/kit/feiten.mjs precheck', () => {
   test.each([
-    { naam: 'gekoppelde worktree (.git is een bestand)', gitIsBestand: true },
-    { naam: 'hoofdcheckout (.git is een map)', gitIsBestand: false },
-  ])('zonder node_modules in $naam: het herstel past bij de checkout (AC-12)', ({ gitIsBestand }) => {
+    { naam: 'linked worktree (.git is a file)', gitIsBestand: true },
+    { naam: 'main checkout (.git is a directory)', gitIsBestand: false },
+  ])('without node_modules in $naam: the repair fits the checkout (AC-12)', ({ gitIsBestand }) => {
     const root = mkdtempSync(path.join(tmpdir(), 'feiten-'));
     dirs.push(root);
     const kit = path.join(root, 'scripts/kit');
@@ -238,7 +238,7 @@ describe('scripts/kit/feiten.mjs voorcontrole', () => {
     mkdirSync(path.join(root, 'bin'));
     writeFileSync(path.join(root, 'bin/pnpm'), "#!/bin/sh\nprintf '%s\\n' '11.28.2'\n");
     chmodSync(path.join(root, 'bin/pnpm'), 0o755);
-    if (gitIsBestand) writeFileSync(path.join(root, '.git'), 'gitdir: /nergens/.git/worktrees/wt\n');
+    if (gitIsBestand) writeFileSync(path.join(root, '.git'), 'gitdir: /nowhere/.git/worktrees/wt\n');
     else mkdirSync(path.join(root, '.git'));
 
     const r = spawnSync('node', ['scripts/kit/feiten.mjs', 'specs'], {
@@ -260,7 +260,7 @@ describe('scripts/kit/feiten.mjs voorcontrole', () => {
     }
   });
 
-  test('zonder node_modules: status 1, leesbare regel op stderr, geen stacktrace', () => {
+  test('without node_modules: status 1, readable line on stderr, no stack trace', () => {
     const root = mkdtempSync(path.join(tmpdir(), 'feiten-'));
     dirs.push(root);
     const kit = path.join(root, 'scripts/kit');
@@ -279,10 +279,10 @@ describe('scripts/kit/feiten.mjs voorcontrole', () => {
   });
 
   test.each([
-    { naam: 'lege map node_modules', bestanden: [] },
-    { naam: 'node_modules met alleen .modules.yaml, zonder typescript', bestanden: ['.modules.yaml'] },
-    { naam: 'node_modules met typescript maar zonder .modules.yaml', bestanden: ['typescript/package.json'] },
-  ])('onvolledige installatie ($naam): status 1, leesbare regel, geen stacktrace', ({ bestanden }) => {
+    { naam: 'empty directory node_modules', bestanden: [] },
+    { naam: 'node_modules with only .modules.yaml, without typescript', bestanden: ['.modules.yaml'] },
+    { naam: 'node_modules with typescript but without .modules.yaml', bestanden: ['typescript/package.json'] },
+  ])('incomplete install ($naam): status 1, readable line, no stack trace', ({ bestanden }) => {
     const root = mkdtempSync(path.join(tmpdir(), 'feiten-'));
     dirs.push(root);
     const kit = path.join(root, 'scripts/kit');
@@ -306,7 +306,7 @@ describe('scripts/kit/feiten.mjs voorcontrole', () => {
     expect(r.stdout + r.stderr).not.toContain('    at ');
   });
 
-  test('in de echte repo: status 0 en geen ✗ toolchain', () => {
+  test('in the real repo: status 0 and no ✗ toolchain', () => {
     expect(existsSync(path.join(REPO, 'node_modules'))).toBe(true);
 
     const r = spawnSync('node', ['scripts/kit/feiten.mjs', 'specs'], { cwd: REPO, encoding: 'utf8' });

@@ -26,7 +26,7 @@ function lijst(waarde: unknown): string[] {
   return Array.isArray(waarde) ? waarde.filter((w): w is string => typeof w === 'string') : [];
 }
 
-test.each(['runtime', 'dev-tools', 'ci-images'])('groep %s bestaat en bundelt alleen niet-majors', (groep) => {
+test.each(['runtime', 'dev-tools', 'ci-images'])('group %s exists and bundles only non-majors', (groep) => {
   const inGroep = regels().filter((r) => r.groupName === groep);
   expect(inGroep.length).toBeGreaterThan(0);
   for (const r of inGroep) {
@@ -36,7 +36,7 @@ test.each(['runtime', 'dev-tools', 'ci-images'])('groep %s bestaat en bundelt al
   }
 });
 
-test('lefthook 2.2.2 wordt overgeslagen, een andere versie niet', () => {
+test('lefthook 2.2.2 is skipped, another version is not', () => {
   const regel = regels().find((r) => lijst(r.matchPackageNames).includes('lefthook'));
   const waarde = typeof regel?.allowedVersions === 'string' ? regel.allowedVersions : '';
   // Renovate notation "!/<regex>/": the versions the regex hits are excluded.
@@ -51,7 +51,7 @@ test('lefthook 2.2.2 wordt overgeslagen, een andere versie niet', () => {
 
 // The Node from mise.toml and the Node image belong in one PR: test/scripts/dockerfile.test.ts requires them to be
 // equal.
-test('de Node uit mise.toml en het Node-image komen in dezelfde groep', () => {
+test('the Node from mise.toml and the Node image land in the same group', () => {
   const laatsteGroep = regels()
     .filter((r) => lijst(r.matchPackageNames).includes('node') && typeof r.groupName === 'string')
     .at(-1);
@@ -64,7 +64,7 @@ test('de Node uit mise.toml en het Node-image komen in dezelfde groep', () => {
 
 // The Dockerfile installs pnpm with a fixed version; test/scripts/dockerfile.test.ts requires it to equal
 // packageManager. Without a custom manager Renovate does not see that line and every pnpm update turns red (PR #1043).
-test('een custom manager vindt de pnpm-versie in de Dockerfile en zet hem in de groep dev-tools', () => {
+test('a custom manager finds the pnpm version in the Dockerfile and puts it in the group dev-tools', () => {
   const managers =
     typeof raw === 'object' && raw !== null && 'customManagers' in raw && Array.isArray(raw.customManagers)
       ? raw.customManagers.filter((m): m is Record<string, unknown> => typeof m === 'object' && m !== null)
@@ -91,7 +91,7 @@ test('een custom manager vindt de pnpm-versie in de Dockerfile en zet hem in de 
   expect(groep?.groupName).toBe('dev-tools');
 });
 
-test('geen major van de toolchain wordt verborgen met allowedVersions', () => {
+test('no major of the toolchain is hidden with allowedVersions', () => {
   for (const pakket of ['node', 'pnpm', 'typescript']) {
     const verbergend = regels().filter(
       (r) => lijst(r.matchPackageNames).includes(pakket) && typeof r.allowedVersions === 'string',

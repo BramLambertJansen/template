@@ -55,7 +55,7 @@ interface ParserKeywordsModule {
 async function load(): Promise<ParserKeywordsModule> {
   expect(
     existsSync(MODULE),
-    'scripts/kit/parser-keywords.mjs does not exist yet (spec english-conversion-tools deel F)',
+    'scripts/kit/parser-keywords.mjs does not exist yet (spec english-conversion-tools part F)',
   ).toBe(true);
   const mod = unsafeCast<Record<string, unknown>>(await import(pathToFileURL(MODULE).href), 'dynamic import');
   for (const name of ['parserLiterals', 'parserKeywordsViolations'])

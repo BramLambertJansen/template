@@ -37,7 +37,7 @@ function makeRepo(remote: boolean) {
   dirs.push(repo, stubs);
   git(repo, 'init', '-q', '-b', 'main');
   commitFile(repo, 'scripts/runner.sh', SCRIPT);
-  commitFile(repo, 'scripts/x.sh', 'echo oud\n');
+  commitFile(repo, 'scripts/x.sh', 'echo old\n');
   commitFile(repo, 'package.json', '{}\n');
   writeFileSync(path.join(stubs, 'docker'), '#!/usr/bin/env bash\necho "docker $*" >> "$STUB_DIR/log"\n');
   chmodSync(path.join(stubs, 'docker'), 0o755);
@@ -68,10 +68,10 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-describe('scripts/runner.sh: HOST_FILES tegen origin/main (lokaal)', () => {
-  test('gecommitte wijziging in scripts/ t.o.v. origin/main: exit 1, docker niet bereikt', () => {
+describe('scripts/runner.sh: HOST_FILES against origin/main (local)', () => {
+  test('committed change in scripts/ relative to origin/main: exit 1, docker not reached', () => {
     const env = makeRepo(true);
-    commitFile(env.repo, 'scripts/x.sh', 'echo nieuw\n');
+    commitFile(env.repo, 'scripts/x.sh', 'echo new\n');
 
     const result = run(env);
 
@@ -79,14 +79,14 @@ describe('scripts/runner.sh: HOST_FILES tegen origin/main (lokaal)', () => {
     expect(result.stderr).toContain('scripts/x.sh');
   });
 
-  test('gecommitte wijziging in een ander host-bestand (package.json): exit 1', () => {
+  test('committed change in another host file (package.json): exit 1', () => {
     const env = makeRepo(true);
     commitFile(env.repo, 'package.json', '{"x":1}\n');
 
     expect(run(env).status).toBe(1);
   });
 
-  test('geen origin/main: exit 1 met de melding git fetch origin', () => {
+  test('no origin/main: exit 1 with the message git fetch origin', () => {
     const env = makeRepo(false);
 
     const result = run(env);
@@ -96,15 +96,15 @@ describe('scripts/runner.sh: HOST_FILES tegen origin/main (lokaal)', () => {
   });
 
   // Regression (also passes on the old code): an uncommitted change stays refused.
-  test('regressie: niet-gecommitte wijziging van een host-bestand: exit 1', () => {
+  test('regression: uncommitted change of a host file: exit 1', () => {
     const env = makeRepo(true);
-    writeFileSync(path.join(env.repo, 'scripts/x.sh'), 'echo vuil\n');
+    writeFileSync(path.join(env.repo, 'scripts/x.sh'), 'echo dirty\n');
 
     expect(run(env).status).toBe(1);
   });
 
   // Regression: a clean branch goes past the guard (on the old code too).
-  test('regressie: schone branch: voorbij de guard (docker bereikt, exit 0)', () => {
+  test('regression: clean branch: past the guard (docker reached, exit 0)', () => {
     const env = makeRepo(true);
     commitFile(env.repo, 'src/a.ts', 'export {};\n');
 
@@ -114,10 +114,10 @@ describe('scripts/runner.sh: HOST_FILES tegen origin/main (lokaal)', () => {
   });
 
   // Regression: the comparison is with the merge-base, not with the tip of origin/main.
-  test('regressie: wijziging die alleen op origin/main zit (branch loopt achter): voorbij de guard', () => {
+  test('regression: change that is only on origin/main (branch is behind): past the guard', () => {
     const env = makeRepo(true);
     git(env.repo, 'checkout', '-q', 'main');
-    commitFile(env.repo, 'scripts/x.sh', 'echo van-main\n');
+    commitFile(env.repo, 'scripts/x.sh', 'echo from-main\n');
     git(env.repo, 'push', '-q', 'origin', 'main');
     git(env.repo, 'fetch', '-q', 'origin');
     git(env.repo, 'checkout', '-q', 'feat/x');
@@ -125,9 +125,9 @@ describe('scripts/runner.sh: HOST_FILES tegen origin/main (lokaal)', () => {
     expect(run(env).status).toBe(0);
   });
 
-  test('--sta-wijzigingen-toe: gecommitte wijziging gaat voorbij de guard', () => {
+  test('--sta-wijzigingen-toe: committed change goes past the guard', () => {
     const env = makeRepo(true);
-    commitFile(env.repo, 'scripts/x.sh', 'echo nieuw\n');
+    commitFile(env.repo, 'scripts/x.sh', 'echo new\n');
 
     const result = run(env, {}, '--sta-wijzigingen-toe');
 
@@ -135,18 +135,18 @@ describe('scripts/runner.sh: HOST_FILES tegen origin/main (lokaal)', () => {
   });
 });
 
-describe('scripts/runner.sh: in CI (CI=true) alleen tegen HEAD', () => {
+describe('scripts/runner.sh: in CI (CI=true) only against HEAD', () => {
   // Regression: passes on the old code too.
-  test('regressie: gecommitte wijziging t.o.v. origin/main gaat door', () => {
+  test('regression: committed change relative to origin/main goes through', () => {
     const env = makeRepo(true);
-    commitFile(env.repo, 'scripts/x.sh', 'echo nieuw\n');
+    commitFile(env.repo, 'scripts/x.sh', 'echo new\n');
 
     const result = run(env, { CI: 'true' });
 
     expect([result.status, result.reachedDocker]).toStrictEqual([0, true]);
   });
 
-  test('regressie: zonder origin (ondiepe checkout) gaat een schone werkmap door', () => {
+  test('regression: without origin (shallow checkout) a clean worktree goes through', () => {
     const env = makeRepo(false);
 
     const result = run(env, { CI: 'true' });
@@ -154,9 +154,9 @@ describe('scripts/runner.sh: in CI (CI=true) alleen tegen HEAD', () => {
     expect([result.status, result.reachedDocker]).toStrictEqual([0, true]);
   });
 
-  test('regressie: niet-gecommitte wijziging blijft ook in CI geweigerd', () => {
+  test('regression: uncommitted change stays refused in CI too', () => {
     const env = makeRepo(true);
-    writeFileSync(path.join(env.repo, 'scripts/x.sh'), 'echo vuil\n');
+    writeFileSync(path.join(env.repo, 'scripts/x.sh'), 'echo dirty\n');
 
     expect(run(env, { CI: 'true' }).status).toBe(1);
   });

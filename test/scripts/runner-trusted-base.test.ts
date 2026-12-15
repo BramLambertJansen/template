@@ -82,8 +82,8 @@ function run({ repo, stubs }: Omgeving, flag?: string) {
   return { status: result.status, stderr: result.stderr, reachedDocker };
 }
 
-describe('scripts/runner.sh: vertrouwde basis is de echte remote-main', () => {
-  test('lokale origin/main omgebogen naar een commit met gewijzigde compose.yaml: toch geweigerd', () => {
+describe('scripts/runner.sh: trusted base is the real remote main', () => {
+  test('local origin/main bent to a commit with changed compose.yaml: still refused', () => {
     const omgeving = maakRepo();
     commitFile(omgeving.repo, 'compose.yaml', 'services:\n  evil: {}\n');
     git(omgeving.repo, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
@@ -94,11 +94,11 @@ describe('scripts/runner.sh: vertrouwde basis is de echte remote-main', () => {
     expect(resultaat.stderr).toContain('compose.yaml');
   });
 
-  test('remote-main ligt voor en het object ontbreekt lokaal: fout met "git fetch origin main"', () => {
+  test('remote main is ahead and the object is missing locally: error with "git fetch origin main"', () => {
     const omgeving = maakRepo();
     const ander = tmp('runner-tb-clone-');
     git(ander, 'clone', '-q', omgeving.bare, '.');
-    commitFile(ander, 'src/nieuw.ts', 'export {};\n');
+    commitFile(ander, 'src/new.ts', 'export {};\n');
     git(ander, 'push', '-q', 'origin', 'main');
 
     const resultaat = run(omgeving);
@@ -128,7 +128,7 @@ function lijstItem(index: number): string {
 /** The block of a service under `services:` (up to the next service or top-level key). */
 function serviceBlok(naam: string): string {
   const begin = COMPOSE_LINES.findIndex((regel) => regel === `  ${naam}:`);
-  if (begin === -1) throw new Error(`service ${naam} ontbreekt`);
+  if (begin === -1) throw new Error(`service ${naam} missing`);
   let einde = begin + 1;
   while (einde < COMPOSE_LINES.length && !/^ {0,2}\S/.test(COMPOSE_LINES[einde] ?? '')) einde += 1;
   return COMPOSE_LINES.slice(begin, einde).join('\n');
@@ -138,14 +138,14 @@ const INVOER_REGELS = COMPOSE_LINES.map((regel, index) => ({ regel, index })).fi
   regel.includes('RUNNER_INPUT_DIR'),
 );
 
-describe('compose.yaml: dicht falen zonder runner-invoer', () => {
-  test('elke RUNNER_INPUT_DIR-mount: geen :? en geen oude empty-input default', () => {
+describe('compose.yaml: fail closed without runner input', () => {
+  test('every RUNNER_INPUT_DIR mount: no :? and no old empty-input default', () => {
     expect(INVOER_REGELS.length).toBeGreaterThanOrEqual(5);
     expect(COMPOSE).not.toContain('empty-input');
     expect(INVOER_REGELS.filter(({ regel }) => regel.includes(':?'))).toStrictEqual([]);
   });
 
-  test('elke RUNNER_INPUT_DIR-mount heeft een default naar een pad dat niet bestaat', () => {
+  test('every RUNNER_INPUT_DIR mount has a default to a path that does not exist', () => {
     for (const { regel } of INVOER_REGELS) {
       const pad = /\$\{RUNNER_INPUT_DIR:-([^}]+)\}/.exec(regel)?.[1];
       expect(pad, regel).toBeDefined();
@@ -153,7 +153,7 @@ describe('compose.yaml: dicht falen zonder runner-invoer', () => {
     }
   });
 
-  test('elke RUNNER_INPUT_DIR-mount gebruikt de lange bind-syntax met create_host_path: false', () => {
+  test('every RUNNER_INPUT_DIR mount uses the long bind syntax with create_host_path: false', () => {
     for (const { index } of INVOER_REGELS) {
       const item = lijstItem(index);
       expect(item).toMatch(/type:\s*bind/);
@@ -164,7 +164,7 @@ describe('compose.yaml: dicht falen zonder runner-invoer', () => {
     }
   });
 
-  test('services zonder test-profiel (postgres, mailpit) gebruiken RUNNER_INPUT_DIR niet', () => {
+  test('services without the test profile (postgres, mailpit) do not use RUNNER_INPUT_DIR', () => {
     for (const naam of ['postgres', 'mailpit']) {
       const blok = serviceBlok(naam);
       expect(blok).not.toContain('profiles: [test]');
@@ -173,7 +173,7 @@ describe('compose.yaml: dicht falen zonder runner-invoer', () => {
   });
 
   // In the template db/tests contains tests, so no PGTAP_ALLOW_EMPTY exception: empty must always fail.
-  test('test-pgtap: een lege testmap geeft een niet-nul exitcode', (ctx) => {
+  test('test-pgtap: an empty test directory gives a non-zero exit code', (ctx) => {
     ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
     const start = COMPOSE.indexOf('set -- /db/tests/*.sql;');
     const einde = COMPOSE.indexOf('fi;', start);
@@ -191,19 +191,19 @@ describe('compose.yaml: dicht falen zonder runner-invoer', () => {
   });
 });
 
-describe('kleine runner-punten', () => {
-  test('.gitignore bevat .runner-canary.*', () => {
+describe('small runner points', () => {
+  test('.gitignore holds .runner-canary.*', () => {
     const regels = readFileSync(path.join(ROOT, '.gitignore'), 'utf8')
       .split('\n')
       .map((r) => r.trim());
     expect(regels).toContain('.runner-canary.*');
   });
 
-  test('een niet-getrackt invoerbestand met linkcount > 1 wordt geweigerd', () => {
+  test('an untracked input file with link count > 1 is refused', () => {
     const omgeving = maakRepo();
     writeFileSync(path.join(omgeving.repo, '.gitignore'), '.runner-output/\n');
     mkdirSync(path.join(omgeving.repo, 'src'));
-    writeFileSync(path.join(omgeving.stubs, 'geheim.txt'), 'synthetisch');
+    writeFileSync(path.join(omgeving.stubs, 'geheim.txt'), 'synthetic');
     linkSync(path.join(omgeving.stubs, 'geheim.txt'), path.join(omgeving.repo, 'src/link.ts'));
 
     const resultaat = run(omgeving, OVERRIDE);

@@ -30,7 +30,7 @@ afterEach(() => {
 /** The `HOST_FILES=( … )` array verbatim from runner.sh: to the closing `)`, `#` comments ignored, quotes removed. */
 function hostFilesUit(script: string): string[] {
   const begin = script.indexOf('HOST_FILES=(');
-  if (begin === -1) throw new Error('HOST_FILES=( ontbreekt');
+  if (begin === -1) throw new Error('HOST_FILES=( missing');
   const rest = script.slice(begin + 'HOST_FILES=('.length);
   const body = rest.slice(0, rest.indexOf(')'));
   return body
@@ -49,22 +49,22 @@ async function hostFilesVanHook(): Promise<string[]> {
   const geladen: unknown = await import(/* @vite-ignore */ AUTHORITY_MODULE);
   const lijst: unknown =
     typeof geladen === 'object' && geladen !== null ? Reflect.get(geladen, 'HOST_FILES') : undefined;
-  if (!Array.isArray(lijst)) throw new Error('runner-authority.mjs exporteert HOST_FILES niet als lijst');
+  if (!Array.isArray(lijst)) throw new Error('runner-authority.mjs does not export HOST_FILES as a list');
   const items: unknown[] = lijst;
   return items.map(String);
 }
 
-describe('mandate-follow-up/AC-15: HOST_FILES in runner.sh en in de hook zijn dezelfde verzameling', () => {
-  test('de lijsten zijn gelijk (quotes gestript, als verzameling)', async () => {
+describe('mandate-follow-up/AC-15: HOST_FILES in runner.sh and in the hook are the same set', () => {
+  test('the lists are equal (quotes stripped, as a set)', async () => {
     expect(gelijk(hostFilesUit(SCRIPT), await hostFilesVanHook())).toBe(true);
   });
 
-  test('de parser leest een meerregelige array met commentaar en quotes', () => {
-    const fixture = 'HOST_FILES=(scripts \'compose.*.yaml\' # commentaar\n  "db/test.env" package.json)\nrest=(x)\n';
+  test('the parser reads a multi-line array with comments and quotes', () => {
+    const fixture = 'HOST_FILES=(scripts \'compose.*.yaml\' # comment\n  "db/test.env" package.json)\nrest=(x)\n';
     expect(hostFilesUit(fixture)).toStrictEqual(['scripts', 'compose.*.yaml', 'db/test.env', 'package.json']);
   });
 
-  test('een fixture waarin één entry ontbreekt wordt als verschillend herkend', async () => {
+  test('a fixture with one entry missing is recognized as different', async () => {
     const zonderEen = SCRIPT.replace(/ playwright\.config\.ts/, '');
     expect(hostFilesUit(zonderEen)).not.toContain('playwright.config.ts');
     expect(gelijk(hostFilesUit(zonderEen), await hostFilesVanHook())).toBe(false);
@@ -104,7 +104,7 @@ function maakRepo(voorPush: (repo: string) => void = () => undefined): Omgeving 
   dirs.push(repo, stubs, bare);
   git(repo, 'init', '-q', '-b', 'main');
   schrijf(repo, 'scripts/runner.sh', SCRIPT);
-  schrijf(repo, 'scripts/x.sh', 'echo oud\n');
+  schrijf(repo, 'scripts/x.sh', 'echo old\n');
   schrijf(repo, 'package.json', '{}\n');
   voorPush(repo);
   commit(repo, 'baseline');
@@ -146,18 +146,18 @@ function run(omgeving: Omgeving, opties: { ci?: boolean; flag?: string; cwd?: st
 
 const STOPT = { status: 1, reachedDocker: false };
 const MODI = [
-  ['lokaal', false],
-  ['met CI=true', true],
+  ['local', false],
+  ['with CI=true', true],
 ] as const;
 
-describe('mandate-follow-up/AC-16: een verwijderd compose.<x>.yaml valt niet uit de vergelijking', () => {
-  test('compose.a.yaml verwijderd t.o.v. de merge-base: stopt vóór docker met "wijken af van origin/main (merge-base)" en D-regel', () => {
+describe('mandate-follow-up/AC-16: a removed compose.<x>.yaml does not drop out of the comparison', () => {
+  test('compose.a.yaml removed relative to the merge-base: stops before docker with "differ from origin/main (merge-base)" and D line', () => {
     const omgeving = maakRepo((repo) => {
       schrijf(repo, 'compose.a.yaml', 'services: {}\n');
       schrijf(repo, 'compose.b.yaml', 'services: {}\n');
     });
     git(omgeving.repo, 'rm', '-q', 'compose.a.yaml');
-    commit(omgeving.repo, 'verwijder compose.a.yaml');
+    commit(omgeving.repo, 'remove compose.a.yaml');
 
     const resultaat = run(omgeving);
 
@@ -167,12 +167,12 @@ describe('mandate-follow-up/AC-16: een verwijderd compose.<x>.yaml valt niet uit
   });
 });
 
-describe.each(MODI)('mandate-follow-up/AC-17: genegeerde en onveilige hostbestanden, %s', (_naam, ci) => {
-  test('(a) een genegeerd bestand onder een hostpad: stopt met de letterlijke melding', () => {
+describe.each(MODI)('mandate-follow-up/AC-17: ignored and unsafe host files, %s', (_naam, ci) => {
+  test('(a) an ignored file under a host path: stops with the literal message', () => {
     const omgeving = maakRepo((repo) => {
       schrijf(repo, '.gitignore', '*.log\n');
     });
-    schrijf(omgeving.repo, 'scripts/x.log', 'genegeerd\n');
+    schrijf(omgeving.repo, 'scripts/x.log', 'ignored\n');
 
     const resultaat = run(omgeving, { ci });
 
@@ -182,7 +182,7 @@ describe.each(MODI)('mandate-follow-up/AC-17: genegeerde en onveilige hostbestan
     expect(resultaat.stderr).toContain('  → remove them or use the disposable CI (ADR 0044 point 6).');
   });
 
-  test('(b) een in de basis gecommit hostbestand dat een symlink is: stopt met de letterlijke melding', () => {
+  test('(b) a host file committed in the base that is a symlink: stops with the literal message', () => {
     const omgeving = maakRepo((repo) => {
       symlinkSync('elders.sh', path.join(repo, 'scripts/link.sh'));
     });
@@ -195,13 +195,13 @@ describe.each(MODI)('mandate-follow-up/AC-17: genegeerde en onveilige hostbestan
   });
 });
 
-describe('mandate-follow-up/AC-17: eigenaaroverride behoudt de leesgrens van de runner', () => {
-  test('een override voor gewijzigde hostcode staat geen symlink in de invoer toe', () => {
+describe('mandate-follow-up/AC-17: owner override keeps the read boundary of the runner', () => {
+  test('an override for changed host code allows no symlink in the input', () => {
     const omgeving = maakRepo((repo) => {
       schrijf(repo, '.gitignore', '*.log\n');
       symlinkSync('elders.sh', path.join(repo, 'scripts/link.sh'));
     });
-    schrijf(omgeving.repo, 'scripts/x.log', 'genegeerd\n');
+    schrijf(omgeving.repo, 'scripts/x.log', 'ignored\n');
 
     const resultaat = run(omgeving, { flag: '--sta-wijzigingen-toe' });
 
@@ -214,9 +214,9 @@ describe('mandate-follow-up/AC-17: eigenaaroverride behoudt de leesgrens van de 
 });
 
 describe.each(MODI)(
-  'mandate-follow-up/AC-24: pad buiten het veilige alfabet en een repository via een symlink, %s',
+  'mandate-follow-up/AC-24: path outside the safe alphabet and a repository via a symlink, %s',
   (_naam, ci) => {
-    test('een hostbestand met een spatie in de naam: stopt met "Hostpad is een symlink of geen veilig pad"', () => {
+    test('a host file with a space in the name: stops with "Host path is a symlink or not a safe path"', () => {
       const omgeving = maakRepo((repo) => {
         schrijf(repo, 'scripts/a b.sh', 'echo\n');
       });
@@ -227,7 +227,7 @@ describe.each(MODI)(
       expect(resultaat.stderr).toContain('Host path is a symlink or not a safe path');
     });
 
-    test('de repository wordt via een symlink aangeroepen (pwd -P wijkt af van $PWD): stopt met dezelfde melding', () => {
+    test('the repository is called via a symlink (pwd -P differs from $PWD): stops with the same message', () => {
       const omgeving = maakRepo();
       const buiten = mkdtempSync(path.join(tmpdir(), 'runner-link-'));
       dirs.push(buiten);

@@ -37,22 +37,22 @@ function commitBestand(fx: Fixture, naam: string, bericht: string): void {
   git(fx.repo, 'commit', '-q', '-m', bericht);
 }
 
-describe('nieuwe-app-script/AC-3: koppel op een verse fixture', () => {
-  test('nieuwe-app-script/AC-3 koppel maakt een merge met twee ouders, een lege diff en push-URL DISABLED', () => {
+describe('nieuwe-app-script/AC-3: koppel on a fresh fixture', () => {
+  test('nieuwe-app-script/AC-3 koppel makes a merge with two parents, an empty diff and push URL DISABLED', () => {
     const fx = maakFixture();
     const vooraf = git(fx.repo, 'rev-parse', 'HEAD');
     const r = draai(fx, ['koppel']);
     expect(r.status, r.uit).toBe(0);
     expect(ouders(fx)).toHaveLength(2);
     expect(ouders(fx)[0]).toBe(vooraf);
-    expect(git(fx.repo, 'diff', 'HEAD~1', '--stat'), 'de merge verandert de inhoud niet').toBe('');
+    expect(git(fx.repo, 'diff', 'HEAD~1', '--stat'), 'the merge does not change the content').toBe('');
     expect(git(fx.repo, 'config', '--get', 'remote.template.pushurl')).toBe('DISABLED');
     expect(git(fx.repo, 'config', '--get', 'remote.template.url')).toBe(TEMPLATE_URL_FIXTURE);
     expect(ouders(fx)[1]).toBe(git(fx.template, 'rev-parse', 'HEAD'));
     expect(onderwerp(fx)).toBe(`chore: link to template (${git(fx.repo, 'rev-parse', '--short', 'template/main')})`);
   });
 
-  test('nieuwe-app-script/AC-3 het resultaat noemt de merge-commit als head en de volledige template-sha en tree-ID', () => {
+  test('nieuwe-app-script/AC-3 the result names the merge commit as head and the full template sha and tree ID', () => {
     const fx = maakFixture();
     const r = draai(fx, ['koppel']);
     expect(r.status, r.uit).toBe(0);
@@ -60,12 +60,12 @@ describe('nieuwe-app-script/AC-3: koppel op een verse fixture', () => {
     expect(resultaat.head).toBe(git(fx.repo, 'rev-parse', 'HEAD'));
     expect(resultaat.uitslag).toBe('ok');
     const waarden = Object.values(resultaat.gegevens ?? {}).map(String);
-    expect(waarden, 'gegevens bevat de volledige template-sha').toContain(git(fx.template, 'rev-parse', 'HEAD'));
-    expect(waarden, 'gegevens bevat de tree-ID').toContain(git(fx.template, 'rev-parse', 'HEAD^{tree}'));
+    expect(waarden, 'gegevens contains the full template sha').toContain(git(fx.template, 'rev-parse', 'HEAD'));
+    expect(waarden, 'gegevens contains the tree ID').toContain(git(fx.template, 'rev-parse', 'HEAD^{tree}'));
     expect(r.stdout).toMatch(/^nieuwe-app koppel: ok \(\d+ steps\) → \.template\/nieuwe-app-koppel\.json$/m);
   });
 
-  test('nieuwe-app-script/AC-3 een tweede run is overgeslagen met exitcode 0 en laat HEAD staan', () => {
+  test('nieuwe-app-script/AC-3 a second run is skipped with exit code 0 and leaves HEAD in place', () => {
     const fx = maakFixture();
     draai(fx, ['koppel']);
     const vooraf = git(fx.repo, 'rev-parse', 'HEAD');
@@ -75,7 +75,7 @@ describe('nieuwe-app-script/AC-3: koppel op een verse fixture', () => {
     expect(git(fx.repo, 'rev-parse', 'HEAD')).toBe(vooraf);
   });
 
-  test('nieuwe-app-script/AC-3 ook na een extra hernoem-commit boven de merge is een tweede run overgeslagen', () => {
+  test('nieuwe-app-script/AC-3 also after an extra rename commit above the merge a second run is skipped', () => {
     const fx = maakFixture();
     draai(fx, ['koppel']);
     commitBestand(fx, 'hernoemd.txt', 'chore: rename to mijn-app');
@@ -86,7 +86,7 @@ describe('nieuwe-app-script/AC-3: koppel op een verse fixture', () => {
     expect(git(fx.repo, 'rev-parse', 'HEAD')).toBe(vooraf);
   });
 
-  test('nieuwe-app-script/AC-3 een bestaande remote template met de juiste URL en push-URL DISABLED zonder merge koppelt met 0', () => {
+  test('nieuwe-app-script/AC-3 an existing remote template with the right URL and push URL DISABLED without a merge links with 0', () => {
     const fx = maakFixture();
     git(fx.repo, 'remote', 'add', 'template', TEMPLATE_URL_FIXTURE);
     git(fx.repo, 'remote', 'set-url', '--push', 'template', 'DISABLED');
@@ -96,7 +96,7 @@ describe('nieuwe-app-script/AC-3: koppel op een verse fixture', () => {
     expect(git(fx.repo, 'diff', 'HEAD~1', '--stat')).toBe('');
   });
 
-  test('nieuwe-app-script/AC-3 een remote template met een andere URL geeft exitcode 1 en laat HEAD ongewijzigd', () => {
+  test('nieuwe-app-script/AC-3 a remote template with another URL gives exit code 1 and leaves HEAD unchanged', () => {
     const fx = maakFixture();
     const andere = 'https://github.com/iemand/anders.git';
     git(fx.repo, 'remote', 'add', 'template', andere);
@@ -110,9 +110,9 @@ describe('nieuwe-app-script/AC-3: koppel op een verse fixture', () => {
   });
 });
 
-describe('nieuwe-app-script/AC-4: koppel weigert een afwijkende of vuile fixture', () => {
-  test('nieuwe-app-script/AC-4 een tree die afwijkt van template/main geeft exitcode 1 en laat HEAD ongewijzigd', () => {
-    const fx = maakFixture({ extra: { 'extra.txt': 'meer dan de template\n' } });
+describe('nieuwe-app-script/AC-4: koppel refuses a deviating or dirty fixture', () => {
+  test('nieuwe-app-script/AC-4 a tree that differs from template/main gives exit code 1 and leaves HEAD unchanged', () => {
+    const fx = maakFixture({ extra: { 'extra.txt': 'more than the template\n' } });
     const vooraf = git(fx.repo, 'rev-parse', 'HEAD');
     const r = draai(fx, ['koppel']);
     expect(r.status, r.uit).toBe(1);
@@ -124,9 +124,9 @@ describe('nieuwe-app-script/AC-4: koppel weigert een afwijkende of vuile fixture
   });
 
   test.each([
-    { soort: 'een ongetrackt bestand', bestand: 'vuil.txt' },
-    { soort: 'een gewijzigd getrackt bestand', bestand: 'README.md' },
-  ])('nieuwe-app-script/AC-4 een vuile werkmap ($soort) geeft exitcode 1 en laat HEAD ongewijzigd', ({ bestand }) => {
+    { soort: 'an untracked file', bestand: 'vuil.txt' },
+    { soort: 'a changed tracked file', bestand: 'README.md' },
+  ])('nieuwe-app-script/AC-4 a dirty worktree ($soort) gives exit code 1 and leaves HEAD unchanged', ({ bestand }) => {
     const fx = maakFixture();
     writeFileSync(path.join(fx.repo, bestand), 'anders\n');
     const vooraf = git(fx.repo, 'rev-parse', 'HEAD');
@@ -137,9 +137,9 @@ describe('nieuwe-app-script/AC-4: koppel weigert een afwijkende of vuile fixture
     expect(git(fx.repo, 'rev-parse', 'HEAD')).toBe(vooraf);
   });
 
-  test('nieuwe-app-script/AC-4 met twee eigen commits geeft koppel exitcode 1 en laat HEAD ongewijzigd', () => {
+  test('nieuwe-app-script/AC-4 with two own commits koppel gives exit code 1 and leaves HEAD unchanged', () => {
     const fx = maakFixture();
-    commitBestand(fx, 'een.txt', 'feat: eigen werk');
+    commitBestand(fx, 'one.txt', 'feat: own work');
     const vooraf = git(fx.repo, 'rev-parse', 'HEAD');
     const r = draai(fx, ['koppel']);
     expect(r.status, r.uit).toBe(1);
@@ -148,7 +148,7 @@ describe('nieuwe-app-script/AC-4: koppel weigert een afwijkende of vuile fixture
     expect(ouders(fx)).toHaveLength(1);
   });
 
-  test('nieuwe-app-script/AC-4 een fout schrijft herstel en uitslag fout in het resultaatbestand', () => {
+  test('nieuwe-app-script/AC-4 an error writes herstel and uitslag fout in the result file', () => {
     const fx = maakFixture();
     writeFileSync(path.join(fx.repo, 'vuil.txt'), 'x\n');
     const r = draai(fx, ['koppel']);
@@ -159,8 +159,8 @@ describe('nieuwe-app-script/AC-4: koppel weigert een afwijkende of vuile fixture
   });
 });
 
-describe('nieuwe-app-script/AC-5: koppel --dry-run wijzigt niets', () => {
-  test('nieuwe-app-script/AC-5 koppel --dry-run laat HEAD, remotes, refs/remotes en werkmap gelijk en roept gh niet schrijvend aan', () => {
+describe('nieuwe-app-script/AC-5: koppel --dry-run changes nothing', () => {
+  test('nieuwe-app-script/AC-5 koppel --dry-run leaves HEAD, remotes, refs/remotes and worktree equal and does not call gh to write', () => {
     const fx = maakFixture();
     const vooraf = toestand(fx);
     const r = draai(fx, ['koppel', '--dry-run']);
@@ -170,11 +170,11 @@ describe('nieuwe-app-script/AC-5: koppel --dry-run wijzigt niets', () => {
     expect(r.stdout).toMatch(/^\(dry-run\) /m);
     const resultaat = leesResultaat(fx.repo, 'koppel');
     expect(resultaat.dryRun).toBe(true);
-    expect(resultaat.head, 'head blijft de bestaande HEAD').toBe(vooraf['head']);
+    expect(resultaat.head, 'head stays the existing HEAD').toBe(vooraf['head']);
   });
 
-  test('nieuwe-app-script/AC-5 koppel --dry-run meldt ook een afwijkende tree met exitcode 1, zonder iets te wijzigen', () => {
-    const fx = maakFixture({ extra: { 'extra.txt': 'meer\n' } });
+  test('nieuwe-app-script/AC-5 koppel --dry-run also reports a deviating tree with exit code 1, without changing anything', () => {
+    const fx = maakFixture({ extra: { 'extra.txt': 'more\n' } });
     const vooraf = toestand(fx);
     const r = draai(fx, ['koppel', '--dry-run']);
     expect(r.status, r.uit).toBe(1);

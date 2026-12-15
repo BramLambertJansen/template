@@ -110,7 +110,7 @@ function fixture() {
   const base = tmp('wti-real-pnpm-');
   const dir = path.join(base, 'project');
   const dependency = path.join(base, 'dependency');
-  const eigen = path.join(base, 'eigen');
+  const eigen = path.join(base, 'own');
   const home = path.join(base, 'home');
   for (const map of [dir, dependency, eigen, home]) mkdirSync(map);
   writeFileSync(path.join(dependency, 'package.json'), JSON.stringify({ name: 'local', version: '1.0.0' }));
@@ -140,9 +140,9 @@ function fixture() {
   return { dir, eigen, home, args, env: uitvoerEnv };
 }
 
-describe('worktreeInstallCommando tegen de echte pnpm', () => {
+describe('worktreeInstallCommando against the real pnpm', () => {
   test(
-    'de args en env van het script worden door echte pnpm geaccepteerd; store onder de eigen tmp-map, home blijft leeg',
+    'the args and env of the script are accepted by real pnpm; store under the own tmp directory, home stays empty',
     { timeout: TEST_TIMEOUT },
     () => {
       const { dir, eigen, home, args, env } = fixture();
@@ -158,32 +158,32 @@ describe('worktreeInstallCommando tegen de echte pnpm', () => {
       expect(r.status, uitvoer(r)).toBe(0);
       expect(existsSync(path.join(dir, 'node_modules/local/package.json'))).toBe(true);
       // Checked: the store (via --store-dir) is under the own directory and filled, and the fake home stays empty.
-      expect(existsSync(path.join(eigen, 'store')), 'store onder tmp').toBe(true);
+      expect(existsSync(path.join(eigen, 'store')), 'store under tmp').toBe(true);
       expect(readdirSync(path.join(eigen, 'store')).length).toBeGreaterThan(0);
-      expect(readdirSync(home), 'niets in de home van de gebruiker').toStrictEqual([]);
+      expect(readdirSync(home), 'nothing in the home of the user').toStrictEqual([]);
       // Measured with pnpm 11.28.5: even a frozen install with only a `file:` dependency writes a
       // `lockfile-verified.jsonl` in the cache directory (the path from `--cache-dir`); that is the only thing this
       // fixture demonstrably lands there.
       const cacheDir = args.find((a) => a.startsWith('--cache-dir='))?.slice('--cache-dir='.length);
-      expect(cacheDir, '--cache-dir in de args van het script').toBeDefined();
+      expect(cacheDir, '--cache-dir in the args of the script').toBeDefined();
       expect(
         path.relative(eigen, path.resolve(cacheDir ?? '')).startsWith('..'),
-        'cache-dir onder de eigen tmp-map',
+        'cache-dir under the own tmp directory',
       ).toBe(false);
       expect(
         existsSync(path.join(cacheDir ?? '', 'lockfile-verified.jsonl')),
-        'pnpm schreef zijn cache in --cache-dir',
+        'pnpm wrote its cache in --cache-dir',
       ).toBe(true);
     },
   );
 });
 
-describe('contract van echte pnpm (bewaakt dat de test zelf geloofwaardig blijft)', () => {
+describe('contract of real pnpm (guards that the test itself stays credible)', () => {
   // Measured with pnpm 11.28.2, 11.28.5 and 12.21.0: `install` accepts --cache-dir (exit 0), although it is not in the
   // help.
-  test('accepteert --cache-dir als installoptie en schrijft zijn cache daar', { timeout: TEST_TIMEOUT }, () => {
+  test('accepts --cache-dir as install option and writes its cache there', { timeout: TEST_TIMEOUT }, () => {
     const { dir, eigen, env } = fixture();
-    const cache = path.join(eigen, 'proef-cache');
+    const cache = path.join(eigen, 'trial-cache');
 
     const r = pnpm(dir, ['install', '--frozen-lockfile', `--cache-dir=${cache}`], env);
 
@@ -199,10 +199,10 @@ describe('contract van echte pnpm (bewaakt dat de test zelf geloofwaardig blijft
   // Changed with pnpm 12: --state-dir became a valid install option there (12.21.0, `pnpm help install`), so this
   // contract now tests a truly unknown option. pnpm 11 reported `Unknown option` (exit 1), pnpm 12
   // `unexpected argument` (exit 2); the fake pnpm in worktree-install.test.ts refuses likewise with a non-zero exit.
-  test('weigert een onbekende installoptie met een foutmelding en niet-nul exit', { timeout: TEST_TIMEOUT }, () => {
+  test('refuses an unknown install option with an error message and non-zero exit', { timeout: TEST_TIMEOUT }, () => {
     const { dir, eigen, env } = fixture();
 
-    const r = pnpm(dir, ['install', '--frozen-lockfile', `--geen-pnpm-optie=${path.join(eigen, 'x')}`], env);
+    const r = pnpm(dir, ['install', '--frozen-lockfile', `--no-such-pnpm-option=${path.join(eigen, 'x')}`], env);
 
     expect(r.error, uitvoer(r)).toBeUndefined();
     expect(r.status, uitvoer(r)).not.toBe(0);

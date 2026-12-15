@@ -53,7 +53,7 @@ function goed(): Wereld {
 function api(wereld: Wereld) {
   return (endpoint: string) => {
     const sleutel = endpoint.replace(/[?&]per_page=100&page=\d+$/, '');
-    if (!(sleutel in wereld)) throw new Error(`onbekend endpoint ${sleutel}`);
+    if (!(sleutel in wereld)) throw new Error(`unknown endpoint ${sleutel}`);
     const antwoord = wereld[sleutel];
     if (antwoord instanceof Error) throw antwoord;
     return antwoord;
@@ -71,17 +71,17 @@ const zet = (sleutel: string, waarde: unknown) => (w: Wereld) => {
 };
 
 describe('agent-samenvoegen/AC-8 pr:merge', () => {
-  test('alle voorwaarden vervuld: geen reden', () => {
+  test('all conditions fulfilled: no reason', () => {
     expect(redenen()).toBe('');
   });
 
   test.each([
-    ['modus eigenaar', zet(`contents/.claude/gates.json?ref=${MAIN}`, { content: b64({ merge: 'eigenaar' }) }), /mode/],
-    ['modus ontbreekt', zet(`contents/.claude/gates.json?ref=${MAIN}`, { content: b64({}) }), /mode/],
-    ['gates.json onleesbaar', zet(`contents/.claude/gates.json?ref=${MAIN}`, { content: 'kapot' }), /mode/],
-    ['PR dicht', zet('pulls/7', { ...PR, state: 'closed' }), /not open/],
+    ['mode owner', zet(`contents/.claude/gates.json?ref=${MAIN}`, { content: b64({ merge: 'eigenaar' }) }), /mode/],
+    ['mode missing', zet(`contents/.claude/gates.json?ref=${MAIN}`, { content: b64({}) }), /mode/],
+    ['gates.json unreadable', zet(`contents/.claude/gates.json?ref=${MAIN}`, { content: 'broken' }), /mode/],
+    ['PR closed', zet('pulls/7', { ...PR, state: 'closed' }), /not open/],
     ['draft', zet('pulls/7', { ...PR, draft: true }), /draft/],
-    ['basis niet main', zet('pulls/7', { ...PR, base: { ref: 'dev' } }), /base/],
+    ['base not main', zet('pulls/7', { ...PR, base: { ref: 'dev' } }), /base/],
     [
       'fork',
       zet('pulls/7', {
@@ -91,7 +91,7 @@ describe('agent-samenvoegen/AC-8 pr:merge', () => {
       /fork/,
     ],
     [
-      'andere head',
+      'other head',
       zet('pulls/7', {
         ...PR,
         head: { sha: 'c'.repeat(40), repo: { full_name: REPO } },
@@ -99,40 +99,40 @@ describe('agent-samenvoegen/AC-8 pr:merge', () => {
       /local HEAD/,
     ],
     [
-      'verplichte check rood',
+      'required check red',
       zet(`commits/${HEAD}/check-runs`, {
         check_runs: [check('gate:fast', HEAD, { conclusion: 'failure' }), check('check-core', HEAD)],
       }),
       /required checks not green/,
     ],
     [
-      'verplichte check ontbreekt op de head',
+      'required check missing on the head',
       zet(`commits/${HEAD}/check-runs`, { check_runs: [check('gate:fast', HEAD)] }),
       /required checks not green/,
     ],
     [
-      'verplichte check van een andere app',
+      'required check from another app',
       zet(`commits/${HEAD}/check-runs`, {
         check_runs: [check('gate:fast', HEAD), check('check-core', HEAD, { app: { id: 1 } })],
       }),
       /required checks not green/,
     ],
     [
-      'main rood',
+      'main red',
       zet(`commits/${MAIN}/check-runs?filter=all`, {
         check_runs: [check('gate:fast', MAIN, { conclusion: 'failure' })],
       }),
       /main is not green/,
     ],
     [
-      'main loopt nog',
+      'main still running',
       zet(`commits/${MAIN}/check-runs?filter=all`, {
         check_runs: [check('gate:fast', MAIN, { status: 'in_progress', conclusion: null })],
       }),
       /main is not green/,
     ],
     [
-      'main zonder checks',
+      'main without checks',
       zet(`commits/${MAIN}/check-runs?filter=all`, { check_runs: [] }),
       /no required check on the tip of main/,
     ],
@@ -140,22 +140,22 @@ describe('agent-samenvoegen/AC-8 pr:merge', () => {
     expect(redenen(aanpassing)).toMatch(reden);
   });
 
-  test.each([[[]], [['0']], [['7', '8']], [['7;x']], [['abc']]])('ongeldig argument %j', (args) => {
+  test.each([[[]], [['0']], [['7', '8']], [['7;x']], [['abc']]])('invalid argument %j', (args) => {
     expect(() => nummerUit(args)).toThrow(/Usage: pnpm pr:merge <nummer>/);
   });
 });
 
 // CHANGED (ADR 0078 punt 1 en 2, herzien in #696; ADR 0089 punt 5): pr:merge no longer reads the section Leerpunt;
 // with `geen test:` the owner merges by convention.
-describe('leerlus-bewijs/AC-4 pr:merge leest de sectie Leerpunt niet', () => {
+describe('leerlus-bewijs/AC-4 pr:merge does not read the Lesson section', () => {
   const PULL = goed()[`repos/${REPO}/pulls/7`];
   const metBody = (body: string) => zet('pulls/7', { ...Object(PULL), body });
 
-  test('leerlus-bewijs/AC-4: bewijs met testpad: geen reden', () => {
-    expect(redenen(metBody('## Leerpunt\n\n- #9: trede Check; bewijs test/scripts/x.test.ts'))).toBe('');
+  test('leerlus-bewijs/AC-4: evidence with a test path: no reason', () => {
+    expect(redenen(metBody('## Lesson\n\n- #9: step Check; evidence test/scripts/x.test.ts'))).toBe('');
   });
 
-  test('leerlus-bewijs/AC-4: geen test: in de beschrijving geeft geen reden meer', () => {
-    expect(redenen(metBody('## Leerpunt\n\n- #9: trede Skill; bewijs geen test: alleen skilltekst'))).toBe('');
+  test('leerlus-bewijs/AC-4: no test: in the description no longer gives a reason', () => {
+    expect(redenen(metBody('## Lesson\n\n- #9: step Skill; evidence no test: only skill text'))).toBe('');
   });
 });

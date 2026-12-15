@@ -54,9 +54,9 @@ function kopieInKind(werkmap: ReturnType<typeof nieuweWerkmap>, prefix: string, 
 }
 
 describe('import', () => {
-  test('een-proefkopie/AC-13: exporteert kopie, script en ruimOp en doet bij import niets', () => {
+  test('een-proefkopie/AC-13: exports kopie, script and ruimOp and does nothing on import', () => {
     const werkmap = nieuweWerkmap(dirs);
-    const leeg = path.join(werkmap.base, 'leeg');
+    const leeg = path.join(werkmap.base, 'empty');
     mkdirSync(leeg);
     const result = draaiNode(
       [
@@ -74,17 +74,17 @@ describe('import', () => {
   });
 });
 
-describe('een-proefkopie/AC-13: gedeeld door beide checks', () => {
+describe('een-proefkopie/AC-13: shared by both checks', () => {
   const lees = (naam: string) => readFileSync(path.join(ROOT, 'scripts/kit', naam), 'utf8');
 
   // CHANGED (spec een-proefkopie, ADR 0073): check-new-resource.mjs no longer makes a copy itself, but calls
   // draaiProef.
   test.each(['draai-proef.mjs'])(
-    '%s importeert kopie en script uit ./proef-kopie.mjs en definieert ze niet zelf',
+    '%s imports kopie and script from ./proef-kopie.mjs and does not define them itself',
     (naam) => {
       const tekst = lees(naam);
       const importRegel = /import\s*\{([^}]*)\}\s*from\s*'\.\/proef-kopie\.mjs'/.exec(tekst);
-      expect(importRegel, `${naam} importeert niet uit ./proef-kopie.mjs`).not.toBeNull();
+      expect(importRegel, `${naam} does not import from ./proef-kopie.mjs`).not.toBeNull();
       const namen = (importRegel?.[1] ?? '').split(',').map((deel) => deel.trim().split(/\s+as\s+/)[0]);
       expect(namen).toContain('kopie');
       expect(namen).toContain('script');
@@ -93,7 +93,7 @@ describe('een-proefkopie/AC-13: gedeeld door beide checks', () => {
     },
   );
 
-  test('check-new-resource.mjs gebruikt draaiProef uit ./draai-proef.mjs en definieert kopie en script niet', () => {
+  test('check-new-resource.mjs uses draaiProef from ./draai-proef.mjs and does not define kopie and script', () => {
     const tekst = lees('check-new-resource.mjs');
     expect(tekst).toMatch(/import\s*\{\s*draaiProef\s*\}\s*from\s*'\.\/draai-proef\.mjs'/);
     expectAbsent(tekst, /function\s+(kopie|script)\b/, { recognizes: ['function kopie(', 'function  script('] });
@@ -105,12 +105,12 @@ describe('kopie', () => {
   function bronMetWijzigingen() {
     const werkmap = nieuweWerkmap(dirs);
     maakBron(werkmap, { scripts: { ok: 'true' } });
-    writeFileSync(path.join(werkmap.bron, 'nieuw.txt'), 'ongetrackt');
+    writeFileSync(path.join(werkmap.bron, 'new.txt'), 'untracked');
     rmSync(path.join(werkmap.bron, 'CHANGELOG.md'));
     return werkmap;
   }
 
-  test('maakt een map direct onder TMPDIR met het prefix, met tracked en nieuwe bestanden, zonder verwijderde', () => {
+  test('makes a directory directly under TMPDIR with the prefix, with tracked and new files, without deleted ones', () => {
     const werkmap = bronMetWijzigingen();
     // CHANGED (spec een-proefkopie AC-8): new-resource- is the only prefix.
     const result = kopieInKind(werkmap, 'new-resource-');
@@ -118,13 +118,13 @@ describe('kopie', () => {
     const doel = result.stdout.trim();
     expect(path.dirname(doel)).toBe(realpathSync(werkmap.tmp));
     expect(overgebleven(werkmap, 'new-resource-')).toEqual([path.basename(doel)]);
-    expect(readFileSync(path.join(doel, 'nieuw.txt'), 'utf8')).toBe('ongetrackt');
+    expect(readFileSync(path.join(doel, 'new.txt'), 'utf8')).toBe('untracked');
     expect(existsSync(path.join(doel, 'README.md'))).toBe(true);
     expect(existsSync(path.join(doel, 'CHANGELOG.md'))).toBe(false);
     expect(existsSync(path.join(doel, '.git'))).toBe(true);
   });
 
-  test('node_modules is een symlink naar die van de bron; de git-stand is basis op main met origin/main erop', () => {
+  test('node_modules is a symlink to that of the source; the git state is basis on main with origin/main on it', () => {
     const werkmap = bronMetWijzigingen();
     const doel = kopieInKind(werkmap, 'new-resource-').stdout.trim();
     expect(lstatSync(path.join(doel, 'node_modules')).isSymbolicLink()).toBe(true);
@@ -137,7 +137,7 @@ describe('kopie', () => {
     expect(git(doel, ['status', '--porcelain'])).toBe('');
   });
 
-  test('een-proefkopie/AC-8: GIT_DIR en GIT_INDEX_FILE naar de bron: de bron krijgt geen commit en geen gewijzigde index', () => {
+  test('een-proefkopie/AC-8: GIT_DIR and GIT_INDEX_FILE to the source: the source gets no commit and no changed index', () => {
     const werkmap = bronMetWijzigingen();
     const gitDir = path.join(werkmap.bron, '.git');
     const indexVoor = readFileSync(path.join(gitDir, 'index'));
@@ -157,7 +157,7 @@ describe('kopie', () => {
   });
 });
 
-describe('kopie: geschiedenis van de bron (leerpunt #363)', () => {
+describe('kopie: history of the source (lesson #363)', () => {
   // The app-init test looks up the template state in the copy via `git log HEAD --full-history -- package.json`: then
   // the history of the source must be reachable from HEAD. `basis` gets the HEAD of the source as parent (objects via
   // git alternates, nothing copied); the content of `basis` stays the same.
@@ -165,7 +165,7 @@ describe('kopie: geschiedenis van de bron (leerpunt #363)', () => {
   /** Git without throwing: a git error becomes `FOUT: …`, so the test fails on an assertion. */
   function probeer(cwd: string, args: string[]): string {
     const result = spawnSync('git', args, { cwd, encoding: 'utf8' });
-    return result.status === 0 ? result.stdout.trim() : `FOUT: ${result.stderr.trim()}`;
+    return result.status === 0 ? result.stdout.trim() : `ERROR: ${result.stderr.trim()}`;
   }
 
   /** A source with two commits: the second changes the name in package.json, as app:init does. */
@@ -174,12 +174,12 @@ describe('kopie: geschiedenis van de bron (leerpunt #363)', () => {
     maakBron(werkmap, { scripts: { ok: 'true' } });
     const eerste = git(werkmap.bron, ['rev-parse', 'HEAD']);
     const pkgPad = path.join(werkmap.bron, 'package.json');
-    writeFileSync(pkgPad, readFileSync(pkgPad, 'utf8').replace('"app-template"', '"mijn-app"'));
+    writeFileSync(pkgPad, readFileSync(pkgPad, 'utf8').replace('"app-template"', '"my-app"'));
     git(werkmap.bron, ['commit', '-q', '-am', 'app:init']);
     return { werkmap, eerste, tweede: git(werkmap.bron, ['rev-parse', 'HEAD']) };
   }
 
-  test('basis heeft de HEAD van de bron als ouder; de package.json-geschiedenis van de bron is bereikbaar', () => {
+  test('basis has the HEAD of the source as parent; the package.json history of the source is reachable', () => {
     const { werkmap, eerste, tweede } = bronMetTweeCommits();
     const result = kopieInKind(werkmap, 'new-resource-');
     expect(result.code, result.alles).toBe(0);
@@ -191,18 +191,18 @@ describe('kopie: geschiedenis van de bron (leerpunt #363)', () => {
     expect(log).toContain(eerste);
     expect(probeer(doel, ['show', `${eerste}:package.json`])).toContain('"name": "app-template"');
     // Content, refs and worktree as before.
-    expect(readFileSync(path.join(doel, 'package.json'), 'utf8')).toContain('"name": "mijn-app"');
+    expect(readFileSync(path.join(doel, 'package.json'), 'utf8')).toContain('"name": "my-app"');
     expect(git(doel, ['rev-parse', 'origin/main'])).toBe(git(doel, ['rev-parse', 'HEAD']));
     expect(git(doel, ['rev-parse', '--abbrev-ref', 'HEAD'])).toBe('main');
     expect(git(doel, ['status', '--porcelain'])).toBe('');
   });
 
-  test('de objecten komen via alternates uit de bron, niet gekopieerd; de bron blijft onaangeroerd', () => {
+  test('the objects come from the source via alternates, not copied; the source stays untouched', () => {
     const { werkmap, tweede } = bronMetTweeCommits();
     const refsVoor = git(werkmap.bron, ['for-each-ref']);
     const doel = kopieInKind(werkmap, 'new-resource-').stdout.trim();
     const alternates = path.join(doel, '.git/objects/info/alternates');
-    expect(existsSync(alternates), 'geen .git/objects/info/alternates in de kopie').toBe(true);
+    expect(existsSync(alternates), 'no .git/objects/info/alternates in the copy').toBe(true);
     const regels = existsSync(alternates) ? readFileSync(alternates, 'utf8').trim().split('\n') : [];
     expect(regels.map((regel) => realpathSync(regel))).toContain(realpathSync(path.join(werkmap.bron, '.git/objects')));
     expect(git(werkmap.bron, ['rev-parse', 'HEAD'])).toBe(tweede);
@@ -210,9 +210,9 @@ describe('kopie: geschiedenis van de bron (leerpunt #363)', () => {
     expect(git(werkmap.bron, ['status', '--porcelain'])).toBe('');
   });
 
-  test('ondiepe bron: de kopie slaagt, git log werkt en volgt dezelfde shallow-grens', () => {
+  test('shallow source: the copy succeeds, git log works and follows the same shallow boundary', () => {
     const { werkmap, tweede } = bronMetTweeCommits();
-    const clone = path.join(werkmap.base, 'ondiep');
+    const clone = path.join(werkmap.base, 'shallow');
     git(werkmap.base, ['clone', '-q', '--depth', '1', `file://${werkmap.bron}`, clone]);
     expect(git(clone, ['rev-parse', '--is-shallow-repository'])).toBe('true');
     mkdirSync(path.join(clone, 'node_modules/.bin'), { recursive: true });
@@ -222,7 +222,7 @@ describe('kopie: geschiedenis van de bron (leerpunt #363)', () => {
     const doel = result.stdout.trim();
     const basis = git(doel, ['rev-parse', 'HEAD']);
     expect(probeer(doel, ['log', 'HEAD', '--format=%H'])).toBe(`${basis}\n${tweede}`);
-    expect(probeer(doel, ['log', 'HEAD', '--full-history', '--format=%H', '--', 'package.json'])).not.toMatch(/^FOUT/);
+    expect(probeer(doel, ['log', 'HEAD', '--full-history', '--format=%H', '--', 'package.json'])).not.toMatch(/^ERROR/);
     expect(git(doel, ['status', '--porcelain'])).toBe('');
   });
 });
@@ -248,7 +248,7 @@ describe('script', () => {
         'try {',
         '  await script(process.argv[2], process.argv[3]);',
         '} catch (error) {',
-        '  console.error("GEFAALD:" + (error instanceof Error ? error.message : String(error)));',
+        '  console.error("FAILED:" + (error instanceof Error ? error.message : String(error)));',
         '  process.exitCode = 1;',
         '}',
         '',
@@ -257,35 +257,35 @@ describe('script', () => {
     return draaiNode([driver, setup.dir, naam], setup.werkmap.base, { TMPDIR: setup.werkmap.tmp, ...env });
   }
 
-  test('draait de regel met sh in root; && en geneste "pnpm <naam>" werken zonder pnpm', () => {
+  test('runs the line with sh in root; && and nested "pnpm <name>" work without pnpm', () => {
     const setup = root({ a: 'echo a >> log && pnpm b', b: 'echo b >> log && echo c >> log' });
     const result = loopt(setup, 'a');
     expect(result.code, result.alles).toBe(0);
     expect(readFileSync(path.join(setup.dir, 'log'), 'utf8')).toBe('a\nb\nc\n');
   });
 
-  test('een niet-nul exit is een fout en stopt de latere stappen', () => {
-    const setup = root({ kapot: 'false && echo nooit >> log' });
+  test('a non-zero exit is an error and stops the later steps', () => {
+    const setup = root({ kapot: 'false && echo never >> log' });
     const result = loopt(setup, 'kapot');
     expect(result.code).toBe(1);
-    expect(result.stderr).toContain('GEFAALD:');
+    expect(result.stderr).toContain('FAILED:');
     expect(existsSync(path.join(setup.dir, 'log'))).toBe(false);
   });
 
-  test('een onbekend script is een duidelijke fout', () => {
-    const result = loopt(root({}), 'bestaat-niet');
+  test('an unknown script is a clear error', () => {
+    const result = loopt(root({}), 'does-not-exist');
     expect(result.code).toBe(1);
-    expect(result.stderr).toMatch(/no script bestaat-niet/);
+    expect(result.stderr).toMatch(/no script does-not-exist/);
   });
 
-  test('PATH begint met <root>/node_modules/.bin en de repovariabelen van git zijn weg (git-hook)', () => {
+  test('PATH starts with <root>/node_modules/.bin and the repo variables of git are gone (git hook)', () => {
     const setup = root(
       { sonde: 'node probe/sonde.mjs' },
       {
         'sonde.mjs': [
           "import { writeFileSync } from 'node:fs';",
           "import path from 'node:path';",
-          'writeFileSync("uit.json", JSON.stringify({',
+          'writeFileSync("out.json", JSON.stringify({',
           '  eerste: (process.env.PATH ?? "").split(path.delimiter)[0],',
           '  dir: process.env.GIT_DIR ?? null,',
           '  index: process.env.GIT_INDEX_FILE ?? null,',
@@ -299,49 +299,49 @@ describe('script', () => {
       GIT_INDEX_FILE: path.join(ROOT, '.git/index'),
     });
     expect(result.code, result.alles).toBe(0);
-    const uit: unknown = JSON.parse(readFileSync(path.join(setup.dir, 'uit.json'), 'utf8'));
+    const uit: unknown = JSON.parse(readFileSync(path.join(setup.dir, 'out.json'), 'utf8'));
     expect(uit).toEqual({ eerste: path.join(setup.dir, 'node_modules/.bin'), dir: null, index: null });
   });
 });
 
 describe('ruimOp', () => {
-  test('een-proefkopie/AC-8: met prefix new-resource- weigert hij een pad met prefix app-init-proef- en verwijdert hij niets', () => {
+  test('een-proefkopie/AC-8: with prefix new-resource- it refuses a path with prefix app-init-proef- and removes nothing', () => {
     const werkmap = nieuweWerkmap(dirs);
     const pad = path.join(werkmap.tmp, 'app-init-proef-x');
     mkdirSync(pad);
-    writeFileSync(path.join(pad, 'bestand'), 'x');
+    writeFileSync(path.join(pad, 'file'), 'x');
     const driver = path.join(werkmap.base, 'ruim.mjs');
     writeFileSync(
       driver,
       [
         `import { ruimOp } from ${JSON.stringify(MODULE)};`,
         'const [pad, prefix] = process.argv.slice(2);',
-        'console.log("RESULTAAT:" + (await ruimOp(pad, prefix)));',
+        'console.log("RESULT:" + (await ruimOp(pad, prefix)));',
         '',
       ].join('\n'),
     );
     const geweigerd = draaiNode([driver, pad, 'new-resource-'], werkmap.base, { TMPDIR: werkmap.tmp });
-    expect(geweigerd.stdout).toContain('RESULTAAT:false');
+    expect(geweigerd.stdout).toContain('RESULT:false');
     // The message names the check at the prefix.
     expect(geweigerd.alles).toContain('✗ check:new-resource: refuses');
-    expect(existsSync(path.join(pad, 'bestand'))).toBe(true);
+    expect(existsSync(path.join(pad, 'file'))).toBe(true);
     // With its own prefix the same directory is removed.
     const toegestaan = draaiNode([driver, pad, 'app-init-proef-'], werkmap.base, { TMPDIR: werkmap.tmp });
-    expect(toegestaan.stdout).toContain('RESULTAAT:true');
+    expect(toegestaan.stdout).toContain('RESULT:true');
     expect(existsSync(pad)).toBe(false);
   });
 
-  test('volgt de node_modules-link niet: de bron blijft heel', () => {
+  test('does not follow the node_modules link: the source stays intact', () => {
     const werkmap = nieuweWerkmap(dirs);
     maakBron(werkmap, { scripts: { ok: 'true' } });
     const doel = kopieInKind(werkmap, 'new-resource-').stdout.trim();
     const driver = path.join(werkmap.base, 'ruim2.mjs');
     writeFileSync(
       driver,
-      `import { ruimOp } from ${JSON.stringify(MODULE)};\nconsole.log("RESULTAAT:" + (await ruimOp(process.argv[2], "new-resource-")));\n`,
+      `import { ruimOp } from ${JSON.stringify(MODULE)};\nconsole.log("RESULT:" + (await ruimOp(process.argv[2], "new-resource-")));\n`,
     );
     const result = draaiNode([driver, doel], werkmap.base, { TMPDIR: werkmap.tmp });
-    expect(result.stdout).toContain('RESULTAAT:true');
+    expect(result.stdout).toContain('RESULT:true');
     expect(existsSync(doel)).toBe(false);
     expect(readFileSync(path.join(werkmap.bron, 'node_modules/.bin/tool'), 'utf8')).toBe('#!/bin/sh\n');
   });
@@ -360,7 +360,7 @@ describe('bijSignaal', () => {
   test.each([
     ['SIGTERM', 143],
     ['SIGINT', 130],
-  ] as const)('een %s tijdens het synchrone kopiëren ruimt de map op en eindigt met exit %i', (signaal, code) => {
+  ] as const)('a %s during the synchronous copy cleans up the directory and ends with exit %i', (signaal, code) => {
     const werkmap = nieuweWerkmap(dirs);
     const result = metSignaal(
       werkmap,
@@ -371,7 +371,7 @@ describe('bijSignaal', () => {
         "const s = bijSignaal('new-resource-', false);",
         `process.kill(process.pid, '${signaal}');`,
         "const doel = mkdtempSync(path.join(tmpdir(), 'new-resource-'));",
-        "writeFileSync(path.join(doel, 'bestand'), 'x');",
+        "writeFileSync(path.join(doel, 'file'), 'x');",
         's.zet(doel);',
         'await new Promise((resolve) => setTimeout(resolve, 5_000));',
       ].join('\n'),
@@ -380,7 +380,7 @@ describe('bijSignaal', () => {
     expect(overgebleven(werkmap, 'new-resource-')).toEqual([]);
   });
 
-  test('met bewaar blijft de map staan', () => {
+  test('when keeping, the directory stays', () => {
     const werkmap = nieuweWerkmap(dirs);
     const result = metSignaal(
       werkmap,
@@ -398,7 +398,7 @@ describe('bijSignaal', () => {
     expect(overgebleven(werkmap, 'new-resource-')).toHaveLength(1);
   });
 
-  test('check:new-resource gebruikt hem, en een rode gate geeft een ✗-regel zonder stacktrace', () => {
+  test('check:new-resource uses it, and a red gate gives a ✗ line without a stack trace', () => {
     // CHANGED (ADR 0073): check:new-resource uses bijSignaal via draaiProef from draai-proef.mjs.
     expect(readFileSync(path.join(ROOT, 'scripts/kit/check-new-resource.mjs'), 'utf8')).toMatch(
       /import \{[^}]*\bdraaiProef\b[^}]*\} from '\.\/draai-proef\.mjs'/,

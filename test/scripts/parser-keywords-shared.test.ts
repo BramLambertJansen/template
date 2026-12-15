@@ -64,7 +64,7 @@ const keys = async (dir: string): Promise<string[]> =>
 
 describe('english-conversion-tools/AC-18: a shared literal is listed for every file that holds it', () => {
   test('english-conversion-tools/AC-18: a code in an object property value of another file is red with the shared key until listed there', async () => {
-    const consumer = `export const fout = () => ({ code: '${CODE}' });\n`;
+    const consumer = `export const failure = () => ({ code: '${CODE}' });\n`;
     expect(await keys(repo(consumer, [listedA]))).toEqual([sharedKey]);
     expect(await keys(repo(consumer, [listedA, listedB]))).toEqual([]);
   });
@@ -89,12 +89,12 @@ describe('english-conversion-tools/AC-18: a shared literal is listed for every f
   });
 
   test('english-conversion-tools/AC-18: regeneratedEntries adds the entry for the other file with the class of the listed entry, and is stable', async () => {
-    const dir = repo(`export const fout = () => ({ code: '${CODE}' });\n`, [listedA]);
+    const dir = repo(`export const failure = () => ({ code: '${CODE}' });\n`, [listedA]);
     const mod = await load();
     const first = mod.regeneratedEntries(dir);
     expect(first).toEqual(expect.arrayContaining([listedA, listedB]));
     expect(first).toHaveLength(2);
-    const again = repo(`export const fout = () => ({ code: '${CODE}' });\n`, first);
+    const again = repo(`export const failure = () => ({ code: '${CODE}' });\n`, first);
     expect(mod.regeneratedEntries(again)).toEqual(first);
     expect(mod.parserKeywordsViolations(again)).toEqual([]);
   });

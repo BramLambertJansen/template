@@ -44,10 +44,10 @@ function run(root: string): { status: number | null; stdout: string; stderr: str
   const script = [
     "import { woordtabel } from './scripts/kit/woordtabel.mjs';",
     'try {',
-    '  const tabel = await woordtabel();',
-    '  console.log(JSON.stringify(tabel === null ? null : { exports: Object.keys(tabel).sort() }));',
-    '} catch (fout) {',
-    '  console.log(JSON.stringify({ threw: String(fout instanceof Error ? fout.message : fout) }));',
+    '  const table = await woordtabel();',
+    '  console.log(JSON.stringify(table === null ? null : { exports: Object.keys(table).sort() }));',
+    '} catch (error) {',
+    '  console.log(JSON.stringify({ threw: String(error instanceof Error ? error.message : error) }));',
     '}',
   ].join('\n');
   writeFileSync(path.join(root, 'run.mjs'), script);

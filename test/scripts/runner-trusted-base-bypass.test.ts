@@ -122,8 +122,8 @@ const uitkomst = (r: { status: number | null; reachedDocker: boolean }) => ({
   reachedDocker: r.reachedDocker,
 });
 
-describe('runner.sh: omzeilingen van de vertrouwde basis', () => {
-  test('1. GIT_CONFIG_COUNT met url.<nep>.insteadOf naar een tweede remote met een andere main: geweigerd', () => {
+describe('runner.sh: bypasses of the trusted base', () => {
+  test('1. GIT_CONFIG_COUNT with url.<nep>.insteadOf to a second remote with another main: refused', () => {
     const omgeving = maakRepo();
     const nep = nepRemote(omgeving, wijzigCompose(omgeving));
 
@@ -136,11 +136,11 @@ describe('runner.sh: omzeilingen van de vertrouwde basis', () => {
     expect(uitkomst(resultaat)).toStrictEqual(WEIGERT);
   });
 
-  test('2. GIT_DIR naar een andere repo met een eigen origin: genegeerd of dicht gefaald', () => {
+  test('2. GIT_DIR to another repo with its own origin: ignored or failed closed', () => {
     const omgeving = maakRepo();
     const sha = wijzigCompose(omgeving);
     const nep = nepRemote(omgeving, sha);
-    const andere = tmp('runner-bp-andere-');
+    const andere = tmp('runner-bp-other-');
     git(andere, 'clone', '-q', omgeving.repo, '.');
     git(andere, 'checkout', '-q', 'feat/x');
     git(andere, 'remote', 'set-url', 'origin', nep);
@@ -150,7 +150,7 @@ describe('runner.sh: omzeilingen van de vertrouwde basis', () => {
     expect(uitkomst(resultaat)).toStrictEqual(WEIGERT);
   });
 
-  test('3. git replace <main> <HEAD>: de runner ziet toch de gewijzigde compose.yaml', () => {
+  test('3. git replace <main> <HEAD>: the runner still sees the changed compose.yaml', () => {
     const omgeving = maakRepo();
     const sha = wijzigCompose(omgeving);
     git(omgeving.repo, 'replace', omgeving.basis, sha);
@@ -164,7 +164,7 @@ describe('runner.sh: omzeilingen van de vertrouwde basis', () => {
   // Revised requirement (re-review PR 3): the runner does not refuse every insteadOf/include, but requires that
   // remote.origin.url has exactly one value, from the local .git/config, and that
   // `git ls-remote --get-url origin` equals it. Only what really redirects the origin URL fails closed.
-  test('4a. een insteadOf die de origin-url verandert (get-url wijkt af van de config): dicht falen met melding', () => {
+  test('4a. an insteadOf that changes the origin URL (get-url differs from the config): fail closed with a message', () => {
     const omgeving = maakRepo();
     const nep = nepRemote(omgeving, wijzigCompose(omgeving));
     git(omgeving.repo, 'config', '--local', `url.${nep}.insteadOf`, omgeving.bare);
@@ -175,14 +175,14 @@ describe('runner.sh: omzeilingen van de vertrouwde basis', () => {
     expect(resultaat.stderr).toMatch(/origin|remote|insteadOf|url/i);
   });
 
-  test('4b. een insteadOf die de origin-url niet raakt (andere host): toegestaan, runner werkt normaal', () => {
+  test('4b. an insteadOf that does not touch the origin URL (other host): allowed, runner works normally', () => {
     const omgeving = maakRepo();
     git(omgeving.repo, 'config', '--local', 'url.https://elders.example/.insteadOf', 'https://x.example/');
 
     expect(uitkomst(run(omgeving))).toStrictEqual({ status: 0, reachedDocker: true });
   });
 
-  test('4c. een includeIf in de globale config zonder remote-instellingen: toegestaan', () => {
+  test('4c. an includeIf in the global config without remote settings: allowed', () => {
     const omgeving = maakRepo();
     const leeg = path.join(omgeving.stubs, 'leeg.config');
     writeFileSync(leeg, '[core]\n\tabbrev = 8\n');
@@ -191,7 +191,7 @@ describe('runner.sh: omzeilingen van de vertrouwde basis', () => {
     expect(uitkomst(run(omgeving, global))).toStrictEqual({ status: 0, reachedDocker: true });
   });
 
-  test('4d. een lokale include.path die een tweede remote.origin.url zet (niet uit .git/config): dicht falen', () => {
+  test('4d. a local include.path that sets a second remote.origin.url (not from .git/config): fail closed', () => {
     const omgeving = maakRepo();
     const nep = nepRemote(omgeving, wijzigCompose(omgeving));
     const extra = path.join(omgeving.stubs, 'extra.config');
@@ -201,7 +201,7 @@ describe('runner.sh: omzeilingen van de vertrouwde basis', () => {
     expect(uitkomst(run(omgeving))).toStrictEqual(WEIGERT);
   });
 
-  test('4e. remote.origin.url in de globale config (via HOME) naar een nep-remote met gewijzigde compose: dicht falen', () => {
+  test('4e. remote.origin.url in the global config (via HOME) to a fake remote with changed compose: fail closed', () => {
     const omgeving = maakRepo();
     const nep = nepRemote(omgeving, wijzigCompose(omgeving));
     const global = globaleConfig(omgeving, `[remote "origin"]\n\turl = ${nep}\n`);
@@ -211,8 +211,8 @@ describe('runner.sh: omzeilingen van de vertrouwde basis', () => {
 
   test.each([
     { naam: 'CI=true', env: { CI: 'true' }, flag: undefined },
-    { naam: 'de override-vlag', env: {}, flag: OVERRIDE },
-  ])('4f. met $naam draait de configcontrole niet: een globale insteadOf blijft het gedrag niet wijzigen', (geval) => {
+    { naam: 'the override flag', env: {}, flag: OVERRIDE },
+  ])('4f. with $naam the config check does not run: a global insteadOf still does not change the behavior', (geval) => {
     const omgeving = maakRepo();
     const nep = nepRemote(omgeving, wijzigCompose(omgeving));
     const global = globaleConfig(omgeving, `[url "${nep}"]\n\tinsteadOf = ${omgeving.bare}\n`);
@@ -222,7 +222,7 @@ describe('runner.sh: omzeilingen van de vertrouwde basis', () => {
     expect(uitkomst(resultaat)).toStrictEqual({ status: 0, reachedDocker: true });
   });
 
-  test('5. origin heeft ook fix/refs/heads/main met een andere sha: de basis is de echte refs/heads/main', () => {
+  test('5. origin also has fix/refs/heads/main with another sha: the base is the real refs/heads/main', () => {
     const omgeving = maakRepo();
     const sha = wijzigCompose(omgeving);
     git(omgeving.repo, 'push', '-q', 'origin', `${sha}:refs/heads/fix/refs/heads/main`);
@@ -234,7 +234,7 @@ describe('runner.sh: omzeilingen van de vertrouwde basis', () => {
   });
 });
 
-describe('runner.sh: transportcommando uit de globale config verlegt de origin niet ongezien', () => {
+describe('runner.sh: transport command from the global config does not redirect the origin unseen', () => {
   /** A fake ssh runs git upload-pack on a fake remote whose main = HEAD with a changed compose.yaml, any arguments. */
   function nepSsh(omgeving: Omgeving): string {
     const nep = nepRemote(omgeving, wijzigCompose(omgeving));
@@ -244,13 +244,13 @@ describe('runner.sh: transportcommando uit de globale config verlegt de origin n
     // No network in the test: if the runner rightly ignores the fake sshCommand, git may never reach a real ssh
     // (that hangs until the runner timeout on hosts with an ssh config). This stub fails at once.
     const echteSsh = path.join(omgeving.stubs, 'ssh');
-    writeFileSync(echteSsh, '#!/bin/sh\necho "ssh: geblokkeerd in test (geen netwerk)" >&2\nexit 255\n');
+    writeFileSync(echteSsh, '#!/bin/sh\necho "ssh: blocked in test (no network)" >&2\nexit 255\n');
     chmodSync(echteSsh, 0o755);
     git(omgeving.repo, 'remote', 'set-url', 'origin', 'git@example.invalid:o/r.git');
     return ssh;
   }
 
-  test('core.sshCommand in $HOME/.gitconfig: de runner bereikt docker niet', () => {
+  test('core.sshCommand in $HOME/.gitconfig: the runner does not reach docker', () => {
     const omgeving = maakRepo();
     const ssh = nepSsh(omgeving);
     const home = path.join(omgeving.stubs, 'h');
@@ -263,7 +263,7 @@ describe('runner.sh: transportcommando uit de globale config verlegt de origin n
     expect(resultaat.reachedDocker).toBe(false);
   });
 
-  test('core.sshCommand in $XDG_CONFIG_HOME/git/config: de runner bereikt docker niet', () => {
+  test('core.sshCommand in $XDG_CONFIG_HOME/git/config: the runner does not reach docker', () => {
     const omgeving = maakRepo();
     const ssh = nepSsh(omgeving);
     const xdg = path.join(omgeving.stubs, 'x');
@@ -277,12 +277,12 @@ describe('runner.sh: transportcommando uit de globale config verlegt de origin n
   });
 });
 
-describe('runner.sh: hardlinkcontrole faalt dicht', () => {
-  test('6. een falende stat laat een niet-getrackt hardlink-invoerbestand niet door', () => {
+describe('runner.sh: hard link check fails closed', () => {
+  test('6. a failing stat does not let an untracked hard-link input file through', () => {
     const omgeving = maakRepo();
     writeFileSync(path.join(omgeving.repo, '.gitignore'), '.runner-output/\n');
     mkdirSync(path.join(omgeving.repo, 'src'));
-    writeFileSync(path.join(omgeving.stubs, 'geheim.txt'), 'synthetisch');
+    writeFileSync(path.join(omgeving.stubs, 'geheim.txt'), 'synthetic');
     linkSync(path.join(omgeving.stubs, 'geheim.txt'), path.join(omgeving.repo, 'src/link.ts'));
     writeFileSync(path.join(omgeving.stubs, 'stat'), '#!/usr/bin/env bash\nexit 1\n');
     chmodSync(path.join(omgeving.stubs, 'stat'), 0o755);

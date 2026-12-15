@@ -29,13 +29,13 @@ const HERNOEMD = '20261009000001_vroeg.sql';
 const DOCKER = `#!/bin/bash
 if [[ "$*" == *" run --rm --build "* ]]; then
   test -n "$RUNNER_INPUT_DIR" || exit 91
-  ls "$RUNNER_INPUT_DIR/db/migrations" > "$STUB_DIR/migraties"
+  ls "$RUNNER_INPUT_DIR/db/migrations" > "$STUB_DIR/migrations"
 fi
 `;
 
 const HULPSCRIPT = `import { existsSync, readFileSync } from 'node:fs';
 
-if (process.env.NODE_OPTIONS !== undefined) process.stdout.write('NODE_OPTIONS bereikt het hulpscript\\n');
+if (process.env.NODE_OPTIONS !== undefined) process.stdout.write('NODE_OPTIONS reaches the helper script\\n');
 if (existsSync('fixture/faalt')) process.exit(3);
 if (existsSync('fixture/regels.txt')) process.stdout.write(readFileSync('fixture/regels.txt', 'utf8'));
 `;
@@ -88,7 +88,7 @@ function run(dir: string, doel: string, extra: Readonly<Record<string, string>> 
 
 // What the container would see in db/migrations; undefined when the runner did not start the container.
 function inContainer(dir: string): string[] | undefined {
-  const file = path.join(dir, 'stubs/migraties');
+  const file = path.join(dir, 'stubs/migrations');
   return existsSync(file) ? readFileSync(file, 'utf8').trim().split('\n').toSorted() : undefined;
 }
 
@@ -96,7 +96,7 @@ function inWerkmap(dir: string): string[] {
   return readdirSync(path.join(dir, 'db/migrations')).toSorted();
 }
 
-test('template-update/AC-7: gen-volgorde hernoemt de genoemde migratie in de invoermap en laat de werkmap ongemoeid', () => {
+test('template-update/AC-7: gen-volgorde renames the named migration in the input directory and leaves the worktree alone', () => {
   const dir = fixture(`${VROEG} ${HERNOEMD}\n`);
 
   const result = run(dir, 'gen-volgorde');
@@ -109,7 +109,7 @@ test('template-update/AC-7: gen-volgorde hernoemt de genoemde migratie in de inv
   expect(spawnSync('git', ['diff', '--name-only', '--', 'db'], { cwd: dir, encoding: 'utf8' }).stdout).toBe('');
 });
 
-test('template-update/AC-7: gen hernoemt niets, ook als het hulpscript regels zou geven', () => {
+test('template-update/AC-7: gen renames nothing, even if the helper script would give lines', () => {
   const dir = fixture(`${VROEG} ${HERNOEMD}\n`);
 
   const result = run(dir, 'gen');
@@ -118,7 +118,7 @@ test('template-update/AC-7: gen hernoemt niets, ook als het hulpscript regels zo
   expect(inContainer(dir)).toStrictEqual([VROEG, BASIS]);
 });
 
-test('template-update/AC-7: gen-volgorde geeft de omgeving van de aanroeper niet door aan het hulpscript', () => {
+test('template-update/AC-7: gen-volgorde does not pass the environment of the caller to the helper script', () => {
   const dir = fixture(`${VROEG} ${HERNOEMD}\n`);
 
   const result = run(dir, 'gen-volgorde', { NODE_OPTIONS: '--no-warnings' });
@@ -129,18 +129,18 @@ test('template-update/AC-7: gen-volgorde geeft de omgeving van de aanroeper niet
 });
 
 test.each([
-  { geval: 'een pad als bron', regels: `../${VROEG} ${HERNOEMD}\n` },
-  { geval: 'een pad als doel', regels: `${VROEG} ../${HERNOEMD}\n` },
-  { geval: 'een absoluut pad als doel', regels: `${VROEG} /tmp/${HERNOEMD}\n` },
-  { geval: 'een derde woord', regels: `${VROEG} ${HERNOEMD} extra\n` },
-  { geval: 'een optie als bron', regels: `--help ${HERNOEMD}\n` },
-  { geval: 'een andere extensie', regels: `${VROEG} 20261009000001_vroeg.sh\n` },
-  { geval: 'een lege regel tussen geldige regels', regels: `\n${VROEG} ${HERNOEMD}\n` },
-  { geval: 'een bron die niet in de invoermap staat', regels: `20261007000000_weg.sql ${HERNOEMD}\n` },
-  { geval: 'een doel dat al bestaat', regels: `${VROEG} ${BASIS}\n` },
-  { geval: 'dezelfde bron twee keer', regels: `${VROEG} ${HERNOEMD}\n${VROEG} 20261009000002_vroeg.sql\n` },
-  { geval: 'geen regels', regels: '' },
-])('template-update/AC-7: gen-volgorde stopt bij $geval, vóór de container', ({ regels }) => {
+  { geval: 'a path as source', regels: `../${VROEG} ${HERNOEMD}\n` },
+  { geval: 'a path as target', regels: `${VROEG} ../${HERNOEMD}\n` },
+  { geval: 'an absolute path as target', regels: `${VROEG} /tmp/${HERNOEMD}\n` },
+  { geval: 'a third word', regels: `${VROEG} ${HERNOEMD} extra\n` },
+  { geval: 'an option as source', regels: `--help ${HERNOEMD}\n` },
+  { geval: 'another extension', regels: `${VROEG} 20261009000001_vroeg.sh\n` },
+  { geval: 'an empty line between valid lines', regels: `\n${VROEG} ${HERNOEMD}\n` },
+  { geval: 'a source that is not in the input directory', regels: `20261007000000_weg.sql ${HERNOEMD}\n` },
+  { geval: 'a target that already exists', regels: `${VROEG} ${BASIS}\n` },
+  { geval: 'the same source twice', regels: `${VROEG} ${HERNOEMD}\n${VROEG} 20261009000002_vroeg.sql\n` },
+  { geval: 'no lines', regels: '' },
+])('template-update/AC-7: gen-volgorde stops at $geval, before the container', ({ regels }) => {
   const dir = fixture(regels);
 
   const result = run(dir, 'gen-volgorde');
@@ -151,7 +151,7 @@ test.each([
   expect(inWerkmap(dir)).toStrictEqual([VROEG, BASIS]);
 });
 
-test('template-update/AC-7: gen-volgorde stopt als het hulpscript faalt, vóór de container', () => {
+test('template-update/AC-7: gen-volgorde stops when the helper script fails, before the container', () => {
   const dir = fixture(`${VROEG} ${HERNOEMD}\n`);
   write(dir, 'fixture/faalt', '');
 

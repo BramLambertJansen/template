@@ -35,7 +35,7 @@ async function load(): Promise<Veld> {
   return loaded.veld;
 }
 
-describe('open point D #1316: shared veld() behaviour', () => {
+describe('open point D #1316: shared veld() behavior', () => {
   test('an own key of an object is returned', async () => {
     const veld = await load();
     expect(veld({ a: 1, b: 'x' }, 'b')).toBe('x');

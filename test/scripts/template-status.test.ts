@@ -80,8 +80,8 @@ function status(root: string): Uitkomst {
   const schim = maakSchim();
   const voor = toestand(root);
   const uit = draai(STATUS_SCRIPT, [], { cwd: root, env: schim.env });
-  expect(toestand(root), 'template:status schreef in de werkmap of in .git').toStrictEqual(voor);
-  expect(schim.netwerkPogingen(), 'template:status riep een netwerkcommando aan').toStrictEqual([]);
+  expect(toestand(root), 'template:status wrote in the worktree or in .git').toStrictEqual(voor);
+  expect(schim.netwerkPogingen(), 'template:status called a network command').toStrictEqual([]);
   return uit;
 }
 
@@ -103,7 +103,7 @@ const AC6 = [
   'Pending releases: 0.3.0, 0.4.0',
   '',
   'When updating to 0.3.0:',
-  '- Voer NOTITIE-0.3.0 uit.',
+  '- Run NOTE-0.3.0.',
   'When updating to 0.4.0: no notes.',
 ];
 const tagOntbreekt = (versie: string): string =>
@@ -111,8 +111,8 @@ const tagOntbreekt = (versie: string): string =>
 const commitsNaTag = (versie: string): string =>
   `Note: this app holds template commits after template-v${versie} that are in no release; their notes are not in a release yet.`;
 
-describe('template-release/AC-8: de fixture-app lijkt op een echte app', () => {
-  test('template-release/AC-8: refs/remotes/template/main, geannoteerde tags, een onbereikbare remote en de templatecommit in HEAD', () => {
+describe('template-release/AC-8: the fixture app looks like a real app', () => {
+  test('template-release/AC-8: refs/remotes/template/main, annotated tags, an unreachable remote and the template commit in HEAD', () => {
     const { app, shas } = wereld({ versie: '0.3.0', totEnMet: '0.3.0', fixNa: '0.3.0', opFix: true });
 
     expect(git(app, 'rev-parse', 'refs/remotes/template/main')).toBe(shas['fix']);
@@ -126,8 +126,8 @@ describe('template-release/AC-8: de fixture-app lijkt op een echte app', () => {
   });
 });
 
-describe("template-release/AC-8: het git-schim weigert netwerkcommando's en geeft de rest door", () => {
-  test('template-release/AC-8: git fetch en ls-remote geven exit 97 en staan in het logboek, git rev-parse werkt gewoon', () => {
+describe('template-release/AC-8: the git shim refuses network commands and passes the rest through', () => {
+  test('template-release/AC-8: git fetch and ls-remote give exit 97 and are in the log, git rev-parse just works', () => {
     const { app } = wereld({ versie: '0.3.0', totEnMet: '0.3.0' });
     const schim = maakSchim();
     const draaiGit = (...args: string[]) => spawnSync('git', args, { cwd: app, env: schim.env, encoding: 'utf8' });
@@ -141,8 +141,8 @@ describe("template-release/AC-8: het git-schim weigert netwerkcommando's en geef
 
 // --- AC-4: an up-to-date app -----------------------------------------------------------------------------------------
 
-describe('template-release/AC-4: een app die bij is meldt precies drie regels', () => {
-  test('template-release/AC-4: versie, nieuwste release en "Bijgewerkt", exit 0, geen waarschuwing', () => {
+describe('template-release/AC-4: an up-to-date app reports exactly three lines', () => {
+  test('template-release/AC-4: version, latest release and "Up to date", exit 0, no warning', () => {
     const { app } = wereld({ versie: '0.3.0', totEnMet: '0.3.0' });
 
     const uit = status(app);
@@ -151,7 +151,7 @@ describe('template-release/AC-4: een app die bij is meldt precies drie regels', 
     expect(regels(uit)).toStrictEqual(AC4);
   });
 
-  test('template-release/AC-4: lokale v*-tags op de release veranderen niets', () => {
+  test('template-release/AC-4: local v* tags on the release change nothing', () => {
     const { app, shas } = wereld({ versie: '0.3.0', totEnMet: '0.3.0' });
     git(app, 'tag', 'v0.1.0', shas['0.1.0'] ?? 'HEAD');
     git(app, 'tag', 'v0.3.0', shas['0.3.0'] ?? 'HEAD');
@@ -165,18 +165,18 @@ describe('template-release/AC-4: een app die bij is meldt precies drie regels', 
 
 // --- AC-6: pending releases with notes -------------------------------------------------------------------------------
 
-describe('template-release/AC-6: openstaande releases en hun notities', () => {
-  test('template-release/AC-6: 0.3.0 met een notitie en 0.4.0 zonder, exit 0, de notitie van 0.2.0 ontbreekt', () => {
+describe('template-release/AC-6: pending releases and their notes', () => {
+  test('template-release/AC-6: 0.3.0 with a note and 0.4.0 without, exit 0, the note of 0.2.0 is missing', () => {
     const { app } = wereld({ versie: '0.2.0', totEnMet: '0.4.0' });
 
     const uit = status(app);
 
     expect(uit.status, uit.uit).toBe(0);
     expect(regels(uit)).toStrictEqual(AC6);
-    expect(uit.uit).not.toContain('OUDE-NOTITIE');
+    expect(uit.uit).not.toContain('OLD-NOTE');
   });
 
-  test('template-release/AC-6: de uitvoer komt uit template/main, niet uit de wijzigingenlijst in de werkmap van de app', () => {
+  test('template-release/AC-6: the output comes from template/main, not from the changelog in the worktree of the app', () => {
     const { app } = wereld({ versie: '0.3.0', totEnMet: '0.4.0' });
 
     const uit = status(app);
@@ -190,7 +190,7 @@ describe('template-release/AC-6: openstaande releases en hun notities', () => {
     ]);
   });
 
-  test('template-release/AC-6: een app op 0.1.0 meldt 0.2.0, 0.3.0 en 0.4.0 op oplopende versie met de notitie van 0.2.0', () => {
+  test('template-release/AC-6: an app on 0.1.0 reports 0.2.0, 0.3.0 and 0.4.0 in ascending version with the note of 0.2.0', () => {
     const { app } = wereld({ versie: '0.1.0', totEnMet: '0.4.0' });
 
     const uit = status(app);
@@ -199,9 +199,9 @@ describe('template-release/AC-6: openstaande releases en hun notities', () => {
     expect(zonderLeeg(uit).slice(2)).toStrictEqual([
       'Pending releases: 0.2.0, 0.3.0, 0.4.0',
       'When updating to 0.2.0:',
-      '- OUDE-NOTITIE van 0.2.0.',
+      '- OLD-NOTE of 0.2.0.',
       'When updating to 0.3.0:',
-      '- Voer NOTITIE-0.3.0 uit.',
+      '- Run NOTE-0.3.0.',
       'When updating to 0.4.0: no notes.',
     ]);
   });
@@ -209,8 +209,8 @@ describe('template-release/AC-6: openstaande releases en hun notities', () => {
 
 // --- AC-7: waarschuwingen --------------------------------------------------------------------------------------------------
 
-describe('template-release/AC-7: waarschuwingen blijven exit 0', () => {
-  test('template-release/AC-7: de tag van de nieuwste release ontbreekt lokaal: de uitvoer van AC-6 plus de waarschuwing', () => {
+describe('template-release/AC-7: warnings stay exit 0', () => {
+  test('template-release/AC-7: the tag of the latest release is missing locally: the output of AC-6 plus the warning', () => {
     const { app } = wereld({ versie: '0.2.0', totEnMet: '0.4.0', tags: ['0.1.0', '0.2.0', '0.3.0'] });
 
     const uit = status(app);
@@ -219,7 +219,7 @@ describe('template-release/AC-7: waarschuwingen blijven exit 0', () => {
     expect(zonderLeeg(uit)).toStrictEqual([...zonderLegeRegels(AC6), tagOntbreekt('0.4.0')]);
   });
 
-  test('template-release/AC-7: een lokale v*-tag op die release telt niet als de template-v-tag', () => {
+  test('template-release/AC-7: a local v* tag on that release does not count as the template-v tag', () => {
     const { app, shas } = wereld({ versie: '0.2.0', totEnMet: '0.4.0', tags: ['0.1.0', '0.2.0', '0.3.0'] });
     git(app, 'tag', 'v0.4.0', shas['0.4.0'] ?? 'HEAD');
 
@@ -229,7 +229,7 @@ describe('template-release/AC-7: waarschuwingen blijven exit 0', () => {
     expect(zonderLeeg(uit)).toStrictEqual([...zonderLegeRegels(AC6), tagOntbreekt('0.4.0')]);
   });
 
-  test('template-release/AC-7: templatecommits na template-v0.3.0 die in geen release zitten geven de waarschuwing', () => {
+  test('template-release/AC-7: template commits after template-v0.3.0 that are in no release give the warning', () => {
     const { app } = wereld({ versie: '0.3.0', totEnMet: '0.3.0', fixNa: '0.3.0', opFix: true });
 
     const uit = status(app);
@@ -238,7 +238,7 @@ describe('template-release/AC-7: waarschuwingen blijven exit 0', () => {
     expect(zonderLeeg(uit)).toStrictEqual([...AC4, commitsNaTag('0.3.0')]);
   });
 
-  test("template-release/AC-7: zonder zo'n commit in de app (de template heeft er wel een) ontbreekt de waarschuwing", () => {
+  test('template-release/AC-7: without such a commit in the app (the template does have one) the warning is missing', () => {
     const { app } = wereld({ versie: '0.3.0', totEnMet: '0.3.0', fixNa: '0.3.0' });
 
     const uit = status(app);
@@ -247,7 +247,7 @@ describe('template-release/AC-7: waarschuwingen blijven exit 0', () => {
     expect(zonderLeeg(uit)).toStrictEqual(AC4);
   });
 
-  test('template-release/AC-7: de tag van de eigen versie ontbreekt: alleen die waarschuwing, niet die over templatecommits', () => {
+  test('template-release/AC-7: the tag of its own version is missing: only that warning, not the one about template commits', () => {
     const { app } = wereld({
       versie: '0.3.0',
       totEnMet: '0.3.0',
@@ -262,7 +262,7 @@ describe('template-release/AC-7: waarschuwingen blijven exit 0', () => {
     expect(zonderLeeg(uit)).toStrictEqual([...AC4, tagOntbreekt('0.3.0')]);
   });
 
-  test('template-release/AC-7: lokale v*-tags op templatecommits veranderen de waarschuwing over templatecommits niet', () => {
+  test('template-release/AC-7: local v* tags on template commits do not change the warning about template commits', () => {
     const { app, shas } = wereld({ versie: '0.3.0', totEnMet: '0.3.0', fixNa: '0.3.0', opFix: true });
     git(app, 'tag', 'v0.1.0', shas['fix'] ?? 'HEAD');
     git(app, 'tag', 'v0.3.0', shas['0.3.0'] ?? 'HEAD');
@@ -276,8 +276,8 @@ describe('template-release/AC-7: waarschuwingen blijven exit 0', () => {
 
 // --- AC-8: failing closed and read-only ------------------------------------------------------------------------------
 
-describe('template-release/AC-8: een onleesbare template of gates.json is exit 1', () => {
-  test('template-release/AC-8: zonder refs/remotes/template/main de foutregel over de template-ref', () => {
+describe('template-release/AC-8: an unreadable template or gates.json is exit 1', () => {
+  test('template-release/AC-8: without refs/remotes/template/main the error line about the template ref', () => {
     const { app } = wereld({ versie: '0.3.0', totEnMet: '0.3.0' });
     git(app, 'update-ref', '-d', 'refs/remotes/template/main');
 
@@ -289,7 +289,7 @@ describe('template-release/AC-8: een onleesbare template of gates.json is exit 1
     );
   });
 
-  test('template-release/AC-8: zonder remote template hetzelfde', () => {
+  test('template-release/AC-8: without remote template the same', () => {
     const { app } = wereld({ versie: '0.3.0', totEnMet: '0.3.0' });
     git(app, 'remote', 'remove', 'template');
 
@@ -299,21 +299,21 @@ describe('template-release/AC-8: een onleesbare template of gates.json is exit 1
     expect(uit.uit).toContain('✗ template:status: refs/remotes/template/main cannot be read');
   });
 
-  test('template-release/AC-8: met "onderhoud": "kapot" de foutregel met de melding van onderhoudVan', () => {
+  test('template-release/AC-8: with "onderhoud": "broken" the error line with the message of onderhoudVan', () => {
     const { app } = wereld({ versie: '0.3.0', totEnMet: '0.3.0' });
     schrijf(app, {
-      '.claude/gates.json': JSON.stringify({ onderhoud: 'kapot', template: { repository: 'acme/sjabloon' } }),
+      '.claude/gates.json': JSON.stringify({ onderhoud: 'broken', template: { repository: 'acme/blueprint' } }),
     });
 
     const uit = status(app);
 
     expect(uit.status, uit.uit).toBe(1);
-    expect(regels(uit)).toContain(`✗ template:status: ${onderhoudMelding('kapot')}`);
+    expect(regels(uit)).toContain(`✗ template:status: ${onderhoudMelding('broken')}`);
   });
 
-  test('template-release/AC-8: een gates.json die geen JSON is geeft exit 1 met de foutregel', () => {
+  test('template-release/AC-8: a gates.json that is not JSON gives exit 1 with the error line', () => {
     const { app } = wereld({ versie: '0.3.0', totEnMet: '0.3.0' });
-    schrijf(app, { '.claude/gates.json': '{ dit is geen json' });
+    schrijf(app, { '.claude/gates.json': '{ this is not json' });
 
     const uit = status(app);
 
@@ -321,7 +321,7 @@ describe('template-release/AC-8: een onleesbare template of gates.json is exit 1
     expect(uit.uit).toMatch(/^✗ template:status: \S+/m);
   });
 
-  test('template-release/AC-8: ook zonder .claude/gates.json is het exit 1, niet stil een app', () => {
+  test('template-release/AC-8: also without .claude/gates.json it is exit 1, not silently an app', () => {
     const { app } = wereld({ versie: '0.3.0', totEnMet: '0.3.0' });
     git(app, 'rm', '-q', '.claude/gates.json');
 
@@ -332,8 +332,8 @@ describe('template-release/AC-8: een onleesbare template of gates.json is exit 1
   });
 });
 
-describe('template-release/AC-8: alleen-lezen, ook als de remote template onbereikbaar is', () => {
-  test('template-release/AC-8: na AC-4, AC-6, AC-7 en een fout zijn refs, status, werkmap en .git gelijk en is niets opgehaald', () => {
+describe('template-release/AC-8: read-only, also when the remote template is unreachable', () => {
+  test('template-release/AC-8: after AC-4, AC-6, AC-7 and an error, refs, status, worktree and .git are equal and nothing was fetched', () => {
     const bijgewerkt = wereld({ versie: '0.3.0', totEnMet: '0.3.0' }).app;
     const achter = wereld({ versie: '0.2.0', totEnMet: '0.4.0' }).app;
     const zonderTag = wereld({ versie: '0.2.0', totEnMet: '0.4.0', tags: ['0.1.0', '0.2.0', '0.3.0'] }).app;
@@ -353,8 +353,8 @@ describe('template-release/AC-8: alleen-lezen, ook als de remote template onbere
 // --- AC-9: in the template -------------------------------------------------------------------------------------------
 
 function fragment(soort: string, metNotitie: boolean): string {
-  const update = metNotitie ? '\n### Bij een update\n\n- Doe iets.\n' : '';
-  return `---\nsoort: ${soort}\n---\n\n- Wijziging.\n${update}`;
+  const update = metNotitie ? '\n### When updating\n\n- Do something.\n' : '';
+  return `---\nkind: ${soort}\n---\n\n- Change.\n${update}`;
 }
 
 /** A template at 0.3.0 (tag present) with a README and the given fragments in `docs/template-changelog.d/`. */
@@ -364,19 +364,19 @@ function templateRepo(fragmenten: Record<string, string>): string {
   mkdirSync(root);
   bouwTemplate(root, { totEnMet: '0.3.0' });
   schrijf(root, {
-    [`${FRAGMENTEN}/README.md`]: '# Fragmenten\n',
+    [`${FRAGMENTEN}/README.md`]: '# Fragments\n',
     ...Object.fromEntries(Object.entries(fragmenten).map(([naam, tekst]) => [`${FRAGMENTEN}/${naam}`, tekst])),
   });
   git(root, 'add', '-A');
-  git(root, 'commit', '-q', '-m', 'fragmenten');
+  git(root, 'commit', '-q', '-m', 'fragments');
   return root;
 }
 
-const TWEE = { 'een.md': fragment('toegevoegd', true), 'twee.md': fragment('opgelost', false) };
+const TWEE = { 'one.md': fragment('added', true), 'two.md': fragment('fixed', false) };
 const TOOLCHAIN = 'Toolchain: pnpm check:toolchain (weekly in the workflow toolchain)';
 
-describe('toolchain-bewaking/AC-11: template:status verwijst naar de toolchaincheck', () => {
-  test('toolchain-bewaking/AC-11: in de template de verwijsregel als laatste regel, exit 0, zonder iets op te halen', () => {
+describe('toolchain-bewaking/AC-11: template:status points to the toolchain check', () => {
+  test('toolchain-bewaking/AC-11: in the template the pointer line as the last line, exit 0, without fetching anything', () => {
     const root = templateRepo(TWEE);
 
     const uit = status(root);
@@ -390,8 +390,8 @@ describe('toolchain-bewaking/AC-11: template:status verwijst naar de toolchainch
   });
 });
 
-describe('template-release/AC-9: template:status in de template', () => {
-  test('template-release/AC-9: versie, tag aanwezig en twee fragmenten waarvan één met een notitie, exit 0', () => {
+describe('template-release/AC-9: template:status in the template', () => {
+  test('template-release/AC-9: version, tag present and two fragments of which one with a note, exit 0', () => {
     const root = templateRepo(TWEE);
     expect(git(root, 'for-each-ref', 'refs/remotes')).toBe('');
 
@@ -407,7 +407,7 @@ describe('template-release/AC-9: template:status in de template', () => {
     ]);
   });
 
-  test('template-release/AC-9: een ontbrekende tag, ook met een v*-tag op de release, geeft de eigenaarsmelding', () => {
+  test('template-release/AC-9: a missing tag, also with a v* tag on the release, gives the owner message', () => {
     const root = templateRepo(TWEE);
     git(root, 'tag', '-d', 'template-v0.3.0');
     git(root, 'tag', 'v0.3.0');
@@ -424,8 +424,8 @@ describe('template-release/AC-9: template:status in de template', () => {
     ]);
   });
 
-  test('template-release/AC-9: de tellingen volgen de fragmenten: drie fragmenten waarvan twee met een notitie', () => {
-    const root = templateRepo({ ...TWEE, 'drie.md': fragment('gewijzigd', true) });
+  test('template-release/AC-9: the counts follow the fragments: three fragments of which two with a note', () => {
+    const root = templateRepo({ ...TWEE, 'three.md': fragment('changed', true) });
 
     const uit = status(root);
 

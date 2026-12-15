@@ -52,7 +52,7 @@ function wereld(gates: unknown): Wereld {
 function api(w: Wereld) {
   return (endpoint: string) => {
     const sleutel = endpoint.replace(/[?&]per_page=100&page=\d+$/, '');
-    if (!(sleutel in w)) throw new Error(`onbekend endpoint ${sleutel}`);
+    if (!(sleutel in w)) throw new Error(`unknown endpoint ${sleutel}`);
     const antwoord = w[sleutel];
     if (antwoord instanceof Error) throw antwoord;
     return antwoord;
@@ -62,24 +62,24 @@ function api(w: Wereld) {
 const redenen = (w: Wereld) => beoordeelMerge(api(w), { repo: REPO, nummer: 7, head: HEAD }).redenen;
 
 const VORMEN: [string, Record<string, unknown>][] = [
-  ['(a) nieuwe vorm', nieuw()],
-  ['(b) oude vorm van 30cc352', OUD.ruw],
+  ['(a) new form', nieuw()],
+  ['(b) old form of 30cc352', OUD.ruw],
 ];
 
 // CHANGED (agent-samenvoegen AC-3, ADR 0093; R-TEST-02): the script reads the path table again. In the new form (a) a
 // valid PR still merges; in the old form (b) without `paden` the path table cannot be read and the script refuses.
-describe('padtabel/AC-5 pr:merge leest de modus uit main in beide vormen', () => {
-  test('(a) nieuwe vorm: beoordeelMerge merget een geldige PR (padtabel/AC-5)', () => {
+describe('padtabel/AC-5 pr:merge reads the mode from main in both forms', () => {
+  test('(a) new form: beoordeelMerge merges a valid PR (padtabel/AC-5)', () => {
     expect(redenen(wereld(nieuw()))).toEqual([]);
   });
 
-  test('(b) oude vorm van 30cc352: de padtabel is niet te lezen, beoordeelMerge merget niet (padtabel/AC-5)', () => {
+  test('(b) old form of 30cc352: the path table cannot be read, beoordeelMerge does not merge (padtabel/AC-5)', () => {
     expect(redenen(wereld(OUD.ruw))).toEqual([
       'the files of the PR or the path table on main cannot be read: the owner lands it',
     ]);
   });
 
-  test.each(VORMEN)('%s: zonder modus niet-kritiek merget beoordeelMerge niet (padtabel/AC-5)', (_n, ruw) => {
+  test.each(VORMEN)('%s: without mode non-critical beoordeelMerge does not merge (padtabel/AC-5)', (_n, ruw) => {
     expect(redenen(wereld({ ...ruw, merge: 'eigenaar' })).join('\n')).toMatch(/mode/);
   });
 });
