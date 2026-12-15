@@ -92,7 +92,7 @@ const dutch = unsafeCast<(text: string, keywords: readonly string[]) => boolean>
 const keywordsOf = unsafeCast<(root: string) => string[]>(readParserKeywords, 'JS module without types');
 const wholeWord = unsafeCast<(name: string) => RegExp>(heelWoord, 'JS module without types');
 const AC_PATTERN = unsafeCast<RegExp>(AC_ID, 'JS module without types');
-const templateCheck = unsafeCast<(root: string) => boolean>(inTemplate, 'JS module without types');
+export const templateCheck = unsafeCast<(root: string) => boolean>(inTemplate, 'JS module without types');
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -155,7 +155,7 @@ const wordsOf = (value: string): string[] =>
       .match(/\p{L}{2,}/gu) ?? []
   ).map((word) => word.toLowerCase());
 
-function run(root: string, args: readonly string[]): { status: number | null; stdout: string } {
+export function run(root: string, args: readonly string[]): { status: number | null; stdout: string } {
   const result = spawnSync('git', ['-C', root, ...args], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
   return { status: result.status, stdout: result.stdout };
 }

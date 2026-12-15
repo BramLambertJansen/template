@@ -7,7 +7,14 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { STRINGS_FIXTURES, parseFixture, registerStringsPart } from './helpers/english-part.ts';
+import {
+  ROOT,
+  STRINGS_FIXTURES,
+  parseFixture,
+  registerStringsPart,
+  run,
+  templateCheck,
+} from './helpers/english-part.ts';
 
 const FIXTURES_DIR = 'test/rails/fixtures/';
 
@@ -24,4 +31,16 @@ test('english-conversion-strings/AC-30: the area is test/rails/fixtures/ and eve
   expect(fixture.area).toEqual([FIXTURES_DIR]);
   expect(fixture.files.length).toBeGreaterThan(0);
   expect(fixture.files.filter((file) => !file.startsWith(FIXTURES_DIR))).toEqual([]);
+});
+
+test('part X preserves SQL dollar quotes even in comments', () => {
+  if (!templateCheck(ROOT)) return;
+  const fixture = parseFixture(JSON.parse(readFileSync(path.join(STRINGS_FIXTURES, 'x.json'), 'utf8')));
+  for (const file of fixture.files.filter((name) => name.endsWith('.sql'))) {
+    const base = run(ROOT, ['show', `${fixture.base}:${file}`]);
+    expect(base.status, file).toBe(0);
+    // String replacements interpret $$ as a single dollar, which can silently remove scanner inputs.
+    const current = readFileSync(path.join(ROOT, file), 'utf8');
+    expect(current.split('$$').length - 1, file).toBe(base.stdout.split('$$').length - 1);
+  }
 });
