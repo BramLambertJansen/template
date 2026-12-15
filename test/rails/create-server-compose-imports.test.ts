@@ -42,21 +42,21 @@ function appImports(code: string): string[] {
   });
 }
 
-describe('create-server/AC-9: compose.ts importeert #core/api/db niet', () => {
-  test('create-server/AC-9: src/core/api/server/compose.ts bestaat en importeert geen databasemodule', () => {
-    expect(existsSync(path.join(root, COMPOSE)), `${COMPOSE} bestaat`).toBe(true);
+describe('create-server/AC-9: compose.ts does not import #core/api/db', () => {
+  test('create-server/AC-9: src/core/api/server/compose.ts exists and imports no database module', () => {
+    expect(existsSync(path.join(root, COMPOSE)), `${COMPOSE} exists`).toBe(true);
 
     expect(databaseImports(readFileSync(path.join(root, COMPOSE), 'utf8'))).toStrictEqual([]);
   });
 
-  test('create-server/AC-9: compose.ts importeert niets uit de app (#shared, #web, #api, src/api, src/shared, src/web)', () => {
-    expect(existsSync(path.join(root, COMPOSE)), `${COMPOSE} bestaat`).toBe(true);
+  test('create-server/AC-9: compose.ts imports nothing from the app (#shared, #web, #api, src/api, src/shared, src/web)', () => {
+    expect(existsSync(path.join(root, COMPOSE)), `${COMPOSE} exists`).toBe(true);
 
     expect(appImports(readFileSync(path.join(root, COMPOSE), 'utf8'))).toStrictEqual([]);
   });
 });
 
-describe('create-server/AC-9: de importlezer van deze test', () => {
+describe('create-server/AC-9: the import reader of this test', () => {
   test.each([
     "import { withUser } from '#core/api/db/index.ts';",
     "import { withUser } from '../db/index.ts';",
@@ -67,7 +67,7 @@ describe('create-server/AC-9: de importlezer van deze test', () => {
     "const m = await import('../db/index.ts');",
     "import '#core/api/db/index.ts';",
     "import { createWithUser } from '../db/with-user.ts';",
-  ])('meldt %s', (code) => {
+  ])('reports %s', (code) => {
     expect(databaseImports(code)).toHaveLength(1);
   });
 
@@ -77,7 +77,7 @@ describe('create-server/AC-9: de importlezer van deze test', () => {
     "import { createApp } from '../http/create-app.ts';",
     "import { guardWithUser } from '../outbound/index.ts';",
     "import { env } from '../env.ts';",
-  ])('meldt %s niet', (code) => {
+  ])('does not report %s', (code) => {
     expect(databaseImports(code)).toStrictEqual([]);
   });
 
@@ -86,7 +86,7 @@ describe('create-server/AC-9: de importlezer van deze test', () => {
     "import { x } from '../../../shared/roles.ts';",
     "import { buildApp } from '../../../api/app.ts';",
     "import { y } from '#web/lib/api.ts';",
-  ])('meldt app-import %s', (code) => {
+  ])('reports app import %s', (code) => {
     expect(appImports(code)).toHaveLength(1);
   });
 
@@ -94,7 +94,7 @@ describe('create-server/AC-9: de importlezer van deze test', () => {
     "import { createApp } from '../http/create-app.ts';",
     "import { unsafeCast } from '../../shared/unsafe-cast.ts';",
     "import { can } from '#core/shared/can.ts';",
-  ])('meldt core-import %s niet als app-import', (code) => {
+  ])('does not report core import %s as an app import', (code) => {
     expect(appImports(code)).toStrictEqual([]);
   });
 });

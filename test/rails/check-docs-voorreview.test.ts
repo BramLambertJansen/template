@@ -53,7 +53,7 @@ async function keys(root: string): Promise<string[]> {
 
 const GATES = ['scripts/**', 'docs/adr/**', 'src/core/**'];
 
-test('ask = voorReview, een gate buiten voorReview heeft geen Edit-regel nodig: geen overtredingen', async () => {
+test('ask = voorReview, a gate outside voorReview needs no Edit rule: no violations', async () => {
   const root = repo({
     gates: GATES,
     voorReview: ['scripts/**', 'package.json'],
@@ -63,7 +63,7 @@ test('ask = voorReview, een gate buiten voorReview heeft geen Edit-regel nodig: 
   expect(await keys(root)).toStrictEqual([]);
 });
 
-test('Bash-ask-regels vallen buiten de spiegel', async () => {
+test('Bash ask rules fall outside the mirror', async () => {
   const root = repo({
     gates: GATES,
     voorReview: ['scripts/**'],
@@ -76,7 +76,7 @@ test('Bash-ask-regels vallen buiten de spiegel', async () => {
 // CHANGED (spec padtabel, How it works 6, OV-1 ii): the rule voorReview ⊆ gates + jsonGates is dropped; in the path
 // table every voorReview path is a gate by definition (ADR 0079). A voorReview item outside gates gives no mirror
 // report any more.
-test('een voorReview-item dat niet in gates of jsonGates staat: geen spiegelmelding meer (padtabel)', async () => {
+test('a voorReview item that is not in gates or jsonGates: no mirror report any more (padtabel)', async () => {
   const root = repo({
     gates: GATES,
     voorReview: ['scripts/**', 'deploy/**'],
@@ -86,19 +86,19 @@ test('een voorReview-item dat niet in gates of jsonGates staat: geen spiegelmeld
   expect(await keys(root)).toStrictEqual([]);
 });
 
-test('een voorReview-item dat een sleutel van jsonGates is (package.json): toegestaan', async () => {
+test('a voorReview item that is a key of jsonGates (package.json): allowed', async () => {
   const root = repo({ gates: GATES, voorReview: ['package.json'], ask: ['Edit(package.json)'] });
 
   expect(await keys(root)).toStrictEqual([]);
 });
 
-test('een voorReview-item zonder Edit-regel in ask: overtreding', async () => {
+test('a voorReview item without an Edit rule in ask: violation', async () => {
   const root = repo({ gates: GATES, voorReview: ['scripts/**', 'package.json'], ask: ['Edit(scripts/**)'] });
 
   expect(await keys(root)).toStrictEqual(['docs:spiegel:ask:package.json']);
 });
 
-test('een Edit-regel in ask die niet in voorReview staat (ook al is het een gate): overtreding', async () => {
+test('an Edit rule in ask that is not in voorReview (even though it is a gate): violation', async () => {
   const root = repo({
     gates: GATES,
     voorReview: ['scripts/**'],
@@ -111,7 +111,7 @@ test('een Edit-regel in ask die niet in voorReview staat (ook al is het een gate
 // CHANGED (templateregime, ADR 0089 point 3): CODEOWNERS is no longer gates + jsonGates but the derivation from the
 // path table; the fixture is in the new shape and a gate outside the Edit ask (src/core/**) that is missing from
 // CODEOWNERS gives `docs:spiegel:codeowners` instead of `docs:spiegel:codeowners-gates:src/core/**`.
-test('CODEOWNERS volgt de padtabel: een gate buiten de Edit-ask moet er wel in staan', async () => {
+test('CODEOWNERS follows the path table: a gate outside the Edit ask must be in it', async () => {
   const STRENG = { schrijven: 'altijdVragen', besluit: 'besluit-pr' };
   const root = repo({
     gates: GATES,
@@ -180,7 +180,7 @@ function lees(file: string): Record<string, unknown> {
 // The real lists are derived from the path table (ADR 0079); the expected lists are unchanged.
 const ECHT = afgeleid(lees('.claude/gates.json'));
 
-test('de echte .claude/gates.json: voorReview is precies de lijst uit ADR 0046 punt 27', () => {
+test('the real .claude/gates.json: voorReview is exactly the list from ADR 0046 point 27', () => {
   const voorReview = ECHT.voorReview;
 
   // CHANGED (spec padtabel AC-10, ADR 0079, owner approval 2026-11-04): the floor gives four `.claude/` paths a row of
@@ -217,7 +217,7 @@ test.each([
   'e2e/**',
   'db/tests/**',
   'test/**',
-])('de echte voorReview bevat %s niet', (pad) => {
+])('the real voorReview does not contain %s', (pad) => {
   const voorReview = ECHT.voorReview;
 
   expect(Array.isArray(voorReview) ? voorReview : null).not.toContain(pad);
@@ -227,7 +227,7 @@ test.each([
 // are still not in gates, but (decision `eigenaar`) now do have the owner in CODEOWNERS (`eigenaarVan`, last pattern
 // wins).
 test.each(['src/api/app.ts', 'src/shared/permissions.ts'])(
-  'punt 18: %s staat niet in gates maar heeft in CODEOWNERS de eigenaar',
+  'point 18: %s is not in gates but has the owner in CODEOWNERS',
   (pad) => {
     const gates = ECHT.gates;
     const eigenaar = eersteGoedkeurder(lees('.claude/gates.json'));
@@ -253,7 +253,7 @@ const ALTIJD_VRAGEN = [
   'pnpm-lock.yaml',
 ];
 
-test('de echte repo: de Edit-regels in permissions.ask zijn gelijk aan altijdVragen en de spiegel is schoon', async () => {
+test('the real repo: the Edit rules in permissions.ask equal altijdVragen and the mirror is clean', async () => {
   const settings = lees('.claude/settings.json');
   const permissions = settings['permissions'];
   const ask =

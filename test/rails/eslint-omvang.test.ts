@@ -9,7 +9,7 @@ const SIZE_RULES = new Set(['max-lines-per-function', 'max-params', 'max-depth']
 
 async function sizeRules(filePath: string, code: string): Promise<string[]> {
   const [result] = await eslint.lintText(code, { filePath });
-  return (result?.messages ?? []).map((message) => message.ruleId ?? 'parse-fout').filter((id) => SIZE_RULES.has(id));
+  return (result?.messages ?? []).map((message) => message.ruleId ?? 'parse-error').filter((id) => SIZE_RULES.has(id));
 }
 
 function functionWithLines(lines: number): string {
@@ -17,23 +17,23 @@ function functionWithLines(lines: number): string {
 }
 
 test.each([
-  { name: '.ts: 60 regels mag', file: 'src/api/x.ts', code: functionWithLines(60), expected: [] },
+  { name: '.ts: 60 lines allowed', file: 'src/api/x.ts', code: functionWithLines(60), expected: [] },
   {
-    name: '.ts: 61 regels niet',
+    name: '.ts: 61 lines not',
     file: 'src/api/x.ts',
     code: functionWithLines(61),
     expected: ['max-lines-per-function'],
   },
-  { name: '.tsx: 120 regels mag', file: 'src/web/x.tsx', code: functionWithLines(120), expected: [] },
+  { name: '.tsx: 120 lines allowed', file: 'src/web/x.tsx', code: functionWithLines(120), expected: [] },
   {
-    name: '.tsx: 121 regels niet',
+    name: '.tsx: 121 lines not',
     file: 'src/web/x.tsx',
     code: functionWithLines(121),
     expected: ['max-lines-per-function'],
   },
-  { name: 'test: lengte geldt niet', file: 'src/api/x.test.ts', code: functionWithLines(200), expected: [] },
+  { name: 'test: length does not apply', file: 'src/api/x.test.ts', code: functionWithLines(200), expected: [] },
   {
-    name: 'scripts: ook daar',
+    name: 'scripts: there too',
     file: 'scripts/x.mjs',
     code: functionWithLines(61).replace(': number', ''),
     expected: ['max-lines-per-function'],
@@ -42,7 +42,7 @@ test.each([
   expect(await sizeRules(file, code)).toStrictEqual(expected);
 });
 
-test('max 3 parameters, ook in tests', async () => {
+test('max 3 parameters, also in tests', async () => {
   const code = 'export const f = (a: number, b: number, c: number, d: number): number => a + b + c + d;\n';
 
   expect(await sizeRules('src/api/x.ts', code)).toStrictEqual(['max-params']);
@@ -50,7 +50,7 @@ test('max 3 parameters, ook in tests', async () => {
   expect(await sizeRules('src/api/x.ts', code.replace(', d: number', '').replace(' + d', ''))).toStrictEqual([]);
 });
 
-test('max diepte 3', async () => {
+test('max depth 3', async () => {
   const deep =
     'export function f(a: boolean): void {\n  if (a) { if (a) { if (a) { if (a) { console.info(1); } } } }\n}\n';
   const ok = 'export function f(a: boolean): void {\n  if (a) { if (a) { if (a) { console.info(1); } } }\n}\n';

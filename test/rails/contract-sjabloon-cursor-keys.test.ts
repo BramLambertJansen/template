@@ -27,8 +27,8 @@ function eigenschap(letterlijk: ts.ObjectLiteralExpression, naam: string): ts.Ex
   return gevonden?.initializer;
 }
 
-describe('contractsjabloon (lijstpagina/AC-16)', () => {
-  test('defineListSearch krijgt cursorKeys met een niet-lege lijst voor nieuwste en oudste', () => {
+describe('contract template (lijstpagina/AC-16)', () => {
+  test('defineListSearch gets cursorKeys with a non-empty list for nieuwste and oudste', () => {
     const config = argumentVanDefineListSearch();
     expect(config).toBeDefined();
     if (config === undefined) return;

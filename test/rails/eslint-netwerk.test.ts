@@ -17,8 +17,8 @@ interface Melding {
 async function meldingenIn(filePath: string, code: string): Promise<Melding[]> {
   const [result] = await eslint.lintText(code, { filePath });
   return (result?.messages ?? [])
-    .map((message) => ({ ruleId: message.ruleId ?? 'parse-fout', message: message.message }))
-    .filter(({ ruleId }) => ruleId.startsWith('rails/') || ruleId === 'parse-fout');
+    .map((message) => ({ ruleId: message.ruleId ?? 'parse-error', message: message.message }))
+    .filter(({ ruleId }) => ruleId.startsWith('rails/') || ruleId === 'parse-error');
 }
 
 async function railsIn(filePath: string, code: string): Promise<string[]> {
@@ -62,7 +62,7 @@ const AC1: Fixture[] = [
     NETWERK,
   ),
   ...['node:http2', 'net', 'node:tls', 'dgram', 'undici', 'undici/agent'].map((module) =>
-    fixture(`AC-1: import uit '${module}'`, `import * as m from '${module}';\nexport const x = m;\n`, NETWERK),
+    fixture(`AC-1: import from '${module}'`, `import * as m from '${module}';\nexport const x = m;\n`, NETWERK),
   ),
   fixture(
     "AC-1: import nodemailer from 'nodemailer'",
@@ -103,13 +103,13 @@ const AC2: Fixture[] = [
   ),
   fixture("AC-2: import vm from 'vm'", "import vm from 'vm';\nexport const v = vm;\n", NETWERK),
   fixture(
-    'AC-2: dynamische data:-import',
+    'AC-2: dynamic data: import',
     "export const m = await import('data:text/javascript,export default 1');\n",
     NETWERK,
   ),
   // Addition to the spec: the static form of a data: import.
   fixture(
-    'AC-2: statische data:-import',
+    'AC-2: static data: import',
     "import x from 'data:text/javascript,export default 1';\nexport const y = x;\n",
     NETWERK,
   ),
@@ -168,45 +168,45 @@ const AC4: Fixture[] = [
 // netwerk-en-geheim-rails/AC-5: allowed forms.
 const AC5: Fixture[] = [
   fixture(
-    'AC-5: app.fetch en api.fetch',
+    'AC-5: app.fetch and api.fetch',
     'declare const app: { fetch: (r: Request) => Response };\ndeclare const api: typeof app;\n' +
       'declare const r: Request;\napp.fetch(r);\napi.fetch(r);\n',
     null,
   ),
   fixture(
-    'AC-5: eigenschap fetch in een objectliteral',
+    'AC-5: property fetch in an object literal',
     'declare const app: { fetch: (r: Request) => Response };\n' +
       'export const o = { fetch: async (r: Request) => app.fetch(r) };\n',
     null,
   ),
   fixture(
-    'AC-5: fetch in een interface',
+    'AC-5: fetch in an interface',
     'export interface F {\n  readonly fetch: (r: Request) => Response;\n}\n',
     null,
   ),
-  fixture('AC-5: methode fetch in een klasse', 'export class C {\n  fetch() {}\n}\n', null),
+  fixture('AC-5: method fetch in a class', 'export class C {\n  fetch() {}\n}\n', null),
   fixture('AC-5: type F = typeof fetch', 'export type F = typeof fetch;\n', null),
   fixture(
-    'AC-5: eigenschappen global en self',
+    'AC-5: properties global and self',
     'declare const re: RegExp;\ndeclare const x: { self: boolean };\nexport const ok = re.global || x.self;\n',
     null,
   ),
-  fixture('AC-5: sleutels global en self', 'export const o = { global: true, self: 1 };\n', null),
+  fixture('AC-5: keys global and self', 'export const o = { global: true, self: 1 };\n', null),
   fixture(
-    "AC-5: import type uit 'node:net'",
+    "AC-5: import type from 'node:net'",
     "import type { AddressInfo } from 'node:net';\nexport type A = AddressInfo;\n",
     null,
   ),
-  fixture("AC-5: export type uit 'node:net'", "export type { AddressInfo } from 'node:net';\n", null),
+  fixture("AC-5: export type from 'node:net'", "export type { AddressInfo } from 'node:net';\n", null),
   fixture(
     'AC-5: type P = Parameters<typeof globalThis.fetch>',
     'export type P = Parameters<typeof globalThis.fetch>;\n',
     null,
   ),
-  fixture('AC-5: abstracte methode fetch', 'export abstract class A {\n  abstract fetch(): void;\n}\n', null),
+  fixture('AC-5: abstract method fetch', 'export abstract class A {\n  abstract fetch(): void;\n}\n', null),
   fixture('AC-5: type C = WebSocket', 'export type C = WebSocket;\n', null),
   fixture('AC-5: interface W extends WebSocket', 'export interface W extends WebSocket {}\n', null),
-  fixture('AC-5: enum-lid fetch', 'export enum E {\n  fetch = 1,\n}\n', null),
+  fixture('AC-5: enum member fetch', 'export enum E {\n  fetch = 1,\n}\n', null),
 ];
 
 // netwerk-en-geheim-rails/AC-6: an inline type import loads the module under verbatimModuleSyntax.
@@ -229,8 +229,8 @@ const AC7: Fixture[] = [
     'src/core/api/http/serve.ts',
     'src/api/x.test.ts',
     'src/shared/x.int.test.ts',
-  ].map((file) => fixture(`AC-7: mag in ${file}`, NETWERK_CODE, [null, file])),
-  fixture('AC-7: rest van outbound/ valt onder de rail', NETWERK_CODE, [NETWERK, 'src/core/api/outbound/retry.ts']),
+  ].map((file) => fixture(`AC-7: allowed in ${file}`, NETWERK_CODE, [null, file])),
+  fixture('AC-7: rest of outbound/ falls under the rail', NETWERK_CODE, [NETWERK, 'src/core/api/outbound/retry.ts']),
   fixture('AC-7: nodemailer in smtp.ts', "import nodemailer from 'nodemailer';\nexport const n = nodemailer;\n", [
     null,
     'src/core/api/mail/smtp.ts',
@@ -252,23 +252,23 @@ const AC8: Fixture[] = [
   'api_token',
   'apiToken',
   'clientSecret',
-].map((sleutel) => fixture(`AC-8: ${sleutel} zonder secret()`, schema(`${sleutel}: z.string()`), [GEHEIM, ENV]));
+].map((sleutel) => fixture(`AC-8: ${sleutel} without secret()`, schema(`${sleutel}: z.string()`), [GEHEIM, ENV]));
 
 // Control: the same baseline with an ordinary key reports nothing, so the message above comes from the key.
 const AC8_BASIS: Fixture[] = [
-  fixture('AC-8: basis met NOT_A_KEY meldt niets', schema('NOT_A_KEY: z.string()'), [null, ENV]),
+  fixture('AC-8: baseline with NOT_A_KEY reports nothing', schema('NOT_A_KEY: z.string()'), [null, ENV]),
 ];
 
 // netwerk-en-geheim-rails/AC-9: circumvention of the key.
 const S_DECL = 'declare const s: (c: unknown) => z.ZodString;\n';
 const AC9: Fixture[] = [
-  fixture("AC-9: sleutel als string 'X_SECRET'", schema("'X_SECRET': z.string()"), [GEHEIM, ENV]),
-  fixture("AC-9: berekende sleutel ['X_SECRET']", schema("['X_SECRET']: z.string()"), [GEHEIM, ENV]),
-  fixture('AC-9: berekende template-sleutel', schema('[`X_SECRET`]: z.string()'), [GEHEIM, ENV]),
-  fixture('AC-9: spread van een objectliteral', schema('...{ X_SECRET: z.string() }'), [GEHEIM, ENV]),
+  fixture("AC-9: key as string 'X_SECRET'", schema("'X_SECRET': z.string()"), [GEHEIM, ENV]),
+  fixture("AC-9: computed key ['X_SECRET']", schema("['X_SECRET']: z.string()"), [GEHEIM, ENV]),
+  fixture('AC-9: computed template key', schema('[`X_SECRET`]: z.string()'), [GEHEIM, ENV]),
+  fixture('AC-9: spread of an object literal', schema('...{ X_SECRET: z.string() }'), [GEHEIM, ENV]),
   fixture('AC-9: secret(ctx).optional()', schema('X_TOKEN: secret(ctx).optional()'), [GEHEIM, ENV]),
-  fixture('AC-9: andere functie s(ctx)', schema('X_TOKEN: s(ctx)', S_DECL), [GEHEIM, ENV]),
-  fixture('AC-9: controle: s(ctx) onder een gewone sleutel meldt niets', schema('PORT: s(ctx)', S_DECL), [null, ENV]),
+  fixture('AC-9: other function s(ctx)', schema('X_TOKEN: s(ctx)', S_DECL), [GEHEIM, ENV]),
+  fixture('AC-9: control: s(ctx) under an ordinary key reports nothing', schema('PORT: s(ctx)', S_DECL), [null, ENV]),
 ];
 
 // netwerk-en-geheim-rails/AC-10: an own secret.
@@ -278,7 +278,7 @@ const AC10: Fixture[] = [
   fixture('AC-10: function secret() {}', `${ZOD}export function secret() {}\n`, [GEHEIM, ENV]),
   fixture('AC-10: parameter secret', `${ZOD}export const f = (secret: unknown) => 1;\n`, [GEHEIM, ENV]),
   fixture(
-    'AC-10: destructuring naar secret',
+    'AC-10: destructuring to secret',
     `${ZOD}declare const x: { secret: unknown };\nexport const { secret } = x;\n`,
     [GEHEIM, ENV],
   ),
@@ -306,11 +306,11 @@ const DECLS =
   'declare const k: z.ZodString;\ndeclare const f: (v: unknown) => unknown;\n';
 const AC11: Fixture[] = [
   fixture(
-    "AC-11: import uit '#shared/limits.ts'",
+    "AC-11: import from '#shared/limits.ts'",
     schema(VELD, "import { x } from '#shared/limits.ts';\nexport const l = x;\n"),
     [GEHEIM, ENV],
   ),
-  fixture("AC-11: import type uit './x.ts'", schema(VELD, "import type { X } from './x.ts';\nexport type Y = X;\n"), [
+  fixture("AC-11: import type from './x.ts'", schema(VELD, "import type { X } from './x.ts';\nexport type Y = X;\n"), [
     GEHEIM,
     ENV,
   ]),
@@ -329,10 +329,10 @@ const AC11: Fixture[] = [
     'z.record(k, s)',
     'z.looseObject({})',
   ].map((expressie) =>
-    fixture(`AC-11: verbreding ${expressie}`, schema(VELD, `${DECLS}export const v = ${expressie};\n`), [GEHEIM, ENV]),
+    fixture(`AC-11: widening ${expressie}`, schema(VELD, `${DECLS}export const v = ${expressie};\n`), [GEHEIM, ENV]),
   ),
   fixture(
-    'AC-11: controle: basis met declaraties en z.object({}) meldt niets',
+    'AC-11: control: baseline with declarations and z.object({}) reports nothing',
     schema(VELD, `${DECLS}export const v = z.object({});\n`),
     [null, ENV],
   ),
@@ -343,9 +343,9 @@ const GOED_SCHEMA =
   `${ENV_IMPORTS}export const e = readEnv((ctx) => z.object({ PARTNER_API_KEY: secret(ctx, { minBytes: 48 }), ` +
   'PORT: z.number().default(1), TOKEN_TTL: z.number(), tokenTtl: z.number() }));\n';
 const AC12: Fixture[] = [
-  fixture('AC-12: secret(ctx, …) en gewone velden', GOED_SCHEMA, [null, ENV]),
+  fixture('AC-12: secret(ctx, …) and ordinary fields', GOED_SCHEMA, [null, ENV]),
   fixture(
-    'AC-12: destructuring van API_TOKEN',
+    'AC-12: destructuring of API_TOKEN',
     'declare const env: { API_TOKEN: string };\nexport const { API_TOKEN } = env;\n',
     [null, ENV],
   ),
@@ -355,7 +355,7 @@ const AC12: Fixture[] = [
     [null, 'src/core/api/env.ts'],
   ),
   fixture(
-    'AC-12: X_TOKEN buiten env.ts',
+    'AC-12: X_TOKEN outside env.ts',
     "import { z } from 'zod';\nexport const s = z.object({ X_TOKEN: z.string() });\n",
     [null, API],
   ),
@@ -382,14 +382,14 @@ test.each([
 // netwerk-en-geheim-rails/AC-14: the messages name the right helper and rule.
 test.each([
   {
-    name: 'AC-14: melding van rails/netwerk-api',
+    name: 'AC-14: message of rails/netwerk-api',
     file: API,
     code: "export const r = await fetch('x');\n",
     rule: NETWERK,
     teksten: ['integrations.client', 'R-CODE-12'],
   },
   {
-    name: 'AC-14: melding van rails/geheim',
+    name: 'AC-14: message of rails/geheim',
     file: ENV,
     code: schema('PARTNER_TOKEN: z.string()'),
     rule: GEHEIM,
@@ -407,7 +407,7 @@ test.each([
 
 // netwerk-en-geheim-rails/AC-13: the current zone gives no message from either rail (regression; pnpm lint proves the
 // same on the whole repo).
-test('netwerk-en-geheim-rails/AC-13: huidige zone zonder melding van rails/netwerk-api of rails/geheim', async () => {
+test('netwerk-en-geheim-rails/AC-13: current zone without a message from rails/netwerk-api or rails/geheim', async () => {
   const zone = [
     'src/api/**/*.{ts,tsx}',
     'src/core/api/**/*.{ts,tsx}',

@@ -65,34 +65,34 @@ const berichten = (uitslag: { key: string; message: string }[]) => uitslag.map((
 
 const GELDIG = { paden: { 'payments/**': { schrijven: 'voorReview', besluit: 'besluit-pr' } } };
 
-describe('app-padtabel/AC-4 een geldig app-bestand', () => {
-  test('app-padtabel/AC-4: groen als .claude/settings.json (ask) en CODEOWNERS kloppen', async () => {
+describe('app-padtabel/AC-4 a valid app file', () => {
+  test('app-padtabel/AC-4: green when .claude/settings.json (ask) and CODEOWNERS match', async () => {
     const uitslag = await lijst({ app: GELDIG, ask: NIEUW_ALTIJD_VRAGEN });
 
     expect(appMeldingen(uitslag)).toEqual([]);
     expect(uitslag.filter((v) => /^docs:(?:gates-app|spiegel|paden|schrijfrecht):/.test(v.key))).toEqual([]);
   });
 
-  test('app-padtabel/AC-4: een $comment naast paden is toegestaan', async () => {
-    const uitslag = await lijst({ app: { $comment: 'onze betaalmodule', ...GELDIG } });
+  test('app-padtabel/AC-4: a $comment beside paden is allowed', async () => {
+    const uitslag = await lijst({ app: { $comment: 'our payments module', ...GELDIG } });
 
     expect(appMeldingen(uitslag)).toEqual([]);
   });
 
-  test('app-padtabel/AC-4: CODEOWNERS zonder de app-rij is rood (docs:spiegel:codeowners)', async () => {
+  test('app-padtabel/AC-4: CODEOWNERS without the app row is red (docs:spiegel:codeowners)', async () => {
     const uitslag = await lijst({ app: GELDIG, codeownersMetApp: false });
 
     expect(uitslag.map((v) => v.key)).toContain('docs:spiegel:codeowners');
     expect(berichten(uitslag).join('\n')).toContain('payments');
   });
 
-  test('app-padtabel/AC-4: zonder app-bestand zijn er geen meldingen over het app-bestand en is CODEOWNERS groen', async () => {
+  test('app-padtabel/AC-4: without an app file there are no reports about the app file and CODEOWNERS is green', async () => {
     const uitslag = await lijst({});
 
     expect(uitslag.filter((v) => /^docs:(?:gates-app|spiegel|paden|schrijfrecht):/.test(v.key))).toEqual([]);
   });
 
-  test('app-padtabel/AC-4: een app-bestand dat niet getrackt is, telt niet (ook niet als het ongeldig is)', async () => {
+  test('app-padtabel/AC-4: an app file that is not tracked does not count (not even when it is invalid)', async () => {
     const uitslag = await lijst({
       app: { paden: { 'src/core/**': { besluit: 'agent' } }, merge: 'x' },
       getrackt: false,
@@ -104,9 +104,9 @@ describe('app-padtabel/AC-4 een geldig app-bestand', () => {
   });
 });
 
-describe('app-padtabel/AC-4 de vorm van het bestand', () => {
-  test.each(['merge', 'autoRunner', 'schrijfrecht', 'onderhoud', 'goedkeurders', 'template', 'testpaden', 'onbekend'])(
-    'app-padtabel/AC-4: onbekende sleutel %s is rood',
+describe('app-padtabel/AC-4 the shape of the file', () => {
+  test.each(['merge', 'autoRunner', 'schrijfrecht', 'onderhoud', 'goedkeurders', 'template', 'testpaden', 'unknown'])(
+    'app-padtabel/AC-4: unknown key %s is red',
     async (sleutel) => {
       const uitslag = await lijst({ app: { ...GELDIG, [sleutel]: 'x' } });
 
@@ -118,11 +118,11 @@ describe('app-padtabel/AC-4 de vorm van het bestand', () => {
   );
 
   test.each([
-    { naam: 'een lijst', app: { paden: [] } },
-    { naam: 'een tekst', app: { paden: 'x' } },
+    { naam: 'a list', app: { paden: [] } },
+    { naam: 'a text', app: { paden: 'x' } },
     { naam: 'null', app: { paden: null } },
-    { naam: 'afwezig', app: { $comment: 'leeg' } },
-  ])('app-padtabel/AC-4: paden is $naam: paden is geen object', async ({ app }) => {
+    { naam: 'absent', app: { $comment: 'empty' } },
+  ])('app-padtabel/AC-4: paden is $naam: paden is no object', async ({ app }) => {
     const uitslag = await lijst({ app });
 
     expect(berichten(uitslag)).toContain(`${MELDING}paden is no object`);
@@ -130,13 +130,13 @@ describe('app-padtabel/AC-4 de vorm van het bestand', () => {
   });
 });
 
-describe('app-padtabel/AC-4 de rijregels (gelijk aan die van .claude/gates.json)', () => {
+describe('app-padtabel/AC-4 the row rules (equal to those of .claude/gates.json)', () => {
   test.each([
-    { naam: 'een onbekende kolom', rij: { kolom: 'gate' }, melding: 'unknown key kolom' },
-    { naam: 'een onbekende waarde voor schrijven', rij: { schrijven: 'zwaar' }, melding: 'unknown value zwaar' },
-    { naam: 'een onbekende waarde voor besluit', rij: { besluit: 'iedereen' }, melding: 'unknown value iedereen' },
-    { naam: 'een rij zonder kolom', rij: {}, melding: 'row without a column' },
-  ])('app-padtabel/AC-4: $naam is rood', async ({ rij, melding }) => {
+    { naam: 'an unknown column', rij: { kolom: 'gate' }, melding: 'unknown key kolom' },
+    { naam: 'an unknown value for schrijven', rij: { schrijven: 'heavy' }, melding: 'unknown value heavy' },
+    { naam: 'an unknown value for besluit', rij: { besluit: 'everyone' }, melding: 'unknown value everyone' },
+    { naam: 'a row without a column', rij: {}, melding: 'row without a column' },
+  ])('app-padtabel/AC-4: $naam is red', async ({ rij, melding }) => {
     const uitslag = await lijst({ app: { paden: { 'payments/**': rij } } });
 
     expect(berichten(uitslag)).toContain(`${MELDING}paden.payments/**: ${melding}`);
@@ -145,13 +145,13 @@ describe('app-padtabel/AC-4 de rijregels (gelijk aan die van .claude/gates.json)
     );
   });
 
-  test('app-padtabel/AC-4: een sleutel !x/** is rood', async () => {
+  test('app-padtabel/AC-4: a key !x/** is red', async () => {
     const uitslag = await lijst({ app: { paden: { '!x/**': { schrijven: 'gate' } } } });
 
     expect(berichten(uitslag)).toContain(`${MELDING}paden.!x/**: a glob does not start with !`);
   });
 
-  test('app-padtabel/AC-4: twee keer dezelfde sleutel in de ruwe tekst is rood', async () => {
+  test('app-padtabel/AC-4: the same key twice in the raw text is red', async () => {
     const tekst = [
       '{',
       '  "paden": {',
@@ -166,9 +166,9 @@ describe('app-padtabel/AC-4 de rijregels (gelijk aan die van .claude/gates.json)
   });
 });
 
-describe('app-padtabel/AC-4 wat een app-rij niet mag', () => {
+describe('app-padtabel/AC-4 what an app row may not do', () => {
   test.each([{ rij: { schrijven: 'altijdVragen', besluit: 'besluit-pr' } }, { rij: { schrijven: 'altijdVragen' } }])(
-    'app-padtabel/AC-4: altijdVragen ($rij) kan alleen in de template',
+    'app-padtabel/AC-4: altijdVragen ($rij) is possible only in the template',
     async ({ rij }) => {
       const uitslag = await lijst({ app: { paden: { 'payments/**': rij } } });
 
@@ -178,14 +178,14 @@ describe('app-padtabel/AC-4 wat een app-rij niet mag', () => {
     },
   );
 
-  test('app-padtabel/AC-4: besluit agent kan alleen in de template, ook zonder schrijven', async () => {
+  test('app-padtabel/AC-4: besluit agent is possible only in the template, also without schrijven', async () => {
     const uitslag = await lijst({ app: { paden: { 'payments/**': { besluit: 'agent' } } } });
 
     expect(berichten(uitslag)).toContain(`${MELDING}paden.payments/**: besluit agent is possible only in the template`);
   });
 
   test.each(['gate', 'voorReview'])(
-    'app-padtabel/AC-4: schrijven %s met besluit agent: alleen de agent-regel, niet de samenhangregel van de template',
+    'app-padtabel/AC-4: schrijven %s with besluit agent: only the agent rule, not the coherence rule of the template',
     async (schrijven) => {
       const uitslag = await lijst({ app: { paden: { 'payments/**': { schrijven, besluit: 'agent' } } } });
       const meldingen = berichten(appMeldingen(uitslag));
@@ -195,7 +195,7 @@ describe('app-padtabel/AC-4 wat een app-rij niet mag', () => {
     },
   );
 
-  test('app-padtabel/AC-4: een glob die al in .claude/gates.json staat, is rood (scherp aan met een eigen glob)', async () => {
+  test('app-padtabel/AC-4: a glob that is already in .claude/gates.json is red (narrow it with an own glob)', async () => {
     const uitslag = await lijst({ app: { paden: { 'src/core/**': { besluit: 'besluit-pr' } } } });
 
     expect(berichten(uitslag)).toContain(
@@ -203,7 +203,7 @@ describe('app-padtabel/AC-4 wat een app-rij niet mag', () => {
     );
   });
 
-  test('app-padtabel/AC-2: dezelfde glob in template en app is rood met staat al in .claude/gates.json', async () => {
+  test('app-padtabel/AC-2: the same glob in template and app is red with is already in .claude/gates.json', async () => {
     const uitslag = await lijst({ app: { paden: { '.claude/**': {}, 'docs/adr/**': { schrijven: 'voorReview' } } } });
 
     expect(berichten(uitslag)).toEqual(
@@ -214,7 +214,7 @@ describe('app-padtabel/AC-4 wat een app-rij niet mag', () => {
     );
   });
 
-  test('app-padtabel/AC-4: een app-bestand in de template zelf (onderhoud.repository) is rood', async () => {
+  test('app-padtabel/AC-4: an app file in the template itself (onderhoud.repository) is red', async () => {
     const gates = { ...nieuw(), onderhoud: { repository: 'acme/template' } };
     const uitslag = await lijst({ gates, app: GELDIG });
 
@@ -223,15 +223,15 @@ describe('app-padtabel/AC-4 wat een app-rij niet mag', () => {
     );
   });
 
-  test('app-padtabel/AC-4: zonder onderhoud.repository (een app) is dezelfde melding er niet', async () => {
+  test('app-padtabel/AC-4: without onderhoud.repository (an app) the same report is absent', async () => {
     const uitslag = await lijst({ app: GELDIG });
 
     expect(berichten(uitslag).filter((m) => m.includes('exists in the template itself'))).toEqual([]);
   });
 });
 
-describe('app-padtabel/AC-4 de spiegels en het schrijfrecht op het samengevoegde object', () => {
-  test('app-padtabel/AC-4: een app-rij die het schrijfrecht van een rol overlapt, is rood (padtabel/AC-8)', async () => {
+describe('app-padtabel/AC-4 the mirrors and the write access on the merged object', () => {
+  test('app-padtabel/AC-4: an app row that overlaps the write access of a role is red (padtabel/AC-8)', async () => {
     const gates = { ...nieuw(), schrijfrecht: { ...object(nieuw()['schrijfrecht']), architect: ['payments/**'] } };
     const uitslag = await lijst({ gates, app: { paden: { 'payments/**': { schrijven: 'gate' } } } });
 
@@ -242,14 +242,14 @@ describe('app-padtabel/AC-4 de spiegels en het schrijfrecht op het samengevoegde
     ).toHaveLength(1);
   });
 
-  test('app-padtabel/AC-4: zonder app-rij is dat schrijfrecht van de architect geen overlap', async () => {
+  test('app-padtabel/AC-4: without an app row that write access of the architect is no overlap', async () => {
     const gates = { ...nieuw(), schrijfrecht: { ...object(nieuw()['schrijfrecht']), architect: ['payments/**'] } };
     const uitslag = await lijst({ gates });
 
-    expect(berichten(uitslag).filter((m) => m.includes('schrijfrecht van architect'))).toEqual([]);
+    expect(berichten(uitslag).filter((m) => m.includes('schrijfrecht of architect'))).toEqual([]);
   });
 
-  test('app-padtabel/AC-4: een app-glob die CODEOWNERS niet kan uitdrukken, meldt .claude/gates.app.json en niet .claude/gates.json', async () => {
+  test('app-padtabel/AC-4: an app glob that CODEOWNERS cannot express reports .claude/gates.app.json and not .claude/gates.json', async () => {
     const glob = 'payments/[ab]/**';
     const uitslag = await lijst({
       app: { paden: { [glob]: { schrijven: 'voorReview', besluit: 'besluit-pr' } } },
@@ -261,7 +261,7 @@ describe('app-padtabel/AC-4 de spiegels en het schrijfrecht op het samengevoegde
     expect(lijstTekst.filter((m) => m.includes(`.claude/gates.json: paden.${glob}:`))).toEqual([]);
   });
 
-  test('app-padtabel/AC-4: een glob die CODEOWNERS niet kan uitdrukken in gates.json blijft .claude/gates.json melden', async () => {
+  test('app-padtabel/AC-4: a glob that CODEOWNERS cannot express in gates.json keeps reporting .claude/gates.json', async () => {
     const gates = nieuw({ ...nieuwePaden(), 'payments/[ab]/**': { schrijven: 'voorReview' } });
     const uitslag = await lijst({ gates });
 
@@ -270,11 +270,11 @@ describe('app-padtabel/AC-4 de spiegels en het schrijfrecht op het samengevoegde
   });
 });
 
-describe('app-padtabel/AC-6 de vloer in check-docs', () => {
+describe('app-padtabel/AC-6 the floor in check-docs', () => {
   const GLOB = '.claude/gates.app.json';
   const metPaden = (paden: Record<string, unknown>) => JSON.stringify(nieuw(paden));
 
-  test('app-padtabel/AC-6: zonder de rij .claude/gates.app.json is check-docs rood', async () => {
+  test('app-padtabel/AC-6: without the row .claude/gates.app.json check-docs is red', async () => {
     const paden = Object.fromEntries(Object.entries(nieuwePaden()).filter(([glob]) => glob !== GLOB));
     const uitslag = await docsViolations(repo({ gatesTekst: metPaden(paden) }));
 
@@ -285,7 +285,7 @@ describe('app-padtabel/AC-6 de vloer in check-docs', () => {
     ['voorReview', 'besluit-pr'],
     ['altijdVragen', 'eigenaar'],
     ['gate', 'besluit-pr'],
-  ])('app-padtabel/AC-6: de rij met %s en %s is lager dan de vloer: rood', async (schrijven, besluit) => {
+  ])('app-padtabel/AC-6: the row with %s and %s is below the floor: red', async (schrijven, besluit) => {
     const uitslag = await docsViolations(
       repo({ gatesTekst: metPaden({ ...nieuwePaden(), [GLOB]: { schrijven, besluit } }) }),
     );
@@ -293,7 +293,7 @@ describe('app-padtabel/AC-6 de vloer in check-docs', () => {
     expect(berichten(uitslag)).toContain(`${PADEN}${GLOB}: floor: needs altijdVragen and besluit-pr`);
   });
 
-  test('app-padtabel/AC-6: de vloer telt alleen een eigen rij: .claude/** met altijdVragen dekt het app-bestand niet', async () => {
+  test('app-padtabel/AC-6: the floor counts only an own row: .claude/** with altijdVragen does not cover the app file', async () => {
     const rest = Object.fromEntries(Object.entries(nieuwePaden()).filter(([glob]) => glob !== GLOB));
     const paden = { ...rest, '.claude/**': { schrijven: 'altijdVragen', besluit: 'besluit-pr' } };
     const uitslag = await docsViolations(repo({ gatesTekst: metPaden(paden) }));
@@ -301,13 +301,13 @@ describe('app-padtabel/AC-6 de vloer in check-docs', () => {
     expect(berichten(uitslag)).toContain(`${PADEN}${GLOB}: floor: needs altijdVragen and besluit-pr`);
   });
 
-  test('app-padtabel/AC-6: met de rij is de vloer groen', async () => {
+  test('app-padtabel/AC-6: with the row the floor is green', async () => {
     const uitslag = await docsViolations(repo({ gatesTekst: metPaden(nieuwePaden()) }));
 
     expect(berichten(uitslag).filter((m) => m.includes('floor'))).toEqual([]);
   });
 
-  test('app-padtabel/AC-6: de Edit-ask mist de regel voor het app-bestand: spiegelmelding (docs:spiegel:ask:.claude/gates.app.json)', async () => {
+  test('app-padtabel/AC-6: the Edit ask lacks the rule for the app file: mirror report (docs:spiegel:ask:.claude/gates.app.json)', async () => {
     const ask = NIEUW_ALTIJD_VRAGEN.filter((glob) => glob !== GLOB);
     const uitslag = await docsViolations(repo({ gatesTekst: metPaden(nieuwePaden()), ask }));
 
@@ -315,8 +315,8 @@ describe('app-padtabel/AC-6 de vloer in check-docs', () => {
   });
 });
 
-describe('app-padtabel/AC-5 zonder app-bestand verandert check-docs niet', () => {
-  test('app-padtabel/AC-5: de fixture zonder app-bestand heeft geen enkele melding met .claude/gates.app.json en geen docs:gates-app-sleutel', async () => {
+describe('app-padtabel/AC-5 without an app file check-docs does not change', () => {
+  test('app-padtabel/AC-5: the fixture without an app file has no report at all with .claude/gates.app.json and no docs:gates-app key', async () => {
     const uitslag = await lijst({});
 
     expect(

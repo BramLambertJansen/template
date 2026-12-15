@@ -47,22 +47,22 @@ function importsOf(code: string): Import[] {
 
 const fromCore = importsOf(source).filter(({ from }) => from.startsWith('#core/') || from.includes('/core/'));
 
-describe('create-server/AC-1: src/api/server.ts importeert uit core alleen runServer', () => {
-  test.each(FORBIDDEN)('create-server/AC-1: de tekst van src/api/server.ts bevat %s niet', (token) => {
+describe('create-server/AC-1: src/api/server.ts imports only runServer from core', () => {
+  test.each(FORBIDDEN)('create-server/AC-1: the text of src/api/server.ts does not contain %s', (token) => {
     expect(source).not.toContain(token);
   });
 
-  test('create-server/AC-1: elke import uit core is precies { runServer } uit #core/api/server.ts', () => {
+  test('create-server/AC-1: every import from core is exactly { runServer } from #core/api/server.ts', () => {
     expect(fromCore).toStrictEqual([{ from: '#core/api/server.ts', names: ['runServer'] }]);
   });
 
-  test('create-server/AC-1: het bestand roept runServer aan met await', () => {
+  test('create-server/AC-1: the file calls runServer with await', () => {
     expect(source).toMatch(/^await runServer\(/m);
   });
 });
 
-describe('create-server/AC-1: de importlezer van deze test', () => {
-  test('leest namen, type-importen en aliassen uit de importregels', () => {
+describe('create-server/AC-1: the import reader of this test', () => {
+  test('reads names, type imports and aliases from the import lines', () => {
     const code =
       "import { a, type B as C } from '#core/x.ts';\nimport type { D } from '../core/y.ts';\nimport e from './z.ts';\n";
 

@@ -16,8 +16,8 @@ const eslint = new ESLint({ cwd: process.cwd(), overrideConfig: [tseslint.config
 async function meldingen(filePath: string, code: string): Promise<{ ruleId: string; message: string }[]> {
   const [result] = await eslint.lintText(code, { filePath });
   return (result?.messages ?? [])
-    .map((message) => ({ ruleId: message.ruleId ?? 'parse-fout', message: message.message }))
-    .filter(({ ruleId }) => ruleId.startsWith('rails/') || ruleId === 'parse-fout');
+    .map((message) => ({ ruleId: message.ruleId ?? 'parse-error', message: message.message }))
+    .filter(({ ruleId }) => ruleId.startsWith('rails/') || ruleId === 'parse-error');
 }
 
 async function railsIn(filePath: string, code: string): Promise<string[]> {
@@ -68,61 +68,61 @@ const LOGIN = [
 
 const AC1: Fixture[] = [
   {
-    name: 'AC-1 zonder beforeLoad',
+    name: 'AC-1 without beforeLoad',
     file: ROUTE,
     code: `import { createFileRoute } from '@tanstack/react-router';\nexport const Route = createFileRoute('/_app/x')({ component: X });\n`,
     rule: 'rails/route-guard',
   },
   {
-    name: 'AC-1 eigen beforeLoad zonder guard',
+    name: 'AC-1 own beforeLoad without guard',
     file: ROUTE,
     code: route('{ beforeLoad: async () => {}, component: X }'),
     rule: 'rails/route-guard',
   },
   {
-    name: 'AC-1 guard(p) zonder tekstliteral',
+    name: 'AC-1 guard(p) without a text literal',
     file: ROUTE,
     code: route('{ beforeLoad: guard(p), component: X }'),
     rule: 'rails/route-guard',
   },
   {
-    name: 'AC-1 guard() zonder permissie',
+    name: 'AC-1 guard() without a permission',
     file: ROUTE,
     code: route('{ beforeLoad: guard(), component: X }'),
     rule: 'rails/route-guard',
   },
   {
-    name: "AC-1 guard('a', 'b') met twee argumenten",
+    name: "AC-1 guard('a', 'b') with two arguments",
     file: ROUTE,
     code: route("{ beforeLoad: guard('a', 'b'), component: X }"),
     rule: 'rails/route-guard',
   },
   {
-    name: "AC-1 other('a') in plaats van guard",
+    name: "AC-1 other('a') instead of guard",
     file: ROUTE,
     code: route("{ beforeLoad: other('a'), component: X }"),
     rule: 'rails/route-guard',
   },
   {
-    name: "AC-1 beforeLoad met can('a') in plaats van guard",
+    name: "AC-1 beforeLoad with can('a') instead of guard",
     file: ROUTE,
     code: route("{ beforeLoad: async () => can('a'), component: X }"),
     rule: 'rails/route-guard',
   },
   {
-    name: 'AC-1 de opties als variabele',
+    name: 'AC-1 the options as a variable',
     file: ROUTE,
     code: `${IMPORTS}const opts = ${MET_GUARD};\nexport const Route = createFileRoute('/_app/x')(opts);\n`,
     rule: 'rails/route-guard',
   },
   {
-    name: 'AC-1 randgeval: guard in een eigen functie is geweigerd, schrijf hem inline',
+    name: 'AC-1 edge case: guard in an own function is refused, write it inline',
     file: ROUTE,
     code: route("{ beforeLoad: (c) => guard('a')(c), component: X }"),
     rule: 'rails/route-guard',
   },
   {
-    name: 'AC-1 randgeval: spread zwijgt als beforeLoad: guard met tekst er letterlijk staat',
+    name: 'AC-1 edge case: spread stays silent when beforeLoad: guard with text is there literally',
     file: ROUTE,
     code: route("{ ...base, beforeLoad: guard('a') }"),
     rule: null,
@@ -132,31 +132,31 @@ const AC1: Fixture[] = [
 const OPTIES_GOED = "createFileRoute('/_app/x')({ beforeLoad: guard('a'), component: X })";
 const AC2: Fixture[] = [
   {
-    name: 'AC-2 eigen guard als const',
+    name: 'AC-2 own guard as const',
     file: ROUTE,
     code: `import { createFileRoute } from '@tanstack/react-router';\nconst guard = (p: string) => async () => {};\nexport const Route = ${OPTIES_GOED};\n`,
     rule: 'rails/route-guard',
   },
   {
-    name: 'AC-2 eigen guard als function',
+    name: 'AC-2 own guard as function',
     file: ROUTE,
     code: `import { createFileRoute } from '@tanstack/react-router';\nfunction guard() {}\nexport const Route = ${OPTIES_GOED};\n`,
     rule: 'rails/route-guard',
   },
   {
-    name: "AC-2 guard uit '#web/lib/other.ts'",
+    name: "AC-2 guard from '#web/lib/other.ts'",
     file: ROUTE,
     code: `import { createFileRoute } from '@tanstack/react-router';\nimport { guard } from '#web/lib/other.ts';\nexport const Route = ${OPTIES_GOED};\n`,
     rule: 'rails/route-guard',
   },
   {
-    name: "AC-2 guard uit '../../lib/session.ts' (relatief)",
+    name: "AC-2 guard from '../../lib/session.ts' (relative)",
     file: ROUTE,
     code: `import { createFileRoute } from '@tanstack/react-router';\nimport { guard } from '../../lib/session.ts';\nexport const Route = ${OPTIES_GOED};\n`,
     rule: 'rails/route-guard',
   },
   {
-    name: "AC-2 een andere export als guard (`other as guard`) uit '#web/lib/session.ts'",
+    name: "AC-2 another export as guard (`other as guard`) from '#web/lib/session.ts'",
     file: ROUTE,
     code: `import { createFileRoute } from '@tanstack/react-router';\nimport { other as guard } from '#web/lib/session.ts';\nexport const Route = ${OPTIES_GOED};\n`,
     rule: 'rails/route-guard',
@@ -164,39 +164,39 @@ const AC2: Fixture[] = [
 ];
 
 const AC3: Fixture[] = [
-  { name: 'AC-3 uitnodiging-inhoud in _app/x.tsx', file: ROUTE, code: UITNODIGING, rule: 'rails/route-guard' },
+  { name: 'AC-3 invitation content in _app/x.tsx', file: ROUTE, code: UITNODIGING, rule: 'rails/route-guard' },
   {
-    name: 'AC-3 uitnodiging-inhoud in login/index.tsx',
+    name: 'AC-3 invitation content in login/index.tsx',
     file: 'src/web/routes/login/index.tsx',
     code: UITNODIGING,
     rule: 'rails/route-guard',
   },
   {
-    name: 'AC-3 uitnodiging-inhoud in uitnodiging-nieuw.tsx',
+    name: 'AC-3 invitation content in uitnodiging-nieuw.tsx',
     file: 'src/web/routes/uitnodiging-nieuw.tsx',
     code: UITNODIGING,
     rule: 'rails/route-guard',
   },
   {
-    name: 'AC-3 mag: login.tsx zonder guard',
+    name: 'AC-3 allowed: login.tsx without guard',
     file: 'src/web/routes/login.tsx',
     code: LOGIN,
     rule: null,
   },
   {
-    name: 'AC-3 mag: uitnodiging.tsx zonder guard',
+    name: 'AC-3 allowed: uitnodiging.tsx without guard',
     file: 'src/web/routes/uitnodiging.tsx',
     code: UITNODIGING,
     rule: null,
   },
   {
-    name: 'AC-3 mag: __root.tsx zoals hij nu is',
+    name: 'AC-3 allowed: __root.tsx as it is now',
     file: 'src/web/routes/__root.tsx',
     code: lees('src/web/routes/__root.tsx'),
     rule: null,
   },
   {
-    name: 'AC-3 mag: -delen/x.tsx met alleen een component (geen createFileRoute)',
+    name: 'AC-3 allowed: -delen/x.tsx with only a component (no createFileRoute)',
     file: 'src/web/routes/-delen/x.tsx',
     code: 'export function X() {\n  return null;\n}\n',
     rule: null,
@@ -204,9 +204,9 @@ const AC3: Fixture[] = [
 ];
 
 const AC4: Fixture[] = [
-  { name: 'AC-4 mag: guard met tekstliteral uit session.ts', file: ROUTE, code: route(MET_GUARD), rule: null },
+  { name: 'AC-4 allowed: guard with a text literal from session.ts', file: ROUTE, code: route(MET_GUARD), rule: null },
   {
-    name: 'AC-4 mag: met validateSearch en loaderDeps erbij',
+    name: 'AC-4 allowed: with validateSearch and loaderDeps added',
     file: ROUTE,
     code: route(
       "{ beforeLoad: guard('accounts:read'), validateSearch: (s) => s, loaderDeps: ({ search }) => search, component: X }",
@@ -217,37 +217,37 @@ const AC4: Fixture[] = [
 
 const AC5: Fixture[] = [
   {
-    name: 'AC-5 createRouter zonder defaultErrorComponent',
+    name: 'AC-5 createRouter without defaultErrorComponent',
     file: 'src/web/lib/x.ts',
     code: "import { createRouter } from '@tanstack/react-router';\nexport const r = createRouter({ routeTree });\n",
     rule: 'rails/router',
   },
   {
-    name: 'AC-5 createRouter met defaultErrorComponent: undefined',
+    name: 'AC-5 createRouter with defaultErrorComponent: undefined',
     file: 'src/web/lib/x.ts',
     code: "import { createRouter } from '@tanstack/react-router';\nexport const r = createRouter({ routeTree, defaultErrorComponent: undefined });\n",
     rule: 'rails/router',
   },
   {
-    name: 'AC-5 createRouter met de opties als variabele',
+    name: 'AC-5 createRouter with the options as a variable',
     file: 'src/web/lib/x.ts',
     code: "import { createRouter } from '@tanstack/react-router';\nexport const r = createRouter(opts);\n",
     rule: 'rails/router',
   },
   ...['false', 'null', 'undefined'].map((waarde): Fixture => ({
-    name: `AC-5 een route met errorComponent: ${waarde}`,
+    name: `AC-5 a route with errorComponent: ${waarde}`,
     file: ROUTE,
     code: route(`{ beforeLoad: guard('accounts:read'), errorComponent: ${waarde}, component: X }`),
     rule: 'rails/router',
   })),
   {
-    name: 'AC-5 mag: src/web/lib/router.ts zoals hij nu is',
+    name: 'AC-5 allowed: src/web/lib/router.ts as it is now',
     file: 'src/web/lib/router.ts',
     code: lees('src/web/lib/router.ts'),
     rule: null,
   },
   {
-    name: 'AC-5 mag: createRouter({ routeTree }) in een test',
+    name: 'AC-5 allowed: createRouter({ routeTree }) in a test',
     file: 'src/web/lib/x.test.tsx',
     code: "import { createRouter } from '@tanstack/react-router';\nexport const r = createRouter({ routeTree });\n",
     rule: null,
@@ -257,7 +257,7 @@ const AC5: Fixture[] = [
 const AC6: Fixture[] = [
   ...['createRoute', 'createLazyRoute', 'createLazyFileRoute'].flatMap((naam) => [
     {
-      name: `AC-6 ${naam} in een feature`,
+      name: `AC-6 ${naam} in a feature`,
       file: 'src/web/features/a/x.tsx',
       code: `import { ${naam} } from '@tanstack/react-router';\nexport const r = ${naam}('/x');\n`,
       rule: 'rails/router' as const,
@@ -270,13 +270,13 @@ const AC6: Fixture[] = [
     },
   ]),
   {
-    name: 'AC-6 rr.createRoute via een namespace-import',
+    name: 'AC-6 rr.createRoute via a namespace import',
     file: 'src/web/features/a/x.tsx',
     code: "import * as rr from '@tanstack/react-router';\nexport const r = rr.createRoute({});\n",
     rule: 'rails/router',
   },
   {
-    name: 'AC-6 mag: createRoute in een test',
+    name: 'AC-6 allowed: createRoute in a test',
     file: 'src/web/features/a/x.test.tsx',
     code: "import { createRoute } from '@tanstack/react-router';\nexport const r = createRoute({});\n",
     rule: null,
@@ -327,7 +327,7 @@ const STORES = [
 ];
 const AC8: Fixture[] = [
   ...STORES.map((bron): Fixture => ({
-    name: `AC-8 import uit ${bron}`,
+    name: `AC-8 import from ${bron}`,
     file: 'src/web/features/a/x.tsx',
     code: `import { s } from '${bron}';\nexport const v = s;\n`,
     rule: 'rails/web-globaal',
@@ -339,7 +339,7 @@ const AC8: Fixture[] = [
     rule: 'rails/web-globaal',
   },
   {
-    name: 'AC-8 import() van zustand',
+    name: 'AC-8 import() of zustand',
     file: 'src/web/features/a/x.tsx',
     code: "export const m = await import('zustand');\n",
     rule: 'rails/web-globaal',
@@ -348,37 +348,37 @@ const AC8: Fixture[] = [
 
 const AC9: Fixture[] = [
   {
-    name: 'AC-9 mag: een media-query in tekst',
+    name: 'AC-9 allowed: a media query in text',
     file: 'src/web/features/a/x.tsx',
     code: "export const css = '@media (min-width: 640px)';\n",
     rule: null,
   },
   {
-    name: 'AC-9 mag: userAgentLabel als naam',
+    name: 'AC-9 allowed: userAgentLabel as a name',
     file: 'src/web/features/a/x.tsx',
     code: "export const userAgentLabel = 'x';\n",
     rule: null,
   },
   {
-    name: 'AC-9 mag: thisMobile bevat isMobile alleen midden in de naam',
+    name: 'AC-9 allowed: thisMobile holds isMobile only in the middle of the name',
     file: 'src/web/features/a/x.tsx',
     code: 'export const thisMobile = 1;\n',
     rule: null,
   },
   {
-    name: 'AC-9 mag: session.userAgent (ander object dan navigator)',
+    name: 'AC-9 allowed: session.userAgent (another object than navigator)',
     file: 'src/web/features/a/x.tsx',
     code: "const session = { userAgent: 'x' };\nexport const v = session.userAgent;\n",
     rule: null,
   },
   {
-    name: 'AC-9 mag: useQuery uit @tanstack/react-query in queries.ts',
+    name: 'AC-9 allowed: useQuery from @tanstack/react-query in queries.ts',
     file: 'src/web/features/a/queries.ts',
     code: "import { useQuery } from '@tanstack/react-query';\nexport const q = useQuery;\n",
     rule: null,
   },
   {
-    name: 'AC-9 mag: navigator.userAgent buiten de web-zone (src/api)',
+    name: 'AC-9 allowed: navigator.userAgent outside the web zone (src/api)',
     file: 'src/api/x.ts',
     code: 'export const v = navigator.userAgent;\n',
     rule: null,
@@ -396,21 +396,21 @@ test.each([...AC1, ...AC2, ...AC3, ...AC4, ...AC5, ...AC6, ...AC7, ...AC8, ...AC
 // CHANGED (english-conversion-expand/AC-30): the ids in the lint messages are resolved through ruleId
 test.each([
   {
-    name: 'AC-1 rails/route-guard meldt de letterlijke tekst',
+    name: 'AC-1 rails/route-guard reports the literal text',
     file: ROUTE,
     code: route('{ component: X }'),
     rule: 'rails/route-guard',
     message: `Every screen route in src/web/routes sets \`beforeLoad: guard('<permissie>')\` in createFileRoute(…)({ … }), with guard from '#web/lib/session.ts' (${ruleId('R-WEB-01')}, ${ruleId('R-EXC-03')}); exception only login.tsx and uitnodiging.tsx.`,
   },
   {
-    name: 'AC-5 rails/router meldt de letterlijke tekst',
+    name: 'AC-5 rails/router reports the literal text',
     file: 'src/web/lib/x.ts',
     code: 'export const r = createRouter({ routeTree });\n',
     rule: 'rails/router',
     message: `Routes only as a file route in src/web/routes (no createRoute, createLazyRoute or createLazyFileRoute); createRouter sets defaultErrorComponent and a route does not switch errorComponent off (${ruleId('R-WEB-01')}).`,
   },
   {
-    name: 'AC-7 rails/web-globaal meldt de letterlijke tekst',
+    name: 'AC-7 rails/web-globaal reports the literal text',
     file: 'src/web/features/a/x.tsx',
     code: 'export const v = navigator.userAgent;\n',
     rule: 'rails/web-globaal',
@@ -430,7 +430,7 @@ function bestandenOnder(map: string): string[] {
   });
 }
 
-test('proza-checks/AC-13 elke route onder src/web/routes voldoet aan de drie regels', async () => {
+test('proza-checks/AC-13 every route under src/web/routes complies with the three rules', async () => {
   const bestanden = bestandenOnder('src/web/routes').filter((pad) => !pad.endsWith('routeTree.gen.ts'));
   expect(bestanden.length).toBeGreaterThan(0);
 

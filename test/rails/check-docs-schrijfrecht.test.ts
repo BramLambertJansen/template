@@ -52,14 +52,14 @@ async function schrijfrechtOf(root: string) {
   return (await docsViolations(root)).filter((violation) => violation.key.includes('schrijfrecht'));
 }
 
-test('docs: ["docs/**"] overlapt met gate-paden → schending, met de rol in het bericht', async () => {
+test('docs: ["docs/**"] overlaps with gate paths → violation, with the role in the message', async () => {
   const found = await overlaps({ docs: ['docs/**'] });
 
   expect(found.length).toBeGreaterThan(0);
   expect(found.every((violation) => violation.message.includes('docs'))).toBe(true);
 });
 
-test('de nieuwe expliciete docs-lijst → geen schending', async () => {
+test('the new explicit docs list → no violation', async () => {
   const docs = [
     'docs/reviews/**',
     'docs/operations/**',
@@ -72,13 +72,13 @@ test('de nieuwe expliciete docs-lijst → geen schending', async () => {
   expect(await overlaps({ docs })).toStrictEqual([]);
 });
 
-test('uitzonderingen: architect → docs/adr/** en tester → testpaden geven geen schending', async () => {
+test('exceptions: architect → docs/adr/** and tester → testpaden give no violation', async () => {
   const found = await overlaps({ architect: ['docs/adr/**'], tester: ['test/**'] });
 
   expect(found).toStrictEqual([]);
 });
 
-test('een andere rol op docs/adr/** of de tester op een gate buiten de testpaden → schending', async () => {
+test('another role on docs/adr/** or the tester on a gate outside the test paths → violation', async () => {
   const docsOnAdr = await overlaps({ docs: ['docs/adr/**'] });
   const testerOnScripts = await overlaps({ tester: ['test/**', 'scripts/**'] });
 
@@ -92,7 +92,7 @@ const withRealGates = (schrijfrecht: Record<string, string[]>) =>
   schrijfrechtOf(repoWith({ gates: REAL_GATES, testpaden: REAL_TESTPADEN, schrijfrecht }));
 
 test.each([['test/**'], ['e2e/**']])(
-  'docs (of een verzonnen rol) met %s → schending (map-gate uit testpaden telt mee)',
+  'docs (or an invented role) with %s → violation (directory gate from testpaden counts)',
   async (glob) => {
     const found = await withRealGates({ docs: [glob], verzonnen: [glob] });
 
@@ -101,21 +101,21 @@ test.each([['test/**'], ['e2e/**']])(
   },
 );
 
-test('tester met test/** en e2e/** → geen schending (testpaden-uitzondering)', async () => {
+test('tester with test/** and e2e/** → no violation (testpaden exception)', async () => {
   expect(await withRealGates({ tester: ['test/**', 'e2e/**'] })).toStrictEqual([]);
 });
 
 // REGRESSION (may already pass): docs/reviews/** against gate **/*.test.* is the reason for the exception.
-test('docs met docs/reviews/** tegen gate **/*.test.* → geen schending', async () => {
+test('docs with docs/reviews/** against gate **/*.test.* → no violation', async () => {
   expect(await withRealGates({ docs: ['docs/reviews/**'] })).toStrictEqual([]);
 });
 
 // COVERAGE (may already pass).
-test('architect met docs/specs/** en docs/adr/** → geen schending', async () => {
+test('architect with docs/specs/** and docs/adr/** → no violation', async () => {
   expect(await withRealGates({ architect: ['docs/specs/**', 'docs/adr/**'] })).toStrictEqual([]);
 });
 
-test('architect met scripts/** → wel een schending', async () => {
+test('architect with scripts/** → a violation indeed', async () => {
   const found = await withRealGates({ architect: ['docs/specs/**', 'scripts/**'] });
 
   expect(found.map((violation) => violation.key)).toStrictEqual(['docs:schrijfrecht:architect:scripts/**:scripts/**']);
@@ -132,7 +132,7 @@ test.each([
   expect(globsOverlap(left, right)).toBe(expected);
 });
 
-test('de echte .claude/gates.json geeft 0 schrijfrecht-schendingen (regressie)', async () => {
+test('the real .claude/gates.json gives 0 schrijfrecht violations (regression)', async () => {
   const found = await schrijfrechtOf(repoWith(readFileSync('.claude/gates.json', 'utf8')));
 
   expect(found).toStrictEqual([]);

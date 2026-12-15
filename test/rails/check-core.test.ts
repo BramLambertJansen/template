@@ -46,7 +46,7 @@ function templateUpdate(root: string): void {
   git(root, 'switch', '-q', 'werk');
 }
 
-test('een app-wijziging buiten src/core is groen', () => {
+test('an app change outside src/core is green', () => {
   const root = repo();
   schrijf(root, 'src/web/app.ts', 'export const app = 2;\n');
   commit(root, 'app');
@@ -54,25 +54,25 @@ test('een app-wijziging buiten src/core is groen', () => {
   expect(coreFouten(root, REFS)).toStrictEqual([]);
 });
 
-test('een commit die src/core wijzigt faalt', () => {
+test('a commit that changes src/core fails', () => {
   const root = repo();
   schrijf(root, 'src/core/a.ts', 'export const a = 99;\n');
-  commit(root, 'core aanpassen');
+  commit(root, 'change core');
 
   const fouten = coreFouten(root, REFS);
   expect(fouten).toHaveLength(1);
   expect(fouten[0]).toContain('changes src/core/ outside a template merge');
 });
 
-test('een nieuw bestand in src/core faalt ook', () => {
+test('a new file in src/core fails too', () => {
   const root = repo();
   schrijf(root, 'src/core/b.ts', 'export const b = 1;\n');
-  commit(root, 'core uitbreiden');
+  commit(root, 'extend core');
 
   expect(coreFouten(root, REFS)).toHaveLength(1);
 });
 
-test('een zuivere template-merge is groen', () => {
+test('a pure template merge is green', () => {
   const root = repo();
   templateUpdate(root);
   // --no-ff: as in an app, where main has its own commits and the merge is never a fast-forward.
@@ -81,35 +81,35 @@ test('een zuivere template-merge is groen', () => {
   expect(coreFouten(root, REFS)).toStrictEqual([]);
 });
 
-test('een template-merge met een eigen core-wijziging in de merge zelf faalt', () => {
+test('a template merge with an own core change in the merge itself fails', () => {
   const root = repo();
   templateUpdate(root);
   git(root, 'merge', '-q', '--no-commit', '--no-ff', 'tmpl');
   schrijf(root, 'src/core/a.ts', 'export const a = 3;\n');
-  commit(root, 'merge template met eigen core-wijziging');
+  commit(root, 'merge template with own core change');
 
   const fouten = coreFouten(root, REFS);
   expect(fouten).toHaveLength(1);
   expect(fouten[0]).toContain('the merge changes src/core/ itself');
 });
 
-test('een template-merge plus een losse core-commit faalt op die commit', () => {
+test('a template merge plus a separate core commit fails on that commit', () => {
   const root = repo();
   templateUpdate(root);
   git(root, 'merge', '-q', '--no-edit', 'tmpl');
   schrijf(root, 'src/core/a.ts', 'export const a = 4;\n');
-  commit(root, 'core na de merge');
+  commit(root, 'core after the merge');
 
   const fouten = coreFouten(root, REFS);
   expect(fouten).toHaveLength(1);
   expect(fouten[0]).toContain('outside a template merge');
 });
 
-test('een merge van een andere branch die src/core wijzigt faalt', () => {
+test('a merge of another branch that changes src/core fails', () => {
   const root = repo();
   git(root, 'switch', '-q', '-c', 'ander', 'main');
   schrijf(root, 'src/core/a.ts', 'export const a = 5;\n');
-  commit(root, 'core op een andere branch');
+  commit(root, 'core on another branch');
   git(root, 'switch', '-q', 'werk');
   schrijf(root, 'src/web/app.ts', 'export const app = 3;\n');
   commit(root, 'app');
@@ -119,7 +119,7 @@ test('een merge van een andere branch die src/core wijzigt faalt', () => {
   expect(fouten.some((fout) => fout.includes('not in template/main or main'))).toBe(true);
 });
 
-test('een merge van main die een eerdere template-merge meebrengt is groen', () => {
+test('a merge of main that brings an earlier template merge along is green', () => {
   const root = repo();
   schrijf(root, 'src/web/app.ts', 'export const app = 4;\n');
   commit(root, 'app');
@@ -132,7 +132,7 @@ test('een merge van main die een eerdere template-merge meebrengt is groen', () 
   expect(coreFouten(root, REFS)).toStrictEqual([]);
 });
 
-test('een onleesbare template/main faalt dicht', () => {
+test('an unreadable template/main fails closed', () => {
   const root = repo();
 
   const fouten = coreFouten(root, { ...REFS, template: 'refs/guard/template' });
@@ -141,24 +141,24 @@ test('een onleesbare template/main faalt dicht', () => {
 });
 
 test.each([
-  ['{ "onderhoud": { "repository": "Eigenaar/template" } }', 'eigenaar/TEMPLATE', true],
-  ['{ "onderhoud": { "repository": "Eigenaar/template" } }', 'eigenaar/meldpunt', false],
-  ['{ "gates": [] }', 'eigenaar/template', false],
-  ['{ "onderhoud": "Eigenaar/template" }', 'eigenaar/template', false],
+  ['{ "onderhoud": { "repository": "Owner/template" } }', 'owner/TEMPLATE', true],
+  ['{ "onderhoud": { "repository": "Owner/template" } }', 'owner/helpdesk', false],
+  ['{ "gates": [] }', 'owner/template', false],
+  ['{ "onderhoud": "Owner/template" }', 'owner/template', false],
 ])('isTemplateRepo(%s, %s) is %s', (json, repository, verwacht) => {
   expect(isTemplateRepo(json, repository)).toBe(verwacht);
 });
 
-test('check-core staat alleen in de template uit, niet in een hernoemde app', () => {
+test('check-core is off only in the template, not in a renamed app', () => {
   const gates = readFileSync(path.join(import.meta.dirname, '../../.claude/gates.json'), 'utf8');
   const pkg: unknown = JSON.parse(readFileSync(path.join(import.meta.dirname, '../../package.json'), 'utf8'));
   const template = typeof pkg === 'object' && pkg !== null && 'name' in pkg && pkg.name === 'app-template';
 
   expect(isTemplateRepo(gates, 'BramLambertJansen/template')).toBe(template);
-  expect(isTemplateRepo(gates, 'eigenaar/app')).toBe(false);
+  expect(isTemplateRepo(gates, 'owner/app')).toBe(false);
 });
 
-test('een orphan-commit met eigen src/core, daarna gemerged met main, faalt', () => {
+test('an orphan commit with its own src/core, then merged with main, fails', () => {
   const root = repo();
   git(root, 'switch', '-q', '--orphan', 'los');
   schrijf(root, 'src/core/a.ts', 'export const a = 66;\n');
@@ -171,7 +171,7 @@ test('een orphan-commit met eigen src/core, daarna gemerged met main, faalt', ()
   expect(fouten.some((fout) => fout.includes('without a parent'))).toBe(true);
 });
 
-test('een octopus-merge die src/core wijzigt faalt', () => {
+test('an octopus merge that changes src/core fails', () => {
   const root = repo();
   templateUpdate(root);
   git(root, 'switch', '-q', '-c', 'derde', 'main');
@@ -186,15 +186,15 @@ test('een octopus-merge die src/core wijzigt faalt', () => {
   expect(fouten.some((fout) => fout.includes('outside a template merge'))).toBe(true);
 });
 
-test('src/core verwijderen faalt', () => {
+test('removing src/core fails', () => {
   const root = repo();
   git(root, 'rm', '-q', '-r', 'src/core');
-  commit(root, 'core weg');
+  commit(root, 'core gone');
 
   expect(coreFouten(root, REFS)).toHaveLength(1);
 });
 
-test('een merge met omgedraaide ouders (template eerst) en een schone app-branch is groen', () => {
+test('a merge with swapped parents (template first) and a clean app branch is green', () => {
   const root = repo();
   schrijf(root, 'src/web/app.ts', 'export const app = 5;\n');
   commit(root, 'app');

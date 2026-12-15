@@ -12,7 +12,7 @@ function fixture(naam: string): string[] {
   return secdefRegels([{ naam, sql: readFileSync(path.join(FIXTURES, naam), 'utf8') }]);
 }
 
-test('goed: search_path leeg, namen met schema, eigenaar app_definer (ook een SQL-standaard-body)', () => {
+test('good: search_path empty, names with a schema, owner app_definer (also an SQL-standard body)', () => {
   expect(fixture('goed.sql')).toStrictEqual([]);
 });
 
@@ -79,7 +79,7 @@ test.each([
   expect(fixture(naam)).toStrictEqual(fouten);
 });
 
-test('elke fixture behalve goed.sql faalt (een nieuwe fixture zonder test valt op)', () => {
+test('every fixture except goed.sql fails (a new fixture without a test stands out)', () => {
   const bestanden = readdirSync(FIXTURES).filter((naam) => naam.endsWith('.sql'));
 
   expect(bestanden.filter((naam) => (naam === 'goed.sql') === fixture(naam).length > 0)).toStrictEqual([]);
@@ -91,7 +91,7 @@ const CREATE = `create function app.f() returns boolean
 alter function app.f() owner to app_definer;
 `;
 
-test('create or replace in een latere migratie houdt de eigenaar; een latere andere eigenaar faalt', () => {
+test('create or replace in a later migration keeps the owner; a later other owner fails', () => {
   const replace =
     "create or replace function app.f() returns boolean\n  language sql security definer set search_path = ''\n  as $$ select false $$;\n";
 
@@ -111,7 +111,7 @@ test('create or replace in een latere migratie houdt de eigenaar; een latere and
   ]);
 });
 
-test('security definer zetten via alter function faalt', () => {
+test('setting security definer through alter function fails', () => {
   expect(
     secdefRegels([
       { naam: '1.sql', sql: CREATE },
@@ -122,7 +122,7 @@ test('security definer zetten via alter function faalt', () => {
   ]);
 });
 
-test('een overload van een security definer-functie faalt, in beide volgordes en over migraties heen; na een drop niet', () => {
+test('an overload of a security definer function fails, in both orders and across migrations; after a drop it does not', () => {
   const plain = 'create function app.f(p text) returns boolean language sql return true;\n';
   const plainInt = 'create function app.f(p integer) returns boolean language sql return true;\n';
   const secdef = `create or replace function app.f(p text) returns boolean
@@ -156,7 +156,7 @@ alter function app.f(text) owner to app_definer;
   ).toStrictEqual([]);
 });
 
-test('de migraties in db/migrations zijn groen, en zonder `owner to app_definer` niet', () => {
+test('the migrations in db/migrations are green, and without `owner to app_definer` they are not', () => {
   expect(secdefFouten()).toStrictEqual([]);
 
   const dir = 'db/migrations';
@@ -222,12 +222,12 @@ function viewFixture(naam: string): string[] {
   return viewRegels([{ naam, sql: readFileSync(path.join(VIEW_FIXTURES, naam), 'utf8') }]);
 }
 
-test('elke view-fixture behalve view-goed.sql faalt (een nieuwe fixture zonder test valt op)', () => {
+test('every view fixture except view-goed.sql fails (a new fixture without a test stands out)', () => {
   const bestanden = readdirSync(VIEW_FIXTURES).filter((naam) => naam.endsWith('.sql'));
   expect(bestanden.filter((naam) => (naam === 'view-goed.sql') === viewFixture(naam).length > 0)).toStrictEqual([]);
 });
 
-test('view goed: definer-view met barrier, actor-filter, namen met schema en eigenaar; invoker-view hoeft niets', () => {
+test('view good: definer view with barrier, actor filter, names with a schema and owner; an invoker view needs nothing', () => {
   expect(viewFixture('view-goed.sql')).toStrictEqual([]);
 });
 
@@ -324,11 +324,11 @@ test.each([
       'db/migrations/view-union.sql:1: app.v combines selects (union, except or intersect): the check cannot see whether every branch has an actor filter; split the view or use security_invoker',
     ],
   ],
-])('view fout: %s', (naam, verwacht) => {
+])('view wrong: %s', (naam, verwacht) => {
   expect(viewFixture(naam)).toStrictEqual(verwacht);
 });
 
-test('app.accounts in de echte migraties is groen, en zonder `owner to app_definer` niet', () => {
+test('app.accounts in the real migrations is green, and without `owner to app_definer` it is not', () => {
   const dir = 'db/migrations';
   const migraties = readdirSync(dir)
     .filter((naam) => naam.endsWith('.sql'))

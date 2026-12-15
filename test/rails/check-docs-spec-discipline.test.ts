@@ -8,8 +8,8 @@ import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 // Spec discipline: an open question may not be in an approved or built spec (`:open-vraag`),
 // and a prescribed shape path must exist as long as the spec is not fully built (`:vorm`, ADR 0104).
 const SPEC = 'docs/specs/demo.md';
-const OPEN = '- **OV-1 ⚠ open** — Welke limiet? A; B.';
-const BESLOTEN = '- **OV-2 ✅ besloten** — Limiet is 10.';
+const OPEN = '- **OV-1 ⚠ open** — Which limit? A; B.';
+const BESLOTEN = '- **OV-2 ✅ decided** — Limit is 10.';
 
 function spec(opties: {
   status: string;
@@ -24,7 +24,7 @@ function spec(opties: {
   const kop = opties.openKop ?? '## Open vragen';
   const open = opties.open === undefined ? [] : [kop, '', ...opties.open, ''];
   const vorm = opties.vorm === undefined ? [] : ['## Kopieer de vorm van', '', ...opties.vorm, ''];
-  const hergebruik = opties.hergebruik === false ? [] : ['## Hergebruik en UX', '', 'Bestaande kitcomponenten.', ''];
+  const hergebruik = opties.hergebruik === false ? [] : ['## Hergebruik en UX', '', 'Existing kit components.', ''];
   const randgeval = opties.randgeval === undefined ? [] : ['## Randgevallen', '', opties.randgeval, ''];
   return [
     '---',
@@ -39,7 +39,7 @@ function spec(opties: {
     ...open,
     '## Acceptatiecriteria',
     '',
-    opties.acceptatie ?? 'Tekst.',
+    opties.acceptatie ?? 'Text.',
     '',
     ...vorm,
     ...(opties.na ?? []),
@@ -66,101 +66,101 @@ async function keys(files: Record<string, string>, suffix: string): Promise<stri
 const openVraag = (files: Record<string, string>) => keys(files, ':open-vraag');
 const vorm = (files: Record<string, string>) => keys(files, ':vorm');
 
-test.each(['goedgekeurd', 'gebouwd'])('open vraag bij status %s: overtreding', async (status) => {
+test.each(['goedgekeurd', 'gebouwd'])('open question with status %s: violation', async (status) => {
   expect(await openVraag({ [SPEC]: spec({ status, open: [OPEN] }) })).toStrictEqual([`docs:${SPEC}:open-vraag`]);
 });
 
-test('meerdere open vragen geven hooguit één overtreding', async () => {
-  const open = [OPEN, '- **OV-3 ⚠ open** — Nog een vraag; X; Y.'];
+test('several open questions give at most one violation', async () => {
+  const open = [OPEN, '- **OV-3 ⚠ open** — Another question; X; Y.'];
   expect(await openVraag({ [SPEC]: spec({ status: 'goedgekeurd', open }) })).toStrictEqual([`docs:${SPEC}:open-vraag`]);
 });
 
-test.each(['voorstel', 'vervallen'])('open vraag bij status %s: geen overtreding', async (status) => {
+test.each(['voorstel', 'vervallen'])('open question with status %s: no violation', async (status) => {
   expect(await openVraag({ [SPEC]: spec({ status, open: [OPEN] }) })).toStrictEqual([]);
 });
 
-test('een besloten vraag bij goedgekeurd: geen overtreding', async () => {
+test('a decided question with goedgekeurd: no violation', async () => {
   expect(await openVraag({ [SPEC]: spec({ status: 'goedgekeurd', open: [BESLOTEN] }) })).toStrictEqual([]);
 });
 
-test('open vraag naast een besloten vraag bij goedgekeurd: overtreding', async () => {
+test('open question beside a decided question with goedgekeurd: violation', async () => {
   expect(await openVraag({ [SPEC]: spec({ status: 'goedgekeurd', open: [BESLOTEN, OPEN] }) })).toStrictEqual([
     `docs:${SPEC}:open-vraag`,
   ]);
 });
 
-test('"⚠ open" buiten de sectie Open vragen: geen overtreding', async () => {
-  const randgeval = '- Bij een leeg veld ⚠ open: wat tonen we?';
+test('"⚠ open" outside the section Open vragen: no violation', async () => {
+  const randgeval = '- On an empty field ⚠ open: what do we show?';
   expect(await openVraag({ [SPEC]: spec({ status: 'goedgekeurd', randgeval, open: [BESLOTEN] }) })).toStrictEqual([]);
 });
 
-test('een spec zonder sectie Open vragen: geen overtreding', async () => {
+test('a spec without a section Open vragen: no violation', async () => {
   expect(await openVraag({ [SPEC]: spec({ status: 'goedgekeurd' }) })).toStrictEqual([]);
 });
 
-test('een sjabloonbestand met underscore wordt niet getoetst op open vragen', async () => {
+test('a template file with an underscore is not checked for open questions', async () => {
   expect(await openVraag({ 'docs/specs/_demo.md': spec({ status: 'goedgekeurd', open: [OPEN] }) })).toStrictEqual([]);
 });
 
-test.each(['voorstel', 'goedgekeurd'])('een ontbrekend vorm-pad bij status %s: overtreding', async (status) => {
-  const tekst = spec({ status, vorm: ['- `src/api/routes/bestaat-niet.ts` — gouden pad.'] });
+test.each(['voorstel', 'goedgekeurd'])('a missing shape path with status %s: violation', async (status) => {
+  const tekst = spec({ status, vorm: ['- `src/api/routes/bestaat-niet.ts` — golden path.'] });
   expect(await vorm({ [SPEC]: tekst })).toStrictEqual([`docs:${SPEC}:vorm`]);
 });
 
-test('meerdere ontbrekende vorm-paden geven hooguit één overtreding', async () => {
+test('several missing shape paths give at most one violation', async () => {
   const tekst = spec({ status: 'goedgekeurd', vorm: ['- `src/a/weg.ts`', '- `src/b/ook-weg.ts`'] });
   expect(await vorm({ [SPEC]: tekst })).toStrictEqual([`docs:${SPEC}:vorm`]);
 });
 
-test('een ontbrekend vorm-pad bij status vervallen: geen overtreding', async () => {
+test('a missing shape path with status vervallen: no violation', async () => {
   const tekst = spec({ status: 'vervallen', vorm: ['- `src/api/routes/bestaat-niet.ts`'] });
   expect(await vorm({ [SPEC]: tekst })).toStrictEqual([]);
 });
 
 // ADR 0104: `:vorm` applies until the spec is fully built (every live own AC named by a test file).
 const VORM_WEG = ['- `src/api/routes/bestaat-niet.ts`'];
-const eenAc = '- **demo/AC-1** — Gegeven iets, dan dit.';
-const tweeAcs = `${eenAc}\n- **demo/AC-2** — Gegeven iets anders, dan dat.`;
+const eenAc = '- **demo/AC-1** — Given something, then this.';
+const tweeAcs = `${eenAc}\n- **demo/AC-2** — Given something else, then that.`;
 
-test('een ontbrekend vorm-pad bij een goedgekeurde spec waarvan elk AC gebouwd is: geen overtreding', async () => {
+test('a missing shape path in an approved spec whose every AC is built: no violation', async () => {
   const tekst = spec({ status: 'goedgekeurd', vorm: VORM_WEG, acceptatie: tweeAcs });
   const tests = "test('demo/AC-1: a', () => {});\ntest('demo/AC-2: b', () => {});\n";
   expect(await vorm({ [SPEC]: tekst, 'test/demo.test.ts': tests })).toStrictEqual([]);
 });
 
-test('een oude status: gebouwd leest als goedgekeurd: volledig gebouwd geen overtreding, zonder test wel', async () => {
+test('an old status: gebouwd reads as goedgekeurd: fully built no violation, without a test one', async () => {
   const tekst = spec({ status: 'gebouwd', vorm: VORM_WEG, acceptatie: eenAc });
   expect(await vorm({ [SPEC]: tekst, 'test/demo.test.ts': "test('demo/AC-1: a', () => {});\n" })).toStrictEqual([]);
   expect(await vorm({ [SPEC]: tekst })).toStrictEqual([`docs:${SPEC}:vorm`]);
 });
 
-test('een ontbrekend vorm-pad bij een deels gebouwde spec (1 van 2 AC): overtreding', async () => {
+test('a missing shape path in a partly built spec (1 of 2 AC): violation', async () => {
   const tekst = spec({ status: 'goedgekeurd', vorm: VORM_WEG, acceptatie: tweeAcs });
   expect(await vorm({ [SPEC]: tekst, 'test/demo.test.ts': "test('demo/AC-1: a', () => {});\n" })).toStrictEqual([
     `docs:${SPEC}:vorm`,
   ]);
 });
 
-test('een bestaand vorm-pad: geen overtreding', async () => {
-  const tekst = spec({ status: 'goedgekeurd', vorm: ['- `src/api/routes/users.ts` — gouden pad.'] });
+test('an existing shape path: no violation', async () => {
+  const tekst = spec({ status: 'goedgekeurd', vorm: ['- `src/api/routes/users.ts` — golden path.'] });
   expect(await vorm({ [SPEC]: tekst })).toStrictEqual([]);
 });
 
-test('een spec zonder sectie Kopieer de vorm van: geen overtreding', async () => {
+test('a spec without a section Kopieer de vorm van: no violation', async () => {
   expect(await vorm({ [SPEC]: spec({ status: 'goedgekeurd' }) })).toStrictEqual([]);
 });
 
-test('een backtick-token dat geen pad is, wordt genegeerd', async () => {
-  const tekst = spec({ status: 'goedgekeurd', vorm: ['- Gebruik `defineRoute` en `src/api/routes/users.ts`.'] });
+test('a backtick token that is no path is ignored', async () => {
+  const tekst = spec({ status: 'goedgekeurd', vorm: ['- Use `defineRoute` and `src/api/routes/users.ts`.'] });
   expect(await vorm({ [SPEC]: tekst })).toStrictEqual([]);
 });
 
-test('een ontbrekend pad naast een bestaand pad: overtreding', async () => {
-  const tekst = spec({ status: 'goedgekeurd', vorm: ['- `src/api/routes/users.ts` en `src/api/routes/weg.ts`'] });
+test('a missing path beside an existing path: violation', async () => {
+  const tekst = spec({ status: 'goedgekeurd', vorm: ['- `src/api/routes/users.ts` and `src/api/routes/weg.ts`'] });
   expect(await vorm({ [SPEC]: tekst })).toStrictEqual([`docs:${SPEC}:vorm`]);
 });
 
-test('beide overtredingen komen naast de bestaande hergebruik-check voor', async () => {
+test('both violations occur beside the existing reuse check', async () => {
   const tekst = spec({
     status: 'goedgekeurd',
     hergebruik: false,
@@ -172,66 +172,66 @@ test('beide overtredingen komen naast de bestaande hergebruik-check voor', async
   expect(violations).toContain(`docs:${SPEC}:vorm`);
 });
 
-test('"⚠ open" in een sectie na Open vragen: geen overtreding', async () => {
+test('"⚠ open" in a section after Open vragen: no violation', async () => {
   const tekst = spec({
     status: 'goedgekeurd',
     open: [BESLOTEN],
-    acceptatie: '- Bij een leeg veld ⚠ open: wat tonen we?',
+    acceptatie: '- On an empty field ⚠ open: what do we show?',
   });
   expect(await openVraag({ [SPEC]: tekst })).toStrictEqual([]);
 });
 
-test('een ontbrekend pad in een sectie na Kopieer de vorm van: geen overtreding', async () => {
-  const na = ['## Voorbeelden', '', '- `src/api/routes/weg.ts`', ''];
+test('a missing path in a section after Kopieer de vorm van: no violation', async () => {
+  const na = ['## Examples', '', '- `src/api/routes/weg.ts`', ''];
   const tekst = spec({ status: 'voorstel', vorm: ['- `src/api/routes/users.ts`'], na });
   expect(await vorm({ [SPEC]: tekst })).toStrictEqual([]);
 });
 
-test('een open vraag onder een ###-subkop in Open vragen: overtreding', async () => {
-  const open = ['### Limieten', '', OPEN];
+test('an open question under a ### subheading in Open vragen: violation', async () => {
+  const open = ['### Limits', '', OPEN];
   expect(await openVraag({ [SPEC]: spec({ status: 'goedgekeurd', open }) })).toStrictEqual([`docs:${SPEC}:open-vraag`]);
 });
 
-test('de kop "Open vragen voor de eigenaar" telt als sectie Open vragen', async () => {
+test('the heading "Open vragen voor de eigenaar" counts as the section Open vragen', async () => {
   const tekst = spec({ status: 'goedgekeurd', openKop: '## Open vragen voor de eigenaar', open: [OPEN] });
   expect(await openVraag({ [SPEC]: tekst })).toStrictEqual([`docs:${SPEC}:open-vraag`]);
 });
 
 // Changed (PR fix/werkstraat-review-klein): the whole section counts, also a line without a bullet.
-test('een regel met ⚠ open zonder opsommingsteken telt ook als open vraag', async () => {
-  const uitleg = 'Een vraag zonder aanbeveling krijgt ⚠ open en blokkeert goedgekeurd.';
+test('a line with ⚠ open without a bullet also counts as an open question', async () => {
+  const uitleg = 'A question without a recommendation gets ⚠ open and blocks approval.';
   expect(await openVraag({ [SPEC]: spec({ status: 'goedgekeurd', open: [uitleg, '', BESLOTEN] }) })).toStrictEqual([
     `docs:${SPEC}:open-vraag`,
   ]);
 });
 
-test('een lijstitem met ⚠ open naast een uitlegregel: overtreding', async () => {
-  const uitleg = 'Een vraag zonder aanbeveling krijgt ⚠ open en blokkeert goedgekeurd.';
-  const open = [uitleg, '', BESLOTEN, '- **OV-2 ⚠ open** — Welke tekst? A; B.'];
+test('a list item with ⚠ open beside an explanation line: violation', async () => {
+  const uitleg = 'A question without a recommendation gets ⚠ open and blocks approval.';
+  const open = [uitleg, '', BESLOTEN, '- **OV-2 ⚠ open** — Which text? A; B.'];
   expect(await openVraag({ [SPEC]: spec({ status: 'goedgekeurd', open }) })).toStrictEqual([`docs:${SPEC}:open-vraag`]);
 });
 
-test('een vorm-pad met regelnummer naar een ontbrekend bestand: overtreding', async () => {
-  const tekst = spec({ status: 'voorstel', vorm: ['- `src/api/routes/nietbestaand.ts:40` — gouden pad.'] });
+test('a shape path with a line number to a missing file: violation', async () => {
+  const tekst = spec({ status: 'voorstel', vorm: ['- `src/api/routes/nietbestaand.ts:40` — golden path.'] });
   expect(await vorm({ [SPEC]: tekst })).toStrictEqual([`docs:${SPEC}:vorm`]);
 });
 
-test('een vorm-pad met regelbereik naar een bestaand bestand: geen overtreding', async () => {
-  const tekst = spec({ status: 'voorstel', vorm: ['- `src/api/routes/users.ts:12-20` — gouden pad.'] });
+test('a shape path with a line range to an existing file: no violation', async () => {
+  const tekst = spec({ status: 'voorstel', vorm: ['- `src/api/routes/users.ts:12-20` — golden path.'] });
   expect(await vorm({ [SPEC]: tekst })).toStrictEqual([]);
 });
 
 test.each([
-  ['met U+FE0F', '- **OV-1 ⚠️ open** — Welke limiet? A; B.'],
-  ['in hoofdletters', '- **OV-1 ⚠ Open** — Welke limiet? A; B.'],
-  ['zonder opsommingsteken', '**OV-1 ⚠ open** — Welke limiet? A; B.'],
-])('open vraag %s bij goedgekeurd: overtreding', async (_naam, regel) => {
+  ['with U+FE0F', '- **OV-1 ⚠️ open** — Which limit? A; B.'],
+  ['in capitals', '- **OV-1 ⚠ Open** — Which limit? A; B.'],
+  ['without a bullet', '**OV-1 ⚠ open** — Which limit? A; B.'],
+])('open question %s with goedgekeurd: violation', async (_naam, regel) => {
   expect(await openVraag({ [SPEC]: spec({ status: 'goedgekeurd', open: [regel] }) })).toStrictEqual([
     `docs:${SPEC}:open-vraag`,
   ]);
 });
 
-test('open vraag met U+FE0F bij voorstel: geen overtreding (zelfde scope)', async () => {
-  const open = ['- **OV-1 ⚠️ Open** — Welke limiet? A; B.'];
+test('open question with U+FE0F with voorstel: no violation (same scope)', async () => {
+  const open = ['- **OV-1 ⚠️ Open** — Which limit? A; B.'];
   expect(await openVraag({ [SPEC]: spec({ status: 'voorstel', open }) })).toStrictEqual([]);
 });

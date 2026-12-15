@@ -38,37 +38,37 @@ async function sleutels(bestand: string, tekst: string): Promise<string[]> {
 }
 
 describe.each([...BRONNEN, 'docs/operations/ander.md'])('vereiste-checks/AC-4: %s', (bestand) => {
-  test('vereiste-checks/AC-4 een pnpm-script dat niet bestaat geeft docs:<bestand>:script:<naam>', async () => {
-    expect(await sleutels(bestand, 'Draai `pnpm bestaat-niet` eerst.\n')).toStrictEqual([
+  test('vereiste-checks/AC-4 a pnpm script that does not exist gives docs:<bestand>:script:<naam>', async () => {
+    expect(await sleutels(bestand, 'Run `pnpm bestaat-niet` first.\n')).toStrictEqual([
       `docs:${bestand}:script:bestaat-niet`,
     ]);
   });
 
-  test('vereiste-checks/AC-4 een script met dubbele punt en een script met argumenten wordt op de naam getoetst', async () => {
+  test('vereiste-checks/AC-4 a script with a colon and a script with arguments are checked by name', async () => {
     expect(await sleutels(bestand, '`pnpm check:bestaat-niet --deel 1`\n')).toStrictEqual([
       `docs:${bestand}:script:check:bestaat-niet`,
     ]);
   });
 
-  test('vereiste-checks/AC-4 een script dat bestaat of een pnpm-commando zoals pnpm install geeft niets', async () => {
-    expect(await sleutels(bestand, 'Draai `pnpm bestaat`, `pnpm install` en `pnpm exec vitest`.\n')).toStrictEqual([]);
+  test('vereiste-checks/AC-4 a script that exists or a pnpm command such as pnpm install gives nothing', async () => {
+    expect(await sleutels(bestand, 'Run `pnpm bestaat`, `pnpm install` and `pnpm exec vitest`.\n')).toStrictEqual([]);
   });
 
   // Rule 9 (regelboekPadViolations) already gives a :pad: violation in docs/framework.md for a dead path without
   // "(nog niet gebouwd)"; the fixture has that marker, so that only the new script rule is tested.
-  test('vereiste-checks/AC-4 een pad dat niet bestaat tussen backticks geeft hier geen :pad:-overtreding', async () => {
+  test('vereiste-checks/AC-4 a path that does not exist between backticks gives no :pad: violation here', async () => {
     expect(
-      await sleutels(bestand, 'Zie `scripts/kit/weg.mjs` (nog niet gebouwd) en `docs/weg.md` (nog niet gebouwd).\n'),
+      await sleutels(bestand, 'See `scripts/kit/weg.mjs` (nog niet gebouwd) and `docs/weg.md` (nog niet gebouwd).\n'),
     ).toStrictEqual([]);
   });
 });
 
-test('vereiste-checks/AC-4 de padregel houdt haar bereik: AGENTS.md geeft nog wel een :pad:-overtreding', async () => {
-  expect(await sleutels('AGENTS.md', 'Zie `scripts/kit/weg.mjs`.\n')).toStrictEqual([
+test('vereiste-checks/AC-4 the path rule keeps its scope: AGENTS.md still gives a :pad: violation', async () => {
+  expect(await sleutels('AGENTS.md', 'See `scripts/kit/weg.mjs`.\n')).toStrictEqual([
     'docs:AGENTS.md:pad:scripts/kit/weg.mjs',
   ]);
 });
 
-test('vereiste-checks/AC-4 een bestand buiten de bronnen, zoals docs/roadmap.md, wordt niet op scripts getoetst', async () => {
+test('vereiste-checks/AC-4 a file outside the sources, such as docs/roadmap.md, is not checked for scripts', async () => {
   expect(await sleutels('docs/roadmap.md', '`pnpm bestaat-niet`\n')).toStrictEqual([]);
 });

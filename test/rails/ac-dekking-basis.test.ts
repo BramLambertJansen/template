@@ -43,9 +43,9 @@ const TEST = 'test/x.test.ts';
 const ADR = 'docs/template/adr/0100-proces.md';
 const ADR_TEKST = '# 0100 — Proces\n\nStatus: geaccepteerd\n';
 
-const ac = (n: number, namespace = 'xn') => `- **${namespace}/AC-${String(n)}** — Gegeven iets, dan iets.`;
-const acMerk = (n: number) => `- **xn/AC-${String(n)}** (nog niet gebouwd) — Gegeven iets, dan iets.`;
-const testTekst = (...ids: string[]) => ids.map((id) => `test('${id}: doet iets', () => {});\n`).join('');
+const ac = (n: number, namespace = 'xn') => `- **${namespace}/AC-${String(n)}** — Given something, then something.`;
+const acMerk = (n: number) => `- **xn/AC-${String(n)}** (nog niet gebouwd) — Given something, then something.`;
+const testTekst = (...ids: string[]) => ids.map((id) => `test('${id}: does something', () => {});\n`).join('');
 
 /** A spec; without `namespace` it has no namespace line and the spec name is the prefix of its ACs. */
 function spec(status: string, regels: string[] = [ac(1), ac(2)], namespace: string | null = 'xn'): string {
@@ -59,7 +59,7 @@ function spec(status: string, regels: string[] = [ac(1), ac(2)], namespace: stri
     '',
     '## Hergebruik en UX',
     '',
-    'Geen nieuwe UI.',
+    'No new UI.',
     '',
     '## Acceptatiecriteria',
     '',
@@ -92,7 +92,7 @@ async function repo(stand: Stand): Promise<Repo> {
   });
   git(dir, 'init', '-q');
   git(dir, 'add', '-A');
-  git(dir, 'commit', '-qm', 'basis');
+  git(dir, 'commit', '-qm', 'base');
   if (stand.zonderBasis !== true) git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
   const voor = { violations: sleutelsVan(await docsViolations(dir)), krimp: sleutelsVan(await docsKrimp(dir)) };
   schrijf(dir, stand.head ?? {});
@@ -108,7 +108,7 @@ async function rood(r: Repo, sleutel: string, melding?: string) {
   const gevonden = krimp.find((violation) => violation.key === sleutel);
   expect(gevonden, `${sleutel} in docsKrimp: ${JSON.stringify(sleutelsVan(krimp))}`).toBeDefined();
   if (melding !== undefined) expect(gevonden?.message).toBe(melding);
-  expect(sleutelsVan(await docsViolations(r.dir)), 'nooit in de baseline').not.toContain(sleutel);
+  expect(sleutelsVan(await docsViolations(r.dir)), 'never in the baseline').not.toContain(sleutel);
 }
 
 /** No key that matches `deel` in the strict channel. */
@@ -129,31 +129,31 @@ async function controleVerlies() {
   await rood(r, 'docs:ac:x:AC-2', verlies('AC-2'));
 }
 
-describe('AC-18: een AC die op de merge-base gebouwd was en nu niet meer, is rood (strikt kanaal)', () => {
-  test('gebouwd-zonder-nummer/AC-18: het id uit de test gehaald: docs:ac:<spec>:<AC-n> met de tekst uit de spec', async () => {
+describe('AC-18: an AC that was built on the merge-base and no longer is, is red (strict channel)', () => {
+  test('gebouwd-zonder-nummer/AC-18: the id removed from the test: docs:ac:<spec>:<AC-n> with the text from the spec', async () => {
     const r = await repo({ basis: GEBOUWD_BASIS, head: { [TEST]: testTekst('xn/AC-1') } });
     await rood(r, 'docs:ac:x:AC-2', verlies('AC-2'));
     expect((await krimpSleutels(r)).filter(isAcSleutel)).toStrictEqual(['docs:ac:x:AC-2']);
   });
 
-  test('gebouwd-zonder-nummer/AC-18: het testbestand verwijderd: elke AC die het dekte', async () => {
+  test('gebouwd-zonder-nummer/AC-18: the test file removed: every AC it covered', async () => {
     const r = await repo({ basis: GEBOUWD_BASIS, head: { [TEST]: null } });
     await rood(r, 'docs:ac:x:AC-1', verlies('AC-1'));
     await rood(r, 'docs:ac:x:AC-2', verlies('AC-2'));
   });
 
-  test('gebouwd-zonder-nummer/AC-18: de AC-regel uit een spec die blijft bestaan, zonder vervallen-vorm', async () => {
+  test('gebouwd-zonder-nummer/AC-18: the AC line removed from a spec that stays, without the withdrawn form', async () => {
     const r = await repo({ basis: GEBOUWD_BASIS, head: { [SPEC]: spec('goedgekeurd', [ac(1)]) } });
     await rood(r, 'docs:ac:x:AC-2', verlies('AC-2'));
   });
 
-  test('gebouwd-zonder-nummer/AC-18: ook als de spec op de merge-base nog een oude gebouwd-regel had', async () => {
+  test('gebouwd-zonder-nummer/AC-18: also when the spec on the merge-base still had an old built line', async () => {
     const basis = { [SPEC]: spec('gebouwd # #5'), [TEST]: testTekst('xn/AC-1', 'xn/AC-2') };
     const r = await repo({ basis, head: { [TEST]: testTekst('xn/AC-1') } });
     await rood(r, 'docs:ac:x:AC-2', verlies('AC-2'));
   });
 
-  test('gebouwd-zonder-nummer/AC-18: zonder namespace is de specnaam het voorvoegsel in de tekst', async () => {
+  test('gebouwd-zonder-nummer/AC-18: without a namespace the spec name is the prefix in the text', async () => {
     const basis = {
       [SPEC]: spec('goedgekeurd', [ac(1, 'x'), ac(2, 'x')], null),
       [TEST]: testTekst('x/AC-1', 'x/AC-2'),
@@ -162,7 +162,7 @@ describe('AC-18: een AC die op de merge-base gebouwd was en nu niet meer, is roo
     await rood(r, 'docs:ac:x:AC-2', verlies('AC-2', 'x'));
   });
 
-  test('gebouwd-zonder-nummer/AC-18: een hernoemde spec wordt met haar oude naam vergeleken; de sleutel draagt de nieuwe naam', async () => {
+  test('gebouwd-zonder-nummer/AC-18: a renamed spec is compared by its old name; the key carries the new name', async () => {
     const nieuw = 'docs/template/specs/y.md';
     const r = await repo({
       basis: GEBOUWD_BASIS,
@@ -173,9 +173,9 @@ describe('AC-18: een AC die op de merge-base gebouwd was en nu niet meer, is roo
     expect(await krimpSleutels(r)).not.toContain('docs:ac:x:AC-2');
   });
 
-  test('gebouwd-zonder-nummer/AC-18: groen: de AC heeft in de werkmap de vervallen-vorm van AC-5', async () => {
+  test('gebouwd-zonder-nummer/AC-18: green: the AC has the withdrawn form of AC-5 in the worktree', async () => {
     await controleVerlies();
-    const vervallen = '- **xn/AC-2** — Vervallen door ADR 0100 (reden). Was: Gegeven iets, dan iets.';
+    const vervallen = '- **xn/AC-2** — Vervallen door ADR 0100 (reason). Was: Given something, then something.';
     const r = await repo({
       basis: GEBOUWD_BASIS,
       head: { [SPEC]: spec('goedgekeurd', [ac(1), vervallen]), [TEST]: testTekst('xn/AC-1') },
@@ -183,13 +183,13 @@ describe('AC-18: een AC die op de merge-base gebouwd was en nu niet meer, is roo
     await groen(r, isAcSleutel);
   });
 
-  test('gebouwd-zonder-nummer/AC-18: groen: het testbestand is hernoemd en noemt het id nog', async () => {
+  test('gebouwd-zonder-nummer/AC-18: green: the test file is renamed and still names the id', async () => {
     await controleVerlies();
     const r = await repo({ basis: GEBOUWD_BASIS, head: { [TEST]: null, 'test/y.test.ts': GEBOUWD_BASIS[TEST] } });
     await groen(r, isAcSleutel);
   });
 
-  test('gebouwd-zonder-nummer/AC-18: groen: de spec is hernoemd en haar tests noemen het id nog', async () => {
+  test('gebouwd-zonder-nummer/AC-18: green: the spec is renamed and its tests still name the id', async () => {
     await controleVerlies();
     const r = await repo({
       basis: GEBOUWD_BASIS,
@@ -198,7 +198,7 @@ describe('AC-18: een AC die op de merge-base gebouwd was en nu niet meer, is roo
     await groen(r, isAcSleutel);
   });
 
-  test('gebouwd-zonder-nummer/AC-18: groen: de spec is in de werkmap verwijderd, met haar tests', async () => {
+  test('gebouwd-zonder-nummer/AC-18: green: the spec is removed in the worktree, with its tests', async () => {
     // Control: the same test removed for a spec that stays is red.
     const controle = await repo({ basis: GEBOUWD_BASIS, head: { [TEST]: null } });
     expect((await krimpSleutels(controle)).filter(isAcSleutel)).toHaveLength(2);
@@ -206,14 +206,14 @@ describe('AC-18: een AC die op de merge-base gebouwd was en nu niet meer, is roo
     await groen(r, isAcSleutel);
   });
 
-  test('gebouwd-zonder-nummer/AC-18: groen: de spec staat in de werkmap op vervallen (OV-8), met of zonder tests', async () => {
+  test('gebouwd-zonder-nummer/AC-18: green: the spec is withdrawn in the worktree (OV-8), with or without tests', async () => {
     const controle = await repo({ basis: GEBOUWD_BASIS, head: { [TEST]: null } });
     expect((await krimpSleutels(controle)).filter(isAcSleutel)).toHaveLength(2);
     const r = await repo({ basis: GEBOUWD_BASIS, head: { [SPEC]: spec('vervallen'), [TEST]: null } });
     await groen(r, isAcSleutel);
   });
 
-  test('gebouwd-zonder-nummer/AC-18: groen: de AC was op de merge-base niet gebouwd', async () => {
+  test('gebouwd-zonder-nummer/AC-18: green: the AC was not built on the merge-base', async () => {
     const basis = { [SPEC]: spec('goedgekeurd'), [TEST]: testTekst('xn/AC-1') };
     const controle = await repo({ basis, head: { [TEST]: null } });
     expect((await krimpSleutels(controle)).filter(isAcSleutel)).toStrictEqual(['docs:ac:x:AC-1']);
@@ -222,7 +222,7 @@ describe('AC-18: een AC die op de merge-base gebouwd was en nu niet meer, is roo
   });
 
   test.each(['voorstel', 'vervallen'])(
-    'gebouwd-zonder-nummer/AC-18: groen: de spec was op de merge-base %s, ook met tests die nu verdwijnen',
+    'gebouwd-zonder-nummer/AC-18: green: the spec was %s on the merge-base, also with tests that disappear now',
     async (status) => {
       const basis = { [SPEC]: spec('goedgekeurd'), [TEST]: testTekst('xn/AC-1', 'xn/AC-2') };
       const controle = await repo({ basis, head: { [TEST]: null } });
@@ -240,31 +240,31 @@ const STATUS_MELDING = (specpad: string) =>
 const isStatusSleutel = (sleutel: string) => sleutel.endsWith(':status-gebouwd');
 const SHA = 'a'.repeat(40);
 
-describe('AC-19: een nieuwe status: gebouwd-regel is rood (strikt kanaal)', () => {
+describe('AC-19: a new status: gebouwd line is red (strict channel)', () => {
   test.each([
-    ['een nieuwe spec', null, 'gebouwd'],
-    ['goedgekeurd naar gebouwd', 'goedgekeurd', 'gebouwd'],
-    ['voorstel naar gebouwd', 'voorstel', 'gebouwd'],
-    ['gebouwd naar gebouwd # #5', 'gebouwd', 'gebouwd # #5'],
-    ['een nieuwe gevalideerd-sha', 'gebouwd # #5', `gebouwd # #5; gevalideerd: ${SHA}`],
+    ['a new spec', null, 'gebouwd'],
+    ['approved to built', 'goedgekeurd', 'gebouwd'],
+    ['proposed to built', 'voorstel', 'gebouwd'],
+    ['built to built # #5', 'gebouwd', 'gebouwd # #5'],
+    ['a new validated sha', 'gebouwd # #5', `gebouwd # #5; gevalideerd: ${SHA}`],
   ])('gebouwd-zonder-nummer/AC-19: %s', async (_naam, voor, na) => {
     const basis = voor === null ? {} : { [SPEC]: spec(voor) };
     const r = await repo({ basis, head: { [SPEC]: spec(na) } });
     await rood(r, `docs:${SPEC}:status-gebouwd`, STATUS_MELDING(SPEC));
   });
 
-  test('gebouwd-zonder-nummer/AC-19: ook een nieuwe spec in docs/specs/ (een app)', async () => {
+  test('gebouwd-zonder-nummer/AC-19: also a new spec in docs/specs/ (an app)', async () => {
     const app = 'docs/specs/x.md';
     const r = await repo({ basis: {}, head: { [app]: spec('gebouwd') } });
     await rood(r, `docs:${app}:status-gebouwd`, STATUS_MELDING(app));
   });
 
   test.each([
-    ['dezelfde oude regel gebouwd # #<n>, ongewijzigd', 'gebouwd # #5', 'gebouwd # #5'],
-    ['dezelfde regel status: gebouwd, ongewijzigd', 'gebouwd', 'gebouwd'],
-    ['gebouwd naar goedgekeurd', 'gebouwd # #5', 'goedgekeurd'],
-    ['gebouwd naar goedgekeurd zonder commentaar', 'gebouwd', 'goedgekeurd'],
-  ])('gebouwd-zonder-nummer/AC-19: groen: %s', async (_naam, voor, na) => {
+    ['the same old line gebouwd # #<n>, unchanged', 'gebouwd # #5', 'gebouwd # #5'],
+    ['the same line status: gebouwd, unchanged', 'gebouwd', 'gebouwd'],
+    ['built to approved', 'gebouwd # #5', 'goedgekeurd'],
+    ['built to approved without a comment', 'gebouwd', 'goedgekeurd'],
+  ])('gebouwd-zonder-nummer/AC-19: green: %s', async (_naam, voor, na) => {
     // Control: the same repo with a new sha after the old line is red.
     const controle = await repo({ basis: { [SPEC]: spec(voor) }, head: { [SPEC]: spec('gebouwd # #9') } });
     await rood(controle, `docs:${SPEC}:status-gebouwd`);
@@ -272,9 +272,9 @@ describe('AC-19: een nieuwe status: gebouwd-regel is rood (strikt kanaal)', () =
     await groen(r, isStatusSleutel);
   });
 
-  test('gebouwd-zonder-nummer/AC-19: een oude gebouwd-regel die blijft staan terwijl de spec elders wijzigt, geeft geen nieuwe overtreding', async () => {
+  test('gebouwd-zonder-nummer/AC-19: an old built line that stays while the spec changes elsewhere gives no new violation', async () => {
     const basis = { [SPEC]: spec('gebouwd # #5'), [TEST]: testTekst('xn/AC-1', 'xn/AC-2') };
-    const head = { [SPEC]: spec('gebouwd # #5').replace('Geen nieuwe UI.', 'Geen nieuwe UI, wel een zin erbij.') };
+    const head = { [SPEC]: spec('gebouwd # #5').replace('No new UI.', 'No new UI, but one more sentence.') };
     const controle = await repo({ basis, head: { [SPEC]: spec('gebouwd # #6') } });
     await rood(controle, `docs:${SPEC}:status-gebouwd`);
     const r = await repo({ basis, head });
@@ -291,39 +291,39 @@ const MERK_MELDING = (ac: string) =>
   `${SPEC}: ${ac} gets "(not yet built)"; that marker is withdrawn, an AC without a test is not built anyway (ADR 0104)`;
 const isMerkSleutel = (sleutel: string) => sleutel.includes(':merkteken:');
 
-describe('AC-21: een nieuw merkteken (nog niet gebouwd) is rood (strikt kanaal)', () => {
+describe('AC-21: a new marker (not yet built) is red (strict channel)', () => {
   const BASIS = { [SPEC]: spec('goedgekeurd', [ac(1), ac(2)]), [TEST]: testTekst('xn/AC-1') };
 
-  test('gebouwd-zonder-nummer/AC-21: een nieuwe AC met merkteken', async () => {
+  test('gebouwd-zonder-nummer/AC-21: a new AC with a marker', async () => {
     const r = await repo({ basis: BASIS, head: { [SPEC]: spec('goedgekeurd', [ac(1), ac(2), acMerk(3)]) } });
     await rood(r, `docs:${SPEC}:merkteken:AC-3`, MERK_MELDING('AC-3'));
     expect((await krimpSleutels(r)).filter(isMerkSleutel)).toStrictEqual([`docs:${SPEC}:merkteken:AC-3`]);
   });
 
-  test('gebouwd-zonder-nummer/AC-21: het merkteken op een bestaande AC gezet', async () => {
+  test('gebouwd-zonder-nummer/AC-21: the marker put on an existing AC', async () => {
     const r = await repo({ basis: BASIS, head: { [SPEC]: spec('goedgekeurd', [ac(1), acMerk(2)]) } });
     await rood(r, `docs:${SPEC}:merkteken:AC-2`, MERK_MELDING('AC-2'));
     expect((await krimpSleutels(r)).filter(isMerkSleutel)).toStrictEqual([`docs:${SPEC}:merkteken:AC-2`]);
   });
 
-  test('gebouwd-zonder-nummer/AC-21: een nieuwe spec met een merkteken', async () => {
+  test('gebouwd-zonder-nummer/AC-21: a new spec with a marker', async () => {
     const r = await repo({ basis: {}, head: { [SPEC]: spec('goedgekeurd', [ac(1), acMerk(2)]) } });
     await rood(r, `docs:${SPEC}:merkteken:AC-2`, MERK_MELDING('AC-2'));
   });
 
-  test('gebouwd-zonder-nummer/AC-21: groen: het merkteken stond al op de merge-base (een app), ongewijzigd of met andere tekst', async () => {
+  test('gebouwd-zonder-nummer/AC-21: green: the marker was already on the merge-base (an app), unchanged or with other text', async () => {
     const basis = { [SPEC]: spec('gebouwd # #5', [ac(1), acMerk(2)]), [TEST]: testTekst('xn/AC-1') };
     // Control: a second marker is red.
     const controle = await repo({ basis, head: { [SPEC]: spec('gebouwd # #5', [acMerk(1), acMerk(2)]) } });
     await rood(controle, `docs:${SPEC}:merkteken:AC-1`);
     const gelijk = await repo({ basis, head: { [TEST]: testTekst('xn/AC-1', 'extra/AC-9') } });
     await groen(gelijk, isMerkSleutel);
-    const andereTekst = acMerk(2).replace('Gegeven iets', 'Gegeven iets anders');
+    const andereTekst = acMerk(2).replace('Given something', 'Given something else');
     const gewijzigd = await repo({ basis, head: { [SPEC]: spec('gebouwd # #5', [ac(1), andereTekst]) } });
     await groen(gewijzigd, isMerkSleutel);
   });
 
-  test('gebouwd-zonder-nummer/AC-21: groen: het merkteken weggehaald', async () => {
+  test('gebouwd-zonder-nummer/AC-21: green: the marker removed', async () => {
     const basis = { [SPEC]: spec('gebouwd # #5', [ac(1), acMerk(2)]), [TEST]: testTekst('xn/AC-1') };
     const controle = await repo({ basis, head: { [SPEC]: spec('gebouwd # #5', [ac(1), acMerk(2), acMerk(3)]) } });
     await rood(controle, `docs:${SPEC}:merkteken:AC-3`);
@@ -331,13 +331,13 @@ describe('AC-21: een nieuw merkteken (nog niet gebouwd) is rood (strikt kanaal)'
     await groen(r, isMerkSleutel);
   });
 
-  test('gebouwd-zonder-nummer/AC-21: groen: (nog niet gebouwd) achter een doelpad in docs/framework.md (R-DOC-10)', async () => {
-    const regel = '- **R-X-01** Nieuw doel `src/nieuw.ts` (nog niet gebouwd)\n';
+  test('gebouwd-zonder-nummer/AC-21: green: (not yet built) after a target path in docs/framework.md (R-DOC-10)', async () => {
+    const regel = '- **R-X-01** New target `src/nieuw.ts` (nog niet gebouwd)\n';
     const controle = await repo({ basis: BASIS, head: { [SPEC]: spec('goedgekeurd', [ac(1), acMerk(2)]) } });
     await rood(controle, `docs:${SPEC}:merkteken:AC-2`);
     const r = await repo({
-      basis: { ...BASIS, 'docs/framework.md': '# Regelboek\n' },
-      head: { 'docs/framework.md': `# Regelboek\n\n${regel}` },
+      basis: { ...BASIS, 'docs/framework.md': '# Rulebook\n' },
+      head: { 'docs/framework.md': `# Rulebook\n\n${regel}` },
     });
     await groen(r, isMerkSleutel);
   });
@@ -345,13 +345,13 @@ describe('AC-21: een nieuw merkteken (nog niet gebouwd) is rood (strikt kanaal)'
 
 // --- AC-26 -----------------------------------------------------------------------------------------------------------------
 
-describe('AC-26: zonder merge-base met origin/main toetsen alleen de boomregels', () => {
+describe('AC-26: without a merge-base with origin/main only the tree rules check', () => {
   const ROOD_HEAD = {
-    [SPEC]: spec('gebouwd', [ac(1), acMerk(2), '', 'Zie `scripts/kit/weg.mjs`.']),
+    [SPEC]: spec('gebouwd', [ac(1), acMerk(2), '', 'See `scripts/kit/weg.mjs`.']),
     [TEST]: testTekst('xn/AC-1'),
   };
 
-  test('gebouwd-zonder-nummer/AC-26: AC-18, AC-19 en AC-21 geven geen overtreding, en check:roadmap houdt roadmap:basis', async () => {
+  test('gebouwd-zonder-nummer/AC-26: AC-18, AC-19 and AC-21 give no violation, and check:roadmap keeps roadmap:basis', async () => {
     // Control: with a merge base the same head is red on AC-19 and AC-21.
     const metBasis = await repo({
       basis: { [SPEC]: spec('goedgekeurd', [ac(1)]), [TEST]: testTekst('xn/AC-1') },
@@ -366,15 +366,15 @@ describe('AC-26: zonder merge-base met origin/main toetsen alleen de boomregels'
 
   // CHANGED (gate-basis/AC-5): without a base no "let op" message any more; docs:normen:geen-basis is red, locally
   // and in CI.
-  test('gebouwd-zonder-nummer/AC-26: docsMeldingen bevat geen "let op: geen merge-base"-melding meer', async () => {
+  test('gebouwd-zonder-nummer/AC-26: docsMeldingen holds no "note: no merge-base" message any more', async () => {
     const r = await repo({ basis: ROOD_HEAD, zonderBasis: true });
-    const regels = (await docsMeldingen(r.dir)).filter((regel) => regel.includes('geen merge-base'));
+    const regels = (await docsMeldingen(r.dir)).filter((regel) => regel.includes('no merge-base'));
     expect(regels).toStrictEqual([]);
   });
 
   // CHANGED (gate-basis/AC-5): red locally and in CI, with `<wat>: no base: …` from gate-basis (Reuse and UX); AC text holds.
   test.each(['false', 'true'])(
-    'gebouwd-zonder-nummer/AC-26: docs:normen:geen-basis is rood met GITHUB_ACTIONS=%s en begint met <wat>: no base:',
+    'gebouwd-zonder-nummer/AC-26: docs:normen:geen-basis is red with GITHUB_ACTIONS=%s and starts with <wat>: no base:',
     async (ci) => {
       vi.stubEnv('GITHUB_ACTIONS', ci);
       const r = await repo({ basis: ROOD_HEAD, zonderBasis: true });
@@ -392,8 +392,8 @@ describe('AC-26: zonder merge-base met origin/main toetsen alleen de boomregels'
     },
   );
 
-  test('gebouwd-zonder-nummer/AC-26: AC-16, AC-22 en AC-23 geven dezelfde uitslag als met merge-base (dood pad en :vorm op de boom)', async () => {
-    const vorm = spec('goedgekeurd', [ac(1), ac(2), '', 'Zie `scripts/kit/weg.mjs`.']).replace(
+  test('gebouwd-zonder-nummer/AC-26: AC-16, AC-22 and AC-23 give the same result as with a merge-base (dead path and :vorm on the tree)', async () => {
+    const vorm = spec('goedgekeurd', [ac(1), ac(2), '', 'See `scripts/kit/weg.mjs`.']).replace(
       '## Hergebruik en UX',
       '## Kopieer de vorm van\n\n- `scripts/kit/ontbreekt.mjs`\n\n## Hergebruik en UX',
     );
@@ -429,7 +429,7 @@ function verwijderObject(dir: string, rev: string) {
 
 const isBasisSleutel = (sleutel: string) => isAcSleutel(sleutel) || isStatusSleutel(sleutel) || isMerkSleutel(sleutel);
 
-describe('AC-29: een merge-base met een onleesbare boom is rood, geen stil groen met een lege basis (strikt kanaal)', () => {
+describe('AC-29: a merge-base with an unreadable tree is red, no silent green with an empty base (strict channel)', () => {
   // Base and head both have an old gebouwd line and a marker: an empty base would give status-gebouwd and marker
   // violations and (for a test file without a base) AC loss.
   const BASIS = {
@@ -445,7 +445,7 @@ describe('AC-29: een merge-base met een onleesbare boom is rood, geen stil groen
   async function onleesbaar(pad: string) {
     const r = await repo({
       basis: BASIS,
-      head: { 'docs/notitie.md': '# Notitie\n', 'test/notitie.md': '# Notitie\n' },
+      head: { 'docs/notitie.md': '# Note\n', 'test/notitie.md': '# Note\n' },
     });
     git(r.dir, 'commit', '-qm', 'head');
     // Control: before the object is removed the state is green.
@@ -457,19 +457,19 @@ describe('AC-29: een merge-base met een onleesbare boom is rood, geen stil groen
     return { r, sha };
   }
 
-  test('gebouwd-zonder-nummer/AC-29: een ontbrekend blob (git cat-file faalt): precies één docs:ac:basis-onleesbaar met de tekst uit de spec', async () => {
+  test('gebouwd-zonder-nummer/AC-29: a missing blob (git cat-file fails): exactly one docs:ac:basis-onleesbaar with the text from the spec', async () => {
     const { r, sha } = await onleesbaar(TEST);
     await rood(r, ONLEESBAAR_SLEUTEL, onleesbaarMelding(sha));
     expect((await krimpSleutels(r)).filter(isBasisSleutel)).toStrictEqual([ONLEESBAAR_SLEUTEL]);
   });
 
-  test('gebouwd-zonder-nummer/AC-29: een ontbrekend tree-object (git ls-tree faalt): precies één docs:ac:basis-onleesbaar met de tekst uit de spec', async () => {
+  test('gebouwd-zonder-nummer/AC-29: a missing tree object (git ls-tree fails): exactly one docs:ac:basis-onleesbaar with the text from the spec', async () => {
     const { r, sha } = await onleesbaar('test');
     await rood(r, ONLEESBAAR_SLEUTEL, onleesbaarMelding(sha));
     expect((await krimpSleutels(r)).filter(isBasisSleutel)).toStrictEqual([ONLEESBAAR_SLEUTEL]);
   });
 
-  test('gebouwd-zonder-nummer/AC-29: een ontbrekend blob geeft geen AC-verlies, status-gebouwd of merkteken uit een lege basis', async () => {
+  test('gebouwd-zonder-nummer/AC-29: a missing blob gives no AC loss, status-gebouwd or marker from an empty base', async () => {
     const { r } = await onleesbaar(SPEC);
     const sleutels = await krimpSleutels(r);
     expect(sleutels.filter((s) => isAcSleutel(s) && s !== ONLEESBAAR_SLEUTEL)).toStrictEqual([]);
@@ -478,26 +478,26 @@ describe('AC-29: een merge-base met een onleesbare boom is rood, geen stil groen
     expect(sleutels.filter((s) => s === ONLEESBAAR_SLEUTEL)).toHaveLength(1);
   });
 
-  test("gebouwd-zonder-nummer/AC-29: groen: een leesbare basis zonder testbestanden, specs of ADR's geeft docs:ac:basis-onleesbaar niet", async () => {
+  test('gebouwd-zonder-nummer/AC-29: green: a readable base without test files, specs or ADRs does not give docs:ac:basis-onleesbaar', async () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'ac-dekking-basis-'));
     dirs.push(dir);
-    schrijf(dir, { 'package.json': JSON.stringify({ scripts: {} }), 'README.md': '# Leeg\n' });
+    schrijf(dir, { 'package.json': JSON.stringify({ scripts: {} }), 'README.md': '# Empty\n' });
     git(dir, 'init', '-q');
     git(dir, 'add', '-A');
-    git(dir, 'commit', '-qm', 'basis');
+    git(dir, 'commit', '-qm', 'base');
     git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
     const r: Repo = { dir, voor: { violations: [], krimp: [] } };
     expect(await krimpSleutels(r)).not.toContain(ONLEESBAAR_SLEUTEL);
     expect(sleutelsVan(await docsViolations(dir))).not.toContain(ONLEESBAAR_SLEUTEL);
   });
 
-  test("gebouwd-zonder-nummer/AC-29: groen: een leesbare basis met tests, specs en ADR's geeft docs:ac:basis-onleesbaar niet", async () => {
+  test('gebouwd-zonder-nummer/AC-29: green: a readable base with tests, specs and ADRs does not give docs:ac:basis-onleesbaar', async () => {
     const r = await repo({ basis: BASIS });
     expect(await krimpSleutels(r)).not.toContain(ONLEESBAAR_SLEUTEL);
   });
 
   // Assumed contract: boomOpBasis does not throw, but sets `onleesbaar: true` on the returned tree (otherwise false).
-  test('gebouwd-zonder-nummer/AC-29: boomOpBasis meldt een onleesbare boom met onleesbaar: true, een leesbare met false', async () => {
+  test('gebouwd-zonder-nummer/AC-29: boomOpBasis reports an unreadable tree with onleesbaar: true, a readable one with false', async () => {
     const { boomOpBasis } = await import('../../scripts/kit/ac-dekking.mjs');
     const leesbaar = await repo({ basis: BASIS });
     const sha = gitUit(leesbaar.dir, 'rev-parse', 'refs/remotes/origin/main');

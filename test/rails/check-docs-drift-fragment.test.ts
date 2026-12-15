@@ -16,7 +16,7 @@ interface DriftModule {
 }
 const drift = unsafeCast<DriftModule>(
   await import('../../scripts/kit/check-docs-drift.mjs'),
-  'dynamische import; de vorm staat in DriftModule',
+  'dynamic import; the shape is in DriftModule',
 );
 const SCRIPT = path.join(import.meta.dirname, '../../scripts/kit/check-docs-drift.mjs');
 
@@ -26,49 +26,49 @@ const SRC = ['src/api/routes/notes.ts'];
 const SRC_WAARSCHUWING = drift.driftWaarschuwing(SRC);
 const TEMPLATE = { template: true };
 
-describe('template-release/AC-10: driftWaarschuwing met { template: true }', () => {
-  test('template-release/AC-10: een pad buiten docs/ en test/ zonder fragment geeft de fragmentwaarschuwing', () => {
+describe('template-release/AC-10: driftWaarschuwing with { template: true }', () => {
+  test('template-release/AC-10: a path outside docs/ and test/ without a fragment gives the fragment warning', () => {
     expect(drift.driftWaarschuwing(['package.json'], TEMPLATE)).toBe(FRAGMENT);
     expect(drift.driftWaarschuwing(['scripts/kit/template-status.mjs'], TEMPLATE)).toBe(FRAGMENT);
     expect(drift.driftWaarschuwing(['.github/workflows/ci.yml', 'docs/nieuwe-app.md'], TEMPLATE)).toBe(FRAGMENT);
   });
 
-  test('template-release/AC-10: een pad onder docs/template-changelog.d/ dat meewijzigt dempt de waarschuwing', () => {
+  test('template-release/AC-10: a path under docs/template-changelog.d/ that changes along silences the warning', () => {
     expect(drift.driftWaarschuwing(['package.json', 'docs/template-changelog.d/chore-iets.md'], TEMPLATE)).toBeNull();
   });
 
-  test('template-release/AC-10: alleen docs/ of alleen test/ geeft geen fragmentwaarschuwing', () => {
+  test('template-release/AC-10: only docs/ or only test/ gives no fragment warning', () => {
     expect(drift.driftWaarschuwing(['docs/nieuwe-app.md'], TEMPLATE)).toBeNull();
     expect(drift.driftWaarschuwing(['test/scripts/template-status.test.ts'], TEMPLATE)).toBeNull();
     expect(drift.driftWaarschuwing(['docs/nieuwe-app.md', 'test/rails/x.test.ts'], TEMPLATE)).toBeNull();
   });
 
-  test('template-release/AC-10: een testbestand buiten test/ en een gegenereerd bestand tellen niet', () => {
+  test('template-release/AC-10: a test file outside test/ and a generated file do not count', () => {
     expect(drift.driftWaarschuwing(['src/core/shared/cursor.test.ts'], TEMPLATE)).toBeNull();
     expect(drift.driftWaarschuwing(['e2e/login.spec.ts'], TEMPLATE)).toBeNull();
     expect(drift.driftWaarschuwing(['src/web/routeTree.gen.ts'], TEMPLATE)).toBeNull();
   });
 
-  test('template-release/AC-10: zonder de optie is het app-gedrag, ook voor een pad dat in de template zou waarschuwen', () => {
+  test('template-release/AC-10: without the option it is the app behavior, also for a path that would warn in the template', () => {
     expect(drift.driftWaarschuwing(['package.json'])).toBeNull();
     expect(drift.driftWaarschuwing(['package.json'], { template: false })).toBeNull();
     expect(drift.driftWaarschuwing(['src/api/routes/notes.ts', 'docs/template-changelog.md'])).toBeNull();
   });
 
-  test('template-release/AC-10: de waarschuwing over src/ zonder docs blijft zoals in release-versie/AC-10', () => {
+  test('template-release/AC-10: the warning about src/ without docs stays as in release-versie/AC-10', () => {
     expect(SRC_WAARSCHUWING).toContain('src/ changes (1 file)');
     expect(drift.driftWaarschuwing(SRC, { template: false })).toBe(SRC_WAARSCHUWING);
   });
 
-  test('template-release/AC-10: beide waarschuwingen komen in één string, eerst die over src/, gescheiden door "; "', () => {
+  test('template-release/AC-10: both warnings come in one string, first the one about src/, separated by "; "', () => {
     expect(drift.driftWaarschuwing(SRC, TEMPLATE)).toBe(`${SRC_WAARSCHUWING ?? ''}; ${FRAGMENT}`);
   });
 
-  test('template-release/AC-10: de wijzigingenlijst dempt de waarschuwing over src/ maar niet die over het fragment', () => {
+  test('template-release/AC-10: the change list silences the warning about src/ but not the one about the fragment', () => {
     expect(drift.driftWaarschuwing([...SRC, 'docs/template-changelog.md'], TEMPLATE)).toBe(FRAGMENT);
   });
 
-  test('template-release/AC-10: een fragment dempt de waarschuwing over src/ en die over het fragment', () => {
+  test('template-release/AC-10: a fragment silences the warning about src/ and the one about the fragment', () => {
     expect(drift.driftWaarschuwing([...SRC, 'docs/template-changelog.d/een.md'], TEMPLATE)).toBeNull();
   });
 });
@@ -81,12 +81,12 @@ afterEach(() => {
 });
 
 const GATES_TEMPLATE = JSON.stringify({
-  onderhoud: { repository: 'acme/sjabloon' },
-  template: { repository: 'acme/sjabloon' },
+  onderhoud: { repository: 'acme/template' },
+  template: { repository: 'acme/template' },
 });
-const GATES_APP = JSON.stringify({ template: { repository: 'acme/sjabloon' } });
-const GATES_KAPOT = JSON.stringify({ onderhoud: 'kapot' });
-const GATES_GEEN_JSON = '{ dit is geen json';
+const GATES_APP = JSON.stringify({ template: { repository: 'acme/template' } });
+const GATES_KAPOT = JSON.stringify({ onderhoud: 'broken' });
+const GATES_GEEN_JSON = '{ this is no json';
 
 function schrijf(root: string, bestanden: Record<string, string>) {
   for (const [file, content] of Object.entries(bestanden)) {
@@ -113,38 +113,38 @@ function repo(opzet: { gates?: string; wijzig: Record<string, string>; zonderBas
     ...(opzet.gates === undefined ? {} : { '.claude/gates.json': opzet.gates }),
   });
   git(root, 'add', '-A');
-  git(root, 'commit', '-q', '-m', 'basis');
+  git(root, 'commit', '-q', '-m', 'base');
   if (opzet.zonderBasis !== true) git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
-  git(root, 'checkout', '-q', '-b', 'werk');
+  git(root, 'checkout', '-q', '-b', 'work');
   schrijf(root, opzet.wijzig);
   git(root, 'add', '-A');
-  git(root, 'commit', '-q', '-m', 'wijziging');
+  git(root, 'commit', '-q', '-m', 'change');
   return root;
 }
 
 const PACKAGE = { 'package.json': '{ "scripts": {} }\n' };
-const NOTES = { 'src/api/routes/notes.ts': '// gewijzigd\n' };
+const NOTES = { 'src/api/routes/notes.ts': '// changed\n' };
 
-describe('template-release/AC-10: driftVanRepo herkent de template aan onderhoud in .claude/gates.json', () => {
-  test('template-release/AC-10: met onderhoud.repository geeft een wijziging buiten docs/ en test/ de fragmentwaarschuwing', () => {
+describe('template-release/AC-10: driftVanRepo recognizes the template by onderhoud in .claude/gates.json', () => {
+  test('template-release/AC-10: with onderhoud.repository a change outside docs/ and test/ gives the fragment warning', () => {
     expect(drift.driftVanRepo(repo({ gates: GATES_TEMPLATE, wijzig: PACKAGE }))).toBe(FRAGMENT);
   });
 
-  test('template-release/AC-10: met een fragment in de wijziging is het stil', () => {
+  test('template-release/AC-10: with a fragment in the change it is silent', () => {
     const root = repo({ gates: GATES_TEMPLATE, wijzig: { ...PACKAGE, 'docs/template-changelog.d/een.md': 'x\n' } });
 
     expect(drift.driftVanRepo(root)).toBeNull();
   });
 
-  test('template-release/AC-10: dezelfde wijziging in een repo zonder onderhoud (een app) is stil', () => {
+  test('template-release/AC-10: the same change in a repo without onderhoud (an app) is silent', () => {
     expect(drift.driftVanRepo(repo({ gates: GATES_APP, wijzig: PACKAGE }))).toBeNull();
   });
 
-  test('template-release/AC-10: met "onderhoud": "kapot" is het stil, geen fout en geen waarschuwing', () => {
+  test('template-release/AC-10: with "onderhoud": "broken" it is silent, no error and no warning', () => {
     expect(drift.driftVanRepo(repo({ gates: GATES_KAPOT, wijzig: PACKAGE }))).toBeNull();
   });
 
-  test('template-release/AC-10: een gates.json die geen JSON is telt stil als een app, ook met een wijziging in src/', () => {
+  test('template-release/AC-10: a gates.json that is no JSON silently counts as an app, also with a change in src/', () => {
     const geenJson = repo({ gates: GATES_GEEN_JSON, wijzig: PACKAGE });
     const metSrc = repo({ gates: GATES_GEEN_JSON, wijzig: NOTES });
 
@@ -152,25 +152,25 @@ describe('template-release/AC-10: driftVanRepo herkent de template aan onderhoud
     expect(drift.driftVanRepo(metSrc)).toBe(SRC_WAARSCHUWING);
   });
 
-  test('template-release/AC-10: zonder .claude/gates.json telt de repo als een app', () => {
+  test('template-release/AC-10: without .claude/gates.json the repo counts as an app', () => {
     expect(drift.driftVanRepo(repo({ wijzig: PACKAGE }))).toBeNull();
     expect(drift.driftVanRepo(repo({ wijzig: NOTES }))).toBe(SRC_WAARSCHUWING);
   });
 
-  test('template-release/AC-10: in de template geeft een wijziging in src/ zonder docs beide waarschuwingen', () => {
+  test('template-release/AC-10: in the template a change in src/ without docs gives both warnings', () => {
     expect(drift.driftVanRepo(repo({ gates: GATES_TEMPLATE, wijzig: NOTES }))).toBe(
       `${SRC_WAARSCHUWING ?? ''}; ${FRAGMENT}`,
     );
   });
 
-  test('template-release/AC-10: een onleesbare origin/main blijft de bestaande waarschuwing, ook in de template', () => {
+  test('template-release/AC-10: an unreadable origin/main stays the existing warning, also in the template', () => {
     const root = repo({ gates: GATES_TEMPLATE, wijzig: PACKAGE, zonderBasis: true });
 
     expect(drift.driftVanRepo(root)).toContain('origin/main cannot be read');
   });
 });
 
-describe('template-release/AC-10: de CLI eindigt altijd met exit 0', () => {
+describe('template-release/AC-10: the CLI always ends with exit 0', () => {
   function cli(root: string): { status: number | null; uit: string } {
     const env = { ...process.env };
     Reflect.deleteProperty(env, 'GITHUB_ACTIONS');
@@ -178,14 +178,14 @@ describe('template-release/AC-10: de CLI eindigt altijd met exit 0', () => {
     return { status: resultaat.status, uit: `${resultaat.stdout}${resultaat.stderr}` };
   }
 
-  test('template-release/AC-10: in de template meldt de CLI de fragmentwaarschuwing en blijft exit 0', () => {
+  test('template-release/AC-10: in the template the CLI reports the fragment warning and stays exit 0', () => {
     const uit = cli(repo({ gates: GATES_TEMPLATE, wijzig: PACKAGE }));
 
     expect(uit.status, uit.uit).toBe(0);
     expect(uit.uit).toContain(FRAGMENT);
   });
 
-  test('template-release/AC-10: met een ongeldige gates.json meldt de CLI geen fragment en blijft exit 0', () => {
+  test('template-release/AC-10: with an invalid gates.json the CLI reports no fragment and stays exit 0', () => {
     const uit = cli(repo({ gates: GATES_KAPOT, wijzig: PACKAGE }));
 
     expect(uit.status, uit.uit).toBe(0);

@@ -32,8 +32,8 @@ async function meldingen(paden: Record<string, unknown>, rest: Record<string, un
 
 const padenMeldingen = (lijst: string[]) => lijst.filter((m) => m.startsWith(PREFIX) || m.includes('paden'));
 
-describe('padtabel: de fixture in de nieuwe vorm is schoon', () => {
-  test('geen enkele melding over paden, spiegels of schrijfrecht (padtabel/AC-3, AC-7, AC-8, AC-10)', async () => {
+describe('padtabel: the fixture in the new form is clean', () => {
+  test('no report at all about paden, mirrors or schrijfrecht (padtabel/AC-3, AC-7, AC-8, AC-10)', async () => {
     const lijst = await uitslag(JSON.stringify(nieuw()));
     expect(padenMeldingen(lijst.map((v) => v.message))).toEqual([]);
     expect(lijst.filter((v) => v.key.startsWith('docs:spiegel:') || v.key.startsWith('docs:schrijfrecht:'))).toEqual(
@@ -42,22 +42,22 @@ describe('padtabel: de fixture in de nieuwe vorm is schoon', () => {
   });
 });
 
-describe('padtabel/AC-3 samenhang tussen schrijven en besluit', () => {
-  test('altijdVragen zonder besluit-pr is rood (padtabel/AC-3)', async () => {
+describe('padtabel/AC-3 coherence between schrijven and besluit', () => {
+  test('altijdVragen without besluit-pr is red (padtabel/AC-3)', async () => {
     const paden = { ...nieuwePaden(), 'extra/**': { schrijven: 'altijdVragen', besluit: 'eigenaar' } };
     expect(await meldingen(paden)).toContain(`${PREFIX}extra/**: altijdVragen requires besluit besluit-pr`);
   });
 
-  test.each(['gate', 'voorReview'])('schrijven %s met besluit agent is rood (padtabel/AC-3)', async (schrijven) => {
+  test.each(['gate', 'voorReview'])('schrijven %s with besluit agent is red (padtabel/AC-3)', async (schrijven) => {
     const paden = { ...nieuwePaden(), 'extra/**': { schrijven, besluit: 'agent' } };
     expect(await meldingen(paden)).toContain(`${PREFIX}extra/**: schrijven ${schrijven} with besluit agent`);
   });
 });
 
-describe('padtabel/AC-7 CODEOWNERS en de Edit-ask spiegelen de afgeleide lijsten', () => {
+describe('padtabel/AC-7 CODEOWNERS and the Edit ask mirror the derived lists', () => {
   // CHANGED (templateregime, ADR 0089 point 3): one report `docs:spiegel:codeowners` for a CODEOWNERS that differs from
   // the derivation, no longer two keys per glob.
-  test('CODEOWNERS mist een afgeleide gate en noemt er een te veel: rood (padtabel/AC-7)', async () => {
+  test('CODEOWNERS lacks a derived gate and names one too many: red (padtabel/AC-7)', async () => {
     const codeowners = [...NIEUW_GATES.filter((g) => g !== 'src/core/**'), 'package.json', 'deploy/**'];
     const keys = (await uitslag(JSON.stringify(nieuw()), { codeowners })).map((v) => v.key);
     expect(keys).toContain('docs:spiegel:codeowners');
@@ -65,12 +65,12 @@ describe('padtabel/AC-7 CODEOWNERS en de Edit-ask spiegelen de afgeleide lijsten
 
   // CHANGED (templateregime, ADR 0089 point 3): a CODEOWNERS without package.json differs from the derivation; the key
   // is `docs:spiegel:codeowners`.
-  test('CODEOWNERS zonder de jsonGates-sleutel package.json: rood (padtabel/AC-7)', async () => {
+  test('CODEOWNERS without the jsonGates key package.json: red (padtabel/AC-7)', async () => {
     const keys = (await uitslag(JSON.stringify(nieuw()), { codeowners: NIEUW_GATES })).map((v) => v.key);
     expect(keys).toContain('docs:spiegel:codeowners');
   });
 
-  test('Edit-ask wijkt af van de afgeleide altijdVragen: rood (padtabel/AC-7)', async () => {
+  test('Edit ask differs from the derived altijdVragen: red (padtabel/AC-7)', async () => {
     const ask = [...NIEUW_ALTIJD_VRAGEN.filter((g) => g !== 'pnpm-lock.yaml'), '.claude/**'];
     const keys = (await uitslag(JSON.stringify(nieuw()), { ask })).map((v) => v.key);
     expect(keys).toContain('docs:spiegel:ask:pnpm-lock.yaml');
@@ -79,7 +79,7 @@ describe('padtabel/AC-7 CODEOWNERS en de Edit-ask spiegelen de afgeleide lijsten
 
   // CHANGED (templateregime, ADR 0089 point 3): the real CODEOWNERS equals `codeownersTekst` (the decision column of
   // the path table), not gates plus jsonGates; the half about the Edit ask stays the same.
-  test('de echte CODEOWNERS is de afleiding uit de padtabel en de Edit-ask precies de afgeleide altijdVragen (padtabel/AC-7)', () => {
+  test('the real CODEOWNERS is the derivation from the path table and the Edit ask exactly the derived altijdVragen (padtabel/AC-7)', () => {
     const ruw = object(JSON.parse(readFileSync(path.join(REPO, '.claude/gates.json'), 'utf8')));
     const lijsten = afgeleid(ruw);
     const eigenaar = eersteGoedkeurder(ruw) ?? '';
@@ -93,8 +93,8 @@ describe('padtabel/AC-7 CODEOWNERS en de Edit-ask spiegelen de afgeleide lijsten
   });
 });
 
-describe('padtabel/AC-8 schrijfrecht van de rollen tegen de afgeleide gates', () => {
-  test('docs met docs/** overlapt met gate docs/adr/** (padtabel/AC-8)', async () => {
+describe('padtabel/AC-8 schrijfrecht of the roles against the derived gates', () => {
+  test('docs with docs/** overlaps with gate docs/adr/** (padtabel/AC-8)', async () => {
     const config = nieuw();
     const schrijfrecht = { ...object(config['schrijfrecht']), docs: ['docs/**'] };
     expect(await meldingen(nieuwePaden(), { schrijfrecht })).toContain(
@@ -103,7 +103,7 @@ describe('padtabel/AC-8 schrijfrecht van de rollen tegen de afgeleide gates', ()
   });
 
   test.each(['architect', 'tester', 'reviewer', 'docs'])(
-    '%s met src/core/** overlapt met gate src/core/** (padtabel/AC-8)',
+    '%s with src/core/** overlaps with gate src/core/** (padtabel/AC-8)',
     async (rol) => {
       const config = nieuw();
       const schrijfrecht = { ...object(config['schrijfrecht']), [rol]: ['src/core/**'] };
@@ -113,15 +113,15 @@ describe('padtabel/AC-8 schrijfrecht van de rollen tegen de afgeleide gates', ()
     },
   );
 
-  test('een vrije rij (src/**, agent) telt niet als gate (padtabel/AC-8)', async () => {
+  test('a free row (src/**, agent) does not count as a gate (padtabel/AC-8)', async () => {
     const config = nieuw();
     const schrijfrecht = { ...object(config['schrijfrecht']), docs: ['src/web/**'] };
     expect((await meldingen(nieuwePaden(), { schrijfrecht })).filter((m) => m.includes('schrijfrecht'))).toEqual([]);
   });
 });
 
-describe('padtabel/AC-9 dubbele sleutels en !-globs', () => {
-  test('twee keer dezelfde sleutel in de ruwe tekst is rood (padtabel/AC-9)', async () => {
+describe('padtabel/AC-9 duplicate keys and ! globs', () => {
+  test('the same key twice in the raw text is red (padtabel/AC-9)', async () => {
     const tekst = JSON.stringify(nieuw(), null, 2).replace(
       '"src/**": {',
       '"src/**": {\n      "schrijven": "gate"\n    },\n    "src/**": {',
@@ -130,14 +130,14 @@ describe('padtabel/AC-9 dubbele sleutels en !-globs', () => {
     expect((await uitslag(tekst)).map((v) => v.message)).toContain(`${PREFIX}src/**: duplicate key`);
   });
 
-  test('een sleutel !x/** is rood (padtabel/AC-9)', async () => {
+  test('a key !x/** is red (padtabel/AC-9)', async () => {
     const paden = { ...nieuwePaden(), '!x/**': { schrijven: 'gate' } };
     expect(await meldingen(paden)).toContain(`${PREFIX}!x/**: a glob does not start with !`);
   });
 });
 
-describe('padtabel/AC-10 de vloer', () => {
-  test.each(VLOER)('rij %s ontbreekt: rood (padtabel/AC-10)', async (glob) => {
+describe('padtabel/AC-10 the floor', () => {
+  test.each(VLOER)('row %s is missing: red (padtabel/AC-10)', async (glob) => {
     const paden = Object.fromEntries(Object.entries(nieuwePaden()).filter(([sleutel]) => sleutel !== glob));
     expect(await meldingen(paden)).toContain(`${PREFIX}${glob}: floor: needs altijdVragen and besluit-pr`);
   });
@@ -147,12 +147,12 @@ describe('padtabel/AC-10 de vloer', () => {
       [glob, 'voorReview', 'besluit-pr'],
       [glob, 'altijdVragen', 'eigenaar'],
     ]),
-  )('rij %s lager dan de vloer (%s, %s): rood (padtabel/AC-10)', async (glob = '', schrijven, besluit) => {
+  )('row %s below the floor (%s, %s): red (padtabel/AC-10)', async (glob = '', schrijven, besluit) => {
     const paden = { ...nieuwePaden(), [glob]: { schrijven, besluit } };
     expect(await meldingen(paden)).toContain(`${PREFIX}${glob}: floor: needs altijdVragen and besluit-pr`);
   });
 
-  test('de vloer telt alleen een eigen rij: .claude/** met altijdVragen dekt .claude/gates.json niet (padtabel/AC-10)', async () => {
+  test('the floor counts only an own row: .claude/** with altijdVragen does not cover .claude/gates.json (padtabel/AC-10)', async () => {
     const rest = Object.fromEntries(
       Object.entries(nieuwePaden()).filter(([sleutel]) => sleutel !== '.claude/gates.json'),
     );
@@ -161,8 +161,8 @@ describe('padtabel/AC-10 de vloer', () => {
   });
 });
 
-describe('padtabel/AC-11 de oude vorm in check-docs', () => {
-  test('gates.json van 30cc352 geeft de migratiemelding (padtabel/AC-11)', async () => {
+describe('padtabel/AC-11 the old form in check-docs', () => {
+  test('gates.json of 30cc352 gives the migration report (padtabel/AC-11)', async () => {
     const ruw = object(JSON.parse(OUDE_GATES_TEKST));
     const codeowners = [...tekstLijst(ruw['gates']), 'package.json'];
     const lijst = (await uitslag(OUDE_GATES_TEKST, { codeowners, ask: tekstLijst(ruw['altijdVragen']) })).map(
@@ -171,7 +171,7 @@ describe('padtabel/AC-11 de oude vorm in check-docs', () => {
     expect(lijst).toContain('.claude/gates.json: old form without paden; convert the lists to paden (ADR 0079)');
   });
 
-  test('paden naast de oude lijsten is rood (padtabel/AC-11)', async () => {
+  test('paden next to the old lists is red (padtabel/AC-11)', async () => {
     const lijst = await meldingen(nieuwePaden(), { gates: ['src/core/**'] });
     expect(lijst).toContain('.claude/gates.json: paden next to the old lists');
   });

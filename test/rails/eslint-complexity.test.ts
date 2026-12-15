@@ -8,7 +8,7 @@ const eslint = new ESLint({ cwd: process.cwd(), overrideConfig: [tseslint.config
 
 async function complexiteit(filePath: string, code: string): Promise<string[]> {
   const [result] = await eslint.lintText(code, { filePath });
-  return (result?.messages ?? []).map((message) => message.ruleId ?? 'parse-fout').filter((id) => id === 'complexity');
+  return (result?.messages ?? []).map((message) => message.ruleId ?? 'parse-error').filter((id) => id === 'complexity');
 }
 
 /** A function with exactly `n` as cyclomatic complexity: one path plus `n - 1` separate `if`s. */
@@ -22,7 +22,7 @@ test.each([
   { bestand: 'src/api/x.ts', n: 16, verwacht: ['complexity'] },
   { bestand: 'scripts/x.mjs', n: 16, verwacht: ['complexity'] },
   { bestand: 'src/api/x.test.ts', n: 16, verwacht: ['complexity'] },
-])('samenhang-checks-rollen/AC-2 $bestand met complexiteit $n', async ({ bestand, n, verwacht }) => {
+])('samenhang-checks-rollen/AC-2 $bestand with complexity $n', async ({ bestand, n, verwacht }) => {
   const code = bestand.endsWith('.mjs') ? functieMet(n).replaceAll(': number', '') : functieMet(n);
   expect(await complexiteit(bestand, code)).toStrictEqual(verwacht);
 });

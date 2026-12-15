@@ -37,7 +37,7 @@ function repo(): string {
   const root = mkdtempSync(path.join(tmpdir(), 'check-core-zones-'));
   git(root, 'init', '-q', '-b', 'tmpl');
   schrijf(root, CORE_BESTAND, 'export const a = 1;\n');
-  schrijf(root, DOCS_BESTAND, '# Voorbeeld\n');
+  schrijf(root, DOCS_BESTAND, '# Example\n');
   schrijf(root, 'src/web/app.ts', 'export const app = 1;\n');
   commit(root, 'template');
   git(root, 'switch', '-q', '-c', 'main');
@@ -48,21 +48,21 @@ function repo(): string {
 // The template moves on with a change in docs/template (and optionally also in src/core).
 function templateUpdate(root: string, metCore = false): void {
   git(root, 'switch', '-q', 'tmpl');
-  schrijf(root, DOCS_BESTAND, '# Voorbeeld, bijgewerkt\n');
+  schrijf(root, DOCS_BESTAND, '# Example, updated\n');
   if (metCore) schrijf(root, CORE_BESTAND, 'export const a = 2;\n');
   commit(root, 'template: update');
   git(root, 'switch', '-q', 'werk');
 }
 
-describe('templateregime/AC-8 docs/template als zone', () => {
-  test('templateregime/AC-8 een app-wijziging buiten beide zones is groen, en een app-wijziging in docs/template faalt met de zone in de melding', () => {
+describe('templateregime/AC-8 docs/template as a zone', () => {
+  test('templateregime/AC-8 an app change outside both zones is green, and an app change in docs/template fails with the zone in the message', () => {
     const root = repo();
     schrijf(root, 'src/web/app.ts', 'export const app = 2;\n');
     commit(root, 'app');
     expect(coreFouten(root, REFS)).toStrictEqual([]);
 
-    schrijf(root, DOCS_BESTAND, '# Voorbeeld, door de app gewijzigd\n');
-    commit(root, 'template-document aanpassen');
+    schrijf(root, DOCS_BESTAND, '# Example, changed by the app\n');
+    commit(root, 'change template document');
 
     const fouten = coreFouten(root, REFS);
     expect(fouten).toHaveLength(1);
@@ -70,27 +70,27 @@ describe('templateregime/AC-8 docs/template als zone', () => {
     expect(fouten[0]).toContain('outside a template merge');
   });
 
-  test('templateregime/AC-8 een nieuw bestand in docs/template faalt ook', () => {
+  test('templateregime/AC-8 a new file in docs/template fails too', () => {
     const root = repo();
-    schrijf(root, `${DOCS}/specs/0002-nieuw.md`, '# Nieuw\n');
-    commit(root, 'template-document toevoegen');
+    schrijf(root, `${DOCS}/specs/0002-nieuw.md`, '# New\n');
+    commit(root, 'add template document');
 
     const fouten = coreFouten(root, REFS);
     expect(fouten).toHaveLength(1);
     expect(fouten[0]).toContain('docs/template/');
   });
 
-  test('templateregime/AC-8 docs/template verwijderen faalt', () => {
+  test('templateregime/AC-8 removing docs/template fails', () => {
     const root = repo();
     git(root, 'rm', '-q', '-r', DOCS);
-    commit(root, 'template-documenten weg');
+    commit(root, 'template documents gone');
 
     const fouten = coreFouten(root, REFS);
     expect(fouten).toHaveLength(1);
     expect(fouten[0]).toContain('docs/template/');
   });
 
-  test('templateregime/AC-8 een zuivere template-merge die docs/template wijzigt is groen', () => {
+  test('templateregime/AC-8 a pure template merge that changes docs/template is green', () => {
     const root = repo();
     templateUpdate(root);
     git(root, 'merge', '-q', '--no-edit', '--no-ff', 'tmpl');
@@ -98,24 +98,24 @@ describe('templateregime/AC-8 docs/template als zone', () => {
     expect(coreFouten(root, REFS)).toStrictEqual([]);
   });
 
-  test('templateregime/AC-8 een template-merge met een eigen wijziging in docs/template in de merge zelf faalt', () => {
+  test('templateregime/AC-8 a template merge with an own change in docs/template in the merge itself fails', () => {
     const root = repo();
     templateUpdate(root);
     git(root, 'merge', '-q', '--no-commit', '--no-ff', 'tmpl');
-    schrijf(root, DOCS_BESTAND, '# Voorbeeld, eigen wijziging in de merge\n');
-    commit(root, 'merge template met eigen wijziging');
+    schrijf(root, DOCS_BESTAND, '# Example, own change in the merge\n');
+    commit(root, 'merge template with own change');
 
     const fouten = coreFouten(root, REFS);
     expect(fouten).toHaveLength(1);
     expect(fouten[0]).toContain('the merge changes docs/template/ itself');
   });
 
-  test('templateregime/AC-8 een template-merge plus een losse commit in docs/template faalt op die commit', () => {
+  test('templateregime/AC-8 a template merge plus a separate commit in docs/template fails on that commit', () => {
     const root = repo();
     templateUpdate(root);
     git(root, 'merge', '-q', '--no-edit', 'tmpl');
-    schrijf(root, DOCS_BESTAND, '# Voorbeeld, na de merge\n');
-    commit(root, 'template-document na de merge');
+    schrijf(root, DOCS_BESTAND, '# Example, after the merge\n');
+    commit(root, 'template document after the merge');
 
     const fouten = coreFouten(root, REFS);
     expect(fouten).toHaveLength(1);
@@ -123,11 +123,11 @@ describe('templateregime/AC-8 docs/template als zone', () => {
     expect(fouten[0]).toContain('outside a template merge');
   });
 
-  test('templateregime/AC-8 een merge van een andere branch die docs/template wijzigt faalt', () => {
+  test('templateregime/AC-8 a merge of another branch that changes docs/template fails', () => {
     const root = repo();
     git(root, 'switch', '-q', '-c', 'ander', 'main');
-    schrijf(root, DOCS_BESTAND, '# Voorbeeld, op een andere branch\n');
-    commit(root, 'template-document op een andere branch');
+    schrijf(root, DOCS_BESTAND, '# Example, on another branch\n');
+    commit(root, 'template document on another branch');
     git(root, 'switch', '-q', 'werk');
     schrijf(root, 'src/web/app.ts', 'export const app = 3;\n');
     commit(root, 'app');
@@ -139,7 +139,7 @@ describe('templateregime/AC-8 docs/template als zone', () => {
     ).toBe(true);
   });
 
-  test('templateregime/AC-8 een merge van main die een eerdere template-merge meebrengt is groen', () => {
+  test('templateregime/AC-8 a merge of main that brings an earlier template merge along is green', () => {
     const root = repo();
     schrijf(root, 'src/web/app.ts', 'export const app = 4;\n');
     commit(root, 'app');
@@ -152,7 +152,7 @@ describe('templateregime/AC-8 docs/template als zone', () => {
     expect(coreFouten(root, REFS)).toStrictEqual([]);
   });
 
-  test('templateregime/AC-8 een octopus-merge die docs/template wijzigt faalt', () => {
+  test('templateregime/AC-8 an octopus merge that changes docs/template fails', () => {
     const root = repo();
     templateUpdate(root);
     git(root, 'switch', '-q', '-c', 'derde', 'main');
@@ -170,8 +170,8 @@ describe('templateregime/AC-8 docs/template als zone', () => {
   });
 });
 
-describe('templateregime/AC-8 beide zones naast elkaar', () => {
-  test('templateregime/AC-8 een zuivere template-merge die beide zones wijzigt is groen', () => {
+describe('templateregime/AC-8 both zones side by side', () => {
+  test('templateregime/AC-8 a pure template merge that changes both zones is green', () => {
     const root = repo();
     templateUpdate(root, true);
     git(root, 'merge', '-q', '--no-edit', '--no-ff', 'tmpl');
@@ -179,14 +179,14 @@ describe('templateregime/AC-8 beide zones naast elkaar', () => {
     expect(coreFouten(root, REFS)).toStrictEqual([]);
   });
 
-  test('templateregime/AC-8 een commit die beide zones wijzigt noemt beide zones, een commit in één zone alleen die zone', () => {
+  test('templateregime/AC-8 a commit that changes both zones names both zones, a commit in one zone only that zone', () => {
     const root = repo();
     schrijf(root, CORE_BESTAND, 'export const a = 9;\n');
-    commit(root, 'alleen core');
+    commit(root, 'core only');
     const alleenCore = coreFouten(root, REFS).join('\n');
 
-    schrijf(root, DOCS_BESTAND, '# Voorbeeld, alleen docs\n');
-    commit(root, 'alleen docs');
+    schrijf(root, DOCS_BESTAND, '# Example, docs only\n');
+    commit(root, 'docs only');
     const beide = coreFouten(root, REFS).join('\n');
 
     expect(alleenCore).toContain('src/core/');
@@ -195,12 +195,12 @@ describe('templateregime/AC-8 beide zones naast elkaar', () => {
     expect(beide).toContain('docs/template/');
   });
 
-  test('templateregime/AC-8 een merge die in docs/template een eigen wijziging maakt terwijl src/core zuiver uit de template komt, faalt alleen op docs/template', () => {
+  test('templateregime/AC-8 a merge that makes an own change in docs/template while src/core comes purely from the template fails only on docs/template', () => {
     const root = repo();
     templateUpdate(root, true);
     git(root, 'merge', '-q', '--no-commit', '--no-ff', 'tmpl');
-    schrijf(root, DOCS_BESTAND, '# Voorbeeld, eigen wijziging in de merge\n');
-    commit(root, 'merge template met eigen wijziging in docs/template');
+    schrijf(root, DOCS_BESTAND, '# Example, own change in the merge\n');
+    commit(root, 'merge template with own change in docs/template');
 
     const fouten = coreFouten(root, REFS);
     expect(fouten).toHaveLength(1);

@@ -37,7 +37,7 @@ const OUDE_VORM = {
   message: '.claude/gates.json: old form without paden; convert the lists to paden (ADR 0079)',
 };
 
-test('gelijk: geen overtredingen, behalve de oude vorm', async () => {
+test('equal: no violations, except the old form', async () => {
   const root = repo({ gates: ['src/core/**', '**/*.test.*'], jsonGates: { 'package.json': ['scripts'] } });
 
   expect(await docsViolations(root)).toStrictEqual([OUDE_VORM]);
@@ -46,7 +46,7 @@ test('gelijk: geen overtredingen, behalve de oude vorm', async () => {
 // CHANGED (templateregime, ADR 0089 point 3): CODEOWNERS is no longer mirrored per gate but must equal the derivation
 // from the path table; a fixture in the new shape with a differing CODEOWNERS (deploy/** missing, **/*.test.* too much)
 // gives the single report `docs:spiegel:codeowners` instead of the two old keys per glob.
-test('een gate die CODEOWNERS mist, en een CODEOWNERS-regel die geen gate is', async () => {
+test('a gate that CODEOWNERS lacks, and a CODEOWNERS line that is no gate', async () => {
   const root = repo({
     voorReview: undefined,
     paden: { 'src/core/**': { schrijven: 'gate' }, 'deploy/**': { schrijven: 'gate' } },
