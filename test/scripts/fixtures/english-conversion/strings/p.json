@@ -1597,12 +1597,12 @@
     },
     {
       "file": "test/rails/expand-config.test.ts",
-      "text": "english-conversion-expand/AC-16: a merge without a prompt needs the mode non-critical, as the Dutch mode niet-kritiek",
+      "text": "english-conversion-expand\u002fAC-16: a merge without a prompt needs the mode non-critical, as the Dutch mode niet-kritiek",
       "class": "dutch-on-purpose"
     },
     {
       "file": "test/rails/expand-config.test.ts",
-      "text": "english-conversion-expand/AC-16: feiten pad %s prints the Dutch line for the English file",
+      "text": "english-conversion-expand\u002fAC-16: feiten pad %s prints the Dutch line for the English file",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -1626,7 +1626,7 @@
     },
     {
       "file": "test/rails/expand-config.test.ts",
-      "text": "english-conversion-expand/AC-17: the app file with paden and paths is an error naming the app file",
+      "text": "english-conversion-expand\u002fAC-17: the app file with paden and paths is an error naming the app file",
       "class": "dutch-on-purpose"
     },
     {
@@ -1674,7 +1674,7 @@
     },
     {
       "file": "test/rails/expand-config.test.ts",
-      "text": "english-conversion-expand/AC-40: meting-schaduw and the release refusal read the English register",
+      "text": "english-conversion-expand\u002fAC-40: meting-schaduw and the release refusal read the English register",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -1713,7 +1713,7 @@
     },
     {
       "file": "test/rails/expand-config.test.ts",
-      "text": "english-conversion-expand/AC-40: pnpm meting --schaduw prints the same lines for the English register",
+      "text": "english-conversion-expand\u002fAC-40: pnpm meting --schaduw prints the same lines for the English register",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -1743,7 +1743,7 @@
     },
     {
       "file": "test/rails/expand-config.test.ts",
-      "text": "english-conversion-expand/AC-16: padenVan finds the table under its English name",
+      "text": "english-conversion-expand\u002fAC-16: padenVan finds the table under its English name",
       "class": "other-track",
       "owner": "phase-7"
     },
@@ -1761,13 +1761,13 @@
     },
     {
       "file": "test/rails/expand-config.test.ts",
-      "text": "english-conversion-expand/AC-16: check-docs still refuses the old list key voorReview beside the English path table",
+      "text": "english-conversion-expand\u002fAC-16: check-docs still refuses the old list key voorReview beside the English path table",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/expand-config.test.ts",
-      "text": "english-conversion-expand/AC-16: rolhekContext loads the same config from the English files",
+      "text": "english-conversion-expand\u002fAC-16: rolhekContext loads the same config from the English files",
       "class": "other-track",
       "owner": "phase-7"
     },
@@ -1797,7 +1797,7 @@
     },
     {
       "file": "test/rails/expand-document-words.test.ts",
-      "text": "english-conversion-expand/AC-13: the table of the norm heading",
+      "text": "english-conversion-expand\u002fAC-13: the table of the norm heading",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -1809,23 +1809,23 @@
     },
     {
       "file": "test/rails/expand-document-words.test.ts",
-      "text": "english-conversion-expand/AC-10: ac-toets reads Test: and the English markers",
+      "text": "english-conversion-expand\u002fAC-10: ac-toets reads Test: and the English markers",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/expand-document-words.test.ts",
-      "text": "english-conversion-expand/AC-10: Test: with a backticked test path is a field as Toets: is",
+      "text": "english-conversion-expand\u002fAC-10: Test: with a backticked test path is a field as Toets: is",
       "class": "dutch-on-purpose"
     },
     {
       "file": "test/rails/expand-document-words.test.ts",
-      "text": "english-conversion-expand/AC-10: Test: without a backticked path is no field, as Toets: is not",
+      "text": "english-conversion-expand\u002fAC-10: Test: without a backticked path is no field, as Toets: is not",
       "class": "dutch-on-purpose"
     },
     {
       "file": "test/rails/expand-document-words.test.ts",
-      "text": "english-conversion-expand/AC-10: normaliseer reads Test: as Toets: and drops (new), (example) and (withdrawn)",
+      "text": "english-conversion-expand\u002fAC-10: normaliseer reads Test: as Toets: and drops (new), (example) and (withdrawn)",
       "class": "dutch-on-purpose"
     },
     {
@@ -1841,7 +1841,7 @@
     },
     {
       "file": "test/rails/expand-document-words.test.ts",
-      "text": "english-conversion-expand/AC-10: the Toets path check reads the label and the marker in either language",
+      "text": "english-conversion-expand\u002fAC-10: the Toets path check reads the label and the marker in either language",
       "class": "dutch-on-purpose"
     },
     {
@@ -1948,13 +1948,13 @@
     },
     {
       "file": "test/rails/expand-document-words.test.ts",
-      "text": "english-conversion-expand/AC-12: the double run of ac-toets and spec-koppen",
+      "text": "english-conversion-expand\u002fAC-12: the double run of ac-toets and spec-koppen",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/expand-document-words.test.ts",
-      "text": "english-conversion-expand/AC-12: normaliseer maps Withdrawn by ADR 0012 to Vervallen door ADR 0012 in an AC item",
+      "text": "english-conversion-expand\u002fAC-12: normaliseer maps Withdrawn by ADR 0012 to Vervallen door ADR 0012 in an AC item",
       "class": "dutch-on-purpose"
     },
     {
@@ -1969,7 +1969,7 @@
     },
     {
       "file": "test/rails/expand-document-words.test.ts",
-      "text": "english-conversion-expand/AC-12: the Dutch run on a changed spec finds the new AC, the new Toets path and the headings",
+      "text": "english-conversion-expand\u002fAC-12: the Dutch run on a changed spec finds the new AC, the new Toets path and the headings",
       "class": "dutch-on-purpose"
     },
     {
@@ -1998,25 +1998,25 @@
     },
     {
       "file": "test/rails/expand-document-words.test.ts",
-      "text": "english-conversion-expand/AC-13: check-docs rule 12 reads the English heading and norm words",
+      "text": "english-conversion-expand\u002fAC-13: check-docs rule 12 reads the English heading and norm words",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/expand-document-words.test.ts",
-      "text": "english-conversion-expand/AC-13: each norm word is reported under the English heading, with its raw word in the key",
+      "text": "english-conversion-expand\u002fAC-13: each norm word is reported under the English heading, with its raw word in the key",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/expand-document-words.test.ts",
-      "text": "english-conversion-expand/AC-13: required and other descriptive words stay outside the norm words, under both headings",
+      "text": "english-conversion-expand\u002fAC-13: required and other descriptive words stay outside the norm words, under both headings",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/expand-document-words.test.ts",
-      "text": "english-conversion-expand/AC-31: ac-tekst reads CHANGED and AC text holds",
+      "text": "english-conversion-expand\u002fAC-31: ac-tekst reads CHANGED and AC text holds",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -2033,12 +2033,12 @@
     },
     {
       "file": "test/rails/expand-document-words.test.ts",
-      "text": "english-conversion-expand/AC-10: acToets reports an AC whose only %s is no Toets path",
+      "text": "english-conversion-expand\u002fAC-10: acToets reports an AC whose only %s is no Toets path",
       "class": "dutch-on-purpose"
     },
     {
       "file": "test/rails/expand-document-words.test.ts",
-      "text": "english-conversion-expand/AC-10: toetsPad treats %s as no Toets path, as it does a loose Test:",
+      "text": "english-conversion-expand\u002fAC-10: toetsPad treats %s as no Toets path, as it does a loose Test:",
       "class": "dutch-on-purpose"
     },
     {
@@ -2048,7 +2048,7 @@
     },
     {
       "file": "test/rails/expand-document-words.test.ts",
-      "text": "english-conversion-expand/AC-10: the Dutch Toets: keeps its reading after a word character",
+      "text": "english-conversion-expand\u002fAC-10: the Dutch Toets: keeps its reading after a word character",
       "class": "dutch-on-purpose"
     },
     {
@@ -2058,22 +2058,22 @@
     },
     {
       "file": "test/rails/expand-document-words.test.ts",
-      "text": "english-conversion-expand/AC-12: the Dutch (nieuw) in prose is still dropped wherever it stands",
+      "text": "english-conversion-expand\u002fAC-12: the Dutch (nieuw) in prose is still dropped wherever it stands",
       "class": "dutch-on-purpose"
     },
     {
       "file": "test/rails/expand-document-words.test.ts",
-      "text": "english-conversion-expand/AC-31: relabelling the Toets: of an item does not hide a new CHANGED line",
+      "text": "english-conversion-expand\u002fAC-31: relabelling the Toets: of an item does not hide a new CHANGED line",
       "class": "dutch-on-purpose"
     },
     {
       "file": "test/rails/expand-document-words.test.ts",
-      "text": "---\\nstatus: goedgekeurd\\nnamespace: xn\\n---\\n\\n# X\\n\\n## Acceptatiecriteria\\n\\n- **xn/AC-1** — Given something.\\n  ",
+      "text": "---\\nstatus: goedgekeurd\\nnamespace: xn\\n---\\n\\n# X\\n\\n## Acceptatiecriteria\\n\\n- **xn\u002fAC-1** — Given something.\\n  ",
       "class": "dutch-on-purpose"
     },
     {
       "file": "test/rails/expand-document-words.test.ts",
-      "text": "english-conversion-expand/AC-31: Toets: relabelled to Test: with a new CHANGED line is reported as without the relabel",
+      "text": "english-conversion-expand\u002fAC-31: Toets: relabelled to Test: with a new CHANGED line is reported as without the relabel",
       "class": "dutch-on-purpose"
     },
     {
@@ -2094,7 +2094,7 @@
     },
     {
       "file": "test/rails/expand-document-words.test.ts",
-      "text": "english-conversion-expand/AC-34: beslisOvergang refuses an approved spec whose head gains both Doel and Goal",
+      "text": "english-conversion-expand\u002fAC-34: beslisOvergang refuses an approved spec whose head gains both Doel and Goal",
       "class": "dutch-on-purpose"
     },
     {
@@ -2104,7 +2104,7 @@
     },
     {
       "file": "test/rails/expand-document-words.test.ts",
-      "text": "english-conversion-expand/AC-12: (new) after the closing backtick of a path still normalises as (nieuw)",
+      "text": "english-conversion-expand\u002fAC-12: (new) after the closing backtick of a path still normalises as (nieuw)",
       "class": "dutch-on-purpose"
     },
     {
@@ -2139,7 +2139,7 @@
     },
     {
       "file": "test/rails/expand-document-words.test.ts",
-      "text": "english-conversion-expand/AC-13: normHeading holds the pair, the form and no kind of D16",
+      "text": "english-conversion-expand\u002fAC-13: normHeading holds the pair, the form and no kind of D16",
       "class": "other-track",
       "owner": "phase-7"
     },
@@ -2151,19 +2151,19 @@
     },
     {
       "file": "test/rails/expand-document-words.test.ts",
-      "text": "english-conversion-expand/AC-11: nieuweHerzieningsregel through beslisOvergang",
+      "text": "english-conversion-expand\u002fAC-11: nieuweHerzieningsregel through beslisOvergang",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/expand-document-words.test.ts",
-      "text": "english-conversion-expand/AC-11: dekkingVanSpec leaves a withdrawn AC out of the living ones in either language",
+      "text": "english-conversion-expand\u002fAC-11: dekkingVanSpec leaves a withdrawn AC out of the living ones in either language",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/expand-document-words.test.ts",
-      "text": "english-conversion-expand/AC-10: geldigeToets refuses UnitTest:, a_Test: and 9Test: before a backticked test path",
+      "text": "english-conversion-expand\u002fAC-10: geldigeToets refuses UnitTest:, a_Test: and 9Test: before a backticked test path",
       "class": "other-track",
       "owner": "phase-7"
     },
@@ -2272,13 +2272,13 @@
     },
     {
       "file": "test/rails/expand-statuses.test.ts",
-      "text": "english-conversion-expand/AC-8: ac-toets and spec-koppen",
+      "text": "english-conversion-expand\u002fAC-8: ac-toets and spec-koppen",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/expand-statuses.test.ts",
-      "text": "english-conversion-expand/AC-8: ac-toets gives the result of the Dutch status, a withdrawn spec needs no Toets",
+      "text": "english-conversion-expand\u002fAC-8: ac-toets gives the result of the Dutch status, a withdrawn spec needs no Toets",
       "class": "dutch-on-purpose"
     },
     {
@@ -2289,31 +2289,31 @@
     },
     {
       "file": "test/rails/expand-statuses.test.ts",
-      "text": "english-conversion-expand/AC-8: feiten",
+      "text": "english-conversion-expand\u002fAC-8: feiten",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/expand-statuses.test.ts",
-      "text": "english-conversion-expand/AC-8: feiten-secties lists an English ADR status as its Dutch word",
+      "text": "english-conversion-expand\u002fAC-8: feiten-secties lists an English ADR status as its Dutch word",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/expand-statuses.test.ts",
-      "text": "english-conversion-expand/AC-8: feiten-secties lists an English spec status as its Dutch word",
+      "text": "english-conversion-expand\u002fAC-8: feiten-secties lists an English spec status as its Dutch word",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/expand-statuses.test.ts",
-      "text": "english-conversion-expand/AC-8: feiten-secties shows the raw word of an unknown English spec status",
+      "text": "english-conversion-expand\u002fAC-8: feiten-secties shows the raw word of an unknown English spec status",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/expand-statuses.test.ts",
-      "text": "english-conversion-expand/AC-8: feiten-tekst filters the ADR list of English statuses as the Dutch one",
+      "text": "english-conversion-expand\u002fAC-8: feiten-tekst filters the ADR list of English statuses as the Dutch one",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -2324,7 +2324,7 @@
     },
     {
       "file": "test/rails/expand-statuses.test.ts",
-      "text": "english-conversion-expand/AC-8: feiten-tekst filters the spec list of English statuses as the Dutch one",
+      "text": "english-conversion-expand\u002fAC-8: feiten-tekst filters the spec list of English statuses as the Dutch one",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -2340,7 +2340,7 @@
     },
     {
       "file": "test/rails/expand-statuses.test.ts",
-      "text": "english-conversion-expand/AC-8: new-resource, foutcode-status and zonder-prompt",
+      "text": "english-conversion-expand\u002fAC-8: new-resource, foutcode-status and zonder-prompt",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -2351,7 +2351,7 @@
     },
     {
       "file": "test/rails/expand-statuses.test.ts",
-      "text": "english-conversion-expand/AC-8: check-new-resource approves a skeleton on voorstel and on proposed alike",
+      "text": "english-conversion-expand\u002fAC-8: check-new-resource approves a skeleton on voorstel and on proposed alike",
       "class": "dutch-on-purpose"
     },
     {
@@ -2361,7 +2361,7 @@
     },
     {
       "file": "test/rails/expand-statuses.test.ts",
-      "text": "english-conversion-expand/AC-8: foutcode-status skips a withdrawn spec and checks an approved one",
+      "text": "english-conversion-expand\u002fAC-8: foutcode-status skips a withdrawn spec and checks an approved one",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -2373,7 +2373,7 @@
     },
     {
       "file": "test/rails/expand-statuses.test.ts",
-      "text": "english-conversion-expand/AC-8: zonder-prompt reads an English valid ADR and skips an English withdrawn one",
+      "text": "english-conversion-expand\u002fAC-8: zonder-prompt reads an English valid ADR and skips an English withdrawn one",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -2391,25 +2391,25 @@
     },
     {
       "file": "test/rails/expand-statuses.test.ts",
-      "text": "english-conversion-expand/AC-9: feiten specs and adr give equal results on the small corpus",
+      "text": "english-conversion-expand\u002fAC-9: feiten specs and adr give equal results on the small corpus",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/expand-statuses.test.ts",
-      "text": "english-conversion-expand/AC-9: feiten specs and adr give equal results on the real trees",
+      "text": "english-conversion-expand\u002fAC-9: feiten specs and adr give equal results on the real trees",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/expand-statuses.test.ts",
-      "text": "english-conversion-expand/AC-8: eigenaarStatus reads an English spec status as its Dutch word",
+      "text": "english-conversion-expand\u002fAC-8: eigenaarStatus reads an English spec status as its Dutch word",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/expand-statuses.test.ts",
-      "text": "english-conversion-expand/AC-8: dekkingVanSpec gives the same coverage for an English status",
+      "text": "english-conversion-expand\u002fAC-8: dekkingVanSpec gives the same coverage for an English status",
       "class": "other-track",
       "owner": "phase-7"
     },
@@ -2447,7 +2447,7 @@
     },
     {
       "file": "test/rails/feiten-specs-roadmap.test.ts",
-      "text": "roadmap/AC-18: feiten specs reports a roadmap id for a spec that is not or partly built",
+      "text": "roadmap\u002fAC-18: feiten specs reports a roadmap id for a spec that is not or partly built",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -2481,7 +2481,7 @@
     },
     {
       "file": "test/rails/feiten-specs-roadmap.test.ts",
-      "text": "roadmap/AC-18: a built spec with a roadmap id gets nothing (also with --alle), and without an open id there is no line",
+      "text": "roadmap\u002fAC-18: a built spec with a roadmap id gets nothing (also with --alle), and without an open id there is no line",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -2523,7 +2523,7 @@
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-1: a branch with its own commits compares with the merge base",
+      "text": "gate-basis\u002fAC-1: a branch with its own commits compares with the merge base",
       "class": "other-track",
       "owner": "phase-7"
     },
@@ -2535,85 +2535,85 @@
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-1: basis is the merge base, opMain false and fout null",
+      "text": "gate-basis\u002fAC-1: basis is the merge base, opMain false and fout null",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-1: an explicit base (branch name) gives the same outcome",
+      "text": "gate-basis\u002fAC-1: an explicit base (branch name) gives the same outcome",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-1: with an uncommitted change (modified, staged or new) nothing differs",
+      "text": "gate-basis\u002fAC-1: with an uncommitted change (modified, staged or new) nothing differs",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-1: a branch without its own commits but behind main gets the merge base, not the tip of main",
+      "text": "gate-basis\u002fAC-1: a branch without its own commits but behind main gets the merge base, not the tip of main",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-2: on main the base is the first parent of HEAD",
+      "text": "gate-basis\u002fAC-2: on main the base is the first parent of HEAD",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-2: HEAD equal to origin/main with two commits and a clean worktree gives HEAD^1 and opMain true",
+      "text": "gate-basis\u002fAC-2: HEAD equal to origin/main with two commits and a clean worktree gives HEAD^1 and opMain true",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-2: an untracked file also keeps the worktree clean for the tracked files",
+      "text": "gate-basis\u002fAC-2: an untracked file also keeps the worktree clean for the tracked files",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-2: HEAD an ancestor of origin/main (repeated run) also gives the first parent of HEAD",
+      "text": "gate-basis\u002fAC-2: HEAD an ancestor of origin/main (repeated run) also gives the first parent of HEAD",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-2: a first commit (no parent, not shallow) has nothing to compare: basis null, opMain true, fout null",
+      "text": "gate-basis\u002fAC-2: a first commit (no parent, not shallow) has nothing to compare: basis null, opMain true, fout null",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-2: a shallow clone (depth 1) on origin/main is red with git fetch --unshallow",
+      "text": "gate-basis\u002fAC-2: a shallow clone (depth 1) on origin/main is red with git fetch --unshallow",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-2: a shallow clone is not red when the repo has nothing to compare anyway (one commit)",
+      "text": "gate-basis\u002fAC-2: a shallow clone is not red when the repo has nothing to compare anyway (one commit)",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-3: a modified tracked file compares with HEAD",
+      "text": "gate-basis\u002fAC-3: a modified tracked file compares with HEAD",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-3: a modified tracked file gives basis HEAD and opMain false",
+      "text": "gate-basis\u002fAC-3: a modified tracked file gives basis HEAD and opMain false",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-3: a staged tracked file (also a new one) gives basis HEAD and opMain false",
+      "text": "gate-basis\u002fAC-3: a staged tracked file (also a new one) gives basis HEAD and opMain false",
       "class": "other-track",
       "owner": "phase-7"
     },
@@ -2625,55 +2625,55 @@
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-3: a deleted tracked file (rm, not git rm) gives basis HEAD and opMain false",
+      "text": "gate-basis\u002fAC-3: a deleted tracked file (rm, not git rm) gives basis HEAD and opMain false",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-3: a fresh branch without a commit but with a change compares with HEAD, not with the previous merge",
+      "text": "gate-basis\u002fAC-3: a fresh branch without a commit but with a change compares with HEAD, not with the previous merge",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-3: only an untracked file changes nothing (row 5: HEAD^1, opMain true)",
+      "text": "gate-basis\u002fAC-3: only an untracked file changes nothing (row 5: HEAD^1, opMain true)",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-3: a shallow clone with a modified tracked file compares with HEAD and is not red",
+      "text": "gate-basis\u002fAC-3: a shallow clone with a modified tracked file compares with HEAD and is not red",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-4: without a usable origin/main it is red with the hint",
+      "text": "gate-basis\u002fAC-4: without a usable origin/main it is red with the hint",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-4: a repo without refs/remotes/origin/main gives fout with git fetch origin main",
+      "text": "gate-basis\u002fAC-4: a repo without refs/remotes/origin/main gives fout with git fetch origin main",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-4: an origin/main without shared history with HEAD gives the same fout",
+      "text": "gate-basis\u002fAC-4: an origin/main without shared history with HEAD gives the same fout",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-4: the outcome is equal with and without GITHUB_ACTIONS=true",
+      "text": "gate-basis\u002fAC-4: the outcome is equal with and without GITHUB_ACTIONS=true",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-4: an explicit base that does not exist names its short name in the fout",
+      "text": "gate-basis\u002fAC-4: an explicit base that does not exist names its short name in the fout",
       "class": "other-track",
       "owner": "phase-7"
     },
@@ -2691,13 +2691,13 @@
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-4: a readable origin/main is no fout (control for the red cases above)",
+      "text": "gate-basis\u002fAC-4: a readable origin/main is no fout (control for the red cases above)",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-5: without origin/main pnpm ratchet is red, locally and in CI",
+      "text": "gate-basis\u002fAC-5: without origin/main pnpm ratchet is red, locally and in CI",
       "class": "other-track",
       "owner": "phase-7"
     },
@@ -2739,13 +2739,7 @@
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-5: %s gives each channel its strict geen-basis violation with <what>: <fout>",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-5: no message in the ratchet still starts with \"let op: geen merge-base\"",
+      "text": "gate-basis\u002fAC-5: no message in the ratchet still starts with \"let op: geen merge-base\"",
       "class": "quote"
     },
     {
@@ -2760,13 +2754,13 @@
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-5: with origin/main there is no geen-basis violation (control for the red cases)",
+      "text": "gate-basis\u002fAC-5: with origin/main there is no geen-basis violation (control for the red cases)",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-5: acToetsMeldingen no longer exists in ac-toets.mjs",
+      "text": "gate-basis\u002fAC-5: acToetsMeldingen no longer exists in ac-toets.mjs",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -2778,7 +2772,7 @@
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-6: on main the diff gates compare the last commit with its first parent",
+      "text": "gate-basis\u002fAC-6: on main the diff gates compare the last commit with its first parent",
       "class": "other-track",
       "owner": "phase-7"
     },
@@ -2794,7 +2788,7 @@
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "- **x/AC-1** — Old. Toets: `test/rails/x.test.ts`",
+      "text": "- **x\u002fAC-1** — Old. Toets: `test/rails/x.test.ts`",
       "class": "parsed-dutch"
     },
     {
@@ -2810,7 +2804,7 @@
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-6: ac-toets is red when the last commit on main adds an AC without Toets",
+      "text": "gate-basis\u002fAC-6: ac-toets is red when the last commit on main adds an AC without Toets",
       "class": "other-track",
       "owner": "phase-7"
     },
@@ -2822,48 +2816,48 @@
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-6: ac-toets is green when the last commit adds an AC with a valid Toets or does nothing with ACs",
+      "text": "gate-basis\u002fAC-6: ac-toets is green when the last commit adds an AC with a valid Toets or does nothing with ACs",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "\\n- **x/AC-2** — New. Toets: \\`test/rails/x.test.ts\\`",
+      "text": "\\n- **x\u002fAC-2** — New. Toets: \\`test/rails/x.test.ts\\`",
       "class": "parsed-dutch"
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-6: check:roadmap is red when the last commit on main adds an [x] without evidence",
+      "text": "gate-basis\u002fAC-6: check:roadmap is red when the last commit on main adds an [x] without evidence",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-6: check:roadmap is green without such a change in the last commit, or with evidence added",
+      "text": "gate-basis\u002fAC-6: check:roadmap is green without such a change in the last commit, or with evidence added",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-6: a first commit on main (nothing to compare) is green for ac-toets and check:roadmap",
+      "text": "gate-basis\u002fAC-6: a first commit on main (nothing to compare) is green for ac-toets and check:roadmap",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-10: a git error is never read as a dirty worktree",
+      "text": "gate-basis\u002fAC-10: a git error is never read as a dirty worktree",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-10: an unreadable HEAD tree gives basis null, opMain false and a fout with the git status and stderr",
+      "text": "gate-basis\u002fAC-10: an unreadable HEAD tree gives basis null, opMain false and a fout with the git status and stderr",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-7: no gate calls git merge-base itself",
+      "text": "gate-basis\u002fAC-7: no gate calls git merge-base itself",
       "class": "other-track",
       "owner": "phase-7"
     },
@@ -2875,25 +2869,25 @@
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-7: %s passes no 'merge-base' as an argument to git",
+      "text": "gate-basis\u002fAC-7: %s passes no 'merge-base' as an argument to git",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-7: %s imports vergelijkingsbasis (directly or through basisVan from leesbudget.mjs)",
+      "text": "gate-basis\u002fAC-7: %s imports vergelijkingsbasis (directly or through basisVan from leesbudget.mjs)",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-7: leesbudget.mjs imports vergelijkingsbasis itself and exports basisVan for ac-dekking and check-docs",
+      "text": "gate-basis\u002fAC-7: leesbudget.mjs imports vergelijkingsbasis itself and exports basisVan for ac-dekking and check-docs",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/gate-basis.test.ts",
-      "text": "gate-basis/AC-7: basis.mjs is the only place with the git merge-base (and exists)",
+      "text": "gate-basis\u002fAC-7: basis.mjs is the only place with the git merge-base (and exists)",
       "class": "other-track",
       "owner": "phase-7"
     },
@@ -2916,6 +2910,12 @@
       "owner": "phase-7"
     },
     {
+      "file": "test/rails/gate-basis.test.ts",
+      "text": "gate-basis\u002fAC-5: %s gives each channel its strict geen-basis violation with <wat>: <fout>",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
       "file": "test/rails/gate-fast-memory.test.ts",
       "text": "GATE_WEINIG_GEHEUGEN",
       "class": "other-track",
@@ -2934,7 +2934,7 @@
     },
     {
       "file": "test/rails/gate-fast-waarschuwing.test.ts",
-      "text": "schaduwmodus/AC-21: only lines that start with \"schaduw: \"; other notices of a green gate stay out",
+      "text": "schaduwmodus\u002fAC-21: only lines that start with \"schaduw: \"; other notices of a green gate stay out",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -2996,7 +2996,7 @@
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-1: a spec to gebouwd without a roadmap id is green, without a number or with a comment",
+      "text": "gebouwd-zonder-nummer\u002fAC-1: a spec to gebouwd without a roadmap id is green, without a number or with a comment",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3027,7 +3027,7 @@
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-1: %s gives no finding at all",
+      "text": "gebouwd-zonder-nummer\u002fAC-1: %s gives no finding at all",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3044,18 +3044,18 @@
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "- **demo/AC-2** — Vervallen door ADR 0095 (reden). Was: Gegeven meer, dan meer.",
+      "text": "- **demo\u002fAC-2** — Vervallen door ADR 0095 (reden). Was: Gegeven meer, dan meer.",
       "class": "parsed-dutch"
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-5: a withdrawn AC skips the AC coverage when the ADR exists and is accepted",
+      "text": "gebouwd-zonder-nummer\u002fAC-5: a withdrawn AC skips the AC coverage when the ADR exists and is accepted",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-5: %s: ADR in the directory beside the spec directory, accepted: the AC is not live",
+      "text": "gebouwd-zonder-nummer\u002fAC-5: %s: ADR in the directory beside the spec directory, accepted: the AC is not live",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3096,40 +3096,40 @@
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-5: %s: the AC stays live",
+      "text": "gebouwd-zonder-nummer\u002fAC-5: %s: the AC stays live",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-5: an app spec with an ADR in the template directory: the AC stays live",
+      "text": "gebouwd-zonder-nummer\u002fAC-5: an app spec with an ADR in the template directory: the AC stays live",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "- **demo/AC-2** — Gegeven meer. Vervallen door ADR 0095 (reden).",
+      "text": "- **demo\u002fAC-2** — Gegeven meer. Vervallen door ADR 0095 (reden).",
       "class": "parsed-dutch"
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "- **demo/AC-2** — Nu vervallen: Vervallen door ADR 0095 (reden).",
+      "text": "- **demo\u002fAC-2** — Nu vervallen: Vervallen door ADR 0095 (reden).",
       "class": "parsed-dutch"
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "- **demo/AC-2** — Gegeven meer, dan meer.\n  Vervallen door ADR 0095 (reden).",
+      "text": "- **demo\u002fAC-2** — Gegeven meer, dan meer.\n  Vervallen door ADR 0095 (reden).",
       "class": "parsed-dutch"
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-5: \"Vervallen door ADR\" %s (not directly after the dash): the AC stays live",
+      "text": "gebouwd-zonder-nummer\u002fAC-5: \"Vervallen door ADR\" %s (not directly after the dash): the AC stays live",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-6: the marker of a dead path may stand after whitespace with at most one line break",
+      "text": "gebouwd-zonder-nummer\u002fAC-6: the marker of a dead path may stand after whitespace with at most one line break",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3162,13 +3162,13 @@
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-6: %s on the next line: no finding",
+      "text": "gebouwd-zonder-nummer\u002fAC-6: %s on the next line: no finding",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-6: the marker after a line break and indentation: no finding",
+      "text": "gebouwd-zonder-nummer\u002fAC-6: the marker after a line break and indentation: no finding",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3179,7 +3179,7 @@
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-6: several spaces or tabs before the marker: no finding",
+      "text": "gebouwd-zonder-nummer\u002fAC-6: several spaces or tabs before the marker: no finding",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3190,7 +3190,7 @@
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-6: another word between path and marker: finding",
+      "text": "gebouwd-zonder-nummer\u002fAC-6: another word between path and marker: finding",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3206,7 +3206,7 @@
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-6: an empty line between path and marker: finding",
+      "text": "gebouwd-zonder-nummer\u002fAC-6: an empty line between path and marker: finding",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3217,19 +3217,19 @@
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-6: a line with only whitespace between path and marker counts as an empty line: finding",
+      "text": "gebouwd-zonder-nummer\u002fAC-6: a line with only whitespace between path and marker counts as an empty line: finding",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-8: a follow-up build with an unchanged status line is green for check:docs and check:roadmap",
+      "text": "gebouwd-zonder-nummer\u002fAC-8: a follow-up build with an unchanged status line is green for check:docs and check:roadmap",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "- **demo/AC-2** (nog niet gebouwd) — Given more, then more.",
+      "text": "- **demo\u002fAC-2** (nog niet gebouwd) — Given more, then more.",
       "class": "parsed-dutch"
     },
     {
@@ -3244,13 +3244,13 @@
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-8: status %s, marker gone and test added: check:docs and check:roadmap green",
+      "text": "gebouwd-zonder-nummer\u002fAC-8: status %s, marker gone and test added: check:docs and check:roadmap green",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-9: beslisOvergang for a spec that stays gebouwd",
+      "text": "gebouwd-zonder-nummer\u002fAC-9: beslisOvergang for a spec that stays gebouwd",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3276,7 +3276,7 @@
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-9: only the comment after the status differs (%s), same content: vrij",
+      "text": "gebouwd-zonder-nummer\u002fAC-9: only the comment after the status differs (%s), same content: vrij",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3288,7 +3288,7 @@
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-9: new content without a removed marker at status %s: besluit",
+      "text": "gebouwd-zonder-nummer\u002fAC-9: new content without a removed marker at status %s: besluit",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3300,25 +3300,25 @@
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-9: new content with another number in the status line is a besluit too",
+      "text": "gebouwd-zonder-nummer\u002fAC-9: new content with another number in the status line is a besluit too",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-10: docs:status and its scripts no longer exist",
+      "text": "gebouwd-zonder-nummer\u002fAC-10: docs:status and its scripts no longer exist",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-10: package.json has no script docs:status",
+      "text": "gebouwd-zonder-nummer\u002fAC-10: package.json has no script docs:status",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-10: the path table has no row for document-status.mjs or roadmap-item.mjs",
+      "text": "gebouwd-zonder-nummer\u002fAC-10: the path table has no row for document-status.mjs or roadmap-item.mjs",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3330,37 +3330,37 @@
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-10: document-status.mjs and roadmap-item.mjs do not exist",
+      "text": "gebouwd-zonder-nummer\u002fAC-10: document-status.mjs and roadmap-item.mjs do not exist",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-10: document-state.mjs no longer exports changeStatus and the rest stays",
+      "text": "gebouwd-zonder-nummer\u002fAC-10: document-state.mjs no longer exports changeStatus and the rest stays",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-11: docs:status is no longer in the rulebooks, instructions and templates",
+      "text": "gebouwd-zonder-nummer\u002fAC-11: docs:status is no longer in the rulebooks, instructions and templates",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-11: %s does not name docs:status",
+      "text": "gebouwd-zonder-nummer\u002fAC-11: %s does not name docs:status",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-12: check:docs is green without the spec gebouwd-na-merge",
+      "text": "gebouwd-zonder-nummer\u002fAC-12: check:docs is green without the spec gebouwd-na-merge",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-12: docs/template/specs/gebouwd-na-merge.md does not exist",
+      "text": "gebouwd-zonder-nummer\u002fAC-12: docs/template/specs/gebouwd-na-merge.md does not exist",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3372,31 +3372,31 @@
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-12: %s has %s in the form of AC-5",
+      "text": "gebouwd-zonder-nummer\u002fAC-12: %s has %s in the form of AC-5",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-12: the English withdrawal form refuses the Dutch form and a line without Was:",
+      "text": "gebouwd-zonder-nummer\u002fAC-12: the English withdrawal form refuses the Dutch form and a line without Was:",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-12: check:docs gives no violation outside the baseline, and no AC finding for the withdrawn ACs",
+      "text": "gebouwd-zonder-nummer\u002fAC-12: check:docs gives no violation outside the baseline, and no AC finding for the withdrawn ACs",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-27: the notice vergeten-gebouwd, rule 18 and all gebouwd lines and markers in the template are gone",
+      "text": "gebouwd-zonder-nummer\u002fAC-27: the notice vergeten-gebouwd, rule 18 and all gebouwd lines and markers in the template are gone",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-27: scripts/kit/vergeten-gebouwd.mjs and test/rails/vergeten-gebouwd.test.ts do not exist",
+      "text": "gebouwd-zonder-nummer\u002fAC-27: scripts/kit/vergeten-gebouwd.mjs and test/rails/vergeten-gebouwd.test.ts do not exist",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3414,7 +3414,7 @@
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-27: the header comment of scripts/kit/check-docs.mjs names no rule 18 and no vergeten-gebouwd",
+      "text": "gebouwd-zonder-nummer\u002fAC-27: the header comment of scripts/kit/check-docs.mjs names no rule 18 and no vergeten-gebouwd",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3426,7 +3426,7 @@
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-27: no file in docs/template/specs/ has a status line that starts with status: gebouwd",
+      "text": "gebouwd-zonder-nummer\u002fAC-27: no file in docs/template/specs/ has a status line that starts with status: gebouwd",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3437,25 +3437,25 @@
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-27: no AC line in docs/template/specs/ has the marker (acIds(…).gemarkeerd is empty)",
+      "text": "gebouwd-zonder-nummer\u002fAC-27: no AC line in docs/template/specs/ has the marker (acIds(…).gemarkeerd is empty)",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-28: the instructions no longer prescribe status: gebouwd",
+      "text": "gebouwd-zonder-nummer\u002fAC-28: the instructions no longer prescribe status: gebouwd",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-28: AGENTS.md, docs/dod.md, agent-doorloop, the agents, the skills and the spec templates do not hold the text status: gebouwd",
+      "text": "gebouwd-zonder-nummer\u002fAC-28: AGENTS.md, docs/dod.md, agent-doorloop, the agents, the skills and the spec templates do not hold the text status: gebouwd",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-28: in docs/framework.md status: gebouwd is only in R-WORK-08, as the old form that counts as goedgekeurd",
+      "text": "gebouwd-zonder-nummer\u002fAC-28: in docs/framework.md status: gebouwd is only in R-WORK-08, as the old form that counts as goedgekeurd",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3468,6 +3468,16 @@
       "file": "test/rails/gebouwd-zonder-nummer.test.ts",
       "text": "in een gewone commit van de bouw-PR",
       "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/rails/gebouwd-zonder-nummer.test.ts",
+      "text": "//  18. Een melding, nooit een overtreding",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/gebouwd-zonder-nummer.test.ts",
+      "text": "// 18. Een melding",
+      "class": "quote"
     },
     {
       "file": "test/rails/gedragsbaseline.test.ts",
@@ -3523,19 +3533,19 @@
     },
     {
       "file": "test/rails/gh-api-deny.test.ts",
-      "text": "gh api deny rules (agent-recepten/AC-9)",
+      "text": "gh api deny rules (agent-recepten\u002fAC-9)",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/gh-api-deny.test.ts",
-      "text": "agent-recepten/AC-9: covered by a deny rule: %s",
+      "text": "agent-recepten\u002fAC-9: covered by a deny rule: %s",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/gh-api-deny.test.ts",
-      "text": "agent-recepten/AC-9: not covered by any deny rule: %s",
+      "text": "agent-recepten\u002fAC-9: not covered by any deny rule: %s",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3593,7 +3603,7 @@
     },
     {
       "file": "test/rails/kennisbasis-budget.test.ts",
-      "text": "compacte-kennisbasis-rails/AC-9 an ADR over 6 KB moves byte-equal to archief/: green, no baseline entry",
+      "text": "compacte-kennisbasis-rails\u002fAC-9 an ADR over 6 KB moves byte-equal to archief/: green, no baseline entry",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3611,7 +3621,7 @@
     },
     {
       "file": "test/rails/kennisbasis-budget.test.ts",
-      "text": "compacte-kennisbasis-rails/AC-9 an ADR over 6 KB only in archief/, not in the baseline: green (ADR 0065)",
+      "text": "compacte-kennisbasis-rails\u002fAC-9 an ADR over 6 KB only in archief/, not in the baseline: green (ADR 0065)",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3701,7 +3711,7 @@
     },
     {
       "file": "test/rails/kooi-voorwaarde.test.ts",
-      "text": "tests-naar-vermogen/AC-4: the cage test \"zonder bubblewrap\" passes TMPDIR, without a condition",
+      "text": "tests-naar-vermogen\u002fAC-4: the cage test \"zonder bubblewrap\" passes TMPDIR, without a condition",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3737,13 +3747,13 @@
     },
     {
       "file": "test/rails/koppeling-agentlaag.test.ts",
-      "text": "koppeling-agentlaag/AC-7: frontmatter and facts injection of the skill",
+      "text": "koppeling-agentlaag\u002fAC-7: frontmatter and facts injection of the skill",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/koppeling-agentlaag.test.ts",
-      "text": "koppeling-agentlaag/AC-7: the skill exists with name, description and allowed-tools Bash(node scripts/kit/feiten.mjs *)",
+      "text": "koppeling-agentlaag\u002fAC-7: the skill exists with name, description and allowed-tools Bash(node scripts/kit/feiten.mjs *)",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3761,7 +3771,7 @@
     },
     {
       "file": "test/rails/koppeling-agentlaag.test.ts",
-      "text": "koppeling-agentlaag/AC-7: a !-injection of feiten.mjs with the section koppelingen",
+      "text": "koppeling-agentlaag\u002fAC-7: a !-injection of feiten.mjs with the section koppelingen",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3773,97 +3783,97 @@
     },
     {
       "file": "test/rails/koppeling-agentlaag.test.ts",
-      "text": "koppeling-agentlaag/AC-7: the skill is at most 120 lines",
+      "text": "koppeling-agentlaag\u002fAC-7: the skill is at most 120 lines",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/koppeling-agentlaag.test.ts",
-      "text": "koppeling-agentlaag/AC-8: stop lines follow the catalog",
+      "text": "koppeling-agentlaag\u002fAC-8: stop lines follow the catalog",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/koppeling-agentlaag.test.ts",
-      "text": "koppeling-agentlaag/AC-8: the catalog has values with and without a building block",
+      "text": "koppeling-agentlaag\u002fAC-8: the catalog has values with and without a building block",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/koppeling-agentlaag.test.ts",
-      "text": "koppeling-agentlaag/AC-8: `%s` (built: false) is on a stop line",
+      "text": "koppeling-agentlaag\u002fAC-8: `%s` (built: false) is on a stop line",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/koppeling-agentlaag.test.ts",
-      "text": "koppeling-agentlaag/AC-8: `%s` (built: true) is on no stop line",
+      "text": "koppeling-agentlaag\u002fAC-8: `%s` (built: true) is on no stop line",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/koppeling-agentlaag.test.ts",
-      "text": "koppeling-agentlaag/AC-9: links to the six specs and the switch script",
+      "text": "koppeling-agentlaag\u002fAC-9: links to the six specs and the switch script",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/koppeling-agentlaag.test.ts",
-      "text": "koppeling-agentlaag/AC-9: the skill links to docs/template/specs/%s.md, and the target exists",
+      "text": "koppeling-agentlaag\u002fAC-9: the skill links to docs/template/specs/%s.md, and the target exists",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/koppeling-agentlaag.test.ts",
-      "text": "koppeling-agentlaag/AC-10: no URL in skill, template and golden path",
+      "text": "koppeling-agentlaag\u002fAC-10: no URL in skill, template and golden path",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/koppeling-agentlaag.test.ts",
-      "text": "koppeling-agentlaag/AC-10: %s holds no http://, https:// or www.",
+      "text": "koppeling-agentlaag\u002fAC-10: %s holds no http://, https:// or www.",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/koppeling-agentlaag.test.ts",
-      "text": "koppeling-agentlaag/AC-11: section \"Integration\" in the spec template",
+      "text": "koppeling-agentlaag\u002fAC-11: section \"Integration\" in the spec template",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/koppeling-agentlaag.test.ts",
-      "text": "koppeling-agentlaag/AC-11: ## Integration directly follows ## Routes and error codes",
+      "text": "koppeling-agentlaag\u002fAC-11: ## Integration directly follows ## Routes and error codes",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/koppeling-agentlaag.test.ts",
-      "text": "koppeling-agentlaag/AC-11: the six trait names, \"n/a\" and the app ADR",
+      "text": "koppeling-agentlaag\u002fAC-11: the six trait names, \"n/a\" and the app ADR",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/koppeling-agentlaag.test.ts",
-      "text": "koppeling-agentlaag/AC-11: a table with exactly the six columns per call",
+      "text": "koppeling-agentlaag\u002fAC-11: a table with exactly the six columns per call",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/koppeling-agentlaag.test.ts",
-      "text": "koppeling-agentlaag/AC-11: spec.md.tmpl has ## Integration directly after ## Routes and error codes, with \"n/a — no external service.\"",
+      "text": "koppeling-agentlaag\u002fAC-11: spec.md.tmpl has ## Integration directly after ## Routes and error codes, with \"n/a — no external service.\"",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/koppeling-agentlaag.test.ts",
-      "text": "koppeling-agentlaag/AC-12: chapter in the golden path",
+      "text": "koppeling-agentlaag\u002fAC-12: chapter in the golden path",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/koppeling-agentlaag.test.ts",
-      "text": "koppeling-agentlaag/AC-12: ## Integration with an external service exists and names the skill",
+      "text": "koppeling-agentlaag\u002fAC-12: ## Integration with an external service exists and names the skill",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3874,19 +3884,19 @@
     },
     {
       "file": "test/rails/koppeling-agentlaag.test.ts",
-      "text": "koppeling-agentlaag/AC-12: the chapter links to the spec %s",
+      "text": "koppeling-agentlaag\u002fAC-12: the chapter links to the spec %s",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/koppeling-agentlaag.test.ts",
-      "text": "koppeling-agentlaag/AC-13: closing checks of architect and reviewer",
+      "text": "koppeling-agentlaag\u002fAC-13: closing checks of architect and reviewer",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/koppeling-agentlaag.test.ts",
-      "text": "koppeling-agentlaag/AC-13: %s names nieuwe-koppeling and feiten.mjs koppelingen",
+      "text": "koppeling-agentlaag\u002fAC-13: %s names nieuwe-koppeling and feiten.mjs koppelingen",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3901,6 +3911,18 @@
       "text": "describeContract({ name: NAAM }, []); // samplepartner\n",
       "class": "other-track",
       "owner": "phase-7"
+    },
+    {
+      "file": "test/rails/koppelingsvorm.test.ts",
+      "text": "koppelingsvorm\u002fAC-3: a directory Proef_Partner (outside the pattern)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/koppelingsvorm.test.ts",
+      "text": "Proef_Partner",
+      "class": "other-track",
+      "owner": "phase-8"
     },
     {
       "file": "test/rails/krimp-op-normen.test.ts",
@@ -3954,7 +3976,7 @@
     },
     {
       "file": "test/rails/krimp-op-normen.test.ts",
-      "text": "krimp-op-normen/AC-4 docs/normen-vervallen.md exists, is valid and protected",
+      "text": "krimp-op-normen\u002fAC-4 docs/normen-vervallen.md exists, is valid and protected",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -3983,25 +4005,25 @@
     },
     {
       "file": "test/rails/leerlus-herzien.test.ts",
-      "text": "leerlus-herzien/AC-6 signal and form",
+      "text": "leerlus-herzien\u002fAC-6 signal and form",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerlus-herzien.test.ts",
-      "text": "leerlus-herzien/AC-6: step 8 names ADR 0081, the place and the three parts of the rationale",
+      "text": "leerlus-herzien\u002fAC-6: step 8 names ADR 0081, the place and the three parts of the rationale",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerlus-herzien.test.ts",
-      "text": "leerlus-herzien/AC-6: in the CLI block ### Rationale directly follows ### Proposed place",
+      "text": "leerlus-herzien\u002fAC-6: in the CLI block ### Rationale directly follows ### Proposed place",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerlus-herzien.test.ts",
-      "text": "leerlus-herzien/AC-6: the line form evidence metrics: is in step 8 and in the PR template",
+      "text": "leerlus-herzien\u002fAC-6: the line form evidence metrics: is in step 8 and in the PR template",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4013,13 +4035,13 @@
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs/AC-14 opleveren step 8: align, update and close",
+      "text": "leerlus-bewijs\u002fAC-14 opleveren step 8: align, update and close",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs/AC-14: the lesson step can be found",
+      "text": "leerlus-bewijs\u002fAC-14: the lesson step can be found",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4031,13 +4053,13 @@
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs/AC-14: names the search for touched open lessons (%s)",
+      "text": "leerlus-bewijs\u002fAC-14: names the search for touched open lessons (%s)",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs/AC-14: the search comes before filing a new lesson",
+      "text": "leerlus-bewijs\u002fAC-14: the search comes before filing a new lesson",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4061,43 +4083,43 @@
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs/AC-14: names the outcome per touched lesson (%s)",
+      "text": "leerlus-bewijs\u002fAC-14: names the outcome per touched lesson (%s)",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs/AC-14: CI loop step 1 names the search before opening the PR with Closes and ## Lesson",
+      "text": "leerlus-bewijs\u002fAC-14: CI loop step 1 names the search before opening the PR with Closes and ## Lesson",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs/AC-14: the closing line is \"no open lesson touched\"",
+      "text": "leerlus-bewijs\u002fAC-14: the closing line is \"no open lesson touched\"",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs/AC-14: the target check (gh issue view … --json labels) comes before every write action",
+      "text": "leerlus-bewijs\u002fAC-14: the target check (gh issue view … --json labels) comes before every write action",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs/AC-14: the gh form from AC-12 (%s)",
+      "text": "leerlus-bewijs\u002fAC-14: the gh form from AC-12 (%s)",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs/AC-14: the gh forms use --body-file, --title and --duplicate-of, not -R",
+      "text": "leerlus-bewijs\u002fAC-14: the gh forms use --body-file, --title and --duplicate-of, not -R",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs/AC-14: for a duplicate first gh issue comment with \"duplicaat van #\", then gh issue close --duplicate-of",
+      "text": "leerlus-bewijs\u002fAC-14: for a duplicate first gh issue comment with \"duplicaat van #\", then gh issue close --duplicate-of",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4109,7 +4131,7 @@
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs/AC-14: in the cloud the MCP issue tool for the same actions plus labels",
+      "text": "leerlus-bewijs\u002fAC-14: in the cloud the MCP issue tool for the same actions plus labels",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4133,13 +4155,13 @@
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs/AC-14: the MCP main session never sets the label %s",
+      "text": "leerlus-bewijs\u002fAC-14: the MCP main session never sets the label %s",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs/AC-15 framework, AGENTS.md and nieuwe-app refer to ADR 0101",
+      "text": "leerlus-bewijs\u002fAC-15 framework, AGENTS.md and nieuwe-app refer to ADR 0101",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4160,31 +4182,31 @@
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs/AC-15: framework %s names updating and closing as a duplicate with ADR 0101",
+      "text": "leerlus-bewijs\u002fAC-15: framework %s names updating and closing as a duplicate with ADR 0101",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs/AC-15: AGENTS.md, the rule on external services, names updating and closing as a duplicate with ADR 0101",
+      "text": "leerlus-bewijs\u002fAC-15: AGENTS.md, the rule on external services, names updating and closing as a duplicate with ADR 0101",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs/AC-15: nieuwe-app.md refers to 0101",
+      "text": "leerlus-bewijs\u002fAC-15: nieuwe-app.md refers to 0101",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs/AC-15: nieuwe-app.md names the allow rule for gh issue %s at the fork",
+      "text": "leerlus-bewijs\u002fAC-15: nieuwe-app.md names the allow rule for gh issue %s at the fork",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs/AC-15: the three allow rules are on the same line as the existing one for gh issue create",
+      "text": "leerlus-bewijs\u002fAC-15: the three allow rules are on the same line as the existing one for gh issue create",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4196,31 +4218,31 @@
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs/AC-17 opleveren step 8: the MCP route in the cloud",
+      "text": "leerlus-bewijs\u002fAC-17 opleveren step 8: the MCP route in the cloud",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs/AC-17: names state_reason completed (after the comment) or duplicate, and never not_planned or reopening",
+      "text": "leerlus-bewijs\u002fAC-17: names state_reason completed (after the comment) or duplicate, and never not_planned or reopening",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs/AC-17: every MCP write action is a permission prompt; without an onlooker the route stands still",
+      "text": "leerlus-bewijs\u002fAC-17: every MCP write action is a permission prompt; without an onlooker the route stands still",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs/AC-18 opleveren step 8: resolved on main, with a reference",
+      "text": "leerlus-bewijs\u002fAC-18 opleveren step 8: resolved on main, with a reference",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs/AC-18: names the outcome \"opgelost op main\" and ADR 0109",
+      "text": "leerlus-bewijs\u002fAC-18: names the outcome \"opgelost op main\" and ADR 0109",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4232,7 +4254,7 @@
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs/AC-18: the three commands are in order: gh issue view, gh issue comment with `opgelost: `, gh issue close --reason completed",
+      "text": "leerlus-bewijs\u002fAC-18: the three commands are in order: gh issue view, gh issue comment with `opgelost: `, gh issue close --reason completed",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4256,43 +4278,43 @@
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs/AC-18: names the reference forms (%s)",
+      "text": "leerlus-bewijs\u002fAC-18: names the reference forms (%s)",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs/AC-18: every reference must be valid; otherwise no closing but deels",
+      "text": "leerlus-bewijs\u002fAC-18: every reference must be valid; otherwise no closing but deels",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs/AC-18: not planned, outdated and reopening stay with the owner",
+      "text": "leerlus-bewijs\u002fAC-18: not planned, outdated and reopening stay with the owner",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs/AC-18: framework %s names closing as resolved with a reference and ADR 0109",
+      "text": "leerlus-bewijs\u002fAC-18: framework %s names closing as resolved with a reference and ADR 0109",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs/AC-21 AGENTS.md: close instead of close as a duplicate",
+      "text": "leerlus-bewijs\u002fAC-21 AGENTS.md: close instead of close as a duplicate",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs/AC-21: the rule on external services names \"a lesson issue (create, update, close)\"",
+      "text": "leerlus-bewijs\u002fAC-21: the rule on external services names \"a lesson issue (create, update, close)\"",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
-      "text": "leerlus-bewijs/AC-21: \"sluiten als duplicaat\" no longer occurs in AGENTS.md",
+      "text": "leerlus-bewijs\u002fAC-21: \"sluiten als duplicaat\" no longer occurs in AGENTS.md",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4313,19 +4335,19 @@
     },
     {
       "file": "test/rails/leerpunt-bijwerken-settings.test.ts",
-      "text": "leerlus-bewijs/AC-12: gates.json has a template.repository",
+      "text": "leerlus-bewijs\u002fAC-12: gates.json has a template.repository",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-bijwerken-settings.test.ts",
-      "text": "leerlus-bewijs/AC-12: exactly one allow rule for gh issue %s, in the exact form",
+      "text": "leerlus-bewijs\u002fAC-12: exactly one allow rule for gh issue %s, in the exact form",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-bijwerken-settings.test.ts",
-      "text": "leerlus-bewijs/AC-12: the existing rule for gh issue create stays beside the three new ones",
+      "text": "leerlus-bewijs\u002fAC-12: the existing rule for gh issue create stays beside the three new ones",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4337,43 +4359,43 @@
     },
     {
       "file": "test/rails/leerpunt-bijwerken-settings.test.ts",
-      "text": "leerlus-bewijs/AC-12: the right form of $naam falls under exactly that one rule",
+      "text": "leerlus-bewijs\u002fAC-12: the right form of $naam falls under exactly that one rule",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-bijwerken-settings.test.ts",
-      "text": "leerlus-bewijs/AC-12: $naam falls under no allow rule at all",
+      "text": "leerlus-bewijs\u002fAC-12: $naam falls under no allow rule at all",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-bijwerken-settings.test.ts",
-      "text": "leerlus-bewijs/AC-12: gh issue %s falls under no allow rule at all, not even with the right repo",
+      "text": "leerlus-bewijs\u002fAC-12: gh issue %s falls under no allow rule at all, not even with the right repo",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-bijwerken-settings.test.ts",
-      "text": "leerlus-bewijs/AC-12: no broader rule (gh *, gh issue *) covers a writing command",
+      "text": "leerlus-bewijs\u002fAC-12: no broader rule (gh *, gh issue *) covers a writing command",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-bijwerken-settings.test.ts",
-      "text": "leerlus-bewijs/AC-19: close $naam falls under exactly the one close rule",
+      "text": "leerlus-bewijs\u002fAC-19: close $naam falls under exactly the one close rule",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-bijwerken-settings.test.ts",
-      "text": "leerlus-bewijs/AC-19: close --reason completed with -R or without a repo falls under no allow rule at all",
+      "text": "leerlus-bewijs\u002fAC-19: close --reason completed with -R or without a repo falls under no allow rule at all",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-bijwerken-settings.test.ts",
-      "text": "leerlus-bewijs/AC-19: exactly four gh issue rules (create, comment, edit, close)",
+      "text": "leerlus-bewijs\u002fAC-19: exactly four gh issue rules (create, comment, edit, close)",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4439,7 +4461,7 @@
     },
     {
       "file": "test/rails/leerpunt-sjabloon.test.ts",
-      "text": "leerlus/AC-1: name, title and labels [leerpunt]",
+      "text": "leerlus\u002fAC-1: name, title and labels [leerpunt]",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4451,13 +4473,13 @@
     },
     {
       "file": "test/rails/leerpunt-sjabloon.test.ts",
-      "text": "leerlus/AC-1: exactly the eight fields (leerlus-herzien/AC-1), in order, with type, label and requirement",
+      "text": "leerlus\u002fAC-1: exactly the eight fields (leerlus-herzien\u002fAC-1), in order, with type, label and requirement",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-sjabloon.test.ts",
-      "text": "leerlus/AC-1: soort has exactly the nine options and ladder the place plus the six steps, in order",
+      "text": "leerlus\u002fAC-1: soort has exactly the nine options and ladder the place plus the six steps, in order",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4475,13 +4497,13 @@
     },
     {
       "file": "test/rails/leerpunt-sjabloon.test.ts",
-      "text": "leerlus-bewijs/AC-9 and AC-10 presorting, metrics and status",
+      "text": "leerlus-bewijs\u002fAC-9 and AC-10 presorting, metrics and status",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-sjabloon.test.ts",
-      "text": "leerlus-bewijs/AC-9: the presorting is in the repo, without an expansion stop, with the two labels as their own bin",
+      "text": "leerlus-bewijs\u002fAC-9: the presorting is in the repo, without an expansion stop, with the two labels as their own bin",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4499,7 +4521,7 @@
     },
     {
       "file": "test/rails/leerpunt-sjabloon.test.ts",
-      "text": "leerlus-bewijs/AC-10: spec leerlus is approved and the protocol counts picked up with closing evidence or outdated",
+      "text": "leerlus-bewijs\u002fAC-10: spec leerlus is approved and the protocol counts picked up with closing evidence or outdated",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4517,19 +4539,19 @@
     },
     {
       "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "leerlus-bewijs/AC-7 permissions",
+      "text": "leerlus-bewijs\u002fAC-7 permissions",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "leerlus-bewijs/AC-7: issue-check: issues write, plus pull-requests read for closedByPullRequestsReferences",
+      "text": "leerlus-bewijs\u002fAC-7: issue-check: issues write, plus pull-requests read for closedByPullRequestsReferences",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "leerlus-bewijs/AC-7: evidence job: read only",
+      "text": "leerlus-bewijs\u002fAC-7: evidence job: read only",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4547,19 +4569,19 @@
     },
     {
       "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "leerlus-bewijs/AC-7: %s: no permissions per job",
+      "text": "leerlus-bewijs\u002fAC-7: %s: no permissions per job",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "leerlus-bewijs/AC-7: triggers",
+      "text": "leerlus-bewijs\u002fAC-7: triggers",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "leerlus-bewijs/AC-7 nothing closes, reopens or edits",
+      "text": "leerlus-bewijs\u002fAC-7 nothing closes, reopens or edits",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4571,25 +4593,25 @@
     },
     {
       "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "leerlus-bewijs/AC-7: the issue-check sets only labels and one comment",
+      "text": "leerlus-bewijs\u002fAC-7: the issue-check sets only labels and one comment",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "leerlus-bewijs/AC-3 and AC-7 no token near the PR code",
+      "text": "leerlus-bewijs\u002fAC-3 and AC-7 no token near the PR code",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "leerlus-bewijs/AC-3: no env at workflow or job level",
+      "text": "leerlus-bewijs\u002fAC-3: no env at workflow or job level",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "leerlus-bewijs/AC-3: only the step voorbereiden has a token",
+      "text": "leerlus-bewijs\u002fAC-3: only the step voorbereiden has a token",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4613,13 +4635,13 @@
     },
     {
       "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "leerlus-bewijs/AC-3: %s: checkout without a token and with persist-credentials false",
+      "text": "leerlus-bewijs\u002fAC-3: %s: checkout without a token and with persist-credentials false",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "leerlus-bewijs/AC-3: install from its own lockfile without scripts",
+      "text": "leerlus-bewijs\u002fAC-3: install from its own lockfile without scripts",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4631,19 +4653,19 @@
     },
     {
       "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "leerlus-bewijs/AC-3: the script comes from the base",
+      "text": "leerlus-bewijs\u002fAC-3: the script comes from the base",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "leerlus-bewijs/AC-3 cage before the evidence runs",
+      "text": "leerlus-bewijs\u002fAC-3 cage before the evidence runs",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "leerlus-bewijs/AC-3: step kooi installs bubblewrap, checks with the trial of the base and comes before draai",
+      "text": "leerlus-bewijs\u002fAC-3: step kooi installs bubblewrap, checks with the trial of the base and comes before draai",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4661,25 +4683,25 @@
     },
     {
       "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "leerlus-bewijs/AC-7 no event text in a shell line",
+      "text": "leerlus-bewijs\u002fAC-7 no event text in a shell line",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "leerlus-bewijs/AC-7: %s",
+      "text": "leerlus-bewijs\u002fAC-7: %s",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "leerlus-bewijs/AC-1 the build PR without a script on the base",
+      "text": "leerlus-bewijs\u002fAC-1 the build PR without a script on the base",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leerpunt-workflow.test.ts",
-      "text": "leerlus-bewijs/AC-1: without a script on the base the job succeeds with a notice; otherwise every step runs",
+      "text": "leerlus-bewijs\u002fAC-1: without a script on the base the job succeeds with a notice; otherwise every step runs",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4714,13 +4736,13 @@
     },
     {
       "file": "test/rails/leesbudget-playbook.test.ts",
-      "text": "nieuwe-app-script/AC-15 the kind playbook in pnpm leespad: a measurement, never red",
+      "text": "nieuwe-app-script\u002fAC-15 the kind playbook in pnpm leespad: a measurement, never red",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leesbudget-playbook.test.ts",
-      "text": "nieuwe-app-script/AC-15: --json gives the kind playbook with target value 35 KB, unit bytes and the playbook as the largest",
+      "text": "nieuwe-app-script\u002fAC-15: --json gives the kind playbook with target value 35 KB, unit bytes and the playbook as the largest",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4738,13 +4760,13 @@
     },
     {
       "file": "test/rails/leesbudget-playbook.test.ts",
-      "text": "nieuwe-app-script/AC-15: the text output shows playbook with its target value, also below the limit, without a notice",
+      "text": "nieuwe-app-script\u002fAC-15: the text output shows playbook with its target value, also below the limit, without a notice",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leesbudget-playbook.test.ts",
-      "text": "nieuwe-app-script/AC-15: newly above 35 KB gives a notice and exit code 0, never red",
+      "text": "nieuwe-app-script\u002fAC-15: newly above 35 KB gives a notice and exit code 0, never red",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4756,7 +4778,7 @@
     },
     {
       "file": "test/rails/leesbudget-playbook.test.ts",
-      "text": "nieuwe-app-script/AC-15: only docs/nieuwe-app.md counts as playbook, no other file",
+      "text": "nieuwe-app-script\u002fAC-15: only docs/nieuwe-app.md counts as playbook, no other file",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4808,7 +4830,7 @@
     },
     {
       "file": "test/rails/leesbudget.test.ts",
-      "text": "leesbudget/AC-2 pnpm leespad prints the notice and stays at exit 0",
+      "text": "leesbudget\u002fAC-2 pnpm leespad prints the notice and stays at exit 0",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4820,13 +4842,13 @@
     },
     {
       "file": "test/rails/leesbudget.test.ts",
-      "text": "leesbudget/AC-3: leespad counts §8 and shows measurements",
+      "text": "leesbudget\u002fAC-3: leespad counts §8 and shows measurements",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leesbudget.test.ts",
-      "text": "leesbudget/AC-3 hoofdstukTekst: preamble plus chapter with letter subchapters; unknown gives null",
+      "text": "leesbudget\u002fAC-3 hoofdstukTekst: preamble plus chapter with letter subchapters; unknown gives null",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4835,12 +4857,6 @@
       "text": "hoofdstukTekst",
       "class": "other-track",
       "owner": "phase-7"
-    },
-    {
-      "file": "test/rails/leesbudget.test.ts",
-      "text": "leesbudget/AC-3 leespad() counts of docs/framework.md only the preamble and §8 with 8a and 8b",
-      "class": "other-track",
-      "owner": "phase-8"
     },
     {
       "file": "test/rails/leesbudget.test.ts",
@@ -4898,13 +4914,13 @@
     },
     {
       "file": "test/rails/leesbudget.test.ts",
-      "text": "leesbudget/AC-4: feiten.mjs hoofdstuk <n>",
+      "text": "leesbudget\u002fAC-4: feiten.mjs hoofdstuk <n>",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leesbudget.test.ts",
-      "text": "leesbudget/AC-4 hoofdstuk 8: preamble, §8, §8a and §8b, nothing else",
+      "text": "leesbudget\u002fAC-4 hoofdstuk 8: preamble, §8, §8a and §8b, nothing else",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4922,13 +4938,13 @@
     },
     {
       "file": "test/rails/leesbudget.test.ts",
-      "text": "leesbudget/AC-4 hoofdstuk 13 (above §12) works",
+      "text": "leesbudget\u002fAC-4 hoofdstuk 13 (above §12) works",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leesbudget.test.ts",
-      "text": "leesbudget/AC-5 leespad: \"let op\" for chapter, rulebook, spec and ADR against the base; exit 0",
+      "text": "leesbudget\u002fAC-5 leespad: \"let op\" for chapter, rulebook, spec and ADR against the base; exit 0",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4963,7 +4979,7 @@
     },
     {
       "file": "test/rails/leesbudget.test.ts",
-      "text": "leesbudget/AC-6: shrinking a binding document requires a line in docs/normen-vervallen.md",
+      "text": "leesbudget\u002fAC-6: shrinking a binding document requires a line in docs/normen-vervallen.md",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -4997,19 +5013,13 @@
     },
     {
       "file": "test/rails/leesbudget.test.ts",
-      "text": "leesbudget/AC-6 ratchet: a norm inventory in another file no longer counts",
+      "text": "leesbudget\u002fAC-6 ratchet: a norm inventory in another file no longer counts",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/leesbudget.test.ts",
-      "text": "# PR\n\n## Norm inventory\n\n- rule about X → R-DOC-01\n",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/leesbudget.test.ts",
-      "text": "leesbudget/AC-6 without origin/main: red with docs:normen:geen-basis, no let-op notice",
+      "text": "leesbudget\u002fAC-6 without origin/main: red with docs:normen:geen-basis, no let-op notice",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -5039,7 +5049,7 @@
     },
     {
       "file": "test/rails/leesbudget.test.ts",
-      "text": "leesbudget/AC-7: meting --trend over twenty merged PRs",
+      "text": "leesbudget\u002fAC-7: meting --trend over twenty merged PRs",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -5063,7 +5073,7 @@
     },
     {
       "file": "test/rails/leesbudget.test.ts",
-      "text": "leesbudget/AC-7 reviewrondes without measurement data: \"onbekend\", never 0, no notice",
+      "text": "leesbudget\u002fAC-7 reviewrondes without measurement data: \"onbekend\", never 0, no notice",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -5075,7 +5085,7 @@
     },
     {
       "file": "test/rails/leesbudget.test.ts",
-      "text": "leesbudget/AC-7: pnpm meting --trend as a process",
+      "text": "leesbudget\u002fAC-7: pnpm meting --trend as a process",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -5087,7 +5097,23 @@
     },
     {
       "file": "test/rails/leesbudget.test.ts",
-      "text": "leesbudget/AC-7 CI-rood rose: notice, exit 0, reviewrondes onbekend without measurement data",
+      "text": "leesbudget\u002fAC-7 CI-rood rose: notice, exit 0, reviewrondes onbekend without measurement data",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/leesbudget.test.ts",
+      "text": "let op: geen merge-base",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/leesbudget.test.ts",
+      "text": "# PR\n\n## Normeninventaris\n\n- rule about X → R-DOC-01\n",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/leesbudget.test.ts",
+      "text": "leesbudget\u002fAC-3 leespad() counts only the preamble and §8 with 8a and 8b of docs/framework.md",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -5189,7 +5215,7 @@
     },
     {
       "file": "test/rails/meting-kerncijfers-leespad.test.ts",
-      "text": "meting-kerncijfers/AC-3: SCENARIOS holds the three fixed reading paths",
+      "text": "meting-kerncijfers\u002fAC-3: SCENARIOS holds the three fixed reading paths",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -5201,7 +5227,7 @@
     },
     {
       "file": "test/rails/meting-kerncijfers-leespad.test.ts",
-      "text": "meting-kerncijfers/AC-3: leespad(lees, scenarios) sums bytes and reports missing files",
+      "text": "meting-kerncijfers\u002fAC-3: leespad(lees, scenarios) sums bytes and reports missing files",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -5213,43 +5239,43 @@
     },
     {
       "file": "test/rails/meting-kerncijfers-leespad.test.ts",
-      "text": "meting-kerncijfers/AC-3: CLI --json from the worktree sums per scenario",
+      "text": "meting-kerncijfers\u002fAC-3: CLI --json from the worktree sums per scenario",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-kerncijfers-leespad.test.ts",
-      "text": "meting-kerncijfers/AC-3: text output names each scenario with its bytes",
+      "text": "meting-kerncijfers\u002fAC-3: text output names each scenario with its bytes",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-kerncijfers-leespad.test.ts",
-      "text": "meting-kerncijfers/AC-3: a missing file counts 0 and is in ontbreekt (no crash)",
+      "text": "meting-kerncijfers\u002fAC-3: a missing file counts 0 and is in ontbreekt (no crash)",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-kerncijfers-leespad.test.ts",
-      "text": "meting-kerncijfers/AC-3: --ref reads through git show, not from the worktree",
+      "text": "meting-kerncijfers\u002fAC-3: --ref reads through git show, not from the worktree",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-kerncijfers-leespad.test.ts",
-      "text": "meting-kerncijfers/AC-3: a file that does not exist at the ref counts 0 and is in ontbreekt",
+      "text": "meting-kerncijfers\u002fAC-3: a file that does not exist at the ref counts 0 and is in ontbreekt",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-kerncijfers-leespad.test.ts",
-      "text": "meting-kerncijfers/AC-3: an invalid ref or one starting with - %j gives an error message and exit 1",
+      "text": "meting-kerncijfers\u002fAC-3: an invalid ref or one starting with - %j gives an error message and exit 1",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-kerncijfers-leespad.test.ts",
-      "text": "meting-kerncijfers/AC-4: package.json has the script leespad",
+      "text": "meting-kerncijfers\u002fAC-4: package.json has the script leespad",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -5291,55 +5317,55 @@
     },
     {
       "file": "test/rails/meting-kerncijfers-pr-tabel.test.ts",
-      "text": "meting-kerncijfers/AC-2: the table has a row per key metric",
+      "text": "meting-kerncijfers\u002fAC-2: the table has a row per key metric",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-kerncijfers-pr-tabel.test.ts",
-      "text": "meting-kerncijfers/AC-2: leespad points to pnpm leespad",
+      "text": "meting-kerncijfers\u002fAC-2: leespad points to pnpm leespad",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-kerncijfers-pr-tabel.test.ts",
-      "text": "meting-kerncijfers/AC-2: doorlooptijd is last minus first t, readable",
+      "text": "meting-kerncijfers\u002fAC-2: doorlooptijd is last minus first t, readable",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-kerncijfers-pr-tabel.test.ts",
-      "text": "meting-kerncijfers/AC-2: doorlooptijd is onbekend without events of the branch",
+      "text": "meting-kerncijfers\u002fAC-2: doorlooptijd is onbekend without events of the branch",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-kerncijfers-pr-tabel.test.ts",
-      "text": "meting-kerncijfers/AC-2: reviewrondes counts agent reviewer, deduplicated on tool_use_id",
+      "text": "meting-kerncijfers\u002fAC-2: reviewrondes counts agent reviewer, deduplicated on tool_use_id",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-kerncijfers-pr-tabel.test.ts",
-      "text": "meting-kerncijfers/AC-2: CI-rood counts runs with conclusion failure",
+      "text": "meting-kerncijfers\u002fAC-2: CI-rood counts runs with conclusion failure",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-kerncijfers-pr-tabel.test.ts",
-      "text": "meting-kerncijfers/AC-2: CI-rood is onbekend on a gh error, never 0",
+      "text": "meting-kerncijfers\u002fAC-2: CI-rood is onbekend on a gh error, never 0",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-kerncijfers-pr-tabel.test.ts",
-      "text": "meting-kerncijfers/AC-2: weigeringen carries the label bovengrens",
+      "text": "meting-kerncijfers\u002fAC-2: weigeringen carries the label bovengrens",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-kerncijfers-pr-tabel.test.ts",
-      "text": "meting-kerncijfers/AC-2: --json holds the same fields under prTabel",
+      "text": "meting-kerncijfers\u002fAC-2: --json holds the same fields under prTabel",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -5357,7 +5383,7 @@
     },
     {
       "file": "test/rails/meting-kerncijfers-pr-tabel.test.ts",
-      "text": "meting-kerncijfers/AC-2: --json gives onbekend (not 0) on a gh error",
+      "text": "meting-kerncijfers\u002fAC-2: --json gives onbekend (not 0) on a gh error",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -5369,7 +5395,7 @@
     },
     {
       "file": "test/rails/meting-kerncijfers-pr-tabel.test.ts",
-      "text": "meting-kerncijfers/AC-2: --help names --pr-tabel and does not call gh",
+      "text": "meting-kerncijfers\u002fAC-2: --help names --pr-tabel and does not call gh",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -5399,7 +5425,7 @@
     },
     {
       "file": "test/rails/meting-kerncijfers-review.test.ts",
-      "text": "meting-kerncijfers/AC-2: --pr-tabel without --branch gives an error message and exit 1, no gh call",
+      "text": "meting-kerncijfers\u002fAC-2: --pr-tabel without --branch gives an error message and exit 1, no gh call",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -5411,15 +5437,15 @@
     },
     {
       "file": "test/rails/meting-kerncijfers-review.test.ts",
-      "text": "meting-kerncijfers/AC-2: only an Agent or Task call is no refusal, a Bash or Read key agent is",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/meting-kerncijfers-review.test.ts",
       "text": "prTabel",
       "class": "other-track",
       "owner": "phase-7"
+    },
+    {
+      "file": "test/rails/meting-kerncijfers-review.test.ts",
+      "text": "meting-kerncijfers\u002fAC-2: an Agent or Task call alone is no refusal; a Bash or Read with key agent is",
+      "class": "other-track",
+      "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-kerncijfers-sleutel.test.ts",
@@ -5429,19 +5455,19 @@
     },
     {
       "file": "test/rails/meting-kerncijfers-sleutel.test.ts",
-      "text": "meting-kerncijfers/AC-1: %s with subagent_type %j gives %j",
+      "text": "meting-kerncijfers\u002fAC-1: %s with subagent_type %j gives %j",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-kerncijfers-sleutel.test.ts",
-      "text": "meting-kerncijfers/AC-1: invalid type (%s) gives bare `agent`",
+      "text": "meting-kerncijfers\u002fAC-1: invalid type (%s) gives bare `agent`",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-kerncijfers-sleutel.test.ts",
-      "text": "meting-kerncijfers/AC-1: prompt and other fields never leak into the key",
+      "text": "meting-kerncijfers\u002fAC-1: prompt and other fields never leak into the key",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -5579,7 +5605,7 @@
     },
     {
       "file": "test/rails/meting-per-rol.test.ts",
-      "text": "agents-leveren/AC-2: weigeringenPerRol per session and per branch, with onbekend for a line without a",
+      "text": "agents-leveren\u002fAC-2: weigeringenPerRol per session and per branch, with onbekend for a line without a",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -5609,7 +5635,7 @@
     },
     {
       "file": "test/rails/meting-per-rol.test.ts",
-      "text": "agents-leveren/AC-3: subagentsPerRol per session and per branch; a PreToolUse is no run",
+      "text": "agents-leveren\u002fAC-3: subagentsPerRol per session and per branch; a PreToolUse is no run",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -5621,13 +5647,13 @@
     },
     {
       "file": "test/rails/meting-per-rol.test.ts",
-      "text": "agents-leveren/AC-3: a run without a subagent type counts as onbekend; an invalid tc as without a count",
+      "text": "agents-leveren\u002fAC-3: a run without a subagent type counts as onbekend; an invalid tc as without a count",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-per-rol.test.ts",
-      "text": "agents-leveren/AC-4: --pr-tabel has the rows per role after Weigeringen (bovengrens)",
+      "text": "agents-leveren\u002fAC-4: --pr-tabel has the rows per role after Weigeringen (bovengrens)",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -5651,7 +5677,7 @@
     },
     {
       "file": "test/rails/meting-per-rol.test.ts",
-      "text": "agents-leveren/AC-4: --pr-tabel --json has weigeringenPerRol and subagentsPerRol under prTabel, across sessions",
+      "text": "agents-leveren\u002fAC-4: --pr-tabel --json has weigeringenPerRol and subagentsPerRol under prTabel, across sessions",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -5752,7 +5778,7 @@
     },
     {
       "file": "test/rails/meting-schaduw.test.ts",
-      "text": "schaduwmodus/AC-12: --schaduw shows a with 2 hits and b with 0",
+      "text": "schaduwmodus\u002fAC-12: --schaduw shows a with 2 hits and b with 0",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -5788,7 +5814,7 @@
     },
     {
       "file": "test/rails/meting-schaduw.test.ts",
-      "text": "schaduwmodus/AC-12: pnpm meting without a flag gives the same counts as without the Schaduw lines",
+      "text": "schaduwmodus\u002fAC-12: pnpm meting without a flag gives the same counts as without the Schaduw lines",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -5800,7 +5826,7 @@
     },
     {
       "file": "test/rails/meting-schaduw.test.ts",
-      "text": "schaduwmodus/AC-12: the help names --schaduw",
+      "text": "schaduwmodus\u002fAC-12: the help names --schaduw",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -5865,13 +5891,13 @@
     },
     {
       "file": "test/rails/meting-stuurt-leespad.test.ts",
-      "text": "meting-stuurt/AC-1: \"let op\" only against the base",
+      "text": "meting-stuurt\u002fAC-1: \"let op\" only against the base",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-stuurt-leespad.test.ts",
-      "text": "meting-stuurt/AC-1 scenario: 1023 bytes of growth no \"let op\", 1024 does; equal says \"equal to the base\"",
+      "text": "meting-stuurt\u002fAC-1 scenario: 1023 bytes of growth no \"let op\", 1024 does; equal says \"equal to the base\"",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -5895,13 +5921,13 @@
     },
     {
       "file": "test/rails/meting-stuurt-leespad.test.ts",
-      "text": "meting-stuurt/AC-1 above the threshold and equal: threshold added, without \"let op\"",
+      "text": "meting-stuurt\u002fAC-1 above the threshold and equal: threshold added, without \"let op\"",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-stuurt-leespad.test.ts",
-      "text": "meting-stuurt/AC-1 per unit: $naam",
+      "text": "meting-stuurt\u002fAC-1 per unit: $naam",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -5919,7 +5945,7 @@
     },
     {
       "file": "test/rails/meting-stuurt-leespad.test.ts",
-      "text": "meting-stuurt/AC-1 per unit in lines: 5 lines of growth above the target value",
+      "text": "meting-stuurt\u002fAC-1 per unit in lines: 5 lines of growth above the target value",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -5931,25 +5957,19 @@
     },
     {
       "file": "test/rails/meting-stuurt-leespad.test.ts",
-      "text": "meting-stuurt/AC-1 eenheidMeldingen compares by name; a new name above the target value notifies",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/rails/meting-stuurt-leespad.test.ts",
       "text": "let op: specs: b.md 11 KB, nieuw boven de streefwaarde 10 KB",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-stuurt-leespad.test.ts",
-      "text": "meting-stuurt/AC-1 without origin/main: one line, no comparison, exit 0",
+      "text": "meting-stuurt\u002fAC-1 without origin/main: one line, no comparison, exit 0",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-stuurt-leespad.test.ts",
-      "text": "meting-stuurt/AC-1 --basis and --ref together; leespad writes nothing",
+      "text": "meting-stuurt\u002fAC-1 --basis and --ref together; leespad writes nothing",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -5961,7 +5981,7 @@
     },
     {
       "file": "test/rails/meting-stuurt-leespad.test.ts",
-      "text": "meting-stuurt/AC-1 the base is the merge-base, not the head of origin/main",
+      "text": "meting-stuurt\u002fAC-1 the base is the merge-base, not the head of origin/main",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -5973,19 +5993,19 @@
     },
     {
       "file": "test/rails/meting-stuurt-leespad.test.ts",
-      "text": "meting-stuurt/AC-1 invalid base %s: exit 1",
+      "text": "meting-stuurt\u002fAC-1 invalid base %s: exit 1",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-stuurt-leespad.test.ts",
-      "text": "meting-stuurt/AC-3: notices in the summary of the CI job",
+      "text": "meting-stuurt\u002fAC-3: notices in the summary of the CI job",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-stuurt-leespad.test.ts",
-      "text": "meting-stuurt/AC-3 leespad writes its output against the base to $GITHUB_STEP_SUMMARY",
+      "text": "meting-stuurt\u002fAC-3 leespad writes its output against the base to $GITHUB_STEP_SUMMARY",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -5997,19 +6017,19 @@
     },
     {
       "file": "test/rails/meting-stuurt-leespad.test.ts",
-      "text": "meting-stuurt/AC-3 ratchet writes its notices to $GITHUB_STEP_SUMMARY, also when it is red",
+      "text": "meting-stuurt\u002fAC-3 ratchet writes its notices to $GITHUB_STEP_SUMMARY, also when it is red",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-stuurt-leespad.test.ts",
-      "text": "meting-stuurt/AC-3 without $GITHUB_STEP_SUMMARY leespad writes no summary",
+      "text": "meting-stuurt\u002fAC-3 without $GITHUB_STEP_SUMMARY leespad writes no summary",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-stuurt-leespad.test.ts",
-      "text": "meting-stuurt/AC-4: facts calls from the scenario files",
+      "text": "meting-stuurt\u002fAC-4: facts calls from the scenario files",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -6033,19 +6053,19 @@
     },
     {
       "file": "test/rails/meting-stuurt-leespad.test.ts",
-      "text": "meting-stuurt/AC-4 %s: the sections from its files, every call line recognized",
+      "text": "meting-stuurt\u002fAC-4 %s: the sections from its files, every call line recognized",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-stuurt-leespad.test.ts",
-      "text": "meting-stuurt/AC-4 nieuwe-feature counts the path rules of an app feature",
+      "text": "meting-stuurt\u002fAC-4 nieuwe-feature counts the path rules of an app feature",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-stuurt-leespad.test.ts",
-      "text": "meting-stuurt/AC-4 injection, \"Begin met\" lines, hoofdstuk, bare call and --alle",
+      "text": "meting-stuurt\u002fAC-4 injection, \"Begin met\" lines, hoofdstuk, bare call and --alle",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -6079,7 +6099,7 @@
     },
     {
       "file": "test/rails/meting-stuurt-leespad.test.ts",
-      "text": "meting-stuurt/AC-4 fixture: a call outside backticks fails (line without a recognized call)",
+      "text": "meting-stuurt\u002fAC-4 fixture: a call outside backticks fails (line without a recognized call)",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -6090,13 +6110,13 @@
     },
     {
       "file": "test/rails/meting-stuurt-leespad.test.ts",
-      "text": "meting-stuurt/AC-4 if feiten fails, that part is \"onbekend\" with a reason, never 0 bytes",
+      "text": "meting-stuurt\u002fAC-4 if feiten fails, that part is \"onbekend\" with a reason, never 0 bytes",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-stuurt-leespad.test.ts",
-      "text": "meting-stuurt/AC-4 CLI in the real repo: files, facts and path rules per scenario",
+      "text": "meting-stuurt\u002fAC-4 CLI in the real repo: files, facts and path rules per scenario",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -6108,7 +6128,7 @@
     },
     {
       "file": "test/rails/meting-stuurt-leespad.test.ts",
-      "text": "meting-stuurt/AC-4 feitenBytes equals the output of feiten.mjs",
+      "text": "meting-stuurt\u002fAC-4 feitenBytes equals the output of feiten.mjs",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -6120,7 +6140,7 @@
     },
     {
       "file": "test/rails/meting-stuurt-leespad.test.ts",
-      "text": "meting-stuurt/AC-6: the reading path does not grow with the repo",
+      "text": "meting-stuurt\u002fAC-6: the reading path does not grow with the repo",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -6152,13 +6172,19 @@
     },
     {
       "file": "test/rails/meting-stuurt-leespad.test.ts",
-      "text": "meting-stuurt/AC-6 %s: at most 1 KB of growth",
+      "text": "meting-stuurt\u002fAC-6 %s: at most 1 KB of growth",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-stuurt-leespad.test.ts",
-      "text": "meting-stuurt/AC-6 the growth is real: with --alle the same output does grow",
+      "text": "meting-stuurt\u002fAC-6 the growth is real: with --alle the same output does grow",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/meting-stuurt-leespad.test.ts",
+      "text": "meting-stuurt\u002fAC-1 eenheidMeldingen compares by name; a new name above the target value is reported",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -6188,37 +6214,37 @@
     },
     {
       "file": "test/rails/meting-stuurt.test.ts",
-      "text": "meting-stuurt/AC-2: the trend reports only a real step",
+      "text": "meting-stuurt\u002fAC-2: the trend reports only a real step",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-stuurt.test.ts",
-      "text": "meting-stuurt/AC-2 previous %d → last %d: %s",
+      "text": "meting-stuurt\u002fAC-2 previous %d → last %d: %s",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-stuurt.test.ts",
-      "text": "meting-stuurt/AC-2 trend(): one more finding over ten PRs (0,1) gives no notice",
+      "text": "meting-stuurt\u002fAC-2 trend(): one more finding over ten PRs (0,1) gives no notice",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-stuurt.test.ts",
-      "text": "meting-stuurt/AC-3: workflow, skill and role gate",
+      "text": "meting-stuurt\u002fAC-3: workflow, skill and role gate",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-stuurt.test.ts",
-      "text": "meting-stuurt/AC-3 gate:fast runs pnpm leespad in its own step with if: always(), without extra permissions",
+      "text": "meting-stuurt\u002fAC-3 gate:fast runs pnpm leespad in its own step with if: always(), without extra permissions",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-stuurt.test.ts",
-      "text": "meting-stuurt/AC-3 opleveren puts the \"let op\" lines of pnpm leespad in the PR description",
+      "text": "meting-stuurt\u002fAC-3 opleveren puts the \"let op\" lines of pnpm leespad in the PR description",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -6278,13 +6304,13 @@
     },
     {
       "file": "test/rails/meting-stuurt.test.ts",
-      "text": "meting-stuurt/AC-3 reviewer: %s → refused %s",
+      "text": "meting-stuurt\u002fAC-3 reviewer: %s → refused %s",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-stuurt.test.ts",
-      "text": "meting-stuurt/AC-5: ceilings in feiten.mjs",
+      "text": "meting-stuurt\u002fAC-5: ceilings in feiten.mjs",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -6310,7 +6336,7 @@
     },
     {
       "file": "test/rails/meting-stuurt.test.ts",
-      "text": "meting-stuurt/AC-5 specs: only voorstel and goedgekeurd, a count line per other status; --alle everything",
+      "text": "meting-stuurt\u002fAC-5 specs: only voorstel and goedgekeurd, a count line per other status; --alle everything",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -6322,7 +6348,7 @@
     },
     {
       "file": "test/rails/meting-stuurt.test.ts",
-      "text": "meting-stuurt/AC-5 adr: voorgesteld and the ten geaccepteerd with the highest number, plus a count line",
+      "text": "meting-stuurt\u002fAC-5 adr: voorgesteld and the ten geaccepteerd with the highest number, plus a count line",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -6368,7 +6394,7 @@
     },
     {
       "file": "test/rails/meting-stuurt.test.ts",
-      "text": "meting-stuurt/AC-5 fase: everything under Nu, the first five under Volgende and a count line; --alle everything",
+      "text": "meting-stuurt\u002fAC-5 fase: everything under Nu, the first five under Volgende and a count line; --alle everything",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -6451,13 +6477,13 @@
     },
     {
       "file": "test/rails/meting-stuurt.test.ts",
-      "text": "meting-stuurt/AC-7 faseVan(%s)",
+      "text": "meting-stuurt\u002fAC-7 faseVan(%s)",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/meting-stuurt.test.ts",
-      "text": "meting-stuurt/AC-7: recalibrating when a phase closes",
+      "text": "meting-stuurt\u002fAC-7: recalibrating when a phase closes",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -6504,7 +6530,7 @@
     },
     {
       "file": "test/rails/meting-stuurt.test.ts",
-      "text": "meting-stuurt/AC-7 %s of the last open task of a phase asks for a recalibration line",
+      "text": "meting-stuurt\u002fAC-7 %s of the last open task of a phase asks for a recalibration line",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -6516,7 +6542,7 @@
     },
     {
       "file": "test/rails/meting-stuurt.test.ts",
-      "text": "meting-stuurt/AC-7 the notice names the phase and R-DOC-08",
+      "text": "meting-stuurt\u002fAC-7 the notice names the phase and R-DOC-08",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -6543,7 +6569,7 @@
     },
     {
       "file": "test/rails/meting-stuurt.test.ts",
-      "text": "meting-stuurt/AC-7 a line %s does not count",
+      "text": "meting-stuurt\u002fAC-7 a line %s does not count",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -6559,7 +6585,7 @@
     },
     {
       "file": "test/rails/meting-stuurt.test.ts",
-      "text": "meting-stuurt/AC-7 a line that was already on the base does not count; the PR may add the heading",
+      "text": "meting-stuurt\u002fAC-7 a line that was already on the base does not count; the PR may add the heading",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -6580,7 +6606,7 @@
     },
     {
       "file": "test/rails/meting-stuurt.test.ts",
-      "text": "meting-stuurt/AC-7 two phases at once: one line per phase",
+      "text": "meting-stuurt\u002fAC-7 two phases at once: one line per phase",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -6592,7 +6618,7 @@
     },
     {
       "file": "test/rails/meting-stuurt.test.ts",
-      "text": "meting-stuurt/AC-7 no trigger: phase stays open, items without a phase, \"uit fase\", doorlopend, reopened item",
+      "text": "meting-stuurt\u002fAC-7 no trigger: phase stays open, items without a phase, \"uit fase\", doorlopend, reopened item",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -6618,7 +6644,7 @@
     },
     {
       "file": "test/rails/meting-stuurt.test.ts",
-      "text": "meting-stuurt/AC-7 check:roadmap in a temporary repo: fails with the phase, passes with the line; without a base it fails",
+      "text": "meting-stuurt\u002fAC-7 check:roadmap in a temporary repo: fails with the phase, passes with the line; without a base it fails",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -6870,12 +6896,6 @@
       "owner": "phase-7"
     },
     {
-      "file": "test/rails/migratie-volgorde.test.ts",
-      "text": "not a { van, naar }:",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
       "file": "test/rails/new-resource-anker.test.ts",
       "text": "---\nstatus: goedgekeurd\nnamespace: notities\n---\n\n# notities\n",
       "class": "parsed-dutch"
@@ -6981,12 +7001,12 @@
     },
     {
       "file": "test/rails/new-resource-oracle.test.ts",
-      "text": "suitecontract/AC-4: after applying, <naam>:read and <naam>:write with the roles from --rollen are in PERMISSIE_ORACLE",
+      "text": "suitecontract\u002fAC-4: after applying, <naam>:read and <naam>:write with the roles from --rollen are in PERMISSIE_ORACLE",
       "class": "parsed-dutch"
     },
     {
       "file": "test/rails/new-resource-oracle.test.ts",
-      "text": "suitecontract/AC-4: --rollen $rollen gives the roles $verwacht in the oracle (order unimportant)",
+      "text": "suitecontract\u002fAC-4: --rollen $rollen gives the roles $verwacht in the oracle (order unimportant)",
       "class": "parsed-dutch"
     },
     {
@@ -7285,7 +7305,7 @@
     },
     {
       "file": "test/rails/onderdrukkingen-ratchet.test.ts",
-      "text": "onderdrukkingen-ratchet/AC-1 the check is in strikt and meldingen of pnpm ratchet, not in the baseline checks",
+      "text": "onderdrukkingen-ratchet\u002fAC-1 the check is in strikt and meldingen of pnpm ratchet, not in the baseline checks",
       "class": "other-track",
       "owner": "phase-7"
     },
@@ -7427,7 +7447,7 @@
     },
     {
       "file": "test/rails/opleveren-skill.test.ts",
-      "text": "leerlus/AC-3: the final step names gh issue create, --label leerpunt, template.repository and the app exception",
+      "text": "leerlus\u002fAC-3: the final step names gh issue create, --label leerpunt, template.repository and the app exception",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -7439,7 +7459,7 @@
     },
     {
       "file": "test/rails/opleveren-skill.test.ts",
-      "text": "leerlus/AC-9: framework §10 \"Template updates to an app\" names the label leerpunt with a link to ADR 0059 (english-conversion-rulebook/AC-9)",
+      "text": "leerlus\u002fAC-9: framework §10 \"Template updates to an app\" names the label leerpunt with a link to ADR 0059 (english-conversion-rulebook\u002fAC-9)",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -7457,13 +7477,13 @@
     },
     {
       "file": "test/rails/opleveren-skill.test.ts",
-      "text": "leerlus/AC-9: the protocol names the label leerpunt at %s",
+      "text": "leerlus\u002fAC-9: the protocol names the label leerpunt at %s",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/opleveren-skill.test.ts",
-      "text": "leerlus/AC-9: the protocol links to ADR 0059 and names leerpunt in the final report",
+      "text": "leerlus\u002fAC-9: the protocol links to ADR 0059 and names leerpunt in the final report",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -7475,7 +7495,7 @@
     },
     {
       "file": "test/rails/opleveren-skill.test.ts",
-      "text": "leerlus-bewijs/AC-8: mcpLezen holds no writing issue tool",
+      "text": "leerlus-bewijs\u002fAC-8: mcpLezen holds no writing issue tool",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -7487,7 +7507,7 @@
     },
     {
       "file": "test/rails/opleveren-skill.test.ts",
-      "text": "agent-recepten/AC-8: the final step names template.repository and no longer onderhoud.repository",
+      "text": "agent-recepten\u002fAC-8: the final step names template.repository and no longer onderhoud.repository",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -7499,49 +7519,49 @@
     },
     {
       "file": "test/rails/opleveren-skill.test.ts",
-      "text": "leerlus-bewijs/AC-8 MCP in the cloud and the section Lesson",
+      "text": "leerlus-bewijs\u002fAC-8 MCP in the cloud and the section Lesson",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/opleveren-skill.test.ts",
-      "text": "leerlus-bewijs/AC-8: the final step names the MCP write route and the section ## Lesson",
+      "text": "leerlus-bewijs\u002fAC-8: the final step names the MCP write route and the section ## Lesson",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/opleveren-skill.test.ts",
-      "text": "leerlus-bewijs/AC-8: the PR template has the section ## Lesson with the line form",
+      "text": "leerlus-bewijs\u002fAC-8: the PR template has the section ## Lesson with the line form",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/opleveren-skill.test.ts",
-      "text": "leerlus-bewijs/AC-8 the MCP exception in the rules",
+      "text": "leerlus-bewijs\u002fAC-8 the MCP exception in the rules",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/opleveren-skill.test.ts",
-      "text": "agent-recepten/AC-8: opleveren in the cloud",
+      "text": "agent-recepten\u002fAC-8: opleveren in the cloud",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/opleveren-skill.test.ts",
-      "text": "agent-recepten/AC-8: the CI loop names the log of a job via gh api",
+      "text": "agent-recepten\u002fAC-8: the CI loop names the log of a job via gh api",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/opleveren-skill.test.ts",
-      "text": "agent-recepten/AC-8: Cleanup names the events of the PR",
+      "text": "agent-recepten\u002fAC-8: Cleanup names the events of the PR",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/opleveren-skill.test.ts",
-      "text": "agent-recepten/AC-8: every gh api endpoint with {owner} is between quotes",
+      "text": "agent-recepten\u002fAC-8: every gh api endpoint with {owner} is between quotes",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -7631,7 +7651,7 @@
     },
     {
       "file": "test/rails/padtabel.test.ts",
-      "text": "%s: src/core/x.ts gets schrijven gate and besluit eigenaar (padtabel/AC-1)",
+      "text": "%s: src/core/x.ts gets schrijven gate and besluit eigenaar (padtabel\u002fAC-1)",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -7643,7 +7663,7 @@
     },
     {
       "file": "test/rails/padtabel.test.ts",
-      "text": "src/web/x.ts falls only under src/**: vrij and agent (padtabel/AC-1)",
+      "text": "src/web/x.ts falls only under src/**: vrij and agent (padtabel\u002fAC-1)",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -7655,13 +7675,13 @@
     },
     {
       "file": "test/rails/padtabel.test.ts",
-      "text": "padtabel/AC-4 an unreadable row counts as strict, an empty row as vrij/eigenaar",
+      "text": "padtabel\u002fAC-4 an unreadable row counts as strict, an empty row as vrij/eigenaar",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/padtabel.test.ts",
-      "text": "%s: padNiveau altijdVragen/besluit-pr and check-docs red (padtabel/AC-4)",
+      "text": "%s: padNiveau altijdVragen/besluit-pr and check-docs red (padtabel\u002fAC-4)",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -7685,13 +7705,13 @@
     },
     {
       "file": "test/rails/padtabel.test.ts",
-      "text": "a row that is not an object counts as altijdVragen/besluit-pr when read (padtabel/AC-4)",
+      "text": "a row that is not an object counts as altijdVragen/besluit-pr when read (padtabel\u002fAC-4)",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/padtabel.test.ts",
-      "text": "{}: padNiveau vrij/eigenaar and check-docs red with \"row without a column\" (padtabel/AC-4)",
+      "text": "{}: padNiveau vrij/eigenaar and check-docs red with \"row without a column\" (padtabel\u002fAC-4)",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -7703,13 +7723,13 @@
     },
     {
       "file": "test/rails/padtabel.test.ts",
-      "text": "paden not an object: the reader throws (padtabel/AC-4)",
+      "text": "paden not an object: the reader throws (padtabel\u002fAC-4)",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/padtabel.test.ts",
-      "text": "old shape without voorReview and altijdVragen: missing stays missing (padtabel/AC-6)",
+      "text": "old shape without voorReview and altijdVragen: missing stays missing (padtabel\u002fAC-6)",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -7721,19 +7741,19 @@
     },
     {
       "file": "test/rails/padtabel.test.ts",
-      "text": "padtabel/AC-12 KRITIEK is only left frozen in padtabel.mjs",
+      "text": "padtabel\u002fAC-12 KRITIEK is only left frozen in padtabel.mjs",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/padtabel.test.ts",
-      "text": "OUDE_KRITIEK equals the fixture of 30cc352 (padtabel/AC-12)",
+      "text": "OUDE_KRITIEK equals the fixture of 30cc352 (padtabel\u002fAC-12)",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/padtabel.test.ts",
-      "text": "only padtabel.mjs defines OUDE_KRITIEK, outside tests and docs (padtabel/AC-12)",
+      "text": "only padtabel.mjs defines OUDE_KRITIEK, outside tests and docs (padtabel\u002fAC-12)",
       "class": "other-track",
       "owner": "phase-7"
     },
@@ -7877,7 +7897,7 @@
     },
     {
       "file": "test/rails/pgtap-vorm.test.ts",
-      "text": "proza-checks/AC-12 pgtap-vorm is in the strict channel of the ratchet, not in the baseline checks",
+      "text": "proza-checks\u002fAC-12 pgtap-vorm is in the strict channel of the ratchet, not in the baseline checks",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -7901,7 +7921,7 @@
     },
     {
       "file": "test/rails/pgtap-vorm.test.ts",
-      "text": "proza-checks/AC-12 the violation never enters .kit/baseline.json: the baseline knows only the checks, not pgtap-vorm",
+      "text": "proza-checks\u002fAC-12 the violation never enters .kit/baseline.json: the baseline knows only the checks, not pgtap-vorm",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -7919,7 +7939,7 @@
     },
     {
       "file": "test/rails/reviewer-ux-modus.test.ts",
-      "text": "ontwerp-overnemen/AC-12: tools stay Read, Grep, Glob, Bash and the report is under \"## Bevindingen\"",
+      "text": "ontwerp-overnemen\u002fAC-12: tools stay Read, Grep, Glob, Bash and the report is under \"## Bevindingen\"",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -7937,7 +7957,7 @@
     },
     {
       "file": "test/rails/roadmap-adr-archief.test.ts",
-      "text": "compacte-kennisbasis-rails/AC-10 heeftBewijs is exported",
+      "text": "compacte-kennisbasis-rails\u002fAC-10 heeftBewijs is exported",
       "class": "other-track",
       "owner": "phase-7"
     },
@@ -7949,7 +7969,7 @@
     },
     {
       "file": "test/rails/roadmap-adr-archief.test.ts",
-      "text": "compacte-kennisbasis-rails/AC-10 an ADR only in docs/adr/archief/: evidence",
+      "text": "compacte-kennisbasis-rails\u002fAC-10 an ADR only in docs/adr/archief/: evidence",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -7961,7 +7981,7 @@
     },
     {
       "file": "test/rails/roadmap-adr-archief.test.ts",
-      "text": "compacte-kennisbasis-rails/AC-10 another number in archief/: no evidence",
+      "text": "compacte-kennisbasis-rails\u002fAC-10 another number in archief/: no evidence",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -7979,7 +7999,7 @@
     },
     {
       "file": "test/rails/roadmap-adr-archief.test.ts",
-      "text": "compacte-kennisbasis-rails/AC-10 a file in archief/ that is not an ADR (README.md): no evidence",
+      "text": "compacte-kennisbasis-rails\u002fAC-10 a file in archief/ that is not an ADR (README.md): no evidence",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -7997,13 +8017,13 @@
     },
     {
       "file": "test/rails/samenhang-checks-rollen.test.ts",
-      "text": "samenhang-checks-rollen/AC-5: new-resource names R-WORK-08",
+      "text": "samenhang-checks-rollen\u002fAC-5: new-resource names R-WORK-08",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/samenhang-checks-rollen.test.ts",
-      "text": "samenhang-checks-rollen/AC-5 both messages name R-WORK-08, neither has the owner set the status",
+      "text": "samenhang-checks-rollen\u002fAC-5 both messages name R-WORK-08, neither has the owner set the status",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -8096,7 +8116,7 @@
     },
     {
       "file": "test/rails/schaduw-register.test.ts",
-      "text": "schaduwmodus/AC-1: a row without drempel gives the strict violation <naam>:veld drempel",
+      "text": "schaduwmodus\u002fAC-1: a row without drempel gives the strict violation <naam>:veld drempel",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -8114,7 +8134,7 @@
     },
     {
       "file": "test/rails/schaduw-register.test.ts",
-      "text": "schaduwmodus/AC-1: a row without eind gives <naam>:veld eind",
+      "text": "schaduwmodus\u002fAC-1: a row without eind gives <naam>:veld eind",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -8228,7 +8248,7 @@
     },
     {
       "file": "test/rails/schaduw-register.test.ts",
-      "text": "schaduwmodus/AC-3: one R-id from ALTIJD_HARD next to an allowed id makes the row red",
+      "text": "schaduwmodus\u002fAC-3: one R-id from ALTIJD_HARD next to an allowed id makes the row red",
       "class": "other-track",
       "owner": "phase-7"
     },
@@ -8240,7 +8260,7 @@
     },
     {
       "file": "test/rails/schaduw-register.test.ts",
-      "text": "schaduwmodus/AC-4: aangepast 2 is a schema error",
+      "text": "schaduwmodus\u002fAC-4: aangepast 2 is a schema error",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -8252,13 +8272,13 @@
     },
     {
       "file": "test/rails/schaduw-register.test.ts",
-      "text": "schaduwmodus/AC-4: a later end with aangepast at 0 gives exactly one violation",
+      "text": "schaduwmodus\u002fAC-4: a later end with aangepast at 0 gives exactly one violation",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/schaduw-register.test.ts",
-      "text": "schaduwmodus/AC-4: without a base there is one strict violation geen-basis (GITHUB_ACTIONS=%s)",
+      "text": "schaduwmodus\u002fAC-4: without a base there is one strict violation geen-basis (GITHUB_ACTIONS=%s)",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -8276,7 +8296,7 @@
     },
     {
       "file": "test/rails/schaduw-register.test.ts",
-      "text": "schaduwmodus/AC-15: aangepast 0 to 1 with the same threshold is red, with another threshold it is not",
+      "text": "schaduwmodus\u002fAC-15: aangepast 0 to 1 with the same threshold is red, with another threshold it is not",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -8288,19 +8308,19 @@
     },
     {
       "file": "test/rails/schaduw-register.test.ts",
-      "text": "schaduwmodus/AC-15: aangepast 1 on the base and HEAD has %s: already adjusted once",
+      "text": "schaduwmodus\u002fAC-15: aangepast 1 on the base and HEAD has %s: already adjusted once",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/schaduw-register.test.ts",
-      "text": "schaduwmodus/AC-15: aangepast 1 on the base and a later end gives only \"already adjusted once\"",
+      "text": "schaduwmodus\u002fAC-15: aangepast 1 on the base and a later end gives only \"already adjusted once\"",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/schaduw-register.test.ts",
-      "text": "schaduwmodus/AC-15: an unchanged row with aangepast 1 is green",
+      "text": "schaduwmodus\u002fAC-15: an unchanged row with aangepast 1 is green",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -8318,13 +8338,13 @@
     },
     {
       "file": "test/rails/schaduw-register.test.ts",
-      "text": "schaduwmodus/AC-16: another threshold with aangepast 0 gives exactly one violation",
+      "text": "schaduwmodus\u002fAC-16: another threshold with aangepast 0 gives exactly one violation",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/schaduw-register.test.ts",
-      "text": "schaduwmodus/AC-16: the same threshold and the same end with aangepast 0 gives nothing",
+      "text": "schaduwmodus\u002fAC-16: the same threshold and the same end with aangepast 0 gives nothing",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -8366,7 +8386,7 @@
     },
     {
       "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "schaduwmodus/AC-5: pnpm ratchet is red with exit code 1 when the commit date lies after eind",
+      "text": "schaduwmodus\u002fAC-5: pnpm ratchet is red with exit code 1 when the commit date lies after eind",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -8378,7 +8398,7 @@
     },
     {
       "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "schaduwmodus/AC-5: the violation has key <naam> and the message from the spec",
+      "text": "schaduwmodus\u002fAC-5: the violation has key <naam> and the message from the spec",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -8390,13 +8410,13 @@
     },
     {
       "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "schaduwmodus/AC-5: a commit date before eind is green, even when the clock is already past eind",
+      "text": "schaduwmodus\u002fAC-5: a commit date before eind is green, even when the clock is already past eind",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "schaduwmodus/AC-5: an empty repo without a commit is red with \"geen commitdatum van HEAD\"",
+      "text": "schaduwmodus\u002fAC-5: an empty repo without a commit is red with \"geen commitdatum van HEAD\"",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -8426,7 +8446,7 @@
     },
     {
       "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "schaduwmodus/AC-6: at 2026-11-27 there is no message, on eind itself \"0 days left\" with exit 0",
+      "text": "schaduwmodus\u002fAC-6: at 2026-11-27 there is no message, on eind itself \"0 days left\" with exit 0",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -8462,7 +8482,7 @@
     },
     {
       "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "schaduwmodus/AC-7: an executor without a registry row is red with key schaduw:<naam>",
+      "text": "schaduwmodus\u002fAC-7: an executor without a registry row is red with key schaduw:<naam>",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -8480,7 +8500,7 @@
     },
     {
       "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "schaduwmodus/AC-8: in the ratchet exactly \"schaduw: a: x\" is in the messages, one run, no strict violation",
+      "text": "schaduwmodus\u002fAC-8: in the ratchet exactly \"schaduw: a: x\" is in the messages, one run, no strict violation",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -8504,7 +8524,7 @@
     },
     {
       "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "schaduwmodus/AC-9: without onderhoud no violation, no message and the executors do not run",
+      "text": "schaduwmodus\u002fAC-9: without onderhoud no violation, no message and the executors do not run",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -8516,7 +8536,7 @@
     },
     {
       "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "schaduwmodus/AC-13: strikt holds schaduw-register and schaduw-termijn and every check in .kit/schaduw.json has an executor",
+      "text": "schaduwmodus\u002fAC-13: strikt holds schaduw-register and schaduw-termijn and every check in .kit/schaduw.json has an executor",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -8558,7 +8578,7 @@
     },
     {
       "file": "test/rails/schaduw-termijn.test.ts",
-      "text": "schaduwmodus/AC-13: a green ratchet ends with a line that also names schaduw-termijn after strict:",
+      "text": "schaduwmodus\u002fAC-13: a green ratchet ends with a line that also names schaduw-termijn after strict:",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -8570,13 +8590,13 @@
     },
     {
       "file": "test/rails/spec-en-bouw.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-13: gebouwd # #<n> without a SHA in its own PR",
+      "text": "gebouwd-zonder-nummer\u002fAC-13: gebouwd # #<n> without a SHA in its own PR",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/spec-en-bouw.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-13 check-roadmap accepts gebouwd # #<n> with the roadmap tick in the same PR",
+      "text": "gebouwd-zonder-nummer\u002fAC-13 check-roadmap accepts gebouwd # #<n> with the roadmap tick in the same PR",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -8593,25 +8613,25 @@
     },
     {
       "file": "test/rails/spec-en-bouw.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-14: reviewer and PR template",
+      "text": "gebouwd-zonder-nummer\u002fAC-14: reviewer and PR template",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/spec-en-bouw.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-14 english-conversion-rulebook/AC-14 the spec review mode applies to every spec in the PR",
+      "text": "gebouwd-zonder-nummer\u002fAC-14 english-conversion-rulebook\u002fAC-14 the spec review mode applies to every spec in the PR",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/spec-en-bouw.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-14 english-conversion-rulebook/AC-14 the spec review mode asks for a verdict on \"critical\"",
+      "text": "gebouwd-zonder-nummer\u002fAC-14 english-conversion-rulebook\u002fAC-14 the spec review mode asks for a verdict on \"critical\"",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/spec-en-bouw.test.ts",
-      "text": "gebouwd-zonder-nummer/AC-14 .github/pull_request_template.md opens with \"## In plain words\", then \"## Spec\"",
+      "text": "gebouwd-zonder-nummer\u002fAC-14 .github/pull_request_template.md opens with \"## In plain words\", then \"## Spec\"",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -8682,7 +8702,7 @@
     },
     {
       "file": "test/rails/spec-koppen.test.ts",
-      "text": "- **x/AC-1** — Does something. Toets: `test/x.test.ts`",
+      "text": "- **x\u002fAC-1** — Does something. Toets: `test/x.test.ts`",
       "class": "parsed-dutch"
     },
     {
@@ -8798,33 +8818,33 @@
     },
     {
       "file": "test/rails/spec-koppen.test.ts",
-      "text": "- **x/AC-1** — Does something else. Toets: `test/x.test.ts`",
+      "text": "- **x\u002fAC-1** — Does something else. Toets: `test/x.test.ts`",
       "class": "parsed-dutch"
     },
     {
       "file": "test/rails/spec-koppen.test.ts",
-      "text": "\\n- **x/AC-2** — New. Toets: \\`test/x.test.ts\\`",
+      "text": "\\n- **x\u002fAC-2** — New. Toets: \\`test/x.test.ts\\`",
       "class": "parsed-dutch"
     },
     {
       "file": "test/rails/spec-koppen.test.ts",
-      "text": "spec-koppen/AC-3: only whitespace or a marker in an AC item is no change (as ac-toets/AC-2)",
+      "text": "spec-koppen\u002fAC-3: only whitespace or a marker in an AC item is no change (as ac-toets\u002fAC-2)",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/spec-koppen.test.ts",
-      "text": "- **x/AC-1** — Does something and more. Toets: `test/x.test.ts`",
+      "text": "- **x\u002fAC-1** — Does something and more. Toets: `test/x.test.ts`",
       "class": "parsed-dutch"
     },
     {
       "file": "test/rails/spec-koppen.test.ts",
-      "text": "- **x/AC-1** — Does something\n  and   more. Toets: `test/x.test.ts` (nieuw)",
+      "text": "- **x\u002fAC-1** — Does something\n  and   more. Toets: `test/x.test.ts` (nieuw)",
       "class": "parsed-dutch"
     },
     {
       "file": "test/rails/spec-koppen.test.ts",
-      "text": "- **x/AC-1** (vervallen) — Does something and more. Toets: `test/x.test.ts`",
+      "text": "- **x\u002fAC-1** (vervallen) — Does something and more. Toets: `test/x.test.ts`",
       "class": "parsed-dutch"
     },
     {
@@ -8840,7 +8860,7 @@
     },
     {
       "file": "test/rails/spec-koppen.test.ts",
-      "text": "spec-koppen/AC-3: a spec with status vervallen never gives a message, not even when new",
+      "text": "spec-koppen\u002fAC-3: a spec with status vervallen never gives a message, not even when new",
       "class": "parsed-dutch"
     },
     {
@@ -8850,7 +8870,7 @@
     },
     {
       "file": "test/rails/spec-koppen.test.ts",
-      "text": "spec-koppen/AC-3: files outside SPEC_BESTAND (_template, _mini, archief, another directory) are not checked",
+      "text": "spec-koppen\u002fAC-3: files outside SPEC_BESTAND (_template, _mini, archief, another directory) are not checked",
       "class": "other-track",
       "owner": "phase-7"
     },
@@ -8914,7 +8934,7 @@
     },
     {
       "file": "test/rails/specarchief-check-docs.test.ts",
-      "text": "specarchief-en-bouwvorm/AC-11 gebouwd # #N; gevalideerd: <sha> in docs/specs/: red with the message",
+      "text": "specarchief-en-bouwvorm\u002fAC-11 gebouwd # #N; gevalideerd: <sha> in docs/specs/: red with the message",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -8931,7 +8951,7 @@
     },
     {
       "file": "test/rails/specarchief-check-docs.test.ts",
-      "text": "specarchief-en-bouwvorm/AC-11 gebouwd # #N without a SHA: no message about gevalideerd",
+      "text": "specarchief-en-bouwvorm\u002fAC-11 gebouwd # #N without a SHA: no message about gevalideerd",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -8969,18 +8989,18 @@
     },
     {
       "file": "test/rails/specarchief-document-state.test.ts",
-      "text": "- **demo/AC-2** (nog niet gebouwd) — Given more, then more.",
+      "text": "- **demo\u002fAC-2** (nog niet gebouwd) — Given more, then more.",
       "class": "parsed-dutch"
     },
     {
       "file": "test/rails/specarchief-document-state.test.ts",
-      "text": "specarchief-en-bouwvorm/AC-1: documentKind and isArchief know docs/specs/archief/",
+      "text": "specarchief-en-bouwvorm\u002fAC-1: documentKind and isArchief know docs/specs/archief/",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/specarchief-document-state.test.ts",
-      "text": "specarchief-en-bouwvorm/AC-1 docs/specs/archief/a.md is a spec in the archive",
+      "text": "specarchief-en-bouwvorm\u002fAC-1 docs/specs/archief/a.md is a spec in the archive",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -9044,7 +9064,7 @@
     },
     {
       "file": "test/rails/specarchief-document-state.test.ts",
-      "text": "specarchief-en-bouwvorm/AC-6 feiten.mjs specs names only docs/specs/a.md",
+      "text": "specarchief-en-bouwvorm\u002fAC-6 feiten.mjs specs names only docs/specs/a.md",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -9056,13 +9076,13 @@
     },
     {
       "file": "test/rails/specarchief-document-state.test.ts",
-      "text": "specarchief-en-bouwvorm/AC-6 pnpm leespad counts one spec, also with a nested directory in the archive",
+      "text": "specarchief-en-bouwvorm\u002fAC-6 pnpm leespad counts one spec, also with a nested directory in the archive",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/specarchief-document-state.test.ts",
-      "text": "specarchief-en-bouwvorm/AC-7: a living spec and the marker (nog niet gebouwd)",
+      "text": "specarchief-en-bouwvorm\u002fAC-7: a living spec and the marker (nog niet gebouwd)",
       "class": "parsed-dutch"
     },
     {
@@ -9072,7 +9092,7 @@
     },
     {
       "file": "test/rails/specarchief-document-state.test.ts",
-      "text": "specarchief-en-bouwvorm/AC-7 gebouwd to gebouwd with the same reference and new content is a decision",
+      "text": "specarchief-en-bouwvorm\u002fAC-7 gebouwd to gebouwd with the same reference and new content is a decision",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -9084,7 +9104,7 @@
     },
     {
       "file": "test/rails/specarchief-document-state.test.ts",
-      "text": "specarchief-en-bouwvorm/AC-7 marker removed with gebouwd # #<this PR>: vrij (no build evidence any more)",
+      "text": "specarchief-en-bouwvorm\u002fAC-7 marker removed with gebouwd # #<this PR>: vrij (no build evidence any more)",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -9101,13 +9121,13 @@
     },
     {
       "file": "test/rails/specarchief-document-state.test.ts",
-      "text": "specarchief-en-bouwvorm/AC-12: removing the SHA from a gebouwd line",
+      "text": "specarchief-en-bouwvorm\u002fAC-12: removing the SHA from a gebouwd line",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/specarchief-document-state.test.ts",
-      "text": "specarchief-en-bouwvorm/AC-12 only ; gevalideerd: <sha> removed with equal content: vrij",
+      "text": "specarchief-en-bouwvorm\u002fAC-12 only ; gevalideerd: <sha> removed with equal content: vrij",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -9118,7 +9138,7 @@
     },
     {
       "file": "test/rails/specarchief-document-state.test.ts",
-      "text": "specarchief-en-bouwvorm/AC-12 another PR number with equal content: vrij",
+      "text": "specarchief-en-bouwvorm\u002fAC-12 another PR number with equal content: vrij",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -9129,19 +9149,19 @@
     },
     {
       "file": "test/rails/specarchief-document-state.test.ts",
-      "text": "specarchief-en-bouwvorm/AC-12 SHA removed and content changed: besluit",
+      "text": "specarchief-en-bouwvorm\u002fAC-12 SHA removed and content changed: besluit",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/specarchief-document-state.test.ts",
-      "text": "specarchief-en-bouwvorm/AC-13: one form gebouwd # #<PR>",
+      "text": "specarchief-en-bouwvorm\u002fAC-13: one form gebouwd # #<PR>",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/specarchief-document-state.test.ts",
-      "text": "specarchief-en-bouwvorm/AC-13 no spec in docs/specs/ has gevalideerd: in the status line",
+      "text": "specarchief-en-bouwvorm\u002fAC-13 no spec in docs/specs/ has gevalideerd: in the status line",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -9159,31 +9179,31 @@
     },
     {
       "file": "test/rails/template-repo-check-migrations.test.ts",
-      "text": "template-repo/AC-8: origin/main $naam → red with the message, even when the worktree has a valid key",
+      "text": "template-repo\u002fAC-8: origin/main $naam → red with the message, even when the worktree has a valid key",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/template-repo-check-migrations.test.ts",
-      "text": "template-repo/AC-8: the exception for the template stays on onderhoud",
+      "text": "template-repo\u002fAC-8: the exception for the template stays on onderhoud",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/template-repo-check-migrations.test.ts",
-      "text": "template-repo/AC-8: an app with template but without onderhoud is no template: templateOntbreekt",
+      "text": "template-repo\u002fAC-8: an app with template but without onderhoud is no template: templateOntbreekt",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/template-repo-check-migrations.test.ts",
-      "text": "template-repo/AC-8: with onderhoud (the template itself) no template ref is needed, also with a template key",
+      "text": "template-repo\u002fAC-8: with onderhoud (the template itself) no template ref is needed, also with a template key",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/template-repo-check-migrations.test.ts",
-      "text": "template-repo/AC-8: the template itself (onderhoud present) fetches nothing and does not read origin/main:gates.json",
+      "text": "template-repo\u002fAC-8: the template itself (onderhoud present) fetches nothing and does not read origin/main:gates.json",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -9195,7 +9215,7 @@
     },
     {
       "file": "test/rails/template-repo.test.ts",
-      "text": "template-repo/AC-1: templateVan",
+      "text": "template-repo\u002fAC-1: templateVan",
       "class": "other-track",
       "owner": "phase-7"
     },
@@ -9207,13 +9227,13 @@
     },
     {
       "file": "test/rails/template-repo.test.ts",
-      "text": "template-repo/AC-1: $naam is valid (same regular expression as onderhoud)",
+      "text": "template-repo\u002fAC-1: $naam is valid (same regular expression as onderhoud)",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/template-repo.test.ts",
-      "text": "template-repo/AC-1: $naam throws",
+      "text": "template-repo\u002fAC-1: $naam throws",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -9225,31 +9245,31 @@
     },
     {
       "file": "test/rails/template-repo.test.ts",
-      "text": "template-repo/AC-1: the template (with onderhoud and template) has both",
+      "text": "template-repo\u002fAC-1: the template (with onderhoud and template) has both",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/template-repo.test.ts",
-      "text": "template-repo/AC-1: an invalid template ($naam) makes loadConfig throw",
+      "text": "template-repo\u002fAC-1: an invalid template ($naam) makes loadConfig throw",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/template-repo.test.ts",
-      "text": "template-repo/AC-2: also with only onderhoud (the template without the key) is red (template is missing)",
+      "text": "template-repo\u002fAC-2: also with only onderhoud (the template without the key) is red (template is missing)",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/template-repo.test.ts",
-      "text": "template-repo/AC-2: template as $naam is red (wrong shape)",
+      "text": "template-repo\u002fAC-2: template as $naam is red (wrong shape)",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/template-repo.test.ts",
-      "text": "template-repo/AC-2: onderhoud.repository other than template.repository is red",
+      "text": "template-repo\u002fAC-2: onderhoud.repository other than template.repository is red",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -9267,19 +9287,19 @@
     },
     {
       "file": "test/rails/template-repo.test.ts",
-      "text": "template-repo/AC-2: onderhoud equal to template is green (the template)",
+      "text": "template-repo\u002fAC-2: onderhoud equal to template is green (the template)",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/template-repo.test.ts",
-      "text": "template-repo/AC-2: only template, without onderhoud, is green (an app)",
+      "text": "template-repo\u002fAC-2: only template, without onderhoud, is green (an app)",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/template-repo.test.ts",
-      "text": "template-repo/AC-2: in the real gates.json onderhoud, when present, equals template.repository",
+      "text": "template-repo\u002fAC-2: in the real gates.json onderhoud, when present, equals template.repository",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -9303,13 +9323,13 @@
     },
     {
       "file": "test/rails/toolchain-workflow.test.ts",
-      "text": "toolchain-bewaking/AC-10: runner, action pins and mise as in dependency-achterstand",
+      "text": "toolchain-bewaking\u002fAC-10: runner, action pins and mise as in dependency-achterstand",
       "class": "other-track",
       "owner": "phase-8"
     },
     {
       "file": "test/rails/vereiste-checks.test.ts",
-      "text": "vereiste-checks/AC-1 every row has exactly the fields check, lokaal and alleenCi",
+      "text": "vereiste-checks\u002fAC-1 every row has exactly the fields check, lokaal and alleenCi",
       "class": "other-track",
       "owner": "phase-7"
     },
@@ -9333,7 +9353,7 @@
     },
     {
       "file": "test/rails/vereiste-checks.test.ts",
-      "text": "vereiste-checks/AC-1 gate:fast names pnpm build and kooi.mjs --proef as CI only, check:new-resource the cage trial",
+      "text": "vereiste-checks\u002fAC-1 gate:fast names pnpm build and kooi.mjs --proef as CI only, check:new-resource the cage trial",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -9351,7 +9371,7 @@
     },
     {
       "file": "test/rails/vereiste-checks.test.ts",
-      "text": "vereiste-checks/AC-2: feiten.mjs gates",
+      "text": "vereiste-checks\u002fAC-2: feiten.mjs gates",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -9392,7 +9412,7 @@
     },
     {
       "file": "test/rails/vereiste-checks.test.ts",
-      "text": "vereiste-checks/AC-3 the test catches the old point and a point without a reference to feiten.mjs gates",
+      "text": "vereiste-checks\u002fAC-3 the test catches the old point and a point without a reference to feiten.mjs gates",
       "class": "other-track",
       "owner": "phase-8"
     },

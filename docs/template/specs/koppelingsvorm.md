@@ -235,7 +235,7 @@ n/a — no screen; the texts of the `UPSTREAM_*` codes exist (spec uitgaande-cli
 - **koppelingsvorm/AC-3** — Given a folder `Proef_Partner` (outside the pattern), a folder `port.ts` instead of a file,
   a file `fixtures`, or a symlink as a part or in `fixtures/`, each gives an error.
   Test: `test/rails/koppelingsvorm.test.ts`
-- **koppelingsvorm/AC-4** — Given `fixtures/` with only `.gitkeep`, the error "fixtures zonder bestand"; with only a
+- **koppelingsvorm/AC-4** — Given `fixtures/` with only `.gitkeep`, the error "fixtures without a file"; with only a
   file in a subfolder no error; a `.DS_Store` next to the five parts gives no error. If `src/api/integrations` is missing,
   `[]` without an exception. Test: `test/rails/koppelingsvorm.test.ts`
 - **koppelingsvorm/AC-5** — Given the trial partner with a correct adapter, in fake mode all nine generic
