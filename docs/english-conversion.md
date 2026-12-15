@@ -25,6 +25,7 @@ What must not break, and the phase that handles it.
    `test/scripts/fixtures/english-conversion/parser-keywords-hand-list.json`); the strict check `parser-keywords`
    scans the parsers in the forms of AC-18 of `docs/template/specs/english-conversion-tools.md` and keeps the file
    complete for them, and a token found later is added there before its document is translated. The file names in the hand list below are from before that scan; the file is authoritative.
+   The stale check matches whole words within literals. When regenerating, a misplaced single word moves only to an exact parser literal.
    - _Documents:_ `Status:` and the spec and ADR statuses (`rails/hooks/lib/document-state.mjs`,
      `rails/hooks/lib/ac-dekking.mjs`, `scripts/kit/feiten-secties.mjs`, `scripts/kit/new-resource.mjs`,
      `scripts/kit/check-docs.mjs`); `Toets:` (`scripts/kit/ac-toets.mjs`); the markers `(nieuw)`, `(voorbeeld)` and

@@ -60,6 +60,23 @@ function repo(files: Record<string, string>, entries: Entry[] | null): string {
 const sorted = (entries: readonly Entry[]): Entry[] =>
   entries.toSorted((a, b) => `${a.file}\n${a.literal}`.localeCompare(`${b.file}\n${b.literal}`));
 
+test('a keyword inside a longer word is stale and cannot attract a moved entry', async () => {
+  const file = 'scripts/kit/fruit.mjs';
+  const target = 'scripts/kit/parser.mjs';
+  const entry = { file, literal: 'uit', class: 'document' };
+  const dir = repo(
+    {
+      [file]: "if (s === 'fruit') run();",
+      [target]: "if (s === 'uit') run();",
+      'scripts/kit/phrase.mjs': "if (s === 'stack uit:') run();",
+    },
+    [entry],
+  );
+  const mod = await load();
+  expect(mod.parserKeywordsViolations(dir).map(({ key }) => key)).toContain(`parser-keywords:stale:${file}:uit`);
+  expect(mod.regeneratedEntries(dir).filter(({ literal }) => literal === 'uit')).toEqual([{ ...entry, file: target }]);
+});
+
 describe('english-conversion-tools/AC-18: isDutchLiteral', () => {
   test('english-conversion-tools/AC-18: json, pnpm@, --json and [A-Za-z]+$ are not Dutch', async () => {
     const mod = await load();
