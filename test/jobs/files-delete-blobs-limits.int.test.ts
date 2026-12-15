@@ -42,13 +42,13 @@ async function claimAs(limit: number): Promise<string> {
   }
 }
 
-describe('app.claim_file_deletions is gelijk aan limits.ts', () => {
-  test('p_limit: FILE_DELETION_BATCH slaagt, één meer faalt met 22023', async () => {
+describe('app.claim_file_deletions equals limits.ts', () => {
+  test('p_limit: FILE_DELETION_BATCH succeeds, one more fails with 22023', async () => {
     expect(await claimAs(FILE_DELETION_BATCH)).toBe('00000');
     expect(await claimAs(FILE_DELETION_BATCH + 1)).toBe('22023');
   });
 
-  test('de lease: claimed_until ligt FILE_DELETION_CLAIM_SECONDS na now()', async () => {
+  test('the lease: claimed_until lies FILE_DELETION_CLAIM_SECONDS after now()', async () => {
     await client.query('set local role app_definer');
     await client.query('delete from app.file_deletions');
     await client.query(

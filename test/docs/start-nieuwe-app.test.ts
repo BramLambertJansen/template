@@ -15,7 +15,7 @@ function runBootstrap(failure = '') {
   // CHANGED (english-conversion-docs/AC-24): the step title was '6. **Instructies klaarzetten en agent starten.**'.
   const step = document.split(/^6\. \*\*Put the instructions in place and start the agent\.\*\*/m)[1]?.split(/^7\. /m)[0];
   const block = step?.match(/^ {3}```bash\n([\s\S]+?)^ {3}```/m)?.[1];
-  if (block === undefined) throw new Error('Het Bash-blok van stap 6 ontbreekt');
+  if (block === undefined) throw new Error('The Bash block of step 6 is missing');
 
   const home = realpathSync(mkdtempSync(join(tmpdir(), 'start-nieuwe-app-')));
   onTestFinished(() => {
@@ -30,7 +30,7 @@ function runBootstrap(failure = '') {
   // An earlier attempt may have left the directory and both files behind.
   if (failure !== '') {
     mkdirSync(setup);
-    for (const name of [firstDocument, secondDocument]) writeFileSync(join(setup, name), 'Oude versie\n');
+    for (const name of [firstDocument, secondDocument]) writeFileSync(join(setup, name), 'Old version\n');
   }
 
   const stubs = {
@@ -66,7 +66,7 @@ done`,
   return { result, setup, calls: readFileSync(trace, 'utf8').trim().split('\n') };
 }
 
-test('stap 6 start Claude vanuit de setupmap nadat beide instructies zijn opgehaald', (ctx) => {
+test('step 6 starts Claude from the setup directory after both instructions are fetched', (ctx) => {
   ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
   const { result, setup, calls } = runBootstrap();
   expect(result.status, result.stderr).toBe(0);
@@ -90,7 +90,7 @@ test.skipIf(vermogen('kooi').ontbreekt).each([
     failure: setupScript,
     expected: ['mkdir', `curl ${firstDocument}`, `curl ${secondDocument}`, `curl ${setupScript}`],
   },
-])('stap 6 stopt als $failure mislukt, ook als de setupmap al bestaat', ({ failure, expected }) => {
+])('step 6 stops when $failure fails, also when the setup directory already exists', ({ failure, expected }) => {
   const { calls } = runBootstrap(failure);
   expect(calls).toEqual(expected);
 });

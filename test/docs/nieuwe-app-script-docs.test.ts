@@ -10,7 +10,7 @@ const mod = await laadModule();
 
 function lees(pad: string): string {
   const bestand = path.join(ROOT, pad);
-  expect(existsSync(bestand), `${pad} bestaat`).toBe(true);
+  expect(existsSync(bestand), `${pad} exists`).toBe(true);
   return readFileSync(bestand, 'utf8');
 }
 
@@ -27,20 +27,20 @@ function sectie(tekst: string, kop: string): string {
 const playbook = lees('docs/nieuwe-app.md');
 const naslag = (): string => lees('docs/app-naslag.md');
 
-describe('nieuwe-app-script/AC-15: het playbook noemt de deelcommando\'s in plaats van de commandoblokken', () => {
-  test('nieuwe-app-script/AC-15 5.1 noemt koppel en het resultaatbestand, niet meer de merge-commando\'s', () => {
+describe('nieuwe-app-script/AC-15: the playbook names the subcommands instead of the command blocks', () => {
+  test('nieuwe-app-script/AC-15 5.1 names koppel and the result file, no longer the merge commands', () => {
     const tekst = sectie(playbook, '### 5.1 Connecting'); // CHANGED (english-conversion-docs/AC-24): was '### 5.1 Koppelen'
-    expect(tekst, '5.1 bestaat').not.toBe('');
+    expect(tekst, '5.1 exists').not.toBe('');
     expect(tekst).toContain('nieuwe-app.mjs koppel');
     expect(tekst).toContain('.template/nieuwe-app-koppel.json');
     expect(tekst).not.toContain('git merge --allow-unrelated-histories');
     expect(tekst).not.toContain('git remote add template');
   });
 
-  test('nieuwe-app-script/AC-15 7.1 noemt poorten (--env) en het resultaatbestand, niet meer cp of ss', () => {
+  test('nieuwe-app-script/AC-15 7.1 names poorten (--env) and the result file, no longer cp or ss', () => {
     // CHANGED (english-conversion-docs/AC-24): was '### 7.1 Poorten en `.env.local`'
     const tekst = sectie(playbook, '### 7.1 Ports and `.env.local`');
-    expect(tekst, '7.1 bestaat').not.toBe('');
+    expect(tekst, '7.1 exists').not.toBe('');
     expect(tekst).toContain('nieuwe-app.mjs poorten');
     expect(tekst).toContain('--env');
     expect(tekst).toContain('.template/nieuwe-app-poorten.json');
@@ -48,46 +48,46 @@ describe('nieuwe-app-script/AC-15: het playbook noemt de deelcommando\'s in plaa
     expect(tekst).not.toContain('ss -ltnH');
   });
 
-  test('nieuwe-app-script/AC-15 fase 8 noemt db-bewijs en het resultaatbestand, niet meer de psql-tabel', () => {
+  test('nieuwe-app-script/AC-15 phase 8 names db-bewijs and the result file, no longer the psql table', () => {
     const tekst = sectie(playbook, '## Fase 8 — Migraties en databasebewijs');
-    expect(tekst, 'fase 8 bestaat').not.toBe('');
+    expect(tekst, 'phase 8 exists').not.toBe('');
     expect(tekst).toContain('nieuwe-app.mjs db-bewijs');
     expect(tekst).toContain('.template/nieuwe-app-db-bewijs.json');
     expect(tekst).not.toContain('psql "$M"');
   });
 
-  test('nieuwe-app-script/AC-15 de versheidsregel staat in het playbook: head gelijk aan git rev-parse HEAD en tijd na de overdracht', () => {
+  test('nieuwe-app-script/AC-15 the freshness rule is in the playbook: head equal to git rev-parse HEAD and time after the handover', () => {
     const begin = playbook.search(/^- \*\*Freshness\.\*\*/m); // CHANGED (english-conversion-docs/AC-24): was /versheid/i
-    expect(begin, 'het playbook noemt de versheidsregel').toBeGreaterThanOrEqual(0);
+    expect(begin, 'the playbook names the freshness rule').toBeGreaterThanOrEqual(0);
     const venster = playbook.slice(begin, begin + 1200);
     for (const woord of ['`head`', 'git rev-parse HEAD', '`tijd`', 'SETUP-PROGRESS.md'])
-      expect(venster, `de versheidsregel noemt ${woord}`).toContain(woord);
+      expect(venster, `the freshness rule names ${woord}`).toContain(woord);
   });
 
-  test('nieuwe-app-script/AC-15 de Node-regel staat in het playbook, ook in de uitzondering van "Jij installeert geen toolchain"', () => {
+  test('nieuwe-app-script/AC-15 the Node rule is in the playbook, also in the exception of "You install no toolchain"', () => {
     expect(playbook).toContain('mise exec node@');
     expect(playbook).toContain('mise.toml');
     // CHANGED (english-conversion-docs/AC-24): was /^- \*\*Jij installeert geen toolchain…/m
     const regel = /^- \*\*You install no toolchain[\s\S]*?(?=^- \*\*)/m.exec(playbook)?.[0] ?? '';
-    expect(regel, 'de harde regel bestaat').not.toBe('');
+    expect(regel, 'the hard rule exists').not.toBe('');
     expect(regel).toContain('scripts/kit/nieuwe-app.mjs');
     expect(regel).toContain('scripts/kit/app-init.mjs');
   });
 
-  test('nieuwe-app-script/AC-15 de Windows-aanroep via wsl.exe -d <distro> -- bash -lc "cd ~/… && …nieuwe-app.mjs…" staat erin', () => {
+  test('nieuwe-app-script/AC-15 the Windows call via wsl.exe -d <distro> -- bash -lc "cd ~/… && …nieuwe-app.mjs…" is in it', () => {
     expect(playbook).toMatch(/wsl\.exe -d <distro> -- bash -lc "cd ~\/[^"\n]*nieuwe-app\.mjs[^"\n]*"/);
   });
 
-  test('nieuwe-app-script/AC-15 de harde regel over .env.local noemt poorten --env en niet meer cp of "noemt ze niet"', () => {
+  test('nieuwe-app-script/AC-15 the hard rule about .env.local names poorten --env and no longer cp or "does not name them"', () => {
     const regel = /^- \*\*`\.env\.local`[\s\S]*?(?=^- \*\*)/m.exec(playbook)?.[0] ?? '';
-    expect(regel, 'de harde regel over .env.local bestaat').not.toBe('');
+    expect(regel, 'the hard rule about .env.local exists').not.toBe('');
     expect(regel).toContain('node scripts/kit/nieuwe-app.mjs poorten --env');
     expect(regel).not.toContain('`cp`');
     expect(playbook).not.toContain('noemt ze niet');
     expect(playbook).not.toContain('does not name them'); // CHANGED (english-conversion-docs/AC-24): English equivalent
   });
 
-  test('nieuwe-app-script/AC-15 begeleiding, overdrachten, voortgangsbestand, fouttabel en de template-update blijven staan', () => {
+  test('nieuwe-app-script/AC-15 guidance, handovers, progress file, error table and the template update stay', () => {
     for (const kop of [
       // CHANGED (english-conversion-docs/AC-24): the first two were '## Begeleiding: ook voor wie niet technisch is' and
       // '## Voortgangsbestand — lees dit eerst, elke keer'; the other three stay Dutch (fenced template and D14).
@@ -98,10 +98,10 @@ describe('nieuwe-app-script/AC-15: het playbook noemt de deelcommando\'s in plaa
       '## Fout → oorzaak',
     ])
       expect(playbook, kop).toContain(`\n${kop}\n`);
-    expect(sectie(playbook, '## Een template-update binnenhalen').length, 'de sectie is niet leeggehaald').toBeGreaterThan(2000);
+    expect(sectie(playbook, '## Een template-update binnenhalen').length, 'the section has not been emptied').toBeGreaterThan(2000);
   });
 
-  test('nieuwe-app-script/AC-15 de naslagkoppen staan in docs/app-naslag.md en in het playbook alleen als verwijsregel', () => {
+  test('nieuwe-app-script/AC-15 the reference headings are in docs/app-naslag.md and in the playbook only as a pointer line', () => {
     const doel = naslag();
     // CHANGED (english-conversion-docs/AC-22): docs/app-naslag.md carries the English headings; AC text holds.
     // CHANGED (english-conversion-docs/AC-24): the playbook's pointer heading is the same English heading; the Dutch
@@ -112,21 +112,21 @@ describe('nieuwe-app-script/AC-15: het playbook noemt de deelcommando\'s in plaa
       ['## A protected path of your own', '## Een eigen beschermd pad'],
     ];
     for (const [kop, nlKop] of paren) {
-      expect(sectie(doel, kop).length, `${kop} staat met inhoud in docs/app-naslag.md`).toBeGreaterThan(300); // CHANGED (english-conversion-docs/AC-22)
+      expect(sectie(doel, kop).length, `${kop} is in docs/app-naslag.md with content`).toBeGreaterThan(300); // CHANGED (english-conversion-docs/AC-22): AC-tekst klopt
       expect(sectie(doel, nlKop), `${nlKop} is no longer a heading in docs/app-naslag.md`).toBe(''); // CHANGED (english-conversion-docs/AC-22)
       const inPlaybook = sectie(playbook, kop); // CHANGED (english-conversion-docs/AC-24): was `|| nlKop`; AC text holds
       expect(sectie(playbook, nlKop), `${nlKop} is no longer a heading in the playbook`).toBe(''); // CHANGED (english-conversion-docs/AC-24): AC text holds
-      expect(inPlaybook, `${kop} staat nog als kop in het playbook`).not.toBe('');
-      expect(inPlaybook, `${kop} verwijst naar docs/app-naslag.md`).toContain('app-naslag.md');
+      expect(inPlaybook, `${kop} is still a heading in the playbook`).not.toBe('');
+      expect(inPlaybook, `${kop} points to docs/app-naslag.md`).toContain('app-naslag.md');
       const inhoud = inPlaybook.split('\n').slice(1).filter((regel) => regel.trim() !== '');
-      expect(inhoud, `${kop}: één verwijsregel`).toHaveLength(1);
+      expect(inhoud, `${kop}: one pointer line`).toHaveLength(1);
     }
   });
 
   // Build step 2 (repo-instellingen, the 6.2 sentence of AC-15 and How it works, item 10).
-  test('nieuwe-app-script/AC-15 6.2 noemt repo-instellingen, --controleer en het resultaatbestand, niet meer de commandoblokken', () => {
+  test('nieuwe-app-script/AC-15 6.2 names repo-instellingen, --controleer and the result file, no longer the command blocks', () => {
     const tekst = sectie(playbook, '### 6.2 Repo settings'); // CHANGED (english-conversion-docs/AC-24): was '### 6.2 Repo-instellingen'
-    expect(tekst, '6.2 bestaat').not.toBe('');
+    expect(tekst, '6.2 exists').not.toBe('');
     expect(tekst).toContain('nieuwe-app.mjs repo-instellingen');
     expect(tekst).toContain('--controleer');
     expect(tekst).toContain('.template/nieuwe-app-repo-instellingen.json');
@@ -134,30 +134,30 @@ describe('nieuwe-app-script/AC-15: het playbook noemt de deelcommando\'s in plaa
     expect(tekst).not.toContain('gh api -X PUT "repos/$R/actions/permissions');
   });
 
-  test('nieuwe-app-script/AC-15 6.2 noemt --controleer als controle van ruleset en instellingen', () => {
+  test('nieuwe-app-script/AC-15 6.2 names --controleer as the check of ruleset and settings', () => {
     const tekst = sectie(playbook, '### 6.2 Repo settings'); // CHANGED (english-conversion-docs/AC-24): was '### 6.2 Repo-instellingen'
     expect(tekst).toMatch(/repo-instellingen --repo \S+[^\n]*--controleer/);
     const i = tekst.indexOf('--controleer');
-    expect(tekst.slice(Math.max(0, i - 400), i + 400), 'de controle noemt de ruleset').toContain('ruleset');
+    expect(tekst.slice(Math.max(0, i - 400), i + 400), 'the check names the ruleset').toContain('ruleset');
     expect(tekst).toContain('scripts/github-ruleset.sh');
   });
 
-  test('nieuwe-app-script/AC-15 de zin "Of de ruleset blijft staan, controleert niets" staat er niet meer', () => {
+  test('nieuwe-app-script/AC-15 the sentence that nothing checks whether the ruleset stays is gone', () => {
     expect(playbook).not.toContain('Of de ruleset blijft staan, controleert niets');
     expect(playbook).not.toContain('Nothing checks whether the ruleset stays'); // CHANGED (english-conversion-docs/AC-24): English equivalent
   });
 });
 
-describe('nieuwe-app-script/AC-16: .env.example en de poorten van het script', () => {
+describe('nieuwe-app-script/AC-16: .env.example and the ports of the script', () => {
   const voorbeeld = lees('.env.example');
   const waarde = (sleutel: string): string | undefined => new RegExp(`^${sleutel}=(.*)$`, 'm').exec(voorbeeld)?.[1];
 
-  test('nieuwe-app-script/AC-16 .env.example heeft API_PORT=8787 en WEB_PORT=5173', () => {
+  test('nieuwe-app-script/AC-16 .env.example has API_PORT=8787 and WEB_PORT=5173', () => {
     expect(waarde('API_PORT')).toBe('8787');
     expect(waarde('WEB_PORT')).toBe('5173');
   });
 
-  test('nieuwe-app-script/AC-16 de kopregel noemt poorten --env als bron van .env.local en niet meer "pnpm dev schrijft .env.local"', () => {
+  test('nieuwe-app-script/AC-16 the header line names poorten --env as the source of .env.local and no longer that pnpm dev writes .env.local', () => {
     const kop = voorbeeld
       .split('\n')
       .slice(0, 6)
@@ -167,7 +167,7 @@ describe('nieuwe-app-script/AC-16: .env.example en de poorten van het script', (
     expect(kop).not.toContain('pnpm dev schrijft');
   });
 
-  test('nieuwe-app-script/AC-16 de kopregel en scripts/dev.mjs zijn consistent: pnpm dev staat in de kopregel precies als dev.mjs .env.local nog kopieert', () => {
+  test('nieuwe-app-script/AC-16 the header line and scripts/dev.mjs are consistent: pnpm dev is in the header line exactly when dev.mjs still copies .env.local', () => {
     const kop = voorbeeld
       .split('\n')
       .filter((regel) => regel.startsWith('#'))
@@ -175,17 +175,17 @@ describe('nieuwe-app-script/AC-16: .env.example en de poorten van het script', (
       .join('\n');
     const dev = readFileSync(path.join(ROOT, 'scripts/dev.mjs'), 'utf8');
     const kopieertNog = dev.includes('copyFileSync');
-    expect(kop.includes('pnpm dev'), 'de kopregel noemt pnpm dev als dev.mjs nog kopieert, anders niet').toBe(kopieertNog);
+    expect(kop.includes('pnpm dev'), 'the header line names pnpm dev when dev.mjs still copies, otherwise not').toBe(kopieertNog);
   });
 
-  test('nieuwe-app-script/AC-16 de vijf standaardpoorten en de sleutels van werking 6 in het script zijn gelijk aan .env.example', () => {
-    expect(mod.bestaat, 'scripts/kit/nieuwe-app.mjs bestaat').toBe(true);
+  test('nieuwe-app-script/AC-16 the five default ports and the keys of How it works item 6 in the script equal .env.example', () => {
+    expect(mod.bestaat, 'scripts/kit/nieuwe-app.mjs exists').toBe(true);
     const p = mod.STANDAARD_POORTEN;
     expect([p.pg, p.mailUi, p.smtp, p.api, p.web]).toStrictEqual([54322, 54324, 54325, 8787, 5173]);
     expect([waarde('PG_PORT'), waarde('MAIL_UI_PORT'), waarde('SMTP_PORT'), waarde('API_PORT'), waarde('WEB_PORT')]).toStrictEqual(
       [p.pg, p.mailUi, p.smtp, p.api, p.web].map(String),
     );
-    for (const sleutel of mod.ENV_SLEUTELS) expect(waarde(sleutel), `${sleutel} staat in .env.example`).toBeDefined();
+    for (const sleutel of mod.ENV_SLEUTELS) expect(waarde(sleutel), `${sleutel} is in .env.example`).toBeDefined();
     expect(mod.ENV_SLEUTELS).toStrictEqual([
       'PG_PORT',
       'MAIL_UI_PORT',

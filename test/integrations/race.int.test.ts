@@ -8,7 +8,7 @@ import { required } from '../auth/harness.ts';
 // they really run in parallel. As app_migrator without an actor (the script branch, OV-7); each run its own name. The pool
 // has four connections: the lock, two waiting calls and the poll of waitForBothLocks.
 
-const APPLICATION = 'koppeling-race';
+const APPLICATION = 'integration-race';
 const pool = new pg.Pool({
   connectionString: required('MIGRATOR_DATABASE_URL'),
   max: 4,
@@ -27,10 +27,10 @@ async function waitForBothLocks(): Promise<void> {
     if (rows[0]?.count === 2) return;
     await new Promise((resolve) => setTimeout(resolve, 10));
   }
-  throw new Error('de twee gelijktijdige aanroepen wachten niet op de advisory lock');
+  throw new Error('the two concurrent calls do not wait on the advisory lock');
 }
 
-test('koppelingsregister/AC-9: twee gelijktijdige set_integration_enabled(x, true) zonder rij: één rij, één auditregel', async () => {
+test('koppelingsregister/AC-9: two concurrent set_integration_enabled(x, true) without a row: one row, one audit row', async () => {
   const name = `race-${randomUUID().slice(0, 8)}`;
   const lock = await pool.connect();
   const pending: Promise<unknown>[] = [];

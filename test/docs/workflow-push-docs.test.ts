@@ -33,8 +33,8 @@ function point(text: string, n: number): string {
   return new RegExp(`^${String(n)}\\. [^\\n]*(?:\\n {3}[^\\n]*)*`, 'm').exec(text)?.[0] ?? '';
 }
 
-describe('workflowpush in docs/nieuwe-app.md volgt ADR 0093 (leerpunt #816)', () => {
-  test('4.1: de scope workflow is nodig omdat de agent onder de login van de eigenaar pusht', () => {
+describe('workflow push in docs/nieuwe-app.md follows ADR 0093 (lesson #816)', () => {
+  test('4.1: the scope workflow is needed because the agent pushes under the login of the owner', () => {
     // CHANGED (english-conversion-docs/AC-24): was the whole Dutch sentence of 4.1.
     const login = section(nieuweApp, '### 4.1 Logging in');
     const sentence = login.split('\n').find((line) => line.includes('`workflow` is needed')) ?? '';
@@ -42,7 +42,7 @@ describe('workflowpush in docs/nieuwe-app.md volgt ADR 0093 (leerpunt #816)', ()
     for (const word of ['agent', 'login', '`.github/workflows/`']) expect(sentence, word).toContain(word);
   });
 
-  test('stap 8 van de updateprocedure: de agent pusht, de eigenaar voegt samen', () => {
+  test('step 8 of the update procedure: the agent pushes, the owner merges', () => {
     // CHANGED (english-conversion-docs/AC-24): were two whole Dutch sentences of step 8.
     const step = point(section(nieuweApp, UPDATE_HEADING), 8);
     expect(step, 'step 8 of the update procedure exists').not.toBe('');

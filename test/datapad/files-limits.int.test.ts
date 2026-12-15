@@ -13,7 +13,7 @@ beforeEach(async () => {
   client = await pool.connect();
   await client.query('begin');
   await client.query(
-    `insert into better_auth."user" (id, name, email, "emailVerified") values ('files-limits', 'Limieten', 'files-limits@test.local', true)`,
+    `insert into better_auth."user" (id, name, email, "emailVerified") values ('files-limits', 'Limits', 'files-limits@test.local', true)`,
   );
 });
 afterEach(async () => {
@@ -31,7 +31,7 @@ const sqlstate = z.object({ code: z.string() });
 
 // Runs one insert as the user in a savepoint; returns 'ok' or the sqlstate.
 async function insertState(columns: { filename?: string; contentType?: string; sizeBytes?: number }): Promise<string> {
-  await client.query('savepoint poging');
+  await client.query('savepoint attempt');
   try {
     await client.query('set local role app_authenticated');
     await client.query("select set_config('app.user_id', 'files-limits', true)");
@@ -43,15 +43,15 @@ async function insertState(columns: { filename?: string; contentType?: string; s
     return 'ok';
   } catch (error) {
     const parsed = sqlstate.safeParse(error);
-    return parsed.success ? parsed.data.code : 'onbekend';
+    return parsed.success ? parsed.data.code : 'unknown';
   } finally {
-    await client.query('rollback to savepoint poging');
+    await client.query('rollback to savepoint attempt');
     await client.query('reset role');
   }
 }
 
-describe('limits.ts en de CHECKs van public.files (files/AC-9, files/AC-20)', () => {
-  test('files/AC-9: de CHECK op size_bytes noemt MAX_FILE_BYTES, die op filename MAX_FILENAME_LENGTH', async () => {
+describe('limits.ts and the CHECKs of public.files (files/AC-9, files/AC-20)', () => {
+  test('files/AC-9: the CHECK on size_bytes names MAX_FILE_BYTES, the one on filename MAX_FILENAME_LENGTH', async () => {
     const { rows } = await client.query<{ def: string }>(
       "select pg_get_constraintdef(oid) as def from pg_constraint where conrelid = 'public.files'::regclass and contype = 'c'",
     );
@@ -65,19 +65,19 @@ describe('limits.ts en de CHECKs van public.files (files/AC-9, files/AC-20)', ()
     ).toHaveLength(1);
   });
 
-  test('files/AC-9: size_bytes van precies MAX_FILE_BYTES slaagt, één byte meer faalt met 23514', async () => {
+  test('files/AC-9: size_bytes of exactly MAX_FILE_BYTES succeeds, one byte more fails with 23514', async () => {
     expect(await insertState({ sizeBytes: MAX_FILE_BYTES })).toBe('ok');
     expect(await insertState({ sizeBytes: MAX_FILE_BYTES + 1 })).toBe('23514');
     expect(await insertState({ sizeBytes: 0 })).toBe('23514');
   });
 
-  test('files/AC-20: een bestandsnaam van precies MAX_FILENAME_LENGTH tekens slaagt, één teken meer en een lege naam falen met 23514', async () => {
+  test('files/AC-20: a filename of exactly MAX_FILENAME_LENGTH characters succeeds, one character more and an empty name fail with 23514', async () => {
     expect(await insertState({ filename: 'a'.repeat(MAX_FILENAME_LENGTH) })).toBe('ok');
     expect(await insertState({ filename: 'a'.repeat(MAX_FILENAME_LENGTH + 1) })).toBe('23514');
     expect(await insertState({ filename: '' })).toBe('23514');
   });
 
-  test('files/AC-20: content_type van precies 255 tekens slaagt, 256 faalt met 23514 (spec: 1 t/m 255)', async () => {
+  test('files/AC-20: content_type of exactly 255 characters succeeds, 256 fails with 23514 (spec: 1 through 255)', async () => {
     expect(await insertState({ contentType: 'a'.repeat(255) })).toBe('ok');
     expect(await insertState({ contentType: 'a'.repeat(256) })).toBe('23514');
   });

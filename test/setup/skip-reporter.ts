@@ -34,15 +34,14 @@ export default class SkipReporter implements Reporter {
     const namen = overgeslagen(modules);
     if (namen.length === 0) return;
     if (isCi()) {
-      for (const naam of namen)
-        process.stderr.write(`✗ overgeslagen in CI: ${naam}; in CI slaat geen test over (ADR 0088)\n`);
+      for (const naam of namen) process.stderr.write(`✗ skipped in CI: ${naam}; in CI no test is skipped (ADR 0088)\n`);
       process.exitCode = 1;
       return;
     }
     const reden = redenKooi(modules);
-    const waarom = reden === null ? '' : `, want de kooi kan hier niet starten (${reden})`;
+    const waarom = reden === null ? '' : `, because the cage cannot start here (${reden})`;
     process.stdout.write(
-      `⚠ overgeslagen: ${String(namen.length)} tests${waarom}; ze draaien in CI, waar overslaan rood is (ADR 0088)\n`,
+      `⚠ skipped: ${String(namen.length)} tests${waarom}; they run in CI, where skipping is red (ADR 0088)\n`,
     );
   }
 }

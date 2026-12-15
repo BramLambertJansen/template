@@ -37,8 +37,8 @@ async function rowsInDatabase(): Promise<RoleRow[]> {
   return rows;
 }
 
-describe('het register in de code en app.roles', () => {
-  test('rollenregister/AC-13: elke rol in het register staat in app.roles en andersom', async () => {
+describe('the register in the code and app.roles', () => {
+  test('rollenregister/AC-13: every role in the register is in app.roles and vice versa', async () => {
     const inDatabase = (await rowsInDatabase()).map((row) => row.name).sort();
     const inRegister = [...roles.names].sort();
 
@@ -48,33 +48,33 @@ describe('het register in de code en app.roles', () => {
     }).toStrictEqual({ alleenInRegister: [], alleenInRijen: [] });
   });
 
-  test('rollenregister/AC-13: de beheervlag van elke rol is gelijk in het register en in app.roles', async () => {
+  test('rollenregister/AC-13: the admin flag of every role is the same in the register and in app.roles', async () => {
     const rows = await rowsInDatabase();
     const differing = rows.filter((row) => roles.names.includes(row.name) && roles.isBeheer(row.name) !== row.beheer);
 
     expect(differing.map((row) => row.name)).toStrictEqual([]);
   });
 
-  test('rollenregister/AC-13: user en admin zijn de basisrijen met de vaste vlaggen', async () => {
+  test('rollenregister/AC-13: user and admin are the base rows with the fixed flags', async () => {
     const rows = (await rowsInDatabase()).filter((row) => row.name === 'user' || row.name === 'admin');
 
     expect(rows.map((row) => `${row.name}:${String(row.beheer)}`).sort()).toStrictEqual(['admin:true', 'user:false']);
   });
 });
 
-describe('de FK van user_roles naar app.roles (AC-12)', () => {
-  test('rollenregister/AC-12: een rol toekennen die niet in app.roles staat geeft 23503, ook als app_migrator', async () => {
+describe('the FK from user_roles to app.roles (AC-12)', () => {
+  test('rollenregister/AC-12: assigning a role that is not in app.roles gives 23503, even as app_migrator', async () => {
     const id = uniqueId('roles-fk');
     await addAccount(migrator, id);
 
-    await expect(migrator.query('select app.assign_role($1, $2)', [id, 'baas'])).rejects.toMatchObject({
+    await expect(migrator.query('select app.assign_role($1, $2)', [id, 'boss'])).rejects.toMatchObject({
       code: '23503',
     });
     const { rows } = await migrator.query('select 1 from public.user_roles where user_id = $1', [id]);
     expect(rows).toHaveLength(0);
   });
 
-  test('rollenregister/AC-12: een rol met dragers weghalen geeft 23503 en de drager houdt zijn rol', async () => {
+  test('rollenregister/AC-12: removing a role with holders gives 23503 and the holder keeps their role', async () => {
     await registerTestRoles(migrator);
     try {
       const id = uniqueId('roles-fk-carrier');
@@ -93,8 +93,8 @@ describe('de FK van user_roles naar app.roles (AC-12)', () => {
 
 // The dev-login of an app with its own roles. The seed accounts here belong to the test; user and admin exist in every app.
 const seedAccounts = {
-  user: { email: 'gebruiker@template.test', name: 'Lokale Gebruiker' },
-  admin: { email: 'admin@template.test', name: 'Lokale Beheerder' },
+  user: { email: 'gebruiker@template.test', name: 'Local User' },
+  admin: { email: 'admin@template.test', name: 'Local Admin' },
   planner: { email: 'planner-roles@template.test', name: 'Planner Roles' },
   eigenaar: { email: 'eigenaar-roles@template.test', name: 'Eigenaar Roles' },
   toezicht: { email: 'toezicht-roles@template.test', name: 'Toezicht Roles' },
@@ -107,7 +107,7 @@ const devApp = createApp({
   devLogin: createDevLogin(devAuthSteps(auth), { roles: testRoles, seedAccounts }),
 });
 
-describe('seed en dev-login met een rol van de app (AC-15)', () => {
+describe('seed and dev-login with a role of the app (AC-15)', () => {
   beforeEach(() => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
   });
@@ -115,11 +115,11 @@ describe('seed en dev-login met een rol van de app (AC-15)', () => {
     vi.restoreAllMocks();
   });
 
-  test('rollenregister/AC-15: een rol in het register zonder rij in app.roles faalt in de seed (23503) en de dev-login geeft 500 INTERNAL_ERROR', async () => {
+  test('rollenregister/AC-15: a role in the register without a row in app.roles fails in the seed (23503) and the dev-login gives 500 INTERNAL_ERROR', async () => {
     // Like the seed: create the account and then assign the role; the role is not registered yet.
     const { userId } = await ensureAccount(auth, {
-      email: 'ongeseed-roles@template.test',
-      name: 'Ongeseed',
+      email: 'unseeded-roles@template.test',
+      name: 'Unseeded',
       password: SEED_DEMO_WACHTWOORD,
     });
     await expect(migrator.query('select app.assign_role($1, $2)', [userId, 'planner'])).rejects.toMatchObject({
@@ -134,7 +134,7 @@ describe('seed en dev-login met een rol van de app (AC-15)', () => {
       auth: gateway,
       devLogin: createDevLogin(devAuthSteps(auth), {
         roles: testRoles,
-        seedAccounts: { ...seedAccounts, planner: { email: 'nooit-geseed-roles@template.test', name: 'Nooit' } },
+        seedAccounts: { ...seedAccounts, planner: { email: 'never-seeded-roles@template.test', name: 'Never' } },
       }),
     });
     const response = await new Browser(unseeded).post('/api/dev/login-as', { rol: 'planner' });
@@ -142,13 +142,13 @@ describe('seed en dev-login met een rol van de app (AC-15)', () => {
     expect([response.status, await response.json()]).toMatchObject([500, { code: 'INTERNAL_ERROR' }]);
   });
 
-  test('rollenregister/AC-15: een onbekende rol is 400 VALIDATION', async () => {
-    const response = await new Browser(devApp).post('/api/dev/login-as', { rol: 'baas' });
+  test('rollenregister/AC-15: an unknown role is 400 VALIDATION', async () => {
+    const response = await new Browser(devApp).post('/api/dev/login-as', { rol: 'boss' });
 
     expect([response.status, await response.json()]).toMatchObject([400, { code: 'VALIDATION' }]);
   });
 
-  test('rollenregister/AC-15: na registreren en seeden geeft de dev-login een mfa-sessie voor elke beheerrol en een password-sessie voor de rest', async () => {
+  test('rollenregister/AC-15: after registering and seeding the dev-login gives an mfa session for every admin role and a password session for the rest', async () => {
     await registerTestRoles(migrator);
     try {
       for (const role of ['planner', 'eigenaar', 'toezicht'] as const) {

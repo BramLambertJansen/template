@@ -11,7 +11,7 @@ const framework = lees('docs/framework.md');
 /** The text of a ## section up to the next ## heading. */
 function sectie(tekst: string, kop: string): string {
   const deel = tekst.split(new RegExp(`^## ${kop}$`, 'm'))[1];
-  if (deel === undefined) throw new Error(`sectie "## ${kop}" ontbreekt`);
+  if (deel === undefined) throw new Error(`section "## ${kop}" is missing`);
   return deel.split(/^## /m)[0] ?? '';
 }
 
@@ -19,12 +19,12 @@ function sectie(tekst: string, kop: string): string {
 function cloudProbleem(problemen: string): string {
   const koppen = problemen.split(/^(?=### )/m).filter((deel) => deel.startsWith('### '));
   const kop = koppen.find((deel) => /^### .*✗ toolchain missing/.test(deel) && /cloud/i.test(deel.split('\n')[0] ?? ''));
-  if (kop === undefined) throw new Error('Problemen heeft geen kop (###) voor `✗ toolchain missing` in de cloud');
+  if (kop === undefined) throw new Error('Problemen has no heading (###) for `✗ toolchain missing` in the cloud');
   return kop;
 }
 
 describe('cloud-toolchain-zelfherstel/AC-12 docs', () => {
-  test('cloud-toolchain-zelfherstel/AC-12 Opzetten: de cache vervalt niet bij een pin-bump, de startup-hook herstelt bij invoer gelijk aan main', () => {
+  test('cloud-toolchain-zelfherstel/AC-12 Opzetten: the cache does not expire on a pin-bump, the startup hook repairs when the input equals main', () => {
     const opzetten = sectie(environment, 'Opzetten');
 
     expect(opzetten).toMatch(/pin-bump/);
@@ -36,7 +36,7 @@ describe('cloud-toolchain-zelfherstel/AC-12 docs', () => {
     expect(opzetten).toMatch(/equal to `?main`?/);
   });
 
-  test('cloud-toolchain-zelfherstel/AC-12 Problemen: een kop voor ✗ toolchain ontbreekt in de cloud met oorzaak, hookregels en herstel', () => {
+  test('cloud-toolchain-zelfherstel/AC-12 Problemen: a heading for ✗ toolchain missing in the cloud with cause, hook lines and repair', () => {
     const tekst = cloudProbleem(sectie(environment, 'Problemen'));
 
     // CHANGED (english-conversion-docs/AC-23): ENVIRONMENT.md is English; the cause reads as English key words
@@ -49,7 +49,7 @@ describe('cloud-toolchain-zelfherstel/AC-12 docs', () => {
     expect(tekst).toContain('Setup script');
   });
 
-  test('cloud-toolchain-zelfherstel/AC-12 framework.md noemt ADR 0112 bij R-TOOL-01', () => {
+  test('cloud-toolchain-zelfherstel/AC-12 framework.md names ADR 0112 at R-TOOL-01', () => {
     const regel = framework.split('\n').find((r) => r.includes('**R-TOOL-01**'));
 
     expect(regel).toBeDefined();

@@ -34,7 +34,7 @@ function resolve(values: Map<string, string>, name: string): string | undefined 
 
 function linearRgb(oklch: string): [number, number, number] {
   const match = /^oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)$/.exec(oklch);
-  if (match === null) throw new Error(`geen oklch(): ${oklch}`);
+  if (match === null) throw new Error(`not an oklch(): ${oklch}`);
   const [l, c, h] = [Number(match[1]), Number(match[2]), (Number(match[3]) * Math.PI) / 180];
   const [a, b] = [c * Math.cos(h), c * Math.sin(h)];
   const [L = 0, M = 0, S = 0] = [
@@ -64,9 +64,9 @@ function belowAa(theme: Theme, pairs: readonly (readonly [string, string])[]): s
   const values = tokens(theme);
   return pairs.flatMap(([fg, bg]) => {
     const [foreground, background] = [resolve(values, fg), resolve(values, bg)];
-    if (foreground === undefined || background === undefined) return [`${fg} op ${bg}: token ontbreekt`];
+    if (foreground === undefined || background === undefined) return [`${fg} on ${bg}: token missing`];
     const value = contrast(foreground, background);
-    return value >= 4.5 ? [] : [`${fg} op ${bg}: ${value.toFixed(2)}:1`];
+    return value >= 4.5 ? [] : [`${fg} on ${bg}: ${value.toFixed(2)}:1`];
   });
 }
 
@@ -94,12 +94,12 @@ const noticeTones = [...toneBlock.matchAll(/^\s+(\w+): '([^']*)'/gm)].map((match
   };
 });
 
-describe.each<Theme>(['light', 'dark'])('statuscontrast (%s)', (theme) => {
-  test(`semantische-tokens/AC-10: success en warning op background en card, en de voorgrond op het vlak ≥ 4,5:1 (${theme})`, () => {
+describe.each<Theme>(['light', 'dark'])('status contrast (%s)', (theme) => {
+  test(`semantische-tokens/AC-10: success and warning on background and card, and the foreground on the surface ≥ 4,5:1 (${theme})`, () => {
     expect(belowAa(theme, STATUS_PAIRS)).toStrictEqual([]);
   });
 
-  test(`semantische-tokens/AC-12: elke Notice-toon haalt ≥ 4,5:1 (${theme})`, () => {
+  test(`semantische-tokens/AC-12: every Notice tone reaches ≥ 4,5:1 (${theme})`, () => {
     expect(noticeTones.map(({ tone }) => tone)).toStrictEqual(['info', 'error', 'success', 'warning']);
     expect(
       noticeTones.filter(({ fg, bg }) => fg === undefined || bg === undefined).map(({ tone }) => tone),
@@ -113,10 +113,10 @@ describe.each<Theme>(['light', 'dark'])('statuscontrast (%s)', (theme) => {
   });
 });
 
-describe('de statuscontrasttest zelf', () => {
-  test('semantische-tokens/AC-10: een bekende foute kleur faalt: --p-amber-300 op --p-white haalt 4,5:1 niet', () => {
+describe('the status contrast test itself', () => {
+  test('semantische-tokens/AC-10: a known wrong color fails: --p-amber-300 on --p-white does not reach 4,5:1', () => {
     expect(belowAa('light', [['--p-amber-300', '--p-white']])).toStrictEqual([
-      expect.stringMatching(/^--p-amber-300 op --p-white: \d+\.\d{2}:1$/),
+      expect.stringMatching(/^--p-amber-300 on --p-white: \d+\.\d{2}:1$/),
     ]);
   });
 });

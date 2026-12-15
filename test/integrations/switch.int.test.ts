@@ -38,7 +38,12 @@ const TRAITS = {
   source: 'partner',
 } as const;
 
-const ping = { requestId: 'r-koppeling', method: 'GET', path: '/ping', schema: z.object({ id: z.string() }) } as const;
+const ping = {
+  requestId: 'r-integration',
+  method: 'GET',
+  path: '/ping',
+  schema: z.object({ id: z.string() }),
+} as const;
 
 // What the routes of this test leave behind; each test sets it again.
 interface State {
@@ -48,7 +53,7 @@ interface State {
 }
 const state: State = { name: '', reading: null, error: null };
 const readingFromRoute = (): SwitchReading => {
-  if (state.reading === null) throw new Error('test: de route heeft niet gelezen');
+  if (state.reading === null) throw new Error('test: the route did not read');
   return state.reading;
 };
 
@@ -59,7 +64,7 @@ beforeEach(async () => {
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
   db = await beginTestDb(pool);
   partner = await startFakePartner({ 'GET /ping': { status: 200, json: { id: 'pong' } } });
-  Object.assign(state, { name: `geen-rij-${randomUUID().slice(0, 8)}`, reading: null, error: null });
+  Object.assign(state, { name: `no-row-${randomUUID().slice(0, 8)}`, reading: null, error: null });
   client = registerIntegrations([{ name: state.name, hosts: ['127.0.0.1'], traits: TRAITS }]).client(state.name, {
     baseUrl: partner.url,
     appEnv: 'test',
@@ -108,8 +113,8 @@ const failure = async (promise: Promise<unknown>): Promise<unknown> =>
     (reason: unknown) => reason,
   );
 
-describe('koppelingsregister: lezen in een echte withUser', () => {
-  test('koppelingsregister/AC-3: een route leest via createApp; zonder rij staat de koppeling uit en doet call geen aanroep', async () => {
+describe('koppelingsregister: reading in a real withUser', () => {
+  test('koppelingsregister/AC-3: a route reads via createApp; without a row the integration is off and call makes no call', async () => {
     const user = await db.asUser('user');
 
     const response = await post(user, '/koppeling/lezen');
@@ -123,18 +128,18 @@ describe('koppelingsregister: lezen in een echte withUser', () => {
     expect(partner.calls('GET /ping')).toBe(0);
   });
 
-  test('koppelingsregister/AC-3: een withUser met guardWithUser leest; zonder rij uit, geen aanroep', async () => {
+  test('koppelingsregister/AC-3: a withUser with guardWithUser reads; without a row off, no call', async () => {
     const user = await db.asUser('user');
     const guarded = guardWithUser(db.withUser);
 
-    const reading = await guarded(user.actor, async (tx) => readSwitch(tx, state.name), { requestId: 'r-lezen' });
+    const reading = await guarded(user.actor, async (tx) => readSwitch(tx, state.name), { requestId: 'r-read' });
 
     expect([reading.name, reading.enabled]).toStrictEqual([state.name, false]);
     await expect(client.call(reading, ping)).rejects.toMatchObject({ code: 'UPSTREAM_UNAVAILABLE' });
     expect(partner.calls('GET /ping')).toBe(0);
   });
 
-  test('koppelingsregister/AC-5: een withUser zonder markering mag niet lezen (OutboundUsageError)', async () => {
+  test('koppelingsregister/AC-5: a withUser without a marker may not read (OutboundUsageError)', async () => {
     const user = await db.asUser('user');
 
     const error = await failure(db.withUser(user.actor, async (tx) => readSwitch(tx, state.name)));
@@ -143,11 +148,11 @@ describe('koppelingsregister: lezen in een echte withUser', () => {
   });
 });
 
-describe('koppelingsregister/AC-2: een route met de fout van een koppeling die uit staat', () => {
-  test('koppelingsregister/AC-2: de testroute antwoordt 503 met precies { code, requestId }', async () => {
+describe('koppelingsregister/AC-2: a route with the error of an integration that is off', () => {
+  test('koppelingsregister/AC-2: the test route responds 503 with exactly { code, requestId }', async () => {
     const user = await db.asUser('user');
     const guarded = guardWithUser(db.withUser);
-    const reading = await guarded(user.actor, async (tx) => readSwitch(tx, state.name), { requestId: 'r-lezen' });
+    const reading = await guarded(user.actor, async (tx) => readSwitch(tx, state.name), { requestId: 'r-read' });
     state.error = await failure(client.call(reading, ping));
     expect(state.error).toBeInstanceOf(AppError);
 

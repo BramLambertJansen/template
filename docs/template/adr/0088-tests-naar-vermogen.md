@@ -49,7 +49,7 @@ teaches agents and the owner to ignore red.
 ## Consequences
 
 - Locally green is not evidence, only CI is. An agent can see green locally while role gate and cage tests did not run;
-  it sees the `⚠ overgeslagen` line, and `pnpm pr:verify` until green remains the evidence (R-WORK-12).
+  it sees the `⚠ skipped` line, and `pnpm pr:verify` until green remains the evidence (R-WORK-12).
 - Residual risk, accepted: locally a caller can make the probe fail (for example `PATH` without `bwrap`); then the
   cage tests skip. A machine without bubblewrap is therefore no longer red locally, but reports it. CI catches both.
 - Whoever turns off an existing condition in substance escapes the counter (same number of skips) but not CI. Whoever chooses their own

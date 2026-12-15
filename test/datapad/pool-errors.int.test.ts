@@ -9,7 +9,7 @@ import { UserId } from '../../src/core/shared/ids.ts';
 // 'error' on the pool, and without a listener that is an uncaught exception. Runs only via `pnpm test:db` (ADR 0044).
 function url(): string {
   const value = process.env['DATABASE_URL'];
-  if (value === undefined || value === '') throw new Error('DATABASE_URL ontbreekt: draai via pnpm test:db');
+  if (value === undefined || value === '') throw new Error('DATABASE_URL missing: run via pnpm test:db');
   return value;
 }
 
@@ -21,7 +21,7 @@ afterAll(async () => {
   await pool.end();
 });
 
-test('na het beëindigen van een idle verbinding werkt de volgende withUser()', async () => {
+test('after an idle connection is terminated, the next withUser() works', async () => {
   await withUser(actor, async (tx) => tx.execute(sql`select 1`));
   expect(pool.idleCount).toBeGreaterThan(0);
   // Waits deterministically until the pool has reported the dropped connection (and proves that the report reaches the pool).

@@ -5,13 +5,13 @@ import { expect, test } from 'vitest';
 // serve src/web/public at the root.
 const read = (file: string) => readFileSync(new URL(`../../src/web/${file}`, import.meta.url), 'utf8');
 
-test('index.html zegt noindex, en robots.txt laat crawlers dat zien (geen Disallow)', () => {
+test('index.html says noindex, and robots.txt lets crawlers see that (no Disallow)', () => {
   expect(read('public/robots.txt')).toMatch(/^User-agent: \*\nAllow: \/$/m);
   expect(read('public/robots.txt')).not.toMatch(/^Disallow:/m);
   expect(read('index.html')).toContain('<meta name="robots" content="noindex, nofollow" />');
 });
 
-test('index.html verwijst naar het icoon, en dat bestaat als SVG', () => {
+test('index.html refers to the icon, and it exists as SVG', () => {
   expect(read('index.html')).toContain('<link rel="icon" href="/favicon.svg" type="image/svg+xml" />');
   expect(read('public/favicon.svg')).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
 });

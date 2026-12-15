@@ -124,8 +124,8 @@ async function isMfaAdmin(user: TestUser): Promise<unknown> {
   });
 }
 
-describe('routes met een rollenregister van de app', () => {
-  test('rollenregister/AC-2: planner (asUser): app.use en me:read slagen, de rest is 403 FORBIDDEN', async () => {
+describe('routes with a role register of the app', () => {
+  test('rollenregister/AC-2: planner (asUser): app.use and me:read succeed, the rest is 403 FORBIDDEN', async () => {
     const planner = await db.asUser('planner');
 
     expect([
@@ -141,7 +141,7 @@ describe('routes met een rollenregister van de app', () => {
     ]);
   });
 
-  test('rollenregister/AC-2: een beheerrol zonder de permissie (toezicht met mfa) is FORBIDDEN op accounts:read en accounts:manage', async () => {
+  test('rollenregister/AC-2: an admin role without the permission (toezicht with mfa) is FORBIDDEN on accounts:read and accounts:manage', async () => {
     const toezicht = await db.asUser('toezicht');
 
     expect([
@@ -155,7 +155,7 @@ describe('routes met een rollenregister van de app', () => {
     ]);
   });
 
-  test('rollenregister/AC-2: eigenaar met mfa (de standaardsterkte voor een beheerrol): accounts:read en accounts:manage slagen, me:read is FORBIDDEN', async () => {
+  test('rollenregister/AC-2: eigenaar with mfa (the default strength for an admin role): accounts:read and accounts:manage succeed, me:read is FORBIDDEN', async () => {
     const eigenaar = await db.asUser('eigenaar');
 
     expect(eigenaar.actor.sessionStrength).toBe('mfa');
@@ -170,13 +170,13 @@ describe('routes met een rollenregister van de app', () => {
     ]);
   });
 
-  test('rollenregister/AC-2: planner is standaard een password-sessie (geen beheer, geen mfa nodig)', async () => {
+  test('rollenregister/AC-2: planner is a password session by default (no admin, no mfa needed)', async () => {
     const planner = await db.asUser('planner');
 
     expect(planner.actor.sessionStrength).toBe('password');
   });
 
-  test('rollenregister/AC-3: eigenaar met een password-sessie: elke toegestane route is 403 MFA_REQUIRED, ook app.use', async () => {
+  test('rollenregister/AC-3: eigenaar with a password session: every allowed route is 403 MFA_REQUIRED, app.use too', async () => {
     const eigenaar = await db.asUser('eigenaar', { sessionStrength: 'password' });
 
     expect([
@@ -192,21 +192,21 @@ describe('routes met een rollenregister van de app', () => {
     ]);
   });
 
-  test('rollenregister/AC-3: app.is_mfa_admin() is false met password en true met mfa voor eigenaar', async () => {
+  test('rollenregister/AC-3: app.is_mfa_admin() is false with password and true with mfa for eigenaar', async () => {
     const withPassword = await db.asUser('eigenaar', { sessionStrength: 'password' });
     const withMfa = await db.asUser('eigenaar', { sessionStrength: 'mfa' });
 
     expect([await isMfaAdmin(withPassword), await isMfaAdmin(withMfa)]).toStrictEqual([false, true]);
   });
 
-  test('rollenregister/AC-3: planner is nooit is_mfa_admin, ook niet met mfa', async () => {
+  test('rollenregister/AC-3: planner is never is_mfa_admin, not even with mfa', async () => {
     const planner = await db.asUser('planner', { sessionStrength: 'mfa' });
     const beheer = await db.asUser('toezicht', { sessionStrength: 'mfa' });
 
     expect([await isMfaAdmin(planner), await isMfaAdmin(beheer)]).toStrictEqual([false, true]);
   });
 
-  test('rollenregister/AC-12: een rol in app.roles die niet in het register staat is 403 FORBIDDEN op elke route, ook app.use', async () => {
+  test('rollenregister/AC-12: a role in app.roles that is not in the register is 403 FORBIDDEN on every route, app.use too', async () => {
     const ghostPassword = await db.asUser(GHOST, { sessionStrength: 'password' });
     const ghostMfa = await db.asUser(GHOST, { sessionStrength: 'mfa' });
     const outcomes: Outcome[] = [];
@@ -218,15 +218,15 @@ describe('routes met een rollenregister van de app', () => {
     expect(outcomes).toStrictEqual(Array.from({ length: 8 }, () => [403, 'FORBIDDEN']));
   });
 
-  test('rollenregister/AC-12: een gebruiker zonder rij in user_roles is nog steeds 403 FORBIDDEN', async () => {
+  test('rollenregister/AC-12: a user without a row in user_roles is still 403 FORBIDDEN', async () => {
     const nobody = await db.asUser(null);
 
     expect(await call(nobody, PATHS['app.use'])).toStrictEqual([403, 'FORBIDDEN']);
   });
 });
 
-describe('de beheervlag verandert mee met het register', () => {
-  test('rollenregister/AC-16: krijgt planner beheer, dan is een password-sessie 403 MFA_REQUIRED en een mfa-sessie 200, ook voor de database', async () => {
+describe('the admin flag changes along with the register', () => {
+  test('rollenregister/AC-16: if planner becomes an admin role, a password session is 403 MFA_REQUIRED and an mfa session 200, also for the database', async () => {
     await migrator.query("select app.register_role('planner', true)");
     try {
       const password = await db.asUser('planner', { sessionStrength: 'password' });
@@ -247,7 +247,7 @@ describe('de beheervlag verandert mee met het register', () => {
     }
   });
 
-  test('rollenregister/AC-16: verliest eigenaar beheer, dan houdt een mfa-sessie alleen de permissies van de rol en weigert de database accountbeheer', async () => {
+  test('rollenregister/AC-16: if eigenaar stops being an admin role, an mfa session keeps only the permissions of the role and the database refuses account management', async () => {
     await migrator.query("select app.register_role('eigenaar', false)");
     try {
       const eigenaar = await db.asUser('eigenaar', { sessionStrength: 'mfa' });
@@ -266,7 +266,7 @@ describe('de beheervlag verandert mee met het register', () => {
 
 // AC-4 and AC-5 with the real withUser and committed accounts: set_account_blocked requires an account with a password, and
 // the test kit cannot create one. The form per function is in db/tests/roles.sql.
-describe('accountbeheer is voor beheerrollen met mfa (database)', () => {
+describe('account management is for admin roles with mfa (database)', () => {
   const eig = UserId.parse(uniqueId('roles-eig'));
   const pl = UserId.parse(uniqueId('roles-pl'));
   const tgt = UserId.parse(uniqueId('roles-tgt'));
@@ -276,7 +276,7 @@ describe('accountbeheer is voor beheerrollen met mfa (database)', () => {
     await addAccount(migrator, tgt, { role: 'user' });
   });
 
-  test('rollenregister/AC-4: eigenaar met mfa: assign_role en set_account_blocked slagen en app.audit_log is leesbaar', async () => {
+  test('rollenregister/AC-4: eigenaar with mfa: assign_role and set_account_blocked succeed and app.audit_log is readable', async () => {
     const blocked = await withApiUser({ userId: eig, sessionStrength: 'mfa' }, async (tx) => {
       await tx.execute(sql`select app.assign_role(${tgt}, 'user')`);
       await tx.execute(sql`select app.set_account_blocked(${tgt}, true)`);
@@ -290,7 +290,7 @@ describe('accountbeheer is voor beheerrollen met mfa (database)', () => {
     expect(blocked).toBe(1);
   });
 
-  test('rollenregister/AC-5: planner met mfa: de drie accountfuncties geven FORBIDDEN (42501), app.accounts en app.audit_log blijven leeg', async () => {
+  test('rollenregister/AC-5: planner with mfa: the three account functions give FORBIDDEN (42501), app.accounts and app.audit_log stay empty', async () => {
     const actor = { userId: pl, sessionStrength: 'mfa' } as const;
     const attempts = [
       sql`select app.assign_role(${tgt}, 'user')`,
@@ -309,7 +309,7 @@ describe('accountbeheer is voor beheerrollen met mfa (database)', () => {
     expect(counts).toStrictEqual([0, 0]);
   });
 
-  test('rollenregister/AC-5: het doelaccount is na de geweigerde functies niet geblokkeerd of gedeactiveerd', async () => {
+  test('rollenregister/AC-5: the target account is not blocked or deactivated after the refused functions', async () => {
     const { rows } = await migrator.query<{ untouched: boolean }>(
       'select blocked_at is null and deactivated_at is null as untouched from better_auth."user" where id = $1',
       [tgt],

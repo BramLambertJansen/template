@@ -16,22 +16,22 @@ export function expectAbsent(text: string, pattern: RegExp, examples: AbsenceExa
   // Without g and y: `test()` and `exec()` then do not depend on `lastIndex` of an earlier call.
   const plain = new RegExp(pattern.source, pattern.flags.replace(/[gy]/g, ''));
   if (examples.recognizes.length === 0) {
-    throw new Error(`expectAbsent: geef minstens één voorbeeld dat ${String(pattern)} moet herkennen`);
+    throw new Error(`expectAbsent: give at least one example that ${String(pattern)} must recognize`);
   }
   for (const example of examples.recognizes) {
     if (!plain.test(example)) {
-      throw new Error(`expectAbsent: ${String(pattern)} herkent "${example}" niet; het patroon is te smal`);
+      throw new Error(`expectAbsent: ${String(pattern)} does not recognize "${example}"; the pattern is too narrow`);
     }
   }
   for (const example of examples.allows ?? []) {
     if (plain.test(example)) {
-      throw new Error(`expectAbsent: ${String(pattern)} raakt het toegestane "${example}"; het patroon is te breed`);
+      throw new Error(`expectAbsent: ${String(pattern)} hits the allowed "${example}"; the pattern is too broad`);
     }
   }
   // The absence itself is an assertion (lesson #875): leerpunt-bewijs counts only an AssertionError as red on the
   // base. The setup errors above stay a plain Error; then the test itself is broken.
   const found = plain.exec(text);
   if (found !== null) {
-    assert.fail(`expectAbsent: ${String(pattern)} vindt "${found[0]}" op positie ${String(found.index)} in de tekst`);
+    assert.fail(`expectAbsent: ${String(pattern)} finds "${found[0]}" at position ${String(found.index)} in the text`);
   }
 }

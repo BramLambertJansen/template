@@ -73,14 +73,14 @@ export function resolveValue(values: ReadonlyMap<string, string>, value: string)
       /var\(\s*(--[\w-]+)\s*(?:,\s*([^()]*))?\)/g,
       (_whole, name: string, fallback?: string) => {
         const found = values.get(name) ?? fallback?.trim();
-        if (found === undefined) throw new Error(`token ${name} ontbreekt`);
+        if (found === undefined) throw new Error(`token ${name} missing`);
         return found;
       },
     );
     if (next === current) return simplify(current);
     current = next;
   }
-  throw new Error(`var()-keten te diep of rond: ${value}`);
+  throw new Error(`var() chain too deep or circular: ${value}`);
 }
 
 export function resolveTokens(css: string, mode: Mode): Record<string, string> {

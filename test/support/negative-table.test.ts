@@ -11,80 +11,80 @@ interface Toegang {
   readonly status: string;
 }
 
-const BASIS: Toegang = { rol: 'eigenaar', veilig: true, status: 'goedgekeurd' };
+const BASIS: Toegang = { rol: 'owner', veilig: true, status: 'approved' };
 const RIJEN = [
-  { name: 'andere rol', change: (b: Toegang) => ({ ...b, rol: 'gast' }) },
-  { name: 'onveilig pad', change: (b: Toegang) => ({ ...b, veilig: false }) },
-  { name: 'voorstel', change: (b: Toegang) => ({ ...b, status: 'voorstel' }) },
+  { name: 'other role', change: (b: Toegang) => ({ ...b, rol: 'guest' }) },
+  { name: 'unsafe path', change: (b: Toegang) => ({ ...b, veilig: false }) },
+  { name: 'proposed', change: (b: Toegang) => ({ ...b, status: 'proposed' }) },
 ];
 
-const goed = (t: Toegang) => t.rol === 'eigenaar' && t.veilig && t.status === 'goedgekeurd';
+const goed = (t: Toegang) => t.rol === 'owner' && t.veilig && t.status === 'approved';
 
 describe('expectNegativeTable', () => {
-  test('slaagt als de basis waar is en elke rij hem onwaar maakt', () => {
+  test('passes when the base is true and every row makes it false', () => {
     expect(() => {
       expectNegativeTable({ base: BASIS, check: goed, cases: RIJEN });
     }).not.toThrow();
   });
 
-  test('faalt als de basis al onwaar is, ook als elke rij onwaar geeft (de fout uit #401)', () => {
+  test('fails when the base is already false, even when every row returns false (the bug from #401)', () => {
     expect(() => {
-      expectNegativeTable({ base: { ...BASIS, status: 'vervallen' }, check: goed, cases: RIJEN });
-    }).toThrow(/de basis is al onwaar/);
+      expectNegativeTable({ base: { ...BASIS, status: 'withdrawn' }, check: goed, cases: RIJEN });
+    }).toThrow(/the base is already false/);
   });
 
-  test('faalt als een bewaakte voorwaarde uit de code is, en noemt de rij', () => {
-    const zonderVeilig = (t: Toegang) => t.rol === 'eigenaar' && t.status === 'goedgekeurd';
+  test('fails when a guarded condition is out of the code, and names the row', () => {
+    const zonderVeilig = (t: Toegang) => t.rol === 'owner' && t.status === 'approved';
     expect(() => {
       expectNegativeTable({ base: BASIS, check: zonderVeilig, cases: RIJEN });
-    }).toThrow(/"onveilig pad"/);
+    }).toThrow(/"unsafe path"/);
   });
 
-  test('noemt alle falende rijen tegelijk', () => {
+  test('names all failing rows at once', () => {
     const altijd = () => true;
     expect(() => {
       expectNegativeTable({ base: BASIS, check: altijd, cases: RIJEN });
-    }).toThrow(/"andere rol".*"onveilig pad".*"voorstel"/s);
+    }).toThrow(/"other role".*"unsafe path".*"proposed"/s);
   });
 
-  test('faalt op een rij die niets verandert', () => {
+  test('fails on a row that changes nothing', () => {
     expect(() => {
-      expectNegativeTable({ base: { ...BASIS }, check: goed, cases: [...RIJEN, { name: 'leeg', change: (b) => b }] });
-    }).toThrow(/"leeg" verandert niets/);
+      expectNegativeTable({ base: { ...BASIS }, check: goed, cases: [...RIJEN, { name: 'empty', change: (b) => b }] });
+    }).toThrow(/"empty" changes nothing/);
   });
 
-  test('faalt als een rij de basis zelf wijzigt, ook als check dat niet ziet', () => {
-    const basis = { veilig: true, tag: 'basis', diep: { n: 1 } };
+  test('fails when a row modifies the base itself, even when check does not see it', () => {
+    const basis = { veilig: true, tag: 'base', diep: { n: 1 } };
     const stil = {
-      name: 'muteert stil',
+      name: 'mutates silently',
       change: (b: typeof basis) => {
-        b.tag = 'gemuteerd';
+        b.tag = 'mutated';
         return { ...b, veilig: false };
       },
     };
     const diep = {
-      name: 'muteert diep',
+      name: 'mutates deeply',
       change: (b: typeof basis) => {
         b.diep.n = 2;
         return { ...b, veilig: false };
       },
     };
-    const goedeRij = { name: 'onveilig', change: (b: typeof basis) => ({ ...b, veilig: false }) };
+    const goedeRij = { name: 'unsafe', change: (b: typeof basis) => ({ ...b, veilig: false }) };
     let melding = '';
     try {
       expectNegativeTable({ base: basis, check: (t) => t.veilig, cases: [stil, diep, goedeRij] });
     } catch (error) {
       melding = String(error);
     }
-    expect(melding).toMatch(/"muteert stil" wijzigt de basis zelf/);
-    expect(melding).toMatch(/"muteert diep" wijzigt de basis zelf/);
-    expectAbsent(melding, /"onveilig"/, { recognizes: ['"onveilig" geeft nog steeds waar'] });
+    expect(melding).toMatch(/"mutates silently" modifies the base itself/);
+    expect(melding).toMatch(/"mutates deeply" modifies the base itself/);
+    expectAbsent(melding, /"unsafe"/, { recognizes: ['"unsafe" still returns true'] });
   });
 
-  test('faalt zonder rijen', () => {
+  test('fails without rows', () => {
     expect(() => {
       expectNegativeTable({ base: BASIS, check: goed, cases: [] });
-    }).toThrow(/rij/);
+    }).toThrow(/row/);
   });
 });
 
@@ -94,38 +94,38 @@ function foutnaam(run: () => void): string {
   try {
     run();
   } catch (error) {
-    return error instanceof Error ? error.name : 'geen Error';
+    return error instanceof Error ? error.name : 'no Error';
   }
-  return 'geen fout';
+  return 'no error';
 }
 
-describe('expectNegativeTable: foutsoort (leerpunt #875)', () => {
-  test('een rij die nog waar geeft is een AssertionError en noemt de rij', () => {
-    const zonderVeilig = (t: Toegang) => t.rol === 'eigenaar' && t.status === 'goedgekeurd';
+describe('expectNegativeTable: error kind (lesson #875)', () => {
+  test('a row that still returns true is an AssertionError and names the row', () => {
+    const zonderVeilig = (t: Toegang) => t.rol === 'owner' && t.status === 'approved';
     const run = () => {
       expectNegativeTable({ base: BASIS, check: zonderVeilig, cases: RIJEN });
     };
     expect(foutnaam(run)).toBe('AssertionError');
-    expect(run).toThrow(/"onveilig pad"/);
+    expect(run).toThrow(/"unsafe path"/);
   });
 
-  test('een rij die niets verandert is een AssertionError', () => {
+  test('a row that changes nothing is an AssertionError', () => {
     expect(
       foutnaam(() => {
-        expectNegativeTable({ base: { ...BASIS }, check: goed, cases: [{ name: 'leeg', change: (b) => b }] });
+        expectNegativeTable({ base: { ...BASIS }, check: goed, cases: [{ name: 'empty', change: (b) => b }] });
       }),
     ).toBe('AssertionError');
   });
 
-  test('een onware basis blijft een gewone Error', () => {
+  test('a false base stays a plain Error', () => {
     expect(
       foutnaam(() => {
-        expectNegativeTable({ base: { ...BASIS, status: 'vervallen' }, check: goed, cases: RIJEN });
+        expectNegativeTable({ base: { ...BASIS, status: 'withdrawn' }, check: goed, cases: RIJEN });
       }),
     ).toBe('Error');
   });
 
-  test('een lege tabel blijft een gewone Error', () => {
+  test('an empty table stays a plain Error', () => {
     expect(
       foutnaam(() => {
         expectNegativeTable({ base: BASIS, check: goed, cases: [] });

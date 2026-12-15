@@ -37,7 +37,7 @@ const realWithUser = setup.withUser;
 const realGateway = authGateway(setup.auth);
 
 const ON = `partner-${randomUUID().slice(0, 8)}`;
-const OFF = `${ON}-uit`;
+const OFF = `${ON}-off`;
 const TRAITS = {
   auth: 'none',
   direction: ['read'],
@@ -60,8 +60,8 @@ const created: UserId[] = [];
 
 // Without a role: like setup.account, but without app.assign_role.
 async function withoutRole(): Promise<{ userId: string; browser: Browser }> {
-  const email = uniqueEmail('partnerstap-geen-rol');
-  const { userId } = await inviteAndSend(setup.auth, { name: 'Partnerstap Zonder Rol', email });
+  const email = uniqueEmail('partner-step-no-role');
+  const { userId } = await inviteAndSend(setup.auth, { name: 'Partner Step No Role', email });
   const token = tokenFrom((await latestMailTo(email)).text);
   await new Browser(setup.app).post('/api/auth/reset-password', { token, newPassword: PASSWORD });
   return { userId, browser: await setup.signIn(email) };
@@ -69,7 +69,7 @@ async function withoutRole(): Promise<{ userId: string; browser: Browser }> {
 
 // A session of this strength; 'mfa' enrols TOTP and confirms it, so the session becomes an MFA session.
 async function signedIn(role: Role | null, strength: SessionStrength): Promise<SignedIn> {
-  const { userId, browser } = role === null ? await withoutRole() : await setup.account(role, 'Partnerstap Test');
+  const { userId, browser } = role === null ? await withoutRole() : await setup.account(role, 'Partner Step Test');
   const id = UserId.parse(userId);
   created.push(id);
   if (strength === 'mfa') await setup.enableTotp(browser);
@@ -189,7 +189,7 @@ const loadRole = async ({ tx }: { tx: Tx }): Promise<string> => {
   const { rows } = await tx.execute<{ role: string }>(
     sql`select role from public.user_roles where user_id = (select app.current_user_id())`,
   );
-  return rows[0]?.role ?? 'geen';
+  return rows[0]?.role ?? 'none';
 };
 
 function stepFor(integration: string) {
@@ -199,7 +199,7 @@ function stepFor(integration: string) {
     call: async (ctx: { loaded: string; reading: SwitchReading; requestId: string; services: Services }) => {
       state.callRequestIds.push(ctx.requestId);
       state.reading = ctx.reading;
-      if (state.callMode === 'error') throw new Error('partnerstap-test: gewone fout in call');
+      if (state.callMode === 'error') throw new Error('partner step test: plain error in call');
       const result = await ctx.services.client(ctx.reading.name).call(ctx.reading, {
         requestId: ctx.requestId,
         method: 'GET',
@@ -207,14 +207,14 @@ function stepFor(integration: string) {
         params: { role: ctx.loaded },
         schema: item,
       });
-      if (!result.ok) throw new Error('partnerstap-test: onverwacht antwoord');
+      if (!result.ok) throw new Error('partner step test: unexpected response');
       return result.data;
     },
   };
 }
 
 const readingOf = (): SwitchReading => {
-  if (state.reading === null) throw new Error('test: call heeft niet gelezen');
+  if (state.reading === null) throw new Error('test: call did not read');
   return state.reading;
 };
 
@@ -299,7 +299,7 @@ async function untilPartnerReceived(): Promise<void> {
     if (partner.requests.length >= 1) return;
     await new Promise((resolve) => setTimeout(resolve, 10));
   }
-  throw new Error('de nep-partner kreeg geen verzoek');
+  throw new Error('the fake partner received no request');
 }
 
 // The audit rows of one request, read by the second admin with MFA (audit_log_select_admin).
@@ -312,23 +312,20 @@ async function auditRows(requestId: string | null): Promise<{ action: string; ta
   });
 }
 
-describe('partnerstap: rol, permissie en MFA vóór de aanroep', () => {
+describe('partnerstap: role, permission and MFA before the call', () => {
   test.each([
-    ['rol user', 'user'],
-    ['zonder rol', null],
-  ] as const)(
-    'partnerstap/AC-1: %s krijgt 403 FORBIDDEN, 0 aanroepen; load en handler draaien niet',
-    async (_, role) => {
-      const user = await signedIn(role, 'password');
+    ['role user', 'user'],
+    ['without a role', null],
+  ] as const)('partnerstap/AC-1: %s gets 403 FORBIDDEN, 0 calls; load and handler do not run', async (_, role) => {
+    const user = await signedIn(role, 'password');
 
-      const response = await send('/partnerstap/aan', { user });
+    const response = await send('/partnerstap/aan', { user });
 
-      expect(await outcome(response)).toStrictEqual([403, errorBody(response, 'FORBIDDEN')]);
-      expect([calls(), state.loads, state.handlers]).toStrictEqual([0, 0, 0]);
-    },
-  );
+    expect(await outcome(response)).toStrictEqual([403, errorBody(response, 'FORBIDDEN')]);
+    expect([calls(), state.loads, state.handlers]).toStrictEqual([0, 0, 0]);
+  });
 
-  test('partnerstap/AC-2: een admin zonder MFA krijgt 403 MFA_REQUIRED en 0 aanroepen; met MFA 200 na precies 1 aanroep', async () => {
+  test('partnerstap/AC-2: an admin without MFA gets 403 MFA_REQUIRED and 0 calls; with MFA 200 after exactly 1 call', async () => {
     const admin = await signedIn('admin', 'password');
 
     const withoutMfa = await send('/partnerstap/aan', { user: admin });
@@ -342,8 +339,8 @@ describe('partnerstap: rol, permissie en MFA vóór de aanroep', () => {
   });
 });
 
-describe('partnerstap/AC-3: samen optredende situaties, elk met 0 aanroepen', () => {
-  test('partnerstap/AC-3: geen permissie + koppeling uit + partner zou time-outen: FORBIDDEN', async () => {
+describe('partnerstap/AC-3: situations that occur together, each with 0 calls', () => {
+  test('partnerstap/AC-3: no permission + integration off + partner would time out: FORBIDDEN', async () => {
     await replacePartner({ status: 200, json: { id: 'p-1' }, delayMs: 2000 });
     state.timeoutMs = 300;
     const user = await signedIn('user', 'password');
@@ -354,7 +351,7 @@ describe('partnerstap/AC-3: samen optredende situaties, elk met 0 aanroepen', ()
     expect(calls()).toBe(0);
   });
 
-  test('partnerstap/AC-3: admin zonder MFA + partner geeft 503: MFA_REQUIRED', async () => {
+  test('partnerstap/AC-3: admin without MFA + partner gives 503: MFA_REQUIRED', async () => {
     await replacePartner({ status: 503 });
     const admin = await signedIn('admin', 'password');
 
@@ -364,7 +361,7 @@ describe('partnerstap/AC-3: samen optredende situaties, elk met 0 aanroepen', ()
     expect(calls()).toBe(0);
   });
 
-  test('partnerstap/AC-3: ongeldige input + geen permissie: VALIDATION', async () => {
+  test('partnerstap/AC-3: invalid input + no permission: VALIDATION', async () => {
     const user = await signedIn('user', 'password');
 
     const response = await send('/partnerstap/aan', { user, body: { onbekend: 1 } });
@@ -373,7 +370,7 @@ describe('partnerstap/AC-3: samen optredende situaties, elk met 0 aanroepen', ()
     expect(calls()).toBe(0);
   });
 
-  test('partnerstap/AC-3: load geeft NOT_FOUND + koppeling uit: NOT_FOUND', async () => {
+  test('partnerstap/AC-3: load gives NOT_FOUND + integration off: NOT_FOUND', async () => {
     state.loadMode = 'not-found';
     const admin = await signedIn('admin', 'mfa');
 
@@ -383,7 +380,7 @@ describe('partnerstap/AC-3: samen optredende situaties, elk met 0 aanroepen', ()
     expect([calls(), state.handlers]).toStrictEqual([0, 0]);
   });
 
-  test('partnerstap/AC-3: rate limit op + alles verder geldig: RATE_LIMITED', async () => {
+  test('partnerstap/AC-3: rate limit used up + everything else valid: RATE_LIMITED', async () => {
     state.rateLimits = { ...RATE_LIMIT_MAX, duur: 1 };
     const admin = await signedIn('admin', 'mfa');
     // Use up the only slot of duur in this window beforehand, with the same key as the route (bucket + actor).
@@ -398,8 +395,8 @@ describe('partnerstap/AC-3: samen optredende situaties, elk met 0 aanroepen', ()
   });
 });
 
-describe('partnerstap: de aanroep buiten elke transactie', () => {
-  test('partnerstap/AC-4: tijdens de aanroep houdt de app geen verbinding vast; time-out geeft 504 en de handler draait niet', async () => {
+describe('partnerstap: the call outside every transaction', () => {
+  test('partnerstap/AC-4: during the call the app holds no connection; a timeout gives 504 and the handler does not run', async () => {
     await replacePartner({ status: 200, json: { id: 'p-1' }, delayMs: 2000 });
     state.timeoutMs = 300;
     const admin = await signedIn('admin', 'mfa');
@@ -415,7 +412,7 @@ describe('partnerstap: de aanroep buiten elke transactie', () => {
     expect([calls(), state.handlers]).toStrictEqual([1, 0]);
   }, 15_000);
 
-  test('partnerstap/AC-6: koppeling uit: 503 met precies { code, requestId }, 0 aanroepen, één logregel DISABLED, geen handler', async () => {
+  test('partnerstap/AC-6: integration off: 503 with exactly { code, requestId }, 0 calls, one log line DISABLED, no handler', async () => {
     const admin = await signedIn('admin', 'mfa');
 
     const response = await send('/partnerstap/uit', { user: admin });
@@ -427,7 +424,7 @@ describe('partnerstap: de aanroep buiten elke transactie', () => {
     expect(state.handlers).toBe(0);
   });
 
-  test('partnerstap/AC-7: met rateLimits.duur 2 slagen twee verzoeken (één telling per verzoek), het derde 429 met Retry-After', async () => {
+  test('partnerstap/AC-7: with rateLimits.duur 2 two requests succeed (one count per request), the third gets 429 with Retry-After', async () => {
     state.rateLimits = { ...RATE_LIMIT_MAX, duur: 2 };
     const admin = await signedIn('admin', 'mfa');
 
@@ -442,8 +439,8 @@ describe('partnerstap: de aanroep buiten elke transactie', () => {
   });
 });
 
-describe('partnerstap/AC-8: load, call en handler samen', () => {
-  test('partnerstap/AC-8: load leest de eigen rol, de partner ziet hem in het pad, requestId klopt en de auditregel bestaat', async () => {
+describe('partnerstap/AC-8: load, call and handler together', () => {
+  test('partnerstap/AC-8: load reads its own role, the partner sees it in the path, requestId matches and the audit row exists', async () => {
     const admin = await signedIn('admin', 'mfa');
 
     const response = await send('/partnerstap/aan', { user: admin });
@@ -455,7 +452,7 @@ describe('partnerstap/AC-8: load, call en handler samen', () => {
     expect(await auditRows(requestId)).toStrictEqual([{ action: 'partner.read', target_id: 'handler' }]);
   });
 
-  test('partnerstap/AC-8: roept de handler zelf de client aan, dan 500 INTERNAL_ERROR, geen auditregel en de partner telt 1', async () => {
+  test('partnerstap/AC-8: if the handler calls the client itself, then 500 INTERNAL_ERROR, no audit row and the partner counts 1', async () => {
     const admin = await signedIn('admin', 'mfa');
 
     const response = await send('/partnerstap/handler-roept-aan', { user: admin });
@@ -466,15 +463,15 @@ describe('partnerstap/AC-8: load, call en handler samen', () => {
   });
 });
 
-describe('partnerstap/AC-9: een partnerfout gaat ongewijzigd naar buiten', () => {
+describe('partnerstap/AC-9: a partner error goes out unchanged', () => {
   test.each([
-    ['een 503', { answer: { status: 503 }, status: 503, code: 'UPSTREAM_UNAVAILABLE' }],
+    ['a 503', { answer: { status: 503 }, status: 503, code: 'UPSTREAM_UNAVAILABLE' }],
     [
-      'een 200 die niet bij het schema past',
+      'a 200 that does not fit the schema',
       { answer: { status: 200, json: { geheim: 'partner-geheim' } }, status: 502, code: 'UPSTREAM_INVALID' },
     ],
   ] as const)(
-    'partnerstap/AC-9: %s geeft precies { code, requestId }, zonder partnertekst, en de handler draait niet',
+    'partnerstap/AC-9: %s gives exactly { code, requestId }, without partner text, and the handler does not run',
     async (_, { answer, status, code }) => {
       await replacePartner(answer);
       const admin = await signedIn('admin', 'mfa');
@@ -489,7 +486,7 @@ describe('partnerstap/AC-9: een partnerfout gaat ongewijzigd naar buiten', () =>
     },
   );
 
-  test('partnerstap/AC-9: gooit call een gewone Error, dan 500 INTERNAL_ERROR', async () => {
+  test('partnerstap/AC-9: if call throws a plain Error, then 500 INTERNAL_ERROR', async () => {
     state.callMode = 'error';
     const admin = await signedIn('admin', 'mfa');
 
@@ -500,7 +497,7 @@ describe('partnerstap/AC-9: een partnerfout gaat ongewijzigd naar buiten', () =>
   });
 });
 
-test('partnerstap/AC-10: een load die een auditregel schrijft geeft 500 INTERNAL_ERROR, geen regel en 0 aanroepen (read-only)', async () => {
+test('partnerstap/AC-10: a load that writes an audit row gives 500 INTERNAL_ERROR, no row and 0 calls (read-only)', async () => {
   state.loadMode = 'audit';
   const admin = await signedIn('admin', 'mfa');
 
@@ -511,8 +508,8 @@ test('partnerstap/AC-10: een load die een auditregel schrijft geeft 500 INTERNAL
   expect([state.loads, calls(), state.handlers]).toStrictEqual([1, 0, 0]);
 });
 
-describe('partnerstap: na de aanroep opnieuw sessie, rol en permissie', () => {
-  test('partnerstap/AC-11: rol ingetrokken tijdens de aanroep: 403 FORBIDDEN uit de tweede transactie, geen handler, partner telt 1', async () => {
+describe('partnerstap: after the call session, role and permission again', () => {
+  test('partnerstap/AC-11: role revoked during the call: 403 FORBIDDEN from the second transaction, no handler, partner counts 1', async () => {
     await replacePartner({ status: 200, json: { id: 'p-1' }, delayMs: 1500 });
     const admin = await signedIn('admin', 'mfa');
 
@@ -526,10 +523,10 @@ describe('partnerstap: na de aanroep opnieuw sessie, rol en permissie', () => {
   }, 15_000);
 
   test.each([
-    ['gedeactiveerd', (id: UserId) => sql`select app.set_account_deactivated(${id}, true)`],
-    ['geblokkeerd', (id: UserId) => sql`select app.set_account_blocked(${id}, true)`],
+    ['deactivated', (id: UserId) => sql`select app.set_account_deactivated(${id}, true)`],
+    ['blocked', (id: UserId) => sql`select app.set_account_blocked(${id}, true)`],
   ])(
-    'partnerstap/AC-14: account %s tijdens de aanroep: 401 UNAUTHENTICATED, geen handler, geen auditregel, partner telt 1',
+    'partnerstap/AC-14: account %s during the call: 401 UNAUTHENTICATED, no handler, no audit row, partner counts 1',
     async (_, operation) => {
       await replacePartner({ status: 200, json: { id: 'p-1' }, delayMs: 1500 });
       const admin = await signedIn('admin', 'mfa');
@@ -550,7 +547,7 @@ describe('partnerstap: na de aanroep opnieuw sessie, rol en permissie', () => {
   );
 });
 
-test('partnerstap/AC-12: met partnerstap 2 keer withUser en 2 keer getSession, zonder stap 1 en 1', async () => {
+test('partnerstap/AC-12: with a partner step 2 times withUser and 2 times getSession, without a step 1 and 1', async () => {
   const admin = await signedIn('admin', 'mfa');
 
   const withStep = await send('/partnerstap/aan', { user: admin });

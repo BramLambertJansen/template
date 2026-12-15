@@ -20,13 +20,13 @@ function lijst(value: unknown): unknown[] {
 /** The section under `## <kop>` up to the next level-2 heading. */
 function sectie(tekst: string, kop: string): string {
   const start = tekst.indexOf(`\n## ${kop}\n`);
-  if (start === -1) throw new Error(`kop "## ${kop}" ontbreekt`);
+  if (start === -1) throw new Error(`heading "## ${kop}" is missing`);
   const einde = tekst.indexOf('\n## ', start + 1);
   return tekst.slice(start, einde === -1 ? undefined : einde);
 }
 
 describe('rolhek-dicht/AC-2: timeout', () => {
-  test('rolhek-dicht/AC-2: de rolhek-hook in .claude/settings.json heeft timeout 10', () => {
+  test('rolhek-dicht/AC-2: the role gate hook in .claude/settings.json has timeout 10', () => {
     const settings: unknown = JSON.parse(readFileSync('.claude/settings.json', 'utf8'));
     const hooks = lijst(child(child(settings, 'hooks'), 'PreToolUse')).flatMap((entry) => lijst(child(entry, 'hooks')));
     const rolhek = hooks.filter((hook) => {
@@ -40,7 +40,7 @@ describe('rolhek-dicht/AC-2: timeout', () => {
 });
 
 describe('rolhek-dicht/AC-5: docs', () => {
-  test('rolhek-dicht/AC-5: laden.mjs noemt onFailure "block" bij de timeout en niet meer fail-open', () => {
+  test('rolhek-dicht/AC-5: laden.mjs names onFailure "block" at the timeout and no longer fail-open', () => {
     const laden = readFileSync('.claude/hooks/laden.mjs', 'utf8');
     // CHANGED (english-conversion-comments/AC-17): the JSDoc of laden.mjs is English, "timeout van 10 s" became "timeout of 10 s"
     const blok = laden.split('/**').find((stuk) => stuk.includes('timeout of 10 s'));
@@ -49,11 +49,11 @@ describe('rolhek-dicht/AC-5: docs', () => {
     expect(blok).toContain('`onFailure: "block"`');
     expectAbsent(blok ?? '', /fail[- ]?open/i, {
       recognizes: ['fail-open', 'fail open', 'failopen', 'Fail-Open'],
-      allows: ['faalt dicht', '`onFailure: "block"`'],
+      allows: ['fails closed', '`onFailure: "block"`'],
     });
   });
 
-  test('rolhek-dicht/AC-5: ENVIRONMENT.md heeft een kop Minimale Claude Code-versie met MIN_CLAUDE_VERSIE', () => {
+  test('rolhek-dicht/AC-5: ENVIRONMENT.md has a heading Minimum Claude Code version with MIN_CLAUDE_VERSIE', () => {
     // CHANGED (english-conversion-docs/AC-23): the heading "Minimale Claude Code-versie" became "Minimum Claude Code version"
     const tekst = sectie(readFileSync('docs/ENVIRONMENT.md', 'utf8'), 'Minimum Claude Code version');
 

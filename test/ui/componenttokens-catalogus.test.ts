@@ -16,7 +16,7 @@ const GROUP_NAMES = ['focus-ring', 'layer', 'qr'];
 const componentOf = (token: string) =>
   [...COMPONENT_NAMES, ...GROUP_NAMES]
     .filter((name) => token.startsWith(`--${name}-`))
-    .sort((a, b) => b.length - a.length)[0] ?? '(onbekend)';
+    .sort((a, b) => b.length - a.length)[0] ?? '(unknown)';
 
 const byToken = (a: { token: string }, b: { token: string }) => a.token.localeCompare(b.token);
 
@@ -25,7 +25,7 @@ const DECLARATIONS = [...declaredTokens(read('src/core/web/styles/components.css
   .map(([token, standaard]) => ({ token, component: componentOf(token), standaard }))
   .toSorted(byToken);
 
-test('app-thema/AC-7: elk componenttoken staat in de sectie Componenttokens met component en standaard', () => {
+test('app-thema/AC-7: every component token is in the section Componenttokens with component and standaard', () => {
   expect(DECLARATIONS.map(({ token }) => token)).toEqual(
     expect.arrayContaining(['--button-radius', '--control-h', '--focus-ring-width']),
   );
@@ -47,7 +47,7 @@ function feitenTokenItems(): Record<string, unknown>[] {
     .filter((item: unknown): item is Record<string, unknown> => typeof item === 'object' && item !== null);
 }
 
-test('app-thema/AC-7: feiten.mjs tokens --json geeft elk componenttoken laag, component en standaard', () => {
+test('app-thema/AC-7: feiten.mjs tokens --json gives every component token laag, component and standaard', () => {
   const items = feitenTokenItems();
   const actual = DECLARATIONS.map(({ token }) => {
     const item = items.find((candidate) => candidate['token'] === token);

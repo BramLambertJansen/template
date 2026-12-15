@@ -55,7 +55,7 @@ async function sessionStrength(browser: Browser): Promise<string | undefined> {
 }
 
 describe('schema', () => {
-  test('na de migraties valt er voor Better Auth niets meer te migreren', async () => {
+  test('after the migrations Better Auth has nothing left to migrate', async () => {
     const options = createAuthOptions(
       { origin: APP_ORIGIN, secret: required('AUTH_SECRET'), sendInvitation: async () => {} },
       db,
@@ -66,18 +66,18 @@ describe('schema', () => {
     expect({ toBeCreated, toBeAdded }).toStrictEqual({ toBeCreated: [], toBeAdded: [] });
   });
 
-  test('session_strength accepteert alleen password of mfa (CHECK, vóór de foreign key)', async () => {
+  test('session_strength accepts only password or mfa (CHECK, before the foreign key)', async () => {
     await expect(
       db.query(
         `insert into session ("id", "expiresAt", "token", "updatedAt", "userId", "session_strength")
-         values ('s', '2099-01-01', 't', now(), 'onbekend', 'none')`,
+         values ('s', '2099-01-01', 't', now(), 'unknown', 'none')`,
       ),
     ).rejects.toMatchObject({ code: '23514' });
   });
 });
 
-describe('publiek dicht (ADR 0043)', () => {
-  test.each(CLOSED)('$method $path geeft 404', async ({ method, path }) => {
+describe('closed to the public (ADR 0043)', () => {
+  test.each(CLOSED)('$method $path returns 404', async ({ method, path }) => {
     const browser = new Browser(app);
     const response =
       method === 'GET' ? await browser.get(`/api/auth${path}`) : await browser.post(`/api/auth${path}`, {});
@@ -86,9 +86,9 @@ describe('publiek dicht (ADR 0043)', () => {
   });
 });
 
-describe('uitnodigen (spec accounts/AC-5, AC-6)', () => {
-  test('uitnodiging: mail met link, wachtwoord instellen, e-mail geverifieerd, inloggen met password-sessie', async () => {
-    const email = uniqueEmail('nieuw');
+describe('inviting (spec accounts/AC-5, AC-6)', () => {
+  test('invitation: mail with link, set password, email verified, sign in with a password session', async () => {
+    const email = uniqueEmail('new');
     await inviteAndSend(auth, { name: 'Nieuwe Gebruiker', email });
     const mail = await latestMailTo(email);
 
@@ -112,9 +112,9 @@ describe('uitnodigen (spec accounts/AC-5, AC-6)', () => {
     expect(await sessionStrength(browser)).toBe('password');
   });
 
-  test('de link werkt maar één keer', async () => {
-    const email = uniqueEmail('eenmalig');
-    await inviteAndSend(auth, { name: 'Eenmalig', email });
+  test('the link works only once', async () => {
+    const email = uniqueEmail('once');
+    await inviteAndSend(auth, { name: 'Once', email });
     const token = tokenFrom((await latestMailTo(email)).text);
     const browser = new Browser(app);
 
@@ -122,17 +122,17 @@ describe('uitnodigen (spec accounts/AC-5, AC-6)', () => {
     expect((await browser.post('/api/auth/reset-password', { token, newPassword: PASSWORD })).status).toBe(400);
   });
 
-  test('wachtwoord korter dan 12 tekens wordt geweigerd', async () => {
-    const email = uniqueEmail('kort');
-    await inviteAndSend(auth, { name: 'Kort', email });
+  test('a password shorter than 12 characters is refused', async () => {
+    const email = uniqueEmail('short');
+    await inviteAndSend(auth, { name: 'Short', email });
     const token = tokenFrom((await latestMailTo(email)).text);
 
     expect((await new Browser(app).post('/api/auth/reset-password', { token, newPassword: ELEVEN })).status).toBe(400);
   });
 
-  test('opnieuw uitnodigen: alleen de nieuwste link werkt', async () => {
-    const email = uniqueEmail('opnieuw');
-    const { userId } = await inviteAndSend(auth, { name: 'Opnieuw', email });
+  test('inviting again: only the newest link works', async () => {
+    const email = uniqueEmail('again');
+    const { userId } = await inviteAndSend(auth, { name: 'Again', email });
     const oldToken = tokenFrom((await latestMailTo(email)).text);
     await reinviteUser(auth, userId);
     await deliverInvitation(auth, userId);
@@ -150,13 +150,13 @@ describe('uitnodigen (spec accounts/AC-5, AC-6)', () => {
     );
   });
 
-  test('opnieuw uitnodigen van een actief account wordt geweigerd', async () => {
-    const { userId } = await invitedAndActivated('actief');
+  test('inviting an active account again is refused', async () => {
+    const { userId } = await invitedAndActivated('active');
 
     await expect(reinviteUser(auth, userId)).rejects.toBeInstanceOf(AccountAlreadyActiveError);
   });
 
-  test('twee gelijktijdige uitnodigingen voor hetzelfde adres: precies één slaagt', async () => {
+  test('two concurrent invitations for the same address: exactly one succeeds', async () => {
     const email = uniqueEmail('race');
     const results = await Promise.allSettled([
       inviteUser(auth, { name: 'A', email }),
@@ -166,8 +166,8 @@ describe('uitnodigen (spec accounts/AC-5, AC-6)', () => {
     expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
   });
 
-  test('rate limit telt per client-IP uit CLIENT_IP_HEADER (framework §6, Verharding)', async () => {
-    const { email } = await invitedAndActivated('limiet');
+  test('rate limit counts per client IP from CLIENT_IP_HEADER (framework §6, Hardening)', async () => {
+    const { email } = await invitedAndActivated('limit');
     const attacker = new Browser(app);
     const statuses: number[] = [];
     for (let attempt = 0; attempt < 4; attempt += 1) {
@@ -179,11 +179,11 @@ describe('uitnodigen (spec accounts/AC-5, AC-6)', () => {
     expect(other.status).toBe(401);
   });
 
-  test('onbekend e-mailadres en fout wachtwoord geven dezelfde fout', async () => {
+  test('an unknown email address and a wrong password give the same error', async () => {
     const { email } = await invitedAndActivated('enum');
     const wrong = await new Browser(app).post('/api/auth/sign-in/email', { email, password: WRONG });
     const unknown = await new Browser(app).post('/api/auth/sign-in/email', {
-      email: uniqueEmail('bestaat-niet'),
+      email: uniqueEmail('does-not-exist'),
       password: PASSWORD,
     });
 
@@ -192,7 +192,7 @@ describe('uitnodigen (spec accounts/AC-5, AC-6)', () => {
   });
 });
 
-describe('MFA en session_strength (framework §6, ADR 0043)', () => {
+describe('MFA and session_strength (framework §6, ADR 0043)', () => {
   async function enrolled() {
     const { email } = await invitedAndActivated('mfa');
     const browser = new Browser(app);
@@ -202,7 +202,7 @@ describe('MFA en session_strength (framework §6, ADR 0043)', () => {
     return { email, browser, totpURI };
   }
 
-  test('TOTP-inschrijving bevestigen maakt een mfa-sessie', async () => {
+  test('confirming TOTP enrollment creates an mfa session', async () => {
     const { browser, totpURI } = await enrolled();
     expect(await sessionStrength(browser)).toBe('password');
 
@@ -210,7 +210,7 @@ describe('MFA en session_strength (framework §6, ADR 0043)', () => {
     expect(await sessionStrength(browser)).toBe('mfa');
   });
 
-  test('inloggen met TOTP: eerst geen sessie, na de code een mfa-sessie', async () => {
+  test('signing in with TOTP: first no session, after the code an mfa session', async () => {
     const { email, browser: first, totpURI } = await enrolled();
     await first.post('/api/auth/two-factor/verify-totp', { code: freshTotp(totpURI) });
     const browser = new Browser(app);
@@ -223,7 +223,7 @@ describe('MFA en session_strength (framework §6, ADR 0043)', () => {
     expect(await sessionStrength(browser)).toBe('mfa');
   });
 
-  test('een foute code geeft geen sessie', async () => {
+  test('a wrong code gives no session', async () => {
     const { email, browser: first, totpURI } = await enrolled();
     await first.post('/api/auth/two-factor/verify-totp', { code: freshTotp(totpURI) });
     const browser = new Browser(app);
@@ -234,7 +234,7 @@ describe('MFA en session_strength (framework §6, ADR 0043)', () => {
     expect(await sessionStrength(browser)).toBeUndefined();
   });
 
-  test('trustDevice wordt geweigerd', async () => {
+  test('trustDevice is refused', async () => {
     const { browser, totpURI } = await enrolled();
 
     expect(
@@ -243,7 +243,7 @@ describe('MFA en session_strength (framework §6, ADR 0043)', () => {
     expect(await sessionStrength(browser)).toBe('password');
   });
 
-  test('2FA uitzetten zet de sessie terug op password', async () => {
+  test('turning off 2FA sets the session back to password', async () => {
     const { browser, totpURI } = await enrolled();
     await browser.post('/api/auth/two-factor/verify-totp', { code: freshTotp(totpURI) });
 
@@ -251,7 +251,7 @@ describe('MFA en session_strength (framework §6, ADR 0043)', () => {
     expect(await sessionStrength(browser)).toBe('password');
   });
 
-  test('uitloggen trekt de sessie in de database in (spec accounts/AC-10)', async () => {
+  test('signing out revokes the session in the database (spec accounts/AC-10)', async () => {
     const { browser } = await enrolled();
     const token = browser.cookies.get('__Host-auth.session_token')?.split('.')[0] ?? '';
 

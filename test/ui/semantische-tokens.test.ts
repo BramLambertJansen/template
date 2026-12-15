@@ -41,8 +41,8 @@ function rootDeclarations(source: string): Map<string, string> {
   return new Map([...blocks.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1] ?? '', (m[2] ?? '').trim()]));
 }
 
-describe('semantische-tokens 3a: typografie', () => {
-  test('semantische-tokens/AC-1: font-, text- en gewichtklassen verwijzen naar de semantische tokens', async () => {
+describe('semantische-tokens 3a: typography', () => {
+  test('semantische-tokens/AC-1: font, text and weight classes refer to the semantic tokens', async () => {
     const output = await compileApp([
       'font-sans',
       'font-mono',
@@ -69,13 +69,13 @@ describe('semantische-tokens 3a: typografie', () => {
     ];
     const missing = expected.flatMap(([className, references]) => {
       const body = rule(output, className);
-      if (body === undefined) return [`${className}: geen regel`];
-      return references.filter((reference) => !body.includes(reference)).map((ref) => `${className}: mist ${ref}`);
+      if (body === undefined) return [`${className}: no rule`];
+      return references.filter((reference) => !body.includes(reference)).map((ref) => `${className}: missing ${ref}`);
     });
     expect(missing).toStrictEqual([]);
   });
 
-  test('semantische-tokens/AC-2: text-xs, text-3xl, text-9xl, font-bold, font-light, font-thin en font-serif bestaan niet', async () => {
+  test('semantische-tokens/AC-2: text-xs, text-3xl, text-9xl, font-bold, font-light, font-thin and font-serif do not exist', async () => {
     const removed = ['text-xs', 'text-3xl', 'text-9xl', 'font-bold', 'font-light', 'font-thin', 'font-serif'];
     const output = await compileApp(removed);
     expect(removed.filter((className) => rule(output, className) !== undefined)).toStrictEqual([]);
@@ -85,7 +85,7 @@ describe('semantische-tokens 3a: typografie', () => {
     expect(resets.filter((reset) => !theme.includes(reset))).toStrictEqual([]);
   });
 
-  test('semantische-tokens/AC-3: semantic.css definieert in :root lettertype, tekstschaal, gewicht en dichtheid met de standaard uit de spec', () => {
+  test('semantische-tokens/AC-3: semantic.css defines in :root font, text scale, weight and density with the default from the spec', () => {
     const expected: Record<string, string> = {
       '--font-family-sans':
         "ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'",
@@ -111,15 +111,15 @@ describe('semantische-tokens 3a: typografie', () => {
     expect(Object.fromEntries(Object.keys(expected).map((name) => [name, actual.get(name)]))).toStrictEqual(expected);
   });
 
-  test('semantische-tokens/AC-4: theme.css komt na de core-index en een fixture-thema wint van semantic.css', async () => {
+  test('semantische-tokens/AC-4: theme.css comes after the core index and a fixture theme wins over semantic.css', async () => {
     const imports = [...read(APP_CSS).matchAll(/@import\s+'([^']+)'/g)].map((match) => match[1]);
     expect(imports.indexOf('./theme.css')).toBeGreaterThan(imports.indexOf('../../core/web/styles/index.css'));
     expect(imports.indexOf('../../core/web/styles/index.css')).toBeGreaterThanOrEqual(0);
 
-    const fixture = ":root { --font-family-sans: 'Voorbeeld', sans-serif; --type-base: 1.0625rem; }";
+    const fixture = ":root { --font-family-sans: 'Example', sans-serif; --type-base: 1.0625rem; }";
     const output = await compileApp([], fixture);
     for (const [name, appValue] of [
-      ['--font-family-sans', "'Voorbeeld', sans-serif"],
+      ['--font-family-sans', "'Example', sans-serif"],
       ['--type-base', '1.0625rem'],
     ] as const) {
       const declarations = [...output.matchAll(new RegExp(`${name}\\s*:\\s*([^;]+);`, 'g'))].map((m) => ({
@@ -134,8 +134,8 @@ describe('semantische-tokens 3a: typografie', () => {
   });
 });
 
-describe('semantische-tokens 3a: dichtheid', () => {
-  test('semantische-tokens/AC-5: p-4 en gap-2 rekenen met --density-space, min-h-control met --control-h', async () => {
+describe('semantische-tokens 3a: density', () => {
+  test('semantische-tokens/AC-5: p-4 and gap-2 compute with --density-space, min-h-control with --control-h', async () => {
     const output = await compileApp(['p-4', 'gap-2', 'min-h-control']);
     const expected: [string, string][] = [
       ['p-4', 'calc(var(--density-space) * 4)'],
@@ -144,7 +144,7 @@ describe('semantische-tokens 3a: dichtheid', () => {
     ];
     const wrong = expected
       .filter(([className, value]) => !(rule(output, className) ?? '').includes(value))
-      .map(([className]) => `${className}: ${(rule(output, className) ?? 'geen regel').trim()}`);
+      .map(([className]) => `${className}: ${(rule(output, className) ?? 'no rule').trim()}`);
     expect(wrong).toStrictEqual([]);
     expect(rootDeclarations(read('src/core/web/styles/components.css')).get('--control-h')).toBe(
       'max(var(--density-control), 2.75rem)',
@@ -167,8 +167,8 @@ function fontFaceSources(content: string): string[] {
 function fontGuard({ css, fontFiles }: FontInput): string[] {
   const problems: string[] = [];
   for (const [file, content] of css) {
-    if (/@import\s+(?:url\(|['"](?:[a-z]+:|\/\/))/i.test(content)) problems.push(`${file}: externe @import`);
-    if (EXTERNAL_URL.test(content)) problems.push(`${file}: externe url()`);
+    if (/@import\s+(?:url\(|['"](?:[a-z]+:|\/\/))/i.test(content)) problems.push(`${file}: external @import`);
+    if (EXTERNAL_URL.test(content)) problems.push(`${file}: external url()`);
     for (const url of fontFaceSources(content))
       if (/^(?:[a-z]+:|\/)/i.test(url) || !url.endsWith('.woff2')) problems.push(`${file}: @font-face src ${url}`);
   }
@@ -177,7 +177,7 @@ function fontGuard({ css, fontFiles }: FontInput): string[] {
   for (const [dir, files] of byDir) {
     const licensed = files.some((file) => /^(?:LICENSE|OFL)/.test(path.basename(file)));
     for (const font of files.filter((file) => file.endsWith('.woff2')))
-      if (!licensed) problems.push(`${font}: geen LICENSE*/OFL* in ${dir}`);
+      if (!licensed) problems.push(`${font}: no LICENSE*/OFL* in ${dir}`);
   }
   return problems;
 }
@@ -195,8 +195,8 @@ function walk(dir: string): string[] {
   });
 }
 
-describe('semantische-tokens 3a: lettertypen', () => {
-  test('semantische-tokens/AC-7: lettertypeguard is schoon op src/**/*.css en src/web/styles/fonts/, en faalt op vier fixtures', () => {
+describe('semantische-tokens 3a: fonts', () => {
+  test('semantische-tokens/AC-7: the font guard is clean on src/**/*.css and src/web/styles/fonts/, and fails on four fixtures', () => {
     const css = new Map(
       walk('src')
         .filter((file) => file.endsWith('.css'))
@@ -206,29 +206,26 @@ describe('semantische-tokens 3a: lettertypen', () => {
     expect(fontGuard({ css, fontFiles: walk('src/web/styles/fonts') })).toStrictEqual([]);
 
     const fixtures: Record<string, FontInput> = {
-      'extern lettertype': {
+      'external font': {
         css: new Map([
           [
             'theme.css',
-            "@font-face { font-family: 'Voorbeeld'; src: url('https://fonts.gstatic.com/s/voorbeeld.woff2') format('woff2'); }",
+            "@font-face { font-family: 'Example'; src: url('https://fonts.gstatic.com/s/voorbeeld.woff2') format('woff2'); }",
           ],
         ]),
         fontFiles: [],
       },
-      'CDN-import': {
+      'CDN import': {
         css: new Map([['theme.css', "@import url('https://fonts.googleapis.com/css2?family=Voorbeeld');"]]),
         fontFiles: [],
       },
-      'CDN-import zonder url()': {
+      'CDN import without url()': {
         css: new Map([['theme.css', "@import 'https://fonts.googleapis.com/css2?family=Voorbeeld';"]]),
         fontFiles: [],
       },
-      'woff2 zonder licentie': {
+      'woff2 without license': {
         css: new Map([
-          [
-            'theme.css',
-            "@font-face { font-family: 'Voorbeeld'; src: url('./fonts/voorbeeld.woff2') format('woff2'); }",
-          ],
+          ['theme.css', "@font-face { font-family: 'Example'; src: url('./fonts/voorbeeld.woff2') format('woff2'); }"],
         ]),
         fontFiles: ['src/web/styles/fonts/voorbeeld.woff2'],
       },
@@ -239,7 +236,7 @@ describe('semantische-tokens 3a: lettertypen', () => {
     expect(failing).toStrictEqual(Object.keys(fixtures));
     expect(
       fontGuard({
-        css: fixtures['woff2 zonder licentie']?.css ?? new Map<string, string>(),
+        css: fixtures['woff2 without license']?.css ?? new Map<string, string>(),
         fontFiles: ['src/web/styles/fonts/voorbeeld.woff2', 'src/web/styles/fonts/OFL.txt'],
       }),
     ).toStrictEqual([]);

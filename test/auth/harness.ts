@@ -13,7 +13,7 @@ import { createSmtpMailer } from '../../src/core/api/mail/smtp.ts';
 // Test setup for the auth integration tests (runner, ADR 0044): real database as auth_service, real SMTP to Mailpit.
 export function required(name: string): string {
   const value = process.env[name];
-  if (value === undefined || value === '') throw new Error(`${name} ontbreekt: draai via pnpm test:db`);
+  if (value === undefined || value === '') throw new Error(`${name} is missing: run via pnpm test:db`);
   return value;
 }
 
@@ -199,12 +199,12 @@ export async function latestMailTo(email: string): Promise<{ subject: string; te
     }
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
-  throw new Error(`geen mail aan ${email}`);
+  throw new Error(`no mail to ${email}`);
 }
 
 export function tokenFrom(text: string): string {
   const match = /\/uitnodiging\?token=([^\s]+)/.exec(text);
-  if (match?.[1] === undefined) throw new Error('geen uitnodigingslink in de mail');
+  if (match?.[1] === undefined) throw new Error('no invitation link in the mail');
   return decodeURIComponent(match[1]);
 }
 

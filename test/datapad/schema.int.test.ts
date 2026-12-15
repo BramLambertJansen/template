@@ -19,7 +19,7 @@ afterEach(async () => {
 });
 
 describe('src/api/db/schema.ts', () => {
-  test('een getypte query op user_roles met de branded UserId van de actor', async () => {
+  test('a typed query on user_roles with the branded UserId of the actor', async () => {
     const user = await db.asUser('user');
 
     const rows = await db.withUser(user.actor, (tx) =>

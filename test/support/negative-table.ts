@@ -35,19 +35,19 @@ function caseFailure<B>(table: NegativeTable<B>, row: NegativeCase<B>): string |
   try {
     changed = row.change(table.base);
   } catch (error) {
-    if (error instanceof TypeError) return `"${row.name}" wijzigt de basis zelf; geef een nieuwe waarde terug`;
+    if (error instanceof TypeError) return `"${row.name}" modifies the base itself; return a new value`;
     throw error;
   }
-  if (isDeepStrictEqual(changed, table.base)) return `"${row.name}" verandert niets aan de basis`;
-  if (table.check(changed)) return `"${row.name}" geeft nog steeds waar; die voorwaarde wordt niet bewaakt`;
+  if (isDeepStrictEqual(changed, table.base)) return `"${row.name}" changes nothing about the base`;
+  if (table.check(changed)) return `"${row.name}" still returns true; that condition is not guarded`;
   return null;
 }
 
 export function expectNegativeTable<B>(table: NegativeTable<B>): void {
-  if (table.cases.length === 0) throw new Error('expectNegativeTable: geef minstens één rij');
+  if (table.cases.length === 0) throw new Error('expectNegativeTable: give at least one row');
   if (!table.check(table.base)) {
     throw new Error(
-      'expectNegativeTable: de basis is al onwaar, dus geen rij bewijst iets; maak eerst de basis geldig',
+      'expectNegativeTable: the base is already false, so no row proves anything; make the base valid first',
     );
   }
   deepFreeze(table.base);

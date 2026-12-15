@@ -57,9 +57,9 @@ async function productionBundle(): Promise<string> {
       `import { z } from 'zod';
        const schema = z.object({ name: z.string().min(1), count: z.number().int() }).strict();
        export const validation = {
-         valid: schema.parse({ name: 'Voorbeeld', count: 2 }),
+         valid: schema.parse({ name: 'Example', count: 2 }),
          invalid: schema.safeParse({ name: '', count: 1.5 }).success,
-         unknownProperty: schema.safeParse({ name: 'Voorbeeld', count: 2, extra: true }).success
+         unknownProperty: schema.safeParse({ name: 'Example', count: 2, extra: true }).success
        };`,
     ],
   ]);
@@ -87,8 +87,8 @@ async function productionBundle(): Promise<string> {
   return chunks.map((chunk) => chunk.code).join('\n');
 }
 
-describe('Zod onder de productie-CSP', () => {
-  test('de sandbox weigert en registreert Function en eval', () => {
+describe('Zod under the production CSP', () => {
+  test('the sandbox refuses and records Function and eval', () => {
     const sandbox = cspSandbox();
 
     expect(() => {
@@ -100,15 +100,13 @@ describe('Zod onder de productie-CSP', () => {
     expect(sandbox.attempts).toEqual(['Function', 'eval']);
   });
 
-  test('maakt en valideert objectschema’s na de echte bootstrap zonder codegeneratie in een geminificeerde build', async () => {
+  test('creates and validates object schemas after the real bootstrap without code generation in a minified build', async () => {
     const code = await productionBundle();
     const sandbox = cspSandbox();
 
     runInContext(code, sandbox.context);
 
-    expect(sandbox.results).toEqual([
-      { valid: { name: 'Voorbeeld', count: 2 }, invalid: false, unknownProperty: false },
-    ]);
+    expect(sandbox.results).toEqual([{ valid: { name: 'Example', count: 2 }, invalid: false, unknownProperty: false }]);
     expect(sandbox.attempts).toEqual([]);
   }, 30_000);
 });

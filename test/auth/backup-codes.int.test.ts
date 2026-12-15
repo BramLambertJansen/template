@@ -66,8 +66,8 @@ async function lastLogin(userId: string): Promise<Date | null> {
   return rows[0]?.last_login_at ?? null;
 }
 
-describe('herstelcodes: inschrijven en inloggen', () => {
-  test('accounts/AC-17: enable geeft 10 herstelcodes van de vorm xxxxx-xxxxx, allemaal verschillend', async () => {
+describe('recovery codes: enrolling and signing in', () => {
+  test('accounts/AC-17: enable returns 10 recovery codes of the form xxxxx-xxxxx, all different', async () => {
     const { browser } = await t.account('admin');
 
     const { codes } = await enrol(browser);
@@ -77,7 +77,7 @@ describe('herstelcodes: inschrijven en inloggen', () => {
     expect(codes.filter((code) => CODE_SHAPE.test(code))).toHaveLength(10);
   });
 
-  test('accounts/AC-17: met een herstelcode in plaats van TOTP: sessie met sterkte mfa; dezelfde code daarna INVALID_BACKUP_CODE', async () => {
+  test('accounts/AC-17: with a recovery code instead of TOTP: session with strength mfa; the same code afterwards INVALID_BACKUP_CODE', async () => {
     const { browser, email, userId } = await t.account('admin');
     const { codes } = await enrol(browser);
     const [first = ''] = codes;
@@ -99,7 +99,7 @@ describe('herstelcodes: inschrijven en inloggen', () => {
     expect(await sessionCount(userId)).toBe(sessionsBefore);
   });
 
-  test('accounts/AC-17: een andere herstelcode werkt nog nadat de eerste is gebruikt (elke code werkt één keer, de rest blijft)', async () => {
+  test('accounts/AC-17: another recovery code still works after the first one is used (each code works once, the rest remain)', async () => {
     const { browser, email } = await t.account('admin');
     const { codes } = await enrol(browser);
     const [first = '', second = ''] = codes;
@@ -110,7 +110,7 @@ describe('herstelcodes: inschrijven en inloggen', () => {
     expect(await sessionStrength(login)).toBe('mfa');
   });
 
-  test('accounts/AC-17: een foute herstelcode geeft INVALID_BACKUP_CODE en geen sessie', async () => {
+  test('accounts/AC-17: a wrong recovery code gives INVALID_BACKUP_CODE and no session', async () => {
     const { browser, email } = await t.account('admin');
     await enrol(browser);
     const login = await challenge(email);
@@ -122,7 +122,7 @@ describe('herstelcodes: inschrijven en inloggen', () => {
     expect(await sessionStrength(login)).toBeUndefined();
   });
 
-  test('accounts/AC-17: /two-factor/view-backup-codes blijft dicht (404), ook met een mfa-sessie', async () => {
+  test('accounts/AC-17: /two-factor/view-backup-codes stays closed (404), even with an mfa session', async () => {
     const { browser } = await t.account('admin');
     await enrol(browser);
 
@@ -132,8 +132,8 @@ describe('herstelcodes: inschrijven en inloggen', () => {
   });
 });
 
-describe('herstelcodes: nieuwe codes maken', () => {
-  test('accounts/AC-18: nieuwe codes met wachtwoord en mfa-sessie: de oude werken niet meer, de nieuwe wel', async () => {
+describe('recovery codes: making new codes', () => {
+  test('accounts/AC-18: new codes with password and mfa session: the old ones no longer work, the new ones do', async () => {
     const { browser, email } = await t.account('admin');
     const { codes: oldCodes } = await enrol(browser);
 
@@ -151,7 +151,7 @@ describe('herstelcodes: nieuwe codes maken', () => {
     expect(await sessionStrength(withNew)).toBe('mfa');
   });
 
-  test('accounts/AC-18: een fout wachtwoord maakt geen nieuwe codes en de oude blijven geldig', async () => {
+  test('accounts/AC-18: a wrong password makes no new codes and the old ones stay valid', async () => {
     const { browser, email } = await t.account('admin');
     const { codes } = await enrol(browser);
 
@@ -163,7 +163,7 @@ describe('herstelcodes: nieuwe codes maken', () => {
     expect((await verifyCode(login, codes[0] ?? '')).status).toBe(200);
   });
 
-  test('accounts/AC-21: met een sessie van sterkte password: MFA_REQUIRED en de oude codes blijven geldig', async () => {
+  test('accounts/AC-21: with a session of strength password: MFA_REQUIRED and the old codes stay valid', async () => {
     const { browser, email, userId } = await t.account('admin');
     const { codes } = await enrol(browser);
     const token = browser.cookies.get(SESSION_COOKIE)?.split('.')[0] ?? '';
@@ -180,7 +180,7 @@ describe('herstelcodes: nieuwe codes maken', () => {
     expect(await sessionStrength(login)).toBe('mfa');
   });
 
-  test('accounts/AC-21: zonder sessie geen nieuwe codes', async () => {
+  test('accounts/AC-21: without a session no new codes', async () => {
     const response = await new Browser(t.app).post('/api/auth/two-factor/generate-backup-codes', {
       password: PASSWORD,
     });
@@ -191,8 +191,8 @@ describe('herstelcodes: nieuwe codes maken', () => {
   });
 });
 
-describe('herstelcodes: dezelfde regels als TOTP bij inloggen', () => {
-  test('accounts/AC-20: trustDevice of disableSession aanwezig en niet false: VALIDATION, geen sessie, geen trust-device-cookie; de code is daarna nog bruikbaar', async () => {
+describe('recovery codes: the same rules as TOTP when signing in', () => {
+  test('accounts/AC-20: trustDevice or disableSession present and not false: VALIDATION, no session, no trust-device cookie; the code is still usable afterwards', async () => {
     const { browser, email, userId } = await t.account('admin');
     const { codes } = await enrol(browser);
     const [code = ''] = codes;
@@ -213,7 +213,7 @@ describe('herstelcodes: dezelfde regels als TOTP bij inloggen', () => {
     expect(await sessionStrength(login)).toBe('mfa');
   });
 
-  test('accounts/AC-20: met een volledige sessie wordt verify-backup-code geweigerd met VALIDATION', async () => {
+  test('accounts/AC-20: with a full session verify-backup-code is refused with VALIDATION', async () => {
     const { browser } = await t.account('admin');
     const { codes } = await enrol(browser);
 
@@ -223,7 +223,7 @@ describe('herstelcodes: dezelfde regels als TOTP bij inloggen', () => {
     expect([...browser.cookies.keys()].filter((name) => /trust/i.test(name))).toStrictEqual([]);
   });
 
-  test('accounts/AC-25: twee gelijktijdige verzoeken met dezelfde geldige code: precies één sessie, de ander INVALID_BACKUP_CODE', async () => {
+  test('accounts/AC-25: two concurrent requests with the same valid code: exactly one session, the other INVALID_BACKUP_CODE', async () => {
     const { browser, email } = await t.account('admin');
     const { codes } = await enrol(browser);
     const [code = ''] = codes;
@@ -239,7 +239,7 @@ describe('herstelcodes: dezelfde regels als TOTP bij inloggen', () => {
     expect(strengths.filter((strength) => strength === undefined)).toHaveLength(1);
   });
 
-  test('accounts/AC-26: inloggen met een herstelcode werkt last_login_at bij, zoals na TOTP', async () => {
+  test('accounts/AC-26: signing in with a recovery code updates last_login_at, as after TOTP', async () => {
     const { browser, email, userId } = await t.account('admin');
     const { codes } = await enrol(browser);
     await t.authDb.query('update "user" set last_login_at = $2 where id = $1', [userId, HISTORICAL]);
@@ -251,7 +251,7 @@ describe('herstelcodes: dezelfde regels als TOTP bij inloggen', () => {
     expect((await lastLogin(userId))?.getTime()).toBeGreaterThan(HISTORICAL.getTime());
   });
 
-  test('accounts/AC-26: session_version na de wachtwoordstap verhoogd: UNAUTHENTICATED, geen sessie en last_login_at ongewijzigd', async () => {
+  test('accounts/AC-26: session_version raised after the password step: UNAUTHENTICATED, no session and last_login_at unchanged', async () => {
     const { browser, email, userId } = await t.account('admin');
     const { codes } = await enrol(browser);
     await t.authDb.query('update "user" set last_login_at = $2 where id = $1', [userId, HISTORICAL]);
@@ -269,7 +269,7 @@ describe('herstelcodes: dezelfde regels als TOTP bij inloggen', () => {
     expect(await lastLogin(userId)).toEqual(HISTORICAL);
   });
 
-  test('accounts/AC-26: account na de wachtwoordstap gedeactiveerd: ACCOUNT_DEACTIVATED, geen sessie en last_login_at ongewijzigd', async () => {
+  test('accounts/AC-26: account deactivated after the password step: ACCOUNT_DEACTIVATED, no session and last_login_at unchanged', async () => {
     const { browser, email, userId } = await t.account('admin');
     const { codes } = await enrol(browser);
     await t.authDb.query('update "user" set last_login_at = $2 where id = $1', [userId, HISTORICAL]);

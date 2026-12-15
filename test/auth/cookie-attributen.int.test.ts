@@ -46,8 +46,8 @@ async function currentSession(browser: Browser): Promise<unknown> {
   return z.unknown().parse(await response.json());
 }
 
-describe('sessiecookie-attributen (R-AUTH-02)', () => {
-  test('de Set-Cookie van een echte login heeft __Host-, HttpOnly, Secure, SameSite=Lax, Path=/ en geen Domain', async () => {
+describe('session cookie attributes (R-AUTH-02)', () => {
+  test('the Set-Cookie of a real sign-in has __Host-, HttpOnly, Secure, SameSite=Lax, Path=/ and no Domain', async () => {
     const { setCookies } = await signIn(await activatedAccount());
     const session = setCookies.map(parseSetCookie).find((cookie) => cookie.name === SESSION_COOKIE);
 
@@ -60,7 +60,7 @@ describe('sessiecookie-attributen (R-AUTH-02)', () => {
     expect(attributes.has('domain')).toBe(false);
   });
 
-  test('elke cookie van de login draagt de __Host-prefix en geen enkele zet een Domain', async () => {
+  test('every cookie of the sign-in carries the __Host- prefix and none sets a Domain', async () => {
     const { setCookies } = await signIn(await activatedAccount());
     const parsed = setCookies.map(parseSetCookie);
 
@@ -74,14 +74,14 @@ describe('sessiecookie-attributen (R-AUTH-02)', () => {
   });
 });
 
-describe('cookieCache staat uit (R-AUTH-02)', () => {
-  test('een login zet geen session_data-cookie', async () => {
+describe('cookieCache is off (R-AUTH-02)', () => {
+  test('a sign-in sets no session_data cookie', async () => {
     const { setCookies } = await signIn(await activatedAccount());
 
     expect(setCookies.map((line) => parseSetCookie(line).name)).not.toContain('__Host-auth.session_data');
   });
 
-  test('een sessierij die uit de database verdwijnt, maakt de volgende get-session meteen ongeldig', async () => {
+  test('a session row that disappears from the database makes the next get-session invalid right away', async () => {
     const { browser } = await signIn(await activatedAccount());
     const token = browser.cookies.get(SESSION_COOKIE)?.split('.')[0] ?? '';
     expect(await currentSession(browser)).not.toBeNull();

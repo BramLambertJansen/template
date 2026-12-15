@@ -10,13 +10,13 @@ const withUser = createWithUser(pool);
 const actor = { userId: UserId.parse('disconnect-test'), sessionStrength: 'password' } as const;
 afterAll(() => pool.end());
 
-test('backend beëindigen tijdens een wachtende handler stopt alleen die request', async () => {
+test('terminating the backend during a waiting handler stops only that request', async () => {
   const entered = Promise.withResolvers<number>();
   const resume = Promise.withResolvers<undefined>();
   const request = withUser(actor, async (tx) => {
     const { rows } = await tx.execute<{ pid: number }>(sql`select pg_backend_pid() as pid`);
     const pid = rows[0]?.pid;
-    if (pid === undefined) throw new Error('backend pid ontbreekt');
+    if (pid === undefined) throw new Error('backend pid missing');
     entered.resolve(pid);
     await resume.promise;
   });
@@ -37,7 +37,7 @@ test('backend beëindigen tijdens een wachtende handler stopt alleen die request
   }
 });
 
-test('idle_in_transaction_session_timeout tijdens een handler wordt een gecontroleerde fout', async () => {
+test('idle_in_transaction_session_timeout during a handler becomes a controlled error', async () => {
   const resume = Promise.withResolvers<undefined>();
   const request = withUser(actor, async (tx) => {
     await tx.execute(sql`set local idle_in_transaction_session_timeout = '100ms'`);

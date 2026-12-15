@@ -35,18 +35,18 @@ function publicNames(component: string): string[] {
 test.each([
   ['ui-kit-basics/AC-9', BASICS],
   ['ui-collections/AC-1', COLLECTIONS],
-])('%s: elke publieke export van de nieuwe onderdelen staat in de app-barrel', (_ac, components) => {
+])('%s: every public export of the new components is in the app barrel', (_ac, components) => {
   const barrel = barrelNames();
   const missing = components.flatMap((component) => {
     const names = publicNames(component);
-    expect(names.length, `${component} heeft publieke exports`).toBeGreaterThan(0);
+    expect(names.length, `${component} has public exports`).toBeGreaterThan(0);
     return names.filter((name) => !barrel.has(name)).map((name) => `${component}: ${name}`);
   });
 
   expect(missing).toStrictEqual([]);
 });
 
-test('ui-collections/AC-1: bestaande importnamen blijven in de app-barrel', () => {
+test('ui-collections/AC-1: existing import names stay in the app barrel', () => {
   const barrel = barrelNames();
 
   expect(EXISTING.filter((name) => !barrel.has(name))).toStrictEqual([]);

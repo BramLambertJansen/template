@@ -46,16 +46,16 @@ function postgresAnswer(user: string): Promise<string> {
   });
 }
 
-describe('isolatie van de runner', () => {
-  test('draait in de runner', () => {
+describe('isolation of the runner', () => {
+  test('runs in the runner', () => {
     expect(process.env['RUNNER']).toBe('1');
   });
 
-  test('geen internet', async () => {
+  test('no internet', async () => {
     await expect(fetch('https://registry.npmjs.org/', { signal: AbortSignal.timeout(TIMEOUT) })).rejects.toThrow();
   });
 
-  test('geen route naar de host', async () => {
+  test('no route to the host', async () => {
     const routes = readFileSync('/proc/net/route', 'utf8').split('\n').slice(1);
 
     expect(routes.filter((route) => route.split('\t')[1] === '00000000')).toStrictEqual([]);
@@ -63,7 +63,7 @@ describe('isolatie van de runner', () => {
     expect(await connects('host.docker.internal', 22)).toBe(false);
   });
 
-  test('inloggen als postgres wordt geweigerd, een gewone rol niet', async () => {
+  test('logging in as postgres is refused, an ordinary role is not', async () => {
     const asPostgres = await postgresAnswer('postgres');
     const asMigrator = await postgresAnswer('app_migrator');
 
@@ -72,7 +72,7 @@ describe('isolatie van de runner', () => {
     expect(asMigrator[0]).toBe('R');
   });
 
-  test('de repo is read-only', () => {
+  test('the repo is read-only', () => {
     const probe = 'isolatie-probe.tmp';
     try {
       expect(() => {

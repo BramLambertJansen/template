@@ -84,7 +84,7 @@ export async function deliverQueued(source: MailSource, userId: string, options:
     if ((await dueRows(userId)) === 0) return;
     await sleep(100);
   }
-  throw new Error(`deliverQueued: er staat nog een mail klaar voor ${userId}`);
+  throw new Error(`deliverQueued: a mail is still ready for ${userId}`);
 }
 
 export async function closeMailWorkerHarness(): Promise<void> {

@@ -55,7 +55,7 @@ describe('envWithout', () => {
   });
 
   test('removes several names at once and keeps every other name', () => {
-    const base = { KIT_MELDING: 'uit', WSL_DISTRO_NAME: 'Ubuntu', METRICS_DIR: '/x', PATH: '/bin' };
+    const base = { KIT_MELDING: 'off', WSL_DISTRO_NAME: 'Ubuntu', METRICS_DIR: '/x', PATH: '/bin' };
     expect(envWithout(base, 'KIT_MELDING', 'WSL_DISTRO_NAME', 'METING_DIR')).toStrictEqual({ PATH: '/bin' });
   });
 

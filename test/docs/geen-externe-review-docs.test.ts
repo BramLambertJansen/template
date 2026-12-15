@@ -119,7 +119,7 @@ function treffers(): Treffer[] {
     ['grep', '--untracked', '-I', '-i', '-n', WOORD, '--', ...PADEN, ':(exclude)test/rails/fixtures'],
     { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
   );
-  if (uit.status !== 0 && uit.status !== 1) throw new Error(`git grep faalde: ${uit.stderr}`);
+  if (uit.status !== 0 && uit.status !== 1) throw new Error(`git grep failed: ${uit.stderr}`);
   return uit.stdout
     .split('\n')
     .filter(Boolean)
@@ -131,21 +131,21 @@ function treffers(): Treffer[] {
 
 const T = (bestand: string, regel: number, tekst: string): Treffer => ({ bestand, regel, tekst });
 
-describe('agent-samenvoegen/AC-11 de uitzonderingen per regel', () => {
-  test('een bestand buiten de uitzonderingen is altijd een treffer, ook met een regel die elders vrij is of was', () => {
-    const vroegerVrij = [`CI-rood of ${WOORD}-bevindingen`, `key: 'docs:agentMerge.${WOORD}',`, `'chatgpt-${WOORD}-connector[bot]'`];
+describe('agent-samenvoegen/AC-11 the exceptions per line', () => {
+  test('a file outside the exceptions is always a hit, also with a line that is or was free elsewhere', () => {
+    const vroegerVrij = [`CI red or ${WOORD} findings`, `key: 'docs:agentMerge.${WOORD}',`, `'chatgpt-${WOORD}-connector[bot]'`];
     const treffers = GEEN_UITZONDERING.flatMap((b) => vroegerVrij.map((tekst, i) => T(b, i + 1, tekst)));
     expect(buitenUitzonderingen(treffers)).toEqual(treffers);
   });
 
-  test('uitzondering 5: de botnaam en de marker in het steekproefbestand zijn vrij, een andere regel niet', () => {
+  test('exception 5: the bot name and the marker in the sample file are free, another line is not', () => {
     const steekproef = 'test/scripts/pr-merge-omvang-steekproef.test.ts';
     const bot = T(steekproef, 7, `const BOT = 'chatgpt-${WOORD}-connector[bot]';`);
     const marker = T(steekproef, 8, `const MARKER = '<!-- ${WOORD}-review-state:v1';`);
     const sleutel = T(steekproef, 21, `const SLEUTEL = '${WOORD}';`);
     const afwezig = T(steekproef, 263, `expectAbsent(TEKST, /${WOORD}/i, {`);
-    const ander = T(steekproef, 99, `// de ${WOORD} doet ook mee`);
-    const andereTest = T(steekproef, 98, `test('${WOORD} wacht niet', () => {`);
+    const ander = T(steekproef, 99, `// the ${WOORD} takes part too`);
+    const andereTest = T(steekproef, 98, `test('${WOORD} does not wait', () => {`);
     expect(buitenUitzonderingen([bot, marker, sleutel, afwezig, ander, andereTest])).toEqual([
       sleutel,
       afwezig,
@@ -220,13 +220,13 @@ describe('agent-samenvoegen/AC-11 de uitzonderingen per regel', () => {
     });
   });
 
-  test('uitzondering 4: dit bestand sluit zichzelf uit', () => {
+  test('exception 4: this file excludes itself', () => {
     expect(buitenUitzonderingen([T(ZICHZELF, 1, WOORD)])).toEqual([]);
   });
 });
 
-describe('agent-samenvoegen/AC-11 geen externe reviewdienst in de actieve werkstraat', () => {
-  test('de git grep uit de spec geeft alleen de uitzonderingen 4 en 5', () => {
+describe('agent-samenvoegen/AC-11 no external review service in the active workflow', () => {
+  test('the git grep from the spec returns only exceptions 4 and 5', () => {
     const over = buitenUitzonderingen(treffers()).map((t) => `${t.bestand}:${String(t.regel)}`);
     expect(over).toEqual([]);
   });

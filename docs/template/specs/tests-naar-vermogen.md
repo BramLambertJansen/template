@@ -43,10 +43,10 @@ n/a — no external service.
 
 n/a — no UI. Literal texts (`<…>` is filled in):
 
-- locally, at the end of the run: `⚠ overgeslagen: <n> tests, want de kooi kan hier niet starten (<reden>); ze draaien in CI, waar overslaan rood is (ADR 0088)`
-- locally, when tests skip while the cage does work: `⚠ overgeslagen: <n> tests; ze draaien in CI, waar overslaan rood is (ADR 0088)`
-- in CI, per skipped test: `✗ overgeslagen in CI: <bestand> > <testnaam>; in CI slaat geen test over (ADR 0088)`
-- in CI on a missing cage, in the setup: `✗ kooi ontbreekt in CI (<reden>); in CI slaat geen test over (ADR 0088)`
+- locally, at the end of the run: `⚠ skipped: <n> tests, because the cage cannot start here (<reden>); they run in CI, where skipping is red (ADR 0088)`
+- locally, when tests skip while the cage does work: `⚠ skipped: <n> tests; they run in CI, where skipping is red (ADR 0088)`
+- in CI, per skipped test: `✗ skipped in CI: <bestand> > <testnaam>; in CI no test is skipped (ADR 0088)`
+- in CI on a missing cage, in the setup: `✗ cage missing in CI (<reden>); in CI no test is skipped (ADR 0088)`
 - skip note per test: `kooi ontbreekt hier; draait in CI`
 
 `<reden>` is the message from the probe of `scripts/kit/kooi.mjs` (`✗ kooi: bubblewrap does not start …` or `MELDING_GEEN_BWRAP`).
@@ -85,17 +85,17 @@ n/a — no UI. Literal texts (`<…>` is filled in):
   tests in the sandbox next to the number that fails now; more skipped than failing has a reason per file.
   Test: `test/rails/kooi-voorwaarde.test.ts`
 - **tests-naar-vermogen/AC-5** — In the sandbox of Claude Code (without `GITHUB_ACTIONS` and `CI`) `pnpm test:unit` ends with
-  exit code 0, `cloud-setup.test.ts` and the test "zonder bubblewrap" pass, and the run prints exactly one line `⚠ overgeslagen: …`.
+  exit code 0, `cloud-setup.test.ts` and the test "zonder bubblewrap" pass, and the run prints exactly one line `⚠ skipped: …`.
   Test: `test/rails/vermogen-reporter.test.ts`
 - **tests-naar-vermogen/AC-6** — CI is `GITHUB_ACTIONS` or `CI` with a non-empty value other than `false` or `0`. A reporter in
   `test/setup/` (in `vitest.config.ts` next to the default reporter) counts after every run the skipped and `todo` tests, only
   in the projects `unit` and `web` (just like the global setup in AC-1; `int` does not count); in CI with at least one such test
   the exit code of vitest is not 0 and every test is in the output with the CI message. Fallback if a reporter cannot set the
   exit code: the reporter prints the CI message and `scripts/kit/gate-fast.mjs` makes `test:unit` red as soon as the output
-  holds a line `✗ overgeslagen in CI:`. The build confirms that every CI call of `test:unit` goes through `gate-fast.mjs`, also the one
+  holds a line `✗ skipped in CI:`. The build confirms that every CI call of `test:unit` goes through `gate-fast.mjs`, also the one
   of `pnpm check:new-resource --deel`; if a call does not go through it, the fallback covers that path too. Outside CI the
-  reporter prints one `⚠ overgeslagen` line when there is at least one such test: with the reason from the setup if `kooi` is missing,
-  without the part "want de kooi kan hier niet starten (…)" if `kooi` is present. Test: `test/setup/vermogen.test.ts`
+  reporter prints one `⚠ skipped` line when there is at least one such test: with the reason from the setup if `kooi` is missing,
+  without the part "because the cage cannot start here (…)" if `kooi` is present. Test: `test/setup/vermogen.test.ts`
 - **tests-naar-vermogen/AC-7** — In CI with a missing cage the global setup fails with the CI message and no test runs. Test: `test/setup/vermogen.test.ts`
 - **tests-naar-vermogen/AC-8** — Changed by spec schaduwmodus (AC-21): under every green gate, `gate:fast` shows the output
   lines that start with `⚠` and a space, or with `schaduw: `, before the list; a green gate without such lines shows nothing
@@ -126,7 +126,7 @@ n/a — no UI. Literal texts (`<…>` is filled in):
 | kooi/AC-4 test "de timeout stopt het commando" | now passes in the sandbox for the wrong reason (`inKooi` already throws at the probe); gets the condition | n/a |
 | Top-level `test.each`: the callback gets no test context | `test.skipIf(vermogen('kooi').ontbreekt).each(…)` (AC-3, form b) | n/a |
 | Cage starts through a local helper function in a block with cage tests and ordinary tests | one line `TestRunner.getCurrentTest()?.context.skip(…)` in that helper function, in the test file itself (AC-3, form c) | n/a |
-| Locally tests skip while `kooi` is present | one `⚠ overgeslagen` line without the part "want de kooi kan hier niet starten (…)"; exit 0 (AC-6) | n/a |
+| Locally tests skip while `kooi` is present | one `⚠ skipped` line without the part "because the cage cannot start here (…)"; exit 0 (AC-6) | n/a |
 
 ## Also affects
 

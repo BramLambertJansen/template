@@ -22,13 +22,13 @@ function barrelNames(): Set<string> {
   return names;
 }
 
-test('typografie-en-layout/AC-7: Section rendert de titel met <Heading level={2} id={id}>', () => {
+test('typografie-en-layout/AC-7: Section renders the title with <Heading level={2} id={id}>', () => {
   const source = read('src/web/ui/section.tsx');
   expect(source).toMatch(/<Heading level=\{2\} id=\{id\}>/);
   expect(source).not.toMatch(/<h2\b/);
 });
 
-test('typografie-en-layout/AC-8: sessions-section.tsx heeft geen font-*, text-* of ml-* klasse meer en gebruikt Inline en Text', () => {
+test('typografie-en-layout/AC-8: sessions-section.tsx no longer has a font-*, text-* or ml-* class and uses Inline and Text', () => {
   const source = read('src/web/features/account/sessions-section.tsx');
   expect(classNames(source).filter((name) => /^(font-|text-|ml-)/.test(name))).toStrictEqual([]);
   expect(source).toMatch(/<Inline gap="sm">/);
@@ -36,13 +36,13 @@ test('typografie-en-layout/AC-8: sessions-section.tsx heeft geen font-*, text-* 
   expect(source).toMatch(/<Text as="span" tone="muted">/);
 });
 
-test('typografie-en-layout/AC-9: accounts-page.tsx heeft geen text-sm of text-muted-foreground meer en gebruikt Text', () => {
+test('typografie-en-layout/AC-9: accounts-page.tsx no longer has text-sm or text-muted-foreground and uses Text', () => {
   const source = read('src/web/features/accounts/accounts-page.tsx');
   expect(source).not.toMatch(/text-sm|text-muted-foreground/);
   expect(source).toMatch(/<Text size="sm" tone="muted" aria-live="polite">/);
 });
 
-test('typografie-en-layout/AC-10: Text, Heading, Stack en Inline staan in de app-barrel', () => {
+test('typografie-en-layout/AC-10: Text, Heading, Stack and Inline are in the app barrel', () => {
   const barrel = barrelNames();
   expect(['Text', 'Heading', 'Stack', 'Inline'].filter((name) => !barrel.has(name))).toStrictEqual([]);
   for (const file of ['text', 'heading', 'stack', 'inline'])

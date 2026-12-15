@@ -9,7 +9,7 @@ afterAll(async () => {
   await pool.end();
 });
 
-test('elke RLS-policy heeft een pgTAP-test die haar bij naam noemt', async () => {
+test('every RLS policy has a pgTAP test that names it', async () => {
   const { rows } = await pool.query<{ policyname: string }>(
     "select policyname from pg_policies where schemaname in ('public', 'app') order by policyname",
   );

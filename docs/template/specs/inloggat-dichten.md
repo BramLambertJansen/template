@@ -145,7 +145,7 @@ n/a — no new external service; the spec only changes the check of existing TOT
   it is confirmed, then 409 `EMAIL_LINK_INVALID` (not 500) and no row in `app.one_time_use`.
   Test: `test/auth/eenmalig.int.test.ts`
 - **inloggat-dichten/AC-14** — Given the dev login (local), when it switches to admin ten times in a row, then every
-  switch succeeds (existing test "tien wissels achter elkaar" unchanged green). Test: `test/auth/dev-login.int.test.ts`
+  switch succeeds (existing test "ten switches in a row" unchanged green). Test: `test/auth/dev-login.int.test.ts`
 - **inloggat-dichten/AC-15** — Given link 1 whose end has been truncated (signature shorter than 43 characters), when it is
   confirmed first, then `EMAIL_LINK_INVALID` without a row in `app.one_time_use`, and the full link succeeds afterwards.
   Test: `test/auth/eenmalig.int.test.ts`

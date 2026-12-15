@@ -12,11 +12,16 @@ import { expectAbsent } from '../support/absence.ts';
 
 const REPO = path.resolve(import.meta.dirname, '../..');
 const ZICHZELF = ':!test/docs/vervallen-documenten-weg.test.ts';
+// The part T fixture of the English conversion quotes this file's own search patterns and samples as kept units,
+// so it is excluded for the same reason as ZICHZELF. Exactly this one file: not the directory, not other fixtures.
+const FIXTURE_T = ':!test/scripts/fixtures/english-conversion/strings/t.json';
 const UITZONDERINGEN = [
   ':!docs/template-changelog.md',
   ':!docs/template/specs/vervallen-documenten-weg.md',
   ZICHZELF,
+  FIXTURE_T,
 ];
+const AC1_PADEN = ['test', 'rails', 'scripts', ZICHZELF, FIXTURE_T];
 
 function lees(pad: string): string {
   return readFileSync(path.join(REPO, pad), 'utf8');
@@ -107,26 +112,26 @@ function heelWoord(id: string): RegExp {
 
 // --- AC-1 -----------------------------------------------------------------------------------------------------------------------
 
-describe('vervallen-documenten-weg/AC-1 verhuizing', () => {
-  test.each(VERHUIZING.map(([id]) => id))('vervallen-documenten-weg/AC-1: %s staat als AC-regel in zijn doelspec', (id) => {
+describe('vervallen-documenten-weg/AC-1 move', () => {
+  test.each(VERHUIZING.map(([id]) => id))('vervallen-documenten-weg/AC-1: %s is an AC line in its target spec', (id) => {
     const [naam = ''] = id.split('/');
-    expect(existsSync(path.join(REPO, specPad(naam))), `${specPad(naam)} bestaat`).toBe(true);
+    expect(existsSync(path.join(REPO, specPad(naam))), `${specPad(naam)} exists`).toBe(true);
     const regels = lees(specPad(naam)).split('\n');
     expect(
       regels.some((regel) => regel.startsWith(`- **${id}**`)),
-      `AC-regel "- **${id}**" in ${specPad(naam)}`,
+      `AC line "- **${id}**" in ${specPad(naam)}`,
     ).toBe(true);
   });
 
   test.each(VERHUIZING.flatMap(([id, bestanden]) => bestanden.map((bestand): [string, string] => [id, bestand])))(
-    'vervallen-documenten-weg/AC-1: %s staat als heel woord in %s',
+    'vervallen-documenten-weg/AC-1: %s is a whole word in %s',
     (id, bestand) => {
-      expect(existsSync(path.join(REPO, bestand)), `${bestand} bestaat`).toBe(true);
+      expect(existsSync(path.join(REPO, bestand)), `${bestand} exists`).toBe(true);
       expect(heelWoord(id).test(lees(bestand)), `${id} in ${bestand}`).toBe(true);
     },
   );
 
-  test('vervallen-documenten-weg/AC-1: geen verwijzing meer naar de vier oude namespaces in test, rails en scripts', () => {
+  test('vervallen-documenten-weg/AC-1: no reference left to the four old namespaces in test, rails and scripts', () => {
     const uit = gitGrep(
       [
         '-F',
@@ -139,9 +144,28 @@ describe('vervallen-documenten-weg/AC-1 verhuizing', () => {
         '-e',
         'spec-en-bouw/AC',
       ],
-      ['test', 'rails', 'scripts', ZICHZELF],
+      AC1_PADEN,
     );
     expect(treffers(uit)).toEqual([]);
+  });
+
+  test('vervallen-documenten-weg/AC-1: the grep exclusions are exactly the changelog, the spec, this file and the part T fixture', () => {
+    const verwacht = [
+      ':!docs/template-changelog.md',
+      ':!docs/template/specs/vervallen-documenten-weg.md',
+      ':!test/docs/vervallen-documenten-weg.test.ts',
+      ':!test/scripts/fixtures/english-conversion/strings/t.json',
+    ];
+    expect(UITZONDERINGEN).toEqual(verwacht);
+    expect(AC1_PADEN.filter((p) => p.startsWith(':'))).toEqual(verwacht.slice(2));
+    // A literal exclusion pathspec covers the path itself and everything below it.
+    const uitgesloten = (bestand: string): boolean =>
+      [...UITZONDERINGEN, ...AC1_PADEN].some((p) => p.startsWith(':!') && (bestand === p.slice(2) || bestand.startsWith(`${p.slice(2)}/`)));
+    const strings = 'test/scripts/fixtures/english-conversion/strings';
+    expect(uitgesloten(`${strings}/t.json`)).toBe(true);
+    for (const ander of ['s.json', 'v.json', 'z.json', 'z-form-nl.yml']) {
+      expect(uitgesloten(`${strings}/${ander}`), `${ander} is not excluded`).toBe(false);
+    }
   });
 });
 
@@ -155,7 +179,7 @@ function statusVan(naam: string): string {
 
 function baselineSleutels(): string[] {
   const json: unknown = JSON.parse(lees('.kit/baseline.json'));
-  if (typeof json !== 'object' || json === null || Array.isArray(json)) throw new Error('.kit/baseline.json is geen object');
+  if (typeof json !== 'object' || json === null || Array.isArray(json)) throw new Error('.kit/baseline.json is not an object');
   return Object.values(json).flatMap((lijst) => (Array.isArray(lijst) ? lijst.map(String) : []));
 }
 
@@ -172,7 +196,7 @@ describe('vervallen-documenten-weg/AC-2 status', () => {
   });
 
   test.each(['agent-samenvoegen', 'gebouwd-zonder-nummer'])(
-    'vervallen-documenten-weg/AC-2: %s heeft geen AC-regel met (nog niet gebouwd) direct achter het id',
+    'vervallen-documenten-weg/AC-2: %s has no AC line with (not yet built) right after the id',
     (naam) => {
       // CHANGED (english-conversion-docs/AC-3): also catch the English "(not yet built)" right after the id; pattern proven on samples
       expectAbsent(lees(specPad(naam)), /^- \*\*[^*]+\*\*\s*\((nog niet gebouwd|not yet built)\)/m, {
@@ -182,17 +206,17 @@ describe('vervallen-documenten-weg/AC-2 status', () => {
     },
   );
 
-  test('vervallen-documenten-weg/AC-2: docsViolations geeft geen docs:ac: voor de vier doelspecs, en de baseline heeft er geen', async () => {
+  test('vervallen-documenten-weg/AC-2: docsViolations gives no docs:ac: for the four target specs, and the baseline has none', async () => {
     const sleutels = (await docsViolations(REPO)).map(({ key }) => key);
     for (const naam of DOELSPECS) {
       const voorvoegsel = `docs:ac:${naam}:`;
       expect(
         sleutels.filter((sleutel) => sleutel.startsWith(voorvoegsel)),
-        `docsViolations voor ${naam}`,
+        `docsViolations for ${naam}`,
       ).toEqual([]);
       expect(
         baselineSleutels().filter((sleutel) => sleutel.startsWith(voorvoegsel)),
-        `baseline voor ${naam}`,
+        `baseline for ${naam}`,
       ).toEqual([]);
     }
   });
@@ -203,12 +227,12 @@ describe('vervallen-documenten-weg/AC-2 status', () => {
 // CHANGED (english-conversion-docs/AC-3): bilingual status pattern; ADRs write `Status:`, so case-insensitive
 const STATUS_VERVALLEN = /^status: (vervallen|vervangen door|withdrawn|superseded by)/im;
 
-describe('vervallen-documenten-weg/AC-3 verwijderen', () => {
-  test.each([...SPECS.map(specPad), ADR_0066])('vervallen-documenten-weg/AC-3: %s bestaat niet', (pad) => {
+describe('vervallen-documenten-weg/AC-3 deletion', () => {
+  test.each([...SPECS.map(specPad), ADR_0066])('vervallen-documenten-weg/AC-3: %s does not exist', (pad) => {
     expect([pad].filter((bestand) => existsSync(path.join(REPO, bestand)))).toEqual([]);
   });
 
-  test('vervallen-documenten-weg/AC-3: geen document in docs/template met status vervallen of vervangen door', () => {
+  test('vervallen-documenten-weg/AC-3: no document in docs/template with status withdrawn or superseded by', () => {
     // CHANGED (english-conversion-docs/AC-3): bilingual pattern (Dutch and English), one constant for the grep and the sample
     // proof; the proof runs first (the empty text has no hit), so a hit fails on `treffers` with its path and line.
     // AC text holds.
@@ -249,14 +273,14 @@ function vermeldingen(tekst: string): { naam: string; historie: boolean }[] {
   }));
 }
 
-describe('vervallen-documenten-weg/AC-4 verwijzingen', () => {
-  test('vervallen-documenten-weg/AC-4 (a): geen pad, namespace-AC of ADR-bestandsnaam van een verwijderd document in de repo', () => {
+describe('vervallen-documenten-weg/AC-4 references', () => {
+  test('vervallen-documenten-weg/AC-4 (a): no path, namespace AC or ADR file name of a deleted document in the repo', () => {
     const args = ZOEKPATRONEN.flatMap((patroon) => ['-e', patroon]);
     expect(treffers(gitGrep(['-F', ...args], ['.', ...UITZONDERINGEN]))).toEqual([]);
   });
 
   // CHANGED (english-conversion-docs/AC-3): the title names the English label `Revised:` next to `Herzien:`. AC text holds.
-  test('vervallen-documenten-weg/AC-4 (b): een vermelding "spec <naam>" van een verwijderde spec staat alleen in een Herzien:- of Revised:-regel', () => {
+  test('vervallen-documenten-weg/AC-4 (b): a mention "spec <naam>" of a deleted spec is only in a Herzien: or Revised: line', () => {
     const kandidaten = new Set<string>();
     for (const naam of SPECS) {
       for (const regel of gitGrep(['-l', '-i', '-F', '-e', naam], ['.', ...UITZONDERINGEN])) kandidaten.add(regel);
@@ -265,14 +289,14 @@ describe('vervallen-documenten-weg/AC-4 verwijzingen', () => {
     for (const bestand of [...kandidaten].sort()) {
       // `-n` is passed to gitGrep, but `-l` drops the line number: the line is only the path.
       for (const { naam, historie } of vermeldingen(lees(bestand))) {
-        if (!historie) fouten.push(`${bestand}: spec ${naam} buiten een Herzien:-regel`);
+        if (!historie) fouten.push(`${bestand}: spec ${naam} outside a Herzien: or Revised: line`);
       }
     }
     expect(treffers(fouten)).toEqual([]);
   });
 
-  test('vervallen-documenten-weg/AC-4 (b): de vermeldingsregel herkent de vormen uit de spec (zelftest)', () => {
-    expect(vermeldingen('zie spec agent-token (vervallen)')).toEqual([{ naam: 'agent-token', historie: false }]);
+  test('vervallen-documenten-weg/AC-4 (b): the mention rule recognizes the forms from the spec (self-test)', () => {
+    expect(vermeldingen('see spec agent-token (withdrawn)')).toEqual([{ naam: 'agent-token', historie: false }]);
     expect(vermeldingen('Herzien: 2026-11-17: zie spec agent-token')).toEqual([{ naam: 'agent-token', historie: true }]);
     expect(vermeldingen('Herzien: 2026-11-17: zie\nspec agent-token\n\nspec specplicht')).toEqual([
       { naam: 'agent-token', historie: true },
@@ -296,17 +320,17 @@ describe('vervallen-documenten-weg/AC-4 verwijzingen', () => {
       { naam: 'agent-token', historie: true },
     ]);
     expect(vermeldingen('  "see spec agent-token, Revised: later"')).toEqual([{ naam: 'agent-token', historie: false }]);
-    expect(vermeldingen('zie Spec Agent-Token')).toHaveLength(1);
-    expect(vermeldingen('zie spec agent-token-extra')).toEqual([]);
-    expect(vermeldingen('zie spec specplichtig')).toEqual([]);
-    expect(vermeldingen('zie spec agent-samenvoegen')).toEqual([]);
+    expect(vermeldingen('see Spec Agent-Token')).toHaveLength(1);
+    expect(vermeldingen('see spec agent-token-extra')).toEqual([]);
+    expect(vermeldingen('see spec specplichtig')).toEqual([]);
+    expect(vermeldingen('see spec agent-samenvoegen')).toEqual([]);
   });
 });
 
 // --- AC-5 -----------------------------------------------------------------------------------------------------------------------
 
-describe('vervallen-documenten-weg/AC-5 meldingen', () => {
-  test('vervallen-documenten-weg/AC-5: zelfladend.mjs bevat precies zes keer (spec rolhek-vooraf AC-3)', () => {
+describe('vervallen-documenten-weg/AC-5 messages', () => {
+  test('vervallen-documenten-weg/AC-5: zelfladend.mjs holds (spec rolhek-vooraf AC-3) exactly six times', () => {
     const tekst = lees('rails/hooks/lib/zelfladend.mjs');
     expect(tekst.split('(spec rolhek-vooraf AC-3)').length - 1).toBe(6);
   });
@@ -314,14 +338,14 @@ describe('vervallen-documenten-weg/AC-5 meldingen', () => {
 
 // --- AC-7 -----------------------------------------------------------------------------------------------------------------------
 
-describe('vervallen-documenten-weg/AC-7 groen', () => {
-  test('vervallen-documenten-weg/AC-7: docsViolations op de repo geeft geen sleutel buiten de baseline', async () => {
+describe('vervallen-documenten-weg/AC-7 green', () => {
+  test('vervallen-documenten-weg/AC-7: docsViolations on the repo gives no key outside the baseline', async () => {
     const bekend = new Set(baselineSleutels());
     const sleutels = (await docsViolations(REPO)).map(({ key }) => key);
     expect(sleutels.filter((sleutel) => !bekend.has(sleutel))).toEqual([]);
   });
 
-  test('vervallen-documenten-weg/AC-7: geen baselinesleutel noemt een verwijderde spec of ADR 0066', () => {
+  test('vervallen-documenten-weg/AC-7: no baseline key names a deleted spec or ADR 0066', () => {
     const slecht = baselineSleutels().filter(
       (sleutel) =>
         sleutel.includes('0066-schrijfgrens') ||

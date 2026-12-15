@@ -5,59 +5,59 @@ import { expectAbsent } from './absence.ts';
 // Lesson #402: `expect(tekst).not.toMatch(/mandat/i)` stayed green while the source mentioned "taakmandaat", because "mandaat"
 // does not contain "mandat". expectAbsent first proves that the pattern recognizes the given forms, and only then the absence.
 describe('expectAbsent', () => {
-  test('slaagt als het patroon de voorbeelden herkent en de tekst geen match heeft', () => {
+  test('passes when the pattern recognizes the examples and the text has no match', () => {
     expect(() => {
-      expectAbsent('alleen de eigenaar beslist', /manda+te?|taakscope/i, { recognizes: ['taakmandaat', 'mandate'] });
+      expectAbsent('only the owner decides', /manda+te?|taakscope/i, { recognizes: ['taakmandaat', 'mandate'] });
     }).not.toThrow();
   });
 
-  test('faalt als de tekst een match heeft, en noemt de match', () => {
+  test('fails when the text has a match, and names the match', () => {
     expect(() => {
       expectAbsent('het taakmandaat geldt', /manda+te?/i, { recognizes: ['mandaat'] });
     }).toThrow(/mandaat/);
   });
 
-  test('faalt op een te smal patroon, ook als de tekst het woord bevat (de fout uit #402)', () => {
+  test('fails on a pattern that is too narrow, even when the text contains the word (the bug from #402)', () => {
     expect(() => {
       expectAbsent('het taakmandaat geldt', /mandat|taakscope/i, { recognizes: ['mandaat', 'mandate'] });
-    }).toThrow(/herkent.*"mandaat"/);
+    }).toThrow(/recognize.*"mandaat"/);
   });
 
-  test('faalt op een te smal patroon, ook als de tekst schoon is', () => {
+  test('fails on a pattern that is too narrow, even when the text is clean', () => {
     expect(() => {
-      expectAbsent('schoon', /mandat/i, { recognizes: ['mandate', 'mandaat'] });
+      expectAbsent('clean', /mandat/i, { recognizes: ['mandate', 'mandaat'] });
     }).toThrow(/"mandaat"/);
   });
 
-  test('faalt op een te breed patroon: een toegestaan voorbeeld matcht', () => {
+  test('fails on a pattern that is too broad: an allowed example matches', () => {
     expect(() => {
-      expectAbsent('schoon', /manda/i, { recognizes: ['mandaat'], allows: ['mandarijn'] });
-    }).toThrow(/"mandarijn"/);
+      expectAbsent('clean', /manda/i, { recognizes: ['mandaat'], allows: ['mandarin'] });
+    }).toThrow(/"mandarin"/);
   });
 
-  test('slaagt als de toegestane voorbeelden niet matchen', () => {
+  test('passes when the allowed examples do not match', () => {
     expect(() => {
-      expectAbsent('een mandarijn', /\bmanda+te?\b/i, { recognizes: ['mandaat'], allows: ['mandarijn'] });
+      expectAbsent('a mandarin', /\bmanda+te?\b/i, { recognizes: ['mandaat'], allows: ['mandarin'] });
     }).not.toThrow();
   });
 
-  test('faalt zonder voorbeelden, ook als het type omzeild is', () => {
+  test('fails without examples, even when the type is bypassed', () => {
     const leeg = unsafeCast<{ recognizes: readonly [string] }>(
       JSON.parse('{"recognizes":[]}'),
-      'test: een lege lijst via JSON omzeilt het tuple-type',
+      'test: an empty list via JSON bypasses the tuple type',
     );
     expect(() => {
-      expectAbsent('schoon', /mandaat/i, leeg);
-    }).toThrow(/voorbeeld/);
+      expectAbsent('clean', /mandaat/i, leeg);
+    }).toThrow(/example/);
   });
 
-  test('de vlaggen g en y veranderen de uitkomst niet', () => {
+  test('the flags g and y do not change the outcome', () => {
     expect(() => {
       expectAbsent('abc', /x/g, { recognizes: ['x', 'x', 'x'] });
     }).not.toThrow();
     expect(() => {
       expectAbsent('ax', /x/y, { recognizes: ['ax'] });
-    }).toThrow(/vindt "x"/);
+    }).toThrow(/finds "x"/);
   });
 });
 
@@ -67,44 +67,44 @@ function foutnaam(run: () => void): string {
   try {
     run();
   } catch (error) {
-    return error instanceof Error ? error.name : 'geen Error';
+    return error instanceof Error ? error.name : 'no Error';
   }
-  return 'geen fout';
+  return 'no error';
 }
 
-describe('expectAbsent: foutsoort (leerpunt #875)', () => {
-  test('de afwezigheidsfout is een AssertionError en noemt de match', () => {
+describe('expectAbsent: error kind (lesson #875)', () => {
+  test('the absence error is an AssertionError and names the match', () => {
     const run = () => {
       expectAbsent('het taakmandaat geldt', /manda+te?/i, { recognizes: ['mandaat'] });
     };
     expect(foutnaam(run)).toBe('AssertionError');
-    expect(run).toThrow(/vindt "mandaat"/);
+    expect(run).toThrow(/finds "mandaat"/);
   });
 
-  test('een te smal patroon blijft een gewone Error', () => {
+  test('a pattern that is too narrow stays a plain Error', () => {
     expect(
       foutnaam(() => {
-        expectAbsent('schoon', /mandat/i, { recognizes: ['mandaat'] });
+        expectAbsent('clean', /mandat/i, { recognizes: ['mandaat'] });
       }),
     ).toBe('Error');
   });
 
-  test('een te breed patroon blijft een gewone Error', () => {
+  test('a pattern that is too broad stays a plain Error', () => {
     expect(
       foutnaam(() => {
-        expectAbsent('schoon', /manda/i, { recognizes: ['mandaat'], allows: ['mandarijn'] });
+        expectAbsent('clean', /manda/i, { recognizes: ['mandaat'], allows: ['mandarin'] });
       }),
     ).toBe('Error');
   });
 
-  test('zonder voorbeelden blijft een gewone Error', () => {
+  test('without examples stays a plain Error', () => {
     const leeg = unsafeCast<{ recognizes: readonly [string] }>(
       JSON.parse('{"recognizes":[]}'),
-      'test: een lege lijst via JSON omzeilt het tuple-type',
+      'test: an empty list via JSON bypasses the tuple type',
     );
     expect(
       foutnaam(() => {
-        expectAbsent('schoon', /mandaat/i, leeg);
+        expectAbsent('clean', /mandaat/i, leeg);
       }),
     ).toBe('Error');
   });

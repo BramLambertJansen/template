@@ -128,8 +128,8 @@ function expectOneWinner(results: PromiseSettledResult<unknown>[]): void {
   expect(losers.map(reasonOf).map(isLastAdmin)).toStrictEqual([true]);
 }
 
-describe('twee beheerders met verschillende beheerrollen (AC-10a)', () => {
-  test('rollenregister/AC-10a: eigenaar en toezicht degraderen elkaar tegelijk: precies één slaagt, de ander krijgt LAST_ADMIN', async () => {
+describe('two admins with different admin roles (AC-10a)', () => {
+  test('rollenregister/AC-10a: eigenaar and toezicht demote each other at the same time: exactly one succeeds, the other gets LAST_ADMIN', async () => {
     try {
       await registerTestRoles(migrator);
       const [a, b] = await twoBeheerders();
@@ -145,7 +145,7 @@ describe('twee beheerders met verschillende beheerrollen (AC-10a)', () => {
     }
   });
 
-  test('rollenregister/AC-10a: eigenaar en toezicht blokkeren elkaar tegelijk: precies één slaagt, de ander krijgt LAST_ADMIN', async () => {
+  test('rollenregister/AC-10a: eigenaar and toezicht block each other at the same time: exactly one succeeds, the other gets LAST_ADMIN', async () => {
     try {
       await registerTestRoles(migrator);
       const [a, b] = await twoBeheerders();
@@ -162,7 +162,7 @@ describe('twee beheerders met verschillende beheerrollen (AC-10a)', () => {
     }
   });
 
-  test('rollenregister/AC-10a: de ene beheerder degradeert de andere terwijl die hem blokkeert: precies één slaagt', async () => {
+  test('rollenregister/AC-10a: one admin demotes the other while that one blocks them: exactly one succeeds', async () => {
     try {
       await registerTestRoles(migrator);
       const [a, b] = await twoBeheerders();
@@ -179,8 +179,8 @@ describe('twee beheerders met verschillende beheerrollen (AC-10a)', () => {
   });
 });
 
-describe('register_role tegen blokkeren van de laatste admin (AC-10b)', () => {
-  test('rollenregister/AC-10b: register_role(eigenaar, false) en het blokkeren van de laatste admin: precies één slaagt, de ander krijgt LAST_ADMIN', async () => {
+describe('register_role against blocking the last admin (AC-10b)', () => {
+  test('rollenregister/AC-10b: register_role(eigenaar, false) and blocking the last admin: exactly one succeeds, the other gets LAST_ADMIN', async () => {
     try {
       await registerTestRoles(migrator);
       // A: the admin who gets blocked; E: eigenaar, counted. Z: an admin who does not count themselves (deactivated) and
@@ -221,8 +221,8 @@ async function waitForLockWaiters(count: number): Promise<void> {
   }
 }
 
-describe('register_role zonder dragers, open, tegen een toekenning en een degradatie (AC-10c)', () => {
-  test('rollenregister/AC-10c: T1 register_role(eigenaar, false) open, T2 kent eigenaar toe, T3 degradeert de laatste admin: T3 geweigerd met LAST_ADMIN en er blijft een telbare beheerder', async () => {
+describe('register_role without holders, open, against an assignment and a demotion (AC-10c)', () => {
+  test('rollenregister/AC-10c: T1 register_role(eigenaar, false) open, T2 assigns eigenaar, T3 demotes the last admin: T3 refused with LAST_ADMIN and a counted admin remains', async () => {
     let t1: pg.PoolClient | undefined;
     try {
       await registerTestRoles(migrator);

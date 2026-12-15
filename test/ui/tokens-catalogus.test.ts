@@ -23,8 +23,8 @@ const examples = readdirSync(path.join(root, CATALOGUE))
   .map((file) => read(`${CATALOGUE}/${file}`))
   .join('\n');
 
-test('semantische-tokens/AC-20: de color-unie van TokenSwatch is precies de --color-*-verzameling uit @theme', () => {
-  expect(THEME_COLORS, 'de brontest leest index.css').toEqual(
+test('semantische-tokens/AC-20: the color union of TokenSwatch is exactly the --color-* set from @theme', () => {
+  expect(THEME_COLORS, 'the source test reads index.css').toEqual(
     expect.arrayContaining(['primary', 'warning-foreground']),
   );
   expect(existsSync(path.join(root, SWATCH)), SWATCH).toBe(true);
@@ -32,12 +32,12 @@ test('semantische-tokens/AC-20: de color-unie van TokenSwatch is precies de --co
   const literal = (name: string) => new RegExp(`['"]${escape(name)}['"]`).test(source);
   expect(
     THEME_COLORS.filter((name) => !literal(name)),
-    'ontbreekt in de unie',
+    'missing from the union',
   ).toStrictEqual([]);
-  expect(['transparent', 'current'].filter(literal), 'hoort niet in de unie').toStrictEqual([]);
+  expect(['transparent', 'current'].filter(literal), 'does not belong in the union').toStrictEqual([]);
 });
 
-test('semantische-tokens/AC-20: de catalogus heeft precies één letterlijk TokenSwatch-voorbeeld per kleur', () => {
+test('semantische-tokens/AC-20: the catalog has exactly one literal TokenSwatch example per color', () => {
   const colors = [...examples.matchAll(/<TokenSwatch\b[^>]*\bcolor=["']([\w-]+)["']/g)].map((match) => match[1] ?? '');
   expect(colors.toSorted()).toStrictEqual(THEME_COLORS);
 });

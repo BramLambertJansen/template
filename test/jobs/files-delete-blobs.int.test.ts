@@ -101,8 +101,8 @@ afterAll(async () => {
   await Promise.all([jobsPool.end(), migrator.end(), files.cleanup()]);
 });
 
-describe('files.delete-blobs: delete en finish (files/AC-24)', () => {
-  test('files/AC-24: een rij in app.file_deletions: de taak roept delete aan, het object is weg en de rij verdwijnt', async () => {
+describe('files.delete-blobs: delete and finish (files/AC-24)', () => {
+  test('files/AC-24: a row in app.file_deletions: the task calls delete, the object is gone and the row disappears', async () => {
     const key = await enqueue(OLD);
     expect(await exists(key)).toBe(true);
 
@@ -113,7 +113,7 @@ describe('files.delete-blobs: delete en finish (files/AC-24)', () => {
     expect(await rowOf(key)).toBeUndefined();
   });
 
-  test('files/AC-24: een rij waarvan het object al ontbreekt: delete is idempotent en de rij verdwijnt toch', async () => {
+  test('files/AC-24: a row whose object is already missing: delete is idempotent and the row still disappears', async () => {
     const key = await enqueue(OLD);
     await files.storage.delete(key);
 
@@ -123,8 +123,8 @@ describe('files.delete-blobs: delete en finish (files/AC-24)', () => {
   });
 });
 
-describe('files.delete-blobs: een falende delete (files/AC-25)', () => {
-  test('files/AC-25: delete faalt: de rij blijft, attempts stijgt en een volgende run pakt hem pas na claimed_until op', async () => {
+describe('files.delete-blobs: a failing delete (files/AC-25)', () => {
+  test('files/AC-25: delete fails: the row stays, attempts rises and a next run picks it up only after claimed_until', async () => {
     const key = await enqueue(OLD);
     files.control.failDelete = true;
 
@@ -154,7 +154,7 @@ describe('files.delete-blobs: een falende delete (files/AC-25)', () => {
     expect(await rowOf(key)).toBeUndefined();
   });
 
-  test('files/AC-25: elke mislukte poging verhoogt attempts met één', async () => {
+  test('files/AC-25: every failed attempt raises attempts by one', async () => {
     const key = await enqueue(OLD);
     files.control.failDelete = true;
     await runTask();
@@ -169,8 +169,8 @@ describe('files.delete-blobs: een falende delete (files/AC-25)', () => {
   });
 });
 
-describe('files.delete-blobs: twee runners tegelijk (files/AC-26)', () => {
-  test('files/AC-26: twee transacties die tegelijk claimen: de tweede krijgt niets van wat de eerste vasthoudt', async () => {
+describe('files.delete-blobs: two runners at once (files/AC-26)', () => {
+  test('files/AC-26: two transactions that claim at once: the second gets nothing of what the first holds', async () => {
     const mine = [await enqueue(OLD), await enqueue(OLD), await enqueue(OLD)];
     const claimedFirst = gate();
     const release = gate();
@@ -192,13 +192,13 @@ describe('files.delete-blobs: twee runners tegelijk (files/AC-26)', () => {
     release.open();
     const firstResult = await first;
 
-    if (!firstResult.ran || !second.ran) throw new Error('taak overgeslagen');
+    if (!firstResult.ran || !second.ran) throw new Error('task skipped');
     expect(firstResult.value).toStrictEqual(expect.arrayContaining(mine));
     expect(second.value.filter((key) => mine.includes(key))).toStrictEqual([]);
     expect(firstResult.value.filter((key) => second.value.includes(key))).toStrictEqual([]);
   });
 
-  test('files/AC-26: twee runners tegelijk: elk object wordt door precies één runner verwijderd', async () => {
+  test('files/AC-26: two runners at once: every object is deleted by exactly one runner', async () => {
     const mine = [await enqueue(OLD), await enqueue(OLD), await enqueue(OLD), await enqueue(OLD)];
     const slow = meteredService(150);
 
@@ -212,8 +212,8 @@ describe('files.delete-blobs: twee runners tegelijk (files/AC-26)', () => {
   });
 });
 
-describe('files.delete-blobs: de wachttijd van een upload-URL (files/AC-32)', () => {
-  test('files/AC-32: een rij die korter dan uploadUrlTtlSeconds + FILE_DELETION_MARGIN_SECONDS in de wachtrij staat wordt niet geclaimd en delete niet aangeroepen; daarna wel', async () => {
+describe('files.delete-blobs: the wait time of an upload URL (files/AC-32)', () => {
+  test('files/AC-32: a row that has been in the queue for less than uploadUrlTtlSeconds + FILE_DELETION_MARGIN_SECONDS is not claimed and delete is not called; after that it is', async () => {
     const key = await enqueue(0);
     const ageTo = (seconds: number) =>
       migrator.query(
@@ -247,7 +247,7 @@ describe('files.delete-blobs: de wachttijd van een upload-URL (files/AC-32)', ()
     expect(await rowOf(key)).toBeUndefined();
   });
 
-  test('files/AC-32: de grens van app.claim_file_deletions is MAX_FILE_URL_TTL_SECONDS: die waarde slaagt, één meer geeft 22023', async () => {
+  test('files/AC-32: the limit of app.claim_file_deletions is MAX_FILE_URL_TTL_SECONDS: that value succeeds, one more gives 22023', async () => {
     const sqlstateOf = (error: unknown): string | undefined => {
       const direct = z.object({ code: z.string() }).safeParse(error);
       if (direct.success) return direct.data.code;
@@ -258,23 +258,23 @@ describe('files.delete-blobs: de wachttijd van een upload-URL (files/AC-32)', ()
       withJob({ name: 'test.claim-grens', key: 4103 }, async (tx) => {
         await tx.execute(sql`select app.claim_file_deletions(1, ${seconds})`);
         // Roll back: the probe must not claim a row of someone else.
-        throw new Error('terugdraaien');
+        throw new Error('roll back');
       }).catch((caught: unknown) => caught);
 
     const atLimit = await claimWith(MAX_FILE_URL_TTL_SECONDS);
     const overLimit = await claimWith(MAX_FILE_URL_TTL_SECONDS + 1);
 
-    expect(atLimit).toMatchObject({ message: 'terugdraaien' });
+    expect(atLimit).toMatchObject({ message: 'roll back' });
     expect(sqlstateOf(overLimit)).toBe('22023');
   });
 });
 
-describe('files.delete-blobs: accountverwijdering (files/AC-28)', () => {
-  test('files/AC-28: bij het verwijderen van better_auth."user" staan al zijn sleutels in de wachtrij en na één run bestaan de objecten niet meer', async () => {
+describe('files.delete-blobs: account deletion (files/AC-28)', () => {
+  test('files/AC-28: on deleting better_auth."user" all its keys are in the queue and after one run the objects no longer exist', async () => {
     const userId = `fdb-${randomUUID()}`;
     userIds.push(userId);
     await migrator.query(
-      `insert into better_auth."user" (id, name, email, "emailVerified") values ($1, 'Gebruiker FDB', $2, true)`,
+      `insert into better_auth."user" (id, name, email, "emailVerified") values ($1, 'User FDB', $2, true)`,
       [userId, `${userId}@test.local`],
     );
     // As owner, with FORCE temporarily off (like db/tests/schrijfbaarheid.sql): the authorised way is the route, here the
@@ -322,20 +322,20 @@ describe('files.delete-blobs: accountverwijdering (files/AC-28)', () => {
   });
 });
 
-describe('files.delete-blobs: registratie (files/AC-29)', () => {
-  test('files/AC-29: zonder adapter registreert de app de taak files.delete-blobs niet', () => {
+describe('files.delete-blobs: registration (files/AC-29)', () => {
+  test('files/AC-29: without an adapter the app does not register the task files.delete-blobs', () => {
     expect(appJobs({ files: undefined }).map((job) => job.name)).not.toContain(TASK);
     expect(appJobs({ files: createFileService(undefined) }).map((job) => job.name)).not.toContain(TASK);
   });
 
-  test('files/AC-29: met een adapter registreert de app files.delete-blobs, met een taaknummer vanaf 100', () => {
+  test('files/AC-29: with an adapter the app registers files.delete-blobs, with a task number from 100', () => {
     const registered = appJobs({ files: metered.service }).filter((job) => job.name === TASK);
 
     expect(registered).toHaveLength(1);
     expect(registered[0]?.key).toBeGreaterThanOrEqual(MIN_APP_JOB_KEY);
   });
 
-  test('files/AC-29: zonder adapter doet een ronde niets: geen delete, de rij blijft', async () => {
+  test('files/AC-29: without an adapter a round does nothing: no delete, the row stays', async () => {
     const key = await enqueue(OLD);
 
     await runJobsOnce({

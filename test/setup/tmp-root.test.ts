@@ -31,7 +31,7 @@ async function loadSetup(): Promise<unknown> {
   }
 }
 
-test('AC-1: os.tmpdir() ligt in een per-run vitest-run-hoofdmap direct onder de tmpdir van de aanroeper', () => {
+test('AC-1: os.tmpdir() lies in a per-run vitest run root directly under the tmpdir of the caller', () => {
   const root = runRootOf(tmpdir());
 
   expect(root, `tmpdir() = ${tmpdir()}`).toBeDefined();
@@ -41,7 +41,7 @@ test('AC-1: os.tmpdir() ligt in een per-run vitest-run-hoofdmap direct onder de 
   expect(runRootOf(path.dirname(root))).toBeUndefined();
 });
 
-test('AC-2: een kindproces ziet dezelfde per-run hoofdmap als tmpdir', () => {
+test('AC-2: a child process sees the same per-run root as tmpdir', () => {
   const child = spawnSync(process.execPath, ['-e', "console.log(require('node:os').tmpdir())"], {
     env: process.env,
     encoding: 'utf8',
@@ -49,21 +49,21 @@ test('AC-2: een kindproces ziet dezelfde per-run hoofdmap als tmpdir', () => {
 
   expect(child.status).toBe(0);
   const childTmp = child.stdout.trim();
-  expect(runRootOf(childTmp), `kind-tmpdir = ${childTmp}`).toBeDefined();
+  expect(runRootOf(childTmp), `child tmpdir = ${childTmp}`).toBeDefined();
   expect(runRootOf(childTmp)).toBe(runRootOf(tmpdir()));
 });
 
-test('AC-3: setup maakt één vitest-run-map en teardown verwijdert alleen die', async () => {
+test('AC-3: setup makes one vitest run directory and teardown removes only that one', async () => {
   const savedTmpdir = process.env['TMPDIR'];
   const base = mkdtempSync(path.join(tmpdir(), 'tmp-root-test-'));
-  const neighbour = path.join(base, 'niet-van-de-setup');
+  const neighbour = path.join(base, 'not-from-the-setup');
   mkdirSync(neighbour);
-  writeFileSync(path.join(neighbour, 'blijft.txt'), 'blijft');
+  writeFileSync(path.join(neighbour, 'stays.txt'), 'stays');
 
   try {
     process.env['TMPDIR'] = base;
     const setup = await loadSetup();
-    expect(setup, 'default export van test/setup/tmp-root.ts').toBeTypeOf('function');
+    expect(setup, 'default export of test/setup/tmp-root.ts').toBeTypeOf('function');
     if (!isCallable(setup)) return;
 
     const teardown = await setup();
@@ -71,15 +71,15 @@ test('AC-3: setup maakt één vitest-run-map en teardown verwijdert alleen die',
     expect(runDirs).toHaveLength(1);
     const runRoot = path.join(base, runDirs[0] ?? '');
     expect(process.env['TMPDIR']).toBe(runRoot);
-    mkdirSync(path.join(runRoot, 'sub', 'dieper'), { recursive: true });
+    mkdirSync(path.join(runRoot, 'sub', 'deeper'), { recursive: true });
 
-    expect(teardown, 'setup geeft een teardown terug').toBeTypeOf('function');
+    expect(teardown, 'setup returns a teardown').toBeTypeOf('function');
     if (!isCallable(teardown)) return;
     await teardown();
 
     expect(existsSync(runRoot)).toBe(false);
-    expect(existsSync(path.join(neighbour, 'blijft.txt'))).toBe(true);
-    expect(readdirSync(base)).toStrictEqual(['niet-van-de-setup']);
+    expect(existsSync(path.join(neighbour, 'stays.txt'))).toBe(true);
+    expect(readdirSync(base)).toStrictEqual(['not-from-the-setup']);
   } finally {
     if (savedTmpdir === undefined) delete process.env['TMPDIR'];
     else process.env['TMPDIR'] = savedTmpdir;

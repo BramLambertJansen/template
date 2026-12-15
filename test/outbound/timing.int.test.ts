@@ -36,14 +36,14 @@ async function upstreamCode(promise: Promise<unknown>): Promise<string> {
     () => null,
     (reason: unknown) => reason,
   );
-  if (!(error instanceof AppError)) throw new Error(`verwacht een AppError, kreeg ${String(error)}`);
+  if (!(error instanceof AppError)) throw new Error(`expected an AppError, got ${String(error)}`);
   expect(error.cause).toBeUndefined();
   return error.code;
 }
 
-describe('uitgaande-client/AC-1: time-out per poging', () => {
-  test('uitgaande-client/AC-1: GET met timeoutMs 300, maxAttempts 1 en 2 s vertraging geeft UPSTREAM_TIMEOUT binnen 300–1000 ms na 1 aanroep', async () => {
-    const partner = await partnerWith({ 'GET /items': { status: 200, json: { id: 'laat' }, delayMs: 2000 } });
+describe('uitgaande-client/AC-1: timeout per attempt', () => {
+  test('uitgaande-client/AC-1: GET with timeoutMs 300, maxAttempts 1 and 2 s delay gives UPSTREAM_TIMEOUT within 300–1000 ms after 1 call', async () => {
+    const partner = await partnerWith({ 'GET /items': { status: 200, json: { id: 'late' }, delayMs: 2000 } });
     const client = createOutboundClient(configFor(partner, { timeoutMs: 300, maxAttempts: 1 }));
     const started = performance.now();
 
@@ -57,10 +57,10 @@ describe('uitgaande-client/AC-1: time-out per poging', () => {
   });
 });
 
-describe('time-out geldt ook voor de body (spec uitgaande-client, Herhalen)', () => {
-  test('een body die blijft hangen: bodyDelayMs 2000 met timeoutMs 300 en maxAttempts 1 geeft UPSTREAM_TIMEOUT binnen 1000 ms', async () => {
+describe('the timeout applies to the body too (spec uitgaande-client, Retry)', () => {
+  test('a body that hangs: bodyDelayMs 2000 with timeoutMs 300 and maxAttempts 1 gives UPSTREAM_TIMEOUT within 1000 ms', async () => {
     const partner = await partnerWith({
-      'GET /items': { status: 200, json: { id: 'traag' }, bodyDelayMs: 2000 },
+      'GET /items': { status: 200, json: { id: 'slow' }, bodyDelayMs: 2000 },
     });
     const client = createOutboundClient(configFor(partner, { timeoutMs: 300, maxAttempts: 1 }));
     const started = performance.now();
@@ -73,8 +73,8 @@ describe('time-out geldt ook voor de body (spec uitgaande-client, Herhalen)', ()
   });
 });
 
-describe('uitgaande-client/AC-2: het budget begrenst de pogingen', () => {
-  test('uitgaande-client/AC-2: elke 503 na 900 ms met budget 1500 geeft hooguit 2 aanroepen, binnen 1800 ms, UPSTREAM_TIMEOUT', async () => {
+describe('uitgaande-client/AC-2: the budget bounds the attempts', () => {
+  test('uitgaande-client/AC-2: every 503 after 900 ms with budget 1500 gives at most 2 calls, within 1800 ms, UPSTREAM_TIMEOUT', async () => {
     const partner = await partnerWith({ 'GET /items': { status: 503, delayMs: 900 } });
     const client = createOutboundClient(configFor(partner, { timeoutMs: 1000, budgetMs: 1500, maxAttempts: 3 }));
     const started = performance.now();
@@ -87,11 +87,11 @@ describe('uitgaande-client/AC-2: het budget begrenst de pogingen', () => {
   });
 });
 
-describe('uitgaande-client/AC-4: POST met sleutel na een time-out', () => {
-  test('uitgaande-client/AC-4: eerst een time-out, dan 201: slaagt na 2 aanroepen met dezelfde Idempotency-Key', async () => {
+describe('uitgaande-client/AC-4: POST with a key after a timeout', () => {
+  test('uitgaande-client/AC-4: first a timeout, then 201: succeeds after 2 calls with the same Idempotency-Key', async () => {
     const partner = await partnerWith({
       'POST /orders': [
-        { status: 201, json: { id: 'te-laat' }, delayMs: 1500 },
+        { status: 201, json: { id: 'too-late' }, delayMs: 1500 },
         { status: 201, json: { id: 'o-1' } },
       ],
     });
@@ -134,19 +134,19 @@ describe('uitgaande-client/AC-5: Retry-After', () => {
     // attempt 1 (locally a few ms, the first response has no delay). So it can never be smaller than the wait time; the
     // limit of 1000 ms from the spec applies without a margin.
     const [first, second] = partner.requests;
-    if (first === undefined || second === undefined) throw new Error('twee verzoeken verwacht');
+    if (first === undefined || second === undefined) throw new Error('two requests expected');
     return second.at - first.at;
   }
 
-  test('uitgaande-client/AC-5: 429 met Retry-After 1, dan 200: de tweede aanroep start ten minste 1000 ms later', async () => {
+  test('uitgaande-client/AC-5: 429 with Retry-After 1, then 200: the second call starts at least 1000 ms later', async () => {
     expect(await gapAfter('1')).toBeGreaterThanOrEqual(1000);
   });
 
-  test('uitgaande-client/AC-5: 429 met een HTTP-datum 2 s vooruit: ten minste 1000 ms', async () => {
+  test('uitgaande-client/AC-5: 429 with an HTTP date 2 s ahead: at least 1000 ms', async () => {
     expect(await gapAfter(new Date(Date.now() + 2000).toUTCString())).toBeGreaterThanOrEqual(1000);
   });
 
-  test('uitgaande-client/AC-5: 429 met Retry-After soon: de backoff geldt (hooguit 200 ms voor de eerste herhaling)', async () => {
+  test('uitgaande-client/AC-5: 429 with Retry-After soon: the backoff applies (at most 200 ms for the first retry)', async () => {
     expect(await gapAfter('soon')).toBeLessThan(1000);
   });
 });

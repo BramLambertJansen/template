@@ -14,7 +14,7 @@ async function blocked() {
   return account;
 }
 
-test('get-session geeft voor een geblokkeerd account geen sessie of token terug en wist de cookie', async () => {
+test('get-session returns no session or token for a blocked account and clears the cookie', async () => {
   const account = await blocked();
   const response = await account.browser.get('/api/auth/get-session');
   expect(response.status).toBe(200);
@@ -23,7 +23,7 @@ test('get-session geeft voor een geblokkeerd account geen sessie of token terug 
   expect(await t.sessionsOf(account.userId)).toHaveLength(0);
 });
 
-test('een geblokkeerde sessie kan het wachtwoord niet meer wijzigen via Better Auth', async () => {
+test('a blocked session can no longer change the password via Better Auth', async () => {
   const account = await blocked();
   const response = await account.browser.post('/api/auth/change-password', {
     currentPassword: PASSWORD,
@@ -36,7 +36,7 @@ test('een geblokkeerde sessie kan het wachtwoord niet meer wijzigen via Better A
   await expect(t.signIn(account.email, PASSWORD)).resolves.toBeDefined();
 });
 
-test('ook een pluginroute weigert de sessie wanneer de opruiming nog steeds faalt', async () => {
+test('a plugin route also refuses the session while the cleanup still fails', async () => {
   const account = await blocked();
   const lock = await t.migrator.connect();
   try {
@@ -58,7 +58,7 @@ test('ook een pluginroute weigert de sessie wanneer de opruiming nog steeds faal
   }
 }, 20000);
 
-test('get-session verlengt een absoluut verlopen sessie niet en geeft null terug', async () => {
+test('get-session does not extend an absolutely expired session and returns null', async () => {
   const account = await t.account('user');
   const [session] = await t.sessionsOf(account.userId);
   await t.ageSession(session?.token ?? '', SESSION_ABSOLUTE_SECONDS + 1);
@@ -69,7 +69,7 @@ test('get-session verlengt een absoluut verlopen sessie niet en geeft null terug
   expect(await t.sessionsOf(account.userId)).toHaveLength(0);
 });
 
-test('een absoluut verlopen sessie kan geen TOTP inschrijven', async () => {
+test('an absolutely expired session cannot enroll TOTP', async () => {
   const account = await t.account('user');
   const [session] = await t.sessionsOf(account.userId);
   await t.ageSession(session?.token ?? '', SESSION_ABSOLUTE_SECONDS + 1);
@@ -78,7 +78,7 @@ test('een absoluut verlopen sessie kan geen TOTP inschrijven', async () => {
   expect(await response.json()).toMatchObject({ code: 'UNAUTHENTICATED' });
 });
 
-test('een geldige sessie kan de directe auth-routes blijven gebruiken en uitloggen', async () => {
+test('a valid session can keep using the direct auth routes and sign out', async () => {
   const account = await t.account('user');
   const response = await account.browser.get('/api/auth/get-session');
   expect(response.status).toBe(200);
@@ -88,7 +88,7 @@ test('een geldige sessie kan de directe auth-routes blijven gebruiken en uitlogg
   expect(await t.sessionsOf(account.userId)).toHaveLength(0);
 });
 
-test('opnieuw inloggen op een ander account blijft mogelijk met een oude geblokkeerde cookie', async () => {
+test('signing in again to another account stays possible with an old blocked cookie', async () => {
   const previous = await blocked();
   const next = await t.account('user');
   const response = await previous.browser.post('/api/auth/sign-in/email', { email: next.email, password: PASSWORD });
@@ -97,7 +97,7 @@ test('opnieuw inloggen op een ander account blijft mogelijk met een oude geblokk
   expect(await session.json()).toMatchObject({ user: { id: next.userId } });
 });
 
-test('get-session blijft null geven als de sessierij nog niet kan worden verwijderd', async () => {
+test('get-session keeps returning null while the session row cannot be deleted yet', async () => {
   const account = await blocked();
   const lock = await t.migrator.connect();
   try {

@@ -80,8 +80,8 @@ function valuePattern(value: string): RegExp {
 
 const roles = parseRoles(SQL);
 
-describe('db/init/01-roles.sql wordt gelezen', () => {
-  test('jobs/AC-18: de parser vindt alle rollen, ook app_jobs, met hun timeouts', () => {
+describe('db/init/01-roles.sql is read', () => {
+  test('jobs/AC-18: the parser finds all roles, also app_jobs, with their timeouts', () => {
     expect(roles.map((role) => role.name)).toEqual(
       expect.arrayContaining([
         'app_migrator',
@@ -110,16 +110,16 @@ describe('docs/operations/rollen.md', () => {
     }
   })();
 
-  test('jobs/AC-18: het runbook bestaat', () => {
-    expect(runbook, `${RUNBOOK_PATH} ontbreekt`).not.toBeNull();
+  test('jobs/AC-18: the runbook exists', () => {
+    expect(runbook, `${RUNBOOK_PATH} is missing`).not.toBeNull();
   });
 
   test.each(roles.map((role) => [role.name, role] as const))(
-    'jobs/AC-18: noemt rol %s met dezelfde attributen en instellingen als 01-roles.sql',
+    'jobs/AC-18: names role %s with the same attributes and settings as 01-roles.sql',
     (name, role) => {
       const chunk = runbook === null ? '' : chunkFor(runbook, name);
 
-      expect(chunk, `rol ${name} komt niet voor in ${RUNBOOK_PATH}`).not.toBe('');
+      expect(chunk, `role ${name} does not occur in ${RUNBOOK_PATH}`).not.toBe('');
       for (const attribute of role.attributes) {
         expect(chunk.toLowerCase(), `${name}: ${attribute}`).toMatch(new RegExp(`(?<![a-z])${attribute}(?![a-z])`));
       }

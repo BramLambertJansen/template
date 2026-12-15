@@ -50,7 +50,7 @@ function usesToken(output: string, body: string, token: string): boolean {
 }
 
 describe('semantische-tokens 3b: status', () => {
-  test('semantische-tokens/AC-9: semantic.css definieert de statustokens in licht en donker als var(--p-…), en de statusklassen bestaan', async () => {
+  test('semantische-tokens/AC-9: semantic.css defines the status tokens in light and dark as var(--p-…), and the status classes exist', async () => {
     const source = read('src/core/web/styles/semantic.css');
     const expected = {
       light: {
@@ -86,15 +86,15 @@ describe('semantische-tokens 3b: status', () => {
     const output = await compileApp(classes.map(([className]) => className));
     const wrong = classes
       .filter(([className, token]) => !usesToken(output, rule(output, className) ?? '', token))
-      .map(([className]) => `${className}: ${(rule(output, className) ?? 'geen regel').trim()}`);
+      .map(([className]) => `${className}: ${(rule(output, className) ?? 'no rule').trim()}`);
     expect(wrong).toStrictEqual([]);
   });
 });
 
 const LAYERS = ['sticky', 'dropdown', 'overlay', 'modal', 'toast'] as const;
 
-describe('semantische-tokens 3b: lagen', () => {
-  test('semantische-tokens/AC-13: components.css definieert de vijf lagen strikt oplopend, en z-<laag> gebruikt het token', async () => {
+describe('semantische-tokens 3b: layers', () => {
+  test('semantische-tokens/AC-13: components.css defines the five layers strictly ascending, and z-<layer> uses the token', async () => {
     const values = declarations(read('src/core/web/styles/components.css'), ':root');
     const layers = LAYERS.map((layer) => values.get(`--layer-${layer}`));
     expect(layers).toStrictEqual(['10', '20', '30', '40', '50']);
@@ -104,13 +104,13 @@ describe('semantische-tokens 3b: lagen', () => {
     const output = await compileApp(LAYERS.map((layer) => `z-${layer}`));
     const wrong = LAYERS.filter(
       (layer) => !usesToken(output, rule(output, `z-${layer}`) ?? '', `--layer-${layer}`),
-    ).map((layer) => `z-${layer}: ${(rule(output, `z-${layer}`) ?? 'geen regel').trim()}`);
+    ).map((layer) => `z-${layer}: ${(rule(output, `z-${layer}`) ?? 'no rule').trim()}`);
     expect(wrong).toStrictEqual([]);
   });
 });
 
-describe('semantische-tokens 3b: beweging', () => {
-  test('semantische-tokens/AC-14: duur- en easingklassen en transition-colors gebruiken --motion-*; ease-in en ease-in-out bestaan niet', async () => {
+describe('semantische-tokens 3b: motion', () => {
+  test('semantische-tokens/AC-14: duration and easing classes and transition-colors use --motion-*; ease-in and ease-in-out do not exist', async () => {
     const output = await compileApp([
       'duration-fast',
       'duration-normal',
@@ -129,7 +129,7 @@ describe('semantische-tokens 3b: beweging', () => {
     const wrong = expected
       .filter(([className, token]) => !usesToken(output, rule(output, className) ?? '', token))
       .map(
-        ([className, token]) => `${className}: mist ${token} in ${(rule(output, className) ?? 'geen regel').trim()}`,
+        ([className, token]) => `${className}: missing ${token} in ${(rule(output, className) ?? 'no rule').trim()}`,
       );
     expect(wrong).toStrictEqual([]);
 
@@ -149,8 +149,8 @@ function walk(dir: string): string[] {
   });
 }
 
-describe('semantische-tokens 3b: geen kale lagen of duren in de kit', () => {
-  test('semantische-tokens/AC-15: geen z-/duration-/ease-/delay-getal in de kit, wel de tokenklassen op de genoemde plekken', () => {
+describe('semantische-tokens 3b: no bare layers or durations in the kit', () => {
+  test('semantische-tokens/AC-15: no z-/duration-/ease-/delay- number in the kit, but the token classes in the named places', () => {
     expect(
       [
         'focus:z-50',
@@ -186,7 +186,7 @@ describe('semantische-tokens 3b: geen kale lagen of duren in de kit', () => {
     };
     const missing = Object.entries(required).flatMap(([file, classes]) => {
       const tokens = new Set(classTokens(read(file)));
-      return classes.filter((className) => !tokens.has(className)).map((className) => `${file}: mist ${className}`);
+      return classes.filter((className) => !tokens.has(className)).map((className) => `${file}: missing ${className}`);
     });
     expect(missing).toStrictEqual([]);
   });

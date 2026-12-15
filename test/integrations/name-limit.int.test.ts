@@ -25,23 +25,23 @@ afterAll(async () => {
 
 // Runs one statement in a savepoint; returns 'ok' or the sqlstate.
 async function stateOf(statement: string, values: unknown[], role?: string): Promise<string> {
-  await client.query('savepoint poging');
+  await client.query('savepoint attempt');
   try {
     if (role !== undefined) await client.query(`set local role ${role}`);
     await client.query(statement, values);
     return 'ok';
   } catch (error) {
-    return error instanceof Error && 'code' in error && typeof error.code === 'string' ? error.code : 'onbekend';
+    return error instanceof Error && 'code' in error && typeof error.code === 'string' ? error.code : 'unknown';
   } finally {
-    await client.query('rollback to savepoint poging');
+    await client.query('rollback to savepoint attempt');
   }
 }
 
 const atLimit = 'a'.repeat(INTEGRATION_NAME_MAX_LENGTH);
 const overLimit = 'a'.repeat(INTEGRATION_NAME_MAX_LENGTH + 1);
 
-describe('limits.ts en de CHECK van app.integration_switches', () => {
-  test('de CHECK op name noemt INTEGRATION_NAME_MAX_LENGTH', async () => {
+describe('limits.ts and the CHECK of app.integration_switches', () => {
+  test('the CHECK on name names INTEGRATION_NAME_MAX_LENGTH', async () => {
     const { rows } = await client.query<{ def: string }>(
       "select pg_get_constraintdef(oid) as def from pg_constraint where conrelid = 'app.integration_switches'::regclass and contype = 'c'",
     );
@@ -51,14 +51,14 @@ describe('limits.ts en de CHECK van app.integration_switches', () => {
     );
   });
 
-  test('een naam van precies INTEGRATION_NAME_MAX_LENGTH tekens past in de tabel, één teken meer faalt met 23514', async () => {
+  test('a name of exactly INTEGRATION_NAME_MAX_LENGTH characters fits in the table, one character more fails with 23514', async () => {
     const insert = 'insert into app.integration_switches (name, enabled) values ($1, true)';
 
     expect(await stateOf(insert, [atLimit], 'app_definer')).toBe('ok');
     expect(await stateOf(insert, [overLimit], 'app_definer')).toBe('23514');
   });
 
-  test('app.set_integration_enabled: precies de grens mag, één teken meer is 22023', async () => {
+  test('app.set_integration_enabled: exactly the limit is allowed, one character more is 22023', async () => {
     const call = 'select app.set_integration_enabled($1, true)';
 
     expect(await stateOf(call, [atLimit])).toBe('ok');
