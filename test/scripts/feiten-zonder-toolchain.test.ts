@@ -7,7 +7,7 @@ import { afterAll, describe, expect, test } from 'vitest';
 // `hoofdstuk` and `pad` load no dependencies: they also work when the toolchain preflight fails (pnpm is missing), so
 // an agent can read the rulebook and the path table while the owner repairs the toolchain. The other sections do stop.
 const REPO = path.join(import.meta.dirname, '../..');
-const leeg = mkdtempSync(path.join(tmpdir(), 'zonder-pnpm-'));
+const leeg = mkdtempSync(path.join(tmpdir(), 'without-pnpm-'));
 afterAll(() => {
   rmSync(leeg, { recursive: true, force: true });
 });
@@ -21,21 +21,21 @@ function feiten(...args: string[]) {
   });
 }
 
-describe('feiten.mjs zonder werkende toolchain', () => {
-  test('een gewone sectie stopt met de toolchainmelding', () => {
+describe('feiten.mjs without a working toolchain', () => {
+  test('an ordinary section stops with the toolchain message', () => {
     const uit = feiten('specs');
     expect(uit.status).toBe(1);
     expect(uit.stderr).toContain('✗ toolchain missing');
   });
 
-  test('hoofdstuk drukt het hoofdstuk af', () => {
+  test('hoofdstuk prints the chapter', () => {
     const uit = feiten('hoofdstuk', '10');
     expect(uit.status).toBe(0);
     expect(uit.stdout).toContain('## 10.');
     expect(uit.stderr).not.toContain('toolchain missing');
   });
 
-  test('pad drukt het niveau af', () => {
+  test('pad prints the level', () => {
     const uit = feiten('pad', 'notities.md');
     expect(uit.status).toBe(0);
     expect(uit.stdout).toContain('notities.md: schrijven vrij (standaard), besluit eigenaar (standaard)');

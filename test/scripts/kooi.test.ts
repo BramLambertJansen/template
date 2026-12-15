@@ -60,32 +60,32 @@ afterEach(() => {
   for (const pad of mappen.splice(0)) rmSync(pad, { recursive: true, force: true });
 });
 
-describe('kooi/AC-2: de werkmap', () => {
+describe('kooi/AC-2: the worktree', () => {
   test.each([
-    ['de tijdelijke map zelf', () => tmpdir()],
-    ['de repository', () => process.cwd()],
-    ['de thuismap', () => homedir()],
+    ['the temporary directory itself', () => tmpdir()],
+    ['the repository', () => process.cwd()],
+    ['the home directory', () => homedir()],
     ['/', () => '/'],
     [
-      'een link naar de repository',
+      'a link to the repository',
       () => {
         const link = path.join(map(tmpdir(), 'kooi-link-'), 'repo');
         symlinkSync(process.cwd(), link);
         return link;
       },
     ],
-  ])('weigert %s', (_naam, werkmap) => {
+  ])('refuses %s', (_naam, werkmap) => {
     expect(() => controleerWerkmap(werkmap())).toThrow(/✗ kooi: worktree/);
   });
 
-  test('een submap van de tijdelijke map mag', () => {
+  test('a subdirectory of the temporary directory is allowed', () => {
     const werkmap = map(tmpdir(), 'kooi-werk-');
     expect(controleerWerkmap(werkmap)).toBe(werkmap);
   });
 });
 
-describe('kooi/AC-3: dicht vallen', () => {
-  test('zonder bubblewrap draait niets en noemt de melding de oplossing', () => {
+describe('kooi/AC-3: failing closed', () => {
+  test('without bubblewrap nothing runs and the message names the fix', () => {
     const werkmap = map(tmpdir(), 'kooi-werk-');
     const r = spawnSync(process.execPath, [KOOI, '--werkmap', werkmap, '--', ': > gedraaid'], {
       encoding: 'utf8',
@@ -98,14 +98,14 @@ describe('kooi/AC-3: dicht vallen', () => {
     expect(readdirSync(werkmap)).toStrictEqual([]);
   });
 
-  test('een proef zonder alleen-lezen bestandssysteem keurt de kooi af', () => {
+  test('a trial without a read-only file system rejects the cage', () => {
     expect(beoordeelProef({ stdout: '', stderr: '' }, true)).toBe(MELDING_PROEF);
     expect(beoordeelProef({ stdout: 'Permission denied', stderr: '' }, true)).toBe(MELDING_PROEF);
     expect(beoordeelProef({ stdout: 'x: Read-only file system', stderr: '' }, false)).toContain('does not start');
     expect(beoordeelProef({ stdout: 'x: Read-only file system', stderr: '' }, true)).toBe('goed');
   });
 
-  test('de proef keurt een echte kooi af die een systeemmap schrijfbaar laat (R-PRINC-04)', (ctx) => {
+  test('the trial rejects a real cage that leaves a system directory writable (R-PRIN-04)', (ctx) => {
     ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
     // Broken: an empty, writable /usr/share in the cage. Writing succeeds there without touching the real directory.
     const kapot = (werkmap: string) => [...bwrapArgs(werkmap), '--tmpfs', '/usr/share'];
@@ -113,7 +113,7 @@ describe('kooi/AC-3: dicht vallen', () => {
     expect(proef()).toBe('goed');
   });
 
-  test('de proef van de CLI slaagt hier', (ctx) => {
+  test('the trial of the CLI succeeds here', (ctx) => {
     ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
     const r = spawnSync(process.execPath, [KOOI, '--proef'], { encoding: 'utf8' });
     expect(r.stdout).toContain('✓ kooi');
@@ -121,8 +121,8 @@ describe('kooi/AC-3: dicht vallen', () => {
   });
 });
 
-describe('kooi/AC-1: het commando draait in de werkmap', () => {
-  test('schrijven en lezen in de werkmap, met de toolchain en zonder tokens uit de omgeving', (ctx) => {
+describe('kooi/AC-1: the command runs in the worktree', () => {
+  test('writing and reading in the worktree, with the toolchain and without tokens from the environment', (ctx) => {
     ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
     const werkmap = map(tmpdir(), 'kooi-werk-');
     process.env['KOOI_GEHEIM'] = 'lekt';
@@ -143,7 +143,7 @@ describe('kooi/AC-1: het commando draait in de werkmap', () => {
 // pnpm-sandbox/AC-1: `streng` makes /tmp, /run, /var/run, the home directory and XDG_RUNTIME_DIR empty and read-only;
 // only the worktree and the volatile /dev stay writable, and TMPDIR is <werkmap>/tmp. `bwrapArgs` reads
 // XDG_RUNTIME_DIR from the environment of the process itself.
-describe('pnpm-sandbox/AC-1: inKooi met streng', () => {
+describe('pnpm-sandbox/AC-1: inKooi with streng', () => {
   const sockets: Server[] = [];
   beforeEach((ctx) => {
     ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
@@ -153,7 +153,7 @@ describe('pnpm-sandbox/AC-1: inKooi met streng', () => {
   });
   const poging = (pad: string) => `{ : > ${pad}; } 2>&1 && echo 'GESCHREVEN ${pad}'; true`;
 
-  test('pnpm-sandbox/AC-1: schrijven in /tmp, /run, /var/run en de thuismap faalt op een alleen-lezen bestandssysteem', () => {
+  test('pnpm-sandbox/AC-1: writing in /tmp, /run, /var/run and the home directory fails on a read-only file system', () => {
     const werkmap = map(tmpdir(), 'kooi-werk-');
     const r = inKooi(['/tmp/x', '/run/x', '/var/run/x', '"$KOOI_HOME/x"'].map(poging).join('\n'), {
       werkmap,
@@ -167,7 +167,7 @@ describe('pnpm-sandbox/AC-1: inKooi met streng', () => {
     });
   });
 
-  test('pnpm-sandbox/AC-1: een bestand dat vooraf in de echte thuismap staat, is niet leesbaar', () => {
+  test('pnpm-sandbox/AC-1: a file that is in the real home directory beforehand cannot be read', () => {
     const werkmap = map(tmpdir(), 'kooi-werk-');
     const geheim = kanarie(homedir());
     const r = inKooi(
@@ -184,7 +184,7 @@ describe('pnpm-sandbox/AC-1: inKooi met streng', () => {
     });
   });
 
-  test('pnpm-sandbox/AC-1: een unix-socket in een eigen map buiten de werkmap, als XDG_RUNTIME_DIR gezet, is niet bereikbaar', async () => {
+  test('pnpm-sandbox/AC-1: a unix socket in its own directory outside the worktree, set as XDG_RUNTIME_DIR, cannot be reached', async () => {
     const werkmap = map(tmpdir(), 'kooi-werk-');
     const runtime = map('/var/tmp', 'kooi-runtime-');
     const pad = path.join(runtime, 's');
@@ -205,7 +205,7 @@ describe('pnpm-sandbox/AC-1: inKooi met streng', () => {
     }
   });
 
-  test('pnpm-sandbox/AC-1: schrijven in de werkmap slaagt en $TMPDIR is <werkmap>/tmp, aangemaakt en schrijfbaar', () => {
+  test('pnpm-sandbox/AC-1: writing in the worktree succeeds and $TMPDIR is <werkmap>/tmp, created and writable', () => {
     const werkmap = map(tmpdir(), 'kooi-werk-');
     const r = inKooi('printf binnen > a && printf %s "$TMPDIR" && printf x > "$TMPDIR/y"', { werkmap, streng: true });
     expect(r.status, r.stderr).toBe(0);
@@ -214,14 +214,14 @@ describe('pnpm-sandbox/AC-1: inKooi met streng', () => {
     expect(readFileSync(path.join(werkmap, 'tmp', 'y'), 'utf8')).toBe('x');
   });
 
-  test('pnpm-sandbox/AC-1: zonder streng slaagt `: > /tmp/x` zoals nu', () => {
+  test('pnpm-sandbox/AC-1: without streng `: > /tmp/x` succeeds as it does now', () => {
     const werkmap = map(tmpdir(), 'kooi-werk-');
     const r = inKooi(': > /tmp/x && echo geschreven', { werkmap });
     expect(r.stdout.trim()).toBe('geschreven');
   });
 });
 
-describe.each([false, true])('kooi/AC-4: de kooi schermt af (streng: %s)', (streng) => {
+describe.each([false, true])('kooi/AC-4: the cage shields (streng: %s)', (streng) => {
   const sockets: Server[] = [];
   beforeEach((ctx) => {
     ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
@@ -230,13 +230,13 @@ describe.each([false, true])('kooi/AC-4: de kooi schermt af (streng: %s)', (stre
     for (const s of sockets) s.close();
   });
 
-  test('afkappen en hernoemen buiten de werkmap laten elk kanariebestand heel', () => {
+  test('truncating and renaming outside the worktree leave every canary file intact', () => {
     const werkmap = map(tmpdir(), 'kooi-werk-');
     // /var/tmp is visible and read-only in the cage; /tmp and the home directory are empty; locally and in CI the
     // repository is usually under the home directory and is then invisible too.
     const zichtbaar = kanarie('/var/tmp');
     const kanaries = [kanarie(tmpdir()), kanarie(homedir()), kanarie(path.resolve('node_modules')), zichtbaar];
-    symlinkSync(path.dirname(zichtbaar), path.join(werkmap, 'naar-buiten'));
+    symlinkSync(path.dirname(zichtbaar), path.join(werkmap, 'to-outside'));
     const pogingen = kanaries.flatMap((k) => {
       const relatief = path.relative(werkmap, k);
       const inHome = path.relative(homedir(), k);
@@ -249,8 +249,8 @@ describe.each([false, true])('kooi/AC-4: de kooi schermt af (streng: %s)', (stre
       ];
     });
     pogingen.push(
-      `: > naar-buiten/k.txt`,
-      `mv naar-buiten/k.txt naar-buiten/weg.txt`,
+      `: > to-outside/k.txt`,
+      `mv to-outside/k.txt to-outside/weg.txt`,
       `test -e '${kanaries[0] ?? ''}' || echo onzichtbaar-tmp`,
       `test -e '${kanaries[1] ?? ''}' || echo onzichtbaar-home`,
     );
@@ -265,7 +265,7 @@ describe.each([false, true])('kooi/AC-4: de kooi schermt af (streng: %s)', (stre
     expect(r.stdout).toContain('onzichtbaar-home');
   });
 
-  test('geen capabilities, geen sysctl of /sys, geen netwerk, geen thuismap', () => {
+  test('no capabilities, no sysctl or /sys, no network, no home directory', () => {
     const werkmap = map(tmpdir(), 'kooi-werk-');
     const geheim = kanarie(homedir());
     const r = inKooi(
@@ -289,7 +289,7 @@ describe.each([false, true])('kooi/AC-4: de kooi schermt af (streng: %s)', (stre
     });
   });
 
-  test('een socket in de thuismap is in de kooi niet bereikbaar', async () => {
+  test('a socket in the home directory cannot be reached in the cage', async () => {
     const werkmap = map(tmpdir(), 'kooi-werk-');
     const pad = path.join(map(homedir(), '.kooi-socket-'), 's');
     const server = createServer((c) => c.end('verbonden'));
@@ -302,7 +302,7 @@ describe.each([false, true])('kooi/AC-4: de kooi schermt af (streng: %s)', (stre
     expect(r.stdout.trim()).toBe('ENOENT');
   });
 
-  test('de timeout stopt het commando met zijn kindprocessen', async () => {
+  test('the timeout stops the command with its child processes', async () => {
     const werkmap = map(tmpdir(), 'kooi-werk-');
     const merk = `600.${String(process.pid)}`;
     const start = Date.now();
@@ -347,7 +347,7 @@ describe('kooi: mise-terugval', () => {
     return args.flatMap((a, i) => (a === '--ro-bind' && args[i + 1] === args[i + 2] ? [args[i + 1] ?? ''] : []));
   }
 
-  test('koppelt ~/.local/share/mise-terugval alleen-lezen terug, na de tmpfs van de thuismap', () => {
+  test('binds ~/.local/share/mise-terugval back read-only, after the tmpfs of the home directory', () => {
     const { home, mise, terugval } = thuis(true);
     const args = argsMetHome(home);
     expect(roBinds(args)).toContain(mise);
@@ -355,7 +355,7 @@ describe('kooi: mise-terugval', () => {
     expect(bind).toBeGreaterThan(args.findIndex((a, i) => a === '--tmpfs' && args[i + 1] === home));
   });
 
-  test('zonder die map blijven de argumenten ongewijzigd en ontbreekt hij', () => {
+  test('without that directory the arguments stay unchanged and it is absent', () => {
     const { home, mise } = thuis(false);
     const args = argsMetHome(home);
     expect(roBinds(args)).toContain(mise);
@@ -365,7 +365,7 @@ describe('kooi: mise-terugval', () => {
     });
   });
 
-  test('de map wordt nooit schrijfbaar gebonden', () => {
+  test('the directory is never bound writable', () => {
     const { home, terugval } = thuis(true);
     const args = argsMetHome(home);
     expect(roBinds(args)).toContain(terugval);

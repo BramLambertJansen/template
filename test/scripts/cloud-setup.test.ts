@@ -162,13 +162,13 @@ const STAPPEN: unknown[] = ['mise trust', 'mise install', ...NA_INSTALL];
 const arch = process.arch === 'arm64' ? 'arm64' : 'x64';
 
 describe('scripts/cloud-setup.sh', () => {
-  test('met mise en sandbox-pakketten: trust, install, pnpm-installeer (modus setup, cloud) en lefthook install, in die volgorde; geen curl', () => {
+  test('with mise and sandbox packages: trust, install, pnpm-installeer (mode setup, cloud) and lefthook install, in that order; no curl', () => {
     const omgeving = opstelling({ metMise: true });
 
     expect(run(omgeving)).toStrictEqual({ status: 0, aanroepen: STAPPEN });
   });
 
-  test('zonder mise: haalt de gepinde release van github.com (niet mise.run) en gaat dan verder', () => {
+  test('without mise: fetches the pinned release from github.com (not mise.run) and then continues', () => {
     const omgeving = opstelling({ metMise: false });
 
     const { status, aanroepen } = run(omgeving);
@@ -182,7 +182,7 @@ describe('scripts/cloud-setup.sh', () => {
     expect(existsSync(path.join(omgeving.home, '.local/bin/mise'))).toBe(true);
   });
 
-  test('idempotent: twee keer draaien zet de PATH-regel één keer in ~/.bashrc en installeert mise één keer', () => {
+  test('idempotent: running twice puts the PATH line in ~/.bashrc once and installs mise once', () => {
     const omgeving = opstelling({ metMise: false });
 
     run(omgeving);
@@ -194,7 +194,7 @@ describe('scripts/cloud-setup.sh', () => {
     expect(tweede.aanroepen.filter((regel) => regel.startsWith('curl'))).toHaveLength(1);
   });
 
-  test('zonder bubblewrap en socat: apt-get update en install vóór de rest; met beide aanwezig geen apt-get', () => {
+  test('without bubblewrap and socat: apt-get update and install before the rest; with both present no apt-get', () => {
     const omgeving = opstelling({ metMise: true, metSandbox: false });
     const { status, aanroepen } = run(omgeving);
 
@@ -202,7 +202,7 @@ describe('scripts/cloud-setup.sh', () => {
     expect(aanroepen).toStrictEqual(['apt-get update', 'apt-get install -y bubblewrap socat', ...STAPPEN]);
   });
 
-  test('een falende stap stopt het script met een fout', () => {
+  test('a failing step stops the script with an error', () => {
     const omgeving = opstelling({ metMise: true });
 
     const { status, aanroepen } = run(omgeving, { MISE_FAIL: 'lefthook' });
@@ -211,7 +211,7 @@ describe('scripts/cloud-setup.sh', () => {
     expect(aanroepen).toStrictEqual(STAPPEN.slice(0, -1));
   });
 
-  test('mislukte mise install met alle tools toch aanwezig: melding, geen terugval, verder als normaal', () => {
+  test('failed mise install with all tools present anyway: notice, no fallback, continues as normal', () => {
     const omgeving = opstelling({ metMise: true });
 
     const { status, stderr, aanroepen } = runMetStderr(omgeving, { MISE_INSTALL_FAIL: '1' });
@@ -221,7 +221,7 @@ describe('scripts/cloud-setup.sh', () => {
     expect(aanroepen).toStrictEqual(STAPPEN);
   });
 
-  test('terugval: ontbrekende tools exact op de versie uit mise.toml, met checksum, daarna mise link', () => {
+  test('fallback: missing tools at exactly the version from mise.toml, with checksum, then mise link', () => {
     const omgeving = opstelling({ metMise: true });
     const doel = (tool: string) => `${omgeving.home}/.local/share/mise-terugval/${tool}-9.9.9`;
     const link = (tool: string) => `mise link --force ${tool}@9.9.9 ${doel(tool)}`;
@@ -269,7 +269,7 @@ describe('scripts/cloud-setup.sh', () => {
     expect(statSync(path.join(doel('osv-scanner'), 'osv-scanner')).mode & 0o111).not.toBe(0);
   });
 
-  test('terugval: checksum klopt niet → status ≠ 0, melding, geen mise link en geen pnpm install', () => {
+  test('fallback: checksum does not match → status ≠ 0, notice, no mise link and no pnpm install', () => {
     const omgeving = opstelling({ metMise: true });
 
     const { status, stderr, aanroepen } = runMetStderr(omgeving, {
@@ -284,7 +284,7 @@ describe('scripts/cloud-setup.sh', () => {
     ).toStrictEqual([]);
   });
 
-  test('terugval: download mislukt → status ≠ 0 en melding met Trusted en docs/ENVIRONMENT.md', () => {
+  test('fallback: download fails → status ≠ 0 and notice with Trusted and docs/ENVIRONMENT.md', () => {
     const omgeving = opstelling({ metMise: true });
 
     const { status, stderr } = runMetStderr(omgeving, { MISE_ONTBREEKT: 'node', CURL_FAIL: '1' });
@@ -294,7 +294,7 @@ describe('scripts/cloud-setup.sh', () => {
     expect(stderr).toContain('docs/ENVIRONMENT.md');
   });
 
-  test('ontbreekt na de terugval nog een tool uit mise.toml: status ≠ 0, tool genoemd, geen pnpm install', () => {
+  test('a tool from mise.toml still missing after the fallback: status ≠ 0, tool named, no pnpm install', () => {
     const omgeving = opstelling({ metMise: true });
 
     const { status, stderr, aanroepen } = runMetStderr(omgeving, {
@@ -306,7 +306,7 @@ describe('scripts/cloud-setup.sh', () => {
     expect(aanroepen.filter((regel) => regel.includes('pnpm-installeer'))).toStrictEqual([]);
   });
 
-  test('mislukte curl van mise: status ≠ 0, melding met Trusted en docs/ENVIRONMENT.md, daarna geen mise-aanroep', () => {
+  test('failed curl of mise: status ≠ 0, notice with Trusted and docs/ENVIRONMENT.md, then no mise call', () => {
     const omgeving = opstelling({ metMise: false });
 
     const { status, stderr, aanroepen } = runMetStderr(omgeving, { CURL_FAIL: '1' });
@@ -320,20 +320,20 @@ describe('scripts/cloud-setup.sh', () => {
   // pnpm-sandbox/AC-5: the message (network or not, with or without Trusted) comes from scripts/kit/pnpm-installeer.mjs
   // and is tested in test/scripts/pnpm-installeer.test.ts (AC-6); the script itself passes on the status of the module,
   // without a message of its own.
-  test('mislukte pnpm-installeer: status van de module doorgegeven, geen lefthook erna en geen eigen netwerkmelding', () => {
+  test('failed pnpm-installeer: status of the module passed on, no lefthook after it and no network notice of its own', () => {
     const omgeving = opstelling({ metMise: true });
 
     const { status, stderr, aanroepen } = runMetStderr(omgeving, { MISE_FAIL: '--modus' });
 
     expect(status).toBe(3);
     expect(aanroepen.filter((regel) => regel.includes('lefthook'))).toStrictEqual([]);
-    expectAbsent(stderr, /waarschijnlijk geen netwerk|Trusted/, {
-      recognizes: ['✗ pnpm install mislukt (exit 1): waarschijnlijk geen netwerk', 'staat netwerktoegang op Trusted'],
-      allows: ['✗ pnpm install mislukt (exit 1): zie de pnpm-fout hierboven'],
+    expectAbsent(stderr, /probably no network|Trusted/, {
+      recognizes: ['✗ pnpm install failed (exit 1): probably no network', 'is the network access set to Trusted'],
+      allows: ['✗ pnpm install failed (exit 1): see the pnpm error above'],
     });
   });
 
-  test('bevat geen geheimen of tokens en draait geen doctor of docker', () => {
+  test('contains no secrets or tokens and runs no doctor or docker', () => {
     const bron = readFileSync(SCRIPT, 'utf8');
 
     expect(bron).not.toMatch(/token|secret|GH_|GITHUB_|docker|doctor\.sh/i);

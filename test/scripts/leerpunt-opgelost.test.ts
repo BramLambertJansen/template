@@ -66,88 +66,88 @@ const comment = (body: string, association = OWNER, id = association === OWNER ?
   id,
 });
 
-describe('leerlus-bewijs/AC-20 de opgelost-comment: vorm van de lijst', () => {
+describe('leerlus-bewijs/AC-20 the opgelost comment: shape of the list', () => {
   test.each([
-    ['één PR', 'opgelost: #834', [pr('834')]],
-    ['één commit (7 hex)', 'opgelost: abc1234', [commit('abc1234')]],
-    ['één commit (40 hex)', `opgelost: ${'a1b2c3d4e5'.repeat(4)}`, [commit('a1b2c3d4e5'.repeat(4))]],
-    ['commit van alleen cijfers (7)', 'opgelost: 1234567', [commit('1234567')]],
-    ['één ADR', 'opgelost: ADR 0100', [adr('0100')]],
-    ['lijst met alle vormen', 'opgelost: ADR 0100, #834, abc1234', [adr('0100'), pr('834'), commit('abc1234')]],
-    ["twee PR's zonder spatie na de komma", 'opgelost: #1,#2', [pr('1'), pr('2')]],
-    ['witruimte rond de komma', 'opgelost: #1 , #2 ,  ADR 0007', [pr('1'), pr('2'), adr('0007')]],
-    ['witruimte aan het einde', 'opgelost: #834   ', [pr('834')]],
-    ['newline aan het einde', 'opgelost: #834\n', [pr('834')]],
-    ['hoofdletterongevoelig: Opgelost:', 'Opgelost: #834', [pr('834')]],
-    ['hoofdletterongevoelig: OPGELOST:', 'OPGELOST: ADR 0100', [adr('0100')]],
-    ['witruimte vooraan', '  \n  opgelost: #834', [pr('834')]],
-  ])('leerlus-bewijs/AC-20: geldig, %s', (_naam, body, verwacht) => {
+    ['one PR', 'opgelost: #834', [pr('834')]],
+    ['one commit (7 hex)', 'opgelost: abc1234', [commit('abc1234')]],
+    ['one commit (40 hex)', `opgelost: ${'a1b2c3d4e5'.repeat(4)}`, [commit('a1b2c3d4e5'.repeat(4))]],
+    ['commit of digits only (7)', 'opgelost: 1234567', [commit('1234567')]],
+    ['one ADR', 'opgelost: ADR 0100', [adr('0100')]],
+    ['list with all forms', 'opgelost: ADR 0100, #834, abc1234', [adr('0100'), pr('834'), commit('abc1234')]],
+    ['two PRs without a space after the comma', 'opgelost: #1,#2', [pr('1'), pr('2')]],
+    ['whitespace around the comma', 'opgelost: #1 , #2 ,  ADR 0007', [pr('1'), pr('2'), adr('0007')]],
+    ['whitespace at the end', 'opgelost: #834   ', [pr('834')]],
+    ['newline at the end', 'opgelost: #834\n', [pr('834')]],
+    ['case-insensitive: Opgelost:', 'Opgelost: #834', [pr('834')]],
+    ['case-insensitive: OPGELOST:', 'OPGELOST: ADR 0100', [adr('0100')]],
+    ['leading whitespace', '  \n  opgelost: #834', [pr('834')]],
+  ])('leerlus-bewijs/AC-20: valid, %s', (_naam, body, verwacht) => {
     expect(leesOpgelost(body)).toStrictEqual(verwacht);
   });
 
   test.each([
-    ['tekst na de lijst', 'opgelost: #834 (fix rolhek)'],
-    ['tekst na een ADR', 'opgelost: ADR 0100 en meer'],
-    ['hoofdletters in hex', 'opgelost: ABC1234'],
-    ['gemengde hoofdletters in hex', 'opgelost: abc123D'],
-    ['hex te kort (6)', 'opgelost: abc123'],
-    ['hex te lang (41)', `opgelost: ${'a'.repeat(41)}`],
-    ['hex met een niet-hex teken', 'opgelost: abc123g'],
-    ['ADR met 3 cijfers', 'opgelost: ADR 109'],
-    ['ADR met 5 cijfers', 'opgelost: ADR 01000'],
-    ['ADR zonder nummer', 'opgelost: ADR'],
-    ['#nr met letters', 'opgelost: #12abc'],
-    ['# zonder nummer', 'opgelost: #'],
-    ['PR als URL', 'opgelost: https://github.com/o/r/pull/834'],
-    ['lege lijst', 'opgelost:'],
-    ['alleen witruimte', 'opgelost:   '],
-    ['leeg element in het midden', 'opgelost: #1,,#2'],
-    ['komma aan het einde', 'opgelost: #1,'],
-    ['komma vooraan', 'opgelost: ,#1'],
-    ['één ongeldige in de lijst', 'opgelost: #834, ADR 109'],
-    ['woorden zonder komma', 'opgelost: #1 #2'],
-    ['andere voorloper', 'achterhaald: #834'],
-    ['voorloper niet aan het begin', 'zie opgelost: #834'],
-    ['geen dubbele punt', 'opgelost #834'],
-    ['duplicaat-vorm', 'duplicaat van #7'],
-    ['lege body', ''],
-  ])('leerlus-bewijs/AC-20: ongeldig, %s', (_naam, body) => {
+    ['text after the list', 'opgelost: #834 (fix rolhek)'],
+    ['text after an ADR', 'opgelost: ADR 0100 and more'],
+    ['capitals in hex', 'opgelost: ABC1234'],
+    ['mixed capitals in hex', 'opgelost: abc123D'],
+    ['hex too short (6)', 'opgelost: abc123'],
+    ['hex too long (41)', `opgelost: ${'a'.repeat(41)}`],
+    ['hex with a non-hex character', 'opgelost: abc123g'],
+    ['ADR with 3 digits', 'opgelost: ADR 109'],
+    ['ADR with 5 digits', 'opgelost: ADR 01000'],
+    ['ADR without a number', 'opgelost: ADR'],
+    ['#nr with letters', 'opgelost: #12abc'],
+    ['# without a number', 'opgelost: #'],
+    ['PR as a URL', 'opgelost: https://github.com/o/r/pull/834'],
+    ['empty list', 'opgelost:'],
+    ['only whitespace', 'opgelost:   '],
+    ['empty element in the middle', 'opgelost: #1,,#2'],
+    ['comma at the end', 'opgelost: #1,'],
+    ['leading comma', 'opgelost: ,#1'],
+    ['one invalid in the list', 'opgelost: #834, ADR 109'],
+    ['words without a comma', 'opgelost: #1 #2'],
+    ['another prefix', 'achterhaald: #834'],
+    ['prefix not at the start', 'see opgelost: #834'],
+    ['no colon', 'opgelost #834'],
+    ['duplicate form', 'duplicaat van #7'],
+    ['empty body', ''],
+  ])('leerlus-bewijs/AC-20: invalid, %s', (_naam, body) => {
     expect(leesOpgelost(body)).toBeNull();
   });
 });
 
-describe('leerlus-bewijs/AC-20 telt als bewijs', () => {
+describe('leerlus-bewijs/AC-20 counts as evidence', () => {
   test.each([
-    ['een gemergde PR op de standaardbranch', [comment('opgelost: #834')], { 834: PR_OK }],
-    ['alleen een commit: geen opvraag nodig', [comment('opgelost: abc1234')], {}],
-    ['alleen een ADR: geen opvraag nodig', [comment('opgelost: ADR 0100')], {}],
-    ['PR en ADR, beide geldig', [comment('opgelost: ADR 0100, #834')], { 834: PR_OK }],
-    ["twee gemergde PR's en een commit", [comment('opgelost: #1, #2, abc1234')], { 1: PR_OK, 2: PR_OK }],
-    ['werkaccount uit de lijst (MEMBER)', [comment('opgelost: #834', 'MEMBER', ID_WERK)], { 834: PR_OK }],
-    ['werkaccount uit de lijst (COLLABORATOR)', [comment('opgelost: #834', 'COLLABORATOR', ID_WERK)], { 834: PR_OK }],
-    ['hoofdletterongevoelig met witruimte vooraan', [comment('  OPGELOST: #834')], { 834: PR_OK }],
+    ['a merged PR on the default branch', [comment('opgelost: #834')], { 834: PR_OK }],
+    ['only a commit: no lookup needed', [comment('opgelost: abc1234')], {}],
+    ['only an ADR: no lookup needed', [comment('opgelost: ADR 0100')], {}],
+    ['PR and ADR, both valid', [comment('opgelost: ADR 0100, #834')], { 834: PR_OK }],
+    ['two merged PRs and a commit', [comment('opgelost: #1, #2, abc1234')], { 1: PR_OK, 2: PR_OK }],
+    ['work account from the list (MEMBER)', [comment('opgelost: #834', 'MEMBER', ID_WERK)], { 834: PR_OK }],
+    ['work account from the list (COLLABORATOR)', [comment('opgelost: #834', 'COLLABORATOR', ID_WERK)], { 834: PR_OK }],
+    ['case-insensitive with leading whitespace', [comment('  OPGELOST: #834')], { 834: PR_OK }],
     [
-      'een ongeldige comment ervoor, een geldige erna',
+      'an invalid comment before, a valid one after',
       [comment('opgelost: #834 (fix)'), comment('opgelost: #834')],
       { 834: PR_OK },
     ],
     [
-      'een geldige comment tussen gewone comments',
-      [comment('zie mijn vorige'), comment('opgelost: ADR 0100'), comment('klaar')],
+      'a valid comment between ordinary comments',
+      [comment('see my previous one'), comment('opgelost: ADR 0100'), comment('done')],
       {},
     ],
   ])('leerlus-bewijs/AC-20: %s', async (_naam, comments, tabel) => {
     expect(await oordeel({ comments }, tabel)).toBe('opgelost');
   });
 
-  test('leerlus-bewijs/AC-20: de standaardbranch komt uit de bron, niet hard uit "main"', async () => {
+  test('leerlus-bewijs/AC-20: the default branch comes from the source, not hard-coded "main"', async () => {
     const trunk = { merged: true, base: { ref: 'trunk' } };
     expect(await oordeel({ comments: [comment('opgelost: #834')], standaardBranch: 'trunk' }, { 834: trunk })).toBe(
       'opgelost',
     );
   });
 
-  test('leerlus-bewijs/AC-20: elke #<nr> wordt opgevraagd met het PR-nummer uit de comment; commit en ADR niet', async () => {
+  test('leerlus-bewijs/AC-20: every #<nr> is looked up with the PR number from the comment; commit and ADR are not', async () => {
     const { haalPr, aangevraagd } = prs({ 1: PR_OK, 2: PR_OK });
     await beoordeelOpgelost(
       NR,
@@ -163,39 +163,35 @@ describe('leerlus-bewijs/AC-20 telt als bewijs', () => {
   });
 });
 
-describe('leerlus-bewijs/AC-20 telt niet: label zoals AC-6, de job crasht niet', () => {
+describe('leerlus-bewijs/AC-20 does not count: label as in AC-6, the job does not crash', () => {
   test.each([
-    ['een PR die niet gemergd is', [comment('opgelost: #834')], { 834: { merged: false, base: { ref: 'main' } } }],
-    ['een PR zonder veld merged', [comment('opgelost: #834')], { 834: { base: { ref: 'main' } } }],
+    ['a PR that is not merged', [comment('opgelost: #834')], { 834: { merged: false, base: { ref: 'main' } } }],
+    ['a PR without the field merged', [comment('opgelost: #834')], { 834: { base: { ref: 'main' } } }],
+    ['a PR merged into another base', [comment('opgelost: #834')], { 834: { merged: true, base: { ref: 'dev' } } }],
+    ['a PR without a base', [comment('opgelost: #834')], { 834: { merged: true } }],
+    ['a #<nr> that is an issue or does not exist (404)', [comment('opgelost: #834')], {}],
     [
-      'een PR gemergd in een andere basis',
-      [comment('opgelost: #834')],
-      { 834: { merged: true, base: { ref: 'dev' } } },
-    ],
-    ['een PR zonder basis', [comment('opgelost: #834')], { 834: { merged: true } }],
-    ['een #<nr> dat een issue is of niet bestaat (404)', [comment('opgelost: #834')], {}],
-    [
-      'één geldige en één ongemergde PR in de lijst',
+      'one valid and one unmerged PR in the list',
       [comment('opgelost: #1, #2')],
       { 1: PR_OK, 2: { merged: false, base: { ref: 'main' } } },
     ],
-    ['een geldige ADR en een PR die 404 geeft', [comment('opgelost: ADR 0100, #834')], {}],
-    ['één ongeldige verwijzing in de lijst', [comment('opgelost: #834, ADR 109')], { 834: PR_OK }],
-    ['tekst na de lijst', [comment('opgelost: #834 (fix rolhek)')], { 834: PR_OK }],
-    ['hex met hoofdletters', [comment('opgelost: ABC1234')], {}],
-    ['een lege lijst', [comment('opgelost:')], {}],
-    ['comment van CONTRIBUTOR', [comment('opgelost: ADR 0100', 'CONTRIBUTOR')], {}],
-    ['comment van NONE (ook een bot)', [comment('opgelost: ADR 0100', 'NONE')], {}],
-    ['comment van FIRST_TIME_CONTRIBUTOR', [comment('opgelost: ADR 0100', 'FIRST_TIME_CONTRIBUTOR')], {}],
-    ['comment zonder association', [comment('opgelost: ADR 0100', '')], {}],
-    ['geen comments', [], {}],
-    ['alleen andere comments', [comment('zie #834'), comment('achterhaald: klaar')], { 834: PR_OK }],
+    ['a valid ADR and a PR that gives 404', [comment('opgelost: ADR 0100, #834')], {}],
+    ['one invalid reference in the list', [comment('opgelost: #834, ADR 109')], { 834: PR_OK }],
+    ['text after the list', [comment('opgelost: #834 (fix rolhek)')], { 834: PR_OK }],
+    ['hex with capitals', [comment('opgelost: ABC1234')], {}],
+    ['an empty list', [comment('opgelost:')], {}],
+    ['comment from CONTRIBUTOR', [comment('opgelost: ADR 0100', 'CONTRIBUTOR')], {}],
+    ['comment from NONE (also a bot)', [comment('opgelost: ADR 0100', 'NONE')], {}],
+    ['comment from FIRST_TIME_CONTRIBUTOR', [comment('opgelost: ADR 0100', 'FIRST_TIME_CONTRIBUTOR')], {}],
+    ['comment without association', [comment('opgelost: ADR 0100', '')], {}],
+    ['no comments', [], {}],
+    ['only other comments', [comment('see #834'), comment('achterhaald: done')], { 834: PR_OK }],
   ])('leerlus-bewijs/AC-20: %s', async (_naam, comments, tabel) => {
     await expect(oordeel({ comments }, tabel)).resolves.toBe('zonder-bewijs');
   });
 
   test.each(['', 'not_planned', 'duplicate', 'Completed'])(
-    'leerlus-bewijs/AC-20: sluitreden "%s": de tak wordt niet gebruikt en haalPr niet aangeroepen',
+    'leerlus-bewijs/AC-20: closing reason "%s": the branch is not used and haalPr is not called',
     async (reden) => {
       const { haalPr, aangevraagd } = prs({ 834: PR_OK });
       const uitkomst = await beoordeelOpgelost(
@@ -209,31 +205,31 @@ describe('leerlus-bewijs/AC-20 telt niet: label zoals AC-6, de job crasht niet',
   );
 });
 
-describe('leerlus-bewijs/AC-20 label aan of uit; AC-6 en AC-13 ongewijzigd', () => {
-  test('leerlus-bewijs/AC-20: oordeel opgelost haalt het label weg, zonder comment', () => {
+describe('leerlus-bewijs/AC-20 label on or off; AC-6 and AC-13 unchanged', () => {
+  test('leerlus-bewijs/AC-20: verdict opgelost removes the label, without a comment', () => {
     expect(stappen({ fouten: null, oordeel: 'opgelost', heropend: false })).toMatchObject([
       { label: LABEL_ZONDER_BEWIJS, aan: false, comment: null },
     ]);
   });
 
-  test('leerlus-bewijs/AC-20: zonder bewijs blijft het label aan, zoals in AC-6', () => {
+  test('leerlus-bewijs/AC-20: without evidence the label stays on, as in AC-6', () => {
     expect(stappen({ fouten: null, oordeel: 'zonder-bewijs', heropend: false })).toMatchObject([
       { label: LABEL_ZONDER_BEWIJS, aan: true },
     ]);
   });
 
-  test('leerlus-bewijs/AC-6: beoordeelSluiting kent de opgelost-tak niet: completed met een opgelost-comment blijft zonder-bewijs', async () => {
+  test('leerlus-bewijs/AC-6: beoordeelSluiting does not know the opgelost branch: completed with an opgelost comment stays zonder-bewijs', async () => {
     const bron = { prs: [], reden: 'completed', accounts: ACCOUNTS, comments: [comment('opgelost: ADR 0100')] };
     await expect(beoordeelSluiting(NR, bron, () => Promise.resolve(null))).resolves.toBe('zonder-bewijs');
   });
 
-  test('leerlus-bewijs/AC-6: een gemergde PR met ## Leerpunt-regel en een achterhaald-comment gaan nog steeds voor', async () => {
+  test('leerlus-bewijs/AC-6: a merged PR with a ## Leerpunt line and an achterhaald comment still come first', async () => {
     const regel = { merged: true, body: `## Leerpunt\n\n- #${String(NR)}: trede Check; bewijs test/a.test.ts` };
     const nietsOpvragen = () => Promise.resolve(null);
     await expect(
       beoordeelSluiting(NR, { prs: [regel], reden: 'completed', accounts: ACCOUNTS, comments: [] }, nietsOpvragen),
     ).resolves.toBe('bewijs');
-    const achterhaald = comment('achterhaald: opgelost door #520');
+    const achterhaald = comment('achterhaald: solved by #520');
     await expect(
       beoordeelSluiting(
         NR,
@@ -243,7 +239,7 @@ describe('leerlus-bewijs/AC-20 label aan of uit; AC-6 en AC-13 ongewijzigd', () 
     ).resolves.toBe('achterhaald');
   });
 
-  test('leerlus-bewijs/AC-13: een duplicaatsluiting blijft duplicaat', async () => {
+  test('leerlus-bewijs/AC-13: a duplicate closing stays duplicaat', async () => {
     const doel = { number: 7, labels: [{ name: 'leerpunt' }] };
     const bron = { prs: [], reden: 'duplicate', accounts: ACCOUNTS, comments: [comment('duplicaat van #7')] };
     await expect(beoordeelSluiting(NR, bron, () => Promise.resolve(doel))).resolves.toBe('duplicaat');

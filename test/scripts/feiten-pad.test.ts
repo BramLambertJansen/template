@@ -11,7 +11,7 @@ function feiten(...args: string[]) {
 }
 
 describe('padtabel/AC-13 feiten.mjs pad <pad>', () => {
-  test('docs/adr/0001-x.md: schrijven gate en besluit besluit-pr, beide uit docs/adr/** (padtabel/AC-13)', () => {
+  test('docs/adr/0001-x.md: schrijven gate and besluit besluit-pr, both from docs/adr/** (padtabel/AC-13)', () => {
     const uit = feiten('pad', 'docs/adr/0001-x.md');
     expect(uit.status).toBe(0);
     expect(uit.stdout).toContain('docs/adr/0001-x.md: ');
@@ -19,13 +19,13 @@ describe('padtabel/AC-13 feiten.mjs pad <pad>', () => {
     expect(uit.stdout).toContain('besluit besluit-pr (docs/adr/**)');
   });
 
-  test('notities.md: vrij en eigenaar uit de standaard (padtabel/AC-13)', () => {
+  test('notities.md: vrij and eigenaar from the default (padtabel/AC-13)', () => {
     const uit = feiten('pad', 'notities.md');
     expect(uit.status).toBe(0);
     expect(uit.stdout).toContain('notities.md: schrijven vrij (standaard), besluit eigenaar (standaard)');
   });
 
-  test('zonder argument: gebruiksregel en exit 1 (padtabel/AC-13)', () => {
+  test('without an argument: the usage line and exit 1 (padtabel/AC-13)', () => {
     const uit = feiten('pad');
     expect(uit.status).toBe(1);
     expect(uit.stderr).toContain('Usage: node scripts/kit/feiten.mjs pad <pad>');

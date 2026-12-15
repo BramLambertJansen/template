@@ -56,7 +56,7 @@ const MELDING = {
 type Uitkomst<T> = { ok: true; waarde: T } | { ok: false; fout: string };
 
 function veld(raw: unknown): Record<string, unknown> {
-  if (typeof raw !== 'object' || raw === null) throw new Error('object verwacht');
+  if (typeof raw !== 'object' || raw === null) throw new Error('object expected');
   return Object.fromEntries(Object.entries(raw));
 }
 
@@ -83,10 +83,10 @@ function probeer<T>(f: () => T): Uitkomst<T> {
   }
 }
 
-describe('bijhalen: isSandboxBeschermd en verdeelPaden', () => {
+describe('bijhalen: isSandboxBeschermd and verdeelPaden', () => {
   const beschermd = (pad: string): unknown => exportFn('isSandboxBeschermd')(pad);
 
-  test('bijhalen/AC-1: de drie prefixen en de twee exacte namen zijn beschermd, de rest niet', () => {
+  test('bijhalen/AC-1: the three prefixes and the two exact names are protected, the rest is not', () => {
     const ja = [
       '.claude/skills/opleveren/SKILL.md',
       '.claude/skills/s/SKILL.md',
@@ -101,7 +101,7 @@ describe('bijhalen: isSandboxBeschermd en verdeelPaden', () => {
     expect(nee.map(beschermd)).toStrictEqual(nee.map(() => false));
   });
 
-  test('bijhalen/AC-1: verdeelPaden zet een niet-schrijfbaar pad bij beschermd, ook buiten de lijst', () => {
+  test('bijhalen/AC-1: verdeelPaden puts a non-writable path under beschermd, also outside the list', () => {
     const f = exportFn('verdeelPaden');
     const raw = veld(f(['docs/a.md', 'docs/alleen-lezen.md', SKILL], (pad: string) => pad !== 'docs/alleen-lezen.md'));
 
@@ -109,14 +109,14 @@ describe('bijhalen: isSandboxBeschermd en verdeelPaden', () => {
     expect(strings(raw['beschermd'])).toStrictEqual(['docs/alleen-lezen.md', SKILL]);
   });
 
-  test('bijhalen/AC-1: verdeelPaden zet een pad uit de lijst bij beschermd ook als schrijfbaar true geeft', () => {
+  test('bijhalen/AC-1: verdeelPaden puts a path from the list under beschermd also when schrijfbaar returns true', () => {
     const raw = veld(exportFn('verdeelPaden')(['.claude/settings.json', 'docs/a.md'], () => true));
 
     expect(strings(raw['schrijven'])).toStrictEqual(['docs/a.md']);
     expect(strings(raw['beschermd'])).toStrictEqual(['.claude/settings.json']);
   });
 
-  test('bijhalen/AC-1: verdeelPaden behoudt de volgorde van de invoer', () => {
+  test('bijhalen/AC-1: verdeelPaden keeps the order of the input', () => {
     const invoer = ['docs/z.md', SKILL, 'docs/ro.md', 'docs/a.md', '.claude/settings.json', 'docs/m.md'];
     const raw = veld(exportFn('verdeelPaden')(invoer, (pad: string) => pad !== 'docs/ro.md'));
 
@@ -128,7 +128,7 @@ describe('bijhalen: isSandboxBeschermd en verdeelPaden', () => {
 describe('bijhalen: bijhalenArgumenten', () => {
   const argumenten = (args: string[]): Uitkomst<unknown> => probeer(() => exportFn('bijhalenArgumenten')(args));
 
-  test('bijhalen/AC-2: main, terug en volg met een ref zijn geldig', () => {
+  test('bijhalen/AC-2: main, terug and volg with a ref are valid', () => {
     expect([argumenten(['main']), argumenten(['terug']), argumenten(['volg', 'origin/x'])]).toStrictEqual([
       { ok: true, waarde: { stand: 'main' } },
       { ok: true, waarde: { stand: 'terug' } },
@@ -137,19 +137,19 @@ describe('bijhalen: bijhalenArgumenten', () => {
   });
 
   test.each([
-    { naam: 'lege invoer', args: [] },
-    { naam: 'een onbekende stand', args: ['onbekend'] },
-    { naam: 'volg zonder ref', args: ['volg'] },
-    { naam: 'een ref die met - begint', args: ['volg', '-f'] },
-    { naam: 'een ref die met -- begint', args: ['volg', '--force'] },
-    { naam: 'een extra argument na main', args: ['main', 'extra'] },
-    { naam: 'een extra argument na terug', args: ['terug', 'extra'] },
-    { naam: 'een extra argument na volg <ref>', args: ['volg', 'origin/x', 'extra'] },
-  ])('bijhalen/AC-2: de gebruiksmelding bij $naam', ({ args }) => {
+    { naam: 'empty input', args: [] },
+    { naam: 'an unknown mode', args: ['unknown'] },
+    { naam: 'volg without ref', args: ['volg'] },
+    { naam: 'a ref that starts with -', args: ['volg', '-f'] },
+    { naam: 'a ref that starts with --', args: ['volg', '--force'] },
+    { naam: 'an extra argument after main', args: ['main', 'extra'] },
+    { naam: 'an extra argument after terug', args: ['terug', 'extra'] },
+    { naam: 'an extra argument after volg <ref>', args: ['volg', 'origin/x', 'extra'] },
+  ])('bijhalen/AC-2: the usage message for $naam', ({ args }) => {
     expect(argumenten(args)).toStrictEqual({ ok: false, fout: GEBRUIK });
   });
 
-  test('bijhalen/AC-2: GEBRUIK is geëxporteerd met de letterlijke tekst uit de spec', () => {
+  test('bijhalen/AC-2: GEBRUIK is exported with the literal text from the spec', () => {
     expect(typeof mod === 'object' && mod !== null ? Reflect.get(mod, 'GEBRUIK') : undefined).toBe(GEBRUIK);
   });
 });
@@ -169,7 +169,7 @@ describe('bijhalen: pasWerkmapToe', () => {
     const io = {
       lees: (pad: string): Staat | null => winkel.get(pad) ?? null,
       schrijf: (pad: string, inhoud: Buffer, uitvoerbaar: boolean): void => {
-        if (pad === faalOp) throw new Error('schijf vol');
+        if (pad === faalOp) throw new Error('disk full');
         winkel.set(pad, { inhoud, uitvoerbaar });
       },
       verwijder: (pad: string): void => {
@@ -181,38 +181,38 @@ describe('bijhalen: pasWerkmapToe', () => {
     return { io, toestand };
   }
 
-  const start = (): Record<string, Staat> => ({ a: staat('a oud', false), c: staat('c oud', true) });
+  const start = (): Record<string, Staat> => ({ a: staat('a old', false), c: staat('c old', true) });
 
-  test('bijhalen/AC-3: schrijf faalt bij de tweede stap: verwijderde en gewijzigde paden staan terug, de fout komt door', () => {
+  test('bijhalen/AC-3: schrijf fails at the second step: deleted and changed paths are restored, the error comes through', () => {
     const { io, toestand } = geheugen(start(), 'b');
     const voor = toestand();
-    const stappen = [stap('c', null, false), stap('b', 'b nieuw', false), stap('a', 'a nieuw', true)];
+    const stappen = [stap('c', null, false), stap('b', 'b new', false), stap('a', 'a new', true)];
 
     const uit = probeer(() => exportFn('pasWerkmapToe')(stappen, io));
 
-    expect(uit).toStrictEqual({ ok: false, fout: 'schijf vol' });
+    expect(uit).toStrictEqual({ ok: false, fout: 'disk full' });
     expect(toestand()).toStrictEqual(voor);
-    expect(toestand()).toStrictEqual({ a: '-:a oud', c: 'x:c oud' });
+    expect(toestand()).toStrictEqual({ a: '-:a old', c: 'x:c old' });
   });
 
-  test('bijhalen/AC-3: een eerder gewijzigd pad krijgt zijn oude inhoud en uitvoerbit terug', () => {
+  test('bijhalen/AC-3: an earlier changed path gets its old content and executable bit back', () => {
     const { io, toestand } = geheugen(start(), 'c');
-    const stappen = [stap('a', 'a nieuw', true), stap('c', 'c nieuw', false)];
+    const stappen = [stap('a', 'a new', true), stap('c', 'c new', false)];
 
     const uit = probeer(() => exportFn('pasWerkmapToe')(stappen, io));
 
-    expect(uit).toStrictEqual({ ok: false, fout: 'schijf vol' });
-    expect(toestand()).toStrictEqual({ a: '-:a oud', c: 'x:c oud' });
+    expect(uit).toStrictEqual({ ok: false, fout: 'disk full' });
+    expect(toestand()).toStrictEqual({ a: '-:a old', c: 'x:c old' });
   });
 
-  test('bijhalen/AC-3: zonder fout staan alle stappen toegepast, ook modus en verwijdering', () => {
+  test('bijhalen/AC-3: without an error all steps are applied, also mode and deletion', () => {
     const { io, toestand } = geheugen(start(), null);
-    const stappen = [stap('c', null, false), stap('b', 'b nieuw', true), stap('a', 'a nieuw', true)];
+    const stappen = [stap('c', null, false), stap('b', 'b new', true), stap('a', 'a new', true)];
 
     const uit = probeer(() => exportFn('pasWerkmapToe')(stappen, io));
 
     expect(uit.ok).toBe(true);
-    expect(toestand()).toStrictEqual({ a: 'x:a nieuw', b: 'x:b nieuw' });
+    expect(toestand()).toStrictEqual({ a: 'x:a new', b: 'x:b new' });
   });
 });
 
@@ -273,16 +273,16 @@ function pas(dir: string, w: Wijziging): void {
 }
 
 const BASIS: Record<string, string> = {
-  'docs/a.md': 'a oud\n',
-  'docs/b.md': 'b oud\n',
+  'docs/a.md': 'a old\n',
+  'docs/b.md': 'b old\n',
   'docs/d.md': 'd\n',
   'docs/modus.sh': 'echo modus\n',
   'docs/run.sh': 'echo run\n',
-  [SKILL]: 'skill oud\n',
+  [SKILL]: 'skill old\n',
 };
-const EIGEN: Wijziging = { schrijf: { 'docs/eigen.md': 'eigen\n' } };
+const EIGEN: Wijziging = { schrijf: { 'docs/eigen.md': 'own\n' } };
 const BEWERKING: Wijziging = {
-  schrijf: { 'docs/a.md': 'a nieuw\n', 'docs/nieuw/c.md': 'c nieuw\n', [SKILL]: 'skill nieuw\n' },
+  schrijf: { 'docs/a.md': 'a new\n', 'docs/nieuw/c.md': 'c new\n', [SKILL]: 'skill new\n' },
   verwijder: ['docs/b.md'],
 };
 
@@ -308,7 +308,7 @@ function maakFix(): Fix {
 function maakCommit(fix: Fix, w: Wijziging): string {
   gitUit(fix.dir, 'switch', '-q', '--detach', fix.base);
   pas(fix.dir, w);
-  const sha = commit(fix.dir, 'wijziging');
+  const sha = commit(fix.dir, 'change');
   gitUit(fix.dir, 'switch', '-q', 'feat');
   return sha;
 }
@@ -322,7 +322,7 @@ function fixScen(eigen: Wijziging | null, origin: Wijziging): Scen {
   const fix = maakFix();
   if (eigen !== null) {
     pas(fix.dir, eigen);
-    commit(fix.dir, 'eigen');
+    commit(fix.dir, 'own');
   }
   const sha = maakCommit(fix, origin);
   zetOrigin(fix, sha);
@@ -450,26 +450,26 @@ function naMain() {
   return { fix, headVoor, boom, uit: r.uit };
 }
 
-describe('bijhalen: main (git-fixture)', () => {
-  test('bijhalen/AC-4: main zet de merge in de index en MERGE_HEAD en schrijft alleen de gewone paden', () => {
+describe('bijhalen: main (git fixture)', () => {
+  test('bijhalen/AC-4: main puts the merge in the index and MERGE_HEAD and writes only the ordinary paths', () => {
     const { fix, headVoor, boom, uit } = naMain();
     const d = fix.dir;
 
     expect(gitUit(d, 'rev-parse', 'HEAD')).toBe(headVoor);
     expect(gitUit(d, 'rev-parse', 'MERGE_HEAD')).toBe(fix.origin);
     expect(gitUit(d, 'write-tree')).toBe(boom);
-    expect(leesTekst(path.join(d, 'docs/a.md'))).toBe('a nieuw\n');
+    expect(leesTekst(path.join(d, 'docs/a.md'))).toBe('a new\n');
     expect(existsSync(path.join(d, 'docs/b.md'))).toBe(false);
-    expect(leesTekst(path.join(d, 'docs/nieuw/c.md'))).toBe('c nieuw\n');
-    expect(leesTekst(path.join(d, 'docs/eigen.md'))).toBe('eigen\n');
-    expect(leesTekst(path.join(d, SKILL))).toBe('skill oud\n');
+    expect(leesTekst(path.join(d, 'docs/nieuw/c.md'))).toBe('c new\n');
+    expect(leesTekst(path.join(d, 'docs/eigen.md'))).toBe('own\n');
+    expect(leesTekst(path.join(d, SKILL))).toBe('skill old\n');
     expect(gitUit(d, 'diff', '--name-only')).toBe(SKILL);
     expect(uit).toContain(MELDING.blokKop);
     expect(blok(uit)).toStrictEqual([{ pad: SKILL, tmp: tmpPad(fix, fix.origin, SKILL) }]);
-    expect(leesTekst(tmpPad(fix, fix.origin, SKILL))).toBe('skill nieuw\n');
+    expect(leesTekst(tmpPad(fix, fix.origin, SKILL))).toBe('skill new\n');
   });
 
-  test('bijhalen/AC-4: main meldt de merge met de sha van origin/main en schrijft MERGE_MSG dat met Merge begint', () => {
+  test('bijhalen/AC-4: main reports the merge with the sha of origin/main and writes MERGE_MSG that starts with Merge', () => {
     const { fix, uit } = naMain();
 
     const sha = /✓ merge is in the index \(MERGE_HEAD ([0-9a-f]{7,40})\)/.exec(uit)?.[1] ?? '';
@@ -478,7 +478,7 @@ describe('bijhalen: main (git-fixture)', () => {
     expect(leesTekst(path.join(fix.dir, '.git/MERGE_MSG'))?.startsWith('Merge ')).toBe(true);
   });
 
-  test('bijhalen/AC-5: na het gelijkmaken van het beschermde bestand maakt git commit -F een merge-commit met twee ouders', () => {
+  test('bijhalen/AC-5: after making the protected file equal git commit -F makes a merge commit with two parents', () => {
     const { fix, headVoor, boom } = naMain();
     const d = fix.dir;
     const nieuw = leesTekst(tmpPad(fix, fix.origin, SKILL));
@@ -496,9 +496,9 @@ describe('bijhalen: main (git-fixture)', () => {
   });
 });
 
-describe('bijhalen: conflict en merge-tree-fout (git-fixture)', () => {
-  test('bijhalen/AC-6: een conflict geeft exitcode 1, noemt het pad en laat HEAD, index en werkmap byte voor byte gelijk', () => {
-    const fix = fixScen({ schrijf: { 'docs/a.md': 'a eigen\n' } }, { schrijf: { 'docs/a.md': 'a main\n' } });
+describe('bijhalen: conflict and merge-tree error (git fixture)', () => {
+  test('bijhalen/AC-6: a conflict gives exit code 1, names the path and leaves HEAD, index and worktree byte for byte equal', () => {
+    const fix = fixScen({ schrijf: { 'docs/a.md': 'a own\n' } }, { schrijf: { 'docs/a.md': 'a main\n' } });
     const voor = opname(fix);
 
     const r = draai(fix, 'main');
@@ -510,10 +510,10 @@ describe('bijhalen: conflict en merge-tree-fout (git-fixture)', () => {
     expect(existsSync(path.join(fix.dir, '.git/MERGE_HEAD'))).toBe(false);
   });
 
-  test('bijhalen/AC-6: een merge-tree-fout (andere historie) geeft de foutmelding en niet de conflictmelding', () => {
+  test('bijhalen/AC-6: a merge-tree error (other history) gives the error message and not the conflict message', () => {
     const fix = maakFix();
     pas(fix.dir, EIGEN);
-    commit(fix.dir, 'eigen');
+    commit(fix.dir, 'own');
     zetOrigin(fix, maakWees(fix));
     const voor = opname(fix);
 
@@ -534,26 +534,23 @@ const STANDEN: Stand[] = [
   { naam: 'volg', args: ['volg', 'origin/main'], eigen: null },
 ];
 
-describe('bijhalen: controles vooraf (git-fixture)', () => {
-  test.each(STANDEN)('bijhalen/AC-7: $naam met een vuile werkmap: geweigerd, niets veranderd', ({ args, eigen }) => {
+describe('bijhalen: checks beforehand (git fixture)', () => {
+  test.each(STANDEN)('bijhalen/AC-7: $naam with a dirty worktree: refused, nothing changed', ({ args, eigen }) => {
     const fix = fixScen(eigen, BEWERKING);
-    schrijfBestand(fix.dir, 'docs/d.md', 'lokaal\n');
+    schrijfBestand(fix.dir, 'docs/d.md', 'local\n');
 
     weigert(fix, args, MELDING.vuil);
   });
 
-  test.each(STANDEN)(
-    'bijhalen/AC-7: $naam met een gestagede wijziging: geweigerd, niets veranderd',
-    ({ args, eigen }) => {
-      const fix = fixScen(eigen, BEWERKING);
-      schrijfBestand(fix.dir, 'docs/d.md', 'gestaged\n');
-      gitUit(fix.dir, 'add', 'docs/d.md');
+  test.each(STANDEN)('bijhalen/AC-7: $naam with a staged change: refused, nothing changed', ({ args, eigen }) => {
+    const fix = fixScen(eigen, BEWERKING);
+    schrijfBestand(fix.dir, 'docs/d.md', 'staged\n');
+    gitUit(fix.dir, 'add', 'docs/d.md');
 
-      weigert(fix, args, MELDING.vuil);
-    },
-  );
+    weigert(fix, args, MELDING.vuil);
+  });
 
-  test.each(STANDEN)('bijhalen/AC-7: $naam met een lopende merge: geweigerd, niets veranderd', ({ args, eigen }) => {
+  test.each(STANDEN)('bijhalen/AC-7: $naam with a merge in progress: refused, nothing changed', ({ args, eigen }) => {
     const fix = fixScen(eigen, BEWERKING);
     gitUit(fix.dir, 'merge', '-q', '-s', 'ours', '--no-commit', '--no-ff', 'origin/main');
     expect(existsSync(path.join(fix.dir, '.git/MERGE_HEAD'))).toBe(true);
@@ -561,93 +558,93 @@ describe('bijhalen: controles vooraf (git-fixture)', () => {
     weigert(fix, args, MELDING.lopendeMerge);
   });
 
-  test.each(STANDEN)('bijhalen/AC-7: $naam met een losse HEAD: geweigerd, niets veranderd', ({ args, eigen }) => {
+  test.each(STANDEN)('bijhalen/AC-7: $naam with a detached HEAD: refused, nothing changed', ({ args, eigen }) => {
     const fix = fixScen(eigen, BEWERKING);
     gitUit(fix.dir, 'switch', '-q', '--detach');
 
     weigert(fix, args, MELDING.losseHead);
   });
 
-  test('bijhalen/AC-7: main zonder origin/main: origin/main is geen commit', () => {
+  test('bijhalen/AC-7: main without origin/main: origin/main is no commit', () => {
     const fix = fixScen(EIGEN, BEWERKING);
     gitUit(fix.dir, 'update-ref', '-d', 'refs/remotes/origin/main');
 
     weigert(fix, ['main'], MELDING.geenCommit('origin/main'));
   });
 
-  test.each(['origin/nergens', 'HEAD^{tree}'])('bijhalen/AC-7: volg met %s dat geen commit is: geweigerd', (ref) => {
+  test.each(['origin/nowhere', 'HEAD^{tree}'])('bijhalen/AC-7: volg with %s that is no commit: refused', (ref) => {
     const fix = fixScen(null, BEWERKING);
 
     weigert(fix, ['volg', ref], MELDING.geenCommit(ref));
   });
 
   test.each(STANDEN)(
-    'bijhalen/AC-7: $naam met een ongetrackt bestand op een ander pad: geen vuil, bestand blijft staan',
+    'bijhalen/AC-7: $naam with an untracked file on another path: not dirty, the file stays',
     ({ args, eigen }) => {
       const fix = fixScen(eigen, BEWERKING);
-      schrijfBestand(fix.dir, 'notities.txt', 'notitie\n');
+      schrijfBestand(fix.dir, 'notities.txt', 'note\n');
 
       const r = draai(fix, ...args);
 
       expect(r.status, r.uit).toBe(0);
-      expect(leesTekst(path.join(fix.dir, 'notities.txt'))).toBe('notitie\n');
-      expect(leesTekst(path.join(fix.dir, 'docs/a.md'))).toBe('a nieuw\n');
+      expect(leesTekst(path.join(fix.dir, 'notities.txt'))).toBe('note\n');
+      expect(leesTekst(path.join(fix.dir, 'docs/a.md'))).toBe('a new\n');
     },
   );
 
   test.each(STANDEN)(
-    'bijhalen/AC-8: $naam met een ongetrackt bestand op een pad dat het doel toevoegt: geweigerd, byte voor byte gelijk',
+    'bijhalen/AC-8: $naam with an untracked file on a path that the target adds: refused, byte for byte equal',
     ({ args, eigen }) => {
       const fix = fixScen(eigen, BEWERKING);
-      schrijfBestand(fix.dir, 'docs/nieuw/c.md', 'lokaal\n');
+      schrijfBestand(fix.dir, 'docs/nieuw/c.md', 'local\n');
 
       const uit = weigert(fix, args, MELDING.ongetrackt);
 
       expect(regelsNa(uit, MELDING.ongetrackt)).toStrictEqual(['docs/nieuw/c.md']);
-      expect(leesTekst(path.join(fix.dir, 'docs/nieuw/c.md'))).toBe('lokaal\n');
+      expect(leesTekst(path.join(fix.dir, 'docs/nieuw/c.md'))).toBe('local\n');
     },
   );
 });
 
-describe('bijhalen: ongetrackt bestand gelijk aan het doel (git-fixture)', () => {
+describe('bijhalen: untracked file equal to the target (git fixture)', () => {
   const OVERGENOMEN = 'Taken over (untracked, byte for byte equal to the target):';
 
   test.each(STANDEN)(
-    'bijhalen/AC-15: $naam neemt een ongetrackt bestand over dat byte voor byte gelijk is aan het doel en meldt het',
+    'bijhalen/AC-15: $naam takes over an untracked file that is byte for byte equal to the target and reports it',
     ({ args, eigen }) => {
       const fix = fixScen(eigen, BEWERKING);
-      schrijfBestand(fix.dir, 'docs/nieuw/c.md', 'c nieuw\n');
+      schrijfBestand(fix.dir, 'docs/nieuw/c.md', 'c new\n');
 
       const r = draai(fix, ...args);
 
       expect(r.status, r.uit).toBe(0);
       expect(regelsNa(r.uit, OVERGENOMEN)).toStrictEqual(['docs/nieuw/c.md']);
       expect(gitUit(fix.dir, 'ls-files', '--', 'docs/nieuw/c.md')).toBe('docs/nieuw/c.md');
-      expect(leesTekst(path.join(fix.dir, 'docs/nieuw/c.md'))).toBe('c nieuw\n');
+      expect(leesTekst(path.join(fix.dir, 'docs/nieuw/c.md'))).toBe('c new\n');
       expect(gitUit(fix.dir, 'diff', '--name-only')).toBe(SKILL);
       expect(gitUit(fix.dir, 'ls-files', '--others', '--exclude-standard')).toBe('');
     },
   );
 
-  test('bijhalen/AC-15: main met een gelijk en een afwijkend ongetrackt bestand weigert alleen voor het afwijkende', () => {
+  test('bijhalen/AC-15: main with an equal and a differing untracked file refuses only for the differing one', () => {
     const fix = fixScen(EIGEN, {
-      schrijf: { 'docs/nieuw/c.md': 'c nieuw\n', 'docs/nieuw/e.md': 'e nieuw\n' },
+      schrijf: { 'docs/nieuw/c.md': 'c new\n', 'docs/nieuw/e.md': 'e new\n' },
     });
-    schrijfBestand(fix.dir, 'docs/nieuw/c.md', 'c nieuw\n');
-    schrijfBestand(fix.dir, 'docs/nieuw/e.md', 'lokaal\n');
+    schrijfBestand(fix.dir, 'docs/nieuw/c.md', 'c new\n');
+    schrijfBestand(fix.dir, 'docs/nieuw/e.md', 'local\n');
 
     const uit = weigert(fix, ['main'], MELDING.ongetrackt);
 
     expect(regelsNa(uit, MELDING.ongetrackt)).toStrictEqual(['docs/nieuw/e.md']);
     expect(uit).not.toContain(OVERGENOMEN);
-    expect(leesTekst(path.join(fix.dir, 'docs/nieuw/e.md'))).toBe('lokaal\n');
-    expect(leesTekst(path.join(fix.dir, 'docs/nieuw/c.md'))).toBe('c nieuw\n');
+    expect(leesTekst(path.join(fix.dir, 'docs/nieuw/e.md'))).toBe('local\n');
+    expect(leesTekst(path.join(fix.dir, 'docs/nieuw/c.md'))).toBe('c new\n');
   });
 
-  test.each(['fifo', 'map'])(
-    'bijhalen/AC-15: een ongetrackt %s op het pad telt als afwijkend: geweigerd, niet geopend',
+  test.each(['fifo', 'directory'])(
+    'bijhalen/AC-15: an untracked %s on the path counts as differing: refused, not opened',
     (soort) => {
-      const fix = fixScen(EIGEN, { schrijf: { 'docs/nieuw/f.md': 'f nieuw\n' } });
+      const fix = fixScen(EIGEN, { schrijf: { 'docs/nieuw/f.md': 'f new\n' } });
       const doel = path.join(fix.dir, 'docs/nieuw/f.md');
       mkdirSync(path.dirname(doel), { recursive: true });
       if (soort === 'fifo') expect(spawnSync('mkfifo', [doel]).status).toBe(0);
@@ -659,7 +656,7 @@ describe('bijhalen: ongetrackt bestand gelijk aan het doel (git-fixture)', () =>
     },
   );
 
-  test('bijhalen/AC-15: een ongetrackt bestand dat alleen in uitvoerbit afwijkt wordt nog overgenomen, met de modus van het doel', () => {
+  test('bijhalen/AC-15: an untracked file that differs only in the executable bit is still taken over, with the mode of the target', () => {
     const fix = fixScen(EIGEN, { schrijf: { 'docs/nieuw/x.sh': 'echo x\n' }, exec: ['docs/nieuw/x.sh'] });
     schrijfBestand(fix.dir, 'docs/nieuw/x.sh', 'echo x\n');
 
@@ -671,8 +668,8 @@ describe('bijhalen: ongetrackt bestand gelijk aan het doel (git-fixture)', () =>
   });
 });
 
-describe('bijhalen: volg (git-fixture)', () => {
-  test('bijhalen/AC-9: volg zet de branch en de index op de ref, schrijft de gewone paden en laat het beschermde bestand oud', () => {
+describe('bijhalen: volg (git fixture)', () => {
+  test('bijhalen/AC-9: volg sets the branch and the index to the ref, writes the ordinary paths and leaves the protected file old', () => {
     const fix = fixScen(null, BEWERKING);
     const d = fix.dir;
 
@@ -682,17 +679,17 @@ describe('bijhalen: volg (git-fixture)', () => {
     expect(gitUit(d, 'rev-parse', 'refs/heads/feat')).toBe(fix.origin);
     expect(gitUit(d, 'symbolic-ref', 'HEAD')).toBe('refs/heads/feat');
     expect(gitUit(d, 'write-tree')).toBe(gitUit(d, 'rev-parse', 'origin/main^{tree}'));
-    expect(leesTekst(path.join(d, 'docs/a.md'))).toBe('a nieuw\n');
+    expect(leesTekst(path.join(d, 'docs/a.md'))).toBe('a new\n');
     expect(existsSync(path.join(d, 'docs/b.md'))).toBe(false);
-    expect(leesTekst(path.join(d, 'docs/nieuw/c.md'))).toBe('c nieuw\n');
-    expect(leesTekst(path.join(d, SKILL))).toBe('skill oud\n');
+    expect(leesTekst(path.join(d, 'docs/nieuw/c.md'))).toBe('c new\n');
+    expect(leesTekst(path.join(d, SKILL))).toBe('skill old\n');
     expect(existsSync(path.join(d, '.git/MERGE_HEAD'))).toBe(false);
     expect(r.uit).toMatch(/✓ feat is at [0-9a-f]{7,40}/);
     expect(blok(r.uit)).toStrictEqual([{ pad: SKILL, tmp: tmpPad(fix, fix.origin, SKILL) }]);
-    expect(leesTekst(tmpPad(fix, fix.origin, SKILL))).toBe('skill nieuw\n');
+    expect(leesTekst(tmpPad(fix, fix.origin, SKILL))).toBe('skill new\n');
   });
 
-  test('bijhalen/AC-9: een ref gelijk aan HEAD geeft niets bij te halen en verandert niets', () => {
+  test('bijhalen/AC-9: a ref equal to HEAD gives nothing to sync and changes nothing', () => {
     const fix = fixScen(null, BEWERKING);
     const voor = opname(fix);
 
@@ -703,21 +700,21 @@ describe('bijhalen: volg (git-fixture)', () => {
     expect(opname(fix)).toStrictEqual(voor);
   });
 
-  test('bijhalen/AC-9: een ref die geen opvolger is geeft de fast-forwardmelding en verandert niets', () => {
+  test('bijhalen/AC-9: a ref that is no descendant gives the fast-forward message and changes nothing', () => {
     const fix = fixScen(EIGEN, BEWERKING);
 
     weigert(fix, ['volg', 'origin/main'], MELDING.geenOpvolger('origin/main'));
   });
 });
 
-describe('bijhalen: main met een voorouderrelatie (git-fixture)', () => {
-  test('bijhalen/AC-10: HEAD is een voorouder van origin/main: main verwijst naar volg origin/main en verandert niets', () => {
+describe('bijhalen: main with an ancestor relation (git fixture)', () => {
+  test('bijhalen/AC-10: HEAD is an ancestor of origin/main: main refers to volg origin/main and changes nothing', () => {
     const fix = fixScen(null, BEWERKING);
 
     weigert(fix, ['main'], MELDING.achterloop);
   });
 
-  test('bijhalen/AC-10: origin/main is een voorouder van HEAD: niets bij te halen, geen MERGE_HEAD, niets veranderd', () => {
+  test('bijhalen/AC-10: origin/main is an ancestor of HEAD: nothing to sync, no MERGE_HEAD, nothing changed', () => {
     const fix = fixScen(EIGEN, BEWERKING);
     zetOrigin(fix, fix.base);
     const voor = opname(fix);
@@ -731,11 +728,11 @@ describe('bijhalen: main met een voorouderrelatie (git-fixture)', () => {
   });
 });
 
-describe('bijhalen: terug (git-fixture)', () => {
-  test('bijhalen/AC-11: terug zet index en gewone paden terug op HEAD, ruimt de merge op en noemt het beschermde bestand', () => {
+describe('bijhalen: terug (git fixture)', () => {
+  test('bijhalen/AC-11: terug restores index and ordinary paths to HEAD, cleans up the merge and names the protected file', () => {
     const { fix, headVoor } = naMain();
     const d = fix.dir;
-    writeFileSync(path.join(d, SKILL), 'skill nieuw\n');
+    writeFileSync(path.join(d, SKILL), 'skill new\n');
 
     const r = draai(fix, 'terug');
 
@@ -743,25 +740,25 @@ describe('bijhalen: terug (git-fixture)', () => {
     expect(r.uit).toContain(MELDING.afgebroken);
     expect(gitUit(d, 'rev-parse', 'HEAD')).toBe(headVoor);
     expect(gitUit(d, 'write-tree')).toBe(gitUit(d, 'rev-parse', 'HEAD^{tree}'));
-    expect(leesTekst(path.join(d, 'docs/a.md'))).toBe('a oud\n');
-    expect(leesTekst(path.join(d, 'docs/b.md'))).toBe('b oud\n');
+    expect(leesTekst(path.join(d, 'docs/a.md'))).toBe('a old\n');
+    expect(leesTekst(path.join(d, 'docs/b.md'))).toBe('b old\n');
     expect(existsSync(path.join(d, 'docs/nieuw/c.md'))).toBe(false);
-    expect(leesTekst(path.join(d, 'docs/eigen.md'))).toBe('eigen\n');
+    expect(leesTekst(path.join(d, 'docs/eigen.md'))).toBe('own\n');
     expect(existsSync(path.join(d, '.git/MERGE_HEAD'))).toBe(false);
     expect(existsSync(path.join(d, '.git/MERGE_MSG'))).toBe(false);
     expect(blok(r.uit)).toStrictEqual([{ pad: SKILL, tmp: tmpPad(fix, headVoor, SKILL) }]);
-    expect(leesTekst(tmpPad(fix, headVoor, SKILL))).toBe('skill oud\n');
+    expect(leesTekst(tmpPad(fix, headVoor, SKILL))).toBe('skill old\n');
   });
 
-  test('bijhalen/AC-11: zonder lopende merge weigert terug en verandert niets', () => {
+  test('bijhalen/AC-11: without a merge in progress terug refuses and changes nothing', () => {
     const fix = fixScen(EIGEN, BEWERKING);
 
     weigert(fix, ['terug'], MELDING.geenMerge);
   });
 
-  test('bijhalen/AC-11: een na main gewijzigd schrijfbaar pad: terug weigert met dat pad en laat bestand, index en MERGE_HEAD staan', () => {
+  test('bijhalen/AC-11: a writable path changed after main: terug refuses with that path and leaves file, index and MERGE_HEAD in place', () => {
     const { fix } = naMain();
-    writeFileSync(path.join(fix.dir, 'docs/a.md'), 'a eigen werk\n');
+    writeFileSync(path.join(fix.dir, 'docs/a.md'), 'a own work\n');
     const voor = opname(fix);
 
     const r = draai(fix, 'terug');
@@ -771,15 +768,15 @@ describe('bijhalen: terug (git-fixture)', () => {
     expect(regelsNa(r.uit, MELDING.gewijzigd)).toStrictEqual(['docs/a.md']);
     expect(opname(fix)).toStrictEqual(voor);
     expect(voor.mergeHead).toBe(true);
-    expect(leesTekst(path.join(fix.dir, 'docs/a.md'))).toBe('a eigen werk\n');
+    expect(leesTekst(path.join(fix.dir, 'docs/a.md'))).toBe('a own work\n');
   });
 });
 
-describe('bijhalen: modus, symlinks en tmp-submap (git-fixture)', () => {
+describe('bijhalen: mode, symlinks and tmp subdirectory (git fixture)', () => {
   const MODUS: Wijziging = { exec: ['docs/modus.sh'], geenExec: ['docs/run.sh'] };
 
   test.each(STANDEN)(
-    'bijhalen/AC-12: $naam draagt een modus-only wijziging (uitvoerbit erbij en eraf) en de werkmap wijkt niet af van de index',
+    'bijhalen/AC-12: $naam carries a mode-only change (executable bit on and off) and the worktree does not differ from the index',
     ({ args, eigen }) => {
       const fix = fixScen(eigen, MODUS);
       const d = fix.dir;
@@ -796,9 +793,9 @@ describe('bijhalen: modus, symlinks en tmp-submap (git-fixture)', () => {
   );
 
   test.each(STANDEN)(
-    'bijhalen/AC-12: $naam met een symlink op een gewijzigd schrijfbaar pad geeft de symlinkmelding en verandert niets',
+    'bijhalen/AC-12: $naam with a symlink on a changed writable path gives the symlink message and changes nothing',
     ({ args, eigen }) => {
-      const fix = fixScen(eigen, { schrijf: { 'docs/a.md': 'a nieuw\n' }, symlink: { 'docs/link': 'a.md' } });
+      const fix = fixScen(eigen, { schrijf: { 'docs/a.md': 'a new\n' }, symlink: { 'docs/link': 'a.md' } });
 
       const uit = weigert(fix, args, MELDING.symlink);
 
@@ -806,12 +803,12 @@ describe('bijhalen: modus, symlinks en tmp-submap (git-fixture)', () => {
     },
   );
 
-  test('bijhalen/AC-12: de tmp-submap van een andere doelcommit blijft staan, die van dezelfde doelcommit wordt eerst leeggemaakt', () => {
+  test('bijhalen/AC-12: the tmp subdirectory of another target commit stays, that of the same target commit is emptied first', () => {
     const fix = fixScen(EIGEN, BEWERKING);
     const andere = tmpPad(fix, 'f'.repeat(40), SKILL);
     const oudStale = tmpPad(fix, fix.origin, 'stale.txt');
     const oudSkill = tmpPad(fix, fix.origin, '.claude/skills/s/OUD.md');
-    const bestaand: Record<string, string> = { [andere]: 'andere run\n', [oudStale]: 'stale\n', [oudSkill]: 'oud\n' };
+    const bestaand: Record<string, string> = { [andere]: 'other run\n', [oudStale]: 'stale\n', [oudSkill]: 'old\n' };
     for (const [pad, inhoud] of Object.entries(bestaand)) {
       mkdirSync(path.dirname(pad), { recursive: true });
       writeFileSync(pad, inhoud);
@@ -820,20 +817,20 @@ describe('bijhalen: modus, symlinks en tmp-submap (git-fixture)', () => {
     const r = draai(fix, 'main');
 
     expect(r.status, r.uit).toBe(0);
-    expect(leesTekst(andere)).toBe('andere run\n');
+    expect(leesTekst(andere)).toBe('other run\n');
     expect(existsSync(oudStale)).toBe(false);
     expect(existsSync(oudSkill)).toBe(false);
-    expect(leesTekst(tmpPad(fix, fix.origin, SKILL))).toBe('skill nieuw\n');
+    expect(leesTekst(tmpPad(fix, fix.origin, SKILL))).toBe('skill new\n');
   });
 });
 
-describe('bijhalen: extra dekking uit de bouwreview (git-fixture)', () => {
+describe('bijhalen: extra coverage from the build review (git fixture)', () => {
   const SYMLINK_MELDING = '✗ bijhalen refused: a directory on the path is a symlink:';
   const TERUGGEZET = /✗ bijhalen: .+; everything is restored/;
 
-  test('bijhalen/AC-11: een na main gestagede eigen wijziging: terug weigert met dat pad en verandert niets', () => {
+  test('bijhalen/AC-11: an own change staged after main: terug refuses with that path and changes nothing', () => {
     const { fix } = naMain();
-    schrijfBestand(fix.dir, 'docs/d.md', 'gestaged eigen werk\n');
+    schrijfBestand(fix.dir, 'docs/d.md', 'staged own work\n');
     gitUit(fix.dir, 'add', 'docs/d.md');
 
     const uit = weigert(fix, ['terug'], MELDING.gewijzigd);
@@ -843,10 +840,10 @@ describe('bijhalen: extra dekking uit de bouwreview (git-fixture)', () => {
   });
 
   test.each(STANDEN)(
-    'bijhalen/AC-13: $naam met een ongetrackte symlink als map op het pad: geweigerd, buiten de werkmap staat niets',
+    'bijhalen/AC-13: $naam with an untracked symlink as a directory on the path: refused, nothing outside the worktree',
     ({ args, eigen }) => {
       const fix = fixScen(eigen, BEWERKING);
-      const buiten = tmp('bh-buiten-');
+      const buiten = tmp('bh-outside-');
       symlinkSync(buiten, path.join(fix.dir, 'docs/nieuw'));
 
       const uit = weigert(fix, args, SYMLINK_MELDING);
@@ -868,28 +865,28 @@ describe('bijhalen: extra dekking uit de bouwreview (git-fixture)', () => {
   }
 
   test.each(STANDEN)(
-    'bijhalen/AC-14: $naam met .git/index.lock (stap 3 faalt): alles teruggezet',
+    'bijhalen/AC-14: $naam with .git/index.lock (step 3 fails): everything restored',
     ({ args, eigen }) => {
       const fix = fixScen(eigen, BEWERKING);
       writeFileSync(path.join(fix.dir, '.git/index.lock'), '');
 
       teruggezet(fix, args);
 
-      expect(leesTekst(path.join(fix.dir, 'docs/a.md'))).toBe('a oud\n');
+      expect(leesTekst(path.join(fix.dir, 'docs/a.md'))).toBe('a old\n');
     },
   );
 
-  test('bijhalen/AC-14: volg met .git/refs/heads/feat.lock (stap 4 faalt): werkmap en index teruggezet', () => {
+  test('bijhalen/AC-14: volg with .git/refs/heads/feat.lock (step 4 fails): worktree and index restored', () => {
     const fix = fixScen(null, BEWERKING);
     writeFileSync(path.join(fix.dir, '.git/refs/heads/feat.lock'), '');
 
     teruggezet(fix, ['volg', 'origin/main']);
 
     expect(gitUit(fix.dir, 'rev-parse', 'refs/heads/feat')).toBe(fix.base);
-    expect(leesTekst(path.join(fix.dir, 'docs/a.md'))).toBe('a oud\n');
+    expect(leesTekst(path.join(fix.dir, 'docs/a.md'))).toBe('a old\n');
   });
 
-  test('bijhalen/AC-14: main waarvan MERGE_HEAD niet te schrijven is (stap 4 faalt): werkmap en index teruggezet', () => {
+  test('bijhalen/AC-14: main whose MERGE_HEAD cannot be written (step 4 fails): worktree and index restored', () => {
     const fix = fixScen(EIGEN, BEWERKING);
     symlinkSync('/nonexistent/map/MERGE_HEAD', path.join(fix.dir, '.git/MERGE_HEAD'));
 
@@ -897,18 +894,18 @@ describe('bijhalen: extra dekking uit de bouwreview (git-fixture)', () => {
 
     expect(leesBestand(path.join(fix.dir, '.git/MERGE_HEAD'))).toBeNull();
     expect(readlinkOrNull(path.join(fix.dir, '.git/MERGE_HEAD'))).toBe('/nonexistent/map/MERGE_HEAD');
-    expect(leesTekst(path.join(fix.dir, 'docs/a.md'))).toBe('a oud\n');
+    expect(leesTekst(path.join(fix.dir, 'docs/a.md'))).toBe('a old\n');
   });
 
-  test('bijhalen/AC-14: een schrijffout op scriptniveau (map is een genegeerd bestand): melding schrijven faalt, alles gelijk', () => {
+  test('bijhalen/AC-14: a write error at script level (directory is an ignored file): message writing fails, everything equal', () => {
     const fix = fixScen(EIGEN, BEWERKING);
     writeFileSync(path.join(fix.dir, '.git/info/exclude'), 'docs/nieuw\n');
-    writeFileSync(path.join(fix.dir, 'docs/nieuw'), 'geen map\n');
+    writeFileSync(path.join(fix.dir, 'docs/nieuw'), 'not a directory\n');
 
     const uit = teruggezet(fix, ['main']);
 
     expect(uit).toContain('writing fails');
-    expect(leesTekst(path.join(fix.dir, 'docs/nieuw'))).toBe('geen map\n');
-    expect(leesTekst(path.join(fix.dir, 'docs/a.md'))).toBe('a oud\n');
+    expect(leesTekst(path.join(fix.dir, 'docs/nieuw'))).toBe('not a directory\n');
+    expect(leesTekst(path.join(fix.dir, 'docs/a.md'))).toBe('a old\n');
   });
 });

@@ -133,7 +133,7 @@ const bothGiven = (file: string, dutch: string, english: string): string =>
 
 const KIND_OF_SUFFIX: Record<string, string> = { Flags: 'cli-flag', Subcommands: 'subcommand', Values: 'cli-value' };
 
-describe('english-conversion-expand/AC-19: the keymap and the shared table hold the deel G concepts', () => {
+describe('english-conversion-expand/AC-19: the keymap and the shared table hold the part G concepts', () => {
   test('english-conversion-expand/AC-19: the keymap names one concept per kind per CLI, with one translation per Dutch word', () => {
     const readers = new Set<string>();
     const translation = new Map<string, string>();

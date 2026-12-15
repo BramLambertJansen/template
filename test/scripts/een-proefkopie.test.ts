@@ -34,7 +34,7 @@ const PROBES: Record<string, string> = {
   'onderhoud.mjs': [
     "import { readFileSync } from 'node:fs';",
     "const gates = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));",
-    "if (gates.onderhoud === undefined) { console.error('onderhoud ontbreekt'); process.exit(1); }",
+    "if (gates.onderhoud === undefined) { console.error('onderhoud missing'); process.exit(1); }",
     '',
   ].join('\n'),
   // Red as soon as the generator has written its file.
@@ -44,7 +44,7 @@ const SCRIPTS: Record<string, string> = {
   ok: 'node probe/ok.mjs',
   teller: 'node probe/teller.mjs',
   'eist-onderhoud': 'node probe/onderhoud.mjs',
-  'zonder-generator': 'node probe/gegenereerd.mjs',
+  'without-generator': 'node probe/gegenereerd.mjs',
 };
 
 /** The driver calls draaiProef with a generator step; MODUS chooses: ok, schrijf (red file) or faal. */
@@ -116,8 +116,8 @@ function gezien(setup: Opzet): unknown[] {
 
 const APP_GATES = '{\n  "altijdVragen": []\n}\n';
 
-describe('de volgorde in de ene kopie', () => {
-  test('een-proefkopie/AC-1 (tekst) en een-proefkopie/AC-6: init vóór de generator, de suite één keer, precies één kopie, en de slotregel', () => {
+describe('the order in the one copy', () => {
+  test('een-proefkopie/AC-1 (text) and een-proefkopie/AC-6: init before the generator, the suite once, exactly one copy, and the closing line', () => {
     const setup = opzet();
     const result = draai(setup, ['teller'], { vlaggen: ['--bewaar'] });
     expect(result.code, result.alles).toBe(0);
@@ -129,7 +129,7 @@ describe('de volgorde in de ene kopie', () => {
     expect(regels).toEqual([`${NAAM}: time-entries passes gate:fast after app:init`]);
   });
 
-  test('een-proefkopie/AC-5: in een app geen app:init, wel de generator en de suite, en de slotregel zonder "na app:init"', () => {
+  test('een-proefkopie/AC-5: in an app no app:init, but the generator and the suite, and the closing line without "after app:init"', () => {
     const setup = opzet({ gates: APP_GATES });
     const result = draai(setup, ['teller']);
     expect(result.code, result.alles).toBe(0);
@@ -140,12 +140,12 @@ describe('de volgorde in de ene kopie', () => {
   });
 });
 
-describe('rood, met de stappen in de melding', () => {
-  test('een-proefkopie/AC-2: een test die alleen in de template slaagt, faalt na app:init en new:resource', () => {
+describe('red, with the steps in the message', () => {
+  test('een-proefkopie/AC-2: a test that passes only in the template fails after app:init and new:resource', () => {
     const setup = opzet();
     const result = draai(setup, ['eist-onderhoud']);
     expect(result.code).not.toBe(0);
-    expect(result.alles).toContain('onderhoud ontbreekt');
+    expect(result.alles).toContain('onderhoud missing');
     expect(result.alles).toContain(`✗ ${NAAM}: eist-onderhoud fails after app:init and new:resource (see lesson #334)`);
     expect(result.alles.indexOf('eist-onderhoud: "node probe/onderhoud.mjs" faalde')).toBeLessThan(
       result.alles.indexOf(`✗ ${NAAM}: eist-onderhoud fails`),
@@ -153,31 +153,31 @@ describe('rood, met de stappen in de melding', () => {
     expect(overgebleven(setup.werkmap, PREFIX)).toEqual([]);
   });
 
-  test('een-proefkopie/AC-2: dezelfde fixture zonder die afhankelijkheid slaagt', () => {
+  test('een-proefkopie/AC-2: the same fixture without that dependency passes', () => {
     const setup = opzet();
     expect(draai(setup, ['ok']).code).toBe(0);
   });
 
-  test('een-proefkopie/AC-3: gegenereerde code die een gate rood maakt, faalt ook als app:init slaagt', () => {
+  test('een-proefkopie/AC-3: generated code that turns a gate red fails even when app:init passes', () => {
     const setup = opzet();
-    expect(draai(setup, ['zonder-generator']).code, 'zonder generatorbestand is de gate groen').toBe(0);
-    const result = draai(setup, ['zonder-generator'], { modus: 'schrijf' });
+    expect(draai(setup, ['without-generator']).code, 'without a generator file the gate is green').toBe(0);
+    const result = draai(setup, ['without-generator'], { modus: 'schrijf' });
     expect(result.code).not.toBe(0);
     expect(result.alles).toContain(
-      `✗ ${NAAM}: zonder-generator fails after app:init and new:resource (see lesson #334)`,
+      `✗ ${NAAM}: without-generator fails after app:init and new:resource (see lesson #334)`,
     );
   });
 
-  test('een-proefkopie/AC-3 (app): in een app noemt de melding alleen new:resource', () => {
+  test('een-proefkopie/AC-3 (app): in an app the message names only new:resource', () => {
     const setup = opzet({ gates: APP_GATES });
-    const result = draai(setup, ['zonder-generator'], { modus: 'schrijf' });
+    const result = draai(setup, ['without-generator'], { modus: 'schrijf' });
     expect(result.code).not.toBe(0);
-    expect(result.alles).toContain(`✗ ${NAAM}: zonder-generator fails after new:resource`);
-    expect(result.alles).not.toContain('leerpunt #334');
+    expect(result.alles).toContain(`✗ ${NAAM}: without-generator fails after new:resource`);
+    expect(result.alles).not.toContain('lesson #334');
   });
 
-  test('een-proefkopie/AC-4: app:init faalt: de melding, en geen generator en geen gate', () => {
-    const setup = opzet({ readme: '# Iets anders\n\nGeen template.\n' });
+  test('een-proefkopie/AC-4: app:init fails: the message, and no generator and no gate', () => {
+    const setup = opzet({ readme: '# Something else\n\nNo template.\n' });
     const result = draai(setup, ['teller']);
     expect(result.code).not.toBe(0);
     expect(result.alles).toContain(`✗ ${NAAM}: app:init failed in the copy`);
@@ -186,7 +186,7 @@ describe('rood, met de stappen in de melding', () => {
     expect(overgebleven(setup.werkmap, PREFIX)).toEqual([]);
   });
 
-  test('een-proefkopie/AC-7: de generator faalt: de melding, geen gate; met --bewaar blijft de kopie staan', () => {
+  test('een-proefkopie/AC-7: the generator fails: the message, no gate; with --bewaar the copy stays', () => {
     const setup = opzet();
     const result = draai(setup, ['teller'], { modus: 'faal', vlaggen: ['--bewaar'] });
     expect(result.code).not.toBe(0);
@@ -198,8 +198,8 @@ describe('rood, met de stappen in de melding', () => {
   });
 });
 
-describe('een-proefkopie/AC-8: de waarborgen van stap 1 en 9, met de nieuwe naam en het ene prefix', () => {
-  test('na een geslaagde en een gefaalde run is de kopie weg; de bron is ongewijzigd', () => {
+describe('een-proefkopie/AC-8: the safeguards of step 1 and 9, with the new name and the one prefix', () => {
+  test('after a passed and a failed run the copy is gone; the source is unchanged', () => {
     const setup = opzet();
     const status = git(setup.werkmap.bron, ['status', '--porcelain']);
     const head = git(setup.werkmap.bron, ['rev-parse', 'HEAD']);
@@ -210,7 +210,7 @@ describe('een-proefkopie/AC-8: de waarborgen van stap 1 en 9, met de nieuwe naam
     expect(git(setup.werkmap.bron, ['rev-parse', 'HEAD'])).toBe(head);
   });
 
-  test('zonder node_modules: de melding en geen tijdelijke map', () => {
+  test('without node_modules: the message and no temporary directory', () => {
     const setup = opzet({ nodeModules: false });
     const result = draai(setup, ['ok']);
     expect(result.code).not.toBe(0);
@@ -218,7 +218,7 @@ describe('een-proefkopie/AC-8: de waarborgen van stap 1 en 9, met de nieuwe naam
     expect(overgebleven(setup.werkmap, PREFIX)).toEqual([]);
   });
 
-  test('zonder .claude/gates.json: exit 1, de melding en geen tijdelijke map', () => {
+  test('without .claude/gates.json: exit 1, the message and no temporary directory', () => {
     const setup = opzet({ gates: null });
     const result = draai(setup, ['ok']);
     expect(result.code).toBe(1);
@@ -236,7 +236,7 @@ function rulesetChecks(): string[] {
   const stub = 'if [[ " $* " == *" --input - "* ]]; then cat > "$STUB_DIR/payload.json"; echo \'{"id":42}\'; fi\n';
   writeFileSync(path.join(dir, 'gh'), `#!/usr/bin/env bash\n${stub}`);
   chmodSync(path.join(dir, 'gh'), 0o755);
-  spawnSync('bash', [path.join(ROOT, 'scripts/github-ruleset.sh'), 'eigenaar/app'], {
+  spawnSync('bash', [path.join(ROOT, 'scripts/github-ruleset.sh'), 'owner/app'], {
     encoding: 'utf8',
     env: { HOME: dir, PATH: `${dir}:/usr/bin:/bin`, STUB_DIR: dir },
   });
@@ -255,8 +255,8 @@ function rulesetChecks(): string[] {
 }
 
 // CHANGED (build PR 2): AC-9 required that job and script still existed; AC-10 removes them.
-describe('een-proefkopie/AC-9: check:app-init is geen verplichte check meer', () => {
-  test('requiredChecks en de ruleset noemen check:new-resource en niet check:app-init', () => {
+describe('een-proefkopie/AC-9: check:app-init is no longer a required check', () => {
+  test('requiredChecks and the ruleset name check:new-resource and not check:app-init', () => {
     const decisions: unknown = JSON.parse(readFileSync(path.join(ROOT, '.claude/decisions.json'), 'utf8'));
     const required =
       typeof decisions === 'object' && decisions !== null && 'requiredChecks' in decisions
@@ -273,7 +273,7 @@ describe('een-proefkopie/AC-9: check:app-init is geen verplichte check meer', ()
   });
 });
 
-describe('een-proefkopie/AC-10: de job en het script check:app-init bestaan niet meer (bouw-PR 2)', () => {
+describe('een-proefkopie/AC-10: the job and the script check:app-init no longer exist (build PR 2)', () => {
   const ci = readFileSync(path.join(ROOT, '.github/workflows/ci.yml'), 'utf8');
 
   /** The lines of a job (key indented by two spaces) up to the next job. */
@@ -289,7 +289,7 @@ describe('een-proefkopie/AC-10: de job en het script check:app-init bestaan niet
     return regels.slice(start, eind).join('\n');
   }
 
-  test('ci.yml heeft geen job check:app-init; check:new-resource draait altijd en voert pnpm check:new-resource uit', () => {
+  test('ci.yml has no job check:app-init; check:new-resource always runs and executes pnpm check:new-resource', () => {
     expect(jobBlok('check:app-init')).toBe('');
     expect(ci).not.toContain('pnpm check:app-init');
     // CHANGED (ADR 0076, ci-in-delen/AC-6): the run step is in the matrix job; `check:new-resource` is the summary.
@@ -307,14 +307,14 @@ describe('een-proefkopie/AC-10: de job en het script check:app-init bestaan niet
     expectAbsent(ci.split(/^jobs:/m)[0] ?? '', /paths/, { recognizes: ['paths:', 'paths-ignore:'] });
   });
 
-  test('package.json heeft geen script check:app-init en wel check:new-resource', () => {
+  test('package.json has no script check:app-init but does have check:new-resource', () => {
     const pkg: unknown = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
     const scripts = typeof pkg === 'object' && pkg !== null && 'scripts' in pkg ? pkg.scripts : undefined;
     expect(scripts).toMatchObject({ 'check:new-resource': 'node scripts/kit/check-new-resource.mjs' });
     expect(scripts).not.toHaveProperty(['check:app-init']);
   });
 
-  test('draai-proef.mjs heeft geen CLI-ingang meer', () => {
+  test('draai-proef.mjs no longer has a CLI entry', () => {
     const tekst = readFileSync(path.join(ROOT, 'scripts/kit/draai-proef.mjs'), 'utf8');
     expectAbsent(tekst, /import\.meta\.main/, { recognizes: ['if (import.meta.main) {'] });
   });

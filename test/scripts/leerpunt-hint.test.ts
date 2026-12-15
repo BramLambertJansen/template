@@ -8,9 +8,9 @@ const velden = leesSjabloon(readFileSync('.github/ISSUE_TEMPLATE/leerpunt.yml', 
 
 const WAARDEN: Record<string, string> = {
   Soort: 'Valkuil zonder check',
-  Bron: 'PR #502, tweede review',
-  Kosten: '1 extra reviewronde',
-  'Generieke reproductie': '1. verse kopie\n2. post zonder pre',
+  Bron: 'PR #502, second review',
+  Kosten: '1 extra review round',
+  'Generieke reproductie': '1. fresh copy\n2. post without pre',
   'Voorstel voor de plek': 'Check',
   'Template-SHA van de app': 'a'.repeat(40),
   Eerder: '_No response_',
@@ -28,9 +28,9 @@ const hint = (label: string) =>
     .map((o) => `\`${o}\``)
     .join(', ')}; put an explanation under Bron or Onderbouwing, not after the value.`;
 
-describe('leerpunt #759 hint bij een onbekende keuzewaarde', () => {
-  test('leerpunt-hint: toelichting achter de plekwaarde geeft een hint met alle opties van het veld', () => {
-    const waarde = 'Skill (skill opleveren, CI-lus stap 3)';
+describe('lesson #759 hint on an unknown choice value', () => {
+  test('leerpunt-hint: an explanation after the place value gives a hint with all options of the field', () => {
+    const waarde = 'Skill (skill opleveren, CI loop step 3)';
     const fouten = toetsBody(body({ ...WAARDEN, 'Voorstel voor de plek': waarde }), velden);
     expect(fouten).toEqual([`unknown value for Voorstel voor de plek: ${waarde}`]);
     expect(opties('Voorstel voor de plek').length).toBeGreaterThan(1);
@@ -39,7 +39,7 @@ describe('leerpunt #759 hint bij een onbekende keuzewaarde', () => {
     );
   });
 
-  test('leerpunt-hint: een plekwaarde als Soort geeft de hint met de opties van Soort', () => {
+  test('leerpunt-hint: a place value as Soort gives the hint with the options of Soort', () => {
     const fouten = toetsBody(body({ ...WAARDEN, Soort: 'Check' }), velden);
     expect(fouten).toEqual(['unknown value for Soort: Check']);
     const comment = commentOnvolledig(fouten, velden);
@@ -54,19 +54,19 @@ describe('leerpunt #759 hint bij een onbekende keuzewaarde', () => {
     expect(comment.match(/^For /gm)).toHaveLength(1);
   });
 
-  test('leerpunt-hint: twee fouten in hetzelfde label geven één hint', () => {
+  test('leerpunt-hint: two errors in the same label give one hint', () => {
     const fouten = ['unknown value for Soort: Check', 'unknown value for Soort: Skill'];
     const comment = commentOnvolledig(fouten, velden);
     expect(comment.split('For Soort choose exactly one of:')).toHaveLength(2);
     expect(comment.match(/^For /gm)).toHaveLength(1);
   });
 
-  test('leerpunt-hint: zonder velden is de uitvoer exact de oude tekst', () => {
-    const fouten = ['onbekende waarde bij Soort: Check', 'leeg: Bron'];
+  test('leerpunt-hint: without fields the output is exactly the old text', () => {
+    const fouten = ['onbekende waarde bij Soort: Check', 'empty: Bron'];
     expect(commentOnvolledig(fouten)).toBe([COMMENT_ONVOLLEDIG, '', ...fouten.map((f) => `- ${f}`)].join('\n'));
   });
 
-  test('leerpunt-hint: stappen met velden geeft de comment met hint', () => {
+  test('leerpunt-hint: stappen with fields gives the comment with the hint', () => {
     const fouten = ['unknown value for Soort: Check'];
     const uit = stappen({ fouten, oordeel: null, heropend: false, velden });
     expect(uit.map((s) => s.comment)).toEqual([commentOnvolledig(fouten, velden)]);

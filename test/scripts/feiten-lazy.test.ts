@@ -29,7 +29,7 @@ function run(section: string) {
 }
 
 test.each(['gates', 'adr', 'specs', 'migraties', 'routes', 'permissies', 'foutcodes', 'koppelingen', 'fase'])(
-  '%s laadt geen UI-catalogus of TypeScript-compiler',
+  '%s loads no UI catalog or TypeScript compiler',
   (section) => {
     const result = run(section);
     expect(result.stderr).not.toContain('CATALOGUE_IMPORT');
@@ -39,14 +39,14 @@ test.each(['gates', 'adr', 'specs', 'migraties', 'routes', 'permissies', 'foutco
   },
 );
 
-test('een onbekende sectie geeft de gebruiksfout zonder de catalogus te laden', () => {
+test('an unknown section gives the usage error without loading the catalog', () => {
   const result = run('unknown');
   expect(result.status).toBe(2);
   expect(result.stderr).toContain('Unknown section');
   expect(result.stderr).not.toContain('CATALOGUE_IMPORT');
 });
 
-test('de importproef detecteert de catalogus wanneer die wel nodig is', () => {
+test('the import probe detects the catalog when it is needed', () => {
   const result = run('componenten');
   expect(result.status).toBe(1);
   expect(result.stderr).toContain('CATALOGUE_IMPORT');

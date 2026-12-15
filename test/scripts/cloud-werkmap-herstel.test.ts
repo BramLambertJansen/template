@@ -37,7 +37,7 @@ type Feiten = { worktree: boolean; nodeModules: string; gewijzigd: string[] };
 type Uitkomst<T> = { ok: true; waarde: T } | { ok: false; fout: string };
 
 function veld(raw: unknown): Record<string, unknown> {
-  if (typeof raw !== 'object' || raw === null) throw new Error('object verwacht');
+  if (typeof raw !== 'object' || raw === null) throw new Error('object expected');
   return Object.fromEntries(Object.entries(raw));
 }
 
@@ -203,14 +203,14 @@ describe('cloud-werkmap-herstel: worktreeInstallBesluit', () => {
   const hoofd = { worktree: false, nodeModules: 'afwezig', gewijzigd: [] };
 
   test.each(['afwezig', 'map'])(
-    'cloud-werkmap-herstel/AC-1: hoofdcheckout in de cloud met node_modules %s: installeren',
+    'cloud-werkmap-herstel/AC-1: main checkout in the cloud with node_modules %s: install',
     (nodeModules) => {
       expect(besluit({ ...hoofd, nodeModules, cloud: true })).toStrictEqual({ actie: 'installeren' });
     },
   );
 
   test.each(['afwezig', 'map'])(
-    'cloud-werkmap-herstel/AC-1: hoofdcheckout met cloud false of zonder cloud (node_modules %s): bestaande weigering',
+    'cloud-werkmap-herstel/AC-1: main checkout with cloud false or without cloud (node_modules %s): existing refusal',
     (nodeModules) => {
       const verwacht = { actie: 'weigeren', melding: HOOFDCHECKOUT_MELDING };
 
@@ -219,7 +219,7 @@ describe('cloud-werkmap-herstel: worktreeInstallBesluit', () => {
     },
   );
 
-  test('cloud-werkmap-herstel/AC-2: hoofdcheckout in de cloud met symlink als node_modules: dezelfde weigering als in een worktree', () => {
+  test('cloud-werkmap-herstel/AC-2: main checkout in the cloud with a symlink as node_modules: the same refusal as in a worktree', () => {
     const inCloud = besluit({ ...hoofd, nodeModules: 'symlink', cloud: true });
     const inWorktree = besluit({ worktree: true, nodeModules: 'symlink', gewijzigd: [] });
 
@@ -232,7 +232,7 @@ describe('cloud-werkmap-herstel: worktreeInstallBesluit', () => {
     });
   });
 
-  test('cloud-werkmap-herstel/AC-2: hoofdcheckout in de cloud met gewijzigd package.json: dezelfde weigering als in een worktree', () => {
+  test('cloud-werkmap-herstel/AC-2: main checkout in the cloud with a changed package.json: the same refusal as in a worktree', () => {
     const gewijzigd = ['package.json'];
     const inCloud = besluit({ ...hoofd, gewijzigd, cloud: true });
     const inWorktree = besluit({ worktree: true, nodeModules: 'afwezig', gewijzigd });
@@ -250,7 +250,7 @@ describe('cloud-werkmap-herstel: worktreeInstallBesluit', () => {
 describe('cloud-werkmap-herstel: worktreeInstallCommando', () => {
   const basis = path.join(tmpdir(), 'pnpm-wt');
 
-  test('cloud-werkmap-herstel/AC-3: cloud true: --config.confirm-modules-purge=false is het laatste argument, de rest blijft gelijk', () => {
+  test('cloud-werkmap-herstel/AC-3: cloud true: --config.confirm-modules-purge=false is the last argument, the rest stays the same', () => {
     const inCloud = commando(basis, true);
     const gewoon = commando(basis);
 
@@ -260,7 +260,7 @@ describe('cloud-werkmap-herstel: worktreeInstallCommando', () => {
     expect(inCloud.args.slice(0, 2)).toStrictEqual(['install', '--frozen-lockfile']);
   });
 
-  test('cloud-werkmap-herstel/AC-3: zonder cloud of met cloud false: geen purge-vlag en de argumenten van nu', () => {
+  test('cloud-werkmap-herstel/AC-3: without cloud or with cloud false: no purge flag and the current arguments', () => {
     const gewoon = commando(basis);
     const expliciet = commando(basis, false);
 
@@ -276,8 +276,8 @@ describe('cloud-werkmap-herstel: worktreeInstallCommando', () => {
   });
 });
 
-describe('cloud-werkmap-herstel: worktreeInstallFeiten (git-fixture)', () => {
-  test('cloud-werkmap-herstel/AC-4: hoofdcheckout met afwijkend package.json: met cloud true staat het in gewijzigd, zonder cloud is de lijst leeg', () => {
+describe('cloud-werkmap-herstel: worktreeInstallFeiten (git fixture)', () => {
+  test('cloud-werkmap-herstel/AC-4: main checkout with a differing package.json: with cloud true it is in gewijzigd, without cloud the list is empty', () => {
     const main = hoofdcheckout();
     writeFileSync(path.join(main, 'package.json'), '{"name":"x","packageManager":"pnpm@11.0.0","private":true}\n');
 
@@ -289,16 +289,16 @@ describe('cloud-werkmap-herstel: worktreeInstallFeiten (git-fixture)', () => {
     expect(feiten(main, false).gewijzigd).toStrictEqual([]);
   });
 
-  test('cloud-werkmap-herstel/AC-4: schone hoofdcheckout in de cloud: gewijzigd is leeg', () => {
+  test('cloud-werkmap-herstel/AC-4: clean main checkout in the cloud: gewijzigd is empty', () => {
     const main = hoofdcheckout();
 
     expect(feiten(main, true).gewijzigd).toStrictEqual([]);
   });
 });
 
-describe('cloud-werkmap-herstel: worktreeInstallFeiten tijdens een lopende merge (git-fixture)', () => {
+describe('cloud-werkmap-herstel: worktreeInstallFeiten during a running merge (git fixture)', () => {
   const MERGE_PKG = '{"name":"x","packageManager":"pnpm@11.0.0","dependencies":{"a":"1"}}\n';
-  const MERGE_LOCK = "lockfileVersion: '9.0'\n# nieuwe lockfile uit main\n";
+  const MERGE_LOCK = "lockfileVersion: '9.0'\n# new lockfile from main\n";
 
   // Uncommitted merge in `dir`: package.json and pnpm-lock.yaml are at the version of MERGE_HEAD.
   function startMerge(dir: string, basisBranch: string, wijzig: () => void): void {
@@ -324,27 +324,27 @@ describe('cloud-werkmap-herstel: worktreeInstallFeiten tijdens een lopende merge
     return main;
   }
 
-  test('cloud-werkmap-herstel/AC-9: werkmap gelijk aan MERGE_HEAD maar anders dan HEAD: gewijzigd is leeg', () => {
+  test('cloud-werkmap-herstel/AC-9: worktree equal to MERGE_HEAD but different from HEAD: gewijzigd is empty', () => {
     const main = metLopendeMerge();
 
     expect(feiten(main, true).gewijzigd).toStrictEqual([]);
   });
 
-  test('cloud-werkmap-herstel/AC-9: beheerd bestand dat van HEAD en MERGE_HEAD afwijkt: staat in gewijzigd', () => {
+  test('cloud-werkmap-herstel/AC-9: managed file that differs from HEAD and MERGE_HEAD: is in gewijzigd', () => {
     const main = metLopendeMerge();
-    writeFileSync(path.join(main, 'package.json'), `${MERGE_PKG}# lokaal\n`);
+    writeFileSync(path.join(main, 'package.json'), `${MERGE_PKG}# local\n`);
 
     expect(feiten(main, true).gewijzigd).toStrictEqual(['package.json']);
   });
 
-  test('cloud-werkmap-herstel/AC-9: dezelfde merge zonder cloud: gewijzigd is leeg', () => {
+  test('cloud-werkmap-herstel/AC-9: the same merge without cloud: gewijzigd is empty', () => {
     const main = metLopendeMerge();
 
     expect(feiten(main).gewijzigd).toStrictEqual([]);
     expect(feiten(main, false).gewijzigd).toStrictEqual([]);
   });
 
-  test('cloud-werkmap-herstel/AC-9: gekoppelde worktree met lopende merge: MERGE_HEAD telt buiten de cloud niet', () => {
+  test('cloud-werkmap-herstel/AC-9: linked worktree with a running merge: MERGE_HEAD does not count outside the cloud', () => {
     const main = hoofdcheckout();
     const wt = path.join(tmp('cwh-wt-'), 'wt');
     gitUit(main, 'worktree', 'add', '-q', '-b', 'feat', wt);
@@ -357,7 +357,7 @@ describe('cloud-werkmap-herstel: worktreeInstallFeiten tijdens een lopende merge
     expect(feiten(wt, false).gewijzigd).toStrictEqual(['package.json', 'pnpm-lock.yaml']);
   });
 
-  test('cloud-werkmap-herstel/AC-9: .npmrc in HEAD, verwijderd in MERGE_HEAD en tijdens de merge afwezig: niet in gewijzigd', () => {
+  test('cloud-werkmap-herstel/AC-9: .npmrc in HEAD, removed in MERGE_HEAD and absent during the merge: not in gewijzigd', () => {
     const main = hoofdcheckout();
     startMerge(main, 'main', () => gitUit(main, 'rm', '-q', '.npmrc'));
 
@@ -366,8 +366,8 @@ describe('cloud-werkmap-herstel: worktreeInstallFeiten tijdens een lopende merge
   });
 });
 
-describe('cloud-werkmap-herstel: node scripts/kit/worktree-install.mjs (nep-pnpm)', () => {
-  test('cloud-werkmap-herstel/AC-5: CLAUDE_CODE_REMOTE=true in de hoofdcheckout: pnpm install met de purge-vlag als laatste argument', () => {
+describe('cloud-werkmap-herstel: node scripts/kit/worktree-install.mjs (fake pnpm)', () => {
+  test('cloud-werkmap-herstel/AC-5: CLAUDE_CODE_REMOTE=true in the main checkout: pnpm install with the purge flag as the last argument', () => {
     const main = hoofdcheckout();
     const { bin, log } = nepPnpm();
 
@@ -379,7 +379,7 @@ describe('cloud-werkmap-herstel: node scripts/kit/worktree-install.mjs (nep-pnpm
     expect(args?.at(-1)).toBe(PURGE_VLAG);
   });
 
-  test('cloud-werkmap-herstel/AC-5: zonder CLAUDE_CODE_REMOTE in de hoofdcheckout: status 1, hoofdcheckout-melding en pnpm niet aangeroepen', () => {
+  test('cloud-werkmap-herstel/AC-5: without CLAUDE_CODE_REMOTE in the main checkout: status 1, main checkout notice and pnpm not called', () => {
     const main = hoofdcheckout();
     const { bin, log } = nepPnpm();
 
@@ -398,34 +398,34 @@ describe('cloud-werkmap-herstel: argumentsFor', () => {
     { args: ['12', '--zonder-werkmap'], watch: false, zonderWerkmap: true },
     { args: ['12', '--watch', '--zonder-werkmap'], watch: true, zonderWerkmap: true },
     { args: ['12', '--zonder-werkmap', '--watch'], watch: true, zonderWerkmap: true },
-  ])('cloud-werkmap-herstel/AC-6: in de cloud geldig: $args', ({ args, watch, zonderWerkmap }) => {
+  ])('cloud-werkmap-herstel/AC-6: valid in the cloud: $args', ({ args, watch, zonderWerkmap }) => {
     expect(argumentsFor(args, true)).toStrictEqual({ ok: true, waarde: { number: 12, watch, zonderWerkmap } });
   });
 
   test.each([
-    { naam: 'geen argumenten', args: [] },
-    { naam: 'nummer ontbreekt, alleen een vlag', args: ['--watch'] },
-    { naam: 'nummer na een vlag', args: ['--watch', '12'] },
-    { naam: 'ongeldig nummer', args: ['0'] },
-    { naam: 'onbekende vlag', args: ['12', '--onbekend'] },
-    { naam: 'dubbele --watch', args: ['12', '--watch', '--watch'] },
-    { naam: 'dubbele --zonder-werkmap', args: ['12', '--zonder-werkmap', '--zonder-werkmap'] },
-    { naam: 'tweede nummer', args: ['12', '13'] },
-    { naam: 'meer dan drie argumenten', args: ['12', '--watch', '--zonder-werkmap', '--watch'] },
-    { naam: 'onbekende vlag als derde', args: ['12', '--watch', '--onbekend'] },
-  ])('cloud-werkmap-herstel/AC-6: de gebruiksmelding bij $naam', ({ args }) => {
+    { naam: 'no arguments', args: [] },
+    { naam: 'number missing, only a flag', args: ['--watch'] },
+    { naam: 'number after a flag', args: ['--watch', '12'] },
+    { naam: 'invalid number', args: ['0'] },
+    { naam: 'unknown flag', args: ['12', '--unknown'] },
+    { naam: 'double --watch', args: ['12', '--watch', '--watch'] },
+    { naam: 'double --zonder-werkmap', args: ['12', '--zonder-werkmap', '--zonder-werkmap'] },
+    { naam: 'second number', args: ['12', '13'] },
+    { naam: 'more than three arguments', args: ['12', '--watch', '--zonder-werkmap', '--watch'] },
+    { naam: 'unknown flag as the third', args: ['12', '--watch', '--unknown'] },
+  ])('cloud-werkmap-herstel/AC-6: the usage message for $naam', ({ args }) => {
     expect(argumentsFor(args, true)).toStrictEqual({ ok: false, fout: GEBRUIK });
     expect(argumentsFor(args, false)).toStrictEqual({ ok: false, fout: GEBRUIK });
   });
 
   test.each([
-    { naam: 'alleen --zonder-werkmap', args: ['12', '--zonder-werkmap'] },
-    { naam: '--watch en --zonder-werkmap', args: ['12', '--watch', '--zonder-werkmap'] },
-  ])('cloud-werkmap-herstel/AC-6: buiten de cloud geeft $naam de cloudmelding', ({ args }) => {
+    { naam: 'only --zonder-werkmap', args: ['12', '--zonder-werkmap'] },
+    { naam: '--watch and --zonder-werkmap', args: ['12', '--watch', '--zonder-werkmap'] },
+  ])('cloud-werkmap-herstel/AC-6: outside the cloud $naam gives the cloud notice', ({ args }) => {
     expect(argumentsFor(args, false)).toStrictEqual({ ok: false, fout: CLOUD_MELDING });
   });
 
-  test('cloud-werkmap-herstel/AC-6: buiten de cloud blijven nummer en --watch werken', () => {
+  test('cloud-werkmap-herstel/AC-6: outside the cloud number and --watch keep working', () => {
     expect(argumentsFor(['12', '--watch'], false)).toStrictEqual({
       ok: true,
       waarde: { number: 12, watch: true, zonderWerkmap: false },
@@ -440,18 +440,18 @@ describe('cloud-werkmap-herstel: prHeadKlopt', () => {
   const klopt = (p: Record<string, string>, verwacht: { branch: string; head: string }): unknown =>
     exportFn(verifyMod, 'prHeadKlopt')(p, verwacht);
 
-  test('cloud-werkmap-herstel/AC-7: open PR, gelijke branch en gelijke head-SHA: true', () => {
+  test('cloud-werkmap-herstel/AC-7: open PR, same branch and same head SHA: true', () => {
     expect(klopt(pr, { branch: 'feat/x', head: SHA })).toBe(true);
   });
 
-  test('cloud-werkmap-herstel/AC-7: de head verandert tussen twee lezingen: false', () => {
+  test('cloud-werkmap-herstel/AC-7: the head changes between two reads: false', () => {
     const vastgelegd = { branch: 'feat/x', head: SHA };
 
     expect(klopt(pr, vastgelegd)).toBe(true);
     expect(klopt({ ...pr, headSha: ANDERE_SHA }, vastgelegd)).toBe(false);
   });
 
-  test('cloud-werkmap-herstel/AC-7: een PR die niet open is of een andere branch heeft: false', () => {
+  test('cloud-werkmap-herstel/AC-7: a PR that is not open or has another branch: false', () => {
     const verwacht = { branch: 'feat/x', head: SHA };
     const uitkomsten = [
       klopt({ ...pr, state: 'closed' }, verwacht),

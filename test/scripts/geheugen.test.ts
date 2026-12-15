@@ -7,26 +7,26 @@ const GIB = 1024 ** 3;
 // Low load and fixed cpus: without these fields weinigGeheugen measures the real CPU load of the machine.
 const ruim = { override: '', totaal: 32 * GIB, beschikbaar: 16 * GIB, platform: 'linux', last: 0, cpus: 4 };
 
-test('ruime host: geen beperking', () => {
+test('roomy host: no limit', () => {
   expect(weinigGeheugen(ruim)).toBe(false);
 });
 
 test.each([
   { override: '1', verwacht: true, meting: ruim },
   { override: '0', verwacht: false, meting: { ...ruim, totaal: 4 * GIB, beschikbaar: 1 * GIB } },
-])('GATE_WEINIG_GEHEUGEN=$override wint van de meting', ({ override, verwacht, meting }) => {
+])('GATE_WEINIG_GEHEUGEN=$override wins over the measurement', ({ override, verwacht, meting }) => {
   expect(weinigGeheugen({ ...meting, override })).toBe(verwacht);
 });
 
 test.each([
   { totaal: 8 * GIB, verwacht: true },
   { totaal: 8 * GIB + 1, verwacht: false },
-])('macOS met totaal $totaal: tot en met 8 GiB is weinig', ({ totaal, verwacht }) => {
+])('macOS with total $totaal: up to and including 8 GiB is low', ({ totaal, verwacht }) => {
   expect(weinigGeheugen({ ...ruim, totaal, platform: 'darwin' })).toBe(verwacht);
 });
 
 test.each(['linux', 'win32'])(
-  '%s met 8 GiB totaal en genoeg beschikbaar: geen beperking (CI-runner blijft parallel)',
+  '%s with 8 GiB total and enough available: no limit (CI runner stays parallel)',
   (platform) => {
     expect(weinigGeheugen({ ...ruim, totaal: 8 * GIB, beschikbaar: 6 * GIB, platform })).toBe(false);
   },
@@ -36,11 +36,11 @@ test.each([
   { platform: 'linux', verwacht: true },
   { platform: 'win32', verwacht: true },
   { platform: 'darwin', verwacht: false },
-])('minder dan 6 GiB beschikbaar op $platform: weinig behalve op macOS', ({ platform, verwacht }) => {
+])('less than 6 GiB available on $platform: low except on macOS', ({ platform, verwacht }) => {
   expect(weinigGeheugen({ ...ruim, beschikbaar: 6 * GIB - 1, platform })).toBe(verwacht);
 });
 
-test('macOS met hooguit 8 GiB totaal: toch weinig', () => {
+test('macOS with at most 8 GiB total: low all the same', () => {
   expect(weinigGeheugen({ ...ruim, totaal: 8 * GIB, beschikbaar: GIB, platform: 'darwin' })).toBe(true);
 });
 
@@ -49,102 +49,102 @@ const rustig = { ...ruim, last: 1, cpus: 8 };
 const drukBasis = { ...ruim, last: 8, cpus: 8 };
 
 test.each([
-  { naam: 'last gelijk aan cpus', meting: { ...ruim, last: 8, cpus: 8 } },
-  { naam: 'last boven cpus', meting: { ...ruim, last: 12.5, cpus: 8 } },
-  { naam: 'last gelijk aan cpus op win32', meting: { ...ruim, last: 4, cpus: 4, platform: 'win32' } },
-  { naam: 'last gelijk aan cpus op darwin', meting: { ...ruim, last: 4, cpus: 4, platform: 'darwin' } },
-])('hoge CPU-last met genoeg geheugen: $naam is weinig', ({ meting }) => {
+  { naam: 'load equal to cpus', meting: { ...ruim, last: 8, cpus: 8 } },
+  { naam: 'load above cpus', meting: { ...ruim, last: 12.5, cpus: 8 } },
+  { naam: 'load equal to cpus on win32', meting: { ...ruim, last: 4, cpus: 4, platform: 'win32' } },
+  { naam: 'load equal to cpus on darwin', meting: { ...ruim, last: 4, cpus: 4, platform: 'darwin' } },
+])('high CPU load with enough memory: $naam is low', ({ meting }) => {
   expect(weinigGeheugen(meting)).toBe(true);
 });
 
-test('lage CPU-last met genoeg geheugen: geen beperking', () => {
+test('low CPU load with enough memory: no limit', () => {
   expect(weinigGeheugen(rustig)).toBe(false);
 });
 
-test('last net onder cpus: geen beperking (basis last = cpus is wel weinig)', () => {
+test('load just below cpus: no limit (base load = cpus is low)', () => {
   expectNegativeTable({
     base: drukBasis,
     check: (meting) => weinigGeheugen(meting),
-    cases: [{ name: 'last net onder cpus', change: (basis) => ({ ...basis, last: 8 - 0.01 }) }],
+    cases: [{ name: 'load just below cpus', change: (basis) => ({ ...basis, last: 8 - 0.01 }) }],
   });
 });
 
-test('GATE_WEINIG_GEHEUGEN=0 wint van hoge last (en van weinig geheugen)', () => {
+test('GATE_WEINIG_GEHEUGEN=0 wins over high load (and over low memory)', () => {
   expectNegativeTable({
     base: { ...ruim, last: 16, cpus: 8 },
     check: (meting) => weinigGeheugen(meting),
     cases: [
-      { name: 'override 0 bij hoge last', change: (basis) => ({ ...basis, override: '0' }) },
+      { name: 'override 0 at high load', change: (basis) => ({ ...basis, override: '0' }) },
       {
-        name: 'override 0 bij hoge last en weinig geheugen',
+        name: 'override 0 at high load and low memory',
         change: (basis) => ({ ...basis, beschikbaar: GIB, override: '0' }),
       },
     ],
   });
 });
 
-test('GATE_WEINIG_GEHEUGEN=1 blijft weinig bij lage last', () => {
+test('GATE_WEINIG_GEHEUGEN=1 stays low at low load', () => {
   expect(weinigGeheugen({ ...rustig, override: '1' })).toBe(true);
 });
 
 test.each([
-  { naam: 'linux onder 6 GiB beschikbaar', meting: { ...rustig, beschikbaar: 6 * GIB - 1 }, verwacht: true },
-  { naam: 'linux op 6 GiB beschikbaar', meting: { ...rustig, beschikbaar: 6 * GIB }, verwacht: false },
-  { naam: 'darwin met 8 GiB totaal', meting: { ...rustig, totaal: 8 * GIB, platform: 'darwin' }, verwacht: true },
+  { naam: 'linux below 6 GiB available', meting: { ...rustig, beschikbaar: 6 * GIB - 1 }, verwacht: true },
+  { naam: 'linux at 6 GiB available', meting: { ...rustig, beschikbaar: 6 * GIB }, verwacht: false },
+  { naam: 'darwin with 8 GiB total', meting: { ...rustig, totaal: 8 * GIB, platform: 'darwin' }, verwacht: true },
   {
-    naam: 'darwin met meer dan 8 GiB',
+    naam: 'darwin with more than 8 GiB',
     meting: { ...rustig, totaal: 8 * GIB + 1, platform: 'darwin' },
     verwacht: false,
   },
   {
-    naam: 'darwin met weinig beschikbaar',
+    naam: 'darwin with little available',
     meting: { ...rustig, beschikbaar: GIB, platform: 'darwin' },
     verwacht: false,
   },
-])('geheugenregels ongewijzigd bij lage last: $naam', ({ meting, verwacht }) => {
+])('memory rules unchanged at low load: $naam', ({ meting, verwacht }) => {
   expect(weinigGeheugen(meting)).toBe(verwacht);
 });
 
 // Tight memory regardless of override and load (geheugenKrap).
 const krap = { totaal: 32 * GIB, beschikbaar: GIB, platform: 'linux' };
 
-test('geheugenKrap: weinig beschikbaar geheugen is krap, ook met override en hoge last in de meting', () => {
+test('geheugenKrap: little available memory is tight, also with override and high load in the measurement', () => {
   expect(geheugenKrap(krap)).toBe(true);
   expect(geheugenKrap({ ...krap, override: '0', last: 0, cpus: 4 })).toBe(true);
 });
 
-test('geheugenKrap: genoeg geheugen is niet krap, ook met override 1 en hoge last in de meting', () => {
+test('geheugenKrap: enough memory is not tight, also with override 1 and high load in the measurement', () => {
   expect(geheugenKrap({ ...krap, beschikbaar: 6 * GIB })).toBe(false);
   expect(geheugenKrap({ ...krap, beschikbaar: 6 * GIB, override: '1', last: 99, cpus: 1 })).toBe(false);
 });
 
-test('geheugenKrap: elke geheugenvoorwaarde bewaakt', () => {
+test('geheugenKrap: every memory condition guarded', () => {
   expectNegativeTable({
     base: krap,
     check: (meting) => geheugenKrap(meting),
     cases: [
-      { name: 'op 6 GiB beschikbaar', change: (basis) => ({ ...basis, beschikbaar: 6 * GIB }) },
-      { name: 'macOS ruim totaal', change: (basis) => ({ ...basis, platform: 'darwin', totaal: 8 * GIB + 1 }) },
+      { name: 'at 6 GiB available', change: (basis) => ({ ...basis, beschikbaar: 6 * GIB }) },
+      { name: 'macOS roomy total', change: (basis) => ({ ...basis, platform: 'darwin', totaal: 8 * GIB + 1 }) },
     ],
   });
 });
 
-test('geheugenKrap: macOS telt het totaal, tot en met 8 GiB', () => {
+test('geheugenKrap: macOS counts the total, up to and including 8 GiB', () => {
   expect(geheugenKrap({ totaal: 8 * GIB, beschikbaar: 32 * GIB, platform: 'darwin' })).toBe(true);
 });
 
-test('hogeLast: last gelijk aan of boven cpus is hoog', () => {
+test('hogeLast: load equal to or above cpus is high', () => {
   expect(hogeLast({ last: 8, cpus: 8 })).toBe(true);
   expect(hogeLast({ last: 12.5, cpus: 8 })).toBe(true);
 });
 
-test('hogeLast: net onder cpus is niet hoog', () => {
+test('hogeLast: just below cpus is not high', () => {
   expectNegativeTable({
     base: { last: 8, cpus: 8 },
     check: (meting) => hogeLast(meting),
     cases: [
-      { name: 'last net onder cpus', change: (basis) => ({ ...basis, last: 8 - 0.01 }) },
-      { name: 'één cpu meer', change: (basis) => ({ ...basis, cpus: 9 }) },
+      { name: 'load just below cpus', change: (basis) => ({ ...basis, last: 8 - 0.01 }) },
+      { name: 'one more cpu', change: (basis) => ({ ...basis, cpus: 9 }) },
     ],
   });
 });
@@ -152,30 +152,30 @@ test('hogeLast: net onder cpus is niet hoog', () => {
 // krapEnBelast: only tight memory and high load; override 0 wins, override 1 alone does not make it true.
 const krapBelast = { ...ruim, beschikbaar: GIB, last: 8, cpus: 8 };
 
-test('krapEnBelast: krap geheugen en hoge last is waar', () => {
+test('krapEnBelast: tight memory and high load is true', () => {
   expect(krapEnBelast(krapBelast)).toBe(true);
 });
 
-test('krapEnBelast: override 1 met krap geheugen en hoge last blijft waar', () => {
+test('krapEnBelast: override 1 with tight memory and high load stays true', () => {
   expect(krapEnBelast({ ...krapBelast, override: '1' })).toBe(true);
 });
 
-test('krapEnBelast: de andere drie combinaties van krap en last zijn onwaar, en override 0 wint', () => {
+test('krapEnBelast: the other three combinations of tight and load are false, and override 0 wins', () => {
   expectNegativeTable({
     base: krapBelast,
     check: (meting) => krapEnBelast(meting),
     cases: [
-      { name: 'wel krap, geen hoge last', change: (basis) => ({ ...basis, last: 0 }) },
-      { name: 'niet krap, wel hoge last', change: (basis) => ({ ...basis, beschikbaar: 16 * GIB }) },
-      { name: 'niet krap en geen hoge last', change: (basis) => ({ ...basis, beschikbaar: 16 * GIB, last: 0 }) },
-      { name: 'override 0 bij krap en hoge last', change: (basis) => ({ ...basis, override: '0' }) },
+      { name: 'tight, no high load', change: (basis) => ({ ...basis, last: 0 }) },
+      { name: 'not tight, high load', change: (basis) => ({ ...basis, beschikbaar: 16 * GIB }) },
+      { name: 'not tight and no high load', change: (basis) => ({ ...basis, beschikbaar: 16 * GIB, last: 0 }) },
+      { name: 'override 0 at tight and high load', change: (basis) => ({ ...basis, override: '0' }) },
       {
-        name: 'override 1, niet krap, wel hoge last',
+        name: 'override 1, not tight, high load',
         change: (basis) => ({ ...basis, beschikbaar: 16 * GIB, override: '1' }),
       },
-      { name: 'override 1, wel krap, geen hoge last', change: (basis) => ({ ...basis, last: 0, override: '1' }) },
+      { name: 'override 1, tight, no high load', change: (basis) => ({ ...basis, last: 0, override: '1' }) },
       {
-        name: 'override 1, niet krap en geen last',
+        name: 'override 1, not tight and no load',
         change: (basis) => ({ ...basis, beschikbaar: 16 * GIB, last: 0, override: '1' }),
       },
     ],
@@ -183,7 +183,7 @@ test('krapEnBelast: de andere drie combinaties van krap en last zijn onwaar, en 
 });
 
 test.each([{ beperkt: true }, { beperkt: false }])(
-  'vitestWorkers met krapEnBelast beperkt=$beperkt geeft 1, ook bij 16 cpus',
+  'vitestWorkers with krapEnBelast beperkt=$beperkt gives 1, also at 16 cpus',
   ({ beperkt }) => {
     expect(vitestWorkers({ beperkt, cpus: 16, krapEnBelast: true })).toBe(1);
   },
@@ -195,7 +195,7 @@ test.each([
   { beperkt: true, krapEnBelast: undefined, cpus: 16, verwacht: 2 },
   { beperkt: false, krapEnBelast: undefined, cpus: 2, verwacht: 2 },
 ])(
-  'vitestWorkers zonder krapEnBelast ($krapEnBelast) blijft ongewijzigd: beperkt=$beperkt cpus=$cpus',
+  'vitestWorkers without krapEnBelast ($krapEnBelast) stays unchanged: beperkt=$beperkt cpus=$cpus',
   ({ krapEnBelast: kb, ...rest }) => {
     const { verwacht, ...opties } = rest;
     expect(vitestWorkers(kb === undefined ? opties : { ...opties, krapEnBelast: kb })).toBe(verwacht);

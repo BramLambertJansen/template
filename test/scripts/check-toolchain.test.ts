@@ -177,8 +177,8 @@ const NODE_AC1 = node(
   ['26.11.1', '2026-09-01'],
 );
 
-describe('toolchain-bewaking: achterstand', () => {
-  test('toolchain-bewaking/AC-1: Node 26.11.1 met vier opvolgers loopt 35 dagen achter, exitcode 1', async () => {
+describe('toolchain-bewaking: backlog', () => {
+  test('toolchain-bewaking/AC-1: Node 26.11.1 with four successors is 35 days behind, exit code 1', async () => {
     const uit = await check({ bron: { node: NODE_AC1 } });
     expect(uit.code).toBe(1);
     expect(uit.regels).toStrictEqual([
@@ -187,7 +187,7 @@ describe('toolchain-bewaking: achterstand', () => {
     ]);
   });
 
-  test('toolchain-bewaking/AC-1: grensgeval pin 26.13.0: op 2026-11-25 geen melding (8 dagen), op 2026-12-02 wel (15)', async () => {
+  test('toolchain-bewaking/AC-1: edge case pin 26.13.0: on 2026-11-25 no message (8 days), on 2026-12-02 there is (15)', async () => {
     const bijna = await check({ pins: { node: '26.13.0' }, bron: { node: NODE_AC1 } });
     expect(bijna.code).toBe(0);
     expect(bijna.tekst).not.toContain('backlog:');
@@ -200,7 +200,7 @@ describe('toolchain-bewaking: achterstand', () => {
     expect(wel.regels[0]).toBe('backlog: Node 26.13.0, allowed 26.13.1, behind since 2026-11-17 (15 days)');
   });
 
-  test('toolchain-bewaking/AC-1: een release jonger dan 7 dagen is nog geen opvolger', async () => {
+  test('toolchain-bewaking/AC-1: a release younger than 7 days is not yet a successor', async () => {
     const uit = await check({
       pins: { node: '26.13.0' },
       bron: { node: node(['26.13.1', '2026-11-19'], ['26.13.0', '2026-09-01']) },
@@ -215,7 +215,7 @@ describe('toolchain-bewaking: achterstand', () => {
     expect(jong.code).toBe(0);
   });
 
-  test('toolchain-bewaking/AC-2: pnpm 12.21.0 loopt 17 dagen achter; nieuwere releases zetten de klok niet terug en 13.0.0 telt niet', async () => {
+  test('toolchain-bewaking/AC-2: pnpm 12.21.0 is 17 days behind; newer releases do not reset the clock and 13.0.0 does not count', async () => {
     const pnpm = npm(
       {
         '12.21.0': '2026-10-01T08:00:00.000Z',
@@ -236,7 +236,7 @@ describe('toolchain-bewaking: achterstand', () => {
     ]);
   });
 
-  test('toolchain-bewaking/AC-3: de nieuwste TypeScript-opvolger valt binnen de peer van de gepinde typescript-eslint', async () => {
+  test('toolchain-bewaking/AC-3: the newest TypeScript successor falls within the peer of the pinned typescript-eslint', async () => {
     const typescript = npm({ '6.0.3': OUD, '6.0.5': '2026-10-01T00:00:00.000Z', '6.1.0': OUD }, '6.1.0');
     const uit = await check({ bron: { typescript }, args: ['--json'] });
     expect(uit.code).toBe(1);
@@ -246,7 +246,7 @@ describe('toolchain-bewaking: achterstand', () => {
     });
   });
 
-  test('toolchain-bewaking/AC-3: de peer komt van de gepinde typescript-eslint, niet van latest', async () => {
+  test('toolchain-bewaking/AC-3: the peer comes from the pinned typescript-eslint, not from latest', async () => {
     const typescript = npm({ '6.0.3': OUD, '6.1.2': '2026-10-01T00:00:00.000Z' }, '6.1.2');
     const eslint = npm({ '8.71.0': OUD, '8.80.0': OUD }, '8.80.0', { '8.71.0': PEER, '8.80.0': '>=4.8.4 <6.2.0' });
     const uit = await check({ bron: { typescript, 'typescript-eslint': eslint } });
@@ -254,7 +254,7 @@ describe('toolchain-bewaking: achterstand', () => {
     expect(uit.tekst).not.toContain('backlog:');
   });
 
-  test('toolchain-bewaking/AC-3: een pin nieuwer dan elke opvolger geeft geen achterstand', async () => {
+  test('toolchain-bewaking/AC-3: a pin newer than every successor gives no backlog', async () => {
     const uit = await check({ pins: { node: '26.13.1' }, bron: { node: NODE_AC1 } });
     expect(uit.code).toBe(0);
   });
@@ -262,8 +262,8 @@ describe('toolchain-bewaking: achterstand', () => {
 
 // --- AC-4 to AC-7: next major and closing rules -------------------------------------------------------------------------------
 
-describe('toolchain-bewaking: volgende major', () => {
-  test('toolchain-bewaking/AC-4: Node 28 met een LTS-release wordt gemeld met de codenaam', async () => {
+describe('toolchain-bewaking: next major', () => {
+  test('toolchain-bewaking/AC-4: Node 28 with an LTS release is reported with the codename', async () => {
     const releases = node(
       ['28.1.0', '2026-10-30', 'Neon'],
       ['28.0.0', '2026-10-01'],
@@ -275,14 +275,14 @@ describe('toolchain-bewaking: volgende major', () => {
     expect(uit.regels[0]).toBe('next major ready: Node 28 (LTS Neon)');
   });
 
-  test('toolchain-bewaking/AC-4: zonder melding als alleen 27.x en 28.0.0 bestaan, allemaal zonder LTS', async () => {
+  test('toolchain-bewaking/AC-4: no message when only 27.x and 28.0.0 exist, all without LTS', async () => {
     const releases = node(['28.0.0', '2026-10-01'], ['27.2.0', '2026-09-20'], ['26.11.1', '2026-09-01']);
     const uit = await check({ bron: { node: releases } });
     expect(uit.code).toBe(0);
     expect(uit.tekst).toBe('Toolchain ok: Node 26.11.1, pnpm 12.21.0, TypeScript 6.0.3.');
   });
 
-  test('toolchain-bewaking/AC-5: pnpm latest 13.0.0 boven een pin op 12', async () => {
+  test('toolchain-bewaking/AC-5: pnpm latest 13.0.0 above a pin on 12', async () => {
     const pnpm = npm({ '12.21.0': OUD, '13.0.0': OUD }, '13.0.0');
     const uit = await check({ bron: { pnpm } });
     expect(uit.regels[0]).toBe('next major ready: pnpm 13 (latest is 13.0.0)');
@@ -290,7 +290,7 @@ describe('toolchain-bewaking: volgende major', () => {
     expect(zonder.tekst).not.toContain('next major');
   });
 
-  test('toolchain-bewaking/AC-6: TypeScript 7 als de nieuwste typescript-eslint hem toestaat en er een stabiele 7.x is', async () => {
+  test('toolchain-bewaking/AC-6: TypeScript 7 when the newest typescript-eslint allows it and a stable 7.x exists', async () => {
     const eslint = npm({ '8.71.0': OUD, '8.80.0': OUD }, '8.80.0', { '8.71.0': PEER, '8.80.0': '>=4.8.4 <7.1.0' });
     const typescript = npm({ '6.0.3': OUD, '7.0.2': OUD }, '7.0.2');
     const uit = await check({ bron: { typescript, 'typescript-eslint': eslint } });
@@ -300,7 +300,7 @@ describe('toolchain-bewaking: volgende major', () => {
     );
   });
 
-  test('toolchain-bewaking/AC-6: zonder melding bij een peer <6.1.0 of zonder stabiele 7.x', async () => {
+  test('toolchain-bewaking/AC-6: no message with a peer <6.1.0 or without a stable 7.x', async () => {
     const smal = npm({ '8.71.0': OUD, '8.80.0': OUD }, '8.80.0', { '8.71.0': PEER, '8.80.0': PEER });
     const breed = npm({ '8.71.0': OUD, '8.80.0': OUD }, '8.80.0', { '8.71.0': PEER, '8.80.0': '>=4.8.4 <7.1.0' });
     const met7 = npm({ '6.0.3': OUD, '7.0.2': OUD }, '7.0.2');
@@ -314,7 +314,7 @@ describe('toolchain-bewaking: volgende major', () => {
     }
   });
 
-  test('toolchain-bewaking/AC-7: alleen volgende major: exitcode 0 en de afsluitregel', async () => {
+  test('toolchain-bewaking/AC-7: only next major: exit code 0 and the closing line', async () => {
     const pnpm = npm({ '12.21.0': OUD, '13.0.0': OUD }, '13.0.0');
     const uit = await check({ bron: { pnpm } });
     expect(uit).toMatchObject({
@@ -326,7 +326,7 @@ describe('toolchain-bewaking: volgende major', () => {
     });
   });
 
-  test('toolchain-bewaking/AC-7: geen melding: exitcode 0 en de groene regel, en met --json lege lijsten', async () => {
+  test('toolchain-bewaking/AC-7: no message: exit code 0 and the green line, and with --json empty lists', async () => {
     const uit = await check();
     expect(uit.code).toBe(0);
     expect(uit.tekst).toBe('Toolchain ok: Node 26.11.1, pnpm 12.21.0, TypeScript 6.0.3.');
@@ -335,7 +335,7 @@ describe('toolchain-bewaking: volgende major', () => {
     expect(JSON.parse(json.tekst)).toStrictEqual({ achterstand: [], volgendeMajor: [] });
   });
 
-  test('toolchain-bewaking/AC-7: achterstand en volgende major samen: achterstand eerst, exitcode 1, alle meldingen geteld', async () => {
+  test('toolchain-bewaking/AC-7: backlog and next major together: backlog first, exit code 1, all messages counted', async () => {
     const pnpm = npm({ '12.21.0': OUD, '13.0.0': OUD }, '13.0.0');
     const uit = await check({ bron: { node: NODE_AC1, pnpm }, args: ['--json'] });
     expect(uit.code).toBe(1);
@@ -355,69 +355,69 @@ describe('toolchain-bewaking: volgende major', () => {
 const ENV = { GITHUB_TOKEN: 't', GITHUB_REPOSITORY: REPO };
 
 const FOUTEN: [string, Opzet, string][] = [
-  ['HTTP-fout', { github: { [NODE_URL]: { status: 503, body: '' } } }, `Source: ${NODE_URL}: HTTP 503`],
-  ['fetch die gooit', { github: { [`${NPM}pnpm`]: new Error('netwerk weg') } }, `Source: ${NPM}pnpm: netwerk weg`],
-  ['geen JSON', { github: { [`${NPM}pnpm`]: { status: 200, body: 'niet json' } } }, `Source: ${NPM}pnpm: `],
-  ['Node: geen lijst', { bron: { node: { versie: 1 } } }, `Source: ${NODE_URL}: `],
-  ['Node: geen date', { bron: { node: [{ version: 'v26.11.1', lts: false }] } }, `Source: ${NODE_URL}: missing date`],
+  ['HTTP error', { github: { [NODE_URL]: { status: 503, body: '' } } }, `Source: ${NODE_URL}: HTTP 503`],
+  ['fetch that throws', { github: { [`${NPM}pnpm`]: new Error('network down') } }, `Source: ${NPM}pnpm: network down`],
+  ['no JSON', { github: { [`${NPM}pnpm`]: { status: 200, body: 'not json' } } }, `Source: ${NPM}pnpm: `],
+  ['Node: no list', { bron: { node: { versie: 1 } } }, `Source: ${NODE_URL}: `],
+  ['Node: no date', { bron: { node: [{ version: 'v26.11.1', lts: false }] } }, `Source: ${NODE_URL}: missing date`],
   [
-    'Node: geen lts',
+    'Node: no lts',
     { bron: { node: [{ version: 'v26.11.1', date: '2026-09-01' }] } },
     `Source: ${NODE_URL}: missing lts`,
   ],
   [
-    'Node: geen version',
+    'Node: no version',
     { bron: { node: [{ date: '2026-09-01', lts: false }] } },
     `Source: ${NODE_URL}: missing version`,
   ],
-  ['npm: geen time', { bron: { pnpm: { 'dist-tags': { latest: '12.21.0' } } } }, `Source: ${NPM}pnpm: missing time`],
+  ['npm: no time', { bron: { pnpm: { 'dist-tags': { latest: '12.21.0' } } } }, `Source: ${NPM}pnpm: missing time`],
   [
-    'npm: geen dist-tags.latest',
+    'npm: no dist-tags.latest',
     { bron: { typescript: { time: { '6.0.3': OUD }, 'dist-tags': {} } } },
     `Source: ${NPM}typescript: missing dist-tags.latest`,
   ],
   [
-    'typescript-eslint: geen peer bij de gepinde versie',
+    'typescript-eslint: no peer at the pinned version',
     { bron: { 'typescript-eslint': npm({ '8.71.0': OUD }, '8.71.0') } },
     `Source: ${NPM}typescript-eslint: missing versions.8.71.0.peerDependencies.typescript`,
   ],
   [
-    'typescript-eslint: geen peer bij latest',
+    'typescript-eslint: no peer at latest',
     { bron: { 'typescript-eslint': npm({ '8.71.0': OUD, '8.80.0': OUD }, '8.80.0', { '8.71.0': PEER }) } },
     `Source: ${NPM}typescript-eslint: missing versions.8.80.0.peerDependencies.typescript`,
   ],
   [
-    'onbekend bereik (spatie na de operator)',
+    'unknown range (space after the operator)',
     { bron: { 'typescript-eslint': npm({ '8.71.0': OUD }, '8.71.0', { '8.71.0': '>= 4.8.4 <6.1.0' }) } },
     'unknown value: >= 4.8.4 <6.1.0',
   ],
   [
-    'onbekend bereik (wildcard)',
+    'unknown range (wildcard)',
     { bron: { 'typescript-eslint': npm({ '8.71.0': OUD }, '8.71.0', { '8.71.0': '6.x' }) } },
     'unknown value: 6.x',
   ],
   [
-    'ongeldige codenaam',
+    'invalid codename',
     { bron: { node: node(['28.1.0', '2026-10-30', 'Neon 2'], ['26.11.1', '2026-09-01']) } },
     'unknown value: Neon 2',
   ],
-  ['mise.toml zonder node', { bestand: { 'mise.toml': '[tools]\ndbmate = "2.36.0"\n' } }, 'mise.toml: '],
-  ['mise.toml onleesbaar', { bestand: { 'mise.toml': undefined } }, 'mise.toml: '],
-  ['Node-pin zonder patch', { pins: { node: '26.11' } }, 'mise.toml: '],
-  ['pnpm-pin voorloopversie', { pins: { pnpm: '12.22.0-rc.1' } }, 'package.json: '],
-  ['package.json zonder packageManager', { bestand: { 'package.json': '{"devDependencies":{}}' } }, 'package.json: '],
-  ['package.json geen JSON', { bestand: { 'package.json': '{' } }, 'package.json: '],
-  ['typescript-eslint-pin is een bereik', { pins: { tseslint: '^8.71.0' } }, 'package.json: '],
+  ['mise.toml without node', { bestand: { 'mise.toml': '[tools]\ndbmate = "2.36.0"\n' } }, 'mise.toml: '],
+  ['mise.toml unreadable', { bestand: { 'mise.toml': undefined } }, 'mise.toml: '],
+  ['Node pin without patch', { pins: { node: '26.11' } }, 'mise.toml: '],
+  ['pnpm pin prerelease', { pins: { pnpm: '12.22.0-rc.1' } }, 'package.json: '],
+  ['package.json without packageManager', { bestand: { 'package.json': '{"devDependencies":{}}' } }, 'package.json: '],
+  ['package.json no JSON', { bestand: { 'package.json': '{' } }, 'package.json: '],
+  ['typescript-eslint pin is a range', { pins: { tseslint: '^8.71.0' } }, 'package.json: '],
   [
-    'lockfile zonder typescript',
+    'lockfile without typescript',
     { bestand: { 'pnpm-lock.yaml': 'importers:\n\n  .:\n    devDependencies: {}\n' } },
     'pnpm-lock.yaml: ',
   ],
-  ['TypeScript-pin voorloopversie', { pins: { ts: '6.1.0-beta' } }, 'pnpm-lock.yaml: '],
+  ['TypeScript pin prerelease', { pins: { ts: '6.1.0-beta' } }, 'pnpm-lock.yaml: '],
 ];
 
-describe('toolchain-bewaking: fouten', () => {
-  test.each(FOUTEN)('toolchain-bewaking/AC-8: %s wordt exitcode 2 met de foutregel', async (_naam, opzet, regel) => {
+describe('toolchain-bewaking: errors', () => {
+  test.each(FOUTEN)('toolchain-bewaking/AC-8: %s exits 2 with the error line', async (_naam, opzet, regel) => {
     const uit = await check(opzet);
     expect(uit.code).toBe(2);
     expect(uit.regels).toHaveLength(1);
@@ -425,7 +425,7 @@ describe('toolchain-bewaking: fouten', () => {
   });
 
   test.each(FOUTEN)(
-    'toolchain-bewaking/AC-8: %s met --issue schrijft niets, met --json {fout}',
+    'toolchain-bewaking/AC-8: %s with --issue writes nothing, with --json gives {fout}',
     async (_naam, opzet, regel) => {
       const issue = await check({
         ...opzet,
@@ -442,9 +442,9 @@ describe('toolchain-bewaking: fouten', () => {
     },
   );
 
-  test('toolchain-bewaking/AC-8: een onbekende optie is exitcode 2', async () => {
-    const uit = await check({ args: ['--iets'] });
-    expect(uit).toMatchObject({ code: 2, tekst: 'unknown value: --iets' });
+  test('toolchain-bewaking/AC-8: an unknown option exits 2', async () => {
+    const uit = await check({ args: ['--bogus'] });
+    expect(uit).toMatchObject({ code: 2, tekst: 'unknown value: --bogus' });
     expect(uit.log).toStrictEqual([]);
   });
 });
@@ -475,7 +475,7 @@ async function metIssue(
 }
 
 describe('toolchain-bewaking: issue', () => {
-  test('toolchain-bewaking/AC-9: wel meldingen, geen open issue: één POST, exitcode 0 ook bij achterstand', async () => {
+  test('toolchain-bewaking/AC-9: messages, no open issue: one POST, exit code 0 also with a backlog', async () => {
     const uit = await metIssue([], { node: NODE_AC1 }, { [GH]: { status: 201, body: JSON.stringify({ number: 42 }) } });
     expect(uit.code).toBe(0);
     expect(uit.regels.slice(-2)).toStrictEqual([
@@ -491,9 +491,9 @@ describe('toolchain-bewaking: issue', () => {
     ]);
   });
 
-  test('toolchain-bewaking/AC-9: een issue met dezelfde titel van een andere auteur telt niet', async () => {
+  test('toolchain-bewaking/AC-9: an issue with the same title by another author does not count', async () => {
     const uit = await metIssue(
-      [ghIssue(7, BODY, { login: 'iemand' })],
+      [ghIssue(7, BODY, { login: 'someone' })],
       { node: NODE_AC1 },
       {
         [GH]: { status: 201, body: JSON.stringify({ number: 43 }) },
@@ -503,10 +503,10 @@ describe('toolchain-bewaking: issue', () => {
     expect(uit.schrijf.map((a) => `${a.method} ${a.url}`)).toStrictEqual([`POST ${GH}`]);
   });
 
-  test('toolchain-bewaking/AC-9: afwijkende meldingen: PATCH van de body en daarna de comment, op het oudste issue', async () => {
+  test('toolchain-bewaking/AC-9: different messages: PATCH of the body and then the comment, on the oldest issue', async () => {
     const oud = `- backlog: Node 26.11.1, allowed 26.13.1, behind since 2026-10-21 (28 days)\n\nUpdated by the toolchain workflow on 2026-11-18.`;
     const uit = await metIssue(
-      [ghIssue(12, oud), ghIssue(9, oud), ghIssue(3, oud, { title: 'Iets anders' })],
+      [ghIssue(12, oud), ghIssue(9, oud), ghIssue(3, oud, { title: 'Something else' })],
       { node: NODE_AC1 },
       {
         [`${GH}/9`]: OK,
@@ -529,14 +529,14 @@ describe('toolchain-bewaking: issue', () => {
     ]);
   });
 
-  test('toolchain-bewaking/AC-9: gelijke meldingen: niets schrijven, ook al is de datumregel anders', async () => {
+  test('toolchain-bewaking/AC-9: equal messages: write nothing, even though the date line differs', async () => {
     const uit = await metIssue([ghIssue(9, BODY)]);
     expect(uit.code).toBe(0);
     expect(uit.regels.at(-1)).toBe('Issue #9 unchanged.');
     expect(uit.schrijf).toStrictEqual([]);
   });
 
-  test('toolchain-bewaking/AC-9: geen meldingen, wel een open issue: sluitcomment en PATCH met state closed', async () => {
+  test('toolchain-bewaking/AC-9: no messages, but an open issue: closing comment and PATCH with state closed', async () => {
     const uit = await metIssue(
       [ghIssue(9, BODY)],
       {},
@@ -557,14 +557,14 @@ describe('toolchain-bewaking: issue', () => {
     ]);
   });
 
-  test('toolchain-bewaking/AC-9: geen meldingen, geen open issue: niets schrijven', async () => {
+  test('toolchain-bewaking/AC-9: no messages, no open issue: write nothing', async () => {
     const uit = await metIssue([], {});
     expect(uit.code).toBe(0);
     expect(uit.regels.at(-1)).toBe('No issue needed.');
     expect(uit.github.map((a) => a.url)).toStrictEqual([LIJST]);
   });
 
-  test('toolchain-bewaking/AC-9: alleen volgende major: het issue wordt aangemaakt, exitcode 0', async () => {
+  test('toolchain-bewaking/AC-9: only next major: the issue is created, exit code 0', async () => {
     const pnpm = npm({ '12.21.0': OUD, '13.0.0': OUD }, '13.0.0');
     const uit = await metIssue([], { pnpm }, { [GH]: { status: 201, body: JSON.stringify({ number: 5 }) } });
     expect(uit.code).toBe(0);
@@ -578,23 +578,23 @@ describe('toolchain-bewaking: issue', () => {
       `GitHub-API: repos/${REPO}/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100&page=1: HTTP 500`,
     ],
     ['POST', { [GH]: { status: 422, body: '{}' } }, `GitHub-API: repos/${REPO}/issues: HTTP 422`],
-  ])('toolchain-bewaking/AC-9: een %s die niet 2xx is wordt exitcode 2', async (_methode, extra, regel) => {
+  ])('toolchain-bewaking/AC-9: a %s that is not 2xx exits 2', async (_methode, extra, regel) => {
     const uit = await metIssue([], { node: NODE_AC1 }, extra);
     expect(uit.code).toBe(2);
     expect(uit.regels.at(-1)).toBe(regel);
   });
 
-  test('toolchain-bewaking/AC-9: een PATCH die niet 2xx is wordt exitcode 2, zonder comment erna', async () => {
-    const uit = await metIssue([ghIssue(9, 'oud')], { node: NODE_AC1 }, { [`${GH}/9`]: { status: 403, body: '' } });
+  test('toolchain-bewaking/AC-9: a PATCH that is not 2xx exits 2, without a comment after it', async () => {
+    const uit = await metIssue([ghIssue(9, 'old')], { node: NODE_AC1 }, { [`${GH}/9`]: { status: 403, body: '' } });
     expect(uit.code).toBe(2);
     expect(uit.regels.at(-1)).toBe(`GitHub-API: repos/${REPO}/issues/9: HTTP 403`);
     expect(uit.schrijf.map((a) => a.method)).toStrictEqual(['PATCH']);
   });
 
-  test("toolchain-bewaking/AC-9: hooguit 10 pagina's van 100; een tiende volle pagina is exitcode 2", async () => {
+  test('toolchain-bewaking/AC-9: at most 10 pages of 100; a tenth full page exits 2', async () => {
     const vol = {
       status: 200,
-      body: JSON.stringify(Array.from({ length: 100 }, (_x, i) => ghIssue(100 + i, 'x', { title: 'ander' }))),
+      body: JSON.stringify(Array.from({ length: 100 }, (_x, i) => ghIssue(100 + i, 'x', { title: 'other' }))),
     };
     const paginas = Object.fromEntries(
       Array.from({ length: 10 }, (_x, i) => [LIJST.replace(/&page=1$/, `&page=${String(i + 1)}`), vol]),
@@ -608,7 +608,7 @@ describe('toolchain-bewaking: issue', () => {
   });
 
   test.each(['GITHUB_TOKEN', 'GITHUB_REPOSITORY'])(
-    'toolchain-bewaking/AC-9: zonder %s volgt "<NAAM> ontbreekt" en exitcode 2',
+    'toolchain-bewaking/AC-9: without %s "<NAAM> is missing" follows and exit code 2',
     async (naam) => {
       const uit = await check({ args: ['--issue'], env: { ...ENV, [naam]: '' } });
       expect(uit).toMatchObject({ code: 2, tekst: `${naam} is missing` });
@@ -617,7 +617,7 @@ describe('toolchain-bewaking: issue', () => {
     },
   );
 
-  test('toolchain-bewaking/AC-9: zonder --issue alleen GET op de bronnen, nooit de GitHub-API, ook met een token', async () => {
+  test('toolchain-bewaking/AC-9: without --issue only GET on the sources, never the GitHub API, also with a token', async () => {
     const uit = await check({ bron: { node: NODE_AC1 }, env: ENV });
     expect(uit.log.every((a) => a.method === 'GET')).toBe(true);
     expect(uit.log.map((a) => a.url).toSorted()).toStrictEqual(

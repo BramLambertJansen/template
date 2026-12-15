@@ -88,7 +88,7 @@ function draai(root: string, args: string[], opties: Opties = {}) {
 
 function leesUitslag(root: string, naam: string): z.infer<typeof Uitslag> {
   const bestand = path.join(root, '.template', naam);
-  expect(existsSync(bestand), `${naam} bestaat`).toBe(true);
+  expect(existsSync(bestand), `${naam} exists`).toBe(true);
   return Uitslag.parse(JSON.parse(readFileSync(bestand, 'utf8')));
 }
 
@@ -98,16 +98,16 @@ function schrijfEnvLocal(root: string, tekst: string): void {
 
 const MET_VERSCHIL = envLocalVoor(PLUS_TIEN).replace(/^(DATABASE_URL=.*):54332\//m, '$1:54322/');
 
-describe('nieuwe-app-script/AC-13: doctor controleert de poortsamenhang en schrijft een resultaatbestand', () => {
+describe('nieuwe-app-script/AC-13: doctor checks the port consistency and writes a result file', () => {
   test.each([
     { args: ['--machine'], naam: 'doctor-machine.json', opties: {} },
     { args: [], naam: 'doctor-full.json', opties: { stack: true } },
   ])(
-    'nieuwe-app-script/AC-13 een poort in DATABASE_URL die niet bij PG_PORT past geeft exit 1 ($naam fout)',
+    'nieuwe-app-script/AC-13 a port in DATABASE_URL that does not match PG_PORT gives exit 1 ($naam failed)',
     ({ args, naam, opties }) => {
       const root = fixture();
       schrijfEnvLocal(root, MET_VERSCHIL);
-      expect(MET_VERSCHIL, 'de fixture wijkt echt af').not.toBe(envLocalVoor(PLUS_TIEN));
+      expect(MET_VERSCHIL, 'the fixture really differs').not.toBe(envLocalVoor(PLUS_TIEN));
       const r = draai(root, args, opties);
       expect(r.status, r.stdout).toBe(1);
       expect(r.stdout).toContain('✗ .env.local: port in DATABASE_URL does not match PG_PORT');
@@ -116,7 +116,7 @@ describe('nieuwe-app-script/AC-13: doctor controleert de poortsamenhang en schri
       );
       expect(leesUitslag(root, naam).uitslag).toBe('fout');
       for (const geheim of ['api_user:api_user', 'local-demo-secret'])
-        expect(`${r.stdout}${r.stderr}`, 'alleen poorten, nooit waarden').not.toContain(geheim);
+        expect(`${r.stdout}${r.stderr}`, 'only ports, never values').not.toContain(geheim);
     },
   );
 
@@ -124,7 +124,7 @@ describe('nieuwe-app-script/AC-13: doctor controleert de poortsamenhang en schri
     { args: ['--machine'], naam: 'doctor-machine.json', opties: {} },
     { args: [], naam: 'doctor-full.json', opties: { stack: true } },
   ])(
-    'nieuwe-app-script/AC-13 een samenhangende .env.local geeft exit 0 en uitslag ok in $naam',
+    'nieuwe-app-script/AC-13 a consistent .env.local gives exit 0 and result ok in $naam',
     ({ args, naam, opties }) => {
       const root = fixture();
       schrijfEnvLocal(root, envLocalVoor(PLUS_TIEN));
@@ -137,7 +137,7 @@ describe('nieuwe-app-script/AC-13: doctor controleert de poortsamenhang en schri
     },
   );
 
-  test('nieuwe-app-script/AC-13 zonder .env.local geen poortmelding en uitslag ok', () => {
+  test('nieuwe-app-script/AC-13 without .env.local no port message and result ok', () => {
     const root = fixture();
     const r = draai(root, ['--machine']);
     expect(r.status, r.stdout).toBe(0);
@@ -145,7 +145,7 @@ describe('nieuwe-app-script/AC-13: doctor controleert de poortsamenhang en schri
     expect(leesUitslag(root, 'doctor-machine.json').uitslag).toBe('ok');
   });
 
-  test('nieuwe-app-script/AC-13 de poortcontrole noemt ook APP_ORIGIN als de webpoort niet klopt', () => {
+  test('nieuwe-app-script/AC-13 the port check also names APP_ORIGIN when the web port does not match', () => {
     const root = fixture();
     schrijfEnvLocal(root, envLocalVoor(PLUS_TIEN).replace(/^APP_ORIGIN=.*$/m, 'APP_ORIGIN=http://localhost:5173'));
     const r = draai(root, ['--machine']);
@@ -153,18 +153,18 @@ describe('nieuwe-app-script/AC-13: doctor controleert de poortsamenhang en schri
     expect(r.stdout).toContain('✗ .env.local: port in APP_ORIGIN does not match WEB_PORT');
   });
 
-  test('nieuwe-app-script/AC-13 --quick schrijft geen bestand en laat een bestaand bestand staan', () => {
+  test('nieuwe-app-script/AC-13 --quick writes no file and leaves an existing file in place', () => {
     const root = fixture();
     const bestand = path.join(root, '.template', 'doctor-full.json');
-    writeFileSync(bestand, '{"oud":true}');
+    writeFileSync(bestand, '{"old":true}');
     const voor = readdirSync(path.join(root, '.template'));
     const r = draai(root, ['--quick']);
     expect(r.status).toBe(0);
     expect(readdirSync(path.join(root, '.template'))).toStrictEqual(voor);
-    expect(readFileSync(bestand, 'utf8')).toBe('{"oud":true}');
+    expect(readFileSync(bestand, 'utf8')).toBe('{"old":true}');
   });
 
-  test('nieuwe-app-script/AC-13 een doctor die vóór de telling afbreekt zet een oud ok-bestand op fout met een nieuwe tijd', () => {
+  test('nieuwe-app-script/AC-13 a doctor that aborts before the count sets an old ok file to fout with a new time', () => {
     const root = fixture();
     const bestand = path.join(root, '.template', 'doctor-full.json');
     const oudeTijd = '2020-01-01T00:00:00.000Z';
@@ -181,14 +181,14 @@ describe('nieuwe-app-script/AC-13: doctor controleert de poortsamenhang en schri
       }),
     );
     const r = draai(root, [], { stack: true, watches: 'abc' });
-    expect(r.status, 'de doctor brak af').not.toBe(0);
-    expect(r.stdout, 'de doctor brak af vóór de telling').not.toContain('problem(s)');
+    expect(r.status, 'the doctor aborted').not.toBe(0);
+    expect(r.stdout, 'the doctor aborted before the count').not.toContain('problem(s)');
     const uitslag = leesUitslag(root, 'doctor-full.json');
     expect(uitslag.uitslag).toBe('fout');
     expect(Date.parse(uitslag.tijd)).toBeGreaterThan(Date.parse(oudeTijd));
   });
 
-  test('nieuwe-app-script/AC-13 een afbreking in --machine laat ook doctor-machine.json op fout staan', () => {
+  test('nieuwe-app-script/AC-13 an abort in --machine also leaves doctor-machine.json at fout', () => {
     const root = fixture();
     writeFileSync(
       path.join(root, '.template', 'doctor-machine.json'),
@@ -209,20 +209,20 @@ describe('nieuwe-app-script/AC-13: doctor controleert de poortsamenhang en schri
 
   test.each([
     {
-      naam: 'doctor-machine.json na een geslaagde run',
+      naam: 'doctor-machine.json after a successful run',
       args: ['--machine'],
       bestand: 'doctor-machine.json',
       opties: {},
     },
-    { naam: 'doctor-full.json na een geslaagde run', args: [], bestand: 'doctor-full.json', opties: { stack: true } },
+    { naam: 'doctor-full.json after a successful run', args: [], bestand: 'doctor-full.json', opties: { stack: true } },
     {
-      naam: 'doctor-machine.json na een afbreking',
+      naam: 'doctor-machine.json after an abort',
       args: ['--machine'],
       bestand: 'doctor-machine.json',
       opties: { watches: 'abc' },
     },
   ])(
-    'nieuwe-app-script/AC-13 $naam heeft dezelfde vorm als de andere resultaten: gegevens is een leeg object',
+    'nieuwe-app-script/AC-13 $naam has the same shape as the other results: gegevens is an empty object',
     ({ args, bestand, opties }) => {
       const root = fixture();
       draai(root, args, opties);

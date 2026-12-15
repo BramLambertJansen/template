@@ -8,7 +8,7 @@ import { describe, expect, test } from 'vitest';
 const REPO = path.join(import.meta.dirname, '../..');
 
 describe('app-agentregels/AC-6 feiten.mjs pad docs/app.md', () => {
-  test('app-agentregels/AC-6: schrijven vrij en besluit agent', () => {
+  test('app-agentregels/AC-6: gives `schrijven vrij` and `besluit agent`', () => {
     const uit = spawnSync(process.execPath, ['scripts/kit/feiten.mjs', 'pad', 'docs/app.md'], {
       cwd: REPO,
       encoding: 'utf8',

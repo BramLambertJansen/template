@@ -643,7 +643,7 @@ describe('zonder-prompt: the claim and its separators in English', () => {
     'english-conversion-expand/AC-26: control, without the role gate word %j is one violation',
     (dutch, english) => {
       for (const line of [dutch, english]) {
-        const control = line.replace(/rolhek|role gate|hooks/gi, 'dit');
+        const control = line.replace(/rolhek|role gate|hooks/gi, 'this');
         expect(control).not.toBe(line);
         expect(promptViolations(control, SETTINGS.gh)).toHaveLength(1);
       }
@@ -891,8 +891,8 @@ describe('template-status: first in its own PR and the update heading in English
 
   test('english-conversion-expand/AC-26: ### When updating counts as an update heading in the fragment count', () => {
     const { dutch, english } = STATUS.updateHeadings;
-    const dutchRoot = templateWith({ 'een.md': fragmentWith(dutch), 'twee.md': fragmentWith(null) });
-    const englishRoot = templateWith({ 'een.md': fragmentWith(english), 'twee.md': fragmentWith(null) });
+    const dutchRoot = templateWith({ 'one.md': fragmentWith(dutch), 'two.md': fragmentWith(null) });
+    const englishRoot = templateWith({ 'one.md': fragmentWith(english), 'two.md': fragmentWith(null) });
     expect(templateStand(dutchRoot)[2]).toBe(countLine(2, 1));
     expect(templateStand(englishRoot)[2]).toBe(countLine(2, 1));
   });
@@ -900,9 +900,9 @@ describe('template-status: first in its own PR and the update heading in English
   test('english-conversion-expand/AC-26: Dutch, English and no update heading in three fragments count two', () => {
     const { dutch, english } = STATUS.updateHeadings;
     const root = templateWith({
-      'een.md': fragmentWith(dutch),
-      'twee.md': fragmentWith(english),
-      'drie.md': fragmentWith(null),
+      'one.md': fragmentWith(dutch),
+      'two.md': fragmentWith(english),
+      'three.md': fragmentWith(null),
     });
     expect(templateStand(root)[2]).toBe(countLine(3, 2));
   });
@@ -910,7 +910,7 @@ describe('template-status: first in its own PR and the update heading in English
   test.each(STATUS.nearMissUpdateHeadings)(
     'english-conversion-expand/AC-26: the heading "%s" is not counted',
     (heading) => {
-      const root = templateWith({ 'een.md': fragmentWith(heading) });
+      const root = templateWith({ 'one.md': fragmentWith(heading) });
       expect(templateStand(root)[2]).toBe(countLine(1, 0));
     },
   );

@@ -50,28 +50,28 @@ function cli(dir: string, ...args: string[]) {
 
 const rij = (plan: { pad: string; inhoud: string }[]) => plan.filter((change) => change.pad === 'docs/app.md');
 
-describe('app-agentregels/AC-1 app:init schrijft het skelet van docs/app.md', () => {
-  test('app-agentregels/AC-1: het plan heeft één rij voor docs/app.md met precies het skelet en de app-naam in de kop', () => {
+describe('app-agentregels/AC-1 app:init writes the skeleton of docs/app.md', () => {
+  test('app-agentregels/AC-1: the plan has one row for docs/app.md with exactly the skeleton and the app name in the heading', () => {
     const plan = planAppInit(kopie(), options);
 
     expect(rij(plan)).toStrictEqual([{ pad: 'docs/app.md', inhoud: skelet('Urenregistratie') }]);
   });
 
-  test('app-agentregels/AC-1: de opgegeven naam staat letterlijk in de kop, ook met een quote of een ampersand', () => {
+  test('app-agentregels/AC-1: the given name is literally in the heading, also with a quote or an ampersand', () => {
     const plan = planAppInit(kopie(), { ...options, name: "Jan's Uren & Co" });
 
     expect(rij(plan).map((change) => change.inhoud.split('\n')[0])).toStrictEqual(["# Jan's Uren & Co"]);
     expect(rij(plan).map((change) => change.inhoud)).toStrictEqual([skelet("Jan's Uren & Co")]);
   });
 
-  test('app-agentregels/AC-1: het skelet hangt niet af van wat er al in docs/app.md staat (ook zonder het bestand)', () => {
+  test('app-agentregels/AC-1: the skeleton does not depend on what is already in docs/app.md (also without the file)', () => {
     const dir = kopie();
     rmSync(path.join(dir, 'docs/app.md'));
 
     expect(rij(planAppInit(dir, options))).toStrictEqual([{ pad: 'docs/app.md', inhoud: skelet('Urenregistratie') }]);
   });
 
-  test('app-agentregels/AC-1: --dry-run noemt docs/app.md in de vorm van de andere bestanden en schrijft niets', () => {
+  test('app-agentregels/AC-1: --dry-run names docs/app.md in the form of the other files and writes nothing', () => {
     const dir = repo();
 
     const uit = cli(dir, '--dry-run');
@@ -83,7 +83,7 @@ describe('app-agentregels/AC-1 app:init schrijft het skelet van docs/app.md', ()
     expect(readFileSync(path.join(dir, 'docs/app.md'), 'utf8')).toBe(STUB);
   });
 
-  test('app-agentregels/AC-1: zonder --dry-run herschrijft de CLI de stub met het skelet', () => {
+  test('app-agentregels/AC-1: without --dry-run the CLI rewrites the stub with the skeleton', () => {
     const dir = repo();
 
     const uit = cli(dir);

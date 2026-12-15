@@ -13,7 +13,7 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-test('mise verwijst shellvrij naar package.json zonder tweede pnpm-versieliteral', () => {
+test('mise points to package.json without a shell and without a second pnpm version literal', () => {
   const selection = /^pnpm\s*=\s*(.*)$/m.exec(miseToml)?.[1];
   expect(selection).toContain('package.json');
   expect(selection).toContain('packageManager');
@@ -21,7 +21,7 @@ test('mise verwijst shellvrij naar package.json zonder tweede pnpm-versieliteral
   expect(selection).not.toMatch(/\b(?:exec|shell|command)\s*\(|\$\(|`/);
 });
 
-test.each(['11.28.2', '12.3.4'])('mise selecteert exact %s uit de enige versiebron', (version) => {
+test.each(['11.28.2', '12.3.4'])('mise selects exactly %s from the single version source', (version) => {
   const root = mkdtempSync(path.join(tmpdir(), 'mise-pnpm-selection-'));
   dirs.push(root);
   writeFileSync(path.join(root, 'mise.toml'), miseToml);

@@ -44,7 +44,7 @@ function templateInputs(cwd: string): Record<string, string> {
     if (!pkg.includes('"name": "app-template"')) continue;
     return Object.fromEntries(files.map((file) => [file, git(cwd, ['show', `${sha}:${file}`]) + '\n']));
   }
-  throw new Error('Geen template-invoer gevonden: haal de volledige gekoppelde Git-geschiedenis op');
+  throw new Error('No template input found: fetch the full linked Git history');
 }
 
 function copy(inputs = templateInputs(root)) {
@@ -63,7 +63,7 @@ function initialize(dir: string) {
   return plan;
 }
 
-test('app:init verwerkt alle actuele templatebestanden en bewaart de overige configuratie', () => {
+test('app:init processes all current template files and keeps the other configuration', () => {
   const inputs = templateInputs(root);
   const dir = copy(inputs);
   const plan = initialize(dir);
@@ -89,7 +89,7 @@ test('app:init verwerkt alle actuele templatebestanden en bewaart de overige con
 
 // New (templateregime, ADR 0089 point 3): the CODEOWNERS that app:init --owner generates equals the derivation that
 // check-docs demands, so no `docs:spiegel:codeowners` on the copy.
-test('na app:init --owner geeft check-docs geen docs:spiegel:codeowners', async () => {
+test('after app:init --owner check-docs gives no docs:spiegel:codeowners', async () => {
   const dir = copy();
   initialize(dir);
   writeFileSync(path.join(dir, '.claude/settings.json'), JSON.stringify({ permissions: { ask: [] } }));
@@ -99,7 +99,7 @@ test('na app:init --owner geeft check-docs geen docs:spiegel:codeowners', async 
   expect(sleutels).not.toContain('docs:spiegel:codeowners');
 });
 
-test('dezelfde compatibiliteitscontrole blijft bruikbaar nadat deze checkout al een app is geworden', () => {
+test('the same compatibility check stays usable after this checkout has already become an app', () => {
   const inputs = templateInputs(root);
   const app = copy(inputs);
   git(app, ['init', '-q']);
@@ -116,13 +116,13 @@ test('dezelfde compatibiliteitscontrole blijft bruikbaar nadat deze checkout al 
 // table and `goedkeurders`); the row with a mutated handle in CODEOWNERS is a mutation of `goedkeurders` in gates.json,
 // which now does make the check throw (`"goedkeurders"` no longer found).
 test.each([
-  ['README.md', '# App-template', '# Gewijzigde template'],
+  ['README.md', '# App-template', '# Changed template'],
   ['.claude/gates.json', '"goedkeurders":', '"beslissers":'],
   ['.claude/gates.json', '"onderhoud": {', '"onderhoud":{'],
-])('de echte invoercontrole detecteert incompatibele templatewijzigingen in %s', (file, before, after) => {
+])('the real input check detects incompatible template changes in %s', (file, before, after) => {
   const inputs = templateInputs(root);
   const original = inputs[file];
-  if (original === undefined || !original.includes(before)) throw new Error(`Mutatie past niet op ${file}`);
+  if (original === undefined || !original.includes(before)) throw new Error(`Mutation does not apply to ${file}`);
   const dir = copy({ ...inputs, [file]: original.replaceAll(before, after) });
   expect(() => planAppInit(dir, options)).toThrow();
 });

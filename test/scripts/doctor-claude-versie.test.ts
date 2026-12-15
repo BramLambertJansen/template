@@ -76,12 +76,12 @@ afterEach(() => {
 // Full with a running stack and --machine otherwise pass everywhere, so that only the Claude check decides the exit
 // code.
 const MODI = [
-  { modus: 'volledig', args: [], stack: true },
+  { modus: 'full', args: [], stack: true },
   { modus: '--machine', args: ['--machine'], stack: false },
 ];
 
-describe('rolhek-dicht/AC-3: doctor controleert de Claude Code-versie', () => {
-  test.each(MODI)('rolhek-dicht/AC-3: $modus faalt bij 2.1.294 met de te-oud-melding', ({ args, stack }) => {
+describe('rolhek-dicht/AC-3: doctor checks the Claude Code version', () => {
+  test.each(MODI)('rolhek-dicht/AC-3: $modus fails at 2.1.294 with the too-old message', ({ args, stack }) => {
     const result = run(args, { stack, claude: '2.1.294 (Claude Code)' });
     const i = result.lines.indexOf(
       '✗ Claude Code 2.1.294 is too old: the role gate fails closed on a fault from 2.1.295 on',
@@ -93,8 +93,8 @@ describe('rolhek-dicht/AC-3: doctor controleert de Claude Code-versie', () => {
     expect(result.calls).toContain('claude');
   });
 
-  test.each(MODI)('rolhek-dicht/AC-3: $modus faalt bij onleesbare uitvoer', ({ args, stack }) => {
-    const result = run(args, { stack, claude: 'banaan' });
+  test.each(MODI)('rolhek-dicht/AC-3: $modus fails on unreadable output', ({ args, stack }) => {
+    const result = run(args, { stack, claude: 'banana' });
     const i = result.lines.indexOf(
       '✗ Claude Code version unreadable: the role gate fails closed on a fault from 2.1.295 on',
     );
@@ -105,7 +105,7 @@ describe('rolhek-dicht/AC-3: doctor controleert de Claude Code-versie', () => {
   });
 
   test.each(MODI.flatMap((modus) => ['2.1.295', '2.1.317'].map((versie) => ({ ...modus, versie }))))(
-    'rolhek-dicht/AC-3: $modus slaagt bij $versie met een ✓-regel',
+    'rolhek-dicht/AC-3: $modus passes at $versie with a ✓ line',
     ({ args, stack, versie }) => {
       const result = run(args, { stack, claude: `${versie} (Claude Code)` });
 
@@ -115,7 +115,7 @@ describe('rolhek-dicht/AC-3: doctor controleert de Claude Code-versie', () => {
     },
   );
 
-  test.each(MODI)('rolhek-dicht/AC-3: $modus zonder claude op het pad slaat de controle over', ({ args, stack }) => {
+  test.each(MODI)('rolhek-dicht/AC-3: $modus without claude on the path skips the check', ({ args, stack }) => {
     const result = run(args, { stack, claude: null });
 
     expect(result.lines, result.stdout).toContain('· Claude Code not found: version check skipped');
@@ -123,7 +123,7 @@ describe('rolhek-dicht/AC-3: doctor controleert de Claude Code-versie', () => {
     expect(result.status).toBe(0);
   });
 
-  test('rolhek-dicht/AC-3: --quick roept claude niet aan', () => {
+  test('rolhek-dicht/AC-3: --quick does not call claude', () => {
     const result = run(['--quick'], { claude: '2.1.294 (Claude Code)' });
 
     expect(result.calls).not.toContain('claude');
@@ -132,7 +132,7 @@ describe('rolhek-dicht/AC-3: doctor controleert de Claude Code-versie', () => {
   });
 
   // Loaded dynamically: that way the process tests above do not depend on the JS module.
-  test('rolhek-dicht/AC-3: de minimumversie in doctor.sh is gelijk aan MIN_CLAUDE_VERSIE', async () => {
+  test('rolhek-dicht/AC-3: the minimum version in doctor.sh equals MIN_CLAUDE_VERSIE', async () => {
     const { MIN_CLAUDE_VERSIE } = await import('../../rails/hooks/lib/claude-versie.mjs');
     const doctor = readFileSync(path.join(ROOT, 'scripts/doctor.sh'), 'utf8');
 

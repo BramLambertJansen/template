@@ -57,7 +57,7 @@ import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
 export const ROOT = path.join(import.meta.dirname, '../..');
 export const SCRIPT = path.join(ROOT, 'scripts/kit/nieuwe-app.mjs');
-export const MIST = 'scripts/kit/nieuwe-app.mjs bestaat niet: de developer bouwt het (spec nieuwe-app-script)';
+export const MIST = 'scripts/kit/nieuwe-app.mjs does not exist: the developer builds it (spec nieuwe-app-script)';
 
 export interface Poortenset {
   pg: number;
@@ -85,7 +85,7 @@ export async function laadModule(): Promise<NieuweAppModule> {
   if (existsSync(SCRIPT)) {
     const mod: unknown = await import(pathToFileURL(SCRIPT).href);
     return {
-      ...unsafeCast<Omit<NieuweAppModule, 'bestaat'>>(mod, 'dynamische import; de vorm staat in NieuweAppModule'),
+      ...unsafeCast<Omit<NieuweAppModule, 'bestaat'>>(mod, 'dynamic import; the shape is in NieuweAppModule'),
       bestaat: true,
     };
   }
@@ -177,7 +177,7 @@ export function vindCommando(naam: string): string {
     const kandidaat = path.join(map, naam);
     if (existsSync(kandidaat)) return kandidaat;
   }
-  throw new Error(`${naam} staat niet op PATH`);
+  throw new Error(`${naam} is not on PATH`);
 }
 
 // --- the template and the app fixture --------------------------------------------------------------------------------
@@ -558,17 +558,14 @@ export function resultaatPad(map: string, commando: string): string {
 
 export function leesResultaat(map: string, commando: string): Resultaat {
   const bestand = resultaatPad(map, commando);
-  expect(existsSync(bestand), `${bestand} bestaat`).toBe(true);
+  expect(existsSync(bestand), `${bestand} exists`).toBe(true);
   return ResultaatSchema.parse(JSON.parse(readFileSync(bestand, 'utf8')));
 }
 
 export function stap(resultaat: Resultaat, id: string): Resultaat['stappen'][number] {
   const gevonden = resultaat.stappen.find((s) => s.id === id);
-  expect(
-    gevonden,
-    `stap ${id} staat in het resultaat (${resultaat.stappen.map((s) => s.id).join(', ')})`,
-  ).toBeDefined();
-  if (gevonden === undefined) throw new Error('onbereikbaar');
+  expect(gevonden, `step ${id} is in the result (${resultaat.stappen.map((s) => s.id).join(', ')})`).toBeDefined();
+  if (gevonden === undefined) throw new Error('unreachable');
   return gevonden;
 }
 

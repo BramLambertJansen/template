@@ -42,21 +42,21 @@ const BASIS = {
 };
 
 describe('bewakingMelding (bewaking-zichtbaar/AC-1)', () => {
-  test('buiten Claude Code: null, ook als alles ontbreekt', () => {
+  test('outside Claude Code: null, also when everything is missing', () => {
     expect(
       bewakingMelding({ ...BASIS, inClaudeCode: false, recenteMeting: false, buitenWerkmapSchrijfbaar: true }),
     ).toBeNull();
   });
 
-  test('hooks draaien en sandbox schermt af: null', () => {
+  test('hooks run and sandbox shields: null', () => {
     expect(bewakingMelding(BASIS)).toBeNull();
   });
 
   test.each([
-    { naam: 'geen meting', feiten: { recenteMeting: false }, hooks: true, sandbox: false },
-    { naam: 'ouder schrijfbaar', feiten: { buitenWerkmapSchrijfbaar: true }, hooks: false, sandbox: true },
-    { naam: 'beide', feiten: { recenteMeting: false, buitenWerkmapSchrijfbaar: true }, hooks: true, sandbox: true },
-  ])('$naam: één regel met precies de gevonden delen en de gevolgen', ({ feiten, hooks, sandbox }) => {
+    { naam: 'no metrics', feiten: { recenteMeting: false }, hooks: true, sandbox: false },
+    { naam: 'parent writable', feiten: { buitenWerkmapSchrijfbaar: true }, hooks: false, sandbox: true },
+    { naam: 'both', feiten: { recenteMeting: false, buitenWerkmapSchrijfbaar: true }, hooks: true, sandbox: true },
+  ])('$naam: one line with exactly the parts found and the consequences', ({ feiten, hooks, sandbox }) => {
     const regel = bewakingMelding({ ...BASIS, ...feiten }) ?? '';
 
     expect(regel).toMatch(/^⚠ safeguards inactive in this session:/);
@@ -78,32 +78,34 @@ describe('bewakingMelding (bewaking-zichtbaar/AC-1)', () => {
       expect(regel).toContain(deel);
   });
 
-  test('zonder opslagmap noemt de melding dat', () => {
+  test('without a storage directory the message says so', () => {
     expect(bewakingMelding({ ...BASIS, recenteMeting: false, map: null })).toContain('(no storage directory)');
   });
 });
 
 describe('bewakingMeldingIn (bewaking-zichtbaar/AC-2, bewaking-zichtbaar/AC-3)', () => {
-  test('CLAUDECODE niet 1: null zonder iets te lezen', () => {
-    expect(bewakingMeldingIn('/bestaat/niet', { CLAUDECODE: undefined, METING_DIR: '/bestaat/niet' }, NU)).toBeNull();
-    expect(bewakingMeldingIn('/bestaat/niet', { CLAUDECODE: '0', METING_DIR: '/bestaat/niet' }, NU)).toBeNull();
+  test('CLAUDECODE not 1: null without reading anything', () => {
+    expect(
+      bewakingMeldingIn('/does/not/exist', { CLAUDECODE: undefined, METING_DIR: '/does/not/exist' }, NU),
+    ).toBeNull();
+    expect(bewakingMeldingIn('/does/not/exist', { CLAUDECODE: '0', METING_DIR: '/does/not/exist' }, NU)).toBeNull();
   });
 
   // The sandbox result depends on the machine (as root every directory is writable); these tests test only the hooks part.
-  test('eigen meetbestand van 120 s oud: geen hooksdeel', () => {
+  test('own metrics file 120 s old: no hooks part', () => {
     const map = tijdelijk();
-    meting(map, 'sessie-1.jsonl', 120_000);
-    const env = { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'sessie-1', METING_DIR: map };
+    meting(map, 'session-1.jsonl', 120_000);
+    const env = { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'session-1', METING_DIR: map };
 
     expect(bewakingMeldingIn(REPO, env, NU) ?? '').not.toContain('project hooks');
   });
 
-  test('ouder schrijfbaar: sandboxdeel met die map', () => {
+  test('parent writable: sandbox part with that directory', () => {
     const map = tijdelijk();
-    meting(map, 'sessie-1.jsonl', 0);
+    meting(map, 'session-1.jsonl', 0);
     const root = path.join(tijdelijk(), 'repo');
     mkdirSync(root);
-    const env = { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'sessie-1', METING_DIR: map };
+    const env = { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'session-1', METING_DIR: map };
 
     const regel = bewakingMeldingIn(root, env, NU) ?? '';
     expect(regel).toContain(`the Bash sandbox does not shield (${path.dirname(root)} is writable)`);
@@ -111,41 +113,45 @@ describe('bewakingMeldingIn (bewaking-zichtbaar/AC-2, bewaking-zichtbaar/AC-3)',
   });
 
   test.each([
-    { naam: 'eigen bestand te oud', maak: (map: string) => meting(map, 'sessie-1.jsonl', 120_001), sessie: 'sessie-1' },
     {
-      naam: 'alleen een andere sessie recent',
-      maak: (map: string) => meting(map, 'ander.jsonl', 0),
-      sessie: 'sessie-1',
+      naam: 'own file too old',
+      maak: (map: string) => meting(map, 'session-1.jsonl', 120_001),
+      sessie: 'session-1',
     },
     {
-      naam: 'map bestaat niet',
+      naam: 'only another session recent',
+      maak: (map: string) => meting(map, 'other.jsonl', 0),
+      sessie: 'session-1',
+    },
+    {
+      naam: 'directory does not exist',
       maak: (map: string) => {
         rmSync(map, { recursive: true });
       },
-      sessie: 'sessie-1',
+      sessie: 'session-1',
     },
-    { naam: 'lege map', maak: () => undefined, sessie: undefined },
+    { naam: 'empty directory', maak: () => undefined, sessie: undefined },
     {
-      naam: 'zonder sessie-id: bestand ouder dan 10 s',
-      maak: (map: string) => meting(map, 'ander.jsonl', 10_001),
+      naam: 'without session id: file older than 10 s',
+      maak: (map: string) => meting(map, 'other.jsonl', 10_001),
       sessie: undefined,
     },
-    { naam: 'zonder sessie-id: geen .jsonl', maak: (map: string) => meting(map, 'ander.txt', 0), sessie: undefined },
+    { naam: 'without session id: no .jsonl', maak: (map: string) => meting(map, 'other.txt', 0), sessie: undefined },
     {
-      naam: 'zonder sessie-id: kapotte link',
+      naam: 'without session id: broken link',
       maak: (map: string) => {
-        symlinkSync(path.join(map, 'weg'), path.join(map, 'kapot.jsonl'));
+        symlinkSync(path.join(map, 'gone'), path.join(map, 'broken.jsonl'));
       },
       sessie: undefined,
     },
     {
-      naam: 'eigen bestand is een kapotte link',
+      naam: 'own file is a broken link',
       maak: (map: string) => {
-        symlinkSync(path.join(map, 'weg'), path.join(map, 'sessie-1.jsonl'));
+        symlinkSync(path.join(map, 'gone'), path.join(map, 'session-1.jsonl'));
       },
-      sessie: 'sessie-1',
+      sessie: 'session-1',
     },
-  ])('$naam: melding over hooks (valt dicht)', ({ maak, sessie }) => {
+  ])('$naam: message about hooks (fails closed)', ({ maak, sessie }) => {
     const map = tijdelijk();
     maak(map);
     const env = { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: sessie, METING_DIR: map };
@@ -155,8 +161,8 @@ describe('bewakingMeldingIn (bewaking-zichtbaar/AC-2, bewaking-zichtbaar/AC-3)',
     );
   });
 
-  test('onleesbare map (een bestand) zonder sessie-id: melding over hooks', () => {
-    const map = path.join(tijdelijk(), 'geen-map');
+  test('unreadable directory (a file) without session id: message about hooks', () => {
+    const map = path.join(tijdelijk(), 'not-a-directory');
     writeFileSync(map, '');
 
     expect(
@@ -164,42 +170,42 @@ describe('bewakingMeldingIn (bewaking-zichtbaar/AC-2, bewaking-zichtbaar/AC-3)',
     ).toContain('project hooks');
   });
 
-  test('zonder sessie-id telt elk recent .jsonl binnen 10 s', () => {
+  test('without session id every recent .jsonl within 10 s counts', () => {
     const map = tijdelijk();
-    meting(map, 'ander.jsonl', 10_000);
+    meting(map, 'other.jsonl', 10_000);
 
     expect(
       bewakingMeldingIn(REPO, { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: '', METING_DIR: map }, NU) ?? '',
     ).not.toContain('project hooks');
   });
 
-  test('zonder METING_DIR en buiten een repo: geen opslagmap', () => {
+  test('without METING_DIR and outside a repo: no storage directory', () => {
     const regel =
       bewakingMeldingIn(tijdelijk(), { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'x', METING_DIR: undefined }, NU) ?? '';
 
     expect(regel).toContain('(no storage directory)');
   });
 
-  test('zonder METING_DIR in een repo: <git common dir>/agent-meting, zoals de meethook', () => {
+  test('without METING_DIR in a repo: <git common dir>/agent-meting, like the metrics hook', () => {
     const root = path.join(tijdelijk(), 'repo');
     mkdirSync(root);
     spawnSync('git', ['init', '-q'], { cwd: root });
-    const env = { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'sessie-1', METING_DIR: undefined };
+    const env = { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'session-1', METING_DIR: undefined };
 
     expect(bewakingMeldingIn(root, env, NU)).toContain(
       `no recent metrics found in ${path.join(root, '.git', 'agent-meting')})`,
     );
-    meting(path.join(root, '.git', 'agent-meting'), 'sessie-1.jsonl', 0);
+    meting(path.join(root, '.git', 'agent-meting'), 'session-1.jsonl', 0);
     expect(bewakingMeldingIn(root, env, NU) ?? '').not.toContain('project hooks');
   });
 
-  test('access op de ouder faalt: geen sandboxdeel', () => {
+  test('access on the parent fails: no sandbox part', () => {
     const map = tijdelijk();
-    const env = { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'sessie-1', METING_DIR: map };
+    const env = { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'session-1', METING_DIR: map };
 
-    const regel = bewakingMeldingIn(path.join(map, 'bestaat-niet', 'repo'), env, NU) ?? '';
+    const regel = bewakingMeldingIn(path.join(map, 'does-not-exist', 'repo'), env, NU) ?? '';
     expect(regel).toContain('project hooks');
-    expect(regel).not.toContain('Bash-sandbox');
+    expect(regel).not.toContain('Bash sandbox');
   });
 });
 
@@ -212,7 +218,7 @@ describe('feiten.mjs (bewaking-zichtbaar/AC-4)', () => {
     });
   }
 
-  test('CLAUDECODE=1 en lege METING_DIR: melding op stderr, geldige JSON, exitcode 0', () => {
+  test('CLAUDECODE=1 and empty METING_DIR: message on stderr, valid JSON, exit code 0', () => {
     const uit = feiten(['adr', '--json'], { CLAUDECODE: '1', METING_DIR: tijdelijk() });
 
     expect(uit.status).toBe(0);
@@ -221,21 +227,21 @@ describe('feiten.mjs (bewaking-zichtbaar/AC-4)', () => {
     expect(lees).not.toThrow();
   });
 
-  test('melding ook bij hoofdstuk, vóór de tekst', () => {
+  test('message also with hoofdstuk, before the text', () => {
     const uit = feiten(['hoofdstuk', '1'], { CLAUDECODE: '1', METING_DIR: tijdelijk() });
 
     expect(uit.status).toBe(0);
     expect(uit.stderr).toContain('⚠ safeguards inactive in this session:');
   });
 
-  test('zonder CLAUDECODE: geen melding', () => {
+  test('without CLAUDECODE: no message', () => {
     const uit = feiten(['adr', '--json'], { CLAUDECODE: undefined, METING_DIR: tijdelijk() });
 
     expect(uit.status).toBe(0);
-    expect(uit.stderr).not.toContain('bewaking');
+    expect(uit.stderr).not.toContain('safeguards');
   });
 
-  test('de melding staat vóór de toolchaincontrole', () => {
+  test('the message comes before the toolchain check', () => {
     const bron = readFileSync(path.join(REPO, 'scripts/kit/feiten.mjs'), 'utf8');
 
     expect(bron.indexOf("import('./bewaking.mjs')")).toBeGreaterThan(-1);
@@ -243,8 +249,8 @@ describe('feiten.mjs (bewaking-zichtbaar/AC-4)', () => {
   });
 });
 
-describe('feiten.mjs fouttak (bewaking-zichtbaar/AC-4)', () => {
-  test('bewaking.mjs ontbreekt: waarschuwing op stderr, feiten draait door', () => {
+describe('feiten.mjs error branch (bewaking-zichtbaar/AC-4)', () => {
+  test('bewaking.mjs missing: warning on stderr, feiten keeps running', () => {
     const root = tijdelijk();
     const kit = path.join(root, 'scripts/kit');
     mkdirSync(kit, { recursive: true });
@@ -265,13 +271,13 @@ describe('feiten.mjs fouttak (bewaking-zichtbaar/AC-4)', () => {
 
     expect(metCc.stderr).toMatch(/^⚠ monitoring cannot be checked: /m);
     expect(metCc.stderr).toContain('✗ toolchain missing');
-    expect(zonderCc.stderr).not.toContain('bewaking');
+    expect(zonderCc.stderr).not.toContain('monitoring');
   });
 });
 
 describe('docs (bewaking-zichtbaar/AC-5)', () => {
   // Not CHANGELOG.md: app:init rewrites it in an app (check:new-resource).
-  test.each(['docs/ENVIRONMENT.md'])('%s noemt de melding van feiten.mjs', (bestand) => {
+  test.each(['docs/ENVIRONMENT.md'])('%s names the message of feiten.mjs', (bestand) => {
     expect(readFileSync(path.join(REPO, bestand), 'utf8').includes('⚠ safeguards inactive in this session')).toBe(true);
   });
 });

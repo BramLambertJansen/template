@@ -8,11 +8,11 @@ const ROOT = path.join(import.meta.dirname, '../..');
 
 function componentLine(stdout: string, name: string): string {
   const lines = stdout.split('\n').filter((line) => line.startsWith(`- ${name} · `));
-  expect(lines, `precies één regel voor ${name}`).toHaveLength(1);
+  expect(lines, `exactly one line for ${name}`).toHaveLength(1);
   return lines[0] ?? '';
 }
 
-test('ui-weergave-basis/AC-16: feiten componenten toont Avatar, Image en StatTile met varianten', () => {
+test('ui-weergave-basis/AC-16: feiten componenten shows Avatar, Image and StatTile with variants', () => {
   const result = spawnSync(process.execPath, ['scripts/kit/feiten.mjs', 'componenten'], {
     cwd: ROOT,
     encoding: 'utf8',

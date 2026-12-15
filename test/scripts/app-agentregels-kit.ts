@@ -45,8 +45,8 @@ export const IN_TE_VULLEN = 'To fill in after the intake: purpose and users in o
 export const TEMPLATE_BESTANDEN: Readonly<Record<string, string>> = {
   'package.json': '{\n  "name": "app-template",\n  "type": "module"\n}\n',
   'README.md':
-    '# App-template\n\nFundering voor apps.\n\n## Nieuwe app starten\n\nSetup.\n\n## Lokaal draaien\n\nStart.\n',
-  'CHANGELOG.md': '# Changelog\n\nDe wijzigingen van de template staan in docs/template-changelog.md.\n',
+    '# App-template\n\nFoundation for apps.\n\n## Starting a new app\n\nSetup.\n\n## Running locally\n\nStart.\n',
+  'CHANGELOG.md': '# Changelog\n\nThe changes of the template are in docs/template-changelog.md.\n',
   'docs/app.md': STUB,
   'src/shared/app.ts': "export const APP_NAME = 'App-template';\n",
   'src/web/index.html': '<!doctype html><html lang="nl"><head><title>App-template</title></head></html>\n',

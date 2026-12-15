@@ -36,8 +36,8 @@ function verwacht(app: { paden: object }): string {
   return codeownersTekst(samen, EIGENAAR);
 }
 
-describe('app-padtabel/AC-11 codeowners.mjs --schrijf met een app-bestand', () => {
-  test('app-padtabel/AC-11: --schrijf schrijft de app-rij, met de eigenaar, naar .github/CODEOWNERS', () => {
+describe('app-padtabel/AC-11 codeowners.mjs --schrijf with an app file', () => {
+  test('app-padtabel/AC-11: --schrijf writes the app row, with the owner, to .github/CODEOWNERS', () => {
     const dir = fixture(APP_PAYMENTS);
 
     const uit = cli(dir, '--schrijf');
@@ -51,7 +51,7 @@ describe('app-padtabel/AC-11 codeowners.mjs --schrijf met een app-bestand', () =
     ).toBe(true);
   });
 
-  test('app-padtabel/AC-11: de app-rij staat na de templaterijen en heeft de eigenaar', () => {
+  test('app-padtabel/AC-11: the app row comes after the template rows and has the owner', () => {
     const dir = fixture(APP_PAYMENTS);
     cli(dir, '--schrijf');
     const regels = lees(dir).split('\n');
@@ -61,7 +61,7 @@ describe('app-padtabel/AC-11 codeowners.mjs --schrijf met een app-bestand', () =
     expect(index).toBe(regels.length - 2); // last row before the trailing empty line
   });
 
-  test('app-padtabel/AC-11: de kop noemt .claude/gates.app.json, met en zonder app-bestand', () => {
+  test('app-padtabel/AC-11: the header names .claude/gates.app.json, with and without an app file', () => {
     for (const app of [APP_PAYMENTS, undefined]) {
       const dir = fixture(app);
       cli(dir, '--schrijf');
@@ -74,7 +74,7 @@ describe('app-padtabel/AC-11 codeowners.mjs --schrijf met een app-bestand', () =
     }
   });
 
-  test('app-padtabel/AC-11: zonder --schrijf gaat dezelfde tekst naar stdout en blijft .github/CODEOWNERS onaangeroerd', () => {
+  test('app-padtabel/AC-11: without --schrijf the same text goes to stdout and .github/CODEOWNERS stays untouched', () => {
     const dir = fixture(APP_PAYMENTS);
 
     const uit = cli(dir);
@@ -84,7 +84,7 @@ describe('app-padtabel/AC-11 codeowners.mjs --schrijf met een app-bestand', () =
     expect(() => lees(dir)).toThrow();
   });
 
-  test('app-padtabel/AC-11: een app-bestand met een verboden agent maakt de CODEOWNERS niet losser', () => {
+  test('app-padtabel/AC-11: an app file with a forbidden agent does not loosen the CODEOWNERS', () => {
     const app = { paden: { 'payments/**': { besluit: 'agent' } } };
     const dir = fixture(app);
 
@@ -102,21 +102,21 @@ describe('app-padtabel/AC-11 codeowners.mjs --schrijf met een app-bestand', () =
     ).toBe(true);
   });
 
-  test('app-padtabel/AC-11: een app-bestand dat geen paden heeft, laat de CLI falen (geen stil negeren)', () => {
+  test('app-padtabel/AC-11: an app file without paden makes the CLI fail (no silent ignoring)', () => {
     const dir = fixture('{}');
 
     expect(cli(dir, '--schrijf').status).not.toBe(0);
   });
 
-  test('app-padtabel/AC-11: ongeldige JSON in het app-bestand laat de CLI falen', () => {
+  test('app-padtabel/AC-11: invalid JSON in the app file makes the CLI fail', () => {
     const dir = fixture('{kapot');
 
     expect(cli(dir, '--schrijf').status).not.toBe(0);
   });
 });
 
-describe('app-padtabel/AC-5 codeowners.mjs zonder app-bestand', () => {
-  test('app-padtabel/AC-5: zonder app-bestand is de uitvoer gelijk aan codeownersTekst van gates.json alleen (plus de nieuwe kop)', () => {
+describe('app-padtabel/AC-5 codeowners.mjs without an app file', () => {
+  test('app-padtabel/AC-5: without an app file the output equals codeownersTekst of gates.json alone (plus the new header)', () => {
     const dir = fixture();
 
     const uit = cli(dir);

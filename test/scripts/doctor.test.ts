@@ -70,7 +70,7 @@ afterEach(() => {
   for (const root of dirs.splice(0)) rmSync(root, { recursive: true, force: true });
 });
 
-test('bootstrap en machinecontrole slagen zonder draaiende app', () => {
+test('bootstrap and machine check pass without a running app', () => {
   for (const [script, args] of [
     ['doctor.sh', ['--machine']],
     ['bootstrap.sh', []],
@@ -84,25 +84,25 @@ test('bootstrap en machinecontrole slagen zonder draaiende app', () => {
   }
 });
 
-test.each(['node', 'docker', 'bwrap'])('machinecontrole blijft falen op ontbrekende voorwaarde %s', (fail) => {
+test.each(['node', 'docker', 'bwrap'])('machine check keeps failing on missing prerequisite %s', (fail) => {
   const result = run('doctor.sh', ['--machine'], { fail });
   expect(result.status).toBe(1);
   expect(result.stdout).toContain('✗');
 });
 
-test('kooi/AC-7: machinecontrole faalt als de kooi niet afschermt (ADR 0072)', () => {
+test('kooi/AC-7: machine check fails when the cage does not shield (ADR 0072)', () => {
   const result = run('doctor.sh', ['--machine'], { fail: '--proef' });
   expect(result.status).toBe(1);
   expect(result.stdout).toContain('the cage does not shield');
 });
 
-test('ontbrekende git-hooks blijven een installatiefout', () => {
+test('missing git hooks stay an installation error', () => {
   const result = run('doctor.sh', ['--machine'], { hooks: false });
   expect(result.status).toBe(1);
   expect(result.stdout).toContain('git hooks are missing');
 });
 
-test('volledige doctor vereist nog steeds alle appdiensten', () => {
+test('full doctor still requires all app services', () => {
   const stopped = run('doctor.sh', []);
   expect(stopped.status).toBe(1);
   for (const service of ['Postgres', 'Mailpit', 'API', 'Web'])
@@ -110,7 +110,7 @@ test('volledige doctor vereist nog steeds alle appdiensten', () => {
   expect(run('doctor.sh', [], { stack: true }).status).toBe(0);
 });
 
-test('quick behoudt diagnostische exitcode nul en start geen machinechecks', () => {
+test('quick keeps diagnostic exit code zero and starts no machine checks', () => {
   const result = run('doctor.sh', ['--quick']);
   expect(result.status).toBe(0);
   expect(result.stdout).toContain('not reachable');
@@ -118,15 +118,15 @@ test('quick behoudt diagnostische exitcode nul en start geen machinechecks', () 
   expect(result.calls).not.toContain('docker');
 });
 
-test('bootstrap stopt bij een mislukte installatie, zonder doctor te starten', () => {
+test('bootstrap stops on a failed installation, without starting doctor', () => {
   const result = run('bootstrap.sh', [], { fail: 'install' });
   expect(result.status).toBe(3);
   expect(result.calls).not.toContain('docker');
   expect(result.calls).not.toContain('bwrap');
 });
 
-test.each([{ args: ['--onbekend'] }, { args: ['--machine', '--quick'] }])(
-  'doctor weigert ongeldige argumenten $args',
+test.each([{ args: ['--unknown'] }, { args: ['--machine', '--quick'] }])(
+  'doctor refuses invalid arguments $args',
   ({ args }) => {
     const result = run('doctor.sh', args);
     expect(result.status).toBe(2);
@@ -134,7 +134,7 @@ test.each([{ args: ['--onbekend'] }, { args: ['--machine', '--quick'] }])(
   },
 );
 
-test.each(['24.04', '26.04'])('machinecontrole accepteert Ubuntu %s', (version) => {
+test.each(['24.04', '26.04'])('machine check accepts Ubuntu %s', (version) => {
   const result = run('doctor.sh', ['--machine'], { osRelease: `ID=ubuntu\nVERSION_ID="${version}"\n` });
   expect(result.status, result.stdout).toBe(0);
   expect(result.stdout).toContain(`✓ Ubuntu ${version}`);
@@ -144,17 +144,17 @@ test.each([
   { osRelease: 'ID=ubuntu\nVERSION_ID="22.04"\n', label: "'ubuntu 22.04'" },
   { osRelease: 'ID=debian\nVERSION_ID="13"\n', label: "'debian 13'" },
   { osRelease: '', label: "'unknown unknown'" },
-])('machinecontrole faalt op een niet-ondersteund besturingssysteem $label', ({ osRelease, label }) => {
+])('machine check fails on an unsupported operating system $label', ({ osRelease, label }) => {
   const result = run('doctor.sh', ['--machine'], { osRelease });
   expect(result.status).toBe(1);
   expect(result.stdout).toContain(`✗ operating system ${label} is not supported (Ubuntu 24.04 or 26.04)`);
 });
 
 test.each([
-  { quoting: 'zonder aanhalingstekens', osRelease: 'ID=ubuntu\nVERSION_ID=26.04\n', version: '26.04' },
-  { quoting: 'met enkele aanhalingstekens', osRelease: "ID='ubuntu'\nVERSION_ID='24.04'\n", version: '24.04' },
-  { quoting: 'met dubbele aanhalingstekens', osRelease: 'ID="ubuntu"\nVERSION_ID="26.04"\n', version: '26.04' },
-])('machinecontrole leest os-release-waarden $quoting', ({ osRelease, version }) => {
+  { quoting: 'without quotes', osRelease: 'ID=ubuntu\nVERSION_ID=26.04\n', version: '26.04' },
+  { quoting: 'with single quotes', osRelease: "ID='ubuntu'\nVERSION_ID='24.04'\n", version: '24.04' },
+  { quoting: 'with double quotes', osRelease: 'ID="ubuntu"\nVERSION_ID="26.04"\n', version: '26.04' },
+])('machine check reads os-release values $quoting', ({ osRelease, version }) => {
   const result = run('doctor.sh', ['--machine'], { osRelease });
   expect(result.status, result.stdout).toBe(0);
   expect(result.stdout).toContain(`✓ Ubuntu ${version}`);
@@ -164,28 +164,28 @@ test.each([
   { osRelease: "ID='debian'\nVERSION_ID='12'\n", label: "'debian 12'" },
   { osRelease: 'VERSION_ID="24.04"\n', label: "'unknown 24.04'" },
   { osRelease: 'ID=ubuntu\n', label: "'ubuntu unknown'" },
-])('machinecontrole meldt ontbrekende of afwijkende velden als $label', ({ osRelease, label }) => {
+])('machine check reports missing or differing fields as $label', ({ osRelease, label }) => {
   const result = run('doctor.sh', ['--machine'], { osRelease });
   expect(result.status).toBe(1);
   expect(result.stdout).toContain(`✗ operating system ${label} is not supported (Ubuntu 24.04 or 26.04)`);
 });
 
-test('machinecontrole faalt als het os-release-bestand ontbreekt', () => {
+test('machine check fails when the os-release file is missing', () => {
   const result = run('doctor.sh', ['--machine'], { osRelease: null });
   expect(result.status).toBe(1);
   expect(result.stdout).toContain("✗ operating system 'unknown unknown' is not supported (Ubuntu 24.04 or 26.04)");
 });
 
-test('machinecontrole voert os-release niet uit', () => {
+test('machine check does not execute os-release', () => {
   const result = run('doctor.sh', ['--machine'], {
-    osRelease: 'ID=ubuntu\nVERSION_ID="24.04"\nX=$(printf x > uitgevoerd)\nprintf x > uitgevoerd\n',
+    osRelease: 'ID=ubuntu\nVERSION_ID="24.04"\nX=$(printf x > executed)\nprintf x > executed\n',
   });
   const root = dirs.at(-1) ?? '';
   expect(result.stdout).toContain('✓ Ubuntu 24.04');
-  expect(existsSync(path.join(root, 'uitgevoerd'))).toBe(false);
+  expect(existsSync(path.join(root, 'executed'))).toBe(false);
 });
 
-test('volledige doctor controleert ook het besturingssysteem', () => {
+test('full doctor also checks the operating system', () => {
   const supported = run('doctor.sh', [], { stack: true, osRelease: 'ID=ubuntu\nVERSION_ID="26.04"\n' });
   expect(supported.status, supported.stdout).toBe(0);
   expect(supported.stdout).toContain('✓ Ubuntu 26.04');
@@ -194,7 +194,7 @@ test('volledige doctor controleert ook het besturingssysteem', () => {
   expect(unsupported.stdout).toContain("✗ operating system 'fedora 41' is not supported (Ubuntu 24.04 or 26.04)");
 });
 
-test('quick doet geen besturingssysteemcontrole', () => {
+test('quick does no operating system check', () => {
   const result = run('doctor.sh', ['--quick'], { osRelease: 'ID=fedora\nVERSION_ID="41"\n' });
   expect(result.status).toBe(0);
   expect(result.stdout).not.toContain('operating system');
@@ -202,7 +202,7 @@ test('quick doet geen besturingssysteemcontrole', () => {
 });
 
 test.each(['/mnt/c/Users/bmj/code/app', '/mnt/d', '/mnt/c'])(
-  'machinecontrole faalt op een repo onder %s (R-WERK-25)',
+  'machine check fails on a repo under %s (R-WORK-25)',
   (repoPath) => {
     const result = run('doctor.sh', ['--machine'], { repoPath });
     expect(result.status).toBe(1);
@@ -211,7 +211,7 @@ test.each(['/mnt/c/Users/bmj/code/app', '/mnt/d', '/mnt/c'])(
 );
 
 test.each(['/home/bmj/code/app', '/mnt/wsl/app', '/mnt/cache/app'])(
-  'machinecontrole accepteert een repo op %s',
+  'machine check accepts a repo on %s',
   (repoPath) => {
     const result = run('doctor.sh', ['--machine'], { repoPath });
     expect(result.status, result.stdout).toBe(0);

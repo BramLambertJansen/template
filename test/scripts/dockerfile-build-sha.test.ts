@@ -9,7 +9,7 @@ const lines = readFileSync(path.join(import.meta.dirname, '../../Dockerfile'), '
 const indexOf = (line: string) => lines.indexOf(line);
 const lastIndex = (prefix: string) => lines.findLastIndex((line) => line.startsWith(prefix));
 
-test('release-versie: ARG BUILD_SHA staat één keer in de Dockerfile, in de runtime-stage na de laatste COPY', () => {
+test('release-versie: ARG BUILD_SHA is in the Dockerfile once, in the runtime stage after the last COPY', () => {
   const arg = indexOf('ARG BUILD_SHA');
   const runtime = lines.findIndex((line) => line.endsWith(' AS runtime'));
 
@@ -20,7 +20,7 @@ test('release-versie: ARG BUILD_SHA staat één keer in de Dockerfile, in de run
   expect(arg).toBeGreaterThan(lastIndex('COPY '));
 });
 
-test('release-versie: de runtime-stage zet BUILD_SHA als ENV uit de build-arg, vóór het proces start', () => {
+test('release-versie: the runtime stage sets BUILD_SHA as ENV from the build arg, before the process starts', () => {
   const env = lines.findIndex((line) => /^ENV BUILD_SHA=\$\{BUILD_SHA\}$/.test(line));
 
   expect(env).toBeGreaterThan(indexOf('ARG BUILD_SHA'));

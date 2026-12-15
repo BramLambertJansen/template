@@ -36,7 +36,7 @@ afterEach(() => {
 });
 
 describe('scripts/cloud-omgeving.sh (spec cloud-zelfinstallatie)', () => {
-  test('cloud-zelfinstallatie/AC-6: draait elk <naam>/scripts/cloud-setup.sh, gesorteerd met LC_ALL=C, met → <pad> ervoor', () => {
+  test('cloud-zelfinstallatie/AC-6: runs every <naam>/scripts/cloud-setup.sh, sorted with LC_ALL=C, preceded by → <pad>', () => {
     const root = map();
     // LC_ALL=C: uppercase letters before lowercase letters.
     setupScript(path.join(root, 'b'), 'b');
@@ -57,7 +57,7 @@ describe('scripts/cloud-omgeving.sh (spec cloud-zelfinstallatie)', () => {
     ]);
   });
 
-  test('cloud-zelfinstallatie/AC-6: exitcode van het eerste script dat faalt; de rest draait wel', () => {
+  test('cloud-zelfinstallatie/AC-6: exit code of the first script that fails; the rest still runs', () => {
     const root = map();
     for (const naam of ['a', 'b', 'c']) setupScript(path.join(root, naam), naam);
 
@@ -67,7 +67,7 @@ describe('scripts/cloud-omgeving.sh (spec cloud-zelfinstallatie)', () => {
     expect(stdout).toContain('setup c');
   });
 
-  test('cloud-zelfinstallatie/AC-6: in de root van een repo draait het ./scripts/cloud-setup.sh van die repo', () => {
+  test('cloud-zelfinstallatie/AC-6: in the root of a repo it runs the ./scripts/cloud-setup.sh of that repo', () => {
     const root = map();
     setupScript(root, 'repo');
 
@@ -77,7 +77,7 @@ describe('scripts/cloud-omgeving.sh (spec cloud-zelfinstallatie)', () => {
     expect(stdout.trim().split('\n')).toStrictEqual([`→ ${root}/scripts/cloud-setup.sh`, 'setup repo']);
   });
 
-  test('cloud-zelfinstallatie/AC-6: niets gevonden → exit 1 met de map', () => {
+  test('cloud-zelfinstallatie/AC-6: nothing found → exit 1 with the directory', () => {
     const root = map();
     setupScript(path.join(root, 'node_modules'), 'nm');
 
@@ -87,7 +87,7 @@ describe('scripts/cloud-omgeving.sh (spec cloud-zelfinstallatie)', () => {
     expect(stderr).toContain(`✗ scripts/cloud-setup.sh not found under ${root}`);
   });
 
-  test('cloud-zelfinstallatie/AC-6: geen repo-naam in het bestand en kleiner dan 64 KB (veld "Setup script")', () => {
+  test('cloud-zelfinstallatie/AC-6: no repo name in the file and smaller than 64 KB (field "Setup script")', () => {
     const bron = readFileSync(SCRIPT, 'utf8');
 
     expect(statSync(SCRIPT).size).toBeLessThan(64 * 1024);

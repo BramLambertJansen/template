@@ -44,13 +44,13 @@ const oordeel = async (
   tabel: Record<number, unknown>,
 ) => beoordeelSluiting(NR, { prs: [], reden: 'duplicate', accounts: ACCOUNTS, ...bron }, doelen(tabel).haalDoel);
 
-describe('leerlus-bewijs/AC-13 de sluitreden komt uit de payload', () => {
+describe('leerlus-bewijs/AC-13 the closing reason comes from the payload', () => {
   test.each([
     { naam: 'issues', actie: 'closed', reden: 'duplicate' },
     { naam: 'issues', actie: 'closed', reden: 'completed' },
     { naam: 'issues', actie: 'closed', reden: 'not_planned' },
     { naam: 'issue_comment', actie: 'created', reden: 'duplicate' },
-  ])('leerlus-bewijs/AC-13: $naam $actie met state_reason $reden uit de payload', ({ naam, actie, reden }) => {
+  ])('leerlus-bewijs/AC-13: $naam $actie with state_reason $reden from the payload', ({ naam, actie, reden }) => {
     const event = {
       action: actie,
       issue: { number: NR, state: 'closed', state_reason: reden, body: '', labels: [{ name: 'leerpunt' }] },
@@ -58,7 +58,7 @@ describe('leerlus-bewijs/AC-13 de sluitreden komt uit de payload', () => {
     expect(leesGebeurtenis(event, naam)).toMatchObject({ reden });
   });
 
-  test('leerlus-bewijs/AC-13: zonder state_reason is de reden leeg', () => {
+  test('leerlus-bewijs/AC-13: without state_reason the reason is empty', () => {
     const event = {
       action: 'closed',
       issue: { number: NR, state: 'closed', body: '', labels: [{ name: 'leerpunt' }] },
@@ -66,44 +66,48 @@ describe('leerlus-bewijs/AC-13 de sluitreden komt uit de payload', () => {
     expect(leesGebeurtenis(event, 'issues')).toMatchObject({ reden: '' });
   });
 
-  test('leerlus-bewijs/AC-13: een comment op een gesloten leerpunt en het sluiten zelf toetsen het sluitbewijs', () => {
+  test('leerlus-bewijs/AC-13: a comment on a closed lesson and the closing itself check the closing evidence', () => {
     const issue = { number: NR, state: 'closed', labels: [{ name: 'leerpunt' }] };
     expect(teToetsen(leesGebeurtenis({ action: 'created', issue }, 'issue_comment'))).toMatchObject({ sluiten: true });
     expect(teToetsen(leesGebeurtenis({ action: 'closed', issue }, 'issues'))).toMatchObject({ sluiten: true });
   });
 });
 
-describe('leerlus-bewijs/AC-13 duplicaat telt als bewijs', () => {
+describe('leerlus-bewijs/AC-13 a duplicate counts as evidence', () => {
   test.each([
-    ['owner, doel is een leerpunt', { comments: [OWNER] }, { 7: LEERPUNT }],
+    ['owner, target is a lesson', { comments: [OWNER] }, { 7: LEERPUNT }],
     [
-      'werkaccount uit de lijst (MEMBER)',
+      'work account from the list (MEMBER)',
       { comments: [{ body: 'duplicaat van #7', association: 'MEMBER', id: ID_WERK }] },
       { 7: LEERPUNT },
     ],
     [
-      'werkaccount uit de lijst (COLLABORATOR)',
+      'work account from the list (COLLABORATOR)',
       { comments: [{ body: 'duplicaat van #7', association: 'COLLABORATOR', id: ID_WERK }] },
       { 7: LEERPUNT },
     ],
     [
-      'tekst na de verwijzing',
-      { comments: [{ body: 'duplicaat van #7: zelfde reproductie', association: 'OWNER', id: ID_PRIVE }] },
+      'text after the reference',
+      { comments: [{ body: 'duplicaat van #7: same reproduction', association: 'OWNER', id: ID_PRIVE }] },
       { 7: LEERPUNT },
     ],
     [
-      'doel is gesloten (telt, open of dicht)',
+      'target is closed (counts, open or closed)',
       { comments: [OWNER] },
       { 7: { ...LEERPUNT, state: 'closed', state_reason: 'completed' } },
     ],
-    ['doel met alleen het label leerpunt', { comments: [OWNER] }, { 7: { number: 7, labels: [{ name: 'leerpunt' }] } }],
     [
-      'comment vóór het sluiten geplaatst: alle comments tellen, ook de eerste',
-      { comments: [OWNER, { body: 'klaar, sluit maar', association: 'OWNER', id: ID_PRIVE }] },
+      'target with only the label leerpunt',
+      { comments: [OWNER] },
+      { 7: { number: 7, labels: [{ name: 'leerpunt' }] } },
+    ],
+    [
+      'comment posted before the closing: all comments count, also the first',
+      { comments: [OWNER, { body: 'done, go ahead and close', association: 'OWNER', id: ID_PRIVE }] },
       { 7: LEERPUNT },
     ],
     [
-      'een ongeldige comment ervoor, een geldige erna',
+      'an invalid comment before, a valid one after',
       {
         comments: [
           { body: 'duplicaat van #7', association: 'NONE', id: 1 },
@@ -117,74 +121,74 @@ describe('leerlus-bewijs/AC-13 duplicaat telt als bewijs', () => {
     expect(await oordeel(bron, tabel)).toBe('duplicaat');
   });
 
-  test('leerlus-bewijs/AC-13: het doel wordt opgevraagd met het nummer uit de comment', async () => {
+  test('leerlus-bewijs/AC-13: the target is requested with the number from the comment', async () => {
     const { haalDoel, aangevraagd } = doelen({ 7: LEERPUNT });
     await beoordeelSluiting(NR, { prs: [], reden: 'duplicate', comments: [OWNER], accounts: ACCOUNTS }, haalDoel);
     expect(aangevraagd).toContain(7);
   });
 
-  test('leerlus-bewijs/AC-13: een gemergde PR met regel of een achterhaald-comment gaat voor een duplicaat', async () => {
+  test('leerlus-bewijs/AC-13: a merged PR with a line or an achterhaald comment comes before a duplicate', async () => {
     const pr = { merged: true, body: `## Leerpunt\n\n- #${String(NR)}: trede Check; bewijs test/a.test.ts` };
     expect(await oordeel({ prs: [pr], comments: [] }, {})).toBe('bewijs');
-    const achterhaald = { body: 'achterhaald: opgelost door #520', association: 'OWNER', id: ID_PRIVE };
+    const achterhaald = { body: 'achterhaald: solved by #520', association: 'OWNER', id: ID_PRIVE };
     expect(await oordeel({ comments: [achterhaald] }, {})).toBe('achterhaald');
   });
 });
 
-describe('leerlus-bewijs/AC-13 telt niet: label zoals AC-6, de job crasht niet', () => {
+describe('leerlus-bewijs/AC-13 does not count: label as in AC-6, the job does not crash', () => {
   test.each([
-    ['andere sluitreden: completed', { reden: 'completed', comments: [OWNER] }, { 7: LEERPUNT }],
-    ['andere sluitreden: not_planned', { reden: 'not_planned', comments: [OWNER] }, { 7: LEERPUNT }],
-    ['geen sluitreden', { reden: '', comments: [OWNER] }, { 7: LEERPUNT }],
+    ['another closing reason: completed', { reden: 'completed', comments: [OWNER] }, { 7: LEERPUNT }],
+    ['another closing reason: not_planned', { reden: 'not_planned', comments: [OWNER] }, { 7: LEERPUNT }],
+    ['no closing reason', { reden: '', comments: [OWNER] }, { 7: LEERPUNT }],
     [
-      'comment van een andere auteur (CONTRIBUTOR)',
+      'comment from another author (CONTRIBUTOR)',
       { comments: [{ body: 'duplicaat van #7', association: 'CONTRIBUTOR', id: 2 }] },
       { 7: LEERPUNT },
     ],
     [
-      'comment van een auteur zonder band (NONE)',
+      'comment from an author without a tie (NONE)',
       { comments: [{ body: 'duplicaat van #7', association: 'NONE', id: 1 }] },
       { 7: LEERPUNT },
     ],
     [
-      'verwijzing naar zichzelf',
+      'reference to itself',
       { comments: [{ body: `duplicaat van #${String(NR)}`, association: 'OWNER', id: ID_PRIVE }] },
       { [NR]: LEERPUNT },
     ],
     [
-      'doel zonder label leerpunt',
+      'target without the label leerpunt',
       { comments: [OWNER] },
       { 7: { number: 7, labels: [{ name: 'bug' }, { name: 'leerpunt-onvolledig' }] } },
     ],
-    ['doel zonder labels', { comments: [OWNER] }, { 7: { number: 7, labels: [] } }],
+    ['target without labels', { comments: [OWNER] }, { 7: { number: 7, labels: [] } }],
     [
-      'doel is een PR (veld pull_request)',
+      'target is a PR (field pull_request)',
       { comments: [OWNER] },
       { 7: { ...LEERPUNT, pull_request: { url: 'https://api.github.com/repos/o/r/pulls/7' } } },
     ],
-    ['doel bestaat niet (404)', { comments: [OWNER] }, {}],
+    ['target does not exist (404)', { comments: [OWNER] }, {}],
     [
-      'comment begint niet met duplicaat van',
-      { comments: [{ body: 'zie ook: duplicaat van #7', association: 'OWNER', id: ID_PRIVE }] },
+      'comment does not start with duplicaat van',
+      { comments: [{ body: 'see also: duplicaat van #7', association: 'OWNER', id: ID_PRIVE }] },
       { 7: LEERPUNT },
     ],
     [
-      'duplicaat van zonder #nummer',
+      'duplicaat van without #number',
       { comments: [{ body: 'duplicaat van 7', association: 'OWNER', id: ID_PRIVE }] },
       { 7: LEERPUNT },
     ],
-    ['geen comments', { comments: [] }, { 7: LEERPUNT }],
+    ['no comments', { comments: [] }, { 7: LEERPUNT }],
   ])('leerlus-bewijs/AC-13: %s', async (_naam, bron, tabel) => {
     expect(await oordeel(bron, tabel)).toBe('zonder-bewijs');
   });
 
-  test('leerlus-bewijs/AC-13: doel 404 geeft geen fout maar zonder-bewijs', async () => {
+  test('leerlus-bewijs/AC-13: target 404 gives no error but zonder-bewijs', async () => {
     await expect(oordeel({ comments: [OWNER] }, {})).resolves.toBe('zonder-bewijs');
   });
 });
 
-describe('leerlus-bewijs/AC-13 label aan of uit', () => {
-  test('leerlus-bewijs/AC-13: oordeel duplicaat haalt het label weg, ook op issue_comment na het sluiten', () => {
+describe('leerlus-bewijs/AC-13 label on or off', () => {
+  test('leerlus-bewijs/AC-13: verdict duplicaat removes the label, also on issue_comment after the closing', () => {
     expect(stappen({ fouten: null, oordeel: 'duplicaat', heropend: false })).toMatchObject([
       { label: LABEL_ZONDER_BEWIJS, aan: false, comment: null },
     ]);
@@ -203,7 +207,7 @@ describe('leerlus-bewijs/AC-13 label aan of uit', () => {
     expect(teToetsen(naSluiten)).toMatchObject({ sluiten: true });
   });
 
-  test('leerlus-bewijs/AC-13: zonder bewijs blijft het label aan, zoals in AC-6', () => {
+  test('leerlus-bewijs/AC-13: without evidence the label stays on, as in AC-6', () => {
     expect(stappen({ fouten: null, oordeel: 'zonder-bewijs', heropend: false })).toMatchObject([
       { label: LABEL_ZONDER_BEWIJS, aan: true },
     ]);

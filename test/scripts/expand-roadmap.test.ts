@@ -239,7 +239,7 @@ describe('english-conversion-expand/AC-15: the double run with g2Copy', () => {
   const rows = CASES.headCases.filter((row) => row.g2).map((row) => [row.name, row] as const);
   const canonical = (list: string[]): string[] => list.map(canonicalKey);
 
-  test('english-conversion-expand/AC-15: g2Copy writes the English roadmap words of the deel E concepts', () => {
+  test('english-conversion-expand/AC-15: g2Copy writes the English roadmap words of the part E concepts', () => {
     const english = g2Copy(BASE, DEEL_E);
     for (const word of ['Now', 'Next', 'Parked', 'Decisions']) expect(english).toContain(`## ${word}\n`);
     expect(english).toContain('trigger: #11');
@@ -331,7 +331,7 @@ describe('english-conversion-expand/AC-39: both names of a roadmap heading', () 
 describe('english-conversion-expand/AC-15: an unchanged item without aanleiding in the double run', () => {
   // An existing open item under ## Volgende without `aanleiding:`, plus the same item with only its keywords translated.
   const withItem = (text: string, line: string): string => text.replace('\n## Geparkeerd', `${line}\n\n## Geparkeerd`);
-  const OLD = '- [ ] **D-1 — oud punt** (fase 2, stuk 3)';
+  const OLD = '- [ ] **D-1 — old item** (fase 2, stuk 3)';
   const RUNS = ['nl/nl', 'en/en', 'nl/en'] as const;
   const runKeys = (run: (typeof RUNS)[number], baseLine: string, headLine: string): string[] => {
     const [dutchBase, dutchHead] = [withItem(BASE, baseLine), withItem(BASE, headLine)];
@@ -348,17 +348,17 @@ describe('english-conversion-expand/AC-15: an unchanged item without aanleiding 
   );
 
   test.each(RUNS)('english-conversion-expand/AC-15: an existing doorlopend item is not new (%s)', (run) => {
-    const line = '- [ ] **D-2 — lopend punt** (doorlopend)';
+    const line = '- [ ] **D-2 — running item** (doorlopend)';
     expect(runKeys(run, line, line)).toStrictEqual([]);
   });
 
   test('english-conversion-expand/AC-15: an item with only one keyword translated is not new', () => {
-    const mixed = '- [ ] **D-1 — oud punt** (phase 2, stuk 3)';
+    const mixed = '- [ ] **D-1 — old item** (phase 2, stuk 3)';
     expect(keys(withItem(BASE, OLD), withItem(BASE, mixed))).toStrictEqual([]);
   });
 
   test.each(RUNS)('english-conversion-expand/AC-15: an item whose title text changed is still new (%s)', (run) => {
-    const changed = '- [ ] **D-1 — ander punt** (fase 2, stuk 3)';
+    const changed = '- [ ] **D-1 — other item** (fase 2, stuk 3)';
     const result = runKeys(run, OLD, changed);
     expect(result).toHaveLength(1);
     expect(result[0]).toMatch(/^roadmap:aanleiding:\d+$/u);
