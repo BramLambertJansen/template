@@ -13,21 +13,21 @@ const framework = lees('docs/framework.md');
 // The text of a ## section up to the next ## heading.
 function sectie(tekst: string, kop: string): string {
   const deel = tekst.split(new RegExp(`^## ${kop}$`, 'm'))[1];
-  if (deel === undefined) throw new Error(`sectie "## ${kop}" ontbreekt`);
+  if (deel === undefined) throw new Error(`section "## ${kop}" is missing`);
   return deel.split(/^## /m)[0] ?? '';
 }
 
 // The line of an R-id in the rulebook.
 function regel(id: string): string {
   const gevonden = framework.split('\n').find((line) => line.startsWith(`- **${id}**`));
-  if (gevonden === undefined) throw new Error(`${id} ontbreekt in docs/framework.md`);
+  if (gevonden === undefined) throw new Error(`${id} is missing from docs/framework.md`);
   return gevonden;
 }
 
 const MCP_PR = 'mcp__github__create_pull_request';
 
-describe('docs van de cloudroute voor commit, push, PR en bewijs (spec cloud-pr-route)', () => {
-  test('cloud-pr-route/AC-3: Problemen noemt de 401 binnen de sandbox en de 403 op GraphQL letterlijk', () => {
+describe('docs of the cloud route for commit, push, PR and evidence (spec cloud-pr-route)', () => {
+  test('cloud-pr-route/AC-3: "Problemen" names the 401 inside the sandbox and the 403 on GraphQL literally', () => {
     const problemen = sectie(environment, 'Problemen');
 
     expect(problemen).toContain('HTTP 401: Bad credentials');
@@ -36,7 +36,7 @@ describe('docs van de cloudroute voor commit, push, PR en bewijs (spec cloud-pr-
     );
   });
 
-  test('cloud-pr-route/AC-3: ENVIRONMENT beschrijft de cloudroute voor commit, push, PR en bewijs', () => {
+  test('cloud-pr-route/AC-3: ENVIRONMENT describes the cloud route for commit, push, PR and evidence', () => {
     const route = sectie(environment, 'Cloud: commit, push, PR en bewijs');
 
     expect(route).toContain('`git commit -F');
@@ -46,7 +46,7 @@ describe('docs van de cloudroute voor commit, push, PR en bewijs (spec cloud-pr-
     expect(route).toContain('`gh api');
   });
 
-  test('cloud-pr-route/AC-3: de zin "Geen nieuwe runneruitzondering" is weg', () => {
+  test('cloud-pr-route/AC-3: the sentence that claims no new runner exception is gone', () => {
     const voorbeelden: AbsenceExamples = {
       recognizes: ['Geen nieuwe runneruitzondering, Git-allowWrite'],
       allows: ['vier runneruitzonderingen voor de cloudroute'],
@@ -60,7 +60,7 @@ describe('docs van de cloudroute voor commit, push, PR en bewijs (spec cloud-pr-
     });
   });
 
-  test('cloud-pr-route/AC-4: de doorloop noemt de MCP-tool als cloudroute voor een PR', () => {
+  test('cloud-pr-route/AC-4: agent-doorloop.md names the MCP tool as the cloud route for a PR', () => {
     // CHANGED (english-conversion-docs/AC-16): the doc is English; the paragraph "In a cloud session" up to the next
     // blank line, with the English key words of the PR route.
     const alinea = doorloop.split('**In a cloud session**')[1]?.split(/\n\n/)[0] ?? '';
@@ -69,7 +69,7 @@ describe('docs van de cloudroute voor commit, push, PR en bewijs (spec cloud-pr-
     expect(alinea).toMatch(/open the PR there with/);
   });
 
-  test('cloud-pr-route/AC-4: R-SEC-09 en R-ROL-12 noemen een PR aanmaken in de cloud naast het leerpunt-issue', () => {
+  test('cloud-pr-route/AC-4: R-SEC-09 and R-ROL-12 name opening a PR in the cloud next to the lesson issue', () => {
     for (const id of ['R-SEC-09', 'R-ROL-12']) {
       // CHANGED (english-conversion-expand/AC-30): the rulebook id is resolved through ruleId
       const tekst = regel(ruleId(id));

@@ -7,10 +7,10 @@ const scripts: Record<string, unknown> =
     ? { ...pkg.scripts }
     : {};
 
-test('het herstelcommando zonder pnpm behoudt de argumenten van het typecheck-script', () => {
+test('the recovery command without pnpm keeps the arguments of the typecheck script', () => {
   const typecheck = scripts['typecheck'];
   if (typeof typecheck !== 'string' || !/^tsc(?=\s|$)/.test(typecheck)) {
-    throw new Error('Verwacht een rechtstreeks tsc-commando in package.json scripts.typecheck');
+    throw new Error('Expected a direct tsc command in package.json scripts.typecheck');
   }
   const herstelcommando = typecheck.replace(/^tsc/, 'node node_modules/typescript/bin/tsc');
   const draaiboek = readFileSync('docs/operations/agent-doorloop.md', 'utf8');

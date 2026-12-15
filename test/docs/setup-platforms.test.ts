@@ -6,7 +6,7 @@ import { expect, test } from 'vitest';
 const startgids = readFileSync('START-NIEUWE-APP.md', 'utf8');
 const platformkop = /^## Supported operating systems$/m;
 
-test('het platformoverzicht staat vóór de installatiestappen en is vindbaar vanuit de template-README', () => {
+test('the platform overview comes before the installation steps and can be found from the template README', () => {
   const [inleiding = '', eersteSessie] = startgids.split(/^## First agent session$/m);
   expect(eersteSessie, 'the section First agent session is missing').toBeDefined();
   expect(inleiding).toMatch(platformkop);

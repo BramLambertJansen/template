@@ -12,7 +12,7 @@ const setup = lees('scripts/cloud-setup.sh');
 // The text of a ## section up to the next ## heading.
 function sectie(tekst: string, kop: string): string {
   const deel = tekst.split(new RegExp(`^## ${kop}$`, 'm'))[1];
-  if (deel === undefined) throw new Error(`sectie "## ${kop}" ontbreekt`);
+  if (deel === undefined) throw new Error(`section "## ${kop}" is missing`);
   return deel.split(/^## /m)[0] ?? '';
 }
 
@@ -23,8 +23,8 @@ const VELD_VOORBEELDEN: AbsenceExamples = {
   allows: ['scripts/cloud-omgeving.sh'],
 };
 
-describe('docs van de cloudomgeving (spec cloud-zelfinstallatie)', () => {
-  test('cloud-zelfinstallatie/AC-7: Opzetten noemt scripts/cloud-omgeving.sh en één omgeving voor alle repo\'s', () => {
+describe('docs of the cloud environment (spec cloud-zelfinstallatie)', () => {
+  test('cloud-zelfinstallatie/AC-7: Opzetten names scripts/cloud-omgeving.sh and one environment for all repos', () => {
     const opzetten = sectie(environment, 'Opzetten');
 
     expect(opzetten).toContain('scripts/cloud-omgeving.sh');
@@ -33,7 +33,7 @@ describe('docs van de cloudomgeving (spec cloud-zelfinstallatie)', () => {
     expectAbsent(opzetten, VELD_OUD, VELD_VOORBEELDEN);
   });
 
-  test('cloud-zelfinstallatie/AC-7: de tabel "Wat het script doet" noemt de drie routes naar PATH', () => {
+  test('cloud-zelfinstallatie/AC-7: the table "What the script does" names the three routes to PATH', () => {
     // CHANGED (english-conversion-docs/AC-23): the heading "Wat het script doet" became "What the script does"
     const tabel = sectie(environment, 'What the script does');
 
@@ -43,7 +43,7 @@ describe('docs van de cloudomgeving (spec cloud-zelfinstallatie)', () => {
     expect(tabel).toContain('mise which');
   });
 
-  test('cloud-zelfinstallatie/AC-7: geen "Sandbox required but unavailable" meer; wel de startmelding uit F5', () => {
+  test('cloud-zelfinstallatie/AC-7: no "Sandbox required but unavailable" anymore; the startup message from F5 instead', () => {
     const oud = /Sandbox required but unavailable/i;
     const voorbeelden: AbsenceExamples = { recognizes: ['Sandbox required but unavailable'] };
 
@@ -54,7 +54,7 @@ describe('docs van de cloudomgeving (spec cloud-zelfinstallatie)', () => {
     );
   });
 
-  test('cloud-zelfinstallatie/AC-7: Problemen noemt exit 127 met de oorzaak: het script start in de map boven de clone', () => {
+  test('cloud-zelfinstallatie/AC-7: Problemen names exit 127 with the cause: the script starts in the directory above the clone', () => {
     const problemen = sectie(environment, 'Problemen');
 
     expect(problemen).toContain('exit 127');
@@ -63,7 +63,7 @@ describe('docs van de cloudomgeving (spec cloud-zelfinstallatie)', () => {
     expect(problemen).toMatch(/directory above the clone/);
   });
 
-  test('cloud-zelfinstallatie/AC-7: README (Cloud) en de kopcommentaar van scripts/cloud-setup.sh zeggen hetzelfde', () => {
+  test('cloud-zelfinstallatie/AC-7: README (Cloud) and the header comment of scripts/cloud-setup.sh say the same', () => {
     const cloud = sectie(readme, 'Cloud');
     const kop = setup.split(/^set -euo pipefail$/m)[0] ?? '';
 
@@ -77,11 +77,11 @@ describe('docs van de cloudomgeving (spec cloud-zelfinstallatie)', () => {
 
   // ADR 0110: without XDG_RUNTIME_DIR, pnpm 12 puts its store lock in /tmp, which the sandbox may not write.
   // pnpm-sandbox: one install path; the module sets XDG_RUNTIME_DIR (test/scripts/pnpm-installeer.test.ts), the script calls it.
-  test('ADR 0110: cloud-setup.sh installeert via scripts/kit/pnpm-installeer.mjs en zet zelf geen XDG_RUNTIME_DIR meer', () => {
+  test('ADR 0110: cloud-setup.sh installs via scripts/kit/pnpm-installeer.mjs and no longer sets XDG_RUNTIME_DIR itself', () => {
     expect(setup).toMatch(/^\s*mise exec -- node scripts\/kit\/pnpm-installeer\.mjs --modus setup --cloud$/m);
     expectAbsent(setup, /^\s*(?:export\s+)?XDG_RUNTIME_DIR\b/m, {
       recognizes: ['XDG_RUNTIME_DIR="$(mktemp -d)"', 'export XDG_RUNTIME_DIR', 'export XDG_RUNTIME_DIR=/x'],
-      allows: ['tmp="$(mktemp -d)"', '# pnpm 12 neemt bij install een store-vergrendeling in $XDG_RUNTIME_DIR'],
+      allows: ['tmp="$(mktemp -d)"', '# on install pnpm 12 takes a store lock in $XDG_RUNTIME_DIR'],
     });
   });
 });
