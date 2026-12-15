@@ -310,7 +310,7 @@ Deel A — `changelog-behoud` reads a translation
 - **english-conversion-docs/AC-2** — Given a released section, when the head rewrites one Dutch unit into another Dutch
   unit, or adds an English sentence to a unit that is already English, or rewrites an English unit, with B1 and B2
   equal, then the section is reported with `not a translation from Dutch: "<unit>"`; the existing cases of the file
-  (among them "gecommitte wijziging in een regel van sectie 0.1.0", a Dutch-to-Dutch edit) keep their verdict. Given a
+  (among them "committed change in a line of section 0.1.0", a Dutch-to-Dutch edit) keep their verdict. Given a
   released section that cites an R-id in a code span next to Dutch prose, with the old form of a prefix on the base and
   its new form on the head, when the head also translates the prose and that prefix is `both` in the rename map of the
   fixture, then nothing is reported; with the prefix still `planned` the section is reported (the sample ids live in
