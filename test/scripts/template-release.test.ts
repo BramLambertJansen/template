@@ -8,8 +8,8 @@
 //     the releases under `## [Unreleased]` in the order of the list (newest first); `notities` are the list items under
 //     `### Bij een update` of that release. A note is the text of the item without `- `; an indented continuation line
 //     belongs to the same item (the test normalizes whitespace and checks only the text). Throws with the messages of
-//     `latestRelease` in test/scripts/template-version.test.ts: "the first heading is not …", "no release heading …",
-//     "release heading without the form …".
+//     `latestRelease` in test/scripts/template-version.test.ts: "de eerste kop is niet …", "geen releasekop …",
+//     "releasekop zonder de vorm …".
 //   CLI: `node scripts/kit/template-release.mjs <x.y.z> [--datum JJJJ-MM-DD]`, with the current directory as the root
 //     of the template (as check-docs-drift.mjs uses `root = '.'`). Exit 0 on success; otherwise exit 1, a line
 //     `✗ template:release: <reden>` on stdout or stderr, and not a single file changed. Runs its CLI only when the
