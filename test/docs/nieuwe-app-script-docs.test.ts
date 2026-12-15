@@ -112,7 +112,7 @@ describe('nieuwe-app-script/AC-15: the playbook names the subcommands instead of
       ['## A protected path of your own', '## Een eigen beschermd pad'],
     ];
     for (const [kop, nlKop] of paren) {
-      expect(sectie(doel, kop).length, `${kop} is in docs/app-naslag.md with content`).toBeGreaterThan(300); // CHANGED (english-conversion-docs/AC-22)
+      expect(sectie(doel, kop).length, `${kop} is in docs/app-naslag.md with content`).toBeGreaterThan(300); // CHANGED (english-conversion-docs/AC-22): AC-tekst klopt
       expect(sectie(doel, nlKop), `${nlKop} is no longer a heading in docs/app-naslag.md`).toBe(''); // CHANGED (english-conversion-docs/AC-22)
       const inPlaybook = sectie(playbook, kop); // CHANGED (english-conversion-docs/AC-24): was `|| nlKop`; AC text holds
       expect(sectie(playbook, nlKop), `${nlKop} is no longer a heading in the playbook`).toBe(''); // CHANGED (english-conversion-docs/AC-24): AC text holds
