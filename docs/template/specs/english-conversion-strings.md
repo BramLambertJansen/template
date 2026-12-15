@@ -441,7 +441,7 @@ Parts B to X — translations
 - **english-conversion-strings/AC-21** — The same as AC-19 for part O and the boundary of `comments/o.json`. Test:
   `test/scripts/english-strings-o.test.ts`
 - **english-conversion-strings/AC-22** — The same as AC-20 for part P and the boundary of `comments/o.json`. Test:
-  `test/scripts/english-strings-p.test.ts` (new)
+  `test/scripts/english-strings-p.test.ts`
 - **english-conversion-strings/AC-23** — The same as AC-19 for part Q and the boundary of `comments/q.json`. Test:
   `test/scripts/english-strings-q.test.ts` (new)
 - **english-conversion-strings/AC-24** — The same as AC-20 for part R and the boundary of `comments/q.json`. Test:
