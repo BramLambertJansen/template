@@ -77,6 +77,23 @@ describe('english-conversion-tools/AC-14: trailers and exit codes', () => {
     expect(run.output).toContain(`${run.sha}: unknown invariance kind "gadget"`);
   });
 
+  test('a wrapped body line does not count as a second trailer', () => {
+    const message = 'The next change uses\nInvariance: none, proven separately.\n\nInvariance: comments\nRefs: #1424';
+    const run = single('commentPure', message, '--require-trailer', '--one-kind');
+    expect(run.status, run.output).toBe(0);
+  });
+
+  test('a wrapped body line cannot satisfy the trailer requirement', () => {
+    const run = single('commentPure', 'The next change uses\nInvariance: none', '--require-trailer');
+    expect(run.status, run.output).toBe(1);
+  });
+
+  test('two invariance trailers in the final block still fail', () => {
+    const run = single('commentPure', 'Invariance: none\nInvariance: comments', '--require-trailer');
+    expect(run.status, run.output).toBe(2);
+    expect(run.output).toContain('one invariance kind per commit');
+  });
+
   test('english-conversion-tools/AC-14: no trailer with --require-trailer exits 1 and names the commit', () => {
     const run = single('commentPure', undefined, '--require-trailer');
     expect(run.status, run.output).toBe(1);
