@@ -93,11 +93,22 @@ D17 with the merge of this spec):
   derived entry (D3): that local gets the same new name, or the codemod refuses; if the owning part's shard lists that
   entry too, it is the same entry (rule 2; a different new name is red). The reverse order is refused: when a part's
   entry would also rename an import binding of the same name from another area whose part has not run, the codemod
-  refuses before writing (rule 9c) and the part waits for that producer part. When the producer part keeps that name
-  (D10) or defers it (D16), the wait never ends: the consumer part then leaves its entry for that file out of its shard
-  and defers the file (D16) with a reason that names the producer's kept or deferred entry; the file is renamed in the
-  phase that renames the producer's name. An import binding that is a rename location of the entry's own declaration is
-  never refused: that is the derived entry of D3.
+  refuses before writing (rule 9c) and the part waits for that producer part. When the producer part does not rename
+  that name, the wait never ends, and what happens depends on why:
+  - the producer deferred it (D16) or kept it as `other-track` (a later phase or track renames it): the consumer part
+    leaves its entry for that file out of its shard and defers the file (D16) with a reason that names the producer's
+    entry; the file is renamed when that name is;
+  - the producer kept it as `external`, `parsed-dutch`, `dutch-on-purpose` or `quote` (no phase renames it): the file is
+    not deferred, because its plan line could never be ticked. The consumer part first writes, in a `none` commit, the
+    import as `import { <old> as <English> }` and moves the references to that import in this file to `<English>`
+    (`pnpm typecheck` proves the move), so the only `<old>` tokens left are the local's, which then get its normal entry
+    in the `rename` commit; where the
+    PR shows that the alias does not fit, the owner decides in that PR, and the local is kept with the class of the
+    producer's entry instead.
+
+  A deferral under D6 excuses only that file's own Dutch units: derived entries of other parts still apply in it (rule
+  9e), so a declaration elsewhere and its importers still move together and `pnpm typecheck` stays green. An import
+  binding that is a rename location of the entry's own declaration is never refused: that is the derived entry of D3.
 - D7 who runs the codemod, by what the role gate allows (`feiten.mjs pad`, Path facts), as phase 6 D7: the main session
   first writes the derived entries (`--entries`, rule 9e); then each role runs the codemod with `--paths` limited to the
   paths it may write, and a run that leaves locations for another role exits 3 with the pending list (rule 9d); the main
@@ -486,7 +497,8 @@ Parts B to V — renames
 | Field of a type an app registers (`ResourceRegel.pad`) | Unchanged in phase 7, `external` (D9, OV-3) | n/a |
 | Shorthand `{ naam }` | Green as `{ name }` with both entries, `{ naam: name }` with only an `identifier` entry, `{ name: naam }` with only a `property` entry (rule 2) | n/a |
 | A part's file imports a same-named name from a producer part that has not run | Codemod refuses; the part waits for the producer (D6, rule 9c) | n/a |
-| The producer part keeps (D10) or defers (D16) that same-named name | The consumer part defers the file (D16) with a reason naming the producer's entry (D6) | n/a |
+| The producer part defers (D16) or keeps as `other-track` that same-named name | The consumer part defers the file (D16) with a reason naming the producer's entry; derived entries of other parts still apply in it (D6) | n/a |
+| The producer part keeps that name as `external`, `parsed-dutch`, `dutch-on-purpose` or `quote` | No deferral: an import alias `import { <old> as <English> }` in a `none` commit frees the local; otherwise the owner keeps the local with the producer's class (D6) | n/a |
 | Dutch name inside a test's code sample string | `literals: true` on the entry, or kept `dutch-on-purpose` when the subject is Dutch (D8, D10) | n/a |
 | Literal listed in `.kit/parser-keywords.json` | Never changed by a rename (rule 4) | n/a |
 | Comment that names a renamed identifier | Changed in the rename commit by whole word; any other comment change is red (rule 4) | n/a |
