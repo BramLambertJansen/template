@@ -16,19 +16,19 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-const FORK = 'acme/vork';
-const ANDER = 'acme/andere';
+const FORK = 'acme/fork';
+const ANDER = 'acme/other';
 
 describe('template-repo/AC-7: templateUrl(gatesJson)', () => {
   const templateUrl = (gates: string) => probeer(() => exported(checkCore, 'templateUrl')(gates));
 
-  test('template-repo/AC-7: geeft https://github.com/<template.repository>.git', () => {
+  test('template-repo/AC-7: gives https://github.com/<template.repository>.git', () => {
     expect(templateUrl(JSON.stringify({ template: { repository: FORK } }))).toStrictEqual({
       waarde: `https://github.com/${FORK}.git`,
     });
   });
 
-  test('template-repo/AC-7: een fork krijgt zijn eigen URL, ook naast een onderhoud-regel', () => {
+  test('template-repo/AC-7: a fork gets its own URL, also next to an onderhoud line', () => {
     const gates = JSON.stringify({
       onderhoud: { repository: 'acme/sjabloon' },
       template: { repository: 'acme/sjabloon' },
@@ -37,39 +37,39 @@ describe('template-repo/AC-7: templateUrl(gatesJson)', () => {
     expect(templateUrl(gates)).toStrictEqual({ waarde: 'https://github.com/acme/sjabloon.git' });
   });
 
-  test('template-repo/AC-7: onderhoud alleen is geen bron voor de URL', () => {
+  test('template-repo/AC-7: onderhoud alone is no source for the URL', () => {
     expect(templateUrl(JSON.stringify({ onderhoud: { repository: FORK } })).fout).toMatch(/template/);
   });
 
   test.each([
-    { naam: 'zonder template', gates: '{}' },
-    { naam: 'template als tekst', gates: JSON.stringify({ template: FORK }) },
-    { naam: 'template zonder repository', gates: JSON.stringify({ template: {} }) },
-    { naam: 'repository zonder owner', gates: JSON.stringify({ template: { repository: 'vork' } }) },
-    { naam: 'repository geen tekst', gates: JSON.stringify({ template: { repository: 3 } }) },
-    { naam: 'template met extra sleutel', gates: JSON.stringify({ template: { repository: FORK, x: 1 } }) },
-    { naam: 'geen JSON', gates: '{ kapot' },
-  ])('template-repo/AC-7: $naam gooit', ({ gates }) => {
+    { naam: 'without template', gates: '{}' },
+    { naam: 'template as text', gates: JSON.stringify({ template: FORK }) },
+    { naam: 'template without repository', gates: JSON.stringify({ template: {} }) },
+    { naam: 'repository without owner', gates: JSON.stringify({ template: { repository: 'fork' } }) },
+    { naam: 'repository not text', gates: JSON.stringify({ template: { repository: 3 } }) },
+    { naam: 'template with extra key', gates: JSON.stringify({ template: { repository: FORK, x: 1 } }) },
+    { naam: 'not JSON', gates: '{ broken' },
+  ])('template-repo/AC-7: $naam throws', ({ gates }) => {
     const uitkomst = templateUrl(gates);
 
-    expect(uitkomst.fout, 'templateUrl hoort te gooien').toEqual(expect.any(String));
+    expect(uitkomst.fout, 'templateUrl should throw').toEqual(expect.any(String));
     expect(uitkomst).not.toHaveProperty('waarde');
   });
 });
 
-describe('template-repo/AC-7: isTemplateRepo blijft op onderhoud', () => {
+describe('template-repo/AC-7: isTemplateRepo stays on onderhoud', () => {
   const isTemplateRepo = (gates: unknown, repository: string) =>
     exported(checkCore, 'isTemplateRepo')(JSON.stringify(gates), repository);
 
-  test('template-repo/AC-7: onderhoud gelijk aan REPO → uit, ook zonder geldige template-sleutel', () => {
-    expect(isTemplateRepo({ onderhoud: { repository: 'acme/sjabloon' } }, 'acme/sjabloon')).toBe(true);
-    expect(isTemplateRepo({ onderhoud: { repository: 'acme/sjabloon' }, template: 'kapot' }, 'acme/sjabloon')).toBe(
+  test('template-repo/AC-7: onderhoud equal to REPO → off, also without a valid template key', () => {
+    expect(isTemplateRepo({ onderhoud: { repository: 'acme/blueprint' } }, 'acme/blueprint')).toBe(true);
+    expect(isTemplateRepo({ onderhoud: { repository: 'acme/blueprint' }, template: 'broken' }, 'acme/blueprint')).toBe(
       true,
     );
   });
 
-  test('template-repo/AC-7: een app met template maar zonder onderhoud is geen template (de check blijft aan)', () => {
-    expect(isTemplateRepo({ template: { repository: 'acme/sjabloon' } }, 'acme/sjabloon')).toBe(false);
+  test('template-repo/AC-7: an app with template but without onderhoud is not the template (the check stays on)', () => {
+    expect(isTemplateRepo({ template: { repository: 'acme/blueprint' } }, 'acme/blueprint')).toBe(false);
   });
 });
 
@@ -114,13 +114,13 @@ function draaiCheckCore({ gates, omgeleid = [] }: Opzet, repo = 'acme/app'): Uit
   git(root, 'commit', '-q', '-m', 'template');
   git(root, 'update-ref', 'refs/guard/base', 'HEAD');
   git(root, 'update-ref', 'refs/guard/head', 'HEAD');
-  const bare = `${root}-sjabloon.git`;
+  const bare = `${root}-blueprint.git`;
   dirs.push(bare);
   git(root, 'clone', '-q', '--bare', root, bare);
   const omleidingen: [string, string][] = [
     ...omgeleid.map((naam): [string, string] => [`https://github.com/${naam}.git`, bare]),
     // Everything else on github.com does not exist: no network, a clear error.
-    ['https://github.com/', 'file:///bestaat-niet-template-repo-test/'],
+    ['https://github.com/', 'file:///does-not-exist-template-repo-test/'],
   ];
   const env: Record<string, string> = {
     ...Object.fromEntries(Object.entries(process.env).filter((e): e is [string, string] => typeof e[1] === 'string')),
@@ -145,15 +145,15 @@ function draaiCheckCore({ gates, omgeleid = [] }: Opzet, repo = 'acme/app'): Uit
 const ONTBREEKT = '✗ check-core: template.repository is missing or invalid in .claude/gates.json';
 const ANNOTATIE = '::error title=check-core::template.repository is missing or invalid';
 
-describe('template-repo/AC-7: de check-core-CLI', () => {
-  test('template-repo/AC-7: een app haalt de template op van de URL uit template.repository en is groen', () => {
+describe('template-repo/AC-7: the check-core CLI', () => {
+  test('template-repo/AC-7: an app fetches the template from the URL in template.repository and is green', () => {
     const uitslag = draaiCheckCore({ gates: { template: { repository: FORK } }, omgeleid: [FORK] });
 
     expect(uitslag.stdout).toContain('✓ check-core');
     expect(uitslag.status).toBe(0);
   });
 
-  test('template-repo/AC-7: een andere template.repository is een andere URL (een niet bereikbare is rood)', () => {
+  test('template-repo/AC-7: another template.repository is another URL (an unreachable one is red)', () => {
     const uitslag = draaiCheckCore({ gates: { template: { repository: ANDER } }, omgeleid: [FORK] });
 
     expect(uitslag.stdout).toContain(`https://github.com/${ANDER}.git cannot be fetched`);
@@ -161,15 +161,15 @@ describe('template-repo/AC-7: de check-core-CLI', () => {
   });
 
   test.each([
-    { naam: 'zonder template', gates: { paden: {} } },
+    { naam: 'without template', gates: { paden: {} } },
     {
-      naam: 'met alleen een onderhoud-regel voor een andere repo',
-      gates: { onderhoud: { repository: 'acme/sjabloon' } },
+      naam: 'with only an onderhoud line for another repo',
+      gates: { onderhoud: { repository: 'acme/blueprint' } },
     },
-    { naam: 'met template als tekst', gates: { template: FORK } },
-    { naam: 'met template zonder owner/repo', gates: { template: { repository: 'vork' } } },
-    { naam: 'met een extra sleutel in template', gates: { template: { repository: FORK, extra: true } } },
-  ])('template-repo/AC-7: een app $naam is rood met melding en annotatie, zonder iets op te halen', ({ gates }) => {
+    { naam: 'with template as text', gates: { template: FORK } },
+    { naam: 'with template without owner/repo', gates: { template: { repository: 'fork' } } },
+    { naam: 'with an extra key in template', gates: { template: { repository: FORK, extra: true } } },
+  ])('template-repo/AC-7: an app $naam is red with message and annotation, without fetching anything', ({ gates }) => {
     const uitslag = draaiCheckCore({ gates, omgeleid: [FORK] });
 
     expect(uitslag.stdout).toContain(ONTBREEKT);
@@ -178,25 +178,25 @@ describe('template-repo/AC-7: de check-core-CLI', () => {
     expect(uitslag.status).toBe(1);
   });
 
-  test('template-repo/AC-7: in de template (onderhoud gelijk aan REPO) blijft hij uit, ook zonder template-sleutel', () => {
-    const uitslag = draaiCheckCore({ gates: { onderhoud: { repository: 'acme/sjabloon' } } }, 'acme/sjabloon');
+  test('template-repo/AC-7: in the template (onderhoud equal to REPO) it stays off, also without a template key', () => {
+    const uitslag = draaiCheckCore({ gates: { onderhoud: { repository: 'acme/blueprint' } } }, 'acme/blueprint');
 
     expect(uitslag.stdout).toMatch(/check-core: off in the template/);
     expect(uitslag.stdout).not.toContain('✗');
     expect(uitslag.status).toBe(0);
   });
 
-  test('template-repo/AC-7: in de template blijft hij uit, ook met een ongeldige template-sleutel', () => {
+  test('template-repo/AC-7: in the template it stays off, also with an invalid template key', () => {
     const uitslag = draaiCheckCore(
-      { gates: { onderhoud: { repository: 'acme/sjabloon' }, template: 'kapot' } },
-      'acme/sjabloon',
+      { gates: { onderhoud: { repository: 'acme/blueprint' }, template: 'broken' } },
+      'acme/blueprint',
     );
 
     expect(uitslag.stdout).toMatch(/check-core: off in the template/);
     expect(uitslag.status).toBe(0);
   });
 
-  test('template-repo/AC-7: een app met template maar zonder onderhoud staat niet uit (REPO gelijk aan template.repository)', () => {
+  test('template-repo/AC-7: an app with template but without onderhoud is not off (REPO equal to template.repository)', () => {
     const uitslag = draaiCheckCore({ gates: { template: { repository: FORK } }, omgeleid: [FORK] }, FORK);
 
     expectAbsent(uitslag.stdout, /off in the template/, {

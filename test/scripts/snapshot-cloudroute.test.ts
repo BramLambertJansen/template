@@ -35,15 +35,15 @@ const GEEN_DOCKER =
 function dump(kleur: string): string {
   return [
     '--',
-    '\\restrict sleutel-een',
+    '\\restrict key-one',
     '',
     '-- Dumped from database version 17.11',
     '-- Dumped by pg_dump version 17.11',
     '',
     `alter table public.notes alter column kleur set default '${kleur}';`,
-    '\tmet een tab',
+    '\twith a tab',
     '',
-    '\\unrestrict sleutel-een',
+    '\\unrestrict key-one',
     '',
   ].join('\n');
 }
@@ -52,8 +52,8 @@ const ZONDER_RESTRICT = (tekst: string): string =>
     .split('\n')
     .filter((regel) => !/^\\(un)?restrict /.test(regel))
     .join('\n');
-const TS_REPO = 'export interface Notes { kleur: string }\n';
-const TS_GEN = 'export interface Notes { kleur: string; nieuw: number }\n';
+const TS_REPO = 'export interface Notes { color: string }\n';
+const TS_GEN = 'export interface Notes { color: string; added: number }\n';
 const BOM = String.fromCharCode(0xfeff);
 const sha256 = (tekst: string): string => createHash('sha256').update(tekst).digest('hex');
 
@@ -77,7 +77,7 @@ function fixture(gen: { snapshot: string; ts: string }): string {
   write(dir, 'scripts/kit/migratie-volgorde.mjs', HULPSCRIPT);
   write(dir, 'scripts/kit/snapshot-van-ci.mjs', KNIPSCRIPT);
   writeExec(dir, 'bin/docker', GEEN_DOCKER);
-  write(dir, 'db/schema.snapshot.sql', ZONDER_RESTRICT(dump('rood')));
+  write(dir, 'db/schema.snapshot.sql', ZONDER_RESTRICT(dump('red')));
   write(dir, 'src/api/db/schema.ts', TS_REPO);
   write(dir, 'fixture/schema.snapshot.sql', gen.snapshot);
   write(dir, 'fixture/schema.ts', gen.ts);
@@ -100,9 +100,9 @@ function run(dir: string, [script, ...args]: readonly string[], ci: boolean) {
   });
 }
 
-describe('leerpunt #1079/#1047: check-snapshot.sh drukt de gegenereerde bestanden af tussen markers', () => {
-  test('in CI, met een verschil: per bestand begin- en eindmarker met de sha256 van wat db:generate zou schrijven', () => {
-    const snapshot = dump('blauw');
+describe('lesson #1079/#1047: check-snapshot.sh prints the generated files between markers', () => {
+  test('in CI, with a difference: per file a begin and end marker with the sha256 of what db:generate would write', () => {
+    const snapshot = dump('blue');
     const dir = fixture({ snapshot, ts: TS_GEN });
 
     const result = run(dir, ['scripts/check-snapshot.sh'], true);
@@ -121,12 +121,12 @@ describe('leerpunt #1079/#1047: check-snapshot.sh drukt de gegenereerde bestande
     );
   });
 
-  test('de joblog (met tijdstempels en BOM) levert via snapshotBlokken precies de bestanden van db:generate op', async () => {
+  test('the job log (with timestamps and BOM) yields via snapshotBlokken exactly the files of db:generate', async () => {
     // First an assertion: on the base the cut script does not exist, and that must be an assertion, not a load error
     // (job leerpunt-bewijs, lesson #892).
     expect(existsSync(path.join(root, 'scripts/kit/snapshot-van-ci.mjs'))).toBe(true);
     const { snapshotBlokken } = await import('../../scripts/kit/snapshot-van-ci.mjs');
-    const snapshot = dump('blauw');
+    const snapshot = dump('blue');
     const dir = fixture({ snapshot, ts: TS_GEN });
 
     const result = run(dir, ['scripts/check-snapshot.sh'], true);
@@ -141,8 +141,8 @@ describe('leerpunt #1079/#1047: check-snapshot.sh drukt de gegenereerde bestande
     });
   });
 
-  test('in CI zonder verschil: groen en geen markers', () => {
-    const dir = fixture({ snapshot: dump('rood'), ts: TS_REPO });
+  test('in CI without a difference: green and no markers', () => {
+    const dir = fixture({ snapshot: dump('red'), ts: TS_REPO });
 
     const result = run(dir, ['scripts/check-snapshot.sh'], true);
 
@@ -150,8 +150,8 @@ describe('leerpunt #1079/#1047: check-snapshot.sh drukt de gegenereerde bestande
     expect(result.stdout).not.toContain('snapshot-van-ci');
   });
 
-  test('lokaal (zonder GITHUB_ACTIONS) met een verschil: rood, maar geen markers', () => {
-    const dir = fixture({ snapshot: dump('blauw'), ts: TS_GEN });
+  test('local (without GITHUB_ACTIONS) with a difference: red, but no markers', () => {
+    const dir = fixture({ snapshot: dump('blue'), ts: TS_GEN });
 
     const result = run(dir, ['scripts/check-snapshot.sh'], false);
 
@@ -161,9 +161,9 @@ describe('leerpunt #1079/#1047: check-snapshot.sh drukt de gegenereerde bestande
   });
 });
 
-describe('leerpunt #1079/#1047: db-generate.sh', () => {
-  test('--van-pr <nr> gaat naar het knipscript, zonder runner', () => {
-    const dir = fixture({ snapshot: dump('rood'), ts: TS_REPO });
+describe('lesson #1079/#1047: db-generate.sh', () => {
+  test('--van-pr <nr> goes to the cut script, without runner', () => {
+    const dir = fixture({ snapshot: dump('red'), ts: TS_REPO });
 
     const result = run(dir, ['scripts/db-generate.sh', '--van-pr', '42'], false);
 
@@ -173,8 +173,8 @@ describe('leerpunt #1079/#1047: db-generate.sh', () => {
     expect(() => readFileSync(path.join(dir, 'logs/runner-aanroepen'), 'utf8')).toThrow();
   });
 
-  test('zonder werkende docker: een melding met de cloudroute, zonder runner', () => {
-    const dir = fixture({ snapshot: dump('rood'), ts: TS_REPO });
+  test('without a working docker: a message with the cloud route, without runner', () => {
+    const dir = fixture({ snapshot: dump('red'), ts: TS_REPO });
 
     const result = run(dir, ['scripts/db-generate.sh'], false);
 

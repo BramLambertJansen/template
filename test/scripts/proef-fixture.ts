@@ -18,8 +18,8 @@ export interface Werkmap {
 
 const FILES: Readonly<Record<string, string>> = {
   'README.md':
-    '# App-template\n\nFundering voor apps.\n\n## Nieuwe app starten\n\nSetup.\n\n## Lokaal draaien\n\nStart.\n',
-  'CHANGELOG.md': '# Changelog\n\n## [Unreleased]\n\n- Template.\n\n## [0.1.0]\n\n- Basis.\n',
+    '# App-template\n\nFoundation for apps.\n\n## Starting a new app\n\nSetup.\n\n## Running locally\n\nStart.\n',
+  'CHANGELOG.md': '# Changelog\n\n## [Unreleased]\n\n- Template.\n\n## [0.1.0]\n\n- Base.\n',
   'src/shared/app.ts': "export const APP_NAME = 'App-template';\n",
   'src/web/index.html': '<!doctype html><html lang="nl"><head><title>App-template</title></head></html>\n',
   '.github/CODEOWNERS': '/AGENTS.md                @bramlambertjansen\n',
@@ -71,7 +71,7 @@ export function git(cwd: string, args: string[]): string {
 }
 
 export function nieuweWerkmap(dirs: string[]): Werkmap {
-  const base = mkdtempSync(path.join(tmpdir(), 'proef-test-'));
+  const base = mkdtempSync(path.join(tmpdir(), 'trial-test-'));
   dirs.push(base);
   const tmp = path.join(base, 'tmp');
   mkdirSync(tmp);
@@ -103,7 +103,7 @@ export function maakBron(werkmap: Werkmap, options: BronOptions = {}): string {
   }
   git(bron, ['init', '-q', '-b', 'main']);
   git(bron, ['add', '-A']);
-  git(bron, ['commit', '-q', '-m', 'bron']);
+  git(bron, ['commit', '-q', '-m', 'source']);
   return bron;
 }
 
@@ -159,6 +159,6 @@ export function overgebleven(werkmap: Werkmap, prefix: string): string[] {
 
 export function bewaardPad(uitvoer: string): string {
   const match = /kopie bewaard in (.+)$/m.exec(uitvoer);
-  if (match?.[1] === undefined) throw new Error(`geen "kopie bewaard in" in de uitvoer:\n${uitvoer}`);
+  if (match?.[1] === undefined) throw new Error(`no "kopie bewaard in" in the output:\n${uitvoer}`);
   return match[1].trim();
 }

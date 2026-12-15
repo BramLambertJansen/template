@@ -11,7 +11,7 @@ const HEAD = 'a'.repeat(40);
 const MAIN = 'b'.repeat(40);
 const ACTIONS = 15368;
 const VEREIST = ['gate:fast', 'check-core'];
-const REVIEW = { user: { login: 'BramLambertJansen' }, body: `Review ${HEAD}: geen blokkerende bevindingen` };
+const REVIEW = { user: { login: 'BramLambertJansen' }, body: `Review ${HEAD}: no blocking findings` };
 const b64 = (waarde: unknown) => Buffer.from(JSON.stringify(waarde)).toString('base64');
 
 type Wereld = Record<string, unknown>;
@@ -53,7 +53,7 @@ function api(wereld: Wereld, gelezen: string[] = []) {
   return (endpoint: string) => {
     const sleutel = endpoint.replace(/[?&]per_page=100&page=\d+$/, '');
     gelezen.push(sleutel);
-    if (!(sleutel in wereld)) throw new Error(`onbekend endpoint ${sleutel}`);
+    if (!(sleutel in wereld)) throw new Error(`unknown endpoint ${sleutel}`);
     const antwoord = wereld[sleutel];
     if (antwoord instanceof Error) throw antwoord;
     return antwoord;
@@ -77,21 +77,21 @@ const zet =
 // CHANGED (templateregime AC-7, ADR 0089 punt 5): the describe "AC-9 pr:merge telt de omvang via REST" (9 tests) was
 // removed with the size limit; the world no longer has an agentMerge block, file list, compare or job agent-merge.
 // New: the assessment no longer reads the file list and the workflow runs.
-describe('templateregime/AC-7 pr:merge doet geen inhoudstoets', () => {
-  test('een PR van elke omvang zonder bestandenlijst in de wereld: geen reden', () => {
+describe('templateregime/AC-7 pr:merge does no content check', () => {
+  test('a PR of any size without a file list in the world: no reason', () => {
     expect(redenen()).toBe('');
   });
 
   // CHANGED (agent-samenvoegen AC-3, ADR 0093; R-TEST-02): `pulls/7/files` is out of the regex and out of the title:
   // the path check reads the file list again (the script still does not count the size).
-  test('de beoordeling leest geen compare, workflow-runs of commentaar', () => {
+  test('the assessment reads no compare, workflow runs or comments', () => {
     const gelezen: string[] = [];
     beoordeelMerge(api(goed(), gelezen), { repo: REPO, nummer: 7, head: HEAD });
     expect(gelezen.filter((e) => /compare\/|actions\/runs|issues\/7\/comments/.test(e))).toEqual([]);
   });
 });
 
-describe('agent-samenvoegen/AC-10 geen externe-reviewvoorwaarde, steekproefregel na de merge', () => {
+describe('agent-samenvoegen/AC-10 no external review condition, sample line after the merge', () => {
   const EERSTE = `PR #7 merged at ${HEAD}. Report PR and SHA in the thread and follow the CI on main (ADR 0069 point 5).`;
   const samenvatting = (stand: Record<string, unknown>) => ({
     user: { login: BOT },
@@ -100,16 +100,16 @@ describe('agent-samenvoegen/AC-10 geen externe-reviewvoorwaarde, steekproefregel
   const OOG = { user: { login: BOT }, content: 'eyes', created_at: '2026-11-03T10:01:00Z' };
   const LOPEND = samenvatting({ status: 'running', commit_sha: HEAD });
 
-  test('een wereld zonder enig spoor van de bot: geen reden en geen stand', () => {
+  test('a world without any trace of the bot: no reason and no state', () => {
     expect(uitslag()).toEqual({ redenen: [] });
   });
 
-  test('een 👀 van de bot op de PR en een samenvatting running geven geen reden', () => {
+  test('a 👀 from the bot on the PR and a summary running give no reason', () => {
     const u = uitslag(zet(['issues/7/comments', [REVIEW, LOPEND]], ['issues/7/reactions', [OOG]]));
     expect(u).toEqual({ redenen: [] });
   });
 
-  test("de beoordeling leest geen reacties, check-suites, reviews, inline-commentaar of branch-PR's", () => {
+  test('the assessment reads no reactions, check suites, reviews, inline comments or branch PRs', () => {
     const gelezen: string[] = [];
     beoordeelMerge(api(goed(), gelezen), { repo: REPO, nummer: 7, head: HEAD });
     expect(gelezen.filter((e) => /reactions|check-suites|\/reviews|pulls\/7\/comments|pulls\?head=/.test(e))).toEqual(
@@ -117,20 +117,20 @@ describe('agent-samenvoegen/AC-10 geen externe-reviewvoorwaarde, steekproefregel
     );
   });
 
-  test('een samenvatting van de bot met open punten op de head houdt de merge niet tegen', () => {
+  test('a summary from the bot with open findings on the head does not block the merge', () => {
     const open = samenvatting({ status: 'completed', commit_sha: HEAD, has_unresolved_findings: true });
     expect(uitslag(zet(['issues/7/comments', [REVIEW, open]])).redenen).toEqual([]);
   });
 
-  test('slotRegels geeft precies twee regels: de slotregel en de steekproefregel', () => {
+  test('slotRegels gives exactly two lines: the closing line and the sample line', () => {
     expect(slotRegels(7, HEAD)).toEqual([EERSTE, STEEKPROEF]);
   });
 
-  test('de steekproefregel is letterlijk die uit de spec', () => {
+  test('the sample line is literally the one from the spec', () => {
     expect(STEEKPROEF).toBe('Report this merge as a sample (ADR 0069 point 5).');
   });
 
-  test('de steekproefregel komt ook bij een wereld zonder enig spoor van de bot', () => {
+  test('the sample line also comes for a world without any trace of the bot', () => {
     expect(uitslag().redenen).toEqual([]);
     expect(slotRegels(7, HEAD).at(-1)).toBe(STEEKPROEF);
   });

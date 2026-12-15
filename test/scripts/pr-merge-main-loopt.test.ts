@@ -11,12 +11,12 @@ function check(name: string, extra: Record<string, unknown> = {}) {
   return { id: 1, name, head_sha: MAIN, status: 'completed', conclusion: 'success', app: { id: 15368 }, ...extra };
 }
 
-describe('pr:merge: main loopt nog of is rood', () => {
-  test('alle verplichte checks groen: geen reden', () => {
+describe('pr:merge: main still running or red', () => {
+  test('all required checks green: no reason', () => {
     expect(mainRedenen([check('gate:fast'), check('check-core')], VEREIST)).toStrictEqual([]);
   });
 
-  test('alleen lopende checks: wachten, geen rode main', () => {
+  test('only running checks: wait, no red main', () => {
     const redenen = mainRedenen(
       [
         check('gate:fast', { status: 'in_progress', conclusion: null }),
@@ -30,7 +30,7 @@ describe('pr:merge: main loopt nog of is rood', () => {
     expect(redenen[0]).toMatch(/gate:fast in_progress, check-core queued/);
   });
 
-  test('een rode check naast een lopende: rode main, zonder wachtadvies', () => {
+  test('a red check next to a running one: red main, without advice to wait', () => {
     const redenen = mainRedenen(
       [check('gate:fast', { conclusion: 'failure' }), check('check-core', { status: 'in_progress', conclusion: null })],
       VEREIST,
@@ -38,7 +38,7 @@ describe('pr:merge: main loopt nog of is rood', () => {
     expect(redenen).toStrictEqual(['main is not green: gate:fast failure, check-core in_progress']);
   });
 
-  test('herstart na een rode run op dezelfde SHA: blijft rode main, geen wachtadvies', () => {
+  test('rerun after a red run on the same SHA: stays a red main, no advice to wait', () => {
     const redenen = mainRedenen(
       [
         check('gate:fast', { id: 1, conclusion: 'failure' }),
@@ -50,7 +50,7 @@ describe('pr:merge: main loopt nog of is rood', () => {
     expect(redenen).toStrictEqual(['main is not green: gate:fast in_progress']);
   });
 
-  test('herstart van een andere check na rood is groen, een check loopt nog: blijft rode main', () => {
+  test('rerun of another check after red is green, a check is still running: stays a red main', () => {
     const redenen = mainRedenen(
       [
         check('gate:fast', { id: 1, conclusion: 'failure' }),
@@ -62,7 +62,7 @@ describe('pr:merge: main loopt nog of is rood', () => {
     expect(redenen).toStrictEqual(['main is not green: check-core in_progress']);
   });
 
-  test('afgerond zonder succes (geannuleerd): rode main', () => {
+  test('completed without success (cancelled): red main', () => {
     const redenen = mainRedenen([check('gate:fast', { conclusion: 'cancelled' })], VEREIST);
     expect(redenen).toStrictEqual(['main is not green: gate:fast cancelled']);
   });

@@ -52,24 +52,24 @@ function tmp(prefix: string): string {
   return dir;
 }
 
-describe('pnpm-sandbox/AC-4: de pure kern pnpmInstallCommando', () => {
-  const basis = '/basis';
+describe('pnpm-sandbox/AC-4: the pure core pnpmInstallCommando', () => {
+  const basis = '/base';
   const xdg = {
-    XDG_DATA_HOME: '/basis/data',
-    XDG_CACHE_HOME: '/basis/xdg-cache',
-    XDG_STATE_HOME: '/basis/xdg-state',
-    XDG_RUNTIME_DIR: '/basis/xdg-run',
+    XDG_DATA_HOME: '/base/data',
+    XDG_CACHE_HOME: '/base/xdg-cache',
+    XDG_STATE_HOME: '/base/xdg-state',
+    XDG_RUNTIME_DIR: '/base/xdg-run',
   };
   const werkmapArgs = [
     'install',
     '--frozen-lockfile',
     '--package-import-method=copy',
-    '--store-dir=/basis/store',
-    '--cache-dir=/basis/cache',
+    '--store-dir=/base/store',
+    '--cache-dir=/base/cache',
   ];
   const purge = '--config.confirm-modules-purge=false';
 
-  test('pnpm-sandbox/AC-4: werkmap geeft de argumenten en omgeving van worktree-install', () => {
+  test('pnpm-sandbox/AC-4: werkmap gives the arguments and environment of worktree-install', () => {
     expect(pnpmInstallCommando(basis, { modus: 'werkmap' })).toStrictEqual({
       command: 'pnpm',
       args: werkmapArgs,
@@ -77,15 +77,15 @@ describe('pnpm-sandbox/AC-4: de pure kern pnpmInstallCommando', () => {
     });
   });
 
-  test('pnpm-sandbox/AC-4: setup installeert met de gewone store en zet alleen XDG_RUNTIME_DIR', () => {
+  test('pnpm-sandbox/AC-4: setup installs with the regular store and sets only XDG_RUNTIME_DIR', () => {
     expect(pnpmInstallCommando(basis, { modus: 'setup' })).toStrictEqual({
       command: 'pnpm',
       args: ['install', '--frozen-lockfile'],
-      env: { XDG_RUNTIME_DIR: '/basis/xdg-run' },
+      env: { XDG_RUNTIME_DIR: '/base/xdg-run' },
     });
   });
 
-  test('pnpm-sandbox/AC-4: cloud voegt als laatste argument --config.confirm-modules-purge=false toe, in beide modi', () => {
+  test('pnpm-sandbox/AC-4: cloud adds --config.confirm-modules-purge=false as the last argument, in both modes', () => {
     expect(pnpmInstallCommando(basis, { modus: 'werkmap', cloud: true })).toStrictEqual({
       command: 'pnpm',
       args: [...werkmapArgs, purge],
@@ -94,7 +94,7 @@ describe('pnpm-sandbox/AC-4: de pure kern pnpmInstallCommando', () => {
     expect(pnpmInstallCommando(basis, { modus: 'setup', cloud: true })).toStrictEqual({
       command: 'pnpm',
       args: ['install', '--frozen-lockfile', purge],
-      env: { XDG_RUNTIME_DIR: '/basis/xdg-run' },
+      env: { XDG_RUNTIME_DIR: '/base/xdg-run' },
     });
   });
 });
@@ -117,15 +117,15 @@ function scriptBestanden(): string[] {
     .sort();
 }
 
-describe('pnpm-sandbox/AC-5: alleen scripts/kit/pnpm-installeer.mjs start een pnpm-installatie', () => {
-  test('pnpm-sandbox/AC-5: de regel herkent de aanroepen uit de spec', () => {
+describe('pnpm-sandbox/AC-5: only scripts/kit/pnpm-installeer.mjs starts a pnpm install', () => {
+  test('pnpm-sandbox/AC-5: the rule recognizes the calls from the spec', () => {
     const herkend: [string, string][] = [
       ['a.sh', 'mise exec -- pnpm install --frozen-lockfile'],
       ['a.sh', 'cd x && pnpm install'],
       ['a.sh', 'pnpm install'],
-      ['a.sh', 'bouw; pnpm install'],
-      ['a.sh', 'bouw || pnpm install'],
-      ['a.sh', 'bouw | pnpm install'],
+      ['a.sh', 'build; pnpm install'],
+      ['a.sh', 'build || pnpm install'],
+      ['a.sh', 'build | pnpm install'],
       ['a.sh', 'if x; then pnpm install; fi'],
       ['a.sh', 'for x in y; do pnpm install; done'],
       ['a.mjs', "{ command: 'pnpm', args: ['install'] }"],
@@ -134,21 +134,21 @@ describe('pnpm-sandbox/AC-5: alleen scripts/kit/pnpm-installeer.mjs start een pn
     for (const [bestand, tekst] of herkend) expect(startPnpmInstall(bestand, tekst), tekst).toBe(true);
   });
 
-  test('pnpm-sandbox/AC-5: de regel laat commentaar, meldingen en stapnamen met rust', () => {
+  test('pnpm-sandbox/AC-5: the rule leaves comments, messages and step names alone', () => {
     const toegestaan: [string, string][] = [
       ['a.sh', '# pnpm install'],
-      ['a.sh', 'bouw # pnpm install'],
-      ['a.sh', "printf '✗ pnpm install mislukt'"],
+      ['a.sh', 'build # pnpm install'],
+      ['a.sh', "printf '✗ pnpm install failed'"],
       ['a.sh', "'pnpm install --frozen-lockfile'"],
-      ['a.sh', 'fail "draai eerst pnpm install"'],
+      ['a.sh', 'fail "run pnpm install first"'],
       ['a.sh', 'mise exec -- pnpm exec lefthook install'],
       ['a.mjs', "'pnpm install --frozen-lockfile'"],
-      ['a.mjs', "console.error('draai eerst pnpm install')"],
+      ['a.mjs', "console.error('run pnpm install first')"],
     ];
     expect(toegestaan.filter(([bestand, tekst]) => startPnpmInstall(bestand, tekst))).toStrictEqual([]);
   });
 
-  test('pnpm-sandbox/AC-5: in de huidige scripts/ is scripts/kit/pnpm-installeer.mjs de enige treffer', () => {
+  test('pnpm-sandbox/AC-5: in the current scripts/ scripts/kit/pnpm-installeer.mjs is the only hit', () => {
     const treffers = scriptBestanden().filter((p) =>
       startPnpmInstall(p, readFileSync(path.join(REPO, 'scripts', p), 'utf8')),
     );
@@ -156,18 +156,18 @@ describe('pnpm-sandbox/AC-5: alleen scripts/kit/pnpm-installeer.mjs start een pn
     expect(treffers).toStrictEqual(['kit/pnpm-installeer.mjs']);
   });
 
-  test('pnpm-sandbox/AC-5: worktree-install.mjs importeert installeer uit de module', () => {
+  test('pnpm-sandbox/AC-5: worktree-install.mjs imports installeer from the module', () => {
     const bron = readFileSync(path.join(REPO, 'scripts/kit/worktree-install.mjs'), 'utf8');
 
     expect(bron).toMatch(/import\s*\{[^}]*\binstalleer\b[^}]*\}\s*from\s*['"]\.\/pnpm-installeer\.mjs['"]/);
   });
 
-  test('pnpm-sandbox/AC-5: de module importeert worktree-install.mjs nooit (de richting is eenzijdig)', () => {
+  test('pnpm-sandbox/AC-5: the module never imports worktree-install.mjs (the direction is one-way)', () => {
     const bron = readFileSync(CLI, 'utf8');
 
     expectAbsent(bron, /from\s+['"][^'"]*worktree-install/, {
       recognizes: ["import { x } from './worktree-install.mjs';", 'import y from "../kit/worktree-install"'],
-      allows: ['// worktree-install.mjs roept deze module aan', "import path from 'node:path';"],
+      allows: ['// worktree-install.mjs calls this module', "import path from 'node:path';"],
     });
   });
 });
@@ -177,7 +177,7 @@ describe('pnpm-sandbox/AC-5: alleen scripts/kit/pnpm-installeer.mjs start een pn
 function pnpmStub(body: string): { bin: string; log: string; marker: string } {
   const bin = tmp('pnpm-stub-');
   const log = path.join(bin, 'args.log');
-  const marker = path.join(bin, 'gestart');
+  const marker = path.join(bin, 'started');
   writeFileSync(path.join(bin, 'pnpm'), `#!/bin/sh\necho "$@" >> "${log}"\n: > "${marker}"\n${body}\n`);
   chmodSync(path.join(bin, 'pnpm'), 0o755);
   return { bin, log, marker };
@@ -202,9 +202,9 @@ const NETWERK_REGEL = '✗ pnpm install failed (exit 1): probably no network →
 const TRUSTED_REGEL =
   '  → is the network access of the environment set to Trusted (claude.ai/code)? Is the proxy reachable?';
 
-describe('pnpm-sandbox/AC-6: de melding bij een mislukte installatie', () => {
+describe('pnpm-sandbox/AC-6: the message after a failed install', () => {
   test.each(MODI)(
-    'pnpm-sandbox/AC-6: vergrendelfout (%s): exit 1, "zie de pnpm-fout hierboven", niet "geen netwerk"',
+    'pnpm-sandbox/AC-6: lock error (%s): exit 1, "see the pnpm error above", not "no network"',
     (modus) => {
       const { bin } = pnpmStub(LOCK_FOUT);
 
@@ -223,7 +223,7 @@ describe('pnpm-sandbox/AC-6: de melding bij een mislukte installatie', () => {
   );
 
   test.each(['ERR_PNPM_FETCH_404', 'ECONNREFUSED', 'ETIMEDOUT', 'ENOTFOUND', 'EAI_AGAIN'])(
-    'pnpm-sandbox/AC-6: %s is een netwerkfout; zonder --cloud geen tweede regel',
+    'pnpm-sandbox/AC-6: %s is a network error; without --cloud no second line',
     (code) => {
       const { bin } = pnpmStub(`echo '${code}' >&2; exit 1`);
 
@@ -238,7 +238,7 @@ describe('pnpm-sandbox/AC-6: de melding bij een mislukte installatie', () => {
     },
   );
 
-  test('pnpm-sandbox/AC-6: met --cloud volgt na de netwerkmelding een ingesprongen tweede regel over Trusted en de proxy', () => {
+  test('pnpm-sandbox/AC-6: with --cloud an indented second line about Trusted and the proxy follows the network message', () => {
     const { bin } = pnpmStub("echo 'ERR_PNPM_FETCH_404' >&2; exit 1");
 
     const r = draaiCli('setup', bin, { cloud: true });
@@ -247,8 +247,8 @@ describe('pnpm-sandbox/AC-6: de melding bij een mislukte installatie', () => {
     expect(r.stderr).toContain(`${NETWERK_REGEL}\n${TRUSTED_REGEL}\n`);
   });
 
-  test('pnpm-sandbox/AC-6: de exitcode van pnpm komt terug in de melding en als exitcode van de CLI', () => {
-    const { bin } = pnpmStub("echo 'iets anders' >&2; exit 3");
+  test('pnpm-sandbox/AC-6: the exit code of pnpm comes back in the message and as the exit code of the CLI', () => {
+    const { bin } = pnpmStub("echo 'something else' >&2; exit 3");
 
     const r = draaiCli('werkmap', bin);
 
@@ -256,7 +256,7 @@ describe('pnpm-sandbox/AC-6: de melding bij een mislukte installatie', () => {
     expect(r.stderr).toContain('✗ pnpm install failed (exit 3): see the pnpm error above');
   });
 
-  test('pnpm-sandbox/AC-6: een geslaagde installatie geeft exit 0 en geen melding; --cloud sluit de argumenten af met het purge-vlagje', () => {
+  test('pnpm-sandbox/AC-6: a successful install gives exit 0 and no message; --cloud ends the arguments with the purge flag', () => {
     const { bin, log } = pnpmStub('exit 0');
 
     const r = draaiCli('setup', bin, { cloud: true });
@@ -267,18 +267,18 @@ describe('pnpm-sandbox/AC-6: de melding bij een mislukte installatie', () => {
   });
 });
 
-describe('pnpm-sandbox/AC-7: de basismap is niet aan te maken', () => {
+describe('pnpm-sandbox/AC-7: the base directory cannot be created', () => {
   test.each(MODI)(
-    'pnpm-sandbox/AC-7: TMPDIR onder /proc/nee (%s): exit 1, basismapmelding, pnpm niet gestart',
+    'pnpm-sandbox/AC-7: TMPDIR under /proc/none (%s): exit 1, base directory message, pnpm not started',
     (modus) => {
       const { bin, marker } = pnpmStub('exit 0');
 
-      const r = draaiCli(modus, bin, { tmpdir: '/proc/nee' });
+      const r = draaiCli(modus, bin, { tmpdir: '/proc/none' });
 
       expect(r.status, r.stderr).toBe(1);
-      expect(r.stderr).toMatch(/^✗ pnpm-installeer: \/proc\/nee\S* cannot be created \(.+\); check TMPDIR$/m);
+      expect(r.stderr).toMatch(/^✗ pnpm-installeer: \/proc\/none\S* cannot be created \(.+\); check TMPDIR$/m);
       // On every start the stub writes a log file and a marker file beside itself: so only `pnpm` is there.
-      expect(readdirSync(path.dirname(marker)), 'pnpm is gestart').toStrictEqual(['pnpm']);
+      expect(readdirSync(path.dirname(marker)), 'pnpm was started').toStrictEqual(['pnpm']);
     },
   );
 });
@@ -309,7 +309,7 @@ function echtePnpm(): string {
     const pad = r.stdout.trim();
     if (r.status === 0 && pad !== '') return realpathSync(pad);
   }
-  throw new Error('✗ geen pnpm gevonden: noch `mise which pnpm` noch `which pnpm` geeft een pad');
+  throw new Error('✗ no pnpm found: neither `mise which pnpm` nor `which pnpm` gives a path');
 }
 
 function kooiFixture(): { werkmap: string; pad: string } {
@@ -320,7 +320,7 @@ function kooiFixture(): { werkmap: string; pad: string } {
     timeout: 30_000,
   }).stdout.trim();
   // Red, not skipped: in the cage pnpm would want to fetch another version without a network.
-  expect(versie, `pnpm in ${bin} is ${versie}, de pin in package.json is ${PIN}`).toBe(PIN);
+  expect(versie, `pnpm in ${bin} is ${versie}, the pin in package.json is ${PIN}`).toBe(PIN);
   const werkmap = tmp('pnpm-kooi-');
   writeFileSync(
     path.join(werkmap, 'package.json'),
@@ -334,9 +334,9 @@ function kooiFixture(): { werkmap: string; pad: string } {
   return { werkmap, pad: `${bin}:${path.dirname(process.execPath)}:${process.env['PATH'] ?? '/usr/bin:/bin'}` };
 }
 
-describe('pnpm-sandbox/AC-2 en AC-3: installeren in de strenge kooi', () => {
+describe('pnpm-sandbox/AC-2 and AC-3: installing in the strict cage', () => {
   test(
-    'pnpm-sandbox/AC-2: pnpm-installeer.mjs --modus werkmap installeert het fixtureproject: status 0 en node_modules/.modules.yaml',
+    'pnpm-sandbox/AC-2: pnpm-installeer.mjs --modus werkmap installs the fixture project: status 0 and node_modules/.modules.yaml',
     (ctx) => {
       ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
       const { werkmap, pad } = kooiFixture();
@@ -355,11 +355,11 @@ describe('pnpm-sandbox/AC-2 en AC-3: installeren in de strenge kooi', () => {
   );
 
   test(
-    'pnpm-sandbox/AC-3: pnpm install met de omgeving van werkmap maar zonder XDG_RUNTIME_DIR faalt in de kooi (ADR 0110)',
+    'pnpm-sandbox/AC-3: pnpm install with the environment of werkmap but without XDG_RUNTIME_DIR fails in the cage (ADR 0110)',
     (ctx) => {
       ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
       const { werkmap, pad } = kooiFixture();
-      const basis = path.join(werkmap, 'basis');
+      const basis = path.join(werkmap, 'base');
       const { args, env } = pnpmInstallCommando(basis, { modus: 'werkmap' });
       const zonderRuntime = Object.fromEntries(Object.entries(env).filter(([naam]) => naam !== 'XDG_RUNTIME_DIR'));
 
@@ -378,18 +378,18 @@ describe('pnpm-sandbox/AC-2 en AC-3: installeren in de strenge kooi', () => {
   );
 });
 
-describe('pnpm-sandbox/AC-8: terminal of module-uitvoer', () => {
-  test('pnpm-sandbox/AC-8: stdioVoor(true) erft alles, stdioVoor(false) laat stdout en stderr via de module lopen', () => {
+describe('pnpm-sandbox/AC-8: terminal or module output', () => {
+  test('pnpm-sandbox/AC-8: stdioVoor(true) inherits everything, stdioVoor(false) routes stdout and stderr through the module', () => {
     expect(stdioVoor(true)).toStrictEqual(['inherit', 'inherit', 'inherit']);
     expect(stdioVoor(false)).toStrictEqual(['inherit', 'pipe', 'pipe']);
   });
 
-  test('pnpm-sandbox/AC-8: de stub ziet een terminal onder script -qec (pseudo-terminal) en zonder script niet', (ctx) => {
+  test('pnpm-sandbox/AC-8: the stub sees a terminal under script -qec (pseudo-terminal) and not without script', (ctx) => {
     ctx.skip(
       spawnSync('which', ['script']).status !== 0,
-      '`script` ontbreekt (which script): pseudo-terminaltest overgeslagen',
+      '`script` is missing (which script): pseudo-terminal test skipped',
     );
-    const { bin } = pnpmStub('if [ -t 1 ]; then echo TERMINAL; else echo GEEN-TERMINAL; fi');
+    const { bin } = pnpmStub('if [ -t 1 ]; then echo TERMINAL; else echo NO-TERMINAL; fi');
     const env = {
       PATH: `${bin}:${path.dirname(process.execPath)}:/usr/bin:/bin`,
       HOME: tmp('pnpm-home-'),
@@ -411,7 +411,7 @@ describe('pnpm-sandbox/AC-8: terminal of module-uitvoer', () => {
     });
 
     expect(metTerminal.stdout, metTerminal.stderr).toMatch(/(^|\n|\r)TERMINAL\r?\n/);
-    expect(zonderTerminal.stdout, zonderTerminal.stderr).toContain('GEEN-TERMINAL');
+    expect(zonderTerminal.stdout, zonderTerminal.stderr).toContain('NO-TERMINAL');
   });
 });
 
@@ -469,13 +469,13 @@ async function bestaatNiet(pid: number): Promise<boolean> {
   return false;
 }
 
-describe('pnpm-sandbox/AC-9: signalen gaan door naar pnpm en de CLI ruimt op', () => {
+describe('pnpm-sandbox/AC-9: signals pass on to pnpm and the CLI cleans up', () => {
   test.each([
     ['SIGTERM', 143],
     ['SIGINT', 130],
     ['SIGHUP', 129],
   ] as const)(
-    'pnpm-sandbox/AC-9: %s: exitcode %i, melding, stub weg en geen pnpm-setup-map',
+    'pnpm-sandbox/AC-9: %s: exit code %i, message, stub gone and no pnpm-setup- directory',
     async (signaal, exitcode) => {
       const r = await stuurSignaal(signaal);
 
@@ -483,7 +483,7 @@ describe('pnpm-sandbox/AC-9: signalen gaan door naar pnpm en de CLI ruimt op', (
       expect(r.code, r.stderr).toBe(exitcode);
       expect(r.tijd).toBeLessThan(5000);
       expect(r.stderr).toContain(`✗ pnpm install stopped by ${signaal}`);
-      expect(await bestaatNiet(r.pid), 'stubproces draait nog').toBe(true);
+      expect(await bestaatNiet(r.pid), 'stub process still running').toBe(true);
       expect(readdirSync(r.tmpdir).filter((n) => n.startsWith('pnpm-setup-'))).toStrictEqual([]);
     },
     20_000,

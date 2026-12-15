@@ -17,7 +17,7 @@ import * as prMerge from '../../scripts/kit/pr-merge.mjs';
 //   that.
 const ROOT = path.join(import.meta.dirname, '../..');
 const REPO = 'BramLambertJansen/template';
-const APP = 'eigenaar/app';
+const APP = 'owner/app';
 const HEAD = 'a'.repeat(40);
 const MAIN = 'b'.repeat(40);
 const ACTIONS = 15368;
@@ -26,7 +26,7 @@ const b64 = (waarde: unknown) => Buffer.from(JSON.stringify(waarde)).toString('b
 const NIET_GEVONDEN = new Error('gh: Not Found (HTTP 404)');
 
 function alsObject(ruw: unknown): Record<string, unknown> {
-  if (typeof ruw !== 'object' || ruw === null || Array.isArray(ruw)) throw new Error('verwacht een object');
+  if (typeof ruw !== 'object' || ruw === null || Array.isArray(ruw)) throw new Error('expected an object');
   return Object.fromEntries(Object.entries(ruw));
 }
 
@@ -40,7 +40,7 @@ const APP_TABEL = Object.fromEntries(Object.entries(TEMPLATE_TABEL).filter(([sle
 
 function beschermdPad(pad: string, tabel: unknown, repo: string): unknown {
   const functie: unknown = Reflect.get(prMerge, 'beschermdPad');
-  expect(typeof functie, 'beschermdPad is een export van scripts/kit/pr-merge.mjs').toBe('function');
+  expect(typeof functie, 'beschermdPad is an export of scripts/kit/pr-merge.mjs').toBe('function');
   return typeof functie === 'function' ? Reflect.apply(functie, undefined, [pad, tabel, repo]) : undefined;
 }
 
@@ -50,12 +50,12 @@ function nietVrij(paden: string[], tabel: unknown, repo: string): string[] {
 }
 
 describe('agent-samenvoegen/AC-1 padtoets, template', () => {
-  test('agent-samenvoegen/AC-1: src/web/x.tsx en docs/x.md zijn vrij (besluit agent)', () => {
+  test('agent-samenvoegen/AC-1: src/web/x.tsx and docs/x.md are free (decision agent)', () => {
     expect(nietVrij(['src/web/x.tsx', 'docs/x.md'], TEMPLATE_TABEL, REPO)).toEqual([]);
   });
 
   test.each(['docs/roadmap.md', 'src/x.test.ts', 'scripts/x.mjs', 'package.json', 'LICENSE'])(
-    'agent-samenvoegen/AC-1: %s is beschermd (besluit niet agent, of geen passende glob)',
+    'agent-samenvoegen/AC-1: %s is protected (decision not agent, or no matching glob)',
     (pad) => {
       expect(beschermdPad(pad, TEMPLATE_TABEL, REPO)).toBe(true);
     },
@@ -86,27 +86,27 @@ describe('agent-samenvoegen/AC-2 padtoets, app', () => {
     'docs/template/adr/x.md',
   ];
 
-  test('agent-samenvoegen/AC-2: de vrije paden zijn vrij in een padtabel zonder onderhoud', () => {
+  test('agent-samenvoegen/AC-2: the free paths are free in a path table without maintenance', () => {
     expect(nietVrij(VRIJ, APP_TABEL, REPO)).toEqual([]);
   });
 
-  test.each(BESCHERMD)('agent-samenvoegen/AC-2: %s is beschermd in een padtabel zonder onderhoud', (pad) => {
+  test.each(BESCHERMD)('agent-samenvoegen/AC-2: %s is protected in a path table without maintenance', (pad) => {
     expect(beschermdPad(pad, APP_TABEL, REPO)).toBe(true);
   });
 
-  test('agent-samenvoegen/AC-2: ook met onderhoud van een andere repository telt de smalle lijst van een app', () => {
+  test('agent-samenvoegen/AC-2: also with maintenance of another repository the narrow list of an app counts', () => {
     expect(beschermdPad('src/x.test.ts', TEMPLATE_TABEL, APP)).toBe(false);
     expect(beschermdPad('docs/roadmap.md', TEMPLATE_TABEL, APP)).toBe(false);
     expect(beschermdPad('scripts/x.mjs', TEMPLATE_TABEL, APP)).toBe(true);
     expect(beschermdPad('src/core/web/x.tsx', TEMPLATE_TABEL, APP)).toBe(true);
   });
 
-  test('agent-samenvoegen/AC-2: dezelfde padtabel met onderhoud gelijk aan de repository is de brede lijst van de template', () => {
+  test('agent-samenvoegen/AC-2: the same path table with maintenance equal to the repository is the broad list of the template', () => {
     expect(beschermdPad('src/x.test.ts', TEMPLATE_TABEL, REPO)).toBe(true);
     expect(beschermdPad('src/x.test.ts', TEMPLATE_TABEL, APP)).toBe(false);
   });
 
-  describe('rijen uit .claude/gates.app.json, strengste wint', () => {
+  describe('rows from .claude/gates.app.json, strictest wins', () => {
     const MET_APP_RIJEN = samengevoegd(APP_TABEL, {
       paden: {
         'src/billing/**': { besluit: 'besluit-pr' },
@@ -117,13 +117,13 @@ describe('agent-samenvoegen/AC-2 padtoets, app', () => {
     });
 
     test.each(['src/billing/x.ts', 'src/web/instellingen/x.tsx'])(
-      'agent-samenvoegen/AC-2: %s maakt een rij met besluit-pr of schrijven voorReview beschermd',
+      'agent-samenvoegen/AC-2: %s is made protected by a row with besluit-pr or schrijven voorReview',
       (pad) => {
         expect(beschermdPad(pad, MET_APP_RIJEN, REPO)).toBe(true);
       },
     );
 
-    test('agent-samenvoegen/AC-2: een rij met alleen eigenaar of gate maakt een pad niet beschermd', () => {
+    test('agent-samenvoegen/AC-2: a row with only eigenaar or gate does not make a path protected', () => {
       const paden = ['src/web/eigenaar/x.tsx', 'src/web/gate/x.tsx', 'src/web/x.tsx'];
       expect(nietVrij(paden, MET_APP_RIJEN, REPO)).toEqual([]);
     });
@@ -181,7 +181,7 @@ function api(wereld: Wereld, gelezen: string[] = []) {
     const sleutel = endpoint.replace(/[?&]per_page=100&page=\d+$/, '');
     const pagina = Number(/[?&]page=(\d+)$/.exec(endpoint)?.[1] ?? '1');
     gelezen.push(sleutel);
-    if (!(sleutel in wereld)) throw new Error(`onbekend endpoint ${sleutel}`);
+    if (!(sleutel in wereld)) throw new Error(`unknown endpoint ${sleutel}`);
     const waarde = wereld[sleutel];
     if (waarde instanceof Error) throw waarde;
     return waarde instanceof Paginas ? waarde.items.slice((pagina - 1) * 100, pagina * 100) : waarde;
@@ -204,47 +204,47 @@ const app = (...aanpassingen: ((w: Wereld) => void)[]) => beoordeelMet(appWereld
 const ONLEESBAAR = 'the files of the PR or the path table on main cannot be read: the owner lands it';
 const beschermd = (paden: string) => `touches a protected path (${paden}): the owner lands it`;
 
-describe('agent-samenvoegen/AC-3 de padtoets op de bestanden van de PR', () => {
-  test('agent-samenvoegen/AC-3: een PR met alleen vrije bestanden geeft geen reden', () => {
+describe('agent-samenvoegen/AC-3 the path check on the files of the PR', () => {
+  test('agent-samenvoegen/AC-3: a PR with only free files gives no reason', () => {
     expect(template()).toEqual([]);
   });
 
-  test('agent-samenvoegen/AC-3: de bestanden komen uit repos/<repo>/pulls/<nr>/files, de padtabel van de kop van main', () => {
+  test('agent-samenvoegen/AC-3: the files come from repos/<repo>/pulls/<nr>/files, the path table from the head of main', () => {
     const gelezen: string[] = [];
     beoordeel(templateWereld(), REPO, gelezen);
     expect(gelezen).toContain(`repos/${REPO}/pulls/7/files`);
     expect(gelezen).toContain(`repos/${REPO}/contents/.claude/gates.json?ref=${MAIN}`);
   });
 
-  test('agent-samenvoegen/AC-3: een beschermd pad geeft precies de reden met dat pad', () => {
+  test('agent-samenvoegen/AC-3: a protected path gives exactly the reason with that path', () => {
     expect(template(zetBestanden(REPO, bestanden('src/web/x.tsx', 'docs/roadmap.md', 'docs/x.md')))).toEqual([
       beschermd('docs/roadmap.md'),
     ]);
   });
 
-  test('agent-samenvoegen/AC-3: hernoemen van een beschermd pad naar een vrij pad is beschermd (previous_filename)', () => {
+  test('agent-samenvoegen/AC-3: renaming a protected path to a free path is protected (previous_filename)', () => {
     const hernoemd = [{ filename: 'docs/x.md', previous_filename: 'docs/roadmap.md', status: 'renamed' }];
     const redenen = template(zetBestanden(REPO, hernoemd));
     expect(redenen).toHaveLength(1);
     expect(redenen[0]).toMatch(/^touches a protected path \(.*docs\/roadmap\.md.*\): the owner lands it$/);
   });
 
-  test('agent-samenvoegen/AC-3: hernoemen van een vrij pad naar een beschermd pad is beschermd (filename)', () => {
+  test('agent-samenvoegen/AC-3: renaming a free path to a protected path is protected (filename)', () => {
     const hernoemd = [{ filename: 'scripts/x.mjs', previous_filename: 'docs/x.md', status: 'renamed' }];
     expect(template(zetBestanden(REPO, hernoemd))).toEqual([beschermd('scripts/x.mjs')]);
   });
 
-  test('agent-samenvoegen/AC-3: hernoemen van een vrij pad naar een vrij pad geeft geen reden', () => {
+  test('agent-samenvoegen/AC-3: renaming a free path to a free path gives no reason', () => {
     const hernoemd = [{ filename: 'docs/y.md', previous_filename: 'docs/x.md', status: 'renamed' }];
     expect(template(zetBestanden(REPO, hernoemd))).toEqual([]);
   });
 
-  test('agent-samenvoegen/AC-3: hoogstens vijf paden: bij precies vijf staan ze er alle vijf, zonder "en <n> meer"', () => {
+  test('agent-samenvoegen/AC-3: at most five paths: with exactly five all five are listed, without "and <n> more"', () => {
     const vijf = ['docs/roadmap.md', 'package.json', 'scripts/a.mjs', 'scripts/b.mjs', 'scripts/c.mjs'];
     expect(template(zetBestanden(REPO, bestanden(...vijf)))).toEqual([beschermd(vijf.join(', '))]);
   });
 
-  test('agent-samenvoegen/AC-3: bij zeven beschermde paden staan de eerste vijf erin, dan ", en 2 meer"', () => {
+  test('agent-samenvoegen/AC-3: with seven protected paths the first five are listed, then ", and 2 more"', () => {
     const zeven = [
       'docs/roadmap.md',
       'package.json',
@@ -259,7 +259,7 @@ describe('agent-samenvoegen/AC-3 de padtoets op de bestanden van de PR', () => {
     ]);
   });
 
-  test('agent-samenvoegen/AC-3: vrije bestanden staan niet in de lijst en tellen niet mee in "meer"', () => {
+  test('agent-samenvoegen/AC-3: free files are not in the list and do not count toward "more"', () => {
     const zes = ['docs/roadmap.md', 'package.json', 'scripts/a.mjs', 'scripts/b.mjs', 'scripts/c.mjs', 'scripts/d.mjs'];
     const gemengd = bestanden('src/web/x.tsx', ...zes.slice(0, 3), 'docs/x.md', ...zes.slice(3), 'src/web/y.tsx');
     expect(template(zetBestanden(REPO, gemengd))).toEqual([
@@ -267,13 +267,13 @@ describe('agent-samenvoegen/AC-3 de padtoets op de bestanden van de PR', () => {
     ]);
   });
 
-  test("agent-samenvoegen/AC-3: alle pagina's worden gelezen: een beschermd pad op de tweede pagina telt", () => {
-    const vrij = Array.from({ length: 119 }, (_, i) => `src/web/vrij${String(i)}.tsx`);
+  test('agent-samenvoegen/AC-3: all pages are read: a protected path on the second page counts', () => {
+    const vrij = Array.from({ length: 119 }, (_, i) => `src/web/free${String(i)}.tsx`);
     const lijst = new Paginas(bestanden(...vrij, 'package.json', 'src/web/laatste.tsx'));
     expect(template(zetBestanden(REPO, lijst))).toEqual([beschermd('package.json')]);
   });
 
-  test('agent-samenvoegen/AC-3: de padtoets leest de bestanden in een app net zo', () => {
+  test('agent-samenvoegen/AC-3: the path check reads the files in an app the same way', () => {
     expect(app(zetBestanden(APP, bestanden('src/web/x.tsx', 'src/core/api/auth/x.ts')))).toEqual([
       beschermd('src/core/api/auth/x.ts'),
     ]);
@@ -281,69 +281,69 @@ describe('agent-samenvoegen/AC-3 de padtoets op de bestanden van de PR', () => {
   });
 });
 
-describe('agent-samenvoegen/AC-3 onleesbaar: de eigenaar voegt samen', () => {
+describe('agent-samenvoegen/AC-3 unreadable: the owner lands it', () => {
   const ONLEESBARE_LIJSTEN: [string, unknown][] = [
-    ['de lijst is geen lijst', 'kapot'],
-    ['de aanroep van de lijst faalt', new Error('gh: HTTP 502')],
-    ['een bestand zonder filename', [{ status: 'modified' }]],
+    ['the list is not a list', 'broken'],
+    ['the call for the list fails', new Error('gh: HTTP 502')],
+    ['a file without filename', [{ status: 'modified' }]],
     [
-      'een bestand zonder filename naast een vrij bestand',
+      'a file without filename next to a free file',
       [...bestanden('src/web/x.tsx'), { previous_filename: 'docs/x.md' }],
     ],
-    ['een filename die geen tekst is', [{ filename: 7 }]],
-    ['een item dat geen object is', ['src/web/x.tsx']],
+    ['a filename that is not text', [{ filename: 7 }]],
+    ['an item that is not an object', ['src/web/x.tsx']],
   ];
 
   test.each(ONLEESBARE_LIJSTEN)('agent-samenvoegen/AC-3: %s', (_naam, lijst) => {
     expect(template(zetBestanden(REPO, lijst))).toEqual([ONLEESBAAR]);
   });
 
-  test("agent-samenvoegen/AC-3: meer dan tien pagina's (1001 bestanden) is niet te lezen", () => {
-    const veel = new Paginas(bestanden(...Array.from({ length: 1001 }, (_, i) => `src/web/vrij${String(i)}.tsx`)));
+  test('agent-samenvoegen/AC-3: more than ten pages (1001 files) cannot be read', () => {
+    const veel = new Paginas(bestanden(...Array.from({ length: 1001 }, (_, i) => `src/web/free${String(i)}.tsx`)));
     expect(template(zetBestanden(REPO, veel))).toEqual([ONLEESBAAR]);
   });
 
   const ONLEESBARE_TABELLEN: [string, unknown][] = [
-    ['een padtabel in de oude vorm, zonder paden', { merge: 'niet-kritiek', gates: ['src/**'] }],
-    ['een padtabel waarvan paden geen object is', { merge: 'niet-kritiek', paden: 'src/**' }],
+    ['a path table in the old form, without paths', { merge: 'niet-kritiek', gates: ['src/**'] }],
+    ['a path table whose paths key is not an object', { merge: 'niet-kritiek', paden: 'src/**' }],
   ];
 
-  test.each(ONLEESBARE_TABELLEN)('agent-samenvoegen/AC-3: %s op main', (_naam, tabel) => {
+  test.each(ONLEESBARE_TABELLEN)('agent-samenvoegen/AC-3: %s on main', (_naam, tabel) => {
     const wereld = goed(REPO, tabel);
     expect(beoordeel(wereld)).toEqual([ONLEESBAAR]);
   });
 
   const ONLEESBARE_APP_BESTANDEN: [string, unknown][] = [
-    ['gates.app.json is geen geldige JSON', { content: Buffer.from('{ dit is geen json').toString('base64') }],
-    ['gates.app.json is geldige JSON zonder paden', { content: b64({}) }],
-    ['gates.app.json heeft een paden die geen object is', { content: b64({ paden: ['src/**'] }) }],
-    ['gates.app.json is niet te lezen om een andere reden dan 404', new Error('gh: HTTP 500')],
+    ['gates.app.json is not valid JSON', { content: Buffer.from('{ this is not json').toString('base64') }],
+    ['gates.app.json is valid JSON without paths', { content: b64({}) }],
+    ['gates.app.json has a paths key that is not an object', { content: b64({ paden: ['src/**'] }) }],
+    ['gates.app.json cannot be read for a reason other than 404', new Error('gh: HTTP 500')],
   ];
 
   test.each(ONLEESBARE_APP_BESTANDEN)('agent-samenvoegen/AC-3: %s', (_naam, antwoord) => {
     expect(app(zetApp(APP, antwoord))).toEqual([ONLEESBAAR]);
   });
 
-  test('agent-samenvoegen/AC-3: een gates.app.json dat niet bestaat (404) telt als leeg: alleen de padtabel van de template telt', () => {
+  test('agent-samenvoegen/AC-3: a gates.app.json that does not exist (404) counts as empty: only the path table of the template counts', () => {
     expect(app()).toEqual([]);
     expect(app(zetBestanden(APP, bestanden('package.json')))).toEqual([beschermd('package.json')]);
     expect(app(zetBestanden(APP, bestanden('src/x.test.ts', 'src/web/x.tsx')))).toEqual([]);
   });
 
-  test('agent-samenvoegen/AC-3: ook zonder reden van een andere kant geeft onleesbaar precies één reden en geen schrijfactie', () => {
+  test('agent-samenvoegen/AC-3: also without a reason from elsewhere, unreadable gives exactly one reason and no write action', () => {
     const gelezen: string[] = [];
     const wereld = templateWereld();
-    zetBestanden(REPO, 'kapot')(wereld);
+    zetBestanden(REPO, 'broken')(wereld);
     expect(beoordeel(wereld, REPO, gelezen)).toEqual([ONLEESBAAR]);
     // Read only: every endpoint is a GET without a write prefix.
     expect(gelezen.filter((endpoint) => /merge|-X/.test(endpoint))).toEqual([]);
   });
 });
 
-describe('agent-samenvoegen/AC-3 rijen uit .claude/gates.app.json op main', () => {
+describe('agent-samenvoegen/AC-3 rows from .claude/gates.app.json on main', () => {
   const rij = (glob: string, waarde: Record<string, string>) => ({ content: b64({ paden: { [glob]: waarde } }) });
 
-  test('agent-samenvoegen/AC-3: een rij met besluit-pr maakt het pad beschermd, zonder de rij is het vrij', () => {
+  test('agent-samenvoegen/AC-3: a row with besluit-pr makes the path protected, without the row it is free', () => {
     const wijziging = zetBestanden(APP, bestanden('src/billing/x.ts'));
     expect(app(wijziging)).toEqual([]);
     expect(app(wijziging, zetApp(APP, rij('src/billing/**', { besluit: 'besluit-pr' })))).toEqual([
@@ -351,7 +351,7 @@ describe('agent-samenvoegen/AC-3 rijen uit .claude/gates.app.json op main', () =
     ]);
   });
 
-  test('agent-samenvoegen/AC-3: een rij met schrijven voorReview maakt het pad beschermd', () => {
+  test('agent-samenvoegen/AC-3: a row with schrijven voorReview makes the path protected', () => {
     const wijziging = zetBestanden(APP, bestanden('src/web/instellingen/x.tsx'));
     expect(app(wijziging, zetApp(APP, rij('src/web/instellingen/**', { schrijven: 'voorReview' })))).toEqual([
       beschermd('src/web/instellingen/x.tsx'),
@@ -361,19 +361,19 @@ describe('agent-samenvoegen/AC-3 rijen uit .claude/gates.app.json op main', () =
   test.each([
     ['eigenaar', { besluit: 'eigenaar' }],
     ['gate', { schrijven: 'gate' }],
-  ])('agent-samenvoegen/AC-3: een rij met alleen %s maakt het pad niet beschermd', (_naam, waarde) => {
+  ])('agent-samenvoegen/AC-3: a row with only %s does not make the path protected', (_naam, waarde) => {
     const wijziging = zetBestanden(APP, bestanden('src/web/eigen/x.tsx'));
     expect(app(wijziging, zetApp(APP, rij('src/web/eigen/**', waarde)))).toEqual([]);
   });
 });
 
-describe('agent-samenvoegen/AC-4 samenvoegen', () => {
-  test('agent-samenvoegen/AC-4: zonder reden uit de modus, de PR, de padtoets, de checks en main is de lijst leeg', () => {
+describe('agent-samenvoegen/AC-4 merging', () => {
+  test('agent-samenvoegen/AC-4: without a reason from the mode, the PR, the path check, the checks and main the list is empty', () => {
     expect(template()).toEqual([]);
     expect(app()).toEqual([]);
   });
 
-  test('agent-samenvoegen/AC-4: een andere modus dan niet-kritiek stopt als eerste, zonder de bestanden te lezen', () => {
+  test('agent-samenvoegen/AC-4: a mode other than non-critical stops first, without reading the files', () => {
     const gelezen: string[] = [];
     const wereld = goed(REPO, { ...TEMPLATE_TABEL, merge: 'eigenaar' });
     zetBestanden(REPO, bestanden('docs/roadmap.md'))(wereld);
@@ -383,7 +383,7 @@ describe('agent-samenvoegen/AC-4 samenvoegen', () => {
     expect(gelezen).not.toContain(`repos/${REPO}/pulls/7/files`);
   });
 
-  test('agent-samenvoegen/AC-4: een beschermd pad en een mislukte check geven beide redenen, de padreden eerst', () => {
+  test('agent-samenvoegen/AC-4: a protected path and a failed check give both reasons, the path reason first', () => {
     const rood = zet(REPO, `commits/${HEAD}/check-runs`, {
       check_runs: [check('gate:fast', HEAD, { conclusion: 'failure' }), check('check-core', HEAD)],
     });
@@ -393,7 +393,7 @@ describe('agent-samenvoegen/AC-4 samenvoegen', () => {
     expect(redenen[1]).toMatch(/required checks not green/);
   });
 
-  test('agent-samenvoegen/AC-4: de volgorde is PR, padtoets, checks van de head, main; geen vroege return', () => {
+  test('agent-samenvoegen/AC-4: the order is PR, path check, checks of the head, main; no early return', () => {
     const gesloten = zet(REPO, 'pulls/7', {
       state: 'closed',
       draft: false,
@@ -414,11 +414,11 @@ describe('agent-samenvoegen/AC-4 samenvoegen', () => {
     expect(redenen[3]).toMatch(/main is not green/);
   });
 
-  test('agent-samenvoegen/AC-4: een PR met een beschermd pad en groene checks geeft alleen de padreden', () => {
+  test('agent-samenvoegen/AC-4: a PR with a protected path and green checks gives only the path reason', () => {
     expect(template(zetBestanden(REPO, bestanden('scripts/x.mjs')))).toEqual([beschermd('scripts/x.mjs')]);
   });
 
-  test('agent-samenvoegen/AC-4: de bestaande slotregels blijven: de melding en de steekproefregel', () => {
+  test('agent-samenvoegen/AC-4: the existing closing lines stay: the notice and the sample line', () => {
     expect(prMerge.slotRegels(7, HEAD)).toEqual([
       `PR #7 merged at ${HEAD}. Report PR and SHA in the thread and follow the CI on main (ADR 0069 point 5).`,
       prMerge.STEEKPROEF,
@@ -426,22 +426,22 @@ describe('agent-samenvoegen/AC-4 samenvoegen', () => {
   });
 });
 
-describe('agent-samenvoegen/AC-4 de grenscontrole van templateregime AC-14 bestaat niet meer', () => {
+describe('agent-samenvoegen/AC-4 the boundary check of templateregime AC-14 no longer exists', () => {
   test.each(['grensRedenen', 'REDEN_GEEN_REVIEW', 'REDEN_BYPASS', 'REDEN_CODEOWNERS', 'REDEN_ONLEESBAAR'])(
-    'agent-samenvoegen/AC-4: %s is geen export meer',
+    'agent-samenvoegen/AC-4: %s is no longer an export',
     (naam) => {
       expect(Object.keys(prMerge)).toContain('beoordeelMerge');
       expect(Object.keys(prMerge)).not.toContain(naam);
     },
   );
 
-  test('agent-samenvoegen/AC-4: een wereld zonder enig ruleset-endpoint geeft geen reden en leest er geen', () => {
+  test('agent-samenvoegen/AC-4: a world without any ruleset endpoint gives no reason and reads none', () => {
     const gelezen: string[] = [];
     expect(beoordeel(templateWereld(), REPO, gelezen)).toEqual([]);
     expect(gelezen.filter((endpoint) => /rules\/branches|rulesets|codeowners/.test(endpoint))).toEqual([]);
   });
 
-  test('agent-samenvoegen/AC-4: een ruleset zonder review, met een bypass en met fouten in CODEOWNERS geeft geen reden', () => {
+  test('agent-samenvoegen/AC-4: a ruleset without review, with a bypass and with errors in CODEOWNERS gives no reason', () => {
     const wereld = templateWereld();
     zet(REPO, 'rules/branches/main', [
       { type: 'pull_request', ruleset_id: 1, parameters: { require_code_owner_review: false } },
@@ -453,7 +453,7 @@ describe('agent-samenvoegen/AC-4 de grenscontrole van templateregime AC-14 besta
     expect(beoordeel(wereld)).toEqual([]);
   });
 
-  test('agent-samenvoegen/AC-4: het mergescript noemt de endpoints van de ruleset en van CODEOWNERS niet meer', () => {
+  test('agent-samenvoegen/AC-4: the merge script no longer names the endpoints of the ruleset and of CODEOWNERS', () => {
     const bron = readFileSync(path.join(ROOT, 'scripts/kit/pr-merge.mjs'), 'utf8');
     const patroon = /rules\/branches|codeowners\/errors|rulesets\/|current_user_can_bypass|require_code_owner_review/g;
     const vormen = [
@@ -473,20 +473,20 @@ describe('agent-samenvoegen/AC-4 de grenscontrole van templateregime AC-14 besta
   });
 });
 
-describe('agent-samenvoegen/AC-6 vervallen onderdelen', () => {
+describe('agent-samenvoegen/AC-6 withdrawn parts', () => {
   test.each(['scripts/kit/agent-token.mjs', 'test/scripts/agent-token.test.ts', 'test/scripts/merge-ruleset.test.ts'])(
-    'agent-samenvoegen/AC-6: %s bestaat niet meer',
+    'agent-samenvoegen/AC-6: %s no longer exists',
     (bestand) => {
       expect([bestand].filter((naam) => existsSync(path.join(ROOT, naam)))).toEqual([]);
     },
   );
 
-  test('agent-samenvoegen/AC-6: de spec van het tokenscript is verwijderd', () => {
+  test('agent-samenvoegen/AC-6: the spec of the token script is removed', () => {
     const spec = path.join(ROOT, 'docs/template/specs', `${['agent', 'token'].join('-')}.md`);
     expect(existsSync(spec)).toBe(false);
   });
 
-  describe('templateregime: AC-1, AC-6, AC-7 (inhoudstoets) en AC-14 zijn gemarkeerd als vervallen door ADR 0093', () => {
+  describe('templateregime: AC-1, AC-6, AC-7 (content check) and AC-14 are marked as withdrawn by ADR 0093', () => {
     const spec = readFileSync(path.join(ROOT, 'docs/template/specs/templateregime.md'), 'utf8');
     // The block of one AC: from its heading to the heading of the next AC.
     function blok(nummer: number): string {
@@ -498,13 +498,13 @@ describe('agent-samenvoegen/AC-6 vervallen onderdelen', () => {
     // CHANGED (english-conversion-docs/AC-15): deel N translated templateregime.md, so the blocks pin ADR 0093 with the
     // English key words `withdrawn` and `content check`; both patterns are red on the Dutch base of the spec.
     test.each([1, 6, 7, 14])(
-      'agent-samenvoegen/AC-6: templateregime/AC-%i verwijst naar ADR 0093 als vervallen',
+      'agent-samenvoegen/AC-6: templateregime/AC-%i refers to ADR 0093 as withdrawn',
       (nummer) => {
         expect(blok(nummer)).toMatch(/withdrawn[^.]{0,80}ADR 0093|ADR 0093[^.]{0,80}withdrawn/i); // CHANGED (english-conversion-docs/AC-15)
       },
     );
 
-    test('agent-samenvoegen/AC-6: bij templateregime/AC-7 staat de markering bij het deel over de inhoudstoets', () => {
+    test('agent-samenvoegen/AC-6: at templateregime/AC-7 the marking is at the part about the content check', () => {
       expect(blok(7)).toMatch(/content check[\s\S]{0,400}ADR 0093|ADR 0093[\s\S]{0,400}content check/i); // CHANGED (english-conversion-docs/AC-15)
     });
   });

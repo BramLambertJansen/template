@@ -43,8 +43,8 @@ function job(tekst: string, naam: string): string | null {
   return volgende < 0 ? rest : rest.slice(0, volgende);
 }
 
-describe('templateregime/AC-7 de scripts van de documentbewaking bestaan niet meer', () => {
-  test('templateregime/AC-7: de zeven scripts van de documentbewaking bestaan niet meer in scripts/kit/', () => {
+describe('templateregime/AC-7 the scripts of the document safeguards no longer exist', () => {
+  test('templateregime/AC-7: the seven scripts of the document safeguards no longer exist in scripts/kit/', () => {
     const bestaand = (namen: readonly string[]): string[] =>
       namen.filter((naam) => existsSync(path.join(ROOT, `scripts/kit/${naam}.mjs`)));
     // Check that the test sees existing scripts: check-core stays (document-status is withdrawn by ADR 0095).
@@ -52,11 +52,11 @@ describe('templateregime/AC-7 de scripts van de documentbewaking bestaan niet me
     expect(bestaand(VERWIJDERD)).toEqual([]);
   });
 
-  test('templateregime/AC-7: rails/hooks/lib/document-state.mjs blijft, met wat check-docs en het rolhek gebruiken', async () => {
+  test('templateregime/AC-7: rails/hooks/lib/document-state.mjs stays, with what check-docs and the role gate use', async () => {
     expect(existsSync(path.join(ROOT, 'rails/hooks/lib/document-state.mjs'))).toBe(true);
     const module: Record<string, unknown> = await import('../../rails/hooks/lib/document-state.mjs');
     for (const naam of ['documentInfo', 'documentKind', 'beslisOvergang', 'acIds', 'builtReference']) {
-      expect(typeof module[naam], `document-state.mjs exporteert ${naam}`).toBe('function');
+      expect(typeof module[naam], `document-state.mjs exports ${naam}`).toBe('function');
     }
   });
 });
@@ -65,13 +65,13 @@ describe('templateregime/AC-7 guard.yml', () => {
   const workflow = lees('.github/workflows/guard.yml');
 
   test.each(['diff-guard', 'agent-merge', 'document-status'])(
-    'templateregime/AC-7: guard.yml heeft geen job %s',
+    'templateregime/AC-7: guard.yml has no job %s',
     (naam) => {
       expect(job(workflow, naam)).toBeNull();
     },
   );
 
-  test('templateregime/AC-7: guard.yml noemt geen verwijderd script en geen oordeel agent-merge', () => {
+  test('templateregime/AC-7: guard.yml names no removed script and no agent-merge verdict', () => {
     const genoemd = VERWIJDERD.filter((naam) => workflow.includes(`${naam}.mjs`));
     expect(genoemd).toEqual([]);
     expectAbsent(workflow, /outputs\.agent-merge|needs: diff-guard/, {
@@ -84,7 +84,7 @@ describe('templateregime/AC-7 guard.yml', () => {
     });
   });
 
-  test('templateregime/AC-7: guard.yml houdt de job check-core, die de PR als git-data behandelt', () => {
+  test('templateregime/AC-7: guard.yml keeps the job check-core, which treats the PR as git data', () => {
     const tekst = job(workflow, 'check-core');
     expect(tekst).not.toBeNull();
     expect(tekst).toMatch(/^ {4}name: check-core$/m);
@@ -112,23 +112,23 @@ describe('templateregime/AC-7 requiredChecks', () => {
   function requiredChecks(): string[] {
     const ruw: unknown = JSON.parse(lees('.claude/decisions.json'));
     const lijst: unknown = typeof ruw === 'object' && ruw !== null ? Reflect.get(ruw, 'requiredChecks') : undefined;
-    if (!Array.isArray(lijst)) throw new Error('requiredChecks ontbreekt in .claude/decisions.json');
+    if (!Array.isArray(lijst)) throw new Error('requiredChecks missing in .claude/decisions.json');
     return lijst.map(String);
   }
 
-  test('templateregime/AC-7: requiredChecks bevat document-status niet meer', () => {
+  test('templateregime/AC-7: requiredChecks no longer holds document-status', () => {
     expect(requiredChecks()).not.toContain('document-status');
   });
 
-  test('templateregime/AC-7: requiredChecks bevat de tien andere checks, niet meer en niet minder', () => {
+  test('templateregime/AC-7: requiredChecks holds the ten other checks, no more and no fewer', () => {
     expect([...requiredChecks()].sort()).toEqual([...TIEN].sort());
   });
 });
 
-describe('templateregime/AC-7 package.json, lefthook.yml en de rest van scripts/, rails/ en .github/', () => {
+describe('templateregime/AC-7 package.json, lefthook.yml and the rest of scripts/, rails/ and .github/', () => {
   const NAAM = new RegExp(`(?<![\\w-])(${ALTERNATIEF})\\.mjs`);
 
-  test('templateregime/AC-7: package.json en lefthook.yml verwijzen naar geen verwijderd script', () => {
+  test('templateregime/AC-7: package.json and lefthook.yml refer to no removed script', () => {
     const gevonden = ['package.json', 'lefthook.yml'].flatMap((bestand) =>
       lees(bestand)
         .split('\n')
@@ -138,7 +138,7 @@ describe('templateregime/AC-7 package.json, lefthook.yml en de rest van scripts/
     expect(gevonden).toEqual([]);
   });
 
-  test('templateregime/AC-7: pnpm docs:status en scripts/kit/document-status.mjs bestaan niet meer (ADR 0095)', () => {
+  test('templateregime/AC-7: pnpm docs:status and scripts/kit/document-status.mjs no longer exist (ADR 0095)', () => {
     const ruw: unknown = JSON.parse(lees('package.json'));
     const scripts: unknown = typeof ruw === 'object' && ruw !== null ? Reflect.get(ruw, 'scripts') : undefined;
     const docsStatus: unknown =
@@ -154,7 +154,7 @@ describe('templateregime/AC-7 package.json, lefthook.yml en de rest van scripts/
     `(?:\\bnode\\s|\\brun:|execFileSync\\(|spawnSync\\()[^\\n]*scripts/kit/(?:${ALTERNATIEF})\\.mjs`,
   );
 
-  test('templateregime/AC-7: geen bestand onder scripts/, rails/ of .github/ importeert of roept een verwijderd script aan', () => {
+  test('templateregime/AC-7: no file under scripts/, rails/ or .github/ imports or calls a removed script', () => {
     const eigen = new Set(VERWIJDERD.map((naam) => `scripts/kit/${naam}.mjs`));
     const gevonden = ['scripts', 'rails', '.github']
       .flatMap(bestanden)
@@ -172,10 +172,10 @@ describe('templateregime/AC-7 package.json, lefthook.yml en de rest van scripts/
   });
 });
 
-describe('templateregime/AC-9 check-docs na stap 3', () => {
+describe('templateregime/AC-9 check-docs after step 3', () => {
   const bron = lees('scripts/kit/check-docs.mjs');
 
-  test('templateregime/AC-9: check-docs.mjs exporteert en gebruikt adrHerzienViolations niet meer', async () => {
+  test('templateregime/AC-9: check-docs.mjs no longer exports or uses adrHerzienViolations', async () => {
     expectAbsent(bron, /adrHerzienViolations|adr-herzien/, {
       recognizes: ['adrHerzienViolations', "from './adr-herzien.mjs'", 'docs:adr-herzien:<A>:<B>'],
       allows: ['agentMergeViolations', 'docsViolations'],
@@ -184,7 +184,7 @@ describe('templateregime/AC-9 check-docs na stap 3', () => {
     expect('adrHerzienViolations' in module).toBe(false);
   });
 
-  test('templateregime/AC-9: de archiefnaamregel ("een naam komt niet terug", ADR 0080) is uit check-docs weg', () => {
+  test('templateregime/AC-9: the archive name rule ("een naam komt niet terug", ADR 0080) is gone from check-docs', () => {
     expectAbsent(bron, /de naam staat ook in docs\/specs\/archief\/|een naam komt niet terug/, {
       recognizes: [
         'de naam staat ook in docs/specs/archief/; een naam komt niet terug (ADR 0080)',
@@ -194,7 +194,7 @@ describe('templateregime/AC-9 check-docs na stap 3', () => {
     });
   });
 
-  test('templateregime/AC-9: check-docs importeert niets uit een verwijderd script', () => {
+  test('templateregime/AC-9: check-docs imports nothing from a removed script', () => {
     const imports = bron
       .split('\n')
       .filter((regel) => /^\s*(?:import\b|\} from)/.test(regel))
@@ -203,7 +203,7 @@ describe('templateregime/AC-9 check-docs na stap 3', () => {
   });
 });
 
-describe('templateregime/AC-7 pnpm pr:merge zonder inhoudstoets', () => {
+describe('templateregime/AC-7 pnpm pr:merge without content check', () => {
   const REPO = 'BramLambertJansen/template';
   const HEAD = 'a'.repeat(40);
   const MAIN = 'b'.repeat(40);
@@ -245,7 +245,7 @@ describe('templateregime/AC-7 pnpm pr:merge zonder inhoudstoets', () => {
       [`repos/${REPO}/commits/${HEAD}/check-runs`]: { check_runs: VEREIST.map((naam) => check(naam, HEAD)) },
       [`repos/${REPO}/commits/${MAIN}/check-runs?filter=all`]: { check_runs: [check('gate:fast', MAIN)] },
       [`repos/${REPO}/issues/7/comments`]: [
-        { user: { login: 'BramLambertJansen' }, body: `Review ${HEAD}: geen blokkerende bevindingen` },
+        { user: { login: 'BramLambertJansen' }, body: `Review ${HEAD}: no blocking findings` },
       ],
     };
   }
@@ -254,7 +254,7 @@ describe('templateregime/AC-7 pnpm pr:merge zonder inhoudstoets', () => {
     return (endpoint: string): unknown => {
       const sleutel = endpoint.replace(/[?&]per_page=100&page=\d+$/, '');
       gelezen.push(sleutel);
-      if (!(sleutel in wereld)) throw new Error(`onbekend endpoint ${sleutel}`);
+      if (!(sleutel in wereld)) throw new Error(`unknown endpoint ${sleutel}`);
       const antwoord = wereld[sleutel];
       if (antwoord instanceof Error) throw antwoord;
       return antwoord;
@@ -271,11 +271,11 @@ describe('templateregime/AC-7 pnpm pr:merge zonder inhoudstoets', () => {
     w[`repos/${REPO}/${sleutel}`] = waarde;
   };
 
-  test('templateregime/AC-7: pr:merge doet geen inhoudstoets: een PR van 18.000 regels zonder agentMerge-blok, bestandslijst of job agent-merge is mergebaar', () => {
+  test('templateregime/AC-7: pr:merge does no content check: a PR of 18.000 lines without agentMerge block, file list or job agent-merge is mergeable', () => {
     expect(redenen()).toBe('');
   });
 
-  test('templateregime/AC-7: pr:merge exporteert omvangRedenen en guardRedenen niet meer en leest agent-merge.mjs niet meer', () => {
+  test('templateregime/AC-7: pr:merge no longer exports omvangRedenen and guardRedenen and no longer reads agent-merge.mjs', () => {
     expect(Reflect.has(prMerge, 'omvangRedenen')).toBe(false);
     expect(Reflect.has(prMerge, 'guardRedenen')).toBe(false);
     expectAbsent(lees('scripts/kit/pr-merge.mjs'), /agent-merge\.mjs|maxBytes|maxRegels|agentMerge/, {
@@ -284,24 +284,24 @@ describe('templateregime/AC-7 pnpm pr:merge zonder inhoudstoets', () => {
     });
   });
 
-  test('templateregime/AC-7: pr:merge weigert nog steeds een andere head dan de lokale HEAD', () => {
+  test('templateregime/AC-7: pr:merge still refuses a head other than the local HEAD', () => {
     expect(redenen(zet('pulls/7', { ...PR, head: { sha: 'c'.repeat(40), repo: { full_name: REPO } } }))).toMatch(
       /local HEAD/,
     );
   });
 
-  test('templateregime/AC-7: pr:merge zet de head-SHA als voorwaarde van de squash-merge', () => {
+  test('templateregime/AC-7: pr:merge sets the head SHA as condition of the squash merge', () => {
     expect(lees('scripts/kit/pr-merge.mjs')).toMatch(/`sha=\$\{head\}`/);
   });
 
-  test('templateregime/AC-7: pr:merge weigert nog steeds een verplichte check die niet groen is', () => {
+  test('templateregime/AC-7: pr:merge still refuses a required check that is not green', () => {
     const rood = zet(`commits/${HEAD}/check-runs`, {
       check_runs: [check('gate:fast', HEAD, { conclusion: 'failure' }), check('leerpunt-bewijs', HEAD)],
     });
     expect(redenen(rood)).toMatch(/required checks not green/);
   });
 
-  test('templateregime/AC-7: pr:merge weigert nog steeds als main niet groen is', () => {
+  test('templateregime/AC-7: pr:merge still refuses when main is not green', () => {
     const rood = zet(`commits/${MAIN}/check-runs?filter=all`, {
       check_runs: [check('gate:fast', MAIN, { conclusion: 'failure' })],
     });
@@ -309,10 +309,10 @@ describe('templateregime/AC-7 pnpm pr:merge zonder inhoudstoets', () => {
   });
 
   test.each([
-    ['modus eigenaar', { content: b64({ merge: 'eigenaar' }) }],
-    ['modus ontbreekt', { content: b64({}) }],
-    ['gates.json onleesbaar', { content: 'kapot' }],
-  ])('templateregime/AC-7: pr:merge houdt de modus merge uit gates.json: %s weigert', (_naam, gates) => {
+    ['mode eigenaar', { content: b64({ merge: 'eigenaar' }) }],
+    ['mode missing', { content: b64({}) }],
+    ['gates.json unreadable', { content: 'broken' }],
+  ])('templateregime/AC-7: pr:merge keeps the mode merge from gates.json: %s refuses', (_naam, gates) => {
     expect(redenen(zet(`contents/.claude/gates.json?ref=${MAIN}`, gates))).toMatch(/mode/);
   });
 
@@ -320,14 +320,14 @@ describe('templateregime/AC-7 pnpm pr:merge zonder inhoudstoets', () => {
   // that pr:merge no longer calls it is tested by test/hooks/effecttoets-weg.test.ts.
 });
 
-describe('templateregime/AC-13 geen test toetst nog verdwenen code', () => {
+describe('templateregime/AC-13 no test still checks removed code', () => {
   // Only what a removed script loads or reads counts: a path as a sample value (path table, role gate) does not.
   const GEBRUIK = new RegExp(
     `(?:from\\s+|import\\s*\\(\\s*|resolve\\(\\s*|readFileSync\\(\\s*|existsSync\\(\\s*|\\[\\s*)['"](?:[^'"]*[/])?(?:scripts/kit['"]\\s*,\\s*['"])?(?:${ALTERNATIEF})\\.mjs['"]`,
   );
   const ZELF = 'test/scripts/schrap-documentbewaking-templateregime.test.ts';
 
-  test('templateregime/AC-13: geen testbestand of testhulp importeert, leest of start een verwijderd script', () => {
+  test('templateregime/AC-13: no test file or test helper imports, reads or starts a removed script', () => {
     const gevonden = ['test', 'e2e']
       .flatMap(bestanden)
       .filter((bestand) => bestand !== ZELF && /\.(?:ts|tsx|mjs|js)$/.test(bestand))
@@ -340,13 +340,13 @@ describe('templateregime/AC-13 geen test toetst nog verdwenen code', () => {
     expect(gevonden).toEqual([]);
   });
 
-  test('templateregime/AC-13: de testhulp follow-up-kit draait check-document-status niet meer', () => {
+  test('templateregime/AC-13: the test helper follow-up-kit no longer runs check-document-status', () => {
     const kit = lees('test/hooks/follow-up-kit.ts');
     expect(kit).not.toContain('check-document-status');
     expect(kit).not.toContain('draaiChecker');
   });
 
-  test('templateregime/AC-13: de tests van de verdwenen scripts zijn weg, de tests van wat blijft niet', () => {
+  test('templateregime/AC-13: the tests of the removed scripts are gone, the tests of what stays are not', () => {
     const weg = [
       'test/rails/adr-herzien.test.ts',
       'test/rails/agent-merge.test.ts',

@@ -24,7 +24,7 @@ afterEach(() => {
 
 const SHA = 'a'.repeat(40);
 const ANDER = 'b'.repeat(40);
-const REPO = 'eigenaar/template';
+const REPO = 'owner/template';
 const SNAPSHOT = [
   '--',
   '-- PostgreSQL database dump',
@@ -34,7 +34,7 @@ const SNAPSHOT = [
   '',
   'CREATE TABLE app.notes (',
   '    id uuid NOT NULL,',
-  "\tkleur text DEFAULT 'rood'::text",
+  "\tcolor text DEFAULT 'red'::text",
   ');',
   '',
 ].join('\n');
@@ -64,7 +64,7 @@ function joblog(
     '::stop-commands::snapshot-1234',
     ...blokken.flat(),
     '::snapshot-1234::',
-    '✗ check:snapshot: gegenereerde bestanden wijken af van de migraties',
+    '✗ check:snapshot: generated files differ from the migrations',
     '##[error]Process completed with exit code 1.',
   ];
   return `${BOM}${regels.map((regel, i) => `${stempel(i)}${regel}`).join('\n')}\n`;
@@ -116,55 +116,55 @@ function nepApi({
     api: {
       json: (endpoint: string): unknown => {
         gevraagd.push(endpoint);
-        if (!(endpoint in json)) throw new Error(`onverwacht endpoint ${endpoint}`);
+        if (!(endpoint in json)) throw new Error(`unexpected endpoint ${endpoint}`);
         return json[endpoint];
       },
       tekst: (endpoint: string): string => {
         gevraagd.push(endpoint);
-        if (endpoint !== `repos/${REPO}/actions/jobs/101/logs`) throw new Error(`onverwacht endpoint ${endpoint}`);
+        if (endpoint !== `repos/${REPO}/actions/jobs/101/logs`) throw new Error(`unexpected endpoint ${endpoint}`);
         return log;
       },
     },
   };
 }
 
-describe('leerpunt #1079/#1047: argumenten', () => {
-  test.each([[[]], [['0']], [['12', 'x']], [['abc']]])('%j geeft de gebruiksregel', (args) => {
+describe('lesson #1079/#1047: argumenten', () => {
+  test.each([[[]], [['0']], [['12', 'x']], [['abc']]])('%j gives the usage line', (args) => {
     expect(() => argumenten(args)).toThrow('Usage: pnpm db:generate --van-pr <nummer>');
   });
 
-  test('één positief nummer', () => {
+  test('one positive number', () => {
     expect(argumenten(['42'])).toBe(42);
   });
 });
 
-describe('leerpunt #1079/#1047: snapshotBlokken uit een joblog met tijdstempels', () => {
-  test('geeft precies beide bestanden byte-gelijk terug, ook lege regels en tabs', () => {
+describe('lesson #1079/#1047: snapshotBlokken from a job log with timestamps', () => {
+  test('returns exactly both files byte-equal, also empty lines and tabs', () => {
     expect(snapshotBlokken(joblog())).toStrictEqual({ [GEGENEREERD[0]]: SNAPSHOT, [GEGENEREERD[1]]: SCHEMA_TS });
   });
 
-  test('een log zonder blokken geeft een leeg resultaat', () => {
+  test('a log without blocks gives an empty result', () => {
     expect(snapshotBlokken(joblog([]))).toStrictEqual({});
   });
 
-  test('een gewijzigde inhoud (sha256 klopt niet) wordt geweigerd', () => {
-    const log = joblog([blok(GEGENEREERD[0], SNAPSHOT, sha256('iets anders'))]);
+  test('a changed content (sha256 does not match) is refused', () => {
+    const log = joblog([blok(GEGENEREERD[0], SNAPSHOT, sha256('something else'))]);
     expect(() => snapshotBlokken(log)).toThrow(/sha256.*db\/schema\.snapshot\.sql/);
   });
 
-  test('een blok zonder eindmarker wordt geweigerd', () => {
+  test('a block without end marker is refused', () => {
     const log = joblog([blok(GEGENEREERD[0], SNAPSHOT).slice(0, -1)]);
     expect(() => snapshotBlokken(log)).toThrow(/end marker/);
   });
 
-  test('een blok voor een ander pad dan de twee gegenereerde bestanden wordt geweigerd', () => {
+  test('a block for a path other than the two generated files is refused', () => {
     const log = joblog([blok('.github/workflows/ci.yml', 'on: push\n')]);
     expect(() => snapshotBlokken(log)).toThrow(/\.github\/workflows\/ci\.yml/);
   });
 });
 
-describe('leerpunt #1079/#1047: haalSnapshot', () => {
-  test('rode check:snapshot op de lokale HEAD: beide bestanden, gelezen via PR → runs → jobs → log', () => {
+describe('lesson #1079/#1047: haalSnapshot', () => {
+  test('red check:snapshot on the local HEAD: both files, read via PR → runs → jobs → log', () => {
     const { api, gevraagd } = nepApi();
     expect(haalSnapshot(api, { repository: REPO, nummer: 42, head: SHA })).toStrictEqual({
       [GEGENEREERD[0]]: SNAPSHOT,
@@ -173,34 +173,34 @@ describe('leerpunt #1079/#1047: haalSnapshot', () => {
     expect(gevraagd.at(-1)).toBe(`repos/${REPO}/actions/jobs/101/logs`);
   });
 
-  test('een PR-head die niet de lokale HEAD is wordt geweigerd, zonder de log te lezen', () => {
+  test('a PR head that is not the local HEAD is refused, without reading the log', () => {
     const { api, gevraagd } = nepApi({ head: ANDER });
     expect(() => haalSnapshot(api, { repository: REPO, nummer: 42, head: SHA })).toThrow(/HEAD/);
     expect(gevraagd.some((endpoint) => endpoint.endsWith('/logs'))).toBe(false);
   });
 
   test.each([
-    { geval: 'groen', opties: { conclusie: 'success' }, reden: /green/ },
-    { geval: 'nog bezig', opties: { conclusie: null, status: 'in_progress' }, reden: /running/ },
-    { geval: 'afwezig', opties: { zonderJob: true }, reden: /gate:slow \(check:snapshot\)/ },
-  ])('een check:snapshot-job die $geval is wordt geweigerd', ({ opties, reden }) => {
+    { geval: 'green', opties: { conclusie: 'success' }, reden: /green/ },
+    { geval: 'still running', opties: { conclusie: null, status: 'in_progress' }, reden: /running/ },
+    { geval: 'absent', opties: { zonderJob: true }, reden: /gate:slow \(check:snapshot\)/ },
+  ])('a check:snapshot job that is $geval is refused', ({ opties, reden }) => {
     const { api } = nepApi(opties);
     expect(() => haalSnapshot(api, { repository: REPO, nummer: 42, head: SHA })).toThrow(reden);
   });
 
-  test('een rode job zonder blokken (bijv. de tweede bouw) wordt geweigerd met een verwijzing naar de log', () => {
+  test('a red job without blocks (e.g. the second build) is refused with a pointer to the log', () => {
     const { api } = nepApi({ log: joblog([]) });
     expect(() => haalSnapshot(api, { repository: REPO, nummer: 42, head: SHA })).toThrow(/no snapshot blocks/);
   });
 
-  test('een log met maar één van de twee bestanden wordt geweigerd', () => {
+  test('a log with only one of the two files is refused', () => {
     const { api } = nepApi({ log: joblog([blok(GEGENEREERD[0], SNAPSHOT)]) });
     expect(() => haalSnapshot(api, { repository: REPO, nummer: 42, head: SHA })).toThrow(/src\/api\/db\/schema\.ts/);
   });
 });
 
-describe('leerpunt #1079/#1047: schrijfSnapshot', () => {
-  test('schrijft precies de twee gegenereerde paden', () => {
+describe('lesson #1079/#1047: schrijfSnapshot', () => {
+  test('writes exactly the two generated paths', () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'snapshot-van-ci-'));
     dirs.push(dir);
     schrijfSnapshot(dir, { [GEGENEREERD[0]]: SNAPSHOT, [GEGENEREERD[1]]: SCHEMA_TS });

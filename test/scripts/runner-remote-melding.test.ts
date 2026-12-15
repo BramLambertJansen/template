@@ -95,7 +95,7 @@ async function geslotenPoort(): Promise<number> {
   const server = createServer();
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   const adres = server.address();
-  if (adres === null || typeof adres === 'string') throw new Error('geen poort');
+  if (adres === null || typeof adres === 'string') throw new Error('no port');
   await new Promise<void>((resolve) => {
     server.close(() => {
       resolve();
@@ -107,12 +107,12 @@ async function geslotenPoort(): Promise<number> {
 function expectMelding(stderr: string): void {
   const regels = stderr.split('\n');
   const index = regels.indexOf(BESTAANDE_REGEL);
-  expect(index, `bestaande regel ontbreekt in:\n${stderr}`).toBeGreaterThanOrEqual(0);
+  expect(index, `existing line missing in:\n${stderr}`).toBeGreaterThanOrEqual(0);
   expect(regels[index + 1]).toBe(KALE_VORM);
 }
 
-describe('claude-sandbox-werkstraat/AC-13: runnermelding bij een onleesbare remote', () => {
-  test('AC-13 toets 1: origin op een gesloten poort van 127.0.0.1: exit 1, bestaande regel en direct de kale-vormregel', async () => {
+describe('claude-sandbox-werkstraat/AC-13: runner message for an unreadable remote', () => {
+  test('AC-13 test 1: origin on a closed port of 127.0.0.1: exit 1, existing line and right after it the bare-form line', async () => {
     const omgeving = maakRepo();
     const poort = await geslotenPoort();
     git(omgeving.repo, 'remote', 'set-url', 'origin', `https://127.0.0.1:${String(poort)}/repo.git`);
@@ -124,7 +124,7 @@ describe('claude-sandbox-werkstraat/AC-13: runnermelding bij een onleesbare remo
     expectMelding(resultaat.stderr);
   });
 
-  test('AC-13 toets 2: een timeout-stub die direct met exit 124 stopt geeft dezelfde twee regels', () => {
+  test('AC-13 test 2: a timeout stub that stops at once with exit 124 gives the same two lines', () => {
     const omgeving = maakRepo();
     writeFileSync(path.join(omgeving.stubs, 'timeout'), '#!/usr/bin/env bash\nexit 124\n');
     chmodSync(path.join(omgeving.stubs, 'timeout'), 0o755);
@@ -137,8 +137,8 @@ describe('claude-sandbox-werkstraat/AC-13: runnermelding bij een onleesbare remo
   });
 });
 
-describe('claude-sandbox-werkstraat/AC-14: runner zet geen git-config via de omgeving', () => {
-  test('AC-14 GIT_CONFIG_PARAMETERS van de aanroeper met een andere remote.origin.url verandert exitcode en basis niet', () => {
+describe('claude-sandbox-werkstraat/AC-14: runner sets no git config via the environment', () => {
+  test('AC-14 GIT_CONFIG_PARAMETERS of the caller with another remote.origin.url changes neither exit code nor base', () => {
     const omgeving = maakRepo();
     const nep = tmp('runner-rm-nep-');
     git(nep, 'init', '-q', '--bare', '-b', 'main');
@@ -158,7 +158,7 @@ describe('claude-sandbox-werkstraat/AC-14: runner zet geen git-config via de omg
     expect(zonder.reachedDocker).toBe(false);
   });
 
-  test('AC-14 GIT_CONFIG_PARAMETERS bij HEAD gelijk aan main bij origin: zelfde geaccepteerde uitkomst als zonder', () => {
+  test('AC-14 GIT_CONFIG_PARAMETERS with HEAD equal to main at origin: same accepted outcome as without', () => {
     const omgeving = maakRepo();
     const nep = tmp('runner-rm-nep-');
     git(nep, 'init', '-q', '--bare', '-b', 'main');
@@ -176,7 +176,7 @@ describe('claude-sandbox-werkstraat/AC-14: runner zet geen git-config via de omg
     expect({ status: met.status, reachedDocker: met.reachedDocker }).toStrictEqual({ status: 0, reachedDocker: true });
   });
 
-  test('AC-14 scripts/runner.sh bevat geen toewijzing aan GIT_CONFIG_*, geen git -c en geen --config-env', () => {
+  test('AC-14 scripts/runner.sh holds no assignment to GIT_CONFIG_*, no git -c and no --config-env', () => {
     const code = SCRIPT.split('\n')
       .filter((regel) => !regel.trimStart().startsWith('#'))
       .join('\n');

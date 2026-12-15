@@ -1,0 +1,4150 @@
+{
+  "part": "r",
+  "area": "test/scripts",
+  "base": "37706724aea361b6a230ca3b54f662b89c883b92",
+  "files": [
+    "test/scripts/nieuwe-app-koppel.test.ts",
+    "test/scripts/nieuwe-app-poorten.test.ts",
+    "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+    "test/scripts/nieuwe-app.test.ts",
+    "test/scripts/ongetrackt-melding.test.ts",
+    "test/scripts/ontwerp-meten.test.ts",
+    "test/scripts/parser-keywords-forms.test.ts",
+    "test/scripts/parser-keywords-regenerate.test.ts",
+    "test/scripts/parser-keywords-shared.test.ts",
+    "test/scripts/parser-keywords.test.ts",
+    "test/scripts/pnpm-installeer.test.ts",
+    "test/scripts/pr-merge-main-loopt.test.ts",
+    "test/scripts/pr-merge-omvang-steekproef.test.ts",
+    "test/scripts/pr-merge-padtabel.test.ts",
+    "test/scripts/pr-merge-samenvoegen.test.ts",
+    "test/scripts/pr-merge.test.ts",
+    "test/scripts/pr-verify-diagnostics.test.ts",
+    "test/scripts/pr-verify-merged.test.ts",
+    "test/scripts/pr-verify-rood.test.ts",
+    "test/scripts/pr-verify-shadow.test.ts",
+    "test/scripts/pr-verify-werkmap.test.ts",
+    "test/scripts/proef-fixture.ts",
+    "test/scripts/proef-kopie.test.ts",
+    "test/scripts/ratchet-modules-los.test.ts",
+    "test/scripts/rename-map.test.ts",
+    "test/scripts/renovate-config.test.ts",
+    "test/scripts/reviewpakket.test.ts",
+    "test/scripts/ruleset-controle.test.ts",
+    "test/scripts/runner-gen-diensten.test.ts",
+    "test/scripts/runner-gen-volgorde.test.ts",
+    "test/scripts/runner-guard.test.ts",
+    "test/scripts/runner-host-files.test.ts",
+    "test/scripts/runner-inputs.test.ts",
+    "test/scripts/runner-remote-melding.test.ts",
+    "test/scripts/runner-trusted-base-bypass.test.ts",
+    "test/scripts/runner-trusted-base.test.ts",
+    "test/scripts/runner.test.ts",
+    "test/scripts/schema-source.test.ts",
+    "test/scripts/schrap-documentbewaking-templateregime.test.ts",
+    "test/scripts/snapshot-cloudroute.test.ts",
+    "test/scripts/snapshot-van-ci.test.ts",
+    "test/scripts/template-changelog-unreleased.test.ts",
+    "test/scripts/template-release-kit.ts",
+    "test/scripts/template-release.test.ts",
+    "test/scripts/template-repo-app-init.test.ts",
+    "test/scripts/template-repo-check-core.test.ts",
+    "test/scripts/template-status-vooraf.test.ts",
+    "test/scripts/template-status.test.ts",
+    "test/scripts/template-version.test.ts",
+    "test/scripts/toolchain-cloudoorzaak.test.ts",
+    "test/scripts/toolchain-pnpm-runtime.test.ts",
+    "test/scripts/toolchain.test.ts",
+    "test/scripts/update-herstel-check-core.test.ts",
+    "test/scripts/veld-module.test.ts",
+    "test/scripts/vitest-workers.test.ts",
+    "test/scripts/woordtabel-module.test.ts",
+    "test/scripts/worktree-install-real-pnpm.test.ts",
+    "test/scripts/worktree-install.test.ts"
+  ],
+  "acIds": {
+    "test/scripts/nieuwe-app-koppel.test.ts": [
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 3
+      },
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 4
+      },
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 5
+      }
+    ],
+    "test/scripts/nieuwe-app-poorten.test.ts": [
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 18
+      },
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 5
+      },
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 6
+      },
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 7
+      },
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 8
+      }
+    ],
+    "test/scripts/nieuwe-app-repo-instellingen.test.ts": [
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 10
+      },
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 5
+      },
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 9
+      }
+    ],
+    "test/scripts/nieuwe-app.test.ts": [
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 1
+      },
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 12
+      },
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 2
+      }
+    ],
+    "test/scripts/ongetrackt-melding.test.ts": [
+      {
+        "ns": "meting-stuurt",
+        "ac": 4
+      }
+    ],
+    "test/scripts/ontwerp-meten.test.ts": [
+      {
+        "ns": "ontwerp-overnemen",
+        "ac": 10
+      },
+      {
+        "ns": "ontwerp-overnemen",
+        "ac": 6
+      },
+      {
+        "ns": "ontwerp-overnemen",
+        "ac": 7
+      },
+      {
+        "ns": "ontwerp-overnemen",
+        "ac": 8
+      },
+      {
+        "ns": "ontwerp-overnemen",
+        "ac": 9
+      }
+    ],
+    "test/scripts/parser-keywords-forms.test.ts": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 8
+      },
+      {
+        "ns": "english-conversion-tools",
+        "ac": 18
+      }
+    ],
+    "test/scripts/parser-keywords-regenerate.test.ts": [
+      {
+        "ns": "english-conversion-tools",
+        "ac": 18
+      }
+    ],
+    "test/scripts/parser-keywords-shared.test.ts": [
+      {
+        "ns": "english-conversion-tools",
+        "ac": 18
+      }
+    ],
+    "test/scripts/parser-keywords.test.ts": [
+      {
+        "ns": "english-conversion-tools",
+        "ac": 18
+      },
+      {
+        "ns": "english-conversion-tools",
+        "ac": 28
+      }
+    ],
+    "test/scripts/pnpm-installeer.test.ts": [
+      {
+        "ns": "pnpm-sandbox",
+        "ac": 2
+      },
+      {
+        "ns": "pnpm-sandbox",
+        "ac": 3
+      },
+      {
+        "ns": "pnpm-sandbox",
+        "ac": 4
+      },
+      {
+        "ns": "pnpm-sandbox",
+        "ac": 5
+      },
+      {
+        "ns": "pnpm-sandbox",
+        "ac": 6
+      },
+      {
+        "ns": "pnpm-sandbox",
+        "ac": 7
+      },
+      {
+        "ns": "pnpm-sandbox",
+        "ac": 8
+      },
+      {
+        "ns": "pnpm-sandbox",
+        "ac": 9
+      }
+    ],
+    "test/scripts/pr-merge-main-loopt.test.ts": [],
+    "test/scripts/pr-merge-omvang-steekproef.test.ts": [
+      {
+        "ns": "agent-samenvoegen",
+        "ac": 10
+      },
+      {
+        "ns": "templateregime",
+        "ac": 7
+      }
+    ],
+    "test/scripts/pr-merge-padtabel.test.ts": [
+      {
+        "ns": "padtabel",
+        "ac": 5
+      }
+    ],
+    "test/scripts/pr-merge-samenvoegen.test.ts": [
+      {
+        "ns": "agent-samenvoegen",
+        "ac": 1
+      },
+      {
+        "ns": "agent-samenvoegen",
+        "ac": 2
+      },
+      {
+        "ns": "agent-samenvoegen",
+        "ac": 3
+      },
+      {
+        "ns": "agent-samenvoegen",
+        "ac": 4
+      },
+      {
+        "ns": "agent-samenvoegen",
+        "ac": 6
+      },
+      {
+        "ns": "english-conversion-docs",
+        "ac": 15
+      },
+      {
+        "ns": "templateregime",
+        "ac": 7
+      }
+    ],
+    "test/scripts/pr-merge.test.ts": [
+      {
+        "ns": "agent-samenvoegen",
+        "ac": 8
+      },
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 4
+      }
+    ],
+    "test/scripts/pr-verify-diagnostics.test.ts": [],
+    "test/scripts/pr-verify-merged.test.ts": [
+      {
+        "ns": "ci-bewijs",
+        "ac": 8
+      }
+    ],
+    "test/scripts/pr-verify-rood.test.ts": [
+      {
+        "ns": "ci-bewijs",
+        "ac": 7
+      }
+    ],
+    "test/scripts/pr-verify-shadow.test.ts": [
+      {
+        "ns": "schaduwmodus",
+        "ac": 22
+      }
+    ],
+    "test/scripts/pr-verify-werkmap.test.ts": [],
+    "test/scripts/proef-fixture.ts": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 26
+      }
+    ],
+    "test/scripts/proef-kopie.test.ts": [
+      {
+        "ns": "een-proefkopie",
+        "ac": 13
+      },
+      {
+        "ns": "een-proefkopie",
+        "ac": 8
+      }
+    ],
+    "test/scripts/ratchet-modules-los.test.ts": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 2
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 29
+      },
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 7
+      },
+      {
+        "ns": "english-conversion-tools",
+        "ac": 1
+      },
+      {
+        "ns": "english-conversion-tools",
+        "ac": 15
+      },
+      {
+        "ns": "english-conversion-tools",
+        "ac": 16
+      },
+      {
+        "ns": "english-conversion-tools",
+        "ac": 17
+      },
+      {
+        "ns": "english-conversion-tools",
+        "ac": 18
+      },
+      {
+        "ns": "english-conversion-tools",
+        "ac": 8
+      },
+      {
+        "ns": "gate-basis",
+        "ac": 5
+      },
+      {
+        "ns": "schaduwmodus",
+        "ac": 14
+      }
+    ],
+    "test/scripts/rename-map.test.ts": [
+      {
+        "ns": "english-conversion-tools",
+        "ac": 1
+      },
+      {
+        "ns": "english-conversion-tools",
+        "ac": 2
+      },
+      {
+        "ns": "english-conversion-tools",
+        "ac": 23
+      }
+    ],
+    "test/scripts/renovate-config.test.ts": [],
+    "test/scripts/reviewpakket.test.ts": [
+      {
+        "ns": "agents-leveren",
+        "ac": 14
+      },
+      {
+        "ns": "agents-leveren",
+        "ac": 15
+      },
+      {
+        "ns": "agents-leveren",
+        "ac": 16
+      },
+      {
+        "ns": "agents-leveren",
+        "ac": 17
+      },
+      {
+        "ns": "agents-leveren",
+        "ac": 18
+      }
+    ],
+    "test/scripts/ruleset-controle.test.ts": [
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 19
+      }
+    ],
+    "test/scripts/runner-gen-diensten.test.ts": [],
+    "test/scripts/runner-gen-volgorde.test.ts": [
+      {
+        "ns": "template-update",
+        "ac": 7
+      }
+    ],
+    "test/scripts/runner-guard.test.ts": [],
+    "test/scripts/runner-host-files.test.ts": [
+      {
+        "ns": "mandate-follow-up",
+        "ac": 15
+      },
+      {
+        "ns": "mandate-follow-up",
+        "ac": 16
+      },
+      {
+        "ns": "mandate-follow-up",
+        "ac": 17
+      },
+      {
+        "ns": "mandate-follow-up",
+        "ac": 24
+      }
+    ],
+    "test/scripts/runner-inputs.test.ts": [],
+    "test/scripts/runner-remote-melding.test.ts": [
+      {
+        "ns": "claude-sandbox-werkstraat",
+        "ac": 13
+      },
+      {
+        "ns": "claude-sandbox-werkstraat",
+        "ac": 14
+      }
+    ],
+    "test/scripts/runner-trusted-base-bypass.test.ts": [],
+    "test/scripts/runner-trusted-base.test.ts": [],
+    "test/scripts/runner.test.ts": [],
+    "test/scripts/schema-source.test.ts": [],
+    "test/scripts/schrap-documentbewaking-templateregime.test.ts": [
+      {
+        "ns": "templateregime",
+        "ac": 13
+      },
+      {
+        "ns": "templateregime",
+        "ac": 7
+      },
+      {
+        "ns": "templateregime",
+        "ac": 9
+      }
+    ],
+    "test/scripts/snapshot-cloudroute.test.ts": [],
+    "test/scripts/snapshot-van-ci.test.ts": [],
+    "test/scripts/template-changelog-unreleased.test.ts": [
+      {
+        "ns": "english-conversion-docs",
+        "ac": 21
+      },
+      {
+        "ns": "template-release",
+        "ac": 5
+      }
+    ],
+    "test/scripts/template-release-kit.ts": [],
+    "test/scripts/template-release.test.ts": [
+      {
+        "ns": "release-versie",
+        "ac": 1
+      },
+      {
+        "ns": "schaduwmodus",
+        "ac": 10
+      },
+      {
+        "ns": "schaduwmodus",
+        "ac": 18
+      },
+      {
+        "ns": "template-release",
+        "ac": 2
+      },
+      {
+        "ns": "template-release",
+        "ac": 3
+      }
+    ],
+    "test/scripts/template-repo-app-init.test.ts": [
+      {
+        "ns": "english-conversion-docs",
+        "ac": 24
+      },
+      {
+        "ns": "template-repo",
+        "ac": 9
+      }
+    ],
+    "test/scripts/template-repo-check-core.test.ts": [
+      {
+        "ns": "template-repo",
+        "ac": 7
+      }
+    ],
+    "test/scripts/template-status-vooraf.test.ts": [],
+    "test/scripts/template-status.test.ts": [
+      {
+        "ns": "template-release",
+        "ac": 4
+      },
+      {
+        "ns": "template-release",
+        "ac": 6
+      },
+      {
+        "ns": "template-release",
+        "ac": 7
+      },
+      {
+        "ns": "template-release",
+        "ac": 8
+      },
+      {
+        "ns": "template-release",
+        "ac": 9
+      },
+      {
+        "ns": "toolchain-bewaking",
+        "ac": 11
+      }
+    ],
+    "test/scripts/template-version.test.ts": [
+      {
+        "ns": "release-versie",
+        "ac": 1
+      },
+      {
+        "ns": "release-versie",
+        "ac": 2
+      },
+      {
+        "ns": "release-versie",
+        "ac": 3
+      }
+    ],
+    "test/scripts/toolchain-cloudoorzaak.test.ts": [
+      {
+        "ns": "cloud-toolchain-zelfherstel",
+        "ac": 11
+      }
+    ],
+    "test/scripts/toolchain-pnpm-runtime.test.ts": [
+      {
+        "ns": "claude-sandbox-werkstraat",
+        "ac": 2
+      }
+    ],
+    "test/scripts/toolchain.test.ts": [
+      {
+        "ns": "claude-sandbox-werkstraat",
+        "ac": 12
+      }
+    ],
+    "test/scripts/update-herstel-check-core.test.ts": [
+      {
+        "ns": "update-herstel",
+        "ac": 1
+      },
+      {
+        "ns": "update-herstel",
+        "ac": 2
+      }
+    ],
+    "test/scripts/veld-module.test.ts": [
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 1
+      }
+    ],
+    "test/scripts/vitest-workers.test.ts": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 44
+      }
+    ],
+    "test/scripts/woordtabel-module.test.ts": [],
+    "test/scripts/worktree-install-real-pnpm.test.ts": [],
+    "test/scripts/worktree-install.test.ts": [
+      {
+        "ns": "claude-sandbox-werkstraat",
+        "ac": 10
+      }
+    ]
+  },
+  "kept": [
+    {
+      "file": "test/scripts/nieuwe-app-koppel.test.ts",
+      "text": "./nieuwe-app-kit.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-koppel.test.ts",
+      "text": "gegevens contains the full template sha",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-koppel.test.ts",
+      "text": "gegevens contains the tree ID",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-koppel.test.ts",
+      "text": "koppel",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-koppel.test.ts",
+      "text": "nieuwe-app-script/AC-3 a remote template with another URL gives exit code 1 and leaves HEAD unchanged",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-koppel.test.ts",
+      "text": "nieuwe-app-script/AC-3 a second run is skipped with exit code 0 and leaves HEAD in place",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-koppel.test.ts",
+      "text": "nieuwe-app-script/AC-3 also after an extra rename commit above the merge a second run is skipped",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-koppel.test.ts",
+      "text": "nieuwe-app-script/AC-3 an existing remote template with the right URL and push URL DISABLED without a merge links with 0",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-koppel.test.ts",
+      "text": "nieuwe-app-script/AC-3 koppel makes a merge with two parents, an empty diff and push URL DISABLED",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-koppel.test.ts",
+      "text": "nieuwe-app-script/AC-3 the result names the merge commit as head and the full template sha and tree ID",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-koppel.test.ts",
+      "text": "nieuwe-app-script/AC-3: koppel on a fresh fixture",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-koppel.test.ts",
+      "text": "nieuwe-app-script/AC-4 a dirty worktree ($soort) gives exit code 1 and leaves HEAD unchanged",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-koppel.test.ts",
+      "text": "nieuwe-app-script/AC-4 a tree that differs from template/main gives exit code 1 and leaves HEAD unchanged",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-koppel.test.ts",
+      "text": "nieuwe-app-script/AC-4 an error writes herstel and uitslag fout in the result file",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-koppel.test.ts",
+      "text": "nieuwe-app-script/AC-4 with two own commits koppel gives exit code 1 and leaves HEAD unchanged",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-koppel.test.ts",
+      "text": "nieuwe-app-script/AC-4: koppel refuses a deviating or dirty fixture",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-koppel.test.ts",
+      "text": "nieuwe-app-script/AC-5 koppel --dry-run also reports a deviating tree with exit code 1, without changing anything",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-koppel.test.ts",
+      "text": "nieuwe-app-script/AC-5 koppel --dry-run leaves HEAD, remotes, refs/remotes and worktree equal and does not call gh to write",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-koppel.test.ts",
+      "text": "nieuwe-app-script/AC-5: koppel --dry-run changes nothing",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-koppel.test.ts",
+      "text": "→ commit or restore first; koppel runs only on a fresh copy",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-koppel.test.ts",
+      "text": "→ stop and put a recovery choice to the owner (docs/nieuwe-app.md, 5.1)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-koppel.test.ts",
+      "text": "→ stop and put it to the owner (docs/nieuwe-app.md, 5.1)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-poorten.test.ts",
+      "text": "./nieuwe-app-kit.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-poorten.test.ts",
+      "text": "db-bewijs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-poorten.test.ts",
+      "text": "db-bewijs starts no psql without a port",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-poorten.test.ts",
+      "text": "nieuwe-app-script/AC-18 a .env.local without SMTP_PORT (%s)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-poorten.test.ts",
+      "text": "nieuwe-app-script/AC-18 an empty .env.local (%s)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-poorten.test.ts",
+      "text": "nieuwe-app-script/AC-18 an unreadable .env.local (mode 000, %s)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-poorten.test.ts",
+      "text": "nieuwe-app-script/AC-18: a masked, empty or incomplete .env.local gives no fallback to the default ports",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-poorten.test.ts",
+      "text": "nieuwe-app-script/AC-5 poorten --env --dry-run does not create .env.local and leaves HEAD, remotes and refs equal",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-poorten.test.ts",
+      "text": "nieuwe-app-script/AC-5: poorten --env --dry-run writes nothing",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-poorten.test.ts",
+      "text": "nieuwe-app-script/AC-6 a listener only on [::1]:5173 keeps ports +0 from being picked (IPv6)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-poorten.test.ts",
+      "text": "nieuwe-app-script/AC-6 if all ten sets are taken, the CLI gives exit code 1 with the message and the recovery",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-poorten.test.ts",
+      "text": "nieuwe-app-script/AC-6 if all ten sets are taken, the port choice gives null",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-poorten.test.ts",
+      "text": "nieuwe-app-script/AC-6 isVrij sees a real listener in the test process as taken",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-poorten.test.ts",
+      "text": "nieuwe-app-script/AC-6 isVrij tries 127.0.0.1 and 0.0.0.0, and with IPv6 also ::1 and ::",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-poorten.test.ts",
+      "text": "nieuwe-app-script/AC-6 the CLI sees a real listener on 54324 and picks the same set as the real port choice",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-poorten.test.ts",
+      "text": "nieuwe-app-script/AC-6 the first free set counts on up to +90",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-poorten.test.ts",
+      "text": "nieuwe-app-script/AC-6 with 54324 taken all five ports are base + 10 and the origin is http://localhost:5183",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-poorten.test.ts",
+      "text": "nieuwe-app-script/AC-6 without taken ports the port choice picks the default set (+0)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-poorten.test.ts",
+      "text": "nieuwe-app-script/AC-6: port choice",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-poorten.test.ts",
+      "text": "nieuwe-app-script/AC-7 maakEnvLocal differs from $bron only in the keys of how it works item 6",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-poorten.test.ts",
+      "text": "nieuwe-app-script/AC-7 the CLI writes .env.local equal to the oracle for +10 and leaves .env.example in place",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-poorten.test.ts",
+      "text": "nieuwe-app-script/AC-7 without taken ports .env.local equals .env.example (default ports)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-poorten.test.ts",
+      "text": "nieuwe-app-script/AC-7: poorten --env writes .env.local from .env.example",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-poorten.test.ts",
+      "text": "nieuwe-app-script/AC-8 %s takes over the ports +10 with the default ports taken and leaves .env.local byte-identical",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-poorten.test.ts",
+      "text": "nieuwe-app-script/AC-8 a missing API_PORT or WEB_PORT gets the default value",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-poorten.test.ts",
+      "text": "nieuwe-app-script/AC-8 an inconsistent .env.local ($sleutel) gives exit code 1, stays byte-identical and shows no values",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-poorten.test.ts",
+      "text": "nieuwe-app-script/AC-8: an existing .env.local is never overwritten",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-poorten.test.ts",
+      "text": "no gegevens.pg",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-poorten.test.ts",
+      "text": "poorten",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-poorten.test.ts",
+      "text": "without --env poorten writes nothing",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-poorten.test.ts",
+      "text": "→ stop an old stack of this slug or ask the owner (docs/nieuwe-app.md, Fout → oorzaak)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": " (docs/nieuwe-app.md, 6.2)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": " again (docs/nieuwe-app.md, 6.2)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "--beschrijving",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "--controleer",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "./nieuwe-app-kit.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "GEEN_RULESET",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "INSTELLINGEN_ONLEESBAAR",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "MERGE_METHODEN",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "RULESETS_NIET_BESCHIKBAAR",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "RULESET_NIET_ACTIEF",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "RULESET_ONLEESBAAR",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "SHA_PINNING_ONBEKEND",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "Usage: node scripts/kit/nieuwe-app.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "WORKFLOW_RECHTEN",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "check gh auth status and the network; run repo-instellingen again",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "first the push by the owner (docs/nieuwe-app.md, 6.1)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "geen-ruleset",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "instellingen",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "instellingen-onleesbaar",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "main on GitHub does not have the rename commit above the koppel merge yet",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "merge-instellingen",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "merge-methoden",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "nieuwe-app-script/AC-10 $naam gives $c.code with the ✗ and → line and a fout step",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "nieuwe-app-script/AC-10 --controleer only reads: every gh call starts with api and contains no writing flag",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "nieuwe-app-script/AC-10 a private repo without Pro in stdout instead of stderr gives the same code",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "nieuwe-app-script/AC-10 a ruleset equal to github-ruleset.sh and settings equal to 6.2: exit code 0 with the steps ruleset and instellingen ok",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "nieuwe-app-script/AC-10 a ruleset list that gives no JSON is RULESET_ONLEESBAAR with the list as endpoint",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "nieuwe-app-script/AC-10 also when main has more commits than the rename commit and the koppel merge: exit code 0",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "nieuwe-app-script/AC-10 an org ruleset main beside the repo ruleset does not count",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "nieuwe-app-script/AC-10 both functions always run: a ruleset and a settings deviation give two fout steps",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "nieuwe-app-script/AC-10 the result file is under .template/ in the git root",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "nieuwe-app-script/AC-10: repo-instellingen --controleer",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "nieuwe-app-script/AC-5 repo-instellingen --dry-run leaves HEAD, remotes, refs/remotes and .env.local equal and does not call gh to write",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "nieuwe-app-script/AC-5 repo-instellingen --dry-run with another origin also refuses, without a writing gh call",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "nieuwe-app-script/AC-5: repo-instellingen --dry-run changes nothing",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "nieuwe-app-script/AC-9 $naam gives exit code 2 and the usage error",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "nieuwe-app-script/AC-9 $naam: another origin gives exit code 1, the text and no writing gh call",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "nieuwe-app-script/AC-9 $naam: exit code 1 with the text and no writing gh call",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "nieuwe-app-script/AC-9 $naam: ✗ $melding with the first stderr line, exit code 1 and no writing call after it",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "nieuwe-app-script/AC-9 a --beschrijving of 350 characters is set",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "nieuwe-app-script/AC-9 a --beschrijving of 351 characters gives exit code 2, the usage error and no gh call",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "nieuwe-app-script/AC-9 a 404 on commits/main is the shape error, without a writing call",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "nieuwe-app-script/AC-9 a failing PUT on actions/permissions with sha_pinning_required in stderr gives ✗ sha_pinning_required unknown",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "nieuwe-app-script/AC-9 an HTTP 500 on commits/main is \"cannot be read\" with the first gh line, without a writing call",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "nieuwe-app-script/AC-9 an HTTP 500 on the first parent of main is also \"cannot be read\"",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "nieuwe-app-script/AC-9 repo-instellingen exists: no \"does not exist yet (build step 2)\" anymore and no usage error",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "nieuwe-app-script/AC-9 right origin and main shape with --beschrijving x: one repo edit and two PUT calls with the fields from how it works item 7",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "nieuwe-app-script/AC-9 with --controleer and the same main no shape error",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "nieuwe-app-script/AC-9 without --beschrijving repo edit gets no --description",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "nieuwe-app-script/AC-9: repo-instellingen refuses without writing",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "no writing gh call with --controleer",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "node scripts/kit/nieuwe-app.mjs repo-instellingen --repo ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "repo-instellingen",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "ruleset-niet-actief",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "ruleset-onleesbaar",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "rulesets-niet-beschikbaar",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "sha-pinning-onbekend",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "the first parent of main has one parent (no koppel merge)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "workflow-rechten",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "✓ main on GitHub has the rename commit above the koppel merge",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "✓ repo settings equal to docs/nieuwe-app.md 6.2",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "✗ nieuwe-app: --beschrijving is longer than 350 characters (351)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+      "text": "✗ nieuwe-app: --repo <owner>/<slug> is missing or invalid",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": " is fout: herstel is not null",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "--controleer",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "--controleer loads the module",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "--zichtbaarheid",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "./nieuwe-app-kit.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": ": .* → \\\\.template/nieuwe-app-",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "NIEUWE_APP_OS_RELEASE",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "Usage: node scripts/kit/nieuwe-app.mjs <preflight|koppel|poorten|repo-instellingen|db-bewijs> [opties] [--dry-run]",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "^(?:✗ )?nieuwe-app ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "bestanden",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "db-bewijs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "koppel",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-copy-",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-outside-",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-poorten.json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-1 %s starts no docker, pnpm, npm or sudo, not even with --dry-run",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-1 ./ruleset-controle.mjs is only loaded in the path of repo-instellingen --controleer",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-1 the script does not call docker, pnpm, npm, sudo or git push (static source)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-1 the static imports have only the prefix node: and the only dynamic import() is ./ruleset-controle.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-12 a valid fixture gives exit code 0 and the closing line",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-12 an invalid slug is fout, a valid one is not",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-12 gh-login is fout without the scope workflow",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-12 inotify is fout at 8192 and ok at 524288",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-12 os is fout with $naam",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-12 os is ok with Ubuntu %s",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-12 outside WSL PID 1 does not count (systemd is not fout)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-12 pad is fout under %s",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-12 pad is ok on ext4 (/home/…)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-12 plan is fout at null with --zichtbaarheid private, and only then",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-12 plan is ok with a known plan and private",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-12 poorten is overgeslagen (exit code 0) with 5173 taken",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-12 slug is fout when <login>/<slug> already exists on GitHub and ~/code/<slug> does not exist",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-12 slug is fout when ~/code/<slug> exists with another origin",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-12 slug is overgeslagen with the resume message when the origin is <login>/<slug>",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-12 systemd is fout in WSL without systemd as PID 1",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-12 template is fout when the repo is not a template",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-12 the slug rule equals that of scripts/kit/app-init.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-12 tools is fout without psql, with psql in the message",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-12 tools is fout without ~/.local/bin/mise",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-12: preflight",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-1: no docker, pnpm, npm or sudo, and only node: imports",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-2 $commando writes <git-root>/.template/nieuwe-app-$commando.json, also from a subdirectory",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-2 .template/ is in .gitignore of the template",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-2 a stale result file of the previous run is gone at the start (aborted run)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-2 an unknown option gives exit code 2 and removes the old result file",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-2 an unknown subcommand gives exit code 2, the usage line and no new file",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-2 outside a git repo preflight writes to $HOME/setup/.template/ with head null",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-2 the closing line of a successful and a failed run",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-2: result file, exit code and usage",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app.mjs has a copied ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "pad",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "poorten",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "repo-instellingen",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "ruleset-controle",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "uitslag ",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "→ this setup supports Ubuntu 24.04 and 26.04 (START-NIEUWE-APP.md)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ongetrackt-melding.test.ts",
+      "text": "../../scripts/kit/feiten.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ongetrackt-melding.test.ts",
+      "text": "docs/template/adr/9999-nieuw.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ongetrackt-melding.test.ts",
+      "text": "feiten specs --json: stdout stays JSON, the notice is on stderr",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ongetrackt-melding.test.ts",
+      "text": "feiten specs: one line with untracked, the paths and git add; files that do not count are left out",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ongetrackt-melding.test.ts",
+      "text": "feiten specs: without untracked counted files no line with untracked",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ongetrackt-melding.test.ts",
+      "text": "ongetrackt-melding",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ongetrackt-melding.test.ts",
+      "text": "test/scripts/nieuw.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ontwerp-meten.test.ts",
+      "text": "--naam",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ontwerp-meten.test.ts",
+      "text": "--naam ../x",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ontwerp-meten.test.ts",
+      "text": "--naam Bron",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ontwerp-meten.test.ts",
+      "text": "--uit",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ontwerp-meten.test.ts",
+      "text": "../buiten.css",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ontwerp-meten.test.ts",
+      "text": "Invalid --naam: only lower case letters, digits and '-'.",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ontwerp-meten.test.ts",
+      "text": "Usage: node scripts/kit/ontwerp-meten.mjs <bron.html|https-url> --naam <bron> [--js] [--uit <map>]",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ontwerp-meten.test.ts",
+      "text": "buiten.css",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ontwerp-meten.test.ts",
+      "text": "file:///tmp/voorbeeld.html",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ontwerp-meten.test.ts",
+      "text": "ftp://example.com/voorbeeld.html",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ontwerp-meten.test.ts",
+      "text": "naam",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/ontwerp-meten.test.ts",
+      "text": "ontwerp-overnemen/AC-10: verzoekToegestaan and symlinks",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/ontwerp-meten.test.ts",
+      "text": "ontwerp-overnemen/AC-10: volgRedirects",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/ontwerp-meten.test.ts",
+      "text": "ontwerp-overnemen/AC-10: volgRedirects gives the URL of the last step, without a redirect the original one",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/ontwerp-meten.test.ts",
+      "text": "ontwerp-overnemen/AC-9: an --uit that git does not ignore gives exit code 2 without starting the browser",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ontwerp-meten.test.ts",
+      "text": "toegestaan",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/ontwerp-meten.test.ts",
+      "text": "uit",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/ontwerp-meten.test.ts",
+      "text": "uitvoerToegestaan",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/ontwerp-meten.test.ts",
+      "text": "verzoekToegestaan",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/ontwerp-meten.test.ts",
+      "text": "voerUit",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/ontwerp-meten.test.ts",
+      "text": "volgRedirects",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": " Rollen en wie wat ziet",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": " gebouwd",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "'onderhoud' in x",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "../rails/schaduw-kit.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "AC-tekst klopt",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "Besluiten",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "GEWIJZIGD",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "Open vragen",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "Toets:",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "Toets: ",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "Toets: een twee drie vier vijf zes zeven",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "Toets: voorstel ",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "Toets:\\s*(\\S+) \\(deels\\)",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "Toets:\\s+voorstel",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "console.error('Toets: voorstel ontbreekt', 'gebouwd');\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "const lijst = ['vervallen', 'gebouwd'];\nexport const is = (x) => lijst.includes(x);\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "const lines = [];\nlines.push('gebouwd', 'vervallen');\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "const status = 'gebouwd';\nexport const g = () => status;\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "de",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "deels ",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "english-conversion-tools/AC-18: /^Toets:\\s*(\\S+)/ next to a listed Toets: stays covered",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "english-conversion-tools/AC-18: a camelCase string 'werkmapNegeer' is Dutch through its word werkmap",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "english-conversion-tools/AC-18: a new Dutch word (deels) beside a listed Toets: is red",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "english-conversion-tools/AC-18: once deels is listed as well, the larger regex is covered",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "english-conversion-tools/AC-18: status.startsWith('deels ') is found and red until listed",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "export const S = new Set(['hard', 'voorstel']);\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "export const T = (x) => new RegExp(`Toets: ${x} gebouwd`);\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "export const T = /^Toets: een twee drie vier vijf zes zeven/;\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "export const T = /^Toets:/;\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "export const T = /^Toets:\\s*(\\S+) \\(deels\\)/;\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "export const T = /^Toets:\\s*(\\S+) \\(deels\\)/;\nexport const U = (s) => s.startsWith('deels ');\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "export const T = /^Toets:\\s*(\\S+)/;\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "export const T = new RegExp('Toets:\\\\s+voorstel');\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "export const VRIJSTELLING = 'AC-tekst klopt';\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "export const d = (cfg) => cfg['werkmapNegeer'];\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "export const d = (regel) => regel.includes('GEWIJZIGD');\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "export const d = (status) => status.startsWith('deels ');\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "export const f = () => fout('gebouwd niet gevonden');\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "export const f = (v) => v.fout('vervallen');\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "export const g = (s) => s != 'geparkeerd';\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "export const g = (s) => s !== 'vervallen';\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "export const g = (s) => s == 'goedgekeurd';\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "export const g = (s) => s === 'dit is een lange melding over het voorstel van de eigenaar';\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "export const g = (s) => s === 'gebouwd';\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "export const g = (s) => { switch (s) { case 'vervallen': return 1; default: return 0; } };\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "export const g = (x) => 'onderhoud' in x;\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "export const g = (x) => x['naam'];\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "export const g = (x, id) => x.startsWith(`Toets: voorstel ${id} Rollen en wie wat ziet`);\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "export const g = (x, n) => x.includes(`loopt af op ${n} en dit is een lange melding over het voorstel`);\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "export const o = { onderhoud: 1 };\nexport const g = (x) => x.onderhoud;\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "export const s = (a) => [kies('Open vragen', a), kies(a, a, 'Besluiten')];\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "export const s = (text) => sectie(text, 'Open vragen');\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "gebouwd",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "geparkeerd",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "goedgekeurd",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "loopt af op ",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "naam",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "onderhoud",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "open",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "vervallen",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "voorstel",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "werkmapNegeer",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-forms.test.ts",
+      "text": "x['naam']",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-regenerate.test.ts",
+      "text": "--alle",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-regenerate.test.ts",
+      "text": "../rails/schaduw-kit.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/parser-keywords-regenerate.test.ts",
+      "text": ": Dutch parser literal \"Toets:\\\\s*(\\\\S+)\" is not in ",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-regenerate.test.ts",
+      "text": ": Dutch parser literal \"Toets:\\\\s*(voorstel)\" is not in ",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-regenerate.test.ts",
+      "text": "Nu",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-regenerate.test.ts",
+      "text": "Toets:",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-regenerate.test.ts",
+      "text": "export const T = /^Toets:/;\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-regenerate.test.ts",
+      "text": "export const T = /^Toets:\\s*(\\S+)/;\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-regenerate.test.ts",
+      "text": "export const T = /^Toets:\\s*(voorstel)/;\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-regenerate.test.ts",
+      "text": "export const f = (a) => a.startsWith('--alle');\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-regenerate.test.ts",
+      "text": "export const f = (a) => a.startsWith('--alle');\nexport const T = /^Toets:/;\nexport const G = /^voorstel/;\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-regenerate.test.ts",
+      "text": "export const g = (r) => r.endsWith('voorstel');\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-regenerate.test.ts",
+      "text": "export const melding = 'Toets: ontbreekt';\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-regenerate.test.ts",
+      "text": "export const melding = 'Toets: ontbreekt';\n// Toets: in a comment\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-regenerate.test.ts",
+      "text": "export const ok = (r) => r.startsWith('Toets:');\n",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-regenerate.test.ts",
+      "text": "voorstel",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords-shared.test.ts",
+      "text": "../rails/schaduw-kit.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/parser-keywords-shared.test.ts",
+      "text": "INSTELLINGEN_ONLEESBAAR",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords.test.ts",
+      "text": "../rails/schaduw-kit.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/parser-keywords.test.ts",
+      "text": "Herzien",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords.test.ts",
+      "text": "Toets:",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords.test.ts",
+      "text": "english-conversion-tools/AC-18: a new /^Toets:/ regex is red until it is listed",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords.test.ts",
+      "text": "english-conversion-tools/AC-18: startsWith('Herzien') is red until it is listed",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords.test.ts",
+      "text": "goedgekeurd",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords.test.ts",
+      "text": "keywords-herzien.json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/parser-keywords.test.ts",
+      "text": "keywords-toets.json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/parser-keywords.test.ts",
+      "text": "rails/hooks/lib/parser.mjs: Dutch parser literal \"Toets:\" listed but no longer in rails/hooks/lib/parser.mjs",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/parser-keywords.test.ts",
+      "text": "voorstel",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/pnpm-installeer.test.ts",
+      "text": "' --modus setup",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/pnpm-installeer.test.ts",
+      "text": "--modus",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/pnpm-installeer.test.ts",
+      "text": "node pnpm-installeer.mjs --modus werkmap",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/pnpm-installeer.test.ts",
+      "text": "pnpm-sandbox/AC-2: pnpm-installeer.mjs --modus werkmap installs the fixture project: status 0 and node_modules/.modules.yaml",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/pnpm-installeer.test.ts",
+      "text": "pnpm-sandbox/AC-3: pnpm install with the environment of werkmap but without XDG_RUNTIME_DIR fails in the cage (ADR 0110)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/pnpm-installeer.test.ts",
+      "text": "pnpm-sandbox/AC-4: werkmap gives the arguments and environment of worktree-install",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/pnpm-installeer.test.ts",
+      "text": "pnpm-sandbox/AC-8: stdioVoor(true) inherits everything, stdioVoor(false) routes stdout and stderr through the module",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/pnpm-installeer.test.ts",
+      "text": "werkmap",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/pr-merge-omvang-steekproef.test.ts",
+      "text": "niet-kritiek",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/pr-merge-omvang-steekproef.test.ts",
+      "text": "open",
+      "class": "other-track",
+      "owner": "api-contracts"
+    },
+    {
+      "file": "test/scripts/pr-merge-padtabel.test.ts",
+      "text": "eigenaar",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/pr-merge-padtabel.test.ts",
+      "text": "open",
+      "class": "other-track",
+      "owner": "api-contracts"
+    },
+    {
+      "file": "test/scripts/pr-merge-samenvoegen.test.ts",
+      "text": "REDEN_GEEN_REVIEW",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/pr-merge-samenvoegen.test.ts",
+      "text": "REDEN_ONLEESBAAR",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/pr-merge-samenvoegen.test.ts",
+      "text": "agent-samenvoegen/AC-2: %s is made protected by a row with besluit-pr or schrijven voorReview",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/pr-merge-samenvoegen.test.ts",
+      "text": "agent-samenvoegen/AC-2: a row with only eigenaar or gate does not make a path protected",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/pr-merge-samenvoegen.test.ts",
+      "text": "agent-samenvoegen/AC-3: a row with besluit-pr makes the path protected, without the row it is free",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/pr-merge-samenvoegen.test.ts",
+      "text": "agent-samenvoegen/AC-3: a row with schrijven voorReview makes the path protected",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/pr-merge-samenvoegen.test.ts",
+      "text": "beschermdPad",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/pr-merge-samenvoegen.test.ts",
+      "text": "beschermdPad is an export of scripts/kit/pr-merge.mjs",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/pr-merge-samenvoegen.test.ts",
+      "text": "besluit-pr",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/pr-merge-samenvoegen.test.ts",
+      "text": "eigenaar",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/pr-merge-samenvoegen.test.ts",
+      "text": "niet-kritiek",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/pr-merge-samenvoegen.test.ts",
+      "text": "onderhoud",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/pr-merge-samenvoegen.test.ts",
+      "text": "open",
+      "class": "other-track",
+      "owner": "api-contracts"
+    },
+    {
+      "file": "test/scripts/pr-merge-samenvoegen.test.ts",
+      "text": "src/web/eigen/**",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/pr-merge-samenvoegen.test.ts",
+      "text": "src/web/eigen/x.tsx",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/pr-merge-samenvoegen.test.ts",
+      "text": "src/web/eigenaar/**",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/pr-merge-samenvoegen.test.ts",
+      "text": "src/web/eigenaar/x.tsx",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/pr-merge-samenvoegen.test.ts",
+      "text": "src/web/instellingen/**",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/pr-merge-samenvoegen.test.ts",
+      "text": "src/web/instellingen/x.tsx",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/pr-merge-samenvoegen.test.ts",
+      "text": "voorReview",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/pr-merge.test.ts",
+      "text": "eigenaar",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/pr-merge.test.ts",
+      "text": "leerlus-bewijs/AC-4 pr:merge does not read the Lesson section",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/pr-merge.test.ts",
+      "text": "leerlus-bewijs/AC-4: evidence with a test path: no reason",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/pr-merge.test.ts",
+      "text": "leerlus-bewijs/AC-4: no test: in the description no longer gives a reason",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/pr-merge.test.ts",
+      "text": "niet-kritiek",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/pr-merge.test.ts",
+      "text": "open",
+      "class": "other-track",
+      "owner": "api-contracts"
+    },
+    {
+      "file": "test/scripts/pr-verify-diagnostics.test.ts",
+      "text": "open",
+      "class": "other-track",
+      "owner": "api-contracts"
+    },
+    {
+      "file": "test/scripts/pr-verify-merged.test.ts",
+      "text": "--zonder-werkmap",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/pr-verify-merged.test.ts",
+      "text": "ci-bewijs/AC-8: a closed, unmerged PR keeps the existing mismatch message",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/pr-verify-merged.test.ts",
+      "text": "ci-bewijs/AC-8: a merged PR stops with exit 1 and a message with \"merged\", the merge SHA and origin/main",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/pr-verify-merged.test.ts",
+      "text": "ci-bewijs/AC-8: an open PR with a different head keeps the existing mismatch message",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/pr-verify-merged.test.ts",
+      "text": "ci-bewijs/AC-8: merged comes before the head comparison, even if the PR head differs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/pr-verify-merged.test.ts",
+      "text": "open",
+      "class": "other-track",
+      "owner": "api-contracts"
+    },
+    {
+      "file": "test/scripts/pr-verify-rood.test.ts",
+      "text": "ci-bewijs/AC-7: roodMelding(12) refers to the log command for that PR",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/pr-verify-rood.test.ts",
+      "text": "roodMelding",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/pr-verify-shadow.test.ts",
+      "text": "open",
+      "class": "other-track",
+      "owner": "api-contracts"
+    },
+    {
+      "file": "test/scripts/pr-verify-shadow.test.ts",
+      "text": "schaduw: ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/pr-verify-shadow.test.ts",
+      "text": "schaduw: a: x",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/pr-verify-shadow.test.ts",
+      "text": "schaduw: b: y",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/pr-verify-shadow.test.ts",
+      "text": "schaduw: old: stale",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/pr-verify-werkmap.test.ts",
+      "text": "../buiten.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/pr-verify-werkmap.test.ts",
+      "text": "?? src/nieuw.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/pr-verify-werkmap.test.ts",
+      "text": "an extended list in the worktree version ($naam) is ignored",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/pr-verify-werkmap.test.ts",
+      "text": "onbekendeWerkmapBestanden: a directory prefix matches at the directory boundary",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/pr-verify-werkmap.test.ts",
+      "text": "onbekendeWerkmapBestanden: everything else refuses",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/pr-verify-werkmap.test.ts",
+      "text": "onbekendeWerkmapBestanden: untracked under the list does not count",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/pr-verify-werkmap.test.ts",
+      "text": "pr-verify-werkmap-",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/pr-verify-werkmap.test.ts",
+      "text": "src/nieuw.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/pr-verify-werkmap.test.ts",
+      "text": "unreadable or invalid ($naam): empty list",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/pr-verify-werkmap.test.ts",
+      "text": "werkmapNegeer",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/pr-verify-werkmap.test.ts",
+      "text": "werkmapNegeer: the list comes from origin/main, never from the worktree",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/pr-verify-werkmap.test.ts",
+      "text": "{\"werkmapNegeer\":\".claude/launch.json\"}",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/pr-verify-werkmap.test.ts",
+      "text": "{\"werkmapNegeer\":[",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/pr-verify-werkmap.test.ts",
+      "text": "{\"werkmapNegeer\":[1,null]}",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/proef-fixture.ts",
+      "text": "    \"AGENTS.md\": { \"besluit\": \"eigenaar\" },",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/proef-fixture.ts",
+      "text": "    \"src/**\": { \"besluit\": \"agent\" }",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/proef-fixture.ts",
+      "text": "  \"goedkeurders\": [\"bramlambertjansen\"]",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/proef-fixture.ts",
+      "text": "  \"onderhoud\": { \"repository\": \"BramLambertJansen/template\" },",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/proef-fixture.ts",
+      "text": "  \"paden\": {",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/proef-fixture.ts",
+      "text": "const code = await draaiProef(bron, JSON.parse(scripts), opties);",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/proef-fixture.ts",
+      "text": "const opties = { bewaar: vlaggen.includes(\"--bewaar\"), genereer };",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/proef-fixture.ts",
+      "text": "import { draaiProef } from ",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/proef-fixture.ts",
+      "text": "scripts/kit/draai-proef.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/proef-fixture.ts",
+      "text": "scripts/kit/proef-kopie.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/proef-kopie.test.ts",
+      "text": "  eerste: (process.env.PATH ?? \"\").split(path.delimiter)[0],",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/proef-kopie.test.ts",
+      "text": " does not import from ./proef-kopie.mjs",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/proef-kopie.test.ts",
+      "text": "%s imports kopie and script from ./proef-kopie.mjs and does not define them itself",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/proef-kopie.test.ts",
+      "text": "); console.log(['kopie','script','ruimOp','bijSignaal'].map((n) => typeof m[n]).join());",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/proef-kopie.test.ts",
+      "text": "./proef-fixture",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/proef-kopie.test.ts",
+      "text": "app-init-proef-",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/proef-kopie.test.ts",
+      "text": "app-init-proef-x",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/proef-kopie.test.ts",
+      "text": "basis",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/proef-kopie.test.ts",
+      "text": "basis has the HEAD of the source as parent; the package.json history of the source is reachable",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/proef-kopie.test.ts",
+      "text": "bijSignaal",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/proef-kopie.test.ts",
+      "text": "check-new-resource.mjs uses draaiProef from ./draai-proef.mjs and does not define kopie and script",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/proef-kopie.test.ts",
+      "text": "console.log(\"RESULT:\" + (await ruimOp(pad, prefix)));",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/proef-kopie.test.ts",
+      "text": "const [pad, prefix] = process.argv.slice(2);",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/proef-kopie.test.ts",
+      "text": "const doel = mkdtempSync(path.join(tmpdir(), 'new-resource-'));",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/proef-kopie.test.ts",
+      "text": "const s = bijSignaal('new-resource-', false);",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/proef-kopie.test.ts",
+      "text": "const s = bijSignaal('new-resource-', true);",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/proef-kopie.test.ts",
+      "text": "draai-proef.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/proef-kopie.test.ts",
+      "text": "een-proefkopie/AC-13: exports kopie, script and ruimOp and does nothing on import",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/proef-kopie.test.ts",
+      "text": "een-proefkopie/AC-13: shared by both checks",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/proef-kopie.test.ts",
+      "text": "een-proefkopie/AC-8: GIT_DIR and GIT_INDEX_FILE to the source: the source gets no commit and no changed index",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/proef-kopie.test.ts",
+      "text": "een-proefkopie/AC-8: with prefix new-resource- it refuses a path with prefix app-init-proef- and removes nothing",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/proef-kopie.test.ts",
+      "text": "import { bijSignaal, ruimOp } from ",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/proef-kopie.test.ts",
+      "text": "node_modules is a symlink to that of the source; the git state is basis on main with origin/main on it",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/proef-kopie.test.ts",
+      "text": "s.zet(doel);",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/proef-kopie.test.ts",
+      "text": "scripts/kit/draai-proef.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/proef-kopie.test.ts",
+      "text": "writeFileSync(path.join(doel, 'file'), 'x');",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/ratchet-modules-los.test.ts",
+      "text": "ac-toets",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ratchet-modules-los.test.ts",
+      "text": "acToetsUitGit",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ratchet-modules-los.test.ts",
+      "text": "basis",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ratchet-modules-los.test.ts",
+      "text": "geldigeToets",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ratchet-modules-los.test.ts",
+      "text": "onderdrukkingenUitGit",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ratchet-modules-los.test.ts",
+      "text": "schaduw",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ratchet-modules-los.test.ts",
+      "text": "schaduwmodus/AC-14: schaduw.mjs run on its own gives exit 1 and names pnpm ratchet and schaduw",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ratchet-modules-los.test.ts",
+      "text": "scripts/kit/schaduw.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/rename-map.test.ts",
+      "text": "- R-WERK-1 → R-WORK-1",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/rename-map.test.ts",
+      "text": "- R-WERK-2 → R-WORK-2",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/rename-map.test.ts",
+      "text": "../rails/schaduw-kit.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/rename-map.test.ts",
+      "text": "FASE>PHASE",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/rename-map.test.ts",
+      "text": "LAAG>LAYER",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/rename-map.test.ts",
+      "text": "R-WERK-1",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/rename-map.test.ts",
+      "text": "R-WERK-2",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/rename-map.test.ts",
+      "text": "ROL>ROLE",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/rename-map.test.ts",
+      "text": "UIT>EXC",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/rename-map.test.ts",
+      "text": "WERK",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/rename-map.test.ts",
+      "text": "WERK>WORK",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/rename-map.test.ts",
+      "text": "scripts/kit/rename-map.mjs does not exist yet (spec english-conversion-tools deel A)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/reviewpakket.test.ts",
+      "text": "--basis",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/reviewpakket.test.ts",
+      "text": "--sinds",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/reviewpakket.test.ts",
+      "text": "agents-leveren/AC-16: --sinds gives a fix package with only the commits after it",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/reviewpakket.test.ts",
+      "text": "agents-leveren/AC-17: --sinds with a sha that is no ancestor of HEAD",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ruleset-controle.test.ts",
+      "text": " missing: INSTELLINGEN_ONLEESBAAR, no MERGE_METHODEN",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ruleset-controle.test.ts",
+      "text": "GEEN_RULESET",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ruleset-controle.test.ts",
+      "text": "INSTELLINGEN_ONLEESBAAR",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ruleset-controle.test.ts",
+      "text": "MERGE_METHODEN",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ruleset-controle.test.ts",
+      "text": "RULESETS_NIET_BESCHIKBAAR",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ruleset-controle.test.ts",
+      "text": "RULESETS_NIET_BESCHIKBAAR and GEEN_RULESET",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ruleset-controle.test.ts",
+      "text": "RULESET_NIET_ACTIEF",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ruleset-controle.test.ts",
+      "text": "RULESET_ONLEESBAAR",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ruleset-controle.test.ts",
+      "text": "RULESET_ONLEESBAAR and the precedence rule",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ruleset-controle.test.ts",
+      "text": "SHA_PINNING_ONBEKEND",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ruleset-controle.test.ts",
+      "text": "WORKFLOW_RECHTEN",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ruleset-controle.test.ts",
+      "text": "nieuwe-app-script/AC-19 $naam gives exactly $code",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/ruleset-controle.test.ts",
+      "text": "nieuwe-app-script/AC-19 a gh that fails or gives no JSON yields an ONLEESBAAR code and no exception",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ruleset-controle.test.ts",
+      "text": "nieuwe-app-script/AC-19 a ruleset equal to the payload of scripts/github-ruleset.sh gives an empty list",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ruleset-controle.test.ts",
+      "text": "nieuwe-app-script/AC-19 an extra ruleset main of an organization and extra fields do not change the outcome",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ruleset-controle.test.ts",
+      "text": "nieuwe-app-script/AC-19 an org ruleset main whose detail is missing is not even fetched",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ruleset-controle.test.ts",
+      "text": "nieuwe-app-script/AC-19 another list requiredChecks gives CHECKS with the missing name",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ruleset-controle.test.ts",
+      "text": "nieuwe-app-script/AC-19 deviations in different codes each give their code, once",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ruleset-controle.test.ts",
+      "text": "nieuwe-app-script/AC-19 every gh call starts with api and contains no -X, --method, --input, -f, -F or --field",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ruleset-controle.test.ts",
+      "text": "nieuwe-app-script/AC-19 no details contain a value from an answer",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ruleset-controle.test.ts",
+      "text": "nieuwe-app-script/AC-19 settings equal to playbook 6.2 give an empty list",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ruleset-controle.test.ts",
+      "text": "nieuwe-app-script/AC-19 the healthy ruleset really contains the checks from requiredChecks (the expectation is the real payload)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ruleset-controle.test.ts",
+      "text": "nieuwe-app-script/AC-19 the helper builds a ruleset answer with id and current_user_can_bypass never",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ruleset-controle.test.ts",
+      "text": "nieuwe-app-script/AC-19 the module exports controleerRuleset and controleerInstellingen",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ruleset-controle.test.ts",
+      "text": "nieuwe-app-script/AC-19 the module has only static imports with prefix node: and no dynamic import()",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ruleset-controle.test.ts",
+      "text": "nieuwe-app-script/AC-19 two deviations in different codes give both codes, each once",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ruleset-controle.test.ts",
+      "text": "nieuwe-app-script/AC-19: controleerInstellingen",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ruleset-controle.test.ts",
+      "text": "nieuwe-app-script/AC-19: controleerRuleset",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ruleset-controle.test.ts",
+      "text": "nieuwe-app-script/AC-19: read only, without exception, only node: imports",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ruleset-controle.test.ts",
+      "text": "scripts/kit/ruleset-controle.mjs does not exist: the developer builds it (spec nieuwe-app-script, build step 2)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/ruleset-controle.test.ts",
+      "text": "sha_pinning_required missing: only SHA_PINNING_ONBEKEND",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/runner-gen-diensten.test.ts",
+      "text": "--sta-wijzigingen-toe",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/runner-gen-volgorde.test.ts",
+      "text": "--sta-wijzigingen-toe",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/runner-guard.test.ts",
+      "text": "--sta-wijzigingen-toe",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/runner-guard.test.ts",
+      "text": "--sta-wijzigingen-toe: committed change goes past the guard",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/runner-host-files.test.ts",
+      "text": "--sta-wijzigingen-toe",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/runner-inputs.test.ts",
+      "text": "--sta-wijzigingen-toe",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/runner-trusted-base-bypass.test.ts",
+      "text": "--sta-wijzigingen",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/runner-trusted-base-bypass.test.ts",
+      "text": "4f. with $naam the config check does not run: a global insteadOf still does not change the behavior",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/runner-trusted-base.test.ts",
+      "text": "--sta-wijzigingen-toe",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/runner-trusted-base.test.ts",
+      "text": "src/nieuw.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/runner.test.ts",
+      "text": "--sta-wijzigingen-toe",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
+      "text": "adr-herzien",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
+      "text": "adrHerzienViolations",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
+      "text": "de naam staat ook in docs/specs/archief/; een naam komt niet terug (ADR 0080)",
+      "class": "quote"
+    },
+    {
+      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
+      "text": "docs/specs/archief/",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
+      "text": "docs:adr-herzien:<A>:<B>",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
+      "text": "document-status-lokaal",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
+      "text": "draaiChecker",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
+      "text": "een naam komt niet terug",
+      "class": "quote"
+    },
+    {
+      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
+      "text": "eigenaar",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
+      "text": "from './adr-herzien.mjs'",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
+      "text": "if: needs.diff-guard.outputs.agent-merge == 'ja'",
+      "class": "quote"
+    },
+    {
+      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
+      "text": "leerpunt-bewijs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
+      "text": "leesModus",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
+      "text": "mode eigenaar",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
+      "text": "niet-kritiek",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
+      "text": "open",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
+      "text": "templateregime/AC-9: check-docs.mjs no longer exports or uses adrHerzienViolations",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
+      "text": "templateregime/AC-9: the archive name rule (\"een naam komt niet terug\", ADR 0080) is gone from check-docs",
+      "class": "quote"
+    },
+    {
+      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
+      "text": "test/hooks/rolhek.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
+      "text": "test/rails/adr-herzien.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
+      "text": "test/rails/archief-guard.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
+      "text": "test/rails/document-status-lokaal-config.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
+      "text": "test/scripts/document-status-lokaal.test.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/snapshot-cloudroute.test.ts",
+      "text": "--van-pr",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/snapshot-cloudroute.test.ts",
+      "text": "--van-pr <nr> goes to the cut script, without runner",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/snapshot-cloudroute.test.ts",
+      "text": "../../scripts/kit/snapshot-van-ci.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/snapshot-cloudroute.test.ts",
+      "text": "<<< snapshot-van-ci eind db/schema.snapshot.sql\\n",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/snapshot-cloudroute.test.ts",
+      "text": "<<< snapshot-van-ci eind src/api/db/schema.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/snapshot-cloudroute.test.ts",
+      "text": "<<< snapshot-van-ci eind src/api/db/schema.ts\\n",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/snapshot-cloudroute.test.ts",
+      "text": ">>> snapshot-van-ci",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/snapshot-cloudroute.test.ts",
+      "text": ">>> snapshot-van-ci begin db/schema.snapshot.sql sha256=",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/snapshot-cloudroute.test.ts",
+      "text": ">>> snapshot-van-ci begin src/api/db/schema.ts sha256=",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/snapshot-cloudroute.test.ts",
+      "text": "pnpm db:generate --van-pr",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/snapshot-cloudroute.test.ts",
+      "text": "pnpm db:generate --van-pr <nr>",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/snapshot-cloudroute.test.ts",
+      "text": "scripts/kit/snapshot-van-ci.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/snapshot-cloudroute.test.ts",
+      "text": "snapshot-van-ci",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/snapshot-van-ci.test.ts",
+      "text": "../../scripts/kit/snapshot-van-ci.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/snapshot-van-ci.test.ts",
+      "text": ".github/workflows/leerpunt.yml",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/snapshot-van-ci.test.ts",
+      "text": "<<< snapshot-van-ci eind ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/snapshot-van-ci.test.ts",
+      "text": ">>> snapshot-van-ci begin ",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/snapshot-van-ci.test.ts",
+      "text": "Usage: pnpm db:generate --van-pr <nummer>",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/snapshot-van-ci.test.ts",
+      "text": "leerpunt",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/snapshot-van-ci.test.ts",
+      "text": "lesson #1079/#1047: schrijfSnapshot",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/snapshot-van-ci.test.ts",
+      "text": "open",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/snapshot-van-ci.test.ts",
+      "text": "snapshot-van-ci-",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/template-release-kit.ts",
+      "text": "onderhoudVan does not throw on an invalid shape",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/template-release.test.ts",
+      "text": "--datum",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/template-release.test.ts",
+      "text": ".kit/schaduw.json",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/template-release.test.ts",
+      "text": "an onderhoud with an invalid shape",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/template-release.test.ts",
+      "text": "release-versie/AC-1 via releasesUit: the messages for an invalid list",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/template-release.test.ts",
+      "text": "run in an app (no onderhoud)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/template-release.test.ts",
+      "text": "schaduwmodus/AC-10: with a check in .kit/schaduw.json it refuses without changing anything; with [] the release goes through",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/template-release.test.ts",
+      "text": "schaduwmodus/AC-18: with %s in .kit/schaduw.json it refuses and everything stays unchanged",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/template-release.test.ts",
+      "text": "template-release/AC-2: all five kinds come in the fixed order, without --datum with the date of today",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/template-release.test.ts",
+      "text": "template-release/AC-2: releasesUit on the new list gives 0.3.0 with exactly the note of a first",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/template-release.test.ts",
+      "text": "template-release/AC-2: releasesUit reads releases and notes",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/template-release.test.ts",
+      "text": "template-release/AC-3: $naam",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/template-release.test.ts",
+      "text": "✗ template:release: .kit/schaduw.json holds 2 check(s) (trial, second); an app gets no check in shadow, take the decision first (ADR 0106 point 8)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/template-release.test.ts",
+      "text": "✗ template:release: .kit/schaduw.json is no JSON list; fix the registry before the release (ADR 0106 point 8)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/template-repo-app-init.test.ts",
+      "text": "  \"goedkeurders\": [\"bramlambertjansen\"]\n",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/template-repo-app-init.test.ts",
+      "text": "  \"merge\": \"niet-kritiek\",\n",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/template-repo-app-init.test.ts",
+      "text": "  \"onderhoud\": { \"repository\": \"",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/template-repo-app-init.test.ts",
+      "text": "  \"paden\"",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/template-repo-app-init.test.ts",
+      "text": "  \"paden\": {\n    \"AGENTS.md\": { \"besluit\": \"eigenaar\" },\n    \"src/**\": { \"besluit\": \"agent\" }\n  },\n",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/template-repo-app-init.test.ts",
+      "text": "  \"template\": { \"repository\": \"no-owner\" },\n  \"paden\"",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/template-repo-app-init.test.ts",
+      "text": "onderhoud",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/template-repo-app-init.test.ts",
+      "text": "template-repo/AC-9: an app (only template, no onderhoud) leaves gates.json alone and names template.repository in the README",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/template-repo-app-init.test.ts",
+      "text": "template-repo/AC-9: an onderhoud line for another repo than template.repository gives the existing error",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/template-repo-app-init.test.ts",
+      "text": "template-repo/AC-9: the template line stays, the onderhoud line with the same repo goes, the rest is byte for byte equal",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/template-repo-app-init.test.ts",
+      "text": "template-repo/AC-9: with --owner the template line stays and goedkeurders follows the handle",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/template-repo-app-init.test.ts",
+      "text": "template-repo/AC-9: without template and without onderhoud it stops too, with and without --owner",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/template-repo-check-core.test.ts",
+      "text": "acme/sjabloon",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/template-repo-check-core.test.ts",
+      "text": "check-core: off in the template itself (onderhoud.repository, ADR 0040)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/template-repo-check-core.test.ts",
+      "text": "https://github.com/acme/sjabloon.git",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/template-repo-check-core.test.ts",
+      "text": "template-repo/AC-7: $naam throws",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/template-repo-check-core.test.ts",
+      "text": "template-repo/AC-7: a fork gets its own URL, also next to an onderhoud line",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/template-repo-check-core.test.ts",
+      "text": "template-repo/AC-7: an app $naam is red with message and annotation, without fetching anything",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/template-repo-check-core.test.ts",
+      "text": "template-repo/AC-7: an app with template but without onderhoud is not off (REPO equal to template.repository)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/template-repo-check-core.test.ts",
+      "text": "template-repo/AC-7: an app with template but without onderhoud is not the template (the check stays on)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/template-repo-check-core.test.ts",
+      "text": "template-repo/AC-7: in the template (onderhoud equal to REPO) it stays off, also without a template key",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/template-repo-check-core.test.ts",
+      "text": "template-repo/AC-7: isTemplateRepo stays on onderhoud",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/template-repo-check-core.test.ts",
+      "text": "template-repo/AC-7: onderhoud alone is no source for the URL",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/template-repo-check-core.test.ts",
+      "text": "template-repo/AC-7: onderhoud equal to REPO → off, also without a valid template key",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/template-repo-check-core.test.ts",
+      "text": "with only an onderhoud line for another repo",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/template-status-vooraf.test.ts",
+      "text": "- Eerst in een eigen PR: zet SLEUTEL-0.4.0.",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/scripts/template-status-vooraf.test.ts",
+      "text": "Eerst in een eigen\n  PR: zet SLEUTEL-0.4.0.",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/scripts/template-status-vooraf.test.ts",
+      "text": "Voeg eerst in een eigen PR SLEUTEL-0.3.0 toe aan .claude/gates.json.",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/scripts/template-status-vooraf.test.ts",
+      "text": "lesson #808: template:status puts a note \"eerst in een eigen PR\" before the merge",
+      "class": "parsed-dutch"
+    },
+    {
+      "file": "test/scripts/template-status.test.ts",
+      "text": " is missing locally; fetch the tags (step 1 of \"Een template-update binnenhalen\") or wait for the owner's tag.",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/template-status.test.ts",
+      "text": "onderhoud",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/template-status.test.ts",
+      "text": "template-release/AC-8: with \"onderhoud\": \"broken\" the error line with the message of onderhoudVan",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/toolchain-cloudoorzaak.test.ts",
+      "text": "cloud-toolchain-zelfherstel/AC-11 feiten.mjs passes cloud from CLAUDE_CODE_REMOTE",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/toolchain-cloudoorzaak.test.ts",
+      "text": "cloud-toolchain-zelfherstel/AC-11 without (or with cloud: false) the text from before the spec: $naam",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/toolchain-cloudoorzaak.test.ts",
+      "text": "feiten-cloud-",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/toolchain-cloudoorzaak.test.ts",
+      "text": "lesson #1087 a too old $naam in the cloud names mise exec next to the new session",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/toolchain-cloudoorzaak.test.ts",
+      "text": "scripts/kit/feiten.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/toolchain.test.ts",
+      "text": "$naam",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/toolchain.test.ts",
+      "text": "feiten-",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/toolchain.test.ts",
+      "text": "incomplete install ($naam): status 1, readable line, no stack trace",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/toolchain.test.ts",
+      "text": "main checkout ($naam): every repair stays bootstrap/cloud-setup, never the worktree script",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/toolchain.test.ts",
+      "text": "pin missing next to missing node_modules ($naam): both reported, pin with bootstrap",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/toolchain.test.ts",
+      "text": "scripts/kit/feiten.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/toolchain.test.ts",
+      "text": "scripts/kit/feiten.mjs precheck",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/toolchain.test.ts",
+      "text": "without node_modules in $naam: the repair fits the checkout (AC-12)",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/update-herstel-check-core.test.ts",
+      "text": "docs/template/adr/0001-voorbeeld.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/update-herstel-check-core.test.ts",
+      "text": "src/core/eigen.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/update-herstel-check-core.test.ts",
+      "text": "update-herstel-",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/update-herstel-check-core.test.ts",
+      "text": "update-herstel/AC-1: restoring during the conflict resolution, before the merge commit, is green",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/update-herstel-check-core.test.ts",
+      "text": "update-herstel/AC-1: restoring with git commit --amend on the merge commit is green",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/update-herstel-check-core.test.ts",
+      "text": "update-herstel/AC-1: the own changes of the app outside the zones stay after the restore",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/update-herstel-check-core.test.ts",
+      "text": "update-herstel/AC-2: a separate repair commit after the merge is red, on the repair commit itself (both zones)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/update-herstel-check-core.test.ts",
+      "text": "update-herstel/AC-2: the merge commit with own zones is also red without the repair (the reason for the repair step)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/update-herstel-check-core.test.ts",
+      "text": "update-herstel/AC-2: without --no-overlay the own file stays in the zone and check-core is red",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/update-herstel-check-core.test.ts",
+      "text": "update-herstel/check-core: restoring zones during a template update",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/veld-module.test.ts",
+      "text": "leerpunt",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/veld-module.test.ts",
+      "text": "leerpunt.mjs exports veld",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/veld-module.test.ts",
+      "text": "leerpunt.mjs still exports veld, and it behaves the same",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/veld-module.test.ts",
+      "text": "merge-door",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/veld-module.test.ts",
+      "text": "meting-trend",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/veld-module.test.ts",
+      "text": "nieuwe-app.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/veld-module.test.ts",
+      "text": "nieuwe-app.mjs keeps its own veld and does not import the shared module",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/veld-module.test.ts",
+      "text": "no script under scripts/kit defines its own veld, except nieuwe-app.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/veld-module.test.ts",
+      "text": "open point D #1316: shared veld() behavior",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/veld-module.test.ts",
+      "text": "recept-rolhek",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/veld-module.test.ts",
+      "text": "scripts/kit/leerpunt.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/veld-module.test.ts",
+      "text": "scripts/kit/nieuwe-app.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/veld-module.test.ts",
+      "text": "snapshot-van-ci",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/veld-module.test.ts",
+      "text": "zonder-prompt",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/vitest-workers.test.ts",
+      "text": "../../scripts/kit/geheugen.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/vitest-workers.test.ts",
+      "text": "GATE_WEINIG_GEHEUGEN",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/vitest-workers.test.ts",
+      "text": "vitestWorkers beperkt=$beperkt cpus=$cpus gives $verwacht",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/woordtabel-module.test.ts",
+      "text": "feiten.mjs uses canonical",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/woordtabel-module.test.ts",
+      "text": "open point D #1316: shared word-table loader",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/woordtabel-module.test.ts",
+      "text": "pnpm-installeer.mjs and feiten.mjs use dutchFlags",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/woordtabel-module.test.ts",
+      "text": "scripts/kit/feiten.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/worktree-install.test.ts",
+      "text": "changed %s is in gewijzigd",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/worktree-install.test.ts",
+      "text": "deleted %s is in gewijzigd",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/worktree-install.test.ts",
+      "text": "gewijzigd",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/worktree-install.test.ts",
+      "text": "melding",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/worktree-install.test.ts",
+      "text": "node_modules is a real $naam: pnpm install --frozen-lockfile is called",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/worktree-install.test.ts",
+      "text": "pnpm-lock.yaml changed but hidden with %s: is in gewijzigd",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/worktree-install.test.ts",
+      "text": "staged change of pnpm-lock.yaml is in gewijzigd",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/worktree-install.test.ts",
+      "text": "untracked %s (not in HEAD) is in gewijzigd",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/worktree-install.test.ts",
+      "text": "weigeren",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/worktree-install.test.ts",
+      "text": "werkmap",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/worktree-install.test.ts",
+      "text": "worktreeInstallBesluit",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/worktree-install.test.ts",
+      "text": "worktreeInstallFeiten",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/scripts/worktree-install.test.ts",
+      "text": "worktreeInstallFeiten (real git fixture)",
+      "class": "other-track",
+      "owner": "phase-7"
+    }
+  ],
+  "deferred": []
+}

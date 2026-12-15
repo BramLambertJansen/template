@@ -23,14 +23,14 @@ function schrijf(dir: string, pad: string, inhoud: string) {
 function maakRepo(metOngetrackt: boolean) {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'ongetrackt-'));
   git(dir, 'init', '-q');
-  schrijf(dir, 'README.md', 'basis\n');
+  schrijf(dir, 'README.md', 'base\n');
   git(dir, 'add', 'README.md');
   git(dir, 'commit', '-q', '-m', 'init');
   if (metOngetrackt) {
-    schrijf(dir, TELT[0] ?? '', '# Spec x\n\n## Acceptatiecriteria\n\n- AC-1: iets.\n');
+    schrijf(dir, TELT[0] ?? '', '# Spec x\n\n## Acceptance criteria\n\n- AC-1: something.\n');
     schrijf(dir, TELT[1] ?? '', '# ADR 9999\n');
     schrijf(dir, TELT[2] ?? '', "import { test } from 'vitest';\ntest('x', () => {});\n");
-    for (const pad of TELT_NIET) schrijf(dir, pad, 'niets\n');
+    for (const pad of TELT_NIET) schrijf(dir, pad, 'nothing\n');
   }
   return dir;
 }
@@ -48,11 +48,11 @@ describe('ongetrackt-melding', () => {
     if (dir) rmSync(dir, { recursive: true, force: true });
   });
 
-  test('ratchet meldingen heeft de sleutel ongetrackt', () => {
+  test('ratchet meldingen has the key ongetrackt', () => {
     expect(Object.keys(meldingen)).toContain('ongetrackt');
   });
 
-  test('ratchet: één melding met ongetrackt, elk telend pad en git add; niet-tellende bestanden niet', async () => {
+  test('ratchet: one notice with untracked, every counted path and git add; files that do not count are left out', async () => {
     dir = maakRepo(true);
     process.chdir(dir);
     expect(Object.keys(meldingen)).toContain('ongetrackt');
@@ -69,7 +69,7 @@ describe('ongetrackt-melding', () => {
     for (const pad of TELT_NIET) expect(melding).not.toContain(pad);
   });
 
-  test('ratchet: zonder ongetrackte telbestanden een lege lijst', async () => {
+  test('ratchet: without untracked counted files an empty list', async () => {
     dir = maakRepo(false);
     process.chdir(dir);
     expect(Object.keys(meldingen)).toContain('ongetrackt');
@@ -79,7 +79,7 @@ describe('ongetrackt-melding', () => {
     expect(await run?.()).toStrictEqual([]);
   });
 
-  test('feiten specs: een regel met ongetrackt, de paden en git add; niet-tellende bestanden niet', () => {
+  test('feiten specs: one line with untracked, the paths and git add; files that do not count are left out', () => {
     dir = maakRepo(true);
 
     const r = spawnSync('node', [FEITEN, 'specs'], { cwd: dir, encoding: 'utf8' });
@@ -95,11 +95,11 @@ describe('ongetrackt-melding', () => {
     expect(r.stdout).not.toContain('untracked');
   });
 
-  test('ratchet: genegeerde bestanden niet, paden met een spatie wel; na tien paden ingekort', async () => {
+  test('ratchet: ignored files left out, paths with a space included; shortened after ten paths', async () => {
     dir = maakRepo(false);
     schrijf(dir, '.gitignore', 'genegeerd/\n');
     schrijf(dir, 'genegeerd/x.test.ts', 'x\n');
-    schrijf(dir, 'test/scripts/met spatie.test.ts', 'x\n');
+    schrijf(dir, 'test/scripts/has space.test.ts', 'x\n');
     for (let i = 0; i < 11; i += 1) schrijf(dir, `test/scripts/n${String(i).padStart(2, '0')}.test.ts`, 'x\n');
     process.chdir(dir);
     const run = Object.entries(meldingen).find(([naam]) => naam === 'ongetrackt')?.[1];
@@ -107,12 +107,12 @@ describe('ongetrackt-melding', () => {
     const melding = (await run?.())?.[0] ?? '';
 
     expect(melding).toContain('12 file(s)');
-    expect(melding).toContain('test/scripts/met spatie.test.ts');
+    expect(melding).toContain('test/scripts/has space.test.ts');
     expect(melding).not.toContain('genegeerd/');
     expect(melding).toContain('… and 2 more');
   });
 
-  test('feiten specs --json: stdout blijft JSON, de melding staat op stderr', () => {
+  test('feiten specs --json: stdout stays JSON, the notice is on stderr', () => {
     dir = maakRepo(true);
 
     const r = spawnSync('node', [FEITEN, 'specs', '--json'], { cwd: dir, encoding: 'utf8' });
@@ -124,7 +124,7 @@ describe('ongetrackt-melding', () => {
     expect(r.stderr).toContain('untracked');
   });
 
-  test('feiten specs: zonder ongetrackte telbestanden geen regel met ongetrackt', () => {
+  test('feiten specs: without untracked counted files no line with untracked', () => {
     dir = maakRepo(false);
 
     const r = spawnSync('node', [FEITEN, 'specs'], { cwd: dir, encoding: 'utf8' });

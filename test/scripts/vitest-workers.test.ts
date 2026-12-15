@@ -22,12 +22,12 @@ test.each([
   { beperkt: true, cpus: 1, verwacht: 1 },
   { beperkt: false, cpus: 8, verwacht: 4 },
   { beperkt: false, cpus: 2, verwacht: 2 },
-])('vitestWorkers beperkt=$beperkt cpus=$cpus geeft $verwacht', ({ beperkt, cpus, verwacht }) => {
+])('vitestWorkers beperkt=$beperkt cpus=$cpus gives $verwacht', ({ beperkt, cpus, verwacht }) => {
   expect(workers({ beperkt, cpus })).toBe(verwacht);
 });
 
 test.each([{ beperkt: true }, { beperkt: false }])(
-  "vitestWorkers beperkt=$beperkt met 0 cpu's geeft minstens 1 (ondergrens)",
+  "vitestWorkers beperkt=$beperkt with 0 cpu's gives at least 1 (lower bound)",
   ({ beperkt }) => {
     expect(workers({ beperkt, cpus: 0 })).toBe(1);
   },
@@ -62,14 +62,14 @@ Object.defineProperty(os, 'loadavg', { value: () => [${String(last)}, 0, 0] });`
   }
 }
 
-test('vitest.config.ts: weinig beschikbaar geheugen geeft hooguit twee workers', () => {
+test('vitest.config.ts: little available memory gives at most two workers', () => {
   expect(maxWorkers(1)).toBe(Math.max(1, Math.min(2, availableParallelism())));
 });
 
-test('vitest.config.ts: voldoende geheugen geeft hooguit vier workers, zoals voorheen', () => {
+test('vitest.config.ts: enough memory gives at most four workers, as before', () => {
   expect(maxWorkers(64)).toBe(Math.max(1, Math.min(4, availableParallelism())));
 });
 
-test('vitest.config.ts: krap geheugen en hoge last geeft één worker', () => {
+test('vitest.config.ts: tight memory and high load gives one worker', () => {
   expect(maxWorkers(1, availableParallelism())).toBe(1);
 });

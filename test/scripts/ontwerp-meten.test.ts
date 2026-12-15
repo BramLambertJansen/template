@@ -36,10 +36,10 @@ const nietGenegeerd = (map: string) =>
 
 async function roep(naam: string, ...args: unknown[]): Promise<unknown> {
   const geladen: unknown = await import(/* @vite-ignore */ MODULE).catch(() => null);
-  expect(geladen, 'scripts/kit/ontwerp-meten.mjs laadt').not.toBeNull();
+  expect(geladen, 'scripts/kit/ontwerp-meten.mjs loads').not.toBeNull();
   const functie: unknown = typeof geladen === 'object' && geladen !== null ? Reflect.get(geladen, naam) : undefined;
-  expect(typeof functie, `${naam} is een geëxporteerde functie`).toBe('function');
-  if (typeof functie !== 'function') throw new Error(`${naam} ontbreekt`);
+  expect(typeof functie, `${naam} is an exported function`).toBe('function');
+  if (typeof functie !== 'function') throw new Error(`${naam} is missing`);
   const resultaat: unknown = await Reflect.apply(functie, undefined, args);
   return resultaat;
 }
@@ -58,32 +58,32 @@ afterAll(() => {
 
 describe('ontwerp-overnemen/AC-6: parseArgs', () => {
   test.each([
-    { geval: 'geen bron', argv: ['--naam', 'mijn-bron'], melding: GEBRUIK },
-    { geval: 'helemaal niets', argv: [], melding: GEBRUIK },
-    { geval: 'een onbekende vlag', argv: ['voorbeeld.html', '--naam', 'mijn-bron', '--snel'], melding: GEBRUIK },
-    { geval: '--naam ../x', argv: ['voorbeeld.html', '--naam', '../x'], melding: ONGELDIGE_NAAM },
-    { geval: '--naam Bron', argv: ['voorbeeld.html', '--naam', 'Bron'], melding: ONGELDIGE_NAAM },
-    { geval: 'een http-bron', argv: ['http://example.com', '--naam', 'ex'], melding: ALLEEN_HTML },
-    { geval: 'een file-bron', argv: ['file:///tmp/voorbeeld.html', '--naam', 'ex'], melding: ALLEEN_HTML },
-    { geval: 'een ftp-bron', argv: ['ftp://example.com/voorbeeld.html', '--naam', 'ex'], melding: ALLEEN_HTML },
-  ])('ontwerp-overnemen/AC-6: weigert $geval met exitcode 2 en de letterlijke melding', async ({ argv, melding }) => {
+    { geval: 'no source', argv: ['--naam', 'my-source'], melding: GEBRUIK },
+    { geval: 'nothing at all', argv: [], melding: GEBRUIK },
+    { geval: 'an unknown flag', argv: ['example.html', '--naam', 'my-source', '--snel'], melding: GEBRUIK },
+    { geval: '--naam ../x', argv: ['example.html', '--naam', '../x'], melding: ONGELDIGE_NAAM },
+    { geval: '--naam Bron', argv: ['example.html', '--naam', 'Bron'], melding: ONGELDIGE_NAAM },
+    { geval: 'an http source', argv: ['http://example.com', '--naam', 'ex'], melding: ALLEEN_HTML },
+    { geval: 'a file source', argv: ['file:///tmp/voorbeeld.html', '--naam', 'ex'], melding: ALLEEN_HTML },
+    { geval: 'an ftp source', argv: ['ftp://example.com/voorbeeld.html', '--naam', 'ex'], melding: ALLEEN_HTML },
+  ])('ontwerp-overnemen/AC-6: refuses $geval with exit code 2 and the literal message', async ({ argv, melding }) => {
     const resultaat = await roep('parseArgs', argv);
 
     expect(resultaat).toStrictEqual({ ok: false, code: 2, melding });
   });
 
-  test('ontwerp-overnemen/AC-6: aanvaardt een lokaal html-bestand met de standaard-uitvoermap', async () => {
-    const resultaat = await roep('parseArgs', ['voorbeeld.html', '--naam', 'mijn-bron']);
+  test('ontwerp-overnemen/AC-6: accepts a local html file with the default output directory', async () => {
+    const resultaat = await roep('parseArgs', ['example.html', '--naam', 'my-source']);
 
     expect(veld(resultaat, 'ok')).toBe(true);
-    expect(String(veld(resultaat, 'opties', 'bron'))).toMatch(/(?:^|[\\/])voorbeeld\.html$/);
-    expect(veld(resultaat, 'opties', 'naam')).toBe('mijn-bron');
+    expect(String(veld(resultaat, 'opties', 'bron'))).toMatch(/(?:^|[\\/])example\.html$/);
+    expect(veld(resultaat, 'opties', 'naam')).toBe('my-source');
     expect(veld(resultaat, 'opties', 'js')).toBe(false);
     const uit = String(veld(resultaat, 'opties', 'uit'));
-    expect(path.relative(process.cwd(), path.resolve(uit))).toBe(path.join('.runner-output', 'ontwerp', 'mijn-bron'));
+    expect(path.relative(process.cwd(), path.resolve(uit))).toBe(path.join('.runner-output', 'ontwerp', 'my-source'));
   });
 
-  test('ontwerp-overnemen/AC-6: aanvaardt een https-URL met --js', async () => {
+  test('ontwerp-overnemen/AC-6: accepts an https URL with --js', async () => {
     const resultaat = await roep('parseArgs', ['https://example.com', '--naam', 'ex', '--js']);
 
     expect(veld(resultaat, 'ok')).toBe(true);
@@ -125,11 +125,11 @@ describe('ontwerp-overnemen/AC-7: naarOklch', () => {
   test.each([
     { css: '#ffffff', verwacht: 'oklch(1 0 0)' },
     { css: 'rgb(0, 0, 0)', verwacht: 'oklch(0 0 0)' },
-  ])('ontwerp-overnemen/AC-7: $css wordt $verwacht', async ({ css, verwacht }) => {
+  ])('ontwerp-overnemen/AC-7: $css becomes $verwacht', async ({ css, verwacht }) => {
     expect(await roep('naarOklch', css)).toBe(verwacht);
   });
 
-  test('ontwerp-overnemen/AC-7: rgb(29, 78, 216) ligt binnen 0,002 van de OKLab-formule, met drie decimalen', async () => {
+  test('ontwerp-overnemen/AC-7: rgb(29, 78, 216) lies within 0,002 of the OKLab formula, with three decimals', async () => {
     const uitkomst = await roep('naarOklch', 'rgb(29, 78, 216)');
     const [l = Number.NaN, c = Number.NaN, h = Number.NaN] = leesOklch(uitkomst);
     const [refL, refC, refH] = referentieOklch(29, 78, 216);
@@ -144,7 +144,7 @@ describe('ontwerp-overnemen/AC-7: naarOklch', () => {
   // Fixed external reference, computed independently of referentieOklch above via the route of CSS Color 4: sRGB →
   // XYZ (D65) → LMS (M1) → cube root → OKLab (M2) → OKLCH: L 0.48820, C 0.21717, H 264.376°. The two routes differ by
   // less than 1e-4; 0,002 leaves only the rounding to three decimals, also for the hue in degrees.
-  test('ontwerp-overnemen/AC-7: rgb(29, 78, 216) ligt binnen 0,002 van de vaste referentie oklch(0.4882 0.2172 264.376)', async () => {
+  test('ontwerp-overnemen/AC-7: rgb(29, 78, 216) lies within 0,002 of the fixed reference oklch(0.4882 0.2172 264.376)', async () => {
     const [l = Number.NaN, c = Number.NaN, h = Number.NaN] = leesOklch(await roep('naarOklch', 'rgb(29, 78, 216)'));
 
     expect(Math.abs(l - 0.4882)).toBeLessThanOrEqual(0.002);
@@ -157,27 +157,27 @@ describe('ontwerp-overnemen/AC-7: naarOklch', () => {
   test.each([
     { css: 'oklab(0.5 0.1 -0.1)', verwacht: 'oklch(0.5 0.141 315)' },
     { css: 'oklab(0.5 0.1 -0.1 / 0.5)', verwacht: 'oklch(0.5 0.141 315 / 0.5)' },
-  ])('ontwerp-overnemen/AC-7: $css wordt $verwacht', async ({ css, verwacht }) => {
+  ])('ontwerp-overnemen/AC-7: $css becomes $verwacht', async ({ css, verwacht }) => {
     expect(await roep('naarOklch', css)).toBe(verwacht);
   });
 
-  test('ontwerp-overnemen/AC-7: oklch met alfa 0 is volledig transparant en geeft null', async () => {
+  test('ontwerp-overnemen/AC-7: oklch with alpha 0 is fully transparent and gives null', async () => {
     expect(await roep('naarOklch', 'oklch(0.5 0.1 200 / 0)')).toBeNull();
   });
 
   // An unknown modern format is not lost: it stays the raw value, so the mapping still sees it.
   test.each(['color(display-p3 1 0 0)', 'lab(50 40 30)'])(
-    'ontwerp-overnemen/AC-7: %s blijft de ruwe waarde, niet null',
+    'ontwerp-overnemen/AC-7: %s stays the raw value, not null',
     async (css) => {
       expect(await roep('naarOklch', css)).toBe(css);
     },
   );
 
-  test('ontwerp-overnemen/AC-7: rgba(255, 0, 0, 0.5) eindigt op / 0.5', async () => {
+  test('ontwerp-overnemen/AC-7: rgba(255, 0, 0, 0.5) ends in / 0.5', async () => {
     expect(String(await roep('naarOklch', 'rgba(255, 0, 0, 0.5)'))).toMatch(/^oklch\(\S+ \S+ \S+ \/ 0\.5\)$/);
   });
 
-  test.each(['rgba(0, 0, 0, 0)', 'transparent'])('ontwerp-overnemen/AC-7: %s geeft null', async (css) => {
+  test.each(['rgba(0, 0, 0, 0)', 'transparent'])('ontwerp-overnemen/AC-7: %s gives null', async (css) => {
     expect(await roep('naarOklch', css)).toBeNull();
   });
 });
@@ -228,7 +228,7 @@ const ELEMENTEN = [
 const waarden = (lijst: unknown) => (Array.isArray(lijst) ? lijst.map((item: unknown) => veld(item, 'waarde')) : []);
 
 describe('ontwerp-overnemen/AC-8: vatStijlenSamen', () => {
-  test('ontwerp-overnemen/AC-8: telt kleuren apart voor tekst, vlak en rand, gesorteerd, zonder transparant', async () => {
+  test('ontwerp-overnemen/AC-8: counts colors separately for text, surface and border, sorted, without transparent', async () => {
     const samen = await roep('vatStijlenSamen', ELEMENTEN);
 
     expect(veld(samen, 'kleuren')).toStrictEqual({
@@ -245,7 +245,7 @@ describe('ontwerp-overnemen/AC-8: vatStijlenSamen', () => {
     });
   });
 
-  test('ontwerp-overnemen/AC-8: maten in rem en families zonder aanhalingstekens', async () => {
+  test('ontwerp-overnemen/AC-8: sizes in rem and families without quotes', async () => {
     const samen = await roep('vatStijlenSamen', ELEMENTEN);
 
     expect(veld(samen, 'lettertypen', 'families')).toStrictEqual([{ waarde: 'Inter, sans-serif', aantal: 3 }]);
@@ -260,7 +260,7 @@ describe('ontwerp-overnemen/AC-8: vatStijlenSamen', () => {
     expect(waarden(veld(samen, 'lettertypen', 'gewichten')).map(String)).toStrictEqual(['400', '700']);
   });
 
-  test('ontwerp-overnemen/AC-8: afstanden en radii zonder dubbele waarden', async () => {
+  test('ontwerp-overnemen/AC-8: spacings and radii without duplicate values', async () => {
     const samen = await roep('vatStijlenSamen', ELEMENTEN);
     const afstanden = waarden(veld(samen, 'afstanden'));
 
@@ -272,7 +272,7 @@ describe('ontwerp-overnemen/AC-8: vatStijlenSamen', () => {
     ]);
   });
 
-  test('ontwerp-overnemen/AC-8: invoer in een andere volgorde geeft dezelfde uitvoer', async () => {
+  test('ontwerp-overnemen/AC-8: input in another order gives the same output', async () => {
     const vooruit = await roep('vatStijlenSamen', ELEMENTEN);
     const achteruit = await roep('vatStijlenSamen', [...ELEMENTEN].reverse());
     const gehusseld = await roep('vatStijlenSamen', [ELEMENTEN[1], ELEMENTEN[2], ELEMENTEN[0]]);
@@ -283,8 +283,8 @@ describe('ontwerp-overnemen/AC-8: vatStijlenSamen', () => {
   });
 });
 
-describe('ontwerp-overnemen/AC-9: uitvoermap en geen Chromium', () => {
-  test('ontwerp-overnemen/AC-9: weigert een niet-genegeerde map met de letterlijke melding', async () => {
+describe('ontwerp-overnemen/AC-9: output directory and no Chromium', () => {
+  test('ontwerp-overnemen/AC-9: refuses a directory git does not ignore with the literal message', async () => {
     const gevraagd: unknown[] = [];
     const isGenegeerd = (pad: unknown) => {
       gevraagd.push(pad);
@@ -296,22 +296,22 @@ describe('ontwerp-overnemen/AC-9: uitvoermap en geen Chromium', () => {
     expect(gevraagd.length).toBeGreaterThan(0);
   });
 
-  test('ontwerp-overnemen/AC-9: aanvaardt een genegeerde map', async () => {
+  test('ontwerp-overnemen/AC-9: accepts an ignored directory', async () => {
     const resultaat = await roep('uitvoerToegestaan', '.runner-output/ontwerp/ex', () => true);
 
     expect(resultaat).toStrictEqual({ ok: true });
   });
 
-  test('ontwerp-overnemen/AC-9: een falende launcher geeft exitcode 3 en de melding, zonder bestand', async () => {
-    const bron = path.join(tijdelijk, 'voorbeeld.html');
-    writeFileSync(bron, '<!doctype html><title>Voorbeeld</title><p>Hallo</p>');
-    const uit = path.join(tijdelijk, 'uit');
+  test('ontwerp-overnemen/AC-9: a failing launcher gives exit code 3 and the message, without a file', async () => {
+    const bron = path.join(tijdelijk, 'example.html');
+    writeFileSync(bron, '<!doctype html><title>Example</title><p>Hello</p>');
+    const uit = path.join(tijdelijk, 'out');
     const meldingen: string[] = [];
     const launcher = {
       launch: () => Promise.reject(new Error("Executable doesn't exist")),
     };
 
-    const code = await roep('voerUit', [bron, '--naam', 'voorbeeld', '--uit', uit], {
+    const code = await roep('voerUit', [bron, '--naam', 'example', '--uit', uit], {
       launcher,
       isGenegeerd: () => true,
       meld: (regel: string) => meldingen.push(regel),
@@ -323,9 +323,9 @@ describe('ontwerp-overnemen/AC-9: uitvoermap en geen Chromium', () => {
   });
 
   // For a local file Chromium resolves no host at all, not even via DNS prefetch outside page.route.
-  test('ontwerp-overnemen/AC-9: bij een lokaal bestand krijgt launch --host-resolver-rules=MAP * ~NOTFOUND', async () => {
-    const bron = path.join(tijdelijk, 'voorbeeld.html');
-    writeFileSync(bron, '<!doctype html><title>Voorbeeld</title><p>Hallo</p>');
+  test('ontwerp-overnemen/AC-9: for a local file launch gets --host-resolver-rules=MAP * ~NOTFOUND', async () => {
+    const bron = path.join(tijdelijk, 'example.html');
+    writeFileSync(bron, '<!doctype html><title>Example</title><p>Hello</p>');
     const opties: unknown[] = [];
     const launcher = {
       launch: (optie?: unknown) => {
@@ -334,7 +334,7 @@ describe('ontwerp-overnemen/AC-9: uitvoermap en geen Chromium', () => {
       },
     };
 
-    const code = await roep('voerUit', [bron, '--naam', 'voorbeeld', '--uit', path.join(tijdelijk, 'resolver')], {
+    const code = await roep('voerUit', [bron, '--naam', 'example', '--uit', path.join(tijdelijk, 'resolver')], {
       launcher,
       isGenegeerd: () => true,
       meld: () => undefined,
@@ -346,20 +346,20 @@ describe('ontwerp-overnemen/AC-9: uitvoermap en geen Chromium', () => {
     expect(Array.isArray(args) ? args.map(String) : []).toContain('--host-resolver-rules=MAP * ~NOTFOUND');
   });
 
-  test('ontwerp-overnemen/AC-9: een niet-genegeerde --uit geeft exitcode 2 zonder de browser te starten', async () => {
-    const bron = path.join(tijdelijk, 'voorbeeld.html');
-    writeFileSync(bron, '<!doctype html><title>Voorbeeld</title><p>Hallo</p>');
-    const uit = path.join(tijdelijk, 'getrackt');
+  test('ontwerp-overnemen/AC-9: an --uit that git does not ignore gives exit code 2 without starting the browser', async () => {
+    const bron = path.join(tijdelijk, 'example.html');
+    writeFileSync(bron, '<!doctype html><title>Example</title><p>Hello</p>');
+    const uit = path.join(tijdelijk, 'tracked');
     const meldingen: string[] = [];
     let gestart = false;
     const launcher = {
       launch: () => {
         gestart = true;
-        return Promise.reject(new Error('mag niet starten'));
+        return Promise.reject(new Error('must not start'));
       },
     };
 
-    const code = await roep('voerUit', [bron, '--naam', 'voorbeeld', '--uit', uit], {
+    const code = await roep('voerUit', [bron, '--naam', 'example', '--uit', uit], {
       launcher,
       isGenegeerd: () => false,
       meld: (regel: string) => meldingen.push(regel),
@@ -373,36 +373,36 @@ describe('ontwerp-overnemen/AC-9: uitvoermap en geen Chromium', () => {
 });
 
 // Network boundaries of laadBron as pure functions (review of PR #356): symlinks and redirect chains.
-describe('ontwerp-overnemen/AC-10: verzoekToegestaan en symlinks', () => {
+describe('ontwerp-overnemen/AC-10: verzoekToegestaan and symlinks', () => {
   const basis = path.join(tijdelijk, 'symlinks');
-  const map = path.join(basis, 'bron');
+  const map = path.join(basis, 'source');
   const bron = path.join(map, 'index.html');
   mkdirSync(map, { recursive: true });
-  writeFileSync(bron, '<!doctype html><title>Bron</title>');
+  writeFileSync(bron, '<!doctype html><title>Source</title>');
   writeFileSync(path.join(basis, 'buiten.css'), 'body { color: red; }');
-  writeFileSync(path.join(map, 'echt.css'), 'body { color: blue; }');
-  symlinkSync('../buiten.css', path.join(map, 'binnen.css'));
-  symlinkSync('bron', path.join(basis, 'via'));
+  writeFileSync(path.join(map, 'real.css'), 'body { color: blue; }');
+  symlinkSync('../buiten.css', path.join(map, 'inside.css'));
+  symlinkSync('source', path.join(basis, 'via'));
   const url = (pad: string) => pathToFileURL(pad).href;
 
-  test('ontwerp-overnemen/AC-10: een gewoon bestand in de map mag', async () => {
-    expect(await roep('verzoekToegestaan', bron, url(path.join(map, 'echt.css')))).toBe(true);
+  test('ontwerp-overnemen/AC-10: a plain file in the directory is allowed', async () => {
+    expect(await roep('verzoekToegestaan', bron, url(path.join(map, 'real.css')))).toBe(true);
   });
 
-  test('ontwerp-overnemen/AC-10: een symlink in de map die naar buiten wijst, wordt geweigerd', async () => {
-    expect(await roep('verzoekToegestaan', bron, url(path.join(map, 'binnen.css')))).toBe(false);
+  test('ontwerp-overnemen/AC-10: a symlink in the directory that points outside is refused', async () => {
+    expect(await roep('verzoekToegestaan', bron, url(path.join(map, 'inside.css')))).toBe(false);
   });
 
-  test('ontwerp-overnemen/AC-10: een bron via een gesymlinkte map mag zijn eigen bestanden laden', async () => {
+  test('ontwerp-overnemen/AC-10: a source via a symlinked directory may load its own files', async () => {
     const via = path.join(basis, 'via');
 
-    expect(await roep('verzoekToegestaan', path.join(via, 'index.html'), url(path.join(via, 'echt.css')))).toBe(true);
-    expect(await roep('verzoekToegestaan', path.join(via, 'index.html'), url(path.join(via, 'binnen.css')))).toBe(
+    expect(await roep('verzoekToegestaan', path.join(via, 'index.html'), url(path.join(via, 'real.css')))).toBe(true);
+    expect(await roep('verzoekToegestaan', path.join(via, 'index.html'), url(path.join(via, 'inside.css')))).toBe(
       false,
     );
   });
 
-  test('ontwerp-overnemen/AC-10: een file:-URL met een host wordt geweigerd zonder fout', async () => {
+  test('ontwerp-overnemen/AC-10: a file: URL with a host is refused without an error', async () => {
     expect(await roep('verzoekToegestaan', bron, 'file://ontwerp-host/elders.png')).toBe(false);
   });
 });
@@ -417,12 +417,12 @@ describe('ontwerp-overnemen/AC-10: volgRedirects', () => {
       const sleutel = String(doel);
       gehaald.push(sleutel);
       const antwoord = stappen[sleutel];
-      return antwoord === undefined ? Promise.reject(new Error(`onverwacht ${sleutel}`)) : Promise.resolve(antwoord);
+      return antwoord === undefined ? Promise.reject(new Error(`unexpected ${sleutel}`)) : Promise.resolve(antwoord);
     };
     return { gehaald, haal };
   }
 
-  test('ontwerp-overnemen/AC-10: stopt bij de derde stap naar een andere poort en haalt die niet op', async () => {
+  test('ontwerp-overnemen/AC-10: stops at the third step to another port and does not fetch it', async () => {
     const { gehaald, haal } = keten({
       'https://a.test/x': { status: 302, headers: { location: '/y' } },
       'https://a.test/y': { status: 301, headers: { location: 'https://a.test:8443/z' } },
@@ -436,7 +436,7 @@ describe('ontwerp-overnemen/AC-10: volgRedirects', () => {
     expect(gehaald).toStrictEqual(['https://a.test/x', 'https://a.test/y']);
   });
 
-  test('ontwerp-overnemen/AC-10: een keten binnen de origin geeft het laatste antwoord', async () => {
+  test('ontwerp-overnemen/AC-10: a chain within the origin gives the last answer', async () => {
     const eind = { status: 200, headers: { 'content-type': 'text/css' } };
     const { gehaald, haal } = keten({
       'https://a.test/x': { status: 302, headers: { location: 'y' } },
@@ -452,7 +452,7 @@ describe('ontwerp-overnemen/AC-10: volgRedirects', () => {
     expect(gehaald).toStrictEqual(['https://a.test/x', 'https://a.test/y', 'https://a.test/z']);
   });
 
-  test('ontwerp-overnemen/AC-10: een eindeloze redirectlus stopt na hoogstens 20 stappen', async () => {
+  test('ontwerp-overnemen/AC-10: an endless redirect loop stops after at most 20 steps', async () => {
     const { gehaald, haal } = keten({
       'https://a.test/x': { status: 302, headers: { location: '/y' } },
       'https://a.test/y': { status: 302, headers: { location: '/x' } },
@@ -477,7 +477,7 @@ describe('ontwerp-overnemen/AC-10: volgRedirects', () => {
 //     'Bron verwijst buiten de origin: <url>' when the chain leaves the origin or hits the limit, without fetching
 //     that url.
 //   chromiumArgs(bron) also contains --force-webrtc-ip-handling-policy=disable_non_proxied_udp.
-describe('ontwerp-overnemen/AC-10: eind-URL van een redirectketen', () => {
+describe('ontwerp-overnemen/AC-10: final URL of a redirect chain', () => {
   const BRON = 'https://a.test/';
   type Antwoord = { status: number; headers: Record<string, string> };
 
@@ -487,12 +487,12 @@ describe('ontwerp-overnemen/AC-10: eind-URL van een redirectketen', () => {
       const sleutel = String(doel);
       gehaald.push(sleutel);
       const antwoord = stappen[sleutel];
-      return antwoord === undefined ? Promise.reject(new Error(`onverwacht ${sleutel}`)) : Promise.resolve(antwoord);
+      return antwoord === undefined ? Promise.reject(new Error(`unexpected ${sleutel}`)) : Promise.resolve(antwoord);
     };
     return { gehaald, haal };
   }
 
-  test('ontwerp-overnemen/AC-10: volgRedirects geeft de URL van de laatste stap, zonder redirect de oorspronkelijke', async () => {
+  test('ontwerp-overnemen/AC-10: volgRedirects gives the URL of the last step, without a redirect the original one', async () => {
     const eind = { status: 200, headers: { 'content-type': 'text/html' } };
     const metKeten = keten({
       'https://a.test/docs': { status: 301, headers: { location: '/docs/' } },
@@ -511,7 +511,7 @@ describe('ontwerp-overnemen/AC-10: eind-URL van een redirectketen', () => {
     expect(veld(direct, 'url')).toBe('https://a.test/docs/');
   });
 
-  test('ontwerp-overnemen/AC-10: een redirectlus op de limiet noemt het niet meer opgehaalde doel in geblokkeerd', async () => {
+  test('ontwerp-overnemen/AC-10: a redirect loop at the limit names the target no longer fetched in geblokkeerd', async () => {
     const { gehaald, haal } = keten({
       'https://a.test/x': { status: 302, headers: { location: '/y' } },
       'https://a.test/y': { status: 302, headers: { location: '/x' } },
@@ -525,7 +525,7 @@ describe('ontwerp-overnemen/AC-10: eind-URL van een redirectketen', () => {
     expect(veld(uitkomst, 'geblokkeerd')).toStrictEqual([volgende]);
   });
 
-  test('ontwerp-overnemen/AC-10: startUrl geeft de eind-URL van de keten en weigert een stap buiten de origin', async () => {
+  test('ontwerp-overnemen/AC-10: startUrl gives the final URL of the chain and refuses a step outside the origin', async () => {
     const eind = { status: 200, headers: { 'content-type': 'text/html' } };
     const metKeten = keten({
       'https://a.test/a': { status: 302, headers: { location: '/b' } },
@@ -552,8 +552,8 @@ describe('ontwerp-overnemen/AC-10: eind-URL van een redirectketen', () => {
     expect(lus.gehaald.length).toBeLessThanOrEqual(20);
   });
 
-  test('ontwerp-overnemen/AC-10: chromiumArgs schakelt WebRTC-UDP buiten de proxy uit, lokaal en bij https', async () => {
-    const lokaal = await roep('chromiumArgs', path.join(tijdelijk, 'voorbeeld.html'));
+  test('ontwerp-overnemen/AC-10: chromiumArgs disables WebRTC UDP outside the proxy, locally and for https', async () => {
+    const lokaal = await roep('chromiumArgs', path.join(tijdelijk, 'example.html'));
     const extern = await roep('chromiumArgs', 'https://a.test/docs/');
     const regel = '--force-webrtc-ip-handling-policy=disable_non_proxied_udp';
 

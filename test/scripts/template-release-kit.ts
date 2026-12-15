@@ -24,9 +24,9 @@ import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 export const ROOT = path.join(import.meta.dirname, '../..');
 export const RELEASE_SCRIPT = path.join(ROOT, 'scripts/kit/template-release.mjs');
 export const STATUS_SCRIPT = path.join(ROOT, 'scripts/kit/template-status.mjs');
-export const REPOSITORY = 'acme/sjabloon';
+export const REPOSITORY = 'acme/template';
 export const ONREIKBAAR = 'file:///onbereikbaar/template.git';
-export const UNRELEASED_ZIN = 'Nog niet uitgebrachte wijzigingen staan als fragment in `docs/template-changelog.d/`.';
+export const UNRELEASED_ZIN = 'Changes not yet released are kept as fragments in `docs/template-changelog.d/`.';
 export const VERSIE_BESTAND = 'src/core/shared/template-version.ts';
 export const CHANGELOG = 'docs/template-changelog.md';
 export const FRAGMENTEN = 'docs/template-changelog.d';
@@ -38,7 +38,7 @@ export function onderhoudMelding(waarde: unknown): string {
   } catch (error) {
     return error instanceof Error ? error.message : String(error);
   }
-  return expect.fail('onderhoudVan gooit niet bij een ongeldige vorm');
+  return expect.fail('onderhoudVan does not throw on an invalid shape');
 }
 
 // --- temporary directories and files ---------------------------------------------------------------------------------
@@ -129,13 +129,13 @@ export interface Schim {
  * shim.
  */
 export function maakSchim(): Schim {
-  const dir = tijdelijkeMap('git-schim');
-  const logbestand = path.join(dir, 'netwerk.log');
+  const dir = tijdelijkeMap('git-shim');
+  const logbestand = path.join(dir, 'network.log');
   const echt = (process.env['PATH'] ?? '')
     .split(path.delimiter)
     .map((map) => path.join(map, 'git'))
     .find((kandidaat) => existsSync(kandidaat));
-  if (echt === undefined) throw new Error('git staat niet op PATH');
+  if (echt === undefined) throw new Error('git is not on PATH');
   const bin = path.join(dir, 'bin');
   mkdirSync(bin);
   const schim = path.join(bin, 'git');
@@ -145,7 +145,7 @@ export function maakSchim(): Schim {
       '#!/bin/sh',
       'for a in "$@"; do',
       '  case "$a" in',
-      `    fetch|pull|push|clone|ls-remote) echo "$a" >> '${logbestand}'; echo "netwerkcommando in een alleen-lezen script: $a" >&2; exit 97;;`,
+      `    fetch|pull|push|clone|ls-remote) echo "$a" >> '${logbestand}'; echo "network command in a read-only script: $a" >&2; exit 97;;`,
       '  esac',
       'done',
       `exec '${echt}' "$@"`,
@@ -174,7 +174,8 @@ export interface Uitkomst {
 /** Runs a script of the developer in `cwd`; a missing script is a failed assertion. */
 export function draai(script: string, args: string[], opties: { cwd: string; env?: NodeJS.ProcessEnv }): Uitkomst {
   const naam = path.relative(ROOT, script);
-  if (!existsSync(script)) return expect.fail(`${naam} bestaat niet: de developer bouwt het (spec template-release)`);
+  if (!existsSync(script))
+    return expect.fail(`${naam} does not exist: the developer builds it (spec template-release)`);
   const env = opties.env ?? { ...process.env };
   Reflect.deleteProperty(env, 'GITHUB_ACTIONS');
   const resultaat = spawnSync('node', [script, ...args], { cwd: opties.cwd, env, encoding: 'utf8' });
@@ -189,7 +190,8 @@ export function draai(script: string, args: string[], opties: { cwd: string; env
 /** Imports a script in its own node process with `cwd` as working directory: a script acting on import changes it. */
 export function importeer(script: string, cwd: string): Uitkomst {
   const naam = path.relative(ROOT, script);
-  if (!existsSync(script)) return expect.fail(`${naam} bestaat niet: de developer bouwt het (spec template-release)`);
+  if (!existsSync(script))
+    return expect.fail(`${naam} does not exist: the developer builds it (spec template-release)`);
   const env = { ...process.env };
   Reflect.deleteProperty(env, 'GITHUB_ACTIONS');
   const code = `await import(${JSON.stringify(pathToFileURL(script).href)});`;
@@ -205,7 +207,7 @@ export function importeer(script: string, cwd: string): Uitkomst {
 /** Imports a module of the developer; if it is missing, every call gets a failed assertion. */
 export async function laadModule<T extends object>(script: string, leeg: T): Promise<T> {
   if (existsSync(script))
-    return unsafeCast<T>(await import(pathToFileURL(script).href), 'dynamische import; de vorm staat in T');
+    return unsafeCast<T>(await import(pathToFileURL(script).href), 'dynamic import; the shape is in T');
   return leeg;
 }
 
@@ -220,13 +222,13 @@ export interface Release {
 /** A changelog with an empty `[Unreleased]` and the releases, newest first. */
 export function changelogTekst(releases: readonly Release[]): string {
   const secties = releases.map(({ versie, datum, notities }) => {
-    const update = notities.length === 0 ? [] : ['### Bij een update', '', ...notities.map((n) => `- ${n}`), ''];
-    return [`## [${versie}] - ${datum}`, '', '### Toegevoegd', '', `- Wijziging in ${versie}.`, '', ...update];
+    const update = notities.length === 0 ? [] : ['### When updating', '', ...notities.map((n) => `- ${n}`), ''];
+    return [`## [${versie}] - ${datum}`, '', '### Added', '', `- Change in ${versie}.`, '', ...update];
   });
   return [
-    '# Wijzigingen van de template',
+    '# Changes of the template',
     '',
-    'Inleiding.',
+    'Introduction.',
     '',
     '## [Unreleased]',
     '',
@@ -237,7 +239,7 @@ export function changelogTekst(releases: readonly Release[]): string {
 }
 
 export function versieTekst(versie: string): string {
-  return `// De versie van de template.\nexport const TEMPLATE_VERSION = '${versie}';\n`;
+  return `// The version of the template.\nexport const TEMPLATE_VERSION = '${versie}';\n`;
 }
 
 export const GATES_TEMPLATE = JSON.stringify({
@@ -250,8 +252,8 @@ export const GATES_APP = JSON.stringify({ template: { repository: REPOSITORY } }
 
 export const TEMPLATE_RELEASES: readonly Release[] = [
   { versie: '0.1.0', datum: '2026-11-15', notities: [] },
-  { versie: '0.2.0', datum: '2026-11-18', notities: ['OUDE-NOTITIE van 0.2.0.'] },
-  { versie: '0.3.0', datum: '2026-11-25', notities: ['Voer NOTITIE-0.3.0 uit.'] },
+  { versie: '0.2.0', datum: '2026-11-18', notities: ['OLD-NOTE of 0.2.0.'] },
+  { versie: '0.3.0', datum: '2026-11-25', notities: ['Run NOTE-0.3.0.'] },
   { versie: '0.4.0', datum: '2026-12-02', notities: [] },
 ];
 
@@ -287,8 +289,8 @@ export function bouwTemplate(root: string, opzet: TemplateOpzet): Record<string,
     shas[release.versie] = commit(root, `release ${release.versie}`);
     git(root, 'tag', '-a', '-m', `template ${release.versie}`, `template-v${release.versie}`);
     if (release.versie === opzet.fixNa) {
-      schrijf(root, { 'fix.txt': 'een fix na de release\n' });
-      shas['fix'] = commit(root, 'fix na de release');
+      schrijf(root, { 'fix.txt': 'a fix after the release\n' });
+      shas['fix'] = commit(root, 'fix after the release');
     }
   });
   return shas;

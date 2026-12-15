@@ -34,7 +34,7 @@ function gitRuw(root: string, ...args: string[]) {
 
 function git(root: string, ...args: string[]): string {
   const result = gitRuw(root, ...args);
-  if (result.status !== 0) throw new Error(`git ${args.join(' ')} faalde: ${result.stderr}`);
+  if (result.status !== 0) throw new Error(`git ${args.join(' ')} failed: ${result.stderr}`);
   return result.stdout.trim();
 }
 
@@ -56,20 +56,20 @@ function opzet(): string {
   mkdirSync(sjabloon);
   git(sjabloon, 'init', '-q', '-b', 'main');
   schrijf(sjabloon, CORE, 'export const a = 1;\n');
-  schrijf(sjabloon, DOCS, '# Voorbeeld\n');
+  schrijf(sjabloon, DOCS, '# Example\n');
   schrijf(sjabloon, 'src/web/app.ts', 'export const app = 1;\n');
   commit(sjabloon, 'template v1');
   const app = path.join(basis, 'app');
   execFileSync('git', ['clone', '-q', sjabloon, app]);
   git(app, 'remote', 'add', 'template', sjabloon);
-  schrijf(app, CORE, 'export const a = "eigen";\n');
-  schrijf(app, DOCS, '# Voorbeeld, eigen versie\n');
+  schrijf(app, CORE, 'export const a = "own";\n');
+  schrijf(app, DOCS, '# Example, own version\n');
   schrijf(app, 'src/web/app.ts', 'export const app = 2;\n');
-  schrijf(app, EIGEN, 'export const eigen = 1;\n');
-  commit(app, 'app: eigen wijzigingen');
+  schrijf(app, EIGEN, 'export const own = 1;\n');
+  commit(app, 'app: own changes');
   schrijf(sjabloon, CORE, 'export const a = 2;\n');
   schrijf(sjabloon, 'src/core/b.ts', 'export const b = 1;\n');
-  schrijf(sjabloon, DOCS, '# Voorbeeld, bijgewerkt\n');
+  schrijf(sjabloon, DOCS, '# Example, updated\n');
   commit(sjabloon, 'template v2');
   git(app, 'fetch', '-q', 'template');
   git(app, 'switch', '-q', '-c', 'chore/template-update', 'main');
@@ -79,7 +79,7 @@ function opzet(): string {
 /** Step 2 of the procedure: `git merge template/main`; the zones clash, so the merge stays open with conflicts. */
 function mergeMetConflict(app: string): void {
   const merge = gitRuw(app, 'merge', 'template/main');
-  expect(merge.status, 'de merge hoort te stoppen op conflicten in beide zones').not.toBe(0);
+  expect(merge.status, 'the merge should stop on conflicts in both zones').not.toBe(0);
   expect(git(app, 'diff', '--name-only', '--diff-filter=U').split('\n').sort()).toStrictEqual([DOCS, CORE]);
 }
 
@@ -114,43 +114,43 @@ function zoneGelijk(app: string, zone: string): boolean {
   return git(app, 'rev-parse', `HEAD:${zone}`) === git(app, 'rev-parse', `template/main:${zone}`);
 }
 
-describe('update-herstel/check-core: zones terugzetten bij een template-update', () => {
-  test('update-herstel/AC-1: terugzetten tijdens de conflictoplossing, vóór de merge-commit, is groen', () => {
+describe('update-herstel/check-core: restoring zones during a template update', () => {
+  test('update-herstel/AC-1: restoring during the conflict resolution, before the merge commit, is green', () => {
     const app = opzet();
     mergeMetConflict(app);
     zetZonesTerug(app);
     git(app, 'commit', '-q', '--no-edit');
 
-    expect(ouders(app), 'een echte merge-commit met twee ouders').toHaveLength(2);
+    expect(ouders(app), 'a real merge commit with two parents').toHaveLength(2);
     expect(zoneGelijk(app, 'src/core') && zoneGelijk(app, 'docs/template')).toBe(true);
-    expect(aanwezig(app, EIGEN), '--no-overlay haalt het eigen bestand van de app uit de zone').toStrictEqual({
+    expect(aanwezig(app, EIGEN), '--no-overlay removes the own file of the app from the zone').toStrictEqual({
       werkmap: false,
       head: false,
     });
     expect(coreFouten(app, REFS)).toStrictEqual([]);
   });
 
-  test('update-herstel/AC-1: terugzetten met git commit --amend op de merge-commit is groen', () => {
+  test('update-herstel/AC-1: restoring with git commit --amend on the merge commit is green', () => {
     const app = opzet();
     mergeMetEigenZones(app);
-    expect(aanwezig(app, EIGEN).head, 'voor het herstel staat het eigen bestand in de merge-commit').toBe(true);
+    expect(aanwezig(app, EIGEN).head, 'before the repair the own file is in the merge commit').toBe(true);
     zetZonesTerug(app);
     git(app, 'commit', '-q', '--amend', '--no-edit');
 
-    expect(ouders(app), 'het amenden laat de merge twee ouders houden').toHaveLength(2);
+    expect(ouders(app), 'the amend lets the merge keep two parents').toHaveLength(2);
     expect(zoneGelijk(app, 'src/core') && zoneGelijk(app, 'docs/template')).toBe(true);
     expect(aanwezig(app, EIGEN)).toStrictEqual({ werkmap: false, head: false });
     expect(coreFouten(app, REFS)).toStrictEqual([]);
   });
 
-  test('update-herstel/AC-2: zonder --no-overlay blijft het eigen bestand in de zone staan en is check-core rood', () => {
+  test('update-herstel/AC-2: without --no-overlay the own file stays in the zone and check-core is red', () => {
     const app = opzet();
     mergeMetConflict(app);
     zetZonesTerugMetOverlay(app);
     git(app, 'commit', '-q', '--no-edit');
 
-    expect(ouders(app), 'wel een echte merge-commit met twee ouders').toHaveLength(2);
-    expect(aanwezig(app, EIGEN), 'overlay laat bestanden staan die de template niet kent').toStrictEqual({
+    expect(ouders(app), 'still a real merge commit with two parents').toHaveLength(2);
+    expect(aanwezig(app, EIGEN), 'overlay leaves files in place that the template does not know').toStrictEqual({
       werkmap: true,
       head: true,
     });
@@ -163,7 +163,7 @@ describe('update-herstel/check-core: zones terugzetten bij een template-update',
     expect(fouten[0]).toMatch(/^[0-9a-f]{12}: the merge changes src\/core\/ itself \(differs from [0-9a-f]{12}\)$/);
   });
 
-  test('update-herstel/AC-1: de eigen wijzigingen van de app buiten de zones blijven na het terugzetten staan', () => {
+  test('update-herstel/AC-1: the own changes of the app outside the zones stay after the restore', () => {
     const app = opzet();
     mergeMetConflict(app);
     zetZonesTerug(app);
@@ -173,13 +173,13 @@ describe('update-herstel/check-core: zones terugzetten bij een template-update',
     expect(git(app, 'show', 'HEAD:src/core/b.ts')).toBe('export const b = 1;');
   });
 
-  test('update-herstel/AC-2: een losse herstelcommit na de merge is rood, op de herstelcommit zelf (beide zones)', () => {
+  test('update-herstel/AC-2: a separate repair commit after the merge is red, on the repair commit itself (both zones)', () => {
     const app = opzet();
     mergeMetEigenZones(app);
     zetZonesTerug(app);
-    git(app, 'commit', '-q', '-m', 'fix: core en docs/template terugzetten');
+    git(app, 'commit', '-q', '-m', 'fix: restore core and docs/template');
 
-    expect(ouders(app), 'de herstelcommit is een gewone commit met één ouder').toHaveLength(1);
+    expect(ouders(app), 'the repair commit is an ordinary commit with one parent').toHaveLength(1);
     const kort = git(app, 'rev-parse', '--short=12', 'HEAD');
     const fouten = coreFouten(app, REFS).filter((fout) => fout.startsWith(kort));
 
@@ -188,7 +188,7 @@ describe('update-herstel/check-core: zones terugzetten bij een template-update',
     expect(fouten.some((fout) => fout.includes('changes docs/template/ outside a template merge'))).toBe(true);
   });
 
-  test('update-herstel/AC-2: ook de merge-commit met eigen zones is zonder herstel rood (de reden voor de herstelstap)', () => {
+  test('update-herstel/AC-2: the merge commit with own zones is also red without the repair (the reason for the repair step)', () => {
     const app = opzet();
     mergeMetEigenZones(app);
 

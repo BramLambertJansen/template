@@ -51,7 +51,7 @@ function run(dir: string) {
   });
 }
 
-test('runner krijgt actuele broncode en nieuwe tests, geen werkmapgeheimen of Git-metadata', () => {
+test('runner gets current source code and new tests, no worktree secrets or Git metadata', () => {
   const dir = fixture();
   writeFileSync(path.join(dir, 'src/main.ts'), 'export const live = false;');
   writeFileSync(path.join(dir, 'test/new.int.test.ts'), 'new test');
@@ -69,26 +69,26 @@ test('runner krijgt actuele broncode en nieuwe tests, geen werkmapgeheimen of Gi
 });
 
 test.each(['src', 'node_modules', '.runner-output', '.prettierrc.json'])(
-  'weigert een symlink als mountbron of bronmap: %s',
+  'refuses a symlink as mount source or source directory: %s',
   (name) => {
     const dir = fixture();
     rmSync(path.join(dir, name), { recursive: true, force: true });
     symlinkSync(path.join(dir, 'stubs'), path.join(dir, name));
     const result = run(dir);
     expect(result.status).toBe(1);
-    expect(result.stderr).toMatch(/symlink|veilig pad/);
+    expect(result.stderr).toMatch(/symlink|safe path/);
   },
 );
 
-test('weigert ook een geneste symlink in nieuwe broncode', () => {
+test('also refuses a nested symlink in new source code', () => {
   const dir = fixture();
   symlinkSync('/etc', path.join(dir, 'src/escape'));
   const result = run(dir);
   expect(result.status).toBe(1);
-  expect(result.stderr).toMatch(/symlink|veilig pad/);
+  expect(result.stderr).toMatch(/symlink|safe path/);
 });
 
-test('weigert ook een symlinkouder met een regeleinde boven een getrackt bestand', () => {
+test('also refuses a symlink parent with a line break above a tracked file', () => {
   const dir = fixture();
   const parent = path.join(dir, 'src/escape\nhidden');
   mkdirSync(parent);
@@ -102,14 +102,14 @@ test('weigert ook een symlinkouder met een regeleinde boven een getrackt bestand
   writeFileSync(path.join(dir, '.gitignore'), 'src/escape*\nnode_modules/\n.runner-output/\n');
   const result = run(dir);
   expect(result.status).toBe(1);
-  expect(result.stderr).toMatch(/symlink|veilig pad/);
+  expect(result.stderr).toMatch(/symlink|safe path/);
 });
 
-test('compose bindt geen hele werkmap meer aan /repo', () => {
+test('compose no longer binds a whole worktree to /repo', () => {
   expect(readFileSync(path.join(root, 'compose.yaml'), 'utf8')).not.toMatch(/-\s+\.:\/repo:ro/);
 });
 
-test('projectopmaak voor de schemagenerator gaat mee, persoonlijke formatterconfig niet', () => {
+test('project formatting for the schema generator goes along, personal formatter config does not', () => {
   const dir = fixture();
   const config = JSON.stringify({ singleQuote: true, printWidth: 100 });
   writeFileSync(path.join(dir, '.prettierrc.json'), config);

@@ -34,7 +34,7 @@ function appMetNotities(versie: string, notities: Record<string, string[]>): str
   const app = bouwApp({ template, shas, root: `${basis}/app`, versie });
   const releases = TEMPLATE_RELEASES.map((release) => ({ ...release, notities: notities[release.versie] ?? [] }));
   schrijf(template, { [CHANGELOG]: changelogTekst(releases.toReversed()) });
-  git(template, 'commit', '-q', '-am', 'notities');
+  git(template, 'commit', '-q', '-am', 'notes');
   git(app, 'fetch', '-q', '--no-tags', path.resolve(template), 'main:refs/remotes/template/main');
   return app;
 }
@@ -52,11 +52,11 @@ function status(root: string): Uitkomst {
 const regels = (uit: Uitkomst): string[] => uit.uit.trimEnd().split('\n');
 const VOORAF = 'Voeg eerst in een eigen PR SLEUTEL-0.3.0 toe aan .claude/gates.json.';
 
-describe('leerpunt #808: template:status zet een notitie "eerst in een eigen PR" vóór de merge', () => {
-  test('leerpunt #808: de gemerkte notitie staat bovenaan onder "Vóór de merge (eigen PR):", de rest onder "Na de merge:"', () => {
+describe('lesson #808: template:status puts a note "eerst in een eigen PR" before the merge', () => {
+  test('lesson #808: the marked note is at the top under "Before the merge (own PR):", the rest under "After the merge:"', () => {
     const app = appMetNotities('0.2.0', {
-      '0.2.0': ['OUDE-NOTITIE van 0.2.0.'],
-      '0.3.0': ['Voer NOTITIE-0.3.0 uit.', VOORAF],
+      '0.2.0': ['OLD-NOTE of 0.2.0.'],
+      '0.3.0': ['Run NOTE-0.3.0.', VOORAF],
     });
 
     const uit = status(app);
@@ -71,12 +71,12 @@ describe('leerpunt #808: template:status zet een notitie "eerst in een eigen PR"
       '',
       'After the merge:',
       'When updating to 0.3.0:',
-      '- Voer NOTITIE-0.3.0 uit.',
+      '- Run NOTE-0.3.0.',
       'When updating to 0.4.0: no notes.',
     ]);
   });
 
-  test('leerpunt #808: het merkteken telt ook met hoofdletter en over een omgebroken regel; na de merge blijft "geen notities"', () => {
+  test('lesson #808: the marker also counts with a capital and over a wrapped line; after the merge "no notes" stays', () => {
     const app = appMetNotities('0.2.0', { '0.4.0': ['Eerst in een eigen\n  PR: zet SLEUTEL-0.4.0.'] });
 
     const uit = status(app);
@@ -95,8 +95,8 @@ describe('leerpunt #808: template:status zet een notitie "eerst in een eigen PR"
     ]);
   });
 
-  test('leerpunt #808: zonder gemerkte notitie blijft de uitvoer één lijst zonder de koppen', () => {
-    const app = appMetNotities('0.2.0', { '0.3.0': ['Voer NOTITIE-0.3.0 uit.'] });
+  test('lesson #808: without a marked note the output stays one list without the headings', () => {
+    const app = appMetNotities('0.2.0', { '0.3.0': ['Run NOTE-0.3.0.'] });
 
     const uit = status(app);
 
@@ -105,7 +105,7 @@ describe('leerpunt #808: template:status zet een notitie "eerst in een eigen PR"
       'Pending releases: 0.3.0, 0.4.0',
       '',
       'When updating to 0.3.0:',
-      '- Voer NOTITIE-0.3.0 uit.',
+      '- Run NOTE-0.3.0.',
       'When updating to 0.4.0: no notes.',
     ]);
   });

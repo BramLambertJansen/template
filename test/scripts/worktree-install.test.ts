@@ -47,7 +47,7 @@ type Commando = { command: string; args: string[]; env: Record<string, string> }
 type Feiten = { worktree: boolean; nodeModules: string; gewijzigd: string[] };
 
 function veld(raw: unknown): Record<string, unknown> {
-  if (typeof raw !== 'object' || raw === null) throw new Error('object verwacht');
+  if (typeof raw !== 'object' || raw === null) throw new Error('object expected');
   return Object.fromEntries(Object.entries(raw));
 }
 
@@ -157,16 +157,16 @@ function fixture(zonderInHead: string[] = []): { main: string; wt: string } {
 // (measured with pnpm 11.28.5).
 function nepPnpm(exit = 0): { bin: string; log: string } {
   const bin = tmp('wti-bin-');
-  const log = path.join(bin, 'aanroep.json');
+  const log = path.join(bin, 'call.json');
   const regels = [
     `#!${process.execPath}`,
-    `const toegestaan = ${JSON.stringify(PNPM_INSTALL_OPTIES)};`,
+    `const allowed = ${JSON.stringify(PNPM_INSTALL_OPTIES)};`,
     'const args = process.argv.slice(2);',
     "const runtime = process.env.XDG_RUNTIME_DIR ?? '';",
-    "const runtimeBestaat = runtime !== '' && require('node:fs').statSync(runtime, { throwIfNoEntry: false })?.isDirectory() === true;",
-    `require('node:fs').writeFileSync(${JSON.stringify(log)}, JSON.stringify({ args, env: process.env, runtimeBestaat }));`,
-    "const onbekend = args.filter((a) => a.startsWith('-')).map((a) => a.replace(/^-+/, '').split('=')[0]).find((n) => !toegestaan.includes(n));",
-    "if (onbekend !== undefined) { process.stderr.write('[ERROR] Unknown option: \\'' + onbekend + '\\'\\n'); process.exitCode = 1; }",
+    "const runtimeExists = runtime !== '' && require('node:fs').statSync(runtime, { throwIfNoEntry: false })?.isDirectory() === true;",
+    `require('node:fs').writeFileSync(${JSON.stringify(log)}, JSON.stringify({ args, env: process.env, runtimeExists }));`,
+    "const unknown = args.filter((a) => a.startsWith('-')).map((a) => a.replace(/^-+/, '').split('=')[0]).find((n) => !allowed.includes(n));",
+    "if (unknown !== undefined) { process.stderr.write('[ERROR] Unknown option: \\'' + unknown + '\\'\\n'); process.exitCode = 1; }",
     `else process.exitCode = ${String(exit)};`,
     '',
   ];
@@ -256,37 +256,37 @@ function onder(basis: string, pad: string | undefined): boolean {
 describe('worktreeInstallBesluit', () => {
   const schoon = { worktree: true, nodeModules: 'afwezig', gewijzigd: [] };
 
-  test('gekoppelde worktree, geen node_modules, schone beheerde bestanden: installeren', () => {
+  test('linked worktree, no node_modules, clean managed files: install', () => {
     expect(worktreeInstallBesluit(schoon)).toStrictEqual({ actie: 'installeren' });
   });
 
   // Reversed relative to the first version of this test (which did not let 'map' install): owner decision, the spec
   // drives this.
-  test('bestaande (lege of halve) node_modules-map: wel installeren', () => {
+  test('existing (empty or half) node_modules directory: does install', () => {
     expect(worktreeInstallBesluit({ ...schoon, nodeModules: 'map' })).toStrictEqual({ actie: 'installeren' });
   });
 
-  test('weigering bij gewijzigde bestanden noemt een volgende stap (commit of eigenaar)', () => {
+  test('refusal on changed files names a next step (commit or owner)', () => {
     const besluit = worktreeInstallBesluit({ ...schoon, gewijzigd: ['pnpm-lock.yaml'] });
 
-    expect('melding' in besluit ? besluit.melding : '').toMatch(/commit|eigenaar/i);
+    expect('melding' in besluit ? besluit.melding : '').toMatch(/commit|owner/i);
   });
 
-  test('hoofdcheckout: weigeren met melding', () => {
+  test('main checkout: refuse with a message', () => {
     const besluit = worktreeInstallBesluit({ ...schoon, worktree: false });
 
     expect(besluit.actie).toBe('weigeren');
     expect('melding' in besluit ? besluit.melding : '').toMatch(/main checkout/i);
   });
 
-  test('node_modules is een symlink: weigeren met melding', () => {
+  test('node_modules is a symlink: refuse with a message', () => {
     const besluit = worktreeInstallBesluit({ ...schoon, nodeModules: 'symlink' });
 
     expect(besluit.actie).toBe('weigeren');
     expect('melding' in besluit ? besluit.melding : '').toMatch(/symlink/i);
   });
 
-  test.each(BEHEERD)('niet-gecommitte wijziging in %s: weigeren en het bestand noemen', (bestand) => {
+  test.each(BEHEERD)('uncommitted change in %s: refuse and name the file', (bestand) => {
     const besluit = worktreeInstallBesluit({ ...schoon, gewijzigd: [bestand] });
 
     expect(besluit.actie).toBe('weigeren');
@@ -299,7 +299,7 @@ describe('worktreeInstallCommando', () => {
   // state goes via XDG_STATE_HOME. --cache-dir does, and it is deliberately in the args (own choice): a CLI flag takes
   // precedence over a global pnpm config of the user, XDG_CACHE_HOME does not. XDG_CACHE_HOME stays under tmp as a
   // safety net.
-  test('gemeten pnpm 11.28.5-contract: frozen lockfile, copy-import, --store-dir en --cache-dir onder tmp; state en vangnet via XDG_*', () => {
+  test('measured pnpm 11.28.5 contract: frozen lockfile, copy import, --store-dir and --cache-dir under tmp; state and safety net via XDG_*', () => {
     const basis = path.join(tmpdir(), 'pnpm-wt');
     const { command, args, env } = worktreeInstallCommando(basis);
 
@@ -320,7 +320,7 @@ describe('worktreeInstallCommando', () => {
 
   // Allowlist: our own choice of options, validity measured with pnpm 11.28.x; a new flag stands out here and must
   // first be measured against real pnpm and added to PNPM_INSTALL_OPTIES.
-  test('eigen keuze: alleen --frozen-lockfile, --package-import-method, --store-dir en --cache-dir (gemeten geldig met pnpm 11.28.x); geen --state-dir', () => {
+  test('own choice: only --frozen-lockfile, --package-import-method, --store-dir and --cache-dir (measured valid with pnpm 11.28.x); no --state-dir', () => {
     const basis = path.join(tmpdir(), 'pnpm-wt');
     const { args, env } = worktreeInstallCommando(basis);
 
@@ -339,8 +339,8 @@ describe('worktreeInstallCommando', () => {
   });
 });
 
-describe('nep-pnpm (testhulp)', () => {
-  test('weigert een onbekende optie zoals de echte pnpm: exit 1 en `Unknown option` op stderr', () => {
+describe('fake pnpm (test helper)', () => {
+  test('refuses an unknown option like the real pnpm: exit 1 and `Unknown option` on stderr', () => {
     const { bin } = nepPnpm();
 
     const r = spawnSync(path.join(bin, 'pnpm'), ['install', '--frozen-lockfile', '--state-dir=/x'], {
@@ -351,7 +351,7 @@ describe('nep-pnpm (testhulp)', () => {
     expect(r.stderr).toContain("Unknown option: 'state-dir'");
   });
 
-  test.each(PNPM_INSTALL_OPTIES)('accepteert de geldige optie --%s', (optie) => {
+  test.each(PNPM_INSTALL_OPTIES)('accepts the valid option --%s', (optie) => {
     const { bin } = nepPnpm();
 
     const r = spawnSync(path.join(bin, 'pnpm'), ['install', '--' + optie + '=x'], { encoding: 'utf8' });
@@ -360,65 +360,65 @@ describe('nep-pnpm (testhulp)', () => {
   });
 });
 
-describe('worktreeInstallFeiten (echte git-fixture)', () => {
-  test('gekoppelde worktree zonder node_modules en schone bestanden', () => {
+describe('worktreeInstallFeiten (real git fixture)', () => {
+  test('linked worktree without node_modules and clean files', () => {
     const { wt } = fixture();
 
     expect(worktreeInstallFeiten(wt)).toStrictEqual({ worktree: true, nodeModules: 'afwezig', gewijzigd: [] });
   });
 
-  test('hoofdcheckout: worktree false', () => {
+  test('main checkout: worktree false', () => {
     const { main } = fixture();
 
     expect(worktreeInstallFeiten(main).worktree).toBe(false);
   });
 
-  test('node_modules als symlink wordt als symlink herkend', () => {
+  test('node_modules as a symlink is recognized as a symlink', () => {
     const { wt } = fixture();
-    symlinkSync(tmp('wti-doel-'), path.join(wt, 'node_modules'));
+    symlinkSync(tmp('wti-target-'), path.join(wt, 'node_modules'));
 
     expect(worktreeInstallFeiten(wt).nodeModules).toBe('symlink');
   });
 
-  test('lege node_modules-map wordt als map herkend', () => {
+  test('empty node_modules directory is recognized as a directory', () => {
     const { wt } = fixture();
     mkdirSync(path.join(wt, 'node_modules'));
 
     expect(worktreeInstallFeiten(wt).nodeModules).toBe('map');
   });
 
-  test.each(BEHEERD)('gewijzigd %s staat in gewijzigd', (bestand) => {
+  test.each(BEHEERD)('changed %s is in gewijzigd', (bestand) => {
     const { wt } = fixture();
-    writeFileSync(path.join(wt, bestand), `${INHOUD[bestand] ?? ''}# gewijzigd\n`);
+    writeFileSync(path.join(wt, bestand), `${INHOUD[bestand] ?? ''}# changed\n`);
 
     expect(worktreeInstallFeiten(wt).gewijzigd).toStrictEqual([bestand]);
   });
 
-  test.each(BEHEERD)('verwijderd %s staat in gewijzigd', (bestand) => {
+  test.each(BEHEERD)('deleted %s is in gewijzigd', (bestand) => {
     const { wt } = fixture();
     rmSync(path.join(wt, bestand));
 
     expect(worktreeInstallFeiten(wt).gewijzigd).toStrictEqual([bestand]);
   });
 
-  test.each(ALLEEN_UNTRACKED)('untracked %s (niet in HEAD) staat in gewijzigd', (bestand) => {
+  test.each(ALLEEN_UNTRACKED)('untracked %s (not in HEAD) is in gewijzigd', (bestand) => {
     const { wt } = fixture([bestand]);
-    writeFileSync(path.join(wt, bestand), 'nieuw\n');
+    writeFileSync(path.join(wt, bestand), 'new\n');
 
     expect(worktreeInstallFeiten(wt).gewijzigd).toStrictEqual([bestand]);
   });
 
-  test('gestagede wijziging van pnpm-lock.yaml staat in gewijzigd', () => {
+  test('staged change of pnpm-lock.yaml is in gewijzigd', () => {
     const { wt } = fixture();
-    writeFileSync(path.join(wt, 'pnpm-lock.yaml'), "lockfileVersion: '9.0'\n# gestaged\n");
+    writeFileSync(path.join(wt, 'pnpm-lock.yaml'), "lockfileVersion: '9.0'\n# staged\n");
     gitUit(wt, 'add', 'pnpm-lock.yaml');
 
     expect(worktreeInstallFeiten(wt).gewijzigd).toStrictEqual(['pnpm-lock.yaml']);
   });
 
-  test('gestaged gewijzigd maar in de werkmap teruggezet: niet gewijzigd t.o.v. HEAD', () => {
+  test('staged as changed but restored in the worktree: not changed relative to HEAD', () => {
     const { wt } = fixture();
-    writeFileSync(path.join(wt, 'pnpm-lock.yaml'), "lockfileVersion: '9.0'\n# gestaged\n");
+    writeFileSync(path.join(wt, 'pnpm-lock.yaml'), "lockfileVersion: '9.0'\n# staged\n");
     gitUit(wt, 'add', 'pnpm-lock.yaml');
     writeFileSync(path.join(wt, 'pnpm-lock.yaml'), INHOUD['pnpm-lock.yaml'] ?? '');
 
@@ -427,22 +427,22 @@ describe('worktreeInstallFeiten (echte git-fixture)', () => {
 
   // The content is compared with HEAD, so a change hidden from the index still counts.
   test.each(['--assume-unchanged', '--skip-worktree'])(
-    'pnpm-lock.yaml gewijzigd maar met %s verborgen: staat in gewijzigd',
+    'pnpm-lock.yaml changed but hidden with %s: is in gewijzigd',
     (vlag) => {
       const { wt } = fixture();
       gitUit(wt, 'update-index', vlag, 'pnpm-lock.yaml');
-      writeFileSync(path.join(wt, 'pnpm-lock.yaml'), "lockfileVersion: '9.0'\n# verborgen\n");
+      writeFileSync(path.join(wt, 'pnpm-lock.yaml'), "lockfileVersion: '9.0'\n# hidden\n");
 
       expect(worktreeInstallFeiten(wt).gewijzigd).toStrictEqual(['pnpm-lock.yaml']);
     },
   );
 });
 
-describe('node scripts/kit/worktree-install.mjs (nep-pnpm)', () => {
+describe('node scripts/kit/worktree-install.mjs (fake pnpm)', () => {
   // Changed relative to #630: the old assertion required --cache-dir and --state-dir under tmpdir; real pnpm 11.28.x
   // refuses --state-dir (state goes via XDG_STATE_HOME), but accepts --cache-dir, and that is back in the args (own
   // choice: a CLI flag takes precedence over a global pnpm config, XDG_CACHE_HOME does not).
-  test('gekoppelde worktree: pnpm install met alleen geldige opties, store, cache en XDG-mappen onder tmpdir; lockfile ongewijzigd', () => {
+  test('linked worktree: pnpm install with only valid options, store, cache and XDG directories under tmpdir; lockfile unchanged', () => {
     const { wt } = fixture();
     const { bin, log } = nepPnpm();
     const lockVoor = readFileSync(path.join(wt, 'pnpm-lock.yaml'), 'utf8');
@@ -454,7 +454,7 @@ describe('node scripts/kit/worktree-install.mjs (nep-pnpm)', () => {
     expect(r.status, r.stderr).toBe(0);
     expectAbsent(r.stderr, /Unknown option/, {
       recognizes: ["[ERROR] Unknown option: 'x'"],
-      allows: ['install klaar'],
+      allows: ['install done'],
     });
     const { args, xdg } = logUit(log);
     expect(args.slice(0, 2)).toStrictEqual(['install', '--frozen-lockfile']);
@@ -466,9 +466,9 @@ describe('node scripts/kit/worktree-install.mjs (nep-pnpm)', () => {
   });
 
   test.each([
-    { naam: 'lege map', bestanden: new Array<string>() },
-    { naam: 'halve installatie (alleen .modules.yaml)', bestanden: ['.modules.yaml'] },
-  ])('node_modules is een echte $naam: pnpm install --frozen-lockfile wordt aangeroepen', ({ bestanden }) => {
+    { naam: 'empty directory', bestanden: new Array<string>() },
+    { naam: 'half install (only .modules.yaml)', bestanden: ['.modules.yaml'] },
+  ])('node_modules is a real $naam: pnpm install --frozen-lockfile is called', ({ bestanden }) => {
     const { wt } = fixture();
     mkdirSync(path.join(wt, 'node_modules'));
     for (const naam of bestanden) writeFileSync(path.join(wt, 'node_modules', naam), 'layoutVersion: 5\n');
@@ -480,9 +480,9 @@ describe('node scripts/kit/worktree-install.mjs (nep-pnpm)', () => {
     expect(logUit(log).args.slice(0, 2)).toStrictEqual(['install', '--frozen-lockfile']);
   });
 
-  test('gestaged gewijzigd en in de werkmap teruggezet: installeren', () => {
+  test('staged as changed and restored in the worktree: install', () => {
     const { wt } = fixture();
-    writeFileSync(path.join(wt, 'pnpm-lock.yaml'), "lockfileVersion: '9.0'\n# gestaged\n");
+    writeFileSync(path.join(wt, 'pnpm-lock.yaml'), "lockfileVersion: '9.0'\n# staged\n");
     gitUit(wt, 'add', 'pnpm-lock.yaml');
     writeFileSync(path.join(wt, 'pnpm-lock.yaml'), INHOUD['pnpm-lock.yaml'] ?? '');
     const { bin, log } = nepPnpm();
@@ -493,7 +493,7 @@ describe('node scripts/kit/worktree-install.mjs (nep-pnpm)', () => {
     expect(logUit(log).args.slice(0, 2)).toStrictEqual(['install', '--frozen-lockfile']);
   });
 
-  test('hoofdcheckout: status 1, melding, pnpm niet aangeroepen', () => {
+  test('main checkout: status 1, message, pnpm not called', () => {
     const { main } = fixture();
     const { bin, log } = nepPnpm();
 
@@ -504,9 +504,9 @@ describe('node scripts/kit/worktree-install.mjs (nep-pnpm)', () => {
     expect([aangeroepen(log)]).not.toContain(true);
   });
 
-  test('node_modules is een symlink: status 1 en pnpm niet aangeroepen', () => {
+  test('node_modules is a symlink: status 1 and pnpm not called', () => {
     const { wt } = fixture();
-    symlinkSync(tmp('wti-doel-'), path.join(wt, 'node_modules'));
+    symlinkSync(tmp('wti-target-'), path.join(wt, 'node_modules'));
     const { bin, log } = nepPnpm();
 
     const r = draai(wt, bin);
@@ -516,9 +516,9 @@ describe('node scripts/kit/worktree-install.mjs (nep-pnpm)', () => {
     expect([aangeroepen(log)]).not.toContain(true);
   });
 
-  test.each(BEHEERD)('gewijzigd %s: status 1, bestand genoemd, pnpm niet aangeroepen', (bestand) => {
+  test.each(BEHEERD)('changed %s: status 1, file named, pnpm not called', (bestand) => {
     const { wt } = fixture();
-    writeFileSync(path.join(wt, bestand), `${INHOUD[bestand] ?? ''}# lokaal\n`);
+    writeFileSync(path.join(wt, bestand), `${INHOUD[bestand] ?? ''}# local\n`);
     const { bin, log } = nepPnpm();
 
     const r = draai(wt, bin);
@@ -528,7 +528,7 @@ describe('node scripts/kit/worktree-install.mjs (nep-pnpm)', () => {
     expect([aangeroepen(log)]).not.toContain(true);
   });
 
-  test.each(BEHEERD)('verwijderd %s: status 1, bestand genoemd, pnpm niet aangeroepen', (bestand) => {
+  test.each(BEHEERD)('deleted %s: status 1, file named, pnpm not called', (bestand) => {
     const { wt } = fixture();
     rmSync(path.join(wt, bestand));
     const { bin, log } = nepPnpm();
@@ -540,9 +540,9 @@ describe('node scripts/kit/worktree-install.mjs (nep-pnpm)', () => {
     expect([aangeroepen(log)]).not.toContain(true);
   });
 
-  test.each(ALLEEN_UNTRACKED)('untracked %s: status 1, bestand genoemd, pnpm niet aangeroepen', (bestand) => {
+  test.each(ALLEEN_UNTRACKED)('untracked %s: status 1, file named, pnpm not called', (bestand) => {
     const { wt } = fixture([bestand]);
-    writeFileSync(path.join(wt, bestand), 'nieuw\n');
+    writeFileSync(path.join(wt, bestand), 'new\n');
     const { bin, log } = nepPnpm();
 
     const r = draai(wt, bin);
@@ -552,9 +552,9 @@ describe('node scripts/kit/worktree-install.mjs (nep-pnpm)', () => {
     expect([aangeroepen(log)]).not.toContain(true);
   });
 
-  test('gestagede wijziging van pnpm-lock.yaml: status 1 en pnpm niet aangeroepen', () => {
+  test('staged change of pnpm-lock.yaml: status 1 and pnpm not called', () => {
     const { wt } = fixture();
-    writeFileSync(path.join(wt, 'pnpm-lock.yaml'), "lockfileVersion: '9.0'\n# gestaged\n");
+    writeFileSync(path.join(wt, 'pnpm-lock.yaml'), "lockfileVersion: '9.0'\n# staged\n");
     gitUit(wt, 'add', 'pnpm-lock.yaml');
     const { bin, log } = nepPnpm();
 
@@ -565,10 +565,10 @@ describe('node scripts/kit/worktree-install.mjs (nep-pnpm)', () => {
     expect([aangeroepen(log)]).not.toContain(true);
   });
 
-  test('git diff faalt (corrupte index): status 1, melding zonder stacktrace, pnpm niet aangeroepen', () => {
+  test('git diff fails (corrupt index): status 1, message without stack trace, pnpm not called', () => {
     const { wt } = fixture();
     const gitDir = path.resolve(wt, gitUit(wt, 'rev-parse', '--git-dir'));
-    writeFileSync(path.join(gitDir, 'index'), 'geen geldige index');
+    writeFileSync(path.join(gitDir, 'index'), 'not a valid index');
     const { bin, log } = nepPnpm();
 
     const r = draai(wt, bin);
@@ -583,7 +583,7 @@ describe('node scripts/kit/worktree-install.mjs (nep-pnpm)', () => {
   });
 
   // K2: the check runs on the worktree root; from a subdirectory that is not a main checkout but a wrong cwd.
-  test('gestart in een submap van de worktree: weigeren met "vanuit de worktree-root", niet "hoofdcheckout"', () => {
+  test('started in a subdirectory of the worktree: refuse with "from the worktree root", not "main checkout"', () => {
     const { wt } = fixture();
     mkdirSync(path.join(wt, 'src'));
     const { bin, log } = nepPnpm();
@@ -599,23 +599,23 @@ describe('node scripts/kit/worktree-install.mjs (nep-pnpm)', () => {
     expect([aangeroepen(log)]).not.toContain(true);
   });
 
-  test('weigering bij een gewijzigd bestand noemt een volgende stap (commit of eigenaar)', () => {
+  test('refusal on a changed file names a next step (commit or owner)', () => {
     const { wt } = fixture();
-    writeFileSync(path.join(wt, 'pnpm-lock.yaml'), 'anders\n');
+    writeFileSync(path.join(wt, 'pnpm-lock.yaml'), 'different\n');
     const { bin } = nepPnpm();
 
     const r = draai(wt, bin);
 
     expect(r.status).toBe(1);
-    expect(r.stderr).toMatch(/commit|eigenaar/i);
+    expect(r.stderr).toMatch(/commit|owner/i);
   });
 });
 
-describe('node scripts/kit/worktree-install.mjs: basismap, omgeving en foutpaden', () => {
-  test('basismap is een symlink: status 1 en pnpm niet aangeroepen', () => {
+describe('node scripts/kit/worktree-install.mjs: base directory, environment and error paths', () => {
+  test('base directory is a symlink: status 1 and pnpm not called', () => {
     const { wt } = fixture();
     const tb = tmp('wti-tmpdir-');
-    symlinkSync(tmp('wti-doel-'), basisMap(tb));
+    symlinkSync(tmp('wti-target-'), basisMap(tb));
     const { bin, log } = nepPnpm();
 
     const r = draai(wt, bin, { tmpdir: tb });
@@ -625,7 +625,7 @@ describe('node scripts/kit/worktree-install.mjs: basismap, omgeving en foutpaden
     expect([aangeroepen(log)]).not.toContain(true);
   });
 
-  test('basismap met mode 0755: status 1 en pnpm niet aangeroepen', () => {
+  test('base directory with mode 0755: status 1 and pnpm not called', () => {
     const { wt } = fixture();
     const tb = tmp('wti-tmpdir-');
     mkdirSync(basisMap(tb));
@@ -635,11 +635,11 @@ describe('node scripts/kit/worktree-install.mjs: basismap, omgeving en foutpaden
     const r = draai(wt, bin, { tmpdir: tb });
 
     expect(r.status).toBe(1);
-    expect(r.stderr).toMatch(/0700|toegankelijk/i);
+    expect(r.stderr).toMatch(/0700|accessible/i);
     expect([aangeroepen(log)]).not.toContain(true);
   });
 
-  test('nieuwe basismap wordt met mode 0700 en onder de opgegeven TMPDIR aangemaakt', () => {
+  test('a new base directory is created with mode 0700 and under the given TMPDIR', () => {
     const { wt } = fixture();
     const tb = tmp('wti-tmpdir-');
     const { bin } = nepPnpm();
@@ -650,7 +650,7 @@ describe('node scripts/kit/worktree-install.mjs: basismap, omgeving en foutpaden
     expect(lstatSync(basisMap(tb)).mode & 0o777).toBe(0o700);
   });
 
-  test('pnpm ontbreekt in PATH: status 1 en de melding noemt scripts/bootstrap.sh', () => {
+  test('pnpm is missing in PATH: status 1 and the message names scripts/bootstrap.sh', () => {
     const { wt } = fixture();
 
     const r = draai(wt, null, { pathDirs: [alleenGit()] });
@@ -659,7 +659,7 @@ describe('node scripts/kit/worktree-install.mjs: basismap, omgeving en foutpaden
     expect(r.stderr).toContain('scripts/bootstrap.sh');
   });
 
-  test('git ontbreekt in PATH: status 1, melding en pnpm niet aangeroepen', () => {
+  test('git is missing in PATH: status 1, message and pnpm not called', () => {
     const { wt } = fixture();
     const { bin, log } = nepPnpm();
 
@@ -670,7 +670,7 @@ describe('node scripts/kit/worktree-install.mjs: basismap, omgeving en foutpaden
     expect([aangeroepen(log)]).not.toContain(true);
   });
 
-  test('een niet-nul exitstatus van pnpm wordt doorgegeven', () => {
+  test('a non-zero exit status of pnpm is passed on', () => {
     const { wt } = fixture();
     const { bin, log } = nepPnpm(3);
 
@@ -680,15 +680,15 @@ describe('node scripts/kit/worktree-install.mjs: basismap, omgeving en foutpaden
     expect(r.status).toBe(3);
   });
 
-  test('npm_config_*, NPM_CONFIG_*, pnpm_config_* en NODE_OPTIONS uit de omgeving van de aanroeper bereiken pnpm niet', () => {
+  test('npm_config_*, NPM_CONFIG_*, pnpm_config_* and NODE_OPTIONS from the environment of the caller do not reach pnpm', () => {
     const { wt } = fixture();
     const { bin, log } = nepPnpm();
     const env = {
-      npm_config_store_dir: '/elders/store',
+      npm_config_store_dir: '/elsewhere/store',
       NPM_CONFIG_REGISTRY: 'http://registry.example.invalid/',
       pnpm_config_ignore_scripts: 'false',
       NODE_OPTIONS: '--no-warnings',
-      HARMLOOS: 'blijft',
+      HARMLOOS: 'stays',
     };
 
     const r = draai(wt, bin, { env });
@@ -696,10 +696,10 @@ describe('node scripts/kit/worktree-install.mjs: basismap, omgeving en foutpaden
     expect(r.status, r.stderr).toBe(0);
     const doorgegeven = logUit(log).env;
     expect(Object.keys(doorgegeven).filter((k) => /^(npm|pnpm)_config_/i.test(k) || k === 'NODE_OPTIONS')).toEqual([]);
-    expect(doorgegeven['HARMLOOS']).toBe('blijft');
+    expect(doorgegeven['HARMLOOS']).toBe('stays');
   });
 
-  test('MISE_DATA_DIR en MISE_STATE_DIR van de aanroeper blijven behouden, XDG_* onder tmp', () => {
+  test('MISE_DATA_DIR and MISE_STATE_DIR of the caller are kept, XDG_* under tmp', () => {
     const { wt } = fixture();
     const tb = tmp('wti-tmpdir-');
     const { bin, log } = nepPnpm();
@@ -722,22 +722,22 @@ describe('node scripts/kit/worktree-install.mjs: basismap, omgeving en foutpaden
   });
 
   // pnpm 12 does not create XDG_RUNTIME_DIR itself and then falls back on /tmp, which the sandbox may not write.
-  test('XDG_RUNTIME_DIR staat onder tmp en bestaat al als pnpm start (mode 0700)', () => {
+  test('XDG_RUNTIME_DIR is under tmp and already exists when pnpm starts (mode 0700)', () => {
     const { wt } = fixture();
     const tb = tmp('wti-tmpdir-');
     const { bin, log } = nepPnpm();
 
-    const r = draai(wt, bin, { tmpdir: tb, env: { XDG_RUNTIME_DIR: '/run/user/elders' } });
+    const r = draai(wt, bin, { tmpdir: tb, env: { XDG_RUNTIME_DIR: '/run/user/elsewhere' } });
 
     expect(r.status, r.stderr).toBe(0);
     const raw = veld(JSON.parse(readFileSync(log, 'utf8')));
-    expect(raw['runtimeBestaat']).toBe(true);
+    expect(raw['runtimeExists']).toBe(true);
     const runtime = logUit(log).xdg['XDG_RUNTIME_DIR'] ?? '';
     expect(onder(tb, runtime), runtime).toBe(true);
     expect(statSync(runtime).mode & 0o777).toBe(0o700);
   });
 
-  test('zonder MISE_*: afgeleid van de oorspronkelijke XDG_DATA_HOME en XDG_STATE_HOME', () => {
+  test('without MISE_*: derived from the original XDG_DATA_HOME and XDG_STATE_HOME', () => {
     const { wt } = fixture();
     const tb = tmp('wti-tmpdir-');
     const { bin, log } = nepPnpm();
@@ -751,7 +751,7 @@ describe('node scripts/kit/worktree-install.mjs: basismap, omgeving en foutpaden
     for (const naam of XDG) expect(onder(tb, xdg[naam]), naam).toBe(true);
   });
 
-  test('zonder MISE_* en XDG_*: afgeleid van $HOME/.local/{share,state}/mise', () => {
+  test('without MISE_* and XDG_*: derived from $HOME/.local/{share,state}/mise', () => {
     const { wt } = fixture();
     const tb = tmp('wti-tmpdir-');
     const thuis = tmp('wti-home-');
@@ -769,13 +769,13 @@ describe('node scripts/kit/worktree-install.mjs: basismap, omgeving en foutpaden
   // I5: Git environment variables of the caller may not redirect the comparison with HEAD.
   // The alternative index hides the change (assume-unchanged); the real index does not. Without scrubbing
   // GIT_INDEX_FILE the script would therefore not see the change.
-  test('GIT_INDEX_FILE naar een index die de lockfile-wijziging verbergt: nog steeds weigeren', () => {
+  test('GIT_INDEX_FILE to an index that hides the lockfile change: still refuse', () => {
     const { wt } = fixture();
     const gitDir = path.resolve(wt, gitUit(wt, 'rev-parse', '--git-dir'));
     const alt = path.join(tmp('wti-idx-'), 'index');
     copyFileSync(path.join(gitDir, 'index'), alt);
     gitMetEnv(wt, { GIT_INDEX_FILE: alt }, 'update-index', '--assume-unchanged', 'pnpm-lock.yaml');
-    writeFileSync(path.join(wt, 'pnpm-lock.yaml'), "lockfileVersion: '9.0'\n# gewijzigd\n");
+    writeFileSync(path.join(wt, 'pnpm-lock.yaml'), "lockfileVersion: '9.0'\n# changed\n");
     const { bin, log } = nepPnpm();
 
     const r = draai(wt, bin, { env: { GIT_INDEX_FILE: alt } });
@@ -787,11 +787,11 @@ describe('node scripts/kit/worktree-install.mjs: basismap, omgeving en foutpaden
 
   // Point 1: a change hidden from the index still counts; the content is compared with HEAD.
   test.each(['--assume-unchanged', '--skip-worktree'])(
-    'pnpm-lock.yaml gewijzigd maar met %s verborgen: CLI weigert en pnpm niet aangeroepen',
+    'pnpm-lock.yaml changed but hidden with %s: CLI refuses and pnpm not called',
     (vlag) => {
       const { wt } = fixture();
       gitUit(wt, 'update-index', vlag, 'pnpm-lock.yaml');
-      writeFileSync(path.join(wt, 'pnpm-lock.yaml'), "lockfileVersion: '9.0'\n# verborgen\n");
+      writeFileSync(path.join(wt, 'pnpm-lock.yaml'), "lockfileVersion: '9.0'\n# hidden\n");
       const { bin, log } = nepPnpm();
 
       const r = draai(wt, bin);
@@ -803,9 +803,9 @@ describe('node scripts/kit/worktree-install.mjs: basismap, omgeving en foutpaden
   );
 
   // Point 2: `.git` is checked first; a broken git state in the main checkout does not change the refusal.
-  test('hoofdcheckout met kapotte index: hoofdcheckout-weigering, niet "git diff faalt"', () => {
+  test('main checkout with a broken index: main checkout refusal, not "git diff fails"', () => {
     const { main } = fixture();
-    writeFileSync(path.join(main, '.git/index'), 'geen geldige index');
+    writeFileSync(path.join(main, '.git/index'), 'not a valid index');
     const { bin, log } = nepPnpm();
 
     const r = draai(main, bin);
@@ -819,8 +819,8 @@ describe('node scripts/kit/worktree-install.mjs: basismap, omgeving en foutpaden
     expect([aangeroepen(log)]).not.toContain(true);
   });
 
-  test('hoofdcheckout zonder commit (HEAD ongeboren): hoofdcheckout-weigering, niet "git diff faalt"', () => {
-    const leeg = tmp('wti-leeg-');
+  test('main checkout without a commit (HEAD unborn): main checkout refusal, not "git diff fails"', () => {
+    const leeg = tmp('wti-empty-');
     gitUit(leeg, 'init', '-q', '-b', 'main');
     kopieerKit(leeg);
     const { bin, log } = nepPnpm();
@@ -837,7 +837,7 @@ describe('node scripts/kit/worktree-install.mjs: basismap, omgeving en foutpaden
   });
 
   // Point 3: empty or relative values count as unset; MISE_* paths are always absolute.
-  test('lege XDG_DATA_HOME, XDG_STATE_HOME: afgeleid van $HOME', () => {
+  test('empty XDG_DATA_HOME, XDG_STATE_HOME: derived from $HOME', () => {
     const { wt } = fixture();
     const thuis = tmp('wti-home-');
     const { bin, log } = nepPnpm();
@@ -850,7 +850,7 @@ describe('node scripts/kit/worktree-install.mjs: basismap, omgeving en foutpaden
     expect(env['MISE_STATE_DIR']).toBe(path.join(thuis, '.local/state/mise'));
   });
 
-  test('relatieve XDG_* en MISE_*-waarden tellen als niet gezet: afgeleid absoluut pad', () => {
+  test('relative XDG_* and MISE_* values count as unset: derived absolute path', () => {
     const { wt } = fixture();
     const thuis = tmp('wti-home-');
     const { bin, log } = nepPnpm();
@@ -873,7 +873,7 @@ describe('node scripts/kit/worktree-install.mjs: basismap, omgeving en foutpaden
 
   // Chosen: with an empty HOME and an empty XDG the script falls back on os.homedir() (the home dir from the user
   // database).
-  test('lege HOME en lege XDG_*: terugval op os.homedir()', () => {
+  test('empty HOME and empty XDG_*: fallback to os.homedir()', () => {
     const { wt } = fixture();
     const { bin, log } = nepPnpm();
 
@@ -886,16 +886,16 @@ describe('node scripts/kit/worktree-install.mjs: basismap, omgeving en foutpaden
     expect(path.isAbsolute(env['MISE_DATA_DIR'] ?? '')).toBe(true);
   });
 
-  test('GIT_DIR en GIT_WORK_TREE naar een andere repo waarvan HEAD de wijziging bevat: nog steeds weigeren', () => {
+  test('GIT_DIR and GIT_WORK_TREE to another repo whose HEAD holds the change: still refuse', () => {
     const { wt } = fixture();
-    const wijziging = "lockfileVersion: '9.0'\n# gewijzigd\n";
+    const wijziging = "lockfileVersion: '9.0'\n# changed\n";
     writeFileSync(path.join(wt, 'pnpm-lock.yaml'), wijziging);
-    const andere = tmp('wti-andere-');
+    const andere = tmp('wti-other-');
     gitUit(andere, 'init', '-q', '-b', 'main');
     for (const [naam, inhoud] of Object.entries(INHOUD))
       writeFileSync(path.join(andere, naam), naam === 'pnpm-lock.yaml' ? wijziging : inhoud);
     gitUit(andere, 'add', '.');
-    gitUit(andere, 'commit', '-q', '-m', 'andere');
+    gitUit(andere, 'commit', '-q', '-m', 'other');
     const { bin, log } = nepPnpm();
 
     const r = draai(wt, bin, { env: { GIT_DIR: path.join(andere, '.git'), GIT_WORK_TREE: wt } });

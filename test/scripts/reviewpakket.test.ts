@@ -62,7 +62,7 @@ function maakRepo(): Repo {
   const c1 = commit(repo, 'docs: spec a', { 'docs/template/specs/a.md': '# Spec a\n' });
   const c2 = commit(repo, 'feat: change a', {
     'src/a.ts': 'export const a = 2;\n',
-    'pnpm-lock.yaml': 'lockfileVersion: 9\nLOCKREGEL: ja\n',
+    'pnpm-lock.yaml': 'lockfileVersion: 9\nLOCKLINE: yes\n',
   });
   return { repo, basis, c1, c2 };
 }
@@ -84,7 +84,7 @@ function kort(sha: string): string {
 function sectie(tekst: string, kop: string): string {
   const regels = tekst.split('\n');
   const start = regels.indexOf(`## ${kop}`);
-  if (start === -1) throw new Error(`kop ## ${kop} ontbreekt`);
+  if (start === -1) throw new Error(`heading ## ${kop} missing`);
   const rest = regels.slice(start + 1);
   const eind = rest.findIndex((regel) => regel.startsWith('## '));
   return (eind === -1 ? rest : rest.slice(0, eind)).join('\n');
@@ -96,7 +96,7 @@ function pakketten(repo: string): string[] {
 }
 
 describe('reviewpakket', () => {
-  test('agents-leveren/AC-14: exit 0, één regel stdout met het pad, bestand bestaat, werkmap blijft schoon', () => {
+  test('agents-leveren/AC-14: exit 0, one line of stdout with the path, file exists, worktree stays clean', () => {
     const { repo, c2 } = maakRepo();
     const uit = draai(repo);
 
@@ -106,7 +106,7 @@ describe('reviewpakket', () => {
     expect(git(repo, 'status', '--porcelain', '--untracked-files=all')).toBe('');
   });
 
-  test('agents-leveren/AC-14: vanuit een submap komt het pakket in de repo-root', () => {
+  test('agents-leveren/AC-14: from a subdirectory the package lands in the repo root', () => {
     const { repo, c2 } = maakRepo();
     const uit = draai(path.join(repo, 'src'));
 
@@ -115,7 +115,7 @@ describe('reviewpakket', () => {
     expect(existsSync(path.join(repo, `.reviewpakket/feat-x-${kort(c2)}.md`))).toBe(true);
   });
 
-  test('agents-leveren/AC-15: koppen in volgorde, spec, log, stat en diff zonder gegenereerde bestanden', () => {
+  test('agents-leveren/AC-15: headings in order, spec, log, stat and diff without generated files', () => {
     const { repo, basis, c2 } = maakRepo();
     const uit = draai(repo);
     const tekst = readFileSync(path.join(repo, uit.stdout.trim()), 'utf8');
@@ -130,12 +130,12 @@ describe('reviewpakket', () => {
     expect(sectie(tekst, 'Stat')).toContain(git(repo, 'diff', '--stat', `${basis}..HEAD`));
     const diff = sectie(tekst, 'Diff');
     expect(diff).toContain('+export const a = 2;');
-    expect(diff).not.toContain('LOCKREGEL');
+    expect(diff).not.toContain('LOCKLINE');
     expect(diff).toContain('Left out (generated, listed in Stat): pnpm-lock.yaml');
     expect(sectie(tekst, 'Stat')).toContain('pnpm-lock.yaml');
   });
 
-  test('agents-leveren/AC-15: zonder spec in de diff de regel "geen spec in de diff"; met --spec dat pad', () => {
+  test('agents-leveren/AC-15: without a spec in the diff the line "no spec in the diff"; with --spec that path', () => {
     const { repo } = maakRepo();
     const zonder = draai(repo, '--sinds', git(repo, 'rev-parse', 'HEAD~1'));
     expect(sectie(readFileSync(path.join(repo, zonder.stdout.trim()), 'utf8'), 'Spec').trim()).toBe(
@@ -149,25 +149,25 @@ describe('reviewpakket', () => {
     expect(spec).not.toContain('docs/template/specs/a.md');
   });
 
-  test('agents-leveren/AC-15: alle gegenereerde bestanden uit de lijst staan alleen in Stat', () => {
+  test('agents-leveren/AC-15: all generated files from the list are only in Stat', () => {
     const { repo } = maakRepo();
-    commit(repo, 'chore: gegenereerd', {
-      'db/schema.snapshot.sql': 'SNAPSHOTREGEL\n',
-      '.github/CODEOWNERS': 'CODEOWNERSREGEL\n',
+    commit(repo, 'chore: generated', {
+      'db/schema.snapshot.sql': 'SNAPSHOTLINE\n',
+      '.github/CODEOWNERS': 'CODEOWNERSLINE\n',
     });
     const uit = draai(repo);
     const tekst = readFileSync(path.join(repo, uit.stdout.trim()), 'utf8');
     const diff = sectie(tekst, 'Diff');
 
-    expect(diff).not.toContain('SNAPSHOTREGEL');
-    expect(diff).not.toContain('CODEOWNERSREGEL');
+    expect(diff).not.toContain('SNAPSHOTLINE');
+    expect(diff).not.toContain('CODEOWNERSLINE');
     expect(diff).toContain(
       'Left out (generated, listed in Stat): .github/CODEOWNERS, db/schema.snapshot.sql, pnpm-lock.yaml',
     );
     expect(sectie(tekst, 'Stat')).toContain('db/schema.snapshot.sql');
   });
 
-  test('agents-leveren/AC-16: --sinds geeft een fixpakket met alleen de commits erna', () => {
+  test('agents-leveren/AC-16: --sinds gives a fix package with only the commits after it', () => {
     const { repo, c2 } = maakRepo();
     const c3 = commit(repo, 'fix: review a', { 'src/a.ts': 'export const a = 3;\n' });
     const uit = draai(repo, '--sinds', c2);
@@ -193,9 +193,9 @@ describe('reviewpakket', () => {
   test.each([
     ['--basis', '-x'],
     ['--basis', 'a;b'],
-    ['--basis', 'bestaat-niet'],
+    ['--basis', 'does-not-exist'],
     ['--sinds', '$(touch x)'],
-  ])('agents-leveren/AC-17: %s %s is een ongeldige ref, exit 1 en geen bestand', (optie, waarde) => {
+  ])('agents-leveren/AC-17: %s %s is an invalid ref, exit 1 and no file', (optie, waarde) => {
     const { repo } = maakRepo();
     const uit = draai(repo, optie, waarde);
 
@@ -206,10 +206,10 @@ describe('reviewpakket', () => {
     expect(readdirSync(repo)).not.toContain('x');
   });
 
-  test('agents-leveren/AC-17: --sinds met een sha die geen voorouder van HEAD is', () => {
+  test('agents-leveren/AC-17: --sinds with a sha that is no ancestor of HEAD', () => {
     const { repo } = maakRepo();
-    git(repo, 'checkout', '-q', '-b', 'ander', 'main');
-    const vreemd = commit(repo, 'chore: elders', { 'elders.txt': 'x\n' });
+    git(repo, 'checkout', '-q', '-b', 'other', 'main');
+    const vreemd = commit(repo, 'chore: elsewhere', { 'elsewhere.txt': 'x\n' });
     git(repo, 'checkout', '-q', 'feat/x');
     const uit = draai(repo, '--sinds', vreemd);
 
@@ -218,9 +218,9 @@ describe('reviewpakket', () => {
     expect(pakketten(repo)).toStrictEqual([]);
   });
 
-  test('agents-leveren/AC-17: een branch zonder commits na de basis', () => {
+  test('agents-leveren/AC-17: a branch without commits after the base', () => {
     const { repo, basis } = maakRepo();
-    git(repo, 'checkout', '-q', '-b', 'feat/leeg', 'main');
+    git(repo, 'checkout', '-q', '-b', 'feat/empty', 'main');
     const uit = draai(repo);
 
     expect(uit.code).toBe(1);
@@ -228,18 +228,18 @@ describe('reviewpakket', () => {
     expect(pakketten(repo)).toStrictEqual([]);
   });
 
-  test('agents-leveren/AC-17: niet-gecommitte wijziging geeft een waarschuwing, exit 0 en staat niet in het pakket', () => {
+  test('agents-leveren/AC-17: an uncommitted change gives a warning, exit 0 and is not in the package', () => {
     const { repo } = maakRepo();
-    schrijf(repo, 'src/a.ts', 'export const a = NIETGECOMMIT;\n');
+    schrijf(repo, 'src/a.ts', 'export const a = UNCOMMITTED;\n');
     const uit = draai(repo);
 
     expect(uit.code).toBe(0);
     expect(uit.stderr).toBe('reviewpakket: the working tree has uncommitted changes; they are not in the package\n');
     const tekst = readFileSync(path.join(repo, uit.stdout.trim()), 'utf8');
-    expect(tekst).not.toContain('NIETGECOMMIT');
+    expect(tekst).not.toContain('UNCOMMITTED');
   });
 
-  test('detached HEAD: branchdeel `detached` in bestandsnaam en kop', () => {
+  test('detached HEAD: branch part `detached` in file name and heading', () => {
     const { repo, c2 } = maakRepo();
     git(repo, 'checkout', '-q', '--detach', c2);
     const uit = draai(repo);
@@ -250,7 +250,7 @@ describe('reviewpakket', () => {
     expect(tekst.split('\n')[0]).toBe(`# Review package detached @ ${kort(c2)}`);
   });
 
-  test('agents-leveren/AC-18: .gitignore negeert de map .reviewpakket/', () => {
+  test('agents-leveren/AC-18: .gitignore ignores the directory .reviewpakket/', () => {
     // -v names the rule that ignores the path: it must come from the root .gitignore, not from the
     // `.reviewpakket/.gitignore` that the script writes itself (otherwise the check is green locally without the rule;
     // review B1).
@@ -264,7 +264,7 @@ describe('reviewpakket', () => {
   });
 
   // R-TEST-02: structure, not a whole sentence. Step 1 of the reviewer names the review package.
-  test('agents-leveren/AC-18: stap 1 van de reviewer noemt het reviewpakket', () => {
+  test('agents-leveren/AC-18: step 1 of the reviewer names the reviewpakket', () => {
     const reviewer = readFileSync(path.join(REPO_ROOT, '.claude/agents/reviewer.md'), 'utf8');
     const stap1 = reviewer.split('\n').find((regel) => regel.startsWith('1. ')) ?? '';
 

@@ -93,42 +93,39 @@ function eindpunt(args: string[]): string {
 function eisRegels(stdout: string, melding: string, herstel: string): void {
   const regels = stdout.split('\n');
   const i = regels.indexOf(`✗ ${melding}`);
-  expect(i, `de uitvoer bevat de regel "✗ ${melding}":\n${stdout}`).toBeGreaterThanOrEqual(0);
+  expect(i, `the output contains the line "✗ ${melding}":\n${stdout}`).toBeGreaterThanOrEqual(0);
   expect(regels[i + 1]).toBe(`  → ${herstel}`);
 }
 
 const VORM_MELDING = 'main on GitHub does not have the rename commit above the koppel merge yet';
 const VORM_HERSTEL = 'first the push by the owner (docs/nieuwe-app.md, 6.1)';
 
-describe('nieuwe-app-script/AC-9: repo-instellingen weigert zonder schrijven', () => {
+describe('nieuwe-app-script/AC-9: repo-instellingen refuses without writing', () => {
   test.each([
-    { naam: 'schrijvende modus', extra: ['--beschrijving', 'x'] },
+    { naam: 'writing mode', extra: ['--beschrijving', 'x'] },
     { naam: '--controleer', extra: ['--controleer'] },
-  ])(
-    'nieuwe-app-script/AC-9 $naam: een andere origin geeft exitcode 1, de tekst en geen schrijvende gh-aanroep',
-    ({ extra }) => {
-      const fx = opzet({ origin: 'https://github.com/x/y.git' });
-      const r = draai(fx, ['repo-instellingen', '--repo', REPO, ...extra]);
+  ])('nieuwe-app-script/AC-9 $naam: another origin gives exit code 1, the text and no writing gh call', ({ extra }) => {
+    const fx = opzet({ origin: 'https://github.com/x/y.git' });
+    const r = draai(fx, ['repo-instellingen', '--repo', REPO, ...extra]);
 
-      expect(r.status, r.uit).toBe(1);
-      eisRegels(r.stdout, `--repo ${REPO} is not the origin of this working tree`, 'run from ~/code/b');
-      expect(schrijvendeGhAanroepen(fx), 'geen schrijvende gh-aanroep').toStrictEqual([]);
-    },
-  );
+    expect(r.status, r.uit).toBe(1);
+    eisRegels(r.stdout, `--repo ${REPO} is not the origin of this working tree`, 'run from ~/code/b');
+    expect(schrijvendeGhAanroepen(fx), 'no writing gh call').toStrictEqual([]);
+  });
 
   test.each([
-    { naam: 'main heeft twee ouders (geen hernoem-commit)', ouders: 2, ouders1: 2 },
-    { naam: 'de eerste ouder van main heeft één ouder (geen koppel-merge)', ouders: 1, ouders1: 1 },
-  ])('nieuwe-app-script/AC-9 $naam: exitcode 1 met de tekst en geen schrijvende gh-aanroep', ({ ouders, ouders1 }) => {
+    { naam: 'main has two parents (no rename commit)', ouders: 2, ouders1: 2 },
+    { naam: 'the first parent of main has one parent (no koppel merge)', ouders: 1, ouders1: 1 },
+  ])('nieuwe-app-script/AC-9 $naam: exit code 1 with the text and no writing gh call', ({ ouders, ouders1 }) => {
     const fx = opzet({ main: [ouders, ouders1] });
     const r = draai(fx, ['repo-instellingen', '--repo', REPO, '--beschrijving', 'x']);
 
     expect(r.status, r.uit).toBe(1);
     eisRegels(r.stdout, VORM_MELDING, VORM_HERSTEL);
-    expect(schrijvendeGhAanroepen(fx), 'geen schrijvende gh-aanroep').toStrictEqual([]);
+    expect(schrijvendeGhAanroepen(fx), 'no writing gh call').toStrictEqual([]);
   });
 
-  test('nieuwe-app-script/AC-9 met --controleer en dezelfde main geen vormfout', () => {
+  test('nieuwe-app-script/AC-9 with --controleer and the same main no shape error', () => {
     const fx = opzet({ main: [2, 2] });
     const r = draai(fx, ['repo-instellingen', '--repo', REPO, '--controleer']);
 
@@ -137,14 +134,14 @@ describe('nieuwe-app-script/AC-9: repo-instellingen weigert zonder schrijven', (
     expect(schrijvendeGhAanroepen(fx)).toStrictEqual([]);
   });
 
-  test('nieuwe-app-script/AC-9 juiste origin en main-vorm met --beschrijving x: één repo edit en twee PUT-aanroepen met de velden uit werking 7', () => {
+  test('nieuwe-app-script/AC-9 right origin and main shape with --beschrijving x: one repo edit and two PUT calls with the fields from how it works item 7', () => {
     const fx = opzet();
     const r = draai(fx, ['repo-instellingen', '--repo', REPO, '--beschrijving', 'x']);
     expect(r.status, r.uit).toBe(0);
 
     const schrijvend = schrijvendeGhAanroepen(fx);
     const edits = schrijvend.filter((args) => args[0] === 'repo' && args[1] === 'edit');
-    expect(edits, 'precies één repo edit').toHaveLength(1);
+    expect(edits, 'exactly one repo edit').toHaveLength(1);
     const edit = edits[0] ?? [];
     expect(edit.slice(0, 3)).toStrictEqual(['repo', 'edit', REPO]);
     for (const vlag of [
@@ -154,10 +151,10 @@ describe('nieuwe-app-script/AC-9: repo-instellingen weigert zonder schrijven', (
       '--delete-branch-on-merge',
       '--enable-auto-merge=false',
     ])
-      expect(edit, `repo edit heeft ${vlag}`).toContain(vlag);
+      expect(edit, `repo edit has ${vlag}`).toContain(vlag);
     // CHANGED (spec herzien, R-TEST-02): the description goes along as one argument `--description=x`, not as
     // `--description x`.
-    expect(edit, 'repo edit heeft --description=x als één argument').toContain('--description=x');
+    expect(edit, 'repo edit has --description=x as one argument').toContain('--description=x');
     expect(edit).not.toContain('--description');
     expect(r.stdout).toContain(`✓ --repo ${REPO} is the origin of this working tree`);
     expect(r.stdout).toContain('✓ main on GitHub has the rename commit above the koppel merge');
@@ -168,20 +165,19 @@ describe('nieuwe-app-script/AC-9: repo-instellingen weigert zonder schrijven', (
     expect(r.stdout).toContain('✓ Actions settings set: on, all actions, on full SHA');
     expect(
       ghLog(fx).filter((args) => args.some((arg) => arg.includes('main~1'))),
-      'geen aanroep met main~1',
+      'no call with main~1',
     ).toStrictEqual([]);
     const gelezen = ghLog(fx).map(eindpunt);
     expect(gelezen).toContain(`repos/${REPO}/commits/main`);
     expect(gelezen).toContain(`repos/${REPO}/commits/${EERSTE_OUDER}`);
 
     const puts = schrijvend.filter((args) => args[0] === 'api');
-    expect(puts, 'precies twee schrijvende api-aanroepen').toHaveLength(2);
-    for (const args of puts)
-      expect(args, `${args.join(' ')} is een PUT`).toEqual(expect.arrayContaining(['-X', 'PUT']));
+    expect(puts, 'exactly two writing api calls').toHaveLength(2);
+    for (const args of puts) expect(args, `${args.join(' ')} is a PUT`).toEqual(expect.arrayContaining(['-X', 'PUT']));
     const workflow = puts.find((args) => eindpunt(args) === `repos/${REPO}/actions/permissions/workflow`);
     const actions = puts.find((args) => eindpunt(args) === ACTIONS_PAD);
-    expect(workflow, 'PUT op actions/permissions/workflow').toBeDefined();
-    expect(actions, 'PUT op actions/permissions').toBeDefined();
+    expect(workflow, 'PUT on actions/permissions/workflow').toBeDefined();
+    expect(actions, 'PUT on actions/permissions').toBeDefined();
     expect(velden(workflow ?? [])).toStrictEqual({
       default_workflow_permissions: 'read',
       can_approve_pull_request_reviews: 'false',
@@ -191,10 +187,10 @@ describe('nieuwe-app-script/AC-9: repo-instellingen weigert zonder schrijven', (
       allowed_actions: 'all',
       sha_pinning_required: 'true',
     });
-    expect(schrijvend, 'verder niets schrijvends').toHaveLength(3);
+    expect(schrijvend, 'nothing else writing').toHaveLength(3);
   });
 
-  test('nieuwe-app-script/AC-9 zonder --beschrijving geeft repo edit geen --description', () => {
+  test('nieuwe-app-script/AC-9 without --beschrijving repo edit gets no --description', () => {
     const fx = opzet();
     const r = draai(fx, ['repo-instellingen', '--repo', REPO]);
     expect(r.status, r.uit).toBe(0);
@@ -213,45 +209,43 @@ describe('nieuwe-app-script/AC-9: repo-instellingen weigert zonder schrijven', (
 
   test.each([
     {
-      naam: 'repo edit faalt',
+      naam: 'repo edit fails',
       sleutel: `repo edit ${REPO}`,
       stap: 'merge-instellingen',
       melding: 'merge settings not set',
       schrijvend: 1,
     },
     {
-      naam: 'de PUT op actions/permissions/workflow faalt',
+      naam: 'the PUT on actions/permissions/workflow fails',
       sleutel: `PUT repos/${REPO}/actions/permissions/workflow`,
       stap: 'workflow-rechten',
       melding: 'workflow permissions not set',
       schrijvend: 2,
     },
     {
-      naam: 'de PUT op actions/permissions faalt',
+      naam: 'the PUT on actions/permissions fails',
       sleutel: `PUT ${ACTIONS_PAD}`,
       stap: 'actions',
       melding: 'Actions settings not set',
       schrijvend: 3,
     },
   ])(
-    'nieuwe-app-script/AC-9 $naam: ✗ $melding met de eerste stderr-regel, exitcode 1 en daarna geen schrijvende aanroep',
+    'nieuwe-app-script/AC-9 $naam: ✗ $melding with the first stderr line, exit code 1 and no writing call after it',
     ({ sleutel, stap: stapId, melding, schrijvend }) => {
-      const fx = opzet({ extra: { [sleutel]: faal(`${FOUT_MELDING}\nvolgende regel die er niet bij hoort`) } });
+      const fx = opzet({ extra: { [sleutel]: faal(`${FOUT_MELDING}\nnext line that does not belong`) } });
       const r = draai(fx, ['repo-instellingen', '--repo', REPO]);
 
       expect(r.status, r.uit).toBe(1);
       eisRegels(r.stdout, `${melding}: ${FOUT_MELDING}`, NIET_GEZET_HERSTEL);
-      expect(r.uit).not.toContain('volgende regel die er niet bij hoort');
-      expect(schrijvendeGhAanroepen(fx), 'de mislukte aanroep staat in het log, daarna niets meer').toHaveLength(
-        schrijvend,
-      );
+      expect(r.uit).not.toContain('next line that does not belong');
+      expect(schrijvendeGhAanroepen(fx), 'the failed call is in the log, nothing after it').toHaveLength(schrijvend);
       const resultaat = leesResultaat(fx.repo, 'repo-instellingen');
       expect(stap(resultaat, stapId).status).toBe('fout');
       expect(resultaat.uitslag).toBe('fout');
     },
   );
 
-  test('nieuwe-app-script/AC-9 een falende PUT op actions/permissions met sha_pinning_required in stderr geeft ✗ sha_pinning_required onbekend', () => {
+  test('nieuwe-app-script/AC-9 a failing PUT on actions/permissions with sha_pinning_required in stderr gives ✗ sha_pinning_required unknown', () => {
     const fx = opzet({
       extra: { [`PUT ${ACTIONS_PAD}`]: faal('gh: Unexpected field sha_pinning_required (HTTP 422)') },
     });
@@ -262,7 +256,7 @@ describe('nieuwe-app-script/AC-9: repo-instellingen weigert zonder schrijven', (
     expect(schrijvendeGhAanroepen(fx)).toHaveLength(3);
   });
 
-  test('nieuwe-app-script/AC-9 een 404 op commits/main is de vormfout, zonder schrijvende aanroep', () => {
+  test('nieuwe-app-script/AC-9 a 404 on commits/main is the shape error, without a writing call', () => {
     const fx = opzet({ main: null });
     const r = draai(fx, ['repo-instellingen', '--repo', REPO]);
 
@@ -271,17 +265,17 @@ describe('nieuwe-app-script/AC-9: repo-instellingen weigert zonder schrijven', (
     expect(schrijvendeGhAanroepen(fx)).toStrictEqual([]);
   });
 
-  test('nieuwe-app-script/AC-9 een HTTP 500 op commits/main is "niet te lezen" met de eerste gh-regel, zonder schrijvende aanroep', () => {
-    const fx = opzet({ extra: { [`repos/${REPO}/commits/main`]: faal('gh: Server Error (HTTP 500)\nmeer tekst') } });
+  test('nieuwe-app-script/AC-9 an HTTP 500 on commits/main is "cannot be read" with the first gh line, without a writing call', () => {
+    const fx = opzet({ extra: { [`repos/${REPO}/commits/main`]: faal('gh: Server Error (HTTP 500)\nmore text') } });
     const r = draai(fx, ['repo-instellingen', '--repo', REPO]);
 
     expect(r.status, r.uit).toBe(1);
     eisRegels(r.stdout, 'main on GitHub cannot be read: gh: Server Error (HTTP 500)', NIET_GEZET_HERSTEL);
-    expect(r.uit).not.toContain('meer tekst');
+    expect(r.uit).not.toContain('more text');
     expect(schrijvendeGhAanroepen(fx)).toStrictEqual([]);
   });
 
-  test('nieuwe-app-script/AC-9 een HTTP 500 op de eerste ouder van main is ook "niet te lezen"', () => {
+  test('nieuwe-app-script/AC-9 an HTTP 500 on the first parent of main is also "cannot be read"', () => {
     const fx = opzet({ extra: { [`repos/${REPO}/commits/${EERSTE_OUDER}`]: faal('gh: Server Error (HTTP 500)') } });
     const r = draai(fx, ['repo-instellingen', '--repo', REPO]);
 
@@ -290,7 +284,7 @@ describe('nieuwe-app-script/AC-9: repo-instellingen weigert zonder schrijven', (
     expect(schrijvendeGhAanroepen(fx)).toStrictEqual([]);
   });
 
-  test('nieuwe-app-script/AC-9 een --beschrijving van 351 tekens geeft exitcode 2, de gebruiksfout en geen gh-aanroep', () => {
+  test('nieuwe-app-script/AC-9 a --beschrijving of 351 characters gives exit code 2, the usage error and no gh call', () => {
     const fx = opzet();
     const r = draai(fx, ['repo-instellingen', '--repo', REPO, '--beschrijving', 'x'.repeat(351)]);
 
@@ -300,7 +294,7 @@ describe('nieuwe-app-script/AC-9: repo-instellingen weigert zonder schrijven', (
     expect(ghLog(fx)).toStrictEqual([]);
   });
 
-  test('nieuwe-app-script/AC-9 een --beschrijving van 350 tekens wordt gezet', () => {
+  test('nieuwe-app-script/AC-9 a --beschrijving of 350 characters is set', () => {
     const fx = opzet();
     const lang = 'x'.repeat(350);
     const r = draai(fx, ['repo-instellingen', '--repo', REPO, '--beschrijving', lang]);
@@ -311,13 +305,13 @@ describe('nieuwe-app-script/AC-9: repo-instellingen weigert zonder schrijven', (
   });
 
   test.each([
-    { naam: 'zonder --repo', args: ['repo-instellingen'], erachter: '' },
+    { naam: 'without --repo', args: ['repo-instellingen'], erachter: '' },
     {
-      naam: 'met een ongeldige --repo',
-      args: ['repo-instellingen', '--repo', 'geen-slash'],
-      erachter: ' (geen-slash)',
+      naam: 'with an invalid --repo',
+      args: ['repo-instellingen', '--repo', 'no-slash'],
+      erachter: ' (no-slash)',
     },
-  ])('nieuwe-app-script/AC-9 $naam geeft exitcode 2 en de gebruiksfout', ({ args, erachter }) => {
+  ])('nieuwe-app-script/AC-9 $naam gives exit code 2 and the usage error', ({ args, erachter }) => {
     const fx = opzet();
     const r = draai(fx, args);
 
@@ -327,16 +321,16 @@ describe('nieuwe-app-script/AC-9: repo-instellingen weigert zonder schrijven', (
     expect(ghLog(fx)).toStrictEqual([]);
   });
 
-  test('nieuwe-app-script/AC-9 repo-instellingen bestaat: geen "bestaat nog niet (bouwstap 2)" meer en geen gebruiksfout', () => {
+  test('nieuwe-app-script/AC-9 repo-instellingen exists: no "does not exist yet (build step 2)" anymore and no usage error', () => {
     const fx = opzet();
     const r = draai(fx, ['repo-instellingen', '--repo', REPO, '--controleer']);
     expect(r.status, r.uit).not.toBe(2);
-    expect(r.uit).not.toContain('bestaat nog niet');
+    expect(r.uit).not.toContain('does not exist yet');
   });
 });
 
-describe('nieuwe-app-script/AC-5: repo-instellingen --dry-run wijzigt niets', () => {
-  test('nieuwe-app-script/AC-5 repo-instellingen --dry-run laat HEAD, remotes, refs/remotes en .env.local gelijk en roept gh niet schrijvend aan', () => {
+describe('nieuwe-app-script/AC-5: repo-instellingen --dry-run changes nothing', () => {
+  test('nieuwe-app-script/AC-5 repo-instellingen --dry-run leaves HEAD, remotes, refs/remotes and .env.local equal and does not call gh to write', () => {
     const fx = opzet();
     const envLocal = path.join(fx.repo, '.env.local');
     writeFileSync(envLocal, 'PG_PORT=54322\nAPI_PORT=8787\n');
@@ -360,13 +354,13 @@ describe('nieuwe-app-script/AC-5: repo-instellingen --dry-run wijzigt niets', ()
     const aanroepen = ghLog(fx).map((args) => args.join(' '));
     expect(
       aanroepen.filter((regel) => /-X (PUT|POST)|\bPOST\b|repo edit/.test(regel)),
-      'geen PUT, POST of repo edit',
+      'no PUT, POST or repo edit',
     ).toStrictEqual([]);
     expect(schrijvendeGhAanroepen(fx)).toStrictEqual([]);
     expect(leesResultaat(fx.repo, 'repo-instellingen').dryRun).toBe(true);
   });
 
-  test('nieuwe-app-script/AC-5 repo-instellingen --dry-run met een andere origin weigert ook, zonder schrijvende gh-aanroep', () => {
+  test('nieuwe-app-script/AC-5 repo-instellingen --dry-run with another origin also refuses, without a writing gh call', () => {
     const fx = opzet({ origin: 'https://github.com/x/y.git' });
     const r = draai(fx, ['repo-instellingen', '--repo', REPO, '--dry-run']);
     expect(r.status, r.uit).toBe(1);
@@ -391,7 +385,7 @@ const LEES_HERSTEL = 'check gh auth status and run again; if it persists, ask th
 
 const CODES: { naam: string; c: Code }[] = [
   {
-    naam: 'een rulesetlijst die faalt met "Upgrade to GitHub Pro"',
+    naam: 'a ruleset list that fails with "Upgrade to GitHub Pro"',
     c: {
       code: 'RULESETS_NIET_BESCHIKBAAR',
       id: 'rulesets-niet-beschikbaar',
@@ -402,7 +396,7 @@ const CODES: { naam: string; c: Code }[] = [
     },
   },
   {
-    naam: 'geen ruleset main',
+    naam: 'no ruleset main',
     c: {
       code: 'GEEN_RULESET',
       id: 'geen-ruleset',
@@ -432,7 +426,7 @@ const CODES: { naam: string; c: Code }[] = [
     },
   },
   {
-    naam: 'een niet-lege bypass_actors',
+    naam: 'a non-empty bypass_actors',
     c: {
       code: 'BYPASS',
       id: 'bypass',
@@ -462,7 +456,7 @@ const CODES: { naam: string; c: Code }[] = [
     },
   },
   {
-    naam: 'require_code_owner_review waar',
+    naam: 'require_code_owner_review true',
     c: {
       code: 'REGELS',
       id: 'regels',
@@ -477,7 +471,7 @@ const CODES: { naam: string; c: Code }[] = [
     },
   },
   {
-    naam: 'een checklijst met een naam minder dan requiredChecks',
+    naam: 'a check list with one name fewer than requiredChecks',
     c: {
       code: 'CHECKS',
       id: 'checks',
@@ -494,7 +488,7 @@ const CODES: { naam: string; c: Code }[] = [
     },
   },
   {
-    naam: 'een checklijst met een naam meer dan requiredChecks',
+    naam: 'a check list with one name more than requiredChecks',
     c: {
       code: 'CHECKS',
       id: 'checks',
@@ -512,7 +506,7 @@ const CODES: { naam: string; c: Code }[] = [
     },
   },
   {
-    naam: 'een onleesbare rules-API',
+    naam: 'an unreadable rules API',
     c: {
       code: 'RULESET_ONLEESBAAR',
       id: 'ruleset-onleesbaar',
@@ -523,7 +517,7 @@ const CODES: { naam: string; c: Code }[] = [
     },
   },
   {
-    naam: 'allow_rebase_merge waar',
+    naam: 'allow_rebase_merge true',
     c: {
       code: 'MERGE_METHODEN',
       id: 'merge-methoden',
@@ -568,7 +562,7 @@ const CODES: { naam: string; c: Code }[] = [
     },
   },
   {
-    naam: 'geen sha_pinning_required',
+    naam: 'no sha_pinning_required',
     c: {
       code: 'SHA_PINNING_ONBEKEND',
       id: 'sha-pinning-onbekend',
@@ -583,7 +577,7 @@ const CODES: { naam: string; c: Code }[] = [
     },
   },
   {
-    naam: 'een falende actions/permissions',
+    naam: 'a failing actions/permissions',
     c: {
       code: 'INSTELLINGEN_ONLEESBAAR',
       id: 'instellingen-onleesbaar',
@@ -596,7 +590,7 @@ const CODES: { naam: string; c: Code }[] = [
 ];
 
 describe('nieuwe-app-script/AC-10: repo-instellingen --controleer', () => {
-  test.each(CODES)('nieuwe-app-script/AC-10 $naam geeft $c.code met de ✗- en →-regel en een fout-stap', ({ c }) => {
+  test.each(CODES)('nieuwe-app-script/AC-10 $naam gives $c.code with the ✗ and → line and a fout step', ({ c }) => {
     const fx = opzet(c.opzet);
     const r = draai(fx, ['repo-instellingen', '--repo', REPO, '--controleer']);
 
@@ -607,7 +601,7 @@ describe('nieuwe-app-script/AC-10: repo-instellingen --controleer', () => {
     );
     expect(r.uit).not.toContain('the owner lands it');
     expect(r.uit).not.toContain('--bypass-beheerder');
-    expect(schrijvendeGhAanroepen(fx), 'geen schrijvende gh-aanroep bij --controleer').toStrictEqual([]);
+    expect(schrijvendeGhAanroepen(fx), 'no writing gh call with --controleer').toStrictEqual([]);
     expect(ghLog(fx).filter((args) => args[0] === 'repo' && args[1] === 'edit')).toHaveLength(0);
 
     const resultaat = leesResultaat(fx.repo, 'repo-instellingen');
@@ -615,17 +609,19 @@ describe('nieuwe-app-script/AC-10: repo-instellingen --controleer', () => {
     expect(resultaat.stappen.filter((s) => s.status === 'fout').map((s) => s.id)).toStrictEqual([c.id]);
     expect(stap(resultaat, c.id).melding).toBe(c.melding);
     expect(stap(resultaat, c.id).herstel).toBe(c.herstel);
-    expect(stap(resultaat, c.anderId).status, `de stap ${c.anderId} is ok: de andere functie vond niets`).toBe('ok');
+    expect(stap(resultaat, c.anderId).status, `the step ${c.anderId} is ok: the other function found nothing`).toBe(
+      'ok',
+    );
   });
 
-  test('nieuwe-app-script/AC-10 het resultaatbestand staat onder .template/ in de git-root', () => {
+  test('nieuwe-app-script/AC-10 the result file is under .template/ in the git root', () => {
     const fx = opzet({ extra: { [LIJST_PAD]: faal(UPGRADE) } });
     draai(fx, ['repo-instellingen', '--repo', REPO, '--controleer'], { cwd: path.join(fx.repo, 'db', 'migrations') });
     expect(stap(leesResultaat(fx.repo, 'repo-instellingen'), 'rulesets-niet-beschikbaar').status).toBe('fout');
     expect(readdirSync(path.join(fx.repo, 'db', 'migrations'))).not.toContain('.template');
   });
 
-  test('nieuwe-app-script/AC-10 een ruleset gelijk aan github-ruleset.sh en instellingen gelijk aan 6.2: exitcode 0 met de stappen ruleset en instellingen ok', () => {
+  test('nieuwe-app-script/AC-10 a ruleset equal to github-ruleset.sh and settings equal to 6.2: exit code 0 with the steps ruleset and instellingen ok', () => {
     const fx = opzet();
     const r = draai(fx, ['repo-instellingen', '--repo', REPO, '--controleer']);
 
@@ -642,18 +638,18 @@ describe('nieuwe-app-script/AC-10: repo-instellingen --controleer', () => {
     expect(schrijvendeGhAanroepen(fx)).toStrictEqual([]);
   });
 
-  test('nieuwe-app-script/AC-10 ook als main meer commits heeft dan de hernoem-commit en de koppel-merge: exitcode 0', () => {
+  test('nieuwe-app-script/AC-10 also when main has more commits than the rename commit and the koppel merge: exit code 0', () => {
     const fx = opzet({ main: [1, 1] });
     const r = draai(fx, ['repo-instellingen', '--repo', REPO, '--controleer']);
     expect(r.status, r.uit).toBe(0);
     expect(r.uit).not.toContain(VORM_MELDING);
   });
 
-  test('nieuwe-app-script/AC-10 --controleer leest alleen: elke gh-aanroep begint met api en bevat geen schrijvende vlag', () => {
+  test('nieuwe-app-script/AC-10 --controleer only reads: every gh call starts with api and contains no writing flag', () => {
     const fx = opzet();
     draai(fx, ['repo-instellingen', '--repo', REPO, '--controleer']);
     const log = ghLog(fx);
-    expect(log.length, 'gh is aangeroepen').toBeGreaterThan(0);
+    expect(log.length, 'gh was called').toBeGreaterThan(0);
     for (const args of log) {
       expect(args[0], `gh ${args.join(' ')}`).toBe('api');
       expect(args.filter((arg) => ['-X', '--method', '--input', '-f', '-F', '--field'].includes(arg))).toStrictEqual(
@@ -663,10 +659,10 @@ describe('nieuwe-app-script/AC-10: repo-instellingen --controleer', () => {
     // Both functions always run: the list, the ruleset and the three settings endpoints have been read.
     const gelezen = log.map(eindpunt);
     for (const pad of [LIJST_PAD, DETAIL_PAD, REPO_PAD, `${REPO_PAD}/actions/permissions/workflow`, ACTIONS_PAD])
-      expect(gelezen, `${pad} is gelezen`).toContain(pad);
+      expect(gelezen, `${pad} was read`).toContain(pad);
   });
 
-  test('nieuwe-app-script/AC-10 beide functies draaien altijd: een ruleset- en een instellingenafwijking geven twee fout-stappen', () => {
+  test('nieuwe-app-script/AC-10 both functions always run: a ruleset and a settings deviation give two fout steps', () => {
     const fx = opzet({
       wijzig: (a) => {
         a.detail['enforcement'] = 'disabled';
@@ -685,7 +681,7 @@ describe('nieuwe-app-script/AC-10: repo-instellingen --controleer', () => {
     ).toStrictEqual(['merge-methoden', 'ruleset-niet-actief']);
   });
 
-  test('nieuwe-app-script/AC-10 een org-ruleset main naast de repo-ruleset telt niet mee', () => {
+  test('nieuwe-app-script/AC-10 an org ruleset main beside the repo ruleset does not count', () => {
     const fx = opzet({
       wijzig: (a) => {
         a.lijst = [{ id: 7, name: 'main', source_type: 'Organization' }, ...a.lijst];
@@ -695,15 +691,15 @@ describe('nieuwe-app-script/AC-10: repo-instellingen --controleer', () => {
     expect(r.status, r.uit).toBe(0);
   });
 
-  test('nieuwe-app-script/AC-10 een private repo zonder Pro in stdout in plaats van stderr geeft dezelfde code', () => {
+  test('nieuwe-app-script/AC-10 a private repo without Pro in stdout instead of stderr gives the same code', () => {
     const fx = opzet({ extra: { [LIJST_PAD]: { stdout: UPGRADE, stderr: '', exit: 1 } } });
     const r = draai(fx, ['repo-instellingen', '--repo', REPO, '--controleer']);
     expect(r.status, r.uit).toBe(1);
     expect(r.stdout).toContain(`✗ GitHub gives no rulesets on ${REPO}: a private repo needs GitHub Pro or Team`);
   });
 
-  test('nieuwe-app-script/AC-10 een rulesetlijst die geen JSON geeft is RULESET_ONLEESBAAR met de lijst als endpoint', () => {
-    const fx = opzet({ extra: { [LIJST_PAD]: tekst('geen json') } });
+  test('nieuwe-app-script/AC-10 a ruleset list that gives no JSON is RULESET_ONLEESBAAR with the list as endpoint', () => {
+    const fx = opzet({ extra: { [LIJST_PAD]: tekst('no json') } });
     const r = draai(fx, ['repo-instellingen', '--repo', REPO, '--controleer']);
     expect(r.status, r.uit).toBe(1);
     eisRegels(r.stdout, `ruleset main cannot be read: ${LIJST_PAD}`, LEES_HERSTEL);

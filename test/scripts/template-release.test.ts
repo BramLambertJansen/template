@@ -46,7 +46,7 @@ interface Notitie {
 interface ReleaseModule {
   releasesUit: (changelog: string) => Notitie[];
 }
-const MIST = 'scripts/kit/template-release.mjs bestaat niet: de developer bouwt het (spec template-release)';
+const MIST = 'scripts/kit/template-release.mjs does not exist: the developer builds it (spec template-release)';
 const { releasesUit } = await laadModule<ReleaseModule>(RELEASE_SCRIPT, {
   releasesUit: () => expect.fail(MIST),
 });
@@ -57,33 +57,37 @@ const schoon = (tekst: string): string => tekst.replace(/^-\s+/, '').replace(/\s
 
 // --- releasesUit ---------------------------------------------------------------------------------------------------------
 
-describe('release-versie/AC-1 via releasesUit: de meldingen bij een ongeldige lijst', () => {
+describe('release-versie/AC-1 via releasesUit: the messages for an invalid list', () => {
   test.each([
-    ['een releasekop zonder datum', '# Lijst\n\n## [Unreleased]\n\n## [0.1.0]\n', /release heading without the form/],
     [
-      'een oudere releasekop zonder datum',
-      '# Lijst\n\n## [Unreleased]\n\n## [0.2.0] - 2026-12-01\n\n## [0.1.0]\n',
+      'a release heading without a date',
+      '# List\n\n## [Unreleased]\n\n## [0.1.0]\n',
       /release heading without the form/,
     ],
-    ['geen "## [Unreleased]"', '# Lijst\n\n## [0.1.0] - 2026-11-15\n', /first heading is not/],
     [
-      '"## [Unreleased]" niet als eerste kop',
-      '# Lijst\n\n## [0.1.0] - 2026-11-15\n\n## [Unreleased]\n',
+      'an older release heading without a date',
+      '# List\n\n## [Unreleased]\n\n## [0.2.0] - 2026-12-01\n\n## [0.1.0]\n',
+      /release heading without the form/,
+    ],
+    ['no "## [Unreleased]"', '# List\n\n## [0.1.0] - 2026-11-15\n', /first heading is not/],
+    [
+      '"## [Unreleased]" not as first heading',
+      '# List\n\n## [0.1.0] - 2026-11-15\n\n## [Unreleased]\n',
       /first heading is not/,
     ],
-    ['alleen "## [Unreleased]"', '# Lijst\n\n## [Unreleased]\n', /no release heading/],
-  ])('release-versie/AC-1: %s gooit', (_geval, changelog, melding) => {
+    ['only "## [Unreleased]"', '# List\n\n## [Unreleased]\n', /no release heading/],
+  ])('release-versie/AC-1: %s throws', (_geval, changelog, melding) => {
     expect(() => releasesUit(changelog)).toThrow(melding);
   });
 });
 
-describe('template-release/AC-2: releasesUit leest releases en notities', () => {
-  test('template-release/AC-2: releases op volgorde van de lijst met versie, datum en alleen de notities onder "Bij een update"', () => {
+describe('template-release/AC-2: releasesUit reads releases and notes', () => {
+  test('template-release/AC-2: releases in the order of the list with version, date and only the notes under "When updating"', () => {
     const lijst = releasesUit(
       changelogTekst([
-        { versie: '0.3.0', datum: '2026-11-25', notities: ['Eerste notitie.', 'Tweede notitie.'] },
+        { versie: '0.3.0', datum: '2026-11-25', notities: ['First note.', 'Second note.'] },
         { versie: '0.2.0', datum: '2026-11-18', notities: [] },
-        { versie: '0.1.0', datum: '2026-11-15', notities: ['Oude notitie.'] },
+        { versie: '0.1.0', datum: '2026-11-15', notities: ['Old note.'] },
       ]),
     );
 
@@ -93,27 +97,27 @@ describe('template-release/AC-2: releasesUit leest releases en notities', () => 
       { versie: '0.1.0', datum: '2026-11-15' },
     ]);
     expect(lijst.map(({ notities }) => notities.map(schoon))).toStrictEqual([
-      ['Eerste notitie.', 'Tweede notitie.'],
+      ['First note.', 'Second note.'],
       [],
-      ['Oude notitie.'],
+      ['Old note.'],
     ]);
   });
 
-  test('template-release/AC-2: een "Bij een update" midden in een lijstitem en tekst onder [Unreleased] zijn geen notitie', () => {
+  test('template-release/AC-2: a "When updating" in the middle of a list item and text under [Unreleased] are no note', () => {
     const changelog = [
-      '# Lijst',
+      '# List',
       '',
       '## [Unreleased]',
       '',
-      '### Bij een update',
+      '### When updating',
       '',
-      '- Hoort bij niets.',
+      '- Belongs to nothing.',
       '',
       '## [0.2.0] - 2026-11-18',
       '',
-      '### Toegevoegd',
+      '### Added',
       '',
-      '- Iets. Bij een update: doe dit niet als notitie.',
+      '- Something. When updating: do not take this as a note.',
       '',
     ].join('\n');
 
@@ -122,26 +126,26 @@ describe('template-release/AC-2: releasesUit leest releases en notities', () => 
     ]);
   });
 
-  test('template-release/AC-2: een notitie die over twee regels loopt blijft één notitie', () => {
+  test('template-release/AC-2: a note that runs over two lines stays one note', () => {
     const changelog = [
-      '# Lijst',
+      '# List',
       '',
       '## [Unreleased]',
       '',
       '## [0.2.0] - 2026-11-18',
       '',
-      '### Bij een update',
+      '### When updating',
       '',
-      '- Eerste deel van de notitie',
-      '  en het tweede deel.',
-      '- Een tweede notitie.',
+      '- First part of the note',
+      '  and the second part.',
+      '- A second note.',
       '',
     ].join('\n');
 
     const [release] = releasesUit(changelog);
     expect(release?.notities.map(schoon)).toStrictEqual([
-      'Eerste deel van de notitie en het tweede deel.',
-      'Een tweede notitie.',
+      'First part of the note and the second part.',
+      'A second note.',
     ]);
   });
 });
@@ -149,25 +153,25 @@ describe('template-release/AC-2: releasesUit leest releases en notities', () => 
 // --- AC-2: composing a release ---------------------------------------------------------------------------------------
 
 const ORIGINEEL = changelogTekst([
-  { versie: '0.2.0', datum: '2026-11-18', notities: ['Oude notitie.'] },
+  { versie: '0.2.0', datum: '2026-11-18', notities: ['Old note.'] },
   { versie: '0.1.0', datum: '2026-11-15', notities: [] },
 ]);
 
 const fragment = (soort: string, items: string[], notities: string[] = []): string =>
   [
     '---',
-    `soort: ${soort}`,
+    `kind: ${soort}`,
     '---',
     '',
     ...items.map((item) => `- ${item}`),
-    ...(notities.length === 0 ? [] : ['', '### Bij een update', '', ...notities.map((n) => `- ${n}`)]),
+    ...(notities.length === 0 ? [] : ['', '### When updating', '', ...notities.map((n) => `- ${n}`)]),
     '',
   ].join('\n');
 
-const FRAGMENT_A = fragment('opgelost', ['Fix A.'], ['Voer A uit.']);
-const FRAGMENT_B = fragment('toegevoegd', ['Nieuw B.']);
-const FRAGMENT_C = fragment('toegevoegd', ['Nieuw C.']);
-const README = '# Fragmenten\n\nLegt de vorm uit en is zelf geen fragment.\n';
+const FRAGMENT_A = fragment('fixed', ['Fix A.'], ['Do A.']);
+const FRAGMENT_B = fragment('added', ['New B.']);
+const FRAGMENT_C = fragment('added', ['New C.']);
+const README = '# Fragments\n\nExplains the shape and is not a fragment itself.\n';
 
 interface Opzet {
   versie?: string;
@@ -210,16 +214,16 @@ function nieuweSectie(origineel: string, nieuw: string): string[] {
   const grens = origineel.indexOf('## [0.2.0]');
   const voor = origineel.slice(0, grens);
   const na = origineel.slice(grens);
-  expect(nieuw.slice(0, voor.length), 'het [Unreleased]-blok is gewijzigd').toBe(voor);
-  expect(nieuw.slice(nieuw.length - na.length), 'oudere releases zijn gewijzigd').toBe(na);
+  expect(nieuw.slice(0, voor.length), 'the [Unreleased] block changed').toBe(voor);
+  expect(nieuw.slice(nieuw.length - na.length), 'older releases changed').toBe(na);
   return nieuw
     .slice(voor.length, nieuw.length - na.length)
     .split('\n')
     .filter((regel) => regel.trim() !== '');
 }
 
-describe('template-release/AC-2: pnpm template:release voegt de fragmenten samen', () => {
-  test('template-release/AC-2: drie fragmenten worden één releasesectie onder [Unreleased], zonder lege subkoppen', () => {
+describe('template-release/AC-2: pnpm template:release merges the fragments', () => {
+  test('template-release/AC-2: three fragments become one release section under [Unreleased], without empty subheadings', () => {
     const root = template();
 
     const uit = draai(RELEASE_SCRIPT, ['0.3.0', '--datum', '2026-12-01'], { cwd: root });
@@ -228,16 +232,16 @@ describe('template-release/AC-2: pnpm template:release voegt de fragmenten samen
     expect(nieuweSectie(ORIGINEEL, lees(root, CHANGELOG))).toStrictEqual([
       '## [0.3.0] - 2026-12-01',
       '### Added',
-      '- Nieuw B.',
-      '- Nieuw C.',
+      '- New B.',
+      '- New C.',
       '### Fixed',
       '- Fix A.',
       '### When updating',
-      '- Voer A uit.',
+      '- Do A.',
     ]);
   });
 
-  test('template-release/AC-2: TEMPLATE_VERSION wordt 0.3.0, de fragmenten zijn weg en README.md blijft', () => {
+  test('template-release/AC-2: TEMPLATE_VERSION becomes 0.3.0, the fragments are gone and README.md stays', () => {
     const root = template();
 
     draai(RELEASE_SCRIPT, ['0.3.0', '--datum', '2026-12-01'], { cwd: root });
@@ -246,7 +250,7 @@ describe('template-release/AC-2: pnpm template:release voegt de fragmenten samen
     expect(readdirSync(`${root}/${FRAGMENTEN}`)).toStrictEqual(['README.md']);
   });
 
-  test('template-release/AC-2: releasesUit op de nieuwe lijst geeft 0.3.0 met precies de notitie van a als eerste', () => {
+  test('template-release/AC-2: releasesUit on the new list gives 0.3.0 with exactly the note of a first', () => {
     const root = template();
 
     draai(RELEASE_SCRIPT, ['0.3.0', '--datum', '2026-12-01'], { cwd: root });
@@ -257,12 +261,12 @@ describe('template-release/AC-2: pnpm template:release voegt de fragmenten samen
       { versie: '0.2.0', datum: '2026-11-18' },
       { versie: '0.1.0', datum: '2026-11-15' },
     ]);
-    expect(lijst[0]?.notities.map(schoon)).toStrictEqual(['Voer A uit.']);
+    expect(lijst[0]?.notities.map(schoon)).toStrictEqual(['Do A.']);
   });
 
-  test('template-release/AC-2: de volgorde van de items volgt de bestandsnaam, ook als de namen anders gerangschikt staan', () => {
+  test('template-release/AC-2: the order of the items follows the file name, also when the names are arranged differently', () => {
     const root = template({
-      fragmenten: { 'z-laatste.md': fragment('toegevoegd', ['Z.']), 'a-eerste.md': fragment('toegevoegd', ['A.']) },
+      fragmenten: { 'z-last.md': fragment('added', ['Z.']), 'a-first.md': fragment('added', ['A.']) },
     });
 
     draai(RELEASE_SCRIPT, ['0.2.1', '--datum', '2026-12-01'], { cwd: root });
@@ -275,14 +279,14 @@ describe('template-release/AC-2: pnpm template:release voegt de fragmenten samen
     ]);
   });
 
-  test('template-release/AC-2: alle vijf soorten komen in de vaste volgorde, zonder --datum met de datum van vandaag', () => {
+  test('template-release/AC-2: all five kinds come in the fixed order, without --datum with the date of today', () => {
     const root = template({
       fragmenten: {
-        'a-documentatie.md': fragment('documentatie', ['Doc.']),
-        'b-verwijderd.md': fragment('verwijderd', ['Weg.']),
-        'c-opgelost.md': fragment('opgelost', ['Los.']),
-        'd-gewijzigd.md': fragment('gewijzigd', ['Anders.']),
-        'e-toegevoegd.md': fragment('toegevoegd', ['Erbij.']),
+        'a-documentation.md': fragment('documentation', ['Doc.']),
+        'b-removed.md': fragment('removed', ['Gone.']),
+        'c-fixed.md': fragment('fixed', ['Solved.']),
+        'd-changed.md': fragment('changed', ['Different.']),
+        'e-added.md': fragment('added', ['Extra.']),
       },
     });
 
@@ -293,19 +297,19 @@ describe('template-release/AC-2: pnpm template:release voegt de fragmenten samen
     expect(vandaag().map((datum) => `## [0.2.1] - ${datum}`)).toContain(sectie[0]);
     expect(sectie.slice(1)).toStrictEqual([
       '### Added',
-      '- Erbij.',
+      '- Extra.',
       '### Changed',
-      '- Anders.',
+      '- Different.',
       '### Fixed',
-      '- Los.',
+      '- Solved.',
       '### Removed',
-      '- Weg.',
+      '- Gone.',
       '### Documentation',
       '- Doc.',
     ]);
   });
 
-  test('template-release/AC-2: het script commit, tagt en pusht niet; het wijzigt alleen de lijst, de versie en de fragmenten', () => {
+  test('template-release/AC-2: the script does not commit, tag or push; it changes only the list, the version and the fragments', () => {
     const root = template({ metGit: true });
     const commitsVoor = git(root, 'rev-list', '--all', '--count');
 
@@ -328,7 +332,7 @@ describe('template-release/AC-2: pnpm template:release voegt de fragmenten samen
     ]);
   });
 
-  test('template-release/AC-2: het [Unreleased]-blok blijft de zin zonder lijstitem', () => {
+  test('template-release/AC-2: the [Unreleased] block stays the sentence without a list item', () => {
     const root = template();
 
     draai(RELEASE_SCRIPT, ['0.3.0', '--datum', '2026-12-01'], { cwd: root });
@@ -336,7 +340,7 @@ describe('template-release/AC-2: pnpm template:release voegt de fragmenten samen
     expect(lees(root, CHANGELOG)).toContain(`## [Unreleased]\n\n${UNRELEASED_ZIN}\n\n## [0.3.0] - 2026-12-01`);
   });
 
-  test('template-release/AC-2: alleen een patchverhoging zonder notitie is toegestaan', () => {
+  test('template-release/AC-2: only a patch raise without a note is allowed', () => {
     const root = template({ fragmenten: { 'b.md': FRAGMENT_B } });
 
     const uit = draai(RELEASE_SCRIPT, ['0.2.1', '--datum', '2026-12-01'], { cwd: root });
@@ -345,7 +349,7 @@ describe('template-release/AC-2: pnpm template:release voegt de fragmenten samen
     expect(lees(root, VERSIE_BESTAND)).toBe(versieTekst('0.2.1'));
   });
 
-  test('template-release/AC-2: importeren van het script doet niets, ook niet met fragmenten in de werkmap', () => {
+  test('template-release/AC-2: importing the script does nothing, not even with fragments in the worktree', () => {
     const root = template();
     const voor = mapInhoud(root);
 
@@ -358,7 +362,7 @@ describe('template-release/AC-2: pnpm template:release voegt de fragmenten samen
 
 // --- AC-3: refusing without changing anything ------------------------------------------------------------------------
 
-const KAPOT = JSON.stringify({ onderhoud: 'kapot', template: { repository: 'acme/sjabloon' } });
+const KAPOT = JSON.stringify({ onderhoud: 'broken', template: { repository: 'acme/template' } });
 const ALLEEN_NOTITIE = { 'a.md': FRAGMENT_A };
 
 interface Geval {
@@ -369,49 +373,49 @@ interface Geval {
   melding: RegExp | string;
 }
 
-describe('template-release/AC-3: weigeren met exit 1 en geen enkel bestand gewijzigd', () => {
+describe('template-release/AC-3: refusing with exit 1 and not a single file changed', () => {
   test.each<Geval>([
-    { naam: 'geen semver', versie: 'abc', opzet: {}, melding: /version/i },
-    { naam: 'een versie met maar twee delen', versie: '0.3', opzet: {}, melding: /version/i },
-    { naam: 'een versie met een voorvoegsel', versie: 'v0.3.0', opzet: {}, melding: /version/i },
-    { naam: 'een versie gelijk aan TEMPLATE_VERSION', versie: '0.2.0', opzet: {}, melding: /version/i },
-    { naam: 'een lagere versie', versie: '0.1.9', opzet: {}, melding: /version/i },
+    { naam: 'no semver', versie: 'abc', opzet: {}, melding: /version/i },
+    { naam: 'a version with only two parts', versie: '0.3', opzet: {}, melding: /version/i },
+    { naam: 'a version with a prefix', versie: 'v0.3.0', opzet: {}, melding: /version/i },
+    { naam: 'a version equal to TEMPLATE_VERSION', versie: '0.2.0', opzet: {}, melding: /version/i },
+    { naam: 'a lower version', versie: '0.1.9', opzet: {}, melding: /version/i },
     {
-      naam: 'alleen het patchnummer verhoogd bij een fragment met "Bij een update"',
+      naam: 'only the patch number raised for a fragment with "When updating"',
       versie: '0.2.1',
       opzet: { fragmenten: ALLEEN_NOTITIE },
       melding: /When updating/,
     },
-    { naam: 'geen fragmenten', versie: '0.3.0', opzet: { fragmenten: {} }, melding: /fragment/i },
+    { naam: 'no fragments', versie: '0.3.0', opzet: { fragmenten: {} }, melding: /fragment/i },
     {
-      naam: 'een fragment met een onbekende soort',
+      naam: 'a fragment with an unknown kind',
       versie: '0.3.0',
-      opzet: { fragmenten: { 'kapot.md': '---\nsoort: nieuw\n---\n\n- Iets.\n' } },
-      melding: 'kapot.md',
+      opzet: { fragmenten: { 'broken.md': '---\nkind: new\n---\n\n- Something.\n' } },
+      melding: 'broken.md',
     },
     {
-      naam: 'een fragment zonder lijstitem',
+      naam: 'a fragment without a list item',
       versie: '0.3.0',
-      opzet: { fragmenten: { 'leeg.md': '---\nsoort: opgelost\n---\n\nTekst.\n' } },
-      melding: 'leeg.md',
+      opzet: { fragmenten: { 'empty.md': '---\nkind: fixed\n---\n\nText.\n' } },
+      melding: 'empty.md',
     },
     {
-      naam: 'een fragment zonder front matter',
+      naam: 'a fragment without front matter',
       versie: '0.3.0',
-      opzet: { fragmenten: { 'kaal.md': '- Iets.\n' } },
-      melding: 'kaal.md',
+      opzet: { fragmenten: { 'bare.md': '- Something.\n' } },
+      melding: 'bare.md',
     },
     {
-      naam: 'uitvoering in een app (geen onderhoud)',
+      naam: 'run in an app (no onderhoud)',
       versie: '0.3.0',
       opzet: { gates: GATES_APP },
       melding: /template|onderhoud/i,
     },
     {
-      naam: 'een onderhoud met ongeldige vorm',
+      naam: 'an onderhoud with an invalid shape',
       versie: '0.3.0',
       opzet: { gates: KAPOT },
-      melding: onderhoudMelding('kapot'),
+      melding: onderhoudMelding('broken'),
     },
   ])('template-release/AC-3: $naam', ({ versie, opzet, melding }) => {
     const root = template(opzet);
@@ -426,7 +430,7 @@ describe('template-release/AC-3: weigeren met exit 1 en geen enkel bestand gewij
     expect(mapInhoud(root)).toStrictEqual(voor);
   });
 
-  test('template-release/AC-3: een fragment met alleen een README in de map telt als geen fragmenten', () => {
+  test('template-release/AC-3: a fragment directory with only a README counts as no fragments', () => {
     const root = template({ fragmenten: {} });
     expect(readdirSync(`${root}/${FRAGMENTEN}`)).toStrictEqual(['README.md']);
 
@@ -439,7 +443,7 @@ describe('template-release/AC-3: weigeren met exit 1 en geen enkel bestand gewij
 // --- schaduwmodus/AC-10: a filled registry refuses the release (ADR 0106 point 8) ------------------------------------
 
 const SCHADUW_REGEL = {
-  naam: 'proef',
+  naam: 'trial',
   soort: 'hook',
   spec: 'docs/template/specs/x.md',
   rids: ['R-WEB-01'],
@@ -449,18 +453,18 @@ const SCHADUW_REGEL = {
   aangepast: 0,
 };
 
-describe('schaduwmodus/AC-10: template:release weigert een gevuld schaduwregister', () => {
-  test('schaduwmodus/AC-10: met een controle in .kit/schaduw.json weigert hij zonder iets te wijzigen; met [] loopt de release door', () => {
+describe('schaduwmodus/AC-10: template:release refuses a filled shadow registry', () => {
+  test('schaduwmodus/AC-10: with a check in .kit/schaduw.json it refuses without changing anything; with [] the release goes through', () => {
     const root = template();
     schrijf(root, {
-      '.kit/schaduw.json': `${JSON.stringify([SCHADUW_REGEL, { ...SCHADUW_REGEL, naam: 'tweede' }])}\n`,
+      '.kit/schaduw.json': `${JSON.stringify([SCHADUW_REGEL, { ...SCHADUW_REGEL, naam: 'second' }])}\n`,
     });
     const voor = mapInhoud(root);
 
     const geweigerd = draai(RELEASE_SCRIPT, ['0.3.0', '--datum', '2026-12-01'], { cwd: root });
 
     expect(geweigerd.uit).toContain(
-      '✗ template:release: .kit/schaduw.json holds 2 check(s) (proef, tweede); an app gets no check in shadow, take the decision first (ADR 0106 point 8)',
+      '✗ template:release: .kit/schaduw.json holds 2 check(s) (trial, second); an app gets no check in shadow, take the decision first (ADR 0106 point 8)',
     );
     expect(geweigerd.status, geweigerd.uit).toBe(1);
     expect(mapInhoud(root)).toStrictEqual(voor);
@@ -476,11 +480,11 @@ describe('schaduwmodus/AC-10: template:release weigert een gevuld schaduwregiste
 
 // --- schaduwmodus/AC-18: a registry that is not a JSON list refuses the release (B-9) --------------------------------
 
-describe('schaduwmodus/AC-18: template:release weigert een register dat geen JSON-lijst is', () => {
+describe('schaduwmodus/AC-18: template:release refuses a registry that is no JSON list', () => {
   test.each([
-    ['een object', '{}\n'],
-    ['ongeldige JSON', '{'],
-  ])('schaduwmodus/AC-18: met %s in .kit/schaduw.json weigert hij en blijft alles ongewijzigd', (_naam, inhoud) => {
+    ['an object', '{}\n'],
+    ['invalid JSON', '{'],
+  ])('schaduwmodus/AC-18: with %s in .kit/schaduw.json it refuses and everything stays unchanged', (_naam, inhoud) => {
     const root = template();
     schrijf(root, { '.kit/schaduw.json': inhoud });
     const voor = mapInhoud(root);

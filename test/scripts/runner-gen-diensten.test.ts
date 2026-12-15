@@ -71,10 +71,10 @@ function diensten(dir: string, doel: string): string[] {
   return existsSync(file) ? readFileSync(file, 'utf8').trim().split('\n') : [];
 }
 
-test('leerpunt #812: gen bouwt de SQL-dump en het TypeScript-schema', () => {
+test('lesson #812: gen builds the SQL dump and the TypeScript schema', () => {
   expect(diensten(fixture(), 'gen')).toStrictEqual(['gen-snapshot', 'gen-schema']);
 });
 
-test('leerpunt #812: gen-volgorde bouwt alleen de SQL-dump die check:snapshot vergelijkt', () => {
+test('lesson #812: gen-volgorde builds only the SQL dump that check:snapshot compares', () => {
   expect(diensten(fixture(), 'gen-volgorde')).toStrictEqual(['gen-snapshot']);
 });

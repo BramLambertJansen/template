@@ -59,8 +59,8 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-describe('scripts/runner.sh: images binnenhalen', () => {
-  test('ui: één begrensde pull van ui-runner en zijn afhankelijkheden, daarna de run', () => {
+describe('scripts/runner.sh: pulling images', () => {
+  test('ui: one bounded pull of ui-runner and its dependencies, then the run', () => {
     const { status, pulls, runs } = run('ui', 0);
 
     expect(status).toBe(0);
@@ -71,20 +71,20 @@ describe('scripts/runner.sh: images binnenhalen', () => {
     expect(runs[0]).toMatch(/ run --rm --build ui-runner$/);
   });
 
-  test('db: haalt de images van test-pgtap en runner binnen', () => {
+  test('db: pulls the images of test-pgtap and runner', () => {
     const { status, pulls } = run('db', 0);
 
     expect(status).toBe(0);
     expect(pulls[0]).toMatch(/ pull --ignore-buildable --include-deps test-pgtap runner$/);
   });
 
-  test('één hangende pull: tweede poging, daarna gewoon de tests', () => {
+  test('one hanging pull: second attempt, then just the tests', () => {
     const { status, pulls, runs } = run('ui', 1);
 
     expect([status, pulls.length, runs.length]).toStrictEqual([0, 2, 1]);
   });
 
-  test('blijft hangen: na drie pogingen een duidelijke fout en geen tests', () => {
+  test('keeps hanging: after three attempts a clear error and no tests', () => {
     const { status, stderr, pulls, runs } = run('ui', 3);
 
     expect([status, pulls.length, runs.length]).toStrictEqual([1, 3, 0]);
@@ -94,8 +94,8 @@ describe('scripts/runner.sh: images binnenhalen', () => {
 
 // Lesson #1080: for db every service runs, also after a red one, so that one CI round shows all pgTAP and integration
 // failures. gen stays fail-fast: gen-schema depends on gen-snapshot.
-describe('scripts/runner.sh: rode diensten', () => {
-  test('db: rode test-pgtap draait de integratietests toch en eindigt rood', () => {
+describe('scripts/runner.sh: red services', () => {
+  test('db: red test-pgtap still runs the integration tests and ends red', () => {
     const { status, stderr, runs } = run('db', 0, ['test-pgtap']);
 
     expect(status).toBe(1);
@@ -105,14 +105,14 @@ describe('scripts/runner.sh: rode diensten', () => {
     expect(stderr).toContain('✗ red: test-pgtap');
   });
 
-  test('db: beide rood, het overzicht noemt beide', () => {
+  test('db: both red, the summary names both', () => {
     const { status, stderr, runs } = run('db', 0, ['test-pgtap', 'runner']);
 
     expect([status, runs.length]).toStrictEqual([1, 2]);
     expect(stderr).toContain('✗ red: test-pgtap runner');
   });
 
-  test('gen: rode gen-snapshot stopt meteen, gen-schema draait niet', () => {
+  test('gen: red gen-snapshot stops at once, gen-schema does not run', () => {
     const { status, runs } = run('gen', 0, ['gen-snapshot']);
 
     expect(status).toBe(1);

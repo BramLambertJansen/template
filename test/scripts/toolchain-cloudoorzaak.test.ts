@@ -57,15 +57,15 @@ function projectmap(pnpmVersie: string, metModules: boolean): string {
 
 describe('cloud-toolchain-zelfherstel/AC-11 toolchainProbleem', () => {
   test.each([
-    { naam: 'afwijkende Node', node: 'v22.22.0', nm: true, tekst: OUD(NODE_REDEN) },
-    { naam: 'alleen node_modules weg', node: 'v26.11.1', nm: false, tekst: OUD(MODULES_REDEN) },
-    { naam: 'beide', node: 'v22.22.0', nm: false, tekst: OUD(NODE_REDEN, MODULES_REDEN) },
-  ])('cloud-toolchain-zelfherstel/AC-11 zonder (of met cloud: false) de tekst van vóór de spec: $naam', (g) => {
+    { naam: 'different Node', node: 'v22.22.0', nm: true, tekst: OUD(NODE_REDEN) },
+    { naam: 'only node_modules gone', node: 'v26.11.1', nm: false, tekst: OUD(MODULES_REDEN) },
+    { naam: 'both', node: 'v22.22.0', nm: false, tekst: OUD(NODE_REDEN, MODULES_REDEN) },
+  ])('cloud-toolchain-zelfherstel/AC-11 without (or with cloud: false) the text from before the spec: $naam', (g) => {
     expect(toolchainProbleem(feiten(g.node, g.nm))).toBe(g.tekst);
     expect(toolchainProbleem(feiten(g.node, g.nm, false))).toBe(g.tekst);
   });
 
-  test('cloud-toolchain-zelfherstel/AC-11 cloud: true met afwijkende Node eindigt op de cloudoorzaak, zonder andere herstelroute', () => {
+  test('cloud-toolchain-zelfherstel/AC-11 cloud: true with a different Node ends on the cloud cause, without another repair route', () => {
     const regel = toolchainProbleem(feiten('v22.22.0', true, true));
 
     expect(regel).toBe(`✗ toolchain missing: ${NODE_REDEN} ${CLOUD_STAART}`);
@@ -73,40 +73,40 @@ describe('cloud-toolchain-zelfherstel/AC-11 toolchainProbleem', () => {
     expect(regel).not.toContain('bash scripts/cloud-setup.sh');
   });
 
-  test('cloud-toolchain-zelfherstel/AC-11 cloud: true met Node én node_modules: beide redenen, één herstelroute', () => {
+  test('cloud-toolchain-zelfherstel/AC-11 cloud: true with Node and node_modules: both reasons, one repair route', () => {
     const regel = toolchainProbleem(feiten('v22.22.0', false, true)) ?? '';
 
     expect(regel).toBe(`✗ toolchain missing: ${NODE_REDEN}; ${MODULES_REDEN} ${CLOUD_STAART}`);
     expect(regel.split('→')).toHaveLength(2);
   });
 
-  test('cloud-toolchain-zelfherstel/AC-11 cloud: true en alleen node_modules ontbreekt: gelijk aan de tekst zonder cloud', () => {
+  test('cloud-toolchain-zelfherstel/AC-11 cloud: true and only node_modules is missing: equal to the text without cloud', () => {
     expect(toolchainProbleem(feiten('v26.11.1', false, true))).toBe(toolchainProbleem(feiten('v26.11.1', false)));
     expect(toolchainProbleem(feiten('v26.11.1', false, true))).toBe(OUD(MODULES_REDEN));
   });
 });
 
-describe('leerpunt #1087: cloudmelding noemt de route voor een pin-bump op de branch', () => {
+describe('lesson #1087: cloud message names the route for a pin bump on the branch', () => {
   test.each([
     { naam: 'Node', regel: () => toolchainProbleem(feiten('v26.11.0', true, true)) },
     {
       naam: 'pnpm',
       regel: () => toolchainProbleemIn(projectmap('11.28.1', true), { cloud: true, pnpmTimeoutMs: 20_000 }),
     },
-  ])('leerpunt #1087 een te oude $naam in de cloud noemt mise exec naast de nieuwe sessie', ({ regel }) => {
+  ])('lesson #1087 a too old $naam in the cloud names mise exec next to the new session', ({ regel }) => {
     const tekst = regel() ?? '';
 
     expect(tekst).toContain('pin bump), a new session does not help: run `mise exec -- <commando>`');
     expect(tekst).toContain('start a new session');
   });
 
-  test('leerpunt #1087 buiten de cloud geen mise-exec-route', () => {
+  test('lesson #1087 outside the cloud no mise exec route', () => {
     expect(toolchainProbleem(feiten('v26.11.0', true))).not.toContain('mise exec');
   });
 });
 
 describe('cloud-toolchain-zelfherstel/AC-11 toolchainProbleemIn', () => {
-  test('cloud-toolchain-zelfherstel/AC-11 afwijkende pnpm met cloud: true: oorzaak van de cache en geen andere route', () => {
+  test('cloud-toolchain-zelfherstel/AC-11 different pnpm with cloud: true: cause of the cache and no other route', () => {
     const root = projectmap('11.28.5', true);
     const opties = { cloud: true, pnpmTimeoutMs: 20_000 };
 
@@ -115,7 +115,7 @@ describe('cloud-toolchain-zelfherstel/AC-11 toolchainProbleemIn', () => {
     expect(regel).toBe(`✗ toolchain missing: pnpm 11.28.5, expected exactly 11.28.2 (packageManager) ${CLOUD_STAART}`);
   });
 
-  test('cloud-toolchain-zelfherstel/AC-11 zonder de optie blijft de oude herstelroute staan', () => {
+  test('cloud-toolchain-zelfherstel/AC-11 without the option the old repair route stays', () => {
     const root = projectmap('11.28.5', true);
 
     const regel = toolchainProbleemIn(root);
@@ -125,7 +125,7 @@ describe('cloud-toolchain-zelfherstel/AC-11 toolchainProbleemIn', () => {
     expect(regel).not.toContain('pin bump');
   });
 
-  test('cloud-toolchain-zelfherstel/AC-11 cloud: true en alleen node_modules ontbreekt: gelijk aan de tekst zonder cloud', () => {
+  test('cloud-toolchain-zelfherstel/AC-11 cloud: true and only node_modules is missing: equal to the text without cloud', () => {
     const root = projectmap('11.28.2', false);
     const opties = { cloud: true, pnpmTimeoutMs: 20_000 };
 
@@ -133,7 +133,7 @@ describe('cloud-toolchain-zelfherstel/AC-11 toolchainProbleemIn', () => {
   });
 });
 
-describe('cloud-toolchain-zelfherstel/AC-11 feiten.mjs geeft cloud mee uit CLAUDE_CODE_REMOTE', () => {
+describe('cloud-toolchain-zelfherstel/AC-11 feiten.mjs passes cloud from CLAUDE_CODE_REMOTE', () => {
   /** The ✗ line feiten.mjs gives in a dir with Node pin 99.0.0, `remote` as CLAUDE_CODE_REMOTE (undefined: unset). */
   function feitenRegel(remote: string | undefined): string {
     const root = tmp('feiten-cloud-');
@@ -160,7 +160,7 @@ describe('cloud-toolchain-zelfherstel/AC-11 feiten.mjs geeft cloud mee uit CLAUD
     return r.stderr.split('\n').find((l) => l.startsWith('✗ toolchain')) ?? '';
   }
 
-  test('cloud-toolchain-zelfherstel/AC-11 CLAUDE_CODE_REMOTE=true: de cloudoorzaak', () => {
+  test('cloud-toolchain-zelfherstel/AC-11 CLAUDE_CODE_REMOTE=true: the cloud cause', () => {
     const regel = feitenRegel('true');
 
     expect(regel).toContain('Node ');
@@ -169,7 +169,7 @@ describe('cloud-toolchain-zelfherstel/AC-11 feiten.mjs geeft cloud mee uit CLAUD
   });
 
   test.each([undefined, 'false', '', '1'])(
-    'cloud-toolchain-zelfherstel/AC-11 CLAUDE_CODE_REMOTE=%s: de oude tekst',
+    'cloud-toolchain-zelfherstel/AC-11 CLAUDE_CODE_REMOTE=%s: the old text',
     (remote) => {
       const regel = feitenRegel(remote);
 

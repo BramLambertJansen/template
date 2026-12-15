@@ -124,7 +124,7 @@ n/a — no external service of the app; pnpm fetches packages from the registry 
 - **pnpm-sandbox/AC-6** — Given a pnpm stub on `PATH` that writes `ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK` and exits with 1,
   when the CLI runs, then the exit code is 1 and the message "see the pnpm error above" is on stderr, without "probably no
   network". With `ERR_PNPM_FETCH_404` it says "probably no network", and with `--cloud` also the second line about Trusted and the proxy. Test: `test/scripts/pnpm-installeer.test.ts`
-- **pnpm-sandbox/AC-7** — Given a `TMPDIR` under a directory that is not writable (for example `/proc/nee`), when the
+- **pnpm-sandbox/AC-7** — Given a `TMPDIR` under a directory that is not writable (for example `/proc/none`), when the
   CLI starts with `--modus werkmap` and also with `--modus setup`, then the exit code is 1 each time with the base directory message and pnpm has not started. Test: `test/scripts/pnpm-installeer.test.ts`
 - **pnpm-sandbox/AC-8** — `stdioVoor(terminal)` returns `['inherit', 'inherit', 'inherit']` if `terminal` is true and
   `['inherit', 'pipe', 'pipe']` otherwise; `installeer` uses `stdioVoor(process.stdout.isTTY === true)`. Given a
