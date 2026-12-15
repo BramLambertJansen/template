@@ -370,7 +370,8 @@ the other templates and the issue form, and the last translation part ticks the 
       base 3770672, 1123 `string` and 1009 `testName` units (`test/scripts/english-strings-o.test.ts`).
 - [x] Part P: `test/rails` after `test/rails/eslint.test.ts`, without `test/rails/fixtures/`; 95 files at base 41852f6, 642
       `string` and 996 `testName` units (`test/scripts/english-strings-p.test.ts`).
-- [ ] Part Q: `test/scripts` up to and including `test/scripts/nieuwe-app-kit.ts`.
+- [x] Part Q: `test/scripts` up to and including `test/scripts/nieuwe-app-kit.ts`; 106 files at base dca583f, 867
+      `string` and 885 `testName` units (`test/scripts/english-strings-q.test.ts`).
 - [x] Part R: `test/scripts` after `test/scripts/nieuwe-app-kit.ts`; 58 files at base 3770672, 1202 `string` and 697
       `testName` units (`test/scripts/english-strings-r.test.ts`).
 - [x] Part S: `test/security`, `test/api`, 44 files, 617 `string` and 541 `testName` units at base 648049a

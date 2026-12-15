@@ -323,7 +323,7 @@ Every AC id is in the test name.
 - **semantische-tokens/AC-18** — `node scripts/kit/feiten.mjs tokens` gives the groups `kleur`, `typografie`,
   `dichtheid`, `lagen` and `beweging`. Every token from "Layer 2" and the `--layer-*` tokens are in it, with the class, the
   default (light/dark) and the source as `bestand:regel`, for example `--success` with `bg-success`/`text-success` and
-  `--layer-dropdown` with `z-dropdown`. `--json` contains the same tokens. An unknown section names `tokens` in "Kies uit". Test: `test/scripts/feiten-tokens.test.ts`
+  `--layer-dropdown` with `z-dropdown`. `--json` contains the same tokens. An unknown section names `tokens` in "Choose from". Test: `test/scripts/feiten-tokens.test.ts`
 - **semantische-tokens/AC-19** — With a fixture root in which `theme.css` overrides `--primary` and `--density-control` and
   also contains `--primairy`, `tokens` shows the app value for `--primary` and `--density-control`, and `--primairy` is under
   `onbekend`. The section imports no `tailwindcss`, `typescript` or `catalogus.mjs` (as in
