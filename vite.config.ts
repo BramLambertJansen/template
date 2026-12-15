@@ -16,7 +16,7 @@ function buildTarget(queries: readonly string[]): string[] {
   return queries.map((query) => {
     const match = /^(\w+) >= ([\d.]+)$/.exec(query);
     if (match?.[1] === undefined || match[2] === undefined) {
-      throw new Error(`browserslist-regel niet te vertalen naar build.target: ${query}`);
+      throw new Error(`browserslist line cannot be translated to build.target: ${query}`);
     }
     return `${match[1]}${match[2]}`;
   });
@@ -73,9 +73,7 @@ function sameOriginAsApp(appOrigin: string): Plugin {
         res.end();
       });
       server.httpServer?.once('listening', () => {
-        server.config.logger.info(
-          `\n  → Open ${appOrigin} (APP_ORIGIN); een ander adres wordt daarheen doorgestuurd.\n`,
-        );
+        server.config.logger.info(`\n  → Open ${appOrigin} (APP_ORIGIN); another address is redirected there.\n`);
       });
     },
   };

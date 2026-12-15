@@ -400,21 +400,21 @@ test.each([
     file: ROUTE,
     code: route('{ component: X }'),
     rule: 'rails/route-guard',
-    message: `Elke schermroute in src/web/routes zet in createFileRoute(…)({ … }) \`beforeLoad: guard('<permissie>')\`, met guard uit '#web/lib/session.ts' (${ruleId('R-WEB-01')}, ${ruleId('R-UIT-03')}); uitzondering alleen login.tsx en uitnodiging.tsx.`,
+    message: `Every screen route in src/web/routes sets \`beforeLoad: guard('<permissie>')\` in createFileRoute(…)({ … }), with guard from '#web/lib/session.ts' (${ruleId('R-WEB-01')}, ${ruleId('R-EXC-03')}); exception only login.tsx and uitnodiging.tsx.`,
   },
   {
     name: 'AC-5 rails/router meldt de letterlijke tekst',
     file: 'src/web/lib/x.ts',
     code: 'export const r = createRouter({ routeTree });\n',
     rule: 'rails/router',
-    message: `Routes alleen als bestandsroute in src/web/routes (geen createRoute, createLazyRoute of createLazyFileRoute); createRouter zet defaultErrorComponent en een route zet errorComponent niet uit (${ruleId('R-WEB-01')}).`,
+    message: `Routes only as a file route in src/web/routes (no createRoute, createLazyRoute or createLazyFileRoute); createRouter sets defaultErrorComponent and a route does not switch errorComponent off (${ruleId('R-WEB-01')}).`,
   },
   {
     name: 'AC-7 rails/web-globaal meldt de letterlijke tekst',
     file: 'src/web/features/a/x.tsx',
     code: 'export const v = navigator.userAgent;\n',
     rule: 'rails/web-globaal',
-    message: `Geen matchMedia, userAgent, isMobile of store-library in de web-zone: breakpoints in CSS, UI-state in de URL, serverdata via queries.ts (${ruleId('R-WEB-01')}).`,
+    message: `No matchMedia, userAgent, isMobile or store library in the web zone: breakpoints in CSS, UI state in the URL, server data via queries.ts (${ruleId('R-WEB-01')}).`,
   },
 ])('proza-checks/$name', async ({ file, code, rule, message }) => {
   const gevonden = await meldingen(file, code);

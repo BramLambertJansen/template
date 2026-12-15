@@ -113,8 +113,8 @@ cursor contract (`src/core/shared/cursor.ts`) and `Table`; first on `/admin/acco
        or is a function (arrow or function expression). `naam.replaceAll('_', ' ')` and `slug.replace(/_/g, '-')` are therefore allowed.
     5. A function or variable declaration (`function`, `const`, `let`) with the name `containsPattern` or `decodeListCursor`.
 
-    Message, verbatim: "Lijstquery: decodeer de cursor met decodeListCursor en escape de zoekterm met containsPattern uit
-    #core/api/route/list-query.ts; maak de cursor met search.encodeCursor. Geen eigen kopie (spec lijstpagina, leerpunt #662)."
+    Message, verbatim: "List query: decode the cursor with decodeListCursor and escape the search term with containsPattern from
+    #core/api/route/list-query.ts; make the cursor with search.encodeCursor. No own copy (spec lijstpagina, lesson #662)."
 
     Also covered are template literals without expressions, as the source of `import()` and as the first argument of `RegExp`. Not covered, and for
     these the review stays the boundary:

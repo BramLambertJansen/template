@@ -14,7 +14,7 @@
 # Usage: [SMOKE_BROWSER=1] [EXPECT_BUILD_SHA=<sha>] scripts/check-image.sh <image>
 set -euo pipefail
 
-image="${1:?Gebruik: scripts/check-image.sh <image>}"
+image="${1:?Usage: scripts/check-image.sh <image>}"
 name="check-image-$$"
 net="${name}-net"
 port=18080
@@ -42,13 +42,13 @@ fail() { printf '✗ %s\n' "$1" >&2; docker logs "$name" >&2 || true; exit 1; }
 # The version the image must show, from the source file (spec release-versie).
 version_file="src/core/shared/template-version.ts"
 expected_version="$(sed -n "s/^export const TEMPLATE_VERSION = '\([^']*\)';\$/\1/p" "$repo/$version_file" 2>/dev/null || true)"
-[[ -n "$expected_version" && "$expected_version" != *$'\n'* ]] || fail "geen TEMPLATE_VERSION in $version_file"
+[[ -n "$expected_version" && "$expected_version" != *$'\n'* ]] || fail "no TEMPLATE_VERSION in $version_file"
 
 # Only standalone smoke tests and their configuration, never the whole worktree (ADR 0044).
 check_smoke_path() {
   local prefix="$repo/$1"
   while [[ -n "$prefix" ]]; do
-    [[ ! -L "$prefix" ]] || fail "symlink in smoke-invoer: $1"
+    [[ ! -L "$prefix" ]] || fail "symlink in smoke input: $1"
     [[ "$prefix" == */* ]] || break
     prefix="${prefix%/*}"
   done
@@ -64,19 +64,19 @@ prepare_smoke_input() {
     case "/$input/" in */.env*/*) continue ;; esac
     check_smoke_path "$input"
     [[ -e "$repo/$input" ]] || continue
-    [[ -f "$repo/$input" ]] || fail "geen regulier smoke-bestand: $input"
+    [[ -f "$repo/$input" ]] || fail "not a regular smoke file: $input"
     (cd "$repo" && cp --parents --no-dereference -- "$input" "$smoke_input/")
     case "$input" in e2e/*.smoke.spec.ts) seen_smoke=1 ;; esac
   done < "$smoke_input/files"
   rm -- "$smoke_input/files"
   [[ -f "$smoke_input/package.json" && -f "$smoke_input/playwright.smoke.config.ts" && -n "$seen_smoke" ]] \
-    || fail "onvolledige smoke-invoer"
+    || fail "incomplete smoke input"
   mkdir -p "$smoke_input/node_modules"
 }
 
 uid="$(docker run --rm --entrypoint id "$image" -u)"
-[[ "$uid" != "0" ]] || fail "image draait als root"
-echo "✓ niet als root (uid $uid)"
+[[ "$uid" != "0" ]] || fail "image runs as root"
+echo "✓ not as root (uid $uid)"
 
 # The environment of the app: staging with valid, non-demo secrets. The API database does not exist (.invalid).
 app_env=(
@@ -95,24 +95,24 @@ app_env=(
 # anyway does not hang.
 if startup_out="$(timeout --kill-after=10s 60 docker run --rm --name "${name}-zonder-jobs" "${app_env[@]}" \
   -e JOBS_DATABASE_URL="postgres://app_jobs:${jobspass}@db.invalid:5432/app" "$image" 2>&1)"; then
-  fail "de image start zonder werkende jobs-verbinding (opstartcontrole ontbreekt)"
+  fail "the image starts without a working jobs connection (startup check missing)"
 fi
 # Stopped for the right reason: the message of the startup check, without the address of the database (R-SEC-02).
 grep -q 'opstartcontrole: geen verbinding als app_jobs\|startup check: no connection as app_jobs' <<<"$startup_out" \
-  || fail "de image stopte zonder jobs-verbinding, maar niet met de melding van de opstartcontrole"
-! grep -q 'db.invalid' <<<"$startup_out" || fail "de stopmelding van de opstartcontrole noemt het adres van de database"
-echo "✓ zonder jobs-verbinding stopt de image bij opstart"
+  || fail "the image stopped without a jobs connection, but not with the message of the startup check"
+! grep -q 'db.invalid' <<<"$startup_out" || fail "the stop message of the startup check names the address of the database"
+echo "✓ without a jobs connection the image stops at startup"
 
 # The Postgres sidecar: the pinned image from db/docker/Dockerfile (which only adds pgTAP to it), role app_jobs as
 # owner of an empty database. Every pull bounded, like the Playwright image below.
 pg_image="$(sed -n 's/^FROM \(postgres:[^ ]*\)$/\1/p' "$repo/db/docker/Dockerfile")"
-[[ -n "$pg_image" && "$pg_image" != *$'\n'* ]] || fail "geen eenduidig Postgres-image in db/docker/Dockerfile"
+[[ -n "$pg_image" && "$pg_image" != *$'\n'* ]] || fail "no unambiguous Postgres image in db/docker/Dockerfile"
 pg_pulled=""
 for attempt in 1 2 3; do
   if timeout --kill-after=10s 300 docker pull --quiet "$pg_image" >/dev/null; then pg_pulled=1 && break; fi
-  printf '✗ Postgres-image binnenhalen: poging %s van 3 faalde of hing langer dan 300 s.\n' "$attempt" >&2
+  printf '✗ pulling the Postgres image: attempt %s of 3 failed or hung longer than 300 s.\n' "$attempt" >&2
 done
-[[ -n "$pg_pulled" ]] || fail "Postgres-image binnenhalen faalde na 3 pogingen; draai de job later opnieuw"
+[[ -n "$pg_pulled" ]] || fail "pulling the Postgres image failed after 3 attempts; run the job again later"
 docker network create "$dbnet" >/dev/null
 docker run -d --name "$dbname" --network "$dbnet" -e POSTGRES_USER=app_jobs -e POSTGRES_PASSWORD="$jobspass" \
   -e POSTGRES_DB=app "$pg_image" >/dev/null
@@ -122,7 +122,7 @@ for _ in $(seq 1 30); do
   if docker exec "$dbname" pg_isready -h 127.0.0.1 -U app_jobs -d app >/dev/null 2>&1; then pg_ready=1 && break; fi
   sleep 1
 done
-[[ -n "$pg_ready" ]] || fail "de Postgres-sidecar voor app_jobs wordt niet gereed"
+[[ -n "$pg_ready" ]] || fail "the Postgres sidecar for app_jobs does not become ready"
 
 # The API database does not exist (.invalid): readiness must then give 503, the process may not stop. The jobs fail
 # per round (logged), the server keeps running.
@@ -138,52 +138,52 @@ done
 
 status() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
 
-health="$(curl -fsS "$base/api/health")" || fail "GET /api/health faalt"
+health="$(curl -fsS "$base/api/health")" || fail "GET /api/health fails"
 [[ "$health" == *"\"version\":\"${expected_version}\""* ]] \
-  || fail "GET /api/health toont niet version ${expected_version} uit $version_file: $health"
+  || fail "GET /api/health does not show version ${expected_version} from $version_file: $health"
 expected_health="{\"ok\":true,\"version\":\"${expected_version}\""
 if [[ -n "${EXPECT_BUILD_SHA:-}" ]]; then
   expected_health+=",\"build\":\"${EXPECT_BUILD_SHA}\"}"
-  [[ "$health" == "$expected_health" ]] || fail "GET /api/health toont niet build ${EXPECT_BUILD_SHA}: $health"
+  [[ "$health" == "$expected_health" ]] || fail "GET /api/health does not show build ${EXPECT_BUILD_SHA}: $health"
   echo "✓ liveness 200, version ${expected_version}, build ${EXPECT_BUILD_SHA}"
 else
   expected_health+="}"
   [[ "$health" == "$expected_health" ]] \
-    || fail "GET /api/health is niet ${expected_health} (build hoort te ontbreken zonder EXPECT_BUILD_SHA): $health"
-  echo "✓ liveness 200, version ${expected_version}, zonder build"
+    || fail "GET /api/health is not ${expected_health} (build must be absent without EXPECT_BUILD_SHA): $health"
+  echo "✓ liveness 200, version ${expected_version}, without build"
 fi
-[[ "$(status "$base/api/ready")" == "503" ]] || fail "GET /api/ready zonder database geeft geen 503"
-echo "✓ readiness 503 zonder database"
-headers="$(curl -fsS -D - -o /dev/null "$base/admin/accounts")" || fail "GET /admin/accounts faalt"
-grep -qi "^content-security-policy: default-src 'self'" <<<"$headers" || fail "SPA zonder CSP"
-grep -qi '^cache-control: no-cache' <<<"$headers" || fail "index.html zonder cache-control: no-cache"
-echo "✓ SPA met CSP op een schermroute"
-index="$(curl -fsS "$base/")" || fail "GET / faalt"
+[[ "$(status "$base/api/ready")" == "503" ]] || fail "GET /api/ready without a database does not give 503"
+echo "✓ readiness 503 without a database"
+headers="$(curl -fsS -D - -o /dev/null "$base/admin/accounts")" || fail "GET /admin/accounts fails"
+grep -qi "^content-security-policy: default-src 'self'" <<<"$headers" || fail "SPA without CSP"
+grep -qi '^cache-control: no-cache' <<<"$headers" || fail "index.html without cache-control: no-cache"
+echo "✓ SPA with CSP on a screen route"
+index="$(curl -fsS "$base/")" || fail "GET / fails"
 asset="$(grep -o '/assets/[^"]*\.js' <<<"$index" | head -n 1 || true)"
-[[ -n "$asset" ]] || fail "index.html verwijst naar geen script in /assets/"
-asset_headers="$(curl -fsS -D - -o /dev/null "$base$asset")" || fail "GET $asset faalt"
-grep -qi 'immutable' <<<"$asset_headers" || fail "$asset zonder immutable cache"
-echo "✓ asset $asset met immutable cache"
-body="$(curl -s "$base/api/bestaat-niet")" || fail "GET /api/bestaat-niet faalt"
-grep -q '"code":"NOT_FOUND"' <<<"$body" || fail "onbekende API-route geeft geen NOT_FOUND: $body"
-echo "✓ API-fout als { code, requestId }"
-[[ "$(docker inspect -f '{{.Config.Env}}' "$image")" != *AUTH_SECRET* ]] || fail "AUTH_SECRET in de image"
+[[ -n "$asset" ]] || fail "index.html refers to no script in /assets/"
+asset_headers="$(curl -fsS -D - -o /dev/null "$base$asset")" || fail "GET $asset fails"
+grep -qi 'immutable' <<<"$asset_headers" || fail "$asset without immutable cache"
+echo "✓ asset $asset with immutable cache"
+body="$(curl -s "$base/api/bestaat-niet")" || fail "GET /api/bestaat-niet fails"
+grep -q '"code":"NOT_FOUND"' <<<"$body" || fail "unknown API route does not give NOT_FOUND: $body"
+echo "✓ API error as { code, requestId }"
+[[ "$(docker inspect -f '{{.Config.Env}}' "$image")" != *AUTH_SECRET* ]] || fail "AUTH_SECRET in the image"
 
 # Browser smoke: the same Playwright image as ui:check (one source in compose.yaml, Renovate keeps it equal to
 # @playwright/test). An internal network (no internet) between smoke and app; the smoke reaches the app via the
 # container name.
 if [[ "${SMOKE_BROWSER:-}" == "1" ]]; then
   prepare_smoke_input
-  [[ -d "$repo/node_modules/@playwright/test" ]] || fail "SMOKE_BROWSER=1 zonder node_modules: draai eerst pnpm install"
+  [[ -d "$repo/node_modules/@playwright/test" ]] || fail "SMOKE_BROWSER=1 without node_modules: run pnpm install first"
   pw_image="$(sed -n 's/^ *image: \(mcr\.microsoft\.com\/playwright:[^ ]*\)$/\1/p' "$repo/compose.yaml")"
-  [[ -n "$pw_image" && "$pw_image" != *$'\n'* ]] || fail "geen eenduidig Playwright-image in compose.yaml"
+  [[ -n "$pw_image" && "$pw_image" != *$'\n'* ]] || fail "no unambiguous Playwright image in compose.yaml"
   # Every pull bounded (like scripts/runner.sh): a hanging registry would otherwise eat up the job timeout.
   pulled=""
   for attempt in 1 2 3; do
     if timeout --kill-after=10s 300 docker pull --quiet "$pw_image" >/dev/null; then pulled=1 && break; fi
-    printf '✗ Playwright-image binnenhalen: poging %s van 3 faalde of hing langer dan 300 s.\n' "$attempt" >&2
+    printf '✗ pulling the Playwright image: attempt %s of 3 failed or hung longer than 300 s.\n' "$attempt" >&2
   done
-  [[ -n "$pulled" ]] || fail "Playwright-image binnenhalen faalde na 3 pogingen; draai de job later opnieuw"
+  [[ -n "$pulled" ]] || fail "pulling the Playwright image failed after 3 attempts; run the job again later"
   docker network create --internal "$net" >/dev/null
   docker network connect "$net" "$name"
   docker run --rm --network "$net" --shm-size 1gb --read-only --tmpfs /tmp --cap-drop ALL \
@@ -191,11 +191,11 @@ if [[ "${SMOKE_BROWSER:-}" == "1" ]]; then
     -v "$smoke_input:/repo:ro" -v "$repo/node_modules:/repo/node_modules:ro" -w /repo \
     -e HOME=/tmp -e CI=true -e SMOKE_BASE_URL="http://${name}:8080" -e SMOKE_OUTPUT_DIR=/tmp/smoke \
     "$pw_image" node node_modules/@playwright/test/cli.js test --config playwright.smoke.config.ts \
-    || fail "browser-smoke van de productie-SPA faalt"
-  echo "✓ productie-SPA in de browser: / en /admin/accounts tonen het foutscherm, zonder CSP-schending, JS-fout, mislukte asset of onverwachte console.error"
+    || fail "browser smoke of the production SPA fails"
+  echo "✓ production SPA in the browser: / and /admin/accounts show the error screen, without a CSP violation, JS error, failed asset or unexpected console.error"
 fi
 
 docker stop -t 15 "$name" >/dev/null
 code="$(docker inspect -f '{{.State.ExitCode}}' "$name")"
-[[ "$code" == "0" ]] || fail "na SIGTERM exitcode $code in plaats van 0"
-echo "✓ na SIGTERM netjes gestopt"
+[[ "$code" == "0" ]] || fail "after SIGTERM exit code $code instead of 0"
+echo "✓ stopped cleanly after SIGTERM"

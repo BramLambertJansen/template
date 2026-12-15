@@ -134,7 +134,7 @@ describe('scripts/cloud-setup.sh: routes naar PATH (spec cloud-zelfinstallatie)'
     const { status, uitvoer, aanroepen } = run(o);
 
     expect(status, uitvoer).toBe(0);
-    expect(uitvoer).toContain('! ~/.bashrc niet te schrijven; PATH loopt via ~/.local/bin');
+    expect(uitvoer).toContain('! ~/.bashrc not writable; PATH goes through ~/.local/bin');
     expect(aanroepen).toEqual(expect.arrayContaining(NA_INSTALLEREN));
   });
 
@@ -148,7 +148,7 @@ describe('scripts/cloud-setup.sh: routes naar PATH (spec cloud-zelfinstallatie)'
     });
 
     expect(status, uitvoer).toBe(0);
-    expect(uitvoer).toContain('! ~/.bashrc niet te schrijven; PATH loopt via CLAUDE_ENV_FILE');
+    expect(uitvoer).toContain('! ~/.bashrc not writable; PATH goes through CLAUDE_ENV_FILE');
   });
 
   test('cloud-zelfinstallatie/AC-2: koppelingen naar precies het pad van mise which, niet naar een shim', () => {
@@ -191,7 +191,7 @@ describe('scripts/cloud-setup.sh: routes naar PATH (spec cloud-zelfinstallatie)'
     expect(uitvoer).toMatch(/^! .*~\/\.local\/bin\/pnpm/m);
     // Route 3 (~/.bashrc) is written, route 1 is not: exit 0 with the warning for hooks.
     expect(status, uitvoer).toBe(0);
-    expect(uitvoer).toContain('! ~/.local/bin staat niet vóór de systeem-node');
+    expect(uitvoer).toContain('! ~/.local/bin is not before the system node');
   });
 
   test('cloud-zelfinstallatie/AC-2: lege of mislukte mise which → geen koppeling, !-regel, route niet geschreven', () => {
@@ -250,9 +250,9 @@ describe('scripts/cloud-setup.sh: routes naar PATH (spec cloud-zelfinstallatie)'
       env: { CLAUDE_ENV_FILE: path.join(o.root, 'bestaat-niet', 'env') },
     });
 
-    expect(uitvoer).toMatch(/^! CLAUDE_ENV_FILE .* niet te schrijven$/m);
+    expect(uitvoer).toMatch(/^! CLAUDE_ENV_FILE .* not writable$/m);
     expect(status, uitvoer).toBe(0);
-    expect(uitvoer).toContain('! ~/.local/bin staat niet vóór de systeem-node');
+    expect(uitvoer).toContain('! ~/.local/bin is not before the system node');
   });
 
   test('cloud-zelfinstallatie/AC-4: geen enkele route → exit 1 na het installeren, met gevonden en verwachte versie', () => {
@@ -262,7 +262,7 @@ describe('scripts/cloud-setup.sh: routes naar PATH (spec cloud-zelfinstallatie)'
     const { status, uitvoer, aanroepen } = run(o, { localBinVoorop: false });
 
     expect(status).toBe(1);
-    expect(uitvoer).toContain('✗ node op PATH is v22.0.0, verwacht 9.9.9');
+    expect(uitvoer).toContain('✗ node on PATH is v22.0.0, expected 9.9.9');
     expect(uitvoer).toContain('docs/ENVIRONMENT.md, Problemen');
     expect(aanroepen).toEqual(expect.arrayContaining(NA_INSTALLEREN));
   });
@@ -273,7 +273,7 @@ describe('scripts/cloud-setup.sh: routes naar PATH (spec cloud-zelfinstallatie)'
     const { status, uitvoer } = run(o, { localBinVoorop: false });
 
     expect(status, uitvoer).toBe(0);
-    expect(uitvoer).toContain('! ~/.local/bin staat niet vóór de systeem-node: hooks en git-hooks blijven op v22.0.0');
+    expect(uitvoer).toContain('! ~/.local/bin is not before the system node: hooks and git hooks stay on v22.0.0');
   });
 
   test('cloud-zelfinstallatie/AC-5: apt-get update of install faalt → !-regel, de latere stappen draaien en bepalen de exitcode', () => {
@@ -282,9 +282,7 @@ describe('scripts/cloud-setup.sh: routes naar PATH (spec cloud-zelfinstallatie)'
 
       const { status, uitvoer, aanroepen } = run(o, { env: { APT_FAIL: stap } });
 
-      expect(uitvoer).toContain(
-        '! bubblewrap en socat niet geïnstalleerd (apt-get exit 100); de kooi kan niet starten',
-      );
+      expect(uitvoer).toContain('! bubblewrap and socat not installed (apt-get exit 100); the cage cannot start');
       expect(aanroepen).toEqual(expect.arrayContaining(NA_INSTALLEREN));
       expect(status, uitvoer).toBe(0);
     }

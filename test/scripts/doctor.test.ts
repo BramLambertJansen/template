@@ -77,7 +77,7 @@ test('bootstrap en machinecontrole slagen zonder draaiende app', () => {
   ] satisfies [string, string[]][]) {
     const result = run(script, args);
     expect(result.status, result.stdout + result.stderr).toBe(0);
-    expect(result.stdout).not.toContain('niet bereikbaar');
+    expect(result.stdout).not.toContain('not reachable');
     expect(result.calls).not.toContain('timeout');
     expect(result.calls).toContain('docker');
     expect(result.calls).toContain('bwrap');
@@ -93,27 +93,27 @@ test.each(['node', 'docker', 'bwrap'])('machinecontrole blijft falen op ontbreke
 test('kooi/AC-7: machinecontrole faalt als de kooi niet afschermt (ADR 0072)', () => {
   const result = run('doctor.sh', ['--machine'], { fail: '--proef' });
   expect(result.status).toBe(1);
-  expect(result.stdout).toContain('de kooi schermt niet af');
+  expect(result.stdout).toContain('the cage does not shield');
 });
 
 test('ontbrekende git-hooks blijven een installatiefout', () => {
   const result = run('doctor.sh', ['--machine'], { hooks: false });
   expect(result.status).toBe(1);
-  expect(result.stdout).toContain('git-hooks ontbreken');
+  expect(result.stdout).toContain('git hooks are missing');
 });
 
 test('volledige doctor vereist nog steeds alle appdiensten', () => {
   const stopped = run('doctor.sh', []);
   expect(stopped.status).toBe(1);
   for (const service of ['Postgres', 'Mailpit', 'API', 'Web'])
-    expect(stopped.stdout).toContain(`${service} niet bereikbaar`);
+    expect(stopped.stdout).toContain(`${service} not reachable`);
   expect(run('doctor.sh', [], { stack: true }).status).toBe(0);
 });
 
 test('quick behoudt diagnostische exitcode nul en start geen machinechecks', () => {
   const result = run('doctor.sh', ['--quick']);
   expect(result.status).toBe(0);
-  expect(result.stdout).toContain('niet bereikbaar');
+  expect(result.stdout).toContain('not reachable');
   expect(result.calls).not.toContain('mise');
   expect(result.calls).not.toContain('docker');
 });
@@ -143,11 +143,11 @@ test.each(['24.04', '26.04'])('machinecontrole accepteert Ubuntu %s', (version) 
 test.each([
   { osRelease: 'ID=ubuntu\nVERSION_ID="22.04"\n', label: "'ubuntu 22.04'" },
   { osRelease: 'ID=debian\nVERSION_ID="13"\n', label: "'debian 13'" },
-  { osRelease: '', label: "'onbekend onbekend'" },
+  { osRelease: '', label: "'unknown unknown'" },
 ])('machinecontrole faalt op een niet-ondersteund besturingssysteem $label', ({ osRelease, label }) => {
   const result = run('doctor.sh', ['--machine'], { osRelease });
   expect(result.status).toBe(1);
-  expect(result.stdout).toContain(`✗ besturingssysteem ${label} is niet ondersteund (Ubuntu 24.04 of 26.04)`);
+  expect(result.stdout).toContain(`✗ operating system ${label} is not supported (Ubuntu 24.04 or 26.04)`);
 });
 
 test.each([
@@ -162,20 +162,18 @@ test.each([
 
 test.each([
   { osRelease: "ID='debian'\nVERSION_ID='12'\n", label: "'debian 12'" },
-  { osRelease: 'VERSION_ID="24.04"\n', label: "'onbekend 24.04'" },
-  { osRelease: 'ID=ubuntu\n', label: "'ubuntu onbekend'" },
+  { osRelease: 'VERSION_ID="24.04"\n', label: "'unknown 24.04'" },
+  { osRelease: 'ID=ubuntu\n', label: "'ubuntu unknown'" },
 ])('machinecontrole meldt ontbrekende of afwijkende velden als $label', ({ osRelease, label }) => {
   const result = run('doctor.sh', ['--machine'], { osRelease });
   expect(result.status).toBe(1);
-  expect(result.stdout).toContain(`✗ besturingssysteem ${label} is niet ondersteund (Ubuntu 24.04 of 26.04)`);
+  expect(result.stdout).toContain(`✗ operating system ${label} is not supported (Ubuntu 24.04 or 26.04)`);
 });
 
 test('machinecontrole faalt als het os-release-bestand ontbreekt', () => {
   const result = run('doctor.sh', ['--machine'], { osRelease: null });
   expect(result.status).toBe(1);
-  expect(result.stdout).toContain(
-    "✗ besturingssysteem 'onbekend onbekend' is niet ondersteund (Ubuntu 24.04 of 26.04)",
-  );
+  expect(result.stdout).toContain("✗ operating system 'unknown unknown' is not supported (Ubuntu 24.04 or 26.04)");
 });
 
 test('machinecontrole voert os-release niet uit', () => {
@@ -193,13 +191,13 @@ test('volledige doctor controleert ook het besturingssysteem', () => {
   expect(supported.stdout).toContain('✓ Ubuntu 26.04');
   const unsupported = run('doctor.sh', [], { stack: true, osRelease: 'ID=fedora\nVERSION_ID="41"\n' });
   expect(unsupported.status).toBe(1);
-  expect(unsupported.stdout).toContain("✗ besturingssysteem 'fedora 41' is niet ondersteund (Ubuntu 24.04 of 26.04)");
+  expect(unsupported.stdout).toContain("✗ operating system 'fedora 41' is not supported (Ubuntu 24.04 or 26.04)");
 });
 
 test('quick doet geen besturingssysteemcontrole', () => {
   const result = run('doctor.sh', ['--quick'], { osRelease: 'ID=fedora\nVERSION_ID="41"\n' });
   expect(result.status).toBe(0);
-  expect(result.stdout).not.toContain('besturingssysteem');
+  expect(result.stdout).not.toContain('operating system');
   expect(result.stdout).not.toContain('Ubuntu');
 });
 
@@ -208,7 +206,7 @@ test.each(['/mnt/c/Users/bmj/code/app', '/mnt/d', '/mnt/c'])(
   (repoPath) => {
     const result = run('doctor.sh', ['--machine'], { repoPath });
     expect(result.status).toBe(1);
-    expect(result.stdout).toContain('de repo staat op een Windows-schijf');
+    expect(result.stdout).toContain('the repo is on a Windows drive');
   },
 );
 
@@ -217,6 +215,6 @@ test.each(['/home/bmj/code/app', '/mnt/wsl/app', '/mnt/cache/app'])(
   (repoPath) => {
     const result = run('doctor.sh', ['--machine'], { repoPath });
     expect(result.status, result.stdout).toBe(0);
-    expect(result.stdout).toContain('de repo staat niet op een Windows-schijf');
+    expect(result.stdout).toContain('the repo is not on a Windows drive');
   },
 );

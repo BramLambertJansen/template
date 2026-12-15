@@ -19,14 +19,14 @@ const config = {
   forbidden: [
     {
       name: 'geen-cycles',
-      comment: 'Geen cyclische imports: ze verbergen een laag die er niet hoort.',
+      comment: 'No cyclic imports: they hide a layer that does not belong there.',
       severity: 'error',
       from: {},
       to: { circular: true },
     },
     {
       name: 'core-niet-naar-app',
-      comment: 'src/core importeert nooit app-code; de app geeft wat core nodig heeft als argument mee (ADR 0040).',
+      comment: 'src/core never imports app code; the app passes what core needs as an argument (ADR 0040).',
       severity: 'error',
       from: { path: '^src/core/' },
       to: { path: '^src/(api|web|shared)/' },
@@ -34,21 +34,21 @@ const config = {
     {
       name: 'web-niet-naar-api',
       comment:
-        'Web importeert niets uit de API, ook geen types: de contracten staan in src/shared/contracts (ADR 0040).',
+        'Web imports nothing from the API, not even types: the contracts are in src/shared/contracts (ADR 0040).',
       severity: 'error',
       from: { path: WEB },
       to: { path: API },
     },
     {
       name: 'api-niet-naar-web',
-      comment: 'De API importeert niets uit de frontend.',
+      comment: 'The API imports nothing from the frontend.',
       severity: 'error',
       from: { path: API },
       to: { path: WEB },
     },
     {
       name: 'shared-alleen-shared',
-      comment: 'Gedeelde code (beide zones) importeert niets uit web of api.',
+      comment: 'Shared code (both zones) imports nothing from web or api.',
       severity: 'error',
       from: { path: SHARED },
       to: { path: '^src/(core/)?(web|api)/' },
@@ -56,7 +56,7 @@ const config = {
     {
       name: 'database-alleen-in-core-db',
       comment:
-        'Alleen src/core/api/db (en src/core/api/auth voor Better Auth) gebruikt een databasedriver of -SDK; src/api, src/core/api/jobs en src/core/api/privacy alleen de querybouwer.',
+        'Only src/core/api/db (and src/core/api/auth for Better Auth) uses a database driver or SDK; src/api, src/core/api/jobs and src/core/api/privacy only the query builder.',
       severity: 'error',
       from: { path: '^src/', pathNot: ['^src/core/api/(db|auth)/', '^src/api/', '^src/core/api/(jobs|privacy)/'] },
       to: { path: DATABASE },
@@ -64,7 +64,7 @@ const config = {
     {
       name: 'api-alleen-querybouwer',
       comment:
-        "src/api, src/core/api/jobs en src/core/api/privacy gebruiken van Drizzle alleen de querybouwer ('drizzle-orm', 'drizzle-orm/pg-core') met de tx uit withUser of withJob; geen driver of verbinding. Een job bouwt zijn eigen query's naast zijn code, zoals een route (spec mail-outbox, deel B); privacy draait app.delete_account in de tx van het request (spec privacy, deel C).",
+        "src/api, src/core/api/jobs and src/core/api/privacy use only the query builder of Drizzle ('drizzle-orm', 'drizzle-orm/pg-core') with the tx from withUser or withJob; no driver or connection. A job builds its own queries next to its code, like a route (spec mail-outbox, part B); privacy runs app.delete_account in the tx of the request (spec privacy, part C).",
       severity: 'error',
       from: { path: '^src/(api|core/api/(jobs|privacy))/' },
       to: { path: DATABASE, pathNot: QUERY_BUILDER },
@@ -72,7 +72,7 @@ const config = {
     {
       name: 'db-alleen-via-index',
       comment:
-        'Buiten src/core/api/db alleen withUser(), withJob(), checkJobsDatabase(), purgeAppTables(), pingDatabase() en closeDatabase() uit index.ts, createAuditFn() uit audit.ts (schrijft alleen app.audit in de tx; geen pool), readIntegrationSwitch() uit integration-switch.ts (leest alleen de schakelaar in de tx; spec koppelingsregister) en testing.ts in tests: geen pool of driver.',
+        'Outside src/core/api/db only withUser(), withJob(), checkJobsDatabase(), purgeAppTables(), pingDatabase() and closeDatabase() from index.ts, createAuditFn() from audit.ts (writes only app.audit in the tx; no pool), readIntegrationSwitch() from integration-switch.ts (reads only the switch in the tx; spec koppelingsregister) and testing.ts in tests: no pool or driver.',
       severity: 'error',
       from: { pathNot: '^src/core/api/db/' },
       to: {
@@ -83,7 +83,7 @@ const config = {
     {
       name: 'uitgaande-client-alleen-in-core',
       comment:
-        'De bouwstenen van de uitgaande client (outbound/create.ts, client.ts, config.ts) en van de registerclient (integrations/client.ts, reading.ts) alleen binnen src/core/api: de app maakt een client via het register (integrations.client), zodat hosts één bron hebben en de schakelaar altijd geldt (spec koppelingsregister).',
+        'The building blocks of the outbound client (outbound/create.ts, client.ts, config.ts) and of the registry client (integrations/client.ts, reading.ts) only inside src/core/api: the app makes a client through the registry (integrations.client), so that hosts have one source and the switch always applies (spec koppelingsregister).',
       severity: 'error',
       from: { pathNot: '^src/core/api/' },
       to: { path: '^src/core/api/(outbound/(create|client|config)|integrations/(client|reading))\\.ts$' },
@@ -91,7 +91,7 @@ const config = {
     {
       name: 'testing-alleen-in-tests',
       comment:
-        'src/core/api/auth/testing.ts (goedkope wachtwoordhash, spec test-password-hashing), src/core/api/db/testing.ts (eigen pools, geïnjecteerde transacties), src/core/api/outbound/testing.ts (nep-partner, R-EXC-07), src/core/api/integrations/testing.ts (contracttestfabriek met vitest en testlezing, spec koppelingsvorm) en src/core/web/ui/testing.tsx (contracttest van een schil met vitest en Testing Library, spec schillen) alleen vanuit testbestanden of uit elkaar. Deze regel houdt vitest en de testlezing uit productiecode; deploy/ valt buiten de cruise.',
+        'src/core/api/auth/testing.ts (cheap password hash, spec test-password-hashing), src/core/api/db/testing.ts (own pools, injected transactions), src/core/api/outbound/testing.ts (fake partner, R-EXC-07), src/core/api/integrations/testing.ts (contract test factory with vitest and test reading, spec koppelingsvorm) and src/core/web/ui/testing.tsx (contract test of a shell with vitest and Testing Library, spec schillen) only from test files or from each other. This rule keeps vitest and the test reading out of production code; deploy/ is outside the cruise.',
       severity: 'error',
       from: { path: '^src/', pathNot: TESTING_VAN },
       to: { path: TESTING },
@@ -99,7 +99,7 @@ const config = {
     {
       name: 'koppeling-via-poort',
       comment:
-        'Een route kent van een koppeling alleen port.ts; adapter.ts en schemas.ts blijven achter de poort (spec koppelingsvorm). De poort komt via ctx.services.',
+        'A route knows only port.ts of an integration; adapter.ts and schemas.ts stay behind the port (spec koppelingsvorm). The port comes through ctx.services.',
       severity: 'error',
       from: { path: '^src/api/routes/' },
       to: { path: '^src/api/integrations/[^/]+/(adapter|schemas)\\.ts$' },
@@ -107,14 +107,14 @@ const config = {
     {
       name: 'poort-zonder-http',
       comment:
-        'port.ts beschrijft de koppeling in domeintermen: geen import uit outbound of integrations in core, en niet uit adapter.ts of schemas.ts (anders lekt de vorm van de partner via z.infer naar de route; spec koppelingsvorm).',
+        'port.ts describes the integration in domain terms: no import from outbound or integrations in core, and not from adapter.ts or schemas.ts (otherwise the shape of the partner leaks through z.infer to the route; spec koppelingsvorm).',
       severity: 'error',
       from: { path: '^src/api/integrations/[^/]+/port\\.ts$' },
       to: { path: '^(src/core/api/(outbound|integrations)/|src/api/integrations/[^/]+/(adapter|schemas)\\.ts$)' },
     },
     {
       name: 'niet-oplosbaar',
-      comment: 'Elke import moet op te lossen zijn; anders ziet geen enkele lagenregel hem.',
+      comment: 'Every import must be resolvable; otherwise no layer rule sees it.',
       severity: 'error',
       from: { path: '^src/' },
       to: { couldNotResolve: true },

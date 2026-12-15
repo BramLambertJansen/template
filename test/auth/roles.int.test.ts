@@ -84,14 +84,14 @@ describe('seed weigert buiten lokaal', () => {
     const result = run({ APP_ENV: 'test' });
 
     expect(result.status).not.toBe(0);
-    expect(result.stderr).toContain("seed weigert: APP_ENV is 'test'");
+    expect(result.stderr).toContain("seed refuses: APP_ENV is 'test'");
   });
 
   test('een niet-lokale database wordt geweigerd, ook met APP_ENV=local', () => {
     const result = run({ APP_ENV: 'local' });
 
     expect(result.status).not.toBe(0);
-    expect(result.stderr).toContain("seed weigert: database op 'test-db' is niet lokaal");
+    expect(result.stderr).toContain("seed refuses: database on 'test-db' is not local");
   });
 });
 
@@ -114,7 +114,7 @@ describe('admin:create', () => {
       },
     );
     expect(result.status, result.stderr).toBe(0);
-    expect(result.stdout).toContain(`✓ ${email}: nieuw admin-account`);
+    expect(result.stdout).toContain(`✓ ${email}: new admin account`);
 
     const mail = await latestMailTo(email);
     expect(mail.text).toContain('Hallo Nood Beheerder,');
@@ -157,7 +157,7 @@ describe('admin:create', () => {
     const result = adminCreate(['--email', email, '--reset-password'], SMTP_DOWN);
 
     expect(result.status, result.stdout).toBe(1);
-    expect(result.stdout).not.toContain('verstuurd');
+    expect(result.stdout).not.toContain('sent');
     expect(result.stderr).not.toBe('');
     expect(result.stderr + result.stdout).not.toContain('ECONNREFUSED');
     expect(result.stderr + result.stdout).not.toContain('127.0.0.1');

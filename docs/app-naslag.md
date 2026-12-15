@@ -13,7 +13,7 @@ Run only the step you need, in an Ubuntu terminal; these are not follow-up steps
    cd ~/code/<slug> && pnpm dev
    ```
 
-   `pnpm dev` stops with `✗ poort <poort> (API_PORT|WEB_PORT) is bezet` if another `pnpm dev` holds that port
+   `pnpm dev` stops with `✗ port <poort> (API_PORT|WEB_PORT) is in use` if another `pnpm dev` holds that port
    (`scripts/dev.mjs`): stop that one, or choose ports with `node scripts/kit/nieuwe-app.mjs poorten`.
 
 2. When in doubt, check from a second terminal. Expect: everything ✓. The result is also in

@@ -67,8 +67,10 @@ describe('nieuwe-app-script/AC-14: dev.mjs controleert API_PORT en WEB_PORT vó�
       const { root, log } = fixture(bezet === 'web' ? envMet(vrij, bezettePoort) : envMet(bezettePoort, vrij));
       const r = draai(root, log);
       expect(r.status, r.uit).toBe(1);
-      expect(r.uit).toContain(`✗ poort ${String(bezettePoort)} (${sleutel}) is bezet`);
-      expect(r.uit).toContain('→ stop de andere pnpm dev, of kies poorten met node scripts/kit/nieuwe-app.mjs poorten');
+      expect(r.uit).toContain(`✗ port ${String(bezettePoort)} (${sleutel}) is in use`);
+      expect(r.uit).toContain(
+        '→ stop the other pnpm dev, or choose ports with node scripts/kit/nieuwe-app.mjs poorten',
+      );
       expect(r.docker, 'geen docker compose-aanroep').not.toContain('compose');
     },
   );
@@ -85,7 +87,7 @@ describe('nieuwe-app-script/AC-14: dev.mjs controleert API_PORT en WEB_PORT vó�
     const { root, log } = fixture(envMet(await vrijePoort(), poort));
     const r = draai(root, log);
     expect(r.status, r.uit).toBe(1);
-    expect(r.uit).toContain(`✗ poort ${String(poort)} (WEB_PORT) is bezet`);
+    expect(r.uit).toContain(`✗ port ${String(poort)} (WEB_PORT) is in use`);
     expect(r.docker).not.toContain('compose');
   });
 
@@ -93,7 +95,7 @@ describe('nieuwe-app-script/AC-14: dev.mjs controleert API_PORT en WEB_PORT vó�
     await luister(5173, '127.0.0.1');
     const { root, log } = fixture(envMet(await vrijePoort(), await vrijePoort()));
     const r = draai(root, log);
-    expect(r.uit, 'de poortcontrole gebruikt WEB_PORT uit .env.local, niet 5173').not.toContain('is bezet');
+    expect(r.uit, 'de poortcontrole gebruikt WEB_PORT uit .env.local, niet 5173').not.toContain('is in use');
     expect(r.docker, 'hij komt bij docker compose').toContain('compose');
   });
 
@@ -107,7 +109,7 @@ describe('nieuwe-app-script/AC-14: dev.mjs controleert API_PORT en WEB_PORT vó�
     const { root, log } = fixture(zonderApi);
     const r = draai(root, log);
     expect(r.status, r.uit).toBe(1);
-    expect(r.uit).toContain('✗ poort 8787 (API_PORT) is bezet');
+    expect(r.uit).toContain('✗ port 8787 (API_PORT) is in use');
     expect(r.docker, 'geen docker compose-aanroep').not.toContain('compose');
   });
 
@@ -128,7 +130,7 @@ describe('nieuwe-app-script/AC-14: dev.mjs controleert API_PORT en WEB_PORT vó�
     // Only 5173 occupied: a real listener here would make an own pnpm dev on 8787 report first (#856).
     const r = draai(root, log, [5173]);
     expect(r.status, r.uit).toBe(1);
-    expect(r.uit).toContain('✗ poort 5173 (WEB_PORT) is bezet');
+    expect(r.uit).toContain('✗ port 5173 (WEB_PORT) is in use');
     expect(r.docker, 'geen docker compose-aanroep').not.toContain('compose');
     expect(existsSync(path.join(root, '.env.local')), 'de bezette poorten zijn niet vastgelegd in .env.local').toBe(
       false,
@@ -148,7 +150,7 @@ describe('nieuwe-app-script/AC-14: dev.mjs controleert API_PORT en WEB_PORT vó�
       const { root, log } = fixture(null);
       const r = draai(root, log, [poort]);
       expect(r.status, r.uit).toBe(1);
-      expect(r.uit).toContain(`✗ poort ${String(poort)} (${sleutel}) is bezet en .env.local ontbreekt`);
+      expect(r.uit).toContain(`✗ port ${String(poort)} (${sleutel}) is in use and .env.local is missing`);
       expect(r.uit).toContain('poorten --env');
       expect(r.docker, 'geen docker compose-aanroep').not.toContain('compose');
       expect(readdirSync(root), 'de bezette poort is niet vastgelegd in .env.local').not.toContain('.env.local');

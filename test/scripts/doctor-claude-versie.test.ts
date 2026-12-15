@@ -118,7 +118,7 @@ describe('rolhek-dicht/AC-3: doctor controleert de Claude Code-versie', () => {
   test.each(MODI)('rolhek-dicht/AC-3: $modus zonder claude op het pad slaat de controle over', ({ args, stack }) => {
     const result = run(args, { stack, claude: null });
 
-    expect(result.lines, result.stdout).toContain('· Claude Code niet gevonden: versiecontrole overgeslagen');
+    expect(result.lines, result.stdout).toContain('· Claude Code not found: version check skipped');
     expect(result.lines.filter((regel) => regel.startsWith('✗') && regel.includes('Claude'))).toStrictEqual([]);
     expect(result.status).toBe(0);
   });

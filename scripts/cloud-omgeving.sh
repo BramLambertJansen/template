@@ -22,7 +22,7 @@ done <<EOF
 $lijst
 EOF
 if [ "$gevonden" -eq 0 ]; then
-  printf '✗ scripts/cloud-setup.sh niet gevonden onder %s\n' "$start" >&2
+  printf '✗ scripts/cloud-setup.sh not found under %s\n' "$start" >&2
   exit 1
 fi
 exit "$status"

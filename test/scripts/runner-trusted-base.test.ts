@@ -187,7 +187,7 @@ describe('compose.yaml: dicht falen zonder runner-invoer', () => {
     const result = inKooi(snippet, { werkmap: leeg });
 
     expect(result.status).not.toBe(0);
-    expect(result.stderr).toContain('geen pgTAP-tests in db/tests');
+    expect(result.stderr).toContain('no pgTAP tests in db/tests');
   });
 });
 

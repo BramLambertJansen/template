@@ -12,7 +12,7 @@ const STACK_UIT = [
 ]
   .map(
     ([naam, poort]) =>
-      `✗ ${String(naam)} niet bereikbaar op 127.0.0.1:${String(poort)}\n  → de eigenaar start de stack met \`pnpm dev\``,
+      `✗ ${String(naam)} not reachable on 127.0.0.1:${String(poort)}\n  → the owner starts the stack with \`pnpm dev\``,
   )
   .join('\n');
 const FEITEN = 'node scripts/kit/feiten.mjs gates specs fase';
@@ -79,7 +79,7 @@ describe('sessionstart-slank AC-2: the doctor in one line', () => {
   });
 
   test('sessionstart-slank AC-2: ✓ lines (everything works) are no warning and drop out, without a stack-down line', () => {
-    const text = tekst({ doctor: '✓ Postgres luistert op 127.0.0.1:54322' });
+    const text = tekst({ doctor: '✓ Postgres listening on 127.0.0.1:54322' });
 
     expect(text).not.toContain('stack down');
     expect(text).not.toContain('✓');
@@ -87,7 +87,7 @@ describe('sessionstart-slank AC-2: the doctor in one line', () => {
 
   test('sessionstart-slank AC-2: a partly running stack names only the services that are down', () => {
     const doctor =
-      '✓ Postgres luistert op 127.0.0.1:54322\n✗ Web niet bereikbaar op 127.0.0.1:5173\n  → de eigenaar start de stack met `pnpm dev`';
+      '✓ Postgres listening on 127.0.0.1:54322\n✗ Web not reachable on 127.0.0.1:5173\n  → the owner starts the stack with `pnpm dev`';
     const text = tekst({ doctor });
 
     expect(text).toContain('stack down: Web — the owner starts it with pnpm dev');
