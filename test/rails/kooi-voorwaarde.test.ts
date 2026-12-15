@@ -262,14 +262,14 @@ describe('tests-naar-vermogen/AC-4: the condition in the cage files and TMPDIR i
     expect(heeftVoorwaarde(bestand)).toBe(false);
   });
 
-  test('tests-naar-vermogen/AC-4: the cage test "zonder bubblewrap" passes TMPDIR, without a condition', () => {
+  test('tests-naar-vermogen/AC-4: the cage test "without bubblewrap" passes TMPDIR, without a condition', () => {
     const testen = aanroepen(lees('test/scripts/kooi.test.ts')).filter((aanroep) => {
       const naam = aanroep.arguments[0];
       return (
         wortel(aanroep.expression) === 'test' &&
         naam !== undefined &&
         ts.isStringLiteral(naam) &&
-        naam.text.startsWith('zonder bubblewrap')
+        naam.text.startsWith('without bubblewrap')
       );
     });
     expect(testen).toHaveLength(1);
