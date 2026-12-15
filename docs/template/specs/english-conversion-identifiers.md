@@ -98,13 +98,14 @@ D17 with the merge of this spec):
   - the producer deferred it (D16) or kept it as `other-track` (a later phase or track renames it): the consumer part
     leaves its entry for that file out of its shard and defers the file (D16) with a reason that names the producer's
     entry; the file is renamed when that name is;
-  - the producer kept it as `external`, `parsed-dutch`, `dutch-on-purpose` or `quote` (no phase renames it): the file is
-    not deferred, because its plan line could never be ticked. The consumer part first writes, in a `none` commit, the
-    import as `import { <old> as <English> }` and moves the references to that import in this file to `<English>`
-    (`pnpm typecheck` proves the move), so the only `<old>` tokens left are the local's, which then get its normal entry
-    in the `rename` commit; where the
-    PR shows that the alias does not fit, the owner decides in that PR, and the local is kept with the class of the
-    producer's entry instead.
+  - the producer kept it as `external`, `parsed-dutch`, `dutch-on-purpose` or `quote` (no phase 7 part renames it;
+    `parsed-dutch` waits for phase 9, the others for no phase): the file is not deferred, because its plan line would
+    stay open through phase 7. The consumer part first writes, in a `none` commit, the import as
+    `import { <old> as <English> }` and moves the references to that import in this file to `<English>`
+    (`pnpm typecheck` proves the move). The `<old>` in front of `as` is a `property` token (rule 2), so the only
+    `<old>` identifier tokens left are the local's, which then get its normal `identifier` entry in the `rename`
+    commit; where the PR shows that the alias does not fit, the owner decides in that PR, and the local is kept with
+    the class of the producer's entry instead.
 
   A deferral under D6 excuses only that file's own Dutch units: derived entries of other parts still apply in it (rule
   9e), so a declaration elsewhere and its importers still move together and `pnpm typecheck` stays green. An import
@@ -310,8 +311,13 @@ Check rules, part A:
    is one entry; the same key with two new names is red. A shorthand (`{ naam }`, `const { naam } = o`) under `rename`
    is green in three forms: with an `identifier` and a `property` entry to the same new name it becomes `{ name }`; with
    only an `identifier` entry it becomes `{ naam: name }` (the kept property stays, the binding moves); with only a
-   `property` entry it becomes `{ name: naam }`. Any other change of a shorthand stays red. An optional field
-   `literals: true` and the state `both` for app-facing names (D9) are allowed on both kinds.
+   `property` entry it becomes `{ name: naam }`. Any other change of a shorthand stays red. In an import or export
+   specifier the name in front of `as` names the other module's export, so it is a `property` token too (today
+   `isProperty`, `scripts/kit/invariance-tokens.mjs:116-121`, reads it as an identifier; part A changes that), and the
+   name after `as` is the local binding. A specifier without `as` (`import { naam }`, `export { naam }`) is a shorthand
+   in the same three forms: `{ name }` with both entries, `{ naam as name }` with only an `identifier` entry,
+   `{ name as naam }` with only a `property` entry. An optional field `literals: true` and the state `both` for
+   app-facing names (D9) are allowed on both kinds.
 3. A5 normalizes the trailing comma before `)`, `]` or `}` on both sides, as the `strings` kind does
    (`withoutTrailingCommas`), so Prettier's rewrap after a longer name is no change; everything else of the current A5
    stays.
@@ -355,8 +361,11 @@ Check rules, part A:
       so the next role runs on its own paths (D7); writes edits by offset, never by `String.prototype.replace` with a
       string pattern (lesson #1423); writes a shorthand in the forms of rule 2 (TypeScript's
       `providePrefixAndSuffixTextForRename`); formats each touched file with the repository's Prettier;
-   e. with `--entries` (main session only) writes nothing but the shard: one derived entry per other file that holds a
-      rename location (`scope` that file, same kind, old and new);
+   e. with `--entries` (main session only) writes nothing but the shard: per other file that holds a rename location,
+      one derived entry per token kind found there (`scope` that file, same old and new): for a renamed export an
+      importer gets a `property` entry for the name in its import specifier and, when it uses the name unaliased, an
+      `identifier` entry for its local binding; an importer with an aliased import (`import { naam as n }`) gets only
+      the `property` entry;
    f. is idempotent: a second run on the result changes nothing; `--check` writes nothing and exits 1 when an entry is
       not applied or a derived entry is missing.
 10. The shared part helper `test/scripts/helpers/english-part.ts` takes the unit kind `identifier` and registers, besides
@@ -388,8 +397,10 @@ Part A — tools
   property left unchanged and a shorthand changed in any other form are red; a shorthand becomes green as `{ name }` with
   both entries, as `{ naam: name }` with only an `identifier` entry and as `{ name: naam }` with only a `property` entry;
   the same `property` old in two scopes and the same entry in two shards are green, the same key with two new names is
-  red; a later `rename` commit in a file that holds a D9 alias declaration is green. Test:
-  `test/scripts/invariance-rename.test.ts`
+  red; a later `rename` commit in a file that holds a D9 alias declaration is green; in an import or export specifier
+  the name in front of `as` left unchanged under an `identifier`-only entry is green and renamed under a `property`
+  entry is green, and `import { naam }` becomes green as `{ name }`, `{ naam as name }` or `{ name as naam }` by the
+  entries it has. Test: `test/scripts/invariance-rename.test.ts`
 - **english-conversion-identifiers/AC-3** — Given a `rename` commit, when it changes a comment by a mapped whole word,
   then A5 is green; when it changes any other comment word, a literal without `literals: true`, or a literal listed in
   `.kit/parser-keywords.json` (also with `literals: true`), then it is red with the texts of Reuse and UX; a literal
@@ -407,7 +418,8 @@ Part A — tools
   codemod runs, then every reference, the code-like comment occurrences and a code span in a living doc are renamed, an
   English prose word equal to the old name in a comment is listed and not written, a shorthand becomes `{ naam: name }`
   under an `identifier`-only entry, an unrelated second local of the same name in an importer gets the same new name,
-  `--entries` writes the derived entries, `check:invariance` on the commit is green, and a second run changes nothing; a
+  `--entries` writes the derived entries (a `property` and an `identifier` entry for an unaliased importer, only a
+  `property` entry for an importer with `import { naam as n }`), `check:invariance` on the commit is green, and a second run changes nothing; a
   replacement text with `$$` is written as `$$`. Test:
   `test/scripts/rename-identifiers.test.ts` (new)
 - **english-conversion-identifiers/AC-7** — Given the same repository, when the new name already exists in a touched
