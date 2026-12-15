@@ -45,8 +45,8 @@ async function laad(): Promise<Codeowners | null> {
 
 async function vereis(): Promise<Codeowners> {
   const gevonden = await laad();
-  expect(gevonden, 'scripts/kit/codeowners.mjs met codeownersTekst en eigenaarVan').not.toBeNull();
-  if (gevonden === null) throw new Error('scripts/kit/codeowners.mjs ontbreekt');
+  expect(gevonden, 'scripts/kit/codeowners.mjs with codeownersTekst and eigenaarVan').not.toBeNull();
+  if (gevonden === null) throw new Error('scripts/kit/codeowners.mjs is missing');
   return gevonden;
 }
 
@@ -70,8 +70,8 @@ function verwachteEigenaar(pad: string): string | null {
   return padNiveau(pad, echteGates).besluit === 'agent' ? null : EIGENAAR;
 }
 
-describe('templateregime/AC-3 de echte CODEOWNERS volgt de padtabel', () => {
-  test('templateregime/AC-3 voor elk getrackt pad geeft "laatste passende patroon wint" de eigenaar uit de padtabel', async () => {
+describe('templateregime/AC-3 the real CODEOWNERS follows the path table', () => {
+  test('templateregime/AC-3 for every tracked path "last matching pattern wins" gives the owner from the path table', async () => {
     const { codeownersTekst, eigenaarVan } = await vereis();
     const tekst = codeownersTekst(echteGates, EIGENAAR);
     const paden = getrackt();
@@ -83,7 +83,7 @@ describe('templateregime/AC-3 de echte CODEOWNERS volgt de padtabel', () => {
     expect(afwijkend).toStrictEqual([]);
   });
 
-  test('templateregime/AC-3 de voorbeeldpaden: beschermd krijgt de handle, gewoon werk niemand', async () => {
+  test('templateregime/AC-3 the sample paths: protected gets the handle, ordinary work nobody', async () => {
     const { codeownersTekst, eigenaarVan } = await vereis();
     const tekst = codeownersTekst(echteGates, EIGENAAR);
     const beschermd = [
@@ -105,7 +105,7 @@ describe('templateregime/AC-3 de echte CODEOWNERS volgt de padtabel', () => {
     expect(vrij.map((pad) => padNiveau(pad, echteGates).besluit)).toStrictEqual(['agent', 'agent', 'agent']);
   });
 
-  test('templateregime/AC-3 de padtabel heeft de rijen met besluit eigenaar voor de zelfladende en configuratiepaden', () => {
+  test('templateregime/AC-3 the path table has the rows with decision owner for the self-loading and configuration paths', () => {
     const paden: unknown =
       typeof echteGates === 'object' && echteGates !== null ? Reflect.get(echteGates, 'paden') : undefined;
     const rij = (glob: string): unknown =>
@@ -125,7 +125,7 @@ describe('templateregime/AC-3 de echte CODEOWNERS volgt de padtabel', () => {
     }
   });
 
-  test('templateregime/AC-3 het bestand .github/CODEOWNERS is gelijk aan de afleiding voor de handle uit goedkeurders', async () => {
+  test('templateregime/AC-3 the file .github/CODEOWNERS equals the derivation for the handle from the approvers list', async () => {
     const { codeownersTekst } = await vereis();
     const goedkeurders: unknown =
       typeof echteGates === 'object' && echteGates !== null ? Reflect.get(echteGates, 'goedkeurders') : undefined;
@@ -160,7 +160,7 @@ describe('templateregime/AC-3 codeownersTekst', () => {
       .filter((regel) => regel !== '' && !regel.startsWith('#'))
       .map((regel) => regel.split(/\s+/).map((deel) => deel.replace(/^@/, '')));
 
-  test('templateregime/AC-3 eerst een commentaarkop, dan * met de eigenaar, dan de agent-globs zonder eigenaar, dan de rest met de eigenaar', async () => {
+  test('templateregime/AC-3 first a comment header, then * with the owner, then the agent globs without owner, then the rest with the owner', async () => {
     const { codeownersTekst } = await vereis();
     const tekst = codeownersTekst(GATES, 'eig');
 
@@ -180,7 +180,7 @@ describe('templateregime/AC-3 codeownersTekst', () => {
     ]);
   });
 
-  test('templateregime/AC-3 de afgeleide tekst geeft dezelfde eigenaar als de padtabel, ook voor een rij met alleen schrijven', async () => {
+  test('templateregime/AC-3 the derived text gives the same owner as the path table, also for a row with only a write level', async () => {
     const { codeownersTekst, eigenaarVan } = await vereis();
     const tekst = codeownersTekst(GATES, 'eig');
     const paden = [
@@ -204,23 +204,23 @@ describe('templateregime/AC-3 codeownersTekst', () => {
   });
 });
 
-describe('templateregime/AC-3 eigenaarVan rekent met de matchregels van CODEOWNERS', () => {
+describe('templateregime/AC-3 eigenaarVan computes with the match rules of CODEOWNERS', () => {
   async function eigenaar(tekst: string, pad: string): Promise<string | null> {
     const { eigenaarVan } = await vereis();
     return schoon(eigenaarVan(tekst, pad));
   }
 
-  test('templateregime/AC-3 * geldt voor elk pad, ook in submappen', async () => {
+  test('templateregime/AC-3 * applies to every path, also in subdirectories', async () => {
     expect(await eigenaar('* @eig\n', 'README.md')).toBe('eig');
     expect(await eigenaar('* @eig\n', 'src/a/b/c.ts')).toBe('eig');
   });
 
-  test('templateregime/AC-3 geen enkel passend patroon geeft null', async () => {
+  test('templateregime/AC-3 no matching pattern at all gives null', async () => {
     expect(await eigenaar('/src/ @eig\n', 'README.md')).toBeNull();
     expect(await eigenaar('', 'README.md')).toBeNull();
   });
 
-  test('templateregime/AC-3 /map/ dekt alles eronder, alleen vanaf de root, en geen map met dezelfde beginletters', async () => {
+  test('templateregime/AC-3 /map/ covers everything below it, only from the root, and no directory with the same initial letters', async () => {
     const tekst = '/map/ @eig\n';
     expect(await eigenaar(tekst, 'map/a.txt')).toBe('eig');
     expect(await eigenaar(tekst, 'map/sub/b.txt')).toBe('eig');
@@ -228,30 +228,30 @@ describe('templateregime/AC-3 eigenaarVan rekent met de matchregels van CODEOWNE
     expect(await eigenaar(tekst, 'mapx/a.txt')).toBeNull();
   });
 
-  test('templateregime/AC-3 **/naam dekt die naam op elke diepte, maar geen langere naam', async () => {
-    const tekst = '**/naam @eig\n';
-    expect(await eigenaar(tekst, 'naam')).toBe('eig');
-    expect(await eigenaar(tekst, 'a/naam')).toBe('eig');
-    expect(await eigenaar(tekst, 'a/b/naam')).toBe('eig');
-    expect(await eigenaar(tekst, 'a/naamx')).toBeNull();
-    expect(await eigenaar(tekst, 'a/xnaam')).toBeNull();
+  test('templateregime/AC-3 **/name covers that name at every depth, but no longer name', async () => {
+    const tekst = '**/name @eig\n';
+    expect(await eigenaar(tekst, 'name')).toBe('eig');
+    expect(await eigenaar(tekst, 'a/name')).toBe('eig');
+    expect(await eigenaar(tekst, 'a/b/name')).toBe('eig');
+    expect(await eigenaar(tekst, 'a/namex')).toBeNull();
+    expect(await eigenaar(tekst, 'a/xname')).toBeNull();
   });
 
-  test('templateregime/AC-3 **/*.test.* dekt een bestandsnaam met een deel ertussen op elke diepte', async () => {
+  test('templateregime/AC-3 **/*.test.* covers a file name with a part in between at every depth', async () => {
     const tekst = '**/*.test.* @eig\n';
     expect(await eigenaar(tekst, 'a.test.ts')).toBe('eig');
     expect(await eigenaar(tekst, 'src/web/a.test.tsx')).toBe('eig');
     expect(await eigenaar(tekst, 'src/web/a.ts')).toBeNull();
   });
 
-  test('templateregime/AC-3 /pad/bestand dekt alleen dat bestand vanaf de root', async () => {
-    const tekst = '/pad/bestand @eig\n';
-    expect(await eigenaar(tekst, 'pad/bestand')).toBe('eig');
-    expect(await eigenaar(tekst, 'x/pad/bestand')).toBeNull();
-    expect(await eigenaar(tekst, 'pad/ander')).toBeNull();
+  test('templateregime/AC-3 /path/file covers only that file from the root', async () => {
+    const tekst = '/path/file @eig\n';
+    expect(await eigenaar(tekst, 'path/file')).toBe('eig');
+    expect(await eigenaar(tekst, 'x/path/file')).toBeNull();
+    expect(await eigenaar(tekst, 'path/other')).toBeNull();
   });
 
-  test('templateregime/AC-3 /compose*.yaml dekt alleen bestanden in de root', async () => {
+  test('templateregime/AC-3 /compose*.yaml covers only files in the root', async () => {
     const tekst = '/compose*.yaml @eig\n';
     expect(await eigenaar(tekst, 'compose.yaml')).toBe('eig');
     expect(await eigenaar(tekst, 'compose.dev.yaml')).toBe('eig');
@@ -259,38 +259,38 @@ describe('templateregime/AC-3 eigenaarVan rekent met de matchregels van CODEOWNE
     expect(await eigenaar(tekst, 'compose.yml')).toBeNull();
   });
 
-  test('templateregime/AC-3 een * in een patroon met een map steekt geen map over', async () => {
+  test('templateregime/AC-3 a * in a pattern with a directory does not cross a directory', async () => {
     const tekst = '/src/*.ts @eig\n';
     expect(await eigenaar(tekst, 'src/a.ts')).toBe('eig');
     expect(await eigenaar(tekst, 'src/a/b.ts')).toBeNull();
   });
 
-  test('templateregime/AC-3 het laatste passende patroon wint, ook als het specifieker patroon eerder staat', async () => {
+  test('templateregime/AC-3 the last matching pattern wins, also when the more specific pattern comes earlier', async () => {
     const tekst = '/src/core/ @a\n/src/ @b\n';
     expect(await eigenaar(tekst, 'src/core/x.ts')).toBe('b');
     expect(await eigenaar(tekst, 'src/web/x.ts')).toBe('b');
   });
 
-  test('templateregime/AC-3 een later patroon zonder eigenaar heft een eerder patroon op', async () => {
+  test('templateregime/AC-3 a later pattern without owner cancels an earlier pattern', async () => {
     const tekst = '* @eig\n/src/\n';
     expect(await eigenaar(tekst, 'src/web/x.ts')).toBeNull();
     expect(await eigenaar(tekst, 'README.md')).toBe('eig');
   });
 
-  test('templateregime/AC-3 een patroon met eigenaar na een patroon zonder eigenaar maakt het pad weer van de eigenaar', async () => {
+  test("templateregime/AC-3 a pattern with owner after a pattern without owner makes the path the owner's again", async () => {
     const tekst = '* @eig\n/src/\n/src/core/ @eig\n';
     expect(await eigenaar(tekst, 'src/web/x.ts')).toBeNull();
     expect(await eigenaar(tekst, 'src/core/x.ts')).toBe('eig');
   });
 
-  test('templateregime/AC-3 commentaar en lege regels doen niet mee', async () => {
-    const tekst = '# /src/ @fout\n\n* @eig\n   \n# /docs/\n';
+  test('templateregime/AC-3 comments and blank lines do not count', async () => {
+    const tekst = '# /src/ @wrong\n\n* @eig\n   \n# /docs/\n';
     expect(await eigenaar(tekst, 'src/a.ts')).toBe('eig');
     expect(await eigenaar(tekst, 'docs/a.md')).toBe('eig');
   });
 });
 
-describe('templateregime/AC-3 check-docs eist dat CODEOWNERS gelijk is aan de afleiding', () => {
+describe('templateregime/AC-3 check-docs requires CODEOWNERS to equal the derivation', () => {
   // A git repo with the real gates.json and settings.json, and the given CODEOWNERS.
   function repo(codeowners: string): string {
     const root = mkdtempSync(path.join(tmpdir(), 'check-docs-codeowners-'));
@@ -316,18 +316,18 @@ describe('templateregime/AC-3 check-docs eist dat CODEOWNERS gelijk is aan de af
       .map((v) => `${v.key} | ${v.message}`);
   }
 
-  test('templateregime/AC-3 de afgeleide tekst geeft geen enkele melding over CODEOWNERS', async () => {
+  test('templateregime/AC-3 the derived text gives no report at all about CODEOWNERS', async () => {
     const { codeownersTekst } = await vereis();
 
     expect(await codeownersMeldingen(codeownersTekst(echteGates, EIGENAAR))).toStrictEqual([]);
   });
 
-  test('templateregime/AC-3 een regel te weinig, een regel te veel en een andere handle geven elk een melding', async () => {
+  test('templateregime/AC-3 a line too few, a line too many and another handle each give a report', async () => {
     const { codeownersTekst } = await vereis();
     const goed = codeownersTekst(echteGates, EIGENAAR);
     const zonderRegel = goed.replace(/^\/scripts\/.*\n/m, '');
     const extraRegel = `${goed}/extra/ @${EIGENAAR}\n`;
-    const andereHandle = goed.replaceAll(`@${EIGENAAR}`, '@iemand-anders');
+    const andereHandle = goed.replaceAll(`@${EIGENAAR}`, '@someone-else');
 
     expect(zonderRegel).not.toBe(goed);
     for (const afwijking of [zonderRegel, extraRegel, andereHandle]) {
@@ -339,9 +339,9 @@ describe('templateregime/AC-3 check-docs eist dat CODEOWNERS gelijk is aan de af
 // New (templateregime/AC-3, ADR 0089 point 3): a missing .github/CODEOWNERS is itself a deviation from the derivation.
 // Assumed: the key is `docs:spiegel:codeowners` (or starts with it); leaving out the file gives that report, the
 // generated file does not. Now check-docs skips the mirror when CODEOWNERS is not in the repo.
-describe('templateregime/AC-3 check-docs meldt een ontbrekende CODEOWNERS', () => {
+describe('templateregime/AC-3 check-docs reports a missing CODEOWNERS', () => {
   function repoMet(codeowners: string | null): string {
-    const root = mkdtempSync(path.join(tmpdir(), 'check-docs-codeowners-weg-'));
+    const root = mkdtempSync(path.join(tmpdir(), 'check-docs-codeowners-gone-'));
     const files: Record<string, string> = {
       'package.json': JSON.stringify({ scripts: {} }),
       '.claude/settings.json': readFileSync(path.join(ROOT, '.claude/settings.json'), 'utf8'),
@@ -362,11 +362,11 @@ describe('templateregime/AC-3 check-docs meldt een ontbrekende CODEOWNERS', () =
       .map((v) => v.key)
       .filter((key) => key.startsWith('docs:spiegel:codeowners'));
 
-  test('templateregime/AC-3 zonder .github/CODEOWNERS geeft docsViolations een melding docs:spiegel:codeowners', async () => {
+  test('templateregime/AC-3 without .github/CODEOWNERS docsViolations gives a report docs:spiegel:codeowners', async () => {
     expect(await spiegelKeys(null)).toStrictEqual(['docs:spiegel:codeowners']);
   });
 
-  test('templateregime/AC-3 dezelfde repo met het gegenereerde CODEOWNERS geeft die melding niet', async () => {
+  test('templateregime/AC-3 the same repo with the generated CODEOWNERS does not give that report', async () => {
     const { codeownersTekst } = await vereis();
 
     expect(await spiegelKeys(codeownersTekst(echteGates, EIGENAAR))).toStrictEqual([]);
@@ -376,11 +376,11 @@ describe('templateregime/AC-3 check-docs meldt een ontbrekende CODEOWNERS', () =
 // New (templateregime/AC-3, ADR 0089 point 3): GitHub reads some globs differently from the path table (`**` in the
 // middle of a segment, `[`/`]`, a space, a leading `#`); codeownersTekst refuses those with an error that names the
 // glob, instead of writing a CODEOWNERS that GitHub interprets differently.
-describe('templateregime/AC-3 codeownersTekst weigert een glob die GitHub anders leest', () => {
+describe('templateregime/AC-3 codeownersTekst refuses a glob that GitHub reads differently', () => {
   const rij = { besluit: 'eigenaar' };
 
-  test.each(['src/**.ts', 'src/a**/b.ts', 'src/a[1].ts', 'src/a]b.ts', 'src/een bestand.ts', '#geheim.md'])(
-    'templateregime/AC-3 de glob %s geeft een fout die de glob noemt',
+  test.each(['src/**.ts', 'src/a**/b.ts', 'src/a[1].ts', 'src/a]b.ts', 'src/a file.ts', '#secret.md'])(
+    'templateregime/AC-3 the glob %s gives an error that names the glob',
     async (glob) => {
       const { codeownersTekst } = await vereis();
 
@@ -388,7 +388,7 @@ describe('templateregime/AC-3 codeownersTekst weigert een glob die GitHub anders
     },
   );
 
-  test('templateregime/AC-3 elke glob uit de echte .claude/gates.json gaat goed, ook de hele tabel in één keer', async () => {
+  test('templateregime/AC-3 every glob from the real .claude/gates.json works, also the whole table at once', async () => {
     const { codeownersTekst } = await vereis();
     const paden: unknown =
       typeof echteGates === 'object' && echteGates !== null ? Reflect.get(echteGates, 'paden') : {};

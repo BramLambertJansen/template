@@ -10,29 +10,29 @@ const eslint = new ESLint({ cwd: process.cwd(), overrideConfig: [tseslint.config
 async function hookFouten(filePath: string, code: string): Promise<string[]> {
   const [result] = await eslint.lintText(code, { filePath });
   return (result?.messages ?? [])
-    .map((message) => message.ruleId ?? 'parse-fout')
-    .filter((id) => id === 'react-hooks/rules-of-hooks' || id === 'parse-fout');
+    .map((message) => message.ruleId ?? 'parse-error')
+    .filter((id) => id === 'react-hooks/rules-of-hooks' || id === 'parse-error');
 }
 
 const naVroegeReturn = `import { useState } from 'react';
-export function Layout({ klaar }: { readonly klaar: boolean }) {
-  if (!klaar) return null;
+export function Layout({ ready }: { readonly ready: boolean }) {
+  if (!ready) return null;
   const [teller] = useState(0);
   return <p>{teller}</p>;
 }
 `;
 
 const voorVroegeReturn = `import { useState } from 'react';
-export function Layout({ klaar }: { readonly klaar: boolean }) {
+export function Layout({ ready }: { readonly ready: boolean }) {
   const [teller] = useState(0);
-  if (!klaar) return null;
+  if (!ready) return null;
   return <p>{teller}</p>;
 }
 `;
 
 const inVoorwaarde = `import { useState } from 'react';
-export function Layout({ klaar }: { readonly klaar: boolean }) {
-  if (klaar) useState(0);
+export function Layout({ ready }: { readonly ready: boolean }) {
+  if (ready) useState(0);
   return null;
 }
 `;
@@ -42,6 +42,6 @@ test.each([
   { bestand: 'src/web/features/layout/x.tsx', code: inVoorwaarde, verwacht: ['react-hooks/rules-of-hooks'] },
   { bestand: 'src/core/web/ui/x.tsx', code: naVroegeReturn, verwacht: ['react-hooks/rules-of-hooks'] },
   { bestand: 'src/web/features/layout/x.tsx', code: voorVroegeReturn, verwacht: [] },
-])('leerpunt #1031: $bestand, hook na of vóór de vroege return', async ({ bestand, code, verwacht }) => {
+])('lesson #1031: $bestand, hook after or before the early return', async ({ bestand, code, verwacht }) => {
   expect(await hookFouten(bestand, code)).toStrictEqual(verwacht);
 });

@@ -27,8 +27,8 @@ function fixtureRoot(geval: string): string {
   return root;
 }
 
-describe('files/AC-30: een adapter zonder suite faalt', () => {
-  test('files/AC-30: een defineFileStorage-adapter zonder testbestand faalt met het bronbestand en fileStorageContract', () => {
+describe('files/AC-30: an adapter without a suite fails', () => {
+  test('files/AC-30: a defineFileStorage adapter without a test file fails with the source file and fileStorageContract', () => {
     const errors = adapterFouten(fixtureRoot('zonder-suite'));
 
     expect(errors).toHaveLength(1);
@@ -36,7 +36,7 @@ describe('files/AC-30: een adapter zonder suite faalt', () => {
     expect(errors[0]).toContain(SUITE);
   });
 
-  test('files/AC-30: een suite op een andere adapter telt niet voor deze adapter', () => {
+  test('files/AC-30: a suite on another adapter does not count for this adapter', () => {
     const errors = adapterFouten(fixtureRoot('suite-op-andere-adapter'));
 
     expect(errors).toHaveLength(1);
@@ -45,7 +45,7 @@ describe('files/AC-30: een adapter zonder suite faalt', () => {
     expect(errors[0]).not.toContain('andere-adapter.ts');
   });
 
-  test('files/AC-30: defineFileStorage via een re-export onder een andere naam wordt toch gevonden en faalt zonder suite', () => {
+  test('files/AC-30: defineFileStorage through a re-export under another name is still found and fails without a suite', () => {
     const errors = adapterFouten(fixtureRoot('re-export-andere-naam'));
 
     expect(errors).toHaveLength(1);
@@ -53,7 +53,7 @@ describe('files/AC-30: een adapter zonder suite faalt', () => {
     expect(errors[0]).toContain(SUITE);
   });
 
-  test('files/AC-30: defineFileStorage via een import-alias wordt toch gevonden en faalt zonder suite', () => {
+  test('files/AC-30: defineFileStorage through an import alias is still found and fails without a suite', () => {
     const errors = adapterFouten(fixtureRoot('import-alias'));
 
     expect(errors).toHaveLength(1);
@@ -62,17 +62,14 @@ describe('files/AC-30: een adapter zonder suite faalt', () => {
   });
 });
 
-describe('files/AC-30: de check is niet te ontwijken', () => {
+describe('files/AC-30: the check cannot be evaded', () => {
   test.each([
-    ['een namespace-import (import * as storage; storage.defineFileStorage)', 'namespace-import'],
-    ['een barrel met export * die de poort doorgeeft', 'barrel-export-star'],
-    ['een destructurering van een namespace-import (const { defineFileStorage: d } = s)', 'destructurering'],
-    ['een eigen fileStorageContract in een helperbestand dat de adapter "dekt"', 'nep-contract'],
-    [
-      'een suite die de adapter alleen als argument noemt (de suite draait op een andere adapter)',
-      'suite-alleen-argument',
-    ],
-  ])('files/AC-30: %s faalt met het adapterbestand en fileStorageContract', (_, geval) => {
+    ['a namespace import (import * as storage; storage.defineFileStorage)', 'namespace-import'],
+    ['a barrel with export * that passes the port on', 'barrel-export-star'],
+    ['a destructuring of a namespace import (const { defineFileStorage: d } = s)', 'destructurering'],
+    ['an own fileStorageContract in a helper file that "covers" the adapter', 'nep-contract'],
+    ['a suite that names the adapter only as an argument (the suite runs on another adapter)', 'suite-alleen-argument'],
+  ])('files/AC-30: %s fails with the adapter file and fileStorageContract', (_, geval) => {
     const errors = adapterFouten(fixtureRoot(geval));
 
     expect(errors).toHaveLength(1);
@@ -81,21 +78,18 @@ describe('files/AC-30: de check is niet te ontwijken', () => {
   });
 });
 
-describe('files/AC-30: nog meer manieren om de check te ontwijken', () => {
+describe('files/AC-30: more ways to evade the check', () => {
   test.each([
-    ['een alias-variabele (const define = storage.defineFileStorage)', 'alias-variabele'],
-    ["een element-access (storage['defineFileStorage'](…))", 'element-access'],
-    ['een komma-aanroep ((0, storage.defineFileStorage)(…))', 'comma-aanroep'],
-    ['een aanroep via .call(undefined, …)', 'call-aanroep'],
+    ['an alias variable (const define = storage.defineFileStorage)', 'alias-variabele'],
+    ["an element access (storage['defineFileStorage'](…))", 'element-access'],
+    ['a comma call ((0, storage.defineFileStorage)(…))', 'comma-aanroep'],
+    ['a call through .call(undefined, …)', 'call-aanroep'],
+    ['a factory whose suite calls the factory but returns another covered adapter', 'fabriek-andere-storage'],
     [
-      'een fabriek waarvan de suite de fabriek aanroept maar een andere gedekte adapter teruggeeft',
-      'fabriek-andere-storage',
-    ],
-    [
-      'een suite waarin storage: mijnAdapter in een object staat dat de setup niet teruggeeft',
+      'a suite in which storage: mijnAdapter sits in an object that the setup does not return',
       'object-niet-teruggegeven',
     ],
-  ])('files/AC-30: %s faalt met het adapterbestand en fileStorageContract', (_, geval) => {
+  ])('files/AC-30: %s fails with the adapter file and fileStorageContract', (_, geval) => {
     const errors = adapterFouten(fixtureRoot(geval));
 
     expect(errors).toHaveLength(1);
@@ -103,17 +97,17 @@ describe('files/AC-30: nog meer manieren om de check te ontwijken', () => {
     expect(errors[0]).toContain(SUITE);
   });
 
-  test('files/AC-30: een fabriek met een suite waarvan de setup (blok-body) de fabriek aanroept en die storage teruggeeft, geeft []', () => {
+  test('files/AC-30: a factory with a suite whose setup (block body) calls the factory and returns that storage gives []', () => {
     expect(adapterFouten(fixtureRoot('fabriek-blok-body'))).toStrictEqual([]);
   });
 });
 
-describe('files/AC-30: de check scant ook deploy/', () => {
-  test('files/AC-30: een adapter in deploy/mijnhost/opslag.ts met een suite in deploy/mijnhost/opslag.test.ts geeft []', () => {
+describe('files/AC-30: the check scans deploy/ too', () => {
+  test('files/AC-30: an adapter in deploy/mijnhost/opslag.ts with a suite in deploy/mijnhost/opslag.test.ts gives []', () => {
     expect(adapterFouten(fixtureRoot('deploy-met-suite'))).toStrictEqual([]);
   });
 
-  test('files/AC-30: dezelfde adapter zonder suite faalt met het bronbestand en fileStorageContract', () => {
+  test('files/AC-30: the same adapter without a suite fails with the source file and fileStorageContract', () => {
     const errors = adapterFouten(fixtureRoot('deploy-zonder-suite'));
 
     expect(errors).toHaveLength(1);
@@ -122,28 +116,28 @@ describe('files/AC-30: de check scant ook deploy/', () => {
   });
 });
 
-describe('files/AC-30: een adapter met suite slaagt', () => {
-  test('files/AC-30: een adapter met een testbestand dat fileStorageContract op hem draait geeft []', () => {
+describe('files/AC-30: an adapter with a suite passes', () => {
+  test('files/AC-30: an adapter with a test file that runs fileStorageContract on it gives []', () => {
     expect(adapterFouten(fixtureRoot('met-suite'))).toStrictEqual([]);
   });
 
-  test('files/AC-30: een suite die de adapter via een re-export importeert telt (de import wordt tot de bron gevolgd)', () => {
+  test('files/AC-30: a suite that imports the adapter through a re-export counts (the import is followed to the source)', () => {
     expect(adapterFouten(fixtureRoot('suite-via-reexport'))).toStrictEqual([]);
   });
 
-  test('files/AC-30: een suite met fileStorageContractCases telt ook', () => {
+  test('files/AC-30: a suite with fileStorageContractCases counts too', () => {
     expect(adapterFouten(fixtureRoot('suite-met-cases'))).toStrictEqual([]);
   });
 
-  test('files/AC-30: defineFileStorage in een testbestand is geen adapter en geeft []', () => {
+  test('files/AC-30: defineFileStorage in a test file is no adapter and gives []', () => {
     expect(adapterFouten(fixtureRoot('alleen-in-testbestand'))).toStrictEqual([]);
   });
 
-  test('files/AC-30: een lege repo geeft []', () => {
+  test('files/AC-30: an empty repo gives []', () => {
     expect(adapterFouten(mkdtempSync(path.join(tmpdir(), 'check-storage-adapters-leeg-')))).toStrictEqual([]);
   });
 
-  test('files/AC-30: de echte repo geeft []', () => {
+  test('files/AC-30: the real repo gives []', () => {
     expect(adapterFouten(repo)).toStrictEqual([]);
   });
 });

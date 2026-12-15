@@ -12,7 +12,7 @@ async function exportVan(laden: () => Promise<object>, module: string, naam: str
   const geladen: object | null = await laden().catch(() => null);
   const gevonden: unknown =
     geladen === null ? undefined : Object.entries(geladen).find(([sleutel]) => sleutel === naam)?.[1];
-  if (!isFunctie(gevonden)) return expect.fail(`${module} exporteert geen ${naam}`);
+  if (!isFunctie(gevonden)) return expect.fail(`${module} does not export ${naam}`);
   return gevonden;
 }
 
@@ -48,7 +48,7 @@ export async function laadLoadConfig(): Promise<
   return (tekst, appTekst) =>
     unsafeCast<ReturnType<typeof loadConfig>>(
       appTekst === undefined ? functie(tekst) : functie(tekst, appTekst),
-      'test: dynamisch geladen loadConfig met de bestaande returnvorm',
+      'test: dynamically loaded loadConfig with the existing return shape',
     );
 }
 
@@ -69,7 +69,7 @@ export function optioneel(waarde: unknown): Optioneel {
   if (typeof waarde === 'string') return waarde;
   const sleutels = typeof waarde === 'object' && waarde !== null ? Object.entries(waarde) : [];
   if (sleutels.length === 1 && sleutels[0]?.[0] === 'afwezig' && sleutels[0][1] === true) return { afwezig: true };
-  return expect.fail(`verwacht een tekst of { afwezig: true }, kreeg ${JSON.stringify(waarde)}`);
+  return expect.fail(`expected a string or { afwezig: true }, got ${JSON.stringify(waarde)}`);
 }
 
 /** The app file from the spec (AC-1): a payment module with voorReview and besluit-pr. */

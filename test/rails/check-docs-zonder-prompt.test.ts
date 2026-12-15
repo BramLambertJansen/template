@@ -52,7 +52,7 @@ async function found(bestanden: Record<string, string>, opties: Instellingen | s
 
 const GH = { excluded: ['gh api *'] };
 
-test('zonder-prompt/AC-1: claim buiten de sandbox zonder allow faalt; met allow niet', async () => {
+test('zonder-prompt/AC-1: a claim outside the sandbox without allow fails; with allow it does not', async () => {
   const doc = { 'docs/framework.md': 'Hier draait `gh api *` zonder prompt.\n' };
   const fout = await found(doc, GH);
 
@@ -62,7 +62,7 @@ test('zonder-prompt/AC-1: claim buiten de sandbox zonder allow faalt; met allow 
   expect(await found(doc, { ...GH, allow: ['Bash(gh api *)'] })).toStrictEqual([]);
 });
 
-test('zonder-prompt/AC-2: gedekte opsomming is groen; een ask-treffer faalt', async () => {
+test('zonder-prompt/AC-2: a covered enumeration is green; an ask hit fails', async () => {
   const doc = {
     'docs/framework.md': 'Plus `git commit`, `git push origin HEAD` en `pnpm pr:verify *` zonder prompt.\n',
   };
@@ -78,20 +78,20 @@ test('zonder-prompt/AC-2: gedekte opsomming is groen; een ask-treffer faalt', as
   expect(fout[0]?.message).toContain('is in permissions.ask');
 });
 
-test('zonder-prompt/AC-2: een deny-treffer faalt, ook binnen de sandbox', async () => {
+test('zonder-prompt/AC-2: a deny hit fails, also inside the sandbox', async () => {
   const fout = await found({ 'AGENTS.md': '`docker compose up` zonder prompt.\n' }, { deny: ['Bash(docker *)'] });
 
   expect(fout[0]?.message).toContain('is in permissions.deny');
 });
 
-test('zonder-prompt/AC-3: binnen de sandbox geen melding, behalve zonder autoAllowBashIfSandboxed', async () => {
+test('zonder-prompt/AC-3: inside the sandbox no message, except without autoAllowBashIfSandboxed', async () => {
   const doc = { 'docs/operations/x.md': '`git status --short` zonder prompt.\n' };
 
   expect(await found(doc, {})).toStrictEqual([]);
   expect((await found(doc, { autoAllow: false })).length).toBe(1);
 });
 
-test('zonder-prompt/AC-4: ADR telt alleen voorgesteld of geaccepteerd; spec en codeblok tellen niet', async () => {
+test('zonder-prompt/AC-4: an ADR counts only when proposed or accepted; a spec and a code block do not count', async () => {
   const adr = (status: string) => `# 0001\n\nStatus: ${status}\n\nDan draait \`gh api *\` zonder prompt.\n`;
 
   expect((await found({ 'docs/template/adr/0001-x.md': adr('geaccepteerd') }, GH)).length).toBe(1);
@@ -106,25 +106,25 @@ test('zonder-prompt/AC-4: ADR telt alleen voorgesteld of geaccepteerd; spec en c
   expect(await found(lang, GH)).toStrictEqual([]);
 });
 
-test('zonder-prompt: codespan met dubbele backticks verbergt de claim erna niet', async () => {
+test('zonder-prompt: a code span with double backticks does not hide the claim after it', async () => {
   const doc = { 'docs/framework.md': 'Gebruik `` ` `` als teken. Dan draait `gh api *` zonder prompt.\n' };
 
   expect((await found(doc, GH)).length).toBe(1);
 });
 
-test('zonder-prompt: een commando tussen dubbele backticks telt ook als claim', async () => {
+test('zonder-prompt: a command between double backticks also counts as a claim', async () => {
   const doc = { 'docs/framework.md': 'Dan draait ``gh api *`` zonder prompt.\n' };
 
   expect((await found(doc, GH)).map((v) => v.key)).toStrictEqual(['docs:zonder-prompt:docs/framework.md:gh api *']);
 });
 
-test('zonder-prompt: claim met wildcard tegen een smallere deny wordt letterlijk getoetst', async () => {
+test('zonder-prompt: a claim with a wildcard against a narrower deny is tested literally', async () => {
   const doc = { 'docs/framework.md': '`gh api *` zonder prompt.\n' };
 
   expect(await found(doc, { ...GH, allow: ['Bash(gh api *)'], deny: ['Bash(gh api *merge*)'] })).toStrictEqual([]);
 });
 
-test('zonder-prompt: zonder getrackte settings geen melding; zonder sandbox-sleutel telt alles als buiten', async () => {
+test('zonder-prompt: without tracked settings no message; without the sandbox key everything counts as outside', async () => {
   const root = repo({ 'docs/framework.md': '`gh api *` zonder prompt.\n' }, '{}');
   execFileSync('git', ['rm', '-q', '--cached', '.claude/settings.json'], { cwd: root });
   const zonder = (await docsViolations(root)).filter((v) => v.key.startsWith('docs:zonder-prompt'));
@@ -143,13 +143,13 @@ test.each([
   'Gebruik `` ` `` als scheiding; met `gh api *` buiten de opsomming: `git commit` zonder prompt.',
   '`gh api *`\n\nzonder prompt na een witregel.',
   'Code `gh api * zonder prompt` telt niet.',
-])('zonder-prompt/AC-5: geen claim in "%s"', async (zin) => {
+])('zonder-prompt/AC-5: no claim in "%s"', async (zin) => {
   const opties = { excluded: ['gh api *', 'git commit *'], allow: ['Bash(git commit *)'] };
 
   expect(await found({ 'docs/framework.md': `${zin}\n` }, opties)).toStrictEqual([]);
 });
 
-test('zonder-prompt/AC-6: afgebroken claim meldt de regel van "zonder prompt"; kapotte JSON één melding', async () => {
+test('zonder-prompt/AC-6: a claim broken over lines reports the line of the claim phrase; broken JSON gives one message', async () => {
   const fout = await found({ 'docs/framework.md': '# Kop\n\nEerst `gh api *`\nzonder prompt hier.\n' }, GH);
 
   expect(fout[0]?.message).toContain('docs/framework.md:4:');
@@ -158,7 +158,7 @@ test('zonder-prompt/AC-6: afgebroken claim meldt de regel van "zonder prompt"; k
   expect(kapot.map((v) => v.key)).toStrictEqual(['docs:zonder-prompt:settings']);
 });
 
-test('zonder-prompt/AC-7: de template zelf geeft geen melding', async () => {
+test('zonder-prompt/AC-7: the template itself gives no message', async () => {
   const root = path.resolve(import.meta.dirname, '../..');
   const violations = await docsViolations(root);
 

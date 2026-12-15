@@ -5,10 +5,10 @@ import { beslisOvergang, documentKind } from '../../rails/hooks/lib/document-sta
 // `documentKind` knows the archive and the template specs; `beslisOvergang` then gives `a4` on an archived ADR.
 const ARCHIEF = 'docs/adr/archief/0096-oud.md';
 
-const adr = (status: string, besluit = 'Iets.'): string =>
-  `# 0096 — Oud\n\nStatus: ${status}\n\n## Besluit\n\n${besluit}\n`;
+const adr = (status: string, besluit = 'Something.'): string =>
+  `# 0096 — Old\n\nStatus: ${status}\n\n## Besluit\n\n${besluit}\n`;
 
-describe('compacte-kennisbasis-rails/AC-2: documentKind kent het archief', () => {
+describe('compacte-kennisbasis-rails/AC-2: documentKind knows the archive', () => {
   test.each([
     ['docs/adr/archief/0096-oud.md', 'adr'],
     ['docs/adr/0096-oud.md', 'adr'],
@@ -22,41 +22,41 @@ describe('compacte-kennisbasis-rails/AC-2: documentKind kent het archief', () =>
     'docs/adr/archief/sub/0096-oud.md',
     'docs/adr/archief/096-oud.md',
     'docs/archief/0096-oud.md',
-  ])('compacte-kennisbasis-rails/AC-2 documentKind(%s) is geen ADR', (pad) => {
+  ])('compacte-kennisbasis-rails/AC-2 documentKind(%s) is no ADR', (pad) => {
     expect(documentKind(pad)).toBeNull();
   });
 });
 
-describe('compacte-kennisbasis-rails/AC-2: elke wijziging of verwijdering in archief/ geeft a4', () => {
+describe('compacte-kennisbasis-rails/AC-2: every change or removal in archief/ gives a4', () => {
   test.each([
     ['vervallen', 'vervallen'],
     ['vervangen door 0060', 'vervangen door 0060'],
     ['geaccepteerd', 'geaccepteerd'],
-  ])('compacte-kennisbasis-rails/AC-2 een gewijzigde tekst bij status %s: a4', (_naam, status) => {
-    expect(beslisOvergang(ARCHIEF, adr(status), adr(status, 'Iets anders.')).uitslag).toBe('a4');
+  ])('compacte-kennisbasis-rails/AC-2 a changed text with status %s: a4', (_naam, status) => {
+    expect(beslisOvergang(ARCHIEF, adr(status), adr(status, 'Something else.')).uitslag).toBe('a4');
   });
 
-  test('compacte-kennisbasis-rails/AC-2 een verwijderd gearchiveerd ADR: a4', () => {
+  test('compacte-kennisbasis-rails/AC-2 a removed archived ADR: a4', () => {
     expect(beslisOvergang(ARCHIEF, adr('vervallen'), '').uitslag).toBe('a4');
   });
 
-  test('compacte-kennisbasis-rails/AC-2 een gearchiveerd ADR terug naar voorgesteld: a4', () => {
+  test('compacte-kennisbasis-rails/AC-2 an archived ADR back to proposed: a4', () => {
     expect(beslisOvergang(ARCHIEF, adr('vervallen'), adr('voorgesteld')).uitslag).toBe('a4');
   });
 
   // Owner decision: every change is refused; `a4` or `geweigerd` does not matter.
-  test('compacte-kennisbasis-rails/AC-2 alleen de status gewijzigd (vervallen naar vervangen door 0060): niet toegestaan', () => {
+  test('compacte-kennisbasis-rails/AC-2 only the status changed (withdrawn to superseded by 0060): not allowed', () => {
     expect(['a4', 'geweigerd']).toContain(
       beslisOvergang(ARCHIEF, adr('vervallen'), adr('vervangen door 0060')).uitslag,
     );
   });
 
-  test('compacte-kennisbasis-rails/AC-2 ongewijzigd gearchiveerd ADR: vrij', () => {
+  test('compacte-kennisbasis-rails/AC-2 an unchanged archived ADR: vrij', () => {
     expect(beslisOvergang(ARCHIEF, adr('vervallen'), adr('vervallen')).uitslag).toBe('vrij');
   });
 });
 
-describe('compacte-kennisbasis-rails/AC-5: documentKind herkent docs/template/specs/ als spec', () => {
+describe('compacte-kennisbasis-rails/AC-5: documentKind recognizes docs/template/specs/ as a spec', () => {
   test.each(['docs/template/specs/demo.md', 'docs/template/specs/demo-twee.md', 'docs/specs/demo.md'])(
     'compacte-kennisbasis-rails/AC-5 documentKind(%s) is spec',
     (pad) => {
@@ -69,14 +69,14 @@ describe('compacte-kennisbasis-rails/AC-5: documentKind herkent docs/template/sp
     'docs/template/specs/sub/demo.md',
     'docs/template/demo.md',
     'docs/template/specs/Demo.md',
-  ])('compacte-kennisbasis-rails/AC-5 documentKind(%s) is geen spec', (pad) => {
+  ])('compacte-kennisbasis-rails/AC-5 documentKind(%s) is no spec', (pad) => {
     expect(documentKind(pad)).toBeNull();
   });
 
-  test('compacte-kennisbasis-rails/AC-5 een gewijzigde goedgekeurde spec onder docs/template/specs/ is een besluit, geen weigering', () => {
+  test('compacte-kennisbasis-rails/AC-5 a changed approved spec under docs/template/specs/ is a decision, no refusal', () => {
     const spec = (tekst: string) =>
       `---\nstatus: goedgekeurd\nnamespace: demo\n---\n\n# Demo\n\n## Hergebruik en UX\n\n${tekst}\n`;
-    expect(beslisOvergang('docs/template/specs/demo.md', spec('Kit.'), spec('Andere kit.'))).toStrictEqual({
+    expect(beslisOvergang('docs/template/specs/demo.md', spec('Kit.'), spec('Another kit.'))).toStrictEqual({
       uitslag: 'besluit',
       nieuw: false,
     });

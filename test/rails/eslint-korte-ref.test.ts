@@ -12,8 +12,8 @@ const eslint = new ESLint({
 
 async function railsIn(filePath: string, code: string): Promise<string[]> {
   const [result] = await eslint.lintText(code, { filePath });
-  const ruleIds = result?.messages.map((message) => message.ruleId ?? 'parse-fout') ?? [];
-  return ruleIds.filter((id) => id.startsWith('rails/') || id === 'parse-fout');
+  const ruleIds = result?.messages.map((message) => message.ruleId ?? 'parse-error') ?? [];
+  return ruleIds.filter((id) => id.startsWith('rails/') || id === 'parse-error');
 }
 
 const bestanden = ['scripts/kit/x.mjs', 'rails/hooks/lib/x.mjs'];
@@ -38,7 +38,7 @@ const goed = [
   "export const a = 'refs/remotes/origin/main^{commit}';",
   "export const a = '+refs/heads/main:refs/remotes/origin/main';",
   "export const a = 'HEAD..refs/remotes/origin/main';",
-  "export const a = 'geen merge-base met origin/main; toetst niets';",
+  "export const a = 'no merge-base with origin/main; tests nothing';",
   'export const a = `haal ze binnen met \\`git merge origin/main\\``;',
   '// git rev-parse origin/main\nexport const a = 1;',
   "export const a = 'origin/mainline';",
@@ -47,27 +47,27 @@ const goed = [
 describe('rails/korte-ref', () => {
   for (const file of bestanden) {
     describe(file, () => {
-      test.each(fout)('meldt %s', async (code) => {
+      test.each(fout)('reports %s', async (code) => {
         expect(await railsIn(file, code)).toEqual(['rails/korte-ref']);
       });
 
-      test.each(goed)('zwijgt op %s', async (code) => {
+      test.each(goed)('stays silent on %s', async (code) => {
         expect(await railsIn(file, code)).toEqual([]);
       });
     });
   }
 
-  describe('buiten bereik', () => {
-    test.each(['src/api/x.ts', 'test/x.test.ts', 'scripts/x.mjs'])('zwijgt in %s', async (file) => {
+  describe('out of scope', () => {
+    test.each(['src/api/x.ts', 'test/x.test.ts', 'scripts/x.mjs'])('stays silent in %s', async (file) => {
       expect(await railsIn(file, "export const a = 'origin/main';")).toEqual([]);
     });
   });
 
-  test('verse-main.mjs is uitgezonderd (herkent commandotekst, geen gitargument)', async () => {
+  test('verse-main.mjs is excepted (recognizes command text, no git argument)', async () => {
     expect(await railsIn('rails/hooks/lib/verse-main.mjs', "export const a = new Set(['origin/main']);")).toEqual([]);
   });
 
-  test('de melding noemt de volle refnaam refs/remotes/origin/main', async () => {
+  test('the message names the full ref name refs/remotes/origin/main', async () => {
     const [result] = await eslint.lintText("export const a = 'origin/main';", { filePath: 'scripts/kit/x.mjs' });
     const melding = result?.messages.find((message) => message.ruleId === 'rails/korte-ref');
     expect(melding).toBeDefined();

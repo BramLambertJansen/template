@@ -34,11 +34,11 @@ function spec(status: string, name = 'mijn-spec', namespace = 'mijn'): string {
     '',
     '## Hergebruik en UX',
     '',
-    'Geen nieuwe UI.',
+    'No new UI.',
     '',
     '## Acceptatiecriteria',
     '',
-    `- **${namespace}/AC-1** — Gegeven iets, dan dit.`,
+    `- **${namespace}/AC-1** — Given something, then this.`,
     '',
   ].join('\n');
 }
@@ -61,7 +61,7 @@ function schrijf(root: string, files: Record<string, string | null>) {
 
 const SPEC = 'docs/specs/mijn-spec.md';
 const BASIS_TEST = 'test/basis.test.ts';
-const DEKT = "test('mijn/AC-1: doet iets', () => {});\n";
+const DEKT = "test('mijn/AC-1: does something', () => {});\n";
 
 /** Base: spec and a covering test on origin/main; head: `head` in the worktree, tracked. Returns the docsKrimp keys. */
 async function krimpKeys(status: string, head: Record<string, string | null>): Promise<string[]> {
@@ -70,7 +70,7 @@ async function krimpKeys(status: string, head: Record<string, string | null>): P
   schrijf(root, { 'package.json': JSON.stringify({ scripts: {} }), [SPEC]: spec(status), [BASIS_TEST]: DEKT });
   git(root, 'init', '-q');
   git(root, 'add', '-A');
-  git(root, 'commit', '-qm', 'basis');
+  git(root, 'commit', '-qm', 'base');
   git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
   schrijf(root, { [BASIS_TEST]: null, ...head });
   git(root, 'add', '-A');
@@ -81,7 +81,7 @@ async function krimpKeys(status: string, head: Record<string, string | null>): P
 /** The AC loss against the merge base for an approved spec whose test has been replaced by `head`. */
 const acKeys = (head: Record<string, string | null>) => krimpKeys('goedgekeurd', head);
 
-test('een goedgekeurde spec waarvan de enige test verdwijnt: overtreding docs:ac:<spec>:<AC-n> (strikt kanaal)', async () => {
+test('an approved spec whose only test disappears: violation docs:ac:<spec>:<AC-n> (strict channel)', async () => {
   expect(await acKeys({})).toStrictEqual(['docs:ac:mijn-spec:AC-1']);
 });
 
@@ -90,79 +90,79 @@ test.each([
   ['spec', 'e2e/a.spec.ts'],
   ['test/', 'test/api/a.int.test.ts'],
   ['db/tests', 'db/tests/a.sql'],
-])('gedekt via <namespace>/AC-n in een testbestand (%s): geen overtreding', async (_soort, file) => {
+])('covered by <namespace>/AC-n in a test file (%s): no violation', async (_soort, file) => {
   expect(await acKeys({ [file]: DEKT })).toStrictEqual([]);
 });
 
-test('gedekt via <specnaam>/AC-n (naast <namespace>/AC-n): geen overtreding', async () => {
-  expect(await acKeys({ 'src/a/a.test.ts': "test('mijn-spec/AC-1: doet iets', () => {});\n" })).toStrictEqual([]);
+test('covered by <spec name>/AC-n (beside <namespace>/AC-n): no violation', async () => {
+  expect(await acKeys({ 'src/a/a.test.ts': "test('mijn-spec/AC-1: does something', () => {});\n" })).toStrictEqual([]);
 });
 
 test.each([
-  ['specnaam op een eerdere regel', "// mijn-spec\ntest('AC-1: doet iets', () => {});\n"],
-  ['namespace op een eerdere regel', "// spec mijn\ntest('AC-1: doet iets', () => {});\n"],
-  ['specnaam op dezelfde regel', "test('mijn-spec: AC-1 doet iets', () => {});\n"],
-  ['namespace op dezelfde regel', "test('mijn AC-1 doet iets', () => {});\n"],
-])('een los AC-id met de %s in hetzelfde bestand dekt niet: overtreding', async (_soort, content) => {
+  ['spec name on an earlier line', "// mijn-spec\ntest('AC-1: does something', () => {});\n"],
+  ['namespace on an earlier line', "// spec mijn\ntest('AC-1: does something', () => {});\n"],
+  ['spec name on the same line', "test('mijn-spec: AC-1 does something', () => {});\n"],
+  ['namespace on the same line', "test('mijn AC-1 does something', () => {});\n"],
+])('a bare AC id with the %s in the same file does not cover: violation', async (_soort, content) => {
   expect(await acKeys({ 'src/a/a.test.ts': content })).toStrictEqual(['docs:ac:mijn-spec:AC-1']);
 });
 
-test('het AC-id in een test die een andere spec noemt: overtreding', async () => {
+test('the AC id in a test that names another spec: violation', async () => {
   const keys = await acKeys({
-    'src/a/a.test.ts': "// andere-spec en andere\ntest('AC-1: doet iets anders', () => {});\n",
-    'test/b.test.ts': "test('andere/AC-1: nog iets', () => {});\n",
+    'src/a/a.test.ts': "// andere-spec and andere\ntest('AC-1: does something else', () => {});\n",
+    'test/b.test.ts': "test('andere/AC-1: something more', () => {});\n",
   });
 
   expect(keys).toStrictEqual(['docs:ac:mijn-spec:AC-1']);
 });
 
-test('het AC-id en de specnaam in verschillende bestanden dekken niet', async () => {
+test('the AC id and the spec name in different files do not cover', async () => {
   const keys = await acKeys({
-    'src/a/a.test.ts': "test('AC-1: doet iets', () => {});\n",
-    'src/b/b.test.ts': "// mijn-spec\ntest('doet iets', () => {});\n",
+    'src/a/a.test.ts': "test('AC-1: does something', () => {});\n",
+    'src/b/b.test.ts': "// mijn-spec\ntest('does something', () => {});\n",
   });
 
   expect(keys).toStrictEqual(['docs:ac:mijn-spec:AC-1']);
 });
 
 // Only a `goedgekeurde` spec has a state; `voorstel` and `vervallen` are not checked, not even on a loss.
-test.each(['voorstel', 'vervallen'])(
-  'een spec met status %s wordt niet gecontroleerd, ook niet bij verlies',
-  async (status) => {
-    expect(await krimpKeys(status, {})).toStrictEqual([]);
-  },
-);
+test.each(['voorstel', 'vervallen'])('a spec with status %s is not checked, not even on a loss', async (status) => {
+  expect(await krimpKeys(status, {})).toStrictEqual([]);
+});
 
-test('een AC die op de basis niet gebouwd was en het nog niet is, is geen verlies', async () => {
+test('an AC that was not built on the base and still is not, is no loss', async () => {
   const root = mkdtempSync(path.join(tmpdir(), 'check-docs-ac-'));
   dirs.push(root);
   schrijf(root, { 'package.json': JSON.stringify({ scripts: {} }), [SPEC]: spec('goedgekeurd') });
   git(root, 'init', '-q');
   git(root, 'add', '-A');
-  git(root, 'commit', '-qm', 'basis');
+  git(root, 'commit', '-qm', 'base');
   git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
 
   expect((await docsKrimp(root)).filter((violation) => violation.key.startsWith('docs:ac:'))).toStrictEqual([]);
 });
 
 test.each([
-  ['<namespace>/AC-10', "test('mijn/AC-10: iets', () => {});\n"],
-  ['<specnaam>/AC-10', "test('mijn-spec/AC-10: iets', () => {});\n"],
-  ['AC-1 als deel van een woord (XAC-1, AC-1a)', "// mijn-spec\ntest('XAC-1 en AC-1a', () => {});\n"],
-])('een ander AC-id telt niet als dekking van AC-1: %s', async (_soort, content) => {
+  ['<namespace>/AC-10', "test('mijn/AC-10: something', () => {});\n"],
+  ['<spec name>/AC-10', "test('mijn-spec/AC-10: something', () => {});\n"],
+  ['AC-1 as a part of a word (XAC-1, AC-1a)', "// mijn-spec\ntest('XAC-1 and AC-1a', () => {});\n"],
+])('another AC id does not count as coverage of AC-1: %s', async (_soort, content) => {
   expect(await acKeys({ 'src/a/a.test.ts': content })).toStrictEqual(['docs:ac:mijn-spec:AC-1']);
 });
 
-test('een bestand buiten de testpaden dekt niet', async () => {
-  const keys = await acKeys({ 'src/a/a.ts': '// mijn/AC-1 en mijn-spec AC-1\n' });
+test('a file outside the test paths does not cover', async () => {
+  const keys = await acKeys({ 'src/a/a.ts': '// mijn/AC-1 and mijn-spec AC-1\n' });
 
   expect(keys).toStrictEqual(['docs:ac:mijn-spec:AC-1']);
 });
 
-test('een kruisverwijzing naar een AC van een andere spec in de spec zelf is geen eigen AC', () => {
+test('a cross-reference to an AC of another spec in the spec itself is no AC of its own', () => {
   const root = mkdtempSync(path.join(tmpdir(), 'check-docs-ac-'));
   dirs.push(root);
-  const text = spec('goedgekeurd').replace('Gegeven iets, dan dit.', 'Gegeven iets, dan dit; zie ook accounts/AC-42.');
+  const text = spec('goedgekeurd').replace(
+    'Given something, then this.',
+    'Given something, then this; see also accounts/AC-42.',
+  );
   schrijf(root, { 'package.json': JSON.stringify({ scripts: {} }), [SPEC]: text, 'src/a/a.test.ts': DEKT });
   git(root, 'init', '-q');
   git(root, 'add', '-A');

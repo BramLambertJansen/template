@@ -15,36 +15,36 @@ const EIND = '>'.repeat(7);
 const conflict = (...regels: string[]) => `${regels.join('\n')}\n`;
 
 describe('conflictmarkers: markerRegels', () => {
-  test('een volledig conflict met labels: begin, midden en eind', () => {
-    const tekst = conflict('# Kop', `${BEGIN} HEAD`, 'ons', MIDDEN, 'hun', `${EIND} origin/main`, 'rest');
+  test('a full conflict with labels: begin, middle and end', () => {
+    const tekst = conflict('# Heading', `${BEGIN} HEAD`, 'ours', MIDDEN, 'theirs', `${EIND} origin/main`, 'rest');
 
     expect(markerRegels(tekst)).toStrictEqual([2, 4, 6]);
   });
 
-  test('markers zonder label, met diff3-basis en met CRLF', () => {
-    const tekst = [BEGIN, 'ons', `${BASIS} merged common ancestors`, 'basis', MIDDEN, 'hun', EIND, ''].join('\r\n');
+  test('markers without label, with diff3 base and with CRLF', () => {
+    const tekst = [BEGIN, 'ours', `${BASIS} merged common ancestors`, 'base', MIDDEN, 'theirs', EIND, ''].join('\r\n');
 
     expect(markerRegels(tekst)).toStrictEqual([1, 3, 5, 7]);
   });
 
-  test('een BOM voor de eerste marker verbergt hem niet', () => {
-    expect(markerRegels(`\uFEFF${BEGIN} HEAD\nons\n`)).toStrictEqual([1]);
+  test('a BOM before the first marker does not hide it', () => {
+    expect(markerRegels(`\uFEFF${BEGIN} HEAD\nours\n`)).toStrictEqual([1]);
   });
 
-  test('een half conflict telt ook: alleen begin of alleen eind', () => {
-    expect(markerRegels(conflict(`${BEGIN} HEAD`, 'ons'))).toStrictEqual([1]);
-    expect(markerRegels(conflict('hun', `${EIND} origin/main`))).toStrictEqual([2]);
+  test('a half conflict counts too: only begin or only end', () => {
+    expect(markerRegels(conflict(`${BEGIN} HEAD`, 'ours'))).toStrictEqual([1]);
+    expect(markerRegels(conflict('theirs', `${EIND} origin/main`))).toStrictEqual([2]);
   });
 
-  test('geen marker: setext-kop, ingesprongen, langere reeks, midden in de regel', () => {
+  test('no marker: setext heading, indented, longer run, in the middle of the line', () => {
     const tekst = conflict(
-      'Titel',
+      'Title',
       MIDDEN,
       `    ${BEGIN} HEAD`,
       `> ${EIND} origin/main`,
       `${BEGIN}< HEAD`,
       `${EIND}>`,
-      `tekst ${BEGIN} HEAD`,
+      `text ${BEGIN} HEAD`,
       `${MIDDEN}=`,
       BASIS,
     );
@@ -53,7 +53,7 @@ describe('conflictmarkers: markerRegels', () => {
   });
 });
 
-describe('conflictmarkers: getrackte bestanden', () => {
+describe('conflictmarkers: tracked files', () => {
   const mappen: string[] = [];
   afterEach(() => {
     for (const map of mappen.splice(0)) rmSync(map, { recursive: true, force: true });
@@ -71,10 +71,10 @@ describe('conflictmarkers: getrackte bestanden', () => {
     return root;
   }
 
-  test('meldt pad en regel in Markdown, YAML en JSON; niet in een ongetrackt bestand', () => {
+  test('reports path and line in Markdown, YAML and JSON; not in an untracked file', () => {
     const marker = conflict('a', `${BEGIN} HEAD`, 'b', MIDDEN, 'c', `${EIND} x`);
     const root = repo({ 'CHANGELOG.md': marker, 'docs/a.yml': marker, 'b.json': 'ok\n' });
-    writeFileSync(path.join(root, 'los.md'), marker);
+    writeFileSync(path.join(root, 'loose.md'), marker);
 
     expect(conflictMarkerViolations(root).map(({ key }) => key)).toStrictEqual([
       'CHANGELOG.md:2',
@@ -86,33 +86,33 @@ describe('conflictmarkers: getrackte bestanden', () => {
     ]);
   });
 
-  test('slaat een binair bestand over (NUL in het begin)', () => {
-    const root = repo({ 'plaatje.png': Buffer.concat([Buffer.from([0, 1, 2]), Buffer.from(`\n${BEGIN} HEAD\n`)]) });
+  test('skips a binary file (NUL at the start)', () => {
+    const root = repo({ 'image.png': Buffer.concat([Buffer.from([0, 1, 2]), Buffer.from(`\n${BEGIN} HEAD\n`)]) });
 
     expect(conflictMarkerViolations(root)).toStrictEqual([]);
   });
 
-  test('ontbrekende invoer: getrackt maar uit de werkmap verwijderd telt als leeg, niet als fout', () => {
-    const root = repo({ 'weg.md': 'tekst\n', 'blijft.md': conflict(`${BEGIN} HEAD`) });
-    rmSync(path.join(root, 'weg.md'));
+  test('missing input: tracked but removed from the worktree counts as empty, not as an error', () => {
+    const root = repo({ 'gone.md': 'text\n', 'stays.md': conflict(`${BEGIN} HEAD`) });
+    rmSync(path.join(root, 'gone.md'));
 
-    expect(conflictMarkerViolations(root).map(({ key }) => key)).toStrictEqual(['blijft.md:1']);
+    expect(conflictMarkerViolations(root).map(({ key }) => key)).toStrictEqual(['stays.md:1']);
   });
 
-  test('ontbrekende invoer: geen git-repository breekt de check af in plaats van niets te melden', () => {
+  test('missing input: no git repository aborts the check instead of reporting nothing', () => {
     const root = mkdtempSync(path.join(tmpdir(), 'conflictmarkers-'));
     mappen.push(root);
 
     expect(() => conflictMarkerViolations(root)).toThrow();
   });
 
-  test('de huidige repository heeft geen conflictmarkers', () => {
+  test('the current repository has no conflict markers', () => {
     expect(conflictMarkerViolations(process.cwd())).toStrictEqual([]);
   });
 });
 
-describe('conflictmarkers: kanaal strikt van pnpm ratchet', () => {
-  test('staat in strikt, niet in de baseline-checks', () => {
+describe('conflictmarkers: strict channel of pnpm ratchet', () => {
+  test('is in strict, not in the baseline checks', () => {
     expect(Object.keys(strikt)).toContain('conflictmarkers');
     expect(Object.keys(checks)).not.toContain('conflictmarkers');
   });

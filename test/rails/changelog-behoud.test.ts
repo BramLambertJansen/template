@@ -46,14 +46,14 @@ function repo(bestanden: Record<string, string>, metOrigin = true): string {
   git(root, 'init', '-q');
   for (const [naam, inhoud] of Object.entries(bestanden)) schrijf(root, naam, inhoud);
   git(root, 'add', '-A');
-  git(root, 'commit', '-q', '-m', 'basis');
+  git(root, 'commit', '-q', '-m', 'base');
   if (metOrigin) git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
   return root;
 }
 
 function commit(root: string): void {
   git(root, 'add', '-A');
-  git(root, 'commit', '-q', '-m', 'wijziging');
+  git(root, 'commit', '-q', '-m', 'change');
 }
 
 async function behoud(root: string) {
@@ -63,8 +63,8 @@ async function behoud(root: string) {
 
 const sleutels = async (root: string) => (await behoud(root)).map(({ key }) => key);
 
-describe('docs:changelog-behoud: een gewijzigde uitgebrachte sectie is een violation', () => {
-  test('gecommitte wijziging in een regel van sectie 0.1.0: key met versie', async () => {
+describe('docs:changelog-behoud: a changed released section is a violation', () => {
+  test('committed change in a line of section 0.1.0: key with version', async () => {
     const root = repo({ [BESTAND]: BASIS });
     schrijf(root, BESTAND, BASIS.replace('- eerste feature', '- eerste feature, aangevuld'));
     commit(root);
@@ -72,28 +72,28 @@ describe('docs:changelog-behoud: een gewijzigde uitgebrachte sectie is een viola
     expect(await sleutels(root)).toStrictEqual([`${SLEUTEL}0.1.0`]);
   });
 
-  test('ongecommitte wijziging in de werkmap telt ook', async () => {
+  test('an uncommitted change in the worktree counts too', async () => {
     const root = repo({ [BESTAND]: BASIS });
     schrijf(root, BESTAND, BASIS.replace('- eerste feature', '- eerste feature, aangevuld'));
 
     expect(await sleutels(root)).toStrictEqual([`${SLEUTEL}0.1.0`]);
   });
 
-  test('een gewijzigde datum in de kopregel telt', async () => {
+  test('a changed date in the heading line counts', async () => {
     const root = repo({ [BESTAND]: BASIS });
     schrijf(root, BESTAND, BASIS.replace('## [0.1.0] - 2026-11-15', '## [0.1.0] - 2026-11-16'));
 
     expect(await sleutels(root)).toStrictEqual([`${SLEUTEL}0.1.0`]);
   });
 
-  test('een verdwenen sectie telt', async () => {
+  test('a vanished section counts', async () => {
     const root = repo({ [BESTAND]: BASIS });
     schrijf(root, BESTAND, changelog(INLEIDING, UNRELEASED, S001));
 
     expect(await sleutels(root)).toStrictEqual([`${SLEUTEL}0.1.0`]);
   });
 
-  test('twee gewijzigde secties geven elk een eigen key', async () => {
+  test('two changed sections each give their own key', async () => {
     const root = repo({ [BESTAND]: BASIS });
     schrijf(
       root,
@@ -104,14 +104,14 @@ describe('docs:changelog-behoud: een gewijzigde uitgebrachte sectie is een viola
     expect((await sleutels(root)).sort()).toStrictEqual([`${SLEUTEL}0.0.1`, `${SLEUTEL}0.1.0`]);
   });
 
-  test('een verwijderde changelog in de werkmap: elke uitgebrachte sectie van de basis is verdwenen', async () => {
+  test('a removed changelog in the worktree: every released section of the base is gone', async () => {
     const root = repo({ [BESTAND]: BASIS });
     rmSync(path.join(root, BESTAND));
 
     expect((await sleutels(root)).sort()).toStrictEqual([`${SLEUTEL}0.0.1`, `${SLEUTEL}0.1.0`]);
   });
 
-  test('de message noemt het pad, de versie en de uitweg: een fragment in docs/template-changelog.d/', async () => {
+  test('the message names the path, the version and the way out: a fragment in docs/template-changelog.d/', async () => {
     const root = repo({ [BESTAND]: BASIS });
     schrijf(root, BESTAND, BASIS.replace('- eerste feature', '- aangepast'));
     const melding = (await behoud(root)).map(({ message }) => message).join('\n');
@@ -122,8 +122,8 @@ describe('docs:changelog-behoud: een gewijzigde uitgebrachte sectie is een viola
   });
 });
 
-describe('docs:changelog-behoud: geen violation', () => {
-  test('een nieuwe sectie [0.2.0] erboven ingevoegd, 0.1.0 byte-gelijk (wat template:release doet)', async () => {
+describe('docs:changelog-behoud: no violation', () => {
+  test('a new section [0.2.0] inserted above, 0.1.0 byte-equal (what template:release does)', async () => {
     const root = repo({ [BESTAND]: BASIS });
     const nieuw = '## [0.2.0] - 2026-11-20\n\n### Toegevoegd\n\n- tweede feature\n\n';
     schrijf(root, BESTAND, changelog(INLEIDING, UNRELEASED, nieuw, S010, S001));
@@ -132,7 +132,7 @@ describe('docs:changelog-behoud: geen violation', () => {
     expect(await sleutels(root)).toStrictEqual([]);
   });
 
-  test('een wijziging alleen in de inleiding en onder [Unreleased]', async () => {
+  test('a change only in the introduction and under [Unreleased]', async () => {
     const root = repo({ [BESTAND]: BASIS });
     const inleiding = '# Changelog\n\nAlle wijzigingen van de template, aangevuld.\n\n';
     const unreleased = '## [Unreleased]\n\n### Toegevoegd\n\n- nog niet uitgebracht\n- en nog iets\n\n';
@@ -141,21 +141,21 @@ describe('docs:changelog-behoud: geen violation', () => {
     expect(await sleutels(root)).toStrictEqual([]);
   });
 
-  test('extra witregels aan het eind van een sectie tellen niet', async () => {
+  test('extra blank lines at the end of a section do not count', async () => {
     const root = repo({ [BESTAND]: BASIS });
     schrijf(root, BESTAND, `${BASIS}\n\n`);
 
     expect(await sleutels(root)).toStrictEqual([]);
   });
 
-  test('geen merge-base (geen origin/main): niets van deze check', async () => {
+  test('no merge-base (no origin/main): nothing from this check', async () => {
     const root = repo({ [BESTAND]: BASIS }, false);
     schrijf(root, BESTAND, BASIS.replace('- eerste feature', '- aangepast'));
 
     expect(await sleutels(root)).toStrictEqual([]);
   });
 
-  test('het bestand ontbreekt op de basis', async () => {
+  test('the file is missing on the base', async () => {
     const root = repo({ 'docs/ander.md': 'a\n' });
     schrijf(root, BESTAND, BASIS);
     commit(root);

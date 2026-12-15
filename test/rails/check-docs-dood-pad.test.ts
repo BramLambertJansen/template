@@ -11,7 +11,7 @@ import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 // baseline and turns a new one red). Each fixture therefore has `demo/AC-9` as a built AC (with a test that names it),
 // unless the case asks for something else.
 const SPEC = 'docs/template/specs/demo.md';
-const GEBOUWD_AC = '- **demo/AC-9** — Gegeven iets, dan dit.';
+const GEBOUWD_AC = '- **demo/AC-9** — Given something, then this.';
 
 function spec(status: string, regels: string[], metGebouwdAc = true): string {
   const ac = metGebouwdAc ? [GEBOUWD_AC, ''] : [];
@@ -32,21 +32,21 @@ function repo(files: Record<string, string>): string {
 
 /** `gebouwd`: the AC ids that a test file names; by default only `AC-9`. */
 async function doodPad(tekst: string, bestand = SPEC, gebouwd: string[] = ['AC-9']): Promise<string[]> {
-  const test = gebouwd.map((ac) => `test('demo/${ac}: doet iets', () => {});\n`).join('');
+  const test = gebouwd.map((ac) => `test('demo/${ac}: does something', () => {});\n`).join('');
   const violations = await docsViolations(repo({ [bestand]: tekst, 'test/demo.test.ts': test }));
   return violations.map(({ key }) => key).filter((key) => key.includes(':dood-pad:'));
 }
 
-test('een spec met een gebouwd AC en een pad dat niet bestaat: overtreding met het pad in de sleutel', async () => {
-  expect(await doodPad(spec('goedgekeurd', ['Zie `scripts/kit/weg.mjs`.']))).toStrictEqual([
+test('a spec with a built AC and a path that does not exist: violation with the path in the key', async () => {
+  expect(await doodPad(spec('goedgekeurd', ['See `scripts/kit/weg.mjs`.']))).toStrictEqual([
     `docs:${SPEC}:dood-pad:scripts/kit/weg.mjs`,
   ]);
 });
 
-test('elk dood pad een eigen sleutel, elk pad één keer', async () => {
+test('each dead path its own key, each path once', async () => {
   const tekst = spec('goedgekeurd', [
-    '`scripts/kit/weg.mjs` en `test/weg.test.ts`.',
-    'Nog eens `scripts/kit/weg.mjs`.',
+    '`scripts/kit/weg.mjs` and `test/weg.test.ts`.',
+    'Once more `scripts/kit/weg.mjs`.',
   ]);
   expect(await doodPad(tekst)).toStrictEqual([
     `docs:${SPEC}:dood-pad:scripts/kit/weg.mjs`,
@@ -54,107 +54,107 @@ test('elk dood pad een eigen sleutel, elk pad één keer', async () => {
   ]);
 });
 
-test('ook in docs/specs/ (app-specs)', async () => {
+test('also in docs/specs/ (app specs)', async () => {
   const bestand = 'docs/specs/demo.md';
   expect(await doodPad(spec('goedgekeurd', ['`src/api/weg.ts`']), bestand)).toStrictEqual([
     `docs:${bestand}:dood-pad:src/api/weg.ts`,
   ]);
 });
 
-test('een bestaand pad, ook met regelnummer of regelbereik: geen overtreding', async () => {
+test('an existing path, also with a line number or line range: no violation', async () => {
   const tekst = spec('goedgekeurd', [
-    '`scripts/kit/bestaat.mjs`, `scripts/kit/bestaat.mjs:12` en `scripts/kit/bestaat.mjs:3-9`.',
+    '`scripts/kit/bestaat.mjs`, `scripts/kit/bestaat.mjs:12` and `scripts/kit/bestaat.mjs:3-9`.',
   ]);
   expect(await doodPad(tekst)).toStrictEqual([]);
 });
 
-test('het optionele app-bestand .claude/gates.app.json is geen dood pad, ook als het ontbreekt', async () => {
+test('the optional app file .claude/gates.app.json is no dead path, even when it is missing', async () => {
   // It exists only in an app with its own path rows (spec app-padtabel), never in the template.
-  const tekst = spec('goedgekeurd', ['Eigen rijen in `.claude/gates.app.json`; dood is `.claude/weg.json`.']);
+  const tekst = spec('goedgekeurd', ['Own rows in `.claude/gates.app.json`; dead is `.claude/weg.json`.']);
   expect(await doodPad(tekst)).toStrictEqual([`docs:${SPEC}:dood-pad:.claude/weg.json`]);
 });
 
-test('een dood pad met regelnummer: de sleutel noemt het pad zonder regelnummer', async () => {
+test('a dead path with a line number: the key names the path without the line number', async () => {
   expect(await doodPad(spec('goedgekeurd', ['`scripts/kit/weg.mjs:40`']))).toStrictEqual([
     `docs:${SPEC}:dood-pad:scripts/kit/weg.mjs`,
   ]);
 });
 
-test.each(['(vervallen)', '(nieuw)', '(voorbeeld)'])('direct gevolgd door %s: geen overtreding', async (markering) => {
-  expect(await doodPad(spec('goedgekeurd', [`Zie \`scripts/kit/weg.mjs\` ${markering}.`]))).toStrictEqual([]);
+test.each(['(vervallen)', '(nieuw)', '(voorbeeld)'])('directly followed by %s: no violation', async (markering) => {
+  expect(await doodPad(spec('goedgekeurd', [`See \`scripts/kit/weg.mjs\` ${markering}.`]))).toStrictEqual([]);
 });
 
 // ADR 0104: an own AC without a test is not built; its list item (also continuation lines and sub-bullets) may name a
 // new path, without a marker. As soon as a test names the AC, the item counts again. The next AC item counts
 // separately.
-test('het lijstitem van een eigen AC zonder test mag een nieuw pad noemen, ook op een vervolgregel', async () => {
+test('the list item of an own AC without a test may name a new path, also on a continuation line', async () => {
   const tekst = spec('goedgekeurd', [
     '## Acceptatiecriteria',
     '',
-    '- **demo/AC-2** — `scripts/kit/nieuw.mjs` geeft exit 1 bij een fout en',
-    '  `test/scripts/nieuw.test.ts` bewijst het.',
-    '- **demo/AC-1** — `scripts/kit/weg.mjs` bestaat.',
+    '- **demo/AC-2** — `scripts/kit/nieuw.mjs` gives exit 1 on an error and',
+    '  `test/scripts/nieuw.test.ts` proves it.',
+    '- **demo/AC-1** — `scripts/kit/weg.mjs` exists.',
   ]);
   expect(await doodPad(tekst, SPEC, ['AC-9', 'AC-1'])).toStrictEqual([`docs:${SPEC}:dood-pad:scripts/kit/weg.mjs`]);
 });
 
-test('het lijstitem van een AC zonder test mag een nieuw pad noemen in een sub-bullet; het volgende gebouwde AC-item telt weer', async () => {
+test('the list item of an AC without a test may name a new path in a sub-bullet; the next built AC item counts again', async () => {
   const tekst = spec('goedgekeurd', [
     '## Acceptatiecriteria',
     '',
-    '- **demo/AC-2** — De check meldt:',
-    '  - `scripts/kit/nieuw.mjs` geeft exit 1;',
-    '  - `test/scripts/nieuw.test.ts` bewijst het.',
-    '- **demo/AC-1** — `scripts/kit/weg.mjs` bestaat.',
+    '- **demo/AC-2** — The check reports:',
+    '  - `scripts/kit/nieuw.mjs` gives exit 1;',
+    '  - `test/scripts/nieuw.test.ts` proves it.',
+    '- **demo/AC-1** — `scripts/kit/weg.mjs` exists.',
   ]);
   expect(await doodPad(tekst, SPEC, ['AC-9', 'AC-1'])).toStrictEqual([`docs:${SPEC}:dood-pad:scripts/kit/weg.mjs`]);
 });
 
-test('hetzelfde pad in een AC dat wel gebouwd is, is dood', async () => {
-  const tekst = spec('goedgekeurd', ['- **demo/AC-2** — `scripts/kit/nieuw.mjs` geeft exit 1.']);
+test('the same path in an AC that is built is dead', async () => {
+  const tekst = spec('goedgekeurd', ['- **demo/AC-2** — `scripts/kit/nieuw.mjs` gives exit 1.']);
   expect(await doodPad(tekst, SPEC, ['AC-9', 'AC-2'])).toStrictEqual([`docs:${SPEC}:dood-pad:scripts/kit/nieuw.mjs`]);
 });
 
-test('een markering die niet direct volgt, telt niet', async () => {
+test('a marker that does not follow directly does not count', async () => {
   expect(await doodPad(spec('goedgekeurd', ['`scripts/kit/weg.mjs` is (vervallen).']))).toStrictEqual([
     `docs:${SPEC}:dood-pad:scripts/kit/weg.mjs`,
   ]);
 });
 
 // Only a `goedgekeurde` spec with a built AC is tested; `voorstel` and `vervallen` are not, not even with a test.
-test.each(['voorstel', 'vervallen'])('status %s met een gebouwd AC: geen overtreding', async (status) => {
+test.each(['voorstel', 'vervallen'])('status %s with a built AC: no violation', async (status) => {
   expect(await doodPad(spec(status, ['`scripts/kit/weg.mjs`']))).toStrictEqual([]);
 });
 
-test('goedgekeurd zonder enig gebouwd AC (niemand noemt een id): geen overtreding', async () => {
+test('goedgekeurd without any built AC (nobody names an id): no violation', async () => {
   expect(await doodPad(spec('goedgekeurd', ['`scripts/kit/weg.mjs`']), SPEC, [])).toStrictEqual([]);
 });
 
-test('goedgekeurd zonder AC-regels: geen overtreding', async () => {
+test('goedgekeurd without AC lines: no violation', async () => {
   expect(await doodPad(spec('goedgekeurd', ['`scripts/kit/weg.mjs`'], false), SPEC, [])).toStrictEqual([]);
 });
 
-test('een oude status: gebouwd leest als goedgekeurd: met een gebouwd AC geldt de check, zonder niet', async () => {
+test('an old status: gebouwd reads as goedgekeurd: with a built AC the check applies, without one not', async () => {
   const tekst = spec('gebouwd', ['`scripts/kit/weg.mjs`']);
   expect(await doodPad(tekst)).toStrictEqual([`docs:${SPEC}:dood-pad:scripts/kit/weg.mjs`]);
   expect(await doodPad(tekst, SPEC, [])).toStrictEqual([]);
 });
 
 test.each([
-  ['een branchnaam', '`feat/iets`'],
-  ['een ref', '`origin/main`'],
-  ['een kale bestandsnaam', '`weg.mjs`'],
-  ['een map zonder extensie', '`src/web/ui/weg/`'],
-  ['een glob', '`src/**/*.ts`'],
-  ['een placeholder', '`src/api/routes/<naam>.ts`'],
-  ['een pad buiten de codemappen', '`docs/specs/archief/weg.md`'],
-  ['een AC-verwijzing', '`samenhang-checks-rollen/AC-1`'],
-])('%s is geen repopad: geen overtreding', async (_naam, token) => {
-  expect(await doodPad(spec('goedgekeurd', [`Zie ${token}.`]))).toStrictEqual([]);
+  ['a branch name', '`feat/iets`'],
+  ['a ref', '`origin/main`'],
+  ['a bare file name', '`weg.mjs`'],
+  ['a directory without an extension', '`src/web/ui/weg/`'],
+  ['a glob', '`src/**/*.ts`'],
+  ['a placeholder', '`src/api/routes/<naam>.ts`'],
+  ['a path outside the code directories', '`docs/specs/archief/weg.md`'],
+  ['an AC reference', '`samenhang-checks-rollen/AC-1`'],
+])('%s is no repo path: no violation', async (_naam, token) => {
+  expect(await doodPad(spec('goedgekeurd', [`See ${token}.`]))).toStrictEqual([]);
 });
 
 test.each(['src/', 'scripts/', 'rails/', 'test/', 'e2e/', 'db/', 'deploy/', '.claude/', '.github/'])(
-  'een dood pad onder %s telt',
+  'a dead path under %s counts',
   async (map) => {
     expect(await doodPad(spec('goedgekeurd', [`\`${map}weg.ts\``]))).toStrictEqual([
       `docs:${SPEC}:dood-pad:${map}weg.ts`,
@@ -162,6 +162,6 @@ test.each(['src/', 'scripts/', 'rails/', 'test/', 'e2e/', 'db/', 'deploy/', '.cl
   },
 );
 
-test('een sjabloonbestand met underscore wordt niet getoetst', async () => {
+test('a template file with an underscore is not checked', async () => {
   expect(await doodPad(spec('goedgekeurd', ['`scripts/kit/weg.mjs`']), 'docs/specs/_demo.md')).toStrictEqual([]);
 });

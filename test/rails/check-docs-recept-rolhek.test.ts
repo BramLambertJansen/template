@@ -39,12 +39,17 @@ async function found(bestanden: Record<string, string | null>) {
 }
 
 const kaart = (cloud: string): string =>
-  ['# Recepten', '', '| Taak | Lokaal | Cloud |', '|---|---|---|', `| Iets | \`git status\` | ${cloud} |`, ''].join(
-    '\n',
-  );
+  [
+    '# Recepten',
+    '',
+    '| Taak | Lokaal | Cloud |',
+    '|---|---|---|',
+    `| Something | \`git status\` | ${cloud} |`,
+    '',
+  ].join('\n');
 
-describe('agent-recepten: de template zelf', () => {
-  test('agent-recepten/AC-1: geen melding op de eigen bestanden, en de kaart heeft de kerntaken', async () => {
+describe('agent-recepten: the template itself', () => {
+  test('agent-recepten/AC-1: no report on its own files, and the card has the core tasks', async () => {
     expect((await docsViolations(REPO)).filter((v) => v.key.startsWith('docs:recept-rolhek'))).toStrictEqual([]);
     // First an assertion on the card: at the base (lesson evidence) the test thus fails red, not on a read error.
     expect(existsSync(path.join(REPO, 'docs/operations/recepten.md'))).toBe(true);
@@ -62,10 +67,10 @@ describe('agent-recepten: de template zelf', () => {
   });
 });
 
-describe('agent-recepten: agentinstructies', () => {
-  test('agent-recepten/AC-2: een geweigerde vorm in een skill en in een codeblok van een agent geeft een melding', async () => {
+describe('agent-recepten: agent instructions', () => {
+  test('agent-recepten/AC-2: a refused form in a skill and in a code block of an agent gives a report', async () => {
     const fout = await found({
-      '.claude/skills/x/SKILL.md': 'Push met `git push -u origin HEAD`.\n',
+      '.claude/skills/x/SKILL.md': 'Push with `git push -u origin HEAD`.\n',
       '.claude/agents/y.md': '# Y\n\n```bash\ngit push -u origin HEAD\n```\n',
     });
     expect(fout.map((v) => v.key).sort()).toStrictEqual([
@@ -74,22 +79,22 @@ describe('agent-recepten: agentinstructies', () => {
     ]);
     expect(fout[0]?.message).toContain('the role gate refuses it: Network form');
     expect(fout.find((v) => v.key.includes('SKILL.md'))?.message).toContain('.claude/skills/x/SKILL.md:1:');
-    expect(await found({ '.claude/skills/x/SKILL.md': 'Push met `git push origin HEAD`.\n' })).toStrictEqual([]);
+    expect(await found({ '.claude/skills/x/SKILL.md': 'Push with `git push origin HEAD`.\n' })).toStrictEqual([]);
   });
 
   test.each([
     'Nooit `gh pr merge 1`.',
     '`git push -u origin HEAD` weigert het rolhek.',
-    'Regel `gh api *`.',
-    'Zie `gh pr …`.',
-    'Mergen via `pnpm pr:merge`.',
+    'Rule `gh api *`.',
+    'See `gh pr …`.',
+    'Merge through `pnpm pr:merge`.',
     'Dit is verboden:\n`git push -u origin HEAD`, ook in een branch.',
-  ])('agent-recepten/AC-3: geen melding voor %j', async (zin) => {
+  ])('agent-recepten/AC-3: no report for %j', async (zin) => {
     expect(await found({ '.claude/skills/x/SKILL.md': `${zin}\n` })).toStrictEqual([]);
   });
 
-  test('agent-recepten/AC-3: buiten de agentinstructies geen melding; een codeblok kent geen uitzondering', async () => {
-    expect(await found({ 'docs/operations/andere.md': 'Push met `git push -u origin HEAD`.\n' })).toStrictEqual([]);
+  test('agent-recepten/AC-3: outside the agent instructions no report; a code block has no exception', async () => {
+    expect(await found({ 'docs/operations/andere.md': 'Push with `git push -u origin HEAD`.\n' })).toStrictEqual([]);
     const fout = await found({ '.claude/skills/x/SKILL.md': 'Nooit dit:\n\n```bash\ngh pr merge 1\n```\n' });
     expect(fout.map((v) => v.key)).toStrictEqual(['docs:recept-rolhek:.claude/skills/x/SKILL.md:gh pr merge 1']);
   });
@@ -98,36 +103,36 @@ describe('agent-recepten: agentinstructies', () => {
     'Push met `git push -u origin HEAD` als de branch nog geen upstream heeft.\n',
     '| Taak | Vorm |\n|---|---|\n| Push | `git push -u origin HEAD` |\n| Force | nooit |\n',
     '- Push met `git push -u origin HEAD`\n- Force nooit\n',
-  ])('agent-recepten/AC-3: wel een melding voor %j', async (tekst) => {
+  ])('agent-recepten/AC-3: a report indeed for %j', async (tekst) => {
     const fout = await found({ '.claude/skills/x/SKILL.md': tekst });
     expect(fout.map((v) => v.key)).toStrictEqual([
       'docs:recept-rolhek:.claude/skills/x/SKILL.md:git push -u origin HEAD',
     ]);
   });
 
-  test('agent-recepten/AC-2: een codespan over twee regels telt als één commando; een melding per sleutel', async () => {
+  test('agent-recepten/AC-2: a code span across two lines counts as one command; one report per key', async () => {
     const fout = await found({
-      '.claude/skills/x/SKILL.md': 'Push met `git push -u\norigin HEAD`.\n\nNog eens: `git push -u origin HEAD`.\n',
+      '.claude/skills/x/SKILL.md': 'Push with `git push -u\norigin HEAD`.\n\nOnce more: `git push -u origin HEAD`.\n',
     });
     expect(fout.map((v) => v.key)).toStrictEqual([
       'docs:recept-rolhek:.claude/skills/x/SKILL.md:git push -u origin HEAD',
     ]);
-    expect(await found({ '.claude/skills/x/SKILL.md': 'Commit met `git commit\n-F <bestand>`.\n' })).toStrictEqual([]);
+    expect(await found({ '.claude/skills/x/SKILL.md': 'Commit with `git commit\n-F <bestand>`.\n' })).toStrictEqual([]);
   });
 
-  test('agent-recepten/AC-3: een kale pnpm-verwijzing in een codeblok heeft geen uitzondering', async () => {
+  test('agent-recepten/AC-3: a bare pnpm reference in a code block has no exception', async () => {
     const fout = await found({ '.claude/skills/x/SKILL.md': '```bash\npnpm pr:merge\n```\n' });
     expect(fout.map((v) => v.key)).toStrictEqual(['docs:recept-rolhek:.claude/skills/x/SKILL.md:pnpm pr:merge']);
   });
 
-  test('agent-recepten/AC-6: plaatshouders worden 1, in een vertrouwde ctx', async () => {
-    expect(await found({ '.claude/skills/x/SKILL.md': 'Merge met `pnpm pr:merge <nr>`.\n' })).toStrictEqual([]);
+  test('agent-recepten/AC-6: placeholders become 1, in a trusted ctx', async () => {
+    expect(await found({ '.claude/skills/x/SKILL.md': 'Merge with `pnpm pr:merge <nr>`.\n' })).toStrictEqual([]);
   });
 
-  test('agent-recepten/AC-6: zonder gates.json geen melding; ongeldige settings.json één melding', async () => {
-    const skill = { '.claude/skills/x/SKILL.md': 'Push met `git push -u origin HEAD`.\n' };
+  test('agent-recepten/AC-6: without gates.json no report; invalid settings.json one report', async () => {
+    const skill = { '.claude/skills/x/SKILL.md': 'Push with `git push -u origin HEAD`.\n' };
     expect(await found({ ...skill, '.claude/gates.json': null })).toStrictEqual([]);
-    const fout = await found({ ...skill, '.claude/settings.json': '{ kapot' });
+    const fout = await found({ ...skill, '.claude/settings.json': '{ broken' });
     expect(fout.map((v) => v.key)).toStrictEqual(['docs:recept-rolhek:config']);
     expect(fout[0]?.message).toBe('.claude/settings.json: no valid JSON');
     const zonderTestpaden = GATES.replace('"testpaden":', '"testpadenWeg":');
@@ -135,8 +140,8 @@ describe('agent-recepten: agentinstructies', () => {
   });
 });
 
-describe('agent-recepten: de kaart', () => {
-  test('agent-recepten/AC-4: de kaart kent geen uitzondering voor een afwijzende zin', async () => {
+describe('agent-recepten: the card', () => {
+  test('agent-recepten/AC-4: the card has no exception for a rejecting sentence', async () => {
     const fout = await found({ 'docs/operations/recepten.md': kaart('nooit `git push -u origin HEAD`') });
     expect(fout.map((v) => v.key)).toStrictEqual([
       'docs:recept-rolhek:docs/operations/recepten.md:git push -u origin HEAD',
@@ -144,7 +149,7 @@ describe('agent-recepten: de kaart', () => {
     expect(fout[0]?.message).toContain('docs/operations/recepten.md:5:');
   });
 
-  test('agent-recepten/AC-4: een vorm die permissions.deny dekt, geeft een melding', async () => {
+  test('agent-recepten/AC-4: a form that permissions.deny covers gives a report', async () => {
     const cmd = 'gh api "repos/{owner}/{repo}/commits/<sha>/check-runs" --jq .total_count';
     const fout = await found({ 'docs/operations/recepten.md': kaart(`\`${cmd}\``) });
     expect(fout.map((v) => v.message)).toStrictEqual([
@@ -152,7 +157,7 @@ describe('agent-recepten: de kaart', () => {
     ]);
   });
 
-  test('agent-recepten/AC-5: een endpoint met {owner} zonder aanhalingstekens geeft een melding', async () => {
+  test('agent-recepten/AC-5: an endpoint with {owner} without quotes gives a report', async () => {
     const kaal = "gh api repos/{owner}/{repo}/pulls/<nr>/comments --jq '.[].id'";
     const fout = await found({ 'docs/operations/recepten.md': kaart(`\`${kaal}\``) });
     expect(fout.map((v) => v.message)).toStrictEqual([
@@ -163,7 +168,7 @@ describe('agent-recepten: de kaart', () => {
       "gh api 'repos/{owner}/{repo}/pulls/<nr>/comments' --jq '.[].id'",
     ])
       expect(await found({ 'docs/operations/recepten.md': kaart(`\`${aangehaald}\``) })).toStrictEqual([]);
-    expect((await found({ '.claude/skills/x/SKILL.md': `Lees \`${kaal}\`.\n` })).map((v) => v.message)).toStrictEqual([
+    expect((await found({ '.claude/skills/x/SKILL.md': `Read \`${kaal}\`.\n` })).map((v) => v.message)).toStrictEqual([
       `.claude/skills/x/SKILL.md:1: \`${kaal}\`: put an endpoint with {owner} or {repo} in quotes, otherwise gh api runs in the sandbox and returns 401`,
     ]);
   });

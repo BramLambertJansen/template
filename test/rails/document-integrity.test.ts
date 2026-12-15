@@ -6,7 +6,7 @@ afterEach(opruimen);
 const adr = (number: string, status = 'voorgesteld') => `# ${number} — Test\n\nStatus: ${status}\n`;
 const fixture = () => maakRepo({ specs: [], mandaat: [], roadmap: [] });
 
-test('check-docs telt actieve en gearchiveerde nummers samen', async () => {
+test('check-docs counts active and archived numbers together', async () => {
   const f = fixture();
   write(f.root, 'docs/adr/0060-first.md', adr('0060'));
   write(f.root, 'docs/adr/archief/0060-second.md', adr('0060'));
@@ -14,7 +14,7 @@ test('check-docs telt actieve en gearchiveerde nummers samen', async () => {
   expect((await docsViolations(f.root)).some(({ key }) => key.includes('adr:0060:dubbel'))).toBe(true);
 });
 
-test('de historische 0039-uitzondering dekt geen derde ADR', async () => {
+test('the historical 0039 exception covers no third ADR', async () => {
   const f = fixture();
   for (const name of ['lokale-gate-hergebruik', 'stack-provider-neutraal-en-toolchain', 'extra'])
     write(f.root, `docs/adr/0039-${name}.md`, adr('0039'));
@@ -23,7 +23,7 @@ test('de historische 0039-uitzondering dekt geen derde ADR', async () => {
 });
 
 test.each(['1. OV-1 ⚠ open', '2) OV-1 ⚠ open', '+ OV-1 ⚠ open'])(
-  'een goedgekeurde spec heeft ook geen open vraag in lijstvorm %s',
+  'an approved spec also has no open question in list form %s',
   async (item) => {
     const f = fixture();
     write(
@@ -36,7 +36,7 @@ test.each(['1. OV-1 ⚠ open', '2) OV-1 ⚠ open', '+ OV-1 ⚠ open'])(
   },
 );
 
-test('bronvoorbeelden verwijzen naar het exacte repositorypad', async () => {
+test('source examples refer to the exact repository path', async () => {
   const f = fixture();
   write(f.root, 'test/copies/src/api/example.ts', 'export {};');
   write(f.root, 'docs/specs/test.md', 'status: voorstel\n\n## Kopieer de vorm van\n\n`src/api/example.ts`\n');
@@ -52,7 +52,7 @@ test.each([
   'docs/adr/00600-second.md',
   'docs/adr/archief/060-second.md',
   'docs/adr/notes.md',
-])('check-docs weigert een ADR-bestand buiten het patroon NNNN-slug.md: %s', async (file) => {
+])('check-docs refuses an ADR file outside the pattern NNNN-slug.md: %s', async (file) => {
   const f = fixture();
   write(f.root, file, adr('0060'));
   git(f.root, ['add', '.']);
@@ -60,7 +60,7 @@ test.each([
 });
 
 test.each(['docs/adr/README.md', 'docs/adr/_template.md', 'docs/adr/archief/README.md', 'docs/adr/0060-goed.md'])(
-  'README, sjablonen en goede namen zijn geen naamfout: %s',
+  'README, templates and good names are no name error: %s',
   async (file) => {
     const f = fixture();
     write(f.root, file, adr('0060'));

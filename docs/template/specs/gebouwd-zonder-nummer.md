@@ -207,7 +207,7 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
   `andere/<namespace>/AC-n` or an id in a non-test file does not count. A cross-reference `andere-spec/AC-n` in the spec is
   not an own AC. Test: `test/rails/ac-dekking.test.ts`
 - **gebouwd-zonder-nummer/AC-17** — Given a spec with status line `status: gebouwd`, `status: gebouwd # #12` or
-  `status: gebouwd # ander commentaar`, when `eigenaarStatus`, `documentInfo`, `check:docs`, `check:roadmap` and
+  `status: gebouwd # another comment`, when `eigenaarStatus`, `documentInfo`, `check:docs`, `check:roadmap` and
   `feiten specs` read it, then its owner status is `goedgekeurd` and its state the derived one (AC-16), also in
   `docs/specs/`; if that line is unchanged on the merge-base, no check gives a new violation. The marker
   `(nog niet gebouwd)` on an AC that was already on the merge-base does not change the derivation: with a test built, without not.

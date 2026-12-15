@@ -17,8 +17,8 @@ function cacheStappen(tekst: string): string[] {
   return [...tekst.matchAll(/uses: actions\/cache[@/][^\n]*\n((?: {8,}[^\n]*\n)*)/g)].map((m) => m[1] ?? '');
 }
 
-describe('ADR 0096: alleen de pnpm-store in de cache', () => {
-  test('ADR 0096: elke pnpm install in ci.yml volgt direct op de store-cache', () => {
+describe('ADR 0096: only the pnpm store in the cache', () => {
+  test('ADR 0096: every pnpm install in ci.yml directly follows the store cache', () => {
     const installs = [...CI.matchAll(/^ {6}- run: pnpm install --frozen-lockfile$/gm)];
     expect(installs.length).toBeGreaterThanOrEqual(4);
     for (const install of installs) {
@@ -29,7 +29,7 @@ describe('ADR 0096: alleen de pnpm-store in de cache', () => {
     }
   });
 
-  test('ADR 0096: elke cachestap bewaart alleen de store, met de lockfile in de sleutel', () => {
+  test('ADR 0096: every cache step keeps only the store, with the lockfile in the key', () => {
     const stappen = WORKFLOWS.flatMap((w) => cacheStappen(w.tekst));
     expect(stappen.length).toBeGreaterThanOrEqual(4);
     for (const stap of stappen) {
@@ -41,7 +41,7 @@ describe('ADR 0096: alleen de pnpm-store in de cache', () => {
     }
   });
 
-  test('ADR 0096: geen andere cache-action of ingebouwde cache van een setup-action', () => {
+  test('ADR 0096: no other cache action or built-in cache of a setup action', () => {
     for (const { tekst } of WORKFLOWS) {
       expectAbsent(tekst, /uses: actions\/cache\/(save|restore)@|^\s+cache(-dependency-path)?:/m, {
         recognizes: ['      - uses: actions/cache/save@abc', '          cache: pnpm'],
@@ -50,14 +50,14 @@ describe('ADR 0096: alleen de pnpm-store in de cache', () => {
     }
   });
 
-  test('ADR 0096: de store-stap vraagt het pad aan pnpm en zet het als output', () => {
+  test('ADR 0096: the store step asks pnpm for the path and sets it as output', () => {
     expect(CI).toContain(
       '      - id: pnpm-store\n        run: echo "pad=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"\n',
     );
   });
 });
 
-test('osv-scanner: de concurrency-groep bevat het event, zodat push en schema elkaar niet afbreken', () => {
+test('osv-scanner: the concurrency group holds the event, so that push and schedule do not abort each other', () => {
   const osv = WORKFLOWS.find((w) => w.naam === 'osv.yml')?.tekst ?? '';
   expect(osv).toMatch(/^ {2}group: osv-\$\{\{ github\.event_name \}\}-/m);
 });

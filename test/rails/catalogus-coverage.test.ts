@@ -21,7 +21,7 @@ function fixture(component: string, page: string, barrel = '') {
 const BADGE = 'export function Badge() { return <span>Badge</span>; }';
 const IMPORT = "import { Badge } from '../../../core/web/ui/badge.tsx';\n";
 
-test('een UI-component zonder barrel-export wordt toch ontdekt', () => {
+test('a UI component without a barrel export is still discovered', () => {
   const root = fixture(BADGE, 'export function DesignSystemPage() { return <div />; }');
   expect(catalogusFouten(root)).toContainEqual(expect.stringContaining('Badge:'));
   expect(componenten(root)).toMatchObject([
@@ -37,12 +37,12 @@ test.each([
   'export function DesignSystemPage() { function Unused() { return <Badge />; } return <div />; }',
   'export function DesignSystemPage() { const unused = <Badge />; return <div />; }',
   'export function DesignSystemPage() { return <div>{false && <Badge />}</div>; }',
-])('een titel, commentaar, string of onbereikbaar voorbeeld telt niet: %s', (page) => {
+])('a title, comment, string or unreachable example does not count: %s', (page) => {
   const root = fixture(BADGE, IMPORT + page, "export { Badge } from '#core/web/ui/badge.tsx';");
   expect(catalogusFouten(root)).toContainEqual(expect.stringContaining('Badge:'));
 });
 
-test('een bereikbaar voorbeeld met importalias en doorgegeven JSX telt', () => {
+test('a reachable example with an import alias and passed JSX counts', () => {
   const root = fixture(
     BADGE,
     "import { Badge as Example } from '../../../core/web/ui/badge.tsx'; function Demo() { return <Example />; } export function DesignSystemPage() { const preview = <Demo />; return <div>{preview}</div>; }",
@@ -57,12 +57,12 @@ test.each([
   'export default function() { return <span>Badge</span>; }',
   'export default () => <span>Badge</span>;',
   'export class Badge { render() { return <span>Badge</span>; } }',
-])('functie- en arrowexports worden automatisch geïndexeerd: %s', (component) => {
+])('function and arrow exports are indexed automatically: %s', (component) => {
   const root = fixture(component, 'export function DesignSystemPage() { return <div />; }');
   expect(catalogusFouten(root)).toContainEqual(expect.stringContaining('Badge:'));
 });
 
-test('een nieuw variantveld wordt herkend zonder vooraf bekende veldnaam', () => {
+test('a new variant field is recognized without a field name known in advance', () => {
   const root = fixture(
     "type Emphasis = 'quiet' | 'strong'; export function Badge({ emphasis = 'quiet' }: { emphasis?: Emphasis }) { return <span>{emphasis}</span>; }",
     IMPORT + 'export function DesignSystemPage() { return <Badge />; }',
@@ -74,7 +74,7 @@ test('een nieuw variantveld wordt herkend zonder vooraf bekende veldnaam', () =>
   expect(catalogusFouten(root)).toContainEqual(expect.stringContaining('emphasis="strong"'));
 });
 
-test('publieke UI-hookmethoden vereisen een bereikbaar gebruiksvoorbeeld', () => {
+test('public UI hook methods require a reachable usage example', () => {
   const root = fixture(
     BADGE +
       ' export function useNotification(): { success: () => void; error: () => void } { return { success() {}, error() {} }; }',
@@ -85,7 +85,7 @@ test('publieke UI-hookmethoden vereisen een bereikbaar gebruiksvoorbeeld', () =>
   expect(catalogusFouten(root)).toStrictEqual(['useNotification: reachable example for .error() missing']);
 });
 
-test('alle varianten in echte voorbeelden maken de rail groen', () => {
+test('all variants in real examples make the rail green', () => {
   const root = fixture(
     "export function Badge({ tone = 'info' }: { tone?: 'info' | 'error' }) { return <span>{tone}</span>; }",
     IMPORT + 'export function DesignSystemPage() { return <div><Badge /><Badge tone="error" /></div>; }',
@@ -94,7 +94,7 @@ test('alle varianten in echte voorbeelden maken de rail groen', () => {
   expect(catalogusFouten(root)).toStrictEqual([]);
 });
 
-test('namespaced UI-elementen worden geïndexeerd met hun echte importpad', () => {
+test('namespaced UI elements are indexed with their real import path', () => {
   const root = fixture(
     'export const Badge = { Label: () => <span>Badge</span> };',
     IMPORT + 'export function DesignSystemPage() { return <Badge.Label />; }',
@@ -104,7 +104,7 @@ test('namespaced UI-elementen worden geïndexeerd met hun echte importpad', () =
   expect(catalogusFouten(root)).toStrictEqual([]);
 });
 
-test('een ongebruikte class-methode maskeert geen ontbrekend voorbeeld', () => {
+test('an unused class method does not mask a missing example', () => {
   const root = fixture(
     BADGE + ' export class Display { render() { return <div />; } static unused() { return <Badge />; } }',
     "import { Display } from '../../../core/web/ui/badge.tsx'; export function DesignSystemPage() { return <Display />; }",
@@ -115,7 +115,7 @@ test('een ongebruikte class-methode maskeert geen ontbrekend voorbeeld', () => {
   ]);
 });
 
-test('een nieuwe componentvariant vereist een daadwerkelijk voorbeeld', () => {
+test('a new component variant requires an actual example', () => {
   const root = fixture(
     "export function Badge({ tone = 'info' }: { tone?: 'info' | 'error' }) { return <span>{tone}</span>; }",
     IMPORT + 'export function DesignSystemPage() { return <Badge />; }',

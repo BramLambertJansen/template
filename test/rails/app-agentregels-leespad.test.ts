@@ -34,7 +34,7 @@ function repo(basis: Record<string, string>, nu: Record<string, string> = {}): s
   git(dir, 'init', '-q');
   schrijf(dir, { 'package.json': '{}\n', ...basis });
   git(dir, 'add', '-A');
-  git(dir, 'commit', '-qm', 'basis');
+  git(dir, 'commit', '-qm', 'base');
   git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
   schrijf(dir, nu);
   git(dir, 'add', '-A');
@@ -82,8 +82,8 @@ function buitenCodeblok(tekst: string): string[] {
   });
 }
 
-describe('app-agentregels/AC-5 CLAUDE.md importeert docs/app.md', () => {
-  test('app-agentregels/AC-5: CLAUDE.md heeft de regel @docs/app.md buiten een codeblok, direct onder @AGENTS.md', () => {
+describe('app-agentregels/AC-5 CLAUDE.md imports docs/app.md', () => {
+  test('app-agentregels/AC-5: CLAUDE.md has the line @docs/app.md outside a code block, right below @AGENTS.md', () => {
     const buiten = buitenCodeblok(readFileSync(path.join(root, 'CLAUDE.md'), 'utf8'));
 
     expect(buiten).toContain('@docs/app.md');
@@ -91,8 +91,8 @@ describe('app-agentregels/AC-5 CLAUDE.md importeert docs/app.md', () => {
   });
 });
 
-describe('app-agentregels/AC-5 leespad telt docs/app.md mee', { timeout: 60_000 }, () => {
-  test('app-agentregels/AC-5: SCENARIOS noemt docs/app.md in elk scenario met CLAUDE.md en in geen ander', () => {
+describe('app-agentregels/AC-5 leespad counts docs/app.md along', { timeout: 60_000 }, () => {
+  test('app-agentregels/AC-5: SCENARIOS names docs/app.md in every scenario with CLAUDE.md and in no other', () => {
     const metClaude = Object.entries(SCENARIOS).filter(([, paden]) => paden.includes('CLAUDE.md'));
     const metApp = Object.entries(SCENARIOS).filter(([, paden]) => paden.includes('docs/app.md'));
 
@@ -100,7 +100,7 @@ describe('app-agentregels/AC-5 leespad telt docs/app.md mee', { timeout: 60_000 
     expect(metApp.map(([naam]) => naam)).toStrictEqual(['nieuwe-feature', 'lichte-fix']);
   });
 
-  test('app-agentregels/AC-5: de CLI telt de bytes van docs/app.md in nieuwe-feature en lichte-fix en niet in review', () => {
+  test('app-agentregels/AC-5: the CLI counts the bytes of docs/app.md in nieuwe-feature and lichte-fix and not in review', () => {
     const basis = { 'AGENTS.md': 'a'.repeat(100), 'CLAUDE.md': 'c'.repeat(10), 'docs/dod.md': 'd'.repeat(30) };
     // é counts two bytes: 1 + 2 + 1 = 4 characters, 5 bytes per line.
     const app = 'aé\n\n'.repeat(7);
@@ -112,7 +112,7 @@ describe('app-agentregels/AC-5 leespad telt docs/app.md mee', { timeout: 60_000 
     expect(met).toStrictEqual({ 'nieuwe-feature': 140 + 35, 'lichte-fix': 110 + 35, review: 30 });
   });
 
-  test("app-agentregels/AC-5: zonder docs/app.md staat het in ontbreekt van de twee scenario's, niet van review", () => {
+  test('app-agentregels/AC-5: without docs/app.md it is in ontbreekt of the two scenarios, not of review', () => {
     const r = leespad(repo({ 'AGENTS.md': 'a' }), ['--json']);
     expect(r.status, r.stderr).toBe(0);
     const data: unknown = JSON.parse(r.stdout);
@@ -123,19 +123,19 @@ describe('app-agentregels/AC-5 leespad telt docs/app.md mee', { timeout: 60_000 
   });
 });
 
-describe('app-agentregels/AC-5 de soort app: 60 regels, alleen een melding', { timeout: 60_000 }, () => {
+describe('app-agentregels/AC-5 the kind app: 60 lines, only a notice', { timeout: 60_000 }, () => {
   test.each([
-    ['een basis van 60 regels', { 'docs/app.md': regels(60) }],
-    ['een basis van 3 regels (de stub)', { 'docs/app.md': regels(3) }],
-    ['een basis zonder het bestand', {}],
-  ])('app-agentregels/AC-5: 61 regels tegenover %s geeft de melding en exit 0', (_naam, basis) => {
+    ['a base of 60 lines', { 'docs/app.md': regels(60) }],
+    ['a base of 3 lines (the stub)', { 'docs/app.md': regels(3) }],
+    ['a base without the file', {}],
+  ])('app-agentregels/AC-5: 61 lines against %s gives the notice and exit 0', (_naam, basis) => {
     const r = leespad(repo(basis, { 'docs/app.md': regels(61) }));
 
     expect(r.status, r.stderr).toBe(0);
     expect(r.stdout.split('\n')).toContain(LET_OP);
   });
 
-  test('app-agentregels/AC-5: 60 regels geeft de melding niet', () => {
+  test('app-agentregels/AC-5: 60 lines does not give the notice', () => {
     const r = leespad(repo({ 'docs/app.md': regels(3) }, { 'docs/app.md': regels(60) }));
 
     expect(r.status, r.stderr).toBe(0);
@@ -144,7 +144,7 @@ describe('app-agentregels/AC-5 de soort app: 60 regels, alleen een melding', { t
     expect(r.stdout.split('\n')).toContain('app: 1, target value 60 regels');
   });
 
-  test('app-agentregels/AC-5: --json geeft de soort app met streefwaarde 60 regels en het aantal erboven', () => {
+  test('app-agentregels/AC-5: --json gives the kind app with target value 60 lines and the number above it', () => {
     const r = leespad(repo({}, { 'docs/app.md': regels(61) }), ['--json']);
     expect(r.status, r.stderr).toBe(0);
     const data: unknown = JSON.parse(r.stdout);
@@ -159,7 +159,7 @@ describe('app-agentregels/AC-5 de soort app: 60 regels, alleen een melding', { t
     expect(veld(data, 'letOp')).toStrictEqual([LET_OP]);
   });
 
-  test('app-agentregels/AC-5: alleen docs/app.md telt als soort app, geen ander bestand met die naam', () => {
+  test('app-agentregels/AC-5: only docs/app.md counts as kind app, no other file with that name', () => {
     const r = leespad(repo({}, { 'docs/operations/app.md': regels(61), 'docs/app.md.bak': regels(61) }), ['--json']);
     expect(r.status, r.stderr).toBe(0);
 

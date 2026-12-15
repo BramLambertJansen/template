@@ -52,7 +52,7 @@ function fixture(): string {
   return root;
 }
 
-test('een oudere vertrouwde template-merge mag de geïnstalleerde core niet terugzetten', () => {
+test('an older trusted template merge may not roll back the installed core', () => {
   const root = fixture();
   git(root, 'merge', '-q', '--no-commit', '--no-ff', 'old-template');
   git(root, 'restore', '--source=old-template', '--staged', '--worktree', '--', 'src/core');
@@ -62,7 +62,7 @@ test('een oudere vertrouwde template-merge mag de geïnstalleerde core niet teru
   expect(coreFouten(root, REFS).some((error) => error.includes('older core'))).toBe(true);
 });
 
-test('omgedraaide merge-ouders mogen een nieuwere core niet overschrijven', () => {
+test('swapped merge parents may not overwrite a newer core', () => {
   const root = fixture();
   git(root, 'switch', '-qc', 'reverse', 'old-template');
   git(root, 'merge', '-q', '--no-edit', '--no-ff', '-s', 'ours', 'main');
@@ -71,7 +71,7 @@ test('omgedraaide merge-ouders mogen een nieuwere core niet overschrijven', () =
   expect(coreFouten(root, REFS).some((error) => error.includes('older core'))).toBe(true);
 });
 
-test('een oude template-merge die de nieuwere core behoudt blijft toegestaan', () => {
+test('an old template merge that keeps the newer core stays allowed', () => {
   const root = fixture();
   git(root, 'merge', '-q', '--no-edit', 'old-template');
 
@@ -80,7 +80,7 @@ test('een oude template-merge die de nieuwere core behoudt blijft toegestaan', (
   expect(readFileSync(path.join(root, 'src/web/app.ts'), 'utf8')).toContain('42');
 });
 
-test('een echte nieuwere core-update behoudt app-code en blijft toegestaan', () => {
+test('a real newer core update keeps app code and stays allowed', () => {
   const root = fixture();
   git(root, 'switch', '-q', 'template');
   write(root, 'src/core/version.ts', 'export const version = 3;\n');
@@ -93,13 +93,13 @@ test('een echte nieuwere core-update behoudt app-code en blijft toegestaan', () 
   expect(readFileSync(path.join(root, 'src/web/app.ts'), 'utf8')).toContain('42');
 });
 
-test('een update zonder core-wijzigingen blijft toegestaan', () => {
+test('an update without core changes stays allowed', () => {
   const root = fixture();
   git(root, 'merge', '-q', '--no-edit', 'template');
   expect(coreFouten(root, REFS)).toStrictEqual([]);
 });
 
-test('ook een downgrade van de branch terug naar oudere app-main wordt geweigerd', () => {
+test('a downgrade of the branch back to an older app main is refused too', () => {
   const root = fixture();
   git(root, 'switch', '-q', 'template');
   write(root, 'src/core/version.ts', 'export const version = 3;\n');

@@ -19,13 +19,13 @@ interface Melding {
 async function roadmapMeldingenFunctie(): Promise<unknown> {
   const geladen: unknown = await import(/* @vite-ignore */ ROADMAP_MODULE);
   if (typeof geladen !== 'object' || geladen === null || !('roadmapMeldingen' in geladen))
-    throw new Error('check-roadmap.mjs exporteert roadmapMeldingen niet');
+    throw new Error('check-roadmap.mjs does not export roadmapMeldingen');
   const waarde: unknown = Reflect.get(geladen, 'roadmapMeldingen');
   return waarde;
 }
 
 function alsMeldingen(resultaat: unknown): Melding[] {
-  if (!Array.isArray(resultaat)) throw new Error('geen lijst van meldingen');
+  if (!Array.isArray(resultaat)) throw new Error('not a list of messages');
   const lijst: unknown[] = resultaat;
   return lijst.map((item) => {
     if (
@@ -37,7 +37,7 @@ function alsMeldingen(resultaat: unknown): Melding[] {
       typeof item.message === 'string'
     )
       return { key: item.key, message: item.message };
-    throw new Error('geen { key, message }');
+    throw new Error('not a { key, message }');
   });
 }
 
@@ -57,14 +57,14 @@ function leesMap(dir: string): { lees: (pad: string) => string | null; bestanden
 function leesTestpaden(): string[] {
   const json: unknown = JSON.parse(readFileSync(path.join(REPO, '.claude/gates.json'), 'utf8'));
   if (typeof json !== 'object' || json === null || !('testpaden' in json) || !Array.isArray(json.testpaden))
-    throw new Error('gates.json zonder testpaden');
+    throw new Error('gates.json without testpaden');
   const lijst: unknown[] = json.testpaden;
   return lijst.map(String);
 }
 
 async function meldingenVoor(geval: string): Promise<Melding[]> {
   const functie = await roadmapMeldingenFunctie();
-  if (typeof functie !== 'function') throw new Error('roadmapMeldingen is geen functie');
+  if (typeof functie !== 'function') throw new Error('roadmapMeldingen is not a function');
   const basis = leesMap(path.join(FIXTURES, geval, 'basis'));
   const head = { ...leesMap(path.join(FIXTURES, geval, 'head')), hernoemd: {} };
   const resultaat: unknown = await Reflect.apply(functie, undefined, [
@@ -83,66 +83,66 @@ const GEEN: string[] = [];
 //   roadmap:structuur               base had ## Nu, head did not ("structuur verwijderd")
 // <regel> is the line number (1-based) of the item or the prose line in the head roadmap.
 const matrix: [geval: string, regel: string, verwacht: string[]][] = [
-  ['structuur-schoon', 'R1 (afgevinkte items tellen niet) + R2 vervolgregel + R3 geen datum', GEEN],
-  ['structuur-nieuw-ingevoerd', 'activering: basis zonder structuur, bestaande items', GEEN],
+  ['structuur-schoon', 'R1 (checked items do not count) + R2 continuation line + R3 no date', GEEN],
+  ['structuur-nieuw-ingevoerd', 'activation: base without structure, existing items', GEEN],
   ['nu-te-veel-open', 'R1', ['roadmap:nu-open']],
-  ['nu-ingesprongen-open', 'R1 (ingesprongen open item na lege regel telt mee: 3 + 1)', ['roadmap:nu-open']],
+  ['nu-ingesprongen-open', 'R1 (an indented open item after an empty line counts: 3 + 1)', ['roadmap:nu-open']],
   ['geparkeerd-zonder-terug-als', 'R2', ['roadmap:geparkeerd:14']],
-  ['geparkeerd-terug-als-leeg', 'R2 (lege tekst na terug als:)', ['roadmap:geparkeerd:14']],
+  ['geparkeerd-terug-als-leeg', 'R2 (empty text after terug als:)', ['roadmap:geparkeerd:14']],
   ['stand-proza', 'R3', ['roadmap:stand:5']],
-  ['stand-proza-kleine-letters', 'R3 (hoofdletterongevoelig)', ['roadmap:stand:5']],
+  ['stand-proza-kleine-letters', 'R3 (case-insensitive)', ['roadmap:stand:5']],
   ['nieuw-item-zonder-aanleiding', 'R4 (Volgende)', ['roadmap:aanleiding:10']],
   ['nieuw-item-in-nu-zonder-aanleiding', 'R4 (Nu)', ['roadmap:aanleiding:6']],
-  ['nieuw-item-aanleiding-zonder-verwijzing', 'R4 (aanleiding zonder #, pad of meting)', ['roadmap:aanleiding:10']],
-  ['nieuw-item-aanleiding-pad-bestaat-niet', 'R4 (pad bestaat niet in head)', ['roadmap:aanleiding:10']],
-  ['nieuw-item-aanleiding-pr', 'R4 (#nummer)', GEEN],
-  ['nieuw-item-aanleiding-meting', 'R4 (woord meting)', GEEN],
-  ['nieuw-item-aanleiding-vervolgregel', 'R4 (aanleiding op vervolgregel)', GEEN],
-  ['nieuw-item-aanleiding-pad', 'R4 (bestaand pad tussen backticks)', GEEN],
-  ['nieuw-item-geparkeerd-geen-aanleiding-nodig', 'R4 geldt niet onder Geparkeerd', GEEN],
-  ['verplaatst-item-geen-aanleiding-nodig', 'R4 geldt niet voor bestaande, verplaatste items', GEEN],
-  ['structuur-verwijderd', 'basis had ## Nu, head niet', ['roadmap:structuur']],
-  ['kop-ontbreekt', 'vereiste kop Besluiten ontbreekt', ['roadmap:kop:Besluiten']],
-  ['kop-ontbreekt-geparkeerd', 'vereiste kop Geparkeerd ontbreekt', ['roadmap:kop:Geparkeerd']],
+  ['nieuw-item-aanleiding-zonder-verwijzing', 'R4 (aanleiding without #, path or metrics)', ['roadmap:aanleiding:10']],
+  ['nieuw-item-aanleiding-pad-bestaat-niet', 'R4 (path does not exist in head)', ['roadmap:aanleiding:10']],
+  ['nieuw-item-aanleiding-pr', 'R4 (#number)', GEEN],
+  ['nieuw-item-aanleiding-meting', 'R4 (word meting)', GEEN],
+  ['nieuw-item-aanleiding-vervolgregel', 'R4 (aanleiding on a continuation line)', GEEN],
+  ['nieuw-item-aanleiding-pad', 'R4 (existing path between backticks)', GEEN],
+  ['nieuw-item-geparkeerd-geen-aanleiding-nodig', 'R4 does not apply under Geparkeerd', GEEN],
+  ['verplaatst-item-geen-aanleiding-nodig', 'R4 does not apply to existing, moved items', GEEN],
+  ['structuur-verwijderd', 'base had ## Nu, head did not', ['roadmap:structuur']],
+  ['kop-ontbreekt', 'required heading Besluiten is missing', ['roadmap:kop:Besluiten']],
+  ['kop-ontbreekt-geparkeerd', 'required heading Geparkeerd is missing', ['roadmap:kop:Geparkeerd']],
 ];
 
-describe('roadmapMeldingen: structuurregels', () => {
+describe('roadmapMeldingen: structure rules', () => {
   test.each(matrix)('%s (%s)', async (geval, _regel, verwacht) => {
     expect((await meldingenVoor(geval)).map((melding) => melding.key)).toStrictEqual(verwacht);
   });
 });
 
-describe('roadmapMeldingen: structuur, meldteksten', () => {
-  test('te veel open items noemt het maximum en het aantal', async () => {
+describe('roadmapMeldingen: structure, message texts', () => {
+  test('too many open items names the maximum and the count', async () => {
     const [melding] = await meldingenVoor('nu-te-veel-open');
     expect(melding?.message).toContain('docs/roadmap.md');
     expect(melding?.message).toMatch(/\b3\b.*\b4\b|\b4\b.*\b3\b/);
   });
 
-  test('geparkeerd item noemt regel en "terug als:"', async () => {
+  test('a parked item names the line and "terug als:"', async () => {
     const [melding] = await meldingenVoor('geparkeerd-zonder-terug-als');
     expect(melding?.message).toContain('docs/roadmap.md:14');
     expect(melding?.message).toContain('terug als:');
   });
 
-  test('statusproza noemt regel en "Stand"', async () => {
+  test('status prose names the line and "state"', async () => {
     const [melding] = await meldingenVoor('stand-proza');
     expect(melding?.message).toContain('docs/roadmap.md:5');
     expect(melding?.message).toMatch(/state/i);
   });
 
-  test('nieuw item zonder aanleiding noemt regel en "aanleiding:"', async () => {
+  test('a new item without a trigger names the line and "aanleiding:"', async () => {
     const [melding] = await meldingenVoor('nieuw-item-zonder-aanleiding');
     expect(melding?.message).toContain('docs/roadmap.md:10');
     expect(melding?.message).toContain('aanleiding:');
   });
 
-  test('ontbrekende kop noemt de kop', async () => {
+  test('a missing heading names the heading', async () => {
     const [melding] = await meldingenVoor('kop-ontbreekt');
     expect(melding?.message).toContain('## Besluiten');
   });
 
-  test('verwijderde structuur noemt "structuur verwijderd"', async () => {
+  test('removed structure names "structure removed"', async () => {
     const [melding] = await meldingenVoor('structuur-verwijderd');
     expect(melding?.message).toContain('structure removed');
   });

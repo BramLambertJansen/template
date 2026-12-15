@@ -14,7 +14,7 @@ import { NIEUW_ALTIJD_VRAGEN, nieuw } from './padtabel-kit';
 // Temporary git repos, otherwise clean (the fixture has no other violation). `README.md` in the directory is not a
 // fragment. The spec leaves the exact text of a reason open; the test checks the key word and that each reason is its
 // own report.
-const REPOSITORY = 'acme/sjabloon';
+const REPOSITORY = 'acme/template';
 const MAP = 'docs/template-changelog.d';
 const SLEUTEL = 'docs:changelog-fragment:';
 const dirs: string[] = [];
@@ -65,35 +65,35 @@ async function fragmentMeldingen(opzet: {
 }
 
 const fragment = (soort: string, rest: string): string => `---\nsoort: ${soort}\n---\n\n${rest}`;
-const GELDIG = fragment('toegevoegd', '- Een wijziging, met spec en pad.\n');
-const MET_UPDATE = fragment('gewijzigd', '- Een wijziging.\n\n### Bij een update\n\n- Doe dit in de app.\n');
+const GELDIG = fragment('toegevoegd', '- A change, with spec and path.\n');
+const MET_UPDATE = fragment('gewijzigd', '- A change.\n\n### Bij een update\n\n- Do this in the app.\n');
 
-describe('template-release/AC-1: een geldig fragment is groen', () => {
+describe('template-release/AC-1: a valid fragment is green', () => {
   test.each(['toegevoegd', 'gewijzigd', 'opgelost', 'verwijderd', 'documentatie'])(
-    'template-release/AC-1: soort %s',
+    'template-release/AC-1: kind %s',
     async (soort) => {
       const meldingen = await fragmentMeldingen({
         template: false,
-        fragmenten: { 'docs-spec-template-release.md': fragment(soort, '- Een wijziging.\n') },
+        fragmenten: { 'docs-spec-template-release.md': fragment(soort, '- A change.\n') },
       });
 
       expect(meldingen).toStrictEqual([]);
     },
   );
 
-  test('template-release/AC-1: een fragment met "### Bij een update" en een lijstitem eronder, in de template en in een app', async () => {
+  test('template-release/AC-1: a fragment with "### Bij een update" and a list item below it, in the template and in an app', async () => {
     const fragmenten = { 'chore-template-release-0-3-0.md': MET_UPDATE, 'docs-spec-template-release-2.md': GELDIG };
 
     expect(await fragmentMeldingen({ template: true, fragmenten })).toStrictEqual([]);
     expect(await fragmentMeldingen({ template: false, fragmenten })).toStrictEqual([]);
   });
 
-  test('template-release/AC-1: README.md in de map wordt niet als fragment getoetst', async () => {
+  test('template-release/AC-1: README.md in the directory is not checked as a fragment', async () => {
     const meldingen = await fragmentMeldingen({
       template: false,
       fragmenten: {
-        'README.md': '# Fragmenten\n\nGeen front matter en geen soort; dit is uitleg.\n',
-        'een.md': GELDIG,
+        'README.md': '# Fragments\n\nNo front matter and no kind; this is an explanation.\n',
+        'one.md': GELDIG,
       },
     });
 
@@ -101,61 +101,61 @@ describe('template-release/AC-1: een geldig fragment is groen', () => {
   });
 });
 
-describe('template-release/AC-1: een ongeldig fragment is rood met docs:changelog-fragment:<bestand> en de reden', () => {
+describe('template-release/AC-1: an invalid fragment is red with docs:changelog-fragment:<bestand> and the reason', () => {
   test.each([
-    { naam: 'zonder soort (geen front matter)', bestand: 'kaal.md', tekst: '- Een wijziging.\n', reden: /kind/ },
+    { naam: 'without a kind (no front matter)', bestand: 'bare.md', tekst: '- A change.\n', reden: /kind/ },
     {
-      naam: 'met een onbekende soort',
-      bestand: 'onbekend.md',
-      tekst: fragment('nieuw', '- Een wijziging.\n'),
+      naam: 'with an unknown kind',
+      bestand: 'unknown.md',
+      tekst: fragment('new', '- A change.\n'),
       reden: /kind/,
     },
     {
-      naam: 'met een lege soort',
-      bestand: 'leeg-soort.md',
-      tekst: '---\nsoort:\n---\n\n- Een wijziging.\n',
-      reden: /soort/,
+      naam: 'with an empty kind',
+      bestand: 'empty-kind.md',
+      tekst: '---\nsoort:\n---\n\n- A change.\n',
+      reden: /kind/,
     },
     {
-      naam: 'zonder lijstitem',
-      bestand: 'zonder-lijst.md',
-      tekst: fragment('opgelost', 'Alleen een alinea.\n'),
+      naam: 'without a list item',
+      bestand: 'without-list.md',
+      tekst: fragment('opgelost', 'Only a paragraph.\n'),
       reden: /list item/,
     },
     {
-      naam: 'helemaal zonder inhoud',
-      bestand: 'zonder-inhoud.md',
+      naam: 'without any content',
+      bestand: 'without-content.md',
       tekst: '---\nsoort: opgelost\n---\n',
       reden: /list item/,
     },
     {
-      naam: 'met een andere ###-kop dan "Bij een update"',
-      bestand: 'andere-kop.md',
-      tekst: fragment('toegevoegd', '- Een wijziging.\n\n### Toegevoegd\n\n- Nog een.\n'),
-      reden: /kop/,
+      naam: 'with a ### heading other than "Bij een update"',
+      bestand: 'other-heading.md',
+      tekst: fragment('toegevoegd', '- A change.\n\n### Added\n\n- One more.\n'),
+      reden: /heading/,
     },
     {
-      naam: 'met een ##-kop',
-      bestand: 'grote-kop.md',
-      tekst: fragment('toegevoegd', '## Een kop\n\n- Een wijziging.\n'),
-      reden: /kop/,
+      naam: 'with a ## heading',
+      bestand: 'large-heading.md',
+      tekst: fragment('toegevoegd', '## A heading\n\n- A change.\n'),
+      reden: /heading/,
     },
     {
-      naam: 'met "### Bij een update" zonder lijstitem',
-      bestand: 'update-leeg.md',
-      tekst: fragment('toegevoegd', '- Een wijziging.\n\n### Bij een update\n\nGeen lijst.\n'),
+      naam: 'with "### Bij een update" without a list item',
+      bestand: 'update-empty.md',
+      tekst: fragment('toegevoegd', '- A change.\n\n### Bij een update\n\nNo list.\n'),
       reden: /Bij een update/,
     },
     {
-      naam: 'met "### Bij een update" als laatste regel',
-      bestand: 'update-einde.md',
-      tekst: fragment('toegevoegd', '- Een wijziging.\n\n### Bij een update\n'),
+      naam: 'with "### Bij een update" as the last line',
+      bestand: 'update-end.md',
+      tekst: fragment('toegevoegd', '- A change.\n\n### Bij een update\n'),
       reden: /Bij een update/,
     },
-    { naam: 'met hoofdletters in de bestandsnaam', bestand: 'Hoofdletter.md', tekst: GELDIG, reden: /name/i },
-    { naam: 'met een underscore in de bestandsnaam', bestand: 'met_underscore.md', tekst: GELDIG, reden: /name/i },
-    { naam: 'met een bestandsnaam die met een streep begint', bestand: '-streep.md', tekst: GELDIG, reden: /name/i },
-    { naam: 'met een punt in de bestandsnaam', bestand: 'a.b.md', tekst: GELDIG, reden: /name/i },
+    { naam: 'with capitals in the file name', bestand: 'Capital.md', tekst: GELDIG, reden: /name/i },
+    { naam: 'with an underscore in the file name', bestand: 'with_underscore.md', tekst: GELDIG, reden: /name/i },
+    { naam: 'with a file name that starts with a dash', bestand: '-dash.md', tekst: GELDIG, reden: /name/i },
+    { naam: 'with a dot in the file name', bestand: 'a.b.md', tekst: GELDIG, reden: /name/i },
   ])('template-release/AC-1: $naam', async ({ bestand, tekst, reden }) => {
     const meldingen = await fragmentMeldingen({ template: false, fragmenten: { [bestand]: tekst } });
 
@@ -165,19 +165,19 @@ describe('template-release/AC-1: een ongeldig fragment is rood met docs:changelo
     expect(meldingen[0]?.message).toMatch(reden);
   });
 
-  test('template-release/AC-1: elk ongeldig fragment geeft zijn eigen melding naast de geldige', async () => {
+  test('template-release/AC-1: each invalid fragment gives its own report beside the valid one', async () => {
     const meldingen = await fragmentMeldingen({
       template: true,
       fragmenten: {
-        'goed.md': GELDIG,
-        'fout-een.md': fragment('nieuw', '- Een wijziging.\n'),
-        'fout-twee.md': fragment('opgelost', 'Geen lijst.\n'),
+        'good.md': GELDIG,
+        'wrong-one.md': fragment('new', '- A change.\n'),
+        'wrong-two.md': fragment('opgelost', 'No list.\n'),
       },
     });
 
     expect(meldingen.map(({ key }) => key.slice(key.lastIndexOf(':') + 1)).toSorted()).toStrictEqual([
-      'fout-een.md',
-      'fout-twee.md',
+      'wrong-one.md',
+      'wrong-two.md',
     ]);
   });
 });

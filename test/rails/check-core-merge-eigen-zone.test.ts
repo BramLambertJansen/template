@@ -41,7 +41,7 @@ function repo(): string {
   const root = mkdtempSync(path.join(tmpdir(), 'check-core-eigen-'));
   git(root, 'init', '-q', '-b', 'tmpl');
   schrijf(root, 'src/core/a.ts', 'export const a = 1;\n');
-  schrijf(root, 'docs/template/a.md', 'versie 1\n');
+  schrijf(root, 'docs/template/a.md', 'version 1\n');
   schrijf(root, 'src/web/app.ts', 'export const app = 1;\n');
   commit(root, 'template');
   git(root, 'switch', '-q', '-c', 'main');
@@ -51,7 +51,7 @@ function repo(): string {
 // The template moves on with a change in the zone file.
 function templateUpdate(root: string, bestand: string): void {
   git(root, 'switch', '-q', 'tmpl');
-  schrijf(root, bestand, 'template: versie 2\n');
+  schrijf(root, bestand, 'template: version 2\n');
   commit(root, 'template: zone-update');
 }
 
@@ -61,12 +61,12 @@ function mergeEigenZone(root: string): void {
 }
 
 test.each(ZONES)(
-  '(a) %s: de app had al een afwijking en houdt die in een template-merge: check-core meldt een fout',
+  '(a) %s: the app already had a deviation and keeps it in a template merge: check-core reports an error',
   (zone, bestand, naam) => {
     const root = repo();
     // Before the merge the deviation is already on main (for example an earlier change merged by the owner).
-    schrijf(root, bestand, 'app: eigen versie\n');
-    commit(root, 'eigen afwijking op main');
+    schrijf(root, bestand, 'app: own version\n');
+    commit(root, 'own deviation on main');
     git(root, 'switch', '-q', '-c', 'werk');
     schrijf(root, 'src/web/app.ts', 'export const app = 2;\n');
     commit(root, 'app');
@@ -81,7 +81,7 @@ test.each(ZONES)(
 );
 
 test.each(ZONES)(
-  '(b) %s: de app had geen afwijking en kiest in de merge de oude stand terwijl de template vooruit liep: check-core meldt een fout',
+  '(b) %s: the app had no deviation and picks the old state in the merge while the template moved ahead: check-core reports an error',
   (zone, bestand, naam) => {
     const root = repo();
     git(root, 'switch', '-q', '-c', 'werk');

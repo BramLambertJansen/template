@@ -52,21 +52,21 @@ async function schrijfrechtMeldingen(root: string) {
   return (await docsViolations(root)).filter((violation) => violation.key.includes('schrijfrecht'));
 }
 
-describe('templateregime/AC-10 schrijfrecht van de architect op de template-documenten', () => {
-  test('templateregime/AC-10 .claude/gates.json geeft de architect docs/template/adr/** en docs/template/specs/** naast docs/adr/** en docs/specs/**', () => {
+describe('templateregime/AC-10 schrijfrecht of the architect on the template documents', () => {
+  test('templateregime/AC-10 .claude/gates.json gives the architect docs/template/adr/** and docs/template/specs/** beside docs/adr/** and docs/specs/**', () => {
     const gates: unknown = JSON.parse(readFileSync(path.join(ROOT, '.claude/gates.json'), 'utf8'));
     const architect = strings(veld(veld(gates, 'schrijfrecht'), 'architect'));
 
     expect(architect).toEqual(expect.arrayContaining([...BASIS, ...TEMPLATE_DOCUMENTEN]));
   });
 
-  test('templateregime/AC-10 de architect mag de template-documenten schrijven zonder overlapmelding met de gates', async () => {
+  test('templateregime/AC-10 the architect may write the template documents without an overlap report with the gates', async () => {
     const root = repo({ architect: [...BASIS, ...TEMPLATE_DOCUMENTEN] });
 
     expect(await schrijfrechtMeldingen(root)).toStrictEqual([]);
   });
 
-  test('templateregime/AC-10 een andere rol blijft gemeld op de template-documenten', async () => {
+  test('templateregime/AC-10 another role stays reported on the template documents', async () => {
     const root = repo({ architect: [...BASIS, ...TEMPLATE_DOCUMENTEN], docs: ['docs/template/adr/**'] });
     const meldingen = await schrijfrechtMeldingen(root);
 
@@ -76,7 +76,7 @@ describe('templateregime/AC-10 schrijfrecht van de architect op de template-docu
     expect(meldingen.some((m) => m.message.includes('architect'))).toBe(false);
   });
 
-  test('templateregime/AC-10 de echte gates.json is groen op de samenhang van het schrijfrecht met de padtabel', async () => {
+  test('templateregime/AC-10 the real gates.json is green on the coherence of the write access with the path table', async () => {
     const meldingen = (await docsViolations(ROOT)).filter((violation) => violation.key.includes('schrijfrecht'));
 
     expect(meldingen).toStrictEqual([]);

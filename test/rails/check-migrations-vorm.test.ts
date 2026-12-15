@@ -21,9 +21,9 @@ function isTekstenLijst(waarde: unknown): waarde is string[] {
 function vormStreng(bestanden: Bestand[]): string[] {
   const functie: unknown = Reflect.get(checkMigrations, 'migratieVormRegels');
   if (typeof functie !== 'function')
-    throw new Error('scripts/kit/check-migrations.mjs exporteert migratieVormRegels nog niet');
+    throw new Error('scripts/kit/check-migrations.mjs does not export migratieVormRegels yet');
   const uit: unknown = Reflect.apply(functie, undefined, [bestanden]);
-  if (!isTekstenLijst(uit)) throw new Error('migratieVormRegels geeft geen lijst met foutregels');
+  if (!isTekstenLijst(uit)) throw new Error('migratieVormRegels does not give a list of error lines');
   return uit;
 }
 
@@ -51,57 +51,57 @@ function regel(naam: string, nummer: number, melding: string): string {
   return `db/migrations/${naam}:${String(nummer)}: ${melding}`;
 }
 
-describe('migratiepoorten/AC-4: geen down', () => {
-  test('migratiepoorten/AC-4: drop function na -- migrate:down faalt met bestand, regel en R-DB-07', () => {
+describe('migratiepoorten/AC-4: no down', () => {
+  test('migratiepoorten/AC-4: drop function after -- migrate:down fails with file, line and R-DB-07', () => {
     expect(fixture('down-drop-function.sql')).toStrictEqual([regel('down-drop-function.sql', 5, DOWN)]);
   });
 
-  test('migratiepoorten/AC-4: create table na -- migrate:down faalt op de regel van het statement, niet van het commentaar', () => {
+  test('migratiepoorten/AC-4: create table after -- migrate:down fails on the line of the statement, not of the comment', () => {
     expect(fixture('down-create-table.sql')).toStrictEqual([regel('down-create-table.sql', 7, DOWN)]);
   });
 
-  test('migratiepoorten/AC-4: ook de markering --migrate:down zonder spatie telt', () => {
+  test('migratiepoorten/AC-4: the marker --migrate:down without a space counts too', () => {
     expect(fixture('down-zonder-spatie.sql')).toStrictEqual([regel('down-zonder-spatie.sql', 4, DOWN)]);
   });
 
-  test('migratiepoorten/AC-4: een down-sectie met alleen commentaar en witruimte, of geen down-sectie, is groen', () => {
+  test('migratiepoorten/AC-4: a down section with only comments and whitespace, or no down section, is green', () => {
     expect(fixture('down-commentaar.sql')).toStrictEqual([]);
     expect(fixture('geen-down.sql')).toStrictEqual([]);
     // Without this control a check that always gives an empty list would pass.
     expect(fixture('down-drop-function.sql')).toHaveLength(1);
   });
 
-  test('migratiepoorten/AC-4: -- migrate:up transaction:false met no force row level security faalt', () => {
+  test('migratiepoorten/AC-4: -- migrate:up transaction:false with no force row level security fails', () => {
     expect(fixture('transactie-false-no-force.sql')).toStrictEqual([
       regel('transactie-false-no-force.sql', 2, TRANSACTIE),
     ]);
   });
 });
 
-describe('migratiepoorten/AC-5: geen RLS uit', () => {
-  test('migratiepoorten/AC-5: disable row level security faalt altijd, ook in hoofdletters en in schema app', () => {
+describe('migratiepoorten/AC-5: no RLS off', () => {
+  test('migratiepoorten/AC-5: disable row level security always fails, also in upper case and in schema app', () => {
     expect(fixture('disable-rls.sql')).toStrictEqual([
       regel('disable-rls.sql', 2, UIT),
       regel('disable-rls.sql', 3, UIT),
     ]);
   });
 
-  test('migratiepoorten/AC-5: no force row level security faalt, ook gevolgd door force', () => {
+  test('migratiepoorten/AC-5: no force row level security fails, also when followed by force', () => {
     expect(fixture('no-force-public.sql')).toStrictEqual([regel('no-force-public.sql', 2, NOFORCE)]);
   });
 
-  test('migratiepoorten/AC-5: no force op app.retention gevolgd door iets anders dan inserts in app.retention faalt', () => {
+  test('migratiepoorten/AC-5: no force on app.retention followed by something other than inserts into app.retention fails', () => {
     expect(fixture('retention-andere-statement.sql')).toStrictEqual([
       regel('retention-andere-statement.sql', 2, NOFORCE),
     ]);
     expect(fixture('retention-insert-elders.sql')).toStrictEqual([regel('retention-insert-elders.sql', 2, NOFORCE)]);
   });
 
-  test('migratiepoorten/AC-5: no force op app.retention zonder afsluitende force faalt', () => {
+  test('migratiepoorten/AC-5: no force on app.retention without a closing force fails', () => {
     expect(fixture('retention-zonder-force.sql')).toStrictEqual([regel('retention-zonder-force.sql', 2, NOFORCE)]);
   });
 
-  test('migratiepoorten/AC-5: de exacte R-DB-17-vorm is groen; commentaar binnen het venster faalt (issue #1304, optie 2)', () => {
+  test('migratiepoorten/AC-5: the exact R-DB-17 shape is green; a comment inside the window fails (issue #1304, option 2)', () => {
     expect(fixture('retention-exact.sql')).toStrictEqual([]);
     // Upper case and quotes stay green (test/rails/check-migrations-venster.test.ts); this fixture has comments inside
     // the window, which the strict window of issue #1304 (option 2) refuses.
@@ -157,7 +157,7 @@ describe('migratiepoorten/AC-5: geen RLS uit', () => {
   });
 });
 
-describe('migratiepoorten/AC-12: elke melding noemt bestand, regel, norm en toegestane vorm', () => {
+describe('migratiepoorten/AC-12: every message names file, line, norm and allowed shape', () => {
   const VORM = /^db\/migrations\/[\w.-]+\.sql:[1-9]\d*: .+; allowed: .+ \(R-DB-\d{2}\)$/;
 
   test.each([
@@ -167,7 +167,7 @@ describe('migratiepoorten/AC-12: elke melding noemt bestand, regel, norm en toeg
     ['no-force-public.sql', NOFORCE],
     ['retention-zonder-force.sql', NOFORCE],
     ['transactie-false-no-force.sql', TRANSACTIE],
-  ])('migratiepoorten/AC-12: %s geeft een melding in de vaste vorm', (naam, melding) => {
+  ])('migratiepoorten/AC-12: %s gives a message in the fixed shape', (naam, melding) => {
     const fouten = fixture(naam);
 
     expect(fouten.length).toBeGreaterThan(0);
@@ -205,11 +205,11 @@ async function gegenereerdeMigratie(): Promise<Bestand> {
   );
   const p = await plan(root, 'invoices', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
   const migratie = p.bestanden.find(({ pad }) => /^db\/migrations\/\d{14}_invoices\.sql$/.test(pad));
-  if (migratie === undefined) throw new Error('de generator schreef geen migratie');
+  if (migratie === undefined) throw new Error('the generator wrote no migration');
   return { naam: path.posix.basename(migratie.pad), sql: migratie.inhoud };
 }
 
-test('migratiepoorten/AC-11: de migratie van pnpm new:resource haalt check-migrations en check-secdef', async () => {
+test('migratiepoorten/AC-11: the migration of pnpm new:resource passes check-migrations and check-secdef', async () => {
   const migratie = await gegenereerdeMigratie();
 
   expect(migratie.sql).toContain('alter table app.retention no force row level security;');
@@ -218,7 +218,7 @@ test('migratiepoorten/AC-11: de migratie van pnpm new:resource haalt check-migra
   expect(viewRegels([migratie])).toStrictEqual([]);
 });
 
-test('migratiepoorten/AC-13: alle bestaande migraties in db/migrations zijn groen onder de nieuwe regels', () => {
+test('migratiepoorten/AC-13: all existing migrations in db/migrations are green under the new rules', () => {
   const dir = 'db/migrations';
   const migraties = readdirSync(dir)
     .filter((naam) => naam.endsWith('.sql'))

@@ -11,7 +11,7 @@ const SCRIPT = readFileSync('scripts/kit/dependency-achterstand.mjs', 'utf8');
 const stappen = (tekst: string) => tekst.split(/\n(?= {6}- )/).slice(1);
 
 describe('dependency-achterstand/AC-8 workflow', () => {
-  test('dependency-achterstand/AC-8: alleen schedule (dinsdag 06:23 UTC) en workflow_dispatch', () => {
+  test('dependency-achterstand/AC-8: only schedule (Tuesday 06:23 UTC) and workflow_dispatch', () => {
     const on = /\non:\n((?: {2}.*\n| {4}.*\n)*)/.exec(WORKFLOW)?.[1] ?? '';
     expect(on).toBe('  schedule:\n    - cron: "23 6 * * 2"\n  workflow_dispatch:\n');
     expectAbsent(WORKFLOW, /^ {2}(pull_request|pull_request_target|push):/m, {
@@ -19,12 +19,12 @@ describe('dependency-achterstand/AC-8 workflow', () => {
     });
   });
 
-  test('dependency-achterstand/AC-8: permissions read-all, geen rechten per job', () => {
+  test('dependency-achterstand/AC-8: permissions read-all, no rights per job', () => {
     expect(WORKFLOW).toMatch(/^permissions: read-all$/m);
     expectAbsent(WORKFLOW, /^ +permissions:/m, { recognizes: ['    permissions:'], allows: ['permissions: read-all'] });
   });
 
-  test('dependency-achterstand/AC-8: checkout zonder credentials; token alleen in de scriptstap', () => {
+  test('dependency-achterstand/AC-8: checkout without credentials; token only in the script step', () => {
     const checkout = stappen(WORKFLOW).find((s) => s.includes('actions/checkout@')) ?? '';
     expect(checkout).toContain('persist-credentials: false');
     const metToken = stappen(WORKFLOW).filter((s) => /token|secrets\./i.test(s));
@@ -33,7 +33,7 @@ describe('dependency-achterstand/AC-8 workflow', () => {
     expectAbsent(WORKFLOW, /^( {4})?env:/m, { recognizes: ['env:', '    env:'], allows: ['        env:'] });
   });
 
-  test('dependency-achterstand/AC-8: het script vraagt alleen GET', () => {
+  test('dependency-achterstand/AC-8: the script requests only GET', () => {
     expect([...SCRIPT.matchAll(/method: '([A-Z]+)'/g)].map((m) => m[1])).toStrictEqual(['GET']);
     expectAbsent(SCRIPT, /method: '(POST|PATCH|PUT|DELETE)'/, {
       recognizes: ["method: 'POST'", "method: 'DELETE'"],

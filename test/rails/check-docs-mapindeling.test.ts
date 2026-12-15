@@ -8,7 +8,7 @@ import { lijstUitRegelboek, mapindelingViolations, namenOpSchijf } from '../../s
 const REGELBOEK = 'docs/framework.md';
 
 function regelboek(lagen: string) {
-  return `# Framework\n\n- **R-ARCH-10** Mapindeling: \`src/core/\` template met ${lagen}; \`deploy/<host>/\` adapter\n`;
+  return `# Framework\n\n- **R-ARCH-10** Directory layout: \`src/core/\` template with ${lagen}; \`deploy/<host>/\` adapter\n`;
 }
 
 const ALLE_LAGEN = [
@@ -16,8 +16,8 @@ const ALLE_LAGEN = [
   '`src/core/web/` ui',
   '`src/core/shared/` can',
   '`src/web/` routes',
-  '`src/api/` app, db (gegenereerd)',
-  '`src/shared/` ids (vanaf de eerste resource)',
+  '`src/api/` app, db (generated)',
+  '`src/shared/` ids (from the first resource)',
 ].join('; ');
 
 const BESTANDEN = [
@@ -38,46 +38,46 @@ function overtredingen(bestanden: readonly string[], tekst = regelboek(ALLE_LAGE
 }
 
 describe('mapindeling (arch10-map-outdated)', () => {
-  test('de lijst per laag komt uit de regel; een toelichting tussen haakjes valt weg', () => {
+  test('the list per layer comes from the rule; an explanation in brackets is dropped', () => {
     const lijst = lijstUitRegelboek(regelboek(ALLE_LAGEN));
     expect([...(lijst?.get('src/api') ?? [])]).toEqual(['app', 'db']);
     expect([...(lijst?.get('src/shared') ?? [])]).toEqual(['ids']);
     expect([...(lijst?.get('src/core/api') ?? [])]).toEqual(['route', 'env']);
   });
 
-  test('mappen tellen altijd, losse .ts-modules alleen in een modulelaag en nooit een test', () => {
+  test('directories always count, single .ts modules only in a module layer and never a test', () => {
     expect([...namenOpSchijf(BESTANDEN, { laag: 'src/core/api', modules: true })].sort()).toEqual(['env', 'route']);
     expect([...namenOpSchijf(BESTANDEN, { laag: 'src/web', modules: false })]).toEqual(['routes']);
   });
 
-  test('lijst en schijf gelijk: groen', () => {
+  test('list and disk equal: green', () => {
     expect(overtredingen(BESTANDEN)).toEqual([]);
   });
 
-  test('een nieuwe map of module die R-ARCH-10 niet noemt is rood', () => {
+  test('a new directory or module that R-ARCH-10 does not name is red', () => {
     expect(overtredingen([...BESTANDEN, 'src/core/api/jobs/runner.ts', 'src/api/services.ts'])).toEqual([
       'docs:mapindeling:src/core/api:jobs',
       'docs:mapindeling:src/api:services',
     ]);
   });
 
-  test('een naam in R-ARCH-10 die niet bestaat is rood', () => {
+  test('a name in R-ARCH-10 that does not exist is red', () => {
     expect(overtredingen(BESTANDEN.filter((file) => file !== 'src/shared/ids.ts'))).toEqual([
       'docs:mapindeling:src/shared:ids',
     ]);
   });
 
-  test('een laag zonder eigen lijst en een ontbrekende regel zijn rood', () => {
+  test('a layer without its own list and a missing rule are red', () => {
     const zonderWeb = ALLE_LAGEN.replace('`src/web/` routes; ', '');
     expect(overtredingen(BESTANDEN, regelboek(zonderWeb))).toEqual(['docs:mapindeling:src/web']);
     expect(overtredingen(BESTANDEN, '# Framework\n')).toEqual(['docs:mapindeling:regel']);
   });
 
-  test('in een app toetst de check niets', () => {
+  test('in an app the check checks nothing', () => {
     expect(overtredingen([...BESTANDEN, 'src/api/billing/index.ts'], regelboek(ALLE_LAGEN), false)).toEqual([]);
   });
 
-  test('het regelboek van de template klopt met de repo', async () => {
+  test('the rulebook of the template matches the repo', async () => {
     expect(readFileSync(REGELBOEK, 'utf8')).toContain('- **R-ARCH-10**');
     const keys = (await docsViolations('.')).map((v) => v.key).filter((key) => key.startsWith('docs:mapindeling'));
     expect(keys).toEqual([]);

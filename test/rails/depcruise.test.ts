@@ -71,18 +71,18 @@ const koppelingCases: [file: string, rules: string[]][] = [
   ['src/core/api/integrations/testing.ts', []],
 ];
 
-describe('koppelingsvorm/AC-12: koppelingsregels in .dependency-cruiser.mjs', () => {
+describe('koppelingsvorm/AC-12: integration rules in .dependency-cruiser.mjs', () => {
   test.each(koppelingCases)('koppelingsvorm/AC-12: %s → %j', (file, rules) => {
     expect(rulesFor(file)).toStrictEqual(rules);
   });
 });
 
-describe('lagenregels in .dependency-cruiser.mjs', () => {
+describe('layer rules in .dependency-cruiser.mjs', () => {
   test.each(cases)('%s → %j', (file, rules) => {
     expect(rulesFor(file)).toStrictEqual(rules);
   });
 
-  test('elke regel heeft minstens één fixture die faalt', async () => {
+  test('every rule has at least one fixture that fails', async () => {
     const { default: config } = await import('../../.dependency-cruiser.mjs');
     const covered = new Set(violations.map((violation) => violation.rule));
 
