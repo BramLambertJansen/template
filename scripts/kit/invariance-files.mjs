@@ -5,6 +5,9 @@
 //                       and the references in the comment text (bucketCompare, B1) equal
 //   fileComments        one entry per comment block (a run of line comments on consecutive lines, or one block comment)
 //   directiveChanges    the shared difference lines of a directive list, also used by A4 for code
+import { readdirSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { bucketCompare, bucketDifference } from './invariance-markdown.mjs';
 import { commentFileType, commentRanges } from './invariance-scan.mjs';
 
@@ -108,6 +111,40 @@ function measurements(text) {
   return text.match(/(?<!\d)(?<!\d[.,])\d+(?:[.,]\d+)*[ \t]*(?:%|(?:ms|s|px|rem|em)\b)/g) ?? [];
 }
 
+const PART = /\b(?:[Dd]eel|[Pp]art)\s+([A-Z])\b/g;
+const SPEC = /\bspec\s+([a-z0-9]+(?:-[a-z0-9]+)*)(,?\s+(?:deel|part)\s+[A-Z]\b)?/g;
+/** @type {Set<string> | null} */
+let specs = null;
+
+/** The namespaces of the specs of this kit (`docs/template/specs`, `docs/specs`): the one-word ones are real references. */
+function specNames() {
+  if (specs !== null) return specs;
+  const docs = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../docs');
+  specs = new Set(
+    ['template/specs', 'specs'].flatMap((dir) => {
+      try {
+        return readdirSync(path.join(docs, dir))
+          .filter((name) => name.endsWith('.md') && !name.startsWith('_'))
+          .map((name) => name.slice(0, -3));
+      } catch {
+        return [];
+      }
+    }),
+  );
+  return specs;
+}
+
+/** `spec <ns>` and `part <x>` items of a text, as sorted keys. A one-word namespace counts with `deel`/`part` after it or as a spec name. @param {string} text */
+export function specReferences(text) {
+  const named = [...text.matchAll(SPEC)].filter(
+    (match) => (match[1] ?? '').includes('-') || match[2] !== undefined || specNames().has(match[1] ?? ''),
+  );
+  return [
+    ...named.map((match) => `spec ${match[1] ?? ''}`),
+    ...[...text.matchAll(PART)].map((match) => `part ${match[1] ?? ''}`),
+  ].sort();
+}
+
 /**
  * The comment references check (Check rule 4): the B1 buckets over all comment text.
  * @param {readonly string[]} before
@@ -119,6 +156,7 @@ export function referenceChanges(before, after, prefixes) {
   const newText = after.join('\n');
   return [
     ...bucketCompare(oldText, newText, prefixes),
+    ...bucketDifference('specs', specReferences(oldText), specReferences(newText)),
     ...bucketDifference('measurements', measurements(oldText), measurements(newText)),
   ].map((line) => `comment references: ${line}`);
 }

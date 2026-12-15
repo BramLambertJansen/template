@@ -279,6 +279,8 @@ translation part; part B is the pilot on Sonnet, and the other translation parts
 
 - [ ] Comments per area (A4).
 
+Keep spec namespaces and part letters in translated comments. The per-file comparison treats `deel C` and `part C` as the same reference.
+
 Keep measurements in comments verbatim (D10). The comment reference check compares the spelling and count of each
 number with `s`, `ms`, `px`, `%`, `rem` or `em` per file, including decimal punctuation and spacing. For example, changing
 `0,5 s` to `0.5 s` fails even though the Markdown check treats those numbers as equal.
