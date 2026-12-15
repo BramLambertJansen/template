@@ -367,7 +367,8 @@ the other templates and the issue form, and the last translation part ticks the 
 - [x] Part N: `test/hooks` after `test/hooks/rolhek-logscript.test.ts`; 62 files at base 624552a, 637 `string` and
       872 `testName` units (`test/scripts/english-strings-n.test.ts`).
 - [ ] Part O: `test/rails` up to and including `test/rails/eslint.test.ts`.
-- [ ] Part P: `test/rails` after `test/rails/eslint.test.ts`.
+- [x] Part P: `test/rails` after `test/rails/eslint.test.ts`, without `test/rails/fixtures/`; 95 files at base 41852f6, 642
+      `string` and 996 `testName` units (`test/scripts/english-strings-p.test.ts`).
 - [ ] Part Q: `test/scripts` up to and including `test/scripts/nieuwe-app-kit.ts`.
 - [ ] Part R: `test/scripts` after `test/scripts/nieuwe-app-kit.ts`.
 - [x] Part S: `test/security`, `test/api`, 44 files, 617 `string` and 541 `testName` units at base 648049a
