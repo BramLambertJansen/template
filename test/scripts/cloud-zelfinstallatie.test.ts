@@ -89,7 +89,7 @@ function opstelling({ metSandbox = true }: { metSandbox?: boolean } = {}): Opste
 
 // .bashrc as a link to a path in a directory that does not exist: not writable, not even as root (F3).
 function bashrcOnschrijfbaar(o: Opstelling) {
-  symlinkSync(path.join(o.root, 'bestaat-niet', 'bashrc'), path.join(o.home, '.bashrc'));
+  symlinkSync(path.join(o.root, 'does-not-exist', 'bashrc'), path.join(o.home, '.bashrc'));
 }
 
 type Run = { localBinVoorop?: boolean; env?: Record<string, string> };
@@ -126,8 +126,8 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-describe('scripts/cloud-setup.sh: routes naar PATH (spec cloud-zelfinstallatie)', () => {
-  test('cloud-zelfinstallatie/AC-1: ~/.bashrc niet te schrijven en ~/.local/bin vooraan → exit 0 met de route die werkt', () => {
+describe('scripts/cloud-setup.sh: routes to PATH (spec cloud-zelfinstallatie)', () => {
+  test('cloud-zelfinstallatie/AC-1: ~/.bashrc not writable and ~/.local/bin in front → exit 0 with the route that works', () => {
     const o = opstelling();
     bashrcOnschrijfbaar(o);
 
@@ -138,7 +138,7 @@ describe('scripts/cloud-setup.sh: routes naar PATH (spec cloud-zelfinstallatie)'
     expect(aanroepen).toEqual(expect.arrayContaining(NA_INSTALLEREN));
   });
 
-  test('cloud-zelfinstallatie/AC-1: zonder route 1 maar met CLAUDE_ENV_FILE noemt de regel CLAUDE_ENV_FILE', () => {
+  test('cloud-zelfinstallatie/AC-1: without route 1 but with CLAUDE_ENV_FILE the line names CLAUDE_ENV_FILE', () => {
     const o = opstelling();
     bashrcOnschrijfbaar(o);
 
@@ -151,7 +151,7 @@ describe('scripts/cloud-setup.sh: routes naar PATH (spec cloud-zelfinstallatie)'
     expect(uitvoer).toContain('! ~/.bashrc not writable; PATH goes through CLAUDE_ENV_FILE');
   });
 
-  test('cloud-zelfinstallatie/AC-2: koppelingen naar precies het pad van mise which, niet naar een shim', () => {
+  test('cloud-zelfinstallatie/AC-2: links to exactly the path of mise which, not to a shim', () => {
     const o = opstelling();
 
     const { status, uitvoer } = run(o);
@@ -164,7 +164,7 @@ describe('scripts/cloud-setup.sh: routes naar PATH (spec cloud-zelfinstallatie)'
     }
   });
 
-  test('cloud-zelfinstallatie/AC-2: een tweede run laat de koppelingen ongemoeid; een ander pad zet ze om', () => {
+  test('cloud-zelfinstallatie/AC-2: a second run leaves the links alone; another path repoints them', () => {
     const o = opstelling();
     run(o);
     const voor = lstatSync(koppeling(o, 'node')).ino;
@@ -180,21 +180,21 @@ describe('scripts/cloud-setup.sh: routes naar PATH (spec cloud-zelfinstallatie)'
     expect(readlinkSync(koppeling(o, 'pnpm'))).toBe(path.join(o.installs, 'b', 'pnpm'));
   });
 
-  test('cloud-zelfinstallatie/AC-2: een bestaand gewoon bestand blijft staan; de route telt als niet geschreven', () => {
+  test('cloud-zelfinstallatie/AC-2: an existing regular file stays; the route counts as not written', () => {
     const o = opstelling();
     mkdirSync(path.join(o.home, '.local/bin'), { recursive: true });
-    writeFileSync(koppeling(o, 'pnpm'), 'eigen bestand\n');
+    writeFileSync(koppeling(o, 'pnpm'), 'own file\n');
 
     const { status, uitvoer } = run(o);
 
-    expect(readFileSync(koppeling(o, 'pnpm'), 'utf8')).toBe('eigen bestand\n');
+    expect(readFileSync(koppeling(o, 'pnpm'), 'utf8')).toBe('own file\n');
     expect(uitvoer).toMatch(/^! .*~\/\.local\/bin\/pnpm/m);
     // Route 3 (~/.bashrc) is written, route 1 is not: exit 0 with the warning for hooks.
     expect(status, uitvoer).toBe(0);
     expect(uitvoer).toContain('! ~/.local/bin is not before the system node');
   });
 
-  test('cloud-zelfinstallatie/AC-2: lege of mislukte mise which → geen koppeling, !-regel, route niet geschreven', () => {
+  test('cloud-zelfinstallatie/AC-2: empty or failed mise which → no link, !-line, route not written', () => {
     for (const env of [{ MISE_WHICH_NODE: '' }, { MISE_WHICH_FAIL: '1' }]) {
       const o = opstelling();
       bashrcOnschrijfbaar(o);
@@ -207,17 +207,17 @@ describe('scripts/cloud-setup.sh: routes naar PATH (spec cloud-zelfinstallatie)'
     }
   });
 
-  test('cloud-zelfinstallatie/AC-3: CLAUDE_ENV_FILE krijgt precies één PATH-regel, ~/.local/bin vóór de shims', () => {
+  test('cloud-zelfinstallatie/AC-3: CLAUDE_ENV_FILE gets exactly one PATH line, ~/.local/bin before the shims', () => {
     const o = opstelling();
     const envFile = path.join(o.root, 'env');
-    writeFileSync(envFile, 'export ANDERS=1\n');
+    writeFileSync(envFile, 'export OTHER=1\n');
 
     run(o, { env: { CLAUDE_ENV_FILE: envFile } });
     const { status } = run(o, { env: { CLAUDE_ENV_FILE: envFile } });
 
     expect(status).toBe(0);
     const regels = readFileSync(envFile, 'utf8').split('\n');
-    expect(regels).toContain('export ANDERS=1');
+    expect(regels).toContain('export OTHER=1');
     const pathRegels = regels.filter((regel) => regel.startsWith('export PATH='));
     expect(pathRegels).toHaveLength(1);
     const [regel = ''] = pathRegels;
@@ -227,7 +227,7 @@ describe('scripts/cloud-setup.sh: routes naar PATH (spec cloud-zelfinstallatie)'
     expect(readFileSync(path.join(o.home, '.bashrc'), 'utf8').split('\n')).toContain(regel);
   });
 
-  test('cloud-zelfinstallatie/AC-3: zonder CLAUDE_ENV_FILE maakt het script geen omgevingsbestand aan', () => {
+  test('cloud-zelfinstallatie/AC-3: without CLAUDE_ENV_FILE the script creates no environment file', () => {
     const o = opstelling();
     const voor = readdirSync(o.root, { recursive: true }).map(String).sort();
 
@@ -242,12 +242,12 @@ describe('scripts/cloud-setup.sh: routes naar PATH (spec cloud-zelfinstallatie)'
     expect(na).toStrictEqual(voor.filter((pad) => !pad.startsWith('home')));
   });
 
-  test('cloud-zelfinstallatie/AC-3: CLAUDE_ENV_FILE niet te schrijven → !-regel, route 3 draagt', () => {
+  test('cloud-zelfinstallatie/AC-3: CLAUDE_ENV_FILE not writable → !-line, route 3 carries', () => {
     const o = opstelling();
 
     const { status, uitvoer } = run(o, {
       localBinVoorop: false,
-      env: { CLAUDE_ENV_FILE: path.join(o.root, 'bestaat-niet', 'env') },
+      env: { CLAUDE_ENV_FILE: path.join(o.root, 'does-not-exist', 'env') },
     });
 
     expect(uitvoer).toMatch(/^! CLAUDE_ENV_FILE .* not writable$/m);
@@ -255,7 +255,7 @@ describe('scripts/cloud-setup.sh: routes naar PATH (spec cloud-zelfinstallatie)'
     expect(uitvoer).toContain('! ~/.local/bin is not before the system node');
   });
 
-  test('cloud-zelfinstallatie/AC-4: geen enkele route → exit 1 na het installeren, met gevonden en verwachte versie', () => {
+  test('cloud-zelfinstallatie/AC-4: no route at all → exit 1 after installing, with found and expected version', () => {
     const o = opstelling();
     bashrcOnschrijfbaar(o);
 
@@ -267,7 +267,7 @@ describe('scripts/cloud-setup.sh: routes naar PATH (spec cloud-zelfinstallatie)'
     expect(aanroepen).toEqual(expect.arrayContaining(NA_INSTALLEREN));
   });
 
-  test('cloud-zelfinstallatie/AC-4: zonder route 1 maar met schrijfbare ~/.bashrc → exit 0 met waarschuwing voor hooks', () => {
+  test('cloud-zelfinstallatie/AC-4: without route 1 but with a writable ~/.bashrc → exit 0 with a warning for hooks', () => {
     const o = opstelling();
 
     const { status, uitvoer } = run(o, { localBinVoorop: false });
@@ -276,7 +276,7 @@ describe('scripts/cloud-setup.sh: routes naar PATH (spec cloud-zelfinstallatie)'
     expect(uitvoer).toContain('! ~/.local/bin is not before the system node: hooks and git hooks stay on v22.0.0');
   });
 
-  test('cloud-zelfinstallatie/AC-5: apt-get update of install faalt → !-regel, de latere stappen draaien en bepalen de exitcode', () => {
+  test('cloud-zelfinstallatie/AC-5: apt-get update or install fails → !-line, the later steps run and determine the exit code', () => {
     for (const stap of ['update', 'install']) {
       const o = opstelling({ metSandbox: false });
 

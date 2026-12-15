@@ -44,7 +44,7 @@ interface DocRefs {
 async function load(): Promise<DocRefs> {
   expect(
     existsSync(MODULE),
-    'scripts/kit/doc-refs.mjs does not exist yet (spec english-conversion-rulebook, deel A)',
+    'scripts/kit/doc-refs.mjs does not exist yet (spec english-conversion-rulebook, part A)',
   ).toBe(true);
   const mod = unsafeCast<Record<string, unknown>>(await import(pathToFileURL(MODULE).href), 'dynamic import');
   for (const name of ['headingAnchors', 'docRefsViolations'])

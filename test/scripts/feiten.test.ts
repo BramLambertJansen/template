@@ -12,15 +12,15 @@ function feiten(...args: string[]) {
 }
 
 const ADRS = [
-  { nummer: '0001', titel: 'Oud', status: 'vervangen door 0039' },
+  { nummer: '0001', titel: 'Old', status: 'vervangen door 0039' },
   { nummer: '0039', titel: 'Stack', status: 'geaccepteerd' },
   { nummer: '0039', titel: 'Lintcache', status: 'vervallen' },
-  { nummer: '0040', titel: 'Geparkeerd', status: 'voorgesteld' },
-  { nummer: '0041', titel: 'Kapot', status: 'onbekend' },
+  { nummer: '0040', titel: 'Parked', status: 'voorgesteld' },
+  { nummer: '0041', titel: 'Broken', status: 'onbekend' },
 ];
 
 describe('componenten', () => {
-  test('varianten als prop=a|b, publiek/intern als label, importnaam alleen als die afwijkt', () => {
+  test('variants as prop=a|b, publiek/intern as label, import name only when it differs', () => {
     expect(
       componentenTekst([
         {
@@ -40,7 +40,7 @@ describe('componenten', () => {
     ]);
   });
 
-  test('in de echte repo: geen [object Object], geen kale true/false, de catalogus één keer in de sectiekop', () => {
+  test('in the real repo: no [object Object], no bare true/false, the catalog once in the section heading', () => {
     const r = feiten('componenten');
     const regels = r.stdout.trim().split('\n');
 
@@ -52,7 +52,7 @@ describe('componenten', () => {
     expect(r.stdout).toMatch(/^- Button · publiek · \S+ · variant=[a-z|]+/m);
   });
 
-  test('alle secties samen: nergens [object Object]', () => {
+  test('all sections together: no [object Object] anywhere', () => {
     const r = feiten();
 
     expect([r.status, r.stdout.includes('[object Object]')]).toStrictEqual([0, false]);
@@ -60,10 +60,10 @@ describe('componenten', () => {
 });
 
 describe('adr', () => {
-  test('standaard alleen geaccepteerd, voorgesteld (en onbekend) plus één telregel', () => {
+  test('by default only geaccepteerd, voorgesteld (and onbekend) plus one count line', () => {
     const overzicht = adrOverzicht(ADRS, false);
 
-    expect(overzicht.lijst.map((adr) => adr.titel)).toStrictEqual(['Stack', 'Geparkeerd', 'Kapot']);
+    expect(overzicht.lijst.map((adr) => adr.titel)).toStrictEqual(['Stack', 'Parked', 'Broken']);
     // CHANGED (meting-stuurt/AC-5): the count line also counts the older accepted ADRs outside the ten newest.
     expect(overzicht).toHaveProperty(
       'overig',
@@ -71,7 +71,7 @@ describe('adr', () => {
     );
   });
 
-  test('--alle: de volledige lijst, zonder telregel', () => {
+  test('--alle: the full list, without a count line', () => {
     const overzicht = adrOverzicht(ADRS, true);
 
     expect(overzicht.lijst).toStrictEqual(ADRS);
@@ -87,21 +87,21 @@ const ROADMAP = [
   '',
   '## Nu',
   '',
-  '- [ ] **ST-09 (P1) — proef-app** (fase 1, stuk 6). Doel: bewijzen.',
-  '  **Werk:** een vervolgregel die fase 2 noemt.',
-  '- [x] **Klaar item** (fase 1). Gebouwd in #1.',
+  '- [ ] **ST-09 (P1) — trial-app** (fase 1, stuk 6). Goal: prove.',
+  '  **Work:** a follow-up line that names fase 2.',
+  '- [x] **Done item** (fase 1). Built in #1.',
   '',
   '## Volgende',
   '',
-  '- [ ] **ST-04 (P0) — audit: vervolg** (ADR 0051, spec audit-log). Open: `/admin/audit`.',
-  '- [ ] **Versie en build-SHA** (stuk 3f) in `GET /api/health`; zie `docs/specs/accountbeheer.md`.',
+  '- [ ] **ST-04 (P0) — audit: follow-up** (ADR 0051, spec audit-log). Open: `/admin/audit`.',
+  '- [ ] **Version and build-SHA** (stuk 3f) in `GET /api/health`; see `docs/specs/accountbeheer.md`.',
   '- [ ] **ST-10 (P1) — staging** (fase 3, per app).',
   '',
   '## Geparkeerd',
   '',
-  '- [ ] **Geparkeerd item** (fase 2).',
+  '- [ ] **Parked item** (fase 2).',
 ].join('\n');
-const DOD = '# Definition of Done\n\n## Altijd\n\n- [ ] x\n\n## Fase 0 — Bewijs\n\n## Fase 3 — Release\n';
+const DOD = '# Definition of Done\n\n## Always\n\n- [ ] x\n\n## Phase 0 — Evidence\n\n## Phase 3 — Release\n';
 const SPECS = [
   { spec: 'audit-log.md', status: 'goedgekeurd' },
   { spec: 'accountbeheer.md', status: 'gebouwd' },
@@ -109,30 +109,30 @@ const SPECS = [
 ];
 
 describe('fase', () => {
-  test('open items onder Nu en Volgende met fase, specs en regelnummer; afgevinkt en Geparkeerd niet', () => {
+  test('open items under Nu and Volgende with phase, specs and line number; not the ticked ones and not Geparkeerd', () => {
     const overzicht = faseOverzicht({ roadmap: ROADMAP, dod: DOD, specs: SPECS });
 
     expect(overzicht).toHaveProperty('open', [
-      'Nu · ST-09 (P1) — proef-app · fase 1 (stuk 6) · docs/roadmap.md:5',
-      'Volgende · ST-04 (P0) — audit: vervolg · phase unknown → read docs/roadmap.md:11 · spec audit-log (goedgekeurd)',
-      'Volgende · Versie en build-SHA · fase 1 (stuk 3f) · spec accountbeheer (gebouwd) · docs/roadmap.md:12',
+      'Nu · ST-09 (P1) — trial-app · fase 1 (stuk 6) · docs/roadmap.md:5',
+      'Volgende · ST-04 (P0) — audit: follow-up · phase unknown → read docs/roadmap.md:11 · spec audit-log (goedgekeurd)',
+      'Volgende · Version and build-SHA · fase 1 (stuk 3f) · spec accountbeheer (gebouwd) · docs/roadmap.md:12',
       'Volgende · ST-10 (P1) — staging · fase 3 · docs/roadmap.md:13',
     ]);
-    expect(overzicht).toHaveProperty('dod', 'Altijd · Fase 0 — Bewijs · Fase 3 — Release');
+    expect(overzicht).toHaveProperty('dod', 'Always · Phase 0 — Evidence · Phase 3 — Release');
     expect(overzicht).toHaveProperty('regel', expect.stringContaining('docs/dod.md:3'));
     expect(overzicht).toHaveProperty('anders', expect.stringContaining('read docs/roadmap.md'));
   });
 
   test.each([
-    { naam: 'geen roadmap', roadmap: null },
-    { naam: 'roadmap zonder ## Nu en ## Volgende', roadmap: '# Roadmap\n\n## Gebouwd\n\n- [x] a\n' },
-  ])('$naam: terugval "onbekend → lees docs/roadmap.md"', ({ roadmap }) => {
+    { naam: 'no roadmap', roadmap: null },
+    { naam: 'roadmap without ## Nu and ## Volgende', roadmap: '# Roadmap\n\n## Built\n\n- [x] a\n' },
+  ])('$naam: fallback "unknown → read docs/roadmap.md"', ({ roadmap }) => {
     expect(faseOverzicht({ roadmap, dod: DOD, specs: SPECS })).toStrictEqual({
       fase: 'unknown → read docs/roadmap.md',
     });
   });
 
-  test('in de echte repo: compact, met de fase-regel uit de DoD en de open items onder Nu', () => {
+  test('in the real repo: compact, with the phase line from the DoD and the open items under Nu', () => {
     const r = feiten('fase');
 
     expect(r.status).toBe(0);
@@ -142,14 +142,14 @@ describe('fase', () => {
   });
 });
 
-describe('aanroep', () => {
-  test('meerdere secties: alleen die secties, in de gevraagde volgorde', () => {
+describe('invocation', () => {
+  test('several sections: only those sections, in the requested order', () => {
     const r = feiten('specs', 'fase');
 
     expect(r.stdout.split('\n').filter((regel) => regel.startsWith('## '))).toStrictEqual(['## specs', '## fase']);
   });
 
-  test('onbekende sectie: status 2 en de keuzelijst met fase', () => {
+  test('unknown section: status 2 and the choice list with fase', () => {
     const r = feiten('roadmap');
 
     expect([r.status, r.stderr.includes('Unknown section: roadmap'), r.stderr.includes('fase')]).toStrictEqual([
@@ -160,8 +160,8 @@ describe('aanroep', () => {
   });
 });
 
-describe('tekstweergave', () => {
-  test('een lege lijst blijft zichtbaar als (geen), zodat een permissie zonder rollen niet als rollenloos verdwijnt', () => {
+describe('text rendering', () => {
+  test('an empty list stays visible as (none), so a permission without roles does not vanish as roleless', () => {
     const tekst = toText([{ naam: 'permissies', inhoud: [{ permissie: 'x:read', rollen: [] }] }]);
 
     expect(tekst).toBe('## permissies\n- x:read · (none)');

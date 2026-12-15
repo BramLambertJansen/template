@@ -25,15 +25,16 @@ const spec = (status: string, acs: number[] = []): string =>
   `---\nstatus: ${status}\nnamespace: demo\n---\n\n# Demo\n\n## Hergebruik en UX\n\nKit.\n${
     acs.length === 0
       ? ''
-      : `\n## Acceptatiecriteria\n\n${acs.map((n) => `- **demo/AC-${String(n)}** — Gegeven iets, dan dit.\n`).join('')}`
+      : `\n## Acceptatiecriteria\n\n${acs.map((n) => `- **demo/AC-${String(n)}** — Given something, then this.\n`).join('')}`
   }`;
-const dekt = (...acs: number[]): string => acs.map((n) => `test('demo/AC-${String(n)}: iets', () => {});\n`).join('');
+const dekt = (...acs: number[]): string =>
+  acs.map((n) => `test('demo/AC-${String(n)}: something', () => {});\n`).join('');
 
 /** A repo with one commit, which is also `origin/main`; the tests fill the docs directories themselves. */
 function leeg(): { root: string; base: string } {
   const root = tempDir('feiten-per-map-');
   git(root, ['init', '-q', '-b', 'main']);
-  write(root, 'README.md', 'Voorbeeld.\n');
+  write(root, 'README.md', 'Example.\n');
   const base = commit(root, 'baseline');
   git(root, ['update-ref', 'refs/remotes/origin/main', base]);
   return { root, base };
@@ -75,23 +76,23 @@ function volgende(tekst: string): Record<string, string> {
 
 const volgendeVan = (root: string, ...args: string[]) => volgende(uitvoer(root, 'adr', ...args));
 
-describe('templateregime/AC-11 feiten adr: twee lijsten met een kop per map, app eerst', () => {
-  test('templateregime/AC-11 elke map een eigen kop en lijst, de map van de app voor die van de template', () => {
+describe('templateregime/AC-11 feiten adr: two lists with a heading per directory, app first', () => {
+  test('templateregime/AC-11 every directory its own heading and list, the directory of the app before that of the template', () => {
     const { root } = leeg();
-    write(root, 'docs/adr/0001-app.md', adr('0001', 'geaccepteerd', 'App-besluit'));
-    write(root, 'docs/template/adr/0002-template.md', adr('0002', 'geaccepteerd', 'Template-besluit'));
+    write(root, 'docs/adr/0001-app.md', adr('0001', 'geaccepteerd', 'App decision'));
+    write(root, 'docs/template/adr/0002-template.md', adr('0002', 'geaccepteerd', 'Template decision'));
     commit(root);
 
     const tekst = uitvoer(root, 'adr');
     const perMap = lijsten(tekst);
 
     expect([...perMap.keys()]).toStrictEqual([APP, TEMPLATE]);
-    expect(perMap.get(APP)).toStrictEqual(['- 0001 · App-besluit · geaccepteerd']);
-    expect(perMap.get(TEMPLATE)).toStrictEqual(['- 0002 · Template-besluit · geaccepteerd']);
+    expect(perMap.get(APP)).toStrictEqual(['- 0001 · App decision · geaccepteerd']);
+    expect(perMap.get(TEMPLATE)).toStrictEqual(['- 0002 · Template decision · geaccepteerd']);
     expect(tekst.indexOf(`${APP}:`)).toBeLessThan(tekst.indexOf(`${TEMPLATE}:`));
   });
 
-  test('templateregime/AC-11 een lege map van de app blijft zichtbaar als kop zonder rijen', () => {
+  test('templateregime/AC-11 an empty directory of the app stays visible as a heading without rows', () => {
     const { root } = leeg();
     write(root, 'docs/template/adr/0002-template.md', adr('0002', 'geaccepteerd'));
     commit(root);
@@ -103,7 +104,7 @@ describe('templateregime/AC-11 feiten adr: twee lijsten met een kop per map, app
     expect(perMap.get(TEMPLATE)).toHaveLength(1);
   });
 
-  test('templateregime/AC-11 de telregel (overig) staat per map onder zijn eigen kop', () => {
+  test('templateregime/AC-11 the count line (overig) is under its own heading per directory', () => {
     const { root } = leeg();
     write(root, 'docs/adr/0001-app.md', adr('0001', 'vervallen'));
     write(root, 'docs/template/adr/0001-template.md', adr('0001', 'vervangen door 0002'));
@@ -117,22 +118,22 @@ describe('templateregime/AC-11 feiten adr: twee lijsten met een kop per map, app
     expect(lijsten(tekst).get(APP)).toStrictEqual([]);
   });
 
-  test('templateregime/AC-11 --alle toont per map de volledige lijst en geen telregel', () => {
+  test('templateregime/AC-11 --alle shows the full list per directory and no count line', () => {
     const { root } = leeg();
-    write(root, 'docs/adr/0001-app.md', adr('0001', 'vervallen', 'Oud'));
-    write(root, 'docs/template/adr/0001-template.md', adr('0001', 'vervangen door 0002', 'Ouder'));
+    write(root, 'docs/adr/0001-app.md', adr('0001', 'vervallen', 'Old'));
+    write(root, 'docs/template/adr/0001-template.md', adr('0001', 'vervangen door 0002', 'Older'));
     commit(root);
 
     const tekst = uitvoer(root, 'adr', '--alle');
 
-    expect(lijsten(tekst).get(APP)).toStrictEqual(['- 0001 · Oud · vervallen']);
-    expect(lijsten(tekst).get(TEMPLATE)).toStrictEqual(['- 0001 · Ouder · vervangen door 0002']);
+    expect(lijsten(tekst).get(APP)).toStrictEqual(['- 0001 · Old · vervallen']);
+    expect(lijsten(tekst).get(TEMPLATE)).toStrictEqual(['- 0001 · Older · vervangen door 0002']);
     expect(tekst).not.toContain('overig ');
   });
 });
 
-describe('templateregime/AC-11 feiten specs: twee lijsten met een kop per map, app eerst', () => {
-  test('templateregime/AC-11 elke map een eigen kop en lijst, de map van de app voor die van de template', () => {
+describe('templateregime/AC-11 feiten specs: two lists with a heading per directory, app first', () => {
+  test('templateregime/AC-11 every directory its own heading and list, the directory of the app before that of the template', () => {
     const { root } = leeg();
     write(root, 'docs/specs/app-spec.md', spec('goedgekeurd'));
     write(root, 'docs/template/specs/template-spec.md', spec('voorstel'));
@@ -147,9 +148,9 @@ describe('templateregime/AC-11 feiten specs: twee lijsten met een kop per map, a
     expect(tekst.indexOf(`${APP_SPECS}:`)).toBeLessThan(tekst.indexOf(`${TEMPLATE_SPECS}:`));
   });
 
-  test('templateregime/AC-11 sjablonen (_template.md, _mini.md) staan in geen lijst', () => {
+  test('templateregime/AC-11 templates (_template.md, _mini.md) are in no list', () => {
     const { root } = leeg();
-    write(root, 'docs/specs/_template.md', '# Sjabloon\n');
+    write(root, 'docs/specs/_template.md', '# Template\n');
     write(root, 'docs/specs/_mini.md', '# Mini\n');
     write(root, 'docs/template/specs/echt.md', spec('goedgekeurd'));
     commit(root);
@@ -163,7 +164,7 @@ describe('templateregime/AC-11 feiten specs: twee lijsten met een kop per map, a
   // ADR 0104: `gebouwd` follows from the AC coverage (a test file names `demo/AC-n`), not from the status line; the
   // count line counts the derived status. An old `status: gebouwd` without coverage reads as `goedgekeurd` and so is
   // in the list.
-  test('templateregime/AC-11 de telregel telt per map de specs met een andere afgeleide status dan voorstel, goedgekeurd en deels', () => {
+  test('templateregime/AC-11 the count line counts per directory the specs with a derived status other than voorstel, goedgekeurd and deels', () => {
     const { root } = leeg();
     write(root, 'test/demo.test.ts', dekt(1));
     write(root, 'docs/specs/oud.md', spec('goedgekeurd', [1]));
@@ -180,7 +181,7 @@ describe('templateregime/AC-11 feiten specs: twee lijsten met een kop per map, a
     );
   });
 
-  test('templateregime/AC-11 een deels gebouwde spec staat als deels n/m in de lijst, ook met een oude status: gebouwd', () => {
+  test('templateregime/AC-11 a partly built spec is in the list as deels n/m, also with an old status: gebouwd', () => {
     const { root } = leeg();
     write(root, 'test/demo.test.ts', dekt(1));
     write(root, 'docs/template/specs/deels.md', spec('goedgekeurd', [1, 2]));
@@ -192,7 +193,7 @@ describe('templateregime/AC-11 feiten specs: twee lijsten met een kop per map, a
     expect(perMap.get(TEMPLATE_SPECS)).toStrictEqual(['- deels.md · deels 1/2', '- oud.md · deels 1/2']);
   });
 
-  test('templateregime/AC-11 een oude status: gebouwd zonder enige dekking leest als goedgekeurd', () => {
+  test('templateregime/AC-11 an old status: gebouwd without any coverage reads as goedgekeurd', () => {
     const { root } = leeg();
     write(root, 'docs/template/specs/oud.md', spec('gebouwd', [1]));
     commit(root);
@@ -200,7 +201,7 @@ describe('templateregime/AC-11 feiten specs: twee lijsten met een kop per map, a
     expect(lijsten(uitvoer(root, 'specs')).get(TEMPLATE_SPECS)).toStrictEqual(['- oud.md · goedgekeurd']);
   });
 
-  test('templateregime/AC-11 --alle toont per map alle specs, ook gebouwde', () => {
+  test('templateregime/AC-11 --alle shows all specs per directory, built ones too', () => {
     const { root } = leeg();
     write(root, 'test/demo.test.ts', dekt(1));
     write(root, 'docs/specs/oud.md', spec('goedgekeurd', [1]));
@@ -215,14 +216,14 @@ describe('templateregime/AC-11 feiten specs: twee lijsten met een kop per map, a
   });
 });
 
-describe('templateregime/AC-11 het volgende ADR-nummer telt per map', () => {
-  test('templateregime/AC-11 een lege map begint bij 0001', () => {
+describe('templateregime/AC-11 the next ADR number counts per directory', () => {
+  test('templateregime/AC-11 an empty directory starts at 0001', () => {
     const { root } = leeg();
 
     expect(volgendeVan(root)).toStrictEqual({ [APP]: '0001', [TEMPLATE]: '0001' });
   });
 
-  test('templateregime/AC-11 het volgende nummer rekent over de volledige lijst, ook als de hoogste vervallen is', () => {
+  test('templateregime/AC-11 the next number counts over the full list, also when the highest is withdrawn', () => {
     const { root } = leeg();
     write(root, 'docs/adr/0010-actief.md', adr('0010', 'geaccepteerd'));
     write(root, 'docs/adr/0052-laatste.md', adr('0052', 'vervallen'));
@@ -233,7 +234,7 @@ describe('templateregime/AC-11 het volgende ADR-nummer telt per map', () => {
     expect(volgendeVan(root)).toStrictEqual({ [APP]: '0053', [TEMPLATE]: '0032' });
   });
 
-  test('templateregime/AC-11 standaard en --alle geven hetzelfde volgende nummer', () => {
+  test('templateregime/AC-11 the default and --alle give the same next number', () => {
     const { root } = leeg();
     write(root, 'docs/adr/0052-laatste.md', adr('0052', 'vervallen'));
     write(root, 'docs/template/adr/0031-laatste.md', adr('0031', 'vervallen'));
@@ -242,7 +243,7 @@ describe('templateregime/AC-11 het volgende ADR-nummer telt per map', () => {
     expect(volgendeVan(root, '--alle')).toStrictEqual(volgendeVan(root));
   });
 
-  test('templateregime/AC-11 een verwijderd nummer blijft in zijn map gereserveerd zonder fictief ADR in de lijst', () => {
+  test('templateregime/AC-11 a removed number stays reserved in its directory without a fictitious ADR in the list', () => {
     const { root } = leeg();
     write(root, 'docs/adr/0070-oud.md', adr('0070', 'vervallen'));
     write(root, 'docs/template/adr/0080-oud.md', adr('0080', 'vervallen'));
@@ -261,7 +262,7 @@ describe('templateregime/AC-11 het volgende ADR-nummer telt per map', () => {
     });
   });
 
-  test('templateregime/AC-11 een nummer dat main na het aftakken in een map gebruikte wordt in die map vermeden', () => {
+  test('templateregime/AC-11 a number that main used in a directory after branching off is avoided in that directory', () => {
     const { root, base } = leeg();
     write(root, 'docs/adr/0070-main.md', adr('0070', 'geaccepteerd'));
     write(root, 'docs/template/adr/0080-main.md', adr('0080', 'geaccepteerd'));
@@ -272,7 +273,7 @@ describe('templateregime/AC-11 het volgende ADR-nummer telt per map', () => {
     expect(volgendeVan(root)).toStrictEqual({ [APP]: '0071', [TEMPLATE]: '0081' });
   });
 
-  test('templateregime/AC-11 een nummer in docs/adr/ reserveert niets in docs/template/adr/', () => {
+  test('templateregime/AC-11 a number in docs/adr/ reserves nothing in docs/template/adr/', () => {
     const { root } = leeg();
     write(root, 'docs/adr/0090-app.md', adr('0090', 'geaccepteerd'));
     commit(root);
@@ -280,7 +281,7 @@ describe('templateregime/AC-11 het volgende ADR-nummer telt per map', () => {
     expect(volgendeVan(root)).toStrictEqual({ [APP]: '0091', [TEMPLATE]: '0001' });
   });
 
-  test('templateregime/AC-11 een nummer in docs/template/adr/ reserveert niets in docs/adr/', () => {
+  test('templateregime/AC-11 a number in docs/template/adr/ reserves nothing in docs/adr/', () => {
     const { root } = leeg();
     write(root, 'docs/template/adr/0090-template.md', adr('0090', 'geaccepteerd'));
     commit(root);
@@ -288,7 +289,7 @@ describe('templateregime/AC-11 het volgende ADR-nummer telt per map', () => {
     expect(volgendeVan(root)).toStrictEqual({ [APP]: '0001', [TEMPLATE]: '0091' });
   });
 
-  test('templateregime/AC-11 een verwijderd nummer in de ene map reserveert niets in de andere', () => {
+  test('templateregime/AC-11 a removed number in one directory reserves nothing in the other', () => {
     const { root } = leeg();
     write(root, 'docs/template/adr/0090-oud.md', adr('0090', 'vervallen'));
     commit(root);
@@ -298,7 +299,7 @@ describe('templateregime/AC-11 het volgende ADR-nummer telt per map', () => {
     expect(volgendeVan(root)).toStrictEqual({ [APP]: '0001', [TEMPLATE]: '0091' });
   });
 
-  test('templateregime/AC-11 een niet-ADR-bestand in de docs-mappen reserveert geen nummer', () => {
+  test('templateregime/AC-11 a non-ADR file in the docs directories reserves no number', () => {
     const { root } = leeg();
     write(root, 'docs/adr/README.md', '# ADR\n');
     write(root, 'docs/template/specs/0099-geen-adr.md', spec('voorstel'));
@@ -311,8 +312,8 @@ describe('templateregime/AC-11 het volgende ADR-nummer telt per map', () => {
 // The archive was removed with the move (spec templateregime AC-11), but `docs/adr/archief/` still counts in
 // `docs/adr/` as long as it exists (scripts/kit/adr-numbers.mjs); the old archive tests
 // (compacte-kennisbasis-rails/AC-3) in the new form.
-describe('templateregime/AC-11 een overgebleven docs/adr/archief/ telt mee voor docs/adr/ en niet voor de template', () => {
-  test('templateregime/AC-11 het archief telt mee, ook als dat het hoogste nummer heeft', () => {
+describe('templateregime/AC-11 a leftover docs/adr/archief/ counts for docs/adr/ and not for the template', () => {
+  test('templateregime/AC-11 the archive counts, also when it has the highest number', () => {
     const { root } = leeg();
     write(root, 'docs/adr/0050-actief.md', adr('0050', 'geaccepteerd'));
     write(root, 'docs/adr/archief/0090-oud.md', adr('0090', 'vervallen'));
@@ -320,7 +321,7 @@ describe('templateregime/AC-11 een overgebleven docs/adr/archief/ telt mee voor 
     expect(volgendeVan(root)).toStrictEqual({ [APP]: '0091', [TEMPLATE]: '0001' });
   });
 
-  test('templateregime/AC-11 docs/adr/ telt mee, ook als het archief lager eindigt', () => {
+  test('templateregime/AC-11 docs/adr/ counts, also when the archive ends lower', () => {
     const { root } = leeg();
     write(root, 'docs/adr/0090-actief.md', adr('0090', 'geaccepteerd'));
     write(root, 'docs/adr/archief/0050-oud.md', adr('0050', 'vervallen'));
@@ -328,7 +329,7 @@ describe('templateregime/AC-11 een overgebleven docs/adr/archief/ telt mee voor 
     expect(volgendeVan(root)).toStrictEqual({ [APP]: '0091', [TEMPLATE]: '0001' });
   });
 
-  test('templateregime/AC-11 de lijst toont het archief niet', () => {
+  test('templateregime/AC-11 the list does not show the archive', () => {
     const { root } = leeg();
     write(root, 'docs/adr/0050-actief.md', adr('0050', 'geaccepteerd'));
     write(root, 'docs/adr/archief/0049-oud.md', adr('0049', 'geaccepteerd'));
@@ -347,7 +348,7 @@ describe('templateregime/AC-11 een overgebleven docs/adr/archief/ telt mee voor 
 // The free number also counts the ADR file names at the tip of every `refs/remotes/origin/*` and in the ADR
 // directories of every worktree from `git worktree list` (uncommitted files too), so that two sessions or an open PR
 // do not choose the same number. Local, without network or `gh`; the number stays per directory (ADR 0089 point 6).
-describe('templateregime/AC-11 het volgende ADR-nummer telt remote branches en andere werkmappen mee', () => {
+describe('templateregime/AC-11 the next ADR number counts remote branches and other worktrees', () => {
   const BEIDE = [
     [APP, TEMPLATE],
     [TEMPLATE, APP],
@@ -373,16 +374,16 @@ describe('templateregime/AC-11 het volgende ADR-nummer telt remote branches en a
 
   /** A second worktree next to `root` (`git worktree add`, detached HEAD on the current commit). */
   function extraWerkmap(root: string): string {
-    const dir = path.join(tempDir('feiten-werkmap-'), 'tweede');
+    const dir = path.join(tempDir('feiten-worktree-'), 'second');
     git(root, ['worktree', 'add', '-q', '--detach', dir]);
     return dir;
   }
 
   const basis = { [APP]: '0011', [TEMPLATE]: '0011' };
-  const nummerIn = (map: string, nummer: string): string => `${map}${nummer}-voorbeeld.md`;
+  const nummerIn = (map: string, nummer: string): string => `${map}${nummer}-example.md`;
 
   test.each(BEIDE)(
-    'templateregime/AC-11 een remote branch met een hoger nummer in %s: het volgende nummer is één hoger, de andere map blijft',
+    'templateregime/AC-11 a remote branch with a higher number in %s: the next number is one higher, the other directory stays',
     (map, andere) => {
       const root = metBasis();
       remoteBranch(root, 'feat/x', { [nummerIn(map, '0094')]: adr('0094', 'voorgesteld') });
@@ -392,7 +393,7 @@ describe('templateregime/AC-11 het volgende ADR-nummer telt remote branches en a
   );
 
   test.each(BEIDE)(
-    'templateregime/AC-11 een tweede werkmap met een nieuw, niet-gecommit ADR in %s: het volgende nummer is één hoger',
+    'templateregime/AC-11 a second worktree with a new, uncommitted ADR in %s: the next number is one higher',
     (map, andere) => {
       const root = metBasis();
       const tweede = extraWerkmap(root);
@@ -402,7 +403,7 @@ describe('templateregime/AC-11 het volgende ADR-nummer telt remote branches en a
     },
   );
 
-  test('templateregime/AC-11 ook vanuit de tweede werkmap telt een niet-gecommit ADR in de eerste werkmap mee', () => {
+  test('templateregime/AC-11 from the second worktree too, an uncommitted ADR in the first worktree counts', () => {
     const root = metBasis();
     const tweede = extraWerkmap(root);
     write(root, nummerIn(APP, '0093'), adr('0093', 'voorgesteld'));
@@ -410,15 +411,15 @@ describe('templateregime/AC-11 het volgende ADR-nummer telt remote branches en a
     expect(volgendeVan(tweede)).toStrictEqual({ [APP]: '0094', [TEMPLATE]: '0011' });
   });
 
-  test("templateregime/AC-11 een remote branch zonder nieuwe ADR's verandert het volgende nummer niet", () => {
+  test('templateregime/AC-11 a remote branch without new ADRs does not change the next number', () => {
     const root = metBasis();
-    remoteBranch(root, 'feat/zonder', { 'src/voorbeeld.ts': 'export const x = 1;\n' });
-    remoteBranch(root, 'feat/oud', { 'docs/adr/0005-oud.md': adr('0005', 'geaccepteerd') });
+    remoteBranch(root, 'feat/without', { 'src/voorbeeld.ts': 'export const x = 1;\n' });
+    remoteBranch(root, 'feat/old', { 'docs/adr/0005-oud.md': adr('0005', 'geaccepteerd') });
 
     expect(volgendeVan(root)).toStrictEqual(basis);
   });
 
-  test('templateregime/AC-11 een nummer in de ene map reserveert niets in de andere, ook niet via branch of werkmap', () => {
+  test('templateregime/AC-11 a number in one directory reserves nothing in the other, not via a branch or worktree either', () => {
     const root = metBasis();
     remoteBranch(root, 'feat/app', { [nummerIn(APP, '0094')]: adr('0094', 'voorgesteld') });
     const tweede = extraWerkmap(root);
@@ -427,18 +428,18 @@ describe('templateregime/AC-11 het volgende ADR-nummer telt remote branches en a
     expect(volgendeVan(root)).toStrictEqual({ [APP]: '0095', [TEMPLATE]: '0051' });
   });
 
-  test('templateregime/AC-11 een ongeldige bestandsnaam (geen vier cijfers) op een remote branch of in een werkmap telt niet mee', () => {
+  test('templateregime/AC-11 an invalid file name (not four digits) on a remote branch or in a worktree does not count', () => {
     const root = metBasis();
     const ongeldig = [
       '0095_x.md',
       '00950-x.md',
       '095-x.md',
       'README.md',
-      '_sjabloon.md',
+      '_template.md',
       'x0095-x.md',
       'sub/0095-x.md',
     ];
-    remoteBranch(root, 'feat/ongeldig', {
+    remoteBranch(root, 'feat/invalid', {
       ...Object.fromEntries(ongeldig.map((naam) => [`${APP}${naam}`, adr('0095', 'voorgesteld')])),
       ...Object.fromEntries(ongeldig.map((naam) => [`${TEMPLATE}${naam}`, adr('0095', 'voorgesteld')])),
     });
@@ -448,7 +449,7 @@ describe('templateregime/AC-11 het volgende ADR-nummer telt remote branches en a
     expect(volgendeVan(root)).toStrictEqual(basis);
   });
 
-  test('templateregime/AC-11 zonder remote branches en zonder extra werkmap is het volgende nummer als voorheen', () => {
+  test('templateregime/AC-11 without remote branches and without an extra worktree the next number is as before', () => {
     const root = metBasis();
     write(root, 'docs/adr/archief/0020-oud.md', adr('0020', 'vervallen'));
 
@@ -457,7 +458,7 @@ describe('templateregime/AC-11 het volgende ADR-nummer telt remote branches en a
     expect(volgendeVan(root)).toStrictEqual({ [APP]: '0021', [TEMPLATE]: '0011' });
   });
 
-  test('templateregime/AC-11 een werkmap die niet meer bestaat laat het script niet crashen en de andere werkmappen tellen mee', () => {
+  test('templateregime/AC-11 a worktree that no longer exists does not crash the script and the other worktrees count', () => {
     const root = metBasis();
     const weg = extraWerkmap(root);
     write(weg, nummerIn(APP, '0099'), adr('0099', 'voorgesteld'));
@@ -470,45 +471,45 @@ describe('templateregime/AC-11 het volgende ADR-nummer telt remote branches en a
   });
 });
 
-describe('templateregime/AC-11 feiten-tekst: het volgende nummer van één map', () => {
+describe('templateregime/AC-11 feiten-tekst: the next number of one directory', () => {
   const ADRS = [
-    { nummer: '0001', titel: 'Oud', status: 'vervangen door 0039' },
+    { nummer: '0001', titel: 'Old', status: 'vervangen door 0039' },
     { nummer: '0039', titel: 'Stack', status: 'geaccepteerd' },
     { nummer: '0039', titel: 'Lintcache', status: 'vervallen' },
-    { nummer: '0040', titel: 'Geparkeerd', status: 'voorgesteld' },
+    { nummer: '0040', titel: 'Parked', status: 'voorgesteld' },
   ];
 
-  test('templateregime/AC-11 nextAdr levert één kaal nummer: de hoogste plus één, dubbele nummers en gaten tellen mee', () => {
+  test('templateregime/AC-11 nextAdr returns one bare number: the highest plus one, duplicate numbers and gaps count', () => {
     expect(nextAdr([])).toBe('0001');
     expect(nextAdr([{ nummer: '0039' }, { nummer: '0039' }, { nummer: '0101' }])).toBe('0102');
   });
 
-  test('templateregime/AC-11 adrOverzicht rekent het volgende nummer over de volledige lijst, ook als de hoogste vervallen is', () => {
-    const lijst = [...ADRS, { nummer: '0052', titel: 'Laatste', status: 'vervallen' }];
+  test('templateregime/AC-11 adrOverzicht counts the next number over the full list, also when the highest is withdrawn', () => {
+    const lijst = [...ADRS, { nummer: '0052', titel: 'Last', status: 'vervallen' }];
 
     expect(adrOverzicht(lijst, false).volgende).toBe('0053');
     expect(adrOverzicht(lijst, true).volgende).toBe('0053');
   });
 
-  test('templateregime/AC-11 adrOverzicht telt gereserveerde nummers (verwijderd, van main) mee', () => {
+  test('templateregime/AC-11 adrOverzicht counts reserved numbers (removed, from main)', () => {
     expect(adrOverzicht(ADRS, false, ['0070']).volgende).toBe('0071');
     expect(adrOverzicht(ADRS, false, ['0010']).volgende).toBe('0041');
   });
 
-  test('templateregime/AC-11 een gereserveerd nummer komt niet als ADR in de lijst', () => {
+  test('templateregime/AC-11 a reserved number does not appear as an ADR in the list', () => {
     expect(adrOverzicht(ADRS, true, ['0070']).lijst.map(({ nummer }) => nummer)).not.toContain('0070');
   });
 });
 
-describe('templateregime/AC-11 feiten in de echte repo', () => {
+describe('templateregime/AC-11 feiten in the real repo', () => {
   const telling = (tekst: string) => tekst.split('\n').filter((regel) => regel.startsWith('- ')).length;
 
-  test("templateregime/AC-11 --alle toont meer ADR's dan standaard en hetzelfde volgende nummer per map", () => {
+  test('templateregime/AC-11 --alle shows more ADRs than the default and the same next number per directory', () => {
     const standaard = uitvoer(REPO, 'adr');
     const alles = uitvoer(REPO, 'adr', '--alle');
 
     expectAbsent(standaard, /· (vervallen|vervangen door \d{4})$/m, {
-      recognizes: ['- 0001 · Oud · vervallen', '- 0001 · Oud · vervangen door 0039'],
+      recognizes: ['- 0001 · Old · vervallen', '- 0001 · Old · vervangen door 0039'],
       allows: ['- 0039 · Stack · geaccepteerd'],
     });
     expect(standaard).toMatch(
@@ -520,12 +521,12 @@ describe('templateregime/AC-11 feiten in de echte repo', () => {
     expect(volgende(alles)).toStrictEqual(volgende(standaard));
   });
 
-  test('templateregime/AC-11 adr en specs tonen de kop van de app-map voor die van de template-map', () => {
+  test('templateregime/AC-11 adr and specs show the heading of the app directory before that of the template directory', () => {
     expect([...lijsten(uitvoer(REPO, 'adr')).keys()]).toStrictEqual([APP, TEMPLATE]);
     expect([...lijsten(uitvoer(REPO, 'specs')).keys()]).toStrictEqual([APP_SPECS, TEMPLATE_SPECS]);
   });
 
-  test('templateregime/AC-11 de uitvoer noemt de reeks 0099/0100 (template tot 0099, app vanaf 0100) niet meer', () => {
+  test('templateregime/AC-11 the output no longer names the range 0099/0100 (template up to 0099, app from 0100)', () => {
     const tekst = `${uitvoer(REPO, 'adr', '--alle')}\n${uitvoer(REPO, 'adr')}`;
 
     expectAbsent(tekst, /tot 0099|vanaf 0100|\((?:template|app)(?:,|\))/, {
@@ -534,7 +535,7 @@ describe('templateregime/AC-11 feiten in de echte repo', () => {
     });
   });
 
-  test('templateregime/AC-11 het volgende nummer van een map staat in de volledige uitvoer zonder sectienaam', () => {
+  test('templateregime/AC-11 the next number of a directory is in the full output without a section name', () => {
     const tekst = uitvoer(REPO);
 
     expect(Object.keys(volgende(tekst))).toStrictEqual([APP, TEMPLATE]);
@@ -585,7 +586,7 @@ describe('templateregime/AC-11 feiten --json', () => {
     return root;
   }
 
-  test('templateregime/AC-11 adr --json: een lijst en een telregel per map plus één regel volgende', () => {
+  test('templateregime/AC-11 adr --json: a list and a count line per directory plus one volgende line', () => {
     const json = adrJson.parse(JSON.parse(uitvoer(fixture(), 'adr', '--json')));
 
     expect(json.adr[APP]).toStrictEqual([{ nummer: '0001', titel: 'App', status: 'geaccepteerd' }]);
@@ -594,13 +595,13 @@ describe('templateregime/AC-11 feiten --json', () => {
     expect(json.adr.volgende).toBe(`0002 (${APP}) · 0003 (${TEMPLATE})`);
   });
 
-  test('templateregime/AC-11 adr --alle --json: de volledige lijst per map, zonder telregels', () => {
+  test('templateregime/AC-11 adr --alle --json: the full list per directory, without count lines', () => {
     const json = adrAlleJson.parse(JSON.parse(uitvoer(fixture(), 'adr', '--alle', '--json')));
 
     expect(json.adr[TEMPLATE]).toStrictEqual([{ nummer: '0002', titel: 'Template', status: 'vervallen' }]);
   });
 
-  test('templateregime/AC-11 specs --json: een lijst en een telregel per map', () => {
+  test('templateregime/AC-11 specs --json: a list and a count line per directory', () => {
     const json = specsJson.parse(JSON.parse(uitvoer(fixture(), 'specs', '--json')));
 
     expect(json.specs[APP_SPECS]).toStrictEqual([
@@ -610,7 +611,7 @@ describe('templateregime/AC-11 feiten --json', () => {
     expect(json.specs[`overig ${TEMPLATE_SPECS}`]).toBe(`1 gebouwd (feiten specs --alle or ${TEMPLATE_SPECS})`);
   });
 
-  test('templateregime/AC-11 specs --alle --json: alle specs per map, zonder telregels', () => {
+  test('templateregime/AC-11 specs --alle --json: all specs per directory, without count lines', () => {
     const json = specsAlleJson.parse(JSON.parse(uitvoer(fixture(), 'specs', '--alle', '--json')));
 
     expect(json.specs[TEMPLATE_SPECS]).toStrictEqual([

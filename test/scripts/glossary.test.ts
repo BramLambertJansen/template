@@ -57,7 +57,7 @@ interface GlossaryModule {
 }
 
 async function load(): Promise<GlossaryModule> {
-  expect(existsSync(MODULE), 'scripts/kit/glossary.mjs does not exist yet (spec english-conversion-tools deel E)').toBe(
+  expect(existsSync(MODULE), 'scripts/kit/glossary.mjs does not exist yet (spec english-conversion-tools part E)').toBe(
     true,
   );
   const mod = unsafeCast<Record<string, unknown>>(await import(pathToFileURL(MODULE).href), 'dynamic import');

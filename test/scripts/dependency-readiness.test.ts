@@ -9,9 +9,9 @@ const workspace = readFileSync(path.join(repo, 'pnpm-workspace.yaml'), 'utf8');
 const packageManager: unknown = JSON.parse(readFileSync(path.join(repo, 'package.json'), 'utf8'));
 function pinnedManager(manifest: unknown) {
   if (typeof manifest !== 'object' || manifest === null || !('packageManager' in manifest))
-    throw new Error('package.json mist packageManager');
+    throw new Error('package.json lacks packageManager');
   const value = manifest.packageManager;
-  if (typeof value !== 'string' || !value.startsWith('pnpm@')) throw new Error('pnpm moet gepind zijn');
+  if (typeof value !== 'string' || !value.startsWith('pnpm@')) throw new Error('pnpm must be pinned');
   return value;
 }
 const manager = pinnedManager(packageManager);
@@ -62,7 +62,7 @@ function fixture() {
   mkdirSync(dir);
   mkdirSync(dependency);
   writeFileSync(path.join(dependency, 'package.json'), JSON.stringify({ name: 'local', version: '1.0.0' }));
-  writeFileSync(path.join(dependency, 'payload.txt'), 'lokale dependency blijft behouden\n');
+  writeFileSync(path.join(dependency, 'payload.txt'), 'local dependency is kept\n');
   writeFileSync(path.join(dir, 'package.json'), manifest());
   // Changed with pnpm 12: the fixture no longer has a packageManager pin, so no version management or downloads.
   // pnpm 12 fetches registry metadata even with an equal pin (ERR_PNPM_BAD_CONFIG_DEP without network), and the old
@@ -126,8 +126,8 @@ function mutate(dir: string, change: string) {
   return copied;
 }
 
-describe.each(commands)('installatiecontrole vóór pnpm $name', ({ args }) => {
-  test('een passende installatie voert het werkcommando uit zonder installatie', () => {
+describe.each(commands)('installation check before pnpm $name', ({ args }) => {
+  test('a matching installation runs the work command without installing', () => {
     const dir = fixture();
     const before = snapshot(dir, false);
     const result = pnpm(dir, args);
@@ -139,7 +139,7 @@ describe.each(commands)('installatiecontrole vóór pnpm $name', ({ args }) => {
 
   // Changed with pnpm 12 (12.21.0): a copied project directory with a matching installation is no longer refused;
   // pnpm validates the copy again on content and it works (relative links). No installation runs then, though.
-  test('copy: een passende kopie draait het werkcommando zonder installatie en laat de installatie ongemoeid', () => {
+  test('copy: a matching copy runs the work command without installing and leaves the installation alone', () => {
     const dir = mutate(fixture(), 'copy');
     const before = snapshot(dir, false);
     const result = pnpm(dir, args);
@@ -150,7 +150,7 @@ describe.each(commands)('installatiecontrole vóór pnpm $name', ({ args }) => {
   });
 
   test.each(['manifest', 'lockfile', 'workspace'])(
-    '%s: weigert vóór het werkcommando en behoudt de installatie bytegelijk',
+    '%s: refuses before the work command and keeps the installation byte-equal',
     (change) => {
       const dir = mutate(fixture(), change);
       const before = snapshot(dir);

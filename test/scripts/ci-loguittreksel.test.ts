@@ -16,27 +16,27 @@ const stempel = (n: number): string => `2026-11-21T10:48:${String(n % 60).padSta
 /** A log of `aantal` lines `regel <i>`, with timestamps; at the indexes from `fouten` a `##[error]` line. */
 function log(aantal: number, fouten: readonly number[]): string {
   const regels = Array.from({ length: aantal }, (_, i) =>
-    fouten.includes(i) ? `${stempel(i)}##[error]fout ${String(i)}` : `${stempel(i)}regel ${String(i)}`,
+    fouten.includes(i) ? `${stempel(i)}##[error]error ${String(i)}` : `${stempel(i)}line ${String(i)}`,
   );
   return `${String.fromCharCode(0xfeff)}${regels.join('\n')}`;
 }
 const kaal = (i: number, fouten: readonly number[]): string =>
-  fouten.includes(i) ? `##[error]fout ${String(i)}` : `regel ${String(i)}`;
+  fouten.includes(i) ? `##[error]error ${String(i)}` : `line ${String(i)}`;
 const bereik = (van: number, tot: number, fouten: readonly number[]): string[] =>
   Array.from({ length: tot - van + 1 }, (_, k) => kaal(van + k, fouten));
 
-describe('ci-log/AC-1: argumenten', () => {
-  test.each([[[]], [['0']], [['12', 'x']], [['abc']], [['-1']]])('ci-log/AC-1: %j geeft de gebruiksregel', (args) => {
+describe('ci-log/AC-1: arguments', () => {
+  test.each([[[]], [['0']], [['12', 'x']], [['abc']], [['-1']]])('ci-log/AC-1: %j gives the usage line', (args) => {
     expect(() => argumenten(args)).toThrow('Usage: pnpm pr:log <nummer>');
   });
 
-  test('ci-log/AC-1: één positief nummer', () => {
+  test('ci-log/AC-1: one positive number', () => {
     expect(argumenten(['12'])).toBe(12);
   });
 });
 
 describe('ci-log/AC-2: rodeJobs', () => {
-  test('ci-log/AC-2: alleen failure en timed_out blijven over', () => {
+  test('ci-log/AC-2: only failure and timed_out remain', () => {
     const antwoord = {
       jobs: [
         { id: 1, name: 'a', conclusion: 'success' },
@@ -52,29 +52,29 @@ describe('ci-log/AC-2: rodeJobs', () => {
     ]);
   });
 
-  test('ci-log/AC-2: een onleesbaar antwoord gooit', () => {
+  test('ci-log/AC-2: an unreadable response throws', () => {
     expect(() => rodeJobs({ jobs: 'x' })).toThrow('GitHub jobs cannot be read');
   });
 });
 
-describe('ci-log/AC-3: foutUittreksel, vensters', () => {
-  test('ci-log/AC-3: twee fouten dicht bij elkaar geven één blok zonder tijdstempels en BOM', () => {
+describe('ci-log/AC-3: foutUittreksel, windows', () => {
+  test('ci-log/AC-3: two errors close together give one block without timestamps and BOM', () => {
     const fouten = [30, 35];
     expect(foutUittreksel(log(50, fouten))).toStrictEqual(bereik(15, 35, fouten));
   });
 
-  test('ci-log/AC-3: twee fouten ver uit elkaar geven twee blokken met … ertussen', () => {
+  test('ci-log/AC-3: two errors far apart give two blocks with … between them', () => {
     const fouten = [20, 60];
     expect(foutUittreksel(log(80, fouten))).toStrictEqual([...bereik(5, 20, fouten), '…', ...bereik(45, 60, fouten)]);
   });
 
-  test('ci-log/AC-3: een fout aan het begin begint bij regel 0', () => {
+  test('ci-log/AC-3: an error at the start begins at line 0', () => {
     expect(foutUittreksel(log(10, [3]))).toStrictEqual(bereik(0, 3, [3]));
   });
 });
 
-describe('ci-log/AC-4: foutUittreksel, grenzen', () => {
-  test('ci-log/AC-4: boven 120 regels de eerste 120 en een telregel', () => {
+describe('ci-log/AC-4: foutUittreksel, limits', () => {
+  test('ci-log/AC-4: above 120 lines the first 120 and a count line', () => {
     const fouten = Array.from({ length: 30 }, (_, i) => 20 + i * 40);
     const uit = foutUittreksel(log(1300, fouten));
     const volledig = fouten.flatMap((f, i) => [...(i === 0 ? [] : ['…']), ...bereik(f - 15, f, fouten)]);
@@ -83,19 +83,19 @@ describe('ci-log/AC-4: foutUittreksel, grenzen', () => {
     expect(uit[120]).toBe(`… (${String(volledig.length - 120)} lines left out)`);
   });
 
-  test('ci-log/AC-4: zonder ##[error] de laatste 30 regels', () => {
+  test('ci-log/AC-4: without ##[error] the last 30 lines', () => {
     expect(foutUittreksel(log(100, []))).toStrictEqual(bereik(70, 99, []));
   });
 });
 
 describe('ci-log/AC-5: verslag', () => {
-  test('ci-log/AC-5: twee rode jobs en een run die nog loopt', () => {
+  test('ci-log/AC-5: two red jobs and a run that is still running', () => {
     const tekst = verslag({
       nummer: 12,
       sha: 'abc',
       jobs: [
         { run: 'ci', job: 'gate:fast', conclusion: 'failure', regels: ['##[error]x'] },
-        { run: 'leerpunt-bewijs', job: 'leerpunt-bewijs', conclusion: 'timed_out', regels: ['y'] },
+        { run: 'lesson-evidence', job: 'lesson-evidence', conclusion: 'timed_out', regels: ['y'] },
       ],
       bezig: 1,
     });
@@ -106,39 +106,39 @@ describe('ci-log/AC-5: verslag', () => {
         '## ci / gate:fast (failure)',
         '##[error]x',
         '',
-        '## leerpunt-bewijs / leerpunt-bewijs (timed_out)',
+        '## lesson-evidence / lesson-evidence (timed_out)',
         'y',
         'Still running: 1 run(s)',
       ].join('\n'),
     );
   });
 
-  test('ci-log/AC-5: geen rode jobs', () => {
+  test('ci-log/AC-5: no red jobs', () => {
     expect(verslag({ nummer: 12, sha: 'abc', jobs: [], bezig: 0 })).toBe('PR #12 · abc\nNo red jobs on abc.');
   });
 });
 
 describe('ci-log/AC-2: rodeRuns', () => {
-  test('ci-log/AC-2: rode en lopende runs, en het aantal dat nog loopt', () => {
+  test('ci-log/AC-2: red and running runs, and the number still running', () => {
     const antwoord = {
       workflow_runs: [
         { id: 1, name: 'ci', status: 'completed', conclusion: 'failure' },
         { id: 2, name: 'codeql', status: 'completed', conclusion: 'success' },
         { id: 3, name: 'osv', status: 'completed', conclusion: 'cancelled' },
-        { id: 4, name: 'leerpunt', status: 'in_progress', conclusion: null },
+        { id: 4, name: 'lesson', status: 'in_progress', conclusion: null },
       ],
     };
     expect(rodeRuns(antwoord)).toStrictEqual({
       runs: [
         { id: 1, name: 'ci' },
-        { id: 4, name: 'leerpunt' },
+        { id: 4, name: 'lesson' },
       ],
       bezig: 1,
     });
   });
 });
 
-const REPO = 'eigenaar/repo';
+const REPO = 'owner/repo';
 const SHA = 'a'.repeat(40);
 const PR = {
   number: 12,
@@ -148,15 +148,15 @@ const PR = {
   head: { ref: 'feat/x', sha: SHA, repo: { full_name: REPO } },
 };
 
-describe('ci-log/AC-6: leesPr met een nep-Api', () => {
-  test('ci-log/AC-6: een rode en een lopende run met elk een rode job; alleen endpoints onder repos/<repo>/', () => {
+describe('ci-log/AC-6: leesPr with a fake Api', () => {
+  test('ci-log/AC-6: a red and a running run with a red job each; only endpoints under repos/<repo>/', () => {
     const gevraagd: string[] = [];
     const antwoorden: Record<string, unknown> = {
       [`repos/${REPO}/pulls/12`]: PR,
       [`repos/${REPO}/actions/runs?head_sha=${SHA}&per_page=100`]: {
         workflow_runs: [
           { id: 1, name: 'ci', status: 'completed', conclusion: 'failure' },
-          { id: 2, name: 'leerpunt-bewijs', status: 'in_progress', conclusion: null },
+          { id: 2, name: 'lesson-evidence', status: 'in_progress', conclusion: null },
         ],
       },
       [`repos/${REPO}/actions/runs/1/jobs?per_page=100`]: {
@@ -164,8 +164,8 @@ describe('ci-log/AC-6: leesPr met een nep-Api', () => {
       },
       [`repos/${REPO}/actions/runs/2/jobs?per_page=100`]: {
         jobs: [
-          { id: 21, name: 'bewijs', conclusion: 'timed_out' },
-          { id: 22, name: 'nog', conclusion: null },
+          { id: 21, name: 'evidence', conclusion: 'timed_out' },
+          { id: 22, name: 'pending', conclusion: null },
         ],
       },
     };
@@ -176,7 +176,7 @@ describe('ci-log/AC-6: leesPr met een nep-Api', () => {
       },
       tekst: (endpoint: string): string => {
         gevraagd.push(endpoint);
-        return endpoint.endsWith('/11/logs') ? 'x\n##[error]stuk' : 'klaar';
+        return endpoint.endsWith('/11/logs') ? 'x\n##[error]broken' : 'done';
       },
     };
     expect(leesPr(api, { repository: REPO, nummer: 12 })).toBe(
@@ -185,10 +185,10 @@ describe('ci-log/AC-6: leesPr met een nep-Api', () => {
         '',
         '## ci / gate:fast (failure)',
         'x',
-        '##[error]stuk',
+        '##[error]broken',
         '',
-        '## leerpunt-bewijs / bewijs (timed_out)',
-        'klaar',
+        '## lesson-evidence / evidence (timed_out)',
+        'done',
         'Still running: 1 run(s)',
       ].join('\n'),
     );
@@ -196,45 +196,45 @@ describe('ci-log/AC-6: leesPr met een nep-Api', () => {
     expect(gevraagd).toHaveLength(6);
   });
 
-  test('ci-log/AC-6: ghArgs geeft precies api en het endpoint', () => {
+  test('ci-log/AC-6: ghArgs gives exactly api and the endpoint', () => {
     expect(ghArgs('repos/x/y/pulls/1')).toStrictEqual(['api', 'repos/x/y/pulls/1']);
   });
 
-  test('ci-log/AC-6: een Api die gooit, geeft de melding door', () => {
+  test('ci-log/AC-6: an Api that throws passes the message on', () => {
     const api = {
       json: (endpoint: string): unknown => {
-        throw new Error(`GitHub is niet leesbaar: ${endpoint}`);
+        throw new Error(`GitHub cannot be read: ${endpoint}`);
       },
       tekst: (): string => '',
     };
     expect(() => leesPr(api, { repository: REPO, nummer: 12 })).toThrow(
-      `GitHub is niet leesbaar: repos/${REPO}/pulls/12`,
+      `GitHub cannot be read: repos/${REPO}/pulls/12`,
     );
   });
 });
 
-describe('ci-log/AC-3: aansluitende vensters', () => {
-  test('ci-log/AC-3: een venster dat direct op het vorige aansluit, wordt één blok', () => {
+describe('ci-log/AC-3: adjoining windows', () => {
+  test('ci-log/AC-3: a window that directly adjoins the previous one becomes one block', () => {
     const fouten = [20, 36];
     expect(foutUittreksel(log(40, fouten))).toStrictEqual(bereik(5, 36, fouten));
   });
 });
 
-describe('ci-log/AC-6: maakApi en verkeerde vormen', () => {
-  test('ci-log/AC-6: een exec die gooit of geen JSON geeft, wordt de melding met het endpoint', () => {
+describe('ci-log/AC-6: maakApi and wrong shapes', () => {
+  test('ci-log/AC-6: an exec that throws or gives no JSON becomes the message with the endpoint', () => {
     const gooit = maakApi(() => {
       throw new Error('HTTP 401');
     });
     expect(() => gooit.tekst('repos/x/y/actions/jobs/1/logs')).toThrow(
       'GitHub cannot be read: repos/x/y/actions/jobs/1/logs',
     );
-    expect(() => maakApi(() => 'geen json').json('repos/x/y/pulls/1')).toThrow(
+    expect(() => maakApi(() => 'no json').json('repos/x/y/pulls/1')).toThrow(
       'GitHub cannot be read: repos/x/y/pulls/1',
     );
     expect(maakApi(() => '{"a":1}').json('repos/x/y/pulls/1')).toStrictEqual({ a: 1 });
   });
 
-  test('ci-log/AC-6: runs met een verkeerde vorm geven de melding met het endpoint', () => {
+  test('ci-log/AC-6: runs with a wrong shape give the message with the endpoint', () => {
     const endpoint = `repos/${REPO}/actions/runs?head_sha=${SHA}&per_page=100`;
     const api = {
       json: (gevraagd: string): unknown => (gevraagd === endpoint ? { workflow_runs: 'x' } : PR),
@@ -243,7 +243,7 @@ describe('ci-log/AC-6: maakApi en verkeerde vormen', () => {
     expect(() => leesPr(api, { repository: REPO, nummer: 12 })).toThrow(`GitHub cannot be read: ${endpoint}`);
   });
 
-  test('ci-log/AC-6: een kop die geen sha is, komt niet in een endpoint', () => {
+  test('ci-log/AC-6: a head that is no sha does not get into an endpoint', () => {
     const gevraagd: string[] = [];
     const api = {
       json: (endpoint: string): unknown => {
@@ -280,15 +280,15 @@ const venster = (
   eigen: Readonly<Record<number, string>>,
 ): string[] => bereik(reeks[0], reeks[1], fouten).map((regel, k) => eigen[reeks[0] + k] ?? regel);
 
-describe('ci-bewijs/AC-5: foutmarkeringen vooraan', () => {
-  test('ci-bewijs/AC-5: een FAIL-regel ver voor de ##[error] komt eerst, zonder tijdstempel en met ANSI-codes', () => {
+describe('ci-bewijs/AC-5: failure markers first', () => {
+  test('ci-bewijs/AC-5: a FAIL line far before the ##[error] comes first, without timestamp and with ANSI codes', () => {
     const fouten = [80];
     const eigen = { 10: FAIL_ANSI };
 
     expect(foutUittreksel(logMet(100, fouten, eigen))).toStrictEqual([FAIL_ANSI, '…', ...bereik(65, 80, fouten)]);
   });
 
-  test('ci-bewijs/AC-5: een markering binnen het venster komt niet vooraan', () => {
+  test('ci-bewijs/AC-5: a marker inside the window does not come first', () => {
     const fouten = [80];
     const eigen = { 70: FAIL_ANSI };
 
@@ -296,8 +296,8 @@ describe('ci-bewijs/AC-5: foutmarkeringen vooraan', () => {
   });
 });
 
-describe('ci-bewijs/AC-6: grens van 20 markeringen en log zonder ##[error]', () => {
-  test('ci-bewijs/AC-6: 30 markeringen geven de eerste 20, …, en het venster', () => {
+describe('ci-bewijs/AC-6: limit of 20 markers and log without ##[error]', () => {
+  test('ci-bewijs/AC-6: 30 markers give the first 20, …, and the window', () => {
     const eigen: Record<number, string> = {};
     for (let i = 0; i < 30; i++) eigen[10 + i] = `FAIL  test/t${String(i)}.test.ts > x`;
     const fouten = [200];
@@ -311,7 +311,7 @@ describe('ci-bewijs/AC-6: grens van 20 markeringen en log zonder ##[error]', () 
     ]);
   });
 
-  test('ci-bewijs/AC-6: zonder ##[error] komt een markering buiten de laatste 30 vooraan, een erin niet', () => {
+  test('ci-bewijs/AC-6: without ##[error] a marker outside the last 30 comes first, one inside does not', () => {
     const eerste = '  1) [chromium] › e2e/a.spec.ts:3:1 › t';
     const eigen = { 4: eerste, 89: 'not ok 2 - x' };
 

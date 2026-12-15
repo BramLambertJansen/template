@@ -53,7 +53,7 @@ function schrijfPoortenbestand(fx: Fixture, pg: number, opties: Poortenbestand =
 }
 
 describe('nieuwe-app-script/AC-11: db-bewijs', () => {
-  test('nieuwe-app-script/AC-11 met --pg 54332 zijn de zes stappen ok en gebruikt elke psql-aanroep poort 54332', () => {
+  test('nieuwe-app-script/AC-11 with --pg 54332 the six steps are ok and every psql call uses port 54332', () => {
     const fx = maakFixture();
     const r = draai(fx, ['db-bewijs', '--pg', '54332']);
     expect(r.status, r.uit).toBe(0);
@@ -65,7 +65,7 @@ describe('nieuwe-app-script/AC-11: db-bewijs', () => {
     for (const aanroep of aanroepen) expect(aanroep.poort, aanroep.sql).toBe('54332');
   });
 
-  test('nieuwe-app-script/AC-11 de gebruikers komen uit .env.example: app_migrator voor migraties en rol, api_user voor de rest', () => {
+  test('nieuwe-app-script/AC-11 the users come from .env.example: app_migrator for migrations and role, api_user for the rest', () => {
     const fx = maakFixture();
     draai(fx, ['db-bewijs', '--pg', '54332']);
     const per = (deel: string): string[] => [
@@ -82,7 +82,7 @@ describe('nieuwe-app-script/AC-11: db-bewijs', () => {
     expect(per('set local role')).toStrictEqual(['api_user']);
   });
 
-  test('nieuwe-app-script/AC-11 het aantal toegepaste migraties wordt vergeleken met db/migrations/*.sql', () => {
+  test('nieuwe-app-script/AC-11 the number of applied migrations is compared with db/migrations/*.sql', () => {
     const ok = maakFixture({ migraties: MIGRATIES });
     expect(draai(ok, ['db-bewijs', '--pg', '54332']).status).toBe(0);
     const afwijkend = maakFixture({ migraties: MIGRATIES - 1 });
@@ -93,7 +93,7 @@ describe('nieuwe-app-script/AC-11: db-bewijs', () => {
     for (const id of STAPPEN.filter((s) => s !== 'migraties')) expect(stapStatus(resultaat, id), id).toBe('ok');
   });
 
-  test('nieuwe-app-script/AC-11 geeft de stub bij geen-superuser t, dan is die stap fout en de exitcode 1', () => {
+  test('nieuwe-app-script/AC-11 if the stub gives t at geen-superuser, that step is fout and the exit code 1', () => {
     const fx = maakFixture();
     const r = draai(fx, ['db-bewijs', '--pg', '54332'], { env: { STUB_SUPERUSER: 't' } });
     expect(r.status, r.uit).toBe(1);
@@ -105,14 +105,14 @@ describe('nieuwe-app-script/AC-11: db-bewijs', () => {
     expect(r.stdout).toMatch(/^✗ nieuwe-app db-bewijs: 1 error\(s\) → \.template\/nieuwe-app-db-bewijs\.json$/m);
   });
 
-  test("nieuwe-app-script/AC-11 ontbreken de schema's, dan is alleen die stap fout", () => {
+  test('nieuwe-app-script/AC-11 if the schemas are missing, only that step is fout', () => {
     const fx = maakFixture();
     const r = draai(fx, ['db-bewijs', '--pg', '54332'], { env: { STUB_SCHEMAS: 'app,tap' } });
     expect(r.status).toBe(1);
     expect(stapStatus(leesResultaat(fx.repo, 'db-bewijs'), 'schemas')).toBe('fout');
   });
 
-  test('nieuwe-app-script/AC-11 zonder --pg gebruikt het de poort uit .template/nieuwe-app-poorten.json', () => {
+  test('nieuwe-app-script/AC-11 without --pg it uses the port from .template/nieuwe-app-poorten.json', () => {
     const fx = maakFixture();
     schrijfPoortenbestand(fx, 54332);
     const r = draai(fx, ['db-bewijs']);
@@ -121,12 +121,12 @@ describe('nieuwe-app-script/AC-11: db-bewijs', () => {
   });
 
   const ONBETROUWBAAR: { naam: string; opties: Poortenbestand }[] = [
-    { naam: 'uitslag fout', opties: { uitslag: 'fout' } },
-    { naam: 'een dry-run', opties: { dryRun: true } },
-    { naam: 'een andere head dan HEAD', opties: { head: 'oud' } },
+    { naam: 'a failed outcome', opties: { uitslag: 'fout' } },
+    { naam: 'a dry run', opties: { dryRun: true } },
+    { naam: 'a head other than HEAD', opties: { head: 'oud' } },
   ];
   test.each(ONBETROUWBAAR)(
-    'nieuwe-app-script/AC-11 een poortenbestand met $naam telt niet: ✗ PG-poort onbekend, geen psql-aanroep',
+    'nieuwe-app-script/AC-11 a ports file with $naam does not count: ✗ PG port unknown, no psql call',
     ({ opties }) => {
       const fx = maakFixture();
       schrijfPoortenbestand(fx, 54999, opties);
@@ -134,12 +134,12 @@ describe('nieuwe-app-script/AC-11: db-bewijs', () => {
       expect(r.status, r.uit).toBe(1);
       expect(r.stdout).toContain('✗ PG port unknown');
       expect(r.stdout).toContain('→ first poorten, or pass --pg <port>');
-      expect(psqlLog(fx), 'de poort uit het onbetrouwbare bestand is niet gebruikt').toStrictEqual([]);
+      expect(psqlLog(fx), 'the port from the untrusted file is not used').toStrictEqual([]);
       expect(leesResultaat(fx.repo, 'db-bewijs').uitslag).toBe('fout');
     },
   );
 
-  test('nieuwe-app-script/AC-11 een onbetrouwbaar poortenbestand wijkt voor --pg', () => {
+  test('nieuwe-app-script/AC-11 an untrusted ports file gives way to --pg', () => {
     const fx = maakFixture();
     schrijfPoortenbestand(fx, 54999, { uitslag: 'fout' });
     const r = draai(fx, ['db-bewijs', '--pg', '54332']);
@@ -147,7 +147,7 @@ describe('nieuwe-app-script/AC-11: db-bewijs', () => {
     for (const aanroep of psqlLog(fx)) expect(aanroep.poort).toBe('54332');
   });
 
-  test('nieuwe-app-script/AC-11 --pg gaat vóór het poortenbestand', () => {
+  test('nieuwe-app-script/AC-11 --pg comes before the ports file', () => {
     const fx = maakFixture();
     schrijfPoortenbestand(fx, 54322);
     const r = draai(fx, ['db-bewijs', '--pg', '54332']);
@@ -155,7 +155,7 @@ describe('nieuwe-app-script/AC-11: db-bewijs', () => {
     for (const aanroep of psqlLog(fx)) expect(aanroep.poort).toBe('54332');
   });
 
-  test('nieuwe-app-script/AC-11 zonder --pg en zonder poortenbestand: ✗ PG-poort onbekend, en .env.local wordt niet geopend', () => {
+  test('nieuwe-app-script/AC-11 without --pg and without a ports file: ✗ PG port unknown, and .env.local is not opened', () => {
     const fx = maakFixture();
     const envLocal = path.join(fx.repo, '.env.local');
     writeFileSync(envLocal, 'PG_PORT=54332\n');
@@ -164,12 +164,12 @@ describe('nieuwe-app-script/AC-11: db-bewijs', () => {
     expect(r.status, r.uit).toBe(1);
     expect(r.stdout).toContain('✗ PG port unknown');
     expect(r.stdout).toContain('→ first poorten, or pass --pg <port>');
-    expect(r.uit, 'geen toegangsfout van een geopend .env.local').not.toContain('EACCES');
+    expect(r.uit, 'no access error from an opened .env.local').not.toContain('EACCES');
     expect(psqlLog(fx)).toStrictEqual([]);
     expect(leesResultaat(fx.repo, 'db-bewijs').uitslag).toBe('fout');
   });
 
-  test('nieuwe-app-script/AC-11 een leesbare .env.local met PG_PORT telt niet als bron van de poort', () => {
+  test('nieuwe-app-script/AC-11 a readable .env.local with PG_PORT does not count as the source of the port', () => {
     const fx = maakFixture();
     writeFileSync(path.join(fx.repo, '.env.local'), 'PG_PORT=54332\n');
     const r = draai(fx, ['db-bewijs']);
@@ -178,7 +178,7 @@ describe('nieuwe-app-script/AC-11: db-bewijs', () => {
     expect(psqlLog(fx)).toStrictEqual([]);
   });
 
-  test('nieuwe-app-script/AC-11 een ongeldige --pg geeft exitcode 2', () => {
+  test('nieuwe-app-script/AC-11 an invalid --pg gives exit code 2', () => {
     const fx = maakFixture();
     for (const waarde of ['abc', '0', '70000']) {
       const r = draai(fx, ['db-bewijs', '--pg', waarde]);

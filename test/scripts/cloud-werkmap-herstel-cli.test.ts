@@ -86,9 +86,9 @@ function fixture(): Fixture {
   git(root, ['config', 'remote.origin.url', `https://github.com/${REPOSITORY}.git`]);
   write(root, '.claude/gates.json', JSON.stringify({ werkmapNegeer: ['.claude/launch.json'] }));
   write(root, '.claude/decisions.json', JSON.stringify({ version: 1, requiredChecks: ['gate:fast'], decisions: [] }));
-  write(root, 'README.md', '# basis\n');
+  write(root, 'README.md', '# base\n');
   git(root, ['add', '.']);
-  git(root, ['commit', '-q', '-m', 'test: basis']);
+  git(root, ['commit', '-q', '-m', 'test: base']);
   const head = git(root, ['rev-parse', 'HEAD']);
   git(root, ['update-ref', 'refs/remotes/origin/main', head]);
   git(root, ['switch', '-q', '-c', BRANCH]);
@@ -115,12 +115,12 @@ afterEach(() => {
   for (const root of ROOTS.splice(0)) rmSync(root, { recursive: true, force: true });
 });
 
-describe('pr:verify --zonder-werkmap als subproces', () => {
+describe('pr:verify --zonder-werkmap as a subprocess', () => {
   test.each([
-    { naam: 'groene checks', check: { status: 'completed', conclusion: 'success' } },
-    { naam: 'lopende checks', check: { status: 'in_progress', conclusion: null } },
+    { naam: 'green checks', check: { status: 'completed', conclusion: 'success' } },
+    { naam: 'running checks', check: { status: 'in_progress', conclusion: null } },
   ])(
-    'cloud-werkmap-herstel/AC-8 (a): andere head-SHA bij een latere lezing geeft afwijking en exit 1, $naam',
+    'cloud-werkmap-herstel/AC-8 (a): another head SHA on a later read gives a mismatch and exit 1, $naam',
     ({ check }) => {
       const setup = fixture();
       stubGh(setup, [setup.head, 'f'.repeat(40)], check);
@@ -133,10 +133,10 @@ describe('pr:verify --zonder-werkmap als subproces', () => {
     },
   );
 
-  test('cloud-werkmap-herstel/AC-8 (b): vuile werkmap begint de uitvoer met de kopregel "werkmap niet getoetst"', () => {
+  test('cloud-werkmap-herstel/AC-8 (b): a dirty worktree starts the output with the header line "working tree not checked"', () => {
     const setup = fixture();
-    write(setup.root, 'README.md', 'gewijzigd en niet gecommit\n');
-    write(setup.root, 'onbekend.txt', 'ongetrackt\n');
+    write(setup.root, 'README.md', 'changed and not committed\n');
+    write(setup.root, 'onbekend.txt', 'untracked\n');
 
     const result = run(setup, 'true');
 
@@ -147,7 +147,7 @@ describe('pr:verify --zonder-werkmap als subproces', () => {
     expect(result.output).not.toContain('Working tree holds blocking changes');
   });
 
-  test('cloud-werkmap-herstel/AC-8 (c): zonder CLAUDE_CODE_REMOTE geeft --zonder-werkmap de cloudmelding en exit 1', () => {
+  test('cloud-werkmap-herstel/AC-8 (c): without CLAUDE_CODE_REMOTE --zonder-werkmap gives the cloud notice and exit 1', () => {
     const setup = fixture();
 
     const result = run(setup, undefined);
@@ -157,8 +157,8 @@ describe('pr:verify --zonder-werkmap als subproces', () => {
     expect(result.stdout).not.toContain('gate:fast');
   });
 
-  test.each(['niet-een-sha', 'ABCDEF'.repeat(6) + 'ABCD', 'a'.repeat(39)])(
-    'cloud-werkmap-herstel/AC-8 (d): head-SHA zonder geldige vorm (%s) eindigt met de bestaande fout en exit 1',
+  test.each(['not-a-sha', 'ABCDEF'.repeat(6) + 'ABCD', 'a'.repeat(39)])(
+    'cloud-werkmap-herstel/AC-8 (d): head SHA without a valid form (%s) ends with the existing error and exit 1',
     (ongeldig) => {
       const setup = fixture();
       stubGh(setup, [ongeldig, ongeldig]);

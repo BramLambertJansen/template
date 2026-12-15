@@ -40,7 +40,7 @@ doel="$1"
 mkdir -p logs
 echo "$doel" >> logs/runner-aanroepen
 if [[ "\${STUB_FAALT:-}" == "$doel" ]]; then
-  echo "runner: $doel faalt (nagebootst)" >&2
+  echo "runner: $doel fails (simulated)" >&2
   exit 1
 fi
 mkdir -p .runner-output/gen
@@ -65,7 +65,7 @@ interface DumpOpties {
 
 // A schema dump in the form of pg_dump 17: the unstable lines (\restrict, \unrestrict, the two version lines) and one real
 // line.
-function dump({ sleutel = 'sleutel-een', versie = '17.11', kleur = 'rood' }: DumpOpties = {}): string {
+function dump({ sleutel = 'key-one', versie = '17.11', kleur = 'rood' }: DumpOpties = {}): string {
   return [
     '--',
     '-- PostgreSQL database dump',
@@ -146,7 +146,7 @@ function aanroepen(dir: string): string[] {
   }
 }
 
-test('template-update/AC-7: zonder oudere toegevoegde migratie draait alleen de gewone bouw en is de check groen', () => {
+test('template-update/AC-7: without an older added migration only the normal build runs and the check is green', () => {
   const dir = fixture();
 
   const result = run(dir);
@@ -157,7 +157,7 @@ test('template-update/AC-7: zonder oudere toegevoegde migratie draait alleen de 
   expect(aanroepen(dir)).toStrictEqual(['gen']);
 });
 
-test('template-update/AC-7: met een oudere toegevoegde migratie draaien gen en daarna gen-volgorde; gelijke dumps zijn groen', () => {
+test('template-update/AC-7: with an older added migration gen and then gen-volgorde run; equal dumps are green', () => {
   const dir = fixture({ hernoemingen: REGELS });
 
   const result = run(dir);
@@ -168,7 +168,7 @@ test('template-update/AC-7: met een oudere toegevoegde migratie draaien gen en d
   expect(aanroepen(dir)).toStrictEqual(['gen', 'gen-volgorde']);
 });
 
-test('template-update/AC-7: verschillen de dumps, dan is de check rood met de namen en de volgorde van binnenkomst', () => {
+test('template-update/AC-7: if the dumps differ, the check is red with the names and the order of arrival', () => {
   const dir = fixture({ hernoemingen: REGELS, volgorde: dump({ kleur: 'blauw' }) });
 
   const result = run(dir);
@@ -183,8 +183,8 @@ test('template-update/AC-7: verschillen de dumps, dan is de check rood met de na
 
 // Design choice: the \restrict key and the version lines of Postgres and pg_dump are unstable and do not count in the
 // comparison of the two dumps either (as in the comparison with db/schema.snapshot.sql).
-test('template-update/AC-7: dumps die alleen in de onstabiele regels verschillen zijn groen', () => {
-  const dir = fixture({ hernoemingen: REGELS, volgorde: dump({ sleutel: 'sleutel-twee', versie: '17.12' }) });
+test('template-update/AC-7: dumps that differ only in the unstable lines are green', () => {
+  const dir = fixture({ hernoemingen: REGELS, volgorde: dump({ sleutel: 'key-two', versie: '17.12' }) });
 
   const result = run(dir);
 
@@ -193,7 +193,7 @@ test('template-update/AC-7: dumps die alleen in de onstabiele regels verschillen
   expect(aanroepen(dir)).toStrictEqual(['gen', 'gen-volgorde']);
 });
 
-test('template-update/AC-7: faalt gen-volgorde, dan is de check rood met de namen van de migraties', () => {
+test('template-update/AC-7: if gen-volgorde fails, the check is red with the names of the migrations', () => {
   const dir = fixture({ hernoemingen: REGELS });
 
   const result = run(dir, 'gen-volgorde');
@@ -209,12 +209,12 @@ test('template-update/AC-7: faalt gen-volgorde, dan is de check rood met de name
 // Design choice: the existing comparison of the first dump with db/schema.snapshot.sql stays, with the same message, also
 // when there is an older migration and the two dumps are equal.
 test.each([
-  { geval: 'zonder oudere toegevoegde migratie', hernoemingen: [] },
-  { geval: 'met een oudere toegevoegde migratie', hernoemingen: REGELS },
+  { geval: 'without an older added migration', hernoemingen: [] },
+  { geval: 'with an older added migration', hernoemingen: REGELS },
 ])(
-  'template-update/AC-7: wijkt de eerste dump af van db/schema.snapshot.sql, dan is de check rood $geval',
+  'template-update/AC-7: if the first dump differs from db/schema.snapshot.sql, the check is red $geval',
   ({ hernoemingen }) => {
-    const afwijkend = dump({ kleur: 'groen' });
+    const afwijkend = dump({ kleur: 'green' });
     const dir = fixture({ hernoemingen, gen: afwijkend, volgorde: afwijkend });
 
     const result = run(dir);
@@ -227,7 +227,7 @@ test.each([
 
 // Lesson #810: if the build fails in order of arrival, dbmate reaches no later migration; the advice "nieuwe migratie"
 // does not help then. With two complete, different schemas that advice does stay.
-test('leerpunt #810: faalt de bouw, dan wijst de melding naar de eerste fout en houdt de update tegen', () => {
+test('lesson #810: if the build fails, the message points to the first error and holds the update back', () => {
   const dir = fixture({ hernoemingen: REGELS });
 
   const result = run(dir, 'gen-volgorde');
@@ -238,19 +238,19 @@ test('leerpunt #810: faalt de bouw, dan wijst de melding naar de eerste fout en 
   expect(result.stderr).toMatch(/newer timestamp/);
 });
 
-test('leerpunt #810: faalt de bouw, dan adviseert de melding geen nieuwe migratie achteraan', () => {
+test('lesson #810: if the build fails, the message advises no new migration at the end', () => {
   const dir = fixture({ hernoemingen: REGELS });
 
   const result = run(dir, 'gen-volgorde');
 
   expect(result.status).not.toBe(0);
-  expectAbsent(result.stderr, /nieuwe migratie/i, {
-    recognizes: ['leg het vast in een nieuwe migratie', 'Een Nieuwe Migratie'],
-    allows: ['de eerste fout van de runner', 'houd de update tegen', 'een latere migratie bereikt dbmate niet'],
+  expectAbsent(result.stderr, /new migration/i, {
+    recognizes: ['record it in a new migration', 'A New Migration'],
+    allows: ['the first error in the runner output', 'hold the update back', 'dbmate does not reach a later migration'],
   });
 });
 
-test('leerpunt #810: verschillen de schema’s, dan blijft het advies van een nieuwe migratie', () => {
+test('lesson #810: if the schemas differ, the advice of a new migration stays', () => {
   const dir = fixture({ hernoemingen: REGELS, volgorde: dump({ kleur: 'blauw' }) });
 
   const result = run(dir);

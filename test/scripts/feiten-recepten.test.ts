@@ -4,68 +4,68 @@ import { receptenSectie, receptRijen } from '../../scripts/kit/recepten.mjs';
 // Spec agent-recepten, AC-7: the card docs/operations/recepten.md as facts section `recepten`
 // (scripts/kit/recepten.mjs).
 const KAART = [
-  '# Recepten',
+  '# Recipes',
   '',
   '| Taak | Lokaal | Cloud |',
   '|---|---|---|',
   '| Runs | `gh api "repos/{owner}/{repo}/actions/runs" --jq \'.workflow_runs[] \\| {id}\'` | idem |',
-  '| PR openen | `gh pr create --head <branch> --body-file <bestand>` | MCP `mcp__github__create_pull_request` |',
+  '| Open a PR | `gh pr create --head <branch> --body-file <bestand>` | MCP `mcp__github__create_pull_request` |',
   '',
-  'Tekst onder de tabel.',
+  'Text below the table.',
 ].join('\n');
 
 const RUNS = '`gh api "repos/{owner}/{repo}/actions/runs" --jq \'.workflow_runs[] | {id}\'`';
 
 describe('agent-recepten/AC-7: receptRijen', () => {
-  test('agent-recepten/AC-7: \\| binnen een codespan blijft één cel met een letterlijke | en idem is gelijk aan Lokaal', () => {
+  test('agent-recepten/AC-7: \\| inside a code span stays one cell with a literal | and idem equals Lokaal', () => {
     expect(receptRijen(KAART)).toStrictEqual([
       { taak: 'Runs', lokaal: RUNS, cloud: RUNS },
       {
-        taak: 'PR openen',
+        taak: 'Open a PR',
         lokaal: '`gh pr create --head <branch> --body-file <bestand>`',
         cloud: 'MCP `mcp__github__create_pull_request`',
       },
     ]);
   });
 
-  test('agent-recepten/AC-7: zonder de kop | Taak | Lokaal | Cloud | geen rijen', () => {
-    expect(receptRijen('| Taak | Commando |\n|---|---|\n| a | `git status` |\n')).toStrictEqual([]);
+  test('agent-recepten/AC-7: without the heading | Taak | Lokaal | Cloud | no rows', () => {
+    expect(receptRijen('| Task | Command |\n|---|---|\n| a | `git status` |\n')).toStrictEqual([]);
   });
 });
 
 describe('agent-recepten/AC-7: receptenSectie', () => {
-  test('agent-recepten/AC-7: cloud geeft per rij de cel Cloud, lokaal de cel Lokaal', () => {
+  test('agent-recepten/AC-7: cloud gives the Cloud cell per row, local the Lokaal cell', () => {
     const cloud = receptenSectie(KAART, { cloud: true, alle: false });
     expect(cloud.inhoud).toStrictEqual([
       { taak: 'Runs', commando: RUNS },
-      { taak: 'PR openen', commando: 'MCP `mcp__github__create_pull_request`' },
+      { taak: 'Open a PR', commando: 'MCP `mcp__github__create_pull_request`' },
     ]);
     expect(cloud.json).toStrictEqual(cloud.inhoud);
     expect(cloud.kop).toContain('runtime cloud');
     const lokaal = receptenSectie(KAART, { cloud: false, alle: false });
     expect(lokaal.inhoud).toStrictEqual([
       { taak: 'Runs', commando: RUNS },
-      { taak: 'PR openen', commando: '`gh pr create --head <branch> --body-file <bestand>`' },
+      { taak: 'Open a PR', commando: '`gh pr create --head <branch> --body-file <bestand>`' },
     ]);
     expect(lokaal.kop).toContain('runtime local');
   });
 
-  test('agent-recepten/AC-7: alle geeft beide kolommen', () => {
+  test('agent-recepten/AC-7: alle gives both columns', () => {
     expect(receptenSectie(KAART, { cloud: true, alle: true }).inhoud).toStrictEqual([
       { taak: 'Runs', lokaal: RUNS, cloud: RUNS },
       {
-        taak: 'PR openen',
+        taak: 'Open a PR',
         lokaal: '`gh pr create --head <branch> --body-file <bestand>`',
         cloud: 'MCP `mcp__github__create_pull_request`',
       },
     ]);
   });
 
-  test('agent-recepten/AC-7: zonder kaart of zonder tabel één regel', () => {
+  test('agent-recepten/AC-7: without a card or without a table one line', () => {
     expect(receptenSectie(null, { cloud: false, alle: false }).inhoud).toStrictEqual([
       'docs/operations/recepten.md is missing',
     ]);
-    expect(receptenSectie('# Leeg\n', { cloud: false, alle: false }).inhoud).toStrictEqual([
+    expect(receptenSectie('# Empty\n', { cloud: false, alle: false }).inhoud).toStrictEqual([
       'docs/operations/recepten.md: no table with | Taak | Lokaal | Cloud |',
     ]);
   });

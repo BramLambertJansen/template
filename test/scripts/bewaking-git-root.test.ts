@@ -22,35 +22,35 @@ function writeFixture(file: string, contents: string) {
   writeFileSync(file, contents);
 }
 
-describe('Git-detectie (bewaking-zichtbaar/AC-6)', () => {
-  test('een lege .git-map levert geen opslagmap op', () => {
+describe('Git detection (bewaking-zichtbaar/AC-6)', () => {
+  test('an empty .git directory yields no storage directory', () => {
     const cwd = temporaryDirectory();
     mkdirSync(path.join(cwd, '.git'));
 
     expect(opslagmap(cwd, {})).toBeNull();
   });
 
-  test('een ongeldig .git-bestand telt niet mee, ook als er een HEAD naast ligt', () => {
+  test('an invalid .git file does not count, also when a HEAD lies next to it', () => {
     const cwd = temporaryDirectory();
-    writeFixture(path.join(cwd, '.git'), 'geen gitdir-verwijzing\n');
+    writeFixture(path.join(cwd, '.git'), 'no gitdir reference\n');
     writeFixture(path.join(cwd, 'HEAD'), symbolicHead);
 
     expect(opslagmap(cwd, {})).toBeNull();
   });
 
-  test('een gitdir-verwijzing naar een ontbrekende map levert geen opslagmap op', () => {
+  test('a gitdir reference to a missing directory yields no storage directory', () => {
     const cwd = temporaryDirectory();
-    writeFixture(path.join(cwd, '.git'), 'gitdir: ontbreekt\n');
+    writeFixture(path.join(cwd, '.git'), 'gitdir: missing\n');
 
     expect(opslagmap(cwd, {})).toBeNull();
   });
 
   test.each([
-    ['zonder HEAD', undefined],
-    ['met een ongeldige HEAD', 'geen ref of commit-ID\n'],
-    ['met een lege branchnaam', 'ref: refs/heads/\n'],
-    ['met een commit-ID van 41 cijfers', `${'a'.repeat(41)}\n`],
-  ])('een gitdir-verwijzing %s levert geen opslagmap op', (_description, head) => {
+    ['without HEAD', undefined],
+    ['with an invalid HEAD', 'no ref or commit ID\n'],
+    ['with an empty branch name', 'ref: refs/heads/\n'],
+    ['with a commit ID of 41 digits', `${'a'.repeat(41)}\n`],
+  ])('a gitdir reference %s yields no storage directory', (_description, head) => {
     const cwd = temporaryDirectory();
     const target = path.join(cwd, 'gitdata');
     mkdirSync(target);
@@ -60,7 +60,7 @@ describe('Git-detectie (bewaking-zichtbaar/AC-6)', () => {
     expect(opslagmap(cwd, {})).toBeNull();
   });
 
-  test('een gitdir-verwijzing met een map als HEAD levert geen opslagmap op', () => {
+  test('a gitdir reference with a directory as HEAD yields no storage directory', () => {
     const cwd = temporaryDirectory();
     mkdirSync(path.join(cwd, 'gitdata', 'HEAD'), { recursive: true });
     writeFixture(path.join(cwd, '.git'), 'gitdir: gitdata\n');
@@ -68,12 +68,12 @@ describe('Git-detectie (bewaking-zichtbaar/AC-6)', () => {
     expect(opslagmap(cwd, {})).toBeNull();
   });
 
-  test('zoekt langs ongeldige .git-markers omhoog naar de geldige checkout', () => {
+  test('searches upward past invalid .git markers to the valid checkout', () => {
     const root = temporaryDirectory();
     const nested = path.join(root, 'nested');
     const cwd = path.join(nested, 'child');
     writeFixture(path.join(root, '.git', 'HEAD'), symbolicHead);
-    writeFixture(path.join(nested, '.git'), 'gitdir: ontbreekt\n');
+    writeFixture(path.join(nested, '.git'), 'gitdir: missing\n');
     mkdirSync(path.join(cwd, '.git'), { recursive: true });
 
     expect(repoRoot(cwd)).toBe(root);
@@ -81,7 +81,7 @@ describe('Git-detectie (bewaking-zichtbaar/AC-6)', () => {
   });
 
   test.each(['refs/heads/foo..bar', 'refs/heads//main', 'refs/heads/release/.private', 'refs/heads/archive.lock/main'])(
-    'slaat een checkout met ongeldige HEAD-ref %s over',
+    'skips a checkout with invalid HEAD ref %s',
     (ref) => {
       const root = temporaryDirectory();
       const nested = path.join(root, 'nested');
@@ -93,7 +93,7 @@ describe('Git-detectie (bewaking-zichtbaar/AC-6)', () => {
     },
   );
 
-  test('een gewone checkout gebruikt zijn .git-map vanaf een onderliggende map', () => {
+  test('a normal checkout uses its .git directory from a subdirectory', () => {
     const root = temporaryDirectory();
     const cwd = path.join(root, 'src');
     mkdirSync(cwd);
@@ -103,7 +103,7 @@ describe('Git-detectie (bewaking-zichtbaar/AC-6)', () => {
     expect(opslagmap(cwd, {})).toBe(path.join(root, '.git', 'agent-meting'));
   });
 
-  test('herkent een checkout met een geldige HEAD-ref met meerdere componenten', () => {
+  test('recognizes a checkout with a valid HEAD ref with several components', () => {
     const root = temporaryDirectory();
     const name = 'release/2026.11';
     writeFixture(path.join(root, '.git', 'HEAD'), `ref: refs/heads/${name}\n`);
@@ -113,7 +113,7 @@ describe('Git-detectie (bewaking-zichtbaar/AC-6)', () => {
     expect(opslagmap(root, {})).toBe(path.join(root, '.git', 'agent-meting'));
   });
 
-  test('herkent een checkout en behoudt vaste spaties in de branchnaam', () => {
+  test('recognizes a checkout and keeps non-breaking spaces in the branch name', () => {
     const root = temporaryDirectory();
     const name = 'feature\u00a0branch\u00a0';
     writeFixture(path.join(root, '.git', 'HEAD'), `ref: refs/heads/${name}\n`);
@@ -125,7 +125,7 @@ describe('Git-detectie (bewaking-zichtbaar/AC-6)', () => {
     });
   });
 
-  test.each([40, 64])('een worktree met detached HEAD (%i cijfers) gebruikt de gedeelde Git-map', (length) => {
+  test.each([40, 64])('a worktree with detached HEAD (%i digits) uses the shared Git directory', (length) => {
     const fixture = temporaryDirectory();
     const common = path.join(fixture, 'checkout', '.git');
     const worktree = path.join(fixture, 'linked checkout');
@@ -140,7 +140,7 @@ describe('Git-detectie (bewaking-zichtbaar/AC-6)', () => {
     expect(opslagmap(worktree, {})).toBe(path.join(common, 'agent-meting'));
   });
 
-  test('een expliciete METING_DIR gaat voor op de opslagmap van de checkout', () => {
+  test('an explicit METING_DIR takes precedence over the storage directory of the checkout', () => {
     const cwd = temporaryDirectory();
     const explicit = path.join(cwd, 'custom');
     writeFixture(path.join(cwd, '.git', 'HEAD'), symbolicHead);

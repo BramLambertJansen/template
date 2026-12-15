@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { beoordeel, draai, leesIssue, leesPr, rapport } from '../../scripts/kit/dependency-achterstand.mjs';
 
 // Spec dependency-achterstand: the assessment is pure over PRs, issues and `nu`; the API layer gets a fake fetch.
-const REPO = 'eigenaar/template';
+const REPO = 'owner/template';
 const NU = Date.parse('2026-11-24T06:23:00Z');
 const DAG = 86_400_000;
 
@@ -12,7 +12,7 @@ function pr(nummer: number, dagen: number, opties: { labels?: string[]; branch?:
     title: `update ${String(nummer)}`,
     created_at: new Date(NU - dagen * DAG).toISOString(),
     head: {
-      ref: opties.branch ?? `renovate/pakket-${String(nummer)}`,
+      ref: opties.branch ?? `renovate/package-${String(nummer)}`,
       sha: `sha${String(nummer)}`,
       repo: { full_name: opties.repo ?? REPO },
     },
@@ -28,8 +28,8 @@ function oordeel(prs: unknown[], issues: unknown[] = []) {
   return beoordeel({ prs: prs.map(leesPr), issues: issues.map(leesIssue), repo: REPO, nu: NU });
 }
 
-describe('dependency-achterstand: grenzen per soort', () => {
-  test('dependency-achterstand/AC-1: niet-major na 15 dagen gemeld, op 14 niet, exitcode 1', () => {
+describe('dependency-achterstand: limits per kind', () => {
+  test('dependency-achterstand/AC-1: non-major reported after 15 days, not at 14, exit code 1', () => {
     const uit = oordeel([pr(1, 15), pr(2, 14)]);
     expect(uit.bevindingen).toStrictEqual(['#1 update 1: 15 days open, limit 14 (non-major)']);
     const r = rapport(uit);
@@ -39,12 +39,12 @@ describe('dependency-achterstand: grenzen per soort', () => {
     );
   });
 
-  test('dependency-achterstand/AC-1: een deel van een dag telt niet mee (floor)', () => {
+  test('dependency-achterstand/AC-1: part of a day does not count (floor)', () => {
     const bijna = { ...pr(3, 0), created_at: new Date(NU - 14 * DAG - DAG / 2).toISOString() };
     expect(oordeel([bijna]).bevindingen).toStrictEqual([]);
   });
 
-  test('dependency-achterstand/AC-2: beveiliging na 8 dagen, ook met label major', () => {
+  test('dependency-achterstand/AC-2: security after 8 days, also with label major', () => {
     const uit = oordeel([pr(4, 8, { labels: ['security'] }), pr(5, 8, { labels: ['security', 'major'] })]);
     expect(uit.bevindingen).toStrictEqual([
       '#4 update 4: 8 days open, limit 7 (security)',
@@ -52,19 +52,19 @@ describe('dependency-achterstand: grenzen per soort', () => {
     ]);
   });
 
-  test('dependency-achterstand/AC-3: major na 61 dagen gemeld, op 60 niet', () => {
+  test('dependency-achterstand/AC-3: major reported after 61 days, not at 60', () => {
     const uit = oordeel([pr(6, 61, { labels: ['major'] }), pr(7, 60, { labels: ['major'] })]);
     expect(uit.bevindingen).toStrictEqual(['#6 update 6: 61 days open, limit 60 (major)']);
   });
 });
 
-describe('dependency-achterstand: Renovate-fouten', () => {
-  test('dependency-achterstand/AC-4: Action Required van renovate[bot] telt, van een ander niet', () => {
+describe('dependency-achterstand: Renovate errors', () => {
+  test('dependency-achterstand/AC-4: Action Required from renovate[bot] counts, from someone else not', () => {
     const uit = oordeel(
       [],
       [
         issue(10, 'Action Required: Fix Renovate Configuration'),
-        issue(11, 'Action Required: nep', { login: 'iemand' }),
+        issue(11, 'Action Required: fake', { login: 'someone' }),
       ],
     );
     expect(uit.bevindingen).toStrictEqual([
@@ -73,7 +73,7 @@ describe('dependency-achterstand: Renovate-fouten', () => {
     expect(rapport(uit).code).toBe(1);
   });
 
-  test('dependency-achterstand/AC-5: gemelde dashboardkoppen met hun lijstregels; wachtstanden tellen niet', () => {
+  test('dependency-achterstand/AC-5: reported dashboard headings with their list lines; waiting states do not count', () => {
     const body = [
       '## Repository Problems',
       '',
@@ -86,11 +86,11 @@ describe('dependency-achterstand: Renovate-fouten', () => {
       '## Errored',
       ' - [ ] <!-- retry-branch=renovate/d -->update d',
       '## Awaiting Schedule',
-      ' - [ ] wacht op maandag',
+      ' - [ ] waiting for Monday',
       '## Open',
       ' - [ ] open PR',
       '## PR Edited (Blocked)',
-      ' - [ ] bewerkt',
+      ' - [ ] edited',
     ].join('\n');
     const uit = oordeel(
       [],
@@ -104,13 +104,13 @@ describe('dependency-achterstand: Renovate-fouten', () => {
     ]);
   });
 
-  test('dependency-achterstand/AC-6: binnen de grens, andere branches en forks: groen met aantal', () => {
+  test('dependency-achterstand/AC-6: within the limit, other branches and forks: green with count', () => {
     const uit = oordeel(
       [
         pr(20, 3),
         pr(21, 59, { labels: ['major'] }),
-        pr(22, 400, { branch: 'feat/iets' }),
-        pr(23, 400, { repo: 'vreemde/fork' }),
+        pr(22, 400, { branch: 'feat/something' }),
+        pr(23, 400, { repo: 'other/fork' }),
       ],
       [issue(710, 'Dependency Dashboard', { body: '## Open\n - [ ] x' })],
     );
@@ -144,8 +144,8 @@ function nepFetch(antwoorden: Record<string, Antwoord | Antwoord[]>) {
 const ENV = { GITHUB_TOKEN: 't', GITHUB_REPOSITORY: REPO };
 const LEEG = { status: 200, body: '[]' };
 
-describe('dependency-achterstand: API-laag', () => {
-  test("dependency-achterstand/AC-6: draai leest PR's en issues (PR's uit de issuelijst overgeslagen) en is groen", async () => {
+describe('dependency-achterstand: API layer', () => {
+  test('dependency-achterstand/AC-6: draai reads PRs and issues (PRs from the issue list skipped) and is green', async () => {
     const { fetch, log } = nepFetch({
       '/pulls?': { status: 200, body: JSON.stringify([pr(1, 2)]) },
       '/issues?': { status: 200, body: JSON.stringify([{ ...issue(2, 'Action Required: x'), pull_request: {} }]) },
@@ -161,7 +161,7 @@ describe('dependency-achterstand: API-laag', () => {
     ]);
   });
 
-  test('dependency-achterstand/AC-7: HTTP-fout wordt exitcode 2', async () => {
+  test('dependency-achterstand/AC-7: HTTP error becomes exit code 2', async () => {
     const { fetch } = nepFetch({ '/pulls?': { status: 502, body: '' } });
     expect(await draai({ env: ENV, fetch, nu: NU })).toStrictEqual({
       code: 2,
@@ -169,25 +169,25 @@ describe('dependency-achterstand: API-laag', () => {
     });
   });
 
-  test('dependency-achterstand/AC-7: fetch die gooit wordt exitcode 2', async () => {
-    const { fetch } = nepFetch({ '/pulls?': new Error('netwerk weg') });
+  test('dependency-achterstand/AC-7: fetch that throws becomes exit code 2', async () => {
+    const { fetch } = nepFetch({ '/pulls?': new Error('network gone') });
     const uit = await draai({ env: ENV, fetch, nu: NU });
     expect(uit.code).toBe(2);
-    expect(uit.tekst).toMatch(/^GitHub-API: .*: netwerk weg$/);
+    expect(uit.tekst).toMatch(/^GitHub-API: .*: network gone$/);
   });
 
   test.each([
-    ['geen JSON', 'niet json'],
-    ['geen lijst', '{"message":"x"}'],
-  ])('dependency-achterstand/AC-7: %s wordt exitcode 2', async (_naam, body) => {
+    ['no JSON', 'not json'],
+    ['no list', '{"message":"x"}'],
+  ])('dependency-achterstand/AC-7: %s becomes exit code 2', async (_naam, body) => {
     const { fetch } = nepFetch({ '/pulls?': LEEG, '/issues?': { status: 200, body } });
     const uit = await draai({ env: ENV, fetch, nu: NU });
     expect(uit.code).toBe(2);
-    expect(uit.tekst).toMatch(/^GitHub-API: repos\/eigenaar\/template\/issues\?/);
+    expect(uit.tekst).toMatch(/^GitHub-API: repos\/owner\/template\/issues\?/);
   });
 
   test.each(['GITHUB_TOKEN', 'GITHUB_REPOSITORY'])(
-    'dependency-achterstand/AC-7: %s ontbreekt wordt exitcode 2 zonder aanroep',
+    'dependency-achterstand/AC-7: %s missing becomes exit code 2 without a call',
     async (naam) => {
       const { fetch, log } = nepFetch({});
       expect(await draai({ env: { ...ENV, [naam]: '' }, fetch, nu: NU })).toStrictEqual({
@@ -200,7 +200,7 @@ describe('dependency-achterstand: API-laag', () => {
     },
   );
 
-  test("dependency-achterstand/AC-7: tien volle pagina's wordt exitcode 2; negen volle en een korte niet", async () => {
+  test('dependency-achterstand/AC-7: ten full pages becomes exit code 2; nine full and a short one not', async () => {
     const vol = {
       status: 200,
       body: JSON.stringify(Array.from({ length: 100 }, (_x, i) => pr(i, 1, { branch: 'x' }))),
@@ -215,7 +215,7 @@ describe('dependency-achterstand: API-laag', () => {
     expect(negen.log).toHaveLength(11);
   });
 
-  test('dependency-achterstand/AC-8: elke aanroep is GET', async () => {
+  test('dependency-achterstand/AC-8: every call is GET', async () => {
     const { fetch, log } = nepFetch({ '/pulls?': LEEG, '/issues?': LEEG });
     await draai({ env: ENV, fetch, nu: NU });
     expect(log.every((r) => r.method === 'GET')).toBe(true);
@@ -230,9 +230,9 @@ function checkRuns(...runs: unknown[]) {
   return { status: 200, body: JSON.stringify({ total_count: runs.length, check_runs: runs }) };
 }
 
-describe('dependency-achterstand: rode CI op een update-PR', () => {
+describe('dependency-achterstand: red CI on an update PR', () => {
   test.each(['failure', 'timed_out', 'cancelled', 'action_required'])(
-    'dependency-achterstand/AC-9: conclusie %s binnen de grens wordt CI rood, exitcode 1',
+    'dependency-achterstand/AC-9: conclusion %s within the limit becomes CI red, exit code 1',
     async (conclusie) => {
       const { fetch } = nepFetch({
         '/pulls?': { status: 200, body: JSON.stringify([pr(1, 2)]) },
@@ -249,7 +249,7 @@ describe('dependency-achterstand: rode CI op een update-PR', () => {
     },
   );
 
-  test('dependency-achterstand/AC-9: te oud én rood geeft twee regels met de alfabetisch eerste rode check', async () => {
+  test('dependency-achterstand/AC-9: too old and red gives two lines with the alphabetically first red check', async () => {
     const { fetch } = nepFetch({
       '/pulls?': { status: 200, body: JSON.stringify([pr(1, 15)]) },
       '/issues?': LEEG,
@@ -267,7 +267,7 @@ describe('dependency-achterstand: rode CI op een update-PR', () => {
     ]);
   });
 
-  test('dependency-achterstand/AC-9: geslaagde, overgeslagen, neutrale en lopende checks geven geen CI-melding', async () => {
+  test('dependency-achterstand/AC-9: passed, skipped, neutral and running checks give no CI notice', async () => {
     const { fetch } = nepFetch({
       '/pulls?': { status: 200, body: JSON.stringify([pr(1, 2)]) },
       '/issues?': LEEG,
@@ -285,11 +285,11 @@ describe('dependency-achterstand: rode CI op een update-PR', () => {
     });
   });
 
-  test("dependency-achterstand/AC-9: alleen update-PR's krijgen een check-runs-aanroep, geen fork of andere branch", async () => {
+  test('dependency-achterstand/AC-9: only update PRs get a check-runs call, no fork or other branch', async () => {
     const { fetch, log } = nepFetch({
       '/pulls?': {
         status: 200,
-        body: JSON.stringify([pr(1, 2), pr(2, 2, { branch: 'feat/x' }), pr(3, 2, { repo: 'vreemde/fork' })]),
+        body: JSON.stringify([pr(1, 2), pr(2, 2, { branch: 'feat/x' }), pr(3, 2, { repo: 'other/fork' })]),
       },
       '/issues?': LEEG,
       '/check-runs?': checkRuns(run('test', 'failure')),
@@ -301,7 +301,7 @@ describe('dependency-achterstand: rode CI op een update-PR', () => {
     ]);
   });
 
-  test('dependency-achterstand/AC-9: de pure beoordeling meldt rood naast leeftijd', () => {
+  test('dependency-achterstand/AC-9: the pure assessment reports red next to age', () => {
     const uit = beoordeel({
       prs: [pr(6, 61, { labels: ['major'] })].map(leesPr),
       issues: [],
@@ -316,9 +316,9 @@ describe('dependency-achterstand: rode CI op een update-PR', () => {
   });
 
   test.each([
-    ['een niet-2xx antwoord', { status: 502, body: '' }, ': HTTP 502'],
-    ['geen check_runs-lijst', { status: 200, body: '{"total_count":0}' }, ': response is not a list'],
-  ])('dependency-achterstand/AC-9: %s op de check-runs wordt exitcode 2', async (_naam, antwoord, staart) => {
+    ['a non-2xx response', { status: 502, body: '' }, ': HTTP 502'],
+    ['no check_runs list', { status: 200, body: '{"total_count":0}' }, ': response is not a list'],
+  ])('dependency-achterstand/AC-9: %s on the check runs becomes exit code 2', async (_naam, antwoord, staart) => {
     const { fetch } = nepFetch({
       '/pulls?': { status: 200, body: JSON.stringify([pr(1, 2)]) },
       '/issues?': LEEG,
@@ -330,7 +330,7 @@ describe('dependency-achterstand: rode CI op een update-PR', () => {
     });
   });
 
-  test("dependency-achterstand/AC-9: tien volle pagina's check-runs wordt exitcode 2", async () => {
+  test('dependency-achterstand/AC-9: ten full pages of check runs becomes exit code 2', async () => {
     const vol = checkRuns(...Array.from({ length: 100 }, (_x, i) => run(`c${String(i)}`, 'success')));
     const { fetch } = nepFetch({
       '/pulls?': { status: 200, body: JSON.stringify([pr(1, 2)]) },

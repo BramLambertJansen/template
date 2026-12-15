@@ -14,7 +14,7 @@ import { leesGesloten } from '../../scripts/kit/leerpunt-bewijs.mjs';
 const velden = leesSjabloon(readFileSync('.github/ISSUE_TEMPLATE/leerpunt.yml', 'utf8'));
 
 const ONDERBOUWING =
-  'Meting: 90 s → 30 s (CI-duur job x)\nOvername: check y vangt hetzelfde\nTerugval: fout z komt terug';
+  'Meting: 90 s → 30 s (CI duration job x)\nOvername: check y catches the same\nTerugval: error z comes back';
 const WAARDEN: Record<string, string> = {
   Soort: 'Efficiëntie van de code',
   Bron: 'PR #502',
@@ -33,44 +33,40 @@ const body = (waarden: Record<string, string> = WAARDEN) =>
     .join('\n\n');
 const met = (extra: Record<string, string>) => body({ ...WAARDEN, ...extra });
 
-describe('leerlus-herzien/AC-2 onderbouwing in het issue', () => {
+describe('leerlus-herzien/AC-2 rationale in the issue', () => {
   test.each([
-    ['alle drie aanwezig', met({}), []],
+    ['all three present', met({}), []],
+    ['with bullet and bold', met({ Onderbouwing: '- **Meting:** 3 → 1 (lines)\n- Overname: x\n* Terugval: y' }), []],
     [
-      'met opsommingsteken en vet',
-      met({ Onderbouwing: '- **Meting:** 3 → 1 (regels)\n- Overname: x\n* Terugval: y' }),
-      [],
-    ],
-    [
-      'onbekend met reden telt als aanwezig',
+      'unknown with a reason counts as present',
       met({ Onderbouwing: ONDERBOUWING.replace('90 s', 'onbekend (cloud)') }),
       [],
     ],
     ['CRLF', met({}).replaceAll('\n', '\r\n'), []],
-    ['genummerde lijst', met({ Onderbouwing: '1. Meting: 3 → 1 (regels)\n2. Overname: x\n3. Terugval: y' }), []],
-    ['Meting weg', met({ Onderbouwing: 'Overname: x\nTerugval: y' }), ['rationale missing: Meting']],
+    ['numbered list', met({ Onderbouwing: '1. Meting: 3 → 1 (lines)\n2. Overname: x\n3. Terugval: y' }), []],
+    ['Meting missing', met({ Onderbouwing: 'Overname: x\nTerugval: y' }), ['rationale missing: Meting']],
     [
-      'Overname leeg',
+      'Overname empty',
       met({ Onderbouwing: 'Meting: 1 → 0 (x)\nOvername:\nTerugval: y' }),
       ['rationale missing: Overname'],
     ],
-    ['Terugval weg', met({ Onderbouwing: 'Meting: 1 → 0 (x)\nOvername: x' }), ['rationale missing: Terugval']],
+    ['Terugval missing', met({ Onderbouwing: 'Meting: 1 → 0 (x)\nOvername: x' }), ['rationale missing: Terugval']],
     [
-      'veld leeg',
+      'field empty',
       met({ Onderbouwing: '_No response_' }),
       ['rationale missing: Meting', 'rationale missing: Overname', 'rationale missing: Terugval'],
     ],
     [
-      'vrije tekst zonder labels',
-      met({ Onderbouwing: 'Deze check is traag en kan weg.' }),
+      'free text without labels',
+      met({ Onderbouwing: 'This check is slow and can go.' }),
       ['rationale missing: Meting', 'rationale missing: Overname', 'rationale missing: Terugval'],
     ],
-    ['andere plek met leeg veld', met({ 'Voorstel voor de plek': 'Check', Onderbouwing: '_No response_' }), []],
+    ['other place with an empty field', met({ 'Voorstel voor de plek': 'Check', Onderbouwing: '_No response_' }), []],
   ])('leerlus-herzien/AC-2: %s', (_naam, tekst, fouten) => {
     expect(toetsBody(tekst, velden)).toEqual(fouten);
   });
 
-  test('leerlus-herzien/AC-2: andere plek zonder het veld, en het veld op de verkeerde plek', () => {
+  test('leerlus-herzien/AC-2: other place without the field, and the field in the wrong place', () => {
     const zonder = Object.fromEntries(Object.entries(WAARDEN).filter(([k]) => k !== 'Onderbouwing'));
     expect(toetsBody(body({ ...zonder, 'Voorstel voor de plek': 'Check' }), velden)).toEqual([]);
     const verschoven =
@@ -80,13 +76,13 @@ describe('leerlus-herzien/AC-2 onderbouwing in het issue', () => {
 });
 
 const sectie = (...regels: string[]) => ['## Leerpunt', '', ...regels, '', '## Test'].join('\n');
-const SCHRAP = `- #9: trede ${PLEK_SCHRAPPEN}; bewijs meting: 90 s → 30 s (CI-duur job x)`;
+const SCHRAP = `- #9: trede ${PLEK_SCHRAPPEN}; bewijs meting: 90 s → 30 s (CI duration job x)`;
 const issue = (plek: string) => ({ nummer: 9, labels: ['leerpunt'], body: met({ 'Voorstel voor de plek': plek }) });
 const plan = (regel: string, plek = PLEK_SCHRAPPEN) =>
   bewijsPlan({ gesloten: [issue(plek)], body: sectie(regel), diff: [] });
 
-describe('leerlus-herzien/AC-3 meting als sluitbewijs', () => {
-  test('leerlus-herzien/AC-3: de parser leest meting:', () => {
+describe('leerlus-herzien/AC-3 metrics as closing evidence', () => {
+  test('leerlus-herzien/AC-3: the parser reads meting:', () => {
     // CHANGED (spec gedragsbaseline AC-1, ADR 0107): a line also has `baseline` and `geenBaseline`, null with meting:.
     expect(leesLeerpuntSectie(sectie(SCHRAP))).toEqual([
       {
@@ -94,7 +90,7 @@ describe('leerlus-herzien/AC-3 meting als sluitbewijs', () => {
         trede: PLEK_SCHRAPPEN,
         pad: null,
         reden: null,
-        meting: '90 s → 30 s (CI-duur job x)',
+        meting: '90 s → 30 s (CI duration job x)',
         baseline: null,
         geenBaseline: null,
       },
@@ -102,16 +98,16 @@ describe('leerlus-herzien/AC-3 meting als sluitbewijs', () => {
   });
 
   test.each([
-    ['geldige meting', SCHRAP, null],
-    ['met ->', `- #9: trede ${PLEK_SCHRAPPEN}; bewijs meting: 412 -> 120 regels (wc -l)`, null],
-    ['onbekend', `- #9: trede ${PLEK_SCHRAPPEN}; bewijs meting: onbekend → 30 s (CI)`, /not have the form/],
-    ['zonder bron', `- #9: trede ${PLEK_SCHRAPPEN}; bewijs meting: 90 s → 30 s`, /not have the form/],
-    ['lege bron', `- #9: trede ${PLEK_SCHRAPPEN}; bewijs meting: 90 → 30 ( )`, /not have the form/],
-    ['twee pijlen', `- #9: trede ${PLEK_SCHRAPPEN}; bewijs meting: 5 → onbekend → 3 (b)`, /not have the form/],
-    ['zonder pijl', `- #9: trede ${PLEK_SCHRAPPEN}; bewijs meting: 90 s (CI)`, /not have the form/],
-    ['testpad bij deze trede', `- #9: trede ${PLEK_SCHRAPPEN}; bewijs test/a.test.ts`, /the evidence is "meting:/],
-    ['geen test bij deze trede', `- #9: trede ${PLEK_SCHRAPPEN}; bewijs geen test: x`, /the evidence is "meting:/],
-    ['meting bij een andere trede', '- #9: trede Check; bewijs meting: 1 → 0 (x)', /belongs only to step/],
+    ['valid metrics', SCHRAP, null],
+    ['with ->', `- #9: trede ${PLEK_SCHRAPPEN}; bewijs meting: 412 -> 120 lines (wc -l)`, null],
+    ['unknown', `- #9: trede ${PLEK_SCHRAPPEN}; bewijs meting: onbekend → 30 s (CI)`, /not have the form/],
+    ['without source', `- #9: trede ${PLEK_SCHRAPPEN}; bewijs meting: 90 s → 30 s`, /not have the form/],
+    ['empty source', `- #9: trede ${PLEK_SCHRAPPEN}; bewijs meting: 90 → 30 ( )`, /not have the form/],
+    ['two arrows', `- #9: trede ${PLEK_SCHRAPPEN}; bewijs meting: 5 → onbekend → 3 (b)`, /not have the form/],
+    ['without arrow', `- #9: trede ${PLEK_SCHRAPPEN}; bewijs meting: 90 s (CI)`, /not have the form/],
+    ['test path at this step', `- #9: trede ${PLEK_SCHRAPPEN}; bewijs test/a.test.ts`, /the evidence is "meting:/],
+    ['no test at this step', `- #9: trede ${PLEK_SCHRAPPEN}; bewijs geen test: x`, /the evidence is "meting:/],
+    ['metrics at another step', '- #9: trede Check; bewijs meting: 1 → 0 (x)', /belongs only to step/],
   ])('leerlus-herzien/AC-3: %s', (_naam, regel, fout) => {
     const uitslag = plan(regel);
     if (fout === null) {
@@ -120,14 +116,14 @@ describe('leerlus-herzien/AC-3 meting als sluitbewijs', () => {
     } else expect(uitslag.fouten.join('\n')).toMatch(fout);
   });
 
-  test('leerlus-herzien/AC-3: een issue met een andere plek kan niet via deze trede sluiten', () => {
+  test('leerlus-herzien/AC-3: an issue with another place cannot close via this step', () => {
     expect(plan(SCHRAP, 'Check').fouten).toEqual([`#9: the issue has another place than ${PLEK_SCHRAPPEN}`]);
     expect(
       bewijsPlan({ gesloten: [{ nummer: 9, labels: ['leerpunt'] }], body: sectie(SCHRAP), diff: [] }).fouten,
     ).toEqual([`#9: the issue has another place than ${PLEK_SCHRAPPEN}`]);
   });
 
-  test('leerlus-herzien/AC-3: de voorbereidende stap neemt de issuebody mee', () => {
+  test('leerlus-herzien/AC-3: the preparation step includes the issue body', () => {
     const node = { number: 9, body: '### Soort', labels: { nodes: [{ name: 'leerpunt' }] } };
     const data = { data: { repository: { pullRequest: { closingIssuesReferences: { nodes: [node] } } } } };
     expect(leesGesloten(data)).toEqual([{ nummer: 9, labels: ['leerpunt'], body: '### Soort' }]);
@@ -135,18 +131,18 @@ describe('leerlus-herzien/AC-3 meting als sluitbewijs', () => {
   });
 });
 
-describe('leerlus-herzien/AC-4 de eigenaar merget', () => {
+describe('leerlus-herzien/AC-4 the owner merges', () => {
   // CHANGED (ADR 0078 points 1 and 2, revised in #696): pr:merge no longer gives a merge reason.
   // CHANGED (lesson #737): zonderTest no longer had a reader and was dropped; a metric remains valid evidence.
-  test('leerlus-herzien/AC-4: een meting is geldig bewijs en bewijsPlan geeft geen zonderTest meer', () => {
+  test('leerlus-herzien/AC-4: metrics are valid evidence and bewijsPlan no longer gives zonderTest', () => {
     const uitslag = plan(SCHRAP);
     expect(uitslag.fouten).toEqual([]);
     expect(uitslag).not.toHaveProperty('zonderTest');
   });
 });
 
-describe('leerlus-herzien/AC-5 sluiten met een meting', () => {
-  test('leerlus-herzien/AC-5: gemergde PR met een regel meting: is bewijs (regressie)', () => {
+describe('leerlus-herzien/AC-5 closing with metrics', () => {
+  test('leerlus-herzien/AC-5: a merged PR with a meting: line is evidence (regression)', () => {
     expect(sluitOordeel(9, { prs: [{ merged: true, body: sectie(SCHRAP) }], comments: [] })).toBe('bewijs');
   });
 });

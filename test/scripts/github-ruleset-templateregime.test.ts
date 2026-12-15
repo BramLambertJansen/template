@@ -112,8 +112,8 @@ function requiredChecks(): string[] {
 // CHANGED (agent-samenvoegen AC-5, ADR 0093; owner approval via that spec, R-TEST-02): `require_code_owner_review` is
 // `false`, `bypass_actors` is always empty, the option `--bypass-beheerder` no longer exists and the check for errors
 // in CODEOWNERS after setting the ruleset is dropped. The other rules of the payload stay the same.
-describe('templateregime/AC-2 de reviewregels van de ruleset', () => {
-  test('agent-samenvoegen/AC-5 templateregime/AC-2 de ruleset eist geen review van een code-eigenaar: require_code_owner_review false, nul goedkeuringen, geen bijgewerkte branch, lege bypass_actors', () => {
+describe('templateregime/AC-2 the review rules of the ruleset', () => {
+  test('agent-samenvoegen/AC-5 templateregime/AC-2 the ruleset demands no review by a code owner: require_code_owner_review false, zero approvals, no up-to-date branch, empty bypass_actors', () => {
     const { status, payload } = run(['eigenaar/app']);
 
     expect(status).toBe(0);
@@ -131,7 +131,7 @@ describe('templateregime/AC-2 de reviewregels van de ruleset', () => {
     expect(veld(payload, 'bypass_actors')).toStrictEqual([]);
   });
 
-  test('templateregime/AC-2 de verplichte checks zijn precies requiredChecks, allemaal van GitHub Actions', () => {
+  test('templateregime/AC-2 the mandatory checks are exactly requiredChecks, all from GitHub Actions', () => {
     const { status, payload } = run(['eigenaar/app']);
 
     expect(status).toBe(0);
@@ -152,10 +152,10 @@ describe('templateregime/AC-2 de reviewregels van de ruleset', () => {
 
 // CHANGED (agent-samenvoegen AC-5, ADR 0093): the option `--bypass-beheerder` no longer exists; the four cases about
 // the admin bypass are converted to what holds now: exit 2 with the usage line, and always an empty `bypass_actors`.
-describe('templateregime/AC-2 de bypass van de beheerder', () => {
+describe('templateregime/AC-2 the admin bypass', () => {
   const GEBRUIK = 'Usage: scripts/github-ruleset.sh <owner>/<repo> [--zonder-codeql]';
 
-  test('agent-samenvoegen/AC-5 templateregime/AC-2 met --bypass-beheerder: exit 2 met de gebruiksregel, zonder de optie, en geen aanroep van gh', () => {
+  test('agent-samenvoegen/AC-5 templateregime/AC-2 with --bypass-beheerder: exit 2 with the usage line, without the option, and no call of gh', () => {
     const { status, stderr, aanroepen, payload } = run(['eigenaar/app', '--bypass-beheerder']);
 
     expect(status).toBe(2);
@@ -165,7 +165,7 @@ describe('templateregime/AC-2 de bypass van de beheerder', () => {
     expect(payload).toBeNull();
   });
 
-  test('agent-samenvoegen/AC-5 templateregime/AC-2 de payload heeft een lege bypass_actors en er staat nooit een App in, ook bij --zonder-codeql', () => {
+  test('agent-samenvoegen/AC-5 templateregime/AC-2 the payload has an empty bypass_actors and never contains an App, also with --zonder-codeql', () => {
     for (const args of [['eigenaar/app'], ['eigenaar/app', '--zonder-codeql']]) {
       const { status, payload } = run(args);
 
@@ -176,7 +176,7 @@ describe('templateregime/AC-2 de bypass van de beheerder', () => {
     }
   });
 
-  test('agent-samenvoegen/AC-5 templateregime/AC-2 --bypass-beheerder geeft ook exit 2 bij een bestaande ruleset en in combinatie met --zonder-codeql, in beide volgordes', () => {
+  test('agent-samenvoegen/AC-5 templateregime/AC-2 --bypass-beheerder also gives exit 2 with an existing ruleset and combined with --zonder-codeql, in both orders', () => {
     const uitvoeren = [
       run(['eigenaar/app', '--bypass-beheerder'], 'bestaat'),
       run(['eigenaar/app', '--zonder-codeql', '--bypass-beheerder']),
@@ -190,7 +190,7 @@ describe('templateregime/AC-2 de bypass van de beheerder', () => {
     }
   });
 
-  test('agent-samenvoegen/AC-5 templateregime/AC-2 --zonder-codeql laat bypass_actors leeg, zet geen code-eigenaar-review en houdt de overige regels', () => {
+  test('agent-samenvoegen/AC-5 templateregime/AC-2 --zonder-codeql leaves bypass_actors empty, sets no code owner review and keeps the other rules', () => {
     const { status, payload } = run(['eigenaar/app', '--zonder-codeql']);
 
     expect(status).toBe(0);
@@ -206,26 +206,22 @@ describe('templateregime/AC-2 de bypass van de beheerder', () => {
 
 // New (templateregime/AC-2, ADR 0089 point 2): the stop paths of reading `requiredChecks`. The script reads
 // .claude/decisions.json and stops, without writing anything to GitHub, if the list cannot be read or is not usable.
-describe('templateregime/AC-2 het script stopt bij een onbruikbare requiredChecks', () => {
+describe('templateregime/AC-2 the script stops at an unusable requiredChecks', () => {
   const schrijft = (aanroepen: string[]) => aanroepen.filter((aanroep) => /-X (POST|PUT)/.test(aanroep));
 
   const GEVALLEN: [string, string | null, RegExp][] = [
-    ['geen JSON', '{ dit is geen json', /requiredChecks is missing/],
-    ['het bestand ontbreekt', null, /not readable/],
-    ['zonder requiredChecks', JSON.stringify({ version: 1 }), /requiredChecks is missing/],
-    ['een lege lijst', JSON.stringify({ requiredChecks: [] }), /requiredChecks .* is empty/],
-    [
-      'een checknaam met een aanhalingsteken',
-      JSON.stringify({ requiredChecks: ['gate"fast'] }),
-      /unexpected check name/,
-    ],
-    ['een checknaam met een regeleinde', JSON.stringify({ requiredChecks: ['gate\nfast'] }), /unexpected check name/],
+    ['no JSON', '{ this is not json', /requiredChecks is missing/],
+    ['the file is missing', null, /not readable/],
+    ['without requiredChecks', JSON.stringify({ version: 1 }), /requiredChecks is missing/],
+    ['an empty list', JSON.stringify({ requiredChecks: [] }), /requiredChecks .* is empty/],
+    ['a check name with a quote', JSON.stringify({ requiredChecks: ['gate"fast'] }), /unexpected check name/],
+    ['a check name with a line ending', JSON.stringify({ requiredChecks: ['gate\nfast'] }), /unexpected check name/],
     // A literal line ending in the file text (no JSON escape): `tr` turns it into a space, which is not allowed in a
     // check name.
-    ['een checknaam met een letterlijk regeleinde', '{ "requiredChecks": ["gate\nfast"] }', /unexpected check name/],
+    ['a check name with a literal line ending', '{ "requiredChecks": ["gate\nfast"] }', /unexpected check name/],
   ];
 
-  test.each(GEVALLEN)('templateregime/AC-2 %s: exitcode niet 0 en geen POST of PUT', (_naam, register, melding) => {
+  test.each(GEVALLEN)('templateregime/AC-2 %s: exit code not 0 and no POST or PUT', (_naam, register, melding) => {
     const { status, stderr, aanroepen } = run(['eigenaar/app'], '', { register });
 
     expect(status).not.toBe(0);
@@ -237,11 +233,11 @@ describe('templateregime/AC-2 het script stopt bij een onbruikbare requiredCheck
 // CHANGED (agent-samenvoegen AC-5, ADR 0093; owner approval via that spec, R-TEST-02): the check for errors in
 // CODEOWNERS after setting the ruleset (templateregime AC-3, ADR 0089 point 3) is dropped. The stub still answers with
 // errors, a failed call or garbage: the script no longer requests `codeowners/errors` and so does not end red either.
-describe('templateregime/AC-3 het script controleert CODEOWNERS niet meer bij GitHub', () => {
+describe('templateregime/AC-3 the script no longer checks CODEOWNERS at GitHub', () => {
   const codeownersAanroepen = (aanroepen: string[]) =>
     aanroepen.filter((aanroep) => aanroep.includes('/codeowners/errors'));
 
-  test('agent-samenvoegen/AC-5 templateregime/AC-3 een lege errors-lijst: exit 0, geen aanroep van codeowners/errors en geen melding over CODEOWNERS', () => {
+  test('agent-samenvoegen/AC-5 templateregime/AC-3 an empty errors list: exit 0, no call of codeowners/errors and no message about CODEOWNERS', () => {
     const { status, stdout, stderr, aanroepen } = run(['eigenaar/app']);
 
     expect(status).toBe(0);
@@ -252,7 +248,7 @@ describe('templateregime/AC-3 het script controleert CODEOWNERS niet meer bij Gi
     expect(`${stdout}\n${stderr}`).not.toContain('CODEOWNERS');
   });
 
-  test('agent-samenvoegen/AC-5 templateregime/AC-3 de laatste aanroep is het zetten van de ruleset, bij een bestaande ruleset de PUT', () => {
+  test('agent-samenvoegen/AC-5 templateregime/AC-3 the last call sets the ruleset, with an existing ruleset the PUT', () => {
     const nieuw = run(['eigenaar/app']);
     const bijgewerkt = run(['eigenaar/app'], 'bestaat');
 
@@ -261,10 +257,10 @@ describe('templateregime/AC-3 het script controleert CODEOWNERS niet meer bij Gi
   });
 
   test.each([
-    ['errors niet leeg (Unknown owner)', 'fouten'],
-    ['de aanroep zelf mislukt', 'mislukt'],
-    ['de uitvoer geen JSON is', 'rommel'],
-  ])('agent-samenvoegen/AC-5 templateregime/AC-3 %s: exit 0 en geen aanroep van codeowners/errors', (_naam, modus) => {
+    ['errors not empty (Unknown owner)', 'fouten'],
+    ['the call itself fails', 'mislukt'],
+    ['the output is not JSON', 'rommel'],
+  ])('agent-samenvoegen/AC-5 templateregime/AC-3 %s: exit 0 and no call of codeowners/errors', (_naam, modus) => {
     const { status, stdout, stderr, aanroepen } = run(['eigenaar/app'], '', { codeowners: modus });
 
     expect(codeownersAanroepen(aanroepen)).toStrictEqual([]);

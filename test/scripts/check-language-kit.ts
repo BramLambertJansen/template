@@ -120,7 +120,7 @@ export interface CheckLanguageModule {
 
 async function loadModule(file: string, names: readonly string[]): Promise<Record<string, unknown>> {
   const full = path.join(ROOT, file);
-  expect(existsSync(full), `${file} does not exist yet (spec english-conversion-tools deel B)`).toBe(true);
+  expect(existsSync(full), `${file} does not exist yet (spec english-conversion-tools part B)`).toBe(true);
   const mod = unsafeCast<Record<string, unknown>>(await import(pathToFileURL(full).href), 'dynamic import');
   for (const name of names)
     expect(typeof mod[name] === 'function' || Array.isArray(mod[name]), `${file} does not export ${name}`).toBe(true);

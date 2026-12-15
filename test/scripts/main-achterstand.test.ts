@@ -28,11 +28,11 @@ function nepGit(antwoord: { fetch?: number; count?: string; countCode?: number }
 }
 
 describe('achterstandMelding', () => {
-  test.each([0, Number.NaN, Number.POSITIVE_INFINITY])('geen melding bij %d', (n) => {
+  test.each([0, Number.NaN, Number.POSITIVE_INFINITY])('no notice at %d', (n) => {
     expect(achterstandMelding(n)).toBeNull();
   });
 
-  test('één commit: enkelvoud en de merge-aanwijzing', () => {
+  test('one commit: singular and the merge pointer', () => {
     const tekst = achterstandMelding(1);
 
     expect(tekst).toContain('1 commit behind origin/main');
@@ -40,7 +40,7 @@ describe('achterstandMelding', () => {
     expect(tekst).toContain('git merge origin/main');
   });
 
-  test('meer commits: meervoud', () => {
+  test('more commits: plural', () => {
     const tekst = achterstandMelding(5);
 
     expect(tekst).toContain('5 commits behind origin/main');
@@ -49,7 +49,7 @@ describe('achterstandMelding', () => {
 });
 
 describe('achterstand', () => {
-  test('haalt eerst origin/main op (harde timeout, geen prompt) en telt dan de achterstand', () => {
+  test('fetches origin/main first (hard timeout, no prompt) and then counts the backlog', () => {
     const { calls, run } = nepGit({ count: '3' });
     const tekst = achterstand(run);
 
@@ -62,19 +62,19 @@ describe('achterstand', () => {
     expect(tekst).toContain('3 commits behind origin/main');
   });
 
-  test('geen achterstand: null', () => {
+  test('no backlog: null', () => {
     expect(achterstand(nepGit({ count: '0' }).run)).toBeNull();
   });
 
-  test('rev-list faalt (geen origin/main): null', () => {
+  test('rev-list fails (no origin/main): null', () => {
     expect(achterstand(nepGit({ count: 'fatal', countCode: 128 }).run)).toBeNull();
   });
 
-  test('mislukte fetch: melding op basis van de laatste fetch', () => {
+  test('failed fetch: notice based on the last fetch', () => {
     expect(achterstand(nepGit({ fetch: 1, count: '2' }).run)).toContain('2 commits behind origin/main');
   });
 
-  test('mislukte fetch zonder achterstand: null', () => {
+  test('failed fetch without backlog: null', () => {
     expect(achterstand(nepGit({ fetch: 128, count: '0' }).run)).toBeNull();
   });
 });
@@ -111,7 +111,7 @@ function script(cwd: string) {
 }
 
 describe('script scripts/kit/main-achterstand.mjs', () => {
-  test('achter op origin/main: waarschuwing op stderr, exit 0', () => {
+  test('behind origin/main: warning on stderr, exit 0', () => {
     const basis = mkdtempSync(path.join(tmpdir(), 'achterstand-'));
     dirs.push(basis);
     const origin = path.join(basis, 'origin');
@@ -130,7 +130,7 @@ describe('script scripts/kit/main-achterstand.mjs', () => {
     expect(result.stderr).toContain('2 commits behind origin/main');
   });
 
-  test('zonder origin: geen melding, exit 0', () => {
+  test('without origin: no notice, exit 0', () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'achterstand-'));
     dirs.push(dir);
     spawnSync('git', ['init', '-q', '-b', 'main', dir]);

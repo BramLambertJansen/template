@@ -94,21 +94,21 @@ function draai(root: string, opties: Opties) {
 
 function leesBootstrap(root: string): z.infer<typeof Bootstrap> {
   const bestand = path.join(root, '.template/bootstrap.json');
-  expect(existsSync(bestand), '.template/bootstrap.json bestaat').toBe(true);
+  expect(existsSync(bestand), '.template/bootstrap.json exists').toBe(true);
   return Bootstrap.parse(JSON.parse(readFileSync(bestand, 'utf8')));
 }
 
-describe('nieuwe-app-script/AC-17: bootstrap schrijft zijn uitslag, ook bij een fout', () => {
-  test('nieuwe-app-script/AC-17 een falende mise install: exit ≠ 0, doctor-machine.json weg, install fout en de rest overgeslagen', () => {
+describe('nieuwe-app-script/AC-17: bootstrap writes its result, also on an error', () => {
+  test('nieuwe-app-script/AC-17 a failing mise install: exit ≠ 0, doctor-machine.json gone, install failed and the rest skipped', () => {
     const opties = { miseFaalt: 'install' };
     const root = fixture(opties);
     const r = draai(root, opties);
     expect(r.status, r.stdout + r.stderr).not.toBe(0);
-    expect(readdirSync(path.join(root, '.template')), 'het oude bestand is weg').not.toContain('doctor-machine.json');
+    expect(readdirSync(path.join(root, '.template')), 'the old file is gone').not.toContain('doctor-machine.json');
     const uit = leesBootstrap(root);
     expect(uit.commando).toBe('bootstrap');
     expect(uit.uitslag).toBe('fout');
-    expect(uit.head, 'geen git-repo: head is null').toBeNull();
+    expect(uit.head, 'no git repo: head is null').toBeNull();
     expect(uit.stappen.map((s) => s.id)).toStrictEqual(STAPPEN);
     expect(uit.stappen.map((s) => s.status)).toStrictEqual([
       'ok',
@@ -117,12 +117,12 @@ describe('nieuwe-app-script/AC-17: bootstrap schrijft zijn uitslag, ook bij een 
       'overgeslagen',
       'overgeslagen',
     ]);
-    expect(uit.stappen[1]?.herstel, 'de falende stap noemt een herstel').not.toBeNull();
-    expect(r.log, 'pnpm, doctor en lefthook zijn niet gestart').not.toContain('doctor');
+    expect(uit.stappen[1]?.herstel, 'the failing step names a fix').not.toBeNull();
+    expect(r.log, 'pnpm, doctor and lefthook did not start').not.toContain('doctor');
     expect(r.log).not.toContain('pnpm');
   });
 
-  test('nieuwe-app-script/AC-17 bootstrap gebruikt geen Node of jq om het bestand te schrijven', () => {
+  test('nieuwe-app-script/AC-17 bootstrap uses no Node or jq to write the file', () => {
     const opties = { miseFaalt: 'install' };
     const root = fixture(opties);
     const r = draai(root, opties);
@@ -131,7 +131,7 @@ describe('nieuwe-app-script/AC-17: bootstrap schrijft zijn uitslag, ook bij een 
     expect(existsSync(path.join(root, '.template/bootstrap.json'))).toBe(true);
   });
 
-  test('nieuwe-app-script/AC-17 een falende lefthook-stap zet alleen de doctor op overgeslagen', () => {
+  test('nieuwe-app-script/AC-17 a failing lefthook step sets only the doctor to skipped', () => {
     const opties = { miseFaalt: 'lefthook' };
     const root = fixture(opties);
     const r = draai(root, opties);
@@ -141,7 +141,7 @@ describe('nieuwe-app-script/AC-17: bootstrap schrijft zijn uitslag, ook bij een 
     expect(uit.uitslag).toBe('fout');
   });
 
-  test('nieuwe-app-script/AC-17 een falende doctor --machine zet doctor-machine op fout en de uitslag op fout', () => {
+  test('nieuwe-app-script/AC-17 a failing doctor --machine sets doctor-machine to failed and the result to failed', () => {
     const opties = { doctorFaalt: true };
     const root = fixture(opties);
     const r = draai(root, opties);
@@ -152,24 +152,24 @@ describe('nieuwe-app-script/AC-17: bootstrap schrijft zijn uitslag, ook bij een 
     expect(r.log).toContain('doctor --machine');
   });
 
-  test('nieuwe-app-script/AC-17 een geslaagde bootstrap geeft exit 0 en alle vijf stappen ok', () => {
+  test('nieuwe-app-script/AC-17 a successful bootstrap gives exit 0 and all five steps ok', () => {
     const root = fixture({});
     const r = draai(root, {});
     expect(r.status, r.stdout + r.stderr).toBe(0);
     const uit = leesBootstrap(root);
     expect(uit.uitslag).toBe('ok');
     expect(uit.stappen.map((s) => [s.id, s.status])).toStrictEqual(STAPPEN.map((id) => [id, 'ok']));
-    expect(readdirSync(path.join(root, '.template')), 'doctor-machine.json is bij de start weggehaald').not.toContain(
+    expect(readdirSync(path.join(root, '.template')), 'doctor-machine.json was removed at the start').not.toContain(
       'doctor-machine.json',
     );
   });
 
   const RUNS: { naam: string; opties: Opties }[] = [
-    { naam: 'een geslaagde run', opties: {} },
-    { naam: 'een falende mise install', opties: { miseFaalt: 'install' } },
+    { naam: 'a successful run', opties: {} },
+    { naam: 'a failing mise install', opties: { miseFaalt: 'install' } },
   ];
   test.each(RUNS)(
-    'nieuwe-app-script/AC-17 het bestand heeft dezelfde vorm als de andere resultaten: gegevens is een leeg object bij $naam',
+    'nieuwe-app-script/AC-17 the file has the same shape as the other results: gegevens is an empty object for $naam',
     ({ opties }) => {
       const root = fixture(opties);
       draai(root, opties);

@@ -76,13 +76,13 @@ export function isJson(waarde: unknown): waarde is Json {
 
 /** An object from an answer; the test fails (with a clear error) if it is not there. */
 export function obj(waarde: unknown): Json {
-  if (!isJson(waarde)) throw new Error('verwacht een object in het antwoord');
+  if (!isJson(waarde)) throw new Error('expected an object in the answer');
   return waarde;
 }
 
 /** A list from an answer; the test fails (with a clear error) if it is not there. */
 export function lijst(waarde: unknown): unknown[] {
-  if (!Array.isArray(waarde)) throw new Error('verwacht een lijst in het antwoord');
+  if (!Array.isArray(waarde)) throw new Error('expected a list in the answer');
   return waarde;
 }
 
@@ -138,7 +138,7 @@ export function regel(a: Antwoorden, type: string): Json {
   const gevonden = lijst(a.detail['rules'])
     .map(obj)
     .find((kandidaat) => kandidaat['type'] === type);
-  if (gevonden === undefined) throw new Error(`regel ${type} ontbreekt in de payload`);
+  if (gevonden === undefined) throw new Error(`rule ${type} is missing from the payload`);
   return gevonden;
 }
 
@@ -178,7 +178,7 @@ export function endpointsVoor(repo: string, a: Antwoorden, extra: Endpoints = {}
   };
 }
 
-export const EERSTE_OUDER = 'sha-eerste-ouder';
+export const EERSTE_OUDER = 'sha-first-parent';
 
 /**
  * The shape of `main` on GitHub (spec werking 7): `repos/<repo>/commits/main` with `ouders` parents, the first with sha
@@ -194,7 +194,7 @@ export function mainVorm(repo: string, ouders: number, ouders1: number): Endpoin
     });
   return {
     [`repos/${repo}/commits/main`]: commit('sha-main', ouders, EERSTE_OUDER),
-    [`repos/${repo}/commits/${EERSTE_OUDER}`]: commit(EERSTE_OUDER, ouders1, 'sha-grootouder'),
+    [`repos/${repo}/commits/${EERSTE_OUDER}`]: commit(EERSTE_OUDER, ouders1, 'sha-grandparent'),
   };
 }
 

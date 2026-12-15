@@ -80,7 +80,7 @@ function isCheck(value: unknown): value is Check {
 
 function regels(payload: unknown): Regel[] {
   if (typeof payload !== 'object' || payload === null || !('rules' in payload) || !Array.isArray(payload.rules)) {
-    throw new Error('payload zonder rules');
+    throw new Error('payload without rules');
   }
   return payload.rules.filter(isRegel);
 }
@@ -99,12 +99,12 @@ function ontbrekend(payload: unknown, verwacht: string[]): string[] {
   return verwacht.filter((name) => !aanwezig.has(name));
 }
 
-describe('checknamen', () => {
-  test('de workflows leveren precies de checks uit de opdracht', () => {
+describe('check names', () => {
+  test('the workflows deliver exactly the checks from the assignment', () => {
     expect(checksUitWorkflows()).toStrictEqual(OPDRACHT.toSorted());
   });
 
-  test('het setup-playbook noemt precies de verplichte checks uit de rulesetpayload', () => {
+  test('the setup playbook names exactly the mandatory checks from the ruleset payload', () => {
     const { status, payload } = run(['eigenaar/app']);
     const playbook = readFileSync(path.join(ROOT, 'docs/nieuwe-app.md'), 'utf8');
     // CHANGED (english-conversion-docs/AC-24): docs/nieuwe-app.md is English; were '**Ruleset op `main` (overdracht).**'
@@ -122,7 +122,7 @@ describe('checknamen', () => {
   });
 
   // CHANGED (templateregime AC-7, ADR 0089 point 5): was "de ruleset eist document-status"; the job is gone.
-  test('templateregime/AC-7 de ruleset eist document-status niet meer en blijft gelijk met de workflows', () => {
+  test('templateregime/AC-7 the ruleset no longer demands document-status and stays in step with the workflows', () => {
     const { status, payload } = run(['eigenaar/app']);
 
     expect(status).toBe(0);
@@ -131,7 +131,7 @@ describe('checknamen', () => {
     expect(ontbrekend(payload, checksUitWorkflows())).toStrictEqual([]);
   });
 
-  test('de controle vangt een payload met een ontbrekende check', () => {
+  test('the check catches a payload with a missing check', () => {
     const { payload } = run(['eigenaar/app']);
     const zonderOsv = checks(payload).filter((check) => check.context !== 'osv-scanner');
     const kapot = { rules: [{ type: 'required_status_checks', parameters: { required_status_checks: zonderOsv } }] };
@@ -140,12 +140,12 @@ describe('checknamen', () => {
   });
 });
 
-describe('samenhang-checks-rollen/AC-1: requiredChecks is de enige lijst', () => {
-  test('samenhang-checks-rollen/AC-1 requiredChecks bevat check-core', () => {
+describe('samenhang-checks-rollen/AC-1: requiredChecks is the only list', () => {
+  test('samenhang-checks-rollen/AC-1 requiredChecks contains check-core', () => {
     expect(requiredChecks()).toContain('check-core');
   });
 
-  test('samenhang-checks-rollen/AC-1 de ruleset zet precies requiredChecks', () => {
+  test('samenhang-checks-rollen/AC-1 the ruleset sets exactly requiredChecks', () => {
     const { status, payload } = run(['eigenaar/app']);
     expect(status).toBe(0);
     expect(
@@ -155,7 +155,7 @@ describe('samenhang-checks-rollen/AC-1: requiredChecks is de enige lijst', () =>
     ).toStrictEqual(requiredChecks().toSorted());
   });
 
-  test('samenhang-checks-rollen/AC-1 met --zonder-codeql precies requiredChecks zonder CodeQL', () => {
+  test('samenhang-checks-rollen/AC-1 with --zonder-codeql exactly requiredChecks without CodeQL', () => {
     const { payload } = run(['eigenaar/app', '--zonder-codeql']);
     expect(
       checks(payload)
@@ -168,11 +168,11 @@ describe('samenhang-checks-rollen/AC-1: requiredChecks is de enige lijst', () =>
     );
   });
 
-  test('samenhang-checks-rollen/AC-1 elke workflowjob staat in requiredChecks of is bewust niet verplicht, en omgekeerd', () => {
+  test('samenhang-checks-rollen/AC-1 every workflow job is in requiredChecks or deliberately not mandatory, and vice versa', () => {
     expect(checksUitWorkflows()).toStrictEqual(requiredChecks().toSorted());
   });
 
-  test('ci-in-delen/AC-8 elk matrixdeel hoort bij een verplichte check met een samenvattende job', () => {
+  test('ci-in-delen/AC-8 every matrix shard belongs to a mandatory check with a summarizing job', () => {
     const ci = readFileSync(path.join(WORKFLOWS, 'ci.yml'), 'utf8');
     for (const deel of DEELNAMEN) {
       const check = deel.slice(0, deel.indexOf(' ('));
@@ -184,7 +184,7 @@ describe('samenhang-checks-rollen/AC-1: requiredChecks is de enige lijst', () =>
 });
 
 describe('scripts/github-ruleset.sh', () => {
-  test('nieuwe ruleset: POST met de regels uit framework §10 en alle checks van GitHub Actions', () => {
+  test('new ruleset: POST with the rules from framework §10 and all checks from GitHub Actions', () => {
     const { status, aanroepen, payload } = run(['eigenaar/app']);
     const pullRequest = regels(payload).find((regel) => regel.type === 'pull_request');
 
@@ -211,7 +211,7 @@ describe('scripts/github-ruleset.sh', () => {
     });
   });
 
-  test('bestaande ruleset `main`: PUT op hetzelfde id (opnieuw draaien is veilig)', () => {
+  test('existing ruleset `main`: PUT on the same id (running again is safe)', () => {
     const { status, aanroepen } = run(['eigenaar/app'], 'bestaat');
 
     expect(status).toBe(0);
@@ -222,7 +222,7 @@ describe('scripts/github-ruleset.sh', () => {
     ]);
   });
 
-  test('--zonder-codeql: alleen de twee CodeQL-checks vallen weg', () => {
+  test('--zonder-codeql: only the two CodeQL checks drop out', () => {
     const { status, payload, stderr } = run(['eigenaar/app', '--zonder-codeql']);
 
     expect(status).toBe(0);
@@ -232,7 +232,7 @@ describe('scripts/github-ruleset.sh', () => {
     expect(stderr).toContain('do not finish the setup');
   });
 
-  test('private repo zonder Pro/Team: duidelijke melding, geen zichtbaarheid gewijzigd', () => {
+  test('private repo without Pro/Team: clear message, no visibility changed', () => {
     const { status, stderr, aanroepen } = run(['eigenaar/app'], 'upgrade');
 
     expect(status).not.toBe(0);
@@ -241,8 +241,8 @@ describe('scripts/github-ruleset.sh', () => {
     expect(aanroepen.some((regel) => /visibility|repo edit/.test(regel))).toBe(false);
   });
 
-  test('zonder of met een ongeldige repo: gebruiksmelding, geen aanroep van gh', () => {
-    for (const args of [[], ['geen-slash'], ['eigenaar/app', '--onbekend']]) {
+  test('without or with an invalid repo: usage message, no call of gh', () => {
+    for (const args of [[], ['no-slash'], ['eigenaar/app', '--unknown']]) {
       const { status, stderr, aanroepen } = run(args);
 
       expect([status, stderr.includes('Usage:'), aanroepen]).toStrictEqual([2, true, []]);
@@ -250,7 +250,7 @@ describe('scripts/github-ruleset.sh', () => {
   });
 });
 
-describe('vereiste-checks/AC-5: de runner staat in R-CI-01 en in elke workflow', () => {
+describe('vereiste-checks/AC-5: the runner is in R-CI-01 and in every workflow', () => {
   const RUNNER = 'ubuntu-26.04';
 
   function runners(bron: string): string[] {
@@ -262,7 +262,7 @@ describe('vereiste-checks/AC-5: de runner staat in R-CI-01 en in elke workflow',
     return framework.split('\n').find((regel) => regel.startsWith('- **R-CI-01**')) ?? '';
   }
 
-  test('vereiste-checks/AC-5 R-CI-01 noemt de runner ubuntu-26.04 en geen andere Ubuntu-versie', () => {
+  test('vereiste-checks/AC-5 R-CI-01 names the runner ubuntu-26.04 and no other Ubuntu version', () => {
     const regel = regelRCI01();
     expect(regel).toContain(`runner \`${RUNNER}\``);
     expectAbsent(regel, /ubuntu-(?!26\.04)\d/, {
@@ -271,7 +271,7 @@ describe('vereiste-checks/AC-5: de runner staat in R-CI-01 en in elke workflow',
     });
   });
 
-  test('vereiste-checks/AC-5 elke runs-on in .github/workflows/*.yml is precies ubuntu-26.04', () => {
+  test('vereiste-checks/AC-5 every runs-on in .github/workflows/*.yml is exactly ubuntu-26.04', () => {
     const bestanden = readdirSync(WORKFLOWS).filter((bestand) => bestand.endsWith('.yml'));
     expect(bestanden.length).toBeGreaterThan(0);
     for (const bestand of bestanden) {
@@ -281,7 +281,7 @@ describe('vereiste-checks/AC-5: de runner staat in R-CI-01 en in elke workflow',
     }
   });
 
-  test('vereiste-checks/AC-5 de toets vangt een andere of een ontbrekende runner', () => {
+  test('vereiste-checks/AC-5 the check catches another or a missing runner', () => {
     expect(runners('jobs:\n  a:\n    runs-on: ubuntu-24.04\n  b:\n    runs-on: ubuntu-latest\n')).toStrictEqual([
       'ubuntu-24.04',
       'ubuntu-latest',

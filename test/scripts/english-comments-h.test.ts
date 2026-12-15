@@ -224,7 +224,7 @@ describe('english-conversion-comments/AC-13: red cases', () => {
 
   test('english-conversion-comments/AC-13: a JSDoc tag with a Dutch description is still reported', () => {
     const sentence = dutchSentence();
-    const found = offenders(file, `/**\n * @param {string} pad ${sentence}\n */\nconst a = 1;\n`, []);
+    const found = offenders(file, `/**\n * @param {string} path ${sentence}\n */\nconst a = 1;\n`, []);
     expect(found).toHaveLength(1);
     expect(found[0]).toContain(sentence);
   });

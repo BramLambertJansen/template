@@ -25,11 +25,11 @@ describe('commitFout', () => {
     'Merge branch main into feat/x',
     'Revert "feat: x"',
     'fixup! feat: x',
-    'squash! wat dan ook',
+    'squash! whatever',
     'amend! fix: y',
-    '# commentaar van git\n\nfix(hooks): kop na commentaar\n\nmet body',
-    '\n\nchore: lege regels ervoor\n',
-  ])('goed: %j', (bericht) => {
+    '# comment from git\n\nfix(hooks): subject after comment\n\nwith body',
+    '\n\nchore: empty lines before it\n',
+  ])('valid: %j', (bericht) => {
     expect(commitFout(bericht)).toBeNull();
   });
 
@@ -42,9 +42,9 @@ describe('commitFout', () => {
     'feat(): x',
     'feature: x',
     '',
-    '# alleen commentaar\n',
+    '# only a comment\n',
     'fixup!feat: x',
-  ])('fout: %j', (bericht) => {
+  ])('invalid: %j', (bericht) => {
     const fout = commitFout(bericht);
 
     expect(fout).toContain('conventional commits');
@@ -71,11 +71,11 @@ function script(bericht: string) {
 }
 
 describe('script scripts/kit/commit-msg.mjs', () => {
-  test('goed bericht: exit 0 zonder melding', () => {
+  test('valid message: exit 0 without a notice', () => {
     expect(script('feat(hooks): commit-msg-hook\n\nbody\n')).toStrictEqual({ status: 0, stderr: '' });
   });
 
-  test('fout bericht: exit 1 met de melding op stderr', () => {
+  test('invalid message: exit 1 with the notice on stderr', () => {
     const result = script('update stuff\n');
 
     expect(result.status).toBe(1);

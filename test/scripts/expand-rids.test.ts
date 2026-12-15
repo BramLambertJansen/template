@@ -179,7 +179,7 @@ type OldRids = (root: string) => Violation[] | Promise<Violation[]>;
 async function oldRids(root: string): Promise<Violation[]> {
   expect(
     existsSync(MODULE),
-    'scripts/kit/old-rids.mjs does not exist yet (spec english-conversion-expand, deel K)',
+    'scripts/kit/old-rids.mjs does not exist yet (spec english-conversion-expand, part K)',
   ).toBe(true);
   const mod = unsafeCast<Record<string, unknown>>(await import(pathToFileURL(MODULE).href), 'dynamic import');
   expect(typeof mod['oldRidsViolations'], 'old-rids.mjs does not export oldRidsViolations').toBe('function');

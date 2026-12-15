@@ -54,7 +54,7 @@ function copy(files: Readonly<Record<string, string>> = FILES): string {
 
 function changelogOf(plan: { pad: string; inhoud: string }[]): string {
   const found = plan.find((change) => change.pad === 'CHANGELOG.md');
-  if (found === undefined) throw new Error('CHANGELOG.md niet in het plan');
+  if (found === undefined) throw new Error('CHANGELOG.md not in the plan');
   return found.inhoud;
 }
 
@@ -87,7 +87,7 @@ function cli(dir: string) {
   });
 }
 
-test('release-versie/AC-4: het plan schrijft CHANGELOG.md opnieuw met [Unreleased] en de startregel met versie en SHA', () => {
+test('release-versie/AC-4: the plan rewrites CHANGELOG.md with [Unreleased] and the start line with version and SHA', () => {
   const plan = planAppInit(copy(), options);
 
   expect(changelogOf(plan)).toBe(
@@ -95,7 +95,7 @@ test('release-versie/AC-4: het plan schrijft CHANGELOG.md opnieuw met [Unrelease
   );
 });
 
-test('release-versie/AC-4: de regels van de template verdwijnen uit CHANGELOG.md van de app', () => {
+test('release-versie/AC-4: the lines of the template disappear from CHANGELOG.md of the app', () => {
   const oud = '# Changelog\n\n## [Unreleased]\n\n- Template-regel.\n\n## [0.0.9] - 2026-01-01\n\n- Oude regel.\n';
   const changelog = changelogOf(planAppInit(copy({ ...FILES, 'CHANGELOG.md': oud }), options));
 
@@ -106,7 +106,7 @@ test('release-versie/AC-4: de regels van de template verdwijnen uit CHANGELOG.md
   ]);
 });
 
-test('release-versie/AC-4: docs/template-changelog.md staat niet in het plan', () => {
+test('release-versie/AC-4: docs/template-changelog.md is not in the plan', () => {
   const paden = planAppInit(copy(), options).map((change) => change.pad);
 
   expect(paden).toStrictEqual([
@@ -120,7 +120,7 @@ test('release-versie/AC-4: docs/template-changelog.md staat niet in het plan', (
   expect(paden).not.toContain('docs/template-changelog.md');
 });
 
-test('release-versie/AC-4: de versie komt uit het bronbestand naast het script, niet uit de app-map', () => {
+test('release-versie/AC-4: the version comes from the source file next to the script, not from the app directory', () => {
   const dir = copy({ ...FILES, [VERSION_FILE]: "export const TEMPLATE_VERSION = '9.9.9';\n" });
 
   const changelog = changelogOf(planAppInit(dir, options));
@@ -129,7 +129,7 @@ test('release-versie/AC-4: de versie komt uit het bronbestand naast het script, 
   expect(changelog).not.toContain('9.9.9');
 });
 
-test('release-versie/AC-5: de invoer van een oudere template (zonder versiebestand en zonder template-changelog) werkt', () => {
+test('release-versie/AC-5: the input of an older template (without version file and without template changelog) works', () => {
   const oud: Record<string, string> = {
     ...FILES,
     'CHANGELOG.md': '# Changelog\n\nUitleg.\n\n## [Unreleased]\n\n### Gewijzigd\n\n- Een regel van de oude template.\n',
@@ -144,7 +144,7 @@ test('release-versie/AC-5: de invoer van een oudere template (zonder versiebesta
   expect(changelogOf(plan)).not.toContain('oude template');
 });
 
-test('release-versie/AC-4: als CLI schrijft app:init de startregel en blijft docs/template-changelog.md gelijk', () => {
+test('release-versie/AC-4: as a CLI app:init writes the start line and docs/template-changelog.md stays the same', () => {
   const dir = repo([...MODULES, VERSION_FILE]);
   const sha = git(dir, ['rev-parse', '--short', 'template/main']);
 
@@ -160,7 +160,7 @@ test('release-versie/AC-4: als CLI schrijft app:init de startregel en blijft doc
   expect(readFileSync(path.join(dir, 'package.json'), 'utf8')).toContain('"name": "urenregistratie"');
 });
 
-test('release-versie/AC-4: zonder src/core/shared/template-version.ts stopt de CLI met een melding die het bestand noemt', () => {
+test('release-versie/AC-4: without src/core/shared/template-version.ts the CLI stops with a message that names the file', () => {
   const dir = repo(MODULES);
 
   const result = cli(dir);

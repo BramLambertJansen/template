@@ -11,7 +11,7 @@ const FILES: Readonly<Record<string, string>> = {
   'package.json': '{\n  "name": "app-template",\n  "type": "module"\n}\n',
   'README.md':
     '# App-template\n\nFundering voor apps.\n\n## Nieuwe app starten\n\nSetup.\n\n## Lokaal draaien\n\nStart.\n',
-  'CHANGELOG.md': '# Changelog\n\n## [Unreleased]\n\n- Template.\n\n## [0.1.0]\n\n- Basis.\n',
+  'CHANGELOG.md': '# Changelog\n\n## [Unreleased]\n\n- Template.\n\n## [0.1.0]\n\n- Base.\n',
   // CHANGED (spec app-agentregels, R-TEST-02): the template delivers `docs/app.md` as a stub and `app:init` rewrites it.
   'docs/app.md': APP_STUB,
   'src/shared/app.ts': "export const APP_NAME = 'App-template';\n",
@@ -52,7 +52,7 @@ afterEach(() => {
 
 const options = { slug: 'urenregistratie', name: 'Urenregistratie', sha: 'abc1234' };
 
-test('de initialisatietests blijven slagen in een hernoemde app', () => {
+test('the initialization tests keep passing in a renamed app', () => {
   const dir = copy();
   for (const change of planAppInit(dir, options)) writeFileSync(path.join(dir, change.pad), change.inhoud);
   // CHANGED (templateregime, ADR 0089 point 3): app-init imports codeowners.mjs and padtabel.mjs; they go along in the copy.
@@ -89,12 +89,12 @@ test('de initialisatietests blijven slagen in een hernoemde app', () => {
 
 function changed(plan: { pad: string; inhoud: string }[], file: string): string {
   const found = plan.find((change) => change.pad === file);
-  if (found === undefined) throw new Error(`${file} niet in het plan`);
+  if (found === undefined) throw new Error(`${file} not in the plan`);
   return found.inhoud;
 }
 
 describe('planAppInit', () => {
-  test('hernoemt package.json, README, CHANGELOG, app-naam en paginatitel', () => {
+  test('renames package.json, README, CHANGELOG, app name and page title', () => {
     const plan = planAppInit(copy(), options);
     expect(plan.map((change) => change.pad)).toEqual([
       'package.json',
@@ -121,34 +121,34 @@ describe('planAppInit', () => {
     expect(changed(plan, 'src/web/index.html')).toContain('<title>Urenregistratie</title>');
   });
 
-  test('schrijft niets: alleen een plan', () => {
+  test('writes nothing: only a plan', () => {
     const dir = copy();
     planAppInit(dir, options);
     expect(readFileSync(path.join(dir, 'package.json'), 'utf8')).toContain('"name": "app-template"');
   });
 
-  test('haalt de onderhoudsmodus uit .claude/gates.json: die hoort bij de template-repo (ADR 0045 punt 8)', () => {
+  test('removes the maintenance mode from .claude/gates.json: it belongs to the template repo (ADR 0045 point 8)', () => {
     const dir = copy(TEMPLATE_GATES);
     const gates: unknown = JSON.parse(changed(planAppInit(dir, options), '.claude/gates.json'));
     expect(typeof gates === 'object' && gates !== null && 'onderhoud' in gates).toBe(false);
     expect(typeof gates === 'object' && gates !== null && 'altijdVragen' in gates).toBe(true);
   });
 
-  test('weigert luid als de onderhoud-regel in .claude/gates.json niet meer te vinden is', () => {
+  test('refuses loudly when the maintenance line in .claude/gates.json can no longer be found', () => {
     const dir = copy(TEMPLATE_GATES.replace('"onderhoud": {', '"onderhoud":{'));
     expect(() => planAppInit(dir, options)).toThrow(/maintenance line/);
   });
 
   // CHANGED (templateregime, ADR 0089 point 3): the handle goes into `goedkeurders` in gates.json and CODEOWNERS is
   // generated from the path table; formerly a text replacement in a CODEOWNERS fixture without gates.json.
-  test('--owner mag ook een team zijn', () => {
+  test('--owner may also be a team', () => {
     const plan = planAppInit(copyMetPaden(), { ...options, owner: 'acme/beheer' });
     const gates = changed(plan, '.claude/gates.json');
     expect(JSON.parse(gates)).toMatchObject({ goedkeurders: ['acme/beheer'] });
     expect(changed(plan, '.github/CODEOWNERS')).toBe(codeownersTekst(JSON.parse(gates), 'acme/beheer'));
   });
 
-  test('een README die anders begint, weigert hij in plaats van blind te overschrijven', () => {
+  test('a README that starts differently is refused instead of blindly overwritten', () => {
     const dir = copy();
     writeFileSync(path.join(dir, 'README.md'), '# App-template\n[![badge](x)](y)\nFundering\n');
     expect(() => planAppInit(dir, options)).toThrow(/README\.md: does not start with/);
@@ -157,7 +157,7 @@ describe('planAppInit', () => {
   // CHANGED (templateregime, ADR 0089 point 3): CODEOWNERS is no longer an input; "fout in plaats van stil niets" now
   // applies to a gates.json without `goedkeurders` (the message CODEOWNERS: @bramlambertjansen niet gevonden no longer
   // exists).
-  test('--owner zonder goedkeurders in gates.json: fout in plaats van stil niets', () => {
+  test('--owner without goedkeurders in gates.json: error instead of silently nothing', () => {
     const dir = copyMetPaden(GATES_MET_PADEN.replace('"goedkeurders"', '"beslissers"'));
     expect(() => planAppInit(dir, { ...options, owner: 'acme' })).toThrow(/no approvers key found/);
   });
@@ -165,11 +165,11 @@ describe('planAppInit', () => {
   // New (templateregime, ADR 0089 point 3): the two other refusals of --owner.
   // CHANGED (spec template-repo, AC-9): without gates.json app:init now already stops when reading `template.repository`;
   // the message still names that the file is missing.
-  test('--owner zonder .claude/gates.json: fout, geen CODEOWNERS uit niets', () => {
+  test('--owner without .claude/gates.json: error, no CODEOWNERS out of nothing', () => {
     expect(() => planAppInit(copy(null), { ...options, owner: 'acme' })).toThrow(/gates\.json is missing/);
   });
 
-  test('--owner zonder padtabel in gates.json: fout, CODEOWNERS is niet af te leiden', () => {
+  test('--owner without a path table in gates.json: error, CODEOWNERS cannot be derived', () => {
     const oud = `{\n  "goedkeurders": ["bramlambertjansen"],\n  ${TEMPLATE_REGEL},\n  "altijdVragen": []\n}\n`;
     expect(() => planAppInit(copyMetPaden(oud), { ...options, owner: 'acme' })).toThrow(/cannot be derived/);
   });
@@ -177,7 +177,7 @@ describe('planAppInit', () => {
   // CHANGED (templateregime, ADR 0089 point 3): formerly the handle was replaced in the existing CODEOWNERS line; now the
   // handle is in `goedkeurders` and CODEOWNERS is the derivation (`* @<handle>` and every path with a decision other than
   // agent).
-  test('--owner genereert CODEOWNERS uit de padtabel voor die handle', () => {
+  test('--owner generates CODEOWNERS from the path table for that handle', () => {
     const plan = planAppInit(copyMetPaden(), { ...options, owner: 'acme-team' });
     const codeowners = changed(plan, '.github/CODEOWNERS');
     expect(codeowners).toBe(codeownersTekst(JSON.parse(changed(plan, '.claude/gates.json')), 'acme-team'));
@@ -185,24 +185,24 @@ describe('planAppInit', () => {
     expect(codeowners).not.toContain('@bramlambertjansen');
   });
 
-  test('een naam met een quote breekt app.ts niet', () => {
+  test('a name with a quote does not break app.ts', () => {
     const plan = planAppInit(copy(), { ...options, name: "Jan's Uren" });
     expect(changed(plan, 'src/shared/app.ts')).toContain("export const APP_NAME = 'Jan\\'s Uren';");
   });
 
   test.each([
-    ['slug met hoofdletters', { slug: 'Uren' }],
-    ['slug met spatie', { slug: 'uren registratie' }],
-    ['lege naam', { name: ' ' }],
-    ['naam met <', { name: '<b>Uren</b>' }],
-    ['geen git-hash', { sha: 'main' }],
-    ['ongeldige owner', { owner: 'a b' }],
-    ['naam met backslash', { name: 'Uren\\' }],
-  ])('weigert: %s', (_case, override) => {
+    ['slug with capitals', { slug: 'Uren' }],
+    ['slug with a space', { slug: 'uren registratie' }],
+    ['empty name', { name: ' ' }],
+    ['name with <', { name: '<b>Uren</b>' }],
+    ['no git hash', { sha: 'main' }],
+    ['invalid owner', { owner: 'a b' }],
+    ['name with backslash', { name: 'Uren\\' }],
+  ])('refuses: %s', (_case, override) => {
     expect(() => planAppInit(copy(), { ...options, ...override })).toThrow(AppInitError);
   });
 
-  test('draait maar één keer: een hernoemde app weigert', () => {
+  test('runs only once: a renamed app refuses', () => {
     const dir = copy();
     writeFileSync(path.join(dir, 'package.json'), changed(planAppInit(dir, options), 'package.json'));
     expect(() => planAppInit(dir, options)).toThrow(/only once/);

@@ -38,11 +38,11 @@ Object.defineProperty(os, 'loadavg', { value: () => [0, 0, 0] });`,
   }
 }
 
-test('weinig beschikbaar geheugen: één browserworker voor dezelfde e2e-suite', () => {
+test('little available memory: one browser worker for the same e2e suite', () => {
   expect(workers(1)).toStrictEqual({ workers: 1, forbidOnly: true, testDir: 'e2e' });
 });
 
-test('voldoende geheugen: de helft van de CPU’s, minstens één en hooguit vier browserworkers', () => {
+test('enough memory: half the CPUs, at least one and at most four browser workers', () => {
   const expected = Math.min(4, Math.max(1, Math.floor(availableParallelism() / 2)));
   expect(workers(64)).toStrictEqual({ workers: expected, forbidOnly: true, testDir: 'e2e' });
 });

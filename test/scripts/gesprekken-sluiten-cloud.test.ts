@@ -17,22 +17,22 @@ function draai(env: Record<string, string>) {
   });
 }
 
-describe('botgesprekken-sluiten/AC-13: pr:resolve in de cloud', () => {
-  test('botgesprekken-sluiten/AC-13: cloudsessie stopt met exit 1 en de letterlijke cloudregel, zonder git of gh', () => {
+describe('botgesprekken-sluiten/AC-13: pr:resolve in the cloud', () => {
+  test('botgesprekken-sluiten/AC-13: a cloud session stops with exit 1 and the literal cloud line, without git or gh', () => {
     const uitkomst = draai({ CLAUDE_CODE_REMOTE: 'true' });
     expect(uitkomst.status).toBe(1);
     expect(uitkomst.stderr).toBe(`No thread resolved (ADR 0098):\n${CLOUDREGEL}\n`);
     expect(uitkomst.stdout).toBe('');
   });
 
-  test('botgesprekken-sluiten/AC-13: buiten de cloud geen cloudregel (het anker faalt hier zonder git)', () => {
+  test('botgesprekken-sluiten/AC-13: outside the cloud no cloud line (the anchor fails here without git)', () => {
     const uitkomst = draai({ CLAUDE_CODE_REMOTE: 'false' });
     expect(uitkomst.status).toBe(1);
     expect(uitkomst.stderr).not.toContain('cloud session');
   });
 
   test.each([[{}], [{ CLAUDE_CODE_REMOTE: 'false' }], [{ CLAUDE_CODE_REMOTE: '' }], [{ CLAUDE_CODE_REMOTE: 'TRUE' }]])(
-    'botgesprekken-sluiten/AC-13: geen cloud (%j): geen stop',
+    'botgesprekken-sluiten/AC-13: no cloud (%j): no stop',
     (env) => {
       expect(cloudStop(env)).toBeNull();
     },

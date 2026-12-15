@@ -23,12 +23,12 @@ function enoent(): Error {
   return Object.assign(new Error('spawn bwrap ENOENT'), { code: 'ENOENT' });
 }
 
-describe('kooi: soort van de proefuitslag (tests-naar-vermogen/AC-1)', () => {
-  test('AC-1: kooi.mjs exporteert oordeelProef', async () => {
-    expect(await laadOordeel(), 'export oordeelProef van scripts/kit/kooi.mjs').toBeTypeOf('function');
+describe('kooi: kind of the trial result (tests-naar-vermogen/AC-1)', () => {
+  test('AC-1: kooi.mjs exports oordeelProef', async () => {
+    expect(await laadOordeel(), 'export oordeelProef of scripts/kit/kooi.mjs').toBeTypeOf('function');
   });
 
-  test('AC-1: een proef die in de systeemmap niet kan schrijven is soort goed', async () => {
+  test('AC-1: a trial that cannot write in the system directory is kind goed', async () => {
     const oordeel = await laadOordeel();
     expect(oordeel).toBeTypeOf('function');
     if (oordeel === undefined) return;
@@ -38,7 +38,7 @@ describe('kooi: soort van de proefuitslag (tests-naar-vermogen/AC-1)', () => {
     });
   });
 
-  test('AC-1: bubblewrap ontbreekt (ENOENT) is start-niet met de installatiemelding', async () => {
+  test('AC-1: bubblewrap missing (ENOENT) is start-niet with the installation message', async () => {
     const oordeel = await laadOordeel();
     expect(oordeel).toBeTypeOf('function');
     if (oordeel === undefined) return;
@@ -48,7 +48,7 @@ describe('kooi: soort van de proefuitslag (tests-naar-vermogen/AC-1)', () => {
     });
   });
 
-  test('AC-1: een andere spawnfout is start-niet', async () => {
+  test('AC-1: another spawn error is start-niet', async () => {
     const oordeel = await laadOordeel();
     expect(oordeel).toBeTypeOf('function');
     if (oordeel === undefined) return;
@@ -57,7 +57,7 @@ describe('kooi: soort van de proefuitslag (tests-naar-vermogen/AC-1)', () => {
     expect(r.melding).toContain('does not start');
   });
 
-  test('AC-1: bubblewrap draait maar de werkmap kreeg niets (namespace geweigerd) is start-niet', async () => {
+  test('AC-1: bubblewrap runs but the worktree got nothing (namespace refused) is start-niet', async () => {
     const oordeel = await laadOordeel();
     expect(oordeel).toBeTypeOf('function');
     if (oordeel === undefined) return;
@@ -66,7 +66,7 @@ describe('kooi: soort van de proefuitslag (tests-naar-vermogen/AC-1)', () => {
     expect(r.melding).toContain('bubblewrap does not start');
   });
 
-  test('AC-1: de proef schreef buiten de werkmap is schermt-niet-af met MELDING_PROEF', async () => {
+  test('AC-1: the trial wrote outside the worktree is schermt-niet-af with MELDING_PROEF', async () => {
     const oordeel = await laadOordeel();
     expect(oordeel).toBeTypeOf('function');
     if (oordeel === undefined) return;

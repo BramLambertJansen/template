@@ -48,7 +48,7 @@ if [[ "$1" == run ]]; then
     if [[ "$arg" == -d ]]; then detached=1; fi
     if [[ "$arg" == JOBS_DATABASE_URL=*db.invalid* ]]; then unreachable=1; fi
   done
-  # Opstartcontrole (jobs/AC-17): een app die in de voorgrond start met een onbereikbare jobs-database hoort te stoppen.
+  # Startup check (jobs/AC-17): an app that starts in the foreground with an unreachable jobs database must stop.
   if [[ "$detached" == 0 && "$unreachable" == 1 ]]; then
     echo 'Error: startup check: no connection as app_jobs (Error); check JOBS_DATABASE_URL' >&2
     exit "\${STUB_UNREACHABLE_EXIT:-1}"
@@ -127,7 +127,7 @@ function fixture() {
   */assets/*) printf 'cache-control: public, max-age=31536000, immutable\\n' ;;
   */api/bestaat-niet) printf '{"code":"NOT_FOUND","requestId":"fixture"}' ;;
   */) printf '<script src="/assets/fixture.js"></script>' ;;
-  *) echo 'onverwachte curl-aanroep' >&2; exit 97 ;;
+  *) echo 'unexpected curl call' >&2; exit 97 ;;
 esac`,
   );
   return dir;
@@ -154,21 +154,21 @@ function run(dir: string, options: { browserExit?: number; scriptPath?: string; 
   return result;
 }
 
-test('browser-smoke leest alleen actuele smoke-invoer en afzonderlijke read-only dependencies', () => {
+test('browser-smoke reads only current smoke input and separate read-only dependencies', () => {
   const dir = fixture();
   write(dir, 'package.json', '{"name":"smoke-fixture-current","private":true}');
-  write(dir, 'e2e/prod-spa.smoke.spec.ts', '// actuele smoke');
-  write(dir, 'e2e/nested/extra.smoke.spec.ts', '// nieuwe smoke');
+  write(dir, 'e2e/prod-spa.smoke.spec.ts', '// current smoke');
+  write(dir, 'e2e/nested/extra.smoke.spec.ts', '// new smoke');
   write(dir, '.gitignore', 'node_modules/\n.env*\n*.private\nstubs/\ne2e/ignored/\n');
-  write(dir, 'e2e/ignored/private.smoke.spec.ts', '// genegeerde smoke');
-  write(dir, 'e2e/.env.local/private.smoke.spec.ts', '// geheim in een env-map');
+  write(dir, 'e2e/ignored/private.smoke.spec.ts', '// ignored smoke');
+  write(dir, 'e2e/.env.local/private.smoke.spec.ts', '// secret in an env directory');
   const tracked = spawnSync('git', ['add', '-f', 'e2e/.env.local'], { cwd: dir, encoding: 'utf8' });
   if (tracked.status !== 0) throw new Error(tracked.stderr);
   for (const name of ['.env', '.env.local', '.env.example', 'notes.md', 'secret.private', 'e2e/token.private']) {
-    write(dir, name, 'synthetisch geheim');
+    write(dir, name, 'synthetic secret');
   }
-  write(dir, 'e2e/other.spec.ts', '// geen smoke');
-  write(dir, 'src/private.ts', '// niet nodig voor de smoke');
+  write(dir, 'e2e/other.spec.ts', '// no smoke');
+  write(dir, 'src/private.ts', '// not needed for the smoke');
 
   const result = run(dir);
 
@@ -185,10 +185,10 @@ test('browser-smoke leest alleen actuele smoke-invoer en afzonderlijke read-only
     expect.arrayContaining([`${snapshot}|/repo|ro`, `${dir}/node_modules|/repo/node_modules|ro`]),
   );
   expect(readFileSync(path.join(dir, 'stubs/package-content'), 'utf8')).toContain('smoke-fixture-current');
-  expect(readFileSync(path.join(dir, 'stubs/smoke-content'), 'utf8')).toBe('// actuele smoke');
+  expect(readFileSync(path.join(dir, 'stubs/smoke-content'), 'utf8')).toBe('// current smoke');
 });
 
-test.each([0, 23])('tijdelijke smoke-projectie verdwijnt na browser-exit %s', (browserExit) => {
+test.each([0, 23])('temporary smoke projection disappears after browser exit %s', (browserExit) => {
   const dir = fixture();
 
   const result = run(dir, { browserExit });
@@ -202,7 +202,7 @@ test.each([0, 23])('tijdelijke smoke-projectie verdwijnt na browser-exit %s', (b
 });
 
 test.each(['package.json', 'playwright.smoke.config.ts', 'e2e', 'e2e/prod-spa.smoke.spec.ts', 'node_modules'])(
-  'weigert een symlink in de geselecteerde smoke-invoer: %s',
+  'refuses a symlink in the selected smoke input: %s',
   (name) => {
     const dir = fixture();
     const target = path.join(dir, 'symlink-target');
@@ -212,28 +212,28 @@ test.each(['package.json', 'playwright.smoke.config.ts', 'e2e', 'e2e/prod-spa.sm
     const result = run(dir);
 
     expect(result.status).toBe(1);
-    expect(result.stderr).toMatch(/symlink|veilig pad/);
+    expect(result.stderr).toMatch(/symlink|safe path/);
     expect(existsSync(path.join(dir, 'stubs/browser-started'))).toBe(false);
   },
 );
 
-test('weigert een symlinkouder van een genest smoke-bestand', () => {
+test('refuses a symlinked parent of a nested smoke file', () => {
   const dir = fixture();
-  write(dir, 'e2e/linked/nested.smoke.spec.ts', '// getrackte smoke');
+  write(dir, 'e2e/linked/nested.smoke.spec.ts', '// tracked smoke');
   const tracked = spawnSync('git', ['add', 'e2e/linked'], { cwd: dir, encoding: 'utf8' });
   if (tracked.status !== 0) throw new Error(tracked.stderr);
   rmSync(path.join(dir, 'e2e/linked'), { recursive: true });
-  write(dir, 'outside/nested.smoke.spec.ts', '// bron buiten e2e');
+  write(dir, 'outside/nested.smoke.spec.ts', '// source outside e2e');
   symlinkSync(path.join(dir, 'outside'), path.join(dir, 'e2e/linked'));
 
   const result = run(dir);
 
   expect(result.status).toBe(1);
-  expect(result.stderr).toMatch(/symlink|veilig pad/);
+  expect(result.stderr).toMatch(/symlink|safe path/);
   expect(existsSync(path.join(dir, 'stubs/browser-started'))).toBe(false);
 });
 
-test('weigert een repository die via een symlink wordt aangesproken', () => {
+test('refuses a repository that is reached through a symlink', () => {
   const dir = fixture();
   const outside = mkdtempSync(path.join(tmpdir(), 'check-image-link-'));
   dirs.push(outside);
@@ -243,7 +243,7 @@ test('weigert een repository die via een symlink wordt aangesproken', () => {
   const result = run(dir, { scriptPath: path.join(linked, 'scripts/check-image.sh') });
 
   expect(result.status).toBe(1);
-  expect(result.stderr).toMatch(/symlink|veilig pad/);
+  expect(result.stderr).toMatch(/symlink|safe path/);
   expect(existsSync(path.join(dir, 'stubs/browser-started'))).toBe(false);
 });
 
@@ -265,7 +265,7 @@ const unreachableIndex = (calls: string[][]) =>
 const appIndex = (calls: string[][], after = -1) =>
   calls.findIndex((args, index) => index > after && isRun(args) && isDetached(args) && args.includes('app:fixture'));
 
-test('jobs/AC-17: de image start eerst met een onbereikbare JOBS_DATABASE_URL (zonder -d) en moet falen', () => {
+test('jobs/AC-17: the image first starts with an unreachable JOBS_DATABASE_URL (without -d) and must fail', () => {
   const dir = fixture();
 
   const result = run(dir);
@@ -277,7 +277,7 @@ test('jobs/AC-17: de image start eerst met een onbereikbare JOBS_DATABASE_URL (z
   expect(unreachable).toBeLessThan(appIndex(calls));
 });
 
-test('jobs/AC-17: een image die bij een onbereikbare jobs-database zonder fout start, maakt het script rood', () => {
+test('jobs/AC-17: an image that starts without an error with an unreachable jobs database turns the script red', () => {
   const dir = fixture();
 
   const result = run(dir, { unreachableExit: 0 });
@@ -287,7 +287,7 @@ test('jobs/AC-17: een image die bij een onbereikbare jobs-database zonder fout s
   expect(appIndex(dockerCalls(dir))).toBe(-1);
 });
 
-test('jobs/AC-17: daarna start een Postgres-sidecar met het image uit db/docker/Dockerfile, en de app wijst ernaar', () => {
+test('jobs/AC-17: then a Postgres sidecar starts with the image from db/docker/Dockerfile, and the app points to it', () => {
   const dir = fixture();
 
   const result = run(dir);
@@ -326,7 +326,7 @@ test('jobs/AC-17: daarna start een Postgres-sidecar met het image uit db/docker/
   expect(sidecarArgs).toContain(parsed.hostname);
 });
 
-test('jobs/AC-17: de volgorde is: onbereikbare start, sidecar, app, daarna de overige controles (browser-smoke)', () => {
+test('jobs/AC-17: the order is: unreachable start, sidecar, app, then the other checks (browser-smoke)', () => {
   const dir = fixture();
 
   run(dir);

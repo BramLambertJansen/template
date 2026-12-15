@@ -13,16 +13,16 @@ const dirs: string[] = [];
 const options = { slug: 'urenregistratie', name: 'Urenregistratie', sha: 'abc1234' };
 const AGENTREGELS = ['CLAUDE.md', 'AGENTS.md', '.claude/rules/api.md'];
 const OUD: Record<string, string> = {
-  'CLAUDE.md': '@AGENTS.md\n@docs/app.md\n\nAanvullingen voor Claude Code.\n',
-  'AGENTS.md': '# AGENTS.md\n\n## Regels\n\n- Regel één.\n',
+  'CLAUDE.md': '@AGENTS.md\n@docs/app.md\n\nAdditions for Claude Code.\n',
+  'AGENTS.md': '# AGENTS.md\n\n## Rules\n\n- Rule one.\n',
   '.claude/rules/api.md': '# API\n\n- Route via defineRoute.\n',
 };
 const NIEUW: Record<string, string> = {
-  'CLAUDE.md': '@AGENTS.md\n@docs/app.md\n\nAanvullingen voor Claude Code.\n\n## Zuinig met context\n\n- Nieuw.\n',
-  'AGENTS.md': '# AGENTS.md\n\n## Regels\n\n- Regel één, aangescherpt.\n- Regel twee.\n',
-  '.claude/rules/api.md': '# API\n\n- Route via defineRoute of definePartnerRoute.\n',
+  'CLAUDE.md': '@AGENTS.md\n@docs/app.md\n\nAdditions for Claude Code.\n\n## Economical with context\n\n- New.\n',
+  'AGENTS.md': '# AGENTS.md\n\n## Rules\n\n- Rule one, tightened.\n- Rule two.\n',
+  '.claude/rules/api.md': '# API\n\n- Route via defineRoute or definePartnerRoute.\n',
 };
-const INGEVULD = skelet('Urenregistratie').replace(IN_TE_VULLEN, 'Urenregistratie voor een bureau van tien mensen.');
+const INGEVULD = skelet('Urenregistratie').replace(IN_TE_VULLEN, 'Time tracking for an office of ten people.');
 
 afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
@@ -43,7 +43,7 @@ function bouw(): Samenvoeging {
   git(template, 'init', '-q', '-b', 'main');
   schrijf(template, { ...TEMPLATE_BESTANDEN, ...OUD });
   git(template, 'add', '-A');
-  git(template, 'commit', '-q', '-m', 'template: basis');
+  git(template, 'commit', '-q', '-m', 'template: base');
 
   const app = path.join(nieuweMap('app-agentregels-app-', dirs), 'app');
   git(template, 'clone', '-q', '-o', 'template', template, app);
@@ -55,15 +55,15 @@ function bouw(): Samenvoeging {
   git(app, 'commit', '-q', '-am', 'docs: describe the app');
 
   schrijf(template, NIEUW);
-  git(template, 'commit', '-q', '-am', 'template: agentregels');
+  git(template, 'commit', '-q', '-am', 'template: agent rules');
   git(app, 'fetch', '-q', 'template');
   const merge = draai(app, ['git', 'merge', '--no-edit', 'template/main']);
   const ongemerged = git(app, 'diff', '--name-only', '--diff-filter=U').split('\n').filter(Boolean);
   return { app, naInit, merge, ongemerged };
 }
 
-describe('app-agentregels/AC-4 een template-update in een app met een ingevulde docs/app.md', () => {
-  test('app-agentregels/AC-4: de app begint met het skelet van app:init, niet met de stub', () => {
+describe('app-agentregels/AC-4 a template update in an app with a filled-in docs/app.md', () => {
+  test('app-agentregels/AC-4: the app starts with the skeleton of app:init, not with the stub', () => {
     const { naInit } = bouw();
 
     expect(INGEVULD).not.toBe(skelet('Urenregistratie'));
@@ -71,7 +71,7 @@ describe('app-agentregels/AC-4 een template-update in een app met een ingevulde 
     expect(naInit).toBe(skelet('Urenregistratie'));
   });
 
-  test('app-agentregels/AC-4: git merge template/main geeft geen conflict', () => {
+  test('app-agentregels/AC-4: git merge template/main gives no conflict', () => {
     const { app, merge, ongemerged } = bouw();
 
     expect(merge.status, `${merge.stdout}\n${merge.stderr}`).toBe(0);
@@ -80,7 +80,7 @@ describe('app-agentregels/AC-4 een template-update in een app met een ingevulde 
     expect(git(app, 'rev-list', '--parents', '-n', '1', 'HEAD').split(' ')).toHaveLength(3);
   });
 
-  test('app-agentregels/AC-4: docs/app.md is na de merge ongewijzigd', () => {
+  test('app-agentregels/AC-4: docs/app.md is unchanged after the merge', () => {
     const { app } = bouw();
 
     expect(lees(app, 'docs/app.md')).toBe(INGEVULD);
@@ -89,7 +89,7 @@ describe('app-agentregels/AC-4 een template-update in een app met een ingevulde 
     );
   });
 
-  test.each(AGENTREGELS)('app-agentregels/AC-4: %s heeft na de merge de nieuwe inhoud van de template', (bestand) => {
+  test.each(AGENTREGELS)('app-agentregels/AC-4: %s has the new content of the template after the merge', (bestand) => {
     const { app } = bouw();
 
     expect(NIEUW[bestand]).not.toBe(OUD[bestand]);

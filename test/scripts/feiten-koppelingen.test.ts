@@ -70,8 +70,8 @@ function regelsOnderKop(inhoud: unknown): string[] {
 
 const catalogus = integrationTraitCatalog();
 
-describe('koppeling-agentlaag/AC-1: feiten.mjs koppelingen op het lege templateregister', () => {
-  test('koppeling-agentlaag/AC-1: exit 0, de kop uit "Tekst", (geen) onder geregistreerd: en zes kenmerkregels uit de catalogus', () => {
+describe('koppeling-agentlaag/AC-1: feiten.mjs koppelingen on the empty template registry', () => {
+  test('koppeling-agentlaag/AC-1: exit 0, the heading from "Tekst", (none) under geregistreerd: and six property lines from the catalog', () => {
     const r = feiten(['koppelingen']);
 
     expect(r.status).toBe(0);
@@ -84,7 +84,7 @@ describe('koppeling-agentlaag/AC-1: feiten.mjs koppelingen op het lege templater
     ]);
   });
 
-  test('koppeling-agentlaag/AC-1: de zes kenmerkregels in de volgorde auth, direction, cadence, sensitivity, cost, source', () => {
+  test('koppeling-agentlaag/AC-1: the six property lines in the order auth, direction, cadence, sensitivity, cost, source', () => {
     const r = feiten(['koppelingen']);
     const regels = r.stdout.split('\n').filter((regel) => / · gebouwd: /.test(regel));
 
@@ -96,7 +96,7 @@ describe('koppeling-agentlaag/AC-1: feiten.mjs koppelingen op het lege templater
     }
   });
 
-  test('koppeling-agentlaag/AC-1: --json geeft dezelfde data', () => {
+  test('koppeling-agentlaag/AC-1: --json gives the same data', () => {
     const r = feiten(['koppelingen', '--json']);
 
     expect(r.status).toBe(0);
@@ -110,11 +110,11 @@ describe('koppeling-agentlaag/AC-1: feiten.mjs koppelingen op het lege templater
   });
 });
 
-describe('koppeling-agentlaag/AC-2: koppelingenOverzicht met het fixture-register', () => {
+describe('koppeling-agentlaag/AC-2: koppelingenOverzicht with the fixture registry', () => {
   // Two fictitious integrations on 127.0.0.1, deliberately registered out of alphabetical order.
   const fixture = registerIntegrations([
     {
-      name: 'zuid-bron',
+      name: 'south-source',
       hosts: ['127.0.0.1'],
       traits: {
         auth: 'none',
@@ -126,7 +126,7 @@ describe('koppeling-agentlaag/AC-2: koppelingenOverzicht met het fixture-registe
       },
     },
     {
-      name: 'noord-bron',
+      name: 'north-source',
       hosts: ['127.0.0.1', 'localhost'],
       traits: {
         auth: 'app-key',
@@ -139,26 +139,26 @@ describe('koppeling-agentlaag/AC-2: koppelingenOverzicht met het fixture-registe
     },
   ]);
 
-  test('koppeling-agentlaag/AC-2: per koppeling in registervolgorde de regel met hosts en alle zes kenmerken', () => {
+  test('koppeling-agentlaag/AC-2: per integration in registry order the line with hosts and all six properties', () => {
     const overzicht = koppelingenOverzicht(fixture.defs, catalogus);
 
     expect(regelsOnderKop(overzicht.inhoud)).toStrictEqual([
       'geregistreerd:',
-      '- zuid-bron · hosts: 127.0.0.1 · auth=none direction=read cadence=on-demand sensitivity=normal cost=free source=partner',
-      '- noord-bron · hosts: 127.0.0.1, localhost · auth=app-key direction=read cadence=on-demand sensitivity=money cost=paid source=shared',
+      '- south-source · hosts: 127.0.0.1 · auth=none direction=read cadence=on-demand sensitivity=normal cost=free source=partner',
+      '- north-source · hosts: 127.0.0.1, localhost · auth=app-key direction=read cadence=on-demand sensitivity=money cost=paid source=shared',
       'kenmerken:',
       ...catalogus.map(kenmerkRegel),
     ]);
   });
 
-  test('koppeling-agentlaag/AC-2: dezelfde waarden in JSON', () => {
+  test('koppeling-agentlaag/AC-2: the same values in JSON', () => {
     const overzicht = koppelingenOverzicht(fixture.defs, catalogus);
 
     expect(overzicht.json).toStrictEqual({
       register: 'src/api/integrations/index.ts',
       geregistreerd: [
         {
-          naam: 'zuid-bron',
+          naam: 'south-source',
           hosts: ['127.0.0.1'],
           kenmerken: {
             auth: 'none',
@@ -170,7 +170,7 @@ describe('koppeling-agentlaag/AC-2: koppelingenOverzicht met het fixture-registe
           },
         },
         {
-          naam: 'noord-bron',
+          naam: 'north-source',
           hosts: ['127.0.0.1', 'localhost'],
           kenmerken: {
             auth: 'app-key',
@@ -188,9 +188,9 @@ describe('koppeling-agentlaag/AC-2: koppelingenOverzicht met het fixture-registe
 
   // The pure function also gets definitions outside the registry: that way a list with more than one value can be
   // shown, even though only `read` and `on-demand` have a building block now.
-  test('koppeling-agentlaag/AC-2: lijstwaarden met `|`', () => {
+  test('koppeling-agentlaag/AC-2: list values with `|`', () => {
     const def: IntegrationDef = {
-      name: 'lijst-bron',
+      name: 'list-source',
       hosts: ['127.0.0.1'],
       traits: {
         auth: 'none',
@@ -207,14 +207,14 @@ describe('koppeling-agentlaag/AC-2: koppelingenOverzicht met het fixture-registe
     expect(koppelingRegel(def)).toContain('direction=read|write cadence=on-demand|periodic');
   });
 
-  test('koppeling-agentlaag/AC-2: een leeg register geeft (geen) onder geregistreerd:', () => {
+  test('koppeling-agentlaag/AC-2: an empty registry gives (none) under geregistreerd:', () => {
     const regels = regelsOnderKop(koppelingenOverzicht([], catalogus).inhoud);
 
     expect(regels.slice(0, 3)).toStrictEqual(['geregistreerd:', '(none)', 'kenmerken:']);
   });
 });
 
-describe('koppeling-agentlaag/AC-5: zonder env, database, TypeScript-compiler of catalogus', () => {
+describe('koppeling-agentlaag/AC-5: without env, database, TypeScript compiler or catalog', () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'feiten-koppelingen-'));
   const hook = path.join(dir, 'block-imports.mjs');
   writeFileSync(
@@ -238,7 +238,7 @@ registerHooks({ resolve(specifier, context, nextResolve) {
   const ZONDER = new Set(['DATABASE_URL', 'AUTH_SECRET', 'APP_ENV']);
   const env: NodeJS.ProcessEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !ZONDER.has(key)));
 
-  test('koppeling-agentlaag/AC-5: feiten.mjs koppelingen --json geeft exit 0 met de sectie', () => {
+  test('koppeling-agentlaag/AC-5: feiten.mjs koppelingen --json gives exit 0 with the section', () => {
     const r = feiten(['koppelingen', '--json'], { env, hook });
 
     expect(r.stderr).not.toContain('BLOCKED_IMPORT');
@@ -250,7 +250,7 @@ registerHooks({ resolve(specifier, context, nextResolve) {
     ['src/core/api/env.ts', "import('./src/core/api/env.ts')"],
     ['src/core/api/db/index.ts', "import('./src/core/api/db/index.ts')"],
     ['pg', "import('pg')"],
-  ])('koppeling-agentlaag/AC-5: de importproef weigert %s wel', (_label, code) => {
+  ])('koppeling-agentlaag/AC-5: the import probe does refuse %s', (_label, code) => {
     const r = spawnSync(process.execPath, ['--import', hook, '--input-type=module', '-e', `await ${code};`], {
       cwd: REPO,
       encoding: 'utf8',
@@ -262,8 +262,8 @@ registerHooks({ resolve(specifier, context, nextResolve) {
   });
 });
 
-describe('koppeling-agentlaag/AC-6: plaats in de volgorde en in de keuzelijst', () => {
-  test('koppeling-agentlaag/AC-6: feiten.mjs zonder sectie toont ## koppelingen direct na ## foutcodes', () => {
+describe('koppeling-agentlaag/AC-6: place in the order and in the choice list', () => {
+  test('koppeling-agentlaag/AC-6: feiten.mjs without a section shows ## koppelingen right after ## foutcodes', () => {
     const r = feiten([]);
     const koppen = [...r.stdout.matchAll(/^## (\S+)/gm)].map((match) => match[1]);
 
@@ -272,19 +272,19 @@ describe('koppeling-agentlaag/AC-6: plaats in de volgorde en in de keuzelijst', 
     expect(koppen.indexOf('koppelingen')).toBe(koppen.indexOf('foutcodes') + 1);
   });
 
-  test('koppeling-agentlaag/AC-6: VOLGORDE zet koppelingen direct na foutcodes', () => {
+  test('koppeling-agentlaag/AC-6: VOLGORDE puts koppelingen right after foutcodes', () => {
     expect(VOLGORDE.indexOf('koppelingen')).toBe(VOLGORDE.indexOf('foutcodes') + 1);
   });
 
-  test('koppeling-agentlaag/AC-6: een onbekende sectie noemt koppelingen in de keuzelijst', () => {
-    const r = feiten(['onbekend']);
+  test('koppeling-agentlaag/AC-6: an unknown section names koppelingen in the choice list', () => {
+    const r = feiten(['unknown']);
     const keuzelijst = /Choose from: (.+)$/m.exec(r.stderr)?.[1] ?? '';
 
     expect(r.status).toBe(2);
     expect(keuzelijst.split(', ')).toContain('koppelingen');
   });
 
-  test('koppeling-agentlaag/AC-6: de gebruiksregel van feiten.mjs noemt koppelingen', () => {
+  test('koppeling-agentlaag/AC-6: the usage line of feiten.mjs names koppelingen', () => {
     const bron = readFileSync(path.join(REPO, 'scripts/kit/feiten.mjs'), 'utf8');
     // CHANGED (english-conversion-comments/AC-14): the usage comment of feiten.mjs is translated, so the matcher keys on
     // the English word `Usage:` (D11).

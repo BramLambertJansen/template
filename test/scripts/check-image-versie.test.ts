@@ -43,7 +43,7 @@ function fixture(options: { versionFile?: string | null } = {}) {
     dir,
     'docker',
     `if [[ "$1" == run && "$*" == *"--entrypoint id"* ]]; then echo 1000; exit 0; fi
-# De opstartcontrole (spec achtergrondtaken, jobs/AC-17): in de voorgrond met een onbereikbare jobs-database stopt de image.
+# The startup check (spec achtergrondtaken, jobs/AC-17): in the foreground with an unreachable jobs database the image stops.
 if [[ "$1" == run && " $* " != *" -d "* && "$*" == *"JOBS_DATABASE_URL=postgres://app_jobs:"*"@db.invalid"* ]]; then echo 'opstartcontrole: geen verbinding als app_jobs (Error)' >&2; exit 1; fi
 if [[ "$1" == inspect ]]; then
   if [[ "$*" == *State.ExitCode* ]]; then echo 0; else echo PATH=/usr/bin; fi
@@ -60,7 +60,7 @@ exit 0`,
   */assets/*) printf 'cache-control: public, max-age=31536000, immutable\\n' ;;
   */api/bestaat-niet) printf '{"code":"NOT_FOUND","requestId":"fixture"}' ;;
   */) printf '<script src="/assets/fixture.js"></script>' ;;
-  *) echo 'onverwachte curl-aanroep' >&2; exit 97 ;;
+  *) echo 'unexpected curl call' >&2; exit 97 ;;
 esac`,
   );
   return dir;
@@ -85,7 +85,7 @@ const body = (fields: Record<string, unknown>) => JSON.stringify(fields);
 const OK = body({ ok: true, version: TEMPLATE_VERSION });
 const OK_BUILD = body({ ok: true, version: TEMPLATE_VERSION, build: 'abc1234' });
 
-test('release-versie/AC-9: slaagt bij ok en de versie uit het bronbestand, zonder EXPECT_BUILD_SHA', () => {
+test('release-versie/AC-9: succeeds with ok and the version from the source file, without EXPECT_BUILD_SHA', () => {
   const result = run(fixture(), OK);
 
   expect(result.stderr).toBe('');
@@ -94,18 +94,18 @@ test('release-versie/AC-9: slaagt bij ok en de versie uit het bronbestand, zonde
   expect(result.stdout).toContain('✓ stopped cleanly after SIGTERM');
 });
 
-test('release-versie/AC-9: een lege EXPECT_BUILD_SHA telt als niet gezet', () => {
+test('release-versie/AC-9: an empty EXPECT_BUILD_SHA counts as not set', () => {
   expect(run(fixture(), OK, '').status).toBe(0);
   expect(run(fixture(), OK_BUILD, '').status).toBe(1);
 });
 
 test.each([
-  ['een andere version', body({ ok: true, version: '9.9.9' })],
-  ['een ontbrekende version', body({ ok: true })],
-  ['een version met een voorvoegsel', body({ ok: true, version: `v${TEMPLATE_VERSION}` })],
-  ['ok onwaar', body({ ok: false, version: TEMPLATE_VERSION })],
-  ['een leeg antwoord', ''],
-])('release-versie/AC-9: faalt bij %s', (_case, health) => {
+  ['another version', body({ ok: true, version: '9.9.9' })],
+  ['a missing version', body({ ok: true })],
+  ['a version with a prefix', body({ ok: true, version: `v${TEMPLATE_VERSION}` })],
+  ['ok false', body({ ok: false, version: TEMPLATE_VERSION })],
+  ['an empty response', ''],
+])('release-versie/AC-9: fails with %s', (_case, health) => {
   const result = run(fixture(), health);
 
   expect(result.status).toBe(1);
@@ -113,7 +113,7 @@ test.each([
   expect(result.stdout).not.toContain('✓ liveness');
 });
 
-test('release-versie/AC-9: faalt als build aanwezig is zonder EXPECT_BUILD_SHA', () => {
+test('release-versie/AC-9: fails when build is present without EXPECT_BUILD_SHA', () => {
   const result = run(fixture(), OK_BUILD);
 
   expect(result.status).toBe(1);
@@ -121,7 +121,7 @@ test('release-versie/AC-9: faalt als build aanwezig is zonder EXPECT_BUILD_SHA',
   expect(result.stdout).not.toContain('✓ liveness');
 });
 
-test('release-versie/AC-9: met EXPECT_BUILD_SHA=abc1234 slaagt het bij build abc1234', () => {
+test('release-versie/AC-9: with EXPECT_BUILD_SHA=abc1234 it succeeds with build abc1234', () => {
   const result = run(fixture(), OK_BUILD, 'abc1234');
 
   expect(result.stderr).toBe('');
@@ -130,11 +130,11 @@ test('release-versie/AC-9: met EXPECT_BUILD_SHA=abc1234 slaagt het bij build abc
 });
 
 test.each([
-  ['zonder build', OK],
-  ['met een andere build', body({ ok: true, version: TEMPLATE_VERSION, build: 'def5678' })],
-  ['met een langere build', body({ ok: true, version: TEMPLATE_VERSION, build: 'abc12345' })],
-  ['met de juiste build en een andere version', body({ ok: true, version: '9.9.9', build: 'abc1234' })],
-])('release-versie/AC-9: met EXPECT_BUILD_SHA=abc1234 faalt het %s', (_case, health) => {
+  ['without build', OK],
+  ['with another build', body({ ok: true, version: TEMPLATE_VERSION, build: 'def5678' })],
+  ['with a longer build', body({ ok: true, version: TEMPLATE_VERSION, build: 'abc12345' })],
+  ['with the right build and another version', body({ ok: true, version: '9.9.9', build: 'abc1234' })],
+])('release-versie/AC-9: with EXPECT_BUILD_SHA=abc1234 it fails %s', (_case, health) => {
   const result = run(fixture(), health, 'abc1234');
 
   expect(result.status).toBe(1);
@@ -142,14 +142,14 @@ test.each([
   expect(result.stdout).not.toContain('✓ liveness');
 });
 
-test('release-versie/AC-9: de verwachte versie komt uit het bronbestand, niet uit het script', () => {
+test('release-versie/AC-9: the expected version comes from the source file, not from the script', () => {
   const dir = fixture({ versionFile: "export const TEMPLATE_VERSION = '7.8.9';\n" });
 
   expect(run(dir, body({ ok: true, version: '7.8.9' })).status).toBe(0);
   expect(run(dir, OK).status).toBe(1);
 });
 
-test('release-versie/AC-9: zonder het bronbestand stopt het script met een melding die het bestand noemt', () => {
+test('release-versie/AC-9: without the source file the script stops with a message that names the file', () => {
   const result = run(fixture({ versionFile: null }), OK);
 
   expect(result.status).toBe(1);

@@ -163,7 +163,7 @@ const CHECK_NAMES = [
 export async function loadChecks(): Promise<ChecksModule> {
   expect(
     existsSync(CHECKS_MODULE),
-    'scripts/kit/invariance-checks.mjs does not exist yet (spec english-conversion-tools deel C)',
+    'scripts/kit/invariance-checks.mjs does not exist yet (spec english-conversion-tools part C)',
   ).toBe(true);
   const mod = unsafeCast<Record<string, unknown>>(await import(pathToFileURL(CHECKS_MODULE).href), 'dynamic import');
   for (const name of CHECK_NAMES)
@@ -289,7 +289,7 @@ export interface CliResult {
 
 /** Runs the CLI in `dir`; the range is `<base>..<head>` from the given SHAs. */
 export function runCli(dir: string, range: string, ...flags: string[]): CliResult {
-  expect(existsSync(CLI), 'scripts/kit/invariance.mjs does not exist yet (spec english-conversion-tools deel C)').toBe(
+  expect(existsSync(CLI), 'scripts/kit/invariance.mjs does not exist yet (spec english-conversion-tools part C)').toBe(
     true,
   );
   const result = spawnSync(process.execPath, [CLI, ...(range === '' ? [] : [range]), ...flags], {
