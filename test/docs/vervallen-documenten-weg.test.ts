@@ -12,11 +12,16 @@ import { expectAbsent } from '../support/absence.ts';
 
 const REPO = path.resolve(import.meta.dirname, '../..');
 const ZICHZELF = ':!test/docs/vervallen-documenten-weg.test.ts';
+// The part T fixture of the English conversion quotes this file's own search patterns and samples as kept units,
+// so it is excluded for the same reason as ZICHZELF. Exactly this one file: not the directory, not other fixtures.
+const FIXTURE_T = ':!test/scripts/fixtures/english-conversion/strings/t.json';
 const UITZONDERINGEN = [
   ':!docs/template-changelog.md',
   ':!docs/template/specs/vervallen-documenten-weg.md',
   ZICHZELF,
+  FIXTURE_T,
 ];
+const AC1_PADEN = ['test', 'rails', 'scripts', ZICHZELF, FIXTURE_T];
 
 function lees(pad: string): string {
   return readFileSync(path.join(REPO, pad), 'utf8');
@@ -139,9 +144,28 @@ describe('vervallen-documenten-weg/AC-1 move', () => {
         '-e',
         'spec-en-bouw/AC',
       ],
-      ['test', 'rails', 'scripts', ZICHZELF],
+      AC1_PADEN,
     );
     expect(treffers(uit)).toEqual([]);
+  });
+
+  test('vervallen-documenten-weg/AC-1: the grep exclusions are exactly the changelog, the spec, this file and the part T fixture', () => {
+    const verwacht = [
+      ':!docs/template-changelog.md',
+      ':!docs/template/specs/vervallen-documenten-weg.md',
+      ':!test/docs/vervallen-documenten-weg.test.ts',
+      ':!test/scripts/fixtures/english-conversion/strings/t.json',
+    ];
+    expect(UITZONDERINGEN).toEqual(verwacht);
+    expect(AC1_PADEN.filter((p) => p.startsWith(':'))).toEqual(verwacht.slice(2));
+    // A literal exclusion pathspec covers the path itself and everything below it.
+    const uitgesloten = (bestand: string): boolean =>
+      [...UITZONDERINGEN, ...AC1_PADEN].some((p) => p.startsWith(':!') && (bestand === p.slice(2) || bestand.startsWith(`${p.slice(2)}/`)));
+    const strings = 'test/scripts/fixtures/english-conversion/strings';
+    expect(uitgesloten(`${strings}/t.json`)).toBe(true);
+    for (const ander of ['s.json', 'v.json', 'z.json', 'z-form-nl.yml']) {
+      expect(uitgesloten(`${strings}/${ander}`), `${ander} is not excluded`).toBe(false);
+    }
   });
 });
 

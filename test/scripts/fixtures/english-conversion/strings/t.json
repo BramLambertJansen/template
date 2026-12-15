@@ -1432,18 +1432,6 @@
       "class": "dutch-on-purpose"
     },
     {
-      "file": "test/docs/cloud-pr-route.test.ts",
-      "text": "cloud-pr-route/AC-4: R-SEC-09 and R-ROL-12 name opening a PR in the cloud next to the lesson issue",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/docs/cloud-pr-route.test.ts",
-      "text": "R-ROL-12",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
       "file": "test/docs/english-docs-adr-c.test.ts",
       "text": "docs/deel-c/adrs.json",
       "class": "other-track",
@@ -2924,6 +2912,12 @@
     {
       "file": "test/docs/vervallen-documenten-weg.test.ts",
       "text": "agent-merge-niet-kritiek/AC",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "text": "vervallen-documenten-weg/AC-1: the grep exclusions are exactly the changelog, the spec, this file and the part T fixture",
       "class": "other-track",
       "owner": "phase-8"
     },
