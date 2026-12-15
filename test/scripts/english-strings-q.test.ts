@@ -5,8 +5,11 @@
 // cannot drift apart.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { ROOT, STRINGS_FIXTURES, parseFixture, registerStringsPart } from './helpers/english-part.ts';
+
+// The part reads 106 files at the base and at the head; in a full gate:fast run that took longer than the default 15 s.
+vi.setConfig({ testTimeout: 60_000 });
 
 const COMMENTS_Q = path.join(ROOT, 'test/scripts/fixtures/english-conversion/comments/q.json');
 const BOUNDARY: unknown = Reflect.get(Object(JSON.parse(readFileSync(COMMENTS_Q, 'utf8'))), 'boundary');

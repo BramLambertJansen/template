@@ -80,12 +80,12 @@ n/a — no UI. Literal texts (`<…>` is filled in):
   `test/rails/document-status-lokaal-config.test.ts` (withdrawn), `test/scripts/runner-trusted-base.test.ts` and
   `test/scripts/kooi.test.ts` (also the canary tests of kooi/AC-4); the five withdrawn files were removed with the
   effect check and the document guard (ADR 0091, ADR 0089). In
-  `test/scripts/cloud-setup.test.ts` and in the kooi/AC-3 test "zonder bubblewrap" the child process gets `TMPDIR: tmpdir()`,
+  `test/scripts/cloud-setup.test.ts` and in the kooi/AC-3 test "without bubblewrap" the child process gets `TMPDIR: tmpdir()`,
   without a condition. No assertion, test name or number of test cases changes. The PR names per file the number of skipped
   tests in the sandbox next to the number that fails now; more skipped than failing has a reason per file.
   Test: `test/rails/kooi-voorwaarde.test.ts`
 - **tests-naar-vermogen/AC-5** — In the sandbox of Claude Code (without `GITHUB_ACTIONS` and `CI`) `pnpm test:unit` ends with
-  exit code 0, `cloud-setup.test.ts` and the test "zonder bubblewrap" pass, and the run prints exactly one line `⚠ skipped: …`.
+  exit code 0, `cloud-setup.test.ts` and the test "without bubblewrap" pass, and the run prints exactly one line `⚠ skipped: …`.
   Test: `test/rails/vermogen-reporter.test.ts`
 - **tests-naar-vermogen/AC-6** — CI is `GITHUB_ACTIONS` or `CI` with a non-empty value other than `false` or `0`. A reporter in
   `test/setup/` (in `vitest.config.ts` next to the default reporter) counts after every run the skipped and `todo` tests, only
@@ -152,7 +152,7 @@ as a result in the PR (sandbox locally, CI through `pnpm pr:verify`).
 
 ## Open questions
 
-- **OV-1 ✅ decided** — `cloud-setup.test.ts` and the test "zonder bubblewrap" get `TMPDIR` instead of a condition
+- **OV-1 ✅ decided** — `cloud-setup.test.ts` and the test "without bubblewrap" get `TMPDIR` instead of a condition
   (AC-4); with that the capability for writable system directories is dropped.
 - **OV-2 ✅ decided** — A missing `bwrap` counts locally as a missing cage, with the installation message (AC-1, AC-5).
 - **OV-3 ✅ decided** — In CI every skipped test makes the run red, not only a test with the cage note (AC-6).
