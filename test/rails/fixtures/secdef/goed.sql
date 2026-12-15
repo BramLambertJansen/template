@@ -1,5 +1,5 @@
 -- migrate:up
--- Goed: search_path leeg, alles met schema, eigenaar app_definer. Commentaar met security definer en now() telt niet.
+-- Good: search_path empty, everything with a schema, owner app_definer. A comment with security definer and now() does not count.
 create function app.is_owner(p_id text) returns boolean
   language plpgsql stable security definer set search_path = ''
   as $body$
@@ -17,16 +17,16 @@ create function app.is_owner(p_id text) returns boolean
   end
   $body$;
 
--- SQL-standaard-body.
+-- SQL standard body.
 create function app.thing_count() returns bigint
   language sql stable security definer set search_path to ''
   return (select pg_catalog.count(*) from public.things);
 
--- Geen security definer: valt buiten deze check.
+-- No security definer: outside this check.
 create function app.plain() returns timestamptz language sql stable return now();
 
 alter function app.is_owner(text) owner to app_definer;
 alter function app.thing_count() owner to app_definer;
 
--- Een overload van een functie zonder security definer mag wel.
+-- An overload of a function without security definer is allowed.
 create function app.plain(p_dag integer) returns timestamptz language sql stable return now();

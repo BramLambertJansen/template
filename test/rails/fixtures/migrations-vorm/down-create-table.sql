@@ -2,6 +2,6 @@
 select 1;
 
 -- migrate:down
--- Commentaar mag, de eerste SQL telt.
+-- A comment is allowed, the first SQL counts.
 
 create table public.y (id integer primary key);

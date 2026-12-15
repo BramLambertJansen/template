@@ -2,7 +2,7 @@
 create function app.is_owner(p_id text) returns boolean
   language sql stable security definer set search_path = ''
   as $$ select true $$;
--- Zelfde gekwalificeerde naam, andere argumenten: een overload.
+-- The same qualified name, other arguments: an overload.
 create function app.is_owner(p_id integer, p_strict boolean default true) returns boolean
   language sql stable security definer set search_path = ''
   as $$ select true $$;

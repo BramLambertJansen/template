@@ -2,6 +2,6 @@
 create table public.x (id integer primary key);
 
 -- migrate:down
--- Append-only: geen down-migraties (docs/framework.md §10).
+-- Append-only: no down migrations (docs/framework.md §10).
 
-/* ook blokcommentaar mag */
+/* a block comment is allowed too */

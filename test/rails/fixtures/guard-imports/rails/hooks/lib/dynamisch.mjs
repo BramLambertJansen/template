@@ -1,2 +1,2 @@
-// Ook een luie, dynamische import telt.
+// A lazy, dynamic import counts too.
 export const dynamisch = () => import('vitest');

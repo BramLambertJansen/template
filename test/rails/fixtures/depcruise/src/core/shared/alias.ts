@@ -1,3 +1,3 @@
-// Omzeiling: alias in plaats van relatief pad.
+// Bypass: an alias instead of a relative path.
 import { x } from '#web/x.ts';
 export const y = x;

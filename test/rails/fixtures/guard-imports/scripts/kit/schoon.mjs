@@ -1,4 +1,4 @@
-// Mag: Node-builtins (met en zonder `node:`) en relatieve imports, ook naar rails/hooks/lib.
+// Allowed: Node builtins (with and without `node:`) and relative imports, also to rails/hooks/lib.
 import fs from 'node:fs';
 import path from 'path';
 import { hulp } from './hulp.mjs';

@@ -1,5 +1,5 @@
 -- migrate:up
--- security definer in een do-blok of in dynamische SQL leest de check niet als create: dat faalt.
+-- The check does not read security definer in a do block or in dynamic SQL as a create: that fails.
 do $$
 begin
   create function app.verstopt() returns boolean

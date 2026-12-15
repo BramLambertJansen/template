@@ -6,6 +6,6 @@ begin
 end
 $$;
 set local role app_authenticated;
-select ok(true, 'plan-in-blok: eerste');
+select ok(true, 'plan-in-blok: first');
 select * from finish();
 rollback;
