@@ -1,6 +1,6 @@
 begin;
 set search_path = tap, public;
--- Een blok met tag ($x$): de rol staat in het blok en telt niet vóór de plan.
+-- A block with a tag ($x$): the role is in the block and does not count before the plan.
 do $x$
 begin
   null;
@@ -9,6 +9,6 @@ end
 $x$;
 select plan(1);
 set local role app_authenticated;
-select ok(true, 'goed-dollar-tag-rol-in-blok: eerste');
+select ok(true, 'goed-dollar-tag-rol-in-blok: first');
 select * from finish();
 rollback;
