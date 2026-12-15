@@ -69,8 +69,8 @@ describe('docs of the cloud route for commit, push, PR and evidence (spec cloud-
     expect(alinea).toMatch(/open the PR there with/);
   });
 
-  test('cloud-pr-route/AC-4: R-SEC-09 and R-ROL-12 name opening a PR in the cloud next to the lesson issue', () => {
-    for (const id of ['R-SEC-09', 'R-ROL-12']) {
+  test('cloud-pr-route/AC-4: R-SEC-09 and R-ROLE-12 name opening a PR in the cloud next to the lesson issue', () => {
+    for (const id of ['R-SEC-09', 'R-ROLE-12']) {
       // CHANGED (english-conversion-expand/AC-30): the rulebook id is resolved through ruleId
       const tekst = regel(ruleId(id));
       // CHANGED (english-conversion-rulebook/AC-21): the framework line is English; the sentence "PR aanmaken in de
