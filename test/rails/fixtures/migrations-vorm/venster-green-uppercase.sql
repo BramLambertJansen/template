@@ -8,4 +8,4 @@ INSERT   INTO   app.retention
 ALTER TABLE "app"."retention" FORCE ROW LEVEL SECURITY;
 
 -- migrate:down
--- Append-only: geen down-migraties (docs/framework.md §10).
+-- Append-only: no down migrations (docs/framework.md §10).

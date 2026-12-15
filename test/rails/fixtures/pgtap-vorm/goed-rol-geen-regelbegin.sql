@@ -10,6 +10,6 @@ $$;
 select pg_temp.als('app_authenticated'), format('set local role %I', 'x');
 select plan(1);
 set local role app_authenticated;
-select ok(true, 'goed-rol-geen-regelbegin: eerste');
+select ok(true, 'goed-rol-geen-regelbegin: first');
 select * from finish();
 rollback;

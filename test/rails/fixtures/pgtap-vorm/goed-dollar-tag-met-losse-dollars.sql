@@ -1,6 +1,6 @@
 begin;
 set search_path = tap, public;
--- Binnen $x$ is een losse $$ gewone tekst: alleen $x$ sluit het blok, daarna volgt de plan.
+-- Inside $x$ a loose $$ is plain text: only $x$ closes the block, then the plan follows.
 do $x$
 begin
   raise notice '$$';
@@ -8,6 +8,6 @@ end
 $x$;
 select plan(1);
 set local role app_authenticated;
-select ok(true, 'goed-dollar-tag-met-losse-dollars: eerste');
+select ok(true, 'goed-dollar-tag-met-losse-dollars: first');
 select * from finish();
 rollback;

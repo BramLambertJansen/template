@@ -459,7 +459,7 @@ Parts B to X — translations
   `test/scripts/english-strings-w.test.ts`
 - **english-conversion-strings/AC-30** — The same as AC-8 for part X, for `string` and `comment` units of
   `test/rails/fixtures/`, and every test that reads a changed fixture keeps its verdict. Test:
-  `test/scripts/english-strings-x.test.ts` (new)
+  `test/scripts/english-strings-x.test.ts`
 
 Parts Y and Z — templates
 

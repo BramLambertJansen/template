@@ -1,11 +1,11 @@
 begin;
 set search_path = tap, public;
--- Genest blokcommentaar over meerdere regels: het eerste `*/` sluit alleen het binnenste blok, de rol staat nog in het buitenste.
+-- A nested block comment over several lines: the first `*/` closes only the inner block, the role is still in the outer one.
 /* a /* b */
 set local role app_authenticated;
 */
 select plan(1);
 set local role app_authenticated;
-select ok(true, 'goed-blok-genest-meerregelig: eerste');
+select ok(true, 'goed-blok-genest-meerregelig: first');
 select * from finish();
 rollback;

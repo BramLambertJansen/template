@@ -1,9 +1,9 @@
 begin;
 set search_path = tap, public;
--- hulp in een $$-blok
+-- helper in a $$ block
 set local role app_authenticated;
--- einde $$
+-- end $$
 select plan(1);
-select ok(true, 'rol-tussen-commentaar-dollars: eerste');
+select ok(true, 'rol-tussen-commentaar-dollars: first');
 select * from finish();
 rollback;

@@ -1,4 +1,4 @@
-// Een pakket dat niet bestaat: zonder install ziet de guard precies dit.
+// A package that does not exist: without install the guard sees exactly this.
 import { x } from 'bestaat-niet-pakket';
 
 export const onbekend = x;

@@ -1,9 +1,9 @@
-# Mini-guard voor test/rails/guard-imports.test.ts: twee jobs zonder install.
+# Mini guard for test/rails/guard-imports.test.ts: two jobs without install.
 jobs:
   schoon:
     steps:
       - run: node scripts/kit/schoon.mjs
   vuil:
     steps:
-      - name: met optie
+      - name: with option
         run: node scripts/kit/vuil.mjs --uitgebreid

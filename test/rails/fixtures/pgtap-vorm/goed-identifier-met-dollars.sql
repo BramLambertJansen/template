@@ -1,6 +1,6 @@
 begin;
 set search_path = tap, public;
--- `a$$b` is een identifier met dollars en opent geen dollar-quote; het blok daarna sluit met zijn eigen `$$`.
+-- `a$$b` is an identifier with dollars and does not open a dollar quote; the block after it closes with its own `$$`.
 select a$$b;
 do $$
 begin
@@ -10,6 +10,6 @@ end
 $$;
 select plan(1);
 set local role app_authenticated;
-select ok(true, 'goed-identifier-met-dollars: eerste');
+select ok(true, 'goed-identifier-met-dollars: first');
 select * from finish();
 rollback;

@@ -8,7 +8,7 @@ create function app.b() returns boolean
 create function app.c() returns boolean
   language sql stable security definer set search_path from current
   as $$ select true $$;
--- Een search_path in de body telt niet: de functie zelf heeft er geen.
+-- A search_path in the body does not count: the function itself has none.
 create function app.d() returns void
   language plpgsql security definer
   as $$ begin set local search_path = ''; end $$;

@@ -1,5 +1,5 @@
-// Spec koppelingsvorm: de contracttestfabriek gebruikt vitest, de nep-partner, guardWithUser, readSwitch, het register en
-// readEnv; zelf schendt hij geen regel.
+// Spec koppelingsvorm: the contract test factory uses vitest, the fake partner, guardWithUser, readSwitch, the register and
+// readEnv; it breaks no rule itself.
 import { describe, test } from 'vitest';
 import { readEnv } from '../env.ts';
 import { guardWithUser } from '../outbound/index.ts';

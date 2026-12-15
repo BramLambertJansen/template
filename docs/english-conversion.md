@@ -379,7 +379,8 @@ the other templates and the issue form, and the last translation part ticks the 
 - [ ] Part U: `e2e`.
 - [x] Part V: config, CI and shell scripts (35 files at base eb57d97, `test/scripts/english-strings-v.test.ts`).
 - [x] Part W: `db/tests` (`test/scripts/english-strings-w.test.ts`).
-- [ ] Part X: `test/rails/fixtures/`.
+- [x] Part X: `test/rails/fixtures/`; 76 files at base 380d035, 99 `string` and 64 `comment` units with a Dutch unit or
+      a recall hit (`test/scripts/english-strings-x.test.ts`).
 - [x] Part Y: the spec templates (owner approval), 3 files (`test/scripts/english-strings-y.test.ts`).
 - [x] Part Z: the ADR, design and PR templates and the lesson issue form (owner approval), 4 files
       (`test/scripts/english-strings-z.test.ts`).

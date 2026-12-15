@@ -1,11 +1,11 @@
 begin;
 set search_path = tap, public;
--- Tekst met '' over meerdere regels: de regel die met `set local role` begint staat in de tekst en telt niet.
-select 'it''s een tekst
+-- Text with '' over several lines: the line that starts with `set local role` is in the text and does not count.
+select 'it''s a text
 set local role app_authenticated;
-en nog ''een'' regel';
+and one more ''quoted'' line';
 select plan(1);
 set local role app_authenticated;
-select ok(true, 'goed-tekst-meerregelig-met-rol: eerste');
+select ok(true, 'goed-tekst-meerregelig-met-rol: first');
 select * from finish();
 rollback;

@@ -5,4 +5,4 @@ insert into app.retention values ('public.z', null, null, 'app', 'r') on conflic
 alter table app.retention force row level security;
 
 -- migrate:down
--- Append-only: geen down-migraties (docs/framework.md §10).
+-- Append-only: no down migrations (docs/framework.md §10).

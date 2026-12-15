@@ -1,0 +1,372 @@
+{
+  "part": "x",
+  "area": "test/rails/fixtures/",
+  "base": "380d035a2b2dc07d8e596d3ccca0ac5a12482ee8",
+  "files": [
+    "test/rails/fixtures/claude-sandbox-werkstraat/boundaries.json",
+    "test/rails/fixtures/depcruise/src/api/routes/koppeling-adapter.ts",
+    "test/rails/fixtures/depcruise/src/api/routes/koppeling-poort.ts",
+    "test/rails/fixtures/depcruise/src/api/routes/koppeling-schemas.ts",
+    "test/rails/fixtures/depcruise/src/core/api/integrations/testing.ts",
+    "test/rails/fixtures/depcruise/src/core/shared/alias.ts",
+    "test/rails/fixtures/depcruise/src/web/onbekend.ts",
+    "test/rails/fixtures/guard-imports-vlag/.github/workflows/guard.yml",
+    "test/rails/fixtures/guard-imports/.claude/hooks/stub.mjs",
+    "test/rails/fixtures/guard-imports/.github/workflows/guard.yml",
+    "test/rails/fixtures/guard-imports/rails/hooks/haak.mjs",
+    "test/rails/fixtures/guard-imports/rails/hooks/lib/dynamisch.mjs",
+    "test/rails/fixtures/guard-imports/rails/hooks/lib/gedeeld.mjs",
+    "test/rails/fixtures/guard-imports/rails/hooks/lib/kaal.mjs",
+    "test/rails/fixtures/guard-imports/rails/hooks/lib/vereist.mjs",
+    "test/rails/fixtures/guard-imports/scripts/kit/los.mjs",
+    "test/rails/fixtures/guard-imports/scripts/kit/onbekend.mjs",
+    "test/rails/fixtures/guard-imports/scripts/kit/schoon.mjs",
+    "test/rails/fixtures/guard-imports/scripts/kit/vuil.mjs",
+    "test/rails/fixtures/migrations-vorm/commentaar-tekst-rls-uit.sql",
+    "test/rails/fixtures/migrations-vorm/down-commentaar.sql",
+    "test/rails/fixtures/migrations-vorm/down-create-table.sql",
+    "test/rails/fixtures/migrations-vorm/dynamisch-onschuldig.sql",
+    "test/rails/fixtures/migrations-vorm/retention-exact-hoofdletters.sql",
+    "test/rails/fixtures/migrations-vorm/retention-exact.sql",
+    "test/rails/fixtures/migrations-vorm/venster-block-comment.sql",
+    "test/rails/fixtures/migrations-vorm/venster-cast.sql",
+    "test/rails/fixtures/migrations-vorm/venster-cr-line-comment.sql",
+    "test/rails/fixtures/migrations-vorm/venster-estring-continuation-disable.sql",
+    "test/rails/fixtures/migrations-vorm/venster-estring-continuation.sql",
+    "test/rails/fixtures/migrations-vorm/venster-function-call.sql",
+    "test/rails/fixtures/migrations-vorm/venster-green-comments-outside.sql",
+    "test/rails/fixtures/migrations-vorm/venster-green-function-before.sql",
+    "test/rails/fixtures/migrations-vorm/venster-green-uppercase.sql",
+    "test/rails/fixtures/migrations-vorm/venster-line-comment.sql",
+    "test/rails/fixtures/migrations-vorm/venster-nested-comment-force.sql",
+    "test/rails/fixtures/migrations-vorm/venster-nested-comment-upsert.sql",
+    "test/rails/fixtures/migrations-vorm/venster-returning.sql",
+    "test/rails/fixtures/padtabel/decisions-30cc352.json",
+    "test/rails/fixtures/padtabel/gates-30cc352.json",
+    "test/rails/fixtures/pgtap-vorm/dollar-sluit-na-streepjes.sql",
+    "test/rails/fixtures/pgtap-vorm/goed-blok-genest-meerregelig.sql",
+    "test/rails/fixtures/pgtap-vorm/goed-dollar-eenregelig-met-streepjes.sql",
+    "test/rails/fixtures/pgtap-vorm/goed-dollar-in-commentaar.sql",
+    "test/rails/fixtures/pgtap-vorm/goed-dollar-in-staartcommentaar.sql",
+    "test/rails/fixtures/pgtap-vorm/goed-dollar-tag-met-losse-dollars.sql",
+    "test/rails/fixtures/pgtap-vorm/goed-dollar-tag-rol-in-blok.sql",
+    "test/rails/fixtures/pgtap-vorm/goed-escape-string-met-commentaar-dollars.sql",
+    "test/rails/fixtures/pgtap-vorm/goed-hoofdletters.sql",
+    "test/rails/fixtures/pgtap-vorm/goed-identifier-eindigt-op-e.sql",
+    "test/rails/fixtures/pgtap-vorm/goed-identifier-met-dollars.sql",
+    "test/rails/fixtures/pgtap-vorm/goed-naam-met-dubbele-aanhalingstekens.sql",
+    "test/rails/fixtures/pgtap-vorm/goed-niet-gesloten-tekst-aan-het-eind.sql",
+    "test/rails/fixtures/pgtap-vorm/goed-psql-metaregel-met-losse-quote.sql",
+    "test/rails/fixtures/pgtap-vorm/goed-rol-geen-regelbegin.sql",
+    "test/rails/fixtures/pgtap-vorm/goed-tekst-meerregelig-met-rol.sql",
+    "test/rails/fixtures/pgtap-vorm/goed.sql",
+    "test/rails/fixtures/pgtap-vorm/plan-in-blok.sql",
+    "test/rails/fixtures/pgtap-vorm/plan-in-commentaar.sql",
+    "test/rails/fixtures/pgtap-vorm/plan-na-definer.sql",
+    "test/rails/fixtures/pgtap-vorm/plan-na-rol.sql",
+    "test/rails/fixtures/pgtap-vorm/plan-ontbreekt.sql",
+    "test/rails/fixtures/pgtap-vorm/rol-na-tagblok-met-losse-dollars.sql",
+    "test/rails/fixtures/pgtap-vorm/rol-tussen-commentaar-dollars.sql",
+    "test/rails/fixtures/pgtap-vorm/search-path-anders.sql",
+    "test/rails/fixtures/pgtap-vorm/search-path-later.sql",
+    "test/rails/fixtures/pgtap-vorm/search-path-ontbreekt.sql",
+    "test/rails/fixtures/pgtap-vorm/zonder-begin.sql",
+    "test/rails/fixtures/secdef-views/view-goed.sql",
+    "test/rails/fixtures/secdef-views/view-optie-in-string.sql",
+    "test/rails/fixtures/secdef-views/view-opties-quotes.sql",
+    "test/rails/fixtures/secdef/do-blok.sql",
+    "test/rails/fixtures/secdef/goed.sql",
+    "test/rails/fixtures/secdef/ongekwalificeerde-functie.sql",
+    "test/rails/fixtures/secdef/overload.sql",
+    "test/rails/fixtures/secdef/verkeerde-search-path.sql"
+  ],
+  "acIds": {},
+  "kept": [
+    {
+      "file": "test/rails/fixtures/claude-sandbox-werkstraat/boundaries.json",
+      "text": "pnpm meting *",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/fixtures/depcruise/src/api/routes/koppeling-adapter.ts",
+      "text": "../integrations/proef/adapter.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/fixtures/depcruise/src/api/routes/koppeling-poort.ts",
+      "text": "../integrations/proef/port.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/fixtures/depcruise/src/api/routes/koppeling-schemas.ts",
+      "text": "#api/integrations/proef/schemas.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/fixtures/depcruise/src/web/onbekend.ts",
+      "text": "#web/bestaat-niet.ts",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/fixtures/guard-imports/rails/hooks/haak.mjs",
+      "text": "../../scripts/kit/onbekend.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/fixtures/guard-imports/scripts/kit/onbekend.mjs",
+      "text": "bestaat-niet-pakket",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/fixtures/padtabel/decisions-30cc352.json",
+      "text": "docs/adr-0033-geaccepteerd",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/fixtures/padtabel/decisions-30cc352.json",
+      "text": "docs/adr-0034-geaccepteerd",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/fixtures/padtabel/decisions-30cc352.json",
+      "text": "docs/adr-0035-geaccepteerd",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/fixtures/padtabel/decisions-30cc352.json",
+      "text": "docs/adr-0036-geaccepteerd",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/fixtures/padtabel/decisions-30cc352.json",
+      "text": "docs/adr/0027-taakmandaat-voor-frameworkwerk.md",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/fixtures/padtabel/decisions-30cc352.json",
+      "text": "docs/adr/0032-developer-volgt-hoofdsessie-buiten-voorreview.md",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/fixtures/padtabel/decisions-30cc352.json",
+      "text": "docs/adr/0033-onderhoudsmodus-voor-templatewerk.md",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/fixtures/padtabel/decisions-30cc352.json",
+      "text": "docs/adr/0034-gedeelde-claude-permissies.md",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/fixtures/padtabel/decisions-30cc352.json",
+      "text": "docs/adr/0035-statusakkoord-in-de-sessie.md",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/fixtures/padtabel/decisions-30cc352.json",
+      "text": "docs/gouden-pad.md",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/fixtures/padtabel/decisions-30cc352.json",
+      "text": "geaccepteerd",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/fixtures/padtabel/decisions-30cc352.json",
+      "text": "goedgekeurd",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/fixtures/padtabel/decisions-30cc352.json",
+      "text": "vervangen door 0029",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/fixtures/padtabel/gates-30cc352.json",
+      "text": "Enige lijst met gate-paden (framework §8 en §10, ADR 0045). De rolhek-hook leest hem uit het anker van de stub-lader (ADR 0045); buiten een hook uit origin/main, lokaal als die onleesbaar is; CODEOWNERS spiegelt `gates` + `jsonGates`, de Edit-regels in `ask` van .claude/settings.json spiegelen `altijdVragen` (`scripts/kit/check-docs.mjs`). `onderhoud` (ADR 0045 punt 8): de repository waarin de onderhoudsmodus geldt; daar is een `voorReview`-pad voor hoofdsessie en developer alleen een melding, behalve `altijdVragen` (punt 9). `voorReview` (ADR 0046 punt 27): gate-paden met effect vóór review; alleen daar vraagt het rolhek de hoofdsessie en weigert het de developer, op de andere gate-paden geeft het een melding; de diff-guard in CI leest hem (roadmap stuk 4). Globs: `*` binnen één map, `**` over mappen heen. `mcpLezen`: exacte namen van read-only MCP-tools die het rolhek doorlaat; elke andere `mcp__`-tool is ask (hoofdsessie) of deny (subagent). `merge` en `agentMerge` (ADR 0069): de modus (`eigenaar` of `niet-kritiek`) en de toegestane en kritieke paden voor een merge door de hoofdsessie via `pnpm pr:merge`; `agentMerge.codex` (`true`, `false` of `indien-aanwezig`: alleen bij een spoor van een afgeronde Codex-review) en `agentMerge.maxRegels` en `agentMerge.maxBytes` (omvanggrens in regels en in gewijzigde bytes, elk een geheel getal ≥ 1; geen binair bestand); de diff-guard leest ze uit main. `werkmapNegeer`: ongetrackte paden onder `.claude/` die `pnpm pr:verify` niet als vuile werkmap telt (gelezen uit origin/main, ADR 0045).",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/fixtures/padtabel/gates-30cc352.json",
+      "text": "altijdVragen",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/fixtures/padtabel/gates-30cc352.json",
+      "text": "docs/gouden-pad.md",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/fixtures/padtabel/gates-30cc352.json",
+      "text": "docs/nieuwe-app.md",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/fixtures/padtabel/gates-30cc352.json",
+      "text": "docs/normen-vervallen.md",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/fixtures/padtabel/gates-30cc352.json",
+      "text": "docs/roadmap-archief.md",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/fixtures/padtabel/gates-30cc352.json",
+      "text": "gegenereerd",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/fixtures/padtabel/gates-30cc352.json",
+      "text": "goedkeurders",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/fixtures/padtabel/gates-30cc352.json",
+      "text": "kritiek",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/fixtures/padtabel/gates-30cc352.json",
+      "text": "migraties",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/fixtures/padtabel/gates-30cc352.json",
+      "text": "niet-kritiek",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/fixtures/padtabel/gates-30cc352.json",
+      "text": "onderhoud",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/fixtures/padtabel/gates-30cc352.json",
+      "text": "rolhekEffectHoofdsessie",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/fixtures/padtabel/gates-30cc352.json",
+      "text": "schaduw",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/fixtures/padtabel/gates-30cc352.json",
+      "text": "schrijfrecht",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/fixtures/padtabel/gates-30cc352.json",
+      "text": "testpaden",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/fixtures/padtabel/gates-30cc352.json",
+      "text": "toegestaan",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/fixtures/padtabel/gates-30cc352.json",
+      "text": "voorReview",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/fixtures/padtabel/gates-30cc352.json",
+      "text": "werkmapNegeer",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/fixtures/padtabel/gates-30cc352.json",
+      "text": "zelfladend",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/fixtures/pgtap-vorm/goed-dollar-eenregelig-met-streepjes.sql",
+      "text": "goed-dollar-eenregelig-met-streepjes: first",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/fixtures/pgtap-vorm/goed-dollar-tag-met-losse-dollars.sql",
+      "text": "goed-dollar-tag-met-losse-dollars: first",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/fixtures/pgtap-vorm/goed-dollar-tag-rol-in-blok.sql",
+      "text": "goed-dollar-tag-rol-in-blok: first",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/fixtures/pgtap-vorm/goed-identifier-met-dollars.sql",
+      "text": "goed-identifier-met-dollars: first",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/fixtures/pgtap-vorm/goed-naam-met-dubbele-aanhalingstekens.sql",
+      "text": "goed-naam-met-dubbele-aanhalingstekens: first",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/fixtures/pgtap-vorm/goed-niet-gesloten-tekst-aan-het-eind.sql",
+      "text": "goed-niet-gesloten-tekst-aan-het-eind: first",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/fixtures/pgtap-vorm/goed-rol-geen-regelbegin.sql",
+      "text": "goed-rol-geen-regelbegin: first",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/fixtures/pgtap-vorm/goed-tekst-meerregelig-met-rol.sql",
+      "text": "goed-tekst-meerregelig-met-rol: first",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/fixtures/pgtap-vorm/plan-na-rol.sql",
+      "text": "plan-na-rol: first",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/fixtures/pgtap-vorm/rol-na-tagblok-met-losse-dollars.sql",
+      "text": "rol-na-tagblok-met-losse-dollars: first",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/fixtures/pgtap-vorm/rol-tussen-commentaar-dollars.sql",
+      "text": "rol-tussen-commentaar-dollars: first",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/fixtures/pgtap-vorm/zonder-begin.sql",
+      "text": "zonder-begin: first",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/fixtures/pgtap-vorm/zonder-begin.sql",
+      "text": "zonder-begin: second",
+      "class": "other-track",
+      "owner": "phase-8"
+    }
+  ],
+  "deferred": []
+}

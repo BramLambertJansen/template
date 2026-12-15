@@ -1,8 +1,8 @@
 begin;
 set search_path = tap, public;
--- een $$ in een commentaarregel opent geen blok
+-- a $$ in a comment line does not open a block
 select plan(1);
 set local role app_authenticated;
-select ok(true, 'goed-dollar-in-commentaar: eerste');
+select ok(true, 'goed-dollar-in-commentaar: first');
 select * from finish();
 rollback;

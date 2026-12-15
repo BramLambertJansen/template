@@ -8,4 +8,4 @@ alter table app.retention force row level security;
 /* block note after the window */
 
 -- migrate:down
--- Append-only: geen down-migraties (docs/framework.md §10).
+-- Append-only: no down migrations (docs/framework.md §10).
