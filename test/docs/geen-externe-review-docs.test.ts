@@ -55,11 +55,12 @@ type Treffer = { bestand: string; regel: number; tekst: string };
 const VERBATIM_HISTORY = /^test\/scripts\/fixtures\/english-conversion\/rulebook\/verbatim\/docs__template__[^/]+\.json$/;
 
 // CHANGED (agent-samenvoegen/AC-11, owner approval 2026-12-15, R-TEST-02): a phase 6 strings fixture keeps, as an
-// entry of class `quote`, the exact text of a unit of a frozen snapshot under test/rails/fixtures/ (excluded from the
-// command). Only the `"text"` line of such a kept quote entry is free; every other line of that file (another class,
-// a `file` line, a quote of a file outside test/rails/fixtures/) and every other fixture stays a hit.
-const STRINGS_FIXTURE = /^test\/scripts\/fixtures\/english-conversion\/strings\/[a-z]\.json$/;
-const BEVROREN_MAP = 'test/rails/fixtures/';
+// entry of class `quote`, the exact text of a unit of a frozen snapshot (excluded from the command). The exception is
+// as narrow as possible: only the one fixture STRINGS_FIXTURE, and only the `"text"` line of a kept quote entry whose
+// `file` is exactly BEVROREN_SNAPSHOT. Every other line of that file (another class, a `file` line, a quote of any
+// other file, also one under test/rails/fixtures/) and every other fixture, also another strings fixture, stays a hit.
+const STRINGS_FIXTURE = 'test/scripts/fixtures/english-conversion/strings/x.json';
+const BEVROREN_SNAPSHOT = 'test/rails/fixtures/padtabel/gates-30cc352.json';
 type Citaten = (bestand: string) => ReadonlySet<string>;
 
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -71,7 +72,7 @@ function bevrorenCitaten(fixture: unknown): Set<string> {
   const kept: unknown[] = isRecord(fixture) && Array.isArray(fixture.kept) ? fixture.kept : [];
   const teksten = kept
     .filter(isRecord)
-    .filter((k) => k.class === 'quote' && typeof k.file === 'string' && k.file.startsWith(BEVROREN_MAP))
+    .filter((k) => k.class === 'quote' && k.file === BEVROREN_SNAPSHOT)
     .map((k) => k.text)
     .filter((t): t is string => typeof t === 'string');
   return new Set(teksten);
@@ -96,7 +97,7 @@ function tekstRegel(regel: string): string | undefined {
 }
 
 function isBevrorenCitaat(t: Treffer, citaten: Citaten): boolean {
-  if (!STRINGS_FIXTURE.test(t.bestand)) return false;
+  if (t.bestand !== STRINGS_FIXTURE) return false;
   const tekst = tekstRegel(t.tekst);
   return tekst !== undefined && citaten(t.bestand).has(tekst);
 }
@@ -164,8 +165,9 @@ describe('agent-samenvoegen/AC-11 de uitzonderingen per regel', () => {
     expect(buitenUitzonderingen([adr, spec, operations, nested, elsewhere])).toEqual([operations, nested, elsewhere]);
   });
 
-  // CHANGED (agent-samenvoegen/AC-11, owner approval 2026-12-15): only the text line of a kept quote of a frozen snapshot.
-  describe('agent-samenvoegen/AC-11 quote entries of frozen snapshots in a strings fixture', () => {
+  // CHANGED (agent-samenvoegen/AC-11, owner approval 2026-12-15): only the text line of a kept quote of the one frozen
+  // snapshot gates-30cc352.json in the one strings fixture x.json.
+  describe('agent-samenvoegen/AC-11 quote entries of padtabel/gates-30cc352.json in strings fixture x.json only', () => {
     const fixture = 'test/scripts/fixtures/english-conversion/strings/x.json';
     const citaat = `de ${WOORD}-review van de snapshot`;
     const parsed = {
@@ -174,12 +176,14 @@ describe('agent-samenvoegen/AC-11 de uitzonderingen per regel', () => {
         { file: 'test/rails/fixtures/padtabel/gates-30cc352.json', text: `${WOORD} als ui`, class: 'ui-text' },
         { file: 'test/rails/fixtures/a.json', text: `${WOORD} ander spoor`, class: 'other-track', owner: 'phase-8' },
         { file: 'docs/operations/agent-doorloop.md', text: `${WOORD} buiten`, class: 'quote' },
+        { file: 'test/rails/fixtures/padtabel/decisions-30cc352.json', text: `${WOORD} andere snapshot`, class: 'quote' },
+        { file: 'test/rails/fixtures/padtabel/gates-30cc352.json.bak', text: `${WOORD} prefix`, class: 'quote' },
       ],
     };
     const citaten = (): ReadonlySet<string> => bevrorenCitaten(parsed);
     const tekst = (s: string): string => `      "text": ${JSON.stringify(s)},`;
 
-    test('agent-samenvoegen/AC-11: a quote entry of a file under test/rails/fixtures in a strings fixture is free', () => {
+    test('agent-samenvoegen/AC-11: a quote entry of exactly test/rails/fixtures/padtabel/gates-30cc352.json in x.json is free', () => {
       expect(buitenUitzonderingen([T(fixture, 194, tekst(citaat))], citaten)).toEqual([]);
     });
 
@@ -192,9 +196,11 @@ describe('agent-samenvoegen/AC-11 de uitzonderingen per regel', () => {
       expect(buitenUitzonderingen([hit, ui, spoor], zonder)).toEqual([hit, ui, spoor]);
     });
 
-    test('agent-samenvoegen/AC-11: a quote entry of a file outside test/rails/fixtures is a hit', () => {
+    test('agent-samenvoegen/AC-11: a quote entry of any other file, also under test/rails/fixtures, is a hit', () => {
       const buiten = T(fixture, 209, tekst(`${WOORD} buiten`));
-      expect(buitenUitzonderingen([buiten], citaten)).toEqual([buiten]);
+      const andereSnapshot = T(fixture, 214, tekst(`${WOORD} andere snapshot`));
+      const prefix = T(fixture, 219, tekst(`${WOORD} prefix`));
+      expect(buitenUitzonderingen([buiten, andereSnapshot, prefix], citaten)).toEqual([buiten, andereSnapshot, prefix]);
     });
 
     test('agent-samenvoegen/AC-11: a non-text line of the strings fixture is a hit, also with the quoted text', () => {
@@ -203,8 +209,9 @@ describe('agent-samenvoegen/AC-11 de uitzonderingen per regel', () => {
       expect(buitenUitzonderingen([bestandRegel, rauw], citaten)).toEqual([bestandRegel, rauw]);
     });
 
-    test('agent-samenvoegen/AC-11: the same quote line in a fixture outside strings/ is a hit', () => {
+    test('agent-samenvoegen/AC-11: the same quote line in any fixture other than strings/x.json is a hit', () => {
       const elders = [
+        T('test/scripts/fixtures/english-conversion/strings/p.json', 194, tekst(citaat)),
         T('test/scripts/fixtures/english-conversion/docs/x.json', 194, tekst(citaat)),
         T('test/scripts/fixtures/english-conversion/strings/sub/x.json', 194, tekst(citaat)),
         T('test/scripts/fixtures/english-conversion/strings/xy.json', 194, tekst(citaat)),
