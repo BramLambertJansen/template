@@ -50,25 +50,25 @@ async function found(werkmapNegeer: unknown, tracked: string[] = []) {
   );
 }
 
-test('werkmapNegeer: geldige lijst onder .claude/, niets getrackt: geen schending', async () => {
+test('werkmapNegeer: valid list under .claude/, nothing tracked: no violation', async () => {
   expect(await found(['.claude/launch.json', '.claude/routines/'])).toStrictEqual([]);
 });
 
-test('werkmapNegeer: een getrackt bestand onder een genegeerd pad faalt, met het pad in het bericht', async () => {
+test('werkmapNegeer: a tracked file under an ignored path fails, with the path in the message', async () => {
   const violations = await found(['.claude/launch.json'], ['.claude/launch.json']);
 
   expect(violations.length).toBeGreaterThan(0);
   expect(violations.every((violation) => violation.message.includes('.claude/launch.json'))).toBe(true);
 });
 
-test('werkmapNegeer: een getrackt bestand onder een genegeerde map faalt', async () => {
+test('werkmapNegeer: a tracked file under an ignored directory fails', async () => {
   const violations = await found(['.claude/routines/'], ['.claude/routines/dagelijks.md']);
 
   expect(violations.length).toBeGreaterThan(0);
 });
 
-test.each(['src/', 'scripts/x.mjs', '.mcp.json', 'docs/', '../buiten', '.claudeX/y', '.claude'])(
-  'werkmapNegeer: pad %s valt niet onder .claude/ en faalt',
+test.each(['src/', 'scripts/x.mjs', '.mcp.json', 'docs/', '../outside', '.claudeX/y', '.claude'])(
+  'werkmapNegeer: path %s does not fall under .claude/ and fails',
   async (pad) => {
     const violations = await found([pad]);
 
@@ -77,10 +77,10 @@ test.each(['src/', 'scripts/x.mjs', '.mcp.json', 'docs/', '../buiten', '.claudeX
   },
 );
 
-test('werkmapNegeer: een pad met ../ dat via .claude/ ontsnapt faalt', async () => {
+test('werkmapNegeer: a path with ../ that escapes through .claude/ fails', async () => {
   expect((await found(['.claude/../src/'])).length).toBeGreaterThan(0);
 });
 
-test.each([['kapot'], [[1]], [{ a: 1 }]])('werkmapNegeer: ongeldige vorm %j faalt', async (waarde) => {
+test.each([['broken'], [[1]], [{ a: 1 }]])('werkmapNegeer: invalid form %j fails', async (waarde) => {
   expect((await found(waarde)).length).toBeGreaterThan(0);
 });

@@ -14,14 +14,14 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-test('een app-foutcode op HTTP 422 in een spec geeft docs:<spec>:foutcode-status:<CODE>', async () => {
+test('an app error code on HTTP 422 in a spec gives docs:<spec>:foutcode-status:<CODE>', async () => {
   const root = mkdtempSync(path.join(tmpdir(), 'check-docs-foutcode-status-'));
   dirs.push(root);
   mkdirSync(path.join(root, 'docs/specs'), { recursive: true });
   writeFileSync(path.join(root, 'package.json'), JSON.stringify({ scripts: {} }));
   writeFileSync(
     path.join(root, 'docs/specs/uploads.md'),
-    '---\nstatus: voorstel\n---\n\n# Uploads\n\n| Code | Plek | HTTP |\n|---|---|---|\n| `FILE_TOO_LARGE` | app | 422 |\n',
+    '---\nstatus: voorstel\n---\n\n# Uploads\n\n| Code | Place | HTTP |\n|---|---|---|\n| `FILE_TOO_LARGE` | app | 422 |\n',
   );
   execFileSync('git', ['init', '-q'], { cwd: root });
   execFileSync('git', ['add', '-A'], { cwd: root });

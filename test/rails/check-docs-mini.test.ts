@@ -10,7 +10,7 @@ import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 const KOPPEN = ['Doel', 'Rollen en wie wat ziet', 'Routes en foutcodes', 'Acceptatiecriteria', 'Hergebruik en UX'];
 
 function mini(opties: { sjabloon?: string; zonder?: string; status?: string } = {}): string {
-  const koppen = KOPPEN.filter((kop) => kop !== opties.zonder).map((kop) => `## ${kop}\n\nTekst.\n`);
+  const koppen = KOPPEN.filter((kop) => kop !== opties.zonder).map((kop) => `## ${kop}\n\nText.\n`);
   const sjabloon = opties.sjabloon === undefined ? [] : [`sjabloon: ${opties.sjabloon}`];
   return [
     '---',
@@ -44,24 +44,24 @@ async function sjabloonKeys(files: Record<string, string>): Promise<string[]> {
 
 const SPEC = 'docs/specs/demo.md';
 
-test('een mini-spec met alle koppen: geen overtreding', async () => {
+test('a mini spec with all headings: no violation', async () => {
   expect(await sjabloonKeys({ [SPEC]: mini({ sjabloon: 'mini' }) })).toStrictEqual([]);
 });
 
-test.each(KOPPEN)('een mini-spec zonder de kop "%s": overtreding', async (kop) => {
+test.each(KOPPEN)('a mini spec without the heading "%s": violation', async (kop) => {
   expect(await sjabloonKeys({ [SPEC]: mini({ sjabloon: 'mini', zonder: kop }) })).toStrictEqual([
     `docs:${SPEC}:sjabloon`,
   ]);
 });
 
-test('een onbekende waarde van sjabloon: overtreding', async () => {
-  expect(await sjabloonKeys({ [SPEC]: mini({ sjabloon: 'kort' }) })).toStrictEqual([`docs:${SPEC}:sjabloon`]);
+test('an unknown value of sjabloon: violation', async () => {
+  expect(await sjabloonKeys({ [SPEC]: mini({ sjabloon: 'short' }) })).toStrictEqual([`docs:${SPEC}:sjabloon`]);
 });
 
-test('een spec zonder sjabloonveld wordt niet als mini-spec getoetst', async () => {
+test('a spec without a sjabloon field is not checked as a mini spec', async () => {
   expect(await sjabloonKeys({ [SPEC]: mini({ zonder: 'Doel' }) })).toStrictEqual([]);
 });
 
-test('het sjabloon _mini.md zelf is geen spec en wordt niet getoetst', async () => {
+test('the template _mini.md itself is no spec and is not checked', async () => {
   expect(await sjabloonKeys({ 'docs/specs/_mini.md': mini({ sjabloon: 'mini', zonder: 'Doel' }) })).toStrictEqual([]);
 });

@@ -56,7 +56,7 @@ const spiegel = (lijst: Melding[]) => lijst.filter(({ key }) => key.startsWith('
 
 const GATES = ['scripts/**', 'docs/adr/**', '.github/**'];
 
-test('B4: met altijdVragen zijn de Edit-regels in ask precies altijdVragen; voorReview mag breder zijn: geen spiegelmeldingen', async () => {
+test('B4: with altijdVragen the Edit rules in ask are exactly altijdVragen; voorReview may be broader: no mirror reports', async () => {
   const root = repo({
     gates: GATES,
     voorReview: ['scripts/**', '.github/**', 'package.json'],
@@ -67,7 +67,7 @@ test('B4: met altijdVragen zijn de Edit-regels in ask precies altijdVragen; voor
   expect(spiegel(await meldingen(root))).toStrictEqual([]);
 });
 
-test('B4: met altijdVragen is een Edit-regel voor een voorReview-pad buiten altijdVragen een melding', async () => {
+test('B4: with altijdVragen an Edit rule for a voorReview path outside altijdVragen is a report', async () => {
   const root = repo({
     gates: GATES,
     voorReview: ['scripts/**', '.github/**'],
@@ -78,7 +78,7 @@ test('B4: met altijdVragen is een Edit-regel voor een voorReview-pad buiten alti
   expect(noemt(await meldingen(root), /scripts\/\*\*/, /altijdVragen/)).not.toStrictEqual([]);
 });
 
-test('B4: met altijdVragen is een altijdVragen-pad zonder Edit-regel in ask een melding', async () => {
+test('B4: with altijdVragen an altijdVragen path without an Edit rule in ask is a report', async () => {
   const root = repo({
     gates: GATES,
     voorReview: ['scripts/**', '.github/**'],
@@ -92,7 +92,7 @@ test('B4: met altijdVragen is een altijdVragen-pad zonder Edit-regel in ask een 
 // CHANGED (spec padtabel, How it works 6, OV-1 ii): the rule altijdVragen ⊆ voorReview is dropped; in the path table
 // every altijdVragen path is voorReview by definition (ADR 0079). An altijdVragen path outside voorReview gives no
 // report any more.
-test('B4: altijdVragen buiten voorReview: geen melding meer (padtabel)', async () => {
+test('B4: altijdVragen outside voorReview: no report any more (padtabel)', async () => {
   const root = repo({
     gates: GATES,
     voorReview: ['scripts/**'],
@@ -103,7 +103,7 @@ test('B4: altijdVragen buiten voorReview: geen melding meer (padtabel)', async (
   expect(noemt(await meldingen(root), /\.github\/\*\*/, /altijdVragen/)).toStrictEqual([]);
 });
 
-test('B4: altijdVragen valt binnen voorReview ook als een voorReview-glob het pad dekt (.claude/hooks/** onder .claude/**)', async () => {
+test('B4: altijdVragen falls within voorReview also when a voorReview glob covers the path (.claude/hooks/** under .claude/**)', async () => {
   const root = repo({
     gates: ['.claude/**', 'scripts/**'],
     voorReview: ['.claude/**', 'scripts/**'],
@@ -115,7 +115,7 @@ test('B4: altijdVragen valt binnen voorReview ook als een voorReview-glob het pa
   expect(spiegel(await meldingen(root))).toStrictEqual([]);
 });
 
-test('B4: altijdVragen binnen voorReview en ask = altijdVragen: geen melding over altijdVragen', async () => {
+test('B4: altijdVragen within voorReview and ask = altijdVragen: no report about altijdVragen', async () => {
   const root = repo({
     gates: GATES,
     voorReview: ['scripts/**', '.github/**'],
@@ -126,19 +126,19 @@ test('B4: altijdVragen binnen voorReview en ask = altijdVragen: geen melding ove
   expect(noemt(await meldingen(root), /altijdVragen/)).toStrictEqual([]);
 });
 
-test('B4: zonder altijdVragen blijft ask precies voorReview (zoals voorheen): een voorReview-pad zonder Edit-regel is een melding', async () => {
+test('B4: without altijdVragen ask stays exactly voorReview (as before): a voorReview path without an Edit rule is a report', async () => {
   const root = repo({ gates: GATES, voorReview: ['scripts/**', '.github/**'], ask: ['Edit(.github/**)'] });
 
   expect(spiegel(await meldingen(root)).map(({ key }) => key)).toStrictEqual(['docs:spiegel:ask:scripts/**']);
 });
 
-test('B4: zonder altijdVragen is ask = voorReview schoon', async () => {
+test('B4: without altijdVragen ask = voorReview is clean', async () => {
   const root = repo({ gates: GATES, voorReview: ['scripts/**'], ask: ['Edit(scripts/**)'] });
 
   expect(spiegel(await meldingen(root))).toStrictEqual([]);
 });
 
-test('B4: onderhoud met precies { repository: "<owner>/<repo>" } is geldig, ook samen met altijdVragen', async () => {
+test('B4: onderhoud with exactly { repository: "<owner>/<repo>" } is valid, also together with altijdVragen', async () => {
   const root = repo({
     gates: GATES,
     voorReview: ['scripts/**', '.github/**'],
@@ -150,24 +150,24 @@ test('B4: onderhoud met precies { repository: "<owner>/<repo>" } is geldig, ook 
   expect(noemt(await meldingen(root), /onderhoud/i)).toStrictEqual([]);
 });
 
-test('B4: zonder onderhoud is er geen melding over onderhoud', async () => {
+test('B4: without onderhoud there is no report about onderhoud', async () => {
   const root = repo({ gates: GATES, voorReview: ['scripts/**'], ask: ['Edit(scripts/**)'] });
 
   expect(noemt(await meldingen(root), /onderhoud/i)).toStrictEqual([]);
 });
 
 test.each([
-  { naam: 'een tekst', onderhoud: 'BramLambertJansen/template' },
-  { naam: 'een lijst', onderhoud: ['BramLambertJansen/template'] },
+  { naam: 'a text', onderhoud: 'BramLambertJansen/template' },
+  { naam: 'a list', onderhoud: ['BramLambertJansen/template'] },
   { naam: 'null', onderhoud: null },
-  { naam: 'een leeg object', onderhoud: {} },
-  { naam: 'repository geen tekst', onderhoud: { repository: 1 } },
-  { naam: 'repository zonder owner', onderhoud: { repository: 'template' } },
-  { naam: 'repository met extra segment', onderhoud: { repository: 'a/b/c' } },
-  { naam: 'repository met spatie', onderhoud: { repository: 'a b/c' } },
-  { naam: 'repository leeg', onderhoud: { repository: '' } },
-  { naam: 'extra sleutels', onderhoud: { repository: 'BramLambertJansen/template', extra: true } },
-])('B4: onderhoud als $naam is een melding', async ({ onderhoud }) => {
+  { naam: 'an empty object', onderhoud: {} },
+  { naam: 'repository no text', onderhoud: { repository: 1 } },
+  { naam: 'repository without owner', onderhoud: { repository: 'template' } },
+  { naam: 'repository with an extra segment', onderhoud: { repository: 'a/b/c' } },
+  { naam: 'repository with a space', onderhoud: { repository: 'a b/c' } },
+  { naam: 'repository empty', onderhoud: { repository: '' } },
+  { naam: 'extra keys', onderhoud: { repository: 'BramLambertJansen/template', extra: true } },
+])('B4: onderhoud as $naam is a report', async ({ onderhoud }) => {
   const root = repo({ gates: GATES, voorReview: ['scripts/**'], ask: ['Edit(scripts/**)'], onderhoud });
 
   expect(noemt(await meldingen(root), /onderhoud/i)).not.toStrictEqual([]);
@@ -193,7 +193,7 @@ function lees(file: string): Record<string, unknown> {
   return typeof parsed === 'object' && parsed !== null ? { ...parsed } : {};
 }
 
-test('B4: onderhoud hoort bij de template, niet bij een hernoemde app', () => {
+test('B4: onderhoud belongs to the template, not to a renamed app', () => {
   const expected =
     lees('package.json')['name'] === 'app-template' ? { repository: 'BramLambertJansen/template' } : undefined;
   expect(lees('.claude/gates.json')['onderhoud']).toStrictEqual(expected);
@@ -202,7 +202,7 @@ test('B4: onderhoud hoort bij de template, niet bij een hernoemde app', () => {
 // The real lists are derived from the path table (ADR 0079); the expected lists are unchanged.
 const ECHT = afgeleid(lees('.claude/gates.json'));
 
-test('B4: de echte .claude/gates.json: altijdVragen is precies de lijst uit ADR 0045 punt 9', () => {
+test('B4: the real .claude/gates.json: altijdVragen is exactly the list from ADR 0045 point 9', () => {
   const altijdVragen = ECHT.altijdVragen;
 
   expect(Array.isArray(altijdVragen) ? altijdVragen.map(String).sort() : altijdVragen).toStrictEqual(
@@ -210,7 +210,7 @@ test('B4: de echte .claude/gates.json: altijdVragen is precies de lijst uit ADR 
   );
 });
 
-test('B4: de echte altijdVragen valt binnen de echte voorReview', () => {
+test('B4: the real altijdVragen falls within the real voorReview', () => {
   const voorReview = ECHT.voorReview;
   const altijdVragen = ECHT.altijdVragen;
   const globs = Array.isArray(voorReview) ? voorReview.map(String) : [];
@@ -221,7 +221,7 @@ test('B4: de echte altijdVragen valt binnen de echte voorReview', () => {
   expect(Array.isArray(altijdVragen) ? altijdVragen.map(String).filter((pad) => !gedekt(pad)) : null).toStrictEqual([]);
 });
 
-test('B4: de echte repo: de Edit-regels in permissions.ask zijn precies altijdVragen, en de echte meldingen over onderhoud en spiegel zijn schoon', async () => {
+test('B4: the real repo: the Edit rules in permissions.ask are exactly altijdVragen, and the real reports about onderhoud and spiegel are clean', async () => {
   const permissions = lees('.claude/settings.json')['permissions'];
   const ask =
     typeof permissions === 'object' && permissions !== null && 'ask' in permissions && Array.isArray(permissions.ask)

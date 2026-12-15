@@ -17,11 +17,11 @@ function repo(barrel: string, page: string): string {
   return root;
 }
 
-test('de echte repo: elk ontdekt UI-component en elke variant heeft een bereikbaar voorbeeld', () => {
+test('the real repo: every discovered UI component and every variant has a reachable example', () => {
   expect(catalogusFouten()).toStrictEqual([]);
 });
 
-test('een component zonder voorbeeld faalt, ook als hij wel geëxporteerd is', () => {
+test('a component without an example fails, also when it is exported', () => {
   const root = repo(
     'export function Button() { return <button />; } export function Badge() { return <span />; }',
     "import { Button } from '../../ui/index.ts'; export function DesignSystemPage() { return <Button />; }",
@@ -32,9 +32,9 @@ test('een component zonder voorbeeld faalt, ook als hij wel geëxporteerd is', (
   ]);
 });
 
-test('historische uitzonderingen zijn vervallen: AsyncView vereist ook een bereikbaar voorbeeld', () => {
+test('historical exceptions are withdrawn: AsyncView also requires a reachable example', () => {
   const root = repo(
-    'export function AsyncView() { return <p>Laden</p>; }',
+    'export function AsyncView() { return <p>Loading</p>; }',
     'export function DesignSystemPage() { return <div />; }',
   );
   expect(catalogusFouten(root)).toStrictEqual([

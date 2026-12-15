@@ -34,11 +34,11 @@ const SPEC_TEKST = [
   '',
   '## Hergebruik en UX',
   '',
-  'Geen nieuwe UI.',
+  'No new UI.',
   '',
   '## Acceptatiecriteria',
   '',
-  '- **mijn/AC-1** — Gegeven iets, dan dit.',
+  '- **mijn/AC-1** — Given something, then this.',
   '',
 ].join('\n');
 
@@ -60,7 +60,7 @@ async function acKeys(testtekst: string): Promise<string[]> {
   });
   git(root, 'init', '-q');
   git(root, 'add', '-A');
-  git(root, 'commit', '-qm', 'basis');
+  git(root, 'commit', '-qm', 'base');
   git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
   rmSync(path.join(root, 'test/basis.test.ts'));
   schrijf({ 'src/a/a.test.ts': testtekst });
@@ -70,17 +70,17 @@ async function acKeys(testtekst: string): Promise<string[]> {
 }
 
 test.each([
-  ['een langer voorvoegsel (andere/mijn/AC-1)', "test('andere/mijn/AC-1: iets', () => {});\n"],
-  ['een naam met een punt ervoor (x.mijn/AC-1)', "test('x.mijn/AC-1: iets', () => {});\n"],
-  ['een specnaam met een punt ervoor (x.mijn-spec/AC-1)', "test('x.mijn-spec/AC-1: iets', () => {});\n"],
-])('<naam>/AC-n als staart van een ander woord dekt niet: %s', async (_soort, testtekst) => {
+  ['a longer prefix (andere/mijn/AC-1)', "test('andere/mijn/AC-1: something', () => {});\n"],
+  ['a name with a dot before it (x.mijn/AC-1)', "test('x.mijn/AC-1: something', () => {});\n"],
+  ['a spec name with a dot before it (x.mijn-spec/AC-1)', "test('x.mijn-spec/AC-1: something', () => {});\n"],
+])('<name>/AC-n as the tail of another word does not cover: %s', async (_soort, testtekst) => {
   expect(await acKeys(testtekst)).toStrictEqual(['docs:ac:mijn-spec:AC-1']);
 });
 
 test.each([
-  ['aan het begin van de testnaam', "test('mijn/AC-1: iets', () => {});\n"],
-  ['na een spatie', "test('iets (mijn/AC-1)', () => {});\n"],
-  ['in commentaar', '// mijn-spec/AC-1\n'],
-])('controle: <naam>/AC-n als heel woord dekt wel (%s)', async (_soort, testtekst) => {
+  ['at the start of the test name', "test('mijn/AC-1: something', () => {});\n"],
+  ['after a space', "test('something (mijn/AC-1)', () => {});\n"],
+  ['in a comment', '// mijn-spec/AC-1\n'],
+])('control: <name>/AC-n as a whole word does cover (%s)', async (_soort, testtekst) => {
   expect(await acKeys(testtekst)).toStrictEqual([]);
 });

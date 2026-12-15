@@ -3,10 +3,10 @@ import { pgTapBronnen, policiesZonderTest } from '../../scripts/kit/check-polici
 
 // check-policies: a policy only counts once a pgTAP assert starts with its name; a name only in a comment does not
 // count.
-test('een policy zonder assert op naam faalt; met assert niet', () => {
+test('a policy without an assert by name fails; with an assert it does not', () => {
   const sources = [
-    "-- user_roles_select_own wordt hieronder getest\nselect ok(true, 'user_roles_select_own: ziet alleen eigen rol');",
-    '-- accounts_select_admin: alleen in commentaar',
+    "-- user_roles_select_own is tested below\nselect ok(true, 'user_roles_select_own: sees only its own role');",
+    '-- accounts_select_admin: only in a comment',
   ];
 
   expect(policiesZonderTest(['user_roles_select_own', 'accounts_select_admin'], sources)).toStrictEqual([
@@ -14,6 +14,6 @@ test('een policy zonder assert op naam faalt; met assert niet', () => {
   ]);
 });
 
-test('de pgTAP-bronnen worden gelezen', () => {
+test('the pgTAP sources are read', () => {
   expect(pgTapBronnen().some((source) => source.includes("'user_roles_select_own: "))).toBe(true);
 });

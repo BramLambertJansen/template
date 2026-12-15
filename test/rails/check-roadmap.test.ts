@@ -26,15 +26,15 @@ interface Melding {
 
 async function exportVan(module: string, naam: string): Promise<unknown> {
   const geladen: unknown = await import(/* @vite-ignore */ module);
-  if (typeof geladen !== 'object' || geladen === null) throw new Error(`${module} levert geen module`);
-  if (!(naam in geladen)) throw new Error(`${module} exporteert ${naam} niet`);
+  if (typeof geladen !== 'object' || geladen === null) throw new Error(`${module} yields no module`);
+  if (!(naam in geladen)) throw new Error(`${module} does not export ${naam}`);
   const waarde: unknown = Reflect.get(geladen, naam);
   return waarde;
 }
 
 async function roep(module: string, naam: string, ...args: unknown[]): Promise<unknown> {
   const functie = await exportVan(module, naam);
-  if (typeof functie !== 'function') throw new Error(`${module} exporteert ${naam} niet als functie`);
+  if (typeof functie !== 'function') throw new Error(`${module} does not export ${naam} as a function`);
   const resultaat: unknown = await Reflect.apply(functie, undefined, args);
   return resultaat;
 }
@@ -49,11 +49,11 @@ function alsMelding(item: unknown): Melding {
     typeof item.message === 'string'
   )
     return { key: item.key, message: item.message };
-  throw new Error('geen { key, message }');
+  throw new Error('not a { key, message }');
 }
 
 function alsMeldingen(resultaat: unknown): Melding[] {
-  if (!Array.isArray(resultaat)) throw new Error('geen lijst van meldingen');
+  if (!Array.isArray(resultaat)) throw new Error('not a list of messages');
   const lijst: unknown[] = resultaat;
   return lijst.map(alsMelding);
 }
@@ -77,16 +77,16 @@ function leesHernoemd(geval: string): Record<string, string> {
   const bestand = path.join(FIXTURES, geval, 'hernoemd.json');
   if (!existsSync(bestand)) return {};
   const json: unknown = JSON.parse(readFileSync(bestand, 'utf8'));
-  if (typeof json !== 'object' || json === null) throw new Error('hernoemd.json is geen object');
+  if (typeof json !== 'object' || json === null) throw new Error('hernoemd.json is not an object');
   return Object.fromEntries(Object.entries(json).map(([nieuw, oud]) => [nieuw, String(oud)]));
 }
 
 function leesTestpaden(): string[] {
   const json: unknown = JSON.parse(readFileSync(path.join(REPO, '.claude/gates.json'), 'utf8'));
   if (typeof json !== 'object' || json === null || !('testpaden' in json))
-    throw new Error('gates.json zonder testpaden');
+    throw new Error('gates.json without testpaden');
   const testpaden: unknown = json.testpaden;
-  if (!Array.isArray(testpaden)) throw new Error('testpaden is geen lijst');
+  if (!Array.isArray(testpaden)) throw new Error('testpaden is not a list');
   const lijst: unknown[] = testpaden;
   return lijst.map(String);
 }
@@ -107,7 +107,7 @@ function scriptsVan(tekst: string | null): Record<string, string> {
 
 // A package.json that is not JSON cannot be a file in git: Prettier (format:check) refuses to parse it. So the test
 // supplies it itself; the file exists in `head` (git ls-files) and its content is invalid.
-const ONGELDIG_PACKAGE_JSON = 'dit is geen json\n';
+const ONGELDIG_PACKAGE_JSON = 'this is not json\n';
 
 function leesHead(geval: string): {
   lees: (pad: string) => string | null;
@@ -161,17 +161,17 @@ const matrix: [geval: string, ac: string, verwacht: string[]][] = [
   ['bewijs-op-vervolgregel', 'roadmap/AC-8', GEEN],
   ['bewijs-na-lege-regel', 'roadmap/AC-8', ['roadmap:bewijs:5']],
   ['bewijs-na-kop-in-kolom-0', 'roadmap/AC-8', ['roadmap:bewijs:5']],
-  ['st-item', 'roadmap/AC-8 en roadmap/AC-16', GEEN],
+  ['st-item', 'roadmap/AC-8 and roadmap/AC-16', GEEN],
   ['anker-is-geen-pr', 'roadmap/AC-1', ['roadmap:bewijs:5']],
   ['anker-genummerde-kop', 'roadmap/AC-17', ['roadmap:bewijs:5']],
   ['vervallen-met-adr', 'roadmap/AC-9', GEEN],
   ['vervallen-adr-bestaat-niet', 'roadmap/AC-9', ['roadmap:bewijs:5']],
   ['vervallen-met-pr', 'roadmap/AC-9', GEEN],
-  ['verplaatst', 'randgeval', GEEN],
-  ['heropend', 'randgeval', GEEN],
-  ['identiek-dubbel', 'randgeval', GEEN],
-  ['pr-bestaat-niet', 'randgeval (OV-7: alleen de vorm)', GEEN],
-  ['package-json-ongeldig', 'randgeval', ['roadmap:bewijs:5']],
+  ['verplaatst', 'edge case', GEEN],
+  ['heropend', 'edge case', GEEN],
+  ['identiek-dubbel', 'edge case', GEEN],
+  ['pr-bestaat-niet', 'edge case (OV-7: only the shape)', GEEN],
+  ['package-json-ongeldig', 'edge case', ['roadmap:bewijs:5']],
   // CHANGED (gebouwd-zonder-nummer/AC-1, ADR 0095): the fixture without a number is green.
   ['spec-gebouwd-zonder-bewijs', 'gebouwd-zonder-nummer/AC-1', GEEN],
   // CHANGED (gebouwd-zonder-nummer/AC-1, ADR 0095): the report spec:bewijs no longer exists; these fixtures are green.
@@ -181,27 +181,27 @@ const matrix: [geval: string, ac: string, verwacht: string[]][] = [
   ['spec-roadmapverwijzing-roadmap-ongewijzigd', 'roadmap/AC-11', ['spec:roadmap:docs/specs/a.md']],
   [
     'spec-st-verwijzing-roadmap-ongewijzigd',
-    'roadmap/AC-11 (ST-<nn>, hoofdletterongevoelig)',
+    'roadmap/AC-11 (ST-<nn>, case-insensitive)',
     ['spec:roadmap:docs/specs/a.md'],
   ],
   ['spec-al-gebouwd', 'roadmap/AC-12', GEEN],
   ['spec-nieuw-voorstel', 'roadmap/AC-12', GEEN],
   ['template', 'roadmap/AC-12', GEEN],
-  ['spec-vervallen', 'randgeval', GEEN],
+  ['spec-vervallen', 'edge case', GEEN],
   ['spec-gebouwd-hernoemd', 'roadmap/AC-12', GEEN],
   // CHANGED (gebouwd-zonder-nummer/AC-1, ADR 0095): no spec:bewijs here any more either.
-  ['spec-hernoemd-en-gebouwd', 'randgeval', GEEN],
+  ['spec-hernoemd-en-gebouwd', 'edge case', GEEN],
   ['spec-nieuw-gebouwd', 'roadmap/AC-13', GEEN],
 ];
 
-describe('roadmapMeldingen: bewijsmatrix', () => {
+describe('roadmapMeldingen: evidence matrix', () => {
   test.each(matrix)('%s (%s)', async (geval, _ac, verwacht) => {
     expect((await meldingenVoor(geval)).map((melding) => melding.key)).toStrictEqual(verwacht);
   });
 });
 
-describe('roadmapMeldingen: meldteksten (letterlijk uit de spec)', () => {
-  test('vinkje zonder bewijs', async () => {
+describe('roadmapMeldingen: message texts (literally from the spec)', () => {
+  test('checkmark without evidence', async () => {
     expect(await meldingenVoor('vinkje-zonder-bewijs')).toStrictEqual([
       {
         key: 'roadmap:bewijs:5',
@@ -211,7 +211,7 @@ describe('roadmapMeldingen: meldteksten (letterlijk uit de spec)', () => {
     ]);
   });
 
-  test('vinkje noemt een pad dat niet bestaat', async () => {
+  test('checkmark names a path that does not exist', async () => {
     expect(await meldingenVoor('vinkje-pad-bestaat-niet')).toStrictEqual([
       {
         key: 'roadmap:pad:5:src/api/weg.ts',
@@ -222,13 +222,13 @@ describe('roadmapMeldingen: meldteksten (letterlijk uit de spec)', () => {
 
   // CHANGED (gebouwd-zonder-nummer/AC-1, ADR 0095): `status: gebouwd` is the evidence itself; the report spec:bewijs no
   // longer exists.
-  test('spec naar gebouwd zonder nummer geeft geen melding', async () => {
+  test('spec to built without a number gives no message', async () => {
     expect(await meldingenVoor('spec-gebouwd-zonder-bewijs')).toStrictEqual([]);
   });
 
   // The spec leaves open what `<verwijzing>` becomes in the text (the text found, e.g. "roadmap stuk 3f"); hence only
   // the fixed parts.
-  test('spec noemt een roadmap-item maar de roadmap wijzigt niet', async () => {
+  test('spec names a roadmap item but the roadmap does not change', async () => {
     const [melding] = await meldingenVoor('spec-roadmapverwijzing-roadmap-ongewijzigd');
     expect(melding?.message).toMatch(
       /^docs\/specs\/a\.md: is fully built in this PR and names .+, but docs\/roadmap\.md does not change in this PR$/,
@@ -261,7 +261,7 @@ function commit(root: string, bericht: string): void {
   git(root, 'commit', '-q', '-m', bericht);
 }
 
-const KOP = '# Roadmap\n\n## Stuk\n\n';
+const KOP = '# Roadmap\n\n## Part\n\n';
 
 // A repo with `main` (= origin/main) and a branch `werk` that branches off from it; `bestanden` are on main.
 function repo(bestanden: Record<string, string>): string {
@@ -271,60 +271,60 @@ function repo(bestanden: Record<string, string>): string {
   for (const [pad, tekst] of Object.entries(bestanden)) schrijf(root, pad, tekst);
   commit(root, 'baseline');
   git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
-  git(root, 'switch', '-q', '-c', 'werk');
+  git(root, 'switch', '-q', '-c', 'work');
   return root;
 }
 
 function spec(status: string): string {
-  return `---\nstatus: ${status}\n---\n\n# Spec A\n\nEen spec zonder verwijzing.\n`;
+  return `---\nstatus: ${status}\n---\n\n# Spec A\n\nA spec without a reference.\n`;
 }
 
 async function vanRepo(root: string, basisRef: string): Promise<Melding[]> {
   return alsMeldingen(await roep(ROADMAP_MODULE, 'roadmapVanRepo', root, basisRef));
 }
 
-describe('roadmapVanRepo (git-laag)', () => {
-  test('roadmap/AC-14: een branch die achterloopt op main meldt wat main daarna deed niet (vergelijkt met het afsplitspunt)', async () => {
-    const root = repo({ 'docs/roadmap.md': `${KOP}- [x] Oud item zonder verwijzing\n- [ ] Open taak\n` });
+describe('roadmapVanRepo (git layer)', () => {
+  test('roadmap/AC-14: a branch that is behind main does not report what main did afterwards (compares with the branch point)', async () => {
+    const root = repo({ 'docs/roadmap.md': `${KOP}- [x] Old item without a reference\n- [ ] Open task\n` });
     git(root, 'switch', '-q', 'main');
-    schrijf(root, 'docs/roadmap.md', `${KOP}- [x] Oud item zonder verwijzing, aangepast\n- [x] Open taak\n`);
-    commit(root, 'main loopt door');
+    schrijf(root, 'docs/roadmap.md', `${KOP}- [x] Old item without a reference, edited\n- [x] Open task\n`);
+    commit(root, 'main moves on');
     git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
-    git(root, 'switch', '-q', 'werk');
+    git(root, 'switch', '-q', 'work');
 
     expect((await vanRepo(root, 'origin/main')).map((melding) => melding.key)).toStrictEqual([]);
   });
 
-  test('een onleesbare basis faalt met "niet te lezen"', async () => {
-    const meldingen = await vanRepo(REPO, 'bestaat-niet-ref');
+  test('an unreadable base fails with "cannot be read"', async () => {
+    const meldingen = await vanRepo(REPO, 'missing-ref');
     expect(meldingen.length).toBeGreaterThan(0);
     expect(meldingen.map((melding) => melding.message).join('\n')).toContain('cannot be read');
   });
 
-  test('[ ] naar [x] in een commit op de branch zonder bewijs geeft roadmap:bewijs, met bewijs niets', async () => {
-    const root = repo({ 'docs/roadmap.md': `${KOP}- [ ] Taak A\n` });
-    schrijf(root, 'docs/roadmap.md', `${KOP}- [x] Taak A\n`);
-    commit(root, 'vink af');
+  test('[ ] to [x] in a commit on the branch without evidence gives roadmap:bewijs, with evidence nothing', async () => {
+    const root = repo({ 'docs/roadmap.md': `${KOP}- [ ] Task A\n` });
+    schrijf(root, 'docs/roadmap.md', `${KOP}- [x] Task A\n`);
+    commit(root, 'tick off');
     expect((await vanRepo(root, 'origin/main')).map((melding) => melding.key)).toStrictEqual(['roadmap:bewijs:5']);
 
-    schrijf(root, 'docs/roadmap.md', `${KOP}- [x] Taak A (#12)\n`);
-    commit(root, 'bewijs');
+    schrijf(root, 'docs/roadmap.md', `${KOP}- [x] Task A (#12)\n`);
+    commit(root, 'evidence');
     expect((await vanRepo(root, 'origin/main')).map((melding) => melding.key)).toStrictEqual([]);
   });
 
   // CHANGED (gebouwd-zonder-nummer/AC-1, ADR 0095): `status: gebouwd` without a number gives no report any more.
-  test('een spec die in een commit naar gebouwd gaat zonder nummer geeft geen melding', async () => {
+  test('a spec that goes to built in a commit without a number gives no message', async () => {
     const root = repo({ 'docs/specs/a.md': spec('goedgekeurd') });
     schrijf(root, 'docs/specs/a.md', spec('gebouwd'));
-    commit(root, 'gebouwd');
+    commit(root, 'built');
 
     expect((await vanRepo(root, 'origin/main')).map((melding) => melding.key)).toStrictEqual([]);
   });
 
-  test('git mv van een gebouwde spec geeft geen melding (rename-detectie via git)', async () => {
+  test('git mv of a built spec gives no message (rename detection through git)', async () => {
     const root = repo({ 'docs/specs/a.md': spec('gebouwd') });
     git(root, 'mv', 'docs/specs/a.md', 'docs/specs/b.md');
-    commit(root, 'hernoem');
+    commit(root, 'rename');
 
     expect((await vanRepo(root, 'origin/main')).map((melding) => melding.key)).toStrictEqual([]);
   });
@@ -347,26 +347,26 @@ function cli(root: string, ci: boolean): { status: number | null; stdout: string
 
 // A repo in which the branch ticks off an item without evidence (first line 5).
 function repoMetVinkje(): string {
-  const root = repo({ 'docs/roadmap.md': `${KOP}- [ ] Taak A\n` });
-  schrijf(root, 'docs/roadmap.md', `${KOP}- [x] Taak A\n`);
-  commit(root, 'vink af');
+  const root = repo({ 'docs/roadmap.md': `${KOP}- [ ] Task A\n` });
+  schrijf(root, 'docs/roadmap.md', `${KOP}- [x] Task A\n`);
+  commit(root, 'tick off');
   return root;
 }
 
 describe('CLI node scripts/kit/check-roadmap.mjs', () => {
-  test('geen meldingen: exit 0 en de ✓-tekst op stdout', () => {
-    const resultaat = cli(repo({ 'docs/roadmap.md': `${KOP}- [x] Oud item zonder verwijzing\n` }), false);
+  test('no messages: exit 0 and the ✓ text on stdout', () => {
+    const resultaat = cli(repo({ 'docs/roadmap.md': `${KOP}- [x] Old item without a reference\n` }), false);
     expect(resultaat).toStrictEqual({ status: 0, stdout: `${GROEN}\n`, stderr: '' });
   });
 
-  test('vinkje zonder bewijs, lokaal: exit 1 en ✗-regel op stderr', () => {
+  test('checkmark without evidence, local: exit 1 and a ✗ line on stderr', () => {
     const resultaat = cli(repoMetVinkje(), false);
     expect(resultaat.status).toBe(1);
     expect(resultaat.stderr).toContain(`✗ check:roadmap: docs/roadmap.md:5: ${ZONDER_BEWIJS}`);
     expect(resultaat.stdout).not.toContain('✓');
   });
 
-  test('vinkje zonder bewijs, in CI: exit 1 en ::error:: in plaats van ✗', () => {
+  test('checkmark without evidence, in CI: exit 1 and ::error:: instead of ✗', () => {
     const resultaat = cli(repoMetVinkje(), true);
     expect(resultaat.status).toBe(1);
     expect(resultaat.stderr).toContain(`::error::docs/roadmap.md:5: ${ZONDER_BEWIJS}`);
@@ -378,18 +378,18 @@ describe('CLI node scripts/kit/check-roadmap.mjs', () => {
     const root = mkdtempSync(path.join(tmpdir(), 'check-roadmap-'));
     tijdelijk.push(root);
     git(root, 'init', '-q', '-b', 'main');
-    schrijf(root, 'docs/roadmap.md', `${KOP}- [ ] Taak A\n`);
+    schrijf(root, 'docs/roadmap.md', `${KOP}- [ ] Task A\n`);
     commit(root, 'baseline');
     return root;
   }
 
-  test('geen origin/main, lokaal: exit 1 en "niet te lezen" met ✗', () => {
+  test('no origin/main, local: exit 1 and "cannot be read" with ✗', () => {
     const resultaat = cli(repoZonderOrigin(), false);
     expect(resultaat.status).toBe(1);
     expect(resultaat.stderr).toContain('✗ check:roadmap: origin/main cannot be read; ');
   });
 
-  test('geen origin/main, in CI: exit 1 en "niet te lezen" met ::error::', () => {
+  test('no origin/main, in CI: exit 1 and "cannot be read" with ::error::', () => {
     const resultaat = cli(repoZonderOrigin(), true);
     expect(resultaat.status).toBe(1);
     expect(resultaat.stderr).toContain('::error::origin/main cannot be read; ');
@@ -428,8 +428,8 @@ async function echteMeldingen(basis: { lees: (pad: string) => string | null; bes
   );
 }
 
-describe('de echte docs/roadmap.md (roadmap/AC-16)', () => {
-  test('basis gelijk aan head: geen enkele melding, ook niet voor de 91+ bestaande vinkjes zonder bewijs', async () => {
+describe('the real docs/roadmap.md (roadmap/AC-16)', () => {
+  test('base equal to head: not a single message, not even for the 91+ existing checkmarks without evidence', async () => {
     const roadmap = echteRoadmap();
     // The real head is read once and reused: calling echteHead() per file read ran one `git ls-files` each time (lesson #1223).
     const head = echteHead();
@@ -442,7 +442,7 @@ describe('de echte docs/roadmap.md (roadmap/AC-16)', () => {
 
   // The spec names no export of the parser. Indirectly: with an empty base every `[x]` item is new, and a report then
   // belongs to the first line of a ticked item (so no continuation line, `**Klaar als:**` line or heading as an item).
-  test('met een lege basis horen alle meldingen bij de beginregel van een [x]-item', async () => {
+  test('with an empty base all messages belong to the first line of an [x] item', async () => {
     const regels = echteRoadmap().split('\n');
     // Only the roadmap reports: with an empty base every existing built spec goes "to built", and since
     // taakmandaat-vervolg (B2) that old status shape is no valid evidence any more (spec:bewijs, see AC-13 there: only
@@ -454,7 +454,7 @@ describe('de echte docs/roadmap.md (roadmap/AC-16)', () => {
     }
   });
 
-  test('pnpm check:roadmap is groen op main: geen melding t.o.v. het afsplitspunt met origin/main', async () => {
+  test('pnpm check:roadmap is green on main: no message against the branch point with origin/main', async () => {
     const meldingen = await vanRepo(REPO, 'origin/main');
     expect(meldingen.map((melding) => melding.message)).toStrictEqual([]);
   });
@@ -462,7 +462,7 @@ describe('de echte docs/roadmap.md (roadmap/AC-16)', () => {
 
 // --- reuse from check-docs.mjs (the PR exports them without a behaviour change) --------------------------------------
 
-describe('check-docs.mjs exporteert de hulpfuncties voor check:roadmap', () => {
+describe('check-docs.mjs exports the helper functions for check:roadmap', () => {
   test.each([
     ['#core/api/db/', 'src/core/api/db'],
     ['#shared/limits.ts', 'src/shared/limits.ts'],
@@ -472,7 +472,7 @@ describe('check-docs.mjs exporteert de hulpfuncties voor check:roadmap', () => {
     expect(await roep(DOCS_MODULE, 'doelPad', invoer)).toBe(verwacht);
   });
 
-  test('looksLikePath en pathExists werken als in check-docs', async () => {
+  test('looksLikePath and pathExists work as in check-docs', async () => {
     expect(await roep(DOCS_MODULE, 'looksLikePath', 'db/tests/rls.sql')).toBe(true);
     expect(await roep(DOCS_MODULE, 'looksLikePath', '/design-system')).toBe(false);
     expect(await roep(DOCS_MODULE, 'looksLikePath', 'eslint.config.*')).toBe(false);
@@ -480,12 +480,12 @@ describe('check-docs.mjs exporteert de hulpfuncties voor check:roadmap', () => {
     expect(await roep(DOCS_MODULE, 'pathExists', 'weg.ts', ['src/a.ts'])).toBe(false);
   });
 
-  test('packageScripts levert de scripts en gooit op ongeldige JSON', async () => {
+  test('packageScripts yields the scripts and throws on invalid JSON', async () => {
     expect(await roep(DOCS_MODULE, 'packageScripts', '{"scripts":{"a":"b"}}')).toStrictEqual({ a: 'b' });
-    await expect(roep(DOCS_MODULE, 'packageScripts', 'geen json')).rejects.toThrow();
+    await expect(roep(DOCS_MODULE, 'packageScripts', 'not json')).rejects.toThrow();
   });
 
-  test('SPEC_STATUS leest de status en negeert het commentaar erachter', async () => {
+  test('SPEC_STATUS reads the status and ignores the comment after it', async () => {
     const regex = await exportVan(DOCS_MODULE, 'SPEC_STATUS');
     expect(regex).toBeInstanceOf(RegExp);
     if (!(regex instanceof RegExp)) return;

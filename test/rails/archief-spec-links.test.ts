@@ -36,59 +36,59 @@ async function linkMeldingen(files: Record<string, string>, file: string): Promi
 
 const OUD = '# 0015 — Demo\n\nStatus: vervallen\n';
 const ARCHIEF_ADR = { 'docs/adr/archief/0015-demo.md': OUD };
-const spec = (link: string): string => `---\nstatus: goedgekeurd\n---\n\n# Demo\n\nZie [x](${link}).\n`;
+const spec = (link: string): string => `---\nstatus: goedgekeurd\n---\n\n# Demo\n\nSee [x](${link}).\n`;
 
-describe('adr-archief: links vanuit specs naar gearchiveerde ADRs', () => {
-  test('adr-archief een spec in docs/specs/ met een link naar docs/adr/NNNN-*.md dat in archief/ staat: groen', async () => {
+describe('adr-archief: links from specs to archived ADRs', () => {
+  test('adr-archief a spec in docs/specs/ with a link to docs/adr/NNNN-*.md that is in archief/: green', async () => {
     const file = 'docs/specs/demo.md';
     expect(await linkMeldingen({ ...ARCHIEF_ADR, [file]: spec('../adr/0015-demo.md') }, file)).toStrictEqual([]);
   });
 
-  test('adr-archief idem met een anker: groen', async () => {
+  test('adr-archief the same with an anchor: green', async () => {
     const file = 'docs/specs/demo.md';
     expect(await linkMeldingen({ ...ARCHIEF_ADR, [file]: spec('../adr/0015-demo.md#besluit') }, file)).toStrictEqual(
       [],
     );
   });
 
-  test('adr-archief een spec onder docs/template/specs/ met een link naar een gearchiveerde ADR: groen', async () => {
+  test('adr-archief a spec under docs/template/specs/ with a link to an archived ADR: green', async () => {
     const file = 'docs/template/specs/demo.md';
     expect(await linkMeldingen({ ...ARCHIEF_ADR, [file]: spec('../../adr/0015-demo.md') }, file)).toStrictEqual([]);
   });
 
-  test('adr-archief een spec met een link naar een ADR die nergens bestaat: rood', async () => {
+  test('adr-archief a spec with a link to an ADR that exists nowhere: red', async () => {
     const file = 'docs/specs/demo.md';
     const meldingen = await linkMeldingen({ ...ARCHIEF_ADR, [file]: spec('../adr/0099-weg.md') }, file);
     expect(meldingen).toHaveLength(1);
   });
 
-  test('adr-archief een spec met een link naar een niet-ADR die niet bestaat (../reviews/x.md): geen archief-terugval, rood', async () => {
+  test('adr-archief a spec with a link to a non-ADR that does not exist (../reviews/x.md): no archive fallback, red', async () => {
     const file = 'docs/specs/demo.md';
     const meldingen = await linkMeldingen({ ...ARCHIEF_ADR, [file]: spec('../reviews/x.md') }, file);
     expect(meldingen).toHaveLength(1);
   });
 
-  test('adr-archief docs/framework.md met een link naar het oude pad van een gearchiveerde ADR: nog steeds rood', async () => {
+  test('adr-archief docs/framework.md with a link to the old path of an archived ADR: still red', async () => {
     const file = 'docs/framework.md';
     const meldingen = await linkMeldingen(
-      { ...ARCHIEF_ADR, [file]: '# Framework\n\nZie [0015](adr/0015-demo.md).\n' },
+      { ...ARCHIEF_ADR, [file]: '# Framework\n\nSee [0015](adr/0015-demo.md).\n' },
       file,
     );
     expect(meldingen).toHaveLength(1);
   });
 
-  test('adr-archief docs/operations/*.md met een link naar het oude pad van een gearchiveerde ADR: nog steeds rood', async () => {
+  test('adr-archief docs/operations/*.md with a link to the old path of an archived ADR: still red', async () => {
     const file = 'docs/operations/demo.md';
     const meldingen = await linkMeldingen(
-      { ...ARCHIEF_ADR, [file]: '# Demo\n\nZie [0015](../adr/0015-demo.md).\n' },
+      { ...ARCHIEF_ADR, [file]: '# Demo\n\nSee [0015](../adr/0015-demo.md).\n' },
       file,
     );
     expect(meldingen).toHaveLength(1);
   });
 
-  test('adr-archief een ADR in docs/adr/ met een link naar een gearchiveerde ADR: nog steeds groen', async () => {
+  test('adr-archief an ADR in docs/adr/ with a link to an archived ADR: still green', async () => {
     const file = 'docs/adr/0061-actief.md';
-    const tekst = '# 0061 — Actief\n\nStatus: geaccepteerd\n\nZie [0015](0015-demo.md).\n';
+    const tekst = '# 0061 — Active\n\nStatus: geaccepteerd\n\nSee [0015](0015-demo.md).\n';
     expect(await linkMeldingen({ ...ARCHIEF_ADR, [file]: tekst }, file)).toStrictEqual([]);
   });
 });

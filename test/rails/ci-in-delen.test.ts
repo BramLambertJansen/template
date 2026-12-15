@@ -15,7 +15,7 @@ const CI = readFileSync(path.join(ROOT, '.github/workflows/ci.yml'), 'utf8');
 
 function job(id: string): string {
   const start = CI.search(new RegExp(`^ {2}${id}:\\s*$`, 'm'));
-  expect(start, `job ${id} ontbreekt in ci.yml`).toBeGreaterThanOrEqual(0);
+  expect(start, `job ${id} is missing in ci.yml`).toBeGreaterThanOrEqual(0);
   const rest = CI.slice(start).split('\n').slice(1).join('\n');
   const next = rest.search(/^ {2}[\w-]+:\s*$/m);
   return next === -1 ? rest : rest.slice(0, next);
@@ -25,8 +25,8 @@ function uniek(lijst: readonly string[]): boolean {
   return new Set(lijst).size === lijst.length;
 }
 
-describe('ci-in-delen/AC-1: de delen dekken precies snelleGates()', () => {
-  test('ci-in-delen/AC-1 vereniging is snelleGates(), elke gate in precies één deel behalve test:unit', () => {
+describe('ci-in-delen/AC-1: the shards cover exactly snelleGates()', () => {
+  test('ci-in-delen/AC-1 the union is snelleGates(), every gate in exactly one shard except test:unit', () => {
     const delen = DELEN.map((naam) => deel(naam));
     const scripts = delen.flatMap((d) => d?.scripts ?? []);
 
@@ -38,11 +38,11 @@ describe('ci-in-delen/AC-1: de delen dekken precies snelleGates()', () => {
     expect(deel('test-2')?.args).toStrictEqual({ 'test:unit': ['--shard=2/2'] });
   });
 
-  test('ci-in-delen/AC-1 een nieuwe snelle gate valt in deel checks', () => {
-    expect(deel('checks', ['lint', 'nieuw', 'test:unit'])?.scripts).toStrictEqual(['lint', 'nieuw']);
+  test('ci-in-delen/AC-1 a new fast gate falls in shard checks', () => {
+    expect(deel('checks', ['lint', 'new', 'test:unit'])?.scripts).toStrictEqual(['lint', 'new']);
   });
 
-  test('ci-in-delen/AC-1 check:new-resource gebruikt dezelfde deeldefinitie', () => {
+  test('ci-in-delen/AC-1 check:new-resource uses the same shard definition', () => {
     const bron = readFileSync(path.join(ROOT, 'scripts/kit/check-new-resource.mjs'), 'utf8');
     expect(bron).toContain("import { DELEN, deelUitArgs, snelleGates } from './gate-fast.mjs';");
     expect(bron).toContain('keuze?.deel?.scripts ?? snelleGates()');
@@ -53,24 +53,24 @@ describe('ci-in-delen/AC-1: de delen dekken precies snelleGates()', () => {
 const VITEST_DELEN = `
 import { createVitest } from 'vitest/node';
 const uit = {};
-for (const shard of ['alle', '1/2', '2/2']) {
-  const v = await createVitest('test', { project: ['unit', 'web'], watch: false, run: true, ...(shard === 'alle' ? {} : { shard }) });
+for (const shard of ['all', '1/2', '2/2']) {
+  const v = await createVitest('test', { project: ['unit', 'web'], watch: false, run: true, ...(shard === 'all' ? {} : { shard }) });
   const specs = await v.globTestSpecifications();
-  const lijst = shard === 'alle' ? specs : await new v.config.sequence.sequencer(v).shard(specs);
+  const lijst = shard === 'all' ? specs : await new v.config.sequence.sequencer(v).shard(specs);
   uit[shard] = lijst.map((s) => s.project.name + ' ' + s.moduleId);
   await v.close();
 }
 process.stdout.write(JSON.stringify(uit));
 `;
 
-describe('ci-in-delen/AC-2: de twee helften van test:unit', () => {
-  test('ci-in-delen/AC-2 samen precies alle testbestanden, zonder overlap', () => {
+describe('ci-in-delen/AC-2: the two halves of test:unit', () => {
+  test('ci-in-delen/AC-2 together exactly all test files, without overlap', () => {
     const r = spawnSync(process.execPath, ['--input-type=module', '-e', VITEST_DELEN], { cwd: ROOT, encoding: 'utf8' });
     expect(r.status, r.stderr).toBe(0);
     const uit = new Map<string, string[]>(
       Object.entries(z.record(z.string(), z.array(z.string())).parse(JSON.parse(r.stdout))),
     );
-    const [alle = [], een = [], twee = []] = [uit.get('alle'), uit.get('1/2'), uit.get('2/2')];
+    const [alle = [], een = [], twee = []] = [uit.get('all'), uit.get('1/2'), uit.get('2/2')];
 
     expect(alle.length).toBeGreaterThan(100);
     expect(een.length).toBeGreaterThan(0);
@@ -80,8 +80,8 @@ describe('ci-in-delen/AC-2: de twee helften van test:unit', () => {
   }, 60_000);
 });
 
-describe('ci-in-delen/AC-3 en AC-4: lokaal en bij een onbekend deel', () => {
-  test('ci-in-delen/AC-3 zonder --deel geen deelkeuze; met een deel noemt de slotregel dat deel', async () => {
+describe('ci-in-delen/AC-3 and AC-4: local and with an unknown shard', () => {
+  test('ci-in-delen/AC-3 without --deel no shard choice; with a shard the closing line names that shard', async () => {
     expect(deelUitArgs([])).toBeNull();
     let tekst = '';
     const code = await gateFast(
@@ -98,44 +98,41 @@ describe('ci-in-delen/AC-3 en AC-4: lokaal en bij een onbekend deel', () => {
   test.each([
     ['scripts/kit/gate-fast.mjs', 'gate:fast'],
     ['scripts/kit/check-new-resource.mjs', 'check:new-resource'],
-  ])('ci-in-delen/AC-4 %s --deel onbekend: exitcode ≠ 0 en de melding, zonder gate', (script, naam) => {
-    const r = spawnSync(process.execPath, [script, '--deel', 'onbekend'], { cwd: ROOT, encoding: 'utf8' });
+  ])('ci-in-delen/AC-4 %s --deel bogus: exit code ≠ 0 and the message, without a gate', (script, naam) => {
+    const r = spawnSync(process.execPath, [script, '--deel', 'bogus'], { cwd: ROOT, encoding: 'utf8' });
     expect(r.status).not.toBe(0);
-    expect(r.stderr).toContain(`✗ ${naam}: unknown shard onbekend; pick checks, test-1 or test-2`);
+    expect(r.stderr).toContain(`✗ ${naam}: unknown shard bogus; pick checks, test-1 or test-2`);
     expect(r.stdout).toBe('');
   });
 
-  test('ci-in-delen/AC-4 scripts/kit/gate-fast.mjs --deel onbekend: ook bij weinig geheugen exitcode ≠ 0, de melding en lege stdout', () => {
-    const r = spawnSync(process.execPath, ['scripts/kit/gate-fast.mjs', '--deel', 'onbekend'], {
+  test('ci-in-delen/AC-4 scripts/kit/gate-fast.mjs --deel bogus: also with little memory exit code ≠ 0, the message and empty stdout', () => {
+    const r = spawnSync(process.execPath, ['scripts/kit/gate-fast.mjs', '--deel', 'bogus'], {
       cwd: ROOT,
       encoding: 'utf8',
       env: envWith(process.env, { GATE_WEINIG_GEHEUGEN: '1' }), // CHANGED (english-conversion-expand/AC-44)
     });
     expect(r.status).not.toBe(0);
-    expect(r.stderr).toContain('✗ gate:fast: unknown shard onbekend; pick checks, test-1 or test-2');
+    expect(r.stderr).toContain('✗ gate:fast: unknown shard bogus; pick checks, test-1 or test-2');
     expect(r.stdout).toBe('');
   });
 });
 
-describe('ci-in-delen/AC-5 t/m AC-7: ci.yml', () => {
+describe('ci-in-delen/AC-5 to AC-7: ci.yml', () => {
   test.each([
     ['gate-fast', 'gate:fast', 'gate-fast-part'],
     ['new-resource', 'check:new-resource', 'new-resource-part'],
     ['gate-slow', 'gate:slow', 'gate-slow-part'],
-  ])(
-    'ci-in-delen/AC-5 samenvattende job %s heet %s, needs %s, if always(), rood tenzij success',
-    (id, naam, deelJob) => {
-      const blok = job(id);
-      expect(blok).toMatch(new RegExp(`^ {4}name: ${naam}$`, 'm'));
-      expect(blok).toMatch(new RegExp(`^ {4}needs: ${deelJob}$`, 'm'));
-      expect(blok).toMatch(/^ {4}if: always\(\)$/m);
-      expect(blok).toContain(`RESULT: \${{ needs.${deelJob}.result }}`);
-      expect(blok).toMatch(/if \[ "\$RESULT" != "success" \]; then[\s\S]*exit 1/);
-    },
-  );
+  ])('ci-in-delen/AC-5 summary job %s is named %s, needs %s, if always(), red unless success', (id, naam, deelJob) => {
+    const blok = job(id);
+    expect(blok).toMatch(new RegExp(`^ {4}name: ${naam}$`, 'm'));
+    expect(blok).toMatch(new RegExp(`^ {4}needs: ${deelJob}$`, 'm'));
+    expect(blok).toMatch(/^ {4}if: always\(\)$/m);
+    expect(blok).toContain(`RESULT: \${{ needs.${deelJob}.result }}`);
+    expect(blok).toMatch(/if \[ "\$RESULT" != "success" \]; then[\s\S]*exit 1/);
+  });
 
   test.each(['gate-fast-part', 'new-resource-part', 'gate-slow-part'])(
-    'ci-in-delen/AC-5 matrixjob %s: fail-fast false, geen if op jobniveau, geen paths-filter',
+    'ci-in-delen/AC-5 matrix job %s: fail-fast false, no if at job level, no paths filter',
     (id) => {
       const blok = job(id);
       expect(blok).toMatch(/^ {6}fail-fast: false$/m);
@@ -151,7 +148,7 @@ describe('ci-in-delen/AC-5 t/m AC-7: ci.yml', () => {
   );
 
   test.each(['gate-fast-part', 'new-resource-part'])(
-    'ci-in-delen/AC-6 %s draait precies de delen checks, test-1 en test-2 met de volledige geschiedenis',
+    'ci-in-delen/AC-6 %s runs exactly the shards checks, test-1 and test-2 with the full history',
     (id) => {
       const blok = job(id);
       expect(blok).toMatch(/^ {8}deel: \[checks, test-1, test-2\]$/m);
@@ -161,7 +158,7 @@ describe('ci-in-delen/AC-5 t/m AC-7: ci.yml', () => {
     },
   );
 
-  test('ci-in-delen/AC-6 build, docs-drift en leespad alleen in deel checks', () => {
+  test('ci-in-delen/AC-6 build, docs-drift and leespad only in shard checks', () => {
     const blok = job('gate-fast-part');
     expect(blok).toMatch(/- if: matrix\.deel == 'checks'\n\s+run: pnpm build\n/);
     expect(blok).toMatch(/- if: matrix\.deel == 'checks'\n\s+run: pnpm check:docs-drift\n/);
@@ -173,8 +170,8 @@ describe('ci-in-delen/AC-5 t/m AC-7: ci.yml', () => {
 const LIJST_ENV = {
   APP_ORIGIN: 'http://localhost:5173',
   AUTH_DATABASE_URL: 'postgres://lijst@127.0.0.1:1/lijst',
-  AUTH_SECRET: 'alleen-voor-de-lijst-0123456789abcdef',
-  CLIENT_IP_HEADER: 'x-lijst-ip',
+  AUTH_SECRET: 'only-for-the-list-0123456789abcdef',
+  CLIENT_IP_HEADER: 'x-list-ip',
   MAILPIT_URL: 'http://127.0.0.1:1',
   MIGRATOR_DATABASE_URL: 'postgres://lijst@127.0.0.1:1/lijst',
 };
@@ -190,8 +187,8 @@ function e2eLijst(uiDeel: string): string[] {
   return r.stdout.split('\n').filter((regel) => regel.includes(' › '));
 }
 
-describe('ci-in-delen/AC-7: de twee helften van ui:check', () => {
-  test('ci-in-delen/AC-7 samen precies de lijst zonder deel, zonder overlap', () => {
+describe('ci-in-delen/AC-7: the two halves of ui:check', () => {
+  test('ci-in-delen/AC-7 together exactly the list without a shard, without overlap', () => {
     const [alle, een, twee] = [e2eLijst(''), e2eLijst('1/2'), e2eLijst('2/2')];
 
     expect(alle.length).toBeGreaterThan(10);
@@ -201,7 +198,7 @@ describe('ci-in-delen/AC-7: de twee helften van ui:check', () => {
     expect([...een, ...twee].toSorted()).toStrictEqual([...alle].toSorted());
   }, 60_000);
 
-  test('ci-in-delen/AC-7 een ongeldig UI_DEEL faalt in plaats van stil alles of niets te draaien', () => {
+  test('ci-in-delen/AC-7 an invalid UI_DEEL fails instead of silently running everything or nothing', () => {
     const cli = path.join(ROOT, 'node_modules/@playwright/test/cli.js');
     const r = spawnSync(process.execPath, [cli, 'test', '--list'], {
       cwd: ROOT,
@@ -212,7 +209,7 @@ describe('ci-in-delen/AC-7: de twee helften van ui:check', () => {
     expect(r.stdout + r.stderr).toContain('UI_DEEL must be 1/2 or 2/2');
   });
 
-  test('ci-in-delen/AC-7 compose geeft UI_DEEL door aan de runner', () => {
+  test('ci-in-delen/AC-7 compose passes UI_DEEL on to the runner', () => {
     expect(readFileSync(path.join(ROOT, 'compose.yaml'), 'utf8')).toContain('UI_DEEL: ${UI_DEEL:-}');
   });
 });
@@ -253,8 +250,8 @@ function draaiDeel(naam: string, scripts: Record<string, string>) {
   return draaiNode([driver, werkmap.bron, naam], werkmap.bron, { TMPDIR: werkmap.tmp });
 }
 
-describe('ci-in-delen/AC-6: een deel in de kopie van check:new-resource', () => {
-  test('ci-in-delen/AC-6 test-1 geeft --shard=1/2 door en noemt het deel in de slotregel', () => {
+describe('ci-in-delen/AC-6: a shard in the copy of check:new-resource', () => {
+  test('ci-in-delen/AC-6 test-1 passes --shard=1/2 on and names the shard in the closing line', () => {
     const r = draaiDeel('test-1', { lint: 'node probe/rood.mjs', 'test:unit': 'node probe/args.mjs' });
     expect(r.code, r.alles).toBe(0);
     expect(r.stdout).toContain('argumenten: --shard=1/2');
@@ -263,7 +260,7 @@ describe('ci-in-delen/AC-6: een deel in de kopie van check:new-resource', () => 
     );
   });
 
-  test('ci-in-delen/AC-6 een gate die alleen in deel checks rood is, maakt alleen dat deel rood', () => {
+  test('ci-in-delen/AC-6 a gate that is red only in shard checks makes only that shard red', () => {
     const scripts = { lint: 'node probe/rood.mjs', 'test:unit': 'node probe/args.mjs' };
     const checks = draaiDeel('checks', scripts);
     expect(checks.code).not.toBe(0);

@@ -43,7 +43,7 @@ const spec = (ac1: string) =>
     '',
     '## Hergebruik en UX',
     '',
-    'Geen nieuwe UI.',
+    'No new UI.',
     '',
     '## Acceptatiecriteria',
     '',
@@ -51,7 +51,7 @@ const spec = (ac1: string) =>
     '',
   ].join('\n');
 
-const testTekst = (...regels: string[]) => [...regels, "test('xn/AC-1: doet iets', () => {});", ''].join('\n');
+const testTekst = (...regels: string[]) => [...regels, "test('xn/AC-1: does something', () => {});", ''].join('\n');
 
 /** A base with a built xn/AC-1 as origin/main, then `head` in the worktree, tracked. */
 function repo(head: Record<string, string>) {
@@ -59,12 +59,12 @@ function repo(head: Record<string, string>) {
   dirs.push(dir);
   schrijf(dir, {
     'package.json': JSON.stringify({ scripts: {} }),
-    [SPEC]: spec('Alleen aanmaken.'),
+    [SPEC]: spec('Only create.'),
     [TEST]: testTekst(),
   });
   git(dir, 'init', '-q');
   git(dir, 'add', '-A');
-  git(dir, 'commit', '-qm', 'basis');
+  git(dir, 'commit', '-qm', 'base');
   git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
   schrijf(dir, head);
   git(dir, 'add', '-A');
@@ -73,17 +73,17 @@ function repo(head: Record<string, string>) {
 
 const sleutels = (lijst: readonly { key: string }[]) => lijst.map((violation) => violation.key);
 
-describe('check-docs regel 20 tegenover de merge-base (leerpunt #940)', () => {
-  test('gewijzigde test voor een gebouwd AC met ongewijzigde AC-tekst: rood in docsKrimp, niet in de baseline', async () => {
-    const dir = repo({ [TEST]: testTekst('// GEWIJZIGD (xn/AC-1): ook bijwerken.') });
+describe('check-docs rule 20 against the merge-base (lesson #940)', () => {
+  test('changed test for a built AC with unchanged AC text: red in docsKrimp, not in the baseline', async () => {
+    const dir = repo({ [TEST]: testTekst('// GEWIJZIGD (xn/AC-1): also update.') });
     expect(sleutels(await docsKrimp(dir))).toContain('docs:ac-tekst:x:AC-1');
     expect(sleutels(await docsViolations(dir))).not.toContain('docs:ac-tekst:x:AC-1');
   });
 
-  test('dezelfde wijziging met een bijgewerkte AC-tekst: groen', async () => {
+  test('the same change with an updated AC text: green', async () => {
     const dir = repo({
-      [SPEC]: spec('Aanmaken en bijwerken.'),
-      [TEST]: testTekst('// GEWIJZIGD (xn/AC-1): ook bijwerken.'),
+      [SPEC]: spec('Create and update.'),
+      [TEST]: testTekst('// GEWIJZIGD (xn/AC-1): also update.'),
     });
     expect(sleutels(await docsKrimp(dir)).filter((key) => key.startsWith('docs:ac-tekst:'))).toEqual([]);
   });

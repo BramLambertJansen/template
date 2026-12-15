@@ -53,7 +53,7 @@ function repo(app: boolean, bestaand: readonly string[] = [BASIS, NOTES]): strin
 
 function werkRepo(app: boolean, bestaand?: readonly string[]): string {
   const root = repo(app, bestaand);
-  git(root, 'switch', '-q', '-c', 'werk');
+  git(root, 'switch', '-q', '-c', 'work');
   return root;
 }
 
@@ -62,13 +62,13 @@ function voegToe(root: string, namen: readonly string[]): void {
   for (const naam of namen) {
     schrijf(root, naam, inhoud(naam));
     git(root, 'add', '-A');
-    git(root, 'commit', '-q', '-m', `voeg ${naam} toe`);
+    git(root, 'commit', '-q', '-m', `add ${naam}`);
   }
 }
 
 // The template ref (a second ref in the same repo) holds main plus the given files; then back on `terug`.
-function zetTemplate(root: string, bestanden: Readonly<Record<string, string>>, terug = 'werk'): void {
-  git(root, 'switch', '-q', '-c', 'sjabloon', 'main');
+function zetTemplate(root: string, bestanden: Readonly<Record<string, string>>, terug = 'work'): void {
+  git(root, 'switch', '-q', '-c', 'template-branch', 'main');
   for (const [naam, sql] of Object.entries(bestanden)) schrijf(root, naam, sql);
   git(root, 'add', '-A');
   git(root, 'commit', '-q', '--allow-empty', '-m', 'template');
@@ -80,13 +80,13 @@ function zetTemplate(root: string, bestanden: Readonly<Record<string, string>>, 
 function mainVooruit(root: string, namen: readonly string[]): void {
   git(root, 'switch', '-q', 'main');
   voegToe(root, namen);
-  git(root, 'switch', '-q', 'werk');
+  git(root, 'switch', '-q', 'work');
 }
 
 // On main: a side branch adds the migrations (or only another file) and is merged with a real merge commit.
 function mergeZijtak(root: string, namen: readonly string[]): void {
   git(root, 'switch', '-q', '-c', 'zijtak');
-  if (namen.length === 0) writeFileSync(path.join(root, 'notities.md'), 'tekst\n');
+  if (namen.length === 0) writeFileSync(path.join(root, 'notities.md'), 'text\n');
   for (const naam of namen) schrijf(root, naam, inhoud(naam));
   git(root, 'add', '-A');
   git(root, 'commit', '-q', '-m', 'zijtak');
@@ -103,7 +103,7 @@ function eenRegelMet(uitkomst: readonly string[], naam: string): string {
 
 // AC-1 ---------------------------------------------------------------------------------------------------------------
 
-test('template-update/AC-1: een toegevoegde migratie later dan alle bestaande is groen', () => {
+test('template-update/AC-1: an added migration later than all existing ones is green', () => {
   const root = werkRepo(true);
   voegToe(root, [LATER]);
 
@@ -113,9 +113,9 @@ test('template-update/AC-1: een toegevoegde migratie later dan alle bestaande is
 // Design choice: "later" is strictly later than the newest version at the branch point; the report is one line per
 // migration.
 test.each([
-  ['tussen bestaande versies', TUSSEN],
-  ['eerder dan alle bestaande', VROEG],
-])('template-update/AC-1: een toegevoegde migratie %s is rood met naam, nieuwste versie en tijdstempel', (_, naam) => {
+  ['between existing versions', TUSSEN],
+  ['earlier than all existing ones', VROEG],
+])('template-update/AC-1: an added migration %s is red with name, newest version and timestamp', (_, naam) => {
   const root = werkRepo(false);
   voegToe(root, [naam]);
 
@@ -126,7 +126,7 @@ test.each([
 
 // Design choice: in an app with a readable template ref that does not have the file, the report is the same as in the
 // template.
-test('template-update/AC-1: ook in een app is een eigen oudere migratie rood met naam, nieuwste versie en tijdstempel', () => {
+test('template-update/AC-1: in an app too an own older migration is red with name, newest version and timestamp', () => {
   const root = werkRepo(true);
   voegToe(root, [TUSSEN]);
   zetTemplate(root, {});
@@ -137,7 +137,7 @@ test('template-update/AC-1: ook in een app is een eigen oudere migratie rood met
 });
 
 // Design choice: without migrations at the branch point every version is later.
-test('template-update/AC-1: zonder migraties op het afsplitspunt is elke toegevoegde migratie groen', () => {
+test('template-update/AC-1: without migrations at the branch point every added migration is green', () => {
   const root = werkRepo(true, []);
   voegToe(root, [TUSSEN]);
 
@@ -146,7 +146,7 @@ test('template-update/AC-1: zonder migraties op het afsplitspunt is elke toegevo
 
 // Design choice: the comparison is with the branch point, not with the current main; a later migration that main gained
 // does not count.
-test('template-update/AC-1: een migratie die ouder is dan wat main erna kreeg, maar later dan het afsplitspunt, is groen', () => {
+test('template-update/AC-1: a migration older than what main got afterwards, but later than the branch point, is green', () => {
   const root = werkRepo(true);
   mainVooruit(root, [LATER2]);
   voegToe(root, [LATER]);
@@ -157,9 +157,9 @@ test('template-update/AC-1: een migratie die ouder is dan wat main erna kreeg, m
 // AC-2 ---------------------------------------------------------------------------------------------------------------
 
 test.each([
-  ['de eerste voor de tweede', [LATER, LATER2]],
-  ['de tweede voor de eerste', [LATER2, LATER]],
-])('template-update/AC-2: twee later toegevoegde migraties (%s) zijn groen', (_, namen) => {
+  ['the first before the second', [LATER, LATER2]],
+  ['the second before the first', [LATER2, LATER]],
+])('template-update/AC-2: two migrations added later (%s) are green', (_, namen) => {
   const root = werkRepo(true);
   voegToe(root, namen);
 
@@ -168,9 +168,9 @@ test.each([
 
 // Design choice: the new rule reports nothing extra here; only the existing duplicate-version rule (exactly one
 // report).
-test('template-update/AC-2: twee toegevoegde migraties met dezelfde versie zijn rood door de dubbele-versieregel', () => {
+test('template-update/AC-2: two added migrations with the same version are red through the duplicate-version rule', () => {
   const root = werkRepo(true);
-  voegToe(root, ['20261011000000_een.sql', '20261011000000_twee.sql']);
+  voegToe(root, ['20261011000000_one.sql', '20261011000000_two.sql']);
 
   expect(fouten(root, 'main', TEMPLATE_REF)).toStrictEqual(['version 20261011000000 occurs more than once']);
 });
@@ -178,7 +178,7 @@ test('template-update/AC-2: twee toegevoegde migraties met dezelfde versie zijn 
 // AC-3 ---------------------------------------------------------------------------------------------------------------
 
 // Design choice: the recognition is on file name plus equal content of the committed migration in the template ref.
-test('template-update/AC-3: in een app is een oudere migratie met dezelfde inhoud in de template-ref groen', () => {
+test('template-update/AC-3: in an app an older migration with the same content in the template ref is green', () => {
   const root = werkRepo(true);
   voegToe(root, [TUSSEN]);
   zetTemplate(root, { [TUSSEN]: inhoud(TUSSEN) });
@@ -186,10 +186,10 @@ test('template-update/AC-3: in een app is een oudere migratie met dezelfde inhou
   expect(fouten(root, 'main', TEMPLATE_REF)).toStrictEqual([]);
 });
 
-test('template-update/AC-3: in een app is een oudere migratie met andere inhoud in de template-ref rood met de naam', () => {
+test('template-update/AC-3: in an app an older migration with other content in the template ref is red with the name', () => {
   const root = werkRepo(true);
   voegToe(root, [TUSSEN]);
-  zetTemplate(root, { [TUSSEN]: 'create table anders ();\n' });
+  zetTemplate(root, { [TUSSEN]: 'create table other ();\n' });
 
   const uitkomst = fouten(root, 'main', TEMPLATE_REF);
   expect(uitkomst.length).toBeGreaterThan(0);
@@ -197,7 +197,7 @@ test('template-update/AC-3: in een app is een oudere migratie met andere inhoud 
 });
 
 // Design choice: the exception applies per migration; only what is not in the template is named.
-test('template-update/AC-3: bij twee oudere migraties, waarvan één in de template, wordt alleen de andere genoemd', () => {
+test('template-update/AC-3: with two older migrations, one of them in the template, only the other is named', () => {
   const root = werkRepo(true);
   voegToe(root, [TUSSEN, VROEG]);
   zetTemplate(root, { [TUSSEN]: inhoud(TUSSEN) });
@@ -209,7 +209,7 @@ test('template-update/AC-3: bij twee oudere migraties, waarvan één in de templ
 
 // Design choice: an unreadable template ref (here a ref that does not exist) is an error with the command
 // `git fetch ...`.
-test('template-update/AC-3: een oudere migratie terwijl de template-ref niet te lezen is, is rood met de reden en het commando', () => {
+test('template-update/AC-3: an older migration while the template ref cannot be read is red with the reason and the command', () => {
   const root = werkRepo(true);
   voegToe(root, [TUSSEN]);
 
@@ -219,17 +219,17 @@ test('template-update/AC-3: een oudere migratie terwijl de template-ref niet te 
 });
 
 // Design choice: without an older added migration the template ref is not read (and so not fetched either).
-test('template-update/AC-3: zonder oudere toegevoegde migratie slaagt de check ook als de template-ref niet bestaat', () => {
+test('template-update/AC-3: without an older added migration the check passes also when the template ref does not exist', () => {
   const root = werkRepo(true);
   voegToe(root, [LATER]);
 
-  expect(fouten(root, 'main', 'refs/remotes/template/bestaat-niet')).toStrictEqual([]);
+  expect(fouten(root, 'main', 'refs/remotes/template/does-not-exist')).toStrictEqual([]);
 });
 
 // AC-4 ---------------------------------------------------------------------------------------------------------------
 
 // Design choice: the template recognises itself by `onderhoud.repository` in `.claude/gates.json` of the repo itself.
-test('template-update/AC-4: in de template is een oudere migratie rood, ook als de template-ref hetzelfde bestand bevat', () => {
+test('template-update/AC-4: in the template an older migration is red, also when the template ref holds the same file', () => {
   const root = werkRepo(false);
   voegToe(root, [TUSSEN]);
   zetTemplate(root, { [TUSSEN]: inhoud(TUSSEN) });
@@ -244,34 +244,34 @@ test('template-update/AC-4: in de template is een oudere migratie rood, ook als 
 // version in its name does not count for the order rule and yields no extra report.
 test.each([
   [
-    'een gewijzigde migratie',
+    'a changed migration',
     (root: string) => {
       schrijf(root, BASIS, 'create table a (id int);\n');
     },
     [`db/migrations/${BASIS}: changed`],
   ],
   [
-    'een verwijderde migratie',
+    'a deleted migration',
     (root: string) => {
       rmSync(path.join(root, 'db/migrations', BASIS));
     },
     [`db/migrations/${BASIS}: deleted`],
   ],
   [
-    'een foute naam',
+    'a wrong name',
     (root: string) => {
       voegToe(root, ['notes.sql']);
     },
     ['db/migrations/notes.sql: name is not <14 digits>_<name>.sql (dbmate new <name>)'],
   ],
   [
-    'een dubbele versie',
+    'a duplicate version',
     (root: string) => {
-      voegToe(root, ['20261013000000_een.sql', '20261013000000_twee.sql']);
+      voegToe(root, ['20261013000000_one.sql', '20261013000000_two.sql']);
     },
     ['version 20261013000000 occurs more than once'],
   ],
-])('template-update/AC-5: de bestaande regel blijft naast de nieuwe: %s', (_, wijzig, verwacht) => {
+])('template-update/AC-5: the existing rule stays beside the new one: %s', (_, wijzig, verwacht) => {
   const root = werkRepo(true);
   voegToe(root, [LATER]);
   wijzig(root);
@@ -279,7 +279,7 @@ test.each([
   expect(fouten(root, 'main', TEMPLATE_REF).map((regel) => regel.split(';')[0])).toStrictEqual(verwacht);
 });
 
-test('template-update/AC-5: zonder leesbare origin/main faalt de check nog steeds met dezelfde melding', () => {
+test('template-update/AC-5: without a readable origin/main the check still fails with the same message', () => {
   const root = werkRepo(true);
   voegToe(root, [LATER]);
 
@@ -293,7 +293,7 @@ test('template-update/AC-5: zonder leesbare origin/main faalt de check nog steed
 // Design choice: if HEAD is on the base, then "existing" is the first parent of HEAD and "added" the difference between
 // that parent and HEAD. The fixtures use the template (no exception, no template ref needed); the report is one line
 // with the name and the pointer to a new migration.
-test('template-update/AC-8: op main is een merge die een oudere migratie toevoegde rood met naam en nieuwe migratie', () => {
+test('template-update/AC-8: on main a merge that added an older migration is red with name and new migration', () => {
   const root = repo(false);
   mergeZijtak(root, [TUSSEN]);
 
@@ -301,14 +301,14 @@ test('template-update/AC-8: op main is een merge die een oudere migratie toevoeg
   expect(regel).toMatch(/new migration/i);
 });
 
-test('template-update/AC-8: op main is een merge die een latere migratie toevoegde groen', () => {
+test('template-update/AC-8: on main a merge that added a later migration is green', () => {
   const root = repo(false);
   mergeZijtak(root, [LATER]);
 
   expect(fouten(root, 'main', TEMPLATE_REF)).toStrictEqual([]);
 });
 
-test('template-update/AC-8: op main is een merge die geen migratie toevoegde groen', () => {
+test('template-update/AC-8: on main a merge that added no migration is green', () => {
   const root = repo(false);
   mergeZijtak(root, []);
 
@@ -318,7 +318,7 @@ test('template-update/AC-8: op main is een merge die geen migratie toevoegde gro
 // Design choice: on main the exception of AC-3 applies too (app, equal content in the template ref); the template ref
 // is set here after the merge is on main, and so holds the migration with the content of the merge (equal) or with
 // other content.
-test('template-update/AC-8: in een app is een merge met een oudere migratie met dezelfde inhoud in de template-ref groen', () => {
+test('template-update/AC-8: in an app a merge with an older migration with the same content in the template ref is green', () => {
   const root = repo(true);
   mergeZijtak(root, [TUSSEN]);
   zetTemplate(root, { [TUSSEN]: inhoud(TUSSEN) }, 'main');
@@ -326,23 +326,23 @@ test('template-update/AC-8: in een app is een merge met een oudere migratie met 
   expect(fouten(root, 'main', TEMPLATE_REF)).toStrictEqual([]);
 });
 
-test('template-update/AC-8: in een app is een merge met een oudere migratie met andere inhoud in de template-ref rood met de naam', () => {
+test('template-update/AC-8: in an app a merge with an older migration with other content in the template ref is red with the name', () => {
   const root = repo(true);
   mergeZijtak(root, [TUSSEN]);
-  zetTemplate(root, { [TUSSEN]: 'create table anders ();\n' }, 'main');
+  zetTemplate(root, { [TUSSEN]: 'create table other ();\n' }, 'main');
 
   expect(eenRegelMet(fouten(root, 'main', TEMPLATE_REF), TUSSEN)).toMatch(/new migration/i);
 });
 
 // Design choice: every commit on main is compared with its first parent, also a plain commit (no merge).
-test('template-update/AC-8: in de template is een gewone commit op main met een oudere migratie rood met de naam', () => {
+test('template-update/AC-8: in the template a plain commit on main with an older migration is red with the name', () => {
   const root = repo(false);
   voegToe(root, [TUSSEN]);
 
   expect(eenRegelMet(fouten(root, 'main', TEMPLATE_REF), TUSSEN)).toMatch(/new migration/i);
 });
 
-test('template-update/AC-8: een eerste commit zonder ouder is groen', () => {
+test('template-update/AC-8: a first commit without a parent is green', () => {
   const root = repo(false);
 
   expect(fouten(root, 'main', TEMPLATE_REF)).toStrictEqual([]);
@@ -355,7 +355,7 @@ test('template-update/AC-8: een eerste commit zonder ouder is groen', () => {
 // that row a fresh branch with local work would be compared with the previous merge, and a fixture with one commit with
 // nothing.
 // Tracked change: not "on main" (spec gate-basis, Ontwerp), so the fix is renaming, not a new migration.
-test('template-update/AC-8: een verse branch zonder eigen commit met een gestagede oudere migratie is rood met naam en hernoemen', () => {
+test('template-update/AC-8: a fresh branch without its own commit with a staged older migration is red with name and renaming', () => {
   const root = werkRepo(false);
   schrijf(root, TUSSEN, inhoud(TUSSEN));
   git(root, 'add', '-A');
@@ -363,7 +363,7 @@ test('template-update/AC-8: een verse branch zonder eigen commit met een gestage
   expect(eenRegelMet(fouten(root, 'main', TEMPLATE_REF), TUSSEN)).toMatch(/new timestamp/i);
 });
 
-test('template-update/AC-8: een verse branch zonder eigen commit met een gewijzigde bestaande migratie is rood met gewijzigd', () => {
+test('template-update/AC-8: a fresh branch without its own commit with a changed existing migration is red with changed', () => {
   const root = werkRepo(true);
   schrijf(root, BASIS, 'create table a (id int);\n');
 
@@ -372,7 +372,7 @@ test('template-update/AC-8: een verse branch zonder eigen commit met een gewijzi
   ]);
 });
 
-test('template-update/AC-8: een verse branch zonder wijziging en zonder eigen commit is groen (de laatste main-commit tegen zijn ouder)', () => {
+test('template-update/AC-8: a fresh branch without a change and without its own commit is green (the last main commit against its parent)', () => {
   const root = werkRepo(true);
 
   expect(fouten(root, 'main', TEMPLATE_REF)).toStrictEqual([]);

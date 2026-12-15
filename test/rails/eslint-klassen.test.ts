@@ -15,7 +15,7 @@ async function klassenMeldingen(filePath: string, code: string): Promise<string[
 
 describe('rails/klassen', () => {
   // klassenrail/AC-10: the message points to the component list and framework §7.
-  test('klassenrail/AC-10: melding noemt feiten.mjs componenten en framework §7', async () => {
+  test('klassenrail/AC-10: message names the components facts command and framework §7', async () => {
     const meldingen = await klassenMeldingen('src/web/features/x.tsx', 'export const x = <div className="text-sm" />;');
 
     expect(meldingen).toHaveLength(1);
@@ -23,7 +23,7 @@ describe('rails/klassen', () => {
     expect(meldingen[0]).toContain('framework §7');
   });
 
-  test('klassenrail/AC-10: melding is letterlijk die uit de spec', async () => {
+  test('klassenrail/AC-10: message is literally the one from the spec', async () => {
     const meldingen = await klassenMeldingen('src/web/routes/x.tsx', 'export const x = <div style={{}} />;');
 
     expect(meldingen).toStrictEqual([
@@ -35,7 +35,7 @@ describe('rails/klassen', () => {
   });
 
   // klassenrail/AC-9: the rail is in the config and the current code gets no suppression for rails/klassen.
-  test('klassenrail/AC-9: geen onderdrukking voor rails/klassen in eslint-suppressions.json', () => {
+  test('klassenrail/AC-9: no suppression for rails/klassen in eslint-suppressions.json', () => {
     let suppressions = '{}';
     try {
       suppressions = readFileSync('eslint-suppressions.json', 'utf8');
@@ -46,7 +46,7 @@ describe('rails/klassen', () => {
     expect(suppressions).not.toContain('rails/klassen');
   });
 
-  test('klassenrail/AC-9: huidige features/ en routes/ zonder melding van rails/klassen', async () => {
+  test('klassenrail/AC-9: current features/ and routes/ without a report from rails/klassen', async () => {
     const results = await eslint.lintFiles(['src/web/features/**/*.{ts,tsx}', 'src/web/routes/**/*.{ts,tsx}']);
     const schendingen = results.flatMap((r) =>
       r.messages.filter((m) => m.ruleId === 'rails/klassen').map((m) => `${r.filePath}:${String(m.line)}`),

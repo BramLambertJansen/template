@@ -17,7 +17,7 @@ function runBlock(): string {
   const lines = job.split('\n');
   const start = lines.findIndex((line) => line.trim() === '- run: |');
   const end = lines.findIndex((line, index) => index > start && line.trim() === 'env:');
-  if (start < 0 || end < 0) throw new Error('de job secrets heeft geen `run: |`-blok met een `env:` erna');
+  if (start < 0 || end < 0) throw new Error('the job secrets has no `run: |` block with an `env:` after it');
   const body = lines.slice(start + 1, end);
   const indent = (body[0] ?? '').length - (body[0] ?? '').trimStart().length;
   return body.map((line) => line.slice(indent)).join('\n');
@@ -40,7 +40,7 @@ function scan(event: string): string {
   }
 }
 
-test('op een PR alleen de commits van die PR, met eigen config en zonder inline allows', (ctx) => {
+test('on a PR only the commits of that PR, with its own config and without inline allows', (ctx) => {
   ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
   const args = scan('pull_request');
 
@@ -51,7 +51,7 @@ test('op een PR alleen de commits van die PR, met eigen config en zonder inline 
 
 // test.each passes no test context: here the form with skipIf (tests-naar-vermogen AC-3, fallback).
 test.skipIf(vermogen('kooi').ontbreekt).each(['push', 'merge_group', 'workflow_dispatch'])(
-  'ci-bewijs/AC-4: bij %s alleen de geschiedenis van HEAD',
+  'ci-bewijs/AC-4: on %s only the history of HEAD',
   (event) => {
     const args = scan(event);
 
@@ -62,18 +62,18 @@ test.skipIf(vermogen('kooi').ontbreekt).each(['push', 'merge_group', 'workflow_d
   },
 );
 
-test('ci-bewijs/AC-4: elke regel met betterleaks git in de job heeft --log-opts', () => {
+test('ci-bewijs/AC-4: every line with betterleaks git in the job has --log-opts', () => {
   const regels = job.split('\n').filter((regel) => regel.includes('betterleaks git'));
 
   expect(regels.length).toBeGreaterThanOrEqual(2);
   expect(regels.filter((regel) => !regel.includes('--log-opts'))).toStrictEqual([]);
 });
 
-test('EVENT komt uit het event van de workflow, niet uit iets anders', () => {
+test('EVENT comes from the event of the workflow, not from anything else', () => {
   expect(job).toMatch(/env:\n\s+EVENT: \$\{\{ github\.event_name \}\}/);
 });
 
-test('de checkout haalt de hele geschiedenis op, zodat origin/main bestaat', () => {
+test('the checkout fetches the whole history, so that origin/main exists', () => {
   expect(job).toMatch(/fetch-depth: 0/);
   expect(job).toContain('name: secrets');
 });

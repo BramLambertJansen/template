@@ -94,33 +94,33 @@ const corpus = execFileSync('git', ['ls-files', '--', 'docs/**.md', '.claude/ski
   .split('\n')
   .filter((bestand) => bestand !== '');
 
-describe('cloud-netwerkvorm/AC-17 corpustoets: codeblokken in docs/** en .claude/skills/** tegen het rolhek', () => {
-  test('cloud-netwerkvorm/AC-17 het corpus is niet leeg en bevat skills en docs', () => {
+describe('cloud-netwerkvorm/AC-17 corpus test: code blocks in docs/** and .claude/skills/** against the role gate', () => {
+  test('cloud-netwerkvorm/AC-17 the corpus is not empty and holds skills and docs', () => {
     expect(corpus.some((bestand) => bestand.startsWith('.claude/skills/'))).toBe(true);
     expect(corpus.some((bestand) => bestand.startsWith('docs/operations/'))).toBe(true);
   });
 
-  test('cloud-netwerkvorm/AC-17 geen codeblok schrijft een vorm voor die het rolhek weigert', () => {
+  test('cloud-netwerkvorm/AC-17 no code block prescribes a form that the role gate refuses', () => {
     const fouten = corpus.flatMap((bestand) => meldingen(bestand, readFileSync(path.join(ROOT, bestand), 'utf8')));
     expect(fouten).toStrictEqual([]);
   });
 
-  test('cloud-netwerkvorm/AC-17 de toets vangt een geweigerde vorm, een commentaar en een pipe', () => {
+  test('cloud-netwerkvorm/AC-17 the test catches a refused form, a comment and a pipe', () => {
     const tekst = [
       '```bash',
       'git push -u origin HEAD',
-      'gh api user --jq .x    # uitleg',
+      'gh api user --jq .x    # explanation',
       'pnpm test:db | tail',
       '```',
     ].join('\n');
     expect(meldingen('x.md', tekst).map((melding) => melding.split(' → ')[0])).toStrictEqual([
       'x.md:2: git push -u origin HEAD',
-      'x.md:3: gh api user --jq .x    # uitleg',
+      'x.md:3: gh api user --jq .x    # explanation',
       'x.md:4: pnpm test:db | tail',
     ]);
   });
 
-  test('cloud-netwerkvorm/AC-17 een blok direct onder de markering telt niet, het volgende blok wel', () => {
+  test('cloud-netwerkvorm/AC-17 a block directly below the marker does not count, the next block does', () => {
     const tekst = [
       MARKERING,
       '',
@@ -137,10 +137,10 @@ describe('cloud-netwerkvorm/AC-17 corpustoets: codeblokken in docs/** en .claude
     ]);
   });
 
-  test('cloud-netwerkvorm/AC-17 markering met tekst ertussen telt niet; een ~~~-blok onder de markering wel', () => {
+  test('cloud-netwerkvorm/AC-17 marker with text in between does not count; a ~~~ block below the marker does', () => {
     const tekst = [
       MARKERING,
-      'Uitleg.',
+      'Explanation.',
       '```bash',
       'git push -u origin HEAD',
       '```',
@@ -154,8 +154,8 @@ describe('cloud-netwerkvorm/AC-17 corpustoets: codeblokken in docs/** en .claude
     ]);
   });
 
-  test('cloud-netwerkvorm/AC-17 toegestane vormen en afkortingen geven geen melding', () => {
-    const tekst = ['```bash', 'git push origin HEAD', 'git commit -F <bestand>', 'gh pr …', 'git push \\', '```'].join(
+  test('cloud-netwerkvorm/AC-17 allowed forms and abbreviations give no report', () => {
+    const tekst = ['```bash', 'git push origin HEAD', 'git commit -F <file>', 'gh pr …', 'git push \\', '```'].join(
       '\n',
     );
     expect(meldingen('x.md', tekst)).toStrictEqual([]);

@@ -14,10 +14,10 @@ const DOCUMENT_STATE_MODULE = ['../../rails/hooks/lib', 'document-state.mjs'].jo
 const SCRIPT = path.join(import.meta.dirname, '../../scripts/kit/check-roadmap.mjs');
 
 const SHA = 'a'.repeat(40);
-const GOEDGEKEURD = '---\nstatus: goedgekeurd\n---\n\n# Spec A\n\nEen spec zonder verwijzing.\n';
+const GOEDGEKEURD = '---\nstatus: goedgekeurd\n---\n\n# Spec A\n\nA spec without a reference.\n';
 
 function specMet(statusregel: string, extra = ''): string {
-  return `---\n${statusregel}\n---\n\n# Spec A\n\nEen spec zonder verwijzing.\n${extra}`;
+  return `---\n${statusregel}\n---\n\n# Spec A\n\nA spec without a reference.\n${extra}`;
 }
 
 interface Melding {
@@ -26,7 +26,7 @@ interface Melding {
 }
 
 function alsMeldingen(resultaat: unknown): Melding[] {
-  if (!Array.isArray(resultaat)) throw new Error('geen lijst van meldingen');
+  if (!Array.isArray(resultaat)) throw new Error('not a list of messages');
   const lijst: unknown[] = resultaat;
   return lijst.map((item) => {
     if (
@@ -38,7 +38,7 @@ function alsMeldingen(resultaat: unknown): Melding[] {
       typeof item.message === 'string'
     )
       return { key: item.key, message: item.message };
-    throw new Error('geen { key, message }');
+    throw new Error('not a { key, message }');
   });
 }
 
@@ -87,23 +87,23 @@ const STATUSREGELS: [regel: string, geldig: boolean, bestanden?: string[]][] = [
 
 // CHANGED (gebouwd-zonder-nummer/AC-1, ADR 0095): every status line `status: gebouwd` is build evidence, with or
 // without a comment; no input gives spec:bewijs any more.
-describe('mandate-follow-up/AC-10: elke gebouwd-regel is bewijs, geen invoer geeft spec:bewijs (gebouwd-zonder-nummer/AC-1)', () => {
+describe('mandate-follow-up/AC-10: every built line is evidence, no input gives spec:bewijs (gebouwd-zonder-nummer/AC-1)', () => {
   test.each(STATUSREGELS)('%s', async (regel, _geldig, bestanden = []) => {
     const keys = (await meldingen({ basis: GOEDGEKEURD, head: specMet(regel), bestanden })).map((m) => m.key);
     expect(keys).toStrictEqual([]);
   });
 
-  test('de melding spec:bewijs bestaat niet meer', async () => {
+  test('the message spec:bewijs no longer exists', async () => {
     const resultaat = await meldingen({ basis: GOEDGEKEURD, head: specMet('status: gebouwd') });
     expect(resultaat.map((m) => m.message)).toStrictEqual([]);
   });
 });
 
-describe('mandate-follow-up/AC-12: dezelfde parser als het rolhek (document-state.mjs)', () => {
+describe('mandate-follow-up/AC-12: the same parser as the role gate (document-state.mjs)', () => {
   // CHANGED (gebouwd-zonder-nummer/AC-1, ADR 0095): builtReference still reads only the old `# #<PR>` shape;
   // check:roadmap no longer demands it, so the outcome of check:roadmap no longer depends on builtReference.
   test.each(STATUSREGELS)(
-    'builtReference blijft de oude vorm lezen en check:roadmap meldt niets voor %s',
+    'builtReference keeps reading the old shape and check:roadmap reports nothing for %s',
     async (regel, geldig, bestanden = []) => {
       const tekst = specMet(regel);
       const reference = await roep(DOCUMENT_STATE_MODULE, 'builtReference', tekst);
@@ -113,7 +113,7 @@ describe('mandate-follow-up/AC-12: dezelfde parser als het rolhek (document-stat
     },
   );
 
-  test('een gebouwd-regel in de frontmatter én een tweede regel die met status: begint: geen melding', async () => {
+  test('a built line in the front matter and a second line that starts with status: no message', async () => {
     const tekst = specMet(`status: gebouwd # #130; gevalideerd: ${SHA}`, '\nstatus: voorstel\n');
     const keys = (await meldingen({ basis: GOEDGEKEURD, head: tekst })).map((m) => m.key);
     expect(keys).toStrictEqual([]);
@@ -121,34 +121,34 @@ describe('mandate-follow-up/AC-12: dezelfde parser als het rolhek (document-stat
 
   // CHANGED (ADR 0104, gebouwd-zonder-nummer/AC-24): check-roadmap reads the state from the shared AC coverage
   // (`acDekking`, rails/hooks/lib/ac-dekking.mjs) and no longer from `documentInfo` or `builtReference`.
-  test('check-roadmap.mjs heeft geen eigen statusparser en gebruikt acDekking', () => {
+  test('check-roadmap.mjs has no status parser of its own and uses acDekking', () => {
     const bron = readFileSync(SCRIPT, 'utf8');
     expect(bron).toContain('acDekking');
     expect(bron).not.toContain('documentInfo');
     expect(bron).not.toContain('builtReference');
     expectAbsent(bron, /\bstatus:/, {
       recognizes: ['status: gebouwd', 'const STATUS = /^status:\\s*(voorstel)/m'],
-      allows: ['// de status van de spec', 'eigenaarStatus'],
+      allows: ['// the status of the spec', 'eigenaarStatus'],
     });
     expect(bron).not.toContain('statusBewijs');
     expect(bron).not.toContain('roadmapBewijs');
   });
 
-  test('heeftBewijs en leesItems worden geëxporteerd (hergebruik door de B1-controle)', async () => {
+  test('heeftBewijs and leesItems are exported (reuse by the B1 check)', async () => {
     expect(typeof (await exportVan(ROADMAP_MODULE, 'heeftBewijs'))).toBe('function');
     expect(typeof (await exportVan(ROADMAP_MODULE, 'leesItems'))).toBe('function');
   });
 });
 
-describe('mandate-follow-up/AC-13: alleen de overgang wordt gecontroleerd', () => {
+describe('mandate-follow-up/AC-13: only the transition is checked', () => {
   const OUD = specMet('status: gebouwd # gebouwd in PR #51');
 
-  test('de basis was al gebouwd in een oude vorm en head wijzigt hem: geen melding', async () => {
-    const head = specMet('status: gebouwd # gebouwd in PR #51', '\nBewerkt.\n');
+  test('the base was already built in an old shape and head changes it: no message', async () => {
+    const head = specMet('status: gebouwd # gebouwd in PR #51', '\nEdited.\n');
     expect(await meldingen({ basis: OUD, head })).toStrictEqual([]);
   });
 
-  test('hernoemd, in de basis al gebouwd in een oude vorm: geen melding', async () => {
+  test('renamed, already built in an old shape in the base: no message', async () => {
     const resultaat = await meldingen({
       basis: OUD,
       head: OUD,
@@ -158,18 +158,18 @@ describe('mandate-follow-up/AC-13: alleen de overgang wordt gecontroleerd', () =
     expect(resultaat).toStrictEqual([]);
   });
 
-  test('de basis was gebouwd en head heeft twee statusregels (documentInfo wijst hem af): nog steeds geen melding', async () => {
+  test('the base was built and head has two status lines (documentInfo rejects it): still no message', async () => {
     const head = specMet('status: gebouwd # gebouwd in PR #51', '\nstatus: voorstel\n');
     expect(await meldingen({ basis: OUD, head })).toStrictEqual([]);
   });
 });
 
-describe('mandate-follow-up/AC-22: bewijs op een ingesprongen vervolgregel van het item van de taak', () => {
-  test('check:roadmap slaagt: item met (#130) op een nieuwe vervolgregel en een spec met geldige gebouwd-regel', async () => {
+describe('mandate-follow-up/AC-22: evidence on an indented continuation line of the item of the task', () => {
+  test('check:roadmap passes: item with (#130) on a new continuation line and a spec with a valid built line', async () => {
     const bestanden = ['docs/roadmap.md', 'docs/specs/a.md'];
-    const kop = '# Roadmap\n\n## Stuk\n\n';
-    const basisTekst = `${kop}- [ ] Taak: \`docs/specs/a.md\`\n`;
-    const headTekst = `${kop}- [x] Taak: \`docs/specs/a.md\`\n  (#130)\n`;
+    const kop = '# Roadmap\n\n## Part\n\n';
+    const basisTekst = `${kop}- [ ] Task: \`docs/specs/a.md\`\n`;
+    const headTekst = `${kop}- [x] Task: \`docs/specs/a.md\`\n  (#130)\n`;
     const spec = specMet(`status: gebouwd # #130; gevalideerd: ${SHA}`);
     const resultaat = await roep(ROADMAP_MODULE, 'roadmapMeldingen', {
       basis: {

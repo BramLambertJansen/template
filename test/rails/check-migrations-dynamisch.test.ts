@@ -19,20 +19,20 @@ function regel(naam: string, nummer: number, melding: string): string {
   return `db/migrations/${naam}:${String(nummer)}: ${melding}`;
 }
 
-test('migratiepoorten/AC-5: disable row level security in een execute-string van een do-blok faalt', () => {
+test('migratiepoorten/AC-5: disable row level security in an execute string of a do block fails', () => {
   expect(fixture('dynamisch-disable.sql')).toStrictEqual([regel('dynamisch-disable.sql', 3, UIT)]);
   // Green control: comments and harmless dynamic SQL do not count.
   expect(fixture('dynamisch-onschuldig.sql')).toStrictEqual([]);
 });
 
-test('migratiepoorten/AC-5: no force row level security in een execute format(...) faalt', () => {
+test('migratiepoorten/AC-5: no force row level security in an execute format(...) fails', () => {
   expect(fixture('dynamisch-no-force.sql')).toStrictEqual([regel('dynamisch-no-force.sql', 2, NOFORCE)]);
 });
 
-test('migratiepoorten/AC-5: disable row level security in een dollar-quoted execute faalt (regressiewacht)', () => {
+test('migratiepoorten/AC-5: disable row level security in a dollar-quoted execute fails (regression guard)', () => {
   expect(fixture('dynamisch-dollar.sql')).toStrictEqual([regel('dynamisch-dollar.sql', 2, UIT)]);
 });
 
-test('migratiepoorten/AC-5: bewuste fail-closed keuze, de tekst disable row level security in comment on faalt ook', () => {
+test('migratiepoorten/AC-5: a deliberate fail-closed choice, the text disable row level security in comment on fails too', () => {
   expect(fixture('commentaar-tekst-rls-uit.sql')).toStrictEqual([regel('commentaar-tekst-rls-uit.sql', 3, UIT)]);
 });

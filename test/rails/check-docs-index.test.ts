@@ -41,17 +41,17 @@ function repo(bestanden: Record<string, string>): string {
 
 const sleutels = (lijst: readonly { key: string }[]) => lijst.map(({ key }) => key);
 
-describe('gate-basis/AC-8: een niet-ASCII-pad in de index', { timeout: 60_000 }, () => {
+describe('gate-basis/AC-8: a non-ASCII path in the index', { timeout: 60_000 }, () => {
   const CAFE = 'docs/café.md';
   const bestanden = {
-    [CAFE]: '# Café\n\nTekst.\n',
-    'docs/a.md': '# A\n\nZie [het café](café.md).\n',
-    'README.md': '# Readme\n\nZie [café](docs/café.md).\n',
+    [CAFE]: '# Café\n\nText.\n',
+    'docs/a.md': '# A\n\nSee [the café](café.md).\n',
+    'README.md': '# Readme\n\nSee [café](docs/café.md).\n',
     // A path in backticks in an agent instruction counts as a reference: it must be in the list of tracked files.
-    'AGENTS.md': '# Agents\n\nZie `docs/café.md`.\n',
+    'AGENTS.md': '# Agents\n\nSee `docs/café.md`.\n',
   };
 
-  test('gate-basis/AC-8: een getrackt docs/café.md waarnaar een getrackt document linkt geeft geen dode link en geen ontbrekend pad', async () => {
+  test('gate-basis/AC-8: a tracked docs/café.md that a tracked document links to gives no dead link and no missing path', async () => {
     const dir = repo(bestanden);
     expect(git(dir, 'ls-files')).toContain('"docs/caf\\303\\251.md"');
     const violations = sleutels(await docsViolations(dir));
@@ -60,47 +60,47 @@ describe('gate-basis/AC-8: een niet-ASCII-pad in de index', { timeout: 60_000 },
     expect(violations.filter((key) => key.includes('café') || key.includes('\\303'))).toStrictEqual([]);
   });
 
-  test('gate-basis/AC-8: docsMeldingen werkt met hetzelfde pad zonder fout', async () => {
+  test('gate-basis/AC-8: docsMeldingen works with the same path without an error', async () => {
     const dir = repo(bestanden);
     await expect(docsMeldingen(dir)).resolves.toBeInstanceOf(Array);
   });
 
   // Without `-z` git quotes `docs/café.md` as "docs/caf\\303\\251.md": the path then falls outside all rules, also
   // those of the file itself. A dead link in the file must therefore be reported (evidence that it is read).
-  test('gate-basis/AC-8: een dode link in docs/café.md zelf wordt gemeld (het bestand telt mee voor alle regels)', async () => {
-    const dir = repo({ ...bestanden, [CAFE]: '# Café\n\nZie [weg](bestaat-niet.md).\n' });
+  test('gate-basis/AC-8: a dead link in docs/café.md itself is reported (the file counts for all rules)', async () => {
+    const dir = repo({ ...bestanden, [CAFE]: '# Café\n\nSee [gone](bestaat-niet.md).\n' });
     expect(sleutels(await docsViolations(dir))).toContain(`docs:${CAFE}:link:bestaat-niet.md`);
   });
 
-  test('gate-basis/AC-8: een link naar een pad dat echt ontbreekt blijft een dode link (controle op het rode geval)', async () => {
-    const dir = repo({ ...bestanden, 'docs/b.md': '# B\n\nZie [weg](bestaat-niet.md).\n' });
+  test('gate-basis/AC-8: a link to a path that is really missing stays a dead link (control of the red case)', async () => {
+    const dir = repo({ ...bestanden, 'docs/b.md': '# B\n\nSee [gone](bestaat-niet.md).\n' });
     const violations = sleutels(await docsViolations(dir));
     expect(violations).toContain('docs:docs/b.md:link:bestaat-niet.md');
     expect(violations.filter((key) => key.includes('café'))).toStrictEqual([]);
   });
 });
 
-describe('gate-basis/AC-9: een getrackt .md-bestand dat met rm is verwijderd', { timeout: 120_000 }, () => {
+describe('gate-basis/AC-9: a tracked .md file that was deleted with rm', { timeout: 120_000 }, () => {
   const WEG = 'docs/notities.md';
   const PAD = `docs:index-zonder-bestand:${WEG}`;
   const TEKST = `${WEG} is in the index but not on disk; git rm ${WEG} (delete) or git restore ${WEG} (restore)`;
 
   /** A template repo with origin/main and `docs/notities.md` tracked and committed, then deleted with `rm`. */
   function metVerwijderdeNotities(): string {
-    const dir = maakRepo({ register: [], extraBestanden: { [WEG]: '# Notities\n\nTekst.\n' } });
+    const dir = maakRepo({ register: [], extraBestanden: { [WEG]: '# Notes\n\nText.\n' } });
     expect(git(dir, 'ls-files', WEG)).toBe(WEG);
     rmSync(path.join(dir, WEG));
     expect(git(dir, 'status', '--porcelain')).toBe(`D ${WEG}`);
     return dir;
   }
 
-  test('gate-basis/AC-9: docsKrimp geeft precies één overtreding met de sleutel docs:index-zonder-bestand:<pad> en de strikte tekst', async () => {
+  test('gate-basis/AC-9: docsKrimp gives exactly one violation with the key docs:index-zonder-bestand:<pad> and the strict text', async () => {
     const dir = metVerwijderdeNotities();
     const krimp = await docsKrimp(dir);
     expect(krimp).toStrictEqual([{ key: PAD, message: TEKST }]);
   });
 
-  test('gate-basis/AC-9: docsViolations en docsMeldingen slaan het pad over zonder fout', async () => {
+  test('gate-basis/AC-9: docsViolations and docsMeldingen skip the path without an error', async () => {
     const dir = metVerwijderdeNotities();
     const violations = await docsViolations(dir);
     expect(sleutels(violations).filter((key) => key.includes(WEG))).toStrictEqual([]);
@@ -108,7 +108,7 @@ describe('gate-basis/AC-9: een getrackt .md-bestand dat met rm is verwijderd', {
     expect(meldingen.filter((regel) => regel.includes(WEG))).toStrictEqual([]);
   });
 
-  test('gate-basis/AC-9: pnpm ratchet eindigt niet in een exceptie en noemt het pad strikt, ook lokaal zonder GITHUB_ACTIONS', () => {
+  test('gate-basis/AC-9: pnpm ratchet does not end in an exception and names the path strictly, also locally without GITHUB_ACTIONS', () => {
     const dir = metVerwijderdeNotities();
     const r = spawnSync(process.execPath, [RATCHET], {
       cwd: dir,
@@ -122,7 +122,7 @@ describe('gate-basis/AC-9: een getrackt .md-bestand dat met rm is verwijderd', {
     expect(r.status).toBe(1);
   });
 
-  test('gate-basis/AC-9: na git rm (de index volgt de schijf) is er geen overtreding (controle op het rode geval)', async () => {
+  test('gate-basis/AC-9: after git rm (the index follows the disk) there is no violation (control of the red case)', async () => {
     const dir = metVerwijderdeNotities();
     git(dir, 'rm', '-q', '--cached', WEG);
     expect(sleutels(await docsKrimp(dir)).filter((key) => key.includes('index-zonder-bestand'))).toStrictEqual([]);

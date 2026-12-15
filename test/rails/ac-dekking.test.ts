@@ -47,16 +47,16 @@ interface AcDekkingModule {
 
 /** Loads rails/hooks/lib/ac-dekking.mjs; a missing module or function is a failed assertion, not an import error. */
 async function laad(): Promise<AcDekkingModule> {
-  expect(existsSync(MODULE), 'rails/hooks/lib/ac-dekking.mjs bestaat niet: de developer bouwt het (ADR 0104)').toBe(
+  expect(existsSync(MODULE), 'rails/hooks/lib/ac-dekking.mjs does not exist: the developer builds it (ADR 0104)').toBe(
     true,
   );
   const mod = unsafeCast<Record<string, unknown>>(
     await import(pathToFileURL(MODULE).href),
-    'dynamische import; de vorm staat in AcDekkingModule',
+    'dynamic import; the shape is in AcDekkingModule',
   );
   for (const naam of ['eigenaarStatus', 'gebouwdRegel', 'dekkingVanSpec', 'acDekking'])
-    expect(typeof mod[naam], `ac-dekking.mjs exporteert ${naam} niet`).toBe('function');
-  return unsafeCast<AcDekkingModule>(mod, 'vorm gecontroleerd hierboven');
+    expect(typeof mod[naam], `ac-dekking.mjs does not export ${naam}`).toBe('function');
+  return unsafeCast<AcDekkingModule>(mod, 'shape checked above');
 }
 
 function boom(files: Record<string, string>): Boom {
@@ -79,7 +79,7 @@ function specTekst(status: string, namespace: string, regels: string[]): string 
     '',
     '## Hergebruik en UX',
     '',
-    'Geen nieuwe UI.',
+    'No new UI.',
     '',
     '## Acceptatiecriteria',
     '',
@@ -88,17 +88,17 @@ function specTekst(status: string, namespace: string, regels: string[]): string 
   ].join('\n');
 }
 
-const ac = (namespace: string, n: number, tekst = 'Gegeven iets, dan iets.') =>
+const ac = (namespace: string, n: number, tekst = 'Given something, then something.') =>
   `- **${namespace}/AC-${String(n)}** — ${tekst}`;
-const testTekst = (...ids: string[]) => ids.map((id) => `test('${id}: doet iets', () => {});\n`).join('');
+const testTekst = (...ids: string[]) => ids.map((id) => `test('${id}: does something', () => {});\n`).join('');
 
 const specPad = (naam: string) => `docs/template/specs/${naam}.md`;
 
 // --- shared parts ----------------------------------------------------------------------------------------------------
 
-describe('rails/hooks/lib/ac-dekking.mjs: puur en gedeeld met check-docs', () => {
-  test('gebouwd-zonder-nummer/AC-16: de module importeert niets uit node:fs, node:child_process of scripts/kit', () => {
-    expect(existsSync(MODULE), 'rails/hooks/lib/ac-dekking.mjs bestaat niet').toBe(true);
+describe('rails/hooks/lib/ac-dekking.mjs: pure and shared with check-docs', () => {
+  test('gebouwd-zonder-nummer/AC-16: the module imports nothing from node:fs, node:child_process or scripts/kit', () => {
+    expect(existsSync(MODULE), 'rails/hooks/lib/ac-dekking.mjs does not exist').toBe(true);
     const bron = readFileSync(MODULE, 'utf8');
     const specificaties = [...bron.matchAll(/(?:from\s+|import\s*\(\s*|import\s+)['"]([^'"]+)['"]/g)].map(
       (treffer) => treffer[1] ?? '',
@@ -107,8 +107,8 @@ describe('rails/hooks/lib/ac-dekking.mjs: puur en gedeeld met check-docs', () =>
     expect(verboden).toStrictEqual([]);
   });
 
-  test('gebouwd-zonder-nummer/AC-16: TESTBESTAND, SPEC_BESTAND en heelWoord verhuizen en check-docs exporteert ze opnieuw', async () => {
-    const mod = unsafeCast<Record<string, unknown>>(await laad(), 'de module is geladen');
+  test('gebouwd-zonder-nummer/AC-16: TESTBESTAND, SPEC_BESTAND and heelWoord move and check-docs exports them again', async () => {
+    const mod = unsafeCast<Record<string, unknown>>(await laad(), 'the module is loaded');
     expect(mod['TESTBESTAND']).toBe(TESTBESTAND);
     expect(mod['SPEC_BESTAND']).toBe(SPEC_BESTAND);
     expect(mod['heelWoord']).toBe(heelWoord);
@@ -117,13 +117,13 @@ describe('rails/hooks/lib/ac-dekking.mjs: puur en gedeeld met check-docs', () =>
 
 // --- AC-5: the withdrawn form ----------------------------------------------------------------------------------------
 
-describe('AC-5: een AC in de vervallen-vorm staat niet in levend', () => {
-  const regels = (nummer: string, tekst = `Vervallen door ADR ${nummer} (reden). Was: Gegeven iets.`) => [
+describe('AC-5: an AC in the withdrawn form is not in levend', () => {
+  const regels = (nummer: string, tekst = `Vervallen door ADR ${nummer} (reason). Was: Given something.`) => [
     ac('v', 1),
     `- **v/AC-2** — ${tekst}`,
   ];
 
-  test('gebouwd-zonder-nummer/AC-5: een geaccepteerd ADR in de map naast de specmap, voor template en app', async () => {
+  test('gebouwd-zonder-nummer/AC-5: an accepted ADR in the directory next to the spec directory, for template and app', async () => {
     const { dekkingVanSpec } = await laad();
     const gevallen: [string, string][] = [
       ['docs/template/specs/v.md', 'docs/template/adr/0100-proces.md'],
@@ -140,16 +140,16 @@ describe('AC-5: een AC in de vervallen-vorm staat niet in levend', () => {
   });
 
   test.each([
-    ['een onbekend nummer', { [ADR_TEMPLATE]: adr('geaccepteerd') }, '0999'],
-    ['een ADR met status voorgesteld', { [ADR_TEMPLATE]: adr('voorgesteld') }, '0100'],
-    ['een ADR met status vervallen', { [ADR_TEMPLATE]: adr('vervallen') }, '0100'],
-    ['een ADR met status vervangen door NNNN', { [ADR_TEMPLATE]: adr('vervangen door 0101') }, '0100'],
+    ['an unknown number', { [ADR_TEMPLATE]: adr('geaccepteerd') }, '0999'],
+    ['an ADR with status proposed', { [ADR_TEMPLATE]: adr('voorgesteld') }, '0100'],
+    ['an ADR with status withdrawn', { [ADR_TEMPLATE]: adr('vervallen') }, '0100'],
+    ['an ADR with status superseded by NNNN', { [ADR_TEMPLATE]: adr('vervangen door 0101') }, '0100'],
     [
-      'een ADR in de verkeerde map (docs/adr voor een templatespec)',
+      'an ADR in the wrong directory (docs/adr for a template spec)',
       { 'docs/adr/0100-proces.md': adr('geaccepteerd') },
       '0100',
     ],
-  ])('gebouwd-zonder-nummer/AC-5: %s houdt de AC levend', async (_naam, adrs, nummer) => {
+  ])('gebouwd-zonder-nummer/AC-5: %s keeps the AC alive', async (_naam, adrs, nummer) => {
     const { dekkingVanSpec } = await laad();
     const file = specPad('v');
     const text = specTekst('goedgekeurd', 'v', regels(nummer));
@@ -158,14 +158,14 @@ describe('AC-5: een AC in de vervallen-vorm staat niet in levend', () => {
     expect(dekking.gebouwd).toStrictEqual([]);
   });
 
-  test('gebouwd-zonder-nummer/AC-5: "Vervallen door ADR" elders in de tekst dan direct na het streepje is geen vervallen-vorm', async () => {
+  test('gebouwd-zonder-nummer/AC-5: "Vervallen door ADR" elsewhere in the text than right after the dash is no withdrawn form', async () => {
     const { dekkingVanSpec } = await laad();
     const file = specPad('v');
     const elders = [
       ac('v', 1),
-      '- **v/AC-2** — Gegeven iets. Vervallen door ADR 0100 (te laat).',
+      '- **v/AC-2** — Given something. Vervallen door ADR 0100 (too late).',
       '- **v/AC-3** — **Vervallen door ADR 0100**',
-      '  - **v/AC-4** — Vervallen door ADR 0100 (ingesprongen is geen item).',
+      '  - **v/AC-4** — Vervallen door ADR 0100 (indented is no item).',
     ];
     const text = specTekst('goedgekeurd', 'v', elders);
     const dekking = dekkingVanSpec({ file, text }, boom({ [file]: text, [ADR_TEMPLATE]: adr('geaccepteerd') }));
@@ -194,7 +194,7 @@ describe('AC-16: acDekking per spec', () => {
     ),
   });
 
-  test('gebouwd-zonder-nummer/AC-16: goedgekeurd met een test voor elk, een deel of geen levend AC: gebouwd n/n, deels n/m, niet 0/m', async () => {
+  test('gebouwd-zonder-nummer/AC-16: approved with a test for every, some or no live AC: gebouwd n/n, deels n/m, niet 0/m', async () => {
     const { acDekking } = await laad();
     const kaart = acDekking(boom(bomen()));
     expect(kaart.get(specPad('vol'))).toMatchObject({
@@ -207,7 +207,7 @@ describe('AC-16: acDekking per spec', () => {
     expect(kaart.get(specPad('leeg'))).toMatchObject({ stand: 'niet', gebouwd: [], levend: ['AC-1', 'AC-2'] });
   });
 
-  test('gebouwd-zonder-nummer/AC-16: voorstel en vervallen met tests voor elk AC: stand niet, dezelfde gebouwd en levend als bij goedgekeurd', async () => {
+  test('gebouwd-zonder-nummer/AC-16: proposed and withdrawn with tests for every AC: stand niet, the same gebouwd and levend as with approved', async () => {
     const { acDekking } = await laad();
     const kaart = acDekking(boom(bomen()));
     for (const naam of ['voorstel', 'verval'])
@@ -220,11 +220,11 @@ describe('AC-16: acDekking per spec', () => {
     expect(kaart.get(specPad('verval'))?.eigenaar).toBe('vervallen');
   });
 
-  test("gebouwd-zonder-nummer/AC-16: goedgekeurd zonder AC's of met alleen vervallen AC's: stand niet, 0/0 (OV-9)", async () => {
+  test('gebouwd-zonder-nummer/AC-16: approved without ACs or with only withdrawn ACs: stand niet, 0/0 (OV-9)', async () => {
     const { acDekking } = await laad();
     const vervallen = [
-      '- **alle/AC-1** — Vervallen door ADR 0100 (reden). Was: een.',
-      '- **alle/AC-2** — Vervallen door ADR 0100 (reden). Was: twee.',
+      '- **alle/AC-1** — Vervallen door ADR 0100 (reason). Was: one.',
+      '- **alle/AC-2** — Vervallen door ADR 0100 (reason). Was: two.',
     ];
     const kaart = acDekking(
       boom({
@@ -238,7 +238,7 @@ describe('AC-16: acDekking per spec', () => {
       expect(kaart.get(specPad(naam)), naam).toMatchObject({ stand: 'niet', gebouwd: [], levend: [] });
   });
 
-  test('gebouwd-zonder-nummer/AC-16: acDekking neemt alleen specbestanden en geen _-bestanden of andere mappen', async () => {
+  test('gebouwd-zonder-nummer/AC-16: acDekking takes only spec files and no _ files or other directories', async () => {
     const { acDekking } = await laad();
     const kaart = acDekking(
       boom({
@@ -250,7 +250,7 @@ describe('AC-16: acDekking per spec', () => {
     expect([...kaart.keys()]).toStrictEqual([specPad('echt')]);
   });
 
-  test('gebouwd-zonder-nummer/AC-16: een testbestand telt met <namespace>/AC-n of <specnaam>/AC-n als heel woord; los AC-n, andere/<namespace>/AC-n en een niet-testbestand niet', async () => {
+  test('gebouwd-zonder-nummer/AC-16: a test file counts with <namespace>/AC-n or <specnaam>/AC-n as a whole word; a loose AC-n, andere/<namespace>/AC-n and a non-test file do not', async () => {
     const { acDekking } = await laad();
     const regels = [ac('mijn', 1), ac('mijn', 2), ac('mijn', 3), ac('mijn', 4), ac('mijn', 5)];
     const kaart = acDekking(
@@ -258,14 +258,14 @@ describe('AC-16: acDekking per spec', () => {
         'docs/template/specs/mijn-spec.md': specTekst('goedgekeurd', 'mijn', [
           ...regels,
           '',
-          'Zie ook andere-spec/AC-7 voor het vervolg.',
+          'See also andere-spec/AC-7 for the follow-up.',
         ]),
         'test/namespace.test.ts': testTekst('mijn/AC-1'),
         'test/specnaam.test.ts': testTekst('mijn-spec/AC-2'),
         'test/los.test.ts':
-          "test('AC-3: los id met mijn en mijn-spec ernaast', () => {});\n// andere/mijn/AC-3\n// x.mijn/AC-3\n",
-        'src/notitie.ts': '// mijn/AC-4 staat alleen in een niet-testbestand\n',
-        'docs/notitie.md': 'mijn/AC-4 en mijn-spec/AC-4\n',
+          "test('AC-3: loose id with mijn and mijn-spec next to it', () => {});\n// andere/mijn/AC-3\n// x.mijn/AC-3\n",
+        'src/notitie.ts': '// mijn/AC-4 is only in a non-test file\n',
+        'docs/notitie.md': 'mijn/AC-4 and mijn-spec/AC-4\n',
         'test/lang.test.ts': testTekst('mijn/AC-50'),
       }),
     );
@@ -276,15 +276,15 @@ describe('AC-16: acDekking per spec', () => {
     });
   });
 
-  test('gebouwd-zonder-nummer/AC-16: een kruisverwijzing andere-spec/AC-n is geen eigen AC, en een test ervoor dekt de andere spec', async () => {
+  test('gebouwd-zonder-nummer/AC-16: a cross-reference andere-spec/AC-n is no own AC, and a test for it covers the other spec', async () => {
     const { acDekking } = await laad();
     const kaart = acDekking(
       boom({
         [specPad('eigen')]: specTekst('goedgekeurd', 'eigen', [
           ac('eigen', 1),
-          '- **andere/AC-7** — Kruisverwijzing, geen eigen AC.',
+          '- **andere/AC-7** — Cross-reference, no own AC.',
           '',
-          'Zie `andere-spec/AC-7`.',
+          'See `andere-spec/AC-7`.',
         ]),
         [specPad('andere-spec')]: specTekst('goedgekeurd', 'andere', [ac('andere', 7)]),
         'test/x.test.ts': testTekst('eigen/AC-1', 'andere-spec/AC-7'),
@@ -294,7 +294,7 @@ describe('AC-16: acDekking per spec', () => {
     expect(kaart.get(specPad('andere-spec'))).toMatchObject({ stand: 'gebouwd', gebouwd: ['AC-7'], levend: ['AC-7'] });
   });
 
-  test('gebouwd-zonder-nummer/AC-16: AC-ids staan numeriek oplopend, ook bij AC-10 en hoger', async () => {
+  test('gebouwd-zonder-nummer/AC-16: AC ids are in ascending numeric order, also at AC-10 and higher', async () => {
     const { acDekking } = await laad();
     const kaart = acDekking(
       boom({
@@ -312,28 +312,28 @@ describe('AC-16: acDekking per spec', () => {
 
 // --- AC-17: gebouwd is an old form of goedgekeurd --------------------------------------------------------------------
 
-describe('AC-17: een bestaande status: gebouwd leest als goedgekeurd', () => {
-  const REGELS = ['status: gebouwd', 'status: gebouwd # #12', 'status: gebouwd # ander commentaar'];
+describe('AC-17: an existing status: gebouwd reads as goedgekeurd', () => {
+  const REGELS = ['status: gebouwd', 'status: gebouwd # #12', 'status: gebouwd # another comment'];
 
-  test.each(REGELS)('gebouwd-zonder-nummer/AC-17: eigenaarStatus en gebouwdRegel lezen "%s"', async (regel) => {
+  test.each(REGELS)('gebouwd-zonder-nummer/AC-17: eigenaarStatus and gebouwdRegel read "%s"', async (regel) => {
     const { eigenaarStatus, gebouwdRegel } = await laad();
     const tekst = `---\n${regel}\nnamespace: x\n---\n\n# X\n`;
     expect(eigenaarStatus(tekst)).toBe('goedgekeurd');
     expect(gebouwdRegel(tekst)).toBe(regel);
   });
 
-  test('gebouwd-zonder-nummer/AC-17: eigenaarStatus houdt de drie eigenaarstatussen, gebouwdRegel is dan null', async () => {
+  test('gebouwd-zonder-nummer/AC-17: eigenaarStatus keeps the three owner statuses, gebouwdRegel is then null', async () => {
     const { eigenaarStatus, gebouwdRegel } = await laad();
     for (const status of ['voorstel', 'goedgekeurd', 'vervallen', 'goedgekeurd # #12']) {
       const tekst = `---\nstatus: ${status}\nnamespace: x\n---\n\n# X\n`;
       expect(eigenaarStatus(tekst), status).toBe(status.split(' ')[0]);
       expect(gebouwdRegel(tekst), status).toBeNull();
     }
-    expect(eigenaarStatus('# Zonder kop\n')).toBeUndefined();
+    expect(eigenaarStatus('# Without a header\n')).toBeUndefined();
   });
 
   test.each(['docs/specs/demo.md', 'docs/template/specs/demo.md'])(
-    'gebouwd-zonder-nummer/AC-17: documentInfo geeft %s met een oude gebouwd-regel de status goedgekeurd',
+    'gebouwd-zonder-nummer/AC-17: documentInfo gives %s with an old built line the status goedgekeurd',
     (file) => {
       for (const regel of REGELS) {
         const tekst = `---\n${regel}\nnamespace: demo\n---\n\n# Demo\n`;
@@ -342,12 +342,12 @@ describe('AC-17: een bestaande status: gebouwd leest als goedgekeurd', () => {
     },
   );
 
-  test('gebouwd-zonder-nummer/AC-17: het merkteken (nog niet gebouwd) verandert de afleiding niet: met test gebouwd, zonder niet', async () => {
+  test('gebouwd-zonder-nummer/AC-17: the marker (not yet built) does not change the derivation: with a test built, without not', async () => {
     const { dekkingVanSpec } = await laad();
     const file = specPad('m');
     const text = specTekst('gebouwd # #12', 'm', [
       ac('m', 1),
-      '- **m/AC-2** (nog niet gebouwd) — Gegeven meer, dan meer.',
+      '- **m/AC-2** (nog niet gebouwd) — Given more, then more.',
     ]);
     const met = dekkingVanSpec({ file, text }, boom({ [file]: text, 'test/m.test.ts': testTekst('m/AC-1', 'm/AC-2') }));
     expect(met).toMatchObject({
@@ -360,14 +360,14 @@ describe('AC-17: een bestaande status: gebouwd leest als goedgekeurd', () => {
     expect(zonder).toMatchObject({ stand: 'deels', gebouwd: ['AC-1'], levend: ['AC-1', 'AC-2'] });
   });
 
-  test('gebouwd-zonder-nummer/AC-17: check:docs leest de oude regel als goedgekeurd: zonder tests geen dood-padmelding, met volle dekking wel', async () => {
+  test('gebouwd-zonder-nummer/AC-17: check:docs reads the old line as approved: without tests no dead-path message, with full coverage there is one', async () => {
     for (const map of ['docs/specs', 'docs/template/specs']) {
       const file = `${map}/oud.md`;
-      const tekst = specTekst('gebouwd # #12', 'oud', [ac('oud', 1), '', 'Zie `scripts/kit/weg.mjs`.']);
+      const tekst = specTekst('gebouwd # #12', 'oud', [ac('oud', 1), '', 'See `scripts/kit/weg.mjs`.']);
       const zonderTest = await doodPaden({ [file]: tekst });
-      expect(zonderTest, `${file} zonder test`).toStrictEqual([]);
+      expect(zonderTest, `${file} without a test`).toStrictEqual([]);
       const metTest = await doodPaden({ [file]: tekst, 'test/oud.test.ts': testTekst('oud/AC-1') });
-      expect(metTest, `${file} met test`).toStrictEqual([`docs:${file}:dood-pad:scripts/kit/weg.mjs`]);
+      expect(metTest, `${file} with a test`).toStrictEqual([`docs:${file}:dood-pad:scripts/kit/weg.mjs`]);
     }
   });
 });
@@ -408,100 +408,100 @@ function metProza(prozaRegels: string[], status = 'goedgekeurd', extra: Record<s
   return { [DEMO]: specTekst(status, 'demo', [ac('demo', 1), '', ...prozaRegels]), ...extra };
 }
 
-describe('AC-6 (herschreven): de markeringen (vervallen), (nieuw) en (voorbeeld) bij een spec met een gebouwd AC', () => {
+describe('AC-6 (rewritten): the markers (vervallen), (nieuw) and (voorbeeld) for a spec with a built AC', () => {
   test.each(['(vervallen)', '(nieuw)', '(voorbeeld)'])(
-    'gebouwd-zonder-nummer/AC-6: %s direct achter het pad, ook na witruimte of één regeleinde: geen melding',
+    'gebouwd-zonder-nummer/AC-6: %s right after the path, also after whitespace or one line break: no message',
     async (markering) => {
       // Control: without the marker the check does report (the spec has a built AC).
-      expect(await doodPaden(metProza([`Zie \`${DOOD}\`.`]))).toStrictEqual([DOOD_KEY]);
+      expect(await doodPaden(metProza([`See \`${DOOD}\`.`]))).toStrictEqual([DOOD_KEY]);
       for (const vorm of [`\`${DOOD}\` ${markering}.`, `\`${DOOD}\`\t${markering}.`, `\`${DOOD}\`\n  ${markering}.`])
-        expect(await doodPaden(metProza([`Zie ${vorm}`])), JSON.stringify(vorm)).toStrictEqual([]);
+        expect(await doodPaden(metProza([`See ${vorm}`])), JSON.stringify(vorm)).toStrictEqual([]);
     },
   );
 
-  test('gebouwd-zonder-nummer/AC-6: met een ander woord ertussen, of een lege regel ertussen, wel een melding', async () => {
+  test('gebouwd-zonder-nummer/AC-6: with another word in between, or an empty line in between, there is a message', async () => {
     const vormen = [
       `\`${DOOD}\` is (vervallen).`,
-      `\`${DOOD}\` nog (nieuw)`,
+      `\`${DOOD}\` still (nieuw)`,
       `\`${DOOD}\`\n\n(vervallen)`,
-      `\`${DOOD}\` (anders)`,
+      `\`${DOOD}\` (other)`,
     ];
     for (const vorm of vormen)
-      expect(await doodPaden(metProza([`Zie ${vorm}`])), JSON.stringify(vorm)).toStrictEqual([DOOD_KEY]);
+      expect(await doodPaden(metProza([`See ${vorm}`])), JSON.stringify(vorm)).toStrictEqual([DOOD_KEY]);
   });
 
-  test('gebouwd-zonder-nummer/AC-6: de melding noemt het pad en de eis van een markering', async () => {
-    const violations = await docsViolations(repo(metProza([`Zie \`${DOOD}\`.`])));
+  test('gebouwd-zonder-nummer/AC-6: the message names the path and the demand for a marker', async () => {
+    const violations = await docsViolations(repo(metProza([`See \`${DOOD}\`.`])));
     const melding = violations.find(({ key }) => key === DOOD_KEY);
-    expect(melding, 'een melding voor het dode pad').toBeDefined();
+    expect(melding, 'a message for the dead path').toBeDefined();
     expect(melding?.message).toContain(DOOD);
     expect(melding?.message).toContain('(new)');
   });
 });
 
-describe('AC-22: regel 14 toetst elke spec met minstens één gebouwd AC, behalve het lijstitem van een niet-gebouwd AC', () => {
+describe('AC-22: rule 14 checks every spec with at least one built AC, except the list item of an unbuilt AC', () => {
   const tweeAcs = (extra: string[]) => ({
     [DEMO]: specTekst('goedgekeurd', 'demo', [ac('demo', 1), ...extra]),
     ...TEST_DEMO,
   });
 
-  test('gebouwd-zonder-nummer/AC-22: een dood pad buiten het lijstitem van een niet-gebouwd AC wordt gemeld, ook bij een deels gebouwde spec', async () => {
+  test('gebouwd-zonder-nummer/AC-22: a dead path outside the list item of an unbuilt AC is reported, also for a partly built spec', async () => {
     const deels = {
-      [DEMO]: specTekst('goedgekeurd', 'demo', [ac('demo', 1), ac('demo', 2), '', `Zie \`${DOOD}\`.`]),
+      [DEMO]: specTekst('goedgekeurd', 'demo', [ac('demo', 1), ac('demo', 2), '', `See \`${DOOD}\`.`]),
       ...TEST_DEMO,
     };
     expect(await doodPaden(deels)).toStrictEqual([DOOD_KEY]);
-    expect(await doodPaden(metProza([`Zie \`${DOOD}\`.`]))).toStrictEqual([DOOD_KEY]);
+    expect(await doodPaden(metProza([`See \`${DOOD}\`.`]))).toStrictEqual([DOOD_KEY]);
   });
 
-  test('gebouwd-zonder-nummer/AC-22: een dood pad in een gebouwd AC-item zelf wordt gemeld', async () => {
+  test('gebouwd-zonder-nummer/AC-22: a dead path in a built AC item itself is reported', async () => {
     const bestanden = {
-      [DEMO]: specTekst('goedgekeurd', 'demo', [ac('demo', 1, `Gegeven \`${DOOD}\`, dan iets.`), ac('demo', 2)]),
+      [DEMO]: specTekst('goedgekeurd', 'demo', [ac('demo', 1, `Given \`${DOOD}\`, then something.`), ac('demo', 2)]),
       ...TEST_DEMO,
     };
     expect(await doodPaden(bestanden)).toStrictEqual([DOOD_KEY]);
   });
 
-  test('gebouwd-zonder-nummer/AC-22: een pad binnen het lijstitem van een niet-gebouwd AC geeft geen melding (ook op een vervolgregel en in een ingesprongen sub-bullet)', async () => {
+  test('gebouwd-zonder-nummer/AC-22: a path inside the list item of an unbuilt AC gives no message (also on a continuation line and in an indented sub-bullet)', async () => {
     const item = [
-      ac('demo', 2, `De check meldt \`${DOOD}\` en`),
-      `  \`test/weg.test.ts\` bewijst het:`,
-      `  - \`src/weg.ts\` geeft exit 1;`,
+      ac('demo', 2, `The check reports \`${DOOD}\` and`),
+      `  \`test/weg.test.ts\` proves it:`,
+      `  - \`src/weg.ts\` gives exit 1;`,
     ];
     expect(await doodPaden(tweeAcs(item))).toStrictEqual([]);
     // Control: the same paths after the end of the item (empty line) do count.
-    const na = tweeAcs([ac('demo', 2), '', `Daarna \`${DOOD}\`.`]);
+    const na = tweeAcs([ac('demo', 2), '', `Then \`${DOOD}\`.`]);
     expect(await doodPaden(na)).toStrictEqual([DOOD_KEY]);
   });
 
-  test('gebouwd-zonder-nummer/AC-22: het item van een niet-gebouwd AC eindigt bij een lege regel of een regel met - of #', async () => {
-    const volgendItem = [ac('demo', 2, 'Zonder test.'), `- Los punt met \`${DOOD}\`.`];
-    const metKop = [ac('demo', 2, 'Zonder test.'), `# Kop met \`${DOOD}\``];
+  test('gebouwd-zonder-nummer/AC-22: the item of an unbuilt AC ends at an empty line or a line with - or #', async () => {
+    const volgendItem = [ac('demo', 2, 'Without a test.'), `- Loose point with \`${DOOD}\`.`];
+    const metKop = [ac('demo', 2, 'Without a test.'), `# Heading with \`${DOOD}\``];
     expect(await doodPaden(tweeAcs(volgendItem))).toStrictEqual([DOOD_KEY]);
     expect(await doodPaden(tweeAcs(metKop))).toStrictEqual([DOOD_KEY]);
   });
 
-  test('gebouwd-zonder-nummer/AC-22: een spec met stand niet toetst de dood-padcheck niet (zonder tests, voorstel of vervallen)', async () => {
+  test('gebouwd-zonder-nummer/AC-22: a spec with stand niet does not run the dead-path check (without tests, proposed or withdrawn)', async () => {
     // Control: the same text with a built AC does report.
-    expect(await doodPaden(metProza([`Zie \`${DOOD}\`.`]))).toStrictEqual([DOOD_KEY]);
-    expect(await doodPaden(metProza([`Zie \`${DOOD}\`.`], 'goedgekeurd', {}))).toStrictEqual([]);
-    expect(await doodPaden(metProza([`Zie \`${DOOD}\`.`], 'voorstel'))).toStrictEqual([]);
-    expect(await doodPaden(metProza([`Zie \`${DOOD}\`.`], 'vervallen'))).toStrictEqual([]);
+    expect(await doodPaden(metProza([`See \`${DOOD}\`.`]))).toStrictEqual([DOOD_KEY]);
+    expect(await doodPaden(metProza([`See \`${DOOD}\`.`], 'goedgekeurd', {}))).toStrictEqual([]);
+    expect(await doodPaden(metProza([`See \`${DOOD}\`.`], 'voorstel'))).toStrictEqual([]);
+    expect(await doodPaden(metProza([`See \`${DOOD}\`.`], 'vervallen'))).toStrictEqual([]);
   });
 });
 
-describe('AC-23: regel 7 (:vorm) toetst "Kopieer de vorm van" zolang de spec niet volledig gebouwd is', () => {
+describe('AC-23: rule 7 (:vorm) checks "Kopieer de vorm van" as long as the spec is not fully built', () => {
   const VORM_KEY = `docs:${DEMO}:vorm`;
   const metVorm = (status: string, regels: string[], tests: Record<string, string> = TEST_DEMO) => ({
     [DEMO]: specTekst(status, 'demo', regels).replace(
       '## Hergebruik en UX',
-      `## Kopieer de vorm van\n\n- \`scripts/kit/bestaat.mjs\`\n- \`${DOOD}\` (bestaat nog niet)\n\n## Hergebruik en UX`,
+      `## Kopieer de vorm van\n\n- \`scripts/kit/bestaat.mjs\`\n- \`${DOOD}\` (does not exist yet)\n\n## Hergebruik en UX`,
     ),
     ...tests,
   });
   const vorm = (bestanden: Record<string, string>) => sleutels(bestanden, ':vorm');
 
-  test('gebouwd-zonder-nummer/AC-23: gemeld bij voorstel en goedgekeurd met stand niet of deels, niet bij stand gebouwd (ook een oude gebouwd-regel met volledige dekking) of vervallen', async () => {
+  test('gebouwd-zonder-nummer/AC-23: reported for proposed and approved with stand niet or deels, not for stand gebouwd (also an old built line with full coverage) or withdrawn', async () => {
     // Reported for voorstel and for goedgekeurd with state niet or deels.
     expect(await vorm(metVorm('voorstel', [ac('demo', 1)]))).toStrictEqual([VORM_KEY]);
     expect(await vorm(metVorm('goedgekeurd', [ac('demo', 1)], {}))).toStrictEqual([VORM_KEY]);
@@ -513,7 +513,7 @@ describe('AC-23: regel 7 (:vorm) toetst "Kopieer de vorm van" zolang de spec nie
     expect(await vorm(metVorm('vervallen', [ac('demo', 1)]))).toStrictEqual([]);
   });
 
-  test('gebouwd-zonder-nummer/AC-23: een oude gebouwd-regel zonder volledige dekking telt als goedgekeurd met stand niet of deels: gemeld', async () => {
+  test('gebouwd-zonder-nummer/AC-23: an old built line without full coverage counts as approved with stand niet or deels: reported', async () => {
     expect(await vorm(metVorm('gebouwd # #12', [ac('demo', 1)], {}))).toStrictEqual([VORM_KEY]);
     expect(await vorm(metVorm('gebouwd', [ac('demo', 1), ac('demo', 2)]))).toStrictEqual([VORM_KEY]);
   });
@@ -521,7 +521,7 @@ describe('AC-23: regel 7 (:vorm) toetst "Kopieer de vorm van" zolang de spec nie
 
 // --- AC-25: facts specs ----------------------------------------------------------------------------------------------
 
-describe('AC-25: feiten specs toont de afgeleide stand', () => {
+describe('AC-25: feiten specs shows the derived state', () => {
   const MAP = 'docs/template/specs';
   const bestanden: Record<string, string> = {
     [`${MAP}/a.md`]: specTekst('goedgekeurd', 'a', [ac('a', 1), ac('a', 2)]),
@@ -540,12 +540,12 @@ describe('AC-25: feiten specs toont de afgeleide stand', () => {
   });
 
   function rij(uit: unknown, spec: string): unknown {
-    expect(Array.isArray(uit), 'specs() geeft een lijst').toBe(true);
+    expect(Array.isArray(uit), 'specs() gives a list').toBe(true);
     const lijst: unknown[] = Array.isArray(uit) ? uit : [];
     return lijst.find((item) => typeof item === 'object' && item !== null && Reflect.get(item, 'spec') === spec);
   }
 
-  test('gebouwd-zonder-nummer/AC-25: specs(lezer, map) geeft per spec { spec, status, stand, gebouwd, levend } met tellingen', () => {
+  test('gebouwd-zonder-nummer/AC-25: specs(lezer, map) gives per spec { spec, status, stand, gebouwd, levend } with counts', () => {
     const uit: unknown = specs(lezerMet(true), MAP);
     expect(rij(uit, 'a.md')).toStrictEqual({
       spec: 'a.md',
@@ -579,13 +579,13 @@ describe('AC-25: feiten specs toont de afgeleide stand', () => {
     expect(rij(uit, 'f.md')).toStrictEqual({ spec: 'f.md', status: 'vervallen', stand: 'niet', gebouwd: 0, levend: 1 });
   });
 
-  test('gebouwd-zonder-nummer/AC-25: een lezer zonder boom geeft elke spec lege gebouwd en stand niet', () => {
+  test('gebouwd-zonder-nummer/AC-25: a reader without a tree gives every spec an empty gebouwd and stand niet', () => {
     const uit: unknown = specs(lezerMet(false), MAP);
     for (const naam of namen) expect(rij(uit, naam), naam).toMatchObject({ stand: 'niet', gebouwd: 0 });
     expect(rij(uit, 'a.md')).toMatchObject({ status: 'goedgekeurd' });
   });
 
-  test('gebouwd-zonder-nummer/AC-25: de standaardlijst toont geen spec met stand gebouwd en de telregel telt per stand; --alle toont alles', () => {
+  test('gebouwd-zonder-nummer/AC-25: the default list shows no spec with stand gebouwd and the count line counts per state; --alle shows everything', () => {
     const standaard: unknown = lezerSecties(lezerMet(true), { alle: false }).specs();
     expect(standaard).toMatchObject({
       'docs/template/specs/': [
@@ -609,7 +609,7 @@ describe('AC-25: feiten specs toont de afgeleide stand', () => {
 
 // --- AC-30: AC ids with one lowercase letter suffix (`AC-5b`) ------------------------------------------------------------
 
-const acRaw = (namespace: string, id: string, tekst = 'Gegeven iets, dan iets.') =>
+const acRaw = (namespace: string, id: string, tekst = 'Given something, then something.') =>
   `- **${namespace}/${id}** — ${tekst}`;
 const SUFFIX_ACS = [ac('n', 1), acRaw('n', 'AC-5'), acRaw('n', 'AC-5b'), ac('n', 10)];
 
@@ -647,7 +647,7 @@ describe('AC-30: an AC id with a letter suffix is one id', () => {
     const file = specPad('thema-spec');
     const text = specTekst('goedgekeurd', 'app-thema', [ac('app-thema', 5), acRaw('app-thema', 'AC-5b')]);
     const e2e =
-      "test('app-thema/AC-5b: met --density-control 2rem en --density-focus-ring 1px is Button 44 px hoog', async () => {});\n";
+      "test('app-thema/AC-5b: with --density-control 2rem and --density-focus-ring 1px Button is 44 px high', async () => {});\n";
     const dekking = dekkingVanSpec({ file, text }, boom({ [file]: text, 'e2e/app-thema.spec.ts': e2e }));
     expect(dekking.levend).toStrictEqual(['AC-5', 'AC-5b']);
     expect(dekking.gebouwd).toStrictEqual(['AC-5b']);
@@ -657,7 +657,7 @@ describe('AC-30: an AC id with a letter suffix is one id', () => {
     const { dekkingVanSpec } = await laad();
     const text = specTekst('goedgekeurd', 'v', [
       ac('v', 1),
-      acRaw('v', 'AC-5b', 'Vervallen door ADR 0100 (reden). Was: Gegeven iets.'),
+      acRaw('v', 'AC-5b', 'Vervallen door ADR 0100 (reason). Was: Given something.'),
     ]);
     const tree = boom({
       [specPad('v')]: text,
@@ -705,14 +705,14 @@ describe('AC-30: an AC id with a letter suffix is one id', () => {
       '',
       '## Acceptatiecriteria',
       '',
-      acRaw('xn', 'AC-5b', 'Alleen aanmaken.'),
+      acRaw('xn', 'AC-5b', 'Only create.'),
       '',
     ].join('\n');
-    expect(acItem(specTxt, 'xn/AC-5b')).toContain('Alleen aanmaken.');
-    const bouwt = "test('xn/AC-5b: doet iets', () => {});\n";
+    expect(acItem(specTxt, 'xn/AC-5b')).toContain('Only create.');
+    const bouwt = "test('xn/AC-5b: does something', () => {});\n";
     const bestand = 'docs/template/specs/x.md';
     const basis = boom({ [bestand]: specTxt, 'test/x.test.ts': bouwt });
-    const nu = boom({ [bestand]: specTxt, 'test/x.test.ts': `// GEWIJZIGD (xn/AC-5b): ook bijwerken.\n${bouwt}` });
+    const nu = boom({ [bestand]: specTxt, 'test/x.test.ts': `// GEWIJZIGD (xn/AC-5b): also update.\n${bouwt}` });
     expect(acTekstViolations({ basis, nu, hernoemd: {} }).map((violation) => violation.key)).toStrictEqual([
       'docs:ac-tekst:x:AC-5b',
     ]);

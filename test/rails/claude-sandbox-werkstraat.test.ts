@@ -21,7 +21,7 @@ const boundaries = section(
 );
 
 // claude-sandbox-werkstraat/AC-7: mandatory sandbox and existing permission boundaries stay set.
-test('sandbox voert gewone Bash expliciet automatisch uit binnen de bestaande verplichte grens', () => {
+test('sandbox runs ordinary Bash explicitly automatically within the existing mandatory boundary', () => {
   expect(sandbox['autoAllowBashIfSandboxed']).toBe(true);
   expect(sandbox['enabled']).toBe(true);
   expect(sandbox['failIfUnavailable']).toBe(true);
@@ -33,25 +33,25 @@ test('sandbox voert gewone Bash expliciet automatisch uit binnen de bestaande ve
 // claude-sandbox-werkstraat/AC-3 and claude-sandbox-werkstraat/AC-4 (config part): targeted Git permissions.
 // This runs no native commit, pre-push or GitHub command; that evidence belongs separately in the PR.
 test.each(['Bash(git add *)', 'Bash(git commit *)', 'Bash(git push origin HEAD)'])(
-  'gerichte gewone werkopdracht krijgt toestemming: %s',
+  'targeted ordinary work command gets permission: %s',
   (rule) => {
     expect(allow).toContain(rule);
   },
 );
 
-test.each(['create', 'view', 'list', 'diff', 'checks'])('gh pr %s blijft gericht toegestaan', (action) => {
+test.each(['create', 'view', 'list', 'diff', 'checks'])('gh pr %s stays allowed in a targeted way', (action) => {
   expect(allow).toContain(`Bash(gh pr ${action} *)`);
 });
 
 // claude-sandbox-werkstraat/AC-5 (config part): no broad Git rights or new upstream permission.
 // The real trial in the main checkout and a linked worktree stays separate native evidence in the PR.
-test('geen brede Git-, gh- of upstream-toestemming bij de dagelijkse HEAD-push', () => {
+test('no broad Git, gh or upstream permission for the daily HEAD push', () => {
   const broad = ['Bash(git *)', 'Bash(git push *)', 'Bash(gh *)', 'Bash(gh pr *)'];
   expect(allow.filter((rule) => broad.includes(rule))).toEqual([]);
   expect(allow.filter((rule) => /^Bash\(git push .*(?: -u|--set-upstream)/.test(rule))).toEqual([]);
 });
 
-test('deny en ask blijven ongewijzigd naast de gerichte nieuwe allows', () => {
+test('deny and ask stay unchanged next to the targeted new allows', () => {
   expect(permissions['deny']).toEqual(boundaries['deny']);
   expect(permissions['ask']).toEqual(boundaries['ask']);
 });
@@ -72,18 +72,18 @@ const RUNNER = [
 // CHANGED (lesson #899, owner decision, R-TEST-02): `pnpm meting *` is added, so the trend reaches `gh`.
 const CLOUDROUTE = ['git commit *', 'git push origin HEAD', 'gh api *', 'pnpm pr:verify *', 'pnpm meting *'];
 
-test('runneruitzonderingen en de cloudroute, gelijk aan de vastgelegde grens', () => {
+test('runner exceptions and the cloud route, equal to the recorded boundary', () => {
   expect(sandbox['excludedCommands']).toEqual(boundaries['excludedCommands']);
   expect(boundaries['excludedCommands']).toEqual([...RUNNER, ...CLOUDROUTE]);
 });
 
 // cloud-pr-route/AC-2: regression guard, no generic pnpm, Git or gh exclusion.
-test('geen generieke pnpm-, Git- of gh-uitsluiting', () => {
+test('no generic pnpm, Git or gh exclusion', () => {
   const generiek = ['git *', 'git push *', 'gh *', 'pnpm *', 'pnpm run *'];
   expect(strings(sandbox['excludedCommands']).filter((rule) => generiek.includes(rule))).toEqual([]);
 });
 
-test('netwerk en leesgrens blijven gelijk; alleen de bewezen gh-cache kan extra schrijfbaar worden', () => {
+test('network and read boundary stay equal; only the proven gh cache may additionally become writable', () => {
   expect(sandbox['network']).toEqual(boundaries['network']);
   expect(filesystem['allowRead']).toEqual(boundaries['allowRead']);
   expect(filesystem['denyRead']).toEqual(boundaries['denyRead']);
@@ -94,7 +94,7 @@ test('netwerk en leesgrens blijven gelijk; alleen de bewezen gh-cache kan extra 
 // stay on ask and no global pnpm directory becomes writable.
 const ask = strings(permissions['ask']);
 
-test('het worktree-installatiescript staat letterlijk in allow', () => {
+test('the worktree install script is literally in allow', () => {
   expect(allow).toContain('Bash(node scripts/kit/worktree-install.mjs)');
 });
 
@@ -105,32 +105,32 @@ const INSTALL_REGEL = new RegExp(`^Bash\\(pnpm (${INSTALL_VERBEN.join('|')})[ )]
 const askInstallRegels = ask.filter((rule) => INSTALL_REGEL.test(rule));
 
 test.each(INSTALL_VERBEN.map((verb) => `Bash(pnpm ${verb} *)`))(
-  'installatievorm blijft op ask en komt niet in allow: %s',
+  'install form stays on ask and does not enter allow: %s',
   (rule) => {
     expect(ask).toContain(rule);
     expect(allow).not.toContain(rule);
   },
 );
 
-test('elke installatieregel op ask (afgeleid uit settings.json) ontbreekt in allow', () => {
+test('every install rule on ask (derived from settings.json) is missing from allow', () => {
   expect(askInstallRegels.length).toBeGreaterThanOrEqual(INSTALL_VERBEN.length);
   expect(allow.filter((rule) => askInstallRegels.includes(rule))).toEqual([]);
 });
 
-test('allow bevat geen pnpm-installatievorm en geen brede node- of pnpm-regel', () => {
+test('allow holds no pnpm install form and no broad node or pnpm rule', () => {
   expect(allow.filter((rule) => INSTALL_REGEL.test(rule))).toEqual([]);
   expect(allow).not.toContain('Bash(node *)');
   expect(allow).not.toContain('Bash(node scripts/kit/*)');
   expect(allow).not.toContain('Bash(pnpm *)');
 });
 
-test('geen globale pnpm-map schrijfbaar of leesbaar gemaakt in sandbox.filesystem', () => {
+test('no global pnpm directory made writable or readable in sandbox.filesystem', () => {
   const paden = [...strings(filesystem['allowWrite']), ...strings(filesystem['allowRead'])];
   expect(paden.filter((pad) => /pnpm|\.local\/(share|state)|\.cache/i.test(pad) && pad !== '~/.cache/gh')).toEqual([]);
 });
 
 // claude-sandbox-werkstraat/AC-8 (config part): supplychain and verifyDepsBeforeRun stay set byte-equal.
 // The real run/exec refusal behaviour is in test/scripts/dependency-readiness.test.ts.
-test('supplychain en weigering van een afwijkende installatie blijven intact', () => {
+test('supplychain and refusal of a deviating install stay intact', () => {
   expect(readFileSync('pnpm-workspace.yaml', 'utf8')).toBe(boundaries['workspace']);
 });

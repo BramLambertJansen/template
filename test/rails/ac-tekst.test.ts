@@ -28,94 +28,92 @@ const spec = (ac1: string) =>
     '## Acceptatiecriteria',
     '',
     `- **xn/AC-1** — ${ac1}`,
-    '  met een vervolgregel.',
-    '- **xn/AC-2** — Iets anders.',
+    '  with a continuation line.',
+    '- **xn/AC-2** — Something else.',
     '',
   ].join('\n');
 
-const testTekst = (...regels: string[]) => [...regels, "test('xn/AC-1: doet iets', () => {});", ''].join('\n');
+const testTekst = (...regels: string[]) => [...regels, "test('xn/AC-1: does something', () => {});", ''].join('\n');
 
-const basis = boom({ [SPEC]: spec('Alleen aanmaken.'), [TEST]: testTekst() });
+const basis = boom({ [SPEC]: spec('Only create.'), [TEST]: testTekst() });
 const sleutels = (nu: Boom, hernoemd: Record<string, string> = {}) =>
   acTekstViolations({ basis, nu, hernoemd }).map((violation) => violation.key);
 
-describe('check-docs regel 20: AC-tekst na een testwijziging (leerpunt #940)', () => {
-  test('nieuwe GEWIJZIGD-regel voor een AC met ongewijzigde AC-tekst is een overtreding', () => {
-    const nu = boom({ [SPEC]: spec('Alleen aanmaken.'), [TEST]: testTekst('// GEWIJZIGD (xn/AC-1): ook bijwerken.') });
+describe('check-docs rule 20: AC text after a test change (lesson #940)', () => {
+  test('a new GEWIJZIGD line for an AC with unchanged AC text is a violation', () => {
+    const nu = boom({ [SPEC]: spec('Only create.'), [TEST]: testTekst('// GEWIJZIGD (xn/AC-1): also update.') });
     expect(sleutels(nu)).toEqual(['docs:ac-tekst:x:AC-1']);
   });
 
-  test('bijgewerkte AC-tekst in dezelfde wijziging: groen', () => {
+  test('updated AC text in the same change: green', () => {
     const nu = boom({
-      [SPEC]: spec('Aanmaken en bijwerken.'),
-      [TEST]: testTekst('// GEWIJZIGD (xn/AC-1): ook bijwerken.'),
+      [SPEC]: spec('Create and update.'),
+      [TEST]: testTekst('// GEWIJZIGD (xn/AC-1): also update.'),
     });
     expect(sleutels(nu)).toEqual([]);
   });
 
-  test(`"${VRIJSTELLING}" in het commentaar, ook op een vervolgregel: groen`, () => {
-    const opRegel = testTekst(`// GEWIJZIGD (xn/AC-1): alleen de testnaam; ${VRIJSTELLING}.`);
-    const opVervolg = testTekst('// GEWIJZIGD (xn/AC-1): alleen de testnaam', `// ${VRIJSTELLING}.`);
-    expect(sleutels(boom({ [SPEC]: spec('Alleen aanmaken.'), [TEST]: opRegel }))).toEqual([]);
-    expect(sleutels(boom({ [SPEC]: spec('Alleen aanmaken.'), [TEST]: opVervolg }))).toEqual([]);
+  test(`"${VRIJSTELLING}" in the comment, also on a continuation line: green`, () => {
+    const opRegel = testTekst(`// GEWIJZIGD (xn/AC-1): only the test name; ${VRIJSTELLING}.`);
+    const opVervolg = testTekst('// GEWIJZIGD (xn/AC-1): only the test name', `// ${VRIJSTELLING}.`);
+    expect(sleutels(boom({ [SPEC]: spec('Only create.'), [TEST]: opRegel }))).toEqual([]);
+    expect(sleutels(boom({ [SPEC]: spec('Only create.'), [TEST]: opVervolg }))).toEqual([]);
   });
 
-  test('een GEWIJZIGD-regel die al op de basis stond, ook in een verhuisd testbestand: groen', () => {
-    const regel = '// GEWIJZIGD (xn/AC-1): ook bijwerken.';
-    const oud = boom({ [SPEC]: spec('Alleen aanmaken.'), [TEST]: testTekst(regel) });
-    const nu = boom({ [SPEC]: spec('Alleen aanmaken.'), 'test/y.test.ts': testTekst(regel) });
+  test('a GEWIJZIGD line that was already on the base, also in a moved test file: green', () => {
+    const regel = '// GEWIJZIGD (xn/AC-1): also update.';
+    const oud = boom({ [SPEC]: spec('Only create.'), [TEST]: testTekst(regel) });
+    const nu = boom({ [SPEC]: spec('Only create.'), 'test/y.test.ts': testTekst(regel) });
     expect(acTekstViolations({ basis: oud, nu, hernoemd: {} })).toEqual([]);
   });
 
-  test('een GEWIJZIGD-regel zonder AC-id met voorvoegsel, of voor een onbekende spec: groen', () => {
-    const zonderId = testTekst('// GEWIJZIGD (spec x, PR-3): AC-1 kreeg een testnaam.');
-    const onbekend = testTekst('// GEWIJZIGD (ander/AC-1): iets.');
-    expect(sleutels(boom({ [SPEC]: spec('Alleen aanmaken.'), [TEST]: zonderId }))).toEqual([]);
-    expect(sleutels(boom({ [SPEC]: spec('Alleen aanmaken.'), [TEST]: onbekend }))).toEqual([]);
+  test('a GEWIJZIGD line without a prefixed AC id, or for an unknown spec: green', () => {
+    const zonderId = testTekst('// GEWIJZIGD (spec x, PR-3): AC-1 got a test name.');
+    const onbekend = testTekst('// GEWIJZIGD (ander/AC-1): something.');
+    expect(sleutels(boom({ [SPEC]: spec('Only create.'), [TEST]: zonderId }))).toEqual([]);
+    expect(sleutels(boom({ [SPEC]: spec('Only create.'), [TEST]: onbekend }))).toEqual([]);
   });
 
-  test('een spec of AC die op de basis niet bestond: groen', () => {
-    const regel = testTekst('// GEWIJZIGD (xn/AC-1): ook bijwerken.');
+  test('a spec or AC that did not exist on the base: green', () => {
+    const regel = testTekst('// GEWIJZIGD (xn/AC-1): also update.');
     const nieuweSpec = acTekstViolations({
       basis: boom({ [TEST]: testTekst() }),
-      nu: boom({ [SPEC]: spec('Alleen aanmaken.'), [TEST]: regel }),
+      nu: boom({ [SPEC]: spec('Only create.'), [TEST]: regel }),
       hernoemd: {},
     });
     expect(nieuweSpec).toEqual([]);
   });
 
-  test('een AC dat op de basis nog niet gebouwd was (de bouw-PR noemt het als reden): groen', () => {
-    const ongebouwd = boom({ [SPEC]: spec('Alleen aanmaken.'), [TEST]: "test('iets', () => {});\n" });
+  test('an AC that was not yet built on the base (the build PR names it as the reason): green', () => {
+    const ongebouwd = boom({ [SPEC]: spec('Only create.'), [TEST]: "test('something', () => {});\n" });
     const nu = boom({
-      [SPEC]: spec('Alleen aanmaken.'),
-      [TEST]: testTekst('// GEWIJZIGD (xn/AC-1): nu volgens de spec.'),
+      [SPEC]: spec('Only create.'),
+      [TEST]: testTekst('// GEWIJZIGD (xn/AC-1): now as the spec says.'),
     });
     expect(acTekstViolations({ basis: ongebouwd, nu, hernoemd: {} })).toEqual([]);
   });
 
-  test('CRLF-regeleinden en een pgTAP-commentaar met de vrijstelling op de vervolgregel', () => {
-    const crlf = testTekst('// GEWIJZIGD (xn/AC-1): ook bijwerken.').replaceAll('\n', '\r\n');
-    expect(sleutels(boom({ [SPEC]: spec('Alleen aanmaken.'), [TEST]: crlf }))).toEqual(['docs:ac-tekst:x:AC-1']);
-    const pgtap = testTekst('-- GEWIJZIGD (xn/AC-1): alleen de opzet', `-- ${VRIJSTELLING}.`);
-    expect(sleutels(boom({ [SPEC]: spec('Alleen aanmaken.'), [TEST]: pgtap }))).toEqual([]);
+  test('CRLF line endings and a pgTAP comment with the exemption on the continuation line', () => {
+    const crlf = testTekst('// GEWIJZIGD (xn/AC-1): also update.').replaceAll('\n', '\r\n');
+    expect(sleutels(boom({ [SPEC]: spec('Only create.'), [TEST]: crlf }))).toEqual(['docs:ac-tekst:x:AC-1']);
+    const pgtap = testTekst('-- GEWIJZIGD (xn/AC-1): only the setup', `-- ${VRIJSTELLING}.`);
+    expect(sleutels(boom({ [SPEC]: spec('Only create.'), [TEST]: pgtap }))).toEqual([]);
   });
 
-  test('de regel noemt de specnaam terwijl het lijstitem onder de namespace staat: toch een overtreding', () => {
-    const nu = boom({ [SPEC]: spec('Alleen aanmaken.'), [TEST]: testTekst('// GEWIJZIGD (x/AC-1): ook bijwerken.') });
+  test('the line names the spec name while the list item is under the namespace: still a violation', () => {
+    const nu = boom({ [SPEC]: spec('Only create.'), [TEST]: testTekst('// GEWIJZIGD (x/AC-1): also update.') });
     expect(sleutels(nu)).toEqual(['docs:ac-tekst:x:AC-1']);
   });
 
-  test('een hernoemde spec vergelijkt met haar oude pad; de sleutel draagt de nieuwe naam', () => {
+  test('a renamed spec compares with its old path; the key carries the new name', () => {
     const nieuw = 'docs/template/specs/y.md';
-    const nu = boom({ [nieuw]: spec('Alleen aanmaken.'), [TEST]: testTekst('// GEWIJZIGD (xn/AC-1): ook bijwerken.') });
+    const nu = boom({ [nieuw]: spec('Only create.'), [TEST]: testTekst('// GEWIJZIGD (xn/AC-1): also update.') });
     expect(sleutels(nu, { [nieuw]: SPEC })).toEqual(['docs:ac-tekst:y:AC-1']);
   });
 
-  test('acItem neemt de ingesprongen vervolgregels mee en stopt bij het volgende lijstitem', () => {
-    expect(acItem(spec('Alleen aanmaken.'), 'xn/AC-1')).toBe(
-      '- **xn/AC-1** — Alleen aanmaken.\n  met een vervolgregel.',
-    );
-    expect(acItem(spec('Alleen aanmaken.'), 'xn/AC-9')).toBeNull();
+  test('acItem takes the indented continuation lines along and stops at the next list item', () => {
+    expect(acItem(spec('Only create.'), 'xn/AC-1')).toBe('- **xn/AC-1** — Only create.\n  with a continuation line.');
+    expect(acItem(spec('Only create.'), 'xn/AC-9')).toBeNull();
   });
 });
 
@@ -160,12 +158,12 @@ describe('english-conversion-comments/AC-6: a translated change-marker line is t
     }
   });
 
-  test('english-conversion-comments/AC-6: GEWIJZIGD with a Dutch reason rewritten as CHANGED with an English reason is no new marker', () => {
+  test('english-conversion-comments/AC-6: the Dutch marker word with a Dutch reason rewritten as CHANGED with an English reason is no new marker', () => {
     const keys = translatedKeys(`// GEWIJZIGD (xn/AC-1): ${reasons.dutch}`, `// CHANGED (xn/AC-1): ${reasons.english}`);
     expect(keys).toEqual([]);
   });
 
-  test('english-conversion-comments/AC-6: GEWIJZIGD kept with the English reason is no new marker', () => {
+  test('english-conversion-comments/AC-6: the Dutch marker word kept with the English reason is no new marker', () => {
     const keys = translatedKeys(
       `// GEWIJZIGD (xn/AC-1): ${reasons.dutch}`,
       `// GEWIJZIGD (xn/AC-1): ${reasons.english}`,
