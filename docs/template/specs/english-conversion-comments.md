@@ -278,6 +278,8 @@ Check rules, part A:
      the prefix of a mid-line marker makes it a new marker. The marker word itself may be in either language.
    - Keep the same nonempty set of AC ids inside the parentheses, spelling each id exactly as on the base.
      Translate the surrounding prose there, including words introducing an owner decision or an ADR point.
+     Check these words by hand even when the detector reports nothing. Translate prose in markers without an AC
+     id too. The English marker word requires an AC id for recognition by rule 20.
    - The language detector must recognize the base reason as Dutch and the head reason as English. It reads the
      reason after the closing parenthesis, including continuation lines. Rewording an already English reason does
      not qualify. Changing only the marker word leaves the canonical line unchanged.
