@@ -1,5 +1,5 @@
 {
-  "bron": "nulmeting van main vóór app-thema deel A (spec app-thema, AC-19); gegenereerd met test/ui/token-resolve.ts",
+  "bron": "baseline measurement of main before app-thema part A (spec app-thema, AC-19); generated with test/ui/token-resolve.ts",
   "licht": {
     "--accent": "oklch(0.967 0.001 286.375)",
     "--accent-foreground": "oklch(0.21 0.006 285.885)",

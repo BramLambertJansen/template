@@ -27,7 +27,7 @@ export default function setup(
 ): void {
   const kooi = proef();
   if (kooi.soort === 'start-niet' && isCi())
-    throw new Error(`✗ kooi ontbreekt in CI (${kooi.melding}); in CI slaat geen test over (ADR 0088)`);
+    throw new Error(`✗ cage missing in CI (${kooi.melding}); in CI no test is skipped (ADR 0088)`);
   project.provide('kooi', kooi);
 }
 
@@ -47,9 +47,9 @@ export function vermogen(
 ): { ontbreekt: boolean; melding: string } {
   const kooi = lees(naam);
   if (!isKooi(kooi)) {
-    const project = TestRunner.getCurrentTest()?.file.projectName ?? 'onbekend';
+    const project = TestRunner.getCurrentTest()?.file.projectName ?? 'unknown';
     throw new Error(
-      `✗ vermogen ${naam}: de globale setup test/setup/vermogen.ts leverde niets in project ${project}; voeg hem toe aan dat project in vitest.config.ts`,
+      `✗ vermogen ${naam}: the global setup test/setup/vermogen.ts provided nothing in project ${project}; add it to that project in vitest.config.ts`,
     );
   }
   return { ontbreekt: kooi.soort === 'start-niet', melding: kooi.melding };

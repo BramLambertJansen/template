@@ -18,7 +18,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 const setup = process.argv[1];
-if (setup !== 'geen') await import(setup);
+if (setup !== 'none') await import(setup);
 const dir = mkdtempSync(path.join(tmpdir(), 'fixture-'));
 const git = (...args) => execFileSync('git', args, { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 git('init', '--quiet');
@@ -50,26 +50,26 @@ function runFixture(options: { setup: boolean; globalConfig: string }) {
   };
   const result = spawnSync(
     process.execPath,
-    ['--input-type=module', '-e', FIXTURE, options.setup ? setupUrl : 'geen'],
+    ['--input-type=module', '-e', FIXTURE, options.setup ? setupUrl : 'none'],
     { env, encoding: 'utf8' },
   );
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 
-test('regressie: zonder de setup breekt een ondertekenende globale config de fixture-commit (de simulatie is echt)', () => {
+test('regression: without the setup a signing global config breaks the fixture commit (the simulation is real)', () => {
   const result = runFixture({ setup: false, globalConfig: ondertekenendeConfig(tempDir()) });
 
   expect(result.status, result.stderr).not.toBe(0);
   expect(result.stderr).toContain('signeerprogramma');
 });
 
-test('met de setup slaagt een fixture-commit ondanks commit.gpgsign=true en een niet-bestaand signeerprogramma', () => {
+test('with the setup a fixture commit succeeds despite commit.gpgsign=true and a nonexistent signing program', () => {
   const result = runFixture({ setup: true, globalConfig: ondertekenendeConfig(tempDir()) });
 
   expect(result.status, result.stderr).toBe(0);
 });
 
-test('de commit van de fixture komt niet van de globale identiteit en is niet ondertekend', () => {
+test('the commit of the fixture does not come from the global identity and is not signed', () => {
   const result = runFixture({ setup: true, globalConfig: ondertekenendeConfig(tempDir()) });
 
   expect(result.status, result.stderr).toBe(0);
@@ -82,15 +82,15 @@ test('de commit van de fixture komt niet van de globale identiteit en is niet on
   expect(signature).toBe('N');
 });
 
-test('na de setup wijst GIT_CONFIG_GLOBAL naar /dev/null en negeert git de systeemconfig', () => {
+test('after the setup GIT_CONFIG_GLOBAL points to /dev/null and git ignores the system config', () => {
   expect(process.env['GIT_CONFIG_GLOBAL']).toBe('/dev/null');
   expect(process.env['GIT_CONFIG_NOSYSTEM']).toBe('1');
 });
 
-test('een test die zelf GIT_CONFIG_GLOBAL zet na de setup, krijgt die config nog steeds', () => {
+test('a test that sets GIT_CONFIG_GLOBAL itself after the setup still gets that config', () => {
   const dir = tempDir();
-  const eigen = path.join(dir, 'eigen-gitconfig');
-  writeFileSync(eigen, '[user]\n\tname = Eigen Config\n');
+  const eigen = path.join(dir, 'own-gitconfig');
+  writeFileSync(eigen, '[user]\n\tname = Own Config\n');
   const script = `
     import { execFileSync } from 'node:child_process';
     await import(process.argv[1]);
@@ -103,5 +103,5 @@ test('een test die zelf GIT_CONFIG_GLOBAL zet na de setup, krijgt die config nog
   });
 
   expect(result.status, result.stderr).toBe(0);
-  expect(result.stdout).toBe('Eigen Config');
+  expect(result.stdout).toBe('Own Config');
 });
