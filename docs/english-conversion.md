@@ -482,6 +482,8 @@ and detail in the live functions (18 distinct messages in 22 statements and 1 di
       exempt, and Dutch prose in that file's introduction must still fail.
 - [ ] Trial sessions in Dutch and English (E).
 - [ ] The release ships an update step that runs `g2Copy` on an app's `docs/specs` and `docs/adr`.
+- [ ] The release ships an update step that runs `scripts/kit/rename-identifiers.mjs` with the app-facing shard on an
+      app's own code, and the deprecated aliases of spec `english-conversion-identifiers` (D9, OV-3) go.
 
 ## Before phase 1
 

@@ -71,12 +71,15 @@ D17 with the merge of this spec):
 - D3 names are decided, not typed: translator spawns write a part's shard `.kit/rename-map.d/identifiers-<part>.json`
   (one `identifier` or `property` entry per declaration, `scope` the declaring file); the main session applies it with
   the codemod, which renames every reference in every file the TypeScript language service finds and adds the derived
-  entries of the other files to the shard. No identifier is renamed by hand or by a text replacement (lesson #1423).
+  entries of the other files to the shard. A derived entry renames every token of that name in its file (rule 2), also an
+  unrelated local of another part's area: it gets the same new name, or the codemod refuses (rule 9) and the part picks
+  another new name or waits for the part that owns the local. No identifier is renamed by hand or by a text replacement (lesson #1423).
 - D4 commits per rename PR: the shard and the part test, fixture and any reader expansion (D8) in commits with
   `Invariance: none`; every rename in commits with `Invariance: rename` that the codemod wrote, including the comment and
   Markdown changes of rules 4 and 5. The PR body pastes `pnpm check:invariance <base>..HEAD --require-trailer --one-kind`
   and its green output; the main session runs it before every push (lesson #1180). A slip is fixed forward by a
-  following `rename` commit (rule 8).
+  following `rename` commit (rule 8). The trailer stands in the closing trailer block only; a body line that starts with
+  `Invariance:` counts as a second trailer (lesson #1424, fixed by #1426), so commit bodies avoid that line start.
 - D5 parts and fixtures: one PR per part (table below). Its fixture
   `test/scripts/fixtures/english-conversion/identifiers/<part>.json` holds `part`, `area`, `base` (the merge-base SHA),
   `files` (`git ls-files` of the area at the base, filtered to the files with a Dutch `identifier` unit or a recall hit),
@@ -86,8 +89,10 @@ D17 with the merge of this spec):
 - D6 scope of a part: a part renames the names declared in its area, wherever they are referenced. Importers in other
   areas change in the same `rename` commit, through the derived entries of rule 9. A part does not rename a name declared
   in another area, even where that name is referenced in its files.
-- D7 who runs the codemod, by what the role gate allows (`feiten.mjs pad`, Path facts), as phase 6 D7: the codemod takes
-  `--paths`, and each role runs it only on the paths it may write: a developer spawn on `src/**` outside tests, a tester
+- D7 who runs the codemod, by what the role gate allows (`feiten.mjs pad`, Path facts), as phase 6 D7: the main session
+  first writes the derived entries (`--entries`, rule 9e); then each role runs the codemod with `--paths` limited to the
+  paths it may write, and a run that leaves locations for another role exits 3 with the pending list (rule 9d); the main
+  session ends with `--check` before the single `rename` commit. The roles: a developer spawn on `src/**` outside tests, a tester
   spawn on existing test files (the merge of this spec is the owner's approval under R-TEST-02 and
   `.claude/agents/tester.md` point 5 for edits that only rename identifiers, proven by A5 and A2), the main session on
   `scripts/**`, `rails/**`, `.github/**`, `.kit/**`, docs and the fixtures and setup under `test/`; `.claude/hooks/**` by
@@ -107,8 +112,9 @@ D17 with the merge of this spec):
     `other-track` (D10);
   - unrelated (the same word in another sense): named in the PR as not a reader.
 - D9 app-facing names: an export of `src/core/**`, of `test/security/**` or of `test/setup/**`, and every name the
-  generators write, is renamed with a deprecated alias (`/** @deprecated … */ export const <old> = <new>;`, or
-  `export type <Old> = <New>;`) in a `none` commit after the rename, and its shard entry gets state `both`; phase 9
+  generators write, is renamed with a deprecated alias (`/** @deprecated use <New>; phase 9 removes it */` on
+  `export { <New> as <Old> };`, which covers the value and the type side of a class or generic type) in a `none` commit
+  after the rename, and its shard entry gets state `both`; phase 9
   removes the alias and sets `new-only`. The part adds a changelog fragment under `docs/template-changelog.d/` that names
   the renamed app-facing names. Properties of objects an app registers (`ResourceRegel` and the other types of
   `test/security/resources.ts`) are not renamed in phase 7 (kept `external`, OV-3).
@@ -122,7 +128,9 @@ D17 with the merge of this spec):
   - `dutch-on-purpose`: a Dutch name inside test input whose subject is Dutch (the detector, the invariance tests of
     A5 that rename `aantal`);
   - `quote`: a name inside frozen text (a committed migration, a merged changelog fragment, `docs/reviews/`).
-  An `other-track` entry whose name is gone is released; an entry of the other classes must still be present.
+  An `other-track` entry whose name is gone is released; an entry of the other classes must still be present. A
+  `reason` never quotes a test name with a change-marker word next to a namespaced AC id: check-docs rule 20 reads it as
+  a new marker line (lesson #1419).
 - D11 what stays verbatim: string literals, except the whole-word occurrences of an entry with `literals: true`; a
   literal listed in `.kit/parser-keywords.json` always (rule 4); comments and Markdown, except the whole-word occurrences
   of a mapped name (rules 4 and 5); file and directory names (phase 8); the prefix `rolhek:` and every script name of
@@ -143,8 +151,11 @@ D17 with the merge of this spec):
 - D15 parallel parts and conflicts: parts run in parallel (child sessions, one per part, as in phase 6), producers before
   the consumers that import them (table). A shard is per part, a blame section per part (rule 11), so parts conflict only
   in renamed lines. On a conflict the main session never resolves a renamed line by hand: it takes `origin/main`'s side of
-  each conflicted file before the merge, merges cleanly (rule 5 of phase 6), and re-runs the codemod on its shard in a
-  following `rename` commit; the part test then proves every entry applied (rule 10, lesson #1406).
+  each conflicted file before the merge in a commit with `Invariance: none`, merges cleanly (rule 5 of phase 6), and
+  re-runs the codemod on its shard in the next commit, with `Invariance: rename`; then it redoes in a `none` commit every
+  non-codemod change of the part in those files (a reader expansion of D8, a shorter name of D13). The PR shows
+  `git diff <pre-merge head> HEAD -- <file>` for each such file, so a dropped line is seen (lesson #1406); the part test
+  proves every entry applied (rule 10). The commit that took `main`'s side is not listed for blame; the re-run is.
 - D16 deferred files: as phase 6 D17 (`deferred` with reason, AC id and an unticked plan line).
 - D17 file counts: the table counts per area at 1f7803f; each part counts exactly at its own base (D5) and writes its
   counts into its PR and plan line.
@@ -169,7 +180,7 @@ D17 with the merge of this spec):
 | part P | `test/scripts` up to and including `test/scripts/nieuwe-app-kit.ts`, without `test/scripts/fixtures/` | 90 | 606 | 247 | 45 | tester; main session for helpers | A, F, G, H, U |
 | part Q | `test/scripts` after that boundary | 48 | 477 | 91 | 27 | tester | A, F, G, H, U |
 | part R | `test/security`, `test/api` (app-facing, D9) | 37 | 353 | 106 | 73 | tester; main session for `test/security` helpers | A, D, E |
-| part S | the other `test/` directories | 47 | 161 | 90 | 9 | tester; main session for `test/setup` | A and the producer parts its fixture names |
+| part S | the other `test/` directories, with `test/setup` (app-facing, D9) | 47 | 161 | 90 | 9 | tester; main session for `test/setup` | A and the producer parts its fixture names |
 | part T | `e2e` | 11 | 24 | 3 | 1 | tester | A, B |
 | part U | config and other code: root config files, `scripts/*.mjs`, `scripts/db` | 6 | 13 | 1 | — | main session | A |
 | part V | `test/rails/fixtures/` | 6 | 3 | — | 3 | main session | A, N, O |
@@ -188,7 +199,7 @@ Route and classification (the main session names it in each PR, the reviewer che
   first; the main session writes the code; the owner approves the baseline handling of rule 7 with the merge.
 - Critical work (R-WORK-05) and risk work: parts C and E (`src/core/**`; E also `src/core/api/auth/**`,
   `src/core/api/db/**` with decision `besluit-pr`), F, G, H (the `scripts/kit` files with decision `besluit-pr`,
-  `.claude/gates.json`), I, J, K (`rails/hooks/**`, `.claude/hooks/**`) and R (app-facing names, D9). A part whose codemod
+  `.claude/gates.json`), I, J, K (`rails/hooks/**`, `.claude/hooks/**`), R and S (app-facing names, D9). A part whose codemod
   run touches an importer on a `besluit-pr` path is critical for that reason too, and its PR says so.
 - Whoever writes a path runs `node scripts/kit/feiten.mjs pad <pad>` for it first.
 
@@ -263,20 +274,26 @@ n/a — no external service. Names that reach GitHub or other outside readers ar
 Check rules, part A:
 
 1. Shards: `readRenameMap` reads `.kit/rename-map.json` and every `.kit/rename-map.d/*.json` (same `version` 1 and entry
-   shape), in byte order; the strict channel `rename-map` checks duplicates and cycles across all of them. A shard is
-   written by one part only.
+   shape), in byte order; the strict channel `rename-map` checks duplicates (rule 2's key) and cycles across all of them.
+   A shard is written by one part only, and only by the main session (D7).
 2. Kind `property` joins `KINDS`: an entry with `scope` (the file) renames a property key (assignment, signature,
    declaration, method, accessor, enum member, destructuring key, JSX attribute) and a property access name in that
-   file. A shorthand (`{ naam }`) is green only when an `identifier` and a `property` entry of that file map the same old
-   name to the same new name; otherwise it stays red as today. An optional field `literals: true` and the state `both`
-   for app-facing names (D9) are allowed on both kinds.
+   file. An entry is keyed by `(kind, scope, old)`, for `property` as for `identifier` (`namespace` gains the scope), and
+   renames every token of that kind and name in its file. The same entry (equal kind, scope, old and new) in two shards
+   is one entry; the same key with two new names is red. A shorthand (`{ naam }`, `const { naam } = o`) under `rename`
+   is green in three forms: with an `identifier` and a `property` entry to the same new name it becomes `{ name }`; with
+   only an `identifier` entry it becomes `{ naam: name }` (the kept property stays, the binding moves); with only a
+   `property` entry it becomes `{ name: naam }`. Any other change of a shorthand stays red. An optional field
+   `literals: true` and the state `both` for app-facing names (D9) are allowed on both kinds.
 3. A5 normalizes the trailing comma before `)`, `]` or `}` on both sides, as the `strings` kind does
    (`withoutTrailingCommas`), so Prettier's rewrap after a longer name is no change; everything else of the current A5
    stays.
 4. Under `rename`, the text of each comment and string literal of a code file may change only by replacing whole-word
    occurrences of the old names of that file's entries with their new names: in comments always, in literals only for
    entries with `literals: true`. A literal listed for that file in `.kit/parser-keywords.json` never changes. Every
-   other change of comment or literal text is red. Directive comments stay as today.
+   other change of comment or literal text is red. Directive comments stay as today. A code span inside a literal is
+   compared as literal text, so a span built from a template expression or written with escaped backticks gets no
+   special reading (lesson #1372).
 5. A `.md` file under `rename` may change only inside code spans and fenced code, and only by whole-word replacements
    that some entry of the map names (any scope, old to its new name); prose stays byte-equal. Every other file type
    stays red under `rename`.
@@ -289,29 +306,37 @@ Check rules, part A:
    baseline key and no shadow-mode change (as phase 6 D3). From part A on, every part lowers the directories it touches.
 8. Runs (lesson #1404): a `none` commit that touches none of the files of a run does not end that run; a `none` commit
    that touches one of them, or a merge commit, still does. This holds for every kind.
-9. The codemod `node scripts/kit/rename-identifiers.mjs --shard <file> [--paths <glob>…] [--check]`:
-   a. reads the shard's declaration entries; finds each declaration by `old` in `scope` (red when absent);
+9. The codemod `node scripts/kit/rename-identifiers.mjs --shard <file> [--paths <glob>…] [--entries] [--check]`:
+   a. reads the shard's declaration entries; finds each declaration by `old` in `scope` (red when absent); an entry
+      renames every binding of that name in its file, so the codemod refuses when two declarations of one name in one
+      file would need different new names;
    b. collects the rename locations of each declaration through the TypeScript language service over the project's
       `tsconfig` files (JavaScript through `allowJs`/`checkJs`, `tsconfig.node.json`; a file in no project, such as
-      `test/rails/fixtures/**`, excluded at `tsconfig.node.json:21`, or a root `.mjs`/`.js` config, is read as a project
-      of its own, so a rename there never reaches another file), plus the whole-word occurrences
-      of rules 4 and 5 in comments, `literals: true` literals and living docs (D12);
+      `test/rails/fixtures/**`, excluded at `tsconfig.node.json:21`, is read as a project of its own; root configs outside
+      every project, such as `eslint.config.js`, which imports `rails/eslint/klassen-kit.mjs` at `eslint.config.js:7`,
+      are added as roots of the program, so their imports are found), plus the whole-word occurrences of rules 4 and 5 in
+      `literals: true` literals and living docs (D12), and in comments only the code-like occurrences (in backticks, the
+      name of a JSDoc `@param`, `@property` or `@typedef`, or followed by `(` or `.`); other comment hits (an English word
+      such as "a basis for") are listed for a decision, not written;
    c. refuses, before writing anything: a new name that already occurs as an identifier or property in any file it would
       touch (D13); an old name read as text (D8: equal string literal or `.json`/`.yml`/`.yaml` key) that the entry does
       not acknowledge with `literals: true` or a listed `textRead` reason; an app-facing name (D9) whose entry is not in
-      state `both`; a location outside `--paths`;
-   d. writes edits by offset, never by `String.prototype.replace` with a string pattern (lesson #1423), formats each
-      touched file with the repository's Prettier, and adds to the shard one derived entry per other touched file
-      (`scope` that file, same old and new);
-   e. is idempotent: a second run on the result changes nothing; `--check` writes nothing and exits 1 when an entry is
-      not applied.
+      state `both`;
+   d. writes only inside `--paths`: a location outside it goes to a pending list printed on stdout, and the run exits 3,
+      so the next role runs on its own paths (D7); writes edits by offset, never by `String.prototype.replace` with a
+      string pattern (lesson #1423); writes a shorthand in the forms of rule 2 (TypeScript's
+      `providePrefixAndSuffixTextForRename`); formats each touched file with the repository's Prettier;
+   e. with `--entries` (main session only) writes nothing but the shard: one derived entry per other file that holds a
+      rename location (`scope` that file, same kind, old and new);
+   f. is idempotent: a second run on the result changes nothing; `--check` writes nothing and exits 1 when an entry is
+      not applied or a derived entry is missing.
 10. The shared part helper `test/scripts/helpers/english-part.ts` takes the unit kind `identifier` and registers, besides
     checks a to g of phase 6: (h) every entry of the part's shard is applied at the head (no old token in its scope,
     lesson #1406); (i) no old name of an exported entry remains as a whole word in a code span of a living doc of D12 or in
     a comment of a code file (lessons #1241, #1402); (j) every `other-track` entry with owner `phase-7` of the phase 6
     fixtures for the listed files is gone or is in the part's `kept` (D14, lesson #1262); (k) no entry of
     `.kit/parser-keywords.json` at the base is missing at the head unless its file is gone (lesson #1379); (l) every
-    app-facing entry in state `both` has its alias at the head (D9).
+    app-facing entry in state `both` has its alias at the head (D9); check h skips that alias specifier.
 11. Blame: the strict channel `blame-ignore-revs` also accepts a full SHA that is in the branch's own range
     (merge-base..HEAD) and carries an `Invariance: rename` or `Invariance: comments` trailer; at `main` it must be on
     `main`, as today. Part A adds one comment line `# phase 7 part <X>` per part, each followed by an empty line, so each
@@ -328,28 +353,35 @@ Part A — tools
   `literals: true` are green. Test: `test/scripts/rename-map.test.ts`
 - **english-conversion-identifiers/AC-2** — Given a `property` entry, when A5 compares two files, then the mapped
   property key, access name, destructuring key and JSX attribute renamed are green; an unmapped property rename, a mapped
-  property left unchanged and a shorthand without both an `identifier` and a `property` entry are red; a shorthand with
-  both entries renamed to `{ name }` is green. Test: `test/scripts/invariance-rename.test.ts`
+  property left unchanged and a shorthand changed in any other form are red; a shorthand becomes green as `{ name }` with
+  both entries, as `{ naam: name }` with only an `identifier` entry and as `{ name: naam }` with only a `property` entry;
+  the same `property` old in two scopes and the same entry in two shards are green, the same key with two new names is
+  red. Test: `test/scripts/invariance-rename.test.ts`
 - **english-conversion-identifiers/AC-3** — Given a `rename` commit, when it changes a comment by a mapped whole word,
   then A5 is green; when it changes any other comment word, a literal without `literals: true`, or a literal listed in
   `.kit/parser-keywords.json` (also with `literals: true`), then it is red with the texts of Reuse and UX; a literal
-  changed by a mapped whole word under `literals: true` is green; a trailing comma added before `)` is green. Test:
-  `test/scripts/invariance-rename.test.ts`
+  changed by a mapped whole word under `literals: true` is green; a trailing comma added before `)` is green; a literal
+  that builds a code span from a template expression or with escaped backticks is judged by the same whole-word rule,
+  green when only a mapped name changes and red otherwise (lesson #1372). Test: `test/scripts/invariance-rename.test.ts`
 - **english-conversion-identifiers/AC-4** — Given a `.md` file in a `rename` commit, when only a code span or fenced
-  code changes by a mapped name, then A5 is green; a changed prose word, a code span changed to an unmapped name, and a
-  `.json` file under `rename` are red. Test: `test/scripts/invariance-rename-docs.test.ts` (new)
+  code changes by a mapped name, then A5 is green; a changed prose word, a code span changed to an unmapped name, a
+  code span with an escaped backtick changed beyond a mapped name, and a `.json` file under `rename` are red. Test: `test/scripts/invariance-rename-docs.test.ts` (new)
 - **english-conversion-identifiers/AC-5** — Given a `rename` commit with a slip, a `none` commit that touches only
   another file, and a `rename` commit that fixes the slip, when the CLI runs, then it exits 0; when the `none` commit
   touches a file of the run, then it exits 1. Test: `test/scripts/invariance-runs.test.ts`
 - **english-conversion-identifiers/AC-6** — Given a temporary repository with a TypeScript and a JavaScript module that
-  export a Dutch name, three importers and a shard, when the codemod runs, then every reference, the comments naming it
-  and a code span in a living doc are renamed, the derived entries are written, `check:invariance` on the commit is
-  green, and a second run changes nothing; a replacement text with `$$` is written as `$$`. Test:
+  export a Dutch name, three importers (one of them a root `.js` config outside every `tsconfig`) and a shard, when the
+  codemod runs, then every reference, the code-like comment occurrences and a code span in a living doc are renamed, an
+  English prose word equal to the old name in a comment is listed and not written, a shorthand becomes `{ naam: name }`
+  under an `identifier`-only entry, an unrelated second local of the same name in an importer gets the same new name,
+  `--entries` writes the derived entries, `check:invariance` on the commit is green, and a second run changes nothing; a
+  replacement text with `$$` is written as `$$`. Test:
   `test/scripts/rename-identifiers.test.ts` (new)
 - **english-conversion-identifiers/AC-7** — Given the same repository, when the new name already exists in a touched
-  file, when the old name equals a string literal in a reader or a `.json` key, when an app-facing entry is not in state
-  `both`, when a location is outside `--paths`, or when the declaration is absent, then the codemod exits 1 with the
-  matching text of Reuse and UX and writes no file. Test: `test/scripts/rename-identifiers.test.ts` (new)
+  file, when two declarations of one name in one file need different new names, when the old name equals a string
+  literal in a reader or a `.json` key, when an app-facing entry is not in state `both`, or when the declaration is
+  absent, then the codemod exits 1 with the matching text of Reuse and UX and writes no file; when a location is outside
+  `--paths`, it writes the locations inside, prints the others as pending and exits 3. Test: `test/scripts/rename-identifiers.test.ts` (new)
 - **english-conversion-identifiers/AC-8** — Given a file with Dutch declared names, when `extractUnits` reads it, then
   each declared name is an `identifier` unit and a Dutch one added to a changed file raises its directory in
   `checkLanguage`; `pnpm check:language --units <file>` prints `recall` for a unit with a recall word that `isDutch`
@@ -361,7 +393,8 @@ Part A — tools
   its alias; it is green when all hold. Test: `test/scripts/english-part.test.ts`
 - **english-conversion-identifiers/AC-10** — Given a branch whose own `rename` commit SHA is listed in
   `.git-blame-ignore-revs`, when the channel runs on the branch, then it is green; a listed SHA that is neither on
-  `main` nor a `rename` or `comments` commit of the branch's range is red. Test: `test/scripts/blame-ignore-revs.test.ts`
+  `main` nor a `rename` or `comments` commit of the branch's range is red, also a SHA in the range with another trailer
+  and a merge commit in the range. Test: `test/scripts/blame-ignore-revs.test.ts`
 
 Parts B to V — renames
 
@@ -404,7 +437,7 @@ Parts B to V — renames
   `test/scripts/english-identifiers-q.test.ts` (new)
 - **english-conversion-identifiers/AC-27** — The same as AC-12 for part R, and the properties of the types an app
   registers in `test/security/resources.ts` are unchanged (D9). Test: `test/scripts/english-identifiers-r.test.ts` (new)
-- **english-conversion-identifiers/AC-28** — The same as AC-11 for part S. Test:
+- **english-conversion-identifiers/AC-28** — The same as AC-12 for part S (the exports of `test/setup`). Test:
   `test/scripts/english-identifiers-s.test.ts` (new)
 - **english-conversion-identifiers/AC-29** — The same as AC-11 for part T. Test:
   `test/scripts/english-identifiers-t.test.ts` (new)
@@ -456,7 +489,7 @@ Parts B to V — renames
 - `docs/english-conversion.md`: this spec's PR adds the spec line and one unticked line per part under phase 7; each part
   ticks its line with its test file; the last part ticks the phase box.
 - `docs/glossary.md`: proposed rows only for new terms (D13).
-- `docs/template-changelog.d/`: one fragment for each part with an app-facing rename (C, E, R; D9).
+- `docs/template-changelog.d/`: one fragment for each part with an app-facing rename (C, E, R, S; D9).
 - This spec: each part's PR edits it once, to drop `(new)` behind its own AC's `Test:` paths.
 - `check:migrations`, `check:secdef`, `test/security/resources.ts` entries, permission tests: n/a — no migration, route
   or permission; the resource registry keeps its shape (D9).
@@ -502,7 +535,8 @@ Parts B to V — renames
 - **OV-3** — Fields of the types an app registers (`ResourceRegel` and the others of `test/security/resources.ts`).
   Recommendation: keep them Dutch in phase 7 (`external`) and rename them in phase 9 with an update step that runs the
   codemod with the app-facing shard on the app's own `test/security/resources.ts`, so the template and every app switch
-  together; exports elsewhere get the alias of D9.
+  together; exports elsewhere get the alias of D9. That update step does not exist yet: this spec's PR adds it as an
+  unticked line under phase 9 of `docs/english-conversion.md`.
 - **OV-4** — SQL names in `db/tests` and shell variable names. Recommendation: out of phase 7 (A5 checks TypeScript and
   JavaScript only); pgTAP names follow the database track, and the few shell variables move with phase 8 when their
   scripts are renamed, under `Invariance: none` with the reviewer reading them.
