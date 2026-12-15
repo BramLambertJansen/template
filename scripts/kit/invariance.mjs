@@ -210,11 +210,91 @@ function classify(sha) {
   return kind !== null && typeof kind === 'object' ? kind : { kind };
 }
 
-/** The lines of a merge commit, and whether git could not read it. @param {string} sha */
-function mergeReport(sha) {
+/** Signed text changes with their original hunk locations. @param {string} base @param {string} tip @param {string} file */
+function patchLines(base, tip, file) {
+  const diff = git([
+    '--literal-pathspecs',
+    'diff',
+    '--no-ext-diff',
+    '--no-textconv',
+    '--no-color',
+    '--no-renames',
+    '-U0',
+    base,
+    tip,
+    '--',
+    file,
+  ]);
+  if (!diff.ok) return null;
+  let hunk = '';
+  const lines = [];
+  for (const line of diff.out.split('\n')) {
+    if (line.startsWith('@@ ')) hunk = line.split(' @@')[0] + ' @@';
+    else if (hunk && /^[+-]/.test(line)) lines.push({ line, hunk });
+  }
+  return lines;
+}
+
+/**
+ * Compare against the same old base so work already absorbed by upstream still counts. Consume each signed
+ * line once. A rewrite can be intentional, so report locations for review without changing the exit status.
+ * @param {string} file
+ * @param {{ base: string, before: string, tip: string }} refs
+ */
+function recoveryNotes(file, { base, before, tip }) {
+  const old = patchLines(base, before, file);
+  const current = patchLines(base, tip, file);
+  if (!old || !current) return [`cannot check merge recovery for ${file}`];
+  /** @type {Map<string, number>} */
+  const remaining = new Map();
+  for (const { line } of current) remaining.set(line, (remaining.get(line) ?? 0) + 1);
+  /** @type {Map<string, { added: number, removed: number }>} */
+  const missing = new Map();
+  for (const { line, hunk } of old) {
+    const count = remaining.get(line) ?? 0;
+    if (count > 0) {
+      remaining.set(line, count - 1);
+      continue;
+    }
+    const loss = missing.get(hunk) ?? { added: 0, removed: 0 };
+    if (line.startsWith('+')) loss.added++;
+    else loss.removed++;
+    missing.set(hunk, loss);
+  }
+  return Array.from(
+    missing,
+    ([hunk, loss]) =>
+      `review merge recovery: ${file} at ${before.slice(0, 7)} ${hunk} missing ${loss.added} addition(s), ${loss.removed} deletion(s)`,
+  );
+}
+
+/**
+ * Lesson #1406: the conflict recipe takes whole files from main immediately before a clean merge.
+ * Look past that temporary commit and allow all subsequent restoration commits up to the range tip.
+ * @param {string} merge @param {string} tip
+ */
+function checkRecovery(merge, tip) {
+  const take = `${merge}^1`;
+  const upstream = `${merge}^2`;
+  if (parentCount(take) !== 1) return [];
+  const before = git(['rev-parse', `${take}^`]).out.trim();
+  const base = git(['merge-base', before, upstream]).out.trim();
+  const files = changes(before, take);
+  if (!base || !files) return [`cannot check merge recovery at ${merge.slice(0, 7)}`];
+  return files.flatMap(({ to }) => {
+    const match = git(['--literal-pathspecs', 'diff', '--quiet', take, upstream, '--', to]);
+    if (match.status === 1) return [];
+    if (!match.ok) return [`cannot check merge recovery for ${to}`];
+    return recoveryNotes(to, { base, before, tip });
+  });
+}
+
+/** The lines of a merge commit, and whether git could not read it. @param {string} sha @param {string} tip @param {string[]} notes */
+function mergeReport(sha, tip = sha, notes) {
   const short = sha.slice(0, 7);
   const evil = mergeChangesFiles(sha);
   if (evil === null) return { lines: [`check:invariance: cannot read the merge ${short}`], usage: true };
+  if (!evil) notes.push(...checkRecovery(sha, tip));
   return { lines: evil ? [`${short}: merge commit changes files beyond its parents`] : [], usage: false };
 }
 
@@ -225,7 +305,7 @@ function addTo(report, part) {
 }
 
 /**
- * Checks a range; returns the output lines, the A2 notes (never red) and whether a usage error occurred.
+ * Checks a range; returns the output lines, A2 and merge recovery notes (never red) and whether a usage error occurred.
  * @param {string} range
  * @param {{ requireTrailer: boolean, oneKind: boolean, entries: readonly Entry[], scripts?: readonly string[] }} options
  * @returns {Report}
@@ -245,13 +325,17 @@ export function checkRange(range, { requireTrailer, oneKind, entries, scripts = 
     addTo(report, runReport(run.shas, { kind: run.kind, entries, scripts }, report.notes));
     run = null;
   };
-  for (const sha of list.out.split('\n').filter(Boolean)) {
+  const commits = list.out.split('\n').filter(Boolean);
+  const tip = commits.at(-1);
+  for (const sha of commits) {
     const commit = classify(sha);
     if (!('kind' in commit)) {
       flush();
       addTo(
         report,
-        'merge' in commit ? mergeReport(sha) : { lines: [`${sha.slice(0, 7)}: ${commit.error}`], usage: true },
+        'merge' in commit
+          ? mergeReport(sha, tip, report.notes)
+          : { lines: [`${sha.slice(0, 7)}: ${commit.error}`], usage: true },
       );
       continue;
     }

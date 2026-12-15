@@ -4,6 +4,7 @@ import { defineErrorCodes, type ErrorCodeOf } from '#core/shared/errors.ts';
 export const errors = defineErrorCodes([
   'INVALID_CREDENTIALS',
   'INVALID_TOTP',
+  'AUTH_BUSY',
   'INVITATION_INVALID',
   'ALREADY_ACTIVE',
   'LAST_ADMIN',

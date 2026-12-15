@@ -17,9 +17,9 @@ const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 type Ctx = Parameters<typeof decide>[1];
 type Authority = NonNullable<Ctx['authority']>;
 
-const adr = (nr: string, status: string, besluit = 'Iets.'): string =>
+const adr = (nr: string, status: string, besluit = 'Something.'): string =>
   `# ${nr} — Demo\n\nStatus: ${status}\n\n## Besluit\n\n${besluit}\n`;
-const spec = (status: string, tekst = 'Bestaande kit.'): string =>
+const spec = (status: string, tekst = 'Existing kit.'): string =>
   `---\nstatus: ${status}\nnamespace: demo\n---\n\n# Demo\n\n## Hergebruik en UX\n\n${tekst}\n`;
 
 const ADR_VOORSTEL = 'docs/adr/0099-voorstel.md';
@@ -34,8 +34,8 @@ const NIEMAND = (rel: string): string =>
 // gebouwd-zonder-nummer/AC-8: built specs on main with a new AC `(nog niet gebouwd)` (follow-up build).
 const SPEC_GEBOUWD_MET_NUMMER = 'docs/specs/gebouwd-met-nummer.md';
 const SPEC_GEBOUWD_ZONDER_NUMMER = 'docs/specs/gebouwd-zonder.md';
-const AC_GEMARKEERD = '- **demo/AC-2** (nog niet gebouwd) — Gegeven meer, dan meer.';
-const AC_KAAL = '- **demo/AC-2** — Gegeven meer, dan meer.';
+const AC_GEMARKEERD = '- **demo/AC-2** (nog niet gebouwd) — Given more, then more.';
+const AC_KAAL = '- **demo/AC-2** — Given more, then more.';
 
 const ADR_VERVALLEN = 'docs/adr/0096-vervallen.md';
 const ADR_VERVANGEN = 'docs/adr/0095-vervangen.md';
@@ -89,38 +89,35 @@ const edit = (file: string, [from, to]: [string, string], agent?: string) => ({
 
 /** A write action that sets an owner status (or changes content of an approved spec), made anew per role. */
 const SCHRIJFACTIES: [string, (agent?: string) => unknown][] = [
-  ['nieuw ADR met Status: geaccepteerd', (a) => write(ADR_NIEUW, adr('0097', 'geaccepteerd'), a)],
-  ['nieuw ADR met Status: vervallen', (a) => write(ADR_NIEUW, adr('0097', 'vervallen'), a)],
-  ['nieuwe spec met status: goedgekeurd', (a) => write(SPEC_NIEUW, spec('goedgekeurd'), a)],
-  ['voorgesteld ADR naar geaccepteerd (Edit)', (a) => edit(ADR_VOORSTEL, ['voorgesteld', 'geaccepteerd'], a)],
-  ['voorstel-spec naar goedgekeurd (Edit)', (a) => edit(SPEC_VOORSTEL, ['status: voorstel', 'status: goedgekeurd'], a)],
+  ['new ADR with Status: geaccepteerd', (a) => write(ADR_NIEUW, adr('0097', 'geaccepteerd'), a)],
+  ['new ADR with Status: vervallen', (a) => write(ADR_NIEUW, adr('0097', 'vervallen'), a)],
+  ['new spec with status: goedgekeurd', (a) => write(SPEC_NIEUW, spec('goedgekeurd'), a)],
+  ['voorgesteld ADR to geaccepteerd (Edit)', (a) => edit(ADR_VOORSTEL, ['voorgesteld', 'geaccepteerd'], a)],
+  ['voorstel spec to goedgekeurd (Edit)', (a) => edit(SPEC_VOORSTEL, ['status: voorstel', 'status: goedgekeurd'], a)],
   [
-    'voorstel-spec naar goedgekeurd met inhoud in dezelfde Write',
-    (a) => write(SPEC_VOORSTEL, spec('goedgekeurd', 'Andere inhoud.'), a),
+    'voorstel spec to goedgekeurd with content in the same Write',
+    (a) => write(SPEC_VOORSTEL, spec('goedgekeurd', 'Other content.'), a),
   ],
-  ['geaccepteerd ADR naar vervangen door 0097', (a) => edit(ADR_GEACC, ['geaccepteerd', 'vervangen door 0097'], a)],
-  ['geaccepteerd ADR naar vervallen', (a) => edit(ADR_GEACC, ['geaccepteerd', 'vervallen'], a)],
-  [
-    'goedgekeurde spec terug naar voorstel',
-    (a) => edit(SPEC_GOEDGEKEURD, ['status: goedgekeurd', 'status: voorstel'], a),
-  ],
-  ['goedgekeurde spec naar vervallen', (a) => edit(SPEC_GOEDGEKEURD, ['status: goedgekeurd', 'status: vervallen'], a)],
-  ['inhoud van een goedgekeurde spec wijzigen', (a) => edit(SPEC_GOEDGEKEURD, ['Bestaande kit.', 'Nieuw gedrag.'], a)],
+  ['geaccepteerd ADR to vervangen door 0097', (a) => edit(ADR_GEACC, ['geaccepteerd', 'vervangen door 0097'], a)],
+  ['geaccepteerd ADR to vervallen', (a) => edit(ADR_GEACC, ['geaccepteerd', 'vervallen'], a)],
+  ['goedgekeurd spec back to voorstel', (a) => edit(SPEC_GOEDGEKEURD, ['status: goedgekeurd', 'status: voorstel'], a)],
+  ['goedgekeurd spec to vervallen', (a) => edit(SPEC_GOEDGEKEURD, ['status: goedgekeurd', 'status: vervallen'], a)],
+  ['change the content of a goedgekeurd spec', (a) => edit(SPEC_GOEDGEKEURD, ['Existing kit.', 'New behavior.'], a)],
 ];
 
-describe('hoofdsessie en architect: een eigenaarstatus of goedgekeurde-spec-inhoud schrijven zonder record (punt 6, 9)', () => {
+describe('main session and architect: write an owner status or the content of an approved spec without a record (points 6, 9)', () => {
   describe.each([
     ['hoofdsessie', undefined],
     ['architect', 'architect'],
   ])('%s', (_rol, agent) => {
-    test.each(SCHRIJFACTIES)('%s: toegestaan', (_naam, maak) => {
+    test.each(SCHRIJFACTIES)('%s: allowed', (_naam, maak) => {
       const decision = run(maak(agent));
       expect([decision.deny, decision.ask]).toStrictEqual([[], []]);
     });
   });
 
   test.each(SCHRIJFACTIES.filter(([naam]) => naam.includes('goedgekeurd')))(
-    '%s: ook zonder authority in het rolhek toegestaan voor de hoofdsessie',
+    '%s: allowed for the main session also without authority in the role gate',
     (_naam, maak) => {
       const decision = run(maak(undefined), 'zonder');
       expect([decision.deny, decision.ask]).toStrictEqual([[], []]);
@@ -128,27 +125,27 @@ describe('hoofdsessie en architect: een eigenaarstatus of goedgekeurde-spec-inho
   );
 });
 
-describe('developer, tester en docs: dezelfde schrijfacties blijven geweigerd (punt 6)', () => {
+describe('developer, tester and docs: the same write actions stay refused (point 6)', () => {
   describe.each(['developer', 'tester', 'docs'])('%s', (agent) => {
-    test.each(SCHRIJFACTIES)('%s: geweigerd', (_naam, maak) => {
+    test.each(SCHRIJFACTIES)('%s: refused', (_naam, maak) => {
       expect(run(maak(agent)).deny).not.toHaveLength(0);
     });
   });
 
   test.each(['developer', 'tester', 'docs'])(
-    '%s zet een spec zelf op goedgekeurd, zonder authority: geweigerd',
+    '%s sets a spec to goedgekeurd itself, without authority: refused',
     (agent) => {
       const decision = run(edit(SPEC_VOORSTEL, ['status: voorstel', 'status: goedgekeurd'], agent), 'zonder');
       expect(decision.deny).not.toHaveLength(0);
     },
   );
 
-  test('developer: gebouwd schrijven via Edit blijft geweigerd (alleen hoofdsessie en architect, ADR 0095)', () => {
+  test('developer: writing gebouwd via Edit stays refused (only main session and architect, ADR 0095)', () => {
     const gebouwd = `status: gebouwd # #5; gevalideerd: ${'a'.repeat(40)}`;
     expect(run(edit(SPEC_GOEDGEKEURD, ['status: goedgekeurd', gebouwd], 'developer')).deny).not.toHaveLength(0);
   });
 
-  test('gebouwd-zonder-nummer/AC-13 developer: gebouwd # #<PR> zonder SHA via Edit blijft geweigerd (alleen architect en hoofdsessie)', () => {
+  test('gebouwd-zonder-nummer/AC-13 developer: gebouwd # #<PR> without SHA via Edit stays refused (only architect and main session)', () => {
     expect(
       run(edit(SPEC_GOEDGEKEURD, ['status: goedgekeurd', 'status: gebouwd # #5'], 'developer')).deny,
     ).not.toHaveLength(0);
@@ -156,16 +153,16 @@ describe('developer, tester en docs: dezelfde schrijfacties blijven geweigerd (p
 
   // CHANGED (samenhang-checks-rollen/AC-4, ADR 0068 point 4): the developer no longer writes a spec, not even a
   // proposal; the architect does.
-  test('developer: een voorstel wijzigen is geweigerd, de architect mag het', () => {
-    const decision = run(edit(SPEC_VOORSTEL, ['Bestaande kit.', 'Meer tekst.'], 'developer'));
+  test('developer: changing a proposal is refused, the architect may do it', () => {
+    const decision = run(edit(SPEC_VOORSTEL, ['Existing kit.', 'More text.'], 'developer'));
     expect(decision.deny.join('\n')).toContain('the developer writes no spec');
-    const architect = run(edit(SPEC_VOORSTEL, ['Bestaande kit.', 'Meer tekst.'], 'architect'));
+    const architect = run(edit(SPEC_VOORSTEL, ['Existing kit.', 'More text.'], 'architect'));
     expect([architect.deny, architect.ask]).toStrictEqual([[], []]);
   });
 
   // CHANGED (ADR 0104, AC-20; the case was AC-13): nobody writes `status: gebouwd` any more, not even main session
   // and architect.
-  test('gebouwd-zonder-nummer/AC-13 hoofdsessie en architect: gebouwd # #<PR> zonder SHA wordt geweigerd (ADR 0104, nu AC-20)', () => {
+  test('gebouwd-zonder-nummer/AC-13 main session and architect: gebouwd # #<PR> without SHA is refused (ADR 0104, now AC-20)', () => {
     for (const agent of [undefined, 'architect']) {
       const goedgekeurd = run(edit(SPEC_GOEDGEKEURD, ['status: goedgekeurd', 'status: gebouwd # #5'], agent));
       const nieuw = run(edit(SPEC_VOORSTEL, ['status: voorstel', 'status: gebouwd # #5'], agent));
@@ -174,12 +171,12 @@ describe('developer, tester en docs: dezelfde schrijfacties blijven geweigerd (p
     }
   });
 
-  test('hoofdsessie: gebouwd met een nieuwe SHA via Edit blijft geweigerd (ADR 0095)', () => {
+  test('main session: gebouwd with a new SHA via Edit stays refused (ADR 0095)', () => {
     const gebouwd = `status: gebouwd # #5; gevalideerd: ${'a'.repeat(40)}`;
     expect(run(edit(SPEC_GOEDGEKEURD, ['status: goedgekeurd', gebouwd]))).toMatchObject({ deny: [expect.any(String)] });
   });
 
-  test('hoofdsessie en architect: een nieuw ADR met Status: voorgesteld blijft vrij', () => {
+  test('main session and architect: a new ADR with Status: voorgesteld stays free', () => {
     for (const agent of [undefined, 'architect'])
       expect(run(write(ADR_NIEUW, adr('0097', 'voorgesteld'), agent)).deny).toStrictEqual([]);
   });
@@ -187,67 +184,61 @@ describe('developer, tester en docs: dezelfde schrijfacties blijven geweigerd (p
 
 // CHANGED (ADR 0104, AC-20): the role gate refuses every role setting `status: gebouwd`; the old AC-7 cases are
 // rewritten.
-describe('gebouwd-zonder-nummer/AC-20: status: gebouwd schrijven per rol en per stand van de vertrouwde basis (was AC-7)', () => {
+describe('gebouwd-zonder-nummer/AC-20: writing status: gebouwd per role and per state of the trusted base (was AC-7)', () => {
   const GEBOUWD_EDIT: [string, string] = ['status: goedgekeurd', 'status: gebouwd'];
 
   test.each([
     ['hoofdsessie', undefined],
     ['architect', 'architect'],
-  ])(
-    'gebouwd-zonder-nummer/AC-20: %s mag status: gebouwd niet zetten, met en zonder vertrouwde basis',
-    (_rol, agent) => {
-      for (const met of ['authority', 'zonder'] as const) {
-        const decision = run(edit(SPEC_GOEDGEKEURD, GEBOUWD_EDIT, agent), met);
-        expect(decision.deny, met).toContain(NIEMAND(SPEC_GOEDGEKEURD));
-      }
-    },
-  );
+  ])('gebouwd-zonder-nummer/AC-20: %s may not set status: gebouwd, with and without a trusted base', (_rol, agent) => {
+    for (const met of ['authority', 'zonder'] as const) {
+      const decision = run(edit(SPEC_GOEDGEKEURD, GEBOUWD_EDIT, agent), met);
+      expect(decision.deny, met).toContain(NIEMAND(SPEC_GOEDGEKEURD));
+    }
+  });
 
-  test('gebouwd-zonder-nummer/AC-20: developer met leesbare vertrouwde basis: geweigerd met de verkorte melding, zonder de ADR 0095-staart', () => {
+  test('gebouwd-zonder-nummer/AC-20: developer with a readable trusted base: refused with the shortened message, without the ADR 0095 tail', () => {
     const decision = run(edit(SPEC_GOEDGEKEURD, GEBOUWD_EDIT, 'developer'));
     expect(decision.deny).toContain(NIEMAND(SPEC_GOEDGEKEURD));
     expect(decision.deny.join('\n')).not.toContain('ADR 0095');
   });
 
-  test('gebouwd-zonder-nummer/AC-20: developer zonder leesbare vertrouwde basis: dezelfde verkorte weigering', () => {
+  test('gebouwd-zonder-nummer/AC-20: developer without a readable trusted base: the same shortened refusal', () => {
     const decision = run(edit(SPEC_GOEDGEKEURD, GEBOUWD_EDIT, 'developer'), 'zonder');
     expect(decision.deny).toContain(NIEMAND(SPEC_GOEDGEKEURD));
   });
 
   // Tester and docs read no status decision from main (`decide` gives them no trusted base): they are refused on their
   // write access, not with the status message.
-  test.each(['tester', 'docs'])('gebouwd-zonder-nummer/AC-7: %s: geweigerd, zonder docs:status', (agent) => {
+  test.each(['tester', 'docs'])('gebouwd-zonder-nummer/AC-7: %s: refused, without docs:status', (agent) => {
     const decision = run(edit(SPEC_GOEDGEKEURD, GEBOUWD_EDIT, agent));
     expect(decision.deny).not.toStrictEqual([]);
     expect(decision.deny.join('\n')).not.toContain('docs:status');
   });
 
-  test('gebouwd-zonder-nummer/AC-20: de weigering bij een volledige schrijfactie met gebouwd noemt de AC-dekking en geen docs:status', () => {
-    const decision = run(write(SPEC_GOEDGEKEURD, spec('gebouwd', 'Andere inhoud.'), 'developer'));
+  test('gebouwd-zonder-nummer/AC-20: the refusal of a full write action with gebouwd names the AC coverage and no docs:status', () => {
+    const decision = run(write(SPEC_GOEDGEKEURD, spec('gebouwd', 'Other content.'), 'developer'));
     expect(decision.deny).toContain(NIEMAND(SPEC_GOEDGEKEURD));
     expect(decision.deny.join('\n')).not.toContain('docs:status');
   });
 });
 
-describe('gebouwd-zonder-nummer/AC-8: vervolgbouw laat de statusregel staan en haalt alleen het merkteken weg', () => {
+describe('gebouwd-zonder-nummer/AC-8: a follow-up build leaves the status line and only removes the marker', () => {
   test.each([
     ['gebouwd # #5', SPEC_GEBOUWD_MET_NUMMER],
     ['gebouwd', SPEC_GEBOUWD_ZONDER_NUMMER],
-  ])(
-    'gebouwd-zonder-nummer/AC-8: hoofdsessie haalt het merkteken weg bij status: %s: toegestaan',
-    (_status, bestand) => {
-      const decision = run(edit(bestand, [AC_GEMARKEERD, AC_KAAL]));
-      expect([decision.deny, decision.ask]).toStrictEqual([[], []]);
-    },
-  );
+  ])('gebouwd-zonder-nummer/AC-8: main session removes the marker at status: %s: allowed', (_status, bestand) => {
+    const decision = run(edit(bestand, [AC_GEMARKEERD, AC_KAAL]));
+    expect([decision.deny, decision.ask]).toStrictEqual([[], []]);
+  });
 
-  test('gebouwd-zonder-nummer/AC-8: de statusregel ongewijzigd laten betekent ook dat de developer hem niet aanraakt', () => {
+  test('gebouwd-zonder-nummer/AC-8: leaving the status line unchanged also means the developer does not touch it', () => {
     const decision = run(edit(SPEC_GEBOUWD_ZONDER_NUMMER, ['status: gebouwd', 'status: gebouwd # #9'], 'developer'));
     expect(decision.deny).not.toHaveLength(0);
   });
 });
 
-describe('lokale A4 (punt 2): een geaccepteerd ADR wijzigt niet, behalve voor hoofdsessie en architect', () => {
+describe('local A4 (point 2): an accepted ADR does not change, except for main session and architect', () => {
   const ROLLEN = [
     ['hoofdsessie', undefined],
     ['architect', 'architect'],
@@ -258,55 +249,52 @@ describe('lokale A4 (punt 2): een geaccepteerd ADR wijzigt niet, behalve voor ho
 
   // CHANGED (owner decision 2026-10-22): changing the content is now only refused for developer, tester and docs (R2).
   describe.each(ROLLEN.filter(([rol]) => !['hoofdsessie', 'architect'].includes(rol)))('%s', (_rol, agent) => {
-    test('de inhoud wijzigen, status blijft geaccepteerd: geweigerd', () => {
-      expect(run(edit(ADR_GEACC, ['Iets.', 'Iets anders.'], agent)).deny).not.toHaveLength(0);
+    test('changing the content, status stays geaccepteerd: refused', () => {
+      expect(run(edit(ADR_GEACC, ['Something.', 'Something else.'], agent)).deny).not.toHaveLength(0);
     });
   });
 
   describe.each(ROLLEN)('%s', (_rol, agent) => {
-    test('geaccepteerd naar voorgesteld, alleen de statusregel: geweigerd', () => {
+    test('geaccepteerd to voorgesteld, only the status line: refused', () => {
       expect(run(edit(ADR_GEACC, ['Status: geaccepteerd', 'Status: voorgesteld'], agent)).deny).not.toHaveLength(0);
     });
 
-    test('geaccepteerd naar voorgesteld mét nieuwe inhoud (de omweg om A4): geweigerd', () => {
-      const decision = run(write(ADR_GEACC, adr('0098', 'voorgesteld', 'Andere inhoud.'), agent));
+    test('geaccepteerd to voorgesteld with new content (the detour around A4): refused', () => {
+      const decision = run(write(ADR_GEACC, adr('0098', 'voorgesteld', 'Other content.'), agent));
       expect(decision.deny).not.toHaveLength(0);
     });
   });
 
   // CHANGED: 'de inhoud wijzigen' now applies only to the developer; main session and architect may do that (R1).
   describe.each(ROLLEN.filter(([rol]) => ['hoofdsessie', 'architect', 'developer'].includes(rol)))(
-    'melding voor %s',
+    'message for %s',
     (rol, agent) => {
       const rijen: [string, () => unknown][] = [
-        ['terug naar voorgesteld', () => edit(ADR_GEACC, ['Status: geaccepteerd', 'Status: voorgesteld'], agent)],
+        ['back to voorgesteld', () => edit(ADR_GEACC, ['Status: geaccepteerd', 'Status: voorgesteld'], agent)],
         [
-          'terug naar voorgesteld met inhoud',
-          () => write(ADR_GEACC, adr('0098', 'voorgesteld', 'Andere inhoud.'), agent),
+          'back to voorgesteld with content',
+          () => write(ADR_GEACC, adr('0098', 'voorgesteld', 'Other content.'), agent),
         ],
       ];
       if (rol === 'developer')
-        rijen.unshift(['de inhoud wijzigen', () => edit(ADR_GEACC, ['Iets.', 'Iets anders.'], agent)]);
-      test.each(rijen)(
-        '%s: verwijst naar een nieuw ADR dat vervangt, niet naar "heropen het voorstel"',
-        (_naam, maak) => {
-          const melding = run(maak()).deny.join('\n');
-          expect(melding).not.toBe('');
-          expect(melding).not.toMatch(/reopen/i);
-          expect(melding).toMatch(/new ADR/i);
-          expect(melding).toMatch(/replace/i);
-        },
-      );
+        rijen.unshift(['changing the content', () => edit(ADR_GEACC, ['Something.', 'Something else.'], agent)]);
+      test.each(rijen)('%s: points to a new ADR that replaces it, not to "reopen the proposal"', (_naam, maak) => {
+        const melding = run(maak()).deny.join('\n');
+        expect(melding).not.toBe('');
+        expect(melding).not.toMatch(/reopen/i);
+        expect(melding).toMatch(/new ADR/i);
+        expect(melding).toMatch(/replace/i);
+      });
     },
   );
 });
 
-describe('ADR 0046 punt 2: vervallen of vervangen ADR terug naar voorgesteld is geweigerd, voor iedere rol', () => {
-  describe.each([undefined, 'architect', 'developer', 'tester', 'docs'])('rol %s', (agent) => {
+describe('ADR 0046 point 2: a vervallen or vervangen ADR back to voorgesteld is refused, for every role', () => {
+  describe.each([undefined, 'architect', 'developer', 'tester', 'docs'])('role %s', (agent) => {
     test.each([
       ['vervallen', ADR_VERVALLEN, 'Status: vervallen'],
       ['vervangen door NNNN', ADR_VERVANGEN, 'Status: vervangen door 0098'],
-    ])('%s naar voorgesteld: geweigerd', (_naam, pad, regel) => {
+    ])('%s to voorgesteld: refused', (_naam, pad, regel) => {
       expect(run(edit(pad, [regel, 'Status: voorgesteld'], agent)).deny).not.toHaveLength(0);
     });
   });
@@ -342,16 +330,16 @@ const BESLISROLLEN = [
 ] as const;
 const ALLE_ROLLEN = [...BESLISROLLEN, ['developer', 'developer'], ['tester', 'tester'], ['docs', 'docs']] as const;
 
-describe.each(BESLISROLLEN)('A4 tegen main: %s', (_rol, agent) => {
-  test('a. nieuw ADR (niet op main), werkmap al geaccepteerd: inhoud wijzigen is toegestaan', () => {
-    const decision = runBasis(edit(NIEUW_PAD, ['Iets.', 'Iets anders.'], agent), {
+describe.each(BESLISROLLEN)('A4 against main: %s', (_rol, agent) => {
+  test('a. new ADR (not on main), worktree already geaccepteerd: changing content is allowed', () => {
+    const decision = runBasis(edit(NIEUW_PAD, ['Something.', 'Something else.'], agent), {
       main: {},
       werkmap: { [NIEUW_PAD]: adr('0090', 'geaccepteerd') },
     });
     expect([decision.deny, decision.ask]).toStrictEqual([[], []]);
   });
 
-  test('b. nieuw ADR (niet op main), werkmap al geaccepteerd: status terugzetten naar voorgesteld is toegestaan', () => {
+  test('b. new ADR (not on main), worktree already geaccepteerd: setting the status back to voorgesteld is allowed', () => {
     const decision = runBasis(edit(NIEUW_PAD, ['Status: geaccepteerd', 'Status: voorgesteld'], agent), {
       main: {},
       werkmap: { [NIEUW_PAD]: adr('0090', 'geaccepteerd') },
@@ -359,8 +347,8 @@ describe.each(BESLISROLLEN)('A4 tegen main: %s', (_rol, agent) => {
     expect([decision.deny, decision.ask]).toStrictEqual([[], []]);
   });
 
-  test('c. op main voorgesteld, werkmap geaccepteerd: inhoud wijzigen is toegestaan', () => {
-    const decision = runBasis(edit(NIEUW_PAD, ['Iets.', 'Iets anders.'], agent), {
+  test('c. voorgesteld on main, geaccepteerd in the worktree: changing content is allowed', () => {
+    const decision = runBasis(edit(NIEUW_PAD, ['Something.', 'Something else.'], agent), {
       main: { [NIEUW_PAD]: adr('0090', 'voorgesteld') },
       werkmap: { [NIEUW_PAD]: adr('0090', 'geaccepteerd') },
     });
@@ -371,15 +359,15 @@ describe.each(BESLISROLLEN)('A4 tegen main: %s', (_rol, agent) => {
 // CHANGED (owner decision 2026-10-22): for main session and architect this is allowed (R1); developer, tester and docs
 // stay refused.
 describe.each(ALLE_ROLLEN.filter(([rol]) => !['hoofdsessie', 'architect'].includes(rol)))(
-  'A4 tegen main: %s',
+  'A4 against main: %s',
   (_rol, agent) => {
-    const nieuweInhoud = adr('0090', 'geaccepteerd', 'Heel andere inhoud.');
+    const nieuweInhoud = adr('0090', 'geaccepteerd', 'Entirely different content.');
     test.each([
-      ['het bestand ontbreekt in de werkmap (na rm)', {}],
-      ['de werkmap is voorgesteld en afwijkend', { [NIEUW_PAD]: adr('0090', 'voorgesteld', 'Concept.') }],
-      ['de werkmap heeft andere inhoud', { [NIEUW_PAD]: adr('0090', 'geaccepteerd', 'Eerder aangepast.') }],
+      ['the file is missing from the worktree (after rm)', {}],
+      ['the worktree is voorgesteld and different', { [NIEUW_PAD]: adr('0090', 'voorgesteld', 'Draft.') }],
+      ['the worktree has other content', { [NIEUW_PAD]: adr('0090', 'geaccepteerd', 'Changed earlier.') }],
     ])(
-      'd. op main geaccepteerd; %s: een Write met nieuwe inhoud en Status: geaccepteerd is geweigerd',
+      'd. geaccepteerd on main; %s: a Write with new content and Status: geaccepteerd is refused',
       (_naam, werkmap) => {
         const decision = runBasis(write(NIEUW_PAD, nieuweInhoud, agent), {
           main: { [NIEUW_PAD]: adr('0090', 'geaccepteerd') },
@@ -391,37 +379,40 @@ describe.each(ALLE_ROLLEN.filter(([rol]) => !['hoofdsessie', 'architect'].includ
   },
 );
 
-describe('A4 tegen main: de A4-melding en de terugval zonder authority', () => {
-  test('d. de melding bij een op main geaccepteerd ADR verwijst naar een nieuw ADR dat vervangt', () => {
-    const decision = runBasis(write(NIEUW_PAD, adr('0090', 'geaccepteerd', 'Heel andere inhoud.'), 'developer'), {
-      main: { [NIEUW_PAD]: adr('0090', 'geaccepteerd') },
-      werkmap: {},
-    });
+describe('A4 against main: the A4 message and the fallback without authority', () => {
+  test('d. the message for an ADR accepted on main points to a new ADR that replaces it', () => {
+    const decision = runBasis(
+      write(NIEUW_PAD, adr('0090', 'geaccepteerd', 'Entirely different content.'), 'developer'),
+      {
+        main: { [NIEUW_PAD]: adr('0090', 'geaccepteerd') },
+        werkmap: {},
+      },
+    );
     const melding = decision.deny.join('\n');
     expect(melding).toMatch(/new ADR/i);
     expect(melding).not.toMatch(/reopen/i);
   });
 
   test.each(BESLISROLLEN)(
-    'e. %s zonder authority: de werkmap is de terugval; inhoud van een geaccepteerd ADR wijzigen is toegestaan (R1)',
+    'e. %s without authority: the worktree is the fallback; changing the content of an accepted ADR is allowed (R1)',
     (_rol, agent) => {
-      const decision = run(edit(ADR_GEACC, ['Iets.', 'Iets anders.'], agent), 'zonder');
+      const decision = run(edit(ADR_GEACC, ['Something.', 'Something else.'], agent), 'zonder');
       expect([decision.deny, decision.ask]).toStrictEqual([[], []]);
     },
   );
 
   test.each(['developer', 'tester', 'docs'])(
-    'e. %s zonder authority: de werkmap is de terugval; inhoud van een geaccepteerd ADR wijzigen is geweigerd (R2, R4)',
+    'e. %s without authority: the worktree is the fallback; changing the content of an accepted ADR is refused (R2, R4)',
     (agent) => {
-      const decision = run(edit(ADR_GEACC, ['Iets.', 'Iets anders.'], agent), 'zonder');
+      const decision = run(edit(ADR_GEACC, ['Something.', 'Something else.'], agent), 'zonder');
       expect(decision.deny).not.toHaveLength(0);
     },
   );
 
   test.each(BESLISROLLEN)(
-    'e. %s zonder authority: een voorgesteld ADR in de werkmap blijft vrij te wijzigen',
+    'e. %s without authority: a proposed ADR in the worktree stays free to change',
     (_rol, agent) => {
-      const decision = run(edit(ADR_VOORSTEL, ['Iets.', 'Iets anders.'], agent), 'zonder');
+      const decision = run(edit(ADR_VOORSTEL, ['Something.', 'Something else.'], agent), 'zonder');
       expect([decision.deny, decision.ask]).toStrictEqual([[], []]);
     },
   );
@@ -431,7 +422,7 @@ describe('A4 tegen main: de A4-melding en de terugval zonder authority', () => {
 // The role gate does not check the lane and the revision rule (CI does that); it only refuses the roles that write no
 // decision and keeps comparing A4 against main.
 
-const HERZIEN = 'Herzien: 2026-10-22 (#262): tekst aangepast.';
+const HERZIEN = 'Herzien: 2026-10-22 (#262): text changed.';
 const ANDERE_ROLLEN = [
   ['developer', 'developer'],
   ['tester', 'tester'],
@@ -439,39 +430,42 @@ const ANDERE_ROLLEN = [
   ['docs', 'docs'],
 ] as const;
 
-describe.each(BESLISROLLEN)('R1: %s mag een geaccepteerd ADR met andere inhoud schrijven', (_rol, agent) => {
+describe.each(BESLISROLLEN)('R1: %s may write an accepted ADR with other content', (_rol, agent) => {
   test.each([
-    ['R1 Edit van de inhoud, status blijft geaccepteerd', () => edit(ADR_GEACC, ['Iets.', 'Iets anders.'], agent)],
     [
-      'R1 Write met andere inhoud en een herzieningsregel',
-      () => write(ADR_GEACC, adr('0098', 'geaccepteerd', `Iets anders.\n\n${HERZIEN}`), agent),
+      'R1 Edit of the content, status stays geaccepteerd',
+      () => edit(ADR_GEACC, ['Something.', 'Something else.'], agent),
     ],
     [
-      'R1 Write met andere inhoud zonder herzieningsregel (de guard controleert die)',
-      () => write(ADR_GEACC, adr('0098', 'geaccepteerd', 'Iets anders.'), agent),
+      'R1 Write with other content and a revision line',
+      () => write(ADR_GEACC, adr('0098', 'geaccepteerd', `Something else.\n\n${HERZIEN}`), agent),
     ],
-  ])('%s: niet geweigerd', (_naam, maak) => {
+    [
+      'R1 Write with other content without a revision line (the guard checks it)',
+      () => write(ADR_GEACC, adr('0098', 'geaccepteerd', 'Something else.'), agent),
+    ],
+  ])('%s: not refused', (_naam, maak) => {
     const decision = run(maak());
     expect([decision.deny, decision.ask]).toStrictEqual([[], []]);
   });
 
-  test('R1 tegen main: op main geaccepteerd, werkmap afwijkend: een Write met nieuwe inhoud is niet geweigerd', () => {
-    const decision = runBasis(write(NIEUW_PAD, adr('0090', 'geaccepteerd', `Nieuw.\n\n${HERZIEN}`), agent), {
+  test('R1 against main: geaccepteerd on main, worktree different: a Write with new content is not refused', () => {
+    const decision = runBasis(write(NIEUW_PAD, adr('0090', 'geaccepteerd', `New.\n\n${HERZIEN}`), agent), {
       main: { [NIEUW_PAD]: adr('0090', 'geaccepteerd') },
-      werkmap: { [NIEUW_PAD]: adr('0090', 'geaccepteerd', 'Eerder aangepast.') },
+      werkmap: { [NIEUW_PAD]: adr('0090', 'geaccepteerd', 'Changed earlier.') },
     });
     expect([decision.deny, decision.ask]).toStrictEqual([[], []]);
   });
 });
 
-describe.each(ANDERE_ROLLEN)('R2: %s mag een geaccepteerd ADR niet met andere inhoud schrijven', (_rol, agent) => {
+describe.each(ANDERE_ROLLEN)('R2: %s may not write an accepted ADR with other content', (_rol, agent) => {
   test.each([
-    ['R2 Edit van de inhoud', () => edit(ADR_GEACC, ['Iets.', 'Iets anders.'], agent)],
+    ['R2 Edit of the content', () => edit(ADR_GEACC, ['Something.', 'Something else.'], agent)],
     [
-      'R2 Write met andere inhoud en een herzieningsregel',
-      () => write(ADR_GEACC, adr('0098', 'geaccepteerd', `Iets anders.\n\n${HERZIEN}`), agent),
+      'R2 Write with other content and a revision line',
+      () => write(ADR_GEACC, adr('0098', 'geaccepteerd', `Something else.\n\n${HERZIEN}`), agent),
     ],
-  ])('%s: geweigerd met A4_MELDING', (_naam, maak) => {
+  ])('%s: refused with A4_MELDING', (_naam, maak) => {
     expect(run(maak()).deny.join('\n')).toContain(A4_MELDING);
   });
 });
@@ -480,7 +474,7 @@ const VERWIJDER_ACTIES: [string, (pad: string) => string][] = [
   ['rm', (pad) => `rm ${pad}`],
   ['git rm', (pad) => `git rm -q ${pad}`],
   ['unlink', (pad) => `unlink ${pad}`],
-  ['mv met het ADR als bron', (pad) => `mv ${pad} /tmp/weg.md`],
+  ['mv with the ADR as source', (pad) => `mv ${pad} /tmp/weg.md`],
 ];
 const EIGENAARSTATUS_ADRS = [
   ['geaccepteerd', ADR_GEACC],
@@ -489,25 +483,25 @@ const EIGENAARSTATUS_ADRS = [
 ] as const;
 const bash = (command: string, agent?: string) => ({ tool_name: 'Bash', tool_input: { command }, ...as(agent) });
 
-describe.each(BESLISROLLEN)('R3: %s mag een ADR met een eigenaarstatus op main verwijderen', (_rol, agent) => {
+describe.each(BESLISROLLEN)('R3: %s may delete an ADR with an owner status on main', (_rol, agent) => {
   describe.each(VERWIJDER_ACTIES)('%s', (_actie, commando) => {
-    test.each(EIGENAARSTATUS_ADRS)('R3 ADR met Status: %s: niet geweigerd', (_status, pad) => {
+    test.each(EIGENAARSTATUS_ADRS)('R3 ADR with Status: %s: not refused', (_status, pad) => {
       const decision = run(bash(commando(pad), agent));
       expect([decision.deny, decision.ask]).toStrictEqual([[], []]);
     });
   });
 });
 
-describe.each(ANDERE_ROLLEN)('R3: %s mag een ADR met een eigenaarstatus op main niet verwijderen', (_rol, agent) => {
+describe.each(ANDERE_ROLLEN)('R3: %s may not delete an ADR with an owner status on main', (_rol, agent) => {
   describe.each(VERWIJDER_ACTIES)('%s', (_actie, commando) => {
-    test.each(EIGENAARSTATUS_ADRS)('R3 ADR met Status: %s: geweigerd met A4_MELDING', (_status, pad) => {
+    test.each(EIGENAARSTATUS_ADRS)('R3 ADR with Status: %s: refused with A4_MELDING', (_status, pad) => {
       expect(run(bash(commando(pad), agent)).deny.join('\n')).toContain(A4_MELDING);
     });
   });
 });
 
-describe('R3: verwijderen wordt vergeleken met main, niet met de werkmap', () => {
-  test.each(ANDERE_ROLLEN)('R3 %s: op main geaccepteerd, werkmap al voorgesteld: rm is geweigerd', (rol, agent) => {
+describe('R3: deleting is compared with main, not with the worktree', () => {
+  test.each(ANDERE_ROLLEN)('R3 %s: geaccepteerd on main, worktree already voorgesteld: rm is refused', (rol, agent) => {
     const decision = runBasis(bash(`rm ${NIEUW_PAD}`, agent), {
       main: { [NIEUW_PAD]: adr('0090', 'geaccepteerd') },
       werkmap: { [NIEUW_PAD]: adr('0090', 'voorgesteld') },
@@ -518,33 +512,33 @@ describe('R3: verwijderen wordt vergeleken met main, niet met de werkmap', () =>
     if (rol === 'developer') expect(decision.deny.join('\n')).toContain(A4_MELDING);
   });
 
-  test.each(ANDERE_ROLLEN)('R3 %s: een voorgesteld ADR verwijderen blijft vrij van A4_MELDING', (_rol, agent) => {
+  test.each(ANDERE_ROLLEN)('R3 %s: deleting a proposed ADR stays free of A4_MELDING', (_rol, agent) => {
     expect(run(bash(`rm ${ADR_VOORSTEL}`, agent)).deny.join('\n')).not.toContain(A4_MELDING);
   });
 });
 
-describe.each(ALLE_ROLLEN)('R4: %s, ongewijzigd', (rol, agent) => {
-  test('R4 geaccepteerd naar voorgesteld met een herzieningsregel: geweigerd', () => {
-    const decision = run(write(ADR_GEACC, adr('0098', 'voorgesteld', `Iets anders.\n\n${HERZIEN}`), agent));
+describe.each(ALLE_ROLLEN)('R4: %s, unchanged', (rol, agent) => {
+  test('R4 geaccepteerd to voorgesteld with a revision line: refused', () => {
+    const decision = run(write(ADR_GEACC, adr('0098', 'voorgesteld', `Something else.\n\n${HERZIEN}`), agent));
     expect(decision.deny).not.toHaveLength(0);
   });
 
   test.each([
     ['vervallen', ADR_VERVALLEN, 'Status: vervallen'],
     ['vervangen door NNNN', ADR_VERVANGEN, 'Status: vervangen door 0098'],
-  ])('R4 inhoud van een %s ADR wijzigen: geweigerd met A4_MELDING', (_naam, pad, regel) => {
+  ])('R4 changing the content of a %s ADR: refused with A4_MELDING', (_naam, pad, regel) => {
     const nummer = pad.slice('docs/adr/'.length, 'docs/adr/'.length + 4);
-    const tekst = `# ${nummer} — Demo\n\n${regel}\n\n## Besluit\n\nIets anders.\n\n${HERZIEN}\n`;
+    const tekst = `# ${nummer} — Demo\n\n${regel}\n\n## Besluit\n\nSomething else.\n\n${HERZIEN}\n`;
     expect(run(write(pad, tekst, agent)).deny.join('\n')).toContain(A4_MELDING);
   });
 
-  test('R4 status van een vervallen ADR terug naar geaccepteerd: geweigerd', () => {
+  test('R4 status of a vervallen ADR back to geaccepteerd: refused', () => {
     const decision = run(edit(ADR_VERVALLEN, ['Status: vervallen', 'Status: geaccepteerd'], agent));
     expect(decision.deny).not.toHaveLength(0);
   });
 
-  test('R4 A4 blijft vergeleken met main: op main vervallen, werkmap voorgesteld: een Write met inhoud is geweigerd', () => {
-    const decision = runBasis(write(NIEUW_PAD, adr('0090', 'vervallen', `Iets anders.\n\n${HERZIEN}`), agent), {
+  test('R4 A4 stays compared with main: vervallen on main, voorgesteld in the worktree: a Write with content is refused', () => {
+    const decision = runBasis(write(NIEUW_PAD, adr('0090', 'vervallen', `Something else.\n\n${HERZIEN}`), agent), {
       main: { [NIEUW_PAD]: adr('0090', 'vervallen') },
       werkmap: { [NIEUW_PAD]: adr('0090', 'voorgesteld') },
     });

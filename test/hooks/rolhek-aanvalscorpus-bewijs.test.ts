@@ -28,9 +28,9 @@ function geweigerd(command: string, rol: string): boolean {
   return beslissing.deny.length > 0 || beslissing.ask.length > 0;
 }
 
-describe('rolhek-aanvalscorpus/AC-2 vorm { b; }: een groep rond een git-verbod laat de weigering niet los', () => {
+describe('rolhek-aanvalscorpus/AC-2 form { b; }: a group around a git ban does not release the refusal', () => {
   test.each(ROLLEN)(
-    'rolhek-aanvalscorpus/AC-2 rol %j: `{ git push --force; }` is geweigerd, net als `git push --force`',
+    'rolhek-aanvalscorpus/AC-2 role %j: `{ git push --force; }` is refused, just like `git push --force`',
     (rol) => {
       expect({
         direct: geweigerd('git push --force', rol),

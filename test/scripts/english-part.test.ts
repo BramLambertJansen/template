@@ -33,6 +33,7 @@ interface HelperModule {
 interface AcRef {
   ns: string;
   ac: number;
+  suffix?: string;
 }
 interface KeptEntry {
   file: string;
@@ -276,6 +277,17 @@ describe('english-conversion-strings/AC-7: (c) AC ids of the base', () => {
     const bare = `AC-${String(4)}`;
     const text = `// Reads the file (${joinId(NS, 3)}, ${bare}).\n`;
     expect([...namedAcIds(text)]).toEqual([joinId(NS, 3)]);
+  });
+
+  test('english-conversion-strings/AC-7: a suffixed AC id stored as { ns, ac, suffix } is pinned: lost when gone, green when present', async () => {
+    const suffixed = `${joinId(NS, 3)}a`;
+    const acIds = { 'src/a.ts': [{ ns: NS, ac: 3, suffix: 'a' }] };
+    const present = partRepo({}, { 'src/a.ts': sourceFile('The file could not be read', suffixed) });
+    expect(await judge({ repo: present, fixture: { acIds } })).toEqual(EMPTY);
+    // Only the bare number remains: the suffixed id is gone and must be reported, not kept alive by `AC-3`.
+    const gone = partRepo({}, { 'src/a.ts': sourceFile('The file could not be read', joinId(NS, 3)) });
+    const findings = await judge({ repo: gone, fixture: { acIds } });
+    expect(findings.lost, JSON.stringify(findings)).toEqual([`src/a.ts: ${suffixed} lost`]);
   });
 });
 

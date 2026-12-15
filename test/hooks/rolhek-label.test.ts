@@ -27,11 +27,11 @@ function verdict(command: string, role?: string) {
 }
 
 const ROLLEN = [
-  { rol: 'hoofdsessie', agent: undefined },
+  { rol: 'main session', agent: undefined },
   { rol: 'developer', agent: 'developer' },
   { rol: 'tester', agent: 'tester' },
   { rol: 'reviewer', agent: 'reviewer' },
-  { rol: 'onbekend', agent: 'onbekende-rol' },
+  { rol: 'unknown', agent: 'unknown-role' },
 ];
 const VLAGGEN = [
   '-l bug',
@@ -44,7 +44,7 @@ const VLAGGEN = [
 ];
 const COMMANDOS = ['gh pr create --title t --body b', 'gh pr edit 1'];
 
-describe('compacte-kennisbasis-rails/AC-17: labels op een PR zet geen enkele rol', () => {
+describe('compacte-kennisbasis-rails/AC-17: no role sets labels on a PR', () => {
   const gevallen = ROLLEN.flatMap(({ rol, agent }) =>
     COMMANDOS.flatMap((basis) => VLAGGEN.map((vlag) => ({ rol, agent, command: `${basis} ${vlag}` }))),
   );
@@ -77,11 +77,11 @@ describe('compacte-kennisbasis-rails/AC-17: labels op een PR zet geen enkele rol
   ];
   const omwegGevallen = ROLLEN.flatMap(({ rol, agent }) => OMWEGEN.map((command) => ({ rol, agent, command })));
 
-  test.each(omwegGevallen)('compacte-kennisbasis-rails/AC-17 omweg $rol: $command → deny', ({ agent, command }) => {
+  test.each(omwegGevallen)('compacte-kennisbasis-rails/AC-17 detour $rol: $command → deny', ({ agent, command }) => {
     expect(verdict(command, agent)).toBe('deny');
   });
 
-  test('compacte-kennisbasis-rails/AC-17 hoofdsessie: leesfilters en edits zonder label houden hun uitslag (allow)', () => {
+  test('compacte-kennisbasis-rails/AC-17 main session: read filters and edits without a label keep their verdict (allow)', () => {
     expect(verdict('gh issue list --label bug')).toBe('allow');
     // CHANGED (ADR 0101, leerlus-bewijs/AC-11): a gh issue edit without --repo is now ask for the main session; so this
     // line tests the intent (an edit without a label is not refused) in the valid form with the template repo.
@@ -89,37 +89,34 @@ describe('compacte-kennisbasis-rails/AC-17: labels op een PR zet geen enkele rol
     expect(verdict('gh pr edit 1 --title t')).toBe('allow');
   });
 
-  test.each(ROLLEN)(
-    'compacte-kennisbasis-rails/AC-17 $rol: gh pr review en API-labels blijven geweigerd',
-    ({ agent }) => {
-      expect(verdict('gh pr review 1 --approve', agent)).toBe('deny');
-      expect(verdict('gh api repos/o/r/issues/1/labels -f labels[]=bug', agent)).toBe('deny');
-      expect(verdict('gh api repos/o/r/pulls/1/reviews -f event=APPROVE', agent)).toBe('deny');
-      expect(verdict('gh api repos/o/r/statuses/abc -f state=success', agent)).toBe('deny');
-    },
-  );
+  test.each(ROLLEN)('compacte-kennisbasis-rails/AC-17 $rol: gh pr review and API labels stay refused', ({ agent }) => {
+    expect(verdict('gh pr review 1 --approve', agent)).toBe('deny');
+    expect(verdict('gh api repos/o/r/issues/1/labels -f labels[]=bug', agent)).toBe('deny');
+    expect(verdict('gh api repos/o/r/pulls/1/reviews -f event=APPROVE', agent)).toBe('deny');
+    expect(verdict('gh api repos/o/r/statuses/abc -f state=success', agent)).toBe('deny');
+  });
 
-  test('compacte-kennisbasis-rails/AC-17 hoofdsessie: gh pr create zonder label en gh pr list --label blijven toegestaan', () => {
+  test('compacte-kennisbasis-rails/AC-17 main session: gh pr create without a label and gh pr list --label stay allowed', () => {
     expect(verdict('gh pr create --title t --body b')).toBe('allow');
     expect(verdict('gh pr list --label bug')).toBe('allow');
     expect(verdict('gh pr list -l bug')).toBe('allow');
   });
 
-  test('compacte-kennisbasis-rails/AC-17 hoofdsessie: gh pr list --label=x blijft een leesfilter', () => {
+  test('compacte-kennisbasis-rails/AC-17 main session: gh pr list --label=x stays a read filter', () => {
     expect(verdict('gh pr list --label=bug')).toBe('allow');
   });
 
-  test('compacte-kennisbasis-rails/AC-17 hoofdsessie: gh pr edit zonder label (titel, body) blijft toegestaan', () => {
+  test('compacte-kennisbasis-rails/AC-17 main session: gh pr edit without a label (title, body) stays allowed', () => {
     expect(verdict('gh pr edit 1 --title t --body b')).toBe('allow');
   });
 
-  test('compacte-kennisbasis-rails/AC-17 hoofdsessie: leesopdrachten met een optiewaarde review of merge blijven toegestaan (leerpunt #399)', () => {
+  test('compacte-kennisbasis-rails/AC-17 main session: read commands with an option value review or merge stay allowed (lesson #399)', () => {
     expect(verdict('gh pr view 1 --json title')).toBe('allow');
     expect(verdict('gh pr list --search review')).toBe('allow');
     expect(verdict('gh pr view 1 --body review')).toBe('allow');
   });
 
-  test('compacte-kennisbasis-rails/AC-17 gh pr checks blijft toegestaan voor de reviewer (leerpunt #399)', () => {
+  test('compacte-kennisbasis-rails/AC-17 gh pr checks stays allowed for the reviewer (lesson #399)', () => {
     expect(verdict('gh pr checks 1', 'reviewer')).toBe('allow');
   });
 
@@ -129,7 +126,7 @@ describe('compacte-kennisbasis-rails/AC-17: labels op een PR zet geen enkele rol
     [['pr', '--body', 'x', 'review', '1'], 'gh pr review'],
     [['pr', '--body', '-R', 'review', '1', '--comment'], 'gh pr review'],
   ])(
-    'compacte-kennisbasis-rails/AC-17 ghForbidden leest de pr-actie zoals cobra: %j (leerpunt #399)',
+    'compacte-kennisbasis-rails/AC-17 ghForbidden reads the pr action as cobra does: %j (lesson #399)',
     (args, melding) => {
       expect(ghForbidden(args).join(' ')).toContain(melding);
     },

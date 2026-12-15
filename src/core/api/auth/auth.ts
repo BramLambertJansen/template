@@ -19,6 +19,24 @@ const AUTH_POOL_SIZE = 3;
 // Same as the pool of withUser() (src/core/api/db/pool.ts).
 const AUTH_CONNECT_TIMEOUT_MS = 10_000;
 
+// accounts/AC-28: the transaction already holds an auth connection when it calls the guard.
+export function createInviteePool(databaseUrl: string) {
+  // pg gives URL parameters precedence over pool settings. Keep the guard bound local to this pool.
+  const guardUrl = new URL(databaseUrl);
+  guardUrl.searchParams.delete('statement_timeout');
+  const pool = new pg.Pool({
+    connectionString: guardUrl.href,
+    max: 2,
+    connectionTimeoutMillis: 1000,
+    statement_timeout: 2000,
+    application_name: 'auth-invitee',
+  });
+  pool.on('error', (error) => {
+    logUnexpectedError({ label: 'auth-invitee: idle connection lost' }, error, console.warn.bind(console));
+  });
+  return pool;
+}
+
 export function createAuth(config: CreateAuthConfig) {
   const pool = new pg.Pool({
     connectionString: config.databaseUrl,
@@ -33,11 +51,14 @@ export function createAuth(config: CreateAuthConfig) {
   pool.on('error', (error) => {
     logUnexpectedError({ label: 'auth-database: idle connection lost' }, error, console.warn.bind(console));
   });
+  const guardPool = createInviteePool(config.databaseUrl);
   // closePool: only when the process stops (composeServer, src/core/api/server/compose.ts), after the last request.
   // mailing: the mails of an email change, also for the service that notifies the old address after step 2 (null
   // without sendMail).
-  return Object.assign(betterAuth(createAuthOptions(config, pool)), {
-    closePool: () => pool.end(),
+  return Object.assign(betterAuth(createAuthOptions(config, pool, guardPool)), {
+    closePool: async () => {
+      await Promise.all([pool.end(), guardPool.end()]);
+    },
     mailing: createMailing(config),
     // One-time use of an email link (ADR 0075); the TOTP claim is in the hooks of createAuthOptions.
     claimOnce: createClaimOnce(pool),

@@ -14,6 +14,7 @@ const pool = Object.assign(new pg.Pool(), { connect: async () => client, query: 
 const options = createAuthOptions(
   { origin: 'http://localhost:5173', secret: 'x'.repeat(32), sendInvitation: async () => undefined },
   pool,
+  pool,
 );
 const { compileMigrations, toBeCreated, toBeAdded } = await getMigrations(options);
 if (toBeAdded.length > 0) throw new Error('unexpected: adding columns to an empty schema');
