@@ -355,6 +355,17 @@ function containsKeyword(texts, literal) {
 }
 
 /**
+ * Keep the original source for registered regex fragments. Also expose word boundaries after escape tokens,
+ * consuming paired backslashes first so a literal backslash followed by a letter stays intact.
+ * @param {import('./lexer.mjs').Span} span
+ */
+function keywordTexts(span) {
+  if (span.kind !== 'regex') return [span.text];
+  const separated = span.text.replaceAll(/\\\\|\\[bBdDsSwWfnrtv]/g, (token) => (token === '\\\\' ? token : '\0'));
+  return separated === span.text ? [span.text] : [span.text, ...separated.split('\0')];
+}
+
+/**
  * Whether a listed literal still occurs in its file: inside a string, template or regex of that file, never only in a
  * comment. A file that is gone has no literals.
  * @param {string} root
@@ -368,7 +379,7 @@ function occurs(root, entry, cache) {
     texts = existsSync(file)
       ? lexSpans(readFileSync(file, 'utf8'), { file: entry.file })
           .filter((span) => span.kind !== 'comment')
-          .map((span) => span.text)
+          .flatMap(keywordTexts)
       : [];
     cache.set(entry.file, texts);
   }

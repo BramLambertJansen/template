@@ -122,6 +122,26 @@ describe('english-conversion-tools/AC-18: regeneratedEntries', () => {
   const parser = 'scripts/kit/parser.mjs';
   const other = 'scripts/kit/other.mjs';
 
+  test('regex escapes before keywords preserve their entries and classes', async () => {
+    const entries = [
+      { literal: 'Check:', file: parser, class: 'github' },
+      { literal: 'art', file: parser, class: 'report' },
+    ];
+    const dir = repo({ [parser]: 'export const tokens = [/^\\sCheck:/, /\\bart\\b/];' }, entries);
+    const mod = await load();
+    expect(mod.parserKeywordsViolations(dir)).toEqual([]);
+    expect(mod.regeneratedEntries(dir)).toEqual(entries);
+  });
+
+  test('an escaped backslash leaves the following letter in the word', async () => {
+    const dir = repo({ [parser]: 'export const token = /\\\\bart/;' }, [
+      { literal: 'art', file: parser, class: 'report' },
+    ]);
+    expect((await load()).parserKeywordsViolations(dir).map(({ key }) => key)).toContain(
+      `parser-keywords:stale:${parser}:art`,
+    );
+  });
+
   test('english-conversion-tools/AC-18: a listed entry that still occurs in its file stays, with its class', async () => {
     const dir = repo({ [parser]: 'export const T = /^Toets:/;\n' }, [
       { literal: 'Toets:', file: parser, class: 'github' },
