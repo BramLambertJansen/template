@@ -32,7 +32,7 @@ const HERNOEMD_VROEG = '20261012000001_vroeg.sql';
 const HERNOEMD_TUSSEN = '20261012000002_tussen.sql';
 const REGELS = [`${VROEG} ${HERNOEMD_VROEG}`, `${TUSSEN} ${HERNOEMD_TUSSEN}`];
 const TS_BESTAND = 'export interface Notes { kleur: string }\n';
-const BESTAANDE_MELDING = 'gegenereerde bestanden wijken af van de migraties';
+const BESTAANDE_MELDING = 'generated files differ from the migrations';
 
 const RUNNER = `#!/bin/bash
 set -euo pipefail
@@ -176,8 +176,8 @@ test('template-update/AC-7: verschillen de dumps, dan is de check rood met de na
   expect(result.status).not.toBe(0);
   expect(result.stderr).toContain(VROEG);
   expect(result.stderr).toContain(TUSSEN);
-  expect(result.stderr).toMatch(/volgorde van binnenkomst/);
-  expect(result.stderr).toMatch(/ander schema/);
+  expect(result.stderr).toMatch(/order of arrival/);
+  expect(result.stderr).toMatch(/schema differs/);
   expect(aanroepen(dir)).toStrictEqual(['gen', 'gen-volgorde']);
 });
 
@@ -201,7 +201,7 @@ test('template-update/AC-7: faalt gen-volgorde, dan is de check rood met de name
   expect(result.status).not.toBe(0);
   expect(result.stderr).toContain(VROEG);
   expect(result.stderr).toContain(TUSSEN);
-  expect(result.stderr).toMatch(/volgorde van binnenkomst/);
+  expect(result.stderr).toMatch(/order of arrival/);
   expect(result.stdout).not.toContain('✓ check:snapshot');
   expect(aanroepen(dir)).toStrictEqual(['gen', 'gen-volgorde']);
 });
@@ -233,9 +233,9 @@ test('leerpunt #810: faalt de bouw, dan wijst de melding naar de eerste fout en 
   const result = run(dir, 'gen-volgorde');
 
   expect(result.status).not.toBe(0);
-  expect(result.stderr).toMatch(/eerste fout/);
-  expect(result.stderr).toMatch(/houd de update tegen/);
-  expect(result.stderr).toMatch(/nieuwer tijdstempel/);
+  expect(result.stderr).toMatch(/first error/);
+  expect(result.stderr).toMatch(/hold the update back/);
+  expect(result.stderr).toMatch(/newer timestamp/);
 });
 
 test('leerpunt #810: faalt de bouw, dan adviseert de melding geen nieuwe migratie achteraan', () => {
@@ -256,6 +256,6 @@ test('leerpunt #810: verschillen de schema’s, dan blijft het advies van een ni
   const result = run(dir);
 
   expect(result.status).not.toBe(0);
-  expect(result.stderr).toMatch(/ander schema/);
-  expect(result.stderr).toMatch(/nieuwe migratie/);
+  expect(result.stderr).toMatch(/schema differs/);
+  expect(result.stderr).toMatch(/new migration/);
 });

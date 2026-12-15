@@ -9,4 +9,4 @@
 [[IgnoredVulns]]
 id = "GHSA-fc5q-39xc-vjpf"
 ignoreUntil = 2026-12-31T00:00:00Z
-reason = "picomatch 4.0.7 (ReDoS via extglobs) alleen via devDependencies vite, vitest, @tanstack/router-plugin, typescript-eslint en dependency-cruiser (build, test, lint), niet in de API of de bundel; nog geen gepatchte versie, wacht op upstream. Akkoord eigenaar 2026-11-17."
+reason = "picomatch 4.0.7 (ReDoS via extglobs) only through devDependencies vite, vitest, @tanstack/router-plugin, typescript-eslint and dependency-cruiser (build, test, lint), not in the API or the bundle; no patched version yet, waiting for upstream. Owner approval 2026-11-17."

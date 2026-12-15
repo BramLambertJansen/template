@@ -35,14 +35,14 @@ same mail). An account that never had a password (invited) gets the invitation v
 
 ## Verification
 
-- The command ends without an error (exit code 0). The message `✓ <adres>: rol admin` confirms the role assignment;
+- The command ends without an error (exit code 0). The message `✓ <adres>: role admin` confirms the role assignment;
   any recovery steps follow after it and must succeed too.
-- For a new account the output reports `nieuw admin-account; uitnodiging verstuurd`.
-- With `--reset-mfa` follows `2FA gewist en sessies ingetrokken`; with `--reset-password` follows
-  `link om een nieuw wachtwoord in te stellen verstuurd`.
+- For a new account the output reports `new admin account; invitation sent`.
+- With `--reset-mfa` follows `2FA cleared and sessions revoked`; with `--reset-password` follows
+  `link to set a new password sent`.
 - The invitation and the link go out directly, not through the mail outbox: this command also runs when the API (and so the worker)
-  is not running. If the mail cannot go out (SMTP), it ends with exit code 1 and the message `✗ <adres>: … kon niet worden
-  verstuurd (SMTP)`; the role has then already been assigned. Repair `SMTP_URL` and run the command again with `--reset-password`.
+  is not running. If the mail cannot go out (SMTP), it ends with exit code 1 and the message `✗ <adres>: … could not be
+  sent (SMTP)`; the role has then already been assigned. Repair `SMTP_URL` and run the command again with `--reset-password`.
 - After logging in with TOTP, `/admin` opens. Without TOTP the app first asks "Tweestapsverificatie instellen".
 
 The output and order are in [admin-create.mjs](../../scripts/admin-create.mjs).

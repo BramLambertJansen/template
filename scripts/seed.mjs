@@ -13,17 +13,17 @@ const LOCAL_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]']);
 /** @param {string} name */
 function required(name) {
   const value = process.env[name];
-  if (value === undefined || value === '') throw new Error(`${name} ontbreekt (.env.local)`);
+  if (value === undefined || value === '') throw new Error(`${name} is missing (.env.local)`);
   return value;
 }
 
 const authUrl = required('AUTH_DATABASE_URL');
 const migratorUrl = required('MIGRATOR_DATABASE_URL');
 if (process.env['APP_ENV'] !== 'local')
-  throw new Error(`seed weigert: APP_ENV is '${String(process.env['APP_ENV'])}', alleen 'local'`);
+  throw new Error(`seed refuses: APP_ENV is '${String(process.env['APP_ENV'])}', only 'local'`);
 for (const url of [authUrl, migratorUrl]) {
   const host = new URL(url).hostname;
-  if (!LOCAL_HOSTS.has(host)) throw new Error(`seed weigert: database op '${host}' is niet lokaal`);
+  if (!LOCAL_HOSTS.has(host)) throw new Error(`seed refuses: database on '${host}' is not local`);
 }
 
 const auth = createAuth({

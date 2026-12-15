@@ -88,7 +88,7 @@ describe('scripts/runner.sh: images binnenhalen', () => {
     const { status, stderr, pulls, runs } = run('ui', 3);
 
     expect([status, pulls.length, runs.length]).toStrictEqual([1, 3, 0]);
-    expect(stderr).toContain('images binnenhalen faalde na 3 pogingen');
+    expect(stderr).toContain('pulling images failed after 3 attempts');
   });
 });
 
@@ -102,14 +102,14 @@ describe('scripts/runner.sh: rode diensten', () => {
     expect(runs).toHaveLength(2);
     expect(runs[0]).toMatch(/ run --rm --build test-pgtap$/);
     expect(runs[1]).toMatch(/ run --rm --build runner$/);
-    expect(stderr).toContain('✗ rood: test-pgtap');
+    expect(stderr).toContain('✗ red: test-pgtap');
   });
 
   test('db: beide rood, het overzicht noemt beide', () => {
     const { status, stderr, runs } = run('db', 0, ['test-pgtap', 'runner']);
 
     expect([status, runs.length]).toStrictEqual([1, 2]);
-    expect(stderr).toContain('✗ rood: test-pgtap runner');
+    expect(stderr).toContain('✗ red: test-pgtap runner');
   });
 
   test('gen: rode gen-snapshot stopt meteen, gen-schema draait niet', () => {

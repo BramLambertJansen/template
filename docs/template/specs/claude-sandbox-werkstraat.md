@@ -137,9 +137,9 @@ is the auth method from `GIT_CONFIG_PARAMETERS`, which the runner clears. The ad
 - **claude-sandbox-werkstraat/AC-13** — If in `scripts/runner.sh` the read
   `git ls-remote origin refs/heads/main` fails (exit ≠ 0, also on a timeout of that read), the runner stops with exit 1 and
   writes to stderr the existing line unchanged
-  (`✗ main bij de remote is niet te lezen, dus de host-bestanden zijn niet te vergelijken: draai git fetch origin main.`)
+  (`✗ main at the remote cannot be read, so the host files cannot be compared: run git fetch origin main.`)
   and directly after it, indented by two spaces, the line
-  `→ Agent in Claude Code: draai het runnercommando kaal, als enige commando in de aanroep, vanuit de wortel, zonder cd, &&, pipe, omleiding of omhulsel; anders blijft het in de sandbox.`
+  `→ Agent in Claude Code: run the runner command bare, as the only command in the call, from the root, without cd, &&, pipe, redirection or wrapper; otherwise it stays in the sandbox.`
   The stderr of git stays discarded. Test 1: origin `https://127.0.0.1:<poort>/repo.git` in `.git/config`, where the test
   takes the port by binding and closing it again. Test 2 (timeout): a `timeout` stub at the front of `PATH` (the runner looks up
   `timeout` with `command -v`) that stops at once with exit 124; the same two lines, without waiting 30 s. Without the

@@ -162,7 +162,7 @@ describe('mandate-follow-up/AC-16: een verwijderd compose.<x>.yaml valt niet uit
     const resultaat = run(omgeving);
 
     expect({ status: resultaat.status, reachedDocker: resultaat.reachedDocker }).toStrictEqual(STOPT);
-    expect(resultaat.stderr).toContain('wijken af van origin/main (merge-base)');
+    expect(resultaat.stderr).toContain('differ from origin/main (merge-base)');
     expect(resultaat.stderr).toContain('D\tcompose.a.yaml');
   });
 });
@@ -177,9 +177,9 @@ describe.each(MODI)('mandate-follow-up/AC-17: genegeerde en onveilige hostbestan
     const resultaat = run(omgeving, { ci });
 
     expect({ status: resultaat.status, reachedDocker: resultaat.reachedDocker }).toStrictEqual(STOPT);
-    expect(resultaat.stderr).toContain('✗ Genegeerde bestanden in hostpaden; de host zou ze ongezien gebruiken:');
+    expect(resultaat.stderr).toContain('✗ Ignored files in host paths; the host would use them unseen:');
     expect(resultaat.stderr).toContain('scripts/x.log');
-    expect(resultaat.stderr).toContain('  → verwijder ze of gebruik de wegwerp-CI (ADR 0044 punt 6).');
+    expect(resultaat.stderr).toContain('  → remove them or use the disposable CI (ADR 0044 point 6).');
   });
 
   test('(b) een in de basis gecommit hostbestand dat een symlink is: stopt met de letterlijke melding', () => {
@@ -190,8 +190,8 @@ describe.each(MODI)('mandate-follow-up/AC-17: genegeerde en onveilige hostbestan
     const resultaat = run(omgeving, { ci });
 
     expect({ status: resultaat.status, reachedDocker: resultaat.reachedDocker }).toStrictEqual(STOPT);
-    expect(resultaat.stderr).toContain('✗ Hostpad is een symlink of geen veilig pad: scripts/link.sh');
-    expect(resultaat.stderr).toContain('  → gebruik de wegwerp-CI (ADR 0044 punt 6); geen agentoverride.');
+    expect(resultaat.stderr).toContain('✗ Host path is a symlink or not a safe path: scripts/link.sh');
+    expect(resultaat.stderr).toContain('  → use the disposable CI (ADR 0044 point 6); no agent override.');
   });
 });
 
@@ -224,7 +224,7 @@ describe.each(MODI)(
       const resultaat = run(omgeving, { ci });
 
       expect({ status: resultaat.status, reachedDocker: resultaat.reachedDocker }).toStrictEqual(STOPT);
-      expect(resultaat.stderr).toContain('Hostpad is een symlink of geen veilig pad');
+      expect(resultaat.stderr).toContain('Host path is a symlink or not a safe path');
     });
 
     test('de repository wordt via een symlink aangeroepen (pwd -P wijkt af van $PWD): stopt met dezelfde melding', () => {
@@ -237,7 +237,7 @@ describe.each(MODI)(
       const resultaat = run(omgeving, { ci, cwd: link });
 
       expect({ status: resultaat.status, reachedDocker: resultaat.reachedDocker }).toStrictEqual(STOPT);
-      expect(resultaat.stderr).toContain('Hostpad is een symlink of geen veilig pad');
+      expect(resultaat.stderr).toContain('Host path is a symlink or not a safe path');
     });
   },
 );

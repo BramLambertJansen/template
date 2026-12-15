@@ -191,10 +191,10 @@ services:
     command:
       - >-
         set -- /db/tests/*.sql;
-        if [ ! -e "$$1" ]; then echo "geen pgTAP-tests in db/tests" >&2; exit 1; fi;
+        if [ ! -e "$$1" ]; then echo "no pgTAP tests in db/tests" >&2; exit 1; fi;
         export PGPASSWORD="$$(printf '%s' "$$DATABASE_URL" | sed -E 's#^[^:]+://[^:]+:([^@]+)@.*#\1#')";
         who=$$(psql --no-psqlrc -Atc 'select current_user') || exit 1;
-        echo "pgTAP verbindt als: $$who";
+        echo "pgTAP connects as: $$who";
         exec pg_prove --failures --ext .sql --recurse /db/tests
     volumes:
       - type: bind

@@ -1,6 +1,5 @@
 {
   "units": [
-    "    Message, verbatim: \"Lijstquery: decodeer de cursor met decodeListCursor en escape de zoekterm met containsPattern uit     #core/api/route/list-query.ts; maak de cursor met search.encodeCursor. Geen eigen kopie (spec lijstpagina, leerpunt #662).\"",
     "| Place | Text | |---|---| | Search field (accounts) | label \"Zoeken\"; help text \"Zoek op naam of e-mailadres.\" | | Filter Rol | label \"Rol\"; options \"Alle rollen\", \"Gebruiker\", \"Beheerder\" | | Filter Status | label \"Status\"; options \"Alle statussen\", \"Actief\", \"Uitgenodigd\" (and \"Geblokkeerd\" after spec accountbeheer-uitbreiding) | | Sorting | label \"Sorteren\"; options \"Nieuwste eerst\", \"Oudste eerst\", \"Naam A–Z\", \"Naam Z–A\" | | Clear | button \"Filters wissen\" (only visible if `q` or a filter is active; clears `q` and filters, the sorting stays) | | Empty with filters | \"Geen accounts gevonden. Pas je zoekopdracht of filters aan.\" | | Status line (`aria-live=\"polite\"`) | \"{n} accounts getoond.\" / with more pages \"{n} accounts getoond. Er zijn er meer.\" / while loading \"Bezig met laden…\" | | Generator (template) | label \"Zoeken\"; sorting \"Nieuwste eerst\", \"Oudste eerst\"; empty with filters \"Niets gevonden. Pas je zoekopdracht aan.\" |"
   ]
 }

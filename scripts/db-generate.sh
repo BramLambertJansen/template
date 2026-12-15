@@ -15,8 +15,8 @@ case "${1:-}" in
     ;;
 esac
 if ! command -v docker >/dev/null 2>&1 || ! docker info >/dev/null 2>&1; then
-  echo "✗ db:generate: docker is hier niet bereikbaar (de runner heeft het nodig). In een cloudsessie: commit en push de" \
-    "migratie, wacht op de rode gate:slow (check:snapshot) en draai dan pnpm db:generate --van-pr <nr>" \
+  echo "✗ db:generate: docker is not reachable here (the runner needs it). In a cloud session: commit and push the" \
+    "migration, wait for the red gate:slow (check:snapshot) and then run pnpm db:generate --van-pr <nr>" \
     "(docs/operations/agent-doorloop.md, \"Migratie in de cloud\")." >&2
   exit 1
 fi
@@ -27,4 +27,4 @@ scripts/runner.sh gen "$@"
 grep -v -E '^\\(un)?restrict ' .runner-output/gen/schema.snapshot.sql > db/schema.snapshot.sql
 mkdir -p src/api/db
 cp .runner-output/gen/schema.ts src/api/db/schema.ts
-echo "✓ db/schema.snapshot.sql en src/api/db/schema.ts bijgewerkt; commit ze met de migratie."
+echo "✓ db/schema.snapshot.sql and src/api/db/schema.ts updated; commit them with the migration."

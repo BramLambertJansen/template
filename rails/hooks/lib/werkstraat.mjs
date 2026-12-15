@@ -512,14 +512,15 @@ function prRegel(deps, branch) {
 }
 
 /**
- * The doctor in one line if every ✗ is "niet bereikbaar" (stack down): the ✗ lines and their `→` follow-up become
- * `stack down: <namen> — …`; warnings stay. A mix with another error stays unchanged.
+ * The doctor in one line if every ✗ is "not reachable" (stack down; the Dutch form "niet bereikbaar" of an older
+ * doctor is read too, until phase 9): the ✗ lines and their `→` follow-up become `stack down: <namen> — …`; warnings
+ * stay. A mix with another error stays unchanged.
  * @param {string} uitvoer
  */
 export function doctorKort(uitvoer) {
   const regels = uitvoer.split('\n');
   const fouten = regels.filter((regel) => regel.startsWith('✗'));
-  const namen = fouten.map((regel) => /^✗ (.+) niet bereikbaar/.exec(regel)?.[1]);
+  const namen = fouten.map((regel) => /^✗ (.+) (?:not reachable|niet bereikbaar)/.exec(regel)?.[1]);
   if (namen.some((naam) => naam === undefined)) return uitvoer;
   // ✓ (everything works) is no warning; a → drops out only if it directly follows an omitted ✗.
   const rest = regels.filter((regel, i) => !regel.startsWith('✓') && !regel.startsWith('✗') && !(/^\s*→/.test(regel) && regels[i - 1]?.startsWith('✗') === true));

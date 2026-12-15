@@ -42,7 +42,7 @@ describe('guard.yml job check-core', () => {
   });
 
   test("controleert base-repo en SHA's", () => {
-    expect(tekst).toContain('Base-repo en SHA');
+    expect(tekst).toContain('base repo and SHA');
     expect(tekst).toMatch(/\[0-9a-f\]\{40\}/);
   });
 

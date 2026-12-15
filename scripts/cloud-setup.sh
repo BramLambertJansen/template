@@ -26,7 +26,7 @@ if ((${#pakketten[@]} > 0)); then
   "${as_root[@]}" apt-get update || apt_status=$?
   ((apt_status != 0)) || "${as_root[@]}" apt-get install -y "${pakketten[@]}" || apt_status=$?
   if ((apt_status != 0)); then
-    printf '! bubblewrap en socat niet geïnstalleerd (apt-get exit %s); de kooi kan niet starten\n' "$apt_status" >&2
+    printf '! bubblewrap and socat not installed (apt-get exit %s); the cage cannot start\n' "$apt_status" >&2
   fi
 fi
 
@@ -37,13 +37,13 @@ netwerk() {
   "$@" && return 0
   local status=$?
   # Only host and port: a proxy URL can hold credentials.
-  local proxy="${HTTPS_PROXY:-${https_proxy:-leeg}}"
+  local proxy="${HTTPS_PROXY:-${https_proxy:-empty}}"
   proxy="${proxy#*://}"
   proxy="${proxy##*@}"
   {
-    printf '✗ %s mislukt (exit %s): waarschijnlijk geen netwerk.\n' "$stap" "$status"
-    printf '  → staat netwerktoegang van de omgeving op Trusted (claude.ai/code)? Is de proxy bereikbaar (HTTPS_PROXY=%s)?\n' "$proxy"
-    printf '  → zie docs/ENVIRONMENT.md, Problemen.\n'
+    printf '✗ %s failed (exit %s): probably no network.\n' "$stap" "$status"
+    printf '  → is network access of the environment set to Trusted (claude.ai/code)? Is the proxy reachable (HTTPS_PROXY=%s)?\n' "$proxy"
+    printf '  → see docs/ENVIRONMENT.md, Problemen.\n'
   } >&2
   exit "$status"
 }
@@ -58,7 +58,7 @@ controleer_sha256() {
   local bestand="$1" sums="$2" naam="$3" verwacht
   verwacht="$(awk -v n="$naam" '$2 == n || $2 == "*" n { print $1; exit }' "$sums")"
   if [[ -z "$verwacht" ]] || ! printf '%s  %s\n' "$verwacht" "$bestand" | sha256sum -c --status; then
-    printf '✗ checksum van %s klopt niet of ontbreekt in %s; niets geïnstalleerd.\n' "$naam" "${sums##*/}" >&2
+    printf '✗ checksum of %s does not match or is missing in %s; nothing installed.\n' "$naam" "${sums##*/}" >&2
     exit 1
   fi
 }
@@ -67,8 +67,8 @@ controleer_sha256() {
 ophalen() {
   local basis="$1" naam="$2" sums="$3" tmp
   tmp="$(mktemp -d)"
-  netwerk "$naam ophalen" curl -fsSL -o "$tmp/$naam" "$basis/$naam"
-  netwerk "$sums ophalen" curl -fsSL -o "$tmp/$sums" "$basis/$sums"
+  netwerk "$naam download" curl -fsSL -o "$tmp/$naam" "$basis/$naam"
+  netwerk "$sums download" curl -fsSL -o "$tmp/$sums" "$basis/$sums"
   controleer_sha256 "$tmp/$naam" "$tmp/$sums" "$naam" >&2
   printf '%s\n' "$tmp/$naam"
 }
@@ -76,7 +76,7 @@ ophalen() {
 terugval() {
   local tool="$1" versie doel bestand
   versie="$(mise current "$tool" 2>/dev/null)"
-  [[ -n "$versie" ]] || { printf '✗ geen versie voor %s in mise.toml\n' "$tool" >&2; exit 1; }
+  [[ -n "$versie" ]] || { printf '✗ no version for %s in mise.toml\n' "$tool" >&2; exit 1; }
   doel="$TERUGVAL/$tool-$versie"
   rm -rf "$doel"
   mkdir -p "$doel"
@@ -98,11 +98,11 @@ terugval() {
       bestand="$(ophalen "https://github.com/google/osv-scanner/releases/download/v$versie" \
         "osv-scanner_linux_${arch/x64/amd64}" osv-scanner_SHA256SUMS)"
       install -m 0755 "$bestand" "$doel/osv-scanner" ;;
-    *) printf '✗ geen terugval voor %s; voeg er een toe in scripts/cloud-setup.sh\n' "$tool" >&2; exit 1 ;;
+    *) printf '✗ no fallback for %s; add one in scripts/cloud-setup.sh\n' "$tool" >&2; exit 1 ;;
   esac
   [[ -z "${bestand:-}" ]] || rm -rf "${bestand%/*}"
   MISE_LOG_LEVEL=error mise link --force "$tool@$versie" "$doel"
-  printf '✓ %s %s via terugval\n' "$tool" "$versie"
+  printf '✓ %s %s via fallback\n' "$tool" "$versie"
 }
 
 # Pre-check from scripts/kit/toolchain.mjs, the same one feiten.mjs runs at the start of every session.
@@ -114,7 +114,7 @@ CONTROLE+="console.log('✓ toolchain compleet (scripts/kit/toolchain.mjs)');"
 case "$(uname -m)" in
   x86_64) arch=x64 ;;
   aarch64 | arm64) arch=arm64 ;;
-  *) echo "✗ onbekende architectuur $(uname -m)" >&2; exit 1 ;;
+  *) echo "✗ unknown architecture $(uname -m)" >&2; exit 1 ;;
 esac
 
 # Same version as jdx/mise-action in .github/workflows/.
@@ -123,7 +123,7 @@ export PATH="$HOME/.local/bin:$PATH"
 
 if ! command -v mise >/dev/null; then
   mkdir -p "$HOME/.local/bin"
-  netwerk "mise ophalen van github.com" curl -fsSL -o "$HOME/.local/bin/mise" \
+  netwerk "fetching mise from github.com" curl -fsSL -o "$HOME/.local/bin/mise" \
     "https://github.com/jdx/mise/releases/download/$MISE_VERSION/mise-$MISE_VERSION-linux-$arch"
   chmod +x "$HOME/.local/bin/mise"
 fi
@@ -133,7 +133,7 @@ mise trust
 # cloud session refuses it for repos not attached to the session. Then the fallback below fills in; whatever is still
 # missing after that stops the script.
 if ! mise install; then
-  printf '! mise install onvolledig: terugval voor de ontbrekende tools (docs/ENVIRONMENT.md, Terugval).\n' >&2
+  printf '! mise install incomplete: fallback for the missing tools (docs/ENVIRONMENT.md, Terugval).\n' >&2
 fi
 # No silent installation attempt on every mise exec for a tool that already failed here.
 export MISE_EXEC_AUTO_INSTALL=false
@@ -142,7 +142,7 @@ for tool in node pnpm dbmate betterleaks osv-scanner; do
 done
 ontbreekt="$(mise ls --missing 2>/dev/null)"
 if [[ -n "$ontbreekt" ]]; then
-  printf '✗ tools uit mise.toml ontbreken, ook na de terugval:\n%s\n  → zie docs/ENVIRONMENT.md, Terugval.\n' "$ontbreekt" >&2
+  printf '✗ tools from mise.toml are missing, also after the fallback:\n%s\n  → see docs/ENVIRONMENT.md, Terugval.\n' "$ontbreekt" >&2
   exit 1
 fi
 
@@ -153,16 +153,16 @@ koppel() {
   local tool="$1" pad link="$HOME/.local/bin/$1"
   pad="$(mise which "$tool" 2>/dev/null)" || pad=""
   if [[ -z "$pad" ]]; then
-    printf '! geen koppeling ~/.local/bin/%s: mise which %s gaf geen pad\n' "$tool" "$tool" >&2
+    printf '! no link ~/.local/bin/%s: mise which %s gave no path\n' "$tool" "$tool" >&2
     return 1
   fi
   if [[ -e "$link" && ! -L "$link" ]]; then
-    printf '! geen koppeling ~/.local/bin/%s: daar staat al een bestand\n' "$tool" >&2
+    printf '! no link ~/.local/bin/%s: a file is already there\n' "$tool" >&2
     return 1
   fi
   [[ "$(readlink "$link" 2>/dev/null)" != "$pad" ]] || return 0
   if ! { mkdir -p "$HOME/.local/bin" && ln -sfn "$pad" "$link"; } 2>/dev/null; then
-    printf '! geen koppeling ~/.local/bin/%s: niet te schrijven\n' "$tool" >&2
+    printf '! no link ~/.local/bin/%s: not writable\n' "$tool" >&2
     return 1
   fi
 }
@@ -182,7 +182,7 @@ if [[ -n "${CLAUDE_ENV_FILE:-}" ]]; then
   if schrijf_regel "$CLAUDE_ENV_FILE"; then
     env_bestand=1
   else
-    printf '! CLAUDE_ENV_FILE (%s) niet te schrijven\n' "$CLAUDE_ENV_FILE" >&2
+    printf '! CLAUDE_ENV_FILE (%s) not writable\n' "$CLAUDE_ENV_FILE" >&2
   fi
 fi
 bashrc=0
@@ -199,19 +199,19 @@ mise exec -- node --input-type=module -e "$CONTROLE"
 # Final check: which node do hooks and git hooks find on the PATH from before this script? Route 1 works only when that is the
 # pinned version and both links are in place. Fails only when routes 2 and 3 were not written either.
 gevonden="$( (PATH="$PATH_VOOR" && node --version) 2>/dev/null)" || gevonden=""
-gevonden="${gevonden:-geen}"
+gevonden="${gevonden:-none}"
 route1=0
 [[ "$koppelingen" -eq 0 || -z "$pin" || "${gevonden#v}" != "$pin" ]] || route1=1
 if ((bashrc == 0)); then
   via=""
   if ((route1)); then via='~/.local/bin'; elif ((env_bestand)); then via=CLAUDE_ENV_FILE; fi
-  [[ -z "$via" ]] || printf '! ~/.bashrc niet te schrijven; PATH loopt via %s\n' "$via" >&2
+  [[ -z "$via" ]] || printf '! ~/.bashrc not writable; PATH goes through %s\n' "$via" >&2
 fi
 if ((route1 == 0)); then
   if ((env_bestand == 0 && bashrc == 0)); then
-    printf '✗ node op PATH is %s, verwacht %s: ~/.local/bin staat niet vóór de systeem-node en CLAUDE_ENV_FILE en ~/.bashrc zijn niet te schrijven → zie docs/ENVIRONMENT.md, Problemen\n' \
-      "$gevonden" "${pin:-onbekend}" >&2
+    printf '✗ node on PATH is %s, expected %s: ~/.local/bin is not before the system node and CLAUDE_ENV_FILE and ~/.bashrc are not writable → see docs/ENVIRONMENT.md, Problemen\n' \
+      "$gevonden" "${pin:-unknown}" >&2
     exit 1
   fi
-  printf '! ~/.local/bin staat niet vóór de systeem-node: hooks en git-hooks blijven op %s\n' "$gevonden" >&2
+  printf '! ~/.local/bin is not before the system node: hooks and git hooks stay on %s\n' "$gevonden" >&2
 fi

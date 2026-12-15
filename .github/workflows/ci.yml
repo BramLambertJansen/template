@@ -78,7 +78,7 @@ jobs:
     steps:
       - run: |
           if [ "$RESULT" != "success" ]; then
-            echo "::error title=gate:fast::een deel van gate:fast is $RESULT"
+            echo "::error title=gate:fast::a part of gate:fast is $RESULT"
             exit 1
           fi
         env:
@@ -148,7 +148,7 @@ jobs:
     steps:
       - run: |
           if [ "$RESULT" != "success" ]; then
-            echo "::error title=gate:slow::een deel van gate:slow is $RESULT"
+            echo "::error title=gate:slow::a part of gate:slow is $RESULT"
             exit 1
           fi
         env:
@@ -272,7 +272,7 @@ jobs:
     steps:
       - run: |
           if [ "$RESULT" != "success" ]; then
-            echo "::error title=check:new-resource::een deel van check:new-resource is $RESULT"
+            echo "::error title=check:new-resource::a part of check:new-resource is $RESULT"
             exit 1
           fi
         env:

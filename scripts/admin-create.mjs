@@ -22,13 +22,13 @@ const { values } = parseArgs({
 /** @param {string} name */
 function required(name) {
   const value = process.env[name];
-  if (value === undefined || value === '') throw new Error(`${name} ontbreekt`);
+  if (value === undefined || value === '') throw new Error(`${name} is missing`);
   return value;
 }
 
 const email = values.email?.trim().toLowerCase();
 if (email === undefined || email === '') {
-  console.error('Gebruik: pnpm admin:create --email <adres> [--name "<naam>"] [--reset-mfa] [--reset-password]');
+  console.error('Usage: pnpm admin:create --email <adres> [--name "<naam>"] [--reset-mfa] [--reset-password]');
   process.exit(2);
 }
 // After the check above a string, also in the functions below (there the narrowing of email is lost).
@@ -54,11 +54,11 @@ const context = await auth.$context;
 async function sendFirstInvitation(userId) {
   try {
     await sendCoreMail(auth, { kind: 'core.invitation', userId });
-    console.info(`✓ ${email}: nieuw admin-account; uitnodiging verstuurd (wachtwoord instellen, daarna TOTP).`);
+    console.info(`✓ ${email}: new admin account; invitation sent (set a password, then TOTP).`);
   } catch (error) {
     if (!(error instanceof MailSendError)) throw error;
     console.error(
-      `✗ ${email}: admin-account aangemaakt, maar de uitnodiging kon niet worden verstuurd (SMTP). Controleer SMTP_URL en draai daarna: pnpm admin:create --email ${email} --reset-password`,
+      `✗ ${email}: admin account created, but the invitation could not be sent (SMTP). Check SMTP_URL and then run: pnpm admin:create --email ${email} --reset-password`,
     );
     process.exitCode = 1;
   }
@@ -73,12 +73,12 @@ async function sendResetOrInvitation(userId) {
   const outcome = await runWithMailOutcome(() => auth.api.requestPasswordReset({ body: { email: address } }), expected);
   if (outcome.failed || outcome.skipped) {
     console.error(
-      `✗ ${email}: de link kon niet worden verstuurd (SMTP). Controleer SMTP_URL en draai daarna opnieuw: pnpm admin:create --email ${email} --reset-password`,
+      `✗ ${email}: the link could not be sent (SMTP). Check SMTP_URL and then run again: pnpm admin:create --email ${email} --reset-password`,
     );
     process.exitCode = 1;
     return;
   }
-  console.info('✓ link om een nieuw wachtwoord in te stellen verstuurd; na instellen vervallen alle sessies.');
+  console.info('✓ link to set a new password sent; once it is set, all sessions expire.');
 }
 const migrator = new pg.Pool({ connectionString: required('MIGRATOR_DATABASE_URL'), max: 1 });
 
@@ -91,12 +91,12 @@ try {
   } else {
     const userId = existing.user.id;
     await migrator.query("select app.assign_role($1, 'admin')", [userId]);
-    console.info(`✓ ${email}: rol admin`);
+    console.info(`✓ ${email}: role admin`);
     if (values['reset-mfa']) {
       await context.adapter.deleteMany({ model: 'twoFactor', where: [{ field: 'userId', value: userId }] });
       await context.internalAdapter.updateUser(userId, { twoFactorEnabled: false });
       await context.internalAdapter.deleteUserSessions(userId);
-      console.info('✓ 2FA gewist en sessies ingetrokken; bij de volgende login stelt de admin TOTP opnieuw in.');
+      console.info('✓ 2FA cleared and sessions revoked; at the next login the admin sets up TOTP again.');
     }
     if (values['reset-password']) await sendResetOrInvitation(userId);
   }
