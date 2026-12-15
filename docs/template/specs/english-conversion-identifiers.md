@@ -69,7 +69,8 @@ D17 with the merge of this spec):
   recall shown by `--units` (rule 7, lesson #1430), the identifier checks of the shared part helper (rule 10) and blame
   entries from the branch (rule 11).
 - D3 names are decided, not typed: translator spawns write a part's shard `.kit/rename-map.d/identifiers-<part>.json`
-  (one `identifier` or `property` entry per declaration, `scope` the declaring file); the main session applies it with
+  (one `identifier` or `property` entry per name per file, keyed `(kind, scope, old)` as rule 2 says, `scope` the
+  declaring file); the main session applies it with
   the codemod, which renames every reference in every file the TypeScript language service finds and adds the derived
   entries of the other files to the shard. A derived entry renames every token of that name in its file (rule 2), also an
   unrelated local of another part's area: it gets the same new name, or the codemod refuses (rule 9) and the part picks
@@ -88,7 +89,9 @@ D17 with the merge of this spec):
   review.
 - D6 scope of a part: a part renames the names declared in its area, wherever they are referenced. Importers in other
   areas change in the same `rename` commit, through the derived entries of rule 9. A part does not rename a name declared
-  in another area, even where that name is referenced in its files.
+  in another area, even where that name is referenced in its files, except a same-named local in a file that holds a
+  derived entry (D3): that local gets the same new name, the owning part's shard then lists the same entry, or the
+  codemod refuses.
 - D7 who runs the codemod, by what the role gate allows (`feiten.mjs pad`, Path facts), as phase 6 D7: the main session
   first writes the derived entries (`--entries`, rule 9e); then each role runs the codemod with `--paths` limited to the
   paths it may write, and a run that leaves locations for another role exits 3 with the pending list (rule 9d); the main
@@ -112,9 +115,10 @@ D17 with the merge of this spec):
     `other-track` (D10);
   - unrelated (the same word in another sense): named in the PR as not a reader.
 - D9 app-facing names: an export of `src/core/**`, of `test/security/**` or of `test/setup/**`, and every name the
-  generators write, is renamed with a deprecated alias (`/** @deprecated use <New>; phase 9 removes it */` on
-  `export { <New> as <Old> };`, which covers the value and the type side of a class or generic type) in a `none` commit
-  after the rename, and its shard entry gets state `both`; phase 9
+  generators write, is renamed with a deprecated alias in a `none` commit after the rename: for a value
+  `/** @deprecated use <New>; phase 9 removes it */ export const <Old> = <New>;`, for a type or the type side of a class
+  the same JSDoc on `export type <Old><params> = <New><params>;` (declarations TypeScript reports as deprecated in an
+  app's editor and lint), and its shard entry gets state `both`; phase 9
   removes the alias and sets `new-only`. The part adds a changelog fragment under `docs/template-changelog.d/` that names
   the renamed app-facing names. Properties of objects an app registers (`ResourceRegel` and the other types of
   `test/security/resources.ts`) are not renamed in phase 7 (kept `external`, OV-3).
@@ -332,11 +336,13 @@ Check rules, part A:
       not applied or a derived entry is missing.
 10. The shared part helper `test/scripts/helpers/english-part.ts` takes the unit kind `identifier` and registers, besides
     checks a to g of phase 6: (h) every entry of the part's shard is applied at the head (no old token in its scope,
-    lesson #1406); (i) no old name of an exported entry remains as a whole word in a code span of a living doc of D12 or in
-    a comment of a code file (lessons #1241, #1402); (j) every `other-track` entry with owner `phase-7` of the phase 6
+    lesson #1406); (i) no old name of an exported entry remains as a whole word in a code span of a living doc of D12 or as
+    a code-like occurrence (rule 9b) in a comment of a code file (lessons #1241, #1402), so an English prose word equal to
+    an old name ("a basis for") stays; (j) every `other-track` entry with owner `phase-7` of the phase 6
     fixtures for the listed files is gone or is in the part's `kept` (D14, lesson #1262); (k) no entry of
     `.kit/parser-keywords.json` at the base is missing at the head unless its file is gone (lesson #1379); (l) every
-    app-facing entry in state `both` has its alias at the head (D9); check h skips that alias specifier.
+    app-facing entry in state `both` has its alias declaration with the `@deprecated` tag at the head (D9); check h skips
+    that alias declaration.
 11. Blame: the strict channel `blame-ignore-revs` also accepts a full SHA that is in the branch's own range
     (merge-base..HEAD) and carries an `Invariance: rename` or `Invariance: comments` trailer; at `main` it must be on
     `main`, as today. Part A adds one comment line `# phase 7 part <X>` per part, each followed by an empty line, so each
