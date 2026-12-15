@@ -397,7 +397,37 @@ with the docs and tests that quote the message. The same part checks the prose t
 
 ### Phase 7 — identifiers
 
+Spec: `docs/template/specs/english-conversion-identifiers.md` (part A to V, one PR each). Part A merges before every
+rename part; parts B, C and T start after deel D of spec `ui-language`; a consumer part starts after the producer parts
+its table row names.
+
 - [ ] Identifiers per area (A5).
+
+Each PR ticks its own line with the test file that proves it; the last part also ticks the phase box.
+
+- [ ] Part A: map shards and kind `property`, wider A5, runs across disjoint `none` commits, the codemod
+      `scripts/kit/rename-identifiers.mjs`, identifier units, part helper checks, blame entries from the branch.
+- [ ] Part B: `src/web` outside the UI text modules.
+- [ ] Part C: `src/core/web`, `src/core/shared`.
+- [ ] Part D: `src/shared`, `src/api`.
+- [ ] Part E: `src/core/api`.
+- [ ] Part F: `scripts/kit` `ac-dekking.mjs` to `conflictmarkers.mjs`.
+- [ ] Part G: `scripts/kit` `depcruise.mjs` to `migratie-volgorde.mjs`.
+- [ ] Part H: `scripts/kit` from `new-resource.mjs` to the end.
+- [ ] Part I: the role gate in `rails/hooks/lib` (A6).
+- [ ] Part J: the other `rails/hooks`, `rails/eslint`.
+- [ ] Part K: `.claude/hooks` (owner approval per change).
+- [ ] Part L: `test/hooks` up to and including `test/hooks/rolhek-logscript.test.ts`.
+- [ ] Part M: `test/hooks` after `test/hooks/rolhek-logscript.test.ts`.
+- [ ] Part N: `test/rails` up to and including `test/rails/eslint.test.ts`, without `test/rails/fixtures/`.
+- [ ] Part O: `test/rails` after `test/rails/eslint.test.ts`, without `test/rails/fixtures/`.
+- [ ] Part P: `test/scripts` up to and including `test/scripts/nieuwe-app-kit.ts`.
+- [ ] Part Q: `test/scripts` after `test/scripts/nieuwe-app-kit.ts`.
+- [ ] Part R: `test/security`, `test/api`.
+- [ ] Part S: the other `test/` directories.
+- [ ] Part T: `e2e`.
+- [ ] Part U: root config files, `scripts/*.mjs`, `scripts/db`.
+- [ ] Part V: `test/rails/fixtures/`.
 
 ### Phase 8 — names
 
