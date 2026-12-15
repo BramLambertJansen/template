@@ -369,7 +369,8 @@ the other templates and the issue form, and the last translation part ticks the 
 - [ ] Part O: `test/rails` up to and including `test/rails/eslint.test.ts`.
 - [ ] Part P: `test/rails` after `test/rails/eslint.test.ts`.
 - [ ] Part Q: `test/scripts` up to and including `test/scripts/nieuwe-app-kit.ts`.
-- [ ] Part R: `test/scripts` after `test/scripts/nieuwe-app-kit.ts`.
+- [x] Part R: `test/scripts` after `test/scripts/nieuwe-app-kit.ts`; 58 files at base 3770672, 1202 `string` and 697
+      `testName` units (`test/scripts/english-strings-r.test.ts`).
 - [x] Part S: `test/security`, `test/api`, 44 files, 617 `string` and 541 `testName` units at base 648049a
       (`test/scripts/english-strings-s.test.ts`).
 - [ ] Part T: the other `test/` directories.
