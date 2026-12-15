@@ -7110,6 +7110,11 @@
     },
     {
       "file": "test/scripts/invariance-comments-refs.test.ts",
+      "text": "// See spec app-thema, deel C.",
+      "class": "dutch-on-purpose"
+    },
+    {
+      "file": "test/scripts/invariance-comments-refs.test.ts",
       "text": " A4: comment references: r-ids: -R-WERK-07 +R-WORK-07",
       "class": "dutch-on-purpose"
     },
