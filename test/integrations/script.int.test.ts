@@ -63,8 +63,8 @@ afterEach(async () => {
   await db.rollback();
 });
 
-describe('koppelingsregister/AC-4: aan, daarna uit via het script', () => {
-  test('koppelingsregister/AC-4: na uit via het script doet een nieuwe lezing plus call geen aanroep; een auditregel per wijziging', async () => {
+describe('koppelingsregister/AC-4: on, then off via the script', () => {
+  test('koppelingsregister/AC-4: after off via the script a new reading plus call makes no call; one audit row per change', async () => {
     const name = uniqueName('ac4');
     const integrations = registerIntegrations([{ name, hosts: ['127.0.0.1'], traits: TRAITS }]);
     const client: IntegrationClient = integrations.client(name, {
@@ -117,10 +117,10 @@ describe('koppelingsregister/AC-4: aan, daarna uit via het script', () => {
   });
 });
 
-describe('koppelingsregister/AC-10: het script met een onbekende naam', () => {
-  test('koppelingsregister/AC-10: switchIntegration met een naam buiten het register gooit met de naam, zonder query', async () => {
+describe('koppelingsregister/AC-10: the script with an unknown name', () => {
+  test('koppelingsregister/AC-10: switchIntegration with a name outside the registry throws with the name, without a query', async () => {
     const name = uniqueName('ac10');
-    const integrations = registerIntegrations([{ name: uniqueName('bekend'), hosts: ['127.0.0.1'], traits: TRAITS }]);
+    const integrations = registerIntegrations([{ name: uniqueName('known'), hosts: ['127.0.0.1'], traits: TRAITS }]);
     const query = vi.spyOn(migrator, 'query');
 
     const error = await switchIntegration(migrator, integrations, { name, enabled: true }).then(
@@ -135,7 +135,7 @@ describe('koppelingsregister/AC-10: het script met een onbekende naam', () => {
     expect(await rowsFor(name)).toStrictEqual({ switches: [], audit: [] });
   });
 
-  test('koppelingsregister/AC-10: de CLI met een naam buiten het register (template: leeg) stopt met een melding, zonder databasewijziging', async () => {
+  test('koppelingsregister/AC-10: the CLI with a name outside the registry (template: empty) stops with a message, without a database change', async () => {
     const name = uniqueName('ac10-cli');
     const run = promisify(execFile);
 

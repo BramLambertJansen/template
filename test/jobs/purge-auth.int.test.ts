@@ -62,8 +62,8 @@ async function insertSessions(prefix: string, n: number, age: SessionAge): Promi
   );
 }
 
-describe('sessies en verificaties (jobs/AC-34)', () => {
-  test('jobs/AC-34: een verlopen sessie, en een sessie ouder dan 7 dagen met expiresAt in de toekomst, verdwijnen; een van 6 dagen blijft', async () => {
+describe('sessions and verifications (jobs/AC-34)', () => {
+  test('jobs/AC-34: an expired session, and a session older than 7 days with expiresAt in the future, disappear; one of 6 days stays', async () => {
     await insertSessions('pa-expired-', 1, { createdAgo: '1 hour', expiresIn: '-1 minute' });
     await insertSessions('pa-old-', 1, { createdAgo: '7 days 1 minute', expiresIn: '1 day' });
     await insertSessions('pa-young-', 1, { createdAgo: '6 days', expiresIn: '1 day' });
@@ -76,7 +76,7 @@ describe('sessies en verificaties (jobs/AC-34)', () => {
     expect(await countRows('better_auth.session', `id = 'pa-young-1'`)).toBe(1);
   });
 
-  test('jobs/AC-34: verificaties met expiresAt in het verleden verdwijnen, een geldige (uitnodigingslink) blijft', async () => {
+  test('jobs/AC-34: verifications with expiresAt in the past disappear, a valid one (invitation link) stays', async () => {
     await pool.query(
       `insert into better_auth.verification (id, identifier, value, "expiresAt") values
          ('pa-verify-expired', 'pa-i-1', 'v', pg_catalog.now() - interval '1 minute'),
@@ -92,7 +92,7 @@ describe('sessies en verificaties (jobs/AC-34)', () => {
 });
 
 describe('rateLimit (jobs/AC-35)', () => {
-  test('jobs/AC-35: een rij met lastRequest van 61 s geleden verdwijnt, een van 59 s geleden blijft', async () => {
+  test('jobs/AC-35: a row with lastRequest of 61 s ago disappears, one of 59 s ago stays', async () => {
     expect(AUTH_RATE_LIMIT_KEEP_SECONDS).toBe(60);
     await pool.query(
       `insert into better_auth."rateLimit" (id, key, count, "lastRequest") values
@@ -108,8 +108,8 @@ describe('rateLimit (jobs/AC-35)', () => {
   });
 });
 
-describe('opruimen verkort geen lopend venster (jobs/AC-36)', () => {
-  test('jobs/AC-36: vier anonieme requests op /api/auth/forget-password/x binnen 60 s geven bij de vierde 429, ook met purgeExpired() ertussen', async () => {
+describe('cleanup does not shorten a running window (jobs/AC-36)', () => {
+  test('jobs/AC-36: four anonymous requests to /api/auth/forget-password/x within 60 s give 429 on the fourth, also with purgeExpired() in between', async () => {
     const { app, auth, pool: appPool } = createTestApp();
     const browser = new Browser(app);
     try {
@@ -129,7 +129,7 @@ describe('opruimen verkort geen lopend venster (jobs/AC-36)', () => {
 });
 
 describe('batches (jobs/AC-37)', () => {
-  test('jobs/AC-37: 1001 verlopen sessies zijn na één aanroep weg, in twee transacties; het rapport telt 1001', async () => {
+  test('jobs/AC-37: 1001 expired sessions are gone after one call, in two transactions; the report counts 1001', async () => {
     await insertSessions('pa-batch-', MAX_PURGE_BATCH + 1, { createdAgo: '2 hours', expiresIn: '-1 minute' });
     await insertSessions('pa-valid-', 1, { createdAgo: '1 hour', expiresIn: '1 day' });
     const spied = new WeakSet<pg.PoolClient>();
@@ -156,8 +156,8 @@ describe('batches (jobs/AC-37)', () => {
   });
 });
 
-describe('twee gelijktijdige aanroepen (jobs/AC-38)', () => {
-  test('jobs/AC-38: samen verwijderen ze elke verlopen rij precies één keer en geen geldige rij', async () => {
+describe('two concurrent calls (jobs/AC-38)', () => {
+  test('jobs/AC-38: together they delete every expired row exactly once and no valid row', async () => {
     const expired = 2 * MAX_PURGE_BATCH + 500;
     await insertSessions('pa-race-', expired, { createdAgo: '2 hours', expiresIn: '-1 minute' });
     await insertSessions('pa-racevalid-', 3, { createdAgo: '1 hour', expiresIn: '1 day' });

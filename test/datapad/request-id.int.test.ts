@@ -34,49 +34,49 @@ describe.each(targets)('app.request_id in withUser, $name', ({ url }) => {
   const seenIn = (name: string, requestId: string) =>
     withUser(actor(name), async (tx) => idOf.parse((await tx.execute(sql.raw(READ_ID))).rows[0]).id, { requestId });
 
-  test('audit/AC-1: het werk ziet de requestId die withUser kreeg', async () => {
-    expect(await seenIn('user-rid', 'R-eerste')).toBe('R-eerste');
+  test('audit/AC-1: the work sees the requestId that withUser received', async () => {
+    expect(await seenIn('user-rid', 'R-first')).toBe('R-first');
   });
 
-  test('audit/AC-3: twee opeenvolgende aanroepen op dezelfde verbinding zien elk hun eigen requestId', async () => {
+  test('audit/AC-3: two consecutive calls on the same connection each see their own requestId', async () => {
     expect(await seenIn('user-a', 'R1')).toBe('R1');
     expect(await seenIn('user-b', 'R2')).toBe('R2');
   });
 
-  test('audit/AC-3: na de commit is de requestId weg op de verbinding (is_local)', async () => {
-    await seenIn('user-c', 'R-lek');
+  test('audit/AC-3: after the commit the requestId is gone on the connection (is_local)', async () => {
+    await seenIn('user-c', 'R-leak');
 
     expect(idOf.parse((await pool.query(READ_ID)).rows[0]).id).toBeNull();
   });
 
-  test('audit/AC-3: na een fout in het werk is de requestId ook weg', async () => {
+  test('audit/AC-3: after an error in the work the requestId is gone too', async () => {
     await expect(
       withUser(
         actor('user-d'),
         async (tx) => {
           await tx.execute(sql`select 1`);
-          throw new Error('werk faalt');
+          throw new Error('work fails');
         },
-        { requestId: 'R-fout' },
+        { requestId: 'R-error' },
       ),
-    ).rejects.toThrow('werk faalt');
+    ).rejects.toThrow('work fails');
 
     expect(idOf.parse((await pool.query(READ_ID)).rows[0]).id).toBeNull();
   });
 
-  test('audit/AC-1: ook de rate-limit-transactie en de routetransactie zien de requestId', async () => {
+  test('audit/AC-1: the rate-limit transaction and the route transaction see the requestId too', async () => {
     const seen = await withUser(
       actor('user-e'),
       async (tx) => idOf.parse((await tx.execute(sql.raw(READ_ID))).rows[0]).id,
-      { requestId: 'R-limiet', rateLimit: { bucket: 'lezen', windowSeconds: 60, max: 100 } },
+      { requestId: 'R-limit', rateLimit: { bucket: 'read', windowSeconds: 60, max: 100 } },
     );
 
-    expect(seen).toBe('R-limiet');
+    expect(seen).toBe('R-limit');
   });
 });
 
-describe('gelijktijdige requests (direct)', () => {
-  test('40 parallelle aanroepen zien elk hun eigen requestId', async () => {
+describe('concurrent requests (direct)', () => {
+  test('40 parallel calls each see their own requestId', async () => {
     const pool = createPool(required('DATABASE_URL'));
     const withUser = createWithUser(pool);
     try {
@@ -100,7 +100,7 @@ describe('gelijktijdige requests (direct)', () => {
   });
 });
 
-describe('createApp: de requestId is die van de server (audit/AC-2)', () => {
+describe('createApp: the requestId is the server one (audit/AC-2)', () => {
   const pool = createPool(required('MIGRATOR_DATABASE_URL'));
   afterAll(async () => {
     await pool.end();
@@ -127,7 +127,7 @@ describe('createApp: de requestId is die van de server (audit/AC-2)', () => {
     async ({ tx }) => idOf.parse((await tx.execute(sql.raw(READ_ID))).rows[0]),
   );
 
-  test('met een vervalste X-Request-Id: app.request_id is de X-Request-Id van de response', async () => {
+  test('with a forged X-Request-Id: app.request_id is the X-Request-Id of the response', async () => {
     const user = await db.asUser('user');
     const app = createApp({
       appOrigin: 'http://localhost:5173',
@@ -141,7 +141,7 @@ describe('createApp: de requestId is die van de server (audit/AC-2)', () => {
         headers: {
           'content-type': 'application/json',
           'sec-fetch-site': 'same-origin',
-          'X-Request-Id': 'vervalst-door-client',
+          'X-Request-Id': 'forged-by-client',
         },
         body: '{}',
       }),
@@ -149,7 +149,7 @@ describe('createApp: de requestId is die van de server (audit/AC-2)', () => {
     const { id } = idOf.parse(await response.json());
 
     expect(response.status).toBe(200);
-    expect(id).not.toBe('vervalst-door-client');
+    expect(id).not.toBe('forged-by-client');
     expect(id).not.toBeNull();
     expect(id).toBe(response.headers.get('x-request-id'));
   });

@@ -10,7 +10,7 @@ const PARALLEL = 60;
 
 function url(name: string): string {
   const value = process.env[name];
-  if (value === undefined || value === '') throw new Error(`${name} ontbreekt: draai via pnpm test:db`);
+  if (value === undefined || value === '') throw new Error(`${name} missing: run via pnpm test:db`);
   return value;
 }
 
@@ -42,7 +42,7 @@ describe.each(targets)('withUser $name', ({ url: connectionString }) => {
     return rows[0];
   }
 
-  test(`${String(PARALLEL)} gelijktijdige requests zien elk alleen hun eigen actor`, async () => {
+  test(`${String(PARALLEL)} concurrent requests each see only their own actor`, async () => {
     const seen = await Promise.all(
       Array.from({ length: PARALLEL }, (_, i) =>
         withUser(
@@ -65,24 +65,24 @@ describe.each(targets)('withUser $name', ({ url: connectionString }) => {
     expect(new Set(seen.map((row) => row?.role))).toStrictEqual(new Set(['app_authenticated']));
   });
 
-  test('na de requests is elke verbinding weer schoon (current_user = session_user, geen user_id)', async () => {
+  test('after the requests every connection is clean again (current_user = session_user, no user_id)', async () => {
     const states = await Promise.all(Array.from({ length: 10 }, () => rawState()));
 
     expect(states).toStrictEqual(Array.from({ length: 10 }, () => ({ clean: true, id: null })));
   });
 
-  test('een fout in de handler draait terug en laat geen actor achter', async () => {
+  test('an error in the handler rolls back and leaves no actor behind', async () => {
     await expect(
-      withUser({ userId: UserId.parse('user-fout'), sessionStrength: 'mfa' }, async (tx) => {
+      withUser({ userId: UserId.parse('user-error'), sessionStrength: 'mfa' }, async (tx) => {
         await tx.execute(sql`select 1`);
-        throw new Error('handler faalt');
+        throw new Error('handler fails');
       }),
-    ).rejects.toThrow('handler faalt');
+    ).rejects.toThrow('handler fails');
 
     expect(await rawState()).toStrictEqual({ clean: true, id: null });
   });
 
-  test('readOnly geeft een read-only transactie', async () => {
+  test('readOnly gives a read-only transaction', async () => {
     const readOnly = await withUser(
       { userId: UserId.parse('user-get'), sessionStrength: 'password' },
       async (tx) =>
@@ -93,13 +93,13 @@ describe.each(targets)('withUser $name', ({ url: connectionString }) => {
     expect(readOnly).toBe('on');
   });
 
-  test('api_user zonder withUser() mag niets in schema app', async () => {
+  test('api_user without withUser() may do nothing in schema app', async () => {
     await expect(raw.query('select app.current_user_id()')).rejects.toMatchObject({ code: '42501' });
   });
 });
 
-describe('meting (geen grens; de uitkomst gaat naar ADR 0042)', () => {
-  test.each(targets)('twee verbindingen per request, $name', async ({ name, url: connectionString }) => {
+describe('measurement (no limit; the outcome goes to ADR 0042)', () => {
+  test.each(targets)('two connections per request, $name', async ({ name, url: connectionString }) => {
     const session = createPool(url('AUTH_DATABASE_URL'));
     const pool = createPool(connectionString);
     const withUser = createWithUser(pool);
@@ -109,7 +109,7 @@ describe('meting (geen grens; de uitkomst gaat naar ADR 0042)', () => {
       for (let i = 0; i < runs; i += 1) {
         const start = performance.now();
         await session.query('select 1');
-        await withUser({ userId: UserId.parse('meting'), sessionStrength: 'password' }, (tx) =>
+        await withUser({ userId: UserId.parse('measurement'), sessionStrength: 'password' }, (tx) =>
           tx.execute(sql`select app.current_user_id()`),
         );
         durations.push(performance.now() - start);
@@ -119,7 +119,7 @@ describe('meting (geen grens; de uitkomst gaat naar ADR 0042)', () => {
     }
     durations.sort((a, b) => a - b);
     const at = (q: number) => (durations[Math.floor(q * (runs - 1))] ?? Number.NaN).toFixed(2);
-    console.info(`[meting] ${name}: n=${String(runs)} p50=${at(0.5)} ms p95=${at(0.95)} ms max=${at(1)} ms`);
+    console.info(`[measurement] ${name}: n=${String(runs)} p50=${at(0.5)} ms p95=${at(0.95)} ms max=${at(1)} ms`);
 
     expect(durations).toHaveLength(runs);
   });

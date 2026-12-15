@@ -8,7 +8,7 @@ const TIMEOUT_MS = 900;
 
 function url(name: string): string {
   const value = process.env[name];
-  if (value === undefined || value === '') throw new Error(`${name} ontbreekt: draai via pnpm test:db`);
+  if (value === undefined || value === '') throw new Error(`${name} missing: run via pnpm test:db`);
   return value;
 }
 
@@ -27,13 +27,13 @@ describe.each([
   { name: 'direct', variable: 'DATABASE_URL' },
   { name: 'via PgBouncer (transaction mode)', variable: 'POOLER_DATABASE_URL' },
 ])('ping $name', ({ variable }) => {
-  test('slaagt als api_user zonder withUser(), ook herhaald op dezelfde verbinding', async () => {
+  test('succeeds as api_user without withUser(), also repeated on the same connection', async () => {
     const { ping: run } = ping(url(variable));
     await expect(run()).resolves.toBeUndefined();
     await expect(run()).resolves.toBeUndefined();
   });
 
-  test('faalt bij een geweigerde login', async () => {
+  test('fails on a refused login', async () => {
     const bad = new URL(url(variable));
     // The correct password with one extra character: the same role, but Postgres refuses the login (scram).
     bad.password += 'x';
@@ -41,7 +41,7 @@ describe.each([
   });
 });
 
-test('een idle verbinding die wegvalt, stopt het proces niet; de volgende ping verbindt opnieuw', async () => {
+test('an idle connection that drops does not stop the process; the next ping reconnects', async () => {
   const { ping: run } = ping(url('DATABASE_URL'));
   await run();
   const admin = new pg.Client({ connectionString: url('DATABASE_URL') });

@@ -13,7 +13,7 @@ const withUser = createWithUser(pool);
 const actor = { userId: UserId.parse('outcome-integration'), sessionStrength: 'password' } as const;
 afterAll(() => pool.end());
 
-test('echte COMMIT en ROLLBACK rapporteren verschillende uitkomsten', async () => {
+test('a real COMMIT and ROLLBACK report different outcomes', async () => {
   const outcomes: TransactionOutcome[] = [];
   const options = {
     onTransactionOutcome: (outcome: TransactionOutcome) => {
@@ -34,7 +34,7 @@ test('echte COMMIT en ROLLBACK rapporteren verschillende uitkomsten', async () =
   expect(outcomes).toEqual(['committed', 'rolledBack']);
 });
 
-test('een echte verbroken verbinding levert geen rollbackbewijs of destructieve cleanup', async () => {
+test('a real broken connection yields no rollback proof or destructive cleanup', async () => {
   const entered = Promise.withResolvers<number>();
   const resume = Promise.withResolvers<undefined>();
   const effects = createRouteEffects({ requestId: 'disconnect-outcome' });
@@ -50,7 +50,7 @@ test('een echte verbroken verbinding levert geen rollbackbewijs of destructieve 
       async (tx) => {
         const { rows } = await tx.execute<{ pid: number }>(sql`select pg_backend_pid() as pid`);
         const pid = rows[0]?.pid;
-        if (pid === undefined) throw new Error('backend pid ontbreekt');
+        if (pid === undefined) throw new Error('backend pid missing');
         entered.resolve(pid);
         await resume.promise;
       },

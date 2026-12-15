@@ -25,7 +25,7 @@ const ownRole = (tx: Parameters<Parameters<TestDb['withUser']>[1]>[0]) =>
   tx.execute<{ role: string }>(sql`select role from public.user_roles`).then(({ rows }) => rows.map((row) => row.role));
 
 describe('beginTestDb', () => {
-  test('asUser maakt een gebruiker met rol; withUser ziet via RLS alleen de eigen rij', async () => {
+  test('asUser creates a user with a role; withUser sees only its own row via RLS', async () => {
     const user = await db.asUser('user');
     await db.asUser('user');
 
@@ -33,7 +33,7 @@ describe('beginTestDb', () => {
     expect(seen).toStrictEqual({ actorRole: { role: 'user' }, rows: ['user'] });
   });
 
-  test('asUser(null): een gebruiker zonder rol', async () => {
+  test('asUser(null): a user without a role', async () => {
     const nobody = await db.asUser(null);
 
     expect(await db.withUser(nobody.actor, (_tx, actorRole) => Promise.resolve(actorRole))).toStrictEqual({
@@ -41,7 +41,7 @@ describe('beginTestDb', () => {
     });
   });
 
-  test('een fout draait alleen de eigen savepoint terug; de test gaat door met een schone actor', async () => {
+  test('an error rolls back only its own savepoint; the test continues with a clean actor', async () => {
     const admin = await db.asUser('admin');
     const user = await db.asUser('user');
 
@@ -57,7 +57,7 @@ describe('beginTestDb', () => {
     expect(await db.withUser(user.actor, ownRole)).toStrictEqual(['admin']);
   });
 
-  test('na elke aanroep zijn rol en actor teruggezet', async () => {
+  test('after every call the role and actor are reset', async () => {
     const user = await db.asUser('user');
     await db.withUser(user.actor, ownRole);
 
@@ -69,7 +69,7 @@ describe('beginTestDb', () => {
     expect(settings).toBe(user.actor.userId);
   });
 
-  test('niets blijft staan na rollback', async () => {
+  test('nothing remains after rollback', async () => {
     const user = await db.asUser('user');
     await db.rollback();
     db = await beginTestDb(pool);
@@ -84,7 +84,7 @@ describe('beginTestDb', () => {
 });
 
 // GET /api/me uses no services; buildApp does require them (since the account routes).
-const notUsed = () => Promise.reject(new Error('niet gebruikt in deze test'));
+const notUsed = () => Promise.reject(new Error('not used in this test'));
 const unusedServices: AppServices = {
   invitations: { invite: notUsed, reinvite: notUsed, revoke: notUsed, sendResetLink: notUsed },
   profile: { rename: notUsed, confirmEmail: notUsed },
@@ -93,13 +93,13 @@ const unusedServices: AppServices = {
   ...{ files: createFileService(undefined) },
 };
 
-describe('testkit met createApp: de hele pipeline tegen de echte database, zonder Better Auth-sessie', () => {
+describe('test kit with createApp: the whole pipeline against the real database, without a Better Auth session', () => {
   const me = (user: Awaited<ReturnType<TestDb['asUser']>>) =>
     buildApp({ appOrigin: APP_ORIGIN, auth: user.auth, withUser: db.withUser, services: unusedServices }).fetch(
       new Request(`${APP_ORIGIN}/api/me`),
     );
 
-  test('admin met MFA: 200 met rol admin', async () => {
+  test('admin with MFA: 200 with role admin', async () => {
     const admin = await db.asUser('admin', { name: 'Test Admin' });
     const response = await me(admin);
 
@@ -113,7 +113,7 @@ describe('testkit met createApp: de hele pipeline tegen de echte database, zonde
     });
   });
 
-  test('admin zonder MFA: 403 MFA_REQUIRED', async () => {
+  test('admin without MFA: 403 MFA_REQUIRED', async () => {
     const admin = await db.asUser('admin', { sessionStrength: 'password' });
     const response = await me(admin);
 

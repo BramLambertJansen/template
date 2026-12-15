@@ -13,7 +13,7 @@ const CHANNEL = 'jobs_shutdown_test';
 const JOB_KEY = 2701;
 
 describe('startJobs().stop() (jobs/AC-27)', () => {
-  test('jobs/AC-27: de lopende batch commit, er start geen nieuwe batch of ronde, daarna sluiten de pools en falen withJob en withUser', async () => {
+  test('jobs/AC-27: the running batch commits, no new batch or round starts, after that the pools close and withJob and withUser fail', async () => {
     const pool = createPool(required('JOBS_DATABASE_URL'), { applicationName: 'jobs-shutdown-test', max: 2 });
     const withJob = createWithJob(pool);
     const apiPool = createPool(required('DATABASE_URL'), { applicationName: 'api-shutdown-test', max: 1 });

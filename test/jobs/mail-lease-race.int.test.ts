@@ -77,8 +77,8 @@ async function newRow(): Promise<{ userId: string; id: string }> {
   return { userId, id };
 }
 
-describe('twee runners en een verlopen lease (outbox/AC-37)', () => {
-  test('outbox/AC-37: A is traag en faalt na het verlopen van de lease; B slaagde: de rij blijft sent (B), zonder last_error en zonder backoff; A logt lease_lost', async () => {
+describe('two runners and an expired lease (outbox/AC-37)', () => {
+  test('outbox/AC-37: A is slow and fails after the lease expired; B succeeded: the row stays sent (B), without last_error and without backoff; A logs lease_lost', async () => {
     const { userId, id } = await newRow();
     const release = gate();
     const aStarted = gate();
@@ -113,7 +113,7 @@ describe('twee runners en een verlopen lease (outbox/AC-37)', () => {
     expect(logged.join('\n')).toContain('lease_lost');
   });
 
-  test('outbox/AC-37: omgekeerd: B faalt, A slaagt laat: de uitkomst van B blijft staan (backoff op basis van attempts 2) en de rij wordt daarna opnieuw verstuurd', async () => {
+  test('outbox/AC-37: the other way around: B fails, A succeeds late: the outcome of B stands (backoff based on attempts 2) and the row is sent again after that', async () => {
     const { userId, id } = await newRow();
     const release = gate();
     const aStarted = gate();
@@ -150,7 +150,7 @@ describe('twee runners en een verlopen lease (outbox/AC-37)', () => {
     expect(resent?.attempts).toBe(3);
   });
 
-  test('outbox/AC-37: twee runners tegelijk claimen één rij nooit tegelijk binnen een lease', async () => {
+  test('outbox/AC-37: two runners at once never claim one row at the same time within a lease', async () => {
     const { userId } = await newRow();
     const a = fakeMailer(userId, () => sleep(150));
     const b = fakeMailer(userId, () => sleep(150));
@@ -165,7 +165,7 @@ describe('twee runners en een verlopen lease (outbox/AC-37)', () => {
   });
 });
 
-describe('trage SMTP die wel accepteert (outbox/AC-46)', () => {
+describe('slow SMTP that does accept (outbox/AC-46)', () => {
   // Every send is slower than the lease: the fake mailer lets the lease expire during the send, so every marking returns false.
   function slowAccepting(userId: string, id: string): FakeMailer {
     return fakeMailer(userId, async () => {
@@ -174,7 +174,7 @@ describe('trage SMTP die wel accepteert (outbox/AC-46)', () => {
     });
   }
 
-  test('outbox/AC-46: over alle rondes samen gaan er hooguit MAIL_MAX_ATTEMPTS verzendingen uit, daarna staat de rij op failed_at', async () => {
+  test('outbox/AC-46: across all rounds together at most MAIL_MAX_ATTEMPTS sends go out, after that the row is at failed_at', async () => {
     const { userId, id } = await newRow();
     const mailer = slowAccepting(userId, id);
 
@@ -194,7 +194,7 @@ describe('trage SMTP die wel accepteert (outbox/AC-46)', () => {
     });
   });
 
-  test('outbox/AC-46: na failed_at volgt er geen verzending meer, ook niet na nog drie rondes', async () => {
+  test('outbox/AC-46: after failed_at no more sends follow, not even after three more rounds', async () => {
     const { userId, id } = await newRow();
     const mailer = slowAccepting(userId, id);
     for (let round = 0; round < MAIL_MAX_ATTEMPTS + 1; round += 1) {
@@ -211,7 +211,7 @@ describe('trage SMTP die wel accepteert (outbox/AC-46)', () => {
     expect(only(await outboxRows(migrator, userId))?.failed_at).not.toBeNull();
   });
 
-  test('outbox/AC-46: elke trage poging logt lease_lost en wijzigt de rij niet (geen last_error, geen backoff) tot de grens', async () => {
+  test('outbox/AC-46: every slow attempt logs lease_lost and does not change the row (no last_error, no backoff) up to the limit', async () => {
     const { userId, id } = await newRow();
     const mailer = slowAccepting(userId, id);
 

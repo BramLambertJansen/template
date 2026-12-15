@@ -14,22 +14,22 @@ async function checkWith(url: string): Promise<void> {
 }
 
 describe('createJobsCheck (jobs/AC-44)', () => {
-  test('jobs/AC-44: slaagt met JOBS_DATABASE_URL (session_user is app_jobs)', async () => {
+  test('jobs/AC-44: succeeds with JOBS_DATABASE_URL (session_user is app_jobs)', async () => {
     await expect(checkWith(required('JOBS_DATABASE_URL'))).resolves.toBeUndefined();
   });
 
-  test('jobs/AC-44: faalt bij een geweigerde login (wachtwoord met één teken erbij)', async () => {
+  test('jobs/AC-44: fails on a refused login (password with one extra character)', async () => {
     const url = new URL(required('JOBS_DATABASE_URL'));
     url.password = `${url.password}x`;
 
     await expect(checkWith(url.toString())).rejects.toThrow();
   });
 
-  test('jobs/AC-44: faalt bij een URL met de gegevens van api_user (session_user is niet app_jobs)', async () => {
+  test('jobs/AC-44: fails on a URL with the credentials of api_user (session_user is not app_jobs)', async () => {
     await expect(checkWith(required('DATABASE_URL'))).rejects.toThrow();
   });
 
-  test('jobs/AC-44: faalt bij een onbereikbare database', async () => {
+  test('jobs/AC-44: fails on an unreachable database', async () => {
     const url = new URL(required('JOBS_DATABASE_URL'));
     url.port = '1';
 

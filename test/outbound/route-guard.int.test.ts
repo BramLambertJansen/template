@@ -40,7 +40,7 @@ interface State {
 }
 const state: State = { client: null, pending: null, cleanup: null, error: null };
 const clientOf = (): OutboundClient => {
-  if (state.client === null) throw new Error('test: geen client');
+  if (state.client === null) throw new Error('test: no client');
   return state.client;
 };
 
@@ -51,7 +51,7 @@ beforeEach(async () => {
   db = await beginTestDb(pool);
   partner = await startFakePartner({
     'GET /ping': { status: 200, json: { id: 'pong' } },
-    'GET /bad': { status: 200, json: { geheim: 'partner-geheim' } },
+    'GET /bad': { status: 200, json: { geheim: 'partner-secret' } },
   });
   Object.assign(state, { client: null, pending: null, cleanup: null, error: null });
   state.client = createOutboundClient({
@@ -112,8 +112,8 @@ function post(user: TestUser, path: string): Promise<Response> {
   );
 }
 
-describe('uitgaande-client/AC-15: de client weigert binnen withUser en afterCommit', () => {
-  test('uitgaande-client/AC-15: een handler die de client aanroept geeft 500 INTERNAL_ERROR, zonder aanroep', async () => {
+describe('uitgaande-client/AC-15: the client refuses inside withUser and afterCommit', () => {
+  test('uitgaande-client/AC-15: a handler that calls the client gives 500 INTERNAL_ERROR, without a call', async () => {
     const user = await db.asUser('user');
     const response = await post(user, '/outbound/in-handler');
 
@@ -121,7 +121,7 @@ describe('uitgaande-client/AC-15: de client weigert binnen withUser en afterComm
     expect(partner.calls('GET /ping')).toBe(0);
   });
 
-  test('uitgaande-client/AC-15: een afterCommit-effect dat de client aanroept geeft 500 INTERNAL_ERROR, zonder aanroep', async () => {
+  test('uitgaande-client/AC-15: an afterCommit effect that calls the client gives 500 INTERNAL_ERROR, without a call', async () => {
     const user = await db.asUser('user');
     const response = await post(user, '/outbound/after-commit');
 
@@ -129,7 +129,7 @@ describe('uitgaande-client/AC-15: de client weigert binnen withUser en afterComm
     expect(partner.calls('GET /ping')).toBe(0);
   });
 
-  test('uitgaande-client/AC-15: void client.call() in een handler geeft een afgewezen belofte met OutboundForbiddenError', async () => {
+  test('uitgaande-client/AC-15: void client.call() in a handler gives a rejected promise with OutboundForbiddenError', async () => {
     const user = await db.asUser('user');
     await post(user, '/outbound/void');
 
@@ -138,7 +138,7 @@ describe('uitgaande-client/AC-15: de client weigert binnen withUser en afterComm
     expect(partner.calls('GET /ping')).toBe(0);
   });
 
-  test('uitgaande-client/AC-15: met guardWithUser weigert ook een withUser buiten een route, zonder aanroep', async () => {
+  test('uitgaande-client/AC-15: with guardWithUser a withUser outside a route refuses too, without a call', async () => {
     const user = await db.asUser('user');
     const guarded = guardWithUser(db.withUser);
     let pending: Promise<Pong> | null = null;
@@ -162,7 +162,7 @@ describe('uitgaande-client/AC-15: de client weigert binnen withUser en afterComm
     expect(partner.calls('GET /ping')).toBe(0);
   });
 
-  test('uitgaande-client/AC-15: een afterRollback-cleanup mag de client aanroepen', async () => {
+  test('uitgaande-client/AC-15: an afterRollback cleanup may call the client', async () => {
     const user = await db.asUser('user');
     const response = await post(user, '/outbound/after-rollback');
 
@@ -171,14 +171,14 @@ describe('uitgaande-client/AC-15: de client weigert binnen withUser en afterComm
     expect(partner.calls('GET /ping')).toBe(1);
   });
 
-  test('uitgaande-client/AC-15: dezelfde client buiten withUser slaagt', async () => {
+  test('uitgaande-client/AC-15: the same client outside withUser succeeds', async () => {
     expect(await clientOf().call(ping)).toStrictEqual({ ok: true, status: 200, data: { id: 'pong' } });
     expect(partner.calls('GET /ping')).toBe(1);
   });
 });
 
-describe('uitgaande-client/AC-11: een partnerfout in een route', () => {
-  test('uitgaande-client/AC-11: een route met UPSTREAM_INVALID antwoordt 502 met precies { code, requestId }, zonder partnertekst', async () => {
+describe('uitgaande-client/AC-11: a partner error in a route', () => {
+  test('uitgaande-client/AC-11: a route with UPSTREAM_INVALID responds 502 with exactly { code, requestId }, without partner text', async () => {
     state.error = await clientOf()
       .call({ ...ping, path: '/bad' })
       .then(
@@ -196,6 +196,6 @@ describe('uitgaande-client/AC-11: een partnerfout in een route', () => {
       code: 'UPSTREAM_INVALID',
       requestId: response.headers.get('x-request-id'),
     });
-    expect(text).not.toContain('partner-geheim');
+    expect(text).not.toContain('partner-secret');
   });
 });

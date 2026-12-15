@@ -69,7 +69,7 @@ async function claimAs(job: JobRef, { limit, lease, maxAttempts }: ClaimParams):
       sql`select id::text as id, kind, user_id, recipient, attempts from app.claim_mail(${limit}, ${lease}, ${maxAttempts})`,
     ),
   );
-  if (!result.ran) throw new Error('de lock van de testtaak is bezet');
+  if (!result.ran) throw new Error('the lock of the test task is taken');
   return result.value.rows.map((row) => claimedRow.parse(row));
 }
 
@@ -86,7 +86,7 @@ async function markSent(id: string, attempt: number): Promise<boolean> {
     (tx) => tx.execute(sql`select app.mark_mail_sent(${id}::bigint, ${attempt}::integer) as ok`),
     { wait: true },
   );
-  if (!result.ran) throw new Error('de lock van de testtaak is bezet');
+  if (!result.ran) throw new Error('the lock of the test task is taken');
   return okRow.parse(result.value.rows[0]).ok;
 }
 
@@ -109,7 +109,7 @@ async function markFailed(
       ),
     { wait: true },
   );
-  if (!result.ran) throw new Error('de lock van de testtaak is bezet');
+  if (!result.ran) throw new Error('the lock of the test task is taken');
   return okRow.parse(result.value.rows[0]).ok;
 }
 
@@ -123,8 +123,8 @@ async function claimedRowFor(
   return { target, id, attempt: claimed?.attempts ?? -1 };
 }
 
-describe('app.claim_mail claimt (outbox/AC-8)', () => {
-  test('outbox/AC-8: een claim zet attempts op 1 en locked_until op now + lease; de rij komt terug in de claim', async () => {
+describe('app.claim_mail claims (outbox/AC-8)', () => {
+  test('outbox/AC-8: a claim sets attempts to 1 and locked_until to now + lease; the row comes back in the claim', async () => {
     const target = await seedAccount(migrator, PREFIX);
     const id = await seedRow(migrator, target);
 
@@ -137,7 +137,7 @@ describe('app.claim_mail claimt (outbox/AC-8)', () => {
     expect(row?.lease_in ?? 0).toBeLessThanOrEqual(300);
   });
 
-  test('outbox/AC-8: een geclaimde rij wordt pas na locked_until opnieuw geclaimd, met attempts 2', async () => {
+  test('outbox/AC-8: a claimed row is claimed again only after locked_until, with attempts 2', async () => {
     const target = await seedAccount(migrator, PREFIX);
     const id = await seedRow(migrator, target);
     await claim();
@@ -149,7 +149,7 @@ describe('app.claim_mail claimt (outbox/AC-8)', () => {
     expect(again.map((row) => [row.id, row.attempts])).toStrictEqual([[id, 2]]);
   });
 
-  test('outbox/AC-8: een rij met send_after in de toekomst wordt niet geclaimd, wel zodra send_after is bereikt', async () => {
+  test('outbox/AC-8: a row with send_after in the future is not claimed, but it is once send_after is reached', async () => {
     const target = await seedAccount(migrator, PREFIX);
     const id = await seedRow(migrator, target, { sendAfterIn: 3600 });
 
@@ -159,7 +159,7 @@ describe('app.claim_mail claimt (outbox/AC-8)', () => {
     expect(mine(await claim()).map((row) => row.id)).toStrictEqual([id]);
   });
 
-  test('outbox/AC-8: een verzonden of mislukte rij wordt niet geclaimd', async () => {
+  test('outbox/AC-8: a sent or failed row is not claimed', async () => {
     const target = await seedAccount(migrator, PREFIX);
     const sent = await seedRow(migrator, target);
     const failed = await seedRow(migrator, target);
@@ -171,7 +171,7 @@ describe('app.claim_mail claimt (outbox/AC-8)', () => {
     expect(mine(await claim())).toStrictEqual([]);
   });
 
-  test('outbox/AC-8: met p_limit 1 claimt hij één rij, de oudste send_after eerst', async () => {
+  test('outbox/AC-8: with p_limit 1 it claims one row, the oldest send_after first', async () => {
     const first = await seedAccount(migrator, PREFIX);
     const second = await seedAccount(migrator, PREFIX);
     const late = await seedRow(migrator, first, { sendAfterIn: -10 });
@@ -187,13 +187,13 @@ describe('app.claim_mail claimt (outbox/AC-8)', () => {
     expect(order).toStrictEqual([early, late]);
   });
 
-  test('outbox/AC-8: ongeldige parameters (p_limit 0, p_lease_seconds 0, p_max_attempts 0) falen met 22023', async () => {
+  test('outbox/AC-8: invalid parameters (p_limit 0, p_lease_seconds 0, p_max_attempts 0) fail with 22023', async () => {
     expect(errorCode(await rejection(claim(0, 300, 5)))).toBe('22023');
     expect(errorCode(await rejection(claim(1, 0, 5)))).toBe('22023');
     expect(errorCode(await rejection(claim(1, 300, 0)))).toBe('22023');
   });
 
-  test('outbox/AC-8: twee gelijktijdige verbindingen claimen een rij nooit twee keer (de ene houdt zijn transactie open)', async () => {
+  test('outbox/AC-8: two concurrent connections never claim a row twice (one keeps its transaction open)', async () => {
     const targets = await Promise.all(Array.from({ length: 12 }, () => seedAccount(migrator, PREFIX)));
     const ids = await Promise.all(targets.map((target) => seedRow(migrator, target)));
     const holder = new pg.Client({ connectionString: required('JOBS_DATABASE_URL') });
@@ -220,7 +220,7 @@ describe('app.claim_mail claimt (outbox/AC-8)', () => {
     }
   });
 
-  test('outbox/AC-8: twee runners die om beurten één rij claimen krijgen elke rij precies één keer', async () => {
+  test('outbox/AC-8: two runners that take turns claiming one row get every row exactly once', async () => {
     const targets = await Promise.all(Array.from({ length: 10 }, () => seedAccount(migrator, PREFIX)));
     const ids = await Promise.all(targets.map((target) => seedRow(migrator, target)));
     const drain = async (key: number): Promise<Claimed[]> => {
@@ -245,8 +245,8 @@ describe('app.claim_mail claimt (outbox/AC-8)', () => {
 });
 
 describe('app.mark_mail_sent (outbox/AC-9)', () => {
-  test('outbox/AC-9: zet sent_at en maakt recipient leeg; een tweede aanroep verandert niets meer', async () => {
-    const { target, id, attempt } = await claimedRowFor({ recipient: 'ontvanger@mc.test' });
+  test('outbox/AC-9: sets sent_at and clears recipient; a second call changes nothing more', async () => {
+    const { target, id, attempt } = await claimedRowFor({ recipient: 'recipient@mc.test' });
     expect(attempt).toBe(1);
 
     expect(await markSent(id, attempt)).toBe(true);
@@ -261,13 +261,13 @@ describe('app.mark_mail_sent (outbox/AC-9)', () => {
     expect(await outboxSnapshot(migrator, id)).toBe(snapshot);
   });
 
-  test('outbox/AC-9: een onbekende rij geeft false zonder fout', async () => {
+  test('outbox/AC-9: an unknown row gives false without an error', async () => {
     expect(await markSent('-1', 1)).toBe(false);
   });
 });
 
 describe('app.mark_mail_failed (outbox/AC-10)', () => {
-  test('outbox/AC-10: SMTP_ERROR onder p_max_attempts zet send_after vooruit met p_backoff_seconds en maakt de lease leeg', async () => {
+  test('outbox/AC-10: SMTP_ERROR below p_max_attempts moves send_after forward by p_backoff_seconds and clears the lease', async () => {
     const { target, id, attempt } = await claimedRowFor();
 
     expect(await markFailed({ id, attempt }, { error: 'SMTP_ERROR', maxAttempts: 5, backoffSeconds: 90 })).toBe(true);
@@ -284,8 +284,8 @@ describe('app.mark_mail_failed (outbox/AC-10)', () => {
     expect(row?.send_in ?? 0).toBeLessThanOrEqual(90);
   });
 
-  test('outbox/AC-10: op p_max_attempts zet hij failed_at en maakt recipient leeg', async () => {
-    const { target, id, attempt } = await claimedRowFor({ recipient: 'ontvanger@mc.test' });
+  test('outbox/AC-10: at p_max_attempts it sets failed_at and clears recipient', async () => {
+    const { target, id, attempt } = await claimedRowFor({ recipient: 'recipient@mc.test' });
 
     expect(await markFailed({ id, attempt }, { error: 'SMTP_ERROR', maxAttempts: 1, backoffSeconds: 60 })).toBe(true);
 
@@ -295,9 +295,9 @@ describe('app.mark_mail_failed (outbox/AC-10)', () => {
   });
 
   test.each(['ALREADY_ACTIVE', 'NOT_FOUND'])(
-    'outbox/AC-10: %s is definitief, ook onder p_max_attempts: failed_at gezet en recipient leeg',
+    'outbox/AC-10: %s is final, also below p_max_attempts: failed_at set and recipient empty',
     async (code) => {
-      const { target, id, attempt } = await claimedRowFor({ recipient: 'ontvanger@mc.test' });
+      const { target, id, attempt } = await claimedRowFor({ recipient: 'recipient@mc.test' });
 
       expect(await markFailed({ id, attempt }, { error: code, maxAttempts: 5, backoffSeconds: 60 })).toBe(true);
 
@@ -307,7 +307,7 @@ describe('app.mark_mail_failed (outbox/AC-10)', () => {
     },
   );
 
-  test('outbox/AC-10: p_error buiten de lijst faalt met 23514, met een geldige én een verlopen claim, en laat de rij ongewijzigd', async () => {
+  test('outbox/AC-10: p_error outside the list fails with 23514, with a valid and an expired claim, and leaves the row unchanged', async () => {
     const { id, attempt } = await claimedRowFor();
     const snapshot = await outboxSnapshot(migrator, id);
 
@@ -330,7 +330,7 @@ describe('app.mark_mail_failed (outbox/AC-10)', () => {
     expect(await outboxSnapshot(migrator, id)).toBe(expired);
   });
 
-  test('outbox/AC-10: p_max_attempts 0 en p_backoff_seconds -1 falen met 22023, met en zonder geldige claim', async () => {
+  test('outbox/AC-10: p_max_attempts 0 and p_backoff_seconds -1 fail with 22023, with and without a valid claim', async () => {
     const valid = await claimedRowFor();
     const expired = await claimedRowFor();
     await setLease(migrator, expired.id, -1);
@@ -349,21 +349,21 @@ describe('app.mark_mail_failed (outbox/AC-10)', () => {
     }
   });
 
-  test('outbox/AC-10: een onbekende rij geeft false zonder fout', async () => {
+  test('outbox/AC-10: an unknown row gives false without an error', async () => {
     expect(
       await markFailed({ id: '-1', attempt: 1 }, { error: 'SMTP_ERROR', maxAttempts: 5, backoffSeconds: 60 }),
     ).toBe(false);
   });
 });
 
-describe('pogingen zijn begrensd (outbox/AC-45)', () => {
-  test('outbox/AC-45: een rij met attempts 5 en een verlopen lease, of in backoff, wordt niet geclaimd maar failed met INTERNAL_ERROR', async () => {
+describe('attempts are bounded (outbox/AC-45)', () => {
+  test('outbox/AC-45: a row with attempts 5 and an expired lease, or in backoff, is not claimed but failed with INTERNAL_ERROR', async () => {
     const [expiredTarget, backoffTarget, fourTarget] = await Promise.all([
       seedAccount(migrator, PREFIX),
       seedAccount(migrator, PREFIX),
       seedAccount(migrator, PREFIX),
     ]);
-    await seedRow(migrator, expiredTarget, { attempts: 5, lockedUntilIn: -1, recipient: 'ontvanger@mc.test' });
+    await seedRow(migrator, expiredTarget, { attempts: 5, lockedUntilIn: -1, recipient: 'recipient@mc.test' });
     await seedRow(migrator, backoffTarget, { attempts: 5, sendAfterIn: 3600 });
     const four = await seedRow(migrator, fourTarget, { attempts: 4, lockedUntilIn: -1 });
 
@@ -383,7 +383,7 @@ describe('pogingen zijn begrensd (outbox/AC-45)', () => {
     }
   });
 
-  test('outbox/AC-45: een rij op de grens met een geldige lease (de poging loopt nog) blijft ongemoeid', async () => {
+  test('outbox/AC-45: a row at the limit with a valid lease (the attempt is still running) is left alone', async () => {
     const target = await seedAccount(migrator, PREFIX);
     await seedRow(migrator, target, { attempts: 5, lockedUntilIn: 300 });
 
@@ -392,7 +392,7 @@ describe('pogingen zijn begrensd (outbox/AC-45)', () => {
     expect(only(await outboxRows(migrator, target))).toMatchObject({ failed_at: null, last_error: null, attempts: 5 });
   });
 
-  test('outbox/AC-45: een lagere p_max_attempts zet ook een rij met minder pogingen op failed, in plaats van hem te laten hangen', async () => {
+  test('outbox/AC-45: a lower p_max_attempts also sets a row with fewer attempts to failed, instead of leaving it hanging', async () => {
     const target = await seedAccount(migrator, PREFIX);
     await seedRow(migrator, target, { attempts: 3, lockedUntilIn: -1 });
 
@@ -403,7 +403,7 @@ describe('pogingen zijn begrensd (outbox/AC-45)', () => {
     expect(row?.failed_at).toBeInstanceOf(Date);
   });
 
-  test('outbox/AC-45: een uitgeputte rij toont failed in app.accounts.invitation (eerst queued)', async () => {
+  test('outbox/AC-45: an exhausted row shows failed in app.accounts.invitation (queued first)', async () => {
     const admin = await seedAdmin(migrator, PREFIX);
     const target = await seedAccount(migrator, PREFIX, { role: 'user' });
     await seedRow(migrator, target, { attempts: 5, lockedUntilIn: -1 });
@@ -420,7 +420,7 @@ describe('pogingen zijn begrensd (outbox/AC-45)', () => {
     expect(await invitation()).toBe('failed');
   });
 
-  test('outbox/AC-45: p_max_attempts 0 geeft 22023', async () => {
+  test('outbox/AC-45: p_max_attempts 0 gives 22023', async () => {
     expect(errorCode(await rejection(claim(10, 300, 0)))).toBe('22023');
   });
 });
@@ -428,12 +428,12 @@ describe('pogingen zijn begrensd (outbox/AC-45)', () => {
 // The constant in step 5 of app.enqueue_mail ('attempts < 5') equals MAIL_MAX_ATTEMPTS, as MAX_PURGE_BATCH equals
 // the limit in app.purge_expired (test/jobs/purge.int.test.ts, jobs/AC-40): a row with attempts just below the limit counts as
 // waiting, a row at the limit does not.
-describe('MAIL_MAX_ATTEMPTS is gelijk aan de grens in app.enqueue_mail (outbox/AC-45)', () => {
+describe('MAIL_MAX_ATTEMPTS equals the limit in app.enqueue_mail (outbox/AC-45)', () => {
   test('outbox/AC-45: MAIL_MAX_ATTEMPTS is 5', () => {
     expect(MAIL_MAX_ATTEMPTS).toBe(5);
   });
 
-  test('outbox/AC-45: attempts MAIL_MAX_ATTEMPTS - 1 met een verlopen lease telt als wachtend (geen nieuwe rij), attempts MAIL_MAX_ATTEMPTS niet (nieuwe rij)', async () => {
+  test('outbox/AC-45: attempts MAIL_MAX_ATTEMPTS - 1 with an expired lease counts as waiting (no new row), attempts MAIL_MAX_ATTEMPTS does not (new row)', async () => {
     const admin = await seedAdmin(migrator, PREFIX);
     const below = await seedAccount(migrator, PREFIX);
     const atLimit = await seedAccount(migrator, PREFIX);

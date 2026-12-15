@@ -45,7 +45,7 @@ async function retentionRow(table: string): Promise<z.infer<typeof row> | undefi
   return result.rows[0] === undefined ? undefined : row.parse(result.rows[0]);
 }
 
-describe('app.retention is gelijk aan limits.ts (jobs/AC-9)', () => {
+describe('app.retention equals limits.ts (jobs/AC-9)', () => {
   test('app.rate_limits: keep is RATE_LIMIT_WINDOW_SECONDS', async () => {
     expect(await retentionRow('app.rate_limits')).toMatchObject({ seconds: RATE_LIMIT_WINDOW_SECONDS });
   });
@@ -54,13 +54,13 @@ describe('app.retention is gelijk aan limits.ts (jobs/AC-9)', () => {
     expect(await retentionRow('better_auth.session')).toMatchObject({ seconds: SESSION_ABSOLUTE_SECONDS });
   });
 
-  test("better_auth.verification: keep is interval '0' met time_column expiresAt", async () => {
+  test("better_auth.verification: keep is interval '0' with time_column expiresAt", async () => {
     expect(await retentionRow('better_auth.verification')).toStrictEqual({ seconds: 0, time_column: 'expiresAt' });
   });
 });
 
-describe('better_auth."rateLimit" is gelijk aan limits.ts (jobs/AC-41)', () => {
-  test('jobs/AC-41: keep is AUTH_RATE_LIMIT_KEEP_SECONDS met time_column lastRequest', async () => {
+describe('better_auth."rateLimit" equals limits.ts (jobs/AC-41)', () => {
+  test('jobs/AC-41: keep is AUTH_RATE_LIMIT_KEEP_SECONDS with time_column lastRequest', async () => {
     expect(await retentionRow('better_auth."rateLimit"')).toStrictEqual({
       seconds: AUTH_RATE_LIMIT_KEEP_SECONDS,
       time_column: 'lastRequest',

@@ -31,10 +31,10 @@ async function lockCount(key: number): Promise<number> {
   return locks.parse(rows[0]).held;
 }
 
-describe('withJob: rol en transactie (jobs/AC-19)', () => {
+describe('withJob: role and transaction (jobs/AC-19)', () => {
   const job = { name: 'test.rol', key: 1901 };
 
-  test('jobs/AC-19: work draait in één transactie als app_jobs en de lock is na de commit weg', async () => {
+  test('jobs/AC-19: work runs in one transaction as app_jobs and the lock is gone after the commit', async () => {
     const result = await withJob(job, async (tx) => {
       const { rows } = await tx.execute(sql`select current_user, session_user,
         pg_catalog.txid_current()::text as first, pg_catalog.txid_current()::text as second`);
@@ -49,7 +49,7 @@ describe('withJob: rol en transactie (jobs/AC-19)', () => {
     expect(await lockCount(job.key)).toBe(0);
   });
 
-  test('jobs/AC-19: een verbinding die niet als app_jobs inlogde draait geen taak en wordt weggegooid', async () => {
+  test('jobs/AC-19: a connection that did not log in as app_jobs runs no task and is discarded', async () => {
     const wrongPool = createPool(required('DATABASE_URL'), { applicationName: 'jobs-test-wrong', max: 1 });
     let ran = false;
     try {
@@ -68,26 +68,26 @@ describe('withJob: rol en transactie (jobs/AC-19)', () => {
 });
 
 describe('withJob: try-variant (jobs/AC-20)', () => {
-  test('jobs/AC-20: twee gelijktijdige aanroepen met dezelfde taak: één voert uit, de ander krijgt { ran: false } zonder te wachten', async () => {
+  test('jobs/AC-20: two concurrent calls with the same task: one runs, the other gets { ran: false } without waiting', async () => {
     const job = { name: 'test.race', key: 2001 };
     const started = gate();
     const release = gate();
     const first = withJob(job, async () => {
       started.open();
       await release.opened;
-      return 'eerste';
+      return 'first';
     });
     await started.opened;
 
     // The first still holds the lock: the second must return right away.
-    const second = await withJob(job, () => Promise.resolve('tweede'));
+    const second = await withJob(job, () => Promise.resolve('second'));
     release.open();
 
     expect(second).toStrictEqual({ ran: false });
-    expect(await first).toStrictEqual({ ran: true, value: 'eerste' });
+    expect(await first).toStrictEqual({ ran: true, value: 'first' });
   });
 
-  test('jobs/AC-20: met verschillende taaknummers draaien beide tegelijk', async () => {
+  test('jobs/AC-20: with different task numbers both run at once', async () => {
     const bothStarted = gate();
     const release = gate();
     let running = 0;
@@ -95,7 +95,7 @@ describe('withJob: try-variant (jobs/AC-20)', () => {
       running += 1;
       if (running === 2) bothStarted.open();
       await release.opened;
-      return 'klaar';
+      return 'done';
     };
     const results = Promise.all([
       withJob({ name: 'test.a', key: 2002 }, work),
@@ -105,14 +105,14 @@ describe('withJob: try-variant (jobs/AC-20)', () => {
     release.open();
 
     expect(await results).toStrictEqual([
-      { ran: true, value: 'klaar' },
-      { ran: true, value: 'klaar' },
+      { ran: true, value: 'done' },
+      { ran: true, value: 'done' },
     ]);
   });
 });
 
-describe('withJob: wachtende variant (jobs/AC-21)', () => {
-  test('jobs/AC-21: wacht tot de andere transactie de lock loslaat en voert dan work uit', async () => {
+describe('withJob: waiting variant (jobs/AC-21)', () => {
+  test('jobs/AC-21: waits until the other transaction releases the lock and then runs work', async () => {
     const job = { name: 'test.wacht', key: 2101 };
     const holder = await holdJobLock(job.key);
     let ran = false;
@@ -121,7 +121,7 @@ describe('withJob: wachtende variant (jobs/AC-21)', () => {
       job,
       () => {
         ran = true;
-        return Promise.resolve('daarna');
+        return Promise.resolve('afterwards');
       },
       { wait: true },
     ).finally(() => {
@@ -133,10 +133,10 @@ describe('withJob: wachtende variant (jobs/AC-21)', () => {
     expect(ran).toBe(false);
 
     await holder.release();
-    expect(await waiting).toStrictEqual({ ran: true, value: 'daarna' });
+    expect(await waiting).toStrictEqual({ ran: true, value: 'afterwards' });
   });
 
-  test('jobs/AC-21: houdt de ander de lock langer vast dan de statement_timeout, dan faalt de aanroep met 57014 en draait work niet', async () => {
+  test('jobs/AC-21: if the other holds the lock longer than the statement_timeout, the call fails with 57014 and work does not run', async () => {
     const job = { name: 'test.timeout', key: 2102 };
     const holder = await holdJobLock(job.key);
     let ran = false;
@@ -156,12 +156,12 @@ describe('withJob: wachtende variant (jobs/AC-21)', () => {
     }
     expect(ran).toBe(false);
     // Nothing committed and nothing left hanging: the lock is free and the task runs again.
-    expect(await withJob(job, () => Promise.resolve('weer'))).toStrictEqual({ ran: true, value: 'weer' });
+    expect(await withJob(job, () => Promise.resolve('again'))).toStrictEqual({ ran: true, value: 'again' });
   }, 20_000);
 });
 
-describe('withJob: lockruimte (jobs/AC-22)', () => {
-  test("jobs/AC-22: loopt door terwijl een andere transactie hashtext('public.user_roles:last_admin') vasthoudt", async () => {
+describe('withJob: lock space (jobs/AC-22)', () => {
+  test("jobs/AC-22: continues while another transaction holds hashtext('public.user_roles:last_admin')", async () => {
     const holder = await holdNamedLock('public.user_roles:last_admin');
     try {
       const tried = await withJob({ name: 'test.admin-try', key: 2201 }, () => Promise.resolve('try'));
@@ -177,10 +177,10 @@ describe('withJob: lockruimte (jobs/AC-22)', () => {
   });
 });
 
-describe('withJob: fouten (jobs/AC-23)', () => {
-  test('jobs/AC-23: een fout in work gaat onvertaald door, draait terug en laat de lock los', async () => {
+describe('withJob: errors (jobs/AC-23)', () => {
+  test('jobs/AC-23: an error in work passes through untranslated, rolls back and releases the lock', async () => {
     const job = { name: 'test.fout', key: 2301 };
-    const boom = new Error('kapot');
+    const boom = new Error('broken');
 
     await expect(
       withJob(job, async (tx) => {
@@ -189,14 +189,14 @@ describe('withJob: fouten (jobs/AC-23)', () => {
       }),
     ).rejects.toBe(boom);
     expect(await lockCount(job.key)).toBe(0);
-    expect(await withJob(job, () => Promise.resolve('volgende'))).toStrictEqual({ ran: true, value: 'volgende' });
+    expect(await withJob(job, () => Promise.resolve('next'))).toStrictEqual({ ran: true, value: 'next' });
   });
 
-  test('jobs/AC-23: een databasefout in work (42501 op een tabel) draait terug en de volgende aanroep van dezelfde taak draait', async () => {
+  test('jobs/AC-23: a database error in work (42501 on a table) rolls back and the next call of the same task runs', async () => {
     const job = { name: 'test.db-fout', key: 2302 };
 
     await expect(withJob(job, (tx) => tx.execute(sql`select * from app.audit_log`))).rejects.toThrow();
     expect(await lockCount(job.key)).toBe(0);
-    expect(await withJob(job, () => Promise.resolve('volgende'))).toStrictEqual({ ran: true, value: 'volgende' });
+    expect(await withJob(job, () => Promise.resolve('next'))).toStrictEqual({ ran: true, value: 'next' });
   });
 });

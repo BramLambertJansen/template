@@ -5,7 +5,7 @@ import { JOB_LOCK_NAMESPACE } from '../../src/core/api/jobs/index.ts';
 // the real database (ADR 0044): JOBS_DATABASE_URL is app_jobs, MIGRATOR_DATABASE_URL is app_migrator.
 export function required(name: string): string {
   const value = process.env[name];
-  if (value === undefined || value === '') throw new Error(`${name} ontbreekt: draai via pnpm test:db`);
+  if (value === undefined || value === '') throw new Error(`${name} missing: run via pnpm test:db`);
   return value;
 }
 

@@ -41,8 +41,8 @@ function enqueue(actor: Actor, target: string, kind = 'core.invitation'): Promis
   return withUser(actor, (tx) => tx.execute(sql`select app.enqueue_mail(${kind}, ${target})`));
 }
 
-describe('app.enqueue_mail zet een rij (outbox/AC-4)', () => {
-  test('outbox/AC-4: een admin met MFA zet één rij met recipient null, attempts 0 en send_after rond nu', async () => {
+describe('app.enqueue_mail inserts a row (outbox/AC-4)', () => {
+  test('outbox/AC-4: an admin with MFA inserts one row with recipient null, attempts 0 and send_after around now', async () => {
     const admin = await seedAdmin(migrator, PREFIX);
     const target = await seedAccount(migrator, PREFIX);
 
@@ -65,8 +65,8 @@ describe('app.enqueue_mail zet een rij (outbox/AC-4)', () => {
   });
 });
 
-describe('app.enqueue_mail weigert (outbox/AC-5)', () => {
-  test('outbox/AC-5: een user, ook met een MFA-sessie, krijgt FORBIDDEN (42501) en er komt geen rij', async () => {
+describe('app.enqueue_mail refuses (outbox/AC-5)', () => {
+  test('outbox/AC-5: a user, even with an MFA session, gets FORBIDDEN (42501) and no row is added', async () => {
     const user = actorOf(await seedAccount(migrator, PREFIX, { role: 'user', credential: true }), 'mfa');
     const target = await seedAccount(migrator, PREFIX);
 
@@ -75,7 +75,7 @@ describe('app.enqueue_mail weigert (outbox/AC-5)', () => {
     expect(await outboxRows(migrator, target)).toStrictEqual([]);
   });
 
-  test('outbox/AC-5: een admin zonder MFA krijgt FORBIDDEN (42501) en er komt geen rij', async () => {
+  test('outbox/AC-5: an admin without MFA gets FORBIDDEN (42501) and no row is added', async () => {
     const admin = await seedAdmin(migrator, PREFIX);
     const withoutMfa = actorOf(admin.userId, 'password');
     const target = await seedAccount(migrator, PREFIX);
@@ -85,23 +85,23 @@ describe('app.enqueue_mail weigert (outbox/AC-5)', () => {
     expect(await outboxRows(migrator, target)).toStrictEqual([]);
   });
 
-  test('outbox/AC-5: de soort app.onbekend en een core-soort buiten de allowlist geven 22023', async () => {
+  test('outbox/AC-5: the kind app.unknown and a core kind outside the allowlist give 22023', async () => {
     const admin = await seedAdmin(migrator, PREFIX);
     const target = await seedAccount(migrator, PREFIX);
 
-    expect(errorCode(await rejection(enqueue(admin, target, 'app.onbekend')))).toBe('22023');
-    expect(errorCode(await rejection(enqueue(admin, target, 'core.anders')))).toBe('22023');
+    expect(errorCode(await rejection(enqueue(admin, target, 'app.unknown')))).toBe('22023');
+    expect(errorCode(await rejection(enqueue(admin, target, 'core.other')))).toBe('22023');
 
     expect(await outboxRows(migrator, target)).toStrictEqual([]);
   });
 
-  test('outbox/AC-5: een onbekende gebruiker geeft NOT_FOUND (23503)', async () => {
+  test('outbox/AC-5: an unknown user gives NOT_FOUND (23503)', async () => {
     const admin = await seedAdmin(migrator, PREFIX);
 
-    expect(errorCode(await rejection(enqueue(admin, `${PREFIX}-bestaat-niet`)))).toBe('NOT_FOUND');
+    expect(errorCode(await rejection(enqueue(admin, `${PREFIX}-does-not-exist`)))).toBe('NOT_FOUND');
   });
 
-  test('outbox/AC-5: een enqueue buiten een actor (zonder withUser, als app_migrator) heeft geen toegang: de actor ontbreekt (42501)', async () => {
+  test('outbox/AC-5: an enqueue outside an actor (without withUser, as app_migrator) has no access: the actor is missing (42501)', async () => {
     const target = await seedAccount(migrator, PREFIX);
 
     const error = await rejection(migrator.query('select app.enqueue_mail($1, $2)', ['core.invitation', target]));
@@ -112,30 +112,30 @@ describe('app.enqueue_mail weigert (outbox/AC-5)', () => {
   });
 });
 
-describe('een enqueue draait mee terug (outbox/AC-6)', () => {
-  test('outbox/AC-6: faalt de transactie na de enqueue, dan blijft er geen rij achter', async () => {
+describe('an enqueue rolls back along (outbox/AC-6)', () => {
+  test('outbox/AC-6: if the transaction fails after the enqueue, no row is left behind', async () => {
     const admin = await seedAdmin(migrator, PREFIX);
     const target = await seedAccount(migrator, PREFIX);
 
     const error = await rejection(
       withUser(admin, async (tx) => {
         await tx.execute(sql`select app.enqueue_mail('core.invitation', ${target})`);
-        throw new Error('na de enqueue');
+        throw new Error('after the enqueue');
       }),
     );
 
-    expect(error).toStrictEqual(new Error('na de enqueue'));
+    expect(error).toStrictEqual(new Error('after the enqueue'));
     expect(await outboxRows(migrator, target)).toStrictEqual([]);
   });
 
-  test('outbox/AC-6: een databasefout na de enqueue (zoals een mislukte auditregel) laat ook geen rij achter', async () => {
+  test('outbox/AC-6: a database error after the enqueue (such as a failed audit row) also leaves no row behind', async () => {
     const admin = await seedAdmin(migrator, PREFIX);
     const target = await seedAccount(migrator, PREFIX);
 
     const error = await rejection(
       withUser(admin, async (tx) => {
         await tx.execute(sql`select app.enqueue_mail('core.invitation', ${target})`);
-        await tx.execute(sql`select app.audit('core.verboden', 'account', ${target}, '{}'::jsonb)`);
+        await tx.execute(sql`select app.audit('core.forbidden', 'account', ${target}, '{}'::jsonb)`);
       }),
     );
 
@@ -144,8 +144,8 @@ describe('een enqueue draait mee terug (outbox/AC-6)', () => {
   });
 });
 
-describe('dubbel (outbox/AC-7)', () => {
-  test('outbox/AC-7: een tweede enqueue voor dezelfde gebruiker en soort terwijl de eerste rij wacht voegt geen rij toe', async () => {
+describe('duplicate (outbox/AC-7)', () => {
+  test('outbox/AC-7: a second enqueue for the same user and kind while the first row waits adds no row', async () => {
     const admin = await seedAdmin(migrator, PREFIX);
     const target = await seedAccount(migrator, PREFIX);
 
@@ -155,7 +155,7 @@ describe('dubbel (outbox/AC-7)', () => {
     expect(await outboxRows(migrator, target)).toHaveLength(1);
   });
 
-  test('outbox/AC-7: staat de rij in backoff, dan wordt send_after now en blijven attempts en het aantal rijen gelijk', async () => {
+  test('outbox/AC-7: if the row is in backoff, send_after becomes now and attempts and the number of rows stay the same', async () => {
     const admin = await seedAdmin(migrator, PREFIX);
     const target = await seedAccount(migrator, PREFIX);
     const id = await seedRow(migrator, target, { attempts: 2, sendAfterIn: 3600 });
@@ -167,7 +167,7 @@ describe('dubbel (outbox/AC-7)', () => {
     expect(Math.abs(row?.send_in ?? Number.POSITIVE_INFINITY)).toBeLessThan(10);
   });
 
-  test('outbox/AC-7: is de eerste rij geclaimd (locked_until in de toekomst), dan komt er een tweede rij; is de lease verstreken, dan niet', async () => {
+  test('outbox/AC-7: if the first row is claimed (locked_until in the future), a second row is added; if the lease has expired, not', async () => {
     const admin = await seedAdmin(migrator, PREFIX);
     const claimed = await seedAccount(migrator, PREFIX);
     const expired = await seedAccount(migrator, PREFIX);
@@ -181,7 +181,7 @@ describe('dubbel (outbox/AC-7)', () => {
     expect(await outboxRows(migrator, expired)).toHaveLength(1);
   });
 
-  test('outbox/AC-7: een verzonden of mislukte rij telt niet als wachtend', async () => {
+  test('outbox/AC-7: a sent or failed row does not count as waiting', async () => {
     const admin = await seedAdmin(migrator, PREFIX);
     const target = await seedAccount(migrator, PREFIX);
     const sent = await seedRow(migrator, target);
@@ -196,7 +196,7 @@ describe('dubbel (outbox/AC-7)', () => {
     expect(await outboxRows(migrator, target)).toHaveLength(3);
   });
 
-  test('outbox/AC-7: twee gelijktijdige enqueues (twee verbindingen) voor een gebruiker zonder rij geven één rij', async () => {
+  test('outbox/AC-7: two concurrent enqueues (two connections) for a user without a row give one row', async () => {
     const admin = await seedAdmin(migrator, PREFIX);
     const target = await seedAccount(migrator, PREFIX);
 
@@ -205,7 +205,7 @@ describe('dubbel (outbox/AC-7)', () => {
     expect(await outboxRows(migrator, target)).toHaveLength(1);
   });
 
-  test('outbox/AC-7: de tweede enqueue wacht op de eerste, ook als er nog geen rij is, en voegt daarna niets toe', async () => {
+  test('outbox/AC-7: the second enqueue waits for the first, even when there is no row yet, and adds nothing after that', async () => {
     const admin = await seedAdmin(migrator, PREFIX);
     const target = await seedAccount(migrator, PREFIX);
     const holding = gate();
@@ -226,7 +226,7 @@ describe('dubbel (outbox/AC-7)', () => {
     expect(await outboxRows(migrator, target)).toHaveLength(1);
   });
 
-  test('outbox/AC-7: de lock is pg_advisory_xact_lock(0x6d61696c, hashtext(gebruiker)): een andere houder blokkeert de enqueue tot hij loslaat', async () => {
+  test('outbox/AC-7: the lock is pg_advisory_xact_lock(0x6d61696c, hashtext(user)): another holder blocks the enqueue until it lets go', async () => {
     const admin = await seedAdmin(migrator, PREFIX);
     const target = await seedAccount(migrator, PREFIX);
     const holder = await migrator.connect();
@@ -238,18 +238,18 @@ describe('dubbel (outbox/AC-7)', () => {
       ]);
       const pending = enqueue(admin, target);
 
-      const whileHeld = await Promise.race([pending.then(() => 'klaar'), sleep(500).then(() => 'wacht')]);
+      const whileHeld = await Promise.race([pending.then(() => 'done'), sleep(500).then(() => 'waiting')]);
       await holder.query('rollback');
       await pending;
 
-      expect(whileHeld).toBe('wacht');
+      expect(whileHeld).toBe('waiting');
       expect(await outboxRows(migrator, target)).toHaveLength(1);
     } finally {
       holder.release(true);
     }
   });
 
-  test('outbox/AC-7: de lock deelt zijn ruimte niet met de één-sleutelvorm hashtext(…) (zoals de laatste-admin-lock)', async () => {
+  test('outbox/AC-7: the lock does not share its space with the one-key form hashtext(…) (like the last-admin lock)', async () => {
     const admin = await seedAdmin(migrator, PREFIX);
     const target = await seedAccount(migrator, PREFIX);
     const holder = await migrator.connect();
@@ -257,9 +257,12 @@ describe('dubbel (outbox/AC-7)', () => {
       await holder.query('begin');
       await holder.query('select pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext($1))', [target]);
 
-      const outcome = await Promise.race([enqueue(admin, target).then(() => 'klaar'), sleep(3000).then(() => 'wacht')]);
+      const outcome = await Promise.race([
+        enqueue(admin, target).then(() => 'done'),
+        sleep(3000).then(() => 'waiting'),
+      ]);
 
-      expect(outcome).toBe('klaar');
+      expect(outcome).toBe('done');
     } finally {
       holder.release(true);
     }

@@ -109,7 +109,7 @@ export async function seedRow(pool: pg.Pool, userId: string, row: SeedRow = {}):
     ],
   );
   const id = z.array(z.object({ id: z.string() })).parse(rows)[0]?.id;
-  if (id === undefined) throw new Error('seedRow: geen id teruggekregen');
+  if (id === undefined) throw new Error('seedRow: no id returned');
   return id;
 }
 

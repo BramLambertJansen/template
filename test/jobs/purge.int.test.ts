@@ -59,7 +59,7 @@ async function createFixture(): Promise<void> {
   );
   await withRetentionWritable(() =>
     migrator.query(
-      `insert into app.retention values ('${FIXTURE}', 't', interval '1 hour', 'app', 'fixture van de purge-integratietest')`,
+      `insert into app.retention values ('${FIXTURE}', 't', interval '1 hour', 'app', 'fixture of the purge integration test')`,
     ),
   );
 }
@@ -128,7 +128,7 @@ async function seed(): Promise<void> {
 }
 
 describe('core.purge via app.retention_targets (jobs/AC-39)', () => {
-  test('jobs/AC-39: na één ronde zijn er in app.audit_log, app.one_time_use en app.rate_limits geen rijen ouder dan hun termijn', async () => {
+  test('jobs/AC-39: after one round app.audit_log, app.one_time_use and app.rate_limits have no rows older than their period', async () => {
     await seed();
 
     const report = await purgeAppTables(withJob);
@@ -146,7 +146,7 @@ describe('core.purge via app.retention_targets (jobs/AC-39)', () => {
     expect(await countRows(`app.one_time_use where key = 'pj:valid'`)).toBe(1);
   });
 
-  test('jobs/AC-39: een tabel die een fixture aan app.retention toevoegt, wordt ook opgeruimd', async () => {
+  test('jobs/AC-39: a table that a fixture adds to app.retention is cleaned up too', async () => {
     await createFixture();
     await migrator.query(
       `insert into ${FIXTURE} (id, t) values (1, pg_catalog.now() - interval '2 hours'), (2, pg_catalog.now() - interval '90 minutes'),
@@ -160,7 +160,7 @@ describe('core.purge via app.retention_targets (jobs/AC-39)', () => {
     expect(await countRows(`${FIXTURE} where id = 3`)).toBe(1);
   });
 
-  test('jobs/AC-39: core.purge draait als taak van coreJobs via runJobsOnce zonder foutlog', async () => {
+  test('jobs/AC-39: core.purge runs as a task of coreJobs via runJobsOnce without an error log', async () => {
     await seed();
     const logged: unknown[] = [];
 
@@ -176,8 +176,8 @@ describe('core.purge via app.retention_targets (jobs/AC-39)', () => {
   });
 });
 
-describe('MAX_PURGE_BATCH is gelijk aan de grens in app.purge_expired (jobs/AC-40)', () => {
-  test('jobs/AC-40: als app_jobs slaagt de aanroep met MAX_PURGE_BATCH en geeft MAX_PURGE_BATCH + 1 22023', async () => {
+describe('MAX_PURGE_BATCH equals the limit in app.purge_expired (jobs/AC-40)', () => {
+  test('jobs/AC-40: as app_jobs the call with MAX_PURGE_BATCH succeeds and MAX_PURGE_BATCH + 1 gives 22023', async () => {
     const job = { name: 'test.grens', key: 4001 };
     const atLimit = await withJob(job, async (tx) => {
       const result = await tx.execute(
@@ -194,7 +194,7 @@ describe('MAX_PURGE_BATCH is gelijk aan de grens in app.purge_expired (jobs/AC-4
   });
 });
 
-describe('core.purge met een bezette lock (jobs/AC-43)', () => {
+describe('core.purge with a taken lock (jobs/AC-43)', () => {
   // The lock of core.purge, held by another transaction, exactly during the first batch of a round.
   function withBusyBatch(): { readonly wrapped: WithJob; readonly calls: () => number } {
     let calls = 0;
@@ -217,7 +217,7 @@ describe('core.purge met een bezette lock (jobs/AC-43)', () => {
     return { wrapped, calls: () => calls };
   }
 
-  test('jobs/AC-43: de bezette tabel wordt overgeslagen zonder fout of foutlog, de volgende tabel komt aan de beurt en de volgende ronde ruimt hem op', async () => {
+  test('jobs/AC-43: the locked table is skipped without an error or error log, the next table gets its turn and the next round cleans it up', async () => {
     await seed();
     const logged: unknown[] = [];
     const { wrapped } = withBusyBatch();
@@ -246,7 +246,7 @@ describe('core.purge met een bezette lock (jobs/AC-43)', () => {
     expect(await countRows(`app.audit_log where request_id like 'pj-%'`)).toBe(0);
   });
 
-  test('jobs/AC-43: purgeAppTables meldt de overgeslagen tabel als skipped', async () => {
+  test('jobs/AC-43: purgeAppTables reports the skipped table as skipped', async () => {
     await seed();
     const { wrapped } = withBusyBatch();
 
